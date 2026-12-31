@@ -311,9 +311,18 @@ def test_a_piece_signs_off_in_one_process_under_the_watchdog():
     assert B.child_env()['SIGN_OFF_GB'] == '0'
 
 
+# The file as one took over 20 minutes on GitHub: these run from test_bench_exam_b.py, every other test from here.
+PART_B = ('test_rerun_matches_its_own_sign_off_and_passes_when_judged', 'test_a_designer_file_read_is_noticed_however_the_name_is_made',
+          'test_broken_pieces_say_what_is_wrong')
+
+
+def run(part_b: bool = False) -> None:
+    every = {n: f for n, f in globals().items() if n.startswith('test_') and callable(f)}
+    for name in PART_B if part_b else [n for n in every if n not in PART_B]:
+        with tempfile.TemporaryDirectory() as t:
+            every[name](*([Path(t)] if every[name].__code__.co_argcount else []))
+        print(f'{name}: ok', flush=True)
+
+
 if __name__ == '__main__':
-    for name, test in list(globals().items()):
-        if name.startswith('test_'):
-            with tempfile.TemporaryDirectory() as t:
-                test(*([Path(t)] if test.__code__.co_argcount else []))
-            print(f'{name}: ok', flush=True)
+    run()

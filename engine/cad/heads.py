@@ -24,6 +24,7 @@ head +Z). Units mm. Gauges come from seats.RULES / CONVENTIONS §3 and engine/ka
 """
 from __future__ import annotations
 
+import functools
 import math
 import warnings
 from dataclasses import dataclass
@@ -75,6 +76,9 @@ HEAD_RULES = {
 
 # --- outlines ---------------------------------------------------------------------------------------------------
 
+STONE_LEAST_MM = 0.5  # under this no melee is cut and no wall is a setting (CC-09)
+
+
 def dims(shape: str, L: float, W: float) -> tuple[float, float]:
     if shape not in CUTS:
         raise PlanGap(f"no head for the cut {shape!r}; known: {', '.join(SHAPES)}")
@@ -84,7 +88,21 @@ def dims(shape: str, L: float, W: float) -> tuple[float, float]:
                           f"{W:g}: size the stone inside that")
         if L < W - 1e-9:
             raise PlanGap(f"a {shape}'s length runs along x and is at least its width: give L >= W, not {L:g} x {W:g}")
-    return (W, W) if shape in SQUARE else (float(L), float(W))
+    L, W = (W, W) if shape in SQUARE else (L, W)
+    if not (float(W) >= STONE_LEAST_MM and float(L) >= STONE_LEAST_MM):
+        raise PlanGap(f"a {shape} stone of {L:g} x {W:g} mm cannot be set: the smallest is {STONE_LEAST_MM} mm")
+    return float(L), float(W)
+
+
+def _melee(asked: float, what: str) -> tuple[float, dict]:
+    """(the calibrated size of a melee asked as `asked`, what to say in the Part's meta when it is another)."""
+    if not asked >= STONE_LEAST_MM:
+        raise PlanGap(f"{what}: stones of {asked:g} mm cannot be set: the smallest is {STONE_LEAST_MM} mm")
+    d = float(seats.snap_stone(asked))
+    if abs(d - asked) <= 0.05 + 1e-9:
+        return d, {}
+    warnings.warn(f"{what}: stones of {asked:g} mm asked, {d:g} mm set (calibrated sizes)", stacklevel=3)
+    return d, {"asked_stone_d": asked}
 
 
 def outline_points(shape: str, L: float, W: float, n: int = 96) -> np.ndarray:
@@ -393,7 +411,13 @@ def double_d(d: float, double: bool | str = True) -> float:
 WAIST_FLOOR_MM = 0.5  # a claw is never cut thinner than this (bench_setting waist_floor)
 
 
-def _claw_solid(line, tip, d_base: float, d_tip: float, kind: str, arms=()) -> m3d.Manifold:
+def _claw_solid(*args, **kwargs) -> m3d.Manifold:
+    on_claw = K.fineness()[0]
+    with K.finer(on_claw, on_claw):
+        return _claw_body(*args, **kwargs)
+
+
+def _claw_body(line, tip, d_base: float, d_tip: float, kind: str, arms=()) -> m3d.Manifold:
     """One claw: a tube up its post (`line`: points from the foot to the girdle contact), waisted as a designer draws it, to the girdle contact, then bending in
     over the crown along a circular arc tangent to the post, to the tip (a domed bead for round claws, a flattened tab
     for step cuts, two arms along the edges from a point or a sharp corner; a cornered fancy cut's V claw is _v_claw). The tube is the hull of consecutive spheres
@@ -612,6 +636,36 @@ def _placements(shape, L, W, setting, material, name, xy=(0.0, 0.0), z=0.0, angl
     return [stone(shape, L, W, setting, material, name, xy, z, angle)]
 
 
+# a claw head that reads faceted once its seat is cut is built again this much finer: (claws, rails and the rest).
+# One that passes is left as it was, so its shape and every verdict stored for it stay (CS-07)
+FINER = ((2.0, 1.5), (2.0, 2.0))
+
+
+def _turns_fine(part: Part) -> bool:
+    metal = part.shape
+    for c in part.cutters:
+        metal = metal - c
+    ready = detail_metrics.printer_ready(detail_metrics.measure(seats.manifold_to_trimesh(metal)))
+    return not any(f.startswith("turn p95") for f in ready["fails"])
+
+
+def _finer_if_faceted(build):
+    @functools.wraps(build)
+    def head(*args, **kwargs) -> Part:
+        part = build(*args, **kwargs)
+        if _turns_fine(part):
+            return part
+        for on_claws, rest in FINER:
+            with K.finer(on_claws, rest):
+                again = build(*args, **kwargs)
+            if _turns_fine(again):
+                return again
+        return part  # no finer build passes: the sign-off says what is coarse
+
+    return head
+
+
+@_finer_if_faceted
 def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double: bool | str = False,
               rails: int = 1, gallery_rail: bool = True, karat: int = 18, compass: bool = False, v_tips: bool = False,
               claw_d: float | None = None, material: str = "diamond", name: str = "head",
@@ -753,7 +807,7 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
     count in the first row, spread evenly round it (never more than fit at melee + melee_gap: W3's intent asks 26
     where 28 fit)."""
     L, W = dims(shape, L, W)
-    melee_d = float(seats.snap_stone(melee_d or max(0.9, min(1.5, 0.18 * W))))
+    melee_d, other = _melee(max(0.9, min(1.5, 0.18 * W)) if melee_d is None else melee_d, name)
     gap, mg = gap or HEAD_RULES["halo_gap"], HEAD_RULES["melee_gap"]
     plate = HEAD_RULES["halo_plate"]
     zg_c = girdle_z(shape, W)
@@ -815,7 +869,7 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
     return Part(name, "setting", ring, stones, cutters=cutters,
                 meta={"kind": "halo", "outline": shape, "melee_d": melee_d, "stones": len(stones), "rows": rows,
                       "retention": retention, "seat_z": round(z_m, 3), "plate_z": round(z_m - plate, 3),
-                      "size": (L, W), "rim": round(grow_out - 0.3, 3), **({"said": short} if short else {})})
+                      "size": (L, W), "rim": round(grow_out - 0.3, 3), **({"said": short} if short else {}), **other})
 
 
 GALLERY_FRAMES = (0.33, 0.75)  # the two frames under a halo, as a share of the way from its plate down to the band
@@ -915,6 +969,12 @@ def cluster_head(stones_spec: list[dict], karat: int = 18, material: str = "diam
     """Packed stones of any cuts held by SHARED claws: one claw where two girdles come within `share_gap` (it holds
     both), single claws on the outer edge where a stone has no neighbour, and one gallery plate under all seats.
     stones_spec: [{shape, L, W, x, y, angle}] in the head's frame (seat planes at z = 0)."""
+    if not stones_spec:
+        raise PlanGap(f"{name}: a cluster of no stones")
+    for i, a in enumerate(stones_spec):
+        for b in stones_spec[i + 1:]:
+            if math.hypot(a["x"] - b["x"], a["y"] - b["y"]) < 0.25 * min(a["W"], b["W"]):
+                raise PlanGap(f"{name}: two stones stand in one place, at ({a['x']:g}, {a['y']:g})")
     stones, cutters = [], []
     outlines = []
     for s in stones_spec:
@@ -1026,7 +1086,7 @@ def pave_field(width: float, length: float, stone_d: float, plate: float | None 
     field on a band is `pave_band`. rim: a wire RIM_W wide along each long side, the field inside them (a designer's
     narrow tile). The metal passes the 3M-face budget (detail_metrics.DELIVER_FACES) from about 22 mm square of
     0.8 mm stones, 28 of 1.0, 32 of 1.5 (500 to 1,100 mm²); the beads are not coarsened to fit."""
-    d = float(seats.snap_stone(stone_d))
+    d, other = _melee(stone_d, name)
     inner = width - 2 * RIM_W if rim else width  # what the stones and beads have
     _pave_room(name, "width inside the rim" if rim else "width", inner, d)
     _pave_room(name, "length", length, d)
@@ -1075,7 +1135,7 @@ def pave_field(width: float, length: float, stone_d: float, plate: float | None 
         beads += [wire.translate([0, side * (width / 2 - r), 0]) for side in (-1, 1)]
     body = K.union([_tessellated(body), *beads])
     return Part(name, "setting", body, stones, cutters=cutters,
-                meta={"kind": "pave", "stone_d": d, "stones": len(stones), "beads": len(sites),
+                meta={"kind": "pave", **other, "stone_d": d, "stones": len(stones), "beads": len(sites),
                       "pitch": round(pitch, 3), "bead_d": round(bd, 3)})
 
 
@@ -1098,7 +1158,9 @@ def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, ston
     the finger side, and beads (on stems) at the lattice's triangle centres and along the two edges. A designer's
     pavé shank or eternity band; arc_deg = 360 gives a full eternity. As pave_field, its faces grow with the stones:
     over about 500 mm² of 0.8 mm paving the metal passes DELIVER_FACES."""
-    d = float(seats.snap_stone(stone_d))
+    if not 0 < arc_deg <= 360:
+        raise PlanGap(f"{name}: an arc of {arc_deg:g} deg is not part of one band")
+    d, other = _melee(stone_d, name)
     r_in, r_out = id_mm / 2, id_mm / 2 + thickness
     pitch = seats.pave_pitch(d)
     bd = seats.pave_bead(d, karat)
@@ -1183,7 +1245,7 @@ def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, ston
                                                                            r_out + h * h / (2 * r_out), y))
                                           for (s_, y), h in zip(beads, along))])
     return Part(name, "setting", body, stones, cutters=cutters,
-                meta={"kind": "pave_band", "stone_d": d, "stones": len(stones), "beads": len(beads), "rows": rows,
+                meta={"kind": "pave_band", **other, "stone_d": d, "stones": len(stones), "beads": len(beads), "rows": rows,
                       "pitch_arc": round(pitch_s, 3), "bead_d": round(bd, 3), "id_mm": id_mm, "arc_deg": arc_deg})
 
 

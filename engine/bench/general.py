@@ -74,4 +74,7 @@ def general(sketch: Sketch, pose: Pose, bore_mm: float | None = None, *, kind: s
                         "in the form or take it out" for s in struts[:3])
         raise ValueError(f"the body is not the sketch's shape: {blemish['bad_mm2']} mm2 of surface the sketch does not "
                          f"have ({worst}){loose}: not delivered")
-    return result.mesh, {**result.report, "blemish": blemish}
+    if (gone := freeform_blemish.lost_mm2(result.mesh, result.placed)) > freeform_blemish.LOST_MM2:
+        raise ValueError(f"the body is missing {gone:.0f} mm2 of the sketch's surface: a part of the form is gone: "
+                         "not delivered")
+    return result.mesh, {**result.report, "blemish": blemish, "lost_mm2": round(gone, 2)}

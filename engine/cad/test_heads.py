@@ -186,6 +186,7 @@ def main():
     test_a_pave_field_one_stone_wide_is_built()
     test_sizes_that_cannot_be_made_are_refused()
     test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count()
+    test_a_corner_claw_bends_over_its_corner()
     test_the_design_path_refuses_a_short_halo_by_name()
     print(f"{'PASS' if not FAILS else 'FAIL'} in {time.time() - t0:.0f} s")
     return 0 if not FAILS else 1
@@ -239,6 +240,19 @@ def test_sizes_that_cannot_be_made_are_refused():
     gap(lambda: H.pave_band(17.3, 1.8, 1.0, 90, 2.0), "band 1.0 wide under 2.0 stones")
     gap(lambda: H.pave_band(17.3, 1.8, 3.0, 0, 1.5), "band of no arc")
     gap(lambda: H.pave_band(17.3, 1.8, 3.0, 3, 1.5), "band arc shorter than a stone")
+    # CC-09 again: these still built, a wrong solid each
+    gap(lambda: H.halo_head("round", -5, -5), "halo round a stone of -5 mm")
+    gap(lambda: H.halo_head("round", 6, 6, melee_d=0), "halo of 0 mm melee")
+    gap(lambda: H.bezel_head("round", 0.1, 0.1), "a bezel for a 0.1 mm stone")
+    gap(lambda: H.pave_field(3, 6, 0.0), "field of 0 mm stones")
+    gap(lambda: H.pave_band(17.3, 1.8, 3.0, 720, 1.5), "a band arc of two turns")
+    gap(lambda: H.cluster_head([]), "a cluster of no stones")
+    one = dict(shape="round", L=4, W=4, x=0, y=0, angle=0)
+    gap(lambda: H.cluster_head([one, one]), "two cluster stones in one place")
+    # CC-07 again: a size that was changed is told
+    assert H.halo_head("round", 6, 6, melee_d=0.5).meta["asked_stone_d"] == 0.5
+    assert H.pave_field(3, 6, 0.5).meta["asked_stone_d"] == 0.5
+    assert "asked_stone_d" not in H.pave_field(3, 6, 1.0).meta
     assert not FAILS, FAILS
 
 
@@ -264,11 +278,13 @@ def test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count():
 def test_claw_heads_meet_the_printer_detail_bar():
     """The commonest solitaires were refused for coarse facets (CS-07)."""
     import detail_metrics as DM
-    for shape, mm in (("round", 5.0), ("round", 8.0), ("princess", 5.0), ("cushion", 3.0), ("oval", 3.0)):
+    for shape, L, W in (("round", 5.0, 5.0), ("round", 8.0, 8.0), ("princess", 5.0, 5.0), ("cushion", 3.0, 3.0),
+                        ("oval", 3.0, 3.0), ("princess", 8.0, 8.0), ("emerald", 9.8, 7.0), ("asscher", 6.0, 6.0),
+                        ("radiant", 5.6, 4.0), ("heart", 8.0, 8.0), ("trillion", 3.0, 3.0), ("lozenge", 4.2, 3.0)):
         asm = Assembly()
-        asm.add(H.claw_head(shape, mm, mm))
+        asm.add(H.claw_head(shape, L, W))
         fails = DM.printer_ready(DM.measure(asm.to_mesh()))["fails"]
-        assert not fails, (shape, mm, fails)
+        assert not fails, (shape, L, W, fails)
 
 
 if __name__ == "__main__":
