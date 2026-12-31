@@ -192,6 +192,33 @@ def test_a_hollow_open_all_over_or_no_bigger_than_the_probe_is_not_refused(tmp):
     assert [r.status for r in rep.results if r.name == 'hollow.drain'] == ['pass'], rep.text()
 
 
+def test_each_declared_casting_drains_by_itself(tmp):
+    """A casting lying beside another does not shut its holes: each is cast alone. A file that declares one casting is
+    read as it lies."""
+    def holed(*turns, d=2.3):
+        hole = m3d.Manifold.cylinder(6, d / 2, d / 2, 64)
+        ball = m3d.Manifold.sphere(4.5, 128) - m3d.Manifold.sphere(3.2, 96)
+        return ball - m3d.Manifold.batch_boolean([hole.rotate([a, 0, 0]) for a in turns], m3d.OpType.Add)
+
+    lid = m3d.Manifold.cylinder(1.0, 3.0, 3.0, 96, True)
+    lids = lid.translate([0, 0, 5.4]) + lid.translate([0, 0, -5.4])          # 0.55 mm clear of both mouths
+
+    def read(man, bodies, name):
+        rep = gate(deliver(tmp, man, name=name), expected(man, category='pendant', bodies=bodies))
+        return [r.status for r in rep.results if r.name == 'hollow.drain'], rep.text()
+
+    got, text = read(holed(0, 180) + lids, 3, 'apart')
+    assert got == ['pass'], text
+    got, text = read(holed(0, 180) + lids, 1, 'undeclared')
+    assert got == ['fail'], text
+    other = m3d.Manifold.cube([3, 3, 3], True).translate([9, 0, 0])
+    got, text = read(holed(0, d=0.3) + other, 2, 'pinhole_half')
+    assert got == ['fail'], text
+    room = m3d.Manifold.sphere(4.5, 128) - m3d.Manifold.sphere(3.2, 96)
+    got, text = read(room + other, 2, 'sealed_room')
+    assert got == ['fail'], text
+
+
 def test_pavedome_one_small_hole_under_a_large_hollow_stays_refused(tmp):
     """Expected refusal, do not loosen: designer file pavedome holds 369 mm3 behind one 1.0 mm hole, which does not wash
     out, and on our own pieces the back can always be opened. 91.stl and 20.stl, which the record names, pass."""
