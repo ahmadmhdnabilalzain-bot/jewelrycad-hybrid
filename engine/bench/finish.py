@@ -197,7 +197,7 @@ def bought_problems(metal: trimesh.Trimesh, fills=(), findings=()) -> list[str]:
         if shared.volume() > BOUGHT_IN_GOLD_MM3:
             most = max(shared.decompose(), key=lambda m: m.volume())
             out.append(f'bought part {name}: {shared.volume():.3f} mm3 of it stands in the gold, most at {_place(most)}: '
-                       'a bought part is never cut to fit, give it a drilled hole, a cup or room')
+                       'cut its recess/hole in the metal or move it')
         elif name == 'pearl' and solid.min_gap(gold, 2 * ON_SKIN_MM) < 2 * ON_SKIN_MM:
             area, at = _on_skin(metal, mesh)
             if area > CUT_SKIN_MM2:
