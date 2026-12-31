@@ -24,7 +24,7 @@ import joints as J
 from joints.base import box
 from joints.box_clasp import EMBED as CLASP_EMBED
 
-from . import ends, seat, sizing
+from . import ends, seat, sizing, taut
 from .model import BraceletError, Design, Piece
 
 MIN_HINGE = 4.5  # shortest three-knuckle rivet hinge at 18k; a heavier karat needs more (_hinge_length)
@@ -212,12 +212,17 @@ def _links(layout: Layout, bar: float, karat: int, clasp=None) -> tuple:
 
 
 def build(design: Design) -> Piece:
+    """As long as ordered pulled straight (taut.ordered)."""
+    return taut.ordered(lambda closed: _build(design, closed), sizing.flexible_length(design)[0])
+
+
+def _build(design: Design, closed: float) -> Piece:
     if design.kind not in ("tennis", "line"):
         raise BraceletError(f"line: cannot build bracelet kind {design.kind!r}")
     if not design.gems:
         raise BraceletError(f"line: a {design.kind} bracelet needs at least one stone, the design has none")
     karat = design.karat
-    target, how = sizing.flexible_length(design)
+    target, how = closed, sizing.flexible_length(design)[1]
     bar = BAR_GAP if design.kind == "line" else 0.0
     baskets = [seat.basket(g.shape, g.length, g.width, karat, g.material) for g in design.gems]
     axis_z = _axis_height(baskets, karat)
