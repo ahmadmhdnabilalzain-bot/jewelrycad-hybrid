@@ -1,0 +1,15 @@
+kind: ring
+worn: on the ring finger
+metal: 18k rose
+size: not given
+writing: no
+elements:
+  - {name: motif.scroll, count: 1, technique: bead, role: main, stones: 6, made_of: solid, relief: 1.0,
+     lies: 'an S ribbon with a smooth raised rim over the gap between the two arms; six round stones graded 0.9 to 1.3 mm, 12 beads'}
+  - {name: shank.crossover, count: 1, technique: plain, role: main, made_of: solid, relief: 0.4,
+     lies: 'a plain flat band, open at the head: the right arm runs up under the ribbon, the left arm rises to a sharp peak and comes down as a leg on the ribbon'}
+  - {name: not in the vocabulary, words: open wire loop laid over the arms, count: 1, technique: plain, role: main, made_of: wire, relief: 0.8,
+     lies: 'one flat wire with round edges: from behind the peak over the left arm and round below the head to the right arm'}
+  - {name: gallery.bridge, count: 1, technique: plain, role: minor, made_of: solid, relief: 0.2,
+     lies: 'a small brace under the right end of the ribbon; an opening on either side of it'}
+questions: []

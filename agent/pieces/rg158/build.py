@@ -67,7 +67,7 @@ TAIL_FROM, TAIL_DIVE = -1.75, 1.1               # x where the arch turns down, a
 STONE_GAP = 0.05                                # this between two girdles
 RIM = 0.10                                      # the ribbon's rim over the girdles: tables stand just proud of it
 RIBBON_T, RIBBON_T_LIGHT = 0.95, 0.80           # rim to underside; the underside is hidden
-LIP, BEAD_LIP, CALMLY = 0.15, 0.05, 1.20         # metal beside every girdle and bead: on the photo the end stones reach the
+LIP, BEAD_LIP, CALMLY = 0.11, 0.05, 1.20         # metal beside every girdle and bead: on the photo the end stones reach the
                                                 # ribbon's very edge, which nobody can cast or set. The line gives way over
                                                 # this length, so that it stays one S
 RIBBON_EDGE, RIBBON_UNDER = 0.18, 0.10          # roundings of its rim and of its lower edge
@@ -82,9 +82,9 @@ RIBBON_LOW_PX = [(1652, 1315), (1632, 1307), (1600, 1300),
 # taper to 0.2 there, too thin to cast; these keep 0.3
 RIBBON_TAIL_RIGHT = [(0.0, -0.40), (-0.29, -0.40), (-0.29, 0.0), (-0.38, 0.28)]
 RIBBON_TAIL_LEFT = [(0.0, 0.62), (0.27, 0.58), (0.38, 0.42)]
-LIMBS, LIMB_T = ((3.4, 4.5), (-1.6, -2.35)), 0.48  # arc mm: past its end stones it thins to this, its side wall's 22 px
-BRACE_PX = [(1654, 1296), (1675, 1310), (1688, 1372), (1700, 1420), (1642, 1420), (1652, 1372)]
-BRACE_LIFT = (-0.72, -0.32)                     # lower, its end came out through the ribbon's underside
+LIMBS, LIMB_T = ((3.4, 4.5), (-1.6, -2.35)), 0.42  # arc mm: past its end stones it thins to this, its side wall's 22 px
+BRACE_PX = [(1660, 1296), (1676, 1310), (1689, 1372), (1701, 1420), (1653, 1420), (1660, 1372)]
+BRACE_LIFT = (-0.70, -0.36)                     # lower, its end came out through the ribbon's underside
 
 # ---- the loop: a flat wire with rounded edges, px of its two outlines from the joint over the peak's back to the right arm
 LOOP_OUT_PX = [(1150, 940), (1115, 921), (1081, 880), (1044, 829), (998, 802), (942, 788), (896, 792), (855, 806),
@@ -105,7 +105,8 @@ LOOP_TOP = [(0.0, -0.60), (0.022, -0.36), (0.036, -0.23), (0.055, -0.17), (0.17,
 BEAD_D = 0.36                                   # the photo's are 0.20 to 0.24, too small to cast and to hold; 0.35 is the
                                                 # smallest bead designers cast (knowledge vs_designer_files.csv VS-22)
 BEAD_HIGH = 0.42                                # over the seat (seats.RULES bead_height_min 0.40)
-BEAD_BITE = 0.07                                # a bead reaches this far over a girdle
+END_TURN, END_BITE, END_LIP = (30.0, 31.0), 0.115, 0.14                         # degrees: the photo's end beads leave 177 of their stone bare, it could slide out
+BEAD_BITE = 0.09                                # a bead reaches this far over a girdle
 END_BEADS_PX = [(1080, 1200), (1740, 1313)]
 CONE_DEG = 47.0                                 # each pocket is one cone from its hole to the rim: it carries the pavilion, and
                                                 # between two pockets it leaves a cusp from the rim down to the bead, as the
@@ -409,7 +410,7 @@ def ribbon(cam, face: Arch, thick: float) -> Slab:
         return full + (LIMB_T - full) * k * k * (3 - 2 * k)
     up, low = (outline_on(cam, rim, px, partial(deep, full=RIBBON_T), RIBBON_EDGE, 1) for px in (RIBBON_UP_PX, RIBBON_LOW_PX))
     girdles = stone_frames(face)
-    discs = [(f, d / 2 + LIP) for f, d in zip(girdles, STONE_D)] + [(f, BEAD_D / 2 + BEAD_LIP) for f in bead_frames(cam, face, girdles)]
+    discs = [(f, d / 2 + LIP) for f, d in zip(girdles, STONE_D)] + [(f, BEAD_D / 2 + (BEAD_LIP if i < 10 else END_LIP)) for i, f in enumerate(bead_frames(cam, face, girdles))]
     discs = [(*rim.read(f[:3, 3])[:2], size) for f, size in discs]
     up, low = widened(up, discs), widened(low, discs)
     line = np.vstack([up, up[-1] + RIBBON_TAIL_RIGHT, low, low[-1] + RIBBON_TAIL_LEFT])
@@ -475,7 +476,8 @@ def bead_frames(cam, face: Arch, girdles) -> list[np.ndarray]:
         out += [at[i] + x * along + side * y * np.array([-along[1], along[0]]) for side in (-1, 1)]
     for i, px in zip((0, 5), END_BEADS_PX):
         away = on_chart(cam, face, [px], 0.25)[0] - at[i]
-        out.append(at[i] + reach[i] * away / np.linalg.norm(away))
+        a = np.arctan2(away[1], away[0]) + np.radians(END_TURN[i > 0])
+        out.append(at[i] + (reach[i] + BEAD_BITE - END_BITE) * np.array([np.cos(a), np.sin(a)]))
     return [seats.frame_at(face.place(*q), face.normal(*q)) for q in out]
 
 

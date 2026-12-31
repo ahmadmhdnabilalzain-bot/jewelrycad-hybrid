@@ -1,0 +1,21 @@
+- what: polished edges showed a saw line, though the surface lay within a micron of the form
+  seen: ragged highlights along the loop, the arms and the band's rim in a studio render; a finer mesh (720 000 faces) was as ragged
+  cause: marching cubes lays its triangles along the grid; the thinning was not to blame
+  cure: facets.even on the solid's own distance, three rounds, the points shared out to all cores (20 s became 76 s)
+  proof: straight highlights in the same three crops before and after
+  element: shank.plain
+  piece: rg158
+- what: a stone ribbon's edge became wavy when it was made wide enough for its stones
+  seen: a bump beside every stone where the photo has one calm S
+  cause: discs round the stones were joined to the outline one by one
+  cure: the missing width is measured along the edge, spread over 1.2 mm and smoothed, then the whole edge is moved out
+  proof: outline within 20 px of the photo's (0.2 mm), no waves
+  element: motif.scroll
+  piece: rg158
+- what: a small brace came out through the underside of the part it holds
+  seen: a round dimple under the ribbon, on the hidden side only; every gate passed
+  cause: its lower face lay deeper than the ribbon is thick there
+  cure: lift the brace, do not shorten it (shortened, 0.0014 mm3 of joint was left; lifted, 0.0184)
+  proof: swelling under the ribbon 0.026 mm before, 0.000 after
+  element: gallery.bridge
+  piece: rg158
