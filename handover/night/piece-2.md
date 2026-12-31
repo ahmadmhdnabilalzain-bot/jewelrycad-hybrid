@@ -1,11 +1,9 @@
 # piece-2: rg154, then rg173 in place of rehearsal_r1
 
 ## State
-- **rg154**: rebuilt, signed on the written STL and 3DM in both weights, 1.642 g and 1.540 g, nothing failing, printers 10/10. The first reader's five remarks are settled (NOTES 12) and a setter can now reach every stone and bead (NOTES 9). Likeness NOT judged on this build. Sheet: `agent/pieces/rg154/sheet.jpg` (3200 px, 1580 px a side).
-  Build and sign: `python tools/sign_record.py sign rg154` (3 min). Numbers: outline 0.967 metal, 0.977 with stones; every bead pair within 3.2 px; `stones_compare` passes 8 of 8.
-- **rehearsal_r1**: not touched. Its photo is on a host this environment refuses; the founder decides in the morning.
-- **rg173**: taken in its place on the lead's word; rebuilt, castable in both weights, 1.311 g and 1.218 g, nothing failing, printers 10/10 (5/10 before). Likeness NOT judged on this build. Sheet: `agent/pieces/rg173/sheet.jpg` (3200 px).
-  Build and sign: `python tools/sign_record.py sign rg173` (4 min). Outline 0.942 metal, 0.947 with stones; the rest is the arms, 0.85 x 0.90 mm for the photo's 0.76 x 0.85, by the casting floor.
+- **rg154**: LAST BUILD done (NOTES 18, `changed.jpg`), after yes from 3 of 3 judges on 5365d3ba: hub point rolled, bevel behind the right claw runs out, bench text (real file names, weld fillet 0.2 mm, caster confirms the 0.36 beads). Deeper recess tried, NOT built: dark line, side wall 0.074 for 0.109. Nothing else moved over 0.0003 mm. Signed on 8daa5ccd, 1.637 and 1.543 g, nothing failing, printers and casters 10/10. The changed places are not judged yet.
+- **rehearsal_r1**: not touched; another session has it.
+- **rg173**: the judges' step inside the lip is built (NOTES, `changed.jpg`): 0.154 to 0.167 mm at 24 angles in both weights, flat floor, bezel onto the stone, tube's edge rolled. Signed on 8daa5ccd, 1.240 and 1.164 g, nothing failing, printers and casters 10/10. NOT judged yet. The lip rose 0.12 mm, so bead tops stand 0.17 over it (0.29 before).
 
 ## Tool, check and pool faults
 1. `thumb.wikimedia.org` refused (403) by the network policy; r1's photo is in no release and not in git. Told the lead, did not go round it.
@@ -17,29 +15,45 @@
 7. `settings#pave_gap`: "a single row with beads between the stones: 0.35 gap". This photo's single row stands at 0.05. The photo won.
 8. "how is a three prong head supported under petals": only sculpting pages. The brief has no kind for a flower ring and no page for metal petals; for a new round it quotes the piece's own old notes as the most similar piece.
 9. `versions` found nothing lighter for a thin ring ("open_back takes out 0.0 %"): it needs its own `light=True`.
-10. `stones_compare`: an outline drawn loosely round the row gives FAIL (11 stones, 37 % bare); drawn round the stones it passes. The tool says so in its text; its answer does not say that the outline is loose.
+10. `stones_compare`: MY fault, not the tool's. An outline drawn 35 px too high round rg154's row gave FAIL (11 stones of 0.73 mm); round the row it passes (10 of 0.86). Its text says so; its answer does not say that the outline cuts stones.
 11. `look.outline` counts the stones' light holes and the photo's painted triangle as missing metal (about 0.01).
-12. `engine/seat_stones.py` `detect_seats`: takes the openings of rg154's three petals for seats without a stone ("3 of 13 seats have no stone", though all 14 stones are placed), so `render_job` refuses the whole set WITH stones and says so only in `render_report.json`: it returns the metal-only pictures as if done. Gate untouched; pictures with stones made past it with `render_schedule.run_shots`, in `pictures_gate_refused/`.
+12. `engine/seat_stones.py`: took the openings of rg154's petals for empty seats, so `render_job` refused the pictures WITH stones, said only in `render_report.json`. Why: the read rim is longer than the opening and off its middle, so the rays of `_window` met the plate and called it a ledge. MENDED in a commit of its own (`_falls_through`): the opening is as wide as the stone all the way down. rg154 passes with all stones, is refused with one missing. Left open, older: a missing stone goes unnoticed for 3 of rg154's 14 and 3 of rg173's 8, BOTH CENTRE STONES among them. rg154's centre seat is read (claw, 1.77) but `bead_gap` calls it a gap between pave beads (limit 2 x 0.9 = 1.8); rg173's (cut, 1.94) is dropped by `match` as part of its neighbours' seats; the other four are never read.
 13. `quality gate, detail`: "turn p95 5.75 over 5.0 at (4.66, -0.43, -8.39)" names a smooth place at the back of the band (3.9 there). The facets of 12 beads made it. Same fault as in a lesson of rehearsal_r1.
 14. `band.width` reads a round wire at half its depth in steps of 0.1: 0.9 for 1.02 mm. A note only.
 15. `sign_record.py sign`: a wrong word in reading.yaml ("role: detail") is told only in the notes, after four minutes. It could be read first.
 16. `seats.seat_only`: cuts straight down to the seat plane, so neighbouring stones in a cluster show black gaps. The build adds a bed up to the girdles.
-17. No check sees that a setter cannot get in: rg154 passed every check while one stone could not go into its seat and two beads could not be reached. Found with rays against the metal: a disc for the stone, a 0.5 mm beading tool for the bead, 469 directions each (45 s). Worth a check of its own.
+17. No check sees that a setter cannot get in: rg154 passed every check while one stone could not go into its seat and two beads could not be reached. Found with rays against the metal: a disc for the stone, a 0.5 mm beading tool for the bead, 469 directions each (45 s). Worth a check of its own, and it must give the room in mm: my first version counted free directions and called 0.02 mm "reachable".
 18. `seats.pave_field` mills the whole row down to the seats, over the full width: with sunk stones this cuts a channel with a step at both ends. The build puts a pocket per stone in its place (`cutters[0]`).
 19. `bench/gem_fit.py` `_seat_cut`: when a stone is sunk in metal, the sign-off takes over 10 minutes of silence before it says so (`_on_metal`, closest points one stone after another). `standard.checks/quality-*.pkl` held the answer after one minute.
 20. `bench/cuts.find`: the same nook beside a bead reads 0.11 mm, 0.2 mm or not at all when a pocket changes by 0.03 mm. One reading of it proves little.
+21. No check names a wire end standing proud on a flank, a lump beside a plate, or a splinter: rg154's leg broke through the petal's edge as a thin splinter and passed the sign-off with 10/10 printers. Found by eye; measured as `leg minus plate`, more than one body left. A check of its own would catch the judge's points 1 and 3.
+22. No check sees a cutter that nicks a hidden wall (rg173's half-moons). Found by a section: the bore's radius was 1.55 to 1.588.
+23. The machines' answers (printers 5/10, 6/10) stand only in `standard.json`; `sign` prints "castable True" and nothing about them.
+24. `checklist.Order` / `assembly_failures`: no way to declare castings that are soldered together. `bodies=2` asks for a moving assembly, `swivel=True` would be a false statement, and with two bodies no stone's seat is read off any more (fails 14 stones that pass as one body). rg154 is therefore signed joined, and its two castings are written and checked beside it. Wanted: `joint='soldered'`, both parts checked, both in the package. Mended by the checks session (Order.joint).
+25. Two equal cone rims in a pave pocket leave a pinch of 0.024 mm; `export.seal_pinches` closes it with rods, and one of them filled a stone's seat: "stone 1 sunk 8.9 %", though the build's metal was right (5.2 %). The message does not name the rod. Cured in the build (the cutters overlap by 0.004).
+26. `render/bench_look.py` smooths creases under 28 degrees: shallow joints show as hairs or waves on flat faces that measure flat within 0.0015 mm.
+27. `bench/setter.py`: the least room depends on the order of the mesh's faces: same surface 0.08 to 0.30 mm, warning at 0.1, refusal at 0. Fixed on the lead's tip; both pieces signed on it.
+28. `engine/test_bench_brief.py` line 272 fails on the lead's tip ba7f85c itself (`#pave_bead`, `#pave_gap`, `#shank_thickness` no longer all in the pave brief); not from this branch.
+29. Heights from one photo: unroll it round the head's axis on level planes; an edge lies straight only at its own height. This gave rg173's rim in 0.03 mm, by hand; no bench tool does it yet.
+30. `seats.manifold_to_trimesh` puts the seats' record in the mesh's metadata; a mesh made anew without it fails the sign-off with "not read off the seat" for all stones, and nothing says why (20 min lost).
+31. The delivery check refuses STL files of an EARLIER signing in the same folder (rightly), but `sign` does not clear them and does not say they are old: after the new file names came, `rg154_ring.stl` of the evening before failed the piece. Deleted by hand.
 
 ## Minutes (UTC)
 | step | from | to |
 |---|---|---|
-| rules, method, photo, baseline sign-off (2.5 of it) | 17:50 | 17:55 |
-| measuring slope and corners, new petals and beads | 17:55 | 18:07 |
-| posts, split root, arm, edges (6 builds, 2 to 47 s each) | 18:07 | 18:17 |
-| sign-off, nick fault, sign-off again | 18:17 | 18:24 |
-| likeness, stones, sheet, notes | 18:24 | 18:31 |
-| rg173: photo, old build beside it, readings | 18:27 | 18:31 |
-| rg173: new wire, rim, lip, bed, joints (4 builds, 3 s each) | 18:31 | 18:36 |
-| rg173: three sign-offs (light version off the photo; bead facets; pass) | 18:36 | 18:46 |
-| rg173: measures on the written STL, sheet, notes | 18:44 | 18:49 |
-| rg173: re-sign on the lead's tip, pictures | 18:46 | 18:59 |
+| rules, photo, baseline sign-off; slope and corners, new petals and beads; posts, split root, arm, edges | 17:50 | 18:17 |
+| sign-off, nick fault, sign-off again; likeness, stones, sheet, notes | 18:17 | 18:31 |
+| rg173: readings, new wire, rim, lip, bed, joints, three sign-offs (4 builds) | 18:27 | 18:46 |
+| rg173: measures on the written STL, sheet, notes, re-sign, pictures | 18:44 | 18:59 |
 | rg154: five remarks and the setter's room (9 builds, 5 sign-offs; 10 of it lost to fault 19) | 18:51 | 19:36 |
+| rg154 and rg173: the judge's 14 points (12 builds, 7 sign-offs) | 20:14 | 21:25 |
+| rg154: legs without feet, the ripple, the setter's room, two castings (7 builds, 3 sign-offs) | 21:39 | 22:17 |
+| rg173: beads, slope, link, arms; 6 of 7 stones bare 166 degrees on the new tip, limit 150, caught there (7 builds, 6 sign-offs) | 22:17 | 23:15 |
+| rg154: finishing round, two castings declared (11 builds, 9 sign-offs; about 25 min of it on fault 25) | 23:20 | 00:37 |
+| rg173: the band as a soft roll, rule for shanks (4 builds, 3 sign-offs) | 00:37 | 00:53 |
+| rg173: the dish, webs, rolled edges (7 builds, 7 sign-offs) | 02:17 | 03:09 |
+| rg154: judge-3's points, needles, light version, bending, merge (9 builds, 7 sign-offs) | 03:09 | 04:31 |
+| rg173: the three cards: roll, dish, bridge, bezel, light wall, merge (7 builds, 4 sign-offs) | 05:11 | 06:05 |
+| rg154: the judges' last three remarks, then the lead's (black frame, nick): 13 builds, 6 row shapes measured, 7 sign-offs | 06:08 | 08:20 |
+| rg173: step inside the lip (8 floors tried, 3 sign-offs), merge | 08:31 | 09:35 |
+| rg154: last build (3 row shapes, 4 sign-offs), merge, both signed again | 09:35 | 10:33 |

@@ -2,25 +2,33 @@
  "castable": true,
  "failing": [],
  "notes": [
+  "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
   "casting: flow: 1 masses need their own feeder (0 severe)",
-  "band.width: 0.9 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 54 deg from the head, (-7.45, -0.26, 5.37): under 1.0 mm over 1 deg of the band",
+  "band.thickness: 0.889 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 35 deg from the head, (5.27, 0.74, 7.44): under 1.0 mm over 113 deg of the band",
+  "band.thickness.head: 0.873 mm (limit 0.9 mm; CONVENTIONS \u00a72, under the head) at 15 deg from the head, (2.41, 2.04, 8.79): under 0.9 mm over 44 deg of the band",
+  "band.width: 0.8 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 58 deg from the head, (7.77, -0.06, 4.80): under 1.0 mm over 76 deg of the band",
+  "band.width.head: 0.7 mm (limit 0.9 mm; CONVENTIONS \u00a72, under the head) at 25 deg from the head, (3.90, 1.34, 8.24): under 0.9 mm over 29 deg of the band",
+  "wall.hollow: 0.435 mm (limit 0.24 mm; HANDOVER.md 8 Metal; casting_rules.csv cast.wall.abs_min) at (-0.17, -0.29, 9.78): an undeclared wall 0.43 mm over 5.3 mm2 under a stone seat: open until the builder declares it",
+  "rubber mould: 20% of the skin is shaded from both halves pulled along y: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
+  "setter: tightest: stone 3 has 0.04 mm to spare on its way in, the pusher 0.27 mm at a claw or bead of stone 1, the graver 0.28 mm at a claw or bead of stone 1",
   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
-  "stones: stone 1 (round 1.15 mm at [-0.40, 4.67, 11.14]) and stone 2 (round 1.15 mm at [-1.26, 3.83, 11.14]) are 0.058 mm apart; 12 pairs under 0.1 mm",
-  "RISKY: 11 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.40 mm: the designer gauges allow it, the factory may refuse it",
-  "narrow gap: 2.7 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.15 mm: it may fill in the casting",
-  "standard: BELOW  beads_per_cm2 3.7 (designers 15.63 reserved-07 to 23.05 reserved-11): beads and claw tips per cm2 of metal surface. Do: set the beads closer, in full rows (no photo was compared)",
-  "standard: ABOVE  back_polish_um 2.33 (designers 0 GLBR-0013.stl to 1.9 reserved-08): the same on the hidden side (inside a ring, the plainer face of a flat piece), um. Do: finish the inside and the back like the front"
+  "stones: stone 0 (round 1.15 mm at [-0.10, 3.45, 11.02]) and stone 6 (round 1.15 mm at [0.76, 4.29, 11.02]) are 0.060 mm apart; 12 pairs under 0.1 mm",
+  "RISKY: 2 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.45 mm: the designer gauges allow it, the factory may refuse it",
+  "RISKY: 2 blades, thinnest first: 0.45 mm at [-0.11, -0.42, 9.85], 0.50 mm at [-1.37, 2.2, 9.01]",
+  "narrow gap: 0.5 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.12 mm: it may fill in the casting",
+  "standard: BELOW  beads_per_cm2 3.93 (designers 15.63 reserved-07 to 23.05 reserved-11): beads and claw tips per cm2 of metal surface. Do: set the beads closer, in full rows (no photo was compared)",
+  "standard: ABOVE  back_polish_um 3.01 (designers 0 GLBR-0013.stl to 1.9 reserved-08): the same on the hidden side (inside a ring, the plainer face of a flat piece), um. Do: finish the inside and the back like the front"
  ],
- "grams": 1.311,
+ "grams": 1.24,
  "findings": [],
  "remarks": [
-  "nicks not judged by measuring on: front (10%), back (48%), top (65%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
+  "nicks not judged by measuring on: right (8%), front (19%), back (48%), top (74%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
  ],
- "faces": 367378,
+ "faces": 462076,
  "size_mm": [
-  19.39,
-  7.12,
-  21.42
+  19.33,
+  7.08,
+  21.1
  ],
  "stone_plan": {
   "stone_type": "cz",
@@ -87,73 +95,73 @@
  "machines": {
   "measures": {
    "wall": {
-    "mm": 0.4,
+    "mm": 0.444,
     "at": [
-     -0.29,
-     2.82,
-     11.44
+     0.52,
+     -0.86,
+     9.38
     ]
    },
    "wire": {
-    "mm": 0.4,
+    "mm": 0.441,
     "at": [
-     -0.79,
-     3.32,
-     11.43
+     -0.74,
+     0.23,
+     10.5
     ]
    },
    "gap": {
-    "mm": 0.323,
+    "mm": 0.513,
     "at": [
-     1.83,
-     3.98,
-     10.78
+     -0.37,
+     4.6,
+     10.45
     ]
    },
    "detail": {
-    "mm": 0.174,
+    "mm": 0.476,
     "at": [
-     1.13,
-     4.78,
-     11.04
+     0.97,
+     3.18,
+     10.34
     ]
    },
    "spot": {
-    "mm": 0.4,
+    "mm": 0.399,
     "at": [
-     -0.79,
-     3.32,
-     11.43
+     0.12,
+     4.13,
+     11.2
     ]
    },
    "size_mm": [
-    19.39,
-    7.12,
-    21.42
+    19.33,
+    7.07,
+    21.1
    ],
    "cut": null,
    "unmeasured_cuts": [
     {
-     "mm": 0.107,
+     "mm": 0.144,
      "at": [
-      -0.85,
-      -0.13,
-      10.48
+      0.3,
+      0.23,
+      10.54
      ],
-     "open_deg": 130,
-     "surface_mm": 0.218,
-     "depth_mm": 0.05
+     "open_deg": 160,
+     "surface_mm": 0.238,
+     "depth_mm": 0.024
     },
     {
-     "mm": 0.15,
+     "mm": 0.162,
      "at": [
-      0.39,
-      -0.5,
-      10.58
+      0.73,
+      1.8,
+      11.03
      ],
-     "open_deg": 130,
-     "surface_mm": 0.218,
-     "depth_mm": 0.05
+     "open_deg": 124,
+     "surface_mm": 0.293,
+     "depth_mm": 0.085
     }
    ]
   },
@@ -171,8 +179,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-     "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.11 mm wide at half its depth (0.22 mm at the surface, 130 degrees open) at [-0.85, -0.13, 10.48]"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "formlabs_form4": {
@@ -189,7 +196,7 @@
     "risks": [],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-     "2 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.11 mm wide at half its depth (0.22 mm at the surface, 130 degrees open) at [-0.85, -0.13, 10.48]"
+     "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.14 mm wide at half its depth (0.24 mm at the surface, 160 degrees open) at [0.3, 0.23, 10.54]"
     ]
    },
    "dws_029mkiii_hr": {
@@ -204,7 +211,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.40 mm at [-0.29, 2.82, 11.44]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "casting: wall 0.44 mm at [0.52, -0.86, 9.38]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the smallest wall",
@@ -218,7 +225,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.40 mm at [-0.29, 2.82, 11.44]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "casting: wall 0.44 mm at [0.52, -0.86, 9.38]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the smallest wall",
@@ -233,8 +240,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-     "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.11 mm wide at half its depth (0.22 mm at the surface, 130 degrees open) at [-0.85, -0.13, 10.48]"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "b9_core_xl": {
@@ -242,15 +248,14 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-     "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.11 mm wide at half its depth (0.22 mm at the surface, 130 degrees open) at [-0.85, -0.13, 10.48]"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "flashforge_wj530": {
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.40 mm at [-0.29, 2.82, 11.44]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "casting: wall 0.44 mm at [0.52, -0.86, 9.38]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the smallest wall",
@@ -271,7 +276,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wall 0.40 mm at [-0.29, 2.82, 11.44]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wall 0.44 mm at [0.52, -0.86, 9.38]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ]
    }
   },
@@ -280,7 +285,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.40 mm at [-0.29, 2.82, 11.44]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm at [0.52, -0.86, 9.38]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -292,7 +297,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.40 mm at [-0.29, 2.82, 11.44]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm at [0.52, -0.86, 9.38]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -304,7 +309,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.40 mm at [-0.29, 2.82, 11.44]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm at [0.52, -0.86, 9.38]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -316,7 +321,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.40 mm at [-0.29, 2.82, 11.44]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm at [0.52, -0.86, 9.38]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "flask size not fully published",
@@ -329,7 +334,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.40 mm at [-0.29, 2.82, 11.44]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm at [0.52, -0.86, 9.38]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -341,7 +346,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.40 mm at [-0.29, 2.82, 11.44]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm at [0.52, -0.86, 9.38]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "flask size not fully published",
@@ -354,7 +359,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.40 mm at [-0.29, 2.82, 11.44]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm at [0.52, -0.86, 9.38]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -366,7 +371,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.40 mm at [-0.29, 2.82, 11.44]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm at [0.52, -0.86, 9.38]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -378,7 +383,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.40 mm at [-0.29, 2.82, 11.44]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm at [0.52, -0.86, 9.38]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -390,7 +395,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.40 mm at [-0.29, 2.82, 11.44]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.44 mm at [0.52, -0.86, 9.38]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -400,45 +405,275 @@
    }
   }
  },
+ "setter": [
+  {
+   "stone": 0,
+   "shape": "round",
+   "size_mm": 1.15,
+   "at": [
+    -0.1,
+    3.45,
+    11.02
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      0.08,
+      4.08,
+      11.19
+     ],
+     "pusher": 0.348,
+     "graver": 0.357
+    },
+    {
+     "at": [
+      -0.57,
+      3.92,
+      11.2
+     ],
+     "pusher": 0.335,
+     "graver": 0.341
+    },
+    {
+     "at": [
+      0.54,
+      3.62,
+      11.19
+     ],
+     "pusher": 0.335,
+     "graver": 0.346
+    },
+    {
+     "at": [
+      0.36,
+      2.98,
+      11.2
+     ],
+     "pusher": 0.334,
+     "graver": 0.34
+    },
+    {
+     "at": [
+      -0.27,
+      2.82,
+      11.2
+     ],
+     "pusher": 0.34,
+     "graver": 0.349
+    },
+    {
+     "at": [
+      -0.73,
+      3.28,
+      11.19
+     ],
+     "pusher": 0.333,
+     "graver": 0.34
+    }
+   ],
+   "stone_spare_mm": 0.63
+  },
+  {
+   "stone": 1,
+   "shape": "round",
+   "size_mm": 1.15,
+   "at": [
+    -0.4,
+    4.62,
+    11.02
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -1.01,
+      4.5,
+      11.16
+     ],
+     "pusher": 0.273,
+     "graver": 0.285
+    },
+    {
+     "at": [
+      0.19,
+      4.82,
+      11.17
+     ],
+     "pusher": 0.274,
+     "graver": 0.284
+    }
+   ],
+   "stone_spare_mm": 0.259
+  },
+  {
+   "stone": 2,
+   "shape": "round",
+   "size_mm": 1.15,
+   "at": [
+    -1.27,
+    3.78,
+    11.02
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -1.47,
+      3.19,
+      11.16
+     ],
+     "pusher": 0.292,
+     "graver": 0.305
+    }
+   ],
+   "stone_spare_mm": 0.143
+  },
+  {
+   "stone": 3,
+   "shape": "round",
+   "size_mm": 1.15,
+   "at": [
+    -0.97,
+    2.61,
+    11.02
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      -0.55,
+      2.15,
+      11.17
+     ],
+     "pusher": 0.29,
+     "graver": 0.305
+    }
+   ],
+   "stone_spare_mm": 0.036
+  },
+  {
+   "stone": 4,
+   "shape": "round",
+   "size_mm": 1.15,
+   "at": [
+    0.2,
+    2.28,
+    11.02
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      0.82,
+      2.4,
+      11.17
+     ],
+     "pusher": 0.309,
+     "graver": 0.321
+    }
+   ],
+   "stone_spare_mm": 0.066
+  },
+  {
+   "stone": 5,
+   "shape": "round",
+   "size_mm": 1.15,
+   "at": [
+    1.06,
+    3.12,
+    11.02
+   ],
+   "set_before": null,
+   "beads": [
+    {
+     "at": [
+      1.28,
+      3.72,
+      11.18
+     ],
+     "pusher": 0.323,
+     "graver": 0.335
+    }
+   ],
+   "stone_spare_mm": 0.173
+  },
+  {
+   "stone": 6,
+   "shape": "round",
+   "size_mm": 1.15,
+   "at": [
+    0.76,
+    4.29,
+    11.02
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.287
+  },
+  {
+   "stone": 7,
+   "shape": "round",
+   "size_mm": 1.3,
+   "at": [
+    -0.2,
+    -0.24,
+    10.49
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.043
+  }
+ ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "69b42a506240",
+ "rules": "744c8da66762",
  "weight": {
-  "cast_g": 1.311,
+  "cast_g": 1.24,
   "stones_g": 0.016,
-  "total_g": 1.327,
-  "polished_g": 1.282,
+  "total_g": 1.256,
+  "polished_g": 1.212,
   "polished_g_range": [
-   1.272,
-   1.291
+   1.203,
+   1.221
   ],
   "melt_g": [
-   2.622,
-   2.884
+   2.48,
+   2.728
   ]
  },
- "shape": "ac3d16bcd3a3d715",
+ "shape": "880d701949cf1e20",
  "lightweight": {
   "castable": true,
   "failing": [],
   "notes": [
-   "band.width: 0.9 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 54 deg from the head, (-7.45, -0.26, 5.37): under 1.0 mm over 1 deg of the band",
+   "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
+   "casting: flow: 1 masses need their own feeder (0 severe)",
+   "band.thickness: 0.887 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 37 deg from the head, (5.46, 0.64, 7.30): under 1.0 mm over 140 deg of the band",
+   "band.thickness.head: 0.873 mm (limit 0.9 mm; CONVENTIONS \u00a72, under the head) at 15 deg from the head, (2.41, 2.04, 8.79): under 0.9 mm over 44 deg of the band",
+   "band.width: 0.8 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 63 deg from the head, (8.16, -0.16, 4.10): under 1.0 mm over 89 deg of the band",
+   "band.width.head: 0.7 mm (limit 0.9 mm; CONVENTIONS \u00a72, under the head) at 25 deg from the head, (3.90, 1.34, 8.24): under 0.9 mm over 29 deg of the band",
+   "wall.hollow: 0.435 mm (limit 0.24 mm; HANDOVER.md 8 Metal; casting_rules.csv cast.wall.abs_min) at (-0.17, -0.33, 9.73): an undeclared wall 0.43 mm over 5.7 mm2 under a stone seat: open until the builder declares it",
+   "rubber mould: 20% of the skin is shaded from both halves pulled along z: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
+   "setter: tightest: stone 7 has 0.04 mm to spare on its way in, the pusher 0.29 mm at a claw or bead of stone 3, the graver 0.31 mm at a claw or bead of stone 3",
    "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
-   "stones: stone 1 (round 1.15 mm at [-0.40, 4.67, 11.14]) and stone 2 (round 1.15 mm at [-1.26, 3.83, 11.14]) are 0.058 mm apart; 12 pairs under 0.1 mm",
-   "RISKY: 12 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.40 mm: the designer gauges allow it, the factory may refuse it",
-   "narrow gap: 2.7 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.14 mm: it may fill in the casting",
-   "standard: BELOW  beads_per_cm2 3.75 (designers 15.63 reserved-07 to 23.05 reserved-11): beads and claw tips per cm2 of metal surface. Do: set the beads closer, in full rows (no photo was compared)",
-   "standard: ABOVE  back_polish_um 2.72 (designers 0 GLBR-0013.stl to 1.9 reserved-08): the same on the hidden side (inside a ring, the plainer face of a flat piece), um. Do: finish the inside and the back like the front"
+   "stones: stone 0 (round 1.15 mm at [-0.10, 3.45, 11.02]) and stone 6 (round 1.15 mm at [0.76, 4.29, 11.02]) are 0.060 mm apart; 12 pairs under 0.1 mm",
+   "RISKY: 3 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.17 mm: the designer gauges allow it, the factory may refuse it",
+   "RISKY: 2 blades, thinnest first: 0.45 mm at [-0.1, -0.41, 9.85], 0.45 mm at [-1.55, 2.53, 9.16]",
+   "RISKY: 1 bar, thinnest first: 0.17 mm at [-0.85, 2.58, 11.11]",
+   "narrow gap: 0.5 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.10 mm: it may fill in the casting",
+   "standard: BELOW  beads_per_cm2 4 (designers 15.63 reserved-07 to 23.05 reserved-11): beads and claw tips per cm2 of metal surface. Do: set the beads closer, in full rows (no photo was compared)",
+   "standard: ABOVE  back_polish_um 3 (designers 0 GLBR-0013.stl to 1.9 reserved-08): the same on the hidden side (inside a ring, the plainer face of a flat piece), um. Do: finish the inside and the back like the front"
   ],
-  "grams": 1.218,
+  "grams": 1.164,
   "findings": [],
   "remarks": [
-   "nicks not judged by measuring on: front (10%), back (39%), top (60%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
+   "nicks not judged by measuring on: left (6%), right (6%), front (16%), back (48%), top (67%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
   ],
-  "faces": 367372,
+  "faces": 461240,
   "size_mm": [
-   19.39,
-   7.12,
-   21.32
+   19.28,
+   7.08,
+   21.05
   ],
   "stone_plan": {
    "stone_type": "cz",
@@ -505,73 +740,73 @@
   "machines": {
    "measures": {
     "wall": {
-     "mm": 0.4,
+     "mm": 0.445,
      "at": [
-      -0.79,
-      3.33,
-      11.42
+      -0.34,
+      -1.18,
+      9.63
      ]
     },
     "wire": {
-     "mm": 0.4,
+     "mm": 0.438,
      "at": [
-      -0.29,
-      2.83,
-      11.44
+      -0.33,
+      -0.99,
+      10.51
      ]
     },
     "gap": {
-     "mm": 0.311,
+     "mm": 0.516,
      "at": [
-      0.44,
-      5.39,
-      10.77
+      -0.38,
+      4.56,
+      10.48
      ]
     },
     "detail": {
-     "mm": 0.18,
+     "mm": 0.454,
      "at": [
-      1.24,
-      2.2,
-      10.77
+      -1.3,
+      3.79,
+      10.5
      ]
     },
     "spot": {
      "mm": 0.4,
      "at": [
-      -0.79,
-      3.33,
-      11.42
+      0.37,
+      2.94,
+      11.18
      ]
     },
     "size_mm": [
-     19.39,
-     7.12,
-     21.32
+     19.28,
+     7.07,
+     21.05
     ],
     "cut": null,
     "unmeasured_cuts": [
      {
-      "mm": 0.107,
+      "mm": 0.144,
       "at": [
-       -0.85,
-       -0.13,
-       10.48
+       0.3,
+       0.23,
+       10.54
       ],
-      "open_deg": 130,
-      "surface_mm": 0.218,
-      "depth_mm": 0.05
+      "open_deg": 160,
+      "surface_mm": 0.238,
+      "depth_mm": 0.024
      },
      {
-      "mm": 0.15,
+      "mm": 0.162,
       "at": [
-       0.39,
-       -0.5,
-       10.58
+       0.73,
+       1.8,
+       11.03
       ],
-      "open_deg": 130,
-      "surface_mm": 0.218,
-      "depth_mm": 0.05
+      "open_deg": 124,
+      "surface_mm": 0.293,
+      "depth_mm": 0.085
      }
     ]
    },
@@ -589,8 +824,7 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-      "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.11 mm wide at half its depth (0.22 mm at the surface, 130 degrees open) at [-0.85, -0.13, 10.48]"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "formlabs_form4": {
@@ -607,7 +841,7 @@
      "risks": [],
      "unknown": [
       "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-      "2 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.11 mm wide at half its depth (0.22 mm at the surface, 130 degrees open) at [-0.85, -0.13, 10.48]"
+      "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.14 mm wide at half its depth (0.24 mm at the surface, 160 degrees open) at [0.3, 0.23, 10.54]"
      ]
     },
     "dws_029mkiii_hr": {
@@ -622,7 +856,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.40 mm at [-0.79, 3.33, 11.42]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "casting: wall 0.45 mm at [-0.34, -1.18, 9.63]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the smallest wall",
@@ -636,7 +870,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.40 mm at [-0.79, 3.33, 11.42]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "casting: wall 0.45 mm at [-0.34, -1.18, 9.63]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the smallest wall",
@@ -651,8 +885,7 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-      "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.11 mm wide at half its depth (0.22 mm at the surface, 130 degrees open) at [-0.85, -0.13, 10.48]"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "b9_core_xl": {
@@ -660,15 +893,14 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-      "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.11 mm wide at half its depth (0.22 mm at the surface, 130 degrees open) at [-0.85, -0.13, 10.48]"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "flashforge_wj530": {
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.40 mm at [-0.79, 3.33, 11.42]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "casting: wall 0.45 mm at [-0.34, -1.18, 9.63]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the smallest wall",
@@ -689,7 +921,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wall 0.40 mm at [-0.79, 3.33, 11.42]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wall 0.45 mm at [-0.34, -1.18, 9.63]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ]
     }
    },
@@ -698,7 +930,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.40 mm at [-0.79, 3.33, 11.42]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.45 mm at [-0.34, -1.18, 9.63]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -710,7 +942,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.40 mm at [-0.79, 3.33, 11.42]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.45 mm at [-0.34, -1.18, 9.63]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -722,7 +954,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.40 mm at [-0.79, 3.33, 11.42]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.45 mm at [-0.34, -1.18, 9.63]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -734,7 +966,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.40 mm at [-0.79, 3.33, 11.42]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.45 mm at [-0.34, -1.18, 9.63]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "flask size not fully published",
@@ -747,7 +979,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.40 mm at [-0.79, 3.33, 11.42]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.45 mm at [-0.34, -1.18, 9.63]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -759,7 +991,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.40 mm at [-0.79, 3.33, 11.42]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.45 mm at [-0.34, -1.18, 9.63]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "flask size not fully published",
@@ -772,7 +1004,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.40 mm at [-0.79, 3.33, 11.42]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.45 mm at [-0.34, -1.18, 9.63]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -784,7 +1016,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.40 mm at [-0.79, 3.33, 11.42]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.45 mm at [-0.34, -1.18, 9.63]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -796,7 +1028,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.40 mm at [-0.79, 3.33, 11.42]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.45 mm at [-0.34, -1.18, 9.63]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -808,7 +1040,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.40 mm at [-0.79, 3.33, 11.42]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.45 mm at [-0.34, -1.18, 9.63]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -818,25 +1050,247 @@
     }
    }
   },
+  "setter": [
+   {
+    "stone": 0,
+    "shape": "round",
+    "size_mm": 1.15,
+    "at": [
+     -0.1,
+     3.45,
+     11.02
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -0.27,
+       2.83,
+       11.19
+      ],
+      "pusher": 0.334,
+      "graver": 0.341
+     },
+     {
+      "at": [
+       0.53,
+       3.61,
+       11.2
+      ],
+      "pusher": 0.332,
+      "graver": 0.339
+     },
+     {
+      "at": [
+       -0.57,
+       3.93,
+       11.2
+      ],
+      "pusher": 0.339,
+      "graver": 0.345
+     },
+     {
+      "at": [
+       0.35,
+       3.0,
+       11.19
+      ],
+      "pusher": 0.32,
+      "graver": 0.325
+     },
+     {
+      "at": [
+       0.08,
+       4.08,
+       11.18
+      ],
+      "pusher": 0.335,
+      "graver": 0.34
+     },
+     {
+      "at": [
+       -0.74,
+       3.31,
+       11.19
+      ],
+      "pusher": 0.34,
+      "graver": 0.348
+     }
+    ],
+    "stone_spare_mm": 0.629
+   },
+   {
+    "stone": 1,
+    "shape": "round",
+    "size_mm": 1.15,
+    "at": [
+     -0.4,
+     4.62,
+     11.02
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       0.21,
+       4.83,
+       11.16
+      ],
+      "pusher": 0.303,
+      "graver": 0.314
+     },
+     {
+      "at": [
+       -1.01,
+       4.51,
+       11.17
+      ],
+      "pusher": 0.295,
+      "graver": 0.309
+     }
+    ],
+    "stone_spare_mm": 0.263
+   },
+   {
+    "stone": 2,
+    "shape": "round",
+    "size_mm": 1.15,
+    "at": [
+     -1.27,
+     3.78,
+     11.02
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -1.48,
+       3.18,
+       11.16
+      ],
+      "pusher": 0.296,
+      "graver": 0.309
+     }
+    ],
+    "stone_spare_mm": 0.14
+   },
+   {
+    "stone": 3,
+    "shape": "round",
+    "size_mm": 1.15,
+    "at": [
+     -0.97,
+     2.61,
+     11.02
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       -0.56,
+       2.13,
+       11.16
+      ],
+      "pusher": 0.293,
+      "graver": 0.307
+     }
+    ],
+    "stone_spare_mm": 0.045
+   },
+   {
+    "stone": 4,
+    "shape": "round",
+    "size_mm": 1.15,
+    "at": [
+     0.2,
+     2.28,
+     11.02
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       0.81,
+       2.39,
+       11.16
+      ],
+      "pusher": 0.304,
+      "graver": 0.317
+     }
+    ],
+    "stone_spare_mm": 0.055
+   },
+   {
+    "stone": 5,
+    "shape": "round",
+    "size_mm": 1.15,
+    "at": [
+     1.06,
+     3.12,
+     11.02
+    ],
+    "set_before": null,
+    "beads": [
+     {
+      "at": [
+       1.28,
+       3.72,
+       11.17
+      ],
+      "pusher": 0.297,
+      "graver": 0.309
+     }
+    ],
+    "stone_spare_mm": 0.181
+   },
+   {
+    "stone": 6,
+    "shape": "round",
+    "size_mm": 1.15,
+    "at": [
+     0.76,
+     4.29,
+     11.02
+    ],
+    "set_before": null,
+    "beads": [],
+    "stone_spare_mm": 0.291
+   },
+   {
+    "stone": 7,
+    "shape": "round",
+    "size_mm": 1.3,
+    "at": [
+     -0.2,
+     -0.24,
+     10.49
+    ],
+    "set_before": null,
+    "beads": [],
+    "stone_spare_mm": 0.043
+   }
+  ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "69b42a506240",
+  "rules": "744c8da66762",
   "weight": {
-   "cast_g": 1.218,
+   "cast_g": 1.164,
    "stones_g": 0.016,
-   "total_g": 1.234,
-   "polished_g": 1.191,
+   "total_g": 1.18,
+   "polished_g": 1.138,
    "polished_g_range": [
-    1.181,
-    1.2
+    1.129,
+    1.147
    ],
    "melt_g": [
-    2.436,
-    2.68
+    2.328,
+    2.561
    ]
   },
   "lightening": {
    "strategy": "built lighter",
-   "saved_pct": 7.1
+   "saved_pct": 6.1,
+   "saved_g": 0.08,
+   "says": "the light version saves 0.08 g of gold (6.1 %)"
   }
  },
  "hand_verdict": {
@@ -895,10 +1349,10 @@
   "build": "4158acf5ee4a"
  },
  "stamp": {
-  "round": 1,
+  "round": 17,
   "first_signed": "2026-12-30T18:40:19+00:00",
-  "signed": "2026-12-30T18:50:50+00:00",
-  "minutes": 10.5,
-  "sign_minutes": 3.2
+  "signed": "2026-12-31T10:24:25+00:00",
+  "minutes": 944.1,
+  "sign_minutes": 4.9
  }
 }
