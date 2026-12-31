@@ -1411,6 +1411,9 @@ questions:
   matters: looks
   kind: any
   to_close: "pool count F10: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
 - row: pave_largest_stone_for_band
   matters: stone lost
   kind: ring (pave and eternity)
