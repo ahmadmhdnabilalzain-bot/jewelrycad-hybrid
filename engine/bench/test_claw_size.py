@@ -70,32 +70,50 @@ def _domes(d, rim_top):
 def test_a_claw_that_rises_out_of_a_high_rim_is_read_at_its_widest_and_never_dropped():
     rows = claw_size.read(_mesh(_domes(0.9, 0.9)), [_stone()])           # 0.55 of each dome shows
     assert len(rows) == 4 and all(r['emerges'] and r['shaft'] > 0.85 for r in rows), rows
-    said = claw_size.notes(_mesh(_domes(0.9, 1.3)), [_stone()])          # 0.15 shows: 0.67 across at its foot
+    _, said = claw_size.judge(_mesh(_domes(0.9, 1.3)), [_stone()], 18)       # 0.15 shows: 0.67 across at its foot
     assert said == [], said
-    said = claw_size.notes(_mesh(_domes(0.6, 1.2)), [_stone()])          # 0.45 across where it shows: says so
+    _, said = claw_size.judge(_mesh(_domes(0.6, 1.2)), [_stone()], 18)       # 0.45 across where it shows: says so
     assert len(said) == 1 and 'showing' in said[0] and 'RISKY' not in said[0], said
-    said = claw_size.notes(_mesh(_domes(0.9, 1.4)), [_stone()])          # 0.05 shows: no claw found, and that is said
+    _, said = claw_size.judge(_mesh(_domes(0.9, 1.4)), [_stone()], 18)       # 0.05 shows: no claw found, and that is said
     assert len(said) == 1 and 'not read' in said[0], said
 
 
 def test_one_claw_read_on_a_stone_is_a_stone_not_read():
     one = m3d.Manifold.cube((1.09, 0.55, 1.44), True).translate((2.1, W / 2 + 0.305, 0.42))
-    said = claw_size.notes(_mesh(one), [_stone()])
+    _, said = claw_size.judge(_mesh(one), [_stone()], 18)
     assert len(said) == 1 and 'not read' in said[0], said
 
 
 def test_the_remarks_say_shaft_notch_and_what_could_not_be_read():
-    said = claw_size.notes(_mesh(_pads(0.41)), [_stone()])
-    assert len(said) == 1 and 'RISKY' in said[0] and '0.41 mm' in said[0] and 'CD-033' in said[0], said
-    said = claw_size.notes(_mesh(_pads(0.47)), [_stone()])
-    assert len(said) == 1 and 'CD-034' in said[0] and 'RISKY' not in said[0], said
-    assert claw_size.notes(_mesh(_pads(0.55)), [_stone()]) == []
-    said = claw_size.notes(_mesh(m3d.Manifold.cube((9, 9, 0.5), True).translate((0, 0, -3))), [_stone()])
+    refused, said = claw_size.judge(_mesh(_pads(0.47)), [_stone()], 18)
+    assert refused == [] and len(said) == 1 and 'CD-034' in said[0] and 'RISKY' not in said[0], said
+    assert claw_size.judge(_mesh(_pads(0.55)), [_stone()], 18) == ([], [])
+    _, said = claw_size.judge(_mesh(m3d.Manifold.cube((9, 9, 0.5), True).translate((0, 0, -3))), [_stone()], 18)
     assert len(said) == 1 and 'not read' in said[0], said
-    assert claw_size.notes(_mesh(_pads(0.41)), [_stone('pave')]) == []             # beads keep their own floor
+    assert claw_size.judge(_mesh(_pads(0.41)), [_stone('pave')], 18) == ([], [])     # beads keep their own floor
 
 
-def test_the_sign_off_says_it_of_the_written_file_and_does_not_refuse_for_it_yet():
+def test_a_shaft_under_the_floor_of_its_karat_refuses():
+    for karat in (14, 18):
+        refused, said = claw_size.judge(_mesh(_pads(0.44)), [_stone()], karat)
+        assert len(refused) == 1 and '0.44 mm' in refused[0] and 'CD-033' in refused[0] and said == [], (refused, said)
+        refused, said = claw_size.judge(_mesh(_pads(0.46)), [_stone()], karat)
+        assert refused == [] and len(said) == 1 and '0.46 mm' in said[0], (refused, said)
+    for karat, floor, row in ((21, 0.52, 'min.prong.21k.derived'), (22, 0.55, 'min.prong.22k.derived')):
+        refused, _ = claw_size.judge(_mesh(_pads(floor - 0.01)), [_stone()], karat)
+        assert len(refused) == 1 and row in refused[0], (karat, refused)
+        assert claw_size.judge(_mesh(_pads(floor + 0.01)), [_stone()], karat) == ([], [])
+    refused, said = claw_size.judge(_mesh(_pads(0.41)), [_stone()], 9)                # no row: told only
+    assert refused == [] and len(said) == 1 and '0.41 mm' in said[0] and 'no row' in said[0], (refused, said)
+
+
+def test_a_dome_that_only_shows_over_its_rim_is_never_refused():
+    for karat in (18, 22):
+        refused, said = claw_size.judge(_mesh(_domes(0.6, 1.2)), [_stone()], karat)   # 0.45 or so showing
+        assert refused == [] and len(said) == 1 and 'showing' in said[0], (refused, said)
+
+
+def test_the_sign_off_refuses_it_on_the_written_file():
     plate = m3d.Manifold.cube((10, 10, 1.0), True).translate((0, 0, -2.0 - 0.5))
     feet = m3d.Manifold.cube((9, 9, 1.8), True).translate((0, 0, -1.3)) - m3d.Manifold.cube((5.56, 9.1, 3), True)
     metal = _mesh(plate + feet + _pads(0.41) + m3d.Manifold.cube((9, 0.7, 2.0), True).translate((0, 3.55, -1.6))
@@ -103,9 +121,8 @@ def test_the_sign_off_says_it_of_the_written_file_and_does_not_refuse_for_it_yet
     order = checklist.Order('pendant', karat='18k', design='claws', bail=checklist.Bail((0, 4, 0), 'Z', 1.0))
     with tempfile.TemporaryDirectory() as folder:
         signed = checklist.sign_off(metal, [_stone()], order, folder, photo_stones=[])
-    said = [n for n in signed['notes'] if 'claw shaft' in n]
-    assert len(said) == 1 and said[0].startswith('RISKY') and '0.41 mm' in said[0], signed['notes']
-    assert not any('claw shaft' in f for f in signed['failing']), signed['failing']
+    said = [f for f in signed['failing'] if 'claw shaft' in f]
+    assert len(said) == 1 and '0.41 mm' in said[0] and not signed['castable'], signed['failing']
 
 
 if __name__ == '__main__':

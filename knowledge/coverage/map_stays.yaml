@@ -13,9 +13,19 @@ places:
   state: weak
 - decision: cufflinks against knocks
   axes: [back, face, stones]
-  rows: [cufflink_chain_link_strength, cufflink_stone_setting, cufflink_monogram_wear, cufflink_stamp_place, claws_for_fragile_and_active, sharp_points_blunted]
+  rows: [cufflink_chain_link_strength, cufflink_stone_setting, cufflink_monogram_wear, cufflink_stamp_place]
+  state: weak
+  only: [cufflinks]
+- decision: claws and points against knocks
+  axes: [stones]
+  rows: [claws_for_fragile_and_active, sharp_points_blunted]
   state: weak
 - decision: peg and pearl joints
   axes: [diameter, clearance]
-  rows: [peg_head_fit, separate_part_gap, pearl_on_a_ring, pearl_replaceable_in_gold_work]
+  rows: [peg_head_fit, separate_part_gap, pearl_replaceable_in_gold_work]
   state: weak
+- decision: pearl on a ring
+  axes: [diameter]
+  rows: [pearl_on_a_ring]
+  state: weak
+  only: [ring]
