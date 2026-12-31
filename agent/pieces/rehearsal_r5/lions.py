@@ -23,7 +23,8 @@ LOW, HIGH = np.array([-.5, -4.7, -4.7]), np.array([7.9, 5.9, 5.3])
 PEAR = (3.6, 2.9)            # the diamond on the forehead
 PEAR_A = 1.75                # its middle, from the neck ring
 BEAD, PITCH, PROUD = .40, .40, .21     # face beads: polishing takes about 0.1 of the top, the printers' detail is 0.10 to 0.13
-FACETS_MM = .004             # facets that leave the skin by less are merged
+WEB = .3                     # from the middle between two heads to where their skins stand free (the printers' finest gap is 0.17)
+FACETS_MM = .001            # facets that leave the skin by less are merged
 
 
 def _smin(x, y, k):
@@ -263,15 +264,27 @@ def head(plain: bool = False) -> m3d.Manifold:
     return clay(plain).solid()
 
 
+def web() -> m3d.Manifold:
+    """What fills the crevice where two heads lean on each other: the outline there, a little smaller, laid across."""
+    side = head(True).transform(np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, HALF_W]], float)).slice(WEB)
+    return m3d.Manifold.extrude(side.offset(-.06, m3d.JoinType.Round, 2., 32), WEB + .1).translate((0, 0, -HALF_W - .1))
+
+
 @lru_cache(4)
 def cavity(wall: float) -> m3d.Manifold:
-    """The hollow of a head: its skin `wall` further in, open behind to the rail and below to the wrist."""
+    """The hollow of a head: its skin `wall` further in, open behind to the rail and below to the wrist, and open to its
+    twin's hollow: two walls back to back would be one lump."""
     c = clay(plain=True)
     inside = c.f < 0
     pad, ring = round(2.4 / STEP), round(.48 / STEP)
-    inside = np.concatenate([np.repeat(inside[ring:ring + 1], pad, 0), inside[ring:]])                 # behind the ring the rail goes on
-    low = int((-3.0 - LOW[1]) / STEP)
-    inside[:, :low] = inside[:, low:low + 1]                                              # and below it is open
-    deep = distance_transform_edt(np.pad(inside, ((0, 0), (pad, 0), (0, 0)), 'edge')) * STEP
-    f = gaussian_filter(wall - deep[pad - ring:, pad:], .072 / STEP)
-    return _solid(f)
+    behind, waist = inside[ring].copy(), round((-.2 - LOW[1]) / STEP)
+    behind[:waist] |= inside[round((1.6 - LOW[0]) / STEP), :waist]                        # the waist of the foot has no wall across
+    inside = np.concatenate([np.repeat(behind[None], pad + round(1.1 / STEP), 0), inside[ring + round(1.1 / STEP):]])
+    inside[pad:pad + round(1.1 / STEP), waist:] = (c.f < 0)[ring:ring + round(1.1 / STEP), waist:]
+    low, twin = round((-3.0 - LOW[1]) / STEP), round((WEB - HALF_W - LOW[2]) / STEP)
+    inside[:, :low] = inside[:, low:low + 1]                                              # below it is open
+    inside[:, :, :twin] = inside[:, :, twin:twin + 1]
+    deep = distance_transform_edt(np.pad(inside, ((0, 0), (pad, 0), (pad, 0)), 'edge')) * STEP
+    f, on = gaussian_filter(wall - deep[pad - ring:, pad:, pad:], .12 / STEP), 9
+    m = _solid(np.concatenate([np.repeat(f[2:3], on, 0), f[2:]]))         # on through the head's back: ending at it leaves a film
+    return m.translate(((2 - on) * STEP, 0, 0))

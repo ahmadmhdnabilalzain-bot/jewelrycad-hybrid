@@ -13,7 +13,6 @@ import time
 from collections import Counter
 from pathlib import Path
 
-import trimesh
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -87,7 +86,7 @@ def build(photo: Path, light: bool = False) -> Piece:
     threads, pins = screws()
     assembly = model.Piece('bangle_hinged', parts, size_mm=INNER_MM, target_mm=INNER_MM, stones=stones,
                            hardware=hardware, links=links, hinges=hinges(parts, hardware), closures=threads, pins=pins)
-    metal = trimesh.util.concatenate([seats.manifold_to_trimesh(m) for _, m in parts])
+    metal = seats.join([(seats.manifold_to_trimesh(m), (0., 0., 0.)) for _, m in parts])
     order = checklist.Order('bracelet', '18k', 'yellow', bodies=len(parts), bangle=True, design='rehearsal_r5',
                             stone='cz')
     return Piece(metal, stones, order,

@@ -18,15 +18,15 @@ from joints.base import Motion
 PX_PER_MM, CENTRE_PX = 27.2, (1733.0, 1190.0)
 BALL_SEG = 72
 RAIL_D = 1.0
-COLLAR_D, COLLAR_T = 2.6, 0.3                  # wider than a ring is open: a strand cannot run along its rail
+COLLAR_D, COLLAR_T = 2.6, 0.4                  # wider than a ring is open: a strand cannot run along its rail
 COLLAR_AT = (-6.2, -3.1, 0.0, 3.1, 6.2)       # mm along a rail, between the strands
 STRAND_AT = (-4.7, -1.55, 1.55, 4.7)          # mm along a rail, left strand first
 POST_AT = 6.3                                 # mm along a rail: the posts that carry it
 STONE_L, STONE_W = 4.1, 3.3                   # photo: the three cabochons, long axis across the box
 STONE_AT = (-4.0, 0.0, 4.0)
 BOX_HALF = (6.4, 2.8)
-FLOOR_Z, FACE_Z, LIP_Z, SEAT_Z = -2.1, 1.4, 2.4, 1.7      # a deep frame: rim and dividers 1 mm over the face
-SLOT_HALF_X, SLOT_Z = 2.4, (-1.5, 0.2)        # the tongue's cavity
+FLOOR_Z, FACE_Z, LIP_Z, SEAT_Z = -2.1, 1.4, 2.5, 1.8      # a deep frame: rim and dividers 1 mm over the face
+SLOT_HALF_X, SLOT_Z = 2.4, (-1.5, 0.15)        # the tongue's cavity
 LEAF, LEAF_Z = 0.5, (-1.4, -0.5)              # the folded tongue: two leaves, 0.4 apart
 TONGUE_TIP, SHUT_Y = -3.4, -3.35              # the tongue's end; how far off the box's origin the tongue lies when shut
 # The catch, hidden under the box: the front strip of its floor is the spring. It is joined at its left end, carries a step
@@ -130,6 +130,7 @@ def _ruby_box() -> m3d.Manifold:
     frame = _box((-hx, hx), (-hy, hy), (FACE_Z - 0.01, LIP_Z))
     for x in STONE_AT:
         frame -= _box((x - 1.7, x + 1.7), (-2.1, 2.1), (FACE_Z - 0.1, LIP_Z + 0.1))
+        body += seats.stone_rim('cabochon', STONE_L, STONE_W, _stone_frame(x), (.3, .3)).bases        # its bezel, standing in the frame
     body += [frame, *_rail(BOX.rail_y, hy - 0.4)]
     body += _knob(-7.2, 0.6, 1.0) + _knob(7.2, 0.6, 1.0)
     solid = _union(body)

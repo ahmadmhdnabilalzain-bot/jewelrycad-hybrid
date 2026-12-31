@@ -1,44 +1,35 @@
-# rehearsal_r5: hinged hollow bangle with four-strand chains and a box clasp (18k yellow, 80 x 70 x 20 mm)
+# rehearsal_r5: hinged hollow bangle with lion hinges, four-strand chains and a box clasp (18k yellow, 80 x 70 x 20 mm)
 
-## Results, side by side
-Minutes count from the photo on the bench. "First full result" is both weights signed off with three readers.
+After the museum's "Bracelet with Lion Hinges", Metropolitan Museum 447083 (19.111.2), 19th century, public domain.
+Judged against one photo (`photo.yaml`, the view called _1 here); the museum's other views gave the shape.
+The rounds before 31 December built the ends as leaf collars. They are lion heads: only the other views show it.
 
-| | first full result (round 3) | built once more (round 4) |
-|---|---|---|
-| minute | 112 (6 of them lost to a container restart) | 157 |
-| what changed | | collars built with the new `bench.wrapped_leaf`, rounder flowers |
-| standard, 18k yellow | castable, 71.129 g | castable, 71.57 g |
-| light | castable, 59.982 g | castable, 60.427 g (48 masses need a feeder, 5 severe; 663 debris fragments dropped) |
-| size, mm (ordered 80 x 70 x 20) | 80.0 x 71.3 x 17.2 | 80.0 x 71.1 x 17.0 |
-| flow, standard | 36 masses need a feeder, 0 severe | 40, 0 severe |
-| readers | 0 of 3 | 0 of 3 |
-| main elements WRONG | carved collars (3 of 3) | carved collars (3 of 3), chain tassels (1 of 3) |
-| minor WRONG | joint flowers (2 of 3) | leaf motifs (1 of 3) |
+## What each view told
+| view | what it gave |
+|---|---|
+| _1, the judged one | lengths: neck rings 24.6, 41.1 and 48.9 mm along the line from the crown's middle, hinge axis at 32.3, line 57.9; a head 7.2 mm from ring to snout; open wedge between two snouts; clasp and chains |
+| _0, _5, outer face | two rails side by side; 9 ruby cabochons a rail on the crown, 2 a rail on each arm; flat diamonds in lozenge frames between the rails, 10 and 2; twelve heads in pairs; six hinge knuckles, low |
+| _2, _4, from the side | the head's profile: nose on top, face falling to a round jaw on a scooped foot; bead band between two plain rims; ribbed ear whose rim runs down to the foot; pin about 1.3 mm inside the middle line |
+| _3, _6, the faces | falling almond eyes under heavy lids, narrow bridge, nostrils, a flat pear diamond on the brow in a closed setting, point to the rail |
 
-**It is not the piece in the photo yet.** The collars are deep chased foliage with sharp leaves and ridges; four
-constructions of mine (cups with wire leaves, overlapping blades, broad petals, narrow veined leaves) all read as smooth
-lumps. The depth is 3 mm under the museum's 20 mm: decided by the photo's proportions, not measured.
+**Guessed, because the photos are too soft:** the mouth inside, how many beads a row has, the ears between two heads, the
+underside of the clasp, the thickness of any wall. The stones' depth is not visible: flat old cut assumed, 0.9 mm over the bed.
 
-Stone plan: cubic zirconia cabochons, set after casting: 1 of 3.0 mm (right arm), 3 of 4.1 x 3.3 mm (clasp).
-Machines (standard, round 4): prints on dws_029mkiii_hr, solidscape_s300, mjp_2500w, flashforge_wj530; resin casting
-yes, wax casting no; all ten listed casters yes. The full table is `sign_off.json`, `machines`.
+## How it is made
+- `lions.py`: one head as one sculpted volume (masses, folds, beads last), used twelve times. Beads 0.40 across, 0.21 proud:
+  polishing takes about 0.1, so 0.11 is left. The grid's steps are combed out of the mesh; the volume stays.
+- `body.py`: crown and two arms, hollow, open towards the wrist. The heads' hollow follows their own skin.
+- Hinges: 2.0 mm pin in a 2.21 hole, wall 0.9 (grade A for a bangle). Pin and wall are what keep the knuckle row from being
+  lower than it is; the swing would allow more. Axis 0.8 inside the middle line: _1 reads 0.7, _4 about 1.3.
+  Riveted: pin with a flower soldered on its front, cast flower laid over the back, end peened into it.
+- `clasp.py`: the tongue in the photo is 3 mm long, and a spring that short strains four times what gold takes. So the
+  spring is the front strip of the box's floor, 13.3 mm long, with a thumb tab beside the box (press towards the wrist).
+  `test_clasp.py` closes the halves and measures: 0.25 mm bite, 0.38 % strain, limit 0.42 % **age hardened**. As cast it
+  would stay bent: the hardening is not optional, and no soldering near the box after it. It will wear; say so to the customer.
+- Delivered as photographed, clasp open. Chains and end bars are bought.
+- Stones: cubic zirconia; rubies as red cabochons, the diamonds as flat old cuts in collets open behind (light, cleaning).
 
-`sign_off.json` here is round 4's standard weight, from these sources.
-
-## Next
-1. The collars. Do not try a fifth invented shape: trace the leaves of one collar on the photo and lay them with
-   `bench.wrapped_leaf` (or sculpt one block, `agent/skills/sculpting.md`), and compare that one block large before the rest.
-2. Ask for the brief first (METHOD 1b), which this job never did.
-3. Chains: the readers want thicker, denser rolo links (`chains.py`: WIRE, LINK_OD, PITCH; END_OD must clear the rail).
-4. Cut the photo out: `uv run python engine/bench/cutout.py <photo> <cut.png> --coloured`; build and sign:
-   `PYTHONPATH=engine uv run python agent/pieces/rehearsal_r5/build.py <cut.png> <out> standard|light [pictures]`, one at
-   a time (two sign-offs side by side ran out of memory on 15 GB).
-
-## What was read
-Crown arc and two arms, hollow; six lotus collars with rope rings; two hinges with flower-head pins; per side a cross bar
-and four strands of rolo chain; a box clasp with three red cabochons; red domes along the outer edge.
-
-## Decided, not seen
-- The back face mirrors the front. The tube is open towards the wrist (hollowed from inside; castable, drains, lighter).
-- Outer-face cabochon: one 3.0 mm on the right arm (the photo shows red edge-on on that side only); the arch edge carries a grain line.
-- Delivered as photographed: clasp open. Chains, end bars and hinge pins are bought; castings are five.
+## Build and sign
+`uv run python tools/sign_record.py sign rehearsal_r5`; one weight alone:
+`PYTHONPATH=engine uv run python agent/pieces/rehearsal_r5/build.py <photo> <out> standard|light [pictures]`.
+Clasp: `cd engine; PYTHONPATH=.:../agent/pieces/rehearsal_r5 ../.venv/bin/python ../agent/pieces/rehearsal_r5/test_clasp.py`.

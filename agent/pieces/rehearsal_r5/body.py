@@ -35,20 +35,21 @@ TOP, FLOOR, BOTTOM = 3.75, 3.45, -3.75   # u of the cells' rims, of their floor,
 RIDGE = ((3.75, 0.), (1.05, 0.), (.72, .3), (.4, .3), (.05, 0.), (-2.9, -.2), (-3.75, -.75))   # flank: (u, out)
 DOT_D, DOT_PITCH, DOT_DEEP = .42, .66, .16               # the punched dots beside the ridge and at the wrist edge
 DOTS_U = ((-.12, -.01), (-2.5, -.17))                    # (u, the flank's own out there)
-RIM = .42                                                # rims along the cells and bars between them
+RIM = .5                                                 # rims along the cells and bars between them
 RUBY = (4.0, 3.0)
 CROWN_RUBIES, CROWN_PITCH = 9, 5.98                      # a row; pitch along the outer face
 ARM_RUBIES, ARM_PITCH = 2, 3.7                           # there the stones lie across the rail
 COLLET = .36                                             # a ruby's wall, inside its cell
-CROWN_LOZENGES, ARM_LOZENGES = (10, 5.42, 2.75, 3.0), (2, 4.4, 2.2, 2.5)     # count, pitch, half length, stone
+CROWN_LOZENGES, ARM_LOZENGES = (10, 5.34, 2.72, 3.0), (2, 4.4, 2.2, 2.5)     # count, pitch, half length, stone
 LOZENGE_W, LOZENGE_TOP, LOZENGE_LOW = 3.1, 3.7, 2.2
 LIP_WALL = .25                                              # and is this thin there (settings: 0.45 at the base, 0.25 at the lip)
 LIP = .45                                                  # a flat stone's collet rises this far over its bed
 PEAR_WALL, PEAR_TOP = .45, 4.3                           # the brow stone's wall and the u of its lip
 KNUCKLE_R, PIN_D, PIN_HOLE = 2.0, 2.0, 2.21              # knowledge/decisions/settings#hinge_wall_and_pin
 BAR_PIN_D, BAR_PITCH, THREAD_PLAY = 1.2, .25, .04               # M1.2 coarse; room round the thread, a side
+SLOT_WEB = .55                                             # the metal beside a slot, between it and the hollow behind a knuckle
 KNUCKLE_Z, KNUCKLES, KNUCKLE_GAP = 7.8, 6, .3            # photo _5: six knuckles across the width
-FLOWER_Z, FLOWER_REACH = 8.9, 2.6                       # 20 mm over both flower heads; the hollow they stand in
+FLOWER_Z, FLOWER_REACH = 8.9, 2.7                       # 20 mm over both flower heads; the hollow they stand in
 PEENED = (2.8, .5)                                          # the pin's head made at the bench (joints.base: hole + 0.6, 0.5 high)
 LUG_R, LUG_Z, LUG_HOLE = 1.75, 3.0, 1.5
 MERGE_MM = 0.001                        # facets that leave the skin by less are merged: a lighter, faster file
@@ -191,7 +192,7 @@ def heads(line: Line, neck: float, way: int, wall: float) -> tuple[m3d.Manifold,
     stiff piece, set square to the line just behind its ears."""
     p, t, n = line.frame(neck + way * SET_AT)
     out = []
-    for m in (lions.head(), lions.cavity(wall)):
+    for m in (union([lions.head(), lions.web()]), lions.cavity(wall)):
         out.append(union([m.transform(np.column_stack([way * t, n, (0, 0, side), p - way * SET_AT * t + (0, 0, side * lions.HALF_W)]))
                           for side in (1, -1)]))
     return tuple(out)
@@ -309,9 +310,12 @@ def knuckle_spans(first: int) -> list[tuple[float, float]]:
             for k in range(first, KNUCKLES, 2)]
 
 
-def hinge_room(line: Line, walls: Walls) -> m3d.Manifold:
-    """Where the heads stay full: round the knuckles and the slots of the other side's."""
-    return cylinder_z(*hinge_at(line)[:2], KNUCKLE_R + .3 + walls.head, -9, 9)
+def hinge_room(line: Line, walls: Walls, first: int) -> m3d.Manifold:
+    """Where the heads stay full: a wall behind the slots of the other side's knuckles, and only a skin over its own, which
+    are walls themselves (full, each foot was a lump that needs its own feeder)."""
+    x, y = hinge_at(line)[:2]
+    slots = [cylinder_z(x, y, KNUCKLE_R + .3 + walls.side, z0 - KNUCKLE_GAP - SLOT_WEB, z1 + KNUCKLE_GAP + SLOT_WEB) for z0, z1 in knuckle_spans(1 - first)]
+    return union([cylinder_z(x, y, KNUCKLE_R + .1, -9, 9), *slots])
 
 
 def hinged(line: Line, metal: m3d.Manifold, towards: float, first: int) -> m3d.Manifold:
@@ -350,7 +354,7 @@ def arc_casting(line: Line, walls: Walls) -> tuple[m3d.Manifold, list]:
     ss = stations(0, neck + .3)
     rails = both(loft(line, ss, rail_section()) - loft(line, stations(-.0, neck + .5), cell_trough()) - dots(line, DOT_PITCH / 2, neck))
     lions_, caves = heads(line, neck, 1, walls.head)
-    hollow = union([both(loft(line, stations(0, neck + .3), rail_hollow(walls))), caves - hinge_room(line, walls)])
+    hollow = union([both(loft(line, stations(0, neck + .3), rail_hollow(walls))), caves - hinge_room(line, walls, 0)])
     half = hinged(line, union([rails, lions_]), -1, 0) - hollow
     metal, hollow = union([half, mirrored(half)]), hollow + mirrored(hollow)
     bars, rubies = ruby_cells(line, 0., CROWN_RUBIES, CROWN_PITCH, True)
@@ -373,7 +377,7 @@ def arm_casting(line: Line, walls: Walls, side: str) -> tuple[m3d.Manifold, list
                  - dots(line, s0 + .2, s1))
     first, cave = heads(line, s0, -1, walls.head)
     last, cave_2 = heads(line, s1, 1, walls.head)
-    hollow = union([both(loft(line, stations(s0 - .3, s1 + .3), rail_hollow(walls))), cave - hinge_room(line, walls), cave_2])
+    hollow = union([both(loft(line, stations(s0 - .3, s1 + .3), rail_hollow(walls))), cave - hinge_room(line, walls, 1), cave_2])
     metal = hinged(line, union([rails, first, last]), 1, 1) - hollow
     mid = (s0 + s1) / 2
     bars, rubies = ruby_cells(line, mid, ARM_RUBIES, ARM_PITCH, False)
@@ -423,14 +427,13 @@ def screw(x: float, y: float, start: float, end: float, plain: float, d: float, 
 
 
 def hinge_pin(line: Line, side: str) -> tuple[m3d.Manifold, m3d.Manifold]:
-    """(pin with its front flower, back flower): the pin goes in from the front, the back flower goes over its end, and the
-    end is peened into the flower's middle. A riveted hinge: nothing to work loose, and the pin still turns."""
+    """(pin with its front flower, back flower): the pin goes in from the front, the back flower, flat, goes over its end, and the
+    end is peened on it as the flower's middle. A riveted hinge: nothing to work loose, and the pin still turns."""
     x, y = hinge_at(line)[:2] * ((-1 if side == 'left' else 1), 1)
     face = KNUCKLE_Z + .3                                    # cast in one go with nothing touching: 0.3
     front = union([cylinder_z(x, y, PIN_D / 2, -FLOWER_Z - .1, face + .1), cylinder_z(x, y, 1.45, face, FLOWER_Z),
                    ball((x, y, FLOWER_Z + .35), 2.1), *petals((x, y, FLOWER_Z), 1.55)])
     peened = m3d.Manifold.cylinder(PEENED[1], PEENED[0] / 2, PEENED[0] / 2 - .2, 72).mirror((0, 0, 1)).translate((x, y, -FLOWER_Z - .02))
-    back = union([cylinder_z(x, y, 1.75, -FLOWER_Z, -face), *petals((x, y, -FLOWER_Z), 1.55)])
-    back -= cylinder_z(x, y, PIN_HOLE / 2, -14, 0)
-    back -= cylinder_z(x, y, PEENED[0] / 2 + .05, -14, -FLOWER_Z)
-    return union([front, peened]), max(back.decompose(), key=lambda m: m.volume())
+    round_ = lambda r, k: (x + r * math.cos(k * math.pi / 4), y + r * math.sin(k * math.pi / 4))
+    back = union([cylinder_z(x, y, 1.75, -FLOWER_Z, -face), *(cylinder_z(*round_(1.65, k), .6, -FLOWER_Z, -face) for k in range(8))])
+    return union([front, peened]), back - cylinder_z(x, y, PIN_HOLE / 2, -14, 0)
