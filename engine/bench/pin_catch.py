@@ -14,7 +14,8 @@ it, whatever its shape, and never through to the front. `pad_mm` lifts the pin w
 
 The catch is a safety catch: the stem drops into a slot that is open away from the piece, and a turning ring shuts it.
 All bought parts are stand-ins with the right gauge and length; no source gives a joint's or catch's own sizes, so
-measure the bought ones and correct the pads before casting. The knob that turns the ring is not drawn.
+measure the bought ones and correct the pads before casting. A thumb-piece stands on the ring and moves in a window of the
+catch; it lies on one side when the ring is shut and on the other when it is open, never towards the cloth.
 
 Where the numbers come from (knowledge/expert unless said otherwise):
     stem 0.6 to 1.5                  sizing_findings/findings.csv FCW-110
@@ -77,6 +78,9 @@ BASE_MM = 0.5          # the foot plate of the bought joint
 CATCH_MM = 1.8         # the catch along the pin; met238030's hook has 1.5
 LIP_MM = 0.4           # the catch's metal beside and round its turning ring
 RING_MM = 0.3          # the turning ring's wall
+THUMB_MM, THUMB_OUT = 0.4, 0.6     # the thumb-piece on the ring: its thickness, and how far it stands out of the catch
+THUMB_DEG = 42.0       # where it lies, open and shut, either side of straight up; between them the catch has a window,
+# narrower than the ring, or the ring would come out of it
 TIP_MM, POINT_MM = 2.0, 1.5     # the stem past the catch, and how much of that is its point
 LEDGE_MM = 0.4         # pad left free round a foot, for the solder
 EDGE_MM = 0.5          # from either end of the pin back to the edge of the piece
@@ -186,14 +190,20 @@ def _slot(s: Sizes, length: float, y: float) -> m3d.Manifold:
 
 def _catch(s: Sizes, y: float) -> m3d.Manifold:
     block = _along(s.catch_r, CATCH_MM, y) + box((-s.catch_r, s.catch_r), (y - CATCH_MM / 2, y + CATCH_MM / 2), (-s.height, 0))
-    groove = _along(s.ring_r + PLAY_MM, CATCH_MM - 2 * LIP_MM, y)
-    return block - groove - _along(s.bore_r, 2 * CATCH_MM, y) - _slot(s, 2 * CATCH_MM, y)
+    width = CATCH_MM - 2 * LIP_MM
+    groove = _along(s.ring_r + PLAY_MM, width, y)
+    half, far = math.radians(THUMB_DEG) + (THUMB_MM / 2 + PLAY_MM) / (s.ring_r + PLAY_MM), 2 * s.catch_r
+    fan = [(0.0, 0.0), *((far * math.sin(a), far * math.cos(a)) for a in np.linspace(half, -half, 13))]
+    window = m3d.CrossSection([np.array(fan)]).extrude(width).rotate([90, 0, 0]).translate([0, y + width / 2, 0])
+    return block - groove - window - _along(s.bore_r, 2 * CATCH_MM, y) - _slot(s, 2 * CATCH_MM, y)
 
 
 def _ring(s: Sizes, y: float) -> m3d.Manifold:
     """The turning ring, open: its own slot lies in the catch's."""
     width = CATCH_MM - 2 * LIP_MM - 2 * PLAY_MM
-    return _along(s.ring_r, width, y) - _along(s.bore_r, 2 * width, y) - _slot(s, 2 * width, y)
+    thumb = m3d.Manifold.cylinder(s.catch_r + THUMB_OUT - s.bore_r, THUMB_MM / 2, THUMB_MM / 2, 32).translate([0, 0, s.bore_r])
+    thumb = (thumb + m3d.Manifold.sphere(0.4, 32).translate([0, 0, s.catch_r + THUMB_OUT])).rotate([0, THUMB_DEG, 0])
+    return _along(s.ring_r, width, y) + thumb.translate([0, y, 0]) - _along(s.bore_r, 2 * width, y) - _slot(s, 2 * width, y)
 
 
 def _pin_back(s: Sizes, catch_y: float, pads: dict, bought: dict) -> Joint:
@@ -204,7 +214,7 @@ def _pin_back(s: Sizes, catch_y: float, pads: dict, bought: dict) -> Joint:
               Body('joint', _joint(s), 'a', False, bought['joint']),
               Body('joint rivet', rivet(s.joint_half, s.hole, s.rivet), 'a', False, bought['joint rivet']),
               Body('catch', _catch(s, catch_y), 'a', False, bought['catch']),
-              Body('catch ring', ring.rotate([0, 180, 0]), 'a', False),
+              Body('catch ring', ring.rotate([0, -2 * THUMB_DEG, 0]), 'a', False),
               Body('pin stem', _stem(s, tip), 'b', False, bought['pin stem']))
     foot = Anchor((0, 0, -s.height), (0, 0, -1), 2 * s.pad_half, PAD_MM)
     swing = Motion('rotate', (1, 0, 0), 0, OPEN_DEG)

@@ -136,6 +136,24 @@ def test_the_stem_swings_by_the_tests_own_turn():
         assert escape_offset(body['catch'], ring) is None, 'the ring falls out of the catch'
 
 
+def test_the_thumb_piece_turns_the_ring_and_stays_off_the_cloth():
+    """Turned from shut to open in small steps the ring meets nothing; its thumb-piece stands out of the catch to be pushed, on
+    one side, and no further from the back than the shut stem's catch by more than a millimetre."""
+    c = closure(plate())
+    body = {b.name: b.solid for b in c.joint.bodies}
+    back = np.column_stack([c.frame[:, :3].T, -c.frame[:, :3].T @ c.frame[:, 3]])       # +Z out of the back, the pin along +Y
+    shut, open_, catch = (m.transform(back) for m in (body['catch ring'], c.joint.release.shapes['catch ring'], body['catch']))
+    for deg in np.arange(0, 2 * pin_catch.THUMB_DEG + .1, 2):
+        assert shared(shut.rotate([0, deg, 0]), catch) < NOISE_MM3, deg
+    assert shared(shut.rotate([0, 2 * pin_catch.THUMB_DEG, 0]) - open_, open_ + shut) < NOISE_MM3
+    x0, _, _, x1, _, z1 = catch.bounding_box()
+    for ring, side in ((shut, -1), (open_, 1)):
+        low, _, _, high, _, top = ring.bounding_box()
+        assert max(x0 - low, high - x1) > .3, 'nothing to push'
+        assert (high - x1 > x0 - low) == (side > 0), 'on the wrong side'
+        assert top - z1 < 1.0, 'it stands into the cloth'
+
+
 def test_something_in_the_stems_way_is_named():
     host = plate()
     c = closure(host)
