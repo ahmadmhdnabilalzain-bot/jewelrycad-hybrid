@@ -7,7 +7,6 @@ import time
 from dataclasses import replace
 import functools
 from pathlib import Path
-from types import SimpleNamespace
 
 import manifold3d as m3d
 import numpy as np
@@ -147,7 +146,7 @@ def a_plain_anklet_is_a_fine_chain():
 def stretched_end_links_hold_no_metal_twice():
     """The end links take up the remainder: stretched, the twisted curb wire folded into itself and every curb chain
     failed the sign-off's overlap check."""
-    one = SimpleNamespace(bodies=1, category="bracelet", declared_voids_mm3=[], swivel=False)
+    one = final_check.Expected("bracelet", 1)
     for kind in KINDS:
         link = chain.scaled(kind, 18)
         for stretch in (0.5, 1.0, 2.0):
