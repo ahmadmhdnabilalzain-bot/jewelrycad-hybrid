@@ -176,7 +176,7 @@ def bearings(as_set: trimesh.Trimesh, metal: trimesh.Trimesh, stones) -> list[di
     """One row per claw whose foot the setter cuts out of the seat: stone (from 0), at, depth_mm under the girdle, cut_mm3
     (the whole cut), cast_mm and left_mm (how thick the claw is before the cut and after it, at the height where what is
     left is thinnest between its root and its rounded tip), left_at (that height, mm from the girdle), share (the largest
-    part of a claw's thickness that the cut takes at any one height)."""
+    part of a claw's thickness that the cut takes at any one height under its rounded tip)."""
     feet = _kept_feet(as_set, metal, stones)
     return [{k: v for k, v in f.items() if k not in ('foot', 'severed')} for f in feet]
 
@@ -266,7 +266,7 @@ def _feet(as_set: list[m3d.Manifold], metal: list[m3d.Manifold], stones) -> list
             before, after = _widths(cast, column, low), _widths(done, column, low)
             height, left, severed = _thinnest(after)
             uncut = max((w for z, w in before if abs(z - height) < 0.6 * FOOT_STEP), default=0.0)
-            share = max((1 - w / u for (_, u), (_, w) in zip(before, after) if u > 0), default=0.0)
+            share = max((1 - w / u for (_, u), (_, w) in zip(before, _shaft(after)) if u > 0), default=0.0)
             middle = np.mean(root.bounds()[::2]), np.mean(root.bounds()[1::2]), 0.0
             out.append({'stone': n, 'at': np.round(place[:, :3] @ middle + place[:, 3], 2).tolist(), 'depth_mm': round(-low, 2),
                         'cut_mm3': round((foot ^ grown).volume(), 3), 'cast_mm': round(uncut, 3), 'share': round(share, 2),
@@ -301,11 +301,16 @@ def _thinnest(widths: list) -> tuple[float, float, bool]:
     for k, (z, w) in enumerate(widths):
         if w < SEVERED_MM and any(v > w + 0.02 for _, v in widths[k + 1:]):
             return z, w, True
-    low, top = widths[0][0], widths[-1][0]
-    middle = widths[len(widths) // 2][1]
-    shaft = [q for q in widths if q[0] <= max(top - min(middle, 1.2) / 2, low + (top - low) / 3) + 1e-9]
-    z, w = min(shaft, key=lambda q: q[1])
+    z, w = min(_shaft(widths), key=lambda q: q[1])
     return z, w, False
+
+
+def _shaft(widths: list) -> list:
+    """The heights under the rounded tip: a finished tip is thin because it is rounded, not because it was cut."""
+    if not widths:
+        return []
+    low, top, middle = widths[0][0], widths[-1][0], widths[len(widths) // 2][1]
+    return [q for q in widths if q[0] <= max(top - min(middle, 1.2) / 2, low + (top - low) / 3) + 1e-9]
 
 
 def _meet(p, q) -> bool:
