@@ -199,7 +199,7 @@ def _halo(centre: Gem, melee: Gem, n: int, karat: int) -> Unit:
     crown, pavilion = E.CUTS["round"][1] * m, (E.CUTS["round"][2] / 2 + E.CUTS["round"][3]) * m
     claws = _claw_reach(b.metal, z - pavilion, z + crown)
     radius = max(S.pave_pitch(m) / (2 * math.sin(math.pi / n)), claws + STONE_GAP + m / 2)
-    bead_d = S.bead_diameter(m)
+    bead_d = S.pave_bead(m, karat)
     bead_r = S._ring_beads(radius, n, m, bead_d)
     outer, inner = bead_r[1] + bead_d / 2 + HALO_RIM, claws - ends.EYE_WIRE
     floor = z - pavilion - HALO_FLOOR

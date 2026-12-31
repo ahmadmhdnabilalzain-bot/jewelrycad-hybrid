@@ -48,7 +48,7 @@ def _pave_row(deep: float = 0.0) -> tuple[trimesh.Trimesh, np.ndarray]:
     frame = np.eye(4)
     frame[:3, :3] = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]]).T
     patch = seats.SurfacePatch('cylinder', frame, 3 * seats.pave_pitch(.9), .9, radius)
-    field = seats.pave_field(patch, .9, layout='rail', plate=None, bead_height=seats.pave_bead_height(.9), clearance=.5)
+    field = seats.pave_field(patch, .9, layout='rail', plate=None, bead_height=seats.pave_bead_height(.9), clearance=.5, karat=18)
     pin = seats.cq_to_manifold(seats.bead_pin(.36, seats.pave_bead_height(.9), seats.RULES['bead_embed']),
                                *seats.bead_tess(.36))
     ring = m3d.CrossSection.circle(radius, 720) - m3d.CrossSection.circle(radius - 1.2, 720)

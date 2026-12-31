@@ -1,0 +1,6 @@
+# Tension rings; rows are in knowledge/decisions/.
+kind: tension
+for: [ring.tension]
+asked: 'tension'
+places:
+- {decision: look of tension, axes: [detail], rows: [look_of_tension], state: weak}

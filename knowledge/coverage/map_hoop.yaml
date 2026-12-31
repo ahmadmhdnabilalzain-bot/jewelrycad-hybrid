@@ -1,0 +1,6 @@
+# Hoops; rows are in knowledge/decisions/.
+kind: hoop
+for: [earring.hoop, earring.huggie]
+asked: 'hoop|huggie'
+places:
+- {decision: chunky hoop hollow fill, axes: [detail], rows: [chunky_hoop_hollow_fill], state: weak}

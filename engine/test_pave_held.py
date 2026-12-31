@@ -60,7 +60,7 @@ for name, height in FIELDS.items():
         print(f"ok {name}, {d} mm: {rep['stones']} stones {rep['sizes']}, left out {rep['left_out_unheld']}, "
               f"beads per stone {rep['beads_per_stone']}")
 
-for part in (parts.pave_link(14.0, 8.0), parts.pave_drop()):
+for part in (parts.pave_link(14.0, 8.0, karat=18), parts.pave_drop(karat=18)):
     gate(part.name, part.man, part.stones)
     print(f"ok {part.name}: {len(part.stones)} stones")
 
