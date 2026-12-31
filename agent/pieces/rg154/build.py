@@ -128,6 +128,8 @@ SEAT_CONE_DEG = 47.0                            # seats' low angle: 50 matches t
 LEG_AT = (-0.92, 0.92)                          # arc mm of their middles
 BENCH = ('Cast it in TWO parts, rg154_ring.stl and rg154_flower.stl, set the row, then join them. The signed file rg154.stl '
          'shows them joined: it is not for casting. Reason: with the flower on, 10 of the 28 beads of the row cannot be reached.',
+         'Before casting, look at the wax under a loupe along both sides of the row: the wall beside each small stone is 0.37 mm, and '
+         '0.18 mm at its upper edge. A wall that is torn, bent or not filled there means a new wax.',
          'First set and tighten the 13 stones of the row: without the flower a 0.5 mm pusher reaches all 28 beads with '
          '0.29 mm or more to spare, in both weights. The two stones behind the legs (sixth and eighth from the left) go in leaning, with 0.1 mm to spare.',
          'Then join the flower, straight down, at three faces: the tops of the two legs under the upper petal (0.3 to 0.4 mm2 each) and '
