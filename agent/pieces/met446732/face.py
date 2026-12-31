@@ -171,14 +171,14 @@ WAVES = [
     ([(8.45, 18), (8.45, 15.5), (8.2, 12), (8.15, 10.6), (8.45, 9.7), (9.1, 9.0), (10, 8.55), (11.2, 8.35), (12.7, 8.35), (14.0, 8.45),
       (15.6, 8.1), (15.6, 8.1), (14.6, 8.85), (13.4, 9.15), (12.3, 9.55), (11.55, 10.2), (11.2, 11.2), (11.25, 12.6), (11.6, 15.5), (11.6, 18)], .35, .9),
 ]
-LIP = [(11.75, 18), (11.75, 15.5), (11.4, 12.6), (11.4, 11.3), (11.7, 10.4), (12.4, 9.7), (13.5, 9.3), (14.8, 9.0), (16.1, 8.2), (16.9, 7.1), (17.35, 6.0),
-       (17.95, 4.9), (18.85, 3.6), (19.8, 2.2), (20.45, 1.0), (20.6, 0), (20.45, -1.0), (19.8, -2.2), (18.85, -3.6), (18.85, -3.6), (21.3, -3.6), (21.3, -3.6), (21.3, 5.5), (21.3, 5.5), (20.4, 6.9), (19.4, 8.4),
+LIP = [(11.75, 18), (11.75, 15.5), (11.4, 12.6), (11.4, 11.3), (11.7, 10.4), (12.4, 9.7), (13.5, 9.3), (14.8, 9.0), (16.1, 8.2), (16.9, 7.1), (17.25, 6.0),
+       (17.7, 4.9), (18.35, 3.6), (18.95, 2.2), (19.25, 1.0), (19.3, 0), (19.25, -1.0), (18.95, -2.2), (18.35, -3.6), (18.35, -3.6), (21.3, -3.6), (21.3, -3.6), (21.3, 5.5), (21.3, 5.5), (20.4, 6.9), (19.4, 8.4),
        (18.2, 9.7), (16.8, 10.5), (15.3, 10.9), (14.5, 11.7), (14.3, 13), (14.4, 15.5), (14.4, 18)]
 JAW = [(14.55, 18), (14.55, 15.5), (14.6, 12.2), (15.4, 11.1), (16.9, 10.65), (18.3, 9.9), (19.6, 8.5), (20.7, 7.0), (21.3, 6.0), (21.3, 6.0), (21.3, 18), (21.3, 18)]
 MOUTH = [(14.95, 11.9), (15.6, 11.2), (16.9, 11.0), (18.45, 10.6), (18.45, 10.6), (18.35, 11.6), (17.7, 12.4), (16.6, 12.85), (15.5, 12.6)]
 THROAT = [(2.6, 18), (2.6, 15.5), (2.45, 11), (2.4, 9), (2.5, 7.6), (3.1, 8.35), (3.9, 8.95), (4.95, 9.1), (4.65, 10.2), (4.55, 12), (4.6, 15.5), (4.75, 18)]
-SNOUT = twin([(14.95, 0), (15.2, .5), (15.75, .85), (15.85, 1.6), (15.95, 2.5), (16.1, 3.4), (16.9, 3.95), (18.0, 3.6),
-              (19.1, 2.7), (20.0, 1.5), (20.4, .7), (20.5, 0)])
+SNOUT = twin([(14.95, 0), (15.2, .5), (15.75, .85), (15.85, 1.6), (15.95, 2.5), (16.1, 3.4), (16.8, 4.0), (17.7, 3.6),
+              (18.5, 2.6), (19.0, 1.4), (19.2, .7), (19.25, 0)])
 # the nostrils are not a pair, view 2 has them side by side: a full curl on its own half, one hooked notch on view 1's
 CURLED = [(15.75, 3.85), (15.9, 3.05), (16.55, 2.45), (17.35, 2.1), (18.1, 2.3), (18.35, 3.05), (18.1, 3.95), (17.5, 4.65), (16.7, 4.85), (16.05, 4.55)]
 CURL_LINE = [(16.75, 3.35), (16.45, 2.75), (17.1, 2.2), (17.95, 2.1), (18.45, 2.75), (18.35, 3.7), (17.8, 4.5), (17.0, 4.95), (16.15, 4.8)]
@@ -212,15 +212,13 @@ def halves(long: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]
     m.ball((16.0, 1.9), (1.0, 1.7), .0)
     m.lay(grown(THROAT, .08), .2, .85)
     m.lay(curve(FRILL), -.12, 1.3)
-    m.lay(curve(CROWN), .1, .7)
+    m.lay(curve(CROWN), .3, .9)
     m.lay(grown(JAW, .06), .2, .7)
     m.lay(grown(LIP, .08), .28, .8)
-    front = np.clip((m.X - long + 2.4) / 2.4, 0, .98)
-    m.z = m.z - .75 * (1 - np.sqrt(1 - front ** 2))                             # the front is a dome, no cut barrel
     for line, top, full in WAVES:
         m.lay(grown(line, .1), top, full)
     m.lay(curve(SNOUT), .38, .6)
-    rope(m, [(14.6, 0), (15.6, 0), (16.8, 0), (18.4, 0), (19.9, 0)], [.5, .7, .9, .8, .5], .2)       # the snout's bridge, from the small eye to the tip
+    rope(m, [(14.6, 0), (15.6, 0), (16.8, 0), (18.0, 0), (18.9, 0)], [.5, .7, .9, .8, .6], .2)       # the snout's bridge, from the small eye to the tip
     m.lay(grown(HORN, .32), -.38, 2.0)                                          # the ledge the horn lies on
     m.lay(grown(EYE_CELL, .08), .3, .75)
     m.lay(grown(HOOK_BALL, .15), .4, .95)
@@ -282,7 +280,7 @@ def scales(X: np.ndarray, H: np.ndarray) -> np.ndarray:
             u, v = X - x - rng.normal(0, .02), H - h - rng.normal(0, .02)
             r, a = np.hypot(u, v), np.arctan2(v, u)
             arc = np.exp(-((r - .22) / .055) ** 2) * (np.cos(a) > -.25)
-            out = np.maximum(out, .034 * arc * np.clip((13.4 - X) / .5, 0, 1) * np.clip((X - 8.3) / .5, 0, 1))
+            out = np.maximum(out, .026 * arc * np.clip((13.4 - X) / .5, 0, 1) * np.clip((X - 8.3) / .5, 0, 1))
     return out
 
 
@@ -297,8 +295,9 @@ def pits(X: np.ndarray, H: np.ndarray) -> np.ndarray:
     return out
 
 
-def height(x: np.ndarray, turn: np.ndarray, long: float) -> np.ndarray:
-    """mm over the head's outline at x mm along the axis and `turn` radians round it (0 away from the wrist, + to view 1)."""
+def height(x: np.ndarray, turn: np.ndarray, long: float, forward: float = 0.0) -> np.ndarray:
+    """mm over the head's outline at x mm along the axis and `turn` radians round it (0 away from the wrist, + to view 1).
+    The face lies `forward` mm nearer the mouth than drawn, the collar where it was."""
     gx, gh, two, one = halves(long)
     y = (turn + np.pi) % (2 * np.pi) - np.pi
     y = y * ROUND
@@ -306,11 +305,14 @@ def height(x: np.ndarray, turn: np.ndarray, long: float) -> np.ndarray:
     h = np.where(lower, MIDDLE - y, np.interp(y, OTHER[1], OTHER[0]))
     h = np.where(h > HALF, 2 * HALF - h, h)                                     # past the wrist side's middle: the other half
     crossed = lower & (MIDDLE - y > HALF)
+    front = np.clip((x - long + 2.0) / 2.0, 0, .98)
+    dome = .35 * (1 - np.sqrt(1 - front ** 2))                                 # the front is a dome, no cut barrel
+    x = x - forward * ease((x - 2.2) / 5.8)
     at = [np.clip(x, 0, long) / GRID, np.abs(h) / GRID]
-    return np.where(lower & ~crossed, map_coordinates(two, at, order=1, mode='nearest'), map_coordinates(one, at, order=1, mode='nearest'))
+    return np.where(lower & ~crossed, map_coordinates(two, at, order=1, mode='nearest'), map_coordinates(one, at, order=1, mode='nearest')) - dome
 
 
-def modelled(rings: np.ndarray, long: float) -> np.ndarray:
+def modelled(rings: np.ndarray, long: float, forward: float = 0.0) -> np.ndarray:
     """The rough head's rings (n, m, 3), moved out along its skin by the relief."""
     n, m, _ = rings.shape
     even = gaussian_filter(rings, (n / long * .35, m / 33 * .5, 0), mode=('nearest', 'wrap', 'nearest'))
@@ -321,4 +323,4 @@ def modelled(rings: np.ndarray, long: float) -> np.ndarray:
     if ((even[n // 2] - even[n // 2].mean(0)) * out[n // 2]).sum() < 0:
         out = -out
     x, turn = np.meshgrid(np.linspace(0, long, n), np.arange(m) * 2 * np.pi / m, indexing='ij')
-    return even + height(x, turn, long)[..., None] * out
+    return even + height(x, turn, long, forward)[..., None] * out

@@ -117,7 +117,7 @@ def _plane(points) -> np.ndarray:
 def head_axis(n: int) -> tuple[np.ndarray, np.ndarray]:
     p = _plane(AXIS)
     s = np.append(0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1)))
-    line, at = CubicSpline(s, p), np.linspace(0, s[-1], n)
+    line, at = CubicSpline(s, p), np.linspace(0, s[-1] + LONGER, n)
     t = line(at, 1)
     return line(at), t / np.linalg.norm(t, axis=1, keepdims=True)
 
@@ -198,13 +198,19 @@ def view_2() -> Camera:
 FACE = 430, 680                        # places along the head and round it: .05 mm
 
 
-def head_clay(step: float = STEP) -> clay.Clay:
-    """The left head: the relief of `face` over its rough form, with room round it for what stands out."""
+# mm the face lies further forward than its first drawing, on the left and on the right head: measured in view 2 from the line where
+# the mouths meet to the nostril's curl and the small eye. The collars stay, view 1 has their places; the smooth lip gets shorter
+FORWARD = {-1: 1.0, 1: 1.2}
+LONGER = .6                            # mm the clay runs on past view 1's outline, so that the mouths meet at the cut between them
+
+
+def head_clay(step: float = STEP, side: int = -1) -> clay.Clay:
+    """The left head (-1), or the right one (1) in its place: the relief of `face` over its rough form, with room round it for what stands out."""
     n, m = FACE
     mesh = rough_head(n, m)
     long = _length(head_axis(400)[0])[-1]
     v = mesh.vertices.copy()
-    v[:n * m] = face.modelled(v[:n * m].reshape(n, m, 3), long).reshape(-1, 3)
+    v[:n * m] = face.modelled(v[:n * m].reshape(n, m, 3), long, FORWARD[side]).reshape(-1, 3)
     mesh = trimesh.Trimesh(v, mesh.faces, process=False)
     form = clay.model(clay.Sketch(mesh), clay.Pose(1.0, np.eye(3), np.zeros(3), np.zeros(0)), step, mesh.bounds + .8 * np.array([[-1], [1]]))
     return hammered(form)
@@ -299,7 +305,7 @@ def fitted(form: clay.Clay, side: int) -> clay.Clay:
 def hollow_head(walls: Walls = STANDARD, side: int = -1) -> m3d.Manifold:
     """The chased head less a softened copy of itself `walls.skin` further in: one even wall, lobes and folds included. The right
     one stands in the left one's place still."""
-    chased = head_clay()
+    chased = head_clay(side=side)
     skin, _ = clay.finish(chased)
     # true distances for the wall: the chasing left its own field steeper than that. Twice the step is enough, the core is soft
     far = clay.model(clay.Sketch(skin), clay.Pose(1.0, np.eye(3), np.zeros(3), np.zeros(0)), 2 * STEP, chased.bounds)
@@ -607,10 +613,10 @@ def roundel(at: float, apart: float = 0.0) -> m3d.Manifold:
 
 HINGE_MM = 4.7                         # length of the hinge across the hoop
 KNUCKLE = 1.05                         # mm, its radius: .54 of wall round the pin's hole, .5 is asked of cast gold (cast.wall.hinge_tube)
-AXIS_DEEP = .55                        # mm the pin lies under the hoop's skin: a seat round it then meets the skin at 66 degrees. A pin that
+AXIS_DEEP = .80                        # mm the pin lies under the hoop's skin: a seat round it then meets the skin at 52 degrees, broken by FLARE. A pin that
                                        # lies a whole knuckle deep cuts the skin at a grazing angle, down to a blade
 FLARE = .22                            # mm of the seats' edge broken at the skin
-SEAT, SEAT_WALL = .30, .65             # mm between a knuckle and the other half's seat; solid gold behind the seat
+SEAT, SEAT_WALL = .25, .65             # mm between a knuckle and the other half's seat; solid gold behind the seat
 CLASP_AT = (918 * 1.1332, 432 * 1.1332)        # the clasp's tube in view 1, px
 CLASP_R, CLASP_HALF = 1.9, 5.2        # mm, the tube's radius and half length
 CLASP_HOLE, CLASP_PIN = .65, .54       # mm, radii
@@ -671,7 +677,8 @@ def hinge_sides() -> dict[str, tuple[m3d.Manifold, m3d.Manifold]]:
     """{'a' short half, 'b' long half: (its knuckles, what is cut from it)}: a seat round each knuckle of the other half, concentric with
     the pin, and at both flanks a round dish where the pin's end is riveted and stays in sight."""
     dims = hinge_joint().dims
-    one, gap, half = dims['knuckle_len'], dims['axial_gap'], HINGE_MM / 2
+    gap, half = SEAT, HINGE_MM / 2
+    one = (HINGE_MM - 2 * gap) / 3
     spans = {'a': [(-half, one - half), (half - one, half)], 'b': [(-one / 2, one / 2)]}
     bore = across(dims['hole'] / 2, -9, 9)
     dish = flared(across(KNUCKLE + .1, half, 5), .1) + flared(across(KNUCKLE + .1, -5, -half), .1)
@@ -830,9 +837,9 @@ LOOK_STEP = .15                        # mm, the clay's grid for a look: 5 s for
 
 def heads_part(step: float) -> trimesh.Trimesh:
     """Both heads' chased skin, trimmed where the muzzles meet. Solid: the hollow inside is not seen."""
-    skin = repair.to_manifold(clay.finish(head_clay(step))[0])
+    skin, twin = (repair.to_manifold(clay.finish(head_clay(step, side))[0]) for side in (-1, 1))
     _, _, room_l, room_r = clasp_knuckles()
-    return trimesh.util.concatenate([repair.from_manifold(skin - room_l), repair.from_manifold(on_the_right(skin) - room_r)])
+    return trimesh.util.concatenate([repair.from_manifold(skin - room_l), repair.from_manifold(on_the_right(twin) - room_r)])
 
 
 def hoop_part() -> m3d.Manifold:
