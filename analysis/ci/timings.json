@@ -1,5 +1,5 @@
 {
- "about": "Seconds of each test file, GitHub run 52865843620 (4 cores). Not from GitHub: the files split for the shards (a busy session machine, three files side by side; the test_jeweller parts on commit a4d3d29) and the two test_handed_over files (estimates). tools/ci_shards.py balances the CI jobs with them; a file without a number counts as 120 s.",
+ "about": "Seconds of each test file, GitHub run 52865843620 (4 cores). Not from GitHub: the files split for the shards (a busy session machine, three files side by side; the test_jeweller parts among them) and the two test_handed_over files (estimates). tools/ci_shards.py balances the CI jobs with them; a file without a number counts as 120 s.",
  "seconds": {
   "engine/bench/test_shown_loss.py": 463,
   "tools/test_check_lighter.py": 5,
@@ -219,7 +219,7 @@
   "engine/test_inlays_groove.py": 5,
   "engine/test_inlays_head.py": 70,
   "engine/test_inlays_pair.py": 140,
-  "engine/test_jeweller.py": 723,
+  "engine/test_jeweller.py": 550,
   "engine/test_jeweller_models.py": 4,
   "engine/test_job.py": 468,
   "engine/test_job_cad.py": 12,
@@ -392,17 +392,18 @@
   "engine/test_lettering_cut.py": 226,
   "engine/test_bench_words.py": 42,
   "engine/test_flow_steady.py": 527,
-  "engine/test_jeweller_b.py": 291,
-  "engine/test_jeweller_c.py": 780,
-  "engine/test_jeweller_d.py": 675,
-  "engine/test_jeweller_e.py": 525,
+  "engine/test_jeweller_b.py": 346,
+  "engine/test_jeweller_c.py": 703,
+  "engine/test_jeweller_d.py": 691,
+  "engine/test_jeweller_e.py": 427,
   "engine/test_handed_over.py": 900,
   "engine/test_handed_over_folder.py": 600,
   "tools/test_round_trip_record.py": 684,
   "tools/test_head_to_head_sheets.py": 627,
   "tools/test_bench_exam_b.py": 737,
-  "engine/test_fine_detail_guards.py": 551,
+  "engine/test_fine_detail_guards.py": 592,
   "engine/bench/part_library/test_shank_wide.py": 588,
-  "engine/test_flow_steady_b.py": 396
+  "engine/test_flow_steady_b.py": 396,
+  "engine/test_jeweller_f.py": 639
  }
 }
