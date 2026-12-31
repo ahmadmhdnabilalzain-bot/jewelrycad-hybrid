@@ -20,7 +20,7 @@ def triangles(st):
 
 
 def test_melee_heads_are_light():
-    halo = S.halo_head(6.5, 1.2, UP)
+    halo = S.halo_head(6.5, 1.2, UP, karat=18)
     assert triangles(halo) < 130_000, triangles(halo)  # 802 k at the centre stone's tessellation
     d = S.bead_diameter(1.2)
     fine = S._cached("bead", d, S.RULES["bead_height"], S.RULES["bead_embed"])

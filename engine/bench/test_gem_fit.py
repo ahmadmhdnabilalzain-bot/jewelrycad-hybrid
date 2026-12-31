@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import manifold3d as m3d
 import numpy as np
+import trimesh
 
 import export
 import seats
@@ -344,6 +345,24 @@ def test_the_sign_off_refuses_a_gem_too_small_for_its_seat():
     with tempfile.TemporaryDirectory() as out:
         rep = checklist.sign_off(seats.manifold_to_trimesh(metal), [_shrunk(stone, .97)], checklist.Order('brooch'), out)
     assert not rep['castable'] and any('too small for its seat' in f for f in rep['failing']), rep['failing']
+
+
+def test_whether_a_cutter_lies_on_metal_is_asked_only_of_the_metal_that_near():
+    """piece-2: a sunk stone left the sign-off silent for ten minutes, each point of its cutter searching far for the
+    nearest metal. Only "within ON_MM?" is asked, and the answer is the one the full search gave."""
+    skin = trimesh.creation.icosphere(subdivisions=5, radius=1.2)
+    rng = np.random.default_rng(0)
+    ways = rng.normal(size=(600, 3))
+    ways /= np.linalg.norm(ways, axis=1)[:, None]
+    points = ways * rng.choice([1.1993, 1.196, 1.188, 1.205, 1.0], 600)[:, None]     # on it, near it, far under it
+    exact = float((trimesh.proximity.closest_point(skin, points)[1] < gem_fit.ON_MM).mean())
+    was = trimesh.proximity.closest_point
+    trimesh.proximity.closest_point = None                  # the open-ended search is not to be called at all
+    try:
+        got = gem_fit._on_metal(skin, points)
+    finally:
+        trimesh.proximity.closest_point = was
+    assert abs(got - exact) < 1e-9 and .2 < got < .8, (got, exact)
 
 
 if __name__ == '__main__':

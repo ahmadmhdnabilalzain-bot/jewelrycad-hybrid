@@ -27,8 +27,8 @@ band = shank.make_shank(17.3, "classic", width_bottom=6, thickness_bottom=2.2, w
 R0 = 17.3 / 2 + 2.2
 fr = np.eye(4)
 fr[:3, :3] = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]]).T
-sets = [S.pave_field(S.SurfacePatch("cylinder", fr, size_u=10, size_v=4.5, radius=R0), 1.0),
-        S.pave_field(S.SurfacePatch("cylinder", fr @ np.diag([-1, -1, 1, 1]), size_u=10, size_v=4.5, radius=R0), 1.5)]
+sets = [S.pave_field(S.SurfacePatch("cylinder", fr, size_u=10, size_v=4.5, radius=R0), 1.0, karat=18),
+        S.pave_field(S.SurfacePatch("cylinder", fr @ np.diag([-1, -1, 1, 1]), size_u=10, size_v=4.5, radius=R0), 1.5, karat=18)]
 ring = S.apply_settings(band, sets)
 truth = [R.stone_from_solid(g) for g in S.stone_solids(sets)]
 found = SS.detect_seats(ring, claws=False, votes=False)
@@ -59,7 +59,7 @@ band = shank.make_shank(17.3, "classic", width_bottom=2.6, thickness_bottom=1.8,
 R1 = 17.3 / 2 + 2.0
 top = S.frame_at([0, 0, R1 - 0.1], [0, 0, 1], [1, 0, 0])
 side = S.frame_at([R1 * np.sin(1.2), 0, R1 * np.cos(1.2) - 0.05], [np.sin(1.2), 0, np.cos(1.2)], [0, 1, 0])
-sets = [S.halo_head(6.5, 1.3, top, centre_prongs=4), S.prong_head(3.0, side, n_prongs=6)]
+sets = [S.halo_head(6.5, 1.3, top, centre_prongs=4, karat=18), S.prong_head(3.0, side, n_prongs=6)]
 ring = S.apply_settings(band, sets)
 truth = [R.stone_from_solid(g) for g in S.stone_solids(sets)]
 found = SS.detect_seats(ring)
