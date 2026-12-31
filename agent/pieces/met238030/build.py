@@ -14,7 +14,7 @@ import resource
 import subprocess
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property, lru_cache
 from pathlib import Path
 
@@ -31,10 +31,10 @@ import export
 import final_check
 import seats
 import traced
-from bench import camera, checklist, finish, look, piece
+from bench import camera, checklist, finish, look, piece, pin_catch
 from bench.solids import resampled, spline
 
-WALLS = {'standard': 0.80, 'lightweight': 0.55}         # mm of shell under the feathers. decided
+WALLS = {'standard': 0.68, 'lightweight': 0.55}         # mm of shell under the feathers: over 25 g cloth does not carry it. decided
 RIM_X, RIM_Y, SQUARE = 20.25, 16.70, 2.2                # photo: the oval inside the rim's rope, a little squarer than an ellipse
 SKIRT, DOME = 0.5, 7.4                                  # mm: upright wall at the back, then the dome. decided (museum: 11 in all)
 FULL = 2.1                                              # the dome's section: 2 = ellipse, more = fuller shoulders. decided
@@ -57,7 +57,7 @@ PETALS_ROUND = 18                                       # photo: petals of the s
 FACET, WIRE_SIDES = 0.00015, 76                         # mm the facets may leave the skin by; a wire's sides, under the bar's 5 deg each
 WELD = 0.0004                                            # mm: shorter edges go, or one closes up when the STL is welded
 CRUMB = 0.01                                            # mm3: a chip smaller than this is dust of a cut, not a part
-PIN_Y = 1.9                                             # photo of the back: the pin lies a little above the middle
+PIN_Y, PIN_Z, PIN_LONG = 1.9, 0.5, 36.0                            # photo of the back: the pin lies a little above the middle, from rim to rim
 
 
 # ---------------------------------------------------------------- closed solids
@@ -719,41 +719,6 @@ def rim() -> m3.Manifold:
     return band + rope(np.c_[line, np.full(len(line), 0.62)], np.c_[out, np.zeros(len(out))], RIM_ROPE, True, 36)
 
 
-def upright(profile_xz, y0: float, y1: float) -> m3.Manifold:
-    """A plate standing across Y, from its outline in X and Z."""
-    return prism(profile_xz, y0, y1).transform(np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0.]]))
-
-
-PIVOT = (-17.75, 0.35)                                  # x, z of the hinge's rivet
-CATCH = (17.75, 0.35)
-PIN = 0.90
-
-
-def hinge() -> m3.Manifold:
-    """Two eyes standing in the hollow at the photo's hinge; the rivet's hole goes through both."""
-    a = np.linspace(-np.pi, 0, 40)
-    x, z = PIVOT
-    outline = np.vstack([np.c_[x + 1.1 * np.cos(a), z + 1.1 * np.sin(a)], [(x + 1.1, 4.4), (x - 0.6, 3.4), (-19.6, 0.9), (-19.6, 0.3)]])
-    eyes = [upright(outline, y, y + 0.9) for y in (PIN_Y - 1.45, PIN_Y + 0.55)]
-    return union(eyes) - upright(circle(PIVOT, 0.45), PIN_Y - 3, PIN_Y + 3)
-
-
-def circle(at, r: float, n: int = 64) -> np.ndarray:
-    a = np.linspace(0, 2 * np.pi, n, endpoint=False)
-    return np.c_[at[0] + r * np.cos(a), at[1] + r * np.sin(a)]
-
-
-def catch() -> m3.Manifold:
-    """A hook across the pin, open towards the chin, on a foot that runs up into the dome."""
-    y, z = PIN_Y, CATCH[1]
-    hook = m3.CrossSection([circle((y, z), 1.35)]) - m3.CrossSection([circle((y, z), 0.62)])
-    mouth = m3.CrossSection([np.array([(y - 2, z - 0.50), (y, z - 0.50), (y, z + 0.50), (y - 2, z + 0.50)])])
-    foot = m3.CrossSection([np.array([(y - .45, z + 0.95), (y + .75, z + .95), (y + .75, 5.0), (y - .45, 5.0)])])
-    section = (hook - mouth) + foot
-    across = np.array([[0, 0, 1, CATCH[0] - 0.8], [1, 0, 0, 0], [0, 1, 0, 0.]])
-    return section.extrude(1.5).transform(across)
-
-
 def safety_loop() -> m3.Manifold:
     """The small eye the back photo shows at the chin, for a safety chain."""
     a = round_line(1.05, 0.08)
@@ -761,18 +726,18 @@ def safety_loop() -> m3.Manifold:
     return wire(line, np.broadcast_to([1.0, 0, 0], line.shape), 0.75, True)
 
 
-def pin_stem() -> trimesh.Trimesh:
-    """Bought or drawn wire, hardened, with its rivet: set after casting, never in the STL."""
-    along = m3.Manifold.cylinder(CATCH[0] - PIVOT[0] + 0.7, PIN / 2, PIN / 2, 48).rotate((0, 90, 0))
-    stem = along.translate((PIVOT[0], PIN_Y, PIVOT[1])) + m3.Manifold.cylinder(1.0, .95, .95, 48).translate((0, 0, -.5)).rotate(
-        (90, 0, 0)).translate((PIVOT[0], PIN_Y, PIVOT[1]))
-    rivet = m3.Manifold.cylinder(3.1, .43, .43, 48).translate((0, 0, -1.55)).rotate((90, 0, 0)).translate((PIVOT[0], PIN_Y, PIVOT[1]))
-    return seats.manifold_to_trimesh(stem + rivet)
+def pin_back(shell: m3.Manifold) -> pin_catch.PinCatch:
+    """As on the photo of the back: a riveted joint at one side of the hollow, a catch with a turning ring at the other. Both
+    are bought and soldered to pads cast with the shell."""
+    least = pin_catch.closure(shell, at=(0, PIN_Y, 0), length=PIN_LONG)
+    higher = least.record.at[2] - PIN_Z                    # the thinner shell lies deeper: its pads are that much longer
+    return pin_catch.closure(shell, at=(0, PIN_Y, 0), length=PIN_LONG, pad_mm=pin_catch.PAD_MM + higher)
 
 
 # ---------------------------------------------------------------- the casting
 
 def cast(wall: float) -> m3.Manifold:
+    """All that is cast but the pin back's two pads."""
     eyes = [Eye.on(px) for px in traced.EYES]
     worn = head_feathers() - union([eye_clear(e) for e in eyes])
     half = len(traced.TUFTS) // 2
@@ -780,7 +745,7 @@ def cast(wall: float) -> m3.Manifold:
                    tuft(traced.TUFTS[:half]), tuft(traced.TUFTS[half:])])
     hollow = union([dome_solid(wall), beak_hollow(NOSTRIL + wall - .1)])
     shell = front - hollow - nostrils()
-    whole = union([shell, rim(), *(within(part) for part in (hinge(), catch(), safety_loop()))])
+    whole = union([shell, rim(), within(safety_loop())])
     whole = outer_shell(whole - union([push_hole(e) for e in eyes])).set_tolerance(WELD).simplify(FACET)
     # joined last and finer: within WELD the strap's small rounds would be flattened to 11 degrees a facet
     return outer_shell(whole.set_tolerance(WELD / 10) + strap())
@@ -839,10 +804,13 @@ def build(photo: Path, light: bool = False) -> piece.Piece:
     with Image.open(photo) as im:
         if im.size != traced.SIZE:
             raise ValueError(f'{photo} is {im.size}: traced.py was read on the original of {traced.SIZE}')
-    metal = seats.manifold_to_trimesh(cast(WALLS['lightweight' if light else 'standard']))
-    order = checklist.Order('brooch', '18k', 'yellow', design='met238030', stone='cz')
+    shell = cast(WALLS['lightweight' if light else 'standard'])
+    pin = pin_back(shell)
+    metal = seats.manifold_to_trimesh(pin.fit(shell))
+    order = checklist.Order('brooch', '18k', 'yellow', design='met238030', stone='cz',
+                            pin=replace(pin.record, at=tuple(round(v, 6) for v in pin.record.at)))
     return piece.Piece(metal, stones(), order, the_camera(), [final_check.ReadStones('centre', 'cabochon', 2, STONE)],
-                       findings=(('pin stem and rivet', pin_stem()),),
+                       findings=pin.findings(),
                        plated=tuple((name, seats.manifold_to_trimesh(area)) for name, area in zip(PATINA, areas())))
 
 
