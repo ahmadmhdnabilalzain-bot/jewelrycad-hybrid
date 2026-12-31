@@ -310,6 +310,15 @@ def test_a_pickled_mesh_keeps_its_record():
     assert gem_fit.check(pickle.loads(pickle.dumps(seats.manifold_to_trimesh(metal))), [stone]) == ([], [])
 
 
+def test_a_mesh_made_anew_has_lost_its_record_and_the_open_line_says_so():
+    metal, stone = _pave(1.5)
+    kept = seats.manifold_to_trimesh(metal)
+    anew = trimesh.Trimesh(kept.vertices, kept.faces, process=False)
+    open_lines = gem_fit.check(anew, [stone])[1]
+    assert open_lines and all('no seat record' in line and "metadata['seats']" in line for line in open_lines), open_lines
+    assert not any('no seat record' in line for line in gem_fit.check(kept, [stone])[1])
+
+
 def _forged(metal, stone, shift):
     """The record and the gem both moved by `shift` mm; the metal is as cut."""
     mesh = seats.manifold_to_trimesh(metal)
@@ -330,6 +339,16 @@ def test_a_seat_cut_with_no_stone_handed_over_is_refused_by_name():
     (one, gem), (two, _) = _collet(1.5), _pave(1.5, (8.0, 0.0))
     faults, _ = gem_fit.check(seats.manifold_to_trimesh(one + two), [gem])
     assert any('1.5' in line and 'no stone' in line for line in faults), faults
+
+
+def test_a_seat_in_thin_wire_claws_is_a_seat_and_one_recorded_too_high_is_not():
+    from bench.part_library import woven
+    metal, _ = woven.claws(6.5, 6)
+    (spec, pose), = metal.metadata['seats']
+    high = pose.copy()
+    high[:, 3] += .1 * pose[:, 2]
+    assert len(gem_fit.bare_seats(metal, [], [(spec, pose)])) == 1
+    assert not gem_fit.bare_seats(metal, [], [(spec, high)])
 
 
 def test_a_record_from_outside_is_checked_at_the_edge():

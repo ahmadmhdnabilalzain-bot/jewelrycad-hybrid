@@ -81,11 +81,43 @@ The lead's conditions (start after the suite's hash is merged):
    changed on `claude/night-piece-3` (94d874db) before that. A wrong check is mended with a planted link that does fall
    off; wrong links: the builder learns the limit.
 
-Finding for step 4 (measured, nothing changed yet). `cad/bracelets/check.py` calls a link out once it is 2.5 mm from
-where it started (`joints.check.REACH`). A long link has more free travel than that: wire 1.5, half length 3.7, pitch 5.6
-may slide 4.1 mm. The same pair is **held at reach 8 mm**; a link cut open by more than its wire **still comes away at
-8 mm**. So the check is wrong for long links, not the links. To mend: a reach that grows with the link (at least its
-longest side), with that cut link planted in the test. piece-3's 94d874db only narrows where large bodies are searched.
+### Step 4 done: the holds check is mended (`engine/joints/check.py`)
+
+`link_failures` called a link out once it was 2.5 mm from where it started. A long link has more free travel than that.
+Now "out" means farther than the joint's own slack: the longest opening either body has where the other passes through
+it, plus 1 mm, never under 2.5. It is read from the metal (`reach_for`), and only for a body that got 2.5 mm away: held
+at 2.5 is held at any longer reach, so a held link costs what it did before.
+
+Planted, in `test_joints_links.py`: whole links 5, 7.4 and 12 mm long are held; the same links sawn 0.2 mm wider than
+the wire come apart; sawn 0.2 mm narrower than the wire they hold; a hinge pin half out escapes.
+
+Stored linked pieces (`agent/pieces/*/build.py`), `link_failures` before and after, no verdict changed:
+
+| piece | pairs | reach, mm | failures before / after | seconds before / after |
+|---|---|---|---|---|
+| N7 | 2 | 2.50–3.01 | 0 / 0 | 0.5 / 0.4 |
+| glbr0031 | 32 | 2.50–6.91 | 0 / 0 | 14.2 / 13.3 |
+| met446732 | 3 | 2.50 | 0 / 0 | 1.5 / 1.4 |
+| met451447 | 4 | 2.50–3.43 | 0 / 0 | 60.8 / 61.5 |
+| rehearsal_r4 | 3 | 3.20 | 0 / 0 | 4.5 / 5.0 |
+| rehearsal_r5 | 22 | 2.50–12.56 | 0 / 0 | 16.6 / 16.7 |
+
+H5, N5 and neck10010 give no linked assembly, so nothing is searched. The photos are not in git: the photo check was
+switched off, and r5 was given a blank picture (it uses only its size, for the camera).
+
+Weak:
+
+- An opening is found flat on, along the body's thinnest axis. One that shows only from another side is missed, and
+  that joint is judged at 2.5 mm as before (the error is a false "comes apart", not a false "holds").
+- The search steps 0.15 mm, so "a hair wider than the wire" is planted as 0.2 mm wider.
+- A body that does get out costs more now: reading the reach is 4 to 10 s on a finished piece of millions of triangles,
+  and the longer search of a 12 mm link 8 to 9 s.
+
+## For whoever builds a piece with a replaced part (from night-parts)
+
+`Piece.parts` must cover the whole piece, not only the replaced lock: the parts may not overlap, must add up to
+`Piece.metal`, and with `Order.joint` 'soldered' each must meet another. So any `own` corrections row needs the main
+casting handed over as a part too (any name that is not a stand-in's).
 
 ## Seen while building the proof (not from this branch's changes)
 
