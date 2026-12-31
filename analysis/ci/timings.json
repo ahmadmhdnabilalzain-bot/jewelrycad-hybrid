@@ -450,6 +450,7 @@
   "engine/test_bead_floors.py": 3,
   "engine/test_declared_wall.py": 5,
   "engine/test_planted_faults.py": 4,
+  "engine/bench/test_thin_taper.py": 13,
   "engine/test_thin_patch.py": 50,
   "tools/test_knowledge_maps.py": 7,
   "engine/cad/test_v_claw.py": 236,
