@@ -232,9 +232,12 @@ def _head(pin: m3d.Manifold, way: np.ndarray) -> tuple[float, float, float]:
     high = 0.0
     for low in edges[1:]:
         here = r[(t >= low) & (t <= low + 0.05)]
-        if len(here) and here.max() <= pin_r + 0.04:
+        if not len(here):
+            continue
+        if here.max() > pin_r + 0.04:
+            high = float(t.max() - low)
+        elif high or t.max() - low > 2.0:       # a rounded tip is narrower than the wire before the head begins
             break
-        high = float(t.max() - low)
     wide = r[t >= t.max() - max(high, 0.05)]
     return 2 * pin_r, 2 * float(wide.max()), high
 
@@ -274,7 +277,7 @@ def _bend(pin: m3d.Manifold, way: np.ndarray) -> tuple[float, float]:
 
 
 def _pin_failures(name: str, pin: m3d.Manifold, declared: Pin | None, rest: m3d.Manifold, threaded: bool = False) -> tuple[list[str], list[str]]:
-    said = f'{name}: ' if declared else f'{name}: no answer to how it is put in: '
+    said = f'{name}: '                  # measured, so refused whether or not anything is declared
     if _meet(rest, pin) > TOUCH_MM3:
         return [f'{said}it cannot be put in: the pin is one solid with what it turns in ({_meet(rest, pin):.3f} mm3 of it '
                 'lie in the metal)'], []
@@ -312,8 +315,8 @@ def _pin_failures(name: str, pin: m3d.Manifold, declared: Pin | None, rest: m3d.
 
 # ------------------------------------------------------------------------------------------------------------ threads
 
-def thread_hand(solid: m3d.Manifold, origin, axis, pitch: float) -> str | None:
-    """'right' or 'left' as the surface winds at this pitch; None: no thread of that pitch."""
+def _surface(solid: m3d.Manifold, origin, axis) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(along, round, radius) of points on the solid's sides, about the axis."""
     mesh = seats.manifold_to_trimesh(solid)
     pts, faces = trimesh.sample.sample_surface(mesh, 60_000, seed=0)
     u = _unit(axis)
@@ -322,15 +325,33 @@ def thread_hand(solid: m3d.Manifold, origin, axis, pitch: float) -> str | None:
     z = q @ u
     radial = q - np.outer(z, u)
     e1 = _unit(np.cross(u, [1.0, 0, 0] if abs(u[0]) < 0.9 else [0, 1.0, 0]))
-    phi = np.arctan2(radial @ np.cross(u, e1), radial @ e1)
-    r = np.linalg.norm(radial, axis=1)
+    return z, np.arctan2(radial @ np.cross(u, e1), radial @ e1), np.linalg.norm(radial, axis=1)
+
+
+def _winding(z: np.ndarray, phi: np.ndarray, r: np.ndarray, pitch: float) -> tuple[float, float]:
+    """How strongly the radius winds right and left at this pitch."""
     bins = np.floor(z / pitch).astype(int)
     bins -= bins.min()
     r = r - (np.bincount(bins, r) / np.maximum(np.bincount(bins), 1))[bins]     # the taper and the plain part go out
-    right, left = (abs(np.mean(r * np.exp(2j * math.pi * (z / pitch - h * phi / (2 * math.pi))))) for h in (1, -1))
+    return tuple(abs(np.mean(r * np.exp(2j * math.pi * (z / pitch - h * phi / (2 * math.pi))))) for h in (1, -1))
+
+
+def _hand(right: float, left: float) -> str | None:
     if max(right, left) < 0.003 or max(right, left) < 3 * min(right, left):
         return None
     return 'right' if right > left else 'left'
+
+
+def thread_hand(solid: m3d.Manifold, origin, axis, pitch: float) -> str | None:
+    """'right' or 'left' as the surface winds at this pitch; None: no thread of that pitch."""
+    return _hand(*_winding(*_surface(solid, origin, axis), pitch))
+
+
+def hand_at_any_pitch(solid: m3d.Manifold, origin, axis) -> str | None:
+    """The same with the pitch unknown, 0.18 to 0.55 mm: the hand at the pitch that winds strongest. The steps are fine
+    because twenty turns lose the phase on a pitch 0.002 out."""
+    surface = _surface(solid, origin, axis)
+    return _hand(*max((_winding(*surface, float(p)) for p in np.arange(0.18, 0.55, 0.001)), key=max))
 
 
 def _thread_failures(c: Closure, bodies: dict) -> tuple[list[str], list[str]]:
@@ -732,10 +753,10 @@ def _post_failures(name: str, post: m3d.Manifold, metal: m3d.Manifold, rest: m3d
                     f'({met:.3f} mm3)'], []
         notes = [f'{name}: the back goes on when the lobe is over {room:.1f} mm; say so to the customer, or lengthen the post']
     if threaded:
-        hands = {thread_hand(post, root, out, p / 100) for p in range(20, 51, 5)} - {None}
-        if not hands:
+        hand = hand_at_any_pitch(post, root, out)
+        if hand is None:
             return [f'{name}: nothing keeps the back on: named a screw post and no thread is on it'], []
-        if 'right' not in hands:
+        if hand != 'right':
             return [f'{name}: the thread has the wrong hand, left: no bought back screws onto it'], []
         notes.append(f'{name}: right-hand thread read off the post')
     return [], notes
@@ -749,6 +770,9 @@ def check(metal, order, assembly=None, findings=(), castings=()) -> tuple[list[s
     pins = {p.name: p for p in getattr(assembly, 'pins', ())}
     named = [n for n, _ in findings]
     if assembly is not None:
+        held = [(n, seats.trimesh_to_manifold(m)) for n, m in findings]
+        alias = {n for n, m in held for h, other in assembly.hardware if n != h and _same(m, other)}
+        named = [n for n in named if n not in alias]                   # one body under two names: the hardware's counts
         named += [n for n, _ in (*assembly.parts, *assembly.hardware)]
     items = [b['item'] for b in getattr(assembly, 'bought', ())]
     bought_clasp = any('clasp' in _words(i) for i in items)

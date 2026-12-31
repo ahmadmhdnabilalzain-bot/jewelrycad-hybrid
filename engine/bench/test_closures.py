@@ -67,6 +67,16 @@ PIN = C.Pin('clasp pin', (1.0, 0, 0))
 OPENS = C.Closure('clasp', ('clasp pin',), path=(Motion('slide', (1, 0, 0), 0, 8.0),), holds='pin')
 
 
+def test_a_pin_measured_with_no_way_in_is_refused_declared_or_not():
+    far_ball = m3d.Manifold.sphere(1.6, 64).translate([4.8, 0, 0]) + rod_x(3.4, 4.8, .54)
+    refused(run(knuckles(), [('clasp pin', headed_pin(BALL + far_ball))]), 'clasp pin', 'cannot be put in')
+
+
+def test_a_pin_known_by_two_names_is_one_body():
+    bad = run(knuckles(), [('hinge_pin', headed_pin())], [], [], findings=[('hinge pin', headed_pin())])
+    assert not bad, bad
+
+
 def test_a_pin_with_a_head_and_a_ball_has_no_way_in():
     refused(run(knuckles(), [('clasp pin', headed_pin(BALL))], [OPENS], [PIN]), 'clasp pin', 'cannot be put in')
 
@@ -305,6 +315,34 @@ def screw(left: bool = False, play: float = .04, female_left: bool | None = None
     closure = C.Closure('screw back', ('nut',), holds='thread', thread=C.Thread('post', 'nut', .25, (0, 0, 0), (0, 0, 1)))
     return run([('plate', plate)], [('post', male)], [closure], [C.Pin('post', (0, 0, -1.0))], 'earrings',
                findings=[('nut', nut)])
+
+
+def fine_thread(left: bool):
+    """A rolled thread as fine as a stud's: pitch 0.206, 0.05 deep."""
+    around, pitch, length = 72, .206, 9.0
+    z = np.arange(0, length + 1e-9, pitch / 14)
+    phi = np.arange(around) * 2 * np.pi / around
+    a, f = np.meshgrid(z, phi, indexing='ij')
+    r = .45 - .05 * (.5 + .5 * np.cos(2 * np.pi * a / pitch - (-1 if left else 1) * f))
+    v = np.stack([r * np.cos(f), r * np.sin(f), a], -1).reshape(-1, 3)
+    n, j = len(z), np.arange(around)
+    q = (np.arange(n - 1)[:, None] * around + j).ravel()
+    w = (np.arange(n - 1)[:, None] * around + (j + 1) % around).ravel()
+    last = (n - 1) * around
+    faces = np.vstack([np.c_[q, w, q + around], np.c_[w, w + around, q + around],
+                       np.c_[np.full(around, len(v)), (j + 1) % around, j],
+                       np.c_[np.full(around, len(v) + 1), last + j, last + (j + 1) % around]])
+    return trimesh.Trimesh(np.vstack([v, [[0, 0, 0], [0, 0, z[-1]]]]), faces, process=False)
+
+
+def test_the_hand_of_a_fine_thread_is_read_whatever_its_pitch():
+    for left, hand in ((False, 'right'), (True, 'left')):
+        mesh = fine_thread(left)
+        trimesh.repair.fix_normals(mesh)
+        post = seats.trimesh_to_manifold(mesh)
+        got = C.hand_at_any_pitch(post, np.zeros(3), np.array([0, 0, 1.0]))
+        assert got == hand, (got, hand)
+    assert C.hand_at_any_pitch(m3d.Manifold.cylinder(9.0, .45, .45, 72), np.zeros(3), np.array([0, 0, 1.0])) is None
 
 
 def test_a_right_hand_screw_with_room_passes():
