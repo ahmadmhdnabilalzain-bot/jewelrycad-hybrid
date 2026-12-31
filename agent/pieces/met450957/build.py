@@ -190,7 +190,7 @@ def lace():
 
     # the four windows and the nine plain holes, and the dishes round the near pair
     for window in U_WINDOWS:
-        out.append(groove(ringed(window, .42), .1, top, .24))
+        out.append(groove(ringed(window, .68), .1, top, .24))        # .5 mm of rim stays between the line and the window
     for ring in ALMOND_WINDOWS + U_WINDOWS + HOLES[:-2]:
         line_ = smooth(traced(ring), .15, closed=True)
         out.append(Stroke(Prism([tuple(p) for p in line_[:-1]], z0 - 1.0, 14.0, round=.1), 'cut', .08))
@@ -675,8 +675,8 @@ def figure(sx):
         # the coif: a line round the face inside the head's outline, from the brim round under the chin
         Stroke(rod(on_face(sx, [(288, 470), (289, 510), (300, 555), (322, 596), (352, 625), (385, 634), (420, 624),
                                 (450, 597), (474, 556), (486, 512), (486, 474)]), .17), 'cut', .05),
-        Stroke(rod(on_face(sx, [(282, 463), (310, 461), (350, 462), (395, 463), (440, 468), (496, 471)], .06), .17),
-               'cut', .05),                                                                              # under the brim
+        Stroke(rod(on_face(sx, [(282, 467), (310, 465), (350, 466), (395, 467), (440, 472), (496, 475)], .08), .14),
+               'cut', .05),                                                     # just clear of the brim, which stays a sound lip
         # the nose: a narrow ridge from the brow, its wings, the deep corners beside its root
         Stroke(rod(on_face(sx, [(374, 478), (376, 515), (378, 548), (379, 563)], .08),
                    [(.26, .26), (.3, .3), (.38, .4), (.42, .42)]), blend=.2),
@@ -820,8 +820,55 @@ def on_skin(q, body):
     return q
 
 
+ROOFED = .22                            # mm: a graver's line deeper under the metal than this has left its face, and ends
+
+
+def graved(strokes, under=()):
+    """The strokes with every cut line kept open to the outside: a graver cannot run on under a knob or a bend. What lies
+    a little deep is lifted to the skin of the metal laid before it (`under`: other strokes' too), what lies deeper is left out."""
+    out, laid = [], [s.form for s in under if s.op == 'add']
+    for stroke in strokes:
+        form = stroke.form
+        if stroke.op != 'cut' or not isinstance(form, Limb):
+            laid += [form] if stroke.op == 'add' else []
+            out.append(stroke)
+            continue
+        q = np.array(form.points, float)
+        half = np.array(form.half, float)
+        wide = np.broadcast_to(half[..., None] if half.ndim < 2 else half, (len(q), 2)).min(1)
+        t, u = np.linspace(0, 1, len(q)), np.linspace(0, 1, 25)
+        line_ = np.stack(resample(form.middle, u), 1)
+        wide = np.interp(u, t, wide)
+
+        def depth(at):
+            return -np.min([f.distance(at) for f in laid], 0)
+
+        deep = depth(line_)
+        if (deep < .8 * wide).all():
+            out.append(stroke)
+            continue
+        kept = deep < wide + ROOFED
+        for _ in range(4):
+            d = depth(line_)
+            up = -np.stack([depth(line_ + e) - depth(line_ - e) for e in 1e-3 * np.eye(3)], 1)
+            up /= np.maximum(np.linalg.norm(up, axis=1), 1e-9)[:, None]
+            line_ = line_ + up * np.where(kept & (d > .6 * wide), d - .5 * wide, 0)[:, None]
+        for run in np.split(np.arange(len(u)), np.flatnonzero(np.diff(kept)) + 1):
+            long = np.linalg.norm(np.diff(line_[run], axis=0), axis=1).sum()
+            if kept[run[0]] and long > .3:
+                pick = run[np.unique(np.linspace(0, len(run) - 1, min(len(run), 9)).round().astype(int))]
+                out.append(Stroke(rod([tuple(q) for q in line_[pick]], [*wide[pick]]), 'cut', stroke.blend))
+    return out
+
+
+def resample(line_, u):
+    t = np.linspace(0, 1, len(line_))
+    return [np.interp(u, t, line_[:, k]) for k in range(3)]
+
+
 def work():
-    return band() + table() + table_edges() + figure(1) + figure(-1)
+    top = table() + table_edges()
+    return graved(band()) + top + graved(figure(1), top) + graved(figure(-1), top)
 
 
 @lru_cache(maxsize=2)
