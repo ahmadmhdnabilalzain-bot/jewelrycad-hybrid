@@ -108,6 +108,23 @@ def test_stray_overlap_coarse_and_bad_fills_are_refused_by_both():
         'fill enamel_red: 100 %': (-3, 4, 0), 'fill pearl: touches no metal': (9, 9, 0)})
 
 
+def test_a_thin_blade_is_told_as_the_sign_off_tells_it_by_kind():
+    """A 0.15 mm fin 2 mm long is a small dead end to the grading (a tip): it was left out of the quick check. Both now
+    list the places under a casting service's floor by shape, blades first."""
+    metal, at = _sound()
+    fin = _box([2, 0.15, 0.75], (-3, 4, 1.075))
+    wire = m3d.Manifold.cylinder(1.6, 0.21, 0.21, 48, True).translate((3, 4, 1.45))
+    piece = _piece(mesh(metal + fin + wire), at)
+    quick = quick_check.quick_check(piece)
+    blades = [line for line in quick.thin if 'blade' in line]
+    bars = [line for line in quick.thin if ' bar' in line]
+    assert len(blades) == 1 and '0.16 mm at [-3' in blades[0], quick.thin
+    assert len(bars) == 1 and '0.42 mm at [3' in bars[0] and quick.thin.index(blades[0]) < quick.thin.index(bars[0]), quick.thin
+    notes = _signed(piece)['notes']
+    for line in blades + bars:
+        assert NAMED.sub('', line) in notes, (line, notes)
+
+
 def test_a_coarse_turn_names_the_casting_and_the_place():
     metal, _ = _sound()
     lines = quick_check.coarse_turns(mesh(metal + m3d.Manifold.sphere(4, 40).translate((0, -3, 0))))
