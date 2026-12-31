@@ -21,7 +21,7 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 from scipy.interpolate import CubicSpline, PchipInterpolator, make_smoothing_spline
-from scipy.ndimage import gaussian_filter, gaussian_filter1d, zoom
+from scipy.ndimage import distance_transform_edt, gaussian_filter, gaussian_filter1d, zoom
 from scipy.spatial import cKDTree
 from shapely.affinity import rotate, scale, translate
 from shapely import contains_xy
@@ -224,6 +224,7 @@ def hammered(form: clay.Clay) -> clay.Clay:
 
 SKIN, SKIN_LEFT = 1.0, .75             # mm, the head's wall under its softened chasing, and at least this under every cut
 WALL = .8                              # mm of the hoop's tube
+THINNEST = .5                          # mm, what every hollow wall holds in both weights: the tubes round the clasp pin
 
 
 @dataclass(frozen=True)
@@ -458,13 +459,16 @@ def all_openings(off: dict) -> list[tuple[str, Polygon]]:
 
 
 PAST = .4                              # mm a cutter runs past the wall on both sides
-WORN = .055                            # mm, an opening's outer edge broken at 45 degrees; the polish rounds it
+WORN = .05                             # mm, width of each of three facets that round an opening's outer edge as wear did: the bars look
+WORN_DEG = np.radians([46, 28, 10])    # slimmer than the BAR they keep below. A crease at the wall, a fine line on the skin, and
+                                       # each facet under the printer's .1 mm: an even round fails the facet turn (15.6 of 5 degrees)
 
 
 def pierced(cells: list[Polygon]) -> m3d.Manifold:
     """The cutters of the openings, bent to the tube: narrower inside as the tube's circle is, with a broken outer edge."""
-    depth = np.array([TUBE_R - WALL - PAST, TUBE_R - WORN, TUBE_R + PAST])
-    wider = np.array([0, 0, WORN + PAST])
+    down = np.append(np.cumsum((WORN * np.tan(WORN_DEG))[::-1])[::-1], 0)
+    depth = np.array([TUBE_R - WALL - PAST, *(TUBE_R + .003 - down), TUBE_R + PAST])
+    wider = np.array([0, *(WORN * np.arange(4)), WORN * 3])
     out = []
     for form in cells:
         ring = np.asarray(form.exterior.coords)[:-1]
@@ -602,6 +606,21 @@ def cheeks() -> m3d.Manifold:
     return (both ^ rod(TUBE_R, along(HINGE_AT) - 4, along(HINGE_AT) + 4)) - pin_room()
 
 
+EDGE = .25                             # mm, the split's outer edges are broken: the bow makes them 73 degrees sharp in places
+
+
+def split_edges() -> m3d.Manifold:
+    """What is taken off both outer edges of the split, at 45 degrees."""
+    s, half = along(HINGE_AT), SPLIT / 2 + EDGE
+    def coned(p):
+        p = np.asarray(p)
+        off, share = (p[:, 2] - .5) * 2 * half, np.hypot(p[:, 0], p[:, 1])
+        return hoop_place(s + off, np.arctan2(-p[:, 1], p[:, 0]), share * (TUBE_R - (half - np.abs(off))))
+    ring = np.asarray(m3d.CrossSection.circle(1, STEPS_ROUND).to_polygons()[0])
+    waist = m3d.Manifold.extrude(m3d.CrossSection([ring]), 1.0, 9).warp_batch(coned)
+    return bowed((rod(TUBE_R + .5, s - half + .01, s + half - .01) - waist).refine_to_length(.4), s)
+
+
 def halves_of_hoop(walls: Walls = STANDARD) -> tuple[m3d.Manifold, m3d.Manifold]:
     """The pierced tube with its two roundels, split at the hinge: the short half (left head) and the long one."""
     s, end, plate_at = along(HINGE_AT), hoop().x[-1], along(PLATE_AT)
@@ -615,7 +634,7 @@ def halves_of_hoop(walls: Walls = STANDARD) -> tuple[m3d.Manifold, m3d.Manifold]
     joint = hinge_joint()
     over_barrels = on_hoop(box(s - BLUNT, -HINGE_MM / 2 - .3, s + BLUNT, HINGE_MM / 2 + .3), TUBE_R - .6, TUBE_R + .5)
     room = pin_room() ^ rod(9, s - 4, s + 4)                                    # not the hoop's far side
-    tube -= over_barrels + room
+    tube -= over_barrels + room + split_edges()
     plate = roundel(s, APART) - over_barrels - room + cheeks() + roundel(plate_at)
     barrels = m3d.Manifold.cube([9, 2 * BLUNT, 9], True).transform(hinge_frame())
     round_ = rod(TUBE_R, -1.2, end + 1.2) + barrels                              # the leaves' square corners stood out of the plate
@@ -663,6 +682,28 @@ def clasp_knuckles() -> tuple[m3d.Manifold, m3d.Manifold, m3d.Manifold, m3d.Mani
     return left, right, room_left, room_right
 
 
+FILLET = .5                            # mm: a crevice narrower than twice this between a knuckle of the right head and that head is metal
+
+
+def filled(casting: m3d.Manifold, room: m3d.Manifold) -> m3d.Manifold:
+    """The metal that closes the crevice between a knuckle and its own head: the skin runs almost tangent to the tube, so the printer
+    would have to hold a slit that runs out to nothing."""
+    x, y = on_plane(CLASP_AT)
+    wide, high = CLASP_R + .65, CLASP_HALF
+    space = np.array([[x - wide - 1, y - wide - 1, CLASP_LOW - high - 1], [x + wide + 1, y + wide + 1, CLASP_LOW + high + 1]])
+    form = clay.model(clay.Sketch(repair.from_manifold(casting)), clay.Pose(1.0, np.eye(3), np.zeros(3), np.zeros(0)), .08, space)
+    grown = distance_transform_edt(form.field > 0) * form.step < FILLET
+    closed = FILLET - distance_transform_edt(grown) * form.step + .05            # just under both skins, so that it adds no step
+    closed = np.pad(gaussian_filter(closed.astype(np.float32), .8)[1:-1, 1:-1, 1:-1], 1, constant_values=1)       # shut at the box
+    web = replace(form, field=closed).mesh()
+    if web.volume < 0:
+        web.invert()
+    out = (repair.to_manifold(web) ^ upright(wide, -high + .1, high - .1)) - room
+    if out.is_empty():
+        raise ValueError('no metal came back for the crevice beside the clasp')
+    return out
+
+
 def mouth(side: int) -> m3d.Manifold:
     """The recess in an end of the clasp's tube. Its floor slopes down to the pin: a level one mirrors like the rim and the ring reads
     twice as thick as the photo's."""
@@ -693,7 +734,8 @@ def bodies(walls: Walls = STANDARD) -> tuple[m3d.Manifold, m3d.Manifold]:
     short, long = halves_of_hoop(walls)
     knuckle_l, knuckle_r, room_l, room_r = clasp_knuckles()
     bore = upright(CLASP_HOLE, -9, 9) + mouth(1) + mouth(-1)
-    halves = short + (left - room_l) + knuckle_l - bore, long + (right - room_r) + knuckle_r - bore
+    left, right = left - room_l + knuckle_l, right - room_r + knuckle_r
+    halves = short + left - bore, long + right + filled(right, room_r) - bore
     return tuple(whole(h) for h in halves)
 
 
@@ -771,7 +813,8 @@ def build(photo: Path, light: bool = False) -> Piece:
     held = assembly(LIGHT if light else STANDARD)
     metal = trimesh.util.concatenate([repair.from_manifold(m.simplify(CRUMB)) for _, m in held.parts])
     pins = tuple((name, repair.from_manifold(m)) for name, m in held.hardware)
-    order = checklist.Order('bracelet', '18k', 'yellow', bodies=2, design='met446732', bangle=True, length_mm=INSIDE_MM)
+    order = checklist.Order('bracelet', '18k', 'yellow', bodies=2, design='met446732', bangle=True, length_mm=INSIDE_MM,
+                            hollow='heads and hoop, thinnest round the clasp pin', wall_mm=THINNEST)
     return Piece(metal, [], order, view_1(), [], pins, held, remarks=REMARKS)
 
 

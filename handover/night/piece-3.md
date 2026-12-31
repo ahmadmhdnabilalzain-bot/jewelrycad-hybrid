@@ -31,6 +31,12 @@
 23. The thin-patch warning gives a count and the one worst place ("148 patches, thinnest 0.07"), so 11 real blades hid among 127 honest bars of 0.42 to 0.50 mm. It should list them by kind (blade, bar, edge) with a section picture: that sorting was all the work. `quick_check` said `thin=[]` on the same piece (its floor is 0.25 mm) while the full analysis found 0.08.
 24. `openings.json` was settled against a shape that build.py then changed at the borders (mine): a repair has to be tested on what is built, not on a copy of its rule.
 25. A sign-off cannot be asked for one check alone: to see the thin places again costs the whole run. I called `castability.thickness_field` and `thin_patches` on a 10 mm ball round the hinge: 40 s in place of 7 minutes. Worth a command.
+26. The spec PDF says "thinnest metal 0.45, needs a printer with XY 225 um or finer" while the machines table of the same run refused printers of 50 to 65 um for a 0.07 mm detail. Two readings, one sheet.
+27. The PDF asks for a karat stamp "inside shank bottom" on a bangle.
+28. Pool, "minimum bar between two openings pierced gold tube cast 18k": NOT IN THE POOL. `design_vocabulary/techniques.yaml` openwork.lattice has web_bridge 0.5 to 0.8 (0.6 as default), casting_rules `cast.wall.abs_min` 0.5.
+29. The facet bar (turn_p95 5 degrees) refuses an honestly rounded edge of 0.13 mm: three facets of 0.05 mm turn 15 degrees each, the printer cannot show them, and one plain 45 degree break passes but looks worse. "Facets under the printer's 0.1 mm" are counted by their length along the edge, not their width.
+30. `clay` field to mesh: where the clay runs to the edge of its grid the mesh comes back inside out and Manifold makes it EMPTY without a word; the union then adds nothing. An empty part should raise.
+31. A declared hollow wall (`Order.wall_mm`) is one number for the whole piece: heads 1.0, hoop 0.8 and clasp tube 0.5 can only be declared as 0.5, which says little. It should take one number for each named hollow.
 
 ## Minutes (UTC)
 | step | from | to |
