@@ -102,5 +102,4 @@ Dental standards: taking them for jewellery is our judgement. Load compared with
 The only stored soldered or welded seam (N7, rehearsal_r6, rehearsal_r7 name no such joint). Read with care: a laser
 weld fuses spots round the edge, not the whole face, so 650 N is a ceiling, not the weld's strength; a fused area under
 0.14 mm2 would fall below 49 N. Built with a stand-in photo. The judge measured three faces of 0.9 mm2 in all on an
-earlier rg154; this measure (faces within 0.05) gives 1.85. The sheet now says, per soldered or welded seam, "at most about N if the whole face is joined" from
-`casting_rules.csv cast.join.*`, named as a dental figure and our estimate. No refusal.
+earlier rg154; this measure (faces within 0.05) gives 1.85. No sheet line yet: the lead wants the estimate of what really fuses, and the rg154 area checked, first.

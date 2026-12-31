@@ -4,7 +4,6 @@
 """
 from __future__ import annotations
 
-import csv
 import sys
 import tempfile
 from dataclasses import replace
@@ -743,18 +742,6 @@ def test_a_flat_butt_seam_says_its_contact_and_that_nothing_locates_it():
     assert any(NOWHERE in l and 'give it a peg or a notch' in l for l in lines), lines
     near = _seam_lines(_box(4, 3, 2), _box(4, 3, 2, (0, 0, 2.04)))           # within the solder gap
     assert any('12.0 mm2' in l for l in near), near
-
-
-def test_a_seam_says_the_most_it_can_hold_and_where_the_figure_is_from():
-    lines = _seam_lines(_box(4, 3, 2), _box(4, 3, 2, (0, 0, 2)))              # 12 mm2 x 350 MPa = 4200 N
-    said = [l for l in lines if l.startswith('seam strength: low to high')]
-    assert said and 'at most about 4200 N' in said[0] and 'cast.join.solder_strength' in said[0], lines
-    assert 'dental' in said[0] and 'our estimate' in said[0], said
-    table = Path(__file__).resolve().parents[2] / 'knowledge/expert/metals_casting/casting_rules.csv'
-    with open(table, newline='', encoding='utf-8') as f:
-        rows = {r['id']: r for r in csv.DictReader(f)}
-    for row in ('cast.join.solder_strength', 'cast.join.laser_strength'):
-        assert float(rows[row]['value']) == split.SEAM_MPA and rows[row]['source_url'].startswith('https://'), rows[row]
 
 
 def _pegged(flat: bool):
