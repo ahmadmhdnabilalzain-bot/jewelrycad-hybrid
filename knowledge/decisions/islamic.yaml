@@ -53,6 +53,7 @@ decisions:
     for: [motif.lettering]
     page: 'agent/skills/islamic_work.md#3. Seals'
     answer: "A seal that prints is cut mirrored so the print reads right (old seal rings carry reversed names and invocations). Our rule: never mirror a sacred word; for a name holding one (Abdullah) or a verse, ask, and offer a face to be read, not stamped. A face to be read is never mirrored. Wrong: a mirrored name worn reads backwards; unmirrored seal prints backwards"
+    short: "Printing seal is cut mirrored. Ours: never mirror a sacred word; name holding one (Abdullah) or verse: ask, offer a read face, not stamped. Read faces never mirrored. Mirrored worn name reads backwards; unmirrored prints backwards."
     grade: C
     basis: "Met 450413 seal ring and Met reversed-inscription records (search summaries of metmuseum.org, not opened); lettering.md section 4; founder rule; ask the customer"
     agrees: []
@@ -64,6 +65,7 @@ decisions:
     for: [motif.star_strap]
     page: 'agent/skills/islamic_work.md#4. Geometry'
     answer: "From circles and straight lines on a repeating grid: divide a circle into n (6, 8, 10, 12), join every k-th point, extend to the neighbours, then repeat the unit by the grid (square for 8, triangle for 6 and 12). Build one sector and copy; never trace by eye. A 5 or 10 star cannot tile alone. Wrong: unequal angles and a pattern that does not close at the repeat"
+    short: "Circles and lines on a repeating grid: divide circle n (6, 8, 10, 12), join every k-th point, extend, repeat (square for 8, triangle 6/12). Build a sector, copy; never trace by eye. 5/10 star cannot tile alone; do not eyeball."
     grade: C
     basis: "Met essay Geometric Patterns in Islamic Art (metmuseum.org, search summary: circle, square, star, polygon units, symmetry) and Met lesson plan Geometric Design in Islamic Art (search); arithmetic patterns_exact.md"
     agrees: []
@@ -86,6 +88,7 @@ decisions:
     for: [motif.scroll]
     page: 'agent/skills/islamic_work.md#5. Arabesque'
     answer: "One continuous stem that divides and spirals, mirrored about an axis, leaves and half-palmettes leaving along the tangent, every branch ending in a leaf or bud that touches metal; repeats whole. Stem 0.7 to 1.2 wide swelling to the leaf, never under 0.5; measure. No figures or faces on a devotional piece. Wrong: loose scroll tips, stems of one even width, a living figure where the customer did not ask"
+    short: "One continuous dividing stem, mirrored, half-palmettes along tangents, every branch ends in leaf or bud touching metal. Stem 0.7-1.2 swelling, never under 0.5. No figures or faces on devotional pieces; no loose tips; not a living figure unless asked."
     grade: C
     basis: "Met essay on geometric and vegetal ornament (search: arabesque, abstraction, repetition, symmetry) and motif.md school table; our judgement"
     agrees: []
@@ -97,6 +100,7 @@ decisions:
     for: [motif.human, pendant.charm, style.arabian_amulet]
     page: 'agent/skills/islamic_work.md#6. Hand, eye, crescent'
     answer: "Follow the photo: fingers up or down both occur; the common amulet hand is symmetric, three fingers up and a thumb like shape at each side, an eye often in the palm. An eye bead of blue glass is bought and set cold in a bezel. Not a tenet of Islam: do not call it religious. Wrong: a real five-finger anatomy where the amulet is symmetric; glass cast in gold or heated"
+    short: "Follow photo (fingers up or down). Amulet hand symmetric: three fingers up, thumb shapes each side, eye often in palm; blue glass eye bought, cold set in bezel. Not Islamic doctrine: do not call it religious. Never cast or heat glass."
     grade: C
     basis: "Wikipedia Hamsa and myjewishlearning.com Hamsa (search results: both orientations, Jewish and Muslim use); eye bead our judgement; ask the customer"
     agrees: []
@@ -130,6 +134,7 @@ decisions:
     for: [ring.signet.mens]
     page: 'agent/skills/islamic_work.md#7. Men rings'
     answer: "Carnelian or agate, flat table or low cabochon, in a closed collet rubbed over, often engraved by a specialist after the maker (never by casting); silver with applied wire and stamped bead border. Leave wall 0.8 to 1.0 mm round the stone, measure the stone and ask the setter, and no heat once set. Wrong: claws on a flat table stone; an inscription modelled into the metal when it belongs on the stone"
+    short: "Carnelian/agate, table or low cabochon, closed rubbed collet, engraved by specialist (never cast); silver, applied wire, stamped beads. Wall 0.8-1.0; ask setter; no heat once set. No claws on flat stones; inscription not in metal."
     grade: C
     basis: "Met 455498 (silver seal ring, wire, stamped beading, incised carnelian) and Met 458263 inscribed agate amulet, both listed by the Met data service; wall settings floors; ask the setter"
     agrees: []
@@ -141,6 +146,7 @@ decisions:
     for: [every]
     page: 'agent/skills/islamic_work.md#8. Prayer beads'
     answer: "99 beads (or 33, counted three times) with two dividers marking thirds, one larger leader (imam) bead and a tassel; ask which and which count; a Turkish string may mark elevens. Beads are bought or turned; cast only dividers, leader and tassel cap. Bead 6 to 10 mm, hole 1 to 1.5 for the cord: measure the cord. Wrong: a wrong count cannot be used for prayer"
+    short: "99 beads (or 33, counted three times), two dividers, leader (imam) bead, tassel; ask count; Turkish may mark elevens. Beads bought; cast dividers, leader, cap. Bead 6-10, hole 1-1.5. Wrong count cannot be used."
     grade: C
     basis: "Wikipedia Prayer beads and Tespih (search results) and Met 453030/453025 bead strings listed by the Met data service (counts vary); hole our judgement; measure"
     agrees: []
@@ -163,6 +169,7 @@ decisions:
     for: [motif.star_strap, style.arabian_amulet]
     page: 'agent/skills/islamic_work.md#2. Script in the machine'
     answer: "Copy the photo's script and name it. Cut-out: naskh only, never kufic (dots read wrong); raised or engraved: naskh, ruqah, kufic, nastaliq (nastaliq 4.5 mm high or more, the others read from about 5 to 8). Thuluth and diwani are not built by our tool: trace a sharp picture checked sign by sign, or say no. Never pass one script off as another; measure the alif"
+    short: "Copy and name the script. Cut-out: naskh only, never kufic. Raised/engraved: naskh, ruqah, kufic, nastaliq (4.5+ high; others from 5-8). Thuluth, diwani: trace checked picture or say no. Never pass one as another; do not guess."
     grade: C
     basis: "lettering.md scripts and reader tests; ask the customer"
     agrees: []
@@ -185,6 +192,7 @@ decisions:
     for: [motif.star_strap, style.arabian_amulet]
     page: 'agent/skills/islamic_work.md#1. Sacred words'
     answer: "It needs size: with letters that cast and can be read (alif about 2 to 3 mm and more) a long verse fills a disc of several centimetres. Never shorten or cut the verse to fit: offer a larger piece, laser engraving by a specialist from the verified text, or say no. Measure the laid text before the order. Wrong: a blurred verse nobody can read"
+    short: "Long verses need size: readable alif about 2-3 mm+, disc of several cm. Never shorten or cut a verse to fit: offer larger, specialist laser from verified text, or say no. Measure first."
     grade: C
     basis: "our judgement; lettering.md readability; ask the customer"
     agrees: []
@@ -262,6 +270,7 @@ decisions:
     for: [motif.star_strap, style.arabian_amulet]
     page: 'agent/skills/islamic_work.md#1. Sacred words'
     answer: "A hollow cylinder or box with a fitted lid and two or three loops along the top; wall 0.7 to 0.9 mm, inside sized on the customer's folded paper plus about 1: measure it. The paper is the customer's; we write nothing for it. No solder or heat once the paper is in. Wrong: a lid that falls off; a case sealed shut"
+    short: "Hollow cylinder or box, fitted lid, two or three top loops; wall 0.7-0.9; inside = customer's folded paper + 1: measure. We write nothing on paper. No solder or heat once it is in. Lid must not fall off."
     grade: C
     basis: "our judgement; bead and case strings Met 453030 and 453025; ask the customer"
     agrees: []
@@ -275,5 +284,49 @@ decisions:
     answer: "Ask: Eastern Arabic digits (٠ to ٩) or Western, Hijri or Gregorian; never convert a date yourself without the customer confirming the result. Digits run left to right inside right-to-left text: check the render. Height 2 to 3 mm or more; measure. Wrong: reversed number; a converted date off by a day"
     grade: C
     basis: "Unicode bidirectional rule (lettering engine shapes it); our judgement; ask the customer"
+    agrees: []
+    supersedes: []
+
+  arabic_one_line_or_stacked:
+    question: Is Arabic calligraphy set on one baseline or stacked?
+    when: composing the layout of a phrase on a pendant, ring or plate
+    for: [motif.lettering]
+    page: agent/skills/lettering.md
+    answer: 'One baseline unless the photo stacks it or the customer asks: stacking is composed by a calligrapher, traced from a checked picture, never typeset. A stacked phrase is held by a frame or back plate, 0.8 to 1.0 wide, and read by a reader before casting; ask the customer; measure it on the model'
+    grade: C
+    basis: lettering.md section on joins and baseline; our judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  calligraphy_circle_holds:
+    question: How do I make calligraphy laid in a circle hold together as one piece?
+    when: a round calligraphy pendant, verse or name composed in a ring shape, letters that do not join
+    for: [motif.lettering, style.arabian_amulet]
+    page: agent/skills/lettering.md
+    answer: Tie every letter group to a rim 0.8 to 1.0 wide, or to a back plate 0.6 to 0.8; six non-joining letters and dots get a neck each as wide as the stroke; check one connected shell on the STL. Ask the customer to approve the render, a reader checks the words; measure it on the model
+    grade: C
+    basis: lettering.md (joins, six letters that do not join); sizes are judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  quran_pendant_size:
+    question: What size is a men Quran or verse pendant and how is a case kept shut?
+    when: a mens amulet or Quran case pendant
+    for: [style.arabian_amulet, motif.lettering]
+    page: agent/skills/islamic_work.md
+    answer: About 30 to 45 mm high for a man, 20 to 30 for a woman; a case closes with a hinged lid and catch or a screwed cap, never a sealed solder on paper; text raised or engraved outside, the writing from a verified source; ask the customer
+    grade: C
+    basis: isl_amulet_case and locket rows; sizes are judgement
+    agrees: []
+    supersedes: []
+
+  evil_eye_drawing:
+    question: How is a Turkish nazar or evil eye pendant drawn?
+    when: evil eye, nazar boncugu pendant or charm
+    for: [motif.human, pendant.charm, style.ottoman, style.arabian_amulet]
+    page: agent/skills/islamic_work.md
+    answer: 'Concentric rings from the outside: dark blue, white, light blue, black centre; in gold the rings are enamel or stones, round or drop outline 8 to 20 mm; ring wire 0.8 or more; ask the customer colours and show a render; measure it on the model'
+    grade: C
+    basis: the common nazar layout and isl_hand_eye; our judgement
     agrees: []
     supersedes: []

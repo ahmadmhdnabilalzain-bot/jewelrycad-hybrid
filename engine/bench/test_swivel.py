@@ -119,12 +119,15 @@ def test_the_declaration_must_fit_the_piece():
 
 def test_the_sign_off():
     metal, pins = mesh(band() + bezel()), [(n, mesh(p)) for n, p in PINS]
+    castings = (('shank', mesh(band())), ('bezel', mesh(bezel())))      # 0.150 apart: never one casting (bench.split)
     with tempfile.TemporaryDirectory() as d:
         order = checklist.Order('ring', bodies=2, inner_diameter_mm=SIZE, swivel=True, design='swivel')
         for found, held in ((pins, True), (pins[:1], False)):
-            rep = checklist.sign_off(metal, [], order, d, photo_stones=[], findings=found)
+            rep = checklist.sign_off(metal, [], order, d, photo_stones=[], findings=found, castings=castings)
             assert rep['castable'] == held, rep['failing']
             assert held or [f for f in rep['failing'] if 'nothing holds the bezel' in f] == rep['failing'], rep['failing']
+        whole = checklist.sign_off(metal, [], order, Path(d) / 'whole', photo_stones=[], findings=pins)
+        assert any(f.startswith('split:') for f in whole['failing']), whole['failing']
 
 
 if __name__ == '__main__':

@@ -39,3 +39,7 @@ places:
 - {decision: 'finest engraving', axes: [shared row], rows: [engraving_and_text], state: weak}
 - {decision: 'earring length', axes: [shared row], rows: [earlobe_and_drop], state: weak}
 - {decision: 'solid bangle weight before modelling', axes: [shared row], rows: [bangle_weight_calc], state: weak}
+- decision: panels of a bib
+  axes: [width]
+  rows: [gulf_bib_panels]
+  state: weak

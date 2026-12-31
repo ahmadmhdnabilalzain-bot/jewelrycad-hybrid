@@ -15,13 +15,14 @@ decisions:
     supersedes: []
 
   brc_width_by_type:
-    question: "How wide and thick is a bracelet of each kind?"
-    when: "width and depth of a line, chain, link bracelet or cuff when the photo gives no scale"
+    question: How wide and thick is a bracelet of each kind?
+    when: width and depth of a line, chain, link bracelet or cuff when the photo gives no scale
     for: [bracelet]
-    page: 'agent/skills/wearing.md'
-    answer: "Line or tennis 3 to 6 mm wide, chain 3 to 10, linked plaques 12 to 25 (museum gold and gem pieces) and 4 to 8 thick; V&A gold bracelets: length 60 to 204 (middle 185), width 13 to 193 (middle 65, show pieces with plaques); gold bangles 58 to 89 across outside (middle 80). Copy the photo's ratio of width to the wrist"
+    page: agent/skills/wearing.md
+    answer: "Line or tennis 3 to 6 mm wide, chain 3 to 10, linked plaques 12 to 25 and 4 to 8 thick; copy the photo's ratio of width to the wrist. V&A gold bracelets (show pieces): length 60 to 204 (middle 185), width 13 to 193 (middle 65); gold bangles 58 to 89 across outside (middle 80)"
+    short: "Line/tennis 3-6 wide, chain 3-10, plaques 12-25 wide, 4-8 thick; copy the photo ratio. Museum bracelets: length 60-204 (middle 185), width 13-193 (middle 65); gold bangles 58-89 across (middle 80)."
     grade: A
-    basis: "V&A records (38 lengths) and bracelet_weight_measured; the everyday widths are judgement; no code holds it"
+    basis: V&A records (38 lengths) and bracelet_weight_measured; the everyday widths are judgement; no code holds it
     agrees: []
     supersedes: []
 
@@ -168,13 +169,14 @@ decisions:
     supersedes: []
 
   brc_id_and_charm:
-    question: "What does an ID plate or charm bracelet need?"
-    when: "name plate bracelet, charm bracelet"
+    question: What does an ID plate or charm bracelet need?
+    when: name plate bracelet, charm bracelet
     for: [bracelet]
-    page: 'agent/skills/lettering.md'
-    answer: "Plate 30 to 40 x 6 to 10 x 1.5 to 2.0, curved to a 30 mm radius, joined by a ring at each end through two eyes; engraving 0.3 to 0.5 deep; charms on soldered rings every 20 to 30, the chain strong for their weight (solid, 2 across or more); measure the wrist"
+    page: agent/skills/lettering.md
+    answer: "Plate 30 to 40 x 6 to 10 x 1.5 to 2.0, curved to a 30 mm radius, a ring through an eye at each end; engraving 0.3 to 0.5 deep; charms on soldered rings every 20 to 30. The chain is solid, 2 across or more, strong for their weight; measure the wrist"
+    short: "Plate 30-40 x 6-10 x 1.5-2.0, 30 mm radius, ring through an eye each end; engraving 0.3-0.5; charms on soldered rings every 20-30. Solid chain, 2 across or more; measure wrist."
     grade: C
-    basis: "charm_and_dangle_rings, chain_strength; plate sizes are judgement"
+    basis: charm_and_dangle_rings, chain_strength; plate sizes are judgement
     agrees: []
     supersedes: []
 
@@ -230,5 +232,16 @@ decisions:
     answer: 'Line and link bracelets: model 2 to 3 spare links, or remove links at the joint beside the clasp; chain: cut and solder by the clasp; hinged and closed bangles are not resized, so measure the hand first; say on the order sheet which it is'
     grade: C
     basis: our own judgement, no published figure searched out; measure; no code holds it
+    agrees: []
+    supersedes: []
+
+  tennis_basket_base_metal:
+    question: What is the least metal under each basket of a tennis bracelet so it takes knocks?
+    when: the foot and base of the baskets on a line or tennis bracelet
+    for: [bracelet.tennis]
+    page: agent/skills/stones.md
+    answer: "Keep 0.4 to 0.6 mm between the culet and the back face, and the basket foot a closed frame at least 0.8 to 1.0 thick in 18k (more in 21k and 22k), so a knock lands on metal and not on the point; measure it on the model and ask the setter"
+    grade: C
+    basis: the 0.4 under the culet is brc_bangle_stones; the frame figure is our judgement, no published minimum found
     agrees: []
     supersedes: []
