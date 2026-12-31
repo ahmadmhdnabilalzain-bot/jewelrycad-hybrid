@@ -42,6 +42,9 @@ BAR_GAP = 1.7  # the visible bar: gives the GLBR-0013 pitch (6.5-7.3 for 4 mm st
 BAR_W = 1.4  # its width; the designer's 0.70 x 0.65 bar carries an eye, this one carries a hinge leaf
 TAB_W = 2.2  # end tab: wider than the eye wire it carries
 SAFETY_FINDINGS = {"safety_catch", "finding.safety_catch"}
+# on a line bracelet the light version leaves these links whole: with their ring ends open bench.shown_loss sees the
+# metal gone, through the marquise from above and beside the princess from the line's end (GLBR-0013)
+SHOWS_ON_LINE = {"marquise", "princess"}
 
 
 @dataclass(frozen=True)
@@ -280,7 +283,8 @@ def _build(design: Design, closed: float) -> Piece:
     axis_z = _axis_height(baskets, karat)
     settings = tuple(_setting(b, axis_z, karat) for b in baskets)
     if design.light:
-        settings = tuple(replace(s, light=True) for s in settings)
+        settings = tuple(replace(s, light=not (design.kind == "line" and s.basket.stone.shape in SHOWS_ON_LINE))
+                         for s in settings)
     clasp = _clasp(design, baskets, axis_z)
     closing = _clasp_length(clasp) if clasp else ends.closing_length(karat)
     run = target - closing

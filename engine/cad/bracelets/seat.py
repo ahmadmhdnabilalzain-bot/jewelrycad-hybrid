@@ -27,6 +27,7 @@ FIT = 0.02  # seat fit on the stone (per side)
 CLAW_BITE = 0.12  # a claw overlaps the girdle outline by this much
 CORNER_BITE = 0.25  # over a sharp corner the same reach covers less of the stone, so the claw goes further in
 CLAW_OVER = 0.45  # claw tip over the girdle plane
+WITHIN_BITE = 0.2  # a claw moved in from the stone's end bites less: deeper, the corners of its cast section turn too sharply
 LOW_SHARE = 0.72  # the lower gallery ring's size, as a share of the stone
 # of each claw this much stands outside the girdle: what bench.claws needs to stand it up again for a setter
 CLAW_BESIDE = 0.57
@@ -178,7 +179,7 @@ def basket(shape: str, L: float, W: float, karat: int = 18, material: str = "dia
         if within and abs(u[1]) > 0.2 and abs(centre[0]) > inner:  # (a claw on a tip holds there, past nothing)
             # in along x, and out in y so that it keeps its bite and the setter's metal beside the girdle
             x = float(np.copysign(inner, centre[0]))
-            centre = np.array([x, np.copysign(_edge_at(outline, x, p[1]) + claw / 2 - bite, p[1])])
+            centre = np.array([x, np.copysign(_edge_at(outline, x, p[1]) + claw / 2 - min(bite, WITHIN_BITE), p[1])])
         foot = p * 0.72 / 1.0
         foot, knee, top = ((*foot, z_low - FRAME_T + claw / 2), (*centre, -0.4), (*centre, CLAW_OVER))
         parts.append(_claw(foot, knee, top, claw / 2))
