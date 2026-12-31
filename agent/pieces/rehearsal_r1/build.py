@@ -31,10 +31,10 @@ PHOTO_MARK = '1280x1150:003d083e003a0c0f0c830c471441044f0404140612820b2b04c1008b
 
 # ---------------------------------------------------------------- the reading of the photo
 
-LOOKS_DOWN_DEG, ROLL_DEG, LENS_MM = 20.0, 1.7, 520.0      # sag of the wires; knob against knob; the box's nearer edge is wider
+LOOKS_DOWN_DEG, ROLL_DEG, LENS_MM = 20.0, 1.7, 380.0      # sag of the wires; knob against knob; the box's nearer edge is wider
 MIDDLE_X_PX = 648.0                   # where the finger axis is seen; its height follows from the ordered size
-BOX_X_PX = (437, 868)                 # the bezel's two ends, on its near edge
-BOX_EDGES_PX = (242.0, 412.0, 541.0)  # its far, near and lower long edge at the middle of the picture
+BOX_X_PX = (436, 869)                 # the bezel's two ends, on its near edge
+BOX_EDGES_PX = (239.5, 412.0, 543.5)  # its far, near and lower long edge at the middle of the picture
 BOX_WIDE_PX = 240                     # chosen: with it the two sun discs average a circle
 FOOT_PX = ((645, 779), (632, 946))     # the foot's bar at its thickest: upper and lower outline
 
@@ -47,6 +47,9 @@ SHANK_PX = [(419, 434, 344, 411), (411, 470, 328, 450), (406, 505, 317, 495), (3
             (878, 495, 960, 491), (880, 450, 955, 434)]
 WRAPPED_TO, WRAPPED_FROM = 7, 15      # rows of SHANK_PX that hold the last turn, left and right
 WIRE_PITCH_MM, WIRE_DEEP_MM = 0.62, 0.24
+WIRE_WORN = 0.2                       # the old wire is flattened here and there: a crown stands up to this share lower or higher
+DARK_UNDER_MM = 0.095                 # the soot of the years sits this far under the crowns and deeper
+VALLEY_BALL_MM = 0.13                 # radius of the ball that reaches every valley's floor: nothing finer than printers hold
 WRAP_DIPS_MM = 0.5                    # the lower turns dip towards the viewer: their sag grows towards the foot
 CREASE_MM, CREASE_AT_DEG = 0.35, 290  # the foot's lengthwise groove
 # knob ends from the wire up: (y, outer x, middle of the section x, half depth) px; the face towards the bezel cuts them
@@ -122,6 +125,17 @@ def _box_x() -> tuple[float, float]:
 
 
 BOX_X = _box_x()
+
+
+def _no_crevice(high: np.ndarray, step: tuple, r: float) -> np.ndarray:
+    """A height picture (mm, `step` mm between its rows and columns) with every crack filled up to where a ball of radius r rests
+    on both its walls."""
+    n = [int(r / d) for d in step]
+    i, j = np.mgrid[-n[0]:n[0] + 1, -n[1]:n[1] + 1]
+    d2 = (i * step[0]) ** 2 + (j * step[1]) ** 2
+    wide = np.pad(high, [(2 * k, 2 * k) for k in n], 'edge')
+    out = ndimage.grey_closing(wide, footprint=d2 <= r * r, structure=np.sqrt(np.clip(r * r - d2, 0, None)) - r)
+    return out[2 * n[0]:-2 * n[0], 2 * n[1]:-2 * n[1]]
 
 
 # ---------------------------------------------------------------- the engraving, as traced
@@ -216,7 +230,7 @@ STROKES_PX = {
     'leg_side': ([(1522, 732), (1540, 752), (1555, 776), (1569, 820)], (3, 22, 25, 3)),
     'leg_middle_end': ([(1240, 978), (1262, 962), (1282, 935)], (22, 18, 22)),
     'neck': ([(1282, 722), (1287, 775), (1280, 850), (1276, 905), (1284, 948)], (6, 34, 38, 34, 6)),
-    'tick0': ([(636, 862), (676, 866), (722, 880)], (3, 22, 3)), 'tick1': ([(668, 905), (694, 908), (716, 916)], (3, 20, 3))}
+    'tick0': ([(636, 862), (676, 866), (722, 880)], (3, 24, 3)), 'tick1': ([(668, 905), (694, 908), (716, 916)], (3, 23, 3))}
 # inside the scooped beetle: the ribs' grooves and the folds' grooves
 BEETLE_LINES_PX = [[(965, 735), (1010, 757), (1070, 752), (1110, 768), (1190, 762), (1290, 772)],
                    [(960, 772), (1015, 792), (1110, 800), (1205, 800), (1260, 815)], [(958, 815), (1010, 830), (1060, 850), (1105, 872)],
@@ -245,13 +259,14 @@ CROCODILE_LEGS_PX = {
 
 CELL_MM = 0.025                       # of the depth maps
 LEDGE_MM = (0.36, 0.36), (0.55, 0.72)  # outside the two borders (ends, sides): with the photo's 0.2 to 0.7 the rims are thinner than casters take
-LIP_MM = 0.03                         # of each cut's edge is rubbed bright
+GRAVER_MM = 0.12                      # radius of the graver's nose
+LIP_MM = 0.012                        # of each cut's edge is rubbed bright
 SEED = 747                            # the hand: slight, and the same at every build
 # how each sign is cut: depth mm, and how far in from its lip the cut reaches that depth. A graver's hollow: rounded, and shallower
 # where the sign is narrower, so a point fades out in the face
 CUTS = {'border': (0.32, 0.20), 'cartouche': (0.50, 0.40), 'tie': (0.45, 0.30), 'scarab': (0.55, 0.62), 'head': (0.55, 0.55),
         'leg': (0.36, 0.26), 'water': (0.40, 0.26), 'arm': (0.46, 0.32), 'gate': (0.44, 0.30), 'jar': (0.55, 0.42), 'dash': (0.36, 0.26),
-        'stroke': (0.36, 0.24), 'tick': (0.20, 0.20), 'front border': (0.36, 0.22), 'crocodile': (0.52, 0.42), 'croc leg': (0.62, 0.34)}
+        'stroke': (0.36, 0.24), 'tick': (0.14, 0.08), 'front border': (0.36, 0.22), 'crocodile': (0.52, 0.42), 'croc leg': (0.62, 0.34)}
 
 
 def _flat_mm(px, high_px: int, high_mm: float) -> np.ndarray:
@@ -379,6 +394,13 @@ class _Face:
         half = width_px / 2 / FLAT_PX[0] * (BOX_X[1] - BOX_X[0])
         return np.clip(1 - (d / half) ** power, 0, 1) ** 1.8
 
+    def graver(self) -> None:
+        """The floors as a round-nosed graver leaves them: no crack between two cuts finer than its nose."""
+        cut = -_no_crevice(-np.clip(self.deep, 0, None), (CELL_MM, CELL_MM), GRAVER_MM)
+        soft = ndimage.gaussian_filter(cut, 1.2)                         # the nose slides, it does not hop from cell to cell
+        filled = np.clip((np.clip(self.deep, 0, None) - cut) / 0.01, 0, 1)
+        self.deep = np.minimum(self.deep, cut + filled * (soft - cut))
+
     def unevenness(self, over_mm: float, by_mm: float) -> np.ndarray:
         """What a hand leaves on the floors: soft waves of about `over_mm`."""
         n = ndimage.gaussian_filter(self.hand.standard_normal(self.deep.shape), over_mm / CELL_MM / 2)
@@ -411,6 +433,7 @@ def _upper_face() -> _Face:
         (cx, cy), (ex, _), (_, ey) = f.mm([(x, y), (x + rx, y), (x, y - ry)])
         r2 = ((s - cx) / (ex - cx)) ** 2 + ((v - cy) / (ey - cy)) ** 2
         f.add(i, np.maximum(deep * (1 - r2 ** 1.25), f.OUT))            # a dish, deepest in its middle
+    f.graver()
     return f
 
 
@@ -439,6 +462,7 @@ def _front_face() -> _Face:
             d = d - cut * lifted
         f.add(i, d)
     f.deep += np.clip(f.deep / 0.25, 0, 1) * np.clip(f.unevenness(0.16, 0.010), -0.025, 0.025)
+    f.graver()
     return f
 
 
@@ -532,6 +556,7 @@ class _Shank:
         on_foot = np.clip((np.minimum(self.arc - s[WRAPPED_TO], s[WRAPPED_FROM] - self.arc) + 2.0) / 3.5, 0, 1)[:, None]
         f += on_foot * on_foot * (3 - 2 * on_foot) * (even - f)
         self.mid, self.chord = f[:, :2], f[:, 2:]
+        self.wire = None
         way = np.gradient(self.mid, axis=0)
         way /= np.linalg.norm(way, axis=1)[:, None]
         across = np.abs(self.chord[:, 0] * way[:, 1] - self.chord[:, 1] * way[:, 0])
@@ -547,7 +572,7 @@ class _Shank:
         for up in (self.arc[self.left] - self.arc, self.arc - self.arc[self.right]):
             uneven = ndimage.gaussian_filter1d(hand.standard_normal(len(up)), 0.9 / SHANK_STEP_MM)
             wave = sum(0.05 * np.sin(k * a + p) for k, p in ((1, hand.uniform(0, 6)), (2, hand.uniform(0, 6))))
-            level = up[:, None] + 0.07 * (uneven / uneven.std())[:, None] + wave
+            level = up[:, None] + 0.12 * (uneven / uneven.std())[:, None] + wave
             level = level + WRAP_DIPS_MM * np.clip(1 - up / 14, 0, 1)[:, None] * -np.sin(a)[None]
             w = level - WIRE_PITCH_MM * a[None] / (2 * np.pi)
             tail = np.clip(a / np.radians(70), 0, 1)
@@ -559,25 +584,54 @@ class _Shank:
     def rings(self, off: float = 0.0, wound: bool = True) -> np.ndarray:
         """(stations, around, 3) points of the skin, `off` mm under it."""
         a = np.linspace(0, 2 * np.pi, SHANK_AROUND, endpoint=False)               # from the far side of the ring round over the finger's
-        lift = np.full((len(self.arc), len(a)), -off)
-        if wound:
+        return self._skin(self._wire(a) if wound else np.full((len(self.arc), len(a)), -off), a)
+
+    def _wire(self, a: np.ndarray) -> np.ndarray:
+        """mm the wound arms stand over the plain bar, per station and angle; the bare foot too."""
+        if self.wire is None:
+            lift = np.zeros((len(self.arc), len(a)))
             w, there, bare = self.turns(a)
             u = np.where(w > 0, 2 * np.mod(w, WIRE_PITCH_MM) / WIRE_PITCH_MM - 1, -1)
             r = 1.12                                                              # a round wire, its valley open enough for investment
             wire = (np.sqrt(r * r - u * u) - np.sqrt(r * r - 1)) / (r - np.sqrt(r * r - 1)) * WIRE_DEEP_MM
-            lift += there * wire - 0.22
+            lift += there * wire * self._worn(w, a) - 0.22
             lift += 0.25 * (1 - np.exp(-bare / 1.5))                              # the foot goes in under the last turn, and its crease too
             e = np.angle(np.exp(1j * (a - np.radians(CREASE_AT_DEG))))
             lift -= CREASE_MM * (1 - np.exp(-np.clip(-w, 0, 50) / 0.5)) * np.exp(-(e / 0.22) ** 2)[None]
             end = np.minimum(self.arc, self.arc[-1] - self.arc)[:, None]              # under each knob the last turn is round
-            lift -= 0.3 - np.sqrt(np.clip(0.09 - np.clip(0.3 - end, 0, None) ** 2, 0, None))
-        return self._skin(lift, a)
+            v = np.clip(2 * end / WIRE_PITCH_MM - 1, -1, 1)
+            last = (np.sqrt(r * r - v * v) - np.sqrt(r * r - 1)) / (r - np.sqrt(r * r - 1)) * WIRE_DEEP_MM - 0.22
+            lift = np.where(end < WIRE_PITCH_MM / 2, last, np.maximum(lift, last))
+            around = 2 * np.pi * float(self.half.mean()) / SHANK_AROUND
+            pad = SHANK_AROUND // 8
+            lift = _no_crevice(np.pad(lift, ((0, 0), (pad, pad)), 'wrap'), (SHANK_STEP_MM, around), VALLEY_BALL_MM)[:, pad:-pad]
+            self.wire = lift
+        return self.wire
+
+    def _worn(self, w: np.ndarray, a: np.ndarray) -> np.ndarray:
+        """How high the wire stands, 1 on the average: soft hills and flats along the wire, others on the next turn."""
+        hills = ndimage.gaussian_filter1d(np.random.default_rng(SEED + 1).standard_normal(4000), 5)          # 32 to a turn
+        hills = np.clip(hills / hills.std() * 0.5, -1, 1)
+        along = (np.floor(np.where(w > 0, w, 0) / WIRE_PITCH_MM) + a[None] / (2 * np.pi)) * 32
+        along = along + np.where(np.arange(len(self.arc)) > len(self.arc) / 2, 2000, 0)[:, None]             # the two arms differ
+        return 1 + WIRE_WORN * np.interp(along, np.arange(4000), hills)
+
+    def cushion(self, side: int) -> m3d.Manifold:
+        """A low swelling of the arm's end under the knob: it fills the crack that closes to nothing round the knob's foot."""
+        a = np.linspace(0, 2 * np.pi, SHANK_AROUND, endpoint=False)
+        k, on = (0, self.mid[0] - self.mid[20]) if side < 0 else (-1, self.mid[-1] - self.mid[-21])
+        on = on / np.linalg.norm(on)
+        steps = [(-0.5, 0.20), (0.0, 0.20), (0.12, 0.24), (0.22, 0.34), (0.30, 0.52), (0.34, 0.80)]       # mm past the end, mm in from the skin
+        rows = [self._skin(np.full((len(self.arc), len(a)), -inset), a)[k] + np.array([on[0], 0, on[1]]) * t for t, inset in steps]
+        return loft(np.stack(rows if side > 0 else rows[::-1]))
 
     def valleys(self) -> list[np.ndarray]:
-        """The core of both wrappings, 0.1 mm under the crowns: it shows only between two turns, and ends in the last one."""
+        """The core of both wrappings, a little under the crowns wherever they stand: it shows only between two turns, and ends in the last one."""
         a = np.linspace(0, 2 * np.pi, SHANK_AROUND, endpoint=False)
         w, there, _ = self.turns(a)
-        lift = -0.10 - 0.5 * np.where(w > 0, np.clip((1 - there) * 3, 0, 1), 1)
+        turn = int(round(WIRE_PITCH_MM / SHANK_STEP_MM)) + 2
+        crown = ndimage.gaussian_filter1d(ndimage.maximum_filter1d(self._wire(a), turn, axis=0, mode='nearest'), 4, axis=0, mode='nearest')
+        lift = crown - DARK_UNDER_MM - 0.5 * np.where(w > 0, np.clip((1 - there) * 3, 0, 1), 1)
         skin = self._skin(lift, a)
         return [skin[12:self.left + 60], skin[self.right - 60:-12]]
 
@@ -618,7 +672,9 @@ def _way_out(bar: _Shank, side: int, tube_end: int) -> m3d.Manifold:
 def shank(light: bool) -> tuple[m3d.Manifold, m3d.Manifold]:
     """The hoop, and the skin of its wire's valleys (for the patina)."""
     bar = _Shank()
-    metal = loft(bar.rings()) + _knob(KNOB_PX, -1) + _knob(KNOB_RIGHT_PX, 1)
+    metal = loft(bar.rings())
+    for side, points in ((-1, KNOB_PX), (1, KNOB_RIGHT_PX)):
+        metal += _knob(points, side) + bar.cushion(side)
     # the bezel turns: nothing of the shank stands inside its swing
     swing = float(np.hypot(BOX_W, BOX_H)) / 2 + 0.35
     metal -= _cylinder_x(BOX_X[0] - KNOB_PLAY_MM, BOX_X[1] + KNOB_PLAY_MM, PIVOT_Z, 2 * swing)

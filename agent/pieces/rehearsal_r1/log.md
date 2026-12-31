@@ -40,3 +40,14 @@
   shank. Mended, with a test in `engine/bench/test_swivel.py` that fails on the old code
 - first sign-off refused: finger size +0.33 mm. The foot's visible edge had been read as a point in the ring's plane; it is a round bar
 - seen only from below: the foot was lumpy between traced points. One even swell now
+
+## Second look, 31 December 2026: every printer, the box edge, the wire
+
+- The 0.09 mm detail was a crack that closes to nothing between the arm's flat end and the knob's round foot. A low cushion on the arm's end
+  fills it. A fill dropped from the knob itself made a sharp corner in front, where the photo is round: taken back.
+- Two turns of wire that close on each other, and two cuts that meet on the face, left more cracks of 0.06 to 0.15 mm. Both skins are now
+  closed with a ball (wire 0.13 mm, graver's nose 0.12 mm). All ten printers accept both weights; masses wanting a feeder 21 -> 8.
+- The patina must follow the real floor of a valley: with the floors raised the old core showed as a dotted line.
+- The two faint scratches beside the hooked sign are shallow and round-floored now, not deep V cuts.
+- Box: camera 380 mm away instead of 520, edges read again: on the photo's edge within about 0.1 mm. Outline overlap 0.945.
+- Wire: turns 0.12 mm (was 0.07) uneven, crowns up to a fifth lower or higher.
