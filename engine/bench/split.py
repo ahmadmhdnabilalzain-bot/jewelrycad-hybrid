@@ -34,6 +34,8 @@ from pathlib import Path
 import manifold3d as m3d
 import numpy as np
 import trimesh
+from scipy import ndimage
+from scipy.signal import fftconvolve
 
 import castability
 import export
@@ -42,7 +44,6 @@ import findings
 import mesh_rays
 import seats
 import weight
-from joints.check import escape_offset
 
 from . import joint as joining
 from . import machines, setter
@@ -65,6 +66,7 @@ MOVES_BY_NAME = re.compile(r'hinge|snap', re.I)      # a bought part so named mo
 MOVING = ('hinged bangle', 'locket', 'link bracelet', 'lever back', 'omega')      # kinds that move (founder's list)
 MOULD_GRID = 240                # rays across the longest side
 SHADED_TOLD = 0.01
+GRID = 200                      # lattice points along the two widths together, at most (threaded)
 VOLUME_OFF = 0.15               # only castings this near a body's volume are laid on it
 SHAPE_MM = 0.05                 # our judgement: farther than this from its body, a casting is another part, unless the
                                 # declaration names what was added or left out there
@@ -310,13 +312,43 @@ def close_pairs(bodies, reach: float = GAP) -> list[tuple[float, str, str, tuple
     return sorted(out)
 
 
+def _filled(a: m3d.Manifold, b: m3d.Manifold, pitch: float) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Each solid as (grid of points inside it, the grid's first index), both on ONE lattice: b is read beside a, a
+    whole number of steps along X, so no sub-step shift comes between them."""
+    one, two = (np.asarray(seats.manifold_to_trimesh(m).triangles, float) for m in (a, b))
+    away = math.ceil((max(one[..., 0].max(), two[..., 0].max()) - min(one[..., 0].min(), two[..., 0].min())) / pitch) + 3
+    crossings, at = mesh_rays.lattice(np.vstack([one, two + (away * pitch, 0, 0)]), pitch)
+    ray, z0, z1 = crossings.runs()
+    cell = np.round((at - at[0]) / pitch).astype(int)
+    nx, ny = cell.max(0) + 1
+    low = int(np.floor(z0.min() / pitch))
+    grid = np.zeros((nx, ny, int(np.ceil(z1.max() / pitch)) - low + 1), bool)
+    for r, lo, hi in zip(ray, np.ceil(z0 / pitch).astype(int) - low, np.floor(z1 / pitch).astype(int) - low + 1):
+        grid[cell[r, 0], cell[r, 1], lo:hi] = True
+    out = []
+    edge = int(cell[at[:, 0] <= one[..., 0].max() + pitch / 2, 0].max()) + 1
+    for part, shift in ((grid[:edge], 0), (grid[edge:], edge - away)):
+        inside = np.argwhere(part)
+        first, last = inside.min(0), inside.max(0) + 1
+        out.append((part[tuple(map(slice, first, last))], first + (shift, 0, 0)))
+    return out
+
+
 def threaded(a: m3d.Manifold, b: m3d.Manifold) -> bool:
-    """Can the two not be taken apart: one goes through the other."""
+    """Can the two not be taken apart: one goes through the other. Every place b could be shifted to is marked colliding
+    or free at once (one convolution on a lattice); b is held when the free places round where it lies are walled in."""
     if not _near(a, b, 0.0):
         return False
-    size = np.ptp(np.reshape(b.bounding_box(), (2, 3)), 0)
-    # joints.check calls a body out at 2.5 mm; a loose link wider than that is still threaded there
-    return escape_offset(a, b, reach=float(size.max()), tilts=False) is None
+    sizes = [np.ptp(np.reshape(m.bounding_box(), (2, 3)), 0) for m in (a, b)]
+    pitch = max(float(sum(x.max() for x in sizes)) / GRID, min(0.2, float(min(x.min() for x in sizes)) / 8))
+    (inside_a, at_a), (inside_b, at_b) = _filled(a, b, pitch)
+    hits = fftconvolve(inside_a.astype(np.float32), inside_b[::-1, ::-1, ::-1].astype(np.float32)) > 0.5
+    free = np.pad(~hits, 1, constant_values=True)
+    here = at_b - at_a + inside_b.shape          # "not moved" in the padded grid: full correlation + 1 of padding
+    if np.any(here < 0) or np.any(here >= free.shape):
+        return False
+    label = ndimage.label(free)[0]
+    return bool(label[tuple(here)] != label[0, 0, 0])
 
 
 def _size_refusal(size) -> str | None:

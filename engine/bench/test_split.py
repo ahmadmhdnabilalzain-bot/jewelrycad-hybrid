@@ -580,6 +580,26 @@ def test_one_picture_shows_each_part_apart_numbered_with_a_line_to_where_it_join
         assert 0 <= c['to'][1] < top and drawn[c['to'][1], c['to'][0]] < 250, c         # the line ends on the whole piece
 
 
+def _ring(radius, wire, stretch=1.0):
+    """A jump ring lying in XY; stretch > 1 makes an oval link, long along x."""
+    section = m3d.CrossSection.circle(wire / 2, 32).translate((radius, 0))
+    ring = m3d.Manifold.revolve(section, 96)
+    return ring.warp(lambda p: (p[0] * stretch, p[1], p[2])) if stretch != 1.0 else ring
+
+
+def test_two_linked_rings_are_threaded_and_two_side_by_side_are_not():
+    for radius, wire in ((1.5, 0.7), (3.0, 1.0), (7.0, 1.2)):
+        one = _ring(radius, wire)
+        other = _ring(radius, wire).rotate((90, 0, 0))
+        for shift in (radius, 2 * radius - 2 * wire):          # hung centrally, and drawn out to where the wires near
+            assert split.threaded(one, other.translate((shift, 0, 0))), (radius, shift)
+        assert not split.threaded(one, _ring(radius, wire).translate((2 * radius + wire + 0.2, 0, 0))), radius
+        assert not split.threaded(one, other.translate((2 * radius + wire + 0.4, 0, 0))), radius
+    oval = _ring(2.0, 0.8, stretch=1.8).rotate((90, 0, 0))
+    assert split.threaded(_ring(3.0, 1.0), oval.translate((3.0, 0, 0)))
+    assert not split.threaded(_ring(3.0, 1.0), oval.translate((12.0, 0, 0)))
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):
