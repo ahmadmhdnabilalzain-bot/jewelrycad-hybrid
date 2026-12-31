@@ -76,3 +76,19 @@ It is one reader of the same model family as the writer, not an independent jewe
 missing. What is missing is mostly **reading the photo** (scale, stone diameter, telling setting styles and claw
 count apart) and size tables (carat to mm above 2 mm). Three places contradict each other and need one answer:
 eternity gap against pavé gap, claw seat depth against seat size, height of the upper gallery rail.
+
+## The reading page, measured (`pool-a_page.tsv`)
+
+Another agent wrote 80 questions before it saw anything, then answered them from the page alone, no search.
+
+| Kind | Fit | Weak | Missing | Fits resting only on grade C |
+|---|---|---|---|---|
+| pavé, eternity | 15 | 3 | 2 | 5 |
+| solitaire | 16 | 3 | 1 | 7 |
+| bezel | 14 | 3 | 3 | 2 |
+| signet | 15 | 2 | 3 | 3 |
+
+9 of 80 missing (11 %), against 2-3 % wanted. One reader of the writer's model family. Missing: stone size from a photo
+with no scale, a pre-print check list, band size on a bezel ring, east-west bezel, finish allowance (bezel, signet),
+which way a crest faces, resizing a wide signet. Rows that pull against each other: pavé gap (eternity 0.10-0.20
+against field 0.05), metal under a pavé or flush stone (three answers), gallery rail height, shank floors by karat.
