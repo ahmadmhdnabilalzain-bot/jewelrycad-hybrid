@@ -212,11 +212,14 @@ class Clay:
         e = np.maximum(rim, (floor - p[:, 2]) * .75)
         s.cut((cut, gaussian_filter(np.clip(e, -BAND, BAND).reshape(g.shape[:3]), .1 / s.step)), soft)
 
-    def facet(s, tip, n, off=0, r=1.6, soft=.08):
-        """A small flat face: what lies more than -`off` mm along n past `tip` is filed away, within r mm of it."""
+    def facet(s, tip, n, off=0, r=1.6, soft=.08, within=None):
+        """A small flat face: what lies more than -`off` mm along n past `tip` is filed away, within r mm of it; `within`: only that far round it, so that nothing standing before the face is cut too."""
         tip, n = np.asarray(tip, float), np.asarray(n, float) / np.linalg.norm(n)
         cut, g = s.region(tip - r, tip + r)
-        s.cut((cut, np.clip(-off - (g - tip) @ n, -BAND, BAND)), soft)
+        f = -off - (g - tip) @ n
+        if within:
+            f = np.maximum(f, np.linalg.norm(g - tip, axis=-1) - within)
+        s.cut((cut, np.clip(f, -BAND, BAND)), soft)
 
     def weld(s, middle, half, ball, fade=.8):
         """Solder run into a joint: inside the box (its last `fade` mm run out) every place a ball of this radius cannot reach from outside is filled. Leaves all skin the ball touches where it is (a fill under .08 mm is the field's own noise)."""
