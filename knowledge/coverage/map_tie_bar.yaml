@@ -15,3 +15,4 @@ places:
   axes: [stone size]
   rows: [tie_bar_with_stones]
   state: weak
+- {decision: lapel and stick pin, axes: [detail], rows: [lapel_stick_pin_clutch], state: weak}

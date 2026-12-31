@@ -53,3 +53,4 @@ places:
 - {decision: earring back for child, axes: [detail], rows: [earring_back_for_child], state: weak}
 - {decision: hollow chunky drop sizing, axes: [detail], rows: [hollow_chunky_drop_sizing], state: weak}
 - {decision: head wall, axes: [detail], rows: [head_wall], state: weak}
+- {decision: threader, axes: [detail], rows: [threader_earring_build], state: weak}

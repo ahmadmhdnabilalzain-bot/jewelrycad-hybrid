@@ -1,0 +1,8 @@
+# Regional names a customer uses; rows are in knowledge/decisions/.
+kind: regional_names
+for: [ring.signet]
+asked: 'ajda|mega (?:bangle|bilezik)|mardin|midyat|re[sş]at|h[uü]rrem|akarsu|falcon|saqr|shaheen'
+places:
+- {decision: turkish from the order, axes: [detail], rows: [legal_karats_other_markets, tr_mardin_midyat_telkari, tr_ajda_bangle_size, tr_mega_bangle, tr_hurrem_ring, tr_coin_resat_ata_which], state: weak}
+- {decision: gulf from the order, axes: [detail], rows: [legal_karats_gulf, gulf_falcon_state_emblem, gulf_falcon_pendant], state: weak}
+- {decision: necklace chain from the order, axes: [detail], rows: [tr_akarsu_necklace], state: weak}
