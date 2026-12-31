@@ -96,9 +96,9 @@ decisions:
     when: casting and finishing metal of any ring, earring, pendant, bracelet, necklace, brooch, cufflinks or tie bar
     for: [every]
     page: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm'
-    answer: "Model true size, no shrinkage added unless ordered. Leave 0.1-0.2 mm for polishing on faces that are polished (grooves shallower than that vanish). Floors 18k/14k, 21k, 22k: shank 1.0, 1.25, 1.4; small claw 0.55, 0.65, 0.70; bezel 0.45, 0.60, 0.65. White and rose take the floors of their karat"
+    answer: "Model true size, no shrinkage added unless ordered. Designer gauges are final: add no stock to them. Finishing takes about 0.1 mm, up to 0.2 (grooves shallower than that vanish); optional +0.1 on plain broad polished faces only, never on wire or filigree. Floors 18k/14k, 21k, 22k: shank 1.0, 1.25, 1.4; small claw 0.55, 0.65, 0.70; bezel 0.45, 0.60, 0.65. White and rose take the floors of their karat"
     grade: A
-    basis: designer floors scaled by karat (minimums_mm), CHECKLIST; polish removal from one bench page
+    basis: designer floors scaled by karat (minimums_mm), CHECKLIST; no added stock is the designer files (vs.finishing); removal from allow.finish.stuller
     agrees:
       - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.shank_thickness_fashion.by_karat.21', value: 1.25}
       - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.prong_diameter_small_stones.by_karat.18', value: 0.55}

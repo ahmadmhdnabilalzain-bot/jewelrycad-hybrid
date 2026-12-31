@@ -335,3 +335,25 @@ decisions:
     basis: "Ganoksin – sprue system design (https://www.ganoksin.com/article/sprue-system-design/); opened 30 December; rules of thumb, ask the caster; no code holds it"
     agrees: []
     supersedes: [DQ-024]
+
+  setter_spec_sheet:
+    question: What is written on the spec sheet for the setter?
+    when: handing a cast piece and stones to a stone setter
+    for: [stones]
+    page: agent/skills/finish_plan.md
+    answer: 'Each stone: kind, size, count, place (map), setting type; claw diameter and height as cast (ask the setter for extra), metal and karat, what stands no heat or bath, order of polish and set, clearance left. Ask the setter what they want'
+    grade: C
+    basis: our judgement; ask the setter
+    agrees: []
+    supersedes: []
+
+  check_casting_before_setting:
+    question: What is checked when the casting comes back from the caster, before stones are set?
+    when: receiving a casting, quality check before setting
+    for: [every]
+    page: agent/skills/finish_plan.md
+    answer: Weight against the model, sizes (bore, seats) by gauge, porosity and pits under a glass, incomplete prongs or thin spots, distortion round and flat, karat mark; reject porous claws; ask the setter before setting
+    grade: C
+    basis: fin_quality_check and our judgement; ask the caster
+    agrees: []
+    supersedes: []

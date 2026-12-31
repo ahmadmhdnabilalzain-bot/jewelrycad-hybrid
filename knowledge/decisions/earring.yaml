@@ -392,3 +392,91 @@ decisions:
     basis: trade practice, our judgement; measure; no code holds it
     agrees: []
     supersedes: []
+
+  dangling_drop_on_stud:
+    question: How is a detachable drop hung under a stud so it comes off and on?
+    when: a stud that carries a removable drop, two-in-one earrings
+    for: [earring.drop, earring.stud]
+    page: agent/skills/findings.md
+    answer: A small closed ring or hinged loop under the stud (inside 1.6 to 2.0, wire 0.9), and the drop on a split or spring loop, or a jacket with a hole on the post behind the ear; the stud must stand alone without a gap; weight of both under ear_weight_two_grades; ask the customer; measure it on the model
+    grade: C
+    basis: our judgement over ear_jacket and ear_drop_link; ask the maker
+    agrees: []
+    supersedes: []
+
+  hoop_keeps_facing_front:
+    question: How is a hoop kept from turning on the lobe so the front stays in front?
+    when: a hoop with stones or a face that twists or turns backwards
+    for: [earring.hoop, earring.huggie]
+    page: agent/skills/findings.md
+    answer: Make the post section oval or square (about 1.0 to 1.2 by 0.8 to 0.9) so it cannot spin in a matching catch, put the weight below the post and toward the front, keep the hoop narrow at the back; a hinged huggie holds better than a threader. Weigh the two halves; ask the maker; measure it on the model
+    grade: C
+    basis: our judgement; searched, no published fix; ask the maker
+    agrees: []
+    supersedes: []
+
+  chunky_hoop_hollow_fill:
+    question: How is a chunky hollow hoop stiffened or filled when electroformed or cast in halves?
+    when: 'a thick light hoop that dents: what goes inside'
+    for: [earring.hoop, earring.huggie]
+    page: knowledge/expert/design_vocabulary/design_craft.yaml#hollow hoop construction
+    answer: Keep the wall 0.5 or more (0.6 to 0.8 on the face that knocks) with a rib or closed tube; no filler in a soldered or heated part (it outgasses or burns); wax or epoxy filling only after all heat, told to the customer, never weighed as gold. Vent before soldering halves; ask the caster
+    grade: C
+    basis: design_craft hollow hoop construction and ear_hollow_back walls; the filler rule is our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  stud_flat_thickness:
+    question: How thin may a flat stud be before it bends or the post joint tears off?
+    when: a flat plate, disc or shape stud with the post soldered on the back
+    for: [earring.stud]
+    page: agent/skills/findings.md
+    answer: Plate 0.8 to 1.0 mm for faces up to 10 mm, 1.0 to 1.2 above; at the post a boss 2.2 across with a blind hole 1.0 deep, so the joint is not on a thin face; polished thinner than 0.7 bends and tears; ask the caster
+    grade: C
+    basis: ear_post_joint boss size (our row) and our judgement for the plate; ask the caster
+    agrees: []
+    supersedes: []
+
+  stud_three_or_four_claws:
+    question: Three claw martini or four claw basket for a round stud?
+    when: choosing the head of a round stone stud
+    for: [earring.stud.martini, earring.stud.basket, earring.stud]
+    page: knowledge/expert/design_vocabulary/taxonomy.yaml
+    answer: Four claw basket by default (secure, sits flat on the lobe); three claw martini for a lighter, more open look under about 1 ct per ear, known to sink into the hole; four claws for anything bigger, worn daily or for sport. Ask the customer; match the pair within 0.1 to 0.15 mm; measure it on the model
+    grade: C
+    basis: retailer and forum opinion read as search excerpts (not opened); our judgement; ask the setter
+    agrees: []
+    supersedes: []
+
+  chandelier_tiers_level:
+    question: How are chandelier tiers weighted so they hang straight?
+    when: a multi tier chandelier that leans or twists
+    for: [earring.chandelier, earring.drop]
+    page: agent/skills/hang.md
+    answer: Hang each tier from one point above its own centre of mass, symmetric about the line of the post; heavier parts lower; two-ring joints alternate by 90 degrees; check with bench.hanging and measure the tilt under 5 to 10 degrees; ask the maker
+    grade: C
+    basis: ear_hang_face and hang.md; our judgement
+    agrees: []
+    supersedes: []
+
+  earring_back_for_child:
+    question: Which earring back suits a child or a sensitive ear?
+    when: studs for a child, an allergic or newly pierced ear
+    for: [earring, child]
+    page: agent/skills/findings.md
+    answer: Screw back or flat locking back, never a loose push back for a child; post 0.8 to 0.9 mm, nickel free 18k or platinum or implant grade; a smooth flat disc behind; ask the parent, and child_small_parts applies; measure it on the model
+    grade: C
+    basis: our judgement; nickel rules from nickel_against_skin and child_metal_limits; ask the maker
+    agrees: []
+    supersedes: []
+
+  hollow_chunky_drop_sizing:
+    question: How is a big stone set drop kept light enough for the ear?
+    when: large earrings with stones over 8 g
+    for: [earring]
+    page: agent/skills/weight.md
+    answer: Hollow behind with walls 0.6 to 0.8, open galleries under stones, small stones in the lower tier; over about 8 g each use an omega or a disc back; ask the wearer; measure it on the model
+    grade: C
+    basis: ear_hollow_back, ear_weight_two_grades; our judgement
+    agrees: []
+    supersedes: []
