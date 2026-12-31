@@ -604,6 +604,9 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                    *split.sheet(order, cast_as))
     analyse = functools.partial(castability.analyse, metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
     kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
+    # first, while nothing else is held: it analyses the built mesh once more, and killed a run of 4 million facets at its end
+    beside_designers = kept('standard', (metal, elements), lambda: standard.sign_off_lines(metal, elements)) if elements else []
+    _forget(metal)
     early = kept('early', (metal, order.kind, karat), analyse) if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
     soft = [w['text'] for w in early[0].get('karat_warnings') or []] if early else []
     told = [*remarks, *finish.plating_lines(plated), *soft, *([seen_by] if unsure else [])]
@@ -709,10 +712,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     notes += split.said(sent, reasons)
     notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes + turned
     notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else [])
-    if elements:
-        del sent                                                     # the notes measure the built mesh once more
-        metal._cache.clear(exclude={'face_normals', 'vertex_normals'})
-        notes += standard.sign_off_lines(metal, elements)
+    notes += beside_designers
     if cut:     # the casters' files are the parts; the whole piece stays for looking at, under a name that says so
         plain = split.write(plan_cut, order, out_dir, joined=False)
         for kind in ('stl', '3dm'):

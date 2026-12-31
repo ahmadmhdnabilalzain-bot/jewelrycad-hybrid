@@ -37,3 +37,26 @@
   proof: sheet.jpg against the commit before; the folds cross the seam unbroken; readers have not graded it yet
   element: relief.repousse_style
   piece: met446732
+- what: a clasp pin with a button at one end and a ball at the other was one solid body, and could never have been put in
+  seen: three judges; the sign-off was clean, for the pin held the halves and touched nothing
+  cause: each part was proven in its place, none on its way there
+  cure: >-
+    make every loose part come out in the build: unscrew the ball along its own thread, draw the pin the whole way, then swing the
+    half; state the thread, its hand and what keeps it from working loose
+  proof: opens.py, nothing touches while the ball is unscrewed and the pin is drawn 16 mm; pulled straight, the thread stops the ball
+  element: bracelet.bangle.hinged
+  piece: met446732
+- what: one head's forms stood up to 1.5 mm wrong in the second view while the outline agreed
+  seen: a judge saw the right head's eye and knob too far from its muzzle
+  cause: the second camera was fitted on the outline alone and stood 2 degrees off; an outline hardly moves when a round body turns
+  cure: fit the camera on named places inside the form as well, seven on each head, and look at the error of every one
+  proof: residual up to 123 px before, under 30 px after, of 3264
+  element: relief.repousse_style
+  piece: met446732
+- what: a snout was modelled as bumps and notches, three rounds long, and never looked like the photo's
+  seen: soft double ridges where the photo has one crisp flat plate
+  cause: the forms were placed from the whole view, where glare and shadow split one plate into several
+  cure: unroll the photo at 140 px a mm with a grid, trace the one lit outline, lay it as a thin plate on a level bed
+  proof: the plate, its bridge and both pockets fall on the photo's in view 2, each head with its own
+  element: relief.repousse_style
+  piece: met446732
