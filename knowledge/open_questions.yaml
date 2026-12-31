@@ -2370,3 +2370,94 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: gulf_gold_colour
+  matters: looks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_fineness_mark
+  matters: looks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_set_pieces
+  matters: looks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_set_weight
+  matters: does not fit
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_light_big_work
+  matters: breaks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_unit_choker
+  matters: breaks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_drops_and_fringe
+  matters: breaks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_coins
+  matters: does not fit
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_bangle_set
+  matters: does not fit
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_hand_ornament
+  matters: does not fit
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_head_piece
+  matters: does not fit
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_hollow_bead
+  matters: looks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_child_gold
+  matters: breaks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open

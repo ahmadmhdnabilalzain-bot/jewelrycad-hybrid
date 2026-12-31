@@ -1,0 +1,18 @@
+# The decisions for Gulf (GCC) work, photo to castable file; rows in knowledge/decisions/.
+kind: gulf
+for: [style.gulf_bridal]
+asked: 'gulf|khaleeji|emirati|saudi|kuwaiti|qatari|bahraini|omani|najd|murta|21 ?k|22 ?k'
+places:
+- {decision: karat and colour, axes: [karat, colour], rows: [gulf_gold_colour], state: weak}
+- {decision: fineness and mark, axes: [country], rows: [gulf_fineness_mark], state: weak}
+- {decision: which pieces, axes: [customer], rows: [gulf_set_pieces], state: weak}
+- {decision: grams, axes: [budget, karat], rows: [gulf_set_weight], state: weak}
+- {decision: stamped or hollow big work, axes: [weight, casting], rows: [gulf_light_big_work], state: weak}
+- {decision: necklace units, axes: [neck], rows: [gulf_unit_choker], state: weak}
+- {decision: drops and fringe, axes: [movement], rows: [gulf_drops_and_fringe], state: weak}
+- {decision: coins, axes: [law, fitting], rows: [gulf_coins], state: weak}
+- {decision: beads with grain and turquoise, axes: [weight], rows: [gulf_hollow_bead], state: weak}
+- {decision: bangle set, axes: [hand, count], rows: [gulf_bangle_set, bangle_inside, bangle_size_chart], state: weak}
+- {decision: hand piece, axes: [hand], rows: [gulf_hand_ornament], state: weak}
+- {decision: head piece, axes: [head], rows: [gulf_head_piece], state: weak}
+- {decision: children's gold, axes: [age], rows: [gulf_child_gold, child_metal_limits, child_chain_length], state: weak}
