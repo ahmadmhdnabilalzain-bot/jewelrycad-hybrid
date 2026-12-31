@@ -1,0 +1,520 @@
+"""Does a finished model have to be more than one casting, where is it cut, and what does the bench do with the parts?
+
+    reasons = split.needed(piece)               # piece: bench.piece.Piece; cast=, shut= what a sign-off already measured
+    split.verdict(piece, reasons)               # 'one casting' | 'must be split' | 'already in parts'
+    plan = split.propose(piece, reasons)        # bodies it already has, or a cut at a line of the design, with peg and seat
+    split.write(plan, out)                      # 01_band.stl .. in casting position, assembled.stl
+    split.sheet(piece.order, plan)              # parts list with weights, joining plan
+
+A reason `forces` when one casting is wrong; route 'mould' reasons hold only for wax injected in a rubber mould (printed
+wax or resin is route 'both': it holds either way). checklist.sign_off refuses on the forcing reasons of route 'both' and
+notes the mould's. Which route the caster uses is not known, so both are answered.
+
+Limits, and where each comes from:
+    0.3 mm between bodies of one casting file   knowledge/decisions moving_clearance (A), findings.MIN_CLEARANCE
+    build volumes, flasks                       bench.machines (printer_profiles.yaml, casting_machines.yaml)
+    feeding, drains, sealed hollows, stones     the checks that already measure them (castability, final_check, setter)
+    peg, seat, solder film, thinnest seam       OUR JUDGEMENT, marked below: no sourced number
+NOT MEASURED: a polished face that no tool reaches once joined (no sourced tool size for a buff); what moves in a single
+solid with no assembly (it cannot be told from the mesh: declare it).
+"""
+from __future__ import annotations
+
+import itertools
+import math
+from collections import defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+
+import manifold3d as m3d
+import numpy as np
+import trimesh
+
+import castability
+import export
+import final_check
+import findings
+import mesh_rays
+import seats
+import weight
+from joints.check import escape_offset
+
+from . import joint as joining
+from . import machines, setter
+
+GAP = findings.MIN_CLEARANCE    # 0.3: nearer than this, two bodies of one file are one casting
+GAP_TOL = 0.005                 # as cad.bracelets.check reads a gap
+SPECK_MM3 = 0.05                # a smaller loose body is debris, refused elsewhere
+# our judgement, no source (agent/skills/assembly.md: "no sourced clearance")
+PEG_MM = 1.6                    # the flower ring's peg in the skill's worked example
+PEG_LEAST_MM = 0.8
+PEG_WALL_MM = 0.6               # metal left round the seat
+PEG_LONG_MM = 1.5
+SEAT_DEEPER_MM = 0.1            # room for solder under the peg's end: the faces around it touch
+SOLDER_MM = 0.1                 # solder film counted on a joint: the skill's "0.1 mm or less" [C]
+SEAM_LEAST_MM = 0.8             # a cut through anything narrower leaves no face to solder
+STEP_MM = 0.25                  # the planes tried
+MOULD_GRID = 240                # rays across the longest side
+SHADED_TOLD = 0.01
+
+ORDER_OF_WORK = (               # agent/skills/assembly.md "Order of work"
+    'cast each part', 'clean the sprues and fit the parts dry', 'pre-polish every face the joint will hide',
+    'set the stones marked to be set before a part goes over them', 'join: {join}', 'polish', 'set the other stones',
+    'finish: fit bought pins, springs and posts last')
+
+
+@dataclass(frozen=True)
+class Reason:
+    kind: str                   # moves, colour, bought, hollow, drain, feeding, stones, size, mould
+    why: str
+    at: tuple | None
+    source: str
+    forces: bool = True
+    route: str = 'both'         # 'mould': only where the wax is injected in a rubber mould
+
+
+@dataclass(frozen=True)
+class Plan:
+    parts: tuple                # ((name, trimesh), ..) each one closed casting, where it lies in the piece
+    joint: str | None           # 'soldered', 'assembled' (fitted, free to move), None: one casting
+    steps: tuple
+    seams: tuple                # (name, name, mm2) of each soldered face
+    unsolved: tuple             # what no cut here solves: the builder's to change
+
+
+# ------------------------------------------------------------------------------------------------- what the piece is
+
+def _given(piece) -> tuple:
+    return tuple(piece.parts) if piece.order.joint and piece.parts else ()
+
+
+def _bodies(metal: trimesh.Trimesh) -> list[tuple[str, m3d.Manifold]]:
+    """The separate castings of a mesh with no assembly, largest first."""
+    out = seats.trimesh_to_manifold(metal).decompose()
+    out = sorted((b for b in out if b.volume() > SPECK_MM3), key=lambda b: (-round(b.volume(), 3), b.bounding_box()))
+    return [(f'casting_{i:02d}', b) for i, b in enumerate(out, 1)]
+
+
+def _files(piece) -> list[list[tuple[str, m3d.Manifold]]]:
+    """The bodies of each casting file as delivered: the given parts, else everything in the one file."""
+    if _given(piece):
+        return [[(name, b) for _, b in _bodies(m)] for name, m in _given(piece)]
+    assembly = getattr(piece, 'assembly', None)
+    return [list(assembly.parts) if assembly is not None else _bodies(piece.metal)]
+
+
+def _near(a: m3d.Manifold, b: m3d.Manifold, reach: float) -> bool:
+    x, y = np.reshape(a.bounding_box(), (2, 3)), np.reshape(b.bounding_box(), (2, 3))
+    return bool((x[0] - reach < y[1]).all() and (y[0] - reach < x[1]).all())
+
+
+def close_pairs(bodies, reach: float = GAP) -> list[tuple[float, str, str, tuple]]:
+    """(gap, name, name, where) of every two bodies nearer than `reach`, the nearest first."""
+    out = []
+    for (na, a), (nb, b) in itertools.combinations(bodies, 2):
+        if not _near(a, b, reach) or (gap := a.min_gap(b, reach)) >= reach - GAP_TOL:
+            continue
+        x, y = np.reshape(a.bounding_box(), (2, 3)), np.reshape(b.bounding_box(), (2, 3))
+        at = (np.maximum(x[0], y[0]) + np.minimum(x[1], y[1])) / 2      # the middle of where their boxes meet
+        out.append((float(gap), na, nb, tuple(np.round(at, 2).tolist())))
+    return sorted(out)
+
+
+def threaded(a: m3d.Manifold, b: m3d.Manifold) -> bool:
+    """Can the two not be taken apart: one goes through the other."""
+    if not _near(a, b, 0.0):
+        return False
+    size = np.ptp(np.reshape(b.bounding_box(), (2, 3)), 0)
+    # joints.check calls a body out at 2.5 mm; a loose link wider than that is still threaded there
+    return escape_offset(a, b, reach=float(size.max()), tilts=False) is None
+
+
+def _size_refusal(size) -> str | None:
+    size = [round(float(s), 1) for s in size]
+    if not any(machines.fits_build(size, p['build_mm']) for p in machines.pattern_machines().values()):
+        return f'{size} mm is larger than every printer\'s build volume'
+    refused = [machines.flask_refusal(size, m) for m in machines.casting_data()['machines']]
+    return refused[0] if all(refused) else None
+
+
+# ------------------------------------------------------------------------------------------------- the rubber mould
+
+def mould(metal: trimesh.Trimesh) -> dict:
+    """What a two-part mould cannot be pulled from, along the best of the three axes: the share of the skin that has metal
+    both above and below it on the way out. No sourced limit: rubber gives and is cut round, so this is told, not judged."""
+    tri = np.asarray(metal.triangles, float)
+    step = float(np.ptp(metal.bounds, 0).max()) / MOULD_GRID
+    out = []
+    for axis, order in (('x', [1, 2, 0]), ('y', [2, 0, 1]), ('z', [0, 1, 2])):
+        ray, _, _ = mesh_rays.lattice(tri[:, :, order], step)[0].runs()
+        runs = np.bincount(ray)
+        runs = runs[runs > 0]
+        out.append((float((runs - 1).sum() / max(runs.sum(), 1)), axis))
+    shaded, axis = min(out)
+    return {'axis': axis, 'shaded': round(shaded, 3)}
+
+
+# ------------------------------------------------------------------------------------------------- must it be split
+
+def needed(piece, cast: dict | None = None, shut: list | None = None, drain=None) -> list[Reason]:
+    """Every reason for more than one casting, with its place. cast: castability.analyse's report of the metal; shut:
+    bench.setter.problems' refusals; drain: the gate's 'hollow.drain' result. None: measured here."""
+    order, out = piece.order, []
+    given, files = _given(piece), _files(piece)
+    for bodies in files:
+        pairs = close_pairs(bodies)
+        if pairs:
+            gap, a, b, at = pairs[0]
+            out.append(Reason('moves', f'{a} and {b} stand {gap:.3f} mm apart in one casting file, {GAP:g} mm is needed to '
+                              f'cast them in place ({len(pairs)} such pair{"s" if len(pairs) > 1 else ""})', at,
+                              'knowledge/decisions moving_clearance; findings.MIN_CLEARANCE'))
+        solids = dict(bodies)
+        for (na, a), (nb, b) in itertools.combinations(bodies, 2):
+            if threaded(a, b):
+                at = tuple(np.round(np.mean(np.reshape(solids[nb].bounding_box(), (2, 3)), 0), 2).tolist())
+                out.append(Reason('mould', f'{na} and {nb} go through one another: wax injected in a rubber mould cannot '
+                                  'make them in one', at, 'agent/skills/assembly.md: rubber mould (judgement)', True, 'mould'))
+                break
+    if getattr(order, 'second_colour', None) and not given:
+        out.append(Reason('colour', f'two gold colours, {order.colour} and {order.second_colour}: one pour has one alloy',
+                          None, 'agent/skills/assembly.md: what is cast apart'))
+    for name, m in piece.findings:
+        out.append(Reason('bought', f'{name}: bought, fitted at the bench and not part of any casting',
+                          tuple(np.round(m.bounds.mean(0), 2).tolist()), 'the piece\'s findings', False))
+    if order.chain_bought_mm:
+        out.append(Reason('bought', f'chain {order.chain_bought_mm:g} mm: bought', None, 'Order.chain_bought_mm', False))
+    if not given:       # each given part is judged alone by the sign-off
+        inner = [b for b in piece.metal.split(only_watertight=False) if b.is_watertight and b.volume < -SPECK_MM3]
+        if inner:
+            out.append(Reason('hollow', f'a closed hollow of {-inner[0].volume:.2f} mm3: investment and wax cannot leave it; '
+                              'open a way or cast it in two', tuple(np.round(inner[0].bounds.mean(0), 2).tolist()),
+                              'final_check: voids'))
+        elif (drain := drain or final_check.check_drain(piece.metal)).status == final_check.FAIL:
+            out.append(Reason('drain', drain.reason, None, 'final_check.check_drain (casting_rules cast.hollow.escape)'))
+        if cast is None:
+            cast = castability.analyse(piece.metal.triangles, kind=order.kind, karat=int(order.karat.rstrip('k')),
+                                       scale=1.0)[0]
+        flow = cast['checks'].get('flow', {})
+        if flow.get('verdict') == 'fail':
+            out.append(Reason('feeding', '; '.join(map(str, flow.get('reasons') or [])), None, 'castability: flow'))
+    out += _stones(piece, given, shut)
+    for name, size in ([(n, np.ptp(m.bounds, 0)) for n, m in given] or [('the piece', np.ptp(piece.metal.bounds, 0))]):
+        if refused := _size_refusal(size):
+            out.append(Reason('size', f'{name}: {refused}', None, 'bench.machines: build volumes and flasks'))
+    return out
+
+
+def _stones(piece, given, shut) -> list[Reason]:
+    order, out = piece.order, []
+    if given:           # joint.setter_room reads them on the parts
+        return out
+    for before in sorted({s.extra['set_before'] for s in piece.stones if s.extra.get('set_before')}):
+        at = next(s.position for s in piece.stones if s.extra.get('set_before') == before)
+        out.append(Reason('stones', f"stones are set before '{before}' closes over them: it is its own casting",
+                          tuple(np.round(at, 2).tolist()), 'Stone.extra set_before'))
+    if shut is None and piece.stones and not order.before_casting:
+        later = [s for s in piece.stones if not s.extra.get('set_before')]
+        shut = setter.problems(piece.metal, later, piece.as_set)[0] if later else []
+    if shut:
+        out.append(Reason('stones', f'no setter gets in ({shut[0]}): set it before the part over it goes on, or open the way',
+                          None, 'bench.setter'))
+    return out
+
+
+def _groups(bodies, things: int) -> int:
+    """How many castings come off the tree: bodies threaded through one another are one."""
+    group = list(range(len(bodies)))
+    for i, j in itertools.combinations(range(len(bodies)), 2):
+        if group[i] != group[j] and threaded(bodies[i][1], bodies[j][1]):
+            group = [group[i] if g == group[j] else g for g in group]
+        if len(set(group)) <= things:
+            break
+    return len(set(group))
+
+
+def verdict(piece, reasons) -> str:
+    if any(r.forces and r.route == 'both' for r in reasons):
+        return 'must be split'
+    if _given(piece):
+        return 'already in parts'
+    things = 2 if piece.order.kind in ('earrings', 'cufflinks') else 1     # a pair is two things, one casting each
+    bodies = _files(piece)[0]
+    return 'already in parts' if len(bodies) > things and _groups(bodies, things) > things else 'one casting'
+
+
+def said(metal: trimesh.Trimesh, reasons) -> list[str]:
+    """Lines for a sign-off's notes: the rubber mould's answer (printed wax is judged by the refusals)."""
+    out = [f'rubber mould: {r.why}' for r in reasons if r.route == 'mould']
+    shaded = mould(metal)
+    if shaded['shaded'] > SHADED_TOLD:
+        out.append(f"rubber mould: {shaded['shaded']:.0%} of the skin is shaded from both halves pulled along "
+                   f"{shaded['axis']}: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)")
+    return out or ['rubber mould: two halves reach the whole skin']
+
+
+# ------------------------------------------------------------------------------------------------- where to cut
+
+def _plane_cuts(piece, solid: m3d.Manifold, fit: bool):
+    """(score, low, high, normal, offset) of each plane that may be a seam. The least score wins: first the seam seen from
+    the camera's side, then the area to join, then nearest the middle. fit: each half must go on a printer and in a
+    flask."""
+    lo, hi = np.reshape(solid.bounding_box(), (2, 3))
+    eye = np.array([0.0, 0.0, 1.0])
+    if getattr(piece, 'camera', None) is not None:       # the camera looks along the third row of its turn
+        eye = -np.asarray(piece.camera.rot, float)[2]
+    for k in range(3):
+        normal = np.eye(3)[k]
+        for offset in np.arange(lo[k] + STEP_MM, hi[k] - STEP_MM / 2, STEP_MM):
+            if any(abs(np.dot(s.position, normal) - offset) < max(s.dims) / 2 + STEP_MM for s in piece.stones):
+                continue                                    # across a stone's seat
+            high, low = solid.split_by_plane(normal.tolist(), float(offset))
+            if any(len([b for b in half.decompose() if b.volume() > SPECK_MM3]) != 1 for half in (low, high)):
+                continue
+            if fit and any(_size_refusal(np.ptp(np.reshape(h.bounding_box(), (2, 3)), 0)) for h in (low, high)):
+                continue
+            face = _face(solid, normal, float(offset))
+            if face.is_empty() or face.offset(-SEAM_LEAST_MM / 2, m3d.JoinType.Round).is_empty():
+                continue                                    # a thin section
+            # the seam's edge as far as the camera sees it: what of it lies on the near side of the metal there
+            points = np.vstack([np.asarray(p) for p in face.to_polygons()])
+            middle = points.mean(0)
+            seen = _to_space(points - middle, normal, 0.0) @ eye > 0
+            step = np.linalg.norm(np.diff(np.vstack([points, points[:1]]), axis=0), axis=1)
+            score = (round(float(step[seen].sum()), 1), round(float(face.area()), 2),
+                     abs(float(offset) - (lo[k] + hi[k]) / 2))
+            yield score, low, high, normal, float(offset)
+
+
+def _frame(normal) -> np.ndarray:
+    """3x4 that turns `normal` to +Z."""
+    z = np.asarray(normal, float) / np.linalg.norm(normal)
+    x = np.cross([0.0, 1.0, 0.0] if abs(z[1]) < 0.9 else [1.0, 0.0, 0.0], z)
+    x /= np.linalg.norm(x)
+    return np.c_[np.vstack([x, np.cross(z, x), z]), np.zeros(3)]
+
+
+def _face(solid: m3d.Manifold, normal, offset: float) -> m3d.CrossSection:
+    return solid.transform(_frame(normal)).slice(offset)
+
+
+def _to_space(points, normal, offset: float) -> np.ndarray:
+    turn = _frame(normal)[:, :3]
+    return np.c_[points, np.full(len(points), offset)] @ turn       # the inverse of a rotation is its transpose
+
+
+def _widest_spot(face: m3d.CrossSection) -> tuple[np.ndarray, float]:
+    """(middle, radius) of the largest circle in the section, to 0.02 mm."""
+    low, high = 0.0, math.sqrt(face.area() / math.pi)
+    while high - low > 0.02:
+        half = (low + high) / 2
+        if face.offset(-half, m3d.JoinType.Round).is_empty():
+            high = half
+        else:
+            low = half
+    core = face.offset(-low, m3d.JoinType.Round)
+    largest = max(core.decompose(), key=lambda c: c.area())
+    points = np.vstack([np.asarray(p) for p in largest.to_polygons()])
+    return (points.min(0) + points.max(0)) / 2, low
+
+
+def _peg(low: m3d.Manifold, high: m3d.Manifold, at: np.ndarray, radius: float, normal, offset: float):
+    """(low with its seat, high with its peg), or None where no peg has room. The peg is round with one flat: one way only.
+    at: the middle of the widest spot in the section's own two axes."""
+    d = min(PEG_MM, 2 * (radius - PEG_WALL_MM))
+    if d < PEG_LEAST_MM:
+        return None
+    flat = m3d.CrossSection.circle(d / 2, 48) - m3d.CrossSection.square((d, d)).translate((d * 0.3, -d / 2))
+    back = np.c_[_frame(normal)[:, :3].T, np.zeros(3)]
+
+    def bar(long: float) -> m3d.Manifold:         # from the seam down into the low part
+        return flat.extrude(long).translate((*at, offset - long)).transform(back)
+
+    for long in np.arange(PEG_LONG_MM, 0.45, -0.25):
+        deep = bar(long + SEAT_DEEPER_MM + PEG_WALL_MM)
+        if (deep - low).volume() < 1e-3:          # the floor under the seat stays in the metal
+            return low - bar(long + SEAT_DEEPER_MM), high + bar(float(long))
+    return None
+
+
+def _whole(solid: m3d.Manifold) -> m3d.Manifold:
+    solid = solid.as_original().simplify(1e-5)          # flaps of no thickness go
+    return m3d.Manifold.compose([b for b in solid.decompose() if b.volume() > SPECK_MM3])
+
+
+def _element_cut(piece, solid: m3d.Manifold, name: str):
+    """(the rest, the element): parted at the element's own declared line."""
+    element = dict(piece.element_metal).get(name)
+    if element is None:
+        return None
+    own = seats.trimesh_to_manifold(element)
+    rest, one = _whole(solid - own), _whole(solid ^ own)      # a shared face leaves slivers behind
+    if min(rest.volume(), one.volume()) <= SPECK_MM3:
+        return None
+    return rest, one, own
+
+
+def _cut(piece, reasons) -> tuple[list, list, list]:
+    """(named parts, seams, unsolved) for a piece that is one body."""
+    solid = seats.trimesh_to_manifold(piece.metal)
+    second = getattr(piece.order, 'second_colour_of', None)
+    befores = [s.extra['set_before'] for s in piece.stones if s.extra.get('set_before')]
+    elements = [n for n, _ in piece.element_metal]
+    name = next((n for n in (second, *befores) if n in elements), None)
+    if name and (found := _element_cut(piece, solid, name)):
+        rest, one, _ = found
+        other = next((n for n in elements if n != name), 'body')
+        boxes = np.reshape(rest.bounding_box(), (2, 3)), np.reshape(one.bounding_box(), (2, 3))
+        # the seam is where the two boxes meet, square to the axis they are apart on
+        apart = [max(boxes[1][0][k] - boxes[0][1][k], boxes[0][0][k] - boxes[1][1][k]) for k in range(3)]
+        k = int(np.argmax(apart))
+        up = boxes[1].mean(0)[k] > boxes[0].mean(0)[k]
+        normal = np.eye(3)[k] * (1 if up else -1)
+        offset = float(boxes[1][0][k] if up else -boxes[1][1][k])
+        face = _face(one, normal, offset + 1e-4)
+        parts = [(other, rest), (name, one)]
+    else:
+        fit = any(r.kind == 'size' for r in reasons)
+        best = min(_plane_cuts(piece, solid, fit), key=lambda c: c[0], default=None)
+        if second and not name:
+            return [], [], [f"two colours: the piece declares no element '{second}' in element_metal to part it at"]
+        if best is None:
+            return [], [], ['no plane parts it that misses every stone seat and thin section']
+        _, rest, one, normal, offset = best
+        face = _face(solid, normal, offset)
+        parts = [('lower', rest), ('upper', one)]
+    at, radius = _widest_spot(face)
+    pegged = _peg(parts[0][1], parts[1][1], at, radius, normal, offset) if not face.is_empty() else None
+    unsolved = []
+    if pegged:
+        parts = [(parts[0][0], pegged[0]), (parts[1][0], pegged[1])]
+    else:
+        unsolved.append(f'no room for a peg at the seam of {parts[0][0]} and {parts[1][0]}: a plain butt joint does not locate')
+    seams = [(parts[0][0], parts[1][0], round(float(face.area()), 2))]
+    return parts, seams, unsolved
+
+
+def given_plan(order, parts) -> Plan:
+    """The builder's own parts (order.joint) as a plan: their seams measured, their order of work."""
+    parts = tuple(parts)
+    seams = () if order.joint == 'assembled' else tuple(
+        (a, b, round(sum(area for _, area in met), 2))
+        for (a, x), (b, y) in itertools.combinations(parts, 2) if (met := joining._faces(x, y)))
+    return Plan(parts, order.joint, _steps(order.joint), seams, ())
+
+
+def _steps(kind: str) -> tuple:
+    join = {'soldered': 'solder or laser the seats, highest-melting solder first',
+            'assembled': 'fit the moving parts to one another with their pins; nothing is soldered that must move',
+            'laser welded': 'laser weld the seats'}[kind]
+    return tuple(s.format(join=join) for s in ORDER_OF_WORK)
+
+
+def propose(piece, reasons: list | None = None) -> Plan:
+    """The fewest parts that solve every forcing reason. A piece with separate bodies gives each body its file; a single
+    body is cut once, at a declared element's line, else on the plane whose seam the camera sees least."""
+    reasons = needed(piece) if reasons is None else reasons
+    forced = [r for r in reasons if r.forces and r.route == 'both']
+    unsolved, seams, parts, joint = [], [], [], None
+    given = _given(piece)
+    bodies = _files(piece)[0] if not given else []
+    if given:
+        parts = [(n, seats.trimesh_to_manifold(m)) for n, m in given]
+        joint = piece.order.joint
+    elif any(r.kind == 'moves' for r in forced):
+        parts, joint = bodies, 'assembled'
+        solids = dict(bodies)
+        stuck = [(a, b) for _, a, b, _ in close_pairs(bodies) if threaded(solids[a], solids[b])]
+        if stuck:
+            unsolved.append(f'{len(stuck)} joint{"s" if len(stuck) > 1 else ""} thread one body through another '
+                            f'({stuck[0][0]} and {stuck[0][1]} first): parts cast apart cannot be put together. The builder '
+                            f'opens the joint (a separate bar or pin, soldered after threading), or gives it {GAP:g} mm')
+    elif forced and len(bodies) == 1:
+        parts, seams, unsolved = _cut(piece, forced)
+        joint = 'soldered' if parts else None
+    if not parts:
+        parts = bodies
+    named = tuple((f'{i:02d}_{_plain(n)}', seats.manifold_to_trimesh(m)) for i, (n, m) in enumerate(parts, 1))
+    new = {old: new for (old, _), (new, _) in zip(parts, named)}
+    seams = tuple((new[a], new[b], area) for a, b, area in seams)
+    steps = ()
+    if len(named) > 1:
+        steps = _steps(joint)
+    elif forced:
+        unsolved.append('one casting as built')
+    return Plan(named, joint, steps, seams, tuple(unsolved))
+
+
+def _plain(name: str) -> str:
+    """'casting_01' is a body with no name of its own."""
+    base = name.rsplit('_', 1)[0] if name.rsplit('_', 1)[-1].isdigit() else name
+    return ''.join(c if c.isalnum() else '_' for c in base).strip('_') or 'part'
+
+
+# ------------------------------------------------------------------------------------------------- what is handed over
+
+def parts_list(order, plan: Plan) -> tuple[list[dict], dict]:
+    """(one row for each different part with its count and weight, the finished whole: castings, solder, total)."""
+    gram = weight.density(order.karat, order.colour) / 1000
+    alike = defaultdict(list)
+    for name, m in plan.parts:
+        alike[(round(abs(m.volume), 1), tuple(np.round(sorted(m.extents), 1)))].append((name, abs(m.volume)))
+    rows = [{'name': found[0][0], 'count': len(found), 'grams': round(found[0][1] * gram, 3),
+             'also': [n for n, _ in found[1:]]} for found in alike.values()]
+    castings = sum(abs(m.volume) for _, m in plan.parts) * gram
+    solder = sum(area for *_, area in plan.seams) * SOLDER_MM * gram
+    return rows, {'castings_g': round(castings, 3), 'solder_g': round(solder, 3), 'finished_g': round(castings + solder, 3)}
+
+
+def sheet(order, plan: Plan) -> list[str]:
+    """The spec sheet's lines: parts, weights, the finished whole, how they are joined."""
+    rows, total = parts_list(order, plan)
+    out = [f"part {r['name']}: {r['count']} x {r['grams']:.2f} g" + (f" (also {', '.join(r['also'])})" if r['also'] else '')
+           for r in rows]
+    out.append(f"finished whole {total['finished_g']:.2f} g: castings {total['castings_g']:.2f} g + solder about "
+               f"{total['solder_g']:.2f} g (our estimate: seam area x {SOLDER_MM:g} mm), before polishing")
+    out += [f'seam: {a} to {b}, {area:.1f} mm2; peg and seat go together one way only; peg left at nominal size, the '
+            'workshop fits it' for a, b, area in plan.seams]
+    out += [f'join: {i}. {step}' for i, step in enumerate(plan.steps, 1)]
+    out += [f'join: NOT SOLVED: {line}' for line in plan.unsolved]
+    return out
+
+
+def casting_position(m: trimesh.Trimesh, seam_normal=None) -> trimesh.Trimesh:
+    """The part as it is stood for the pattern: a cut face down (the peg up), else its smallest extent upright, on z = 0.
+    The caster sets sprues and tilt (our judgement)."""
+    out = m.copy()
+    if seam_normal is not None:
+        out.apply_transform(trimesh.geometry.align_vectors(seam_normal, [0, 0, -1]))
+    else:
+        order = np.argsort(-np.ptp(out.bounds, 0))          # longest along x, shortest upright
+        turn = np.eye(4)
+        turn[:3, :3] = np.eye(3)[order]
+        turn[1, :] *= np.sign(np.linalg.det(turn[:3, :3]))  # a mirror is no turn
+        out.apply_transform(turn)
+    out.apply_translation(-out.bounds[0] * [0, 0, 1])
+    return out
+
+
+def _seam_normal(plan: Plan, name: str):
+    """The way out of the part through its seam, or None."""
+    other = next((b if a == name else a for a, b, _ in plan.seams if name in (a, b)), None)
+    if other is None:
+        return None
+    parts = dict(plan.parts)
+    way = parts[other].bounds.mean(0) - parts[name].bounds.mean(0)
+    k = int(np.argmax(np.abs(way)))
+    return np.eye(3)[k] * np.sign(way[k])
+
+
+def write(plan: Plan, out_dir) -> dict:
+    """{name: path}: every part in its casting position, and the assembled model where the parts lie in the piece."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    files = {}
+    for name, m in plan.parts:
+        files[name] = out_dir / f'{name}.stl'
+        export.export_stl(export.clean_for_stl(casting_position(m, _seam_normal(plan, name)))[0], files[name])
+    files['assembled'] = out_dir / 'assembled.stl'
+    whole = m3d.Manifold.compose([seats.trimesh_to_manifold(m) for _, m in plan.parts])
+    export.export_stl(export.clean_for_stl(seats.manifold_to_trimesh(whole))[0], files['assembled'])
+    return files

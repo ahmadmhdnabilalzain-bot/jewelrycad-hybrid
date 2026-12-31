@@ -16,6 +16,7 @@ import math
 import re
 from dataclasses import dataclass, replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import manifold3d as m3d
 import numpy as np
@@ -28,7 +29,7 @@ import factory_notes
 import final_check
 import seats
 import weight
-from bench import check_cache, claws, facets, finish, gem_fit, hinge, joint, machines, nicks, setter, standard, stone_gap, stone_plan, swivel
+from bench import check_cache, claws, facets, finish, gem_fit, hinge, joint, machines, nicks, setter, split, standard, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import detail
@@ -65,8 +66,10 @@ class Order:
     # a chain the bench buys (not in the file): length_mm is then the cast part's own largest size
     chain_bought_mm: float | None = None
     # cast in parts and joined at the bench: 'soldered' or 'laser welded'. Give sign_off the parts; the piece's metal
-    # stays the joined body and `bodies` the finished piece's (bench.joint)
+    # stays the joined body and `bodies` the finished piece's (bench.joint). 'assembled': fitted, not joined
     joint: str | None = None
+    second_colour: str | None = None      # a second gold colour on the piece: cast apart (bench.split)
+    second_colour_of: str | None = None   # the element (Piece.element_metal) that has it
     ordered_text: str | None = None   # the words the customer asked for: the piece must declare them and they must read back
     seal: bool = False                # a seal: the face is cut mirrored, so it reads true in the wax
     wall_mm: float | None = None      # a hollow or thin worn wall, as its builder declares it and draws it
@@ -527,6 +530,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     if order.joint and parts:
         remarks = (*remarks, f"cast in {len(parts)} parts ({', '.join(n for n, _ in parts)}), then {order.joint}: set the "
                              'stones marked set before a part first, join, then the rest')
+        remarks = (*remarks, *split.sheet(order, split.given_plan(order, parts)))     # weights, seams, order of work
     analyse = functools.partial(castability.analyse, metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
     kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
     early = kept('early', (metal, order.kind, karat), analyse) if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
@@ -587,12 +591,20 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
             failing += [f"part {name}: nick: {n['depth_mm']:.3f} mm deep at {n['at']}" for n in nicks.find(written[-1][1])[:3]]
         shut, places = joint.setter_room(sent, stones, written)
         failing += shut
+        plain = split.write(split.given_plan(order, parts), out_dir / 'parts')     # as they are stood to print
+        files = {**files, **{f'part_{name}': path for name, path in plain.items()}}
     else:
         if parts:
             failing.append(f"joint: {len(parts)} parts given and the order names no joint")
         places = setter.room(sent, stones, as_set)
         shut, before_solder = setter.problems(sent, stones, as_set, places)
         failing += [f'setter: {line}' for line in shut]
+    # one casting where parts are needed is refused, by its reason (bench.split)
+    as_made = SimpleNamespace(metal=sent, order=order, stones=stones, findings=findings, assembly=assembly, parts=parts,
+                              as_set=as_set)
+    reasons = split.needed(as_made, cast=cast, shut=[] if order.joint else shut,
+                           drain=next((r for r in gate.results if r.name == 'hollow.drain'), None))
+    failing += [f'split: {r.why}' for r in reasons if r.forces and r.route == 'both']
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
     failing += assembly_failures(order, assembly, turned) + finish.fill_problems(metal, fills, findings)
     failing += finish.bought_problems(metal, fills, findings)
@@ -619,6 +631,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes.insert(0, machines.said(made_by))
     notes += [r.line() for r in gate.results if r.status == 'warn']
+    notes += split.said(sent, reasons)
     notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes + turned
     notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else [])
     if elements:
