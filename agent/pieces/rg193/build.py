@@ -50,13 +50,13 @@ CUP_IN, CUP_LIP = 0.12, 0.25                    # from this far under the girdle
 CUP_FRONT = 0.09                                # so much less over the front window: the wall's foot stands 0.04 over the window's lip
 FRONT_CLEAR = 0.0                               # the front window keeps so far off the outline of the cup, 0.03 off its foot
 CUP_CLEAR = 0.15                                # over an open window nothing is left standing further out from the cup's wall
-CUP_UNDER, CUP_EDGE = 0.10, 0.05                # its top lies so far under the girdles, its edge so round: no shelf shows round a stone
+CUP_UNDER, CUP_EDGE = 0.045, 0.05               # its top lies so far under the girdles, its edge so round: neither a shelf shows round a
+                                                # stone nor a dark slit under it
 SCALLOP = 0.50                                  # radius that runs one scallop into the next
-PRONG_D, PRONG_WAIST, PRONG_END = 0.56, 0.55, 0.54               # read 0.42 to 0.34; as cast, with 0.05 to polish off (NOTES)
+PRONG_D, PRONG_WAIST, PRONG_END = 0.57, 0.53, 0.51               # read 0.42 to 0.34; as cast, with 0.05 to polish off (NOTES)
 PRONG_TIP = 0.44                                # above the seat plane: level with the stone's table (0.45); read 0.3 to 0.45
-PRONG_DOME, PRONG_FLAT = 0.32, 2.1              # height of its end, and how flat that is on top (2 is a ball)
-POCKET = 0.80                                   # the middle stone's blind one, this deep under its girdle: the post is below
-HOLE_D = 0.72                                   # the light hole through the cup under each outer stone (0.45 x stone)
+PRONG_DOME, PRONG_FLAT = 0.17, 2.2              # height of its end, a low soft dome, and how flat that is on top (2 is an ellipse)
+HOLE_D = 0.72                                   # the light hole under each stone (0.45 x stone), the middle one's through the post
 HUB_R = 0.98                                    # the round post, from the band up into the cup: read 0.90
 
 BAND_HEAD, BAND_BACK, BAND_T = 0.80, 1.43, 1.00 # width at the head (read 0.61, floor 0.80), at the back (1.43, and what the rolls hide), thickness (0.88)
@@ -104,12 +104,11 @@ FOOT_FILLET = 0.20                              # where the cup's wall stands on
 LINE, LINE_AT, LINE_ON = 0.05, -0.03, 0.15
 COVE = 0.18                                     # the hollow where the sheet runs up into the rim
 # the lighter version, all of it hidden under the stones or at the finger: every light hole opens as a funnel,
-# alike under all seven (a stone would else sit unlike the others), and the middle stone's pocket goes further down the post.
-# The post is open right through, 0.6 of wall round it, its edge at the finger rounded. The band's sides and its inner roll come
+# alike under all seven (a stone would else sit unlike the others), and the hole up the post is wider, 0.51 of wall round it. The band's sides and its inner roll come
 # in by less than the 0.06 an eye tells apart (bench.shown_loss): it stays as thick, and as wide at the head
-LIGHT_BACK, LIGHT_IN, LIGHT_ROLL, CORE, CORE_EDGE = 1.35, 0.19, 0.20, 0.38, 0.15
+LIGHT_BACK, LIGHT_IN, LIGHT_ROLL, CORE, CORE_EDGE = 1.35, 0.19, 0.20, 0.47, 0.15
 # (half its width, depth under the girdle): 0.45 of the cup's wall stays round it, and no edge moves further than the stones'
-# clear facets hide (0.06). In the post it keeps the width it has at 0.63 and ends twice as deep as wide, the shop's limit
+# clear facets hide (0.06). In the post it keeps the width it has at 0.63 down to WELL_LOW
 FUNNEL, WELL_LOW = [(0.36, 0.93), (0.38, 0.86), (0.412, 0.73), (0.42, 0.63)], 1.80
 STEP = 0.025                                    # at 0.035 the edges, 0.05 to 0.09 round, came out toothed
 SKIN_OFF = 0.0002                                # thinning may move the skin this far: at 0.0004 a face turned 5.16 degrees, over the 5 allowed
@@ -154,17 +153,15 @@ SLIT = [(-3.36, 1.455), (-3.02, 1.94)]           # the small slit: its middle li
 SLIT_WIDE, SLIT_DEEP = (0.24, 0.20), (0.32, 0.14)               # under the 0.4 a casting keeps open: so a clean blind one, 1.5 times as deep as wide
 BLIND = ('The two smallest slits of the openwork are 0.2 mm wide on the photo; casting cannot keep that open, and cut through '
          f'they would leave a wall of only 0.25 mm. They are clean drops {SLIT_DEEP[0]} mm deep, their floor sloped and round.')
-# declared to the checks: `wall.declared` reads 0.33 along the finger's radius, askew through a corner of the web beside the side
-# openings at (3.2, 0, 10.65); square across the metal is 0.44 there. The thinnest of all is the cup's lips, 0.35 to 0.37: SEAT_SAYS
-WALL_READ = 0.33
+WALL = 0.35                                     # declared to the checks: nothing of the cup's wall is thinner, both weights measured
 SEAT_SAYS = ('For the caster, to agree before casting: under the stones the cup is thinner than the general 0.5 mm. It is about '
              '0.41 mm round the light holes and 0.35 to 0.37 mm at the lips beside the outer seats, where the stone and its claws '
-             'back it.')
+             'back it; the last 0.1 mm of a lip tapers to its edge.')
 SETTER_SAYS = ('For the setter: notch the outer claws once, no deeper than 0.17 mm. The claws between two outer stones keep only '
-               'about 0.24 to 0.27 mm at their slimmest after it: a light hand, no second cut.')
+               'about 0.25 to 0.27 mm at their slimmest after it: a light hand, no second cut.')
 POLISH_SAYS = ('For the polisher: polish the openwork by hand. Where the wall is under 0.4 mm, beside the two slits and on the cup, '
                'take no more than about 0.05 mm.')
-CLEAN_SAYS = ('For the customer too: the hole up the post, open at the finger, collects soap and dust. Clean it now and then with '
+CLEAN_SAYS = ('For the customer too: the hole under the middle stone, open at the finger, collects soap and dust. Clean it now and then with '
               'warm water and a soft brush.')
 BAND_SAYS = (f'The band is {BAND_T:.2f} mm thick, {BAND_HEAD:.2f} mm wide at the head and {BAND_BACK:.2f} mm at the back. On the '
              'photo it reads about 0.9 thick and 0.6 wide at the head: made a little stronger, for a ring worn every day.')
@@ -577,16 +574,21 @@ def claw_places(places: np.ndarray) -> list[tuple]:
     return out
 
 
+def at_finger(r: float) -> list:
+    """The outline of a hole of radius r from the finger up, z = 0 at the middle girdle, its edge there rounded."""
+    low, a = BORE / 2 - PETAL_Z - LIFT, np.linspace(0, np.pi / 2, 13)
+    edge = np.stack([r + CORE_EDGE * (1 - np.sin(a)), low + CORE_EDGE * (1 - np.cos(a))], 1)
+    return [(0, low - 0.1), (r + CORE_EDGE, low - 0.1), *edge]
+
+
 def funnel(middle: bool) -> m3d.Manifold:
     """What the lighter ring leaves out under one stone, z = 0 at the girdle: from the seat's cone down, no undercut."""
     slope, r = np.tan(np.radians(90 - seats.GEM['pavilion_deg'])), FUNNEL[-1][0]
     top = (r - seats.RULES['cone_rim_ratio'] * STONE / 2) / slope
     steps = [(q, -low) for q, low in FUNNEL]
     side = [(0, -FUNNEL[0][1]), *steps]
-    if middle:                                                  # down the post and out at the finger, the edge there rounded
-        low, a = BORE / 2 - PETAL_Z - LIFT, np.linspace(0, np.pi / 2, 13)
-        edge = np.stack([CORE + CORE_EDGE * (1 - np.sin(a)), low + CORE_EDGE * (1 - np.cos(a))], 1)
-        side = [(0, low - 0.1), (CORE + CORE_EDGE, low - 0.1), *edge, (CORE, -WELL_LOW), (FUNNEL[-1][0], 0.1 - WELL_LOW), steps[-1]]
+    if middle:                                                  # wider down the post
+        side = [*at_finger(CORE), (CORE, -WELL_LOW), (FUNNEL[-1][0], 0.1 - WELL_LOW), steps[-1]]
     return turned_body([*side, (r, top), (0, top)])
 
 
@@ -663,7 +665,8 @@ def casting(cam: camera.Camera, light: bool = False):
             foot = min(foot, float(on_plan(metal.top, np.array([x]), np.array([y]), FACE)[0]) - 0.25)
         claws.append(claw(z - rise + PRONG_TIP, foot, heel, inside).translate((x, y, 0)))
     cuts = [slit(metal, slit_plan()), slit(metal, half_turn(slit_plan()))]
-    cuts += [seat(3.0 if i else POCKET).translate(tuple(p)) for i, p in enumerate(places)]
+    cuts += [seat(3.0).translate(tuple(p)) for p in places]
+    cuts.append(turned_body([*at_finger(HOLE_D / 2), (HOLE_D / 2, -1.0), (0, -1.0)]).translate(tuple(places[0])))     # out at the finger
     man = m3d.Manifold.batch_boolean([man, *cuts], m3d.OpType.Subtract)
     man = m3d.Manifold.batch_boolean([man, *claws], m3d.OpType.Add)
     if light:
@@ -682,14 +685,14 @@ def build(photo: Path, light: bool = False) -> Piece:
     """The ring from its photo alone. Writes nothing, renders nothing."""
     cam = solved_camera(photo)
     metal, gems, own = casting(cam, light)
-    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg193', wall_mm=WALL_READ)
-    remarks = (SEAT_SAYS, SETTER_SAYS, POLISH_SAYS, BLIND, BAND_SAYS)
+    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg193', wall_mm=WALL)
+    remarks = (SEAT_SAYS, SETTER_SAYS, POLISH_SAYS, CLEAN_SAYS, BLIND, BAND_SAYS)
     if light:                                                   # the customer reads what the lighter ring saves, in plain figures
         whole = casting(cam)[0].volume
         saved = (whole - metal.volume) * export.DENSITY[order.metal] / 1000
         remarks += (f'This lighter ring saves {saved:.2f} g of gold, {100 * (1 - metal.volume / whole):.1f} percent. It is '
-                    'taken out under the seven stones and in an opening at the finger under the middle one, and the band is '
-                    f'{LIGHT_BACK:.2f} mm wide at the back, not {BAND_BACK:.2f}. It is as thick as the other.', CLEAN_SAYS)
+                    'taken out under the seven stones and by a wider hole up the post, and the band is '
+                    f'{LIGHT_BACK:.2f} mm wide at the back, not {BAND_BACK:.2f}. It is as thick as the other.',)
     counted = [ReadStones('centre', 'round', 1, STONE), ReadStones('accent', 'round', 6, STONE)]     # on the photo
     return Piece(metal, gems, order, cam, counted, built=tuple((name, 1) for name, _ in own), element_metal=own,
                  remarks=remarks)
