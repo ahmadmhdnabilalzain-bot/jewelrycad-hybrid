@@ -85,7 +85,7 @@ def test_the_file_for_the_caster_lays_the_lid_clear_of_the_case(out=None):
     # worn: shut, on the bought pin of its hinge; neither half may come off it
     it = L.build(float(size))
     worn = Piece("locket", [("case", it.case), ("lid", it.lid)], float(size), float(size), hardware=[("pin", it.pin)],
-                 links=[("case", "pin"), ("case", "lid")])
+                 links=[("case", "pin"), ("case", "lid")], castings=(("case",), ("lid",)))    # laid clear, cast apart
     report = checklist.sign_off(cast, [], order, out or tempfile.mkdtemp(), photo_stones=[], assembly=worn)
     assert report["castable"], report["failing"]
 

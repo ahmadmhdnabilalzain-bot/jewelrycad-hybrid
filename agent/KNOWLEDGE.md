@@ -19,6 +19,8 @@ under it, never stands beside it.
 For a kind with a map, **read the page first**: the `brief` tool gives, after the brief, every decided answer of
 the piece's kinds in order (`python -m bench.know --page pave_eternity bezel`). `ask` only for what is not on it;
 what neither has is an open question.
+In a map, `only: [bracelet]` on a place prints it on the page of such a piece only; other pieces get its rows named
+by key at the end. A full region page (turkish, gulf, islamic) takes a new row this way, on its own map.
 
 Every answer gives its file and line. A number that goes into a piece is written with that place beside it, or with the
 photo it was measured on. If nothing fits, ask once more in other words, and then say "not in the knowledge": decide like

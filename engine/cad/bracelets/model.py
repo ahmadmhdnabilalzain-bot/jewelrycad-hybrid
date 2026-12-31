@@ -92,6 +92,9 @@ class Piece:
     # The worn length is the line through these points (bench.checklist.joint_length).
     joints: list = field(default_factory=list)
     hinges: list = field(default_factory=list)  # bench.hinge.Hinge: a hinged piece declares how it opens
+    closures: list = field(default_factory=list)  # bench.closures.Closure: what keeps it shut, how it opens
+    pins: list = field(default_factory=list)      # bench.closures.Pin: the way each pin goes in
+    castings: tuple = ()  # tuples of part names, one per casting file, where the parts are not cast in one
 
     def solid(self, name: str):
         for n, m in (*self.parts, *self.hardware):

@@ -91,6 +91,8 @@ class Piece:
     # this, the files and the sign-off are `metal` (bench.claws makes `metal` from it)
     as_set: trimesh.Trimesh | None = None
     remarks: tuple = ()                     # lines for the bench: what is done after casting, how enamel goes on
+    # `remarks` as the builder wrote them, before the hand-over adds its own (None: all are the builder's)
+    builder_remarks: tuple | None = None
     # what was made of the reading, (element name, or its words when outside the vocabulary, count): the checker holds it
     # against reading.yaml
     built: tuple = ()
