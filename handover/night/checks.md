@@ -1,5 +1,4 @@
 # checks: real faults the judges found and our checks let through
-Branch `claude/night-checks` (from `claude/eloquent-mccarthy-i5h0l3` at 368ba76c).
 ## 1. Setter access: done, in mm to spare
 `bench/setter.py` in `sign_off`: per stone set after casting, room on the way in, and per claw or bead for a
 pusher (0.5 tip, 2.4 at 8 mm; refuses under 0, warns under 0.1) and a graver (told only). `set_before` makes a note instead.
@@ -41,9 +40,8 @@ rehearsal_r4, rehearsal_r5, met446732, met451447 must declare (builders' files, 
 | armlet 060936ae (3 of 3 readers) | jams within 1 deg, 2.4 mm3 | 2.5 mm3 |
 | rehearsal_r4; N7 | free to 35; 40 deg | r4's own: 35 |
 | rehearsal_r5, each arm with its end clear | free to 15 deg either way | none names an angle |
-The jeweller's handover packs hinges and `Piece.parts`. A 0 degree or empty hinge is refused. Not covered: that the pin holds;
-taking a pin out along its keyway (armlet); hoops, pin backs and r7's drop, which are not bangle_hinged.
-## Items 4 and 13: done
+The jeweller's handover packs hinges and `Piece.parts`. A 0 degree or empty hinge is refused. Not covered: pin grip, keyways.
+## Items 4, 13: done
 `seats.pave_bead`: one floor, 0.50 / 0.55 (21k / 22k), no 22k micro pave, in `pave_field`, `surface_pave`, `cad.heads`; the job,
 escalation and synth pass the order's karat; a refused field is listed as skipped. milgrain 0.35 -> 0.4 (DQ-021). `test_bead_floors`.
 Open: `seats.pave_field` still defaults to 18 (panther, rg154 builds call without karat). `parts.pave_link/drop` ignore karat:
@@ -55,6 +53,7 @@ face (`test_stray`; 0 places on rg154 here and on its builder's finished build).
 planted 0.39 mm out), a lump beside a plate, folded skin under a rim, a pinched point. No real fault has been caught yet.
 ## Items 18, 19: `pave_field(mill=False)` opens each sunk stone's pocket, no channel (`test_pave_mill`; default unchanged).
 19 not reproduced: `gem_fit._on_metal` now asks only within ON_MM (same answers, 1-4x faster; old worst 0.38 s on rg154).
-## Open: rest of item 2; 19, 20 of item 5; piece-3's other faults
+## piece-3, 14 and 22: `hollow.drain` reads each casting alone if the closed one fails to pass (kada: warn, then pass).
+## Open: rest of item 2; 19, 20 of item 5; piece-3's others (1, 21, 24, 28, 31, 33; 32 is exit 0 on a refusal)
 ## Seen, not mine
 `test_ci_shards` balanced fails on the untouched tip too. Still red with the lead tip 0ad5fbfd merged: `test_locket` (wall.hollow 0.44; with the reds session).

@@ -463,6 +463,8 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
     gate = final_check.check_files(files['stl'], files['3dm'], exp, manifest=files['manifest'], spec_pdf=files['pdf'])
     if as_set is not None and len(stones):
         final_check.judge_held_as_set(gate, as_set, list(stones))
+    if assembly is not None and not order.joint:     # soldered parts shut their rooms for good: read as one
+        final_check.judge_drain_as_cast(gate, [(n, seats.manifold_to_trimesh(m)) for n, m in assembly.parts])
     return files, grams, gate
 
 
