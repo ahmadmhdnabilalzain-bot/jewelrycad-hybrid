@@ -138,7 +138,7 @@ def face(c):
         p, m, t = run(*at(c, v, LID[v]), 60, 4)              # the upper lid lies over the ball's top edge
         c.add(c.strip((p + m * .02)[::4], m[::4], np.interp(t[::4], [0, .25, .75, 1], [.08, .24, .24, .08]), np.interp(t[::4], [0, .25, .75, 1], [.02, .17, .17, .02])), .12)
         q, m = at(c, v, [PUPIL[v]])                          # the shallow long hollow in the ball, under the upper lid
-        c.cut(c.egg(q[0] + m[0] * .16, (.85, .42, .3), long, m[0]), .14)
+        c.cut(c.egg(q[0] + m[0] * .5, (1.15, .62, .58), long, m[0]), .3)
 
 
 # from each nostril a channel runs down and in to a V: the pad between them stands proud, its flanks fall into the channels. Front photo, outer top to
@@ -211,8 +211,8 @@ FACETS = {'+': [((1354, 781), 0, (.72, .7, 0)), ((1365, 804), 0, (1, .02, 0)), (
 
 def openings(c):
     """The two small openings beside the head have no corner tighter than half a millimetre."""
-    for px, z, ball in (((975, 708), -6., .55), ((398, 700), -5., .55)):
-        c.weld(place.on('F', [px], 2, z)[0], (1.9, 1.7, 2.4), ball, .5)
+    for px, z, half, ball, fade in (((975, 708), -6., 1.9, .55, .5), ((385, 700), -5., 2.2, .85, .9)):
+        c.weld(place.on('F', [px], 2, z)[0], (half, 1.7, 2.4), ball, fade)
 
 
 def solder(c):
@@ -225,6 +225,9 @@ def calm(c):
     """The thread the left horn's solder leaves on the forehead, evened away along its whole length."""
     for q in at(c, 'F', [(444, 623), (450, 611), (460, 599), (471, 588), (484, 579), (498, 571), (511, 563), (523, 553), (533, 545)])[0]:
         c.iron(q, 1.1, .28)
+    c.iron(at(c, 'Q', [(1172, 1112)])[0][0], .9, .35)        # a nib at the pinhole over the right ear
+    c.iron((-9.8, .55, -4.5), 1.6, .4)                       # where solder and ear meet in the left gap
+    c.iron(at(c, 'F', [(1117, 878)])[0][0], .9, .3)          # the end of the right bowl's inner edge
     c.weld(at(c, 'F', [(1105, 697)])[0][0], (3., 1.1, 1.6), 1.3, .7)           # the lumps in the gap over the right ear: filled between, not worn down, the web is thin
 
 
@@ -234,7 +237,7 @@ def ears(c):
     c.add(c.egg((4.35, -1.2, -6.5), (2.0, 1.65, 1.6), (1, 0, 0), (0, 1, 0)), 1.)          # GUESSED: the temple behind the wire, full enough to leave only a pinhole
     # behind and under the ears solder and gold close the gap to the horn, one full block; only next to the head it stays open
     for web, fillet in (([(12.2, 1.2, -7.0), (12.5, -1, -7.0), (12.1, -3.7, -7.0)], [(8.6, .5, -5.3), (10, .6, -5.7), (11.9, .8, -6.4)]),
-                      ([(-12.7, 1.2, -5.3), (-12.6, -1, -5.4), (-11.4, -3.9, -5.0)], [(-8.8, .9, -5.0), (-10.2, 1.05, -5.1), (-12.0, 1.1, -5.4)])):
+                      ([(-12.7, 1.2, -5.3), (-12.6, -1, -5.4), (-11.4, -3.9, -5.0)], [(-9.35, .95, -5.0), (-10.4, 1.05, -5.1), (-12.0, 1.1, -5.4)])):
         c.add(c.strip(web, (1, 0, 0), [.5, 1.3, 1.0], [.4, 1.1, .9]), .6)
         c.add(c.strip(fillet, (0, 1, 0), [.5, .7, 1.0], [1.3, 1.3, 1.2], 2.6), .5)
     for px in ((1040, 703), (1162, 712)):                    # the fillet's ends make no lumps in the gap over the ear
@@ -281,14 +284,16 @@ def ears(c):
                 c.iron(place.on('F', [px], 2, z)[0], 2.4, .6)
             c.iron((13.2, -4.23, -7.26), 2.6, .5)
         p, n, t = run(*at(c, 'F', LIP[k]), 40, 2)
-        c.add(c.strip((p - n * .02)[::3], n[::3], np.interp(t[::3], [0, .3, .8, 1], [.12, .26, .24, .12]), np.interp(t[::3], [0, .3, .8, 1], [.06, .24, .22, .08])), .2)      # the bowl's inner end: a lip, and the bowl is cut right along it
+        c.add(c.strip((p - n * .02)[::3], n[::3], np.interp(t[::3], [0, .3, .8, 1], [.3, .36, .3, .15]), np.interp(t[::3], [0, .3, .7, 1], [.05, .1, .04, .01])), .3)      # the bowl's inner end: a plain edge, no fin, and the bowl is cut right along it
         roll, lip = (run(*at(c, 'F', q), 40, 2) for q in SHUT[k])
         p, n, t = lip
         away = np.interp(t, [0, .35, .75, 1], [.02, .36, .5, .15] if k == '+' else [.02, .32, .38, .15])          # the outer third closes: the lower wall leans back ...
         c.cut(c.strip((p + [0, .1, 0] + np.array([0, 0, 1]) * (.8 - away)[:, None])[::3], (0, 0, 1), np.interp(t[::3], [0, .6, 1], [.7, .6, .3]), .8), .15)
         c.bowl(CAM['F'], full('F', upper), full('F', lower), .62, .06, .2)
         p, n, t = roll
-        c.add(c.strip((p + np.stack([t * 0, np.interp(t, [0, .5, 1], [.15, .32, .25]), np.interp(t, [0, .25, .5, 1], [-1.4, -.75, -.3, -.14])], 1))[::3], (0, 0, 1), np.interp(t[::3], [0, .5, 1], [.4, .6, .45]), np.interp(t[::3], [0, .3, .5, .85, 1], [.3, .45, .58, .55, .4])), .35)          # ... and the roll comes forward over the mouth
+        c.add(c.strip((p + np.stack([t * 0, np.interp(t, [0, .5, 1], [.15, .32, .25]), np.interp(t, [0, .25, .5, 1], [-1.2, -.35, -.08, -.14] if k == '+' else [-1.4, -.75, -.3, -.14])], 1))[::3], (0, 0, 1), np.interp(t[::3], [0, .5, 1], [.15 if k == '+' else .4, .6, .45]), np.interp(t[::3], [0, .3, .5, .85, 1], [.08 if k == '+' else .3, .45, .58, .5 if k == '+' else .55, .3 if k == '+' else .4])), .8 if k == '+' else .35)          # ... and the roll comes forward over the mouth
+        if k == '+':                                        # the roll is the ear's own edge, no cord laid on it: the groove behind it is evened out
+            c.iron(run(*at(c, 'Q', [(1270, 1180), (1340, 1174), (1405, 1172), (1475, 1184), (1555, 1218), (1600, 1244)]), 60, 3)[0], 1.5, .5)
         for px, z, n in FACETS[k]:
             c.facet(place.on('F', [px], 2, line[-1][2] + z)[0], n, -.05, soft=.18)
 
@@ -463,6 +468,7 @@ def cobra(c):
         c.add(c.egg(eye, (1.05, .88, .5), (0, .3, 1), side), .2)
         c.cut(c.egg(eye + side * .52, (.84, .6, .3), (0, .3, 1), side), .1)
         c.add(c.egg(eye + side * .2, (.62, .43, .36), (0, .42, 1), side), .06)
+        c.add(c.strip([eye + (k * .42, a, b) for a, b in ((.02, -.95), (.44, -.55), (.6, .02), (.52, .55), (.2, 1.0))], side, [.08, .2, .26, .2, .08], [.04, .16, .2, .16, .04]), .12)        # the lid lies over the ring's top
 
 
 def edges(c):

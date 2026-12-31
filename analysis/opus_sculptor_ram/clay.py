@@ -230,9 +230,10 @@ class Clay:
         s.f[cut] = (f + gaussian_filter(w * np.minimum(np.where(f < ball, full, f) - f + .08, 0), .16 / s.step)).astype(F32)
 
     def iron(s, middle, r, blur):
-        """Even the bare skin inside a ball (radius r mm, fading over its outer half) by `blur` mm: only before forms are laid on it."""
-        cut, g = s.region(np.asarray(middle) - r, np.asarray(middle) + r)
-        w = np.clip(2 - 2 * np.linalg.norm(g - middle, axis=-1) / r, 0, 1)
+        """Even the bare skin inside a ball (radius r mm, fading over its outer half) by `blur` mm: only before forms are laid on it. Several places close together: one pass along their line (one after the other leaves a chain of dents)."""
+        middle = np.atleast_2d(np.asarray(middle, float))
+        cut, g = s.region(middle.min(0) - r, middle.max(0) + r)
+        w = np.clip(2 - 2 * (cKDTree(middle).query(g.reshape(-1, 3), workers=-1)[0].reshape(g.shape[:-1]) if len(middle) > 1 else np.linalg.norm(g - middle[0], axis=-1)) / r, 0, 1)
         w = w * w * (3 - 2 * w)
         s.f[cut] += (w * (gaussian_filter(s.f[cut], blur / s.step) - s.f[cut])).astype(F32)
 

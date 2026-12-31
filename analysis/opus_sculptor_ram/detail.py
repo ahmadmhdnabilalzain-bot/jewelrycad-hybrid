@@ -106,6 +106,8 @@ def dense(p, *more, step=.02):
     return [np.stack([np.interp(e, t, k) for k in p.T], 1), *(np.interp(e, t, np.broadcast_to(m, len(t))) for m in more), e]
 
 
+ROOT = 9
+UNDER = {'+': 902, '-': 896}     # front photo, row of the first cut under each ear
 RIB = .12                       # mm deep on the faces where the pitch is .6 or more, half of it on the outer curve; the worn original keeps .03 to .1 on its outline
 
 
@@ -118,6 +120,12 @@ def lines(c, sign):
     s = gaussian_filter1d(s, 5, axis=1, mode='nearest')
     more = np.arange(s[-1].mean() + .6, f[-1] - .35, .6)[:, None]                      # on over the blunt end, as in the photo
     s = np.vstack([s, s[-1] + (more - s[-1].mean())])
+    a, b = r['seen'][0][1:]                                  # past what the photos show the first cuts run on in one sweep, not with a bend
+    own_u = np.clip(u, a + 14, b - 14)
+    smooth = np.array([np.polyval(np.polyfit(u[(u > a) & (u < b)], q[(u > a) & (u < b)], 2), own_u) for q in s[:12]])
+    s[:12] += (smooth - s[:12]) * np.linspace(1, 0, 12)[:, None]
+    first, whole = s[0] + (.15 if sign == '+' else -.25), s[ROOT]                       # the first cuts lay in pairs .4 apart: spread evenly, one fewer, so that the horn starts with full ribs
+    s = np.vstack([first + (whole - first) * np.arange(ROOT - 1)[:, None] / (ROOT - 1), s[ROOT:]])
     n = np.arange(len(s))[:, None]
     s = s + np.gradient(s, axis=0) * (hand(n, 21 + (sign == '-'), .08) + hand(n * 1. + u / 47, 23, .08))        # cut by hand: neither the way nor the depth quite even
     i = np.interp(s, f, np.arange(len(f)))
@@ -153,10 +161,11 @@ def lines(c, sign):
     wide = np.linalg.norm(inner - ridge, axis=1)[k]
     face = np.clip((-near - .1) / .24, 0, 1)
     face = np.where(top & (near < wide + .6) | ~top, np.where(top, face, 1), np.clip((near - wide - .6) / .5, 0, 1))
-    on = on * face * np.clip((.1 - own) / .08, 0, 1)
-    if sign == '+':                                          # below the right ear, in front, they begin at one line under the solder
-        y = (form.CAM['F'].project(p.reshape(-1, 3))[0][:, 1] - _AT['F'][1]).reshape(s.shape)
-        on = on * (1 - np.clip(way[..., 2] * 4, 0, 1) * np.clip((s - f[-1] + 24) / 3, 0, 1) * np.clip((985 - y) / 42, 0, 1) ** .8)
+    y = (form.CAM['F'].project(p.reshape(-1, 3))[0][:, 1] - _AT['F'][1]).reshape(s.shape)
+    below = np.clip((y - UNDER[sign]) / 6, 0, 1)             # under the ears the cuts go on over the solder, up to close under the rim
+    on = on * face * np.clip((.1 + .7 * below - own) / .08, 0, 1)
+    fade = np.clip((y - UNDER[sign]) / 58, 0, 1)             # in front they grow out of the solder: thin and shallow first, no blunt heads
+    on = on * (1 - np.clip(way[..., 2] * 4 + .5, 0, 1) * np.clip((s - f[-1] + 24) / 3, 0, 1) * (1 - fade * fade * (3 - 2 * fade)))
     for groove in on:                                        # no stubs: a piece under 35 degrees long is left out
         part, many = label(groove > .15)
         for k in range(1, many + 1):
@@ -198,7 +207,7 @@ def horn_ribs(c, coarse, skin):
         places, high, wide = [], [], []
         for q, a, b in zip(p, on, apart):
             q, a, b, _ = dense(q, a, b)
-            places.append(q), high.append(-RIB * a * np.clip(b / .6, .5, 1)), wide.append(np.clip(.37 * b, .18, .3))          # narrow cuts, broad low ribs between
+            places.append(q), high.append(-RIB * a * np.clip(b / .6, .5, 1)), wide.append(np.clip(.37 * b, .18, .3) * np.clip(.45 + a, .6, 1))          # narrow cuts, broad low ribs between
         relief(c, skin, places, high, wide, where=off_ears)
         q, h, _ = dense(brim, much)
         relief(c, skin, [q], [.1 * h], [np.full(len(q), .22)])
@@ -232,7 +241,7 @@ def ear_ribs(c, coarse, skin):
         def height(x, y):
             k, along = (terms(np.stack([x, y], 1)) @ fit).T
             k = k + hand(k, 3 if sign == '-' else 4, .1)
-            down = np.clip((np.interp(x, *np.array(RIM[sign], float).T) - y) / 6, 0, 1)
+            down = np.clip((np.interp(x, *np.array(RIM[sign], float).T) - y - 4) / 17, 0, 1)       # they die out before the rim
             open_ = np.interp(x, *np.array(RIM[sign], float).T) - np.interp(x, *mouth.T)
             roll = np.clip((open_ - 40) / 18, 0, 1) * np.clip((y - np.interp(x, *mouth.T) - 5) / 8, 0, 1)
             end = np.clip((np.interp(y, *stalk.T[::-1]) - x) * (1 if sign == '-' else -1) / (9 if sign == '-' else 14) - 1.6, 0, 1)
@@ -243,7 +252,7 @@ def ear_ribs(c, coarse, skin):
 
 
 # the ladder between the cobra's cords: rungs left standing, the ground between them sunk; they grow out of both cords. The photo counts 17 over the same way
-LADDER, RUNGS, SUNK = (299, 512), 17, .13
+LADDER, RUNGS, SUNK = (299, 512), 17, .05
 
 
 def ladder(c, coarse, skin):
@@ -256,19 +265,20 @@ def ladder(c, coarse, skin):
     def height(x, v):
         a, b = (np.interp(v, *np.array(k, float).T[::-1]) for k in form.CORDS)
         across = np.clip((x - a) / (b - a), 0, 1)
-        k = np.interp(v + 2.2 * np.sin(np.pi * across), y, t / t[-1] * RUNGS)       # rungs sag a little, as in the photo
+        k = np.interp(v + 2.2 * np.sin(np.pi * across), y, (.5 * t / t[-1] + .5 * (y - y[0]) / np.ptp(y)) * RUNGS)       # rungs sag a little, as in the photo
         k = np.clip(k + hand(k, 7, .09) + hand(k, 8, .05) * (across - .5) * 2, 0, RUNGS)
         inside = np.clip((np.minimum(x - a, b - x) - 5.5) / 6, 0, 1)
         inside = inside * inside * (3 - 2 * inside)
         off = np.clip(np.abs(k - np.round(k)) / .34, 0, 1)
         bar = (1 - off ** 2) ** 1.2                          # round bars on a flat ground
-        raised = .06 * np.clip(np.minimum(v - LADDER[0] + 6, LADDER[1] + 6 - v) / 6, 0, 1)
-        return inside * (raised * bar - SUNK * (1 - bar)) * (1 + hand(k, 9, .1))
+        raised = .08 * np.clip(np.minimum(v - LADDER[0] + 6, LADDER[1] + 6 - v) / 6, 0, 1)
+        sunk = SUNK * np.clip(np.minimum(k - .1, RUNGS - .1 - k) / .8, 0, 1)                         # no closed frame: the ground runs out above and below
+        return inside * (raised * bar - sunk * (1 - bar)) * (1 + hand(k, 9, .1))
     painted(c, coarse, skin, (620, LADDER[0] - 8, 742, LADDER[1] + 8), height)
 
 
 # the band of hair under the cobra's foot, front photo: short upright strokes side by side from horn to horn, a thin line along their lower edge
-BAND, STROKE = [(522, 551), (560, 557), (600, 560), (680, 563), (750, 562), (800, 558), (842, 551)], .36
+BAND, STROKE = [(506, 557), (560, 559), (620, 561), (690, 562), (750, 561), (800, 559), (858, 556)], .36
 
 
 def hair_band(c, coarse, skin):
@@ -286,7 +296,7 @@ def hair_band(c, coarse, skin):
         tall = 12.5 + hand(k, 12, 1)
         strokes = -.1 * (1 - wave(k)) * (1 + hand(k, 13, .15)) * np.clip((up - 1.5) / 2.5, 0, 1) * np.clip((tall - up) / 4, 0, 1)
         return ends * (strokes + .08 * np.cos(np.clip(np.abs(up) / 3.4, 0, 1) * np.pi / 2) ** 2)
-    painted(c, coarse, skin, (514, 530, 850, 572), height, 4)
+    painted(c, coarse, skin, (498, 530, 866, 572), height, 4)
 
 
 LAYERS = [horn_ribs, ear_ribs, ladder, hair_band]
