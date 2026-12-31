@@ -66,9 +66,7 @@ def filled(refs: list[str], reading: Reading) -> list[str]:
     return out
 
 
-def covers(prefix: str, name: str) -> bool:
-    """`head.prong` covers head.prong_4; `bail` covers bail.hinged; `ring` covers ring.halo."""
-    return name == prefix or name.startswith((prefix + '.', prefix + '_'))
+covers = know.under
 
 
 def _term(page: Page, term) -> None:
@@ -264,8 +262,11 @@ def _decided(page: Page, reading: Reading) -> None:
             continue
         page.add(said)
     if raised[DECIDED:]:
-        page.add('Also decided for this piece, read them before choosing: '
-                 + ', '.join(f'{path.stem}#{key}' for _, key, path, _ in raised[DECIDED:]))
+        by_file: dict[str, list[str]] = {}                  # a file is named once, each of its rows by #key
+        for _, key, path, _ in raised[DECIDED:]:
+            by_file.setdefault(path.stem, []).append(f'#{key}')
+        page.add('Also decided for this piece, read them before choosing, as file#key #key: '
+                 + ', '.join(f'{stem}{" ".join(keys)}' for stem, keys in by_file.items()))
     if not raised:
         page.gaps.append('no decided answer belongs to this piece')
 
@@ -279,6 +280,12 @@ def maps_of(reading: Reading) -> list[str]:
             or name == 'pave_eternity' and re.search(ALL_ROUND, said, re.IGNORECASE)]
 
 
+def _piece(reading: Reading) -> frozenset[str]:
+    """What a map place's `on` is matched against: the kind, the parts, `child`."""
+    names, plain = _raised(reading)
+    return frozenset(names | plain - {'every'})
+
+
 def _maps(page: Page, reading: Reading) -> None:
     """Send the designer to the page of decided answers for the piece's kinds (know.reading_page) before any search."""
     names = maps_of(reading)
@@ -286,7 +293,7 @@ def _maps(page: Page, reading: Reading) -> None:
         return
     page.head('## Read first', 'decided')
     page.add(f'The page of everything decided for {", ".join(names)}, in order: the `brief` tool gives it after this '
-             f'brief (else `python -m bench.know --page {" ".join(names)}`). Search (`ask`) only for what is not on it.')
+             f'brief (else `python -m bench.know --page {" ".join(names)} --on {" ".join(sorted(_piece(reading)))}`). Search (`ask`) only for what is not on it.')
 
 
 def reading_page(reading: Reading, without: tuple[str, ...] = ()) -> str:
@@ -294,7 +301,7 @@ def reading_page(reading: Reading, without: tuple[str, ...] = ()) -> str:
     names = maps_of(reading)
     hidden = '|'.join(rf'\b{re.escape(w)}\b' for w in without)
     page = Page(re.compile(hidden, re.IGNORECASE) if hidden else None, without)
-    return know.reading_page(names, lambda said: page.is_closed(Line(said, '', 'rule'))) if names else ''
+    return know.reading_page(names, lambda said: page.is_closed(Line(said, '', 'rule')), on=_piece(reading)) if names else ''
 
 
 def _sizes(page: Page, book: dict) -> None:
@@ -326,7 +333,7 @@ def _own_weights(page: Page, reading: Reading) -> None:
 
 def _similar(page: Page, reading: Reading, without: tuple[str, ...]) -> None:
     page.head('## Finished pieces most like it', 'similar')
-    found = finished.most_like(reading.family, _names(reading), without, SIMILAR)
+    found = finished.most_like(reading.family, _names(reading), without, SIMILAR, alike=True)
     if not found:
         page.gaps.append('no finished piece shares an element with this one')
     for piece, shared in found:
@@ -373,7 +380,8 @@ def _wrong(page: Page, reading: Reading, book: dict, without: tuple[str, ...]) -
         page.gaps.append('lessons of earlier jobs are not quoted while a piece is left out (an exam)')
     elif not found:
         page.gaps.append('no lesson of an earlier job belongs to these elements yet')
-    if not found and not any(p.hard for p, _ in finished.most_like(reading.family, _names(reading), without, SIMILAR)):
+    if not found and not any(p.hard for p, _ in
+                             finished.most_like(reading.family, _names(reading), without, SIMILAR, alike=True)):
         _lesson_of_the_family(page, reading, without)
     page.refs('On every piece', book['everything']['usually_wrong'], GENERAL)       # give way before this piece's own lessons
 

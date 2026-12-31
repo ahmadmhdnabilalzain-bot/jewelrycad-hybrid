@@ -431,6 +431,9 @@ def _claw_solid(*args, **kwargs) -> m3d.Manifold:
         return _claw_body(*args, **kwargs)
 
 
+TAB_HALF = 0.35  # half the thickness of a step cut's claw tab, x its tip Ø
+
+
 def _claw_body(line, tip, d_base: float, d_tip: float, kind: str, arms=()) -> m3d.Manifold:
     """One claw: a tube up its post (`line`: points from the foot to the girdle contact), waisted as a designer draws it, to the girdle contact, then bending in
     over the crown along a circular arc tangent to the post, to the tip (a domed bead for round claws, a flattened tab
@@ -457,7 +460,7 @@ def _claw_body(line, tip, d_base: float, d_tip: float, kind: str, arms=()) -> m3
     fine = 3 * K.segments(0.8 * d_tip) // 2  # a sphere's facets turn up to 1.35 x its nominal step (CS-07)
     if kind == "tab":  # a flattened dome over the step cut's corner
         pieces.append(m3d.Manifold.sphere(1.0, fine)
-                      .scale([0.8 * d_tip, 0.8 * d_tip, 0.35 * d_tip]).translate(tip.tolist()))
+                      .scale([0.8 * d_tip, 0.8 * d_tip, TAB_HALF * d_tip]).translate(tip.tolist()))
     elif kind == "v":
         ball = lambda r, at: m3d.Manifold.sphere(r, fine).translate([float(x) for x in at])  # noqa: E731
         pieces += [m3d.Manifold.batch_hull([ball(0.4 * d_tip, tip), ball(0.3 * d_tip, end)]) for end in arms]
@@ -603,6 +606,8 @@ def claws(shape: str, L: float, W: float, layout: list[Claw], stance: Stance, d:
             continue
         q, n = np.asarray(c.xy, float), np.asarray(c.normal, float)
         z_tip = retainer_top(W, zt, d) - d / 2
+        if c.kind == "tab":  # a tab is flatter than a bead: set at a bead's height it hovered 0.11 mm over a baguette
+            z_tip = min(z_tip, zt + TAB_HALF * d * seats.RULES["prong_taper_ratio"])
         tip = np.r_[q - n * HEAD_RULES["tip_over_crown"] + n * d / 2 * 0.5, z_tip]
         arms = [np.r_[np.asarray(e, float) * (1 - 0.1 / np.linalg.norm(e)), z_tip - 0.1 * d] for e in c.arms]
         out.append(_claw_solid(_post_line(c, d, stance, z_mid), tip, d, d * seats.RULES["prong_taper_ratio"], c.kind, arms))

@@ -13,6 +13,7 @@
     corrections:                    # parts no real piece could have, replaced (bench.corrections,
       - {part: clasp, element: box clasp, shows: a ring with no way to open, why: it cannot be opened,
          built: a box clasp of the same width, asked: no, box: [412, 610, 486, 668]}    # agent/skills/impossible_details.md)
+                                    # links that run into each other also give `chain` (bench.chain_mend)
 
 `name` is an id of the vocabulary (a part, or a motif, technique or style), `technique` a vocabulary id or one of the
 `constructions` of agent/brief_map.yaml, `stones` how many stones that element holds (left out: none).

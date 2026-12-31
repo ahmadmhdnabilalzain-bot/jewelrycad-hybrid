@@ -541,17 +541,27 @@ def _row(key: str, row: dict, cap: int | None, bare: bool = False) -> str:
     return f'[{key}] {row["question"]}\n  -> {ours}{answer} [grade {row["grade"]}]'
 
 
-def reading_page(names: list[str], closed=lambda said: False, limit: int = PAGE_WORDS) -> str:
+def under(prefix: str, name: str) -> bool:
+    """`head.prong` covers head.prong_4; `bail` covers bail.hinged; `ring` covers ring.halo."""
+    return name == prefix or name.startswith((prefix + '.', prefix + '_'))
+
+
+def reading_page(names: list[str], closed=lambda said: False, limit: int = PAGE_WORDS, on: frozenset = frozenset()) -> str:
     """Every decided place of those maps, in full and in the order it is taken: the page a designer reads before any
     search. Over `limit` words the answers lose their later sentences, never below SHORTEST words; a page still over
-    then drops the question lines. A place is never left out."""
+    then drops the question lines. `on` is what the piece is (its kind, its parts, `child`): a place whose map entry is for
+    `only` other things is not printed, its rows are named by key in one line at the end. With no `on`, every place is
+    printed. No row is ever left off."""
     held, filed = decisions(), maps()
 
     def said(cap, bare=False):
-        seen, out = set(), []
+        seen, out, elsewhere = set(), [], {}
         for name in names:
             out.append(f'## {name.replace("_", " ")}')
             for place in filed[name]['places']:
+                if on and place['state'] != 'open' and place.get('only') and not any(under(i, n) for i in place['only'] for n in on):
+                    elsewhere.update(dict.fromkeys(k for k in place['rows'] if not shut(k, *held[k])))
+                    continue
                 out.append(f'### {place["decision"]}')
                 if place['state'] == 'open':
                     out.append('  nobody has said: decide from the photo and write the question down (`ask`)')
@@ -560,22 +570,31 @@ def reading_page(names: list[str], closed=lambda said: False, limit: int = PAGE_
                     path, row = held[key]
                     if key in seen:
                         out.append(f'[{key}] read above')
-                    elif not closed(f'{path.relative_to(ROOT).as_posix()}#{key} {row["question"]} {row["answer"]}'):
+                    elif not shut(key, path, row):
                         out.append(_row(key, row, cap, bare))
                     seen.add(key)
+        if other := [k for k in elsewhere if k not in seen]:
+            out.append(f'## other kinds of piece\nNot printed; `rows` by name if this order has such a part: {", ".join(other)}')
         return '\n'.join(out)
 
+    def shut(key, path, row):
+        return closed(f'{path.relative_to(ROOT).as_posix()}#{key} {row["question"]} {row["answer"]}')
+
+    def heading(cap):
+        return (f'# Read first: what is already decided for {", ".join(n.replace("_", " ") for n in names)}'
+                f'{"" if cap is None else " (long answers cut; `rows` gives them whole)"}\n'
+                'Read this page before any search. `ask` only for what is not on it; what neither has is written down as '
+                'an open question (a missed `ask` records it). Grade A or B is not chosen again; C is our choice until '
+                'the photo or a measurement says otherwise.')
+
+    room = limit - len(heading(SHORTEST).split()) - 3        # the heading and the word count share the limit
     cap, body = None, said(None)
-    while len(body.split()) > limit - 60 and (cap is None or cap > SHORTEST):
+    while len(body.split()) > room and (cap is None or cap > SHORTEST):
         cap = 80 if cap is None else cap - 8
         body = said(cap)
-    if len(body.split()) > limit - 60:
+    if len(body.split()) > room:
         body = said(cap, bare=True)
-    head = (f'# Read first: what is already decided for {", ".join(n.replace("_", " ") for n in names)}'
-            f'{"" if cap is None else " (long answers cut; `rows` gives them whole)"}\n'
-            'Read this page before any search. `ask` only for what is not on it; what neither has is written down as '
-            'an open question (a missed `ask` records it). Grade A or B is not chosen again; C is our choice until the '
-            'photo or a measurement says otherwise.')
+    head = heading(cap)
     page = f'{head}\n{body}'
     return f'{page}\n({len(page.split()) + 3} words)'
 
@@ -627,12 +646,13 @@ def main(argv=None) -> int:
     p.add_argument('--map', choices=list(maps()), help="one kind's decisions and the rows that answer them")
     p.add_argument('--page', nargs='+', choices=list(maps()), help='every decided place of these kinds, in full')
     p.add_argument('--rows', nargs='+', help='decided rows by key, whole')
+    p.add_argument('--on', nargs='+', default=[], help='with --page: what the piece is (kind, parts, child)')
     p.add_argument('--kind', action='append', default=[], choices=list(KINDS))
     p.add_argument('--limit', type=int, default=8)
     p.add_argument('--hide', action='append', default=[], help='a design id whose own measurements stay closed')
     a = p.parse_args(argv)
     if a.page:
-        print(reading_page(a.page))
+        print(reading_page(a.page, on=frozenset(a.on)))
         return 0
     if a.map or a.rows:
         print('\n\n'.join(filter(None, (map_text(a.map) if a.map else '', rows_text(a.rows) if a.rows else ''))))
