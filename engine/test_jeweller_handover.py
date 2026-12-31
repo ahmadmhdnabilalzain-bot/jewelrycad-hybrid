@@ -15,7 +15,8 @@ import trimesh
 from PIL import Image
 
 import test_jeweller as at
-from bench import camera, gem_fit, look
+from bench import camera, checklist, gem_fit, look
+from bench.piece import Piece
 from jeweller import handover, likeness, loop
 
 # BUILD's camera line, with the score a stored camera must carry to be handed over
@@ -95,6 +96,27 @@ def test_the_seat_record_crosses_from_the_sandbox_as_data():
         handover.pack(d / 'build.py', blank, d)
         piece = handover.unpack(d, (1200, 1200))
         assert gem_fit.check(piece.metal, piece.stones) == ([], [])
+
+
+def test_a_finished_job_that_lost_its_setting_record_is_refused():
+    """The planted loss: the same ring, its metal rebuilt as a plain mesh on the way out (fix-03)."""
+    lost = BUILD.replace('return Piece(seats.manifold_to_trimesh(man), [gem]',
+                         'out = seats.manifold_to_trimesh(man)\n'
+                         '    out = trimesh.Trimesh(out.vertices, out.faces, process=False)\n'
+                         '    return Piece(out, [gem]').replace('import export, seats', 'import trimesh\nimport export, seats')
+    assert lost != BUILD
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        j, _ = at.job(d, [], photo=photo_on_a_cloth(d))
+        j.shop.handover.judge = lambda *_: {'same_piece': True}
+        (j.bench / 'build.py').write_text(lost)
+        (j.bench / 'reading.yaml').write_text(READING)
+        (j.bench / 'sizes.yaml').write_text(SIZES)
+        rep = j.shop.handover('set after casting')
+        assert not rep['accepted'], 'a piece without its setting record left the workshop'
+        said = ' '.join(rep['reasons'])
+        assert 'setting record lost' in said and 'seats.join' in said, said
+        assert not (Path(rep['folder']) / 'standard').exists(), 'it was signed off before it was refused'
 
 
 def reasons_against(line: str) -> str:
@@ -214,6 +236,16 @@ def test_a_ring_with_a_stone_is_handed_over_in_two_weights():
         assert '## Stones' in page and '| 1 | ' in page and '| lightweight | **' in page, page
         for version in ('standard', 'lightweight'):
             assert list((folder / version).glob('*.stl')) and list((folder / version).glob('*.3dm')), version
+
+
+def test_each_weight_scores_its_own_camera_and_the_view_stays_one():
+    """rg230: the lighter band's outline scored .991 where the standard's scored .990, and was taken for another camera."""
+    cam = replace(camera.facing((1200, 1200), .022, (600, 600), (0, 50)), overlap=.990)
+    order = checklist.Order('ring', inner_diameter_mm=17.35, design='two')
+    made = Piece(trimesh.creation.box(), [], order, cam, [], built=(('shank.plain', 1),))
+    assert handover._differs(made, replace(made, camera=replace(cam, overlap=.991))) is None
+    assert handover._differs(made, replace(made, camera=replace(cam, focal=cam.focal * 1.001))) == 'another camera'
+    assert handover._differs(made, replace(made, camera=replace(cam, rot=cam.rot @ camera._rotation(.01, 0, 0)))) == 'another camera'
 
 
 if __name__ == '__main__':

@@ -8,6 +8,7 @@ the file that owns them, and that file wins.
 - [ ] M One closed solid per casting; no open edge, sliver, hidden hollow or doubled metal; a hollow drains by a 2 mm hole or more, or by three or more openings of 6 mm2 together (`final_check` stl.*, voids, hollow.drain)
 - [ ] M Millimetres, true size, no shrinkage added unless ordered (`export.shrink_factor`)
 - [ ] M 3DM holds the same metal, every stone and every bought finding (`final_check` 3dm.*)
+- [ ] M No bought part (pearl, chain, ring, post, pin) stands in the gold, by solids; a pearl is modelled whole, never trimmed to the mount (`bench/finish.bought_problems`)
 - [ ] E Every RISKY and soft-gold note of the sign-off is passed on with the piece
 - [ ] M Surface fine enough to polish: no facets a customer can see (`cad/quality` detail, surface)
 
@@ -38,6 +39,7 @@ the file that owns them, and that file wins.
 - [ ] M As many stones as the photo's reading counts, hidden side included (`Order.stone_counts`)
 - [ ] M Words the customer asked for: `Order.ordered_text` (and `Order.seal` for a seal), and the piece declares them (`Piece.words`)
 - [ ] M Ring: finger hole at the ordered size over the whole width; sizing metal left at the bottom
+- [ ] M Any piece with a hollow, or a worn wall under 0.5 mm: `Order.wall_mm` declares it, and on anything but a ring `Order.hollow` names it ('scooped back', 'pin bore'), else it is refused; the file is measured against it and the sheet says it
 - [ ] E Nothing scratches the finger or catches hair and wool; the head does not spin the ring
 - [ ] M Bracelet, bangle, chain: length or inside size as ordered; links move freely, cannot come apart
 - [ ] M Necklace, bracelet: the length is measured round the assembly, never taken from the script: put the whole loop in it, the bought chain and clasp too

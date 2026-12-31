@@ -128,6 +128,13 @@ def test_each_sign_off_is_stamped_with_its_round_and_minutes():
     assert first['minutes'] == 0 and moved['minutes'] >= 0 and moved['sign_minutes'] >= 0
 
 
+def test_a_resigned_shape_keeps_what_a_judge_holds_and_never_a_yes():
+    remark = {'id': '1.1', 'closed': {'build': 'a' * 16}}
+    old = {'shape': 'a' * 16, 'judged': {'same_piece': True, 'build': 'a' * 16, 'of': 2, 'short': False, 'remarks': [remark]}}
+    judged = R.merged(old, SIGNED, None, 'x', 'b' * 16)['judged']
+    assert (judged['same_piece'], judged['build'], judged['remarks']) == (False, 'b' * 16, [remark]), judged
+
+
 def test_minutes_run_from_the_first_sign_off():
     old = {'shape': 'a', 'stamp': {'round': 3, 'first_signed': '2026-12-23T10:00:00+00:00'}}
     now = dt.datetime(2026, 12, 23, 11, 30, tzinfo=dt.timezone.utc)
@@ -145,7 +152,7 @@ def test_a_card_verdict_carries_the_round_it_judged():
                             encoding='utf-8')
         real, R.PIECES = R.PIECES, Path(t)
         try:
-            R.card(readings, {'k': 'p'})
+            R.card(readings, {'k': 'p'}, 'as delivered')
         finally:
             R.PIECES = real
         assert json.loads((folder / 'sign_off.json').read_text(encoding='utf-8'))['judged']['round'] == 2
@@ -200,6 +207,81 @@ def test_the_record_is_signed_with_the_pieces_reading_and_its_photo():
             assert 'holes through the outside were not checked against a photo' not in notes, notes
         finally:
             R.PIECES, R.OUT = pieces, out
+
+
+def test_the_card_command_records_a_verdict_with_its_finish():
+    element = 'SAME | main | element {i} | there | there {r}'
+    rows = [{'name': 'k01', 'answers': ['\n'.join(element.format(i=i, r=r) for i in range(6)) for r in range(2)]}]
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / 'X1').mkdir()
+        (Path(tmp) / 'X1' / 'sign_off.json').write_text(json.dumps({'shape': 'd' * 16, 'stamp': {'round': 1}}), encoding='utf-8')
+        (Path(tmp) / 'r.json').write_text(json.dumps(rows), encoding='utf-8')
+        real, R.PIECES = R.PIECES, Path(tmp)
+        try:
+            R.main(['card', f'{tmp}/r.json', 'k01=X1', '--finish', 'as delivered'])
+        finally:
+            R.PIECES = real
+        judged = json.loads((Path(tmp) / 'X1' / 'sign_off.json').read_text())['judged']
+        assert (judged['same_piece'], judged['finish'], judged['remarks']) == (True, 'as delivered', []), judged
+
+
+def run_over(tmp: Path, old: dict, castable: bool, light=None, reason='x', **given) -> tuple[dict, dict]:
+    """(the tracked record, every record in the piece's folder) after sign() over `old`, the building replaced."""
+    folder = tmp / 'pieces' / 'p'
+    folder.mkdir(parents=True)
+    (folder / 'sign_off.json').write_text(json.dumps(old), encoding='utf-8')
+
+    def steps(command, **_):
+        name = command[4]
+        result = {'shape': 'b' * 16, 'report': {'castable': castable, 'grams': 1.0, 'files': {}}} \
+            if name == 'standard' else {'report': light, 'reason': reason}
+        (tmp / 'out' / 'p' / f'{name}.json').write_text(json.dumps(result), encoding='utf-8')
+        return SimpleNamespace(returncode=0, stdout='', stderr='')
+
+    real = R.PIECES, R.OUT, R.subprocess.run
+    R.PIECES, R.OUT, R.subprocess.run = tmp / 'pieces', tmp / 'out', steps
+    try:
+        R.sign('p', **given)
+    finally:
+        R.PIECES, R.OUT, R.subprocess.run = real
+    return (json.loads((folder / 'sign_off.json').read_text(encoding='utf-8')),
+            {f.name: json.loads(f.read_text(encoding='utf-8')) for f in folder.glob('sign_off*.json')})
+
+
+PASSED = {'castable': True, 'shape': 'a' * 16, 'grams': 5.0, 'lightweight': {'castable': True, 'grams': 4.0}}
+
+
+def test_a_failing_run_never_writes_over_a_passing_record():
+    with tempfile.TemporaryDirectory() as t:
+        tracked, files = run_over(Path(t), PASSED, castable=False)
+    assert tracked == PASSED, tracked
+    assert files['sign_off.failed.json']['castable'] is False and set(files) == {'sign_off.json', 'sign_off.failed.json'}
+
+
+def test_a_lighter_version_that_stops_passing_is_a_failing_run_too():
+    with tempfile.TemporaryDirectory() as t:
+        tracked, files = run_over(Path(t), PASSED, castable=True,
+                                  reason='the lighter metal (scoop) fails the sign-off: wall')
+    assert tracked == PASSED and 'sign_off.failed.json' in files, files
+
+
+def test_a_trial_run_is_written_beside_even_when_it_passes():
+    with tempfile.TemporaryDirectory() as t:
+        tracked, files = run_over(Path(t), PASSED, castable=True, light={'castable': True, 'files': {}}, trial=True)
+    assert tracked == PASSED and files['sign_off.trial.json']['shape'] == 'b' * 16, files
+
+
+def test_a_passing_run_and_a_failing_run_over_a_failing_record_are_recorded():
+    for old, castable in ((PASSED, True), ({'castable': False, 'shape': 'a' * 16}, False),
+                          (PASSED | {'withdrawn': 'by the judges'}, False)):
+        with tempfile.TemporaryDirectory() as t:
+            tracked, files = run_over(Path(t), old, castable, light={'castable': True, 'files': {}} if castable else None)
+        assert tracked['shape'] == 'b' * 16 and set(files) == {'sign_off.json'}, (old, files)
+
+
+def test_the_records_written_beside_are_not_tracked_by_git():
+    ignored = (Path(R.__file__).resolve().parents[1] / '.gitignore').read_text(encoding='utf-8').split()
+    assert 'agent/pieces/*/sign_off.failed.json' in ignored and 'agent/pieces/*/sign_off.trial.json' in ignored
 
 
 if __name__ == '__main__':

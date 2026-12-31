@@ -111,6 +111,7 @@ RULES = {
     # the staircase back (6.2°). The walls are still graded by `_checks` (every visible face ≥ the floor).
     "smooth_vox": 1.5,           # Gaussian sigma, in voxels
     "level_set_frac": 0.5,       # the cavity's level-set edge, x pitch
+    "spline_field": False,       # read the cavity's field as a cubic B-spline (`_spline_voxels`): bench.versions' second pass
 }
 
 
@@ -343,6 +344,13 @@ def prepare(mesh, category: str | None = None, frame: Frame | None = None, pitch
                  vis[:: max(1, len(vis) // 200000)])
 
 
+def keep_visible(f: Field, points: np.ndarray) -> None:
+    """Take the skin at these points for a visible face from now on, whatever `classify_faces` made of it (an inner wall
+    seen through an openwork head): it keeps its full wall like every other one."""
+    f.d_top = np.minimum(f.d_top, _edt_to(points, f.origin, f.pitch, f.inside.shape))
+    f.visible_pts = np.concatenate([f.visible_pts, points])
+
+
 def _grid_points(origin, pitch, shape) -> np.ndarray:
     ii = [origin[a] + np.arange(shape[a]) * pitch for a in range(3)]
     return np.stack(np.meshgrid(*ii, indexing="ij"), -1).reshape(-1, 3)
@@ -407,6 +415,31 @@ def _between_voxels(sd: np.ndarray, ox: float, oy: float, oz: float, p: float, x
     return (c00 * (1 - b) + c10 * b) * (1 - c) + (c01 * (1 - b) + c11 * b) * c
 
 
+@nb.njit(cache=True)
+def _spline(t: float):
+    """The weights of a cubic B-spline's four voxels round a point t of the way from the second to the third."""
+    return ((1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t ** 2 + 4) / 6, (-3 * t ** 3 + 3 * t ** 2 + 3 * t + 1) / 6, t ** 3 / 6)
+
+
+@nb.njit(cache=True)
+def _spline_voxels(sd: np.ndarray, ox: float, oy: float, oz: float, p: float, x: float, y: float, z: float) -> float:
+    """`_between_voxels` without its kinks: a cubic B-spline over the voxels. Linear between voxels the field has a kink at
+    every voxel plane, the level set leaves needle facets 0.002-0.02 mm high there, and a shallow scoop can fail the
+    printer's turn grade on them alone (plain band 21.0 x 1.3: 7.7 deg against 5; with this 1.8). It rounds by 0.6 voxel
+    more than the linear reading, so it is the second pass only; the walls are checked on the cut metal."""
+    u, v, w = (x - ox) / p, (y - oy) / p, (z - oz) / p
+    i, j, k = int(u), int(v), int(w)
+    if u < 1 or v < 1 or w < 1 or i >= sd.shape[0] - 2 or j >= sd.shape[1] - 2 or k >= sd.shape[2] - 2:
+        return -3 * p
+    wx, wy, wz = _spline(u - i), _spline(v - j), _spline(w - k)
+    out = 0.0
+    for a in range(4):
+        for b in range(4):
+            for c in range(4):
+                out += wx[a] * wy[b] * wz[c] * sd[i - 1 + a, j - 1 + b, k - 1 + c]
+    return out
+
+
 def _to_manifold(mask: np.ndarray, f: Field) -> m3d.Manifold:
     """Binary voxel cavity → watertight manifold via level set of a signed distance (positive inside)."""
     if not mask.any():
@@ -425,7 +458,8 @@ def _to_manifold(mask: np.ndarray, f: Field) -> m3d.Manifold:
     sd = np.pad(sd, 1, constant_values=-3 * f.pitch)
     o = f.origin + (lo - 1) * f.pitch
     p = f.pitch
-    distance = partial(_between_voxels, sd, float(o[0]), float(o[1]), float(o[2]), float(p))
+    read = _spline_voxels if RULES["spline_field"] else _between_voxels
+    distance = partial(read, sd, float(o[0]), float(o[1]), float(o[2]), float(p))
     b0 = o + 0.5 * p
     b1 = o + (np.array(sd.shape) - 1.5) * p
     return m3d.Manifold.level_set(distance, [*b0, *b1], p * RULES["level_set_frac"])
@@ -527,8 +561,10 @@ def open_back_mask(f: Field, wall: float, rail: float, min_depth: float, region:
     if n:
         near_air = ndimage.binary_dilation(~f.inside, iterations=2)
         cav = np.isin(lab, np.unique(lab[cav & near_air]))
-    # extend one or two voxels through the concealed face so the boolean cuts cleanly (never toward visible faces)
-    grow = ndimage.binary_dilation(cav, iterations=2) & ~f.inside & _protect(f, wall, rail)
+    # carried through the concealed face past the reach of the smoothing (4 sigma), never toward visible faces: two voxels
+    # left the rounded end of the cut inside the metal, a film of 0.001 to 0.16 mm over the channel along its mouth
+    reach = max(2, int(math.ceil(4 * RULES["smooth_vox"])))
+    grow = ndimage.binary_dilation(cav, iterations=reach) & ~f.inside & _protect(f, wall, rail)
     return cav | grow
 
 

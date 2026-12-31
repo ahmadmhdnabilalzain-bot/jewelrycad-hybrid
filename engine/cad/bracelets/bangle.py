@@ -21,7 +21,7 @@ from . import bangle_hinge as H
 from .bangle_curves import Curve, one_body, oval_curve, straight_curve
 from .bangle_stones import Layout, Setting, check_supported, needs
 from .bangle_surfaces import Band, groove, solid_band
-from .model import BraceletError, Design, Piece
+from .model import BraceletError, Design, Hinge, Piece
 
 # (width, depth, crown power) of a band with no stones
 BANDS = {"plain": (5.0, 2.0, 2.6), "pave": (5.0, 2.2, 4.0), "braid": (9.0, 4.2, 2.6), "rope": (4.0, 4.0, 2.0)}
@@ -156,6 +156,7 @@ def hinged(design: Design) -> Piece:
                f"({100 * halves.strain:.2f} % strain in the arms)")
     return Piece(design.kind, parts, inner_axis([m for _, m in parts], inner), inner[0], body.stones,
                  hardware=[("hinge_pin", halves.pin)],
+                 hinges=[Hinge(halves.motion, ("bangle_top",), pressed=(("bangle_top", halves.top_pressed),))],
                  links=[("bangle_top", "bangle_bottom"), ("bangle_top", "hinge_pin")], bought=halves.bought,
                  heads=body.heads,
                  notes=[*_notes(design, body, how), opening])

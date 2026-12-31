@@ -65,6 +65,51 @@ def test_an_opening_that_the_photo_shows_too_passes():
     assert len(beside['problems']) == 1 and '(220, 300) px' in beside['problems'][0], beside
 
 
+def test_a_window_half_shut_or_missing_is_named_with_its_place():
+    """rg230: the outline lay on the photo's and two see-through openings were 60 and 80 % shut; nothing asked."""
+    shut = break_through.check(piece(drill(3, 1, 1.8)), photo((3, 1, 3)))['problems']
+    assert len(shut) == 1 and '(360, 280) px' in shut[0] and "0.34 of the photo's" in shut[0], shut
+    gone = break_through.check(piece(), photo((3, 1, 3)))['problems']
+    assert len(gone) == 1 and '(360, 280) px' in gone[0] and 'the build does not' in gone[0], gone
+
+
+def test_a_small_window_and_a_nearly_shut_one_are_told_by_their_share():
+    """rg230's second window was 0.23 % of the piece's pixels, under bench.openings' 0.3 %; a window nearly shut is not
+    'missing'."""
+    small = break_through.check(piece(drill(3, 1, .5)), photo((3, 1, 1.05)))['problems']
+    assert len(small) == 1 and "of the photo's" in small[0], small
+    nearly = break_through.check(piece(drill(3, 1, .5)), photo((3, 1, 3)))['problems']
+    assert len(nearly) == 1 and "of the photo's" in nearly[0], nearly
+
+
+def test_a_slot_narrower_than_casting_keeps_open_is_refused_by_that_name():
+    """A 0.3 mm slot on the photo cannot be cast (0.4 mm, cast.hole.min_stuller): a build at 0.6 is still refused, and
+    says why the photo's size is out of reach. A wide window that is merely too wide does not say it."""
+    im = photo()
+    ImageDraw.Draw(im).rectangle([270, 297, 329, 302], fill=GROUND)                 # 3 x 0.3 mm in the middle
+    cut = trimesh.creation.box((3.0, 0.6, 9.0))
+    said = break_through.check(piece(cut), im)['problems']
+    assert len(said) == 1 and '0.30 mm wide' in said[0] and 'cast.hole.min_stuller' in said[0], said
+    wide = break_through.check(piece(drill(3, 1, 3.6)), photo((3, 1, 3)))['problems']
+    assert wide and not any('cast.hole' in line for line in wide), wide
+
+
+def test_a_declared_widening_passes_at_the_floor_only_and_tells_the_customer():
+    """The same 0.3 mm slot: declared widened in the reading, a build at 0.4 mm passes and the sheet says it; a build
+    wider than the floor, a longer one, a shut one and one nobody declared are refused."""
+    im = photo()
+    ImageDraw.Draw(im).rectangle([270, 297, 329, 302], fill=GROUND)
+
+    def cut(long: float, wide: float):
+        return piece(trimesh.creation.box((long, wide, 9.0)))
+    found = break_through.check(cut(3.0, .45), im, widened=True)
+    assert found['problems'] == [] and len(found['remarks']) == 1 and 'widened to 0.4 mm' in found['remarks'][0], found
+    assert break_through.check(cut(3.0, .45), im)['problems'], 'undeclared stays refused'
+    for wrong in (cut(3.0, .8), cut(6.0, .45), piece()):
+        assert break_through.check(wrong, im, widened=True)['problems']
+    assert not break_through.check(piece(), photo(), widened=True).get('remarks'), 'nothing widened, nothing told'
+
+
 def test_a_small_opening_that_the_cut_out_closed_is_a_note_and_no_problem():
     im = photo((3, 1, .6))
     assert not break_through.read(im).clear[280, 360]               # the cut-out fills it: its colour is what is left

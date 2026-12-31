@@ -40,6 +40,44 @@ def test_a_sentence_from_a_photo_reaches_the_design_page():
     assert not missed, missed
 
 
+# the words a question names a kind of piece by
+NAMES = {'ring': 'ring', 'pendant': 'pendant', 'brooch': 'brooch', 'earring': 'earrings', 'bracelet': 'bracelet',
+         'necklace': 'necklace', 'anklet': 'anklet', 'cufflinks': 'cufflinks', 'tie_bar': 'tie bar'}
+ACROSS = ('what do I settle first for this {} from a photo', 'what should the eye see first on this {}',
+          'how long and how wide is this {}', 'what is refused on a {}')
+
+
+def of_other_kinds(fact, kind: str) -> bool:
+    """A decided row that is for kinds of piece only, and not for this one."""
+    if not fact.where.startswith(know.DECISIONS):
+        return False
+    row = next(row for _, row in know.decisions().values() if row['question'] == fact.title)
+    roots = {name.split('.')[0] for name in row['for']}
+    return roots <= set(NAMES) and kind not in roots
+
+
+def test_a_row_for_one_kind_never_stands_before_the_page_for_the_kind_asked():
+    wrong = []
+    for kind, word in NAMES.items():
+        for shape in ACROSS:
+            question = shape.format(word)
+            others = [of_other_kinds(f, kind) for f in know.ask(question)]
+            if others != sorted(others):                     # every other kind's row stands behind everything else
+                wrong.append(question)
+    assert not wrong, wrong
+
+
+def test_a_row_is_still_found_by_its_own_kind_and_by_a_question_that_names_none():
+    def found(question):
+        return [f.title for f in know.ask(question)][:3]
+    tie = know.decisions()['tie_bar_first'][1]['question']
+    assert tie in found('what do I settle first for a tie bar from a photo'), found('what do I settle first for a tie bar from a photo')
+    assert tie in found('what is settled first for a tie clip ordered from a photo')
+    assert any('jump ring' in t.lower() for t in found('what wire and inside size for a jump ring')), 'a jump ring is no ring'
+
+
 if __name__ == '__main__':
-    test_a_sentence_from_a_photo_reaches_the_design_page()
-    print('test_a_sentence_from_a_photo_reaches_the_design_page ok')
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            test()
+            print(name, 'ok')

@@ -258,18 +258,25 @@ def _clauses(lines: list[str]) -> Iterator[str]:
             yield from re.split(r'[;:!?(),]|\.(?!\d)', line)
 
 
-def _said(tokens: list[str], phrase: list[str]) -> bool:
-    """Whether the phrase stands in the clause with no negation before it."""
-    for i in range(len(tokens) - len(phrase) + 1):
-        if tokens[i:i + len(phrase)] == phrase and not NEGATORS & set(tokens[:i]):
-            return True
-    return False
-
-
 def _elements(lines: list[str]) -> frozenset[str]:
-    clauses = [_tokens(c) for c in _clauses(lines)]
-    return frozenset(term for term, phrases in _phrases().items()
-                     if any(_said(c, p) for c in clauses for p in phrases))
+    """The terms whose phrase stands in some clause with no negation before it."""
+    return _elements_of(tuple(lines))
+
+
+@functools.lru_cache(maxsize=1024)      # every order reads every finished piece again, and their notes say the same
+def _elements_of(lines: tuple[str, ...]) -> frozenset[str]:
+    begins: dict[str, list] = {}                         # a phrase is looked for only where its first word stands
+    for term, phrases in _phrases().items():
+        for phrase in phrases:
+            begins.setdefault(phrase[0], []).append((term, phrase))
+    found: set[str] = set()
+    for clause in _clauses(list(lines)):
+        tokens = _tokens(clause)
+        for i, token in enumerate(tokens):
+            found.update(term for term, phrase in begins.get(token, ()) if tokens[i:i + len(phrase)] == phrase)
+            if token in NEGATORS:                        # nothing that begins after a negation counts
+                break
+    return frozenset(found)
 
 
 # ---- tools and skills -------------------------------------------------------------------------------------------------
@@ -377,7 +384,10 @@ def _judged(data: dict, folder: Path) -> str:
     if not (isinstance(judged, dict) and 'card' in judged):
         return 'not judged by the card'
     judging.check(judged, str(folder / 'sign_off.json'))
-    return 'same piece' if judged['same_piece'] else 'not the same piece'
+    if not judged['same_piece']:
+        return 'not the same piece'
+    now = judging.recount(judged)                     # a block of before the open-remark rule is read by today's
+    return 'not judged by the card' if now is None else 'same piece' if now else 'not the same piece'
 
 
 def _tied(data: dict) -> bool:

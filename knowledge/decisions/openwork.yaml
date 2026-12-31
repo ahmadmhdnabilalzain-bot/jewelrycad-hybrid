@@ -1,0 +1,273 @@
+# Openwork and scroll work, decisions in the order a designer takes them. Format: the header of settings.yaml.
+# The map: knowledge/coverage/map_openwork_scroll.yaml
+decisions:
+  openwork_kind:
+    question: Which technique made this openwork, and how do I tell from a photo?
+    when: 'which technique, which way to build it. '
+    for: &id001 [openwork, motif.scroll, motif.acanthus]
+    page: agent/skills/openwork.md
+    answer: 'Flat top, sharp inner walls and one height: sawn from plate. Round or ribbon section that keeps its width
+      while curling: bent stock. Fine twisted or flattened strands filling a heavier frame, with granules: filigree.
+      Lines that swell, taper and carry relief on top: modelled. Build it the way it was made'
+    grade: B
+    basis: agent/skills/openwork.md and filigree.md, our method; no code holds it
+    agrees: []
+    supersedes: []
+  openwork_band_rails:
+    question: How wide are the edge rails of an openwork hoop against its whole width W, and the field between them?
+    when: rims of pierced work; rail width and height; edges. border rail width.
+    for: [openwork, motif.scroll, motif.acanthus, gallery]
+    page: agent/skills/openwork.md
+    answer: Rail about 0.15 x W each side (1.35 on a 9 mm band), field about 0.6 x W, wall about 1.0 thick with the ornament
+      0.5 to 0.6 high; rail never under 0.8 to 1.0 on a ring that is worn. A light wire ring holds with rails 0.6 to
+      0.7
+    grade: A
+    basis: agent/pieces scrollband and sunflower notes (designer files measured); the 0.8 floor is bench practice and
+      judgement; no code holds it
+    agrees: []
+    supersedes: []
+  openwork_outer_frame:
+    question: How heavy is the outer frame of an openwork pendant or earring compared with the scrolls inside it?
+    when: border, rim, outline wire of a pierced or filigree piece
+    for: [openwork, motif.scroll, filigree]
+    page: agent/skills/openwork.md
+    answer: 'Frame about 1.5 to 2 times the inner wire: filigree frame 0.62 round infill 0.28; a solid rim 1.2 to 1.7;
+      a pierced plate keeps a rim of about one eighth of its short side. A relief frame as slim as 0.1 of the motif width
+      appears on a museum brooch'
+    grade: A
+    basis: agent/skills/filigree.md steps 2 and 4, openwork.md; Met 464094; no code holds it
+    agrees: []
+    supersedes: []
+  openwork_open_share:
+    question: How much of an openwork area is open and how much is metal?
+    when: open area percentage, share of holes, density of scrollwork, too solid or too airy. how open, how airy, negative
+      space, ratio of holes to metal in scrollwork.
+    for: *id001
+    page: agent/skills/openwork.md
+    answer: Open share 0.3 to 0.4 of the field in two designer openwork files; a scroll band can reach 0.6 (holes against
+      the field). Heavy baroque work 0.3, lace or filigree 0.5 to 0.7; measure the share on the photo and keep it within
+      0.05
+    grade: A
+    basis: agent/skills/openwork.md (two training files), scrollband NOTES; the lace range is judgement; no code holds
+      it
+    agrees: []
+    supersedes: []
+  openwork_lattice_pitch:
+    question: What pitch does a lattice or grid need for a wire width and a wanted open share?
+    when: spacing of crossing wires, mesh, trellis, net, honeycomb
+    for: [openwork, motif.scroll, motif.acanthus, gallery]
+    page: agent/skills/openwork.md
+    answer: 'Calculation for a square grid: open share s = (1 - w/p)^2, so pitch p = w / (1 - square root of s). With
+      w 0.6 and s 0.4: p = 0.6 / 0.368 = 1.6 mm, opening 1.0. Keep the opening p - w at least 0.4 (0.8 where investment
+      or polish must pass)'
+    grade: A
+    basis: calculation; opening floors from openwork_inner_walls and agent/skills/openwork.md; no code holds it
+    agrees: []
+    supersedes: []
+  openwork_max_opening:
+    question: How large may an opening in openwork be before it snags or looks empty, and how long may a bar run free?
+    when: snagging hair and cloth, unsupported span of a wire, when to add a tie. how big may the holes be; gaps catch
+      hair.
+    for: *id001
+    page: agent/skills/openwork.md
+    answer: A free run longer than about 6 bar widths gets a tie to the next form. On a ring keep openings under 2 to
+      3 across where hair and knit reach, and keep the outer surface level so no end stands up; measure on the model
+      and ask the customer about wear
+    grade: C
+    basis: own judgement (openwork.md states the 6-width tie as practice); measure
+    agrees: []
+    supersedes: []
+  scroll_wire_size:
+    question: How thick and how tall are the arms of a scroll?
+    when: scroll wire width and height, volute, curl section, ribbon scroll. thickness of scroll arms in an openwork
+      ring, pendant or earring; how thick the scrolls, curls, arabesque.
+    for: &id002 [openwork, motif.scroll]
+    page: agent/skills/openwork.md
+    answer: 'Designer scroll ring: 0.66 to 0.67 equivalent diameter and 1.2 to 1.5 tall (on edge, ribbon). Lace scroll
+      0.57 to 0.67, ribbon 0.71 to 0.79, statement loop about 1.07. Height 1.5 to 2 times the width reads as a ribbon
+      and is stiffer. Never under 0.5 (cast) and check the karat table for 21k and 22k'
+    grade: A
+    basis: agent/pieces rg230 measured on the designer file, agent/taxonomy openwork; Stuller 0.5 floor (karat_min_dimensions);
+      no code holds it
+    agrees: []
+    supersedes: []
+  scroll_taper:
+    question: How does a scroll taper from its root to the eye of the curl?
+    when: wire taper, thinning end, tail of a volute, swelling stem. how thin the scroll ends get.
+    for: [openwork, motif.scroll, motif.acanthus]
+    page: agent/skills/wires.md
+    answer: Root (where it joins the frame or the next scroll) is the widest, the tip 0.5 to 0.7 of the root, changing
+      evenly; never under 0.5 at the tip (0.6 in 22k). A scroll that ends in a ball keeps its width or thins to 0.6 and
+      then the ball; measure both ends on the photo and use the ratio
+    grade: C
+    basis: own judgement with the floors of the karat table; measure on the photo
+    agrees: []
+    supersedes: []
+  scroll_spiral:
+    question: How many turns does a curl make and what gap is between its coils?
+    when: spiral volute turns, coil spacing, curl eye. curl turns, space between coils.
+    for: *id002
+    page: agent/skills/wires.md
+    answer: One to one and three quarter turns at jewellery size. Gap between coils at least the wire width and never
+      under 0.3 to 0.4 (else it fills in casting); the radius shrinks by a steady factor each quarter turn (a logarithmic
+      curve reads better than equal steps). Count the turns on the photo and measure
+    grade: C
+    basis: own judgement; gap floor from openwork_inner_walls; measure
+    agrees: []
+    supersedes: []
+  ball_ends:
+    question: How big is a ball at the end of a scroll arm or a granule on openwork?
+    when: bead tips, spheres at the end of curls, granules. ball size at the end of a scroll; dots, pellets.
+    for: *id002
+    page: agent/skills/wires.md
+    answer: Ball diameter 1.25 to 1.35 times the wire (0.95 on a 0.72 to 0.8 wire); it sits on the end with the centre
+      on the wire line and is sunk at least 0.1 into its neighbour. Granules on filigree about 0.4 to 0.6, never under
+      0.4
+    grade: A
+    basis: agent/pieces rg230 and sunflower notes; agent/skills/filigree.md step 6; no code holds it
+    agrees: []
+    supersedes: []
+  scroll_touching:
+    question: Where two scrolls touch, how much must they merge?
+    when: contact points of curls, tangent wires, solder points, joining areas of openwork. scrolls join, meet, fuse;
+      overlap between curls.
+    for: *id001
+    page: agent/skills/openwork.md
+    answer: Merge them by at least 0.1 to 0.15 of depth so there is one solid (our ring overlaps 0.1 or more where curls
+      meet at the V), over a contact as long as about one wire width. Tie any free end closer than 0.4. Fillet the joint
+      0.10 to 0.15 on wires 0.6 to 0.9
+    grade: A
+    basis: agent/pieces rg230, agent/skills/wires.md; Stuller 0.15 overlap (rules_casting_design CD-044); no code holds
+      it
+    agrees: []
+    supersedes: []
+  openwork_thickness:
+    question: How heavy in section is an openwork plate, and how deep may it be against its bar width?
+    when: 'plate, section of sawn work, how deep. '
+    for: *id001
+    page: agent/skills/openwork.md
+    answer: 'Plate 0.5 to 1.0 (0.5 light earring and pendant, 1.0 for a hoop); depth no more than about 2.5 times the
+      bar width or the walls read as a box. Our lattice piece: sheet 0.50 (light 0.42), bars and windows not under 0.40;
+      an openwork key pendant: wall 0.48'
+    grade: A
+    basis: agent/pieces rg193 and neck10010, agent/skills/openwork.md; no code holds it
+    agrees: []
+    supersedes: []
+  openwork_layers:
+    question: How is a two-level openwork built, with an ornament raised above a lattice?
+    when: layered filigree, lifted flowers over a grid, depth levels, shadow gap
+    for: [openwork, motif.scroll, motif.acanthus, gallery]
+    page: agent/skills/openwork.md
+    answer: Lattice wire 0.25 to 0.3 (0.5 or more if moulded), ornament wire 0.4 to 0.6 lifted 0.5 to 1.0 above it on
+      short stems or on the rails; granules about 0.6; the lattice never at the same height as the ornament
+    grade: A
+    basis: agent/pieces sunflower notes (designer file); the moulded 0.5 floor is Stuller; no code holds it
+    agrees: []
+    supersedes: []
+  openwork_bevel:
+    question: Should the walls of the openings be bevelled, and how much is the top edge rounded?
+    when: chamfer inside piercing, undercut walls, soft edges, light inside openings. chamfer the edges of holes.
+    for: *id001
+    page: agent/skills/openwork.md
+    answer: Round the top edges 0.1 to 0.15 (less than a quarter of the bar), keep walls vertical or opened 5 to 10 degrees
+      to the back so light enters and a polishing thread passes; do not undercut towards the front; measure on the model
+      and ask the polisher
+    grade: C
+    basis: own judgement; measure
+    agrees: []
+    supersedes: []
+  openwork_milgrain:
+    question: What size of milgrain goes on an openwork or bezel edge?
+    when: millgrain beads on rails, beaded edge
+    for: *id001
+    page: agent/skills/openwork.md
+    answer: 'Bead diameter a little under the edge width: 0.3 to 0.4 beads on edges 0.4 to 0.6, 0.5 to 0.6 on a 1.2 edge
+      (tool No. 12 is called big for 1.2). On a cast-in beading keep beads 0.4 or more with 0.05 to 0.1 between; ask
+      the setter which tool and measure it'
+    grade: C
+    basis: own judgement; Orchid topic 35015 for the No. 12 remark; tool numbers from Otto Frei carry no mm; measure
+    agrees: []
+    supersedes: []
+  filigree_wire_gauges:
+    question: What wire sizes does hand filigree use for frame and filler?
+    when: filigree gauge frame and infill, twisted wire thickness, hand made filigree. filigree wire thickness in mm.
+    for: [filigree, openwork]
+    page: agent/skills/filigree.md
+    answer: 'Named filigree makers: frame 18 gauge (1.0) square with 26 gauge (0.4) twisted and milled filler; necklace
+      filler 26 ga, earrings 28 ga (0.32), bracelet frame 14 ga (1.6) with 24 ga (0.5) filler. Flat frame finished about
+      0.25 to 0.3 thick x 1.0 to 1.2 wide. A moulded imitation needs infill 0.5 or more'
+    grade: B
+    basis: Ganoksin article by Victoria Lansford, Orchid topics 62712 and 30717 (named makers); gauges converted by the
+      AWG table; no code holds it
+    agrees: []
+    supersedes: []
+  filigree_support:
+    question: How big may a filigree panel be before it needs a support, and how is it vented?
+    when: large filigree area, strength, drain holes under filigree domes
+    for: [filigree]
+    page: agent/skills/filigree.md
+    answer: 'Panels bend beyond about 8 to 10 across: add an inner rib of the frame section or a backing edge. Under
+      a dome leave openings of 0.8 or more for investment and two 2.0 vents in a resin print hollow'
+    grade: A
+    basis: agent/skills/filigree.md step 9 (vents); the 8 to 10 span is judgement; no code holds it
+    agrees: []
+    supersedes: []
+  openwork_backing:
+    question: Does openwork on a ring or pendant need a solid liner or back, and how is the back finished?
+    when: inner sleeve, comfort liner, back plate, rough back against skin
+    for: *id001
+    page: agent/skills/openwork.md
+    answer: A ring whose openwork reaches the finger gets a smooth inner sleeve 0.5 to 0.8 thick or rails that carry
+      the finger on solid metal, with openings small enough not to pinch skin (under 2). A pendant back is flat and deburred,
+      no points; ask the customer and measure comfort on a wax or print
+    grade: C
+    basis: own judgement; measure by trying on a print
+    agrees: []
+    supersedes: []
+  openwork_sizing_segment:
+    question: How is an openwork ring made so that it can still be resized?
+    when: solid segment at the bottom of a pierced or scroll ring, size adjustment. resize an openwork ring, sizing.
+    for: *id002
+    page: agent/skills/openwork.md
+    answer: Leave a plain solid segment 7 to 9 mm of arc at the bottom, 3.3 to 4.0 wide and 1.25 to 1.6 thick; the pattern
+      runs into it. Without it say the ring cannot be resized
+    grade: A
+    basis: agent/taxonomy openwork (designer files measured); no code holds it
+    agrees: []
+    supersedes: []
+  openwork_crush_strength:
+    question: Is an openwork ring or bangle strong enough not to be squeezed out of round?
+    when: strength of pierced bangle, crush, bending of scroll band. openwork bangle or ring bends; is it strong enough.
+    for: *id002
+    page: agent/skills/openwork.md
+    answer: Two continuous rails (0.8 to 1.0 wide and as thick as the wall) all the way round carry it, with a tie between
+      them at least every 2 to 3 mm of arc. A bangle needs a solid sleeve or rails 1.2 to 1.5; in 22k add a third to
+      every width; ask the caster and measure by squeezing a sample
+    grade: C
+    basis: own judgement; 22k factor from karat_min_dimensions; measure
+    agrees: []
+    supersedes: []
+  openwork_weight_light:
+    question: How much weight does lightening openwork save and where is it taken from?
+    when: light version of a pierced or scroll piece. lighter openwork, save gold, grams.
+    for: *id001
+    page: agent/skills/openwork.md
+    answer: 'Take it from hidden thickness, not from the face: our lattice piece sheet 0.50 to 0.42 and post 0.98 to
+      0.90 (1.47 g standard); a key pendant of openwork weighs about 4 g at 39 mm in 18k. Keep bars 0.40 or more in 18k
+      and 0.55 or more in 22k'
+    grade: A
+    basis: agent/pieces rg193 and neck10010 notes; 22k from the karat table; no code holds it
+    agrees: []
+    supersedes: []
+  openwork_finish:
+    question: How is openwork finished and in what order, so that thin parts are not rounded away?
+    when: polishing scrolls, thread polishing, tumbling, oxidised background. polish scrollwork, clean inside the holes.
+    for: *id001
+    page: agent/skills/openwork.md
+    answer: Tumble first (steel shot rounds 0.05 or so), polish the top by hand with a soft wheel, thread the openings,
+      antiquing last with the tops relieved. Leave 0.05 to 0.1 extra on widths below 0.6; ask the finisher and measure
+      after finishing
+    grade: C
+    basis: own judgement; measure
+    agrees: []
+    supersedes: []
