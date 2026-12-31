@@ -1,37 +1,35 @@
 {
  "links": {
   "bodies": 14,
-  "grams": 11.86,
+  "grams": 11.87,
   "smallest_gap_mm": 0.306
  },
  "clasp_box": {
   "bodies": 1,
-  "grams": 2.18,
+  "grams": 2.19,
   "smallest_gap_mm": null,
-  "faults": [
-   "casting: thickness: 5 walls under 0.12 mm, thinnest 0.016 mm: no casting resin prints them; 1 plate webs below 0.18 (min 0.114 mm), within the proven range of EE1 0.132; 2 small thin tips/rims (cosmetic); 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
-  ],
+  "faults": [],
   "checks": {
-   "thickness": "fail",
+   "thickness": "warn",
    "flow": "warn",
-   "print": "warn",
+   "print": "pass",
    "clearance": "pass",
    "weight": "pass"
   },
   "printers": {
-   "yes": [
-    "asiga_max_x27",
-    "dws_029mkiii_hr",
-    "solidscape_s300",
-    "mjp_2500w",
-    "flashforge_wj530"
-   ],
    "no": [
+    "asiga_max_x27",
     "asiga_pro4k",
     "formlabs_form4",
     "formlabs_form3",
+    "dws_029mkiii_hr",
     "asiga_max2_62",
     "b9_core_xl"
+   ],
+   "yes": [
+    "solidscape_s300",
+    "mjp_2500w",
+    "flashforge_wj530"
    ]
   },
   "casters": {
@@ -64,17 +62,17 @@
   "printers": {
    "yes": [
     "asiga_max_x27",
-    "asiga_pro4k",
     "formlabs_form4",
     "dws_029mkiii_hr",
     "solidscape_s300",
     "mjp_2500w",
     "asiga_max2_62",
-    "b9_core_xl",
     "flashforge_wj530"
    ],
    "no": [
-    "formlabs_form3"
+    "asiga_pro4k",
+    "formlabs_form3",
+    "b9_core_xl"
    ]
   },
   "casters": {
@@ -134,30 +132,26 @@
   }
  },
  "link_01": {
-  "faults": [
-   "casting: thickness: 1 walls under 0.12 mm, thinnest 0.023 mm: no casting resin prints them; 2 small thin tips/rims (cosmetic)"
-  ],
+  "faults": [],
   "checks": {
-   "thickness": "fail",
+   "thickness": "pass",
    "flow": "pass",
-   "print": "warn",
+   "print": "pass",
    "clearance": "pass",
    "weight": "pass"
   },
   "printers": {
    "yes": [
     "asiga_max_x27",
-    "dws_029mkiii_hr",
-    "solidscape_s300",
-    "mjp_2500w",
-    "flashforge_wj530"
-   ],
-   "no": [
     "asiga_pro4k",
     "formlabs_form4",
     "formlabs_form3",
+    "dws_029mkiii_hr",
+    "solidscape_s300",
+    "mjp_2500w",
     "asiga_max2_62",
-    "b9_core_xl"
+    "b9_core_xl",
+    "flashforge_wj530"
    ]
   },
   "casters": {
