@@ -2007,3 +2007,59 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: brc_scale_from_photo
+  matters: does not fit
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_cuff_gap
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_drape
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_weight_two_grades
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_inside_finish
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_id_and_charm
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_stamp
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_bench_order
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
