@@ -1,6 +1,8 @@
 {
  "about": "Seconds of each test file, GitHub run 52865843620 (4 cores). Not from GitHub: the files split for the shards (a busy session machine, two or three files side by side; the test_jeweller parts among them) and the two test_handed_over files (estimates). tools/ci_shards.py balances the CI jobs with them; tools/test_ci_shards.py refuses a test file without a number.",
  "seconds": {
+  "engine/bench/test_paper_skin.py": 20,
+  "engine/bench/test_claw_size.py": 25,
   "tools/test_shown_calls.py": 13,
   "engine/bench/test_plain_band.py": 133,
   "engine/bench/test_ripple.py": 436,
@@ -12,6 +14,7 @@
   "engine/bench/test_nothing_to_do.py": 5,
   "engine/bench/part_library/test_scallop.py": 55,
   "engine/bench/test_way_in.py": 4,
+  "engine/bench/test_chain_mend.py": 5,
   "engine/bench/test_corrections.py": 295,
   "engine/bench/test_shown_loss.py": 463,
   "tools/test_check_lighter.py": 5,
@@ -452,6 +455,7 @@
   "engine/test_bead_floors.py": 3,
   "engine/test_declared_wall.py": 5,
   "engine/test_planted_faults.py": 4,
+  "engine/bench/test_thin_taper.py": 13,
   "engine/test_thin_patch.py": 50,
   "tools/test_knowledge_maps.py": 7,
   "engine/cad/test_v_claw.py": 236,
