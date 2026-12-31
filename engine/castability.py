@@ -997,6 +997,7 @@ def _shank_grade(t):
 # casting_rules.csv cast.wall.abs_min (cook_claw the same): the thinnest a casting service takes. The designer files go
 # down to 0.18 mm, so this is told, never failed (metals_casting/README.md: designer gauges win, flagged RISKY)
 SERVICE_WALL_MM = 0.5
+NECK_MM, NECK_AREA_MM2 = 0.45, 0.15     # neck_patches
 
 
 TIP_LONG_MM = 1.0             # a thin place shorter than this is told as a tip (ours)
@@ -1031,10 +1032,48 @@ def patch_place(F, sel, t: float) -> np.ndarray:
     return P[np.argmin(((P - middle) ** 2).sum(1))]
 
 
-def risky_walls(F, g) -> list[str]:
+def neck_patches(F, g, across, thr=NECK_MM, min_area=NECK_AREA_MM2):
+    """[(samples, mm)]: places where two near-parallel faces stand under `thr` apart and together cover `min_area`.
+    across: `through` of every sample. thin_patches misses a short neck twice over: it has under MIN_PATCH_AREA on each
+    side, and the thickness field reads the mass next door through it (met446732's end bar: 0.72 read, 0.35 across).
+    So the straight distance is read, and a side is counted with the side behind it. `through` takes only faces within
+    26 degrees of parallel (a waisted neck's are 17 out; a knife edge or a pointed tip is further).
+    thr and min_area are our judgement, no source. met446732's end bar: .336 mm on .245 mm2 and .377 on .176, both
+    sides together. At .5 and .15 it would bring a hundred of that piece's net bars, drawn at .47 to .50, with it."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    P, N = F['P'], F['N']
+    idx = np.flatnonzero((across < thr) & (across >= SEAM_MM))
+    if not len(idx):
+        return []
+    behind = F['tree'].query(P[idx] - N[idx] * across[idx][:, None], workers=-1)[1]
+    low = np.zeros(len(P), bool)
+    low[idx] = True
+    low[behind] = True
+    side, n = _components(g, low)
+    if not n:
+        return []
+    joined = coo_matrix((np.ones(len(idx)), (side[idx], side[behind])), shape=(n, n))
+    of = connected_components(joined, directed=False)[1]
+    lab = np.full(len(P), -1)
+    lab[low] = of[side[low]]
+    area = np.bincount(lab[low], weights=F['A'][low])
+    out = []
+    for c in np.flatnonzero(area >= min_area):
+        sel = np.flatnonzero(lab == c)
+        out.append((sel, float(np.median(across[sel][np.isfinite(across[sel])]))))
+    return out
+
+
+def risky_walls(F, g, across=None) -> list[str]:
     """The places under the thinnest wall a casting service takes: how many and the thinnest, then each kind with its
     places, blades first, thinnest first."""
     patches = thin_patches(F, g, np.full(len(F['T']), SERVICE_WALL_MM))
+    if across is not None:          # the necks the thickness field does not show
+        seen = np.zeros(len(F['T']), bool)
+        for sel, _ in patches:
+            seen[sel] = True
+        patches += [(sel, mm) for sel, mm in neck_patches(F, g, across) if seen[sel].mean() < 0.2]
     if not patches:
         return []
     said = [f'RISKY: {len(patches)} patches under the {SERVICE_WALL_MM} mm a casting service takes '
@@ -1285,7 +1324,7 @@ def _wall_deg():
     return float(np.degrees(np.arctan(WALL_SLOPE)))
 
 
-def _face_patches(bodies, F, limit, min_area, bands):
+def _face_patches(bodies, F, limit, min_area, bands, across=None):
     """For each (from_deg, to_deg) of `bands`, the patches under `limit` whose face and the face behind meet at that
     angle (25 degrees at most: `through`), read off the two faces themselves: {idx: the samples of F there, at, mm:
     typical thickness, deg: typical angle, long: longest extent}. The area is measured on samples of its own,
@@ -1296,7 +1335,7 @@ def _face_patches(bodies, F, limit, min_area, bands):
     from scipy.sparse.csgraph import connected_components
     from scipy.spatial import cKDTree
     nothing = [[] for _ in bands]
-    near = np.flatnonzero(through(bodies, F, limit + 0.05) < limit + 0.05)
+    near = np.flatnonzero((through(bodies, F, limit + 0.05) if across is None else across) < limit + 0.05)
     if not len(near):
         return nothing
     parts, total = [], 0.0
@@ -1351,7 +1390,7 @@ def thin_walls(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2):
     return walls_and_tapers(bodies, F, limit, min_area)[0]
 
 
-def walls_and_tapers(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2):
+def walls_and_tapers(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2, across=None):
     """(walls, tapers), read in one pass over one field.
     walls: [(samples of F, mm)]. Two readings, and either refuses: the thickness holding still over F's own samples
     (`_even_walls`: reaches blades that taper up to about 15 degrees, but hangs on where the samples fell), and the two
@@ -1359,9 +1398,9 @@ def walls_and_tapers(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2):
     tapers: [{at, mm, deg, long}], thinnest first: edges tapering between a wall's angle and TAPER_DEG that run under
     `limit` for more than TAPER_LONG_MM and are no wall. Told, never refused. `limit` for a taper and TAPER_DEG are our
     judgement, no source (knowledge/open_questions.yaml: the thinnest tapered edge that fills)."""
-    walls = _even_walls(bodies, F, limit, min_area)
+    walls = _even_walls(bodies, F, limit, min_area, across)
     seen = set(np.concatenate([sel for sel, _ in walls]).tolist()) if walls else set()
-    flat, sloped = _face_patches(bodies, F, limit, min_area, [(0.0, _wall_deg()), (_wall_deg(), TAPER_DEG)])
+    flat, sloped = _face_patches(bodies, F, limit, min_area, [(0.0, _wall_deg()), (_wall_deg(), TAPER_DEG)], across)
     walls = walls + [(p['idx'], p['mm']) for p in flat if seen.isdisjoint(p['idx'].tolist())]
     refused = set(np.concatenate([sel for sel, _ in walls]).tolist()) if walls else set()
     tapers = [{'at': [round(float(v), 3) for v in p['at']], 'mm': p['mm'], 'deg': p['deg'], 'long': p['long']}
@@ -2148,7 +2187,8 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     cls, prongs, shank = classify_regions(F, g, ring)
     F['cls'] = cls
     F['cells'] = cell_graph(F, g)
-    walls, tapers = walls_and_tapers(bodies, F)
+    across = through(bodies, F, SERVICE_WALL_MM)    # read once: the walls and, further out, the necks
+    walls, tapers = walls_and_tapers(bodies, F, across=across)
     thick = check_thickness(F, g, cls, prongs, shank, walls, designer_file)
     if kind == 'ring' and ring is None:
         thick['verdict'] = _verdict(thick['verdict'], 'warn')
@@ -2163,7 +2203,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     rep['samples'] = int(len(F['T']))
     rep['checks'] = {k: {kk: vv for kk, vv in v.items() if not kk.startswith('_')} for k, v in checks.items()}
     rep['verdict'] = _verdict(*(v['verdict'] for v in checks.values()))
-    rep['risky'] = risky_walls(F, g) + narrow_gaps(F, U)
+    rep['risky'] = risky_walls(F, g, across) + narrow_gaps(F, U)
     rep['thin_tapers'] = tapers
     # the extreme value of every graded feature, independent of the floors: analysis/castability/proven_floors.py
     # turns the designer files' extremes into PROVEN
