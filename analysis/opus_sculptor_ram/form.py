@@ -276,6 +276,11 @@ def calm(c):
         c.iron(at(c, 'R', [px])[0][0], r, blur)
     c.iron(at(c, 'F', [(1117, 878)])[0][0], .9, .3)          # the end of the right bowl's inner edge
     c.weld(at(c, 'F', [(1105, 697)])[0][0], (3., 1.1, 1.6), 1.3, .7)           # the lumps in the gap over the right ear: filled between, not worn down, the web is thin
+    c.f = -c.f                                               # the right lid's front corner hung free over the socket, a hook .27 mm thick: worn back to where a ball of .45 fits into the gold
+    c.weld((6.5, -1.3, 3.05), (1., .9, 1.), .45, .4)
+    c.f = -c.f
+    c.iron((6.3, -1.1, 3.), .9, .12)
+    c.weld((5.85, -1.95, 3.05), (.6, .65, .7), .3, .4)       # and the slit behind the ball's front edge, too narrow for the investment, is closed
 
 
 
