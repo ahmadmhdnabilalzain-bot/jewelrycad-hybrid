@@ -20,6 +20,8 @@ from scipy import sparse
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
+import rays
+
 SPACING_MM = 0.06         # one surface sample per SPACING_MM^2
 MAX_SAMPLES = 400_000
 DELIVERED_R_MM = 0.12     # normals of the delivered surface are averaged over this: facets and grain vanish
@@ -39,6 +41,8 @@ SEAT_SIDE_MM = 0.9        # a seat's exact metal stands at most this far outside
 SEAT_ABOVE_MM = 1.5       # ... this far above the girdle centre (prong tips) ...
 SEAT_BELOW_MM = 3.0       # ... and this far below it (culet, footing)
 BAD_MM2 = 0.40             # the bar on the patches' area together (module docstring)
+LOST_MM = 1.0              # sketch surface this far OUTSIDE the delivered body is a part of it that is gone ...
+LOST_MM2 = 2.0             # ... and more than this of it is refused (a 1 mm wire 1 mm long is 3 mm2)
 
 
 def _sample(mesh: trimesh.Trimesh, radius: float, seed: int):
@@ -157,3 +161,17 @@ def check(mesh: trimesh.Trimesh, reference: trimesh.Trimesh | None, stones=(), p
                               "where": found["worst"][0]["at"], "value": found["bad_mm2"], "bar": BAD_MM2,
                               "unit": " mm2"}]
     return {"pass": ok, "graded": True, **found, "failing": why, "rejects": rejects}
+
+
+def lost_mm2(mesh: trimesh.Trimesh, reference: trimesh.Trimesh) -> float:
+    """mm2 of the sketch that the delivered body no longer reaches: `check` asks only for surface the sketch does not
+    have, so a body with a whole arm gone passed it. Faces a sketch carries inside the body count for nothing."""
+    near, _ = trimesh.sample.sample_surface(mesh, int(min(mesh.area / SPACING_MM ** 2, MAX_SAMPLES)), seed=1)
+    points, _ = trimesh.sample.sample_surface(reference, int(min(reference.area / SPACING_MM ** 2, MAX_SAMPLES)), seed=2)
+    far = points[cKDTree(near).query(points, distance_upper_bound=LOST_MM, workers=-1)[0] > LOST_MM]
+    if not len(far):
+        return 0.0
+    up = np.tile((0.0, 0.0, 1.0), (len(far), 1))
+    hit, normal = rays.first_hit(mesh, far, up)
+    outside = ~(np.isfinite(hit) & (normal[:, 2] > 0))     # from inside a closed body the first wall is met from behind
+    return float(outside.sum() * reference.area / len(points))
