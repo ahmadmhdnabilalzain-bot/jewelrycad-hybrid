@@ -554,6 +554,8 @@ CLASP_R, CLASP_HALF = 1.9, 5.2        # mm, the tube's radius and half length
 CLASP_HOLE, CLASP_PIN = .65, .54       # mm, radii
 CLASP_LOW = .5                         # mm the tube's middle lies off the hoop's, to view 1's side: in view 2, from the other side, its
                                        # mouth ends level with the heads at z = -4.7, and the pin's ball shows under them at 6.9
+REMARKS = ('FOR THE CUSTOMER: the heads will turn under a loose wrist; order the inside size close.',        # printed on the spec sheet
+           'Cast the two halves apart; rivet the hinge pin, then put the clasp pin in and screw its ball on.')
 BUTTON = (1.4, 2.5)                   # radius and depth of the recess that the pin's button lies in
 STRAP = 2.9                            # mm, half width of the straps that root the knuckles: the muzzles cover them
 APART_CLASP = .35                      # mm between the knuckles, and between a knuckle and the other head
@@ -770,7 +772,7 @@ def build(photo: Path, light: bool = False) -> Piece:
     metal = trimesh.util.concatenate([repair.from_manifold(m.simplify(CRUMB)) for _, m in held.parts])
     pins = tuple((name, repair.from_manifold(m)) for name, m in held.hardware)
     order = checklist.Order('bracelet', '18k', 'yellow', bodies=2, design='met446732', bangle=True, length_mm=INSIDE_MM)
-    return Piece(metal, [], order, view_1(), [], pins, held)
+    return Piece(metal, [], order, view_1(), [], pins, held, remarks=REMARKS)
 
 
 def main(photo: str, out: str) -> int:

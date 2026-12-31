@@ -74,6 +74,10 @@ def castings() -> list[tuple[str, m3d.Manifold]]:
     return out
 
 
+REMARKS = ('Cast the four parts apart: two halves and two pins.',                                             # printed on the spec sheet
+           'TO OPEN: turn the front pin a quarter turn and draw it out, then swing the halves apart. The rear pin comes out after half a turn.')
+
+
 def build(photo: Path, light: bool = False) -> Piece:
     """light: the same piece with thinner hidden walls (frame.LIGHT_WALL)."""
     own_photo(photo, '3811x3049:00000000000000000038041c080613'
@@ -85,7 +89,7 @@ def build(photo: Path, light: bool = False) -> Piece:
     linked = model.Piece('bangle_hinged', parts, size, inner[0], links=LINKS)
     order = checklist.Order('bracelet', '18k', 'yellow', bodies=len(parts), design='met451447', bangle=True,
                             length_mm=INSIDE_MM)
-    return Piece(seats.manifold_to_trimesh(linked.metal()), [], order, photo_camera(), [], assembly=linked)
+    return Piece(seats.manifold_to_trimesh(linked.metal()), [], order, photo_camera(), [], assembly=linked, remarks=REMARKS)
 
 
 def free_meshes_early() -> None:

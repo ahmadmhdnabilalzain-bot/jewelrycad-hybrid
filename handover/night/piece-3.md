@@ -53,6 +53,6 @@
 | kada: the lead's three remarks: 11 blades, soft roundels, openings up to the split; photo.yaml | 21:42 | 22:21 |
 | armlet: quick_check of the standard clean (15 min, beside); rim ends and rear socket's blade | 21:42 | 22:18 |
 | kada: merge of the lead's tip, sign-off (22 min), pictures, proofs of both weights | 22:22 | 23:02 |
-| kada: heads anew from the unrolled photos (map, outlines, swelling, some 12 previews of 40 s) | 23:02 | 23:23 |
-| kada: clasp's room, mouth and ball, fins, proofs; sign-off (17 min) | 23:23 | 23:58 |
-| kada: pictures, thin places read one by one, drain and wear proofs, notes | 23:58 | 00:12 |
+| kada: heads anew from the unrolled photos (map, outlines, swelling, some 12 previews of 40 s) | 23:02 | about 23:23 |
+| kada: clasp's room, mouth and ball, fins, proofs; sign-off (17 min) | about 23:23 | 23:58 |
+| kada: pictures, thin places read one by one, drain and wear proofs, notes | 23:58 | 00:11 |
