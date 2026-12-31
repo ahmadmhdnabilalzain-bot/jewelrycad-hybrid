@@ -26,6 +26,21 @@ EXAMPLES = sorted((ROOT / 'agent/examples/readings').glob('*.yaml'))
 QUOTE = re.compile(r'^- \[(rule|recipe|research|lesson|tool)\] .+  \((?P<path>[^():]+):(?P<line>\d+)\)$')
 
 
+ROOM = 1500                                 # characters a case keeps free once all that may give way has
+FLOORS: list[tuple[int, str]] = []          # (that length, the title) of every brief this file renders
+
+
+def _record_floor(render):
+    def recorded(page):
+        text = render(page)
+        FLOORS.append((page.floor(), text.splitlines()[0]))
+        return text
+    return recorded
+
+
+brief_page.Page.render = _record_floor(brief_page.Page.render)
+
+
 def reading_of(**changed) -> dict:
     element = {'name': 'head.prong_4', 'count': 1, 'technique': 'plain', 'role': 'main', 'stones': 1}
     return {'kind': 'ring.solitaire', 'worn': 'on a finger', 'metal': '18k yellow', 'size': 'US 7',
@@ -459,6 +474,18 @@ def test_a_set_a_medal_and_an_amulet_case_bring_their_pages():
     amulet = page('necklace', 'style.arabian_amulet')
     assert 'agent/skills/styles_eastern.md' in amulet and 'danglers' in amulet
     assert 'Maghreb' in page('necklace', 'style.maghreb')
+
+
+def test_no_case_comes_near_the_limit():
+    """The early warning, last so that it sees every case above: must lines and pointers only grow, and at LIMIT the
+    brief is refused. Run alone it still renders the fullest case there was (four elements on a band)."""
+    _piece('ring.band', 'shank.pave', 'head.prong_4', 'motif.animal', 'motif.lettering', stones=40)
+    for path in EXAMPLES:
+        brief.brief(load(path))
+    near = sorted({(n, title) for n, title in FLOORS if n > brief_page.LIMIT - ROOM}, reverse=True)
+    assert not near, (f'within {ROOM} of {brief_page.LIMIT} characters with everything that may give way only pointed at: '
+                      f'{near[:5]}')
+    print(f'   fullest of {len(FLOORS)} briefs: {brief_page.LIMIT - max(FLOORS)[0]} characters free at the floor')
 
 
 # (piece, (kind, [(element, technique)]), tools its build.py imports and calls). The elements are what a reader would

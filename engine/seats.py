@@ -370,6 +370,16 @@ def seats_from_data(rows: list) -> list[tuple[tuple, np.ndarray]]:
     return out
 
 
+def as_one(man: m3d.Manifold) -> m3d.Manifold:
+    """man.as_original(), so that a simplify may collapse edges between the solids it was joined from, with the seat
+    record it would wipe out."""
+    record = read_seats(man)
+    man = man.as_original()
+    if record:
+        CARRIED[man.original_id()] = record
+    return man
+
+
 def join(bodies: list) -> trimesh.Trimesh:
     """(mesh, move) bodies side by side in one mesh, each moved by (x, y, z), their seat records moved with them:
     trimesh.util.concatenate alone drops the record. The geometry is exactly what concatenate gives."""
