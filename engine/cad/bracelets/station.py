@@ -31,7 +31,7 @@ import findings as F
 import joints as J
 import seats as S
 
-from . import ends, seat, sizing
+from . import ends, seat, sizing, taut
 from .model import BraceletError, Design, Gem, Piece
 
 GROUP = BR.STATION["group"]  # stones per rigid segment (GLBR-0020)
@@ -622,8 +622,12 @@ def _notes(design: Design, core: Core, how: str) -> list[str]:
 
 
 def build(design: Design) -> Piece:
-    """The closed bracelet of a station, charm or cluster design."""
-    target, how = sizing.flexible_length(design)
+    """The closed bracelet of a station, charm or cluster design, as long as ordered pulled straight (taut.ordered)."""
+    return taut.ordered(lambda closed: _build(design, closed), sizing.flexible_length(design)[0])
+
+
+def _build(design: Design, closed: float) -> Piece:
+    target, how = closed, sizing.flexible_length(design)[1]
     run = target - ends.closing_length(design.karat)
     core, tags = (_charms if design.kind == "charm" else _station)(design, run)
     return _closed(design, core, tags, run, target, _notes(design, core, how))
