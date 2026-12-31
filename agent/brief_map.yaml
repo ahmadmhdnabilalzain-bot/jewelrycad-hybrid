@@ -333,6 +333,10 @@ parts:
     stones: true
     skills: [agent/skills/stones.md]
     tools: ['engine/cad/row_head.py', 'engine/cad/eternity.py#build']
+  - match: [pave.bead_set]            # a carved field in a cup, a disc or a ribbon; tested with stones of 0.9 to 1.6 mm, 18k and 21k
+    stage: 3
+    stones: true
+    tools: ['engine/bench/part_library/scallop.py#carve']
   - match: [pave.bead_set, shank.pave, head.dome_pave, head.bar]
     stage: 3
     stones: true

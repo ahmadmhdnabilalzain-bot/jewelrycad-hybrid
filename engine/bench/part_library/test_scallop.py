@@ -1,4 +1,5 @@
-"""The carved field round small stones: a disc of seven, a curved S-row of six on a finger, a straight row.
+"""The carved field round small stones: a disc of seven (18k and 21k), a curved S-row of six on a finger, straight rows of
+1.2 and 1.6 mm.
 
     PYTHONPATH=engine .venv/bin/python engine/bench/part_library/test_scallop.py
 """
@@ -57,8 +58,8 @@ def disc():
     return trace.Flat(0.0), stones, beads, 2.05 * np.stack([np.cos(q), np.sin(q)], 1), 'lip'
 
 
-def ribbon(line, sizes, chart, half: float):
-    stones = row(line, sizes)
+def ribbon(line, sizes, chart, half: float, gap: float = 0.05):
+    stones = row(line, sizes, gap)
     edge = shapely.LineString(line).buffer(half, 32)
     return chart, stones, seam_beads(stones, 0.45), np.array(edge.exterior.coords)[:-1], 'free'
 
@@ -72,14 +73,26 @@ def straight():
     return ribbon(np.array([(-3.6, 0.0), (3.6, 0.0)]), [1.2] * 6, trace.Flat(0.0), 1.0)
 
 
-CASES = {'disc': disc, 's_row': s_row, 'straight': straight}
+def disc_21k():
+    """The same disc in soft 21k: its inner beads are 0.50 mm too, and stand further out."""
+    chart, stones, beads, border, edge = disc()
+    b = 0.3 + np.arange(6) * np.pi / 3 + np.pi / 6
+    return chart, stones, [(0.75 * np.cos(q), 0.75 * np.sin(q), 0.50) for q in b] + beads[6:], border, edge
+
+
+def straight_large():
+    return ribbon(np.array([(-4.0, 0.0), (4.0, 0.0)]), [1.6] * 5, trace.Flat(0.0), 1.2, gap=0.1)
+
+
+CASES = {'disc': disc, 'disc_21k': disc_21k, 's_row': s_row, 'straight': straight, 'straight_large': straight_large}
+KARAT = {'disc_21k': 21}
 
 
 @functools.lru_cache(None)
 def built(name: str):
     """(metal, stones, field) of a case: a plate with the field's outline, carved, seats cut, beads up."""
     chart, stones, beads, border, edge = CASES[name]()
-    field = scallop.carve(chart, stones, beads, border, karat=18, under=-BODY, edge=edge)
+    field = scallop.carve(chart, stones, beads, border, karat=KARAT.get(name, 18), under=-BODY, edge=edge)
     frames = [seats.frame_at(chart.place(s, v), chart.normal(s, v)) for s, v, _ in stones]
     sets = [seats.seat_only(float(d), f, BODY + 0.3, cone_half_angle_deg=47.0) for (_, _, d), f in zip(stones, frames)]
     sets[0].retainers += [seats.place(seats.cq_to_manifold(seats.bead_pin(d, 0.42), *seats.bead_tess(d)),
@@ -108,7 +121,7 @@ def test_each_field_is_one_castable_body():
     for name in CASES:
         metal, _, _ = built(name)
         assert metal.is_watertight and len(metal.split()) == 1, name
-        rep, _ = castability.analyse(metal.triangles, kind='pendant', karat=18, scale=1.0)
+        rep, _ = castability.analyse(metal.triangles, kind='pendant', karat=KARAT.get(name, 18), scale=1.0)
         bad = {k: v for k, v in rep['checks'].items() if v['verdict'] == 'fail'}
         assert not bad, (name, bad)
 
@@ -116,7 +129,7 @@ def test_each_field_is_one_castable_body():
 def test_a_setter_can_put_every_stone_in():
     for name in CASES:
         metal, gems, _ = built(name)
-        got = stone_plan.plan(metal, stone_plan.marked(gems, 'cz', False), 'cz', 18, 'yellow', False)
+        got = stone_plan.plan(metal, stone_plan.marked(gems, 'cz', False), 'cz', KARAT.get(name, 18), 'yellow', False)
         assert not got['problems'], (name, got['problems'][:2])
 
 
@@ -130,7 +143,7 @@ def test_the_floor_is_sunk_the_rims_stand_and_every_bead_has_its_arm():
             if to != 'border':
                 continue
             near = np.array(area.exterior.interpolate(area.exterior.project(shapely.Point(a))).coords[0])
-            assert width >= seats.bead_floor(1.0, 18) and length < 1.2, (name, i, width, length)
+            assert width >= seats.bead_floor(1.0, KARAT.get(name, 18)) and length < 1.2, (name, i, width, length)
             mid = heights(chart, metal, [a + (near - a) * 0.6])[0]
             assert mid > field.floor + 0.12, (name, i, 'no arm', mid, field.floor)
         rim = []                                                # beside every stone, away from beads, over the girdle's height
@@ -142,6 +155,25 @@ def test_the_floor_is_sunk_the_rims_stand_and_every_bead_has_its_arm():
             if any(keep):
                 rim.append((heights(chart, metal, p[keep]) - seats.girdle_height(float(d))).min())
         assert min(rim) > -0.02, (name, 'a rim lies under its girdle', rim)
+
+
+def test_a_web_between_two_stones_lies_where_carve_says():
+    for name in CASES:
+        chart, stones, _, _, _ = CASES[name]()
+        metal, _, _ = built(name)
+        stones = np.asarray(stones, float)
+        least = min(seats.girdle_height(float(d)) for d in stones[:, 2])
+        seen = 0
+        for i, j in ((i, j) for i in range(len(stones)) for j in range(i)):
+            way = stones[j, :2] - stones[i, :2]
+            gap = np.hypot(*way) - (stones[i, 2] + stones[j, 2]) / 2
+            if gap > scallop.WEB:
+                continue
+            middle = stones[i, :2] + way / np.hypot(*way) * (stones[i, 2] + gap) / 2
+            under = least - heights(chart, metal, [middle])[0]
+            assert abs(under - (scallop.WEB - gap) / 2) < 0.006, (name, i, j, gap, under)
+            seen += 1
+        assert seen, name
 
 
 def test_the_beads_keep_a_core_when_the_seats_are_cut():
@@ -162,6 +194,27 @@ def test_a_free_edge_runs_smooth_past_the_arms():
         assert np.ptp(h) < 0.02, (side, h.round(3))
 
 
+def test_a_slope_makes_one_smooth_field_with_a_ditch():
+    chart, stones, beads, border, edge = disc()
+    far = float(np.hypot(*np.asarray(border)[0]))
+    top, low = 0.25, seats.girdle_height(1.0) - scallop.SUNK
+
+    def slope(p):
+        u = np.clip((np.hypot(p[:, 0], p[:, 1]) - (far - 0.36)) / 0.36, 0, 1)
+        return low + (top - low) * u * u * (3 - 2 * u)
+    field = scallop.carve(chart, stones, beads, border, karat=18, under=-BODY, edge=edge, lip=top, slope=slope)
+    metal = seats.manifold_to_trimesh(solids.only_body(field.add, 'slope'))
+    assert metal.is_watertight
+    reach = max(np.hypot(s, v) + d / 2 for s, v, d in stones)
+    q = np.linspace(0, 2 * np.pi, 720, endpoint=False)
+    for r in np.arange(reach + 0.04, far - 0.02, 0.05):            # once round, half a degree a step: no cut, no step, no tooth
+        h = heights(chart, metal, r * np.stack([np.cos(q), np.sin(q)], 1))
+        turn = np.abs(np.roll(h, 1) + np.roll(h, -1) - 2 * h)
+        assert turn.max() < 0.004, (r, turn.max())
+    edge_line = heights(chart, metal, (far - 0.01) * np.stack([np.cos(q), np.sin(q)], 1))
+    assert np.ptp(edge_line) < 0.01 and abs(edge_line.mean() - top) < 0.01, 'the rim keeps its height all round'
+
+
 def refused(words: str, case: str, **kw):
     chart, stones, beads, border, edge = CASES[case]()
     change = {'chart': chart, 'stones': stones, 'beads': beads, 'border': border, 'karat': 18, 'under': -BODY, 'edge': edge} | kw
@@ -174,6 +227,7 @@ def refused(words: str, case: str, **kw):
 
 
 def test_planted_faults_are_refused():
+    refused('a slope belongs', 'straight', slope=lambda p: p[:, 0] * 0)
     refused('under the sunk floor', 'disc', under=-0.45)                    # the floor would be a skin
     refused('an arm of 0.2 mm', 's_row', arm=0.2)
     refused('an arm of 0.45 mm', 's_row', karat=21)                        # 21k wants 0.50
