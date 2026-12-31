@@ -30,26 +30,6 @@ def test_a_finely_cut_plate_is_measured_in_bounded_memory():
     assert peak < MOST_MB, f'{peak:.0f} MB for {len(P)} samples'
 
 
-def test_long_slivers_are_cut_finely_without_millions_of_triangles():
-    """A comb's side walls are triangles as long as the piece: cut in four each time, one made 260 000."""
-    bar = trimesh.creation.box((200.0, 0.5, 0.5))
-    tracemalloc.start()
-    fine = castability.fine_faces(bar)
-    peak = tracemalloc.get_traced_memory()[1] / 2**20
-    tracemalloc.stop()
-    assert fine.edges_unique_length.max() <= castability.SAMPLE_FACE_MM + 1e-9
-    assert abs(fine.area - bar.area) < 1e-6 * bar.area, (fine.area, bar.area)
-    assert len(fine.faces) < 1_000_000 and peak < MOST_MB, (len(fine.faces), f'{peak:.0f} MB')
-
-
-def test_a_mesh_within_the_budget_is_cut_as_it_always_was():
-    plate = trimesh.creation.box((5.0, 3.0, 1.0))
-    was = plate.subdivide_to_size(castability.SAMPLE_FACE_MM, max_iter=20)
-    assert np.array_equal(castability.fine_faces(plate).triangles, was.triangles)
-
-
 if __name__ == '__main__':
-    for name, test in list(globals().items()):
-        if name.startswith('test_'):
-            test()
-            print('PASS', name)
+    test_a_finely_cut_plate_is_measured_in_bounded_memory()
+    print('PASS test_a_finely_cut_plate_is_measured_in_bounded_memory')

@@ -472,30 +472,6 @@ def _sample_mesh(m, face_spacing, rng):
     return pts, m.face_normals[f], face_spacing[f]
 
 
-FINE_FACES = 4_000_000      # the most triangles the four-way cut is let make of one body (about 1.5 GB)
-
-
-def fine_faces(mesh):
-    """The mesh with no edge over SAMPLE_FACE_MM. Each long triangle is cut in four, which for a long sliver (a comb
-    tooth's side) makes hundreds of thousands: a mesh that would pass FINE_FACES that way has each long triangle's longest
-    edge halved instead. Its pieces need not share edges, since they are only sampled and struck by rays."""
-    import trimesh
-    longest = np.linalg.norm(mesh.triangles - np.roll(mesh.triangles, 1, axis=1), axis=2).max(1)
-    if (4.0 ** np.ceil(np.log2(np.maximum(longest / SAMPLE_FACE_MM, 1.0)))).sum() <= FINE_FACES:
-        return mesh.subdivide_to_size(SAMPLE_FACE_MM, max_iter=20)
-    todo, done = np.asarray(mesh.triangles, np.float64), []
-    while len(todo):
-        edge = np.linalg.norm(todo - np.roll(todo, -1, axis=1), axis=2)      # edge i: corner i to corner i + 1
-        long = edge.max(1) > SAMPLE_FACE_MM
-        done.append(todo[~long])
-        todo, first = todo[long], edge[long].argmax(1)
-        a, b, c = (todo[np.arange(len(todo)), (first + i) % 3] for i in range(3))
-        mid = (a + b) / 2
-        todo = np.concatenate([np.stack([a, mid, c], 1), np.stack([mid, b, c], 1)])
-    tri = np.concatenate(done)
-    return trimesh.Trimesh(tri.reshape(-1, 3), np.arange(3 * len(tri)).reshape(-1, 3), process=False)
-
-
 def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.0, seed=0):
     """Two-pass adaptive sampling: a coarse pass finds where the piece is thin, the fine pass samples at
     spacing ≈ thickness / 7 (0.035-0.12 mm) so a 0.2 mm wire gets ~18 samples round its circumference.
@@ -517,7 +493,7 @@ def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.
     Tc = local_thickness(Pc, Cc, Rc, np.full(len(Pc), coarse), tc)
     P, N, L, S = [], [], [], []
     budget = []
-    meshes = [fine_faces(m) for m in meshes]
+    meshes = [m.subdivide_to_size(SAMPLE_FACE_MM, max_iter=20) for m in meshes]
     for m in meshes:
         _, j = tc.query(m.triangles_center, workers=-1)
         budget.append(np.clip(Tc[j] / 7, fine, max(0.12, coarse)))
@@ -1219,7 +1195,7 @@ def through(bodies, F, limit, cos=-0.9, chunk=50_000):
         idx = np.flatnonzero(L == b)
         if not len(idx):
             continue
-        m = fine_faces(_to_trimesh(body))
+        m = _to_trimesh(body).subdivide_to_size(SAMPLE_FACE_MM, max_iter=20)
         tri, fn = np.asarray(m.triangles), np.asarray(m.face_normals)
         del m
         centre = tri.mean(1)
