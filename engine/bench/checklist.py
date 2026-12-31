@@ -534,10 +534,10 @@ def count_failures(order: Order, stones) -> list[str]:
 
 
 def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_stones, findings, fills, as_set,
-               assembly, castings: tuple = (), late=None):
-    """(files, grams, the gate's report on the written files). late: export.deliver's."""
+               assembly, castings: tuple = (), late=None, named=()):
+    """(files, grams, the gate's report on the written files). late, named: export.deliver's."""
     files = export.deliver(out_dir, metal, list(stones), meta, findings=list(findings), inlays=finish.fill_table(fills),
-                           late=late)
+                           late=late, named=named)
     grams = round(abs(trimesh.load(files['stl']).volume) * weight.density(order.karat, order.colour) / 1000, 3)
     # None stones: the gate says they were not counted, and fails
     exp = expected(order, photo_stones, grams, loop_length(assembly, trimesh.load(files['stl'])),
@@ -670,7 +670,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         with tempfile.TemporaryDirectory() as tmp:
             for i, (name, part) in enumerate(plan_cut.parts if cut else ()):
                 path = Path(tmp) / f'{i}.stl'
-                export.export_stl(export.clean_for_stl(part)[0], path)
+                export.export_stl(export.clean_for_stl(part, named=[(name, *part.bounds)])[0], path)
                 mesh = trimesh.load(path)
                 thick = castability.analyse(mesh.triangles, kind=order.kind, karat=karat, scale=1.0)
                 out.append((name, mesh, thick[0], machines.table(mesh, order, thick[1])))
@@ -688,8 +688,10 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         who = [f'part {name}: {machines.said(table)}' for name, _, _, table in own_files()] if cut else [machines.said(made)]
         return [*who, *taper_lines(cast)]
 
+    named = ([(n, *np.reshape(m.bounding_box(), (2, 3))) for n, m in assembly.parts] if assembly is not None
+             else [(n, *m.bounds) for n, m in parts])         # for a refusal to say which part
     files, grams, gate = kept('files', (*given, parts),
-                              lambda: _delivered(*given, late=late),
+                              lambda: _delivered(*given, late=late, named=named),
                               wrote=lambda r: [v for v in r[0].values() if isinstance(v, (str, Path)) and Path(v).is_file()])
     # everything below is judged on the file the caster gets; the built mesh only warned the spec sheet (soft gold)
     sent = trimesh.load(files['stl'])                                 # read once, shared

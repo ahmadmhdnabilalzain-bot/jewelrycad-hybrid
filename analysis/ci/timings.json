@@ -213,6 +213,7 @@
   "engine/test_escalate.py": 59,
   "engine/test_escalate_envelope.py": 167,
   "engine/test_export.py": 5,
+  "engine/test_pinch_clusters.py": 10,
   "engine/test_face_features.py": 3,
   "engine/test_factory_notes.py": 24,
   "engine/test_field_report.py": 52,
