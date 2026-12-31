@@ -999,6 +999,7 @@ def _shank_grade(t):
 # down to 0.18 mm, so this is told, never failed (metals_casting/README.md: designer gauges win, flagged RISKY)
 SERVICE_WALL_MM = 0.5
 NECK_MM, NECK_AREA_MM2 = 0.45, 0.15     # neck_patches
+TRUE_WALL_MM, TRUE_WALL_DEG, TRUE_JOIN_MM, TRUE_FILM_MM = 0.25, 20.0, 0.15, 0.03     # true_walls
 
 
 TIP_LONG_MM = 1.0             # a thin place shorter than this is told as a tip (ours)
@@ -1583,6 +1584,39 @@ def without_paper(F, g, across):
     g = g[keep][:, keep]
     G['cells'] = cell_graph(G, g)
     return G, g
+
+
+def true_walls(F, across, facing, thr=TRUE_WALL_MM):
+    """[(area mm2, mm, samples)], largest first: metal under `thr` straight across between two faces within
+    TRUE_WALL_DEG of parallel; further out of parallel is a sharp edge. Under TRUE_FILM_MM is `paper_skins`' own.
+    Patches nearer than TRUE_JOIN_MM are one (both faces of a wall among them), and one under THIN_WALL_MM2 is a
+    crumb. The judges' wall rule; the figures are the lead's."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    idx = np.flatnonzero((across < thr) & (across >= TRUE_FILM_MM) & (facing <= -np.cos(np.radians(TRUE_WALL_DEG))))
+    if not len(idx):
+        return []
+    pairs = cKDTree(F['P'][idx]).query_pairs(TRUE_JOIN_MM, output_type='ndarray')
+    pairs = pairs[F['L'][idx[pairs[:, 0]]] == F['L'][idx[pairs[:, 1]]]]
+    joined = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(idx), len(idx)))
+    label = connected_components(joined, directed=False)[1]
+    area = np.bincount(label, weights=F['A'][idx])
+    order = np.argsort(label, kind='stable')
+    groups = np.split(idx[order], np.cumsum(np.bincount(label))[:-1])
+    return sorted(((float(area[c]), float(np.median(across[sel])), sel) for c, sel in enumerate(groups)
+                   if area[c] >= THIN_WALL_MM2), key=lambda w: -w[0])
+
+
+def true_wall_lines(F, across, facing) -> list[str]:
+    """One remark for the sheet: the three largest true walls under TRUE_WALL_MM, with their places. Refuses nothing."""
+    walls = true_walls(F, across, facing)
+    if not walls:
+        return []
+    said = ', '.join(f'{mm:.2f} mm over {area:.2f} mm2 of faces at {np.round(patch_place(F, sel, mm), 2).tolist()}'
+                     for area, mm, sel in walls[:3])
+    return [f'RISKY: walls under {TRUE_WALL_MM} mm, {len(walls)} place{"s" if len(walls) > 1 else ""} and '
+            f'{sum(w[0] for w in walls):.2f} mm2 of faces in all; the largest: {said}']
 
 
 def cell_graph(F, g, cell=0.3, offset=(0, 0, 0), turn=None):
@@ -2229,7 +2263,8 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     cls, prongs, shank = classify_regions(F, g, ring)
     F['cls'] = cls
     F['cells'] = cell_graph(F, g)
-    across = through(bodies, F, SERVICE_WALL_MM)    # read once: the walls and, further out, the necks
+    facing = np.zeros(len(F['T']))
+    across = through(bodies, F, SERVICE_WALL_MM, facing=facing)    # read once: the walls and, further out, the necks
     walls, tapers = walls_and_tapers(bodies, F, across=across)
     thick = check_thickness(F, g, cls, prongs, shank, walls, designer_file)
     if kind == 'ring' and ring is None:
@@ -2245,7 +2280,8 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     rep['samples'] = int(len(F['T']))
     rep['checks'] = {k: {kk: vv for kk, vv in v.items() if not kk.startswith('_')} for k, v in checks.items()}
     rep['verdict'] = _verdict(*(v['verdict'] for v in checks.values()))
-    rep['risky'] = risky_walls(F, g, across) + narrow_gaps(F, U) + paper_skins(bodies, F)
+    rep['risky'] = (risky_walls(F, g, across) + true_wall_lines(F, across, facing) + narrow_gaps(F, U)
+                    + paper_skins(bodies, F))
     rep['thin_tapers'] = tapers
     # the extreme value of every graded feature, independent of the floors: analysis/castability/proven_floors.py
     # turns the designer files' extremes into PROVEN
