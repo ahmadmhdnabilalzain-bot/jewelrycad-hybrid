@@ -1,0 +1,22 @@
+# Gulf, round 1. Self-judged by the writer of the rows: read as an upper bound.
+# question | verdict (fit/weak/missing) | row or page section
+density for a 22k set | fit | gulf_set_weight
+rose 21k possible? | fit | gulf_gold_colour
+model 916 on the clasp? | fit | gulf_fineness_mark
+pieces of a bridal set | fit | gulf_set_pieces
+split a 60 g budget between pieces | missing | added gulf_gram_split
+wall of a large hollow plaque | fit | gulf_light_big_work
+how choker units join | fit | gulf_unit_choker
+choker length | weak | gulf_unit_choker now names choker_by_neck
+long strand lengths | fit | gulf_drops_and_fringe
+model the coin? | fit | gulf_coins
+play in a coin frame | fit | gulf_coins
+how many bangles | fit | gulf_bangle_set
+width of one bangle | missing | added gulf_bangle_width
+slip-on or hinged | missing | added gulf_bangle_width
+weight of one large earring | missing | added gulf_earring_weight
+slack in the hand ornament | fit | gulf_hand_ornament
+head ornament size | fit | gulf_head_piece
+fixing the head piece to hair | fit | gulf_head_piece
+hollow granulated bead | fit | gulf_hollow_bead
+child's bangle opening | fit | gulf_child_gold

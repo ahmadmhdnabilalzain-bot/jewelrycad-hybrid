@@ -18,7 +18,7 @@ be cast in one is split (#128).
 
 - **Pieces.** rg154 (flower ring, 5618065a on claude/night-piece-2): three blind judges say same piece and luxury level in BOTH weights. The record
   still holds three small WEAK remarks open (border of the stone row, right claw's foot, hub's outline from below); its builder closes these only.
-  Same piece yes, luxury not yet: rg173, rg193, rg230 (two scrolls), glbr0031 (its safety bar has NO CATCH, found by a judge, not by our check),
+  Same piece yes, luxury not yet: rg173, rg193, rg230 (two scrolls), glbr0031 (its safety bar has a catch, hidden below, that bites only 0.077 mm: too little; no check of ours measures it yet),
   kada met446732, ram (cobra's ladder). Griffin: form stands. N6, N5: light versions being mended. **Fully finished pieces: 0.** Nothing cast yet.
 - **Merged since:** checks 1 and 2, pools A, B, C (casting map, reading page the agent opens first), light's fixtures, bracelet claws that open for the
   setter, and the findings tested again: of 143 marked fixed 129 held, 11 had broken (10 mended, CS-07 in part), 3 only partly fixed.
