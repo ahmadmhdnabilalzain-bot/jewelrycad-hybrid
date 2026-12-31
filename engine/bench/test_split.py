@@ -679,6 +679,22 @@ def test_a_body_with_two_axes_almost_alike_is_still_laid_on_its_copy():
         assert off <= split.SHAPE_MM, (turn, off)
 
 
+def test_a_line_the_engine_adds_is_not_the_builder_speaking_of_parts():
+    """The camera's own sentence has the word 'parts' in it (jeweller.likeness): only what the builder wrote counts."""
+    stock = 'camera fits; does not prove the size of single parts'
+    order = checklist.Order('pendant', length_mm=8.0, design='one')
+
+    def said(remarks, builders):
+        with tempfile.TemporaryDirectory() as out:
+            piece = bench_piece.Piece(_mesh(_box(5, 3, 8.0)), [], order, None, [], remarks=remarks, builder_remarks=builders)
+            rep = versions.standard(piece, out)
+        return [line for line in rep['failing'] if 'speaks of parts' in line]
+
+    assert said((stock,), ()) == []
+    assert said(('Cast it in two parts.', stock), ('Cast it in two parts.',))
+    assert said(('Cast it in two parts.',), None)                  # a piece that never says whose: all are the builder's
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

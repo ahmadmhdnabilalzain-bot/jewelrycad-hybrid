@@ -578,7 +578,7 @@ def _no_solid(metal: trimesh.Trimesh, order: Order, out_dir: Path, remarks, why:
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
              assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None,
              camera: Camera | None = None, words: tuple = (), elements=None, parts: tuple = (),
-             castings: tuple = ()) -> dict:
+             castings: tuple = (), builders: tuple | None = None) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO, [] for
     a piece with none (None: nobody counted, and the piece is not signed off). findings: bought parts in
     place, (name, trimesh): on their own layer of the 3DM, never in the STL. assembly: the separate bodies of a bracelet
@@ -597,7 +597,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     elements: the reading's; with them bench.standard's notes are added (never a failure)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    builders = tuple(remarks)      # as given: the sign-off adds its own below
+    builders = tuple(remarks if builders is None else builders)    # as the builder wrote them: the engine adds its own lines
     karat = int(order.karat.rstrip('k'))
     try:                            # first: a surface that is no solid stops the fit and the gate, by no named line
         seats.trimesh_to_manifold(metal)

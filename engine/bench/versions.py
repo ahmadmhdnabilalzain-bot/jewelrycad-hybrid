@@ -127,7 +127,7 @@ def _signed(piece: Piece, out_dir: Path, photo, elements=None, corrections: tupl
                              findings=piece.findings, assembly=_linked(piece.assembly, piece.metal) if cut else piece.assembly, fills=piece.fills,
                              plated=piece.plated, remarks=piece.remarks, as_set=piece.as_set, holes=holes,
                              camera=piece.camera, words=piece.words, elements=elements, parts=piece.parts,
-                             castings=piece.castings)
+                             castings=piece.castings, builders=piece.builder_remarks)
     rep['weight'] = weights(rep['grams'], stones_grams(piece.stones, piece.order.stone))
     if enamel := enamel_grams(piece.fills):                  # never cast, never in cast_g or total_g
         rep['weight'] |= {'enamel_g_estimate': enamel}

@@ -239,7 +239,8 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
                  [final_check.ReadStones(**s) for s in facts['photo_stones']], assembly=linked or None,
                  poses=tuple(np.array(p, float) for p in facts['poses']),
                  built=tuple((str(n), int(c)) for n, c in facts['built']), as_set=as_set,
-                 words=_words(facts['words']), castings=castings, remarks=tuple(str(r)[:500] for r in facts['remarks']), shut_mm=shut, **named)
+                 words=_words(facts['words']), castings=castings, remarks=(wrote := tuple(str(r)[:500] for r in facts['remarks'])), builder_remarks=wrote,
+                 shut_mm=shut, **named)
 
 
 def _camera(facts: dict, photo_size: tuple[int, int]) -> Camera:
