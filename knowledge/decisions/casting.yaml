@@ -103,7 +103,7 @@ decisions:
 
   cast_stones_in_place:
     question: "Can stones be cast in place, and what does the model need?"
-    when: "stone in wax, cast-in-place pave or channel"
+    when: "stone in wax, cast-in-place pave or channel, which stones survive burnout"
     for: [stones]
     page: 'knowledge/expert/metals_casting/casting_rules.csv'
     answer: "Only diamond, ruby, sapphire, garnet and synthetics, never emerald, opal or amethyst; burnout at most 630 C, flask 480-530; girdles must not touch; holes over and under each stone so investment holds it; cool in the flask 60 to 120 min, no quench. Ask the caster: many refuse"
@@ -356,11 +356,9 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: Filing and polishing take about 0.1-0.2 mm from the faces they touch. Add that on broad polished faces and
-      edges; a wall drawn 0.8 finishes near 0.6 to 0.7, one drawn 0.3 can finish at 0.1. Seats, bores and sizes a stone
-      or finger must fit are drawn true and said so; ask the caster
+    answer: "Designer gauges are final: add no stock to walls, claws or filigree. Finishing takes about 0.1 mm, up to 0.2, from the faces it touches; optional +0.1 on plain broad polished faces only, never on wire or filigree. A wall drawn 0.8 and buffed both sides can finish 0.6 to 0.7, so mind the floor. Seats, bores and fit sizes are drawn true and said so; ask the caster"
     grade: C
-    basis: Orchid 42291 (add 0.1-0.2), opened; i.materialise 0.1-0.15 as search summary; no code holds it
+    basis: "vs.finishing (measured designer files: final gauges) decides over the general advice to add 0.1-0.2 (Orchid 42291, opened; i.materialise, search summary); no code holds it"
     agrees: []
     supersedes: []
 
@@ -422,5 +420,192 @@ decisions:
       file's. Run sign_off and measure what it flags
     grade: C
     basis: the casting standard (agent/CHECKLIST.md), our own checks
+    agrees: []
+    supersedes: []
+
+  links_per_tree:
+    question: How many repeated links go on one casting tree and how are they kept alike?
+    when: casting a run of bracelet or necklace links
+    for: [bracelet, necklace, chain]
+    page: knowledge/decisions/casting.yaml
+    answer: One master, one mould, all links cast in one flask; the tree size goes by metal weight and flask; sprue every link at the same point; cast 2 or 3 spares; ask the caster for the tree size
+    grade: C
+    basis: our judgement; cast_tree_button gives the tree and button; ask the caster
+    agrees: []
+    supersedes: []
+
+  rhodium_white_gold:
+    question: Does white gold need rhodium plating, and what is the customer told?
+    when: white gold finish, a yellowish white gold, rhodium on 14k or 18k white
+    for: [every]
+    page: agent/skills/colour_and_finish.md
+    answer: 'By whiteness grade: a yellow-tinted white gold needs rhodium, a good palladium white need not, the middle grade is optional. Rhodium wears, sooner on rings and edges, and is redone at intervals; say so, and name the alloy. No rhodium bath with a stone that stands no bath'
+    grade: B
+    basis: Ganoksin, working white gold (whiteness index grades, opened); no code holds it
+    agrees: []
+    supersedes: []
+
+  casting_fins:
+    question: Why does a casting come out with fins or flashing, and what is changed?
+    when: thin fins of metal on a casting, investment cracks
+    for: [every]
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: 'Fins are metal in cracks of the investment: caster side (mix, set 2 hours or as the maker says before burnout, ramp slowly, do not overheat, do not over-force the pour). In the model: no knife edges or thin webs standing alone, radius inside corners 0.3 to 0.5 mm, keep thick and thin apart; ask the caster'
+    grade: C
+    basis: casting defect references read as search excerpts (investment cracking); model side is our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  lace_ring_sprues:
+    question: How many sprues does a lacy or filigree ring need and where?
+    when: spruing a thin open framework ring or pendant
+    for: [openwork, filigree]
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: 'One sprue will not feed a lace: several thin feeds at the heavier points round the piece (one caster used 19 on a palladium framework), never one bundle into the centre while the thin rails stay far. Uniform section helps more than sprues. The caster places them; ask'
+    grade: B
+    basis: Ganoksin, overcoming lightweight casting challenges (Teresa Frye) and sprue system design, opened; no code holds it
+    agrees: []
+    supersedes: []
+
+  render_to_piece_tolerance:
+    question: What difference between the approved render and the finished piece is the customer told about?
+    when: managing expectations from render to cast piece
+    for: [every]
+    page: agent/skills/finish_plan.md
+    answer: Sizes within about 0.1 to 0.3 mm (casting_size_tolerance), edges softer than on screen, finest lines shallower after polish, colour of metal and stones differ from a render, weight within 5 to 10 percent; write it on the order; ask the caster
+    grade: C
+    basis: casting_size_tolerance and polishing_allowance; our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  old_gold_reused:
+    question: Can the customer old gold be melted into the new casting?
+    when: customer supplies old jewellery to be recast
+    for: [every]
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: 'Better to trade it in for alloy of known grade: mixed old gold carries solder and unknown alloys that porosity and crack. If the caster accepts it, at most 50 percent of the charge, the rest new casting grain, same karat and colour, tested first; ask the caster'
+    grade: C
+    basis: the 50 percent is cast_tree_button (old metal share); the rest is our judgement, ask the caster
+    agrees: []
+    supersedes: []
+
+  two_tone_masking:
+    question: How is a two tone piece kept two tone when it is rhodium plated?
+    when: white and yellow parts on one piece and plating
+    for: [every]
+    page: agent/skills/assembly.md#Two-tone joints
+    answer: Cast the colours apart or give the border a step or groove 0.2 to 0.4 mm so the plater can mask; plate the white part before joining where possible; a flush seam shows a ragged edge; say both on the sheet
+    grade: B
+    basis: agent/skills/assembly.md two-tone joints (trade practice, grade C there for the number); no code holds it
+    agrees: []
+    supersedes: []
+
+  mens_finish_scratch:
+    question: Which finish hides scratches and fingerprints on a man piece?
+    when: choosing a finish for hard daily wear
+    for: [ring.signet.mens, every]
+    page: agent/skills/colour_and_finish.md
+    answer: Brushed or satin and hammered hide wear better than mirror polish; matte ground with polished edges reads sharp; matte comes back shiny where rubbed and can be redone; ask the customer and show samples
+    grade: C
+    basis: our judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  satin_next_to_polish:
+    question: How is a brushed or satin area kept separate from a polished edge?
+    when: two finishes side by side on one face
+    for: [every]
+    page: agent/skills/finish_plan.md
+    answer: Model a step or groove 0.2 to 0.3 between them so each tool reaches its own; polish the whole piece first, mask the polished edge, then brush or blast; ask the polisher; measure it on the model
+    grade: C
+    basis: light_and_stone.md (step 0.2 is the least that reads) and our judgement; ask the polisher
+    agrees: []
+    supersedes: []
+
+  blackened_recess_wear:
+    question: Can a blackened or oxidised recess survive daily wear, and on gold?
+    when: dark ground in recesses, antique look on silver or gold
+    for: [every]
+    page: agent/skills/colour_and_finish.md
+    answer: 'Silver: chemical darkening lasts in recesses 0.3 to 0.5 deep or more and wears off high points; gold does not oxidise: use black rhodium or ruthenium in the recess only (it wears); ask the plater and measure a sample'
+    grade: C
+    basis: trade practice and our judgement; ask the plater
+    agrees: []
+    supersedes: []
+
+  antique_look_yellow_gold:
+    question: How is yellow gold made to look antique?
+    when: an old or vintage finish on a new gold piece
+    for: [every]
+    page: agent/skills/colour_and_finish.md
+    answer: Matte or bloomed surface, soft rounded edges, no mirror faces; a lower colour alloy (a warmer yellow) not a plate; darkening only in deep recesses with black rhodium; ask the customer and show a sample
+    grade: C
+    basis: our judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  laser_or_solder:
+    question: When is a joint laser welded rather than soldered?
+    when: joining near stones, pearls, springs, hinges or platinum
+    for: [every]
+    page: agent/skills/assembly.md#Solder and laser joints
+    answer: Laser where heat must not reach (stones, pearls, springs, enamel, plated parts), for spot repairs and fine tacks; solder where the joint is broad, hidden or carries load. Laser reaches only what it sees and wants faces touching; solder gap 0.1 or less
+    grade: B
+    basis: Stuller solder-versus-laser article cited in agent/skills/assembly.md; no code holds it
+    agrees: []
+    supersedes: []
+
+  porous_spot_repair:
+    question: How is a porous spot or a broken place repaired after casting?
+    when: pits or a crack found in a casting or a worn piece
+    for: [every]
+    page: agent/skills/wear_repair.md
+    answer: 'Small pits: laser fill with wire of the same alloy and refinish; a porous claw or thin neck: cut out and replace or recast, not filled over; a large spongy section: recast. Ask the jeweller and test'
+    grade: C
+    basis: our judgement; ask the jeweller
+    agrees: []
+    supersedes: []
+
+  hollow_halves_joined:
+    question: How are two halves of a hollow piece aligned and joined?
+    when: joining cast hollow shells, a bead or bangle in two halves
+    for: [every]
+    page: agent/skills/assembly.md#Large hollow pieces
+    answer: A lip or sleeve on one half entering the other locates them and backs the seam; join with hard solder or laser with the vent open; faces touching; close the vent last. Never heat a sealed void
+    grade: B
+    basis: agent/skills/assembly.md (lip, vent; lip length is judgement); no code holds it
+    agrees: []
+    supersedes: []
+
+  flat_thin_plate_warping:
+    question: How is a very thin flat plate cast without warping?
+    when: a large flat thin disc, plate or panel
+    for: [every]
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: Thickness 0.8 to 1.0 for plates over 15 mm, a rib or slight dome or a rim round the edge; sprue at the middle of an edge and support while printing; flatness is then dressed at the bench; ask the caster
+    grade: C
+    basis: our judgement; cast_section_changes; ask the caster
+    agrees: []
+    supersedes: []
+
+  hollow_cast_core:
+    question: Can a hollow piece be cast in one pour around a core?
+    when: casting a closed or hollow form in one go
+    for: [every]
+    page: agent/skills/assembly.md#Large hollow pieces
+    answer: 'Not a closed hollow: investment cannot be removed. An open shell with openings 2 mm or more casts fine; over that cast two parts or two holes for washing out; walls 0.8 to 1.0 or more; ask the caster; measure it on the model'
+    grade: C
+    basis: hollow_or_solid and casting practice; our judgement, ask the caster
+    agrees: []
+    supersedes: []
+
+  sharp_points_blunted:
+    question: How much is a sharp point blunted so it casts and does not prick?
+    when: spikes, thorns, star tips, beaks worn on the body
+    for: [every]
+    page: agent/skills/wearing.md
+    answer: End with a ball or a flat of 0.3 to 0.5 across and a radius on any edge that touches skin; a spike tip thinner than 0.5 will not fill or will bend; ask the caster and measure
+    grade: C
+    basis: cast_radius_edges and ear_tip_floor; our judgement, measure
     agrees: []
     supersedes: []

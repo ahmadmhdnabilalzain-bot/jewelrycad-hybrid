@@ -26,9 +26,10 @@ from cad.types import PlanGap
 from joints import rings as JR
 
 PIN_D = 0.6          # own choice: hinge pin of a huggie; findings.hinge_knuckles keeps its hole and wall rules
-PIN_WALL = 0.45      # own choice: knuckle wall
+PIN_WALL = 0.55      # own choice: knuckle wall; the tube is a bore's wall, 0.5 at least
 KNUCKLES = 3         # FCW-073: at least three
 WIRE_D = 0.8         # the hinged post: drawn wire (findings ear_post 0.80), never cast (CVB-09)
+STUB_WALL = 0.55     # own choice: the arm's metal round the soldered post, a bore's wall as well
 EYE_EMBED = 0.5      # a drop eye overlaps the band this much, as parts.bottom_eyes
 SNAP_MM = J.MIN_ENGAGE  # the catch neck is this much narrower than the wire: finishing widens it by J.FINISH_LOSS
 CATCH_WALL = 0.5     # metal round the catch pocket
@@ -113,8 +114,18 @@ def _leaves(h: Hinge, karat: int) -> tuple[m3d.Manifold, m3d.Manifold, dict, lis
 
 
 def _rod(p0, p1, d: float) -> m3d.Manifold:
-    ball = m3d.Manifold.sphere(d / 2, 32)
+    ball = m3d.Manifold.sphere(d / 2, 96)  # coarser reads as facets on the cast stub
     return m3d.Manifold.batch_hull([ball.translate([float(v) for v in p0]), ball.translate([float(v) for v in p1])])
+
+
+def _sleeve(p0, p1, d: float) -> m3d.Manifold:
+    """A flat-ended round bar from p0 to p1, both in the hoop's plane."""
+    along = p1 - p0
+    length = float(np.linalg.norm(along))
+    x = along / length
+    y = np.array([-x[1], x[0], 0.0])
+    bar = m3d.Manifold.cylinder(length, d / 2, d / 2, 96).rotate([0.0, 90.0, 0.0])
+    return bar.transform(np.column_stack([x, y, [0.0, 0.0, 1.0], p0]).tolist())
 
 
 def _catch(at: np.ndarray, u: np.ndarray, width: float) -> tuple[m3d.Manifold, m3d.Manifold]:
@@ -175,7 +186,7 @@ def hoop_parts(name: str, p: dict, karat: int) -> tuple[list, Closure, list, lis
     hoop = seated(body, stones, name, karat, p.get("field_group"))
 
     tip = pivot + u * (start + LEAF_MM)
-    stub = _rod(pivot + u * (start + 0.3), tip - u * 0.1, WIRE_D + 0.5)
+    stub = _sleeve(pivot + u * (start + 0.3), tip, WIRE_D + 2 * STUB_WALL)  # flat ends: a ball end tapers to the bore
     wire = _rod(tip - u * 0.6, catch + u * 0.5, WIRE_D)
     arm = Item(f"{name}_arm", one_body((leaf_b + stub) - wire, f"{name} arm"))
     bought = [pin, {"item": "hinged hoop post", "spec": f"Ø{WIRE_D:.2f} mm drawn wire, hard {karat}k, "

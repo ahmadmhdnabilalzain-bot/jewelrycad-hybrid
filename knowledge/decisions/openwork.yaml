@@ -271,3 +271,14 @@ decisions:
     basis: own judgement; measure
     agrees: []
     supersedes: []
+
+  filigree_solder_fine_wire:
+    question: How is fine filigree wire soldered without melting it, and with what flux?
+    when: soldering twisted or coiled fine wires, telkari work, attaching filigree to a frame
+    for: [filigree, openwork]
+    page: agent/skills/filigree.md
+    answer: Powder or fine filings of an easy solder mixed with flux, not wire solder; flux thinned with alcohol and burnt dry so parts do not move; a soft wide flame moved round, heating the frame and thick metal, not the wire; pickle between rounds; a lower solder for each later joint
+    grade: B
+    basis: Ganoksin Orchid thread soldering filigree (57907), opened; no code holds it
+    agrees: []
+    supersedes: []

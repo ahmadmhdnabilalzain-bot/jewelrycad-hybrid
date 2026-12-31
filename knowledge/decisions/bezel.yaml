@@ -206,3 +206,14 @@ decisions:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.flush.through_hole.value', value: 0.75}
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.flush.seat_ledge_min.value', value: 0.3}
     supersedes: [BZ-021]
+
+  mens_bezel_look:
+    question: How is a man stone ring bezel kept strong without looking heavy?
+    when: a large men stone ring, a bezel that looks thick
+    for: [head.bezel, ring.signet.mens]
+    page: agent/skills/heads.md
+    answer: Taper the bezel outer wall 10 to 20 degrees, lip 0.4 to 0.6 wide with a bright edge, wall 0.8 to 1.0 at the base behind a step or groove that breaks the width, open the underside; shoulders flow into the shank; ask the customer and measure
+    grade: C
+    basis: bezel_outside_taper and bezel_wall; the look is our judgement
+    agrees: []
+    supersedes: []

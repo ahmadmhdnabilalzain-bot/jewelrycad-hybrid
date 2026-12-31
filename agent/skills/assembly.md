@@ -1,5 +1,14 @@
 # Skill: building in parts and in series: what is cast apart, order of work, how parts find their place, solder and laser joints, two-tone, sprues and trees, rubber mould, thirty equal castings, polish access
 
+## Ask before modelling: one casting or parts?
+More than one casting where: something moves and would stand under 0.3 from its neighbour in one file; two gold colours
+(`Order.second_colour`, `second_colour_of` an element of `element_metal`); a closed hollow or no 2 mm way out; more
+feeders than a sprue tree carries; a setter cannot reach unless stones go in first (`Stone.extra['set_before']`); larger
+than printer or flask. Rubber mould: nothing threaded through another is injected in one.
+- Model such parts as bodies, give `sign_off(parts=..)` with `Order.joint` (`soldered`, `laser welded`, `assembled`).
+- On a finished model: `bench.split.needed(piece)`, then `split.propose` (a cut with peg and seat) and `split.write`.
+  It does not see what moves inside one solid, nor what no buff reaches: you decide those.
+
 ## What is cast apart
 - Two colours of gold, a part that must be polished or set where no tool reaches ([finish_plan](finish_plan.md)), a part
   that moves ([moving_parts](moving_parts.md)), and a thick mass beyond a thin neck, which the thin part cannot feed
