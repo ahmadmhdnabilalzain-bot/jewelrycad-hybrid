@@ -8,7 +8,7 @@ from scipy.spatial import cKDTree
 from scipy.interpolate import CubicSpline
 EVEN = .04      # mm: the coarser cells' steps show as ripples once the skin is worked on finer cells
 PLACES = 49      # along each stroke
-SEED = 324171; SPREAD = .62; FACE = .45, 1.3; BLOW = .012, .042; HAMMER = 5.      # hammer: mm between blows, least and widest half length, least and deepest blow, its own round (mm)
+SEED = 324171; SPREAD = .72; FACE = .45, 1.4; BLOW = .012, .042; HAMMER = 5.      # hammer: mm between blows, least and widest half length, least and deepest blow, its own round (mm)
 RAISE = .25      # of a bar's depth stands over the old skin, the rest is cut beside it: raised by all of it a bar was nothing but two steep flanks and read as a dark slot
 GROOVE = .16      # mm: the cut beside a bar, bar's flank to outer lip
 mid = lambda q: [r for a, b in zip(q, q[1:]) for r in (a, tuple(tuple((np.array(a[i])+b[i])/2) for i in (0, 1)))]+[q[-1]]
@@ -26,7 +26,7 @@ MARKS = [
  ('F', [((1138,1012),(1143,1048)), ((1145,980),(1161,1028)), ((1163,956),(1179,1016)), ((1200,962),(1211,1003)), ((1240,936),(1231,988)), ((1273,918),(1260,976)), ((1319,899),(1311,948)), ((1351,881),(1338,940)), ((1420,860),(1384,892))], .38, .17, .8, .1, 'facet'),      # its rim
  ('F', [((1530,1050),(1576,1046)), ((1530,1080),(1580,1079)), ((1534,1105),(1580,1109))], .16, .07, .3, .3, 'vee'),      # beads on its inner corner
  ('L', [((1548,890),(1590,944)), ((1692,948),(1748,1012)), ((1798,996),(1860,1064)), ((1902,1026),(1958,1104)), ((2008,1080),(2066,1172)), ((2102,1140),(2150,1222))], .78, .1, .9, .4, 'facet'),      # left ear's rim, broad facets
- ('L', [((1600,1128),(1690,1206)), ((1715,1228),(1795,1288)), ((1822,1308),(1912,1358)), ((1938,1370),(2040,1416))], .5, .07, .5, .5, 'facet'),      # its lower rim
+ ('L', [((1600,1080),(1690,1160)), ((1715,1180),(1795,1240)), ((1822,1262),(1912,1318)), ((1938,1330),(2040,1385))], .5, .06, .5, .5, 'facet'),      # its lower rim
  ('L', [((2160,1395),(2242,1348)), ((2200,1222),(2212,1292))], .32, .14, .2, .2, 'vee'),
  ('L', mid(UP_ROW), .22, .1, .3, .3, 'vee'), ('L', mid(LOW_ROW), .22, .1, .3, .3, 'vee'),      # back of the left ear: two rows leaning against each other
  ('F', [((1755,1286),(1794,1304),(1807,1343),(1801,1379),(1782,1403),(1755,1420),(1725,1427),(1703,1412),(1690,1390),(1689,1348),(1703,1314),(1728,1294),(1755,1286))], .17, .06, 1, 1, 'hoop'),      # the eyes' rings
@@ -42,6 +42,8 @@ MARKS = [
  ('R', [((2300,1806),(2235,1866),(2170,1932),(2100,1994),(2030,2042),(1940,2082),(1840,2106),(1720,2102))], .28, .1, .1, .1, 'edge'),
  ('R', [((2120,2036),(2062,2108),(1995,2196),(1936,2272)), ((1896,2256),(1965,2170),(2030,2098),(2090,2044))], .22, .1, .3, .6, 'edge'),
  ('R', [((2386,1850),(2340,1892),(2290,1946),(2240,2020))], .2, .055, .3, .1, 'wire'),
+ ('R', [((2040,740),(2130,790)), ((2140,790),(2185,870)), ((1700,745),(1800,755)), ((1838,690),(1880,715))], 1.5, .06, .8, .8, 'facet'),      # the crest's tufts: flat hammered planes that meet in edges
+ ('L', [((1990,760),(2000,840)), ((2075,745),(2090,840)), ((2255,760),(2330,785))], 1.4, .05, .8, .8, 'facet'),
 ]
 def hoop(p, u, n, w, deep):
     """A ring of wire laid on an eye: one clean closed curve through the places found (three turns of a circle's overtones), standing `deep` over them."""
@@ -88,11 +90,13 @@ def blows(F):
     p = v[keepers]; n = np.stack([F(p+.15*np.eye(3)[i])-F(p-.15*np.eye(3)[i]) for i in range(3)], 1); return np.c_[p, n/np.linalg.norm(n, axis=1, keepdims=True)]
 def pressed(lo, step, top, kind, w, scale, up_to=.24, down_to=.25):
     """One stroke on a grid: its box, mm taken there, and for a bar how much of it stands there (0 to 1) times its height; for a facet the ball's own field."""
-    p, n, half, deep = w[:, :3]*scale, w[:, 3:6], w[:, 6]*scale, w[:, 7]*scale; m = half.max()+.35+max(down_to-.25, 0); l = np.maximum(np.floor((p.min(0)-m-lo)/step).astype(int), 0); h = np.minimum(np.ceil((p.max(0)+m-lo)/step).astype(int), top); s = tuple(slice(a, b) for a, b in zip(l, h)); size = [b.stop-b.start for b in s]
+    p, n, half, deep = w[:, :3]*scale, w[:, 3:6], w[:, 6]*scale, w[:, 7]*scale; m = half.max()+.35+max(down_to-.25, 0); ball = p
+    if kind == 'facet': reach = np.sqrt(2*half.max()*deep.max())+.12; m = reach+step; p = p-n*(half-deep)[:, None]      # a wide ball reaches far past its own place (it once took both ears away): it works only this near the stroke
+    l = np.maximum(np.floor((p.min(0)-m-lo)/step).astype(int), 0); h = np.minimum(np.ceil((p.max(0)+m-lo)/step).astype(int), top); s = tuple(slice(a, b) for a, b in zip(l, h)); size = [b.stop-b.start for b in s]
     Y = np.stack(np.meshgrid(*[lo[i]+np.arange(l[i], h[i])*step for i in range(3)], indexing='ij'), -1).reshape(-1, 3); cut = np.zeros(len(Y))+dict(facet=-9., wire=9.).get(kind, 0.); lift = np.zeros(len(Y))
     for i in range(len(p)-1):
         a = p[i+1]-p[i]; t = np.clip((Y-p[i])@a/(a@a+1e-12), 0, 1); z = Y-p[i]-a*t[:, None]
-        if kind == 'facet': cut = np.maximum(cut, half[i]-np.linalg.norm(z, axis=1)); continue
+        if kind == 'facet': a = ball[i+1]-ball[i]; t = np.clip((Y-ball[i])@a/(a@a+1e-12), 0, 1); cut = np.maximum(cut, np.minimum(half[i]-np.linalg.norm(Y-ball[i]-a*t[:, None], axis=1), reach-np.linalg.norm(z, axis=1))); continue
         if kind == 'wire': cut = np.minimum(cut, np.linalg.norm(z, axis=1)-(half[i]+(half[i+1]-half[i])*t)); continue
         up = z@n[i]; x = np.sqrt(np.maximum((z*z).sum(1)-up*up, 0)); b = half[i]+(half[i+1]-half[i])*t; g = deep[i]+(deep[i+1]-deep[i])*t; here = np.clip((up_to-up)/.1, 0, 1)*np.clip((down_to+up)/.1, 0, 1)      # never as deep as the far side of a thin wall, and gone again just over the skin (reaching .4 mm up, the pictures took a bar for a pit)
         if kind == 'vee': cut = np.maximum(cut, g*np.maximum(1-x/b, 0)*here)
@@ -106,18 +110,18 @@ def under(F, deep, ways):
 def work(f, lo, step, z, scale=1.):
     """All hand work laid into a field (changed in place); lo and step in the field's own mm, scale: that size over the clay's. z: marks.npz."""
     ways, hits = list(zip(z['kinds'], z['ways'])), z['hits']; top = f.shape; plain = f.copy() if f.size < 2e8 else None; rng = np.random.default_rng(SEED); N = len(hits); q = rng.normal(size=(N, 3)); q -= (q*hits[:, 3:]).sum(1, keepdims=True)*hits[:, 3:]; q /= np.linalg.norm(q, axis=1, keepdims=True)
-    long, deep = rng.uniform(*FACE, N), rng.uniform(*BLOW, N); slim = rng.uniform(.4, .9, N); lean = rng.normal(0, .05, (N, 2)); r = np.cross(hits[:, 3:], q); edge = cKDTree(z['places'][:, :3]*scale); tree = cKDTree(hits[:, :3]*scale)
+    long, deep = rng.uniform(*FACE, N), rng.uniform(*BLOW, N); slim = rng.uniform(.3, .85, N); lean = rng.normal(0, .05, (N, 2)); r = np.cross(hits[:, 3:], q); edge = cKDTree(z['places'][:, :3]*scale); tree = cKDTree(hits[:, :3]*scale)
     for i in range(0, top[0], 24):
         g = f[i:i+24]; k = np.argwhere(np.abs(g) < .3)
         if not len(k): continue
         Y = lo+(k+[i, 0, 0])*step; v = g[tuple(k.T)]; near = np.clip((.3-np.abs(v))/.12, 0, 1); d, j = edge.query(Y, k=6, workers=-1); w = 1/(d**2+1e-4); v -= ((z['places'][j, 3]*w).sum(1)/w.sum(1)*near*scale).astype(np.float32)
-        d, j = tree.query(Y, k=12, workers=-1); y = (Y[:, None]-hits[j, :3]*scale)/scale; up = np.einsum('abc,abc->ab', y, hits[j, 3:]); a = np.einsum('abc,abc->ab', y, q[j]); b = np.einsum('abc,abc->ab', y, r[j]); low = deep[j]*(1-(a/long[j])**2-(b/long[j]/slim[j])**2)+np.clip(lean[j, 0]*a+lean[j, 1]*b, -.02, .02); low = np.where((np.abs(up) < .35), np.minimum(low, deep[j]), 0).max(1); v += (np.maximum(low, 0)*near).astype(np.float32); g[tuple(k.T)] = v      # the deepest blow stands: two flats meet in an edge
+        d, j = tree.query(Y, k=22, workers=-1); y = (Y[:, None]-hits[j, :3]*scale)/scale; up = np.einsum('abc,abc->ab', y, hits[j, 3:]); a = np.einsum('abc,abc->ab', y, q[j]); b = np.einsum('abc,abc->ab', y, r[j]); low = deep[j]*(1-(a/long[j])**2-(b/long[j]/slim[j])**2)+np.clip(lean[j, 0]*a+lean[j, 1]*b, -.02, .02); low = (np.minimum(low, deep[j])*np.clip((.32-np.abs(up))/.16, 0, 1)).max(1); v += (np.maximum(low, 0)*near).astype(np.float32); g[tuple(k.T)] = v      # the deepest blow stands: two flats meet in an edge
     cut, lift = np.zeros(top, np.float32), np.zeros(top, np.float32)
     late = []
     for kind, w in ways:
         s, c, u = pressed(lo, step, top, kind, w, scale)
         if kind == 'wire': late.append((s, c))      # after the cuts: it lies on them
-        elif kind == 'facet': f[s] = np.maximum(f[s], c)
+        elif kind == 'facet': f[s] = np.minimum(np.maximum(f[s], c), f[s]+1.2*w[:, 7].max()*scale)      # never deeper than it was meant, wherever the ball meets other metal
         else: cut[s] = np.maximum(cut[s], c); lift[s] = np.maximum(lift[s], u)
     f += cut*np.clip(1-lift/.008, 0, 1)-lift
     for s, c in late: f[s] = np.minimum(f[s], c)      # a bar stands over its neighbour's groove

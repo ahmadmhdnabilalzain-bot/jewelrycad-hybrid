@@ -17,7 +17,7 @@ def gather(F, near=NEAR, alike=ALIKE, rounds=ROUNDS, most=MOST, k=48, moves=50):
     j2, w2 = j[:, 1:14], (ws[:, 1:14] > 0).astype(np.float32); w2 /= np.maximum(w2.sum(1, keepdims=True), 1); up = np.zeros(len(p), np.float32)
     for _ in range(moves):      # each point goes to where its neighbours' faces pass through it
         q = p+out*up[:, None]; t = q[j2]-q[:, None]; m = n[j2]; along = (m*out[:, None]).sum(2); want = ((t*m).sum(2)*np.sign(along)*w2).sum(1); up = np.clip(up+.6*want-.01*up, -most, most)
-    for _ in range(2): up = .4*up+.6*(up[j2]*w2).sum(1)      # the last jitter from point to point
+    for _ in range(5): up = .4*up+.6*(up[j2]*w2).sum(1)      # the last jitter from point to point
     return p, up
 def brows(F):
     """Where a brow's sharp foot comes down beside the saddle: it came out as a row of beads."""
