@@ -692,6 +692,12 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
             Path(files[kind]).replace(to)
             files = {**files, kind: to}
         files = {**files, **{f'stl_{name}': path for name, path in plain.items()}}
+        if castings:
+            at = split.places(SimpleNamespace(metal=metal, order=order, castings=castings, assembly=assembly))
+        else:
+            at = {name: [point] for (name, _), point in zip(parts, split.joins_at([part for _, part in parts]))}
+        files['parts_picture'] = out_dir / f'{order.design} PARTS APART.png'
+        split.apart(sent, plan_cut.parts, at, plan_cut.times or (1,) * len(plan_cut.parts), files['parts_picture'])
     failing += [f'delivery: {line}' for line in split.parcel_problems(out_dir, remarks, order, cut, builders)]
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
            'findings': [name for name, _ in findings], 'remarks': list(remarks),

@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import sys
 import tempfile
 from dataclasses import replace
 from pathlib import Path
@@ -11,6 +12,7 @@ from types import SimpleNamespace
 
 import manifold3d as m3d
 import numpy as np
+from PIL import Image
 import trimesh
 
 import export
@@ -316,6 +318,7 @@ def test_the_sign_off_of_declared_castings_delivers_only_parts_and_a_named_joine
                                  castings=(('band', _mesh(band)), ('top', _mesh(top))))
         names = sorted(p.name for p in Path(out).rglob('*.stl'))
         assert Path(rep['files']['stl']).is_file() and 'JOINED - NOT FOR CASTING' in Path(rep['files']['stl']).name
+        assert Path(rep['files']['parts_picture']).is_file()
     assert len(names) == 3 and sum(' PART ' in n for n in names) == 2, names
     assert not any(f.startswith(('split: ', 'delivery: ')) for f in rep['failing']), rep['failing']
     assert any('PART' not in r and 'part band' in r for r in rep['remarks']), rep['remarks']
@@ -455,6 +458,126 @@ def test_a_lever_back_a_snap_or_close_bodies_without_castings_or_style_are_refus
                   _piece(_two(0.35), checklist.Order('pendant', length_mm=10.0, joint='soldered')),
                   _piece(solid, ear, findings=(('pin stem and rivet', _mesh(_box(1, 1, 1, (0, 0, 5)))),))):
         assert 'undeclared' not in _kinds(split.needed(piece)), (piece.order, piece.findings)
+
+
+def _handed(mirrored=False, boss_at=1.5):
+    """A half with no two sides alike: a plate, a boss off one corner, a rib along one edge."""
+    half = _box(8, 4, 1.5) + _box(1.2, 1.2, 1.5, (boss_at, 1.0, 1.2)) + _box(5, 0.8, 0.8, (-1.0, -1.6, 1.0))
+    return half.mirror((0, 1, 0)) if mirrored else half
+
+
+def _declares(a, b, cast_a, cast_b):
+    """The model's two halves a and b, side by side 2 mm apart; what is declared to be cast."""
+    model = a + b.translate((0, 8, 0))
+    return split.needed(_piece(model, castings=(('left', _mesh(cast_a), 1), ('right', _mesh(cast_b), 1))))
+
+
+def test_the_casting_must_have_the_shape_of_its_body_not_only_its_volume():
+    left, right = _handed(), _handed(mirrored=True)
+    assert abs(left.volume() - right.volume()) < 1e-6
+    laid = lambda m: m.rotate((0, 0, 90)).translate((30, 0, 0))        # cast elsewhere and turned: the same part
+    assert not _kinds(_declares(left, right, laid(left), laid(right)))
+    wrong = {'mirrored half': (left.mirror((1, 0, 0)), right),
+             'the same half twice': (left, left),
+             'a stale part, its boss 0.5 mm off': (left, _handed(mirrored=True, boss_at=1.0)),
+             'at 1.02 and no shrink stated': (left, right.scale((1.02, 1.02, 1.02)))}
+    for what, (a, b) in wrong.items():
+        reasons = _declares(left, right, a, b)
+        lost = [r for r in reasons if r.kind == 'left out']
+        assert lost and lost[0].forces and 'shape' in lost[0].why, (what, reasons)
+
+
+def test_a_bar_or_groove_added_at_the_bench_must_be_named_in_its_place():
+    body = _handed()
+    groove = _box(1.0, 4.0, 0.6, (2.8, 0, 0.75))
+    cast = body - groove
+    bare = split.needed(_piece(body, castings=(('half', _mesh(cast)),)))
+    assert 'left out' in _kinds(bare), bare
+    named = split.needed(_piece(body, castings=(('half', _mesh(cast), 1, (('groove for the wire bar', _mesh(groove)),)),)))
+    assert not _kinds(named), named
+    elsewhere = _box(1.0, 4.0, 0.6, (-2.8, 0, 0.75))
+    wrong = split.needed(_piece(body, castings=(('half', _mesh(cast), 1, (('groove', _mesh(elsewhere)),)),)))
+    assert 'left out' in _kinds(wrong), wrong
+
+
+def test_like_links_are_compared_once_and_a_mirrored_one_is_not_taken_for_alike():
+    link, other = _handed(), _handed(mirrored=True)
+    assert split._print(_mesh(link)) != split._print(_mesh(other))
+    turned = link.rotate((20, 30, 40)).translate((5, 6, 7))
+    assert split._print(_mesh(link)) == split._print(_mesh(turned))
+    model = m3d.Manifold.compose([link.translate((0, 8 * i, 0)) for i in range(6)])
+    stale = _handed(boss_at=1.0)
+    cast = m3d.Manifold.compose([stale.rotate((0, 0, 90)).translate((30 + 8 * i, 0, 0)) for i in range(6)])
+    calls, real = [], split._differs
+    split._differs = lambda *a: calls.append(1) or real(*a)
+    try:
+        reasons = split.needed(_piece(model, castings=(('run', _mesh(cast)),)))
+    finally:
+        split._differs = real
+    assert 'left out' in _kinds(reasons) and len(calls) == 1, (len(calls), reasons)
+
+
+def test_a_parts_folder_is_read_as_the_whole_piece_never_as_one_of_its_parts():
+    with tempfile.TemporaryDirectory() as d:
+        out = _parcel(d, *PARTS)
+        assert split.whole_file(out, '*.stl').name == 'x JOINED - NOT FOR CASTING.stl'
+        assert split.whole_file(out, '*.3dm').name == 'x JOINED - NOT FOR CASTING.3dm'
+    with tempfile.TemporaryDirectory() as d:
+        out = _parcel(d, 'x_ring.stl')
+        assert split.whole_file(out, '*.stl').name == 'x_ring.stl'
+        _parcel(d, 'y.stl')
+        assert split.whole_file(out, '*.stl') is None
+    with tempfile.TemporaryDirectory() as d:
+        assert split.whole_file(Path(d), '*.stl') is None
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
+    import proof_score_check
+    with tempfile.TemporaryDirectory() as d:
+        out = _parcel(d, *PARTS)
+        assert proof_score_check.one_file(out, '*.stl').name == 'x JOINED - NOT FOR CASTING.stl'
+
+
+def test_the_app_does_not_sell_a_piece_in_parts_as_its_joined_file():
+    import handed_over
+    with tempfile.TemporaryDirectory() as d:
+        out = _parcel(d, *PARTS, 'x_spec.pdf', 'x_manifest.json')
+        for f in out.iterdir():
+            f.write_bytes(b'x')
+        (out / 'sign_off.json').write_text('{"castable": true}', encoding='utf-8')
+        told = {'files': {'stl': PARTS[2], '3dm': PARTS[3], 'pdf': 'x_spec.pdf', 'manifest': 'x_manifest.json',
+                          'stl_a': PARTS[0], 'stl_b': PARTS[1]}}
+        try:
+            handed_over._version(out, told, {'karat': '18k'}, out, '')
+        except handed_over.NotDeliverable as error:
+            assert '2 part files' in str(error), error
+        else:
+            raise AssertionError('sold the joined file of a piece that is cast in parts')
+
+
+def test_a_job_folder_cast_in_parts_is_checked_on_the_whole_piece():
+    import verify
+    with tempfile.TemporaryDirectory() as d:
+        out = _parcel(d, *PARTS)
+        assert verify.JobView(out, report={}, photo=out / PARTS[0]).stl_path().name == 'x JOINED - NOT FOR CASTING.stl'
+
+
+def test_one_picture_shows_each_part_apart_numbered_with_a_line_to_where_it_joins():
+    a, b = _box(8, 4, 2, (-6, 0, 0)), _box(3, 3, 3, (6, 0, 0))
+    parts = (('shank', _mesh(a.translate((0, 20, 0)))), ('head', _mesh(b.translate((0, -20, 0)))))
+    piece = _piece(a + b, castings=(('shank', parts[0][1], 2), ('head', parts[1][1])))
+    places = split.places(piece)
+    on = places['shank'][0], places['head'][0]
+    assert abs(on[0][0] + 2.0) < 0.01 and abs(on[1][0] - 4.5) < 0.01, on      # on each part, where it faces the other
+    with tempfile.TemporaryDirectory() as d:
+        cells = split.apart(piece.metal, parts, places, (2, 1), Path(d) / 'a.png')
+        drawn = np.asarray(Image.open(Path(d) / 'a.png').convert('L'))
+    assert [(c['number'], c['name'], c['count']) for c in cells] == [(1, 'shank', 2), (2, 'head', 1)], cells
+    top = min(c['box'][1] for c in cells)
+    assert cells[0]['mm_per_px'] == cells[1]['mm_per_px'], cells                       # the parts are to one scale
+    assert cells[0]['box'][2] <= cells[1]['box'][0], cells                              # side by side, not over one another
+    for c in cells:
+        x0, y0, x1, y1 = c['box']
+        assert (drawn[y0:y1, x0:x1] < 250).sum() > 500                                  # something is drawn there
+        assert 0 <= c['to'][1] < top and drawn[c['to'][1], c['to'][0]] < 250, c         # the line ends on the whole piece
 
 
 if __name__ == '__main__':

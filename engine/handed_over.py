@@ -79,6 +79,9 @@ def _version(folder: Path, told: dict, order: dict, out: Path, prefix: str) -> d
     import weight
     if _read(folder / 'sign_off.json').get('castable') is not True:
         raise NotDeliverable(f'{folder.name}: the checker did not pass it')
+    if parts := [k for k in told['files'] if k.startswith('stl_')]:
+        raise NotDeliverable(f'{folder.name}: cast in {len(parts)} part files and the app hands over one stl, 3dm and pdf: '
+                             'selling the joined file alone would send the caster the piece not for casting')
     names = {}
     for key in (*DOWNLOADS, 'manifest'):
         source = folder / Path(told['files'][key]).name

@@ -10,8 +10,9 @@ A reason `forces` when one casting is wrong; route 'mould' reasons hold only for
 wax or resin is route 'both': it holds either way). checklist.sign_off refuses on the forcing reasons of route 'both' and
 notes the mould's. Which route the caster uses is not known, so both are answered.
 
-A piece that declares its castings (Piece.castings: (name, mesh as cast[, times cast])) is judged on THOSE files, in their
-pose; how it lies worn is the sign-off's matter (collision and play), not this module's.
+A piece that declares its castings (Piece.castings: (name, mesh as cast[, times cast[, ((what, solid), ..)]]), the last
+naming in the casting's own place what is added or left out for the bench) is judged on THOSE files, in their pose, and
+each must have the shape of the body it stands for; how it lies worn is the sign-off's matter (collision and play), not this module's.
 
 Limits, and where each comes from:
     0.3 mm between bodies of one casting file   knowledge/decisions moving_clearance (A), findings.MIN_CLEARANCE
@@ -64,8 +65,10 @@ MOVES_BY_NAME = re.compile(r'hinge|snap', re.I)      # a bought part so named mo
 MOVING = ('hinged bangle', 'locket', 'link bracelet', 'lever back', 'omega')      # kinds that move (founder's list)
 MOULD_GRID = 240                # rays across the longest side
 SHADED_TOLD = 0.01
-VOLUME_OFF = 0.15               # a declared casting stands for a body of the model this near its volume: a bar, groove or
-                                # peg is added at the bench
+VOLUME_OFF = 0.15               # only castings this near a body's volume are laid on it
+SHAPE_MM = 0.05                 # our judgement: farther than this from its body, a casting is another part, unless the
+                                # declaration names what was added or left out there
+SHAPE_POINTS = 2000
 MOVED_MM = 0.05                 # a body this far from its place in the assembly is laid out for casting
 JOINED = 'JOINED - NOT FOR CASTING'
 AS_BUILT = 'as built'            # Piece.castings: the metal's own bodies are the castings, in place
@@ -113,6 +116,11 @@ def _bodies(metal: trimesh.Trimesh) -> list[tuple[str, m3d.Manifold]]:
     return [(f'casting_{i:02d}', b) for i, b in enumerate(out, 1)]
 
 
+def _entries(piece) -> list:
+    given = getattr(piece, 'castings', ())
+    return [] if given == AS_BUILT else list(given)
+
+
 def _declared(piece) -> list[tuple[str, trimesh.Trimesh, int]]:
     """Piece.castings as (name, mesh as cast, times cast). The word 'as built': each body of the metal, where it lies."""
     given = getattr(piece, 'castings', ())
@@ -127,19 +135,132 @@ def _shells(name: str, m: trimesh.Trimesh) -> list[tuple[str, m3d.Manifold]]:
     return [(name if len(found) == 1 else f'{name}:{i}', seats.trimesh_to_manifold(c)) for i, c in enumerate(found, 1)]
 
 
-def _left_out(piece) -> list[tuple[str, m3d.Manifold]]:
-    """The model's bodies that no declared casting stands for, matched one to one by volume."""
+def _sample(m: trimesh.Trimesh) -> np.ndarray:
+    """Points of the skin: its corners (a small feature has them) and an even spread."""
+    corners = m.vertices[:: max(1, len(m.vertices) // SHAPE_POINTS)]
+    return np.vstack([corners, trimesh.sample.sample_surface(m, SHAPE_POINTS, seed=0)[0]])
+
+
+def _turns(a: np.ndarray, b: np.ndarray):
+    """Rigid moves (never a mirror) that may lay point cloud a on b: as it lies, then axis on axis, each way round and
+    by eighths about each, for a body with two axes alike."""
+    ca, cb = a.mean(0), b.mean(0)
+    frame = lambda p, c: np.linalg.svd(p - c, full_matrices=False)[2]
+    fa, fb = frame(a, ca), frame(b, cb)
+
+    def move(turn):
+        out = np.eye(4)
+        out[:3, :3], out[:3, 3] = turn, cb - turn @ ca
+        return out
+
+    yield move(np.eye(3))
+    for order in itertools.permutations(range(3)):
+        for signs in itertools.product((1, -1), repeat=3):
+            turn = fb.T @ (np.diag(signs) @ fa[list(order)])
+            if np.linalg.det(turn) > 0:
+                yield move(turn)
+    for k in range(3):
+        for eighth in range(1, 8):
+            spin = trimesh.transformations.rotation_matrix(eighth * math.pi / 4, fb[k])[:3, :3]
+            yield move(spin @ fb.T @ (fa * np.sign(np.linalg.det(fa) * np.linalg.det(fb))))
+
+
+def _differs(cast: trimesh.Trimesh, body: trimesh.Trimesh, additions) -> tuple[float, tuple | None]:
+    """(mm, where on the body) of the largest difference between the casting laid on the body and the body, the places
+    the declaration names as added or left out at the bench apart. additions: solids in the casting's own place."""
+    from scipy.spatial import cKDTree
+    a, b = _sample(cast), _sample(body)
+    tree = cKDTree(b)
+    pick = a[:: max(1, len(a) // 400)]
+    starts = sorted(_turns(a, b), key=lambda t: float(np.median(tree.query(trimesh.transform_points(pick, t))[0])))[:6]
+    best = (math.inf, None)
+    for start in starts:
+        move = trimesh.registration.icp(pick, b, initial=start, reflection=False, scale=False, max_iterations=40)[0]
+        for _ in range(2):          # then on the skin itself, not its points
+            near = trimesh.proximity.closest_point(body, trimesh.transform_points(pick, move))
+            keep = near[1] <= max(float(np.quantile(near[1], 0.8)), 1e-9)
+            move = trimesh.registration.procrustes(pick[keep], near[0][keep], reflection=False, scale=False)[0]
+        back = np.linalg.inv(move)
+        worst = (0.0, None)
+        for points, other in ((trimesh.transform_points(a, move), body), (b, cast)):
+            laid = points if other is body else trimesh.transform_points(points, back)
+            gone = trimesh.proximity.closest_point(other, laid)[1]
+            over = np.flatnonzero(gone > SHAPE_MM)
+            if len(over) and additions:
+                there = laid[over]          # in the casting's own place, where the additions are
+                named = np.zeros(len(over), bool)
+                for solid in additions:
+                    named |= trimesh.proximity.signed_distance(solid, there) > -SHAPE_MM
+                over = over[~named]
+            if len(over) and gone[over].max() > worst[0]:
+                i = over[np.argmax(gone[over])]
+                at = trimesh.transform_points(laid[[i]], move)[0]
+                worst = (float(gone[i]), tuple(np.round(at, 2).tolist()))
+        if worst[0] < best[0]:
+            best = worst
+        if best[0] <= SHAPE_MM:
+            break
+    return best
+
+
+def _print(m: trimesh.Trimesh) -> tuple:
+    """A fingerprint of a shape that no turn or shift changes and a mirror does (when the shape has a hand)."""
+    r, w = m.triangles_center - m.center_mass, m.area_faces
+    c = (r * w[:, None]).T @ r / w.sum()
+    rr = (r * r).sum(1)
+    u, v = ((w * rr ** k) @ r / w.sum() for k in (1, 2))
+    hand = float(np.linalg.det(np.array([u, v, c @ u])))
+    hand = 0 if abs(hand) < 1e-6 * (np.linalg.norm(u) ** 2 * np.linalg.norm(v) * np.linalg.norm(c) + 1e-12) else np.sign(hand)
+    return (round(float(m.volume), 2), round(float(m.area), 2), *np.round(np.linalg.eigvalsh(c), 2).tolist(), int(hand))
+
+
+def _light(solid: m3d.Manifold) -> trimesh.Trimesh:
+    return seats.manifold_to_trimesh(solid.simplify(SHAPE_MM / 10))
+
+
+def _left_out(piece, found_as: list | None = None) -> list[tuple[str, m3d.Manifold, str]]:
+    """(name, body, why) of the model's bodies that no declared casting has the shape of, matched one to one."""
     assembly = getattr(piece, 'assembly', None)
     model = list(assembly.parts) if assembly is not None else _bodies(piece.metal)
-    cast = [b.volume() for name, m, times in _declared(piece) for _, b in _shells(name, m) * times]
-    out = []
+    named = {c[0]: [a for _, a in c[3]] for c in _entries(piece) if len(c) > 3}
+    spare = [(name, b, named.get(name.rsplit(':', 1)[0], ()))
+             for name, m, times in _declared(piece) for name, b in _shells(name, m) * times]
+    out, seen, light = [], {}, {}
+    def shape_of(solid):
+        if id(solid) not in light:
+            mesh = _light(solid)
+            light[id(solid)] = (mesh, _print(mesh))
+        return light[id(solid)]
     for name, body in sorted(model, key=lambda p: -p[1].volume()):
         v = body.volume()
-        near = min(range(len(cast)), key=lambda i: abs(cast[i] - v), default=None)
-        if near is None or abs(cast[near] - v) > VOLUME_OFF * v:
-            out.append((name, body))
-        else:
-            cast.pop(near)
+        shape = np.array(body.bounding_box())
+        order = sorted(range(len(spare)), key=lambda i: (np.abs(np.array(spare[i][1].bounding_box()) - shape).max() > 1e-3,
+                                                        abs(spare[i][1].volume() - v)))
+        nearest, found = None, False
+        for i in order:
+            cname, casting, adds = spare[i]
+            if abs(casting.volume() - v) > VOLUME_OFF * v:
+                continue
+            if _near(casting, body, 0.0) and (casting - body).volume() + (body - casting).volume() < 1e-6:
+                gone = (0.0, None)          # the very body, where it lies
+            else:
+                (cast_mesh, cast_is), (body_mesh, body_is) = shape_of(casting), shape_of(body)
+                key = (cast_is, body_is, id(adds))
+                if key not in seen:
+                    seen[key] = _differs(cast_mesh, body_mesh, adds)
+                gone = seen[key]
+            if gone[0] <= SHAPE_MM:
+                spare.pop(i)
+                found = True
+                if found_as is not None:
+                    found_as.append((cname, body))
+                break
+            if nearest is None or gone[0] < nearest[0]:
+                nearest = (*gone, cname)
+        if not found:
+            why = (f'nearest in shape is {nearest[2]}, {nearest[0]:.2f} mm off at {nearest[1]}' if nearest
+                   else 'none is near its size')
+            out.append((name, body, why))
     return out
 
 
@@ -282,8 +403,8 @@ def needed(piece, cast: dict | None = None, shut: list | None = None, drain=None
                               'they never came apart. Give their castings as cast', None, 'Piece.castings'))
     if declared and (lost := _left_out(piece)):
         at = tuple(np.round(np.mean(np.reshape(lost[0][1].bounding_box(), (2, 3)), 0), 2).tolist())
-        out.append(Reason('left out', f'{lost[0][0]} is in no declared casting ({len(lost)} such bod'
-                          f'{"ies" if len(lost) > 1 else "y"} of the model)', at, 'Piece.castings'))
+        out.append(Reason('left out', f'{lost[0][0]} is in no declared casting of its shape ({len(lost)} such bod'
+                          f'{"ies" if len(lost) > 1 else "y"} of the model): {lost[0][2]}', at, 'Piece.castings'))
     if getattr(order, 'second_colour', None) and not given and not declared:
         out.append(Reason('colour', f'two gold colours, {order.colour} and {order.second_colour}: one pour has one alloy',
                           None, 'agent/skills/assembly.md: what is cast apart'))
@@ -632,6 +753,81 @@ def _times(plan: Plan) -> tuple:
     return plan.times or (1,) * len(plan.parts)
 
 
+def places(piece) -> dict[str, list]:
+    """{casting name: the centres, on the piece as worn, of the bodies it stands for}."""
+    found: list = []
+    _left_out(piece, found)
+    out: dict[str, list] = {}
+    on = joins_at([seats.manifold_to_trimesh(body) for _, body in found])
+    for (name, _), point in zip(found, on):
+        out.setdefault(name.rsplit(':', 1)[0], []).append(point)
+    return out
+
+
+def joins_at(bodies: list) -> list:
+    """For each body in its place, the point of its skin nearest the other bodies' middle: where its line is drawn to."""
+    middles = np.array([b.bounds.mean(0) for b in bodies])
+    out = []
+    for i, body in enumerate(bodies):
+        rest = np.delete(middles, i, 0).mean(0) if len(bodies) > 1 else middles[i]
+        out.append(trimesh.proximity.closest_point(body, [rest])[0][0])
+    return out
+
+
+def apart(metal: trimesh.Trimesh, parts, at: dict, times, path: Path) -> list[dict]:
+    """ONE picture: the whole piece above, each casting by itself below with its number, name and count, and a line from
+    it to where it goes. Returns what was drawn: number, name, count, box of the part, and the line's end."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    eye = np.array((1.0, 0.8, 1.0)) / np.linalg.norm((1.0, 0.8, 1.0))
+    right = np.cross((0.0, 1.0, 0.0), eye)
+    right /= np.linalg.norm(right)
+    up = np.cross(eye, right)
+    light = (eye + 0.6 * up + 0.3 * right) / np.linalg.norm(eye + 0.6 * up + 0.3 * right)
+    cell, whole = 300, 700
+    font = ImageFont.load_default(size=20)
+    one = 0.8 * cell / max(float(np.ptp(np.stack([m.triangles @ right, m.triangles @ up], -1).reshape(-1, 2), 0).max())
+                           for _, m in parts)      # px per mm, the same for every part
+    across = max(3, min(len(parts), 5))
+    width = max(across * cell, whole)
+    img = Image.new('RGB', (width, whole + cell * -(-len(parts) // across) + 20), (255, 255, 255))
+    pen = ImageDraw.Draw(img)
+
+    def draw(m, middle, size, shade_of, scale=None):
+        flat = np.stack([m.triangles @ right, -(m.triangles @ up)], -1)
+        lo, hi = flat.reshape(-1, 2).min(0), flat.reshape(-1, 2).max(0)
+        scale, centre = scale or 0.8 * size / max(hi - lo), (lo + hi) / 2
+        seen = m.face_normals @ eye > 0
+        for k in np.argsort((m.triangles @ eye).mean(1)):
+            if seen[k]:
+                tone = 0.25 + 0.75 * max(float(m.face_normals[k] @ light), 0.0)
+                pen.polygon([tuple(q) for q in (flat[k] - centre) * scale + middle],
+                            fill=tuple(int(c * tone) for c in shade_of))
+        return lambda point: (np.array((point @ right, -(point @ up))) - centre) * scale + middle
+
+    on_whole = draw(metal, np.array((width / 2, whole / 2)), whole, (235, 190, 90))
+    out = []
+    for i, ((name, mesh), count) in enumerate(zip(parts, times)):
+        corner = np.array((i % across * cell, whole + i // across * cell))
+        draw(mesh, corner + cell / 2, cell, (170, 170, 185), one)
+        label = f'{i + 1}  {name}' + (f'  x{count}' if count > 1 else '')
+        pen.text(tuple(corner + (8, 4)), label, fill=(0, 0, 0), font=font)
+        start = corner + (cell / 2, 30)
+        ends = [on_whole(np.asarray(p)) for p in at.get(name, ())] or [np.array((width / 2, whole / 2))]
+        for end in ends:
+            pen.line([tuple(start), tuple(end)], fill=(60, 90, 200), width=1)
+            pen.ellipse([tuple(end - 4), tuple(end + 4)], fill=(60, 90, 200))
+        out.append({'number': i + 1, 'name': name, 'count': count, 'mm_per_px': 1 / one,
+                    'box': [int(corner[0]), int(corner[1]), int(corner[0] + cell), int(corner[1] + cell)],
+                    'to': [int(round(float(v))) for v in ends[0]]})
+    for c in out:                   # parts that meet at one place share one label: "1, 2"
+        near = [o['number'] for o in out if math.dist(o['to'], c['to']) < 24]
+        if near[0] == c['number']:
+            pen.text((c['to'][0] + 6, c['to'][1] - 22), ', '.join(map(str, near)), fill=(0, 0, 0), font=font)
+    img.save(path)
+    return out
+
+
 def parts_list(order, plan: Plan) -> tuple[list[dict], dict]:
     """(one row for each different part with its count and weight, the finished whole: castings, solder, total)."""
     gram = weight.density(order.karat, order.colour) / 1000
@@ -711,6 +907,14 @@ def write(plan: Plan, order, out_dir, joined: bool = True) -> dict:
         files['joined'] = out_dir / f'{order.design} {JOINED}.stl'
         export.export_stl(export.clean_for_stl(whole)[0], files['joined'])
     return files
+
+
+def whole_file(folder: Path, pattern: str) -> Path | None:
+    """The file of the whole piece in a delivered folder: the one named JOINED where it is cast in parts, else the only
+    one of its kind. None: there is none, or which is the piece cannot be told."""
+    found = sorted(Path(folder).glob(pattern))
+    named = [p for p in found if JOINED in p.name] or found
+    return named[0] if len(named) == 1 else None
 
 
 def parcel_problems(out_dir, remarks, order, declared: bool, builders=None) -> list[str]:
