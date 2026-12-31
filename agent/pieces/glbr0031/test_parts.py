@@ -25,7 +25,7 @@ def test_the_parts_together_are_the_piece():
     m = module()
     made = {p.name: p.make(*p.args) for p in m.parts(None)}
     assert list(made) == ['links', 'clasp_box', 'clasp_tongue', 'safety', 'pin', 'stones']
-    piece = m.build(None)
+    piece = m.build(None).shown()                           # with its claws pushed over; the casting has them upright
     assert made['stones'] == piece.stones
     cam = m.camera_of(None)
     one = look.silhouette(cam, trimesh.util.concatenate([piece.metal, *[f for _, f in piece.findings]]))
@@ -81,6 +81,9 @@ def test_the_clasp_holds_shut_opens_when_pressed_and_the_safety_swings_free():
     freed = m.seated(m.clasp_short() + m.flow(m.tongue(m.PRESS + 0.03), 0.0), [m.stone_at(m.GEMS[2], 0.0)], 'pressed')
     way = {round(s, 2): round(out(freed, s), 4) for s in np.arange(0, 11.5, 0.25)}
     assert max(way.values()) < 1e-3, f'pressed, it strikes on the way out: {way}'
+    down = m.flow(m.button().translate([0, -m.travel_of_button() * (m.PRESS + 0.03) / m.PRESS, 0]), 0.0)
+    struck = (down ^ m.clasp_short()).volume() + (down ^ box).volume()
+    assert struck < 1e-3, f'the button strikes the floor of its slot before it frees the tongue: {struck:.4f} mm3'
     assert m.spring_strain() <= 0.0025, f'{100 * m.spring_strain():.3f} % strain'
     shut = strap ^ short.rotate([0, np.degrees(2.5 / m.JOINT), 0])
     assert shut.volume() > 0.05, 'the peg does not stop a tongue whose spring has let go'
@@ -98,7 +101,10 @@ def test_the_safety_snaps_shut_and_its_strap_stays_elastic():
     SNAP, no more; a strap without its nib would swing freely."""
     m = module()
     box, short, strap, _ = m.clasp_halves()
-    assert (strap ^ box).volume() < 1e-4 and strap.min_gap(box, 1.0) > 0.15
+    from cad.bracelets.check import MIN_GAP
+    assert (strap ^ box).volume() < 1e-4 and strap.min_gap(box, 1.0) > MIN_GAP      # the joints of the hinge, a line as in the photo
+    away = strap - m.flow(m.along(m.STRAP_S[0] - 1, m.STRAP_S[1] + 1, m.KNUCKLE_R + 0.1), 0.0)
+    assert away.min_gap(box, 1.0) > 0.15, 'beside its hinge the strap lies too close to the box'
     way = np.arange(0.0, 15.1, 0.5)
     rigid = max((hinged(m, strap, d) ^ box).volume() for d in way)
     assert rigid > 1e-3, 'nothing holds the safety shut'

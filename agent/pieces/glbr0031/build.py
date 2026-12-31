@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
 import stone_policy
-from bench import checklist, look
+from bench import checklist, claws, look
 from bench.camera import Camera
 from bench.live import Part
 from bench.piece import Piece, own_photo
@@ -49,7 +49,7 @@ EYE_R = STRAP + RUN + BAR / 2        # the strap's outer radius round the bar
 DEEP = 0.87                          # metal between that and the back face, where the strap lies flush. The nearer the joints
                                      # are to the front, the less the claws of two links part when the line closes: 0.34
                                      # here, 0.54 with the joint in the back face. The slot must stay under the stone's ledge.
-LATCH, KEY = 0.3, 0.18               # play of the shut clasp: shoulder to catch tab, key to the short half's end wall
+LATCH, KEY = 0.14, 0.18              # play of the shut clasp: shoulder to catch tab, key to the short half's end wall
 SCALE_BACK = 25.94                   # radius of the back face at the photo's scale K = 1
 _CHORDS = 2 * (LINKS * math.sin(STEP / 2) + math.sin((UNITS - LINKS) * STEP / 2))
 JOINT = (TAUT - (LINKS + 1) * RUN - LATCH - KEY) / _CHORDS     # radius of the joints: chords + every joint's play = TAUT
@@ -63,25 +63,8 @@ PHOTO_PX = 3367
 STONE = 5.25                     # princess: 0.916 of a link's front in the photo, here 0.905. A 5.5 mm stone would leave 0.1 mm
                                  # of metal beside it at the link's end, and its seat would break out there
 KIND, KARAT, COLOUR = 'cz', 18, 'rose'
-# The zirconias are cast in place (agent/skills/stones.md): the fit of the seat is the policy's
-SEAT = stone_policy.construction_rules(KIND, 'princess', STONE, KARAT, 'prong', True, gold_colour=COLOUR)['seat_params']
-DIAMOND_MAX = stone_policy.STONE_TYPES['diamond_natural']['cip_max_mm']
-REMARKS = (
-    f'Stones: 31 cubic zirconias, princess {STONE} mm, pressed into the print and cast in place. The claws are drawn '
-    'closed over the stones; after casting inspect every stone and tighten the claws.',
-    f'Diamonds of {STONE} mm need another claw: they may be cast in place only up to {DIAMOND_MAX:g} mm, and these '
-    'claws leave a setter less than 0.45 mm of metal beside the girdle. Do not set diamonds in this model.',
-    'Rose gold with stones in place is high risk: no early quench, cool slowly in the flask. Cast one test link first.',
-    f'Length: {PULLED} mm pulled straight with the clasp shut, measured along the joints; each of the 29 joints gives 0.32 mm.',
-    'Between the claws of two links stand 0.23 mm as worn, 0.01 mm when the line is pulled flat. Print and cast the line '
-    'closed, as in the file: every gap between moving parts is then 0.2 mm or more.',
-    'Clasp: harden the U spring by hammering or ageing before the bracelet is worn; press the thumb piece 0.4 mm to open.',
-    'Safety: fold the strap over the back. The round nib on the inside of its hook snaps into the groove in the lower side '
-    'of the box; the hook gives 0.08 mm. Open it by the lip. Harden the strap, and ream both hinge bores to the 0.8 mm pin: '
-    'play in the hinge would let the catch go. Weld the head of the pin flush; its other end stands in a blind bore.',
-    'The pocket of the short clasp half is closed as in the photo: investment enters and leaves the room under the stone '
-    'by the window in the lower side wall. Flush it there.',
-)
+# The stones are set after casting (rose gold with stones in the mould cracks them): the fit of the seat is the policy's
+SEAT = stone_policy.construction_rules(KIND, 'princess', STONE, KARAT, 'prong', False, gold_colour=COLOUR)['seat_params']
 GIRDLE = 30.6 * K                # radius of the girdle plane
 CULET = GIRDLE - heads.CUTS['princess'][3] * STONE - heads.CUTS['princess'][2] * STONE / 2    # the stone's lowest point
 FRONT = 31.22 * K                # claw faces, 0.04 under the table: lower, their tips over the crown run out to nothing
@@ -105,14 +88,14 @@ BAR_IN = 0.35                    # the bar's middle from the end face
 THIN = 0.05                      # what the light version takes off every inner wall: they show through the windows, and an
 #                                  eye sees 0.06 (bench.shown_loss). 0.14 showed in four views
 
-BOX_S, BOX_Y, SEAM = 9.08, 3.57 * K, (3.18, 3.40)          # clasp: outer ends, half width, the seam between its halves
+BOX_S, BOX_Y, SEAM = 9.08, 3.57 * K, (3.23, 3.35)          # clasp: outer ends, half width, the seam between its halves
 BOX_WIN, BOX_WIN_Y = (-8.33, 2.55), 2.78 * K               # long window
 SHORT_WIN = (4.08, 8.32)
 GEMS = (-6.09, 0.0, 6.09)        # its stones: four equal steps from the last link's stone to the first one's
 BORDER = 0.43                    # thickness of the long half's back border where the tongue runs over it
 SPRING = BACK + BORDER + 0.31    # the tongue's back face
 BLADE, THICK = 0.48, 1.5         # its thickness: it passes under the stones' points when drawn out; its root and neck
-TAB, TAB_LOW = (0.36, 1.84), 1.62        # the catch tab, and how far down it reaches
+TAB, TAB_LOW = (0.36, 1.84), 1.70        # the catch tab, and how far down it reaches
 SHOULDER, LOW_ARM = 1.96, 1.30           # top of the tongue behind the tab, and under it
 # the pull does not go through the spring: its free end is keyed behind the short half's end wall and slides there
 WALL_IN = 4.12                           # inner face of the short half's end wall
@@ -120,21 +103,45 @@ KEY_BAR = (2.37, WALL_IN + 0.6, 0.5, 1.25, SPRING + 1.03, SPRING + 1.48)        
 KEY_HEAD = (WALL_IN + 0.32, WALL_IN + 0.7, -0.75, 1.9, *KEY_BAR[4:])
 # only two pads stand KEY from the wall: a slit of 0.18 mm over the whole head would fill in the casting and lock the spring
 KEY_PADS = [(WALL_IN + KEY, WALL_IN + 0.55, y, y + 0.5, *KEY_HEAD[4:]) for y in (KEY_HEAD[2], KEY_HEAD[3] - 0.5)]      # flush: no V beside them
-PRESS = 0.37                             # travel of the button that frees it
+PRESS = 0.30                             # travel of the button that frees it
 GUIDE = -2.32                            # the lower arm's guide: less play than the tab's hold
 POCKET, DOME = 1.20, 0.57                # depth of the short half's pocket in its corners; its floor is a soft dome, for under the
 #                                          stone's point the investment needs a well (WELL deep, 0.6 wide) with metal below it
 WELL = 0.39
-SUNK = 0.40                              # the button's recess in the box: it sits low and still has its travel
+SUNK, STEM = 0.54, (0.95, 0.93)          # the button's recess, and half the stem that fills it: from outside the box is closed
+SLIT, BUTTON_UP = 0.12, 0.26                         # round the stem, all the way down
 STRAP_S = (-4.91, -1.75)                 # safety strap
-NEAR = 0.23                              # between parts that are cast apart: hinge, strap over the box
-KNUCKLES = ((-6.26, STRAP_S[0] - NEAR), (STRAP_S[1] + NEAR, -0.40))
+NEAR, HINGE = 0.23, 0.125                # between parts that are cast apart: strap over the box; the joints of the hinge, as in the
+#                                          photo a line and no pin to be seen (0.11 when bent round the wrist, 0.10 is the least)
+KNUCKLES = ((-6.26, STRAP_S[0] - HINGE), (STRAP_S[1] + HINGE, -0.40))
 PIN_D, PIN_HOLE, KNUCKLE_R = 0.8, 0.84, 0.95    # a 0.8 mm pin, close in its bore: play there would let the catch go
 HEAD_ROOM = 0.62                                # its flush head
 AXIS = (4.55 * K, BACK + 0.1)            # (y, r) of the safety's hinge
 PLATE = 0.58                             # thickness of the safety strap: it is the spring of its own catch
 NIB_UP, NIB_R, NIB_HALF = 1.95, 0.30, 0.75       # the nib on its hook: height over the hinge's level, radius, half length
 SNAP = 0.06                              # what the hook gives way at the rim of the groove, 0.08 with the way there (test_parts)
+
+
+# --- for the bench ----------------------------------------------------------------------------------------------------
+
+REMARKS = (
+    f'Stones: 31 cubic zirconias, princess {STONE} mm, set after casting, link by link. The claws are cast upright; cut the '
+    'bearing, seat the stone and push the four claws over its corners, then file them flat and square as in the pictures.',
+    'Do not cast the stones in place: rose gold needs an early quench that cracks them.',
+    f'Length: {PULLED} mm pulled straight with the clasp shut, measured along the joints; each of the 29 joints gives 0.32 mm.',
+    'Two castings and one bought pin (castings.py writes their files). The line: 28 links and both clasp halves hang in each '
+    'other, so they are printed and cast as one run with the clasp open; no gap is then under 0.16 mm. The safety strap by itself.',
+    f'Hinge: {PIN_D} mm pin. Its joints are 0.11 mm: stone the strap to fit between the knuckles, do not open them. Weld the '
+    'head of the pin flush; its other end stands in a blind bore.',
+    f'Clasp: harden the U spring by hammering or ageing before the bracelet is worn; press the thumb piece {PRESS + 0.2:.1f} mm to open.',
+    'The tongue is one casting with the short half: its key stands behind the end wall. If metal bridges the two pads of the '
+    'key, one pass of a 0.15 mm saw frees it.',
+    'Safety: fold the strap over the back. The round nib on the inside of its hook snaps into the groove in the lower side '
+    'of the box; the hook gives 0.08 mm. Open it by the lip. Harden the strap, and ream both hinge bores to the pin: '
+    'play in the hinge would let the catch go.',
+    'The pocket of the short clasp half is closed as in the photo: investment enters and leaves the room under the stone '
+    'by the window in the lower side wall. Flush it there.',
+)
 
 
 # --- shapes ------------------------------------------------------------------------------------------------------
@@ -380,7 +387,8 @@ def clasp_box(light: bool = False) -> m3d.Manifold:
     ends = ((s0, a + 2.75), (b - 2.75, s1))
     lap = KNUCKLE_R + NEAR + 0.02
     square = [*[c for e in ends for c in notches(e, PAD_IN)], gap((a + 2.75, b - 2.75), (-9, 9), (RAIL_TOP, 40)),
-              gap((BOX_WIN[1] - 0.40, 6), (GUIDE, 9), (BACK + BORDER, SPRING + THICK + 0.3))]
+              gap((BOX_WIN[1] - 0.40, 6), (GUIDE, BOX_WIN_Y), (BACK + BORDER, SPRING + THICK + 0.3)),
+              gap((KEY_BAR[0] - SLIT, 6), (0, 9), (SPRING - SLIT, SPRING + THICK + SLIT))]          # above, no wider than the button's neck
     cuts = [window(BOX_WIN, (-BOX_WIN_Y, BOX_WIN_Y), (BACK - 2, 28.8 * K), 'r', 0.25, ((BACK, -1),)), *stone_rooms((a, b)),
             slot(BOX_S), along(STRAP_S[0] - NEAR, STRAP_S[1] + NEAR, lap), button_recess(), nib(NEAR)]
     if light:
@@ -404,23 +412,30 @@ def ribbon(path) -> m3d.CrossSection:
                                           m3d.OpType.Add)
 
 
-SPRING_END, ARM = -7.2, 1.0              # the bend clears the strap of the last link when the line is rolled up; its arms
-RISE = 0.17                              # near the bend the arm gives less, so it lies lower there to pass under the tab
-BEND_W, HIDDEN = 0.68, 0.62              # narrower round the bend, and under the safety, where nobody sees it
+SPRING_END, ARM = -8.2, 1.0              # the bend runs to the end of the window, as in the photo
+RISE = 0.31                              # near the bend the arm gives less, so it lies lower there to pass under the tab
+HIDDEN = 0.55                            # narrower under the safety, where nobody sees it: there the spring gives
+EYE_END, EYE_Y = -7.33, 0.64             # the strap of the last link reaches into the bend, here when the line is rolled up 14 degrees
+NECK = 0.65                              # what is left of the bend beside it
 
 
-def spring_line(pressed: float = 0.0) -> list:
+def spring_line(pressed: float = 0.0, whole: bool = False) -> list:
     """(s, y, width) along the middle of the spring, from its root round the bend to under the button. pressed: the
-    button's travel, shared out as the spring bends (`bent`)."""
+    button's travel, shared out as the spring bends (`bent`). whole: the bend as if no link reached into it."""
     low, high = -1.52, SHOULDER - 0.09 - ARM / 2             # the shoulder alone stands 0.09 higher
     bow = high - RISE
-    h, a = (bow - low) / 2, 1.3
-    c = (SPRING_END + BEND_W / 2 + a, (bow + low) / 2)
-    turn = [(c[0] - a * math.cos(q) ** 0.72, c[1] + h * math.copysign(abs(math.sin(q)) ** 0.72, q), BEND_W)
-            for q in np.linspace(-np.pi / 2 + 1e-9, np.pi / 2 - 1e-9, 61)]
-    wide = lambda s: float(np.interp(s, [c[0], -4.7, -2.6, -1.4], [BEND_W, HIDDEN, HIDDEN, ARM]))
-    lower = [(s, low, wide(s)) for s in np.linspace(4.8, c[0], 40)][:-1]
-    upper = [(s, y, wide(s)) for s, y in zip(np.linspace(c[0], -1.4, 20), np.linspace(bow, high, 20))][1:]
+    h, a, mid = (bow - low) / 2, 1.3, (bow + low) / 2
+    inner = EYE_END + NECK
+    apex, full = (SPRING_END + inner) / 2, inner - SPRING_END
+    c = apex + a
+    turn = []
+    for q in np.linspace(-np.pi / 2 + 1e-9, np.pi / 2 - 1e-9, 61):
+        s, y = c - a * math.cos(q) ** 0.72, mid + h * math.copysign(abs(math.sin(q)) ** 0.72, q)
+        w = ARM + (full - ARM) * math.cos(q) ** 2
+        turn.append((EYE_END + NECK / 2, y, NECK) if abs(y) < EYE_Y and not whole else (s, y, w))
+    wide = lambda s: float(np.interp(s, [-5.6, -4.75, -1.95, -1.3], [ARM, HIDDEN, HIDDEN, ARM]))
+    lower = [(s, low, wide(s)) for s in np.linspace(4.8, c, 60)][:-1]
+    upper = [(s, y, wide(s)) for s, y in zip(np.linspace(c, -1.4, 40), np.linspace(bow, high, 40))][1:]
     drop = high - (LOW_ARM - ARM / 2)
     ease = [(s, high - drop * (3 * t * t - 2 * t ** 3), ARM) for t, s in zip(np.linspace(0, 1, 16), np.linspace(-1.4, 0.5, 16))][1:]
     line = [*lower, *turn, *upper, *ease, (2.9, LOW_ARM - ARM / 2, ARM)]
@@ -454,7 +469,7 @@ def spring_strain(travel: float = PRESS) -> float:
 
 
 def bent(line, travel: float) -> list:
-    q, dy, ds, _ = spring_bend(line)
+    q, dy, ds, _ = spring_bend(spring_line())
     half = len(q) // 2
     scale = travel / np.interp(TAB[0] - LATCH, q[half:, 0], np.abs(dy[half:]))
     fixed = [p for p in line if p[0] >= SEAM[1]]
@@ -464,9 +479,12 @@ def bent(line, travel: float) -> list:
 
 def tongue(pressed: float = 0.0) -> m3d.Manifold:
     """The U-shaped spring: rooted in the short half (lower arm), round, and back past the catch tab to the button."""
-    e, line = 0.07, spring_line(pressed)
+    e, line = 0.07, spring_line(pressed, whole=True)
     down = LOW_ARM - ARM / 2 - line[-1][1]                 # how far the end has gone down
-    flat = ribbon(line)
+    sinks = max(line, key=lambda p: -p[0])[1] - max(spring_line(whole=True), key=lambda p: -p[0])[1]
+    link_end = m3d.CrossSection.square([3, 2 * EYE_Y - 0.4]).translate([EYE_END - 3.2, 0.2 - EYE_Y + sinks]).offset(
+        0.2, m3d.JoinType.Round, 2.0, 72)
+    flat = ribbon(line) - link_end
     shoulder = m3d.CrossSection([[(-1.4, SHOULDER - 0.6), (TAB[0] - LATCH - 0.12, SHOULDER - 0.8), (TAB[0] - LATCH, SHOULDER),
                                   (-0.75, SHOULDER), (-1.6, SHOULDER - 0.12)]]).translate([0, -pressed])
     flat = (flat + shoulder).offset(-0.1, m3d.JoinType.Round, 2.0, 72).offset(0.2, m3d.JoinType.Round, 2.0, 72).offset(
@@ -484,24 +502,36 @@ BUTTON_S = (SEAM[0] + SEAM[1]) / 2
 
 
 def button() -> m3d.Manifold:
-    """The thumb piece over the seam: a ribbed shell, its lobes fanned out from a bowed foot."""
-    z, y = SPRING + THICK / 2, BOX_Y - SUNK + 1.3 * PRESS + 0.11
+    """The thumb piece over the seam: a ribbed shell on a bowed foot, and the stem that fills its slot in the box."""
+    z, y = SPRING + THICK / 2, BOX_Y + BUTTON_UP
     knob = m3d.Manifold.sphere(1.0, 72)
-    fan = ((0.0, 0.32, 1.26, 1.0, 0), (0.50, 0.42, 1.70, 0.88, 7), (1.02, 0.34, 1.30, 0.94, 18), (1.50, 0.50, 1.36, 0.80, 34))
-    rows = [(i * s, w, h, deep, -i * lean, 0.10 + 0.12 * s * s) for s, w, h, deep, lean in fan for i in ((1, -1) if s else (1,))]
+    up = lambda s: 0.10 + 0.16 * s * s
+    fan = ((0.0, 0.32, 1.26, 1.0, 0), (0.50, 0.42, 1.66, 0.88, 7), (1.02, 0.38, 1.26, 0.94, 18), (1.46, 0.50, 1.30, 0.82, 32))
+    rows = [(i * s, w, h, deep, -i * lean, up(s)) for s, w, h, deep, lean in fan for i in ((1, -1) if s else (1,))]
 
     def lobe(row, k: float) -> m3d.Manifold:
-        s, w, h, deep, lean, up = row
-        return knob.scale([w * k, h / 2 * k, deep * k]).translate([0, h / 2, 0]).rotate([0, 0, lean]).translate([s, up, 0])
+        s, w, h, deep, lean, rise = row
+        return knob.scale([w * k, h / 2 * k, deep * k]).translate([0, h / 2, 0]).rotate([0, 0, lean]).translate([s, rise, 0])
     rows.sort()
-    shell = [m3d.Manifold.batch_hull([lobe(p, 0.78), lobe(q, 0.78)]) for p, q in zip(rows, rows[1:])]     # the ribs stand on one shell
-    foot = knob.scale([2.1, 0.40, 0.93]).translate([0, 0.42, 0])
-    return union([foot, *shell, *[lobe(p, 1.0) for p in rows]]).translate([BUTTON_S, y, z])
+    shell = [m3d.Manifold.batch_hull([lobe(p, 0.86), lobe(q, 0.86)]) for p, q in zip(rows, rows[1:])]     # the ribs stand on one shell
+    arc = [knob.scale([0.3, 0.25, 0.93 - 0.05 * s * s]).translate([s, up(s) + 0.27, 0]) for s in np.linspace(-1.75, 1.75, 29)]
+    foot = [m3d.Manifold.batch_hull([p, q]) for p, q in zip(arc, arc[1:])]
+    e = 0.1
+    low = travel_of_button() - SUNK + 0.07 - BUTTON_UP         # just over the floor of the slot when pressed
+    stem = m3d.CrossSection.square([2 * STEM[0] - 0.8, 2 * STEM[1] - 0.8], True).offset(0.4 - e, m3d.JoinType.Round, 2.0, 72).extrude(
+        0.45 - low - 2 * e).minkowski_sum(ball(e)).rotate([-90, 0, 0]).translate([0, low + e, 0])
+    return union([*foot, *shell, *[lobe(p, 1.0) for p in rows], stem]).translate([BUTTON_S, y, z])
+
+
+def travel_of_button() -> float:
+    """How far the button goes down when the shoulder clears the tab."""
+    return spring_line()[-1][1] - spring_line(PRESS)[-1][1]
 
 
 def button_recess() -> m3d.Manifold:
-    return window((BUTTON_S - 2.25, BUTTON_S + 2.25), (BOX_Y - SUNK, BOX_Y + 3), (SPRING + THICK / 2 - 1.16, SPRING + THICK / 2 + 1.16),
-                  'y', 0.9, ((BOX_Y, 1),))
+    half, wide = STEM[0] + SLIT, STEM[1] + SLIT
+    return window((BUTTON_S - half, BUTTON_S + half), (BOX_Y - SUNK, BOX_Y + 3), (SPRING + THICK / 2 - wide, SPRING + THICK / 2 + wide),
+                  'y', 0.4 + SLIT, ((BOX_Y, 1),))
 
 
 def clasp_short(light: bool = False) -> m3d.Manifold:
@@ -537,18 +567,38 @@ def along(s0: float, s1: float, r: float, seg: int = 72) -> m3d.Manifold:
     return m3d.Manifold.cylinder(s1 - s0, r, r, seg).rotate([0, 90, 0]).translate([s0, *AXIS])
 
 
+def foot(ends, top: float, inner: float, reach: float = 0.40) -> m3d.Manifold:
+    """The hollow sweep by which a knuckle runs into the box, round the edge between its side and its back face.
+    ends(d) -> (s0, s1) of the knuckle's foot, d wider; top: its upper end on the side; inner: its edge on the back."""
+    rows = [(reach * (1 - math.sin(q)), reach * (1 - math.cos(q))) for q in np.linspace(0, np.pi / 2, 19)]     # wider by, high
+
+    def leaf(d: float, long: float) -> m3d.CrossSection:
+        """s across, `long` from the box's edge (at 0): square at the edge, round at its far corners."""
+        s0, s1 = ends(d)
+        c = min(0.10 + 0.6 * d, 0.45 * long, 0.45 * (s1 - s0))
+        whole = m3d.CrossSection.square([s1 - s0 - 2 * c, 2 * long - 2 * c]).translate([s0 + c, c - long]).offset(c, m3d.JoinType.Round, 2.0, 72)
+        return whole ^ m3d.CrossSection.square([20, 20]).translate([-10, 0])
+
+    def step(d: float, h: float) -> list:
+        side, back = leaf(d, top + d - BACK), leaf(d, BOX_Y - inner + d)
+        return [side.extrude(1e-3).rotate([90, 0, 0]).translate([0, BOX_Y + h, BACK]),
+                back.mirror([0, 1]).extrude(1e-3).translate([0, BOX_Y, BACK - h])]
+    steps = [step(d, h) for d, h in [(reach, -0.3), *rows]]
+    return union([m3d.Manifold.batch_hull([*a, *b]) for a, b in zip(steps, steps[1:])])
+
+
 def knuckles() -> list:
-    """Two round barrels on soft feet. The pin enters the one by the seam, where its sunk head closes the bore; the other
-    bore is blind, so no end of a pin shows."""
+    """Two round barrels whose feet run softly into the side and the back of the box. The pin enters the one by the seam,
+    where its sunk head closes the bore; the other bore is blind, so no end of a pin shows."""
     out = []
-    e = 0.3
+    e = 0.12
     for s0, s1 in KNUCKLES:
         barrel = along(s0 + e, s1 - e, KNUCKLE_R - e)
         root = m3d.Manifold.cube([s1 - s0 - 2 * e, 0.4, 2 * (KNUCKLE_R - e)]).translate([s0 + e, BOX_Y - 0.12, AXIS[1] + e - KNUCKLE_R])
         out.append(m3d.Manifold.batch_hull([barrel, root]).minkowski_sum(ball(e)))
-        far = s0 if s0 == KNUCKLES[0][0] else s1                # the foot spreads on the side away from the strap
-        way = -1 if far == s0 else 1
-        out.append(softbox(sorted((far + way * 0.22, far - way * 0.8)), (BOX_Y - 0.4, BOX_Y + 0.26), (BACK, AXIS[1] + KNUCKLE_R + 0.2)))
+        first = s0 == KNUCKLES[0][0]                            # the foot spreads on the side away from the strap
+        wide = lambda d: (s0 + 0.01 - d, s1 - 0.03) if first else (s0 + 0.03, s1 - 0.01 + d)
+        out.append(foot(wide, AXIS[1] + KNUCKLE_R - 0.01, BOX_Y - 0.12 - e + 0.01))
     head, blind = pin_span()
     return [union(out) - along(blind - 0.05, KNUCKLES[1][1] + 1, PIN_HOLE / 2) - along(head, KNUCKLES[1][1] + 1, HEAD_ROOM)]
 
@@ -582,7 +632,7 @@ def safety() -> tuple:
     a lip for the thumb. Its peg stands inside the spring's bend, so a tongue whose spring has let go still cannot leave
     the box."""
     a, b = STRAP_S
-    r, e = KNUCKLE_R, 0.22                                 # softer edges than the box, as in the photo
+    r, e = KNUCKLE_R, 0.12                                 # its joints with the knuckles stay a line, as in the photo
     plate = (BACK - NEAR - PLATE, BACK - NEAR)
     low = -BOX_Y - NEAR - PLATE
     barrel = along(a + e, b - e, r - e)
@@ -638,7 +688,7 @@ def clasp_halves(light: bool = False) -> tuple:
     gems = [stone_at(s, 0.0) for s in GEMS]
     strap, pin = safety()
     return (seated(clasp_box(light), gems[:2], 'clasp box'),
-            seated(clasp_short(light) + flow(tongue(), 0.0), gems[2:], 'clasp tongue'),
+            seated(clasp_short(light) + flow(tongue(), 0.0, 0.6), gems[2:], 'clasp tongue'),
             seated(flow(strap, 0.0), [], 'safety'), flow(pin, 0.0))
 
 
@@ -722,14 +772,15 @@ def build(photo, light: bool = False) -> Piece:
                    '473e030a4f025800000000000000000000000000000000000000001d00ec60e0b8c07cf4b03da000000000000000000000')
     made = bracelet(light)
     order = checklist.Order('bracelet', f'{KARAT}k', COLOUR, bodies=len(made.parts), design='glbr0031',
-                            length_mm=LENGTH, built_length_mm=made.size_mm, stone=KIND, before_casting=True)
+                            length_mm=LENGTH, built_length_mm=made.size_mm, stone=KIND, before_casting=False)
     pins = tuple((n, seats.manifold_to_trimesh(m)) for n, m in made.hardware)
-    return Piece(seats.manifold_to_trimesh(made.metal()), made.stones, order, photo_camera(),
-                 [ReadStones('centre', 'princess', 31, STONE)], pins, made, remarks=REMARKS)
+    return claws.open_piece(Piece(seats.manifold_to_trimesh(made.metal()), made.stones, order, photo_camera(),
+                 [ReadStones('centre', 'princess', 31, STONE)], pins, made, remarks=REMARKS))
 
 
 def pictures(photo, piece: Piece, out: Path) -> None:
     import trimesh
+    piece = piece.shown()
     gems = look.gems(piece.stones)
     over = look.outline(photo, piece.camera, trimesh.util.concatenate([piece.metal, *gems]))
     over['image'].save(out / 'outline.png')
@@ -749,7 +800,7 @@ def main(photo: str, out: str, what: str = 'all', weight: str = 'standard') -> i
     if what == 'look':
         return 0
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones,
-                             findings=piece.findings, assembly=piece.assembly, remarks=piece.remarks)
+                             as_set=piece.as_set, findings=piece.findings, assembly=piece.assembly, remarks=piece.remarks)
     print('castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'], '| g', rep['grams'])
     return 0 if rep['castable'] else 1
 
