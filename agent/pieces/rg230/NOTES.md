@@ -16,12 +16,15 @@
   heights of the wires, which are the ones that keep 0.4 mm of air round each ball.
 - The middle curl thins to 0.50 before its end, so that its ball (0.63) is set off and it reads as a curl from above.
 - The band's outer edges stay rolled 0.28. 0.34 and 0.32 were tried on judges' wishes: the outline went from 3 to 5 and 4 px off the photo.
-- The far curl's turn runs out low and thin along the band, as on the photo: 0.47 high by 0.48 wide there (0.55 high before).
+- The far curl's turn runs out low and thin along the band, as on the photo: 0.50 high by 0.47 wide there.
+- The same curl's root and long arm are thicker only behind the wire as the photo sees it (`behind`): 0.73 by 0.59 mm at the root, 0.65 by 0.72
+  on the arm (0.63 by 0.55 and 0.60 by 0.50 before). No line of the picture moves by a pixel; 2.6 N at its tip starts to bend it, 1.9 before.
 - Where a crease runs out in a point (the middle curl's fold, its mouth on wire B) the skin is softened by 0.05 mm: FOLDS.
 - On purpose for the caster: the middle curl's back is soldered to wire B, and a brace (K) lies under the touch of the middle and
   the front curl, unseen from above: 0.62 by 0.66 mm there. G's ball lies free, 0.40 mm from the band and from its own strand.
-- **To the setter: the rim stands 0.14 mm above the stone's edge. Rub it over the stone all round; that rim is all that holds it.**
-- Declared: the wall is 0.42 mm for 0.25 mm of height just under the stone, 0.50 below that. The lip is 0.325 from the stone's edge
+- On the spec sheet (build.py, BENCH and LIGHTER): the setter's rub-over, the far curl at the caster and the polisher, the light weight's wear.
+  The rim stands 0.14 mm above the stone's edge.
+- Declared to the checker (`wall_mm`): 0.42 mm for 0.25 mm of height just under the stone, 0.50 below that. The lip is 0.325 from the stone's edge
   outward, 0.285 of it metal (0.27 at its broken edge) after 0.04 mm of room; the source asks 0.25 or thicker at 18k.
 - Setter: from the collet's lip outward all other metal lies at least 8.6 degrees below level; the pusher is free all round.
 - The seat is the bench's own down to 0.27 of the stone under the girdle, so that the checker can prove the stone's height; below it the

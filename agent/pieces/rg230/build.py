@@ -14,7 +14,7 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 from PIL import Image
-from scipy.interpolate import CubicSpline, splev, splprep
+from scipy.interpolate import CubicSpline, PchipInterpolator, splev, splprep
 from scipy.spatial import cKDTree
 from skimage.measure import marching_cubes
 
@@ -32,6 +32,10 @@ STEP = 0.028                                    # mm, the grid of the skin
 # mm: where a crease runs out in a point no fillet reaches it (the middle curl's ball against its own neck, the mouth
 # between the middle curl and the back wire): x y z, how far round it the skin is softened, by how much
 FOLDS, FOLD_MM = np.array([[0.0, -2.05, 9.9, .45], [.43, -3.21, 9.93, .4]]), 0.05
+THINNED = .13                                   # the far curl's turn, as a share of its height; the photo's line alone asks .18
+BEHIND, COPIES = ((0, 2.2, 3.9, 5.1, 6.6, 7.4, 8.0, 9.1), (0, 0, .55, .36, .06, .04, 0, 0)), 6    # mm along the far curl; mm moved
+SHADOWS = {}                                     # the far curl's copies, made once for each wire
+SEAT_WALL = 0.42                                # mm, the tube's wall just under the stone, over 0.25 mm of height; 0.50 below
 CREASE, FILLET = 0.19, 0.15                     # mm, where a wire meets a wire; where one meets the collet or the band
 # read off the band's outline on the photo, 1660 places, 0.9 px rms (0.009 mm)
 CAMERA = camera.Camera(np.array([[-0.76615818, 0.64238633, 0.01847828], [-0.41821742, -0.52021673, 0.74462658],
@@ -84,9 +88,14 @@ def gauge(name: str, along: np.ndarray, size: float, flare: float = .65) -> np.n
         ball = {'C': 1.0, 'G': 1.06}.get(name, SWELL)   # G's lies between its strands, C's is set off by its neck: no more fits
         thin, start, run = (NECK, .85, .55) if name == 'C' else (TAPER, 1.0, .75)          # C: a neck, its ball set off
         if name == 'G' and flare == .1:          # the far turn runs out low and thin along the band, as on the photo
-            size *= 1 - .18 * np.exp(-((left - 1.75) / .75) ** 2)
+            size *= 1 - THINNED * _turn(left)
         size *= 1 - (1 - thin) * _ease((2.4 - left) / 1.4) + (ball - thin) * _ease((start - left) / run)
     return size * (ROOT + (1 - ROOT) * _ease((along - .15) / .95)) if name in 'BCE' else size
+
+
+def _turn(left: np.ndarray) -> np.ndarray:
+    """1 at the far curl's turn, 0 away from it; `left` is the mm of wire to its end."""
+    return np.exp(-((left - 1.75) / .75) ** 2)
 
 
 def _ease(x: np.ndarray) -> np.ndarray:
@@ -112,6 +121,20 @@ class Stroke(wires.Wire):
         return [path]
 
 
+def behind(path: wires.Path) -> tuple[list[wires.Path], cKDTree]:
+    """The far curl's strength, unseen on the photo: the same wire moved away from the camera along its own rays, up to
+    BEHIND mm, in stops that `_swept` joins. What it adds lies in the wire's shadow, so no line of the picture moves."""
+    along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path.xyz, axis=0), axis=1))]
+    away = path.xyz - np.array([0, 0, CAMERA.dist]) @ CAMERA.rot
+    away *= (PchipInterpolator(*BEHIND)(along) / np.linalg.norm(away, axis=1))[:, None]
+    out = [replace(path, xyz=path.xyz + away * k / COPIES) for k in range(1, COPIES + 1)]
+    ends = [*[a for a, _ in path.arms][1:], len(along) - 1]
+    for copy in out:                             # read in the same stretches as the wire itself (see Stroke)
+        object.__setattr__(copy, 'arms', tuple((a, cKDTree(copy.xyz[a:e + 1])) for (a, _), e in zip(path.arms, ends)))
+    moved = np.abs(away).max(1) > 0
+    return out, cKDTree(np.concatenate([q.xyz[moved] for q in (path, *out)]))
+
+
 def curves() -> list[wires.Wire]:
     """One smooth stroke each: place, height and width all run through splines, so no light breaks on a point."""
     out = []
@@ -124,6 +147,8 @@ def curves() -> list[wires.Wire]:
         along = np.linspace(0, along[-1], 60)
         fine = np.linspace(0, along[-1], int(along[-1] / 0.003))
         at = CubicSpline(along, p)(fine)
+        if name == 'G':                          # the turn's metal over what the photo's line asks (0.18) is on its underside
+            at[:, 2] -= (.18 - THINNED) * h / 2 * _turn(fine[-1] - fine)
         out.append(Stroke(name, at[:, :2], width=gauge(name, fine, w), height=gauge(name, fine, h, .1), lift=at[:, 2],
                               smooth=None, fillet=.14 if name == 'K' else CREASE))
     return out
@@ -268,6 +293,29 @@ def _near(p: np.ndarray, paths, shank: Shank, step: float) -> np.ndarray:
 
 
 def _plain(p: np.ndarray, paths, shank: Shank, step: float) -> np.ndarray:
+    out = _once(p, paths, shank, step)
+    far = list(PLAN).index('G')
+    if id(paths[far]) not in SHADOWS:            # kept with its wire, so that the id stays its own
+        SHADOWS[id(paths[far])] = paths[far], *behind(paths[far])
+    _, copies, middle = SHADOWS[id(paths[far])]
+    here = np.isfinite(middle.query(p, distance_upper_bound=paths[far].radius + CREASE + 2 * step)[0])
+    if here.any():
+        out[here] = _swept(np.stack([out[here], *(_once(p[here], [*paths[:far], path, *paths[far + 1:]], shank, step)
+                                                  for path in copies)]))        # everywhere else not one number changes
+    return out
+
+
+def _swept(d: np.ndarray) -> np.ndarray:
+    """The least distance over a wire on its way, from its distances at the stops (one row each): the lowest place of the
+    parabola through the three stops round the least. The least stop alone leaves a ridge between two, seen in the polish."""
+    at, col = np.clip(d.argmin(0), 1, len(d) - 2), np.arange(d.shape[1])
+    a, b, c = d[at - 1, col], d[at, col], d[at + 1, col]
+    bend, slope = (a + c) / 2 - b, (c - a) / 2
+    s = np.clip(-slope / np.maximum(2 * bend, 1e-9), -1, 1)
+    return np.minimum(d.min(0), b + slope * s + bend * s * s)
+
+
+def _once(p: np.ndarray, paths, shank: Shank, step: float) -> np.ndarray:
     out = np.empty(len(p), np.float32)
     head = p[:, 2] > LOW
     if head.any():
@@ -294,16 +342,24 @@ def seen_by(photo) -> camera.Camera:
     return replace(CAMERA, focal=CAMERA.focal * k, cx=CAMERA.cx * k, cy=CAMERA.cy * k, width=width, height=height)
 
 
+BENCH = ('setter: rub the rim over the stone all round, nothing else holds it (opening 1.48 mm for a 1.40 mm stone)',
+         'the free curl on the shoulder: put a feeder on its turn when casting; polish by hand or tumble, no hard wheel')
+LIGHTER = ('for the customer: this light version has a slimmer band and saves 0.05 g of gold (4.8 %); for daily wear the '
+           'standard weight is advised',)
+
+
 def build(photo, light: bool = False) -> Piece:
     """`light`: the same head; the band 0.03 mm thinner and up to 0.03 slimmer a side, under what a view shows as gone. The
     band hides no metal to take: slimming it by 0.15 saved 15 % and was seen from the photo's own side."""
     shank = Shank(.84, 1.18, .92, 1.0) if light else Shank(.84, 1.24, .95, 1.03)
     metal, gems, own = solid(shank)
-    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg230', **plain(shank))
+    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg230', **plain(shank),
+                            wall_mm=SEAT_WALL, hollow='tube wall beside the stone, 0.25 mm high')
     cam = seen_by(photo)
     cam = replace(cam, overlap=look.outline(photo, cam, metal)['overlap'])        # measured on this very metal
     return Piece(metal, gems, order, cam, [ReadStones('centre', 'round', 1, STONE)],   # one stone on the photo
-                 built=(('shank.plain', 1), ('head.bezel', 1)), element_metal=tuple(own))
+                 built=(('shank.plain', 1), ('head.bezel', 1)), element_metal=tuple(own),
+                 remarks=(*BENCH, *(LIGHTER if light else ())))
 
 
 def main(photo: str, out: str) -> int:
@@ -312,7 +368,7 @@ def main(photo: str, out: str) -> int:
     piece = build(photo)
     over = look.outline(photo, piece.camera, piece.metal)
     over['image'].save(out / 'outline.png')
-    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones)
+    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones, remarks=piece.remarks)
     print('grams', rep['grams'], 'meant', MEANT)
     print('outline', over['overlap'], '| castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'])
     look.beside_photo(photo, piece, out / 'views')[0].save(out / 'sheet.png')
