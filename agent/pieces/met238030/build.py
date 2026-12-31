@@ -866,6 +866,9 @@ LEDGE, LEDGE_WIDE = 1.2, 4.0                            # mm: how thick, and wid
 
 # ---------------------------------------------------------------- the casting
 
+DROPS = [(-16.26, -10.36, 1.97, .24)]                   # x, y, z, radius: solder run into a nook 0.2 mm wide where two ropes cross
+
+
 def cast(wall: float) -> m3.Manifold:
     """All that is cast but the pin back's two pads."""
     eyes = [Eye.on(px) for px in traced.EYES]
@@ -875,7 +878,8 @@ def cast(wall: float) -> m3.Manifold:
                    tuft(traced.TUFTS[:half]), tuft(traced.TUFTS[half:])])
     hollow = union([dome_solid(wall), bowl_dip(wall)])
     shell = front - hollow - nostrils()
-    whole = union([shell, rim(), within(safety_loop())])
+    drops = [m3.Manifold.sphere(r, 40).translate((x, y, z)) for x, y, z, r in DROPS]
+    whole = union([shell, rim(), within(safety_loop()), *drops])
     whole = outer_shell(seated(whole) - union([pocket(e) for e in eyes])).set_tolerance(WELD).simplify(FACET)
     # joined last and finer: within WELD the strap's small rounds would be flattened to 11 degrees a facet
     return outer_shell(whole.set_tolerance(WELD / 10) + strap())
