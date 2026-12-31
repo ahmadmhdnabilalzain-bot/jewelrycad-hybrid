@@ -1322,6 +1322,8 @@ def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str
         faults.append(f"the mesh's seat record is only partial: stones {', '.join(map(str, lost))} sit in no recorded "
                       "seat, so an empty seat of that part may go unnoticed")
     bare, seated = _declared(mesh, stones)
+    openings = [i for i in openings     # a recorded seat is no opening, whatever the search by shape made of it
+                if all(np.linalg.norm(s.position - seats[i].position) >= 0.5 * max(s.d, seats[i].d) for s in bare)]
     unread = [s for s in bare if all(np.linalg.norm(s.position - seats[i].position) >= 0.5 * max(s.d, seats[i].d)
                                      for i in empty)]
     empty = [i for i in empty if not _far_end(seats[i], seated, mesh)]

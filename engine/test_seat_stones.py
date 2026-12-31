@@ -57,7 +57,7 @@ stones, rep = SS.fill(ring, [], seats=found, invent=False)  # a job's own render
 assert not stones and rep["empty_seats"] == len(found) and rep["source"] == "none", rep
 
 # --- a piece's own seat record is asked beside the search by shape, never instead of it ------------------------
-field = S.pave_field(S.SurfacePatch("cylinder", fr, size_u=6, size_v=2.0, radius=R0), 1.0)
+field = S.pave_field(S.SurfacePatch("cylinder", fr, size_u=6, size_v=2.0, radius=R0), 1.0, karat=18)
 own = S.apply_settings(band, [field])
 set_in = [R.stone_from_solid(g) for g in S.stone_solids([field])]
 stones, rep = SS.fill(own, set_in)

@@ -2201,8 +2201,8 @@ def job_piece(mesh, gems, metal: str = "yellow", karat=None, name: str = "design
     import seat_stones as SS
     material = stone_material or (gems[0].material if gems else "diamond")
     stones, seats_found = SS.fill(mesh, list(gems or []), material=gem_key(material), seats=seats, invent=invent_stones,
-                                photo_stones=photo_stones,
-                                  **({"fills": [fill for _, fill, _ in inlays]} if inlays else {}))
+                                  **({"fills": [fill for _, fill, _ in inlays]} if inlays else {}),
+                                  **({} if photo_stones is None else {"photo_stones": photo_stones}))
     return RS.Piece(mesh, stones, metal_key(metal, karat), kind or piece_kind(mesh), name, float(exposure), bool(reframe),
                     bool(conventional), seats_found, [(inlay_key(info), fill) for _, fill, info in inlays])
 
