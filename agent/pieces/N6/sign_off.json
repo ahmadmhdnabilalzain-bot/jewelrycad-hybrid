@@ -934,7 +934,7 @@
   "round": 4,
   "yes": 3,
   "of": 3,
-  "same_piece": false,
+  "same_piece": true,
   "wrong": [
    [],
    [],
@@ -980,7 +980,14 @@
     "element": "crease where rail meets claw",
     "photo": "smooth join",
     "build": "tiny nick and one small bright spot, upper right claw of the right earring; ACCEPT: seen only in matt metal close up; the setter's text says burnish it",
-    "on": "37454812a22f59f2"
+    "on": "37454812a22f59f2",
+    "closed": {
+     "how": "measured",
+     "build": "37454812a22f59f2",
+     "answer": "ACCEPT: not a nick or a pit but the small rounded inner corner between rail and claw, the same at all four claws and in both weights; its bright reflection beside a dark edge looked like a nick. Polish it with thread or a fine point; burnishing would not close it",
+     "shown": null,
+     "measurement": "corner radius about 0.1 mm, about 0.2 mm wide; a ball of 0.08 mm radius touches the bottom to within 0.005 mm; 0.023 mm deep under a ball of 0.15 mm radius (judge-2, right earring, signed STLs of e2901929, grid 0.015 mm)"
+    }
    },
    {
     "id": "3.5",
