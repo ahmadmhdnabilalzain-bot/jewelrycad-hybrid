@@ -229,6 +229,22 @@ def test_a_gem_whose_height_cannot_be_read_is_a_named_open_line():
         assert 'section picture' in still_open[0] and '1000 px' in still_open[0]
 
 
+def test_a_stone_whose_ring_is_not_one_wall_is_still_spoken_for():
+    """The row comparison reads one-wall rings only. A stone it cannot read is refused by its own seat record, and
+    where the mesh carries none it is a named open line, never silence."""
+    pairs = [_pave(1.5, (5.0 * i, 0.0)) for i in range(3)]
+    metal = m3d.Manifold.batch_boolean([m for m, _ in pairs], m3d.OpType.Add)
+    st = [s for _, s in pairs]
+    askew = [st[0], _moved(st[1], up=.1, tilt=16), st[2]]  # no depth of its seat reads as one wall
+    assert not any(r and r[3] for r in gem_fit._rings(metal, askew)[1])
+    found, _ = gem_fit.check(metal, askew)
+    assert any(f.startswith('stone 1') and 'above where its seat was cut for' in f for f in found), found
+    for stones, named in ((askew, 'stone 1 (round 1.50 mm): size, height and tilt'),
+                          (st[:2], 'stones 0, 1 (round 1.50 mm): height')):  # two: no middle to compare with
+        found, still_open = gem_fit.check(metal.as_original(), stones)  # as_original: the seat record is gone
+        assert any(named in line and 'not read' in line for line in still_open), (found, still_open)
+
+
 def test_a_lone_stone_of_any_cut_is_read_against_its_own_seat_record():
     for shape, L, W in (('round', 1.5, 1.5), ('round', 6.5, 6.5), ('oval', 6.0, 4.0), ('pear', 6.0, 4.0)):
         part = heads.bezel_head(shape, L, W, karat=18)
