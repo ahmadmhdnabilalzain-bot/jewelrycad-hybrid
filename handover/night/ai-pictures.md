@@ -81,6 +81,12 @@ The lead's conditions (start after the suite's hash is merged):
    changed on `claude/night-piece-3` (94d874db) before that. A wrong check is mended with a planted link that does fall
    off; wrong links: the builder learns the limit.
 
+Finding for step 4 (measured, nothing changed yet). `cad/bracelets/check.py` calls a link out once it is 2.5 mm from
+where it started (`joints.check.REACH`). A long link has more free travel than that: wire 1.5, half length 3.7, pitch 5.6
+may slide 4.1 mm. The same pair is **held at reach 8 mm**; a link cut open by more than its wire **still comes away at
+8 mm**. So the check is wrong for long links, not the links. To mend: a reach that grows with the link (at least its
+longest side), with that cut link planted in the test. piece-3's 94d874db only narrows where large bodies are searched.
+
 ## Seen while building the proof (not from this branch's changes)
 
 - The engine's own hinged bangle, `K.build(K.Design('bangle_hinged', K.Order(inner_mm=58.0)))` at its default 7 mm
