@@ -16,6 +16,8 @@
 - On e3266ea9: test_pieces, bench/test_crevices, cad/test_bracelet_line, cad/test_bracelet_station green with
   render/.venv set up.
 - Red: tools/test_ci_shards, "a shard needs 1500 s", same on the lead's tip (test_nonring_job_earring alone).
+- Red: test_handed_over, identical on the lead's tip 811cedf2 alone: "OPEN: camera not proven ... 1.3% ... 1.3% allowed",
+  so the report is finalizing, not done.
 - Not run here: the rest of the ~356 files that reach a file both sides changed. The lead's full run covers them.
 - test_v_claw volumes renewed since 4d781fa8 (claws, places, diameter, height same; arc within sampling noise).
 
