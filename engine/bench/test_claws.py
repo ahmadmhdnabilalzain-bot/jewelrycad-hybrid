@@ -1,5 +1,6 @@
 """Claws drawn closed over a stone become claws a setter can use. Run: python engine/bench/test_claws.py"""
 import sys
+import tempfile
 from pathlib import Path
 
 import manifold3d as m3d
@@ -228,6 +229,20 @@ def test_the_feet_are_read_anew_when_the_metal_changes():
     first = claws.bearings(look, metal, [STONE])
     metal.vertices[:, 2] += 9.0                                 # the same object, moved away from its stone
     assert len(first) == 4 and claws.bearings(look, metal, [STONE]) != first
+
+
+def sheet(as_set: m3d.Manifold, metal: m3d.Manifold) -> str:
+    """The spec sheet of a piece whose builder gave no remark at all."""
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(seats.manifold_to_trimesh(metal), [STONE], checklist.Order('pendant', design='head'), out,
+                                 photo_stones=[], as_set=seats.manifold_to_trimesh(as_set))
+        return ' '.join(checklist._sheet_text(rep['files']['pdf']).split())
+
+
+def test_the_sign_off_puts_the_bearings_on_the_sheet_without_the_builders_help():
+    said = sheet(*foot_head())
+    assert said.count('BEARINGS') == 1 and '4 claws, on stone 1' in said and 'LEFT at the thinnest: 0.4' in said, said
+    assert 'BEARINGS' not in sheet(head(bend=True), opened(head(bend=True))[0])         # claws with no foot: nothing to say
 
 
 if __name__ == '__main__':
