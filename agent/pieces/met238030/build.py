@@ -39,10 +39,12 @@ RIM_X, RIM_Y, SQUARE = 20.25, 16.70, 2.2                # photo: the oval inside
 SKIRT, DOME = 0.5, 7.4                                  # mm: upright wall at the back, then the dome. decided (museum: 11 in all)
 FULL = 2.1                                              # the dome's section: 2 = ellipse, more = fuller shoulders. decided
 ROPE, ROPE_LEAD = 0.58, 0.84                            # mm. photo: 21-23 px across, a strand every 15-16 px
+RIM_WIRE, ROPE_Z = 0.95, 1.20                            # photo of the back; the rope's middle over it: over the ears' sheets
 RIM_ROPE = 0.64                                         # photo: 23-24 px
 STRAND, OFF = 0.335, 0.165                              # of a rope's thickness: a strand's radius, and how far its middle lies off
 GROOVE = 0.25                                           # how round the groove between two strands is: 0 a knife cut
 ROUND_END = 0.24                                        # mm of a rope's end that is rounded off
+SEAM_END = 0.55                                         # mm over which the solder beside a rope runs out before the rope's end
 ROPE_LIFT = 0.17                                        # the rope's middle over the metal it lies on
 ROPE_STEP = 0.046                                       # mm, facets along a wire: at 0.056 a strand still turns 6 deg a facet, the bar is 5
 LEGS = 0.38                                             # photo: rad the wire runs on past the half round, between its neighbours
@@ -51,9 +53,9 @@ PILLOW = 0.09                                            # its sheet swells betw
 STONE = 8.0                                             # photo: 7.9-8.05; a calibrated cabochon
 BEZEL_WALL, BEZEL_FIT = 0.80, 0.04                      # rule: seat_rules.bezel_walls(8, 18) asks 0.8 at the base
 NOSTRIL = 1.2                                           # mm deep. decided
-PUSH_HOLE = 5.2                                         # mm through the cup's floor: a 1.4 mm ledge carries the stone. decided
+POCKET = 5.2                                            # mm: the room under the stone; a 1.4 mm ledge carries it. decided
 LOOP_WIRE = 0.36                                        # photo: 0.30-0.35; half sunk in the sheet, so that it is a ridge and no free wire
-PETALS_ROUND = 18                                       # photo: petals of the setting, 57 px apart
+PETALS_ROUND = 17                                       # photo: loops of the setting, 57 px apart
 FACET, WIRE_SIDES = 0.00015, 76                         # mm the facets may leave the skin by; a wire's sides, under the bar's 5 deg each
 WELD = 0.0004                                            # mm: shorter edges go, or one closes up when the STL is welded
 CRUMB = 0.01                                            # mm3: a chip smaller than this is dust of a cut, not a part
@@ -91,11 +93,27 @@ def skin(rings: np.ndarray, closed: bool = False) -> m3.Manifold:
 
 
 def bent(rings: np.ndarray, closed: bool = False, pieces: int = 6) -> m3.Manifold:
-    """A wire's skin in lengths joined end to end: one skin crosses itself where the bend is tighter than the wire is thick."""
-    if closed:
-        return skin(rings, True)
-    cuts = np.linspace(0, len(rings) - 1, pieces + 1).astype(int)
-    return union([skin(rings[a:b + 1]) for a, b in zip(cuts, cuts[1:])])
+    """A wire's skin. One that comes back to itself would cross itself, so it is made in lengths, and each length starts with a
+    cone inside the one before: two flat ends face to face only just touch, and the STL's pinch there gets a rod of metal."""
+    if closed or not meets_itself(rings):
+        return skin(rings, closed)
+    cuts, parts = np.linspace(0, len(rings) - 1, pieces + 1).astype(int), []
+    for a, b in zip(cuts, cuts[1:]):
+        length = rings[a:b + 1]
+        if a:
+            root = rings[a - 6]
+            length = np.concatenate([[root.mean(0) + .4 * (root - root.mean(0))], length])
+        parts.append(skin(length))
+    return union(parts)
+
+
+def meets_itself(rings: np.ndarray) -> bool:
+    """Whether two places of a wire, more than a half turn apart along it, lie closer than its thickness."""
+    line = rings.mean(1)
+    thick = 2 * np.linalg.norm(rings - line[:, None], axis=2).max()
+    run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+    pairs = cKDTree(line).query_pairs(thick, output_type='ndarray')
+    return bool(len(pairs) and (np.abs(run[pairs[:, 0]] - run[pairs[:, 1]]) > 1.7 * thick).any())
 
 
 def slab(top: np.ndarray, bottom: np.ndarray) -> m3.Manifold:
@@ -180,6 +198,7 @@ class Flat:
 BEAK_LINE = [6.9, 7.1, 7.35, 7.55, 7.65, 7.65, 7.5, 7.3, 6.9, 6.25, 5.35, 4.35, 3.35, 2.6]
 BEAK_OUT = [0.8, 1.25, 1.6, 1.85, 2.0, 2.05, 2.05, 2.0, 1.9, 1.7, 1.45, 1.15, 0.85, 0.65]
 BEAK_BACK = [1.6, 2.2, 2.6, 3.0, 3.0, 3.0, 3.0, 2.9, 2.6, 2.2, 1.7, 1.15, 0.8, 0.6]
+BLEND_BOWL = 3.0                                        # mm over which the room behind the beak runs out into the bowl. decided
 BLEND_BROW, BLEND_CHIN = 1.4, 0.9                       # mm over which it flows into the head, at the brow and at the hook. decided
 BEAK_GRID = 0.08                                        # mm, the grid its field lies on
 FULL_CHEEK = 2.3                                        # its section: 2 = an oval, more = fuller cheeks. decided
@@ -276,12 +295,30 @@ def beak_field() -> Field:
     return Field(gaussian_filter(np.minimum(head, beak) - near ** 2 * reach / 4, 1.5))
 
 
+@lru_cache(1)
+def beak_depth() -> np.ndarray:
+    """How deep each point of the grid lies under the skin of head and beak."""
+    d = beak_field().d
+    return distance_transform_edt(np.pad(d < 0, 1, mode='edge'), sampling=BEAK_GRID)[1:-1, 1:-1, 1:-1]
+
+
 @lru_cache(2)
 def beak_hollow(skin_mm: float) -> m3.Manifold:
     """The room behind the beak, `skin_mm` inside its skin everywhere."""
-    d = beak_field().d
-    deep = distance_transform_edt(np.pad(d < 0, 1, mode='edge'), sampling=BEAK_GRID)[1:-1, 1:-1, 1:-1]
-    return Field(gaussian_filter(skin_mm - deep, 2.0)).solid()
+    return Field(gaussian_filter(skin_mm - beak_depth(), 2.0)).solid()
+
+
+@lru_cache(2)
+def bowl_dip(wall: float, skin_mm: float) -> m3.Manifold:
+    """The same room run into the bowl without an edge, as the back photo shows one smooth bowl; `wall` stays everywhere."""
+    p, deep = beak_grid(), beak_depth()
+    xy = p[:, :, 0, :2]
+    _, up = Dome().lay(xy)
+    bowl = (p[..., 2] - Dome().height(xy)[..., None]) * np.maximum(up[..., 2], .25)[..., None] + wall + .03
+    dip = skin_mm - deep
+    near = np.maximum(BLEND_BOWL - np.abs(bowl - dip), 0) / BLEND_BOWL
+    both = np.minimum(bowl, dip) - near ** 2 * BLEND_BOWL / 4
+    return Field(gaussian_filter(np.maximum(both, wall + .05 - deep), 2.0)).solid()
 
 
 @dataclass(frozen=True)
@@ -351,8 +388,16 @@ def ribbon(line: np.ndarray, up: np.ndarray, section) -> m3.Manifold:
 
 
 def solder(line: np.ndarray, up: np.ndarray) -> m3.Manifold:
-    """The seam a rope sits in, so that no slit narrower than a printer's pixel stays beside the rope."""
-    return ribbon(line, up, [(-.28, .07), (-.40, -.15), (.40, -.15), (.28, .07)])
+    """The seam a rope sits in, so that no slit narrower than a printer's pixel stays beside the rope. It ends round and low
+    under the rope's own round end: nothing of it stands past the rope."""
+    line, up = eased_ends(line, up, SEAM_END)
+    side, out = frames(line, up, False)
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+    near = np.clip(np.minimum(s, s[-1] - s) / SEAM_END, 0, 1)
+    k = np.maximum(np.sqrt(1 - (1 - near) ** 2), .15)[:, None]
+    x, z = np.array([(-.28, .07), (-.40, -.15), (.40, -.15), (.28, .07)][::-1]).T
+    x, z = x * k, -.15 + (z + .15) * k - ROPE_LIFT
+    return bent(line[:, None] + x[..., None] * side[:, None] + z[..., None] * out[:, None])
 
 
 def shade(line: np.ndarray, up: np.ndarray, wide: float = 0.305, high: float = 0.10, low: float = -0.30) -> m3.Manifold:
@@ -465,22 +510,28 @@ def bezel() -> m3.Manifold:
 
 
 def setting_petal(k: int) -> m3.Manifold:
-    """A tongue of the collet's cut edge, bent and dished by hand: no two are alike. Its tip is at the stone; two neighbours
-    leave a notch. rule BZ-015: a third of a cabochon's height, 1.07 mm, stands in the setting."""
+    """photo: a loop of thin wire round a deep dark cup, bent by hand: no two are alike. Two neighbours leave a notch towards the
+    stone. rule BZ-015: a third of a cabochon's height, 1.07 mm, stands in the setting; thin at the top, a loop leans to the stone
+    under a light push."""
     dice = np.random.default_rng(1860 + k)
-    wide, long = PETAL * dice.uniform(.93, 1.10, 2)
-    turn, lean, in_, roll = dice.uniform([-3, -7, -.05, -9], [3, 7, .07, 9])
-    tongue = m3.Manifold.cylinder(1.0, 1, 1, 80).translate((0, 0, -1.0)).scale((wide, long, 1))
-    dish = m3.Manifold.sphere(1, 72).scale((wide - PETAL_EDGE, long - PETAL_EDGE, 0.30)).translate((dice.uniform(-.05, .05), 0, 0.03))
-    turned = (tongue - dish).rotate((-PETAL_LEAN - lean, roll, 0)).translate((0, PETAL_AT + in_, SEAT + .84))
+    wide, long = PETAL * dice.uniform(.95, 1.06, 2)
+    turn, lean, in_, roll = dice.uniform([-2.5, -5, -.03, -8], [2.5, 5, .05, 8])
+    a = round_line(.8, .045)
+    ring = np.c_[wide * np.cos(a), long * np.sin(a), np.zeros_like(a)]
+    loop = wire(ring, np.broadcast_to([0, 0, 1.0], ring.shape), LOOP_TOP, True)
+    rings = [np.c_[r * ring[:, :2], np.full(len(a), z)] for r, z in ((1.0, .02), (1.0, -1.1))]
+    cup = [np.c_[(1 - (PETAL_WALL + .5 * (1 - np.sqrt(1 - t * t))) / wide) * ring[:, :2], np.full(len(a), .3 - (CUP_DEEP + .3) * t)]
+           for t in np.sin(np.linspace(0, np.pi / 2, 14))]
+    tongue = skin(np.stack(rings[::-1])) - skin(np.stack(cup[::-1]))
+    turned = (tongue + loop).rotate((-PETAL_LEAN - lean, roll, 0)).translate((0, PETAL_AT + in_, SEAT + .92))
     return turned.rotate((0, 0, 360 * (k + .5) / PETALS_ROUND + turn - 90)) \
         ^ m3.Manifold.cylinder(9, PETALS_OUT, PETALS_OUT, 200).translate((0, 0, -4))
 
 
-PETAL = np.array([0.86, 0.74])                          # photo: half a petal's width and length
-PETAL_EDGE = 0.16                                       # mm, the edge that stands round its dish; decided
-PETAL_LEAN, PETAL_AT = 28, 4.76                         # deg it leans out, mm its middle lies from the stone's: only the half
-PETALS_OUT = 4.90                                       # towards the stone is seen, the rope covers the rest
+PETAL = np.array([0.74, 0.56])                          # photo: half a loop's width and length, to the middle of its wire
+LOOP_TOP, PETAL_WALL, CUP_DEEP = 0.30, 0.10, 0.55       # mm: the loop's wire, the cup's wall inside its middle, the cup's depth
+PETAL_LEAN, PETAL_AT = 18, 4.80                         # deg it leans out, mm its middle lies from the stone's: only the half
+PETALS_OUT = 5.10                                       # towards the stone is seen, the rope covers the rest
 
 
 ROPE_RING, INNER_RING, OUTER_RING = 5.18, 5.70, 7.0     # photo: radii of the wires round an eye
@@ -525,9 +576,10 @@ def eye_clear(e: Eye) -> m3.Manifold:
     return e.place(m3.Manifold.cylinder(9, 7.12, 7.12, 160).translate((0, 0, -3)))
 
 
-def push_hole(e: Eye) -> m3.Manifold:
-    """Through the floor of the cup: the setter tries the stone and pushes it out again. decided"""
-    return e.place(m3.Manifold.cylinder(6, PUSH_HOLE / 2, PUSH_HOLE / 2, 96).translate((0, 0, -5)))
+def pocket(e: Eye) -> m3.Manifold:
+    """The room under a stone, cut from the front down to the head's own shell: less gold in the cup, and the bowl behind stays
+    closed, as on the photo of the back. The investment leaves it in front, before the stone goes in. decided"""
+    return e.place(m3.Manifold.cylinder(6, POCKET / 2, POCKET / 2, 96).translate((0, 0, -3))) - dome_solid(0)
 
 
 def stones() -> list[export.Stone]:
@@ -655,11 +707,11 @@ def inside(outline: np.ndarray, points: np.ndarray) -> np.ndarray:
     return Outline(outline).contains_points(points)
 
 
-EAR_WIRE = 0.80                                         # photo
-GRAIN = 0.29                                            # photo: a grain is 17-19 px, 25 px from the next: dark floor shows between them
+EAR_WIRE = 0.56                                         # photo
+GRAIN = 0.285                                           # photo: a grain is 17-21 px and touches its neighbours
 GRAIN_UP, SEAM = 0.19, 0.02                             # its middle over the sheet, and the solder it stands in: no slit under a grain
 GRAIN_IN = 0.02                                         # how far from the head's oval they start: half under its rope
-UNEVEN = 0.030                                          # mm that places and sizes differ, as hand-laid grains do. decided
+UNEVEN = 0.022                                          # mm that places and sizes differ, as hand-laid grains do. decided
 
 
 def ear_outline(pixels) -> tuple[np.ndarray, np.ndarray]:
@@ -730,10 +782,14 @@ def dome_solid(inset: float) -> m3.Manifold:
 
 
 def rim() -> m3.Manifold:
-    """A plain band behind, 1 mm deep into the hollow, and the rope round the outside."""
-    band = prism(oval(0.05)[0], 0, 0.95) - prism(oval(-1.05)[0], -1, 2)
+    """photo of the back: a round wire runs round the bowl's edge. Outside it the rope, high enough to pass in front of the ears'
+    and the loose feathers' sheets: photo, it runs on unbroken there."""
+    line, out = oval(-RIM_WIRE / 2)
+    back = np.broadcast_to([0, 0, -1.0], (len(line), 3))
+    round_wire = wire(np.c_[line, np.full(len(line), RIM_WIRE / 2)], back, RIM_WIRE, True)
+    band = prism(oval(0.05)[0], .30, 1.10) - prism(oval(-.80)[0], -1, 2)
     line, out = oval(HEAD_ROPE - RIM_ROPE / 2)                 # its outside is the brooch's
-    return band + rope(np.c_[line, np.full(len(line), 0.62)], np.c_[out, np.zeros(len(out))], RIM_ROPE, True, 36)
+    return union([round_wire, band, rope(np.c_[line, np.full(len(line), ROPE_Z)], np.c_[out, np.zeros(len(out))], RIM_ROPE, True, 36)])
 
 
 def safety_loop() -> m3.Manifold:
@@ -760,10 +816,10 @@ def cast(wall: float) -> m3.Manifold:
     half = len(traced.TUFTS) // 2
     front = union([dome_solid(0), worn, *(eye(e) for e in eyes), beak(), forehead(), *(ear(px) for px in traced.EARS),
                    tuft(traced.TUFTS[:half]), tuft(traced.TUFTS[half:])])
-    hollow = union([dome_solid(wall), beak_hollow(NOSTRIL + wall - .1)])
+    hollow = union([dome_solid(wall), bowl_dip(wall, NOSTRIL + wall - .1)])
     shell = front - hollow - nostrils()
     whole = union([shell, rim(), within(safety_loop())])
-    whole = outer_shell(whole - union([push_hole(e) for e in eyes])).set_tolerance(WELD).simplify(FACET)
+    whole = outer_shell(whole - union([pocket(e) for e in eyes])).set_tolerance(WELD).simplify(FACET)
     # joined last and finer: within WELD the strap's small rounds would be flattened to 11 degrees a facet
     return outer_shell(whole.set_tolerance(WELD / 10) + strap())
 
