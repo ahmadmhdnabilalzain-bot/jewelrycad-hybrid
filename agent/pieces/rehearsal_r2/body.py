@@ -322,10 +322,6 @@ def mount() -> tuple[trimesh.Trimesh, object]:
 
 
 CREASE, CREASE_R = (1.25, -16.52, 0.81), 0.7           # between belly and leg: a cell there left a film of 0.017 mm behind it
-# and three more: beside each chain ring and under the collar, between two cells, films of 0.02 to 0.08 mm stood
-FILMS = [(-6.62, -3.25, -0.47), (6.90, -1.42, 0.66), (-3.30, -1.13, 1.02)]
-FILM_R = 0.2
-LEG_FILM = (-2.92, -13.55, 1.95), 0.28                  # a cell's wall runs out to nothing on the left thigh: its tip comes off
 CELL_CLEAR = 0.26                                       # from a pearl to the first cell: a wall of 0.20 mm beside its bed
 
 
@@ -336,13 +332,4 @@ def cell_spares() -> list:
 
     hole = m3d.Manifold.cylinder(1.9, RING_OUTER / 2 - RING_WIRE, circular_segments=ROUND, center=True)
     crease = m3d.Manifold.sphere(CREASE_R, ROUND).translate(CREASE)
-    films = [m3d.Manifold.sphere(FILM_R, 48).translate(at) for at in FILMS]
-    return [bed('body', 0.1, CELL_CLEAR), crease, *films, *(hole.translate(mm(*at).tolist()) for at in RINGS_PX)]
-
-
-def film_cut():
-    """Takes the thin tip off the cell wall on the left thigh; the enamel beside it stays."""
-    import manifold3d as m3d
-
-    at, r = LEG_FILM
-    return _as_mesh(m3d.Manifold.sphere(r, 96).translate(at))
+    return [bed('body', 0.1, CELL_CLEAR), crease, *(hole.translate(mm(*at).tolist()) for at in RINGS_PX)]

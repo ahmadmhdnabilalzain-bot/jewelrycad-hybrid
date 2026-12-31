@@ -30,8 +30,9 @@ Same outside. The neck, shoulders and thighs are hollow behind the big pearl, wh
 No inner corner of the hollow is tighter than 0.3 mm. The wall is declared on the order; undeclared, the final check refuses it.
 
 ## Traps
-- Between two feather cells a film can stay that no gate refuses (0.02 to 0.08 mm thick, under 1 mm long). Three cells are left out
-  (`FILMS`) and one wall's tip is cut (`LEG_FILM`); look again when rows, pitch or the chains' room change.
+- Between two feather cells a film can stay that no gate refuses (0.02 to 0.08 mm thick, under 1 mm long). The four small cells
+  beside such films are not hollowed (`feathers.GOLD_AT`): those feathers stay gold; look again when rows, pitch or the chains' room
+  change. Leaving a round place out instead bit a hole of 0.4 mm into the raised feathers, and nothing but the eye saw it.
 - Cell walls (`RIM_MM`) at 0.18 leave a post of 0.08 mm where three cells meet; smaller leaves on the mount hold no enamel.
 - Colours the photo's hue cannot tell are in `BY_EYE`: read again when rows or pitch change (one leaf is named by its place).
 - One build takes about 3 minutes and its quick check 7 GB: one at a time.

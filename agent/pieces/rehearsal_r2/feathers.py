@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import body
+import manifold3d as m3d
 import numpy as np
 import seats
 import trimesh
@@ -108,3 +109,27 @@ def tail_spare():
 def cut(metal: trimesh.Trimesh, cam, laid: tuple[list, list], spare=()) -> tuple[trimesh.Trimesh, list]:
     front, back = laid
     return feathering.chase(metal, cam, front, lift=LIFT_MM, rim_mm=RIM_MM, spare=[*spare, tail_spare()], back=back)
+
+
+# a small cell beside each of these places would leave a film of 0.02 to 0.08 mm against its neighbour, the chain's room or
+# the thigh's edge: beside the two chain rings, under the collar, on the left thigh
+GOLD_AT = [(-6.60, -3.25, -0.47), (6.90, -1.42, 0.66), (-3.30, -1.13, 1.02), (-2.87, -13.63, 1.93)]
+
+OVER = 1.03
+
+
+def left_gold(metal: trimesh.Trimesh, enamel: list) -> tuple[trimesh.Trimesh, list]:
+    """The cells nearest GOLD_AT are not hollowed: those feathers keep their outline and stay gold."""
+    bodies = [(name, body_) for name, mesh in enamel for body_ in seats.trimesh_to_manifold(mesh).decompose()]
+    solid, shut = seats.trimesh_to_manifold(metal), set()
+    for at in GOLD_AT:
+        spot = m3d.Manifold.sphere(0.02, 12).translate(at)
+        gaps = [cell.min_gap(spot, 1.0) for _, cell in bodies]
+        nearest = int(np.argmin(gaps))
+        if gaps[nearest] > 0.1:
+            raise ValueError(f'no feather cell at {at}: rows or pitch changed, look for the films again')
+        shut.add(nearest)
+        cell = bodies[nearest][1]
+        middle = np.array(cell.bounding_box()).reshape(2, 3).mean(0)
+        solid = solid + cell + cell.translate(-middle).scale([OVER] * 3).translate(middle)      # no seam where they meet
+    return seats.manifold_to_trimesh(solid), [(n, seats.manifold_to_trimesh(c)) for k, (n, c) in enumerate(bodies) if k not in shut]

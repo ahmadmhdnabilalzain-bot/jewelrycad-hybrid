@@ -363,7 +363,8 @@ def build() -> frame.Parts:
     legs, eye = legs_field(g), eye_field(g)
     slab, flat = tail_fields(g)
 
-    metal = blend(np.minimum(rod, slab), legs, .2).astype(np.float32)
+    # a fillet between perch and tail: two round forms that touch leave a crevice no investment fills
+    metal = blend(blend(rod, slab, .25), legs, .2).astype(np.float32)
     metal = np.minimum(metal, eye)
     cast = seats.trimesh_to_manifold(_without_pinholes(skin(metal, g.lo, g.step))) - bore() + toe_wires()
 
