@@ -9,6 +9,7 @@ the bracelet as long as ordered (`TAUT`) when it is pulled straight with its cla
 """
 from __future__ import annotations
 
+import functools
 import math
 import sys
 import time
@@ -43,20 +44,24 @@ PITCH = LENGTH / UNITS           # as an arc at R0, like every s
 STEP = 2 * math.pi / UNITS
 CLASP = LENGTH - LINKS * PITCH
 
-STRAP, RUN, BAR = 0.55, 0.32, 0.65   # joint: strap metal, running gap (findings.MIN_CLEARANCE is 0.3), the bar it goes round
-EYE_R = STRAP + RUN + BAR / 2        # the strap's outer radius: it lies flush in the back face
+STRAP, RUN, BAR = 0.48, 0.32, 0.65   # joint: strap metal, running gap (findings.MIN_CLEARANCE is 0.3), the bar it goes round
+EYE_R = STRAP + RUN + BAR / 2        # the strap's outer radius round the bar
+DEEP = 0.87                          # metal between that and the back face, where the strap lies flush. The nearer the joints
+                                     # are to the front, the less the claws of two links part when the line closes: 0.34
+                                     # here, 0.54 with the joint in the back face. The slot must stay under the stone's ledge.
 LATCH, KEY = 0.3, 0.18               # play of the shut clasp: shoulder to catch tab, key to the short half's end wall
 SCALE_BACK = 25.94                   # radius of the back face at the photo's scale K = 1
 _CHORDS = 2 * (LINKS * math.sin(STEP / 2) + math.sin((UNITS - LINKS) * STEP / 2))
 JOINT = (TAUT - (LINKS + 1) * RUN - LATCH - KEY) / _CHORDS     # radius of the joints: chords + every joint's play = TAUT
-BACK = JOINT - EYE_R
-K = BACK / SCALE_BACK                # 1.003
+BACK = JOINT - EYE_R - DEEP
+K = BACK / SCALE_BACK                # 0.977
 
 # fitted on 32 corners of the photo with the links' taper free, about 2 px off
 CAMERA = dict(turn=(0.27736, -0.03246, -0.00429), dist=170.491, focal=170.491 * 45.0986, cx=1684.255, cy=1617.418)
 PHOTO_PX = 3367
 
-STONE = 5.5                      # princess: 5.6 read, the calibrated 5.5 mm
+STONE = 5.25                     # princess: 0.916 of a link's front in the photo, here 0.905. A 5.5 mm stone would leave 0.1 mm
+                                 # of metal beside it at the link's end, and its seat would break out there
 KIND, KARAT, COLOUR = 'cz', 18, 'rose'
 # The zirconias are cast in place (agent/skills/stones.md): the fit of the seat is the policy's
 SEAT = stone_policy.construction_rules(KIND, 'princess', STONE, KARAT, 'prong', True, gold_colour=COLOUR)['seat_params']
@@ -75,17 +80,18 @@ REMARKS = (
 )
 GIRDLE = 30.6 * K                # radius of the girdle plane
 CULET = GIRDLE - heads.CUTS['princess'][3] * STONE - heads.CUTS['princess'][2] * STONE / 2    # the stone's lowest point
-FRONT = 31.25 * K                # claw faces, 0.06 under the table: lower, their tips over the crown run out to nothing
+FRONT = 31.22 * K                # claw faces, 0.04 under the table: lower, their tips over the crown run out to nothing
 END_TOP, RAIL_TOP = 30.1 * K, 30.0 * K      # end walls; side rails, below the claw pads
 LEDGE = 29.35 * K                # the rooms under the stones end here; a smaller bore goes on up to the stone, so that
 DRAFT = 0.14
-BORE = 2.08                      # the ledge that carries it ends in an upright face and not in a knife edge
+BORE = 1.98                      # the ledge that carries it ends in an upright face and not in a knife edge
 SIDE_WIN = (27.05 * K, 28.6 * K, 1.6)        # the long window in each side: r, r, half its length
-EDGE = 0.11                      # the soft edge of every outside corner
+EDGE = 0.15                      # the radius of every outside corner
+CROWN_R = 4.5                    # the claw tops are softly crowned, about 0.04 mm
 FINE = 3e-5                      # mm: what a clean-up may move; the roundings turn 5 degrees a facet
 
 BACK_S, BACK_Y, FRONT_Y = 2.465, 2.95 * K, 3.295 * K       # half a link: its back frame, and the claw faces
-FLAT_X = 2.88                    # half a link's front in mm: at 5.76 the links lie side by side when the line is straight
+FLAT_X = 2.90                    # half a link's front in mm: at 5.80 the links lie side by side when the line is straight
 FLAT_FROM = 30.15 * K
 WIDEST = FLAT_X * R0 / FLAT_FROM
 WIN_S, WIN_Y = 1.785, 2.01 * K   # half the window of the back frame
@@ -127,12 +133,14 @@ def block(s, y, r) -> m3d.Manifold:
     return m3d.Manifold.cube(hi - lo).translate(lo)
 
 
+@functools.cache
 def ball(r: float) -> m3d.Manifold:
-    """What breaks every edge at 45 degrees by r (polishing rounds them): a cube with its edges and corners cut."""
-    a, b = r, r * math.tan(math.pi / 8)
-    c = (a + b) / 2                                        # where three bevels meet, with no small facet between them
-    return m3d.Manifold.hull_points(np.array([(x * p[0], y * p[1], z * p[2]) for p in ((a, b, b), (b, a, b), (b, b, a), (c, c, c))
-                                              for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]))
+    """What rounds every edge by r: a ball that turns 5 degrees a facet along the three axes, coarser in between, where
+    only the small corners show it."""
+    q = np.radians(np.arange(0, 360, 5))
+    arcs = [np.roll(np.c_[np.cos(q), np.sin(q), 0 * q], k, 1) for k in range(3)]
+    f, h = (g.ravel() for g in np.meshgrid(np.radians(np.arange(0, 360, 10)), np.radians(np.arange(-80, 81, 10))))
+    return m3d.Manifold.hull_points(r * np.vstack([*arcs, np.c_[np.cos(f) * np.cos(h), np.sin(f) * np.cos(h), np.sin(h)]]))
 
 
 def puck(r: float) -> m3d.Manifold:
@@ -147,6 +155,13 @@ def gap(s, y, r) -> m3d.Manifold:
     return m3d.Manifold.cube(hi - lo).translate(lo)
 
 
+def sorted_step(at, way, one, two, round_) -> tuple:
+    """One ring of a round rim, from the lower end up: (z, radius, z, radius). It begins EDGE inside the face."""
+    ends = [(at + way * (up - EDGE), round_ + out) for up, out in (one, two)]
+    (z0, r0), (z1, r1) = sorted(ends)
+    return z0, r0, z1, r1
+
+
 def window(s, y, r, through: str, round_: float, faces: tuple = ()) -> m3d.Manifold:
     """A cut with round corners through a finished body along one axis; its rims are broken at `faces`, (place on that
     axis, +1 or -1: the way out)."""
@@ -159,8 +174,9 @@ def window(s, y, r, through: str, round_: float, faces: tuple = ()) -> m3d.Manif
         return m3d.Manifold.batch_hull([m3d.Manifold.cylinder(z1 - z0, r0, r1, 72).translate([a, b, z0]) for a, b in spots])
     cut = [prism(lo[k], round_, hi[k], round_)]
     for at, way in faces:
-        wide, past = round_ + EDGE + 0.03, 0.03
-        cut.append(prism(at - EDGE, round_, at + past, wide) if way > 0 else prism(at - past, wide, at + EDGE, round_))
+        flare = [(EDGE * math.sin(q), EDGE * (1 - math.cos(q))) for q in np.radians(np.arange(0, 91, 5))]   # up, out
+        steps = [prism(*sorted_step(at, way, one, two, round_)) for one, two in zip(flare, flare[1:])]
+        cut += [*steps, prism(min(at, at + way * 0.03), round_ + EDGE, max(at, at + way * 0.03), round_ + EDGE)]
     frame = np.zeros((3, 4))
     frame[u, 0] = frame[v, 1] = frame[k, 2] = 1            # the prism's own axes on (u, v, through)
     return union(cut).transform(frame)
@@ -174,15 +190,30 @@ def softbox(s, y, r) -> m3d.Manifold:
     return soften(block(s, y, r))
 
 
-def flow(solid: m3d.Manifold, angle: float, taper=None) -> m3d.Manifold:
-    """The flat part bent round the wrist, its s = 0 at `angle`. taper(r): what s and y shrink to at r."""
+def finer(solid: m3d.Manifold, step: tuple) -> m3d.Manifold:
+    """Its triangles cut to `step` mm along s, y and r: only as far as the bend after it needs."""
+    step = np.array(step)
+    return solid.as_original().simplify(FINE).scale(1 / step).refine_to_length(1.0).scale(step)
+
+
+def flow(solid: m3d.Manifold, angle: float, fine: float = 1.3) -> m3d.Manifold:
+    """The flat part bent round the wrist, its s = 0 at `angle`."""
     def bend(p):
         q = np.array(p)
-        in_s, in_y = taper(p[:, 2]) if taper else (1.0, 1.0)
-        a, q[:, 1] = p[:, 0] * in_s / R0 + angle, p[:, 1] * in_y
+        a = p[:, 0] / R0 + angle
         q[:, 0], q[:, 2] = p[:, 2] * np.sin(a), p[:, 2] * np.cos(a)
         return q
-    return solid.as_original().simplify(FINE).refine_to_length(0.7).warp_batch(bend)
+    return finer(solid, (fine, 13.0, 13.0)).warp_batch(bend)
+
+
+def tapered(solid: m3d.Manifold, taper) -> m3d.Manifold:
+    """The flat part with s and y shrunk to taper(r), still flat."""
+    def shrink(p):
+        q = np.array(p)
+        in_s, in_y = taper(p[:, 2])
+        q[:, 0], q[:, 1] = p[:, 0] * in_s, p[:, 1] * in_y
+        return q
+    return finer(solid, (2.0, 13.0, 0.8)).warp_batch(shrink)
 
 
 def upright(solid: m3d.Manifold, angle: float) -> m3d.Manifold:
@@ -241,7 +272,7 @@ def joint_angle(half: float) -> float:
 
 
 def bar(angle: float) -> m3d.Manifold:
-    reach = EYE_HALF + SIDE_GAP + 0.4
+    reach = EYE_HALF + SIDE_GAP + 0.45
     rod = m3d.Manifold.cylinder(2 * reach, BAR / 2, BAR / 2, 72, True).rotate([90, 0, 0]).translate([0, 0, JOINT])
     return upright(rod, angle)
 
@@ -250,39 +281,38 @@ def slot(half: float) -> m3d.Manifold:
     """What the neighbour's strap needs of the end wall at s = -half: a slot, open to the back."""
     w = EYE_HALF + SIDE_GAP
     mouth = np.array([(s, a * (w + d), z) for s in (-half - 2, -half + 1.6) for a in (-1, 1)
-                      for d, z in ((0, BACK + EDGE), (EDGE + 0.03, BACK - 0.03))])
+                      for d, z in ((0, BACK + EDGE), (EDGE, BACK), (EDGE, BACK - 0.03))])
     return (window((-half - 2, -half + 1.6), (-w, w), (BACK - 2, JOINT + EYE_R + RUN), 's', 0.15, ((-half, -1),))
             + m3d.Manifold.hull_points(mouth))
 
 
 def eye(angle: float, face: float, wall: float) -> m3d.Manifold:
-    """The closed strap round the bar at `angle`, from the end face `face` mm before it, in whose wall it is rooted: one
-    rounded section swept round a stadium, with the fillets it leaves the back frame by."""
-    bend, soft, half = EYE_R - STRAP / 2, 0.12, np.array([STRAP / 2, EYE_HALF])
-    near, turn = EYE_R - face - wall + 0.02, np.linspace(-np.pi / 2, np.pi / 2, 46)
-    path = [(0.0, a) for a in turn] + [(near, a + np.pi) for a in turn]
-    corner = np.array([np.pi / 8, 3 * np.pi / 8])
-    section = np.array([(half - soft) * sign + soft / math.cos(math.pi / 8) * np.array([np.cos(q + a), np.sin(q + a)])
-                        for q, sign in ((0, (1, 1)), (np.pi / 2, (-1, 1)), (np.pi, (-1, -1)), (1.5 * np.pi, (1, -1)))
-                        for a in corner])
-    rings = [np.c_[c + (bend + section[:, 0]) * np.cos(a), section[:, 1], JOINT + (bend + section[:, 0]) * np.sin(a)]
-             for c, a in path]
-    n, k = len(path), len(section)
-    i, j = (g.ravel() for g in np.meshgrid(np.arange(n), np.arange(k), indexing='ij'))
-    p, q, u, v = i * k + j, (i + 1) % n * k + j, i * k + (j + 1) % k, (i + 1) % n * k + (j + 1) % k
-    ring = m3d.Manifold(m3d.Mesh(np.vstack(rings).astype(np.float32),
-                                 np.vstack([np.c_[p, u, q], np.c_[q, u, v]]).astype(np.uint32)))
-    if ring.status() != m3d.Error.NoError or ring.volume() <= 0:
-        raise ValueError(f'glbr0031 strap: not a solid ({ring.status()}, {ring.volume():.3f} mm3)')
-    f, e = 0.3, 0.08                                       # the fillet's radius and its own soft edge
-    arc = [(-face + f - (f + e) * math.cos(t), EYE_HALF + f - (f + e) * math.sin(t)) for t in np.linspace(0, np.pi / 2, 19)]
-    foot = np.array([(-face - 0.3, 0.0), (-face + f, 0.0), *arc[::-1], (-face - 0.3, arc[0][1])])
-    foot = m3d.CrossSection([foot], m3d.FillRule.NonZero).extrude(STRAP - 2 * e - 0.05).translate([0, 0, JOINT - EYE_R + e])
-    foot = foot.minkowski_sum(puck(e))
-    # the strap's round top would leave a crevice of 0.1 mm where it meets the wall: its flat top runs on into the wall
-    lo, hi = np.array([-face - 0.1, 0.02 - EYE_HALF, JOINT + EYE_R - 0.4]), np.array([near, EYE_HALF - 0.02, JOINT + EYE_R - 0.005])
-    step = m3d.Manifold.cube(hi - lo - 2 * soft).translate(lo + soft).minkowski_sum(ball(soft))
-    return upright(union([ring, step, foot, foot.mirror([0, 1, 0])]), angle)
+    """The strap round the bar at `angle`, flat: rooted `wall` deep in the end face that lies `face` mm before the bar. One
+    outline seen from the side, as wide as the strap, with the fillets it leaves the end face by; its back is the link's
+    own back face, and it is bent with the link, so no step is left between them."""
+    e, back, root = 0.12, -(EYE_R + DEEP), -face - wall
+    side = m3d.CrossSection.batch_hull([m3d.CrossSection.circle(EYE_R - e, 72),
+                                        m3d.CrossSection([[(root + e, 0), (0, 0), (0, EYE_R - e), (root + e, EYE_R - e)]])])
+    curl = [((EYE_R - e) * math.sin(q) ** 0.7, (back + e) * math.cos(q) ** 0.7) for q in np.radians(np.arange(0, 91, 3))]     # its tip rolls in
+    side = side + m3d.CrossSection([[(root + e, 0), (root + e, back + e), *curl]])
+    plan = m3d.CrossSection([[(root + e, e - EYE_HALF), (EYE_R + 1, e - EYE_HALF), (EYE_R + 1, EYE_HALF - e), (root + e, EYE_HALF - e)]])
+    f = 0.3                                                # the fillets at the end face
+    arc = [(-face + f - (f + e) * math.cos(q), EYE_HALF + f - (f + e) * math.sin(q)) for q in np.radians(np.arange(0, 91, 5))]
+    for j in (1, -1):
+        fan = np.array([(root + e, 0.0), (-face + f, 0.0), *arc[::-1], (root + e, arc[0][1])]) * (1, j)
+        plan = plan + m3d.CrossSection([fan], m3d.FillRule.NonZero)
+    upright_ = side.extrude(4.0).rotate([90, 0, 0]).translate([0, 2.0, 0])                    # x, z of the outline on x, r
+    body = (upright_ ^ plan.extrude(8.0).translate([0, 0, -4.0])).minkowski_sum(ball(e))
+    hole = m3d.Manifold.cylinder(4.0, BAR / 2 + RUN, BAR / 2 + RUN, 72, True).rotate([90, 0, 0])
+    k = R0 / JOINT
+    return (body - hole).scale([k, 1, 1]).translate([angle * R0, 0, JOINT])
+
+
+def bar_blocks(half: float) -> list:
+    """The wall is thicker round both ends of the bar, so that the whole bar ends inside metal and no stub shows."""
+    k, w = R0 / JOINT, EYE_HALF + SIDE_GAP
+    s = (-half + 0.2, -half + (BAR_IN + BAR / 2 + 0.17) * k)
+    return [softbox(s, sorted((j * (w + 0.02), j * (w + 0.75))), (JOINT - 0.62, JOINT + 0.62)) for j in (-1, 1)]
 
 
 # --- a link ----------------------------------------------------------------------------------------------------------
@@ -293,6 +323,15 @@ def notches(s: tuple, inner_y: float, long: float = PAD_S) -> list:
             gap((s[0] - 1, s[1] + 1), (-inner_y, inner_y), (END_TOP, 40))]
 
 
+def pillow(at: list) -> m3d.Manifold:
+    """What stands above the softly crowned claw tops, each a dome PILLOW high at its middle in `at`; before `soften`."""
+    top = FRONT - EDGE
+    slab = m3d.Manifold.cube([1.3, 1.3, 1.0], True)
+    ball_ = m3d.Manifold.sphere(CROWN_R, 144).translate([0, 0, -CROWN_R])
+    one = slab.translate([0, 0, -0.2]) - ball_
+    return union([one.translate([s, y, top]) for s, y in at])
+
+
 def link(light: bool = False) -> m3d.Manifold:
     """One link round the wrist with its middle at angle 0, its seat not yet cut."""
     wall = LIGHT_WALL if light else 0.76
@@ -301,19 +340,21 @@ def link(light: bool = False) -> m3d.Manifold:
     pad_s, pad_y = link_taper(FRONT)
     room = (max(half_link(29.0 * K) - wall, WIN_S * in_s) / in_s, (3.18 * K - wall) / in_y)      # behind the back frame
     body = soften(block((-BACK_S, BACK_S), (-BACK_Y, BACK_Y), (BACK, FRONT))
-                  - union(notches((-BACK_S, BACK_S), PAD_IN / pad_y, PAD_S / pad_s)))
+                  - union(notches((-BACK_S, BACK_S), PAD_IN / pad_y, PAD_S / pad_s))
+                  - pillow([(i * (BACK_S - PAD_S / pad_s / 2), j * (BACK_Y + PAD_IN / pad_y) / 2) for i in (-1, 1) for j in (-1, 1)]))
     body = body - union([
         window((-WIN_S, WIN_S), (-WIN_Y, WIN_Y), (BACK - 2, floor + 0.05), 'r', 0.25, ((BACK, -1),)),
         m3d.Manifold.cube([2 * room[0], 2 * room[1], LEDGE - floor]).translate([-room[0], -room[1], floor]),
         bore(0.0, BORE / in_s, BORE / in_y),
         window((-SIDE_WIN[2] / in_s, SIDE_WIN[2] / in_s), (-9, 9), SIDE_WIN[:2], 'y', 0.22, ((BACK_Y, 1), (-BACK_Y, -1))),
         slot(BACK_S)])
-    here = half_link(JOINT)
+    here = float(half_link(JOINT))
     back = joint_angle(here)
     ahead = STEP - back                                    # the bar in the next link
     face = (ahead - here / R0) * JOINT
     rooted = (here - room[0] * link_taper(JOINT)[0]) * JOINT / R0 - 0.17          # inside the end wall, not through it
-    return union([flow(body, 0.0, link_taper), bar(-back), eye(ahead, face, rooted)])
+    grown = tapered(body, link_taper) + union([*bar_blocks(here), eye(ahead, face, rooted)])
+    return flow(grown, 0.0) + bar(-back)
 
 
 # --- the clasp, flat, s = 0 at its middle ----------------------------------------------------------------------------
@@ -462,7 +503,7 @@ def clasp_short(light: bool = False) -> m3d.Manifold:
     root = softbox((s0 + 0.2, 5.3), (-1.52 - ARM / 2, -1.52 + ARM / 2), (BACK + 0.3, SPRING + BLADE))
     ahead = CLASP / R0 / 2 + (PITCH / 2 / R0 - joint_angle(half_link(JOINT)))      # the bar in the first link
     face = (ahead - BOX_S / R0) * JOINT
-    return union([flow(union([body, root]), 0.0), eye(ahead, face, (BOX_S - SHORT_WIN[1]) * JOINT / R0 - 0.05)])
+    return flow(union([body, root, eye(ahead, face, (BOX_S - SHORT_WIN[1]) * JOINT / R0 - 0.05)]), 0.0)
 
 
 # --- the folding safety ----------------------------------------------------------------------------------------------
