@@ -374,15 +374,20 @@ def scale_rope(ground, arch, legs: float = LEGS) -> tuple[np.ndarray, np.ndarray
     return laid(ground, scale_line(arch, legs), ROPE_LIFT, 0.22)     # stiff enough to turn the dome's edge without a kink
 
 
-def feather(ground, arch, legs: float = LEGS) -> list[m3.Manifold]:
-    """One scale: a tongue that comes out of the metal and rises to its tip, and the rope that stands round its edge."""
+def sheet(ground, arch, over: float = 0.0) -> m3.Manifold:
+    """A scale's tongue: it comes out of the metal and rises to its tip. over: mm its skin is lifted, for its finish."""
     a, tip, b = (np.asarray(p, float) for p in arch)
     root = (a + b) / 2
     v, u = np.meshgrid(np.linspace(0, 0.992, 18), np.linspace(-1, 1, 22), indexing='ij')
     at, up = ground.lay(root + (u * np.sqrt(1 - v ** 2))[..., None] * (b - a) / 2 + v[..., None] * (tip - root))
-    wound = scale_rope(ground, arch, legs)
     rise = STEP_UP * (1.06 * v ** 2 - .06) + PILLOW * (1 - u ** 2) * 4 * v * (1 - v)
-    return [slab(at + rise[..., None] * up, at - 0.3 * up), rope(*wound), solder(*wound)]
+    return slab(at + (rise + over)[..., None] * up, at - 0.3 * up)
+
+
+def feather(ground, arch, legs: float = LEGS) -> list[m3.Manifold]:
+    """One scale: its sheet, and the rope that stands round its edge."""
+    wound = scale_rope(ground, arch, legs)
+    return [sheet(ground, arch), rope(*wound), solder(*wound)]
 
 
 def head_feathers() -> m3.Manifold:
@@ -558,8 +563,11 @@ def strap() -> m3.Manifold:
     middle = (left + right[cKDTree(right).query(left)[1]]) / 2
     on = np.flatnonzero(middle[:, 1] < mm([0, STRAP_FROM])[1])
     line, up = gaussian_filter1d(middle[on], 4, axis=0, mode='nearest'), unit(gaussian_filter1d(up[on], 6, axis=0, mode='nearest'))
+    run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+    fine = np.linspace(0, run[-1], int(run[-1] / .03))
+    line, up = (PchipInterpolator(run, q)(fine) for q in (line, up))
     w, h = STRAP / 2, RIDGE_WIRE / 2 + ROPE_LIFT                 # `ribbon` counts from the metal, ROPE_LIFT under the line
-    a = np.linspace(0, np.pi / 2, 7)
+    a = np.linspace(0, np.pi / 2, 22)
     edge = np.c_[w - .13 + .13 * np.sin(a), h - .13 + .13 * np.cos(a)]
     return ribbon(line, up, [(-w, -.25), *(edge[::-1] * [-1, 1]), *edge, (w, -.25)])
 
@@ -767,13 +775,18 @@ def patina() -> tuple[m3.Manifold, m3.Manifold]:
     return brown - black, black
 
 
-PATINA = ('oxidised', 'antiqued', 'satin_yellow')
+PATINA = ('oxidised', 'antiqued', 'old_gold', 'satin_yellow')
+WASH = 0.03                                             # mm over the sheets that takes their deeper gold
 
 
 def areas() -> tuple[m3.Manifold, ...]:
-    """The three finishes of PATINA, in that order: all that neither keeps patina nor lies at the back is brushed."""
+    """The finishes of PATINA, in that order. photo: the sheets and the beak are a deeper gold than the wires on them, which
+    are rubbed bright; the back stays plain."""
     brown, black = patina()
-    return black, brown, m3.Manifold.cube((60, 60, 20), True).translate((0, 0, 10.2)) - union([brown, black])
+    front = m3.Manifold.cube((60, 60, 20), True).translate((0, 0, 10.2))
+    under = union([dome_solid(-WASH), Field(beak_field().d - WASH).solid(), *(sheet(Dome(), a, WASH) for a in head_arches()),
+                   *(sheet(Flat(EAR_Z[1]), mm(a), WASH) for a in traced.TUFTS)]) ^ front
+    return black, brown, under - union([brown, black]), front - union([under, brown, black])
 
 
 def within(part: m3.Manifold) -> m3.Manifold:
