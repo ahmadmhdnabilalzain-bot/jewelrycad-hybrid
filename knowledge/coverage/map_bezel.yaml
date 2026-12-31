@@ -79,3 +79,35 @@ places:
   axes: [finger size]
   rows: [bezel_ring_resize]
   state: weak
+- decision: scale and stone shape from the photo
+  axes:
+  - finger size
+  rows:
+  - photo_scale_and_stone_shape
+  state: weak
+- decision: finish and the metal it takes
+  axes:
+  - metal
+  rows:
+  - polishing_allowance
+  state: weak
+- decision: checks before the file leaves
+  axes:
+  - every
+  rows:
+  - file_checks_before_sending
+  state: weak
+- decision: band width and thickness
+  axes:
+  - metal
+  - finger size
+  rows:
+  - shank_thickness
+  - solitaire_shank_taper
+  state: closed
+- decision: which way a long stone lies, east-west
+  axes:
+  - stone shape
+  rows:
+  - solitaire_stone_direction
+  state: closed

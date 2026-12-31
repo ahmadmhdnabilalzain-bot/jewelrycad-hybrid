@@ -20,6 +20,7 @@ SAME = 0.8              # two claims that share this much of each other are one 
 MIN_MM3 = 0.01          # below this a claim is nothing a caster would see
 TOUCH_MM = 0.03         # a cut's surface this close to the metal's is a wall of it
 WALLED = 0.4            # share of a cut's surface that must be a wall: a body lying on the skin has one side
+SHOWN = 0.02            # share of a solid element's surface that must be the metal's surface: less and nobody sees it
 AIR = ('engraving.hand', 'engraving.bright_cut', 'engraving.laser', 'engraving.machine', 'texture.hammered',
        'texture.florentine')
 RAISED_OR_CUT = ('motif.lettering', 'engraving.relief_cast')
@@ -53,7 +54,8 @@ def _one(name: str, kinds: set[str], count: int, claimed: list, solid, metal) ->
             continue
         inside = (body ^ solid).volume() / body.volume()
         if inside >= PRESENT:
-            present.append(body)
+            if len(present) >= count or _walled(body, metal) >= SHOWN:     # the measure is slow: only as many as needed
+                present.append(body)
         elif inside <= EMPTY and _walled(body, metal) >= WALLED:
             cut.append(body)
     if kinds & set(AIR):

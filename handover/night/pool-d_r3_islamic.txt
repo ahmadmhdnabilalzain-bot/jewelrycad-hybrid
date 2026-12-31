@@ -1,0 +1,22 @@
+# Islamic, round 3 (20 other questions). Self-judged by the writer of the rows: read as an upper bound.
+# question | verdict (fit/weak/missing) | row or page section
+customer sends a picture of calligraphy | fit | isl_script_choice (trace, checked sign by sign)
+name translated from Latin letters | missing | added isl_name_transliteration
+woman's ring with the name of God | fit | isl_sacred_placement
+verse inside a bracelet | fit | isl_sacred_placement
+dot size | fit | isl_dots_held
+hamza in cut-out | weak | lettering.md hamza drawn larger and free
+thickness of a cut-out name | weak | lettering.md 2.0 thick
+6-point grid | fit | isl_geometry_construction
+5-point star tiling | fit | isl_geometry_construction
+pattern round a ring band | missing | added isl_pattern_on_round
+pattern over a dome | missing | added isl_pattern_on_round
+symmetry of arabesque | fit | isl_arabesque
+crescent's ring for the chain | weak | isl_calligraphy_bail covers words only
+eye stone colour | fit | isl_hand_eye
+man's ring face size | weak | map now names signet_face_size_and_shape
+amber prayer beads | fit | isl_tasbih
+tassel cap | fit | isl_tasbih
+box pendant for a written prayer | missing | added isl_amulet_case
+date in Arabic digits | missing | added isl_arabic_digits
+sheet line for sacred text | fit | isl_text_source
