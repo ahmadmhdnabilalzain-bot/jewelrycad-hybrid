@@ -269,6 +269,19 @@ def test_a_model_that_keeps_talking_is_stopped_at_the_time_limit():
         assert 0 < j.model._client.requests[0]['timeout'] <= 2
 
 
+def test_a_folder_that_holds_another_order_is_refused():
+    """JB-04 again: the same folder reordered in white gave back the delivered yellow piece, without a word."""
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = job(d, [])
+        assert loop.new_job(j.folder, Path(d) / 'sent.jpg', dict(RING)) == j.folder      # the same order goes on
+        try:
+            loop.new_job(j.folder, Path(d) / 'sent.jpg', dict(RING, colour='white'))
+        except ValueError as e:
+            assert 'another order' in str(e), e
+        else:
+            raise AssertionError('another order was laid on a worked folder')
+
+
 def test_a_tool_that_needs_what_the_walls_hide_points_to_the_agents_own():
     with tempfile.TemporaryDirectory() as d:
         j, _ = job(d, [])
