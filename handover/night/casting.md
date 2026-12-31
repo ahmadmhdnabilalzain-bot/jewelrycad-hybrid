@@ -1,50 +1,59 @@
 # Night "casting" (claude/night-casting)
 
-## State
-- c79a5a0: a wall of even thickness under 0.12 mm over 0.04 mm2 is refused (`castability.thin_walls`).
-- d2966e8: an undeclared thin ring wall of a hollow is refused away from a seat (`wall.declared`).
-- 6b69a88: 0.12 wire and 0.38 ring wall refused. e6bbaaf: narrow straight holes and corner joints refused.
-- d464435 (lead's review): a thin wall of a bore or cavity on ANY piece is declared (`Order.hollow`,
-  `Order.wall_mm`) or refused (`wall.hollow`), the 0.38 pendant walls included; no solid = `solid`.
+## Refused now (each planted, each with a test)
+- Even wall under 0.12 mm (`castability.thin_walls`). 0.12 wire, 0.38 ring wall between bores.
+- Undeclared thin wall of a bore or cavity (`wall.hollow`), away from a seat; straight narrow holes; corner joints.
+- `edge.feather`: under 0.1 mm thick, faces within 25 degrees, 1 mm long or more.
+- `hole.blind_deep`: a blind hole deeper than 2 x its width (under a stone 2.25, CD-038). Read on its axis to 0.01 mm.
+- `hollow.drain` reads apart only `Expected.castings` and a swivel's bezel; several bodies are read as they lie.
 
-## Thin patches by depth and area (old reading, files that carry one; 36 designer files, 26 of ours)
+## Refused today on our pieces (`engine/test_known_refused.py`; no piece's record was touched)
+| piece | check | measure | where |
+|---|---|---|---|
+| sunflower | feather | 2.08 long, 0.03 thick | (-5.17, -4.84, 10.47) |
+| panther | feather | 2.08, 0.05 | (-4.24, -0.35, 7.61) |
+| rehearsal_r2 | feather | 4.23, 0.06 | (-1.40, -23.14, -0.48) |
+| met446732 | feather | 1.26, 0.07 | (-25.32, -22.67, -2.02) |
+| rg158 | feather | 1.00, 0.01 | (-1.82, 1.71, 9.23) |
+
+`cad/test_shank_designs.py` is red: rg188's swirl has a real 0.08 skin over a cavity at (-1.28, -0.48, 8.74).
+
+## Thin patches, the table behind the 0.12 line (36 designer files, 26 of ours)
 | thinner than | designer: >=0.05 / 0.25 / 0.5 / 2 mm2 | ours: >=0.05 / 0.25 / 0.5 / 2 mm2 |
 |---|---|---|
 | 0.05 | 6 / 2 / 1 / 0 | 6 / 2 / 0 / 0 |
-| 0.08 | 10 / 4 / 3 / 0 | 12 / 12 / 7 / 1 |
 | 0.12 | 13 / 11 / 5 / 1 | 16 / 13 / 9 / 1 |
-| 0.18 | 23 / 12 / 6 / 3 | 18 / 14 / 11 / 1 |
 | 0.25 | 29 / 13 / 7 / 3 | 18 / 14 / 11 / 2 |
-No depth-and-area line refuses the planted membranes and passes the designers, so only EVEN walls are judged
-(within 0.02 mm), measured straight through. Number: `printers.csv printer.heygears.pac10` "min wall 0.12 mm" (L).
-9 designer files carry such walls: told (warn), not refused.
-
-## The lead's glbr0031 case (signed at night-piece-4 256be95, castable True)
-- That branch's engine has no `thin_walls`. The same build under this branch: castable False, "1 walls under
-  0.12 mm, thinnest 0.020 mm" at (9.67, 2.64, -29.56). Its twin at y=-2.61 is just under the area.
-- The small spurs at the links' claw corners (seat meets a sloped face, about 39 degrees, at most 0.085 mm2)
-  are NOT refused: corners, not walls. 22 of 35 designer solids carry larger ones; N6 none.
-
-## Our pieces that now fail until their builder declares or thickens (none was changed)
-- fins 0.03 to 0.07 mm: met446732, met451447, rehearsal_r4, rehearsal_r5. Straight 0.36 holes: rehearsal_r6.
-- bore or cavity wall: glbr0031, met238030, met451447, panther, sunflower, rehearsal_r4 to r7.
-- warned only, under a stone seat: neck10010, rg173, rg230.
+No depth-and-area line parts the planted membranes from the designers, so only EVEN walls are judged.
 
 ## Traps
-- `wall.hollow` would refuse many designer rings (walls 0.02 to 0.40 mm at bores). Never point it at one.
-- Under a seat it needs 0.5 mm2 below 0.24, not the median: a drill beside a band's side tapers.
-- Flanges and bead crevices are no hollow: it asks only where a bore or cavity is closed all round.
+- `wall.hollow` on a designer ring refuses many (0.02 to 0.40 at bores). Never point it at one.
+- A surface sample rarely lands on a hole's axis or a thin fin: re-centre, and sample fins at 0.05.
 - A test hollow must be drained, or `voids` does the refusing. `manifold.ray_cast`: long rays in 0.5 mm steps.
+- Manifold's `batch_hull` differs run to run; Qhull for posts that must come out the same (rg154).
+- `test_known_refused` rg158 and sunflower fetch photos (training originals; the tip also reads two from a release).
+
+## Not covered (thin walls)
+- Tapered blades 0.015 to 0.12 mm thick whose faces meet at 13 to 25 degrees and are under 1 mm long (over 1 mm
+  and under 0.1 thick, `edge.feather` catches them). Only the sampled reading sees them, and it depends on where the
+  samples fall: an ideal 14 degree wedge was found under 1 seed in 10, a 20.7 degree one under none.
+- Walls found under every seed: two faces within 13 degrees (planted 0.055 membrane and 11.8 degree blade).
+### Those tapers on 28 stored meshes (measured only, nothing refuses them; patches are per face, 0.04 mm2 and up)
+| piece | under 1 mm, not caught | walls refused / feather now | thinnest patch: mm, angle, long, x,y,z |
+|---|---|---|---|
+| rehearsal_r7 | 1 | 0 / pass: WOULD NEWLY FALL | 0.058, 25, 0.29, (-16.17, 3.54, -2.15) |
+| sunflower | 20 (+8 over 1 mm) | 0 / fail | 0.024, 19, 0.57, (7.28, -3.77, 9.57) |
+| rehearsal_r2 | 9 | 0 / fail | 0.030, 18, 0.42, (-2.55, -15.71, -0.01) |
+| rehearsal_r5 | 53 | 46 / pass | 0.039, 18, 0.51, (-30.92, 21.89, 5.98) |
+| rehearsal_r6 | 8 | 21 / pass | 0.033, 21, 0.61, (-1.76, -4.31, 4.65) |
+| met451447 | 8 | 1 / pass | 0.052, 24, 0.69, (5.45, 21.35, 23.13) |
+| rehearsal_r4 | 2 | 3 / pass | 0.103, 24, 0.61, (9.30, -31.56, 8.92) |
+| met446732 | 2 | 29 / fail | 0.038, 18, 0.32, (-22.92, -24.42, -2.46) |
+panther: 2, both 1 mm or longer (feather refuses it). The other 19 meshes have none. Designer files: not measured.
 
 ## Not done
-- Fault bank on the merged tree: the five stone rows on the pave piece were not re-run. "collet missing"
-  passed 690 seat checks in `bench/gem_fit` without ending (75 s earlier tonight); cause not traced.
-  All other rows ran; only the three ripple rows are not caught (06).
-- A heavy lump behind a thin neck is refused only when it unbalances the piece.
-
-- `bench/test_sign_off_complete.py::test_the_sheet_says_the_pulled_length_and_the_play` fails (9.1 mm play, wants 9.0):
-  the lead's new test, fails the same on the lead branch alone (09ef4be6). Its other 10 tests pass.
-
-## Next
-1. Trace the `gem_fit` time on the pave piece.
-2. A caster's own minimum wall to replace 0.12 (asked: `questions_for_people.md`, caster set 2, q9).
+- One drain rule with the checks session's cases (`claude/night-checks` `bench/test_drain_as_cast.py`). NEXT.
+- Walls at settings (lead's step): warning 0.24 to 0.5 under a seat; judge declared walls by patch, not median;
+  lip floor per setting; the table over stored pieces.
+- Lead's piece-3 tool faults, items 2 to 5.
+- `test_nonring_job_earring` peaks near 6.8 GB (with or without this work): run it alone.

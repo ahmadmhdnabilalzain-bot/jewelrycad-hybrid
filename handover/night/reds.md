@@ -1,36 +1,35 @@
-# reds: the five known red test files
+# reds: the red tests, then finished-piece sign-offs
 
 ## State
-- Cause 1, categories: `0c91125`. Anklet is `bracelet.anklet`; cufflinks and tie bar are bench kinds, which the older
-  path refuses with "bench path". A test compares every vocabulary word with its builder (`engine/test_pieces.py`).
-- Cause 2, faceting: `35748bd`. `coarse_faceting` leaves out a crease whose two faces lie on one declared stone's surface.
-- Cause 3, crevices: the filler no longer stays 0.6 cells under its own closed form (`SINK_CELLS` removed). All five
-  red files and the 46 other files that reach the three changes passed; rerun of the red five after the merge: green.
+- Five red files mended: categories `0c91125`, faceting `35748bd`, crevices `ad8cbe9` + `ca3ad92`.
+- Locket knuckle wall 0.55 `86cfe1ef`. A test file with no measured CI time is refused `be413831`.
+- Hoops/huggies can be signed (stub and knuckle walls, ball and eye facets) `4ff78a8f`, `507516da`.
+- Default 18k hinged bangle signs, 32.08 g `ae502fc1`: five builder faults, no limit moved.
+- Sign-off tests: `cad/test_hoop_signoff`, `test_fitting_signoff` (lever back, omega), `test_bangle_signoff(+_faults)`,
+  `test_box_clasp_signoff` (tennis bracelet: only the judge's "stones: open" line is left, never a pass).
+- Lead's second round: rg188 feather edge (open cluster wire over a 1 mm stone's girdle) `ced568dc`; `wall.hollow`
+  counts a shallow blind hole as a bore `e99782e4`; omega stud, hoop, huggie pass the turn bar `da21bf4f`; box clasp
+  core vent, and `gem_fit` compares seat heights on one-wall rings only `e6fda41a`.
 
-## Crevices: what the pictures and numbers showed
-- A real pave (dome, honeycomb, snout, grains, rows) had NO crevice under 0.13 mm. A wall stood 0.06 mm off an outer
-  bead of a real pave made one: a thin wedge along the wall's foot, beside the bead. It closed in one round and nothing
-  else moved.
-- Two posts: the reading was right and the test was right. The first filling stopped short at its ends and left walls
-  0.119 mm apart; the second, wider ball then ran past the test's window at the foot.
-- 27 cases (9 gaps, 3 rotations), old -> new: all closed, nothing left, both. Second round 5 -> 2. Past the window of
-  the test (x 0.1) 7 -> 5 cases.
-
-## Not done / open
-- The window is met for the test's geometry, not for every gap and rotation (5 of 27 reach x 0.102 to 0.125).
-- Exact wall coverage at the filler's tip is under the grid's resolution (0.017 mm): widths there scatter 0.11 to 0.14
-  whatever the setting, so what proves a filling is the printer reading (`too_fine`), not geometry.
-- The new filler is about 12 % more volume (the closed form itself); no metal is lost.
-- web/: no cufflinks or tie bar in its list; routing them to the agent needs `PIECE_TYPES` and `AGENT_KINDS` (not touched).
-- `bench/start.py` `ASSUMED_MM` lacks cufflinks and tie_bar (merge-a's file).
-- The sentence added to the reader's rubric was not tried on a live reader.
-- A detail judgment from an STL alone has no stones, so a flat seat notch still reads as coarse there.
-- `finish.py` and `lighten.py` measure without stones (before/after comparison only).
+## Not done / found
+- Waiting on the closures fields in the lead's tip: lever back, omega, box clasp declare `Order.closures`, `pins`,
+  spring state. Judge: a spring leaf free of every wall but its root (slit 0.2+), hinge bores on one line.
+- Waiting on castings in the light version: the light hinged bangle does not sign today.
+- A job must declare a bangle's halves (`Piece(castings=...)`), else `bench.split` refuses them: 0.11 mm.
+- `split._laid_out` names equal parts by volume only: a pressed left hinge is told as "hoop_l and arm_r".
+- Printer turn bar (5 deg) still fails: halo stud 7.5, chandelier 8.45, climber 5.64 (`test_earrings` CASES).
+- Sculpted hoop closure (`earring.py`) has no sign-off test.
+- Hollow ram: handed to the ram session (saw teeth).
+- `wall.hollow` table: panther, neck10010, rg173, ring008, met446732 not measured (need the real photo).
+- web/: no cufflinks or tie bar in its list. `bench/start.py` `ASSUMED_MM` lacks both.
+- Crevices: 5 of 27 gap/rotation cases reach x 0.102 to 0.125 past the test's window.
 
 ## Traps
-- Do not put `engine/cad` on `sys.path`: numba then takes `cad/coverage.py` for `coverage`.
-- `too_fine` samples the skin: a short sliver right under the limit is found on one mesh and missed on the next.
+- Do not put `engine/cad` on `sys.path` (numba takes `cad/coverage.py` for `coverage`).
+- Swept bracelet facets each carry their own `face_id`: without it the kernel merges and recuts them into nicks.
+- `too_fine` samples the skin: a sliver right under the limit is found on one mesh and missed on the next.
+- The bangle tests take 11 and 8 minutes, the box clasp 8.
+- Stud 7 of the omega pave field sits at 7.96 % sunk (limit 8): two beads crowd it.
 
 ## Next
-- If a filled crevice comes back as `left` on a real piece, look at `ROUND_MM` (0.02): the margin over the limit at a
-  meniscus tip is only a few thousandths of a millimetre.
+- Declare the closures once the fields land; then the light bangle.

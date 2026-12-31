@@ -277,7 +277,9 @@ def trimesh_to_manifold(tm: trimesh.Trimesh) -> m3d.Manifold:
 # through every cut and move, and the pose is read back off the finished solid. bench.gem_fit holds each gem against it.
 CUTS: dict[int, tuple] = {}
 CARRIED: dict[int, list] = {}      # solid rebuilt from a trimesh -> the record that trimesh carried
-SEAT_KINDS = ("round", "pave", "collet", "fancy", "head")
+SEAT_KINDS = ("round", "pave", "collet", "fancy", "head", "flat")
+FLAT_OUTLINES = ("round", "oval", "pear", "cushion", "wedge", "marquise", "emerald", "princess")
+FLAT_FIT = 0.04                               # room all round a flat-backed stone in its seat
 CALIBRATED_CUTS = ("hexagon", "kite", "trapezoid", "halfmoon")  # cut by cad.heads only, on export's own outline
 PAVE_UNDER_MM = 0.02                          # bench.pave: a pave stone's girdle middle lies this far under the plane     # tag -> (shape, L, W, the gem's middle above the seat plane, the cutter in its own frame)
 def tag_seat(cutter: m3d.Manifold, kind: str, shape: str, L: float, W: float, extra: tuple = ()) -> m3d.Manifold:
@@ -303,7 +305,8 @@ def read_seats(man: m3d.Manifold, mesh=None) -> list[tuple[tuple, np.ndarray]]:
             out.append((CUTS[tag], pose))
         for spec, at in CARRIED.get(tag, ()):
             out.append((spec, np.column_stack([pose[:, :3] @ at[:, :3], pose[:, :3] @ at[:, 3] + pose[:, 3]])))
-    return out
+    # one record per seat: every run of the mesh repeats it, and each rebuild from a trimesh multiplies the copies
+    return list({(spec, (np.round(pose, 5) + 0.0).tobytes()): (spec, pose) for spec, pose in out}.values())
 
 
 def seat_level(spec: tuple) -> float:
@@ -316,6 +319,8 @@ def seat_level(spec: tuple) -> float:
         return heads.girdle_z(shape, W) + heads.proportions(shape, W)["girdle"] / 2
     if kind == "fancy":
         return girdle_level(shape, W, *extra)
+    if kind == "flat":
+        return 0.0                                              # its back lies on the plane
     return girdle_level("round", W, kind="collet" if kind == "collet" else "seat")
 
 
@@ -328,8 +333,19 @@ def seat_body(spec: tuple) -> m3d.Manifold:
         return heads.seat_cutter(shape, L, W, W, **({"bur": extra} if extra else {"hole_ratio": None}))
     if kind == "fancy":
         return fancy_seat_cutter(shape, L, W, W, None, pavilion_deg=extra[0])
+    if kind == "flat":
+        return flat_seat_cutter(shape, L, W, 0.4 * W)
     return cq_to_manifold((collet_cutter if kind == "collet" else round_seat_cutter)(
         W, W, **({} if kind == "collet" else {"hole_ratio": None})))
+
+
+def flat_seat_cutter(outline: str, L: float, W: float, height: float) -> m3d.Manifold:
+    """The seat of a flat-backed stone of any outline, tagged: a flat bed at z = 0, open upwards over the whole stone."""
+    import export
+    if outline not in FLAT_OUTLINES:
+        raise ValueError(f"no seat for a flat-backed stone of outline {outline!r}; known: {', '.join(FLAT_OUTLINES)}")
+    cs = m3d.CrossSection([export._outline(outline, L, W, 160).tolist()]).offset(FLAT_FIT, m3d.JoinType.Round, 2.0, 96)
+    return tag_seat(m3d.Manifold.extrude(cs, height), "flat", outline, L, W)
 
 
 def seats_from_data(rows: list) -> list[tuple[tuple, np.ndarray]]:
@@ -546,7 +562,10 @@ def _cached(kind: str, *args, tess: tuple = (TESS_TOL, TESS_ANG)) -> m3d.Manifol
     makers = {"seat_cutter": round_seat_cutter, "stone_cutter": stone_cutter, "cup": seat_cup,
               "prongs": prong_set,
               "collet": collet, "collet_cutter": collet_cutter, "bead": bead_pin, "prong": prong}
-    return cq_to_manifold(makers[kind](*args), *tess)
+    man = cq_to_manifold(makers[kind](*args), *tess)
+    if kind == "stone_cutter":      # cast in place and tension seats are recorded like every other
+        man = tag_seat(man, "round", "round", args[0], args[0])
+    return man
 
 
 # --- Settings -------------------------------------------------------------------------------------
@@ -1109,6 +1128,7 @@ def cabochon_seat(L: float, W: float, seat_frame: np.ndarray, hole_ratio: float 
     if hole_ratio is not None:
         cut = cut + m3d.Manifold.extrude(cs.scale((hole_ratio, hole_ratio)), RIM_BELOW + 0.1).translate(
             (0, 0, -RIM_BELOW))
+    cut = tag_seat(cut, "flat", "oval", L, W)
     slot = StoneSlot(W, seat_frame, "seat", stone_type, shape="cabochon", length=L)
     return Setting(kind="seat", stone_d=W, cutters=[place(cut, seat_frame)], stones=[slot],
                    meta={"seat_frame": seat_frame, "shape": "cabochon", "size_mm": (L, W), "cast_in_place": False})
@@ -1253,7 +1273,7 @@ def open_gallery(shape: str, L: float, W: float, seat_frame: np.ndarray, floor_d
                  windows: bool = True, window_ratio: float = GALLERY["window_ratio"],
                  ledge: float = GALLERY["seat_ledge"], metal=None) -> Setting:
     """Open the basket under a centre seat. Two cutters, both below the seat plane (z ≤ 0) and above
-    z = −floor_depth (the shank top, which stays whole):
+    z = −floor_depth (the shank top, which stays whole; the core also runs up to the girdle, inside the stone's seat):
     - the core: the girdle outline inset by `wall` (the karat's wall minimum), so the metal left around the
       stone is the AI's head wall plus `wall` under the girdle; given the piece (`metal`, a trimesh or
       Manifold), the core also keeps `wall` inside the head's own outline at every level (_following_core),
@@ -1276,6 +1296,8 @@ def open_gallery(shape: str, L: float, W: float, seat_frame: np.ndarray, floor_d
         meta["following"] = True
     else:
         core = m3d.Manifold.extrude(core_cs, floor_depth).translate((0, 0, -floor_depth))
+    # up through the seat plane to the girdle: ending on the plane left a knife edge where the seat's cone runs into it
+    core += m3d.Manifold.extrude(core.slice(-0.01), fancy_girdle_height(shape, W) + 0.02).translate((0, 0, -0.02))
     cutters = [place(core, seat_frame)]
     h = floor_depth - ledge
     if windows and h >= GALLERY["window_min_h"]:

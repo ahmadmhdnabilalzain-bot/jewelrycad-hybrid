@@ -1,0 +1,17 @@
+# Sizes from a person, photo or old piece, and what is promised; rows are in knowledge/decisions/.
+kind: fit
+for: [ring.band, bracelet.cuff]
+asked: 'ring size|bangle size|wrist size|size (?:from|of)|photo of (?:the |her |his |a )?(?:hand|finger|wrist)|oval|out.of.round|bent|toleran\w*|by the gram|how (?:close|exact)|weigh\w* (?:more|less)'
+places:
+- decision: how the size is taken
+  axes: [width, knuckle]
+  rows: [ring_size_how_to_measure, ring_size_from_a_photo, bangle_over_stiff_thumb]
+  state: weak
+- decision: oval and bent pieces
+  axes: [two diameters]
+  rows: [out_of_round_ring_or_bangle, oval_bangle_inside]
+  state: weak
+- decision: what is promised on size and weight
+  axes: [grams, mm]
+  rows: [size_told_to_customer, weight_told_to_customer, casting_size_tolerance]
+  state: weak

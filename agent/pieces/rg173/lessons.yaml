@@ -19,3 +19,24 @@
   proof: 0.058 mm between the stones now shows metal, and the stones still drop in with 0.02 mm of room
   element: head.cluster
   piece: rg173
+- what: a printer check named V cuts of 0.11 mm on the carved field, and softening the carving changed nothing
+  seen: 4 of 10 printers refused; six of the places were exactly 90 degrees open, one beside each outer stone
+  cause: they were not the carving but the square notch the seat's bur leaves under a girdle; only two were real valleys
+  cure: a bed under every girdle, added after the seats are cut; and no cut where a stone stands under 0.46 mm from the lip
+  proof: narrowest cut 0.17 mm, 10 of 10 printers in both weights
+  element: pave.carved_field
+  piece: rg173
+- what: a carved field looked ragged beside every bead, though each printer took it
+  seen: two judges saw saw-tooth steps of 0.05 to 0.1 mm and a trough that came and went
+  cause: rims, arms and cuts were cut into each other one after another
+  cure: one height for all, a turned slope and a single soft collar (scallop.carve, slope=)
+  proof: no step over 0.004 mm once round the test disc
+  element: pave.carved_field
+  piece: rg173
+- what: a bridge swept up a round drum had a torn hairline at the wall
+  seen: only in a close picture
+  cause: the sweep ran level for its last 0.03 mm
+  cure: sides on the drum's tangents, the sweep carried on through the wall at an angle
+  proof: one clean line in a picture 0.9 mm wide
+  element: shank.bypass
+  piece: rg173

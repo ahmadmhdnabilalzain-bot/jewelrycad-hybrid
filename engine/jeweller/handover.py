@@ -35,10 +35,11 @@ from PIL import Image
 
 import seats
 import text_shape
-from bench import checklist, follow, in_solid, judging, look, reading, side_by_side, sizes, trace, versions, words
-from bench.camera import Camera
+from bench import checklist, closures, corrections, follow, in_solid, judging, look, reading, side_by_side, sizes, trace, versions, words
+from bench.camera import Camera, photo_mask
 from bench.pin_catch import PinBack
 from bench.piece import Piece, own_lighter
+from bench.split import AS_BUILT
 from cad.bracelets import model
 import joints as J
 import preprocess
@@ -46,6 +47,8 @@ import preprocess
 from . import factory, likeness, misses
 
 MAX_FACES = 12_000_000
+MAX_CASTINGS = 200                                 # files one piece may be cast as; each at most this many times over
+CASTING_NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9 _.-]{0,59}')      # becomes a file name
 REBUILD_MINUTES = 30                               # the checker's own run of build.py: a guard against a hang
 STEP_MINUTES = 60                                  # any one step of a hand-over: a guard against a hang, not a budget
 TAKEN = 'taken.json'                               # the rows of sizes.yaml that the build took
@@ -80,12 +83,22 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
     solids = {'metal': piece.metal} | {f'{group}_{i}': m for group in NAMED for i, (_, m) in enumerate(getattr(piece, group))}
     if piece.as_set is not None:
         solids['as_set'] = piece.as_set
+    castings = piece.castings
+    if castings != AS_BUILT:
+        rows = []
+        for i, (name, mesh, *more) in enumerate(castings):
+            added = more[1] if len(more) > 1 else ()
+            solids |= {f'casting_{i}': mesh} | {f'casting_{i}_{j}': m for j, (_, m) in enumerate(added)}
+            rows.append({'name': name, 'times': more[0] if more else 1, 'added': [what for what, _ in added]})
+        castings = rows
     linked = piece.assembly
     if linked is not None:
         for group in ('parts', 'hardware'):
             solids |= {f'assembly_{group}_{i}': seats.manifold_to_trimesh(m) for i, (_, m) in enumerate(getattr(linked, group))}
         solids |= {f'hinge_{i}_{j}': seats.manifold_to_trimesh(m) for i, h in enumerate(linked.hinges)
                    for j, (_, m) in enumerate(h.pressed)}
+        solids |= {f'closure_{i}_{j}': seats.manifold_to_trimesh(m) for i, c in enumerate(linked.closures)
+                   for j, (_, m) in enumerate(c.pressed)}
     cuts = [c for m in (piece.metal, piece.as_set) if m is not None for c in m.metadata.get('seats', ())]
     if linked is not None:
         cuts += [c for _, m in linked.parts for c in seats.read_seats(m)]
@@ -99,13 +112,14 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
              'seats': [[*spec[:4], spec[4], pose.tolist()] for spec, pose in cuts],   # where to look, never a verdict
              'order': asdict(piece.order), 'camera': piece.camera.to_dict(), 'stones': [asdict(s) for s in piece.stones],
              'photo_stones': [asdict(s) for s in piece.photo_stones], 'built': piece.built, **{group: [n for n, _ in getattr(piece, group)] for group in NAMED},
-             'poses': [np.asarray(p, float).tolist() for p in piece.poses],
+             'poses': [np.asarray(p, float).tolist() for p in piece.poses], 'castings': castings,
              'assembly': None if linked is None else {
                  'kind': linked.kind, 'size_mm': linked.size_mm, 'target_mm': linked.target_mm, 'links': linked.links,
                  'joints': linked.joints,
                  'hinges': [{'motion': asdict(h.motion), 'moves': h.moves, 'removed': h.removed,
                              'pressed': [n for n, _ in h.pressed], 'mouth_at': h.mouth_at, 'mouth_mm': h.mouth_mm}
                             for h in linked.hinges],
+                 'closures': [closures.to_plain(c) for c in linked.closures], 'pins': [closures.to_plain(p) for p in linked.pins],
                  'parts': [n for n, _ in linked.parts], 'hardware': [n for n, _ in linked.hardware],
                  'bought': linked.bought, 'notes': linked.notes, 'heads': sorted(linked.heads)}}
     (out / 'piece.json').write_text(json.dumps(facts, default=_plain), encoding='utf-8')
@@ -151,6 +165,40 @@ def _hinge(row: dict, pressed: list) -> model.Hinge:
                        None if wide is None else float(wide))
 
 
+def _castings(rows, solid):
+    """Piece.castings from plain rows: a short name, a whole number of casts and closed meshes, or nothing is read."""
+    if rows == AS_BUILT:
+        return AS_BUILT
+    if not isinstance(rows, list) or len(rows) > MAX_CASTINGS:
+        raise ValueError(f'castings: {str(rows)[:80]!r} is not {AS_BUILT!r} or a list of at most {MAX_CASTINGS}')
+
+    def closed(key):
+        try:
+            mesh = solid(key)
+        except (KeyError, ValueError) as e:
+            raise ValueError(f'casting {key}: its mesh is lost or not a mesh') from e
+        whole = mesh.copy()
+        whole.merge_vertices()                       # a triangle soup of a closed body is closed
+        if not whole.is_watertight:
+            raise ValueError(f'casting {key}: its mesh is not closed')
+        return mesh
+
+    out = []
+    for i, row in enumerate(rows):
+        try:
+            name, times, added = row['name'], row['times'], row['added']
+            sound = (isinstance(name, str) and CASTING_NAME.fullmatch(name) and type(times) is int
+                     and 1 <= times <= MAX_CASTINGS and isinstance(added, list) and len(added) <= MAX_CASTINGS
+                     and all(isinstance(what, str) and 0 < len(what) <= 200 for what in added))
+        except (KeyError, TypeError):
+            sound = False
+        if not sound:
+            raise ValueError(f'a casting is not a short name, a whole number of casts and what was added: {str(row)[:120]}')
+        extra = tuple((what, closed(f'casting_{i}_{j}')) for j, what in enumerate(added))
+        out.append((name, closed(f'casting_{i}'), times, *([extra] if extra else [])))
+    return tuple(out)
+
+
 def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
     import export
     import final_check
@@ -166,19 +214,24 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
             return mesh
         metal = solid('metal')
         as_set = solid('as_set') if facts['as_set'] else None
+        castings = _castings(facts['castings'], solid)
         named = {g: tuple((str(n), solid(f'{g}_{i}')) for i, n in enumerate(facts[g])) for g in NAMED}
         linked = facts['assembly']
         if linked:
             bodies = {g: [(n, solid(f'assembly_{g}_{i}')) for i, n in enumerate(linked.pop(g))] for g in ('parts', 'hardware')}
             hinges = [_hinge(row, [seats.trimesh_to_manifold(solid(f'hinge_{i}_{j}')) for j in range(len(row['pressed']))])
                       for i, row in enumerate(linked.pop('hinges'))]
+            declared = [closures.closure_from(row, [seats.trimesh_to_manifold(solid(f'closure_{i}_{j}'))
+                                                    for j in range(len(row['pressed']))])
+                        for i, row in enumerate(linked.pop('closures'))]
+            linked['pins'] = [closures.pin_from(row) for row in linked['pins']]
             metal = trimesh.util.concatenate([m for _, m in bodies['parts']])        # what is checked is what is cast
             linked |= {'bought': [{str(k)[:80]: v if isinstance(v, (int, float)) else str(v)[:500] for k, v in row.items()}
                                   for row in linked['bought']],
                        'notes': [str(n)[:500] for n in linked['notes']], 'heads': {str(h)[:80] for h in linked['heads']}}
             linked = model.Piece(**linked | {'links': [tuple(x) for x in linked['links']],
                                              'joints': [(str(a), str(b), tuple(map(float, c))) for a, b, c in linked['joints']],
-                                             'hinges': hinges},
+                                             'hinges': hinges, 'closures': declared},
                                  **{g: [(n, seats.trimesh_to_manifold(m)) for n, m in b] for g, b in bodies.items()})
     metal.metadata['seats'] = seats.seats_from_data(facts['seats'])      # a list, empty when the build cut none
     known = {f.name for f in fields(export.Stone)}
@@ -193,7 +246,8 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
                  [final_check.ReadStones(**s) for s in facts['photo_stones']], assembly=linked or None,
                  poses=tuple(np.array(p, float) for p in facts['poses']),
                  built=tuple((str(n), int(c)) for n, c in facts['built']), as_set=as_set,
-                 words=_words(facts['words']), remarks=tuple(str(r)[:500] for r in facts['remarks']), shut_mm=shut, **named)
+                 words=_words(facts['words']), castings=castings, remarks=(wrote := tuple(str(r)[:500] for r in facts['remarks'])), builder_remarks=wrote,
+                 shut_mm=shut, **named)
 
 
 def _camera(facts: dict, photo_size: tuple[int, int]) -> Camera:
@@ -333,6 +387,14 @@ class Handover:
             seen = reading.load(out / 'reading.yaml')
         except reading.ReadingError as e:
             return no(str(e))
+        if seen.corrections:                    # how much of the photo may be left out of the checks: held first
+            try:
+                shown = photo_mask(self.photo)
+                if wide := corrections.faults(seen.corrections, shown):
+                    return no(*wide)
+                seen = replace(seen, corrections=corrections.held(seen.corrections, shown))
+            except ValueError as e:
+                return no(str(e))
         if photo.is_dir() and not photo.is_symlink():
             shutil.rmtree(photo)
         photo.unlink(missing_ok=True)
@@ -351,6 +413,7 @@ class Handover:
         wrong = order_differences(self.order, piece.order)
         wrong += reading.differences(seen, piece.order.kind, piece.built, sum(s.count for s in piece.photo_stones))
         wrong += self._unsized(out, piece, taken)
+        wrong += corrections.unmade(seen.corrections, [name for name, _ in piece.parts])
         lettered = piece.words or any('motif.lettering' in (e.name, e.technique) for e in seen.elements)
         if lettered and not self.order.get('ordered_text'):
             wrong.append('the photo shows lettering and the order has no words for it: do not read them off the photo; '
@@ -361,7 +424,7 @@ class Handover:
             return no(*wrong)
         built = digest                                                                 # the piece alone, for the remarks
         try:
-            self._unproven = [*likeness.measured_with(self.photo, piece), *likeness.camera_open(self.photo, piece),
+            self._unproven = [*likeness.measured_with(self.photo, piece), *likeness.camera_open(self.photo, piece, corrections=seen.corrections),
                               *likeness.unproven_angles(self.photo, piece)]
         except ValueError as e:                              # no cut-out to hold the camera against
             return no(str(e))
@@ -394,7 +457,7 @@ class Handover:
         """(sign-off, what the report shows) of a standard version that is castable and the same piece."""
         try:
             with self._timed('likeness'):
-                wrong, overlay = likeness.against_photo(self.photo, piece)
+                wrong, overlay = likeness.against_photo(self.photo, piece, corrections=seen.corrections)
         except ValueError as e:
             raise Refused(str(e)) from e
         if wrong:
@@ -406,7 +469,7 @@ class Handover:
             piece = replace(piece, remarks=(*piece.remarks, *asked))
         try:
             with self._timed('sign_off'):
-                rep = versions.standard(piece, out, self.photo, seen.elements)
+                rep = versions.standard(piece, out, self.photo, seen.elements, seen.corrections)
         except Exception as e:  # noqa: BLE001 - geometry no check can measure is a failed piece, not a failed job
             (out / 'error.txt').write_text(traceback.format_exc(), encoding='utf-8')
             raise Refused(f'the standard could not be measured on this geometry: {type(e).__name__}: {e}')
@@ -434,7 +497,7 @@ class Handover:
         ledger = self.out / LEDGER
         if ledger.is_file():                                 # an open remark is closed first, only by a closing judge
             with self._timed('close'):
-                self._close(ledger, digest, pictures, out, more)
+                self._close(ledger, digest, pictures, out, more, seen.corrections)
         # the judge only waits for its answer: the lighter version is signed off meanwhile, where there is memory for
         # it (else afterwards), and dropped with the block when the judge refuses
         with side_by_side.start(lambda: self._lighter(piece, seen, rep, out), 'the lighter version',
@@ -442,7 +505,8 @@ class Handover:
             with self._timed('judge'):
                 verdict = self.judge(self.photo, pictures,
                                      measured | {'stones': _count(piece.stones), 'rules_named': self.workshop.named()}
-                                     | ({'answers': answers} if answers else {}))
+                                     | ({'answers': answers} if answers else {})
+                                     | ({'declared': seen.corrections} if seen.corrections else {}))
             doubted = {k: self.workshop.said(k) for k in verdict.get('unrelated', ())}
             piece_kind = self.workshop._kind()
             for named in (self.workshop.named() if doubted else ()):      # the second jeweller: beside the point
@@ -471,7 +535,7 @@ class Handover:
         kept = self.out / FLAGGED
         return json.loads(kept.read_text(encoding='utf-8')) if kept.is_file() else {}
 
-    def _close(self, ledger: Path, digest: str, pictures: dict, out: Path, more: dict) -> None:
+    def _close(self, ledger: Path, digest: str, pictures: dict, out: Path, more: dict, declared: tuple = ()) -> None:
         """Every open remark is put to a closing judge, alone, on the same place of the photo and of this build. Raises
         Refused while one stays open. A remark closed on an earlier build is open again and looked at in the same place."""
         judged = json.loads(ledger.read_text(encoding='utf-8'))['judged']
@@ -489,9 +553,10 @@ class Handover:
         for r in standing:
             change, started = looked[r['id']], time.monotonic()
             sheet = out / f'close_{len(list(out.glob("close_*.png"))) + 1}.png'
-            _same_place(photo, pictures['photo'], change['box']).save(sheet)
+            _same_place(photo, pictures['photo'], change['box'], declared).save(sheet)
             measure = {k: change[k] for k in ('before', 'after')}
-            reply = self.closer(sheet, r, measure)
+            said_of = corrections.for_judge(declared, photo.size, framed=True)
+            reply = self.closer(sheet, r, measure, *([said_of] if said_of else []))
             judged = judging.settle(ledger, r['id'], reply, build=digest, shown=str(sheet))
             next(x for x in judged['remarks'] if x['id'] == r['id']).setdefault('rounds', []).append(
                 measure | {'box': change['box'], 'build': digest, 'answer': reply,
@@ -514,14 +579,17 @@ class Handover:
             with self._timed('lighter'):
                 self._light = self._lighter(piece, seen, rep, out)
         light, why_not = self._light
+        changed = corrections.for_customer(seen.corrections)
         more |= {'shut_mm': piece.shut_mm,
+                 'photo_stones': sum(s.count for s in piece.photo_stones),  # the pictures hold the manifest's to it
+                 'corrections': corrections.record(seen.corrections),       # each with the sentence read before paying
                  'lightweight': {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None,
                  'lightweight_reason': why_not}
         if light is None:                                  # both weights are owed on every order
             return {'accepted': False, 'standard_accepted': True, **more, 'reasons': [
                 'the standard version is accepted and kept: change nothing that build(photo) makes',
                 f'the lighter version, build(photo, light=True), is still owed: {why_not}']}
-        (out / 'FACTORY.md').write_text(factory.page(piece, rep, light, why_not, notes), encoding='utf-8')
+        (out / 'FACTORY.md').write_text(factory.page(piece, rep, light, why_not, notes, changed), encoding='utf-8')
         return {'accepted': True, 'reasons': [], **more}
 
     def _lighter(self, piece: Piece, seen: reading.Reading, rep: dict, out: Path) -> tuple[dict | None, str | None]:
@@ -543,7 +611,8 @@ class Handover:
                     return None, '; '.join(bad)
             if lighter:
                 lighter = replace(lighter, remarks=(*lighter.remarks, *self._unproven))
-            light, why_not = versions.lightweight(piece, rep, out, lighter, self.photo, seen.elements)
+            light, why_not = versions.lightweight(piece, rep, out, lighter, self.photo, seen.elements,
+                                                  seen.corrections)
             # the checker's own hollowing takes only hidden metal; a builder's lighter build is held to the reading
             if light and lighter and (absent := _absent(seen, lighter, light)):
                 return None, '; '.join(absent)
@@ -612,7 +681,11 @@ def _digest(packed: Path) -> str:
 
 def _differs(piece: Piece, lighter: Piece) -> str | None:
     """What makes the lighter build another piece; its stones are compared by versions.lightweight."""
-    if lighter.order != piece.order:
+    # plain_section is the thickness each version was built with, and each is signed against its own; all else, the
+    # plain arc with it, is the same order. Only the lighter one may say that it was opened from the finger's side
+    opened = {} if piece.order.opened_back else {'opened_back': False}
+    if replace(lighter.order, plain_section=piece.order.plain_section, **opened) != piece.order \
+            or (lighter.order.plain_section is None) != (piece.order.plain_section is None):
         return 'another order'
     # the overlap is each version's own score through that camera, not the camera: a thinner band scores a little otherwise
     view = [json.dumps(p.camera.to_dict() | {'overlap': None}, default=_plain) for p in (lighter, piece)]
@@ -634,11 +707,15 @@ def _usable(change: dict, size: tuple[int, int]) -> bool:
             and 0 <= box[0] <= box[2] - 8 <= size[0] - 8 and 0 <= box[1] <= box[3] - 8 <= size[1] - 8)
 
 
-def _same_place(photo, drawn: Path, box: list):
-    """The photo's part (left) and the build's (right), the same box, enlarged alike."""
+def _same_place(photo, drawn: Path, box: list, declared: tuple = ()):
+    """The photo's part (left) and the build's (right), the same box, enlarged alike. declared: the reading's
+    corrections, their places framed and numbered on both halves."""
     build = look.on_white(Image.open(drawn)).resize(photo.size, Image.LANCZOS)
     k = 900 / max(box[2] - box[0], box[3] - box[1])
-    parts = [p.crop(box) for p in (look.on_white(photo), build)]
+    both = [look.on_white(photo), build]
+    if declared:
+        both = [judging.framed(p, declared) for p in both]
+    parts = [p.crop(box) for p in both]
     parts = [p.resize((round(p.width * k), round(p.height * k)), Image.LANCZOS) for p in parts]
     out = Image.new('RGB', (2 * parts[0].width + 20, parts[0].height), 'red')
     for i, p in enumerate(parts):

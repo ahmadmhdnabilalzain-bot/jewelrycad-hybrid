@@ -85,6 +85,8 @@ def test_a_sign_off_resumes_and_never_reuses_a_stale_check(tmp: Path):
     assert ran == ['analyse', 'table'], ran
     _, ran = sign(band(), checklist.Order('ring', '14k', inner_diameter_mm=17.35, design='p1'))
     assert ran == ['analyse', 'table'], ran
+    for old in (tmp / 'out').glob('*_14Y_*'):       # as a person must: a second karat's files in the folder are refused
+        old.unlink()
 
     stl = Path(first['files']['stl'])
     sign(band())

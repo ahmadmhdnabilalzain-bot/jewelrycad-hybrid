@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import joints as J
 import face
 import repair
-from bench import checklist, clay, even_skin, look, rods, versions
+from bench import checklist, clay, closures, even_skin, look, rods, versions
 from bench.camera import Camera, facing
 from bench.live import Part
 from bench.piece import Piece, own_photo
@@ -635,7 +635,7 @@ SEAT, SEAT_WALL = .30, .65             # mm between a knuckle and the other half
 CLASP_AT = (918 * 1.1332, 432 * 1.1332)        # the clasp's tube in view 1, px
 CLASP_R, CLASP_HALF = 1.95, 5.2       # mm, the tube's radius and half length
 CLASP_HOLE, CLASP_PIN = .68, .60       # mm, radii
-POST, PITCH_POST, THREAD = 1.0, .25, .10    # mm: M1 coarse, right-handed, and the depth of it that is drawn; .03 of play all round
+POST, PITCH_POST, THREAD = 1.0, .25, .10    # mm: M1 coarse, right-handed, and the depth of it that is drawn; .04 of play all round
 POST_LONG, SLOT = 2.05, (.2, 1.2)      # mm of thread in the ball; the saw cut in its end, sprung open, that keeps the ball from working loose
 CLASP_LOW = .5                         # mm the tube's middle lies off the hoop's, to view 1's side: in view 2, from the other side, its
                                        # mouth ends level with the heads at z = -4.7, and the pin's ball shows under them at 6.9
@@ -843,7 +843,7 @@ def clasp_ball(tapped: bool = True) -> m3d.Manifold:
     x, y = on_plane(CLASP_AT)
     ball = m3d.Manifold.sphere(1.6, 96).scale([1.31, 1.31, 1]).translate([x, y, -CLASP_HALF - .98 + CLASP_LOW]) ^ upright(3, -20, SHOULDER - .02)
     mark = m3d.Manifold.cylinder(.35, .05, .4, 48).translate([x, y, SHOULDER - .36 + CLASP_LOW])
-    return ball - (post(.03) if tapped else mark)
+    return ball - (post(.04) if tapped else mark)
 
 
 @lru_cache(maxsize=1)
@@ -877,7 +877,7 @@ WRIST_WIDE = 55.2                      # mm, the widest way across the opening i
 INSIDE_MM = 158.9                      # mm round the opening in view 1: an ellipse fitted to its outline, contact shadow left out
 OPENS, OPENS_WAY = 90.0, -1             # degrees the long half turns about the hinge's pin, and which way about +Z
 MOUTH = 55.2                           # mm between the heads when it is open: as wide as the wrist opening itself
-SHORT, LONG, BALL = 'short half with the left head', 'long half with the right head', 'ball of the clasp pin'
+SHORT, LONG, BALL = 'short half with the left head', 'long half with the right head', 'clasp ball'
 
 
 def assembly(walls: Walls = STANDARD) -> model.Piece:
@@ -887,9 +887,11 @@ def assembly(walls: Walls = STANDARD) -> model.Piece:
     about = (0.0, 0.0, OPENS_WAY), 0.0, OPENS, tuple(hinge_frame()[:, 3])
     opening = model.Hinge(J.Motion('rotate', *about), (LONG, 'hinge pin'), removed=('clasp pin', BALL),
                           mouth_at=(*on_plane(CLASP_AT), CLASP_LOW), mouth_mm=MOUTH)
+    thread = closures.Thread('clasp pin', BALL, PITCH_POST, (*on_plane(CLASP_AT), SHOULDER + CLASP_LOW), (0, 0, -1))
     # no link ball to short half: its middle knuckle is held by the pin and the long half's knuckles round it, which `opens.py` proves
     return model.Piece('bangle_hinged', [(SHORT, short), (LONG, long)], inside_width(short + long), WRIST_WIDE, hardware=pins,
-                       links=[(LONG, 'hinge pin'), (LONG, SHORT), (BALL, 'clasp pin'), (BALL, LONG)], hinges=[opening])
+                       links=[(LONG, 'hinge pin'), (LONG, SHORT), (BALL, 'clasp pin'), (BALL, LONG)], hinges=[opening],
+                       closures=[closures.Closure('clasp', (BALL,), holds='thread', thread=thread)], pins=[closures.Pin('clasp pin', (0, 0, 1))])
 
 
 def inside_width(metal: m3d.Manifold) -> float:

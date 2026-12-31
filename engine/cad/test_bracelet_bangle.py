@@ -17,6 +17,7 @@ import joints as J  # noqa: E402
 from cad import bracelets as K  # noqa: E402
 from cad.bracelets import bangle  # noqa: E402
 from cad.bracelets.bangle_hinge import LIP, OPEN_DEG  # noqa: E402
+from joints.catches import spring_limit  # noqa: E402
 
 ANALYSIS = ENGINE.parent / "analysis"
 R2, V6 = "understanding/readings_r2.json", "understanding/readings_v6.json"
@@ -81,6 +82,9 @@ def cuffs():
 def rotates_and_holds(name: str, raw: dict, order: K.Order, karat: int = 18):
     """Pressed, the top half swings 0..40 deg without touching; released, the barbs stop it and nothing gets out."""
     halves, *_ = bangle.hinged_halves(K.read(design_spec.from_dict(raw), order, karat))
+    if karat == 18:                       # hardened. A cast arm cannot spring in 21k or 22k: bench.closures refuses it
+        limit, _ = spring_limit('hardened', karat, 'yellow')
+        assert halves.strain <= limit, f"{name}: the latch arms take {100 * halves.strain:.2f} %, limit {100 * limit:.2f} %"
     fixed = halves.bottom + halves.pin
     for deg in np.linspace(0.0, OPEN_DEG, 21):
         v = J.check.overlap(fixed, halves.opened(deg))

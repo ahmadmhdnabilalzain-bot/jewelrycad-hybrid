@@ -273,6 +273,16 @@ b, _ = analyse(ball.triangles, kind='pendant', scale=1.0, max_points=200_000, cl
 assert strip(a) == strip(b), (a['verdict'], b['verdict'])
 print('ok closed=True: exact weld first, the same report')
 
+# a thin wall is told with its place: without it N6's (the floor under a post hole) took a script to find
+slab = trimesh.creation.box((12, 12, 2.0)).apply_translation([0, 0, 0])
+pit = trimesh.creation.cylinder(radius=1.5, height=2.0, sections=64).apply_translation([3.0, -2.0, 0.35])   # its floor: 0.35 mm
+note = [n for n in analyse(trimesh.boolean.difference([slab, pit], engine='manifold').triangles, kind='pendant', scale=1.0,
+                           max_points=400_000)[0]['risky'] if n.startswith('RISKY')]
+assert len(note) == 2 and ' mm at [' in note[1], note                  # how many, then the places of the one kind
+place = np.array([float(v) for v in note[1].split(' mm at [')[1].split(']')[0].split(',')])
+assert np.linalg.norm(place - [3.0, -2.0, -0.825]) < 0.4, note
+print('ok a thin wall is told with its place')
+
 # 7. the committed calibration (analysis/CASTABILITY_CALIBRATION.md): no production-proven designer file FAILs,
 # every raw Tripo GLB still FAILs, and engine/castability_proven.json is what the reports give
 import json  # noqa: E402

@@ -1,6 +1,7 @@
 """The casting standard on a finished piece: every check a senior jeweller signs off, measured on the WRITTEN files.
 
-    rep = sign_off(metal, stones, Order('ring', karat='18k', colour='rose', inner_diameter_mm=17.35), out_dir)
+    rep = sign_off(metal, stones, Order('ring', karat='18k', colour='rose', inner_diameter_mm=17.35), out_dir,
+                   photo_stones=[])        # counted on the photo: required
     rep['castable'], rep['failing'], rep['notes']
 
 The rules are the engine's own (castability.py, cad/quality.py, final_check.py) and are not repeated here. Nothing is
@@ -31,7 +32,7 @@ import factory_notes
 import final_check
 import seats
 import weight
-from bench import check_cache, claws, facets, finish, gem_fit, hinge, joint, machines, nicks, setter, split, standard, stone_gap, stone_plan, swivel
+from bench import check_cache, claws, closures, facets, finish, gem_fit, hinge, joint, machines, nicks, ripple, setter, split, standard, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import detail
@@ -56,6 +57,12 @@ class Order:
     # not be round, inner_diameter_mm is the largest circle that passes with the bezel as delivered (bench.swivel)
     swivel: bool = False
     bangle: bool = False
+    # a ring's band declared plain and polished for this many degrees each side of the bottom (180: all round): measured
+    # for ripple (bench.ripple). None: hammered, fluted, relief or not said, and the report says it was not measured
+    plain_arc_deg: float | None = None
+    # ... and its thickness as meant, (degrees from the bottom, mm) samples: a wave too long to be ripple shows only here
+    plain_section: tuple | None = None
+    opened_back: bool = False    # set by versions.lightweight: gold was taken out from inside, so the bore is not plain
     # a bracelet's or necklace's length; a pendant's or earring's size (the body, a hoop's outer diameter)
     length_mm: float | None = None
     built_length_mm: float | None = None
@@ -105,6 +112,34 @@ def read_stones(stones) -> list:
             for i, s in enumerate(stones)]
 
 
+def _ripple(metal, order: Order, elements=None) -> tuple[list[str], list[str]]:
+    """(failing, notes) of the faces declared plain: a ripple there shows in the reflection."""
+    if order.kind != 'ring':
+        return [], []
+    if order.plain_arc_deg is None:
+        named = [e.get('name', '') if isinstance(e, dict) else getattr(e, 'name', '') for e in elements or ()]
+        if 'shank.plain' in named:
+            return ['ripple: the reading names a plain band: give Order.plain_arc_deg, the arc each side of the bottom '
+                    'that is plain and polished'], []
+        return [], ['no face was declared plain (Order.plain_arc_deg): ripple not measured']
+    worst = ripple.measure(metal, order.plain_arc_deg, bore=not order.opened_back)
+    opened = ['ripple: the band was opened from inside to save gold, so its inside was not judged'] if order.opened_back \
+        else []
+    if worst is None:
+        return [f'ripple: no single band found over {order.plain_arc_deg:g} degrees each side of the bottom'], []
+    failing = [] if worst <= ripple.LIMIT_MM else \
+        [f'ripple: {worst:.3f} mm on a face declared plain, {ripple.LIMIT_MM} mm allowed']
+    if order.plain_section is None:
+        return failing, opened + ['no section was declared (Order.plain_section): a wave longer than a third of the arc '
+                                  'was not measured']
+    off = ripple.off_section(metal, order.plain_arc_deg, order.plain_section,
+                             bore_mm=order.inner_diameter_mm if order.opened_back else None)
+    if off is None or off > ripple.LIMIT_MM:
+        failing.append('ripple: the thickness is ' + ('not measurable' if off is None else f'{off:.3f} mm')
+                       + f' off the declared section, {ripple.LIMIT_MM} mm allowed')
+    return failing, opened
+
+
 def _grouped(assembly) -> dict:
     """name -> the group the declared links put it in, parts and bought bodies alike."""
     group = {n: n for n, _ in (*assembly.parts, *assembly.hardware)}
@@ -134,7 +169,13 @@ def worn_earrings(order: Order, assembly, sent: trimesh.Trimesh) -> tuple:
         return ()
     built = {n: np.array(m.bounding_box()).reshape(2, 3) for n, m in assembly.parts}
     cast = [c.bounds for c in sent.split(only_watertight=False)]
-    if len(cast) != len(built) or any(min(np.abs(c - b).max() for b in built.values()) > WORN_MATCH_MM for c in cast):
+    free = dict(built)          # one casting, one part: a part delivered twice must not stand for a missing one
+    for c in cast:
+        name = next((n for n, b in free.items() if np.abs(c - b).max() <= WORN_MATCH_MM), None)
+        if name is None:
+            return ()
+        del free[name]
+    if free:
         return ()
     out = []
     for g in sorted({group[n] for n in built}):
@@ -150,7 +191,9 @@ def assembly_failures(order: Order, assembly, said: list | None = None) -> list[
     things = order.bodies if order.swivel else 2 if pair else 1
     if assembly is None:
         needed = order.bodies > things or (order.kind == 'bracelet' and not order.bangle)
-        return ['links: not measured (give sign_off the assembly: parts, hardware, links)'] if needed else []
+        return [f'links: not measured: {order.bodies} castings and nothing says how they hang. Give Piece.assembly, a '
+                'cad.bracelets.model.Piece(kind, parts, size_mm, target_mm, hardware=[bought pins and rings], '
+                'links=[(a, b), ..])'] if needed else []
     if pair:    # the two of the pair hang on nothing but their own ear
         failures = bracelet_check.body_failures(assembly) or (
             bracelet_check.clearance_failures(assembly) + bracelet_check.link_failures(assembly))
@@ -211,7 +254,7 @@ def built_differs(built: trimesh.Trimesh, sent: trimesh.Trimesh, order: Order, m
 
 
 def expected(order: Order, reading, grams: float | None = None,
-             built_length_mm: float | None = None) -> final_check.Expected:
+             built_length_mm: float | None = None, castings: tuple = ()) -> final_check.Expected:
     """What the final gate holds the files against. reading: final_check.ReadStones counted on the photo."""
     category = 'earring' if order.kind == 'earrings' else order.kind      # final_check names one of the pair
     return final_check.Expected(
@@ -219,7 +262,8 @@ def expected(order: Order, reading, grams: float | None = None,
         cast_in_place=order.before_casting, open_shank=order.open_shank, swivel=order.swivel, bangle=order.bangle,
         length_mm=order.length_mm, chain_bought_mm=order.chain_bought_mm, wall_mm=order.wall_mm, hollow=order.hollow,
         piece_type=order.piece_type,
-        built_length_mm=built_length_mm)         # measured here, never Order.built_length_mm: a script's claim
+        built_length_mm=built_length_mm,         # measured here, never Order.built_length_mm: a script's claim
+        castings=castings)
 
 
 PLAY_REACH_MM = 3.0      # no joint of a jewellery chain pulls out further
@@ -417,10 +461,11 @@ def sheet_problems(pdf, sent: trimesh.Trimesh, stones, order: Order) -> list[str
         if not said or abs(said[0] - order.inner_diameter_mm) > .006:
             out.append(f'sheet: ring size says inner diameter {said} mm, the order {order.inner_diameter_mm:g} mm')
     rows = export.stone_table(stones)
+    solid = ''.join(text.split())      # a long word wraps inside its cell: the row's words are compared with no spaces
     for r in rows:
-        want = (f"{r['shape']} {r['size_mm']} {r['count']} {r['setting']} {r['material']} {r['set_in_wax']} "
+        want = (f"{r['cut']} {r['size_mm']} {r['count']} {r['setting']} {r['material']} {r['set_in_wax']} "
                 f"{r['ct_each']:.3f} {r['ct_total']:.3f}")
-        if want not in text:
+        if ''.join(want.split()) not in solid:
             out.append(f'sheet: stone row "{want}" (shape, size, count, setting, material, carats) is not on the sheet')
     want = f"Total {sum(r['count'] for r in rows)} {sum(r['ct_total'] for r in rows):.3f}" if rows else '(no stones)'
     if want not in text:
@@ -489,13 +534,14 @@ def count_failures(order: Order, stones) -> list[str]:
 
 
 def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_stones, findings, fills, as_set,
-               assembly, late=None):
+               assembly, castings: tuple = (), late=None):
     """(files, grams, the gate's report on the written files). late: export.deliver's."""
     files = export.deliver(out_dir, metal, list(stones), meta, findings=list(findings), inlays=finish.fill_table(fills),
                            late=late)
     grams = round(abs(trimesh.load(files['stl']).volume) * weight.density(order.karat, order.colour) / 1000, 3)
     # None stones: the gate says they were not counted, and fails
-    exp = expected(order, photo_stones, grams, loop_length(assembly, trimesh.load(files['stl'])))
+    exp = expected(order, photo_stones, grams, loop_length(assembly, trimesh.load(files['stl'])),
+                   tuple(c[1] for c in castings))           # declared castings are poured apart: drained each by itself
     exp = replace(exp, worn_mm=worn_earrings(order, assembly, trimesh.load(files['stl'])))
     # the quote checked is the one the manifest and spec sheet state, not one reckoned here from the same file
     stated = json.loads(Path(files['manifest']).read_text(encoding='utf-8'))['metal']
@@ -543,10 +589,15 @@ def _alone(casting: trimesh.Trimesh, order: Order, karat: int) -> tuple:
     return cast, machines.table(casting, order, thick)
 
 
+def kept_tapers(out_dir: Path, metal: trimesh.Trimesh) -> list:
+    kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
+    return kept('tapers', (metal,), lambda: castability.thin_tapers(metal.triangles))
+
+
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
              assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None,
              camera: Camera | None = None, words: tuple = (), elements=None, parts: tuple = (),
-             castings: tuple = ()) -> dict:
+             castings: tuple = (), builders: tuple | None = None) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO, [] for
     a piece with none (None: nobody counted, and the piece is not signed off). findings: bought parts in
     place, (name, trimesh): on their own layer of the 3DM, never in the STL. assembly: the separate bodies of a bracelet
@@ -565,6 +616,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     elements: the reading's; with them bench.standard's notes are added (never a failure)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    builders = tuple(remarks if builders is None else builders)    # as the builder wrote them: the engine adds its own lines
     karat = int(order.karat.rstrip('k'))
     try:                            # first: a surface that is no solid stops the fit and the gate, by no named line
         seats.trimesh_to_manifold(metal)
@@ -590,6 +642,10 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                              'them on the metal at 1000 px or more before casting')
     if order.seal:
         remarks = (*remarks, *lettered.remarks(words))        # the factory is told the face is mirrored
+    for t in kept_tapers(out_dir, metal)[:3]:       # read on the built mesh: the sheet is written before the file is read
+        remarks = (*remarks, 'thin taper: may not fill, or breaks off as the wax is handled; check this spot on the wax '
+                             f"({t['mm']:.2f} mm, {t['deg']:.0f} degrees, {t['long']:.2f} mm long at "
+                             f"{[round(float(v), 2) for v in t['at']]})")
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
     print(seen_by)
     # the early check, on the built mesh: the written file is judged below
@@ -600,7 +656,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     cast_as = None
     if castings:
         cast_as = split.propose(SimpleNamespace(metal=metal, order=order, castings=castings), reasons=[])
-        remarks = (*remarks, f'cast as {len(castings)} files ({", ".join(c[0] for c in castings)}), not as the piece lies',
+        remarks = (*remarks, f'cast as {len(cast_as.parts)} files ({", ".join(n for n, _ in cast_as.parts)})',
                    *split.sheet(order, cast_as))
     analyse = functools.partial(castability.analyse, metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
     kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
@@ -609,6 +665,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     _forget(metal)
     early = kept('early', (metal, order.kind, karat), analyse) if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
     soft = [w['text'] for w in early[0].get('karat_warnings') or []] if early else []
+    remarks = (*remarks, *closures.sheet(order, assembly))
     told = [*remarks, *finish.plating_lines(plated), *soft, *([seen_by] if unsure else [])]
     if order.chain_bought_mm:
         told.append(f'bought chain {order.chain_bought_mm:g} mm (not in the file) + cast part {order.length_mm:g} mm = '
@@ -619,7 +676,28 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
             told.append(wall.reason)
     if told:
         meta['warnings'] = told
-    given = (metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set, assembly)
+    given = (metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set, assembly,
+             cast_as.parts if castings else ())                     # as poured: 'as built' is its bodies here
+    cut = bool(castings) or bool(order.joint and parts)
+    plan_cut = cast_as if castings else split.given_plan(order, parts) if cut else None
+
+    @functools.cache
+    def own_files() -> list:
+        """(name, the part as its file is written, its castability, its machine table) of each casting file, where the piece is in parts."""
+        out = []
+        with tempfile.TemporaryDirectory() as tmp:
+            for i, (name, part) in enumerate(plan_cut.parts if cut else ()):
+                path = Path(tmp) / f'{i}.stl'
+                export.export_stl(export.clean_for_stl(part)[0], path)
+                mesh = trimesh.load(path)
+                out.append((name, mesh, *kept(f'casting{i}', (mesh, order, karat), lambda: _alone(mesh, order, karat))))
+                _forget(part, mesh)
+        return out
+
+    def machine_lines(stl) -> list:
+        if cut:
+            return [f'part {name}: {machines.said(table)}' for name, _, _, table in own_files()]
+        return [machines.said(measured(trimesh.load(stl))[2])]
 
     def measured(sent) -> tuple:
         """(castability, its field, the machine table) of the written file."""
@@ -627,8 +705,9 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                            lambda: castability.analyse(sent.triangles, kind=order.kind, karat=karat, scale=1.0))   # mm
         return cast, field, kept('machines', (sent, order), lambda: machines.table(sent, order, field))
 
-    files, grams, gate = kept('files', given,
-                              lambda: _delivered(*given, late=lambda stl: [machines.said(measured(trimesh.load(stl))[2])]),
+    own_files()                     # before the delivery, which holds the whole piece three times over
+    files, grams, gate = kept('files', (*given, parts),
+                              lambda: _delivered(*given, late=machine_lines),
                               wrote=lambda r: [v for v in r[0].values() if isinstance(v, (str, Path)) and Path(v).is_file()])
     # everything below is judged on the file the caster gets; the built mesh only warned the spec sheet (soft gold)
     sent = trimesh.load(files['stl'])                                 # read once, shared
@@ -643,13 +722,14 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += size_failures(order, gate)
     failing += count_failures(order, stones)
     failing += [f'stones: {problem}' for problem in plan['problems']]
+    if photo_stones is None:
+        failing.append('stones: nobody said how many the photo shows: give sign_off photo_stones=[] if none are seen, '
+                       "else photo_stones=[final_check.ReadStones('centre', 'round', 1, size), ...]")
     crowded, near = stone_gap.problems(stones)
     failing += crowded
     faults, still_open = gem_fit.check(metal, stones, as_set)
     failing += [f'stones: {line}' for line in (*faults, *still_open)]
     joint_notes, before_solder, turned = [], [], []                # can a setter get in, on the last mesh
-    cut = bool(castings) or bool(order.joint and parts)
-    plan_cut = cast_as if castings else split.given_plan(order, parts) if cut else None
     written, part_machines = [], {}
     if order.joint:
         unsound, joint_notes = joint.check(sent, parts, order.joint)
@@ -657,19 +737,14 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     elif parts:
         failing.append(f"joint: {len(parts)} parts given and the order names no joint")
     # each part is its own casting: judged alone, and the stones set before it goes on read without it
-    if cut:
-        _forget(metal, sent, *(part for _, part in plan_cut.parts))
-    with tempfile.TemporaryDirectory() as tmp:
-        for i, (name, part) in enumerate(plan_cut.parts if cut else ()):
-            path = Path(tmp) / f'{i}.stl'
-            export.export_stl(export.clean_for_stl(part)[0], path)
-            written.append((name, one := trimesh.load(path)))
-            # the joined piece can hide what a printer or caster refuses in one casting
-            alone, part_machines[name] = kept(f'casting{i}', (one, order, karat), lambda: _alone(one, order, karat))
-            failing += [f'part {name}: {line}' for line in machines.no_route(part_machines[name])]
-            failing += [f'part {name}: {line}' for line in casting_failures(alone)]
-            failing += [f"part {name}: nick: {n['depth_mm']:.3f} mm deep at {n['at']}" for n in nicks.find(one)[:3]]
-            _forget(part, one)
+    for name, mesh, alone, table in own_files():
+        written.append((name, mesh))
+        # the joined piece can hide what a printer or caster refuses in one casting
+        part_machines[name] = table
+        failing += [f'part {name}: {line}' for line in machines.no_route(table)]
+        failing += [f'part {name}: {line}' for line in casting_failures(alone)]
+        failing += [f"part {name}: nick: {n['depth_mm']:.3f} mm deep at {n['at']}" for n in nicks.find(mesh)[:3]]
+        _forget(mesh)
     if order.joint:
         shut, places = joint.setter_room(sent, stones, written)
         failing += shut
@@ -686,6 +761,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
     failing += assembly_failures(order, assembly, turned) + finish.fill_problems(metal, fills, findings)
     failing += finish.bought_problems(metal, fills, findings)
+    rippled, unmeasured = _ripple(sent, order, elements)
+    failing += rippled
     failing += sheet_problems(files['pdf'], sent, stones, order)
     # seal is named only for a seal order: a bench.words that cannot read one raises, rather than read it as plain text
     failing += lettered.problems(sent, words, order.ordered_text, **({'seal': True} if order.seal else {}))
@@ -696,6 +773,9 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += dress_failures(order, sent)
     if order.kind == 'brooch':
         failing += brooch_failures(sent, order.pin, findings, grams, karat)
+    # what opens, closes or moves does so, answered from the written metal
+    stuck, moving = closures.check(sent, order, assembly, findings, castings)
+    failing += stuck
     holes = holes or {'problems': [], 'notes': ['holes through the outside were not checked against a photo']}
     remarks = (*remarks, *holes.get('remarks', ()))
     failing += [f'holes: {problem}' for problem in holes['problems']]
@@ -707,12 +787,14 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                 for n in nicks.find(sent)[:5]]
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
-    notes.insert(0, machines.said(made_by))
+    notes[:0] = [f'part {name}: {machines.said(table)}' for name, table in part_machines.items()] or [machines.said(made_by)]
     notes += [r.line() for r in gate.results if r.status == 'warn']
+    if photo_stones is not None and not photo_stones:
+        notes.append('no stones seen in the photo')
     notes += split.said(sent, reasons)
     notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes + turned
-    notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else [])
-    notes += beside_designers
+    notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else []) + unmeasured
+    notes += moving
     if cut:     # the casters' files are the parts; the whole piece stays for looking at, under a name that says so
         plain = split.write(plan_cut, order, out_dir, joined=False)
         for kind in ('stl', '3dm'):
@@ -720,8 +802,18 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
             Path(files[kind]).replace(to)
             files = {**files, kind: to}
         files = {**files, **{f'stl_{name}': path for name, path in plain.items()}}
-        failing += [f'delivery: {line}' for line in split.delivery_problems(out_dir)]
-    failing += stale_castings(out_dir, [v for v in files.values() if isinstance(v, (str, Path))])
+        if castings:
+            at = split.places(SimpleNamespace(metal=metal, order=order, castings=castings, assembly=assembly))
+        else:
+            at = {name: [point] for (name, _), point in zip(parts, split.joins_at([part for _, part in parts]))}
+        files['parts_picture'] = out_dir / f'{order.design} PARTS APART.png'
+        split.apart(sent, plan_cut.parts, at, plan_cut.times or (1,) * len(plan_cut.parts), files['parts_picture'])
+    notes += beside_designers
+    written = [v for v in files.values() if isinstance(v, (str, Path))]
+    ours = {Path(v).resolve() for v in written}
+    old = [f for f in out_dir.iterdir() if f.is_file() and f.resolve() not in ours]     # stale_castings names these
+    failing += [f'delivery: {line}' for line in split.parcel_problems(out_dir, remarks, order, cut, builders, refused=old)]
+    failing += stale_castings(out_dir, written)
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
            'findings': [name for name, _ in findings], 'remarks': list(remarks),
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),

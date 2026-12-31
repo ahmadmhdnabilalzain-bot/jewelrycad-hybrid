@@ -24,7 +24,7 @@ import manifold3d as m3d
 import numpy as np
 import seats
 import trimesh
-from bench import checklist, look, versions
+from bench import checklist, closures, look, versions
 from bench.camera import Camera
 from bench.piece import Piece, own_photo
 from cad.bracelets import bangle, model
@@ -78,6 +78,7 @@ def castings() -> list[tuple[str, m3d.Manifold]]:
     return out
 
 
+DRAWN_MM = 45.0                             # a pin is free of both halves after this
 OPENS, OPENS_WAY = 25.0, 1               # degrees, and the sign of the turn; then the clasp's rear knuckles meet. With both pins out the halves part
 THINNEST = .4                               # mm, the filigree over the hollow; the hoop's and the sleeves' own wall is .8, .64 in the light one
 def castings_apart(light: bool) -> list[tuple[str, m3d.Manifold]]:
@@ -100,7 +101,9 @@ def write_castings(made: str, weight: str) -> int:
 
 
 REMARKS = ('Cast the four parts apart: two halves and two pins.',                                             # printed on the spec sheet
-           'TO OPEN: turn the front pin a quarter turn and draw it out, then swing the halves apart. The rear pin comes out after half a turn.')
+           'TO OPEN: turn the front pin a quarter turn and draw it out, then swing the halves apart. The rear pin comes out after half a turn.',
+           'Finishing: once the rear pin is in and turned to its place, tack its dome to the collar with one laser spot; it never has to come out in wear. '
+           'Lap the front pin in until its quarter turn is stiff: the turn alone keeps it from working loose.')
 
 
 def rear_pin() -> tuple[np.ndarray, np.ndarray]:
@@ -117,6 +120,16 @@ def opening() -> model.Hinge:
                        mouth_at=tuple(frame.hoop_point(frame.CLASP_DEG) * (0, 0, 1)))
 
 
+def bayonets() -> list[closures.Closure]:
+    """Both pins are held by lugs behind the knuckles: each turns to its keyways and only then draws out."""
+    ends = [np.asarray(_tilted(clasp.HINGE.place(m3d.Manifold.sphere(.01, 32).translate([0, 0, z]))).bounding_box()) for z in (0, 10)]
+    a, b = ((e[:3] + e[3:]) / 2 for e in ends)
+    lines = {'pin_front': ((a, (b - a) / np.linalg.norm(b - a)), 90.0, 1), 'pin_rear': (rear_pin(), 180.0, -1)}
+    return [closures.Closure(name.replace('_', ' '), (name,), holds='undercut',
+                             path=(J.Motion('rotate', tuple(way), 0.0, turn, tuple(at)), J.Motion('slide', tuple(out * way), 0.0, DRAWN_MM)))
+            for name, ((at, way), turn, out) in lines.items()]
+
+
 def build(photo: Path, light: bool = False) -> Piece:
     """light: the same piece with thinner hidden walls (frame.LIGHT_WALL)."""
     own_photo(photo, '3811x3049:00000000000000000038041c080613'
@@ -125,7 +138,7 @@ def build(photo: Path, light: bool = False) -> Piece:
     parts = castings_apart(light)
     inner = (2 * (frame.A - frame.TUBE_R), 2 * (frame.B - frame.TUBE_R))
     size = bangle.inner_axis([m for name, m in parts if not name.startswith('pin')], inner)
-    linked = model.Piece('bangle_hinged', parts, size, inner[0], links=LINKS, hinges=[opening()])
+    linked = model.Piece('bangle_hinged', parts, size, inner[0], links=LINKS, hinges=[opening()], closures=bayonets())
     order = checklist.Order('bracelet', '18k', 'yellow', bodies=len(parts), design='met451447', bangle=True,
                             length_mm=INSIDE_MM, hollow='hoop, sleeves, domes and bosses; thinnest at the filigree', wall_mm=THINNEST)
     return Piece(seats.manifold_to_trimesh(linked.metal()), [], order, photo_camera(), [], assembly=linked, remarks=REMARKS,

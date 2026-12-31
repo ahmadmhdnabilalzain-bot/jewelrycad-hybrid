@@ -12,6 +12,7 @@
     star_rosette a cupped, creased petal rosette round a beaded dome, by size and petal count
     cells       rimmed enamel or inlay cells, with their fills
     halo        a halo with a scalloped edge round any centre shape
+    scallop     a carved field round small stones: sunk floor, scalloped rims, an arm to every bead
     woven       claws whose bars cross on the way up
     lace_dome   a dome pierced with openings traced on the photo
 

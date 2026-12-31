@@ -10,4 +10,3 @@ places:
 - {decision: pend bench order, axes: [detail], rows: [pend_bench_order], state: weak}
 - {decision: pendant size men women, axes: [detail], rows: [pendant_size_men_women], state: weak}
 - {decision: bail for existing chain, axes: [detail], rows: [bail_for_existing_chain], state: weak}
-- {decision: enamel on a pendant, axes: [detail], rows: [enamel_on_a_pendant], state: weak}

@@ -2,7 +2,10 @@
 that only meet at a point. Run: uv run python test_planted_faults.py (from engine/, offline)."""
 import tempfile
 
+from types import SimpleNamespace
+
 import manifold3d as m3d
+import numpy as np
 import trimesh
 
 import final_check as F
@@ -50,6 +53,66 @@ def test_a_thin_wall_of_a_bore_is_refused_undeclared_and_held_to_the_number_decl
     assert bores(BLOCK - bore).status == F.PASS                                  # 0.9 of metal all round
     flange = BLOCK + m3d.Manifold.cube([7, 5, .38], True)                         # thin, and no hollow behind it
     assert bores(flange).status == F.PASS, bores(flange)
+
+
+def test_a_ring_wall_round_a_shallow_blind_hole_is_a_wall_and_a_dimple_is_none():
+    def boss(wall, deep, hole=1.1):      # a post boss: 1.2 high on a plate, a blind hole in its top
+        round_ = lambda r, h, z: m3d.Manifold.cylinder(h, r, r, 96).translate((0, 0, z))
+        return (m3d.Manifold.cube([6, 6, 1], True).translate((0, 0, -.5)) + round_(hole / 2 + wall, 1.2, 0)
+                - round_(hole / 2, deep + 1, 1.2 - deep))
+    skin = bores(boss(.25, 1.0))
+    assert skin.status == F.FAIL, skin
+    assert bores(boss(.5, 1.0)).status == F.PASS, bores(boss(.5, 1.0))                # at the floor
+    assert bores(boss(.25, .25)).status == F.PASS, bores(boss(.25, .25))              # a flat dimple in a boss
+
+
+def blade(degrees, long):
+    """A wedge standing off the right face of the block, sharp at its free end."""
+    deep = 1.5
+    rise = deep * np.tan(np.radians(degrees))
+    pts = [(x, y, z) for y in (-long / 2, long / 2) for x, z in ((2.4, -rise), (2.4, 0.0), (2.5 + deep, 0.0))]
+    return BLOCK + m3d.Manifold.hull_points(np.array(pts))
+
+
+def test_a_feather_edge_is_refused_and_a_crisp_or_short_one_is_no_fault():
+    def feather(solid):
+        mesh = seats.manifold_to_trimesh(solid)
+        return F.check_feather_edges(mesh, F._surface(mesh))
+    got = feather(blade(8, 1.2))
+    assert got.status == F.FAIL and got.value >= 1.0 and 'feather edge' in got.reason, (got.status, got.reason)
+    for at in range(5):                                    # a fin as narrow as it is thin: two thin strips of face
+        fin = BLOCK + m3d.Manifold.cube((.07, 2.5, .07), True).translate((2.53, .01 * at, 0))
+        assert feather(fin).status == F.FAIL, ('a narrow fin', at)
+    for name, solid in (('a block', BLOCK), ('a 45 degree edge', blade(45, 3.0)), ('0.5 long', blade(8, .5))):
+        assert feather(solid).status == F.PASS, (name, feather(solid).reason)
+
+
+def test_a_deep_blind_hole_is_refused_and_a_shallow_or_open_one_is_no_fault():
+    def drilled(wide, deep, long=4.0):
+        hole = m3d.Manifold.cylinder(deep, wide / 2, wide / 2, 48).translate((0, 0, long / 2 - deep + 1e-3))
+        mesh = seats.manifold_to_trimesh(m3d.Manifold.cube((4, 4, long), True) - hole)
+        return F.check_blind_wells(F._surface(mesh))
+    for wide in (.4, .5, .6):                       # a narrow floor holds few samples, hardly one on the axis
+        assert drilled(wide, 2.6 * wide).status == F.FAIL, ('narrow', wide)
+    for wide in (.5, 1.3):                                            # both sides of the limit
+        assert drilled(wide, 2.0 * wide).status == F.PASS, ('at the limit', wide, drilled(wide, 2.0 * wide).reason)
+        assert drilled(wide, 2.0 * wide + .1).status == F.FAIL, ('over it', wide)
+    got = drilled(.96, 2.42)
+    assert got.status == F.FAIL and 2.3 < got.value < 2.7 and 'blind hole' in got.reason, (got.status, got.value)
+    for name, args in (('1.5 x width', (.96, 1.45)), ('open at both ends', (.72, 2.6, 2.5))):
+        assert drilled(*args).status == F.PASS, (name, drilled(*args).reason)
+
+
+def test_a_seat_hole_may_go_to_the_designers_depth_and_no_deeper():
+    stone = SimpleNamespace(position=(0.0, 0.0, 2.0), direction=(0.0, 0.0, 1.0), size_mm=(1.3,), dims=(1.3, 1.3))
+    def drilled(deep):
+        hole = m3d.Manifold.cylinder(deep, .25, .25, 48).translate((0, 0, 2 - deep + 1e-3))
+        mesh = seats.manifold_to_trimesh(m3d.Manifold.cube((4, 4, 4), True) - hole)
+        return F.check_blind_wells(F._surface(mesh), [stone]), F.check_blind_wells(F._surface(mesh))
+    under, bare = drilled(1.12)                          # 2.24 x its width, read in 0.1 steps as about 2.2
+    assert (under.status, bare.status) == (F.PASS, F.FAIL), (under.reason, bare.reason)
+    under, _ = drilled(1.3)                                                       # 2.6 x
+    assert under.status == F.FAIL and under.limit == 2.25, under.reason
 
 
 def test_a_file_that_is_no_solid_is_refused_by_name():

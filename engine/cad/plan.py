@@ -72,6 +72,7 @@ FORK_INSET_MM = 0.06       # where a split band's arms overlap the band, each en
 BEAD_REACH_MM = 0.9        # stones closer than this girdle to girdle share beads
 BEAD_LIFT = 0.18            # a bead's centre over the girdle, x the stone: it closes over the crown's edge
 BEAD_STEM_MM = 0.6          # a bead's stem into the metal under it (1.2 hung out under W1's thinner flower blades)
+OPEN_BEAD_N = 48             # segments round a bead on an open face (cad.heads.PAVE_BEAD_N: 7.5 deg a facet)
 BEAD_SHARE_MM = 0.35        # two beads closer than this are one shared bead
 BEAD_SLACK_MM = 0.04       # ... and this much further is still a bite, not a bead in the stone
 BEAD_BITE_MM = 0.1          # a bead overlaps the stone's girdle outline by this much (it closes over the crown)
@@ -714,8 +715,9 @@ def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
     shapes, cutters, stones, rings = [], [], [], []
     for (shape, L, W, pr, zg), M, s in zip(info, frames, st):
         R, t = M[:3, :3], M[:3, 3]
-        # the basket ring: under the girdle, at 0.8 of the outline (it bears on the pavilion)
-        zb = zg - 0.45 * pr["pavilion"]
+        # the basket ring: under the girdle, at 0.8 of the outline (it bears on the pavilion). No crest of it stands over
+        # the girdle: a small stone's seat cut it there into a tongue 0.09 thick over the crown (rg188, edge.feather)
+        zb = zg - max(0.45 * pr["pavilion"], wire / 2)
         ring = np.c_[H.outline_points(shape, L, W, 64) * 0.8, np.full(64, zb)] @ R.T + t
         rings.append(ring)
         shapes.append(_moved(K.rail(H.outline(shape, L, W, fill=True).at(0.0, 0.8), 0.0, zb, wire)[0], M))
@@ -1474,10 +1476,12 @@ def _loose_placement(s: dict, name: str) -> StonePlacement:
 
 
 def seat_stones(stones: list[dict], name: str, karat: int = 18, field: bool = False,
-                close_ends: bool = False, standing: list = ()) -> tuple[list, list, list[StonePlacement]]:
+                close_ends: bool = False, standing: list = (),
+                open_face: bool = False) -> tuple[list, list, list[StonePlacement]]:
     """Cutters (seat + light hole) and retainers (shared beads) for stones set into metal that no head library
     seats: pavé on a band, flower and outline stones. Each stone's seat is the library's (cad.heads.seat_cutter) in a
-    frame on its placement; beads sit at the midpoints between neighbours (shared) and outside the row's ends."""
+    frame on its placement; beads sit at the midpoints between neighbours (shared) and outside the row's ends.
+    open_face: the beads stand on a flat face that is looked at, and are turned fine enough for the printer's bar."""
     import seats
     from cad import heads as H
     if not stones:
@@ -1496,7 +1500,7 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18, field: bool = Fa
         bd = seats.pave_bead(dm, karat)
         key = (round(bd, 6), round(BEAD_LIFT * dm, 6))
         if key not in made:
-            made[key] = _bead(bd, key[1])
+            made[key] = _bead(bd, key[1], open_face=open_face)
         retainers.append(seats.place(made[key], stone_frame(b, n)))
     return cutters, retainers, placed
 
@@ -1520,13 +1524,17 @@ def bright_cuts(stones: list[dict], gap: float) -> list:
     return out
 
 
-def _bead(bd: float, lift: float, fine: bool = False):
+def _bead(bd: float, lift: float, fine: bool = False, open_face: bool = False):
     """A domed bead on a stem into the metal, raised `lift` over the girdle, as a setter raises it over the crown's
     edge (at the girdle it sank under the band's surface: H6's pavé read as drilled holes)."""
     import manifold3d as m3d
 
     stem = m3d.Manifold.cylinder(BEAD_STEM_MM, 0.3 * bd, 0.3 * bd, K.segments(0.3 * bd, strict=False))
-    return (K.ball(bd / 2, strict=fine) + stem.translate([0.0, 0.0, -BEAD_STEM_MM])).translate([0.0, 0.0, lift])
+    ball = K.ball(bd / 2, strict=fine)
+    if open_face:  # turned finer, holding the same metal: a bigger bead would bury more of a crowded stone
+        fit = (ball.volume() / m3d.Manifold.sphere(bd / 2, OPEN_BEAD_N).volume()) ** (1 / 3)
+        ball = m3d.Manifold.sphere(bd / 2 * fit, OPEN_BEAD_N)
+    return (ball + stem.translate([0.0, 0.0, -BEAD_STEM_MM])).translate([0.0, 0.0, lift])
 
 
 def _shared_beads(placed: list[StonePlacement], field: bool = False,
@@ -1866,7 +1874,7 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
             report.append({"element": e["name"], "built": tp})
         elif tp == "ornament.butterfly":
             from cad import ornaments as O
-            part, st = O.butterfly_head(d, e)  # its pavé replaces the sketch's stones on the motif
+            part, st = O.butterfly_head(d, e, karat=karat)  # its pavé replaces the sketch's stones on the motif
             d["stones"] = [s_ for s_ in d["stones"] if s_.get("part") != e["name"]] + st
             asm.add(part)
             report.append({"element": e["name"], "built": f"{tp}: plate-walled wings, {len(st)} pavé, band ends "

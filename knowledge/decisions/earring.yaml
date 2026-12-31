@@ -411,12 +411,12 @@ decisions:
 
   hoop_keeps_facing_front:
     question: How is a hoop kept from turning on the lobe so the front stays in front?
-    when: a hoop with stones or a face that twists or turns backwards
+    when: "a hoop with stones or a face that twists or turns backwards; a hoop with stones that spins, so the stones face forward"
     for: [earring.hoop, earring.huggie]
     page: agent/skills/findings.md
     answer: Make the post section oval or square (about 1.0 to 1.2 by 0.8 to 0.9) so it cannot spin in a matching catch, put the weight below the post and toward the front, keep the hoop narrow at the back; a hinged huggie holds better than a threader. Weigh the two halves; ask the maker; measure it on the model
     grade: C
-    basis: our judgement; searched, no published fix; ask the maker
+    basis: "our judgement; searched, no published fix; ask the maker; jewellers name a locking or hinged closure for hoops that rotate (search excerpt, page not opened)"
     agrees: []
     supersedes: []
 

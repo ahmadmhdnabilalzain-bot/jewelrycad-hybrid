@@ -79,6 +79,9 @@ def _version(folder: Path, told: dict, order: dict, out: Path, prefix: str) -> d
     import weight
     if _read(folder / 'sign_off.json').get('castable') is not True:
         raise NotDeliverable(f'{folder.name}: the checker did not pass it')
+    if parts := [k for k in told['files'] if k.startswith('stl_')]:
+        raise NotDeliverable(f'{folder.name}: cast in {len(parts)} part files and the app hands over one stl, 3dm and pdf: '
+                             'selling the joined file alone would send the caster the piece not for casting')
     names = {}
     for key in (*DOWNLOADS, 'manifest'):
         source = folder / Path(told['files'][key]).name
@@ -142,7 +145,8 @@ def render(job_dir: Path, version: str = 'recommended', by: float | None = None)
             mesh = locket.shut(mesh, rep['shut_mm'])
         R.render_job(mesh, R.stones_from_manifest(manifest), out,
                      metal=worked.get('colour') or 'yellow', karat=worked['karat'], kind=kind,
-                     invent_stones=False, seats=[], conventional=kind == 'ring', inlays=fills)
+                     invent_stones=False, seats=[], conventional=kind == 'ring', inlays=fills,
+                     photo_stones=rep.get('photo_stones'))
 
     if by is None:
         draw()
@@ -267,6 +271,8 @@ def delivery(job_dir: Path, order: dict, size: dict | None, out: Path) -> tuple[
         shutil.copyfile(source, into / source.name)
         extra[key] = source.name
     signed = _read(attempt / VERSIONS['recommended'][0] / 'sign_off.json')
+    if rep.get('corrections'):                  # what the customer is shown before paying
+        extra['corrections'] = rep['corrections']
     extra['held'] = [line for line in signed.get('remarks', []) if line.startswith(HOLDS)]
     also = [v[k] for v in versions.values() for k in DOWNLOADS] + [extra['factory_page'], extra['comparison']]
     for source in sorted((attempt / 'pictures').glob('*.png')):      # the workshop's own: to compare, never as renders
