@@ -63,6 +63,7 @@ RAIL_EDGE = 0.2                 # rounding of the side rails
 RING_R, RING_D = 2.3, 0.95      # seat ring under the stone that joins the four posts
 RING_Z = ZG - CROWN['pavilion'] * (1 - RING_R / R) - 0.15
 EYE_WIRE, EYE_OUT, EYE_IN, EYE_H = size('eye wire'), 0.90, 0.25, 1.4     # a drawn-wire ring each side: it stands EYE_OUT out of the box, lies EYE_IN deep in a groove, EYE_H high
+SOLDER = 0.02                   # room round it in the groove, for the solder
 EYE_AT = (53 * MM + 0.6 * np.sin(np.radians(-TILT))) / np.cos(np.radians(TILT)), -0.6   # y, z: read at 53 px over the middle
 LIGHT = dict(ring=0.92, foot_h=1.9, foot_w=0.62, bore=2.62, rail=0.52, rail_at=(-2.2, -1.35))       # the light one: what is not seen from the front gets thinner
 WIRE, LINK_W, LINK_L = 0.30, 1.14, 28.8 * MM + 2 * 0.30     # diamond-cut cable chain, straight-sided links
@@ -202,7 +203,8 @@ def eyes() -> tuple[list, m3d.Manifold]:
     y, z = EYE_AT
     stand = [[0, 1, 0, HALF - EYE_IN + (EYE_OUT + EYE_IN) / 2], [0, 0, 1, y], [1, 0, 0, z - EYE_H / 2 + EYE_WIRE / 2]]     # its long way along z, seen edge on
     ring = oval_link(EYE_WIRE, EYE_OUT + EYE_IN, EYE_H).transform(stand)
-    groove = oval_link(EYE_WIRE + 0.03, EYE_OUT + EYE_IN, EYE_H).transform(stand).hull()
+    room = 2 * SOLDER                                                     # all round: a bought ring never stands in the gold
+    groove = oval_link(EYE_WIRE + room, EYE_OUT + EYE_IN + room, EYE_H + room).transform(stand).hull()
     return [ring, ring.scale([-1, 1, 1])], K.union([groove, groove.scale([-1, 1, 1])])
 
 
