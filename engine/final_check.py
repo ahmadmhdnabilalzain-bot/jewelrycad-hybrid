@@ -1066,6 +1066,7 @@ WELL_READ_MM = 0.03                               # a hole drilled exactly to th
 WELL_DEPTH_X, WELL_REACH_MM = 2.0, 1.6       # a blind hole up to 3.2 mm wide
 HOLE_SKY = 0.03                       # a crevice between beads or claws sees more of the sky than a well does
 BORE_MM, BORE_LONG_MM, BORE_REACH_MM = 0.6, 0.8, 6.0      # the narrowest and shortest bore, the widest looked for
+RIM_GAP_MM = 0.3                                          # from a rim to the side of its stone, a claw's room included
 HOLLOW_AREA_MM2 = 0.5                                     # the web between two bores is a strip
 BLIND_BORE_MM, BLIND_BORE_X = 0.5, 0.5        # a blind hole: this deep, and this share of its width; less is a dimple
 
@@ -1184,22 +1185,39 @@ def _blind_hole(man, m, n, axis, wide: float) -> bool:
 
 
 def _under_a_seat(points, stones) -> float:
-    """The share of the points that lie under a stone, its collet's wall included (WORN_WALL_MM past the outline)."""
+    """The share of the points that lie under a stone, its collet's wall included (WORN_WALL_MM past the outline). The wall
+    beside a stone is its collet: a cut stone's place is its girdle, a flat-backed one's its back, so there up to its top."""
     under = np.zeros(len(points), bool)
     for s in stones or ():
         a = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
         v = points - np.asarray(s.position, float)
         h = v @ a
-        under |= (np.linalg.norm(v - np.outer(h, a), axis=1) <= max(s.dims) / 2 + WORN_WALL_MM) & (h < 0.3)
+        flat = getattr(s, 'shape', '') == 'cabochon'
+        high = max(0.3, s.extra.get('dome_mm', E.CABOCHON_DOME * min(s.dims))) if flat else 0.3
+        under |= (np.linalg.norm(v - np.outer(h, a), axis=1) <= max(s.dims) / 2 + WORN_WALL_MM) & (h < high)
     return float(under.mean())
+
+
+def _beside_a_stone(points, normals, t, stones, gems) -> np.ndarray:
+    """Which wall samples are a stone's rim: one of the wall's two faces looks across at the stone, within RIM_GAP_MM."""
+    rim = np.zeros(len(points), bool)
+    for s, gem in zip(stones or (), gems):
+        a = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
+        near = np.linalg.norm(points - np.asarray(s.position, float), axis=1) < np.linalg.norm(s.dims) / 2 + 2
+        for i in np.flatnonzero(near & ~rim & (np.abs(normals @ a) < 0.7)):         # the floor under a stone is no rim
+            n = normals[i]
+            rim[i] = any(_first(gem, at, at + RIM_GAP_MM * way) is not None
+                         for at, way in ((points[i], n), (points[i] - t[i] * n, -n)))
+    return rim
 
 
 def check_hollow_walls(metal: trimesh.Trimesh, surface, expected: Expected, stones: list | None) -> Result:
     """The wall of a bore or a drained cavity, under WORN_WALL_MM over HOLLOW_AREA_MM2, on any kind of piece. Its builder
     declares it (Order.hollow: what it is; Order.wall_mm: the wall as drawn) and is held to that number. Undeclared it is
     refused; under a stone's seat only where HOLLOW_AREA_MM2 of it is below the designers' thinnest there, else it is an
-    open line. A sealed
-    cavity is `voids`' to refuse; a sheet with no bore or cavity behind it is the thickness floors' to judge."""
+    open line. A declared hollow is read with the stones in: a pocket open only under its stone is a hollow too. The rim
+    beside a stone is not that hollow's wall: it is judged as on a piece that declares nothing. A sealed cavity is
+    `voids`' to refuse; a sheet with no bore or cavity behind it is the thickness floors' to judge."""
     name, source = 'wall.hollow', 'HANDOVER.md 8 Metal; casting_rules.csv cast.wall.abs_min'
     if surface is None:
         return not_measured(name, 'castability', 'the metal is not one closed solid')
@@ -1214,27 +1232,35 @@ def check_hollow_walls(metal: trimesh.Trimesh, surface, expected: Expected, ston
         if hit is not None and np.dot(hit.normal, n) < -0.7:        # a web between two bores is round
             t[i] = np.linalg.norm(np.asarray(hit.position) - p)
     thin = np.flatnonzero((t >= 0.015) & (t < floor))
+    rim, closed = np.zeros(len(P), bool), man
+    if declared and stones and len(thin):
+        gems = [E._manifold(E.gem_mesh(s)) for s in stones]
+        rim[thin] = _beside_a_stone(P[thin], N[thin], t[thin], stones, gems)
+        thin = thin[~rim[thin] | (t[thin] < WORN_WALL_MM - WALL_TOL_MM)]
+        closed = E.manifold3d.Manifold.batch_boolean([man, *gems], E.manifold3d.OpType.Add)
     open_line = None
     # a counted stone that was not delivered leaves its seat unknown (`stones.count` refuses that file)
     unplaced = sum(g.count for g in expected.stones or ()) > len(stones or ())
-    for mm, patch in sorted(((float(np.median(t[p])), p) for p in _patches(P, N, thin)), key=lambda x: x[0]):
+    found = [p for some in (thin[~rim[thin]], thin[rim[thin]]) for p in _patches(P, N, some)]
+    for mm, patch in sorted(((float(np.median(t[p])), p) for p in found), key=lambda x: x[0]):
         area = len(patch) * each
+        held, air = (None, man) if rim[patch[0]] else (declared, closed)
         if area < HOLLOW_AREA_MM2:
             continue
         some = patch[::max(len(patch) // 7, 1)]
-        if not any(np.mean([_bore_behind(man, p, n) for p, n in zip(Q, M)]) >= 0.5 for Q, M in
+        if not any(np.mean([_bore_behind(air, p, n) for p, n in zip(Q, M)]) >= 0.5 for Q, M in
                    ((P[some], N[some]), (P[some] - t[some, None] * N[some], -N[some]))):
             continue
         said = f'{mm:.2f} mm over {area:.1f} mm2'
         thinner = (t[patch] < SEAT_WALL_MM - WALL_TOL_MM).sum() * each      # as much wall as any finding needs
-        if declared is None and thinner < HOLLOW_AREA_MM2 and (unplaced or _under_a_seat(P[patch], stones) >= 0.5):
+        if held is None and thinner < HOLLOW_AREA_MM2 and (unplaced or _under_a_seat(P[patch], stones) >= 0.5):
             open_line = open_line or Result(name, 'castability', WARN, mm, SEAT_WALL_MM, 'mm', source,
                                             _xyz(P[patch].mean(0)), f'an undeclared wall {said} under a stone seat: '
                                             'open until the builder declares it')
             continue
-        return Result(name, 'castability', FAIL, mm, declared or WORN_WALL_MM, 'mm', source, _xyz(P[patch].mean(0)),
+        return Result(name, 'castability', FAIL, mm, held or WORN_WALL_MM, 'mm', source, _xyz(P[patch].mean(0)),
                       f'a wall of a bore or cavity {said} '
-                      + (f'is thinner than the {declared:g} mm declared' if declared else 'that the builder did not declare'))
+                      + (f'is thinner than the {held:g} mm declared' if held else 'that the builder did not declare'))
     return open_line or Result(name, 'castability', PASS, None, declared or WORN_WALL_MM, 'mm', source,
                                reason=f'{expected.hollow or "hollow"} declared {declared:g} mm' if declared else '')
 

@@ -414,6 +414,9 @@ def metal_report(mesh, meta=None):
 
 def _outline(shape, L, W, n=64):
     """The girdle outline, about n points, counter-clockwise, length along x."""
+    if isinstance(shape, tuple):  # a stone's own outline, read off a photo: its points, brought to its size
+        q = np.asarray(shape, float)
+        return _sides((q - (q.min(0) + q.max(0)) / 2) / np.ptp(q, axis=0) * [L, W], n)
     t = np.linspace(0, 2 * np.pi, n, endpoint=False)
     c, s = np.cos(t), np.sin(t)
     if shape in ('round', 'oval', 'cabochon'):
@@ -465,13 +468,39 @@ def _frame(stone):
 
 # what a flat-backed stone's `extra` may say of its form; it travels with the stone into the manifest and back.
 # outline: another cut's girdle ('pear', 'cushion', 'wedge' ..) in place of the oval. table: an old flat diamond (polki, a
-# table cut) in place of the dome: a flat top this share of the stone's size, slanting sides round it
-FLAT_BACK = ('dome_mm', 'outline', 'table')
+# table cut) in place of the dome: a flat top this share of the stone's size, slanting sides round it.
+# An old stone cut by hand has no named cut: outline is then its own points ((x, y), ..), counter-clockwise, length along x.
+# facets, in place of the table: its slanting faces as ((towards which side in degrees from x, how steep in degrees, how high it
+# passes over the stone's middle in mm), ..), under a flat top at dome_mm
+FLAT_BACK = ('dome_mm', 'outline', 'table', 'facets')
+EDGE_MM = 0.1  # what the gold closes on: a faceted stone's upright edge is nowhere lower
+
+
+def flat_outline(stone):
+    """The outline a flat-backed stone names, or its own points as a tuple (a file gives them back as lists)."""
+    shape = stone.extra.get('outline', 'oval')
+    return shape if isinstance(shape, str) else tuple((float(x), float(y)) for x, y in shape)
+
+
+def outline_name(shape) -> str:
+    return shape if isinstance(shape, str) else 'own outline'
+
+
+def _faceted(outline: np.ndarray, top: float, facets) -> trimesh.Trimesh:
+    solid = manifold3d.Manifold.extrude(manifold3d.CrossSection([outline.tolist()]), top)
+    for deg, steep, high in facets:
+        a, b = math.radians(deg), math.radians(steep)
+        if not 0 <= steep <= 60 or (high - math.tan(b) * (outline @ (math.cos(a), math.sin(a)))).min() < EDGE_MM:
+            raise ValueError(f'facet {deg:g}, {steep:g}, {high:g}: at most 60 degrees, and {EDGE_MM} mm of edge must stand under it')
+        up = np.array([math.sin(b) * math.cos(a), math.sin(b) * math.sin(a), math.cos(b)])
+        solid = solid.trim_by_plane(tuple(-up), -high * up[2])
+    mesh = solid.to_mesh()
+    return trimesh.Trimesh(np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts), process=True)
 
 
 def girdle_outline(stone, n=64):
     """The placed stone's own girdle outline, length along x: a flat-backed stone may carry another cut's."""
-    return _outline(stone.extra.get('outline', 'oval') if stone.shape == 'cabochon' else stone.shape, *stone.dims, n)
+    return _outline(flat_outline(stone) if stone.shape == 'cabochon' else stone.shape, *stone.dims, n)
 
 
 def cabochon_mesh(stone, n=64, rings=8):
@@ -481,6 +510,11 @@ def cabochon_mesh(stone, n=64, rings=8):
     o = girdle_outline(stone, n)
     n = len(o)
     h = stone.extra.get('dome_mm', CABOCHON_DOME * W)
+    if facets := stone.extra.get('facets'):
+        m = _faceted(o, h, facets)
+        x, y, d = _frame(stone)
+        m.vertices = np.asarray(stone.position, float) + m.vertices @ np.stack([x, y, d])
+        return m
     lv = [np.c_[o, np.zeros(n)]]
     if table := stone.extra.get('table'):
         if not 0.2 <= table <= 0.95:
@@ -559,8 +593,9 @@ def stone_table(stones):
     rows = {}
     for s in stones:
         cut = s.shape
-        if s.shape == 'cabochon' and (s.extra.get('table') or 'outline' in s.extra):       # said as the stone is bought
-            cut = f"{'flat' if s.extra.get('table') else 'cabochon'} {s.extra.get('outline', 'oval')}"
+        flat = bool(s.extra.get('table') or s.extra.get('facets'))
+        if s.shape == 'cabochon' and (flat or 'outline' in s.extra):       # said as the stone is bought
+            cut = f"{'flat' if flat else 'cabochon'} {outline_name(flat_outline(s))}"
         k = (cut, s.size_label, s.setting, s.material, bool(s.extra.get('cast_in_place')))
         r = rows.setdefault(k, {'shape': s.shape, 'cut': cut, 'size_mm': s.size_label, 'setting': s.setting,
                                 'material': s.material, 'count': 0, 'ct_each': round(carat(s), 3),
