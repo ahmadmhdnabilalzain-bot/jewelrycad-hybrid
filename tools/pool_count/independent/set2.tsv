@@ -1,0 +1,301 @@
+id	kind	level	question	rewording
+solitaire-101	solitaire	CRITICAL	The photo shows claws that fork into two tips each: how thick must each fork be to hold the stone?	double-tipped prong minimum thickness
+solitaire-102	solitaire	CRITICAL	How deep should the setter's seat cut into a claw without weakening it?	how much of the claw thickness the seat notch may take
+solitaire-103	solitaire	CRITICAL	The customer's stone measures 6.4 by 6.6: do I build the head round or slightly oval, and how much play?	out of round stone, head sizing tolerance
+solitaire-104	solitaire	CRITICAL	The shank in the photo is knife edged: how sharp can the edge be before it cuts or wears flat?	knife edge band crest width
+solitaire-105	solitaire	USEFUL	How high may the stone sit before it catches on gloves and pockets?	maximum head height for daily wear ring
+solitaire-106	solitaire	CRITICAL	A wedding band must sit flush beside this ring: what do I change in the head?	allow a straight band to stack against the engagement ring
+solitaire-107	solitaire	CRITICAL	The photo shows a thin band under a large stone: below what width do I refuse?	narrowest shank that carries a two carat centre
+solitaire-108	solitaire	CRITICAL	For a marquise centre, how are the two points protected?	holding the tips of a marquise diamond
+solitaire-109	solitaire	USEFUL	Should the stone be turned north-south or east-west, and what changes in the shank?	east west set oval solitaire structure
+solitaire-110	solitaire	CRITICAL	The finger size is unknown and only the photo exists: what do I ask and what do I assume?	ring size not given by customer
+solitaire-111	solitaire	CRITICAL	Where does the hallmark go so later resizing does not destroy it?	stamp position inside the shank
+solitaire-112	solitaire	CRITICAL	The customer wants their old stone reused: what must I check on it before drawing the head?	inspecting a customer's own diamond before remounting
+pave_eternity-101	pave_eternity	CRITICAL	This pave ends in a point: what holds the last stone?	setting a stone at the tapered tip of a pave field
+pave_eternity-102	pave_eternity	CRITICAL	The stones in the photo get smaller toward the back: what is the smallest stone worth setting?	graduated row smallest melee
+pave_eternity-103	pave_eternity	CRITICAL	Two pave rows cross each other: which row runs through and what happens at the crossing?	intersecting stone rows on a band
+pave_eternity-104	pave_eternity	CRITICAL	A pave band twists around a plain band: how do they join so the stones are not stressed?	twisted two strand ring with stones on one strand
+pave_eternity-105	pave_eternity	CRITICAL	The picture shows stones right up to the edge with almost no metal: how much edge must stay?	micro pave rail width at the border
+pave_eternity-106	pave_eternity	USEFUL	Invisible-looking pave: how small can the beads be and still hold?	hidden prong look minimum bead
+pave_eternity-107	pave_eternity	CRITICAL	The pave wraps down the side of a curved dome: how do I keep the seats from breaking into each other?	seat collision on convex surface
+pave_eternity-108	pave_eternity	CRITICAL	What happens to stone spacing when the ring is printed and cast smaller than drawn?	shrinkage effect on stone seats
+pave_eternity-109	pave_eternity	CRITICAL	A full eternity must fit size 6.75 with 2 mm stones but the count does not come out even: what do I adjust?	uneven number of stones round an eternity band
+pave_eternity-110	pave_eternity	USEFUL	Should the inside of an eternity band be open-backed under each stone or left solid?	holes under stones in a full band
+pave_eternity-111	pave_eternity	CRITICAL	One stone in the photo is a different colour every third place: how are alternating stones seated at one height?	alternating diamonds and sapphires different depths
+pave_eternity-112	pave_eternity	CRITICAL	How do I tell the customer what happens if a pave stone falls out, and what design limits that?	repair and replacement of a lost melee stone
+bezel_signet-101	bezel_signet	CRITICAL	The bezel has a scalloped edge in the photo: can the setter still rub it over the stone?	decorative millgrain or scalloped collet edge setting
+bezel_signet-102	bezel_signet	CRITICAL	The stone is a cabochon with an uneven base: how do I make the seat sit flat?	irregular cab in a closed collet
+bezel_signet-103	bezel_signet	CRITICAL	A faceted stone in a bezel looks dark: what do I open behind it?	light holes under a collet set gem
+bezel_signet-104	bezel_signet	CRITICAL	How much higher than the stone's girdle must the bezel wall stand?	collet height above girdle for burnishing over
+bezel_signet-105	bezel_signet	CRITICAL	The signet face in the photo is a stone slab, onyx, with a gold letter: how is the letter held in the stone?	gold initial inlaid into onyx signet
+bezel_signet-106	bezel_signet	USEFUL	A monogram with three letters: which letter is largest and how are they laid out?	arranging three initials on a signet
+bezel_signet-107	bezel_signet	CRITICAL	The signet must seal wax: how deep and at what draft angle is the cut?	intaglio that releases cleanly from sealing wax
+bezel_signet-108	bezel_signet	CRITICAL	How heavy does a hollow signet get before it spins on the finger?	top heavy signet rotating
+bezel_signet-109	bezel_signet	CRITICAL	The shoulders of the signet show carved relief: what depth survives polishing?	carved sides of a signet detail loss
+bezel_signet-110	bezel_signet	USEFUL	Oval or cushion face for a wide finger, and what size do I propose?	signet face shape proportion to hand
+bezel_signet-111	bezel_signet	CRITICAL	Can a family crest be engraved from a low resolution photo, and what do I refuse to guess?	unclear coat of arms from a picture
+bezel_signet-112	bezel_signet	CRITICAL	A bezel ring needs sizing up later: what in the design must allow it?	resizing a ring with a stone in a rubover setting
+openwork_ring-101	openwork_ring	CRITICAL	The lace band has free curls that end in air: do I keep them or connect them?	unsupported scroll ends in openwork
+openwork_ring-102	openwork_ring	CRITICAL	The photo shows two thin layers of openwork one over the other: how far apart and how joined?	double layer pierced ring spacing
+openwork_ring-103	openwork_ring	CRITICAL	How narrow can a bridge between two openings be on the palm side?	thinnest web at the bottom of a lace ring
+openwork_ring-104	openwork_ring	CRITICAL	Will soap and dirt clog these small holes, and what opening size do I propose?	cleaning a pierced band
+openwork_ring-105	openwork_ring	CRITICAL	The openwork ring must be sized after casting: where is the plain section?	resize allowance in an all over pattern
+openwork_ring-106	openwork_ring	USEFUL	Can the inside of the openwork have a smooth liner and how is it attached?	inner sleeve under lace for comfort
+openwork_ring-107	openwork_ring	CRITICAL	How much lighter than solid will this pierced band be, and how do I quote it?	estimating weight of an openwork design
+openwork_ring-108	openwork_ring	CRITICAL	A filigree-like pattern from the photo is too fine to cast: how do I thicken it and keep the look?	scaling up delicate pierced motif
+openwork_ring-109	openwork_ring	CRITICAL	Where do I cut the sprue on an openwork ring so no visible spot is scarred?	hiding the feed mark on lace
+openwork_ring-110	openwork_ring	USEFUL	Should openwork be mirrored exactly on both shoulders when the photo shows only one?	symmetry of pierced shoulders from one view
+openwork_ring-111	openwork_ring	CRITICAL	A vine openwork has one branch that crosses without touching: does it need a contact point?	crossing wires with a tiny gap
+openwork_ring-112	openwork_ring	CRITICAL	Which karat do I refuse for very fine openwork that must not bend?	soft alloy for delicate pierced ring
+animal_ring-101	animal_ring	CRITICAL	The snake wraps the finger twice: how does it size and will the coils bend open?	coiled serpent ring strength and fit
+animal_ring-102	animal_ring	CRITICAL	The photo shows fangs and a forked tongue: how thick must they be, or do I drop them?	very fine protruding details on a beast head
+animal_ring-103	animal_ring	CRITICAL	Eyes are tiny red stones: how small can they be and how are they held in a sculpted head?	setting eyes in an animal face
+animal_ring-104	animal_ring	CRITICAL	The head is large and solid in the photo: how do I hollow it and where does the core drain?	lightening a sculpted head
+animal_ring-105	animal_ring	USEFUL	Should scales be modelled one by one or suggested, at this size?	scale texture depth on a ring
+animal_ring-106	animal_ring	CRITICAL	Which parts of the animal will snag clothing, and how do I soften them without losing likeness?	sharp ears and claws on a wearable figure
+animal_ring-107	animal_ring	CRITICAL	Two animal heads face each other with a gap: how stiff must the band be?	open ring with two terminals
+animal_ring-108	animal_ring	CRITICAL	How do I show fur so it survives casting and polishing?	hair texture on a small gold animal
+animal_ring-109	animal_ring	USEFUL	Can the mouth hold a loose ring or a stone, and how is it kept there?	jaw holding a movable element
+animal_ring-110	animal_ring	CRITICAL	The customer sends a photo of their own pet: what can I promise about likeness at 15 mm?	portrait of a dog on a ring
+animal_ring-111	animal_ring	CRITICAL	The legs touch the band only at the paws: is that enough join?	figure attached by small contact points to the shank
+animal_ring-112	animal_ring	CRITICAL	Which side of the head faces the knuckle when worn, and do I ask?	orientation of an animal ring on the hand
+stud-101	stud	CRITICAL	The stud is a cluster that ends in a single small stone at one side: how is that stone held?	off centre tail stone on an ear stud cluster
+stud-102	stud	CRITICAL	How long and how thick is an ear post, and where is the groove for the back?	post dimensions and friction notch
+stud-103	stud	CRITICAL	The face is wider than 12 mm: will it droop on the lobe, and what back do I fit?	large stud tilting forward
+stud-104	stud	CRITICAL	Should the post be soldered on or cast with the head?	cast post versus drawn wire post
+stud-105	stud	CRITICAL	For a flat stud from the photo, where exactly on the back does the post sit?	post position above centre
+stud-106	stud	USEFUL	Are the two studs mirrored or identical when the shape is asymmetric?	left and right pair of asymmetric earrings
+stud-107	stud	CRITICAL	Which back do I supply for expensive diamond studs so they are not lost?	secure earring backs for valuable stones
+stud-108	stud	CRITICAL	The customer has a metal allergy: what alloy for post and back?	hypoallergenic earring posts
+stud-109	stud	USEFUL	What head for two stones of slightly different size so the pair looks matched?	unequal pair of diamonds in studs
+stud-110	stud	CRITICAL	A screw back is asked for: can the thread be printed and cast?	making threaded posts
+stud-111	stud	CRITICAL	The photo shows a stone floating with no visible metal: what holds it?	invisible looking martini stud support
+stud-112	stud	USEFUL	How much gold per pair should I quote for a halo stud of 8 mm?	weight of halo studs
+hoop-101	hoop	CRITICAL	The hoop is a thick tube in the photo: what wall and what holes for a hollow one?	hollow hoop wall and drain
+hoop-102	hoop	CRITICAL	Stones run inside and outside the hoop: how are both rows kept thick enough?	inside-out diamond hoop
+hoop-103	hoop	CRITICAL	Hinge and click closure: what tolerance so it snaps and does not fall open?	snap post hoop closure fit
+hoop-104	hoop	CRITICAL	The hoop tapers to a thin tip that enters the other end: how thin can the tip be?	tapered hoop latch wire
+hoop-105	hoop	CRITICAL	What diameter is a huggie and how much room must the lobe have?	small close fitting hoop inner size
+hoop-106	hoop	CRITICAL	The hoop is twisted like rope: how do I close the twist at the hinge?	pattern continuity across hoop joint
+hoop-107	hoop	USEFUL	Oval or teardrop hoop from a photo taken at an angle: how do I find the true shape?	perspective distortion of a hoop
+hoop-108	hoop	CRITICAL	A charm hangs from the hoop: how do I stop it sliding to the back?	fixed position of a dangle on a hoop
+hoop-109	hoop	CRITICAL	How heavy may a large hoop be per ear?	maximum weight for big hoops
+hoop-110	hoop	CRITICAL	The hoops have a flat wide face: will casting warp them and how do I true them?	distortion of wide flat hoop
+hoop-111	hoop	USEFUL	Which closure for an elderly customer with stiff fingers?	easy to close earring fastening
+hoop-112	hoop	CRITICAL	Can one hoop half be cast and the hinge tube bought?	bought hinge parts for hoops
+drop_earring-101	drop_earring	CRITICAL	The drop has five tiers that move: what joint between tiers so it does not kink?	articulated chandelier links
+drop_earring-102	drop_earring	CRITICAL	The pear stone hangs point up: how is the point capped and held?	V cap on a pear drop
+drop_earring-103	drop_earring	CRITICAL	A large flat motif hangs from a small stud: how do I stop it turning its back?	drop rotating on the loop
+drop_earring-104	drop_earring	CRITICAL	How long may a drop be before it hits the shoulder?	earring length and neck
+drop_earring-105	drop_earring	CRITICAL	The photo shows tassels of fine chain: cast or bought, and how are they fixed?	chain fringe on earrings
+drop_earring-106	drop_earring	CRITICAL	What keeps the French wire from slipping out of the ear?	retainer for hook earrings
+drop_earring-107	drop_earring	USEFUL	Should the two drops swing together or separately?	double strand drop movement
+drop_earring-108	drop_earring	CRITICAL	The top and bottom parts are very different weights: where do I put the joint?	balance of two part earring
+drop_earring-109	drop_earring	CRITICAL	A pearl drop of 12 mm: how deep a peg hole and what cup?	glued pearl mounting depth
+drop_earring-110	drop_earring	CRITICAL	Which small rings must be soldered shut on a moving earring?	closing jump rings on dangles
+drop_earring-111	drop_earring	USEFUL	Is a clip version possible from this design and what changes?	converting pierced drops to clip ons
+drop_earring-112	drop_earring	CRITICAL	The earring is long openwork: how thick to survive being dropped?	bending of a slender long earring
+pendant-101	pendant	CRITICAL	This pendant photo shows no bail at all: how is it hung?	hidden loop behind a pendant
+pendant-102	pendant	CRITICAL	The centre stone is heavy and high: how do I stop the pendant leaning forward?	front heavy pendant tipping
+pendant-103	pendant	CRITICAL	Can this pendant slide over the customer's existing thick chain?	bail opening for an owned chain
+pendant-104	pendant	CRITICAL	The design has long thin rays like a sunburst: how thin at the tips?	radiating spikes minimum tip
+pendant-105	pendant	CRITICAL	A pendant with a stone that swings inside a frame: how is the pivot made?	moving stone in a frame
+pendant-106	pendant	USEFUL	What size do I propose when the photo has nothing for scale?	unknown pendant dimensions
+pendant-107	pendant	CRITICAL	The pendant is enamel coloured in the photo: how deep are the cells and can it be cast?	recesses for enamel
+pendant-108	pendant	CRITICAL	Which edges must be rounded where it rubs the skin and clothes?	comfort edges on a pendant
+pendant-109	pendant	USEFUL	Should the back be closed, pierced or follow the front?	reverse side design of a pendant
+pendant-110	pendant	CRITICAL	A coin is to be mounted without solder or damage: what frame?	coin bezel pendant without harming the coin
+pendant-111	pendant	CRITICAL	The shape is a long bar: where do the loops go to hang horizontal?	bar necklace pendant two loops
+pendant-112	pendant	CRITICAL	A teardrop pave pendant ends in a sharp point: what protects the point stone?	tip stone on a pear shaped cluster
+locket-101	locket	CRITICAL	The locket is round and very shallow in the photo: can it really hold a picture?	minimum depth of a locket
+locket-102	locket	CRITICAL	How are the two photos inside kept from falling out?	retaining frames for pictures
+locket-103	locket	CRITICAL	The front has pierced work so the inside shows: how strong is the lid?	openwork locket cover
+locket-104	locket	CRITICAL	The snap has gone loose in wear: what design allows it to be adjusted?	adjustable locket catch
+locket-105	locket	CRITICAL	How is the bail attached so the locket opens without the chain in the way?	loop position on a hinged case
+locket-106	locket	USEFUL	A locket for four pictures: how do the leaves hinge?	multi leaf locket
+locket-107	locket	CRITICAL	Should the lid and case be cast or die struck for this thin look?	manufacturing thin locket halves
+locket-108	locket	CRITICAL	The locket holds a lock of hair or ashes: what closure and what warning?	memorial locket for remains
+locket-109	locket	CRITICAL	Heart shaped locket: where does the hinge go so it closes true?	hinge line on a heart locket
+locket-110	locket	CRITICAL	The lid rim does not meet after casting: what allowance did I need?	warped locket halves fitting
+locket-111	locket	USEFUL	Where is the engraving for a message and how much metal under it?	inscribing inside a locket
+locket-112	locket	CRITICAL	What weight should a 30 mm locket be so it does not feel flimsy?	gram target for a medium locket
+name_pendant-101	name_pendant	CRITICAL	The photo shows the name with one very long thin tail under it: will it bend?	long swash under a script name
+name_pendant-102	name_pendant	CRITICAL	A letter like i or j has a floating dot: how is it attached?	detached dot in a name necklace
+name_pendant-103	name_pendant	CRITICAL	Where do the chain rings go when the first and last letters are tall?	chain attachment points on a word
+name_pendant-104	name_pendant	CRITICAL	The customer spells the name in a way that looks like an error: what do I do?	confirming spelling before production
+name_pendant-105	name_pendant	CRITICAL	Small diamonds on the first letter only: how is that letter widened?	stone set initial in a name
+name_pendant-106	name_pendant	USEFUL	Which font weight reads best at 35 mm length?	letter boldness for small names
+name_pendant-107	name_pendant	CRITICAL	A name in Hebrew: what must I check in direction and final letter forms?	Hebrew word pendant accuracy
+name_pendant-108	name_pendant	CRITICAL	Two names interlocking: how do I keep both readable and strong?	couple names woven together
+name_pendant-109	name_pendant	CRITICAL	The name is very long: at what length do I split it in two lines or refuse?	too many letters for a pendant
+name_pendant-110	name_pendant	CRITICAL	How thick so the name does not twist when the chain pulls?	stiffness of a nameplate
+name_pendant-111	name_pendant	CRITICAL	A child's handwriting from a photo: how much can I thicken the lines?	turning a handwritten signature into gold
+name_pendant-112	name_pendant	USEFUL	High polish or brushed face for a name, and how does it wear?	finish on letters
+brooch-101	brooch	CRITICAL	The brooch photo has a stem of thin leaves sticking out: what stops them bending on the cloth?	fragile projecting leaves on a pin
+brooch-102	brooch	CRITICAL	It must work as brooch and hair clip: what findings and where?	convertible brooch into comb or clip
+brooch-103	brooch	CRITICAL	The piece is large and very light in look: how do I hollow or pierce to keep weight down?	reducing gold in a big brooch
+brooch-104	brooch	CRITICAL	How is a long bar brooch kept from rotating?	narrow brooch tipping on the pin
+brooch-105	brooch	CRITICAL	Stones over the area where the joint is soldered behind: how do I keep them safe?	soldering findings near set gems
+brooch-106	brooch	USEFUL	Which position on the lapel, and does it change the pin direction?	left lapel wearing orientation
+brooch-107	brooch	CRITICAL	A trembling butterfly is asked: what spring wire and how fixed?	moving wings on a brooch
+brooch-108	brooch	CRITICAL	The customer wants a tie tack style pin instead: what clutch and post length?	butterfly clutch brooch for thick wool
+brooch-109	brooch	CRITICAL	The safety catch type for an antique style piece?	revolver catch choice
+brooch-110	brooch	USEFUL	Should the backing be a separate pierced plate?	gallery back screwed or riveted
+brooch-111	brooch	CRITICAL	A cameo from the customer is to be framed: what holds it without cracking?	mounting a shell cameo
+brooch-112	brooch	CRITICAL	How much must the pin clear the back so fabric folds fit under it?	pin stem height above the plate
+chain-101	chain	CRITICAL	The photo shows a chain graduating from thick to thin: can it be bought or must it be made?	tapered link necklace
+chain-102	chain	CRITICAL	Paperclip links: what proportion and wire so they do not spread?	elongated oval link chain
+chain-103	chain	CRITICAL	A franco or wheat chain broke: what design choice prevents it?	repairability of complex weaves
+chain-104	chain	USEFUL	How do I match a new chain extension to the customer's old chain?	identifying link size from a photo
+chain-105	chain	CRITICAL	Rope chain of 4 mm: hollow or solid for a man who never takes it off?	heavy rope chain durability
+chain-106	chain	CRITICAL	The chain carries stations with stones: how are stations fixed so they do not slide?	bezel stations on a fine chain
+chain-107	chain	CRITICAL	What length and clasp for an anklet with small bells?	anklet with charms
+chain-108	chain	CRITICAL	A chain threaded through the pendant: will the links wear the bail?	abrasion between chain and loop
+chain-109	chain	USEFUL	How do I quote gram weight before ordering bought chain?	price estimate per metre of chain
+chain-110	chain	CRITICAL	Chunky hollow links from the photo: how thick the wall and where the joint?	hollow oval link necklace construction
+chain-111	chain	CRITICAL	Which end of the chain gets the hallmark tag?	stamp plate near clasp
+chain-112	chain	CRITICAL	A two colour curb: how are the colours made?	yellow and white alternating links
+tennis-101	tennis	CRITICAL	The stones in the photo are oval, set across: what changes in the link?	oval cut line bracelet
+tennis-102	tennis	CRITICAL	The bracelet graduates from 5 mm at the centre to 2 mm: how are links built?	riviere with graduated stones
+tennis-103	tennis	CRITICAL	How many safeties and which for a bracelet with expensive stones?	double security on a diamond line
+tennis-104	tennis	CRITICAL	A link broke at the eye: which dimension was too small?	weak point of line bracelet joints
+tennis-105	tennis	USEFUL	Bezel links instead of claws: how much wider and heavier?	rubover tennis bracelet
+tennis-106	tennis	CRITICAL	The bracelet must not show metal between stones: how close can links sit and still bend?	minimal gap look flexibility
+tennis-107	tennis	CRITICAL	Three rows side by side: how do the rows link across?	multi row flexible diamond bracelet
+tennis-108	tennis	CRITICAL	How do I check the stones will not catch hair and jumpers?	snagging claws on wrist
+tennis-109	tennis	CRITICAL	The customer's wrist is very small: how many links come out and is the clasp too long?	shortened line bracelet proportions
+tennis-110	tennis	USEFUL	Lab grown or natural, does anything in the mount change?	setting allowance by stone origin
+tennis-111	tennis	CRITICAL	The box tongue is visible between stones: how is its length hidden in one pitch?	clasp length equals link pitch
+tennis-112	tennis	CRITICAL	What print orientation for dozens of tiny links so none fail?	printing many identical baskets
+link_bracelet-101	link_bracelet	CRITICAL	The links in the photo are interlocking double Cs with no visible joint: how do I assemble them?	hidden hinge designer style links
+link_bracelet-102	link_bracelet	CRITICAL	Panel bracelet with large flat plates: how wide before it stands off the wrist?	wide segment bracelet drape
+link_bracelet-103	link_bracelet	CRITICAL	Links with stones only on every second one: how do I balance the weight?	alternating plain and set panels
+link_bracelet-104	link_bracelet	CRITICAL	Where is the thinnest place on an interlocked oval link that will wear through?	contact wear between cast links
+link_bracelet-105	link_bracelet	USEFUL	Can the clasp be made to look like one of the links?	concealed fastening in a pattern
+link_bracelet-106	link_bracelet	CRITICAL	The bracelet uses rivets through knuckles: what rivet head and how much pin?	riveting link pins
+link_bracelet-107	link_bracelet	CRITICAL	A man's ID link bracelet: what thickness of name plate and how curved?	heavy identity bracelet plate
+link_bracelet-108	link_bracelet	CRITICAL	How tight is comfortable for a heavy bracelet that slides?	fit allowance for weight
+link_bracelet-109	link_bracelet	CRITICAL	Each link is a small hollow dome: how are they drained and closed?	hollow link segments
+link_bracelet-110	link_bracelet	USEFUL	How do I price grams before modelling all links?	estimating weight from one link
+link_bracelet-111	link_bracelet	CRITICAL	A toggle closure on a heavy bracelet: will it open by itself?	T bar security on a weighty wrist piece
+link_bracelet-112	link_bracelet	CRITICAL	Links of two metals: how are they joined without solder colour showing?	bi colour link assembly
+bangle-101	bangle	CRITICAL	The photo shows an open bangle ending in two stones: how does it go on without stretching?	torque bangle with stone ends
+bangle-102	bangle	CRITICAL	A thin stacking bangle of 2 mm: will it go out of round?	slim bangle stiffness
+bangle-103	bangle	CRITICAL	Slip-on bangle: how is the inner diameter chosen from the hand?	closed bangle passing the knuckles
+bangle-104	bangle	CRITICAL	A screw motif bangle that needs a tool to open: how is it made?	screwed closure oval bracelet
+bangle-105	bangle	CRITICAL	Pave runs across the hinge in the photo: how is the seam handled?	stones at the bangle joint
+bangle-106	bangle	USEFUL	Flat, half round or comfort inside?	cross section of a bangle inner face
+bangle-107	bangle	CRITICAL	The bangle is very wide and domed: how is it made hollow and closed?	wide cuff hollow construction
+bangle-108	bangle	CRITICAL	The hinge is loose and rattles: what clearance did I need?	play in bangle knuckles
+bangle-109	bangle	CRITICAL	How is the box clasp spring protected from being flattened?	tongue fatigue in bangle catch
+bangle-110	bangle	CRITICAL	A baby bangle that grows: what adjustable mechanism is safe?	sliding adjustable infant bracelet
+bangle-111	bangle	CRITICAL	What supports keep a 7 mm bangle half from warping in the kiln?	casting large thin arcs
+bangle-112	bangle	USEFUL	What do I ask when the customer says it is for their mother as a surprise?	sizing a bangle without measuring
+turkish-101	turkish	CRITICAL	The photo shows an Adana style burma with many twists: how many strands and what twist pitch?	tight twisted Turkish bangle proportions
+turkish-102	turkish	CRITICAL	A filigree brooch with granules: how are granules cast so they stay distinct?	beadwork on telkari
+turkish-103	turkish	CRITICAL	Customer brings a photo of a set with coins hanging: how are real coins mounted?	coin necklace frames
+turkish-104	turkish	CRITICAL	An Ottoman ring with a large uncut emerald: what setting and what warning?	raw green stone in antique style
+turkish-105	turkish	CRITICAL	What does the customer mean by a sarnel bangle and what do I confirm?	named Turkish bangle model
+turkish-106	turkish	CRITICAL	A Turkish wedding band with a diamond cut pattern: can it be cast?	faceted gold band machine cut look
+turkish-107	turkish	USEFUL	Matte and bright stripes on a bilezik: in what order are they finished?	two tone texture on 22k
+turkish-108	turkish	CRITICAL	Enamel flowers in the photo: which karat takes enamel and what cell depth?	enamelled Ottoman motif
+turkish-109	turkish	CRITICAL	22k bangles sold by gram: how close must my model weight be?	weight tolerance on investment gold pieces
+turkish-110	turkish	CRITICAL	A mesh band with a central medallion: how is the medallion fixed to the weave?	attaching a centrepiece to hasir
+turkish-111	turkish	USEFUL	Which Ottoman tulip proportion keeps it readable at 15 mm?	tulip motif at small size
+turkish-112	turkish	CRITICAL	A heavy necklace of hinged medallions: how are they joined to hang flat?	linked plaques in a bridal collar
+gulf-101	gulf	CRITICAL	The photo shows a 21k choker with many tiny hanging balls: how is each one attached so none drops?	small bell fringe fixing
+gulf-102	gulf	CRITICAL	A wide kaff with five finger rings: how are different finger sizes handled?	hand chain fitting all fingers
+gulf-103	gulf	CRITICAL	A belt for a bride: what total weight and how is it supported?	heavy gold waist chain comfort
+gulf-104	gulf	CRITICAL	Customer wants exactly 100 grams for the whole set: how do I hit it?	designing to a gram budget
+gulf-105	gulf	CRITICAL	Long pendant necklace reaching the waist: how is it kept from swinging and tangling?	very long ornamental necklace stability
+gulf-106	gulf	CRITICAL	Bangles to be worn as a stack of twelve: what clearance and width?	multiple matching bracelets together
+gulf-107	gulf	USEFUL	What does a customer mean by Bahraini or Kuwaiti style?	regional differences in Khaleeji design
+gulf-108	gulf	CRITICAL	A head piece with chains over the hair: what hooks hold it?	forehead ornament attachment
+gulf-109	gulf	CRITICAL	Pearls mixed into 21k work: how are they fixed so they can be replaced?	pearl drops on wire in gold set
+gulf-110	gulf	CRITICAL	A large ring covering two fingers: is it wearable and how is it sized?	double finger statement ring
+gulf-111	gulf	USEFUL	Earrings so heavy they need support: what chain over the ear?	support chain for bridal drops
+gulf-112	gulf	CRITICAL	The set must be packed and resold by weight: what stones or filler must be declared?	non gold weight in a gold set
+islamic-101	islamic	CRITICAL	The photo shows Ayat al-Kursi in a tiny disc: at what size do I refuse?	long verse on a small pendant legibility
+islamic-102	islamic	CRITICAL	Calligraphy shaped like a bird: how do I verify the text before modelling?	zoomorphic Arabic composition from a photo
+islamic-103	islamic	CRITICAL	The customer cannot read Arabic and sends a picture: how do I confirm what it says?	unknown inscription in customer photo
+islamic-104	islamic	CRITICAL	A rotating geometric disc within a frame: how is it pivoted?	spinning star pendant
+islamic-105	islamic	CRITICAL	Allah pendant with stones: where may stones sit without breaking letters?	pave on the word of God
+islamic-106	islamic	CRITICAL	A mashallah pendant for a baby: what size and fastening?	infant blessing charm pin
+islamic-107	islamic	USEFUL	Kufic square composition: what grid module casts well?	square kufic stroke and counter width
+islamic-108	islamic	CRITICAL	A crescent and name together: how are they joined?	moon with personalised Arabic name
+islamic-109	islamic	CRITICAL	An openwork dome with repeating stars as an earring: how is it built and closed?	pierced geometric sphere
+islamic-110	islamic	CRITICAL	A prayer bead tassel cap in gold: how is the cord secured?	tasbih end piece
+islamic-111	islamic	USEFUL	What finish makes engraved verses readable?	contrast on inscribed gold
+islamic-112	islamic	CRITICAL	A ring with Arabic around the band: how is it resized without cutting words?	inscription band sizing
+casting-101	casting	CRITICAL	The wax or resin pattern came out with a thin fin across openings: what caused it?	flashing in cast openwork
+casting-102	casting	CRITICAL	A cast ring is oval after quenching: how do I true it without cracking?	rounding a distorted casting
+casting-103	casting	CRITICAL	Which areas of a model need extra stock because the sprue is cut there?	allowance at the feed contact
+casting-104	casting	CRITICAL	How do I check a delivered casting for porosity before setting stones?	inspecting raw castings
+casting-105	casting	CRITICAL	Heavy and hair thin parts in one piece: cast together or separate?	mixed mass tree decision
+casting-106	casting	CRITICAL	Black firescale on the surface: what now and what to change?	oxide on gold casting
+casting-107	casting	CRITICAL	A casting has an incomplete tip: repair by laser or recast?	missing detail after casting
+casting-108	casting	CRITICAL	What hardness treatment after casting for a clasp spring?	age hardening a cast gold part
+casting-109	casting	USEFUL	What resolution should the STL export be so facets do not show?	mesh tolerance for printing
+casting-110	casting	CRITICAL	Can two karats or colours be cast in the same tree?	mixed alloy flask
+casting-111	casting	CRITICAL	A wax carver's original is to be reproduced: what shrinkage through a mould?	rubber mould from hand carved wax
+casting-112	casting	CRITICAL	How do I keep a flat thin plate from sinking or warping in casting?	large thin disc casting flatness
+cufflinks-101	cufflinks	CRITICAL	What back mechanism for a heavy cufflink face from this photo?	swivel bar closure choice
+cufflinks-102	cufflinks	CRITICAL	How long and thick is the post between face and back?	cufflink shank dimensions through a double cuff
+cufflinks-103	cufflinks	CRITICAL	Faces of 20 mm: how heavy before they drag the cuff?	cufflink weight limit
+cufflinks-104	cufflinks	CRITICAL	Chain link cufflinks: how are the chain links made strong enough?	two face linked cufflinks
+cufflinks-105	cufflinks	CRITICAL	Are the two faces mirrored when the motif has a direction?	left and right cufflink orientation
+cufflinks-106	cufflinks	CRITICAL	The swivel joint is cast: will it work or must it be bought?	bought versus cast swivel mechanism
+cufflinks-107	cufflinks	CRITICAL	The customer's initials on each face: raised or engraved for wear against a desk?	monogram cufflinks durability
+cufflinks-108	cufflinks	USEFUL	Oval, square or round from a photo at an angle: what proportions?	typical face size of cufflinks
+cufflinks-109	cufflinks	CRITICAL	A stone set in each face: which setting survives knocks?	gem cufflinks protection
+cufflinks-110	cufflinks	CRITICAL	Where are cufflinks hallmarked?	stamp position on a cufflink
+cufflinks-111	cufflinks	USEFUL	Should the back be decorated too?	double sided cufflink design
+cufflinks-112	cufflinks	CRITICAL	Where on the face back does the post join so the face sits straight?	centring the arm on the cufflink
+tie_bar-101	tie_bar	CRITICAL	How long is a tie bar for a slim tie and a wide tie?	tie clip length to tie width
+tie_bar-102	tie_bar	CRITICAL	What holds the bar on the tie: clip spring or slide, and can it be cast?	tie bar gripping mechanism
+tie_bar-103	tie_bar	CRITICAL	The spring jaw lost its grip: which material should it have been?	clip tension in gold
+tie_bar-104	tie_bar	CRITICAL	How thick is the bar so it does not bend when squeezed?	stiffness of a tie slide
+tie_bar-105	tie_bar	CRITICAL	Teeth on the inside of the jaw: will they damage silk?	serrated clip on fine fabric
+tie_bar-106	tie_bar	USEFUL	Where on the bar does the motif sit?	placement of ornament on tie clip
+tie_bar-107	tie_bar	CRITICAL	A name engraved along the bar: what letter height on a 5 mm bar?	engraving on narrow tie bar
+tie_bar-108	tie_bar	CRITICAL	A heavy animal motif on the bar: will the clip sag?	weight on a tie clip
+tie_bar-109	tie_bar	CRITICAL	A tie tack with a chain: what parts are bought?	pin and keeper chain for a tie
+tie_bar-110	tie_bar	CRITICAL	A matching set of cufflinks and tie bar: what do I keep the same?	coordinated mens accessories
+tie_bar-111	tie_bar	USEFUL	What finish so fingerprints and scratches show least?	brushed versus polished tie bar
+tie_bar-112	tie_bar	CRITICAL	A stone set on a tie bar: how deep can the setting be if the bar is thin?	setting a diamond in a flat clip
+religious_pendant-101	religious_pendant	CRITICAL	The photo shows a crucifix with a figure: how is the figure attached and how thin may the arms be?	corpus on a cross construction
+religious_pendant-102	religious_pendant	CRITICAL	An openwork Orthodox cross: which bars must be kept exactly?	three bar cross proportions
+religious_pendant-103	religious_pendant	CRITICAL	A Star of David made of two interlaced triangles: how is the interlacing made strong?	woven hexagram pendant
+religious_pendant-104	religious_pendant	CRITICAL	A Miraculous Medal from a photo: may I copy it and what detail survives at 15 mm?	saint medal relief size
+religious_pendant-105	religious_pendant	CRITICAL	A Latin cross of thin square wire: where does it break and how thick must it be?	slim cross bending at the junction
+religious_pendant-106	religious_pendant	CRITICAL	The bail of a cross: does it face front or side, and how fixed to the top arm?	loop on the top of a cross
+religious_pendant-107	religious_pendant	CRITICAL	A Coptic or Armenian cross with fine terminals: what minimum at the tips?	ornate cross end knobs
+religious_pendant-108	religious_pendant	CRITICAL	An Om pendant: what orientation and curve thickness must be checked?	correct drawing of the Om symbol
+religious_pendant-109	religious_pendant	USEFUL	A cross with stones: which arm gets how many so it looks centred?	stone layout on a Latin cross
+religious_pendant-110	religious_pendant	CRITICAL	A baby's christening cross: what size and what to avoid?	baptism pendant safety
+religious_pendant-111	religious_pendant	CRITICAL	A reliquary pendant holding a small relic: how is it closed permanently?	sealed case for a sacred item
+religious_pendant-112	religious_pendant	CRITICAL	A customer asks to combine symbols of two faiths in one pendant: what do I ask before drawing?	interfaith symbol design
+children-101	children	CRITICAL	Stud earrings for a six month old: what back and what size?	infant ear studs
+children-102	children	CRITICAL	A child's ID bracelet must break if caught: how is that designed?	breakaway link for kids
+children-103	children	CRITICAL	What minimum size may any detachable element have for a toddler?	choking size small parts
+children-104	children	CRITICAL	The ring for a five year old: what size and is it sensible at all?	child's ring sizing and safety
+children-105	children	CRITICAL	Can stones be used on a baby bangle, and set how?	gem setting for infants
+children-106	children	CRITICAL	A bracelet meant to fit from age one to four: how adjustable?	growing child bracelet
+children-107	children	CRITICAL	Edges and thickness for something that will be chewed?	mouthing safe jewellery
+children-108	children	CRITICAL	A pendant for a school child: what weight and cord or chain?	kids necklace choice
+children-109	children	USEFUL	Which karat for a child's gift that gets knocked about?	alloy for childrens gold
+children-110	children	CRITICAL	A cartoon character charm is requested from a photo: what do I say?	copyrighted character pendant for a child
+children-111	children	CRITICAL	Pin brooch for a newborn's blanket: acceptable or refused?	evil eye pin on baby clothes
+children-112	children	CRITICAL	What do I write on the order sheet about safety testing?	compliance statement for children's jewellery
+parts-101	parts	CRITICAL	The piece is delivered as three parts: how does the bench know which goes where?	keying and marking of separate castings
+parts-102	parts	CRITICAL	What gap between a peg and its hole for soldering?	fit clearance of pin and socket
+parts-103	parts	CRITICAL	A two colour ring cast in two shells: how is the seam hidden?	joining yellow and white halves
+parts-104	parts	CRITICAL	A moving flower centre that spins: how is it retained after assembly?	riveted rotating element
+parts-105	parts	CRITICAL	Which surfaces must be polished before assembly because no wheel reaches them later?	pre polishing hidden faces
+parts-106	parts	CRITICAL	Stones are set in one part before joining: what joining method is safe?	assembling parts after setting
+parts-107	parts	CRITICAL	A large sculpture split for printing: where is the cut line placed?	hiding the split in a figurative piece
+parts-108	parts	CRITICAL	Screwed joint between parts: what thread size can a jeweller tap in gold?	tapped screw assembly
+parts-109	parts	USEFUL	How are spare parts and pins listed for the maker?	parts list on the order sheet
+parts-110	parts	CRITICAL	A hollow piece closed with a back plate: how is the plate located and fixed?	fitting a lid into a shell
+parts-111	parts	CRITICAL	The parts do not meet after casting because of shrinkage: what was the remedy in the design?	mismatch between cast halves
+parts-112	parts	CRITICAL	How are cast parts and bought findings separated in the files?	which bodies go into the STL

@@ -173,3 +173,11 @@ places:
   axes: [width, length]
   rows: [snake_box_rope_weights]
   state: open
+- decision: resizing a chain or bracelet
+  axes: [length]
+  rows: [brc_resize]
+  state: weak
+- decision: karat for daily wear
+  axes: [karat]
+  rows: [chain_daily_karat]
+  state: weak

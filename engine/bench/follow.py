@@ -170,7 +170,8 @@ def _run(folder: Path, photo, rows: list[dict], out: Path):
     shutil.copytree(folder, copy, dirs_exist_ok=True)
     (copy / sizes.FILE).write_text(yaml.safe_dump(rows, sort_keys=False), encoding='utf-8')
     piece = _build(copy / 'build.py', photo)
-    more = {k: v for k, v in (('assembly', piece.assembly), ('as_set', getattr(piece, 'as_set', None))) if v is not None}
+    more = {k: v for k in ('assembly', 'as_set') if (v := getattr(piece, k, None)) is not None}
+    more |= {k: v for k in ('parts', 'castings') if (v := getattr(piece, k, ()))}
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out / 'signed', photo_stones=piece.photo_stones,
                              findings=piece.findings, remarks=piece.remarks, **more)
     return piece, rep
