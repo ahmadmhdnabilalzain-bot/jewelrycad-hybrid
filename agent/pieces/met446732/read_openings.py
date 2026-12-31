@@ -162,7 +162,7 @@ def held_apart(off: dict) -> dict:
     even, off = kada.all_openings({}), {k: np.array(v) for k, v in off.items()}
     names, forms = [n for n, _ in even], [f for _, f in even]
     pairs = neighbours(forms)
-    for _ in range(40):
+    for turn in range(40):
         moved, tight = [translate(f, *off.get(n, (0, 0))[:2]) for n, f in zip(names, forms)], set()
         for i, j in pairs:
             if apart(moved[i], moved[j]) < min(BAR, apart(forms[i], forms[j])) - 1e-6:
@@ -170,7 +170,7 @@ def held_apart(off: dict) -> dict:
         if not tight & set(off):
             return off
         for n in tight & set(off):
-            off[n][:2] *= .85
+            off[n][:2] *= .85 if turn < 25 else 0                                 # in the end where the even order has it
     raise RuntimeError(f'{len(tight)} openings still stand too close')
 
 

@@ -132,6 +132,11 @@ class Map:
         return at(h)
 
 
+def ease(v):
+    v = np.clip(v, 0, 1)
+    return v * v * (3 - 2 * v)
+
+
 def twin(points) -> list:
     """An outline across the middle of the face: its half h >= 0, from the collar's side to the muzzle's, and the half's twin."""
     return [*points, *[(x, -h) for x, h in reversed(points)]]
@@ -150,7 +155,7 @@ HORN = [(2.12, 5.0), (2.12, 4.4), (2.45, 3.8), (3.2, 3.25), (4.4, 2.8), (5.8, 2.
         (11.1, 1.82), (12.1, 1.62), (13.0, 1.72), (13.65, 2.15), (13.85, 2.7), (13.72, 3.5), (13.65, 4.3), (13.2, 5.0), (12.3, 5.42),
         (11.2, 5.45), (10.1, 5.2), (9.1, 4.82), (8.0, 4.42), (6.8, 4.2), (5.6, 4.28), (4.7, 4.5), (4.1, 4.42), (3.5, 4.2), (2.9, 4.28),
         (2.5, 4.7), (2.35, 5.2)]
-LEAF_CUTS = [[(13.35, 3.0), (12.85, 2.55), (12.4, 2.2), (12.0, 1.8)], [(13.35, 3.0), (12.8, 3.25), (12.3, 3.5), (11.75, 3.85)]]
+LEAF_CUTS = [[(13.3, 2.95), (12.9, 2.6), (12.5, 2.3), (12.15, 2.02)]]          # one short cut
 HORN_BEAD = (14.0, 3.45)
 BEAD_RING = [(13.95, 2.35), (14.4, 2.75), (14.55, 3.45), (14.4, 4.2), (13.95, 4.75)]
 HOOK_BALL = [(2.55, 5.3), (2.85, 4.75), (3.4, 4.5), (4.0, 4.7), (4.25, 5.1), (3.9, 5.7), (3.2, 6.15), (2.65, 5.95)]
@@ -166,16 +171,18 @@ WAVES = [
     ([(8.45, 18), (8.45, 15.5), (8.2, 12), (8.15, 10.6), (8.45, 9.7), (9.1, 9.0), (10, 8.55), (11.2, 8.35), (12.7, 8.35), (14.0, 8.45),
       (15.6, 8.1), (15.6, 8.1), (14.6, 8.85), (13.4, 9.15), (12.3, 9.55), (11.55, 10.2), (11.2, 11.2), (11.25, 12.6), (11.6, 15.5), (11.6, 18)], .35, .9),
 ]
-LIP = [(11.75, 18), (11.75, 15.5), (11.4, 12.6), (11.4, 11.3), (11.7, 10.4), (12.4, 9.7), (13.5, 9.3), (14.8, 9.0), (16.1, 8.2), (16.9, 7.1), (17.25, 6.0),
-       (17.6, 4.9), (18.25, 3.6), (18.6, 2.2), (18.65, 0), (18.6, -2.2), (18.25, -3.6), (18.25, -3.6), (21.3, -3.6), (21.3, -3.6), (21.3, 5.5), (21.3, 5.5), (20.4, 6.9), (19.4, 8.4),
+LIP = [(11.75, 18), (11.75, 15.5), (11.4, 12.6), (11.4, 11.3), (11.7, 10.4), (12.4, 9.7), (13.5, 9.3), (14.8, 9.0), (16.1, 8.2), (16.9, 7.1), (17.35, 6.0),
+       (17.95, 4.9), (18.85, 3.6), (19.8, 2.2), (20.45, 1.0), (20.6, 0), (20.45, -1.0), (19.8, -2.2), (18.85, -3.6), (18.85, -3.6), (21.3, -3.6), (21.3, -3.6), (21.3, 5.5), (21.3, 5.5), (20.4, 6.9), (19.4, 8.4),
        (18.2, 9.7), (16.8, 10.5), (15.3, 10.9), (14.5, 11.7), (14.3, 13), (14.4, 15.5), (14.4, 18)]
 JAW = [(14.55, 18), (14.55, 15.5), (14.6, 12.2), (15.4, 11.1), (16.9, 10.65), (18.3, 9.9), (19.6, 8.5), (20.7, 7.0), (21.3, 6.0), (21.3, 6.0), (21.3, 18), (21.3, 18)]
 MOUTH = [(14.95, 11.9), (15.6, 11.2), (16.9, 11.0), (18.45, 10.6), (18.45, 10.6), (18.35, 11.6), (17.7, 12.4), (16.6, 12.85), (15.5, 12.6)]
 THROAT = [(2.6, 18), (2.6, 15.5), (2.45, 11), (2.4, 9), (2.5, 7.6), (3.1, 8.35), (3.9, 8.95), (4.95, 9.1), (4.65, 10.2), (4.55, 12), (4.6, 15.5), (4.75, 18)]
-SNOUT = twin([(14.95, 0), (15.2, .5), (15.75, .85), (15.8, 1.6), (15.85, 2.5), (15.9, 3.5), (16.6, 4.1), (17.6, 3.7), (18.2, 2.7), (18.5, 1.4), (18.55, 0)])
-NOTCH = [(16.15, 1.45), (16.4, 1.1), (16.9, .95), (17.5, 1.0), (17.5, 1.0), (17.25, 1.35), (16.8, 1.65), (16.35, 1.7)]
-NOSTRIL = [(15.9, 3.7), (16.05, 3.0), (16.6, 2.5), (17.3, 2.2), (17.95, 2.35), (18.15, 3.0), (17.95, 3.8), (17.4, 4.4), (16.7, 4.55), (16.15, 4.3)]
-NOSTRIL_CURL = [(16.2, 2.95), (16.8, 2.45), (17.5, 2.1), (18.05, 2.3), (18.2, 3.0), (17.95, 3.8), (17.3, 4.45), (16.6, 4.58), (16.05, 4.2)]
+SNOUT = twin([(14.95, 0), (15.2, .5), (15.75, .85), (15.85, 1.6), (15.95, 2.5), (16.1, 3.4), (16.9, 3.95), (18.0, 3.6),
+              (19.1, 2.7), (20.0, 1.5), (20.4, .7), (20.5, 0)])
+# the nostrils are not a pair, view 2 has them side by side: a full curl on its own half, one hooked notch on view 1's
+CURLED = [(15.75, 3.85), (15.9, 3.05), (16.55, 2.45), (17.35, 2.1), (18.1, 2.3), (18.35, 3.05), (18.1, 3.95), (17.5, 4.65), (16.7, 4.85), (16.05, 4.55)]
+CURL_LINE = [(16.75, 3.35), (16.45, 2.75), (17.1, 2.2), (17.95, 2.1), (18.45, 2.75), (18.35, 3.7), (17.8, 4.5), (17.0, 4.95), (16.15, 4.8)]
+NOTCHED = [(18.75, 2.75), (18.2, 2.75), (17.65, 2.4), (17.35, 1.75), (17.5, 1.1), (18.05, .9), (17.95, 1.5), (18.25, 2.1)]
 CROWN_EYE = (14.2, 0)
 BROW_CORD = [(13.35, .75), (13.75, 1.1), (14.3, 1.28), (14.9, 1.22), (15.45, 1.2), (15.75, 1.55), (15.8, 2.2), (15.82, 3.0)]
 
@@ -208,11 +215,12 @@ def halves(long: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]
     m.lay(curve(CROWN), .1, .7)
     m.lay(grown(JAW, .06), .2, .7)
     m.lay(grown(LIP, .08), .28, .8)
-    m.z = m.z - .4 * np.exp(-(m.H / 3.6) ** 4) * np.clip((m.X - 18.55) / .5, 0, 1)      # it runs lower across the front
+    front = np.clip((m.X - long + 2.4) / 2.4, 0, .98)
+    m.z = m.z - .75 * (1 - np.sqrt(1 - front ** 2))                             # the front is a dome, no cut barrel
     for line, top, full in WAVES:
         m.lay(grown(line, .1), top, full)
-    m.lay(curve(SNOUT), .34, .85)
-    rope(m, [(14.6, 0), (15.6, 0), (16.8, 0), (17.55, 0)], [.5, .7, .9, .95], .2)       # the snout's bridge, from the small eye to the tip
+    m.lay(curve(SNOUT), .38, .6)
+    rope(m, [(14.6, 0), (15.6, 0), (16.8, 0), (18.4, 0), (19.9, 0)], [.5, .7, .9, .8, .5], .2)       # the snout's bridge, from the small eye to the tip
     m.lay(grown(HORN, .32), -.38, 2.0)                                          # the ledge the horn lies on
     m.lay(grown(EYE_CELL, .08), .3, .75)
     m.lay(grown(HOOK_BALL, .15), .4, .95)
@@ -222,9 +230,7 @@ def halves(long: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]
     rise = np.clip((m.H - 9.5) / 3.5, 0, 1)                                       # the folds run out shallow towards the wrist
     m.z = np.maximum(m.z, GROUND + .4 * rise * rise * (3 - 2 * rise))
     m.soften(VALLEY)
-    m.hollow(curve(NOTCH), .36, 1.3)
     m.hollow(curve(MOUTH), .55)
-    m.lay(curve(NOSTRIL), .8, 1.1)
     m.ball(CURL, (.5, .5), .22)
     m.ball(HORN_BEAD, (.32, .62), .12)
     m.ball(HORN_BEAD, (1.0, 1.75), -.06)
@@ -244,29 +250,39 @@ def halves(long: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]
     m.soften(.045)
     for line in LEAF_CUTS:
         m.cut(line, [.3, .32, .3, .22], [.12, .3, .26, .06])
-    m.cut(NOSTRIL_CURL, [.3, .34, .3, .2], [.14, .24, .26, .1])
     rng = np.random.default_rng(7)
     for a in np.linspace(104, 176, 7):
         w = np.radians(a + rng.uniform(-2, 2))
         for sign in (1, -1):
             way = np.array([np.cos(w), sign * np.sin(w)])
             m.cut([np.array(FRILL_BEAD) + .75 * way, np.array(FRILL_BEAD) + rng.uniform(1.5, 2.2) * way], [.18, .15, .1], [.12, .1, .02])
+    common = m.z.copy()
+    m.lay(curve(CURLED), .62, 1.1)
+    m.soften(.07)
+    m.cut(CURL_LINE, [.26, .34, .38, .34, .24], [.05, .22, .3, .26, .06])
     m.soften(.03)
-    plain = m.folded()
-    h = np.arange(plain.shape[1]) * GRID
+    curled, m.z = m.folded(), common
+    m.hollow(curve(NOTCHED), .42, 1.5)
+    m.soften(.06)
+    notched = m.folded()
+    # they are one skin along the middle
+    share = ease((np.arange(curled.shape[1]) * GRID - .3) / .6)
+    middle = np.minimum(curled, notched)
+    curled, notched = middle + share * (curled - middle), middle + share * (notched - middle)
+    h = np.arange(curled.shape[1]) * GRID
     X, H = np.meshgrid(m.x, h, indexing='ij')
-    return m.x, h, plain - scales(X, H), plain - pits(X, H)
+    return m.x, h, curled - scales(X, H), notched - pits(X, H)
 
 
 def scales(X: np.ndarray, H: np.ndarray) -> np.ndarray:
     """The crown's fine overlapping scales, view 2's side: mm to take away."""
     rng, out = np.random.default_rng(33), np.zeros(X.shape)
-    for row, h in enumerate(np.arange(.3, 2.0, .24)):
-        for x in np.arange(8.9, 13.4, .42) + (.21 if row % 2 else 0):
+    for row, h in enumerate(np.arange(.1, 2.2, .24)):
+        for x in np.arange(8.4, 13.5, .42) + (.21 if row % 2 else 0):
             u, v = X - x - rng.normal(0, .02), H - h - rng.normal(0, .02)
             r, a = np.hypot(u, v), np.arctan2(v, u)
             arc = np.exp(-((r - .22) / .055) ** 2) * (np.cos(a) > -.25)
-            out = np.maximum(out, .032 * arc * np.clip((13.3 - X) / .8, 0, 1) * np.clip((X - 8.7) / .8, 0, 1))
+            out = np.maximum(out, .034 * arc * np.clip((13.4 - X) / .5, 0, 1) * np.clip((X - 8.3) / .5, 0, 1))
     return out
 
 

@@ -169,6 +169,12 @@ def right_of(points: np.ndarray) -> np.ndarray:
     return np.stack([q.real + b0[0], q.imag + b0[1], p[:, 2] * RIGHT_LARGER[1]], 1)
 
 
+def back_on_the_left(points: np.ndarray) -> np.ndarray:
+    """right_of, the other way."""
+    to = right_of(np.vstack([np.zeros(3), np.eye(3)]))
+    return np.linalg.solve((to[1:] - to[0]).T, (np.asarray(points, float) - to[0]).T).T
+
+
 def mirrored(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
     return trimesh.Trimesh(right_of(mesh.vertices), mesh.faces[:, ::-1], process=False)
 
@@ -215,9 +221,13 @@ def ease(v):
 
 def hammered(form: clay.Clay) -> clay.Clay:
     """The skin's small flats from the hammer: waves about a millimetre and a half long, `HAMMER` high."""
-    noise = gaussian_filter(np.random.default_rng(1915).standard_normal(form.field.shape).astype(np.float32), .45 / form.step)
+    return replace(form, field=form.field + hammer(form.field.shape, form.step))
+
+
+def hammer(shape: tuple, step: float) -> np.ndarray:
+    noise = gaussian_filter(np.random.default_rng(1915).standard_normal(shape).astype(np.float32), .45 / step)
     noise += noise[:, :, ::-1].copy()                                         # both sides alike, like the rest of the head
-    return replace(form, field=form.field + HAMMER * noise / noise.std())
+    return HAMMER * noise / noise.std()
 
 
 # ---------------------------------------------------------------- the head as metal: hollow, open to the hoop
@@ -244,8 +254,51 @@ LIGHT = Walls(skin=.70, least=.63, hoop=.62)
 SKIN_FACES = 300_000, 120_000           # outside and inside of one head: facets of .08 mm, level enough for the printer's bar
 
 
-def hollow_head(walls: Walls = STANDARD) -> m3d.Manifold:
-    """The chased head less a softened copy of itself `walls.skin` further in: one even wall, lobes and folds included."""
+FILLET, BLUNT = .5, .22                # mm at the clasp: crevices narrower than twice the first are metal, metal thinner than twice the second is none
+
+
+def fitted(form: clay.Clay, side: int) -> clay.Clay:
+    """The head (-1 the left one, 1 the right) round the clasp: its own knuckle runs into it with a fillet, the other's room is cut with a
+    round edge. A plain cut met the folds at a grazing angle and left blades of 0.05 to 0.14 mm. The clay is the left head's: what
+    belongs to the right one is brought back to it."""
+    left, right, room_l, room_r = clasp_knuckles()
+    own, room = (left, room_l) if side < 0 else (right, room_r)
+    lo, hi = form.bounds
+    # the end of the head at the clasp, whole grid cells of it
+    first = int((on_plane(CLASP_AT)[0] - 5.5 - lo[0]) / form.step)
+    part = replace(form, field=form.field[first:].copy(), lo=lo + [first * form.step, 0, 0])
+    points = np.stack(np.meshgrid(*(np.arange(n) * form.step + a for n, a in zip(part.field.shape, part.lo)), indexing='ij'), -1).reshape(-1, 3)
+
+    def away(solid: m3d.Manifold) -> np.ndarray:
+        mesh = repair.from_manifold(solid)
+        if side > 0:
+            mesh = trimesh.Trimesh(back_on_the_left(mesh.vertices), mesh.faces[:, ::-1], process=False)
+        made = clay.model(clay.Sketch(mesh), clay.Pose(1.0, np.eye(3), np.zeros(3), np.zeros(0)), 2 * form.step, np.stack([part.lo - .6, hi + .6]))
+        return made.distance(points).reshape(part.field.shape).astype(np.float32)
+    tube, cut = away(own), away(room)
+
+    def reach(field, by: float) -> np.ndarray:
+        """mm to the form of `field` grown by `by` (shrunk where negative) and brought back by as much."""
+        if by > 0:
+            return by - distance_transform_edt(field < by) * form.step + .5 * form.step
+        return distance_transform_edt(field > by) * form.step + by - .5 * form.step
+    whole = np.minimum(part.field, tube + .02)                                  # the exact tube is joined later and covers this one
+    near = ease((FILLET + .5 - np.maximum(tube, part.field)) / .4)
+    joined = whole + near * np.minimum(gaussian_filter(reach(whole, FILLET), 1.0) + .03 - whole, 0)
+    out = np.maximum(joined, .03 - cut)                                         # a hair wider than the exact room, which is cut later
+    near = ease((1.1 - np.abs(cut)) / .4)
+    out = out + near * np.maximum(gaussian_filter(reach(out, -BLUNT), 1.0) - .03 - out, 0)
+    out = out + near * (gaussian_filter(out, 1.0) - out)                        # a crease sharper than the grid folds when it is thinned,
+    out = out + near * hammer(form.field.shape, form.step)[first:]               # and so does a dead flat wall: the skin's own hammer marks
+    fade = ease(np.arange(len(out)) * form.step / 1.0 - .3)[:, None, None]
+    field = form.field.copy()
+    field[first:] += (fade * (out - part.field)).astype(np.float32)
+    return replace(form, field=field)
+
+
+def hollow_head(walls: Walls = STANDARD, side: int = -1) -> m3d.Manifold:
+    """The chased head less a softened copy of itself `walls.skin` further in: one even wall, lobes and folds included. The right
+    one stands in the left one's place still."""
     chased = head_clay()
     skin, _ = clay.finish(chased)
     # true distances for the wall: the chasing left its own field steeper than that. Twice the step is enough, the core is soft
@@ -254,10 +307,11 @@ def hollow_head(walls: Walls = STANDARD) -> m3d.Manifold:
     core = np.maximum(gaussian_filter(far.field, .3 / far.step) + thick, far.field + least)
     # and a whole wall behind the room that is cut for the clasp's knuckles
     core = np.maximum(core, (CLASP_R + APART_CLASP + SKIN - clasp_away(far))[..., None].astype(np.float32))
-    inside, _ = clay.finish(finer(replace(far, field=gaussian_filter(core, .25 / far.step))))
+    inside, _ = clay.finish(finer(hammered(replace(far, field=gaussian_filter(core, .25 / far.step)))))
     # the muzzle's end stays solid: the wavy cut between the heads takes from it later
     end = m3d.Manifold.cube([20, 40, 40], True).translate([on_plane(CLASP_AT)[0] - APART_CLASP / 2 - .3 - SKIN_LEFT + 10, 25, 0])
-    return repair.to_manifold(even_skin.even(skin, SKIN_FACES[0])) - (repair.to_manifold(even_skin.even(inside, SKIN_FACES[1])) - end)
+    outside, _ = clay.finish(fitted(chased, side))
+    return repair.to_manifold(even_skin.even(outside, SKIN_FACES[0])) - (repair.to_manifold(even_skin.even(inside, SKIN_FACES[1])) - end)
 
 
 def head_walls(form: clay.Clay, walls: Walls) -> tuple:
@@ -290,7 +344,7 @@ def on_the_right(solid: m3d.Manifold) -> m3d.Manifold:
 # ---------------------------------------------------------------- the pierced hoop
 
 CELLS_ROUND, PITCH = 9, 3.42            # openings round the tube and mm along it, both by the spectrum of view 1 unrolled (phase in DRIFT)
-RIM = .55                              # mm, plain edge at the split
+RIM = .45                              # mm, plain edge at the split: the photo's openings run almost to it
 SPLIT = .40                            # mm between the closed halves
 BOW = .6                               # mm the split bows towards the long half in the middle of the tube, read on view 1
 HINGE_AT = (537 * 1.1332, 1455 * 1.1332)       # middle of the split in view 1, px
@@ -344,10 +398,10 @@ def on_hoop(area, r0: float, r1: float, edge: float = .35) -> m3d.Manifold:
     return solid if solid.volume() > 0 else flat.mirror([0, 0, 1]).translate([0, 0, r1 - r0]).warp_batch(lay)
 
 
-# the opening as view 1 shows it: the mean of 180 of them, unrolled from the tube and laid on one another, with the part of its wall that
-# the light reached; one quarter, mm
-CUSP = [(1.34, 0), (1.33, .09), (1.29, .18), (1.21, .25), (1.09, .285), (.96, .27), (.84, .25), (.72, .26), (.60, .295), (.49, .34),
-        (.38, .385), (.28, .43), (.20, .49), (.13, .565), (.06, .64), (0, .68)]
+# the opening as view 1 shows it from rib to rib, unrolled from the tube: a four-pointed lozenge whose sides swell in two scallops; one
+# quarter, mm. Its dark alone is a third smaller, for the lit wall inside belongs to the opening (that was the narrow form before)
+CUSP = [(1.30, 0), (1.29, .12), (1.23, .22), (1.12, .29), (.98, .32), (.86, .345), (.76, .41), (.64, .475), (.50, .505), (.36, .525),
+        (.25, .56), (.16, .61), (.07, .69), (0, .75)]
 SIDE = .065                            # mm, one side of an opening's outline
 
 
@@ -497,7 +551,7 @@ ROUNDEL_DOWN = [(580, 775), (350, 795), (132, 845), (137, 1000), (187, 1170), (2
                 (350, 885), (580, 870)]
 CHASED = (.23, .18)                    # mm, half width and depth of a chased line: soft shoulders, as view 3 shows them, no channel
 PLATE_RIM, PLATE_SOFT = .48, .40       # mm from the plate's edge: its rim line, and how far the edge swells up from the hoop
-PLATE_MESH = .055                      # mm
+PLATE_MESH = .04                       # mm
 
 
 def roundel_lines(at: float, apart: float) -> np.ndarray:
@@ -529,12 +583,14 @@ def roundel(at: float, apart: float = 0.0) -> m3d.Manifold:
     near = np.minimum(np.abs(edge - PLATE_RIM), line) / CHASED[0]
     sunk = .06                                                                  # the edge starts this far under the skin
     high = -sunk + (PLATE_HIGH + sunk) * np.sin(np.pi / 2 * np.clip(edge / PLATE_SOFT, 0, 1)) \
-        - CHASED[1] * np.cos(np.pi / 2 * np.clip(near, 0, 1)) ** 2 * (np.clip((np.abs(q[:, 0] - at) - BLUNT - .35) / .7, 0, 1) if apart else 1)
+        - CHASED[1] * np.cos(np.pi / 2 * np.clip(near, 0, 1)) ** 2 * (np.clip((np.abs(q[:, 0] - at) - KNUCKLE - SEAT - .35) / .7, 0, 1) if apart else 1)
     # beside the hinge the lines run out before the cut for the barrels: a ridge as thin as 0.08 mm stood between
     n, m = at_s.shape
     k = np.arange(n * m).reshape(n, m)
     a, b, c, d = k[:-1, :-1].ravel(), k[1:, :-1].ravel(), k[1:, 1:].ravel(), k[:-1, 1:].ravel()
-    top = np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)])
+    high = gaussian_filter(high.reshape(n, m), 1.2).ravel()
+    along_line = np.abs(high[a] - high[c]) <= np.abs(high[b] - high[d])            # each square is folded along the line, not across: no saw teeth
+    top = np.concatenate([np.where(along_line[:, None], np.stack(u, 1), np.stack(w, 1)) for u, w in (((a, b, c), (a, b, d)), ((a, c, d), (b, c, d)))])
     rim = np.concatenate([k[:, 0], k[-1, 1:], k[-2::-1, -1], k[0, -2:0:-1]])
     nxt = np.roll(rim, -1)
     faces = np.concatenate([top, top[:, ::-1] + n * m, np.stack([nxt, rim, rim + n * m], 1), np.stack([nxt, rim + n * m, nxt + n * m], 1)])
@@ -550,7 +606,11 @@ def roundel(at: float, apart: float = 0.0) -> m3d.Manifold:
 # ---------------------------------------------------------------- hinge and clasp
 
 HINGE_MM = 4.7                         # length of the hinge across the hoop
-BLUNT = 1.45                           # mm each side of the pin where the skin is cut back for the barrels: they reach 1.245
+KNUCKLE = 1.05                         # mm, its radius: .54 of wall round the pin's hole, .5 is asked of cast gold (cast.wall.hinge_tube)
+AXIS_DEEP = .55                        # mm the pin lies under the hoop's skin: a seat round it then meets the skin at 66 degrees. A pin that
+                                       # lies a whole knuckle deep cuts the skin at a grazing angle, down to a blade
+FLARE = .22                            # mm of the seats' edge broken at the skin
+SEAT, SEAT_WALL = .30, .65             # mm between a knuckle and the other half's seat; solid gold behind the seat
 CLASP_AT = (918 * 1.1332, 432 * 1.1332)        # the clasp's tube in view 1, px
 CLASP_R, CLASP_HALF = 1.9, 5.2        # mm, the tube's radius and half length
 CLASP_HOLE, CLASP_PIN = .65, .54       # mm, radii
@@ -565,43 +625,63 @@ APART_CLASP = .35                      # mm between the knuckles, and between a 
 
 @lru_cache(maxsize=1)
 def hinge_joint() -> J.Joint:
-    """The pin hinge at the split, its axis across the hoop just under the skin."""
-    joint = J.hinge(HINGE_MM, 18, scale='rivet', leaf_len=2.2)
-    return joint.placed(hinge_frame())
+    """The pin and the places of the three knuckles, across the hoop at the split; the knuckles are drawn here, set into the hoop's skin."""
+    return J.hinge(HINGE_MM, 18, scale='rivet', leaf_len=2.2).placed(hinge_frame())
 
 
 def hinge_frame() -> np.ndarray:
     """The hinge's own x (across the hoop), y (from the short half to the long one) and z (out), and where its pin lies."""
-    joint = J.hinge(HINGE_MM, 18, scale='rivet', leaf_len=2.2)
     s = along(HINGE_AT)
-    r = TUBE_R + PLATE_HIGH - joint.dims['od'] / 2 - .02
-    at, out = hoop_place(s, 0.0, r), hoop_place(s, 0.0, 1.0) - hoop_place(s, 0.0, 0.0)
+    at, out = hoop_place(s, 0.0, TUBE_R - AXIS_DEEP), hoop_place(s, 0.0, 1.0) - hoop_place(s, 0.0, 0.0)
     on = np.cross(out, [0, 0, 1])                                             # joint Y: from the short half to the long one
     on = on if on @ (hoop_place(s + .1, 0, 0) - hoop_place(s, 0, 0)) > 0 else -on
     turn = np.stack([np.cross(on, out), on, out], 1)
     return np.column_stack([turn, at])
 
 
-CHEEK = (2.68, 1.75, -1.6)              # mm: from the hinge's middle, along the hoop each way, and under the pin
-CHEEK_TOP = -.4                        # mm from the pin's middle: higher up the hoop's round leaves the cheeks no thickness
-PIN_HEAD = 1.1                         # mm, radius of the room round the pin's riveted heads, open to the side
+def across(r: float, x0: float, x1: float, soft: float = 0.0) -> m3d.Manifold:
+    """A round body on the hinge's axis from x0 to x1, its rims rounded by `soft`."""
+    a = np.linspace(0, np.pi / 2, 7)
+    rim = np.stack([r - soft + soft * np.sin(a), soft - soft * np.cos(a)], 1) if soft else np.array([[r, 0.0]])
+    half = np.vstack([[0, 0], rim, (rim * [1, -1] + [0, x1 - x0])[::-1], [0, x1 - x0]])
+    return m3d.Manifold.revolve(m3d.CrossSection([half]), 128).translate([0, 0, x0]).rotate([0, 90, 0])
 
 
-def pin_room() -> m3d.Manifold:
-    """What stays free between the cheeks and beside them: the barrels to their full depth, the pin's riveted heads and all above them."""
-    ends = m3d.Manifold.cylinder(20, PIN_HEAD, PIN_HEAD, 96, True).rotate([0, 90, 0])
-    above = m3d.Manifold.cube([20, 2 * BLUNT, 5]).translate([-10, -BLUNT, CHEEK_TOP])
-    barrels = m3d.Manifold.cube([2 * CHEEK[0], 2 * BLUNT, 9], True)
-    return (ends + above + barrels).transform(hinge_frame())
+def flared(seat: m3d.Manifold, edge: float = FLARE) -> m3d.Manifold:
+    """A seat on the hinge's own axis, opened in a soft round where it nears the hoop's skin: no sharp edge there, and no crease."""
+    def move(p):
+        p = np.array(p)
+        under = TUBE_R - np.hypot(p[:, 0], p[:, 2] + TUBE_R - AXIS_DEEP)
+        r = np.hypot(p[:, 1], p[:, 2])
+        out = .07 * np.logaddexp(0, (edge - under) / .07)
+        by = 1 + 2 * edge * np.tanh(out / (2 * edge)) * ease((r - .5) / .5) / np.maximum(r, .5)
+        return np.stack([p[:, 0], p[:, 1] * by, p[:, 2] * by], 1)
+    return seat.refine_to_length(.05).warp_batch(move)
 
 
-def cheeks() -> m3d.Manifold:
-    """The hoop's flanks beside the barrels, solid: the hinge's room is wider than the barrels, and the skin outside it ran out to
-    a knife edge. Open round the pin's ends, which are riveted from the side."""
-    a, along_hoop, low = CHEEK
-    block = m3d.Manifold.cube([3.0, 2 * along_hoop, 3.4]).translate([a, -along_hoop, low])
-    both = (block + block.mirror([1, 0, 0])).transform(hinge_frame())
-    return (both ^ rod(TUBE_R, along(HINGE_AT) - 4, along(HINGE_AT) + 4)) - pin_room()
+def hinge_pin() -> m3d.Manifold:
+    """The joint's pin; its riveted ends, which stay in sight at the flanks, are hammered round."""
+    pin = hinge_joint().body('pin').solid
+    flat = np.linalg.inv(np.vstack([np.column_stack([hinge_frame()[:, :3], hinge_frame()[:, 3]]), [0, 0, 0, 1]]))[:3]
+    long = pin.transform(flat).bounding_box()[3]
+    return pin ^ across(hinge_joint().dims['head_d'] / 2, -long, long, soft=.35).transform(hinge_frame())
+
+
+def hinge_sides() -> dict[str, tuple[m3d.Manifold, m3d.Manifold]]:
+    """{'a' short half, 'b' long half: (its knuckles, what is cut from it)}: a seat round each knuckle of the other half, concentric with
+    the pin, and at both flanks a round dish where the pin's end is riveted and stays in sight."""
+    dims = hinge_joint().dims
+    one, gap, half = dims['knuckle_len'], dims['axial_gap'], HINGE_MM / 2
+    spans = {'a': [(-half, one - half), (half - one, half)], 'b': [(-one / 2, one / 2)]}
+    bore = across(dims['hole'] / 2, -9, 9)
+    dish = flared(across(KNUCKLE + .1, half, 5), .1) + flared(across(KNUCKLE + .1, -5, -half), .1)
+    out = {}
+    for own, other in ('ab', 'ba'):
+        knuckles = m3d.Manifold.batch_boolean([across(KNUCKLE, *v, soft=.15) for v in spans[own]], m3d.OpType.Add) - bore
+        ends = [(x0 - (gap if x0 > -half else 9), x1 + (gap if x1 < half else 9)) for x0, x1 in spans[other]]
+        seats = m3d.Manifold.batch_boolean([flared(across(KNUCKLE + SEAT, max(v[0], -5), min(v[1], 5))) for v in ends], m3d.OpType.Add)
+        out[own] = knuckles.transform(hinge_frame()), (seats + dish + bore).transform(hinge_frame())
+    return out
 
 
 EDGE = .25                             # mm, the split's outer edges are broken: the bow makes them 73 degrees sharp in places
@@ -629,17 +709,13 @@ def halves_of_hoop(walls: Walls = STANDARD) -> tuple[m3d.Manifold, m3d.Manifold]
     if walls.hoop < WALL:
         plates = on_hoop(unary_union([oval(s, .3, APART), oval(plate_at, .3)]), TUBE_R - WALL - PAST, TUBE_R)
         tube -= rod(TUBE_R - walls.hoop, -3, end + 3) - plates - rod(TUBE_R, s - 3.7, s + 3.7)
-    joint = hinge_joint()
-    over_barrels = on_hoop(box(s - BLUNT, -HINGE_MM / 2 - .3, s + BLUNT, HINGE_MM / 2 + .3), TUBE_R - .6, TUBE_R + .5)
-    room = pin_room() ^ rod(9, s - 4, s + 4)                                    # not the hoop's far side
-    tube -= over_barrels + room + split_edges()
-    plate = roundel(s, APART) - over_barrels - room + cheeks() + roundel(plate_at)
-    barrels = m3d.Manifold.cube([9, 2 * BLUNT, 9], True).transform(hinge_frame())
-    round_ = rod(TUBE_R, -1.2, end + 1.2) + barrels                              # the leaves' square corners stood out of the plate
+    solid = across(KNUCKLE + SEAT + SEAT_WALL, -9, 9).transform(hinge_frame()) ^ rod(TUBE_R, s - 4, s + 4)          # gold behind the seats
+    body = tube + solid + roundel(s, APART) - split_edges() + roundel(plate_at)
+    made = hinge_sides()
 
     def side(which: str, reach: m3d.Manifold) -> m3d.Manifold:
-        reach = bowed(reach.refine_to_length(.4), s)
-        return (joint.fuse(tube ^ reach, which) ^ round_) + (plate ^ reach)
+        knuckles, cut = made[which]
+        return (body ^ bowed(reach.refine_to_length(.4), s)) - (cut ^ rod(9, s - 4, s + 4)) + knuckles
     return side('a', rod(9, -2, s - SPLIT / 2)), side('b', rod(9, s + SPLIT / 2, end + 2))
 
 
@@ -680,28 +756,6 @@ def clasp_knuckles() -> tuple[m3d.Manifold, m3d.Manifold, m3d.Manifold, m3d.Mani
     return left, right, room_left, room_right
 
 
-FILLET = .5                            # mm: a crevice narrower than twice this between a knuckle of the right head and that head is metal
-
-
-def filled(casting: m3d.Manifold, room: m3d.Manifold) -> m3d.Manifold:
-    """The metal that closes the crevice between a knuckle and its own head: the skin runs almost tangent to the tube, so the printer
-    would have to hold a slit that runs out to nothing."""
-    x, y = on_plane(CLASP_AT)
-    wide, high = CLASP_R + .65, CLASP_HALF
-    space = np.array([[x - wide - 1, y - wide - 1, CLASP_LOW - high - 1], [x + wide + 1, y + wide + 1, CLASP_LOW + high + 1]])
-    form = clay.model(clay.Sketch(repair.from_manifold(casting)), clay.Pose(1.0, np.eye(3), np.zeros(3), np.zeros(0)), .08, space)
-    grown = distance_transform_edt(form.field > 0) * form.step < FILLET
-    closed = FILLET - distance_transform_edt(grown) * form.step + .05            # just under both skins, so that it adds no step
-    closed = np.pad(gaussian_filter(closed.astype(np.float32), .8)[1:-1, 1:-1, 1:-1], 1, constant_values=1)       # shut at the box
-    web = replace(form, field=closed).mesh()
-    if web.volume < 0:
-        web.invert()
-    out = (repair.to_manifold(web) ^ upright(wide, -high + .1, high - .1)) - room
-    if out.is_empty():
-        raise ValueError('no metal came back for the crevice beside the clasp')
-    return out
-
-
 def mouth(side: int) -> m3d.Manifold:
     """The recess in an end of the clasp's tube. Its floor slopes down to the pin: a level one mirrors like the rim and the ring reads
     twice as thick as the photo's."""
@@ -726,14 +780,13 @@ def clasp_pin() -> m3d.Manifold:
 def bodies(walls: Walls = STANDARD) -> tuple[m3d.Manifold, m3d.Manifold]:
     """The two castings in the closed position."""
     end = hoop().x[-1]
-    head = hollow_head(walls)
-    left = head - rod(TUBE_R - walls.hoop, -4.0, 1)
-    right = on_the_right(head) - rod(TUBE_R - walls.hoop, end - 1, end + 4.0)
+    left = hollow_head(walls, -1) - rod(TUBE_R - walls.hoop, -4.0, 1)
+    right = on_the_right(hollow_head(walls, 1)) - rod(TUBE_R - walls.hoop, end - 1, end + 4.0)
     short, long = halves_of_hoop(walls)
     knuckle_l, knuckle_r, room_l, room_r = clasp_knuckles()
     bore = upright(CLASP_HOLE, -9, 9) + mouth(1) + mouth(-1)
     left, right = left - room_l + knuckle_l, right - room_r + knuckle_r
-    halves = short + left - bore, long + right + filled(right, room_r) - bore
+    halves = short + left - bore, long + right - bore
     return tuple(whole(h) for h in halves)
 
 
@@ -758,7 +811,7 @@ SHORT, LONG = 'short half with the left head', 'long half with the right head'
 def assembly(walls: Walls = STANDARD) -> model.Piece:
     """The two castings and their two pins, and what holds what."""
     short, long = bodies(walls)
-    pins = [('hinge pin', hinge_joint().body('pin').solid), ('clasp pin', clasp_pin())]
+    pins = [('hinge pin', hinge_pin()), ('clasp pin', clasp_pin())]
     return model.Piece('bangle_hinged', [(SHORT, short), (LONG, long)], inside_width(short + long), WRIST_WIDE, hardware=pins,
                        links=[(LONG, 'hinge pin'), (LONG, SHORT), (LONG, 'clasp pin')])
 
@@ -792,7 +845,7 @@ def clasp_part() -> m3d.Manifold:
 
 
 def pins_part() -> m3d.Manifold:
-    return hinge_joint().body('pin').solid + clasp_pin()
+    return hinge_pin() + clasp_pin()
 
 
 def parts(photo) -> list[Part]:
