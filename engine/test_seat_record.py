@@ -63,7 +63,7 @@ def pave_tool():
 
 
 def scalloped_halo():
-    metal, stones = halo.scalloped("oval", 8, 6, melee=1.3)
+    metal, stones = halo.scalloped("oval", 8, 6, melee=1.3, karat=18)
     return metal, [s.to_export() for s in stones]
 
 
@@ -80,11 +80,11 @@ CASES = {
     "bar_row": lambda: on_band(S.bar_head(2.0, 4, top())),
     "collet": lambda: on_band(S.collet_setting(2.5, top())),
     "oval_seat": lambda: on_band(S.single_seat("oval", 6.0, 4.0, top(0.0))),
-    "head_claws": lambda: of_part(H.claw_head("round", 5.0, 5.0)),
-    "head_oval_claws": lambda: of_part(H.claw_head("oval", 7.0, 5.0)),
-    "head_bezel": lambda: of_part(H.bezel_head("round", 4.0, 4.0)),
-    "head_halo": lambda: of_part(H.halo_head("round", 5.0, 5.0, melee_d=1.3)),
-    "head_pave": lambda: of_part(H.pave_field(5.0, 5.0, 1.2)),
+    "head_claws": lambda: of_part(H.claw_head("round", 5.0, 5.0, karat=18)),
+    "head_oval_claws": lambda: of_part(H.claw_head("oval", 7.0, 5.0, karat=18)),
+    "head_bezel": lambda: of_part(H.bezel_head("round", 4.0, 4.0, karat=18)),
+    "head_halo": lambda: of_part(H.halo_head("round", 5.0, 5.0, melee_d=1.3, karat=18)),
+    "head_pave": lambda: of_part(H.pave_field(5.0, 5.0, 1.2, karat=18)),
     "line_channel": lambda: channel.along(arc(14.0, 90), 2.0),
     "pave_tool": pave_tool,
     "scalloped_halo": lambda: scalloped_halo(),

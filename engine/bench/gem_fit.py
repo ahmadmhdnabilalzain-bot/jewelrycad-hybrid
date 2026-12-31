@@ -38,6 +38,8 @@ SHOWN = .03                              # of the seat the metal must still show
 BESIDE_MM = .1                            # most a gem may sit off its seat's axis; planted: 0.3
 FILLED, RESTS = .002, .001                 # share of a cutter full of metal: at its pose at most, pushed in at least
 SEATED_MM = .1
+RESTS_THIN = .02                         # or that share of (what of the seat shows x SEATED_MM): thin wire claws hold a stone on
+#                                          under .001 of its cutter. True seats 0.044 and more, a record 0.1 mm too high 0.001
 SEAT_DEPTHS = tuple(np.arange(.04, .40, .012))   # x size under the girdle's middle: where a seat's axis is read
 ROUND = .012                             # x size a seat may be off round and still give its axis
 TILT_DEG = 2.5                           # true seats read under 0.1 degree; 5 planted reads 4.9 and more
@@ -202,13 +204,17 @@ def _seat_cut(surface, metal: m3d.Manifold, spec, pose) -> bool:
     mesh = body.to_mesh()
     whole = trimesh.Trimesh(np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts), process=False)
     points, _ = trimesh.sample.sample_surface_even(whole, 3000, seed=0)
-    points = points[points[:, 2] > low]
-    if _on_metal(surface, points @ pose[:, :3].T + pose[:, 3]) < SHOWN:
+    kept = points[:, 2] > low
+    shown = _on_metal(surface, points[kept] @ pose[:, :3].T + pose[:, 3])
+    if shown < SHOWN:
         return False
     part = body ^ m3d.Manifold.cube((100, 100, top - low), True).translate((0, 0, (top + low) / 2))
     deeper = pose.copy()
     deeper[:, 3] -= SEATED_MM * pose[:, 2]
-    return _pressed(metal, part, pose) <= FILLED and _pressed(metal, part, deeper) > RESTS
+    if _pressed(metal, part, pose) > FILLED:
+        return False
+    rests = _pressed(metal, part, deeper)
+    return rests > RESTS or rests * part.volume() > RESTS_THIN * shown * whole.area * kept.mean() * SEATED_MM
 
 
 def seat_middle(spec, pose) -> np.ndarray:
