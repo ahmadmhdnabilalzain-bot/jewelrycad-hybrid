@@ -167,13 +167,13 @@ def muzzle(c):
         p, n, t = run(*at(c, 'F', px))
         out = np.cross(np.gradient(p, axis=0), n)
         out *= np.sign((out @ [k, 0, -.3]).sum()) / np.linalg.norm(out, axis=1, keepdims=True)
-        deep = np.interp(t, [0, .3, .6, .8, .94, 1], [.3, .45, .36, .1, 0, 0]) * (1 if k > 0 else .6)      # the three-quarter outline holds the -x wing fuller
+        deep = np.interp(t, [0, .3, .6, .8, .94, 1], [.24, .36, .28, .08, 0, 0]) * (1 if k > 0 else .6)      # the three-quarter outline holds the -x wing fuller
         c.crease(p, out, deep, np.interp(t, [0, 1], [1., .8]), np.interp(t, [0, 1], [2.6, 1.6]) * (1 if k > 0 else .7))
         a, b = at(c, 'F', px[1:]), at(c, PIT[k][0], [PIT[k][1]])          # one comma: a round head, a narrow tail with round walls
         p, n, t = run(np.vstack([b[0], a[0]]), np.vstack([b[1], a[1]]), 60, 3)
-        c.cut(c.strip(p[::4], n[::4], np.interp(t[::4], [0, .1, .32, .7, 1], [.16, .31, .24, .18, .04]), np.interp(t[::4], [0, .1, .32, .7, 1], [.5, .8, .52, .34, .04])), .14)
+        c.cut(c.strip(p[::4], n[::4], np.interp(t[::4], [0, .1, .32, .7, 1], [.4, .52, .24, .18, .04]), np.interp(t[::4], [0, .1, .32, .7, 1], [.65, .85, .45, .32, .04])), .14)
     p, n, t = run(*map(np.vstack, zip(*(at(c, v, px) for v, px in MOUTH))), 90, 7)
-    place_, d = c.strip(p[::5], n[::5], np.interp(t[::5], [0, .08, .25, .75, .92, 1], [.12, .26, .17, .17, .24, .1]), np.interp(t[::5], [0, .08, .25, .75, .92, 1], [.1, .3, .12, .1, .28, .08]))
+    place_, d = c.strip(p[::5], n[::5], np.interp(t[::5], [0, .08, .25, .75, .92, 1], [.09, .17, .17, .17, .18, .08]), np.interp(t[::5], [0, .08, .25, .75, .92, 1], [.08, .17, .12, .1, .22, .07]))
     c.cut((place_, gaussian_filter(d, .09 / c.step)), .1)
     c.iron(at(c, 'F', [(713, 1296)])[0][0], 1.5, .35)            # the two slots run out before the nose's outline
     # the tab under the chin: a flat plate slanting down and back, wider where it grows out of the chin
@@ -191,13 +191,15 @@ EARS = {'+': ('L', 945, [(890, 745, 838, 765, 875), (960, 733, 844, 758, 890), (
               [(1096, 792), (1120, 781), (1165, 775), (1220, 781), (1270, 794), (1315, 811), (1350, 826)],
               [(1096, 792), (1104, 815), (1117, 843), (1128, 868), (1150, 889), (1200, 897), (1250, 886), (1300, 863), (1330, 843), (1350, 826)]),
         '-': ('R', 890, [(500, 752, 832, 625, 525), (430, 746, 836, 628, 508), (395, 740, 840, 632, 492), (340, 726, 857, 632, 480), (300, 719, 885, 622, 468), (250, 714, 900, 612, 468), (200, 710, 898, 598, 474), (150, 715, 886, 588, 490), (100, 722, 869, 582, 502), (50, 740, 834, 578, 513), (-4, 768, 802, 570, 526)],
-              [(327, 797), (292, 779), (240, 769), (180, 765), (130, 769), (85, 782), (50, 800)],
-              [(327, 797), (318, 822), (307, 848), (293, 872), (262, 889), (215, 893), (160, 883), (110, 862), (72, 834), (50, 800)])}
+              [(327, 797), (292, 779), (240, 769), (180, 765), (130, 769), (85, 778), (38, 792)],
+              [(327, 797), (318, 822), (307, 848), (293, 872), (262, 889), (215, 893), (158, 886), (107, 865), (66, 836), (38, 792)])}
 
 
+SHUT = {'+': ([(1150, 773), (1195, 774), (1240, 782), (1290, 799), (1330, 814), (1352, 822)], [(1190, 893), (1245, 883), (1295, 861), (1325, 843), (1343, 829)]),
+        '-': ([(245, 766), (205, 763), (155, 763), (105, 771), (65, 782), (38, 789)], [(215, 889), (160, 882), (110, 861), (72, 834), (47, 802)])}          # the outer part of the mouth: along the roll, along the lower lip
 LIP = {'+': [(1084, 782), (1096, 812), (1109, 843), (1120, 870)], '-': [(340, 789), (328, 822), (316, 850), (302, 876)]}
-FACETS = {'+': [((1354, 783), 0, (.8, .58, 0)), ((1362, 806), 0, (1, -.1, 0)), ((1348, 795), .52, (.6, .15, .8)), ((1348, 795), -.62, (.6, .15, -.8))],
-          '-': [((23, 764), 0, (-.75, .65, 0)), ((13, 790), 0, (-1, -.15, 0)), ((28, 782), .52, (-.6, .1, .8)), ((28, 782), -.6, (-.6, .1, -.8))]}          # the tips are filed in small flat faces: a pixel of the front photo, mm before the ear's middle, which way the face looks
+FACETS = {'+': [((1354, 781), 0, (.72, .7, 0)), ((1365, 804), 0, (1, .02, 0)), ((1358, 833), 0, (.88, -.48, 0)), ((1348, 795), .52, (.6, .15, .8)), ((1348, 795), -.62, (.6, .15, -.8))],
+          '-': [((23, 762), 0, (-.75, .65, 0)), ((15.5, 786), 0, (-1, 0, 0)), ((22, 804), 0, (-.88, -.48, 0)), ((28, 782), .52, (-.6, .1, .8)), ((28, 782), -.6, (-.6, .1, -.8))]}          # the tips are filed in small flat faces: a pixel of the front photo, mm before the ear's middle, which way the face looks
 
 
 def openings(c):
@@ -220,6 +222,8 @@ def ears(c):
                       ([(-12.7, 1.2, -5.3), (-12.6, -1, -5.4), (-11.4, -3.9, -5.0)], [(-8.8, .9, -5.0), (-10.2, 1.05, -5.1), (-12.0, 1.1, -5.4)])):
         c.add(c.strip(web, (1, 0, 0), [.5, 1.3, 1.0], [.4, 1.1, .9]), .6)
         c.add(c.strip(fillet, (0, 1, 0), [.5, .7, 1.0], [1.3, 1.3, 1.2], 2.6), .5)
+    for px in ((1040, 703), (1162, 712)):                    # the fillet's ends make no lumps in the gap over the ear
+        c.iron(at(c, 'F', [px])[0][0], 1.6, .45)
     c.add(c.strip([(10.05, -3.2, -4.7), (10.0, -4.45, -4.35), (10.0, -5.6, -4.0)], (0, 0, 1), .65, .65), .6)     # the right neck's inner edge: one place in front photo and three-quarter
     for px, z in (([(1036, 925), (1020, 941), (1004, 955), (988, 972)], -5.0), ([(1233, 922), (1226, 942), (1217, 968), (1207, 1000)], -7.0)):     # both edges of the right horn under the ear, as the front photo has them
         p = place.on('F', px, 2, z)
@@ -243,13 +247,16 @@ def ears(c):
         d = np.gradient(line, axis=0)
         d /= np.linalg.norm(d, axis=1, keepdims=True)
         lean = np.array([0, 1., -.17 if k == '-' else 0])             # the left ear's lower edge stands forward: right profile and three-quarter
-        line[:, 2] += (.12 if k == '-' else 0) * np.clip(np.abs(line[:, 0]) - 8, 0, 1)
+        x = np.clip((np.abs(line[:, 0]) - 6.5) / 5, 0, 1)
+        line[:, 2] += (.12 if k == '-' else 0) * x * x * (3 - 2 * x)          # a soft ramp: a sharp one drew two rings round the stalk
         up = lean - d * (d @ lean)[:, None]
         up /= np.linalg.norm(up, axis=1, keepdims=True)
         w = np.linspace(0, 2 * np.pi, 96, endpoint=False)
-        ear = c.swept(line, up, np.cross(d, up), np.hypot(half[:, None] * np.cos(w), deep[:, None] * np.sin(w)), end=.45)
+        reach = np.hypot(half[:, None] * np.cos(w), deep[:, None] * np.sin(w))
+        ear = c.swept(line, up, np.cross(d, up), reach, end=.45)
         x = np.abs(c.lo[0] + c.step * np.arange(c.f.shape[0])[ear[0][0]])
-        c.add(ear, np.interp(x, [5.5, 8.5], [1.2, .35])[:, None, None])        # the root flares out of the head
+        x = np.clip((x - 5.5) / 3.6, 0, 1)
+        c.add(ear, (1.2 - .85 * x * x * (3 - 2 * x))[:, None, None])        # the root flares out of the head, without a kink: that drew a ring round the stalk
         c.weld((11.7, -4.9, -5.2) if k == '+' else (-11.6, -4.9, -4.4), (3.1, 2.4, 2.8), 1.4)
         c.weld((12.9, -1.8, -7.4) if k == '+' else (-12.9, -1.8, -7.0), (2.2, 3.4, 1.6), 1.3, 1.3)          # and on up behind the ear, so that it ends nowhere on the bare horn
         c.iron((13., -2.4, -7.4) if k == '+' else (-13.2, -2.4, -5.8), 2.8, .4)
@@ -260,7 +267,13 @@ def ears(c):
             c.iron((13.2, -4.23, -7.26), 2.6, .5)
         p, n, t = run(*at(c, 'F', LIP[k]), 40, 2)
         c.add(c.strip((p - n * .02)[::3], n[::3], np.interp(t[::3], [0, .3, .8, 1], [.12, .26, .24, .12]), np.interp(t[::3], [0, .3, .8, 1], [.06, .24, .22, .08])), .2)      # the bowl's inner end: a lip, and the bowl is cut right along it
+        roll, lip = (run(*at(c, 'F', q), 40, 2) for q in SHUT[k])
+        p, n, t = lip
+        away = np.interp(t, [0, .35, .75, 1], [.02, .36, .5, .15] if k == '+' else [.02, .32, .38, .15])          # the outer third closes: the lower wall leans back ...
+        c.cut(c.strip((p + [0, .1, 0] + np.array([0, 0, 1]) * (.8 - away)[:, None])[::3], (0, 0, 1), np.interp(t[::3], [0, .6, 1], [.7, .6, .3]), .8), .15)
         c.bowl(CAM['F'], full('F', upper), full('F', lower), .62, .06, .2)
+        p, n, t = roll
+        c.add(c.strip((p + np.stack([t * 0, np.interp(t, [0, .5, 1], [.15, .32, .25]), np.interp(t, [0, .25, .5, 1], [-1.4, -.75, -.3, -.14])], 1))[::3], (0, 0, 1), np.interp(t[::3], [0, .5, 1], [.4, .6, .45]), np.interp(t[::3], [0, .3, .5, .85, 1], [.3, .45, .58, .55, .4])), .35)          # ... and the roll comes forward over the mouth
         for px, z, n in FACETS[k]:
             c.facet(place.on('F', [px], 2, line[-1][2] + z)[0], n, 0)
 
@@ -302,6 +315,8 @@ def course(sign):
     calm = np.clip((f - f[-1] + 27) / 5, 0, 1)[:, None]         # the free arm is one fair tube, narrower to its end
     w = w * (1 - calm) + gaussian_filter1d(w, 75, axis=0, mode='nearest') * calm
     w *= np.interp(f[-1] - f, [0, 1.2, 3.5], [.82, .94, 1])[:, None]
+    if sign == '-':                                          # the left tip ends blunt: lower and less far forward than the fitted line
+        line = line + np.clip((f - f[-1] + 4) / 4, 0, 1)[:, None] ** 2 * np.array([-.12, -.12, -.15])
     # the section by its tangents: an oval of four half widths ...
     t = np.linspace(0, 2 * np.pi, 144, endpoint=False)
     C, S = np.cos(t), np.sin(t)
@@ -311,6 +326,12 @@ def course(sign):
     less[:, 0] += np.interp(f[-1] - f, [0, 1.5, 3.5, 6, 9], [.85, .72, .42, .15, 0]) * (sign == '+')
     for k in (0, 1):
         reach = reach - less[:, k:k + 1] * np.exp(-(np.arccos(np.clip(less[:, k + 2:k + 3] * C + less[:, k + 4:k + 5] * S, -1, 1)) / .5) ** 2)
+    if sign == '-':                                          # and full on its upper edge, right profile
+        above = np.array([0, 1., 0]) - d * d[:, 1:2]
+        above = np.stack([(above * n1).sum(1), (above * n2).sum(1)], 1)
+        above /= np.linalg.norm(above, axis=1, keepdims=True)
+        way = above[:, :1] * C + above[:, 1:] * S
+        reach = reach + gaussian_filter1d(np.interp(f[-1] - f, [0, 1.5, 3, 5.5], [.5, .55, .4, 0]), 30, mode='nearest')[:, None] * np.exp(-(np.arccos(np.clip(way, -1, 1)) / .7) ** 2)
     # ... and along the lower arm a full round corner below on the inside, where only the front photo sees it, at the tip: out to the edges the photos show
     flat = lambda v: np.stack([(v * n1).sum(1), (v * n2).sum(1)], 1)
     ways = [flat(np.array(v, float)) for v in ((-1 if sign == '+' else 1, 0, 0), (0, -1, 0))]

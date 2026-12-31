@@ -205,7 +205,7 @@ class Clay:
             hold.append(np.interp(px[:, 0], x[o], gaussian_filter1d(q[o, 2], 3, mode='nearest')))
         front = hold[0] * (1 - share) + hold[1] * share
         step = np.clip(a / .7, 0, 1)
-        room = np.clip((a + b) / 2.2, 0, 1)
+        room = np.clip((a + b) / 1.5, 0, 1)
         floor = front - deep * room * step * (2 - step) * (1 - share) ** .75
         above = np.clip((cKDTree(low).query(px)[0] / one - cKDTree(up).query(px)[0] / one) / .5, 0, 1)
         rim = rim - under * above * np.clip((front - p[:, 2] - .12) / .3, 0, 1)
