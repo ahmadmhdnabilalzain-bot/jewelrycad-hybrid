@@ -9,15 +9,17 @@
   down 42 degrees: a ball that hides the wire behind it on the photo still has 0.4 mm of air round it here.
 - Camera: refitted on the band's own outline (0.9 px rms). The tool's camera before it was 5 degrees off.
 - Against the photo: outer outline overlap 0.99; edge to edge 0.03 mm median, 0.06 at the 95th percentile, 0.13 worst.
-- Openings, px on the photo / ours: front curl 4676 / 5274; between front curl and back wire 2106 / 1680; under the front stem 23041 /
-  22572; middle curl 4201 / 3923; shoulder triangle 1871 / 1985; behind the collet 109 / 12; a sliver of 108 in the back curl: closed.
+- Openings, px on the photo / ours: front curl 4676 / 5274; between front curl and back wire 2106 / 1662; under the front stem 23041 /
+  22572; middle curl 4201 / 4364; shoulder triangle 1871 / 1985; behind the collet 109 / 12; a sliver of 108 in the back curl: closed.
 - Decided, not seen: the US 7 bore; the band behind the finger; an open light hole under the stone; the flat finger side; the
   heights of the wires, which are the ones that keep 0.4 mm of air round each ball.
+- The middle curl thins to 0.50 before its end, so that its ball (0.63) is set off and it reads as a curl from above.
+- The band's outer edges stay rolled 0.28. 0.34 was tried on a judge's wish: the outline went from 3 to 5 px off the photo.
 - On purpose for the caster: the middle curl's back is soldered to wire B, and a brace (K) lies under the touch of the middle and
-  the front curl, unseen from above: 0.62 by 0.66 mm there. G's ball lies free, 0.41 mm from the band and from its own strand.
-- Setter: from the collet's lip outward all other metal lies at least 4.3 degrees below level; the pusher is free all round.
+  the front curl, unseen from above: 0.62 by 0.66 mm there. G's ball lies free, 0.40 mm from the band and from its own strand.
+- Setter: from the collet's lip outward all other metal lies at least 8.6 degrees below level; the pusher is free all round.
 - The seat is the bench's own down to 0.27 of the stone under the girdle, so that the checker can prove the stone's height; below it the
-  light hole narrows to 1.05 mm and the tube keeps 0.50. The opening is 0.02 mm a side wider than the stone, its edge just broken.
+  light hole narrows to 1.05 mm and the tube keeps 0.50. The opening is 0.04 mm a side wider than the stone, its edge just broken.
 - Light version: saves 4.8 %. The same head; the band 0.03 thinner and up to 0.03 slimmer a side, which no view shows as gone. The
   band hides no metal to take; a first light band (15 % less) was refused, for one saw it from the photo's own side.
 - Grid: laid along the band (angle, width, height) in two welded zones, so that the band's edges are grid rows.
