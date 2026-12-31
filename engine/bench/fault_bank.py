@@ -300,6 +300,7 @@ FAULTS = {
     'pinhole into a hollow': ('pendant', lambda p: boss(
         p, m3d.Manifold.sphere(1.0, 64).translate((7.5, 0, 0)), well(.2, 1.0, 7.5)), None),
     'trapped investment (0.3 well 2.4 deep)': ('pendant', lambda p: boss(p, well(.3, 2.4, 7.5)), None),
+    'blind hole 2.6 x as deep as wide': ('pendant', lambda p: boss(p, well(.96, 2.5, 7.5)), None),
     'touching parts (at one corner)': ('pendant', lambda p: add(boss(p), box([1, 1, 1], (10.5, 3, 2))), None),
     'parts 0.02 apart': ('pendant', lambda p: add(p, box([2, 2, 1], (6.02, 3, 0))), None),
     'inverted normals (whole file)': ('pendant', inverted, None),

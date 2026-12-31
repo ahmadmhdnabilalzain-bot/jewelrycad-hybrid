@@ -71,6 +71,17 @@ def test_a_feather_edge_is_refused_and_a_crisp_or_short_one_is_no_fault():
         assert feather(solid).status == F.PASS, (name, feather(solid).reason)
 
 
+def test_a_deep_blind_hole_is_refused_and_a_shallow_or_open_one_is_no_fault():
+    def drilled(wide, deep, long=4.0):
+        hole = m3d.Manifold.cylinder(deep, wide / 2, wide / 2, 48).translate((0, 0, long / 2 - deep + 1e-3))
+        mesh = seats.manifold_to_trimesh(m3d.Manifold.cube((4, 4, long), True) - hole)
+        return F.check_blind_wells(F._surface(mesh))
+    got = drilled(.96, 2.42)
+    assert got.status == F.FAIL and 2.3 < got.value < 2.7 and 'blind hole' in got.reason, (got.status, got.value)
+    for name, args in (('1.5 x width', (.96, 1.45)), ('open at both ends', (.72, 2.6, 2.5))):
+        assert drilled(*args).status == F.PASS, (name, drilled(*args).reason)
+
+
 def test_a_file_that_is_no_solid_is_refused_by_name():
     whole = seats.manifold_to_trimesh(BLOCK)
     holed = trimesh.Trimesh(whole.vertices, whole.faces[2:], process=False)

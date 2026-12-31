@@ -1013,6 +1013,7 @@ HOLE_MM = 0.4                   # casting_rules.csv hole.min_stuller; HANDOVER 8
 HOLE_DEEP_MM = 0.6              # one and a half widths: shallower, the investment stands on its own mouth
 FEATHER_MM, FEATHER_DEG, FEATHER_LONG_MM = 0.1, 25.0, 1.0   # a wedge this thin, this sharp, this long
 FEATHER_SPACING_MM, FEATHER_JOIN_MM = 0.07, 0.13
+WELL_DEPTH_X, WELL_REACH_MM = 2.25, 1.6      # a blind hole up to 3.2 mm wide
 HOLE_SKY = 0.03                       # a crevice between beads or claws sees more of the sky than a well does
 BORE_MM, BORE_LONG_MM, BORE_REACH_MM = 0.6, 0.8, 6.0      # the narrowest and shortest bore, the widest looked for
 HOLLOW_AREA_MM2 = 0.5                                     # the web between two bores is a strip
@@ -1211,6 +1212,59 @@ def check_feather_edges(metal: trimesh.Trimesh, surface) -> Result:
                   f'a feather edge {long:.1f} mm long, {mm:.2f} mm thick, at {np.round(at, 2).tolist()}')
 
 
+def _ring(man, m, axis):
+    """The metal round `m` across `axis`: the 12 distances to it, or None where it does not close all round."""
+    u, v = _around(axis)
+    out = []
+    for w in np.linspace(0, 2 * np.pi, 12, endpoint=False):
+        d = math.cos(w) * u + math.sin(w) * v
+        hit = _first(man, m, m + WELL_REACH_MM * d)
+        if hit is None:
+            return None
+        out.append(float(np.linalg.norm(np.asarray(hit.position) - m)))
+    return np.asarray(out)
+
+
+def check_blind_wells(surface) -> Result:
+    """A hole shut at one end and deeper than WELL_DEPTH_X times its width: the investment core in it is held at one
+    end only and breaks in the pour. Read from its floor, out along the floor's normal, while metal closes all round.
+    A hole open at both ends is held at both and is not read here."""
+    name = 'hole.blind_deep'
+    source = 'CD-038 (Stuller: depth/width up to 2.25); workshop.yaml printed_pattern_minimums (twice the width)'
+    if surface is None:
+        return not_measured(name, 'castability', 'the metal is not one closed solid')
+    man, P, N, _ = surface
+    _, first = np.unique((P / 0.1).astype(int), axis=0, return_index=True)
+    found: list[tuple[float, float, np.ndarray]] = []
+    for p, n in zip(P[first], N[first]):
+        low = p + 0.08 * n
+        ring = _ring(man, low, n)
+        if ring is None or ring.max() > 1.6 * max(ring.min(), 0.05):        # not a floor in a round hole
+            continue
+        width = float(np.median(ring + np.roll(ring, 6)))
+        if width < 0.25 or any(np.linalg.norm(low - q) < max(w, 0.5) for _, w, q in found):
+            continue
+        widths, depth = [width], 0.08
+        while depth < 12:
+            ring = _ring(man, p + (depth + 0.1) * n, n)
+            if ring is None or np.median(ring + np.roll(ring, 6)) > 1.6 * np.median(widths):      # the mouth
+                break
+            depth += 0.1
+            widths.append(float(np.median(ring + np.roll(ring, 6))))
+        wide = float(np.median(widths))
+        if depth < HOLE_DEEP_MM or depth <= WELL_DEPTH_X * wide:
+            continue
+        mouth = p + (depth + 0.1) * n
+        if _first(man, p + 1e-3 * n, mouth) is None and not _hits(man, mouth, n, 40):     # open above, shut below
+            found.append((depth / wide, wide, p + depth / 2 * n))
+    if not found:
+        return Result(name, 'castability', PASS, 0, WELL_DEPTH_X, 'x', source)
+    ratio, wide, at = max(found, key=lambda x: x[0])
+    return Result(name, 'castability', FAIL, ratio, WELL_DEPTH_X, 'x', source, _xyz(at),
+                  f'a blind hole {wide:.2f} mm wide and {ratio * wide:.2f} mm deep at {np.round(at, 2).tolist()}: '
+                  'its core breaks in the pour')
+
+
 def check_narrow_holes(surface) -> Result:
     """A straight hole narrower than HOLE_MM and HOLE_DEEP_MM long or more, open at an end: the investment in it breaks
     off. Curved crevices between beads, wires and claws are not holes and are not read here."""
@@ -1278,6 +1332,7 @@ def check_mesh(metal: trimesh.Trimesh, expected: Expected, stones: list | None) 
     surface = _surface(metal)
     out.append(check_hollow_walls(metal, surface, expected, stones))
     out.append(check_feather_edges(metal, surface))
+    out.append(check_blind_wells(surface))
     out.append(check_narrow_holes(surface))
     return out + check_stones(metal, stones, expected.stones)
 

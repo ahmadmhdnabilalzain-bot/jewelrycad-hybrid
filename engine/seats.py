@@ -302,7 +302,8 @@ def read_seats(man: m3d.Manifold, mesh=None) -> list[tuple[tuple, np.ndarray]]:
             out.append((CUTS[tag], pose))
         for spec, at in CARRIED.get(tag, ()):
             out.append((spec, np.column_stack([pose[:, :3] @ at[:, :3], pose[:, :3] @ at[:, 3] + pose[:, 3]])))
-    return out
+    # one record per seat: every run of the mesh repeats it, and each rebuild from a trimesh multiplies the copies
+    return list({(spec, (np.round(pose, 5) + 0.0).tobytes()): (spec, pose) for spec, pose in out}.values())
 
 
 def seat_level(spec: tuple) -> float:
