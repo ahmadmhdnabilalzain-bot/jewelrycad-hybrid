@@ -150,6 +150,7 @@ class Expected:
     chain_bought_mm: float | None = None         # chain bought, not in the file: length_mm is the cast part's size
     wall_mm: float | None = None                 # the hollow or thin worn wall its builder declares, as drawn
     hollow: str | None = None                    # what that hollow is ('scooped back', 'pin bore'); a ring needs none
+    worn_mm: tuple = ()                          # a jointed pair of earrings: (x, y, z) of each as worn (checklist)
 
 
 @dataclass
@@ -827,7 +828,9 @@ def check_earring_length(metal: trimesh.Trimesh, expected: Expected) -> list[Res
         return []
     sh = Shells.of(metal)
     size = sh.size[sh.volume > 0]
-    if len(size) > 2:   # a jointed drop is laid out flat in its castings: no file shows it hanging
+    if expected.worn_mm:        # jointed: measured as the assembly holds the castings together
+        size = np.array(expected.worn_mm)
+    elif len(size) > 2:   # a jointed drop is laid out flat in its castings: no file shows it hanging
         return [Result(name, 'ring_id', WARN, reason=f'{len(size)} castings laid out flat: measure the assembled length '
                                                      'at the bench')]
     hoop = kind.startswith(('earring.hoop', 'earring.huggie'))
