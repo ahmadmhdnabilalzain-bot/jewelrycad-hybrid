@@ -2,7 +2,7 @@
 Measured on the signed standard STL. The trials moved points of a scratch copy of the mesh and counted light through the photo's camera: good to about 0.01 in the ratio; a real build must confirm.
 
 ## Who could refuse
-A caster who holds to 0.5 (CD-034) can refuse all 38. At our aim of 0.45 it is numbers 1 to 8; 9 and 10 stand at 0.449, 15 and 17 see A. None fails our own check.
+A caster who holds to 0.5 (CD-034) can refuse all 38. At our aim of 0.45 it is numbers 1 to 8, worst 5 and 6 (see B); 9 and 10 stand at 0.449, 15 and 17 see A. None fails our own check.
 
 | | place (x, y, z mm) | mm | kind | to reach 0.45 |
 |---|---|---|---|---|
@@ -10,8 +10,8 @@ A caster who holds to 0.5 (CD-034) can refuse all 38. At our aim of 0.45 it is n
 | 2 | cup lip under an outer seat (2.04, -1.20, 12.29) | 0.374 | lip | A: 0.076 more, outwards only |
 | 3 | cup lip under an outer seat (2.06, 1.18, 12.28) | 0.388 | lip | A: 0.062 more, outwards only |
 | 4 | cup lip under an outer seat (0.02, 2.37, 12.28) | 0.416 | lip | A: 0.034 more, outwards only |
-| 5 | wall outside a blind slit (-3.44, 1.96, 10.91) | 0.416 | wall | B: 0.034 more |
-| 6 | wall outside a blind slit (3.44, -1.95, 10.91) | 0.421 | wall | B: 0.029 more |
+| 5 | wall outside a blind slit (-3.44, 1.96, 10.91) | 0.416 | wall | B: 0.33 at its end, so 0.12 more |
+| 6 | wall outside a blind slit (3.44, -1.95, 10.91) | 0.421 | wall | B: 0.33 at its end, so 0.12 more |
 | 7 | rib, long to round window (3.67, 1.22, 11.52) | 0.439 | rib | C: 0.011 more, from below, not seen |
 | 8 | rib, long to end window (1.07, 4.02, 11.84) | 0.443 | rib | C: 0.007 more, from below, not seen |
 | 9 | rim beside the long window (-2.82, -3.13, 12.19) | 0.449 | rib | none, is there |
@@ -46,7 +46,7 @@ A caster who holds to 0.5 (CD-034) can refuse all 38. At our aim of 0.45 it is n
 | 38 | rib, end to five-sided window (0.52, -3.60, 10.98) | 0.492 | rib | none, is there |
 
 - **A, the lips.** The six are built alike but read 0.365 to 0.457: the reading at so short a lip scatters, so count all six (1 to 4, 15, 17) as about 0.37. They can only grow outwards; the seat is on the other side. All lips 0.03 out: the opening right under the front stone falls from 0.760 to 0.740, under the gate of 0.75. 0.06 out: also the upper right one, 0.735. 0.09 out, what number 1 needs: 0.70, 0.72 and 0.72 (the left one too). Dear: leave them, or first do change 1 below.
-- **B, outside the slits.** Not tried: the slit 0.17 wide instead of 0.20 should give it, a blind line about 2 px thinner on the photo.
+- **B, outside the slits.** The number in the table is the middle of the patch. Cut straight across, the wall is 0.45 at the slit's upper end, 0.40 half way and **0.33 at its lower end**: judge-1's 0.32 is right. It is a low wall, 0.3 high, on a floor of 1.0. The inner rib beside it is 0.42 to 0.47, so the slit cannot simply move: both at 0.45 needs 1.10 across, there is 0.97 at the lower end. A slit half as long (upper half only) would leave 0.40. Dear: the photo's drop is longer, not shorter.
 - **C, two ribs.** Not tried: about 0.01 from below, where the bars are already swollen by 0.06. No likeness cost expected.
 
 ## The two openings at 0.76
