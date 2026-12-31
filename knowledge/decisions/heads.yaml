@@ -1,0 +1,389 @@
+# Sculpted heads and figures, decisions in the order a designer takes them. Format: the header of settings.yaml.
+# The map: knowledge/coverage/map_sculpted_heads.tsv
+decisions:
+  figure_arc_span:
+    question: How far round a ring does a figure or head ornament reach?
+    when: arc in degrees that an animal, figure or head ornament takes on the band of a figural ring. serpent or dragon
+      head ring extends round the finger; wraps, coils, covers.
+    for: &id001 [motif.animal, head.figurative, ring.figurative]
+    page: agent/skills/living_form.md
+    answer: Full figure 155 degrees (panther), a head flare 90 degrees each side (dragon), head ornament 60 degrees each
+      side (sunflower, mermaid); 120 to 210 degrees covers them all. The rest of the circle is plain shank that tapers
+      down
+    grade: A
+    basis: six designer training meshes, analysis/pairs/GROUP_figurative.md sections 1 and 4; no code holds it
+    agrees: []
+    supersedes: []
+  head_size_on_ring:
+    question: How wide and long is a sculpted head or figure on a ring, for the finger size?
+    when: size of the figurative head of a figural ring from the finger inside diameter D; lion, panther, dragon, ram,
+      snake head width. Lion, lioness, tiger, panther, leopard, wolf, dog, horse, ram, dragon, serpent, snake, griffin,
+      eagle head. How wide, how big on a size ring; diameter, scale of the head.
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: 'Figure head width about 0.7 x D (measured 0.69 panther, 0.71 mermaid, 0.81 flower head, 1.09 dragon face):
+      US 7 (D 17.3) about 12 mm, US 10 (D 19.8) about 14 mm. A signet-like face about 1.0 x D. The photo ratio to the
+      finger hole wins'
+    grade: A
+    basis: six designer training meshes, analysis/pairs/GROUP_figurative.md sections 1 and 4; no code holds it
+    agrees: []
+    supersedes: []
+  head_height_above_finger:
+    question: How far may a sculpted head stand above the finger on a ring?
+    when: height of the figural head over the top of the finger hole, every day wear, snagging, how tall. Lion, lioness,
+      tiger, panther, leopard, wolf, dog, horse, ram, dragon, serpent, snake, griffin, eagle head. How high the head
+      rises above the finger; stands proud, nuisance, catches, profile height.
+    for: *id001
+    page: agent/skills/wearing.md
+    answer: 'Designers: 0.38 to 0.41 x D for domes and figures (US 7 about 6.6 to 7.1 mm, US 10 about 7.5 to 8.1 mm),
+      0.25 x D for a flat signet-like head (4.3 to 5 mm). Higher than 0.41 x D catches on things: say so to the customer'
+    grade: A
+    basis: six designer training meshes, analysis/pairs/GROUP_figurative.md sections 1 and 4; no code holds it; the warning
+      is judgement
+    agrees: []
+    supersedes: []
+  head_across_fingers:
+    question: How wide may a sculpted ring head be along the finger and past its sides before the fingers cannot close
+      or the knuckle cannot bend?
+    when: neighbouring fingers, knuckle, overhang of a big figural head, comfort of a wide head. wide head ring, fingers,
+      knuckle.
+    for: *id001
+    page: agent/skills/wearing.md
+    answer: Along the finger up to about 1.0 x D (16 to 20 mm), a wider head is for one finger only. Past each side of
+      the finger keep the overhang within 1.5 to 2.5 mm and round its edges, or the neighbours are pushed apart. For
+      this wearer measure the finger joint
+    grade: C
+    basis: own judgement; the 1.0 x D upper end is one designer face (dragon); measure the hand
+    agrees: []
+    supersedes: []
+  terminal_head_size:
+    question: How long is an animal head terminal of a bangle or bracelet against the hoop?
+    when: lion head, ram head, snake head ends of an open bangle; terminal size; wrist. mirrored heads of a bangle against
+      its diameter.
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: 'Head length about 0.33 x the outer diameter of the hoop: 23 mm on a 70 mm hoop (two gold lion-head bracelets,
+      70 and 75 g over a copper core). The two heads are the same model mirrored, facing each other across the opening'
+    grade: A
+    basis: Met 242997 and 242998, recorded sizes (collectionapi.metmuseum.org); two bracelets of one find; no code holds
+      it
+    agrees: []
+    supersedes: []
+  head_masses_first:
+    question: 'In what order is an animal head built: which big masses and planes come before the details?'
+    when: order of modelling a sculpted head, block out, planes of muzzle cheek forehead brow jaw. Lion, lioness, tiger,
+      panther, leopard, wolf, dog, horse, ram, dragon, serpent, snake, griffin, eagle head.
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: 'Outline, then 4 to 6 big masses (skull, muzzle, jaw, cheeks, ears), then what overlaps what (brow over eye,
+      lid over ball, lip over jaw), then 2 or 3 expression lines, then unit rows (fur, scales), finest lines last; stop
+      at the first step the size cannot hold (a unit needs 0.3 wide and 0.3 valley: 8 units on 5 mm, 16 on 10 mm, 33
+      on 20 mm)'
+    grade: A
+    basis: agent/skills/living_form.md (our method, computed unit counts); agent/skills/figures.md step 4; no code holds
+      it
+    agrees: []
+    supersedes: []
+  head_profile_thickness:
+    question: How thick are the muzzle, the jaws, the beak and the head of an animal in profile?
+    when: 'side view proportions of a ram, griffin, lion: muzzle depth, beak thickness, head height against head length'
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: 'Ram: muzzle thickness 0.28 x head length, muzzle width 0.53 x face width. Griffin: upper beak 0.19 x length,
+      head height at the eye 0.41 x length, mouth open 0.63 x head width, lower beak 0.05 x width. Lion, front: muzzle
+      pads 0.65 x face width. One piece each: the photo wins'
+    grade: A
+    basis: Met 547771, 324171, 242762 measured on their pictures (animal_measures.yaml); no code holds it
+    agrees: []
+    supersedes: []
+  eye_size_and_place:
+    question: How big is the eye of an animal or face, and where on the head does it sit?
+    when: eye width, spacing between the eyes, height of the eyes; lion, ram, fish, frog, gorgon, human face. Lion, lioness,
+      tiger, panther, leopard, wolf, dog, horse, ram, dragon, serpent, snake, griffin, eagle head. Eye diameter, eye
+      sockets, eyes on a head of a given width.
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: 'Eye width: big cat 0.21 to 0.26 x face width, centres 0.53 apart and 0.27 of the face down from the brow
+      top; ram 0.14 x head length; fish 0.19 x head length; frog 0.25 x head width; human-like face 0.18 x width with
+      1.1 eyes between them'
+    grade: A
+    basis: living_form.md (one designer mesh) and animal_measures.yaml (Met pictures), one to two pieces each; no code
+      holds it
+    agrees: []
+    supersedes: []
+  stone_eyes:
+    question: How are stone eyes set into a sculpted animal head, and what stone size?
+    when: 'gem eyes of 1 to 2 mm on a figural head: bezel, gypsy or flush, bead; ruby, diamond, emerald eyes; seat, hole
+      behind. Lion, lioness, tiger, panther, leopard, wolf, dog, horse, ram, dragon, serpent, snake, griffin, eagle head.
+      Diamond eyes, ruby eyes, gem eyes.'
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: Stone about 0.21 to 0.26 x head width less the lids (1.0 to 1.5 mm on a 10 mm head, up to 2.0 on 14 mm).
+      Set it in a small raised collet that reads as the lower lid, or flush with 0.3 to 0.5 of metal round it, under
+      the brow; never open claws on a face. Light hole 0.4 to 0.5 x stone, open into the hollow. Before casting, ask
+      the caster and the setter
+    grade: C
+    basis: own judgement from the eye ratios and the azure row; no designer head with stone eyes measured; ask the setter
+    agrees: []
+    supersedes: []
+  carved_pupil:
+    question: How is the pupil or iris of a carved eye cut without a stone?
+    when: blank eyeball, pupil hole, slit pupil, engraved iris on a small head. Lion, lioness, tiger, panther, leopard,
+      wolf, dog, horse, ram, dragon, serpent, snake, griffin, eagle head.
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: 'Leave the eyeball a smooth dome under the lid if the eye is under 1.5 mm. From 1.5 mm cut a pupil: a round
+      pit or a slit 0.25 to 0.45 wide and 0.2 to 0.35 deep, never through; ask the engraver and measure on the model'
+    grade: C
+    basis: own judgement against the 0.3 mm recess floor of engraving_and_text; measure
+    agrees: []
+    supersedes: []
+  nose_and_mouth_cut:
+    question: How deep and wide are the nostrils and the mouth line of an animal head, and may the mouth be open?
+    when: nostril holes, lips, mouth gap, roaring lion, open jaws of a panther or dragon head. Lion, lioness, tiger,
+      panther, leopard, wolf, dog, horse, ram, dragon, serpent, snake, griffin, eagle head. How wide are nostrils and
+      the mouth line; muzzle, lips.
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: Mouth line 0.25 to 0.4 wide and 0.3 to 0.6 deep. Nostrils at the sides under the nose edge, 0.4 to 0.8 across
+      and no deeper than wide. An open mouth needs at least 0.4 to 0.5 between the jaws so that it casts and can be cleaned,
+      and a floor or a way out behind it; measure on the model
+    grade: C
+    basis: own judgement on the pool's opening floor (openwork_inner_walls) and groove depths; ask the caster
+    agrees: []
+    supersedes: []
+  teeth_and_fangs:
+    question: How thick are teeth, fangs, tongue and whiskers of a sculpted head so that they cast and survive wear?
+    when: fang tip and root diameter, thinnest tooth, free whisker, tongue. Lion, lioness, tiger, panther, leopard, wolf,
+      dog, horse, ram, dragon, serpent, snake, griffin, eagle head. How thick a fang or tooth is, open mouth, jaws.
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: Fang or tooth root 0.5 to 0.7 across, tip rounded to 0.3 to 0.4; its free end touches the other jaw or the
+      tongue (never a free needle). Whiskers are dots (0.3 to 0.4 pits in 3 or 4 rows), not wires. In 21k or 22k take
+      the upper numbers; ask the caster
+    grade: C
+    basis: own judgement on the claw rule of figures.md step 8 (at least 0.35 at the root, ends inside metal); ask the
+      caster
+    agrees: []
+    supersedes: []
+  horn_taper:
+    question: How thick is a horn at the root and at the tip, and how does it taper and curl?
+    when: ram horn, goat, bull, ibex horns of a ring or bangle head; coil diameter; horn span. ram horns, horn diameter
+      at the tip and root.
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: 'Ram (one museum head): tube 0.23 x head length at the root, 0.07 at the tip (a taper of about 3 to 1), coil
+      0.57 x head length across, span over both horns 2.0 x face width. On a ring head keep the tip at least 0.8 mm and
+      bring it back to touch the cheek or neck'
+    grade: A
+    basis: Met 547771 measured on the pictures (animal_measures.yaml); the 0.8 and the touching tip are judgement, ask
+      the caster; no code holds it
+    agrees: []
+    supersedes: []
+  ear_tip_floor:
+    question: What is the thinnest an ear tip, horn tip, beak tip or claw tip of a figure may be so that it survives
+      wear?
+    when: sharp points of a sculpted head, tip radius, ear shell thickness, fragile ends. Lion, lioness, tiger, panther,
+      leopard, wolf, dog, horse, ram, dragon, serpent, snake, griffin, eagle head. How thick ears need to be; ear thickness,
+      horn tip diameter so they do not break.
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: 'Ring, worn daily: ear shell 0.6 to 0.8 thick in 18k and 14k, 0.7 to 0.9 in 21k and 22k; horn and beak tips
+      at least 0.7 to 0.9 across and rounded 0.2 to 0.3. Pendant or earring may go 0.1 to 0.2 thinner. A tip that stands
+      free and alone is joined back to the head; ask the caster'
+    grade: C
+    basis: own judgement above the 0.5 wall Stuller states for design elements (karat_min_dimensions min.wall.18k.stuller)
+      and the 21k/22k strength rows; ask the caster
+    agrees: []
+    supersedes: []
+  ear_size:
+    question: How long are the ears and how far back do they sit on an animal head?
+    when: lion, cat, ram ears length, depth behind the eyes, ear cup. Lion, lioness, tiger, panther, leopard, wolf, dog,
+      horse, ram, dragon, serpent, snake, griffin, eagle head. Ears.
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: Ram ears 0.69 x face width long. Big cat ear tips sit 0.22 x head width behind the lid groove, further back
+      than the eyes. Hollow the ear as a cup 0.2 to 0.33 as deep as it is wide (the groove share measured on designer
+      motifs)
+    grade: A
+    basis: living_form.md (one designer mesh, Met 547771); cup share from carved_groove_depth; no code holds it
+    agrees: []
+    supersedes: []
+  fur_strands:
+    question: 'How is fur or hair texture cut on an animal: groove width, depth, spacing and direction?'
+    when: fur of a panther, wolf, horse coat; hair strands; chisel lines; direction of the coat. fur grooves depth and
+      width on a cat head; lion, tiger, wolf, horse.
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: 'Strand grooves about 1.0 wide and 0.2 deep (0.1 to 0.3 deep, 0.6 to 1.1 apart on a 4 mm head; depth 0.21
+      of the width). They run with the growth: from the nose back over the forehead, round the eyes outward, down the
+      neck; each ends in a point inside a mass. Short coats: finer and shallower, or none; fewer broad locks beat many
+      thin lines'
+    grade: A
+    basis: 'depth and width: hair strands of one designer mesh (living_form.md); direction is bench practice and judgement;
+      no code holds it'
+    agrees: []
+    supersedes: []
+  mane_locks:
+    question: How wide and deep are the locks of a lion mane or a long flowing tuft?
+    when: mane rows, locks, curls around a lion head; how many locks
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: Count the locks and rows on the photo. A lock is about 0.1 to 0.18 x head width wide, 2 to 4 times as long,
+      raised with its own midline groove 0.2 to 0.4 deep, lying over the next row by a third; step between rows 0.2 to
+      0.5; measure on the model and compare with the photo
+    grade: C
+    basis: own judgement; step height from the scale-over-neighbour figure (0.19 to 0.80) of carved_groove_depth; measure
+    agrees: []
+    supersedes: []
+  scale_texture:
+    question: How big are the scales of a serpent, dragon or fish skin and how far do they stand out?
+    when: scale pitch, scale thickness, scale rows on a figural ring or bangle. snake scales, serpent scales, dragon
+      scales, fish scales on a bangle or ring head.
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: Scale pitch 0.11 to 0.17 x D (2 to 3 mm on a US 7 to 9 ring), skin about 0.3 thick standing 0.35 to 0.4 proud,
+      each scale lapping the next with a step about 0.19 deep and 0.8 wide; count the rows on the photo
+    grade: A
+    basis: designer dragon mesh (analysis/pairs/dragon.md) and carved_groove_depth; no code holds it
+    agrees: []
+    supersedes: []
+  feather_shape:
+    question: How long, wide and deep are carved feathers on a bird or wing?
+    when: feather rows, quill line, barbs, overlap of feathers on an eagle, owl, griffin wing. eagle wing, owl, bird
+      feathers carved.
+    for: [motif.animal, head.figurative, ring.figurative, motif.wing]
+    page: agent/skills/living_form.md
+    answer: Count rows and feathers on the photo. Feather 3 to 4 times as long as wide, at least 0.6 to 0.8 wide, each
+      lapping its neighbour by about a third with a step 0.15 to 0.3 deep; midline rib 0.2 to 0.3 wide on the long flight
+      feathers only, no barbs under 3 mm of feather width. Rows grow longer towards the wing tip; measure and compare
+    grade: C
+    basis: own judgement; no practice model with feathers (living_form.md says so); measure
+    agrees: []
+    supersedes: []
+  head_to_band:
+    question: How do the shoulders of a figural ring run into the band without a step?
+    when: transition of head into shank, taper of the shoulders, seam, neck or collar under the head. shoulders blend
+      into the neck of the animal.
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: The shank widens from its bottom width 0.16 to 0.24 x D to the head width over 90 to 130 degrees each side
+      of the bottom, one smooth sweep, no ledge. Flesh into flesh blends with 0.3 to 0.5 radius; a form lying over another
+      keeps an edge of 0.1 to 0.15; a part ends inside metal, never on it
+    grade: A
+    basis: six designer training meshes, analysis/pairs/GROUP_figurative.md sections 1 and 4; no code holds it; blend
+      radii agent/skills/figures.md step 5
+    agrees: []
+    supersedes: []
+  figural_shank_section:
+    question: How wide and thick is the shank of a ring that carries a sculpted head?
+    when: bottom width and thickness of a figural ring band under a heavy head, weak neck. how narrow the band at the
+      back of a figural ring may be; bottom of the ring.
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: Bottom width 0.16 to 0.24 x D (2.8 to 4.2 mm at US 7; wide ornament bands 0.45 to 0.5 x D), thickness 1.0
+      to 1.8 (signet 2.4). The panther carries its head on 4.2 x 1.7 at US 9; our own panther holds at least 1.0 before
+      rounding
+    grade: A
+    basis: six designer training meshes, analysis/pairs/GROUP_figurative.md sections 1 and 4; no code holds it; agent/pieces/panther/NOTES.md
+      point 5
+    agrees: []
+    supersedes: []
+  figure_touching:
+    question: How much must a paw, jaw, tail or horn overlap or touch the band or another form so that the joint holds?
+    when: where parts of a sculpted figure meet, weld area, parts that only kiss
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: Overlap joined parts by at least 0.15 so that they cast as one (0.2 to 0.3 on a ring), over a patch at least
+      as wide as the thinner part; a touch at a point or a line breaks or leaves a pinhole. A gap that stays must be
+      0.3 or more
+    grade: B
+    basis: Stuller CAD/CAM standard (rules_casting_design CD-044); patch width and 0.2 to 0.3 are judgement; no code
+      holds it
+    agrees: []
+    supersedes: []
+  smallest_detail_seen:
+    question: What is the smallest detail of a carved figure that the eye still sees and the casting holds, and how deep
+      must carving around the eyes be to read at arm's length?
+    when: read at arm length, too fine to see, detail floor, depth of shadow
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: 'Calculation: an eye resolves about 1 arc minute, 0.09 mm at 30 cm and 0.17 mm at 60 cm, so a line needs
+      2 to 3 times that to read: 0.3 to 0.5 wide at arm''s length. Depth that shades: socket under the brow 0.4 x eye
+      width, other grooves 0.2 to 0.33 of their width. Under 0.3 wide is lost in casting and polish. Look at the render
+      at actual size and measure'
+    grade: C
+    basis: calculation from the 20/20 definition of one arc minute, not opened as a source; casting floor from engraving_and_text;
+      depths from carved_eye and carved_groove_depth; measure
+    agrees: []
+    supersedes: []
+  head_hollowing:
+    question: How is a sculpted head hollowed from inside, and where does it open for casting and cleaning?
+    when: shell thickness, back channel, vent hole, investment out of a closed hollow, open to the finger. Lion, lioness,
+      tiger, panther, leopard, wolf, dog, horse, ram, dragon, serpent, snake, griffin, eagle head. Wall thickness of
+      a hollow head or bangle terminal; drain holes, vent holes, hollow out the back.
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: 'No sealed voids. Open the hollow to the finger or the back: a channel 1.5 to 2.0 deep between rails 1.0
+      to 1.6, or a shell of about 1.0 to 1.1 (bangle heads 1.0, lighter 0.70) whose opening runs through the bore. A
+      closed cavity printed in resin needs two vents of 2.0; a wire panel at least 0.8'
+    grade: A
+    basis: designer panther mesh (GROUP_figurative), agent/pieces/panther and met446732 notes, agent/skills/filigree.md
+      step 9; no code holds it
+    agrees: []
+    supersedes: []
+  figural_weights:
+    question: What does a figural ring or head bangle weigh, and how much does a lighter version save?
+    when: grams of an animal ring in 18k, lightweight version of a sculpted head, thinner hidden walls. lion head ring
+      weight, grams.
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: 'Our own signed pieces in 18k: panther ring US 7 12.5 g, light 11.1 g (11 % less); double-head ring US 12
+      31.7 g, light 28.6 g (10 %, open back); lion-head bangle 70 mm 53.4 g, light 42.5 g (20 %, hidden walls 0.8/1.0
+      thinned to 0.62/0.70). Another alloy: scale by density (14k yellow 13.0, 18k yellow 15.5, 22k 17.8). Outer surface
+      never changes for the light one'
+    grade: A
+    basis: agent/pieces panther, met450957, met446732 NOTES and sign_off.json; densities knowledge/reference/metal_densities.csv;
+      no code holds it
+    agrees: []
+    supersedes: []
+  head_balance:
+    question: How is a ring with a heavy sculpted head kept from turning on the finger?
+    when: top-heavy, spins, balance of a figural ring, weight at the bottom
+    for: *id001
+    page: agent/skills/wearing.md
+    answer: Keep the head no more than 0.38 to 0.41 x D above the finger, hollow it, widen the lower shank to 0.2 to
+      0.24 x D and thicken it to 1.6 to 2.0, and flatten the bore side under the head (a Euro foot or flat base) if it
+      still rolls; order the size a quarter to half down for a wide heavy head; measure the weight above and below the
+      finger axis
+    grade: C
+    basis: own judgement with the designer ratios of figural_shank_section; measure
+    agrees: []
+    supersedes: []
+  figure_underside:
+    question: How is the underside of a sculpted ring head or pendant finished where it meets the skin?
+    when: inside of the ring under the figure, back of a figure pendant, sharp edges, comfort
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: 'The finger hole stays a true cylinder through the head (nothing hangs into it: a sculpted skirt is trimmed
+      back to the bore). Break every edge the skin meets 0.2 to 0.4 round; openings into the hollow have smooth rims;
+      a pendant back is closed or evenly open with no points; measure the bore on the finished mesh'
+    grade: C
+    basis: own judgement; designers trim to the bore (dragon.md skin_overhang); measure
+    agrees: []
+    supersedes: []
+  figure_finish:
+    question: Which parts of a sculpted head are polished, left matte or darkened, and in what order?
+    when: finish of a figure, oxidised grooves, matte fur, polished highlights, where the wheel cannot reach. which surfaces
+      of a head are polished and which stay matte; lion, griffin, dragon.
+    for: *id001
+    page: agent/skills/living_form.md
+    answer: Polish the high planes (brow, nose, cheek, crest) before anything that would block the wheel; leave grooves,
+      eyes and fur matte or antiqued for contrast; a texture finer than 0.3 is chased or struck after polishing, not
+      before. Keep 0.1 to 0.2 extra on surfaces that will be filed. For what files and polishes, ask the caster and the
+      finisher
+    grade: C
+    basis: own judgement; the 0.1 to 0.2 cleanup allowance is a named caster (Thomas, Orchid topic 42291) and applies
+      only where our gauges are not final; ask the customer and the finisher
+    agrees: []
+    supersedes: []

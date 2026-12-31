@@ -129,6 +129,16 @@ The calibration ran on GitHub Actions, in 6 shards with BiRefNet masks, and need
   - **Next:** fresh real customer photos, especially worn and occluded ones, become regression cases as they
     arrive (ledger #49).
 
+## Which parts a photo can show (founder #115)
+
+`unseen_parts(photo, size_mm, {part: mm})` gives an open line for each part under 8 resolved pixels or under 3 edge
+widths. It warns and declines nothing. Not yet called: the reading gives no part sizes in mm.
+
+Measured on 36 photos (classical mask, no BiRefNet here), the edge width is 1.2-2.6 px on every photo as taken, so
+the 8 px floor decides unless a photo is truly blurred (Gaussian σ 2 px: 3.8 px). In mm it does not part good from
+soft: the Met 15.95.33 snapshots measure 0.057 and 0.092, CB14 0.068 and met451447 0.102 (both clear to the eye).
+Their form is readable, so no whole-photo refusal is built on this measure.
+
 ## Integration
 
 - **`engine/job.py`: wired in this PR.** Step 0 `photo_gate` runs `check_many` on the customer's 1–3 photos
