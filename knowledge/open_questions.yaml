@@ -1414,3 +1414,11 @@ questions:
   times: 0
   improvised: ''
   status: open
+- question: "How far does a setter lean the pusher beside a wall?"
+  proposal: "30 degrees from the stone's axis, our judgement (engine/bench/setter.py LEAN_DEG)"
+  matters: stone lost
+  kind: any stone setting
+  to_close: "who can answer: setter. On rg154 the count of beads no pusher reaches hangs on this angle"
+  times: 0
+  improvised: ''
+  status: open

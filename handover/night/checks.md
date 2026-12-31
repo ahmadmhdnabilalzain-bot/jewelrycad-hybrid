@@ -33,6 +33,12 @@ and nick search. A stone with `extra['set_before'] = <part>` is read by the sett
 Test `engine/bench/test_joint.py` (5). Not done: a lightened version of a joined piece must be the builder's own (automatic lighten
 leaves `parts` stale and is refused as "do not add up"); no machines table per part.
 
+## Setter: the lean decides (for a setter to settle)
+rg154, pusher 0.5 / 2.4; beads short of 28 flower beads at a lean of 20 / 30 / 40 degrees (under 0.1 mm but passing in brackets):
+e5fae7e joined 4 (0) / 3 (0) / 2 (1), flower off 0 / 0 / 0 (tightest 0.103 / 0.126 / 0.162). With the 3 centre claws (31): 9815d36a
+2 (3) / 2 (3) / 1 (4); 79c9ebc3 3 (1) / 3 (0) / 1 (2). At 20 degrees 2 stones also cannot be got in. Judge-2's 10 of 28 is not
+reproduced. Question in `knowledge/open_questions.yaml` (who: setter). Passing under 0.1 mm is now a warning with the place.
+
 ## Open
 Lead's added work, in order: quick_check thin warnings; windows (openings against the photo); one\nhinge check. Then items 2, 4, 5 (3 done by rg193's builder: facets.thin). Castable line should also say the printers' count.
 

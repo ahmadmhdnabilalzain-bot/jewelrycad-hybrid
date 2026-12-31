@@ -31,6 +31,7 @@ from cad import quality
 TOOLS = {'pusher': (0.5, 2.4), 'graver': (0.3, 2.0)}       # (tip across, across LONG_MM further up)
 LONG_MM = 8.0
 REFUSE_BY = 'pusher'
+CLOSE_MM = 0.1              # less to spare than this passes with a warning (the lead's)
 LEAN_DEG = 30.0             # from the stone's axis; rg154's setter leaned 10 to 20 degrees. Our judgement, no source
 DIRECTIONS = 1200
 REACH_MM = 10.0             # a tool's blade: nothing further off is in its way
@@ -234,6 +235,18 @@ def tightest(rows) -> str:
         b, r = min(beads, key=lambda p: p[0][name])
         said.append(f"the {name} {b[name]:.2f} mm at a claw or bead of stone {r['stone']}")
     return 'tightest: ' + ', '.join(said)
+
+
+def close_calls(rows) -> list[str]:
+    """A warning per stone whose claws or beads pass with under CLOSE_MM to spare, each with its place."""
+    out = []
+    for row in rows:
+        tight = [b for b in row.get('touches', ()) if 0 <= b[REFUSE_BY] < CLOSE_MM]
+        if tight:
+            out.append(f"warning: stone {row['stone']}: under {CLOSE_MM:g} mm to spare for the {TOOLS[REFUSE_BY][0]:g} mm "
+                       f"{REFUSE_BY} at " + ', '.join(f"{b['at']} ({b[REFUSE_BY]:.2f})" for b in tight)
+                       + ': a setter should look')
+    return out
 
 
 def problems(metal: trimesh.Trimesh, stones, as_set: trimesh.Trimesh | None = None,

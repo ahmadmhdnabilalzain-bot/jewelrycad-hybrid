@@ -64,6 +64,9 @@ def test_a_stone_under_a_low_roof_cannot_go_in():
     assert not any(f.startswith(('stone 0 ', 'stone 2 ')) for f in failing), failing
 
 
+# What "reaches" means, for a setter to settle (rg154's beads): the pusher may lean up to 30 degrees from the stone's axis
+# (setter.LEAN_DEG), its tip touches the top of the claw or bead (the highest TOP_MM = 0.25 of it, at most BEAD_HIGH = 0.5
+# over the girdle) on whichever side it comes from, not on the bead's own axis alone.
 def test_one_bead_out_of_reach():
     """A lug lies close over one bead only: that bead cannot be formed, the other three can."""
     lug = (m3d.Manifold.cube((0.9, 0.9, 0.45), True).translate((0.5 * D * 0.707 + 0.12, 0.5 * D * 0.707 + 0.12, 0.66))
@@ -116,6 +119,21 @@ def test_the_tools_room_is_told_bead_by_bead():
     stone = export.Stone('round', (0.6,), (0.0, 0.25, TOP), setting='pave')
     spare = setter.room(mesh, [stone])[0]['beads'][0]
     assert abs(spare['pusher'] - 0.24) < 0.04 and abs(spare['graver'] - 0.355) < 0.04, spare
+
+
+def test_under_a_tenth_to_spare_is_a_warning_with_its_place():
+    """It passes, but a setter should look: the bead between walls with 0.05 left for the pusher (0.24 at 0.6 off)."""
+    plate = m3d.Manifold.cube((6, 20, 1.0), True).translate((0, 0, TOP - 0.5))
+    stone = export.Stone('round', (0.6,), (0.0, 0.25, TOP), setting='pave')
+    for off, told in ((0.41, 1), (0.6, 0)):
+        wall = m3d.Manifold.cube((0.5, 20, 1.5), True).translate((off + 0.25, 0, 0.75))
+        rows = setter.room(_mesh(plate + _bead(0.0, 0.0, 0.2) + wall + wall.mirror((1, 0, 0))), [stone])
+        assert setter.problems(None, [stone], rows=rows) == ([], []), (off, rows)
+        said = setter.close_calls(rows)
+        assert len(said) == told, (off, said)
+        if told:
+            tight = [b for b in rows[0]['touches'] if b['pusher'] < 0.1]
+            assert said[0].startswith('warning: stone 0:') and all(str(b['at']) in said[0] for b in tight), said
 
 
 def test_the_librarys_own_settings_pass():
