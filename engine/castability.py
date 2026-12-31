@@ -57,6 +57,15 @@ DEBRIS_FACES = 4        # a shell of fewer faces closes no body: dropped as debr
 SAMPLE_FACE_MM = 0.3    # longest triangle edge the sampler keeps: the spacing is chosen once per triangle, and one as
                         # large as CAD writes a flat face took a 0.15 wall's from the thick metal beside it (read 0.22)
 MIN_PATCH_AREA = 0.25   # mm2: a thin spot must cover at least this connected area to count (≈ 0.5 × 0.5)
+# A wall: two faces back to back, as far apart all over. Under THIN_WALL_MM no casting resin prints it
+# (gold_production/printers.csv printer.heygears.pac10: 0.12 mm, the lowest a casting resin claims; our pieces'
+# table: handover/night/casting.md). Read by a ray through the metal (`through`): the thickness map lends a small
+# membrane the thickness of the metal round it, and MIN_PATCH_AREA never saw one.
+THIN_WALL_MM = 0.12
+THIN_WALL_MM2 = 0.04        # one face of a 0.23 mm round membrane
+SEAM_MM = 0.015             # two surfaces closer than the finest laser spot's radius (17 um) are a seam, not metal
+WALL_EVEN_MM = 0.02         # the thickness may change this much within WALL_NEAR: a wedge's taper changes more
+WALL_NEAR = 0.1
 FEED_RATIO = 1.3        # a section may be fed through a neck down to 1/1.3 of its own thickness
 LARGE_WEB_MM2 = 2.0     # a thin patch this large fails even if nothing depends on it
 SHAPE_K = np.array([0.25, 0.5, 1 / 6])   # modulus/thickness for rod, plate, lump
@@ -1133,7 +1142,91 @@ def free_hair(F, limit):
     return out
 
 
-def check_thickness(F, g, cls, prongs, shank):
+def through(bodies, F, limit, cos=-0.9, chunk=50_000):
+    """The metal straight behind each sample: the distance along its inward normal to a face turned the other way;
+    inf where none is within `limit`. Exact on the triangles, so it does not depend on how densely they were sampled."""
+    from scipy.spatial import cKDTree
+    P, N, L = F['P'], F['N'], F['L']
+    out = np.full(len(P), np.inf)
+    for b, body in enumerate(bodies):
+        idx = np.flatnonzero(L == b)
+        if not len(idx):
+            continue
+        m = _to_trimesh(body).subdivide_to_size(SAMPLE_FACE_MM, max_iter=20)
+        tri, fn = np.asarray(m.triangles), np.asarray(m.face_normals)
+        del m
+        centre = tri.mean(1)
+        rad = np.linalg.norm(tri - centre[:, None], axis=2).max(1)
+        low = -1.0
+        for high in (0.04, 0.08, 0.13, np.inf):     # triangles by size: one large one must not widen every search
+            sub = np.flatnonzero((rad > low) & (rad <= high))
+            low = high
+            if not len(sub):
+                continue
+            tree, reach = cKDTree(centre[sub]), float(rad[sub].max())
+            for a in range(0, len(idx), chunk):
+                s = idx[a:a + chunk]
+                near = tree.query_ball_point(P[s] - N[s] * (limit / 2), limit / 2 + reach + 1e-3, workers=-1)
+                lens = np.fromiter(map(len, near), int, len(near))
+                f = sub[np.fromiter(itertools.chain.from_iterable(near), np.int64, int(lens.sum()))]
+                k = np.repeat(np.arange(len(s)), lens)
+                keep = np.einsum('ij,ij->i', fn[f], N[s][k]) < cos
+                f, k = f[keep], k[keep]
+                o, d = P[s][k], -N[s][k]
+                e1, e2 = tri[f, 1] - tri[f, 0], tri[f, 2] - tri[f, 0]
+                h = np.cross(d, e2)
+                det = np.einsum('ij,ij->i', e1, h)
+                ok = np.abs(det) > 1e-14
+                inv = np.where(ok, 1 / np.where(ok, det, 1), 0)
+                sv = o - tri[f, 0]
+                u = np.einsum('ij,ij->i', sv, h) * inv
+                q = np.cross(sv, e1)
+                v = np.einsum('ij,ij->i', d, q) * inv
+                dist = np.einsum('ij,ij->i', e2, q) * inv
+                hit = ok & (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6) & (dist > 1e-4) & (dist < limit)
+                best = out[s]
+                np.minimum.at(best, k[hit], dist[hit])
+                out[s] = best
+    return out
+
+
+def thin_walls(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2, t=None):
+    """[(samples, mm)]: places where the metal is a wall of even thickness under `limit` over at least `min_area`.
+    Even: within WALL_EVEN_MM over WALL_NEAR, so the taper of a knife edge or a pointed tip is not one (those are
+    graded as tips)."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    P, N, L, A = F['P'], F['N'], F['L'], F['A']
+    t = through(bodies, F, limit + 0.05) if t is None else t
+    thin = np.flatnonzero((t < limit) & (t >= SEAM_MM))
+    if not len(thin):
+        return []
+    low, high, seen = t[thin].copy(), t[thin].copy(), np.zeros(len(thin), int)
+    for a in range(0, len(thin), 20_000):
+        s = thin[a:a + 20_000]
+        near = F['tree'].query_ball_point(P[s], WALL_NEAR, workers=-1)
+        lens = np.fromiter(map(len, near), int, len(near))
+        j = np.fromiter(itertools.chain.from_iterable(near), np.int64, int(lens.sum()))
+        k = np.repeat(np.arange(len(s)), lens)
+        same = (L[j] == L[s][k]) & (np.einsum('ij,ij->i', N[j], N[s][k]) > 0.9) & (j != s[k]) & (t[j] < limit + 0.05)
+        j, k = j[same], k[same]
+        np.minimum.at(low, a + k, t[j])
+        np.maximum.at(high, a + k, t[j])
+        seen[a:a + len(s)] += np.bincount(k, minlength=len(s))
+    sel = thin[(seen >= 2) & (high - low <= WALL_EVEN_MM)]
+    if not len(sel):
+        return []
+    pairs = cKDTree(P[sel]).query_pairs(1.5 * WALL_NEAR, output_type='ndarray')
+    i, j = sel[pairs[:, 0]], sel[pairs[:, 1]]
+    pairs = pairs[(L[i] == L[j]) & (np.einsum('ij,ij->i', N[i], N[j]) > 0.7)]       # one face, not across the wall
+    joined = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(sel), len(sel)))
+    _, label = connected_components(joined, directed=False)
+    area = np.bincount(label, weights=A[sel])
+    return [(sel[label == c], float(np.median(t[sel[label == c]]))) for c in np.flatnonzero(area >= min_area)]
+
+
+def check_thickness(F, g, cls, prongs, shank, walls=(), designer_file=False):
     warn = np.array([THRESHOLDS[c]['warn'] for c in CLASS_NAMES])[cls]
     fail = np.array([THRESHOLDS[c]['fail'] for c in CLASS_NAMES])[cls]
     # the shank zone carries the solid-shank floor only through the shank measurement below; locally the
@@ -1188,6 +1281,15 @@ def check_thickness(F, g, cls, prongs, shank):
         n_fail += len(hair)
         reasons.append(f'{len(hair)} places of metal standing free under {floor} mm both ways across, thinnest '
                        f'{min(mm for _, mm in hair):.3f} mm: it will not print or cast')
+    # a designer file's own walls of this kind are told, not refused: its geometry is proven in a factory's hands
+    for sel, mm in walls:
+        locs.append(_loc(F, sel, {'level': 'warn' if designer_file else 'fail',
+                                  'class': CLASS_NAMES[np.bincount(cls[sel], minlength=5).argmax()], 'kind': 'wall',
+                                  'thickness_mm': round(mm, 3), 'floor_mm': THIN_WALL_MM, 'below': 'printable wall'}))
+    if walls:
+        n_fail += 0 if designer_file else len(walls)
+        reasons.append(f'{len(walls)} walls under {THIN_WALL_MM} mm, thinnest {min(mm for _, mm in walls):.3f} mm: '
+                       + ('as a designer file carries them' if designer_file else 'no casting resin prints them'))
     locs.sort(key=lambda d: (d['level'] != 'fail', d['thickness_mm']))
     v = 'fail' if n_fail else ('warn' if locs else 'pass')
     reasons += _patch_reasons(locs)
@@ -1897,7 +1999,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     cls, prongs, shank = classify_regions(F, g, ring)
     F['cls'] = cls
     F['cells'] = cell_graph(F, g)
-    thick = check_thickness(F, g, cls, prongs, shank)
+    thick = check_thickness(F, g, cls, prongs, shank, thin_walls(bodies, F), designer_file)
     if kind == 'ring' and ring is None:
         thick['verdict'] = _verdict(thick['verdict'], 'warn')
         thick['reasons'].append('no finger hole along a world axis: the shank was not graded')

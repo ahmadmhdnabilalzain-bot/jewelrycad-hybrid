@@ -72,10 +72,7 @@ _spec.loader.exec_module(m)
 def build(photo, light=False):
     for name in ('finger', 'thinnest wall', 'target weight', 'stone', 'bezel wall'):
         sizes.size(name)
-    if light:
-        band = m.wires.RingBand
-        m.wires.RingBand = lambda bore, **k: band(bore, **k | {{'thickness': 0.9, 'back_thickness': 0.95}})
-    return replace(m.build(photo), built=(('shank.plain', 1), ('head.bezel', 1)))
+    return replace(m.build(photo, light), built=(('shank.plain', 1), ('head.bezel', 1)))
 """
 SIZES = """
 - {name: finger, mm: 17.35, source: order}

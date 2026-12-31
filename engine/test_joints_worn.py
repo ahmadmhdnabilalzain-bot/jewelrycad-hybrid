@@ -64,9 +64,25 @@ def test_a_cast_hook_that_a_tug_would_open_is_refused():
         refused(lambda: make(1.6, made='cast'), 'cast', 'opens', 'wire')
         hard = make(1.6)
         assert hard.dims['opens_at_N'] > catches.TUG_N and any('drawn wire' in n for n in hard.notes), hard.notes
+        assert any('20 N' in n and 'our assumption' in n for n in hard.notes), hard.notes
         stout = make(2.2, made='cast')
         assert stout.dims['opens_at_N'] > catches.TUG_N and stout.dims['opens_at_N'] < make(2.2).dims['opens_at_N']
     refused(lambda: catches.hook_clasp(1.2, weight_g=2000.0), 'opens', 'wire')
+
+
+def test_an_open_hook_is_not_put_on_a_bracelet_unless_the_photo_shows_one():
+    """It holds by the pull, and on a wrist nothing keeps pulling: it slips off."""
+    for make in (catches.hook_clasp, catches.s_clasp):
+        refused(lambda: make(1.6, on='bracelet'), 'toggle', 'slip')
+        assert any('safety chain' in n for n in make(1.6, on='bracelet', in_photo=True).notes)
+        refused(lambda: make(1.6, on='anklet'), 'anklet')
+        assert not any('safety chain' in n for n in make(1.6).notes)
+
+
+def test_a_thin_pivot_says_that_it_needs_drawn_wire_in_a_drilled_hole():
+    for part in (worn.clip_back(), worn.gimmel()):
+        said = ' '.join(part.notes)
+        assert 'drawn wire' in said and 'drilled' in said, part.notes
 
 
 def test_magnetic_clasp_names_its_magnets_and_cannot_slide_apart():
