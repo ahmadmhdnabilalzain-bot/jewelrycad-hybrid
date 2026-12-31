@@ -57,4 +57,4 @@ Item 13: a turn failure is placed where the facets turn (`bench.facets`), not at
 ## Open
 Items 2; 18, 19, 20 of item 5; piece-3's other faults.
 ## Seen, not mine
-`test_ci_shards` balanced fails on the untouched tip too. Lead tip, same numbers: `test_locket` (wall.hollow 0.44), `test_jeweller_handover` two weights (41.63 mm2 gone).
+`test_ci_shards` balanced fails on the untouched tip too. Still red with the lead tip 0ad5fbfd merged: `test_locket` (wall.hollow 0.44; with the reds session).
