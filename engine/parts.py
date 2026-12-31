@@ -252,7 +252,7 @@ def bar_link(length: float, width: float, thick: float = 1.4, karat: int = 18, i
                       "cell_depth": cell_depth if inlay is not None else 0.0, "inlay": inlay})
 
 
-def _pave_in(outline, melee: float, z_face: float, depth: float, rim: float = 0.35):
+def _pave_in(outline, melee: float, z_face: float, depth: float, karat: int, rim: float = 0.35):
     """Pavé inside an arbitrary outline on a flat front face at z = z_face (seats.py rules: seat + through-hole
     per stone, pitch stone + 0.05, shared domed beads 3 per stone). Returns (cutters, beads, centres)."""
     from shapely.geometry import Point, Polygon
@@ -264,7 +264,7 @@ def _pave_in(outline, melee: float, z_face: float, depth: float, rim: float = 0.
     stones = [p + c for p in st if inner.buffer(-melee / 2 - 0.02).contains(Point(*(p + c)))]
     if not stones:  # too narrow for a field: one stone on the axis
         stones = [np.array([c[0], c[1]])]
-    bd = S.bead_diameter(melee)
+    bd = S.pave_bead(melee, karat)
     beads = [p + c for p in bd_pts if inner.buffer(-bd * 0.25).contains(Point(*(p + c)))
              and min(np.linalg.norm(p + c - q) for q in stones) < melee / 2 + bd / 2 + 0.05]
     # an outline cuts beads off the hex grid: a border stone left with one side bare takes a bead there (cad.plan's rule)
@@ -272,7 +272,7 @@ def _pave_in(outline, melee: float, z_face: float, depth: float, rim: float = 0.
     placed = [plan._loose_placement({"shape": "round", "size_mm": [melee], "position": [p[0], p[1], z_face]}, "p")
               for p in stones]
     shared = [(np.array([p[0], p[1], z_face]), np.array([0.0, 0.0, 1.0]), melee) for p in beads]
-    beads = [b[0][:2] for b in plan._close_sides(placed, shared)]
+    beads = [b[0][:2] for b in plan._close_sides(placed, shared, karat=karat)]
     cutter = S._cached("seat_cutter", melee, depth, S.RULES["hole_ratio"], 0.0, S.RULES["cone_half_angle_deg"],
                        tess=S.MELEE_TESS)
     bead = S._cached("bead", bd, S.RULES["bead_height"], S.RULES["bead_embed"], tess=S.bead_tess(bd))
@@ -285,7 +285,7 @@ def _pave_plate(outline, thick: float, melee: float, karat: int):
     """A plate of `outline` with pavé on its front face; returns (manifold, stone centres, bead count)."""
     z1 = thick / 2
     body = _plate(outline, -thick / 2, z1)
-    cuts, pins, centres = _pave_in(outline, melee, z1, min(thick - 0.3, 0.9))
+    cuts, pins, centres = _pave_in(outline, melee, z1, min(thick - 0.3, 0.9), karat)
     if cuts:
         body = m3d.Manifold.batch_boolean([body, *cuts], m3d.OpType.Subtract)
     if pins:
@@ -301,8 +301,8 @@ def lozenge(length: float, width: float, skew: float = 0.35):
     return np.asarray(poly.exterior.coords)[:-1]
 
 
-def pave_link(length: float, width: float, thick: float = 1.3, melee: float = 1.1, karat: int = 18,
-              shape: str = "lozenge") -> Part:
+def pave_link(length: float, width: float, thick: float = 1.3, melee: float = 1.1, shape: str = "lozenge", *,
+              karat: int) -> Part:
     """Pavé link: a plate of the link outline (a slanted lozenge as CB17, or any export outline) with pavé on its
     front face (seats, holes and shared beads by the seats.py rules), eyes top and bottom."""
     outer = lozenge(length, width) if shape == "lozenge" else _vertical(_outline(shape, length, width, 96))
@@ -317,7 +317,7 @@ def pave_link(length: float, width: float, thick: float = 1.3, melee: float = 1.
 
 
 def pave_drop(shape: str = "pear", length: float = 5.0, width: float | None = None, thick: float = 1.4,
-              melee: float = 1.0, karat: int = 18, last: bool = True) -> Part:
+              melee: float = 1.0, last: bool = True, *, karat: int) -> Part:
     """Pavé drop (CB17's pear drops are pavé-set pear plates): a plate of the outline, point up under the top eye,
     pavé on the front."""
     width = width or {"pear": 0.64, "marquise": 0.5, "oval": 0.72}.get(shape, 1.0) * length
@@ -829,13 +829,14 @@ def _build_part(spec: dict, karat: int, last: bool) -> Part:
     if kind == "bar_link":
         p = bar_link(L, W, spec.get("thick", 1.4), karat, spec.get("inlay") or None)
     elif kind == "pave_link":
-        p = pave_link(L, W, spec.get("thick", 1.3), spec.get("stone_mm") or 0.9, karat, spec.get("outline", "lozenge"))
+        p = pave_link(L, W, spec.get("thick", 1.3), spec.get("stone_mm") or 0.9, spec.get("outline", "lozenge"),
+                      karat=karat)
     elif kind == "drop":
         p = drop(spec.get("stone", "pear"), spec.get("stone_mm") or L, spec.get("stone_w"), karat, last=last,
                  material=spec.get("material", "diamond"))
     elif kind == "pave_drop":
-        p = pave_drop(spec.get("stone", "pear"), L, W, spec.get("thick", 1.4), spec.get("stone_mm") or 0.9, karat,
-                      last=last)
+        p = pave_drop(spec.get("stone", "pear"), L, W, spec.get("thick", 1.4), spec.get("stone_mm") or 0.9,
+                      karat=karat, last=last)
     else:
         raise ValueError(f"no engineered builder for {kind!r}")
     p.name = spec["id"]
