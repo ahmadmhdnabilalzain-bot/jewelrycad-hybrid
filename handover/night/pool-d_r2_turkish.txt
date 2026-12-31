@@ -1,0 +1,22 @@
+# Turkish, round 2 (20 other questions). Self-judged by the writer of the rows: read as an upper bound.
+# question | verdict (fit/weak/missing) | row or page section
+14 ayar order | fit | tr_fineness
+may the sheet say Adana burma | fit | tr_bangle_types
+how the hasir band closes | missing | added tr_hasir_ends
+two gold colours in a burma | weak | gulf_gold_colour, tr_silver_top
+burma end caps | weak | tr_burma_build (no size)
+kelepce with a tughra | fit | tr_tughra, tr_kelepce
+telkari or cast for a Mardin-look order | fit | tr_telkari_make
+coins joined into a bracelet | fit | tr_coins
+gremse weight | missing | added to tr_coins
+a man's Ottoman ring | weak | islamic man's ring rows
+eye bead on a bangle | fit | isl_hand_eye
+enamel cell depth | missing | map now names cufflink_enamel_cells
+earrings in the revival style | missing | added tr_ottoman_earring
+bangle sizes in the bridal set | fit | tr_bridal_gold
+grams of a burma | fit | tr_burma_strand
+silver fineness | missing | added to tr_fineness
+rose-cut in an open back | fit | tr_rose_cut
+green ground on court work | fit | tr_ottoman_stones
+silver with gold look | fit | tr_silver_top
+belt length | fit | tr_bridal_belt

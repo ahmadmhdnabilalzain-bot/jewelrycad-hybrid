@@ -1369,6 +1369,21 @@ def _rail_layout(stone_d, size_u, pitch=None):
     return [np.array([u, 0.0]) for u in us], beads, [], (n, 1)
 
 
+def pave_bead(stone_d: float, karat: int = 18, bead_d: float | None = None, usual: float | None = None) -> float:
+    """The bead Ø of a pavé route. 21k and 22k beads are softer and start at the karat's floor (karat.pave_rules:
+    0.50, 0.55), and 22k sets no micro pavé under 1.0 mm. usual: the route's own size where the order says nothing."""
+    rules = alloy.pave_rules(karat, stone_d)
+    if not rules['micro_pave_allowed']:
+        raise ValueError(f"no micro pavé under 1.0 mm in {karat}k (stone {stone_d:g}; engine_defaults "
+                         "minimums_mm.pave_bead.note)")
+    least = RULES["bead_d_min"] if rules['bead_mm'] <= alloy.pave_rules(18)['bead_mm'] else rules['bead_mm']
+    bd = max(bead_diameter(stone_d) if usual is None else usual, least) if bead_d is None else float(bead_d)
+    if bead_d is not None and bd < least:
+        raise ValueError(f"bead Ø{bd:g} is under {least:g}, the smallest bead that casts and holds in {karat}k "
+                         "(knowledge/decisions/settings.yaml#pave_bead)")
+    return bd
+
+
 def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto",
                plate: float | None = RULES["pave_plate"], hole_ratio: float | None = RULES["hole_ratio"],
                bead_height: float = RULES["bead_height"], clearance: float = 1.0,
@@ -1389,15 +1404,7 @@ def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto"
     floor (karat.pave_rules: 0.50, 0.55), and 22k sets no micro pavé under 1.0 mm."""
     if cast_in_place and bead_height < _cip_tip(stone_d, pavilion_deg, prong_overhang):
         raise ValueError(f"bead height {bead_height} cannot close over a {stone_d} girdle")
-    rules = alloy.pave_rules(karat, stone_d)
-    if not rules['micro_pave_allowed']:
-        raise ValueError(f"no micro pavé under 1.0 mm in {karat}k (stone {stone_d:g}; engine_defaults "
-                         "minimums_mm.pave_bead.note)")
-    least = RULES["bead_d_min"] if rules['bead_mm'] <= alloy.pave_rules(18)['bead_mm'] else rules['bead_mm']
-    bd = max(bead_diameter(stone_d), least) if bead_d is None else float(bead_d)
-    if bead_d is not None and bd < least:
-        raise ValueError(f"bead Ø{bd:g} is under {least:g}, the smallest bead that casts and holds in {karat}k "
-                         "(knowledge/decisions/settings.yaml#pave_bead)")
+    bd = pave_bead(stone_d, karat, bead_d)
     margin = stone_d / 2
     if layout == "auto":
         layout = "rail" if surface_patch.size_v < (pitch or pave_pitch(stone_d)) * (1 + math.sqrt(3) / 2) else "hex"
