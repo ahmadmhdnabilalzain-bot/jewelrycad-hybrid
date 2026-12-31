@@ -29,7 +29,7 @@ from final_check import ReadStones
 BORE = size('finger')
 THIN = 0.0001                                   # mm, how far taking out spare faces may move the skin
 STEP = 0.028                                    # mm, the grid of the skin
-CREASE, FILLET = 0.15, 0.18                     # mm, where a wire meets a wire; where one meets the collet or the band
+CREASE, FILLET = 0.13, 0.15                     # mm, where a wire meets a wire; where one meets the collet or the band
 # read off the band's outline on the photo, 1660 places, 0.9 px rms (0.009 mm)
 CAMERA = camera.Camera(np.array([[-0.76615818, 0.64238633, 0.01847828], [-0.41821742, -0.52021673, 0.74462658],
                                  [0.48795065, 0.56277381, 0.66722545]]), 135.7518619504, 13832.1005728342, 1130.4031933809,
@@ -38,8 +38,7 @@ SCROLL = trace.Finger(BORE / 2 + 1.285)         # the wires' middle: they lie on
 W, H = 0.63, 0.71                               # mm, a curl's wire across and in height
 FINE_W, FINE_H = 0.50, 0.60                     # the fifth curl, finer on the photo as well
 STONE, RIM, WALL = size('stone centre'), size('bezel lip'), size('thinnest wall')      # 144 and 36 px at 102 px/mm
-LEDGE = 0.1                                     # mm, what the stone lies on: the bench's light hole is that much smaller
-TUBE_R = STONE / 2 + max(RIM, WALL - LEDGE)     # 216 px across on the photo
+TUBE_R = STONE / 2 + RIM                        # 216 px across on the photo, at 106 px/mm: it stands nearer than the band
 TUBE_TOP = BORE / 2 + 2.125
 MEANT = size('target weight')                   # g, told beside the weight the build comes to
 LOW = BORE / 2 - 1.675                          # mm, under everything of the head
@@ -59,23 +58,27 @@ PLAN = {
     'B': px('-3.07,-1.74,-.32 -2.69,-1.59,-.19 -2.3,-1.52,-.11 -1.62,-1.71,-.04 -1.12,-2.06,-.06 -.65,-2.53,-.06 '
             '-.28,-2.96,-.03 -.01,-3.24,-.01 .41,-3.74,.02 .8,-4.14,0 1.27,-4.51,-.06 1.67,-4.74,-.11 '
             '2.72,-4.78,-.05 3.09,-4.65,-.02 3.48,-4.21,.02 3.55,-3.8,.06 3.39,-3.33,.09 3.07,-3.12,.1 '
-            '2.71,-2.93,.09 2.09,-2.93,.06 1.81,-3.32,.04 1.88,-3.54,.03 1.98,-3.64,.04'),
-    'C': px('1.04,-1.09,0 1.43,-1.46,.01 1.59,-1.92,.01 1.61,-2.4,-.02 1.44,-2.73,0 1.11,-2.78,.09 '
-            '.8,-2.55,.25 .54,-2.31,.36 .33,-2.06,.34 .24,-1.9,.24 .22,-1.85,.05'),
+            '2.71,-2.93,.09 2.05,-2.92,.05 1.76,-3.3,.03 1.88,-3.54,.03 1.98,-3.64,.04'),
+    'C': px('1.04,-1.09,0 1.38,-1.45,0 1.56,-1.95,0 1.54,-2.44,-.03 1.31,-2.78,-.08 .89,-2.94,-.09 .44,-2.86,-.08 .07,-2.6,-.05 '
+            '-.12,-2.25,-.02 -.09,-1.96,-.03 .04,-1.8,-.05'),
     'E': px('-.27,-2.95,-.05 .09,-3.47,-.01 .15,-3.76,.01 -.1,-4.2,-.09 -.72,-4.47,-.33 -1.32,-4.44,-.5 '
             '-1.82,-4.14,-.57 -1.99,-3.7,-.52 -1.86,-3.3,-.45 -1.52,-3.15,-.4'),
     'G': px('-4.72,.08,-.94 -4.38,.1,-.92 -3.79,.11,-.57 -3.27,.03,-.205 -2.82,-.18,-.035 -2.53,-.56,-.02 '
-            '-2.45,-1.05,-.13 -2.66,-1.49,-.16 -2.83,-1.67,-.24 -3.48,-1.84,-.44 -4.03,-1.79,-.59 '
-            '-4.54,-1.66,-.68 -5.01,-1.18,-.72 -5.05,-.85,-.62 -4.82,-.58,-.54 -4.32,-.53,-.38 -3.69,-.83,-.3'),
-    'F': px('-.6,-.6,0 -1.05,-1.08,-.02 -1.35,-1.42,-.06 -1.52,-1.62,-.1')}
+            '-2.45,-1.05,-.08 -2.62,-1.48,-.14 -2.95,-1.75,-.24 -3.45,-1.9,-.4 -4,-2.01,-.56 -4.5,-2.02,-.7 '
+            '-5.1,-1.92,-.8 -5.65,-1.58,-.88 -5.55,-1.18,-.84 -4.9,-1.08,-.68 -4.3,-1.08,-.5'),
+    'F': px('-.6,-.6,0 -1.05,-1.08,-.02 -1.35,-1.42,-.06 -1.52,-1.62,-.1'),
+    'K': px('1.38,-2.5,-.13 1.52,-2.76,-.13 1.67,-3.02,-.13 1.82,-3.28,-.13')}         # a brace under the touch of C and B, unseen from above
 
 
-def gauge(name: str, along: np.ndarray, size: float) -> np.ndarray:
+def gauge(name: str, along: np.ndarray, size: float, flare: float = .65) -> np.ndarray:
     """The wire's width at each place (mm along it): even to its last half turn, a little thinner there, then its ball. A
     root is buried thin in the wire it grows out of, so that the stem does not swell where the two join."""
     size, left = np.full(len(along), size), along[-1] - along
-    if name != 'F':
-        size *= 1 - (1 - TAPER) * _ease((2.4 - left) / 1.4) + (SWELL - TAPER) * _ease((1.0 - left) / .75)
+    if name == 'F':                              # the bridge behind the stone: a saddle, flared to both ends
+        return size * (.92 + flare * np.abs(2 * along / along[-1] - 1) ** 2.5)
+    if name != 'K':
+        ball = 1.0 if name == 'G' else SWELL     # G's lies free between its two strands: no more fits with air round it
+        size *= 1 - (1 - TAPER) * _ease((2.4 - left) / 1.4) + (ball - TAPER) * _ease((1.0 - left) / .75)
     return size * (ROOT + (1 - ROOT) * _ease((along - .15) / .95)) if name in 'BCE' else size
 
 
@@ -96,7 +99,7 @@ class Stroke(wires.Wire):
         """The bench reads a curl in stretches; where one ends in the swelling end the light broke on it, so none does."""
         path = super().paths(chart)[0]
         left = np.r_[np.cumsum(np.linalg.norm(np.diff(path.xyz[::-1], axis=0), axis=1))[::-1], 0]
-        starts = [a for a, _ in path.arms if not .3 < left[a] < 1.2]
+        starts = [a for a, _ in path.arms if a == 0 or not .3 < left[a] < 1.2]        # a short wire keeps its one stretch
         ends = [*starts[1:], len(path.xyz) - 1]
         object.__setattr__(path, 'arms', tuple((a, cKDTree(path.xyz[a:e + 1])) for a, e in zip(starts, ends)))
         return [path]
@@ -106,7 +109,7 @@ def curves() -> list[wires.Wire]:
     """One smooth stroke each: place, height and width all run through splines, so no light breaks on a point."""
     out = []
     for name, p in PLAN.items():
-        w, h = (FINE_W, FINE_H) if name == 'G' else (W, H)
+        w, h = (FINE_W, FINE_H) if name in 'GK' else (W, H)
         line = splprep(p.T, s=0.004, k=3)[0]
         p = np.stack(splev(np.linspace(0, 1, 40 * len(p)), line), 1)
         along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
@@ -114,7 +117,7 @@ def curves() -> list[wires.Wire]:
         along = np.linspace(0, along[-1], 60)
         fine = np.linspace(0, along[-1], int(along[-1] / 0.003))
         at = CubicSpline(along, p)(fine)
-        out.append(Stroke(name, at[:, :2], width=gauge(name, fine, w), height=gauge(name, fine, h), lift=at[:, 2],
+        out.append(Stroke(name, at[:, :2], width=gauge(name, fine, w), height=gauge(name, fine, h, .1), lift=at[:, 2],
                               smooth=None, fillet=CREASE))
     return out
 
@@ -167,18 +170,22 @@ def _rounded(a: np.ndarray, b: np.ndarray, c: float) -> np.ndarray:
 
 
 def seat() -> tuple[seats.Setting, m3d.Manifold]:
-    """The setting (for its stone's place) and what is cut for it: the bench's seat with its open light hole, and the lip
-    rounded inside. The round ends at the girdle: 0.03 mm lower it cut a groove there that half the printers refuse."""
+    """The setting (for its stone's place) and what is cut for it: the bench's seat, the lip's inner edge just broken so
+    that the stone fills the opening, and under the seat a light hole that leaves the tube its full wall."""
     frame = seats.frame_at(np.array([0, 0, BORE / 2 - 0.12]), np.array([0, 0, 1.0]))
     setting = seats.collet_setting(STONE, frame, height=TUBE_TOP - BORE / 2 + 0.12, sink=0.0, host_depth=1.0, base_wall=0.52,
                                    lip_wall=RIM)
-    r, a, inner = RIM / 2, np.linspace(0, np.pi / 2, 24), STONE / 2
+    r, a, inner = 0.035, np.linspace(0, np.pi / 2, 12), STONE / 2 + 0.02        # air for the stone on its way in
     arc = np.c_[inner + r - r * np.cos(a), TUBE_TOP - r + r * np.sin(a)]
-    arc = arc[arc[:, 1] > TUBE_TOP - seats.RULES['collet_seat_below_lip'] + .005]
-    flare = np.vstack([[0, arc[0, 1]], arc, [inner + r, TUBE_TOP + 1], [0, TUBE_TOP + 1]])
-    cut = m3d.CrossSection([flare]).revolve(180)
+    girdle = TUBE_TOP - seats.RULES['collet_seat_below_lip'] + 0.005
+    under = TUBE_TOP - seats.RULES['collet_seat_below_lip'] - 0.27 * STONE        # the seat is read down to 0.25 x the stone
+    bench, hole = STONE / 2 - 0.1, TUBE_R - WALL
+    cut = m3d.CrossSection([np.vstack([[0, girdle], [STONE / 2, girdle], [inner, girdle + .02], arc, [inner + r, TUBE_TOP + 1], [0, TUBE_TOP + 1]])]).revolve(180)
+    cut += m3d.CrossSection([[(0, LOW - 1), (hole, LOW - 1), (hole, under - .1), (bench, under), (bench, under + .02),
+                              (0, under + .02)]]).revolve(180)
+    keep = m3d.Manifold.cylinder(9, 5, 5).translate((0, 0, under))
     for c in setting.cutters:
-        cut += c
+        cut += c ^ keep
     return setting, cut
 
 
