@@ -332,6 +332,16 @@ def test_a_seat_cut_with_no_stone_handed_over_is_refused_by_name():
     assert any('1.5' in line and 'no stone' in line for line in faults), faults
 
 
+def test_a_seat_in_thin_wire_claws_is_a_seat_and_one_recorded_too_high_is_not():
+    from bench.part_library import woven
+    metal, _ = woven.claws(6.5, 6)
+    (spec, pose), = metal.metadata['seats']
+    high = pose.copy()
+    high[:, 3] += .1 * pose[:, 2]
+    assert len(gem_fit.bare_seats(metal, [], [(spec, pose)])) == 1
+    assert not gem_fit.bare_seats(metal, [], [(spec, high)])
+
+
 def test_a_record_from_outside_is_checked_at_the_edge():
     metal, _ = _collet(1.5)
     spec, pose = seats.manifold_to_trimesh(metal).metadata['seats'][0]
