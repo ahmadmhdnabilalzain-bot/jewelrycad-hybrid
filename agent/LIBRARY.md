@@ -230,6 +230,8 @@ field = scallop.carve(trace.Flat(z), stones, beads, circle, karat=18, under=-0.7
 metal = seats.apply_settings(metal - field.cut + field.add, [setting]) + field.bed
 ```
 
+`slope=` (a function: the border's inner side): one smooth surface with a ditch, no cuts; better inside a cup (rg173).
+
 ## Woven claws (`woven.claws`)
 
 Claws for a round stone whose bars cross on the way up, closed over the stone, seat cut. Range: stone 3 to 10 mm,

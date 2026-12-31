@@ -35,10 +35,11 @@ from PIL import Image
 
 import seats
 import text_shape
-from bench import checklist, corrections, follow, in_solid, judging, look, reading, side_by_side, sizes, trace, versions, words
+from bench import checklist, closures, corrections, follow, in_solid, judging, look, reading, side_by_side, sizes, trace, versions, words
 from bench.camera import Camera, photo_mask
 from bench.pin_catch import PinBack
 from bench.piece import Piece, own_lighter
+from bench.split import AS_BUILT
 from cad.bracelets import model
 import joints as J
 import preprocess
@@ -82,17 +83,22 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
     solids = {'metal': piece.metal} | {f'{group}_{i}': m for group in NAMED for i, (_, m) in enumerate(getattr(piece, group))}
     if piece.as_set is not None:
         solids['as_set'] = piece.as_set
-    castings = []
-    for i, (name, mesh, *more) in enumerate(piece.castings):
-        added = more[1] if len(more) > 1 else ()
-        solids |= {f'casting_{i}': mesh} | {f'casting_{i}_{j}': m for j, (_, m) in enumerate(added)}
-        castings.append({'name': name, 'times': more[0] if more else 1, 'added': [what for what, _ in added]})
+    castings = piece.castings
+    if castings != AS_BUILT:
+        rows = []
+        for i, (name, mesh, *more) in enumerate(castings):
+            added = more[1] if len(more) > 1 else ()
+            solids |= {f'casting_{i}': mesh} | {f'casting_{i}_{j}': m for j, (_, m) in enumerate(added)}
+            rows.append({'name': name, 'times': more[0] if more else 1, 'added': [what for what, _ in added]})
+        castings = rows
     linked = piece.assembly
     if linked is not None:
         for group in ('parts', 'hardware'):
             solids |= {f'assembly_{group}_{i}': seats.manifold_to_trimesh(m) for i, (_, m) in enumerate(getattr(linked, group))}
         solids |= {f'hinge_{i}_{j}': seats.manifold_to_trimesh(m) for i, h in enumerate(linked.hinges)
                    for j, (_, m) in enumerate(h.pressed)}
+        solids |= {f'closure_{i}_{j}': seats.manifold_to_trimesh(m) for i, c in enumerate(linked.closures)
+                   for j, (_, m) in enumerate(c.pressed)}
     cuts = [c for m in (piece.metal, piece.as_set) if m is not None for c in m.metadata.get('seats', ())]
     if linked is not None:
         cuts += [c for _, m in linked.parts for c in seats.read_seats(m)]
@@ -113,6 +119,7 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
                  'hinges': [{'motion': asdict(h.motion), 'moves': h.moves, 'removed': h.removed,
                              'pressed': [n for n, _ in h.pressed], 'mouth_at': h.mouth_at, 'mouth_mm': h.mouth_mm}
                             for h in linked.hinges],
+                 'closures': [closures.to_plain(c) for c in linked.closures], 'pins': [closures.to_plain(p) for p in linked.pins],
                  'parts': [n for n, _ in linked.parts], 'hardware': [n for n, _ in linked.hardware],
                  'bought': linked.bought, 'notes': linked.notes, 'heads': sorted(linked.heads)}}
     (out / 'piece.json').write_text(json.dumps(facts, default=_plain), encoding='utf-8')
@@ -160,8 +167,10 @@ def _hinge(row: dict, pressed: list) -> model.Hinge:
 
 def _castings(rows, solid):
     """Piece.castings from plain rows: a short name, a whole number of casts and closed meshes, or nothing is read."""
+    if rows == AS_BUILT:
+        return AS_BUILT
     if not isinstance(rows, list) or len(rows) > MAX_CASTINGS:
-        raise ValueError(f'castings: {str(rows)[:80]!r} is not a list of at most {MAX_CASTINGS}')
+        raise ValueError(f'castings: {str(rows)[:80]!r} is not {AS_BUILT!r} or a list of at most {MAX_CASTINGS}')
 
     def closed(key):
         try:
@@ -212,13 +221,17 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
             bodies = {g: [(n, solid(f'assembly_{g}_{i}')) for i, n in enumerate(linked.pop(g))] for g in ('parts', 'hardware')}
             hinges = [_hinge(row, [seats.trimesh_to_manifold(solid(f'hinge_{i}_{j}')) for j in range(len(row['pressed']))])
                       for i, row in enumerate(linked.pop('hinges'))]
+            declared = [closures.closure_from(row, [seats.trimesh_to_manifold(solid(f'closure_{i}_{j}'))
+                                                    for j in range(len(row['pressed']))])
+                        for i, row in enumerate(linked.pop('closures'))]
+            linked['pins'] = [closures.pin_from(row) for row in linked['pins']]
             metal = trimesh.util.concatenate([m for _, m in bodies['parts']])        # what is checked is what is cast
             linked |= {'bought': [{str(k)[:80]: v if isinstance(v, (int, float)) else str(v)[:500] for k, v in row.items()}
                                   for row in linked['bought']],
                        'notes': [str(n)[:500] for n in linked['notes']], 'heads': {str(h)[:80] for h in linked['heads']}}
             linked = model.Piece(**linked | {'links': [tuple(x) for x in linked['links']],
                                              'joints': [(str(a), str(b), tuple(map(float, c))) for a, b, c in linked['joints']],
-                                             'hinges': hinges,
+                                             'hinges': hinges, 'closures': declared,
                                              'castings': tuple(tuple(map(str, c)) for c in linked['castings'])},
                                  **{g: [(n, seats.trimesh_to_manifold(m)) for n, m in b] for g, b in bodies.items()})
     metal.metadata['seats'] = seats.seats_from_data(facts['seats'])      # a list, empty when the build cut none
@@ -234,7 +247,8 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
                  [final_check.ReadStones(**s) for s in facts['photo_stones']], assembly=linked or None,
                  poses=tuple(np.array(p, float) for p in facts['poses']),
                  built=tuple((str(n), int(c)) for n, c in facts['built']), as_set=as_set,
-                 words=_words(facts['words']), castings=castings, remarks=tuple(str(r)[:500] for r in facts['remarks']), shut_mm=shut, **named)
+                 words=_words(facts['words']), castings=castings, remarks=(wrote := tuple(str(r)[:500] for r in facts['remarks'])), builder_remarks=wrote,
+                 shut_mm=shut, **named)
 
 
 def _camera(facts: dict, photo_size: tuple[int, int]) -> Camera:

@@ -181,6 +181,21 @@ def test_a_spec_sheet_that_says_other_figures_than_the_file_is_refused():
             assert any(line.startswith('sheet: ') and what in line for line in lines), (what, lines)
 
 
+def test_a_long_material_and_size_are_found_on_the_sheet_and_a_missing_row_is_not():
+    """A row that wraps in its cell was told as not on the sheet (N7's and r7's sign-offs)."""
+    band = trimesh.creation.annulus(8.675, 10.4, 3.0, sections=128)
+    order = checklist.Order('ring', inner_diameter_mm=17.35, design='sheet')
+    long = export.Stone('pear', (10.46, 8.07), (0, 0, 10.4), setting='prong', material='chrysoberyl_cz')
+    longer = export.Stone('wedge', (3.83, 3.79), (0, 0, -10.4), setting='bezel', material='synthetic_alexandrite_cz')
+    meta = {'design': 'sheet', 'metal': order.metal, 'inner_diameter_mm': 17.35}
+    with tempfile.TemporaryDirectory() as d:
+        pdf = export.spec_sheet(meta, band, [long, longer], Path(d) / 'a.pdf', previews=[], report=export.metal_report(band, meta))
+        assert checklist.sheet_problems(pdf, band, [long, longer], order) == []
+        pdf = export.spec_sheet(meta, band, [long], Path(d) / 'b.pdf', previews=[], report=export.metal_report(band, meta))
+        said = checklist.sheet_problems(pdf, band, [long, longer], order)
+        assert any('stone row "wedge' in s for s in said) and not any('stone row "pear' in s for s in said), said
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
