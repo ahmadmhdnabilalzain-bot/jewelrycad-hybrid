@@ -19,8 +19,12 @@ def gather(F, near=NEAR, alike=ALIKE, rounds=ROUNDS, most=MOST, k=48, moves=50):
         q = p+out*up[:, None]; t = q[j2]-q[:, None]; m = n[j2]; along = (m*out[:, None]).sum(2); want = ((t*m).sum(2)*np.sign(along)*w2).sum(1); up = np.clip(up+.6*want-.01*up, -most, most)
     for _ in range(2): up = .4*up+.6*(up[j2]*w2).sum(1)      # the last jitter from point to point
     return p, up
+def brows(F):
+    """Where a brow's sharp foot comes down beside the saddle: it came out as a row of beads."""
+    from places import C; from see import cast; q = [(1925,1130),(1948,1185),(1960,1240),(1972,1295),(2216,1100),(2204,1160),(2206,1225),(2222,1290)]
+    return np.array([np.nanmean(cast(F, C['F'], (x-1, y-1, x+1, y+1), 1)[1].reshape(-1, 3), 0) for x, y in q])
 def moves(F):
     from places import lines, C; from lines import S; from detail import locks_ways
     p, up = gather(F); L = lines(list(S)); thin = [(q[1], r) for n, q in L.items() for r in [dict(ring=.45, lip=.45, jaw=.4, ear=.5, rim=.7, cere=.3).get(n.split()[0])] if r]; w = np.ones(len(p), np.float32)
-    for q, r in [*thin, (locks_ways(F), .55), (np.array([[4.8, -.3, -.7]]), 2.3)]: q = q[np.isfinite(q[:, 0])]; w = np.minimum(w, np.clip((cKDTree(q).query(p)[0]-r)/.4, 0, 1))
+    for q, r in [*thin, (locks_ways(F), .55), (np.array([[4.8, -.3, -.7]]), 2.3), (brows(F), .4)]: q = q[np.isfinite(q[:, 0])]; w = np.minimum(w, np.clip((cKDTree(q).query(p)[0]-r)/.4, 0, 1))
     print('edges: %d places; moved, mm: middle %.3f, 95 %% %.3f, most %.3f; %d %% of the skin left as it is' % (len(p), np.median(np.abs(up*w)), np.percentile(np.abs(up*w), 95), np.abs(up*w).max(), 100*(w == 0).mean()), flush=True); return np.c_[p, up*w].astype(np.float32)
