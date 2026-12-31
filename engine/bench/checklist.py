@@ -555,7 +555,26 @@ def kind_remarks(order: Order) -> list[str]:
         said.append(f'{name}: no sourced size range, the ordered size is taken as it is')
     elif mm is not None and not seen[0] <= mm <= seen[1]:
         said.append(f'{name}: {mm:.0f} mm ordered, museum pieces measure {seen[0]:.0f} to {seen[1]:.0f}: measure the head')
+    if name == 'comb':
+        said.append('comb: teeth are better bought or hard sheet, soldered on; where cast and the photo leaves the size '
+                    f'open, about 1.5 mm at the root to {COMB_TOOTH_MM} mm near a rounded tip (our choice; {COMB_TOOTH_MM} '
+                    'mm is the free-wire floor, knowledge wax_printed_minimums, grade C)')
     return said
+
+
+# a comb's tooth is a long free wire: the floor of knowledge/decisions/casting.yaml wax_printed_minimums (grade C)
+COMB_TOOTH_MM = 1.0
+
+
+def tooth_remarks(order: Order, table: dict) -> list[str]:
+    """A comb's thinnest place under the free-wire floor, told on the sheet and not refused: the measure does not know a
+    tooth from another part, and castability's own floor still refuses. table: machines.table of the written file."""
+    measures = table['measures'] if order.piece_type == 'head_ornament.comb' else None
+    found = [measures[q]['mm'] for q in ('wall', 'wire') if measures.get(q)] if measures else []
+    if not found or min(found) >= COMB_TOOTH_MM:
+        return []
+    return [f'comb: thinnest place {min(found):.2f} mm, under the {COMB_TOOTH_MM} mm free-wire floor (knowledge '
+            'wax_printed_minimums, grade C): if it is a tooth, it may bend; ask before casting it this fine']
 
 
 def casting_failures(cast: dict) -> list[str]:
@@ -621,6 +640,11 @@ def _no_solid(metal: trimesh.Trimesh, order: Order, out_dir: Path, remarks, why:
 def kept_tapers(out_dir: Path, metal: trimesh.Trimesh) -> list:
     kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
     return kept('tapers', (metal,), lambda: castability.thin_tapers(metal.triangles))
+
+
+def late_lines(order: Order, table: dict) -> list[str]:
+    """The sheet's lines that are read on the written file."""
+    return [machines.said(table), *tooth_remarks(order, table)]
 
 
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
@@ -710,7 +734,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         return cast, field, kept('machines', (sent, order), lambda: machines.table(sent, order, field))
 
     files, grams, gate = kept('files', given,
-                              lambda: _delivered(*given, late=lambda stl: [machines.said(measured(trimesh.load(stl))[2])]),
+                              lambda: _delivered(*given, late=lambda stl: late_lines(order, measured(trimesh.load(stl))[2])),
                               wrote=lambda r: [v for v in r[0].values() if isinstance(v, (str, Path)) and Path(v).is_file()])
     # everything below is judged on the file the caster gets; the built mesh only warned the spec sheet (soft gold)
     sent = trimesh.load(files['stl'])                                 # read once, shared

@@ -1,7 +1,7 @@
 """The way from the order to the hand-over, kinds three: head ornaments (test_kinds_way_in.py holds the harness).
 
-A tikka goes through. A comb is refused with the faults a head piece has: a tooth too thin to cast, and a piece delivered
-wider than ordered. The sound comb's way is test_kinds_way_in_e.py.
+A tikka goes through. A comb with a tooth too thin to cast is refused. A comb delivered wider than
+ordered: test_kinds_way_in_h.py; the sound comb: test_kinds_way_in_e.py.
 
     cd engine && PYTHONPATH=$PWD ../.venv/bin/python -P test_kinds_way_in_c.py [name ..]
 """
@@ -41,12 +41,6 @@ def test_tikka():
 def test_comb_tooth_too_thin():
     # 0.15 mm, under castability's 0.18 floor. No sourced floor of its own for a tooth: one of 0.33 mm is accepted
     refused({'piece_type': 'comb'}, size(ACROSS_MM), comb(0.9), 'head_ornament.comb', 'casting', thick=1.5)
-
-
-def test_comb_wider_than_ordered():
-    wider = "    wide = made.metal.copy()\n    wide.apply_scale((1.15, 1.0, 1.0))\n    made = replace(made, metal=wide, element_metal=(('shank.plain', wide),))"
-    refused({'piece_type': 'comb'}, size(ACROSS_MM), comb(10.0), 'head_ornament.comb', 'head_ornament.size', thick=1.5,
-            extra=wider)
 
 
 if __name__ == '__main__':

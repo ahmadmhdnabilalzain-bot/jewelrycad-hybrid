@@ -111,6 +111,29 @@ def test_the_command_line_says_not_made_yet_too():
         raise AssertionError('watch was taken')
 
 
+def test_a_thin_comb_tooth_is_said_on_the_sheet_and_not_refused():
+    comb = checklist.Order('head_ornament', piece_type='head_ornament.comb', length_mm=100.0)
+    assert any('1.0 mm' in r and 'wax_printed_minimums' in r for r in checklist.kind_remarks(comb))
+    thin = {'measures': {'wall': {'mm': 0.33, 'at': [1, 2, 0]}, 'wire': None}}
+    said = checklist.tooth_remarks(comb, thin)
+    assert len(said) == 1 and '0.33 mm' in said[0] and 'grade C' in said[0], said
+    assert not checklist.tooth_remarks(comb, {'measures': {'wall': {'mm': 1.2, 'at': [0, 0, 0]}, 'wire': None}})
+    assert not checklist.tooth_remarks(comb, {'measures': None})
+    assert not checklist.tooth_remarks(checklist.Order('ring', inner_diameter_mm=17.0), thin)
+
+
+def test_a_cast_tooth_at_the_floor_bends_and_stays_bent_under_about_two_newtons():
+    """A plain cantilever: a 33 mm tooth, 1.5 mm plate, bent across the floor width. As-cast 0.2 % proof 250 MPa (one
+    18k yellow casting alloy, Legor C182N1, Shapeways' material sheet); stiffness 79 GPa is pure gold's, a stand-in.
+    No source gives the push a comb tooth must bear, so nothing here says the tooth is stiff enough."""
+    long, plate, wide, proof, stiff = 33.0, 1.5, checklist.COMB_TOOTH_MM, 250.0, 79_000.0
+    push = proof * plate * wide ** 2 / (6 * long)                      # N at the tip when the root yields
+    bent = push * long ** 3 / (3 * stiff * plate * wide ** 3 / 12)     # mm the tip has moved by then
+    assert 1.8 < push < 2.0 and 2.2 < bent < 2.4, (push, bent)
+    rooted = proof * plate * 1.5 ** 2 / (6 * long)     # 1.5 mm at the root, where a tapered tooth still yields first
+    assert rooted > 2 * push, (rooted, push)
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
