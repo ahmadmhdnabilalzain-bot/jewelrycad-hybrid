@@ -28,7 +28,7 @@ import factory_notes
 import final_check
 import seats
 import weight
-from bench import check_cache, claws, facets, finish, gem_fit, joint, machines, nicks, setter, standard, stone_gap, stone_plan, swivel
+from bench import check_cache, claws, facets, finish, gem_fit, hinge, joint, machines, nicks, setter, standard, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import detail
@@ -105,7 +105,7 @@ def _groups(assembly) -> int:
     return len(set(group.values()))
 
 
-def assembly_failures(order: Order, assembly) -> list[str]:
+def assembly_failures(order: Order, assembly, said: list | None = None) -> list[str]:
     """CHECKLIST "Worn": separate castings and a bracelet's links move freely and cannot come apart. An order is one
     thing, or two earrings; a swivel ring's pins are bench.swivel's to check; a single-body bangle has no links."""
     pair = order.kind in ('earrings', 'cufflinks')
@@ -122,7 +122,21 @@ def assembly_failures(order: Order, assembly) -> list[str]:
         failures = bracelet_check.assembly_failures(assembly)
     if len(assembly.parts) != order.bodies:
         failures.append(f'links: the order says {order.bodies} castings, the assembly has {len(assembly.parts)}')
-    return [f'assembly: {f}' for f in failures]
+    turned, how = hinge_failures(assembly)
+    if said is not None:
+        said += how
+    return [f'assembly: {f}' for f in failures] + turned
+
+
+def hinge_failures(assembly) -> tuple[list[str], list[str]]:
+    """Every declared hinge turned (bench.hinge); a hinged bangle that declares none was not turned and is not signed."""
+    if assembly is None:
+        return [], []
+    if not assembly.hinges:
+        said = ['hinge: a hinged piece declares no hinge (model.Piece.hinges): it was not turned']
+        return (said, []) if assembly.kind == 'bangle_hinged' else ([], [])
+    found = [hinge.check(assembly, h) for h in assembly.hinges]
+    return [f for failing, _ in found for f in failing], [n for _, notes in found for n in notes]
 
 
 def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kind: str, karat: int, analysed=None) -> dict:
@@ -547,7 +561,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += crowded
     faults, still_open = gem_fit.check(metal, stones, as_set)
     failing += [f'stones: {line}' for line in (*faults, *still_open)]
-    joint_notes, before_solder = [], []                            # can a setter get in, on the last mesh
+    joint_notes, before_solder, turned = [], [], []                # can a setter get in, on the last mesh
     if order.joint:
         # each part is its own casting: written, judged alone, and the stones set before it goes on read without it
         unsound, joint_notes = joint.check(sent, parts, order.joint)
@@ -573,7 +587,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         shut, before_solder = setter.problems(sent, stones, as_set, places)
         failing += [f'setter: {line}' for line in shut]
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
-    failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
+    failing += assembly_failures(order, assembly, turned) + finish.fill_problems(metal, fills, findings)
     failing += sheet_problems(files['pdf'], sent, stones, order)
     # seal is named only for a seal order: a bench.words that cannot read one raises, rather than read it as plain text
     failing += lettered.problems(sent, words, order.ordered_text, **({'seal': True} if order.seal else {}))
@@ -585,6 +599,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     if order.kind == 'brooch':
         failing += brooch_failures(sent, order.pin, findings, grams, karat)
     holes = holes or {'problems': [], 'notes': ['holes through the outside were not checked against a photo']}
+    remarks = (*remarks, *holes.get('remarks', ()))
     failing += [f'holes: {problem}' for problem in holes['problems']]
     if holes.get('unchecked'):      # a photo was given and could not be compared
         failing.append(f"holes: not measured: {holes['unchecked']}")
@@ -595,7 +610,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
-    notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes
+    notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes + turned
     notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else [])
     if elements:
         notes += standard.sign_off_lines(metal, elements)
