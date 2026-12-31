@@ -247,7 +247,8 @@ def test_a_clasp_without_an_answer_is_refused():
 def test_until_the_table_is_seen_an_undeclared_clasp_is_a_remark():
     bad, said = both([('box', box_half()), ('tongue', tongue())])
     assert not bad, bad
-    assert any('no answer' in line for line in said), said
+    asked = [line for line in said if 'no answer' in line]
+    assert asked and all(word in asked[0] for word in ('model.Piece.closures', 'Closure(', 'path=', 'Spring(', 'state=', 'Pin(')), said
 
 
 def test_the_box_clasp_that_works_passes():
@@ -358,15 +359,22 @@ def stud(wall_top: float):
     plate = box((-6, 6), (-6, 6), (-2, 0)) + box((1.5, 2.2), (-6, 6), (-.1, wall_top))
     post = m3d.Manifold.cylinder(11.0, .45, .45, 48).translate([0, 0, -1.5])
     order = checklist.Order('earrings', '18k')
-    return C.check(seats.manifold_to_trimesh(plate), order, None, [('ear post', seats.manifold_to_trimesh(post))])[0]
+    return C.check(seats.manifold_to_trimesh(plate), order, None, [('ear post', seats.manifold_to_trimesh(post))])
 
 
 def test_the_lobe_is_counted_from_where_the_post_leaves_the_metal():
-    assert not stud(1.5), stud(1.5)           # the back sits 2 past the face, over the low rim
+    bad, said = stud(1.5)                     # the back sits 2 past the face, over the low rim
+    assert not bad and not any('lobe' in line for line in said), (bad, said)
 
 
-def test_a_wall_beside_a_post_stops_its_back():
-    refused(stud(6.0), 'ear post', 'back cannot be put on')
+def test_a_wall_beside_a_post_says_how_thick_the_lobe_has_to_be():
+    bad, said = stud(3.0)                     # no source for a lobe's thickness: the room measured, not a refusal
+    assert not bad, bad
+    assert any('the back goes on when the lobe is over 3.0 mm' in line for line in said), said
+
+
+def test_a_wall_as_long_as_the_post_stops_its_back():
+    refused(stud(12.0)[0], 'ear post', 'back cannot be put on')
 
 
 def test_a_hoop_post_that_ends_in_a_catch_is_a_closure_not_a_stud():
@@ -416,6 +424,11 @@ def test_a_casting_is_not_cold_worked():
     assert not working(state='cold worked', cast=False)[0], working(state='cold worked', cast=False)[0]
 
 
+def test_a_laser_weld_after_hardening_is_allowed():
+    bad, _ = working(steps=('solder', 'harden', 'laser', 'polish'))
+    assert not bad, bad
+
+
 def test_over_a_quarter_per_cent_is_said_as_wear_and_passes():
     bad, said = working(press=.52)                       # about 0.31 %
     assert not bad, bad
@@ -425,7 +438,7 @@ def test_over_a_quarter_per_cent_is_said_as_wear_and_passes():
 def test_the_sheet_says_the_state_and_the_workshop_step():
     asm = model.Piece('tennis', [], 60.0, 60.0, closures=[clasp(.42)])
     lines = C.sheet(checklist.Order('bracelet', '18k'), asm)
-    assert any('hardened' in line and 'after the last soldering' in line for line in lines), lines
+    assert any('hardened' in line and 'after the last soldering' in line and 'laser' in line for line in lines), lines
 
 
 def test_the_sheet_says_to_try_a_bought_tie_clip():

@@ -29,7 +29,7 @@ Limits:
     finger            our judgement, no source: a nail's edge 1.2 across reaches what is pressed
     thread play       our judgement, no source: 0.015 mm a side at least (cad.earring_hoop's seat has 0.02)
     ear back          knowledge/decisions earring: a friction back about 5 mm across; 2 mm of post left to the lobe
-                      (our judgement, no source)
+                      (our judgement, no source: more room needed is said, not refused)
 """
 from __future__ import annotations
 
@@ -60,6 +60,9 @@ THREAD_PLAY = 0.015
 NUT_MM, LOBE_LEFT = 5.0, 2.0
 STEP = 0.15                 # mm along a slide, under the thinnest wall of any joint
 DEG = 3.0
+HOW = ('declare it: model.Piece.closures=[bench.closures.Closure(name, moves=(part,), path=(joints.base.Motion(...),), '
+       "holds='undercut', catch=((x, y, z), (x, y, z)), spring=Spring(body, bend=(x, y, z), state='hardened', "
+       "steps=('solder', 'harden', 'polish'), size=(length, thick)))], pins=[Pin(name, way=(x, y, z))]")
 TIE_NOTE = 'tie bar: bought clip, fit not measured: try it before setting stones'
 NEEDS = re.compile(r'clasp|tongue|latch|lever|omega|catch|toggle|locket|\blid\b|safety|swivel')
 
@@ -424,7 +427,8 @@ def sheet(order, assembly=None) -> list[str]:
         state = c.spring.state or 'cast'
         how = {'cast': 'left as cast: do not bend it to fit',
                'cold worked': 'of cold worked sheet or wire: do not anneal it, keep heat off it',
-               'hardened': 'cast, then age hardened after the last soldering and before polishing; no heat afterwards'}
+               'hardened': 'cast, then age hardened after the last soldering and before polishing; no heat afterwards '
+                           '(a laser weld far from the spring is allowed)'}
         lines.append(f'{c.name}: the spring is delivered {state}: {how.get(state, state)}')
     if order.kind == 'tie_bar' and not getattr(assembly, 'closures', ()):
         lines.append(TIE_NOTE)
@@ -677,16 +681,26 @@ def _post_failures(name: str, post: m3d.Manifold, metal: m3d.Manifold, rest: m3d
         return [f'{name}: it is joined to nothing: the nearer end is {min(near):.1f} mm from the metal'], []
     if max(near) <= 1.0:                    # both ends held: a hoop's post across its gap, no stud
         return [f'{name}: no answer to what keeps it shut, how it opens and whether what gives stays elastic (a post held '
-                'at both ends, as in a hinged hoop): declare it (model.Piece.closures) so that the metal can be measured'], []
+                f'at both ends, as in a hinged hoop): {HOW}'], []
     long = float(np.linalg.norm(tip - root))
     crossed = _faces_along(mesh, root - out * 1e-3, out)          # an odd count: the root is sunk in the casting
     sunk = float(crossed[0]) if len(crossed) % 2 and crossed[0] < long else 0.0
     side = _unit(np.cross(out, [1.0, 0, 0] if abs(out[0]) < 0.9 else [0, 1.0, 0]))
-    sweep = m3d.Manifold.cylinder(max(long - sunk - LOBE_LEFT, 1.0) + 3.0, NUT_MM / 2, NUT_MM / 2, 48).transform(
-        np.column_stack([side, np.cross(out, side), out, root + out * (sunk + LOBE_LEFT)]))
-    if (met := _meet(sweep, rest)) > TOUCH_MM3:
-        return [f'{name}: its back cannot be put on: metal stands within {NUT_MM / 2} mm of the post ({met:.3f} mm3)'], []
-    notes = [f'{name}: the back goes on from the free end with nothing in its way']
+    turn = np.column_stack([side, np.cross(out, side), out])
+
+    def in_the_way(lobe):                 # the back, from the lobe's far face to past the tip
+        sweep = m3d.Manifold.cylinder(max(long - sunk - lobe, 1.0) + 3.0, NUT_MM / 2, NUT_MM / 2, 48)
+        return _meet(sweep.transform(np.column_stack([turn, root + out * (sunk + lobe)])), rest)
+
+    if (met := in_the_way(LOBE_LEFT)) <= TOUCH_MM3:
+        notes = [f'{name}: the back goes on from the free end with nothing in its way']
+    else:                                 # no source for a lobe's thickness: how much room there is, if there is any
+        room = next((round(float(v), 1) for v in np.arange(LOBE_LEFT, long - sunk - 1.0 + 1e-6, 0.1)
+                     if in_the_way(v) <= TOUCH_MM3), None)
+        if room is None:
+            return [f'{name}: its back cannot be put on: metal stands within {NUT_MM / 2} mm of the post all along it '
+                    f'({met:.3f} mm3)'], []
+        notes = [f'{name}: the back goes on when the lobe is over {room:.1f} mm; say so to the customer, or lengthen the post']
     if threaded:
         hands = {thread_hand(post, root, out, p / 100) for p in range(20, 51, 5)} - {None}
         if not hands:
@@ -725,7 +739,7 @@ def check(metal, order, assembly=None, findings=(), castings=()) -> tuple[list[s
     if opens and not declared:
         what = ', '.join(needs) or ('a hinged bangle' if hinged else f'a {order.kind}')
         asked.append(f'clasp: no answer to what keeps it shut, how it opens, how it goes together and whether its spring '
-                     f'holds ({what}): declare it (model.Piece.closures) so that the metal can be measured')
+                     f'holds ({what}): {HOW}')
     if order.kind == 'tie_bar' and not declared:
         notes.append(TIE_NOTE)
     if bought_clasp:
@@ -756,6 +770,7 @@ def check(metal, order, assembly=None, findings=(), castings=()) -> tuple[list[s
         failing += bad
         notes += said
     failing += _loop_failures(assembly, castings)
+    asked = [line if 'declare it:' in line else f'{line}; {HOW}' for line in asked]
     if REFUSE_UNDECLARED:
         failing += asked
     else:
