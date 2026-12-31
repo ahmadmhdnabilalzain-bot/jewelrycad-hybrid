@@ -572,9 +572,11 @@ def _no_solid(metal: trimesh.Trimesh, order: Order, out_dir: Path, remarks, why:
     return rep
 
 
-def kept_tapers(out_dir: Path, metal: trimesh.Trimesh) -> list:
-    kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
-    return kept('tapers', (metal,), lambda: castability.thin_tapers(metal.triangles))
+def taper_lines(cast: dict) -> list[str]:
+    """The three thinnest tapering edges of castability.analyse's report, as the sheet says them."""
+    return ['thin taper: may not fill, or breaks off as the wax is handled; check this spot on the wax '
+            f"({t['mm']:.2f} mm, {t['deg']:.0f} degrees, {t['long']:.2f} mm long at {[round(v, 2) for v in t['at']]})"
+            for t in (cast.get('thin_tapers') or ())[:3]]
 
 
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
@@ -624,10 +626,6 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                              'them on the metal at 1000 px or more before casting')
     if order.seal:
         remarks = (*remarks, *lettered.remarks(words))        # the factory is told the face is mirrored
-    for t in kept_tapers(out_dir, metal)[:3]:       # read on the built mesh: the sheet is written before the file is read
-        remarks = (*remarks, 'thin taper: may not fill, or breaks off as the wax is handled; check this spot on the wax '
-                             f"({t['mm']:.2f} mm, {t['deg']:.0f} degrees, {t['long']:.2f} mm long at "
-                             f"{[round(float(v), 2) for v in t['at']]})")
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
     print(seen_by)
     # the early check, on the built mesh: the written file is judged below
@@ -662,12 +660,18 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                            lambda: castability.analyse(sent.triangles, kind=order.kind, karat=karat, scale=1.0))   # mm
         return cast, field, kept('machines', (sent, order), lambda: machines.table(sent, order, field))
 
+    def late(stl) -> list[str]:
+        """What the sheet says that only the written file can tell."""
+        cast, _, made = measured(trimesh.load(stl))
+        return [machines.said(made), *taper_lines(cast)]
+
     files, grams, gate = kept('files', given,
-                              lambda: _delivered(*given, late=lambda stl: [machines.said(measured(trimesh.load(stl))[2])]),
+                              lambda: _delivered(*given, late=late),
                               wrote=lambda r: [v for v in r[0].values() if isinstance(v, (str, Path)) and Path(v).is_file()])
     # everything below is judged on the file the caster gets; the built mesh only warned the spec sheet (soft gold)
     sent = trimesh.load(files['stl'])                                 # read once, shared
     cast, field, made_by = measured(sent)
+    remarks = (*remarks, *taper_lines(cast))
     qual = kept('quality', (sent, as_set, stones, order.kind, karat),
                 lambda: _quality(sent, as_set, stones, order.kind, karat, cast))
     differs = built_differs(metal, sent, order, made_by, early or analyse)

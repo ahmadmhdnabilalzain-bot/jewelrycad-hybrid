@@ -1278,21 +1278,27 @@ def _even_walls(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2, t=None):
 
 def _facing_walls(bodies, F, limit, min_area):
     """[(samples of F, mm)]: `_face_patches` whose two faces are within WALL_SLOPE of parallel: a wall."""
-    return [(p['idx'], p['mm']) for p in _face_patches(bodies, F, limit, min_area, 0.0, np.degrees(np.arctan(WALL_SLOPE)))]
+    return [(p['idx'], p['mm']) for p in _face_patches(bodies, F, limit, min_area, [(0.0, _wall_deg())])[0]]
 
 
-def _face_patches(bodies, F, limit, min_area, from_deg, to_deg):
-    """Patches under `limit` whose face and the face behind meet at from_deg to to_deg (to_deg at most 25: `through`),
-    read off the two faces themselves: {idx: the samples of F there, at, mm: typical thickness, deg: typical angle,
-    long: longest extent}. The area is measured on samples of its own, WALL_SPACING apart wherever F saw something thin:
-    F's are too far apart on a large piece, and the same solid was refused or passed as they happened to fall."""
+def _wall_deg():
+    return float(np.degrees(np.arctan(WALL_SLOPE)))
+
+
+def _face_patches(bodies, F, limit, min_area, bands):
+    """For each (from_deg, to_deg) of `bands`, the patches under `limit` whose face and the face behind meet at that
+    angle (25 degrees at most: `through`), read off the two faces themselves: {idx: the samples of F there, at, mm:
+    typical thickness, deg: typical angle, long: longest extent}. The area is measured on samples of its own,
+    WALL_SPACING apart wherever F saw something thin: F's are too far apart on a large piece, and the same solid was
+    refused or passed as they happened to fall. Sampled and measured once, whatever the number of bands."""
     import trimesh
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     from scipy.spatial import cKDTree
+    nothing = [[] for _ in bands]
     near = np.flatnonzero(through(bodies, F, limit + 0.05) < limit + 0.05)
     if not len(near):
-        return []
+        return nothing
     parts, total = [], 0.0
     for b, body in enumerate(bodies):
         mine = near[F['L'][near] == b]
@@ -1306,7 +1312,7 @@ def _face_patches(bodies, F, limit, min_area, from_deg, to_deg):
         parts.append((b, part))
         total += float(part.area)
     if not parts:
-        return []
+        return nothing
     each = max(WALL_SPACING ** 2, total / 600_000)
     P, N, L = [], [], []
     for b, part in parts:
@@ -1318,48 +1324,55 @@ def _face_patches(bodies, F, limit, min_area, from_deg, to_deg):
     facing = np.zeros(len(P))
     t = through(bodies, {'P': P, 'N': N, 'L': L}, limit + 0.05, facing=facing)
     angle = np.degrees(np.arccos(np.clip(-facing, -1.0, 1.0)))
-    sel = np.flatnonzero((t < limit) & (t >= SEAM_MM) & (angle >= from_deg) & (angle <= to_deg))
-    if not len(sel):
-        return []
-    pairs = cKDTree(P[sel]).query_pairs(2.5 * np.sqrt(each), output_type='ndarray')
-    i, j = sel[pairs[:, 0]], sel[pairs[:, 1]]
-    pairs = pairs[(L[i] == L[j]) & (np.einsum('ij,ij->i', N[i], N[j]) > 0.7)]       # one face, not across the wall
-    joined = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(sel), len(sel)))
-    _, label = connected_components(joined, directed=False)
-    area = np.bincount(label) * total / len(P)
-    out = []
-    for c in np.flatnonzero(area >= min_area):
-        patch = sel[label == c]
-        u = P[patch] - P[patch].mean(0)
-        along = np.linalg.svd(u, full_matrices=False)[2][0]
-        out.append({'idx': np.unique(F['tree'].query(P[patch], workers=-1)[1]), 'at': P[patch].mean(0),
-                    'mm': float(np.median(t[patch])), 'deg': float(np.median(angle[patch])), 'long': float(np.ptp(u @ along))})
-    return out
+    found = []
+    for from_deg, to_deg in bands:
+        found.append([])
+        sel = np.flatnonzero((t < limit) & (t >= SEAM_MM) & (angle >= from_deg) & (angle <= to_deg))
+        if not len(sel):
+            continue
+        pairs = cKDTree(P[sel]).query_pairs(2.5 * np.sqrt(each), output_type='ndarray')
+        i, j = sel[pairs[:, 0]], sel[pairs[:, 1]]
+        pairs = pairs[(L[i] == L[j]) & (np.einsum('ij,ij->i', N[i], N[j]) > 0.7)]   # one face, not across the wall
+        joined = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(sel), len(sel)))
+        _, label = connected_components(joined, directed=False)
+        area = np.bincount(label) * total / len(P)
+        for c in np.flatnonzero(area >= min_area):
+            patch = sel[label == c]
+            u = P[patch] - P[patch].mean(0)
+            along = np.linalg.svd(u, full_matrices=False)[2][0]
+            found[-1].append({'idx': np.unique(F['tree'].query(P[patch], workers=-1)[1]), 'at': P[patch].mean(0),
+                              'mm': float(np.median(t[patch])), 'deg': float(np.median(angle[patch])),
+                              'long': float(np.ptp(u @ along))})
+    return found
 
 
 def thin_walls(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2):
-    """[(samples of F, mm)]: places where the metal is a wall under `limit` over at least `min_area`. Two readings, and
-    either refuses: the thickness holding still over F's own samples (`_even_walls`: reaches blades that taper up to
-    about 15 degrees, but hangs on where the samples fell), and the two faces themselves on samples of their own
-    (`_facing_walls`: a true wall is found however the solid was meshed or sampled)."""
-    found = _even_walls(bodies, F, limit, min_area)
-    seen = set(np.concatenate([sel for sel, _ in found]).tolist()) if found else set()
-    return found + [(sel, mm) for sel, mm in _facing_walls(bodies, F, limit, min_area) if seen.isdisjoint(sel.tolist())]
+    """[(samples of F, mm)]: places where the metal is a wall under `limit` over at least `min_area`."""
+    return walls_and_tapers(bodies, F, limit, min_area)[0]
+
+
+def walls_and_tapers(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2):
+    """(walls, tapers), read in one pass over one field.
+    walls: [(samples of F, mm)]. Two readings, and either refuses: the thickness holding still over F's own samples
+    (`_even_walls`: reaches blades that taper up to about 15 degrees, but hangs on where the samples fell), and the two
+    faces themselves on samples of their own (`_face_patches`: a true wall is found however the solid was meshed).
+    tapers: [{at, mm, deg, long}], thinnest first: edges tapering between a wall's angle and TAPER_DEG that run under
+    `limit` for more than TAPER_LONG_MM and are no wall. Told, never refused. `limit` for a taper and TAPER_DEG are our
+    judgement, no source (knowledge/open_questions.yaml: the thinnest tapered edge that fills)."""
+    walls = _even_walls(bodies, F, limit, min_area)
+    seen = set(np.concatenate([sel for sel, _ in walls]).tolist()) if walls else set()
+    flat, sloped = _face_patches(bodies, F, limit, min_area, [(0.0, _wall_deg()), (_wall_deg(), TAPER_DEG)])
+    walls = walls + [(p['idx'], p['mm']) for p in flat if seen.isdisjoint(p['idx'].tolist())]
+    refused = set(np.concatenate([sel for sel, _ in walls]).tolist()) if walls else set()
+    tapers = [{'at': [round(float(v), 3) for v in p['at']], 'mm': p['mm'], 'deg': p['deg'], 'long': p['long']}
+              for p in sloped if p['long'] > TAPER_LONG_MM and refused.isdisjoint(p['idx'].tolist())]
+    return walls, sorted(tapers, key=lambda p: p['mm'])
 
 
 def thin_tapers(tris):
-    """[{at, mm, deg, long}], thinnest first: edges tapering between a wall's angle and TAPER_DEG that run under
-    THIN_WALL_MM for more than TAPER_LONG_MM. Told, never refused. THIN_WALL_MM for a taper and TAPER_DEG are our
-    judgement, no source (knowledge/open_questions.yaml: the thinnest tapered edge that fills)."""
+    """`walls_and_tapers`' tapers of bare triangles. A sign-off takes them from `analyse`'s report instead."""
     prep, bodies, _ = _read_solid(np.asarray(tris), 1.0, None, False, False)
-    if not prep['ok']:
-        return []
-    F = thickness_field(bodies)
-    walls = thin_walls(bodies, F)
-    refused = set(np.concatenate([sel for sel, _ in walls]).tolist()) if walls else set()
-    found = _face_patches(bodies, F, THIN_WALL_MM, THIN_WALL_MM2, np.degrees(np.arctan(WALL_SLOPE)), TAPER_DEG)
-    return sorted(({k: p[k] for k in ('at', 'mm', 'deg', 'long')} for p in found
-                   if p['long'] > TAPER_LONG_MM and refused.isdisjoint(p['idx'].tolist())), key=lambda p: p['mm'])
+    return walls_and_tapers(bodies, thickness_field(bodies))[1] if prep['ok'] else []
 
 
 def check_thickness(F, g, cls, prongs, shank, walls=(), designer_file=False):
@@ -2135,7 +2148,8 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     cls, prongs, shank = classify_regions(F, g, ring)
     F['cls'] = cls
     F['cells'] = cell_graph(F, g)
-    thick = check_thickness(F, g, cls, prongs, shank, thin_walls(bodies, F), designer_file)
+    walls, tapers = walls_and_tapers(bodies, F)
+    thick = check_thickness(F, g, cls, prongs, shank, walls, designer_file)
     if kind == 'ring' and ring is None:
         thick['verdict'] = _verdict(thick['verdict'], 'warn')
         thick['reasons'].append('no finger hole along a world axis: the shank was not graded')
@@ -2150,6 +2164,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     rep['checks'] = {k: {kk: vv for kk, vv in v.items() if not kk.startswith('_')} for k, v in checks.items()}
     rep['verdict'] = _verdict(*(v['verdict'] for v in checks.values()))
     rep['risky'] = risky_walls(F, g) + narrow_gaps(F, U)
+    rep['thin_tapers'] = tapers
     # the extreme value of every graded feature, independent of the floors: analysis/castability/proven_floors.py
     # turns the designer files' extremes into PROVEN
     rep['extremes'] = {f'{k}.{kk}': vv for k, v in checks.items() for kk, vv in v.get('extremes', {}).items()
