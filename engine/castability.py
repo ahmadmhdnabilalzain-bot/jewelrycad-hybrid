@@ -1174,6 +1174,17 @@ def free_hair(F, limit):
     return out
 
 
+PAIRS_AT_ONCE = 2_000_000   # ray and triangle pairs one batch holds: finely cut metal has over a thousand a sample
+
+
+def _batches(count, chunk):
+    """Where to cut samples into batches: none longer than `chunk`, none with more than PAIRS_AT_ONCE pairs beside the
+    last sample's own. count: the pairs of each sample."""
+    run = np.cumsum(count)
+    by_pairs = np.searchsorted(run, np.arange(PAIRS_AT_ONCE, run[-1], PAIRS_AT_ONCE))
+    return np.union1d(by_pairs, np.arange(chunk, len(count), chunk))
+
+
 def through(bodies, F, limit, cos=-0.9, chunk=50_000):
     """The metal straight behind each sample: the distance along its inward normal to a face turned the other way;
     inf where none is within `limit`. Exact on the triangles, so it does not depend on how densely they were sampled."""
@@ -1196,9 +1207,10 @@ def through(bodies, F, limit, cos=-0.9, chunk=50_000):
             if not len(sub):
                 continue
             tree, reach = cKDTree(centre[sub]), float(rad[sub].max())
-            for a in range(0, len(idx), chunk):
-                s = idx[a:a + chunk]
-                near = tree.query_ball_point(P[s] - N[s] * (limit / 2), limit / 2 + reach + 1e-3, workers=-1)
+            wide = limit / 2 + reach + 1e-3
+            count = tree.query_ball_point(P[idx] - N[idx] * (limit / 2), wide, return_length=True, workers=-1)
+            for s in np.split(idx, _batches(count, chunk)):
+                near = tree.query_ball_point(P[s] - N[s] * (limit / 2), wide, workers=-1)
                 lens = np.fromiter(map(len, near), int, len(near))
                 f = sub[np.fromiter(itertools.chain.from_iterable(near), np.int64, int(lens.sum()))]
                 k = np.repeat(np.arange(len(s)), lens)
