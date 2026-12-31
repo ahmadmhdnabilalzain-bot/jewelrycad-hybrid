@@ -47,6 +47,7 @@ STATE_PLACEHOLDER
 42. A slit of 0.02 mm under the clasp's claws showed only as "detail 0.08 mm" in the printers' answers; seven said no and the castings check stayed green, for three said yes.
 43. A knife edge of 0.07 mm along every stone was only a RISKY note; the castings check of the link passed it. Found by reading the notes of a refused run.
 44. bench.shown_loss names the view and the area but not the place (on purpose, the report may be public): one hairline 0.03 mm wide, seen by the photo alone, refused the light version after 33 minutes of signing, and it took a script and 20 minutes to find it. A line on stderr with the points would do. For 31 stones its seven views take 12 minutes.
+45. edge.feather's place on rehearsal_r2 (-1.40, -23.14, -0.48) is the December version on the tip; on this branch's build that spot is solid. It passes there, but four films of 0.02 to 0.08 mm, 0.4 to 0.8 mm long, stood between feather cells: under its 1 mm limit, so only its raw list shows them. Mended in the piece.
 
 ## Minutes of each step (UTC, 30 to 31 December)
 Bracelet: 20:14 rules and old piece; 20:16 photo, camera, measures; 20:28 new build; 20:43 detail fixes, taper; 21:10 both

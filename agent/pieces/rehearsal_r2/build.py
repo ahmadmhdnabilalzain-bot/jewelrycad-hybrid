@@ -56,7 +56,7 @@ def build(photo: Path, light: bool = False) -> Piece:
     cam, room = frame.camera(), body.chain_room(hanging.link_rooms())
     beside = body.chain_room(hanging.link_rooms(hanging.LINK_ROOM + FEATHERS_OFF))
     bird, enamel = feathers.cut(bird, cam, feathers.leaves(photo), spare=[*body.cell_spares(), beside])
-    bird = body.seat_pearls(_cast([bird], [*low.cuts, seats.manifold_to_trimesh(room)], 'bird with perch cells'))
+    bird = body.seat_pearls(_cast([bird], [*low.cuts, seats.manifold_to_trimesh(room), body.film_cut()], 'bird with perch cells'))
     if light:
         bird = seats.manifold_to_trimesh(solids.only_body(seats.trimesh_to_manifold(body.hollow(bird)) - perch.light_bore(), 'light bird'))
     cartouche = _cast(top.metal, top.cuts, 'cartouche')
@@ -83,7 +83,7 @@ def build(photo: Path, light: bool = False) -> Piece:
                             hollow='neck and thighs behind the big pearl, and the perch a tube' if light else None,
                             bail=checklist.Bail(tuple(float(q) for q in frame.mm(*hanging.LOOP_C)), 'Z', CHAIN_MM))
     return Piece(metal=trimesh.util.concatenate(castings), stones=[], order=order, camera=cam, photo_stones=[],
-                 findings=tuple(findings), fills=tuple(fills), assembly=held,
+                 findings=tuple(findings), fills=tuple(fills), assembly=held, castings=tuple(zip(cast, castings)),
                  remarks=('Pearls (4) and enamel go in after casting: pearls are cemented on their pegs, eyes into '
                           'the head pearl. Cut the groove 0.1 deep in each drilling too: the cement locks in both.', 'No cut stone shows in the photo: none is set.'))
 

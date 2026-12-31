@@ -22,7 +22,7 @@ Rebuilt on 30 December from the photo. The version of 23 December (3 of 3 reader
   metal with the gold, stops the build.
 - The chains' last links have 0.1 mm of room beside the shoulders. Least gap of a hanging part: 0.019 mm.
 - Chains, jump rings, figure-eight links and the two pins are bought or made at the bench: on the 3DM, not in the STL.
-- Castings: bird with perch, top mount, two eyes. Enamel and pearls go in after casting. No cut stone in the photo: none set.
+- Castings, each its own file (`build` declares them): bird with perch, top mount, two eyes. Enamel and pearls go in after casting. No cut stone in the photo: none set.
 
 ## The light version (`build(photo, light=True)`)
 Same outside. The neck, shoulders and thighs are hollow behind the big pearl, which closes them; its bed keeps a wall of
@@ -30,6 +30,8 @@ Same outside. The neck, shoulders and thighs are hollow behind the big pearl, wh
 No inner corner of the hollow is tighter than 0.3 mm. The wall is declared on the order; undeclared, the final check refuses it.
 
 ## Traps
+- Between two feather cells a film can stay that no gate refuses (0.02 to 0.08 mm thick, under 1 mm long). Three cells are left out
+  (`FILMS`) and one wall's tip is cut (`LEG_FILM`); look again when rows, pitch or the chains' room change.
 - Cell walls (`RIM_MM`) at 0.18 leave a post of 0.08 mm where three cells meet; smaller leaves on the mount hold no enamel.
 - Colours the photo's hue cannot tell are in `BY_EYE`: read again when rows or pitch change (one leaf is named by its place).
 - One build takes about 3 minutes and its quick check 7 GB: one at a time.
