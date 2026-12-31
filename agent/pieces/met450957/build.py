@@ -588,6 +588,11 @@ HEAD_BACK = 10.1                      # mm from the finger's axis: the head's fl
 CAP_LIFT = .32                        # the cap stands this much proud of the face under its brim
 
 
+def jaw(z):
+    """The share of the egg's width left at height z over its middle: it draws in from the cheeks to a round chin."""
+    return 1 - .3 * np.clip(-np.asarray(z, float) / HEAD_HALF[2], 0, 1) ** 1.5
+
+
 def lean(sx, x, y, z):
     """A place of a head on side sx: x out from the finger's axis before the tilt."""
     return (sx * (x + TILT * (HEAD[2] - z)), y, z)
@@ -595,9 +600,10 @@ def lean(sx, x, y, z):
 
 def face_x(y, z, lift=0.0):
     """The front of the long tilted egg that is head and cap at (y, z), from the finger's axis; past its edge, the edge's
-    own depth. The jaw is fuller than the egg."""
+    own depth."""
     a, b, c = HEAD_HALF
     c = CROWN_HALF if z > HEAD[2] else c
+    b = b * jaw(z - HEAD[2])
     left = max(1 - abs((y - HEAD[1]) / b) ** 2.3 - abs((z - HEAD[2]) / c) ** 2.6, 0)
     return HEAD[0] + TILT * (HEAD[2] - z) + a * left ** (1 / 2.3) + lift
 
@@ -619,6 +625,7 @@ def head_distance(p):
     x, y, z = np.abs(p[:, 0]), p[:, 1] - HEAD[1], p[:, 2] - HEAD[2]
     x = x - HEAD[0] - TILT * -z
     c = np.where(z > 0, CROWN_HALF, c)
+    b = b * jaw(z)
 
     def egg(grow):
         s = (np.abs(x / (a + grow)) ** 2.3 + np.abs(y / (b + grow * .4)) ** 2.3 + np.abs(z / (c + grow * .5)) ** 2.6) ** (1 / 2.3)
@@ -636,7 +643,7 @@ def face(sx):
     # the coif: one steady line round the face, just inside the head's outline
     turn = np.radians(np.linspace(-18, 198, 27))
     b, c = HEAD_HALF[1] * .84, HEAD_HALF[2] * .83
-    frame_ = [(b * np.sign(np.cos(t)) * abs(np.cos(t)) ** (2 / 2.3), HEAD[2] - c * np.sign(np.sin(t)) * abs(np.sin(t)) ** (2 / 2.6))
+    frame_ = [(b * jaw(-c * np.sin(t)) * np.sign(np.cos(t)) * abs(np.cos(t)) ** (2 / 2.3), HEAD[2] - c * np.sign(np.sin(t)) * abs(np.sin(t)) ** (2 / 2.6))
               for t in turn]
     out.append(drawn(sx, frame_, .16, .02, blend=.06))
     out.append(drawn(sx, [(a, 10.88 + .03 * a) for a in np.linspace(-3.0, 3.0, 9)], .14, .06, blend=.05))    # under the brim
@@ -645,7 +652,9 @@ def face(sx):
     out.append(Stroke(Ball(spot(sx, 0, 6.75, -.2), (.45, .8, .55)), blend=.4))                         # chin
     for side in (1, -1):
         out.append(Stroke(Ball(spot(sx, side * 1.42, 9.5, .16), (.4, .85, .42)), 'cut', .25))          # the eye's hollow
-    out.append(drawn(sx, [(0, 10.5), (0, 9.8), (0, 9.1), (0, 8.55)], [(.2, .24), (.24, .25), (.32, .32), (.38, .4)], -.0, 'add', .28))
+    # the nose: a low soft ridge that widens to a round tip
+    out.append(drawn(sx, [(0, 10.5), (0, 9.9), (0, 9.3), (0, 8.75)], [(.2, .27), (.24, .27), (.32, .32), (.36, .38)], -.09, 'add', .4))
+    out.append(Stroke(Ball(spot(sx, 0, 8.68, .04), (.36, .46, .34)), blend=.25))
     for side in (1, -1):
         def at(a, z, k=side):
             return (k * a, z)
