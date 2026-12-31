@@ -367,8 +367,8 @@ decisions:
     when: champleve or cold enamel cells on a cast pendant
     for: [pendant, enamel]
     page: agent/skills/colour_and_finish.md
-    answer: Cells with walls 0.4 or more, 0.3 to 0.5 deep, flat floor; fired enamel wants fine silver or 18k and higher with little zinc, never 14k rich in zinc; no solder near the cells after firing. Ask the enameller and measure
+    answer: Cells with walls 0.4 or more, 0.5 to 0.7 deep (0.5 one colour, 0.7 layered), flat floor, never undercut; fired enamel wants 18k or 22k yellow with no zinc or little, not a zinc-rich 14k; no solder near the cells after firing. Ask the enameller and measure
     grade: C
-    basis: cufflink_enamel_cells and our judgement; ask the enameller
+    basis: enamel_cell_form and enamel_karat_and_alloy (pages opened); the wall is our judgement; ask the enameller
     agrees: []
     supersedes: []
