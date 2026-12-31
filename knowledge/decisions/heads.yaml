@@ -75,10 +75,7 @@ decisions:
       panther, leopard, wolf, dog, horse, ram, dragon, serpent, snake, griffin, eagle head.
     for: *id001
     page: agent/skills/living_form.md
-    answer: 'Outline, then 4 to 6 big masses (skull, muzzle, jaw, cheeks, ears), then what overlaps what (brow over eye,
-      lid over ball, lip over jaw), then 2 or 3 expression lines, then unit rows (fur, scales), finest lines last; stop
-      at the first step the size cannot hold (a unit needs 0.3 wide and 0.3 valley: 8 units on 5 mm, 16 on 10 mm, 33
-      on 20 mm)'
+    answer: "Outline, 4 to 6 big masses, then overlaps, 2 or 3 expression lines, unit rows, finest lines; stop where the size cannot hold (a unit needs 0.3 wide and 0.3 valley). Masses: skull, muzzle, jaw, cheeks, ears; overlaps: brow over eye, lid over ball, lip over jaw. 8 units fit 5 mm, 16 fit 10, 33 fit 20"
     grade: A
     basis: agent/skills/living_form.md (our method, computed unit counts); agent/skills/figures.md step 4; no code holds
       it
@@ -415,7 +412,7 @@ decisions:
     when: a knuckle much larger than the finger, a ring that turns
     for: [ring]
     page: agent/skills/resize.md
-    answer: 'Yes, on the inside of the shank at the bottom: two sizing beads about 1.5 to 2 mm across, or a sizing spring added at the bench; size for the knuckle, then take up 1 to 2 sizes with them; keep a flat 6 to 10 mm arc for them in the model; ask the jeweller; measure it on the model'
+    answer: "Yes: two beads about 1.5 to 2 mm, or a sizing spring, inside the bottom of the shank; size for the knuckle and take up 1 to 2 sizes; keep a flat 6 to 10 mm arc in the model. The jeweller adds them at the bench; ask and measure it on the model"
     grade: C
     basis: trade practice, no page opened; our judgement
     agrees: []

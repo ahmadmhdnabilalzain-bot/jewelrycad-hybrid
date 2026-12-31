@@ -7,9 +7,9 @@ decisions:
     when: a 21k or 22k piece is ordered in white or rose gold, or the colour is not named
     for: [karat.21, karat.22]
     page: 'agent/skills/gulf_work.md#1. Gold: karat, colour, mark'
-    answer: "Yellow. 22k white is not made: under 9 percent of the alloy is left to whiten it; offer 18k white, or 22k yellow with rhodium plating told as plating. 21k white is listed by at least one Saudi shop, a Saudi maker's guide calls it not standard: only if the caster names the alloy. Rose 22k (gold and copper) and 21k exist as alloys, no maker's sheet found: same rule. Refuse otherwise and ask the caster. Wrong: a white order delivered yellowish, or a density and weight quoted for an alloy nobody supplies"
+    answer: "Yellow. 22k white is not made (under 9 percent alloy): offer 18k white, or 22k yellow with rhodium told as plating; 21k white, rose 21k or 22k only if the caster names the alloy, else refuse and ask the caster. Wrong: a white order delivered yellowish, or a weight quoted for an alloy nobody supplies"
     grade: C
-    basis: "search results, none opened: help.jenshansen.com (no 22ct white); lazurde.com/en-sa gold-karat-guide against a qzs-ksa.com listing of a 21k white bangle; skyjems.ca and Wikipedia Coloured gold (22k rose); ganoksin.com/article/recent-electroforming-developments, opened (electroforming only yellow, 8k to 18k); engine_defaults.yaml holds only yellow 21k and 22k; ask the caster"
+    basis: 'search results, none opened: help.jenshansen.com (no 22ct white); lazurde.com/en-sa gold-karat-guide against a qzs-ksa.com listing of a 21k white bangle; skyjems.ca and Wikipedia Coloured gold (22k rose); ganoksin.com/article/recent-electroforming-developments, opened (electroforming only yellow, 8k to 18k); engine_defaults.yaml holds only yellow 21k and 22k; ask the caster'
     agrees: []
     supersedes: []
 

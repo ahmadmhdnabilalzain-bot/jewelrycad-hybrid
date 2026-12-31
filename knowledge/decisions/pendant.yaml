@@ -123,7 +123,7 @@ decisions:
     when: enhancer bail that clips onto a chain or pearl strand
     for: [pendant, bail.enhancer]
     page: 'engine/cad/pendants.py'
-    answer: "Body and gate on three knuckles, 0.3 free all round, bought pin 0.7 mm (0.5 in platinum); hinge area about 2 mm; inside 6 to 7.5 mm for pearls and thick chain; snap or spring not cast; a hinged oval pearl enhancer grips 4 to 6 mm into the bead. Ask the setter to fit it"
+    answer: "Three knuckles, 0.3 free all round, bought pin 0.7 mm (0.5 in platinum), inside 6 to 7.5 mm for pearls and thick chain; snap or spring not cast; ask the setter. Hinge area about 2 mm; a hinged oval pearl enhancer grips 4 to 6 mm into the bead"
     grade: B
     basis: Elliot Nesterman on Ganoksin Orchid (pin 0.7 gold and silver, 0.5 platinum), csv FCW-034 to FCW-036, our pendant skill; no code holds it
     agrees: []
@@ -167,7 +167,7 @@ decisions:
     when: pendant with hanging drops, briolettes, tassels, pearls
     for: [pendant]
     page: 'engine/cad/pendants.py'
-    answer: "Each drop hangs on a closed eye through a closed staple or jump ring with 0.3 mm or more free all round (cast in place) or assembled after polishing; wire 0.6 or more, eye inside about 1.2; check the drops do not strike each other at 30 degrees swing. Ask the setter for half-drilled pearls"
+    answer: "Each drop on a closed eye through a closed staple or jump ring, 0.3 mm or more free (cast in place) or assembled after polishing; wire 0.6 or more, eye inside about 1.2. Drops must clear each other at 30 degrees swing; ask the setter for half-drilled pearls"
     grade: B
     basis: our pendant skill (CB16) and INTERLOCK_MIN; the swing check is judgement
     agrees:
@@ -194,7 +194,7 @@ decisions:
     when: locket hinge, snap closure, locket catch
     for: [pendant]
     page: 'engine/cad/locket.py'
-    answer: "Three knuckles (odd number, FCW-073), outer two on the back half; pin 0.8 mm (wire 1.0 in a 1.0 bore tube for a sheet locket); 8 to 9 mm long hinge on a 25 mm locket; snap bead 0.15+0.3 out of the lip, or a friction pin of 1.0 in a 0.9 hole. Test it closes with a snap; ask the setter"
+    answer: "Three knuckles, outer two on the back half; pin 0.8 mm, hinge 8 to 9 mm on a 25 mm locket, snap bead 0.15+0.3 out of the lip or a 1.0 pin in a 0.9 hole; ask the setter. Sheet locket: 1.0 wire in a 1.0 bore tube. Test that it snaps shut"
     grade: B
     basis: our builder and Nanz Aalund's tutorial (3 mm knuckles, 1.0 ID, friction pin)
     agrees:
