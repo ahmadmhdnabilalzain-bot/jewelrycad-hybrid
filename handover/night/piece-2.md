@@ -1,7 +1,7 @@
 # piece-2: rg154, then rg173 in place of rehearsal_r1
 
 ## State
-- **rg154**: 3 of 3 judges yes (same piece, luxury, both weights) on 5618065a. Their last three small remarks are built (NOTES 17, `changed.jpg`): recess round each small stone, right claw's foot, hub line from below. Signed, 1.637 g and 1.542 g, nothing failing, printers and casters 10/10. To be looked at again by the judges.
+- **rg154**: 3 of 3 judges yes (same piece, luxury, both weights) on 5618065a. Their last three small remarks are built (NOTES 17, `changed.jpg`): recess round each small stone, right claw's foot, hub line from below. Signed, 1.637 g and 1.542 g, nothing failing, printers and casters 10/10. To be looked at again by the judges. The light one by the finished rule for visible loss: nothing seen; no skin lies more than 0.054 mm from the standard's (measured apart from the check), band 1.044 for 1.144 mm wide, saving 0.09 g, 6 %.
 - **rehearsal_r1**: not touched; another session has it.
 - **rg173**: one round from the three judges' cards built (NOTES 4, 5, 7, 10): one broad roll, smooth dish, closed bridge, round bezel lip. Signed in both weights, 1.236 g and 1.160 g, nothing failing, printers and casters 10/10. NOT judged yet. Bead tops 0.29 over the roll (0.19 before): the price of the broad roll.
 
