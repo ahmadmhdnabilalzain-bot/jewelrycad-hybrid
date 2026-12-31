@@ -34,27 +34,37 @@ KARAT = 18
 PHOTO_PX = 846
 # Camera: outer width 704 px, tube 53 px at the front and 48 px at the back, their middles 67 px apart (63 read, 67 on the overlay)
 TUBE_D = 5.2
-PX_PER_MM, DISTANCE, TILT = 9.71, 581.0, math.asin(67 / (9.71 * 57.5))
-CENTRE = (416.0, 412.0)
-WALL = 1.0                  # both halves are hollow, open by a slot the photo does not show
+PX_PER_MM, DISTANCE, TILT, ROLL = 9.78, 643.6, 0.1181, -0.0036        # fitted to the front's lower edge, the back's upper one, the gap
+# between and both ends: 1.6 px over 88 readings. Ovals from 0.80 to 0.96 fit alike, so the trade oval stays: the photo cannot tell
+CENTRE = (415.6, 410.8)
+WALLS = {'standard': 0.75, 'lightweight': 0.60}         # both halves are hollow, open by a slot the photo does not show. decided
 SLOT, FRONT_SLOT_DEG, BACK_SLOT_DEG = 2.2, 0.0, -60.0   # its direction, from the wrist towards the photo's bottom
 FACET, STEP, ROUND = 0.085, 0.4, 72     # mm round the tube and along it; sides of a small round (5 deg a facet)
 BOXES_PX = (193, 335, 484, 637)
-BOX, BOX_RISE = 6.5, 1.0    # side of a box; its face over the tube
-CUP_D, CUP_FLOOR = 4.8, 4.9    # the round well, 0.4 clear of the claws; its floor over the inner face
-STONE, STONE_LIFT = 3.2, 1.6   # 33 px; girdle over the box's face
-CLAWS, CLAW_D, CLAW_RISE = 6, 0.6, 0.35
-LIGHT_HOLE = 1.6
-BEAD_D, STEM_D, BEAD_AT = 1.1, 0.8, (-2.2, 0.0, 2.2)     # three on each long side
+BOX, BOX_RISE, BOX_THICK = (6.5, 5.8), 1.0, 1.9    # photo: a box along and across the tube, 6.8 x 6.1 over its grains; its face over the tube; how far its sides stand straight
+WELL, WELL_ROUND = (4.4, 4.2), 1.5      # photo: deep, open, its corners soft; along and across the tube
+WELL_LOW, WELL_STEP = (5.0, 3.6), 4.1   # inside the tube it is narrower, or the tube's wall would go; from this height up it is WELL
+PLATE, CORNER = 0.85, (5.0, 4.2)         # unseen: under the frame's plate the corners are hollowed, so no corner is a lump
+WELL_FLOOR, FLOOR, LIGHT_HOLE = 2.0, 0.7, 1.5       # the ring the claws stand on, deep in the tube; light to the wrist through it
+GRAIN, GRAIN_PITCH, GRAIN_ROOM = (0.42, 0.46, 0.52), 0.42, 0.33         # photo: the frame and the box's sides are covered with fine grains
+STONE, STONE_LIFT = 3.2, 2.0   # 33 px; photo: the stone stands well clear of the frame on tall claws
+CLAWS, CLAW_D, CLAW_RISE, CLAW_FOOT, RING_D = 6, 0.70, 0.35, 1.05, 0.55        # photo: they lean out to the stone; the foot's radius
+BEAD_D, STEM_D, BEAD_AT = 1.12, 0.95, (-2.25, 0.0, 2.25)     # three on each long side
 ROPES_PX = ((115, 161), (233, 292), (366, 434), (506, 570), (660, 709))    # each: over the top, under the bottom
-ROPE_D, ROPE_PITCH, ROPE_SINK = 0.75, 1.1, 0.22     # 0.55 on the photo, thickened to cast; one full twist
+ROPE_D, ROPE_PITCH, ROPE_SINK = 0.80, 1.1, 0.22     # 0.55 on the photo, thickened to cast; one full twist: two marks of 5.4 px
 ROPE_FROM, ROPE_TO = -15.0, 195.0    # degrees round the tube, 0 = photo's top, 90 = the front
-EYES = ((-6.0, 90.0), (2.5, 0.0))    # safety chain's eyes: u, direction in degrees from outward to the photo's top
+HINGE_WIDE, HINGE_DEEP, HINGE_LONG = 6.0, 5.5, (-3.4, 3.4)      # photo: a slim block, 58 px high, on the tube's outside only; it closes round the leaves
+HINGE_LEAF = 1.6                         # mm: the leaves end inside the block
+HINGE_SOLID = 3.4                       # mm of the tube either side of the seam left solid for the hinge's leaves
+LATCH_WIDE, LATCH_OUT = 5.04, 1.2       # the engine's clasp drawn to fit inside the round tube, and how far out it lies
+TAB = (1.1, 0.75, 1.65, 7.0)            # photo: a small tab on the outside of the front half at the seam: thick, from u, to u, reach
+ROSETTES = ((6.2, 80.0, 3.2), (-8.0, 80.0, 3.5))        # photo: two pointed rosettes on top at the clasp, clear of its window: u, direction, height over the axis
 
 
 def photo_camera() -> Camera:
     s, c = math.sin(TILT), math.cos(TILT)
-    return Camera(np.array([[1.0, 0, 0], [0, c, -s], [0, s, c]]), DISTANCE, PX_PER_MM * DISTANCE, *CENTRE,
+    r = np.array([[math.cos(ROLL), -math.sin(ROLL), 0], [math.sin(ROLL), math.cos(ROLL), 0], [0, 0, 1.0]])
+    return Camera(r @ np.array([[1.0, 0, 0], [0, c, -s], [0, s, c]]), DISTANCE, PX_PER_MM * DISTANCE, *CENTRE,
                   PHOTO_PX, PHOTO_PX)
 
 
@@ -79,18 +89,19 @@ def tube(curve: Curve, radius: float, u0: float, u1: float) -> m3d.Manifold:
     return sweep(curve, us, np.broadcast_to(section, (len(us), *section.shape)), closed)
 
 
-def hollow(curve: Curve, u0: float, u1: float, slot_deg: float) -> m3d.Manifold:
+def hollow(curve: Curve, u0: float, u1: float, slot_deg: float, wall: float) -> m3d.Manifold:
     """The tube's inside, with the slot that lets the investment out."""
     us, a, mid = stations(u0, u1, STEP), math.radians(slot_deg), TUBE_D / 2
-    flat = np.array([(-SLOT / 2, -mid - 1), (SLOT / 2, -mid - 1), (SLOT / 2, 0), (-SLOT / 2, 0)])
+    out, axis = SLOT / 2 * (mid + 1) / mid, .15                    # its sides point to the tube's axis, or its edges are blades
+    flat = np.array([(-out, -mid - 1), (out, -mid - 1), (axis, 0), (-axis, 0)])
     slot = flat @ np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]]) + [0, mid]
-    return tube(curve, mid - WALL, u0, u1) + sweep(curve, us, np.broadcast_to(slot, (len(us), 4, 2)))
+    return tube(curve, mid - wall, u0, u1) + sweep(curve, us, np.broadcast_to(slot, (len(us), 4, 2)))
 
 
 def rope(curve: Curve, u_top: float, u_bottom: float) -> m3d.Manifold:
     """A two-strand twisted wire laid half round the tube, its own fine sweep."""
     ride = (TUBE_D + ROPE_D) / 2 - ROPE_SINK
-    phi = np.radians(np.linspace(ROPE_FROM, ROPE_TO, 200))
+    phi = np.radians(np.linspace(ROPE_FROM, ROPE_TO, 1000))      # 5 degrees of twist a ring
     u = u_top + (u_bottom - u_top) * (phi / np.pi)
     path = curve.bend(np.c_[u, -ride * np.cos(phi), TUBE_D / 2 + ride * np.sin(phi)])
     out = path - curve.bend(np.c_[u, 0 * u, 0 * u + TUBE_D / 2])
@@ -102,7 +113,7 @@ def rope(curve: Curve, u_top: float, u_bottom: float) -> m3d.Manifold:
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
     n, m = len(path), 72
     t = np.linspace(0, 2 * np.pi, m, endpoint=False)
-    r = ROPE_D / 2 * (0.84 + 0.16 * np.cos(2 * t))       # two strands as one soft section, no knife crease
+    r = ROPE_D / 2 * (0.78 + 0.22 * np.cos(2 * t))       # two strands as one soft section, no knife crease
     a = t[None] + 2 * np.pi * s[:, None] / ROPE_PITCH
     rings = path[:, None] + r[None, :, None] * (np.cos(a)[..., None] * out[:, None] + np.sin(a)[..., None] * side[:, None])
     i, j = (g.ravel() for g in np.meshgrid(np.arange(n - 1), np.arange(m), indexing='ij'))
@@ -117,65 +128,149 @@ def cylinder(d: float, z0: float, z1: float) -> m3d.Manifold:
     return m3d.Manifold.cylinder(z1 - z0, d / 2, d / 2, max(ROUND, math.ceil(math.pi * d / FACET))).translate([0, 0, z0])
 
 
+def soft_box(wide: float, high: float, corner: float) -> m3d.CrossSection:
+    return m3d.CrossSection.square([wide - 2 * corner, high - 2 * corner], True).offset(corner, m3d.JoinType.Round, 2.0, ROUND)
+
+
+def along(outline: m3d.CrossSection, pitch: float) -> tuple[np.ndarray, np.ndarray]:
+    """Points every `pitch` along an outline, and which way is out of it."""
+    ring = np.asarray(outline.to_polygons()[0])
+    ring = np.vstack([ring, ring[:1]])
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(ring, axis=0), axis=1))]
+    at = np.linspace(0, s[-1], round(s[-1] / pitch), endpoint=False)
+    p, q = (np.c_[np.interp((at + d) % s[-1], s, ring[:, 0]), np.interp((at + d) % s[-1], s, ring[:, 1])] for d in (0, 1e-3))
+    t = (q - p) / np.linalg.norm(q - p, axis=1)[:, None]
+    return p, np.c_[t[:, 1], -t[:, 0]]
+
+
+def clear_of_well(p: np.ndarray) -> np.ndarray:
+    return np.hypot(*np.maximum(np.abs(p) - np.array(WELL) / 2 + WELL_ROUND, 0).T) > WELL_ROUND + .08
+
+
+def grains(face: float) -> list[m3d.Manifold]:
+    """photo: three rows of fine grains on the frame, and rows down the box's sides."""
+    out, rng = [], np.random.default_rng(7)
+
+    def lay(p, n, z, down):
+        for q, m, d in zip(p, n, rng.choice(GRAIN, len(p))):            # laid by hand: sizes and places vary a little
+            x, y = q + rng.uniform(-.05, .05) * m
+            out.append(m3d.Manifold.sphere(d / 2, 28).translate([x, y, z + rng.uniform(-.05, .03) - down]))
+    laid = []
+    for inset in (.25, .60, .95):
+        p, n = along(soft_box(BOX[0] - 2 * inset, BOX[1] - 2 * inset, max(.3, 1.6 * inset)), GRAIN_PITCH)
+        out_of = clear_of_well(p)                                           # none half cut by the well
+        lay(p[out_of], n[out_of], face - .09, 0)
+        laid += list(p[out_of])
+    for q in rng.uniform(-1, 1, (6000, 2)) * (np.array(BOX) / 2 - .22):     # and one wherever a bare spot is left
+        if clear_of_well(q[None])[0] and np.linalg.norm(np.array(laid) - q, axis=1).min() > GRAIN_ROOM:
+            lay(q[None], np.zeros((1, 2)), face - .09, 0)
+            laid.append(q)
+    p, n = along(soft_box(*BOX, .3), GRAIN_PITCH)
+    for down in (.38, .84, 1.30):
+        lay(p - .09 * n, n, face, down)
+    return out
+
+
 def box_head() -> tuple[m3d.Manifold, m3d.Manifold, m3d.Manifold, float]:
-    """(metal, what is cut before the claws, claws with their seat) about the tube's inner face, and the girdle height."""
+    """(metal, what is cut before the claws, claws with their seat and the ring they stand on) about the tube's inner face,
+    and the girdle height."""
     face = TUBE_D + BOX_RISE
     girdle = face + STONE_LIFT
-    block = m3d.CrossSection.square([BOX - 0.6, BOX - 0.6], True).offset(0.3, m3d.JoinType.Round, 2.0, 32)
-    metal = [m3d.Manifold.extrude(block, face - TUBE_D / 2).translate([0, 0, TUBE_D / 2])]
+    slab = m3d.Manifold.extrude(soft_box(*BOX, .3), BOX_THICK).translate([0, 0, face - BOX_THICK])
+    foot = m3d.Manifold.extrude(soft_box(BOX[0] - 1.2, 5.0, .3), .1).translate([0, 0, TUBE_D / 2 + .3])       # photo: it narrows into the tube
+    metal = [m3d.Manifold.hull(slab + foot), *grains(face)]
     for x in BEAD_AT:
         for side in (-1, 1):
-            at = (x, side * (BOX / 2 + 0.45), face - 0.7)
+            at = (x, side * (BOX[1] / 2 + 0.52), face - 0.62)
             metal.append(cylinder(STEM_D, 0, 1.2).rotate([90, 0, 0]).translate([x, at[1] + (1.2 if side < 0 else 0), at[2]]))
             metal.append(m3d.Manifold.sphere(BEAD_D / 2, ROUND).translate(at))
-    well = cylinder(CUP_D, CUP_FLOOR, face + 1) + cylinder(LIGHT_HOLE, -1, CUP_FLOOR + 0.1)
-    claws = []
-    for k in range(CLAWS):
-        a = 2 * np.pi * (k + 0.25) / CLAWS
-        at = [(STONE / 2 + 0.1) * math.cos(a), (STONE / 2 + 0.1) * math.sin(a), 0]
-        tip = m3d.Manifold.sphere(CLAW_D / 2, ROUND).translate([0, 0, girdle + CLAW_RISE])
-        claws.append((cylinder(CLAW_D, CUP_FLOOR - 0.3, girdle + CLAW_RISE) + tip).translate(at))
+    well = m3d.Manifold.batch_boolean([m3d.Manifold.extrude(soft_box(*wide, r), top - low).translate([0, 0, low]) for wide, r, low, top in (
+        (WELL_LOW, .5, WELL_FLOOR, WELL_STEP + .1), (WELL, WELL_ROUND, WELL_STEP, 9), (CORNER, .5, WELL_STEP, face - PLATE))], m3d.OpType.Add)
+    floor = m3d.Manifold.extrude(soft_box(WELL_LOW[0] + .8, 3.6, 1.2), FLOOR).translate([0, 0, WELL_FLOOR - FLOOR])
+    claws, reach = [floor - cylinder(LIGHT_HOLE, -1, WELL_FLOOR + 1)], STONE / 2 + 0.1
+    foot, top = WELL_FLOOR - .1, girdle + CLAW_RISE
+    lean = math.degrees(math.atan2(reach - CLAW_FOOT, girdle - foot))
+    for k in range(CLAWS):                                              # photo: one of them straight up
+        long = (top - foot) / math.cos(math.radians(lean))
+        claw = cylinder(CLAW_D, 0, long) + m3d.Manifold.sphere(CLAW_D / 2, ROUND).translate([0, 0, long])
+        claws.append(claw.rotate([0, lean, 0]).translate([CLAW_FOOT, 0, foot]).rotate([0, 0, 360 * (k + .5) / CLAWS]))
+    low = girdle - 2.1
+    ring = m3d.CrossSection.circle(RING_D / 2, ROUND).translate([CLAW_FOOT + (low - foot) * math.tan(math.radians(lean)), 0])
+    claws.append(m3d.Manifold.revolve(ring, 2 * ROUND).translate([0, 0, low]))       # ties the claws under the stone
     gem = export.Stone('round', (STONE,), (0, 0, girdle), (0, 0, 1), 'prong', (1, 0, 0))
     held = m3d.Manifold.batch_boolean(claws, m3d.OpType.Add) - seat.gem_solid(gem, seat.FIT)
     return m3d.Manifold.batch_boolean(metal, m3d.OpType.Add), well, held, girdle
 
 
-def safety_eye(curve: Curve, u: float, deg: float) -> m3d.Manifold:
+def drop(a, b, da: float, db: float) -> m3d.Manifold:
+    """A petal: one ball drawn out into a smaller one."""
+    return m3d.Manifold.hull(m3d.Manifold.sphere(da / 2, 36).translate(list(a)) + m3d.Manifold.sphere(db / 2, 36).translate(list(b)))
+
+
+def rosette(curve: Curve, u: float, deg: float, height: float) -> m3d.Manifold:
+    """photo: a little burst of pointed petals; what the safety chain's ends were soldered under."""
     a = math.radians(deg)
-    reach = TUBE_D / 2 + 1.15
-    frame = curve.frame(u, -reach * math.sin(a), TUBE_D / 2 + reach * math.cos(a), (-math.sin(a), math.cos(a)))
-    ring = m3d.CrossSection.circle(0.45, ROUND).translate([1.05, 0])
-    return m3d.Manifold.revolve(ring, 2 * ROUND).rotate([90, 0, 0]).transform(frame)
+    frame = curve.frame(u, -height * math.sin(a), TUBE_D / 2 + height * math.cos(a), (-math.sin(a), math.cos(a)))
+    parts = [cylinder(1.6, 1.8 - height, .4), m3d.Manifold.sphere(.48, 48).translate([0, 0, 1.25])]
+    for n, r0, z0, r1, z1, d0, d1, turn in ((9, .5, .3, 1.75, .45, .82, .42, 0), (7, .25, .7, 1.15, 1.35, .66, .42, .5)):
+        for k in range(n):
+            c = np.array([math.cos(2 * np.pi * (k + turn) / n), math.sin(2 * np.pi * (k + turn) / n)])
+            parts.append(drop([*(r0 * c), z0], [*(r1 * c), z1], d0, d1))
+    return m3d.Manifold.batch_boolean(parts, m3d.OpType.Add).transform(frame)
 
 
-def castings(cam: Camera) -> tuple[bangle_hinge.Halves, list[export.Stone], tuple]:
+def close(body: m3d.Manifold, curve: Curve, inner: tuple) -> bangle_hinge.Halves:
+    """photo: the round tube runs to its open seam; no collar. The engine's two-arm clasp lies inside the tube, its barbs in a window on
+    each side: press both, lift by the tab, and the front half swings up about the hinge pin. The hinge is the engine's."""
+    H, J, a = bangle_hinge, bangle_hinge.J, inner[0] / 2
+    joint = J.hinge(HINGE_WIDE - H.HINGE_MARGIN, KARAT, scale='rivet', leaf_len=HINGE_LEAF)
+    axis_x = -(a + HINGE_DEEP - joint.dims['od'] / 2 - H.HINGE_OVER)
+    clasp = H.latch(Band('plain', LATCH_WIDE, TUBE_D, 2.0), a + LATCH_OUT, axis_x, KARAT)
+    big = 4 * a
+    top = body ^ J.base.box((-big, big), (-big, big), (H.SPLIT / 2, big))
+    bottom = body ^ J.base.box((-big, big), (-big, big), (-big, -H.SPLIT / 2))
+    placed = joint.placed(np.array([[0, 0, -1, axis_x], [-1, 0, 0, 0], [0, 1, 0, 0]], float))
+    reach = joint.dims['od'] / 2 + J.CLEARANCE
+    notch = J.base.box((-big, axis_x), (-big, big), (-reach, reach))
+    top, bottom = placed.fuse(top - clasp.top_cut - notch, 'b'), placed.fuse(bottom - clasp.bottom_cut - notch, 'a')
+    motion = J.Motion('rotate', placed.motion.axis, 0.0, H.OPEN_DEG, placed.motion.origin)
+    shut, pressed = (one_body(top + arms, 'the front half') for arms in (clasp.arms, clasp.arms_pressed))
+    return H.Halves(shut, one_body(bottom, 'the back half'), placed.body('pin').solid, pressed, motion, placed.bought, clasp.strain)
+
+
+def castings(cam: Camera, wall: float) -> tuple[bangle_hinge.Halves, list[export.Stone], tuple]:
     """Both halves closed on each other, the stones, and the inner oval."""
     inner, _ = sizing.oval_inner(model.Order(length_mm=INSIDE))
     curve = oval_curve(inner, TUBE_D / 2)
-    body = tube(curve, TUBE_D / 2, 0.0, curve.length)
+    half = curve.length / 2
     metal, well, claws, girdle = box_head()
     frames = [curve.frame(u_under(cam, curve, px, 0, TUBE_D + BOX_RISE), 0, 0) for px in BOXES_PX]
     ropes = [rope(curve, u_under(cam, curve, a, -TUBE_D / 2, TUBE_D / 2), u_under(cam, curve, b, TUBE_D / 2, TUBE_D / 2))
              for a, b in ROPES_PX]
-    body = m3d.Manifold.batch_boolean([body, *ropes, *(metal.transform(f) for f in frames),
-                                       *(safety_eye(curve, *e) for e in EYES)], m3d.OpType.Add)
-    half = curve.length / 2
-    body -= hollow(curve, bangle_hinge.TOP_BLOCK, half - bangle_hinge.HINGE_BLOCK, FRONT_SLOT_DEG)
-    body -= hollow(curve, half + bangle_hinge.HINGE_BLOCK, curve.length - bangle_hinge.BOTTOM_BLOCK, BACK_SLOT_DEG)
+    a, b = HINGE_LONG
+    block = m3d.Manifold.hull(m3d.Manifold.batch_boolean([m3d.Manifold.sphere(.35, 48).translate([x, y, z]) for x in (a + .35, b - .35)
+                              for y in (.35 - HINGE_WIDE / 2, HINGE_WIDE / 2 - .35) for z in (2.6, HINGE_DEEP - .35)],
+                              m3d.OpType.Add)).transform(curve.frame(half, 0, 0))
+    tab = drop([0, 0, 0], [0, 0, TAB[3] - 5], TAB[0], TAB[0]).translate([TAB[1] + .5, 0, 5 - .55]) + \
+        drop([0, 0, 0], [0, 0, TAB[3] - 5], TAB[0], TAB[0]).translate([TAB[2], 0, 5 - .55])
+    body = m3d.Manifold.batch_boolean([tube(curve, TUBE_D / 2, 0.0, curve.length), *ropes, *(metal.transform(f) for f in frames), block,
+                                       m3d.Manifold.hull(tab).transform(curve.frame(0, 0, 0)), *(rosette(curve, *r) for r in ROSETTES)],
+                                      m3d.OpType.Add)
+    body -= hollow(curve, bangle_hinge.TOP_BLOCK, half - HINGE_SOLID, FRONT_SLOT_DEG, wall)
+    body -= hollow(curve, half + HINGE_SOLID, curve.length - bangle_hinge.BOTTOM_BLOCK, BACK_SLOT_DEG, wall)
     body = m3d.Manifold.batch_boolean([body, *(well.transform(f) for f in frames)], m3d.OpType.Subtract)
     body = m3d.Manifold.batch_boolean([body, *(claws.transform(f) for f in frames)], m3d.OpType.Add)
     body = one_body(body, 'the tube with its boxes and ropes')
     stones = [export.Stone('round', (STONE,), tuple(f[:, 3] + girdle * f[:, 2]), tuple(f[:, 2]), 'prong', tuple(f[:, 0]))
               for f in frames]
-    end, joint = bangle_hinge.end_band(Band('plain', TUBE_D, TUBE_D, 2.0), KARAT)
-    return bangle_hinge.close_halves(body, end, joint, inner, KARAT), stones, inner
+    return close(body, curve, inner), stones, inner
 
 
-def build(photo: Path) -> Piece:
+def build(photo: Path, light: bool = False) -> Piece:
     own_photo(photo, '846x846:000000000000000000000000049a0883'
                    '08cf03600000000000000000000000000000000000000000000000001100c21ce7300490000000000000000000000000')
     cam = photo_camera()
-    halves, stones, inner = castings(cam)
+    halves, stones, inner = castings(cam, WALLS['lightweight' if light else 'standard'])
     parts = [('bangle_top', halves.top), ('bangle_bottom', halves.bottom)]
     linked = model.Piece('bangle_hinged', parts, bangle.inner_axis([m for _, m in parts], inner), inner[0], stones,
                          hardware=[('hinge_pin', halves.pin)],
