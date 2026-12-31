@@ -57,7 +57,8 @@ def clearance_failures(piece: Piece) -> list[str]:
             least = FIT_GAP if file.get(na) != file.get(nb) else MIN_GAP
             gap = gap_under(a, b, least)
             if gap < least - 0.005:
-                out.append(f"clearance: {na} to {nb} gap {gap:.3f} < {least} mm")
+                apart = " (cast apart and fitted at the bench? then declare it: Piece.castings)" if least > FIT_GAP and gap >= FIT_GAP else ""
+                out.append(f"clearance: {na} to {nb} gap {gap:.3f} < {least} mm{apart}")
     return out
 
 
