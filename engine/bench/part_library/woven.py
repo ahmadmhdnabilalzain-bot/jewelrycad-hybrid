@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 import repair
+import seats
 import trimesh
 from cad import heads
 
@@ -49,4 +50,4 @@ def claws(stone_mm: float, count: int = 6, *, wire: float = 0.8) -> tuple[trimes
             bars.append(rods.Rod(f'claw {k + 1}{"ab"[side > 0]}', line, wire))
     metal = repair.to_manifold(rods.solid(bars, fillet=.1, step=.05))
     metal = metal - heads.seat_cutter('round', d, d, depth=abs(base) + 1.0, hole_ratio=None)
-    return wires.one_body(repair.from_manifold(metal)), [heads.stone('round', d, d, 'prong')]
+    return wires.one_body(seats.manifold_to_trimesh(metal)), [heads.stone('round', d, d, 'prong')]

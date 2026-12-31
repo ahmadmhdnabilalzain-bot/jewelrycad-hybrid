@@ -13,24 +13,26 @@ pavilion and the faceting does the rest), and the gate fails the culets. `cone_h
 `export.Stone` places a stone by its girdle's middle: girdle bottom + 0.01 x D.
 
 ## Exact builders (`engine/cad/heads.py`)
-`claw_head(shape, L, W)`, `bezel_head(shape, L, W)`, `halo_head(shape, L, W)`, `cluster_head([{shape, W, x, y}, ...])`,
-`pave_field(width, length, stone_d)`, `pave_band(id_mm, thickness, width, arc_deg, stone_d)`. Each returns a `Part`:
+`claw_head(shape, L, W, karat=)`, `bezel_head(shape, L, W, karat=)`, `halo_head(shape, L, W, karat=)`,
+`cluster_head([{shape, W, x, y}, ...], karat=)`, `pave_field(width, length, stone_d, karat=)`,
+`pave_band(id_mm, thickness, width, arc_deg, stone_d, karat=)`; `karat` is the order's (a softer gold needs thicker claws). Each returns a `Part`:
 metal, cutters (the seats) and stone placements, the seat plane at z = 0 (`pave_band`: the ring's own frame).
 
     from cad import heads as H, quality as Q
     from cad.types import Assembly
     asm = Assembly()
-    asm.add(H.claw_head('round', 6.5, 6.5), H.halo_head('round', 6.5, 6.5, count=24))
+    asm.add(H.claw_head('round', 6.5, 6.5, karat=18), H.halo_head('round', 6.5, 6.5, count=24, karat=18))
     metal = asm.union()
     said = [p.meta['said'] for p in asm.parts if 'said' in p.meta]     # an asked count that did not fit
     assert Q.stone_checks(metal, asm.stones())['pass']
 
+`karat` is the order's (18, 21, 22) and every head asks for it: soft gold takes heavier claws and walls.
 A size that cannot be made raises `PlanGap` and names it. A wedge is bezel-held: no claw head. A large pave is slow:
 30 x 30 mm took 9 GB of memory.
 
 ## Prongs where the photo has them (`engine/cad/free_prongs.py`)
 `claw_head` places prongs by a rule per cut. When the photo shows them elsewhere, give their bearings seen from the table
-(0 = the stone's length axis or point, counter-clockwise): `free_prongs.head('pear', 6.0, 4.0, [(0, 'v'), 120, 240])`.
+(0 = the stone's length axis or point, counter-clockwise): `free_prongs.head('pear', 6.0, 4.0, [(0, 'v'), 120, 240], karat=18)`.
 3 or more prongs, stones 1.2-10 mm wide, no side open over 145 deg; a refusal says which prong to add or move. Then
 `cad.setting_proof.problems(head)` must be empty: it checks the stone and the casting on the exported STL.
 
