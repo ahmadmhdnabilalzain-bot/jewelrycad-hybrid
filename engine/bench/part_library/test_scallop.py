@@ -89,7 +89,7 @@ def built(name: str):
         ring = shapely.Polygon(border).buffer(0.3, 64)
         wall = m3d.CrossSection([np.array(ring.exterior.coords)[:-1]], m3d.FillRule.NonZero).extrude(BODY + 0.3).translate((0, 0, -BODY))
         man = wall - field.cut + field.add
-    man = solids.only_body(seats.apply_settings(man, sets, max_faces=None), name)
+    man = solids.only_body(seats.apply_settings(man, sets, max_faces=None) + field.bed, name)
     gems = [export.Stone('round', (float(d),), tuple(f[:3, 3] + f[:3, 2] * (seats.girdle_height(float(d)) + 0.01 * d)),
                          tuple(f[:3, 2]), 'pave', tuple(f[:3, 0])) for (_, _, d), f in zip(stones, frames)]
     return wires.one_body(seats.manifold_to_trimesh(man)), gems, field

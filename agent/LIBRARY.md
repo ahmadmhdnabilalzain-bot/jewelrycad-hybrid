@@ -227,7 +227,7 @@ floor; an arm no thinner than the karat's smallest bead (0.40, 21k 0.50, 22k 0.5
 ```python
 field = scallop.carve(trace.Finger(9.9), stones, beads, outline, karat=18, under=-1.25, edge='free')   # (s, v, diameter) rows
 field = scallop.carve(trace.Flat(z), stones, beads, circle, karat=18, under=-0.7, lip=0.25)       # inside a cup's lip
-metal = seats.apply_settings(metal - field.cut + field.add, [setting])
+metal = seats.apply_settings(metal - field.cut + field.add, [setting]) + field.bed
 ```
 
 ## Woven claws (`woven.claws`)
