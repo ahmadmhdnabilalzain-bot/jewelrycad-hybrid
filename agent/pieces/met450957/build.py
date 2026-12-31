@@ -680,6 +680,20 @@ def cap(sx):
             drawn(sx, [(-2.3, 11.5), (-2.0, 11.42)], .12, lift + .02), drawn(sx, [(-1.85, 11.4), (-1.55, 11.34)], .12, lift + .02)]
 
 
+JOINT_R, JOINT_HALF = 13.1, 1.9            # mm: its hollow face from the finger's axis; half its width along the finger
+
+
+def joint(sx):
+    """The rounded inner corner behind each head, from its back up into the plate's underside: what carries the plate."""
+    def distance(p):
+        x, y, z = np.abs(p[:, 0]), np.abs(p[:, 1] - HEAD[1]), p[:, 2]
+        sides = np.stack([JOINT_R - np.hypot(x, z), x - 11.2, z - TABLE_Z[0] - .5, 7.0 - x, 8.0 - z], 1).max(1)
+        k, w = .5, y - JOINT_HALF
+        return np.maximum(sides, w) + np.maximum(k - np.abs(sides - w), 0) ** 2 / (4 * k)
+    lo, hi = sorted((sx * 6.8, sx * 11.6))
+    return Stroke(Shape(distance, np.array([[lo, -2.6, 7.8], [hi, 2.4, 11.7]])), blend=.3)
+
+
 def figure(sx):
     """One shoulder: a capped head with its face, an arm each side of it in a grooved sleeve, bent up at the elbow, its hand
     closed under the plate's edge. Head and hands carry the plate."""
@@ -691,7 +705,7 @@ def figure(sx):
         # the collar's point under the chin
         Stroke(Limb([(sx * 12.6, -.1, 5.9), (sx * 13.1, 0, 4.9), (sx * 13.5, 0, 3.9)], [(1.5, .9), (1.0, .7), (.35, .4)],
                     (0, 1, 0), 2.4), blend=.2)]
-    out += face(sx) + cap(sx)
+    out += [joint(sx)] + face(sx) + cap(sx)
     for sy in (1, -1):
         out += wing(sx, sy) + serpent(sx, sy)
     return out
@@ -870,13 +884,13 @@ def cast_solid(step: float) -> trimesh.Trimesh:
     return one_body(repair.from_manifold(casting.simplify(SIMPLIFY_MM)))
 
 
-# the light version: gold taken out where only the finger is, a shallow bed inside each side of the hoop, a hollow in the
-# back of each head and four pockets under the plate. The very bottom of the hoop stays whole: the main view sees it through the lace. decided
+# the light version: gold taken out where only the finger is, a shallow bed inside each side of the hoop and four
+# pockets under the plate; the heads stay solid, they carry it. The very bottom of the hoop stays whole: the main view sees it
+# through the lace. decided
 BED_DEG = 24, 104                      # from the bottom of the ring
 BED_LEFT = 1.15                        # mm of the hoop that stay over it, before the chasing on the outside
 BED_DEEP = .95                         # mm, at most
 BED_RIM = 1.15                         # mm of whole edge beside it
-HEAD_HOLLOW = (10.75, -.15, 9.45), (2.05, 1.85, 1.35)       # its middle and half axes: 1 mm of face and cheek stays in front of it
 
 
 def bed_distance(sx):
@@ -896,7 +910,7 @@ def bed_distance(sx):
     return distance
 
 
-POCKET_TOP = 11.45                     # mm: .8 stays between the pockets under the plate and the sunk ground over them
+POCKET_TOP = 11.55                     # mm: .7 stays between the pockets under the plate and the sunk ground over them
 
 
 def pockets():
@@ -917,8 +931,6 @@ def hollows():
         def bed(p, f=bed_distance(sx)):
             return np.maximum(f(p), 9.6 - np.hypot(p[:, 0], p[:, 2]))             # closed towards the finger
         out.append(Stroke(Shape(bed, box), blend=.02))
-        (x, y, z), half = HEAD_HOLLOW
-        out.append(Stroke(Ball((sx * x, y, z), half), blend=.02))
     return out
 
 
