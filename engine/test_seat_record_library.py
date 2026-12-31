@@ -106,12 +106,6 @@ CASES = {
 }
 
 
-# Seats the search by shape reads empty on a true piece, none of them a recorded seat and all the same without this
-# record work (the light hole in a tube on a flat block, the room past a channel's last stone, flush holes from behind).
-# Held here so a change shows; a stone left out must add to them.
-FALSE_SEATS = {"collet": 1, "line_channel": 1, "flush": 4}
-
-
 def unrecorded(mesh, stones) -> list[int]:
     """The stones no record on the metal stands for."""
     seen = {k for spec, pose in mesh.metadata.get("seats") or () for _, k in gem_fit._near(stones, spec, pose)}
@@ -130,8 +124,8 @@ def check(name: str) -> list[str]:
     if bare := unrecorded(mesh, stones):
         wrong.append(f"no seat record for stones {bare}")
     full = empty(mesh, stones, found)
-    if full != FALSE_SEATS.get(name, 0):
-        wrong.append(f"{full} seats read empty with every stone in, {FALSE_SEATS.get(name, 0)} known")
+    if full:
+        wrong.append(f"{full} seats read empty with every stone in")
     if missed := [i for i in range(len(stones)) if empty(mesh, stones[:i] + stones[i + 1:], found) <= full]:
         wrong.append(f"a missing stone goes unnoticed for {missed}")
     return [f"{name} ({len(stones)} stones): {w}" for w in wrong] or [f"{name} ({len(stones)} stones)"] * 0

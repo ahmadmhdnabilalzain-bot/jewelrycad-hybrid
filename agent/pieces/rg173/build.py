@@ -112,14 +112,20 @@ FACETS = 360
 
 
 BENCH = ('Setting the seven stones of the disc. As cast, the six inner beads lean 0.07 mm over the stones, the six outer ones 0.08 to '
-         '0.09 mm: no stone goes in before its seat is cut, and none may be forced. Cut a notch of about 0.1 mm into each bead, no deeper, '
-         'with a bur of the stone\'s own size (1.15 mm), straight down to the ledge. Then lay the stone in and press the bead down.',
+         '0.09 mm: no stone goes in before its seat is cut, and none may be forced. Cut each of the seven seats once, with a bur of the stone\'s '
+         'own size (1.15 mm), no wider, straight down to the ledge: that leaves a notch of about 0.1 mm in each bead. Then lay the stone in and press the bead down.',
          'After that cut a core of about 0.22 mm is left of each of the six inner beads and 0.35 mm of the six outer ones, at the height '
-         'where they hold. The inner ones are slender: do not cut them twice, and push them down gently.',
+         'where they hold. The inner ones are slender: push them down gently.',
          'Order: the middle stone first; then the six outer stones, let in from the rim side; then push all twelve beads down on to the '
-         'stones. The single stone comes last. Its bezel leaves it 0.01 mm of room: try the real stone before anything else, open the '
-         'seat if it does not drop in, then rub the bezel over all round.',
+         'stones. The single stone comes last. Its seat has only 0.005 mm of room round the girdle as drawn, before '
+         'shrinkage: try the real stone before anything else, open the seat if it does not drop in, then rub the lip over all round.',
          'Then look at the six inner beads under a loupe: each must lie on its three stones, with no crack at its foot.',
+         'Polish the rim and the field by hand, no hard wheel over the rim: take at most 0.03 to 0.05 mm off. The lower left of the rim '
+         'is the thinnest place (0.23 to 0.25 mm just under its crest): polish it lightly.',
+         'Beside the two bottom stones the rim itself is the wall of the seat: 0.24 and 0.26 mm at the girdle, 0.22 to 0.23 mm just above, '
+         'over a height of about 0.13 mm. Never widen those two seats outward, and leave that spot out when polishing.',
+         'The wall of the small bezel round its light hole is 0.43 mm thick under the stone. It is meant: the bezel is as wide as in the '
+         'photo, and the hole lets light in and lets the stone be cleaned.',
          'The band is 1.00 mm high and 0.72 mm wide beside the disc. The width is the photo\'s, and slimmer than usual for a ring worn '
          'daily: it can bend. Ask the caster for a yes to it, and tell the wearer to take the ring off for sport, housework and sleep.')
 
@@ -451,7 +457,8 @@ def build(photo: Path, light: bool = False) -> Piece:
     overlap = look.outline(photo, cam, metal)['overlap']
     if overlap < MIN_OUTLINE:
         raise ValueError(f'the ring covers {overlap} of the photo\'s outline, under {MIN_OUTLINE}: is this the photo of rg173?')
-    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg173')
+    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg173',
+                            hollow='light hole under the small stone', wall_mm=0.43)   # the bezel's wall round it (NOTES 15)
     return Piece(metal, gems, order, cam, counted(), remarks=BENCH)
 
 

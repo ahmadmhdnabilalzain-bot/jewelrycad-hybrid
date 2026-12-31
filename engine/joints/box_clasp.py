@@ -194,6 +194,13 @@ def plan(width: float, karat: int = 18, length: float | None = None, height: flo
         for _ in range(30):
             t_base = W / 2 - wall - stack(flex) - low
             flex = _flex_for(L, wall, lip, t_base)
+        leaf = _flex_for(L, wall, lip)
+        if flex.strain > strain_limit(karat) >= leaf.strain:  # that thick a leaf takes a set: widen for the guide instead
+            grown.append(f"box width {W:.2f} raised by {SLOT + GUIDE_MIN - extra:.2f} for a guide beside the spring: "
+                         "the leaf that would fill it stays bent")
+            W, t_base, flex = W + SLOT + GUIDE_MIN - extra, LEAF_T, leaf
+            low = -W / 2 + wall + CLEARANCE  # the wall moved out: left behind, the tongue slid sideways off its catch
+            guide = (low, low + GUIDE_MIN)
     top = W / 2 - wall - stack(flex)
     if not length and flex.strain > strain_limit(karat):  # spring_length() reckons with a base leaf of LEAF_T; one
         return _lengthened(width, karat, height, L)       # thickened to fill the box asks for a longer box

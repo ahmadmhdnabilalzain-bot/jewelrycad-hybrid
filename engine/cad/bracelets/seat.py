@@ -17,6 +17,7 @@ import detail_metrics as DM
 import export as E
 import findings as F
 import joints as J
+from cad import heads as H
 
 from .model import BraceletError
 
@@ -67,6 +68,14 @@ def gem_solid(stone: E.Stone, grow: float = 0.0) -> m3d.Manifold:
     if out.status() != m3d.Error.NoError:
         raise BraceletError(f"seat: the {stone.name} body is not a solid ({out.status()})")
     return out
+
+
+def opening(stone: E.Stone, karat: int = 18) -> m3d.Manifold:
+    """The open middle of the girdle frame, over the frame's height and up."""
+    L, W = stone.dims
+    wall = F.karat_value(WALL, "flat", karat)
+    inside = m3d.CrossSection([_outline(stone.shape, L + 0.3 - 2 * wall, W + 0.3 - 2 * wall)])
+    return m3d.Manifold.extrude(inside, FRAME_T + 1.0).translate([0, 0, -FRAME_T - 0.05])
 
 
 def _path(foot: np.ndarray, knee: np.ndarray, top: np.ndarray, radius: float) -> tuple:
@@ -155,7 +164,10 @@ def basket(shape: str, L: float, W: float, karat: int = 18, material: str = "dia
         foot = p * 0.72 / 1.0
         foot, knee, top = ((*foot, z_low - FRAME_T + claw / 2), (*centre, -0.4), (*centre, CLAW_OVER))
         parts.append(_claw(foot, knee, top, claw / 2))
-    metal = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add) - gem_solid(stone, FIT)
+    # the library's seat, not a copy of the gem: it leaves the seat record bench.gem_fit holds the stone against
+    girdle = H.girdle_z(shape, W) + H.proportions(shape, W)["girdle"] / 2
+    cut = H.seat_cutter(shape, L, W, depth + 1.0, fit=FIT, hole_ratio=None)
+    metal = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add) - cut.translate([0, 0, -girdle])
     bodies = [b for b in metal.decompose() if b.volume() > 0.05]
     if len(bodies) != 1:
         raise BraceletError(f"seat: the basket for {stone.name} is {len(bodies)} bodies")
