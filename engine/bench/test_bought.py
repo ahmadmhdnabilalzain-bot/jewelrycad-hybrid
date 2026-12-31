@@ -80,6 +80,7 @@ def test_a_jump_ring_through_its_hole_is_passed_and_one_through_the_gold_is_refu
     assert said(lug(0.45), findings=ring) == []
     found = said(m3d.Manifold.cube([0.8, 1.6, 1.6], True).translate([0, 0, -1.2]), findings=ring)
     assert len(found) == 1 and 'jump ring' in found[0] and 'mm3' in found[0] and '-1.' in found[0], found
+    assert 'cut its recess/hole in the metal or move it' in found[0], found
 
 
 def test_a_part_that_only_rests_on_the_gold_is_passed():

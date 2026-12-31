@@ -5,6 +5,7 @@
 import dataclasses
 import warnings
 
+import manifold3d as m3d
 import numpy as np
 import trimesh
 
@@ -138,3 +139,36 @@ assert SS.fill(trimesh.util.concatenate([_bangle, _charm]), _stone, seats=[_smal
     "a seat on a bangle that carries a charm"
 assert SS.fill(_link([0, 5.0, 0], 0), _stone, seats=[_opening], invent=False)[1]["empty_seats"] == 1, "a ring that holds nothing may be a seat"
 print("chain link vs empty seat: OK")
+
+# a window is open right through and has nothing to sit a stone on: no seat (glbr0031's link windows read as empty
+# seats, so the job's pictures were refused). A drilled seat whose stone is missing stays an empty seat.
+def rounded(w, length, r, z):
+    out = []
+    for sx, sy in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
+        for a in np.linspace(0, np.pi / 2, 9):
+            c, s = (np.cos(a), np.sin(a)) if sx * sy > 0 else (np.sin(a), np.cos(a))
+            out.append([sx * (w / 2 - r + r * c), sy * (length / 2 - r + r * s), z])
+    return out
+
+
+def window_plate(w, length, r, chamfer, t):
+    hull = m3d.Manifold.hull_points
+    body = hull(rounded(w + 2, length + 2, 0.6, -t) + rounded(w + 2, length + 2, 0.6, -chamfer)
+                + rounded(w + 2 - 2 * chamfer, length + 2 - 2 * chamfer, 0.6 - chamfer / 2, 0))
+    lip = rounded(w + 2 * chamfer, length + 2 * chamfer, r + chamfer, 0.001)
+    cut = hull(rounded(w, length, r, -t - 1) + rounded(w, length, r, -chamfer) + lip)
+    return S.manifold_to_trimesh(body - cut - hull(lip + rounded(w + 2 * chamfer, length + 2 * chamfer, r + chamfer, 1)))
+
+
+found = SS.detect_seats(window_plate(1.2, 2.4, 0.6, 0.15, 1.0))
+assert not found, [s.to_json() for s in found]
+for hole in (0.5, 0.7):
+    cutter = S.cq_to_manifold(S.round_seat_cutter(2.0, 3.0, hole))
+    plate = m3d.Manifold.cube([10, 5, 1.4], True).translate([0, 0, -0.7])
+    for x in (-2.6, 0, 2.6):
+        plate -= cutter.translate([x, 0, 0])
+    found = SS.detect_seats(S.manifold_to_trimesh(plate))
+    _, rep = SS.fill(S.manifold_to_trimesh(plate), [], seats=found, invent=False)
+    seats = [s for s in found if abs(s.d / 2.0 - 1) < 0.12]
+    assert len(seats) == 3 and rep["empty_seats"] == len(found), (hole, [s.to_json() for s in found])
+print("window vs empty seat: OK")
