@@ -142,6 +142,42 @@ def test_a_straight_pin_goes_into_the_hinge():
     assert room > 0.01 and (pin ^ (box + strap)).volume() < 1e-6
 
 
+def as_drawn(drawn, written):
+    """A written casting, which lies in its casting position, turned back onto the drawing it came from."""
+    import seats
+    from bench import split
+    want = seats.trimesh_to_manifold(drawn)
+    for normal in (None, *np.vstack([np.eye(3), -np.eye(3)])):
+        lies = split.casting_position(drawn, normal)
+        if not np.allclose(lies.extents, written.extents, atol=0.03):
+            continue
+        a, b = lies.vertices - lies.vertices.mean(0), drawn.vertices - drawn.vertices.mean(0)
+        u, _, vt = np.linalg.svd(b.T @ a)
+        rot = u @ np.diag([1, 1, np.linalg.det(u @ vt)]) @ vt
+        shift = drawn.vertices.mean(0) - rot @ (lies.vertices.mean(0) + written.bounds[0] - lies.bounds[0])
+        solid = seats.trimesh_to_manifold(written).transform(np.column_stack([rot, shift]))
+        if (solid ^ want).volume() > 0.995 * want.volume():
+            return solid
+    raise AssertionError(f'the written file {written.extents} is not the drawn casting {drawn.extents}')
+
+
+def run_poses(m) -> list:
+    """How each link of a cast run stands against its place in the shut line."""
+    from joints.base import rotation_about
+    about, pose, out = m.joints(), np.eye(4), [np.eye(4)]
+    for k in range(m.RUN_OF - 1):
+        pose = pose @ np.vstack([rotation_about(about[k][2], (0, 1, 0), m.CURL), [0, 0, 0, 1]])
+        out.append(pose.copy())
+    return out
+
+
+def link_of(m, bodies, k: int, pose):
+    """Link k of a run, back at the front of the line with its stone's girdle at z 0."""
+    centre = (pose @ np.array([m.GIRDLE * np.sin(m.link_angle(k)), 0, m.GIRDLE * np.cos(m.link_angle(k)), 1]))[:3]
+    near = min(bodies, key=lambda b: np.linalg.norm(np.reshape(b.bounding_box(), (2, 3)).mean(0) - centre))
+    return near.transform(np.linalg.inv(pose)[:3]).rotate([0, -np.degrees(m.link_angle(k)), 0]).translate([0, 0, -m.GIRDLE])
+
+
 def test_the_written_files_have_a_free_spring_and_a_straight_hinge():
     """The same two on the STL that goes out, both weights: the joined file and the castings. Nothing signed: skipped, and said."""
     import trimesh
@@ -165,13 +201,9 @@ def test_the_written_files_have_a_free_spring_and_a_straight_hinge():
         room = pin_room(m, found['clasp_box'][0] + found['safety'][0])
         cast = {n: s for n, s, *_ in m.castings(m.bracelet(light, cast=True))}
         for name in ('clasp_tongue',):                      # its own file, laid at its own origin: moved back onto the drawing
-            want = np.array(seats.trimesh_to_manifold(cast[name]).bounding_box())
             part = [f for f in files if 'PART' in f.name and name in f.name]
             assert len(part) == 1, (name, [f.name for f in files])
-            solid = seats.trimesh_to_manifold(trimesh.load(part[0]))
-            have = np.array(solid.bounding_box())
-            assert np.allclose(have[3:] - have[:3], want[3:] - want[:3], atol=0.05), (name, have, want)
-            gap_cast = spring_gap(m, solid.translate((want - have)[:3].tolist()).rotate([0, back, 0]))
+            gap_cast = spring_gap(m, as_drawn(cast[name], trimesh.load(part[0])).rotate([0, back, 0]))
         print(f'  {weight}, written: spring free by {gap:.3f} mm (its casting {gap_cast:.3f}), the 0.80 wire goes in with {room:.3f} mm round it')
         assert min(gap, gap_cast) >= 0.2 and room > 0.01
 
@@ -247,6 +279,69 @@ def test_the_claws_as_cast_leave_enough_behind_the_bearing():
             slit = max((at.slice(0.30) ^ m.m3d.CrossSection.square([6.5, 7.2], True) ^ at.slice(-0.40) - at.slice(z)).area() for z in (-0.3, -0.2, -0.1, 0.0, 0.1, 0.2))
             print(f'  {name}: claws {whole:.2f} mm thick as cast, {left:.2f} mm behind the bearing, slit {slit:.4f}')
             assert whole >= 0.8 and left >= 0.40 and left >= 0.49 * whole
+
+
+def thinnest(m, section) -> float:
+    """The widest circle that fits into it, mm."""
+    lo, hi = 0.0, 1.6
+    while hi - lo > 0.004:
+        k = (lo + hi) / 2
+        lo, hi = (k, hi) if section.offset(-k / 2, m.m3d.JoinType.Round).area() > 1e-6 else (lo, k)
+    return lo
+
+
+def shafts(m, flat) -> list:
+    """The narrowest section of each upright claw round one stone, over its free height. flat: the girdle at z 0."""
+    out = [9.0] * 4
+    for z in np.arange(-0.45, 0.76, 0.05):
+        for c in flat.slice(z).decompose():
+            x0, y0, x1, y1 = c.bounds()
+            if c.area() > 0.02 and x1 - x0 < 1.6 and min(abs(y0), abs(y1)) > 1.9 and max(abs(x0), abs(x1)) < 3.3:
+                k = (x0 + x1 > 0) + 2 * (y0 + y1 > 0)
+                out[k] = min(out[k], thinnest(m, c))
+    assert max(out) < 9, f'a claw is not found: {out}'
+    return out
+
+
+def test_one_claw_cut_down_to_its_old_thickness_is_found():
+    """The planted fault: 0.41 mm, as the claws were at 535b58aa, and only over a tenth of a millimetre of their height."""
+    m = module()
+    good = m.opened(m.one_link(), [m.stone_at(0.0, 0.0)]).translate([0, 0, -m.GIRDLE])
+    edge = good.slice(0.2).bounds()[3]
+    bad = good - m.m3d.Manifold.cube([3, 3, 0.1]).translate([0.5, edge - 0.41 - 3, 0.15])
+    fine, cut = shafts(m, good), shafts(m, bad)
+    print(f'  drawn {min(fine):.2f} mm; the planted claw {min(cut):.2f}')
+    assert min(fine) >= 0.50 and abs(min(cut) - 0.41) < 0.03 and sum(v < 0.5 for v in cut) == 1
+
+
+def test_the_claws_of_the_written_castings_are_half_a_millimetre_thick():
+    """On the files the caster gets, every claw of a run and of both clasp halves, at every height."""
+    import trimesh
+    import seats
+    m = module()
+    signed = Path(__file__).resolve().parents[3] / 'data/proof/signed/glbr0031'
+    for light, weight in ((False, 'standard'), (True, 'lightweight')):
+        files = sorted((signed / weight).glob('*.stl'))
+        if not files:
+            print(f'  {weight}: NOT CHECKED, no written files in {signed / weight}')
+            continue
+        cast = {n: s for n, s, *_ in m.castings(m.bracelet(light, cast=True))}
+        found = {}
+        for name in ('links', 'clasp_box', 'clasp_tongue'):
+            part = [f for f in files if 'PART' in f.name and name in f.name]
+            assert len(part) == 1, (name, [f.name for f in files])
+            solid = as_drawn(cast[name], trimesh.load(part[0]))
+            if name == 'links':
+                bodies = solid.decompose()
+                assert len(bodies) == m.RUN_OF, len(bodies)
+                values = [v for k, pose in enumerate(run_poses(m)) for v in shafts(m, link_of(m, bodies, k, pose))]
+            else:
+                here = m.GEMS[:2] if name == 'clasp_box' else m.GEMS[2:]
+                values = [v for g in here for v in shafts(
+                    m, solid.rotate([0, -np.degrees(m.clasp_angle() + g / m.R0), 0]).translate([0, 0, -m.GIRDLE]))]
+            found[name] = values
+        print(f'  {weight}, written, as cast:', {n: f'{len(v)} claws, narrowest {min(v):.2f} mm' for n, v in found.items()})
+        assert min(min(v) for v in found.values()) >= 0.50
 
 
 def test_the_links_of_one_casting_stay_apart():
