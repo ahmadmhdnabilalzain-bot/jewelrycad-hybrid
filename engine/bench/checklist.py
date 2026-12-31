@@ -10,6 +10,7 @@ piece is the one in the photo is a separate question, answered by someone who di
 """
 from __future__ import annotations
 
+import difflib
 import functools
 import hashlib
 import json
@@ -43,9 +44,13 @@ from cad.bracelets import chain, ends, taut, check as bracelet_check
 from cad.bracelets.model import BraceletError
 
 
+# what an order may be for; a word that is none of these gets no rule of its own, so it is refused and never guessed at
+ORDER_KINDS = ('ring', 'bracelet', 'pendant', 'necklace', 'earrings', 'brooch', 'cufflinks', 'tie_bar')
+
+
 @dataclass(frozen=True)
 class Order:
-    kind: str                                 # ring | bracelet | pendant | necklace | earrings
+    kind: str                                 # one of ORDER_KINDS
     karat: str = '18k'
     colour: str = 'yellow'
     bodies: int = 1                           # castings in the file: an earring pair is 2
@@ -87,6 +92,10 @@ class Order:
     piece_type: str | None = None   # 'earring.hoop': length_mm is then its outer diameter, not its height
 
     def __post_init__(self):
+        if self.kind not in ORDER_KINDS:
+            near = difflib.get_close_matches(str(self.kind), ORDER_KINDS, 1)
+            raise ValueError(f'kind {self.kind!r}: ' + (f'did you mean {near[0]!r}? ' if near else '')
+                             + f'one of {", ".join(ORDER_KINDS)}')
         if self.joint is not None and self.joint not in joint.KINDS:
             raise ValueError(f'joint {self.joint!r}: one of {joint.KINDS}')
         if self.style is not None and self.style not in split.MOVING:

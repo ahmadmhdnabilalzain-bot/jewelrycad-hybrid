@@ -48,7 +48,12 @@ OVAL_RATIO = .85               # inner minor over major of a bangle where the or
 SHELL_MM = .8                  # the wall of a dome with windows
 BANGLE_MM = 58.0               # inner major axis, likewise
 ROUND_THE_FINGER = ('ring', 'bracelet')
-ASSUMED_MM = dict(ring=24.0, pendant=35.0, earrings=20.0, bracelet=70.0, necklace=160.0, brooch=45.0)   # longest side
+PAIRS = ('earrings', 'cufflinks')       # two pieces that are never welded into one
+ASSUMED_MM = dict(ring=24.0, pendant=35.0, earrings=20.0, bracelet=70.0, necklace=160.0, brooch=45.0,
+                  # one face of a cufflink, and a tie bar (design_craft cufflink_construction, tie_bar_construction)
+                  cufflinks=17.0, tie_bar=45.0)   # longest side
+# pieces whose ordered length is the size of the casting itself, so that it gives the scale until a mark does better
+SIZED_BY_ORDER = ('brooch', 'cufflinks', 'tie_bar')
 STAGGER_MM = 2e-3            # parts are moved apart by this much each before they are joined
 SPECK_MM3 = 1e-3             # a body smaller than this is a leaf the union left, not metal to weld to
 OPENING_PX = 100             # a patch of ground inside an outline below this is a glint of the cut, not an opening
@@ -82,7 +87,7 @@ def read_order(folder: Path) -> dict:
         raise ValueError(f'{path}: no order. Write at least {{"kind": "ring"}}')
     order = json.loads(path.read_text(encoding='utf-8'))
     if not isinstance(order, dict) or not order.get('kind'):
-        raise ValueError(f'{path}: give "kind" (ring, pendant, earrings, bracelet, necklace, brooch)')
+        raise ValueError(f'{path}: give "kind" (one of {", ".join(sorted(ASSUMED_MM))})')
     return order
 
 
@@ -116,11 +121,34 @@ def scale_of(order: dict, spec: dict, mask: np.ndarray) -> tuple[float, str, str
             return order['inner_diameter_mm'] / long_px, 'the finger hole seen in the photo', None
     ys, xs = np.nonzero(mask)
     longest = max(np.ptp(xs), np.ptp(ys))
+    if order['kind'] in SIZED_BY_ORDER and order.get('length_mm'):
+        if order['kind'] == 'cufflinks':                     # the order's size is one face, not the pair
+            longest = max(max(np.ptp(x) for x in np.nonzero(m)) for m in _faces(mask))
+        return order['length_mm'] / longest, 'the ordered size', None
     assumed = ASSUMED_MM.get(order['kind'])
     if assumed is None:
         raise ValueError(f'unknown kind {order["kind"]!r}: one of {sorted(ASSUMED_MM)}')
     return assumed / longest, f'ASSUMED: longest side {assumed} mm', (
         'one real dimension of the piece (add `scale:` to elements.yaml). Every size below is assumed until then')
+
+
+def _faces(mask: np.ndarray) -> list[np.ndarray]:
+    """The one or two faces of a pair of cufflinks in the cut-out, left first."""
+    from . import pair                                                     # it builds on this module
+    return pair.patches(mask)
+
+
+def _flat_faces(mask: np.ndarray) -> list[dict]:
+    """One flat body a face; a photo of one face gets its twin beside it."""
+    out = []
+    for i, face in enumerate(_faces(mask)):
+        outer, openings = traced(face)
+        out.append(dict(name=f'face_{i + 1}', shape='plate', points=outer, holes=openings))
+    if len(out) == 1:
+        step = np.ptp(out[0]['points'], axis=0)[0] * 1.3
+        twin = lambda q: [[x + float(step), y] for x, y in q]
+        out.append(dict(out[0], name='face_2', points=twin(out[0]['points']), holes=[twin(h) for h in out[0]['holes']]))
+    return out
 
 
 def lean_from_loop(outer, inner) -> float:
@@ -813,7 +841,9 @@ def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, he
                        for p in drawn)
     metal = ', '.join(f"part_{p['name']}(photo)" for p in drawn if p['shape'] not in ('stones', 'head'))
     seen = [q for p in drawn if p['shape'] == 'stones' for q in p['args']['stones']]
-    apart = ', weld=False' if order['kind'] == 'earrings' else ''
+    apart = ', weld=False' if order['kind'] in PAIRS else ''
+    if order['kind'] == 'cufflinks':
+        kept['bodies'] = 2
     hangs = ''
     if hung:
         hangs = f", bail=Bail({hung['centre']!r}, 'Z', {hung['chain']!r})"
@@ -963,11 +993,14 @@ def start(folder) -> dict:
     spec = (yaml.safe_load(spec_path.read_text(encoding='utf-8')) or {}) if spec_path.is_file() else {}
     flat = not spec.get('elements')
     if flat:
-        outer, openings = traced(mask)
-        body = dict(name='body', shape='plate', points=outer, holes=openings)
+        if order['kind'] == 'cufflinks':
+            bodies = _flat_faces(mask)
+        else:
+            outer, openings = traced(mask)
+            bodies = [dict(name='body', shape='plate', points=outer, holes=openings)]
         if not spec_path.is_file():
-            spec_path.write_text(TEMPLATE + '  - ' + json.dumps(body) + '\n', encoding='utf-8')
-        spec = dict(spec, elements=[body])
+            spec_path.write_text(TEMPLATE + ''.join('  - ' + json.dumps(b) + '\n' for b in bodies), encoding='utf-8')
+        spec = dict(spec, elements=bodies)
     if 'top' in (spec.get('camera') or {}) or any(e.get('shape') == 'curve' for e in spec['elements']):
         from . import ring_curves                                              # it builds on this module
         return ring_curves.run(folder, order, cut, spec)
@@ -1063,7 +1096,7 @@ def start(folder) -> dict:
     welds: list = []
     joined = None
     if body := [solids[p['name']] for p in drawn if p['shape'] not in ('stones', 'head')]:     # a field alone has nothing to weld
-        joined = join(body, welds, weld=order['kind'] != 'earrings')
+        joined = join(body, welds, weld=order['kind'] not in PAIRS)
     if ring_heads:
         joined = headed(joined, cam, ring_heads, float(top), order.get('karat', 18))[0]
     read = [q for p in drawn if p['shape'] == 'stones' for q in p['args']['stones']]

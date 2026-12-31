@@ -8,7 +8,7 @@ import sys
 
 import stone_policy
 from bench import cutout
-from bench.checklist import Order
+from bench.checklist import ORDER_KINDS, Order
 
 from .loop import Job, Limits, new_job
 from .model import Model
@@ -16,7 +16,7 @@ from .model import Model
 
 def order_arguments(ap: argparse.ArgumentParser) -> None:
     """What a customer orders, and what a job may not read."""
-    ap.add_argument('--kind', required=True, choices=('ring', 'bracelet', 'pendant', 'necklace', 'earrings', 'brooch'))
+    ap.add_argument('--kind', required=True, choices=ORDER_KINDS)
     ap.add_argument('--karat', default='18k')
     ap.add_argument('--colour', default='yellow', choices=('yellow', 'white', 'rose'))
     ap.add_argument('--diameter', type=float, help="a ring's inside diameter or a bangle's inside width, mm")

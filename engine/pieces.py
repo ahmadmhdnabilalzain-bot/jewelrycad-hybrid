@@ -35,6 +35,19 @@ PIECES = {p.name: p for p in (
     Piece('earrings', 'earring', 'pair of earrings', 'a pair of earrings (category earring)'),
 )}
 
+# the jeweller agent makes these and the app does not offer them yet (web/lib/types.ts), so a customer's order for one
+# reaches the engine only through the agent
+AGENT_ONLY = {p.name: p for p in (
+    Piece('brooch', 'brooch', 'brooch', 'a brooch'),
+    Piece('cufflinks', 'cufflinks', 'pair of cufflinks', 'a pair of cufflinks'),
+    Piece('tie_bar', 'tie_bar', 'tie bar', 'a tie bar or tie clip'),
+)}
+
+
+def ordered(name: str) -> Piece:
+    """Every piece an order may name: the app's and the agent's own."""
+    return AGENT_ONLY[name] if name in AGENT_ONLY else named(name)
+
 
 def named(name: str) -> Piece:
     if name not in PIECES:
