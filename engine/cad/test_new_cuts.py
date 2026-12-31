@@ -70,7 +70,8 @@ def test_a_head_seat_of_these_cuts_crosses_as_data():
 def test_claws_and_bezel_hold_on_the_exported_ring():
     for shape, L, W in CASES:
         for head in (H.claw_head, H.bezel_head):
-            problems = SP.problems(head(shape, L, W))
+            band = {"band_w": SP.BAND_W} if head is H.claw_head else {}  # told the band it stands on, as plan.py does
+            problems = SP.problems(head(shape, L, W, **band))
             assert not problems, (shape, L, W, head.__name__, problems[:4])
 
 
