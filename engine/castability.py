@@ -64,6 +64,7 @@ MIN_PATCH_AREA = 0.25   # mm2: a thin spot must cover at least this connected ar
 THIN_WALL_MM = 0.12
 THIN_WALL_MM2 = 0.04        # one face of a 0.23 mm round membrane
 SEAM_MM = 0.015             # two surfaces closer than the finest laser spot's radius (17 um) are a seam, not metal
+PAPER_MM2 = 0.03            # both faces of a skin together: under this it is a crumb where two surfaces cross
 WALL_EVEN_MM = 0.02         # the thickness may change this much within WALL_NEAR: a wedge's taper changes more
 WALL_NEAR = 0.1
 FEED_RATIO = 1.3        # a section may be fed through a neck down to 1/1.3 of its own thickness
@@ -1269,6 +1270,31 @@ def thin_walls(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2, t=None):
     return [(sel[label == c], float(np.median(t[sel[label == c]]))) for c in np.flatnonzero(area >= min_area)]
 
 
+def paper_skins(bodies, F) -> list[str]:
+    """Places where the metal behind a face is thinner than a seam (SEAM_MM). `thin_walls` leaves those out, as two
+    surfaces that only meet, and the feather check wants a wedge 1 mm long: a ring of paper 0.5 mm across round the foot
+    of a dome passed both. Told, not failed: faces of a bad union can lie this way too."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    t = through(bodies, F, SEAM_MM)
+    thin = np.flatnonzero(t < SEAM_MM)
+    if not len(thin):
+        return []
+    P = F['P'][thin]
+    pairs = cKDTree(P).query_pairs(3 * WALL_NEAR, output_type='ndarray')
+    joined = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(P), len(P)))
+    label = connected_components(joined, directed=False)[1]
+    area = np.bincount(label, weights=F['A'][thin])
+    places = sorted(((area[c], thin[label == c]) for c in np.flatnonzero(area >= PAPER_MM2)), key=lambda p: -p[0])
+    if not places:
+        return []
+    first = places[0][1]
+    return [f'RISKY: paper-thin metal under {SEAM_MM} mm at {len(places)} place{"s" if len(places) > 1 else ""}, the '
+            f'largest {places[0][0]:.2f} mm2 of faces, {float(np.median(t[first])):.3f} mm thick, at '
+            f'{np.round(patch_place(F, first, SEAM_MM), 2).tolist()}: it will not cast, and tears at the polish']
+
+
 def check_thickness(F, g, cls, prongs, shank, walls=(), designer_file=False):
     warn = np.array([THRESHOLDS[c]['warn'] for c in CLASS_NAMES])[cls]
     fail = np.array([THRESHOLDS[c]['fail'] for c in CLASS_NAMES])[cls]
@@ -2056,7 +2082,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     rep['samples'] = int(len(F['T']))
     rep['checks'] = {k: {kk: vv for kk, vv in v.items() if not kk.startswith('_')} for k, v in checks.items()}
     rep['verdict'] = _verdict(*(v['verdict'] for v in checks.values()))
-    rep['risky'] = risky_walls(F, g) + narrow_gaps(F, U)
+    rep['risky'] = risky_walls(F, g) + narrow_gaps(F, U) + paper_skins(bodies, F)
     # the extreme value of every graded feature, independent of the floors: analysis/castability/proven_floors.py
     # turns the designer files' extremes into PROVEN
     rep['extremes'] = {f'{k}.{kk}': vv for k, v in checks.items() for kk, vv in v.get('extremes', {}).items()
