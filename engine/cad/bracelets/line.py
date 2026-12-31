@@ -21,6 +21,7 @@ import numpy as np
 import export as E
 import findings as F
 import joints as J
+import lighten
 import seats
 from joints.base import box
 from joints.box_clasp import EMBED as CLASP_EMBED
@@ -95,6 +96,32 @@ def _setting(b: seat.Basket, axis_z: float, karat: int) -> Setting:
     """The basket with its hinges as close as the claws, the light opening and the knuckles allow."""
     reach = max(b.half_length + J.CLEARANCE / 2, _leaf_start(link_joint(karat)) + ROOT_MIN + LIGHT / 2)
     return Setting(b, reach, axis_z)
+
+
+def _scooped(metal: m3d.Manifold, s: Setting, karat: int) -> m3d.Manifold:
+    """The light version of a link: a pocket up into the root each side of the stone, from the underside, which lies on
+    the wrist and is seen by no view as worn. The karat's lightest wall stays above it, and its rail at the link's end
+    and sides; toward the middle it opens into the light opening under the stone."""
+    floor = lighten.floors(f"{karat}k", "lightest")
+    wall, rail = floor["wall"], floor["rail"]
+    inner = max(s.reach - _leaf_start(link_joint(karat)) - ROOT_IN, LIGHT / 2)
+    outer = s.reach - J.CLEARANCE / 2 - rail
+    half = s.basket.stone.dims[1] / 2 + 0.15 - rail
+    t = F.karat_value(ROOT_T, "flat", karat)
+    if outer - inner < wall or half < wall or t <= wall:
+        return metal
+    bottom = s.axis_z - t / 2
+    pockets = m3d.Manifold()
+    for sign in (-1, 1):
+        pocket = box(sorted((sign * inner, sign * outer)), (-half, half), (bottom - 1.0, bottom + t - wall))
+        pocket -= seat.gem_solid(s.basket.stone, PAVILION_GAP + wall)
+        under = pocket ^ metal
+        # no gold that far above, toward this end or toward either side of the line: keep this place
+        for move in ((0, 0, wall), (sign * rail, 0, 0), (0, rail, 0), (0, -rail, 0)):
+            pocket -= (under.translate(move) - metal).translate([-v for v in move])
+        pockets += pocket
+    kept = [c for c in pockets.decompose() if c.volume() > 0.05]
+    return metal - sum(kept, m3d.Manifold()) if kept else metal
 
 
 def _root(s: Setting, sign: int, karat: int) -> m3d.Manifold:
@@ -180,7 +207,7 @@ def _layout(settings: tuple, bar: float, run: float) -> Layout:
     return Layout(chain, tuple(centres), tuple(axes), run)
 
 
-def _links(layout: Layout, bar: float, karat: int, clasp=None) -> tuple:
+def _links(layout: Layout, bar: float, karat: int, clasp=None, light: bool = False) -> tuple:
     """([metal of each link in place], start fitting, finish fitting); equal inner links are built once. With a box
     clasp the end links are plain-tabbed, the clasp halves are fused on afterwards and there are no fittings."""
     last = len(layout.settings) - 1
@@ -192,6 +219,7 @@ def _links(layout: Layout, bar: float, karat: int, clasp=None) -> tuple:
         return halves[id(s)]
 
     whole: dict = {}
+    lightened: dict = {}
     out, fittings = [], []
     def tab(metal, s, sign, distance):
         if clasp:
@@ -210,7 +238,12 @@ def _links(layout: Layout, bar: float, karat: int, clasp=None) -> tuple:
             metal, fitting = whole[id(s)], None
         if fitting:
             fittings.append((fitting.ring_name, fitting.ring.translate([x, 0, 0])))
-        out.append(seats.as_one(metal).simplify(SLIVER).translate([x, 0, 0]))
+        metal = seats.as_one(metal).simplify(SLIVER)
+        if light and i not in (0, last):  # the end links carry the clasp or fittings: left solid
+            if id(s) not in lightened:
+                lightened[id(s)] = seats.as_one(_scooped(metal, s, karat)).simplify(SLIVER)
+            metal = lightened[id(s)]
+        out.append(metal.translate([x, 0, 0]))
     return out, *fittings
 
 
@@ -233,7 +266,7 @@ def _build(design: Design, closed: float) -> Piece:
     clasp = _clasp(design, baskets, axis_z)
     closing = _clasp_length(clasp) if clasp else ends.closing_length(karat)
     layout = _layout(settings, bar, target - closing)
-    metals, *fittings = _links(layout, bar, karat, clasp)
+    metals, *fittings = _links(layout, bar, karat, clasp, design.light)
     if clasp:  # the box closes the finish end, the tongue starts the run: one closed length apart
         a, b = (clasp.anchors[side].point[0] for side in "ab")
         for i, side, mouth in ((-1, "a", layout.run - CLASP_EMBED - a), (0, "b", CLASP_EMBED - b)):

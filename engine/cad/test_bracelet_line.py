@@ -18,6 +18,7 @@ sys.path.insert(0, str(ENGINE))
 import detail_metrics  # noqa: E402
 import export  # noqa: E402
 import joints as J  # noqa: E402
+import lighten  # noqa: E402
 import design_spec as D  # noqa: E402
 import seats  # noqa: E402
 from cad import bracelets as K  # noqa: E402
@@ -170,6 +171,37 @@ def finds_the_metal_within_reach():
         assert np.array_equal(near, nearest <= reach) and 0 < near.sum() < len(points), (reach, near.sum())
 
 
+def the_light_version_takes_gold_only_from_the_wrist_side():
+    """Row 122: every design is offered lighter. A tennis link's gold that no wearing view shows is the underside of
+    the root under each stone: 0.8 stays above the pocket and on every side of it."""
+    from bench import checklist, shown_loss
+    from bench.piece import Piece
+    design = read("readings.json", "glbr0031", 170.0)
+    standard, light = build(design), build(replace(design, light=True))
+    assert [s.position for s in light.stones] == [s.position for s in standard.stones]
+    full, left = standard.metal(), light.metal()
+    taken = full - left
+    assert taken.volume() > 0.005 * full.volume(), f"{taken.volume():.1f} mm3 of {full.volume():.0f} taken: not a saving"
+    assert (left - full).volume() < 0.01, "the light version has metal the standard one has not"
+    floor = lighten.floors("18k", "lightest")
+    wall, rail = floor["wall"], floor["rail"]
+    for move in ((0, 0, wall), (0, rail, 0), (0, -rail, 0)):
+        out = (taken.translate(move) - full).volume()
+        assert out < 0.01 * taken.volume(), f"under the floor beside the pockets toward {move}: {out:.2f} mm3"
+    for stone in standard.stones:  # and toward each end of each link, away from the stone
+        for sign in (-1, 1):
+            x = float(stone.position[0])
+            end = taken ^ line.box(sorted((x, x + sign * 3.0)), (-9.0, 9.0), (-9.0, 9.0))
+            out = (end.translate((sign * rail, 0, 0)) - full).volume()
+            assert out < 0.01 * taken.volume(), f"under the rail at the end of the link at x {x:.1f}: {out:.2f} mm3"
+    def piece(linked):
+        return Piece(seats.manifold_to_trimesh(linked.metal()), list(linked.stones),
+                     checklist.Order(kind="bracelet", length_mm=170.0, design="tennis", bodies=len(linked.parts)), None, [],
+                     findings=tuple((n, seats.manifold_to_trimesh(m)) for n, m in linked.hardware), assembly=linked)
+    seen = shown_loss.find(piece(standard), piece(light))
+    assert not seen, shown_loss.words(seen)
+
+
 def refuses_what_it_cannot_build():
     good = tennis("round", 4, 4)
     for design, word in ((replace(good, gems=()), "at least one stone"), (replace(good, kind="curb"), "curb"),
@@ -187,6 +219,7 @@ def main():
     refuses_what_it_cannot_build()
     needs_its_joint()
     box_clasp_is_built_when_read()
+    the_light_version_takes_gold_only_from_the_wrist_side()
     links_curl()
     prints_fine()
     checks_the_readings("--full" in sys.argv)
