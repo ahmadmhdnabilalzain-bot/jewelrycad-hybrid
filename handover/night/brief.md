@@ -7,6 +7,8 @@ LIMIT stays 30,000. No page or must line was reworded. 68 briefs of `engine/test
 | characters free in the fullest brief, all that may give way pointed at | 52 | 5,775 |
 | lines only pointed at, sum over the 68 (fullest brief) | 6,846 (248) | 5,782 (225) |
 
+Per case, before and after (characters by kind of line and by section): `brief_sizes.tsv`.
+
 ## What filled it
 - "Also decided": the key of every decided row not printed, up to 6,051 characters. It grows with every pool row.
 - One pointer line per tool module, path and name both: about 70 lines in a brief.
