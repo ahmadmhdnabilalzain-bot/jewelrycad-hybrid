@@ -17,8 +17,11 @@ sys.path[:0] = [str(ENGINE.parent), str(ENGINE)]
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 
 import numpy as np  # noqa: E402
+import trimesh  # noqa: E402
 
 import design_spec as D  # noqa: E402
+import seats  # noqa: E402
+from cad import heads  # noqa: E402
 from cad import intent as I  # noqa: E402
 from cad import plan, quality  # noqa: E402
 from cad.side_stones import SIDE_GAP_MM  # noqa: E402
@@ -55,6 +58,31 @@ def test_three_stone_rings_build_and_hold_every_stone():
             print(f"  {centre} + 2 {side} US {us}: {mesh.volume:.0f} mm3")
 
 
+def test_every_claw_of_a_step_cut_lies_on_its_crown():
+    """A flat tab hovering over a low crown held a baguette by a hair on two claws: the same ring passed on one machine
+    and read a 178 deg bare arc on another (GitHub run 52987081887). Read with a tighter touch than the gate's."""
+    for shape, L, W in (("baguette", 9.4, 4.7), ("baguette", 4.0, 2.0), ("emerald", 10.0, 8.0)):
+        part = heads.claw_head(shape, L, W, karat=18)
+        metal = part.shape
+        for cut in part.cutters:
+            metal -= cut
+        stone = part.stones[0]
+        se = quality._export_stone(stone)
+        body = quality.stone_body(stone)
+        near = quality._metal_near(seats.manifold_to_trimesh(metal), body.bounds[0] - 0.5, body.bounds[1] + 0.5, 0.01)
+        skin = np.asarray(trimesh.sample.sample_surface(body, 60_000, seed=0)[0])
+        tight = {**quality.STONE, "contact_mm": 0.04}
+        held = quality.holding_points(body, se, near[quality.within(skin, near, 0.04)], tight)
+        x, y, _ = quality.export_frame(se)
+        rel = held - np.asarray(se.position, float)
+        inward = quality.girdle_depth(body, se.position, x, y, rel @ x, rel @ y)
+        reach = [float(inward[(sx * (rel @ x) > 0) & (sy * (rel @ y) > 0)].max(initial=0.0))
+                 for sx in (1, -1) for sy in (1, -1)]
+        assert min(reach) >= 0.2, f"{shape} {L}x{W}: the claws lie {np.round(reach, 2)} mm in over the girdle"
+        print(f"  {shape} {L}x{W}: claws lie {np.round(reach, 2)} mm in over the girdle")
+
+
 if __name__ == "__main__":
+    test_every_claw_of_a_step_cut_lies_on_its_crown()
     test_three_stone_rings_build_and_hold_every_stone()
     print("ok test_three_stone_rings_build_and_hold_every_stone")

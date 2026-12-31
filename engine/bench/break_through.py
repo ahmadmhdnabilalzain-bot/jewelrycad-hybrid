@@ -35,7 +35,7 @@ from scipy import ndimage
 import castability
 import preprocess
 
-from . import corrections as declared, cutout, look, openings
+from . import chain_mend, corrections as declared, cutout, look, openings
 from .camera import photo_mask
 from .piece import Piece, as_photographed
 
@@ -83,7 +83,8 @@ def check(piece: Piece, photo, widened: bool = False, corrections: tuple = ()) -
     """{'problems': [..], 'notes': [..]}: see the top of the file. What is wrong with the camera is a problem, because the
     build brings it; only what is wrong with the photo leaves the piece unchecked. widened: the reading declares openings
     under the casting floor widened; 'remarks' then holds the line that tells the customer. corrections: the reading's
-    (bench.corrections): an opening or hole wholly at a declared place is not asked about."""
+    (bench.corrections): an opening or hole wholly at a declared place is not asked about, nor one between the links of an
+    agreed chain whose delivered links are right."""
     im = preprocess.open_photo(photo)
     if wrong := _camera_problems(piece, im.size, _name(photo)):
         return {'problems': wrong, 'notes': []}
@@ -101,9 +102,21 @@ def check(piece: Piece, photo, widened: bool = False, corrections: tuple = ()) -
     if not alike >= MIN_OVERLAP:                        # so written that nan is no pass
         return {'problems': [_elsewhere(piece, _name(photo), alike)], 'notes': []}
     wider, unsettled = [], []
+    chains, wrong_links = [], []
+    for c in corrections:
+        if c.chain and c.agreed_mm:
+            found = declared.links_wrong((c,), piece.metal)
+            wrong_links += found
+            if not found:
+                at = laid.camera.project(chain_mend.centres(laid.metal))[0] * (wide / laid.camera.width)
+                chains.append((c, at))
     def told(ys, xs, change) -> bool:
-        return declared.listed(corrections, seen.clear.shape, im.size, ys, xs, change)
-    problems = _windows(seen, metal, cover, fine, scale, widened, wider, lambda where, change: told(*np.nonzero(where), change))
+        return (declared.listed(corrections, seen.clear.shape, im.size, ys, xs, change)
+                or declared.chain_see_through(chains, seen.clear.shape, im.size, ys, xs, scale))
+    drawn = (metal[::fine, ::fine] | cover[::fine, ::fine]) if fine > 1 else metal | cover
+    wrong_links += declared.chain_apart(chains, ~seen.clear, drawn, im.size, scale)
+    problems = wrong_links + _windows(seen, metal, cover, fine, scale, widened, wider,
+                                      lambda where, change: told(*np.nonzero(where), change))
     for hole in _holes(metal, cover, fine, scale):
         if told(hole.ys, hole.xs, 'opens'):
             continue

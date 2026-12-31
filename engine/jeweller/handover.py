@@ -388,6 +388,9 @@ class Handover:
             seen = reading.load(out / 'reading.yaml')
         except reading.ReadingError as e:
             return no(str(e))
+        seen = replace(seen, corrections=corrections.agreed(seen.corrections, self.order))
+        if asked := corrections.unagreed(seen.corrections):
+            return no(*asked)
         if seen.corrections:                    # how much of the photo may be left out of the checks: held first
             try:
                 shown = photo_mask(self.photo)
@@ -415,6 +418,7 @@ class Handover:
         wrong += reading.differences(seen, piece.order.kind, piece.built, sum(s.count for s in piece.photo_stones))
         wrong += self._unsized(out, piece, taken)
         wrong += corrections.unmade(seen.corrections, [name for name, _ in piece.parts])
+        wrong += corrections.links_wrong(seen.corrections, piece.metal)
         lettered = piece.words or any('motif.lettering' in (e.name, e.technique) for e in seen.elements)
         if lettered and not self.order.get('ordered_text'):
             wrong.append('the photo shows lettering and the order has no words for it: do not read them off the photo; '
