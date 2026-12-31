@@ -20,6 +20,7 @@ import seats
 import weight
 from bench import checklist, joint, machines, split, versions
 from bench import piece as bench_piece
+from joints import check as gate
 
 
 def _mesh(m):
@@ -722,6 +723,59 @@ def test_the_printers_count_for_a_piece_in_parts_is_of_the_parts_not_of_the_join
     assert any(n.startswith('part ring: casting: flow') for n in rep['notes']), rep['notes']
     assert any(n.startswith('part plate: RISKY') for n in rep['notes'])
     assert not [n for n in rep['notes'] if n.startswith(('casting: ', 'RISKY', 'narrow gap'))], rep['notes']
+
+
+NOWHERE = 'nothing shows where it belongs'
+
+
+def _seam_lines(a, b, stones=()):
+    order = checklist.Order('pendant', length_mm=10.0, joint='soldered')
+    plan = split.given_plan(order, (('low', _mesh(a)), ('high', _mesh(b))))
+    return split.sheet(order, plan, stones)
+
+
+def test_a_flat_butt_seam_says_its_contact_and_that_nothing_locates_it():
+    lines = _seam_lines(_box(4, 3, 2), _box(4, 3, 2, (0, 0, 2)))
+    assert any(l.startswith('seam: low to high') and 'faces within 0.05 mm: 12.0 mm2' in l for l in lines), lines
+    assert any(NOWHERE in l and 'give it a peg or a notch' in l for l in lines), lines
+    near = _seam_lines(_box(4, 3, 2), _box(4, 3, 2, (0, 0, 2.04)))           # within the solder gap
+    assert any('12.0 mm2' in l for l in near), near
+
+
+def _pegged(flat: bool):
+    low, high = _box(6, 6, 3), _box(6, 6, 3, (0, 0, 3))
+    if flat:
+        return split._peg(low, high, np.zeros(2), 3.0, (0.0, 0.0, 1.0), 1.5)
+    bar = lambda h: m3d.Manifold.cylinder(h, 0.8, 0.8, 48).translate((0, 0, 1.5 - h))
+    return low - bar(1.6), high + bar(1.5)
+
+
+def test_a_keyed_peg_locates_and_a_round_peg_still_turns():
+    keyed = _seam_lines(*_pegged(True))
+    assert any(l.startswith('seam:') for l in keyed) and not any(NOWHERE in l for l in keyed), keyed
+    round_ = _seam_lines(*_pegged(False))
+    assert any(NOWHERE in l for l in round_), round_
+
+
+def test_a_stone_set_before_a_seam_asks_for_laser_or_a_heat_shield():
+    stone = export.Stone('round', (1.0,), (0, 0, 3.0), (0, 0, 1), 'bezel', extra={'set_before': 'high'})
+    lines = _seam_lines(*_pegged(True), stones=[stone])
+    assert any('laser' in l and 'heat shield' in l for l in lines), lines
+    assert not any('heat shield' in l for l in _seam_lines(*_pegged(True)))
+
+
+def test_the_sign_off_holds_bodies_by_the_slide_not_by_an_opening_passed_through():
+    """split.threaded (the sign-off's) asks: can the two be slid apart? joints.check._threaded asks: does one pass
+    through an opening of the other? (it only sets how far that gate's escape search goes). A rod through an eye differs."""
+    ring = _box(6, 6, 1) - _box(4, 4, 2)
+    cap = lambda z: _box(5, 5, 1, (0, 0, z))
+    pairs = {'two links': (ring, ring.rotate((90, 0, 0)).translate((3.5, 0, 0)), True, True),
+             'a rod through an eye': (ring, _box(1, 1, 8), False, True),
+             'a headed pin through an eye': (ring, _box(1, 1, 5) + cap(3) + cap(-3), True, True),
+             'side by side': (ring, ring.translate((8, 0, 0)), False, False)}
+    for what, (a, b, held, through) in pairs.items():
+        assert split.threaded(a, b) is held, (what, 'split')
+        assert bool(max(gate._threaded(a, b), gate._threaded(b, a))) is through, (what, 'joints')
 
 
 if __name__ == '__main__':

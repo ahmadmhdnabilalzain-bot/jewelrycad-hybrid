@@ -37,6 +37,7 @@ import trimesh
 from scipy import ndimage
 from scipy.spatial import cKDTree
 from scipy.signal import fftconvolve
+from scipy.optimize import linprog
 
 import castability
 import export
@@ -60,6 +61,7 @@ PEG_LONG_MM = 1.5
 SEAT_DEEPER_MM = 0.1            # room for solder under the peg's end: the faces around it touch
 SOLDER_MM = 0.1                 # solder film counted on a joint: the skill's "0.1 mm or less" [C]
 SEAM_LEAST_MM = 0.8             # a cut through anything narrower leaves no face to solder
+SOLDER_GAP_MM = 0.05            # faces this near are held by the solder (lead's rule)
 STEP_MM = 0.25                  # the planes tried
 PAIRS = ('earrings', 'cufflinks')
 NEAR_MM = 0.4                   # unsoldered bodies this near are taken to move until the builder says (lead's rule)
@@ -960,6 +962,51 @@ def lighter_castings(piece, light: trimesh.Trimesh):
     return tuple(out)
 
 
+def seam(a: trimesh.Trimesh, b: trimesh.Trimesh) -> tuple[float, bool]:
+    """(mm2 of a within the solder gap of b and facing it, whether the two locate each other). Located: at first order no
+    slide across the way they go in by, and no turn about it, keeps every touching face from running into the other."""
+    n = int(np.clip(a.area / 0.1 ** 2, 2000, 60_000))
+    on, face = trimesh.sample.sample_surface(a, n, seed=0)
+    on, out = np.asarray(on), a.face_normals[face]
+    skin = cKDTree(np.asarray(trimesh.sample.sample_surface(b, n, seed=1)[0]))
+    near = np.isfinite(skin.query(on, distance_upper_bound=0.4)[0])
+    on, out = on[near], out[near]
+    if len(on):
+        _, gap, hit = trimesh.proximity.closest_point(b, on)
+        met = (gap <= SOLDER_GAP_MM) & (np.einsum('ij,ij->i', out, b.face_normals[hit]) < -0.7)
+        on, out = on[met], out[met]
+    if len(on) < 10:
+        return 0.0, False
+    area = float(len(on) * a.area / n)
+    way = out.mean(0)                                           # from a into b, over the whole contact
+    if np.linalg.norm(way) < 0.1:                               # wrapped round (a pin in a hole): along its axis
+        way = np.linalg.eigh(out.T @ out)[1][:, 0]
+    way /= np.linalg.norm(way)
+    across = _frame(way)[:2, :3]
+    r = on - on.mean(0)
+    reach = max(float(np.linalg.norm(r, axis=1).max()), 1e-6)
+    pick = np.random.default_rng(0).permutation(len(on))[:1500]
+    # a point of b moving by t + turn * (way x r) runs into a where that goes against a's outward face
+    into = np.c_[out[pick] @ across.T, np.einsum('ij,ij->i', out[pick], np.cross(way, r[pick])) / reach]
+    for k in range(3):
+        for sense in (1, -1):
+            found = linprog(-sense * np.eye(3)[k], A_ub=-into, b_ub=np.full(len(into), 0.02),
+                            bounds=[(-1, 1)] * 3, method='highs')
+            if found.status == 0 and -found.fun > 0.5:
+                return round(area, 2), False
+    return round(area, 2), True
+
+
+def seams_of(plan: Plan) -> list[tuple]:
+    """(a, b, mm2, located) of each pair of castings that are soldered or welded together."""
+    if plan.joint not in ('soldered', 'laser welded'):
+        return []
+    parts = dict(plan.parts)
+    pairs = [(a, b) for a, b, _ in plan.seams] or list(itertools.combinations(parts, 2))
+    found = [(a, b, *seam(parts[a], parts[b])) for a, b in pairs]
+    return [row for row in found if row[2] or plan.seams]
+
+
 def parts_list(order, plan: Plan) -> tuple[list[dict], dict]:
     """(one row for each different part with its count and weight, the finished whole: castings, solder, total)."""
     gram = weight.density(order.karat, order.colour) / 1000
@@ -973,15 +1020,21 @@ def parts_list(order, plan: Plan) -> tuple[list[dict], dict]:
     return rows, {'castings_g': round(castings, 3), 'solder_g': round(solder, 3), 'finished_g': round(castings + solder, 3)}
 
 
-def sheet(order, plan: Plan) -> list[str]:
+def sheet(order, plan: Plan, stones=()) -> list[str]:
     """The spec sheet's lines: parts, weights, the finished whole, how they are joined."""
     rows, total = parts_list(order, plan)
     out = [f"part {r['name']}: {r['count']} x {r['grams']:.2f} g" + (f" (also {', '.join(r['also'])})" if r['also'] else '')
            for r in rows]
     out.append(f"finished whole {total['finished_g']:.2f} g: castings {total['castings_g']:.2f} g + solder about "
                f"{total['solder_g']:.2f} g (our estimate: seam area x {SOLDER_MM:g} mm), before polishing")
-    out += [f'seam: {a} to {b}, {area:.1f} mm2; peg and seat go together one way only; peg left at nominal size, the '
-            'workshop fits it' for a, b, area in plan.seams]
+    met = seams_of(plan)
+    for a, b, area, located in met:
+        out.append(f'seam: {a} to {b}, faces within {SOLDER_GAP_MM:g} mm: {area:.1f} mm2'
+                   + ('; located: goes together one way only; fitted faces left at nominal size, the workshop fits them'
+                      if located else f'; nothing shows where it belongs, give it a peg or a notch ({a} to {b})'))
+    before = {s.extra.get('set_before') for s in stones} - {None}
+    if before & {n for a, b, *_ in met for n in (a, b, a.split('_', 1)[-1], b.split('_', 1)[-1])}:
+        out.append('join: stones are set before this seam: laser weld it, or put a heat shield on the stones')
     bare = lambda n: n.split('_', 1)[-1]
     out += [f'polish: access at joint {bare(a)} to {bare(b)}: not measured' for a, b in plan.joints]
     if not plan.joints and len(plan.parts) > 1:

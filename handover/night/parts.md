@@ -41,3 +41,14 @@ lines (20 of r7's 66, 1 of r6's 129). None of the three was refused for split, d
 - How well a seam can be JOINED (contact area, locating, strength) is not yet judged: the lead's seam rule is next.
 - The shape rule's 0.05 mm is our judgement (`split.SHAPE_MM`), as is the 0.4 mm "taken to move" distance (the lead's rule).
 - The parts picture is a flat-shaded drawing, not a render, and has no dimensions (none asked for).
+
+## Seams (lead's rule, 12:03Z)
+
+- Done: each soldered or welded seam says its contact within 0.05 mm; a remark where the two can still slide or turn on
+  each other (first order, at the contact); stones marked set before a part ask for laser or a heat shield. Planted:
+  flat butt (remark), keyed peg (none), round peg (remark).
+- Not done: the strength figure (needs a sourced solder or weld strength of gold and a load; table first).
+- Weak: located is read from small motions only, so a shallow chamfer or a loose fit over 0.05 mm is not judged; declared
+  castings that are laid apart for casting have no contact to measure; the rule has not been run over the stored pieces.
+- Threaded: the sign-off follows `split.threaded` (can the two be slid apart). `joints.check._threaded` asks only whether
+  one passes through an opening, to set how far that gate searches. They differ for a rod that slides out of an eye.
