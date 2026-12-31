@@ -35,18 +35,12 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 ## (b) Minutes
 | UTC | Step | Minutes |
 |---|---|---|
-| 17:49 | pages, old builds signed for a baseline (both refused); photos read, N6's lens and poses fitted | 17 |
-| 18:00 | N6 built, corner tests, first sign-off (refused: coarse turns) | 25 |
-| 18:09 | N5 measured and built, five rounds on the claws, signed twice | 29 |
-| 18:27 | N6: rails eased, button thicker, two sign-offs lost, cause found at the claws' risers | 15 |
-| 18:42 | N6: own open claws, signed; thin floor under the post hole found and mended | 18 |
-| 19:03 | N5: claws on the photo's diagonal, sheets, scores (15); newest tip merged, both signed on it; N5's seat cone and seam mended after seeing the picture without its stone | 14 |
+| 17:49 | baseline of the old builds, photos read, lens and poses fitted | 17 |
+| 18:00 | N6 built, two sign-offs lost to coarse turns at the claws' risers, own open claws, thin floor mended, signed | 58 |
+| 18:09 | N5 measured, built, five rounds on the claws, seat cone and seam mended, signed | 43 |
 | 19:26 | four tool mends, each test seen red first; N5's resize check | 22 |
-| 19:48 | the judges' remarks read on the photo, N6 and N5 rebuilt, three rounds of pictures, both signed | 60 |
-| 21:05 | N5: feet really filleted and a check for it; chain, claws, rings after the third judge; signed three times | 50 |
-| 23:00 | N5's last round: one distance field, new check, `--light`; one sign-off refused (coarse skin, seat record lost) | 75 |
-| 06:10 | met447021: photo cut out and read, built, flat-stone tools mended, first trial passed 07:14 | 64 |
-| 07:20 | met447021: joints and light pocket measured, one light one refused, both signed 08:50 | 90 |
+| 19:48 | judges' remarks: N6 and N5 rebuilt, three rounds of pictures; N5's feet, chain, claws, last round and new check | 185 |
+| 06:10 | met447021 first form: read, built, flat-stone tools mended, joints and pocket measured, one light one refused, signed | 154 |
 | 07:40 | N6: judges' five spots, beside the pendant | 200 |
 | 11:00 | faults 24, 25, 27 mended, each with a planted fault | 150 |
 | 14:40 | met447021 second form: fault 26, stones and collar traced, five looks, trial passed, signed | 200 |
@@ -62,5 +56,4 @@ thicker than 0.35; 30 thin patches named RISKY (0.31 to 0.38 mm), mostly the lip
 the light one has 1 severe thick mass to feed. The bead is still crisper than the worn one.
 N6 (1.697 / 1.653 g): three judges YES/YES, finished. Bench lines added since; the shape is unchanged.
 N5 is STOPPED by the lead: no form rounds, pictures, example or proof use. Only general rules live on.
-## Next
-The three judges look at met447021's second form. Nothing else is open here.
+Next: the three judges look at met447021's second form. Nothing else is open here.
