@@ -324,10 +324,11 @@ decisions:
     - every
     page: agent/skills/machines.md
     answer: 'No wax-jet maker publishes them. Safe for an unknown caster: wall 0.8 to 1.0, free wire 1.0, supported
-      wire 0.8, claw 0.5 or more, gap 0.3. One caster accepts from 0.40 (flat areas 0.50, gaps 0.20); resin mesh prints
+      wire 0.8, claw 0.5 or more, gap 0.3, a long through hole about 1.0 (0.3 x 3 mm fails). One caster accepts from
+      0.40 (flat areas 0.50, gaps 0.20); resin mesh prints
       at 0.3 but is fragile. Under the safe set, cast a test coupon or ask the caster'
-    short: 'No wax-jet maker publishes them. Safe: wall 0.8-1.0, free wire 1.0, supported 0.8, claw 0.5+, gap 0.3.
-      One caster: from 0.40, flat 0.50, gap 0.20; resin mesh 0.3, fragile. Below: test coupon, ask.'
+    short: 'No wax-jet maker publishes them. Safe: wall 0.8-1.0, free wire 1.0, supported 0.8, claw 0.5+, gap 0.3,
+      long through hole about 1.0 (0.3 x 3 fails). One caster: from 0.40, flat 0.50, gap 0.20; resin mesh 0.3, fragile. Below: test coupon, ask.'
     grade: C
     basis: our judgement from Shapeways pages and Orchid 42291 (a CAD bureau owner), opened; Stuller and Cooksongold
       floors as search summaries; layer height is not a minimum feature; no code holds it; https://morrisandwatson.com/casting/cad-design-guidelines
