@@ -1,6 +1,8 @@
 """The blind pack for one fresh reader: every picture under a neutral name, the skill page, and what to answer.
 
-    .venv/bin/python analysis/impossible_details/pack.py <new empty folder outside the repository>
+    .venv/bin/python analysis/impossible_details/pack.py <new empty folder outside the repository> [2]
+
+2: the second round (pictures2, 24 planted and 24 unusual but real); without it the first.
 
 The reader is given that folder and nothing else. Which number is which is printed to stdout, for the scorer alone.
 """
@@ -25,18 +27,19 @@ For every picture p01 ... p{n:02d}, in order, write one line:
     pNN | impossible | <part> | <what the picture shows> | <why it cannot be>
     pNN | ask | <part> | <the one question>
 
-One line for each fault. Report only what you can see in the picture. Do not open any other file or folder.
+End every line with `| sure NN%`. One line for each fault. Report only what you can see in the picture. Do not open any other file or folder.
 Write the lines to answers.txt in this folder.
 """
 
 
-def main(to: str) -> None:
+def main(to: str, round_: str = '1') -> None:
     out = Path(to).resolve()
     if ROOT in out.parents or out == ROOT or (out.exists() and any(out.iterdir())):
         raise SystemExit('a new or empty folder outside the repository')
     out.mkdir(parents=True, exist_ok=True)
-    src = {p.stem: p for p in sorted((HERE / 'pictures').iterdir())}
-    src |= {n: ROOT / 'analysis' / 'variations' / 'img' / n / 'src.jpg' for n in PHOTOS}
+    src = {p.stem: p for p in sorted((HERE / ('pictures2' if round_ == '2' else 'pictures')).iterdir())}
+    if round_ != '2':
+        src |= {n: ROOT / 'analysis' / 'variations' / 'img' / n / 'src.jpg' for n in PHOTOS}
     names = sorted(src)
     random.Random(127).shuffle(names)
     for i, name in enumerate(names, 1):
@@ -49,4 +52,4 @@ def main(to: str) -> None:
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(*sys.argv[1:3])
