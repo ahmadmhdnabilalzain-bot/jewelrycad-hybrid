@@ -150,9 +150,9 @@ def test_a_piece_above_5_g_needs_its_second_weight():
 
 def test_a_verdict_read_on_painted_pictures_is_no_yes():
     """PC-09: met238030's readers saw a painted patina and banded agates that no delivered file carries."""
-    committed = json.loads((B.PIECES / 'met238030' / 'sign_off.json').read_text(encoding='utf-8'))
-    committed['judged']['build'] = 'd1'
-    assert B.judgement(committed, 'd1')[0] == 'judged on pictures the files do not carry'
+    painted = read_by(yes=3) | {'build': 'd1', 'pictures': 'not the files'}         # as its record said until it was signed anew
+    assert B.judgement({'judged': painted}, 'd1')[0] == 'judged on pictures the files do not carry'
+    assert B.judgement({'judged': read_by(yes=3) | {'build': 'd1'}}, 'd1')[0] == 'yes'
 
 
 def test_a_data_change_takes_the_verdict_away(tmp):
