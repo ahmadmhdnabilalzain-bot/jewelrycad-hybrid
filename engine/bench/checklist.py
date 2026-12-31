@@ -634,15 +634,23 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
     print(seen_by)
     # the early check, on the built mesh: the written file is judged below
+    try:                                   # the loose parts are gold too: in every weight, apart from the castings
+        bought_g, unweighed = split.bought_mm3(metal, findings) * weight.density(order.karat, order.colour) / 1000, []
+    except ValueError as why:
+        bought_g, unweighed = 0.0, [str(why)]
     if order.joint and parts:
         remarks = (*remarks, f"cast in {len(parts)} parts ({', '.join(n for n, _ in parts)}), then {order.joint}: set the "
                              'stones marked set before a part first, join, then the rest')
-        remarks = (*remarks, *split.sheet(order, split.given_plan(order, parts), stones))     # weights, seams, order of work
+        remarks = (*remarks, *split.sheet(order, split.given_plan(order, parts), stones, bought_g))     # weights, seams, order of work
     cast_as = None
     if castings:
         cast_as = split.propose(SimpleNamespace(metal=metal, order=order, castings=castings), reasons=[])
         remarks = (*remarks, f'cast as {len(cast_as.parts)} files ({", ".join(n for n, _ in cast_as.parts)})',
-                   *split.sheet(order, cast_as, stones))
+                   *split.sheet(order, cast_as, stones, bought_g))
+    if bought_g:
+        poured_mm3 = (sum(abs(m.volume) * t for (_, m), t in zip(cast_as.parts, cast_as.times or (1,) * len(cast_as.parts)))
+                      if castings else abs(metal.volume))
+        remarks = (*remarks, split.gold_line(order, poured_mm3 * weight.density(order.karat, order.colour) / 1000, bought_g))
     analyse = functools.partial(castability.analyse, metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
     kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
     early = kept('early', (metal, order.kind, karat), analyse) if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
@@ -761,7 +769,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         failing += brooch_failures(sent, order.pin, findings, grams, karat)
     # what opens, closes or moves does so, answered from the written metal
     stuck, moving = closures.check(sent, order, assembly, findings, castings)
-    failing += stuck
+    failing += stuck + unweighed
     holes = holes or {'problems': [], 'notes': ['holes through the outside were not checked against a photo']}
     remarks = (*remarks, *holes.get('remarks', ()))
     failing += [f'holes: {problem}' for problem in holes['problems']]
@@ -809,6 +817,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += [f'delivery: {line}' for line in split.parcel_problems(out_dir, remarks, order, cut, builders, refused=old)]
     failing += stale_castings(out_dir, written)
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
+           'bought_g': round(bought_g, 3),
            'findings': [name for name, _ in findings], 'remarks': list(remarks),
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),
            'stone_plan': plan,

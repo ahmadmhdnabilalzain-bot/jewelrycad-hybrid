@@ -1007,6 +1007,27 @@ def seams_of(plan: Plan) -> list[tuple]:
     return [row for row in found if row[2] or plan.seams]
 
 
+def bought_mm3(metal: trimesh.Trimesh, findings) -> float:
+    """mm3 of gold in the bought or hand-made parts (the findings: chains, jump rings, pins) that the casting does not
+    already hold. A zone of the casting listed there (a plating) adds none; parts that overlap count once."""
+    solids = []
+    for name, mesh in findings:
+        try:
+            solids.append(seats.trimesh_to_manifold(mesh))
+        except ValueError as why:
+            raise ValueError(f'weight: bought part {name} is not a closed solid, so it cannot be weighed ({why})')
+    if not solids:
+        return 0.0
+    whole = m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
+    return abs(float((whole - seats.trimesh_to_manifold(metal)).volume()))
+
+
+def gold_line(order, castings_g: float, bought_g: float) -> str:
+    return (f'gold of the finished piece {castings_g + bought_g:.2f} g: castings {castings_g:.2f} g + bought or hand-made '
+            f'parts {bought_g:.2f} g (taken as the same {order.karat} {order.colour} gold; a steel or silk part is not '
+            'gold: say so)')
+
+
 def parts_list(order, plan: Plan) -> tuple[list[dict], dict]:
     """(one row for each different part with its count and weight, the finished whole: castings, solder, total)."""
     gram = weight.density(order.karat, order.colour) / 1000
@@ -1020,12 +1041,13 @@ def parts_list(order, plan: Plan) -> tuple[list[dict], dict]:
     return rows, {'castings_g': round(castings, 3), 'solder_g': round(solder, 3), 'finished_g': round(castings + solder, 3)}
 
 
-def sheet(order, plan: Plan, stones=()) -> list[str]:
+def sheet(order, plan: Plan, stones=(), bought_g: float = 0.0) -> list[str]:
     """The spec sheet's lines: parts, weights, the finished whole, how they are joined."""
     rows, total = parts_list(order, plan)
     out = [f"part {r['name']}: {r['count']} x {r['grams']:.2f} g" + (f" (also {', '.join(r['also'])})" if r['also'] else '')
            for r in rows]
-    out.append(f"finished whole {total['finished_g']:.2f} g: castings {total['castings_g']:.2f} g + solder about "
+    bought = f' + bought or hand-made parts {bought_g:.2f} g' if bought_g else ''
+    out.append(f"finished whole {total['finished_g'] + bought_g:.2f} g: castings {total['castings_g']:.2f} g{bought} + solder about "
                f"{total['solder_g']:.2f} g (our estimate: seam area x {SOLDER_MM:g} mm), before polishing")
     met = seams_of(plan)
     for a, b, area, located in met:

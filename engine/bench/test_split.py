@@ -16,6 +16,7 @@ from PIL import Image
 import trimesh
 
 import export
+import handed_over
 import seats
 import weight
 from bench import checklist, joint, machines, split, versions
@@ -776,6 +777,76 @@ def test_the_sign_off_holds_bodies_by_the_slide_not_by_an_opening_passed_through
     for what, (a, b, held, through) in pairs.items():
         assert split.threaded(a, b) is held, (what, 'split')
         assert bool(max(gate._threaded(a, b), gate._threaded(b, a))) is through, (what, 'joints')
+
+
+def _gold_g(mm3, karat='18k', colour='yellow'):
+    return mm3 * weight.density(karat, colour) / 1000
+
+
+def test_bought_parts_weigh_once_and_a_zone_of_the_casting_not_again():
+    metal = _two(1.0)                                          # two bodies, one file
+    link = _ring(2.0, 0.8).translate((0, 8, 0))                # loose, beside the casting
+    zone = _box(1, 1, 0.5)                                     # wholly inside the first body: a plated zone, no new gold
+    pin = _box(0.5, 0.5, 2, (0, 0, 0.5))                       # half in the first body: only what stands out is new
+    got = split.bought_mm3(_mesh(metal), [('link_1', _mesh(link)), ('zone', _mesh(zone)), ('pin', _mesh(pin))])
+    assert abs(got - (link.volume() + 0.25)) < 1e-3, (got, link.volume() + 0.25)
+    assert split.bought_mm3(_mesh(metal), []) == 0
+    open_box = _mesh(link)
+    open_box.update_faces(np.arange(len(open_box.faces)) > 3)
+    try:
+        split.bought_mm3(_mesh(metal), [('broken', open_box)])
+    except ValueError as e:
+        assert 'broken' in str(e)
+    else:
+        raise AssertionError('a part that is no closed solid was weighed')
+
+
+def test_the_sign_off_weighs_the_loose_links_and_says_the_three_weights():
+    hole = m3d.Manifold.cylinder(6, 8.65, 8.65, 256, True).rotate((90, 0, 0))
+    band = m3d.Manifold.cylinder(3.0, 10.15, 10.15, 256, True).rotate((90, 0, 0)) - hole
+    top = _box(3, 3, 1.5, (0, 0, 11.05))
+    links = [('jump_ring', _mesh(_ring(2.0, 0.8).translate((0, 0, 15)))),
+             ('chain_1', _mesh(_ring(2.0, 0.8).translate((0, 0, 20))))]
+    order = checklist.Order('ring', inner_diameter_mm=17.3, design='two')
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(_mesh(band + top), [], order, out, photo_stones=[], findings=links,
+                                 castings=(('band', _mesh(band)), ('top', _mesh(top))))
+        told = checklist._sheet_text(rep['files']['pdf'])
+    cast, bought = _gold_g((band + top).volume()), _gold_g(2 * _ring(2.0, 0.8).volume())
+    assert abs(rep['grams'] - cast) < 0.01 and abs(rep['bought_g'] - bought) < 0.01, (rep['grams'], rep['bought_g'])
+    line = f'gold of the finished piece {cast + bought:.2f} g: castings {cast:.2f} g + bought or hand-made parts {bought:.2f} g'
+    assert line in told and any(line in r for r in rep['remarks']), told
+    whole = [r for r in rep['remarks'] if r.startswith('finished whole')]
+    assert whole and f'bought or hand-made parts {bought:.2f} g' in whole[0], whole
+    solder = float(whole[0].split('solder about ')[1].split()[0])
+    assert abs(float(whole[0].split()[2]) - (cast + bought + solder)) < 0.02, whole
+
+
+def test_every_weight_and_the_saving_count_the_bought_parts():
+    w = versions.weights(10.0, 0.5, 2.0)
+    assert (w['cast_g'], w['bought_g'], w['gold_g'], w['total_g']) == (10.0, 2.0, 12.0, 12.5), w
+    assert w['polished_g'] == round(10.0 * (1 - versions.POLISH_LOSS[1]) + 2.0, 3), w
+    assert w['melt_g'] == versions.weights(10.0, 0.5)['melt_g'], 'only the castings are melted'
+    # the light version's casting is 2 g lighter, its chain 0.5 g lighter: 2.5 g saved of the 13 g of the standard
+    assert versions.saving(light_cast_g=8.0, light_bought_g=2.5, share_of_casting=0.2, standard_bought_g=3.0) == (2.5, 2.5 / 13.0)
+
+
+def test_the_price_is_quoted_on_castings_and_bought_parts():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder, out = Path(tmp) / 'standard', Path(tmp) / 'out'
+        folder.mkdir(), out.mkdir()
+        box = _mesh(_box(5, 5, 5))
+        box.export(folder / 'a.stl')
+        for name in ('a.3dm', 'a.pdf', 'a.json'):
+            (folder / name).write_text('x')
+        (folder / 'sign_off.json').write_text('{"castable": true}')
+        cast = weight.exact(box, colour='yellow')
+        told = {'files': {'stl': 'a.stl', '3dm': 'a.3dm', 'pdf': 'a.pdf', 'manifest': 'a.json'},
+                'weight': {'cast_g': cast['18k']['recommended'], 'bought_g': 2.0}}
+        got = handed_over._version(folder, told, {'karat': '18k', 'colour': 'yellow'}, out, '')['grams']
+    ratio = weight.density('14k', 'yellow') / weight.density('18k', 'yellow')
+    assert abs(got['18k'] - cast['18k']['recommended'] - 2.0) < 0.01, got
+    assert abs(got['14k'] - cast['14k']['recommended'] - 2.0 * ratio) < 0.01, got
 
 
 if __name__ == '__main__':

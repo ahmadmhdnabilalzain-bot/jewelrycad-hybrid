@@ -95,7 +95,10 @@ def _version(folder: Path, told: dict, order: dict, out: Path, prefix: str) -> d
     found = grams[order['karat']]['recommended']
     if abs(found - checked) > SAME_G:
         raise NotDeliverable(f'{folder.name}: the STL weighs {found} g, the checker signed off {checked} g')
-    return names | {'grams': {k: v['recommended'] for k, v in grams.items()}}
+    # the customer is quoted on the finished gold: the chains, rings and pins are not in the stl
+    bought, colour = told['weight'].get('bought_g', 0.0), order.get('colour') or 'yellow'
+    per = bought / weight.density(order['karat'], colour)
+    return names | {'grams': {k: round(v['recommended'] + per * weight.density(k, colour), 2) for k, v in grams.items()}}
 
 
 def _signed_off(job_dir: Path) -> tuple[Path, dict]:
