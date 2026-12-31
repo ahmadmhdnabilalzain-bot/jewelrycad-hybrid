@@ -73,10 +73,14 @@ REMARKS = (
     'claws leave a setter less than 0.45 mm of metal beside the girdle. Do not set diamonds in this model.',
     'Rose gold with stones in place is high risk: no early quench, cool slowly in the flask. Cast one test link first.',
     f'Length: {PULLED} mm pulled straight with the clasp shut, measured along the joints; each of the 29 joints gives 0.32 mm.',
-    'Clasp: harden the U spring by hammering or ageing before the bracelet is worn; press the thumb piece 0.4 mm to '
-    'open. Close the folding strap over it and set its snap at the bench.',
-    'The panel of the short clasp half is closed as in the photo: investment enters and leaves its chamber by the '
-    'window in the lower side wall. Flush it there.',
+    'Between the claws of two links stand 0.23 mm as worn, 0.01 mm when the line is pulled flat. Print and cast the line '
+    'closed, as in the file: every gap between moving parts is then 0.2 mm or more.',
+    'Clasp: harden the U spring by hammering or ageing before the bracelet is worn; press the thumb piece 0.4 mm to open.',
+    'Safety: fold the strap over the back. The round nib on the inside of its hook snaps into the groove in the lower side '
+    'of the box; the hook gives 0.08 mm. Open it by the lip. Harden the strap, and ream both hinge bores to the 0.8 mm pin: '
+    'play in the hinge would let the catch go. Weld the head of the pin flush; its other end stands in a blind bore.',
+    'The pocket of the short clasp half is closed as in the photo: investment enters and leaves the room under the stone '
+    'by the window in the lower side wall. Flush it there.',
 )
 GIRDLE = 30.6 * K                # radius of the girdle plane
 CULET = GIRDLE - heads.CUTS['princess'][3] * STONE - heads.CUTS['princess'][2] * STONE / 2    # the stone's lowest point
@@ -142,9 +146,9 @@ def block(s, y, r, edge: float = EDGE) -> m3d.Manifold:
 
 @functools.cache
 def ball(r: float) -> m3d.Manifold:
-    """What rounds every edge by r: a ball that turns 5 degrees a facet along the three axes, coarser in between, where
-    only the small corners show it."""
-    q = np.radians(np.arange(0, 360, 5))
+    """What rounds every edge by r: a ball that turns 4.5 degrees a facet along the three axes (the bend round the
+    wrist opens that a little, and 5 is the bar), coarser in between, where only the small corners show it."""
+    q = np.radians(np.arange(0, 360, 4.5))
     arcs = [np.roll(np.c_[np.cos(q), np.sin(q), 0 * q], k, 1) for k in range(3)]
     f, h = (g.ravel() for g in np.meshgrid(np.radians(np.arange(0, 360, 10)), np.radians(np.arange(-80, 81, 10))))
     return m3d.Manifold.hull_points(r * np.vstack([*arcs, np.c_[np.cos(f) * np.cos(h), np.sin(f) * np.cos(h), np.sin(h)]]))
@@ -240,20 +244,6 @@ def seat_cut(stone: export.Stone) -> m3d.Manifold:
     n, x = np.array(stone.direction), np.array(stone.x_axis)
     sunk = np.array(stone.position) - seats.seat_level(('head', 'princess', STONE, STONE, ())) * n
     return seats.place(cut, np.column_stack([x, np.cross(n, x), n, sunk]))
-
-
-FIN = (2.66, 2.78, 30.4, 31.0)         # beside the stone's end, beyond its long side, up to the cap
-
-
-def fins(stone: export.Stone, ends: tuple) -> m3d.Manifold:
-    """Past a stone's end the claw would stand down to the girdle as a fin 0.09 mm thick: there the claw is only its cap."""
-    n, x = np.array(stone.direction), np.array(stone.x_axis)
-    at = np.array(stone.position)
-    foot = at - (at @ n) * n
-    out = union([m3d.Manifold.hull_points([(i * s, j * y, r) for s in (FIN[0], 3.1) for y in (2.29, FIN[1])
-                                            for r in FIN[2:]])
-                 for i in ends for j in (-1, 1)])
-    return seats.place(out, np.column_stack([x, np.cross(n, x), n, foot]))
 
 
 # --- the joint -----------------------------------------------------------------------------------------------------
@@ -502,13 +492,13 @@ def button() -> m3d.Manifold:
         s, w, h, deep, lean, up = row
         return knob.scale([w * k, h / 2 * k, deep * k]).translate([0, h / 2, 0]).rotate([0, 0, lean]).translate([s, up, 0])
     rows.sort()
-    shell = [m3d.Manifold.batch_hull([lobe(p, 0.86), lobe(q, 0.86)]) for p, q in zip(rows, rows[1:])]     # the ribs stand on one shell
+    shell = [m3d.Manifold.batch_hull([lobe(p, 0.78), lobe(q, 0.78)]) for p, q in zip(rows, rows[1:])]     # the ribs stand on one shell
     foot = knob.scale([2.1, 0.40, 0.93]).translate([0, 0.42, 0])
     return union([foot, *shell, *[lobe(p, 1.0) for p in rows]]).translate([BUTTON_S, y, z])
 
 
 def button_recess() -> m3d.Manifold:
-    return window((BUTTON_S - 2.45, BUTTON_S + 2.45), (BOX_Y - SUNK, BOX_Y + 3), (SPRING + THICK / 2 - 1.16, SPRING + THICK / 2 + 1.16),
+    return window((BUTTON_S - 2.25, BUTTON_S + 2.25), (BOX_Y - SUNK, BOX_Y + 3), (SPRING + THICK / 2 - 1.16, SPRING + THICK / 2 + 1.16),
                   'y', 0.9, ((BOX_Y, 1),))
 
 
@@ -530,7 +520,7 @@ def clasp_short(light: bool = False) -> m3d.Manifold:
                    (KEY_BAR[4] - 0.3, KEY_BAR[5] + 0.3), 's', 0.1, ((s0, -1),)),
             window((c - 1.25, c + 1.25), (-9, 0), (top + 0.25, 28.6 * K), 'y', 0.25, ((-BOX_Y, -1),))]      # investment's way, hidden below
     body = soften(block((s0, s1), (-BOX_Y, BOX_Y), (BACK, FRONT)) - union(notches((s0, s1), PAD_IN))) - union(cuts)
-    root = softbox((s0 + 0.2, 5.15), (-1.52 - ARM / 2, -1.52 + ARM / 2), (BACK + 0.25, SPRING + BLADE))     # its end stands free in the pocket
+    root = softbox((s0 + 0.2, 5.4), (-2.16, -0.94), (BACK + 0.2, SPRING + BLADE))     # its end stands free in the pocket
     ahead = CLASP / R0 / 2 + (PITCH / 2 / R0 - joint_angle(half_link(JOINT)))      # the bar in the first link
     face = (ahead - BOX_S / R0) * JOINT
     return flow(union([body, root, eye(ahead, face, (BOX_S - SHORT_WIN[1]) * JOINT / R0 - 0.05)]), 0.0)
@@ -601,7 +591,7 @@ def safety() -> tuple:
     strap = union([soften(flat, e), softbox((a + 0.3, a + 1.2), (-0.62, 0.35), (plate[0] + 0.2, SPRING + 0.8)),
                    nib() ^ m3d.Manifold.cube([9, 3, 9]).translate([a - 3, -BOX_Y - NEAR - 0.3, BACK - 1])])
     head, blind = pin_span()
-    pin = union([along(blind, head + 0.02, PIN_D / 2), along(head, head + HEAD_T, HEAD_ROOM - 0.03)])
+    pin = union([along(blind, head + 0.02, PIN_D / 2), along(head, KNUCKLES[1][1] - 0.03, HEAD_ROOM - 0.015)])
     return strap - along(a - 1, b + 1, PIN_HOLE / 2), pin
 
 
@@ -614,11 +604,9 @@ def one_body(solid: m3d.Manifold, name: str) -> m3d.Manifold:
     return bodies[0]
 
 
-def seated(solid: m3d.Manifold, stones: list, name: str, ends: tuple = ()) -> m3d.Manifold:
+def seated(solid: m3d.Manifold, stones: list, name: str) -> m3d.Manifold:
     """The seats are cut last: a later simplify would drop their record."""
     solid = one_body(solid.as_original().simplify(FINE), name)
-    for s, at in zip(stones, ends):
-        solid = solid - fins(s, at)
     for s in stones:
         solid = solid - seat_cut(s)
     return one_body(solid, name)
@@ -638,15 +626,15 @@ def turned(solid: m3d.Manifold, angle: float) -> m3d.Manifold:
 
 
 def one_link(light: bool = False) -> m3d.Manifold:
-    return seated(link(light), [stone_at(0.0, 0.0)], 'link', ((-1, 1),))
+    return seated(link(light), [stone_at(0.0, 0.0)], 'link')
 
 
 def clasp_halves(light: bool = False) -> tuple:
     """(long half, short half, safety strap, pin), the clasp's middle at angle 0."""
     gems = [stone_at(s, 0.0) for s in GEMS]
     strap, pin = safety()
-    return (seated(clasp_box(light), gems[:2], 'clasp box', ((-1,),)),
-            seated(clasp_short(light) + flow(tongue(), 0.0), gems[2:], 'clasp tongue', ((-1, 1),)),
+    return (seated(clasp_box(light), gems[:2], 'clasp box'),
+            seated(clasp_short(light) + flow(tongue(), 0.0), gems[2:], 'clasp tongue'),
             seated(flow(strap, 0.0), [], 'safety'), flow(pin, 0.0))
 
 
@@ -695,11 +683,11 @@ def links_part() -> m3d.Manifold:
 
 
 def clasp_box_part() -> m3d.Manifold:
-    return turned(seated(clasp_box(), [stone_at(s, 0.0) for s in GEMS[:2]], 'clasp box', ((-1,),)), clasp_angle())
+    return turned(seated(clasp_box(), [stone_at(s, 0.0) for s in GEMS[:2]], 'clasp box'), clasp_angle())
 
 
 def clasp_tongue_part() -> m3d.Manifold:
-    return turned(seated(clasp_short() + flow(tongue(), 0.0), [stone_at(GEMS[2], 0.0)], 'clasp tongue', ((-1, 1),)), clasp_angle())
+    return turned(seated(clasp_short() + flow(tongue(), 0.0), [stone_at(GEMS[2], 0.0)], 'clasp tongue'), clasp_angle())
 
 
 def safety_part() -> m3d.Manifold:
