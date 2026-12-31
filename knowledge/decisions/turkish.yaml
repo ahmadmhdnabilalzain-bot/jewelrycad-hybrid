@@ -42,6 +42,7 @@ decisions:
     page: 'agent/skills/turkish_work.md#3. Hasir'
     choices: [woven band bought from a weaver with cast ends, cast solid-backed imitation, refuse]
     answer: "No: it is woven by hand from drawn 22k wire far finer than casting can form. Honest ways: (1) the STL holds only clasp, end caps and borders for a band a weaver makes; (2) a solid-backed band with the weave as surface rows 1 to 1.5 mm, odd number of rows 5 to 19, labelled a cast imitation that does not bend. Average real bracelet 80 to 120 g; measure the wrist. Wrong: a cast 'hasir' sold as woven; a mesh of free wires that does not fill"
+    short: "No casting: woven from 22k wire. Either STL of clasp, caps, borders for weaver, or cast imitation (rows 1-1.5, odd 5 to 19), labelled (2): does not bend. Real 80-120 g. Cast is not woven; free mesh does not fill."
     grade: C
     basis: "TURKPATENT no. 94 as styles_eastern.md cites (wire of 31 to 32 microns, 80 to 120 g); Turkish news accounts of hand weaving (search results, no gauge); ask the caster; measure"
     agrees: []
@@ -65,6 +66,7 @@ decisions:
     page: 'agent/skills/turkish_work.md#4. Telkari'
     choices: [cast filigree-look, hand-wire by a filigree master, mix: cast frame and wire by hand]
     answer: "A frame of heavier wire; fillers of two fine wires twisted, rolled flat, coiled, fitted in by tension and soldered (often silver). Cast: one piece with frame 0.6 to 0.7 mm, fill 0.28 to 0.4 (0.25 floor), webs where scrolls only touch, openings 0.4 or more, and say 'cast filigree-look'. Hand telkari is the craftsman's: deliver the frame and name his work. Wrong: fill under 0.25 will not run; strands that only touch break; twist lost in polishing. ask the caster"
+    short: "Frame plus fine twisted flattened wire scrolls, soldered. Cast: frame 0.6-0.7, fill 0.28-0.4 (0.25 floor), webs at touches, openings 0.4+, call it 'filigree-look'; or give frame to craftsman. Under 0.25 will not run; touching strands break; ask caster."
     grade: C
     basis: "ganoksin.com/article/victoria-lansford-art-filigree, opened (frame 18 ga, fillers twisted 26 ga, milled); gauges filigree.md and CONVENTIONS section 4; Midyat GI news (search); ask the caster"
     agrees: []
@@ -110,6 +112,7 @@ decisions:
     for: [style.ottoman]
     page: 'agent/skills/turkish_work.md#6. Tughra and coins'
     answer: "Never compose or redraw one: it is a set form holding a ruler's or person's name (base sere, loops beyze, uprights tug, pennants zulfe). Take a verified image or the customer's own design, say whose tughra, have a reader check every stroke, never mirror. A new personal tughra is a calligrapher's job. Cast it pierced or raised, strokes 0.4 to 0.6 mm or more; measure. Wrong: invented letters in a sacred or royal form; thin pennants break"
+    short: "Never compose or redraw one (holds a ruler's name: sere, beyze, tug, zulfe). Use verified image or customer's design, say whose, reader checks strokes, never mirror. New one: calligrapher. Strokes 0.4-0.6+."
     grade: C
     basis: "TDV Islam Ansiklopedisi 'tugra' and notesonpaper.substack.com on its parts; Met 449533 (tughra of Suleiman, listed via the Met data service); strokes lettering.md section 3; ask a calligrapher"
     agrees: []
@@ -121,6 +124,7 @@ decisions:
     for: [style.ottoman]
     page: 'agent/skills/turkish_work.md#6. Tughra and coins'
     answer: "Weights, 22k: sikke 1.804 (ceyrek), 3.608 (yarim), 7.216 (tam) g; ziynet 1.754, 3.508, 7.016 g; a ziynet gremse (2.5) is about 17.5 g without its loop, 18.15 with. Diameters differ between sources (about 18 to 22 mm, ziynet to 30): measure the customer's coin and build the frame 0.1 to 0.2 larger. Never model the coin. Wrong: a frame from a catalogue diameter lets the coin rattle or not go in"
+    short: "22k g: sikke 1.804/3.608/7.216 (ceyrek/yarim/tam); ziynet 1.754/3.508/7.016; gremse (2.5) 17.5 bare, 18.15 looped. Diameters vary (18-22, ziynet to 30): measure customer's coin, frame 0.1-0.2 larger. Never model it, or it may not go in."
     grade: C
     basis: "Treasury and Finance Ministry Cumhuriyet coin FAQ (ms.hmb.gov.tr, weights) and numista/kettner diameters, search results not opened; measure the coin"
     agrees: []

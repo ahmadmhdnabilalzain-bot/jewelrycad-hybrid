@@ -512,7 +512,9 @@ def rows_text(keys: list[str]) -> str:
 def _row(key: str, row: dict, cap: int | None) -> str:
     """A decided row on the page: id, question, answer, grade. `cap` words: whole sentences up to there."""
     answer = ' '.join(str(row['answer']).split())
-    if cap and len(answer.split()) > cap:
+    if cap and len(answer.split()) > cap and row.get('short'):     # written by hand to hold every number and 'not'
+        answer = f'{" ".join(str(row["short"]).split())} … (whole: rows {key})'
+    elif cap and len(answer.split()) > cap:
         kept = ''
         for sentence in re.split(r'(?<=[.;]) (?=\S)', answer):
             if kept and len(f'{kept} {sentence}'.split()) > cap:

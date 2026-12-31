@@ -3545,3 +3545,31 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: tennis_basket_base_metal
+  matters: breaks
+  kind: tennis bracelet
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_cell_form
+  matters: breaks
+  kind: pendant, ring, cufflinks
+  to_close: an enameller's page on depth in gold, or a fired sample
+  times: 0
+  improvised: ''
+  status: open
+- row: enamel_and_later_repair
+  matters: breaks
+  kind: any enamelled piece
+  to_close: a repair workshop's word
+  times: 0
+  improvised: ''
+  status: open
+- row: relief_depth_survives_polish
+  matters: does not fit
+  kind: any carved piece
+  to_close: a measured polished casting
+  times: 0
+  improvised: ''
+  status: open
