@@ -415,7 +415,7 @@ def settings() -> tuple:
     frame[:3, 3] = out * (ROW_R - DOME)
     reach = 5 * SEAT['pitch']
     patch = seats.SurfacePatch('cylinder', frame, reach, 1.5, DOME)
-    setting = seats.pave_field(patch, SEAT['stone'], 'rail', plate=None, pitch=SEAT['pitch'])
+    setting = seats.pave_field(patch, SEAT['stone'], 'rail', plate=None, pitch=SEAT['pitch'], karat=18)
     girdle = seats.girdle_height(SEAT['stone']) + export.CUTS['round'][2] * SEAT['stone'] / 2
     gems = [export.Stone('round', (d,), tuple(f[:3, 3] + f[:3, 2] * girdle), tuple(f[:3, 2]), 'pave',
                          tuple(f[:3, 0])) for d, f, _ in setting.stones]

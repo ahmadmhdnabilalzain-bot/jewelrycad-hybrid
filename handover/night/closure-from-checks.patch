@@ -1,0 +1,393 @@
+From b8bedb577f67d94e4471e53d914ea4811e004f0e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 09:51:13 +0000
+Subject: [PATCH] checks: what keeps a worn piece shut and how it opens is
+ declared and measured
+
+bench/closure.py measures on the written mesh the bite a catch must give up to
+open, against what its spring can give, or that a closing pin can be put in and
+holds. A hinged bangle or a piece with its own clasp that declares no closure is
+not signed; a piece with stones needs two holds. test_closure; on glbr0031's
+safety it refuses the earlier 0.08 mm nib and passes the current one (0.18 worn).
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013JoX2e3s6XiYjDuNEUBgWS
+---
+ agent/JUDGE.md                |   3 +-
+ agent/skills/clasps.md        |   2 +
+ engine/bench/checklist.py     |  25 +++++++-
+ engine/bench/closure.py       | 106 ++++++++++++++++++++++++++++++++++
+ engine/bench/test_closure.py  |  80 +++++++++++++++++++++++++
+ engine/cad/bracelets/model.py |  14 +++++
+ engine/jeweller/handover.py   |  26 +++++++--
+ 7 files changed, 247 insertions(+), 9 deletions(-)
+ create mode 100644 engine/bench/closure.py
+ create mode 100644 engine/bench/test_closure.py
+
+diff --git a/agent/JUDGE.md b/agent/JUDGE.md
+index 183ca42d..017b0d0e 100644
+--- a/agent/JUDGE.md
++++ b/agent/JUDGE.md
+@@ -50,7 +50,8 @@ simplified that its parts no longer read.
+  EXTRA: the build has it and the photo does not; only what shows in the photo's own view.
+  UNSEEN: you cannot see it well enough to say. Do not guess, and do not grade the design of what the photo does not show.
+ Damage is different: a hole, a break or a part cut away that you can see on any side of the build, also one the photo does \
+-not show, is WRONG, never UNSEEN. What you name as WORST must be an element you graded WRONG, MISSING, EXTRA or WEAK.
++not show, is WRONG, never UNSEEN. A clasp, catch or hinged opening: say what keeps it shut and how it opens; if you see that nothing \
++can hold it, or no way to open it, grade it WRONG. What you name as WORST must be an element you graded WRONG, MISSING, EXTRA or WEAK.
+ Step 3. Say of each whether it is a main element (it makes the piece what it is: the customer would name it when describing \
+ the piece) or a minor one.
+ Leave out the maker's own stamps (name, logo, serial, hallmark, size): another maker's mark is never copied. Lettering that \
+diff --git a/agent/skills/clasps.md b/agent/skills/clasps.md
+index da27ee6b..5e5dd7a5 100644
+--- a/agent/skills/clasps.md
++++ b/agent/skills/clasps.md
+@@ -4,6 +4,8 @@ Call these; do not model a clasp or a back by hand. A joint is built shut, in it
+ (`joints/base.py`). Move it with `.placed(3x4 matrix)`, then `host = joint.fuse(host, 'a')` for each side: it raises when
+ the half does not touch its host. Bought bodies are in `joint.bought`; say them in the remarks.
+ 
++Every closure of a piece worn closed is declared (`model.Piece.closures=[model.Closure(..)]`, `bench/closure.py`): what holds it shut and how it opens. The sign-off measures the bite on the last mesh and refuses none, less than 0.1 mm (polishing), more than the spring gives, a pin that cannot be put in, and two sides that are one solid.
++
+ ## Joints
+ 
+ ```python
+diff --git a/engine/bench/checklist.py b/engine/bench/checklist.py
+index 670cc9cb..92215da0 100644
+--- a/engine/bench/checklist.py
++++ b/engine/bench/checklist.py
+@@ -28,7 +28,7 @@ import factory_notes
+ import final_check
+ import seats
+ import weight
+-from bench import check_cache, claws, facets, finish, gem_fit, hinge, joint, machines, nicks, setter, standard, stone_gap, stone_plan, stray, swivel
++from bench import check_cache, claws, closure, facets, finish, gem_fit, hinge, joint, machines, nicks, setter, standard, stone_gap, stone_plan, stray, swivel
+ from bench.camera import Camera
+ from bench.flat_camera import camera_line
+ from bench import detail
+@@ -123,9 +123,10 @@ def assembly_failures(order: Order, assembly, said: list | None = None) -> list[
+     if len(assembly.parts) != order.bodies:
+         failures.append(f'links: the order says {order.bodies} castings, the assembly has {len(assembly.parts)}')
+     turned, how = hinge_failures(assembly)
++    open_, holds = closure_failures(assembly, int(str(order.karat).rstrip('k')))
+     if said is not None:
+-        said += how
+-    return [f'assembly: {f}' for f in failures] + turned
++        said += how + holds
++    return [f'assembly: {f}' for f in failures] + turned + open_
+ 
+ 
+ def hinge_failures(assembly) -> tuple[list[str], list[str]]:
+@@ -139,6 +140,24 @@ def hinge_failures(assembly) -> tuple[list[str], list[str]]:
+     return [f for failing, _ in found for f in failing], [n for _, notes in found for n in notes]
+ 
+ 
++def closure_failures(assembly, karat: int) -> tuple[list[str], list[str]]:
++    """Every declared closure measured (bench.closure). A hinged bangle, or a piece with a clasp or catch of its own,
++    that declares none is not signed; a bracelet with stones needs a second hold (workshop.yaml#clasp_safety)."""
++    if assembly is None:
++        return [], []
++    worn_shut = assembly.kind == 'bangle_hinged' or any('clasp' in n or 'catch' in n for n, _ in assembly.parts)
++    if not assembly.closures:
++        said = ['closure: a piece that is worn closed declares no closure (model.Piece.closures): what keeps it shut, '
++                'and how it opens?']
++        return (said, []) if worn_shut else ([], [])
++    found = [closure.check(assembly, c, karat) for c in assembly.closures]
++    failing = [f for bad, _ in found for f in bad]
++    notes = [n for _, good in found for n in good]
++    if len(assembly.closures) < 2 and assembly.stones:
++        failing.append('closure: a piece with stones needs a second hold that holds alone (workshop.yaml#clasp_safety)')
++    return failing, notes
++
++
+ def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kind: str, karat: int, analysed=None) -> dict:
+     """The quality gate on the delivered metal; with claws cast open, "are the stones held" on the set form.
+     analysed: castability's report on `metal`, so the gate does not measure it a second time; None: it measures."""
+diff --git a/engine/bench/closure.py b/engine/bench/closure.py
+new file mode 100644
+index 00000000..f2db836d
+--- /dev/null
++++ b/engine/bench/closure.py
+@@ -0,0 +1,106 @@
++"""What keeps a worn piece shut, and how it opens. The last mesh is measured, not the builder's word.
++
++    model.Piece(.., closures=[model.Closure('clasp', ('tongue',), J.Motion('slide', (1, 0, 0), 0, 3.0),
++                              catch=(low, high), give=(0, 0, 1), spring=(7.0, 0.4, 'hard'))])     # a snap
++    model.Closure('clasp pin', ('long half',), J.Motion('rotate', ..), pin=('clasp pin', (0, 0, 1)))  # a pin drawn out
++
++moving: the castings the wearer moves to open; motion: how (0 shut). A snap declares catch, a box (low, high) round the
++springy bit of the moving metal; give, the way the spring lets it go; spring, (length, thickness mm, 'hard' | 'cast').
++The bite is the least the catch must give to pass, step by step. A pin closure declares the bought pin and the way it is
++drawn out; with it in, the piece must not open, without it, it must.
++"""
++from __future__ import annotations
++
++import manifold3d as m3d
++import numpy as np
++
++from joints.catches import STRONGER, YIELD
++
++TOUCH_MM3 = 1e-3        # overlap that is a rounding error
++MIN_BITE = 0.1          # polishing takes about 0.1 mm (CD-050): less bite than that is gone
++E_GOLD = 85000.0        # N/mm2, as joints/box_clasp.py has it
++STEPS = 40
++GIVE_STEP = 0.02
++FAR_GIVE = 3.0          # how far the search goes past the spring, to say which of the two is wrong
++
++
++def spring_gives(length: float, thick: float, temper: str, karat: int) -> float:
++    """The most a flat spring cantilever lets its end move without taking a set, mm: 2 s L^2 / (3 E t)."""
++    return 2 * YIELD[temper] * STRONGER[karat] * length ** 2 / (3 * E_GOLD * thick)
++
++
++def _met(a, b) -> float:
++    return (a ^ b).volume()
++
++
++def _pin(closure, solids: dict, moving, fixed) -> tuple[list, list]:
++    name, way = closure.pin
++    if name not in solids:
++        return [f"closure {closure.name}: there is no part '{name}'"], []
++    pin, rest = solids[name], fixed + moving
++    way = np.asarray(way, float) / np.linalg.norm(way)
++    box = np.reshape(pin.bounding_box(), (2, 3))
++    length = float(np.abs((box[1] - box[0]) @ np.abs(way)))
++    for k in range(1, STEPS + 1):
++        shift = way * (length + 0.5) * k / STEPS
++        if _met(pin.translate(shift.tolist()), rest) > _met(pin, rest) + TOUCH_MM3:
++            return [f'closure {closure.name}: {name} cannot be drawn out or put in: it runs into the metal '
++                    f'{np.linalg.norm(shift):.1f} mm out'], []
++    steps = [closure.motion.hi * k / STEPS for k in range(1, STEPS + 1)]
++    turned = [moving.transform(closure.motion.matrix(s)) for s in steps]
++    if not any(_met(t, pin) > TOUCH_MM3 for t in turned):
++        return [f'closure {closure.name}: {name} holds nothing: the piece opens with it in'], []
++    if any(_met(t, fixed) > TOUCH_MM3 for t in turned):
++        return [f'closure {closure.name}: no way to open: with {name} out the halves still run into each other'], []
++    return [], [f'closure {closure.name}: held by {name}, drawn out to open']
++
++
++def _snap(closure, moving, fixed, karat: int) -> tuple[list, list]:
++    if not (closure.catch and closure.give and closure.spring):
++        return [f'closure {closure.name}: says neither what springs (catch, give, spring) nor which pin holds it'], []
++    if karat >= 21:
++        return [f'closure {closure.name}: no spring in {karat}k (knowledge/decisions/workshop.yaml#clasp_safety)'], []
++    low, high = np.asarray(closure.catch, float)
++    box = m3d.Manifold.cube((high - low).tolist()).translate(low.tolist())
++    catch, rest = moving ^ box, moving - box
++    if catch.volume() < TOUCH_MM3:
++        return [f'closure {closure.name}: there is no metal where the catch is declared'], []
++    length, thick, temper = closure.spring
++    most = spring_gives(length, thick, temper, karat)
++    give = np.asarray(closure.give, float) / np.linalg.norm(closure.give)
++    bite = 0.0
++    for k in range(1, STEPS + 1):
++        m = closure.motion.matrix(closure.motion.hi * k / STEPS)
++        if _met(rest.transform(m), fixed) > TOUCH_MM3:
++            return [f'closure {closure.name}: no way to open: metal that does not spring runs into the rest'], []
++        gone = catch.transform(m)
++        need = next((s for s in np.arange(0.0, FAR_GIVE + GIVE_STEP, GIVE_STEP)
++                     if _met(gone.translate((np.asarray(m)[:3, :3] @ give * s).tolist()), fixed) <= TOUCH_MM3), None)
++        if need is None:
++            return [f'closure {closure.name}: no way to open: the catch does not pass however far it gives'], []
++        bite = max(bite, float(need))
++    if bite == 0.0:
++        return [f'closure {closure.name}: nothing it snaps behind: it opens without the spring giving'], []
++    worn = bite - closure.filed
++    if worn < MIN_BITE:
++        return [f'closure {closure.name}: the catch bites {worn:.2f} mm, gone after polishing (under {MIN_BITE:g})'], []
++    if worn > most:
++        return [f'closure {closure.name}: the catch bites {worn:.2f} mm, the spring gives {most:.2f} before it takes a '
++                f'set ({length:g} mm long, {thick:g} thick, {temper}, {karat}k)'], []
++    return [], [f'closure {closure.name}: snaps behind {worn:.2f} mm of metal (the spring gives {most:.2f})'
++                + (f'; file the catch by {closure.filed:g} mm' if closure.filed else '')]
++
++
++def check(assembly, closure, karat: int) -> tuple[list[str], list[str]]:
++    """(what refuses the piece, what the sheet says)."""
++    solids = dict((*assembly.parts, *assembly.hardware))
++    if missing := [n for n in closure.moving if n not in solids]:
++        return [f"closure {closure.name}: there is no part '{missing[0]}' (parts: {list(solids)})"], []
++    stands = [m for n, m in assembly.parts if n not in closure.moving]  # not the bought pins: a half turns on them
++    if not (closure.moving and stands and closure.motion.hi > 0):
++        return [f'closure {closure.name}: names nothing that opens against anything'], []
++    moving = m3d.Manifold.compose([solids[n] for n in closure.moving])
++    fixed = m3d.Manifold.compose(stands)
++    if _met(moving, fixed) > TOUCH_MM3:
++        return [f'closure {closure.name}: shut, the two sides are one solid ({_met(moving, fixed):.4f} mm3 shared)'], []
++    return _pin(closure, solids, moving, fixed) if closure.pin else _snap(closure, moving, fixed, karat)
+diff --git a/engine/bench/test_closure.py b/engine/bench/test_closure.py
+new file mode 100644
+index 00000000..dc49c28c
+--- /dev/null
++++ b/engine/bench/test_closure.py
+@@ -0,0 +1,80 @@
++"""What keeps it shut and how it opens, on plain made-up boxes.  python -P test_closure.py"""
++import sys
++from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++import manifold3d as m3d
++
++import joints as J
++from bench import checklist, closure
++from cad.bracelets import model
++
++
++def cube(x, y, z, at):
++    return m3d.Manifold.cube([x, y, z]).translate(list(at))
++
++
++def socket():
++    """A tube along x, 4 x 2 inside, with a window in its roof: the tongue's nib drops into it."""
++    return cube(10, 6, 4, (0, -3, -2)) - cube(9, 4, 2, (-0.5, -2, -1)) - cube(2, 2, 2, (4, -1, 0.5))
++
++
++def tongue(nib=0.3):
++    """The tongue, drawn out toward -x, its nib standing `nib` above the flat, up into the window."""
++    bar = cube(8, 3.8, 0.8, (-2, -1.9, -0.9))
++    return bar + cube(1.6, 1.6, 1.15 + nib, (4.2, -0.8, -0.15)) if nib else bar
++
++
++def clasp(nib=0.3, spring=(8.0, 0.4, 'hard'), **kw):
++    return model.Closure('clasp', ('tongue',), J.Motion('slide', (-1, 0, 0), 0.0, 9.0),
++                         catch=((4.0, -1.0, -0.15), (6.0, 1.0, 2.0)), give=(0, 0, -1), spring=spring, **kw)
++
++
++def said(tongue_solid, c, karat=18, kind='line', stones=()):
++    piece = model.Piece(kind, [('socket', socket()), ('tongue', tongue_solid)], 1, 1, closures=[c] if c else [],
++                        stones=list(stones))
++    return checklist.closure_failures(piece, karat)[0]
++
++
++def test_a_nib_behind_a_window_passes():
++    assert said(tongue(0.3), clasp(0.3)) == []
++
++
++def test_planted_faults_are_refused():
++    assert 'nothing it snaps behind' in ' '.join(said(tongue(0), clasp(0))) or 'no metal' in ' '.join(said(tongue(0), clasp(0)))
++    assert 'gone after polishing' in ' '.join(said(tongue(0.05), clasp()))
++    assert 'spring gives' in ' '.join(said(tongue(0.3), clasp(spring=(2.0, 0.4, 'cast'))))
++    assert 'one solid' in ' '.join(said(tongue(0.3) + cube(1, 1, 1, (0, 1.5, -1)), clasp()))
++    assert 'no spring in 22k' in ' '.join(said(tongue(0.3), clasp(), karat=22))
++
++
++def test_a_clasp_that_declares_nothing_is_not_signed():
++    assert 'declares no closure' in ' '.join(said(tongue(), None, kind='bangle_hinged'))
++    piece = model.Piece('tennis', [('clasp_box', socket()), ('clasp_tongue', tongue())], 1, 1)
++    assert 'declares no closure' in ' '.join(checklist.closure_failures(piece, 18)[0])
++    assert checklist.closure_failures(model.Piece('tennis', [('link_01', socket())], 1, 1), 18) == ([], [])
++
++
++def pinned(balls):
++    """Two knuckles and a pin along z; balls: the pin has one fused on each end, as two judges found."""
++    bore = m3d.Manifold.cylinder(12, 0.6, 0.6, 48).translate([0, 0, -6])
++    low = cube(3, 3, 2, (-1.5, -1.5, -2.05)) + cube(6, 1, 2, (1.0, -0.5, -2.05)) - bore
++    high = cube(3, 3, 2, (-1.5, -1.5, 0.05)) + cube(6, 1, 2, (-7.0, -0.5, 0.05)) - bore
++    pin = m3d.Manifold.cylinder(5, 0.5, 0.5, 48).translate([0, 0, -2.5])
++    if balls:
++        pin += m3d.Manifold.sphere(0.9, 48).translate([0, 0, -2.9]) + m3d.Manifold.sphere(0.9, 48).translate([0, 0, 2.9])
++    piece = model.Piece('line', [('low', low), ('high', high)], 1, 1, hardware=[('pin', pin)], closures=[
++        model.Closure('clasp pin', ('high',), J.Motion('slide', (-1, 0, 0), 0.0, 8.0), pin=('pin', (0, 0, 1)))])
++    return checklist.closure_failures(piece, 18)[0]
++
++
++def test_a_pin_that_cannot_be_put_in_is_refused():
++    assert pinned(False) == []
++    assert 'cannot be drawn out or put in' in ' '.join(pinned(True))
++
++
++if __name__ == '__main__':
++    for name, fn in list(globals().items()):
++        if name.startswith('test_'):
++            fn()
++            print('ok', name)
+diff --git a/engine/cad/bracelets/model.py b/engine/cad/bracelets/model.py
+index a6867214..0d399761 100644
+--- a/engine/cad/bracelets/model.py
++++ b/engine/cad/bracelets/model.py
+@@ -69,6 +69,19 @@ class Hinge:
+     mouth_mm: float | None = None  # the way in the wearer needs, near mouth_at
+ 
+ 
++@dataclass
++class Closure:
++    """What keeps a worn piece shut and how it opens (bench.closure measures it)."""
++    name: str
++    moving: tuple  # names of the castings the wearer moves to open
++    motion: object  # joints.Motion: how, 0 shut
++    catch: tuple = ()  # (low, high) of a box round the springy bit of the moving metal
++    give: tuple = ()  # the way the spring lets the catch go
++    spring: tuple = ()  # (length mm, thickness mm, 'hard' | 'cast')
++    pin: tuple = ()  # (bought pin's name, the way it is drawn out), in place of a spring
++    filed: float = 0.0  # mm the bench takes off the catch as cast before it is shut
++
++
+ @dataclass
+ class Piece:
+     """A built bracelet, in its closed (worn) position.
+@@ -92,6 +105,7 @@ class Piece:
+     # The worn length is the line through these points (bench.checklist.joint_length).
+     joints: list = field(default_factory=list)
+     hinges: list = field(default_factory=list)  # bench.hinge.Hinge: a hinged piece declares how it opens
++    closures: list = field(default_factory=list)  # Closure: what keeps it shut
+ 
+     def solid(self, name: str):
+         for n, m in (*self.parts, *self.hardware):
+diff --git a/engine/jeweller/handover.py b/engine/jeweller/handover.py
+index fea96ece..a5a63a2b 100644
+--- a/engine/jeweller/handover.py
++++ b/engine/jeweller/handover.py
+@@ -106,6 +106,7 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
+                  'hinges': [{'motion': asdict(h.motion), 'moves': h.moves, 'removed': h.removed,
+                              'pressed': [n for n, _ in h.pressed], 'mouth_at': h.mouth_at, 'mouth_mm': h.mouth_mm}
+                             for h in linked.hinges],
++                 'closures': [asdict(replace(c, motion=None)) | {'motion': asdict(c.motion)} for c in linked.closures],
+                  'parts': [n for n, _ in linked.parts], 'hardware': [n for n, _ in linked.hardware],
+                  'bought': linked.bought, 'notes': linked.notes, 'heads': sorted(linked.heads)}}
+     (out / 'piece.json').write_text(json.dumps(facts, default=_plain), encoding='utf-8')
+@@ -138,13 +139,27 @@ def _words(rows: list) -> tuple:
+     return tuple(out)
+ 
+ 
+-def _hinge(row: dict, pressed: list) -> model.Hinge:
+-    """A declared hinge from plain numbers; what bench.hinge turns is checked there."""
+-    m = row['motion']
++def _motion(m: dict, row: dict) -> J.Motion:
+     motion = J.Motion(str(m['kind']), tuple(map(float, m['axis'])), float(m['lo']), float(m['hi']), tuple(map(float, m['origin'])))
+     if not (len(motion.axis) == 3 == len(motion.origin) and np.isfinite([*motion.axis, *motion.origin, motion.hi]).all()
+             and any(motion.axis)):
+-        raise ValueError(f'a hinge is not an axis, a place and an opening: {str(row)[:120]}')
++        raise ValueError(f'a motion is not an axis, a place and an opening: {str(row)[:120]}')
++    return motion
++
++
++def _closure(row: dict) -> model.Closure:
++    """A declared closure from plain numbers; what bench.closure measures is checked there."""
++    numbers = lambda v: tuple(map(float, v))  # noqa: E731
++    catch, spring, pin = row['catch'], row['spring'], row['pin']
++    return model.Closure(str(row['name'])[:80], tuple(map(str, row['moving'])), _motion(row['motion'], row),
++                         tuple(map(numbers, catch)), numbers(row['give']),
++                         (float(spring[0]), float(spring[1]), str(spring[2])) if spring else (),
++                         (str(pin[0]), numbers(pin[1])) if pin else (), float(row['filed']))
++
++
++def _hinge(row: dict, pressed: list) -> model.Hinge:
++    """A declared hinge from plain numbers; what bench.hinge turns is checked there."""
++    motion = _motion(row['motion'], row)
+     at, wide = row['mouth_at'], row['mouth_mm']
+     return model.Hinge(motion, tuple(map(str, row['moves'])), tuple(map(str, row['removed'])),
+                        tuple(zip(map(str, row['pressed']), pressed)), None if at is None else tuple(map(float, at)),
+@@ -176,9 +191,10 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
+             linked |= {'bought': [{str(k)[:80]: v if isinstance(v, (int, float)) else str(v)[:500] for k, v in row.items()}
+                                   for row in linked['bought']],
+                        'notes': [str(n)[:500] for n in linked['notes']], 'heads': {str(h)[:80] for h in linked['heads']}}
++            closures = [_closure(row) for row in linked.pop('closures', [])]
+             linked = model.Piece(**linked | {'links': [tuple(x) for x in linked['links']],
+                                              'joints': [(str(a), str(b), tuple(map(float, c))) for a, b, c in linked['joints']],
+-                                             'hinges': hinges},
++                                             'hinges': hinges, 'closures': closures},
+                                  **{g: [(n, seats.trimesh_to_manifold(m)) for n, m in b] for g, b in bodies.items()})
+     metal.metadata['seats'] = seats.seats_from_data(facts['seats'])      # a list, empty when the build cut none
+     known = {f.name for f in fields(export.Stone)}
+-- 
+2.43.0
+

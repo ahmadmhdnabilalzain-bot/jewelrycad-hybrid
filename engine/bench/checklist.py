@@ -71,14 +71,19 @@ class Order:
     joint: str | None = None
     second_colour: str | None = None      # a second gold colour on the piece: cast apart (bench.split)
     second_colour_of: str | None = None   # the element (Piece.element_metal) that has it
+    # what the piece is where its kind moves and no other field says so: one of split.MOVING
+    style: str | None = None
     ordered_text: str | None = None   # the words the customer asked for: the piece must declare them and they must read back
     seal: bool = False                # a seal: the face is cut mirrored, so it reads true in the wax
     wall_mm: float | None = None      # a hollow or thin worn wall, as its builder declares it and draws it
     hollow: str | None = None         # what the hollow is ('scooped back', 'pin bore'); on a ring wall_mm is enough
+    piece_type: str | None = None   # 'earring.hoop': length_mm is then its outer diameter, not its height
 
     def __post_init__(self):
         if self.joint is not None and self.joint not in joint.KINDS:
             raise ValueError(f'joint {self.joint!r}: one of {joint.KINDS}')
+        if self.style is not None and self.style not in split.MOVING:
+            raise ValueError(f'style {self.style!r}: one of {split.MOVING}, or none')
         self.metal      # an alloy with no row (21k or 22k white or rose) is refused when the order is taken, not after the build
 
     @property
@@ -99,14 +104,42 @@ def read_stones(stones) -> list:
             for i, s in enumerate(stones)]
 
 
-def _groups(assembly) -> int:
-    """How many separate things the declared links make of the parts and bought bodies."""
+def _grouped(assembly) -> dict:
+    """name -> the group the declared links put it in, parts and bought bodies alike."""
     group = {n: n for n, _ in (*assembly.parts, *assembly.hardware)}
     for a, b in assembly.links:
         if a in group and b in group:
             old, new = group[a], group[b]
             group = {n: new if g == old else g for n, g in group.items()}
-    return len(set(group.values()))
+    return group
+
+
+def _groups(assembly) -> int:
+    """How many separate things the declared links make of the parts and bought bodies."""
+    return len(set(_grouped(assembly).values()))
+
+
+WORN_MATCH_MM = 0.05
+
+
+def worn_earrings(order: Order, assembly, sent: trimesh.Trimesh) -> tuple:
+    """((x, y, z) of each earring of a jointed pair as worn): its castings where the assembly holds them, joined by
+    its links. () when that is not proven: no assembly, not two things, or a casting of the file that is none of the
+    assembly's parts. Then the length stays unmeasured."""
+    if order.kind != 'earrings' or assembly is None:
+        return ()
+    group = _grouped(assembly)
+    if len(set(group.values())) != 2:
+        return ()
+    built = {n: np.array(m.bounding_box()).reshape(2, 3) for n, m in assembly.parts}
+    cast = [c.bounds for c in sent.split(only_watertight=False)]
+    if len(cast) != len(built) or any(min(np.abs(c - b).max() for b in built.values()) > WORN_MATCH_MM for c in cast):
+        return ()
+    out = []
+    for g in sorted({group[n] for n in built}):
+        boxes = np.array([b for n, b in built.items() if group[n] == g])
+        out.append(tuple(float(v) for v in boxes[:, 1].max(0) - boxes[:, 0].min(0)))
+    return tuple(out) if len(out) == 2 else ()
 
 
 def assembly_failures(order: Order, assembly, said: list | None = None) -> list[str]:
@@ -184,6 +217,7 @@ def expected(order: Order, reading, grams: float | None = None,
         category, order.bodies, order.inner_diameter_mm, order.karat, order.colour, reading, grams,
         cast_in_place=order.before_casting, open_shank=order.open_shank, swivel=order.swivel, bangle=order.bangle,
         length_mm=order.length_mm, chain_bought_mm=order.chain_bought_mm, wall_mm=order.wall_mm, hollow=order.hollow,
+        piece_type=order.piece_type,
         built_length_mm=built_length_mm)         # measured here, never Order.built_length_mm: a script's claim
 
 
@@ -461,6 +495,7 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
     grams = round(abs(trimesh.load(files['stl']).volume) * weight.density(order.karat, order.colour) / 1000, 3)
     # None stones: the gate says they were not counted, and fails
     exp = expected(order, photo_stones, grams, loop_length(assembly, trimesh.load(files['stl'])))
+    exp = replace(exp, worn_mm=worn_earrings(order, assembly, trimesh.load(files['stl'])))
     # the quote checked is the one the manifest and spec sheet state, not one reckoned here from the same file
     stated = json.loads(Path(files['manifest']).read_text(encoding='utf-8'))['metal']
     exp = replace(exp, grams=stated['weights_g'][order.metal])
@@ -470,10 +505,23 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
     return files, grams, gate
 
 
+CASTING_FILES = ('.stl', '.3dm', '.step', '.stp', '.iges', '.igs', '.obj', '.3mf')
+
+
+def stale_castings(out_dir: Path, written) -> list[str]:
+    """A casting file in the delivery folder that this run did not write (an earlier signing's): a caster could be sent
+    it. Named, never deleted: the run did not make it."""
+    ours = {Path(p).resolve() for p in written}
+    return [f'delivery: {f.name} is a casting file this run did not write, and a caster could be sent it: move it out '
+            'of the folder and sign again' for f in sorted(out_dir.iterdir())
+            if f.is_file() and f.suffix.lower() in CASTING_FILES and f.resolve() not in ours]
+
+
 def _no_solid(metal: trimesh.Trimesh, order: Order, out_dir: Path, remarks, why: str) -> dict:
     """The sign-off of a file that is not one closed solid: refused by name, nothing exported."""
     rep = {'castable': False, 'notes': [], 'findings': [], 'remarks': list(remarks), 'faces': len(metal.faces),
-           'failing': [f'solid: the metal is not one closed solid (a hole, or a surface with no thickness): {why}'],
+           'failing': [f'solid: the metal is not one closed solid (a hole, or a surface with no thickness): {why}',
+                       *stale_castings(out_dir, ())],
            'grams': round(abs(metal.volume) * weight.density(order.karat, order.colour) / 1000, 3),
            'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(), 'stone_plan': None, 'files': {}, 'machines': {},
            'camera': 'camera: not reached', 'rules': rules_version()}
@@ -654,6 +702,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
             files = {**files, kind: to}
         files = {**files, **{f'stl_{name}': path for name, path in plain.items()}}
         failing += [f'delivery: {line}' for line in split.delivery_problems(out_dir)]
+    failing += stale_castings(out_dir, [v for v in files.values() if isinstance(v, (str, Path))])
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
            'findings': [name for name, _ in findings], 'remarks': list(remarks),
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),

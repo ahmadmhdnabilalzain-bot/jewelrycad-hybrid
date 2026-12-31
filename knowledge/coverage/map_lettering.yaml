@@ -1,0 +1,61 @@
+# Names, initials, words and engraving on any piece; rows are in knowledge/decisions/.
+kind: lettering
+for: [motif.lettering, engraving, relief.sigil]
+asked: 'letters?\b|lettering|monogram|initials?\b|inscription|engrav(?:e|ing)|calligraph'
+places:
+- decision: strokes, joins and floors
+  axes: [stroke width]
+  rows: [pend_name_letters, name_cut_out_floors]
+  state: weak
+- decision: raised or engraved, script and size
+  axes: [technique, script]
+  rows: [raised_and_engraved_letters, isl_script_choice]
+  state: weak
+- decision: overlap of letters
+  axes: [letter pairs]
+  rows: [letters_overlap]
+  state: weak
+- decision: cast or cut from sheet
+  axes: [style, depth]
+  rows: [name_cast_or_cut]
+  state: weak
+- decision: stones along letters
+  axes: [stone size, stroke]
+  rows: [stones_on_letters]
+  state: weak
+- decision: loops on a vertical name
+  axes: [layout]
+  rows: [lettering_vertical_and_loops]
+  state: weak
+- decision: dots and accents held
+  axes: [script]
+  rows: [dot_of_latin_letter]
+  state: weak
+- decision: a signature or handwriting
+  axes: [source]
+  rows: [handwriting_to_pendant]
+  state: weak
+- decision: two names
+  axes: [layout]
+  rows: [two_names_one_pendant]
+  state: weak
+- decision: inscription inside
+  axes: [ring width]
+  rows: [inside_inscription_size]
+  state: weak
+- decision: one line or stacked
+  axes: [script]
+  rows: [arabic_one_line_or_stacked]
+  state: weak
+- decision: a circle of letters held
+  axes: [layout]
+  rows: [calligraphy_circle_holds]
+  state: weak
+- decision: technique for a ring
+  axes: [wear]
+  rows: [text_on_a_worn_ring]
+  state: weak
+- decision: monogram order and interlace
+  axes: [initials]
+  rows: [monogram_order_and_interlace]
+  state: weak

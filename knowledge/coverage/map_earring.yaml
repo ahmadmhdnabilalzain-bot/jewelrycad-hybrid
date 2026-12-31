@@ -47,3 +47,9 @@ places:
 - {decision: thinnest tip of a leaf or horn, axes: [karat], rows: [ear_tip_floor], state: weak}
 - {decision: stones on a hoop seen from the front, axes: [stone size], rows: [ear_inside_out_stones], state: weak}
 - {decision: beads or pearls strung on a wire, axes: [bead hole], rows: [ear_bead_on_wire], state: weak}
+- {decision: a drop that comes off, axes: [parts], rows: [dangling_drop_on_stud], state: weak}
+- {decision: hoop not turning, axes: [weight], rows: [hoop_keeps_facing_front], state: weak}
+- {decision: flat stud thickness, axes: [face size], rows: [stud_flat_thickness], state: weak}
+- {decision: earring back for child, axes: [detail], rows: [earring_back_for_child], state: weak}
+- {decision: hollow chunky drop sizing, axes: [detail], rows: [hollow_chunky_drop_sizing], state: weak}
+- {decision: head wall, axes: [detail], rows: [head_wall], state: weak}

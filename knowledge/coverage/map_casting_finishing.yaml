@@ -1,7 +1,7 @@
 # The decisions from a finished model to a finished piece (casting and finishing), in order; rows are in knowledge/decisions/.
 kind: casting_finishing
 # In the brief only of pieces whose casting has to be planned; every other piece reaches it by `asked`.
-for: [openwork, filigree, bracelet.link, brooch]
+for: [casting]
 asked: 'cast(?:ing|er|able)?|sprues?|feeder|porosity|investment|polish(?:ing)?|plating|hallmark|shrink|burn[- ]?out|print(?:ed|ing|er)?'
 places:
 - {decision: the alloy karat and colour the order fixes, axes: [karat, colour], rows: [cast_alloy_choice], state: closed}
@@ -15,26 +15,53 @@ places:
 - {decision: text and engraving depth, axes: [letter height], rows: [raised_and_engraved_letters], state: closed}
 - {decision: one part or several and how they locate, axes: [shape, stones], rows: [cast_apart_and_locate], state: weak}
 - {decision: stones cast in place, axes: [stone, metal], rows: [cast_stones_in_place], state: closed}
-- {decision: print layer tilt and supports, axes: [printer, detail], rows: [cast_print_setup], state: closed}
 - {decision: sprue size place and angle, axes: [section, metal], rows: [cast_sprue_size, sprues_and_supports, sprue_on_a_ring, sprue_long_thin_piece], state: weak}
-- {decision: tree button and gold weighed, axes: [weight, metal], rows: [cast_tree_button], state: closed}
-- {decision: burnout and investment, axes: [resin], rows: [cast_burnout], state: closed}
-- {decision: metal and flask temperature, axes: [alloy, section], rows: [cast_pour_and_flask], state: closed}
-- {decision: quench after pouring, axes: [alloy, process], rows: [cast_quench_wait], state: weak}
 - {decision: porosity and short pour, axes: [section], rows: [cast_porosity], state: closed}
-- {decision: cut sprue sand and polish, axes: [metal, surface], rows: [fin_cleanup_sequence], state: closed}
 - {decision: annealing before bending, axes: [alloy], rows: [fin_anneal_quench], state: closed}
 - {decision: order of soldering and laser, axes: [joints, stones], rows: [fin_solder_order, clasp_solder_heat, stone_takes_no_heat_or_bath], state: closed}
 - {decision: solder for the karat, axes: [karat], rows: [fin_solder_karat], state: closed}
 - {decision: setting against polishing, axes: [setting], rows: [pave_setting_access_and_order], state: weak}
-- {decision: chains and linked parts at the wheel, axes: [links], rows: [chain_polish_safe], state: weak}
 - {decision: matte hammered and dark surfaces, axes: [design], rows: [fin_surface_texture], state: weak}
 - {decision: gold and rhodium plating, axes: [colour, metal], rows: [fin_gold_plating], state: closed}
-- {decision: stamp place, axes: [piece, market], rows: [ear_stamp, pend_stamp], state: weak}
 - {decision: final check, axes: [piece], rows: [fin_quality_check], state: weak}
-- {decision: what goes to the caster, axes: [process], rows: [fin_caster_order], state: closed}
 - {decision: size tolerance the casting holds, axes: [part size], rows: [casting_size_tolerance], state: weak}
-- {decision: when a hallmark is struck and where it goes, axes: [metal], rows: [hallmark_order], state: weak}
-- {decision: matte before or after joining, axes: [reach], rows: [fin_matte_order], state: weak}
-- {decision: two weights of one design at the caster, axes: [weight], rows: [cast_two_weights], state: weak}
 - {decision: an under gallery the polish must reach, axes: [openings], rows: [openwork_inner_walls], state: weak}
+- {decision: sprues for lace, axes: [area, metal], rows: [lace_ring_sprues], state: weak}
+- {decision: cast pour and flask, axes: [detail], rows: [cast_pour_and_flask], state: weak}
+- {decision: cast tree button, axes: [detail], rows: [cast_tree_button], state: weak}
+- {decision: cast print setup, axes: [detail], rows: [cast_print_setup], state: weak}
+- {decision: cast burnout, axes: [detail], rows: [cast_burnout], state: weak}
+- {decision: cast quench wait, axes: [detail], rows: [cast_quench_wait], state: weak}
+- {decision: fin cleanup sequence, axes: [detail], rows: [fin_cleanup_sequence], state: weak}
+- {decision: fin caster order, axes: [detail], rows: [fin_caster_order], state: weak}
+- {decision: fin matte order, axes: [detail], rows: [fin_matte_order], state: weak}
+- {decision: cast two weights, axes: [detail], rows: [cast_two_weights], state: weak}
+- {decision: pattern to metal weight, axes: [detail], rows: [pattern_to_metal_weight], state: weak}
+- {decision: shrinkage by route, axes: [detail], rows: [shrinkage_by_route], state: weak}
+- {decision: casting file format, axes: [detail], rows: [casting_file_format], state: weak}
+- {decision: separate part gap, axes: [detail], rows: [separate_part_gap], state: weak}
+- {decision: wax printed minimums, axes: [detail], rows: [wax_printed_minimums], state: weak}
+- {decision: wax injected minimums, axes: [detail], rows: [wax_injected_minimums], state: weak}
+- {decision: mould undercuts, axes: [detail], rows: [mould_undercuts], state: weak}
+- {decision: platinum casting, axes: [detail], rows: [platinum_casting], state: weak}
+- {decision: casting fins, axes: [detail], rows: [casting_fins], state: weak}
+- {decision: old gold reused, axes: [detail], rows: [old_gold_reused], state: weak}
+- {decision: two tone masking, axes: [detail], rows: [two_tone_masking], state: weak}
+- {decision: mens finish scratch, axes: [detail], rows: [mens_finish_scratch], state: weak}
+- {decision: satin next to polish, axes: [detail], rows: [satin_next_to_polish], state: weak}
+- {decision: blackened recess wear, axes: [detail], rows: [blackened_recess_wear], state: weak}
+- {decision: antique look yellow gold, axes: [detail], rows: [antique_look_yellow_gold], state: weak}
+- {decision: laser or solder, axes: [detail], rows: [laser_or_solder], state: weak}
+- {decision: porous spot repair, axes: [detail], rows: [porous_spot_repair], state: weak}
+- {decision: hollow halves joined, axes: [detail], rows: [hollow_halves_joined], state: weak}
+- {decision: flat thin plate warping, axes: [detail], rows: [flat_thin_plate_warping], state: weak}
+- {decision: hollow cast core, axes: [detail], rows: [hollow_cast_core], state: weak}
+- {decision: karat order questions, axes: [detail], rows: [karat_order_questions], state: weak}
+- {decision: delivery time custom, axes: [detail], rows: [delivery_time_custom], state: weak}
+- {decision: thickness of a style, axes: [detail], rows: [thickness_of_a_style], state: weak}
+- {decision: motif depth and wall, axes: [detail], rows: [motif_depth_and_wall], state: weak}
+- {decision: lighter version, axes: [detail], rows: [lighter_version], state: weak}
+- {decision: check casting before setting, axes: [detail], rows: [check_casting_before_setting], state: weak}
+- {decision: style of a living people, axes: [detail], rows: [style_of_a_living_people], state: weak}
+- {decision: old work casting cannot copy, axes: [detail], rows: [old_work_casting_cannot_copy], state: weak}
+- {decision: unscrewing parts, axes: [detail], rows: [unscrewing_parts], state: weak}
