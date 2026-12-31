@@ -1,0 +1,21 @@
+1 What is the thinnest even sheet that fills?
+2 How thin may a free wire be in the file?
+3 How much metal is left for polishing on a flat face?
+4 How is a ring with a thick head and thin shank sprued?
+5 Are two weights of one piece sprued and built the same way?
+6 What gap must two parts cast in place keep?
+7 What overlap or seat does a soldered joint need in the file?
+8 Which parts are cast apart and soldered or laser welded?
+9 How narrow may a hole or slot be before it fills with investment?
+10 How are sharp inside corners treated?
+11 Does polishing reach a gallery under a head, and what must be left open?
+12 What happens to a knife edge in casting and polishing?
+13 How is porosity at a thick to thin step avoided?
+14 What layer and orientation suit a paved surface?
+15 Can stones be cast in place?
+16 How much does the piece weigh against the STL volume?
+17 In what order are solder joints done with several solders?
+18 When is rhodium applied, before or after setting?
+19 Is a matte finish made before or after joining?
+20 What text or stamp depth survives casting?
+# self-judged: missing 5,19 (2); weak 11.

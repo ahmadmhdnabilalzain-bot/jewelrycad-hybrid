@@ -63,3 +63,27 @@ places:
   axes: [custom, client]
   rows: [signet_finger_and_direction]
   state: open
+- decision: scale and stone shape from the photo
+  axes:
+  - finger size
+  rows:
+  - photo_scale_and_stone_shape
+  state: weak
+- decision: finish and the metal it takes
+  axes:
+  - metal
+  rows:
+  - polishing_allowance
+  state: weak
+- decision: checks before the file leaves
+  axes:
+  - every
+  rows:
+  - file_checks_before_sending
+  state: weak
+- decision: which way the crest faces
+  axes:
+  - wearer
+  rows:
+  - signet_crest_facing
+  state: weak

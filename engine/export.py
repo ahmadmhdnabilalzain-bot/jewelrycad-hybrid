@@ -58,6 +58,8 @@ UPLOAD_NOTE = ('over this printer\'s upload form limit: send the full STL by lin
                'because a decimated STL loses the detail the factory prints (ledger #57)')
 SHRINK = DEFAULTS['export']['shrinkage']
 TRUE_SIZE_TEXT = 'True size, no shrink compensation applied (scale 1.000)'
+CASTING_TEXT = ('Assumed, not confirmed by your caster: no sprues in the file (you add them); walls from 0.8 mm and claws from '
+                '0.5 mm as drawn are safe in printed wax, 1.0 mm walls through a rubber mould; check anything thinner')
 # The designers' gauges are the final CAD (bench_setting README §"no blanket thickening", CONVENTIONS): nothing is added
 # for polishing, and the factory is told so with what polishing takes (PR-028, allow.finish.stuller).
 FINISHING = yaml.safe_load((DEFAULTS_YAML.parents[1] / 'bench_setting/engine_defaults.yaml').read_text(encoding='utf-8'))[
@@ -213,7 +215,7 @@ def spec_notes(meta):
     f = shrink_factor(meta)
     notes = [TRUE_SIZE_TEXT if f == 1.0 else
              f'Shrink compensation applied on request: scale {f:.3f} on the metal STL only (do not add your own)',
-             AS_CAST_TEXT, SOLDER_TEXT]
+             AS_CAST_TEXT, SOLDER_TEXT, CASTING_TEXT]
     dest = str(meta.get('destination') or '').strip().lower()
     if METALS[metal]['karat'] == 21 and not dest:   # the order has no destination field yet: the factory must ask
         notes.append('WARNING: 21k (875) is not a legal grade in the EU, the UK or India; confirm the destination')
