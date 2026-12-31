@@ -32,30 +32,30 @@ N30	words	solitaire	0	How much do I credit the client for the scrap gold they ha
 N31	words	engband	0	Will shallow engraving on the outside of the band wear away, and how deep should I cut it?
 N32	words	pendant	0	The design is very lacy. Which bits are likely to snap off in wear?
 N33	words	brooch	0	How do I make the flower's petals quiver when she moves?
-N34	words	ring	0	A fidget ring with a turning centre band: how is it held together?
+N34	words	band	0	A fidget ring with a turning centre band: how is it held together?
 N35	words	bangle	0	The bride's father says the gold must be 21. Is the piece still strong enough?
 N36	words	signet	0	The gentleman won't wear gold for religious reasons. Which metal do I suggest?
 N37	words	solitaire	0	What should I write on the order so there is no argument later about what was agreed?
 N38	words	figpend	0	Which program should I use to model the lion's head?
 N39	words	pendant	0	The kid wants the superhero shield as a charm. Is that allowed?
 N40	words	drop	0	The long fringe keeps knotting. How do I change the design?
-N41	words	ring	0	How does the two hands holding a heart ring from Ireland go together?
+N41	words	band	0	How does the two hands holding a heart ring from Ireland go together?
 N42	prose	bangle	0	The bracelet closes with magnets in the photo. Is that wise for a heavy gold one?
 N43	prose	chain	0	Can I use a magnet clasp on a necklace for an old lady with stiff hands?
 N44	prose	cuff	0	What measurement do I need for a band worn above the elbow?
-N45	prose	ring	0	The photo shows interlocking rings that open into two and hide clasped hands. How is it built?
-N46	prose	ring	0	The ring is shaped like a little belt with a buckle. What are its parts?
+N45	prose	band	0	The photo shows interlocking rings that open into two and hide clasped hands. How is it built?
+N46	prose	band	0	The ring is shaped like a little belt with a buckle. What are its parts?
 N47	prose	anklet	0	How long should an anklet be and what keeps it from being trodden off?
 N48	prose	brooch	0	The photo is a jewelled belt buckle. What does it need behind to hold the belt?
 N49	prose	pendant	0	How do I join a hand chain that goes from the bracelet to a finger ring?
-N50	prose	ring	0	A ring that covers two fingers: what do I measure?
+N50	prose	band	0	A ring that covers two fingers: what do I measure?
 N51	prose	pendant	0	The photo shows a small box pendant that opens. How is the lid hinged and kept shut?
 N52	casting	pendant	1	What temperature do I pour 18k rose gold at?
-N53	casting	ring	1	Pouring temperature for 18k palladium free white gold?
-N54	casting	ring	1	How hot should the metal be for 22k yellow?
-N55	casting	ring	1	What flask temperature for a thin 14k ring?
-N56	casting	ring	1	What burnout schedule do I use for wax patterns?
-N57	casting	ring	1	Which investment do I need for white gold with palladium?
-N58	casting	ring	1	How much does 21k gold weigh per cubic centimetre?
-N59	casting	ring	1	At what temperature does my 18k alloy start to melt?
-N60	casting	ring	1	How long do I wait before quenching the flask?
+N53	casting	band	1	Pouring temperature for 18k palladium free white gold?
+N54	casting	band	1	How hot should the metal be for 22k yellow?
+N55	casting	band	1	What flask temperature for a thin 14k ring?
+N56	casting	band	1	What burnout schedule do I use for wax patterns?
+N57	casting	band	1	Which investment do I need for white gold with palladium?
+N58	casting	band	1	How much does 21k gold weigh per cubic centimetre?
+N59	casting	band	1	At what temperature does my 18k alloy start to melt?
+N60	casting	band	1	How long do I wait before quenching the flask?
