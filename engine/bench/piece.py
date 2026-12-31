@@ -81,6 +81,8 @@ class Piece:
     # how each casting lies in the photo when that is not how it is delivered (a pair of earrings, a chain laid down):
     # one 4x4 per separate casting, castings counted by their middle along X, then Y. () = as delivered
     poses: tuple = ()
+    # with order.joint: the castings that are joined, (name, closed mesh in place); `metal` is the joined body
+    parts: tuple = ()
     # `metal` as it looks with the stones set (claws pushed over), where that is not how it is cast: the pictures show
     # this, the files and the sign-off are `metal` (bench.claws makes `metal` from it)
     as_set: trimesh.Trimesh | None = None

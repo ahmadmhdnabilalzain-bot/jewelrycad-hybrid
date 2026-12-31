@@ -25,8 +25,16 @@ Weak, said plainly:
 - Lean, blade widening and both tools are no pool rows. Claws are read with the pusher.
 - Not tried on a designer file: training_originals holds no file with stone records (STL and pictures only).
 
+## Lead's added work: soldered or laser-welded joint: done
+`Order(joint='soldered' | 'laser welded')`, `bodies` stays the finished piece's; `Piece.parts` = ((name, mesh), ..) in place, `metal` the
+joined body. `engine/bench/joint.py`: each part one closed casting, no overlap, adds up to the signed piece within 0.5 %, meets
+another (faces within 0.03 mm, told on the sheet with mm2; no size floor, none sourced). Each part gets its own STL, casting analysis
+and nick search. A stone with `extra['set_before'] = <part>` is read by the setter check without that part, as a real refusal.
+Test `engine/bench/test_joint.py` (5). Not done: a lightened version of a joined piece must be the builder's own (automatic lighten
+leaves `parts` stale and is refused as "do not add up"); no machines table per part.
+
 ## Open
-Lead's added work, in order: soldered joint in Order; quick_check thin warnings; windows (openings against the photo); one\nhinge check. Then items 2, 4, 5 (3 done by rg193's builder: facets.thin). Castable line should also say the printers' count.
+Lead's added work, in order: quick_check thin warnings; windows (openings against the photo); one\nhinge check. Then items 2, 4, 5 (3 done by rg193's builder: facets.thin). Castable line should also say the printers' count.
 
 ## Seen, not mine
 `tools/test_ci_shards.py::test_the_shards_are_balanced` fails on the untouched tip too (a shard needs 1500 s, limit 900).
