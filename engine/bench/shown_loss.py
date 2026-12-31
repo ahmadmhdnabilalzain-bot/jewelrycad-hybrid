@@ -403,14 +403,15 @@ def _compare(name: str, cam: Camera, standard: _Scene, lighter: _Scene, poses=()
     was, now = (_seen(cam, scene, window, floor) for scene in (standard, lighter))
     changed, moved = _changed(was, now)
     if ring:
-        changed &= ~_slimmed(cam, window, was, now, changed, lighter, poses)
+        changed &= ~_slimmed(cam, window, was, now, changed, standard, lighter, poses)
     parts, area = _patches(changed)
     if not len(area):
         return None
     return Loss(name, len(area), float(area.sum()), float(moved[parts > 0].max()), _places(cam, window, changed, was, poses))
 
 
-def _slimmed(cam: Camera, window, was: _Seen, now: _Seen, changed: np.ndarray, lighter: _Scene, poses) -> np.ndarray:
+def _slimmed(cam: Camera, window, was: _Seen, now: _Seen, changed: np.ndarray, standard: _Scene, lighter: _Scene,
+             poses) -> np.ndarray:
     """The changed rays that only say the piece got slimmer. A whole changed region is that when it reaches the standard
     piece's own outline, every place in it is still within SHIFT_MM of the lighter metal, and what passes by the skin in it
     (further off than SHIFT_MM along the ray, or nothing) reaches the outline too. A dent inside a face does not reach the
@@ -430,8 +431,12 @@ def _slimmed(cam: Camera, window, was: _Seen, now: _Seen, changed: np.ndarray, l
     ring = np.ones((3, 3))
     spots, _ = ndimage.label(past, structure=ring)
     pierced = past & ~np.isin(spots, np.unique(spots[edge & past]))
-    # lone rays along an edge do not decide; a spot two rays both ways does (and metal where there was none is no slimming)
-    against = ndimage.binary_opening(gone | pierced | (changed & (was.casting < 0)), structure=np.ones((2, 2)))
+    # metal where there was none: the same shift from the other side if it lies this close to the standard, else no slimming
+    new = changed & (was.casting < 0)
+    if (came := new & (now.casting >= 0)).any():
+        new[came] = _off(standard.castings, _places(cam, window, came, now, poses), now.casting[came], poses) > SHIFT_MM
+    # lone rays along an edge do not decide; a spot two rays both ways does
+    against = ndimage.binary_opening(gone | pierced | new, structure=np.ones((2, 2)))
     regions, _ = ndimage.label(changed, structure=ring)
     slim = np.setdiff1d(np.unique(regions[edge & changed]), np.unique(regions[against]))
     return changed & np.isin(regions, slim[slim > 0])

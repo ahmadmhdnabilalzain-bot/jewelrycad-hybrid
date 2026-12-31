@@ -19,7 +19,7 @@ from bench.piece import Piece                                   # noqa: E402
 
 BORE = 17.35                                    # US 7
 WIDTH = 2.4
-THICKNESS = {False: 1.6, True: 1.35}           # light? → the band's, mm: a slimmer ring; past 0.26 mm the change is seen
+THICKNESS = {False: 1.6, True: 1.4}            # light? → the band's, mm: a slimmer ring; past 0.26 mm the change is seen
 SCROLLS = {  # middle lines on the chart: (s, v) mm, s along the band from the head, v across it
     'left': [(0.0, 0.0), (-2.0, 1.0), (-4.0, 1.5), (-5.5, 0.6), (-4.8, -0.5), (-3.6, -0.3)],
     'right': [(0.0, 0.0), (2.0, -1.0), (4.0, -1.5), (5.5, -0.6), (4.8, 0.5), (3.6, 0.3)]}

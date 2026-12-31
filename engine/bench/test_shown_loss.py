@@ -375,6 +375,7 @@ def test_slimming_hides_no_dent_no_hole_and_no_notch():
     assert '+Z' in seen_by(piece, cut(piece.metal, drill(.21, .8))), 'a new hole of 0.42'
     assert '+Z' in seen_by(piece, cut(slim, drill(.21, 1.0))), 'the same hole in a band that got slimmer'
     assert '+Z' in seen_by(piece, cut(piece.metal, box((1.0, 1.0, 1.5), (0, 2.0, 10.5)))), 'a notch out of the edge'
+    assert seen_by(piece, join(slim, rod((0, 0, 10.2), (0, 0, 11.3), 1.0))), 'metal that was not there before'
 
 
 if __name__ == '__main__':
