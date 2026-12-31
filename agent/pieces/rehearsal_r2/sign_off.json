@@ -2087,7 +2087,7 @@
   ]
  },
  "shape": "cbefe5dfb9bbd4ea",
- "lightweight_reason": "the builder's lighter piece shows that metal is gone: keep the full wall where these views see it (photo: 0.52 mm2, up to 1.66 mm deep; +Z: 0.52 mm2, up to 1.66 mm deep; -X: 2.26 mm2, up to 13.07 mm deep; -Y: 0.87 mm2, up to 0.62 mm deep)",
+ "lightweight_reason": "the lighter metal (built lighter) fails the sign-off: edge.feather: 1.44 mm (limit 1 mm; judge-3 on met446732; printers.csv printer.heygears.pac10 min wall 0.12 mm) at (3.81, -23.34, -0.51): a feather edge 1.4 mm long, 0.05 mm thick, at [3.81, -23.34, -0.51]",
  "judged": {
   "card": "agent/JUDGE.md",
   "date": "2026-12-23",
@@ -2133,8 +2133,8 @@
  "stamp": {
   "round": 2,
   "first_signed": "2026-12-31T01:14:32+00:00",
-  "signed": "2026-12-31T14:31:20+00:00",
-  "minutes": 796.8,
-  "sign_minutes": 27.9
+  "signed": "2026-12-31T15:52:18+00:00",
+  "minutes": 877.8,
+  "sign_minutes": 46.7
  }
 }
