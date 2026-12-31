@@ -13,7 +13,7 @@
 12. Differs from the photo: claws still thicker (6); band shoulder up to 11 % wider in front, left (8); both small windows larger than the photo's; the near point ends sharper than the photo's round cap; the middle stone 0.11 mm lower, the others within 0.08 mm.
 13. Outline overlap with the photo 0.923 (0.908 before).
 14. For the caster: one mass under the middle stone needs its own feeder (not severe). 33 patches under 0.5 mm (standard), 25 (lightweight), thinnest 0.30 and 0.37: a declared wall, the cup's lip under a seat (the reading scatters 0.28 to 0.39 with the sample); everywhere else 0.39 and more. Faces under 0.4 apart: 0.8 mm2, narrowest 0.16, all but the slot's two ends (0.32 and more) where the cup's lower edge passes a window's corner.
-15. The lightweight ring thins sheet (0.42), post (0.90 radius) and band (0.86), nothing else: same outline, same openings.
+15. The lightweight ring thins sheet (0.42), post (0.90 radius) and band (0.86), nothing else: same outline, same openings. Its sign-off notes "wall 0.06 mm", open: the gate's rays graze the windows' rounded edges (located: all four places lie on window walls); the web is 0.42 there, and the gate's thickness map reads 0.37 at the least.
 16. No STL or 3DM in git: `python tools/sign_record.py sign rg193` builds and signs both weights (about 8 minutes).
 
 Scoreboard: castable yes (1.509 g standard, 1.432 g lightweight, nothing failing); same piece not judged on this build (two judges read the one before; each remark answered in handover/night/rg193.md); worst: claws and band shoulder heavier than the photo.
