@@ -717,6 +717,9 @@ def halves_of_hoop(walls: Walls = STANDARD) -> tuple[m3d.Manifold, m3d.Manifold]
         plates = on_hoop(unary_union([oval(s, .3, APART), oval(plate_at, .3)]), TUBE_R - WALL - PAST, TUBE_R)
         tube -= rod(TUBE_R - walls.hoop, -3, end + 3) - plates - rod(TUBE_R, s - 3.7, s + 3.7)
     solid = across(KNUCKLE + SEAT + SEAT_WALL, -9, 9).transform(hinge_frame()) ^ rod(TUBE_R, s - 4, s + 4)          # gold behind the seats
+    # the corners between that gold's inside and the split, broken
+    groove = m3d.Manifold.cube([18, .78, .78], True).rotate([45, 0, 0]).translate([0, .48, -KNUCKLE - SEAT - SEAT_WALL])
+    solid -= groove.transform(hinge_frame()) ^ rod(TUBE_R - WALL, s - 4, s + 4)
     body = tube + solid + roundel(s, APART) - split_edges() + roundel(plate_at)
     made = hinge_sides()
 
@@ -812,6 +815,8 @@ FACET = .0006                          # mm the facets may leave the form by
 CRUMB = .0006                          # mm, the last pass over the written castings: slivers that the booleans left
 WRIST_WIDE = 55.2                      # mm, the widest way across the opening in view 1, the museum's 7 cm over all as its scale
 INSIDE_MM = 158.9                      # mm round the opening in view 1: an ellipse fitted to its outline, contact shadow left out
+OPENS, OPENS_WAY = 90.0, -1             # degrees the long half turns about the hinge's pin, and which way about +Z
+MOUTH = 55.2                           # mm between the heads when it is open: as wide as the wrist opening itself
 SHORT, LONG = 'short half with the left head', 'long half with the right head'
 
 
@@ -819,8 +824,11 @@ def assembly(walls: Walls = STANDARD) -> model.Piece:
     """The two castings and their two pins, and what holds what."""
     short, long = bodies(walls)
     pins = [('hinge pin', hinge_pin()), ('clasp pin', clasp_pin())]
+    about = (0.0, 0.0, OPENS_WAY), 0.0, OPENS, tuple(hinge_frame()[:, 3])
+    opening = model.Hinge(J.Motion('rotate', *about), (LONG, 'hinge pin'), removed=('clasp pin',),
+                          mouth_at=(*on_plane(CLASP_AT), CLASP_LOW), mouth_mm=MOUTH)
     return model.Piece('bangle_hinged', [(SHORT, short), (LONG, long)], inside_width(short + long), WRIST_WIDE, hardware=pins,
-                       links=[(LONG, 'hinge pin'), (LONG, SHORT), (LONG, 'clasp pin')])
+                       links=[(LONG, 'hinge pin'), (LONG, SHORT), (LONG, 'clasp pin')], hinges=[opening])
 
 
 def inside_width(metal: m3d.Manifold) -> float:
