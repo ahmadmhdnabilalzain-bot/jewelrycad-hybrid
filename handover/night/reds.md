@@ -40,3 +40,10 @@
 
 ## Next
 - Declare the closures once the fields land; then the light bangle.
+
+## Pendant job red on GitHub (2 faces without area)
+- Depends on the CPU. To reproduce GitHub's machines here:
+  `NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR" OPENBLAS_CORETYPE=Haswell NUMBA_CPU_NAME=haswell`.
+- Mended in `export.flip_needles` (two needles back to back). Planted case in `test_export.py`.
+- Open: the same job gives 987,540 faces with AVX-512 and 996,558 without. Which step decides differently is not found.
+
