@@ -1,6 +1,8 @@
 """Run: uv run python tools/test_knowledge_maps.py (every place of a kind's decision map names rows that exist, and
 `ask` does not answer from the map itself)."""
+import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 import yaml
@@ -46,6 +48,19 @@ def test_every_map_says_what_it_belongs_to():
 def test_ask_does_not_answer_from_a_map():
     facts, *_ = know.index()
     assert not [f.where for f in facts if f.where.startswith('knowledge/coverage/map_')]
+
+
+def test_a_cut_answer_keeps_every_number_and_negation_of_its_first_sentence():
+    """A shortened answer that loses its number or its 'not' says something else. 48 words is the shortest a page cuts to."""
+    facts_of = lambda text: sorted(re.findall(r'\d+(?:\.\d+)?|\b(?:not|never|no)\b', text.lower()))
+    lost = []
+    for key, (_, row) in know.decisions().items():
+        answer = ' '.join(str(row['answer']).split())
+        first = re.split(r'(?<=\.) (?=[A-Z])', answer)[0]
+        shown = know._row(key, row, 48)
+        if Counter(facts_of(first)) - Counter(facts_of(shown.split('\n', 1)[1])):
+            lost.append(key)
+    assert not lost, f'cut answers that lose a number or a negation: {lost}'
 
 
 if __name__ == '__main__':

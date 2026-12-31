@@ -105,10 +105,10 @@ decisions:
     question: Which safety standard applies to children's pieces where you sell (lead, cadmium, nickel, magnets)?
     when: the wearer is a child, whatever the country
     for: [child]
-    page: 'agent/skills/wearing.md#Children, small letters, small safe sizes'
-    answer: "Build to the strictest of EU, US and Turkey: lead at most 100 ppm in any part (the EU allows 500; build to the range 100 to 500 at its low end), cadmium at most 0.01 percent, nickel free alloy and solder, no loose small magnet, no part that comes off; measure parts; say on the order sheet that no lab test was done"
+    page: agent/skills/wearing.md#Children, small letters, small safe sizes
+    answer: "Lead at most 100 ppm in any part (EU allows 500, so build low in 100 to 500), cadmium at most 0.01 percent, nickel free alloy and solder, no loose small magnet, no part that comes off; measure parts. Say on the sheet that no lab test was done"
     grade: C
-    basis: "regulations.csv (EU lead 0.05 percent, cadmium 0.01, nickel release); US CPSIA 100 ppm and 16 CFR 1262 magnets, Turkey KKDIK Annex 17 modelled on EU REACH (search results, not opened); ask the caster for alloy and solder certificates"
+    basis: regulations.csv (EU lead 0.05 percent, cadmium 0.01, nickel release); US CPSIA 100 ppm and 16 CFR 1262 magnets, Turkey KKDIK Annex 17 modelled on EU REACH (search results, not opened); ask the caster for alloy and solder certificates
     agrees: []
     supersedes: []
 

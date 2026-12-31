@@ -231,7 +231,7 @@ decisions:
     when: a curb ordered by grams, choosing wire and width
     for: [chain.curb, chain.figaro, necklace, bracelet]
     page: agent/skills/necklaces.md
-    answer: Choose the width first (men 5 to 10 mm), wire about 0.2 to 0.25 of the width, then check grams = volume x density on the model (18k 15.5, 14k 13.1 g/cm3) and widen or thicken to the target; a solid curb roughly doubles in grams when wire is 1.3x thicker. Measure one link and multiply; measure it on the model
+    answer: "Width first (men 5 to 10 mm), wire 0.2 to 0.25 of it; check grams on the model (18k 15.5, 14k 13.1 g/cm3) and widen or thicken to the target; measure one link and multiply. Wire 1.3x thicker roughly doubles the grams of a solid curb"
     grade: C
     basis: curb_link_proportions plus the densities of engine/export.py; the ratio is our judgement; ask the caster
     agrees: []
