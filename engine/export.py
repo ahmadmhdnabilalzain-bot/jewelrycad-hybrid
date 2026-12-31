@@ -467,6 +467,8 @@ def _frame(stone):
 # outline: another cut's girdle ('pear', 'cushion', 'wedge' ..) in place of the oval. table: an old flat diamond (polki, a
 # table cut) in place of the dome: a flat top this share of the stone's size, slanting sides round it
 FLAT_BACK = ('dome_mm', 'outline', 'table')
+# the keys of a stone's `extra` that go into the manifest with it. open_bezel: the photo shows a half or bar bezel
+CARRIED = (*FLAT_BACK, 'open_bezel')
 
 
 def girdle_outline(stone, n=64):
@@ -1190,7 +1192,7 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
                                       'x_axis': None if s.x_axis is None else [round(float(v), 4) for v in s.x_axis],
                                       'material': s.material, 'setting': s.setting,
                                       'cast_in_place': bool(s.extra.get('cast_in_place')),
-                                      **{k: s.extra[k] for k in FLAT_BACK if k in s.extra}} for s in stones],
+                                      **{k: s.extra[k] for k in CARRIED if k in s.extra}} for s in stones],
                 **({'casting': meta['casting']} if meta.get('casting') else {}),
                 **({'inlays': inlay_table(inlays)} if inlays else {}),
                 'files': {k: (Path(v).name if not isinstance(v, list) else [f'previews/{Path(p).name}' for p in v])
