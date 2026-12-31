@@ -2,6 +2,7 @@
  "castable": true,
  "failing": [],
  "notes": [
+  "machines: 9 of 10 printers and 10 of 10 casting machines accept this piece. Most refuse for one reason (1 of the 1 that refuse): detail 0.15 mm at [1.17, 4.78, 10.91], too fine for them.",
   "casting: thickness: 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
   "casting: flow: 1 masses need their own feeder (0 severe)",
   "band.thickness: 0.889 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 35 deg from the head, (5.27, 0.74, 7.44): under 1.0 mm over 113 deg of the band",
@@ -632,7 +633,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "9d3f1de29f6f",
+ "rules": "40d6d8901739",
  "weight": {
   "cast_g": 1.239,
   "stones_g": 0.016,
@@ -652,13 +653,14 @@
   "castable": true,
   "failing": [],
   "notes": [
+   "machines: 6 of 10 printers and 10 of 10 casting machines accept this piece. Most refuse for one reason (3 of the 4 that refuse): wall 0.29 mm at [-1.5, 2.06, 9.37], too fine for them.",
    "casting: thickness: 2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
    "band.thickness: 0.887 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 37 deg from the head, (5.46, 0.64, 7.30): under 1.0 mm over 140 deg of the band",
    "band.thickness.head: 0.873 mm (limit 0.9 mm; CONVENTIONS \u00a72, under the head) at 15 deg from the head, (2.41, 2.04, 8.79): under 0.9 mm over 44 deg of the band",
    "band.width: 0.8 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 63 deg from the head, (8.16, -0.16, 4.10): under 1.0 mm over 89 deg of the band",
    "band.width.head: 0.7 mm (limit 0.9 mm; CONVENTIONS \u00a72, under the head) at 25 deg from the head, (3.90, 1.34, 8.24): under 0.9 mm over 29 deg of the band",
    "wall.hollow: 0.435 mm (limit 0.24 mm; HANDOVER.md 8 Metal; casting_rules.csv cast.wall.abs_min) at (-0.18, -0.32, 9.76): an undeclared wall 0.43 mm over 5.6 mm2 under a stone seat: open until the builder declares it",
-   "setter: tightest: stone 3 has 0.05 mm to spare on its way in, the pusher 0.27 mm at a claw or bead of stone 3, the graver 0.28 mm at a claw or bead of stone 3",
+   "setter: tightest: stone 3 has 0.05 mm to spare on its way in, the pusher 0.27 mm at a claw or bead of stone 3, the graver 0.29 mm at a claw or bead of stone 3",
    "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
    "stones: stone 0 (round 1.15 mm at [-0.10, 3.45, 11.02]) and stone 6 (round 1.15 mm at [0.76, 4.29, 11.02]) are 0.060 mm apart; 12 pairs under 0.1 mm",
    "RISKY: 6 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.19 mm: the designer gauges allow it, the factory may refuse it",
@@ -1221,7 +1223,7 @@
        11.16
       ],
       "pusher": 0.269,
-      "graver": 0.282
+      "graver": 0.286
      }
     ],
     "stone_spare_mm": 0.052
@@ -1300,7 +1302,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "9d3f1de29f6f",
+  "rules": "40d6d8901739",
   "weight": {
    "cast_g": 1.124,
    "stones_g": 0.016,
@@ -1378,8 +1380,8 @@
  "stamp": {
   "round": 15,
   "first_signed": "2026-12-30T18:40:19+00:00",
-  "signed": "2026-12-31T03:40:23+00:00",
-  "minutes": 540.1,
-  "sign_minutes": 4.8
+  "signed": "2026-12-31T04:29:23+00:00",
+  "minutes": 589.1,
+  "sign_minutes": 4.5
  }
 }

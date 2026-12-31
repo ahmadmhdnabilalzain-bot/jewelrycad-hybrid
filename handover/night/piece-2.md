@@ -1,7 +1,7 @@
 # piece-2: rg154, then rg173 in place of rehearsal_r1
 
 ## State
-- **rg154**: finishing round done (NOTES 14, 15 says what is open). Signed as two castings, set the row, then laser weld (NOTES 9): 1.636 g and 1.533 g, nothing failing, printers and casters 10/10, both castings too. Outline 0.967 metal, 0.977 with stones. Merged: lead ba7f85c, checks 4dc20d7. Pictures for the readers: sheet.jpg, sheet_light.jpg, feet_from_behind.jpg.
+- **rg154**: judge-3's four points built (NOTES 15). Signed as two castings, 1.636 g and 1.541 g, nothing failing, printers and casters 10/10. OPEN for the lead: the petals bend at 3.8 N, light 3.4 N, not the engine's 20 N (NOTES 16).
 - **rehearsal_r1**: not touched. Its photo is on a host this environment refuses; the founder decides in the morning.
 - **rg173**: judge-1's points built: stones sunk in a dish read off the photo (NOTES 4, 5), webs, rolled lower edges. Signed in both weights, 1.239 g and 1.124 g, nothing failing, printers 9/10, casters 10/10. Outline 0.959 metal, 0.965 with stones.
 
@@ -32,9 +32,10 @@
 24. `checklist.Order` / `assembly_failures`: no way to declare castings that are soldered together. `bodies=2` asks for a moving assembly, `swivel=True` would be a false statement, and with two bodies no stone's seat is read off any more (fails 14 stones that pass as one body). rg154 is therefore signed joined, and its two castings are written and checked beside it. Wanted: `joint='soldered'`, both parts checked, both in the package. Mended by the checks session (Order.joint).
 25. Two equal cone rims in a pave pocket leave a pinch of 0.024 mm; `export.seal_pinches` closes it with rods, and one of them filled a stone's seat: "stone 1 sunk 8.9 %", though the build's metal was right (5.2 %). The message does not name the rod. Cured in the build (the cutters overlap by 0.004).
 26. `render/bench_look.py` smooths creases under 28 degrees: shallow joints show as hairs or waves on flat faces that measure flat within 0.0015 mm.
-27. `bench/setter.py`: the least room depends on the order of the mesh's faces: same surface 0.08 to 0.30 mm, warning at 0.1, refusal at 0.
+27. `bench/setter.py`: the least room depends on the order of the mesh's faces: same surface 0.08 to 0.30 mm, warning at 0.1, refusal at 0. Fixed on the lead's tip; both pieces signed on it.
 28. `engine/test_bench_brief.py` line 272 fails on the lead's tip ba7f85c itself (`#pave_bead`, `#pave_gap`, `#shank_thickness` no longer all in the pave brief); not from this branch.
 29. Heights from one photo: unroll it round the head's axis on level planes; an edge lies straight only at its own height. This gave rg173's rim in 0.03 mm, by hand; no bench tool does it yet.
+30. `seats.manifold_to_trimesh` puts the seats' record in the mesh's metadata; a mesh made anew without it fails the sign-off with "not read off the seat" for all stones, and nothing says why (20 min lost).
 
 ## Minutes (UTC)
 | step | from | to |
@@ -54,3 +55,4 @@
 | rg154: finishing round, two castings declared (11 builds, 9 sign-offs; about 25 min of it on fault 25) | 23:20 | 00:37 |
 | rg173: the band as a soft roll, rule for shanks (4 builds, 3 sign-offs) | 00:37 | 00:53 |
 | rg173: the dish, webs, rolled edges (7 builds, 7 sign-offs) | 02:17 | 03:09 |
+| rg154: judge-3's points, needles, light version, bending, merge (9 builds, 7 sign-offs) | 03:09 | 04:31 |

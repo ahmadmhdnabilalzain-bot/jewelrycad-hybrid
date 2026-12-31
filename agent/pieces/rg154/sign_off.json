@@ -2,6 +2,7 @@
  "castable": true,
  "failing": [],
  "notes": [
+  "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
   "casting: flow: 3 masses need their own feeder (0 severe)",
   "band.width.head: 0.7 mm (limit 0.9 mm; CONVENTIONS \u00a72, under the head) at 34 deg from the head, (5.13, -0.49, 7.65): under 0.9 mm over 11 deg of the band",
   "setter: tightest: stone 6 has 0.12 mm to spare on its way in, the pusher 0.29 mm at a claw or bead of stone 6, the graver 0.32 mm at a claw or bead of stone 6",
@@ -1437,7 +1438,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "9d3f1de29f6f",
+ "rules": "40d6d8901739",
  "weight": {
   "cast_g": 1.636,
   "stones_g": 0.018,
@@ -1457,9 +1458,10 @@
   "castable": true,
   "failing": [],
   "notes": [
+   "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
    "casting: flow: 3 masses need their own feeder (0 severe)",
    "band.width.head: 0.7 mm (limit 0.9 mm; CONVENTIONS \u00a72, under the head) at 34 deg from the head, (5.13, -0.49, 7.65): under 0.9 mm over 11 deg of the band",
-   "setter: tightest: stone 6 has 0.13 mm to spare on its way in, the pusher 0.30 mm at a claw or bead of stone 1, the graver 0.31 mm at a claw or bead of stone 1",
+   "setter: tightest: stone 6 has 0.13 mm to spare on its way in, the pusher 0.30 mm at a claw or bead of stone 5, the graver 0.32 mm at a claw or bead of stone 5",
    "laser welded: ring to flower, 3 faces at [0.93, 1.21, 11.82] (0.35 mm2), [-0.82, -1.75, 11.32] (0.67 mm2), [-0.91, 1.23, 11.83] (0.37 mm2)",
    "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
    "stones: stone 2 (round 0.9 mm at [-4.61, 0.00, 8.61]) and stone 3 (round 0.9 mm at [-3.74, 0.00, 9.02]) are 0.060 mm apart; 12 pairs under 0.1 mm",
@@ -2480,8 +2482,8 @@
        0.18,
        8.02
       ],
-      "pusher": 0.305,
-      "graver": 0.308
+      "pusher": 0.333,
+      "graver": 0.338
      }
     ],
     "stone_spare_mm": 0.69
@@ -2872,7 +2874,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "9d3f1de29f6f",
+  "rules": "40d6d8901739",
   "weight": {
    "cast_g": 1.541,
    "stones_g": 0.018,
@@ -2943,8 +2945,8 @@
  "stamp": {
   "round": 9,
   "first_signed": "2026-12-30T17:53:33+00:00",
-  "signed": "2026-12-31T04:17:53+00:00",
-  "minutes": 624.3,
-  "sign_minutes": 5.1
+  "signed": "2026-12-31T04:30:46+00:00",
+  "minutes": 637.2,
+  "sign_minutes": 5.9
  }
 }
