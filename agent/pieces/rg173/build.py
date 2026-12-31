@@ -45,11 +45,11 @@ BACK_W, BACK_T = 1.33, 1.13                     # the far side, which is the hea
 FRONT_W, FRONT_T = 0.82, 0.87                   # built beside the heads: a cast shank fails under 0.80, and 0.86 is the thinnest
 SHANK = 0.88                                    # that a designer's file proves; so also all round the rest
 TAPER_DEG = (17.0, 35.5)                        # between these angles from the head
-RIGHT_PLANE, RIGHT_ROUND, RIGHT_UP = 0.42, 0.34, 0.03   # the right arm reads slimmer still, 88 px where these sizes give 103: it may not
-                                                # be thinner, so its planes are cut deeper; and it lies this much nearer the cup
+RIGHT_W, RIGHT_UP = 0.72, 0.03                  # the right arm thins further towards the cup, and lies this much nearer to it
 BACK_W_LIGHT, BACK_T_LIGHT = 1.28, 1.02         # the light version's far side
-PLANE = 0.32                                    # the two long planes beside the narrow flat on top, as a part of the smaller side:
-EDGE, ROUND_IN = 0.045, 0.18                    # the photo's two crisp lines; edges broken by this much; softer at the finger
+ROLL, COMFORT = 2.3, 6.0                        # the section is one soft roll: 2 is an ellipse, more is squarer. Outside, and at
+                                                # the finger. The photo's shine fades out over the sides: no flat face, no edge
+WAIST = 0.46                                    # the roll is widest at this part of its height
 
 # The cup: a straight wall, a wider rim that slopes up to its inside edge, the stones on a scalloped seat above it.
 CUP_Y = 3.57                                    # outline solution
@@ -121,19 +121,30 @@ def larger(a: float, b: float, k: float = 0.04) -> float:
     return max(a, b) + max(k - abs(a - b), 0) ** 2 / (4 * k)
 
 
-def section(w: float, t: float, more: float, plane: float = PLANE, soft: float = ROUND_IN) -> np.ndarray:
-    """(across, out of the bore) corners of the wire: a narrow flat on top between two long planes, softly rounded at the
-    finger. It swells sideways and outwards by `more`, never into the finger hole."""
-    h, top, side = w / 2 + more, t + more, min(w, t)
-    c, ri = plane * side, soft * side
-    points = np.array([[h, 0], [h, top - c], [h - c, top], [c - h, top], [-h, top - c], [-h, 0]])
-    ring = []
-    for k, reach in enumerate((ri, EDGE, EDGE, EDGE, EDGE, ri)):
-        here = points[k]
-        before, after = ((q - here) / np.hypot(*(q - here)) * reach + here for q in (points[k - 1], points[(k + 1) % 6]))
-        u = np.linspace(0, 1, 24)[:, None]
-        ring.append((1 - u) ** 2 * before + 2 * u * (1 - u) * here + u ** 2 * after)
-    return np.vstack(ring)
+def _roll(a: np.ndarray) -> np.ndarray:
+    """The unit section at the angles a, -1 to 1 both ways: ROLL above, COMFORT at the finger."""
+    bend = np.where(a >= 0, 2 / ROLL, 2 / COMFORT)
+    return np.stack([np.sign(np.cos(a)) * np.abs(np.cos(a)) ** bend, np.sign(np.sin(a)) * np.abs(np.sin(a)) ** bend], 1)
+
+
+def _even(n: int = 224) -> np.ndarray:
+    """n points of it, close together where it bends, so that no facet turns by more than about 3 degrees."""
+    a = np.linspace(-np.pi, np.pi, 40001)
+    step = np.diff(_roll(a), axis=0)
+    turn = np.unwrap(np.arctan2(step[:, 1], step[:, 0]))
+    way = np.concatenate([[0], np.cumsum(np.hypot(*step.T) / 8 + np.abs(np.diff(turn, prepend=turn[0])) / (2 * np.pi))])
+    return _roll(np.interp(np.linspace(0, way[-1], n, endpoint=False), way, a))
+
+
+UNIT = _even()
+
+
+def section(w: float, t: float, more: float) -> np.ndarray:
+    """(across, out of the bore) points of the wire: a full roll outside, a flatter comfort roll at the finger. It swells
+    sideways and outwards by `more`, never into the finger hole."""
+    waist = WAIST * t
+    high = np.where(UNIT[:, 1] >= 0, t + more - waist, waist)
+    return np.stack([(w / 2 + more) * UNIT[:, 0], waist + high * UNIT[:, 1]], 1)
 
 
 def band(light: bool = False) -> m3d.Manifold:
@@ -162,8 +173,7 @@ def band(light: bool = False) -> m3d.Manifold:
         if gap < -INSIDE:
             continue
         k = (1 - float(np.clip((away - 22) / 16, 0, 1))) if q > 0 else 0.0
-        s = section(w, t, float(flare(max(gap, 0.0), LEFT_FLARE if q < 0 else FLARE)),
-                    PLANE + (RIGHT_PLANE - PLANE) * k, ROUND_IN + (RIGHT_ROUND - ROUND_IN) * k)
+        s = section(w + min(RIGHT_W - w, 0.0) * k, t, float(flare(max(gap, 0.0), LEFT_FLARE if q < 0 else FLARE)))
         ring = np.array([0, y, 0]) + (R_IN + s[:, 1:]) * out + s[:, :1] * across
         if gap < 1.0:                                         # near the head the wire's end bends to the head's round wall
             ring += (way_to(ring, ahead, *head) - gap)[:, None] * ahead * (1 - max(gap, 0.0)) ** 2
@@ -307,7 +317,9 @@ def solid(cam: camera.Camera, light: bool = False):
     man -= m3d.Manifold.cylinder(hollow_top, hollow_r, hollow_r, FACETS).translate((*setting.meta['middle'], 0.0))
     man = seats.apply_settings(man, [setting, small], max_faces=None) + bed - lip_rounding() - wires.finger_hole(BORE - 0.004)
     man = solids.only_body(man, 'rg173')
-    return wires.one_body(seats.manifold_to_trimesh(man)), [gem(s) for q in (setting, small) for s in q.stones]
+    metal = seats.trimesh_to_manifold(wires.one_body(seats.manifold_to_trimesh(man)))
+    metal = seats.manifold_to_trimesh(metal.simplify(0.0002))        # needles on the finger hole's wall turn when the file is cleaned
+    return metal, [gem(s) for q in (setting, small) for s in q.stones]
 
 
 def counted() -> list:

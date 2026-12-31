@@ -3,7 +3,7 @@
 ## State
 - **rg154**: finishing round done (NOTES 14, 15 says what is open). Signed as two castings, set the row, then laser weld (NOTES 9): 1.636 g and 1.533 g, nothing failing, printers and casters 10/10, both castings too. Outline 0.967 metal, 0.977 with stones. Merged: lead ba7f85c, checks 4dc20d7. Pictures for the readers: sheet.jpg, sheet_light.jpg, feet_from_behind.jpg.
 - **rehearsal_r1**: not touched. Its photo is on a host this environment refuses; the founder decides in the morning.
-- **rg173**: second round mended (NOTES 5 to 8): low beads with metal behind, broad saddle link, crisp left joint, slimmer arms; the right arm stays 7 to 14 % broader than the photo (casting floor). Signed in both weights, 1.267 g and 1.173 g, nothing failing, printers and casters 10/10. Outline 0.954 metal, 0.959 with stones. NOT judged on this build. Sheet: `agent/pieces/rg173/sheet.jpg`. `python tools/sign_record.py sign rg173` (4 min).
+- **rg173**: third round: the band is a soft roll, no bar (NOTES 7), right arm as slim as the photo's; rule written in agent/skills/shanks.md. Signed in both weights, 1.260 g and 1.163 g, nothing failing, printers and casters 10/10. Outline 0.959 metal, 0.964 with stones.
 
 ## Tool, check and pool faults
 1. `thumb.wikimedia.org` refused (403) by the network policy; r1's photo is in no release and not in git. Told the lead, did not go round it.
@@ -52,3 +52,4 @@
 | rg154: legs without feet, the ripple, the setter's room, two castings (7 builds, 3 sign-offs) | 21:39 | 22:17 |
 | rg173: beads, slope, link, arms; 6 of 7 stones bare 166 degrees on the new tip, limit 150, caught there (7 builds, 6 sign-offs) | 22:17 | 23:15 |
 | rg154: finishing round, two castings declared (11 builds, 9 sign-offs; about 25 min of it on fault 25) | 23:20 | 00:37 |
+| rg173: the band as a soft roll, rule for shanks (4 builds, 3 sign-offs) | 00:37 | 00:53 |
