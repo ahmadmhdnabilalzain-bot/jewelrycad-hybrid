@@ -669,7 +669,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
 
     def machine_lines(stl) -> list:
         if cut:
-            return [f'part {name}: {machines.said(table)}' for name, _, _, table in own_files()]
+            tables = {name: table for name, _, _, table in own_files()}
+            return [machines.said(machines.of_parts(tables)), *(f'part {n}: {machines.said(t)}' for n, t in tables.items())]
         return [machines.said(measured(trimesh.load(stl))[2])]
 
     def measured(sent) -> tuple:
@@ -753,15 +754,19 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += facets.unfinished()
     failing += [f"nick: {n['depth_mm']:.3f} mm deep, {n['across_mm']:.2f} mm across, in a plain face at {n['at']}"
                 for n in nicks.find(sent)[:5]]
-    notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
-             for k, v in cast['checks'].items() if v['verdict'] == 'warn']
-    notes[:0] = [f'part {name}: {machines.said(table)}' for name, table in part_machines.items()] or [machines.said(made_by)]
+    # what the caster is warned of is measured on each casting where there are several, never on the joined body
+    poured = [(f'part {name}: ', alone) for name, _, alone, _ in own_files()] if cut else [('', cast)]
+    notes = [f'{who}casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
+             for who, report in poured for k, v in report['checks'].items() if v['verdict'] == 'warn']
+    if cut:                                        # nobody casts the joined body: what a casting can do is of the parts
+        made_by = machines.of_parts(part_machines)
+    notes[:0] = [machines.said(made_by), *(f'part {name}: {machines.said(table)}' for name, table in part_machines.items())]
     notes += [r.line() for r in gate.results if r.status == 'warn']
     if photo_stones is not None and not photo_stones:
         notes.append('no stones seen in the photo')
     notes += split.said(sent, reasons)
     notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes + turned
-    notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else []) + unmeasured
+    notes += holes['notes'] + near + soft + [f'{who}{line}' for who, report in poured for line in report['risky']] + differs + ([seen_by] if unsure else []) + unmeasured
     if cut:     # the casters' files are the parts; the whole piece stays for looking at, under a name that says so
         plain = split.write(plan_cut, order, out_dir, joined=False)
         for kind in ('stl', '3dm'):

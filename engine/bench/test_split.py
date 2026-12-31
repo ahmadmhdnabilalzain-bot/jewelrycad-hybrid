@@ -18,7 +18,7 @@ import trimesh
 import export
 import seats
 import weight
-from bench import checklist, joint, split, versions
+from bench import checklist, joint, machines, split, versions
 from bench import piece as bench_piece
 
 
@@ -332,10 +332,10 @@ def test_the_sign_off_of_declared_castings_delivers_only_parts_and_a_named_joine
         assert Path(rep['files']['stl']).is_file() and 'JOINED - NOT FOR CASTING' in Path(rep['files']['stl']).name
         assert Path(rep['files']['parts_picture']).is_file()
         told = checklist._sheet_text(rep['files']['pdf'])
-    # the sheet says which machines take each part's own file, never what the file not for casting would get (glbr0031)
-    assert 'part band: machines:' in told and 'part top: machines:' in told and told.count('machines:') == 2, told
+    # the sheet says which machines take each part's own file and all of them, never what the file not for casting would get
+    assert 'part band: machines:' in told and 'part top: machines:' in told and told.count('machines:') == 3, told
     assert sum(n.startswith(('part band: machines:', 'part top: machines:')) for n in rep['notes']) == 2, rep['notes']
-    assert not any(n.startswith('machines:') for n in rep['notes']), rep['notes']
+    assert all('every one of the 2 parts' in n for n in rep['notes'] if n.startswith('machines:')), rep['notes']
     with tempfile.TemporaryDirectory() as out:
         one = checklist.sign_off(_mesh(band), [], order, out, photo_stones=[])
         told = checklist._sheet_text(one['files']['pdf'])
@@ -693,6 +693,35 @@ def test_a_line_the_engine_adds_is_not_the_builder_speaking_of_parts():
     assert said((stock,), ()) == []
     assert said(('Cast it in two parts.', stock), ('Cast it in two parts.',))
     assert said(('Cast it in two parts.',), None)                  # a piece that never says whose: all are the builder's
+
+
+def test_the_printers_count_for_a_piece_in_parts_is_of_the_parts_not_of_the_joined_body():
+    """A thin plate lying on a thick block is hidden in the joined body and refused on its own: nobody casts the joined
+    one, so the counts in the report, the notes and the sheet are of the parts, and name the one at fault."""
+    hole = m3d.Manifold.cylinder(6, 8.65, 8.65, 128, True).rotate((90, 0, 0))
+    band = m3d.Manifold.cylinder(3.0, 10.15, 10.15, 128, True).rotate((90, 0, 0)) - hole + _box(4, 3, 1.5, (0, 0, 10.8))
+    plate = _box(3, 3, 0.3, (0, 0, 11.7))
+    order = checklist.Order('ring', inner_diameter_mm=17.3, design='two')
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(_mesh(band + plate), [], order, out, photo_stones=[],
+                                 castings=(('ring', _mesh(band)), ('plate', _mesh(plate))))
+        sheet = checklist._sheet_text(rep['files']['pdf'])
+    each = [set(machines.usable_printers(t)) for t in rep['part_machines'].values()]
+    worst = each[0] & each[1]
+    total = len(rep['machines']['printers'])
+    assert len(set(machines.usable_printers(rep['part_machines']['plate']))) < total      # the plant holds
+    assert set(machines.usable_printers(rep['machines'])) == worst
+    refused = [w for a in rep['machines']['printers'].values() for w in a['why']]
+    assert refused and all(w.startswith(('part plate: ', 'part ring: ')) for w in refused), refused[:3]
+    counted = f'{len(worst)} of {total} printers'
+    assert rep['notes'][0].startswith(f'machines: {counted}') and 'every one of the 2 parts' in rep['notes'][0], rep['notes'][0]
+    assert counted in sheet and 'every one of the 2 parts' in sheet
+    named = f'Worst alone: part ring, {len(each[0])} of {total} printers'       # and it may be printed apart from the other
+    assert len(each[0]) < len(each[1]) and named in rep['notes'][0] and 'Worst alone: part ring' in sheet, rep['notes'][0]
+    # the other casting warnings too: the joined body has no second mass to feed, the ring cast alone has
+    assert any(n.startswith('part ring: casting: flow') for n in rep['notes']), rep['notes']
+    assert any(n.startswith('part plate: RISKY') for n in rep['notes'])
+    assert not [n for n in rep['notes'] if n.startswith(('casting: ', 'RISKY', 'narrow gap'))], rep['notes']
 
 
 if __name__ == '__main__':
