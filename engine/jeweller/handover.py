@@ -35,7 +35,7 @@ from PIL import Image
 
 import seats
 import text_shape
-from bench import checklist, follow, in_solid, judging, look, reading, side_by_side, sizes, trace, versions, words
+from bench import checklist, closures, follow, in_solid, judging, look, reading, side_by_side, sizes, trace, versions, words
 from bench.camera import Camera
 from bench.pin_catch import PinBack
 from bench.piece import Piece, own_lighter
@@ -86,6 +86,8 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
             solids |= {f'assembly_{group}_{i}': seats.manifold_to_trimesh(m) for i, (_, m) in enumerate(getattr(linked, group))}
         solids |= {f'hinge_{i}_{j}': seats.manifold_to_trimesh(m) for i, h in enumerate(linked.hinges)
                    for j, (_, m) in enumerate(h.pressed)}
+        solids |= {f'closure_{i}_{j}': seats.manifold_to_trimesh(m) for i, c in enumerate(linked.closures)
+                   for j, (_, m) in enumerate(c.pressed)}
     cuts = [c for m in (piece.metal, piece.as_set) if m is not None for c in m.metadata.get('seats', ())]
     if linked is not None:
         cuts += [c for _, m in linked.parts for c in seats.read_seats(m)]
@@ -106,6 +108,7 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
                  'hinges': [{'motion': asdict(h.motion), 'moves': h.moves, 'removed': h.removed,
                              'pressed': [n for n, _ in h.pressed], 'mouth_at': h.mouth_at, 'mouth_mm': h.mouth_mm}
                             for h in linked.hinges],
+                 'closures': [closures.to_plain(c) for c in linked.closures], 'pins': [closures.to_plain(p) for p in linked.pins],
                  'parts': [n for n, _ in linked.parts], 'hardware': [n for n, _ in linked.hardware],
                  'bought': linked.bought, 'notes': linked.notes, 'heads': sorted(linked.heads)}}
     (out / 'piece.json').write_text(json.dumps(facts, default=_plain), encoding='utf-8')
@@ -172,13 +175,17 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
             bodies = {g: [(n, solid(f'assembly_{g}_{i}')) for i, n in enumerate(linked.pop(g))] for g in ('parts', 'hardware')}
             hinges = [_hinge(row, [seats.trimesh_to_manifold(solid(f'hinge_{i}_{j}')) for j in range(len(row['pressed']))])
                       for i, row in enumerate(linked.pop('hinges'))]
+            declared = [closures.closure_from(row, [seats.trimesh_to_manifold(solid(f'closure_{i}_{j}'))
+                                                    for j in range(len(row['pressed']))])
+                        for i, row in enumerate(linked.pop('closures'))]
+            linked['pins'] = [closures.pin_from(row) for row in linked['pins']]
             metal = trimesh.util.concatenate([m for _, m in bodies['parts']])        # what is checked is what is cast
             linked |= {'bought': [{str(k)[:80]: v if isinstance(v, (int, float)) else str(v)[:500] for k, v in row.items()}
                                   for row in linked['bought']],
                        'notes': [str(n)[:500] for n in linked['notes']], 'heads': {str(h)[:80] for h in linked['heads']}}
             linked = model.Piece(**linked | {'links': [tuple(x) for x in linked['links']],
                                              'joints': [(str(a), str(b), tuple(map(float, c))) for a, b, c in linked['joints']],
-                                             'hinges': hinges},
+                                             'hinges': hinges, 'closures': declared},
                                  **{g: [(n, seats.trimesh_to_manifold(m)) for n, m in b] for g, b in bodies.items()})
     metal.metadata['seats'] = seats.seats_from_data(facts['seats'])      # a list, empty when the build cut none
     known = {f.name for f in fields(export.Stone)}

@@ -33,6 +33,7 @@ Limits:
 """
 from __future__ import annotations
 
+import dataclasses
 import math
 import re
 from dataclasses import dataclass
@@ -42,7 +43,7 @@ import numpy as np
 import trimesh
 
 import seats
-from joints.base import HEAD_T, RIVET_HEAD_OVER, rotation_about
+from joints.base import Motion, HEAD_T, RIVET_HEAD_OVER, rotation_about
 from joints.catches import STRONGER
 from joints.check import escape_offset
 
@@ -135,6 +136,44 @@ def _points(solid: m3d.Manifold) -> np.ndarray:
 def _unit(v) -> np.ndarray:
     v = np.asarray(v, float)
     return v / np.linalg.norm(v)
+
+
+def to_plain(c) -> dict:
+    """A Closure or a Pin as numbers and names (jeweller/handover.py); pressed meshes cross beside it."""
+    return {f.name: (dataclasses.asdict(v) if dataclasses.is_dataclass(v)
+                     else [dataclasses.asdict(m) for m in v] if f.name == 'path'
+                     else [n for n, _ in v] if f.name == 'pressed' else v)
+            for f in dataclasses.fields(c) for v in [getattr(c, f.name)]}
+
+
+def _numbers(x):
+    """Nested lists of numbers back into tuples; anything else stops the build from being read."""
+    if isinstance(x, (list, tuple)):
+        return tuple(_numbers(v) for v in x)
+    x = float(x)
+    if not math.isfinite(x):
+        raise ValueError('a closure with a number that is none')
+    return x
+
+
+def pin_from(row: dict) -> Pin:
+    return Pin(str(row['name']), _numbers(row['way']), str(row['formed']))
+
+
+def closure_from(row: dict, pressed: list) -> Closure:
+    spring, thread, pin = row['spring'], row['thread'], row['pin']
+    if spring is not None:
+        spring = Spring(str(spring['body']), *(_numbers(spring[k]) for k in ('root', 'tip', 'bend')), str(spring['state']),
+                        tuple(map(str, spring['steps'])), _numbers(spring['size']))
+    if thread is not None:
+        female = thread['female']
+        thread = Thread(str(thread['male']), None if female is None else str(female), float(thread['pitch']),
+                        _numbers(thread['origin']), _numbers(thread['axis']))
+    path = tuple(Motion(str(m['kind']), _numbers(m['axis']), float(m['lo']), float(m['hi']), _numbers(m['origin']))
+                 for m in row['path'])
+    return Closure(str(row['name']), tuple(map(str, row['moves'])), path, tuple(zip(map(str, row['pressed']), pressed)),
+                   str(row['holds']), spring, thread, _numbers(row['touch']), _numbers(row['catch']), float(row['filed']),
+                   (str(pin[0]), _numbers(pin[1])) if pin else ())
 
 
 def _bodies(metal, assembly, findings) -> tuple[dict, dict]:
