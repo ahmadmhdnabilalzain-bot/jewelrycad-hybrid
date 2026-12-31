@@ -464,6 +464,7 @@ CHECK = 'Does this answer your question: yes / beside / weak? Give it in your ne
 
 COVERAGE = 'knowledge/coverage/'
 NEAREST = 5
+PAGE_WORDS = 6000
 
 
 @functools.lru_cache(maxsize=1)
@@ -496,6 +497,57 @@ def rows_text(keys: list[str]) -> str:
         raise ValueError(f'no decided row {", ".join(unknown)}; take the keys from a map')
     by_question = {f.title: f for f in index()[0] if f.where.startswith(DECISIONS)}
     return '\n'.join(f'{k}\n{by_question[held[k][1]["question"]].show(1500)}' for k in keys)
+
+
+def _row(key: str, row: dict, cap: int | None) -> str:
+    """A decided row on the page: id, question, answer, grade. `cap` words: whole sentences up to there."""
+    answer = ' '.join(str(row['answer']).split())
+    if cap and len(answer.split()) > cap:
+        kept = ''
+        for sentence in re.split(r'(?<=[.;]) (?=\S)', answer):
+            if kept and len(f'{kept} {sentence}'.split()) > cap:
+                break
+            kept = f'{kept} {sentence}'.strip()
+        if kept != answer:
+            answer = f'{kept} … (whole: rows {key})'
+    ours = 'our choice (not proven): ' if row['grade'] == 'C' else ''
+    return f'[{key}] {row["question"]}\n  -> {ours}{answer} [grade {row["grade"]}]'
+
+
+def reading_page(names: list[str], closed=lambda said: False, limit: int = PAGE_WORDS) -> str:
+    """Every decided place of those maps, in full and in the order it is taken: the page a designer reads before any
+    search. Over `limit` words the answers lose their later sentences; a place is never left out."""
+    held, filed = decisions(), maps()
+
+    def said(cap):
+        seen, out = set(), []
+        for name in names:
+            out.append(f'## {name.replace("_", " ")}')
+            for place in filed[name]['places']:
+                out.append(f'### {place["decision"]}')
+                if place['state'] == 'open':
+                    out.append('  nobody has said: decide from the photo and write the question down (`ask`)')
+                    continue
+                for key in place['rows']:
+                    path, row = held[key]
+                    if key in seen:
+                        out.append(f'[{key}] read above')
+                    elif not closed(f'{path.relative_to(ROOT).as_posix()}#{key} {row["question"]} {row["answer"]}'):
+                        out.append(_row(key, row, cap))
+                    seen.add(key)
+        return '\n'.join(out)
+
+    cap, body = None, said(None)
+    while len(body.split()) > limit - 60 and (cap is None or cap > 12):
+        cap = 80 if cap is None else cap - 8
+        body = said(cap)
+    head = (f'# Read first: what is already decided for {", ".join(n.replace("_", " ") for n in names)}'
+            f'{"" if cap is None else " (long answers cut; `rows` gives them whole)"}\n'
+            'Read this page before any search. `ask` only for what is not on it; what neither has is written down as '
+            'an open question (a missed `ask` records it). Grade A or B is not chosen again; C is our choice until the '
+            'photo or a measurement says otherwise.')
+    page = f'{head}\n{body}'
+    return f'{page}\n({len(page.split()) + 3} words)'
 
 
 def nearest(question: str, names: list[str], limit: int = NEAREST) -> list[str]:
@@ -543,11 +595,15 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     p.add_argument('question', nargs='*')
     p.add_argument('--map', choices=list(maps()), help="one kind's decisions and the rows that answer them")
+    p.add_argument('--page', nargs='+', choices=list(maps()), help='every decided place of these kinds, in full')
     p.add_argument('--rows', nargs='+', help='decided rows by key, whole')
     p.add_argument('--kind', action='append', default=[], choices=list(KINDS))
     p.add_argument('--limit', type=int, default=8)
     p.add_argument('--hide', action='append', default=[], help='a design id whose own measurements stay closed')
     a = p.parse_args(argv)
+    if a.page:
+        print(reading_page(a.page))
+        return 0
     if a.map or a.rows:
         print('\n\n'.join(filter(None, (map_text(a.map) if a.map else '', rows_text(a.rows) if a.rows else ''))))
         return 0
