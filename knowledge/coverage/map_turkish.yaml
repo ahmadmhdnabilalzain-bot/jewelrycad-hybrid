@@ -13,26 +13,24 @@ places:
 - {decision: rose cuts, axes: [seat], rows: [tr_rose_cut], state: weak}
 - {decision: silver over gold, axes: [metals], rows: [tr_silver_top], state: weak}
 - {decision: tughra, axes: [text], rows: [tr_tughra], state: weak}
-- {decision: coins, axes: [coin], rows: [tr_coins, gulf_coins], state: weak}
 - {decision: bridal gold, axes: [grams], rows: [tr_bridal_gold], state: weak}
-- {decision: belt and clasp, axes: [waist], rows: [tr_bridal_belt], state: closed}
 - {decision: burma strand and opening, axes: [section, hinge], rows: [tr_burma_strand], state: weak}
 - {decision: finish, axes: [polish, oxide], rows: [tr_ottoman_finish], state: weak}
 - {decision: telkari bail, axes: [where], rows: [tr_telkari_bail], state: weak}
-- {decision: hasir ends, axes: [caps, clasp], rows: [tr_hasir_ends], state: weak}
 - {decision: earring form, axes: [top and drops], rows: [tr_ottoman_earring], state: weak}
 - {decision: enamel cell, axes: [depth], rows: [cufflink_enamel_cells], state: weak}
 - {decision: burma twist direction, axes: [pitch, pair], rows: [tr_burma_twist], state: weak}
 - {decision: kelepce width and wall, axes: [mm], rows: [tr_kelepce_size], state: weak}
-- {decision: granules, axes: [size], rows: [granule_diameter], state: weak}
 - {decision: 'jump ring size', axes: [shared row], rows: [bail_and_jump_ring], state: weak}
-- {decision: 'scale for shrinkage', axes: [shared row], rows: [cast_shrink_scale], state: weak}
 - {decision: 'hinge pin size', axes: [shared row], rows: [hinge_wall_and_pin], state: weak}
 - {decision: 'hollow wide cuff', axes: [shared row], rows: [bangle_hollow_build], state: weak}
 - {decision: 'hand filigree gauges', axes: [shared row], rows: [filigree_wire_gauges], state: weak}
-- {decision: 'weight saved by openwork', axes: [shared row], rows: [openwork_weight_light], state: weak}
 - {decision: 'pearl drop', axes: [shared row], rows: [ear_pearl_drop], state: weak}
 - {decision: 'drops that swing', axes: [shared row], rows: [earring_drops_free], state: weak}
 - {decision: 'engraved tughra depth', axes: [shared row], rows: [signet_engraving_depth], state: weak}
 - {decision: 'man''s signet with tughra', axes: [shared row], rows: [signet_head_size], state: weak}
 - {decision: 'safety catch on a heavy bracelet', axes: [shared row], rows: [clasp_safety], state: weak}
+- decision: repousse and hammered ground
+  axes: [style]
+  rows: [repousse_surface_in_cad]
+  state: weak
