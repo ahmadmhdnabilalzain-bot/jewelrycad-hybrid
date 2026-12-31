@@ -144,6 +144,23 @@ def test_the_line_bends_to_the_wrist_and_rolls_up_further():
     assert bent(-np.degrees(m.STEP), m.RUN - 0.005) < 1e-3, 'the line cannot lie flat'
 
 
+def test_the_upright_claws_stand_on_the_metal():
+    """As cast: no slit under a claw's foot (it was 0.02 mm high), and nothing in the way of the stone."""
+    m = module()
+    box, short = m.clasp_halves()[:2]
+    gems = [m.stone_at(s, 0.0) for s in m.GEMS]
+    way = m.m3d.CrossSection.square([m.STONE, m.STONE], True).extrude(3.0)
+    for name, solid, stones in (('link', m.one_link(), [m.stone_at(0.0, 0.0)]), ('clasp box', box, gems[:2]), ('short half', short, gems[2:])):
+        cast = m.opened(solid, stones)
+        for stone in stones:
+            turn = np.degrees(np.arctan2(stone.direction[0], stone.direction[2]))
+            at = cast.rotate([0, -turn, 0]).translate([0, 0, -m.GIRDLE])
+            both = at.slice(0.30) ^ at.slice(-0.12) ^ m.m3d.CrossSection.square([6.5, 7.2], True)
+            slit = max((both - at.slice(z)).area() for z in (-0.09, -0.05, -0.02, 0.01, 0.05))
+            assert slit < 0.005, f'{name}: {slit:.2f} mm2 of slit under the claws'
+            assert (at ^ way).volume() < 1e-3, f'{name}: the stone cannot go down between the claws'
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

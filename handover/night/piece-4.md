@@ -42,7 +42,9 @@ STATE_PLACEHOLDER
 37. The records call stones in place in rose gold high risk and still pass them; `before_casting=True` was my choice from skills/stones.md. `claws.open_piece` cured it in one line: no page of the bracelet path names it.
 38. The pool has no row for a snap's bite, only `MIN_ENGAGE` 0.3 in `engine/joints`; polishing 0.1 is under bench_setting CD-050. My first catch bit 0.077 mm: green in its own test, gone after polishing.
 39. The sign-off allows 0.1 mm between two bodies (`bracelets/check.MIN_GAP`) and does not ask whether they are cast in each other, where the pool wants 0.3.
-40. `claws.check_as_set` subtracts whole pieces: the written file is rounded, so its walls cross the drawn ones everywhere, and the bracelet (1.72 M faces) broke 13 GB; two sign-offs killed. Body by body it takes 38 s. merge-b's file: patch and planted faults sent to the lead.
+40. `claws.check_as_set` subtracts whole pieces: the written file is rounded, so its walls cross the drawn ones everywhere, and the bracelet (1.72 M faces) broke 13 GB; two sign-offs killed. Body by body it takes 38 s. Mended with the lead's leave.
+41. `stone_plan._overhang` forgives metal over a stone's edge when metal stands under it, so a claw that rises straight from a ledge through the stone's corner counts 0.0 mm3; `setter.room` passes it too. At 1da75aef claws stood 0.12 mm3 each inside three stones of the clasp and both said nothing. Own test in glbr0031/test_parts.py.
+42. A slit of 0.02 mm under the clasp's claws showed only as "detail 0.08 mm" in the printers' answers; seven said no and the castings check stayed green, for three said yes.
 
 ## Minutes of each step (UTC, 30 to 31 December)
 Bracelet: 20:14 rules and old piece; 20:16 photo, camera, measures; 20:28 new build; 20:43 detail fixes, taper; 21:10 both

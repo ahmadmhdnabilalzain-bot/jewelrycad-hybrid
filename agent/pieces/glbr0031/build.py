@@ -743,16 +743,15 @@ CLAW_UP, CLAW_EDGE = 1.14, 0.12          # a claw as cast: over the girdle (as d
 def opened(solid: m3d.Manifold, stones: list) -> m3d.Manifold:
     """The part as cast, for a setter: each claw goes straight up beside its stone instead of over its corner. What
     bench.claws makes of any piece, with a quarter of its triangles: 28 links of it would not go through the sign-off."""
-    path = m3d.CrossSection.square([STONE + 0.04, STONE + 0.04], True)
     for s in stones:
         turn = math.degrees(math.atan2(s.direction[0], s.direction[2]))
         flat = solid.rotate([0, -turn, 0]).translate([0, 0, -GIRDLE])
         round_ = m3d.CrossSection.square([2 * (WIDEST + 0.3), 9], True)
-        beside = (flat.slice(0.01) ^ round_) - path
+        beside = (flat.slice(0.01) ^ round_) - m3d.CrossSection.square([9, STONE + 0.04], True)     # beside the stone, not round its end
         corners = m3d.CrossSection.square([6.5, 7.2], True) - m3d.CrossSection.square([9, 2 * PAD_IN], True)
         core = (beside ^ corners).offset(-CLAW_EDGE - 0.005, m3d.JoinType.Miter, 2.0)
-        up = union([c.hull().simplify(0.01).extrude(CLAW_UP - CLAW_EDGE) for c in core.decompose() if c.area() > 0.05]).minkowski_sum(ball(CLAW_EDGE))
-        up = up.trim_by_plane((0, 0, 1), 0.02)
+        up = union([c.hull().simplify(0.01).extrude(CLAW_UP - CLAW_EDGE + 0.3).translate([0, 0, -0.3]) for c in core.decompose() if c.area() > 0.05]).minkowski_sum(ball(CLAW_EDGE))
+        up = up.trim_by_plane((0, 0, 1), -0.10)                            # its foot stands in the ledge, 0.06 under the girdle
         beyond = m3d.CrossSection.square([6.06, STONE + 0.04], True)       # nothing thin stays beside the stone
         flat = (flat - beyond.extrude(3.0)) + up
         solid = flat.translate([0, 0, GIRDLE]).rotate([0, turn, 0])
