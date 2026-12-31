@@ -563,6 +563,8 @@ def _open_failures(c: Closure, bodies: dict):
     pressed = dict(c.pressed)
     opening = _sum(pressed.get(n, bodies[n]) for n in c.moves)
     fixed_open = _sum(pressed.get(k, v) for k, v in bodies.items() if k not in c.moves)
+    if pressed and (met := _meet(opening, fixed_open) - _meet(_sum(bodies[n] for n in c.moves), fixed)) > TOUCH_MM3:
+        return [f'{name}: it cannot be opened: pressed, it runs into metal before the catch is free ({met:.3f} mm3)'], []
     if c.holds != 'friction' and (hit := _first_hit(opening, c.path, fixed_open)):
         motion, value, met = hit
         at = np.round(np.mean(np.reshape(met.bounding_box(), (2, 3)), axis=0), 1).tolist()

@@ -452,6 +452,20 @@ def test_the_sheet_says_to_try_a_bought_tie_clip():
     assert any('fit not measured: try it before setting stones' in line for line in lines), lines
 
 
+def stopped(stop: bool):
+    """A lug on the leaf, and a tab of the box just under it: the pressed lug lands on the tab, the unpressed one not."""
+    lug = box((9.0, 9.4), (.5, .9), (1.95, 2.08))
+    tab = box((8.95, 9.05), (.3, .45), (1.9, 2.3))
+    shut = clasp(.42)
+    shut = dataclasses.replace(shut, pressed=(('tongue', tongue(.42) + lug.translate([0, -.24, 0])),))
+    return run([('box', box_half() + tab if stop else box_half()), ('tongue', tongue() + lug)], [], [shut])
+
+
+def test_a_press_that_lands_on_something_before_the_catch_is_free():
+    refused(stopped(True), 'box clasp', 'pressed', 'runs into')
+    assert not stopped(False), stopped(False)
+
+
 # ---- a leaf has to be free of its own casting (lead, on glbr0031) -----------------------------------------------------
 
 def joined(gap: float):
