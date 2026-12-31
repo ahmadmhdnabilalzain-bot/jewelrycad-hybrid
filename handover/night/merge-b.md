@@ -34,8 +34,11 @@
 - test_jeweller takes over 75 min under load; the runner scripts lived in the scratchpad only.
 
 ## Bracelets (line GLBR-0013, station GLBR-0020, tennis GLBR-0031)
-- All three SIGN in standard weight (castable, 0 failing, 0 open): 16.353 g, 5.956 g, 29.53 g, on a3330625. Station
-  signed again on the last lead merge; line and tennis not re-signed after it (it changes pave/halo and a delivery check).
+- All three SIGN in standard weight (castable, 0 failing, 0 open): line 16.681 g, station 5.956 g, tennis 29.53 g.
+  Line and tennis on the clasp fix below; station on the lead merge before it (it has no box clasp).
+- Box clasp 4.3 to 5.4 mm wide: its thickened base leaf strained 1.0-1.1 % (limit 0.6) and only a note said so. Now
+  widened for the guide (line: 4.37 to 5.2). The sign-off still does not REFUSE an over-strained spring.
+- Line and tennis set 21 and 23 stones at 170 mm; the photo readings counted 26 and 28.
 - No light version of any: no hidden gold to take. Line bars 1.4 x 1.2 cannot hold two 0.8 walls; a trimmed underside
   was seen by shown_loss. Row 122 ("always offered") is NOT met for these.
 - Hinged bangle: two casting files (model.Piece.castings); 0.3 inside each, 0.1 fit between (our judgement).
