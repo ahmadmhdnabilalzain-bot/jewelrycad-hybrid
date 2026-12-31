@@ -17,7 +17,7 @@ SIZES = (0.9, 1.5, 3.0)
 
 
 def _head(fn, d):
-    part = fn('round', d, d)
+    part = fn('round', d, d, karat=18)
     solid = lambda s: s if isinstance(s, m3d.Manifold) else seats.cq_to_manifold(s)
     metal = solid(part.shape)
     for cut in part.cutters:
@@ -43,6 +43,15 @@ def _shrunk(stone, by):
     return export.Stone('round', (s.size_mm[0] * by,), tuple(s.position), tuple(s.direction), s.setting)
 
 
+def test_a_seat_is_recorded_once_however_often_the_solid_is_rebuilt():
+    metal, _ = _pave(1.5)
+    half = m3d.Manifold.cube((50, 50, 50), True).translate((25, 0, 0))
+    for _ in range(3):                                   # weld through a trimesh, work on two parts, put them together
+        metal = seats.trimesh_to_manifold(seats.manifold_to_trimesh(metal))
+        metal = (metal ^ half) + (metal - half)
+    assert len(seats.read_seats(metal)) == 1, len(seats.read_seats(metal))
+
+
 def test_the_librarys_own_seats_pass():
     for d in SIZES:
         for kind, (metal, stone) in _built(d).items():
@@ -54,6 +63,41 @@ def test_a_gem_3_percent_small_in_its_seat_is_refused_for_every_setting():
         for kind, (metal, stone) in _built(d).items():
             got = gem_fit.problems(metal, [_shrunk(stone, .97)])
             assert len(got) == 1 and 'too small for its seat' in got[0], (d, kind, got)
+
+
+def _flat(outline='pear', L=4.7, W=2.8, turn=25.0, deep=.42):
+    """A plate with the seat of one flat-backed stone, and the stone lying in it."""
+    pose = seats.frame_at((.3, -.2, -deep), (0, 0, 1), (np.cos(np.radians(turn)), np.sin(np.radians(turn)), 0))
+    plate = m3d.Manifold.cube((12, 12, 2), True).translate((0, 0, -1))
+    metal = seats.manifold_to_trimesh(plate - seats.place(seats.flat_seat_cutter(outline, L, W, 4), pose))
+    return metal, export.Stone('cabochon', (L, W), tuple(pose[:3, 3]), (0, 0, 1), 'bezel', tuple(pose[:3, 0]),
+                               extra={'outline': outline, 'dome_mm': .7, 'table': .85})
+
+
+def test_a_flat_backed_stone_of_any_outline_is_read_off_its_own_seat():
+    for outline in seats.FLAT_OUTLINES:
+        size = (3.0, 3.0) if outline in ('round', 'princess') else (3.4, 2.4)
+        metal, stone = _flat(outline, *size)
+        assert gem_fit.check(metal, [stone]) == ([], []), (outline, gem_fit.check(metal, [stone]))
+
+
+def test_a_flat_backed_stone_of_another_size_height_place_or_outline_is_refused():
+    metal, stone = _flat()
+    x, y, z = stone.position
+    planted = {'another size': replace(stone, size_mm=(4.5, 2.7)), 'above': replace(stone, position=(x, y, z + .1)),
+               'beside': replace(stone, position=(x + .3, y, z)), 'tilted': replace(stone, direction=(0, .1, 1))}
+    for said, wrong in planted.items():
+        got = gem_fit.problems(metal, [wrong])
+        assert len(got) == 1 and said in got[0], (said, got)
+    other = replace(stone, extra=stone.extra | {'outline': 'marquise'})
+    assert gem_fit.check(metal, [other])[1], 'a marquise is not read off a pear seat'
+
+
+def test_a_flat_seat_record_that_was_never_cut_says_nothing():
+    metal, stone = _flat()
+    solid = seats.manifold_to_trimesh(m3d.Manifold.cube((12, 12, 2), True).translate((0, 0, -1)))
+    solid.metadata['seats'] = metal.metadata['seats']
+    assert gem_fit.check(solid, [stone])[1]
 
 
 def test_neighbouring_seats_are_each_read_and_only_the_small_gem_is_named():
@@ -170,7 +214,7 @@ def test_a_gem_whose_height_cannot_be_read_is_a_named_open_line():
 
 def test_a_lone_stone_of_any_cut_is_read_against_its_own_seat_record():
     for shape, L, W in (('round', 1.5, 1.5), ('round', 6.5, 6.5), ('oval', 6.0, 4.0), ('pear', 6.0, 4.0)):
-        part = heads.bezel_head(shape, L, W)
+        part = heads.bezel_head(shape, L, W, karat=18)
         metal, stone = _head(heads.bezel_head, W) if shape == 'round' else (None, None)
         if metal is None:
             metal = part.shape if isinstance(part.shape, m3d.Manifold) else seats.cq_to_manifold(part.shape)

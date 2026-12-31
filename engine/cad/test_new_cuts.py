@@ -71,14 +71,14 @@ def test_claws_and_bezel_hold_on_the_exported_ring():
     for shape, L, W in CASES:
         for head in (H.claw_head, H.bezel_head):
             band = {"band_w": SP.BAND_W} if head is H.claw_head else {}  # told the band it stands on, as plan.py does
-            problems = SP.problems(head(shape, L, W, **band))
+            problems = SP.problems(head(shape, L, W, karat=18, **band))
             assert not problems, (shape, L, W, head.__name__, problems[:4])
 
 
 def refused(what, shape, L, W):
     for head in (H.claw_head, H.bezel_head):
         try:
-            head(shape, L, W)
+            head(shape, L, W, karat=18)
         except PlanGap as e:
             assert what in str(e), (what, str(e))
             continue

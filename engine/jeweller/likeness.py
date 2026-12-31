@@ -14,9 +14,9 @@ from scipy import ndimage
 from scipy.optimize import minimize
 from scipy.spatial.transform import Rotation
 
-from bench import camera, look
+from bench import camera, corrections as declared, look
 from bench.camera import photo_mask
-from bench.fit_photo import MIN_COVERED, MIN_INSIDE, beyond, covered_inside
+from bench.fit_photo import MIN_COVERED, MIN_INSIDE, TOLERANCE, beyond, covered_inside
 from bench.piece import Piece, as_photographed
 
 LIGHT_MM, LIGHT_SHARE = .3, .02     # the lighter version: how far an outline may move, and how much of it may move further
@@ -62,26 +62,31 @@ def camera_unproven(photo, piece: Piece) -> str | None:
     return None
 
 
-def outline_gap(a: np.ndarray, b: np.ndarray) -> float:
+def outline_gap(a: np.ndarray, b: np.ndarray, skip: np.ndarray | None = None) -> float:
     """Mean distance between the two silhouettes' outlines, both ways, against the piece's size in `a`. Overlap would
     mostly read how thin the piece is: rg230's true camera overlaps .875, as low as a 1 degree error."""
     ea, eb = a & ~ndimage.binary_erosion(a), b & ~ndimage.binary_erosion(b)
-    away = ndimage.distance_transform_edt(~eb)[ea].mean() + ndimage.distance_transform_edt(~ea)[eb].mean()
+    to_b, to_a = ndimage.distance_transform_edt(~eb), ndimage.distance_transform_edt(~ea)
+    if skip is not None:                # a declared place (bench.corrections): its outline is measured on neither side
+        ea, eb = ea & ~skip, eb & ~skip
+    away = to_b[ea].mean() + to_a[eb].mean()
     return float(away / 2 / np.sqrt(a.sum()))
 
 
-def _refitted(a: np.ndarray, cam, mesh, width: int = 400) -> tuple[float, float, float]:
+def _refitted(a: np.ndarray, cam, mesh, width: int = 400, skip=None) -> tuple[float, float, float]:
     """(outline gap as the camera stands, after the best small turn, size and shift, how far that size is from 1)."""
     if len(mesh.faces) > 20000:
         mesh = mesh.simplify_quadric_decimation(face_count=20000)
     k = width / cam.width
     want = np.asarray(Image.fromarray(a).resize((width, round(cam.height * k)))) > 0
     low = replace(cam, focal=cam.focal * k, cx=cam.cx * k, cy=cam.cy * k, width=width, height=want.shape[0])
+    if skip is not None:
+        skip = _sized(skip, want.shape)
 
     def gap(q) -> float:
         moved = replace(low, rot=Rotation.from_rotvec(q[:3]).as_matrix() @ low.rot, focal=low.focal * np.exp(q[3]),
                         cx=low.cx + q[4], cy=low.cy + q[5])
-        return outline_gap(want, look.silhouette(moved, mesh, width))
+        return outline_gap(want, look.silhouette(moved, mesh, width), skip)
     steps = np.diag([.05, .05, .05, .03, 8.0, 8.0])
     got = minimize(gap, np.zeros(6), method='Nelder-Mead',
                    options={'initial_simplex': np.vstack([np.zeros(6), steps]), 'maxiter': 250, 'xatol': 1e-4, 'fatol': 1e-6})
@@ -99,11 +104,14 @@ def measured_with(photo, piece: Piece) -> list[str]:
             f'camera as measured: {json.dumps(cam)}']
 
 
-def _where(a: np.ndarray, b: np.ndarray, px_per_mm: float) -> str:
+def _where(a: np.ndarray, b: np.ndarray, px_per_mm: float, skip: np.ndarray | None = None) -> str:
     """The side of the photo where the two outlines lie furthest apart, and how far there."""
     ea, eb = a & ~ndimage.binary_erosion(a), b & ~ndimage.binary_erosion(b)
+    to_b, to_a = ndimage.distance_transform_edt(~eb), ndimage.distance_transform_edt(~ea)
+    if skip is not None:
+        ea, eb = ea & ~skip, eb & ~skip
     at = np.vstack([np.argwhere(ea), np.argwhere(eb)])
-    off = np.r_[ndimage.distance_transform_edt(~eb)[ea], ndimage.distance_transform_edt(~ea)[eb]]
+    off = np.r_[to_b[ea], to_a[eb]]
     rows, cols = np.nonzero(a)
     y, x = (at - [(rows.min() + rows.max()) / 2, (cols.min() + cols.max()) / 2]).T
     side = np.where(np.abs(y) >= np.abs(x), np.where(y < 0, 'top', 'bottom'), np.where(x < 0, 'left', 'right'))
@@ -111,7 +119,11 @@ def _where(a: np.ndarray, b: np.ndarray, px_per_mm: float) -> str:
     return f'most at the {worst} of the photo, up to {np.percentile(off[side == worst], 95) / px_per_mm:.1f} mm'
 
 
-def camera_open(photo, piece: Piece, width: int = 900) -> list[str]:
+def _sized(mask: np.ndarray, shape: tuple) -> np.ndarray:
+    return np.asarray(Image.fromarray(mask).resize(shape[::-1])) > 0
+
+
+def camera_open(photo, piece: Piece, width: int = 900, corrections: tuple = ()) -> list[str]:
     """The open line for a camera that was not solved from marks (camera_unproven measures those): the hand-over's own
     measure of the final build against the customer's photo. No score that the build recorded counts."""
     p = as_photographed(piece.shown())
@@ -119,18 +131,20 @@ def camera_open(photo, piece: Piece, width: int = 900) -> list[str]:
         return []
     mesh = _mesh(p)
     b = look.silhouette(p.camera, mesh, width)
-    a = np.asarray(Image.fromarray(photo_mask(photo)).resize(b.shape[::-1])) > 0
-    gap = outline_gap(a, b)
+    seen = photo_mask(photo)
+    a = np.asarray(Image.fromarray(seen).resize(b.shape[::-1])) > 0
+    skip = declared.excused(corrections, b.shape, seen.shape[::-1])
+    gap = outline_gap(a, b, skip)
     if gap <= GAP_OPEN:
         return ['camera fits; does not prove the size of single parts']
     cam, k = p.camera, width / p.camera.width
     small = replace(cam, focal=cam.focal * k, cx=cam.cx * k, cy=cam.cy * k, width=width, height=b.shape[0])
-    before, after, resized = _refitted(a, small, mesh)
+    before, after, resized = _refitted(a, small, mesh, skip=skip)
     reads = f"the build's outline is {gap:.1%} of the piece's size from the photo's, {GAP_OPEN:.1%} allowed"
     if after <= max(GAP_OPEN, REFIT_CLOSES * before) and resized <= REFIT_SIZE:
         line = f'OPEN: camera not proven: {reads}, and a small turn of the camera closes it: the camera is off'
     else:
-        line = (f'OPEN: the build differs from the photo: {reads}, {_where(a, b, small.px_per_mm)}, and no small turn of '
+        line = (f'OPEN: the build differs from the photo: {reads}, {_where(a, b, small.px_per_mm, skip)}, and no small turn of '
                 'the camera closes it')
     return [line]
 
@@ -189,15 +203,28 @@ def unproven_angles(photo, piece: Piece, width: int = 900) -> list[str]:
     return out
 
 
-def against_photo(photo, piece: Piece, width: int = 900) -> tuple[str | None, Image.Image]:
-    """(what is wrong or None, the two outlines laid over each other: red only the photo, blue only the build)."""
+def against_photo(photo, piece: Piece, width: int = 900, corrections: tuple = ()) -> tuple[str | None, Image.Image]:
+    """(what is wrong or None, the two outlines laid over each other: red only the photo, blue only the build, green a
+    declared place, which is not counted)."""
     p = as_photographed(piece.shown())
     b = look.silhouette(p.camera, _mesh(p), width)
-    a = np.asarray(Image.fromarray(photo_mask(photo)).resize(b.shape[::-1]))
+    seen = photo_mask(photo)
+    a = np.asarray(Image.fromarray(seen).resize(b.shape[::-1]))
     img = np.full((*b.shape, 3), 255, np.uint8)
     img[a & b], img[a & ~b], img[b & ~a] = (205, 205, 205), (230, 40, 40), (40, 80, 230)
-    covered, inside = covered_inside(a, b)
-    wrong = None
+    skip = declared.excused(corrections, b.shape, seen.shape[::-1])
+    if skip is not None:
+        img[skip & (a ^ b)] = (60, 170, 90)
+    covered, inside = covered_inside(a, b, skip)
+    own = {}
+    for name in {c.element for c in corrections if c.excuses}:
+        meshes = [m for n, m in (*p.element_metal, *p.findings) if n == name]
+        if meshes:
+            own[name] = look.silhouette(p.camera, trimesh.util.concatenate(meshes), width)
+    ys, xs = np.nonzero(a)
+    px = TOLERANCE * max(np.ptp(ys), np.ptp(xs)) if len(ys) else 0.0
+    wrong = '; '.join(declared.strayed(corrections, a, b, seen.shape[::-1], own, px)
+                      + declared.astray(corrections, a, b, seen.shape[::-1])) or None
     if covered < MIN_COVERED or inside < MIN_INSIDE:
         wrong = (f'on your camera the build covers only {100 * covered:.0f} % of the piece in the photo (at least '
                  f'{100 * MIN_COVERED:.0f} %) and {100 * inside:.0f} % of the build lies on it (at least {100 * MIN_INSIDE:.0f} %). '

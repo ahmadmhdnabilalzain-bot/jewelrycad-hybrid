@@ -35,6 +35,7 @@ from scipy.spatial import cKDTree
 
 import judge as J
 import rays
+import seats as S
 from export import Stone
 
 PX_MM = 0.06  # height-field cell: a 0.8 mm melee seat is 13 cells across (judge PIT_PX_MM is 0.08)
@@ -1219,6 +1220,57 @@ def _far_end(seat: Seat, seated: list[Stone], mesh: trimesh.Trimesh) -> bool:
     return False
 
 
+def in_a_link(mesh: trimesh.Trimesh, seats: list[Seat]) -> list[bool]:
+    """Which of these seats are the opening of a loose link: a body of its own, one closed loop, with another body running
+    through it and clear of it (a chain's links, a jump ring in its eye). No stone sits there. A cup that the shank runs into
+    is not clear of it, and a cup by itself has nothing in it: both stay seats."""
+    if not seats:
+        return []
+    bodies = [b for b in mesh.split(only_watertight=False) if len(b.faces) >= 8]
+    if len(bodies) < 2:
+        return [False] * len(seats)
+    solids, known = {}, {}
+
+    def solid(k):
+        if k not in solids:
+            solids[k] = S.trimesh_to_manifold(bodies[k])
+        return solids[k]
+
+    def inside(hull, points, reach=0.0):
+        return (hull.face_normals @ np.atleast_2d(points).T
+                - np.einsum("ij,ij->i", hull.face_normals, hull.triangles[:, 0])[:, None] < reach).all(0)
+
+    def loose_link(k) -> bool:
+        b, hull = bodies[k], bodies[k].convex_hull
+        for j, other in enumerate(bodies):
+            if j == k or not other.is_watertight or (other.bounds[0] > b.bounds[1]).any() \
+                    or (other.bounds[1] < b.bounds[0]).any() or not inside(hull, other.vertices).any():
+                continue
+            try:
+                if (solid(k) ^ solid(j)).volume() < LINK_TOUCH_MM3:
+                    return True
+            except ValueError:                       # a body that is no solid proves nothing: the seat stays a seat
+                continue
+        return False
+
+    def opening_of(s, k) -> bool:
+        """The seat lies in this loop and fills it: a small seat on a linked bangle is not the bangle's opening."""
+        b = bodies[k]
+        if not b.is_watertight or b.euler_number != 0 or max(s.d, s.length or 0.0) < b.extents.max() / 2 \
+                or np.linalg.norm(s.position - b.bounds.mean(0)) > b.extents.max() / 2 \
+                or not inside(b.convex_hull, s.position, LINK_NEAR_MM)[0]:
+            return False
+        if k not in known:
+            known[k] = loose_link(k)
+        return known[k]
+
+    return [any(opening_of(s, k) for k in range(len(bodies))) for s in seats]
+
+
+LINK_NEAR_MM = 0.15          # a seat is read at its rim, a little over the link's middle
+LINK_TOUCH_MM3 = 1e-4        # links that hang in each other may touch; a soldered joint overlaps by far more
+
+
 def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str = "diamond",
          detect: bool = True, seats: list[Seat] | None = None, invent: bool = True, fills=()) -> tuple[list[Stone], dict]:
     """The stones to render: the given placements, or (none given) one detected stone per seat. The report counts
@@ -1246,6 +1298,9 @@ def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str
         # two edge beads each side): a missing pavé stone leaves its cut seat, which reads as `cut`, not `claw`
         openings += [i for i in empty if i not in openings and seats[i].kind == "claw" and bead_gap(seats[i], stones)]
         empty = [i for i in empty if i not in openings]
+        links = in_a_link(mesh, [seats[i] for i in empty])     # a bought chain's
+        openings += [i for i, link in zip(empty, links) if link]
+        empty = [i for i, link in zip(empty, links) if not link]
     bare, seated = _declared(mesh, stones)
     unread = [s for s in bare if all(np.linalg.norm(s.position - seats[i].position) >= 0.5 * max(s.d, seats[i].d)
                                      for i in empty)]
