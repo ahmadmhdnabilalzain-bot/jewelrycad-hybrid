@@ -7,7 +7,9 @@
 `sign` builds the piece from its own build.py and its photo (analysis/proof_plan/sets/known.yaml, or ID=PHOTO) and signs
 the two weights in two processes, so a large mesh does not hold both in memory. A build.py that takes `light=True` builds
 its own lightweight; else bench.versions lightens the standard one. Its files stay under data/proof/signed/<id>/.
-A record that was "withdrawn" stays withdrawn until a new sign-off passes. A card verdict is tied to the signed metal and
+A record that was "withdrawn" stays withdrawn until a new sign-off passes. A passing record is never written over by a
+run that fails (the standard is not castable, or a lightweight that passed now fails): that run goes to
+sign_off.failed.json beside it. `sign --trial` writes sign_off.trial.json and leaves the record alone. A card verdict is tied to the signed metal and
 stones ("shape", judged.build) and is dropped when they change; one never tied to a shape is kept and counts as
 "judged, shape unknown" (bench.finished). Each record carries a "stamp": round and minutes (see stamp()).
 `card` reads {name, answers} rows, as the reading workflow returns.
@@ -106,7 +108,16 @@ def stamp(old: dict, shape: str, sign_minutes: float, now: dt.datetime) -> dict:
             'sign_minutes': round(sign_minutes, 1)}
 
 
-def sign(piece_id: str, photo: Path | None = None) -> dict:
+def kept_back(old: dict, record: dict) -> bool:
+    """Whether writing `record` would put a failing run in the place of a passing record."""
+    if not old.get('castable') or 'withdrawn' in old:
+        return False
+    lost = isinstance(old.get('lightweight'), dict) and 'fails the sign-off' in str(record.get('lightweight_reason'))
+    return not record['castable'] or lost
+
+
+def sign(piece_id: str, photo: Path | None = None, trial: bool = False) -> dict:
+    """The record, with 'written' naming the file it went to when that is not sign_off.json.""" 
     started = time.monotonic()
     out = OUT / piece_id
     out.mkdir(parents=True, exist_ok=True)
@@ -126,8 +137,13 @@ def sign(piece_id: str, photo: Path | None = None) -> dict:
     record = merged(old, signed['report'], light['report'], light['reason'], signed['shape'])
     record['stamp'] = stamp(old, signed['shape'], (time.monotonic() - started) / 60,
                             dt.datetime.now(dt.timezone.utc).replace(microsecond=0))
+    beside = 'trial' if trial else 'failed' if kept_back(old, record) else None
+    if beside:
+        path = path.with_name(f'sign_off.{beside}.json')
+    else:
+        path.with_name('sign_off.failed.json').unlink(missing_ok=True)       # an older failure says nothing now
     _write(path, record)
-    return record
+    return record | ({'written': path.name} if beside else {})
 
 
 def card(readings: Path, names: dict[str, str]) -> None:
@@ -152,7 +168,9 @@ def card(readings: Path, names: dict[str, str]) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest='command', required=True)
-    sub.add_parser('sign').add_argument('ids', nargs='+')
+    signing = sub.add_parser('sign')
+    signing.add_argument('ids', nargs='+')
+    signing.add_argument('--trial', action='store_true', help='write sign_off.trial.json; the record stays as it is')
     cards = sub.add_parser('card')
     cards.add_argument('readings', type=Path)
     cards.add_argument('names', nargs='+', metavar='NAME=ID')
@@ -170,7 +188,7 @@ def main(argv: list[str] | None = None) -> int:
         for given in args.ids:
             piece_id, _, photo = given.partition('=')
             try:
-                record = sign(piece_id, Path(photo) if photo else None)
+                record = sign(piece_id, Path(photo) if photo else None, trial=args.trial)
             except RuntimeError as error:                       # one piece stopping does not stop the others
                 print(error, flush=True)
                 failed.append(piece_id)
@@ -178,6 +196,8 @@ def main(argv: list[str] | None = None) -> int:
             light = record.get('lightweight')
             print(f"{piece_id}: castable {record['castable']}, {record['grams']} g, lightweight "
                   f"{light['grams'] if light else record['lightweight_reason'][:120]}", flush=True)
+            if 'written' in record:
+                print(f"{piece_id}: written to {record['written']}; sign_off.json is as it was", flush=True)
         return 1 if failed else 0
     return 0
 

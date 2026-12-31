@@ -202,6 +202,65 @@ def test_the_record_is_signed_with_the_pieces_reading_and_its_photo():
             R.PIECES, R.OUT = pieces, out
 
 
+def run_over(tmp: Path, old: dict, castable: bool, light=None, reason='x', **given) -> tuple[dict, dict]:
+    """(the tracked record, every record in the piece's folder) after sign() over `old`, the building replaced."""
+    folder = tmp / 'pieces' / 'p'
+    folder.mkdir(parents=True)
+    (folder / 'sign_off.json').write_text(json.dumps(old), encoding='utf-8')
+
+    def steps(command, **_):
+        name = command[4]
+        result = {'shape': 'b' * 16, 'report': {'castable': castable, 'grams': 1.0, 'files': {}}} \
+            if name == 'standard' else {'report': light, 'reason': reason}
+        (tmp / 'out' / 'p' / f'{name}.json').write_text(json.dumps(result), encoding='utf-8')
+        return SimpleNamespace(returncode=0, stdout='', stderr='')
+
+    real = R.PIECES, R.OUT, R.subprocess.run
+    R.PIECES, R.OUT, R.subprocess.run = tmp / 'pieces', tmp / 'out', steps
+    try:
+        R.sign('p', **given)
+    finally:
+        R.PIECES, R.OUT, R.subprocess.run = real
+    return (json.loads((folder / 'sign_off.json').read_text(encoding='utf-8')),
+            {f.name: json.loads(f.read_text(encoding='utf-8')) for f in folder.glob('sign_off*.json')})
+
+
+PASSED = {'castable': True, 'shape': 'a' * 16, 'grams': 5.0, 'lightweight': {'castable': True, 'grams': 4.0}}
+
+
+def test_a_failing_run_never_writes_over_a_passing_record():
+    with tempfile.TemporaryDirectory() as t:
+        tracked, files = run_over(Path(t), PASSED, castable=False)
+    assert tracked == PASSED, tracked
+    assert files['sign_off.failed.json']['castable'] is False and set(files) == {'sign_off.json', 'sign_off.failed.json'}
+
+
+def test_a_lighter_version_that_stops_passing_is_a_failing_run_too():
+    with tempfile.TemporaryDirectory() as t:
+        tracked, files = run_over(Path(t), PASSED, castable=True,
+                                  reason='the lighter metal (scoop) fails the sign-off: wall')
+    assert tracked == PASSED and 'sign_off.failed.json' in files, files
+
+
+def test_a_trial_run_is_written_beside_even_when_it_passes():
+    with tempfile.TemporaryDirectory() as t:
+        tracked, files = run_over(Path(t), PASSED, castable=True, light={'castable': True, 'files': {}}, trial=True)
+    assert tracked == PASSED and files['sign_off.trial.json']['shape'] == 'b' * 16, files
+
+
+def test_a_passing_run_and_a_failing_run_over_a_failing_record_are_recorded():
+    for old, castable in ((PASSED, True), ({'castable': False, 'shape': 'a' * 16}, False),
+                          (PASSED | {'withdrawn': 'by the judges'}, False)):
+        with tempfile.TemporaryDirectory() as t:
+            tracked, files = run_over(Path(t), old, castable, light={'castable': True, 'files': {}} if castable else None)
+        assert tracked['shape'] == 'b' * 16 and set(files) == {'sign_off.json'}, (old, files)
+
+
+def test_the_records_written_beside_are_not_tracked_by_git():
+    ignored = (Path(R.__file__).resolve().parents[1] / '.gitignore').read_text(encoding='utf-8').split()
+    assert 'agent/pieces/*/sign_off.failed.json' in ignored and 'agent/pieces/*/sign_off.trial.json' in ignored
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
