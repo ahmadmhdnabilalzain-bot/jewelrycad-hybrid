@@ -85,6 +85,8 @@ A loose part of `assembly.hardware` that the casting, `findings` and fills do no
 weight" (`split.not_weighed`, by place only: by size a twin ring would hide a missing one). Run on rehearsal_r2, r5, N7,
 met446732, glbr0031: only the parrot's six cement fills are named. met238030 has no committed weight; its pin stem is 0.41 g.
 
+The declared metal crosses `jeweller/handover.py` pack/unpack (`metals`); an unknown metal is refused there.
+
 Weak: no builder declares a metal yet. A part worn somewhere else than its finding lies would be named wrongly.
 
 ## Seam strength: the numbers, before any rule (lead's (c))
@@ -100,4 +102,5 @@ Dental standards: taking them for jewellery is our judgement. Load compared with
 The only stored soldered or welded seam (N7, rehearsal_r6, rehearsal_r7 name no such joint). Read with care: a laser
 weld fuses spots round the edge, not the whole face, so 650 N is a ceiling, not the weld's strength; a fused area under
 0.14 mm2 would fall below 49 N. Built with a stand-in photo. The judge measured three faces of 0.9 mm2 in all on an
-earlier rg154; this measure (faces within 0.05) gives 1.85. No sheet line and no refusal yet.
+earlier rg154; this measure (faces within 0.05) gives 1.85. The sheet now says, per soldered or welded seam, "at most about N if the whole face is joined" from
+`casting_rules.csv cast.join.*`, named as a dental figure and our estimate. No refusal.

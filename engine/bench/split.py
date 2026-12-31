@@ -61,6 +61,7 @@ PEG_LONG_MM = 1.5
 SEAT_DEEPER_MM = 0.1            # room for solder under the peg's end: the faces around it touch
 SOLDER_MM = 0.1                 # solder film counted on a joint: the skill's "0.1 mm or less" [C]
 SEAM_LEAST_MM = 0.8             # a cut through anything narrower leaves no face to solder
+SEAM_MPA = 350   # casting_rules.csv cast.join.solder_strength and .laser_strength: a dental standard's floor
 SOLDER_GAP_MM = 0.05            # faces this near are held by the solder (lead's rule)
 STEP_MM = 0.25                  # the planes tried
 PAIRS = ('earrings', 'cufflinks')
@@ -1095,6 +1096,9 @@ def sheet(order, plan: Plan, stones=(), bought_g: float = 0.0) -> list[str]:
         out.append(f'seam: {a} to {b}, faces within {SOLDER_GAP_MM:g} mm: {area:.1f} mm2'
                    + ('; located: goes together one way only; fitted faces left at nominal size, the workshop fits them'
                       if located else f'; nothing shows where it belongs, give it a peg or a notch ({a} to {b})'))
+        out.append(f'seam strength: {a} to {b}, at most about {float(f"{area * SEAM_MPA:.2g}"):.0f} N if the whole face is joined, less '
+                   f'where only the edge is ({SEAM_MPA} MPa, casting_rules.csv cast.join.solder_strength and .laser_strength: '
+                   'a dental standard; for jewellery our estimate)')
     before = {s.extra.get('set_before') for s in stones} - {None}
     if before & {n for a, b, *_ in met for n in (a, b, a.split('_', 1)[-1], b.split('_', 1)[-1])}:
         out.append('join: stones are set before this seam: laser weld it, or put a heat shield on the stones')
