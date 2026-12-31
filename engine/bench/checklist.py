@@ -12,12 +12,15 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
+import math
 import re
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+import manifold3d as m3d
 import numpy as np
 import trimesh
+from scipy.spatial.transform import Rotation
 
 import castability
 import export
@@ -25,7 +28,7 @@ import factory_notes
 import final_check
 import seats
 import weight
-from bench import check_cache, claws, facets, finish, gem_fit, machines, nicks, standard, stone_gap, stone_plan, swivel
+from bench import check_cache, claws, facets, finish, gem_fit, joint, machines, nicks, setter, standard, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import detail
@@ -61,10 +64,17 @@ class Order:
     stone_counts: dict[str, tuple[int, int]] | None = None
     # a chain the bench buys (not in the file): length_mm is then the cast part's own largest size
     chain_bought_mm: float | None = None
+    # cast in parts and joined at the bench: 'soldered' or 'laser welded'. Give sign_off the parts; the piece's metal
+    # stays the joined body and `bodies` the finished piece's (bench.joint)
+    joint: str | None = None
     ordered_text: str | None = None   # the words the customer asked for: the piece must declare them and they must read back
     seal: bool = False                # a seal: the face is cut mirrored, so it reads true in the wax
+    wall_mm: float | None = None      # a hollow or thin worn wall, as its builder declares it and draws it
+    hollow: str | None = None         # what the hollow is ('scooped back', 'pin bore'); on a ring wall_mm is enough
 
     def __post_init__(self):
+        if self.joint is not None and self.joint not in joint.KINDS:
+            raise ValueError(f'joint {self.joint!r}: one of {joint.KINDS}')
         self.metal      # an alloy with no row (21k or 22k white or rose) is refused when the order is taken, not after the build
 
     @property
@@ -155,15 +165,15 @@ def expected(order: Order, reading, grams: float | None = None,
     return final_check.Expected(
         category, order.bodies, order.inner_diameter_mm, order.karat, order.colour, reading, grams,
         cast_in_place=order.before_casting, open_shank=order.open_shank, swivel=order.swivel, bangle=order.bangle,
-        length_mm=order.length_mm, chain_bought_mm=order.chain_bought_mm,
+        length_mm=order.length_mm, chain_bought_mm=order.chain_bought_mm, wall_mm=order.wall_mm, hollow=order.hollow,
         built_length_mm=built_length_mm)         # measured here, never Order.built_length_mm: a script's claim
 
 
 PLAY_REACH_MM = 3.0      # no joint of a jewellery chain pulls out further
 
 
-def straight_length(assembly, sent: trimesh.Trimesh | None = None) -> float | None:
-    """A chain cast laid straight along X (cad.bracelets.chain): pulled taut, as a jeweller measures it, it is its span
+def straight_length(assembly, sent: trimesh.Trimesh | None = None) -> tuple[float, float] | None:
+    """(length, play). A chain cast laid straight along X (cad.bracelets.chain): pulled taut, as a jeweller measures it, it is its span
     end to end, plus the play of every joint between the cast links, plus the bought clasp. None: not such a run.
     sent: the written STL, whose bodies are then the links measured; the assembly gives only the bought end fittings."""
     bodies = [m for _, m in (*assembly.parts, *assembly.hardware)]
@@ -188,31 +198,101 @@ def straight_length(assembly, sent: trimesh.Trimesh | None = None) -> float | No
     clasp = ends.LOBSTER_MM if any('clasp' in b['item'] for b in assembly.bought) else 0.0
     ends_of = np.array([m.bounding_box() for m in (links if sent is not None else
                                                    [m for _, m in (*assembly.parts, *assembly.hardware)])])
-    return float(ends_of[:, 3].max() - ends_of[:, 0].min() + overhang
-                 + sum(plays[bracelet_check.shape_key(a, b)] for a, b in zip(links, links[1:])) + clasp)
+    play = float(sum(plays[bracelet_check.shape_key(a, b)] for a, b in zip(links, links[1:])))
+    return float(ends_of[:, 3].max() - ends_of[:, 0].min() + overhang + play + clasp), play
 
 
-def loop_length(assembly, sent: trimesh.Trimesh | None = None) -> float | None:
-    """Around the closed loop an assembly's cast and bought bodies make: an ellipse through their middles, seen flat.
-    None: they make no loop (fewer than 8 bodies, or a gap of a quarter turn), so nothing shows the length."""
+JOINT_AGREE_MM = 1.0     # the stated joints and the metal's own contacts must give one length
+TOUCH_MM3 = 1e-6         # two solids that share this much have touched
+
+
+def worn_length(assembly, sent: trimesh.Trimesh | None = None) -> tuple[float, float] | None:
+    """(length, play) of a linked assembly, mm, as a shop measures it: unclasped, laid flat, pulled straight, end to
+    end with the clasp; play is how much of that is the joints' slack. Laid straight: straight_length. Curved:
+    joint_length. None: not measured (fewer than 8 bodies, or neither way applies)."""
     bodies = [m for _, m in (*assembly.parts, *assembly.hardware)] if assembly is not None else []
     if len(bodies) < 8:
         return None
     if (straight := straight_length(assembly, sent)) is not None:
         return straight
-    mid = np.array([np.reshape(m.bounding_box(), (2, 3)).mean(0) for m in bodies])
-    mid -= mid.mean(0)
-    q = mid @ np.linalg.eigh(np.cov(mid.T))[1][:, [2, 1]]       # the two widest directions: the plane it lies in
-    q -= (q.min(0) + q.max(0)) / 2
-    turn = np.sort(np.arctan2(q[:, 1], q[:, 0]))
-    if np.diff(turn, append=turn[0] + 2 * np.pi).max() > np.pi / 2:
+    return joint_length(assembly)
+
+
+def loop_length(assembly, sent: trimesh.Trimesh | None = None) -> float | None:
+    """The pulled-straight length the order is compared with (worn_length)."""
+    got = worn_length(assembly, sent)
+    return None if got is None else got[0]
+
+
+def play_line(length: float, play: float) -> str:
+    return f'{length:.0f} mm pulled straight; {play:.1f} mm play'
+
+
+def joint_length(assembly) -> tuple[float, float] | None:
+    """(pulled length, play): the closed line through the joints the builder states, plus what each joint pulls out.
+    Believed only if the metal bears it out: the pairs make
+    one loop, every point lies within reach of both its bodies, and the line through the places where the metal itself
+    touches, each body turned from its neighbour until it does, has the same length (JOINT_AGREE_MM).
+    None: no joints, or they are not borne out."""
+    joints = getattr(assembly, 'joints', None) or []
+    onward = {a: b for a, b, _ in joints}
+    if len(joints) < 8 or len(onward) != len(joints):
         return None
-    x, y = q[:, 0], q[:, 1]
-    a, c, d, e = np.linalg.lstsq(np.c_[x * x, y * y, x, y], np.ones(len(x)), rcond=None)[0]
-    if a <= 0 or c <= 0:
+    order, name = [], joints[0][0]
+    while name in onward and name not in order:
+        order.append(name)
+        name = onward[name]
+    if len(order) != len(joints) or name != order[0]:
         return None
-    k = 1 + d * d / (4 * a) + e * e / (4 * c)
-    return float(final_check.BR.ellipse_perimeter(np.sqrt(k / a), np.sqrt(k / c)))
+    solids = dict(assembly.parts)
+    point = {a: np.array(p, float) for a, _, p in joints}
+    before = {b: a for a, b in onward.items()}
+    centre = np.mean(list(point.values()), 0)
+    normal = np.linalg.svd(np.array(list(point.values())) - centre)[2][2]       # of the plane the loop lies in
+    said, touched, play = [], [], 0.0
+    for a in order:
+        b, at = onward[a], point[a]
+        if a not in solids or b not in solids:
+            return None
+        probe = m3d.Manifold.sphere(0.05, 8).translate(at.tolist())
+        if any((solids[n].hull() ^ probe).volume() <= 0 for n in (a, b)):
+            return None
+        if (contact := _contact(solids[a], solids[b], centre, normal, float(np.linalg.norm(at - centre)))) is None:
+            return None
+        said.append(at)
+        touched.append(contact[0])
+        # b was pulled along the loop, which at a joint runs half the turn off each link; laid straight, the slack is
+        # that much less
+        into, out = at - point[before[a]], point[b] - at
+        turn = np.arccos(np.clip(np.dot(into, out) / (np.linalg.norm(into) * np.linalg.norm(out)), -1, 1))
+        play += contact[1] * math.cos(turn / 2)
+    length, metal = (float(np.linalg.norm(np.diff([*line, line[0]], axis=0), axis=1).sum()) for line in (said, touched))
+    return (length + play, play) if abs(length - metal) <= JOINT_AGREE_MM else None
+
+
+def _contact(a: m3d.Manifold, b: m3d.Manifold, centre, normal, radius: float):
+    """(where, how far): b, turned about the loop's middle away from a, pulls out this far (mm, to 0.002) and then
+    bears on a here. None: it never does (not linked), or they already overlap."""
+    if (a ^ b).volume() > 1e-4:
+        return None
+
+    def mid(m):
+        return np.reshape(m.bounding_box(), (2, 3)).mean(0) - centre
+
+    way = np.sign(np.dot(np.cross(mid(a), mid(b)), normal)) or 1.0
+
+    def over(pulled):
+        turn = Rotation.from_rotvec(normal * way * pulled / radius).as_matrix()
+        return a ^ b.transform(np.c_[turn, centre - turn @ centre])
+
+    hit = next((x for x in np.arange(0.02, PLAY_REACH_MM, 0.02) if over(x).volume() > 1e-4), None)
+    if hit is None:
+        return None
+    low, high = max(hit - 0.04, 0.0), hit
+    while high - low > 0.002:       # to the first touch: 1e-4 mm3 of bite would add 0.002 mm to every joint
+        half = (low + high) / 2
+        low, high = (low, half) if over(half).volume() > TOUCH_MM3 else (half, high)
+    return np.reshape(over(hit).bounding_box(), (2, 3)).mean(0), float((low + high) / 2)
 
 
 def _sheet_text(pdf) -> str:
@@ -339,9 +419,20 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
     return files, grams, gate
 
 
+def _no_solid(metal: trimesh.Trimesh, order: Order, out_dir: Path, remarks, why: str) -> dict:
+    """The sign-off of a file that is not one closed solid: refused by name, nothing exported."""
+    rep = {'castable': False, 'notes': [], 'findings': [], 'remarks': list(remarks), 'faces': len(metal.faces),
+           'failing': [f'solid: the metal is not one closed solid (a hole, or a surface with no thickness): {why}'],
+           'grams': round(abs(metal.volume) * weight.density(order.karat, order.colour) / 1000, 3),
+           'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(), 'stone_plan': None, 'files': {}, 'machines': {},
+           'camera': 'camera: not reached', 'rules': rules_version()}
+    (out_dir / 'sign_off.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
+    return rep
+
+
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
              assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None,
-             camera: Camera | None = None, words: tuple = (), elements=None) -> dict:
+             camera: Camera | None = None, words: tuple = (), elements=None, parts: tuple = ()) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO, [] for
     a piece with none (None: nobody counted, and the piece is not signed off). findings: bought parts in
     place, (name, trimesh): on their own layer of the 3DM, never in the STL. assembly: the separate bodies of a bracelet
@@ -352,12 +443,17 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     holes: bench.break_through.check, the holes of the build that the photo does not show (None: no photo, so the report
     says so). camera: Piece.camera; its stated error is printed, and warned of where it is large (camera_line).
     words: Piece.words, each read back from the written file (bench.words).
+    parts: with order.joint, the castings ((name, mesh), ..) in place: each is judged alone and written beside the file.
 
     Each finished stage is kept in <out_dir>.checks (bench.check_cache): a run that was stopped goes on where it was.
     elements: the reading's; with them bench.standard's notes are added (never a failure)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     karat = int(order.karat.rstrip('k'))
+    try:                            # first: a surface that is no solid stops the fit and the gate, by no named line
+        seats.trimesh_to_manifold(metal)
+    except ValueError as e:
+        return _no_solid(metal, order, out_dir, remarks, str(e))
     stones = stone_plan.marked(stones, order.stone, order.before_casting)
     plan = stone_plan.plan(metal, stones, order.stone, karat, order.colour, order.before_casting)
     meta = {'design': order.design, 'metal': order.metal, 'cast_bodies': order.bodies}
@@ -371,6 +467,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         meta['notes'] = (factory_notes.standard_casting(karat, order.colour, True) + '. Steps: '
                          + ' > '.join(plan['steps']))
     remarks = (*remarks, *(line for line in detail.unchecked() if line not in remarks))   # not left to the builder
+    if (worn := worn_length(assembly)) is not None:       # what a shop will measure, and how much of it is slack
+        remarks = (*remarks, play_line(*worn))
     if blind := nicks.unjudged(metal):              # an open line until a judge has seen those parts
         remarks = (*remarks, f'nicks not judged by measuring on: {blind}; and nowhere when wider than 0.6 mm. Look at '
                              'them on the metal at 1000 px or more before casting')
@@ -379,6 +477,9 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
     print(seen_by)
     # the early check, on the built mesh: the written file is judged below
+    if order.joint and parts:
+        remarks = (*remarks, f"cast in {len(parts)} parts ({', '.join(n for n, _ in parts)}), then {order.joint}: set the "
+                             'stones marked set before a part first, join, then the rest')
     analyse = functools.partial(castability.analyse, metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
     kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
     early = kept('early', (metal, order.kind, karat), analyse) if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
@@ -387,6 +488,10 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     if order.chain_bought_mm:
         told.append(f'bought chain {order.chain_bought_mm:g} mm (not in the file) + cast part {order.length_mm:g} mm = '
                     f'{order.chain_bought_mm + order.length_mm:g} mm')
+    if order.kind == 'ring':
+        wall = final_check.check_wall(metal, expected(order, None))
+        if order.wall_mm or wall.status == final_check.WARN:
+            told.append(wall.reason)
     if told:
         meta['warnings'] = told
     given = (metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set, assembly)
@@ -410,6 +515,31 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += crowded
     faults, still_open = gem_fit.check(metal, stones, as_set)
     failing += [f'stones: {line}' for line in (*faults, *still_open)]
+    joint_notes, before_solder = [], []                            # can a setter get in, on the last mesh
+    if order.joint:
+        # each part is its own casting: written, judged alone, and the stones set before it goes on read without it
+        unsound, joint_notes = joint.check(sent, parts, order.joint)
+        failing += unsound
+        written, part_machines = [], {}
+        for name, part in parts:
+            path = out_dir / f'{order.design}_{name}.stl'
+            export.export_stl(export.clean_for_stl(part)[0], path)
+            written.append((name, trimesh.load(path)))
+            files = {**files, f'stl_{name}': path}
+            alone, thick = castability.analyse(written[-1][1].triangles, kind=order.kind, karat=karat, scale=1.0)
+            # the joined piece can hide what a printer or caster refuses in one casting
+            part_machines[name] = machines.table(written[-1][1], order, thick)
+            failing += [f'part {name}: {line}' for line in machines.no_route(part_machines[name])]
+            failing += [f'part {name}: {line}' for line in casting_failures(alone)]
+            failing += [f"part {name}: nick: {n['depth_mm']:.3f} mm deep at {n['at']}" for n in nicks.find(written[-1][1])[:3]]
+        shut, places = joint.setter_room(sent, stones, written)
+        failing += shut
+    else:
+        if parts:
+            failing.append(f"joint: {len(parts)} parts given and the order names no joint")
+        places = setter.room(sent, stones, as_set)
+        shut, before_solder = setter.problems(sent, stones, as_set, places)
+        failing += [f'setter: {line}' for line in shut]
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
     failing += assembly_failures(order, assembly) + finish.fill_problems(metal, fills, findings)
     failing += sheet_problems(files['pdf'], sent, stones, order)
@@ -433,6 +563,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
     notes += [r.line() for r in gate.results if r.status == 'warn']
+    notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes
     notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else [])
     if elements:
         notes += standard.sign_off_lines(metal, elements)
@@ -442,6 +573,9 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
            'stone_plan': plan,
            'files': {k: str(v) for k, v in files.items() if isinstance(v, (str, Path))}}
     rep['machines'] = made_by
+    if order.joint:
+        rep['part_machines'] = part_machines
+    rep['setter'] = [{k: v for k, v in r.items() if k != 'touches'} for r in places]
     rep['camera'] = seen_by
     rep['rules'] = rules_version()
     (out_dir / 'sign_off.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')

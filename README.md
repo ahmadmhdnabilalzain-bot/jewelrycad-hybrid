@@ -1,7 +1,7 @@
 # Jewelry from one photo
 
 **Goal:** one photo of any jewelry becomes a castable, checked gold STL (plus 3DM and spec sheet) that is the same piece,
-within one hour, by an agent working alone.
+by an agent working alone. No limit of hours; the customer is quoted by the minute (ledger #114).
 
 **Start with [HANDOVER.md](HANDOVER.md):** the current branch, the standing rules, the score and what runs now. Then
 [agent/README.md](agent/README.md), how a piece is built, and [the plan of record](analysis/proof_plan/README.md).
@@ -10,7 +10,7 @@ within one hour, by an agent working alone.
 
 | Works | Does not yet |
 |---|---|
-| Pieces built by hand from one photo: a `build.py` in [agent/pieces/](agent/pieces), signed off with `engine/bench/` | A build from a new photo without someone writing it; no piece was finished within the hour |
+| Pieces built by hand from one photo: a `build.py` in [agent/pieces/](agent/pieces), signed off with `engine/bench/` | A build from a new photo without someone writing it |
 | Sign-off for castability, weight, printers and casting machines | The sign-off is being tightened: sign earlier pieces again before anything goes to a caster |
 | The web app, end to end on a mock engine | It still starts the older mesh pipeline, not the agent |
 | [`engine/jeweller/`](engine/jeweller), the agent, with its offline tests | It has never run live (ledger #79, #95) |
@@ -32,7 +32,7 @@ The score and the findings behind this table move daily: HANDOVER section 3 and 
 ```sh
 uv sync                       # Python 3.11 to 3.14
 bash render/setup.sh          # Blender, for pictures and the render tests
-uv run python tools/ci_shards.py run --shard 1/32      # one of CI's 32 shards; every test_*.py is in one
+uv run python tools/ci_shards.py run --shard 1/34      # one of CI's 34 shards; every test_*.py is in one
 (cd engine && uv run python bench/test_pave.py)        # one test file: run it from its folder; never put engine/cad on the path
 (cd web && npm ci && npm run lint && npm run typecheck && npm test)
 ```
