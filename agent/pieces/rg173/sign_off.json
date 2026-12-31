@@ -21,10 +21,12 @@
  "grams": 1.286,
  "findings": [],
  "remarks": [
-  "Setting the seven stones of the disc. As cast, the six inner beads lean 0.07 mm over the stones, the six outer ones 0.08 to 0.09 mm: no stone goes in before its seat is cut, and none may be forced. Cut a notch of about 0.1 mm into each bead, no deeper, with a bur of the stone's own size (1.15 mm), straight down to the ledge. Then lay the stone in and press the bead down.",
-  "After that cut a core of about 0.22 mm is left of each of the six inner beads and 0.35 mm of the six outer ones, at the height where they hold. The inner ones are slender: do not cut them twice, and push them down gently.",
-  "Order: the middle stone first; then the six outer stones, let in from the rim side; then push all twelve beads down on to the stones. The single stone comes last. Its bezel leaves it 0.01 mm of room: try the real stone before anything else, open the seat if it does not drop in, then rub the bezel over all round.",
+  "Setting the seven stones of the disc. As cast, the six inner beads lean 0.07 mm over the stones, the six outer ones 0.08 to 0.09 mm: no stone goes in before its seat is cut, and none may be forced. Cut each of the seven seats once, with a bur of the stone's own size (1.15 mm), no wider, straight down to the ledge: that leaves a notch of about 0.1 mm in each bead. Then lay the stone in and press the bead down.",
+  "After that cut a core of about 0.22 mm is left of each of the six inner beads and 0.35 mm of the six outer ones, at the height where they hold. The inner ones are slender: push them down gently.",
+  "Order: the middle stone first; then the six outer stones, let in from the rim side; then push all twelve beads down on to the stones. The single stone comes last. Its seat has only 0.005 mm of room round the girdle as drawn, before shrinkage: try the real stone before anything else, open the seat if it does not drop in, then rub the lip over all round.",
   "Then look at the six inner beads under a loupe: each must lie on its three stones, with no crack at its foot.",
+  "Polish the rim and the field by hand, no hard wheel over the rim: take at most 0.03 to 0.05 mm off. The lower left of the rim is the thinnest place (0.23 to 0.25 mm just under its crest): polish it lightly.",
+  "The wall of the small bezel round its light hole is 0.43 mm thick under the stone. It is meant: the bezel is as wide as in the photo, and the hole lets light in and lets the stone be cleaned.",
   "The band is 1.00 mm high and 0.72 mm wide beside the disc. The width is the photo's, and slimmer than usual for a ring worn daily: it can bend. Ask the caster for a yes to it, and tell the wearer to take the ring off for sport, housework and sleep.",
   "nicks not judged by measuring on: left (8%), right (12%), front (29%), back (49%), top (75%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
  ],
@@ -673,10 +675,12 @@
   "grams": 1.226,
   "findings": [],
   "remarks": [
-   "Setting the seven stones of the disc. As cast, the six inner beads lean 0.07 mm over the stones, the six outer ones 0.08 to 0.09 mm: no stone goes in before its seat is cut, and none may be forced. Cut a notch of about 0.1 mm into each bead, no deeper, with a bur of the stone's own size (1.15 mm), straight down to the ledge. Then lay the stone in and press the bead down.",
-   "After that cut a core of about 0.22 mm is left of each of the six inner beads and 0.35 mm of the six outer ones, at the height where they hold. The inner ones are slender: do not cut them twice, and push them down gently.",
-   "Order: the middle stone first; then the six outer stones, let in from the rim side; then push all twelve beads down on to the stones. The single stone comes last. Its bezel leaves it 0.01 mm of room: try the real stone before anything else, open the seat if it does not drop in, then rub the bezel over all round.",
+   "Setting the seven stones of the disc. As cast, the six inner beads lean 0.07 mm over the stones, the six outer ones 0.08 to 0.09 mm: no stone goes in before its seat is cut, and none may be forced. Cut each of the seven seats once, with a bur of the stone's own size (1.15 mm), no wider, straight down to the ledge: that leaves a notch of about 0.1 mm in each bead. Then lay the stone in and press the bead down.",
+   "After that cut a core of about 0.22 mm is left of each of the six inner beads and 0.35 mm of the six outer ones, at the height where they hold. The inner ones are slender: push them down gently.",
+   "Order: the middle stone first; then the six outer stones, let in from the rim side; then push all twelve beads down on to the stones. The single stone comes last. Its seat has only 0.005 mm of room round the girdle as drawn, before shrinkage: try the real stone before anything else, open the seat if it does not drop in, then rub the lip over all round.",
    "Then look at the six inner beads under a loupe: each must lie on its three stones, with no crack at its foot.",
+   "Polish the rim and the field by hand, no hard wheel over the rim: take at most 0.03 to 0.05 mm off. The lower left of the rim is the thinnest place (0.23 to 0.25 mm just under its crest): polish it lightly.",
+   "The wall of the small bezel round its light hole is 0.43 mm thick under the stone. It is meant: the bezel is as wide as in the photo, and the hole lets light in and lets the stone be cleaned.",
    "The band is 1.00 mm high and 0.72 mm wide beside the disc. The width is the photo's, and slimmer than usual for a ring worn daily: it can bend. Ask the caster for a yes to it, and tell the wearer to take the ring off for sport, housework and sleep.",
    "nicks not judged by measuring on: left (12%), right (5%), front (32%), back (49%), top (69%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
   ],
@@ -1363,10 +1367,10 @@
   "build": "4158acf5ee4a"
  },
  "stamp": {
-  "round": 26,
+  "round": 28,
   "first_signed": "2026-12-30T18:40:19+00:00",
-  "signed": "2026-12-31T17:15:32+00:00",
-  "minutes": 1355.2,
-  "sign_minutes": 6.0
+  "signed": "2026-12-31T18:01:21+00:00",
+  "minutes": 1401.0,
+  "sign_minutes": 4.1
  }
 }
