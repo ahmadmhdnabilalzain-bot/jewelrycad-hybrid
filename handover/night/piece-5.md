@@ -1,9 +1,12 @@
 # piece-5: met450957, met238030, N7 (r3 to r7 set aside)
 
 ## State
-- Nothing finished, nothing signed in this session. No piece's form was changed.
-- met450957: `build()` crashed since 6b5ec8c (`own_photo` stood inside a comment of the import line). Mended; it builds
-  31.72 g again, the recorded weight.
+- **met450957**: rebuilt and signed in both weights, 29.53 g and 28.99 g, nothing failing. Likeness NOT judged on this build.
+  Pictures and spec sheets in `agent/pieces/met450957/judge/`. Its photo needs its cloth cut away for the hole check (`cut_photo.py`).
+- **met238030**: being rebuilt, not signed. Quick checks pass in both weights, 24.82 g and 22.37 g. It has the engine's measured pin back now
+  (its own open hook held the pin with nothing). To do: the step where the beak's strap starts, a bare patch outside the right eye.
+- N7: not begun.
+- Engine, own commit b8bd372: gem `banded_agate`, plating `old_gold`.
 - rehearsal_r3 to r7: set aside by the lead. Their photos are nowhere (git, release file names); r3 is Cleveland Museum
   1920.251, host refused by the network; r4 to r7 have no source written down.
 

@@ -17,3 +17,8 @@
 9. Still differs: the original is worn and hand-uneven; the build is crisper, its caps and knobs smoother.
 10. Rounds 1 to 6 on the workshop card (agent/JUDGE.md): 0, 0, 1, 1, 0, 0 of 3, all on the build before this one. **This build is not
    judged yet.**
+
+**Signed**, both weights, on the lead's tip f829186: standard 29.53 g, light 28.99 g (0.54 g, 1.8 % less), 18k, 29.24 x 22.06 x 27.73 mm, one
+casting, no moving part. 9 of 10 printers (Form 3 refuses 0.15 mm details), 10 of 10 casting machines. Told, not refused: thin
+crests of the chasing from 0.21 mm (0.10 at one place in the light's reading), slits from 0.16 mm that may fill, 9 masses that need their own feeder (light 12).
+Pictures of the written STL in `judge/`: A photo and gold, B free sides, C matt; B_light the light version; the spec sheets.
