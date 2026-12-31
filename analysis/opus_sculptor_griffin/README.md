@@ -21,25 +21,25 @@ how deep the valley between the brows lies above the fan (its foot, the fan's bo
 The left eye is hollow where the right is domed: probably pushed in. Built: slit, bent corner, hollow eye. The inward fold is built softer than it is. Not built: cracks, hole, chip, the torn inner edge of the lower lip (built clean).
 
 ## Measured
-Outline miss of the finished clay, mm (both ways, from `outlines.json`). The clay was fitted to these outlines, so this is a fit, not an independent test.
+Outline miss, mm (both ways); the column "metal" is the 18k casting with all hand work, the others are clay (`outlines.json`). The clay was fitted to these outlines, so this is a fit, not an independent test.
 
-| view | median | 95 % | worst | judged state (`ae8d3e5`), 95 % | older clay (`eba9245`), 95 % |
-|---|---|---|---|---|---|
-| front | .09 | .25 | .36 (under the lower lip, picture left) | .24 | .18 |
-| right | .07 | .21 | .46 | .21 | .23 |
-| left | .07 | .29 | 1.14 (far end of the gap between the lips) | .29 | .27 |
-| back | .17 | .50 | .73 (chin) | .46 | .43 |
+| view | median | 95 % | worst | metal, 95 % (worst) | judged state (`ae8d3e5`), 95 % | older clay (`eba9245`), 95 % |
+|---|---|---|---|---|---|---|
+| front | .09 | .25 | .36 (under the lower lip, picture left) | .26 (.35) | .24 | .18 |
+| right | .07 | .21 | .46 | .26 (.75) | .21 | .23 |
+| left | .07 | .29 | 1.14 (far end of the gap between the lips) | .33 (.93) | .29 | .27 |
+| back | .17 | .50 | .73 (chin) | .46 (.70) | .46 | .43 |
 
 Where front and back photo disagree about one place (chin, tops of the ears: up to .5 mm), the front is followed: weights 3 front, 2 sides, 1 back. In one same measure that took the front's 95 % from .29 to .21 and the back's from .34 to .44.
 
 Ruff, how deep its outline is scalloped (`scallop.py`, each feather's crest over the valleys beside it, median, mm; one measure for photo and clay):
 
-| | gold | `ae8d3e5` | now | deepest: gold / now |
-|---|---|---|---|---|
-| front, picture left | .30 | .15 | .24 | .65 / .40 |
-| front, picture right | .42 | .23 | .32 | .45 / .48 |
-| back, picture left | .30 | .17 | .21 | .65 / .70 |
-| back, picture right | .42 | .08 | .17 | .73 / .74 |
+| | gold | `ae8d3e5` | clay | metal | deepest: gold / clay |
+|---|---|---|---|---|---|
+| front, picture left | .30 | .15 | .24 | .27 | .65 / .40 |
+| front, picture right | .42 | .23 | .32 | .34 | .45 / .48 |
+| back, picture left | .30 | .17 | .21 | .29 | .65 / .70 |
+| back, picture right | .42 | .08 | .17 | .33 | .73 / .74 |
 
 Cameras: marks left out of the fit one at a time miss by .09 mm (median), .45 (worst); two brow marks never used in it pass within .04 mm.
 The back camera is the weakest: its marks, left out one at a time, miss by .35 mm (median), 1.08 (worst). Turning it 1.8 degrees more brought its outline closer but not these marks (.35, 1.16), so it was not kept. The beak's tip, seen through the neck, stays about 1 mm off from behind: open.
