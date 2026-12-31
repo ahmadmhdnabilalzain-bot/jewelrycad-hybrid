@@ -58,8 +58,8 @@ def disc():
     return trace.Flat(0.0), stones, beads, 2.05 * np.stack([np.cos(q), np.sin(q)], 1), 'lip'
 
 
-def ribbon(line, sizes, chart, half: float):
-    stones = row(line, sizes)
+def ribbon(line, sizes, chart, half: float, gap: float = 0.05):
+    stones = row(line, sizes, gap)
     edge = shapely.LineString(line).buffer(half, 32)
     return chart, stones, seam_beads(stones, 0.45), np.array(edge.exterior.coords)[:-1], 'free'
 
@@ -81,7 +81,7 @@ def disc_21k():
 
 
 def straight_large():
-    return ribbon(np.array([(-4.0, 0.0), (4.0, 0.0)]), [1.6] * 5, trace.Flat(0.0), 1.2)
+    return ribbon(np.array([(-4.0, 0.0), (4.0, 0.0)]), [1.6] * 5, trace.Flat(0.0), 1.2, gap=0.1)
 
 
 CASES = {'disc': disc, 'disc_21k': disc_21k, 's_row': s_row, 'straight': straight, 'straight_large': straight_large}
@@ -150,14 +150,30 @@ def test_the_floor_is_sunk_the_rims_stand_and_every_bead_has_its_arm():
         for s, v, d in stones:
             q = np.linspace(0, 2 * np.pi, 72, endpoint=False)
             p = np.stack([s + (d / 2 + 0.03) * np.cos(q), v + (d / 2 + 0.03) * np.sin(q)], 1)
-            other = np.array([min(np.hypot(*(x - o[:2])) - o[2] / 2 for o in stones if np.hypot(*(o[:2] - (s, v))) > 1e-9) for x in p])
-            keep = np.array([min(np.hypot(*(x - np.array(b[:2]))) - b[2] / 2 for b in beads) > 0.2 for x in p]) & (other > 0)
-            web = other + 0.03 < 2 * scallop.WEB            # between two stones the metal is lowered on purpose, by 0.04 or less
+            keep = [min(np.hypot(*(x - np.array(b[:2]))) - b[2] / 2 for b in beads) > 0.2
+                    and min(np.hypot(*(x - o[:2])) - o[2] / 2 for o in stones) > 0.02 for x in p]
             if any(keep):
-                h = heights(chart, metal, p[keep]) - seats.girdle_height(float(d))
-                assert (h > -0.05).all(), (name, 'a web lies too low', h.min())
-                rim += [h[~web[keep]].min()] if (~web[keep]).any() else []
+                rim.append((heights(chart, metal, p[keep]) - seats.girdle_height(float(d))).min())
         assert min(rim) > -0.02, (name, 'a rim lies under its girdle', rim)
+
+
+def test_a_web_between_two_stones_lies_where_carve_says():
+    for name in CASES:
+        chart, stones, _, _, _ = CASES[name]()
+        metal, _, _ = built(name)
+        stones = np.asarray(stones, float)
+        least = min(seats.girdle_height(float(d)) for d in stones[:, 2])
+        seen = 0
+        for i, j in ((i, j) for i in range(len(stones)) for j in range(i)):
+            way = stones[j, :2] - stones[i, :2]
+            gap = np.hypot(*way) - (stones[i, 2] + stones[j, 2]) / 2
+            if gap > scallop.WEB:
+                continue
+            middle = stones[i, :2] + way / np.hypot(*way) * (stones[i, 2] + gap) / 2
+            under = least - heights(chart, metal, [middle])[0]
+            assert abs(under - (scallop.WEB - gap) / 2) < 0.006, (name, i, j, gap, under)
+            seen += 1
+        assert seen, name
 
 
 def test_the_beads_keep_a_core_when_the_seats_are_cut():

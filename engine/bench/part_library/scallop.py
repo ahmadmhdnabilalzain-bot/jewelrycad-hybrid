@@ -10,7 +10,10 @@ field's edge, the inner side of a lip (`edge='lip'`) or a ribbon's own outline (
 All heights are mm over the chart. The stones' girdles lie `seats.girdle_height` over it, as `seats.seat_only` puts them.
 
 Limits: an arm is at least as wide as the karat's smallest bead (`seats.bead_floor`), the metal under the sunk floor at
-least `seats.RULES['pave_plate']`. Tested with stones of 0.9 to 1.6 mm, in 18k and 21k. Nothing here stands in a stone's way: the well over each girdle is cut free.
+least `seats.RULES['pave_plate']`. Tested with stones of 0.9 to 1.6 mm, in 18k and 21k. Between two
+stones less than WEB (0.13 mm) apart the metal ends (WEB - gap) / 2 under the lowest girdle of the field: 0.015 at a gap of 0.10,
+0.04 at 0.05, at any stone size, because a thinner web would stand up as a blade that neither prints nor polishes. The stone
+does not rest there: its seat's cone and the beads at both ends of the web hold it. For a web within 0.02 leave 0.09. Nothing here stands in a stone's way: the well over each girdle is cut free.
 """
 from __future__ import annotations
 

@@ -137,6 +137,8 @@ BENCH = ('Cast only the two files named PART 1 OF 2 ring and PART 2 OF 2 flower,
          'confirmed them in writing.',
          'First set and tighten the 13 stones of the row: without the flower a 0.5 mm pusher reaches all 28 beads with '
          '0.29 mm or more to spare, in both weights. The two stones behind the legs (sixth and eighth from the left) go in leaning, with 0.1 mm to spare.',
+         'Before the dry fit run a 0.45 drill through each peg hole by hand, no deeper than drawn (about 0.45 mm): such small holes often '
+         'do not cast clean. At the outer side of the left and right petal keep the laser low, 0.27 to 0.30 mm of wall there.',
          'Then put the flower on, straight down, dry first. It goes on in one place only: the 0.40 mm pegs on the two legs slide into the '
          '0.45 mm blind holes under the upper petal, and the tongue on the end of the arm rises into the notch in the core. It is home when the '
          'shoulders of both legs lie against the petal. Do not force it, and do not cut the pegs.',

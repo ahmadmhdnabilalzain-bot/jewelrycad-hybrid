@@ -26,6 +26,7 @@
   "Before casting, look at the wax under a loupe along both sides of the row: the wall beside each small stone is 0.37 mm, and thins to 0.11 mm at its upper edge. A wall that is torn, bent or not filled there means a new wax.",
   "The beads of the row are 0.36 mm thick, under the 0.5 mm that some casting services ask: cast only when the caster has confirmed them in writing.",
   "First set and tighten the 13 stones of the row: without the flower a 0.5 mm pusher reaches all 28 beads with 0.29 mm or more to spare, in both weights. The two stones behind the legs (sixth and eighth from the left) go in leaning, with 0.1 mm to spare.",
+  "Before the dry fit run a 0.45 drill through each peg hole by hand, no deeper than drawn (about 0.45 mm): such small holes often do not cast clean. At the outer side of the left and right petal keep the laser low, 0.27 to 0.30 mm of wall there.",
   "Then put the flower on, straight down, dry first. It goes on in one place only: the 0.40 mm pegs on the two legs slide into the 0.45 mm blind holes under the upper petal, and the tongue on the end of the arm rises into the notch in the core. It is home when the shoulders of both legs lie against the petal. Do not force it, and do not cut the pegs.",
   "Weld by laser, no flame: the row is set. First three tacks, in this order: underneath where the arm meets the core, the outer side of the left leg, the outer side of the right leg. Look again that the flower sits level and home. Then close the seam at the arm, then go round each leg with a fillet 0.2 mm high and 0.2 mm wide, so that no sharp corner is left under the petal; where the petal ends sooner, up to its edge. Fill the seam at the arm and polish it away. The beam reaches the seams' outer lines only, not the pegs.",
   "The faces that meet measure about 1.8 mm2 together, pegs and tongue included. Only the shoulders of the legs touch (0.35 mm2); everywhere else a gap of 0.005 to 0.05 mm is left.",
@@ -1470,7 +1471,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "8cfe69b2fd68",
+ "rules": "87d8d56c3205",
  "weight": {
   "cast_g": 1.637,
   "stones_g": 0.018,
@@ -1514,6 +1515,7 @@
    "Before casting, look at the wax under a loupe along both sides of the row: the wall beside each small stone is 0.37 mm, and thins to 0.11 mm at its upper edge. A wall that is torn, bent or not filled there means a new wax.",
    "The beads of the row are 0.36 mm thick, under the 0.5 mm that some casting services ask: cast only when the caster has confirmed them in writing.",
    "First set and tighten the 13 stones of the row: without the flower a 0.5 mm pusher reaches all 28 beads with 0.29 mm or more to spare, in both weights. The two stones behind the legs (sixth and eighth from the left) go in leaning, with 0.1 mm to spare.",
+   "Before the dry fit run a 0.45 drill through each peg hole by hand, no deeper than drawn (about 0.45 mm): such small holes often do not cast clean. At the outer side of the left and right petal keep the laser low, 0.27 to 0.30 mm of wall there.",
    "Then put the flower on, straight down, dry first. It goes on in one place only: the 0.40 mm pegs on the two legs slide into the 0.45 mm blind holes under the upper petal, and the tongue on the end of the arm rises into the notch in the core. It is home when the shoulders of both legs lie against the petal. Do not force it, and do not cut the pegs.",
    "Weld by laser, no flame: the row is set. First three tacks, in this order: underneath where the arm meets the core, the outer side of the left leg, the outer side of the right leg. Look again that the flower sits level and home. Then close the seam at the arm, then go round each leg with a fillet 0.2 mm high and 0.2 mm wide, so that no sharp corner is left under the petal; where the petal ends sooner, up to its edge. Fill the seam at the arm and polish it away. The beam reaches the seams' outer lines only, not the pegs.",
    "The faces that meet measure about 1.8 mm2 together, pegs and tongue included. Only the shoulders of the legs touch (0.35 mm2); everywhere else a gap of 0.005 to 0.05 mm is left.",
@@ -2948,7 +2950,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "8cfe69b2fd68",
+  "rules": "87d8d56c3205",
   "weight": {
    "cast_g": 1.543,
    "stones_g": 0.018,
@@ -3021,8 +3023,8 @@
  "stamp": {
   "round": 10,
   "first_signed": "2026-12-30T17:53:33+00:00",
-  "signed": "2026-12-31T15:07:07+00:00",
-  "minutes": 1273.6,
-  "sign_minutes": 6.9
+  "signed": "2026-12-31T16:44:41+00:00",
+  "minutes": 1371.1,
+  "sign_minutes": 6.7
  }
 }
