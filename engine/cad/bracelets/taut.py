@@ -18,24 +18,34 @@ TOUCH_MM3 = 1e-6     # two solids that share this much have touched
 REACH_MM = 2.5       # no pair of a jewellery run draws apart further
 STEP_MM = 0.02
 SETTLED_MM = 0.05    # the ordered length is met this closely
+NEAR_MM = 0.3        # and never further off than this
 
 
 def ordered(build_at, target: float) -> Piece:
     """The bracelet that is `target` mm PULLED STRAIGHT with its clasp shut. build_at(closed) builds it `closed` mm long
-    as it lies; pulling adds every pair's play, so it is built that much shorter."""
-    more = 0.0
-    for _ in range(4):
+    as it lies; pulling adds every pair's play, so it is built that much shorter. size_mm is the pulled length;
+    piece.closed_mm (for the builder's own checks, not a field) the length it closes at."""
+    more, best = 0.0, None
+    for turn in range(5):
         piece = build_at(target - more)
         if (got := measure(piece)) is None:
             raise BraceletError(f"{piece.kind}: the run cannot be pulled straight: a pair does not hold, or the clasp does not")
         added = got[0] - piece.size_mm
-        if abs(added - more) <= SETTLED_MM:
-            piece.size_mm, piece.target_mm = piece.size_mm + more, target
-            piece.notes = [*piece.notes, f"{target:g} mm pulled straight with the clasp shut; built "
-                                         f"{target - more:.1f} mm long as it lies, {got[1]:.1f} mm play"]
-            return piece
-        more = added
-    raise BraceletError(f"bracelet: the pulled length does not settle on {target:g} mm")
+        off = abs(added - more)
+        if best is None or off < best[0]:
+            best = (off, piece, more, got[1])
+        if off <= SETTLED_MM:
+            break
+        more = added if turn < 2 else (more + added) / 2
+    # a chain of whole links can flip by one between two builds and never settle: between the two, the nearest stands
+    off, piece, more, play = best
+    if off > NEAR_MM:
+        raise BraceletError(f"{piece.kind}: the pulled length stays {off:.2f} mm off the {target:g} mm ordered")
+    piece.closed_mm = piece.size_mm
+    piece.size_mm, piece.target_mm = piece.size_mm + more, target
+    piece.notes = [*piece.notes, f"{target:g} mm pulled straight with the clasp shut; built {piece.closed_mm:.1f} mm "
+                                 f"long as it lies, {play:.1f} mm play"]
+    return piece
 
 
 def _pull(holder: m3d.Manifold, b: m3d.Manifold, way: float) -> float | None:
