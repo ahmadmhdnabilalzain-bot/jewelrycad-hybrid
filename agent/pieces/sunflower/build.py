@@ -33,6 +33,8 @@ RAIL_LONG, RAIL_WIDE = 0.58, 0.27  # half sizes of the inner rail
 # its gold from their undersides, over the finger
 LEAF_T, DOME_T, BUD_T = (0.36, 0.28), (0.42, 0.30), (0.38, 0.28)
 BUD_AT, BUD_AXIS = np.array([8.28, 0, 8.03]), np.array([np.sin(np.radians(50)), 0, np.cos(np.radians(50))])
+WALL = 0.20                        # the thinnest sheet, declared in the order: it closes the grooves between the shank's touching wires
+START = 51                         # degrees from the head where the lattice begins: the shoulder strips end at 54 to 60
 FACET = 0.060                      # widest facet across a wire or grain
 WIRE, RAIL = 0.13, 0.18            # radii. photo: 0.11 and 0.15; rule: filigree at least 0.25 mm thick (CONVENTIONS 4)
 ROPE = dict(rs=0.14, off=0.115, lead=0.80)          # photo: rope 0.47-0.50 across, a strand every 0.40
@@ -252,7 +254,8 @@ def side_wall(g: Gallery) -> list:
     run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(sec * [RAIL_LONG, RAIL_WIDE], axis=0), axis=1))]
     p, q = (np.interp(np.linspace(0, run[-1], 110, endpoint=False), run, v) for v in sec.T)         # a flat wire with round edges
     k = under_head(I)[:, None]
-    mid, half, thin = I + .16 * k * long, (RAIL + k * (RAIL_LONG - RAIL))[:, None], (RAIL + k * (RAIL_WIDE - RAIL))[:, None]
+    wide_ = RAIL_WIDE + .10 * np.exp(-((np.abs(deg(I)) - 38) / 5) ** 2)[:, None]        # rule: 0.8 deep; there the rail alone carries the band
+    mid, half, thin = I + .16 * k * long, (RAIL + k * (RAIL_LONG - RAIL))[:, None], (RAIL + k * (wide_ - RAIL))[:, None]
     parts.append(skin(mid[:, None] + half * p[:, None] * long[:, None] + thin * q[:, None] * wide[:, None], True))
     return parts + rope(rope_line(g, g.loop(lambda u: u, 900)), closed=True, **ROPE)
 
@@ -292,9 +295,9 @@ def shank(strip) -> list:
     w, r = shank_half_width(t) - 0.25, shank_rail(t) + 0.05   # between the wires' middles, so that no groove runs down to nothing
     J = np.linspace(-1, 1, 5)
     top = np.stack([r[:, None] * np.sin(t)[:, None] + 0 * J, w[:, None] * J, r[:, None] * np.cos(t)[:, None] + 0 * J], -1)
-    parts.append(plate(top, -0.20 * np.stack([np.sin(t), 0 * t, np.cos(t)], 1)[:, None]))
+    parts.append(plate(top, -WALL * np.stack([np.sin(t), 0 * t, np.cos(t)], 1)[:, None]))
     # inside: a flat band along each rim, flat wires between, a cross bar at every oval's edge
-    t = np.linspace(np.radians(60), 2 * np.pi - np.radians(60), 220)
+    t = np.linspace(np.radians(START), 2 * np.pi - np.radians(START), 236)
     rad = np.stack([np.sin(t), 0 * t, np.cos(t)], 1)
 
     def back(x):
@@ -307,7 +310,7 @@ def shank(strip) -> list:
     w = shank_half_width(t)
     lie = .34 + back(t)
     for sg in (1, -1):
-        parts.append(flat(sg * (w + .16), sg * (w - .34), .27 + 0 * t))     # low on the rail's side: it meets the rail squarely, no graze
+        parts.append(flat(sg * (w + .16), sg * (w - .34), .27 + 0 * t, np.abs(t - np.pi) < np.radians(120)))     # low on the rail's side: it meets the rail squarely, no graze
     far = np.abs(t - np.pi) < np.radians(52)              # the narrow bottom holds three wires with gaps, the sides five
     line = lambda f: np.sign(f) * np.minimum(.5 * (w - .28), w - .98) if abs(abs(f) - 2 / 3) < .01 else f * (w - .5)     # two of them under the valley between a wire and a row of grains, .15 clear of the wall at the narrow bottom
     for f in np.linspace(-1, 1, 7)[1:-1]:
@@ -316,7 +319,7 @@ def shank(strip) -> list:
             parts.append(flat(y - .12, y + .12, lie))
         else:
             parts += [flat(y - .12, y + .12, lie, s) for s in (np.nonzero(~far & (t < np.pi))[0], np.nonzero(~far & (t > np.pi))[0])]
-    for x in np.r_[np.radians(60), np.arange(66, 300, 6) * np.pi / 180, np.radians(300)]:
+    for x in np.r_[START + .7, np.arange(60, 306, 6), 359.3 - START] * np.pi / 180:
         w1, e = shank_half_width(x) - .3, np.array([np.cos(x), 0, -np.sin(x)])
         c = np.array([np.sin(x), 0, np.cos(x)])
         top = np.array([[c * (RB + .36 + back(x)) + e * d * .12 + [0, y, 0] for d in (-1, 1)] for y in (-w1, w1)])
@@ -623,7 +626,7 @@ def build(photo, light: bool = False) -> Piece:
         raise ValueError(f'sunflower build: {loose} loose pieces')
     pose = np.eye(4)
     pose[:3, 3] = SHIFT
-    order = checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=BORE, design='sunflower')
+    order = checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=BORE, design='sunflower', wall_mm=WALL)
     return Piece(seats.manifold_to_trimesh(man), [], order, CAMERA, [], poses=(pose,))
 
 def main(photo: str, out: str) -> int:
@@ -635,7 +638,7 @@ def main(photo: str, out: str) -> int:
     metal = seats.manifold_to_trimesh(man)
     over = look.outline(photo, CAMERA, metal.copy().apply_translation(SHIFT))
     over['image'].save(out / 'outline.png')
-    rep = checklist.sign_off(metal, [], checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=BORE, design='sunflower'), out)
+    rep = checklist.sign_off(metal, [], checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=BORE, design='sunflower', wall_mm=WALL), out)
     print('outline', over['overlap'], '| castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'], rep['grams'])
     views = look.render(metal.copy().apply_translation(SHIFT), [], CAMERA, out / 'views', 'yellow', size=1400, samples=48)
     look.sheet(photo, views, 1600).save(out / 'sheet.jpg', quality=50)

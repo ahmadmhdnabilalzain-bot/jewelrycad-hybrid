@@ -8,5 +8,5 @@
 6. Changed for printing: grains sink in by a quarter of their size, tops where the photo has them; grains that only touch leave a crevice of 0.02 mm.
 7. Two weights: the light one is thinner under the seed head, the buds and the leaves, over the finger. It saves 1.3 %: nearly everything else on this ring is seen, or at its floor.
 8. Still differs, worst first: inside the bottom the rims are wider and the lattice coarser than in the photo; the ovals near the lower right turn are smaller; the scroll by the shank is tighter and half hidden; the crown leaves zigzag a little more.
-9. The casting check may still say RISKY: walls of 0.3 to 0.45 mm under a casting service's 0.5; the designers' own gauges allow them.
+9. The order declares a wall of 0.20: the sheet that closes the grooves between the shank's touching wires. The casting check still says RISKY: walls of 0.3 to 0.45 mm under a casting service's 0.5; the designers' own gauges allow them.
 10. Not judged by anyone but the builder. Rebuild with `build.py photo_cutout.png out/`; STL and 3DM stay out of git.
