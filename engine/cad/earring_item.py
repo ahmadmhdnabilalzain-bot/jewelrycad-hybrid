@@ -71,6 +71,6 @@ def seated(metal: m3d.Manifold, stones: list[dict], name: str, karat: int, group
     """`metal` with a real seat and shared beads for each stone dict (cad.plan.seat_stones)."""
     if not stones:
         return Item(name, one_body(metal, name))
-    cutters, beads, placed = CP.seat_stones(stones, name, karat)
+    cutters, beads, placed = CP.seat_stones(stones, name, karat, open_face=True)
     asm = Assembly([Part(name, "setting", metal, stones=placed, cutters=cutters, retainers=beads)])
     return Item(name, one_body(CP.union(asm), name), [(s, group) for s in placed])

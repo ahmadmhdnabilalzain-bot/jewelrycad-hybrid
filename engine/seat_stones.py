@@ -1180,6 +1180,46 @@ BEAD_REACH = 0.3  # mm past a stone's width: the bead between a stone's girdle a
 FILL_REACH_MM = 0.3  # ENGINEERING: a detected seat this close to a fill's skin, or inside it, is that fill's cell
 
 
+# The seats the build cut are written on its metal (seats.read_seats). Where that record is there it is asked first: it
+# does not depend on reading the picture's geometry, so no seat of it can be taken for a bead gap, a neighbour's seat or
+# a window. The reading of the mesh stays for seats nobody recorded (designer files, uploads).
+BACK_COS_HOLE = -0.9  # a read "seat" faces the opposite way to the stone whose light hole it may be the far end of
+
+
+def _declared(mesh: trimesh.Trimesh, stones: list[Stone]) -> tuple[list[Seat], list[Stone]]:
+    """(recorded seats cut in the metal with no stone, the stones that sit in a recorded seat)."""
+    record = mesh.metadata.get("seats") or ()
+    if not record:
+        return [], []
+    from bench import gem_fit  # imports much of the engine; a mesh without a record needs none of it
+
+    bare: list[Seat] = []
+    for spec, pose in gem_fit.bare_seats(mesh, stones, record, pictures=True):
+        _, _, L, W, _ = spec
+        at = gem_fit.seat_middle(spec, pose)
+        if all(np.linalg.norm(at - s.position) >= 0.5 * W for s in bare):  # one seat may be recorded more than once
+            bare.append(Seat("cut", at, pose[:, 2], W, L if L > W else None, pose[:, 0], info={"source": "record"}))
+    middles = [(gem_fit.seat_middle(spec, pose), spec[3]) for spec, pose in record]
+    seated = [s for s in stones if any(np.linalg.norm(at - s.position) < 0.5 * w for at, w in middles)]
+    return bare, seated
+
+
+def _far_end(seat: Seat, seated: list[Stone], mesh: trimesh.Trimesh) -> bool:
+    """True for the open far end of the light hole under a stone that sits in its recorded seat: seen from behind a
+    hollow piece it reads as a seat (a dome paved by bench.pave: 14 of them behind 19 stones). It faces the other way,
+    is narrower than the stone, and the stone's axis reaches it through no metal."""
+    for s in seated:
+        axis = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
+        q = seat.position - np.asarray(s.position, float)
+        deep = -float(q @ axis)
+        wide = min(s.dims)
+        if float(seat.normal @ axis) / np.linalg.norm(seat.normal) < BACK_COS_HOLE and deep > 0 and seat.d < wide \
+                and np.linalg.norm(q + deep * axis) < 0.5 * wide \
+                and rays.first_hit(mesh, np.asarray(s.position, float)[None], -axis[None])[0][0] > deep:
+            return True
+    return False
+
+
 def in_a_link(mesh: trimesh.Trimesh, seats: list[Seat]) -> list[bool]:
     """Which of these seats are the opening of a loose link: a body of its own, one closed loop, with another body running
     through it and clear of it (a chain's links, a jump ring in its eye). No stone sits there. A cup that the shank runs into
@@ -1231,54 +1271,31 @@ LINK_NEAR_MM = 0.15          # a seat is read at its rim, a little over the link
 LINK_TOUCH_MM3 = 1e-4        # links that hang in each other may touch; a soldered joint overlaps by far more
 
 
-# The seats the build cut are written on its metal (seats.read_seats). Where that record is there it is asked first: it
-# does not depend on reading the picture's geometry, so no seat of it can be taken for a bead gap, a neighbour's seat or
-# a window. The reading of the mesh stays for seats nobody recorded (designer files, uploads).
-BACK_COS_HOLE = -0.9  # a read "seat" faces the opposite way to the stone whose light hole it may be the far end of
-
-
-def _declared(mesh: trimesh.Trimesh, stones: list[Stone]) -> tuple[list[Seat], list[Stone]]:
-    """(recorded seats cut in the metal with no stone, the stones that sit in a recorded seat)."""
+def _unwatched(mesh: trimesh.Trimesh, stones: list[Stone]) -> list[int]:
+    """The stones that sit in no recorded seat of a mesh that records others: part of its record was lost (a union of
+    parts through a plain trimesh drops it), so a seat of that part left empty would not be asked for."""
     record = mesh.metadata.get("seats") or ()
     if not record:
-        return [], []
-    from bench import gem_fit  # imports much of the engine; a mesh without a record needs none of it
-
-    bare: list[Seat] = []
-    for spec, pose in gem_fit.bare_seats(mesh, stones, record):
-        _, _, L, W, _ = spec
-        at = gem_fit.seat_middle(spec, pose)
-        if all(np.linalg.norm(at - s.position) >= 0.5 * W for s in bare):  # one seat may be recorded more than once
-            bare.append(Seat("cut", at, pose[:, 2], W, L if L > W else None, pose[:, 0], info={"source": "record"}))
-    middles = [(gem_fit.seat_middle(spec, pose), spec[3]) for spec, pose in record]
-    seated = [s for s in stones if any(np.linalg.norm(at - s.position) < 0.5 * w for at, w in middles)]
-    return bare, seated
-
-
-def _far_end(seat: Seat, seated: list[Stone], mesh: trimesh.Trimesh) -> bool:
-    """True for the open far end of the light hole under a stone that sits in its recorded seat: seen from behind a
-    hollow piece it reads as a seat (a dome paved by bench.pave: 14 of them behind 19 stones). It faces the other way,
-    is narrower than the stone, and the stone's axis reaches it through no metal."""
-    for s in seated:
-        axis = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
-        q = seat.position - np.asarray(s.position, float)
-        deep = -float(q @ axis)
-        wide = min(s.dims)
-        if float(seat.normal @ axis) / np.linalg.norm(seat.normal) < BACK_COS_HOLE and deep > 0 and seat.d < wide \
-                and np.linalg.norm(q + deep * axis) < 0.5 * wide \
-                and rays.first_hit(mesh, np.asarray(s.position, float)[None], -axis[None])[0][0] > deep:
-            return True
-    return False
+        return []
+    from bench import gem_fit
+    seen = {k for spec, pose in record for _, k in gem_fit._near(stones, spec, pose)}
+    return [k for k in range(len(stones)) if k not in seen]
 
 
 def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str = "diamond",
-         detect: bool = True, seats: list[Seat] | None = None, invent: bool = True, fills=()) -> tuple[list[Stone], dict]:
+         detect: bool = True, seats: list[Seat] | None = None, invent: bool = True, fills=(),
+         photo_stones: int | None = None) -> tuple[list[Stone], dict]:
     """The stones to render: the given placements, or (none given) one detected stone per seat. The report counts
     seats found vs stones placed; `empty_seats` > 0 means a seat would render as a bare pit (not catalogue).
     invent=False (a job's own render, #285): never a stone the job did not seat; a detected seat without a
     placement stays empty and fails the render gate (W2: raw Tripo metal got red stones in its pits). fills: the solids
-    laid into the metal after casting (enamel, onyx): a cell that holds one is no seat, however like one it looks."""
+    laid into the metal after casting (enamel, onyx): a cell that holds one is no seat, however like one it looks.
+    photo_stones: how many stones the order's photo shows; fewer handed over is a fault. `faults` in the report are
+    reasons to refuse that name no seat (also: a seat record that covers only part of the piece)."""
     stones = list(stones or [])
+    faults = []
+    if photo_stones is not None and len(stones) < photo_stones:
+        faults.append(f"{len(stones)} stones handed over where the photo shows {photo_stones}")
     if seats is None:
         seats = detect_seats(mesh) if detect else []
     if len(fills):
@@ -1301,7 +1318,12 @@ def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str
         links = in_a_link(mesh, [seats[i] for i in empty])     # a bought chain's
         openings += [i for i, link in zip(empty, links) if link]
         empty = [i for i, link in zip(empty, links) if not link]
+    if source == "placements" and (lost := _unwatched(mesh, stones)):
+        faults.append(f"the mesh's seat record is only partial: stones {', '.join(map(str, lost))} sit in no recorded "
+                      "seat, so an empty seat of that part may go unnoticed")
     bare, seated = _declared(mesh, stones)
+    openings = [i for i in openings     # a recorded seat is no opening, whatever the search by shape made of it
+                if all(np.linalg.norm(s.position - seats[i].position) >= 0.5 * max(s.d, seats[i].d) for s in bare)]
     unread = [s for s in bare if all(np.linalg.norm(s.position - seats[i].position) >= 0.5 * max(s.d, seats[i].d)
                                      for i in empty)]
     empty = [i for i in empty if not _far_end(seats[i], seated, mesh)]
@@ -1310,5 +1332,5 @@ def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str
            "seats_covered": len(covered), "empty_seats": len(missing), "openings": len(openings),
            "empty": [s.to_json() for s in missing][:50],
            "kinds": {k: sum(s.kind == k for s in seats) for k in ("cut", "claw")},
-           "sizes_mm": sorted({round(s.d, 2) for s in seats})[:40]}
+           "sizes_mm": sorted({round(s.d, 2) for s in seats})[:40], "faults": faults}
     return stones, rep
