@@ -30,6 +30,16 @@ delivery.
 ## Not done and weak
 
 - The words added for the judges about declared parts are not calibrated.
+- The test pictures are plain renders of simple shapes, not photos. Round 2 (48 renders, `key2.md`) has not been read yet.
+- Round 2 plants no "post without a nut" or "screw half on": both are normal states in a real photo (the back is sold
+  apart or not done up), so they are not faults.
+
+## Seen while building the proof (not from this branch's changes)
+
+- The engine's own hinged bangle, `K.build(K.Design('bangle_hinged', K.Order(inner_mm=58.0)))` at its default 7 mm
+  width, fails its own sign-off: print detail, turn p95 6.86 degrees against a bar of 5 at (-31.9, -2.3, -1.7) mm, the
+  hinge end. At 9 mm it fails at the clasp end (6.71). So a hinge fault (a bangle with no pin) cannot yet be mended to
+  a signed file. No limit was changed.
 
 ## Open: our own judgement, not measured
 
