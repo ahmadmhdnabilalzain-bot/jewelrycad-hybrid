@@ -25,7 +25,7 @@
  "findings": [],
  "remarks": [
   "The two smallest slits of the openwork are 0.2 mm wide on the photo; casting cannot keep that open. They are clean slots 0.3 mm deep and do not go through.",
-  "For the caster: the band is 0.90 mm thick, 0.80 mm wide at the head and 1.43 mm at the back, as slim as on the photo. Our own floor for a ring worn every day is 1.0 mm thick; at this gauge it can bend in hard wear.",
+  "For the caster: the band is 0.90 mm thick, 0.80 mm wide at the head (about 0.6 on the photo) and 1.43 mm at the back. The thickness follows the photo. Our own floor for a ring worn every day is 1.0 mm thick; at this gauge it can bend in hard wear.",
   "nicks not judged by measuring on: left (55%), right (56%), front (100%), back (100%), bottom (53%), top (91%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
  ],
  "faces": 940564,
@@ -686,7 +686,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "72202751e6f9",
+ "rules": "aea3c1979f57",
  "weight": {
   "cast_g": 1.513,
   "stones_g": 0.035,
@@ -729,7 +729,7 @@
   "findings": [],
   "remarks": [
    "The two smallest slits of the openwork are 0.2 mm wide on the photo; casting cannot keep that open. They are clean slots 0.3 mm deep and do not go through.",
-   "For the caster: the band is 0.90 mm thick, 0.80 mm wide at the head and 1.43 mm at the back, as slim as on the photo. Our own floor for a ring worn every day is 1.0 mm thick; at this gauge it can bend in hard wear.",
+   "For the caster: the band is 0.90 mm thick, 0.80 mm wide at the head (about 0.6 on the photo) and 1.43 mm at the back. The thickness follows the photo. Our own floor for a ring worn every day is 1.0 mm thick; at this gauge it can bend in hard wear.",
    "This lighter ring saves 0.02 g of gold, 1.0 percent. It is taken out under the seven stones, where the stones hide it.",
    "nicks not judged by measuring on: left (55%), right (56%), front (100%), back (100%), bottom (53%), top (93%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
   ],
@@ -1364,7 +1364,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "72202751e6f9",
+  "rules": "aea3c1979f57",
   "weight": {
    "cast_g": 1.498,
    "stones_g": 0.035,
@@ -1381,7 +1381,9 @@
   },
   "lightening": {
    "strategy": "built lighter",
-   "saved_pct": 1.0
+   "saved_pct": 1.0,
+   "saved_g": 0.02,
+   "says": "the light version saves 0.02 g of gold (1.0 %)"
   }
  },
  "hand_verdict": {
@@ -1398,8 +1400,8 @@
  "stamp": {
   "round": 16,
   "first_signed": "2026-12-23T18:00:26+00:00",
-  "signed": "2026-12-31T07:44:38+00:00",
-  "minutes": 10904.2,
-  "sign_minutes": 12.6
+  "signed": "2026-12-31T08:27:59+00:00",
+  "minutes": 10947.5,
+  "sign_minutes": 15.4
  }
 }
