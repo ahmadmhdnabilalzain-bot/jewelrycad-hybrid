@@ -55,6 +55,5 @@ on a refusal. Closures: handed to their session as `closure-from-checks.patch`. 
 ## Claws: `bench/claw_size.py` in `sign_off`, remarks only (`test_claw_size`); refuses nothing until the lead has read the second table
 Per claw on the written file: shaft (clear of the stone, under the tip; 0.45 CD-033, 0.50 CD-034) and what the notch leaves (0.60, SPB-002). A claw first
 showing over a high rim is read at its widest; a claw-set stone with under two claws read is said. glbr0031 at 535b58aa: shaft 0.41, 112 of 124.
-## Wax floors: open. Patches, not totals; walls only with faces within 20 deg, on casting's dense wall reading (c1e8488b, not merged yet)
 ## rg173 0.17 mm "inside a stone": mended. The metal is real (0.15 wall between seats); the printed place was the middle of a ring-shaped patch
-## Open: rg193 paper skin round claw domes passes feather and thin_walls; 20 of item 5 (nicks); piece-3's others (1, 21, 24, 28, 31, 33); `bench/machines.py` names places by the same average
+## Open: wax floor patches (walls within 20 deg, on casting's c1e8488b, not merged yet); rg193 paper skin round claw domes passes feather and thin_walls; 20 of item 5 (nicks); piece-3's others (1, 21, 24, 28, 31, 33); `bench/machines.py` names places by the same average
