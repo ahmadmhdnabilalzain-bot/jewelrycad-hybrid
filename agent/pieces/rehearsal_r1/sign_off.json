@@ -2,14 +2,14 @@
  "castable": true,
  "failing": [],
  "notes": [
-  "machines: 6 of 10 printers and 10 of 10 casting machines accept this piece. Most refuse for one reason (4 of the 4 that refuse): detail 0.09 mm at [15.46, -0.98, 11.57], too fine for them.",
+  "machines: 5 of 10 printers and 10 of 10 casting machines accept this piece. Most refuse for one reason (5 of the 5 that refuse): detail 0.09 mm at [15.32, 1.19, 11.54], too fine for them.",
   "casting: thickness: no finger hole along a world axis: the shank was not graded",
-  "casting: flow: 21 masses need their own feeder (0 severe); 1771 abrupt thick-to-thin steps; hot-spot feeders 13 to 14 over 4 grid poses; the worst counts",
+  "casting: flow: 21 masses need their own feeder (0 severe); 1615 abrupt thick-to-thin steps; hot-spot feeders 15 to 16 over 4 grid poses; the worst counts",
   "holes through the outside: checked from 0.22 mm where the photo looks through them, nowhere else",
-  "RISKY: 2 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.41 mm: the designer gauges allow it, the factory may refuse it",
-  "RISKY: 2 bars, thinnest first: 0.41 mm at [14.42, -2.07, 11.2], 0.46 mm at [10.42, -0.31, 18.98]"
+  "RISKY: 1 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.44 mm: the designer gauges allow it, the factory may refuse it",
+  "RISKY: 1 bar, thinnest first: 0.44 mm at [10.42, -0.01, 18.98]"
  ],
- "grams": 89.459,
+ "grams": 89.467,
  "findings": [
   "pivot pin left",
   "pivot pin right"
@@ -43,43 +43,43 @@
  "machines": {
   "measures": {
    "wall": {
-    "mm": 1.843,
+    "mm": 2.426,
     "at": [
-     -4.62,
-     6.63,
-     18.49
+     11.9,
+     0.03,
+     18.05
     ]
    },
    "wire": {
-    "mm": 1.068,
+    "mm": 1.074,
     "at": [
-     7.89,
-     -6.29,
-     18.98
+     9.73,
+     -6.62,
+     18.68
     ]
    },
    "gap": {
-    "mm": 0.372,
+    "mm": 0.349,
     "at": [
-     -10.89,
-     -6.55,
-     12.95
+     -9.57,
+     5.6,
+     18.92
     ]
    },
    "detail": {
-    "mm": 0.093,
+    "mm": 0.09,
     "at": [
-     15.46,
-     -0.98,
-     11.57
+     15.32,
+     1.19,
+     11.54
     ]
    },
    "spot": {
-    "mm": 1.004,
+    "mm": 0.864,
     "at": [
-     6.3,
-     -6.3,
-     18.98
+     14.03,
+     1.93,
+     10.48
     ]
    },
    "size_mm": [
@@ -135,8 +135,8 @@
    "asiga_pro4k": {
     "answer": "no",
     "why": [
-     "detail 0.09 mm at [15.46, -0.98, 11.57] is under 0.13 mm (2 x the 65 µm pixel)",
-     "V cut 0.12 mm wide at half its depth (0.22 mm at the surface, 94 degrees open) at [0.76, -1.51, 18.61] is under 0.13 mm (2 x the 65 µm pixel)"
+     "detail 0.09 mm at [15.32, 1.19, 11.54] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+     "V cut 0.12 mm wide at half its depth (0.22 mm at the surface, 94 degrees open) at [0.76, -1.51, 18.61] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
     ],
     "risks": [],
     "unknown": [
@@ -144,8 +144,10 @@
     ]
    },
    "formlabs_form4": {
-    "answer": "yes",
-    "why": [],
+    "answer": "no",
+    "why": [
+     "detail 0.09 mm at [15.32, 1.19, 11.54] is under 0.1 mm (2 x the 50 \u00b5m pixel)"
+    ],
     "risks": [],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -154,8 +156,8 @@
    "formlabs_form3": {
     "answer": "no",
     "why": [
-     "detail 0.09 mm at [15.46, -0.98, 11.57] is under 0.17 mm (2 x the 85 µm pixel)",
-     "V cut 0.12 mm wide at half its depth (0.22 mm at the surface, 94 degrees open) at [0.76, -1.51, 18.61] is under 0.17 mm (2 x the 85 µm pixel)"
+     "detail 0.09 mm at [15.32, 1.19, 11.54] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+     "V cut 0.12 mm wide at half its depth (0.22 mm at the surface, 94 degrees open) at [0.76, -1.51, 18.61] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
     ],
     "risks": [],
     "unknown": [
@@ -198,7 +200,7 @@
    "asiga_max2_62": {
     "answer": "no",
     "why": [
-     "detail 0.09 mm at [15.46, -0.98, 11.57] is under 0.124 mm (2 x the 62 µm pixel)"
+     "detail 0.09 mm at [15.32, 1.19, 11.54] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
     ],
     "risks": [],
     "unknown": [
@@ -208,8 +210,8 @@
    "b9_core_xl": {
     "answer": "no",
     "why": [
-     "detail 0.09 mm at [15.46, -0.98, 11.57] is under 0.13 mm (2 x the 65 µm pixel)",
-     "V cut 0.12 mm wide at half its depth (0.22 mm at the surface, 94 degrees open) at [0.76, -1.51, 18.61] is under 0.13 mm (2 x the 65 µm pixel)"
+     "detail 0.09 mm at [15.32, 1.19, 11.54] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+     "V cut 0.12 mm wide at half its depth (0.22 mm at the surface, 94 degrees open) at [0.76, -1.51, 18.61] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
     ],
     "risks": [],
     "unknown": [
@@ -348,30 +350,23 @@
  },
  "setter": [],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "755c0e2bed8e",
+ "rules": "69be692203d4",
  "weight": {
-  "cast_g": 89.459,
+  "cast_g": 89.467,
   "stones_g": 0.0,
-  "total_g": 89.459,
-  "polished_g": 87.446,
+  "total_g": 89.467,
+  "polished_g": 87.454,
   "polished_g_range": [
-   86.775,
-   88.117
+   86.783,
+   88.125
   ],
   "melt_g": [
-   178.918,
-   196.81
+   178.934,
+   196.827
   ]
  },
- "shape": "aa661761f36418a4",
+ "shape": "39fccef0d1ddbed1",
  "lightweight_reason": "the lighter metal (built lighter) fails the sign-off: hollow.drain: 429 mm3 (limit 0 mm3; casting_rules.csv cast.hollow.escape) at (-0.92, -0.00, -10.74): a hollow with no 2 mm way out: resin and investment stay in it",
- "stamp": {
-  "round": 1,
-  "first_signed": "2026-12-31T04:15:12+00:00",
-  "signed": "2026-12-31T04:39:04+00:00",
-  "minutes": 23.9,
-  "sign_minutes": 13.0
- },
  "judged_before": {
   "card": "agent/JUDGE.md",
   "date": "2026-12-22",
@@ -407,5 +402,12 @@
    "finer, less regular scale texture"
   ],
   "build": "387dac311c9f"
+ },
+ "stamp": {
+  "round": 2,
+  "first_signed": "2026-12-31T04:15:12+00:00",
+  "signed": "2026-12-31T05:44:21+00:00",
+  "minutes": 89.2,
+  "sign_minutes": 20.1
  }
 }

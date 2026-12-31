@@ -45,8 +45,8 @@ Two castings and two pins, all in `build.py` (one builder, `light=True` for the 
 
 | | before | now |
 |---|---|---|
-| standard, 18k cast | 92.40 g | 89.46 g, **signed** |
-| light, 18k cast | 44.61 g | 45.94 g, built, not signed |
+| standard, 18k cast | 92.40 g | 89.47 g, **signed** |
+| light, 18k cast | 44.61 g | 45.87 g, built, not signed |
 | size | 38.33 x 13.40 x 36.56 mm | 36.58 x 13.25 x 37.26 mm |
 
 - Finger size 18.14 mm. Outline against the photo's: overlap 0.94 (the rest: shadowed inner edges, museum clips, 2 to 4 px at the box).
@@ -78,8 +78,9 @@ The rounds are in `log.md` and in git.
 
 ## What the sign-off says of the standard weight
 
-- 6 of 10 printers and 10 of 10 casting machines accept it. The four that refuse: a detail of 0.09 mm where the right wrap meets its knob.
+- 5 of 10 printers and 10 of 10 casting machines accept it. The five that refuse: a detail of 0.09 mm where the right wrap meets its knob.
 - Flow: 21 masses want their own feeder, none severe. The shank's thickness is not graded (no finger hole along a world axis).
-- Two places under 0.5 mm: 0.41 mm (top of the right wrap), 0.46 mm (gold between cartouche and border on the right, as in the photo).
+- One place under 0.5 mm: 0.44 mm (gold between cartouche and border on the right, as in the photo).
+- The pin sockets in the bezel are 2.4 mm deep, 1.85 times their width.
 - Finishing: both castings are polished apart, before the pins; the hollow is not polished.
 - Nothing has been cast.
