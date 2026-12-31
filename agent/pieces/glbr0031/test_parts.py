@@ -112,13 +112,19 @@ def test_the_safety_snaps_shut_and_its_strap_stays_elastic():
     way = np.arange(0.0, 15.1, 0.5)
     rigid = max((hinged(m, strap, d) ^ box).volume() for d in way)
     assert rigid > 1e-3, 'nothing holds the safety shut'
-    gives = lambda dy: max((hinged(m, strap, d).translate([0, -dy, 0]) ^ box).volume() for d in way if d > 0.4)
-    low, high = 0.0, 0.3
+    hook = strap.trim_by_plane((0, -1, 0), 0.0)                                    # what springs: the hinge stays where it is
+    gives = lambda dy: max((hinged(m, hook, d).translate([0, -dy, 0]) ^ box).volume() for d in way if d > 0.4)
+    low, high = 0.0, 0.6
     while high - low > 0.004:
         mid = (low + high) / 2
         low, high = (low, mid) if gives(mid) < 1e-4 else (mid, high)
-    print(f'  the hook gives {high:.3f} mm at {100 * m.safety_strain() * high / m.SNAP:.3f} % strain; thumb travel of the spring {100 * m.spring_strain():.3f} %')
-    assert 0.04 < high and m.safety_strain() * high / m.SNAP <= 0.0025
+    strain, force = m.catch_spring()
+    print(f'  the nib bites {high:.3f} mm as cast; filed to {m.BITE} mm the hook gives way at {100 * strain:.3f} % strain and {force:.1f} N; '
+          f'the thumb travel of the spring {100 * m.spring_strain():.3f} %')
+    assert low >= m.BITE + 0.1 - 0.01, 'polishing takes 0.1 mm: the bite left is too small'
+    assert strain <= 0.0025
+    worn = lambda d: (hinged(m, hook, d).translate([0, -(m.SNAP - m.BITE) - (m.PIN_HOLE - m.PIN_D), 0]) ^ box).volume()
+    assert max(worn(d) for d in way) > 1e-3, 'filed to fit and with the play of its pin, the catch lets go by itself'
 
 
 def test_the_line_bends_to_the_wrist_and_rolls_up_further():

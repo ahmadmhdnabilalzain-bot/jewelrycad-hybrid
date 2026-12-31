@@ -117,31 +117,41 @@ KNUCKLES = ((-6.26, STRAP_S[0] - HINGE), (STRAP_S[1] + HINGE, -0.40))
 PIN_D, PIN_HOLE, KNUCKLE_R = 0.8, 0.84, 0.95    # a 0.8 mm pin, close in its bore: play there would let the catch go
 HEAD_ROOM = 0.50                                # its flush head
 AXIS = (4.55 * K, BACK + 0.1)            # (y, r) of the safety's hinge
-PLATE = 0.58                             # thickness of the safety strap: it is the spring of its own catch
-NIB_UP, NIB_R, NIB_HALF = 1.95, 0.30, 0.75       # the nib on its hook: height over the hinge's level, radius, half length
-SNAP = 0.06                              # what the hook gives way at the rim of the groove, 0.08 with the way there (test_parts)
+PLATE, PLATE_DONE = 0.48, 0.40           # the safety strap as cast and finished: it is the spring of its own catch
+NIB_UP, NIB_R, NIB_HALF = 3.28, 0.25, 0.75       # the nib on its hook: height over the hinge's level, radius, half length. So high
+#                                          the hook is a long spring, and the groove lies in the solid metal under the stones
+GROOVE = 0.12                            # room round the nib in its groove
+GOLD_E = 85000.0                         # N/mm2, as joints/box_clasp.py has it
+SNAP, BITE = 0.32, 0.20                  # what the nib stands behind the groove's rim as cast, and filed to fit: polishing takes about 0.1
+HOOK_END = 1.8                           # width of the hook at its end: narrower where it bends less
 
 
 # --- for the bench ----------------------------------------------------------------------------------------------------
 
-REMARKS = (
-    f'Stones: 31 cubic zirconias, princess {STONE} mm, set after casting, link by link. The claws are cast upright; cut the '
-    'bearing, seat the stone and push the four claws over its corners, then file them flat and square as in the pictures.',
-    'Do not cast the stones in place: rose gold needs an early quench that cracks them.',
-    f'Length: {PULLED} mm pulled straight with the clasp shut, measured along the joints; each of the 29 joints gives 0.32 mm.',
-    'Two castings and one bought pin (castings.py writes their files). The line: 28 links and both clasp halves hang in each '
-    'other, so they are printed and cast as one run with the clasp open; no gap is then under 0.19 mm. The safety strap by itself.',
-    f'Hinge: {PIN_D} mm pin. Its joints are 0.11 mm: stone the strap to fit between the knuckles, do not open them. Weld the '
-    'head of the pin flush; its other end stands in a blind bore.',
-    f'Clasp: harden the U spring by hammering or ageing before the bracelet is worn; press the thumb piece {PRESS + 0.2:.1f} mm to open.',
-    'The tongue is one casting with the short half: its key stands behind the end wall. If metal bridges the two pads of the '
-    'key, one pass of a 0.15 mm saw frees it.',
-    'Safety: fold the strap over the back. The round nib on the inside of its hook snaps into the groove in the lower side '
-    'of the box; the hook gives 0.08 mm. Open it by the lip. Harden the strap, and ream both hinge bores to the pin: '
-    'play in the hinge would let the catch go.',
-    'The pocket of the short clasp half is closed as in the photo: investment enters and leaves the room under the stone '
-    'by the window in the lower side wall. Flush it there.',
-)
+def remarks() -> tuple:
+    return (
+        f'Stones: 31 cubic zirconias, princess {STONE} mm, set after casting, link by link. The claws are cast upright; cut the '
+        'bearing, seat the stone and push the four claws over its corners, then file them flat and square as in the pictures.',
+        'Do not cast the stones in place: rose gold needs an early quench that cracks them.',
+        f'Length: {PULLED} mm pulled straight with the clasp shut, measured along the joints; each of the 29 joints gives 0.32 mm.',
+        'Castings (castings.py writes their files): two equal runs of 14 links, each cast in one, curled a little tighter than worn '
+        'so that 0.3 mm is between its links; clasp box, short half with its tongue, and safety strap, one each.',
+        f'Three joints are put together after casting: the bar in the clasp box and in the first link of each run is {BAR} mm hard '
+        'wire, 2.2 mm long: put it through the eye of the neighbour, lay it into its groove in the end face, laser weld both ends and file flush.',
+        f'Hinge of the safety strap, put together after casting: {PIN_D} mm hard pin in {PIN_HOLE} mm bores, joints 0.11 mm. Stone '
+        'the strap to fit between the knuckles, do not open them. Weld the head of the pin flush with a laser; its other end '
+        'stands in a blind bore.',
+        f'Clasp: harden the U spring by hammering or ageing before the bracelet is worn; press the thumb piece {PRESS + 0.2:.1f} mm to open.',
+        'The tongue is one casting with the short half: its key stands behind the end wall. If metal bridges the two pads of the '
+        'key, one pass of a 0.15 mm saw frees it.',
+        f'Safety: fold the strap over the back. The round nib inside its hook snaps into the groove in the lower side of the box. '
+        f'It is cast {SNAP:.1f} mm proud: finish the strap to {PLATE_DONE:.2f} mm, then file the nib until it holds by {BITE:.1f} mm and no less. '
+        f'The hook then springs at {100 * catch_spring()[0]:.2f} % strain and lets go at about {catch_spring()[1]:.0f} N; push the lip away from the box to open it.',
+        'Harden the strap (age it, or planish it) before it is fitted: as cast or annealed it takes a set and holds nothing. '
+        'No solder on it or beside it afterwards, only the laser.',
+        'The pocket of the short clasp half is closed as in the photo: investment enters and leaves the room under the stone '
+        'by the window in the lower side wall. Flush it there.',
+    )
 
 
 # --- shapes ------------------------------------------------------------------------------------------------------
@@ -428,7 +438,7 @@ def clasp_box(light: bool = False) -> m3d.Manifold:
                                           for s, y, r in ((TAB[0] + 0.16, TAB_LOW + 0.16, 0.16), (TAB[1] - 0.6, TAB_LOW + 0.6, 0.6),
                                                           (TAB[0] + 0.36, 2.9, 0.16), (TAB[1] - 0.16, 2.9, 0.16))])
                  for e in (0.06,) for h in (1.05 - 2 * e,)]).minkowski_sum(puck(0.06))
-    return flow(union([body, tab, *knuckles()]), 0.0) + bar(-joint_angle(BOX_S))
+    return flow(union([body, tab, *knuckles(), *bar_blocks(BOX_S)]), 0.0) + bar(-joint_angle(BOX_S))
 
 
 def lips(s0: float, s1: float) -> list:
@@ -652,7 +662,7 @@ def pin_span() -> tuple:
 def nib(more: float = 0.0) -> m3d.Manifold:
     """The catch of the safety: a round nib across the inside of its hook, `more` larger all round for its groove. Its
     tip travels on a circle round the hinge; SNAP is by how much that circle cuts the groove's rim."""
-    rim = NIB_UP - NIB_R - NEAR
+    rim = NIB_UP - NIB_R - GROOVE
     out = (AXIS[0] + BOX_Y - SNAP) ** 2 + rim ** 2                       # the circle it travels on, squared
     tip = AXIS[0] - math.sqrt(out - NIB_UP ** 2)
     e = 0.1                                                              # its ends are rounded too
@@ -661,11 +671,15 @@ def nib(more: float = 0.0) -> m3d.Manifold:
     return core.translate([(STRAP_S[0] + STRAP_S[1]) / 2, tip - NIB_R, AXIS[1] + NIB_UP])
 
 
-def safety_strain() -> float:
-    """In the strap when the nib passes: a hook of height h on a plate as long as the hinge is away, both PLATE thick. The
-    hinge takes no bending, so the moment F h grows along the plate from nothing."""
-    h, long = AXIS[1] + NIB_UP - (BACK - NEAR - PLATE / 2), AXIS[0] + BOX_Y + NEAR + PLATE / 2
-    return SNAP * PLATE / 2 / (h * long / 3 + h * h / 3)
+def catch_spring() -> tuple:
+    """(strain, sideways force in N) when the finished nib passes the rim. A hook of height h on a plate as long as the
+    hinge is away; the hinge takes no bending, so the moment F x grows along both to the corner, and there it is worst."""
+    thick, wide = PLATE_DONE, STRAP_S[1] - STRAP_S[0]
+    h, long = AXIS[1] + NIB_UP - (BACK - NEAR - thick / 2), AXIS[0] + BOX_Y + NEAR + thick / 2
+    x = np.linspace(0, 1, 201)
+    hook = float(np.trapezoid(x * x / (HOOK_END / wide + (1 - HOOK_END / wide) * x), x))        # 1/3 were it as wide all along
+    strain = BITE * thick / 2 / (h * long / 3 + h * h * hook)
+    return strain, strain * GOLD_E * wide * thick ** 2 / 6 / h
 
 
 def safety() -> tuple:
@@ -682,7 +696,10 @@ def safety() -> tuple:
         (AXIS[0] - 0.4, plate[1] - e))])
     lip = m3d.Manifold.hull_points([(s, y, z) for s in (a + e, b - e) for y, z in (
         (low + 0.6, plate[0] + e), (low + 0.6, plate[1] - e), (low - 1.0, plate[0] + 0.32), (low - 1.0, plate[1] - e + 0.05))])
-    flat = union([block((a, b), (low, AXIS[0]), plate, e), block((a, b), (low, low + PLATE), (plate[0], AXIS[1] + NIB_UP + 0.62), e), lip, over, barrel])
+    top, slim = AXIS[1] + NIB_UP + NIB_R + 0.20, (b - a - HOOK_END) / 2
+    hook = m3d.Manifold.batch_hull([block((a + d, b - d), (low, low + PLATE), z, e) for d, z in (
+        (0.0, (plate[0], plate[1])), (slim, (top - 2 * e - 0.05, top)))])
+    flat = union([block((a, b), (low, AXIS[0]), plate, e), hook, lip, over, barrel])
     strap = union([soften(flat, e), softbox((a + 0.3, a + 1.2), (-0.62, 0.35), (plate[0] + 0.2, SPRING + 0.8)),
                    nib() ^ m3d.Manifold.cube([9, 3, 9]).translate([a - 3, -BOX_Y - NEAR - 0.3, BACK - 1])])
     head, blind = pin_span()
@@ -783,7 +800,8 @@ def bracelet(light: bool = False, cast: bool = False) -> model.Piece:
     names = [n for n, _ in parts[:LINKS + 2]]
     links = [*zip(names, names[1:]), (names[-1], names[0]), ('clasp_box', 'safety_pin'), ('clasp_box', 'safety')]
     return model.Piece('tennis', parts, pulled_length(), LENGTH, stones_part(), [('safety_pin', pin)], links,
-                       [{'item': 'hinge pin wire', 'spec': f'{PIN_D} mm, flush head laser welded', 'karat': 18, 'qty': 1}], joints=joints())
+                       [{'item': 'hinge pin wire', 'spec': f'{PIN_D} mm, flush head laser welded', 'karat': 18, 'qty': 1},
+                        {'item': 'joint bar wire', 'spec': f'{BAR} mm hard, laser welded', 'karat': 18, 'qty': 3}], joints=joints())
 
 
 def pulled_length() -> float:
@@ -843,7 +861,7 @@ def build(photo, light: bool = False) -> Piece:
                             length_mm=LENGTH, built_length_mm=made.size_mm, stone=KIND, before_casting=False)
     pins = tuple((n, seats.manifold_to_trimesh(m)) for n, m in made.hardware)
     return Piece(seats.manifold_to_trimesh(made.metal()), made.stones, order, photo_camera(),
-                 [ReadStones('centre', 'princess', 31, STONE)], pins, made, as_set=seats.manifold_to_trimesh(worn.metal()), remarks=REMARKS)
+                 [ReadStones('centre', 'princess', 31, STONE)], pins, made, as_set=seats.manifold_to_trimesh(worn.metal()), remarks=remarks())
 
 
 def pictures(photo, piece: Piece, out: Path) -> None:

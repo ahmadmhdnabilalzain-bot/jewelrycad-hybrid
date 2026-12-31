@@ -2,9 +2,11 @@
 
     .venv/bin/python agent/pieces/glbr0031/castings.py data/proof/signed/glbr0031/castings
 
-line.stl    28 links and both clasp halves. They hang in each other and cannot be cast apart; the clasp stands open, so
-            that no two parts lie closer than in the joints themselves.
-strap.stl   the folding strap of the clasp, hung in its hinge at the bench with a bought pin.
+links.stl         14 links that hang in each other, curled tighter than worn so that 0.3 mm is between them; cast it twice.
+                  (28 curled so would run into their own tail.)
+clasp_box.stl     the long half of the clasp, clasp_tongue.stl the short one with its spring; safety.stl the folding strap
+                  Hung in each other at the bench: a bought pin for the strap, wire bars in the clasp box and
+                  in the first link of each run.
 
 It writes castings.json beside this file: weight and smallest gap of each file, what castability and the casting routes say of each shape.
 """
@@ -23,28 +25,40 @@ import seats  # noqa: E402
 from bench import checklist, live, machines  # noqa: E402
 from joints.base import rotation_about  # noqa: E402
 
-OPEN_MM = 14.0              # between the clasp halves on the print: the tongue is 11.4 mm long
+RUN_OF = 14                 # links in one casting
+CURL = 2.0                  # degrees every joint of the links is turned tighter than worn: it opens the links to the pool's 0.3 mm
+GROOVE = 0.67                # for the 0.65 mm wire
 G_PER_MM3 = 0.01517
 
 
-def laid_open(m, assembly) -> list:
-    """(name, solid) of the line with every joint turned a little straighter, so that the clasp stands OPEN_MM apart."""
-    parts = dict(assembly.parts)
-    order = [f'link_{i + 1:02d}' for i in range(m.LINKS)]
-    chain = ['clasp_tongue', *order, 'clasp_box']
-    about = {(a, b): p for a, b, p in assembly.joints}
-    turn = np.degrees(OPEN_MM / m.JOINT) / (len(chain) - 1)
+def curled(m, assembly) -> list:
+    """(name, solid) of one run, every joint CURL tighter."""
+    parts, about = dict(assembly.parts), {(a, b): p for a, b, p in assembly.joints}
+    names = [f'link_{i + 1:02d}' for i in range(RUN_OF)]
     out, pose = [], np.eye(4)
-    for before, name in zip([None, *chain], chain):
+    for before, name in zip([None, *names], names):
         if before:
-            at = about.get((before, name)) or about[(name, before)]
-            pose = pose @ np.vstack([rotation_about(at, (0, 1, 0), -turn), [0, 0, 0, 1]])[:4]
-        out.append((name, parts[name].transform(pose[:3])))
+            pose = pose @ np.vstack([rotation_about(about[(before, name)], (0, 1, 0), CURL), [0, 0, 0, 1]])[:4]
+        solid = parts[name] if before else barless(m, parts[name], about[('clasp_tongue', name)])
+        out.append((name, solid.transform(pose[:3])))
     return out
 
 
+def barless(m, solid, at):
+    """The part whose bar is a wire laid in after casting: a groove in its end face stands in the bar's place."""
+    at, box = np.array(at), np.array(solid.bounding_box())
+    along = np.array([at[2], 0.0, -at[0]]) / np.hypot(at[0], at[2])
+    along *= np.sign(along @ (at - (box[:3] + box[3:]) / 2))                        # out of the part
+    reach = m.EYE_HALF + m.SIDE_GAP + 0.30
+    rod = m.m3d.Manifold.cylinder(2 * reach, GROOVE / 2, GROOVE / 2, 72, True).rotate([90, 0, 0]).translate(at.tolist())
+    return m.one_body(solid - m.m3d.Manifold.batch_hull([rod, rod.translate((1.5 * along).tolist())]), 'part without its bar')
+
+
 def smallest_gap(solids) -> float:
-    near = lambda a, b: a.min_gap(b, 1.0)
+    def near(a, b):
+        p, q = np.array(a.bounding_box()), np.array(b.bounding_box())
+        apart = np.maximum(p[:3] - q[3:], q[:3] - p[3:]).max()
+        return 1.0 if apart > 1.0 else a.min_gap(b, 1.0)
     return min(near(a, b) for i, (_, a) in enumerate(solids) for _, b in solids[i + 1:])
 
 
@@ -53,24 +67,28 @@ def main(out: str) -> int:
     out.mkdir(parents=True, exist_ok=True)
     m = live._load(HERE / 'build.py')
     piece = m.build(None)
-    line = laid_open(m, piece.assembly)
-    safety = [('safety', dict(piece.assembly.parts)['safety'])]
+    parts, about = dict(piece.assembly.parts), {(a, b): p for a, b, p in piece.assembly.joints}
+    line = curled(m, piece.assembly)
+    single = [('clasp_box', barless(m, parts['clasp_box'], about[('link_28', 'clasp_box')])), ('clasp_tongue', parts['clasp_tongue']),
+              ('safety', parts['safety'])]
     record, wrong = {}, []
-    for name, solids in (('line', line), ('strap', safety)):
+    for name, solids in (('links', line), *((n, [(n, s)]) for n, s in single)):
         metal = seats.manifold_to_trimesh(m.m3d.Manifold.compose([s for _, s in solids]))
         export.export_stl(export.clean_for_stl(metal)[0], out / f'{name}.stl')
         record[name] = {'bodies': len(solids), 'grams': round(metal.volume * G_PER_MM3, 2),
                         'smallest_gap_mm': round(smallest_gap(solids), 3) if len(solids) > 1 else None}
-    for name in ('link_01', 'clasp_box', 'clasp_tongue', 'safety'):                  # the 28 links are one shape
-        mesh = export.clean_for_stl(seats.manifold_to_trimesh(dict([*line, *safety])[name]))[0]
+    for name in ('link_01', 'link_02', 'clasp_box', 'clasp_tongue', 'safety'):       # link_02 to link_28 are one shape
+        mesh = export.clean_for_stl(seats.manifold_to_trimesh(dict([*line, *single])[name]))[0]
         report, thick = castability.analyse(mesh.triangles, kind='bracelet', karat=m.KARAT, scale=1.0)
         routes = machines.table(mesh, piece.order, thick)
         faults = checklist.casting_failures(report) + machines.no_route(routes)
         wrong += [f'{name}: {f}' for f in faults]
-        record[name] = {'faults': faults, 'checks': {k: v['verdict'] for k, v in report['checks'].items()},
+        record[name] = {**record.get(name, {}), 'faults': faults, 'checks': {k: v['verdict'] for k, v in report['checks'].items()},
                         'printers': yes(routes['printers']), 'casters': yes(routes['casters'])}
         print(name, json.dumps(record[name]), flush=True)
-    print(json.dumps({k: record[k] for k in ('line', 'strap')}), *wrong, sep='\n')
+    gap = record['links']['smallest_gap_mm']
+    wrong += [f'links: {gap} mm between two links: they are cast in each other and need 0.3'] if gap < 0.295 else []
+    print(json.dumps(record['links']), *wrong, sep='\n')
     (HERE / 'castings.json').write_text(json.dumps(record, indent=1) + '\n', encoding='utf-8')
     return 1 if wrong else 0
 

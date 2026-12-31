@@ -1,61 +1,19 @@
 {
- "line": {
-  "bodies": 30,
-  "grams": 27.7,
-  "smallest_gap_mm": 0.194
- },
- "strap": {
-  "bodies": 1,
-  "grams": 0.41,
-  "smallest_gap_mm": null
- },
- "link_01": {
-  "faults": [
-   "casting: thickness: 8 walls under 0.12 mm, thinnest 0.114 mm: no casting resin prints them; 4 small thin tips/rims (cosmetic)"
-  ],
-  "checks": {
-   "thickness": "fail",
-   "flow": "pass",
-   "print": "warn",
-   "clearance": "pass",
-   "weight": "pass"
-  },
-  "printers": {
-   "yes": [
-    "asiga_max_x27",
-    "asiga_pro4k",
-    "formlabs_form4",
-    "formlabs_form3",
-    "dws_029mkiii_hr",
-    "solidscape_s300",
-    "mjp_2500w",
-    "asiga_max2_62",
-    "b9_core_xl",
-    "flashforge_wj530"
-   ]
-  },
-  "casters": {
-   "yes": [
-    "indutherm_vc500",
-    "schultheiss_vpc100",
-    "topcast_tvc5d",
-    "galloni_g5",
-    "yasui_k2",
-    "italimpianti_fim10",
-    "neutec_j2r",
-    "alexmakina_vacuum",
-    "hasung_vpc",
-    "superbmelt_dm2"
-   ]
-  }
+ "links": {
+  "bodies": 14,
+  "grams": 11.86,
+  "smallest_gap_mm": 0.306
  },
  "clasp_box": {
+  "bodies": 1,
+  "grams": 2.18,
+  "smallest_gap_mm": null,
   "faults": [
-   "casting: thickness: 1 walls under 0.12 mm, thinnest 0.116 mm: no casting resin prints them; 4 small thin tips/rims (cosmetic); 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
+   "casting: thickness: 5 walls under 0.12 mm, thinnest 0.016 mm: no casting resin prints them; 1 plate webs below 0.18 (min 0.114 mm), within the proven range of EE1 0.132; 2 small thin tips/rims (cosmetic); 1 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
   ],
   "checks": {
    "thickness": "fail",
-   "flow": "pass",
+   "flow": "warn",
    "print": "warn",
    "clearance": "pass",
    "weight": "pass"
@@ -63,15 +21,17 @@
   "printers": {
    "yes": [
     "asiga_max_x27",
-    "asiga_pro4k",
-    "formlabs_form4",
-    "formlabs_form3",
     "dws_029mkiii_hr",
     "solidscape_s300",
     "mjp_2500w",
-    "asiga_max2_62",
-    "b9_core_xl",
     "flashforge_wj530"
+   ],
+   "no": [
+    "asiga_pro4k",
+    "formlabs_form4",
+    "formlabs_form3",
+    "asiga_max2_62",
+    "b9_core_xl"
    ]
   },
   "casters": {
@@ -90,13 +50,57 @@
   }
  },
  "clasp_tongue": {
-  "faults": [
-   "casting: thickness: 2 walls under 0.12 mm, thinnest 0.016 mm: no casting resin prints them; 1 small thin tips/rims (cosmetic); 2 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)"
-  ],
+  "bodies": 1,
+  "grams": 1.7,
+  "smallest_gap_mm": null,
+  "faults": [],
   "checks": {
-   "thickness": "fail",
+   "thickness": "pass",
    "flow": "warn",
-   "print": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "printers": {
+   "yes": [
+    "asiga_max_x27",
+    "asiga_pro4k",
+    "formlabs_form4",
+    "dws_029mkiii_hr",
+    "solidscape_s300",
+    "mjp_2500w",
+    "asiga_max2_62",
+    "b9_core_xl",
+    "flashforge_wj530"
+   ],
+   "no": [
+    "formlabs_form3"
+   ]
+  },
+  "casters": {
+   "yes": [
+    "indutherm_vc500",
+    "schultheiss_vpc100",
+    "topcast_tvc5d",
+    "galloni_g5",
+    "yasui_k2",
+    "italimpianti_fim10",
+    "neutec_j2r",
+    "alexmakina_vacuum",
+    "hasung_vpc",
+    "superbmelt_dm2"
+   ]
+  }
+ },
+ "safety": {
+  "bodies": 1,
+  "grams": 0.37,
+  "smallest_gap_mm": null,
+  "faults": [],
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
    "clearance": "pass",
    "weight": "pass"
   },
@@ -129,7 +133,49 @@
    ]
   }
  },
- "safety": {
+ "link_01": {
+  "faults": [
+   "casting: thickness: 1 walls under 0.12 mm, thinnest 0.023 mm: no casting resin prints them; 2 small thin tips/rims (cosmetic)"
+  ],
+  "checks": {
+   "thickness": "fail",
+   "flow": "pass",
+   "print": "warn",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "printers": {
+   "yes": [
+    "asiga_max_x27",
+    "dws_029mkiii_hr",
+    "solidscape_s300",
+    "mjp_2500w",
+    "flashforge_wj530"
+   ],
+   "no": [
+    "asiga_pro4k",
+    "formlabs_form4",
+    "formlabs_form3",
+    "asiga_max2_62",
+    "b9_core_xl"
+   ]
+  },
+  "casters": {
+   "yes": [
+    "indutherm_vc500",
+    "schultheiss_vpc100",
+    "topcast_tvc5d",
+    "galloni_g5",
+    "yasui_k2",
+    "italimpianti_fim10",
+    "neutec_j2r",
+    "alexmakina_vacuum",
+    "hasung_vpc",
+    "superbmelt_dm2"
+   ]
+  }
+ },
+ "link_02": {
   "faults": [],
   "checks": {
    "thickness": "pass",

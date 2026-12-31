@@ -40,6 +40,8 @@ STATE_PLACEHOLDER
 35. `shown_loss` refuses inner walls 0.14 mm thinner, seen through a window; 0.05 passes. So a box link with open windows can save 2 % at most. No page says so to who plans a light version.
 36. No path for a linked piece cast in several files: `Order.joint` wants every part soldered to the first, and `parts` without it is refused. The bracelet's strap is its own casting and the line must be cast with the clasp open; `glbr0031/castings.py` writes and checks both.
 37. The records call stones in place in rose gold high risk and still pass them; `before_casting=True` was my choice from skills/stones.md. `claws.open_piece` cured it in one line: no page of the bracelet path names it.
+38. The pool has no row for a snap's bite, only `MIN_ENGAGE` 0.3 in `engine/joints`; polishing 0.1 is under bench_setting CD-050. My first catch bit 0.077 mm: green in its own test, gone after polishing.
+39. The sign-off allows 0.1 mm between two bodies (`bracelets/check.MIN_GAP`) and does not ask whether they are cast in each other, where the pool wants 0.3.
 
 ## Minutes of each step (UTC, 30 to 31 December)
 Bracelet: 20:14 rules and old piece; 20:16 photo, camera, measures; 20:28 new build; 20:43 detail fixes, taper; 21:10 both
