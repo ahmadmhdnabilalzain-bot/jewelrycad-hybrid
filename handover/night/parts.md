@@ -1,0 +1,43 @@
+# Pieces in parts: what the split sign-off says, piece by piece
+
+Branch `claude/night-parts`. Code: `engine/bench/split.py`, wired into `checklist.sign_off`. Test: `engine/bench/test_split.py`.
+
+## Findings per piece
+
+"Declared" means castings added by a script for the check; no builder's `build.py` was changed for it.
+
+| Piece | Split answer | Full sign-off with castings | What a builder has to do |
+|---|---|---|---|
+| N7 | must be split (feeding, stones) | run: not castable. Feeding (also part `bangle_top` alone), 4 seats cut for casting in place, hinge not in `model.Piece.hinges` | nobody assigned |
+| rehearsal_r6 | must be split | run: not castable, 129 failures: thin plume walls and webs, stones not seated or held, jump rings standing in gold, wall, small hole, size, links | "pieces 5" |
+| rehearsal_r7 | must be split | run: not castable, 66 failures: setter access (38), 2 stones below seat, wall 0.416 mm, no `Order.length_mm`, links | "pieces 5" |
+| rehearsal_r4, rehearsal_r5 | already in parts | not run | "pieces 5" |
+| rehearsal_r3 | one casting (split check only) | not run | "pieces 5" |
+| rehearsal_r2 | must be split | not run | declare castings |
+| rehearsal_r1 | refused undeclared (gap 0.150 mm), passes declared | run as `as built`: PART 1 and 2 of 2 (46.68 + 45.72 g) and the picture written, nothing refused for split, delivery or joints; not castable for a nick 0.03 mm deep in `casting_01` | `castings='as built'` |
+| met451447 | refused undeclared (gap 0.281 mm, drain), passes declared | not run | declare castings |
+| glbr0031 (`claude/night-piece-4` 1da75aef) | with its own castings: bare, refused by shape (box and two links, their wire bars left out); with the grooves named, all 30 bodies matched; a tongue at 1.02 refused | not run | name the grooves as the 4th element of the `clasp_box` and `links` castings |
+| H5, met446732 | already in parts | not run | declare castings if they ship more than one STL |
+
+The N7, r6 and r7 runs were made before the wrapped-cell fix. Their counts include false "stone row not on the sheet"
+lines (20 of r7's 66, 1 of r6's 129). None of the three was refused for split, delivery or joints.
+
+## For the web step (web/ untouched on this branch)
+
+1. A piece in parts signs into `<design> PART n OF m ... .stl` files, a `... JOINED - NOT FOR CASTING` stl and 3dm, a picture
+   `<design> PARTS APART.png` and the pdf; `sign_off`'s `files` names the parts `stl_<casting>` and the picture `parts_picture`.
+2. `web/lib/types.ts` `deliverables` needs a list of part files beside stl, 3dm and pdf (or one zip of parts, list and picture).
+3. `web/lib/jobs.ts` `publicFiles` and `productionNames` must serve them after payment; `engineReports.ts` must require them.
+4. `engine/contract.py` `build_result` must then pass them on, and the refusal in `engine/handed_over.py` comes out.
+5. Until then `handed_over` refuses to sell a piece in parts; the sign-off itself does not refuse.
+
+## Weak, and not done
+
+- The app sells one stl, 3dm and pdf (`web/lib/jobs.ts`). A piece in parts is now stopped at `handed_over` with that reason,
+  rather than sold as its joined file. Selling the part files needs `web/`, which this branch does not touch.
+- `tools/proof_score_check.py` reads a parts folder by its JOINED file. It checks the lighter version with the standard
+  castings, so a lighter delivery in parts is refused there by shape.
+- Polishing access at a joint is not measured; the sheet says so.
+- How well a seam can be JOINED (contact area, locating, strength) is not yet judged: the lead's seam rule is next.
+- The shape rule's 0.05 mm is our judgement (`split.SHAPE_MM`), as is the 0.4 mm "taken to move" distance (the lead's rule).
+- The parts picture is a flat-shaded drawing, not a render, and has no dimensions (none asked for).
