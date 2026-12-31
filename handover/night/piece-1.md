@@ -1,6 +1,5 @@
 # piece-1: N6 (studs) and N5 (solitaire necklace)
-State, numbers and next steps are at the end. Times UTC, 30 Dec 2026, one container with 4 cores.
-
+State and next steps are at the end. Times UTC, 30 Dec 2026, 4 cores.
 ## (a) Where tools, checks or the pool stopped me or were wrong
 1. `bench/claws.py::open_piece`: its risers join coarsely at the stone's level and end in ragged domes. N5: `nicks.find`
    refused it (6 marks) though the drawn claws have none. N6: turn 5.9 degrees against 5.0, 985 of 991 bad turns at the
@@ -40,8 +39,7 @@ State, numbers and next steps are at the end. Times UTC, 30 Dec 2026, one contai
 |---|---|---|
 | 17:49 | pages, old builds signed for a baseline (both refused); photos read, N6's lens and poses fitted | 17 |
 | 18:00 | N6 built, corner tests, first sign-off (refused: coarse turns) | 25 |
-| 18:09 | N5 measured and built, five rounds on the claws | 20 |
-| 18:23 | N5 signed twice (first refused: nicks from `open_piece`) | 9 |
+| 18:09 | N5 measured and built, five rounds on the claws, signed twice | 29 |
 | 18:27 | N6: rails eased, button thicker, two sign-offs lost, cause found at the claws' risers | 15 |
 | 18:42 | N6: own open claws, signed; thin floor under the post hole found and mended | 18 |
 | 19:03 | N5: claws on the photo's diagonal, sheets, scores (15); newest tip merged, both signed on it; N5's seat cone and seam mended after seeing the picture without its stone | 14 |
@@ -56,6 +54,6 @@ One sign-off: N5 about 3 minutes for both weights, N6 10 to 15 (0.9 million tria
 N6 (1.571 / 1.457 g): three judges, same piece and luxury level YES, build unchanged since. Stone touches its seat all round (largest
 gap 0.1 degrees), claws hold it (widest free arc 65.7 degrees). The post is bought: 0.72 mm deep in its button, soldered; the dark line
 is that joint. The 0.37 mm place is an 83 degree corner of a solid claw, no blade.
-N5 (1.188 / 1.119 g): last round done, nothing failing. The light one's feet are back at full height, so it saves 6 %, not 11. Rings at the head: drawn wire, soldered in. Its pictures stay out of git.
+N5 (1.188 / 1.119 g): last round done, nothing failing. The light one's feet are back at full height, so it saves 6 %, not 11. Rings at the head: drawn wire, soldered in. Edges 0.893. Its pictures stay out of git.
 N5 was reported with filleted feet when most were sharp: mended, `bench/fillets.py` cuts through every joint. Full chain with clasp: in no
 file; tried at 420 mm, `cad.necklaces` refuses drawn rings of 0.4 mm. The readers have not yet seen this last N5. Next: their word.

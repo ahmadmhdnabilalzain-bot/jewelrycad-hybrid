@@ -67,7 +67,7 @@ EYE_AT = (53 * MM + 0.6 * np.sin(np.radians(-TILT))) / np.cos(np.radians(TILT)),
 LIGHT = dict(ring=0.92, foot_h=1.9, foot_w=0.62, bore=2.62, rail=0.52, rail_at=(-2.2, -1.35))       # the light one: what is not seen from the front gets thinner
 WIRE, LINK_W, LINK_L = 0.30, 1.14, 28.8 * MM + 2 * 0.30     # diamond-cut cable chain, straight-sided links
 CUT = 0.80                      # what the diamond cut leaves of its width, both ways
-END_LINK = (0.22, 1.05, 1.95)   # the oval link that goes round each eye: wire, width, length
+END_LINK = (0.22, 1.05, 1.89)   # the oval link that goes round each eye: wire, width, length
 TWISTED, ROLL = {'left': 6.2, 'right': 3.7}, 45.0     # mm from its first link on that the cable hangs twisted, then it turns flat
 CHAIN_MM = 450.0                # the bought chain with its clasp
 CHAIN_PX = {                    # middle line of the chain on the photo, from the head upwards
