@@ -964,3 +964,74 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: choker_by_neck
+  matters: does not fit
+  kind: necklace and chain
+  to_close: the customer's measurement; a jeweller
+  times: 0
+  improvised: ''
+  status: open
+- row: curb_link_proportions
+  matters: looks
+  kind: necklace and chain
+  to_close: a chain maker; bought curb and figaro chains measured
+  times: 0
+  improvised: ''
+  status: open
+- row: chain_grams
+  matters: does not fit
+  kind: necklace and chain
+  to_close: the chain supplier's gram weights
+  times: 0
+  improvised: ''
+  status: open
+- row: collar_unit_gap
+  matters: does not fit
+  kind: necklace and chain
+  to_close: a jeweller who made line necklaces; a printed test
+  times: 0
+  improvised: ''
+  status: open
+- row: collar_graduation
+  matters: looks
+  kind: necklace and chain
+  to_close: designer graduated necklaces measured
+  times: 0
+  improvised: ''
+  status: open
+- row: station_spacing
+  matters: looks
+  kind: necklace and chain
+  to_close: designer station necklaces measured
+  times: 0
+  improvised: ''
+  status: open
+- row: centre_piece_attach
+  matters: does not fit
+  kind: necklace and chain
+  to_close: a jeweller; a hang test on a print
+  times: 0
+  improvised: ''
+  status: open
+- row: extender_and_ends
+  matters: looks
+  kind: necklace and chain
+  to_close: a finisher or supplier
+  times: 0
+  improvised: ''
+  status: open
+- row: necklace_weight_total
+  matters: does not fit
+  kind: necklace and chain
+  to_close: a jeweller; wearing tests
+  times: 0
+  improvised: ''
+  status: open
+- row: snake_box_rope_weights
+  question: What do box, snake, rope and wheat chains weigh per length and width?
+  matters: does not fit
+  kind: necklace, bracelet
+  to_close: chain makers weight tables (Italian machine-chain makers or suppliers)
+  times: 0
+  improvised: ''
+  status: open
