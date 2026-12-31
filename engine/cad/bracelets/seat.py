@@ -132,9 +132,21 @@ def claw_angles(shape: str) -> tuple:
             "round": (45, 135, 225, 315)}.get(shape, (45, 135, 225, 315))
 
 
-def basket(shape: str, L: float, W: float, karat: int = 18, material: str = "diamond", room: bool = True) -> Basket:
+def _edge_at(outline: np.ndarray, x: float, side: float) -> float:
+    """How far from the x axis the outline runs at `x`, on the side of the sign of `side`."""
+    a, b = outline, np.roll(outline, -1, axis=0)
+    cross = (a[:, 0] - x) * (b[:, 0] - x) <= 0
+    span = np.where(b[:, 0] == a[:, 0], 1.0, b[:, 0] - a[:, 0])
+    y = a[:, 1] + (x - a[:, 0]) / span * (b[:, 1] - a[:, 1])
+    return float(np.max(np.sign(side) * y[cross]))
+
+
+def basket(shape: str, L: float, W: float, karat: int = 18, material: str = "diamond", room: bool = True,
+           within: bool = False) -> Basket:
     """A four-claw (three for a pear) open basket for one stone. The frame is 1 claw wider than the girdle.
-    room: claws thick enough to be opened for a setter (bench.claws); a chain's links leave no space for that."""
+    room: claws thick enough to be opened for a setter (bench.claws); a chain's links leave no space for that.
+    within: nothing stands past the stone's ends along x (a claw on a tip excepted: it holds there), so a line's
+    stones can nearly touch (GLBR-0031)."""
     if min(L, W) < 1.4:
         raise BraceletError(f"seat: a {L} x {W} stone is too small for a claw basket (bead or pave it)")
     stone = E.Stone(shape, (L,) if shape == "round" else (L, W), (0.0, 0.0, 0.0), (0, 0, 1), "prong", (1, 0, 0),
@@ -144,7 +156,7 @@ def basket(shape: str, L: float, W: float, karat: int = 18, material: str = "dia
     claw = F.karat_value(BR.prong_d(max(L, W), shape), "round", karat)
     depth = E.CUTS.get(shape, E.CUTS["round"])[3] * W  # pavilion depth
     z_low = -(depth + 0.35)  # the lower gallery sits under the culet
-    frame = _ring(shape, L + 0.3, W + 0.3, wall, -FRAME_T - 0.05, -0.05)
+    frame = _ring(shape, L if within else L + 0.3, W + 0.3, wall, -FRAME_T - 0.05, -0.05)
     low_l, low_w = 0.72 * L, 0.72 * W
     low = _ring(shape, low_l, low_w, min(wall, 0.3 * low_w), z_low - FRAME_T, z_low)
     parts = [frame, low]
@@ -161,6 +173,11 @@ def basket(shape: str, L: float, W: float, karat: int = 18, material: str = "dia
         p = outline[np.argmin(np.abs((polar - a + 180) % 360 - 180))]
         u = p / np.linalg.norm(p)
         centre = p + u * (claw / 2 - bite)
+        inner = L / 2 - claw / 2
+        if within and abs(u[1]) > 0.2 and abs(centre[0]) > inner:  # (a claw on a tip holds there, past nothing)
+            # in along x, and out in y so that it keeps its bite and the setter's metal beside the girdle
+            x = float(np.copysign(inner, centre[0]))
+            centre = np.array([x, np.copysign(_edge_at(outline, x, p[1]) + claw / 2 - bite, p[1])])
         foot = p * 0.72 / 1.0
         foot, knee, top = ((*foot, z_low - FRAME_T + claw / 2), (*centre, -0.4), (*centre, CLAW_OVER))
         parts.append(_claw(foot, knee, top, claw / 2))

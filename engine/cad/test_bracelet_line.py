@@ -202,6 +202,22 @@ def the_light_version_takes_gold_only_from_the_wrist_side():
     assert not seen, shown_loss.words(seen)
 
 
+def neighbours_stones_nearly_touch():
+    """GLBR-0031: 5.5 mm stones 5.76 mm apart (x1.05). Claws stand within the stone's end, so links sit at x1.04-1.08 of
+    the stone and two links' claws still stand a casting gap apart. Under 4.75 mm the riveted hinge between two links
+    sets the pitch, 4.99 mm, whatever the claws do."""
+    for shape, size in (("princess", 5.0), ("round", 5.0), ("princess", 6.0), ("round", 4.0)):
+        design = tennis(shape, size, size)
+        piece = build(design)
+        xs = sorted(float(s.position[0]) for s in piece.stones)
+        pitch = (xs[-1] - xs[0]) / (len(xs) - 1)
+        low, high = (1.04 * size, 1.08 * size) if size >= 4.75 else (4.98, 5.0)
+        assert low <= pitch <= high, f"{shape} {size}: pitch {pitch:.2f} is x{pitch / size:.3f}"
+        for i in range(len(piece.parts) - 1):
+            gap = piece.parts[i][1].min_gap(piece.parts[i + 1][1], 1.0)
+            assert gap >= J.CLEARANCE - 0.01, f"{shape} {size}: links {i} and {i + 1} stand {gap:.3f} apart"
+
+
 def refuses_what_it_cannot_build():
     good = tennis("round", 4, 4)
     for design, word in ((replace(good, gems=()), "at least one stone"), (replace(good, kind="curb"), "curb"),
@@ -218,6 +234,7 @@ def main():
     finds_the_metal_within_reach()
     refuses_what_it_cannot_build()
     needs_its_joint()
+    neighbours_stones_nearly_touch()
     box_clasp_is_built_when_read()
     the_light_version_takes_gold_only_from_the_wrist_side()
     links_curl()
