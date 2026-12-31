@@ -1,7 +1,6 @@
 # rehearsal_r1: swivel signet ring
 
-**Standard weight signed (31 December 2026). Light version built, NOT signed: one line refuses it, `hollow.drain`, read with the bezel
-standing before the way out (see `handover/night/r1.md`). No judge has seen this build.** Picture: `own_render.png`.
+**Both weights signed (31 December 2026). No judge has seen this build.** Picture: `own_render.png`.
 
 Photo (CC0, by Shonagon): [ring of Horemheb, Louvre](https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Bague_d%27Horemheb_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_%C3%A9gyptiennes_N_747_%3B_LP_631.jpg/1280px-Bague_d%27Horemheb_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_%C3%A9gyptiennes_N_747_%3B_LP_631.jpg),
 sha256 `8112d3bb53531dded129cfcab13b3e6e1175ba57a434ce0b531bc8f45fb31203`. It stays out of git.
@@ -45,8 +44,8 @@ Two castings and two pins, all in `build.py` (one builder, `light=True` for the 
 
 | | before | now |
 |---|---|---|
-| standard, 18k cast | 92.40 g | 92.85 g, **signed** |
-| light, 18k cast | 44.61 g | 47.22 g, built, not signed |
+| standard, 18k cast | 92.40 g | 92.84 g, **signed** |
+| light, 18k cast | 44.61 g | 47.29 g, **signed** |
 | size | 38.33 x 13.40 x 36.56 mm | 36.90 x 13.36 x 37.67 mm |
 
 - Finger size 18.14 mm. Outline against the photo's: overlap 0.94 (the rest: shadowed inner edges, museum clips).
@@ -76,11 +75,11 @@ Run `bash render/setup.sh` once before any render.
 No verdict stands. The 3 of 3 of 22 December 2026 was given under older rules, an older engine and another shape; it does not count.
 The rounds are in `log.md` and in git.
 
-## What the sign-off says of the standard weight
+## What the sign-off says
 
 - 10 of 10 printers and 10 of 10 casting machines accept it.
 - Flow: 7 masses want their own feeder, none severe. The shank's thickness is not graded (no finger hole along a world axis).
-- One place under 0.5 mm: 0.47 mm (gold between cartouche and border on the right, as in the photo).
+- One place under 0.5 mm in the light version: 0.45 mm (gold between cartouche and border on the right, as in the photo).
 - The pin sockets in the bezel are 1.3 mm wide and 2.6 mm deep.
 - Rubber mould: 8 % of the skin is shaded from both halves; print it, or the mould maker cuts round it.
 - Shank and bezel are declared as the two castings (`Piece.castings`), in both weights.
