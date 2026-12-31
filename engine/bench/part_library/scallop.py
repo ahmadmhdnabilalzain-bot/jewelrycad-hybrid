@@ -1,0 +1,220 @@
+"""A carved field round small stones, as a bench jeweller cuts it down after setting: a sunk floor, a soft raised rim round
+every stone that joins the border as scallops, an arm of metal from every bead into the border, a border with a soft roll.
+
+    field = scallop.carve(trace.Flat(...), stones, beads, border, karat=18, under=-1.0)
+    metal = seats.apply_settings(metal - field.cut + field.add, [setting])     # the seats and the beads come after it
+
+chart: the surface the stones' seats lie on, flat or curved (`trace.Flat`, `trace.Finger`, `chart.Face`); stones: rows of
+(s, v, diameter) on it; beads: rows of (s, v, diameter), where they stand already; border: the closed line (s, v) of the
+field's edge, the inner side of a lip (`edge='lip'`) or a ribbon's own outline (`edge='free'`, which gets a rounded rim).
+All heights are mm over the chart. The stones' girdles lie `seats.girdle_height` over it, as `seats.seat_only` puts them.
+
+Limits: an arm is at least as wide as the karat's smallest bead (`seats.bead_floor`), the metal under the sunk floor at
+least `seats.RULES['pave_plate']`. Nothing here stands in a stone's way: the well over each girdle is cut free.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import manifold3d as m3d
+import numpy as np
+import seats
+import shapely
+from scipy.spatial import Delaunay, cKDTree
+
+STONE = (0.9, 2.0)      # mm, round: smaller has no room for a bead that casts
+SUNK = 0.20             # the floor lies this far under the girdles
+RIM = 0.02              # the rim's top over the girdle's upper edge: the stone sits in it, the bead still closes over
+RIM_W = 0.05            # its flat beside the stone, before it rolls down to the floor
+RIM_FALL = 0.36         # and the way it rolls down on: one broad soft slope
+GROOVE = 0.16           # the cut on both sides of an arm, where the rim ends
+ARM_FOOT = 0.10         # an arm runs out softly this far beside its width
+FAN = 0.5               # an arm is wider by this share where it runs into the border
+LIP = 0.12              # the border's top over the girdles, where the caller names no other
+ROLL = 0.35             # the border's roll: a thinner one is polished away
+WEB = 0.16              # metal between two stones: where their girdles leave less, it stops under them, where there is more
+WELL = 0.01             # air round a girdle, on the radius
+STEP = 0.02             # the net the face is drawn on
+
+
+@dataclass
+class Field:
+    add: m3d.Manifold                       # metal, from `under` up to the carved face
+    cut: m3d.Manifold                       # everything over that face, and the stones' wells
+    cores: list = field(default_factory=list)       # `cores`: what is left of each bead once its seats are cut
+    arms: list = field(default_factory=list)        # (bead, ('border' | bead number), length, width)
+    floor: float = 0.0                      # the sunk floor over the chart
+    plate: float = 0.0                      # metal under it
+
+
+def _ease(x):
+    x = np.clip(x, 0, 1)
+    return x * x * (3 - 2 * x)
+
+
+def _larger(a, b, k: float = 0.05):
+    """The larger of two heights, running into each other without a crease."""
+    return np.maximum(a, b) + np.maximum(k - np.abs(a - b), 0) ** 2 / (4 * k)
+
+
+def _off(p: np.ndarray, a, b) -> np.ndarray:
+    """Distance of the points from the stretch a to b."""
+    a, d = np.asarray(a, float), np.asarray(b, float) - np.asarray(a, float)
+    t = np.clip((p - a) @ d / max(float(d @ d), 1e-12), 0, 1)
+    return np.linalg.norm(p - a - t[:, None] * d, axis=1)
+
+
+def _clear(a, b, stones: np.ndarray, spare: float = 0.0) -> bool:
+    """The stretch a to b passes over no stone."""
+    return all(_off(s[None, :2], a, b)[0] > s[2] / 2 - spare for s in stones)
+
+
+def _arms(stones, beads, edge: shapely.Polygon, width: float | None, least: float) -> list:
+    """Where each bead's arm runs, between the stones: the nearest place of the border, or another bead if that is nearer."""
+    out, line = [], edge.exterior
+    ways = np.array([line.interpolate(s).coords[0] for s in np.arange(0, line.length, 0.02)])
+    for i, (s, v, d) in enumerate(beads):
+        at = np.array([s, v])
+        w = float(d) if width is None else float(width)
+        if w < least - 1e-9:
+            raise ValueError(f'an arm of {w:g} mm at bead {i}: at least {least:g}, the smallest bead of this karat')
+        ends = [('border', p) for p in ways] + [(j, b[:2]) for j, b in enumerate(beads) if j != i]
+        far = np.array([np.linalg.norm(p - at) for _, p in ends])
+        free = next((k for k in np.argsort(far) if _clear(at, ends[k][1], stones)), None)
+        if free is None:
+            raise ValueError(f'bead {i} stands free: no way to the border or to another bead between the stones')
+        out.append((i, ends[free][0], at, ends[free][1], w))
+    return out
+
+
+def _along(line, step: float) -> np.ndarray:
+    return np.array([line.interpolate(k).coords[0] for k in np.linspace(0, line.length, max(int(line.length / step), 8) + 1)[:-1]])
+
+
+def _net(area: shapely.Polygon, step: float, deep: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(points, triangles, its outer edges): a net that ends on the border itself, without slivers, and runs
+    parallel to it over its roll, `deep` wide: triangles that lie across a steep roll show as a broken line."""
+    rim = _along(area.exterior, step)
+    shape, rows = shapely.Polygon(rim), []
+    inner = shape
+    for q in np.arange(1, int(deep / (0.6 * step)) + 1) * 0.6 * step:
+        inner = area.buffer(-q, 32)
+        for part in getattr(inner, 'geoms', [inner]):
+            if not part.is_empty:
+                rows.append(_along(part.exterior, step))
+    (s0, v0), (s1, v1) = np.array(area.bounds).reshape(2, 2)
+    s, v = np.meshgrid(np.arange(s0, s1, step), np.arange(v0, v1, step * np.sqrt(0.75)), indexing='ij')
+    s = s + step / 2 * (np.arange(s.shape[1]) % 2)
+    p = np.stack([s.ravel(), v.ravel()], 1)
+    p = p[shapely.contains_xy(inner.buffer(-0.6 * step), p[:, 0], p[:, 1])]
+    p = np.vstack([rim, *rows, p])
+    keep = np.ones(len(p), bool)            # rows from both sides meet in the middle of a ribbon: the first come stays
+    for a, b in sorted(cKDTree(p).query_pairs(0.45 * step)):
+        if keep[a] and b >= len(rim):
+            keep[b] = False
+    p = p[keep]
+    tri = Delaunay(p).simplices
+    middle = p[tri].mean(1)
+    tri = tri[shapely.contains_xy(shape, middle[:, 0], middle[:, 1])]
+    a, b, c = p[tri[:, 0]], p[tri[:, 1]], p[tri[:, 2]]
+    turn = (b - a)[:, 0] * (c - a)[:, 1] - (b - a)[:, 1] * (c - a)[:, 0]
+    tri, turn = tri[np.abs(turn) > 1e-3 * step ** 2], turn[np.abs(turn) > 1e-3 * step ** 2]      # none along a straight border
+    tri = np.where((turn < 0)[:, None], tri[:, ::-1], tri)
+    edges = np.vstack([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]])
+    known = {(int(a), int(b)) for a, b in edges}
+    return p, tri, np.array([e for e in known if e[::-1] not in known])
+
+
+def _body(net, top: np.ndarray, flat: float) -> m3d.Manifold:
+    """The metal between the face over the net and a flat one at `flat`, whichever is the higher."""
+    p, tri, edges = net
+    n, (ring, after) = len(p), edges.T
+    points = np.vstack([np.column_stack([p, top]), np.column_stack([p, np.full(n, flat)])])
+    side = np.vstack([np.stack([ring, ring + n, after + n], 1), np.stack([ring, after + n, after], 1)])
+    face = np.vstack([tri, tri[:, ::-1] + n, side])
+    man = m3d.Manifold(m3d.Mesh64(points, (face if flat < top.min() else face[:, ::-1]).astype(np.uint64)))
+    if man.status() != m3d.Error.NoError:
+        raise ValueError(f'the carved face is not a solid ({man.status()})')
+    return man
+
+
+def cores(stones, beads) -> list[tuple[float, float]]:
+    """What the setter's bur, as wide as each stone, leaves of every bead: (share of its section, mm across the thickest
+    place that is left). `stones`, `beads`: as for `carve`."""
+    out = []
+    for s, v, d in beads:
+        whole = shapely.Point(s, v).buffer(d / 2, 64)
+        left = whole.difference(shapely.union_all([shapely.Point(a, b).buffer(w / 2, 128) for a, b, w in stones]))
+        wide = 0.0 if left.is_empty else 2 * shapely.maximum_inscribed_circle(left, 1e-3).length
+        out.append((left.area / whole.area, wide))
+    return out
+
+
+def carve(chart, stones, beads, border, *, karat: int, under: float, edge: str = 'lip', lip: float | None = None,
+          sunk: float = SUNK, rim: float = RIM, roll: float = ROLL, arm: float | None = None, clearance: float = 1.0,
+          step: float = STEP) -> Field:
+    """under: the underside of the metal, over the chart (a piece's own body below it is untouched); lip: the border's
+    height; arm: every arm's width (the bead's own if not said); clearance: how far above the face the old metal goes."""
+    stones, beads = np.atleast_2d(np.asarray(stones, float)), np.atleast_2d(np.asarray(beads, float))
+    if edge not in ('lip', 'free'):
+        raise ValueError(f"edge {edge!r}: 'lip' or 'free'")
+    if not (STONE[0] <= stones[:, 2].min() and stones[:, 2].max() <= STONE[1]):
+        raise ValueError(f'stones of {stones[:, 2].min():g} to {stones[:, 2].max():g} mm: {STONE[0]:g} to {STONE[1]:g}')
+    area = shapely.Polygon(np.asarray(border, float)).buffer(0)
+    if area.geom_type != 'Polygon' or area.interiors:
+        raise ValueError('the border: one closed line that does not cross itself')
+    out = [i for i, (s, v, d) in enumerate(stones) if not area.contains(shapely.Point(s, v).buffer(d / 2))]
+    if out:
+        raise ValueError(f'stones {out} reach over the border')
+    least = max(seats.bead_floor(float(d), karat) for d in stones[:, 2])
+    arms = _arms(stones, beads, area, arm, least)
+    girdle = np.array([seats.girdle_height(float(d)) for d in stones[:, 2]])
+    upper = girdle + seats.GEM['girdle'] * stones[:, 2]
+    floor = float(girdle.min()) - sunk
+    if floor - under < seats.RULES['pave_plate'] - 1e-9:
+        raise ValueError(f'{floor - under:.2f} mm of metal under the sunk floor: at least {seats.RULES["pave_plate"]:g}. '
+                         'Cut less deep, or give the field more body')
+    high = (float(upper.max()) + LIP) if lip is None else float(lip)
+
+    net = _net(area, step, roll)
+    p = net[0]
+    to_border = [a for a in arms if a[1] == 'border']
+    # the rims, cut away beside every arm that runs to the border
+    open_ = np.ones(len(p))
+    for _, _, a, b, w in to_border:
+        ahead = (b - a) / max(np.linalg.norm(b - a), 1e-9)
+        beside = _ease((_off(p, a, b + ahead) - 0.42 * w) / GROOVE)
+        open_ = np.minimum(open_, np.maximum(beside, _ease(1 - (p - a) @ ahead / GROOVE)))      # not behind the bead
+    top = np.full(len(p), floor)
+    for (cs, cv, d), h in zip(stones, upper + rim):
+        t = np.hypot(p[:, 0] - cs, p[:, 1] - cv) - d / 2
+        top = np.maximum(top, floor + (h - floor) * (1 - _ease((t - RIM_W) / RIM_FALL)) * open_)
+    # the arms: round over, as high as the rims, and fanning out into the border
+    for i, to, a, b, w in arms:
+        crest = float(upper.mean()) + rim
+        t = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
+        half = w / 2 * (1 + (FAN * _ease(t) if to == 'border' else 0)) + ARM_FOOT
+        ridge = floor + (crest - floor) * (1 - _ease(_off(p, a, b) / half))
+        top = _larger(top, ridge, 0.08)
+    # thin webs between stones
+    if len(stones) > 1:
+        near = np.sort([np.hypot(p[:, 0] - cs, p[:, 1] - cv) - d / 2 for cs, cv, d in stones], axis=0)[:2].sum(0)
+        web = float(girdle.min()) - np.clip(WEB - near, 0, WEB) / 2
+        top = np.where(near < 2 * WEB, np.minimum(top, web + (high + 1 - web) * _ease(near / WEB - 1)), top)
+    # the border's roll
+    q = shapely.distance(area.exterior, shapely.points(p))
+    if edge == 'lip':
+        top = _larger(top, floor + (high - floor) * _ease(1 - q / roll))
+    else:                                   # a rim of its own: a cushion, round over to both sides; no arm bulges over it
+        half = roll / 2
+        outer = floor + (high - floor) * np.sqrt(np.clip(1 - np.maximum((half - q) / half, 0) ** 2, 0.04, 1))
+        top = np.minimum(_larger(top, floor + (high - floor) * (1 - _ease((q - half) / half))), outer + _ease((q - half) / half))
+    add, cut = _body(net, top, under), _body(net, top, high + clearance)
+    wells = m3d.Manifold.batch_boolean([m3d.Manifold.cylinder(high + clearance - g, d / 2 + WELL, circular_segments=128)
+                                        .translate((cs, cv, g)) for (cs, cv, d), g in zip(stones, girdle)], m3d.OpType.Add)
+    add, cut = add - wells, cut + (wells ^ cut.hull())
+
+    def seat(man):
+        return man.warp_batch(lambda pts: np.asarray(chart.place(pts[:, 0], pts[:, 1], pts[:, 2])))
+    return Field(seat(add), seat(cut), cores(stones, beads), [(i, to, float(np.linalg.norm(b - a)), w) for i, to, a, b, w in arms], floor,
+                 floor - under)
