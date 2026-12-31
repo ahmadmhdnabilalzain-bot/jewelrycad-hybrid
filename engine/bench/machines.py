@@ -10,6 +10,7 @@ is known speaks against it". Page: agent/skills/machines.md.
 """
 from __future__ import annotations
 
+import collections
 import contextlib
 
 import numpy as np
@@ -342,6 +343,28 @@ def usable_printers(answers: dict) -> list[str]:
     patterns = pattern_machines()
     return [n for n, a in ((printers.current_name(n), a) for n, a in answers['printers'].items())
             if a['answer'] == 'yes' and answers['casting_process'][patterns[n]['pattern']]['answer'] == 'yes']
+
+
+def said(answers: dict) -> str:
+    """The table in one plain line, for the notes of the sign-off and the spec sheet: how many machines accept, and the one
+    reason that the most of the others give, with its place. answers: `table`. A printer counts as `usable_printers`
+    counts it: its own yes, and a pattern that casting can fill."""
+    patterns, usable = pattern_machines(), usable_printers(answers)
+    takes = [n for n, a in answers['casters'].items() if a['answer'] == 'yes']
+    refused = [a['why'] or answers['casting_process'][patterns[name]['pattern']]['why']
+               for name, a in ((printers.current_name(n), a) for n, a in answers['printers'].items()) if name not in usable]
+    refused += [a['why'] for a in answers['casters'].values() if a['answer'] != 'yes']
+    line = (f"machines: {len(usable)} of {len(answers['printers'])} printers and {len(takes)} of {len(answers['casters'])} "
+            'casting machines accept this piece.')
+    # one reason per place and value: each machine adds its own limit behind it
+    reasons = collections.Counter(r for why in refused for r in dict.fromkeys(
+        w.split(' is under ')[0].split(' does not fit')[0].split(': every way')[0] for w in why))
+    if not reasons:
+        return line
+    reason, machines = reasons.most_common(1)[0]
+    whole = next(w for why in refused for w in why if w.startswith(reason))
+    tail = 'too fine for them' if ' is under ' in whole else 'too large for them'
+    return f'{line} Most refuse for one reason ({machines} of the {len(refused)} that refuse): {reason}, {tail}.'
 
 
 def no_route(answers: dict) -> list[str]:
