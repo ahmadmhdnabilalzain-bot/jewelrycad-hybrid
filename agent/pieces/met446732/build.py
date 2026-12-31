@@ -248,13 +248,12 @@ class Walls:
     """How thick the metal is from the outside in. The outside, the sides of the openings and the joints do not depend on it."""
     skin: float = SKIN
     least: float = SKIN_LEFT
-    hoop: float = WALL
 
 
 STANDARD = Walls()                     # the signed piece, judged against the photo
-# the lightweight version. The floor for 18k is .6 (engine/lighten.py KARAT_FLOORS); .02 to .03 over it for the facets. Behind
-# the roundels, whose lines are .25 deep, and round the hinge the hoop stays as it is: under the lines it is at the floor already
-LIGHT = Walls(skin=.70, least=.63, hoop=.62)
+# the lightweight version: the closed heads alone. The floor for 18k is .6 (engine/lighten.py KARAT_FLOORS); .03 over it for the facets.
+# The hoop keeps its wall: through every opening one looks at the inside of it (bench.shown_loss)
+LIGHT = Walls(skin=.70, least=.63)
 
 
 SKIN_FACES = 300_000, 120_000           # outside and inside of one head: facets of .08 mm, level enough for the printer's bar
@@ -322,11 +321,22 @@ def hollow_head(walls: Walls = STANDARD, side: int = -1) -> m3d.Manifold:
 
 def head_walls(form: clay.Clay, walls: Walls) -> tuple:
     """(wall, least wall) of a head. A lighter one keeps the standard's round the clasp, where the room cut for the other head's
-    knuckle would open the hollow to the front."""
+    knuckle would open the hollow to the front, and on the side to the wrist, which shows deep down through the net."""
     if walls == STANDARD:
         return SKIN, SKIN_LEFT
-    on = ease((clasp_away(form) - CLASP_R - APART_CLASP - 1.0) / 1.0)[..., None].astype(np.float32)
+    on = ease((clasp_away(form) - CLASP_R - APART_CLASP - 1.0) / 1.0)[..., None] * ease((off_wrist(form) - 32) / 12)
+    on = on.astype(np.float32)
     return SKIN + (walls.skin - SKIN) * on, SKIN_LEFT + (walls.least - SKIN_LEFT) * on
+
+
+def off_wrist(form: clay.Clay) -> np.ndarray:
+    """Degrees round the head from its side to the wrist, for each cell of the grid."""
+    middle = np.asarray(head_axis(400)[0], float)[:, :2]
+    x, y, z = (form.lo[k] + form.step * np.arange(form.field.shape[k]) for k in range(3))
+    q = np.stack(np.meshgrid(x, y, indexing='ij'), -1)
+    off = q - middle[cKDTree(middle).query(q)[1]]
+    down = -np.sign(off[..., 1]) * np.hypot(*np.moveaxis(off, -1, 0))
+    return np.degrees(np.arctan2(np.abs(z)[None, None], down[..., None]))
 
 
 def clasp_away(form: clay.Clay) -> np.ndarray:
@@ -707,26 +717,13 @@ def split_edges() -> m3d.Manifold:
     return bowed((rod(TUBE_R + .5, s - half + .01, s + half - .01) - waist).refine_to_length(.4), s)
 
 
-def bore(wall: float, s: float, end: float) -> m3d.Manifold:
-    """The hoop's hollow: `wall` of gold round it, WALL at the hinge (s), in a soft ramp: a step inside is a cut too fine to print."""
-    ring = np.asarray(m3d.CrossSection.circle(1, STEPS_ROUND).to_polygons()[0])
-
-    def lay(p):
-        p = np.asarray(p)
-        on = p[:, 2] * (end + 6) - 3
-        gold = wall + (WALL - wall) * (1 - ease((np.abs(on - s) - 3.7) / 2.5))
-        return hoop_place(on, np.arctan2(-p[:, 1], p[:, 0]), (TUBE_R - gold) * np.hypot(p[:, 0], p[:, 1]))
-    return m3d.Manifold.extrude(m3d.CrossSection([ring]), 1.0, int((end + 6) / .7)).warp_batch(lay)
-
-
-def halves_of_hoop(walls: Walls = STANDARD) -> tuple[m3d.Manifold, m3d.Manifold]:
+def halves_of_hoop() -> tuple[m3d.Manifold, m3d.Manifold]:
     """The pierced tube with its two roundels, split at the hinge: the short half (left head) and the long one."""
     s, end, plate_at = along(HINGE_AT), hoop().x[-1], along(PLATE_AT)
     holes = pierced([form for _, form in all_openings(places_read())])
-    tube = rod(TUBE_R, -1.2, end + 1.2) - bore(walls.hoop, s, end) - holes
+    tube = rod(TUBE_R, -1.2, end + 1.2) - rod(TUBE_R - WALL, -3, end + 3) - holes
     hollow = unary_union([oval(s, -.7, APART).difference(box(s - 3.7, -99, s + 3.7, 99)), oval(plate_at, -.7)])
-    if walls.hoop == WALL:                                                                    # behind the plates: one even wall. The light one's is even as it is
-        tube -= on_hoop(hollow, TUBE_R - WALL - .3, TUBE_R - WALL + PLATE_HIGH - .05)
+    tube -= on_hoop(hollow, TUBE_R - WALL - .3, TUBE_R - WALL + PLATE_HIGH - .05)          # behind the plates: one even wall
     solid = across(KNUCKLE + SEAT + SEAT_WALL, -9, 9).transform(hinge_frame()) ^ rod(TUBE_R, s - 4, s + 4)          # gold behind the seats
     # the corners between that gold's inside and the split, broken
     groove = m3d.Manifold.cube([18, .78, .78], True).rotate([45, 0, 0]).translate([0, .48, -KNUCKLE - SEAT - SEAT_WALL])
@@ -801,9 +798,9 @@ def clasp_pin() -> m3d.Manifold:
 def bodies(walls: Walls = STANDARD) -> tuple[m3d.Manifold, m3d.Manifold]:
     """The two castings in the closed position."""
     end = hoop().x[-1]
-    left = hollow_head(walls, -1) - rod(TUBE_R - walls.hoop, -4.0, 1)
-    right = on_the_right(hollow_head(walls, 1)) - rod(TUBE_R - walls.hoop, end - 1, end + 4.0)
-    short, long = halves_of_hoop(walls)
+    left = hollow_head(walls, -1) - rod(TUBE_R - WALL, -4.0, 1)
+    right = on_the_right(hollow_head(walls, 1)) - rod(TUBE_R - WALL, end - 1, end + 4.0)
+    short, long = halves_of_hoop()
     knuckle_l, knuckle_r, room_l, room_r = clasp_knuckles()
     bore = upright(CLASP_HOLE, -9, 9) + mouth(1) + mouth(-1)
     left, right = left - room_l + knuckle_l, right - room_r + knuckle_r

@@ -176,7 +176,7 @@ def held_apart(off: dict) -> dict:
 
 
 FINE = 2                        # the see-through picture is drawn at so many times the photo's pixels
-WEIGHTS = kada.STANDARD, kada.LIGHT
+WALLS = kada.WALL, kada.WALL - .1                 # mm; a little thinner too, so that no hole at the limit of the check opens
 break_through.OPEN_SHARE *= 1.5  # here only, in this program's own reading: what it calls open must hold on the finished metal in the sign-off too
 ASIDE = .35                     # mm an opening may still go: glare and dirt hide the edge of some
 
@@ -200,21 +200,21 @@ class Through:
 
     def drawn(self, form) -> list[np.ndarray]:
         q = np.array(form.exterior.coords)
-        return [self.cam.project(kada.hoop_place(q[:, 0], q[:, 1] / kada.TUBE_R, r))[0] for r in (kada.TUBE_R - kada.WORN, *(kada.TUBE_R - w.hoop for w in WEIGHTS))]          # the skin's edge is broken
+        return [self.cam.project(kada.hoop_place(q[:, 0], q[:, 1] / kada.TUBE_R, r))[0] for r in (kada.TUBE_R - kada.WORN, *(kada.TUBE_R - wall for wall in WALLS))]          # the skin's edge is broken
 
     def closed(self, box: tuple[int, int, int, int], names=None) -> list[tuple[float, float, float]]:
-        """(width mm, x, y) of each see-through hole in the photo's box (x0, y0, x1, y1) where the photo shows gold, in
-        either weight: the light one's thinner wall lets more through."""
-        return [hole for k in range(len(WEIGHTS)) for hole in self.closed_in(k, box, names)]
+        """(width mm, x, y) of each see-through hole in the photo's box (x0, y0, x1, y1) where the photo shows gold, through
+        either wall: a thinner one lets more through."""
+        return [hole for k in range(len(WALLS)) for hole in self.closed_in(k, box, names)]
 
-    def closed_in(self, weight: int, box, names) -> list[tuple[float, float, float]]:
+    def closed_in(self, which: int, box, names) -> list[tuple[float, float, float]]:
         x0, y0, x1, y1 = box
         layers = [[Image.new('1', ((x1 - x0) * FINE, (y1 - y0) * FINE)) for _ in range(2)] for _ in range(2)]
         for n in names or self.names:
             rings = self.rings[n]
             if (rings[0].max(0) < (x0, y0)).any() or (rings[0].min(0) > (x1, y1)).any():
                 continue
-            for r, ring in enumerate((rings[0], rings[1 + weight])):
+            for r, ring in enumerate((rings[0], rings[1 + which])):
                 side = int(np.sin(self.forms[n].centroid.y / kada.TUBE_R) > 0)
                 ImageDraw.Draw(layers[side][r]).polygon([tuple(v) for v in (ring - (x0, y0)) * FINE], fill=1)
         parts, _ = label(np.logical_and.reduce([np.asarray(im) for side in layers for im in side]))
