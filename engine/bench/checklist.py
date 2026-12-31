@@ -219,12 +219,13 @@ def hinge_failures(assembly) -> tuple[list[str], list[str]]:
     return [f for failing, _ in found for f in failing], [n for _, notes in found for n in notes]
 
 
-def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kind: str, karat: int, analysed=None) -> dict:
+def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kind: str, karat: int, analysed=None,
+             bodies: int = 1) -> dict:
     """The quality gate on the delivered metal; with claws cast open, "are the stones held" on the set form.
     analysed: castability's report on `metal`, so the gate does not measure it a second time; None: it measures."""
     if as_set is None:
         return quality.gate(metal, list(stones), kind=kind, karat=karat, castability=analysed)
-    claws.check_as_set(as_set, metal, stones)
+    claws.check_written(as_set, metal, stones, bodies)
     cast = quality.gate(metal, kind=kind, karat=karat, castability=analysed, cut_by=list(stones),
                         checks=tuple(c for c in quality.CHECKS if c != 'stones'))
     held = quality.gate(as_set, list(stones), kind=kind, karat=karat, checks=('stones',))
@@ -695,7 +696,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     sent = trimesh.load(files['stl'])                                 # read once, shared
     cast, field, made_by = measured(sent)
     qual = kept('quality', (sent, as_set, stones, order.kind, karat),
-                lambda: _quality(sent, as_set, stones, order.kind, karat, cast))
+                lambda: _quality(sent, as_set, stones, order.kind, karat, cast, order.bodies))
     differs = built_differs(metal, sent, order, made_by, early or analyse)
     del field                                                        # its last reader; 1.8 GB for 4 million facets
     failing = [] if castings else casting_failures(cast)      # declared castings are judged each, below

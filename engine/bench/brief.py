@@ -66,9 +66,7 @@ def filled(refs: list[str], reading: Reading) -> list[str]:
     return out
 
 
-def covers(prefix: str, name: str) -> bool:
-    """`head.prong` covers head.prong_4; `bail` covers bail.hinged; `ring` covers ring.halo."""
-    return name == prefix or name.startswith((prefix + '.', prefix + '_'))
+covers = know.under
 
 
 def _term(page: Page, term) -> None:
@@ -282,6 +280,12 @@ def maps_of(reading: Reading) -> list[str]:
             or name == 'pave_eternity' and re.search(ALL_ROUND, said, re.IGNORECASE)]
 
 
+def _piece(reading: Reading) -> frozenset[str]:
+    """What a map place's `on` is matched against: the kind, the parts, `child`."""
+    names, plain = _raised(reading)
+    return frozenset(names | plain - {'every'})
+
+
 def _maps(page: Page, reading: Reading) -> None:
     """Send the designer to the page of decided answers for the piece's kinds (know.reading_page) before any search."""
     names = maps_of(reading)
@@ -289,7 +293,7 @@ def _maps(page: Page, reading: Reading) -> None:
         return
     page.head('## Read first', 'decided')
     page.add(f'The page of everything decided for {", ".join(names)}, in order: the `brief` tool gives it after this '
-             f'brief (else `python -m bench.know --page {" ".join(names)}`). Search (`ask`) only for what is not on it.')
+             f'brief (else `python -m bench.know --page {" ".join(names)} --on {" ".join(sorted(_piece(reading)))}`). Search (`ask`) only for what is not on it.')
 
 
 def reading_page(reading: Reading, without: tuple[str, ...] = ()) -> str:
@@ -297,7 +301,7 @@ def reading_page(reading: Reading, without: tuple[str, ...] = ()) -> str:
     names = maps_of(reading)
     hidden = '|'.join(rf'\b{re.escape(w)}\b' for w in without)
     page = Page(re.compile(hidden, re.IGNORECASE) if hidden else None, without)
-    return know.reading_page(names, lambda said: page.is_closed(Line(said, '', 'rule'))) if names else ''
+    return know.reading_page(names, lambda said: page.is_closed(Line(said, '', 'rule')), on=_piece(reading)) if names else ''
 
 
 def _sizes(page: Page, book: dict) -> None:
