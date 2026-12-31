@@ -17,6 +17,7 @@
   "RISKY: 12 bars, thinnest first: 0.45 mm at [-2.8, -3.16, 12.18], 0.45 mm at [2.81, 3.14, 12.17], 0.45 mm at [-4.34, -0.04, 11.33], 0.45 mm at [4.34, 0.03, 11.33], 0.45 mm at [-1.89, 3.3, 10.65], 0.46 mm at [2.11, -1.23, 12.05], 0.46 mm at [-0.84, -5.05, 11.9], 0.46 mm at [1.88, -3.31, 10.66], 0.46 mm at [-1.71, 2.28, 10.67], 0.46 mm at [1.71, -2.27, 10.66], 0.46 mm at [0.27, 4.97, 11.55], 0.48 mm at [0.17, -4.88, 11.3]",
   "RISKY: 12 tips, thinnest first: 0.44 mm at [-0.14, -2.19, 10.78], 0.45 mm at [3.47, -1.91, 10.99], 0.45 mm at [1.07, 4.04, 11.84], 0.45 mm at [-3.48, 1.91, 11.0], 0.45 mm at [3.61, 1.35, 11.56], 0.46 mm at [2.68, 2.41, 11.89], 0.47 mm at [-1.07, -4.02, 11.78], 0.48 mm at [0.02, 2.71, 11.22], 0.48 mm at [-3.05, 0.13, 10.73], 0.48 mm at [3.05, -0.2, 10.72], 0.49 mm at [-0.34, 3.53, 11.06], 0.50 mm at [-0.62, 2.9, 10.98]",
   "narrow gap: 2.2 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.17 mm: it may fill in the casting",
+  "no face was declared plain (Order.plain_arc_deg): ripple not measured",
   "standard: BELOW  openings_per_cm2 4.76 (designers 9.85 12#10010P.stl to 56.35 122.stl): openings right through, per cm2 of metal surface. Do: cut more openings right through, where the photo shows them (no photo was compared)",
   "standard: BELOW  surface_per_envelope 0.471 (designers 0.548 1 (193).stl to 2.117 reserved-02): metal surface per surface of its envelope (convex hull). Do: build the forms in depth: openings, layers, carved faces (no photo was compared)",
   "standard: ABOVE  polish_um 3.48 (designers 0.05 GLBR-0031.stl to 3.43 reserved-10): ripple of the surface away from edges, um. Do: smooth the surfaces"
@@ -72,7 +73,14 @@
   ],
   "notes": [
    "setter-set by choice",
-   "these stones could also be cast in place: that needs seats cut for it (before_casting=True)"
+   "these stones could also be cast in place: that needs seats cut for it (before_casting=True)",
+   "stone 0 (round 1.6 mm): 0.002 mm3 of metal stands over its girdle inside its cut outline; the setter must cut or open it, or the stone does not go in",
+   "stone 1 (round 1.6 mm): 0.016 mm3 of metal stands over its girdle inside its cut outline; the setter must cut or open it, or the stone does not go in",
+   "stone 2 (round 1.6 mm): 0.016 mm3 of metal stands over its girdle inside its cut outline; the setter must cut or open it, or the stone does not go in",
+   "stone 3 (round 1.6 mm): 0.016 mm3 of metal stands over its girdle inside its cut outline; the setter must cut or open it, or the stone does not go in",
+   "stone 4 (round 1.6 mm): 0.016 mm3 of metal stands over its girdle inside its cut outline; the setter must cut or open it, or the stone does not go in",
+   "stone 5 (round 1.6 mm): 0.016 mm3 of metal stands over its girdle inside its cut outline; the setter must cut or open it, or the stone does not go in",
+   "stone 6 (round 1.6 mm): 0.016 mm3 of metal stands over its girdle inside its cut outline; the setter must cut or open it, or the stone does not go in"
   ]
  },
  "files": {
@@ -742,7 +750,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "744c8da66762",
+ "rules": "e77e9914e3f8",
  "weight": {
   "cast_g": 1.481,
   "stones_g": 0.035,
@@ -777,6 +785,7 @@
    "RISKY: 12 bars, thinnest first: 0.45 mm at [-2.83, -3.13, 12.17], 0.45 mm at [2.81, 3.15, 12.18], 0.45 mm at [-0.83, -5.06, 11.9], 0.45 mm at [4.34, 0.02, 11.33], 0.45 mm at [-4.34, -0.03, 11.33], 0.46 mm at [-1.91, 3.28, 10.66], 0.46 mm at [1.92, -3.28, 10.66], 0.46 mm at [-1.7, 2.27, 10.67], 0.46 mm at [1.72, -2.28, 10.67], 0.47 mm at [0.24, 4.96, 11.54], 0.47 mm at [0.18, -4.86, 11.31], 0.49 mm at [-0.53, 3.33, 11.0]",
    "RISKY: 12 tips, thinnest first: 0.43 mm at [-1.07, -4.06, 11.88], 0.44 mm at [0.15, 2.19, 10.78], 0.45 mm at [-3.47, 1.9, 11.02], 0.45 mm at [1.09, 4.05, 11.88], 0.45 mm at [3.6, 1.38, 11.59], 0.45 mm at [3.47, -1.91, 10.98], 0.46 mm at [2.7, 2.36, 11.91], 0.46 mm at [-0.11, -2.22, 10.78], 0.46 mm at [-3.61, -1.37, 11.56], 0.48 mm at [0.02, 2.71, 11.3], 0.48 mm at [3.06, -0.19, 10.72], 0.49 mm at [-3.06, 0.22, 10.73]",
    "narrow gap: 2.0 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.15 mm: it may fill in the casting",
+   "no face was declared plain (Order.plain_arc_deg): ripple not measured",
    "standard: BELOW  openings_per_cm2 4.72 (designers 9.85 12#10010P.stl to 56.35 122.stl): openings right through, per cm2 of metal surface. Do: cut more openings right through, where the photo shows them (no photo was compared)",
    "standard: BELOW  surface_per_envelope 0.476 (designers 0.548 1 (193).stl to 2.117 reserved-02): metal surface per surface of its envelope (convex hull). Do: build the forms in depth: openings, layers, carved faces (no photo was compared)",
    "standard: ABOVE  polish_um 3.82 (designers 0.05 GLBR-0031.stl to 3.43 reserved-10): ripple of the surface away from edges, um. Do: smooth the surfaces"
@@ -833,7 +842,14 @@
    ],
    "notes": [
     "setter-set by choice",
-    "these stones could also be cast in place: that needs seats cut for it (before_casting=True)"
+    "these stones could also be cast in place: that needs seats cut for it (before_casting=True)",
+    "stone 0 (round 1.6 mm): 0.002 mm3 of metal stands over its girdle inside its cut outline; the setter must cut or open it, or the stone does not go in",
+    "stone 1 (round 1.6 mm): 0.016 mm3 of metal stands over its girdle inside its cut outline; the setter must cut or open it, or the stone does not go in",
+    "stone 2 (round 1.6 mm): 0.016 mm3 of metal stands over its girdle inside its cut outline; the setter must cut or open it, or the stone does not go in",
+    "stone 3 (round 1.6 mm): 0.016 mm3 of metal stands over its girdle inside its cut outline; the setter must cut or open it, or the stone does not go in",
+    "stone 4 (round 1.6 mm): 0.016 mm3 of metal stands over its girdle inside its cut outline; the setter must cut or open it, or the stone does not go in",
+    "stone 5 (round 1.6 mm): 0.016 mm3 of metal stands over its girdle inside its cut outline; the setter must cut or open it, or the stone does not go in",
+    "stone 6 (round 1.6 mm): 0.016 mm3 of metal stands over its girdle inside its cut outline; the setter must cut or open it, or the stone does not go in"
    ]
   },
   "files": {
@@ -1491,7 +1507,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "744c8da66762",
+  "rules": "e77e9914e3f8",
   "weight": {
    "cast_g": 1.466,
    "stones_g": 0.035,
@@ -1527,8 +1543,8 @@
  "stamp": {
   "round": 17,
   "first_signed": "2026-12-23T18:00:26+00:00",
-  "signed": "2026-12-31T12:40:07+00:00",
-  "minutes": 11199.7,
-  "sign_minutes": 17.7
+  "signed": "2026-12-31T13:31:36+00:00",
+  "minutes": 11251.2,
+  "sign_minutes": 17.0
  }
 }
