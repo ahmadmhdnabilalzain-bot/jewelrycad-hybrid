@@ -1,6 +1,6 @@
 # piece-4: link bracelet glbr0031, then parrot pendant rehearsal_r2
 
-**State 14:10:** bracelet rebuilt after three judges' cards (same piece 2 of 3, luxury 0 of 3 on 535b58aa), its part tests pass, NOT signed yet. Parrot mended, being signed.
+**State 18:00:** parrot SIGNED in both weights, nothing failing, 17.67 and 14.09 g; judges not yet. Bracelet rebuilt after three judges' cards, part tests pass, being signed.
 
 ## Tool faults (number, file: what happened: what I did)
 **Not measured by any check.**
@@ -29,6 +29,7 @@
 - (13) `checklist.sign_off` leaves about 400 MB of pickles per run in `*.checks`: they fill the disk. (15) The heavy steps do not know of each other: two builds beside a sign-off (15 GB machine) and the kernel kills one without a message in its log. (16) `sign_off.json`, `STANDARD.md` and `files.csv` quote measures of single designer files: reported to the lead, not touched.
 - (36) No path for a linked piece cast in several files: `Order.joint` wants every part soldered to the first, and `parts` without it is refused. The bracelet's strap is its own casting and the line must be cast with the clasp open; a script of mine wrote and checks both. (40) `claws.check_as_set` subtracts whole pieces: the written file is rounded, so its walls cross the drawn ones everywhere, and the bracelet (1.72 M faces) broke 13 GB; two sign-offs killed. Body by body it takes 38 s. Mended with the lead's leave. (52) `tools/sign_record.py` does not clear the output folder: an STL of an earlier run with another name (`rehearsal_r2_piece_18Y_v1_mm.stl`) made the parrot refused after 25 minutes. Moved the file.
 - (54) A signing beside my part tests was killed for memory (exit -9, 13:22): the sign-off says only the exit code. Mine to blame, see 15.
+- (55) I committed three bracelet pictures at 11:34 without a line in `tools/image_sources.tsv`; one (`sheet_light.jpg`) held a new copy of a photo with no recorded licence. Taken out of the tree at 18:00; it is still in the branch's history. `tools/test_image_sources.py` finds it in a second: run it before every commit of a picture. (56) The parrot's cut-out photo has no hole in the bail, so `openings` calls the true hole a fault of the build.
 
 ## Minutes of each step (UTC, 30 to 31 December)
 Bracelet: 20:14 rules and old piece; 20:16 photo, camera, measures; 20:28 new build; 20:43 detail fixes, taper; 21:10 both weights, thin metal; 21:35 key pads, sheet; 22:03 printers fell, traced, fixed; 22:30 light clasp's steps; 23:08 done. Pictures 14 shots, 50 min of machine time beside other work.
