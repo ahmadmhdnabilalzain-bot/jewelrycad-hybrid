@@ -18,7 +18,7 @@
   "engine/bench/part_library/test_border.py": 65,
   "engine/bench/part_library/test_cells.py": 14,
   "engine/bench/part_library/test_filigree.py": 80,
-  "engine/bench/part_library/test_gallery.py": 238,
+  "engine/bench/part_library/test_gallery.py": 582,
   "engine/bench/part_library/test_granules.py": 130,
   "engine/bench/part_library/test_halo.py": 21,
   "engine/bench/part_library/test_lace_dome.py": 36,

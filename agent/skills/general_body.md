@@ -29,6 +29,8 @@ of the bottom; 180 all round), and the sign-off refuses a ripple over 0.03 mm on
 out; the report then says ripple was not measured.
 Give `plain_section=((0, t), (90, t), (180, t))` too, the thickness meant at degrees from the bottom: a wave longer than
 a third of the arc is form, and only this shows it.
+A lighter version that takes its gold out from the finger's side: the same order with `opened_back=True`; its bore is then
+not judged as plain, its outside still is.
 
 Where the form holds no band round the finger, one is added and `report['remarks']` says so: look at the photo (open
 by design: photo wins, say so), and pass those lines to `sign_off(..., remarks=...)` so the sheet says it.

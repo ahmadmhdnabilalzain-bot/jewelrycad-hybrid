@@ -120,6 +120,8 @@ def test_a_lighter_version_is_thinner_and_still_the_same_order():
     assert _differs(piece, of(plain_section=((0, 0.95), (180, 0.9)))) is None
     for k in ({'plain_arc_deg': None}, {'plain_arc_deg': 40.0}, {'plain_section': None}, {'inner_diameter_mm': 18.0}):
         assert _differs(piece, of(**k)) == 'another order', k
+    assert _differs(piece, of(opened_back=True)) is None                      # its gold came out from the finger's side
+    assert _differs(of(opened_back=True), piece) == 'another order', 'a standard is not opened to save gold'
 
 
 def test_an_opened_back_is_no_ripple_and_the_outside_is_still_read():

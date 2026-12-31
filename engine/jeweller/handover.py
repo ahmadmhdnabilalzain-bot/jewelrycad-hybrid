@@ -613,8 +613,9 @@ def _digest(packed: Path) -> str:
 def _differs(piece: Piece, lighter: Piece) -> str | None:
     """What makes the lighter build another piece; its stones are compared by versions.lightweight."""
     # plain_section is the thickness each version was built with, and each is signed against its own; all else, the
-    # plain arc with it, is the same order
-    if replace(lighter.order, plain_section=piece.order.plain_section) != piece.order \
+    # plain arc with it, is the same order. Only the lighter one may say that it was opened from the finger's side
+    opened = {} if piece.order.opened_back else {'opened_back': False}
+    if replace(lighter.order, plain_section=piece.order.plain_section, **opened) != piece.order \
             or (lighter.order.plain_section is None) != (piece.order.plain_section is None):
         return 'another order'
     # the overlap is each version's own score through that camera, not the camera: a thinner band scores a little otherwise
