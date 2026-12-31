@@ -50,7 +50,7 @@ seen(ax[0, 0], hollow, metal.AWAY, (0, .656, -.755), 'HOLLOW, the side that lies
 seen(ax[0, 1], hollow, (0, -.656, .755), (0, .755, .656), 'HOLLOW, from below as it hangs: no drain shows')
 cut(ax[1, 0], hollow, (0, 0, 0), (1, 0, 0), 2, 1, 'HOLLOW cut down the middle, mm')
 cut(ax[1, 1], hollow, (0, -2, 0), (0, 1, 0), 0, 2, 'HOLLOW cut across at eye height, mm')
-fig.suptitle(f'Both drains ({metal.DRAIN} mm) are closed after casting: the investment is washed out, a turned plug of the same gold pressed in,\nsoldered or laser welded all round, filed flush and polished with the skin.\nNo photo shows the back: the backs of ears and horns and the throat are our reading; photos of them would settle it.', fontsize=14)
+fig.suptitle(f'Both drains taper ({metal.DRAIN} mm inside, {metal.DRAIN + 4 * metal.WIDER:.1f} mm at the skin): a turned plug wedges and cannot fall in. Wash the investment out,\nsolder the nape plug first, close the jaw plug last by laser only (no torch once the air is shut in), file flush, polish.\nNo photo shows the back: the backs of ears and horns and the throat are our reading; photos of them would settle it.', fontsize=14)
 plt.tight_layout(rect=(0, 0, 1, .985))
 plt.savefig(Path(sys.argv[2]) / 'hollow_inside.jpg', dpi=90, pil_kwargs={'quality': 88})
 fig, ax = plt.subplots(2, 2, figsize=(17, 19))

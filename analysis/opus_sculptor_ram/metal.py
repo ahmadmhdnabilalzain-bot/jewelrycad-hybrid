@@ -25,11 +25,12 @@ WALL = 2.                      # mm. 1.5 left 4 to 8 masses that thin wall canno
 ROOTS, TAPER = 3., 1.          # the room reaches (ROOTS - WALL / TAPER) mm past the bare skull at most, and closes gently: TAPER mm of depth for each mm outwards
 # where loop, horns, cobra and ears meet the skull the wall is thinner inside, else lumps stay there that nothing feeds: middle, reach, mm less
 THINNER = [((-.4, 3.3, -3.7), (3.2, 2.4, 4.6), .6), ((4.2, -1.3, -4.4), (2.2, 2.4, 2.8), .5), ((-4.8, -1.6, -3.), (2.2, 2.4, 2.8), .5)]
-DRAIN = 2.2                    # mm; the check asks for 2.0
+DRAIN, WIDER = 2.2, .15        # mm at the room; the check asks for 2.0. The bore opens outwards, .15 mm of radius for each mm: 2.8 mm at the skin, so a turned plug wedges and cannot fall in
 AWAY = 0, -.755, -.656         # towards the chest when the amulet hangs from its loop (agent/pieces/met547771): the jaw lies flat on it
-# from inside the skull, and which way out: nape, back of the jaw. 6 mm apart, where the horns and the jaw hide them from every side but the chest;
-# 2.5 mm lower the jaw is so narrow that the hole leaves a flank of 1.2 mm
-DRAINS = (((.11, -4.32, -1.36), AWAY), ((.51, -7.94, 3.42), AWAY))
+# where the bore leaves the room, and which way out: nape, back of the jaw. 4.5 mm apart, where the horns and the jaw hide them from every side but the
+# chest. The nape's sits 1.5 mm lower than it did: file and polish did not reach it under the loop; the jaw's 2.5 mm lower would leave a flank of 1.2 mm
+DRAINS = (((.19, -6.55, -1.31), AWAY), ((.51, -8.92, 2.57), AWAY))
+SLIT = .7                      # mm: no room lower than twice this, the investment would not wash out of it
 
 
 def skin(field=None):
@@ -56,7 +57,7 @@ def hollowed(solid, wall=WALL, roots=ROOTS, taper=TAPER):
     depth = np.minimum(hollow._depth(solid), (deep + roots) * taper)
     g = solid.lo + np.stack(np.indices(depth.shape), -1) * solid.step
     wall = wall - np.max([mm * np.exp(-(((g - at) / reach) ** 2).sum(-1)) for at, reach, mm in THINNER], axis=0)
-    room = ndimage.binary_opening(depth > wall, hollow._ball(4))
+    room = ndimage.binary_opening(depth > wall, hollow._ball(round(SLIT / solid.step)))
     lab, n = ndimage.label(room)
     room = lab == 1 + np.argmax(np.bincount(lab.ravel())[1:])
     near = ndimage.binary_dilation(room, iterations=2)
@@ -65,7 +66,7 @@ def hollowed(solid, wall=WALL, roots=ROOTS, taper=TAPER):
         d = np.array(d) / np.linalg.norm(d)
         q = g - np.array(a, float)
         t = q @ d
-        hole = DRAIN / 2 - np.linalg.norm(q - np.maximum(t, 0)[..., None] * d, axis=-1)
+        hole = DRAIN / 2 + WIDER * np.clip(t, 0, 3) - np.linalg.norm(q - np.maximum(t, 0)[..., None] * d, axis=-1)
         field = joined(field, hole)
     return field.astype(np.float32), room.sum() * solid.step ** 3
 
