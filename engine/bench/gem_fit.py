@@ -40,6 +40,8 @@ GATE_FILLED = 0.02  # measured on pave heads: beads stand in 0.0032 of the cutte
 BESIDE_MM = .1                            # most a gem may sit off its seat's axis; planted: 0.3
 FILLED, RESTS = .002, .001                 # share of a cutter full of metal: at its pose at most, pushed in at least
 SEATED_MM = .1
+RESTS_THIN = .02                         # or that share of (what of the seat shows x SEATED_MM): thin wire claws hold a stone on
+#                                          under .001 of its cutter. True seats 0.044 and more, a record 0.1 mm too high 0.001
 SEAT_DEPTHS = tuple(np.arange(.04, .40, .012))   # x size under the girdle's middle: where a seat's axis is read
 ROUND = .012                             # x size a seat may be off round and still give its axis
 TILT_DEG = 2.5                           # true seats read under 0.1 degree; 5 planted reads 4.9 and more
@@ -195,13 +197,13 @@ def _pressed(metal: m3d.Manifold, body: m3d.Manifold, pose: np.ndarray) -> float
     return (body.transform(pose) ^ metal).volume() / body.volume()
 
 
-def _shown(surface, body: m3d.Manifold, W: float, pose) -> float:
-    """The share of the cutter's surface, its light hole left out, that lies on the metal."""
+def _shown(surface, body: m3d.Manifold, W: float, pose) -> tuple[float, float]:
+    """(share, area): of the cutter's surface, its light hole left out, the share that lies on the metal, and its area."""
     mesh = body.to_mesh()
     whole = trimesh.Trimesh(np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts), process=False)
     points, _ = trimesh.sample.sample_surface_even(whole, 3000, seed=0)
-    points = points[points[:, 2] > -.25 * W]
-    return _on_metal(surface, points @ pose[:, :3].T + pose[:, 3])
+    kept = points[:, 2] > -.25 * W
+    return _on_metal(surface, points[kept] @ pose[:, :3].T + pose[:, 3]), whole.area * kept.mean()
 
 
 def _seat_left(surface, metal: m3d.Manifold, spec, pose) -> bool:
@@ -209,7 +211,7 @@ def _seat_left(surface, metal: m3d.Manifold, spec, pose) -> bool:
     the metal only along its claws and beads stand over a pave seat, and both are seats. It is gone only where the
     metal no longer touches the cutter or has filled it."""
     body = seats.seat_body(spec)
-    return _shown(surface, body, spec[3], pose) >= GATE_SHOWN and _pressed(metal, body, pose) <= GATE_FILLED
+    return _shown(surface, body, spec[3], pose)[0] >= GATE_SHOWN and _pressed(metal, body, pose) <= GATE_FILLED
 
 
 def _seat_cut(surface, metal: m3d.Manifold, spec, pose) -> bool:
@@ -218,12 +220,16 @@ def _seat_cut(surface, metal: m3d.Manifold, spec, pose) -> bool:
     kind, _, _, W, _ = spec
     low, top = -.25 * W, 0.0 if kind in ('round', 'pave', 'collet') else 20.0        # not the light hole; not the beads
     body = seats.seat_body(spec)
-    if _shown(surface, body, W, pose) < SHOWN:
+    shown, area = _shown(surface, body, W, pose)
+    if shown < SHOWN:
         return False
     part = body ^ m3d.Manifold.cube((100, 100, top - low), True).translate((0, 0, (top + low) / 2))
     deeper = pose.copy()
     deeper[:, 3] -= SEATED_MM * pose[:, 2]
-    return _pressed(metal, part, pose) <= FILLED and _pressed(metal, part, deeper) > RESTS
+    if _pressed(metal, part, pose) > FILLED:
+        return False
+    rests = _pressed(metal, part, deeper)
+    return rests > RESTS or rests * part.volume() > RESTS_THIN * shown * area * SEATED_MM
 
 
 def seat_middle(spec, pose) -> np.ndarray:
