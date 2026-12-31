@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import csv
 import sys
 import tempfile
 from dataclasses import replace
@@ -742,6 +743,35 @@ def test_a_flat_butt_seam_says_its_contact_and_that_nothing_locates_it():
     assert any(NOWHERE in l and 'give it a peg or a notch' in l for l in lines), lines
     near = _seam_lines(_box(4, 3, 2), _box(4, 3, 2, (0, 0, 2.04)))           # within the solder gap
     assert any('12.0 mm2' in l for l in near), near
+
+
+def test_solder_fills_the_whole_face_and_a_laser_only_the_edge_it_reaches():
+    low, high = _mesh(_box(4, 3, 2)), _mesh(_box(4, 3, 2, (0, 0, 2)))
+    whole, edge = split.fused(low, high, 'soldered'), split.fused(low, high, 'laser welded')
+    assert abs(whole - 12.0) < 0.6, whole
+    assert abs(edge - (12.0 - 3.4 * 2.4)) < 0.6, edge           # a band 0.3 wide round the 4 x 3 face
+    pin = m3d.Manifold.cylinder(2.0, 0.8, 0.8, 64).translate((0, 0, -0.5))     # a peg 1.5 deep in a blind bore
+    bored, pegged = _box(6, 6, 3) - pin, _box(6, 6, 3, (0, 0, -3)) + pin
+    deep = split.fused(_mesh(pegged), _mesh(bored), 'laser welded')
+    assert abs(deep - (36 - 5.4 * 5.4)) < 1.2, deep             # nothing of the peg's wall: no beam gets there
+
+
+def test_every_soldered_or_welded_seam_has_its_line_and_a_weak_one_says_risky():
+    said = lambda lines: [l for l in lines if l.startswith('seam strength: low to high')]
+    line, = said(_seam_lines(_box(4, 3, 2), _box(4, 3, 2, (0, 0, 2))))
+    assert 'contact 12.0 mm2 within 0.05' in line and 'located: no' in line and 'solder fills the whole face' in line, line
+    assert 'about 4200 N' in line and 'RISKY' not in line and line.endswith('dental standard, estimate, not tested'), line
+    small = _box(0.3, 0.3, 1, (0, 0, 1.5))                       # 0.09 mm2: 32 N
+    line, = said(_seam_lines(_box(4, 3, 2), small))
+    assert 'RISKY' in line and '49 N' in line and line.endswith('dental standard, estimate, not tested'), line
+
+
+def test_the_seam_figure_is_the_sourced_row():
+    table = Path(__file__).resolve().parents[2] / 'knowledge/expert/metals_casting/casting_rules.csv'
+    with open(table, newline='', encoding='utf-8') as f:
+        rows = {r['id']: r for r in csv.DictReader(f)}
+    for row in ('cast.join.solder_strength', 'cast.join.laser_strength'):
+        assert float(rows[row]['value']) == split.SEAM_MPA and rows[row]['source_url'].startswith('https://'), rows[row]
 
 
 def _pegged(flat: bool):

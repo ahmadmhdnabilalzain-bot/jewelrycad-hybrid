@@ -102,4 +102,11 @@ Dental standards: taking them for jewellery is our judgement. Load compared with
 The only stored soldered or welded seam (N7, rehearsal_r6, rehearsal_r7 name no such joint). Read with care: a laser
 weld fuses spots round the edge, not the whole face, so 650 N is a ceiling, not the weld's strength; a fused area under
 0.14 mm2 would fall below 49 N. Built with a stand-in photo. The judge measured three faces of 0.9 mm2 in all on an
-earlier rg154; this measure (faces within 0.05) gives 1.85. No sheet line yet: the lead wants the estimate of what really fuses, and the rg154 area checked, first.
+earlier rg154; this measure (faces within 0.05) gives 1.85. The sheet says for every soldered or welded seam: contact within 0.05, located yes/no, what fuses (solder: the whole
+face; laser: within 0.3 mm, our figure, of the mouth a straight beam reaches) and about how many N, RISKY under 49 N,
+"dental standard, estimate, not tested". No refusal.
+
+rg154 checked on both written STLs built from its own photo (gate-meshes rg154.input.png): within 0.05 = 1.87 mm2 from
+the ring (2.15 from the flower; plane slicing 1.6 to 1.9); on flat facets 0.6; truly touching (<= 0.002) 0.30. 1.14 of
+the 1.87 sits at a gap of 0.02 to 0.03: the peg walls and the keyed face, which solder fills and a laser does not reach.
+Laser estimate: 1.23 mm2 from the ring (about 430 N), 1.7 from the flower. The table's 1.85 was on a stand-in photo.

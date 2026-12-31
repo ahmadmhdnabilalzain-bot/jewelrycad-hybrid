@@ -61,6 +61,9 @@ PEG_LONG_MM = 1.5
 SEAT_DEEPER_MM = 0.1            # room for solder under the peg's end: the faces around it touch
 SOLDER_MM = 0.1                 # solder film counted on a joint: the skill's "0.1 mm or less" [C]
 SEAM_LEAST_MM = 0.8             # a cut through anything narrower leaves no face to solder
+SEAM_MPA = 350   # casting_rules.csv cast.join.solder_strength and .laser_strength: a dental standard's floor
+LASER_DEPTH_MM = 0.3   # how deep a laser weld goes in from the edge it reaches: our figure, no row gives one
+SEAM_LOAD_N = 49       # a 5 kg snag: our load
 SOLDER_GAP_MM = 0.05            # faces this near are held by the solder (lead's rule)
 STEP_MM = 0.25                  # the planes tried
 PAIRS = ('earrings', 'cufflinks')
@@ -962,22 +965,58 @@ def lighter_castings(piece, light: trimesh.Trimesh):
     return tuple(out)
 
 
+def _contact(a: trimesh.Trimesh, b: trimesh.Trimesh):
+    """(points of a within the solder gap of b and facing it, a's outward normal at each, mm2 each stands for,
+    all the points sampled on a, their normals, which of them are in the contact)."""
+    n = int(np.clip(a.area / 0.1 ** 2, 2000, 60_000))
+    every, face = trimesh.sample.sample_surface(a, n, seed=0)
+    every, normal = np.asarray(every), a.face_normals[face]
+    skin = cKDTree(np.asarray(trimesh.sample.sample_surface(b, n, seed=1)[0]))
+    near = np.nonzero(np.isfinite(skin.query(every, distance_upper_bound=0.4)[0]))[0]
+    met = np.zeros(n, bool)
+    if len(near):
+        _, gap, hit = trimesh.proximity.closest_point(b, every[near])
+        met[near] = (gap <= SOLDER_GAP_MM) & (np.einsum('ij,ij->i', normal[near], b.face_normals[hit]) < -0.7)
+    return every[met], normal[met], float(a.area / n), every, normal, met
+
+
+def fused(a: trimesh.Trimesh, b: trimesh.Trimesh, joint: str) -> float:
+    """mm2 of the seam that is really joined. Solder runs through the whole contact. A laser only reaches in from the
+    mouth of the seam: the contact within LASER_DEPTH_MM of a point beside it that a straight beam gets to."""
+    on, _, each, every, normal, met = _contact(a, b)
+    if not len(on) or joint != 'laser welded':
+        return float(len(on) * each)
+    beside = np.nonzero(~met & (cKDTree(on).query(every, distance_upper_bound=LASER_DEPTH_MM)[0] < np.inf))[0]
+    if len(beside):
+        beside = beside[trimesh.proximity.closest_point(b, every[beside])[1] <= 2 * SOLDER_GAP_MM]
+    if not len(beside):
+        return 0.0
+    both = trimesh.util.concatenate([a, b])
+    seen = np.zeros(len(beside), bool)
+    for tilt in (None, 0, 1, 2):                        # square to the surface, else leaning toward each axis
+        aim = normal[beside].copy()
+        if tilt is not None:
+            for sign in (1.0, -1.0):
+                leant = aim + sign * np.eye(3)[tilt]
+                leant /= np.maximum(np.linalg.norm(leant, axis=1), 1e-9)[:, None]
+                left = np.nonzero(~seen & (np.einsum('ij,ij->i', leant, aim) > 0.5))[0]
+                if len(left):
+                    seen[left] = ~both.ray.intersects_any(every[beside[left]] + 1e-3 * aim[left], leant[left])
+        else:
+            seen = ~both.ray.intersects_any(every[beside] + 1e-3 * aim, aim)
+    mouth = every[beside[seen]]
+    if not len(mouth):
+        return 0.0
+    return float((cKDTree(mouth).query(on)[0] <= LASER_DEPTH_MM).sum() * each)
+
+
 def seam(a: trimesh.Trimesh, b: trimesh.Trimesh) -> tuple[float, bool]:
     """(mm2 of a within the solder gap of b and facing it, whether the two locate each other). Located: at first order no
     slide across the way they go in by, and no turn about it, keeps every touching face from running into the other."""
-    n = int(np.clip(a.area / 0.1 ** 2, 2000, 60_000))
-    on, face = trimesh.sample.sample_surface(a, n, seed=0)
-    on, out = np.asarray(on), a.face_normals[face]
-    skin = cKDTree(np.asarray(trimesh.sample.sample_surface(b, n, seed=1)[0]))
-    near = np.isfinite(skin.query(on, distance_upper_bound=0.4)[0])
-    on, out = on[near], out[near]
-    if len(on):
-        _, gap, hit = trimesh.proximity.closest_point(b, on)
-        met = (gap <= SOLDER_GAP_MM) & (np.einsum('ij,ij->i', out, b.face_normals[hit]) < -0.7)
-        on, out = on[met], out[met]
+    on, out, each, *_ = _contact(a, b)
     if len(on) < 10:
         return 0.0, False
-    area = float(len(on) * a.area / n)
+    area = float(len(on) * each)
     way = out.mean(0)                                           # from a into b, over the whole contact
     if np.linalg.norm(way) < 0.1:                               # wrapped round (a pin in a hole): along its axis
         way = np.linalg.eigh(out.T @ out)[1][:, 0]
@@ -1090,11 +1129,19 @@ def sheet(order, plan: Plan, stones=(), bought_g: float = 0.0) -> list[str]:
     bought = f' + bought or hand-made parts {bought_g:.2f} g' if bought_g else ''
     out.append(f"finished whole {total['finished_g'] + bought_g:.2f} g: castings {total['castings_g']:.2f} g{bought} + solder about "
                f"{total['solder_g']:.2f} g (our estimate: seam area x {SOLDER_MM:g} mm), before polishing")
-    met = seams_of(plan)
+    met, parts = seams_of(plan), dict(plan.parts)
     for a, b, area, located in met:
         out.append(f'seam: {a} to {b}, faces within {SOLDER_GAP_MM:g} mm: {area:.1f} mm2'
                    + ('; located: goes together one way only; fitted faces left at nominal size, the workshop fits them'
                       if located else f'; nothing shows where it belongs, give it a peg or a notch ({a} to {b})'))
+        joined = fused(parts[a], parts[b], plan.joint)
+        how = ('solder fills the whole face' if plan.joint == 'soldered' else
+               f'a laser reaches the edge only, {LASER_DEPTH_MM:g} mm deep (our figure): {joined:.2f} mm2 fuses')
+        holds = joined * SEAM_MPA
+        weak = f'; RISKY: under {SEAM_LOAD_N} N (a 5 kg snag, our load)' if holds < SEAM_LOAD_N else ''
+        out.append(f'seam strength: {a} to {b}, contact {area:.1f} mm2 within {SOLDER_GAP_MM:g}, located: '
+                   f'{"yes" if located else "no"}; {how}: about {float(f"{holds:.2g}"):.0f} N{weak}; dental standard, '
+                   'estimate, not tested')
     before = {s.extra.get('set_before') for s in stones} - {None}
     if before & {n for a, b, *_ in met for n in (a, b, a.split('_', 1)[-1], b.split('_', 1)[-1])}:
         out.append('join: stones are set before this seam: laser weld it, or put a heat shield on the stones')
