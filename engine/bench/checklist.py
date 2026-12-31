@@ -619,6 +619,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     qual = kept('quality', (sent, as_set, stones, order.kind, karat),
                 lambda: _quality(sent, as_set, stones, order.kind, karat, cast))
     differs = built_differs(metal, sent, order, made_by, early or analyse)
+    del field                                                        # its last reader; 1.8 GB for 4 million facets
     failing = [] if castings else casting_failures(cast)      # declared castings are judged each, below
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
     failing += [r.line() for r in gate.results if r.status == 'fail']
@@ -693,6 +694,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes + turned
     notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else [])
     if elements:
+        del sent                                                     # the notes measure the built mesh once more
+        metal._cache.clear(exclude={'face_normals', 'vertex_normals'})
         notes += standard.sign_off_lines(metal, elements)
     if cut:     # the casters' files are the parts; the whole piece stays for looking at, under a name that says so
         plain = split.write(plan_cut, order, out_dir, joined=False)
