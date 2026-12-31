@@ -1,9 +1,9 @@
 # piece-2: rg154, then rg173 in place of rehearsal_r1
 
 ## State
-- **rg154**: 3 of 3 judges yes (same piece, luxury, both weights) on 5618065a. Their last three small remarks are built (NOTES 17, `changed.jpg`): recess round each small stone, right claw's foot, hub line from below. Signed, 1.637 g and 1.542 g, nothing failing, printers and casters 10/10. To be looked at again by the judges. The light one by the finished rule for visible loss: nothing seen; no skin lies more than 0.054 mm from the standard's (measured apart from the check), band 1.044 for 1.144 mm wide, saving 0.09 g, 6 %.
+- **rg154**: LAST BUILD done (NOTES 18, `changed.jpg`), after yes from 3 of 3 judges on 5365d3ba: hub point rolled, bevel behind the right claw runs out, bench text (real file names, weld fillet 0.2 mm, caster confirms the 0.36 beads). Deeper recess tried, NOT built: dark line, side wall 0.074 for 0.109. Nothing else moved over 0.0003 mm. Signed on 8daa5ccd, 1.637 and 1.543 g, nothing failing, printers and casters 10/10. The changed places are not judged yet.
 - **rehearsal_r1**: not touched; another session has it.
-- **rg173**: one round from the three judges' cards built (NOTES 4, 5, 7, 10): one broad roll, smooth dish, closed bridge, round bezel lip. Signed in both weights, 1.236 g and 1.160 g, nothing failing, printers and casters 10/10. NOT judged yet. Bead tops 0.29 over the roll (0.19 before): the price of the broad roll.
+- **rg173**: the judges' step inside the lip is built (NOTES, `changed.jpg`): 0.154 to 0.167 mm at 24 angles in both weights, flat floor, bezel onto the stone, tube's edge rolled. Signed on 8daa5ccd, 1.240 and 1.164 g, nothing failing, printers and casters 10/10. NOT judged yet. The lip rose 0.12 mm, so bead tops stand 0.17 over it (0.29 before).
 
 ## Tool, check and pool faults
 1. `thumb.wikimedia.org` refused (403) by the network policy; r1's photo is in no release and not in git. Told the lead, did not go round it.
@@ -36,17 +36,16 @@
 28. `engine/test_bench_brief.py` line 272 fails on the lead's tip ba7f85c itself (`#pave_bead`, `#pave_gap`, `#shank_thickness` no longer all in the pave brief); not from this branch.
 29. Heights from one photo: unroll it round the head's axis on level planes; an edge lies straight only at its own height. This gave rg173's rim in 0.03 mm, by hand; no bench tool does it yet.
 30. `seats.manifold_to_trimesh` puts the seats' record in the mesh's metadata; a mesh made anew without it fails the sign-off with "not read off the seat" for all stones, and nothing says why (20 min lost).
+31. The delivery check refuses STL files of an EARLIER signing in the same folder (rightly), but `sign` does not clear them and does not say they are old: after the new file names came, `rg154_ring.stl` of the evening before failed the piece. Deleted by hand.
 
 ## Minutes (UTC)
 | step | from | to |
 |---|---|---|
 | rules, photo, baseline sign-off; measuring slope and corners, new petals and beads | 17:50 | 18:07 |
 | posts, split root, arm, edges (6 builds, 2 to 47 s each) | 18:07 | 18:17 |
-| sign-off, nick fault, sign-off again | 18:17 | 18:24 |
-| likeness, stones, sheet, notes | 18:24 | 18:31 |
+| sign-off, nick fault, sign-off again; likeness, stones, sheet, notes | 18:17 | 18:31 |
 | rg173: readings, new wire, rim, lip, bed, joints, three sign-offs (4 builds) | 18:27 | 18:46 |
-| rg173: measures on the written STL, sheet, notes | 18:44 | 18:49 |
-| rg173: re-sign on the lead's tip, pictures | 18:46 | 18:59 |
+| rg173: measures on the written STL, sheet, notes, re-sign, pictures | 18:44 | 18:59 |
 | rg154: five remarks and the setter's room (9 builds, 5 sign-offs; 10 of it lost to fault 19) | 18:51 | 19:36 |
 | rg154 and rg173: the judge's 14 points (12 builds, 7 sign-offs) | 20:14 | 21:25 |
 | rg154: legs without feet, the ripple, the setter's room, two castings (7 builds, 3 sign-offs) | 21:39 | 22:17 |
@@ -57,3 +56,5 @@
 | rg154: judge-3's points, needles, light version, bending, merge (9 builds, 7 sign-offs) | 03:09 | 04:31 |
 | rg173: the three cards: roll, dish, bridge, bezel, light wall, merge (7 builds, 4 sign-offs) | 05:11 | 06:05 |
 | rg154: the judges' last three remarks, then the lead's (black frame, nick): 13 builds, 6 row shapes measured, 7 sign-offs | 06:08 | 08:20 |
+| rg173: step inside the lip (8 floors tried, 3 sign-offs), merge | 08:31 | 09:35 |
+| rg154: last build (3 row shapes, 4 sign-offs), merge, both signed again | 09:35 | 10:33 |
