@@ -219,7 +219,7 @@ NAMED = {
 }
 ALL_ROUND = r'eternity|all (?:the way )?(?:a)?round'  # what a reading says when stones go round the whole band
 LOOKS = {'figures', 'masters', 'world'}                 # TODO: by file, coarse; a field on the row would say it exactly
-LATER = {'heads', 'openwork', 'chains', 'pave', 'solitaire', 'bezel', 'signet'}                 # wide maps of one kind: they follow the older rows, never crowd them out
+LATER = {'heads', 'openwork', 'chains', 'pave', 'solitaire', 'bezel', 'signet', 'casting'}                 # wide maps of one kind: they follow the older rows, never crowd them out
 
 
 def _matched(item: str, reading: Reading, names: set[str], plain: set[str]) -> int:

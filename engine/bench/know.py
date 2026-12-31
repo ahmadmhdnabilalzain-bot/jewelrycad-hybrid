@@ -269,7 +269,7 @@ def _read_all():
             continue
         if rel in ('knowledge/retired.yaml', 'knowledge/open_questions.yaml', 'knowledge/README.md'):
             continue                                                  # ids, open questions and how-to: no answers
-        if rel.startswith('knowledge/coverage/map_'):                 # the list of a kind's decisions: names, no answers
+        if rel.startswith(('knowledge/coverage/map_', 'knowledge/coverage/unmapped')):   # lists of names, no answers
             continue
         if path.suffix == '.csv':
             yield from _csv_facts(path, rel)
@@ -324,7 +324,9 @@ ASKED_KIND = {'ring': r'(?<!jump )(?<!neck )(?<!split )(?<!end )\brings?\b', 'pe
 
 
 # sorts of piece and setting inside a kind; a decided row titled for one of them leads only a question about it
-SUBKIND = re.compile(r'\b(solitaire|engagement|eternity|pav[eé]|signet|bezel|collet|sculpted|figural|openwork|filigree)')
+SUBKIND = re.compile(r'\b(solitaire|engagement|eternity|pav[eé]|signet|bezel|collet|sculpted|figural|openwork|filigree|platinum|tension)')
+# a row titled for one route to the casting answers a question that names the route; else it is beside the point
+ROUTE = re.compile(r'\b(wax|rubber[- ]mou?ld)', re.IGNORECASE)
 NOT_NAMED = .7
 STEPS = re.compile(r'\bsteps?\b|\bhow (?:to|do i) build\b', re.IGNORECASE)
 
@@ -376,6 +378,8 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
         # the one answer stands before the rows round it; a question for the steps of a build asks for the recipe
         if ours > 1 and SUBKIND.findall(fact.title.lower()) and not _subkinds(fact.title) & _subkinds(question):
             ours = NOT_NAMED                                        # a row for one sort of piece the question never names
+        if ours > 1 and ROUTE.search(fact.title) and not ROUTE.search(question):
+            ours = .5
         if elsewhere(fact):
             ours = .5                                               # the answer for another kind of piece
         scored.append((-score * KINDS[fact.kind] * covered * ours, i))

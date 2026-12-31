@@ -5,26 +5,26 @@ Five at a time. Answer in any words; a number with "about" is fine. Each answer 
 ## Your caster
 
 ### Set 1
-1. Your thinnest claw on a small stone in 22k and in 21k gold: how thick?
-2. Which parts do you want cast separately, and how much gap do you leave where they fit together?
-3. Do you want sprues drawn in the file, or do you add them yourself?
-4. How thin a tube can you cast for a plain hoop or huggie earring?
-5. Which brooch pin back do you solder on, and how thick is its pin?
+1. Your thinnest claw on a small stone in 22k and in 21k gold: how thick? **Searched, not asked: `claw_diameter_soft_gold` (published or our judgement; a real answer still replaces it).**
+2. Which parts do you want cast separately, and how much gap do you leave where they fit together? **Searched, not asked: `separate_part_gap` (published or our judgement; a real answer still replaces it).**
+3. Do you want sprues drawn in the file, or do you add them yourself? **Searched, not asked: `sprues_and_supports` (published or our judgement; a real answer still replaces it).**
+4. How thin a tube can you cast for a plain hoop or huggie earring? **Searched, not asked: `hoop_tube_and_huggie` (published or our judgement; a real answer still replaces it).**
+5. Which brooch pin back do you solder on, and how thick is its pin? **Searched, not asked: `brooch_pin_parts` (published or our judgement; a real answer still replaces it).**
 
 ### Set 2
-6. How thick do you want a platinum claw, and which platinum alloy do you cast?
-7. Is your seat cut drawn smaller than the stone or slightly larger (we draw girdle + 0.03 mm)?
-8. How much heavier or lighter than our figure is a cast from 1 gram of your resin in 18k?
-9. With your resin and your casting, how thin a wall comes out whole? (We refuse under 0.12 mm.)
+6. How thick do you want a platinum claw, and which platinum alloy do you cast? **Searched, not asked: `platinum_casting` (published or our judgement; a real answer still replaces it).**
+7. Is your seat cut drawn smaller than the stone or slightly larger (we draw girdle + 0.03 mm)? **Searched, not asked: `seat_size_against_the_stone` (published or our judgement; a real answer still replaces it).**
+8. How much heavier or lighter than our figure is a cast from 1 gram of your resin in 18k? **Searched, not asked: `pattern_to_metal_weight` (published or our judgement; a real answer still replaces it).**
+9. With your resin and your casting, how thin a wall comes out whole? (We refuse under 0.12 mm.) **Searched, not asked: `wax_printed_minimums` (published or our judgement; a real answer still replaces it).**
 
 ## Your stone setter
 
 ### Set 1
-1. How high should a bezel wall stand above the widest edge of the stone?
-2. Baguettes in a row: how much space between stones, and how wide are the bars?
-3. Invisible setting: how much narrower than the groove spacing do you want the opening?
-4. Under what size do you call it micro pave, and how closely must the stones match?
-5. A tension set ring: we draw the shank ends at least 2.2 mm thick (or half the stone plus 0.6), 14k or 18k only. Is that right for you?
+1. How high should a bezel wall stand above the widest edge of the stone? **Searched, not asked: `bezel_height` (published or our judgement; a real answer still replaces it).**
+2. Baguettes in a row: how much space between stones, and how wide are the bars? **Searched, not asked: `baguette_bar_and_invisible` (published or our judgement; a real answer still replaces it).**
+3. Invisible setting: how much narrower than the groove spacing do you want the opening? **Searched, not asked: `baguette_bar_and_invisible` (published or our judgement; a real answer still replaces it).**
+4. Under what size do you call it micro pave, and how closely must the stones match? **Searched, not asked: `micro_pave_and_matching` (published or our judgement; a real answer still replaces it).**
+5. A tension set ring: we draw the shank ends at least 2.2 mm thick (or half the stone plus 0.6), 14k or 18k only. Is that right for you? **Searched, not asked: `tension_set_thickness` (published or our judgement; a real answer still replaces it).**
 
 ## A bench jeweller or findings supplier
 

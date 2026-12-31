@@ -1,0 +1,151 @@
+# Casting: what a caster needs and what a pattern allows, searched from published sources on 31 December (nobody to ask).
+# Row format: the header of settings.yaml. Grade C: show the assumption on the spec sheet.
+decisions:
+
+  pattern_to_metal_weight:
+    question: How many grams of gold or platinum does one gram of wax or resin pattern need?
+    when: ordering metal for a cast, or checking a weight from a printed or waxed pattern
+    for:
+    - every
+    page: knowledge/reference/metal_densities.csv
+    answer: 'Metal = pattern grams x metal density / pattern density. Per gram of wax (0.95 to 1.0): 14k 13.1-13.8, 18k
+      15.6-16.4 (plan 16.5), 22k 17.7-18.6, Pt950 21.5-22.6. Per gram of castable resin (1.08 to 1.18): 14k 11.1-12.1,
+      18k 13.2-14.4 (plan 14.5), 22k 15.0-16.4, Pt950 18.2-19.9. Add sprues and button on top. 21k: nothing published.
+      Weigh one pattern and its casting, or ask the caster'
+    grade: C
+    basis: our calculation from densities on Ganoksin conversion threads (27807, 2435, opened) and resin data sheets read
+      as search summaries; the heavier end is planned because running short ruins a cast; no code holds it
+    agrees: []
+    supersedes: []
+
+  shrinkage_by_route:
+    question: How much does a piece shrink from the model to the casting, and who scales the file?
+    when: sizes that must come out true, a mould route, a caster asks for a scaled file
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Ship true size and say so; one side scales, never both. Printed wax or resin cast directly: about 1.5-2 %
+      (wax-jet wax 0.5-0.7 plus metal 1-1.5; plan 2). Through a rubber mould: vulcanised about 5-7 % master to casting
+      (some up to 10), RTV about 1-3 %, rubber makers claim 0-2.3 for the rubber alone. Ask the caster for one total factor,
+      or cast a test ring and measure'
+    grade: C
+    basis: Shapeways gold page, Ganoksin articles (natural or silicone rubber, avoiding meltdown) and Orchid threads 12500,
+      48368, 33207, opened 31 December; maker figures as search summaries; figures disagree; no code holds it
+    agrees: []
+    supersedes: []
+
+  casting_file_format:
+    question: Which file do casting houses want, and in what state?
+    when: the file is handed to a caster or print service
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'A watertight STL in millimetres (3DM beside it), one closed merged body for each part to cast, one part in
+      each file, no interlocked or enclosed loose parts unless agreed; overlap joined elements 0.1 to 0.15 mm. No published
+      unit rule: write mm on the sheet and ask the caster'
+    grade: C
+    basis: Cooksongold and Kaprielian guides read as search summaries, Shapeways page opened; no code holds it
+    agrees: []
+    supersedes: []
+
+  separate_part_gap:
+    question: Which parts are cast separately, and how much gap is left where they join?
+    when: a head, bail, post or pin that joins another part after casting
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: Posts and pin stems are bought findings, not cast (cast ones are soft). A head or bail is split off only where
+      polishing or metal feed needs it, or the caster asks. Draw 0.1 mm clearance on the mating faces (0.08 to 0.13 is
+      a good solder joint) with stock on polished faces; ask the caster
+    grade: C
+    basis: Orchid 36451 (James Binnion on solder gaps) and 35588, Ganoksin articles, opened; no published CAD gap for cast
+      parts exists, the 0.1 is our judgement; no code holds it
+    agrees: []
+    supersedes: []
+
+  wax_printed_minimums:
+    question: What are the thinnest features of a wax-jet printed pattern?
+    when: the pattern is printed in wax (3D Systems MJP, Flashforge WaxJet, Solidscape)
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'No printer maker publishes them. Safe for an unknown caster: wall 0.8 to 1.0, free wire 1.0, supported wire 0.8,
+      claw 0.5 or more as drawn, gap 0.3, a long through hole about 1.0 mm (0.3 x 3 mm fails). Under these, cast a test
+      coupon or ask the caster. Support bath at the maker temperature (VisiJet M2 35 C; it softens from 40)'
+    grade: C
+    basis: our judgement from Shapeways pages and Orchid 42291 (a CAD bureau owner), opened; Stuller and Cooksongold floors
+      as search summaries; layer height is not a minimum feature; no code holds it
+    agrees: []
+    supersedes: []
+
+  wax_injected_minimums:
+    question: What are the thinnest features of wax injected into a rubber mould?
+    when: copies are made through a rubber mould from a master
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Safe: walls 1.0 mm (0.8 only on small areas with a short flow path), wires not under 0.6-0.8, every thin element
+      joined to a feed path. Skilled shops have injected about 0.6 with some failures. Nothing is published for claws:
+      give extra vents, or ask the caster to print thin pieces instead'
+    grade: C
+    basis: Ganoksin article on avoiding meltdown and Orchid 38469, 34994, 21166, opened; our judgement; no code holds it
+    agrees: []
+    supersedes: []
+
+  mould_undercuts:
+    question: Which shapes cannot come out of a rubber mould, and what is done then?
+    when: a master has a hollow, a basket, an interlock or a narrow-mouthed cavity and will be moulded
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Enclosed voids, interlocked links, and insides wider than their opening (baskets, hollow heads) need a rubber
+      core, a soluble wax core or a mould of 3 to 4 parts. The plain ways: split into two parts and solder, open the underside
+      wider, or print every piece instead of moulding. Say on the sheet which it is, and ask the caster'
+    grade: C
+    basis: Ganoksin The Art of Mold Cutting and Orchid 13347, 9707, opened; no code holds it
+    agrees: []
+    supersedes: []
+
+  polishing_allowance:
+    question: How much metal does finishing take off, and what does that mean for thin parts?
+    when: a face is filed, sanded or polished; a thin wall, claw or edge as finished
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: Filing and polishing take about 0.1-0.2 mm from the faces they touch. Add that on broad polished faces and
+      edges; a wall drawn 0.8 finishes near 0.6 to 0.7, one drawn 0.3 can finish at 0.1. Seats, bores and sizes a stone
+      or finger must fit are drawn true and said so; ask the caster
+    grade: C
+    basis: Orchid 42291 (add 0.1-0.2), opened; i.materialise 0.1-0.15 as search summary; no code holds it
+    agrees: []
+    supersedes: []
+
+  platinum_casting:
+    question: Which platinum alloy is cast, and how thick are platinum walls and claws?
+    when: the order is platinum
+    for:
+    - every
+    page: knowledge/reference/metal_densities.csv
+    answer: 'Name the alloy on the sheet: Pt950 cobalt casts best, Pt900 iridium casts, Pt950 ruthenium fills harder, Pt950
+      iridium is not advised. Wall 0.8 mm (one service publishes it), claw 0.7-0.8 as cast; shrinkage about 2 %; ask the
+      caster'
+    grade: C
+    basis: Ganoksin platinum alloys article and Shapeways platinum page, opened; claw figure is our judgement; no code
+      holds it
+    agrees: []
+    supersedes: []
+
+  tension_set_thickness:
+    question: How thick is the shank of a tension set ring, and in which metal?
+    when: a stone is held by the spring of the band alone
+    for:
+    - stones
+    page: agent/skills/settings_rare.md
+    answer: Draw 2.5 to 4.0 mm at the ends (published examples; no standard), more for a bigger stone; 2.2 is under every
+      example found. Only a hardenable 14k or 18k gold or heat-treatable platinum, wrought or hardened, never silver or
+      plain cast metal. Ask the setter and the alloy supplier, or ask the caster
+    grade: C
+    basis: Orchid threads 12064, 4604, 39813 opened and an encyclopedia summary; our judgement for the floor; no code holds
+      it
+    agrees: []
+    supersedes: []
