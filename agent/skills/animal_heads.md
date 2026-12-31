@@ -47,6 +47,21 @@ Worked example: the ram, `analysis/opus_sculptor_ram/` (`clay.py` the tools, `fo
 - A blur shrinks a form (a horn tip lost .8 mm). To take out wrinkles only, blur twice against itself, 2G - GG (`Clay.soften`), before the form is laid.
 - An animal's ear is a pointed leaf, not a spoon: V fold at the head, upper edge overhanging, lower edge thin, tip filed in small flats (`Clay.bowl`, `Clay.facet`).
 - Smooth an edge last, after every place traced in a photo has been hit. Then compare the widths again: the cobra's hood had lost .4 mm unseen.
+- A leaf whose mouth closes to a point under its roll is not one section: pare the lower lip back, cut the bowl, then lay the roll on as a cord that starts deep inside the form. Bulges put into the section itself gave a beak, twice.
+- A ramp with a hard start or end in a form's middle line shows as a fine ring round it in the polish. Ease both ends.
+
+## The fine detail: ribs, rungs, hair (ram: `detail.py`, `ribs.json`; proof, photo | clay | gold: `analysis/night/ram/detail.jpg`)
+- Lay it as a layer over the finished form, reading the form's own skin: then a form that moves again costs only one more run.
+- Ribs on a horn: unroll every photo on to the horn (mm along, angle round), even out the light, draw a few guide ribs by hand, count between them, then even the spacing. Say how far evening moved a rib (ram: .13 mm at most).
+- Read a guide curve between its points, never at the nearest one: jumps of .02 mm show as beads in the polish.
+- Measure across the skin, not in space: drop each grid point on to the skin first, then take its way to the line. Otherwise ends turn square and tight corners get specks. Where two lines meet let the stronger count.
+- Mask by where a groove lands: horn grooves came through a thin ear on to the floor of its bowl.
+- Depth and pitch come from casting, not from the worn original (.03 to .1 mm deep): rounded cuts .12 to .18 deep, .4 to .8 wide. Where the photo's pitch is finer than gold holds, take fewer (15 cuts for 17) and write it down.
+- Grid .045 mm for the detail; the form itself may stay at .1.
+
+## A hollow head beside solid horns
+`metal.py` of the ram. A room that stops at the skull's bare skin leaves a thin wall against thick roots: 29 abrupt steps, 11 feeders. Let the room run on towards the roots and close gently
+(.4 mm of depth for each mm outwards) and take a 1.5 mm wall: no abrupt step, about half the feeders. More feeders do not cure a step, the wall does.
 
 ## Before you judge it
 - Mesh with `forms.solid(work, step)` at 0.09 mm at most (0.05 to 0.06 for the last build: locks and scales show teeth
