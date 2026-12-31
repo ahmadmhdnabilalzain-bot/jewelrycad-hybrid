@@ -22,6 +22,20 @@ def test_a_thin_wall_over_a_bore_reads_its_own_thickness():
         assert abs(got - wall) < .035, (wall, got)
 
 
+def test_a_true_wall_is_found_under_every_seed():
+    """A verdict must not hang on where the samples fell: one machine refused a plate of stone heads and another passed it."""
+    def wedge(deg):
+        tri = m3d.CrossSection([[(0, 0), (np.tan(np.radians(deg)), 1.0), (0, 1.0)]]).extrude(1.5)
+        return tri + m3d.Manifold.cube((2, 1, 1.5)).translate((-.5, 1.0, 0))
+    membrane = m3d.Manifold.cube((.055, .3, .3)) + m3d.Manifold.cube((1, 1, 1)).translate((-.45, .3, -.35))
+    for name, solid in (('a 0.055 membrane', membrane), ('a 0.055 blade whose faces meet at 11.8 degrees', wedge(11.8))):
+        mesh = solid.to_mesh64()
+        tris = np.asarray(mesh.vert_properties)[:, :3][np.asarray(mesh.tri_verts)]
+        _, bodies, _ = castability._read_solid(tris, 1.0, None, False, False)
+        for seed in range(10):
+            assert castability.thin_walls(bodies, castability.thickness_field(bodies, seed=seed)), (name, seed)
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
