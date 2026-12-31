@@ -52,3 +52,32 @@ lines (20 of r7's 66, 1 of r6's 129). None of the three was refused for split, d
   castings that are laid apart for casting have no contact to measure; the rule has not been run over the stored pieces.
 - Threaded: the sign-off follows `split.threaded` (can the two be slid apart). `joints.check._threaded` asks only whether
   one passes through an opening, to set how far that gate searches. They differ for a rod that slides out of an eye.
+
+## Weights count the bought parts (judge's find on rehearsal_r2)
+
+The sign-off weighed the STL alone. Chains, jump rings and pins are declared as `findings` (3DM only), so they were in
+no weight and no quoted price. Now: `split.bought_mm3` (what the casting does not already hold); `sign_off.json`
+`bought_g`; `weight.bought_g/gold_g/total_g`; the sheet says castings, parts and total apart; the light version's saving
+and `handed_over`'s grams include them. `grams`/`cast_g`/`melt_g` stay the castings.
+
+Recomputed 18k grams (old = the committed sign_off on claude/night-piece-4 at 7dde29ee; new = old + parts weighed from
+today's builder with a blank photo). Not re-signed: the committed files still say the old numbers.
+
+| piece | old g | new g |
+|---|---|---|
+| H5 | 2.693 | 4.332 |
+| N5 | 0.909 | 1.008 |
+| N6 | 1.697 | 1.902 |
+| N7 | 44.528 | 44.604 (its signed file lists no parts: sign again) |
+| glbr0031 | 28.214 | 28.251 (builder has changed since it was signed) |
+| met446732 | 53.399 | 53.852 |
+| met447021 | 10.353 | 10.734 |
+| rehearsal_r1 | 92.395 | 92.602 |
+| rehearsal_r2 | 17.667 | 18.577 |
+| rehearsal_r3 | 14.626 | 14.829 |
+| rehearsal_r5 | 71.57 | 89.97 |
+
+Not recomputed: neck10010 (its chain is read off the photo); CB05, CB17, CB23 (parts in the signed file, no builder in git).
+
+Weak: parts are taken as the order's gold (a steel part would be overweighed; the sheet says so). A builder that puts a
+loose part only in `assembly.hardware` and not in `findings` is still not weighed; no existing builder weighed here does.
