@@ -17,6 +17,7 @@ sys.path[:0] = [str(HERE), str(HERE.parents[2] / 'engine')]
 import clasp
 import frame
 import hoop
+import joints as J
 import manifold3d as m3d
 import numpy as np
 import seats
@@ -74,8 +75,24 @@ def castings() -> list[tuple[str, m3d.Manifold]]:
     return out
 
 
+OPENS, OPENS_WAY = 25.0, 1               # degrees, and the sign of the turn; then the clasp's rear knuckles meet. With both pins out the halves part
+THINNEST = .4                               # mm, the filigree over the hollow; the hoop's and the sleeves' own wall is .8, .64 in the light one
 REMARKS = ('Cast the four parts apart: two halves and two pins.',                                             # printed on the spec sheet
            'TO OPEN: turn the front pin a quarter turn and draw it out, then swing the halves apart. The rear pin comes out after half a turn.')
+
+
+def rear_pin() -> tuple[np.ndarray, np.ndarray]:
+    """Where the rear pin stands in the finished piece: a point of its axis and its direction."""
+    ends = [np.asarray(hoop._on_pin(m3d.Manifold.sphere(.01, 32).translate([0, y, 0])).bounding_box()) for y in (0, 10)]
+    a, b = ((e[:3] + e[3:]) / 2 for e in ends)
+    return a, (b - a) / np.linalg.norm(b - a)
+
+
+def opening() -> model.Hinge:
+    """With the front pin out the right half swings about the rear one; the front pin's place is the mouth."""
+    at, way = rear_pin()
+    return model.Hinge(J.Motion('rotate', tuple(OPENS_WAY * way), 0.0, OPENS, tuple(at)), ('right',), removed=('pin_front',),
+                       mouth_at=tuple(frame.hoop_point(frame.CLASP_DEG) * (0, 0, 1)))
 
 
 def build(photo: Path, light: bool = False) -> Piece:
@@ -86,9 +103,9 @@ def build(photo: Path, light: bool = False) -> Piece:
         parts = castings()
     inner = (2 * (frame.A - frame.TUBE_R), 2 * (frame.B - frame.TUBE_R))
     size = bangle.inner_axis([m for name, m in parts if not name.startswith('pin')], inner)
-    linked = model.Piece('bangle_hinged', parts, size, inner[0], links=LINKS)
+    linked = model.Piece('bangle_hinged', parts, size, inner[0], links=LINKS, hinges=[opening()])
     order = checklist.Order('bracelet', '18k', 'yellow', bodies=len(parts), design='met451447', bangle=True,
-                            length_mm=INSIDE_MM)
+                            length_mm=INSIDE_MM, hollow='hoop, sleeves, domes and bosses; thinnest at the filigree', wall_mm=THINNEST)
     return Piece(seats.manifold_to_trimesh(linked.metal()), [], order, photo_camera(), [], assembly=linked, remarks=REMARKS)
 
 

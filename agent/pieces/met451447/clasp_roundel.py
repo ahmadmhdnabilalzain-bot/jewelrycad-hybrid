@@ -15,7 +15,7 @@ DOME_CUT = -0.05                # the dome's hollow goes this far into the disc:
 LIP = 2.6                       # the rim's depth behind the front
 DOME_R = 9.9
 BOSS_R, BOSS_H, BOSS_Z = 4.1, 3.9, 10.4
-KNOB, KNOB_UP, KNOB_BORE = 1.6, 0.5, 0.35   # the ball on a boss, its middle over the boss's top, and the hole that opens it
+KNOB, KNOB_UP, KNOB_BORE = 1.6, 0.5, 0.29   # the ball on a boss, its middle over the boss's top, and the hole that opens it
                                             # to the boss's room, or it would set last
 BEAD, BEAD_PITCH = 1.2, 1.3    # the large granules round the dome
 FOOT_BEAD, TIP_BEAD = 0.95, 0.9 # those on the dome, between its openings and at their tips

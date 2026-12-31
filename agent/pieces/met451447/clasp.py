@@ -54,6 +54,7 @@ HINGE = Frame(np.array([0.0, 0.0, FRONT_HINGE_Z]), np.array([[0.0, 1, 0], [0, 0,
 # the three large granules on the first and last knuckle: (degrees round from the front, height)
 TRIO_D, TRIO_OUT, TRIO_BORE = 2.0, 0.5, 0.4         # their size, their middles' height over the barrel, and the hole that
                                                    # opens them to the knuckle's room, or they would set last
+BESIDE_WEB = -45                                 # degrees round the barrel: from here on a trio granule stands beside the web
 TRIOS = {1: ((-24, 1.4), (-47, -0.9), (5, -0.8)), 7: ((-52, 0.6), (-6, 0.9), (-28, -1.3))}
 
 
@@ -241,7 +242,11 @@ def _knuckle_room(number: int, side: int, step: float) -> Solid:
     out = on_barrel(KNUCKLE_R + TRIO_OUT + TRIO_BORE)
     for turn, z in TRIOS.get(number, ()):
         end = out(np.radians(turn) * (KNUCKLE_R + TRIO_OUT + TRIO_BORE), z)[0]
-        room += rod((0, 0, z), end, TRIO_BORE, step, f'knuckle {number} granule bore')
+        start = (0, 0, z)
+        if turn < BESIDE_WEB:                       # from deeper in the web's room, or the bore leaves its flat wall in a 38 degree blade
+            a = np.radians(turn - 30)
+            start = (1.2 * np.cos(a), 1.2 * np.sin(a), z)
+        room += rod(start, end, TRIO_BORE, step, f'knuckle {number} granule bore')
     return HINGE.place(room.translate((0, 0, _knuckle_y(number))))
 
 
