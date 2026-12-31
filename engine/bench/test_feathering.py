@@ -140,6 +140,19 @@ def test_skin_seen_edge_on_takes_no_cell_and_walls_stand_square_on_a_flank():
     assert detail_metrics.measure(metal)['turn_surface_deg'] <= detail_metrics.PRINTER['turn_deg']
 
 
+def test_a_bare_tip_stays_gold_and_the_cell_stays_pointed():
+    one = [('enamel_green', feathering.leaf((200, 200), (40, 100)))]              # its tip lies at v 250, z 1.5 in front
+    low = lambda **kw: max(200 - 20 * f.bounds[0][1] for _, f in feathering.chase(block(), CAM, one, rim_mm=.2, **kw)[1])
+    whole, short = low(), low(tip_share=0.3)
+    assert 12 < whole - short < 36, (whole, short)                                # 30 px of 100, less what the points lose
+    _, cells = feathering.layered(one, 4, tip_share=0.3)
+    u0, v0, u1, v1 = cells['enamel_green'].bounds()
+    middle, tip = (cells['enamel_green'] ^ feathering._shape(np.array([(0, v), (400, v), (400, v + 4), (0, v + 4)]))
+                   for v in ((v0 + v1) / 2, v1 - 4))
+    assert tip.area() < 0.7 * middle.area(), (tip.area(), middle.area())
+    assert feathering.layered(one, 4)[1]['enamel_green'].area() > cells['enamel_green'].area()
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

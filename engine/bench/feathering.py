@@ -125,16 +125,27 @@ def _grown(shape: m3d.CrossSection, by: float) -> m3d.CrossSection:
     return shape.offset(by, m3d.JoinType.Round, circular_segments=48)
 
 
-def layered(leaves, rim_px: float, clear_px: float = 0.0) -> tuple[m3d.CrossSection, dict]:
+def _bed_of(outline: np.ndarray, tip_share: float) -> np.ndarray:
+    """The part of a leaf that takes enamel: the same pointed form drawn in along the leaf, so that the last `tip_share`
+    of its length stays bare gold."""
+    outline = np.asarray(outline, float)
+    root = outline[0]
+    long = outline[np.linalg.norm(outline - root, axis=1).argmax()] - root
+    axis = long / np.linalg.norm(long)
+    return outline - tip_share * ((outline - root) @ axis)[:, None] * axis
+
+
+def layered(leaves, rim_px: float, clear_px: float = 0.0, tip_share: float = 0.0) -> tuple[m3d.CrossSection, dict]:
     """(the ground all leaves cover, {material: its cells}). An earlier leaf lies over a later one: a cell is its own
     leaf less a rim all round, less what the leaves above it cover and `clear_px` more. Two cells are thus never
-    nearer than the rim. Tails too narrow for enamel are rounded off."""
+    nearer than the rim. Tails too narrow for enamel are rounded off. tip_share: how much of a leaf's length stays bare
+    gold at its tip."""
     covered, cells = m3d.CrossSection(), {}
     least = 0.6 * rim_px
     for name, outline in leaves:
         whole = _shape(outline)
         if name is not None:
-            cell = whole.offset(-rim_px, m3d.JoinType.Miter) - _grown(covered, clear_px)
+            cell = _shape(_bed_of(outline, tip_share)).offset(-rim_px, m3d.JoinType.Miter) - _grown(covered, clear_px)
             cell = _grown(cell.offset(-least, m3d.JoinType.Miter), least)
             cells[name] = cells.get(name, m3d.CrossSection()) + m3d.CrossSection.compose(
                 [c for c in cell.decompose() if c.area() >= (2 * rim_px) ** 2])
@@ -145,7 +156,7 @@ def layered(leaves, rim_px: float, clear_px: float = 0.0) -> tuple[m3d.CrossSect
 class _Relief:
     """mm over the old skin for each photo pixel: `leaves` lapped like shingles, the first on top."""
 
-    def __init__(self, leaves, lift: float, rim_px: float, px_per_mm: float):
+    def __init__(self, leaves, lift: float, rim_px: float, px_per_mm: float, tip_share: float = 0.0, barb_share: float = BARB_SHARE):
         every = np.vstack([q for _, q in leaves])
         pad = 1.0 * px_per_mm
         self.lo = np.floor(every.min(0) - pad)
@@ -164,8 +175,10 @@ class _Relief:
             along = np.clip(rel @ axis / np.linalg.norm(tip - root), 0, 1)
             aside = np.abs(rel @ np.array([-axis[1], axis[0]]))
             keel = 1 - np.clip(aside / max(aside[on].max(initial=1.0), 1.0), 0, 1)
-            edge = ndimage.distance_transform_edt(on)
-            barbs = BARB_SHARE * (0.5 - 0.5 * np.cos(2 * np.pi * aside / (BARB_MM * px_per_mm)))
+            bed = on if name is None or not tip_share else Outline(_bed_of(outline, tip_share)).contains_points(
+                at.reshape(-1, 2)).reshape(u.shape)
+            edge = ndimage.distance_transform_edt(bed)
+            barbs = barb_share * (0.5 - 0.5 * np.cos(2 * np.pi * aside / (BARB_MM * px_per_mm)))
             sunk = barbs if name is None else RIM_PROUD * (edge > rim_px)
             h = lift * (ROOT_SHARE + (1 - ROOT_SHARE - KEEL) * along + KEEL * keel - sunk)
             window = (slice(a[1], b[1]), slice(a[0], b[0]))
@@ -203,7 +216,7 @@ def _meets(mesh: trimesh.Trimesh, others: list) -> bool:
 class _Skin:
     """The old skin as a distance field over the leaves, with which way each place near it faces."""
 
-    def __init__(self, metal: trimesh.Trimesh, cam: Camera, leaves, reach: float):
+    def __init__(self, metal: trimesh.Trimesh, cam: Camera, leaves, reach: float, grid: float = GRID_MM):
         every = np.vstack([q for _, q in leaves])
         pad = reach + 0.6
         lo, hi = metal.bounds[0] - pad, metal.bounds[1] + pad
@@ -213,9 +226,9 @@ class _Skin:
         frame = m3d.CrossSection.square([1, 1]).to_polygons()[0]
         window = prisms([every.min(0) + frame * np.ptp(every, 0)], cam, self.near, self.far).bounding_box()
         box = np.array([np.maximum(lo, np.array(window[:3]) - pad), np.minimum(hi, np.array(window[3:]) + pad)])
-        self.clay = clays._from_mesh(metal, GRID_MM, box)
+        self.clay = clays._from_mesh(metal, grid, box)
         self.level = ndimage.gaussian_filter(self.clay.field, 1.0)
-        self.close = np.nonzero(np.abs(self.level) < reach + 4 * GRID_MM)
+        self.close = np.nonzero(np.abs(self.level) < reach + 4 * grid)
         points = self.clay.lo + np.stack(self.close, 1) * self.clay.step
         self.px = cam.project(points)[0]
         slope = np.stack([ndimage.gaussian_filter(self.clay.field, 2.5, order=[int(k == axis) for k in range(3)])[self.close]
@@ -264,9 +277,10 @@ def _outside_mm(cells: m3d.CrossSection, px: np.ndarray, px_per_mm: float) -> np
     return ndimage.map_coordinates(out, ((px - lo) * fine - 0.5)[:, ::-1].T, order=1, mode='constant', cval=1.0)
 
 
-def _pockets(skin: _Skin, cam: Camera, leaves, side: int, band: m3d.Manifold, rim_mm: float, spare: list) -> list:
+def _pockets(skin: _Skin, cam: Camera, leaves, side: int, band: m3d.Manifold, rim_mm: float, spare: list,
+             tip_share: float = 0.0) -> list:
     """(material, pockets) of the leaves on the skin that faces the camera (side 1) or away from it (-1)."""
-    _, cells = layered(leaves, rim_mm * cam.px_per_mm, STEP_CLEAR_MM * cam.px_per_mm)
+    _, cells = layered(leaves, rim_mm * cam.px_per_mm, STEP_CLEAR_MM * cam.px_per_mm, tip_share)
     out = []
     for name, shape in sorted(cells.items()):
         if shape.is_empty():
@@ -277,21 +291,22 @@ def _pockets(skin: _Skin, cam: Camera, leaves, side: int, band: m3d.Manifold, ri
 
 
 def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth: float = 0.30, rim_mm: float = 0.18,
-          spare=(), back=None) -> tuple[trimesh.Trimesh, list]:
+          spare=(), back=None, tip_share: float = 0.0, barb_share: float = BARB_SHARE, grid: float = GRID_MM) -> tuple[trimesh.Trimesh, list]:
     """(metal with the raised leaves and their cells, [(enamel material, fill mesh)]).
     leaves: (material or None, outline in photo pixels, its root first), upper ones first: where two overlap, the earlier
     lies on top. back: the leaves of the skin that faces away from the camera, when they are not the same ones.
-    spare: manifolds where the skin is not touched at all."""
+    spare: manifolds where the skin is not touched at all. tip_share: how much of each leaf stays bare gold at its tip.
+    barb_share: depth of a gold leaf's chiselled lines, as a share of the lift. grid: mm; finer draws cleaner edges."""
     if not len(leaves):
         raise ValueError('feathering.chase: no leaves to lay')
     back = list(leaves if back is None else back)
-    skin = _Skin(metal, cam, [*leaves, *back], lift + depth)
+    skin = _Skin(metal, cam, [*leaves, *back], lift + depth, grid)
     sharp = np.clip(np.abs(skin.facing) / FULL_FACING, 0, 1)
     high = np.full(len(skin.facing), GROUND_MM)
     for side, laid in ((1, leaves), (-1, back)):
         if len(laid):
             here = skin.facing * side > 0
-            relief = _Relief(laid, lift, rim_mm * cam.px_per_mm, cam.px_per_mm)
+            relief = _Relief(laid, lift, rim_mm * cam.px_per_mm, cam.px_per_mm, tip_share, barb_share)
             high[here] = relief.at(skin.px[here], sharp[here])
     raised = skin.raised(high)
     for s in spare:
@@ -301,7 +316,7 @@ def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth
     band = (skin.raised(high + 0.1) - skin.raised(high - depth)) ^ skin.deep_enough(depth + KEEP_MM, lift)
     fills, cut = [], full
     for side, laid in ((1, leaves), (-1, back)):
-        for name, pockets in _pockets(skin, cam, laid, side, band, rim_mm, list(spare)):
+        for name, pockets in _pockets(skin, cam, laid, side, band, rim_mm, list(spare), tip_share):
             kept = [p for p in (full ^ pockets).decompose() if p.volume() >= LEAST_FILL_MM3]
             fills += [(name, repair.from_manifold(b)) for b in kept]
             if kept:
