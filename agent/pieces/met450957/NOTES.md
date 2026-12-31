@@ -8,8 +8,11 @@
 5. The two near holes narrow and slant away from the camera: the photo sees gold in them, a straight bore saw through.
 6. The sign-off's hole check needs a plain background and the museum's cloth is none: `cut_photo.py` cuts it away by colour alone.
    Sign with that picture: `cut_photo.py sf48-154-10b.jpg cut.png`, then `tools/sign_record.py sign met450957=cut.png`.
-7. Decided, not seen: the second shoulder equals the photographed one; the hoop's lower chasing is mirrored; the inside is plain;
+   A graver's line never runs under the metal (`graved`), and two of them never run together (`beside`): both left hairs and tunnels.
+7. The light version: a channel in the hoop's finger side and a bed under the table's scrolls. The hoop's inside that the main view
+   sees through the lace (`LIGHT_SEEN`) keeps its full metal. It saves little, about 3 %.
+8. Decided, not seen: the second shoulder equals the photographed one; the hoop's lower chasing is mirrored; the inside is plain;
    the finger hole is round, 21.6 mm (US 12 1/4), where the original is D-shaped.
-8. Still differs: the original is worn and hand-uneven; the build is crisper, its caps and knobs smoother.
-9. Rounds 1 to 6 on the workshop card (agent/JUDGE.md): 0, 0, 1, 1, 0, 0 of 3, all on the build before this one. **This build is not
+9. Still differs: the original is worn and hand-uneven; the build is crisper, its caps and knobs smoother.
+10. Rounds 1 to 6 on the workshop card (agent/JUDGE.md): 0, 0, 1, 1, 0, 0 of 3, all on the build before this one. **This build is not
    judged yet.**
