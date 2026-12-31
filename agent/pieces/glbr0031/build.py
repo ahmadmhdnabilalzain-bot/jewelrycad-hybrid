@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
 import stone_policy
-from bench import checklist, claws, look
+from bench import checklist, look
 from bench.camera import Camera
 from bench.live import Part
 from bench.piece import Piece, own_photo
@@ -104,7 +104,7 @@ KEY_HEAD = (WALL_IN + 0.32, WALL_IN + 0.7, -0.75, 1.9, *KEY_BAR[4:])
 # only two pads stand KEY from the wall: a slit of 0.18 mm over the whole head would fill in the casting and lock the spring
 KEY_PADS = [(WALL_IN + KEY, WALL_IN + 0.55, y, y + 0.5, *KEY_HEAD[4:]) for y in (KEY_HEAD[2], KEY_HEAD[3] - 0.5)]      # flush: no V beside them
 PRESS = 0.30                             # travel of the button that frees it
-GUIDE = -2.32                            # the lower arm's guide: less play than the tab's hold
+GUIDE = -2.24                            # the lower arm's guide: less play than the tab's hold
 POCKET, DOME = 1.20, 0.57                # depth of the short half's pocket in its corners; its floor is a soft dome, for under the
 #                                          stone's point the investment needs a well (WELL deep, 0.6 wide) with metal below it
 WELL = 0.39
@@ -679,6 +679,27 @@ def turned(solid: m3d.Manifold, angle: float) -> m3d.Manifold:
     return solid.rotate([0, math.degrees(angle), 0])
 
 
+CLAW_UP, CLAW_EDGE = 1.14, 0.12          # a claw as cast: over the girdle (as drawn, the 0.41 it reaches in, 0.2 to file), its rounding
+
+
+def opened(solid: m3d.Manifold, stones: list) -> m3d.Manifold:
+    """The part as cast, for a setter: each claw goes straight up beside its stone instead of over its corner. What
+    bench.claws makes of any piece, with a quarter of its triangles: 28 links of it would not go through the sign-off."""
+    path = m3d.CrossSection.square([STONE + 0.04, STONE + 0.04], True)
+    for s in stones:
+        turn = math.degrees(math.atan2(s.direction[0], s.direction[2]))
+        flat = solid.rotate([0, -turn, 0]).translate([0, 0, -GIRDLE])
+        round_ = m3d.CrossSection.square([2 * (WIDEST + 0.3), 9], True)
+        beside = (flat.slice(0.01) ^ round_) - path
+        corners = m3d.CrossSection.square([6.5, 7.2], True) - m3d.CrossSection.square([9, 2 * PAD_IN], True)
+        core = (beside ^ corners).offset(-CLAW_EDGE - 0.005, m3d.JoinType.Miter, 2.0)
+        up = union([c.hull().simplify(0.01).extrude(CLAW_UP - CLAW_EDGE) for c in core.decompose() if c.area() > 0.05]).minkowski_sum(ball(CLAW_EDGE))
+        up = up.trim_by_plane((0, 0, 1), 0.02)
+        flat = (flat - path.extrude(3.0)) + up
+        solid = flat.translate([0, 0, GIRDLE]).rotate([0, turn, 0])
+    return one_body(solid, 'opened claws')
+
+
 def one_link(light: bool = False) -> m3d.Manifold:
     return seated(link(light), [stone_at(0.0, 0.0)], 'link')
 
@@ -707,10 +728,15 @@ def joints() -> list:
     return out
 
 
-def bracelet(light: bool = False) -> model.Piece:
+def bracelet(light: bool = False, cast: bool = False) -> model.Piece:
+    """cast: its claws upright, as the caster gets it; else as worn, pushed over the stones."""
     one, back = one_link(light), clasp_angle()
+    box, short, strap, pin = clasp_halves(light)
+    if cast:
+        gems = [stone_at(s, 0.0) for s in GEMS]
+        one, box, short = opened(one, [stone_at(0.0, 0.0)]), opened(box, gems[:2]), opened(short, gems[2:])
+    box, short, strap, pin = (turned(m, back) for m in (box, short, strap, pin))
     parts = [(f'link_{i + 1:02d}', turned(one, link_angle(i))) for i in range(LINKS)]
-    box, short, strap, pin = (turned(m, back) for m in clasp_halves(light))
     parts += [('clasp_box', box), ('clasp_tongue', short), ('safety', strap)]
     names = [n for n, _ in parts[:LINKS + 2]]
     links = [*zip(names, names[1:]), (names[-1], names[0]), ('clasp_box', 'safety_pin'), ('clasp_box', 'safety')]
@@ -770,12 +796,12 @@ def build(photo, light: bool = False) -> Piece:
     """light: the same outside, stones and joints; the inner walls THIN mm thinner."""
     own_photo(photo, '3367x3367:0000000000000000000000b803971c'
                    '473e030a4f025800000000000000000000000000000000000000001d00ec60e0b8c07cf4b03da000000000000000000000')
-    made = bracelet(light)
+    made, worn = bracelet(light, cast=True), bracelet(light)
     order = checklist.Order('bracelet', f'{KARAT}k', COLOUR, bodies=len(made.parts), design='glbr0031',
                             length_mm=LENGTH, built_length_mm=made.size_mm, stone=KIND, before_casting=False)
     pins = tuple((n, seats.manifold_to_trimesh(m)) for n, m in made.hardware)
-    return claws.open_piece(Piece(seats.manifold_to_trimesh(made.metal()), made.stones, order, photo_camera(),
-                 [ReadStones('centre', 'princess', 31, STONE)], pins, made, remarks=REMARKS))
+    return Piece(seats.manifold_to_trimesh(made.metal()), made.stones, order, photo_camera(),
+                 [ReadStones('centre', 'princess', 31, STONE)], pins, made, as_set=seats.manifold_to_trimesh(worn.metal()), remarks=REMARKS)
 
 
 def pictures(photo, piece: Piece, out: Path) -> None:

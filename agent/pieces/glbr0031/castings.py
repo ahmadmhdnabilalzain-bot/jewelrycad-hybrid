@@ -1,12 +1,12 @@
-"""The files the caster gets for glbr0031, one per casting, each judged alone.
+"""The files the caster gets for glbr0031, one per casting; every shape in them is judged alone.
 
     .venv/bin/python agent/pieces/glbr0031/castings.py data/proof/signed/glbr0031/castings
 
 line.stl    28 links and both clasp halves. They hang in each other and cannot be cast apart; the clasp stands open, so
             that no two parts lie closer than in the joints themselves.
-safety.stl  the folding strap of the clasp, hung in its hinge at the bench with a bought pin.
+strap.stl   the folding strap of the clasp, hung in its hinge at the bench with a bought pin.
 
-It writes castings.json beside this file: weight, smallest gap, what castability and the casting routes say of each.
+It writes castings.json beside this file: weight and smallest gap of each file, what castability and the casting routes say of each shape.
 """
 import json
 import sys
@@ -56,19 +56,22 @@ def main(out: str) -> int:
     line = laid_open(m, piece.assembly)
     safety = [('safety', dict(piece.assembly.parts)['safety'])]
     record, wrong = {}, []
-    for name, solids in (('line', line), ('safety', safety)):
+    for name, solids in (('line', line), ('strap', safety)):
         metal = seats.manifold_to_trimesh(m.m3d.Manifold.compose([s for _, s in solids]))
-        mesh = export.clean_for_stl(metal)[0]
-        export.export_stl(mesh, out / f'{name}.stl')
+        export.export_stl(export.clean_for_stl(metal)[0], out / f'{name}.stl')
+        record[name] = {'bodies': len(solids), 'grams': round(metal.volume * G_PER_MM3, 2),
+                        'smallest_gap_mm': round(smallest_gap(solids), 3) if len(solids) > 1 else None}
+    for name in ('link_01', 'clasp_box', 'clasp_tongue', 'safety'):                  # the 28 links are one shape
+        mesh = export.clean_for_stl(seats.manifold_to_trimesh(dict([*line, *safety])[name]))[0]
         report, thick = castability.analyse(mesh.triangles, kind='bracelet', karat=m.KARAT, scale=1.0)
         routes = machines.table(mesh, piece.order, thick)
         faults = checklist.casting_failures(report) + machines.no_route(routes)
-        gap = round(smallest_gap(solids), 3) if len(solids) > 1 else None
-        record[name] = {'bodies': len(solids), 'grams': round(metal.volume * G_PER_MM3, 2), 'smallest_gap_mm': gap, 'faults': faults,
-                        'checks': {k: v['verdict'] for k, v in report['checks'].items()}, 'printers': yes(routes['printers']), 'casters': yes(routes['casters'])}
-        wrong += faults
-        print(name, record[name], flush=True)
-    (HERE / 'castings.json').write_text(json.dumps(record, indent=1, default=str) + '\n', encoding='utf-8')
+        wrong += [f'{name}: {f}' for f in faults]
+        record[name] = {'faults': faults, 'checks': {k: v['verdict'] for k, v in report['checks'].items()},
+                        'printers': yes(routes['printers']), 'casters': yes(routes['casters'])}
+        print(name, json.dumps(record[name]), flush=True)
+    print(json.dumps({k: record[k] for k in ('line', 'strap')}), *wrong, sep='\n')
+    (HERE / 'castings.json').write_text(json.dumps(record, indent=1) + '\n', encoding='utf-8')
     return 1 if wrong else 0
 
 

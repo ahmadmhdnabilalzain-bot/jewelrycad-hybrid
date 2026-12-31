@@ -78,6 +78,9 @@ def test_the_clasp_holds_shut_opens_when_pressed_and_the_safety_swings_free():
     fixed = box + gems[0] + gems[1]
     out = lambda solid, s: (fixed ^ solid.rotate([0, np.degrees(s / m.JOINT), 0])).volume()
     assert out(short, 0.8) > 0.05, 'unpressed, the tongue slides past the tab'
+    aside = lambda y, z: max((fixed ^ short.translate([0, y, z]).rotate([0, np.degrees(s / m.JOINT), 0])).volume() for s in (0.0, 0.3, 0.6, 0.9))
+    loose = [(y, z) for y in (-0.4, -0.3, -0.2, 0.2, 0.3) for z in (-0.2, 0.0, 0.2) if aside(y, z) < 0.01]
+    assert not loose, f'pushed aside by {loose} mm the tongue slips past the tab'
     freed = m.seated(m.clasp_short() + m.flow(m.tongue(m.PRESS + 0.03), 0.0), [m.stone_at(m.GEMS[2], 0.0)], 'pressed')
     way = {round(s, 2): round(out(freed, s), 4) for s in np.arange(0, 11.5, 0.25)}
     assert max(way.values()) < 1e-3, f'pressed, it strikes on the way out: {way}'
@@ -103,8 +106,9 @@ def test_the_safety_snaps_shut_and_its_strap_stays_elastic():
     box, short, strap, _ = m.clasp_halves()
     from cad.bracelets.check import MIN_GAP
     assert (strap ^ box).volume() < 1e-4 and strap.min_gap(box, 1.0) > MIN_GAP      # the joints of the hinge, a line as in the photo
-    away = strap - m.flow(m.along(m.STRAP_S[0] - 1, m.STRAP_S[1] + 1, m.KNUCKLE_R + 0.1), 0.0)
-    assert away.min_gap(box, 1.0) > 0.15, 'beside its hinge the strap lies too close to the box'
+    away = strap.trim_by_plane((0, -1, 0), -(m.BOX_Y - 0.75))                       # below the knuckles it stands between
+    print(f'  shut, the strap lies {strap.min_gap(box, 1.0):.3f} mm from the knuckles, {away.min_gap(box, 1.0):.3f} mm from the box')
+    assert away.min_gap(box, 1.0) > 0.15, 'the strap lies too close to the box'
     way = np.arange(0.0, 15.1, 0.5)
     rigid = max((hinged(m, strap, d) ^ box).volume() for d in way)
     assert rigid > 1e-3, 'nothing holds the safety shut'

@@ -38,6 +38,8 @@ STATE_PLACEHOLDER
 33. `castability` thickness names other thin places after every small change of a feathered body: 0.017 mm at the belly, then 0.020 and 0.077 at the shoulder, none before midnight. A designer mends one and meets the next 40 minutes later. Wanted: all places under the floor in one list.
 34. `rays.first_hit` takes many minutes for all faces of a 2 million face body: too slow for that list.
 35. `shown_loss` refuses inner walls 0.14 mm thinner, seen through a window; 0.05 passes. So a box link with open windows can save 2 % at most. No page says so to who plans a light version.
+36. No path for a linked piece cast in several files: `Order.joint` wants every part soldered to the first, and `parts` without it is refused. The bracelet's strap is its own casting and the line must be cast with the clasp open; `glbr0031/castings.py` writes and checks both.
+37. The records call stones in place in rose gold high risk and still pass them; `before_casting=True` was my choice from skills/stones.md. `claws.open_piece` cured it in one line: no page of the bracelet path names it.
 
 ## Minutes of each step (UTC, 30 to 31 December)
 Bracelet: 20:14 rules and old piece; 20:16 photo, camera, measures; 20:28 new build; 20:43 detail fixes, taper; 21:10 both
