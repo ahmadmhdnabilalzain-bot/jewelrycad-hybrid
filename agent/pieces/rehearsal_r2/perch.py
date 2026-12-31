@@ -344,7 +344,7 @@ def pearl(shaft) -> trimesh.Trimesh:
 
 
 LIGHT_BORE, LIGHT_LINE = .8, (610, 940)                 # radius mm; from u to u px
-LIGHT_VENTS, VENT_UP = ((720, 750), (872, 902), .45), .15   # the vents: from u to u px, their radius; above the middle line, unseen from below
+LIGHT_VENTS, VENT_UP = ((714, 754), (875, 910), .39), .21   # the vents: from u to u px, their radius; above the middle line, unseen from below
 
 
 def light_bore() -> m3d.Manifold:
