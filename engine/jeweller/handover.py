@@ -46,6 +46,8 @@ import preprocess
 from . import factory, likeness, misses
 
 MAX_FACES = 12_000_000
+MAX_CASTINGS = 200                                 # files one piece may be cast as; each at most this many times over
+CASTING_NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9 _.-]{0,59}')      # becomes a file name
 REBUILD_MINUTES = 30                               # the checker's own run of build.py: a guard against a hang
 STEP_MINUTES = 60                                  # any one step of a hand-over: a guard against a hang, not a budget
 TAKEN = 'taken.json'                               # the rows of sizes.yaml that the build took
@@ -80,6 +82,11 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
     solids = {'metal': piece.metal} | {f'{group}_{i}': m for group in NAMED for i, (_, m) in enumerate(getattr(piece, group))}
     if piece.as_set is not None:
         solids['as_set'] = piece.as_set
+    castings = []
+    for i, (name, mesh, *more) in enumerate(piece.castings):
+        added = more[1] if len(more) > 1 else ()
+        solids |= {f'casting_{i}': mesh} | {f'casting_{i}_{j}': m for j, (_, m) in enumerate(added)}
+        castings.append({'name': name, 'times': more[0] if more else 1, 'added': [what for what, _ in added]})
     linked = piece.assembly
     if linked is not None:
         for group in ('parts', 'hardware'):
@@ -99,7 +106,7 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
              'seats': [[*spec[:4], spec[4], pose.tolist()] for spec, pose in cuts],   # where to look, never a verdict
              'order': asdict(piece.order), 'camera': piece.camera.to_dict(), 'stones': [asdict(s) for s in piece.stones],
              'photo_stones': [asdict(s) for s in piece.photo_stones], 'built': piece.built, **{group: [n for n, _ in getattr(piece, group)] for group in NAMED},
-             'poses': [np.asarray(p, float).tolist() for p in piece.poses],
+             'poses': [np.asarray(p, float).tolist() for p in piece.poses], 'castings': castings,
              'assembly': None if linked is None else {
                  'kind': linked.kind, 'size_mm': linked.size_mm, 'target_mm': linked.target_mm, 'links': linked.links,
                  'joints': linked.joints,
@@ -151,6 +158,38 @@ def _hinge(row: dict, pressed: list) -> model.Hinge:
                        None if wide is None else float(wide))
 
 
+def _castings(rows, solid):
+    """Piece.castings from plain rows: a short name, a whole number of casts and closed meshes, or nothing is read."""
+    if not isinstance(rows, list) or len(rows) > MAX_CASTINGS:
+        raise ValueError(f'castings: {str(rows)[:80]!r} is not a list of at most {MAX_CASTINGS}')
+
+    def closed(key):
+        try:
+            mesh = solid(key)
+        except (KeyError, ValueError) as e:
+            raise ValueError(f'casting {key}: its mesh is lost or not a mesh') from e
+        whole = mesh.copy()
+        whole.merge_vertices()                       # a triangle soup of a closed body is closed
+        if not whole.is_watertight:
+            raise ValueError(f'casting {key}: its mesh is not closed')
+        return mesh
+
+    out = []
+    for i, row in enumerate(rows):
+        try:
+            name, times, added = row['name'], row['times'], row['added']
+            sound = (isinstance(name, str) and CASTING_NAME.fullmatch(name) and type(times) is int
+                     and 1 <= times <= MAX_CASTINGS and isinstance(added, list) and len(added) <= MAX_CASTINGS
+                     and all(isinstance(what, str) and 0 < len(what) <= 200 for what in added))
+        except (KeyError, TypeError):
+            sound = False
+        if not sound:
+            raise ValueError(f'a casting is not a short name, a whole number of casts and what was added: {str(row)[:120]}')
+        extra = tuple((what, closed(f'casting_{i}_{j}')) for j, what in enumerate(added))
+        out.append((name, closed(f'casting_{i}'), times, *([extra] if extra else [])))
+    return tuple(out)
+
+
 def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
     import export
     import final_check
@@ -166,6 +205,7 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
             return mesh
         metal = solid('metal')
         as_set = solid('as_set') if facts['as_set'] else None
+        castings = _castings(facts['castings'], solid)
         named = {g: tuple((str(n), solid(f'{g}_{i}')) for i, n in enumerate(facts[g])) for g in NAMED}
         linked = facts['assembly']
         if linked:
@@ -193,7 +233,7 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
                  [final_check.ReadStones(**s) for s in facts['photo_stones']], assembly=linked or None,
                  poses=tuple(np.array(p, float) for p in facts['poses']),
                  built=tuple((str(n), int(c)) for n, c in facts['built']), as_set=as_set,
-                 words=_words(facts['words']), remarks=tuple(str(r)[:500] for r in facts['remarks']), shut_mm=shut, **named)
+                 words=_words(facts['words']), castings=castings, remarks=tuple(str(r)[:500] for r in facts['remarks']), shut_mm=shut, **named)
 
 
 def _camera(facts: dict, photo_size: tuple[int, int]) -> Camera:
