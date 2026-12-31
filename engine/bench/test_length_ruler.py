@@ -16,6 +16,7 @@ from bench import checklist
 from cad.bracelets import model
 
 N = 30
+SLACK = 0.3      # how far each joint pulls out: the eye is 1.2 long inside, the round bar 0.6
 
 
 def box(x, y, z):
@@ -54,10 +55,15 @@ def moved(built, by: float):
     return built
 
 
-def test_the_length_is_read_on_the_joint_line():
+def test_the_length_is_read_pulled_straight_and_the_play_is_said():
+    """A shop lays it flat, pulls it and measures end to end: the joint line and every joint's slack."""
     for length in (180.0, 190.0, 200.0):
-        got = checklist.loop_length(bracelet(length))
-        assert got is not None and abs(got - length) <= 0.3, (length, got)
+        got = checklist.worn_length(bracelet(length - N * SLACK))
+        assert got is not None, length
+        pulled, play = got
+        assert abs(pulled - length) <= 0.3 and abs(play - N * SLACK) <= 0.3, (length, pulled, play)
+        assert checklist.loop_length(bracelet(length - N * SLACK)) == pulled
+    assert checklist.play_line(179.96, 8.93) == '180 mm pulled straight; 8.9 mm play'
 
 
 def test_a_joint_line_the_metal_does_not_bear_out_is_not_measured():
