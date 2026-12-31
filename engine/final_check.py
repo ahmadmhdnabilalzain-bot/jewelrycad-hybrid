@@ -941,19 +941,6 @@ def judge_held_as_set(report: Report, as_set, stones) -> None:
     report.results = [r for r in report.results if r.name != 'stones.seated'] + _seated(as_set, stones)
 
 
-def judge_drain_as_cast(report: Report, castings) -> None:
-    """For separate castings that move on each other (halves, pins' rooms): a room one shuts on another is open when
-    they are cast and washed, so hollow.drain is read on each (name, mesh) alone. Asked only when the assembled reading
-    did not pass: a casting by itself has less metal round it, never more."""
-    if all(r.status == PASS for r in report.results if r.name == 'hollow.drain'):
-        return
-    rank = {PASS: 0, WARN: 1, FAIL: 3}
-    found = [(name, check_drain(mesh)) for name, mesh in castings]
-    name, worst = max(found, key=lambda f: (rank.get(f[1].status, 2), f[1].value or 0))
-    reason = f'{name}: {worst.reason}' if worst.status != PASS else worst.reason
-    report.results = [r for r in report.results if r.name != 'hollow.drain'] + [replace(worst, reason=reason)]
-
-
 def _seated(metal, stones) -> list[Result]:
     from cad import quality as Q
     man = E._manifold(metal)
