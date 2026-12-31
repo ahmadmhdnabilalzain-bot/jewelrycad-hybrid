@@ -58,6 +58,17 @@ class Design:
             raise BraceletError(f"design surface {self.surface!r} not in {SURFACES}")
 
 
+@dataclass(frozen=True)
+class Hinge:
+    """How a hinged piece opens (bench.hinge turns it). motion: joints.Motion 'rotate', 0 shut, hi the opening named."""
+    motion: object
+    moves: tuple  # names of the parts and hardware that turn
+    removed: tuple = ()  # taken out to open, as a clasp's pin
+    pressed: tuple = ()  # (name, solid) as it is while a button is held in
+    mouth_at: tuple | None = None
+    mouth_mm: float | None = None  # the way in the wearer needs, near mouth_at
+
+
 @dataclass
 class Piece:
     """A built bracelet, in its closed (worn) position.
@@ -80,6 +91,7 @@ class Piece:
     # a curved lay only: (name_a, name_b, (x, y, z)) where each pair of parts turns, all round the loop, clasp included.
     # The worn length is the line through these points (bench.checklist.joint_length).
     joints: list = field(default_factory=list)
+    hinges: list = field(default_factory=list)  # bench.hinge.Hinge: a hinged piece declares how it opens
 
     def solid(self, name: str):
         for n, m in (*self.parts, *self.hardware):

@@ -82,6 +82,18 @@ def test_a_small_window_and_a_nearly_shut_one_are_told_by_their_share():
     assert len(nearly) == 1 and "of the photo's" in nearly[0], nearly
 
 
+def test_a_slot_narrower_than_casting_keeps_open_is_refused_by_that_name():
+    """A 0.3 mm slot on the photo cannot be cast (0.4 mm, cast.hole.min_stuller): a build at 0.6 is still refused, and
+    says why the photo's size is out of reach. A wide window that is merely too wide does not say it."""
+    im = photo()
+    ImageDraw.Draw(im).rectangle([270, 297, 329, 302], fill=GROUND)                 # 3 x 0.3 mm in the middle
+    cut = trimesh.creation.box((3.0, 0.6, 9.0))
+    said = break_through.check(piece(cut), im)['problems']
+    assert len(said) == 1 and '0.30 mm wide' in said[0] and 'cast.hole.min_stuller' in said[0], said
+    wide = break_through.check(piece(drill(3, 1, 3.6)), photo((3, 1, 3)))['problems']
+    assert wide and not any('cast.hole' in line for line in wide), wide
+
+
 def test_a_small_opening_that_the_cut_out_closed_is_a_note_and_no_problem():
     im = photo((3, 1, .6))
     assert not break_through.read(im).clear[280, 360]               # the cut-out fills it: its colour is what is left
