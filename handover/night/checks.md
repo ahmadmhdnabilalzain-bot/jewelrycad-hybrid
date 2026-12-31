@@ -49,11 +49,12 @@ The jeweller's handover now packs hinges, and `Piece.parts` (lost since the join
 Not covered: that the pin holds is the assembly's links; taking a pin out along its keyway (armlet) stays in its opens.py;
 earring hoops, pin backs and rehearsal_r7's drop are not bangle_hinged and are not asked for a hinge.
 ## Items 4 and 13: done
-`pave_field(karat=)` holds 0.50 / 0.55 (21k / 22k), no 22k micro pave; milgrain 0.35 -> 0.4 (DQ-021). `test_bead_floors`. Synth passes no karat.
+`seats.pave_bead`: one floor, 0.50 / 0.55 (21k / 22k), no 22k micro pave, in `pave_field`, `surface_pave`, `cad.heads`; the job,
+escalation and synth pass the order's karat; a refused field is listed as skipped. milgrain 0.35 -> 0.4 (DQ-021). `test_bead_floors`.
+Open: `seats.pave_field` still defaults to 18 (panther, rg154 builds call without karat). `parts.pave_link/drop` ignore karat:
+`test_parts` builds CB17 at 22k with 0.9 pave, which the rule forbids. Rows, stations, `cad.plan` size beads without karat too.
 Item 13: a turn failure is placed where the facets turn (`bench.facets`), not at the coarsest chord. `cad/test_detail_place`.
 ## Open
 Items 2; 18, 19, 20 of item 5; piece-3's other faults.
 ## Seen, not mine
-`test_ci_shards` balanced fails on the untouched tip too. Lead tip without this branch's code, same numbers: `test_locket`
-(wall.hollow 0.44 at the caster's file), `test_jeweller_handover` two weights (lighter shows 41.63 mm2 gone). Each file's other
-tests pass here (jeweller_handover: up to that test, and the one after it).
+`test_ci_shards` balanced fails on the untouched tip too. Still red with the lead tip 0ad5fbfd merged: `test_locket` (wall.hollow 0.44; with the reds session).

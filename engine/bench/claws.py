@@ -145,10 +145,43 @@ def check_as_set(as_set: trimesh.Trimesh, metal: trimesh.Trimesh, stones) -> Non
         near = m3d.CrossSection([_outline(stone).tolist()]).offset(max(REACH_MM, REACH_D * d) + 0.1,
                                                                    m3d.JoinType.Round, 2.0, 96)
         zones.append(_prism(near, -0.05, 2 * d).transform(_placement(stone)))
-    a, b = seats.trimesh_to_manifold(as_set), seats.trimesh_to_manifold(metal)
-    outside = ((a - b) + (b - a)) - m3d.Manifold.batch_boolean(zones, m3d.OpType.Add)
-    if outside.volume() > ELSEWHERE_MM3:
-        raise ClawError(f'as_set differs from the cast metal by {outside.volume():.2f} mm3 away from the stones')
+    a, b = _bodies(as_set), _bodies(metal)
+    if not a or not b:
+        raise ClawError(f'as_set has {len(a)} bodies and the cast metal {len(b)}: nothing to compare')
+    round_stones = m3d.Manifold.batch_boolean(zones, m3d.OpType.Add)
+    outside = _alone(a, b, round_stones) + _alone(b, a, round_stones)           # one limit for the whole piece
+    if outside > ELSEWHERE_MM3:
+        raise ClawError(f'as_set differs from the cast metal by {outside:.2f} mm3 away from the stones')
+
+
+def _bodies(mesh: trimesh.Trimesh) -> list[m3d.Manifold]:
+    """The separate bodies, each with its closed cavities. decompose() gives a cavity as a body of its own, inside out."""
+    shells = seats.trimesh_to_manifold(mesh).decompose() if len(mesh.faces) else []
+    solid = sorted((s for s in shells if s.volume() > 0), key=lambda s: s.volume())
+    for shell in shells:
+        if shell.volume() < 0:
+            skin = seats.manifold_to_trimesh(shell)
+            void = seats.trimesh_to_manifold(trimesh.Trimesh(skin.vertices, skin.faces[:, ::-1], process=False))
+            home = next((i for i, s in enumerate(solid) if (void - s).volume() < 1e-6 * void.volume()), None)
+            if home is None:
+                raise ClawError('a cavity that lies in no body: the mesh is inside out')
+            solid[home] = solid[home] - void
+    return solid
+
+
+def _alone(bodies: list, others: list, spare: m3d.Manifold) -> float:
+    """mm3 of `bodies` that is in none of `others` nor in `spare`. Body by body: a written file is rounded, so its walls
+    cross the drawn ones everywhere, and a bracelet of 1.7 M faces took more than 13 GB in one subtraction (now 4)."""
+    def meet(p, q) -> bool:
+        p, q = np.array(p.bounding_box()), np.array(q.bounding_box())
+        return bool(np.all(p[:3] <= q[3:]) and np.all(q[:3] <= p[3:]))
+    total = 0.0
+    for body in bodies:
+        for other in others:
+            if not body.is_empty() and meet(body, other):
+                body = body - other
+        total += (body - spare).volume()
+    return total
 
 
 def open_claws(metal: trimesh.Trimesh, stones, fine: float = 0.0) -> tuple[trimesh.Trimesh, list[dict]]:
