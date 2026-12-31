@@ -1019,6 +1019,17 @@ def place_kind(F, sel, t: float) -> str:
     return 'blade' if sheet and np.mean(sheet) > 0.5 else 'bar'
 
 
+def patch_place(F, sel, t: float) -> np.ndarray:
+    """Where to send a reader of a thin patch: the middle of its faces, if that lies in the wall. For a patch that goes
+    round something (a rim about a seat) the middle is in the air: then its thin face nearest that middle."""
+    P = F['P'][sel]
+    middle = P.mean(0)
+    if ((P - middle) ** 2).sum(1).min() <= t ** 2:
+        return middle
+    P = P[F['T'][sel] <= t + 1e-9] if (F['T'][sel] <= t + 1e-9).any() else P
+    return P[np.argmin(((P - middle) ** 2).sum(1))]
+
+
 def risky_walls(F, g) -> list[str]:
     """The places under the thinnest wall a casting service takes: how many and the thinnest, then each kind with its
     places, blades first, thinnest first."""
@@ -1028,7 +1039,7 @@ def risky_walls(F, g) -> list[str]:
     said = [f'RISKY: {len(patches)} patches under the {SERVICE_WALL_MM} mm a casting service takes '
             f'(cast.wall.abs_min), thinnest {min(t for _, t in patches):.2f} mm: the designer gauges allow it, '
             'the factory may refuse it']
-    places = sorted((t, np.round(F['P'][sel].mean(0), 2).tolist(), place_kind(F, sel, t)) for sel, t in patches)
+    places = sorted((t, np.round(patch_place(F, sel, t), 2).tolist(), place_kind(F, sel, t)) for sel, t in patches)
     for kind in ('blade', 'bar', 'tip'):
         of = [f'{t:.2f} mm at {at}' for t, at, k in places if k == kind]
         if of:
