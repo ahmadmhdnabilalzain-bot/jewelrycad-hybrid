@@ -62,11 +62,10 @@ HUB_R = 0.98                                    # the round post, from the band 
 BAND_HEAD, BAND_BACK, BAND_T = 0.80, 1.43, 1.00 # width at the head (read 0.61, floor 0.80), at the back (1.43, and what the rolls hide), thickness (0.88)
 BAND_SWAY = 0.14                                # its middle runs this far off the finger's square plane, left and right
 BAND_BEND = 0.20, -38, 18                       # and on the right, seen so on the photo, so far the other way: mm, degrees from the head, spread
-# its section, from the lines of light on the photo: flat outside, a broad roll down the side, a third of the side flat, a
-# second roll in to the finger. The outer face is so wide near the head and from the side on; the inner roll takes this share of
-# the width; so high is the outer roll, and the inner one
-BAND_FACE, ROLL_OUT, BAND_IN, ROLL_IN = (0.45, 0.60), 0.45, 0.15, 0.16
-BAND_LINE, BAND_EDGE = 0.035, 0.03               # the outer face cuts the outer roll off this deep: the crisp line round the band, so round
+# its section, from the lines of light on the photo: a flat outer face, a crisp edge, a straight flank down to the side, the side,
+# a small roll in to the finger. The outer face is so wide near the head and from the side on; the flank ends so deep; both its
+# edges are so round; the inner roll takes this share of the width and is so high
+BAND_FACE, FLANK, FLANK_EDGE, BAND_IN, ROLL_IN = (0.45, 0.60), 0.28, 0.15, 0.15, 0.16
 BAND_SOFT = 0.15                                # the post's edge towards the finger, rounded: it is felt
 SHEET = 0.50                                    # the sheet's thickness: read 0.3 to 0.5, floor 0.5
 SHEET_EDGE = 0.08                               # the bars are flat ribbons: their edges only broken
@@ -81,6 +80,11 @@ TIP = (-0.33, -5.46, 11.54)                     # where the rim's two halves mee
 TIP_CORNER, TIP_UNDER, TIP_SOFT = 0.12, 0.80, 0.30               # the fold there: crisp on top, below it as round as the rim's end on the
                                                 # photo; it changes from one to the other this far over and under the rim's middle
 TIP_REACH, TIP_CAP, TIP_LEAST = 0.30, 0.42, 0.15  # the metal ends so far past TIP; over the cap its lower side rounds up, to this share
+# the left point, TIP itself, is a crisp corner on the photo and stands off the half turn of the other: mm it is moved, all of it
+# within the first of TIP_AREA and nothing past the second, along its longer arm so that no wall is lost, and down; the window
+# beside it follows by the share TIP_WINDOW. Its outer face is flat, not domed, and its edge even, so far round it
+TIP_LEFT, TIP_MOVE, TIP_AREA, TIP_WINDOW = (0.12, 0.20), (0.125, -0.035, -0.18), (0.35, 1.8), 0.4
+TIP_FLAT, TIP_EDGE, TIP_CRISP = 0.0, 0.08, (0.4, 1.4)
 TIP_UPRIGHT = 1.4                               # mm from a tip over which the rim's section stands up
 TIP_FREE = 0.7                                  # readings this near a tip are the corner's own and are left out
 RIM_IN = {'round': 0.26, 'side': 0.185, 'tip': 0.215, 'long': 0.27, None: 0.28}    # a window's wall, inside the rim's middle
@@ -150,9 +154,16 @@ SLIT = [(-3.36, 1.455), (-3.02, 1.94)]           # the small slit: its middle li
 SLIT_WIDE, SLIT_DEEP = (0.24, 0.20), (0.32, 0.14)               # under the 0.4 a casting keeps open: so a clean blind one, 1.5 times as deep as wide
 BLIND = ('The two smallest slits of the openwork are 0.2 mm wide on the photo; casting cannot keep that open, and cut through '
          f'they would leave a wall of only 0.25 mm. They are clean drops {SLIT_DEEP[0]} mm deep, their floor sloped and round.')
-SEAT_WALL = 0.33                                # declared to the checks: the thinnest of the cup, at its lips over the outer seats
-SEAT_SAYS = ('For the caster: under the stones the cup is thinner than the general 0.5 mm: about 0.41 mm round the light holes, '
-             f'and {SEAT_WALL} mm at the lips beside the outer seats, where the stone and its claws back it.')
+SEAT_WALL = 0.35                                # declared to the checks: nothing of the cup is thinner, both weights measured
+SEAT_SAYS = ('For the caster, to agree before casting: under the stones the cup is thinner than the general 0.5 mm. It is about '
+             '0.41 mm round the light holes and 0.35 to 0.37 mm at the lips beside the outer seats, where the stone and its claws '
+             'back it.')
+SETTER_SAYS = ('For the setter: notch the outer claws once, no deeper than 0.17 mm. The claws between two outer stones keep only '
+               'about 0.24 to 0.27 mm at their slimmest after it: a light hand, no second cut.')
+POLISH_SAYS = ('For the polisher: polish the openwork by hand. Where the wall is under 0.4 mm, beside the two slits and on the cup, '
+               'take no more than about 0.05 mm.')
+CLEAN_SAYS = ('For the customer too: the hole up the post, open at the finger, collects soap and dust. Clean it now and then with '
+              'warm water and a soft brush.')
 BAND_SAYS = (f'The band is {BAND_T:.2f} mm thick, {BAND_HEAD:.2f} mm wide at the head and {BAND_BACK:.2f} mm at the back. On the '
              'photo it reads about 0.9 thick and 0.6 wide at the head: made a little stronger, for a ring worn every day.')
 GRID, FACE, HALF = 0.0125, 0.05, 7.0            # mm: the plan's step for outlines, for heights, and its half size
@@ -349,6 +360,23 @@ def rolled(a, b, wide, high):
     return np.where((p > 0) & (q > 0), edge, np.maximum(a, b))
 
 
+def bevelled(a, b, wide, high, c: float):
+    """Distance to a solid from its distances across (a) and up (b), its edge cut off straight, `wide` across and `high` down, and
+    both edges that leaves rounded by c."""
+    a, b = a + c, b + c
+    long = np.hypot(wide, high)
+    # the same section, c smaller all round: where its flank meets the top and the side
+    first, last = c * (long - high) / wide - wide, c * (long - wide) / high - high      # (first, 0) and (0, last)
+    flank = ((a - first) * high + b * wide) / long
+    length = np.hypot(first, last)
+    t = np.clip(((a - first) * -first + b * last) / length ** 2, 0, 1)
+    off = np.hypot(a - first * (1 - t), b - last * t)
+    off = np.minimum(off, np.hypot(np.maximum(a - first, 0), b))
+    off = np.minimum(off, np.hypot(a, np.maximum(b - last, 0)))
+    within = np.maximum(np.maximum(a, b), flank)
+    return np.where(within > 0, off, within) - c
+
+
 class Metal:
     """Band, post, wavy openwork, rim and cup as one distance, for wires.solid (its `base`)."""
 
@@ -433,14 +461,17 @@ class Metal:
         share = smooth((a - b) / 0.5 + 0.5)
         over = share * over_a + (1 - share) * over_b
         # the fold is crisp above and dies away into the round end below
-        across = np.abs(wires.blend(-a, -b, TIP_CORNER + (TIP_UNDER - TIP_CORNER) * smooth((TIP_SOFT - over) / (2 * TIP_SOFT))))
+        left_one = smooth(0.5 - y)                                   # 0 on the right half of the ring's length, 1 on the left
+        top, under = (r + (q - r) * left_one for r, q in zip((TIP_CORNER, TIP_UNDER), TIP_LEFT))
+        across = np.abs(wires.blend(-a, -b, top + (under - top) * smooth((TIP_SOFT - over) / (2 * TIP_SOFT))))
         # the points end in a round cap from below, crisp from above
-        across = across + RIM_DOME * np.minimum(over / (RIM_H / 2), 1.5) ** 2      # flat faces, the outer one a little domed
+        at_left = 1 - smooth((np.hypot(x - TIP[0], y - TIP[1]) - TIP_CRISP[0]) / (TIP_CRISP[1] - TIP_CRISP[0]))
+        across = across + (RIM_DOME + (TIP_FLAT - RIM_DOME) * at_left) * np.minimum(over / (RIM_H / 2), 1.5) ** 2      # flat faces, the outer one a little domed
         reach = np.hypot(*TIP[:2]) + TIP_REACH
         left = np.clip((reach - np.abs(x * TIP[0] + y * TIP[1]) / np.hypot(*TIP[:2])) / TIP_CAP, 0, 1)
         over = np.where(over < 0, -over / np.maximum(np.sqrt(1 - (1 - left) ** 2), TIP_LEAST), over)
         # flat faces and an edge line all along, as the photo's light shows
-        return rounded(across - RIM_W / 2, over - RIM_H / 2, RIM_EDGE)
+        return rounded(across - RIM_W / 2, over - RIM_H / 2, RIM_EDGE + (TIP_EDGE - RIM_EDGE) * at_left)
 
     @property
     def bounds(self) -> np.ndarray:
@@ -456,12 +487,13 @@ class Metal:
         side = np.abs(p[..., 1] - BAND_SWAY * p[..., 0] / np.maximum(rr, 1e-6) - bend) - w / 2
         out, into = rr - r_in - BAND_T, r_in - rr
         face = BAND_FACE[0] + (BAND_FACE[1] - BAND_FACE[0]) * smooth((1 - f) / 0.35)
-        wide = (w - face) / 2 / (1 - np.sqrt(1 - (1 - BAND_LINE / ROLL_OUT) ** 2))
-        outer = -wires.blend(-out, -rolled(side, out - BAND_LINE, wide, ROLL_OUT), BAND_EDGE)
+        outer = bevelled(side, out, (w - face) / 2, FLANK, FLANK_EDGE)
         return np.maximum(outer, rolled(side, into, self.inner[0] * w, self.inner[1]))
 
     def head(self, p) -> np.ndarray:
-        x, y, z = p[..., 0], p[..., 1], p[..., 2]
+        near = 1 - smooth((np.linalg.norm(p - TIP, axis=-1) - TIP_AREA[0]) / (TIP_AREA[1] - TIP_AREA[0]))
+        x, y = p[..., 0] - near * TIP_MOVE[0], p[..., 1] - near * TIP_MOVE[1]
+        z = p[..., 2] - near * TIP_MOVE[2] * smooth((p[..., 2] - TIP[2]) / 1.0 + 0.5)      # its lower side stays, and the window
         lean, roll = on_plan(self.lean, x, y, FACE), on_plan(self.roll, x, y, FACE)
         plate, cup = on_plan(self.plate, x, y), on_plan(self.cup, x, y)
         low = PETAL_Z - CUP_LIP
@@ -484,7 +516,8 @@ class Metal:
         d = wires.blend(d, rounded(cup, np.maximum(mid - z, z - PETAL_Z + CUP_UNDER), CUP_EDGE),
                         0.04 + (FOOT_FILLET - 0.04) * smooth(in_front / 0.5))
         deep = CUT_DEEP * np.tanh((top - z) / CUT_DEEP) * away
-        cut = [q - deep * on_plan(rise, x, y, FACE) for q, rise in ((x, self.rise_x), (y, self.rise_y))]
+        cut = [q - deep * on_plan(rise, x, y, FACE) for q, rise in
+               ((p[..., 0] - TIP_WINDOW * near * TIP_MOVE[0], self.rise_x), (p[..., 1] - TIP_WINDOW * near * TIP_MOVE[1], self.rise_y))]
         clear = CUP_CLEAR * smooth(in_front / 0.3) - cup
         d = rounded(-np.maximum(on_plan(self.open, *cut), np.minimum(z - CUP_FOOT, clear)), d, SHEET_EDGE)
         centre = np.hypot(x, y)
@@ -648,13 +681,13 @@ def build(photo: Path, light: bool = False) -> Piece:
     cam = solved_camera(photo)
     metal, gems, own = casting(cam, light)
     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg193', wall_mm=SEAT_WALL)
-    remarks = (BLIND, BAND_SAYS, SEAT_SAYS)
+    remarks = (SEAT_SAYS, SETTER_SAYS, POLISH_SAYS, BLIND, BAND_SAYS)
     if light:                                                   # the customer reads what the lighter ring saves, in plain figures
         whole = casting(cam)[0].volume
         saved = (whole - metal.volume) * export.DENSITY[order.metal] / 1000
         remarks += (f'This lighter ring saves {saved:.2f} g of gold, {100 * (1 - metal.volume / whole):.1f} percent. It is '
                     'taken out under the seven stones and in an opening at the finger under the middle one, and the band is '
-                    f'{LIGHT_BACK:.2f} mm wide at the back, not {BAND_BACK:.2f}. It is as thick as the other.',)
+                    f'{LIGHT_BACK:.2f} mm wide at the back, not {BAND_BACK:.2f}. It is as thick as the other.', CLEAN_SAYS)
     counted = [ReadStones('centre', 'round', 1, STONE), ReadStones('accent', 'round', 6, STONE)]     # on the photo
     return Piece(metal, gems, order, cam, counted, built=tuple((name, 1) for name, _ in own), element_metal=own,
                  remarks=remarks)
