@@ -102,6 +102,15 @@ def _under(spot: np.ndarray, ring: np.ndarray, up: np.ndarray) -> float:
         return np.stack([np.ones_like(u), u, v, u * u, u * v, v * v], 1), (p - centre) @ up
 
     a, h = terms(ring)
+    size = np.abs((ring - centre) @ side).max()
+    spread = np.linalg.svd(a / [1, size, size, size ** 2, size ** 2, size ** 2], compute_uv=False)
+    if spread[-1] < 1e-2 * spread[0]:          # the ring is one circle (round a bead's shank): it tells no curvature,
+        flat = terms                            # and a quadric through it falls away under the bead's top
+
+        def terms(p):
+            a, h = flat(p)
+            return a[:, :3], h
+        a, h = terms(ring)
     fit = np.linalg.lstsq(a, h, rcond=None)[0]
     off = a @ fit - h
     if np.sqrt(np.mean(off ** 2)) > DEEP_MM / 2:
