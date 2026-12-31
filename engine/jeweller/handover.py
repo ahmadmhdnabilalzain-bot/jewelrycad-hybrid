@@ -89,6 +89,7 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
              'poses': [np.asarray(p, float).tolist() for p in piece.poses],
              'assembly': None if linked is None else {
                  'kind': linked.kind, 'size_mm': linked.size_mm, 'target_mm': linked.target_mm, 'links': linked.links,
+                 'joints': linked.joints,
                  'parts': [n for n, _ in linked.parts], 'hardware': [n for n, _ in linked.hardware],
                  'bought': linked.bought, 'notes': linked.notes, 'heads': sorted(linked.heads)}}
     (out / 'piece.json').write_text(json.dumps(facts, default=_plain), encoding='utf-8')
@@ -144,7 +145,8 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
             linked |= {'bought': [{str(k)[:80]: v if isinstance(v, (int, float)) else str(v)[:500] for k, v in row.items()}
                                   for row in linked['bought']],
                        'notes': [str(n)[:500] for n in linked['notes']], 'heads': {str(h)[:80] for h in linked['heads']}}
-            linked = model.Piece(**linked | {'links': [tuple(x) for x in linked['links']]},
+            linked = model.Piece(**linked | {'links': [tuple(x) for x in linked['links']],
+                                             'joints': [(str(a), str(b), tuple(map(float, c))) for a, b, c in linked['joints']]},
                                  **{g: [(n, seats.trimesh_to_manifold(m)) for n, m in b] for g, b in bodies.items()})
     metal.metadata['seats'] = seats.seats_from_data(facts['seats'])      # a list, empty when the build cut none
     known = {f.name for f in fields(export.Stone)}
@@ -528,7 +530,9 @@ def _differs(piece: Piece, lighter: Piece) -> str | None:
     """What makes the lighter build another piece; its stones are compared by versions.lightweight."""
     if lighter.order != piece.order:
         return 'another order'
-    if json.dumps(lighter.camera.to_dict(), default=_plain) != json.dumps(piece.camera.to_dict(), default=_plain):
+    # the overlap is each version's own score through that camera, not the camera: a thinner band scores a little otherwise
+    view = [json.dumps(p.camera.to_dict() | {'overlap': None}, default=_plain) for p in (lighter, piece)]
+    if view[0] != view[1]:
         return 'another camera'
     return 'other elements' if sorted(lighter.built) != sorted(piece.built) else None
 
