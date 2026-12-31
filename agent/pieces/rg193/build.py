@@ -74,7 +74,7 @@ TIP_CORNER = 0.10                               # the mitre there, rounded this 
 TIP_REACH, TIP_CAP, TIP_LEAST = 0.255, 0.42, 0.12  # the metal ends so far past TIP; over the cap its lower side rounds up, to this share
 TIP_UPRIGHT = 1.4                               # mm from a tip over which the rim's section stands up
 TIP_FREE = 0.7                                  # readings this near a tip are the corner's own and are left out
-RIM_IN = {'round': 0.22, 'slot': 0.22, 'side': 0.22, 'tip': 0.24, 'long': 0.26, None: 0.28}    # a window's wall, inside the rim's middle
+RIM_IN = {'round': 0.22, 'slot': 0.18, 'side': 0.22, 'tip': 0.24, 'long': 0.26, None: 0.28}    # a window's wall, inside the rim's middle
 SHEET_RIM = 0.40                                # upright, where it runs into the rim that carries it
 SLOT_SHEET, SLOT_LEAN = 0.14, 2.6               # so much more round the small slot, level with the rim's lower edge, and its cut
                                                 # leaning the other way: the photo shows its wall, no daylight
@@ -83,10 +83,11 @@ ROLL, ROLL_REACH = 0.16, 1.05                   # the sheet ends this far over t
 LAND, LEVEL = 0.26, 0.75                        # and lies level along the rim: a window's edge there is square, not a knife
 FILLET = 0.13
 COVE = 0.18                                     # the hollow where the sheet runs up into the rim
-# the lighter version: thinner below and towards the finger, the same from above
-LIGHT = {'sheet': 0.42, 'band': 0.86, 'post': 0.90}
+# the lighter version: a blind well up the post from the finger, 0.50 of wall round it and 0.6 of floor under the middle
+# stone's pocket. Nothing else: a thinner web, band or post shows from the side (bench.shown_loss)
+WELL_R, WELL_TOP, WELL_MOUTH = 0.48, 11.10, 0.12
 STEP = 0.035
-SKIN_OFF = 0.0002                                # thinning may move the skin this far: at 0.0004 the light ring's faces turn 5.16 degrees, over the 5 allowed
+SKIN_OFF = 0.0002                                # thinning may move the skin this far: at 0.0004 a face turned 5.16 degrees, over the 5 allowed
 POST = 'round post that carries the head on the band'
 
 # The head's outline on the photo, px. FRONT runs from the lower-right tip along the front and up the left side to the
@@ -119,7 +120,7 @@ AT_RIM = {
              (-3.19, -1.57), (-3.28, -1.45), (-3.40, -1.41), (-3.62, -1.42), (-3.73, -1.54), (-3.71, -1.67)],
     'round': [(-4.30, -0.94), (-3.72, -0.97), (-3.50, -0.98), (-3.36, -0.92), (-3.20, -0.72), (-3.07, -0.45), (-3.08, 0.02),
               (-3.12, 0.42), (-3.24, 0.72), (-3.42, 0.84), (-3.80, 0.82), (-4.30, 0.74)],
-    'slot': [(-3.08, 2.02), (-2.87, 1.87), (-2.95, 1.59), (-3.07, 1.36), (-3.20, 1.27), (-3.42, 1.26), (-3.80, 1.34)],
+    'slot': [(-3.08, 2.02), (-2.87, 1.87), (-2.94, 1.59), (-3.06, 1.35), (-3.19, 1.24), (-3.42, 1.23), (-3.80, 1.32)],
     'side': [(1.00, -4.10), (0.90, -3.70), (0.86, -3.42), (0.95, -3.08), (1.18, -2.72), (1.46, -2.47), (1.94, -2.41),
              (2.34, -2.40), (2.62, -2.50)]}
 LONG_RIM = [(-3.55, -2.08), (-3.28, -2.43), (-2.99, -2.73), (-2.61, -3.11), (-2.21, -3.45), (-1.82, -3.79)]
@@ -315,8 +316,7 @@ def rolled(a, b, wide, high):
 class Metal:
     """Band, post, wavy openwork, rim and cup as one distance, for wires.solid (its `base`)."""
 
-    def __init__(self, cam: camera.Camera, light: bool = False):
-        self.gauge = LIGHT if light else {'sheet': SHEET, 'band': BAND_T, 'post': HUB_R}
+    def __init__(self, cam: camera.Camera):
         self.halves = rim_halves(rim_line(cam))
         self.sheet = Sheet(cam, self.halves[0][::83])
         self.outline = Polygon(np.vstack([h[:, :2] for h in self.halves])).buffer(0)
@@ -412,7 +412,7 @@ class Metal:
         f = (1 + p[..., 2] / np.maximum(rr, 1e-6)) / 2
         w = BAND_HEAD + (BAND_BACK - BAND_HEAD) * (1 - f) ** 1.2
         side = np.abs(p[..., 1] - BAND_SWAY * p[..., 0] / np.maximum(rr, 1e-6)) - w / 2
-        out, into = rr - r_in - self.gauge['band'], r_in - rr
+        out, into = rr - r_in - BAND_T, r_in - rr
         return np.maximum(rolled(side, out, BAND_ROLL * w, ROLL_OUT), rolled(side, into, BAND_ROLL * w, ROLL_IN))
 
     def head(self, p) -> np.ndarray:
@@ -424,7 +424,7 @@ class Metal:
         # one skin: the sheet climbs to the rim, then the windows are cut through sheet and rim together
         away = on_plan(self.slots, x, y)
         slot, wide = 1 - smooth(away / 0.3), 1 - smooth(away / 0.7)     # the cut leans only at the slot, the sheet swells softly
-        thick = self.gauge['sheet'] + (SHEET_RIM - self.gauge['sheet']) * roll + SLOT_SHEET * wide
+        thick = SHEET + (SHEET_RIM - SHEET) * roll + SLOT_SHEET * wide
         top = on_plan(self.top, x, y, FACE)
         mid = top - thick * lean / 2
         d = rounded(plate, np.abs(z - mid) / lean - thick / 2, 0.18)         # its round end lies inside the rim
@@ -435,7 +435,7 @@ class Metal:
         cut = [q - deep * on_plan(rise, x, y, FACE) for q, rise in ((x, self.rise_x), (y, self.rise_y))]
         d = rounded(-on_plan(self.open, *cut), d, SHEET_EDGE)
         centre = np.hypot(x, y)
-        post = np.maximum(rounded(centre - self.gauge['post'], BORE / 2 - np.hypot(x, z), BAND_SOFT), z - CUP_FOOT - 0.15)
+        post = np.maximum(rounded(centre - HUB_R, BORE / 2 - np.hypot(x, z), BAND_SOFT), z - CUP_FOOT - 0.15)
         d = wires.blend(d, post, FILLET)
         # flush with the bars that stand up to it: a soft joint would swell where the two walls are one
         return wires.blend(d, rounded(cup, np.maximum(CUP_FOOT - z, z - PETAL_Z - 0.5), 0.08), 0.04)
@@ -485,6 +485,14 @@ def claw_places(places: np.ndarray) -> list[tuple]:
     return out
 
 
+def well() -> m3d.Manifold:
+    """What the lighter ring leaves out of its post: open to the finger, its mouth eased, its end a dome."""
+    a, low = np.linspace(0, np.pi / 2, 25), BORE / 2 - 0.02
+    mouth = np.stack([WELL_R + WELL_MOUTH * (1 - np.sin(a)), low + WELL_MOUTH * (1 - np.cos(a))], 1)
+    dome = np.stack([WELL_R * np.cos(a).clip(0), WELL_TOP - WELL_R + WELL_R * np.sin(a)], 1)
+    return turned_body(np.vstack([[0, low - 1], [WELL_R + WELL_MOUTH, low - 1], mouth, dome]))
+
+
 def seat(bottom: float) -> m3d.Manifold:
     """What a stone's seat takes out, z = 0 at the girdle: a cone at the pavilion's own angle, and the light hole."""
     r, h, slope = STONE / 2, HOLE_D / 2, np.tan(np.radians(90 - seats.GEM['pavilion_deg']))
@@ -501,7 +509,7 @@ def elements(man: m3d.Manifold) -> tuple:
         rings = m3d.CrossSection([np.array(shape.exterior.coords)[:-1]])
         return m3d.Manifold.extrude(rings, high - low).translate((0, 0, low))
     top = BORE / 2 + BAND_T
-    cup, post = part(cup_plan(stone_places()).buffer(PRONG_D), CUP_FOOT, 14), part(Point(0, 0).buffer(LIGHT['post']), top, CUP_FOOT)
+    cup, post = part(cup_plan(stone_places()).buffer(PRONG_D), CUP_FOOT, 14), part(Point(0, 0).buffer(HUB_R - 0.08), top, CUP_FOOT)
     band = m3d.Manifold.cylinder(4, top, circular_segments=256, center=True).rotate((90, 0, 0))
     return tuple((name, seats.manifold_to_trimesh(max((man ^ body).decompose(), key=lambda b: b.volume()))) for name, body in (
         ('head.flower_cluster', cup), ('openwork.pierced_sheet', part(Point(0, 0).buffer(7), top, 14) - cup - post),
@@ -510,7 +518,7 @@ def elements(man: m3d.Manifold) -> tuple:
 
 def casting(cam: camera.Camera, light: bool = False):
     """(the finished metal, its stones, its elements): one body, its seats cut."""
-    metal = Metal(cam, light)
+    metal = Metal(cam)
     body = wires.solid(trace.Flat(0.0), [], metal, fillet=FILLET, step=STEP)
     body = facets.even(body, wires._Skin(metal.distance, STEP))
     man = facets.thin(body, SKIN_OFF)
@@ -533,6 +541,8 @@ def casting(cam: camera.Camera, light: bool = False):
     man = m3d.Manifold.batch_boolean([man, *(seat(3.0 if i else POCKET).translate(tuple(p))
                                              for i, p in enumerate(places))], m3d.OpType.Subtract)
     man = m3d.Manifold.batch_boolean([man, *claws], m3d.OpType.Add)
+    if light:
+        man -= well()
     bodies = man.decompose()
     if len(bodies) != 1:
         raise ValueError(f'{len(bodies)} separate bodies, volumes {[round(b.volume(), 2) for b in bodies]}')
