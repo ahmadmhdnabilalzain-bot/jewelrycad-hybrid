@@ -24,7 +24,7 @@ BLUR = .07                     # mm, the same last smoothing as `Clay.mesh`: the
 WALL = 2.                      # mm. 1.5 left 4 to 8 masses that thin wall cannot feed, whatever the sprues; 2 none
 ROOTS, TAPER = 3., 1.          # the room reaches (ROOTS - WALL / TAPER) mm past the bare skull at most, and closes gently: TAPER mm of depth for each mm outwards
 # where loop, horns, cobra and ears meet the skull the wall is thinner inside, else lumps stay there that nothing feeds: middle, reach, mm less
-THINNER = [((-.4, 3.3, -3.7), (3.2, 2.4, 4.6), .6), ((4.2, -1.3, -4.4), (2.2, 2.4, 2.8), .5), ((-4.8, -1.6, -3.), (2.2, 2.4, 2.8), .5)]
+THINNER = [((-.4, 3.3, -3.7), (3.2, 2.4, 4.6), .6), ((4.2, -1.3, -4.4), (2.2, 2.4, 2.8), .5), ((-4.8, -1.6, -3.), (2.2, 2.4, 2.8), .5), ((-4.6, 3.2, -1.1), (1.7, 1.8, 1.8), .5)]
 DRAIN, WIDER = 2.2, .15        # mm at the room; the check asks for 2.0. The bore opens outwards, .15 mm of radius for each mm: 2.8 mm at the skin, so a turned plug wedges and cannot fall in
 AWAY = 0, -.755, -.656         # towards the chest when the amulet hangs from its loop (agent/pieces/met547771): the jaw lies flat on it
 # where the bore leaves the room, and which way out: nape, back of the jaw. 4.5 mm apart, where the horns and the jaw hide them from every side but the
@@ -84,7 +84,7 @@ def taken_out(solid, room, step):
 # The feeding plan: round sprues on the back, which no photo shows and the wearer does not see; all run into one runner behind the piece.
 # Name, where it stands (mm, x and y; it runs straight back; the horns' two on their plain inner side, off the ribs: place, way out), how deep it goes in (mm), mm across: solid, hollow (0: not needed)
 FEEDERS = [('back of the sun disc', (-.8, 16.4), .9, 4.4, 4.4), ("back of the cobra's neck", (-.7, 12.6), 1., 5.2, 4.8), ('behind the hood, beside the loop', (1.2, 9.2), 1., 5.2, 0), ('back of the skull', (1.6, -5.2), .9, 5.5, 0),
-           ('foot of the loop', (-.7, 1.6), 2.5, 5.2, 5.2), ('inner side of the right horn', (10.2, -2.6, -9.6), (-.7, .16, -.69), .9, 4.9, 4.9), ('inner side of the left horn', (-11.1, -2.6, -8.2), (.5, -.31, -.81), .9, 4.9, 4.9)]
+           ('foot of the loop', (-.7, 1.6), 2.5, 5.5, 5.2), ('inner side of the right horn, under the ear', (9.57, -4.24, -6.17), (-.72, 0, -.69), 1.2, 4.8, 4.8), ('inner side of the left horn', (-11.1, -2.6, -8.2), (.5, -.31, -.81), .9, 4.9, 4.9)]
 LEG = 5.                                                   # mm: a sprue on a slanting place first stands off along its own way, then runs back
 RUNNER, THICK = -23., 6.                                    # mm behind the piece's middle, mm across
 
@@ -104,7 +104,7 @@ def fed(metal, name):
         else:
             foot = np.array([*at, metal.vertices[np.linalg.norm(metal.vertices[:, :2] - at, axis=1) < .15][:, 2].min()])
             bend = foot + (0, 0, deep)
-        parts.append(rod(bend, (*bend[:2], RUNNER), d))
+        parts.append(rod(bend, (bend[0], -1 if len(way) else bend[1], RUNNER), d))              # the horns' two run to the middle of the cross runner, else they only graze it
         places.append({'where': what, 'at_mm': foot.round(2).tolist(), 'mm_across': d, 'mm_long': round(float((LEG if len(way) else 0) + (bend if len(way) else foot)[2] - RUNNER - THICK / 2), 1)})
     parts += [rod((-13, -1, RUNNER), (13, -1, RUNNER), THICK), rod((-.7, -5.5, RUNNER), (-.7, 17, RUNNER), THICK)]
     for end in ((-13, -1), (13, -1), (-.7, -5.5), (-.7, 17)):            # round ends: a flat one reads as a mass of its own
