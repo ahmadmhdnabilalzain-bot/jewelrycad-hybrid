@@ -111,7 +111,7 @@ END_BEADS_PX = [(1080, 1200), (1740, 1313)]
 CONE_DEG = 47.0                                 # each pocket is one cone from its hole to the rim: it carries the pavilion, and
                                                 # between two pockets it leaves a cusp from the rim down to the bead, as the
                                                 # photo's bright cut has
-WEB_UNDER = 0.10                                # between two stones the web ends this far under the girdles, 0.25 thick there
+WEB_UNDER = 0.15                                # between two stones the web ends this far under the girdles, at the seats' ledges
 FILLET = 0.12
 STEP = 0.026                                    # the grid
 SOFT = 2.4                                      # 2 = a circle
@@ -481,12 +481,10 @@ def bead_frames(cam, face: Arch, girdles) -> list[np.ndarray]:
     return [seats.frame_at(face.place(*q), face.normal(*q)) for q in out]
 
 
-def pocket(d: float, frame) -> m3d.Manifold:
-    """The cutter of one stone: a hole right through, then one cone that meets the girdle and runs on up through the rim."""
+def mouth(d: float, frame) -> m3d.Manifold:
+    """Over the girdle the seat opens as one cone, up through the rim."""
     open_ = np.tan(np.radians(CONE_DEG))
-    hole, wide = d / 4, d / 2 + 0.005
-    deep = (wide - hole) / open_
-    turn = m3d.Manifold.revolve(m3d.CrossSection([[(0, -2.0), (hole, -2.0), (hole, -deep), (wide + 0.8 * open_, 0.8), (0, 0.8)]]), 128)
+    turn = m3d.Manifold.revolve(m3d.CrossSection([[(0, 0), (d / 2, 0), (d / 2 + 0.8 * open_, 0.8), (0, 0.8)]]), 128)
     return seats.place(turn, frame)
 
 
@@ -495,9 +493,8 @@ def settings(cam, face: Arch):
     beads = bead_frames(cam, face, girdles)
     sets = []
     for d, f in zip(STONE_D, girdles):
-        s = seats.seat_only(d, seats.offset_frame(f, -seats.girdle_height(d, 'seat')), depth=2.0, hole_ratio=0.5,
-                            cone_half_angle_deg=CONE_DEG)
-        s.cutters[:] = [pocket(d, f)]
+        s = seats.seat_only(d, seats.offset_frame(f, -seats.girdle_height(d, 'seat')), depth=2.0, hole_ratio=0.5)
+        s.cutters.append(mouth(d, f))
         sets.append(s)
     for i in range(5):                                                # the web between two stones
         a, b = beads[2 * i][:3, 3], beads[2 * i + 1][:3, 3]
