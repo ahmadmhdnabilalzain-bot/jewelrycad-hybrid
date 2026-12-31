@@ -6,8 +6,9 @@ sign: 5 min, 8 GB. The scale of size.py is laid on here, last."""
 import gc, json, os, resource, sys, threading, time
 import numpy as np, trimesh
 from scipy import ndimage as nd
+from scipy.spatial import cKDTree
 VALLEY = .1      # mm: knife valleys between locks hold investment and leave saw teeth (66, 13 allowed)
-FAN = 4.8, -.3, -.7, 2.9      # place and radius, mm: the fan's rays are wide enough to cast; filled as the ruff's valleys are they lost a third of their depth
+NEAR = .7, 1.3      # mm: filled wholly within the first distance of a lock's middle line, not at all beyond the second. Filled everywhere it rounded the eye rings, the fan's rays and every crease after they were cut
 STEP = .044       # mm: under locks.HAND_OVER_STEP (.045)
 SCALE = .982      # size.py, metal.py
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:] = [os.path.join(HERE, '../../engine')]+[p for p in sys.path if os.path.abspath(p or '.') != HERE]      # this folder has a sculpt.py of its own that would hide the engine's
@@ -16,14 +17,14 @@ from bench import checklist, clay, locks
 def form(n_):
     """The cast field as the bench's clay, at the final size, cut to its box. Capped at .6 mm: locks.finish resamples it by a cubic, which rings at the jump beside the bar and left a loose body in the empty neck."""
     z = np.load(n_); g, step, lo = z['f'], float(z['step']), z['lo']; a, b = (q(np.argwhere(g < .3), 0) for q in (np.min, np.max)); a = np.maximum(a-3, 0); b = np.minimum(b+4, g.shape)
-    f = (np.clip(g[tuple(slice(i, j) for i, j in zip(a, b))], -.6, .6)*SCALE).astype(np.float32); g = nd.gaussian_filter(f, VALLEY/(step*SCALE)); X = [(lo[i]+(a[i]+np.arange(f.shape[i]))*step)*SCALE-FAN[i] for i in range(3)]; r = np.sqrt(X[0][:, None, None]**2+X[1][None, :, None]**2+X[2][None, None, :]**2); g = np.where(r < FAN[3]+1, f+(g-f)*np.clip(r-FAN[3], 0, 1), g).astype(np.float32); d = f-np.minimum(f, g); skin = np.abs(f) < .04; print('valleys filled, mm at the skin: 99 %% %.3f, most %.3f' % (np.percentile(d[skin], 99), d[skin].max()), flush=True); f = np.minimum(f, g)      # metal is added where the evened skin lies outside, at the bottom of valleys; ridges and planes stay
+    f = (np.clip(g[tuple(slice(i, j) for i, j in zip(a, b))], -.6, .6)*SCALE).astype(np.float32); g = nd.gaussian_filter(f, VALLEY/(step*SCALE)); k = np.argwhere(np.abs(f) < .3); q = np.load(os.path.join(os.path.dirname(n_), 'marks.npz'))['locks']*SCALE; w = np.zeros(f.shape, np.float32); w[tuple(k.T)] = np.clip((NEAR[1]-cKDTree(q).query((np.array(lo)+(a+k)*step)*SCALE, workers=-1)[0])/(NEAR[1]-NEAR[0]), 0, 1); g = f+(g-f)*w; d = f-np.minimum(f, g); skin = np.abs(f) < .04; print('valleys filled, mm at the skin: 99 %% %.3f, most %.3f' % (np.percentile(d[skin], 99), d[skin].max()), flush=True); f = np.minimum(f, g)      # metal is added where the evened skin lies outside, at the bottom of valleys; ridges and planes stay
     n = np.array(f.shape); lo, step = (lo+a*step)*SCALE, step*SCALE
     m = np.ceil((n-1)*step/STEP).astype(int)+1; k = np.arange(m.max())*STEP/step      # finer between its points by the same cubic locks.finish uses; its own doubling (.034) needs more than 15 GB for a whole head
     c = nd.spline_filter(f, 3, output=np.float32, mode='nearest'); out = np.empty(m, np.float32); marks = os.path.join(os.path.dirname(n_), 'marks.npz')
     for q in range(m[0]): out[q] = nd.map_coordinates(c, np.stack(np.broadcast_arrays(k[q], k[:m[1], None], k[None, :m[2]])), order=3, prefilter=False, mode='nearest')
     out = nd.gaussian_filter(out, .04/STEP)      # as detail.EVEN
     if os.path.exists(marks):      # the hand work last, on the finest cells, at the final size
-        import importlib.util; spec = importlib.util.spec_from_file_location('griffin_detail', os.path.join(HERE, 'detail.py')); d = importlib.util.module_from_spec(spec); spec.loader.exec_module(d); z = np.load(marks); d.work(out, np.array(lo), STEP, list(zip(z['kinds'], z['ways'])), z['hits'], SCALE)
+        import importlib.util; spec = importlib.util.spec_from_file_location('griffin_detail', os.path.join(HERE, 'detail.py')); d = importlib.util.module_from_spec(spec); spec.loader.exec_module(d); z = np.load(marks); d.work(out, np.array(lo), STEP, dict(z), SCALE)
     return clay.Clay(out, lo, STEP)
 if __name__ == '__main__':
     what, work, name, karat, out = sys.argv[1:6]; os.makedirs(out, exist_ok=True); t = time.time(); stl = f'{out}/{name}.stl'
