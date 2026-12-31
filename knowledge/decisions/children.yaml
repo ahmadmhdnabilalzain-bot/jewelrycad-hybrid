@@ -17,7 +17,7 @@ decisions:
     when: a ring for a five year old, is it sensible at all and what size
     for: [ring, child]
     page: 'agent/skills/wearing.md#Children, small letters, small safe sizes'
-    answer: "Not under three: a ring is a small part that can be swallowed. From about five, say it is worn under an adult's eye: a smooth closed style, metal 1.0 to 1.5 all round and 2 to 3 across, no stones. No age gives the size: measure the finger with a gauge on the day and expect it to be outgrown (our judgement)"
+    answer: "Not under three: swallowing risk. From about five, under an adult's eye: smooth closed, metal 1.0 to 1.5 all round, 2 to 3 across, no stones. No age gives the size: measure with a gauge on the day, expect it outgrown (our judgement)"
     grade: C
     basis: "the small-part limit is child_small_parts; the figures and the age of five are our judgement; no page read gives children's finger sizes; measure the child"
     agrees: []
@@ -28,7 +28,7 @@ decisions:
     when: a charm, bangle or pendant for a teething child, or any wearer who bites it
     for: [every, child]
     page: 'agent/skills/wearing.md#Edges that catch cloth, hair and skin'
-    answer: "Refuse it for a teething child. Where it will still be mouthed: solid, not hollow, no section under 1.2 to 1.5, every edge rounded to a radius of 0.3 to 0.5, no wire, openwork, stones, enamel, glue or hanging part, 18k or lower rather than soft 22k (our judgement); measure on the model"
+    answer: "Refuse for teething. If still mouthed: solid, not hollow, no section under 1.2 to 1.5, edges radius 0.3 to 0.5, no wire, openwork, stones, enamel, glue or hanging part, 18k or lower, not soft 22k (our judgement); measure"
     grade: C
     basis: "our judgement; no page or standard read gives a thickness against biting"
     agrees: []
@@ -39,7 +39,7 @@ decisions:
     when: a customer wants a stone on a baby bangle, a child's pendant or earrings
     for: [stones, child]
     page: 'agent/skills/wearing.md#Children, small letters, small safe sizes'
-    answer: "No stones on anything for a child under three: a lost stone is a swallowed small part. Older: only a closed bezel or flush setting, sunk below the surface, no claws and nothing glued; choose stones 3 or less so the seat stays deep, and check them yearly (our judgement); measure and ask the setter"
+    answer: "No stones under three: a lost stone is swallowed. Older: only closed bezel or flush, below the surface, no claws, nothing glued, stones 3 or less, checked yearly (our judgement); measure and ask the setter"
     grade: C
     basis: "our judgement from child_small_parts; no page read on stone setting for children"
     agrees: []
@@ -50,7 +50,7 @@ decisions:
     when: a pendant, medal or cross for a baby or school child
     for: [pendant, child]
     page: 'agent/skills/wearing.md#Children, small letters, small safe sizes'
-    answer: "No cord or chain at all under three. For a school child: 1 to 3 g, rounded, no sharp point, on a chain with a breakaway clasp or weak link that opens under less than 67 N; never a knotted cord that does not break (weight is our judgement); ask the parent and measure the pull"
+    answer: "No cord or chain under three. School child: 1 to 3 g, rounded, no sharp point, chain with breakaway clasp or weak link opening under 67 N; never a knotted cord that does not break (weight our judgement); ask and measure the pull"
     grade: C
     basis: "the pull from clasp_pull_force and the ASTM note in wearing.md (standard not opened); the grams are our judgement"
     agrees: []

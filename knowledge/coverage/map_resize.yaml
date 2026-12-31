@@ -1,6 +1,6 @@
 # Changing a ring's size later, by what crosses the cut; rows are in knowledge/decisions/.
 kind: resize
-for: [resize]
+for: [ring.band, ring.eternity, ring.signet]
 asked: 'resiz\w*|re-siz\w*|siz(?:e|ed|ing) (?:it )?(?:up|down|later)|stretch\w*|hallmark|karat stamp|knife.?edge'
 places:
 - decision: stamp out of the way of the cut

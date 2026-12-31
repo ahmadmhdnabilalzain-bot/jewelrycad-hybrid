@@ -6,7 +6,7 @@ decisions:
     when: how do I measure a customer's ring size, a large knuckle, a surprise gift
     for: [ring]
     page: 'agent/skills/resize.md#Two kinds of size, two kinds of row'
-    answer: "Not with string or paper. Slide finger gauges (half sizes; a wide gauge for a wide piece) on that finger: snug, and able to pass the knuckle. From one the customer owns: read it on a mandrel, a very wide one at its middle. One worn on another finger does not give the size"
+    answer: "Not with string or paper. Finger gauges (half sizes, wide for a wide piece): snug, passing the knuckle. From an owned one: read on a mandrel, a very wide one at its middle. Another finger does not give the size"
     grade: A
     basis: "https://4cs.gia.edu/en-us/blog/how-to-determine-ring-size-tips-and-ring-size-chart/ opened; no code holds it"
     agrees: []
@@ -28,7 +28,7 @@ decisions:
     when: the old ring is bent oval, how do I take its size, or a casting came out oval
     for: [ring, bracelet]
     page: 'agent/skills/wear_repair.md#Resizing and future repair'
-    answer: "A ring out of round reads smaller than it is on a mandrel: do not read it as it is. Round it first on the mandrel with a mallet that does not mark, then read it; with stones, thin or cracked metal or a shaped inside, do not hammer: measure the inside circumference with a strip and divide by 3.14"
+    answer: "Out of round reads smaller: do not read it as is. Round on the mandrel, mallet that does not mark. Stones, thin or cracked metal, shaped inside: do not hammer, measure inside circumference with a strip, divide by 3.14"
     grade: B
     basis: "https://www.ganoksin.com/article/ring-sizing-tips-tricks/ opened (out-of-round rings appear smaller; round with a mallet); the strip for stone set pieces is our judgement; no code holds it"
     agrees: []
@@ -39,7 +39,7 @@ decisions:
     when: an oval or hinged bangle is drawn and only one circumference is known
     for: [bracelet]
     page: 'agent/skills/wearing.md#Bangles and bracelets'
-    answer: "Inside circumference of an oval is about 3.14 x (wide + narrow) / 2; keep narrow at about 0.8 to 0.9 of wide (60 by 50 gives about 173). A hinged one is set from the wrist plus 10 to 20, a slip-on one from the folded hand, not the wrist (our judgement); ask and measure both"
+    answer: "Oval inside circumference is about 3.14 x (wide + narrow) / 2; narrow 0.8 to 0.9 of wide (60 by 50 gives 173). Hinged: wrist plus 10 to 20; slip-on: folded hand, not the wrist (our judgement); ask and measure"
     grade: C
     basis: "geometry; the ratio is our judgement; the allowances are bangle_over_stiff_thumb"
     agrees: []

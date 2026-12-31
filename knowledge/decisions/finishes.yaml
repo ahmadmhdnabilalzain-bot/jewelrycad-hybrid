@@ -6,7 +6,7 @@ decisions:
     when: black skin or dark patches after casting, soldering or annealing, fire stain showing after polishing
     for: [every]
     page: 'agent/skills/wear_repair.md#What the workshop must be told'
-    answer: "Black surface oxide comes off in the pickle; a reddish stain under the surface does not, it is sanded out or plated over. To stop it: less time and heat, no air on hot metal (cover the flask while it cools), and for soldering a neutral to reducing flame with flux or fire coat over the whole piece. Ask the caster to recast if pits come with it"
+    answer: "Black oxide pickles off; a reddish stain under the surface does not, sand or plate it. Prevent: less time and heat, no air on hot metal, neutral to reducing flame with flux or fire coat for soldering. Pits: ask for a recast"
     grade: B
     basis: "https://www.ganoksin.com/article/technical-briefs-dealing-firescale/ opened (Tim McCreight: cause, flame, flux, no way to remove the stain but to dig it out or cover it); covering the flask: https://orchid.ganoksin.com/t/fire-scale-in-castings/69058 opened (one reply); the recast advice is ours; no code holds it"
     agrees: []
@@ -17,7 +17,7 @@ decisions:
     when: carved signet shoulders, shallow ornament, lettering or texture on a surface that will be polished
     for: [every]
     page: 'agent/skills/surface.md'
-    answer: "Polishing takes up to 0.2 mm off a surface, so nothing shallower than that survives. Draw detail that must read at 0.4 to 0.5 mm deep or more, with rounded tops, and keep it below the outermost surface where the wheel rides (the 0.4 to 0.5 is our judgement); measure on the casting"
+    answer: "Polishing takes up to 0.2 mm, so nothing shallower survives. Draw readable detail 0.4 to 0.5 mm deep or more, rounded tops, below the surface the wheel rides (the 0.4 to 0.5 is our judgement); measure the casting"
     grade: C
     basis: "0.2 mm: https://stuller.scene7.com/is/content/Stuller/DAS/09b4e2e2-e12e-45f8-a2ed-a4f80104aa9f.pdf opened (maker's CAD standard); the depth that reads is our judgement"
     agrees: []

@@ -6,7 +6,7 @@ decisions:
     when: crossed, braided, split or X shaped stone rows on a band or pendant
     for: [stones]
     page: 'agent/skills/stones.md'
-    answer: "One row runs through unbroken, the upper one in the photo; the other stops short each side and starts again, with no stone cut by it. Put one shared stone or a plain bead of metal at the crossing, keep 0.3 to 0.5 of metal between seats, and keep each culet clear (our judgement); measure on the model"
+    answer: "The upper row in the photo runs through; the other stops each side, no stone cut. One shared stone or metal bead at the crossing, 0.3 to 0.5 metal between seats, culets clear (our judgement); measure on the model"
     grade: C
     basis: "our judgement; no page read treats crossing rows; ask the setter"
     agrees: []
@@ -17,7 +17,7 @@ decisions:
     when: a multi row line bracelet or a flexible wide diamond band on the wrist
     for: [bracelet]
     page: 'agent/skills/moving_parts.md'
-    answer: "One link carries all the rows across as a rigid bar, and it hinges only along the length: never three loose strands. Joint with a pin right across or one knuckle set between the rows, running gap 0.3 to 0.4; more than 3 rows widens the link, not the joint count (our judgement); measure and print a test of 3 links"
+    answer: "One rigid bar link carries all rows, hinging only along the length: never loose strands. Pin across or one knuckle between rows, gap 0.3 to 0.4; more than 3 rows widens the link, not the joint count (our judgement); measure"
     grade: C
     basis: "our judgement; the running gap follows brc_line_links; no page read on multi row links"
     agrees: []
@@ -61,7 +61,7 @@ decisions:
     when: designing the base of a head ornament, combs, loops or ties
     for: [style.gulf_bridal, style.najdi]
     page: 'agent/skills/wear_repair.md'
-    answer: "A sprung round wire base about 1.5 to 2.0 thick, hard not soft, with rounded ends behind the ears, and loops at the ends and sides for hair pins or small combs that are bought, not cast. Keep the whole under 150 g and balanced over the base, padded where it presses (our judgement); ask the wearer and measure the head"
+    answer: "Hard, not soft, round sprung wire base 1.5 to 2.0, rounded ends behind the ears, loops for pins or combs that are bought, not cast. Under 150 g, balanced, padded (our judgement); ask the wearer, measure the head"
     grade: C
     basis: "our judgement; no page read gives a wire size or a weight limit"
     agrees: []

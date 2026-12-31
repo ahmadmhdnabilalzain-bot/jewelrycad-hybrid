@@ -50,7 +50,7 @@ decisions:
     when: designing ornament or stones on a ring the customer may want resized later
     for: [ring]
     page: 'agent/skills/wear_repair.md#Resizing and future repair'
-    answer: "Leave a plain arc at the bottom, with no stone, pattern or enamel, of 90 degrees or more; under 60, say on the order sheet that it cannot be resized without cutting the ornament. Designers' files often leave less (median about 110), so do not promise resizing by default"
+    answer: "Leave a plain bottom arc, no stone, pattern or enamel, of 90 degrees or more; under 60, write that it cannot be resized without cutting ornament. Designers' files often leave less (median about 110): do not promise resizing"
     grade: C
     basis: "wear_repair.md (20 practice files measured for the median; the 90 and 60 are our judgement); measure on the model"
     agrees: []

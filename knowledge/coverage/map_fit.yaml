@@ -1,6 +1,6 @@
 # Sizes from a person, photo or old piece, and what is promised; rows are in knowledge/decisions/.
 kind: fit
-for: [fit]
+for: [ring.band, bracelet.bangle]
 asked: 'ring size|bangle size|wrist size|size (?:from|of)|photo of (?:the |her |his |a )?(?:hand|finger|wrist)|oval|out.of.round|bent|toleran\w*|by the gram|how (?:close|exact)|weigh\w* (?:more|less)'
 places:
 - decision: how the size is taken

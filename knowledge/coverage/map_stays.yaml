@@ -1,6 +1,6 @@
 # What must stay put under use: in an ear, on a cuff, on a peg; rows are in knowledge/decisions/.
 kind: stays
-for: [stays]
+for: [earring, cufflinks, head.peg]
 asked: 'french wire|fish.?hook|ear.?wire|post\b|cufflink\w*|cuff link\w*|peg\b|twisted|hinge tube|point up|knock\w*|replac\w* pearl|pearls? .{0,20}replac\w*'
 places:
 - decision: staying in the ear

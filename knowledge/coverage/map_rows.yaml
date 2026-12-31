@@ -1,6 +1,6 @@
 # Crossing and side by side stone rows, and head ornaments; rows are in knowledge/decisions/.
 kind: rows
-for: [rows]
+for: [bracelet.tennis, bracelet.line, ring.bypass]
 asked: 'cross(?:es|ing)? each other|crossing|braid\w*|rows side by side|multi.?row|three rows|oval stones|snag\w*|catch hair|tiara|headband|diadem|headpiece'
 places:
 - decision: stones where rows cross or a part bends

@@ -28,7 +28,7 @@ decisions:
     when: a pear drop on an earring or pendant with the sharp end toward the bail
     for: [earring, stones]
     page: 'agent/skills/prongs_and_studs.md'
-    answer: "A V cap or V claw wraps the point, covering about 1.0 to 1.5 down each side and touching both facets, and carries the jump ring above it; two claws at the shoulders and one or two at the round end. Never hang the stone from a bare point; ask the setter and measure the stone before cutting the seat"
+    answer: "A V cap or V claw wraps the point, about 1.0 to 1.5 down each side, and carries the jump ring; two claws at the shoulders, one or two at the round end. Never hang from a bare point; ask the setter, measure the stone"
     grade: C
     basis: "our judgement; no page read gives the cap depth; heart_and_square_claws covers V claws"
     agrees: []
@@ -39,7 +39,7 @@ decisions:
     when: a hoop or huggie with a shaped half that is cast and a hinge that must run true
     for: [earring.hoop]
     page: 'agent/skills/moving_parts.md'
-    answer: "Yes, and it is the better way: cast the halves with an open seat, a half round groove, for each knuckle of drawn tube, solder all three knuckles in one go on a pin, then cut apart. Model the groove 0.05 to 0.1 wider than the tube radius (our judgement); measure the tube first"
+    answer: "Yes, better: cast the halves with a half round groove for each knuckle of drawn tube, solder all three in one go on a pin, then cut apart. Groove 0.05 to 0.1 wider than the tube radius (our judgement); measure the tube"
     grade: C
     basis: "our judgement from ear_hoop_hinge (ready drawn pin); no page read on cast halves; ask the bench"
     agrees: []
@@ -116,7 +116,7 @@ decisions:
     when: pearl drops or set pearls in gulf or other gold sets that will be repaired
     for: [stones, earring, necklace]
     page: 'agent/skills/wear_repair.md'
-    answer: "Drilled pearls on a headed wire or pin closed with a loop that can be cut and remade, not a wedge slit peg, which cannot be undone; on a cup use a peg 0.65 to 0.7 in a 0.8 hole with a two part epoxy that a jeweller can soften, never heat a pearl; measure the drill and ask the pearl supplier"
+    answer: "Headed wire or pin with a remakeable loop, not a wedge slit peg, which cannot be undone; on a cup, peg 0.65 to 0.7 in a 0.8 hole, two part epoxy a jeweller can soften, never heat a pearl; measure the drill"
     grade: C
     basis: "jewellers' replies in https://orchid.ganoksin.com/t/matching-pearls-to-pearl-pegs/53806 opened; the headed wire is our judgement"
     agrees: []
