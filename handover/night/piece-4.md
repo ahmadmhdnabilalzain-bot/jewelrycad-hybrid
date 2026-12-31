@@ -1,6 +1,6 @@
 # piece-4: link bracelet glbr0031, then parrot pendant rehearsal_r2
 
-**State 17:35:** parrot SIGNED in both weights, nothing failing, 17.67 and 14.09 g; judges not yet. Bracelet rebuilt after three judges' cards, NOT signed: refused at 17:37 by `claws.check_as_set` (57), waits for the lead's word.
+**State 20:05:** parrot SIGNED in both weights, nothing failing, 17.67 and 14.09 g; judges not yet. Bracelet rebuilt after three judges' cards, NOT signed: refused 17:37 by `claws.check_as_set` (57, 58), then twice out of memory (61); mended, signs again.
 
 ## Tool faults (number, file: what happened: what I did)
 **Not measured by any check.**
@@ -32,6 +32,7 @@
 - (55) I committed three bracelet pictures at 11:34 without a line in `tools/image_sources.tsv`; one (`sheet_light.jpg`) held a new copy of a photo with no recorded licence. Taken out of the tree at 17:33; it is still in the branch's history. `tools/test_image_sources.py` finds it in a second: run it before every commit of a picture. (56) The parrot's cut-out photo has no hole in the bail, so `openings` calls the true hole a fault of the build.
 - (57) `claws.check_as_set` allows no cast metal under the girdle, so a claw that starts over the stone (0.8 mm thick) with its foot in the seat is refused, 0.35 mm3 a stone; without the foot its root is 0.44 mm. Put to the lead at 17:50 with a narrow rule and five planted faults; claws.py not touched. My own miss: I signed before running `test_parts.py` as a whole, which finds it in three minutes.
 - (58) The lead chose the narrow rule at 17:52; it is in `bench/claws.py` with seven planted faults. Only my build puts `claws.bearing_remark` on the sheet; `checklist.sign_off` does not call it for other pieces yet. (59) My comparisons ran beside the trial sign-off and it was killed for memory at 18:16, the second time tonight. (60) `test_bench_versions.py` takes over 500 s: stopped by my own limit, not passed.
+- (61) `export._pinch_clusters` holds the distance of every pair of bare edges closer than 0.5 mm: my first rebuild had over 2000 (the claw's foot ended on the seat's own face, MY fault, mended), the exporter's rods made more, and the sign-off was killed at 16 GB after 23 minutes without a word of why (18:56, 19:28). It should count the edges first and refuse by name. `test_parts.py` finds them in two minutes now. (62) Two builds of the same code gave other cache keys, so no finished stage was kept from one run to the next; not looked into.
 
 ## Minutes of each step (UTC, 30 to 31 December)
 Bracelet: 20:14 rules and old piece; 20:16 photo, camera, measures; 20:28 new build; 20:43 detail fixes, taper; 21:10 both weights, thin metal; 21:35 key pads, sheet; 22:03 printers fell, traced, fixed; 22:30 light clasp's steps; 23:08 done. Pictures 14 shots, 50 min of machine time beside other work.

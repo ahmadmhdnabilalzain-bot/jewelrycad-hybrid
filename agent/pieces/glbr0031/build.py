@@ -804,10 +804,11 @@ def opened(solid: m3d.Manifold, stones: list) -> m3d.Manifold:
                 quarter = m3d.CrossSection.square([4, 5], True).translate([i * 3.65, j * (PAD_IN + 2.45)])
                 section = m3d.CrossSection.batch_hull([(p ^ quarter) for p in pads]).offset(-CLAW_EDGE, m3d.JoinType.Miter, 2.0)
                 claws.append(section.simplify(0.01).extrude(CLAW_UP + 0.2 - 2 * CLAW_EDGE).translate([0, 0, CLAW_EDGE - 0.2]))
-                claws.append((section ^ section.translate([-0.06 * i, -0.06 * j])).simplify(0.01).extrude(CLAW_FOOT).translate([0, 0, CLAW_EDGE - CLAW_FOOT]))
+                claws.append((section ^ section.translate([-0.08 * i, -0.08 * j])).simplify(0.01).extrude(CLAW_FOOT).translate([0, 0, CLAW_EDGE - CLAW_FOOT]))
         up = union(claws).minkowski_sum(ball(CLAW_EDGE))
-        low, whole = m3d.Manifold.cube([20, 20, 10], True).translate([0, 0, -5.05]), up
-        up = (whole - low) + (whole ^ low ^ seat_cut(stone_at(0.0, 0.0)).translate([0, 0, -GIRDLE]))      # its foot only fills the seat
+        # the foot fills only the seat, and stands 0.05 in the metal round it: ending on the seat's own face left bare edges
+        room = seat_cut(stone_at(0.0, 0.0)).translate([0, 0, -GIRDLE]).as_original().minkowski_sum(ball(0.05))
+        up = up - (m3d.Manifold.cube([20, 20, 10], True).translate([0, 0, -5.05]) - room)
         beyond = m3d.CrossSection.square([6.06, STONE + 0.04], True)       # nothing thin stays beside the stone
         flat = (flat - beyond.extrude(3.0)) + up
         solid = flat.translate([0, 0, GIRDLE]).rotate([0, turn, 0])

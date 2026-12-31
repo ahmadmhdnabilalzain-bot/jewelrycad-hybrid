@@ -303,12 +303,33 @@ def shafts(m, flat) -> list:
     return out
 
 
+def pinches(m, solid) -> int:
+    import export
+    return len(export.pinch_edges(m.seats.manifold_to_trimesh(solid)))
+
+
+def test_no_cast_part_touches_itself_along_a_bare_edge():
+    """On 31 December each link had 72 such edges where the claw's foot ended on the seat's own face: the exporter's repair
+    of them took all 16 GB, 23 minutes into the sign-off."""
+    m = module()
+    gems = [m.stone_at(s, 0.0) for s in m.GEMS]
+    for light in (False, True):
+        box, short, strap, _ = m.clasp_halves(light)
+        parts = {'link': m.opened(m.one_link(light), [m.stone_at(0.0, 0.0)]), 'clasp box': m.opened(box, gems[:2]),
+                 'clasp tongue': m.opened(short, gems[2:]), 'safety': strap}
+        found = {n: pinches(m, s) for n, s in parts.items()}
+        print('  light' if light else '  standard', found)
+        assert not any(found.values()), found
+    cube = m.m3d.Manifold.cube([1, 1, 1])                        # planted: two cubes that share one edge
+    assert pinches(m, m.m3d.Manifold.compose([cube, cube.translate([1, 1, 0])])) > 0
+
+
 def test_one_claw_cut_down_to_its_old_thickness_is_found():
     """The planted fault: 0.41 mm, as the claws were at 535b58aa, and only over a tenth of a millimetre of their height."""
     m = module()
     good = m.opened(m.one_link(), [m.stone_at(0.0, 0.0)]).translate([0, 0, -m.GIRDLE])
     edge = good.slice(0.2).bounds()[3]
-    bad = good - m.m3d.Manifold.cube([3, 3, 0.1]).translate([0.5, edge - 0.41 - 3, 0.15])
+    bad = good - m.m3d.Manifold.cube([3, 3, 0.1]).translate([0.5, edge - 0.41 - 3, 0.162])       # off the heights that shafts reads: on one the slice is a crumb
     fine, cut = shafts(m, good), shafts(m, bad)
     print(f'  drawn {min(fine):.2f} mm; the planted claw {min(cut):.2f}')
     assert min(fine) >= 0.50 and abs(min(cut) - 0.41) < 0.03 and sum(v < 0.5 for v in cut) == 1
