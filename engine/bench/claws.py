@@ -198,6 +198,4 @@ def open_piece(piece):
     if not changed:
         return piece
     assembly = replace(piece.assembly, parts=parts)
-    # the drawn twin is welded as the delivered file will be, so that check_as_set compares like with like
-    drawn = export.clean_for_stl(piece.metal, bore=None, bodies=len(parts))[0]
-    return replace(piece, metal=seats.manifold_to_trimesh(assembly.metal()), assembly=assembly, as_set=drawn)
+    return replace(piece, metal=seats.manifold_to_trimesh(assembly.metal()), assembly=assembly, as_set=piece.metal)
