@@ -1,57 +1,57 @@
 # Closures: does what opens, closes or moves really do so?
 
-`engine/bench/closures.py`, called by `checklist.sign_off`. Planted cases: `engine/bench/test_closures.py`.
+`engine/bench/closures.py`, called by `checklist.sign_off`. Planted cases: `engine/bench/test_closures.py` (77).
 
 ## What it asks
-1. Keeps shut: undercut measured, thread, friction, pin. 2. Opens: nothing in the way over the whole travel, the
-finger reaches. 3. Goes together: each pin has a way in; linked loops cast in one file. 4. Spring: room, and
-1.5 t d / L2 under 0.25 % (HANDOVER section 8), less in 21k and 22k.
+1. Keeps shut: undercut measured, thread, friction, pin, bought spring. 2. Opens: the path is free over its travel,
+the press frees the catch before anything else touches, the finger reaches. 3. Goes together: each pin has a way in (as
+straight stock; a bayonet's turn counts), a pin drawn bent is refused, linked loops come apart pressed or are cast in
+one file. 4. Spring: room, strain under the yield of its state and karat, and the leaf free of its own casting.
 
-Declared in the order where the shape cannot say: `Order.closures` (what moves, path, what holds, leaf, thread, where
-the finger presses) and `Order.pins` (way out, which end is made afterwards).
+Declared where the shape cannot say: `model.Piece.closures` (`Closure`, `Spring`, `Thread`) and `.pins` (`Pin`).
+Measured and false refuses at once. Not declared is a remark saying what to declare (`REFUSE_UNDECLARED = False` until
+the lead switches it).
 
-Refused without a declaration: a hinged bangle, a non-bangle bracelet with no bought clasp, any body named clasp,
-tongue, latch, lever, omega, catch, toggle, locket, lid, safety or swivel.
+Spring limits (`joints.catches.spring_limit`): as cast 0.11 %, cold worked 0.35 %, age hardened 0.42 % (18k yellow or
+rose), scaled for 14k, 21k and 22k. A cold worked casting is refused. Hardening needs a `harden` step with no solder
+after it. Over 0.25 % is noted as wear. A slit under 0.2 mm counts as cast shut.
 
 ## Stored pieces
-The check alone on each piece built from its own `build.py`, written to STL and read back (not a full sign-off).
-CB pieces and ring pieces rg154 to ring008 were not run.
+The check alone on each piece built from its own `build.py`, written to STL and read back (not a full sign-off). Runs
+of 2026-12-31 at 9c0bd15c to fec3518b; what changed after that only touches declared leaves, and no stored piece
+declares one. So bite, strain and state are "not declared" for every piece with a clasp. CB, rg and ring008 not run.
+Pieces needing a photo got a blank one.
 
-| piece | refused | is it true? |
-|---|---|---|
-| met446732 (also night-piece-3) | clasp pin: no way in | yes: pin, button and ball are one solid, both ends wider than the bore |
-| met446732 | clasp: no answer | yes: nothing declares it |
-| rehearsal_r4 | clasp pin: no way in | yes as drawn: both ends 2.8 on a 2.0 pin, 0.8 high; the screw cap its note speaks of is not a body |
-| rehearsal_r4 | clasp: no answer | yes |
-| rehearsal_r3 | both ear posts: back cannot go on | by geometry yes: the leaning post puts the back face within 2.5 mm from 3.0 to 4.1 mm along it. Rests on my 2 mm for the lobe (no source): a lobe over 3 mm clears it |
-| glbr0031 | clasp and safety: no answer | yes: nothing declares them |
-| met451447 | clasp: no answer | yes: nothing declares it |
-| met451447 | pin_front, pin_rear: no answer to how they go in | no answer: yes. The words "cannot be put in" are not shown: the front pin is a bayonet (`clasp.py`), so its turn has to be declared; the rear pin was not examined |
-| N7 | hinged clasp: no answer | yes: nothing declares it (the piece is marked unfinished) |
-| N6, r7, r1 | passed | posts, thread hand and pins measured |
-| N5, H5, r6, met450957, scrollband, sunflower | passed | nothing in them that this check measures |
+| piece | closure | bite, strain, state | verdict | is it true? |
+|---|---|---|---|---|
+| met446732 | hinge pin, clasp pin | not declared | REFUSED clasp pin: no way in | yes: pin, button and ball are one solid |
+| met451447 | hinge pin, bayonet front pin | not declared | REFUSED pin_rear: no way in | by the metal yes: both ends too wide to peen; its cap is not a body of its own. Front pin passes, turned 90° |
+| rehearsal_r4 | hinge, screw pin clasp | not declared | REFUSED clasp_pin: no way in, cannot be taken out | yes as drawn: the note says post plus screwed cap, the file has one solid |
+| rehearsal_r5 | arms, box clasp, chains | not declared | REFUSED pin_left, pin_right: no way in; 16 bodies "cannot be taken out" | pins: yes as drawn (flower heads "soldered on after", drawn as one). The 16: NOT about the piece. `removed=` there lists everything that does not turn; the builder's field, to fix there |
+| glbr0031 | tennis clasp, safety | not declared | REFUSED safety_pin: drawn bent 0.10 mm | yes: the bores follow the curve |
+| N7 | hinged bangle | not declared | passed with remark | nothing declares its latch |
+| N6 | 2 screw posts | thread right hand | passed | measured |
+| rehearsal_r3 | 2 ear posts | - | passed with remark | back goes on when the lobe is over 3.1 mm |
+| rehearsal_r7 | 2 hinge pins, 2 posts | - | passed | pins have a straight way in |
+| rehearsal_r1 | 2 pivot pins | - | passed | same |
+| met238030 | brooch | - | passed | brooches are `bench.pin_catch`'s |
+| N5, H5, r2, r6, met450957, panther, scrollband, sunflower | none measured | - | passed | jump rings and chain are not checked here |
 
-Not run: met238030, neck10010, panther, rehearsal_r2, rehearsal_r5 need their
-photo to build (not in the repository).
+Not run: met447021, neck10010 (their builds read the real photo, not in the repository).
 
-## Tests
-- `test_closures.py` 33 planted cases, exit 0.
-- Every test file that calls `sign_off`, and the hinge, bracelet and pieces tests near it: exit 0, but for two below.
-  `test_bracelet_chain` run alone, exit 0.
-- **Red, caused by this check, green on the commit before it** (not edited, for the lead):
-  - `engine/cad/test_hoop_signoff.py`: the engine's hinged hoop snaps its post into a catch and declares nothing.
-  - `engine/cad/test_locket.py`: the engine's locket lid snaps over a bead and declares nothing.
-  To turn them green those two builders must declare their closure and the check must measure the snap. A rough
-  cantilever estimate (not a measurement of the ring) puts the locket's lip far over 0.25 %, so expect refusals.
+## Real case behind the leaf rule
+glbr0031 at 535b58aa (frozen in `engine/testdata`): the U spring's upper arm is solid with the end wall at its neck,
+and the check says "still joined". With only the neck sawn out it says a 0.16 mm slit remains (near x -5, z -27; also
+0.19 mm beside the button's neck). Both are under 0.2; its builder has not been told by me.
 
 ## Not covered
-- Brooch pin and catch: left to `bench.pin_catch`, which this check does not extend.
-- Bought clasps, bought tie clip: not modelled, noted "not measured".
-- Locket, huggie, omega, cufflink toggle: only through a declaration; no planted case of their own.
-- Pieces built by the old `cad` pipeline that do not go through `bench.sign_off`.
-- No builder declares `Order.closures` yet: every such piece is refused until its builder does.
-- Spring limit: 0.25 % for cast and wrought alike. The cast-yield figure (90 MPa, 0.11 %) is not applied.
+- Brooch pin and catch (left to `bench.pin_catch`). Bought clasps and tie clip: noted "not measured".
+- Locket and hoop snaps: the two `cad` builders do not declare a `Closure` yet, so nothing measures them (next job).
+- Huggie, omega, cufflink toggle: only through a declaration, no planted case of their own.
+- The leaf-free cut needs a declared root and tip; a `Spring(size=...)` without them is noted, not measured.
+- A bayonet's lock at the delivered turn is not measured.
+- Pieces from the old `cad` pipeline that do not go through `bench.sign_off`.
 
 ## Found on the way, not mine to change
-- `agent/pieces/met450957/build.py:34`: `own_photo` is inside a comment, so `build()` raises NameError.
+- `agent/pieces/met450957/build.py`: `own_photo` inside a comment (seen at 2a531d09; it built in this run).
 - `split.threaded()` calls two linked rings not threaded (its reach is one ring's width).
