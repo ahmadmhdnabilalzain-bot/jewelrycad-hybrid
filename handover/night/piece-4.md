@@ -49,6 +49,8 @@ STATE_PLACEHOLDER
 44. bench.shown_loss names the view and the area but not the place (on purpose, the report may be public): one hairline 0.03 mm wide, seen by the photo alone, refused the light version after 33 minutes of signing, and it took a script and 20 minutes to find it. A line on stderr with the points would do. For 31 stones its seven views take 12 minutes.
 45. edge.feather's place on rehearsal_r2 (-1.40, -23.14, -0.48) is the December version on the tip; on this branch's build that spot is solid. It passes there, but four films of 0.02 to 0.08 mm, 0.4 to 0.8 mm long, stood between feather cells: under its 1 mm limit, so only its raw list shows them. Mended in the piece.
 
+**Decided, goes into glbr0031 at its next change (the judges have 535b58aa):** the springs' state is *cast, then age hardened* (18k rose, limit 0.42 %; tongue 0.243, catch 0.248; as cast, 0.11 %, both would stay bent). The tongue is one casting with the short half, so cold rolling is out. Only two castings are aged, the clasp tongue and the safety, alone and before joining: then the claws of the 30 other stones stay soft for the setter. After that nothing but laser welds, far from the springs; no torch. The pool (decisions/bracelet) hardens after all heat: the laser is why we may do it earlier; the workshop confirms it. Then `Spring`'s state field, once closures has it.
+
 ## Minutes of each step (UTC, 30 to 31 December)
 Bracelet: 20:14 rules and old piece; 20:16 photo, camera, measures; 20:28 new build; 20:43 detail fixes, taper; 21:10 both
 weights, thin metal; 21:35 key pads, sheet; 22:03 printers fell, traced, fixed; 22:30 light clasp's steps; 23:08 done.
