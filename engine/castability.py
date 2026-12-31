@@ -1569,6 +1569,22 @@ def sp_triu_nonzero(g):
     return u.row[nz].astype(np.int64), u.col[nz].astype(np.int64)
 
 
+def without_paper(F, g, across):
+    """F and g for the flow and feeding sums: without the samples on skins under SEAM_MM (`paper_skins` tells them).
+    across: `through` of every sample. Behind such a skin there is no metal to feed through, yet its balls find no face
+    across and fill the hollow beside it: a .005 film read as a 3 mm rod mass in empty space and 21 abrupt steps."""
+    from scipy.spatial import cKDTree
+    keep = ~(across < SEAM_MM)
+    if keep.all():
+        return F, g
+    G = {k: v[keep] for k, v in F.items() if isinstance(v, np.ndarray) and len(v) == len(keep)}
+    G['tree'] = cKDTree(G['P'])
+    G['T'], G['owner'] = local_thickness(G['P'], G['C'], G['R'], G['S'], G['tree'], return_owner=True)
+    g = g[keep][:, keep]
+    G['cells'] = cell_graph(G, g)
+    return G, g
+
+
 def cell_graph(F, g, cell=0.3, offset=(0, 0, 0), turn=None):
     """Coarse graph of the surface: cells of ≈ 0.3 mm per body, value = median local thickness. offset (mm)
     shifts the cell grid; turn (3x3) lays it on the piece as if the piece were turned."""
@@ -2219,7 +2235,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     if kind == 'ring' and ring is None:
         thick['verdict'] = _verdict(thick['verdict'], 'warn')
         thick['reasons'].append('no finger hole along a world axis: the shank was not graded')
-    flow = check_flow(F, g, ring)
+    flow = check_flow(*without_paper(F, g, across), ring)
     prn = check_print(F, g, prep, binfo, inner)
     clr = check_clearance(pairs, thick)
     wt = check_weight(U, prep, len(bodies))
