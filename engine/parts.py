@@ -210,6 +210,17 @@ def _plate(outline, z0, z1) -> m3d.Manifold:
 TOP_TURN = {"turn": False}  # set by build_part: the top eye of an interlocked part stands in the YZ plane
 
 
+def _edge_under(body: m3d.Manifold, x: float, bb) -> float:
+    """The body's lowest metal over a bottom eye at x. A slanted outline's lowest corner lies beside it, and an eye
+    hung from the corner floats free."""
+    strip = m3d.Manifold.cube((0.4, bb[4] - bb[1] + 2.0, bb[5] - bb[2] + 2.0)).translate([x - 0.2, bb[1] - 1.0, bb[2] - 1.0])
+    over = body ^ strip
+    if over.is_empty():
+        return bb[1]
+    edge = over.bounding_box()[1]
+    return edge if edge - bb[1] > 0.05 else bb[1]
+
+
 def _with_eyes(body: m3d.Manifold, karat: int, bottom_x=(0.0,)) -> tuple[m3d.Manifold, list]:
     """Put a body (top edge at y = 0) under a top eye at the origin and add bottom eyes at `bottom_x`. The top eye
     lies in the face plane (for a jump ring), or across it when TOP_TURN is set (interlocked with the eye above)."""
@@ -218,7 +229,7 @@ def _with_eyes(body: m3d.Manifold, karat: int, bottom_x=(0.0,)) -> tuple[m3d.Man
     bb = b.bounding_box()
     top = eye((0, 0, 0), karat)
     parts = [b, top.transform(_rot_y(90)) if TOP_TURN["turn"] else top]
-    bottom = [(float(x), bb[1] - off, 0.0) for x in bottom_x]
+    bottom = [(float(x), _edge_under(b, float(x), bb) - off, 0.0) for x in bottom_x]
     parts += [eye(p, karat) for p in bottom]
     return m3d.Manifold.batch_boolean(parts, m3d.OpType.Add), bottom
 
