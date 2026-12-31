@@ -90,7 +90,8 @@ def _set_form(piece: Piece, metal):
 
 
 def _signed(piece: Piece, out_dir: Path, photo, elements=None) -> dict:
-    holes = None if photo is None else break_through.check(piece, photo)
+    widened = any(e.widened for e in elements or ())
+    holes = None if photo is None else break_through.check(piece, photo, widened)
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out_dir, photo_stones=piece.photo_stones,
                              findings=piece.findings, assembly=_linked(piece.assembly, piece.metal), fills=piece.fills,
                              plated=piece.plated, remarks=piece.remarks, as_set=piece.as_set, holes=holes,
