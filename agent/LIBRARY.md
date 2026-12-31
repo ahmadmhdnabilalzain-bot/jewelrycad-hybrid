@@ -215,6 +215,21 @@ metal, stones = halo.scalloped('oval', 8, 6, melee=1.3, karat=18)
 metal, stones = halo.scalloped('cushion', 7, 7, melee=1.6, karat=18)
 ```
 
+## Carved field round small stones (`scallop.carve`)
+
+For bead-set stones in a cup, a disc or a ribbon that would otherwise stand in a flat plate as balls on posts: a sunk
+floor, a soft raised rim round every stone that joins the border as scallops, an arm of metal from every bead into the
+border (or to its neighbour), a border with a soft roll. It carves only; stones, seats and beads are yours, on the same
+chart (`trace.Flat`, `trace.Finger`, `chart.Face`). Range: round stones 0.9 to 2.0 mm; at least 0.40 mm of metal under the sunk
+floor; an arm no thinner than the karat's smallest bead (0.40, 21k 0.50, 22k 0.55).
+`field.cores`: what the setter's bur leaves of each bead.
+
+```python
+field = scallop.carve(trace.Finger(9.9), stones, beads, outline, karat=18, under=-1.25, edge='free')   # (s, v, diameter) rows
+field = scallop.carve(trace.Flat(z), stones, beads, circle, karat=18, under=-0.7, lip=0.25)       # inside a cup's lip
+metal = seats.apply_settings(metal - field.cut + field.add, [setting]) + field.bed
+```
+
 ## Woven claws (`woven.claws`)
 
 Claws for a round stone whose bars cross on the way up, closed over the stone, seat cut. Range: stone 3 to 10 mm,
