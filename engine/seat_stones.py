@@ -842,7 +842,10 @@ def detect_seats(mesh: trimesh.Trimesh, n_points: int | None = None, claws: bool
     seats = [s for s in seats if not _in_bore(s, pts) and _in_sight(s, tree) and _cut_like(s)
              and _has_bearing(s, tree) and not _window(s, mesh) and not _falls_through(s, mesh)]
     seats = _not_over_pave(_not_a_cluster(_no_overlap(seats)))
-    return _facing_front(_dedupe(seats), pts)
+    found = _facing_front(_dedupe(seats), pts)
+    if mesh.metadata.get("seats"):      # a piece this engine cut; a file from outside is read as before
+        found = [s for s in found if not _nothing_cut(s, mesh)]
+    return found
 
 
 # Figurative pavé pieces (#194, the gold-v1 panther bracelet: 8-10 mm "claw stones" floating over pavé panther
@@ -1204,6 +1207,43 @@ def _declared(mesh: trimesh.Trimesh, stones: list[Stone]) -> tuple[list[Seat], l
     return bare, seated
 
 
+PROBE_AT = (.3, .5, .65, .75, .85, .95, 1.1)   # x the read seat's radius, the last ring outside its mouth
+FLAT_MM = 0.02  # surface this close to one plane has no bearing in it
+OVERLAP = 0.8   # of the two radii together: nearer to a seated stone than this, no stone would fit
+
+
+def _nothing_cut(seat: Seat, mesh: trimesh.Trimesh) -> bool:
+    """True where round a read seat and in it the surface lies on one plane, a light hole through it or not: a seat
+    has a bearing. The reader's own mistake (the far mouths of flush stones' holes, a tube's floor)."""
+    n = seat.normal / np.linalg.norm(seat.normal)
+    x = np.cross(n, (0.0, 1.0, 0.0) if abs(n[1]) < .9 else (1.0, 0.0, 0.0))
+    x /= np.linalg.norm(x)
+    turn = np.linspace(0, 2 * np.pi, 12, endpoint=False)[:, None]
+    ring = np.cos(turn) * x + np.sin(turn) * np.cross(n, x)
+    starts = np.vstack([seat.position + .5 * seat.d * f * ring for f in PROBE_AT]) + .6 * n
+    dist = rays.first_hit(mesh, starts, np.tile(-n, (len(starts), 1)))[0]
+    met = np.isfinite(dist)
+    if not met[-len(turn):].all():
+        return False
+    hit = starts[met] - dist[met][:, None] * n
+    hit = hit - hit.mean(0)
+    return bool(np.abs(hit @ np.linalg.svd(hit, full_matrices=False)[2][2]).max() <= FLAT_MM)
+
+
+def _no_room(seat: Seat, seated: list[Stone]) -> bool:
+    """True for a read beside a stone in its recorded seat, so near that no stone would fit (the end of a channel past
+    its last stone). A read on the stone's own axis is not beside it."""
+    n = seat.normal / np.linalg.norm(seat.normal)
+    for s in seated:
+        axis = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
+        q = seat.position - np.asarray(s.position, float)
+        wide = min(s.dims)
+        if np.linalg.norm(q) < OVERLAP * (seat.d + wide) / 2 and np.linalg.norm(q - (q @ axis) * axis) > wide / 4 \
+                and float(n @ axis) > 0:
+            return True
+    return False
+
+
 def _far_end(seat: Seat, seated: list[Stone], mesh: trimesh.Trimesh) -> bool:
     """True for the open far end of the light hole under a stone that sits in its recorded seat: seen from behind a
     hollow piece it reads as a seat (a dome paved by bench.pave: 14 of them behind 19 stones). It faces the other way,
@@ -1329,9 +1369,9 @@ def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str
     bare, seated = _declared(mesh, stones)
     openings = [i for i in openings     # a recorded seat is no opening, whatever the search by shape made of it
                 if all(np.linalg.norm(s.position - seats[i].position) >= 0.5 * max(s.d, seats[i].d) for s in bare)]
+    empty = [i for i in empty if not _far_end(seats[i], seated, mesh) and not _no_room(seats[i], seated)]
     unread = [s for s in bare if all(np.linalg.norm(s.position - seats[i].position) >= 0.5 * max(s.d, seats[i].d)
-                                     for i in empty)]
-    empty = [i for i in empty if not _far_end(seats[i], seated, mesh)]
+                                     for i in empty)]     # asked after: a read let go must not take its record along
     missing = [seats[i] for i in empty] + unread
     rep = {"source": source, "seats_found": len(seats) + len(unread), "stones_placed": len(stones),
            "seats_covered": len(covered), "empty_seats": len(missing), "openings": len(openings),
