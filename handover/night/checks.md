@@ -54,6 +54,6 @@ earring hoops, pin backs and rehearsal_r7's drop are not bangle_hinged and are n
 ## Open
 Items 2 and 5, piece-3's other faults.
 ## Seen, not mine
-`test_ci_shards` balanced fails on the untouched tip too. Lead tip without this branch's code, same numbers: `test_bench_brief` (pave brief lacks #pave_bead/#pave_gap), `test_locket`
+`test_ci_shards` balanced fails on the untouched tip too. Lead tip without this branch's code, same numbers: `test_locket`
 (wall.hollow 0.44 at the caster's file), `test_jeweller_handover` two weights (lighter shows 41.63 mm2 gone). Each file's other
 tests pass here (jeweller_handover: up to that test, and the one after it).
