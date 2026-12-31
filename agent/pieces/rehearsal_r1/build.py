@@ -525,7 +525,12 @@ class _Shank:
         s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(mid, axis=0), axis=1))]
         self.arc = np.linspace(0, s[-1], int(s[-1] / SHANK_STEP_MM))
         f = PchipInterpolator(s, np.hstack([mid, chord]))(self.arc)
+        even = np.zeros_like(f)
+        for _ in range(3):                                                       # the bare foot is one even swell, and no smaller for it
+            even += ndimage.gaussian_filter1d(f - even, 2.4 / SHANK_STEP_MM, axis=0, mode='nearest')
         f = ndimage.gaussian_filter1d(f, 0.5 / SHANK_STEP_MM, axis=0, mode='nearest')
+        on_foot = np.clip((np.minimum(self.arc - s[WRAPPED_TO], s[WRAPPED_FROM] - self.arc) + 2.0) / 3.5, 0, 1)[:, None]
+        f += on_foot * on_foot * (3 - 2 * on_foot) * (even - f)
         self.mid, self.chord = f[:, :2], f[:, 2:]
         way = np.gradient(self.mid, axis=0)
         way /= np.linalg.norm(way, axis=1)[:, None]
