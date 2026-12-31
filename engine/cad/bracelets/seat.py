@@ -123,8 +123,9 @@ def claw_angles(shape: str) -> tuple:
             "round": (45, 135, 225, 315)}.get(shape, (45, 135, 225, 315))
 
 
-def basket(shape: str, L: float, W: float, karat: int = 18, material: str = "diamond") -> Basket:
-    """A four-claw (three for a pear) open basket for one stone. The frame is 1 claw wider than the girdle."""
+def basket(shape: str, L: float, W: float, karat: int = 18, material: str = "diamond", room: bool = True) -> Basket:
+    """A four-claw (three for a pear) open basket for one stone. The frame is 1 claw wider than the girdle.
+    room: claws thick enough to be opened for a setter (bench.claws); a chain's links leave no space for that."""
     if min(L, W) < 1.4:
         raise BraceletError(f"seat: a {L} x {W} stone is too small for a claw basket (bead or pave it)")
     stone = E.Stone(shape, (L,) if shape == "round" else (L, W), (0.0, 0.0, 0.0), (0, 0, 1), "prong", (1, 0, 0),
@@ -140,8 +141,10 @@ def basket(shape: str, L: float, W: float, karat: int = 18, material: str = "dia
     parts = [frame, low]
     outline = _outline(shape, L, W, 360)
     beside = HEART_BESIDE if shape == "heart" else CLAW_BESIDE
-    claw = max(claw, beside + CLAW_BITE)
-    bite = min(CORNER_BITE if shape in CORNERED else CLAW_BITE, claw - beside)
+    bite = CORNER_BITE if shape in CORNERED else CLAW_BITE
+    if room:
+        claw = max(claw, beside + CLAW_BITE)
+        bite = min(bite, claw - beside)
     # angles of the unit square the girdle fills, so 45 deg is a princess's corner as well as a round's diagonal
     # (the outline's point index is not its angle on straight-sided cuts)
     polar = np.degrees(np.arctan2(outline[:, 1] / (W / 2), outline[:, 0] / (L / 2)))
