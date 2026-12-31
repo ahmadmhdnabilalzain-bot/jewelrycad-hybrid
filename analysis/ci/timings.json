@@ -1,11 +1,15 @@
 {
  "about": "Seconds of each test file, GitHub run 52865843620 (4 cores). Not from GitHub: the files split for the shards (a busy session machine, two or three files side by side; the test_jeweller parts among them) and the two test_handed_over files (estimates). tools/ci_shards.py balances the CI jobs with them; tools/test_ci_shards.py refuses a test file without a number.",
  "seconds": {
+  "engine/bench/test_plain_band.py": 133,
+  "engine/bench/test_ripple.py": 436,
+  "engine/bench/test_stone_count.py": 95,
   "engine/bench/test_wires_taper.py": 2,
   "engine/bench/test_nothing_to_do.py": 5,
   "engine/bench/test_way_in.py": 4,
   "engine/test_pave_mill.py": 2,
   "engine/bench/test_delivery_folder.py": 21,
+  "engine/bench/test_corrections.py": 295,
   "engine/bench/test_shown_loss.py": 463,
   "tools/test_check_lighter.py": 5,
   "agent/pieces/glbr0031/test_parts.py": 7,
@@ -15,7 +19,7 @@
   "engine/bench/part_library/test_border.py": 65,
   "engine/bench/part_library/test_cells.py": 14,
   "engine/bench/part_library/test_filigree.py": 80,
-  "engine/bench/part_library/test_gallery.py": 238,
+  "engine/bench/part_library/test_gallery.py": 582,
   "engine/bench/part_library/test_granules.py": 130,
   "engine/bench/part_library/test_halo.py": 21,
   "engine/bench/part_library/test_lace_dome.py": 36,
@@ -243,6 +247,7 @@
   "engine/test_joints_worn.py": 95,
   "engine/test_judge.py": 23,
   "engine/test_karat.py": 28,
+  "engine/test_known_refused.py": 720,
   "engine/test_know.py": 7,
   "engine/test_know_design.py": 13,
   "engine/test_knowledge_pages.py": 122,
@@ -438,7 +443,6 @@
   "engine/cad/test_hoop_signoff.py": 190,
   "engine/cad/test_fitting_signoff.py": 80,
   "engine/cad/test_bangle_signoff.py": 660,
-  "engine/cad/test_bangle_signoff_faults.py": 460,
-  "engine/bench/test_wires_taper.py": 1
+  "engine/cad/test_bangle_signoff_faults.py": 460
  }
 }

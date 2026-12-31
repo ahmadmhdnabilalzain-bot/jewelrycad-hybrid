@@ -65,3 +65,4 @@ places:
 - {decision: style of a living people, axes: [detail], rows: [style_of_a_living_people], state: weak}
 - {decision: old work casting cannot copy, axes: [detail], rows: [old_work_casting_cannot_copy], state: weak}
 - {decision: unscrewing parts, axes: [detail], rows: [unscrewing_parts], state: weak}
+- {decision: black skin and fire stain, axes: [alloy, heat], rows: [firescale_on_a_casting], state: closed}

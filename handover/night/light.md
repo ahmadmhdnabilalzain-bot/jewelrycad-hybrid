@@ -1,6 +1,9 @@
 # light: the light-weight version (branch claude/night-light)
 
 ## State
+0. Latest (2026-12-31): a plain band may be up to 10 % slimmer in section (shown_loss); a light version is offered
+   however little it saves, with honest grams. r3 to r7: `analysis/LIGHT_STORED.md` (set aside by the lead: no source
+   photo recorded for r4 to r7). Claw through a stone's corner: named in the stone plan's notes, NOT refused (below).
 1. PR 520 (shown loss) merged by hand; its two limits mended: a stone hides metal only where its rays prove it
    (a clear stone that windows does not), and far small spots add up.
 2. 21.0 x 1.3 band: the trilinear field kinked at every voxel plane and left needle facets; the printer guard refused
@@ -30,18 +33,22 @@ Between the grid points, 6 of 6 came out: 14.6 x 1.4 x 4.7 wide 5.13 -> 4.19 g, 
 | rehearsal_r2 | the old overlap is gone; the STANDARD fails the sign-off today: turn p95 12.0 deg > 5.0 at (3.85, -0.02, 4.02) | neither: standard is refused |
 | N7 | standard is not castable (unfinished build) | neither |
 
+## Claw through a stone's corner (glbr0031 at 1da75aef)
+`stone_plan._overhang` shrinks the outline 4 % and forgives metal carried from below, so it read 0. `way_in` measures
+against the cut outline; `_way_notes` names it. No refusal: the tool's own `seats.prong_head` reads 0.096 mm3 (four
+claws reaching 0.185 mm in, for the bur), the bad claw 0.087, so volume cannot separate them. A refusal needs another
+sign (e.g. the claw's own axis inside the outline); the stored pieces' table is in `analysis/LIGHT_STORED.md`.
+
+## Not done
+r4/r5 (likely false refusals of shown_loss: a surface sunk inside a hole or an open hollow) is not mended: telling it
+from a dent on a visible face needs a new limit, and none was chosen. Cases in `analysis/LIGHT_STORED.md`.
+
 ## Traps, open
 - rehearsal_r2 `sign_off.json` still says castable; today's gate refuses it. Not mine to mend.
-- The 180 rows ran after the first lead merge; after the second (lead 1ce0aff6, it changes the sign-off) 14 sizes were
-  rerun (the box's 8 corners, 4 inside, both 8 mm failures): all 14 gave the same grams and reasons.
-- Tests after the last merge, all exit 0: test_lighter_metal, test_bench_versions, test_lighten, test_lighten_printer,
-  bench/test_shown_loss, test_bench_finished, tools/test_check_lighter. After the first merge also: test_sculpt_cavities,
-  test_core_scoop, test_sculpt, test_pave_dome, cad/test_sculpt. Not the whole suite.
-- Lead's branch is red by itself: tools/test_ci_shards, engine/test_nonring_job_earring.py is timed at 1500 s (cap 900).
 - Large pieces get a coarse voxel grid (met451447: 0.3 mm). Upper bound with the safety voxel removed: 3.6 % (704 mm3).
   A finer grid needs tiling; the margin was not removed.
-- 18k bands 8 mm wide: 18 x 1.2 fails the nick check, 18 x 2.4 the STL check (35 zero-area faces, 56 without the
-  cubic read: a level-set / bore-edge fault, export.clean_for_stl cannot collapse them). So 8 mm is not in BAND_YES.
+- The band table above was measured before the mouth-film fix and the 10 % rule; 8 mm wide 18 x 1.2 passes since. A
+  full rerun (4 h, scratch script) was stopped at 129 of 180 rows; 18 x 2.4 x 8 is not rerun. BAND_YES unchanged.
 - 22k and rose/white 18k bands are not measured: light_option answers 'design'.
 - A 'design' answer must not be offered as light weight before the piece is built.
 - One band takes 3 to 7 minutes to prove; the intake answers from the measured box, it does not build.
@@ -50,4 +57,4 @@ Between the grid points, 6 of 6 came out: 14.6 x 1.4 x 4.7 wide 5.13 -> 4.19 g, 
   is a real Piece; the area-cap test is replaced, the cap is gone).
 
 ## Next
-Call light_option from the intake; tile the voxel grid for large pieces; mend the bore-edge slivers.
+Call light_option from the intake; decide the claw rule; r4/r5 in shown_loss; tile the voxel grid; bore-edge slivers.

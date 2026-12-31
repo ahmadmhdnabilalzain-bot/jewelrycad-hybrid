@@ -257,8 +257,8 @@ def test_halo_stands_on_an_open_gallery():
     between them; its legs meet the band in a fillet (CADLIB-14)."""
     from cad import blend, heads as H
     import manifold3d as m3d
-    bezel = H.bezel_head("round", 8.0, 8.0)
-    halo = H.halo_head("round", 8.0, 8.0, melee_d=1.2, gap=0.95, count=18)
+    bezel = H.bezel_head("round", 8.0, 8.0, karat=18)
+    halo = H.halo_head("round", 8.0, 8.0, melee_d=1.2, gap=0.95, count=18, karat=18)
     g = H.halo_gallery(halo, 5.0, H.HEAD_RULES["fit"] + bezel.meta["wall"], 1.0)
     whole = halo.shape + g.shape + bezel.shape
     assert len([q for q in whole.decompose() if q.volume() > 0.05]) == 1
