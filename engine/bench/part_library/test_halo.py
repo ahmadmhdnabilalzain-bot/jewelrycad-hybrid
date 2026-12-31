@@ -22,7 +22,7 @@ CASES = [('round', 5.0, 5.0, 1.0), ('oval', 8.0, 6.0, 1.3), ('cushion', 7.0, 7.0
 
 def test_scalloped_edge_open_seats_one_casting():
     for shape, L, W, melee in CASES:
-        metal, stones = halo.scalloped(shape, L, W, melee)
+        metal, stones = halo.scalloped(shape, L, W, melee, karat=18)
         assert metal.is_watertight and len(metal.split()) == 1, shape
         man = repair.to_manifold(metal)
         for st in stones:
@@ -44,7 +44,7 @@ def test_scalloped_edge_open_seats_one_casting():
 def test_every_stone_is_held():
     """No gap over 150 degrees round a stone without metal beside it above its girdle."""
     for case in CASES:
-        metal, stones = halo.scalloped(*case)
+        metal, stones = halo.scalloped(*case, karat=18)
         man = repair.to_manifold(metal)
         for st in stones:
             W = st.size_mm[0]
@@ -55,8 +55,8 @@ def test_every_stone_is_held():
 
 
 def test_outside_the_range_it_says_why():
-    for words, call in (('melee', lambda: halo.scalloped('round', 6, 6, .7)),
-                        ('3 to 14 mm', lambda: halo.scalloped('round', 2, 2, 1.0))):
+    for words, call in (('melee', lambda: halo.scalloped('round', 6, 6, .7, karat=18)),
+                        ('3 to 14 mm', lambda: halo.scalloped('round', 2, 2, 1.0, karat=18))):
         try:
             call()
         except ValueError as e:

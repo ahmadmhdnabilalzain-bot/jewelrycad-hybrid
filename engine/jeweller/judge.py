@@ -11,7 +11,7 @@ import json
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
-from bench import coarse_look, judging
+from bench import coarse_look, corrections, judging
 import preprocess
 
 from .model import NoAnswer
@@ -67,12 +67,15 @@ CLOSE_SCHEMA = {
                    'seen': {'type': 'string', 'description': 'what the right half shows there, in a few words'}}}
 
 
-def close(model, sheet, remark: dict, measure: dict) -> tuple[str, str | None]:
+def close(model, sheet, remark: dict, measure: dict, declared: str = '') -> tuple[str, str | None]:
     """(the answer for bench.judging.settle, the model that gave it) on one remark. Not the builder, and not told what
-    the builder changed or hopes: only the remark, the two halves and the measure before and after."""
+    the builder changed or hopes: only the remark, the two halves and the measure before and after. declared: what bench.corrections.for_judge says of this
+    piece; the sheet then frames those places."""
     text = (f'The remark: {remark["element"]} ({remark["grade"].lower()}). The photo has: {remark["photo"]}. The earlier '
             f'build had: {remark["build"]}.\nMeasured before: {measure["before"]}. After: {measure["after"]}.')
     content = [{'type': 'text', 'text': text}, picture(preprocess.open_photo(sheet).convert('RGB'))]
+    if declared:
+        content.insert(1, {'type': 'text', 'text': declared})
     texts, answered = _finished('closing judge', model, content, CLOSE_CARD, schema=CLOSE_SCHEMA, max_tokens=8_000)
     try:
         said = json.loads(texts[-1])
@@ -91,13 +94,19 @@ def coarse(model, sheet: dict) -> str:
 
 def judge(model, photo, pictures: dict, facts: dict) -> dict:
     """{'same_piece', 'yes', 'of', 'worst_difference', 'differences', 'workmanship', 'readings', 'models'}. The differences are every remark
-    of every reader, the faults of the main elements first."""
+    of every reader, the faults of the main elements first. facts['declared']: the reading's corrections, told apart from
+    the measured facts and with what they do and do not excuse (bench.corrections)."""
     from PIL import Image
-    content = [{'type': 'text', 'text': 'The customer\'s photo:'}, picture(preprocess.open_photo(photo).convert('RGB'))]
+    shot = preprocess.open_photo(photo)
+    content = [{'type': 'text', 'text': 'The customer\'s photo:'}, picture(shot.convert('RGB'))]
+    facts = dict(facts)
+    declared = corrections.for_judge(facts.pop('declared', ()), shot.size)
     for name, path in pictures.items():
         content += [{'type': 'text', 'text': f'The build, {"same camera as the photo, polished" if name == "photo" else name}:'},
                     picture(preprocess.open_photo(path).convert('RGB'))]
     content.append({'type': 'text', 'text': 'Measured on the files: ' + json.dumps(facts, sort_keys=True)})
+    if declared:
+        content.append({'type': 'text', 'text': declared})
     # the first NEEDED readers answer side by side: each is blind to the others, and the rule wants them all anyway. The
     # others are asked once the first has begun to answer, so that they read its prompt cache instead of paying again
     warm = threading.Event()
