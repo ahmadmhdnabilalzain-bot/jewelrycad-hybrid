@@ -21,6 +21,7 @@ import numpy as np
 import export as E
 import findings as F
 import joints as J
+import seats
 from joints.base import box
 from joints.box_clasp import EMBED as CLASP_EMBED
 
@@ -105,7 +106,9 @@ def _root(s: Setting, sign: int, karat: int) -> m3d.Manifold:
     top = min(s.axis_z + start + HOOD, FRAME_TOP)
     block = box(sorted((sign * inner, sign * (s.reach - J.CLEARANCE / 2))), (-half, half),
                 (s.axis_z - F.karat_value(ROOT_T, "flat", karat) / 2, top))
-    return block - seat.gem_solid(s.basket.stone, PAVILION_GAP)
+    # out of the basket's light opening over the frame's height: a root standing in it reads as this stone's seat being
+    # unlike its twins' (bench.gem_fit). It is joined to the frame all round and reaches in below it
+    return block - seat.gem_solid(s.basket.stone, PAVILION_GAP) - seat.opening(s.basket.stone, karat)
 
 
 def _bar(s: Setting, sign: int, end: float, width: float, karat: int) -> m3d.Manifold:
@@ -207,7 +210,7 @@ def _links(layout: Layout, bar: float, karat: int, clasp=None) -> tuple:
             metal, fitting = whole[id(s)], None
         if fitting:
             fittings.append((fitting.ring_name, fitting.ring.translate([x, 0, 0])))
-        out.append(metal.as_original().simplify(SLIVER).translate([x, 0, 0]))
+        out.append(seats.as_one(metal).simplify(SLIVER).translate([x, 0, 0]))
     return out, *fittings
 
 
@@ -234,7 +237,7 @@ def _build(design: Design, closed: float) -> Piece:
     if clasp:  # the box closes the finish end, the tongue starts the run: one closed length apart
         a, b = (clasp.anchors[side].point[0] for side in "ab")
         for i, side, mouth in ((-1, "a", layout.run - CLASP_EMBED - a), (0, "b", CLASP_EMBED - b)):
-            metals[i] = clasp.placed(_shift(mouth, 0.0)).fuse(metals[i], side).as_original().simplify(SLIVER)
+            metals[i] = seats.as_one(clasp.placed(_shift(mouth, 0.0)).fuse(metals[i], side)).simplify(SLIVER)
         box_at = layout.run - CLASP_EMBED - a
 
     names = [f"link_{i:02d}" for i in range(len(metals))]
