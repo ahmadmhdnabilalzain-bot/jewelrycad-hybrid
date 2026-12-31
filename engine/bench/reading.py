@@ -21,6 +21,9 @@ Three questions decide most wrong first builds; answer them for every element, f
 what is left open):
     made_of  stone | grain (a metal bead or line that only looks set) | wire | leaf | sheet | solid
     relief   how high it stands against its own width: 0 flat, 0.5 a dome, 1 as high as it is wide
+    openings the outline of each opening that shows metal behind it, in photo pixels: [[[x, y], [x, y], [x, y], ..], ..]. No
+             mask finds these; bench.shut_opening refuses a build that is closed there. Openings that show the ground
+             need no trace
     widened  yes: openings the photo shows narrower than casting keeps open (0.4 mm) are built at 0.4 mm, and the customer
              is told; left out, such an opening is refused
     lies     what it lies over or under, and what grows out of what ('over the band', 'under nothing')
@@ -42,11 +45,12 @@ OUTSIDE = 'not in the vocabulary'
 ROLES = ('main', 'minor')
 MARKED = re.compile(r'letter|writing|inscri|engrav|hallmark|maker|monogram|initial', re.I)
 LONGEST_FIELD = 200
-MOST = {'elements': 30, 'questions': 30}      # in one reading: the brief has one page for them
+MOST_POINTS = 60        # of one traced opening
+MOST = {'elements': 30, 'questions': 30, 'openings': 40}      # in one reading: the brief has one page for them
 REQUIRED = ('kind', 'worn', 'metal', 'size', 'elements')
 OPTIONAL = ('questions', 'words', 'writing', 'corrections')   # words: what the piece is, when its kind is outside the vocabulary
 ELEMENT_REQUIRED = ('name', 'count', 'technique', 'role')
-ELEMENT_OPTIONAL = ('words', 'stones', 'made_of', 'relief', 'lies', 'widened')
+ELEMENT_OPTIONAL = ('words', 'stones', 'made_of', 'relief', 'lies', 'widened', 'openings')
 WRITING = ('yes', 'no', 'cannot tell')     # left out: cannot tell
 MADE_OF = ('stone', 'grain', 'wire', 'leaf', 'sheet', 'solid')
 
@@ -67,6 +71,7 @@ class Element:
     relief: float | None = None
     lies: str = ''
     widened: bool = False         # its openings under the casting floor are built at the floor
+    openings: tuple = ()          # outlines ((x, y), ..) in photo pixels, of those that show metal behind them
 
     @property
     def unanswered(self) -> tuple[str, ...]:
@@ -153,9 +158,25 @@ def _answers(f: dict, where: str) -> dict:
         if not isinstance(f['widened'], bool):
             raise ReadingError(f'{where}: widened must be yes or no, not {f["widened"]!r}')
         found['widened'] = f['widened']
+    if 'openings' in f:
+        found['openings'] = _outlines(f['openings'], where)
     if 'lies' in f:
         found['lies'] = _scalar(f['lies'], where, 'lies')
     return found
+
+
+def _outlines(given, where: str) -> tuple:
+    if not isinstance(given, list):
+        raise ReadingError(f'{where}: openings must be a list of outlines')
+    _not_too_many(given, 'openings', where)
+    for n, outline in enumerate(given, 1):
+        if not (isinstance(outline, list) and 3 <= len(outline) <= MOST_POINTS and all(
+                isinstance(p, list) and len(p) == 2 and all(type(v) is int and v >= 0 for v in p) for p in outline)):
+            raise ReadingError(f'{where}: opening {n} must be 3 to {MOST_POINTS} points [x, y] in whole photo pixels')
+        area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(outline, outline[1:] + outline[:1])) / 2
+        if not area:
+            raise ReadingError(f'{where}: opening {n} encloses nothing')
+    return tuple(tuple(map(tuple, outline)) for outline in given)
 
 
 def _element(given, where: str) -> Element:
