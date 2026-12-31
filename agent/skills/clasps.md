@@ -4,8 +4,6 @@ Call these; do not model a clasp or a back by hand. A joint is built shut, in it
 (`joints/base.py`). Move it with `.placed(3x4 matrix)`, then `host = joint.fuse(host, 'a')` for each side: it raises when
 the half does not touch its host. Bought bodies are in `joint.bought`; say them in the remarks.
 
-Every closure of a piece worn closed is declared (`model.Piece.closures=[model.Closure(..)]`, `bench/closure.py`): what holds it shut and how it opens. The sign-off measures the bite on the last mesh and refuses none, less than 0.1 mm (polishing), more than the spring gives, a pin that cannot be put in, and two sides that are one solid.
-
 ## Joints
 
 ```python

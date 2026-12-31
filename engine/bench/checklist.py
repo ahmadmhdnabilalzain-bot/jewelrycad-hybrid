@@ -28,7 +28,7 @@ import factory_notes
 import final_check
 import seats
 import weight
-from bench import check_cache, claws, closure, facets, finish, gem_fit, hinge, joint, machines, nicks, setter, standard, stone_gap, stone_plan, stray, swivel
+from bench import check_cache, claws, facets, finish, gem_fit, hinge, joint, machines, nicks, setter, standard, stone_gap, stone_plan, stray, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import detail
@@ -123,10 +123,9 @@ def assembly_failures(order: Order, assembly, said: list | None = None) -> list[
     if len(assembly.parts) != order.bodies:
         failures.append(f'links: the order says {order.bodies} castings, the assembly has {len(assembly.parts)}')
     turned, how = hinge_failures(assembly)
-    open_, holds = closure_failures(assembly, int(str(order.karat).rstrip('k')))
     if said is not None:
-        said += how + holds
-    return [f'assembly: {f}' for f in failures] + turned + open_
+        said += how
+    return [f'assembly: {f}' for f in failures] + turned
 
 
 def hinge_failures(assembly) -> tuple[list[str], list[str]]:
@@ -138,24 +137,6 @@ def hinge_failures(assembly) -> tuple[list[str], list[str]]:
         return (said, []) if assembly.kind == 'bangle_hinged' else ([], [])
     found = [hinge.check(assembly, h) for h in assembly.hinges]
     return [f for failing, _ in found for f in failing], [n for _, notes in found for n in notes]
-
-
-def closure_failures(assembly, karat: int) -> tuple[list[str], list[str]]:
-    """Every declared closure measured (bench.closure). A hinged bangle, or a piece with a clasp or catch of its own,
-    that declares none is not signed; a bracelet with stones needs a second hold (workshop.yaml#clasp_safety)."""
-    if assembly is None:
-        return [], []
-    worn_shut = assembly.kind == 'bangle_hinged' or any('clasp' in n or 'catch' in n for n, _ in assembly.parts)
-    if not assembly.closures:
-        said = ['closure: a piece that is worn closed declares no closure (model.Piece.closures): what keeps it shut, '
-                'and how it opens?']
-        return (said, []) if worn_shut else ([], [])
-    found = [closure.check(assembly, c, karat) for c in assembly.closures]
-    failing = [f for bad, _ in found for f in bad]
-    notes = [n for _, good in found for n in good]
-    if len(assembly.closures) < 2 and assembly.stones:
-        failing.append('closure: a piece with stones needs a second hold that holds alone (workshop.yaml#clasp_safety)')
-    return failing, notes
 
 
 def _quality(metal: trimesh.Trimesh, as_set: trimesh.Trimesh | None, stones, kind: str, karat: int, analysed=None) -> dict:

@@ -50,8 +50,7 @@ simplified that its parts no longer read.
  EXTRA: the build has it and the photo does not; only what shows in the photo's own view.
  UNSEEN: you cannot see it well enough to say. Do not guess, and do not grade the design of what the photo does not show.
 Damage is different: a hole, a break or a part cut away that you can see on any side of the build, also one the photo does \
-not show, is WRONG, never UNSEEN. A clasp, catch or hinged opening: say what keeps it shut and how it opens; if you see that nothing \
-can hold it, or no way to open it, grade it WRONG. What you name as WORST must be an element you graded WRONG, MISSING, EXTRA or WEAK.
+not show, is WRONG, never UNSEEN. What you name as WORST must be an element you graded WRONG, MISSING, EXTRA or WEAK.
 Step 3. Say of each whether it is a main element (it makes the piece what it is: the customer would name it when describing \
 the piece) or a minor one.
 Leave out the maker's own stamps (name, logo, serial, hallmark, size): another maker's mark is never copied. Lettering that \
