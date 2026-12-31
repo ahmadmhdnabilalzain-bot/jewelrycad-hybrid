@@ -9,7 +9,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import manifold3d as m3d
+import numpy as np
 import seats
+import trimesh
 from bench import checklist, closures as C, rods
 from cad.bracelets import model
 from joints.base import Motion, rivet
@@ -515,6 +517,43 @@ def test_a_removed_pin_with_a_ball_each_end_cannot_be_taken_out():
 def test_a_removed_pin_that_comes_out_passes():
     bad = hinged(knuckles(), [('clasp pin', rod_x(-3.05, 3.05, .54) + rod_x(3.05, 3.5, .9))], ('clasp pin',))
     assert not bad, bad
+
+
+# ---- real pieces, their meshes frozen (engine/testdata): a builder's later change does not move these -----------------
+
+def frozen(file, *names):
+    held = np.load(Path(__file__).resolve().parents[1] / 'testdata' / file)
+    return {n: seats.trimesh_to_manifold(trimesh.Trimesh(held[f'{n}.v'].astype(float), held[f'{n}.f'])) for n in names}, held
+
+
+def glbr0031_safety(which):
+    bodies, held = frozen(f'glbr0031_{which}.npz', 'box', 'short', 'safety')
+    y, r, filed, length, thick = map(float, held['facts'])
+    lo, hi = np.reshape(bodies['safety'].bounding_box(), (2, 3))
+    shut = C.Closure('safety', ('safety',), path=(Motion('rotate', (1, 0, 0), 0.0, 15.0, (0.0, y, r)),), holds='undercut',
+                     catch=(tuple(lo - .1), (hi[0] + .1, 0.0, hi[2] + .1)), filed=filed,
+                     spring=C.Spring('safety', bend=(0, -1.0, 0), size=(length, thick), state='hardened', steps=HARDEN))
+    return both([(n, bodies[n]) for n in ('box', 'short', 'safety')], closures=[shut])
+
+
+def test_the_safety_of_glbr0031_as_first_signed_is_refused():
+    refused(glbr0031_safety('g_old')[0], 'safety', 'bites 0.06', 'polishing')
+
+
+def test_the_safety_of_glbr0031_as_mended_passes():
+    bad, said = glbr0031_safety('g_new')
+    assert not bad, bad
+    assert any('0.18 mm' in line for line in said), said
+
+
+def test_the_pin_of_the_kada_met446732_cannot_be_drawn_out():
+    held = np.load(Path(__file__).resolve().parents[1] / 'testdata' / 'met446732_clasp.npz')
+    names = [str(n) for n in held['names']]
+    bodies, _ = frozen('met446732_clasp.npz', *names)
+    halves = [n for n in names if n != 'clasp_pin']
+    shut = C.Closure('clasp', tuple(halves[:1]), path=(Motion('slide', (1, 0, 0), 0, 9.0),),
+                     pin=('clasp_pin', tuple(float(v) for v in held['way'])))
+    refused(both([(n, bodies[n]) for n in halves], [('clasp_pin', bodies['clasp_pin'])], [shut])[0], 'clasp_pin', 'drawn out')
 
 
 # ---- what is bought and not in the file -------------------------------------------------------------------------------

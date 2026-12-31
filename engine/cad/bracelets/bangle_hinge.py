@@ -29,7 +29,7 @@ SLOT_H = 1.5
 PLAY = 0.12  # between an arm and the slot, every side
 LIP = 0.35  # how far a barb reaches into its window (>= joints.MIN_ENGAGE after the finish)
 ARM_T = 0.5
-ARM_ROOM = 6.5  # free length of an arm inside the top half: makes it a spring
+ARM_ROOM = 7.0  # free length of an arm inside the top half: 0.42 % at the barb, the 18k hardened limit (catches.spring_limit)
 ARM_ROOT = 0.8  # arm length buried in the top half
 BARB = (1.55, 1.3)  # distance of the barb's back from the split, and the barb's length
 ARM_TIP = 0.6  # arm beyond the barb

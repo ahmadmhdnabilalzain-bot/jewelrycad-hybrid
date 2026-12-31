@@ -44,14 +44,11 @@ import trimesh
 
 import seats
 from joints.base import Motion, HEAD_T, RIVET_HEAD_OVER, rotation_about
-from joints.catches import STRONGER
+from joints.catches import spring_limit
 from joints.check import escape_offset
 
 TOUCH_MM3 = 1e-3            # overlap that is a rounding error
-E_GOLD = 85000.0            # N/mm2
-YIELD_MPA = {'cast': 90.0, 'cold worked': 300.0, 'hardened': 360.0}
 WEAR = 0.0025
-HARDENS = ('yellow', 'rose')
 MIN_BITE = 0.1
 GIVE_STEP, FAR_GIVE = 0.02, 3.0
 REFUSE_UNDECLARED = False   # the one switch: True once the lead has seen the table of stored pieces
@@ -399,16 +396,6 @@ def _faces_along(mesh, origin, way) -> np.ndarray:
     hits = mesh.ray.intersects_location([origin], [way], multiple_hits=True)[0]
     d = np.sort((hits - origin) @ way) if len(hits) else np.array([])
     return d[np.r_[True, np.diff(d) > 1e-4]] if len(d) else d
-
-
-def spring_limit(state: str, karat: int, colour: str) -> tuple[float | None, str]:
-    """(the strain it may take, '') or (None, why that state cannot be had). The one rule for every spring."""
-    state = state or 'cast'
-    if state not in YIELD_MPA:
-        return None, f"no such state '{state}' (cast, cold worked, hardened)"
-    if state == 'hardened' and (karat != 18 or colour not in HARDENS):
-        return None, f'{karat}k {colour} does not age harden, or we have no source that it does'
-    return YIELD_MPA[state] * min(1.0, STRONGER[karat]) / E_GOLD, ''
 
 
 def _state_failure(s: Spring, casting: bool) -> str:
