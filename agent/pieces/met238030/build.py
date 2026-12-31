@@ -1,7 +1,6 @@
 """Owl-head brooch after The Met 238030 (Castellani, about 1860): 18k yellow, two banded agates, one casting.
 
     python agent/pieces/met238030/build.py DP-12990-011.jpg out/            # from the repository's root, engine environment
-    python agent/pieces/met238030/build.py DP-12990-011.jpg out/ study      # one scale and one eye, large and alone
 
 Every place on the face is a pixel of the Met's front photo (traced.py). The depth is not in that photo: the museum gives
 1.1 cm over all, the rest is decided here and named in NOTES.md. mm; X right and Y up in the photo, Z towards the viewer,
@@ -40,7 +39,7 @@ RIM_X, RIM_Y, SQUARE = 20.25, 16.70, 2.2                # photo: the oval inside
 SKIRT, DOME = 0.5, 7.4                                  # mm: upright wall at the back, then the dome. decided (museum: 11 in all)
 FULL = 2.1                                              # the dome's section: 2 = ellipse, more = fuller shoulders. decided
 ROPE, ROPE_LEAD = 0.58, 0.84                            # mm. photo: 21-23 px across, a strand every 15-16 px
-RIM_ROPE = 0.70                                         # photo: the thickest wire of all
+RIM_ROPE = 0.64                                         # photo: 23-24 px
 STRAND, OFF = 0.335, 0.165                              # of a rope's thickness: a strand's radius, and how far its middle lies off
 GROOVE = 0.25                                           # how round the groove between two strands is: 0 a knife cut
 ROUND_END = 0.24                                        # mm of a rope's end that is rounded off
@@ -48,6 +47,7 @@ ROPE_LIFT = 0.17                                        # the rope's middle over
 ROPE_STEP = 0.046                                       # mm, facets along a wire: at 0.056 a strand still turns 6 deg a facet, the bar is 5
 LEGS = 0.38                                             # photo: rad the wire runs on past the half round, between its neighbours
 STEP_UP = 0.16                                          # a feather's tip over the one it covers; its rope stands 0.4 higher still. decided
+PILLOW = 0.09                                            # its sheet swells between its wires, as a thin sheet struck over them. decided
 STONE = 8.0                                             # photo: 7.9-8.05; a calibrated cabochon
 BEZEL_WALL, BEZEL_FIT = 0.80, 0.04                      # rule: seat_rules.bezel_walls(8, 18) asks 0.8 at the base
 NOSTRIL = 1.2                                           # mm deep. decided
@@ -345,7 +345,7 @@ def solder(line: np.ndarray, up: np.ndarray) -> m3.Manifold:
     return ribbon(line, up, [(-.28, .07), (-.40, -.15), (.40, -.15), (.28, .07)])
 
 
-def shade(line: np.ndarray, up: np.ndarray, wide: float = 0.36, high: float = 0.14, low: float = -0.30) -> m3.Manifold:
+def shade(line: np.ndarray, up: np.ndarray, wide: float = 0.305, high: float = 0.10, low: float = -0.30) -> m3.Manifold:
     """Where the patina stays along a rope: its foot and a hair line of the metal beside it."""
     at = np.unique(np.r_[np.arange(0, len(line), 3), len(line) - 1])
     return ribbon(line[at], up[at], [(-wide, high), (-wide, low), (wide, low), (wide, high)])
@@ -381,7 +381,8 @@ def feather(ground, arch, legs: float = LEGS) -> list[m3.Manifold]:
     v, u = np.meshgrid(np.linspace(0, 0.992, 18), np.linspace(-1, 1, 22), indexing='ij')
     at, up = ground.lay(root + (u * np.sqrt(1 - v ** 2))[..., None] * (b - a) / 2 + v[..., None] * (tip - root))
     wound = scale_rope(ground, arch, legs)
-    return [slab(at + (STEP_UP * (1.06 * v[..., None] ** 2 - .06)) * up, at - 0.3 * up), rope(*wound), solder(*wound)]
+    rise = STEP_UP * (1.06 * v ** 2 - .06) + PILLOW * (1 - u ** 2) * 4 * v * (1 - v)
+    return [slab(at + rise[..., None] * up, at - 0.3 * up), rope(*wound), solder(*wound)]
 
 
 def head_feathers() -> m3.Manifold:
@@ -445,19 +446,24 @@ def bezel() -> m3.Manifold:
     section = [(r0 - .3, .42), (r0 + BEZEL_WALL, .42), (r0 + BEZEL_WALL + .06, -2.7), (r0 - .3, -2.7)]
     wall = skin(np.stack([np.stack([r * np.cos(a), r * np.sin(a), np.full_like(a, SEAT + z)], 1) for r, z in section][::-1], 1), True)
     floor = m3.Manifold.cylinder(2.3 + SEAT, r0 + .1, r0 + .1, 160).translate((0, 0, -2.3))
-    return union([wall, floor, *(setting_petal(2 * np.pi * (k + .5) / PETALS_ROUND) for k in range(PETALS_ROUND))])
+    return union([wall, floor, *(setting_petal(k) for k in range(PETALS_ROUND))])
 
 
-def setting_petal(angle: float) -> m3.Manifold:
-    """A round tongue, dished, its tip at the stone; two neighbours meet and leave a notch at the stone. rule BZ-015: a
-    third of a cabochon's height, 1.07 mm, stands in the setting."""
-    tongue = m3.Manifold.cylinder(1.0, 1, 1, 80).translate((0, 0, -1.0)).scale((PETAL[0], PETAL[1], 1))
-    dish = m3.Manifold.sphere(1, 72).scale((PETAL[0] - .19, PETAL[1] - .19, 0.30)).translate((0, 0, 0.03))
-    turned = (tongue - dish).rotate((-PETAL_LEAN, 0, 0)).translate((0, PETAL_AT, SEAT + .84))
-    return turned.rotate((0, 0, np.degrees(angle) - 90)) ^ m3.Manifold.cylinder(9, PETALS_OUT, PETALS_OUT, 200).translate((0, 0, -4))
+def setting_petal(k: int) -> m3.Manifold:
+    """A tongue of the collet's cut edge, bent and dished by hand: no two are alike. Its tip is at the stone; two neighbours
+    leave a notch. rule BZ-015: a third of a cabochon's height, 1.07 mm, stands in the setting."""
+    dice = np.random.default_rng(1860 + k)
+    wide, long = PETAL * dice.uniform(.93, 1.10, 2)
+    turn, lean, in_, roll = dice.uniform([-3, -7, -.05, -9], [3, 7, .07, 9])
+    tongue = m3.Manifold.cylinder(1.0, 1, 1, 80).translate((0, 0, -1.0)).scale((wide, long, 1))
+    dish = m3.Manifold.sphere(1, 72).scale((wide - PETAL_EDGE, long - PETAL_EDGE, 0.30)).translate((dice.uniform(-.05, .05), 0, 0.03))
+    turned = (tongue - dish).rotate((-PETAL_LEAN - lean, roll, 0)).translate((0, PETAL_AT + in_, SEAT + .84))
+    return turned.rotate((0, 0, 360 * (k + .5) / PETALS_ROUND + turn - 90)) \
+        ^ m3.Manifold.cylinder(9, PETALS_OUT, PETALS_OUT, 200).translate((0, 0, -4))
 
 
-PETAL = (0.84, 0.78)                                    # photo: half a petal's width and length
+PETAL = np.array([0.86, 0.74])                          # photo: half a petal's width and length
+PETAL_EDGE = 0.16                                       # mm, the edge that stands round its dish; decided
 PETAL_LEAN, PETAL_AT = 28, 4.76                         # deg it leans out, mm its middle lies from the stone's: only the half
 PETALS_OUT = 4.90                                       # towards the stone is seen, the rope covers the rest
 
@@ -480,13 +486,16 @@ def scallops(e: Eye) -> list[tuple[np.ndarray, np.ndarray]]:
     return [e.ring(5.80 + 0.86 * np.sin(t), 0.06, 2 * np.pi * (k + .5) / n + 0.47 * 2 * np.pi / n * np.cos(t)) for k in range(n)]
 
 
+def eye_notch(e: Eye) -> m3.Manifold:
+    """Patina: the notches between the petals, under their dishes."""
+    notch = m3.Manifold.cylinder(1.2, 4.72, 4.72, 160) - m3.Manifold.cylinder(1.2, STONE / 2, STONE / 2, 160)
+    return e.place(notch.translate((0, 0, SEAT - .63)))
+
+
 def eye_shade(e: Eye) -> m3.Manifold:
-    """Patina: the notches between the petals, both sides of the rope, and the floor along the rings and arches."""
-    notch = m3.Manifold.cylinder(1.2, 4.72, 4.72, 160) - m3.Manifold.cylinder(1.2, STONE / 2, STONE / 2, 160)    # under the dishes
-    parts = [e.place(notch.translate((0, 0, SEAT - .63))), e.band(4.70, 5.56, .30, -.1), e.band(5.80, 5.95, .04, -.2),
-             e.band(6.66, 7.33, .10, -.2)]
-    parts += [shade(at, up, 0.23, 0.12) for at, up in scallops(e)]
-    return union(parts)
+    """Patina: both sides of the rope, and the floor along the rings and arches."""
+    parts = [e.band(4.70, 5.56, .30, -.1), e.band(5.80, 5.95, .04, -.2), e.band(6.66, 7.33, .10, -.2)]
+    return union(parts + [shade(at, up, 0.23, 0.12) for at, up in scallops(e)])
 
 
 def eye_clear(e: Eye) -> m3.Manifold:
@@ -500,12 +509,12 @@ def push_hole(e: Eye) -> m3.Manifold:
 
 
 def stones() -> list[export.Stone]:
-    """The agates. The engine knows this mineral as onyx: both are banded chalcedony."""
+    """The agates: banded, the bands lying level, so that the round cut shows them as rings."""
     out = []
     for px in traced.EYES:
         e = Eye.on(px)
         out.append(export.Stone('cabochon', (STONE, STONE), tuple(e.at + (SEAT + .01) * e.axes[2]), tuple(e.axes[2]), 'bezel',
-                                tuple(e.axes[0]), material='onyx'))
+                                tuple(e.axes[0]), material='banded_agate'))
     return out
 
 
@@ -519,7 +528,8 @@ def nostrils() -> m3.Manifold:
     return union([d.extrude(7).translate((0, 0, 5)) for d in drills]) - beak_field().solid().translate((0, 0, -NOSTRIL))
 
 
-RIDGE_WIRE, NOSTRIL_WIRE = 0.52, 0.42                   # photo: 14 px; the nostrils' a little finer
+RIDGE_WIRE, NOSTRIL_WIRE = 0.46, 0.42                   # photo: 14-17 px; the nostrils' a little finer
+STRAP_FROM, STRAP = 1955, 0.80                          # photo: the row where the two wires melt into one flat strap; its width, 29 px
 
 
 def ridge_lines() -> list[tuple[np.ndarray, np.ndarray]]:
@@ -542,6 +552,18 @@ def ridge_lines() -> list[tuple[np.ndarray, np.ndarray]]:
     return out
 
 
+def strap() -> m3.Manifold:
+    """What the two wires melt into: one flat band over the hook, as high as the wires, with a square end."""
+    (left, up), (right, _) = ridge_lines()
+    middle = (left + right[cKDTree(right).query(left)[1]]) / 2
+    on = np.flatnonzero(middle[:, 1] < mm([0, STRAP_FROM])[1])
+    line, up = gaussian_filter1d(middle[on], 4, axis=0, mode='nearest'), unit(gaussian_filter1d(up[on], 6, axis=0, mode='nearest'))
+    w, h = STRAP / 2, RIDGE_WIRE / 2 + ROPE_LIFT                 # `ribbon` counts from the metal, ROPE_LIFT under the line
+    a = np.linspace(0, np.pi / 2, 7)
+    edge = np.c_[w - .13 + .13 * np.sin(a), h - .13 + .13 * np.cos(a)]
+    return ribbon(line, up, [(-w, -.25), *(edge[::-1] * [-1, 1]), *edge, (w, -.25)])
+
+
 def ridge_seam() -> m3.Manifold:
     """Solder between the two wires where they run side by side: without it a cut stays there that no printer draws."""
     (left, up), (right, _) = ridge_lines()
@@ -552,10 +574,12 @@ def ridge_seam() -> m3.Manifold:
 
 
 def beak() -> m3.Manifold:
-    parts = [beak_field().solid(), *(wire(*line, RIDGE_WIRE) for line in ridge_lines())]
-    parts += [ball(line[end], RIDGE_WIRE / 2) for line, _ in ridge_lines() for end in (0, -1)] + [ridge_seam()]
+    melted = mm([0, STRAP_FROM + 25])[1]
+    apart = [(line[line[:, 1] > melted], up[line[:, 1] > melted]) for line, up in ridge_lines()]
+    parts = [beak_field().solid(), *(wire(*line, RIDGE_WIRE) for line in apart)]
+    parts += [ball(line[0], RIDGE_WIRE / 2) for line, _ in ridge_lines()] + [ridge_seam(), strap()]
     parts += [wire(*laid(Face(), spline(mm(px), .06, True), 0.10), NOSTRIL_WIRE, True) for px in traced.NOSTRILS]
-    parts += [ball(laid(Face(), mm([px]), 0.30)[0][0], 0.52) for px in traced.BEAK_GRAINS]
+    parts += [ball(laid(Face(), mm([px]), 0.42)[0][0], 0.48) for px in traced.BEAK_GRAINS]
     return union(parts)
 
 
@@ -583,10 +607,10 @@ def inside(outline: np.ndarray, points: np.ndarray) -> np.ndarray:
 
 
 EAR_WIRE = 0.80                                         # photo
-GRAIN = 0.37                                            # mm, a grain's radius: a little over half their distance, so that they touch
-GRAIN_UP, SEAM = 0.09, 0.10                             # its middle over the sheet, and the solder it stands in: no slit under a grain
+GRAIN = 0.27                                            # photo: a grain is 17-19 px, 25 px from the next: dark floor shows between them
+GRAIN_UP, SEAM = 0.16, 0.02                             # its middle over the sheet, and the solder it stands in: no slit under a grain
 GRAIN_IN = 0.02                                         # how far from the head's oval they start: half under its rope
-UNEVEN = 0.035                                          # mm that places and sizes differ, as hand-laid grains do. decided
+UNEVEN = 0.030                                          # mm that places and sizes differ, as hand-laid grains do. decided
 
 
 def ear_outline(pixels) -> tuple[np.ndarray, np.ndarray]:
@@ -606,7 +630,7 @@ def ear(pixels) -> m3.Manifold:
 
 
 def ear_grains(line: np.ndarray, sheet: np.ndarray) -> np.ndarray:
-    """Grains packed edge to edge from the wire to the head's rope: an even honeycomb, eased until every grain sits in the
+    """Grains from the wire to the head's rope: an even honeycomb, eased until every grain sits in the
     middle of its own share of the field, so that no bare margin is left."""
     pitch = traced.EAR_GRAIN_PITCH / traced.PX_PER_MM
     field = np.stack(np.meshgrid(*(np.arange(a, b, .04) for a, b in zip(sheet.min(0), sheet.max(0)))), -1).reshape(-1, 2)
@@ -622,7 +646,7 @@ def ear_grains(line: np.ndarray, sheet: np.ndarray) -> np.ndarray:
     return grains
 
 
-HEAD_ROPE = 0.42                                        # mm the rim's rope stands out of the head's oval
+HEAD_ROPE = 0.41                                        # mm the rim's rope stands out of the head's oval
 
 
 def ear_shade(pixels) -> m3.Manifold:
@@ -728,15 +752,28 @@ def cast(wall: float) -> m3.Manifold:
     return outer_shell(whole - union([push_hole(e) for e in eyes])).set_tolerance(WELD).simplify(FACET)
 
 
-def patina() -> m3.Manifold:
-    """The oxidised recesses, as the museum's piece has them: a closed body round the skin that stays dark."""
+def patina() -> tuple[m3.Manifold, m3.Manifold]:
+    """(brown, black): closed bodies round the skin that keeps its patina, as the museum's piece does: brown at the foot of
+    the wires and between the ears' grains, near black behind the settings' petals and in the nostrils."""
     eyes = [Eye.on(px) for px in traced.EYES]
     around = union([shade(*scale_rope(Dome(), arch)) for arch in head_arches()]) - union([eye_clear(e) for e in eyes])
     under = m3.Manifold.cube((60, 60, 9), True).translate((0, 0, EAR_Z[1] - 4.55))
     tufts = union([shade(*scale_rope(Flat(EAR_Z[1]), mm(arch), 0.0)) for arch in traced.TUFTS]) - under
-    ridge = [shade(*line, RIDGE_WIRE / 2 + .08, 0.10, -.50) for line in ridge_lines()]
-    return union([around, tufts, *ridge, *(shade(*line, 0.39) for line in petal_lines()), *(eye_shade(e) for e in eyes),
-                  *(ear_shade(px) for px in traced.EARS), nostrils().translate((0, 0, -.06))])
+    melted = mm([0, STRAP_FROM])[1]
+    ridge = [shade(line[line[:, 1] > melted], up[line[:, 1] > melted], RIDGE_WIRE / 2 + .04, 0.10, -.50) for line, up in ridge_lines()]
+    ears = [ear_shade(px) for px in traced.EARS]
+    brown = union([around, tufts, *ears, *ridge, *(shade(*line, 0.275) for line in petal_lines()), *(eye_shade(e) for e in eyes)])
+    black = union([*(eye_notch(e) for e in eyes), nostrils().translate((0, 0, -.06))])
+    return brown - black, black
+
+
+PATINA = ('oxidised', 'antiqued', 'satin_yellow')
+
+
+def areas() -> tuple[m3.Manifold, ...]:
+    """The three finishes of PATINA, in that order: all that neither keeps patina nor lies at the back is brushed."""
+    brown, black = patina()
+    return black, brown, m3.Manifold.cube((60, 60, 20), True).translate((0, 0, 10.2)) - union([brown, black])
 
 
 def within(part: m3.Manifold) -> m3.Manifold:
@@ -760,102 +797,10 @@ def build(photo: Path, light: bool = False) -> piece.Piece:
     order = checklist.Order('brooch', '18k', 'yellow', design='met238030', stone='cz')
     return piece.Piece(metal, stones(), order, the_camera(), [final_check.ReadStones('centre', 'cabochon', 2, STONE)],
                        findings=(('pin stem and rivet', pin_stem()),),
-                       plated=(('oxidised', seats.manifold_to_trimesh(patina())),))
+                       plated=tuple((name, seats.manifold_to_trimesh(area)) for name, area in zip(PATINA, areas())))
 
 
-# ---------------------------------------------------------------- pictures
-
-# the agate, for the picture only: the engine has one colour per stone. (outer radius in mm, linear colour), from the photo
-AGATE = ((1.7, (.030, .008, .004)), (2.0, (.040, .011, .005)), (2.25, (.055, .016, .007)), (2.45, (.080, .025, .010)),
-         (2.62, (.12, .042, .016)), (2.77, (.20, .080, .035)), (3.32, (.86, .87, .88)), (3.58, (.16, .060, .018)), (9, (.70, .80, .87)))
-
-
-def banded(stone: export.Stone) -> list[tuple[str, trimesh.Trimesh]]:
-    gem = seats.trimesh_to_manifold(export.gem_mesh(stone))
-    frame = seats.frame_at(np.asarray(stone.position), np.asarray(stone.direction))[:3, :4]
-    out, left = [], gem
-    for name, (radius, colour) in enumerate(AGATE):
-        finish.ENAMEL[f'agate_{name}'] = colour
-        band, left = left.split(m3.Manifold.cylinder(9, radius, radius, 96).translate((0, 0, -2)).transform(frame))
-        out.append((f'enamel_agate_{name}', seats.manifold_to_trimesh(band)))
-    return out
-
-
-PICTURE = (1200, 780, 2800, 2120)                       # the part of the photo that holds the brooch
-
-
-# The finish, for the picture only: satin gold of the photo's warmth, and patina from none to full. (linear colour, roughness)
-BRIGHT, WORN, DEEP = ((1.0, .68, .225), .25), ((.57, .27, .072), .34), ((.055, .026, .011), .55)
-TONES = 16
-PICTURE_FACET = 0.12                                    # mm: no face larger than this carries one tone
-
-
-def tones() -> list[str]:
-    """The shades of patina under the names bench.look draws them by."""
-    names = [f'patina_{k}' for k in range(TONES)]
-    for k, name in enumerate(names):
-        t = k / (TONES - 1)
-        mix = [np.interp(t, (0, .5, 1), c) for c in zip(*((*colour, rough) for colour, rough in (BRIGHT, WORN, DEEP)))]
-        finish.PLATING[name], finish.ROUGH[name] = tuple(mix[:3]), mix[3]
-    return names
-
-
-def worn(metal: trimesh.Trimesh) -> list[tuple[str, trimesh.Trimesh]]:
-    """The casting's faces by how much patina stays on them: much where the skin lies lower than what is round it, none on the
-    tops, and a cloudy film on the open sheets, as on the museum's piece."""
-    v, f = trimesh.remesh.subdivide_to_size(metal.vertices, metal.faces, PICTURE_FACET)
-    fine = trimesh.Trimesh(v, f, process=False)
-    at, step = fine.triangles_center, 0.10
-    lo = at[:, :2].min(0) - 2
-    cell = ((at[:, :2] - lo) / step).astype(int)
-    high = np.full(cell.max(0) + 20, -1.0)
-    np.maximum.at(high, tuple(cell.T), at[:, 2])
-
-    def ground(xy: np.ndarray) -> np.ndarray:
-        return np.where(share(xy) > 1.02, EAR_Z[1], Face().height(xy))
-    middles = lo + step * (np.stack(np.indices(high.shape), -1) + .5)
-    relief = np.clip(grey_closing(high, 3) - ground(middles), 0, .6)     # over the bare head: its own slope counts for nothing
-    of = ((at[:, :2] - lo) / step).T
-    low = map_coordinates(gaussian_filter(relief, 0.45 / step), of, order=1) - np.clip(at[:, 2] - ground(at[:, :2]), -.6, .6)
-    dice, cloud = np.random.default_rng(238030), 0
-    for size, much in ((.8, .5), (.3, .5), (.12, .4)):
-        noise = gaussian_filter(dice.standard_normal(high.shape), size / step)
-        cloud = cloud + much * noise / noise.std()
-    film = map_coordinates(cloud, of, order=1)
-    setting = np.min([np.linalg.norm(at[:, :2] - mm(px), axis=1) for px in traced.EYES], axis=0)
-    old = np.interp(setting, (4.9, 5.5), (.42, 0))       # the setting is the darkest gold of the museum's piece
-    seen = np.clip(fine.face_normals[:, 2] * 4 + 1, 0, 1) * (at[:, 2] > 0.3)
-    t = seen * np.clip(old + 0.12 * film + np.clip(3.0 * (low - .02), -.3 * (old == 0), .8), 0, 1)
-    level = np.round(t * (TONES - 1)).astype(int)
-    return [(name, fine.submesh([np.flatnonzero(level == k)], append=True)) for k, name in enumerate(tones()) if (level == k).any()]
-
-
-def pictures(metal: trimesh.Trimesh, photo: Path, out: Path, views=('front', 'side', 'under'), box=PICTURE,
-             size: int = 1500) -> dict[str, Path]:
-    """The part `box` of the photo from the photo's camera and in its kind of light, then the free views. For looking while
-    building, never for a card reading: the patina's tones and the agate's bands are in no delivered file."""
-    (name, first), *rest = worn(metal)
-    extras = [b for s in stones() for b in banded(s)] + [(name, pin_stem()), *rest]
-
-    def draw(which, room: str) -> dict[str, Path]:
-        return look.render(first, [], the_camera(box), out, name, views=which, size=size, extras=extras, room=room)
-    return draw(('photo',), look.photo_room(photo)) | (draw(views, 'studio') if views else {})
-
-
-def study(out: Path) -> dict:
-    """One feather and one eye, large and alone, on a flat sheet."""
-    sheet = m3.Manifold.cube((30, 18, 1.0)).translate((-9, -9, 0))
-    grown = [part for dx, dy in ((0, 0), (3.1, 0), (1.55, -2.0)) for part in
-             feather(Flat(1.0), np.array([(-1.5, 0), (0, 1.5), (1.5, 0)]) + [dx - 6, dy + 3])]
-    e = Eye.on(traced.EYES[0])
-    home = np.linalg.inv(e.frame)
-    crop = e.place(m3.Manifold.cylinder(12, 8.2, 8.2, 96).translate((0, 0, -3)))
-    alone = ((dome_solid(0) + eye(e)) ^ crop).transform(home[:3, :4]).translate((11, 0, 3.5))
-    metal = seats.manifold_to_trimesh(union([sheet, *grown, alone]))
-    return look.render(metal, [], the_camera(), out, 'yellow', views=('top', 'side'), size=1400)
-
-
-# ---------------------------------------------------------------- run, each heavy stage in a process of its own
+# ---------------------------------------------------------------- run
 
 LEAN = {'MALLOC_ARENA_MAX': '2', 'MALLOC_TRIM_THRESHOLD_': '65536', 'MALLOC_MMAP_THRESHOLD_': '65536'}     # freed memory goes back at once
 
@@ -869,10 +814,9 @@ def signed(photo: Path, out: Path, version: str) -> None:
 
 
 def drawn(photo: Path, out: Path) -> None:
-    metal = trimesh.load(json.loads((out / 'standard/sign_off.json').read_text())['files']['stl'])
-    views = pictures(metal, photo, out / 'views')
     from PIL import Image
-    look.sheet(Image.open(photo).crop(PICTURE), views).save(out / 'sheet.png')
+    views = look.beside_photo(photo, build(photo), out / 'views')[1]
+    look.sheet(Image.open(photo), views).save(out / 'sheet.png')
 
 
 def main(photo: str, out: str, stage: str = 'all') -> int:
@@ -887,10 +831,8 @@ def main(photo: str, out: str, stage: str = 'all') -> int:
         signed(photo, out, stage)
     elif stage == 'drawn':
         drawn(photo, out)
-    elif stage == 'study':
-        study(out / 'study')
     else:
-        raise ValueError(f'no stage {stage!r}: {[*WALLS, "drawn", "study", "all"]}')
+        raise ValueError(f'no stage {stage!r}: {[*WALLS, "drawn", "all"]}')
     print(f'{stage}: {time.time() - start:.0f} s, {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.2f} GB')
     return 0
 
