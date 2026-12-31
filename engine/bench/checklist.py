@@ -68,6 +68,8 @@ class Order:
     joint: str | None = None
     ordered_text: str | None = None   # the words the customer asked for: the piece must declare them and they must read back
     seal: bool = False                # a seal: the face is cut mirrored, so it reads true in the wax
+    wall_mm: float | None = None      # a hollow or thin worn wall, as its builder declares it and draws it
+    hollow: str | None = None         # what the hollow is ('scooped back', 'pin bore'); on a ring wall_mm is enough
 
     def __post_init__(self):
         if self.joint is not None and self.joint not in joint.KINDS:
@@ -162,7 +164,7 @@ def expected(order: Order, reading, grams: float | None = None,
     return final_check.Expected(
         category, order.bodies, order.inner_diameter_mm, order.karat, order.colour, reading, grams,
         cast_in_place=order.before_casting, open_shank=order.open_shank, swivel=order.swivel, bangle=order.bangle,
-        length_mm=order.length_mm, chain_bought_mm=order.chain_bought_mm,
+        length_mm=order.length_mm, chain_bought_mm=order.chain_bought_mm, wall_mm=order.wall_mm, hollow=order.hollow,
         built_length_mm=built_length_mm)         # measured here, never Order.built_length_mm: a script's claim
 
 
@@ -390,6 +392,17 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
     return files, grams, gate
 
 
+def _no_solid(metal: trimesh.Trimesh, order: Order, out_dir: Path, remarks, why: str) -> dict:
+    """The sign-off of a file that is not one closed solid: refused by name, nothing exported."""
+    rep = {'castable': False, 'notes': [], 'findings': [], 'remarks': list(remarks), 'faces': len(metal.faces),
+           'failing': [f'solid: the metal is not one closed solid (a hole, or a surface with no thickness): {why}'],
+           'grams': round(abs(metal.volume) * weight.density(order.karat, order.colour) / 1000, 3),
+           'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(), 'stone_plan': None, 'files': {}, 'machines': {},
+           'camera': 'camera: not reached', 'rules': rules_version()}
+    (out_dir / 'sign_off.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
+    return rep
+
+
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
              assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None,
              camera: Camera | None = None, words: tuple = (), elements=None, parts: tuple = ()) -> dict:
@@ -410,6 +423,10 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     karat = int(order.karat.rstrip('k'))
+    try:                            # first: a surface that is no solid stops the fit and the gate, by no named line
+        seats.trimesh_to_manifold(metal)
+    except ValueError as e:
+        return _no_solid(metal, order, out_dir, remarks, str(e))
     stones = stone_plan.marked(stones, order.stone, order.before_casting)
     plan = stone_plan.plan(metal, stones, order.stone, karat, order.colour, order.before_casting)
     meta = {'design': order.design, 'metal': order.metal, 'cast_bodies': order.bodies}
@@ -442,6 +459,10 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     if order.chain_bought_mm:
         told.append(f'bought chain {order.chain_bought_mm:g} mm (not in the file) + cast part {order.length_mm:g} mm = '
                     f'{order.chain_bought_mm + order.length_mm:g} mm')
+    if order.kind == 'ring':
+        wall = final_check.check_wall(metal, expected(order, None))
+        if order.wall_mm or wall.status == final_check.WARN:
+            told.append(wall.reason)
     if told:
         meta['warnings'] = told
     given = (metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set, assembly)
