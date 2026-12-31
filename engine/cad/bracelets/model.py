@@ -70,6 +70,19 @@ class Hinge:
 
 
 @dataclass
+class Closure:
+    """What keeps a worn piece shut and how it opens (bench.closure measures it)."""
+    name: str
+    moving: tuple  # names of the castings the wearer moves to open
+    motion: object  # joints.Motion: how, 0 shut
+    catch: tuple = ()  # (low, high) of a box round the springy bit of the moving metal
+    give: tuple = ()  # the way the spring lets the catch go
+    spring: tuple = ()  # (length mm, thickness mm, 'hard' | 'cast')
+    pin: tuple = ()  # (bought pin's name, the way it is drawn out), in place of a spring
+    filed: float = 0.0  # mm the bench takes off the catch as cast before it is shut
+
+
+@dataclass
 class Piece:
     """A built bracelet, in its closed (worn) position.
     parts: (name, Manifold) the cast metal, each entry ONE closed body; the STL is their disjoint union.
@@ -92,6 +105,7 @@ class Piece:
     # The worn length is the line through these points (bench.checklist.joint_length).
     joints: list = field(default_factory=list)
     hinges: list = field(default_factory=list)  # bench.hinge.Hinge: a hinged piece declares how it opens
+    closures: list = field(default_factory=list)  # Closure: what keeps it shut
 
     def solid(self, name: str):
         for n, m in (*self.parts, *self.hardware):

@@ -106,6 +106,7 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
                  'hinges': [{'motion': asdict(h.motion), 'moves': h.moves, 'removed': h.removed,
                              'pressed': [n for n, _ in h.pressed], 'mouth_at': h.mouth_at, 'mouth_mm': h.mouth_mm}
                             for h in linked.hinges],
+                 'closures': [asdict(replace(c, motion=None)) | {'motion': asdict(c.motion)} for c in linked.closures],
                  'parts': [n for n, _ in linked.parts], 'hardware': [n for n, _ in linked.hardware],
                  'bought': linked.bought, 'notes': linked.notes, 'heads': sorted(linked.heads)}}
     (out / 'piece.json').write_text(json.dumps(facts, default=_plain), encoding='utf-8')
@@ -138,13 +139,27 @@ def _words(rows: list) -> tuple:
     return tuple(out)
 
 
-def _hinge(row: dict, pressed: list) -> model.Hinge:
-    """A declared hinge from plain numbers; what bench.hinge turns is checked there."""
-    m = row['motion']
+def _motion(m: dict, row: dict) -> J.Motion:
     motion = J.Motion(str(m['kind']), tuple(map(float, m['axis'])), float(m['lo']), float(m['hi']), tuple(map(float, m['origin'])))
     if not (len(motion.axis) == 3 == len(motion.origin) and np.isfinite([*motion.axis, *motion.origin, motion.hi]).all()
             and any(motion.axis)):
-        raise ValueError(f'a hinge is not an axis, a place and an opening: {str(row)[:120]}')
+        raise ValueError(f'a motion is not an axis, a place and an opening: {str(row)[:120]}')
+    return motion
+
+
+def _closure(row: dict) -> model.Closure:
+    """A declared closure from plain numbers; what bench.closure measures is checked there."""
+    numbers = lambda v: tuple(map(float, v))  # noqa: E731
+    catch, spring, pin = row['catch'], row['spring'], row['pin']
+    return model.Closure(str(row['name'])[:80], tuple(map(str, row['moving'])), _motion(row['motion'], row),
+                         tuple(map(numbers, catch)), numbers(row['give']),
+                         (float(spring[0]), float(spring[1]), str(spring[2])) if spring else (),
+                         (str(pin[0]), numbers(pin[1])) if pin else (), float(row['filed']))
+
+
+def _hinge(row: dict, pressed: list) -> model.Hinge:
+    """A declared hinge from plain numbers; what bench.hinge turns is checked there."""
+    motion = _motion(row['motion'], row)
     at, wide = row['mouth_at'], row['mouth_mm']
     return model.Hinge(motion, tuple(map(str, row['moves'])), tuple(map(str, row['removed'])),
                        tuple(zip(map(str, row['pressed']), pressed)), None if at is None else tuple(map(float, at)),
@@ -176,9 +191,10 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
             linked |= {'bought': [{str(k)[:80]: v if isinstance(v, (int, float)) else str(v)[:500] for k, v in row.items()}
                                   for row in linked['bought']],
                        'notes': [str(n)[:500] for n in linked['notes']], 'heads': {str(h)[:80] for h in linked['heads']}}
+            closures = [_closure(row) for row in linked.pop('closures', [])]
             linked = model.Piece(**linked | {'links': [tuple(x) for x in linked['links']],
                                              'joints': [(str(a), str(b), tuple(map(float, c))) for a, b, c in linked['joints']],
-                                             'hinges': hinges},
+                                             'hinges': hinges, 'closures': closures},
                                  **{g: [(n, seats.trimesh_to_manifold(m)) for n, m in b] for g, b in bodies.items()})
     metal.metadata['seats'] = seats.seats_from_data(facts['seats'])      # a list, empty when the build cut none
     known = {f.name for f in fields(export.Stone)}
