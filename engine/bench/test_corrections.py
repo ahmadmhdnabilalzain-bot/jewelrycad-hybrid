@@ -16,7 +16,8 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import final_check
 
-from bench import break_through, camera, corrections, judging, reading, versions
+from bench import break_through, camera, corrections, judging, look, reading, versions
+from bench.test_chain_mend import chain
 from bench.checklist import Order
 from bench.piece import Piece
 from jeweller import judge, likeness
@@ -353,6 +354,124 @@ def test_an_opening_is_listed_with_its_place_and_kind():
     refused(CLASP | {'openings': [{'at': [120, 120], 'change': 'widens'}]}, 'openings')
     refused(CLASP | {'openings': 'all'}, 'openings')
     assert read(CLASP | {'openings': [{'at': [120, 120], 'change': 'opens'}]})[0].openings == ((120, 120, 'opens'),)
+
+
+# ---- links that run into each other (bench.chain_mend) ----
+
+CHAIN = {'kind': 'cable', 'links': 4, 'wire_mm': 1.5, 'length_mm': 7.4, 'width_mm': 4.5, 'pitch_mm': 6.07}
+
+
+def chain_metal(length: float, **more) -> trimesh.Trimesh:
+    mesh = chain(links=4, length=length, **more)
+    mesh.apply_translation(-mesh.bounds.mean(0))
+    return mesh
+
+
+def chain_piece(length: float = 7.9, *drills, **more) -> Piece:
+    metal = chain_metal(length, **more)
+    return Piece(metal, [], Order('pendant', design='chain'), CAM, [])
+
+
+def pictured(*gaps) -> Image.Image:
+    """The customer's picture: the chain with 7.4 mm links, standing in each other. gaps: (x, y, mm) see-throughs added."""
+    seen = look.silhouette(CAM, chain_metal(7.4), width=600)
+    im = Image.new('RGB', (600, 600), GROUND)
+    im.paste(GOLD, mask=Image.fromarray((seen * 255).astype(np.uint8)))
+    d = ImageDraw.Draw(im)
+    for x, y, mm in gaps:
+        u, v, r = 300 + x * PX, 300 - y * PX, mm / 2 * PX
+        d.ellipse([u - r, v - r, u + r, v + r], fill=GROUND)
+    return im
+
+
+def chain_row(agreed: float | None = 7.9, box=(20, 200, 580, 400), **more) -> tuple:
+    row = CLASP | {'part': 'link', 'element': 'clasp', 'shows': 'links that run into each other', 'asked': True,
+                   'question': 'May we?', 'box': list(box), 'chain': CHAIN} | more
+    return tuple(replace(c, agreed_mm=agreed) for c in read(row))
+
+
+def chain_problems(piece, picture, rows) -> list:
+    return break_through.check(piece, picture, corrections=rows)['problems']
+
+
+def test_a_chain_row_is_only_for_a_chain_that_cannot_be_made():
+    (c,) = chain_row(None)
+    assert c.asked and not c.excuses and '0.5 mm longer' in c.question and 'looks the same' in c.question, c.question
+    refused(CLASP | {'part': 'link', 'asked': True, 'question': 'May we?', 'chain': CHAIN | {'length_mm': 7.9}}, 'already')
+    refused(CLASP | {'part': 'link', 'chain': CHAIN}, 'asked')
+    refused(CLASP | {'asked': True, 'question': 'May we?', 'chain': CHAIN}, 'link')
+
+
+def test_an_agreed_chain_is_not_held_to_the_pictures_openings_and_only_an_agreed_one():
+    picture = pictured()
+    unmended = chain_problems(chain_piece(), picture, ())
+    assert unmended, 'the fixture must differ from its picture in what shows through'
+    assert chain_problems(chain_piece(), picture, chain_row(None)) == unmended, 'no yes, nothing left out'
+    assert chain_problems(chain_piece(), picture, chain_row()) == [], chain_problems(chain_piece(), picture, chain_row())
+    wrong = chain_problems(chain_piece(wire=1.2), picture, chain_row())
+    assert any('wire' in p for p in wrong), wrong
+
+
+def framed(x: float, y: float, window: float) -> Image.Image:
+    """The picture with a gold eye round a see-through of `window` mm at (x, y), which the build has not got."""
+    im = pictured()
+    d = ImageDraw.Draw(im)
+    for mm, colour in ((window + 2.0, GOLD), (window, GROUND)):
+        u, v, r = 300 + x * PX, 300 - y * PX, mm / 2 * PX
+        d.ellipse([u - r, v - r, u + r, v + r], fill=colour)
+    return im
+
+
+def test_only_a_link_sized_see_through_between_the_links_is_left_out():
+    lost = 'the photo sees through here'
+    wider = chain_problems(chain_piece(), framed(3.03, 0, 5.2), chain_row())        # wider than a link's own opening
+    assert any('(360, 300) px' in p for p in wider), wider
+    beside = chain_problems(chain_piece(), framed(0, -6.5, 3.0), chain_row(box=(20, 200, 580, 500)))
+    assert any(lost in p and '(300, 430) px' in p for p in beside), beside        # in the box, no link there
+    aside = chain_problems(chain_piece(), pictured(), chain_row(box=(20, 200, 200, 400)))
+    assert aside, 'openings outside the box were left out'
+
+
+def test_a_charm_left_out_and_a_gap_closed_up_beside_an_agreed_chain_are_still_refused():
+    """The lead's planted cases 7 and 8: the links are right and agreed, something else in the picture is not. Both pass
+    the standing outline floor at these sizes, so an agreed chain's box holds nothing a wire thick that differs."""
+    charm = pictured()
+    ImageDraw.Draw(charm).ellipse([260, 355, 340, 435], fill=GOLD)                       # 4 mm, hangs under the chain
+    said = chain_problems(chain_piece(), charm, chain_row())
+    assert any('the photo has metal' in p for p in said), ('a missing charm passed', said)
+    parted = pictured()
+    ImageDraw.Draw(parted).rectangle([284, 200, 316, 400], fill=GROUND)                  # the chain 1.6 mm apart
+    said = chain_problems(chain_piece(), parted, chain_row())
+    assert any('the build has metal' in p for p in said), ('a gap closed up passed', said)
+
+
+def test_the_customer_is_told_the_change_and_that_the_look_stays():
+    (asked,) = corrections.for_customer(chain_row(None))
+    assert '0.5 mm longer' in asked and 'Unless you say otherwise' not in asked, asked
+    (agreed,) = corrections.for_customer(chain_row())
+    assert 'You agreed' in agreed and '0.5 mm longer' in agreed and 'looks the same' in agreed, agreed
+    assert 'AGREED BY THE CUSTOMER' in corrections.for_judge(chain_row(), (600, 600))
+
+
+def test_the_yes_comes_from_the_order_and_a_hand_over_without_it_is_sent_back_to_ask():
+    rows = read(CLASP | {'part': 'link', 'asked': True, 'question': 'May we?', 'chain': CHAIN})
+    assert rows[0].agreed_mm is None
+    (yes,) = corrections.agreed(rows, {'agreed': [{'element': 'clasp', 'length_mm': 7.9}]})
+    assert yes.agreed_mm == 7.9 and corrections.unagreed((yes,)) == []
+    for order in ({}, {'agreed': [{'element': 'other', 'length_mm': 7.9}]}):
+        said = corrections.unagreed(corrections.agreed(rows, order))
+        assert len(said) == 1 and '`stop`' in said[0] and '0.5 mm longer' in said[0], (order, said)
+    assert corrections.links_wrong((yes,), chain_metal(7.9)) == []
+    assert any('wire' in w for w in corrections.links_wrong((yes,), chain_metal(7.9, wire=1.2)))
+    assert corrections.links_wrong(rows, chain_metal(7.4)) == [], 'not agreed is unagreed()\'s to say'
+    import test_jeweller as at
+    with tempfile.TemporaryDirectory() as d:
+        j, _ = at.job(Path(d), [])
+        (j.bench / 'build.py').write_text('raise SystemExit("never run: the question comes first")')
+        row = CLASP | {'part': 'link', 'asked': True, 'question': 'May we?', 'chain': CHAIN, 'box': [1, 1, 60, 60]}
+        (j.bench / 'reading.yaml').write_text(json.dumps(given(row)))
+        rep = j.shop.handover('as is')
+        assert not rep['accepted'] and any('0.5 mm longer' in r for r in rep['reasons']), rep['reasons']
 
 
 # ---- the spec sheet ----

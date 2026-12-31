@@ -1,38 +1,39 @@
 # The decisions for Turkish and Ottoman-revival work, photo to castable file; rows in knowledge/decisions/.
+# `only`: the place is printed on the read-first page only of a piece it covers; else its rows are named by key.
 kind: turkish
 for: [style.ottoman]
 asked: 'turkish|ottoman|telkari|hasir|hasır|burma|ajda|adana|kelep|sarnel|bilezik|trabzon|tu[gğ]ra'
 places:
 - {decision: ayar and fineness, axes: [karat], rows: [tr_fineness, gulf_gold_colour], state: weak}
-- {decision: which bangle, axes: [name], rows: [tr_bangle_types], state: weak}
-- {decision: burma, axes: [twist], rows: [tr_burma_build], state: weak}
-- {decision: hasir weave, axes: [casting], rows: [tr_hasir_build], state: weak}
-- {decision: hinged kelepce, axes: [wrist], rows: [tr_kelepce, brc_hinged_bangle], state: weak}
+- {decision: which bangle, axes: [name], rows: [tr_bangle_types], state: weak, only: [bracelet]}
+- {decision: burma, axes: [twist], rows: [tr_burma_build], state: weak, only: [bracelet]}
+- {decision: hasir weave, axes: [casting], rows: [tr_hasir_build], state: weak, only: [bracelet, necklace]}
+- {decision: hinged kelepce, axes: [wrist], rows: [tr_kelepce, brc_hinged_bangle], state: weak, only: [bracelet]}
 - {decision: telkari, axes: [wire, casting], rows: [tr_telkari_make], state: weak}
 - {decision: stones of Ottoman work, axes: [cut], rows: [tr_ottoman_stones], state: closed}
 - {decision: rose cuts, axes: [seat], rows: [tr_rose_cut], state: weak}
 - {decision: silver over gold, axes: [metals], rows: [tr_silver_top], state: weak}
 - {decision: tughra, axes: [text], rows: [tr_tughra], state: weak}
 - {decision: bridal gold, axes: [grams], rows: [tr_bridal_gold], state: weak}
-- {decision: burma strand and opening, axes: [section, hinge], rows: [tr_burma_strand], state: weak}
+- {decision: burma strand and opening, axes: [section, hinge], rows: [tr_burma_strand], state: weak, only: [bracelet]}
 - {decision: finish, axes: [polish, oxide], rows: [tr_ottoman_finish], state: weak}
-- {decision: telkari bail, axes: [where], rows: [tr_telkari_bail], state: weak}
-- {decision: earring form, axes: [top and drops], rows: [tr_ottoman_earring], state: weak}
+- {decision: telkari bail, axes: [where], rows: [tr_telkari_bail], state: weak, only: [pendant, necklace, bail]}
+- {decision: earring form, axes: [top and drops], rows: [tr_ottoman_earring], state: weak, only: [earring]}
 - {decision: enamel cell, axes: [depth], rows: [cufflink_enamel_cells], state: weak}
-- {decision: burma twist direction, axes: [pitch, pair], rows: [tr_burma_twist], state: weak}
-- {decision: kelepce width and wall, axes: [mm], rows: [tr_kelepce_size], state: weak}
-- {decision: jump ring size, axes: [shared row], rows: [bail_and_jump_ring], state: weak}
-- {decision: hinge pin size, axes: [shared row], rows: [hinge_wall_and_pin], state: weak}
-- {decision: hollow wide cuff, axes: [shared row], rows: [bangle_hollow_build], state: weak}
+- {decision: burma twist direction, axes: [pitch, pair], rows: [tr_burma_twist], state: weak, only: [bracelet]}
+- {decision: kelepce width and wall, axes: [mm], rows: [tr_kelepce_size], state: weak, only: [bracelet]}
+- {decision: jump ring size, axes: [shared row], rows: [bail_and_jump_ring], state: weak, only: [pendant, necklace, earring, bail]}
+- {decision: hinge pin size, axes: [shared row], rows: [hinge_wall_and_pin], state: weak, only: [bracelet, pendant.locket]}
+- {decision: hollow wide cuff, axes: [shared row], rows: [bangle_hollow_build], state: weak, only: [bracelet]}
 - {decision: hand filigree gauges, axes: [shared row], rows: [filigree_wire_gauges], state: weak}
-- {decision: pearl drop, axes: [shared row], rows: [ear_pearl_drop], state: weak}
-- {decision: drops that swing, axes: [shared row], rows: [earring_drops_free], state: weak}
-- {decision: engraved tughra depth, axes: [shared row], rows: [signet_engraving_depth], state: weak}
-- {decision: man's signet with tughra, axes: [shared row], rows: [signet_head_size], state: weak}
-- {decision: safety catch on a heavy bracelet, axes: [shared row], rows: [clasp_safety], state: weak}
+- {decision: pearl drop, axes: [shared row], rows: [ear_pearl_drop], state: weak, only: [earring]}
+- {decision: drops that swing, axes: [shared row], rows: [earring_drops_free], state: weak, only: [earring]}
+- {decision: engraved tughra depth, axes: [shared row], rows: [signet_engraving_depth], state: weak, only: [ring, head.signet_table, motif.lettering]}
+- {decision: man's signet with tughra, axes: [shared row], rows: [signet_head_size], state: weak, only: [ring]}
+- {decision: safety catch on a heavy bracelet, axes: [shared row], rows: [clasp_safety], state: weak, only: [bracelet, necklace, brooch, anklet]}
 - {decision: repousse and hammered ground, axes: [style], rows: [repousse_surface_in_cad], state: weak}
 - {decision: tr coins, axes: [detail], rows: [tr_coins], state: weak}
-- {decision: tr bridal belt, axes: [detail], rows: [tr_bridal_belt], state: weak}
-- {decision: tr hasir ends, axes: [detail], rows: [tr_hasir_ends], state: weak}
+- {decision: tr bridal belt, axes: [detail], rows: [tr_bridal_belt], state: weak, only: [bracelet, necklace]}
+- {decision: tr hasir ends, axes: [detail], rows: [tr_hasir_ends], state: weak, only: [bracelet, necklace]}
 - {decision: spread ottoman families, axes: [detail], rows: [spread_ottoman_families], state: weak}
-- {decision: turkish bangle weight, axes: [detail], rows: [turkish_bangle_weight], state: weak}
+- {decision: turkish bangle weight, axes: [detail], rows: [turkish_bangle_weight], state: weak, only: [bracelet]}
