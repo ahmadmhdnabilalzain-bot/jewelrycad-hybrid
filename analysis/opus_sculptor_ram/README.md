@@ -1,6 +1,6 @@
 # Ram's-head amulet, Met 547771 (1989.281.98), public domain: the form in clay
 
-State: form stands, fine detail laid anew as height maps (`detail.py`), solid and hollow finished and checked (`metal.py`); both pass the casting check on their sprues (`metal.fed`); both signed off by the engine through `agent/pieces/met547771/build.py`; waiting for fresh judges.
+State: form stands, fine detail laid anew as height maps (`detail.py`), solid and hollow finished and checked (`metal.py`); both pass the casting check on their sprues (`metal.fed`); both signed off by the engine through `agent/pieces/met547771/build.py`; the judges' round on brow, eyes, cobra, ribs and ears is in, waiting for fresh judges.
 Sheets, photo beside clay in all four views and before/after: `analysis/night/ram/`.
 Size recorded: H 42, W 36, D 20 mm, 65 g. Clay across the ears: 36.05. Only W sets the scale; H and D depend on how the museum held the piece.
 
@@ -11,12 +11,12 @@ Size recorded: H 42, W 36, D 20 mm, 65 g. Clay across the ears: 36.05. Only W se
 ## Outline miss, mm (photo to clay and back, openings included, places touched by the stand and one named shadow left out)
 | view | median | 90 % under | worst |
 |---|---|---|---|
-| front | 0.08 | 0.33 | 2.70 |
-| left profile | 0.05 | 0.15 | 0.84 |
-| right profile | 0.09 | 0.27 | 0.55 |
-| three-quarter | 0.10 | 0.28 | 3.46 |
+| front | 0.08 | 0.34 | 2.67 |
+| left profile | 0.05 | 0.14 | 0.84 |
+| right profile | 0.08 | 0.26 | 0.55 |
+| three-quarter | 0.10 | 0.29 | 3.46 |
 
-Before this round: .08/.33/2.73, .05/.15/.84, .09/.27/.55, .10/.28/3.50. The 3.46 is a pinhole between horn and ear that the photo shows too, but the traced outline does not.
+Before this round (0f8ef7fc): .08/.33/2.68, .05/.14/.84, .09/.26/.55, .10/.28/3.46. The 3.46 is a pinhole between horn and ear that the photo shows too, but the traced outline does not.
 
 The cameras now come from 32 marks alone; no outline took part. (Before, they were settled on the clay's own outline, which made the
 right profile look better, 0.08, than it was.) The clay itself was shaped to these photos, so the table shows fit, not proof.
@@ -58,6 +58,6 @@ The museum's wire (round the head) and pin (under it) are left out. The wire hid
     ../../.venv/bin/python look.py PHOTOS out.jpg .15   # quick look about 40 s; .1 for the pictures, about 75 s
     PYTHONPATH=. ../../.venv/bin/python -c "import form, numpy; numpy.save('FORM.npy', form.build(.1).f)"      # the form's field, 3 min
     PYTHONPATH=. ../../.venv/bin/python detail.py FORM.npy DETAIL.npy            # ribs, rungs, hair on a .045 grid, 2 min, 11 GB of memory
-    PYTHONPATH=../../engine:. ../../.venv/bin/python -P metal.py OUT FORM.npy DETAIL.npy      # solid and hollow STL, casting checks, 10 min, bare and on their sprues
+    PYTHONPATH=../../engine:. ../../.venv/bin/python -P metal.py OUT FORM.npy DETAIL.npy      # solid and hollow STL, casting checks, 20 min, 11 GB, bare and on their sprues
     PYTHONPATH=../../engine:. ../../.venv/bin/python checks/inside.py OUT ../night/ram      # hollow_inside.jpg, feeding.jpg
     ../../.venv/bin/python checks/judge_lines.py PHOTOS  # the judge's lines, photo against clay; also checks/size.py, checks/held_out.py PHOTOS
