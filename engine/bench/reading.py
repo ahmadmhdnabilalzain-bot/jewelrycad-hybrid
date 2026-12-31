@@ -18,6 +18,8 @@ Three questions decide most wrong first builds; answer them for every element, f
 what is left open):
     made_of  stone | grain (a metal bead or line that only looks set) | wire | leaf | sheet | solid
     relief   how high it stands against its own width: 0 flat, 0.5 a dome, 1 as high as it is wide
+    widened  yes: openings the photo shows narrower than casting keeps open (0.4 mm) are built at 0.4 mm, and the customer
+             is told; left out, such an opening is refused
     lies     what it lies over or under, and what grows out of what ('over the band', 'under nothing')
 """
 from __future__ import annotations
@@ -39,7 +41,7 @@ MOST = {'elements': 30, 'questions': 30}      # in one reading: the brief has on
 REQUIRED = ('kind', 'worn', 'metal', 'size', 'elements')
 OPTIONAL = ('questions', 'words', 'writing')   # words: what the piece is, when its kind is outside the vocabulary
 ELEMENT_REQUIRED = ('name', 'count', 'technique', 'role')
-ELEMENT_OPTIONAL = ('words', 'stones', 'made_of', 'relief', 'lies')
+ELEMENT_OPTIONAL = ('words', 'stones', 'made_of', 'relief', 'lies', 'widened')
 WRITING = ('yes', 'no', 'cannot tell')     # left out: cannot tell
 MADE_OF = ('stone', 'grain', 'wire', 'leaf', 'sheet', 'solid')
 
@@ -59,6 +61,7 @@ class Element:
     made_of: str = ''
     relief: float | None = None
     lies: str = ''
+    widened: bool = False         # its openings under the casting floor are built at the floor
 
     @property
     def unanswered(self) -> tuple[str, ...]:
@@ -140,6 +143,10 @@ def _answers(f: dict, where: str) -> dict:
         if type(f['relief']) not in (int, float) or not 0 <= f['relief'] <= 10:
             raise ReadingError(f'{where}: relief must be a number from 0 (flat) up, height over width, not {f["relief"]!r}')
         found['relief'] = float(f['relief'])
+    if 'widened' in f:
+        if not isinstance(f['widened'], bool):
+            raise ReadingError(f'{where}: widened must be yes or no, not {f["widened"]!r}')
+        found['widened'] = f['widened']
     if 'lies' in f:
         found['lies'] = _scalar(f['lies'], where, 'lies')
     return found

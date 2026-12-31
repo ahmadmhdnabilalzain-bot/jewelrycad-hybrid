@@ -52,6 +52,10 @@ p = pearls.drilled_pearl(8.0, at=(0, 0, 0))     # half-drilled pearl: casting +=
 
 A clip back and a gimmel turn on a pin of drawn wire in a drilled hole, never on a cast gap.
 
+Every bought part keeps out of the gold, and the sign-off measures it by solids (`finish.bought_problems`): a chain or
+jump ring needs an open eye to pass through, a post a hole or a flat face to stand on, a pearl its cup and peg with room for
+the adhesive (`pearls.cup`, `p.seat()`). Never make a pearl fit by `pearl - gold`: its skin on the gold is refused too.
+
 The toggle, fibula, gimmel, buckle ring, brooch pin and collar are not compared with a real piece: say so on the sheet.
 
 Put every clasp's `notes` on the sheet: how the hook is made hard, and a magnet's warnings.

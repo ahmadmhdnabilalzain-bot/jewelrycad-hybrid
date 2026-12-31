@@ -33,6 +33,7 @@ EVEN_MM = 0.06              # longest side of the outline that is lofted into th
 SOFT_MM = 0.3               # radius that turns the section's facets into small arcs
 PRONG_MM, BEAD_MM = 0.45, 0.25    # casting floors (CHECKLIST, Metal): a thinner riser does not fill
 SEEN_MM3 = 1e-4             # as stone_plan._closed_over
+LINKED_MM = 0.001            # a bracelet's many claw ends are thinned to this, or the file passes the face cap
 ELSEWHERE_MM3 = 0.05        # boolean noise and dropped crumbs, not a change anyone sees
 
 
@@ -150,7 +151,7 @@ def check_as_set(as_set: trimesh.Trimesh, metal: trimesh.Trimesh, stones) -> Non
         raise ClawError(f'as_set differs from the cast metal by {outside.volume():.2f} mm3 away from the stones')
 
 
-def open_claws(metal: trimesh.Trimesh, stones) -> tuple[trimesh.Trimesh, list[dict]]:
+def open_claws(metal: trimesh.Trimesh, stones, fine: float = 0.0) -> tuple[trimesh.Trimesh, list[dict]]:
     """(the metal as cast, one report row per claw raised). Stones with nothing over them change nothing, and nothing
     else does: only what stands in an opened stone's drop path is taken off."""
     man = seats.trimesh_to_manifold(metal)
@@ -161,7 +162,7 @@ def open_claws(metal: trimesh.Trimesh, stones) -> tuple[trimesh.Trimesh, list[di
         path = m3d.CrossSection([_outline(stone).tolist()]).offset(FIT_MM, m3d.JoinType.Round, 2.0, 96)
         claws = _claws_of(man.transform(_inverse(place)), stone, path)
         for riser, reach in claws:
-            raised.append(riser.transform(place))
+            raised.append((riser.simplify(fine) if fine else riser).transform(place))
             report.append({'stone': i, 'tip_mm': round(riser.bounding_box()[5], 3), 'reach_in_mm': round(reach, 3)})
         if claws:
             drops.append(_prism(path, 0.0, 2 * d).transform(place))
@@ -191,7 +192,7 @@ def open_piece(piece):
         lo, hi = np.array(body.bounding_box()).reshape(2, 3)
         near = [s for s in stones if np.all(np.asarray(s.position) > lo - max(s.dims))
                 and np.all(np.asarray(s.position) < hi + max(s.dims))]
-        cast, report = open_claws(seats.manifold_to_trimesh(body), near)
+        cast, report = open_claws(seats.manifold_to_trimesh(body), near, LINKED_MM)
         changed |= bool(report)
         parts.append((name, seats.trimesh_to_manifold(cast) if report else body))
     if not changed:
