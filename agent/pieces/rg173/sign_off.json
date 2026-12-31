@@ -16,6 +16,7 @@
   "RISKY: 2 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.45 mm: the designer gauges allow it, the factory may refuse it",
   "RISKY: 2 blades, thinnest first: 0.45 mm at [-0.1, -0.53, 9.9], 0.49 mm at [-1.15, 2.01, 9.05]",
   "narrow gap: 0.4 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.12 mm: it may fill in the casting",
+  "no face was declared plain (Order.plain_arc_deg): ripple not measured",
   "standard: BELOW  beads_per_cm2 3.93 (designers 15.63 reserved-07 to 23.05 reserved-11): beads and claw tips per cm2 of metal surface. Do: set the beads closer, in full rows (no photo was compared)",
   "standard: ABOVE  back_polish_um 2.92 (designers 0 GLBR-0013.stl to 1.9 reserved-08): the same on the hidden side (inside a ring, the plainer face of a flat piece), um. Do: finish the inside and the back like the front"
  ],
@@ -634,7 +635,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "24810b9906b3",
+ "rules": "86542f95e9fe",
  "weight": {
   "cast_g": 1.242,
   "stones_g": 0.016,
@@ -668,6 +669,7 @@
    "RISKY: 2 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.45 mm: the designer gauges allow it, the factory may refuse it",
    "RISKY: 2 blades, thinnest first: 0.45 mm at [-0.11, -0.52, 9.88], 0.45 mm at [-1.47, 2.45, 9.17]",
    "narrow gap: 0.3 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.14 mm: it may fill in the casting",
+   "no face was declared plain (Order.plain_arc_deg): ripple not measured",
    "standard: BELOW  beads_per_cm2 4 (designers 15.63 reserved-07 to 23.05 reserved-11): beads and claw tips per cm2 of metal surface. Do: set the beads closer, in full rows (no photo was compared)",
    "standard: ABOVE  back_polish_um 3.03 (designers 0 GLBR-0013.stl to 1.9 reserved-08): the same on the hidden side (inside a ring, the plainer face of a flat piece), um. Do: finish the inside and the back like the front"
   ],
@@ -1296,7 +1298,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "24810b9906b3",
+  "rules": "86542f95e9fe",
   "weight": {
    "cast_g": 1.166,
    "stones_g": 0.016,
@@ -1376,8 +1378,8 @@
  "stamp": {
   "round": 21,
   "first_signed": "2026-12-30T18:40:19+00:00",
-  "signed": "2026-12-31T12:51:20+00:00",
-  "minutes": 1091.0,
-  "sign_minutes": 4.1
+  "signed": "2026-12-31T13:24:45+00:00",
+  "minutes": 1124.4,
+  "sign_minutes": 5.1
  }
 }
