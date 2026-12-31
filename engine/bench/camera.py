@@ -233,10 +233,14 @@ class _Clicks:
         loops = [cam.project(q)[0] for q in _band_loops(p, r_in)]
         out = [_to_line(self.inner, loops[NEAR_RIM])]
         if len(self.outer):
-            from scipy.spatial import ConvexHull
+            from scipy.spatial import ConvexHull, QhullError
             q = np.concatenate(loops)
-            hull = ConvexHull(q).vertices
-            out.append(_to_line(self.outer, q[np.append(hull, hull[0])]))
+            try:
+                hull = ConvexHull(q).vertices
+                q = q[np.append(hull, hull[0])]
+            except QhullError:      # a step of _polish that shrinks the band to a dot or a line has no outline to walk
+                pass                # round: the clicks miss what is left of it, and the step is not taken
+            out.append(_to_line(self.outer, q))
         return np.concatenate(out) / self.px_per_mm
 
 

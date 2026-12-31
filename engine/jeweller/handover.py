@@ -4,7 +4,9 @@
     2. order     metal, size and kind are the customer's, whatever the script says
     3. standard  bench.versions on files written here, outside the agent's reach, with their checks and weight
     4. pictures  drawn here from those files' geometry
-    5. judge     a jeweller who did not build it and sees only the photo, the pictures and the measurements
+    5. judge     a jeweller who did not build it and sees only the photo, the pictures and the measurements. What the
+                 judges name stays open (bench.judging): a closing judge answers each remark by itself on a changed build,
+                 and only then do fresh judges see the whole piece again
     6. lighter   build(photo, light=True), the same way: the same order, stones and camera, signed off with its own files.
                  An accepted standard is kept: a next try that changes only the lighter version is not judged again
 
@@ -33,7 +35,7 @@ from PIL import Image
 
 import seats
 import text_shape
-from bench import checklist, follow, in_solid, look, reading, side_by_side, sizes, trace, versions, words
+from bench import checklist, follow, in_solid, judging, look, reading, side_by_side, sizes, trace, versions, words
 from bench.camera import Camera
 from bench.pin_catch import PinBack
 from bench.piece import Piece, own_lighter
@@ -216,6 +218,8 @@ def _open(key: str) -> str:
 
 
 KEPT = 'standard.json'                 # in the folder of a try: the accepted standard version, before the lighter one
+LEDGER = 'remarks.json'                # beside the tries, outside the agent's reach: judging's block, each remark's rounds in it
+ANOTHER_WAY, HELD = 2, 4               # times one remark comes back STILL THERE
 
 
 @dataclass
@@ -232,6 +236,8 @@ class Handover:
     _light: tuple | None = None                   # the lighter version's (report, why not), signed beside the judge
     wishes: list = field(default_factory=list)    # what the customer asked to be changed, in their words
     records: object = dict                        # callable() -> what the job knows and the try's record keeps
+    closer: object = None                         # callable(sheet, remark, measure) -> "GONE ..", see judge.close
+    answered: list = field(default_factory=list)  # the builder's answers to the open remarks, this try
 
     @contextlib.contextmanager
     def _timed(self, stage: str):
@@ -250,9 +256,9 @@ class Handover:
             self.seconds[stage] = round(time.monotonic() - start, 1)
             print(f'hand_over {self.tries}: {stage} {self.seconds[stage]} s', file=sys.stderr, flush=True)
 
-    def __call__(self, notes: str, changes: list = ()) -> dict:
+    def __call__(self, notes: str, changes: list = (), remarks: list = ()) -> dict:
         self.tries += 1
-        self.seconds, self._own, self._light = {}, None, None
+        self.seconds, self._own, self._light, self.answered = {}, None, None, list(remarks)
         while (out := self.out / f'try_{self.tries}').exists():   # a run that stopped inside its hand-over left one
             self.tries += 1
         out.mkdir(parents=True)
@@ -323,6 +329,7 @@ class Handover:
         wrong += locket_failures((out / 'reading.yaml').read_text(encoding='utf-8'), piece)
         if wrong:
             return no(*wrong)
+        built = digest                                                                 # the piece alone, for the remarks
         try:
             self._unproven = [*likeness.measured_with(self.photo, piece), *likeness.camera_open(self.photo, piece),
                               *likeness.unproven_angles(self.photo, piece)]
@@ -335,7 +342,7 @@ class Handover:
             rep, more = before['report'], before['more']
         else:
             try:
-                rep, more = self._standard(piece, seen, out)
+                rep, more = self._standard(piece, seen, out, built)
             except Refused as e:
                 return no(*e.reasons, **e.more)
             (out / KEPT).write_text(json.dumps({'digest': digest, 'report': rep, 'more': more}, default=str), encoding='utf-8')
@@ -353,7 +360,7 @@ class Handover:
         except (ValueError, yaml.YAMLError) as e:
             return [str(e)]
 
-    def _standard(self, piece: Piece, seen: reading.Reading, out: Path) -> tuple[dict, dict]:
+    def _standard(self, piece: Piece, seen: reading.Reading, out: Path, digest: str) -> tuple[dict, dict]:
         """(sign-off, what the report shows) of a standard version that is castable and the same piece."""
         try:
             with self._timed('likeness'):
@@ -394,6 +401,10 @@ class Handover:
             raise Refused(*(_open(k) for k in still), **more)
         for key, before in flagged.items():                  # settled by another line, or by why this one bears
             answers[key] = self.workshop.said(key)
+        ledger = self.out / LEDGER
+        if ledger.is_file():                                 # an open remark is closed first, only by a closing judge
+            with self._timed('close'):
+                self._close(ledger, digest, pictures, out, more)
         # the judge only waits for its answer: the lighter version is signed off meanwhile, where there is memory for
         # it (else afterwards), and dropped with the block when the judge refuses
         with side_by_side.start(lambda: self._lighter(piece, seen, rep, out), 'the lighter version',
@@ -408,10 +419,16 @@ class Handover:
                 if named['search'] in doubted:
                     misses.note(self.workshop.folder.parent, named['question'], 'strong', piece_kind, named['search'], why='beside')
             (self.out / FLAGGED).write_text(json.dumps(doubted), encoding='utf-8')     # outside the agent's folder
+            if not verdict['same_piece'] and 'readings' in verdict:
+                counted = judging.tally(verdict['readings'])
+                if counted['of'] >= judging.NEEDED:                  # opened here, closed only by _close
+                    if not ledger.is_file():
+                        ledger.write_text('{}', encoding='utf-8')
+                    judged = judging.record(ledger, counted, round=self.tries, build=digest, finish='as delivered')
+                    verdict = verdict | {'differences': judging.open_remarks(judged)}
             if not verdict['same_piece']:
                 raise Refused(f'the second jeweller says it is not the same piece. Worst: {verdict["worst_difference"]}',
-                              *(f'{d["element"]} ({d["grade"].lower()}): the photo shows {d["photo"]}; the build shows {d["build"]}'
-                                for d in verdict['differences']), f'workmanship: {verdict["workmanship"]}',
+                              *map(_named, verdict['differences']), f'workmanship: {verdict["workmanship"]}',
                               verdict=verdict, **more)
             if doubted:
                 raise Refused(*(_open(k) for k in doubted), verdict=verdict, **more)
@@ -423,6 +440,43 @@ class Handover:
         """The lines the second jeweller doubted at the last reading, with what applied.yaml said of each then."""
         kept = self.out / FLAGGED
         return json.loads(kept.read_text(encoding='utf-8')) if kept.is_file() else {}
+
+    def _close(self, ledger: Path, digest: str, pictures: dict, out: Path, more: dict) -> None:
+        """Every open remark is put to a closing judge, alone, on the same place of the photo and of this build. Raises
+        Refused while one stays open. A remark closed on an earlier build is open again and looked at in the same place."""
+        judged = json.loads(ledger.read_text(encoding='utf-8'))['judged']
+        standing = judging.open_remarks(judged | {'build': digest})
+        if not standing:
+            return
+        photo = preprocess.open_photo(self.photo)
+        said = {c['remark']: c for c in self.answered if isinstance(c, dict) and _usable(c, photo.size)}
+        looked = {r['id']: said.get(r['id']) or (r['rounds'][-1] if r.get('closed') else None) for r in standing}
+        owed = [r for r in standing if looked[r['id']] is None or r['on'] == digest]
+        if owed:
+            raise Refused('change what these remarks name, then give hand_over `remarks`, one entry for each: {"remark": '
+                          'its number, "box": [left, top, right, bottom] in photo pixels round the place, "before": the '
+                          'measure it had, "after": the measure it has now}', *map(_named, owed), **more)
+        for r in standing:
+            change, started = looked[r['id']], time.monotonic()
+            sheet = out / f'close_{len(list(out.glob("close_*.png"))) + 1}.png'
+            _same_place(photo, pictures['photo'], change['box']).save(sheet)
+            measure = {k: change[k] for k in ('before', 'after')}
+            reply = self.closer(sheet, r, measure)
+            judged = judging.settle(ledger, r['id'], reply, build=digest, shown=str(sheet))
+            next(x for x in judged['remarks'] if x['id'] == r['id']).setdefault('rounds', []).append(
+                measure | {'box': change['box'], 'build': digest, 'answer': reply,
+                           'seconds': round(time.monotonic() - started, 1)})
+            ledger.write_text(json.dumps({'judged': judged}, indent=1), encoding='utf-8')
+        left = judging.open_remarks(judged)
+        if not left:
+            return
+        still = {r['id']: sum(x['answer'].startswith('STILL') for x in r.get('rounds', [])) for r in left}
+        if max(still.values()) >= HELD:
+            why = f'held for the lead: a remark came back {HELD} times. ' + '; '.join(_named(r) for r in left)
+            self.workshop.outcome = {'status': 'not_finished', 'why': why}
+            raise Refused(why, **more)
+        raise Refused(*(_named(r) + (' (still there again: build this part another way, not the same again)'
+                                     if still[r['id']] >= ANOTHER_WAY else '') for r in left), **more)
 
     def _both(self, piece: Piece, seen: reading.Reading, rep: dict, more: dict, out: Path, notes: str) -> dict:
         """The accepted standard with its lighter version. The look is the same, so the judgement holds for both."""
@@ -535,6 +589,31 @@ def _differs(piece: Piece, lighter: Piece) -> str | None:
     if view[0] != view[1]:
         return 'another camera'
     return 'other elements' if sorted(lighter.built) != sorted(piece.built) else None
+
+
+def _named(r: dict) -> str:
+    number = f'remark {r["id"]}: ' if 'id' in r else ''
+    return f'{number}{r["element"]} ({r["grade"].lower()}): the photo shows {r["photo"]}; the build shows {r["build"]}'
+
+
+def _usable(change: dict, size: tuple[int, int]) -> bool:
+    """The builder's words come from outside: a whole entry with a box inside the photo, or none."""
+    box = change.get('box')
+    return (isinstance(change.get('remark'), str) and all(str(change.get(k) or '').strip() for k in ('before', 'after'))
+            and isinstance(box, list) and len(box) == 4 and all(type(v) in (int, float) for v in box)
+            and 0 <= box[0] <= box[2] - 8 <= size[0] - 8 and 0 <= box[1] <= box[3] - 8 <= size[1] - 8)
+
+
+def _same_place(photo, drawn: Path, box: list):
+    """The photo's part (left) and the build's (right), the same box, enlarged alike."""
+    build = look.on_white(Image.open(drawn)).resize(photo.size, Image.LANCZOS)
+    k = 900 / max(box[2] - box[0], box[3] - box[1])
+    parts = [p.crop(box) for p in (look.on_white(photo), build)]
+    parts = [p.resize((round(p.width * k), round(p.height * k)), Image.LANCZOS) for p in parts]
+    out = Image.new('RGB', (2 * parts[0].width + 20, parts[0].height), 'red')
+    for i, p in enumerate(parts):
+        out.paste(p, (i * (p.width + 20), 0))
+    return out
 
 
 def _count(stones) -> dict:
