@@ -117,8 +117,8 @@ SEAT_CONE_DEG = 47.0                            # seats' low angle: 50 matches t
 # under a leg of the top petal. They stand here so that a setter gets in: every small stone goes in from above, and a 0.5 mm
 # beading tool reaches every bead (NOTES.md 9). 0.6 thick is the least metal under a head.
 LEG_AT = (-0.92, 0.92)                          # arc mm of their middles
-BENCH = ('Cast it in TWO parts, rg154_ring.stl and rg154_flower.stl (folder castings; light version rg154_light_...). The signed file '
-         'shows them joined. Reason: with the flower on, 10 of the 28 beads of the row cannot be reached.',
+BENCH = ('Cast it in TWO parts, rg154_ring.stl and rg154_flower.stl, set the row, then join them. The signed file rg154.stl '
+         'shows them joined: it is not for casting. Reason: with the flower on, 10 of the 28 beads of the row cannot be reached.',
          'First set and tighten the 13 stones of the row: without the flower all 28 beads are free, the tightest are the four beside '
          'the two legs, with 0.31 to 0.36 mm of room.',
          'Then join the flower, straight down, at three faces: the tops of the two legs under the upper petal (0.3 to 0.4 mm2 each) and '
@@ -569,19 +569,11 @@ def build(photo: Path, light: bool = False) -> Piece:
     if tuple(size) != (PHOTO_PX, PHOTO_PX):
         raise ValueError(f'the px readings are of the {PHOTO_PX} px photo of rg154; this one is {size[1]} x {size[0]}')
     cam, width, _ = fit_camera(PHOTO_PX)
-    metal, stones, _ = solid(cam, width, light)
-    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg154')
-    return Piece(metal, stones, order, cam, list(PHOTO_STONES), remarks=BENCH)
-
-
-def castings(out: Path, light: bool = False) -> list[Path]:
-    """The two castings, each in its own STL, for the caster. The signed file is the finished ring in one body."""
-    cam, width, _ = fit_camera(PHOTO_PX)
-    files = []
-    for name, metal in zip(('ring', 'flower'), solid(cam, width, light)[2]):
-        files.append(Path(out) / f"rg154_{'light_' if light else ''}{name}.stl")
-        export.export_stl(export.clean_for_stl(metal, bore={'id_mm': BORE} if name == 'ring' else None)[0], files[-1])
-    return files
+    metal, stones, castings = solid(cam, width, light)
+    for s in stones[1:]:                                             # the row is set before the flower hides its beads
+        s.extra['set_before'] = 'flower'
+    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg154', joint='laser welded')
+    return Piece(metal, stones, order, cam, list(PHOTO_STONES), remarks=BENCH, parts=tuple(zip(('ring', 'flower'), castings)))
 
 
 def main(photo: str, out: str) -> int:
@@ -591,10 +583,9 @@ def main(photo: str, out: str) -> int:
     cam = piece.camera
     cam.save(out / 'camera.json')
     over = look.outline(photo, cam, piece.metal)
-    castings(out)
-    castings(out, light=True)
     over['image'].save(out / 'outline.png')
-    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones, remarks=piece.remarks)
+    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones, remarks=piece.remarks,
+                             parts=piece.parts)
     print('outline', over['overlap'], '| castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'])
     views = look.render(piece.metal, look.gems(piece.stones), cam, out / 'views', 'rose')
     look.sheet(photo, views).save(out / 'sheet.png')

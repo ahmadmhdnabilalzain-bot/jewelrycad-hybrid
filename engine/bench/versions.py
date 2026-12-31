@@ -92,7 +92,7 @@ def _signed(piece: Piece, out_dir: Path, photo, elements=None) -> dict:
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out_dir, photo_stones=piece.photo_stones,
                              findings=piece.findings, assembly=_linked(piece.assembly, piece.metal), fills=piece.fills,
                              plated=piece.plated, remarks=piece.remarks, as_set=piece.as_set, holes=holes,
-                             camera=piece.camera, words=piece.words, elements=elements)
+                             camera=piece.camera, words=piece.words, elements=elements, parts=piece.parts)
     rep['weight'] = weights(rep['grams'], stones_grams(piece.stones, piece.order.stone))
     if enamel := enamel_grams(piece.fills):                  # never cast, never in cast_g or total_g
         rep['weight'] |= {'enamel_g_estimate': enamel}
