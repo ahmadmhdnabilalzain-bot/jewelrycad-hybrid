@@ -32,8 +32,11 @@ nothing: take the nearest one and adjust its landmarks.
 `mouth` in degrees (0 closed, 25 roaring), one `Row` per row of locks, counted and sized from the photo.
 
 ## Sculpting a head after several photos
-Worked example: the ram, `analysis/opus_sculptor_ram/` (`clay.py` the tools, `form.py` the forms); proof, photo | before | after: `analysis/night/ram/before_after_1.jpg`, `before_after_2.jpg`.
+Worked example: the ram, `analysis/opus_sculptor_ram/` (`clay.py` the tools, `form.py` the forms); proof, photo | before | after: `analysis/night/ram/before_after_1.jpg`.
 - An outline within .1 mm says nothing about planes. Look at the clay in the photo's own light (`checks/kit/stage.py`) with the photo's outline over it, close up, in every view.
+- Brow, socket and tear gutter are ONE job, solved in all views together. Draw the brow's edge and the gutter's floor in two photos each: where their sight lines meet is the true depth
+  (they missed each other by .01 mm; the floor lay .65 to .9 mm under our smooth cheek). Then one ruled plane from edge to floor (`face` in `form.py`) makes shelf, socket and gutter at once. A crease cut into a smooth cheek never did. Proof: `before_after_1.jpg`, first two rows.
+- A flat cut meant for one form (`Clay.facet`) also cuts whatever stands before it: the disc's flats had sliced the cobra's neck. Give it a reach (`within`).
 - Eye: an almond grown into a thin lid, a cut only at its front corner; a bead on the floor of a punched socket reads as a loose egg. Brow: a crease, firm only to its corner. Muzzle: a proud pad between two channels.
 - A nose bridge must roll into the cheek. Rings through few points leave a ridge down its whole length: take the section's first four waves (`even` in `form.py`).
 - A flat facet between two guide lines: hold its direction from where they still lie apart (about .7 mm). Where they run together the direction spins and cuts a gash.
@@ -57,7 +60,10 @@ Worked example: the ram, `analysis/opus_sculptor_ram/` (`clay.py` the tools, `fo
 - See which part stands and which is sunk before you cut. Rungs stand up between low ground and grow out of both cords; sunk slots read as vents. Round bars on a flat ground, not a sine.
 - Horn: a full horn with narrow cuts and broad low ribs, not a hose. Shallow where the horn is outline (measure the teeth on the silhouette: .06 mm here), crisp on the faces, on to the tip, a raised cord where they meet the plain face.
 - Lay it as a layer over the finished form, reading the form's own skin: then a form that moves again costs only one more run.
-- Ribs on a horn: unroll every photo on to the horn (mm along, angle round), even out the light, draw a few guide ribs by hand, count between them, then even the spacing. Say how far evening moved a rib (ram: .13 mm at most).
+- Ribs on a horn: unroll every photo on to the horn (mm along, angle round) and even out the light (local mean and contrast). Set one seed per rib by hand and let each line find its own dark valley
+  (dynamic programming across the strip). Then smooth the tilt from rib to rib and space them evenly at the photo's own count. Lines counted between a few guides ran in waves of uneven width; these do not. Proof: `analysis/night/ram/detail.jpg`.
+- Open each cut as far as the next crest (`cord` in `detail.py`): ribs read as round cords. A narrow cut on a full horn reads as a scratch.
+- Where ribs stop under an ear, mask by the ear itself. A straight guard band left a bare patch and a row of cut-off ends.
 - Read a guide curve between its points, never at the nearest one: jumps of .02 mm show as beads in the polish.
 - Measure across the skin, not in space: drop each grid point on to the skin first, then take its way to the line. Otherwise ends turn square and tight corners get specks. Where two lines meet let the stronger count.
 - Mask by where a groove lands: horn grooves came through a thin ear on to the floor of its bowl.
@@ -68,7 +74,7 @@ Worked example: the ram, `analysis/opus_sculptor_ram/` (`clay.py` the tools, `fo
 `metal.py` of the ram. A room that stops at the skull's bare skin leaves a thin wall against thick roots: 29 abrupt steps, 11 feeders. Let the room run on towards the roots and close gently
 (at most 1 mm of depth for each mm outwards): no abrupt step. The wall decides the feeding: 1.5 mm left 4 to 8 lumps at the roots which no sprue reached, 2 mm drawn (.6 less right behind the lumps; measured 1.9 and 1.4) none.
 Prove the feeding with the sprues on: union piece, sprues and runner (`metal.fed`) and run the same `castability.analyse` on it. The piece alone always says "needs its own feeder"; more sprues do not cure
-a thin neck, they sit on the lump itself. Two sprues closer than .4 mm read as a narrow gap: join them or part them. Proof: `analysis/night/ram/feeding.jpg`. Round the lip of a drain (`metal.joined`), else it is a blade.
+a thin neck, they sit on the lump itself. Two sprues closer than .4 mm read as a narrow gap: join them or part them. Proof: `analysis/night/ram/feeding.jpg`. Round the lip of a drain (`metal.joined`), else it is a blade. Taper the bore, wider outside, so that the plug wedges and cannot fall in; say in which order the plugs go: the last one by laser, for shut-in air bursts under a torch. Close every slit of the room lower than 1 mm (`SLIT`): investment stays in it.
 A drain needs metal beside it too: low on the narrow jaw it left a flank of 1.2 mm, 2.5 mm higher at least 1.4. Choose its place in the frame the piece hangs in, where chest, horns and jaw hide it, not in the photo's
 (`agent/pieces/met547771/build.py`). Proof: `analysis/night/ram/hollow_inside.jpg`.
 - Two photos give the depth of an edge: slide the front photo's point along z until it lies on the other photo's edge. A wrong bend in one view with a right outline in the other is a wrong depth, not a wrong height.

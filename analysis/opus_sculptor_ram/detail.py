@@ -64,8 +64,9 @@ def cut(t):
 
 
 def cord(t):
-    """The valley between two round cords: 1 in its narrow round floor, rising steep and rolling over to 0 on the crest."""
-    return 1.02 - np.sqrt(np.sin(t * np.pi / 2) ** 2 * 1.02 ** 2 * (1 - .15 ** 2) + (.15 * 1.02) ** 2)
+    """The valley between two round cords: 1 in its round floor, rising steep and rolling over to 0 on the crest. The floor is as wide as the grid can hold: at .15 it came out as a row of beads."""
+    floor = .32
+    return .867 * (1 - np.sqrt(np.sin(t * np.pi / 2) ** 2 * (1 - floor ** 2) + floor ** 2)) / (1 - floor)
 
 
 def relief(c, skin, p, high, wide, where=None, shape=cut):
@@ -79,7 +80,10 @@ def relief(c, skin, p, high, wide, where=None, shape=cut):
         most[k] = np.where(np.abs(a) > np.abs(most[k]), a, most[k])
     if where is not None:
         most *= where(foot)
-    c.f[tuple(g.T)] -= (share * most).astype(np.float32)
+    lo = g.min(0)                                            # evened by a part of a cell, as in `painted`
+    more = np.zeros(g.max(0) - lo + 1, np.float32)
+    more[tuple((g - lo).T)] = share * most
+    c.f[tuple(g.T)] -= gaussian_filter(more, .7)[tuple((g - lo).T)]
 
 
 def painted(c, coarse, skin, box, height, apart=5, even=1.):

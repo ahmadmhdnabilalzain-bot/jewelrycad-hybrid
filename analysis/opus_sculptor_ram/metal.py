@@ -30,7 +30,7 @@ AWAY = 0, -.755, -.656         # towards the chest when the amulet hangs from it
 # where the bore leaves the room, and which way out: nape, back of the jaw. 4.5 mm apart, where the horns and the jaw hide them from every side but the
 # chest. The nape's sits 1.5 mm lower than it did: file and polish did not reach it under the loop; the jaw's 2.5 mm lower would leave a flank of 1.2 mm
 DRAINS = (((.19, -6.55, -1.31), AWAY), ((.51, -8.92, 2.57), AWAY))
-SLIT = .7                      # mm: no room lower than twice this, the investment would not wash out of it
+SLIT = .5                      # mm: no room lower than twice this, the investment would not wash out of it
 
 
 def skin(field=None):

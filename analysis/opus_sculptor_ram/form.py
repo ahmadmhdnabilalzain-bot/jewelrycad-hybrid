@@ -271,6 +271,9 @@ def calm(c):
     c.iron(at(c, 'Q', [(1172, 1112)])[0][0], .9, .35)        # a nib at the pinhole over the right ear
     c.weld((-11.3, -.1, -4.6), (1.5, .8, 1.), .8, .5)        # a slit of .3 mm between left ear and solder: no casting keeps it open
     c.iron((-9.8, .55, -4.5), 1.6, .4)                       # where solder and ear meet in the left gap
+    c.iron(at(c, 'L', [(592, 612), (594, 630), (597, 648), (600, 664)])[0], 2., .5)         # the right brow runs on into the horn: a kink there broke the light in two
+    for px, r, blur in (((716, 745), 1.7, .14), ((707, 741), 1.3, .22), ((698, 738), 1., .35)):       # the left brow's crease thins out behind the eye, no hook
+        c.iron(at(c, 'R', [px])[0][0], r, blur)
     c.iron(at(c, 'F', [(1117, 878)])[0][0], .9, .3)          # the end of the right bowl's inner edge
     c.weld(at(c, 'F', [(1105, 697)])[0][0], (3., 1.1, 1.6), 1.3, .7)           # the lumps in the gap over the right ear: filled between, not worn down, the web is thin
 
