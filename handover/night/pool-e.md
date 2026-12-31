@@ -22,14 +22,19 @@
 - Search still misses some of the own 70 though a row exists (tension look, bypass, customer stone, ring inscription
   height, lead time, hoop turning).
 
-## Page length (lead's decision: PAGE_WORDS stays)
-- Rarely needed rows of the casting, bracelet, Turkish, Islamic and pendant maps are search only; no page cuts an
-  answer under 48 words. tools/test_knowledge_maps.py checks a cut answer keeps the numbers and not/never/no of
-  its first sentence, so write the number or the choice first, in a short sentence.
+## After the second count (lead's order: by subject)
+- Long answers carry `short:` (<= 48 words, every number and not/never/no). The page prints it when it cuts.
+- Subject maps wearer, edges, declaration, marks, tolerances are `all_kinds: true`; moving_joint and resizing by kind.
+  Every row is on a map; unmapped.yaml is empty. No page cuts below 48 words; a page still long drops question lines.
+- Full casting map is the casting page only; openwork, filigree, brooch, link bracelet get casting_core.
+- tools/test_knowledge_maps.py holds all of this.
+- Missing questions of set 2 (enamel, firescale, children, sizes, repair, crossing pave, links, headbands, wires)
+  belong to pool F.
 
 ## Traps
 - Many new rows on a map push a reading page over know.PAGE_WORDS and cut every answer.
 - New rows move search ranking: engine/test_know.py and test_know_design.py caught four lost pages. Run them.
 
 ## Next
-- Get sources for the judgement rows; ask a caster and a setter the open questions marked breaks or stone lost.
+- A fresh writer's count is the only measure of the gain; set 2 is spent.
+- Sources worth asking for (network refused): stuller.com, santafesymposium.org (429), formlabs.com.

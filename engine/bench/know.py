@@ -59,6 +59,14 @@ SAME = [
     'price cost quote', 'lead-time turnaround delivery-time', 'solder soldering soldered braze', 'laser weld welded welding',
     'marquise navette', 'choker collar', 'bend bends bent deform distort warp', 'break breaks snap crack cracked fracture',
     'allergy allergic hypoallergenic', 'clean cleaning wash ultrasonic',
+    # the words a customer or a second writer uses for what the rows say another way
+    'crest coat-of-arms armorial heraldic', 'tip tips terminal terminals apex', 'teardrop pear pear-shaped',
+    'swivel rotate rotating revolve revolving pivot pivoted', 'hinge hinged articulated articulation',
+    'invisible floating', 'twist twisted wrap wraps coil coils', 'filler fill filled', 'declare declared disclose disclosed',
+    'protect protects protection guard', 'knock knocks bump impact', 'infant newborn baby', 'cross crucifix',
+    'angle angled tilted foreshortened', 'unknown assume assumed', 'emblem logo trademark', 'engraver hand-engraving',
+    'secure secured fasten hold holds', 'sharp prick pointed', 'repair mend fix', 'shrink shrinks shrinkage',
+    'tarnish tarnishes discolour discolor', 'scratch scratches scuff', 'thumb knuckle',
 ]
 NEAR, MIN_ANSWERS = .5, 5     # an answer under half the best one's score is left out once there are five
 STOP = set(['a', 'an', 'the', 'of', 'for', 'to', 'in', 'on', 'is', 'are', 'be', 'it', 'its', 'and', 'or', 'with', 'by', 'at', 'from', 'as', 'how', 'what', 'which', 'when', 'do', 'does', 'can', 'i', 'my', 'this', 'that', 'much', 'many', 'should', 'must', 'need', 'than', 'per', 'mm', 'big', 'large', 'small',
