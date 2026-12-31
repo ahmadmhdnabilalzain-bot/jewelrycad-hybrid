@@ -13,3 +13,19 @@
   proof: the shank alone read detail edge p95 0.14 mm; with a finer mesh 0.098 mm, and the whole ring passed
   element: shank.tapered
   piece: rehearsal_r1
+
+- what: the finger hole came out 0.33 mm too wide though its edge was read on the photo
+  seen: the sign-off's ring.size, 18.47 mm for 18.14 mm
+  cause: the camera looks down on the ring, and the visible edge of a round bar was taken for a point in the ring's own plane
+  cure: place the middle of the bar in the ring's plane and add half its seen thickness
+  proof: 18.14 mm measured after it, with the same outline against the photo (0.94)
+  element: shank.tapered
+  piece: rehearsal_r1
+
+- what: the bare foot of the hoop was lumpy underneath, and no view beside the photo showed it
+  seen: the picture from below
+  cause: few traced points joined by a curve that passes through each of them
+  cure: smooth the bare part along its line and give back what the smoothing takes off; look at the piece from below and behind before signing
+  proof: the picture from below shows one even swell, and the outline against the photo stayed at 0.94
+  element: shank.tapered
+  piece: rehearsal_r1

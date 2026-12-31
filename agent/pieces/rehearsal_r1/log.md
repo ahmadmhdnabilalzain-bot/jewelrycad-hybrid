@@ -28,3 +28,15 @@
 - sign-off: std 92.40 g, light 44.61 g; NOT castable: band.closed, band.width (Order.swivel not in the engine yet)
 - m145 base with `Order.swivel` merged, swivel declared, judge round 7 on that build: 3 of 3
 - m155 sign-off with swivel: std 92.40 g and light 44.61 g, both CASTABLE
+
+## Rebuild of 31 December 2026 (today's rules and engine)
+
+- the old build beside the photo, same camera: faceted knobs, box too high, toothed strokes, black patina, straight identical wires
+- camera read again: it looks down 20 degrees (all wires sag alike); shank, knobs and box re-read; outline against the photo's mask 0.94
+- light in the photo falls from above and the cuts are dark at the top, bright below: discs, beetle and crocodile are scooped in, not
+  raised. Faces cut from one depth map each
+- the crocodile's eye was an invention: taken out
+- engine fault: `nearest_casting` took the first of several castings whose box holds the point, so the bezel's patina was turned with the
+  shank. Mended, with a test in `engine/bench/test_swivel.py` that fails on the old code
+- first sign-off refused: finger size +0.33 mm. The foot's visible edge had been read as a point in the ring's plane; it is a round bar
+- seen only from below: the foot was lumpy between traced points. One even swell now
