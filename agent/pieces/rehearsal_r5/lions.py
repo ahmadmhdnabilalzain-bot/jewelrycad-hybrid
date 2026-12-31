@@ -268,6 +268,7 @@ def web() -> m3d.Manifold:
     """What fills the crevice where two heads lean on each other: the outline there, a little smaller, laid across."""
     side = head(True).transform(np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, HALF_W]], float)).slice(WEB)
     side = side.offset(-.06, m3d.JoinType.Round, 2., 32) + m3d.CrossSection.square((6.6, .75)).translate((-.3, -4.12))   # a full sill at the wrist
+    side += m3d.CrossSection([[(3.9, -3.5), (6.1, -3.5), (6.1, -2.9), (5.2, -2.5), (3.9, -2.5)]])      # no crevice between sill and knuckle
     return m3d.Manifold.extrude(side, WEB + .1).translate((0, 0, -HALF_W - .1))
 
 
