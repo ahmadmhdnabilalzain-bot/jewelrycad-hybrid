@@ -59,14 +59,23 @@ def feet(c, skin, p, room, reach=.6):
     return g, foot, fade * clear, n
 
 
-def relief(c, skin, p, high, wide, where=None):
+def cut(t):
+    return np.cos(t * np.pi / 2) ** 2
+
+
+def cord(t):
+    """The valley between two round cords: 1 in its narrow round floor, rising steep and rolling over to 0 on the crest."""
+    return 1.02 - np.sqrt(np.sin(t * np.pi / 2) ** 2 * 1.02 ** 2 * (1 - .15 ** 2) + (.15 * 1.02) ** 2)
+
+
+def relief(c, skin, p, high, wide, where=None, shape=cut):
     """Lines of places on the skin (a list), raised (+) or cut (-) by `high` mm at the middle, running out round over `wide` mm to each side: one value per place. `where(places on the skin)`: how much is laid there, 0..1."""
     g, foot, share, _ = feet(c, skin, np.vstack(p), max(w.max() for w in wide))
     most = np.zeros(len(g))
     for p, high, wide in zip(p, high, wide):                 # line by line, the strongest counts: the nearest one alone leaves a step where two lines run together
         k = np.flatnonzero(((foot > p.min(0) - wide.max()) & (foot < p.max(0) + wide.max())).all(1))
         far, i = cKDTree(p).query(foot[k], workers=-1)
-        a = high[i] * np.cos(np.clip(far / wide[i], 0, 1) * np.pi / 2) ** 2
+        a = high[i] * shape(np.clip(far / wide[i], 0, 1))
         most[k] = np.where(np.abs(a) > np.abs(most[k]), a, most[k])
     if where is not None:
         most *= where(foot)
@@ -106,9 +115,8 @@ def dense(p, *more, step=.02):
     return [np.stack([np.interp(e, t, k) for k in p.T], 1), *(np.interp(e, t, np.broadcast_to(m, len(t))) for m in more), e]
 
 
-ROOT = 9
 UNDER = {'+': 902, '-': 896}     # front photo, row of the first cut under each ear
-RIB = .12                       # mm deep on the faces where the pitch is .6 or more, half of it on the outer curve; the worn original keeps .03 to .1 on its outline
+RIB = .17                       # mm deep on the faces where the pitch is .6 or more, half of it on the outer curve; the worn original keeps .03 to .1 on its outline
 
 
 def lines(c, sign):
@@ -120,12 +128,6 @@ def lines(c, sign):
     s = gaussian_filter1d(s, 5, axis=1, mode='nearest')
     more = np.arange(s[-1].mean() + .6, f[-1] - .35, .6)[:, None]                      # on over the blunt end, as in the photo
     s = np.vstack([s, s[-1] + (more - s[-1].mean())])
-    a, b = r['seen'][0][1:]                                  # past what the photos show the first cuts run on in one sweep, not with a bend
-    own_u = np.clip(u, a + 14, b - 14)
-    smooth = np.array([np.polyval(np.polyfit(u[(u > a) & (u < b)], q[(u > a) & (u < b)], 2), own_u) for q in s[:12]])
-    s[:12] += (smooth - s[:12]) * np.linspace(1, 0, 12)[:, None]
-    first, whole = s[0] + (.15 if sign == '+' else -.25), s[ROOT]                       # the first cuts lay in pairs .4 apart: spread evenly, one fewer, so that the horn starts with full ribs
-    s = np.vstack([first + (whole - first) * np.arange(ROOT - 1)[:, None] / (ROOT - 1), s[ROOT:]])
     n = np.arange(len(s))[:, None]
     s = s + np.gradient(s, axis=0) * (hand(n, 21 + (sign == '-'), .08) + hand(n * 1. + u / 47, 23, .08))        # cut by hand: neither the way nor the depth quite even
     i = np.interp(s, f, np.arange(len(f)))
@@ -163,8 +165,8 @@ def lines(c, sign):
     face = np.where(top & (near < wide + .6) | ~top, np.where(top, face, 1), np.clip((near - wide - .6) / .5, 0, 1))
     y = (form.CAM['F'].project(p.reshape(-1, 3))[0][:, 1] - _AT['F'][1]).reshape(s.shape)
     below = np.clip((y - UNDER[sign]) / 6, 0, 1)             # under the ears the cuts go on over the solder, up to close under the rim
-    on = on * face * np.clip((.1 + .7 * below - own) / .08, 0, 1)
-    fade = np.clip((y - UNDER[sign]) / 58, 0, 1)             # in front they grow out of the solder: thin and shallow first, no blunt heads
+    on = on * face * np.clip((.4 + .4 * below - own) / .2, 0, 1)
+    fade = np.clip((y - UNDER[sign]) / 16, 0, 1)             # in front they grow out of the solder: thin and shallow first, no blunt heads
     on = on * (1 - np.clip(way[..., 2] * 4 + .5, 0, 1) * np.clip((s - f[-1] + 24) / 3, 0, 1) * (1 - fade * fade * (3 - 2 * fade)))
     for groove in on:                                        # no stubs: a piece under 35 degrees long is left out
         part, many = label(groove > .15)
@@ -207,8 +209,8 @@ def horn_ribs(c, coarse, skin):
         places, high, wide = [], [], []
         for q, a, b in zip(p, on, apart):
             q, a, b, _ = dense(q, a, b)
-            places.append(q), high.append(-RIB * a * np.clip(b / .6, .5, 1)), wide.append(np.clip(.37 * b, .18, .3) * np.clip(.45 + a, .6, 1))          # narrow cuts, broad low ribs between
-        relief(c, skin, places, high, wide, where=off_ears)
+            places.append(q), high.append(-RIB * a * np.clip(b / .6, .5, 1)), wide.append(np.clip(.52 * b, .2, .42))          # each cut opens as far as the crest of the next rib: round cords, not flat bands
+        relief(c, skin, places, high, wide, where=off_ears, shape=cord)
         q, h, _ = dense(brim, much)
         relief(c, skin, [q], [.1 * h], [np.full(len(q), .22)])
 

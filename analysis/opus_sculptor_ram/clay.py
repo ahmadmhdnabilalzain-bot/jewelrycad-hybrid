@@ -267,6 +267,44 @@ class Clay:
         far, i = (q.reshape(g.shape[:3]) for q in cKDTree(line).query(g.reshape(-1, 3), workers=-1))
         s.f[cut] += (deep * np.clip(8 * np.minimum(i / 599, 1 - i / 599), 0, 1) * np.exp(-(far / wide) ** 2)).astype(F32)          # runs out at both ends
 
+    def plane(s, edge, foot, out, hollow=.0):
+        """A plane cut in between two lines, from an edge on the skin down to its foot under it: takes off what stands outside. `out`: roughly outward; `hollow`: mm it sinks in the middle."""
+        edge, foot = np.asarray(edge, float), np.asarray(foot, float)
+        n, m = 160, 60
+        on = lambda q: np.stack([np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(q)), a) for a in q.T], 1)
+        a, b, u = on(edge), on(foot), np.linspace(0, 1, m)[:, None, None]
+        q = a * (1 - u) + b * u
+        nrm = np.cross(np.gradient(q, axis=0), np.gradient(q, axis=1))
+        nrm /= np.linalg.norm(nrm, axis=2, keepdims=True) + 1e-9
+        nrm *= np.sign((nrm @ np.asarray(out, float)).sum())
+        nrm = gaussian_filter(nrm, (0, 6, 0))
+        nrm /= np.linalg.norm(nrm, axis=2, keepdims=True)
+        q = q - nrm * hollow * 4 * u * (1 - u)
+        rim = np.zeros((m, n), bool)
+        rim[:, [0, -1]] = rim[[0, -1]] = True
+        way = q[:, -1] - q[:, -2], q[:, 0] - q[:, 1]
+        cut, g = s.region(q.min((0, 1)) - 1.6, q.max((0, 1)) + 1.6)
+        p = g.reshape(-1, 3)
+        far, i = cKDTree(q.reshape(-1, 3)).query(p, distance_upper_bound=1.6, workers=-1)
+        k = np.isfinite(far)
+        i, o = i[k], np.full(len(p), BAND)
+        v = p[k] - q.reshape(-1, 3)[i]
+        h = (v * nrm.reshape(-1, 3)[i]).sum(1)               # over the plane
+        past = np.linalg.norm(v - h[:, None] * nrm.reshape(-1, 3)[i], axis=1) * rim.ravel()[i]
+        o[k] = np.maximum(-h, 2 * past - .05 - .5 * h.clip(0))
+        return cut, np.clip(o, -BAND, BAND).reshape(g.shape[:3])
+
+    def swell(s, p, half, long, n, high):
+        """Raise the skin round a place by `high` mm at most, softly: `half` mm along `long` and across it (there it is down to a third)."""
+        x = np.asarray(long, float) - np.asarray(n) * (np.asarray(long) @ n)
+        x /= np.linalg.norm(x)
+        r = 2.6 * max(half)
+        cut, g = s.region(np.asarray(p) - r, np.asarray(p) + r)
+        d = g - p
+        u = ((d @ x) / half[0]) ** 2 + ((d @ np.cross(n, x)) / half[1]) ** 2 + ((d @ n) / max(half)) ** 2
+        f = s.f[cut]
+        s.f[cut] = np.where(np.abs(f) < BAND, np.clip(f - high * np.exp(-1.1 * u), -BAND, BAND), f).astype(F32)
+
     def fall(s, line, out, n, deep, wide, edge=.25, flat=False):
         """Let the skin fall away on one side (`out`) of a line on it: steepest at the line, `deep` mm (one per point) at `wide` mm, then running out.
         flat: past `wide` it stays down, a plane beside the edge, and comes back only slowly."""
@@ -288,15 +326,15 @@ class Clay:
             fade *= np.exp(-(np.clip((q - end) @ d / np.linalg.norm(d), 0, None) / 1.6) ** 2)
         s.f[i] = np.clip(s.f[i] + w @ deep * (np.tanh(1.3 * u) if flat else u * np.exp(1 - u)) * fade, -BAND, BAND)
 
-    def crease(s, line, out, deep, roll, run):
+    def crease(s, line, out, deep, roll, run, bend=2.):
         """One form rolls under and meets a flat in a sharp valley: before the line the skin turns down over `roll` mm to `deep`, steepest at the
-        line; on its `out` side it lies flat and comes back up over `run` mm. deep, roll, run: one per point; deep 0 at an end lets it run out."""
+        line; on its `out` side it lies flat and comes back up over `run` mm. deep, roll, run: one per point; deep 0 at an end lets it run out. bend: 2 a round roll, towards 1 a plane with an edge above it."""
         g = np.argwhere(np.abs(s.f) < BAND)
         q = g * s.step + s.lo
         e, m = np.linspace(0, len(line) - 1, 30 * len(line)), np.arange(len(line))
         fine = lambda a: np.stack([np.interp(e, m, k) for k in np.asarray(a).T], 1)
         line, out = fine(line), fine(out)
-        far, i = cKDTree(line).query(q, workers=-1, distance_upper_bound=max(np.max(roll), np.max(run)))
+        far, i = cKDTree(line).query(q, workers=-1, distance_upper_bound=1.5 * max(np.max(roll), np.max(run)))
         k = np.isfinite(far)
         g, q, i = g[k], q[k], i[k]
         deep, roll, run = (np.interp(e, m, a)[i] for a in (deep, roll, run))
@@ -305,9 +343,21 @@ class Clay:
         way = np.gradient(line, axis=0)
         way /= np.linalg.norm(way, axis=1, keepdims=True)
         past = np.abs((d * way[i]).sum(1)) * ((i == 0) | (i == len(line) - 1))
-        x = np.where(u < 0, np.clip(1 + u / roll, 0, 1) ** 2, np.clip(1 - u / run, 0, 1) ** 1.25)
+        if bend < 1.5:                                       # a plane that falls to the line from an edge a little round
+            x = np.where(u < 0, np.minimum(.07 * np.logaddexp(0, (1 + u / roll) / .07), 1) * np.clip(1.5 + u / roll, 0, .5) * 2, np.clip(1 - u / run, 0, 1) ** 2.2)
+        else:
+            x = np.where(u < 0, np.clip(1 + u / roll, 0, 1) ** bend, np.clip(1 - u / run, 0, 1) ** 1.25)
         i = tuple(g.T)
-        s.f[i] = np.clip(s.f[i] + deep * x * np.exp(-(past / .8) ** 2), -BAND, BAND)
+        move = deep * x * np.exp(-(past / .8) ** 2)
+        if bend < 1.5:                                       # inside a bend of the line neighbours answer to far apart places of it: even that out, away from the line itself
+            lo = g.min(0)
+            m, on = (np.zeros(g.max(0) - lo + 1, F32) for _ in range(2))
+            j = tuple((g - lo).T)
+            m[j], on[j] = move, 1
+            soft = (gaussian_filter(m, .35 / s.step) / np.maximum(gaussian_filter(on, .35 / s.step), 1e-3))[j]
+            w = np.clip((np.linalg.norm(d, axis=1) - .25) / .8, 0, 1)
+            move = move * (1 - w) + soft * w
+        s.f[i] = np.clip(s.f[i] + move, -BAND, BAND)
 
     def swept(s, line, n1, n2, reach, face=None, end=.4, run_out=0):
         """A swept convex section given by its tangents: reach[i, k] = how far the section at place i goes in direction k of an even fan from n1 to n2.

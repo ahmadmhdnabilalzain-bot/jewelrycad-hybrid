@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.interpolate import CubicSpline, PchipInterpolator
-from scipy.ndimage import gaussian_filter, gaussian_filter1d
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
 from scipy.spatial.transform import Rotation
 
 import cams
@@ -95,50 +95,87 @@ def groove(c, view, px, wide, deep, soft=.15):
     c.cut(c.strip(p, n, wide, deep), soft)
 
 
-# the brow's lower edge, one line: first over the eye as the profile shows it, then from the brow's corner to the nose bridge as the front photo does
-BROW = {-1: ('R', [(700, 744), (730, 757), (762, 766)], [(440, 750), (462, 755), (486, 761), (510, 772), (526, 793), (534, 820), (543, 858), (552, 905), (562, 960), (570, 1010)]),
-        1: ('L', [(640, 752), (602, 763), (562, 775)], [(934, 762), (910, 772), (886, 783), (869, 801), (860, 828), (857, 864), (852, 910), (846, 960), (840, 1010)])}
-# the eye: a ball grown out of the cheek, one cut from its back corner along under the brow, round the front corner and on as the tear; below it only a fine line.
-# View, side, the ball's front and back corner, half height, the cut, the line below
-EYE = {'L': (1, [(503, 840), (630, 804)], 1.07, [(630, 795), (603, 778), (562, 778), (527, 791), (505, 811), (491, 834), (478, 854), (462, 872), (444, 890), (424, 910)], [(630, 792), (633, 822), (610, 856), (570, 876), (530, 872), (498, 842)]),
-       'R': (-1, [(832, 811), (712, 803)], .82, [(709, 800), (724, 784), (756, 777), (796, 778), (822, 788), (838, 804), (854, 815), (870, 830), (889, 851), (909, 876)], [(709, 797), (716, 823), (745, 837), (785, 843), (814, 835), (836, 812)])}
+# the fold under the brow, one valley: over the eye between brow and lid (profile), then down and in as the gutter beside the bridge (its line drawn in a
+# profile and in the front photo: the sight lines meet within .02 mm, .65 to .9 mm under a smooth cheek), last a turn between nose and cheek (front photo)
+VALLEY = {1: ('L', [(640, 752), (602, 758), (562, 771), (526, 785)], [(498, 800), (484, 830), (480, 858), (452, 888), (426, 912)], [(928, 782), (904, 815), (888, 842), (876, 868)], [(878, 900), (869, 942), (857, 990)]),
+          -1: ('R', [(700, 748), (740, 757), (782, 763), (814, 772)], [(836, 790), (850, 815), (868, 838), (885, 855), (906, 872)], [(470, 785), (490, 815), (512, 842), (532, 880)], [(530, 910), (540, 947), (554, 990)])}
+FOLD = [(0, .1, .5, 1.4), (.12, .3, .6, 1.6), (.25, .4, 1., 2.), (.36, .45, 1.9, 2.4), (.6, .4, 1.9, 2.4), (.75, .3, 1.8, 2.4), (.88, .14, 1.7, 2.4), (.96, .02, 1.7, 2.4), (1, 0, 1.7, 2.4)]      # share along it, mm deep where no second photo says, mm of skin that turns down into it, mm it takes to come up on the cheek
+# the eye: a plain ball under a heavy lid. View, the ball's front and back corner, half height, the line below
+EYE = {'L': (1, [(503, 840), (630, 804)], 1.07, [(630, 792), (633, 822), (610, 856), (570, 876), (530, 872), (498, 842)]),
+       'R': (-1, [(832, 811), (712, 803)], .82, [(709, 797), (716, 823), (745, 837), (785, 843), (814, 835), (836, 812)])}
+# the brow's edge, crisp: over the eye from the profile, from the corner inward to the bridge from the front photo. From it one plane, a little hollow, falls to the valley
+BROW = {1: ([(640, 745), (600, 750), (566, 755), (536, 763)], [(951, 744), (930, 755), (910, 766), (893, 777), (882, 793), (876, 816), (872, 850), (867, 890), (861, 935), (855, 980)]),
+        -1: ([(706, 737), (740, 750), (770, 755), (795, 759)], [(435, 747), (456, 753), (476, 760), (500, 768), (520, 780), (529, 800), (534, 838), (540, 885), (547, 935), (555, 980)])}
+BOSS = {'L': (548, 742), 'R': (792, 743)}                                 # the brow's corner stands out over the eye
+GUTTER = {1: (.42, .24), -1: (.6, .3)}                                    # half its width, at the lid and at its end
+LEAN = {1: .9, -1: 1.1}                                                  # it opens to the front as well as to the side: the front photo sees its floor
+BEAD = {1: .3, -1: .26}                                                   # mm the ball's middle lies under the old skin
+LID = {'L': [(634, 796), (616, 780), (592, 771), (562, 772), (532, 783), (510, 802), (499, 826)], 'R': [(706, 797), (722, 782), (748, 773), (778, 772), (806, 778), (828, 793), (838, 812)]}
 
 
-BROW_DEEP = {-1: ([0, .22, .18, .05, 0, 0, 0], [.4, .6, 1.3, 1.6, 1.6, 1.6, 1.6], [2., 2., 2.2, 2.4, 2.4, 2.4, 2.4]),      # depth of the crease, width of the roll over it, of the flat under it: a soft fold over the eye that dies away before the bridge
-             1: ([.1, .23, .17, .06, 0, 0, 0], [.4, .6, 1.3, 1.6, 1.6, 1.6, 1.6], [2., 2., 2.2, 2.4, 2.4, 2.4, 2.4])}
-INNER = {1: [.1, .2, .24, .26, .32, .4, .36, .25, .15, .06], -1: [.1, .2, .24, .26, .32, .38, .36, .28, .16, .06]}           # half width of the cut: before the front corner it opens to a dark almond, the one the front photo shows beside the bridge
-BEAD = {1: .13, -1: .15}                                                 # mm the ball's middle lies under the old skin
-
-LID = {'L': [(634, 796), (616, 780), (592, 771), (562, 770), (532, 780), (510, 797)], 'R': [(706, 797), (722, 782), (748, 773), (778, 770), (806, 775), (828, 789)]}
-PUPIL = {'L': [(550, 808), (588, 806)], 'R': [(789, 801), (752, 799)]}
+def across(c, v, a, w, b, many=24):
+    """Places where a line drawn in view v and the same line drawn in view w meet: their real depth, whatever the clay does there."""
+    def dense(q):
+        q = np.array(q, float)
+        t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]
+        return np.stack([np.interp(np.linspace(0, t[-1], many), t, q[:, k]) for k in (0, 1)], 1)
+    (e, r), (o, s) = (CAM[x].ray(full(x, dense(q))) for x, q in ((v, a), (w, b)))
+    out = []
+    for i, d in enumerate(r):
+        n = np.cross(d, s)
+        gap = np.abs(n @ (o - e)) / np.linalg.norm(n, axis=1) + np.where(np.abs(np.arange(many) - i) > .4 * many, 9, 0)
+        j = np.argmin(gap)
+        if gap[j] < .1:
+            t = np.linalg.lstsq(np.stack([d, -s[j]], 1), o - e, rcond=None)[0]
+            out.append((e + d * t[0] + o + s[j] * t[1]) / 2)
+    return np.array(out)
 
 
 def face(c):
-    # the brow's lower edge: from its corner in a hollow sweep down on to the side of the nose bridge; under it the socket is a plane of its own
-    for k, (v, back, edge) in BROW.items():
-        p, n = map(np.vstack, zip(at(c, v, back), at(c, 'F', edge)))
+    eyes = {v: (at(c, v, ends)[0], *at(c, v, [np.mean(ends, 0)]), run(*at(c, v, LID[v]), 60, 3), run(*at(c, v, under), 60, 3)) for v, (_, ends, _, under) in EYE.items()}        # read off the bare cheek, before it folds
+    for v, px in BOSS.items():
+        (p,), (n,) = at(c, v, [px])
+        c.swell(p, (1.9, 1.), eyes[v][0][0] - eyes[v][0][1], n, .38)
+    for k, (v, back, side, front, tail) in VALLEY.items():
+        real = across(c, v, side, 'F', front)
+        deep = -map_coordinates(c.f, ((real - c.lo) / c.step).T, order=1)
+        a, b = at(c, v, back)[0], at(c, 'F', tail)[0]
+        p = np.vstack([a, c.onto(real)[0], b])
         t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
-        e = np.linspace(0, t[-1], 50)
-        p, n = (gaussian_filter1d(np.stack([np.interp(e, t, q[:, j]) for j in range(3)], 1), r, axis=0, mode='nearest') for q, r in ((p, 2), (n, 5)))
-        n /= np.linalg.norm(n, axis=1, keepdims=True)
+        e = np.linspace(0, t[-1], 70)
+        said = np.interp(t / t[-1], [q[0] for q in FOLD], [q[1] for q in FOLD])
+        said[len(a) + 3:-len(b)] = np.maximum(deep, .3)[3:]
+        p = gaussian_filter1d(np.stack([np.interp(e, t, q) for q in p.T], 1), 2, axis=0, mode='nearest')
+        p, n = c.onto(p)
+        n = gaussian_filter1d(n, 4, axis=0, mode='nearest')
         out = np.cross(np.gradient(p, axis=0), n)
         out *= np.sign((out @ [k, -1, 0]).sum()) / np.linalg.norm(out, axis=1, keepdims=True)
-        c.crease(p, out, *(np.interp(e / e[-1], [0, .15, .3, .45, .6, .8, 1], q) for q in BROW_DEEP[k]))
-    for v, (k, ends, tall, cut, under) in EYE.items():
-        q, _ = at(c, v, ends)
-        middle, out = at(c, v, [np.mean(ends, 0)])
-        for px, wide, deep in ((under, [.1, .1, .1, .1, .1, .1], [.1, .14, .12, .12, .14, .06]), (cut, INNER[k], [.12, .3, .42, .46, .48, .5, .46, .34, .16, .02])):
-            p, m, t = run(*at(c, v, px), 60, 2)
-            e = np.linspace(0, 1, len(px))
-            place_, d = c.strip(p[::3], m[::3], np.interp(t[::3], e, wide), np.interp(t[::3], e, deep))
-            c.cut((place_, gaussian_filter(d, .13 / c.step)), .16)
+        deep = gaussian_filter1d(np.interp(e, t, said), 3, mode='nearest')
+        roll, wide = (np.interp(e / e[-1], [q[0] for q in FOLD], [q[i] for q in FOLD]) for i in (2, 3))
+        rim = run(np.vstack([at(c, v, BROW[k][0])[0], at(c, 'F', BROW[k][1])[0]]), np.ones((len(BROW[k][0]) + len(BROW[k][1]), 3)), 80, 2)[0]
+        floor = c.onto(p)[0] - n * deep[:, None]
+        stop = np.searchsorted(e, t[-len(b) - 1])
+        c.crease(p, out, deep, np.interp(np.arange(len(e)), [0, stop, len(e)], [.3, .3, .8]), wide, 1.)
+        rim = np.vstack([rim, floor[-1]])                    # it dies out where the two lines meet, on the way to the muzzle
+        far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(rim, axis=0), axis=1))]
+        rim = np.stack([np.interp(np.linspace(0, far[-1], 90), far, q) for q in rim.T], 1)
+        c.cut(c.plane(rim, floor, (k, -.8, .6), .1), .1)
+        c.iron(floor[-1], 1.5, .4)
+        c.iron((floor[stop] + 2 * floor[-1]) / 3, 1.1, .25)
+        up = n + (0, 0, LEAN[k])
+        up /= np.linalg.norm(up, axis=1, keepdims=True)
+        q = p - n * deep[:, None]                            # the gutter itself: a broad channel along the valley's bottom, open from the lid's front corner to its blunt end
+        i = (e > t[len(a)] - .6) & (e < t[-len(b) - 1] + .15)
+        c.cut(c.strip((q + up * .05)[i][::3], up[i][::3], np.linspace(*GUTTER[k], i.sum())[::3], np.interp(np.linspace(0, 1, i.sum()), [0, .6, 1], [.55, .5, .15])[::3], 2.6), .12)
+    for v, (k, ends, tall, _) in EYE.items():
+        q, middle, out, lid, under = eyes[v]
+        p, m, t = under
+        place_, d = c.strip(p[::3], m[::3], .1, .12)
+        c.cut((place_, gaussian_filter(d, .13 / c.step)), .16)
         long = q[0] - q[1] - out[0] * .5                     # the ball looks a little forward
-        c.cut(c.egg(middle[0] + out[0] * .4, np.array([np.linalg.norm(long) / 2, tall, .85]), long, out[0]), .12)       # the ball's bed: no old skin stands through it
-        c.add(c.egg(middle[0] - out[0] * BEAD[k], np.array([np.linalg.norm(long) / 2, tall, .62]), long, out[0]), .1)
-        p, m, t = run(*at(c, v, LID[v]), 60, 4)              # the upper lid lies over the ball's top edge
-        c.add(c.strip((p + m * .02)[::4], m[::4], np.interp(t[::4], [0, .25, .75, 1], [.08, .24, .24, .08]), np.interp(t[::4], [0, .25, .75, 1], [.02, .17, .17, .02])), .12)
-        q, m = at(c, v, PUPIL[v])                            # an uneven hollow in the ball: deep under the front of the upper lid, running out to the back; never a ring
-        c.cut(c.egg(q[0] + m[0] * .3 + (q[1] - q[0]) * .2, (.95, .38, .52), long, m[0] + (0, -.35, 0)), .22)
+        c.add(c.egg(middle[0] - out[0] * BEAD[k], np.array([np.linalg.norm(long) / 2, tall, .62]), long, out[0]), .08)
+        p, m, t = lid                                        # the heavy upper lid lies over the ball's top edge and round its front corner
+        c.add(c.strip((p - m * .12)[::4], m[::4], np.interp(t[::4], [0, .2, .75, 1], [.12, .34, .36, .14]), np.interp(t[::4], [0, .2, .75, 1], [.04, .24, .26, .06])), .2)
 
 
 # from each nostril a channel runs down and in to a V: the pad between them stands proud, its flanks fall into the channels. Front photo, outer top to
@@ -454,7 +491,7 @@ def cobra(c):
         c.add(c.strip((p + n * .02)[k], n[k], .2, [.02, .08, .14] + [.17] * 6 + [.13, .03]), .12)
     # head: a blunt block over the throat, its flat underside running down into the hood
     c.add(c.strip([(-.74, 16.02, -6.6), (-.74, 16.05, -7.8), (-.76, 15.75, -9.0), (-.78, 15.5, -9.8)], (0, 1, .1), [1.22, 1.6, 1.72, 1.5], [.72, .9, 1.1, 1.15], 2.6), .3)
-    c.add(c.egg((-.7, 16.18, -6.68), (1.32, .86, .9), (1, 0, 0), (0, 1, 0)), .9)                    # snout
+    c.add(c.egg((-.7, 16.18, -6.68), (1.6, .86, .9), (1, 0, 0), (0, 1, 0)), .6)                    # snout: a cap as broad as the neck
     # disc: seated on a short collar, a tight crease all round
     m, half, up = DISC
     c.add(c.strip([(-.76, 16.0, -8.9), (-.78, 16.45, -9.7)], (0, .85, .52), [1.5, 1.56], [1.15, 1.5], 2.), .9)
@@ -467,10 +504,33 @@ def cobra(c):
     for k, eye in ((1, (.88, 15.93, -8.36)), (-1, (-2.36, 15.89, -8.12))):
         eye, side = np.array(eye), np.array([k, 0, 0.])
         c.add(c.egg(eye, (1.05, .88, .5), (0, .3, 1), side), .2)
-        c.cut(c.egg(eye + side * .5 + (0, -.1, .16), (.74, .56, .32), (0, .5, 1), side), .16)      # the socket: deep below and in front, gone at the back
-        c.add(c.egg(eye + side * .2 + (0, .03, -.05), (.6, .46, .36), (0, .42, 1), side), .1)
+        c.cut(c.egg(eye + side * .5 + (0, -.1, .16), (.8, .66, .36), (0, .5, 1), side), .1)      # the socket: deep below and in front, gone at the back
+        c.add(c.egg(eye + side * .2 + (0, .03, -.05), (.6, .5, .4), (0, .42, 1), side), .1)
         c.add(c.egg(eye + side * .4 + (0, .12, .2), (.26, .2, .2), (0, 1, .4), side), .14)          # a chaser's bead is no ball
         c.add(c.strip([eye + (k * .38, a, b) for a, b in ((.1, -1.05), (.42, -.6), (.58, 0.), (.5, .5), (.24, .95))], side, [.12, .2, .26, .2, .1], [.01, .08, .14, .1, .01]), .22)        # the lid lies soft over the socket's top
+        a = np.linspace(0, 2 * np.pi, 15)[:, None]
+        c.add(c.strip(eye + side * .34 + np.cos(a) * np.array([0, .3, 1]) * .93 + np.sin(a) * np.array([0, 1, -.3]) * .74, side, .13, .16), .08)      # and a rim runs right round it
+
+
+# the cobra's face, cut last with the edge of a tool. View, line, half its width along it, how deep: the crack between snout and eye, the end of the slot under
+# the eye behind the hood's cord; and the mouth, right round under the snout
+CUTS = [('L', [(1030, 104), (1035, 116), (1040, 134), (1044, 156), (1050, 180)], [.04, .15, .19, .15, .03], [.05, .42, .5, .4, .05]),
+        ('L', [(1097, 199), (1104, 216), (1112, 234), (1126, 247)], [.05, .17, .2, .06], [.05, .4, .42, .05]),
+        ('R', [(335, 146), (331, 166), (325, 192), (316, 224)], [.04, .15, .17, .03], [.05, .4, .42, .05]),
+        ('R', [(302, 208), (288, 219), (272, 228), (262, 236)], [.1, .22, .26, .12], [.2, .65, .75, .25])]
+MOUTH_LINE = [(596, 174), (612, 164), (632, 158), (662, 162), (692, 158), (714, 166), (733, 178)]
+PLANES = [('F', (636, 128), (-.55, .5, .7), .04), ('F', (694, 128), (.55, .5, .7), .04)]
+
+
+def cobra_face(c):
+    for v, px, n, deep in PLANES:
+        c.facet(at(c, v, [px])[0][0], n, deep, soft=.18)
+    p, n, t = run(*at(c, 'F', MOUTH_LINE), 60, 2)
+    c.fall(p, np.tile([0, -1., .1], (len(p), 1)), n, .04 * np.clip(6 * np.minimum(t, 1 - t), 0, 1), .8, .1)
+    c.cut(c.strip(p[::4], n[::4], np.interp(t[::4], [0, .12, .88, 1], [.05, .13, .13, .05]), np.interp(t[::4], [0, .12, .5, .88, 1], [.04, .22, .07, .22, .04])), .1)
+    for v, px, wide, deep in CUTS:
+        p, n = at(c, v, px)
+        c.cut(c.strip(p, n, wide, deep), .06)
 
 
 def edges(c):
@@ -492,6 +552,7 @@ def edges(c):
     for k in (1, -1):
         for q in np.stack([middle + k * half, y, z], 1):
             c.iron(q, .8, .1)                        # the hood's thin edge without the grid's teeth
+    cobra_face(c)
 
 
 def block(step=.1):
