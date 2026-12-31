@@ -339,10 +339,11 @@ def seat_body(spec: tuple) -> m3d.Manifold:
         W, W, **({} if kind == "collet" else {"hole_ratio": None})))
 
 
-def flat_seat_cutter(outline: str, L: float, W: float, height: float) -> m3d.Manifold:
-    """The seat of a flat-backed stone of any outline, tagged: a flat bed at z = 0, open upwards over the whole stone."""
+def flat_seat_cutter(outline: str | tuple, L: float, W: float, height: float) -> m3d.Manifold:
+    """The seat of a flat-backed stone of any outline (a name, or the stone's own points), tagged: a flat bed at z = 0, open
+    upwards over the whole stone."""
     import export
-    if outline not in FLAT_OUTLINES:
+    if isinstance(outline, str) and outline not in FLAT_OUTLINES:
         raise ValueError(f"no seat for a flat-backed stone of outline {outline!r}; known: {', '.join(FLAT_OUTLINES)}")
     cs = m3d.CrossSection([export._outline(outline, L, W, 160).tolist()]).offset(FLAT_FIT, m3d.JoinType.Round, 2.0, 96)
     return tag_seat(m3d.Manifold.extrude(cs, height), "flat", outline, L, W)
@@ -357,7 +358,12 @@ def seats_from_data(rows: list) -> list[tuple[tuple, np.ndarray]]:
             L, W, extra = float(L), float(W), tuple(float(v) for v in extra)
             pose = np.asarray(pose, float)
             turn = pose[:, :3]
-            sound = (kind in SEAT_KINDS and shape in (*FANCY_SHAPES, "cabochon", *CALIBRATED_CUTS) and 0 < W <= L <= 40
+            own = kind == "flat" and not isinstance(shape, str)                              # a hand-cut stone's own points
+            if own:
+                shape = tuple((float(x), float(y)) for x, y in shape)
+            known = 3 <= len(shape) <= 400 and all(abs(v) <= 40 for p in shape for v in p) if own else (
+                shape in (*FANCY_SHAPES, "cabochon", *CALIBRATED_CUTS))
+            sound = (kind in SEAT_KINDS and known and 0 < W <= L <= 40
                      and len(extra) == {"fancy": 1, "head": len(extra) and 3}.get(kind, 0)
                      and all(math.isfinite(v) and 0 <= v <= 90 for v in extra)
                      and pose.shape == (3, 4) and np.isfinite(pose).all()

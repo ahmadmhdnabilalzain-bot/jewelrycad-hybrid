@@ -93,6 +93,28 @@ def test_a_flat_backed_stone_of_another_size_height_place_or_outline_is_refused(
     assert gem_fit.check(metal, [other])[1], 'a marquise is not read off a pear seat'
 
 
+HAND_CUT = ((-2.0, -.6), (-1.2, -1.1), (.9, -1.0), (1.8, -.5), (2.1, .3), (1.2, 1.1), (-.7, 1.2), (-1.8, .5))
+
+
+def test_a_stone_of_its_own_outline_is_held_to_that_outline():
+    """An old stone cut by hand has no named cut: its points are the cut, for the seat, the reading and the plain data."""
+    metal, stone = _flat(HAND_CUT, 4.1, 2.3)
+    assert gem_fit.check(metal, [stone]) == ([], []), gem_fit.check(metal, [stone])
+    back = replace(stone, extra=stone.extra | {'outline': [list(p) for p in HAND_CUT]})        # as a file gives it back
+    assert gem_fit.check(metal, [back]) == ([], [])
+    (spec, pose), = seats.read_seats(seats.trimesh_to_manifold(metal), None)
+    row = [spec[0], [list(p) for p in spec[1]], *spec[2:], pose.tolist()]
+    assert seats.seats_from_data([row])[0][0] == spec
+    other = replace(stone, extra=stone.extra | {'outline': 'oval'})
+    assert gem_fit.check(metal, [other])[1], 'an oval is not read off a hand-cut seat'
+    for wrong in ([[0, 0], [1, 1]], [[0, 0], [1, 'x'], [1, 1]], [[0, 0], [1, 99], [1, 1]], [[0, 0], [1, float('nan')], [1, 1]]):
+        try:
+            seats.seats_from_data([[spec[0], wrong, *spec[2:], pose.tolist()]])
+        except ValueError:
+            continue
+        raise AssertionError(f'{wrong} went through')
+
+
 def test_a_flat_seat_record_that_was_never_cut_says_nothing():
     metal, stone = _flat()
     solid = seats.manifold_to_trimesh(m3d.Manifold.cube((12, 12, 2), True).translate((0, 0, -1)))
