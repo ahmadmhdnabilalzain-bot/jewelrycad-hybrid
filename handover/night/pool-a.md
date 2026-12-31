@@ -76,3 +76,33 @@ It is one reader of the same model family as the writer, not an independent jewe
 missing. What is missing is mostly **reading the photo** (scale, stone diameter, telling setting styles and claw
 count apart) and size tables (carat to mm above 2 mm). Three places contradict each other and need one answer:
 eternity gap against pavé gap, claw seat depth against seat size, height of the upper gallery rail.
+
+## The reading page, measured (`pool-a_page.tsv`)
+
+Another agent wrote 80 questions before it saw anything, then answered them from the page alone, no search.
+
+| Kind | Fit | Weak | Missing | Fits resting only on grade C |
+|---|---|---|---|---|
+| pavé, eternity | 15 | 3 | 2 | 5 |
+| solitaire | 16 | 3 | 1 | 7 |
+| bezel | 14 | 3 | 3 | 2 |
+| signet | 15 | 2 | 3 | 3 |
+
+9 of 80 missing (11 %), against 2-3 % wanted. One reader of the writer's model family. Missing: stone size from a photo
+with no scale, a pre-print check list, band size on a bezel ring, east-west bezel, finish allowance (bezel, signet),
+which way a crest faces, resizing a wide signet. Rows that pull against each other: pavé gap (eternity 0.10-0.20
+against field 0.05), metal under a pavé or flush stone (three answers), gallery rail height, shank floors by karat.
+
+## Caster and setter questions searched, wax first (`knowledge/decisions/casting.yaml`)
+
+11 new rows, 8 older rows sharpened, the 14 questions marked searched. Almost all grade C: many casting sites are
+refused by this network (read as search summaries), and no printer, rubber or wax maker publishes a minimum wall or claw.
+Not done: measuring our own open data. Where the engine is on the unsafe side of what was found (no limit changed):
+
+- `castability` `print_min_feature` 0.20/0.15 and `THIN_WALL_MM` 0.12 are resin figures; wax is 0.8 wall, 1.0 free wire
+  (our judgement from bureau figures), 1.0 wall through a rubber mould.
+- `THRESHOLDS` wire, plate, structural 0.25/0.18 and claw fail 0.33 are far under every wax figure (designer files).
+- `printers.pixel_check` applies the resin pixel rule to the wax printers although their profile says `pixel_rule: false`.
+- `export.shrink_factor` stops at 1.05; a vulcanised mould route is quoted at 5-7 %. No mould route is modelled at all.
+- Tension set drawn from 2.2 mm; every published example is 2.5-4.0.
+- Cast-in-place seats at girdle +0.03; public advice is split, the safe side where unknown is smaller.
