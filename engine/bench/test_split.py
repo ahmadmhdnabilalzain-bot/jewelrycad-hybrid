@@ -297,6 +297,39 @@ def test_the_lightweight_version_never_ships_the_standard_weight_castings():
     assert abs(sum(m.volume for _, m in light.parts) - light.metal.volume) < 0.01, [m.volume for _, m in light.parts]
 
 
+def _links(gap, count=5):
+    """Square links through one another, `gap` apart at every joint."""
+    flat = _box(6, 6, 1) - _box(4, 4, 2)
+    step = 4.0 - gap
+    out = flat
+    for i in range(1, count):
+        out += (flat.rotate((90, 0, 0)) if i % 2 else flat).translate((i * step, 0, 0))
+    assert len(out.decompose()) == count
+    return out
+
+
+def test_links_threaded_too_close_get_a_plan_that_can_be_put_together():
+    piece = _piece(_links(0.15))
+    plan = split.propose(piece)
+    assert not plan.unsolved and plan.joint == 'soldered', plan.unsolved
+    solids = [(n, seats.trimesh_to_manifold(m)) for n, m in plan.parts]
+    stuck = [(a, b) for i, (a, x) in enumerate(solids) for b, y in solids[i + 1:] if split.threaded(x, y)]
+    assert not stuck and len(solids) == 7, (len(solids), stuck)          # three cast whole, two in halves
+    joints = [s for s in plan.steps if s.startswith('joint ')]
+    assert len(joints) == 4 and all('solder' in s for s in joints), plan.steps
+    assert len(plan.seams) == 2 and all(area > 0 for *_, area in plan.seams), plan.seams
+    rows, total = split.parts_list(piece.order, plan)
+    assert total['solder_g'] > 0 and abs(total['castings_g'] - _links(0.15).volume() * weight.density('18k', 'yellow') / 1000) < 0.01
+
+
+def test_a_run_of_links_that_keeps_the_floor_stays_one_casting():
+    piece = _piece(_links(0.35))
+    reasons = split.needed(piece)
+    assert not _kinds(reasons), reasons
+    plan = split.propose(piece, reasons)
+    assert split.verdict(piece, reasons) == 'one casting' and len(plan.parts) == 1 and not plan.steps, plan
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):
