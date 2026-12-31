@@ -57,7 +57,7 @@ decisions:
     supersedes: []
 
   enamel_and_later_repair:
-    question: Can an enamelled ring or pendant be resized or soldered later?
+    question: Can an enamel ring or pendant be resized or soldered later?
     when: a customer asks for a size change or a repair on a piece with fired enamel
     for: [enamel]
     page: 'agent/skills/wear_repair.md#Resizing and future repair'

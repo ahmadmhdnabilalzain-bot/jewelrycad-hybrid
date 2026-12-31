@@ -3573,3 +3573,80 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: baby_earring_form
+  matters: breaks
+  kind: child earring
+  to_close: a paediatric or standards body's page
+  times: 0
+  improvised: ''
+  status: open
+- row: child_ring_or_not
+  matters: does not fit
+  kind: child ring
+  to_close: a children's size table and a safety standard opened
+  times: 0
+  improvised: ''
+  status: open
+- row: chewed_piece_edges_and_thickness
+  matters: breaks
+  kind: child
+  to_close: a toy or jewellery safety standard opened
+  times: 0
+  improvised: ''
+  status: open
+- row: child_stones
+  matters: stone lost
+  kind: child
+  to_close: a safety standard opened
+  times: 0
+  improvised: ''
+  status: open
+- row: child_pendant_weight_and_cord
+  matters: breaks
+  kind: child
+  to_close: ASTM F2923 opened
+  times: 0
+  improvised: ''
+  status: open
+- row: baby_bangle_that_grows
+  matters: breaks
+  kind: child bangle
+  to_close: a maker's page on baby bangles
+  times: 0
+  improvised: ''
+  status: open
+- row: character_charm_copyright
+  matters: not sorted
+  kind: any
+  to_close: a lawyer's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ring_size_from_a_photo
+  matters: does not fit
+  kind: ring
+  to_close: a measured study of sizing from photos
+  times: 0
+  improvised: ''
+  status: open
+- row: oval_bangle_inside
+  matters: does not fit
+  kind: bangle
+  to_close: a maker's oval size chart
+  times: 0
+  improvised: ''
+  status: open
+- row: weight_told_to_customer
+  matters: not sorted
+  kind: any
+  to_close: the founder's or workshop's weight policy
+  times: 0
+  improvised: ''
+  status: open
+- row: size_told_to_customer
+  matters: does not fit
+  kind: any
+  to_close: the workshop's measured delivery record
+  times: 0
+  improvised: ''
+  status: open

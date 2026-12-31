@@ -1,0 +1,68 @@
+# Sizes taken from a person, a photo or a bent piece, and what is promised to the customer. Format: settings.yaml.
+decisions:
+
+  ring_size_how_to_measure:
+    question: How is a customer's finger measured for size, directly or from a ring they own?
+    when: how do I measure a customer's ring size, a large knuckle, a surprise gift
+    for: [ring]
+    page: 'agent/skills/resize.md#Two kinds of size, two kinds of row'
+    answer: "Not with string or paper. Slide finger gauges (half sizes; a wide gauge for a wide piece) on that finger: snug, and able to pass the knuckle. From one the customer owns: read it on a mandrel, a very wide one at its middle. One worn on another finger does not give the size"
+    grade: A
+    basis: "https://4cs.gia.edu/en-us/blog/how-to-determine-ring-size-tips-and-ring-size-chart/ opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  ring_size_from_a_photo:
+    question: Can the ring size be read from a photo of the hand?
+    when: can I tell the ring size from a photo of her hand, only a picture is sent
+    for: [ring]
+    page: 'agent/skills/measuring.md'
+    answer: "No: a photo has no true scale and shows one side of the finger, not the knuckle. Ask for a measured size or a ring mailed or measured by a local jeweller. If the order cannot wait, say the size is a guess, pick a band that can be resized and write it on the order sheet (our judgement)"
+    grade: C
+    basis: "our judgement; no page read sizes a finger from a photo; GIA sizes by gauge or mandrel (ring_size_how_to_measure)"
+    agrees: []
+    supersedes: []
+
+  out_of_round_ring_or_bangle:
+    question: How is the size taken from a ring or bangle that is bent, oval or chewed, and how is it trued?
+    when: the old ring is bent oval, how do I take its size, or a casting came out oval
+    for: [ring, bracelet]
+    page: 'agent/skills/wear_repair.md#Resizing and future repair'
+    answer: "A ring out of round reads smaller than it is on a mandrel: do not read it as it is. Round it first on the mandrel with a mallet that does not mark, then read it; with stones, thin or cracked metal or a shaped inside, do not hammer: measure the inside circumference with a strip and divide by 3.14"
+    grade: B
+    basis: "https://www.ganoksin.com/article/ring-sizing-tips-tricks/ opened (out-of-round rings appear smaller; round with a mallet); the strip for stone set pieces is our judgement; no code holds it"
+    agrees: []
+    supersedes: []
+
+  oval_bangle_inside:
+    question: How are the two inside diameters of an oval bangle set from the hand or wrist measure?
+    when: an oval or hinged bangle is drawn and only one circumference is known
+    for: [bracelet]
+    page: 'agent/skills/wearing.md#Bangles and bracelets'
+    answer: "Inside circumference of an oval is about 3.14 x (wide + narrow) / 2; keep narrow at about 0.8 to 0.9 of wide (60 by 50 gives about 173). A hinged one is set from the wrist plus 10 to 20, a slip-on one from the folded hand, not the wrist (our judgement); ask and measure both"
+    grade: C
+    basis: "geometry; the ratio is our judgement; the allowances are bangle_over_stiff_thumb"
+    agrees: []
+    supersedes: []
+
+  weight_told_to_customer:
+    question: What weight tolerance is promised to the customer before the piece is cast, and on what is the price set?
+    when: 22k bangles sold by gram, how close must my model weight be, the piece weighs more or less
+    for: [every]
+    page: 'agent/skills/weight.md'
+    answer: "Do not promise the model's weight: quote it as a range of plus or minus 5 to 10 percent, price the gold on the finished piece as weighed, and write both on the order sheet. If the customer fixed a maximum, design 10 percent under it (our judgement); weigh the casting before setting"
+    grade: C
+    basis: "our judgement; the band is the one fin_quality_check uses; no page read states a trade tolerance on weight; ask the caster for his record"
+    agrees: []
+    supersedes: []
+
+  size_told_to_customer:
+    question: What size tolerance is promised on the finished ring, bangle or chain?
+    when: the customer asks how exact the finished size will be
+    for: [every]
+    page: 'agent/skills/resize.md#Prove it'
+    answer: "Do not promise the exact figure: ring within a quarter size (0.2 on the inside diameter), bangle within 0.5 to 1.0 inside, chain or bracelet within 3 to 5 of the order (our judgement). The model itself allows 0.1 either way on a ring bore; measure the finished piece before delivery"
+    grade: C
+    basis: "casting_size_tolerance and us_size_to_bore for the ring; the other figures are our judgement; ask the workshop"
+    agrees: []
+    supersedes: []
