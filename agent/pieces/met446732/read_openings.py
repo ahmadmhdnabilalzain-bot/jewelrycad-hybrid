@@ -26,11 +26,12 @@ sys.path[:0] = [str(HERE.parents[2] / 'engine'), str(HERE)]
 import build as kada
 from bench import break_through, cutout, look
 
+STUB = 1.2                     # mm2: an opening that a border made smaller than this may go where the photo shows gold
 SIZES = (1.0, .94, .88)            # of an opening on the far side: smaller only where the photo clearly shows gold (view 2: as large as in front)
 REACH = .62                     # mm along the hoop and round it
 STEP = .07
 FACING = .42                    # cosine to the lens from which an opening is read; nearer the edge it is squeezed too flat
-BAR = .45                       # mm of metal between two openings: the even order leaves .47
+BAR = kada.BAR
 PULL = .10                      # what a shift of REACH has to gain, in the units of the score: against a flat or blurred place
 
 
@@ -176,6 +177,7 @@ def held_apart(off: dict) -> dict:
 
 FINE = 2                        # the see-through picture is drawn at so many times the photo's pixels
 WEIGHTS = kada.STANDARD, kada.LIGHT
+break_through.OPEN_SHARE *= 1.5  # here only, in this program's own reading: what it calls open must hold on the finished metal in the sign-off too
 ASIDE = .35                     # mm an opening may still go: glare and dirt hide the edge of some
 
 
@@ -198,7 +200,7 @@ class Through:
 
     def drawn(self, form) -> list[np.ndarray]:
         q = np.array(form.exterior.coords)
-        return [self.cam.project(kada.hoop_place(q[:, 0], q[:, 1] / kada.TUBE_R, r))[0] for r in (kada.TUBE_R, *(kada.TUBE_R - w.hoop for w in WEIGHTS))]
+        return [self.cam.project(kada.hoop_place(q[:, 0], q[:, 1] / kada.TUBE_R, r))[0] for r in (kada.TUBE_R - kada.WORN, *(kada.TUBE_R - w.hoop for w in WEIGHTS))]          # the skin's edge is broken
 
     def closed(self, box: tuple[int, int, int, int], names=None) -> list[tuple[float, float, float]]:
         """(width mm, x, y) of each see-through hole in the photo's box (x0, y0, x1, y1) where the photo shows gold, in
@@ -220,7 +222,7 @@ class Through:
         for k, at in enumerate(find_objects(parts), 1):
             inside = parts[at] == k
             width = 2 * distance_transform_edt(np.pad(inside, 1)).max() / (FINE * kada.PX_PER_MM)
-            if width >= break_through.smallest_mm(kada.PX_PER_MM):
+            if width >= .9 * break_through.smallest_mm(kada.PX_PER_MM):
                 ys, xs = np.nonzero(inside)
                 ys, xs = ys + at[0].start, xs + at[1].start
                 hole = break_through.Hole(ys // FINE + y0, xs // FINE + x0, len(ys) / FINE ** 2, width)
@@ -243,14 +245,16 @@ class Through:
                 far_off = {n: np.hypot(*(self.rings[n][0].mean(0) - (x, y))) for n in self.names}
                 here = [n for n in self.names if far_off[n] < 230]
                 before = len(self.closed(box, here))
-                near = [n for n in self.names if far_off[n] < 50 and self.forms[n].area > 1.2]
+                near = [n for n in self.names if far_off[n] < 50]
                 if before:
                     self.move_one(near, moves, box, before, here)
         return len(self.closed(whole))
 
     def move_one(self, near, moves, box, before, here) -> None:
-        for z, d, n in ((z, d, n) for z in SIZES for d in [*moves, (0.0, 0.0)] for n in near):          # smaller only where no move does
+        for z, d, n in ((z, d, n) for z in (*SIZES, 0.0) for d in [*moves, (0.0, 0.0)] for n in near):     # smaller only where no move does
             old, ring = self.forms[n], self.rings[n]
+            if z == 0 and (old.area > STUB or d != (0.0, 0.0)) or old.area == 0:                # none at all: only a border's remnant
+                continue
             new = translate(scale(old, z, z, origin='centroid'), *d)
             if any(apart(new, self.forms[m]) < self.room[n, m] - 1e-6 for m in self.beside[n]):
                 continue
@@ -266,7 +270,14 @@ class Through:
 if __name__ == '__main__':
     found = held_apart(read(sys.argv[1]))
     found |= read_far(sys.argv[1], found)
-    print('left:', Through(sys.argv[1], found).settle(), flush=True)
+    for _ in range(4):                                                          # what counts is what the build makes of the written places
+        found = {k: [round(float(x), 2) for x in v] for k, v in found.items()}
+        left = Through(sys.argv[1], found)
+        now = left.settle()
+        print('left:', now, flush=True)
+        again = {k: [round(float(x), 2) for x in v] for k, v in found.items()}
+        if not Through(sys.argv[1], again).closed((100, 100, kada.SIZE_1[0] - 100, kada.SIZE_1[1] - 100)):
+            break
     forms = [f for _, f in kada.all_openings(found)]
     print(f'the narrowest bar between two openings: {min(apart(forms[i], forms[j]) for i, j in neighbours(forms)):.2f} mm, '
           f'{min(apart(a, b) for f in [[g for _, g in kada.all_openings({})]] for a, b in ((f[i], f[j]) for i, j in neighbours(f))):.2f} in the even order')

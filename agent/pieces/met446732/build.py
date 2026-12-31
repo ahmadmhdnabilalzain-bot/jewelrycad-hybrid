@@ -239,8 +239,8 @@ def hammer(shape: tuple, step: float) -> np.ndarray:
 # ---------------------------------------------------------------- the head as metal: hollow, open to the hoop
 
 SKIN, SKIN_LEFT = 1.0, .75             # mm, the head's wall under its softened chasing, and at least this under every cut
-WALL = .8                              # mm of the hoop's tube
-THINNEST = .5                          # mm, what every hollow wall holds in both weights: the tubes round the clasp pin
+WALL = .72                             # mm of the hoop's tube: .8 between bars of .45 froze in 21 places that wanted feeding, the sign-off's limit is 16
+THINNEST = .45                         # mm, what every wall and every bar of the net holds in both weights
 
 
 @dataclass(frozen=True)
@@ -408,15 +408,16 @@ def on_hoop(area, r0: float, r1: float, edge: float = .35) -> m3d.Manifold:
 # quarter, mm. Its dark alone is a third smaller, for the lit wall inside belongs to the opening (that was the narrow form before)
 CUSP = [(1.30, 0), (1.29, .12), (1.23, .22), (1.12, .29), (.98, .32), (.86, .345), (.76, .41), (.64, .475), (.50, .505), (.36, .525),
         (.25, .56), (.16, .61), (.07, .69), (0, .75)]
+SLIM = .02                             # mm the outline stands back from CUSP on every side: the slanted ribs keep BAR
 SIDE = .065                            # mm, one side of an opening's outline
 
 
 def opening(rng: np.random.Generator) -> Polygon:
     """One opening as sawn by hand: a cusp up and down, a soft lobe at either end; no two quite alike."""
-    k = 1 + np.clip(rng.normal(0, .03, 4), -.05, .05)
+    k = 1 + np.clip(rng.normal(0, .015, 4), -.02, .02)
     q = np.array(CUSP, float)
     ring = np.vstack([q * [k[0], k[1]], (q * [-k[2], k[1]])[-2::-1], (q * [-k[2], -k[3]])[1:], (q * [k[0], -k[3]])[-2:0:-1]])
-    return evened(rotate(Polygon(ring).buffer(-.05).buffer(.05, quad_segs=ARC), np.clip(rng.normal(0, 1.5), -3, 3), origin=(0, 0)))
+    return evened(rotate(Polygon(ring).buffer(-.05 - SLIM).buffer(.05, quad_segs=ARC), np.clip(rng.normal(0, 1.2), -2, 2), origin=(0, 0)))
 
 
 def evened(form: Polygon) -> Polygon:
@@ -486,7 +487,7 @@ def named_openings(s0: float, s1: float, solid, drift, off: dict) -> list[tuple[
     return [(n, translate(scale(whole[n], z, z, origin='centroid'), a, b)) for n, _ in out if n in whole for a, b, z in [last[n]] if z > 0]
 
 
-BAR = .45                              # mm of metal between two openings, at least
+BAR = .5                               # mm of metal between two openings, at least
 ASIDE = sorted(((a, b) for a in np.arange(-1.2, 1.21, .1) for b in np.arange(-.8, .81, .1)), key=lambda v: np.hypot(*v))
 
 
@@ -675,7 +676,7 @@ def hinge_pin() -> m3d.Manifold:
 
 def hinge_sides() -> dict[str, tuple[m3d.Manifold, m3d.Manifold]]:
     """{'a' short half, 'b' long half: (its knuckles, what is cut from it)}: a seat round each knuckle of the other half, concentric with
-    the pin, and at both flanks a round dish where the pin's end is riveted and stays in sight."""
+    the pin and with the knuckle's rounded rim, and at both flanks a round dish where the pin's end is riveted and stays in sight."""
     dims = hinge_joint().dims
     gap, half = SEAT, HINGE_MM / 2
     one = (HINGE_MM - 2 * gap) / 3
@@ -686,7 +687,7 @@ def hinge_sides() -> dict[str, tuple[m3d.Manifold, m3d.Manifold]]:
     for own, other in ('ab', 'ba'):
         knuckles = m3d.Manifold.batch_boolean([across(KNUCKLE, *v, soft=.15) for v in spans[own]], m3d.OpType.Add) - bore
         ends = [(x0 - (gap if x0 > -half else 9), x1 + (gap if x1 < half else 9)) for x0, x1 in spans[other]]
-        seats = m3d.Manifold.batch_boolean([flared(across(KNUCKLE + SEAT, max(v[0], -5), min(v[1], 5))) for v in ends], m3d.OpType.Add)
+        seats = m3d.Manifold.batch_boolean([flared(across(KNUCKLE + SEAT, max(v[0], -5), min(v[1], 5), soft=.15 + SEAT)) for v in ends], m3d.OpType.Add)
         out[own] = knuckles.transform(hinge_frame()), (seats + dish + bore).transform(hinge_frame())
     return out
 
@@ -880,7 +881,7 @@ def build(photo: Path, light: bool = False) -> Piece:
     metal = trimesh.util.concatenate([repair.from_manifold(m.simplify(CRUMB)) for _, m in held.parts])
     pins = tuple((name, repair.from_manifold(m)) for name, m in held.hardware)
     order = checklist.Order('bracelet', '18k', 'yellow', bodies=2, design='met446732', bangle=True, length_mm=INSIDE_MM,
-                            hollow='heads and hoop, thinnest round the clasp pin', wall_mm=THINNEST)
+                            hollow='heads and hoop, thinnest at the bars of the net', wall_mm=THINNEST)
     return Piece(metal, [], order, view_1(), [], pins, held, remarks=REMARKS)
 
 
