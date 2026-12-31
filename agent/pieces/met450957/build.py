@@ -40,7 +40,7 @@ from traced import GROUND, GROUND_LACE  # noqa: E402
 
 BORE_MM = 21.6                       # US 12 1/4: the table's underside and the band's inside, solved from the four views
 TABLE_Z = (10.8, 12.65)              # under and top face of the table
-STEP_MM = 0.065
+STEP_MM = 0.058
 ALONG_FINGER = .955                    # the whole ring drawn in along the finger to the catalogue's depth; the hole stays round
 SIMPLIFY_MM = .0004                    # the facets may leave the field by this; the file stays under DELIVER_FACES
 HEX = [(12.4, 0), (7.0, 10.9), (-6.2, 10.9), (-12.4, -.1), (-6.5, -10.5), (6.8, -10.5)]     # the plate's corners, uneven as the photo's
@@ -234,10 +234,19 @@ def oval_prism(at, r, top):
 
 
 def frame():
-    """The quatrefoil's slim flat band; its nicks and the lines beside it are the photo's own (`sunk`)."""
+    """The quatrefoil's slim flat band; the lines beside it are the photo's own (`sunk`)."""
     out = []
     for lobe in LOBE_LINES:
         out.append(Stroke(line([tuple(p) for p in lobe], (.55, BAND_HALF), FRAME_TOP - .55, power=4.0), blend=.04))
+        s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(lobe, axis=0), axis=1))]
+        for i, at in enumerate(np.arange(.4, s[-1] - .25, .56)):                          # its nicks, as uneven as the graver's
+            at += .1 * np.sin(4.7 * i + s[-1])
+            c, a, b = (np.array([np.interp(u, s, lobe[:, k]) for k in (0, 1)]) for u in (at, at - .2, at + .2))
+            d = (b - a) / np.linalg.norm(b - a)
+            n = np.array([-d[1], d[0]])
+            slant = .13 * np.sin(2.9 * i + 1)
+            out.append(Stroke(line([tuple(c - .5 * n - slant * d), tuple(c + .5 * n + slant * d)], [(.2, .12), (.24, .15)],
+                                   FRAME_TOP + .03), 'cut', .02))
     return out
 
 
@@ -364,7 +373,7 @@ def dome(x, y):
     z0, z1 = TABLE_Z
     if y == 0:                                                        # a plump knob standing on the cap, its foot in the plate
         s = np.sign(x)
-        return [Stroke(Ball((s * 11.15, -.1, 13.05), (1.3, 1.3, 1.2)), blend=.08),
+        return [Stroke(Ball((s * 10.95, -.1, 13.25), (1.3, 1.3, 1.2)), blend=.08),
                 Stroke(rod([(s * 10.2, -.1, z1 - .6), (s * 11.2, -.1, z1 + .1)], [1.0, 1.1]), blend=.2)]
     d = np.array([x, y, 0.0]) / np.hypot(x, y)
     t = np.array([-d[1], d[0], 0.0])
@@ -462,22 +471,25 @@ def on_band(sx, y, z, lift=0.0):
     return (sx * x * k, y, z * k)
 
 
-def on_shield(sx, pixels, lift=0.0):
+def on_shield(sx, pixels, lift=0.0, within=1.0):
     """Pixels of the shoulder's photo laid on the band's outer face. The picture's middle line leaves the ring's a little
-    below the shield (the camera's own error, measured on the tongue): taken out."""
+    below the shield (the camera's own error, measured on the tongue): taken out. within: no further out than this share
+    of the band's half width, so that a raised line ends on the metal."""
     out = []
     for u, v in pixels:
         x = 13.4
         for _ in range(25):
             _, y, z = place(u, v, x)
             y -= np.interp(z, [-5.5, -2.5, 1.0], [.75, .25, -.1])
+            wide = within * np.interp(np.degrees(np.arctan2(x, -z)), PHI, HALF_WIDTH)
+            y = float(np.clip(y, -wide, wide))
             x += .6 * (abs(on_band(1, y, z)[0]) - x)
         out.append(on_band(sx, y, z, lift))
     return out
 
 
 def chased(sx, pixels, half, lift=0.0, op='cut', blend=.04):
-    return Stroke(rod(on_shield(sx, pixels, lift), half), op, blend)
+    return Stroke(rod(on_shield(sx, pixels, lift, .84 if op == 'add' else 1.0), half), op, blend)
 
 
 def turned(u, v, r0, r1, turns, start, n=34):
@@ -666,6 +678,9 @@ def figure(sx):
     out = [
         Stroke(Shape(head_distance, egg), blend=.15),
         Stroke(rod([(sx * 12.3, -.1, 7.2), (sx * 12.1, 0, 4.4)], [1.7, 1.3]), blend=.3),              # neck, into the band
+        # the collar's point under the chin
+        Stroke(Limb([(sx * 12.6, -.1, 5.9), (sx * 13.1, 0, 4.9), (sx * 13.5, 0, 3.9)], [(1.5, .9), (1.0, .7), (.35, .4)],
+                    (0, 1, 0), 2.4), blend=.2),
         # the coif: a line round the face inside the head's outline, from the brim round under the chin
         Stroke(rod(on_face(sx, [(288, 470), (289, 510), (300, 555), (322, 596), (352, 625), (385, 634), (420, 624),
                                 (450, 597), (474, 556), (486, 512), (486, 474)]), .17), 'cut', .05),
@@ -675,9 +690,9 @@ def figure(sx):
         Stroke(rod(on_face(sx, [(374, 478), (376, 515), (378, 548), (379, 563)], .08),
                    [(.26, .26), (.3, .3), (.38, .4), (.42, .42)]), blend=.2),
         # the mouth: one cut between two short upright ones
-        Stroke(rod(on_face(sx, [(353, 579), (365, 583), (381, 585), (399, 582)], .0), .17), 'cut', .04),
-        Stroke(rod(on_face(sx, [(352, 574), (351, 594)], .04), [.1, .13]), 'cut', .03),
-        Stroke(rod(on_face(sx, [(400, 577), (401, 597)], .04), [.1, .13]), 'cut', .03),
+        Stroke(rod(on_face(sx, [(354, 582), (367, 583), (383, 585), (398, 585)], .0), .17), 'cut', .04),
+        Stroke(rod(on_face(sx, [(352, 574), (352, 590)], .04), [.1, .13]), 'cut', .03),
+        Stroke(rod(on_face(sx, [(400, 577), (400, 593)], .04), [.1, .13]), 'cut', .03),
     ]
     for eye in EYES:
         out += [Stroke(rod(on_face(sx, eye['brow'], .03), [.16, .24, .24, .16]), blend=.12),
@@ -687,16 +702,15 @@ def figure(sx):
                 Stroke(Ball(on_face(sx, [eye['pupil']], -.24)[0], (.36, .55, .3)), blend=.05),
                 Stroke(Ball(on_face(sx, [eye['pupil']], .14)[0], (.14, .2, .14)), 'cut', .03)]
     # the cap: its crest folded over to one side with a deep notch, a leaf mark, a row of nicks over the brim
-    crown = [((376, 378), (372, 395), (377, 418)), ((338, 388), (346, 384), (356, 390)), ((330, 402), (345, 407)),
-             ((388, 372), (384, 392), (392, 402))]
-    for path, half in zip(crown, (.13, .17, .13, .14)):
+    crown = [((374, 392), (371, 408), (376, 428)), ((330, 394), (341, 388), (354, 396)), ((326, 409), (343, 414))]
+    for path, half in zip(crown, (.17, .23, .18)):
         out.append(Stroke(rod(on_face(sx, path, CAP_LIFT), half), 'cut', .04))
-    out.append(Stroke(rod(on_face(sx, [(396, 392), (408, 372), (430, 372), (458, 388), (474, 408)], CAP_LIFT - .06),
-                          [.18, .26, .3, .28, .18]), blend=.15))                                               # the folded crest
-    out.append(Stroke(rod(on_face(sx, [(414, 388), (418, 402), (438, 406), (470, 415)], CAP_LIFT + .06),
-                          [.16, .24, .22, .13]), 'cut', .04))
-    for u, v in ((306, 426), (318, 429), (331, 426), (343, 422)):
-        out.append(Stroke(rod(on_face(sx, [(u, v), (u + 6, v - 4)], CAP_LIFT + .02), .12), 'cut', .02))
+    out.append(Stroke(rod(on_face(sx, [(392, 408), (404, 392), (430, 386), (458, 394), (476, 414)], CAP_LIFT + .02),
+                          [.2, .32, .36, .32, .2]), blend=.15))                                               # the folded crest
+    out.append(Stroke(rod(on_face(sx, [(410, 402), (420, 414), (442, 416), (470, 424)], CAP_LIFT + .06),
+                          [.2, .27, .25, .15]), 'cut', .04))
+    for u, v in ((304, 432), (317, 435), (331, 432), (344, 428)):
+        out.append(Stroke(rod(on_face(sx, [(u, v), (u + 6, v - 4)], CAP_LIFT + .0), .15), 'cut', .02))
     for sy in (1, -1):
         out += wing(sx, sy) + serpent(sx, sy)
     return out
@@ -758,8 +772,8 @@ def serpent(sx, sy):
     out = [Stroke(rod([tuple(q) for q in pts], [(h, h * .92) for h in half]), blend=.12)]
     # the web under the table's edge: the curled head grows out of the table's side, no daylight between them
     y = pts[7][1]
-    out.append(Stroke(rod([tuple(pts[7] * (1, 1, 1) - (0, 0, .25)), (sx * (12.5 - .5626 * abs(y) - .5), y, 11.3)], [.8, .75]),
-                      blend=.3))
+    inner = (sx * (12.4 - .52 * abs(y) - .7), y, 11.45)
+    out.append(Stroke(Limb([tuple(pts[7] - (0, 0, .35)), inner], [(.95, 1.0), (1.35, .72)], (0, 1, 0), 2.6), blend=.45))
     face = np.array([.88 * sx, 0, .47])
     slot = np.array([place(u, v, 11.6) for u, v in SLOT[sy]]) * (sx, 1, 1)
     out.append(Stroke(rod([tuple(q) for q in slot], [(.19, .6), (.23, .7), (.21, .6), (.16, .35), (.12, .2)]), 'cut', .06))
