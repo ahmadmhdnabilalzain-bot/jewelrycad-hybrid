@@ -65,6 +65,23 @@ def test_an_opening_that_the_photo_shows_too_passes():
     assert len(beside['problems']) == 1 and '(220, 300) px' in beside['problems'][0], beside
 
 
+def test_a_window_half_shut_or_missing_is_named_with_its_place():
+    """rg230: the outline lay on the photo's and two see-through openings were 60 and 80 % shut; nothing asked."""
+    shut = break_through.check(piece(drill(3, 1, 1.8)), photo((3, 1, 3)))['problems']
+    assert len(shut) == 1 and '(360, 280) px' in shut[0] and "0.34 of the photo's" in shut[0], shut
+    gone = break_through.check(piece(), photo((3, 1, 3)))['problems']
+    assert len(gone) == 1 and '(360, 280) px' in gone[0] and 'the build does not' in gone[0], gone
+
+
+def test_a_small_window_and_a_nearly_shut_one_are_told_by_their_share():
+    """rg230's second window was 0.23 % of the piece's pixels, under bench.openings' 0.3 %; a window nearly shut is not
+    'missing'."""
+    small = break_through.check(piece(drill(3, 1, .5)), photo((3, 1, 1.05)))['problems']
+    assert len(small) == 1 and "of the photo's" in small[0], small
+    nearly = break_through.check(piece(drill(3, 1, .5)), photo((3, 1, 3)))['problems']
+    assert len(nearly) == 1 and "of the photo's" in nearly[0], nearly
+
+
 def test_a_small_opening_that_the_cut_out_closed_is_a_note_and_no_problem():
     im = photo((3, 1, .6))
     assert not break_through.read(im).clear[280, 360]               # the cut-out fills it: its colour is what is left
