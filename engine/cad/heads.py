@@ -1092,7 +1092,7 @@ def pave_field(width: float, length: float, stone_d: float, plate: float | None 
     _pave_room(name, "length", length, d)
     plate = plate or max(HEAD_RULES["plate"], seats.RULES["pave_plate"] + 0.2)
     pitch = seats.pave_pitch(d)
-    bd = seats.bead_diameter(d)
+    bd = seats.pave_bead(d, karat)
     edge = bd * 0.6 + 0.1
     rows = max(1, int((inner - 2 * edge - d) // (pitch * math.sqrt(3) / 2)) + 1)
     per = max(1, int((length - 2 * edge - d) // pitch) + 1)
@@ -1163,7 +1163,7 @@ def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, ston
     d, other = _melee(stone_d, name)
     r_in, r_out = id_mm / 2, id_mm / 2 + thickness
     pitch = seats.pave_pitch(d)
-    bd = seats.bead_diameter(d)
+    bd = seats.pave_bead(d, karat)
     edge = bd * 0.6 + 0.1
     rows = max(1, int((width - 2 * edge - d) // (pitch * math.sqrt(3) / 2)) + 1)
     full = arc_deg >= 359.9

@@ -85,7 +85,7 @@ decisions:
     when: a scrolling vine or floral ground in Islamic style
     for: [motif.scroll]
     page: 'agent/skills/islamic_work.md#5. Arabesque'
-    answer: "One continuous stem that divides and spirals, mirrored about an axis, leaves and half-palmettes leaving along the tangent, every branch ending in a leaf or bud that touches metal; repeats whole. No figures or faces on a devotional piece. Wrong: loose scroll tips, stems of one even width, a living figure where the customer did not ask"
+    answer: "One continuous stem that divides and spirals, mirrored about an axis, leaves and half-palmettes leaving along the tangent, every branch ending in a leaf or bud that touches metal; repeats whole. Stem 0.7 to 1.2 wide swelling to the leaf, never under 0.5; measure. No figures or faces on a devotional piece. Wrong: loose scroll tips, stems of one even width, a living figure where the customer did not ask"
     grade: C
     basis: "Met essay on geometric and vegetal ornament (search: arabesque, abstraction, repetition, symmetry) and motif.md school table; our judgement"
     agrees: []
@@ -176,5 +176,104 @@ decisions:
     answer: "Keep exactly the marks of the supplied text; never add or drop one, above all in a verse. Make them on a plate (raised or engraved), strokes 0.4 to 0.6 or more; if they cannot be that large, make the piece larger or ask the customer for a text without marks. Every mark joins the metal. Wrong: marks lost in casting or polishing change the reading; measure the smallest"
     grade: C
     basis: "our judgement; floors from engine lettering rules; no published source on harakat in casting; measure"
+    agrees: []
+    supersedes: []
+
+  isl_long_text:
+    question: "How small can a long verse go on a pendant?"
+    when: "a whole verse such as Ayat al-Kursi is asked for on a small piece"
+    for: [motif.star_strap, style.arabian_amulet]
+    page: 'agent/skills/islamic_work.md#1. Sacred words'
+    answer: "It needs size: with letters that cast and can be read (alif about 2 to 3 mm and more) a long verse fills a disc of several centimetres. Never shorten or cut the verse to fit: offer a larger piece, laser engraving by a specialist from the verified text, or say no. Measure the laid text before the order. Wrong: a blurred verse nobody can read"
+    grade: C
+    basis: "our judgement; lettering.md readability; ask the customer"
+    agrees: []
+    supersedes: []
+
+  isl_calligraphy_bail:
+    question: "Where does the bail go on a calligraphy pendant?"
+    when: "a word or name hangs from a chain"
+    for: [motif.star_strap, style.arabian_amulet]
+    page: 'agent/skills/islamic_work.md#2. Script in the machine'
+    answer: "Two rings outside the word, clear of every letter by 0.5 to 1.0, at one height above the middle of the metal so it hangs level; a plate or frame takes one bail on the rim. Never pierce or thread a letter or a dot. Wrong: a tilted word, or a ring that reads as an extra letter. Also measure the chain for the hole"
+    grade: C
+    basis: "agent/skills/lettering.md rings outside the word; our judgement"
+    agrees: []
+    supersedes: []
+
+  isl_hamsa_size:
+    question: "How big and thick is a hand amulet pendant?"
+    when: "a hamsa is ordered without sizes"
+    for: [motif.star_strap, style.arabian_amulet]
+    page: 'agent/skills/islamic_work.md#6. Hand, eye, crescent'
+    answer: "Ask; a common worn size is about 15 to 30 mm high. Plate 0.8 to 1.2 mm, openwork walls 0.8, finger tips rounded, bail on the axis, the eye bezel sized after the bought bead is in hand: measure it. Wrong: sharp finger tips; a flat thin plate that bends"
+    grade: C
+    basis: "our judgement; no published size standard"
+    agrees: []
+    supersedes: []
+
+  isl_arch_motif:
+    question: "How are mihrab arches, domes and mosque outlines used?"
+    when: "an architecture motif frames a pendant or ring"
+    for: [motif.star_strap, style.arabian_amulet]
+    page: 'agent/skills/islamic_work.md#5. Arabesque'
+    answer: "Draw the arch from two circle arcs, symmetric, columns and frame as thick as the straps (0.8 to 1.2), the inside plain or a repeat cut on a mirror line. Do not set a picture of the Kaaba or a mosque where it is sat on or stepped on. Ask; measure. Wrong: a lopsided traced arch; spires thin as needles"
+    grade: C
+    basis: "our judgement; placement isl_sacred_placement"
+    agrees: []
+    supersedes: []
+
+  isl_finish:
+    question: "How are calligraphy and strapwork finished so they read?"
+    when: "the surface finish is not stated"
+    for: [motif.star_strap, style.arabian_amulet]
+    page: 'agent/skills/islamic_work.md#4. Geometry'
+    answer: "Raised letters and straps polished, ground satin, matte or darkened (silver), so the line stands out; leave raise of 0.4 to 0.6 so polishing does not wear it flat; measure after polish. Wrong: one mirror finish all over, unreadable; marks polished away"
+    grade: C
+    basis: "agent/skills/lettering.md finish; patterns_exact.md raise; our judgement"
+    agrees: []
+    supersedes: []
+
+  isl_name_transliteration:
+    question: "May we transliterate from a Latin spelling ourselves?"
+    when: "only Latin spelling is given and the piece is to be in Arabic"
+    for: [motif.star_strap, style.arabian_amulet]
+    page: 'agent/skills/islamic_work.md#2. Script in the machine'
+    answer: "Never alone: ask the customer for the spelling as they write it in Arabic (family papers, passport). Offered spellings are only suggestions they must choose and a reader must approve; sounds like p, v, g and vowels have more than one form. Wrong: a plausible spelling that is another name, cast in gold"
+    grade: C
+    basis: "our judgement; lettering.md customer confirms character by character"
+    agrees: []
+    supersedes: []
+
+  isl_pattern_on_round:
+    question: "How does a star or strap pattern go round a ring band or over a dome?"
+    when: "strapwork on a band, bangle or dome"
+    for: [motif.star_strap, style.arabian_amulet]
+    page: 'agent/skills/islamic_work.md#4. Geometry'
+    answer: "Band: a whole number of repeats round the finger or wrist, unit length = circle / n, adjust height not angles; no sacred text in the seam. Dome: map one sector and rotate it, never wrap a flat square grid. Strap 0.8 to 1.2 mm; measure the seam. Wrong: a half star at the seam; stretched stars near the rim"
+    grade: C
+    basis: "our judgement; patterns_exact.md one sector and rotate; measure"
+    agrees: []
+    supersedes: []
+
+  isl_amulet_case:
+    question: "How is an amulet box pendant (a case that holds a written text) built?"
+    when: "a taʿwiz case, prayer box or cylinder pendant"
+    for: [motif.star_strap, style.arabian_amulet]
+    page: 'agent/skills/islamic_work.md#1. Sacred words'
+    answer: "A hollow cylinder or box with a fitted lid and two or three loops along the top; wall 0.7 to 0.9 mm, inside sized on the customer's folded paper plus about 1: measure it. The paper is the customer's; we write nothing for it. No solder or heat once the paper is in. Wrong: a lid that falls off; a case sealed shut"
+    grade: C
+    basis: "our judgement; bead and case strings Met 453030 and 453025; ask the customer"
+    agrees: []
+    supersedes: []
+
+  isl_arabic_digits:
+    question: "Which digits and date form go on an Arabic engraving?"
+    when: "a date or number beside Arabic text"
+    for: [motif.star_strap, style.arabian_amulet]
+    page: 'agent/skills/islamic_work.md#2. Script in the machine'
+    answer: "Ask: Eastern Arabic digits (٠ to ٩) or Western, Hijri or Gregorian; never convert a date yourself without the customer confirming the result. Digits run left to right inside right-to-left text: check the render. Height 2 to 3 mm or more; measure. Wrong: reversed number; a converted date off by a day"
+    grade: C
+    basis: "Unicode bidirectional rule (lettering engine shapes it); our judgement; ask the customer"
     agrees: []
     supersedes: []

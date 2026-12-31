@@ -1,0 +1,22 @@
+# Islamic, round 2 (20 other questions). Self-judged by the writer of the rows: read as an upper bound.
+# question | verdict (fit/weak/missing) | row or page section
+smallest pierced opening | fit | isl_strap_width
+grid for 12 points | fit | isl_geometry_construction
+arabesque stem width | missing | added to isl_arabesque
+Latin and Arabic name together | weak | lettering.md joined Latin and Arabic scripts, no layout rule
+long verse on a small disc | missing | added isl_long_text
+name of God on a ring face | fit | isl_sacred_placement
+declaration of faith as given | fit | isl_text_source
+a verse in cut-out | fit | isl_text_source
+bail on a word pendant | missing | added isl_calligraphy_bail
+hamsa size | missing | added isl_hamsa_size
+eye bezel | fit | isl_hand_eye
+crescent with star | fit | isl_crescent
+man wants gold | fit | isl_mens_ring_metal
+divider beads | fit | isl_tasbih
+cord hole | fit | isl_tasbih
+mihrab frame | missing | added isl_arch_motif
+mirrored symmetrical calligraphy | fit | isl_seal_mirror, isl_text_source
+who signs off the text | fit | isl_text_source
+border of a strap panel | fit | isl_strapwork_border
+finish of letters and ground | missing | added isl_finish

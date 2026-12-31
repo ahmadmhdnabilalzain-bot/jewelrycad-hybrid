@@ -202,7 +202,7 @@ def _reach(mesh, masks, dist, need_mm2) -> float:
     return math.inf if k >= len(o) else float(du[o[k]])
 
 
-def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out=(), prefer=None):
+def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out=(), prefer=None, karat=18):
     """Melted pavé → real seats, through-holes and beads (surface_pave), one region per pavé group seed, or per
     outward tile when the field covers the whole figure (covers_piece). A covering field is paved tile by tile from
     the head outward until the group's stone count is placed, so a plain shank or a polished terminal past the
@@ -211,6 +211,7 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out
     `prefer`: surface points the photo shows paved (engine/pave_extent.py). A covering field then paves those
     faces and grows out from their edge (the faces nearest them) to the count's area, instead of out from the
     figure's centre: distance from the centre reached CB01's neck before its cheeks. Returns (mesh, settings, report)."""
+    import seats
     import surface_pave as SP
     groups = _pave_groups(spec, rec)
     if not groups:
@@ -270,7 +271,12 @@ def rebuild_pave(mesh, spec, rec, stone_type='diamond', finger_id=None, keep_out
             if cover and want:  # gap fill and smaller melee count too: the head-nearest stones, up to the count
                 # (with the photo: the stones nearest its pavé, else the cap kept the neck before the cheeks)
                 kw |= {'max_stones': want - placed, 'nearest': origin if pref is None else near_pts}
-            st = SP.surface_pave(SP.SurfaceRegion(mesh, mask), d, stone_type=stone_type, **kw)
+            try:
+                seats.pave_bead(d, karat)  # 22k sets no micro pave under 1.0 mm: named, not built
+            except ValueError as e:
+                rows.append({'group': g.role, 'skipped': str(e)})
+                continue
+            st = SP.surface_pave(SP.SurfaceRegion(mesh, mask), d, stone_type=stone_type, karat=karat, **kw)
             settings.append(st)
             placed += len(st.stones)
             rows.append({'group': g.role, 'stone_mm': d, 'seed': np.round(seed, 2).tolist(), 'cover': cover,
@@ -573,7 +579,7 @@ def step_regions(mesh, spec, rec, regions, stone_type='diamond', karat=18, finge
                     raise NoRegion(str(e)) from e
                 settings = []  # the whole ring is new: the Tripo bar went with it
             elif r == 'surface_pave':
-                mesh, st, rep = rebuild_pave(mesh, spec, rec, stone_type, finger_id, keep_out, prefer)
+                mesh, st, rep = rebuild_pave(mesh, spec, rec, stone_type, finger_id, keep_out, prefer, karat=karat)
             elif r == 'envelope':
                 mesh, st, rep = rebuild_envelope(mesh, spec, photo_mask, finger_id)
             elif r == 'lattice':

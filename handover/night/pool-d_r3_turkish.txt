@@ -1,0 +1,22 @@
+# Turkish, round 3 (20 other questions). Self-judged by the writer of the rows: read as an upper bound.
+# question | verdict (fit/weak/missing) | row or page section
+22k density | fit | tr_burma_strand
+burma inside diameter | fit | tr_burma_strand
+twist direction and pitch | missing | added tr_burma_twist
+hasir weight | fit | tr_hasir_build
+kelepce width | missing | added tr_kelepce_size
+kelepce wall | missing | added tr_kelepce_size
+what is sarnel | fit | tr_bangle_types
+telkari openings | fit | tr_telkari_make
+back of a telkari piece | fit | turkish_work.md 4 and filigree.md
+granule size | weak | map now names granule_diameter
+collet for turquoise | fit | tr_ottoman_stones
+tughra stroke width | fit | tr_tughra
+coin frame play | fit | tr_coins
+ring in the bridal gifts | fit | tr_bridal_gold
+belt unit width | fit | tr_bridal_belt
+gold or silver for telkari | fit | tr_fineness
+fineness on the sheet | fit | tr_fineness
+enamel depth | fit | cufflink_enamel_cells
+pendant chain hole | fit | tr_telkari_bail
+oxide on recesses | fit | tr_ottoman_finish
