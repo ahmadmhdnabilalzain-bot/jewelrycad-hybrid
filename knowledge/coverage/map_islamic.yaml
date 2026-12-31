@@ -1,0 +1,21 @@
+# The decisions for Islamic work (script, signs, geometry, rings, beads); rows in knowledge/decisions/.
+kind: islamic
+for: [motif.star_strap, style.arabian_amulet]
+asked: 'islamic|arabesque|arabic|quran|koran|calligraphy|hamsa|khamsa|fatima|crescent|tasbih|misbaha|tesbih|prayer beads|strapwork|geometric pattern'
+places:
+- {decision: whose sacred text, axes: [source, proof], rows: [isl_text_source, sacred_sign_unchanged, sign_must_not_change], state: weak}
+- {decision: where it may sit, axes: [placement], rows: [isl_sacred_placement], state: weak}
+- {decision: letter order and joins, axes: [script], rows: [isl_letter_order], state: weak}
+- {decision: dots and marks held, axes: [cut-out or plate], rows: [isl_dots_held, engraving_and_text], state: weak}
+- {decision: seal or read, axes: [use], rows: [isl_seal_mirror], state: weak}
+- {decision: star geometry, axes: [n], rows: [isl_geometry_construction, pattern_closes], state: weak}
+- {decision: strapwork at the border, axes: [outline], rows: [isl_strapwork_border], state: weak}
+- {decision: arabesque, axes: [style], rows: [isl_arabesque], state: weak}
+- {decision: hand and eye, axes: [motif], rows: [isl_hand_eye], state: weak}
+- {decision: crescent, axes: [motif], rows: [isl_crescent], state: weak}
+- {decision: man's ring metal, axes: [custom], rows: [isl_mens_ring_metal], state: weak}
+- {decision: ring stone, axes: [stone], rows: [isl_ring_stone], state: weak}
+- {decision: prayer beads, axes: [count], rows: [isl_tasbih], state: weak}
+- {decision: strap width and crossing, axes: [width, depth], rows: [isl_strap_width], state: weak}
+- {decision: script, axes: [naskh, kufic], rows: [isl_script_choice], state: weak}
+- {decision: vowel marks, axes: [kept, held], rows: [isl_vowel_marks], state: weak}

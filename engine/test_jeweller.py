@@ -1758,6 +1758,12 @@ PARTS = {
     'e': (
         'test_a_reader_asked_again_is_counted_when_its_second_answer_is_good',
     ),
+    'f': (
+        'test_the_records_name_the_models_that_answered_not_the_one_asked',
+        'test_the_hand_over_answers_every_wish_of_the_customer_by_name',
+        'test_an_element_the_finished_file_does_not_hold_refuses_the_piece',
+        'test_an_open_remark_is_closed_only_by_a_closing_judge_on_a_changed_build',
+    ),
     'c': (
         'test_a_hand_over_owes_both_weights_and_signs_for_every_file',
         'test_the_checker_holds_the_piece_to_its_recorded_sizes',
