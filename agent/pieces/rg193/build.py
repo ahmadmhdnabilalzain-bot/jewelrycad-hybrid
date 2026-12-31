@@ -52,10 +52,12 @@ POCKET = 0.80                                   # the middle stone's blind one, 
 HOLE_D = 0.72                                   # the light hole through the cup under each outer stone (0.45 x stone)
 HUB_R = 0.98                                    # the round post, from the band up into the cup: read 0.90
 
-BAND_HEAD, BAND_BACK, BAND_T = 0.80, 1.42, 0.90 # width at the head (read 0.61, floor 0.80), at the back (1.43), thickness (0.88)
+BAND_HEAD, BAND_BACK, BAND_T = 0.80, 1.48, 0.90 # width at the head (read 0.61, floor 0.80), at the back (1.43, and what the rolls hide), thickness (0.88)
 BAND_SWAY = 0.14                                # its middle runs this far off the finger's square plane, left and right
-BAND_EDGE = 0.18                                # corner radius outside
-BAND_SOFT = 0.15                                # the edges towards the finger, rounded: they are felt
+# its section, from the lines of light on the photo: flat outside, a broad roll down the side, a third of the side flat, a
+# second roll in to the finger. Each roll takes this share of the width; so high is the outer one, and the inner one
+BAND_ROLL, ROLL_OUT, ROLL_IN = 0.22, 0.38, 0.18
+BAND_SOFT = 0.15                                # the post's edge towards the finger, rounded: it is felt
 SHEET = 0.50                                    # the sheet's thickness: read 0.3 to 0.5, floor 0.5
 SHEET_EDGE = 0.08                               # the bars are flat ribbons: their edges only broken
 CORNER = 0.085                                  # mm along a window's outline over which its corners are evened out: about 0.15 round
@@ -65,6 +67,7 @@ RIM_OUT = 0.05                                  # the rim's middle lies this far
 RIM_FRONT_PX, RIM_BACK_PX = 32, 25              # from the outline to its middle, seen edge on in front, from above at the back
 TIP = (-0.33, -5.46, 11.54)                     # where the rim's two halves meet: the far corner and the near one, both seen
 TIP_CORNER = 0.10                               # the mitre there, rounded this much
+TIP_REACH, TIP_CAP, TIP_LEAST = 0.255, 0.42, 0.12  # the metal ends so far past TIP; over the cap its lower side rounds up, to this share
 TIP_UPRIGHT = 1.4                               # mm from a tip over which the rim's section stands up
 TIP_FREE = 0.7                                  # readings this near a tip are the corner's own and are left out
 RIM_IN = {'slot': 0.22, 'side': 0.22, 'tip': 0.24, 'long': 0.26, None: 0.28}    # a window's wall, inside the rim's middle
@@ -118,10 +121,10 @@ LONG_RIM = [(-3.55, -2.08), (-3.28, -2.43), (-2.99, -2.73), (-2.61, -3.11), (-2.
 INSIDE = {
     'east': [(1.86, 0.24), (2.46, 0.20), (2.55, 0.04), (2.55, -0.50), (2.53, -1.02), (2.46, -1.20), (2.27, -1.55),
              (2.20, -1.84), (1.98, -1.94), (1.46, -1.98), (1.06, -1.78), (1.00, -1.42), (1.40, -0.66), (1.66, -0.10)],
-    'under': [(0.40, -2.58), (0.10, -2.70), (-0.30, -2.66), (-0.52, -2.50), (-0.70, -2.28), (-0.78, -1.98), (-0.46, -1.44),
-              (0.40, -1.40), (0.52, -1.80), (0.62, -2.26), (0.56, -2.46)],
-    'inner': [(-1.42, -0.62), (-2.18, -0.66), (-2.32, -0.86), (-2.35, -1.30), (-2.30, -1.88), (-2.20, -2.02), (-1.56, -2.02),
-              (-1.34, -1.90), (-0.96, -1.36), (-1.02, -1.10)]}
+    'under': [(0.36, -2.45), (0.10, -2.54), (-0.30, -2.47), (-0.50, -2.36), (-0.68, -2.20), (-0.78, -1.98), (-0.46, -1.44),
+              (0.40, -1.40), (0.52, -1.80), (0.60, -2.16), (0.52, -2.33)],
+    'inner': [(-1.42, -0.62), (-2.18, -0.66), (-2.32, -0.86), (-2.35, -1.30), (-2.30, -1.88), (-2.20, -2.10), (-1.56, -2.10),
+              (-1.34, -1.97), (-0.96, -1.36), (-1.02, -1.10)]}
 GRID, FACE, HALF = 0.0125, 0.05, 7.0            # mm: the plan's step for outlines, for heights, and its half size
 
 
@@ -291,6 +294,14 @@ def rounded(a, b, c: float):
     return np.hypot(np.maximum(a, 0), np.maximum(b, 0)) + np.minimum(np.maximum(a, b), 0) - c
 
 
+def rolled(a, b, wide, high):
+    """`rounded` with an ellipse for its edge: it takes `wide` of the way across and `high` of the way up."""
+    p, q = np.maximum(a / wide + 1, 0), np.maximum(b / high + 1, 0)
+    far = np.maximum(np.hypot(p, q), 1e-9)
+    edge = (far - 1) * far / np.maximum(np.hypot(p / wide, q / high), 1e-9)
+    return np.where((p > 0) & (q > 0), edge, np.maximum(a, b))
+
+
 class Metal:
     """Band, post, wavy openwork, rim and cup as one distance, for wires.solid (its `base`)."""
 
@@ -371,7 +382,11 @@ class Metal:
         (a, over_a), (b, over_b) = (self.beside(line, x, y, z) for line in self.tubes)
         across = -wires.blend(-a, -b, TIP_CORNER)
         share = smooth((a - b) / 0.5 + 0.5)
-        across, over = np.abs(across), np.abs(share * over_a + (1 - share) * over_b)
+        across, over = np.abs(across), share * over_a + (1 - share) * over_b
+        # the points end in a round cap from below, crisp from above
+        reach = np.hypot(*TIP[:2]) + TIP_REACH
+        left = np.clip((reach - np.abs(x * TIP[0] + y * TIP[1]) / np.hypot(*TIP[:2])) / TIP_CAP, 0, 1)
+        over = np.where(over < 0, -over / np.maximum(np.sqrt(1 - (1 - left) ** 2), TIP_LEAST), over)
         # between an ellipse and a squarer curve: full, yet round everywhere, so that a reflection runs clean along it
         q = np.stack([across / (RIM_W / 2), over / (RIM_H / 2)])
         g = (np.sqrt((q ** 2).sum(0)) + np.cbrt((q ** 3).sum(0))) / 2
@@ -382,20 +397,13 @@ class Metal:
         r = BORE / 2 + BAND_T + 0.2
         return np.array([[-r, -6.8, -r], [r, 6.8, 13.2]])
 
-    def softened(self, rr) -> np.ndarray:
-        """How far an edge at the finger hole is drawn in, at this distance from the finger's axis."""
-        # the round ends 30 degrees short of the hole's face and runs on straight: a touching round would leave a ragged seam
-        start = BAND_SOFT * (1 - np.cos(np.pi / 6))
-        deep = np.clip(rr - BORE / 2 + start, start, BAND_SOFT)
-        return BAND_SOFT - np.sqrt(BAND_SOFT ** 2 - (BAND_SOFT - deep) ** 2) + np.clip(BORE / 2 - rr, 0, 0.06) * np.sqrt(3)
-
     def band(self, p) -> np.ndarray:
         rr, r_in = np.hypot(p[..., 0], p[..., 2]), BORE / 2
         f = (1 + p[..., 2] / np.maximum(rr, 1e-6)) / 2
         w = BAND_HEAD + (BAND_BACK - BAND_HEAD) * (1 - f) ** 1.2
-        half = (self.gauge['band'] + wires.BORE_SPARE) / 2
-        a, b = np.abs(p[..., 1] - BAND_SWAY * p[..., 0] / np.maximum(rr, 1e-6)) - w / 2 + self.softened(rr), np.abs(rr - (r_in - wires.BORE_SPARE + half)) - half
-        return rounded(a, b, BAND_EDGE)
+        side = np.abs(p[..., 1] - BAND_SWAY * p[..., 0] / np.maximum(rr, 1e-6)) - w / 2
+        out, into = rr - r_in - self.gauge['band'], r_in - rr
+        return np.maximum(rolled(side, out, BAND_ROLL * w, ROLL_OUT), rolled(side, into, BAND_ROLL * w, ROLL_IN))
 
     def head(self, p) -> np.ndarray:
         x, y, z = p[..., 0], p[..., 1], p[..., 2]
@@ -415,7 +423,7 @@ class Metal:
         cut = [q - deep * on_plan(rise, x, y, FACE) for q, rise in ((x, self.rise_x), (y, self.rise_y))]
         d = rounded(-on_plan(self.open, *cut), d, SHEET_EDGE)
         centre = np.hypot(x, y)
-        post = np.maximum(centre - self.gauge['post'] + self.softened(np.hypot(x, z)), np.maximum(BORE / 2 - 0.3 - z, z - CUP_FOOT - 0.15))
+        post = np.maximum(rounded(centre - self.gauge['post'], BORE / 2 - np.hypot(x, z), BAND_SOFT), z - CUP_FOOT - 0.15)
         d = wires.blend(d, post, FILLET)
         return wires.blend(d, rounded(cup, np.maximum(CUP_FOOT - z, z - PETAL_Z - 0.5), 0.08), 0.12)
 
@@ -424,7 +432,8 @@ class Metal:
         near = (p[..., 2] > BORE / 2 - 0.6) & (np.abs(p[..., 0]) < 5.6)
         if near.any():
             d[near] = wires.blend(d[near], self.head(p[near]), FILLET)
-        return d
+        # the finger hole belongs to the form: cut afterwards, its shallow edge against the soft roll would be ragged
+        return np.maximum(d, BORE / 2 - np.hypot(p[..., 0], p[..., 2]))
 
 
 # ------------------------------------------------------------------------------ the seven stones
@@ -487,11 +496,11 @@ def elements(man: m3d.Manifold) -> tuple:
 
 
 def casting(cam: camera.Camera, light: bool = False):
-    """(the finished metal, its stones, its elements): one body, seats cut, the finger hole last."""
+    """(the finished metal, its stones, its elements): one body, its seats cut."""
     metal = Metal(cam, light)
     body = wires.solid(trace.Flat(0.0), [], metal, fillet=FILLET, step=STEP)
     body = facets.even(body, wires._Skin(metal.distance, STEP))
-    man = seats.trimesh_to_manifold(body)                       # not thinned: that leaves slivers tilted up to 58 degrees
+    man = facets.thin(body)
     places = stone_places()
     # the cup's top: level under the six girdles, one step higher round the middle stone
     level, high = PETAL_Z - CUP_UNDER, PETAL_Z + LIFT - CUP_UNDER
@@ -509,7 +518,7 @@ def casting(cam: camera.Camera, light: bool = False):
     man = m3d.Manifold.batch_boolean([man, *(seat(3.0 if i else POCKET).translate(tuple(p))
                                              for i, p in enumerate(places))], m3d.OpType.Subtract)
     man = m3d.Manifold.batch_boolean([man, *claws], m3d.OpType.Add)
-    bodies = (man - m3d.Manifold.cylinder(60, BORE / 2, circular_segments=1440, center=True).rotate((90, 0, 0))).decompose()
+    bodies = man.decompose()
     if len(bodies) != 1:
         raise ValueError(f'{len(bodies)} separate bodies, volumes {[round(b.volume(), 2) for b in bodies]}')
     half = seats.GEM['girdle'] * STONE / 2                       # export places a stone by its girdle's middle
