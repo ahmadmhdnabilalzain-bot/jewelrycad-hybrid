@@ -67,10 +67,10 @@ for shape in H.SHAPES:
     assert out[~crown].max() < 0.01, f"{shape}: the render stone stands {out[~crown].max():.3f} mm in the metal"
     assert out[crown].max() < CROWN_PROUD * W, f"{shape}: crown {out[crown].max():.3f} mm proud of the kernel's"
 
-try:
-    G.cut_mesh("hexagon", 4, 4)
+try:  # no such cut (a hexagon was the sample until the renderer learned to draw one, cad/test_new_cuts)
+    G.cut_mesh("octagon", 4, 4)
 except ValueError as e:
-    assert "hexagon" in str(e)
+    assert "octagon" in str(e)
 else:
     raise AssertionError("an unknown cut must be an error, never a round")
 print("render gem tests passed")

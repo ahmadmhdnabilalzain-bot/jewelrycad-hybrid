@@ -29,6 +29,7 @@ FIT_MM = 0.02               # the drop path is this much wider than the girdle, 
 SECTION_MM = 0.0002         # the girdle section is smoothed by this: finer facets than the surface check counts
 INSET_MM = 0.005            # the riser stands this far inside the claw's own walls: no two faces on one plane
 DOME_MM, DOME_SHARE, DOME_STEPS = 0.4, 0.4, 48     # the claw's end: radius, its share of the section, smoothness
+EVEN_MM = 0.06              # longest side of the outline that is lofted into the end
 SOFT_MM = 0.3               # radius that turns the section's facets into small arcs
 PRONG_MM, BEAD_MM = 0.45, 0.25    # casting floors (CHECKLIST, Metal): a thinner riser does not fill
 SEEN_MM3 = 1e-4             # as stone_plan._closed_over
@@ -68,6 +69,16 @@ def _reach_in(part: m3d.Manifold, outline: np.ndarray) -> float:
     return float(max(0.0, (edge - np.hypot(v[:, 0], v[:, 1])).max()))
 
 
+def _even(points: np.ndarray) -> np.ndarray:
+    """The same closed outline with no side longer than EVEN_MM. A straight side drawn as one 1.3 mm edge beside the fine
+    arcs of the corners makes the dome long slivers: they look ragged, and bench.nicks reads them as dents."""
+    out = []
+    for a, b in zip(points, np.roll(points, -1, 0)):
+        n = max(1, int(np.ceil(np.linalg.norm(b - a) / EVEN_MM)))
+        out.extend(a + (b - a) * (np.arange(n)[:, None] / n))
+    return np.asarray(out)
+
+
 def _claw_end(section: m3d.CrossSection, length: float) -> m3d.Manifold:
     """The riser with a domed end, as a claw is cast: a flat cut end has a hard edge and reads as unfinished. One loft
     of rings with the same corners, so that the faces are even strips and the dome reads as one smooth surface."""
@@ -80,6 +91,7 @@ def _claw_end(section: m3d.CrossSection, length: float) -> m3d.Manifold:
     dome = min(DOME_MM, DOME_SHARE * float(np.sqrt(section.area())), DOME_SHARE * 2 * reach, length / 2)
     angles = np.linspace(0.0, np.pi / 2, DOME_STEPS)
     rings = [(1.0, -0.02)] + [(1.0 - dome * (1.0 - np.cos(a)) / reach, length - dome + dome * np.sin(a)) for a in angles]
+    points = _even(points)          # after middle and reach, which the points' spacing would move: the shape is unchanged
     n = len(points)
     verts = np.vstack([np.column_stack([middle + (points - middle) * k, np.full(n, z)]) for k, z in rings])
     i, j = np.arange(n), (np.arange(n) + 1) % n
