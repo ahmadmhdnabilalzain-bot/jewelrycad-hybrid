@@ -5,7 +5,7 @@ Branch `claude/night-griffin`. Code and sources: `analysis/opus_sculptor_griffin
 ## State
 - Judge 1 on `f657e183`: **the form stands.** The card's four repairs and my own two (fan rays to the rim, ruff less even, tips less blunt) are done.
 - Hand work done as an own last layer (`detail.py`: 78 strokes read off the photos, 2092 soft hammer blows, seeded): crest ribs, ear cuts, rim notches, hammered skin.
-- Metal in four versions, hollow; all four signed "castable", nothing failing, at `b93fca78`; PENDING: signing again on the merge `af22b482`. **Hand work and metal have not been judged by anyone but me.**
+- Metal in four versions, hollow; all four signed "castable", nothing failing, on the merge `af22b482` (lead's tip of 13:18 UTC). **Hand work and metal have not been judged by anyone but me.**
 - For the judges: `sheet_{front,right,left,back}.jpg` (photo beside the 18k metal, same camera), near: `handwork_crest_ears.jpg`, `handwork_face.jpg`, `ruff_back_right.jpg`. All drawn from the 18k metal, not from the clay. (`five_points_near`, `from_below`, `ten_points_near`, `trial_ear_marks` show older rounds.)
 
 ## Metal (25.99 x 18.46 x 19.91 mm; museum 25.4 x 19.1 x 20.6)
@@ -16,7 +16,7 @@ Branch `claude/night-griffin`. Code and sources: `analysis/opus_sculptor_griffin
 | 22k | 21.22 | | .47 left ear | 9 of 10 (.13) | 10 | 1.2 mm2, .25 |
 | 22k light | 19.29 | 1.94 g, 9.1 % | **.35 right ear tip**, .47 left ear | 9 of 10 (.16) | 12 | 1.1 mm2, .27 |
 
-- All 10 casting machines accept each. Commands, minutes, memory, sha256: README, "Run". Made from a fresh checkout; 18k twice, the same to the last bit.
+- All 10 casting machines accept each. Commands, minutes, memory, sha256: README, "Run". Made from a fresh checkout; 18k three times, in two checkouts, the same to the last bit.
 - Notes that stay: edges under the .5 mm a casting service asks for (table: it may refuse them); one printer refuses the finest detail; the narrow gap may fill; a rubber mould needs cutting round.
 - Metal under the graver's cuts, least: .71 / .67 / .71 / .71 mm.
 - Way out: a ball of 5.4 to 5.6 mm passes the neck beside the bar. The mouth is a 1.2 to 1.4 mm slot, not a vent.

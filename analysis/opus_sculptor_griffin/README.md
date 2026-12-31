@@ -118,7 +118,7 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
     $P seen.py $W/clay.npz out.jpg F:1450,980,2700,2150:.8      # one place enlarged, photo beside clay
     $P cams.py                   # only when marks.py changes: fits the cameras anew into cams.json
 
-**The four delivered castings from a fresh checkout** (`uv sync --locked` first; nothing else needs 12 GB beside `sign`; minutes and most memory as measured on 4 cores, 15 GB):
+**The four delivered castings from a fresh checkout** (`uv sync --locked` first; run nothing heavy beside `sign`; minutes and most memory as measured on 4 cores, 15 GB):
 
     cd analysis/opus_sculptor_griffin; P=../../.venv/bin/python; W=/tmp/griffin; O=$W/out; mkdir -p $O
     $P masks.py photos $W; $P head.py $W; $P ground.py $W .07; $P sculpt.py $W ease; $P sculpt.py $W closed; $P detail.py $W      # 9 to 11 min, once for all four
@@ -127,7 +127,7 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
     $P metal.py $W 22k       .90 .75 .68 17.8; $P cast.py skin $W 22k       22k $O
     $P metal.py $W 22k_light .80 .75 .68 17.8; $P cast.py skin $W 22k_light 22k $O
     sha256sum $O/*.stl
-    for n in 18k 18k_light 22k 22k_light; do $P cast.py sign $W $n ${n%_light} $O; done      # 7 min, 12.2 GB each
+    for n in 18k 18k_light 22k 22k_light; do $P cast.py sign $W $n ${n%_light} $O; done      # 7 to 11 min, 9.7 GB each (12.2 before the last merge)
 
     9799310d799e27d87ec1a0eb12c159e5abbdb85320f97d25f2edcd413e1fc4f4  18k.stl
     52c0e71ca23dbafe914eba98f7538fea24fbaa525934a2add3798380b2a1035e  18k_light.stl
