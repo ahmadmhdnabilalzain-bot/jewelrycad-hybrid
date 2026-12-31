@@ -18,8 +18,10 @@ SHAPE = 'f' * 16
 
 
 def card(passed: bool) -> dict:
-    readings = [{'elements': [], 'worst': str(i), 'same_piece': passed} for i in range(judging.READERS)]
-    return judging.block(judging.tally(readings)) | {'build': SHAPE}
+    element = {'grade': 'SAME', 'main': True, 'element': 'band', 'photo': 'a band', 'build': 'a band'}
+    elements = [element] * judging.MIN_ELEMENTS + ([] if passed else [element | {'grade': 'WRONG'}])
+    return judging.block(judging.tally([{'elements': elements, 'worst': str(i), 'same_piece': passed}
+                                        for i in range(judging.READERS)])) | {'build': SHAPE}
 
 
 @contextlib.contextmanager
@@ -99,7 +101,7 @@ def test_the_verdict_is_the_one_of_the_record():
         judged = json.loads(path.read_text()).get('judged') if path.exists() else None
         if path.exists() and not (isinstance(judged, dict) and 'same_piece' not in judged):
             seen.add(judged and judged['same_piece'])
-            assert piece.judged == said[judged and judged['same_piece']], piece.id
+            assert piece.judged == said[judged and judged['same_piece'] and judging.recount(judged)], piece.id   # today's rule
     assert seen >= {True, False}
 
 

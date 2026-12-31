@@ -1,0 +1,35 @@
+order	stage	decision	axes	row	grade	state
+1	1 read the photo	What is settled first for a necklace ordered from a photo?	photo	worn#necklace_first	C	weak (was there)
+2	1 read the photo	How do I tell which chain it is from a photo: cable, curb, figaro, rolo, box, rope, snake, wheat or byzantine?	photo	chains#chain_type_from_photo	B	closed
+3	2 length	What are choker, princess, matinee and opera, and where does each fall?	neck	worn#necklace_length_names	B	closed (was there)
+4	2 length	How long is a choker or collar for a given neck size?	neck circumference C	chains#choker_by_neck	C	weak
+5	2 length	How far does a lariat or a Y drop run?	style	chains#lariat_and_y_drop	B	closed
+6	3 chain	How thick is a chain, cable, curb, rope, box, snake, mariner or figaro?	chain type	masters#chain_gauge	C	weak (was there)
+7	3 chain	What width of chain goes with a pendant of a given size and weight?	pendant size and weight	chains#chain_width_for_pendant	B	closed
+8	3 chain	What are the wire and link proportions of a cable or rolo chain for a chain width?	chain width W	chains#cable_link_proportions	B	closed
+9	3 chain	What are the wire and link proportions of a curb or figaro chain?	chain width W	chains#curb_link_proportions	C	weak
+10	3 chain	What ring size makes a chainmaille weave such as byzantine or 4-in-1?	wire diameter d	chains#weave_aspect_ratio	B	closed
+11	3 chain	How many grams does a plain cable chain weigh for its width and alloy?	width W, length L, alloy	chains#chain_grams	C	weak
+12	3 chain	How thick must a chain be not to break, and how weak is a hollow chain?	type	worn#chain_strength	A	closed (was there)
+13	4 links and joints	How are the links of a bracelet or necklace joined, and at what size?	link	workshop#link_joint	A	closed (was there)
+14	4 links and joints	What gap must cast interlocked links have so that they move and do not fuse?	casting, joint	chains#cast_link_clearance	A	closed
+15	4 links and joints	What size jump ring and how is it closed on a chain or pendant?	wire diameter d	chains#jump_ring_closing	B	closed
+16	5 units and collar	What pitch has a stone line bracelet link?	stone size	workshop#line_link_pitch	C	weak (was there)
+17	5 units and collar	How much gap and swivel do units need so that a collar or tennis necklace curves round the neck and lies flat?	unit pitch p, neck curve	chains#collar_unit_gap	C	weak
+18	5 units and collar	How do the units or links of a graduated necklace get smaller from the centre to the clasp?	length, centre size	chains#collar_graduation	C	weak
+19	5 units and collar	How far apart are stations or motifs on a station necklace?	length, motif size	chains#station_spacing	C	weak
+20	5 units and collar	How is the centre motif or drop of a necklace joined so that it hangs level and does not tip forward?	centre width w, weight	chains#centre_piece_attach	C	weak
+21	6 clasp	Which clasp suits which chain, bracelet, necklace or anklet?	piece	worn#clasp_choice	A	closed (was there)
+22	6 clasp	What size of lobster or spring-ring clasp matches the width W?	chain width W	chains#clasp_size_by_chain	B	closed
+23	6 clasp	Which clasp, and what holds the piece if it opens?	piece	workshop#clasp_safety	C	weak (was there)
+24	6 clasp	How thick is a box clasp tongue, and what wire for the end jump ring of a chain?	clasp	workshop#clasp_tongue_and_end_ring	C	weak (was there)
+25	6 clasp	What does an extension tail measure and how is its end finished?	length	chains#extender_and_ends	C	weak
+26	6 clasp	May a lobster, spring ring or box clasp be soldered to the chain and pickled?	chain	worn#clasp_solder_heat	B	closed (was there)
+27	7 balance and wear	Why does the clasp slide to the front of a necklace?	weight	worn#clasp_stays_back	C	weak (was there)
+28	7 balance and wear	How heavy may a necklace be for all-day wear?	style, length	chains#necklace_weight_total	C	weak
+29	7 balance and wear	What must pass through a bail or end ring?	any	workshop#passing_clearances	C	weak (was there)
+30	7 balance and wear	How do I stop a necklace or bracelet unit from flipping, or the whole bracelet rolling its motif to the underside of the wrist?	units	workshop#link_must_not_turn	B	closed (was there)
+31	7 balance and wear	Why and when are pearls knotted, and how is a pearl necklace cared for?	pearls	worn#pearl_knotting	A	closed (was there)
+32	7 balance and wear	How is a rigid collar or neck ring made to sit without spinning?	collar	worn#rigid_collar_stays	B	closed (was there)
+33	8 finish	How is a chain or linked bracelet polished without the wheel catching it?	chain	worn#chain_polish_safe	C	weak (was there)
+34	3 chain	What do box, snake, rope and wheat chains weigh per length and width?	width, length	open_questions#snake_box_rope_weights	-	open
