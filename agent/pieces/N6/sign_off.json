@@ -3,28 +3,30 @@
  "failing": [],
  "notes": [
   "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
-  "casting: flow: 5 masses need their own feeder (0 severe)",
-  "setter: tightest: stone 0 has 0.02 mm to spare on its way in, the pusher 0.29 mm at a claw or bead of stone 1, the graver 0.35 mm at a claw or bead of stone 1",
+  "casting: flow: 3 masses need their own feeder (0 severe)",
+  "setter: tightest: stone 0 has 0.02 mm to spare on its way in, the pusher 0.26 mm at a claw or bead of stone 0, the graver 0.30 mm at a claw or bead of stone 0",
   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
-  "RISKY: 1 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.37 mm: the designer gauges allow it, the factory may refuse it",
-  "RISKY: 1 bar, thinnest first: 0.37 mm at [-2.77, 1.84, 0.97]"
+  "RISKY: 3 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.14 mm: the designer gauges allow it, the factory may refuse it",
+  "RISKY: 1 blade, thinnest first: 0.14 mm at [-7.33, 2.74, 0.95]",
+  "RISKY: 2 bars, thinnest first: 0.27 mm at [3.34, -2.4, 1.22], 0.39 mm at [-7.37, -2.7, 1.08]"
  ],
- "grams": 1.571,
+ "grams": 1.697,
  "findings": [
   "screw post 1",
   "screw post 2"
  ],
  "remarks": [
-  "bought, not cast: 2 threaded ear posts 0.9 mm, 18k white, 10.7 mm showing, and 2 screw backs for them",
-  "solder each post all round in its button; burnish the creases where the rails meet the claws",
+  "bought, not cast: 2 threaded ear posts and their 2 screw backs, 18k white, as ONE matching set from one maker: post 0.9 mm, 10.7 mm showing, right-handed thread, drawn 0.206 mm a turn; ear threads have no standard, so a back from another set may not fit",
+  "screw back: 5 mm across or wider, so that it cannot slip into the ear hole; try each back on its own post before soldering",
+  "solder each post 0.5 mm deep in its button, full all round; then test every joint by turning and by pull; burnish the creases where the rails meet the claws",
   "stone on its seat, measured on the model: the longest stretch round the stone without metal under it is 0.1 degrees of the 360",
   "claws, measured on the model as set: the widest open stretch between two claws is 65.7 degrees of the 360 (safe up to 150)",
-  "nicks not judged by measuring on: left (89%), right (91%), front (86%), back (88%), bottom (100%), top (84%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
+  "nicks not judged by measuring on: left (64%), right (65%), front (58%), back (58%), bottom (95%), top (70%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
  ],
- "faces": 551924,
+ "faces": 852940,
  "size_mm": [
-  17.44,
-  6.44,
+  17.52,
+  6.52,
   6.69
  ],
  "stone_plan": {
@@ -75,134 +77,45 @@
  "machines": {
   "measures": {
    "wall": {
-    "mm": 1.141,
+    "mm": 1.094,
     "at": [
-     -6.32,
-     -0.66,
-     -4.38
+     -6.05,
+     0.55,
+     -4.64
     ]
    },
    "wire": {
-    "mm": 0.553,
+    "mm": 0.635,
     "at": [
-     5.43,
-     -0.06,
-     -3.57
+     -6.78,
+     2.74,
+     -0.64
     ]
    },
    "gap": null,
    "detail": {
-    "mm": 0.763,
+    "mm": 0.446,
     "at": [
-     -3.7,
+     4.56,
      0.02,
-     -3.52
+     -3.88
     ]
    },
    "spot": {
-    "mm": 0.525,
+    "mm": 0.631,
     "at": [
-     -6.16,
-     -0.05,
-     -3.64
+     -6.68,
+     2.81,
+     -0.38
     ]
    },
    "size_mm": [
-    17.44,
-    6.44,
+    17.52,
+    6.52,
     6.69
    ],
    "cut": null,
-   "unmeasured_cuts": [
-    {
-     "mm": 0.101,
-     "at": [
-      -2.78,
-      1.55,
-      -0.56
-     ],
-     "open_deg": 128,
-     "surface_mm": 0.223,
-     "depth_mm": 0.039
-    },
-    {
-     "mm": 0.101,
-     "at": [
-      8.25,
-      1.5,
-      -0.56
-     ],
-     "open_deg": 129,
-     "surface_mm": 0.223,
-     "depth_mm": 0.039
-    },
-    {
-     "mm": 0.102,
-     "at": [
-      -8.41,
-      -1.14,
-      -0.56
-     ],
-     "open_deg": 129,
-     "surface_mm": 0.224,
-     "depth_mm": 0.039
-    },
-    {
-     "mm": 0.102,
-     "at": [
-      -5.03,
-      -3.09,
-      -0.56
-     ],
-     "open_deg": 129,
-     "surface_mm": 0.223,
-     "depth_mm": 0.04
-    },
-    {
-     "mm": 0.102,
-     "at": [
-      -4.81,
-      3.05,
-      -0.56
-     ],
-     "open_deg": 129,
-     "surface_mm": 0.223,
-     "depth_mm": 0.039
-    },
-    {
-     "mm": 0.102,
-     "at": [
-      2.59,
-      -1.14,
-      -0.56
-     ],
-     "open_deg": 129,
-     "surface_mm": 0.224,
-     "depth_mm": 0.039
-    },
-    {
-     "mm": 0.102,
-     "at": [
-      6.87,
-      -2.81,
-      -0.56
-     ],
-     "open_deg": 129,
-     "surface_mm": 0.223,
-     "depth_mm": 0.039
-    },
-    {
-     "mm": 0.102,
-     "at": [
-      6.18,
-      3.05,
-      -0.56
-     ],
-     "open_deg": 129,
-     "surface_mm": 0.223,
-     "depth_mm": 0.039
-    }
-   ]
+   "unmeasured_cuts": []
   },
   "printers": {
    "asiga_max_x27": {
@@ -218,8 +131,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-     "8 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.22 mm at the surface, 128 degrees open) at [-2.78, 1.55, -0.56]"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "formlabs_form4": {
@@ -235,8 +147,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-     "8 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.22 mm at the surface, 128 degrees open) at [-2.78, 1.55, -0.56]"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "dws_029mkiii_hr": {
@@ -274,8 +185,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-     "8 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.22 mm at the surface, 128 degrees open) at [-2.78, 1.55, -0.56]"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "b9_core_xl": {
@@ -283,8 +193,7 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-     "8 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.22 mm at the surface, 128 degrees open) at [-2.78, 1.55, -0.56]"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
     ]
    },
    "flashforge_wj530": {
@@ -430,39 +339,48 @@
    "beads": [
     {
      "at": [
-      -3.38,
-      2.13,
+      -3.41,
+      2.12,
       0.98
      ],
-     "pusher": 0.381,
-     "graver": 0.417
+     "pusher": 0.391,
+     "graver": 0.427
     },
     {
      "at": [
-      -3.36,
+      -3.39,
       -2.11,
+      0.98
+     ],
+     "pusher": 0.445,
+     "graver": 0.482
+    },
+    {
+     "at": [
+      -7.6,
+      2.12,
       0.97
      ],
-     "pusher": 0.462,
-     "graver": 0.498
+     "pusher": 0.468,
+     "graver": 0.504
     },
     {
      "at": [
-      -7.64,
-      2.1,
-      0.96
+      -2.84,
+      1.86,
+      0.73
      ],
-     "pusher": 0.411,
-     "graver": 0.448
+     "pusher": 0.26,
+     "graver": 0.303
     },
     {
      "at": [
-      -7.64,
-      -2.12,
+      -7.61,
+      -2.14,
       0.98
      ],
-     "pusher": 0.5,
-     "graver": 0.537
+     "pusher": 0.469,
+     "graver": 0.505
     }
    ],
    "stone_spare_mm": 0.02
@@ -480,95 +398,96 @@
    "beads": [
     {
      "at": [
-      7.61,
+      7.59,
       2.13,
       0.97
      ],
-     "pusher": 0.492,
-     "graver": 0.528
+     "pusher": 0.424,
+     "graver": 0.459
     },
     {
      "at": [
-      3.37,
-      2.13,
+      7.61,
+      -2.12,
       0.97
      ],
-     "pusher": 0.428,
-     "graver": 0.462
+     "pusher": 0.403,
+     "graver": 0.44
+    },
+    {
+     "at": [
+      3.4,
+      2.12,
+      0.97
+     ],
+     "pusher": 0.449,
+     "graver": 0.484
+    },
+    {
+     "at": [
+      3.39,
+      -2.14,
+      0.98
+     ],
+     "pusher": 0.508,
+     "graver": 0.542
     },
     {
      "at": [
       8.15,
-      1.84,
-      0.7
+      1.86,
+      0.73
      ],
-     "pusher": 0.294,
-     "graver": 0.353
-    },
-    {
-     "at": [
-      3.37,
-      -2.12,
-      0.97
-     ],
-     "pusher": 0.397,
-     "graver": 0.436
-    },
-    {
-     "at": [
-      7.59,
-      -2.13,
-      0.98
-     ],
-     "pusher": 0.415,
-     "graver": 0.452
+     "pusher": 0.281,
+     "graver": 0.322
     }
    ],
    "stone_spare_mm": 0.02
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "b95927a53c73",
+ "rules": "39a7aad002e1",
  "weight": {
-  "cast_g": 1.571,
+  "cast_g": 1.697,
   "stones_g": 0.675,
-  "total_g": 2.246,
-  "polished_g": 1.536,
+  "total_g": 2.372,
+  "polished_g": 1.659,
   "polished_g_range": [
-   1.524,
-   1.547
+   1.646,
+   1.672
   ],
   "melt_g": [
-   3.142,
-   3.456
+   3.394,
+   3.733
   ]
  },
- "shape": "64f232514ed253b2",
+ "shape": "37454812a22f59f2",
  "lightweight": {
   "castable": true,
   "failing": [],
   "notes": [
    "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
-   "casting: flow: 9 masses need their own feeder (0 severe)",
-   "setter: tightest: stone 0 has 0.02 mm to spare on its way in, the pusher 0.28 mm at a claw or bead of stone 0, the graver 0.33 mm at a claw or bead of stone 1",
+   "casting: flow: 4 masses need their own feeder (0 severe)",
+   "setter: tightest: stone 0 has 0.02 mm to spare on its way in, the pusher 0.29 mm at a claw or bead of stone 1, the graver 0.33 mm at a claw or bead of stone 1",
    "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else"
   ],
-  "grams": 1.52,
+  "grams": 1.653,
   "findings": [
    "screw post 1",
    "screw post 2"
   ],
   "remarks": [
-   "bought, not cast: 2 threaded ear posts 0.9 mm, 18k white, 10.7 mm showing, and 2 screw backs for them",
-   "solder each post all round in its button; burnish the creases where the rails meet the claws",
+   "bought, not cast: 2 threaded ear posts and their 2 screw backs, 18k white, as ONE matching set from one maker: post 0.9 mm, 10.7 mm showing, right-handed thread, drawn 0.206 mm a turn; ear threads have no standard, so a back from another set may not fit",
+   "screw back: 5 mm across or wider, so that it cannot slip into the ear hole; try each back on its own post before soldering",
+   "solder each post 0.5 mm deep in its button, full all round; then test every joint by turning and by pull; burnish the creases where the rails meet the claws",
    "stone on its seat, measured on the model: the longest stretch round the stone without metal under it is 0.1 degrees of the 360",
    "claws, measured on the model as set: the widest open stretch between two claws is 65.7 degrees of the 360 (safe up to 150)",
-   "nicks not judged by measuring on: left (92%), right (93%), front (88%), back (90%), bottom (100%), top (85%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
+   "nicks not judged by measuring on: left (70%), right (71%), front (64%), back (64%), bottom (94%), top (70%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
   ],
-  "faces": 574236,
+  "faces": 859268,
   "size_mm": [
-   17.44,
-   6.44,
+   17.52,
+   6.52,
    6.68
   ],
   "stone_plan": {
@@ -619,127 +538,45 @@
   "machines": {
    "measures": {
     "wall": {
-     "mm": 1.16,
+     "mm": 1.102,
      "at": [
-      -6.14,
-      -0.77,
-      -4.14
+      5.98,
+      0.49,
+      -4.65
      ]
     },
     "wire": {
-     "mm": 0.538,
+     "mm": 0.636,
      "at": [
-      -5.25,
-      0.28,
-      -3.56
+      -8.65,
+      -0.54,
+      -0.74
      ]
     },
     "gap": null,
-    "detail": null,
-    "spot": {
-     "mm": 0.508,
+    "detail": {
+     "mm": 0.444,
      "at": [
-      5.49,
-      0.63,
-      -3.64
+      5.51,
+      -0.92,
+      -3.87
+     ]
+    },
+    "spot": {
+     "mm": 0.636,
+     "at": [
+      -8.65,
+      -0.54,
+      -0.74
      ]
     },
     "size_mm": [
-     17.44,
-     6.44,
+     17.52,
+     6.52,
      6.68
     ],
     "cut": null,
-    "unmeasured_cuts": [
-     {
-      "mm": 0.101,
-      "at": [
-       -2.78,
-       1.55,
-       -0.56
-      ],
-      "open_deg": 128,
-      "surface_mm": 0.223,
-      "depth_mm": 0.039
-     },
-     {
-      "mm": 0.101,
-      "at": [
-       8.25,
-       1.5,
-       -0.56
-      ],
-      "open_deg": 129,
-      "surface_mm": 0.223,
-      "depth_mm": 0.039
-     },
-     {
-      "mm": 0.102,
-      "at": [
-       -8.41,
-       -1.14,
-       -0.56
-      ],
-      "open_deg": 129,
-      "surface_mm": 0.224,
-      "depth_mm": 0.039
-     },
-     {
-      "mm": 0.102,
-      "at": [
-       -5.03,
-       -3.09,
-       -0.56
-      ],
-      "open_deg": 129,
-      "surface_mm": 0.223,
-      "depth_mm": 0.04
-     },
-     {
-      "mm": 0.102,
-      "at": [
-       -5.92,
-       3.1,
-       -0.56
-      ],
-      "open_deg": 129,
-      "surface_mm": 0.223,
-      "depth_mm": 0.039
-     },
-     {
-      "mm": 0.102,
-      "at": [
-       2.59,
-       -1.14,
-       -0.56
-      ],
-      "open_deg": 129,
-      "surface_mm": 0.224,
-      "depth_mm": 0.039
-     },
-     {
-      "mm": 0.102,
-      "at": [
-       6.87,
-       -2.81,
-       -0.56
-      ],
-      "open_deg": 129,
-      "surface_mm": 0.223,
-      "depth_mm": 0.039
-     },
-     {
-      "mm": 0.102,
-      "at": [
-       5.08,
-       3.1,
-       -0.56
-      ],
-      "open_deg": 129,
-      "surface_mm": 0.223,
-      "depth_mm": 0.039
-     }
-    ]
+    "unmeasured_cuts": []
    },
    "printers": {
     "asiga_max_x27": {
@@ -755,8 +592,7 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-      "8 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.22 mm at the surface, 128 degrees open) at [-2.78, 1.55, -0.56]"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "formlabs_form4": {
@@ -772,8 +608,7 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-      "8 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.22 mm at the surface, 128 degrees open) at [-2.78, 1.55, -0.56]"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "dws_029mkiii_hr": {
@@ -791,6 +626,7 @@
      "unknown": [
       "no maker figure for the smallest wall",
       "no maker figure for the smallest wire",
+      "no maker figure for the smallest detail",
       "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
@@ -801,6 +637,7 @@
      "unknown": [
       "no maker figure for the smallest wall",
       "no maker figure for the smallest wire",
+      "no maker figure for the smallest detail",
       "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
@@ -809,8 +646,7 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-      "8 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.22 mm at the surface, 128 degrees open) at [-2.78, 1.55, -0.56]"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "b9_core_xl": {
@@ -818,8 +654,7 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-      "8 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.22 mm at the surface, 128 degrees open) at [-2.78, 1.55, -0.56]"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "flashforge_wj530": {
@@ -829,6 +664,7 @@
      "unknown": [
       "no maker figure for the smallest wall",
       "no maker figure for the smallest wire",
+      "no maker figure for the smallest detail",
       "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     }
@@ -964,48 +800,39 @@
     "beads": [
      {
       "at": [
-       -3.38,
-       -2.12,
+       -3.39,
+       2.12,
+       0.97
+      ],
+      "pusher": 0.394,
+      "graver": 0.43
+     },
+     {
+      "at": [
+       -7.6,
+       2.13,
+       0.97
+      ],
+      "pusher": 0.407,
+      "graver": 0.445
+     },
+     {
+      "at": [
+       -7.6,
+       -2.14,
        0.98
       ],
-      "pusher": 0.396,
-      "graver": 0.432
-     },
-     {
-      "at": [
-       -7.62,
-       -2.12,
-       0.97
-      ],
-      "pusher": 0.426,
-      "graver": 0.463
-     },
-     {
-      "at": [
-       -7.61,
-       2.11,
-       0.97
-      ],
-      "pusher": 0.388,
-      "graver": 0.423
+      "pusher": 0.418,
+      "graver": 0.456
      },
      {
       "at": [
        -3.37,
-       2.12,
-       0.98
+       -2.09,
+       0.97
       ],
-      "pusher": 0.425,
-      "graver": 0.461
-     },
-     {
-      "at": [
-       -2.87,
-       1.83,
-       0.71
-      ],
-      "pusher": 0.279,
-      "graver": 0.331
+      "pusher": 0.443,
+      "graver": 0.48
      }
     ],
     "stone_spare_mm": 0.02
@@ -1023,72 +850,74 @@
     "beads": [
      {
       "at": [
-       7.62,
+       7.6,
        2.13,
        0.97
       ],
-      "pusher": 0.548,
-      "graver": 0.581
+      "pusher": 0.439,
+      "graver": 0.477
      },
      {
       "at": [
-       3.4,
-       2.12,
+       3.39,
+       2.13,
        0.97
       ],
-      "pusher": 0.402,
-      "graver": 0.438
+      "pusher": 0.412,
+      "graver": 0.449
      },
      {
       "at": [
-       7.59,
-       -2.13,
+       3.41,
+       -2.14,
        0.97
       ],
-      "pusher": 0.419,
-      "graver": 0.457
+      "pusher": 0.427,
+      "graver": 0.46
      },
      {
       "at": [
-       3.36,
-       -2.13,
-       0.98
+       7.63,
+       -2.1,
+       0.97
       ],
-      "pusher": 0.43,
-      "graver": 0.469
+      "pusher": 0.412,
+      "graver": 0.449
      },
      {
       "at": [
        7.34,
-       -2.48,
-       0.85
+       -2.47,
+       0.82
       ],
-      "pusher": 0.28,
-      "graver": 0.325
+      "pusher": 0.29,
+      "graver": 0.33
      }
     ],
     "stone_spare_mm": 0.02
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "b95927a53c73",
+  "rules": "39a7aad002e1",
   "weight": {
-   "cast_g": 1.52,
+   "cast_g": 1.653,
    "stones_g": 0.675,
-   "total_g": 2.195,
-   "polished_g": 1.486,
+   "total_g": 2.328,
+   "polished_g": 1.616,
    "polished_g_range": [
-    1.474,
-    1.497
+    1.603,
+    1.628
    ],
    "melt_g": [
-    3.04,
-    3.344
+    3.306,
+    3.637
    ]
   },
   "lightening": {
    "strategy": "built lighter",
-   "saved_pct": 3.2
+   "saved_pct": 2.6,
+   "saved_g": 0.04,
+   "says": "the light version saves 0.04 g of gold (2.6 %)"
   }
  },
  "hand_verdict": {
@@ -1133,10 +962,10 @@
   "build": "4b60f1581c95"
  },
  "stamp": {
-  "round": 2,
+  "round": 4,
   "first_signed": "2026-12-30T19:19:38+00:00",
-  "signed": "2026-12-31T05:34:18+00:00",
-  "minutes": 614.7,
-  "sign_minutes": 23.5
+  "signed": "2026-12-31T10:56:17+00:00",
+  "minutes": 936.6,
+  "sign_minutes": 26.8
  }
 }

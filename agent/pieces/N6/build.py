@@ -40,6 +40,7 @@ BACK_RAIL = (2.62, -3.10, -3.75)
 BACK_RAIL_W = 1.35                         # between the rails the photo shows its grey inner wall and no light: 0.82 and 1.1 let a white spot through the stone
 LIP = (3.09, -0.32, -1.0)                  # a step on the front rail that runs up under the stone: the photo's thin bright line
 LIP_CORNER = 0.13
+CREASE = 0.2                               # over this reach the step and its rail run into each other
 CORNER, EASE = 0.245, 2.6                  # the corner's reach, and how it eases into the flat faces (2: a plain arc, which starts with a jump)
 SEAT_D, SEAT_AT, SEAT_HOLE = 2.05, -4.42, 0.5      # the button that holds the post, clear of the stone's tip
 SEAT_FLAT = 0.25                           # its back is filed flat this share of its radius behind the middle: a wall round the hole
@@ -49,8 +50,8 @@ RUN_IN = 0.7                               # over this length behind the head th
 FILLET, HUB_FILLET = 0.12, 0.32            # where rails meet claws, and where the four claws run together at the back
 HUB_EASE = 0.35                            # the button's back edge, which lies against the ear
 LIGHT_CLAW = size('light claw')            # the light one: a claw's thickness behind the front rail, its inner side taken off
-HOLLOW_HALF = 0.34                         # half as wide as this along the claw's middle: its flanks, which the photo sees, stay whole
-HOLLOW_FOOT, HOLLOW_BREAK = 0.25, 0.3      # that hollow's round at top and bottom, and its long edges, broken
+HOLLOW_HALF = 0.24                         # half as wide as this along the claw's middle: its flanks, which the photo sees, stay whole
+HOLLOW_FOOT, HOLLOW_BREAK = 0.25, 0.26      # that hollow's round at top and bottom, and its long edges, broken
 LIGHT_SEAT_D = 2.02
 FOCAL, LENS, PHOTO_PX = 4215.27, 101.727, 846
 STUDS = (                                  # as they lie before the lens: rotation vector, stone's middle in mm
@@ -81,6 +82,8 @@ class Rails:
         for outer, width, top, bottom, corner in self.bands:
             q = np.stack([np.abs(r - outer + width / 2) - width / 2, np.abs(p[:, 2] - (top + bottom) / 2) - (top - bottom) / 2], 1) + corner
             out.append((np.maximum(q, 0) ** EASE).sum(1) ** (1 / EASE) + np.minimum(q.max(1), 0) - corner)
+        front, lip = out[0], out.pop(2)                         # the crease under the step, filled: a sharp one is too fine to print
+        out[0] = np.minimum(front, lip) - np.maximum(CREASE - np.abs(front - lip), 0) ** 2 / (4 * CREASE)
         ball, flat = np.sqrt(r ** 2 + (p[:, 2] - SEAT_AT) ** 2) - self.seat_d / 2, self.back_at - p[:, 2]
         out.append(np.maximum(ball, flat) + np.maximum(HUB_EASE - np.abs(ball - flat), 0) ** 2 / (4 * HUB_EASE))
         return np.min(out, 0)

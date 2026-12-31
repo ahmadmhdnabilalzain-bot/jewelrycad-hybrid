@@ -1,5 +1,5 @@
-# piece-1: N6 (studs) and N5 (solitaire necklace)
-State and next steps are at the end. Times UTC, 30 Dec 2026, 4 cores.
+# piece-1: met447021 (gold flower pendant), N6 (studs), N5 (stopped)
+State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 ## (a) Where tools, checks or the pool stopped me or were wrong
 1. `bench/claws.py::open_piece`: its risers join coarsely at the stone's level and end in ragged domes. N5: `nicks.find`
    refused it (6 marks) though the drawn claws have none. N6: turn 5.9 degrees against 5.0, 985 of 991 bad turns at the
@@ -13,26 +13,21 @@ State and next steps are at the end. Times UTC, 30 Dec 2026, 4 cores.
 5. `tools/sign_record.py` shows nothing until both weights are done, starts the light one only after the standard one passed,
    and overwrites the piece's `sign_off.json` also when it fails. (That it passed no photo on is mended on the tip.)
 6. `bench.brief`: `technique: prong` is refused, the vocabulary wants `head.prong_4`; the piece nearest to N6 is N6 itself.
-7. No builder for flat-faced rails with `rods` (did: a distance-field class as `base=`), no tool that fits one lens and two bodies.
-8. `camera.facing` stands 2000 mm away unless told: near-lens photos come out wrong and nothing says so.
-9. `agent/skills/necklaces.md` 4 asks for eyes with 0.6 mm hole and 0.55 mm wire; a bought link 0.86 mm wide cannot go round
-   that. Did: 0.5 mm wire and a longer end link.
 11. MENDED. `seat_stones.fill`: the oval end link of a bought chain was read as an empty seat and N5's with-stones set was
    refused whole. (The house route passes `seats=[]` and never met it: partly my own use.)
-12. MENDED. `render_job(conventional=True)` drew a flat CAD piece on its back (`job.py` does so for its compare sheets too).
-13. MENDED. "RISKY" of the casting check gave no place; it now names the thinnest ones.
 14. MENDED, own commit. `heads.seat_cutter`: 72 flat sides at every size. N5's own smooth cone is cut by it once more, so 99 %
    of the cone lay up to 1.6 degrees off; with the mended tool 0.8. Seven settings, 52 stones: all held before and after,
    at most 0.05 mm3 less metal, same time within the noise; more triangles only in bezels and pave over 2.3 mm.
 15. `render_normals.corner_normals`: on the long thin triangles of a turned cone the shading lies further off than the metal
    (1.8 against 0.8 degrees). Not touched: every picture uses it.
-17. `bench/look.py::_draw` returns nothing and says nothing when Blender is not found (a fresh worktree: set `JEWELRY_BPY_PYTHON`);
-   tests skip their pictures quietly. `test_handed_over.py` is red on 6f018e7 without my commits: light plain ring, turn p95 7.04 > 5.0.
 18. `rods.threaded_post`: eight steps a turn show as a weave, not rings. N6 draws its own post (`screw_post`).
-19. My slip: 9491c6f went out with N5 lacking the `own_photo` guard, so `test_own_photo` failed there; mended.
-20. `facets.thin` rebuilds the solid and drops the seat's record: thin before the seat is cut. A grid's skin on rounds of 0.25 mm
-   reads as nicks (`nicks.find`, up to 0.5 mm "deep") until `facets.even` has slid its points over the true form.
 21. NEW. `judge_pack.py --light`. `fillets.check` also refuses a fillet that ends in a V (`Joint.ends`).
+22. MENDED (17e14b0a). Flat-backed stones (polki, table cut, flat pears) had no mesh, no seat record, no try in the setter and no
+   label of their own; now `Stone('cabochon', extra={'outline','table','dome_mm'})` and `seats.flat_seat_cutter`. Moonstone has a density.
+23. The setter still tries FACETED fancy cuts (pear, marquise) as ellipses. Not mended.
+24. `sign_record.py` ends with exit 0 when the light weight was refused: read its line, not the exit code.
+25. `wall.hollow` holds the one declared number against every bore, stone rims too, and did not see 0.60 mm behind a pocket declared 0.75
+   (its samples read no bore there). Did: the piece measures its own pocket (`gold_behind`) and joints (`bench/neck.py`) at every build.
 ## (b) Minutes
 | UTC | Step | Minutes |
 |---|---|---|
@@ -46,14 +41,19 @@ State and next steps are at the end. Times UTC, 30 Dec 2026, 4 cores.
 | 19:48 | the judges' remarks read on the photo, N6 and N5 rebuilt, three rounds of pictures, both signed | 60 |
 | 21:05 | N5: feet really filleted and a check for it; chain, claws, rings after the third judge; signed three times | 50 |
 | 23:00 | N5's last round: one distance field, new check, `--light`; one sign-off refused (coarse skin, seat record lost) | 75 |
+| 06:10 | met447021: photo cut out and read, built, flat-stone tools mended, first trial passed 07:14 | 64 |
+| 07:20 | met447021: joints and light pocket measured, one light one refused, both signed 08:50 | 90 |
+| 07:40 | N6: judges' five spots, beside the pendant | 200 |
 
-One sign-off: N5 about 3 minutes for both weights, N6 10 to 15 (0.9 million triangles). One 3000 to 4000 px picture: 3 to 7.
+One sign-off for both weights: N6 10 to 15 minutes alone, met447021 20 to 25.
 ## State
-N6 (1.571 / 1.520 g): three judges, same piece and luxury level YES, standard unchanged since. Stone touches its seat all round (largest
-gap 0.1 degrees), claws hold it (widest free arc 65.7 degrees). The post is bought: 0.72 mm deep in its button, soldered; the dark line
-is that joint. The 0.37 mm place is an 83 degree corner of a solid claw, no blade. Light: a shallow groove in each claw, 3 % (deeper: ridges of 0.21 mm; right across: `shown_loss` sees it).
-Cut at seat height through every claw, both weights: thinnest claw 0.71 mm (N6), 1.13 mm (N5), no feather edge.
-N5 (1.187 / 1.130 g): last round done, nothing failing. The light one's feet are back at full height, and its rails their place, so it saves 5 %, not 11. Rings at the head: drawn wire, soldered in. Edges 0.893. Its pictures stay out of git.
-N5 was reported with filleted feet when most were sharp: mended, `bench/fillets.py` cuts through every joint. Full chain with clasp: in no
-file; tried at 420 mm, `cad.necklaces` refuses drawn rings of 0.4 mm. N5 is STOPPED by the lead (its head
-resembles a known house's own design): no form rounds, pictures, example or proof use. Only general rules live on.
+met447021 (10.353 / 9.239 g, 18k yellow): signed in both weights, nothing failing; 16 stones, all flat-backed. Outline against the photo's cut-out 0.97.
+Joints between leaves, bud, bead and ring 0.6 mm or more; thinnest rim beside a stone 0.5 mm, as the photo has it. Not done: likeness is not
+judged; no side view exists, heights are ours; the chain is our addition; the light one has 1 severe thick mass to feed (the caster's call).
+N6 (1.697 / 1.653 g): signed again after the judges' five spots: right-handed thread; post and nut ordered as one matching set; no light
+between the rings (inner ring 1.35 mm wide); upper ring fuller; grooves without teeth; hub 0.48 mm at its thinnest (was 0.34) but for the hole's rounded mouth (0.40), which the post's solder fills.
+Its RISKY lines (0.14 to 0.39 mm) are the two corners of the open, uncut claws, solid behind and filed away at setting.
+The post is bought and soldered 0.5 mm deep (was 0.72: only 0.44 mm of gold stood over the hole, now 0.66).
+N5 is STOPPED by the lead (its head resembles a known house's own design): no form rounds, pictures, example or proof use. Only general rules live on.
+## Next
+The three judges look at N6's five spots; readers judge met447021. Nothing else is open here.

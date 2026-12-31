@@ -102,7 +102,7 @@ GRID = 0.02
 STEP = 0.05
 WALL = size('light wall')                            # the light one: gold behind its pocket, measured at every build
 DOMED = 0.17                                         # the back curves away from the pocket's flat floor by this much
-RIM_WALL = size('stone rim')                         # the thinnest gold beside a stone, in both weights
+RIM_WALL = size('rim beside a stone')                         # the thinnest gold beside a stone, in both weights
 POCKET_TOP, POCKET_WIDER, LEDGE = -0.85, 0.5, 0.8     # its roof under the collar, mm wider than the stone, the seat left
 
 
