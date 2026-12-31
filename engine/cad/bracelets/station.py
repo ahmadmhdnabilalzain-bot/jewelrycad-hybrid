@@ -51,6 +51,7 @@ HINGE_SHARE = 0.6  # hinge length / segment width
 HINGE_MAX = 11.5  # longer hinges take the bangle pin (joints.hinge)
 LEAF_MIN = 1.0  # hinge leaf under a setting
 LEAF_WALL = 0.5  # solid leaf left between the knuckles and a light hole
+CRESCENT = 0.45  # less of a light hole than this left beside a riser does not cast open (hole.narrow): the riser shuts it
 
 GEM_FACETS = 64  # around a round stone's body (export.gem_mesh)
 HALO_DROP = 0.3  # the melee girdle lies this share of the centre stone's width under its girdle
@@ -372,8 +373,16 @@ def _with_leaf(u: Unit, joint: J.Joint, side: str, start: float) -> Unit:
     axis = joint.motion.origin[0]
     near = axis + math.copysign(start, x - axis)
     far = x + math.copysign(RELIEF, axis - x)  # just short of the leaf's end, not flush with it
-    riser = J.base.box(sorted((near, far)), (-anchor.width / 2, anchor.width / 2), (z, BAR_T - BASE_T / 2))
-    opening = _leaf_opening(u.light, near, math.copysign(1, x - axis))
+    out = math.copysign(1, x - axis)
+    foot = near
+    for hole in u.light.decompose():
+        x0, y0, _, x1, y1, _ = hole.bounding_box()
+        edge = x0 if out > 0 else x1
+        if 0.0 < (near - edge) * out < CRESCENT and (x1 - near if out > 0 else near - x0) > 0 and y0 < anchor.width / 2 \
+                and y1 > -anchor.width / 2:
+            foot = min(foot, edge - 0.05, key=lambda v: v * out)      # past the hole's edge, into the gallery
+    riser = J.base.box(sorted((foot, far)), (-anchor.width / 2, anchor.width / 2), (z, BAR_T - BASE_T / 2))
+    opening = _leaf_opening(u.light, near, out)
     host = replace(u, metal=u.metal - joint.keepout[side], light=opening)
     return replace(host.with_metal(joint.fuse(riser, side)), light=u.light)
 
