@@ -34,9 +34,10 @@
 26. The spec PDF says "thinnest metal 0.45, needs a printer with XY 225 um or finer" while the machines table of the same run refused printers of 50 to 65 um for a 0.07 mm detail. Two readings, one sheet.
 27. The PDF asks for a karat stamp "inside shank bottom" on a bangle.
 28. Pool, "minimum bar between two openings pierced gold tube cast 18k": NOT IN THE POOL. `design_vocabulary/techniques.yaml` openwork.lattice has web_bridge 0.5 to 0.8 (0.6 as default), casting_rules `cast.wall.abs_min` 0.5.
-29. The facet bar (turn_p95 5 degrees) refuses an honestly rounded edge of 0.13 mm: three facets of 0.05 mm turn 15 degrees each, the printer cannot show them, and one plain 45 degree break passes but looks worse. "Facets under the printer's 0.1 mm" are counted by their length along the edge, not their width.
+29. An honestly rounded edge of 0.13 mm cannot pass the printer's facet limits: six ways tried, turn 13 to 40 degrees or detail edge 0.115 to 0.68 mm, because the last small facet meets the hoop's wide flat ones; one plain 45 degree break passes. `quick` readers show the turn alone (`facets.report`), the refusal came from the detail edge after 12 minutes of sign-off: use `detail_metrics.printer_ready` first.
 30. `clay` field to mesh: where the clay runs to the edge of its grid the mesh comes back inside out and Manifold makes it EMPTY without a word; the union then adds nothing. An empty part should raise.
 31. A declared hollow wall (`Order.wall_mm`) is one number for the whole piece: heads 1.0, hoop 0.8 and clasp tube 0.5 can only be declared as 0.5, which says little. It should take one number for each named hollow.
+32. `sign_record sign` ends with exit code 0 when the piece is REFUSED and overwrites the good record: the last line of its output alone says "castable False". A script that trusts the code ships a refused piece.
 
 ## Minutes (UTC)
 | step | from | to |
@@ -62,3 +63,5 @@
 | kada: heads anew from the unrolled photos (map, outlines, swelling, some 12 previews of 40 s) | 23:02 | about 23:23 |
 | kada: clasp's room, mouth and ball, fins, proofs; sign-off (17 min) | about 23:23 | 23:58 |
 | kada: pictures, thin places read one by one, drain and wear proofs, notes | 23:58 | 00:11 |
+| kada: bars, crevice, split edges, hollow declared, head length proven | 00:11 | 01:04 |
+| kada: sign-off refused on the detail edge (12 min), seven edges tried, checks of both weights | 01:04 | 01:40 |

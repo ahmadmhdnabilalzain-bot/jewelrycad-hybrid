@@ -459,16 +459,14 @@ def all_openings(off: dict) -> list[tuple[str, Polygon]]:
 
 
 PAST = .4                              # mm a cutter runs past the wall on both sides
-WORN = .05                             # mm, width of each of three facets that round an opening's outer edge as wear did: the bars look
-WORN_DEG = np.radians([46, 28, 10])    # slimmer than the BAR they keep below. A crease at the wall, a fine line on the skin, and
-                                       # each facet under the printer's .1 mm: an even round fails the facet turn (15.6 of 5 degrees)
+WORN = .09                             # mm, an opening's outer edge is broken at 45 degrees and the polish rounds it: the bars look slimmer
+                                       # than the BAR they keep below. Drawn round it fails the printer's facet limits against the skin
 
 
 def pierced(cells: list[Polygon]) -> m3d.Manifold:
     """The cutters of the openings, bent to the tube: narrower inside as the tube's circle is, with a broken outer edge."""
-    down = np.append(np.cumsum((WORN * np.tan(WORN_DEG))[::-1])[::-1], 0)
-    depth = np.array([TUBE_R - WALL - PAST, *(TUBE_R + .003 - down), TUBE_R + PAST])
-    wider = np.array([0, *(WORN * np.arange(4)), WORN * 3])
+    depth = np.array([TUBE_R - WALL - PAST, TUBE_R - WORN, TUBE_R + .02, TUBE_R + PAST])
+    wider = np.array([0, 0, WORN + .02, WORN + .02])
     out = []
     for form in cells:
         ring = np.asarray(form.exterior.coords)[:-1]
