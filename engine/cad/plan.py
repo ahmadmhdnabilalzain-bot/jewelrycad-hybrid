@@ -714,8 +714,9 @@ def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
     shapes, cutters, stones, rings = [], [], [], []
     for (shape, L, W, pr, zg), M, s in zip(info, frames, st):
         R, t = M[:3, :3], M[:3, 3]
-        # the basket ring: under the girdle, at 0.8 of the outline (it bears on the pavilion)
-        zb = zg - 0.45 * pr["pavilion"]
+        # the basket ring: under the girdle, at 0.8 of the outline (it bears on the pavilion). No crest of it stands over
+        # the girdle: a small stone's seat cut it there into a tongue 0.09 thick over the crown (rg188, edge.feather)
+        zb = zg - max(0.45 * pr["pavilion"], wire / 2)
         ring = np.c_[H.outline_points(shape, L, W, 64) * 0.8, np.full(64, zb)] @ R.T + t
         rings.append(ring)
         shapes.append(_moved(K.rail(H.outline(shape, L, W, fill=True).at(0.0, 0.8), 0.0, zb, wire)[0], M))
