@@ -29,7 +29,7 @@ def build(photo, light=False):
     metal = seats.manifold_to_trimesh(box)
     gem = export.Stone('round', (1.0,), (0, 0, 1), (0, 0, 1), 'pave')
     linked = model.Piece('bangle', [('body', box)], 60.0, 60.0, hardware=[('pin', box.translate((9, 0, 0)))],
-                         links=[('body', 'pin')], bought=[{'item': 'pin', 'qty': 1}], notes=['solder'], heads={'claw'})
+                         links=[('body', 'pin')], joints=[('body', 'pin', (4.5, 0.0, 0.0))], bought=[{'item': 'pin', 'qty': 1}], notes=['solder'], heads={'claw'})
     return Piece(metal, [gem], checklist.Order('ring', inner_diameter_mm=17.0, design='x'),
                  camera.facing((100, 100), .1, (50, 50)), [ReadStones('accent', 'round', 1, 1.0)],
                  findings=(('f', metal),), assembly=linked, fills=(('onyx', metal),), plated=(('rhodium', metal),),
@@ -66,6 +66,7 @@ def test_words_links_and_as_set_cross_as_they_were_and_losing_one_stops():
         piece = handover.unpack(d, (100, 100))
         assert piece.words == (words.Words('AB', 'engraved', .3, trace.Flat(1.0)),), piece.words
         assert piece.assembly.links == [('body', 'pin')], piece.assembly.links
+        assert piece.assembly.joints == [('body', 'pin', (4.5, 0.0, 0.0))], piece.assembly.joints
         assert np.allclose(piece.as_set.bounds, piece.metal.bounds + (0, 0, .25)), piece.as_set.bounds
         packed = json.loads((d / 'piece.json').read_text())
         for lost in ('words', 'as_set', 'seats', 'assembly'):          # a packer that drops one cannot be read
