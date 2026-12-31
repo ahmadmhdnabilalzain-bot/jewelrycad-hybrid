@@ -1,15 +1,15 @@
 # Decided rows no map names yet: the kinds without a map (and rows for every piece). A row leaves this list when a
 # map names it; tools/test_knowledge_maps.py holds every row to one of the two.
 unmapped:
-  casting: [pattern_to_metal_weight, shrinkage_by_route, casting_file_format, separate_part_gap, wax_printed_minimums, wax_injected_minimums, mould_undercuts, platinum_casting, tension_set_thickness, links_per_tree, rhodium_white_gold, casting_fins, render_to_piece_tolerance, old_gold_reused, two_tone_masking, mens_finish_scratch, antique_look_yellow_gold, laser_or_solder, porous_spot_repair, hollow_halves_joined, flat_thin_plate_warping, hollow_cast_core, sharp_points_blunted]
+  casting: [pattern_to_metal_weight, shrinkage_by_route, casting_file_format, wax_printed_minimums, wax_injected_minimums, mould_undercuts, platinum_casting, tension_set_thickness, links_per_tree, rhodium_white_gold, casting_fins, render_to_piece_tolerance, old_gold_reused, two_tone_masking, mens_finish_scratch, antique_look_yellow_gold, laser_or_solder, porous_spot_repair, hollow_halves_joined, flat_thin_plate_warping, hollow_cast_core]
   craft: [cut_down_setting, karat_order_questions, delivery_time_custom]
   masters: [unseen_side_told, head_wall, thickness_of_a_style, motif_depth_and_wall]
   workshop: [stone_corners_and_brittle, lighter_version, stones_not_for_channel_or_flush, baguette_bar_and_invisible, setter_spec_sheet, check_casting_before_setting]
   world: [strand_spacing_in_a_plait, style_of_a_living_people]
   worn: [anklet_measured_forms, bangle_width_small_wrist, box_tongue_spring, swivel_and_trembler_gap, unscrewing_parts, anklet_stays_on, open_cuff_wall_vs_closed]
   founder_questions_for_rings: [stack_ring_gap]
-  pave: [pave_beads_cast_or_raised, pave_on_a_flexing_part]
-  settings: [claws_for_fragile_and_active, mixed_stones_level, customer_stones_measured, heart_and_square_claws, lab_grown_same_seat, pearl_on_a_ring, claw_colour_under_coloured_stones, cluster_reads_round]
+  pave: [pave_beads_cast_or_raised]
+  settings: [mixed_stones_level, customer_stones_measured, heart_and_square_claws, lab_grown_same_seat, claw_colour_under_coloured_stones, cluster_reads_round]
   chains: [curb_for_target_weight, bracelet_allowance_by_width, stations_into_bought_chain, cast_chain_against_machine]
   earring: [chunky_hoop_hollow_fill, stud_three_or_four_claws, chandelier_tiers_level, hollow_chunky_drop_sizing]
   pendant: [pendant_size_men_women, bail_for_existing_chain, enamel_on_a_pendant]

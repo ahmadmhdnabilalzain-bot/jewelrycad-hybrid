@@ -1,0 +1,68 @@
+# Crossing stone rows, rows side by side, and head ornaments. The row's format is in settings.yaml.
+decisions:
+
+  pave_rows_crossing:
+    question: Two pave rows cross each other, which one runs through and what happens at the crossing?
+    when: crossed, braided, split or X shaped stone rows on a band or pendant
+    for: [stones]
+    page: 'agent/skills/stones.md'
+    answer: "One row runs through unbroken, the upper one in the photo; the other stops short each side and starts again, with no stone cut by it. Put one shared stone or a plain bead of metal at the crossing, keep 0.3 to 0.5 of metal between seats, and keep each culet clear (our judgement); measure on the model"
+    grade: C
+    basis: "our judgement; no page read treats crossing rows; ask the setter"
+    agrees: []
+    supersedes: []
+
+  multi_row_line_links:
+    question: Three rows of stones side by side, how do the rows link across a flexible bracelet?
+    when: a multi row line bracelet or a flexible wide diamond band on the wrist
+    for: [bracelet]
+    page: 'agent/skills/moving_parts.md'
+    answer: "One link carries all the rows across as a rigid bar, and it hinges only along the length: never three loose strands. Joint with a pin right across or one knuckle set between the rows, running gap 0.3 to 0.4; more than 3 rows widens the link, not the joint count (our judgement); measure and print a test of 3 links"
+    grade: C
+    basis: "our judgement; the running gap follows brc_line_links; no page read on multi row links"
+    agrees: []
+    supersedes: []
+
+  oval_stones_across_line:
+    question: The line bracelet has oval stones set across it, what changes in the link?
+    when: oval, emerald or marquise stones lie with their long axis across the bracelet
+    for: [bracelet]
+    page: 'agent/skills/moving_parts.md'
+    answer: "The link's length follows the stone's short axis and its width the long one: pitch is the short axis plus 0.4 to 0.5, four claws or bars at the shoulders, the joint under the gap. The wide link rocks more, so set the joint low and as wide as half the stone's long axis or more; measure and ask the setter"
+    grade: C
+    basis: "our judgement from the round stone pitch in line_link_pitch; no page read on oval lines"
+    agrees: []
+    supersedes: []
+
+  line_snag_check:
+    question: How do I check that the stones of a bracelet or ring will not catch hair and jumpers?
+    when: claws stand on a piece that brushes clothes, before the file goes out
+    for: [stones, bracelet]
+    page: 'agent/skills/wearing.md#Edges that catch cloth, hair and skin'
+    answer: "No claw tip stands above its stone's table; tips rounded and lying on the stone, no open hook under a claw, gaps between links 0.3 to 0.5 so hair is not nipped. On the print, drag a fine knit and a hair over it both ways: nothing may catch (our judgement); measure the gaps with the bracelet bent"
+    grade: C
+    basis: "our judgement; wearing.md gives the edges; no page read gives a snag test"
+    agrees: []
+    supersedes: []
+
+  tiara_size:
+    question: What size is a tiara or headband, across and high?
+    when: a tiara, diadem or bridal headpiece is ordered from a photo with no measure
+    for: [style.gulf_bridal, style.najdi]
+    page: 'agent/skills/measuring.md'
+    answer: "Museum tiaras that are worn run about 16 to 23.5 wide or across and 4.7 to 9.1 high, in cm, that is 160 to 235 by 47 to 91 mm; an open band is near 14 to 21 cm in diameter. Take the wearer's measure over the head where it will sit, ear to ear, before drawing"
+    grade: A
+    basis: "V&A object records O152938, O102306, O120604, O115136, O72800 read at api.vam.ac.uk; no code holds it"
+    agrees: []
+    supersedes: []
+
+  tiara_fit_and_fixing:
+    question: How is a tiara or headband held on the head, and how does it not hurt?
+    when: designing the base of a head ornament, combs, loops or ties
+    for: [style.gulf_bridal, style.najdi]
+    page: 'agent/skills/wear_repair.md'
+    answer: "A sprung round wire base about 1.5 to 2.0 thick, hard not soft, with rounded ends behind the ears, and loops at the ends and sides for hair pins or small combs that are bought, not cast. Keep the whole under 150 g and balanced over the base, padded where it presses (our judgement); ask the wearer and measure the head"
+    grade: C
+    basis: "our judgement; no page read gives a wire size or a weight limit"
+    agrees: []
+    supersedes: []

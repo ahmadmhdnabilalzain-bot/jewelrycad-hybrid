@@ -3678,3 +3678,115 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: ear_wire_keeper
+  matters: breaks
+  kind: earring
+  to_close: a findings supplier's page
+  times: 0
+  improvised: ''
+  status: open
+- row: wire_that_stays_in_the_ear
+  matters: breaks
+  kind: earring
+  to_close: a nickel release limit text and a supplier's page
+  times: 0
+  improvised: ''
+  status: open
+- row: pear_point_up_cap
+  matters: stone lost
+  kind: drop
+  to_close: a setter's page
+  times: 0
+  improvised: ''
+  status: open
+- row: hoop_cast_with_stock_hinge
+  matters: does not fit
+  kind: hoop
+  to_close: a bench test
+  times: 0
+  improvised: ''
+  status: open
+- row: hoop_twist_at_the_joint
+  matters: looks
+  kind: hoop
+  to_close: a built sample
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_chain_link_strength
+  matters: breaks
+  kind: cufflinks
+  to_close: a findings supplier's page
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_stone_setting
+  matters: stone lost
+  kind: cufflinks
+  to_close: a setter's page
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_monogram_wear
+  matters: looks
+  kind: cufflinks
+  to_close: an engraver's page
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_stamp_place
+  matters: not sorted
+  kind: cufflinks
+  to_close: the assay office rule
+  times: 0
+  improvised: ''
+  status: open
+- row: peg_head_fit
+  matters: breaks
+  kind: ring
+  to_close: a findings supplier's peg head drawing
+  times: 0
+  improvised: ''
+  status: open
+- row: pearl_replaceable_in_gold_work
+  matters: stone lost
+  kind: pearl
+  to_close: a pearl workshop's page
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_rows_crossing
+  matters: stone lost
+  kind: pave
+  to_close: a setter's page or a built sample
+  times: 0
+  improvised: ''
+  status: open
+- row: multi_row_line_links
+  matters: breaks
+  kind: bracelet
+  to_close: a maker's drawing of a multi row link
+  times: 0
+  improvised: ''
+  status: open
+- row: oval_stones_across_line
+  matters: stone lost
+  kind: bracelet
+  to_close: a maker's drawing
+  times: 0
+  improvised: ''
+  status: open
+- row: line_snag_check
+  matters: looks
+  kind: stones
+  to_close: a workshop's finishing check
+  times: 0
+  improvised: ''
+  status: open
+- row: tiara_fit_and_fixing
+  matters: does not fit
+  kind: head piece
+  to_close: a tiara maker's page
+  times: 0
+  improvised: ''
+  status: open
