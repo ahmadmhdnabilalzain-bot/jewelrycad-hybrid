@@ -80,6 +80,17 @@ patched, and the head made this way. Code to copy from: `analysis/opus_sculptor_
 12. **Judge the metal, not the clay.** The step to metal has its own faults: here a row of beads inside the lips (balls laid along thin places)
    and softened rays, unseen in every clay picture. Draw the sheets from the field that is cast. Let the hollow follow each cut, so the wall stays whole.
    A feather edge where a hollow breaks out is cut back, never thickened: added metal only moves the thin tip along (0.36 mm became 0.31). Even the cut face after.
+13. **Forms right, but it looks like warm wax? Recut, do not remodel** (photo, before, after: `analysis/night/griffin/cut_before_after.jpg`; `arris.py`, `detail.py`).
+   In that order, each on the finest grid and nothing smoothed after it:
+   - *Planes to an edge*: gather the skin's directions until faces lie flat and turn suddenly, move the skin 0.1 mm at most. Leave out thin forms (rims, rings, locks): they fray.
+   - *Hammer*: overlapping flats of uneven size, the deepest stands, so two meet in an edge. A small blow is a light one: three of 0.024 to 0.037 mm were refused as nicks, none since depth is kept to 6 % of the lesser half width.
+   - *Hair*: a row of slanted cuts, steep above, long slope below. Raised bars, however exact, read as dark slots.
+   - *Thin raised crease, eye ring*: a wire more than half sunk, laid last. At 0.17 mm it stood on a neck and the casting check warned; at 0.27 it passes.
+   - *Flat plane on a tuft*: a wide ball, held to its own depth and reach. Left free it ate through both ears.
+   - *Torn neck edge*: the wall keeps the casting floor; its end gets an uneven bevel on both corners and the photo's tears.
+14. **What rounds an edge again is a later step.** Valley filling before the metal softened every ring and crease: fill first, cut after, and fill once more only away from strokes.
+   Moves read off the outer skin must not reach the hollow's inside: there they left ledges 0.1 mm high (161 saw teeth; 15 once a move ends 0.35 mm from its own skin).
+   Prove it with one section across a stroke, sculpt against the STL: here 92 % of a hair's relief and 91 % of a brow's stayed.
 
 ## Before you judge it
 - Mesh with `forms.solid(work, step)` at 0.09 mm at most (0.05 to 0.06 for the last build: locks and scales show teeth

@@ -108,7 +108,7 @@ def under(F, deep, ways):
     for kind, w in ways:
         if kind not in ('facet', 'wire'): s, cut, _ = pressed(F.lo, F.step, F.f.shape, kind, w, 1., down_to=1.5); F.f[s] -= cut*np.clip((deep[s]-.35)/.1, 0, 1)
 def moved(tree, much, Y, reach=(.2, .35)):
-    """The planes' move at places Y, from the six skin places round them; none farther than `reach` mm from the clay's own skin. The metal has walls inside that the clay never had: the outside's edges came through on them, with ledges .1 mm high beside the neck bar (160 saw teeth)."""
+    """The planes' move at places Y, from the six skin places round them; none farther than `reach` mm from the clay's own skin. The metal has walls inside that the clay never had: the outside's edges came through on them, with ledges .1 mm high beside the neck bar (161 saw teeth, 15 without them)."""
     d, j = tree.query(Y, k=6, workers=-1); w = 1/(d*d+1e-4); return (much[j]*w).sum(1)/w.sum(1)*np.clip((reach[1]-d[:, 0])/(reach[1]-reach[0]), 0, 1)
 def work(f, lo, step, z, scale=1.):
     """All hand work laid into a field (changed in place); lo and step in the field's own mm, scale: that size over the clay's. z: marks.npz."""
