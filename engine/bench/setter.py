@@ -225,6 +225,8 @@ def room(metal: trimesh.Trimesh, stones, as_set: trimesh.Trimesh | None = None) 
     """Per stone set after casting: {'stone', 'stone_spare_mm', 'beads': [{'at', 'pusher', 'graver'}]}, a claw or bead
     shared by two stones listed once. Spare millimetres, under 0 for none; capped at CAP_MM."""
     stones = list(stones)
+    if all(getattr(s, 'extra', {}).get('cast_in_place') for s in stones):   # none to set: sampling the metal takes minutes
+        return []
     closed = metal if as_set is None else as_set
     centres = cKDTree(closed.triangles_center)
     cast_centres = centres if as_set is None else cKDTree(metal.triangles_center)
