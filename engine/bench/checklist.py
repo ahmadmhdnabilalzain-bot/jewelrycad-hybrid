@@ -55,6 +55,7 @@ class Order:
     # a bezel cast on its own, between the two ends of the band on pivot pins, closes the finger opening: the opening need
     # not be round, inner_diameter_mm is the largest circle that passes with the bezel as delivered (bench.swivel)
     swivel: bool = False
+    bushes: tuple = ()           # a swivel's bushes, fixed in the bezel: (name of the bought part, 'lasered' or 'soldered')
     bangle: bool = False
     # a ring's band declared plain and polished for this many degrees each side of the bottom (180: all round): measured
     # for ripple (bench.ripple). None: hammered, fluted, relief or not said, and the report says it was not measured
@@ -644,12 +645,12 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     if order.joint and parts:
         remarks = (*remarks, f"cast in {len(parts)} parts ({', '.join(n for n, _ in parts)}), then {order.joint}: set the "
                              'stones marked set before a part first, join, then the rest')
-        remarks = (*remarks, *split.sheet(order, split.given_plan(order, parts)))     # weights, seams, order of work
+        remarks = (*remarks, *split.sheet(order, split.given_plan(order, parts), bool(len(stones))))     # weights, seams, order of work
     cast_as = None
     if castings:
         cast_as = split.propose(SimpleNamespace(metal=metal, order=order, castings=castings), reasons=[])
         remarks = (*remarks, f'cast as {len(cast_as.parts)} files ({", ".join(n for n, _ in cast_as.parts)})',
-                   *split.sheet(order, cast_as))
+                   *split.sheet(order, cast_as, bool(len(stones)), swivel.bush_grams(order, findings)), *swivel.sheet(order))
     analyse = functools.partial(castability.analyse, metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
     kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
     early = kept('early', (metal, order.kind, karat), analyse) if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
