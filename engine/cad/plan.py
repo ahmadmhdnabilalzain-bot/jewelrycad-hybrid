@@ -919,7 +919,7 @@ CORNERED = ("princess", "emerald", "asscher", "cushion", "radiant", "baguette", 
 POCKET_CLEAR_MM = 0.3     # a culet pocket clears the pavilion by this much
 POCKET_FLOOR_MM = 0.6     # ... and keeps this much metal under it to the bore; else it opens as a round light hole
 POCKET_BESIDE = 0.002      # x W^3 of a seat may stand in the walls left beside its pocket (a stone is about 0.2 W^3)
-POCKET_WALL_MM = 0.3      # ... and never comes nearer than this to the band's side faces (no slot)
+POCKET_WALL_MM = 0.6      # ... and keeps a wall the finger wears (cast.wall.abs_min 0.5) inside the rounded side faces
 RISE_PAVE_SLOPE = 0.2      # no band pave where the risen shoulder climbs steeper than this (rise / arc)
 # heads whose own metal wraps their stones' pavilions (a bezel's cup, a halo's plate): the band does not dip under
 # their stones (a saddle under H1's bezel left two lobes either side of the cup)
