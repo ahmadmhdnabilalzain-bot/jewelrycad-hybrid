@@ -84,7 +84,7 @@
   "engine/bench/test_shape_map.py": 7,
   "engine/bench/test_sign_off_complete.py": 729,
   "engine/bench/test_sign_off_length.py": 876,
-  "engine/bench/test_sign_off_sizes.py": 686,
+  "engine/bench/test_sign_off_sizes.py": 856,
   "engine/bench/test_sign_off_written.py": 143,
   "engine/bench/test_sizes.py": 0,
   "engine/bench/test_snap.py": 5,
