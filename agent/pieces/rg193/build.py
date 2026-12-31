@@ -65,9 +65,9 @@ SHEET = 0.50                                    # the sheet's thickness: read 0.
 SHEET_EDGE = 0.08                               # the bars are flat ribbons: their edges only broken
 CORNER = 0.055                                  # mm along a window's outline over which its corners are evened out: about 0.15 round
 CUT_DEEP = 0.55                                 # the windows are cut square to the sheet's face, upright from about this depth on
-RIM_W, RIM_H = 0.42, 0.66                       # the rim's section, leaning with the sheet
+RIM_W, RIM_H = 0.46, 0.66                       # the rim's section, leaning with the sheet
 RIM_DOME, RIM_EDGE = 0.08, 0.09                 # its outer face swells so much; its edges are broken so much
-RIM_OUT = 0.05                                  # the rim's middle lies this far outside the read line
+RIM_OUT = 0.03                                  # the rim's middle lies this far outside the read line
 RIM_FRONT_PX, RIM_BACK_PX = 32, 25              # from the outline to its middle, seen edge on in front, from above at the back
 TIP = (-0.33, -5.46, 11.54)                     # where the rim's two halves meet: the far corner and the near one, both seen
 TIP_CORNER, TIP_UNDER = 0.06, 0.20                               # the mitre there, rounded this much
@@ -115,14 +115,14 @@ UNDERSIDE = [(2.0, 3.2, 11.75), (1.0, 4.2, 11.8)]       # mm: the high side from
 AT_RIM = {
     'tip': [(-0.96, -4.40), (-0.58, -3.64), (-0.42, -3.56), (0.30, -3.46), (0.46, -3.54), (0.60, -4.15)],
     'long': [(-1.55, -4.00), (-1.36, -4.02), (-1.02, -3.52), (-1.02, -3.34), (-1.11, -3.16), (-1.41, -2.78), (-1.80, -2.56),
-             (-2.66, -2.46), (-3.22, -1.53), (-3.32, -1.43), (-3.62, -1.42), (-3.73, -1.54), (-3.71, -1.67)],
+             (-2.64, -2.44), (-3.22, -1.53), (-3.32, -1.43), (-3.62, -1.42), (-3.73, -1.54), (-3.71, -1.67)],
     'round': [(-4.30, -0.97), (-3.40, -0.97), (-3.17, -0.70), (-3.19, 0.00), (-3.33, 0.84), (-3.40, 0.90), (-4.30, 0.84)],
-    'side': [(1.22, -3.80), (0.90, -3.64), (0.84, -3.44), (1.08, -2.72), (1.30, -2.55), (2.45, -2.38), (2.62, -2.50)]}
+    'side': [(1.25, -3.79), (0.93, -3.63), (0.87, -3.44), (1.08, -2.72), (1.30, -2.55), (2.45, -2.38), (2.62, -2.50)]}
 LONG_RIM = [(-3.55, -2.08), (-3.28, -2.43), (-2.99, -2.73), (-2.61, -3.11), (-2.21, -3.45), (-1.82, -3.79)]
 INSIDE = {
-    'east': [(2.15, 0.52), (2.66, 0.42), (2.73, 0.25), (2.92, -1.12), (2.42, -1.98), (1.50, -2.03), (1.06, -1.80), (0.98, -1.30),
+    'east': [(2.15, 0.52), (2.66, 0.42), (2.73, 0.25), (2.875, -1.10), (2.39, -1.96), (1.50, -2.03), (1.06, -1.80), (0.98, -1.30),
              (1.02, -0.80), (1.12, -0.50), (1.45, -0.36), (1.72, -0.10), (1.98, 0.30)]}
-SLIT = [(-3.40, 1.36), (-3.04, 1.95)]           # the small slit: its middle line, read 0.20 wide on both sides of the photo,
+SLIT = [(-3.41, 1.37), (-3.05, 1.96)]           # the small slit: its middle line, read 0.20 wide on both sides of the photo,
 SLIT_WIDE, SLIT_DEEP = 0.20, 0.30               # under the 0.4 a casting keeps open: so a clean blind one, 1.5 times as deep as wide
 BLIND = ('The two smallest slits of the openwork are 0.2 mm wide on the photo; casting cannot keep that open. They are '
          f'clean slots {SLIT_DEEP} mm deep and do not go through.')
