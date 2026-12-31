@@ -550,8 +550,8 @@ def nostrils() -> m3.Manifold:
 
 
 RIDGE_WIRE, NOSTRIL_WIRE = 0.46, 0.42                   # photo: 14-17 px; the nostrils' a little finer
-STRAP_EDGE, STRAP_END = 0.20, 0.30                     # mm its edges and its end are rounded. decided
-STRAP_FROM, STRAP = 1955, 0.80                          # photo: the row where the two wires melt into one flat strap; its width, 29 px
+STRAP_END, STRAP_CROWN, VALLEY = 0.25, 0.03, 0.12         # mm its end is rounded; how round its top is; the solder in the groove. decided
+STRAP_FROM, STRAP_FILL = 1955, 3.6                      # photo: the row from which the two wires lie side by side; mm to one flat band
 
 
 def ridge_lines() -> list[tuple[np.ndarray, np.ndarray]]:
@@ -575,24 +575,36 @@ def ridge_lines() -> list[tuple[np.ndarray, np.ndarray]]:
 
 
 def strap() -> m3.Manifold:
-    """What the two wires melt into: one flat band over the hook, as high as the wires, its end rubbed round."""
-    (left, up), (right, _) = ridge_lines()
-    middle = (left + right[cKDTree(right).query(left)[1]]) / 2
-    on = np.flatnonzero(middle[:, 1] < mm([0, STRAP_FROM])[1])
-    line, up = gaussian_filter1d(middle[on], 4, axis=0, mode='nearest'), unit(gaussian_filter1d(up[on], 6, axis=0, mode='nearest'))
+    """photo: the two wires run on side by side over the hook, the groove between them fills up, and the last of them is one flat
+    band with a cut end. One form: the wires' own outline all the way, the valley rising to their height."""
+    (left, up), (right, other) = ridge_lines()
+    near = cKDTree(right).query(left)[1]
+    on = np.flatnonzero(left[:, 1] < mm([0, STRAP_FROM])[1])
+    half = gaussian_filter1d(np.linalg.norm(left - right[near], axis=1) / 2, 8, mode='nearest')[on]
+    line, up = (left + right[near])[on] / 2, unit(up + other[near])[on]
+    line, up = gaussian_filter1d(line, 4, axis=0, mode='nearest'), unit(gaussian_filter1d(up, 6, axis=0, mode='nearest'))
     run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
     fine = np.linspace(0, run[-1], int(run[-1] / .015))
     line, up = eased_ends(*(PchipInterpolator(run, q)(fine) for q in (line, up)), STRAP_END, start=False, turn=2.0)
-    w, h, r = STRAP / 2, RIDGE_WIRE / 2 + ROPE_LIFT, STRAP_EDGE  # `h` counts from the metal, ROPE_LIFT under the line
-    a = np.radians(np.arange(0, 91, 5))
-    edge = np.c_[w - r + r * np.sin(a), h - r + r * np.cos(a)]
-    section = np.array([(-w, -.25), *(edge[::-1] * [-1, 1]), *edge, (w, -.25)])[::-1]
-    left_ = np.linalg.norm(line - line[-1], axis=1)
-    k = np.sqrt(1 - (1 - np.clip(left_ / STRAP_END, 0, 1)) ** 2).clip(.1)[:, None]
+    to_end = np.linalg.norm(line - line[-1], axis=1)
+    along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+    # it starts inside the wires and comes through their skin at a slant of 3 degrees: no step where they end in it
+    half, r = np.interp(along, run, half)[:, None], RIDGE_WIRE / 2 + np.clip(.055 * along - .02, None, .010)[:, None]
+    fill = np.clip(along / STRAP_FILL, 0, 1)[:, None]
+    fill = VALLEY + (r - VALLEY) * fill ** 2 * (3 - 2 * fill)
+    a, x = np.radians(np.arange(0, 90, 5)), np.linspace(-1, 1, 41)
+    between = np.sqrt(np.maximum(r ** 2 - (half * (1 - np.abs(x))) ** 2, 0))               # the wires' inner sides
+    flat = fill + STRAP_CROWN * (fill - VALLEY) / (r - VALLEY) * (1 - x ** 2)
+    top = np.logaddexp(80 * between, 80 * flat) / 80 - np.log(2) / 80
+    top += (r - top[:, :1]) * np.abs(x) ** 8                                                # meets the outer sides
+    low = np.interp(to_end, [0, .3, 1.2], [-.17, -.20, -.42])[:, None]                      # shallower at the hook, or it folds over itself
+    side_x, side_z = half + r * np.cos(a), np.broadcast_to(r * np.sin(a), (len(line), len(a)))
+    across = np.hstack([-half - r, -side_x, half * x, side_x[:, ::-1], half + r])
+    over = np.hstack([low, side_z, top, side_z[:, ::-1], low])
+    k = np.sqrt(1 - (1 - np.clip(to_end / STRAP_END, 0, 1)) ** 2).clip(.1)[:, None]
+    across, over = across * (1 - STRAP_END * (1 - k) / (half + r)), low + (over - low) * (1 - STRAP_END * (1 - k) / (r - low))
     side, out = frames(line, up, False)
-    low = np.interp(left_, [0, .3, 1.2], [.0, -.03, -.25])[:, None]                # shallower at the hook, or it folds over itself
-    across, over = (w - STRAP_END * (1 - k)) / w * section[:, 0], low + (section[:, 1] + .25) * (h - low - STRAP_END * (1 - k)) / (h + .25)
-    return bent(line[:, None] + across[..., None] * side[:, None] + (over - ROPE_LIFT)[..., None] * out[:, None])
+    return bent((line[:, None] + across[..., None] * side[:, None] + over[..., None] * out[:, None])[:, ::-1])
 
 
 def ridge_seam() -> m3.Manifold:
@@ -601,13 +613,17 @@ def ridge_seam() -> m3.Manifold:
     apart, near = cKDTree(right).query(left)
     beside = np.flatnonzero(apart < 1.45 * RIDGE_WIRE)
     beside = np.arange(beside[0], beside[-1] + 1)
-    beside = beside[left[beside, 1] > mm([0, STRAP_FROM + 40])[1]]         # it ends inside the strap, not under its tip
-    return wire((left[beside] + right[near[beside]]) / 2 + .02 * up[beside], up[beside], 0.40)
+    beside = beside[left[beside, 1] > mm([0, STRAP_FROM + 8])[1]]          # it ends inside the strap
+    return wire((left[beside] + right[near[beside]]) / 2 + (VALLEY - .215) * up[beside], up[beside], 0.40)
 
 
 def beak() -> m3.Manifold:
-    melted = mm([0, STRAP_FROM + 25])[1]
-    apart = [(line[line[:, 1] > melted], up[line[:, 1] > melted]) for line, up in ridge_lines()]
+    melted = mm([0, STRAP_FROM])[1] - .7
+    apart = []
+    for line, up in ridge_lines():
+        line, up = line[line[:, 1] > melted], up[line[:, 1] > melted]
+        sunk = np.clip(1 - (line[:, 1] - melted) / .25, 0, 1)
+        apart.append((line - (.12 * sunk ** 2 * (3 - 2 * sunk))[:, None] * up, up))         # each end dives into the strap
     parts = [beak_field().solid(), *(wire(*line, RIDGE_WIRE) for line in apart)]
     parts += [ball(line[0], RIDGE_WIRE / 2) for line, _ in ridge_lines()] + [ridge_seam()]
     parts += [wire(*laid(Face(), spline(mm(px), .06, True), 0.10), NOSTRIL_WIRE, True) for px in traced.NOSTRILS]
@@ -777,7 +793,7 @@ def areas() -> tuple[m3.Manifold, ...]:
     brown, black = patina()
     eyes = [Eye.on(px) for px in traced.EYES]
     front = m3.Manifold.cube((60, 60, 20), True).translate((0, 0, 10.2))
-    bill = Field(beak_field().d - WASH).solid()
+    bill = Field(beak_field().d - WASH).solid() - strap()
     under = union([dome_solid(-WASH), bill, *(sheet(Dome(), a, WASH) for a in head_arches()),
                    *(sheet(Flat(EAR_Z[1]), mm(a), WASH) for a in traced.TUFTS)]) ^ front
     halo = union([*(shade(*scale_rope(Dome(), a), HALO, .3) for a in head_arches()),
