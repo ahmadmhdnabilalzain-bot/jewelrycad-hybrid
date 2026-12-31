@@ -8,7 +8,27 @@ Read in this order: this page; [handover/CHAT.md](handover/CHAT.md) (every messa
 [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #120); [handover/sessions/](handover/sessions) (one page a session:
 hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.md). Older detail: [handover/HISTORY_2026-12-23.md](handover/HISTORY_2026-12-23.md).
 
-## Newest state: 31 December, 09:30 UTC (read this first)
+## Newest state: 31 December, 15:05 UTC (read this first; the 09:30 state below it still holds where not replaced)
+
+- **Pieces. Recorded as finished: 0. Nothing cast yet.** N6 studs (e2901929): 3 of 3 yes, both weights, cards recorded; one minor remark (2.8, the nick
+  where rail meets claw) waits for judge-2's measurement, then it is the first finished piece. rg193 (e6afcef1): judge-2 yes/yes, two to come. rg154
+  (a3a86a94): 3 of 3 yes, open points (note 18, the locator) with judge-3. rg173 (a3a86a94), met447021 (e2901929), met450957 (014ad0a1): same piece yes, luxury
+  not yet, each rebuilt once from the judges' lists. Griffin 78b577e7 with judge-4. Ram 0f8ef7fc castable in both weights, its form being resculpted.
+  In signing: rg230, rehearsal_r1, r2, rg158, met451447, met238030. Panther and N5 frozen (founder).
+- **New rules in the sign-off:** a seat without its stone is refused, in the pictures too (`gem_fit.bare_seats`; thin wire claws count, `RESTS_THIN`); a
+  blind hole deeper than twice its width; feather edges; ripples; declared corrections and `Order.opened_back`; karat must be named on every head and
+  pave call; every call shown on an agent page must run (`tools/test_shown_calls.py`). Coming: closures, casting's dense thin-wall reading, seam
+  areas, claw and wax tables (nothing of these four refuses before the lead has read its table).
+- **Springs** (replaces the 0.25 % of section 8): the part declares its state. As cast 0.11 %, cold worked 0.35 %, cast then age hardened (18k yellow or
+  rose) 0.42 %; no state means as cast; 21k and 22k only cast or cold worked. Harden after the last soldering.
+- **Relief is drawn, never taken from the photo's brightness:** met450957's lattice and scrolls came out as broken ridges 0.10 to 0.15 mm wide.
+- **Knowledge pool:** third count (300 questions): fit 76.3 %, weak 10.3, hidden 5.3, missing 7.7, wrong 0.3. 75 further rows are ready but not
+  committed: the session's save was refused, and the founder has been asked. Never commit them for it.
+- **CI:** 60 shards; the shard step has a read-only `GH_TOKEN`; test_heads is split (`test_small_heads.py`). Run 52969131432 on 8c2689dc: six red parts, all
+  explained and mended.
+- **Next merges:** closures A, casting, parts, reds (box clasp), kinds, merge-b, checks' tables, AI pictures (`joints/check` reach).
+
+## Newest state: 31 December, 09:30 UTC
 
 The founder stays on this account (#121): whatever below speaks of "the new account" no longer applies. They approved sub sessions, Runpod and
 reasonable spending for the work; spent so far: **$0.32** (eight Google test pictures). Still only with their own yes: merging into `main`,
@@ -310,7 +330,7 @@ old state. A sculpted head that skips `locks.finish` is refused.
 
 **Links and wear.** Pitch on the joint line; `Piece.joints` stated by the builder, checked against a second, metal-only way within 1 mm; disagree = no pass. Limit ±1.5 mm bracelet,
 ±3 chain (ours holds 1.57). Ordered length = pulled straight with clasp. Open hook refused on bracelets unless the photo shows it. A cast hook opening under 20 N refused (20 N is our assumption, on the
-open list). Springs at most 0.25 % strain. Jump rings that carry: soldered shut.
+open list). Springs: by declared state, see the newest state above. Jump rings that carry: soldered shut.
 
 **Arabic lettering.** Dots, hamza and letters in direct contact (neck at least 0.8 wide, 0.3 deep), no stalks; hamza on its own foot; rear bar only without natural contact, at most 1.5 to 2 mm free,
 0.9 wide, matt and set back; calm underside; edge deviation under 0.03 mm; rings directly on letter ends; name hangs level; 5 N sideways, 20 N along the chain. Readers get seven names they do not know and must read all.

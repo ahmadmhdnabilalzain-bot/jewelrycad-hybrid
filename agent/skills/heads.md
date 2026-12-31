@@ -26,6 +26,7 @@ metal, cutters (the seats) and stone placements, the seat plane at z = 0 (`pave_
     said = [p.meta['said'] for p in asm.parts if 'said' in p.meta]     # an asked count that did not fit
     assert Q.stone_checks(metal, asm.stones())['pass']
 
+`karat` is the order's (18, 21, 22) and every head asks for it: soft gold takes heavier claws and walls.
 A size that cannot be made raises `PlanGap` and names it. A wedge is bezel-held: no claw head. A large pave is slow:
 30 x 30 mm took 9 GB of memory.
 
