@@ -1499,6 +1499,25 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18, field: bool = Fa
     return cutters, retainers, placed
 
 
+BRIGHT_PAST_MM = 0.02  # how far past half the gap each seat is cleared, so that neighbours' clearings overlap
+
+
+def bright_cuts(stones: list[dict], gap: float) -> list:
+    """Over each round stone's girdle, the metal cleared past half the way to the next stone, `gap` mm off: two seats
+    so close leave between them a skin a few hundredths thick, which no printer makes (the beads stand clear of it)."""
+    import manifold3d as m3d
+    import seats
+    from cad import heads as H
+    out = []
+    for s in stones:
+        d = max(s["size_mm"])
+        at = H.girdle_z(s["shape"], d) + H.proportions(s["shape"], d)["girdle"] / 2
+        clear = m3d.Manifold.cylinder(d, d / 2 + gap / 2 + BRIGHT_PAST_MM, circular_segments=96).translate([0, 0, at])
+        out.append(seats.place(clear, stone_frame(s["position"], s.get("direction") or (0, 0, 1), s.get("x_axis"),
+                                                  (0.0, 0.0, at))))
+    return out
+
+
 def _bead(bd: float, lift: float, fine: bool = False):
     """A domed bead on a stem into the metal, raised `lift` over the girdle, as a setter raises it over the crown's
     edge (at the girdle it sank under the band's surface: H6's pavé read as drilled holes)."""
