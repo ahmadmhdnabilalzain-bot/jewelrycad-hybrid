@@ -39,6 +39,11 @@ SEEN_MM3 = 1e-4             # as stone_plan._closed_over
 # crosses the riser's wall: at 0.005 that crease turned 7.6 deg on every claw of a basket
 FINE_END, LINKED_END = (360, DOME_STEPS, EVEN_MM, INSET_MM), (144, 32, 0.07, 0.001)
 ELSEWHERE_MM3 = 0.05        # boolean noise and dropped crumbs, not a change anyone sees
+# A claw cast upright over the stone's edge has its foot in the seat; the setter cuts it away with the bearing (_feet).
+BUR_MM = 0.1                # the bur takes this much more than the stone's own body. Our judgement, no source
+PAVILION_SHARE = 0.5        # a foot goes no deeper than this share of the pavilion, however deep the seat. Our judgement
+SEVERED_MM = 0.1            # a finished claw thinner than this under its tip is cut through. Our judgement
+FOOT_STEP = 0.05            # mm between the heights at which a claw is read
 
 
 class ClawError(ValueError):
@@ -142,22 +147,157 @@ def _claws_of(local: m3d.Manifold, stone, path: m3d.CrossSection,
 
 def check_as_set(as_set: trimesh.Trimesh, metal: trimesh.Trimesh, stones) -> None:
     """The drawn look may differ from the cast metal only where claws stand: over and just round each stone, above its
-    girdle. Else the judge would see another piece than the file."""
+    girdle, and where the setter's bur cuts a cast claw's foot out of the seat (_feet). Else the judge would see another
+    piece than the file."""
     if not len(stones):
         raise ClawError('as_set without stones: there is no claw that could differ')
     zones = []
     for stone in stones:
-        d = float(min(stone.dims))
-        near = m3d.CrossSection([_outline(stone).tolist()]).offset(max(REACH_MM, REACH_D * d) + 0.1,
-                                                                   m3d.JoinType.Round, 2.0, 96)
-        zones.append(_prism(near, -0.05, 2 * d).transform(_placement(stone)))
+        zones.append(_prism(_round_stone(stone), -0.05, 2 * float(min(stone.dims))).transform(_placement(stone)))
     a, b = _bodies(as_set), _bodies(metal)
     if not a or not b:
         raise ClawError(f'as_set has {len(a)} bodies and the cast metal {len(b)}: nothing to compare')
     round_stones = m3d.Manifold.batch_boolean(zones, m3d.OpType.Add)
-    outside = _alone(a, b, round_stones) + _alone(b, a, round_stones)           # one limit for the whole piece
-    if outside > ELSEWHERE_MM3:
-        raise ClawError(f'as_set differs from the cast metal by {outside:.2f} mm3 away from the stones')
+    missing, added = _alone(a, b, round_stones), _alone(b, a, round_stones)
+    if missing + added <= ELSEWHERE_MM3:                                        # one limit for the whole piece
+        return
+    feet = _feet(a, b, stones)                          # asked only of a piece that is refused without it
+    if feet:
+        added = _alone(b, a, m3d.Manifold.batch_boolean([round_stones, *(f['foot'] for f in feet)], m3d.OpType.Add))
+    if missing + added > ELSEWHERE_MM3:
+        raise ClawError(f'as_set differs from the cast metal by {missing + added:.2f} mm3 away from the stones')
+    cut = [f for f in feet if f['severed']]
+    if cut:
+        raise ClawError(f"the bearing cuts {len(cut)} claws through, the first on stone {cut[0]['stone'] + 1} at "
+                        f"{cut[0]['at']}: {cut[0]['left_mm']:.2f} mm is left {cut[0]['left_at']:+.2f} mm from the girdle")
+
+
+def bearings(as_set: trimesh.Trimesh, metal: trimesh.Trimesh, stones) -> list[dict]:
+    """One row per claw whose foot the setter cuts out of the seat: stone (from 0), at, depth_mm under the girdle, cut_mm3
+    (the whole cut), cast_mm and left_mm (how thick the claw is before the cut and after it, at the height where what is
+    left is thinnest between its root and its rounded tip), left_at (that height, mm from the girdle), share (the largest
+    part of a claw's thickness that the cut takes at any one height)."""
+    feet = _feet(_bodies(as_set), _bodies(metal), stones)
+    return [{k: v for k, v in f.items() if k not in ('foot', 'severed')} for f in feet]
+
+
+def bearing_remark(as_set: trimesh.Trimesh, metal: trimesh.Trimesh, stones, density: float) -> tuple[str, ...]:
+    """The line for the setter, who cuts these bearings by hand. density: g per cm3. Empty where no claw has a foot."""
+    rows = bearings(as_set, metal, stones)
+    if not rows:
+        return ()
+    cut, thin = [r['cut_mm3'] for r in rows], min(rows, key=lambda r: r['left_mm'])
+    of = sorted({r['stone'] + 1 for r in rows})
+    names = f'{of[0]} to {of[-1]}' if of == list(range(of[0], of[-1] + 1)) and len(of) > 2 else ', '.join(map(str, of))
+    sizes = sorted({round(float(min(stones[k - 1].dims)), 2) for k in of})
+    size = ' and '.join(f'{v:g}' for v in sizes)
+    return (f'BEARINGS, cut by hand: {len(rows)} claws, on stone{"s" if len(of) > 1 else ""} {names} ({size} mm). Each claw is cast over the edge of its '
+            f'stone with its foot in the seat. Cut it to the stone with a 90 degree bur, down to {max(r["depth_mm"] for r in rows):.2f} '
+            f'mm under the girdle: about {np.mean(cut):.2f} mm3 a claw, {sum(cut) * density / 1000:.2f} g in all. The cut takes up '
+            f'to {100 * max(r['share'] for r in rows):.0f} % of a claw (GIA: 40 to 50; others: a third). LEFT at the thinnest: {thin["left_mm"]:.2f} mm of '
+            f'{thin["cast_mm"]:.2f}, at stone {thin["stone"] + 1}, {abs(thin["left_at"]):.2f} mm '
+            f'{"over" if thin["left_at"] >= 0 else "under"} the girdle, before polishing.',)
+
+
+def _round_stone(stone) -> m3d.CrossSection:
+    """Where the claws of this stone stand, from above."""
+    return m3d.CrossSection([_outline(stone).tolist()]).offset(max(REACH_MM, REACH_D * float(min(stone.dims))) + 0.1,
+                                                               m3d.JoinType.Round, 2.0, 96)
+
+
+def _thick(section: m3d.CrossSection) -> float:
+    """The widest circle that fits into it, mm."""
+    section, lo, hi = section.simplify(0.002), 0.0, 4.0
+    while hi - lo > 0.004:
+        k = (lo + hi) / 2
+        lo, hi = (k, hi) if section.offset(-k / 2, m3d.JoinType.Round, 2.0, 48).area() > 1e-6 else (lo, k)
+    return lo
+
+
+def _feet(as_set: list[m3d.Manifold], metal: list[m3d.Manifold], stones) -> list[dict]:
+    """What the setter's bur takes from each cast claw under the girdle, the rows of `bearings` with 'foot' (in the piece)
+    and 'severed'. A foot is metal of the cast that the finished piece lacks, inside the stone's body grown by BUR_MM,
+    under a claw's own metal at the girdle and in one with what the bur takes from that claw above it. It reaches as deep
+    as the finished seat touches the stone there without a break, and at most PAVILION_SHARE of the pavilion."""
+    out = []
+    ball = m3d.Manifold.sphere(BUR_MM, 12)
+    for n, stone in enumerate(stones):
+        place, size = _placement(stone), float(min(stone.dims))
+        inverse, near = _inverse(place), _round_stone(stone)
+        gem = seats.trimesh_to_manifold(export.gem_mesh(stone)).transform(inverse)
+        pavilion = -gem.bounding_box()[2]
+        room = _prism(near, -PAVILION_SHARE * pavilion - 0.5, 2 * size)
+        here = room.transform(place)
+        cast, done = (m3d.Manifold.batch_boolean([body ^ here for body in bodies if _meet(body, here)],
+                                                 m3d.OpType.Add).transform(inverse) for bodies in (metal, as_set))
+        taken = cast - done
+        if (taken ^ _prism(near, -pavilion, -0.05)).volume() <= SEEN_MM3:
+            continue
+        grown = gem.minkowski_sum(ball)
+        parts = [p for p in taken.decompose() if p.volume() > SEEN_MM3]
+        for claw in (cast ^ _prism(near, 0.0, 2 * size)).decompose():
+            root = claw.slice(0.02)
+            own = [p for p in parts if p.bounding_box()[2] < -0.05 and (p ^ claw).volume() > SEEN_MM3]
+            if root.is_empty() or not own:
+                continue
+            depth = _seat_depth(done, gem, root, PAVILION_SHARE * pavilion)
+            bur = _prism(root, -depth, 0.0) ^ grown if depth else m3d.Manifold()
+            # what is still in one with the claw's own cut once only the bur's reach counts
+            cut = [q for p in own for q in (p ^ (bur + _prism(near, -0.001, 2 * size))).decompose()
+                   if (q ^ claw).volume() > SEEN_MM3 and q.bounding_box()[2] < -0.05]
+            if not cut:
+                continue
+            foot = m3d.Manifold.batch_boolean(cut, m3d.OpType.Add)
+            low = max(foot.bounding_box()[2], -depth)
+            column = root.offset(BUR_MM, m3d.JoinType.Round, 2.0, 48)
+            before, after = _widths(cast, column, low), _widths(done, column, low)
+            height, left, severed = _thinnest(after)
+            uncut = max((w for z, w in before if abs(z - height) < 0.6 * FOOT_STEP), default=0.0)
+            share = max((1 - w / u for (_, u), (_, w) in zip(before, after) if u > 0), default=0.0)
+            middle = np.mean(root.bounds()[::2]), np.mean(root.bounds()[1::2]), 0.0
+            out.append({'stone': n, 'at': np.round(place[:, :3] @ middle + place[:, 3], 2).tolist(), 'depth_mm': round(-low, 2),
+                        'cut_mm3': round((foot ^ grown).volume(), 3), 'cast_mm': round(uncut, 3), 'share': round(share, 2),
+                        'left_mm': round(left, 3), 'left_at': round(height, 2),
+                        'foot': (foot ^ bur).transform(place), 'severed': severed})
+    return out
+
+
+def _seat_depth(done: m3d.Manifold, gem: m3d.Manifold, root: m3d.CrossSection, most: float) -> float:
+    """How far under the girdle the finished metal lies on the stone below this claw without a break, at most `most`."""
+    depth, side = 0.0, root.offset(BUR_MM, m3d.JoinType.Round, 2.0, 48)
+    while depth + FOOT_STEP <= most:
+        z = -(depth + FOOT_STEP)
+        ring = gem.slice(z).offset(BUR_MM, m3d.JoinType.Round, 2.0, 48)
+        if (done.slice(z) ^ side ^ ring).area() < 1e-3:
+            break
+        depth += FOOT_STEP
+    return depth
+
+
+def _widths(metal: m3d.Manifold, column: m3d.CrossSection, low: float) -> list[tuple[float, float]]:
+    """(height, thickness) of the claw in this column, from its root to the top of its metal."""
+    top = (metal ^ _prism(column, low, 100.0)).bounding_box()[5]
+    return [(float(z), _thick(metal.slice(float(z)) ^ column)) for z in np.arange(low, top, FOOT_STEP)]
+
+
+def _thinnest(widths: list) -> tuple[float, float, bool]:
+    """(height, thickness, cut through) where a claw is thinnest under its rounded tip. Cut through: nothing of it is left
+    over the girdle, or somewhere it is under SEVERED_MM with thicker metal over that."""
+    if not widths or widths[-1][0] < 0.1:
+        return 0.0, 0.0, True
+    for k, (z, w) in enumerate(widths):
+        if w < SEVERED_MM and any(v > w + 0.02 for _, v in widths[k + 1:]):
+            return z, w, True
+    low, top = widths[0][0], widths[-1][0]
+    middle = widths[len(widths) // 2][1]
+    shaft = [q for q in widths if q[0] <= max(top - min(middle, 1.2) / 2, low + (top - low) / 3) + 1e-9]
+    z, w = min(shaft, key=lambda q: q[1])
+    return z, w, False
+
+
+def _meet(p, q) -> bool:
+    p, q = np.array(p.bounding_box()), np.array(q.bounding_box())
+    return bool(np.all(p[:3] <= q[3:]) and np.all(q[:3] <= p[3:]))
 
 
 def _bodies(mesh: trimesh.Trimesh) -> list[m3d.Manifold]:
@@ -178,13 +318,10 @@ def _bodies(mesh: trimesh.Trimesh) -> list[m3d.Manifold]:
 def _alone(bodies: list, others: list, spare: m3d.Manifold) -> float:
     """mm3 of `bodies` that is in none of `others` nor in `spare`. Body by body: a written file is rounded, so its walls
     cross the drawn ones everywhere, and a bracelet of 1.7 M faces took more than 13 GB in one subtraction (now 4)."""
-    def meet(p, q) -> bool:
-        p, q = np.array(p.bounding_box()), np.array(q.bounding_box())
-        return bool(np.all(p[:3] <= q[3:]) and np.all(q[:3] <= p[3:]))
     total = 0.0
     for body in bodies:
         for other in others:
-            if not body.is_empty() and meet(body, other):
+            if not body.is_empty() and _meet(body, other):
                 body = body - other
         total += (body - spare).volume()
     return total

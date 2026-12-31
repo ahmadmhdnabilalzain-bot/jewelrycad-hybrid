@@ -146,6 +146,82 @@ def test_a_claw_with_no_room_beside_the_stone_is_refused():
         raise AssertionError('a claw thinner than its casting floor was written')
 
 
+# A claw cast over the stone's edge, with its foot in the seat: the setter's bur takes the foot (claws._feet)
+RAIL = 0.45                                                     # of the claw stands beside the stone
+
+
+def foot_head(foot: float = 0.5, claws_up: bool = True) -> tuple[m3d.Manifold, m3d.Manifold]:
+    """(as set, as cast): four claws 0.9 thick that start 0.45 inside the girdle of a 6 mm stone. As set the stone's own
+    room is cut out of them; as cast that room is still full of metal down to `foot` under the girdle."""
+    gem = seats.trimesh_to_manifold(export.gem_mesh(STONE))
+    parts, inner = [box((-4, 4), (-4, 4), (-4, -3))], []
+    for turn in (0, 90, 180, 270):
+        parts.append((box((1.6, 3 + RAIL), (-0.45, 0.45), (-3.1, 0.0)) + box((2.55, 3 + RAIL), (-0.45, 0.45), (-0.1, 1.1))).rotate([0, 0, turn]))
+        inner.append(box((2.55, 3.05), (-0.45, 0.45), (-foot, 1.1 if claws_up else 0.0)).rotate([0, 0, turn]))
+    solid = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add)
+    done = solid - gem
+    return done, done + (m3d.Manifold.batch_boolean(inner, m3d.OpType.Add) ^ solid)
+
+
+def answer(done: m3d.Manifold, cast: m3d.Manifold) -> str:
+    try:
+        claws.check_as_set(seats.manifold_to_trimesh(done), seats.manifold_to_trimesh(cast), [STONE])
+    except claws.ClawError as error:
+        return str(error)
+    return ''
+
+
+def test_a_claws_foot_in_the_seat_is_the_setters_to_cut():
+    done, cast = foot_head()
+    assert (cast - done - box((-9, 9), (-9, 9), (-0.05, 9))).volume() > 4 * claws.ELSEWHERE_MM3      # refused without the rule
+    assert answer(done, cast) == '', answer(done, cast)
+    rows = claws.bearings(seats.manifold_to_trimesh(done), seats.manifold_to_trimesh(cast), [STONE])
+    assert len(rows) == 4 and {r['stone'] for r in rows} == {0}
+    for r in rows:
+        assert 0.4 < r['depth_mm'] <= 0.51 and abs(r['left_mm'] - RAIL) < 0.05 and abs(r['cast_mm'] - 0.9) < 0.05, r
+        assert abs(r['left_at']) < 0.12 and 0.4 < r['share'] < 0.6 and r['cut_mm3'] > 0.1, r
+
+
+def test_the_setter_reads_which_how_deep_which_bur_and_what_is_left():
+    done, cast = foot_head()
+    line, = claws.bearing_remark(seats.manifold_to_trimesh(done), seats.manifold_to_trimesh(cast), [STONE], 15.0)
+    for words in ('4 claws, on stone 1 (6 mm)', '90 degree bur', 'mm under the girdle', 'mm3 a claw', 'LEFT at the thinnest: 0.4'):
+        assert words in line, line
+    plain = seats.manifold_to_trimesh(head(bend=False))
+    assert claws.bearing_remark(plain, plain, [STONE], 15.0) == ()
+
+
+def test_metal_that_is_no_claws_foot_stays_refused():
+    """Each planted into a true piece whose own feet are accepted."""
+    done, cast = foot_head()
+    planted = {
+        'a plate under the stone': box((-1.5, 1.5), (-1.5, 1.5), (-1.3, -1.0)),
+        'a block under the open middle of a side': box((1.7, 2.3), (1.7, 2.3), (-0.6, -0.1)),
+        'a window in the rail filled': box((2.0, 2.5), (0.5, 1.2), (-2.4, -1.6)),
+        'a lump on the outer side': box((3.4, 3.7), (-0.3, 0.3), (-1.4, -0.8)),
+        'a foot down to the culet': box((1.0, 2.6), (-0.45, 0.45), (-1.9, -0.4)),
+    }
+    for name, more in planted.items():
+        assert 'away from the stones' in answer(done, cast + more), name
+
+
+def test_a_foot_that_hangs_on_no_claw_is_refused():
+    done, cast = foot_head(claws_up=False)                      # feet up to the girdle, and nothing cut over it
+    slit = box((-2.99, 2.99), (-2.99, 2.99), (-0.12, 0.02))     # and a foot parted from its claw by a slit
+    for loose in (cast - (cast - done ^ box((-9, 9), (-9, 9), (-0.05, 9))), foot_head()[1] - (foot_head()[1] - done ^ slit)):
+        assert 'away from the stones' in answer(done, loose)
+
+
+def test_a_claw_that_the_cut_goes_through_is_refused():
+    done, cast = foot_head()
+    slit = box((2.0, 4.0), (-1, 1), (0.1, 0.25))
+    assert 'cuts 1 claws through' in answer(done - slit, cast), answer(done - slit, cast)
+    thread = box((2.0, 3 + RAIL - 0.05), (-1, 1), (0.1, 0.25))
+    assert 'cuts 1 claws through' in answer(done - thread, cast)
+    gone = box((2.0, 4.0), (-1, 1), (0.0, 2.0))
+    assert 'cuts 1 claws through' in answer(done - gone, cast)
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):
