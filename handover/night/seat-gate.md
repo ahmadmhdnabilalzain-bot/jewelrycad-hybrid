@@ -31,9 +31,6 @@ Branch `claude/night-seat-gate`: from `claude/night-piece-2` 79371733, with the 
 - Limit, as before: an unrecorded seat far wider than every stone is taken as an opening.
 
 ## Not done
-- Three true pieces are refused by the search by shape, the same on the untouched base: a collet on a flat block
-  (1 seat), a channel's room past its last stone (1), three flush stones seen from behind (4). Held in
-  `test_seat_record_library.py` (`FALSE_SEATS`).
 - A mesh reloaded from a file has no record: designer files and uploads keep the old limits of the search.
 - The other stored pieces were not rebuilt: their photos are not in git.
 
