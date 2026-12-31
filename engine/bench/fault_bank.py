@@ -304,6 +304,8 @@ FAULTS = {
     'parts 0.02 apart': ('pendant', lambda p: add(p, box([2, 2, 1], (6.02, 3, 0))), None),
     'inverted normals (whole file)': ('pendant', inverted, None),
     'inverted normals (one part)': ('pendant', inverted_shell, None),
+    'feather edge 1.2 long': ('pendant', lambda p: add(boss(p), m3d.Manifold.hull_points(np.array(
+        [(x, y, z) for y in (-.6, .6) for x, z in ((9.9, -.22), (9.9, 0.0), (11.5, 0.0))]))), None),
     'heavy lump behind a thin neck': ('pendant', lump, None),
     'hole in the surface': ('pendant', holed, None),
     'sheet with no thickness': ('pendant', sheet, None),

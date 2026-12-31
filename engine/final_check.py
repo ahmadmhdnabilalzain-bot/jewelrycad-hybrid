@@ -1011,6 +1011,8 @@ SPACING_MM = 0.1                # one sample per 0.1 x 0.1 mm of surface
 SEAT_WALL_MM = 0.24             # HANDOVER 8 "Metal": the designers' thinnest under a stone's seat (0.24 to 0.27)
 HOLE_MM = 0.4                   # casting_rules.csv hole.min_stuller; HANDOVER 8: "floor 0.4"
 HOLE_DEEP_MM = 0.6              # one and a half widths: shallower, the investment stands on its own mouth
+FEATHER_MM, FEATHER_DEG, FEATHER_LONG_MM = 0.1, 25.0, 1.0   # a wedge this thin, this sharp, this long
+FEATHER_SPACING_MM, FEATHER_JOIN_MM = 0.07, 0.13
 HOLE_SKY = 0.03                       # a crevice between beads or claws sees more of the sky than a well does
 BORE_MM, BORE_LONG_MM, BORE_REACH_MM = 0.6, 0.8, 6.0      # the narrowest and shortest bore, the widest looked for
 HOLLOW_AREA_MM2 = 0.5                                     # the web between two bores is a strip
@@ -1167,6 +1169,48 @@ def check_hollow_walls(metal: trimesh.Trimesh, surface, expected: Expected, ston
                                reason=f'{expected.hollow or "hollow"} declared {declared:g} mm' if declared else '')
 
 
+def check_feather_edges(metal: trimesh.Trimesh, surface) -> Result:
+    """A wedge that runs out to nothing: faces within FEATHER_DEG of each other, closer than FEATHER_MM, along
+    FEATHER_LONG_MM. It does not fill, or breaks off at the polish. A crisp edge is a wider angle and passes. Only our
+    own files come here: designers' files carry such edges and are theirs (castability tells their thin walls)."""
+    name, source = 'edge.feather', 'judge-3 on met446732; printers.csv printer.heygears.pac10 min wall 0.12 mm'
+    if surface is None:
+        return not_measured(name, 'castability', 'the metal is not one closed solid')
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    man = surface[0]
+    n = int(min(metal.area / FEATHER_SPACING_MM ** 2, 900_000))
+    P, face = trimesh.sample.sample_surface(metal, n, seed=0)
+    P, N = np.asarray(P), np.asarray(metal.face_normals)[face]
+    t = np.full(n, np.inf)
+    cos = -math.cos(math.radians(FEATHER_DEG))
+    for i, (p, m) in enumerate(zip(P, N)):
+        hit = _first(man, p - 1e-4 * m, p - FEATHER_MM * m)
+        if hit is not None and np.dot(hit.normal, m) < cos:
+            t[i] = np.linalg.norm(np.asarray(hit.position) - p)
+    thin = np.flatnonzero((t >= 0.004) & (t < FEATHER_MM))
+    worst = None
+    if len(thin):
+        pairs = cKDTree(P[thin]).query_pairs(FEATHER_JOIN_MM, output_type='ndarray')
+        pairs = pairs[np.einsum('ij,ij->i', N[thin[pairs[:, 0]]], N[thin[pairs[:, 1]]]) > 0.7]      # one face of it
+        graph = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(thin), len(thin)))
+        label_ = connected_components(graph, directed=False)[1]
+        order = np.argsort(label_, kind='stable')
+        for patch in np.split(thin[order], np.flatnonzero(np.diff(label_[order])) + 1):
+            if len(patch) < 8:
+                continue
+            off = P[patch] - P[patch].mean(0)
+            long = float(np.ptp(off @ np.linalg.svd(off, full_matrices=False)[2][0]))
+            if long >= FEATHER_LONG_MM and (worst is None or long > worst[0]):
+                worst = (long, float(np.median(t[patch])), P[patch].mean(0))
+    if worst is None:
+        return Result(name, 'castability', PASS, None, FEATHER_LONG_MM, 'mm', source)
+    long, mm, at = worst
+    return Result(name, 'castability', FAIL, long, FEATHER_LONG_MM, 'mm', source, _xyz(at),
+                  f'a feather edge {long:.1f} mm long, {mm:.2f} mm thick, at {np.round(at, 2).tolist()}')
+
+
 def check_narrow_holes(surface) -> Result:
     """A straight hole narrower than HOLE_MM and HOLE_DEEP_MM long or more, open at an end: the investment in it breaks
     off. Curved crevices between beads, wires and claws are not holes and are not read here."""
@@ -1233,6 +1277,7 @@ def check_mesh(metal: trimesh.Trimesh, expected: Expected, stones: list | None) 
     out += check_weight(float(Shells.of(metal).volume.sum()), expected)
     surface = _surface(metal)
     out.append(check_hollow_walls(metal, surface, expected, stones))
+    out.append(check_feather_edges(metal, surface))
     out.append(check_narrow_holes(surface))
     return out + check_stones(metal, stones, expected.stones)
 

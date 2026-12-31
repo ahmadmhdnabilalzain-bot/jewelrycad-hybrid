@@ -3,6 +3,7 @@ that only meet at a point. Run: uv run python test_planted_faults.py (from engin
 import tempfile
 
 import manifold3d as m3d
+import numpy as np
 import trimesh
 
 import final_check as F
@@ -50,6 +51,24 @@ def test_a_thin_wall_of_a_bore_is_refused_undeclared_and_held_to_the_number_decl
     assert bores(BLOCK - bore).status == F.PASS                                  # 0.9 of metal all round
     flange = BLOCK + m3d.Manifold.cube([7, 5, .38], True)                         # thin, and no hollow behind it
     assert bores(flange).status == F.PASS, bores(flange)
+
+
+def blade(degrees, long):
+    """A wedge standing off the right face of the block, sharp at its free end."""
+    deep = 1.5
+    rise = deep * np.tan(np.radians(degrees))
+    pts = [(x, y, z) for y in (-long / 2, long / 2) for x, z in ((2.4, -rise), (2.4, 0.0), (2.5 + deep, 0.0))]
+    return BLOCK + m3d.Manifold.hull_points(np.array(pts))
+
+
+def test_a_feather_edge_is_refused_and_a_crisp_or_short_one_is_no_fault():
+    def feather(solid):
+        mesh = seats.manifold_to_trimesh(solid)
+        return F.check_feather_edges(mesh, F._surface(mesh))
+    got = feather(blade(8, 1.2))
+    assert got.status == F.FAIL and got.value >= 1.0 and 'feather edge' in got.reason, (got.status, got.reason)
+    for name, solid in (('a block', BLOCK), ('a 45 degree edge', blade(45, 3.0)), ('0.5 long', blade(8, .5))):
+        assert feather(solid).status == F.PASS, (name, feather(solid).reason)
 
 
 def test_a_file_that_is_no_solid_is_refused_by_name():
