@@ -236,8 +236,7 @@ def cut_out(photo: Path, rings: list) -> Path:
     """The photo with its ground taken away, as cut.png beside it. rings: the piece's outline first, then its openings, in the
     photo's pixels [[x, y], ..]. For a build that needs the cut-out where only the museum's own picture is public."""
     from PIL import Image, ImageDraw, ImageOps
-    with Image.open(photo) as im:
-        im = ImageOps.exif_transpose(im).convert('RGB')
+    im = ImageOps.exif_transpose(Image.open(photo)).convert('RGB')        # its glow stays: the outline cuts it off
     alpha = Image.new('L', im.size)
     draw = ImageDraw.Draw(alpha)
     for ring, value in zip(rings, (255, *[0] * (len(rings) - 1))):
