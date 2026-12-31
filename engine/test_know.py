@@ -90,6 +90,30 @@ def test_a_question_the_pool_cannot_answer_is_said_so():
     assert not refused, f'refused though the pool has it: {refused}'
 
 
+ASKED_ANOTHER_WAY = [   # rows that exist, asked in other words; each was refused before the search was mended
+    ('How many grams is a simple 1 carat solitaire in 18k?', 'solitaire_weight'),
+    ('My big cushion ring flops to one side, what do I change in the shank?', 'solitaire_stability'),
+    ('How many claws does each diamond get in a claw set eternity band and how fat are they?', 'shared_prong_size'),
+    ('On a fully diamond set wedding band in US 5 with 2 mm diamonds, how many diamonds do I model?', 'eternity_stone_count'),
+    ('Should the sides of a collet be vertical or slanted?', 'bezel_outside_taper'),
+    ('Is it possible to size a rubover ring up two sizes?', 'bezel_ring_resize'),
+    ("I want a gent's signet in size 11, how big should the oval top be?", 'signet_face_size_and_shape'),
+    ('Will a graver open up pinholes if the ring is cast rather than struck?', 'signet_cast_or_struck'),
+]
+
+
+def test_a_row_is_found_when_it_is_asked_another_way():
+    missed = [(q, key) for q, key in ASKED_ANOTHER_WAY
+              if know.decisions()[key][1]['question'] not in [f.title for f in know.answers(q, know.ask(q))]]
+    assert not missed, f'the pool holds these and did not give them: {missed}'
+
+
+def test_a_named_sort_lists_what_is_decided_for_it():
+    said = know.decided_for('Can the client sleep and garden in a rubover ring?')
+    assert any(line.startswith('bezel_wear: ') for line in said) and len(said) >= 15, said
+    assert know.decided_for('how is a box clasp made') == []
+
+
 def test_each_answer_says_what_it_covers():
     """The lead's second layer: the word test leaks, the agent that reads does not, so it is told what it reads."""
     row = next(f for f in know.ask('how thick must a ring shank be') if f.where.startswith(know.DECISIONS))

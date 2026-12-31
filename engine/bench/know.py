@@ -51,7 +51,7 @@ SAME = [
     'milgrain millgrain',
     'bezel rubbed-over rub-over', 'signet seal-ring crest-ring', 'men gent gents mens', 'women lady ladies womens', 'little-finger pinky',
     'tablet slab', 'recess pocket', 'porosity pinhole pinholes', 'mirrored backwards mirror', 'taper slanted slant',
-    'straight vertical', 'height tall', 'head setting mount', 'casting cast castable', 'resin print printer printing',
+    'straight vertical', 'height tall', 'overlap interpenetrate', 'monogram initials', 'hollow scoop cavity', 'head setting mount', 'casting cast castable', 'resin print printer printing',
     'spin top-heavy', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm', 'row rows lines', 'cutout cut-out notch',
 ]
 NEAR, MIN_ANSWERS = .5, 5     # an answer under half the best one's score is left out once there are five
@@ -460,6 +460,19 @@ def answers(question: str, found: list[Fact]) -> list[Fact]:
 CHECK = 'Does this answer your question: yes / beside / weak? Give it in your next call; unanswered counts as a miss.'
 
 
+SORTS = ('bezel', 'signet', 'solitaire', 'pave')
+
+
+def decided_for(question: str) -> list[str]:
+    """The decided questions filed under the sort of piece or setting the question names, as "key: question".
+
+    A search by words cannot know that "sleeping in a rubover ring" is a question of wear; the list of what is decided
+    for a sort lets the one who asks pick the question."""
+    sorts = (set(words(question)) | _subkinds(question)) & set(SORTS)
+    return [f'{key}: {row["question"]}' for key, (_, row) in decisions().items()
+            if any(s in name for s in sorts for name in row.get('for', ()))]
+
+
 def covers(fact: Fact) -> str:
     """What a fact is about, in one line: the pieces a decided row is for (else its file), its subject, a number or not."""
     where = fact.where
@@ -484,6 +497,9 @@ def main(argv=None) -> int:
         print('NOT IN THE POOL: no line carries what is asked. Do not take a number from the related lines below; '
               'write this question down as a miss.' + ('\n\nrelated only:' if found else ''))
     print('\n'.join(f'{covers(f)}\n{f.show()}' for f in found))
+    titles = decided_for(question)
+    if titles:
+        print('\ndecided for what you named (ask one of these in its own words):\n  ' + '\n  '.join(titles))
     if answered:
         print(CHECK)
     return 0 if answered else 1
