@@ -31,7 +31,7 @@ import factory_notes
 import final_check
 import seats
 import weight
-from bench import check_cache, claws, facets, finish, gem_fit, hinge, joint, machines, nicks, ripple, setter, split, standard, stone_gap, stone_plan, swivel
+from bench import check_cache, claw_size, claws, facets, finish, gem_fit, hinge, joint, machines, nicks, ripple, setter, split, standard, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import detail
@@ -742,7 +742,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         notes.append('no stones seen in the photo')
     notes += split.said(sent, reasons)
     notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes + turned
-    notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else []) + unmeasured
+    notes += holes['notes'] + near + soft + cast['risky'] + claw_size.notes(sent, stones) + differs + ([seen_by] if unsure else []) + unmeasured
     if elements:
         del sent                                                     # the notes measure the built mesh once more
         metal._cache.clear(exclude={'face_normals', 'vertex_normals'})
