@@ -1,0 +1,241 @@
+id	kind	level	question	rewording
+solitaire-01	solitaire	CRITICAL	How thick must the shank of an 18k solitaire be at the bottom for a 1 ct stone so it does not bend or wear through?	minimum band thickness under a one carat engagement ring
+solitaire-02	solitaire	CRITICAL	Four claws or six claws for a round 6.5 mm diamond on a ring worn every day?	how many prongs to hold a round brilliant securely
+solitaire-03	solitaire	CRITICAL	What claw wire diameter do I model for a 6.5 mm round stone so there is enough metal after finishing?	prong thickness for a one carat centre stone
+solitaire-04	solitaire	CRITICAL	How much taller than the girdle must the claws be modelled before tipping over the crown?	claw height above girdle to leave for setting
+solitaire-05	solitaire	CRITICAL	How deep do I cut the seat into each claw relative to claw thickness?	bearing notch depth in a prong
+solitaire-06	solitaire	CRITICAL	How much clearance under the culet must the head have so the stone does not touch the finger?	culet to inner ring surface distance
+solitaire-07	solitaire	CRITICAL	From one photo I cannot tell the stone size; what do I ask the customer or how do I fix the scale?	how to set real dimensions from a single picture of a ring
+solitaire-08	solitaire	CRITICAL	Should the claws be platinum or white gold when the shank is yellow 18k, and how are they joined?	two colour head on a yellow gold solitaire join method
+solitaire-09	solitaire	CRITICAL	Can I resize this solitaire later and how much stock should the shank allow?	ring sizing allowance in the design of a shank
+solitaire-10	solitaire	USEFUL	Cathedral shoulders or plain shank: what changes in wall and strength when I model the shoulders?	building cathedral arches up to the head
+solitaire-11	solitaire	CRITICAL	Can a fancy shape with points such as a pear or marquise be held by plain claws, or does the tip need a V claw?	protecting the point of a marquise stone
+solitaire-12	solitaire	USEFUL	What gap should a solitaire head leave so a wedding band sits flush beside it?	flush fit of wedding band next to engagement ring head
+pave_eternity-01	pave_eternity	CRITICAL	What is the smallest metal wall left beside pave stones at the edge of the band?	edge rail width next to micro pave
+pave_eternity-02	pave_eternity	CRITICAL	How much spacing between pave stones so the beads hold and stones do not touch?	gap between melee in a pave row
+pave_eternity-03	pave_eternity	CRITICAL	What minimum band thickness under 1.3 mm pave stones so the culets do not break through?	depth of band needed for small round diamonds set flush inside
+pave_eternity-04	pave_eternity	CRITICAL	Should the pave beads be cast or raised by the setter from the seat metal?	cast prongs for pave versus hand cut beads
+pave_eternity-05	pave_eternity	CRITICAL	Can a full eternity ring be resized, and what do I tell the customer before making it?	changing size of a ring with stones all the way round
+pave_eternity-06	pave_eternity	CRITICAL	How do I work out how many stones fit a full circle for a given finger size without a half stone left over?	stone count and spacing on a full eternity band
+pave_eternity-07	pave_eternity	USEFUL	Shared claw or channel setting for a daily worn eternity band with 2 mm stones?	which setting survives daily wear on a diamond wedding ring
+pave_eternity-08	pave_eternity	CRITICAL	What minimum channel wall and lip thickness holds stones in a channel set band?	channel setting rail dimensions
+pave_eternity-09	pave_eternity	CRITICAL	Do I cast with stones in place in wax, and which stones survive burnout?	wax setting stones before casting gold
+pave_eternity-10	pave_eternity	USEFUL	What hole size and azure shape do I open under each pave stone?	ajour holes under pave stones for light and cleaning
+pave_eternity-11	pave_eternity	CRITICAL	The photo shows pave on a curved split shank; how do I keep the stones from loosening where the band flexes?	stones on thin split shank arms falling out
+pave_eternity-12	pave_eternity	USEFUL	What tolerance between measured melee sizes and modelled seats should I allow?	seat diameter compared with stone diameter for small stones
+bezel_signet-01	bezel_signet	CRITICAL	What bezel wall thickness do I model around a 6 mm cabochon in 18k?	collet wall thickness for a cabochon
+bezel_signet-02	bezel_signet	CRITICAL	How high above the girdle must a bezel rise so it can be rubbed over the stone?	bezel height over girdle before burnishing
+bezel_signet-03	bezel_signet	CRITICAL	Can an emerald or opal be set in a hammered bezel, or what must I warn the customer about?	soft fragile stones in closed bezel risk during setting
+bezel_signet-04	bezel_signet	CRITICAL	Should a signet ring be cast solid or hollowed from underneath, and what wall remains?	hollowing the head of a heavy signet to save gold
+bezel_signet-05	bezel_signet	CRITICAL	What face thickness does a signet need so it can be deep hand engraved?	metal depth required for seal engraving
+bezel_signet-06	bezel_signet	CRITICAL	Is the engraving on the signet to be read as a seal impression, so mirrored?	reverse engraving for wax seal ring
+bezel_signet-07	bezel_signet	USEFUL	What alloy and hardness should a signet have so the crest does not wear off?	choosing karat for an engraved ring face
+bezel_signet-08	bezel_signet	CRITICAL	How do I keep porosity out of a heavy signet head when casting?	sprue position to avoid shrinkage porosity in a thick ring top
+bezel_signet-09	bezel_signet	USEFUL	How should the shank taper from a large signet face so it is comfortable between the fingers?	shoulder width and inner comfort curve of a heavy men ring
+bezel_signet-10	bezel_signet	CRITICAL	What drain or cleaning opening does a closed back bezel need, and when is a closed back wrong?	open or closed back behind a set stone
+bezel_signet-11	bezel_signet	CRITICAL	For a flat stone like onyx set flush in a signet, how much clearance in the recess?	inlaid flat hardstone plate fitting a ring
+bezel_signet-12	bezel_signet	USEFUL	How do I model the bezel so a men's stone ring does not look heavy but stays strong?	slimming a bezel setting visually
+openwork_ring-01	openwork_ring	CRITICAL	What is the thinnest wire or bar in an openwork ring that will fill in casting?	minimum section of lattice ring for lost wax
+openwork_ring-02	openwork_ring	CRITICAL	What is the minimum bar thickness for an openwork band to survive daily wear without bending?	strength of pierced ring band
+openwork_ring-03	openwork_ring	CRITICAL	Where and how many sprues do I put on a lacy ring so every branch fills?	feeding an intricate filigree style ring in casting
+openwork_ring-04	openwork_ring	CRITICAL	How small can the piercings be before investment breaks or fins form?	smallest hole that casts cleanly in openwork
+openwork_ring-05	openwork_ring	CRITICAL	Should I add a solid inner liner or rails to stop an openwork ring from deforming?	support rails on edges of pierced band
+openwork_ring-06	openwork_ring	CRITICAL	Can this openwork ring be resized, and do I need a plain sizing area?	plain segment at bottom of pattern band for sizing
+openwork_ring-07	openwork_ring	USEFUL	How do I clean and polish inside tiny openings, and should I design for it?	finishing access inside pierced jewelry
+openwork_ring-08	openwork_ring	USEFUL	What resin or wax and layer height do I need to print a fine lattice ring?	printing fine openwork patterns for casting
+openwork_ring-09	openwork_ring	CRITICAL	The pattern repeats around the ring; how do I fit whole repeats to the finger size?	adjusting a repeating motif to a ring circumference
+openwork_ring-10	openwork_ring	USEFUL	How much should inner edges be rounded so the openwork does not scratch or catch hair?	softening sharp edges of pierced ring inside
+openwork_ring-11	openwork_ring	CRITICAL	Should the ring be cast in two halves or one for an openwork dome?	splitting a hollow openwork dome ring
+openwork_ring-12	openwork_ring	CRITICAL	How much gold weight should I expect and how do I lighten it without breaking strength?	estimate weight and reduce gold in an openwork ring
+animal_ring-01	animal_ring	CRITICAL	How do I hollow a sculpted animal head ring and what minimum wall do I keep?	shell thickness for a figurative panther ring
+animal_ring-02	animal_ring	CRITICAL	Where do drain and core holes go so investment comes out of a hollow head?	escape holes in hollow sculpture casting
+animal_ring-03	animal_ring	CRITICAL	What is the thinnest ear, horn or tail tip that will cast and not snap?	minimum thickness of protruding details on a sculpted ring
+animal_ring-04	animal_ring	CRITICAL	Which protrusions will catch on clothes and how do I blend them into the body?	snag free design of animal features
+animal_ring-05	animal_ring	CRITICAL	How do I set stone eyes in a sculpted head, and how big must the seat be?	gem eyes setting in an animal figure
+animal_ring-06	animal_ring	CRITICAL	From one photo I only see one side; how do I decide the back of the animal and what do I confirm with the customer?	inventing hidden views of a figure from a single image
+animal_ring-07	animal_ring	CRITICAL	How heavy can an animal ring be before it rotates or is uncomfortable, and how do I balance it?	top heavy statement ring spinning on finger
+animal_ring-08	animal_ring	USEFUL	How deep should fur or scale texture be so it survives polishing?	depth of surface texture on cast figure
+animal_ring-09	animal_ring	CRITICAL	Do I cast the mouth with a hanging ring or tongue as separate parts?	separate parts inside an animal jaw assembly
+animal_ring-10	animal_ring	USEFUL	Should the recesses be oxidised or left bright, and can gold be blackened?	darkening details on a gold animal ring
+animal_ring-11	animal_ring	CRITICAL	How do I keep the finger hole comfortable where the animal body forms the shank?	inner surface of a wrap around serpent ring
+animal_ring-12	animal_ring	USEFUL	Where should the sprue attach on a sculpted ring so detail on the face is not destroyed?	gate placement away from the sculpted face
+stud-01	stud	CRITICAL	What post diameter and length do I use for a gold stud earring?	ear pin wire gauge and length
+stud-02	stud	CRITICAL	Should the post be cast or soldered or screwed in as drawn wire?	work hardened ear post attachment
+stud-03	stud	CRITICAL	Friction butterfly or screw back for a 1 ct per side diamond stud?	secure earring back for valuable stones
+stud-04	stud	CRITICAL	Where on the back of a larger stud do I place the post so it does not droop forward?	post position to stop earring tipping
+stud-05	stud	CRITICAL	What weight per earring is too much for a stud on the lobe?	maximum comfortable weight of a stud
+stud-06	stud	CRITICAL	What karat or alloy avoids skin reaction in the post, especially for white gold?	nickel free ear pins for sensitive ears
+stud-07	stud	USEFUL	Three claw martini or four claw basket for a round stud?	which head style for diamond studs
+stud-08	stud	USEFUL	How large a disc or back do heavy studs need for support?	wide disc butterfly support
+stud-09	stud	CRITICAL	How do I make a matched mirrored pair from a photo of one earring?	left and right earring symmetry
+stud-10	stud	USEFUL	What notch or groove goes on the post to hold the butterfly?	groove near end of ear pin
+stud-11	stud	CRITICAL	How thin can a flat gold stud shape be before it bends or the post joint tears?	minimum plate thickness of a flat earring face
+stud-12	stud	CRITICAL	What is different when the stud is for a child?	safety rules for baby earrings
+hoop-01	hoop	CRITICAL	What tube diameter and wall for a hollow gold hoop so it does not dent?	hollow hoop wall thickness
+hoop-02	hoop	CRITICAL	Which closure for a hoop: hinged snap post, latch or endless wire, and how is it built?	click closure hinge for hoop earrings
+hoop-03	hoop	CRITICAL	How is the hinge of a huggie modelled and what clearance does it need to move after casting?	hinged huggie knuckle tolerance
+hoop-04	hoop	CRITICAL	Should a large hoop be cast, or made from drawn tube?	manufacturing method for big thin hoops
+hoop-05	hoop	CRITICAL	How heavy may a large hoop be before it stretches the lobe?	weight limit of big earrings
+hoop-06	hoop	CRITICAL	What post thickness where the hoop passes through the ear, compared with the body?	thinner ear wire section of a hoop
+hoop-07	hoop	USEFUL	How do I set stones inside and outside a hoop so they face front?	inside out diamond hoop arrangement
+hoop-08	hoop	CRITICAL	How much spring tension does the clicker need and which alloy keeps it?	snap closure that keeps its spring in 18k
+hoop-09	hoop	CRITICAL	Can I cast a hoop with a hinge in one piece?	print in place hinge for earring
+hoop-10	hoop	USEFUL	How do I fill a chunky hollow hoop if it was electroformed or cast in halves?	two half shell hoop construction
+hoop-11	hoop	CRITICAL	What inner diameter fits a huggie around the lobe?	inside size of small hugging hoops
+hoop-12	hoop	USEFUL	How does the hoop keep from twisting so the front stays in front?	earring rotating so decoration faces sideways
+drop_earring-01	drop_earring	CRITICAL	What jump ring wire and size joins the parts of a drop earring so it does not open?	link ring gauge for dangling earring
+drop_earring-02	drop_earring	CRITICAL	Should jump rings be soldered closed?	closing connectors between drops
+drop_earring-03	drop_earring	CRITICAL	French hook, leverback or post for a long heavy drop?	which ear fitting for chandelier earrings
+drop_earring-04	drop_earring	CRITICAL	What total weight per drop earring is comfortable for a whole evening?	maximum grams for long earrings
+drop_earring-05	drop_earring	CRITICAL	How do I design the joints so each element swings freely and hangs face forward?	orientation of links so drop does not turn sideways
+drop_earring-06	drop_earring	CRITICAL	How is a top drilled pearl attached so it does not fall off?	peg and glue pearl drop mounting
+drop_earring-07	drop_earring	CRITICAL	How is a briolette or drilled drop stone capped and wired?	bell cap for briolette
+drop_earring-08	drop_earring	USEFUL	What hook wire diameter and hardness for a shepherd hook?	ear wire gauge
+drop_earring-09	drop_earring	CRITICAL	From a photo how do I estimate the length and proportion of a drop earring?	scale of earring from picture on an ear
+drop_earring-10	drop_earring	CRITICAL	What clearance between moving links in the model so they do not fuse in casting?	gap between interlocking cast parts
+drop_earring-11	drop_earring	USEFUL	How do I lighten a large chandelier without it looking thin?	reducing weight of statement earrings
+drop_earring-12	drop_earring	USEFUL	Should a detachable drop be designed from a stud, and how is it connected?	convertible earring jacket
+pendant-01	pendant	CRITICAL	What bail inner size lets the customer's chain and clasp pass through?	bail opening for chain
+pendant-02	pendant	CRITICAL	How thick must the bail wall be so it does not wear through from the chain?	pendant loop wear thickness
+pendant-03	pendant	CRITICAL	Should the bail be cast with the pendant or soldered on?	one piece or separate bail
+pendant-04	pendant	CRITICAL	How do I place the hanging point so the pendant hangs straight and face out?	centre of gravity of a pendant
+pendant-05	pendant	CRITICAL	What claw setting and gallery for a solitaire pendant with a 7 mm stone?	four claw basket pendant for large diamond
+pendant-06	pendant	CRITICAL	What minimum thickness for a flat solid pendant plate so it does not bend or show porosity?	thin disc pendant thickness
+pendant-07	pendant	USEFUL	Should the back be open or closed behind the stone, and what finish does the back get?	reverse side of a pendant
+pendant-08	pendant	CRITICAL	What chain thickness should carry a pendant of this weight?	matching chain strength to pendant grams
+pendant-09	pendant	CRITICAL	How do I hollow a puffy pendant and keep it from denting?	hollow domed pendant wall
+pendant-10	pendant	USEFUL	Hidden bail behind the stone or visible bail: how to decide from the photo?	invisible loop behind pendant
+pendant-11	pendant	CRITICAL	Which way does the bail face so the pendant does not turn sideways?	bail orientation perpendicular to face
+pendant-12	pendant	USEFUL	What size should the pendant be for daily wear on a woman and on a man?	typical pendant dimensions by wearer
+locket-01	locket	CRITICAL	How many knuckles and what pin diameter for a locket hinge?	hinge construction of an opening pendant
+locket-02	locket	CRITICAL	How do the two halves of a locket stay closed, and how is the catch built?	snap closure of a locket
+locket-03	locket	CRITICAL	What wall thickness for each locket shell in 18k?	locket dome thickness
+locket-04	locket	CRITICAL	Should a locket be cast, die struck or made from sheet?	best way to manufacture a photo locket
+locket-05	locket	CRITICAL	What inner depth and rim is needed to hold a photo and its cover?	photo frame recess inside locket
+locket-06	locket	CRITICAL	How do I make the two halves close without a visible gap after casting shrinkage?	matching rims of two cast shells
+locket-07	locket	CRITICAL	Do I model the hinge knuckles in the casting or solder tube knuckles afterwards?	chenier hinge soldering
+locket-08	locket	CRITICAL	What clearance between hinge knuckles and pin?	pin fit in hinge tube
+locket-09	locket	USEFUL	How do I engrave or decorate the lid without punching through?	engraving depth on thin locket cover
+locket-10	locket	CRITICAL	What compensation for shrinkage is needed so the halves still match?	casting shrinkage scaling for fitted parts
+locket-11	locket	USEFUL	How is the hinge placed: side or top, and which side opens for the wearer?	direction a locket opens
+locket-12	locket	CRITICAL	Can a perfume or keepsake locket be sealed, and what must not be heated during assembly?	fitting glass or crystal in locket after soldering
+name_pendant-01	name_pendant	CRITICAL	What minimum stroke width and thickness for letters in a name pendant?	thinnest part of a script nameplate
+name_pendant-02	name_pendant	CRITICAL	How do I connect dots, hamza and separate Arabic letters so nothing falls off?	floating dots in arabic name necklace joining
+name_pendant-03	name_pendant	CRITICAL	Where do the two chain loops go so the name hangs level?	balance points on a nameplate necklace
+name_pendant-04	name_pendant	CRITICAL	How do I confirm the spelling and letter forms with the customer before casting?	proof approval of the written name
+name_pendant-05	name_pendant	CRITICAL	Which script font stays readable at 30 to 40 mm wide?	legible calligraphy size for a name pendant
+name_pendant-06	name_pendant	CRITICAL	Should the name be cast, or cut from sheet by saw or laser?	fabrication method for nameplate
+name_pendant-07	name_pendant	CRITICAL	How much overlap between letters so the joints do not crack?	connection area between cursive letters
+name_pendant-08	name_pendant	USEFUL	What length should the pendant be for a one word name?	typical nameplate width
+name_pendant-09	name_pendant	CRITICAL	How do I write mixed Arabic and Latin correctly right to left without the software breaking the letters?	shaping arabic glyphs in CAD
+name_pendant-10	name_pendant	USEFUL	Should a second layer backing plate be added behind the name?	double layer name plate with contrast colour
+name_pendant-11	name_pendant	CRITICAL	Where do I sprue a long thin name so the far letters fill and do not distort?	casting a long flat script piece
+name_pendant-12	name_pendant	USEFUL	Can stones be added along the letters and what width do they need?	diamonds set on a name necklace stroke
+brooch-01	brooch	CRITICAL	Which pin and catch findings go on a heavy gold brooch and are they cast or bought?	brooch back fitting choice
+brooch-02	brooch	CRITICAL	Where on the back do I place the pin so the brooch does not flop forward?	pin position above centre of gravity
+brooch-03	brooch	CRITICAL	Should the pin stem be cast gold or drawn hard wire?	springy brooch pin material
+brooch-04	brooch	CRITICAL	Which way must the catch open so the brooch cannot fall off when worn?	safety catch orientation
+brooch-05	brooch	CRITICAL	How long may the pin be relative to the brooch and how sharp the point?	pin length and point on a brooch
+brooch-06	brooch	CRITICAL	What thickness does the brooch plate need under the joint so soldering does not distort it?	base thickness for soldered pin joint
+brooch-07	brooch	CRITICAL	Can the pin be soldered before stones are set, and what heat precautions?	order of work for fittings and stones on a brooch
+brooch-08	brooch	USEFUL	Should a brooch also have a hidden bail to wear as a pendant?	convertible brooch pendant loop
+brooch-09	brooch	CRITICAL	How heavy may a brooch be before it drags fine fabric?	weight limit of brooch
+brooch-10	brooch	USEFUL	How do I make a trembling element en tremblant?	spring mounted moving flower on brooch
+brooch-11	brooch	CRITICAL	How do I split a large layered brooch into castable parts and assemble them?	multi part construction of a flower spray brooch
+brooch-12	brooch	USEFUL	What finish on the back is expected on a fine brooch?	back side finishing quality
+chain-01	chain	CRITICAL	What wire diameter and link size for a men's curb chain of a target weight and length?	calculating curb chain weight from gauge
+chain-02	chain	CRITICAL	Should chains be cast or machine made from wire, and when do I refuse to cast one?	cast chain versus drawn wire chain
+chain-03	chain	CRITICAL	Which clasp is safe for a heavy curb chain?	lobster or box clasp for thick chain
+chain-04	chain	CRITICAL	Should every link be soldered?	closing chain links permanently
+chain-05	chain	CRITICAL	Hollow or solid links for a thick chain on a budget, and what are the risks?	hollow cuban chain durability
+chain-06	chain	CRITICAL	What length do I make for a man and a woman necklace?	standard necklace lengths
+chain-07	chain	CRITICAL	How is a curb link twisted and filed flat so it lies flat?	diamond cut curb lying flat
+chain-08	chain	CRITICAL	What inner link length to wire diameter ratio lets a cable chain move without kinking?	link proportion for flexibility
+chain-09	chain	CRITICAL	How do I join the clasp to the end links so it is not the weak point?	end cap and tongue attachment of chain
+chain-10	chain	USEFUL	How do I model interlocked links so they print and cast already joined?	print in place linked chain casting tree
+chain-11	chain	USEFUL	18k or 14k or 21k for a chain worn daily?	karat strength for chains
+chain-12	chain	CRITICAL	How do I repair or size the length later and what should the design allow?	shortening a chain
+tennis-01	tennis	CRITICAL	How are the baskets of a tennis bracelet hinged so it flexes but does not twist?	link joint between stone settings in line bracelet
+tennis-02	tennis	CRITICAL	What clearance between cast links of a tennis bracelet?	gap for movement in line bracelet cups
+tennis-03	tennis	CRITICAL	Which clasp and safety catch for a tennis bracelet?	box clasp with safety figure eight
+tennis-04	tennis	CRITICAL	What pin or rivet joins the links and how is it closed?	riveting hinge pins between links
+tennis-05	tennis	CRITICAL	What length for a given wrist size so it drapes without sliding over the hand?	bracelet length allowance over wrist
+tennis-06	tennis	CRITICAL	How thick must the claws be for 3 mm stones in a flexing bracelet?	prongs on line bracelet stones
+tennis-07	tennis	CRITICAL	Do I set stones before or after assembling the links?	order of assembly and setting for line bracelet
+tennis-08	tennis	CRITICAL	How do I hide the box clasp so the line of stones continues?	integrated clasp matching the links
+tennis-09	tennis	CRITICAL	What is the minimum metal under each basket to take knocks?	base gallery thickness of tennis link
+tennis-10	tennis	USEFUL	How many links and stones for a 180 mm bracelet with 3 mm stones?	stone count calculation for line bracelet
+tennis-11	tennis	USEFUL	Claw or bezel for an active wearer?	most secure tennis bracelet setting style
+tennis-12	tennis	CRITICAL	How do I stop the stones hitting each other when the bracelet bends?	stone spacing to prevent girdle chipping
+link_bracelet-01	link_bracelet	CRITICAL	What minimum section for decorative bracelet links so they do not stretch open?	strength of bracelet link loops
+link_bracelet-02	link_bracelet	CRITICAL	How do I design a link pair joint that bends in one direction only and lies flat?	watch style articulated link stop
+link_bracelet-03	link_bracelet	CRITICAL	What clearance for pins or interlocking loops after polishing?	play needed between articulated links
+link_bracelet-04	link_bracelet	CRITICAL	Tongue and box clasp: what dimensions and spring so it holds?	making a box clasp tongue spring
+link_bracelet-05	link_bracelet	CRITICAL	How should the total weight be distributed so the clasp stays under the wrist?	bracelet clasp rotating to the top
+link_bracelet-06	link_bracelet	CRITICAL	What wrist allowance for a wide flat link bracelet compared with a thin one?	sizing wide bracelets looser
+link_bracelet-07	link_bracelet	CRITICAL	Should one link be removable for sizing?	adjustable length links
+link_bracelet-08	link_bracelet	CRITICAL	How many links can be cast per tree and how do I keep them identical?	batch casting repeated links
+link_bracelet-09	link_bracelet	CRITICAL	How do I keep the underside from pulling hair and skin?	comfort on the inner side of bracelet
+link_bracelet-10	link_bracelet	USEFUL	Should links be hollow backed to save gold, and how much wall remains?	lightening heavy bracelet links
+link_bracelet-11	link_bracelet	USEFUL	How to read link pitch from a single photo and keep the repeat exact?	measuring repeating unit from picture
+link_bracelet-12	link_bracelet	CRITICAL	Which alloy for a spring tongue inside a gold clasp?	hard alloy for clasp tongue spring
+bangle-01	bangle	CRITICAL	What inner diameter or oval for a given hand so a hinged bangle fits the wrist?	sizing a hinged oval bangle
+bangle-02	bangle	CRITICAL	How many hinge knuckles and what pin size for a wide bangle?	bangle hinge dimensions
+bangle-03	bangle	CRITICAL	What catch for a hinged bangle and do I need a safety latch?	tongue clasp and figure eight safety on bangle
+bangle-04	bangle	CRITICAL	What wall for a hollow bangle so it does not dent?	hollow bangle thickness
+bangle-05	bangle	CRITICAL	How do I stop a hinged bangle losing its shape after casting?	keeping the two halves aligned and springy
+bangle-06	bangle	CRITICAL	Should the bangle be cast in one and then cut, or cast as two halves?	splitting a bangle for hinge and clasp
+bangle-07	bangle	CRITICAL	Where on the circle do the hinge and clasp go?	position of hinge relative to clasp on oval bangle
+bangle-08	bangle	CRITICAL	How is a large thin ring shape supported when printing and casting so it stays round?	preventing warping of bangle in casting
+bangle-09	bangle	USEFUL	What width still feels comfortable on a small wrist?	maximum bangle width for small wrist
+bangle-10	bangle	CRITICAL	How is the gap at the joint kept tight and even?	seam fit of hinged bangle
+bangle-11	bangle	USEFUL	How are stones set on a bangle so knocks do not damage them?	protected setting on a bracelet exposed to knocks
+bangle-12	bangle	CRITICAL	How much gold will a solid bangle of this size weigh and when must I propose hollow?	estimate grams of a gold bangle before casting
+turkish-01	turkish	CRITICAL	How is a burma twisted bangle made and can it be cast or must it be twisted from tube?	burma bilezik construction
+turkish-02	turkish	CRITICAL	What wire sizes for the frame and filler in telkari filigree?	trabzon filigree wire gauge
+turkish-03	turkish	CRITICAL	Can telkari be cast from a model, and what do I tell the customer about the difference to hand filigree?	cast imitation filigree honesty
+turkish-04	turkish	CRITICAL	How is Trabzon hasir woven and what wire and karat does it need?	hasir knitted gold bracelet wire
+turkish-05	turkish	CRITICAL	Which karat and alloy do Turkish customers expect for bilezik and what is stamped?	ayar fineness 22 14 bangle hallmark
+turkish-06	turkish	CRITICAL	What solder and flux order keeps filigree wires from melting?	soldering fine filigree without melting
+turkish-07	turkish	USEFUL	How do I recognise Ottoman style motifs and which belong together?	tulip carnation rumi ornament style
+turkish-08	turkish	CRITICAL	What weight does a wedding bilezik need to be since it is kept as savings?	investment bangle weight and low labour
+turkish-09	turkish	CRITICAL	How is the joint closed on a burma bangle so it is invisible and strong?	closing seam of twisted bangle
+turkish-10	turkish	USEFUL	How is a repousse or hammered Ottoman surface reproduced in CAD and casting?	kalemkar chasing effect
+turkish-11	turkish	CRITICAL	How are uncut flat stones set in an Ottoman style piece with foil and closed back?	flat cut stones closed setting antique style
+turkish-12	turkish	USEFUL	What colour and finish is typical: bright, matte or antiqued?	surface finish of traditional Turkish gold
+gulf-01	gulf	CRITICAL	What gold weight and thickness does a 21k set necklace need without being too heavy to wear?	bridal gold set grams 21 karat
+gulf-02	gulf	CRITICAL	21k is soft: which parts must be a harder alloy or thicker?	clasp and hooks strength in 21k
+gulf-03	gulf	CRITICAL	How is a kaff (hand bracelet with rings and chains) sized and joined?	hand chain bracelet construction panja
+gulf-04	gulf	CRITICAL	How is a gold belt made to flex around the waist, and what joint and clasp?	waist belt articulated panels
+gulf-05	gulf	CRITICAL	What length adjustment does a Gulf bridal belt or choker need?	adjustable size for traditional belt
+gulf-06	gulf	CRITICAL	How do I split a large necklace bib into panels and connect them so it drapes on the chest?	segmenting a wide gold collar
+gulf-07	gulf	CRITICAL	Which hallmark and purity rules apply for selling 21k in the Gulf?	875 stamp regulation gold sale
+gulf-08	gulf	CRITICAL	What solder keeps the piece at 875 after assembly?	21k solder fineness
+gulf-09	gulf	USEFUL	What motifs and finishes are typical for Gulf sets: diamond cut, matte, dangling balls?	khaleeji jewelry style elements
+gulf-10	gulf	USEFUL	How are hollow gold balls and bells made and drained?	hollow bead dangles
+gulf-11	gulf	CRITICAL	How do I keep the whole set matched: necklace, earrings, bracelet and ring?	designing a coordinated parure from one photo
+gulf-12	gulf	CRITICAL	What do I ask a customer who sends one photo of a heavy set about budget and weight?	quoting a gold set by weight before design
+islamic-01	islamic	CRITICAL	How do I make sure Quranic text or the name of God is written correctly and not cut or mirrored?	verify religious calligraphy accuracy
+islamic-02	islamic	CRITICAL	What should I refuse or warn about for sacred text on a ring or anklet worn in impure places?	respectful placement of holy words on jewelry
+islamic-03	islamic	CRITICAL	What minimum stroke and gap for thuluth calligraphy to cast and remain readable?	smallest calligraphy detail in gold
+islamic-04	islamic	CRITICAL	How do I build a calligraphy pendant in a circle so all letters connect structurally?	round arabic medallion bridges
+islamic-05	islamic	CRITICAL	How do I construct a correct eight or twelve point geometric star that closes?	islamic geometric pattern construction grid
+islamic-06	islamic	CRITICAL	How are the thin interlacing lines of a geometric lattice given depth so they read as woven?	over and under strapwork relief
+islamic-07	islamic	USEFUL	Which scripts suit jewelry: diwani, thuluth, kufic, naskh?	choosing arabic calligraphy style for a piece
+islamic-08	islamic	CRITICAL	How is an amulet box for a written paper built and closed?	taweez case hinged or screw cap
+islamic-09	islamic	USEFUL	What does a hand of Fatima or eye amulet need in proportion and stones?	hamsa and nazar pendant design
+islamic-10	islamic	CRITICAL	Should diacritics be included and how are they attached?	harakat on engraved or pierced text
+islamic-11	islamic	CRITICAL	Should the text be raised, engraved or pierced for a men's ring given wear?	which relief technique lasts longest for lettering
+islamic-12	islamic	CRITICAL	Should men's ring be made of gold at all for a Muslim customer, what do I ask?	gold ring for a muslim man alternative metal
+casting-01	casting	CRITICAL	What shrinkage percentage do I scale the model by for 18k gold from print to finished piece?	scale factor to compensate casting shrinkage
+casting-02	casting	CRITICAL	What minimum wall thickness casts reliably in gold?	thinnest castable section
+casting-03	casting	CRITICAL	What sprue diameter and attachment do I use for a ring so it feeds without porosity?	gate size for lost wax ring casting
+casting-04	casting	CRITICAL	What flask and metal temperature for 18k yellow versus white gold?	casting temperature of gold alloys
+casting-05	casting	CRITICAL	What burnout schedule does a castable resin need so no ash is left?	burnout cycle for printed resin patterns
+casting-06	casting	CRITICAL	How much metal does finishing remove and how much stock do I add?	polishing allowance on surfaces
+casting-07	casting	CRITICAL	How do I convert model volume to gold weight by karat?	density of 18k 21k 22k to estimate grams
+casting-08	casting	CRITICAL	What causes porosity and fins and how do I change the design to avoid them?	casting defects from thick to thin transitions
+casting-09	casting	CRITICAL	Can I cast recycled scrap, and what proportion of fresh metal?	reusing sprues in next melt
+casting-10	casting	USEFUL	Quench time for gold alloys after casting so they do not crack?	quenching 18k flask cracking white gold
+casting-11	casting	USEFUL	What finishing order from casting to polish: file, sand, tumble, set, plate?	sequence of finishing operations
+casting-12	casting	CRITICAL	Is rhodium plating needed on white gold and what do I tell the customer?	white gold plating wears off

@@ -1,0 +1,22 @@
+# Turkish, round 1. Self-judged by the writer of the rows: read as an upper bound.
+# question | verdict (fit/weak/missing) | row or page section
+22 ayar fineness | fit | tr_fineness
+what is a burma | fit | tr_bangle_types
+twist count | fit | tr_burma_build
+strand thickness | missing | added tr_burma_strand
+can hasir be cast | fit | tr_hasir_build
+imitation row size | fit | tr_hasir_build
+hinge clearance of a kelepce | fit | tr_kelepce
+real telkari wire sizes | weak | tr_telkari_make (no published mm)
+thinnest cast fill | fit | tr_telkari_make
+when turquoise is set | fit | tr_ottoman_stones
+rose cut seat | fit | tr_rose_cut
+silver-topped gold in one file | fit | tr_silver_top
+draw a tughra from a name | fit | tr_tughra
+ceyrek weight | fit | tr_coins
+play in a coin frame | fit | tr_coins
+bridal gifts | fit | tr_bridal_gold
+Ajda section | weak | tr_bangle_types (not defined: ask a photo)
+where a telkari pendant hangs from | missing | added tr_telkari_bail
+burma opens or slips on | missing | added tr_burma_strand
+finish of a revival piece | missing | added tr_ottoman_finish
