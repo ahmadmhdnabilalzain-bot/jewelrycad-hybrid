@@ -40,3 +40,11 @@
 Merged code 9383ce3f, every function run on its own: 126 pass in 15 files (ripple, plain band, gate-facing,
 versions, joint, split, swivel, hand-over, general) and 67 of 67 in test_jeweller. 0 fail. Not run on 9383ce3f: the
 rest of the suite (the lead runs it). The lead branch moved 33 commits after that merge; no conflicts, not merged.
+
+## Closed 31 December, what is left to whoever takes this over
+- The lead tip 4659086d is in this branch. Nothing was merged or run against anything newer.
+- Two tool faults from piece-2 (12: the customer-picture gate takes petal openings for empty seats on rg154, rg173;
+  30: a re-made mesh loses the seats' record) were sent here and **not started**: the close-out came first.
+- CB and other brand pieces: no further work (lead's order). It was read late: seven solid pieces, five of them CB,
+  were rebuilt once after it was sent, to check the final code. Nothing new of theirs is in git.
+  Go on with N3 and the rg and met pieces.
