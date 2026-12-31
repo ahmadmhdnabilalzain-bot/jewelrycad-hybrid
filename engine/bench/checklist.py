@@ -462,7 +462,7 @@ def sheet_problems(pdf, sent: trimesh.Trimesh, stones, order: Order) -> list[str
     rows = export.stone_table(stones)
     solid = ''.join(text.split())      # a long word wraps inside its cell: the row's words are compared with no spaces
     for r in rows:
-        want = (f"{r['shape']} {r['size_mm']} {r['count']} {r['setting']} {r['material']} {r['set_in_wax']} "
+        want = (f"{r['cut']} {r['size_mm']} {r['count']} {r['setting']} {r['material']} {r['set_in_wax']} "
                 f"{r['ct_each']:.3f} {r['ct_total']:.3f}")
         if ''.join(want.split()) not in solid:
             out.append(f'sheet: stone row "{want}" (shape, size, count, setting, material, carats) is not on the sheet')
