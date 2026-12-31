@@ -222,6 +222,14 @@ def test_a_claw_that_the_cut_goes_through_is_refused():
     assert 'cuts 1 claws through' in answer(done - gone, cast)
 
 
+def test_the_feet_are_read_anew_when_the_metal_changes():
+    done, cast = foot_head()
+    look, metal = seats.manifold_to_trimesh(done), seats.manifold_to_trimesh(cast)
+    first = claws.bearings(look, metal, [STONE])
+    metal.vertices[:, 2] += 9.0                                 # the same object, moved away from its stone
+    assert len(first) == 4 and claws.bearings(look, metal, [STONE]) != first
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):
