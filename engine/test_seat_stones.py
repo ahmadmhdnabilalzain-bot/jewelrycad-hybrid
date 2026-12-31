@@ -10,6 +10,7 @@ import numpy as np
 import trimesh
 
 import render as R
+import render_judge as RJ
 import seat_stones as SS
 import seats as S
 import shank
@@ -54,6 +55,39 @@ stones, rep = SS.fill(ring, [], seats=found)  # a designer STL: one stone per se
 assert rep["source"] == "detected" and len(stones) == len(found) and rep["empty_seats"] == 0
 stones, rep = SS.fill(ring, [], seats=found, invent=False)  # a job's own render never invents stones (#285)
 assert not stones and rep["empty_seats"] == len(found) and rep["source"] == "none", rep
+
+# --- a piece's own seat record is asked beside the search by shape, never instead of it ------------------------
+field = S.pave_field(S.SurfacePatch("cylinder", fr, size_u=6, size_v=2.0, radius=R0), 1.0, karat=18)
+own = S.apply_settings(band, [field])
+set_in = [R.stone_from_solid(g) for g in S.stone_solids([field])]
+own_found = SS.detect_seats(own)                # searched once per mesh: fill asks the same of it every time
+stones, rep = SS.fill(own, set_in, seats=own_found)
+assert rep["empty_seats"] == 0 and not rep["faults"], rep
+stones, rep = SS.fill(own, set_in[1:], seats=own_found)                                         # a recorded seat left empty: refused
+assert rep["empty_seats"] == 1 and not RJ.seat_check(rep["seats_found"], rep["stones_placed"], rep["empty_seats"]).passed, rep
+pit = S.cq_to_manifold(S.round_seat_cutter(1.5, 3.0, hole_ratio=None)).transform(
+    S.frame_at([0, 0, -R0 + 0.1], [0, 0, -1], [1, 0, 0])[:3])                  # cut by hand: in no record
+own_pit = S.manifold_to_trimesh(S.trimesh_to_manifold(own) - pit)
+own_pit.metadata["seats"] = own.metadata["seats"]
+stones, rep = SS.fill(own_pit, set_in)
+assert rep["empty_seats"] >= 1, rep
+own.metadata["seats"] = own.metadata["seats"] * 2                              # a seat cut twice is one seat
+stones, rep = SS.fill(own, set_in[1:], seats=own_found)
+assert rep["empty_seats"] == 1, rep
+# a big recorded seat among small stones is no "opening of the design", and a big stone beside an empty one covers nothing
+big = S.prong_head(2.0, S.frame_at([0, 0, -R0 + 0.3], [0, 0, -1], [1, 0, 0]), n_prongs=3)
+two = S.apply_settings(band, [field, big])
+all_in = [R.stone_from_solid(g) for g in S.stone_solids([field, big])]
+two_found = SS.detect_seats(two)
+stones, rep = SS.fill(two, all_in, seats=two_found)
+assert rep["seats_found"] == len(all_in) and rep["empty_seats"] == 0, rep
+stones, rep = SS.fill(two, [t for t in all_in if t.dims[0] < 1.5], seats=two_found)
+assert rep["empty_seats"] == 1 and rep["openings"] == 0, rep
+for k in range(len(all_in)):                                                  # whichever one stone is left out
+    stones, rep = SS.fill(two, all_in[:k] + all_in[k + 1:], seats=two_found)
+    assert rep["empty_seats"] == 1, (k, all_in[k].dims, rep)
+
+print(f"record: {len(set_in)} recorded seats; one left empty refuses, and so does a pit no record names")
 
 # --- claw heads: a 6-prong 3.0 on the shoulder, a 4-prong 6.5 on a halo ---------------------------------------
 band = shank.make_shank(17.3, "classic", width_bottom=2.6, thickness_bottom=1.8, width_top=4, thickness_top=2.0)
@@ -172,3 +206,35 @@ for hole in (0.5, 0.7):
     seats = [s for s in found if abs(s.d / 2.0 - 1) < 0.12]
     assert len(seats) == 3 and rep["empty_seats"] == len(found), (hole, [s.to_json() for s in found])
 print("window vs empty seat: OK")
+
+
+# a kite window in a thick sloping plate (rg154's petals): its rim reads longer than the window and off its middle, so
+# rays beside it met the plate. The stone would fall through: no seat. The seats beside it stay, with no stone in them:
+# a drilled one (planted empty), and one that holds an oval at its two tips alone.
+def kite(grow, z):
+    return [[x * (1 + grow), y * (1 + grow), z] for x, y in ((-0.75, 0), (0.75, 0.85), (1.85, 0), (0.75, -0.85))]
+
+
+def prism(corners):
+    return m3d.Manifold.hull_points(np.array([q for c in corners for q in c]))
+
+
+petal = prism([[[x, y, z] for x, y in ((-1.6, 0), (0.8, 1.9), (3.4, 0), (0.8, -1.9))] for z in (-0.9, 0.0)])
+petal -= prism([kite(0, -2), kite(0, -0.09), kite(0.12, 0.03)])
+petal = petal.rotate([0, -20, 0]).translate([4.0, 0, 0.6])
+drilled = S.cq_to_manifold(S.round_seat_cutter(1.6, 3.0, 0.7))
+tray = m3d.Manifold.cube([9, 6, 1.4], True).translate([-2.0, 0, -0.7]) - drilled.translate([-4.0, 0, 0])
+both = S.manifold_to_trimesh(petal + tray)
+found = SS.detect_seats(both)
+_, rep = SS.fill(both, [], seats=found, invent=False)
+assert found and rep["empty_seats"] == len(found) and all(np.linalg.norm(s.position[:2] - [-4.0, 0]) < 0.1 for s in found), \
+    [s.to_json() for s in found]  # the drilled hole alone, read from above and from below
+window = SS.Seat("cut", np.array([4.35, 0.0, 0.85]), np.array([-np.sin(np.radians(20)), 0, np.cos(np.radians(20))]), 1.4, 3.0)
+assert SS._falls_through(window, both) and not SS._window(window, both), "the case that the ledge rays miss"
+assert not SS._falls_through(SS.Seat("cut", np.array([-4.0, 0.0, 0.0]), _n, 1.6), both), "a drilled seat holds"
+oval = m3d.CrossSection.circle(1.0, 64).scale((1, 2))
+tips = m3d.Manifold.cube([8, 8, 1.6], True).translate([0, 0, -0.8]) - m3d.Manifold.extrude(oval, 1.0).translate([0, 0, -0.5]) \
+    - (m3d.Manifold.extrude(oval, 4).translate([0, 0, -3]) ^ m3d.Manifold.cube([4, 3.0, 9], True))
+tip_seat = SS.Seat("cut", np.zeros(3), _n, 2.0, 4.0)
+assert not SS._falls_through(tip_seat, S.manifold_to_trimesh(tips)), "an oval held at its two tips is a seat"
+print("falls through vs empty seat: OK")
