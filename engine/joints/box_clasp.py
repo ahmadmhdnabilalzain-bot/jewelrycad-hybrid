@@ -22,6 +22,7 @@ import numpy as np
 
 import findings as F
 
+from .catches import spring_limit
 from .base import Anchor, Body, CLEARANCE, Joint, JointError, Motion, Release, box, rotation_about, union
 from .check import MOTION_STEPS, OVERLAP_MM3, escape_offset, overlap
 
@@ -39,9 +40,6 @@ LAND_Z = 0.5  # height of the catch step above the neck; inferred, one leaf thic
 NECK_X = 0.8  # inferred
 PAD = (2.2, 0.7)  # button pad: length along the clasp, thickness; the 0013 clasp button is a 2 mm part (notes.md)
 COVER_ADD = 0.6  # cover plate = wall + 0.6 (findings.box_clasp contract, used by its callers)
-# 18k aged yields at 360-660 MPa (karat_min_dimensions.csv ys.18k.corti.gb); at the middle, 510, with E = 85 GPa
-# (inferred, textbook value; no source in the repo) the spring starts to take a set at 0.6 % strain.
-STRAIN_LIMIT = 0.006
 EMBED = 0.4  # host overlap at each outer end (bracelet.bangle: 0.4 of band inside the box end)
 BEND_FACET = 0.6  # facet length along a curved clasp: chord error 0.001 at a 65 mm swing radius
 
@@ -144,11 +142,25 @@ def _flex_for(L: float, wall: float, lip: float, t_base: float = LEAF_T) -> Flex
     return flex_v(arm, tip - FOLD_T, tip, t_base, LEAF_T)
 
 
+def delivered(karat: int) -> str:
+    """The state the tongue's spring has to be delivered in (joints.catches.spring_limit)."""
+    return 'hardened' if karat == 18 else 'cold worked'
+
+
+def strain_limit(karat: int = 18) -> float:
+    return spring_limit(delivered(karat), karat)[0]
+
+
+STATE_NOTE = {'hardened': 'clasp spring: cast, then age hardened after the last soldering and before polishing; no heat '
+                          'afterwards (18k yellow or rose; white does not harden)',
+              'cold worked': 'clasp spring: the tongue is of cold worked sheet, not cast: cast gold of this karat takes a set'}
+
+
 def spring_length(karat: int = 18) -> float:
-    """Shortest box whose spring stays elastic (STRAIN_LIMIT), rounded up to 0.1."""
+    """Shortest box whose spring stays elastic (strain_limit), rounded up to 0.1."""
     wall, lip = F.karat_value(F.RULES["box_wall"], "flat", karat), F.karat_value(LIP_T, "flat", karat)
     L = math.ceil((wall + lip + FOLD_T + 2 * CLEARANCE + 1.0) * 10 + 1) / 10
-    while _flex_for(L, wall, lip).strain > STRAIN_LIMIT:
+    while _flex_for(L, wall, lip).strain > strain_limit(karat):
         L = round(L + 0.1, 1)
     return L
 
@@ -258,9 +270,11 @@ def clasp_solids(width: float, karat: int = 18, length: float | None = None, hei
     p = plan(width, karat, length, height)
     shell, inside = _box_solid(p)
     notes = list(p.grown)
-    if p.flex.strain > STRAIN_LIMIT:
+    limit = strain_limit(karat)
+    if p.flex.strain > limit:
         notes.append(f"clasp spring too short: a {p.L:.1f} mm box bends it to {100 * p.flex.strain:.1f} % strain "
-                     f"(limit {100 * STRAIN_LIMIT:.1f} %), it will stay bent; make the box ≥ {spring_length(karat)} mm")
+                     f"(limit {100 * limit:.2f} %), it will stay bent; make the box ≥ {spring_length(karat)} mm")
+    notes.append(STATE_NOTE[delivered(karat)])
     notes.append(f"clasp tongue spring in {karat}k: {F.spring_note(karat)}")
     return ClaspSolids(p, shell, inside, _tongue_solid(p, False), _tongue_solid(p, True), tuple(notes))
 
@@ -370,7 +384,7 @@ def box_clasp(width: float, karat: int = 18, length: float | None = None, height
            if swing_radius else Motion("slide", (1, 0, 0), 0, travel))
     dims = {"box": (round(p.L, 3), round(p.W, 3), round(p.H, 3)), "wall": p.wall, "lip": p.lip, "engage": ENGAGE,
             "press": PRESS, "leaf": LEAF_T, "cover": round(p.x_back - p.x_cover, 3),
-            "strain": round(p.flex.strain, 5), "strain_limit": STRAIN_LIMIT}
+            "strain": round(p.flex.strain, 5), "strain_limit": strain_limit(karat)}
     bodies, shapes, notes = [Body("box", shell, "a"), Body("tongue", tongue, "b")], {"tongue": pressed}, list(s.notes)
     how = "press the side button"
     if safety:

@@ -40,6 +40,7 @@
   "engine/bench/test_check_cache.py": 67,
   "engine/bench/test_claws.py": 21,
   "engine/bench/test_clay.py": 275,
+  "engine/bench/test_closures.py": 19,
   "engine/bench/test_crevices.py": 51,
   "engine/bench/test_cutout.py": 19,
   "engine/bench/test_detail.py": 257,

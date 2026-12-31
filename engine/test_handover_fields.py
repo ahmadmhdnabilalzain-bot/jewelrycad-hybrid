@@ -10,7 +10,7 @@ import trimesh
 from PIL import Image
 
 import seats
-from bench import trace, versions, words
+from bench import closures, trace, versions, words
 from bench.piece import Piece
 from cad.bracelets import model
 from jeweller import handover
@@ -19,7 +19,7 @@ from jeweller import handover
 BUILD = '''
 import numpy as np, trimesh, manifold3d as m3d
 import export, seats
-from bench import camera, checklist, trace, words
+from bench import camera, checklist, closures, trace, words
 from bench.piece import Piece
 from cad.bracelets import model
 from final_check import ReadStones
@@ -33,7 +33,15 @@ def build(photo, light=False):
                          links=[('body', 'pin')], joints=[('body', 'pin', (1., 2., 3.))],
                          bought=[{'item': 'pin', 'qty': 1}], notes=['solder'], heads={'claw'},
                          hinges=[model.Hinge(J.Motion('rotate', (0, 1, 0), 0.0, 30.0, (1., 0., 0.)), ('pin',),
-                                             pressed=(('pin', box),), mouth_at=(1., 2., 3.), mouth_mm=40.0)])
+                                             pressed=(('pin', box),), mouth_at=(1., 2., 3.), mouth_mm=40.0)],
+                         closures=[closures.Closure('clasp', ('pin',), path=(J.Motion('slide', (1, 0, 0), 0.0, 3.0),),
+                                                    pressed=(('pin', box),), holds='undercut',
+                                                    spring=closures.Spring('pin', (0., 0., 0.), (5., 0., 0.), (0, -1.0, 0), 'hardened',
+                                                                           ('solder', 'harden', 'polish'), (5.0, .4)),
+                                                    thread=closures.Thread('pin', None, .5, (0., 0., 0.), (0, 0, 1.0)),
+                                                    touch=((1., 0., 0.), (0, 1.0, 0)), catch=((0., 0., 0.), (1., 1., 1.)),
+                                                    filed=.1, pin=('pin', (1.0, 0, 0)))],
+                         pins=[closures.Pin('pin', (0, 0, 1.0), 'out')])
     return Piece(metal, [gem], checklist.Order('ring', inner_diameter_mm=17.0, design='x'),
                  camera.facing((100, 100), .1, (50, 50)), [ReadStones('accent', 'round', 1, 1.0)],
                  findings=(('f', metal),), assembly=linked, fills=(('onyx', metal),), plated=(('rhodium', metal),),
@@ -82,6 +90,25 @@ def test_words_links_and_as_set_cross_as_they_were_and_losing_one_stops():
                 assert lost in str(e), e
             else:
                 raise AssertionError(f'a piece packed without its {lost} was read')
+
+
+def test_what_a_closure_declares_crosses_as_it_was():
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        (d / 'build.py').write_text(BUILD)
+        Image.new('RGBA', (100, 100)).save(d / 'blank.png')
+        handover.pack(d / 'build.py', d / 'blank.png', d)
+        linked = handover.unpack(d, (100, 100)).assembly
+        (c,), (p,) = linked.closures, linked.pins
+        (name, pressed), = c.pressed
+        assert (name, round(pressed.volume(), 3)) == ('pin', 32.0), (name, pressed.volume())
+        assert c.spring == closures.Spring('pin', (0.0, 0.0, 0.0), (5.0, 0.0, 0.0), (0.0, -1.0, 0.0), 'hardened',
+                                           ('solder', 'harden', 'polish'), (5.0, 0.4)), c.spring
+        assert c.thread == closures.Thread('pin', None, 0.5, (0.0, 0.0, 0.0), (0.0, 0.0, 1.0)), c.thread
+        assert (c.moves, c.filed, c.pin, c.touch, c.catch) == (('pin',), 0.1, ('pin', (1.0, 0.0, 0.0)),
+            ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0)), ((0.0, 0.0, 0.0), (1.0, 1.0, 1.0))), c
+        assert [(m.kind, m.hi) for m in c.path] == [('slide', 3.0)], c.path
+        assert p == closures.Pin('pin', (0.0, 0.0, 1.0), 'out'), p
 
 
 def _crossed(d: Path, build: str):
@@ -143,6 +170,8 @@ def test_the_crossed_piece_is_delivered_in_parts():
         versions.standard(piece, d / 'out')
         names = sorted(p.name for p in (d / 'out').rglob('*.stl'))
         assert sum(' PART ' in n and ' OF 2 ' in n for n in names) == 2, names
+        assert _crossed(d, two.replace("castings=(('band', mesh(band)), ('top', mesh(top))))", "castings='as built')")
+                        ).castings == 'as built'
 
 
 def test_a_build_that_drops_the_setting_record_does_not_leave_the_sandbox():
