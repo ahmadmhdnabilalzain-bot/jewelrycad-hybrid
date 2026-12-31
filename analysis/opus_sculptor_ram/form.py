@@ -326,12 +326,13 @@ def course(sign):
     less[:, 0] += np.interp(f[-1] - f, [0, 1.5, 3.5, 6, 9], [.85, .72, .42, .15, 0]) * (sign == '+')
     for k in (0, 1):
         reach = reach - less[:, k:k + 1] * np.exp(-(np.arccos(np.clip(less[:, k + 2:k + 3] * C + less[:, k + 4:k + 5] * S, -1, 1)) / .5) ** 2)
-    if sign == '-':                                          # and full on its upper edge, right profile
-        above = np.array([0, 1., 0]) - d * d[:, 1:2]
-        above = np.stack([(above * n1).sum(1), (above * n2).sum(1)], 1)
-        above /= np.linalg.norm(above, axis=1, keepdims=True)
-        way = above[:, :1] * C + above[:, 1:] * S
-        reach = reach + gaussian_filter1d(np.interp(f[-1] - f, [0, 1.5, 3, 5.5], [.5, .55, .4, 0]), 30, mode='nearest')[:, None] * np.exp(-(np.arccos(np.clip(way, -1, 1)) / .7) ** 2)
+    # and full near its end: the left one on its upper edge (right profile), the right one on its outer underside, where a shallow hollow lay
+    out, full_ = ((0, 1., 0), ([0, 1.5, 3, 5.5], [.5, .55, .4, 0])) if sign == '-' else ((.8, -.6, 0), ([0, 1.2, 3, 5.5], [.12, .26, .16, 0]))
+    out = np.array(out) - d * (d @ np.array(out))[:, None]
+    out = np.stack([(out * n1).sum(1), (out * n2).sum(1)], 1)
+    out /= np.linalg.norm(out, axis=1, keepdims=True)
+    way = out[:, :1] * C + out[:, 1:] * S
+    reach = reach + gaussian_filter1d(np.interp(f[-1] - f, *full_), 30, mode='nearest')[:, None] * np.exp(-(np.arccos(np.clip(way, -1, 1)) / .7) ** 2)
     # ... and along the lower arm a full round corner below on the inside, where only the front photo sees it, at the tip: out to the edges the photos show
     flat = lambda v: np.stack([(v * n1).sum(1), (v * n2).sum(1)], 1)
     ways = [flat(np.array(v, float)) for v in ((-1 if sign == '+' else 1, 0, 0), (0, -1, 0))]
@@ -386,7 +387,7 @@ BACK = [(16.0, -7.6), (15.7, -9.2), (15.0, -10.55), (13.95, -10.55), (13.2, -10.
         (11.76, -12.62), (11.35, -13.88), (10.65, -15.03), (9.62, -15.91), (8.42, -16.53), (7.13, -16.92), (5.79, -17.07), (4.44, -16.93), (3.16, -16.48), (2.0, -15.78), (.98, -14.88), (.08, -13.82), (-.68, -12.64),
         (-1.24, -11.35), (-1.55, -9.9), (-1.2, -8.2), (0, -6), (1.8, -2.5), (2.6, .5)]
 # the hood from the front: y, middle, half width
-HOOD = [(4, 0, 1.6), (5.4, -.03, 1.62), (6.06, -.05, 1.74), (6.6, -.1, 1.8), (7.7, -.24, 2.08), (8.8, -.5, 2.98), (9.6, -.65, 3.55), (10.5, -.76, 3.64), (11.2, -.77, 3.2), (11.9, -.76, 2.68), (13.1, -.66, 2.36), (14.2, -.7, 2.3), (15.8, -.7, 2.2), (16.6, -.75, 1.8)]
+HOOD = [(4, 0, 1.6), (5.4, -.03, 1.62), (6.06, -.05, 1.74), (6.6, -.1, 1.8), (7.7, -.24, 2.08), (8.8, -.5, 2.98), (9.6, -.65, 3.55), (10.5, -.76, 3.64), (11.2, -.77, 3.2), (11.9, -.76, 2.76), (13.1, -.64, 2.84), (14.2, -.68, 2.92), (15.4, -.7, 2.78), (15.8, -.7, 2.45), (16.6, -.75, 1.8)]
 
 
 def ring(c):

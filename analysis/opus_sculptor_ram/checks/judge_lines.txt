@@ -2,10 +2,10 @@
 - horn, lower outer edge                     R  median 0.08  worst 0.55
 - horn, upper arm                            F  median 0.03  worst 0.40
 - horn, upper arm                            R  median 0.10  worst 0.17
-- horn, tip                                  F  median 0.16  worst 0.24
-- horn, tip                                  R  median 0.10  worst 0.26
-- horn, tip                                  Q  median 0.02  worst 0.11
-+ horn, upper arm                            F  median 0.08  worst 0.32
+- horn, tip                                  F  median 0.13  worst 0.22
+- horn, tip                                  R  median 0.08  worst 0.22
+- horn, tip                                  Q  median 0.03  worst 0.09
++ horn, upper arm                            F  median 0.08  worst 0.40
 + horn, outer edge                           L  median 0.10  worst 0.26
 + horn, tip                                  F  median 0.19  worst 0.47
 ring, back edge                              L  median 0.02  worst 0.09
