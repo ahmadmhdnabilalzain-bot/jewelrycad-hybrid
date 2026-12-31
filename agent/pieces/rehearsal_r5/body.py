@@ -47,7 +47,7 @@ LIP = .45                                                  # a flat stone's coll
 PEAR_WALL, PEAR_TOP = .45, 4.3                           # the brow stone's wall and the u of its lip
 KNUCKLE_R, PIN_D, PIN_HOLE = 2.0, 2.0, 2.21              # knowledge/decisions/settings#hinge_wall_and_pin
 BAR_PIN_D, BAR_PITCH, THREAD_PLAY = 1.2, .25, .04               # M1.2 coarse; room round the thread, a side
-SLOT_WEB = .55                                             # the metal beside a slot, between it and the hollow behind a knuckle
+SLOT_WEB = .42                                             # the metal beside a slot, between it and the hollow behind a knuckle
 KNUCKLE_Z, KNUCKLES, KNUCKLE_GAP = 7.8, 6, .3            # photo _5: six knuckles across the width
 FLOWER_Z, FLOWER_REACH = 8.9, 2.7                       # 20 mm over both flower heads; the hollow they stand in
 PEENED = (2.8, .5)                                          # the pin's head made at the bench (joints.base: hole + 0.6, 0.5 high)
@@ -178,8 +178,8 @@ def rail_section(lift: float = 0.0) -> np.ndarray:
 
 def rail_hollow(walls: Walls) -> np.ndarray:
     top, lo, hi = FLOOR - walls.under, RAIL_IN + walls.side, RAIL_OUT - walls.side
-    return np.array([(top, lo + .3), (top, hi - .3), (top - .3, hi), (0, hi), (-2.9, hi - .2), (-3.75, hi - .55), (-8, hi - .55),
-                     (-8, lo + .55), (-3.75, lo + .55), (-2.9, lo + .2), (0, lo), (top - .3, lo)])
+    return np.array([(top, lo + .3), (top, hi - .3), (top - .3, hi), (0, hi), (-2.9, hi - .2), (-3.3, hi - .55), (-8, hi - .55),
+                     (-8, lo + .55), (-3.3, lo + .55), (-2.9, lo + .2), (0, lo), (top - .3, lo)])
 
 
 def both(m: m3d.Manifold) -> m3d.Manifold:
@@ -231,11 +231,18 @@ def _stone(shape: str, size: tuple, frame: np.ndarray, level: float, material: s
                         tuple(map(float, frame[:3, 0])), material=material)
 
 
+def cabochon_cut(size: tuple, frame: np.ndarray) -> m3d.Manifold:
+    """An oval stone's flat seat with room all round it (seats.FLAT_FIT; seats.cabochon_seat cuts none) and a light hole."""
+    plan = m3d.CrossSection([export._outline('oval', *size, 160).tolist()])
+    light = m3d.Manifold.extrude(plan.scale((seats.RULES['hole_ratio'],) * 2), seats.RIM_BELOW + .1).translate((0, 0, -seats.RIM_BELOW))
+    return union([seats.place(light, frame), seats.place(seats.flat_seat_cutter('oval', *size, 3.), frame)])
+
+
 def cabochon(line: Line, s: float, w: float, size: tuple, wall: float, material: str, top: float = TOP, along: bool = True) -> Seat:
     hold = seats.CABOCHON_IN_BEZEL * export.CABOCHON_DOME * size[1]
     frame = frame_on(line, s, top - hold, w, along, mirror=s < 0)
     rim = seats.stone_rim('cabochon', *size, frame, (wall, wall))
-    return Seat(union(rim.bases), union(seats.cabochon_seat(*size, frame, stone_type='cz').cutters),
+    return Seat(union(rim.bases), cabochon_cut(size, frame),
                 _stone('cabochon', size, frame, 0., material))
 
 
@@ -264,7 +271,10 @@ def ruby_cells(line: Line, mid: float, count: int, pitch: float, along: bool) ->
     """(bars between the cells, seats) of both rows."""
     at = outer_s(line, mid, (np.arange(count) - (count - 1) / 2) * pitch)
     bars, seats_ = [], []
-    for s in outer_s(line, mid, (np.arange(count + 1) - count / 2) * pitch):
+    ends = (np.arange(count + 1) - count / 2) * pitch
+    if not along:                                                      # an arm's end bars run on into the neck rings: no slit there
+        ends = np.r_[ends[0] - .35, ends, ends[-1] + .35]
+    for s in outer_s(line, mid, ends):
         bar = m3d.Manifold.cube((RIM, RAIL_OUT - RAIL_IN - .1, 1.0), center=True)
         bars.append(both(seats.place(bar, frame_on(line, s, TOP - .5, (RAIL_IN + RAIL_OUT) / 2, mirror=s < 0))))
     for w in ((RAIL_IN + RAIL_OUT) / 2, -(RAIL_IN + RAIL_OUT) / 2):
@@ -393,7 +403,7 @@ def arm_casting(line: Line, walls: Walls, side: str) -> tuple[m3d.Manifold, list
 def _mirror_stone(s: export.Stone) -> export.Stone:
     flip = lambda v: (-v[0], v[1], v[2])
     return export.Stone(s.shape, s.size_mm, flip(s.position), flip(s.direction), s.setting, flip(s.x_axis),
-                        material=s.material)
+                        material=s.material, extra=dict(s.extra))      # its outline too, or a pear is delivered as an oval
 
 
 def lug(line: Line, side: str) -> m3d.Manifold:
@@ -403,7 +413,7 @@ def lug(line: Line, side: str) -> m3d.Manifold:
     if side == 'left':
         p, n = (v * np.array([-1.0, 1, 1]) for v in (p, n))
     eye = cylinder_z(x, y, LUG_R, -LUG_Z, LUG_Z)
-    foot = union([cylinder_z(*(p + u * n)[:2], .8, -LUG_Z, LUG_Z) for u in (-1.2, 1.2)])
+    foot = union([cylinder_z(*(p + u * n)[:2], .8, -LUG_Z, LUG_Z) for u in (-3.4, 1.2)])          # over the foot of the last head too: no crevice between
     return m3d.Manifold.batch_hull([eye, foot]) - cylinder_z(x, y, LUG_HOLE / 2, -10, 10)
 
 
@@ -430,7 +440,7 @@ def hinge_pin(line: Line, side: str) -> tuple[m3d.Manifold, m3d.Manifold]:
     """(pin with its front flower, back flower): the pin goes in from the front, the back flower, flat, goes over its end, and the
     end is peened on it as the flower's middle. A riveted hinge: nothing to work loose, and the pin still turns."""
     x, y = hinge_at(line)[:2] * ((-1 if side == 'left' else 1), 1)
-    face = KNUCKLE_Z + .3                                    # cast in one go with nothing touching: 0.3
+    face = KNUCKLE_Z + .34                                   # cast in one go with nothing touching: 0.3
     front = union([cylinder_z(x, y, PIN_D / 2, -FLOWER_Z - .1, face + .1), cylinder_z(x, y, 1.45, face, FLOWER_Z),
                    ball((x, y, FLOWER_Z + .35), 2.1), *petals((x, y, FLOWER_Z), 1.55)])
     peened = m3d.Manifold.cylinder(PEENED[1], PEENED[0] / 2, PEENED[0] / 2 - .2, 72).mirror((0, 0, 1)).translate((x, y, -FLOWER_Z - .02))

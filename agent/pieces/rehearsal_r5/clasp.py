@@ -12,6 +12,7 @@ import manifold3d as m3d
 import numpy as np
 import seats
 from bench import closures
+from body import cabochon_cut
 from bench.solids import joined as _union
 from joints.base import Motion
 
@@ -32,8 +33,8 @@ TONGUE_TIP, SHUT_Y = -3.4, -3.35              # the tongue's end; how far off th
 # The catch, hidden under the box: the front strip of its floor is the spring. It is joined at its left end, carries a step
 # that stands in a window of the tongue, and ends in a thumb tab beside the box. A leaf inside the tongue itself, 3 mm long,
 # would strain four times what gold takes.
-SPRING_X, SPRING_Y, SPRING_Z = (-5.9, 7.4), (-2.8, -1.2), (-2.1, -1.6)
-STEP_X, STEP_Y, STEP_TOP = (1.0, 1.7), (-2.6, -1.4), -1.15       # 0.25 of the step stands behind the window's edge
+SPRING_X, SPRING_Y, SPRING_Z = (-5.9, 7.4), (-2.8, -1.2), (-2.1, -1.65)
+STEP_X, STEP_Y, STEP_TOP = (1.2, 1.9), (-2.6, -1.4), -1.15       # 0.25 of the step stands behind the window's edge
 PRESS = 0.30                                  # what the step must go down: 0.25 and 0.05 of air
 
 
@@ -130,14 +131,14 @@ def _ruby_box() -> m3d.Manifold:
     frame = _box((-hx, hx), (-hy, hy), (FACE_Z - 0.01, LIP_Z))
     for x in STONE_AT:
         frame -= _box((x - 1.7, x + 1.7), (-2.1, 2.1), (FACE_Z - 0.1, LIP_Z + 0.1))
-        body += seats.stone_rim('cabochon', STONE_L, STONE_W, _stone_frame(x), (.3, .3)).bases        # its bezel, standing in the frame
+        body += seats.stone_rim('cabochon', STONE_L, STONE_W, _stone_frame(x), (.34, .34)).bases        # its bezel, standing in the frame
     body += [frame, *_rail(BOX.rail_y, hy - 0.4)]
     body += _knob(-7.2, 0.6, 1.0) + _knob(7.2, 0.6, 1.0)
     solid = _union(body)
     cavity = _box((-SLOT_HALF_X, SLOT_HALF_X), (-hy - 1.0, hy - 0.7), SLOT_Z)
     cuts = [cavity]
     for x in STONE_AT:
-        cuts += seats.cabochon_seat(STONE_L, STONE_W, _stone_frame(x), stone_type="cz").cutters
+        cuts.append(cabochon_cut((STONE_L, STONE_W), _stone_frame(x)))
     x0, x1 = SPRING_X
     cuts.append(_box((x0, hx + .1), (-hy - 1, SPRING_Y[1] + .3), (SPRING_Z[0] - 1, SPRING_Z[1] + .3)))      # the leaf's room
     for c in cuts:
