@@ -32,6 +32,7 @@ RAIL_LONG, RAIL_WIDE = 0.58, 0.27  # half sizes of the inner rail
 # thickness of the three sheets that carry grains and are seen from outside only: (standard, light). The light weight takes
 # its gold from their undersides, over the finger
 LEAF_T, DOME_T, BUD_T = (0.36, 0.28), (0.42, 0.30), (0.38, 0.28)
+BUD_AT, BUD_AXIS = np.array([8.28, 0, 8.03]), np.array([np.sin(np.radians(50)), 0, np.cos(np.radians(50))])
 FACET = 0.060                      # widest facet across a wire or grain
 WIRE, RAIL = 0.13, 0.18            # radii. photo: 0.11 and 0.15; rule: filigree at least 0.25 mm thick (CONVENTIONS 4)
 ROPE = dict(rs=0.14, off=0.115, lead=0.80)          # photo: rope 0.47-0.50 across, a strand every 0.40
@@ -474,7 +475,13 @@ def ribs(E, s) -> list:
     parts = [plate(np.stack([E - .1 * d, F], 1), -.25 * n[:, None], rows=True)]
     for x in np.arange(s[0] + .1, s[-1], .43):
         i = min(np.searchsorted(s, x), len(E) - 1)
-        parts.append(tube(np.array([E[i], E[i] + .5 * (F[i] - E[i]) + .10 * n[i], F[i]]) + .06 * n[i], .215))
+        if L[i] < .80:                       # little longer than it is wide (photo: grains there): a stub that only runs into its mirror twin
+            continue
+        run = np.linspace(0, 1, 60)[:, None] * (F[i] - E[i]) + E[i] + .06 * n[i] - BUD_AT
+        along = np.maximum(run @ BUD_AXIS, 0)
+        inside = np.hypot(np.linalg.norm(run - (run @ BUD_AXIS)[:, None] * BUD_AXIS, axis=1), along) < 1.37
+        stop = E[i] + (F[i] - E[i]) * (np.argmax(inside) / 59 if inside.any() else 1)        # its round end stays within the bud's shell
+        parts.append(tube(np.array([E[i], E[i] + .5 * (stop - E[i]) + .10 * n[i], stop]) + .06 * n[i], .215))
     return parts
 
 
@@ -557,8 +564,8 @@ def ties(g: Gallery) -> list:
 
 def bud(light: bool = False) -> list:
     """photo: a round bud of grains on the middle line of the shoulder, six drops behind it in rows of 3, 2 and 1."""
-    c, th = np.array([8.28, 0, 8.03]), np.radians(50)
-    n, a, b = np.array([np.sin(th), 0, np.cos(th)]), np.array([np.cos(th), 0, -np.sin(th)]), np.array([0, 1., 0])
+    c, n, th = BUD_AT, BUD_AXIS, np.radians(50)
+    a, b = np.array([np.cos(th), 0, -np.sin(th)]), np.array([0, 1., 0])
     w = np.radians(np.r_[1, np.arange(4, 90, 4), 90, 90])
     r, h = 1.29 * np.sin(w), 1.31 * np.cos(w) - np.r_[np.zeros(len(w) - 1), .5]
     t = np.linspace(0, 2 * np.pi, 120, endpoint=False)
