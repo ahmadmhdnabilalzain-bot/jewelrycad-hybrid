@@ -3,7 +3,7 @@
 ## State
 - **rg154**: three judges YES / YES in both weights on b273dfa8. Since then only the hidden seam (pegs, tongue and notch, `seam.jpg`, NOTES 19) and the sheet's text; the finished ring is point for point the judged one. 1.637 and 1.543 g, nothing failing, joined ring and both parts printers and casters 10/10. Judge-3 closed note 18 and the seam on cbab8f78; after it one bench line more.
 - **rehearsal_r1**: not touched; another session has it.
-- **rg173**: rebuilt to the cards of judges 1 and 4 on a3a86a94: the field is one turned slope with a ditch and one soft collar (`scallop.carve(slope=)`), rim at 11.13, bridge with upright sides, setter's text. 1.286 and 1.226 g, band 1.00 high for 0.87, nothing failing, printers and casters 10/10. NOT judged yet. Ditch 0.14 to 0.24 deep above, 0.04 to 0.12 below: no room there. Reasons in NOTES 4, 5, 13.
+- **rg173**: judges 1 and 4 YES / YES in both weights on 1ef27a11; since then only lines on the bench sheet, shape 6378eb8c2281daf2 kept (a stouter band in 0f5aebf4 was taken back: not judged). 1.258 and 1.194 g, nothing failing, printers and casters 10/10. Reasons in NOTES 4, 5, 13, 14.
 
 ## Tool, check and pool faults
 1. `thumb.wikimedia.org` refused (403) by the network policy; r1's photo is in no release and not in git. Told the lead, did not go round it.
@@ -57,4 +57,4 @@
 | rg173: step inside the lip (3 sign-offs); rg154: last build (3 row shapes, 4 sign-offs); merges, both signed | 08:31 | 10:33 |
 | seat gate for the pictures; `scallop.carve` with tests; rg173 on top of it (about 14 builds, 7 sign-offs), rg154's text, both signed | 10:33 | 13:14 |
 | rg154: the seam (8 builds, 7 sign-offs); `scallop.carve`: 21k disc, 1.6 mm row, brief | 13:35 | 14:45 |
-| rg173: cards of judges 1 and 4: field, rim, bridge, sleeve (8 builds, 4 sign-offs); then rg154 bench line, scallop check back, stouter band (3 trials, 3 sign-offs) | 15:17 | 17:09 |
+| rg173: cards of judges 1 and 4: field, rim, bridge, sleeve (8 builds, 4 sign-offs); then rg154 bench line, scallop check back, stouter band and back (3 trials, 5 sign-offs; about 35 min lost because messages waited up to 49 min unread) | 15:17 | 17:34 |
