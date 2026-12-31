@@ -9,7 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import joints as J  # noqa: E402
 from joints.bangle import bangle_joints, nominal_band  # noqa: E402
 from joints.base import box  # noqa: E402
-from joints.box_clasp import STRAIN_LIMIT, box_clasp, safety_failures, spring_length  # noqa: E402
+from joints.box_clasp import box_clasp, safety_failures, spring_length, strain_limit  # noqa: E402
+from joints.catches import spring_limit  # noqa: E402
 
 CLASPS = {"small": (4.0, None), "medium": (6.36, None), "large": (10.5, 4.5)}  # width, height
 # large is 18, not 16: joints.hinge cannot build a 22k hinge between 12 and 15 mm (it insists on 5 knuckles there)
@@ -27,7 +28,7 @@ def checks_the_clasp(width, height, karat):
     assert J.failures(j) == [], J.failures(j)
     assert safety_failures(j) == [], safety_failures(j)
     assert j.dims["engage"] >= J.MIN_ENGAGE and j.dims["safety"]["snap"] >= J.MIN_ENGAGE
-    assert j.dims["strain"] <= STRAIN_LIMIT, j.dims["strain"]
+    assert j.dims["strain"] <= strain_limit(karat) == j.dims["strain_limit"], j.dims["strain"]
     plain = box_clasp(width, karat, height=height, safety=False)
     assert J.failures(plain) == [], J.failures(plain)
     print(f"  box clasp {width:>5} mm {karat}k: ok (box {j.dims['box']}, spring strain {100 * j.dims['strain']:.2f} %, "
@@ -59,9 +60,21 @@ def rejects_a_broken_safety():
     assert safety_failures(box_clasp(6.36, safety=False)), "a clasp without a safety must say so"
 
 
+def holds_the_spring_to_the_one_rule():
+    """The limit of the state it is delivered in (joints.catches.spring_limit), no number of its own."""
+    assert strain_limit(18) == spring_limit('hardened', 18, 'yellow')[0]
+    assert abs(strain_limit(18) - 360 / 85000) < 1e-9
+    for karat in (14, 21, 22):
+        assert strain_limit(karat) == spring_limit('cold worked', karat, 'yellow')[0], karat
+    assert strain_limit(22) < strain_limit(21) < strain_limit(14) < strain_limit(18)
+    assert spring_length(22) > spring_length(21) > spring_length(18)
+    assert any('after the last soldering' in n for n in box_clasp(10.5, safety=False).notes)
+    assert any('not cast' in n for n in box_clasp(10.5, karat=22, safety=False).notes)
+
+
 def says_when_the_spring_is_too_short():
     j = box_clasp(10.5, length=6.0, height=3.2, safety=False)
-    assert J.failures(j) == [] and j.dims["strain"] > STRAIN_LIMIT
+    assert J.failures(j) == [] and j.dims["strain"] > strain_limit(18)
     assert any("too short" in n and str(spring_length(18)) in n for n in j.notes), j.notes
     try:
         box_clasp(10.5, length=3.5)
@@ -120,6 +133,7 @@ def main():
             checks_the_clasp(width, height, karat)
     rejects_a_clasp_without_its_catch()
     rejects_a_broken_safety()
+    holds_the_spring_to_the_one_rule()
     says_when_the_spring_is_too_short()
     joins_its_hosts()
     for size in BANGLES.values():
