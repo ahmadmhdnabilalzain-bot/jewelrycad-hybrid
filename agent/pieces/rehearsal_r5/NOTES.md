@@ -24,7 +24,7 @@ underside of the clasp, the thickness of any wall. The stones' depth is not visi
   Riveted: pin with a flower soldered on its front, cast flower laid over the back, end peened into it.
 - `clasp.py`: the tongue in the photo is 3 mm long, and a spring that short strains four times what gold takes. So the
   spring is the front strip of the box's floor, 13.3 mm long, with a thumb tab beside the box (press towards the wrist).
-  `test_clasp.py` closes the halves and measures: 0.25 mm bite, 0.38 % strain, limit 0.42 % **age hardened**. As cast it
+  `test_clasp.py` closes the halves and measures: 0.25 mm bite, 0.33 % strain (leaf 0.45), limit 0.42 % **age hardened**. As cast it
   would stay bent: the hardening is not optional, and no soldering near the box after it. It will wear; say so to the customer.
 - Delivered as photographed, clasp open. Chains and end bars are bought.
 - Stones: cubic zirconia; rubies as red cabochons, the diamonds as flat old cuts in collets open behind (light, cleaning).

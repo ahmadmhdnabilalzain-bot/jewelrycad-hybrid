@@ -26,3 +26,24 @@
   proof: overlap 0.0041 to 0.0 mm3
   element: chain.rolo
   piece: rehearsal_r5
+- what: the left arm's square and pear diamonds were delivered as plain ovals
+  seen: sign-off said "not read off the seat" for six stones of one arm, none of the other, and that one pear could not be got into its seat
+  cause: the function that mirrors a stone made it anew without its extra data (outline, dome, table)
+  cure: the mirrored stone keeps extra
+  proof: 6 stones named before, 0 after (gem_fit and setter, on the mesh in memory)
+  element: setting.bezel_tube
+  piece: rehearsal_r5
+- what: every ruby read as "not read off the seat"
+  seen: gem_fit, 29 oval cabochons; the seat's record was 1.5 % full of gold, 0.2 % allowed
+  cause: seats.cabochon_seat cuts the stone's exact size and records a seat with 0.04 room round it
+  cure: cut with seats.flat_seat_cutter, which leaves that room, and a light hole
+  proof: 29 stones named before, 0 after (gem_fit, on the mesh in memory)
+  element: setting.bezel_tube
+  piece: rehearsal_r5
+- what: castings joined with trimesh.util.concatenate lost the record of all 55 seats
+  seen: the first sign-off had no seat record for any stone
+  cause: concatenate drops the mesh's metadata
+  cure: seats.join
+  proof: 55 records on the joined mesh
+  element: setting.bezel_tube
+  piece: rehearsal_r5

@@ -267,9 +267,12 @@ def head(plain: bool = False) -> m3d.Manifold:
 def web() -> m3d.Manifold:
     """What fills the crevice where two heads lean on each other: the outline there, a little smaller, laid across."""
     side = head(True).transform(np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, HALF_W]], float)).slice(WEB)
-    side = side.offset(-.06, m3d.JoinType.Round, 2., 32) + m3d.CrossSection.square((6.6, .75)).translate((-.3, -4.12))   # a full sill at the wrist
-    side += m3d.CrossSection([[(3.9, -3.5), (6.1, -3.5), (6.1, -2.9), (5.2, -2.5), (3.9, -2.5)]])      # no crevice between sill and knuckle
-    return m3d.Manifold.extrude(side, WEB + .1).translate((0, 0, -HALF_W - .1))
+    side = side.offset(-.06, m3d.JoinType.Round, 2., 32)
+    # at the wrist a full sill between the two feet, no lower than they are, and a block where it would leave a crevice under a
+    # knuckle; both reach into the feet: ending on their skins they left feathers of 0.04
+    sill = side ^ m3d.CrossSection.square((7.6, 1.3)).translate((-.6, -4.3))
+    sill += m3d.CrossSection([[(3.9, -3.3), (6.1, -3.3), (6.1, -2.9), (5.2, -2.5), (3.9, -2.5)]])
+    return (m3d.Manifold.extrude(side, WEB + .1) + m3d.Manifold.extrude(sill, WEB + .4)).translate((0, 0, -HALF_W - .1))
 
 
 @lru_cache(4)
