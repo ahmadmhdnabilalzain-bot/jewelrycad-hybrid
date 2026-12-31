@@ -99,6 +99,25 @@ def test_a_drain_light_openings_and_a_gallery_leave_it_a_hollow():
         assert got.status == F.FAIL and abs(got.value - .38) < .02, (n, got.status, got.reason)
 
 
+def beside(part):
+    """The hollow band (.8 all round, drained) with `part` running beside it outside the top, joined at one end."""
+    m = tube(ID / 2, ID / 2 + DEEP, WIDTH) - tube(ID / 2 + .8, ID / 2 + DEEP - .8, WIDTH - 1.6)
+    post = m3d.Manifold.cube([.8, .8, 1.6], True).translate((0, -WIDTH / 2 + .4, ID / 2 + DEEP + .6))
+    return drained(seats.manifold_to_trimesh(m + post + part.translate((0, 0, ID / 2 + DEEP + 1.9))))
+
+
+def test_a_ray_that_clips_a_solid_corner_is_no_thinner_wall():
+    rod = m3d.Manifold.cube([1.5, WIDTH, 1.5], True).rotate((0, 45, 0))        # its side corners run out to nothing
+    got = wall(beside(rod), .7)
+    assert got.status == F.PASS, (got.status, got.value, got.reason)
+
+
+def test_a_thin_solid_fin_under_the_declared_wall_is_still_refused():
+    fin = m3d.Manifold.cube([3.0, WIDTH, .38], True).translate((0, 0, -.7))
+    got = wall(beside(fin), .7)
+    assert got.status == F.FAIL and got.value < .7, (got.status, got.value, got.reason)
+
+
 def test_a_declared_wall_passes_and_is_said():
     for d in (.38, .6):
         got = wall(band(d), declared=d)
