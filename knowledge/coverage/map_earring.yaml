@@ -1,0 +1,49 @@
+# The decisions a designer takes from photo to castable file for earrings, in order; rows are in knowledge/decisions/.
+kind: earring
+for: [earring]
+asked: 'ear ?rings?|studs?|hoops?|huggies?|ear cuff|jhumka|chandelier'
+places:
+- {decision: what is settled first from the photo and the order, axes: [type, pierced or not], rows: [earring_first], state: weak}
+- {decision: real size from the photo, axes: [known part, ear], rows: [ear_scale_from_photo], state: weak}
+- {decision: length width and depth of a drop, axes: [type], rows: [ear_drop_size, earlobe_and_drop], state: closed}
+- {decision: face size of a stud or button, axes: [stone size, type], rows: [ear_stud_size], state: weak}
+- {decision: diameter of a hoop or huggie, axes: [type, lobe], rows: [ear_hoop_size, hoop_tube_and_huggie], state: weak}
+- {decision: weight limit per earring, axes: [type, wear time], rows: [earring_weight], state: weak}
+- {decision: standard and light weight, axes: [type, karat], rows: [ear_weight_two_grades], state: weak}
+- {decision: hollowing and wall floor, axes: [karat, weight class], rows: [ear_hollow_back], state: weak}
+- {decision: the unseen back, axes: [size, stones], rows: [ear_back_face], state: weak}
+- {decision: pierced post thickness, axes: [karat], rows: [ear_post], state: weak}
+- {decision: post length, axes: [lobe, backing], rows: [ear_post_length], state: closed}
+- {decision: groove for the back, axes: [post], rows: [ear_post_notch], state: closed}
+- {decision: post position and tipping, axes: [size, centre of mass], rows: [ear_post_position, stud_sits_upright], state: weak}
+- {decision: post joint and seat in the file, axes: [karat], rows: [ear_post_joint], state: closed}
+- {decision: back nut screw disc by weight, axes: [size, weight, stones], rows: [ear_back_choice], state: closed}
+- {decision: omega back, axes: [size, weight], rows: [ear_omega_fit], state: weak}
+- {decision: clip for unpierced ear, axes: [lobe], rows: [ear_clip_unpierced], state: weak}
+- {decision: French hook and kidney wire, axes: [weight], rows: [hook_and_lever_back], state: weak}
+- {decision: lever back fitting, axes: [size], rows: [ear_lever_fit], state: closed}
+- {decision: hoop section and grams, axes: [diameter, solid or hollow, karat], rows: [ear_hoop_tube], state: weak}
+- {decision: hoop hinge, axes: [width, karat], rows: [ear_hoop_hinge], state: closed}
+- {decision: hoop catch, axes: [wire size, karat], rows: [ear_hoop_catch], state: closed}
+- {decision: joints between drop parts, axes: [weight, wire], rows: [ear_drop_link, earring_drops_free], state: closed}
+- {decision: spacing and swing of drops, axes: [length], rows: [ear_drop_space], state: weak}
+- {decision: hang and facing forward, axes: [centre of mass, length], rows: [ear_hang_face], state: weak}
+- {decision: pair mirrored or equal left and right, axes: [symmetry], rows: [ear_pair_mirror], state: weak}
+- {decision: matching tolerance of the pair, axes: [weight, stones], rows: [ear_pair_match], state: weak}
+- {decision: climber, axes: [length, ear], rows: [ear_climber], state: weak}
+- {decision: ear cuff, axes: [diameter], rows: [ear_cuff_gap], state: weak}
+- {decision: jacket, axes: [post, stud size], rows: [ear_jacket], state: weak}
+- {decision: stone head of a stud, axes: [stone size], rows: [ear_stud_head, claw_diameter], state: weak}
+- {decision: pearl on peg and cup, axes: [pearl size], rows: [ear_pearl_drop], state: weak}
+- {decision: edges skin and hair, axes: [type], rows: [ear_skin_edges], state: weak}
+- {decision: nickel and new piercings, axes: [metal], rows: [nickel_against_skin], state: closed}
+- {decision: child safety, axes: [age], rows: [child_small_parts], state: weak}
+- {decision: what is refused, axes: [weight, safety], rows: [earring_refuse], state: weak}
+- {decision: stamp place, axes: [market, size], rows: [ear_stamp], state: weak}
+- {decision: feeder and print tilt, axes: [size, thickest part], rows: [ear_cast_and_print], state: weak}
+- {decision: bench order solder set polish, axes: [stones, springs], rows: [ear_bench_order], state: weak}
+- {decision: how long the drop may be when the order gives none, axes: [ear, wear time], rows: [earring_drop_length], state: weak}
+- {decision: how a pear or other drop is hung so it swings, axes: [drop weight], rows: [pear_drop_swing], state: weak}
+- {decision: thinnest tip of a leaf or horn, axes: [karat], rows: [ear_tip_floor], state: weak}
+- {decision: stones on a hoop seen from the front, axes: [stone size], rows: [ear_inside_out_stones], state: weak}
+- {decision: beads or pearls strung on a wire, axes: [bead hole], rows: [ear_bead_on_wire], state: weak}

@@ -172,6 +172,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
             'engine/cad/bracelets/bangle_hinge.py']
   bracelet.bangle.hinged:
     skills: [agent/skills/moving_parts.md]
+    tools: ['engine/bench/hinge.py#check']
     sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#bangle_oval_missoma_xss_major', 'knowledge/expert/sizing_findings/other_sizes.csv#bangle_oval_missoma_sm_major']
   bracelet.bangle.slip_on:
     sizes: ['knowledge/expert/sizing_findings/other_sizes.csv#bangle_rio_medium_id', 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles?Bangle']

@@ -215,7 +215,7 @@ def set_stones(link: Link, links: list, gems: tuple, karat: int) -> list:
     wanted: list[Gem] = [g for g in gems for _ in range(g.count)]
     if not wanted:
         return []
-    baskets = {g: seat.basket(g.shape, g.length, g.width, karat, g.material) for g in set(wanted)}
+    baskets = {g: seat.basket(g.shape, g.length, g.width, karat, g.material, room=False) for g in set(wanted)}
     stones = []
     for gem, (i, side) in zip(wanted, _stone_hosts(link, len(links), len(wanted))):
         b = baskets[gem]
