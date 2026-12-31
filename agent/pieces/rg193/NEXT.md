@@ -41,3 +41,11 @@ Plan: outer face 0.45 to 0.60 by the table, crisp line kept, roll wider; width a
 | slit 4 dark to its lower end | floor level instead of fading, 0.3 deep to the end | its outer wall is 0.33 there: goes against the thin-wall remark |
 
 The last one is a real conflict: the longer dark drop and a 0.45 wall cannot both be had there. The lead decides.
+
+## Decided by the lead, 09:16 UTC. Build only when judges 2 and 3 have reported
+1. Slit: keep the photo's drop. Try its floor rising toward the lower end, still dark by its slope, so the wall there may come nearer 0.40. Name the wall on the sheet.
+2. Band: stays 0.90 thick, no lowered shoulder. Outer face 0.45 near the head to 0.60 further round, crisp line. The sheet says that our 0.80 width holds the far left at a share of 0.38 (photo 0.27).
+3. Upper right window: the 0.82 version (both ends 0.10 back, the long window's end with it, the slit 0.10 shorter). The shorter slit pulls against 1: look at both together.
+4. The two ribs of THIN.md, numbers 7 and 8, to 0.45 from below.
+5. Cup lips 0.03 outward only where the opening stays at 0.78 or more; else leave and name. The opening under the front stone is at 0.76 already, so the lips that border it stay.
+6. The claw line of THIN.md, "stop at 0.40 mm", goes on the sheet.
