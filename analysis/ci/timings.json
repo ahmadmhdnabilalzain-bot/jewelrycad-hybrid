@@ -1,5 +1,5 @@
 {
- "about": "Seconds of each test file, GitHub run 52865843620 (4 cores). Not from GitHub: the files split for the shards (a busy session machine, three files side by side; the test_jeweller parts among them) and the two test_handed_over files (estimates). tools/ci_shards.py balances the CI jobs with them; a file without a number counts as 120 s.",
+ "about": "Seconds of each test file, GitHub run 52865843620 (4 cores). Not from GitHub: the files split for the shards (a busy session machine, two or three files side by side; the test_jeweller parts among them) and the two test_handed_over files (estimates). tools/ci_shards.py balances the CI jobs with them; tools/test_ci_shards.py refuses a test file without a number.",
  "seconds": {
   "engine/bench/test_shown_loss.py": 463,
   "tools/test_check_lighter.py": 5,
@@ -404,6 +404,30 @@
   "engine/test_fine_detail_guards.py": 592,
   "engine/bench/part_library/test_shank_wide.py": 588,
   "engine/test_flow_steady_b.py": 396,
-  "engine/test_jeweller_f.py": 639
+  "engine/test_jeweller_f.py": 639,
+  "engine/bench/part_library/test_flush.py": 12,
+  "engine/bench/part_library/test_channel.py": 33,
+  "engine/bench/test_bought.py": 21,
+  "engine/bench/test_hinge.py": 4,
+  "engine/bench/test_joint.py": 76,
+  "engine/bench/test_length_runs.py": 121,
+  "engine/bench/test_cad_seats.py": 220,
+  "engine/bench/test_machines_said.py": 26,
+  "engine/bench/test_setter.py": 48,
+  "engine/cad/test_detail_place.py": 1,
+  "engine/cad/test_channel_path.py": 80,
+  "engine/cad/test_eternity.py": 187,
+  "engine/cad/test_fancy_pave.py": 223,
+  "engine/cad/test_free_prongs.py": 93,
+  "engine/cad/test_light_hole.py": 207,
+  "engine/cad/test_saddle.py": 59,
+  "engine/cad/test_new_cuts.py": 270,
+  "engine/cad/test_under_bezel.py": 86,
+  "engine/test_bead_floors.py": 3,
+  "engine/test_declared_wall.py": 5,
+  "engine/test_planted_faults.py": 4,
+  "engine/test_thin_patch.py": 50,
+  "tools/test_knowledge_maps.py": 7,
+  "engine/cad/test_v_claw.py": 236
  }
 }
