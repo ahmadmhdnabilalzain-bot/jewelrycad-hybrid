@@ -24,7 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
 import stone_policy
-from bench import checklist, closures, look
+import weight
+from bench import checklist, claws, closures, look
 from bench.camera import Camera
 from bench.live import Part
 from bench.piece import Piece, own_photo
@@ -135,8 +136,9 @@ HOOK_END = 1.8                           # width of the hook at its end: narrowe
 def remarks() -> tuple:
     return (
         f'Stones: 31 cubic zirconias, princess {STONE} mm, set after casting, link by link. The claws are cast upright and stand over '
-        "the stone's corners, 0.87 mm thick on the links: cut the bearing into them, no deeper than half (0.43 mm stays behind the "
-        'stone), seat the stone, push the four claws over its corners, then file them flat and square as in the pictures.',
+        "the stone's edge: cut each bearing as the line BEARINGS says and no wider, for on the links half of the claw goes and about "
+        "0.35 mm is left once polished. Keep the stone's corner free in the cut. Seat the stone, push the four claws over its "
+        'corners, then file them flat and square as in the pictures.',
         'Do not cast the stones in place: rose gold needs an early quench that cracks them.',
         f'Length: {PULLED} mm pulled straight with the clasp shut, measured along the joints; each of the 29 joints gives 0.32 mm.',
         'Castings: two equal runs of 14 links, each cast in one, curled a little tighter than worn so that 0.3 mm is between its '
@@ -955,8 +957,10 @@ def build(photo, light: bool = False) -> Piece:
     order = checklist.Order('bracelet', f'{KARAT}k', COLOUR, bodies=len(made.parts), design='glbr0031',
                             length_mm=LENGTH, built_length_mm=made.size_mm, stone=KIND, before_casting=False)
     pins = tuple((n, seats.manifold_to_trimesh(m)) for n, m in made.hardware)
-    return Piece(seats.manifold_to_trimesh(made.metal()), made.stones, order, photo_camera(),
-                 [ReadStones('centre', 'princess', 31, STONE)], pins, made, as_set=seats.manifold_to_trimesh(worn.metal()), remarks=remarks(),
+    cast, set_look = seats.manifold_to_trimesh(made.metal()), seats.manifold_to_trimesh(worn.metal())
+    told = (*remarks(), *claws.bearing_remark(set_look, cast, made.stones, weight.density(f"{KARAT}k", COLOUR)))
+    return Piece(cast, made.stones, order, photo_camera(),
+                 [ReadStones('centre', 'princess', 31, STONE)], pins, made, as_set=set_look, remarks=told,
                  castings=castings(made))
 
 
