@@ -1,0 +1,22 @@
+# Turkish, round 4 (20 other questions), judged before the new map links. Self-judged by the writer of the rows: read as an upper bound.
+# question | verdict (fit/weak/missing) | row or page section
+jump ring size | missing | linked bail_and_jump_ring
+scale for shrinkage | missing | linked cast_shrink_scale
+hinge pin size | missing | linked hinge_wall_and_pin
+weight of a cast burma | fit | tr_burma_strand
+hollow wide cuff | missing | linked bangle_hollow_build
+hand filigree gauges | weak | linked filigree_wire_gauges
+weight saved by openwork | weak | linked openwork_weight_light
+pearl drop | missing | linked ear_pearl_drop
+drops that swing | missing | linked earring_drops_free
+enamel cell | fit | cufflink_enamel_cells
+engraved tughra depth | missing | linked signet_engraving_depth
+man's signet with tughra | weak | linked signet_head_size
+pendant bail | fit | tr_telkari_bail
+safety catch on a heavy bracelet | missing | linked clasp_safety
+mark | fit | tr_fineness
+coin frame | fit | tr_coins
+rose cut seat | fit | tr_rose_cut
+belt units | fit | tr_bridal_belt
+fineness | fit | tr_fineness
+turquoise after casting | fit | tr_ottoman_stones

@@ -257,6 +257,15 @@ def test_a_screw_post_is_a_closed_part_with_a_thread():
     assert r[(z > -4.9) & (z < -4.1)].min() > .44, 'the end that is soldered in must be smooth'
 
 
+def test_the_thread_is_right_handed_whichever_way_the_post_points():
+    for start, end in ((4, 14), (-4, -14)):
+        v = rods.threaded_post(.9, start, end, pitch=.25).vertices
+        v = v[(np.abs(v[:, 2]) > 6) & (np.abs(v[:, 2]) < 12)]
+        r, turn, climb = np.hypot(v[:, 0], v[:, 1]), np.arctan2(v[:, 1], v[:, 0]), 2 * np.pi * v[:, 2] / .25
+        right, left = (abs(np.sum((r - r.mean()) * np.exp(1j * (climb - way * turn)))) for way in (1, -1))
+        assert right > 5 * left, f'{start} to {end}: the crest falls where it should climb'
+
+
 def test_outline_names_missing_and_extra_metal():
     cam, photo = seen()
     same = look.outline(photo, cam, ring())
