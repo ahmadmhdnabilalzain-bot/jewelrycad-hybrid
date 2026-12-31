@@ -78,9 +78,27 @@ def gems(stones) -> list[trimesh.Trimesh]:
     keeps its stone's name, so an emerald is drawn green."""
     from render import stone_render_mesh
     out = [stone_render_mesh(s) for s in stones]
-    for mesh, stone in zip(out, stones):
-        mesh.metadata['material'] = stone.material
+    for k, stone in enumerate(stones):
+        if rings := finish.library.gem(stone.material).get('rings'):
+            out[k] = banded(out[k], stone, rings)
+        out[k].metadata['material'] = stone.material
     return out
+
+
+BAND_MM = 0.07                          # a band's edge is drawn this sharp
+
+
+def banded(mesh: trimesh.Trimesh, stone, rings) -> trimesh.Trimesh:
+    """A banded stone in its own colours: rings round its axis, a share of its half width each (render/library.py)."""
+    v, f = trimesh.remesh.subdivide_to_size(mesh.vertices, mesh.faces, BAND_MM, max_iter=12)
+    fine = trimesh.Trimesh(v, f)                         # merged: a vertex has one colour
+    axis = np.asarray(stone.direction, float) / np.linalg.norm(stone.direction)
+    off = fine.vertices - np.asarray(stone.position, float)
+    share = np.linalg.norm(off - (off @ axis)[:, None] * axis, axis=1) / (min(stone.dims[:2]) / 2)
+    linear = np.stack([np.interp(share, [r for r, _ in rings], [c[k] for _, c in rings]) for k in range(3)], 1)
+    srgb = np.where(linear <= .0031308, 12.92 * linear, 1.055 * linear ** (1 / 2.4) - .055)
+    fine.visual.vertex_colors = np.c_[np.round(255 * srgb), np.full(len(srgb), 255)].astype(np.uint8)
+    return fine
 
 
 def render(metal: trimesh.Trimesh, gems, cam, out_dir, colour: str = 'yellow', views=VIEWS, size: int = 900,

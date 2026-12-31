@@ -25,11 +25,12 @@ import library  # noqa: E402
 GOLD = {'yellow': (1.0, .72, .33), 'rose': (.93, .62, .48), 'white': (.88, .88, .87)}       # as the pictures draw it
 PLATING = {'rhodium': GOLD['white'], 'black_rhodium': (.075, .075, .08), 'yellow_gold': GOLD['yellow'],
            'rose_gold': GOLD['rose'], 'oxidised': (.022, .021, .020), 'antiqued': (.095, .055, .030),
-           'satin_yellow': GOLD['yellow']}
-ROUGH = {'oxidised': .42, 'antiqued': .40, 'satin_yellow': .30}   # soft, never a mirror; every other metal is polished
+           'satin_yellow': GOLD['yellow'], 'old_gold': (.52, .29, .085)}
+ROUGH = {'oxidised': .42, 'antiqued': .40, 'satin_yellow': .30, 'old_gold': .42}   # soft, never a mirror; every other metal is polished
 POLISHED = .08
 AFTER = {'oxidised': 'blackened in the recesses, the raised parts rubbed bright again',
          'satin_yellow': 'brushed to a satin, not mirror polished',
+         'old_gold': 'a light antique wash left in the recesses, the raised parts rubbed bright again',
          'antiqued': 'brown patina left in the recesses, the raised parts rubbed bright again'}   # what the workshop does, where it
 #                                                                                           is not a plating
 ENAMEL = {'black': (.006, .006, .007), 'white': (.80, .79, .76), 'red': (.36, .012, .012), 'green': (.01, .12, .045),

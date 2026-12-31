@@ -226,6 +226,12 @@ GEMS = {
     # opaque and translucent stones: a polished body with a diffuse colour (linear), no light through it.
     # `sheen`: thickness (nm) of the film that gives nacre and opal their orient
     "onyx": {"n": 1.540, "body": (0.004, 0.004, 0.005), "roughness": 0.06},
+    # its level bands show as rings on a round cabochon: (share of the half width, linear colour) from the middle out,
+    # read on the Met's photo DP-12990-011; `body` is their mean, for a renderer that draws one colour
+    "banded_agate": {"n": 1.540, "body": (0.27, 0.23, 0.22), "roughness": 0.06, "rings": (
+        (0.00, (0.030, 0.008, 0.004)), (0.42, (0.030, 0.008, 0.004)), (0.56, (0.055, 0.016, 0.007)), (0.66, (0.12, 0.042, 0.016)),
+        (0.695, (0.20, 0.080, 0.035)), (0.72, (0.84, 0.85, 0.87)), (0.83, (0.84, 0.85, 0.87)), (0.845, (0.16, 0.060, 0.018)),
+        (0.885, (0.16, 0.060, 0.018)), (0.90, (0.66, 0.76, 0.84)), (1.00, (0.60, 0.72, 0.82)))},
     "black_diamond": {"n": 2.417, "body": (0.008, 0.008, 0.009), "roughness": 0.03},
     "hematite": {"n": 2.900, "body": (0.020, 0.020, 0.023), "roughness": 0.08},
     "pearl": {"n": 1.530, "body": (0.86, 0.80, 0.73), "roughness": 0.22, "translucent": 0.25, "sheen": 330.0},
