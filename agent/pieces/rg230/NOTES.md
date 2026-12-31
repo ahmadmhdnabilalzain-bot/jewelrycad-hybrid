@@ -1,23 +1,23 @@
 # rg230: scroll ring with one tube-set stone, US 7 (hand-built from one three-quarter photo)
-- Counted on the photo: one plain band, five scrolls (A, B, C, E, G) and a short strut (F) to one side of it, one tube bezel,
+- Counted on the photo: one plain band, five scrolls (A, B, C, E, G) and a short saddle (F), flared to both ends, to one side of it, one tube bezel,
   one round stone. **There is no leaf**: what was read as one is the fifth scroll G, lying on the far shoulder and seen along
   its own plane. Enlarged five times, its round wire end shows between its two strands. G is drawn in finer wire.
 - Measured on the photo at 102 px/mm, then built: wire 0.63 wide by 0.71 high (G 0.50 by 0.60), its last half turn a little
-  thinner, then swelling by a seventh into a round ball; collet 2.12 outside; stone 1.4; band 0.84 wide at the head, 1.24 at the back,
+  thinner, then swelling by a seventh into a round ball; collet 2.05 outside; stone 1.4; band 0.84 wide at the head, 1.24 at the back,
   0.95 to 1.03 thick, its outer edges rolled 0.28, the finger's side 0.18.
 - The wires are fitted together to the outline AND to every opening one sees through, then drawn as smooth strokes. The camera looks
   down 42 degrees: a ball that hides the wire behind it on the photo still has 0.4 mm of air round it here.
 - Camera: refitted on the band's own outline (0.9 px rms). The tool's camera before it was 5 degrees off.
-- Against the photo: outer outline overlap 0.99; edge to edge 0.03 mm median, 0.06 at the 95th percentile, 0.10 worst.
-- Openings, px on the photo / ours: front curl 4676 / 5336; between front curl and back wire 2106 / 1843; under the front stem 23041 /
-  22349; middle curl 4201 / 3460; behind the collet 109 / 170; shoulder triangle 1871 / 1484; a sliver of 108 in the back curl: closed.
+- Against the photo: outer outline overlap 0.99; edge to edge 0.03 mm median, 0.06 at the 95th percentile, 0.13 worst.
+- Openings, px on the photo / ours: front curl 4676 / 5274; between front curl and back wire 2106 / 1680; under the front stem 23041 /
+  22572; middle curl 4201 / 3923; shoulder triangle 1871 / 1985; behind the collet 109 / 12; a sliver of 108 in the back curl: closed.
 - Decided, not seen: the US 7 bore; the band behind the finger; an open light hole under the stone; the flat finger side; the
   heights of the wires, which are the ones that keep 0.4 mm of air round each ball.
-- On purpose for the caster: G's ball leans on the band's edge in a soldered joint, a slit there would fill. Joints between
-  wires have a 0.15 mm fillet, on the band and collet 0.18; the bridge from the middle to the front curl is 0.43 by 0.55.
+- On purpose for the caster: the middle curl's back is soldered to wire B, and a brace (K) lies under the touch of the middle and
+  the front curl, unseen from above: 0.62 by 0.66 mm there. G's ball lies free, 0.41 mm from the band and from its own strand.
 - Setter: from the collet's lip outward all other metal lies at least 4.3 degrees below level; the pusher is free all round.
-- The wall round the light hole is 0.46: the bench's seat inside the photo's tube leaves no more. A hole of our own made it 0.5, but
-  then the checker cannot prove the stone's height, so the bench's seat stayed.
+- The seat is the bench's own down to 0.27 of the stone under the girdle, so that the checker can prove the stone's height; below it the
+  light hole narrows to 1.05 mm and the tube keeps 0.50. The opening is 0.02 mm a side wider than the stone, its edge just broken.
 - Light version: saves 4.8 %. The same head; the band 0.03 thinner and up to 0.03 slimmer a side, which no view shows as gone. The
   band hides no metal to take; a first light band (15 % less) was refused, for one saw it from the photo's own side.
 - Grid: laid along the band (angle, width, height) in two welded zones, so that the band's edges are grid rows.
