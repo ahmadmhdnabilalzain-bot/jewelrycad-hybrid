@@ -42,7 +42,7 @@ patched, and the head made this way. Code to copy from: `analysis/opus_sculptor_
    |---|---|
    | low relief seen square on (brow, lid, cheek fold, shield) | heights drawn along traced lines, a taut skin solved between them (`drawn.py`) |
    | a ledge that hides its own foot | ONE traced line with its whole cross-section, not two traced lines: two cross at a slant and tear |
-   | hair, feathers, ruff: forms that overlap | a body for each lock, roof-like in section, tip narrower and lower; joined with a valley of 0.06 mm |
+   | hair, feathers, ruff: forms that overlap | a body for each lock, roof-like in section, tip narrower and lower; joined with a valley of 0.14 mm (0.06 left saw teeth in the metal) |
    | a bowl behind a narrow rim (ear) | a crisp leaf, then the bowl carved along the photo's own sight line inside its traced edge |
    | plain faces that meet in an edge (crest, beak) | planes ruled between traced edges, put into the ground; no lines drawn on them |
 3. **Nothing is smoothed afterwards**, but an edge radius of 0.035 mm. A crease must be broken by its true distance to the line:
@@ -59,6 +59,12 @@ patched, and the head made this way. Code to copy from: `analysis/opus_sculptor_
    - Two faces that meet in a valley: ONE line for the valley, plus a soft line at half the width of each face. A taut skin alone sags.
    - A crest is one taut surface between its traced edges, not a stack of boxes; it must fade out before its own grid ends, or a step stays on the neck.
    - Locks need samples much closer than the grid (0.008 mm at cells of 0.07): at 0.05 each lock carried ripples.
+8. **Where brow, valley, nose and beak meet, build one height field, not patches** (`panel.py`; photo, judged, after: `analysis/night/griffin/five_points_near.jpg`):
+   - Planes first, each ruled between traced edges; lay them together and let the HIGHER one stand: the break comes by itself, crisp and in the right place.
+   - A plane must stop where it meets the next (it lands on it within 0.3 mm); carried on, it stands beside it as a thin wall that only a side view shows.
+   - Lines last: grooves are gouged into the finished planes. Their depth is measured, not guessed, by meeting the same pit's end in two photos.
+9. **Look from straight below, always.** A lock that lies level had its steeper side flip half way along, which chopped it in two
+   (`from_below.jpg`, before and after). The four photos showed nothing. One side for a whole lock, chosen from its mean.
 
 ## Before you judge it
 - Mesh with `forms.solid(work, step)` at 0.09 mm at most (0.05 to 0.06 for the last build: locks and scales show teeth

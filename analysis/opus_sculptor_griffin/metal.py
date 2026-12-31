@@ -7,6 +7,8 @@ from core import Field, LO
 from places import lines
 from sculpt import load, keep
 import compose
+from hulls import smin
+from scipy.spatial import cKDTree
 SCALE = .982
 def skin(F): v, f, *_ = marching_cubes(np.pad(F.f, 1, constant_values=1.), 0.); return trimesh.Trimesh(((v-1)*F.step+F.lo), f[:, ::-1])
 def blunt(F, S, floor):
@@ -14,10 +16,19 @@ def blunt(F, S, floor):
     r, h = floor/2/SCALE+.04, F.step; X = F.lo[0]+np.arange(F.f.shape[0])*h; Y = F.lo[1]+np.arange(F.f.shape[1])*h; s = (slice(*np.searchsorted(X, [-1., 8.5])), slice(*np.searchsorted(Y, [-7., -3.]))); f = F.f[s]
     held = nd.distance_transform_edt(f < 0, sampling=h)-.5*h > r; ball = nd.gaussian_filter(nd.distance_transform_edt(~held, sampling=h)-r, .7).astype(np.float32); deep = nd.distance_transform_edt(S.f < 0, sampling=h)[s]
     new = np.maximum(f, ball-.06-1.5*np.clip((.8-deep)/.3, 0, 1)).astype(np.float32); print('feather edge taken, mm3', round(float(((f < 0) & (new >= 0)).sum())*h**3, 2)); F.f[s] = new
+def back(F, S, floor=.5, spare=.03):
+    """Lips and ears thinner than a caster takes (webs inside the mouth's corners, an ear's lower edge): balls of the floor's width are laid along the middle of the thin metal. Behind the lips that lies inside the skin and is not seen; an ear's leaf grows by the few hundredths it lacks, half on each face, .05 mm at most."""
+    r = floor/2/SCALE+spare; h = F.step; m = skin(F); p, n = m.triangles_center, m.face_normals*(1 if m.volume > 0 else -1); k = (p[:, 0] > 0) & (p[:, 1] < -3.) & (p[:, 1] > -7) | (p[:, 0] > -8.) & (p[:, 1] > 2.) & (np.abs(p[:, 2]) > 3.); p, n = p[k], n[k]
+    t = np.arange(.1, 2*r+.03, .02); w = F((p[:, None]-n[:, None]*t[None, :, None]).reshape(-1, 3)).reshape(len(p), -1) > 0; thin = w[:, t < 2*r].any(1); half = t[w[thin].argmax(1)]/2; c = p[thin]-n[thin]*half[:, None]
+    c = c[nd.map_coordinates(nd.distance_transform_edt(F.f < 0, sampling=h), ((c-F.lo)/h).T, order=1) > half-.06]      # the true middle only: a sharp edge is no thin wall
+    if not len(c): return F
+    s_ = S(c); off = np.where(s_ < -.24, np.maximum(s_+r, 0), 0.); c = c-S.normal(c, .2)*off[:, None]      # behind the lips a ball stays under the skin
+    lo = np.maximum(((c.min(0)-1-F.lo)/h).astype(int), 0); hi = np.minimum(((c.max(0)+1-F.lo)/h).astype(int), F.f.shape); s = tuple(slice(a, b) for a, b in zip(lo, hi)); X = F.lo+np.stack(np.meshgrid(*[np.arange(a, b) for a, b in zip(lo, hi)], indexing='ij'), -1)*h
+    g = cKDTree(c).query(X.reshape(-1, 3), distance_upper_bound=1., workers=-1)[0].reshape(X.shape[:3]); g = np.where(np.isfinite(g), g, 1.)-r; old = F.f[s]; new = np.minimum(old, np.maximum(smin(old, g.astype(np.float32), .06), S.f[s]-.05)); print('thin places thickened, mm3', round(float(((new < 0) & (old >= 0)).sum())*h**3, 2)); F.f[s] = new; return F
 if __name__ == '__main__':
     D, name = sys.argv[1:3]; wall, edge, floor, rho = map(float, sys.argv[3:7]); S = load(f'{D}/closed.npz'); h = S.step
     L = {n: p for n, (k, p) in lines([n for n in __import__('lines').S if n.startswith(('ear', 'ring', 'rim', 'crest'))]).items()}
-    head, bar = (compose.largest(b) for b in compose.finish(S.f, L, h, eyes=False, walls=(wall/SCALE, edge/SCALE))); blunt(head, S, floor); head = compose.largest(head); one = Field(np.minimum(head.f, bar.f), h, LO); keep(f'{D}/cast_{name}.npz', one)
+    head, bar = (compose.largest(b) for b in compose.finish(S.f, L, h, eyes=False, walls=(wall/SCALE, edge/SCALE))); blunt(head, S, floor); head = compose.largest(back(head, S)); one = Field(np.minimum(head.f, bar.f), h, LO); keep(f'{D}/cast_{name}.npz', one)
     m = skin(head); m = m if m.volume > 0 else trimesh.Trimesh(m.vertices, m.faces[:, ::-1]); i = np.random.default_rng(0).choice(len(m.faces), 20000, p=m.area_faces/m.area_faces.sum()); p, n = m.triangles_center[i], m.face_normals[i]
     was = load(f'{D}/head.npz'); out = np.abs(S(p)) < .5*h      # on the outer skin, away from the openings
     t = np.arange(.1, 4, .02); q = head((p[:, None]-n[:, None]*t[None, :, None]).reshape(-1, 3)).reshape(len(p), -1) > 0; w = np.where(q.any(1), t[q.argmax(1)], 4.)*SCALE

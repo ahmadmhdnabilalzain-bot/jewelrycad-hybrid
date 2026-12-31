@@ -15,7 +15,7 @@ Right and left are the head's own. Frame in mm: X to the beak, Y up, Z to the he
 **Never seen, so guessed:** underside of chin and throat (only its outline and lock tips are known); depth of the ear bowls (.5 mm under the rim's edge);
 how the ears join behind their rims; thickness of the inner lips (.8 mm); wall away from the rim (.55 mm at the front); how far behind the rim the bar sits;
 the swell of the beak's left flank (taken from the right one at low weight); how far the lips run back just beside the beak's tip (the sight lines run almost along them);
-how deep the hollow between the brows lies (.55 mm at its head, 2.2 where it runs out into the beak), how far the plate on the beak stands proud (.3 mm at its sides, nearly nothing on the ridge) and how deep its grooves go (.16 mm), how full the beak's two planes swell (.35 mm). The height of each roll and groove over the mass is set by eye.
+how deep the valley between the brows lies above the fan (its foot, the fan's body, is measured: six pit ends met from two photos). The height of each roll and groove over the mass is set by eye.
 
 **Taken for damage:** torn rim with a slit and an inward fold on the left, bent lower rim corner, cracks (left cheekbone, right rim), hole behind the left ear, chip on the upper lip.
 The left eye is hollow where the right is domed: probably pushed in. Built: slit, bent corner, hollow eye. The inward fold is built softer than it is. Not built: cracks, hole, chip, the torn inner edge of the lower lip (built clean).
@@ -23,12 +23,12 @@ The left eye is hollow where the right is domed: probably pushed in. Built: slit
 ## Measured
 Outline miss of the finished clay, mm (both ways, from `outlines.json`). The clay was fitted to these outlines, so this is a fit, not an independent test.
 
-| view | median | 95 % | worst | judged state (`c03035a`), 95 % | older clay (`eba9245`), 95 % |
+| view | median | 95 % | worst | judged state (`ab440fb`), 95 % | older clay (`eba9245`), 95 % |
 |---|---|---|---|---|---|
-| front | .09 | .23 | .33 | .23 | .18 |
-| right | .07 | .21 | .47 | .26 | .23 |
-| left | .08 | .29 | 1.14 (far end of the gap between the lips) | .31 | .27 |
-| back | .16 | .46 | .77 (chin) | .45 | .43 |
+| front | .09 | .24 | .44 (under the lower lip, picture left) | .23 | .18 |
+| right | .07 | .21 | .46 | .21 | .23 |
+| left | .08 | .29 | 1.14 (far end of the gap between the lips) | .29 | .27 |
+| back | .17 | .46 | .72 (chin) | .46 | .43 |
 
 Where front and back photo disagree about one place (chin, tops of the ears: up to .5 mm), the front is followed: weights 3 front, 2 sides, 1 back. In one same measure that took the front's 95 % from .29 to .21 and the back's from .34 to .44.
 
@@ -50,8 +50,8 @@ Head and bar are two bodies, each closed: 705 and 37 mm3 at the final scale, tog
 (the museum page's weight, if it gives one, would test this).
 
 Eyes: each a thin ring round one plain cup, no button inside (the gold's left cup is dished, its right one a little domed; ours are both dished). How far a ring stands up is read in the left photo for one eye only.
-Between the brows, read across at y 1190 of the front photo: the gold shows one lit and one dark face meeting in one line. Ours falls from 2.54 to 1.31 mm and rises to 2.58; the judged state stopped at 1.53 with a flat floor .3 mm wide.
-The depth itself is a guess: no photo looks into that hollow from the side.
+Brows, valley, fan and beak are now ONE height field x(y, z) seen from the front (`panel.py`): two faces down to one valley line, the fan's body on the line the side photo gives, the higher of the two stands and so makes the break; then nine pits gouged into it.
+No photo looks into the valley from the side; its depth is by eye after the judge's word (half an eye ring deeper).
 
 **The head is now built another way** (`sculpt.py`; the section below tells the older one, kept because its measures still teach). One calm ground, every form
 measured from it once, nothing evened afterwards but an edge radius of .04 mm. Which form is made how: `agent/skills/animal_heads.md`, "A head sculpted after sharp photos".
@@ -89,11 +89,11 @@ Light in the pictures, the same in every view and fixed to the camera (`see.py`)
 ## Known weak places, for the judges
 1. The back outline misses by .46 mm (95 %), as before: front and back photo disagree there (above), and the front is followed.
 2. Ears: the bowls render darker than the photo in the front view (the light, see above).
-3. The shield's far grooves run out sooner toward the ridge than the gold's.
-4. A trace of a fine arc is left on the beak above the lip on the head's left side; the gold has none.
-5. The ledge under the left eye looks harder from the front than the gold does; from the left, where it was traced, it fits.
-6. The brows' two faces end in a soft swell above the shield; the gold breaks there in a line.
-7. Under the chin the tips are set by eye; only their ends are seen in any photo.
+3. The pits of the fan are cleaner and more even than the gold's, and from the left they look shallower.
+4. The beak's flats still wave a little under the fan's rim (.05 to .1 mm).
+5. Between the brows a hair-fine light line runs down the valley, and two very faint ones on the faces.
+6. In the front view the tips under the chin show on the picture's right half only; the gold shows them on both.
+7. Under the chin all is set by eye; only the tips' ends are seen in any photo. Two clefts end there because no photo follows them.
 8. Fine work is not begun: hatching on ears and crest, notches along the ear rims, tool marks.
 
 ## Run
@@ -111,4 +111,4 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
     $P cast.py skin $W 18k 18k out; $P cast.py sign $W 18k 18k out      # locks.finish (5 min, 5.4 GB); sign-off (5 min, 9 GB)
 
 After a change in `ears.py` or `tent.py` delete `$W/parts_*.npz`. Files: `forms.py` every form with its traced lines and heights, `drawn.py` relief between lines, `bodies.py` locks,
-`carve.py` ear bowls, `tent.py` (crest) and `ears.py` the solids, `compose.py` joining and outlines, `ground.py` the ground. `beak.py`, `masses.py`, `lines.py`, `relief.py`: the older way; `sculpt.py` still uses parts of the first three.
+`panel.py` brows, valley, fan and beak, `carve.py` ear bowls, `tent.py` (crest) and `ears.py` the solids, `compose.py` joining and outlines, `ground.py` the ground. `beak.py`, `masses.py`, `lines.py`, `relief.py`: the older way; `sculpt.py` still uses parts of the first three.

@@ -6,7 +6,7 @@ sign: 5 min, 8 GB. The scale of size.py is laid on here, last."""
 import gc, json, os, resource, sys, threading, time
 import numpy as np, trimesh
 from scipy import ndimage as nd
-VALLEY = .07      # mm: knife valleys between locks hold investment and leave saw teeth (66, 13 allowed)
+VALLEY = .1      # mm: knife valleys between locks hold investment and leave saw teeth (66, 13 allowed)
 STEP = .044       # mm: under locks.HAND_OVER_STEP (.045)
 SCALE = .982      # size.py, metal.py
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:] = [os.path.join(HERE, '../../engine')]+[p for p in sys.path if os.path.abspath(p or '.') != HERE]      # this folder has a sculpt.py of its own that would hide the engine's
