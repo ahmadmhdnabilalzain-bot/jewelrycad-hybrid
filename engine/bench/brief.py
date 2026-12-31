@@ -217,8 +217,9 @@ NAMED = {
     'cast_apart_and_locate': lambda r, said: bool(re.search(r'\band\b|two|/', r.metal.lower())
                                                   or re.search(r'hinge|link|swivel|moving|charm', said)),
 }
+ALL_ROUND = r'eternity|all (?:the way )?(?:a)?round'  # what a reading says when stones go round the whole band
 LOOKS = {'figures', 'masters', 'world'}                 # TODO: by file, coarse; a field on the row would say it exactly
-LATER = {'heads', 'openwork', 'chains'}                 # wide maps of one kind: they follow the older rows, never crowd them out
+LATER = {'heads', 'openwork', 'chains', 'pave', 'solitaire', 'bezel', 'signet'}                 # wide maps of one kind: they follow the older rows, never crowd them out
 
 
 def _matched(item: str, reading: Reading, names: set[str], plain: set[str]) -> int:
@@ -245,6 +246,8 @@ def _decided(page: Page, reading: Reading) -> None:
         if 'for' not in row:
             raise ValueError(f'{path}: decision {key} names no `for`, so no brief can tell whether to show it')
         rank = min((_matched(f, reading, names, plain) for f in row['for']), default=UNMATCHED)
+        if key.startswith('eternity_') and not re.search(ALL_ROUND, f'{reading.kind} {said_of}'):
+            continue                                         # a pave band is no eternity ring until the reading says so
         if rank < UNMATCHED and key not in SHEET_ONLY and NAMED.get(key, lambda *_: True)(reading, said_of):
             raised.append((rank, key, path, row))
     # what holds a stone or a wall before what is about looks, then the piece's own elements, then settings.yaml;
