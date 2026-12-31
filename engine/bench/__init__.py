@@ -22,6 +22,7 @@
     hanging     where every free part comes to rest when worn: which way it faces, what it meets, whether a drop swings
     pin_catch   the pin of a brooch: cast pads, bought joint, stem and catch, its swing and hold checked
     versions    the standard and the lightweight version, each signed off and weighed
+    shown_loss  whether a lighter version shows, from the photo's camera or a free side, that metal is gone
     know        one question to all the trade knowledge
     finish      stone colours, plated areas, enamel and stone inlays: how they look and what the factory lays in later
     piece       what build.py gives back
