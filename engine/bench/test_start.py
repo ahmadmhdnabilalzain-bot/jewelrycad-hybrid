@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import inspect
 import json
 import re
 import sys
@@ -33,7 +34,7 @@ def job(folder: Path, order: dict) -> Path:
     d.ellipse((150, 250, 450, 550), fill=(0, 0, 0, 0))
     d.ellipse((240, 130, 360, 250), fill=(210, 170, 80, 255))
     im.save(folder / 'photo.png')
-    (folder / 'order.json').write_text(json.dumps(order))
+    (folder / 'order.json').write_text(json.dumps({'karat': '18k'} | order))
     return folder
 
 
@@ -160,7 +161,7 @@ def shot(folder: Path, order: dict, cam, solids) -> Path:
     """A cut-out photo of `solids` through `cam`."""
     have = np.logical_or.reduce([fit_photo.shadow(cam, m, cam.width) for m in solids])
     Image.fromarray(np.where(have[..., None], np.uint8([210, 170, 80, 255]), np.uint8(0))).save(folder / 'photo.png')
-    (folder / 'order.json').write_text(json.dumps(order))
+    (folder / 'order.json').write_text(json.dumps({'karat': '18k'} | order))
     return folder
 
 
@@ -293,7 +294,7 @@ def test_a_camera_under_the_gate_is_not_built_on():
         d.rectangle((100, 150, 500, 450), fill=(210, 170, 80, 255))         # a square frame: no round band fits it
         d.rectangle((160, 210, 440, 390), fill=(0, 0, 0, 0))
         im.save(folder / 'photo.png')
-        (folder / 'order.json').write_text(json.dumps({'kind': 'ring', 'inner_diameter_mm': 17.0}))
+        (folder / 'order.json').write_text(json.dumps({'kind': 'ring', 'karat': '18k', 'inner_diameter_mm': 17.0}))
         (folder / 'elements.yaml').write_text(yaml.safe_dump({
             'camera': {'ring': {'head_foot': [300, 200], 'head_top': [300, 160]}},
             'elements': [{'name': 'band', 'shape': 'hoop'}]}))
@@ -316,7 +317,7 @@ def test_a_plate_takes_its_openings_from_the_photo_and_openwork_is_as_deep_as_it
         for x, y in ((120, 120), (310, 120), (120, 310), (310, 310)):
             d.rectangle((x, y, x + 169, y + 169), fill=(0, 0, 0, 0))             # four windows, bars of 20 px
         im.save(folder / 'photo.png')
-        (folder / 'order.json').write_text(json.dumps({'kind': 'brooch'}))
+        (folder / 'order.json').write_text(json.dumps({'kind': 'brooch', 'karat': '18k'}))
         outline = [[100, 100], [500, 100], [500, 500], [100, 500]]
         (folder / 'elements.yaml').write_text(yaml.safe_dump({'scale': {'from': [100, 100], 'to': [500, 100], 'mm': 16},
                                                               'elements': [{'name': 'grid', 'shape': 'plate', 'points': outline}]}))
@@ -372,7 +373,7 @@ def test_an_oval_bangle_is_swept_at_the_lean_its_middle_line_shows():
         im = Image.new('RGBA', (900, 500))
         im.paste((210, 170, 80, 255), (0, 0), Image.fromarray((have * 255).astype(np.uint8)))
         im.save(folder / 'photo.png')
-        (folder / 'order.json').write_text(json.dumps({'kind': 'bracelet', 'bangle': True, 'inner_diameter_mm': 58.0}))
+        (folder / 'order.json').write_text(json.dumps({'kind': 'bracelet', 'karat': '18k', 'bangle': True, 'inner_diameter_mm': 58.0}))
         t = np.linspace(0, 2 * np.pi, 24, endpoint=False)
         middle = np.stack([32 * np.cos(t), np.zeros_like(t), (58 * .85 / 2 + 3) * np.sin(t)], 1)
         (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
@@ -422,7 +423,7 @@ def test_an_element_on_the_band_is_seated_where_the_photo_shows_it():
         ImageDraw.Draw(im).polygon([tuple(q) for q in outline], fill=(210, 170, 80, 255))
         folder = Path(tmp)
         im.save(folder / 'photo.png')
-        (folder / 'order.json').write_text(json.dumps({'kind': 'bracelet', 'bangle': True, 'inner_diameter_mm': 58.0}))
+        (folder / 'order.json').write_text(json.dumps({'kind': 'bracelet', 'karat': '18k', 'bangle': True, 'inner_diameter_mm': 58.0}))
         t = np.linspace(0, 2 * np.pi, 24, endpoint=False)
         middle = np.stack([32 * np.cos(t), np.zeros_like(t), (58 * .85 / 2 + 3) * np.sin(t)], 1)
         (folder / 'elements.yaml').write_text(yaml.safe_dump({'elements': [
@@ -503,7 +504,7 @@ def test_read_stones_become_seats_and_the_ones_not_held_are_counted():
     body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
     px = lambda at, d: [*cam.project(np.array([at], float))[0][0].tolist(), d / .025]
     at = [[x, 0.0, 1.25] for x in (-3.0, -1.5, 0.0, 1.5, 3.0)]
-    metal, stones, missed, loose = start.seated(body, cam, [px(q, 1.3) for q in at] + [[20.0, 20.0, 60.0]])    # the last: off it
+    metal, stones, missed, loose = start.seated(body, cam, [px(q, 1.3) for q in at] + [[20.0, 20.0, 60.0]], 18)    # the last: off it
     assert len(stones) == 5 and missed == [[20.0, 20.0]] and loose == [], (len(stones), missed, loose)
     for st, q in zip(stones, at):
         assert np.linalg.norm(np.array(st.position) - q) < .2 and abs(st.size_mm[0] - 1.3) < .05, (st.position, st.size_mm)
@@ -517,7 +518,7 @@ def test_a_cup_rises_under_a_stone_seen_just_past_the_body():
     body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
     px = lambda at: [*cam.project(np.array([at], float))[0][0].tolist(), 1.3 / .025]
     near, far = [0.0, 3.6, 1.25], [4.0, 6.0, 1.25]                                   # 0.6 and 3 mm past the edge
-    metal, stones, missed, loose = start.seated(body, cam, [px(near), px(far)])
+    metal, stones, missed, loose = start.seated(body, cam, [px(near), px(far)], 18)
     assert len(stones) == 1 and len(missed) == 1 and np.allclose(missed[0], px(far)[:2], atol=.1) and loose == [], (len(stones), missed, loose)
     seen = cam.project(np.array([stones[0].position]))[0][0]
     assert np.linalg.norm(seen - px(near)[:2]) < 6, (seen, px(near)[:2])                    # where the photo shows it
@@ -530,7 +531,7 @@ def test_a_stone_too_small_for_a_bead_seat_is_set_at_the_smallest_one_and_held()
     slab = m3d.Manifold.cube((16, 6, 2.5), True)
     body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
     seen = [[*cam.project(np.array([[x, 0.0, 1.25]]))[0][0].tolist(), .5 / .025] for x in (-2.0, 2.0)]
-    metal, stones, missed, loose = start.seated(body, cam, seen)
+    metal, stones, missed, loose = start.seated(body, cam, seen, 18)
     assert [s.size_mm[0] for s in stones] == [start.BEAD_STONE_MIN_MM] * 2 and missed == [] and loose == [], (stones, missed, loose)
 
 
@@ -548,7 +549,7 @@ def test_crowded_stones_move_apart_at_most_a_tenth_each_and_none_is_dropped():
     slab = m3d.Manifold.cube((16, 6, 2.5), True)
     body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
     at = lambda x: [*cam.project(np.array([[x, -3.0, 0.0]]))[0][0].tolist(), 1.0 / .025]     # the face toward the lens
-    _, stones, missed, _ = start.seated(body, cam, [at(-.43), at(.43), at(4.0), at(4.4)])
+    _, stones, missed, _ = start.seated(body, cam, [at(-.43), at(.43), at(4.0), at(4.4)], 18)
     x = [s.position[0] for s in stones]
     assert len(stones) == 4 and missed == []
     assert abs((x[1] - x[0]) - 1.0) < .02, x                                     # .86 apart: each gives way .07
@@ -642,7 +643,7 @@ def test_a_ring_with_a_head_builds_its_stone_and_one_body():
         photo = Image.new('RGBA', im.size, (210, 170, 80, 255))
         photo.putalpha(im)
         photo.save(folder / 'photo.png')
-        (folder / 'order.json').write_text(json.dumps({'kind': 'ring', 'inner_diameter_mm': bore}))
+        (folder / 'order.json').write_text(json.dumps({'kind': 'ring', 'karat': '18k', 'inner_diameter_mm': bore}))
         box = [*(pts.min(0) - 8).tolist(), *(pts.max(0) + 8).tolist()]
         (folder / 'elements.yaml').write_text(yaml.safe_dump({
             'camera': {'ring': {'head_foot': foot.tolist(), 'head_top': top.tolist(), 'ignore': [box], 'thickness_mm': thick}},
@@ -711,7 +712,7 @@ def test_a_stone_above_bead_size_stands_in_the_librarys_claws():
     slab = m3d.Manifold.cube((16, 8, 2.5), True)
     body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
     seen = [[*cam.project(np.array([[x, 0.0, 1.25]]))[0][0].tolist(), 3.0 / .025] for x in (-4.0, 4.0)]
-    metal, stones, missed, loose = start.seated(body, cam, seen)
+    metal, stones, missed, loose = start.seated(body, cam, seen, 18)
     assert len(stones) == 2 and missed == [] and loose == [], (len(stones), missed, loose)
     assert metal.is_watertight and len(metal.split(only_watertight=False)) == 1
     assert metal.bounds[1][2] > 2.0 and metal.volume > body.volume - 6, (metal.bounds, metal.volume)    # claws stand on it
@@ -833,6 +834,21 @@ def test_on_a_tilted_ring_a_head_stands_where_its_outline_was_drawn():
         mid, got = (want.min(0) + want.max(0)) / 2, (px.min(0) + px.max(0)) / 2
         assert np.abs(got - mid).max() < 4, (shape, got, mid)                   # no shift off the drawing
         assert px[:, 1].min() < want[:, 1].min() - edge + 4, (shape, px[:, 1].min())        # and not short of it
+
+
+def test_an_order_says_its_karat_once_at_the_door():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        (folder / 'order.json').write_text(json.dumps({'kind': 'ring'}))
+        try:
+            start.read_order(folder)
+        except ValueError as e:
+            assert 'karat' in str(e)
+        else:
+            raise AssertionError('an order with no karat was built as 18k')
+    assert start.karat_of({'karat': '22k'}) == 22 and start.karat_of({'metal': '21k'}) == 21
+    for name in ('seated', 'headed', 'ring_head'):
+        assert inspect.signature(getattr(start, name)).parameters['karat'].default is inspect.Parameter.empty, name
 
 
 if __name__ == '__main__':

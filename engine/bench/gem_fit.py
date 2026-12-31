@@ -228,7 +228,8 @@ def _recorded(surface: trimesh.Trimesh, metal: m3d.Manifold, stones, record) -> 
             continue
         for far, k in near:
             s = stones[k]
-            if shape == s.shape and .9 < s.dims[1] / cut_w < 1.1:
+            flat = s.shape == 'cabochon'
+            if (kind == 'flat') == flat and shape == (s.extra.get('outline', 'oval') if flat else s.shape) and .9 < s.dims[1] / cut_w < 1.1:
                 shown.setdefault(k, []).append((far, n, axis, middle, cut_l, cut_w, spec, pose))
     for k, found in shown.items():
         s = stones[k]
