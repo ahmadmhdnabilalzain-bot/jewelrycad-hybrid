@@ -84,9 +84,10 @@ def build(photo: Path, light: bool = False) -> Piece:
         f"{s['where']} {s['mm_across']} mm at {hung(s['at_mm']).round(1).tolist()}" for s in sprues)]
     if light:
         holes = [hung(np.add(a, 2. * np.array(d) / np.linalg.norm(d))).round(1).tolist() for a, d in rams.DRAINS]
-        remarks.append(f'wall of the skull: {THINNEST:g} mm at the least, where loop, horns and ears join it, 1.9 mm elsewhere (measured)')
+        remarks.append(f'wall of the skull: {THINNEST:g} mm at the least, at the roots of loop, horns and ears, 1.9 mm elsewhere (measured)')
         remarks.append(f'two drains, at the nape and under the jaw, near {holes}: tapered, {rams.DRAIN} mm at the room and {rams.DRAIN + 4 * rams.WIDER:.1f} mm '
-                       'at the skin, so that a turned plug of the same gold and taper wedges and cannot fall in. Wash the investment out through both. '
+                       'at the skin. The head is one casting and nothing else is cast: the two plugs are turned from rod of the same gold and taper, so they wedge '
+                       'and cannot fall in. Wash the investment out through both. '
                        'Solder the nape plug first, while the jaw hole is open; pickle, rinse and dry the room. Close the jaw plug last, by laser only: '
                        'from then on no torch, the air shut in would burst the wall or blow the seam. File flush, polish')
     remarks.append('no photo shows the back of the ears, the back ribs of the horns or the throat: these are our reading')
