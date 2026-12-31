@@ -35,6 +35,8 @@ SURROUND = math.radians(150)             # widest opening between claws that sti
 HIGH_MM = .05                            # most a gem may sit off the height its seat was cut for; planted: 0.1
 ON_MM = .01                              # a point of the recorded cutter this close to the metal lies on it
 SHOWN = .03                              # of the seat the metal must still show: true ones 0.05 and more, filled 0.01
+GATE_SHOWN = 0.01  # measured on claw heads with no stone: 0.023 (marquise) to 0.059 of the cutter touches metal
+GATE_FILLED = 0.02  # measured on pave heads: beads stand in 0.0032 of the cutter; a filled seat is near 1
 BESIDE_MM = .1                            # most a gem may sit off its seat's axis; planted: 0.3
 FILLED, RESTS = .002, .001                 # share of a cutter full of metal: at its pose at most, pushed in at least
 SEATED_MM = .1
@@ -117,9 +119,10 @@ def _notch(near: np.ndarray, d: float) -> float:
     return float(np.linalg.norm(points[None] - centres[:, None], axis=2).min(1).max())
 
 
-def _rings(metal, stones) -> list[list[tuple[float, np.ndarray, float] | None]]:
-    """Per stone and SEAT_DEPTHS depth: (mm under the girdle's middle, centre, radius) of the circle the seat makes there,
-    or None where the metal does not surround the gem in one circle."""
+def _rings(metal, stones) -> list[list[tuple[float, np.ndarray, float, bool] | None]]:
+    """Per stone and SEAT_DEPTHS depth: (mm under the girdle's middle, centre, radius) of the circle the seat makes there
+    and whether it is one wall (every radius within 2 x SAME_MM), or None where the metal does not surround the gem in
+    one circle."""
     out: list[list] = [[] for _ in stones]
     turn = (np.arange(AZIMUTHS) + .5) * 2 * np.pi / AZIMUTHS
     for depth in SEAT_DEPTHS:
@@ -132,7 +135,7 @@ def _rings(metal, stones) -> list[list[tuple[float, np.ndarray, float] | None]]:
                 centre = np.linalg.lstsq(a, (points ** 2).sum(1), rcond=None)[0][:2]
                 rad = np.linalg.norm(points - centre, axis=1)
                 if np.ptp(rad) < max(2 * SAME_MM, ROUND * s.size_mm[0]):     # a tilted gem cuts its seat oval
-                    ring = (depth * s.size_mm[0], centre, float(rad.mean()))
+                    ring = (depth * s.size_mm[0], centre, float(rad.mean()), bool(np.ptp(rad) <= 2 * SAME_MM))
             out[i].append(ring)
     return out
 
@@ -157,7 +160,9 @@ def _seating(metal, rounds) -> tuple[list[str], set[int]]:
     for members in groups.values():
         off = np.zeros(len(members))
         for j in range(len(SEAT_DEPTHS)):
-            here = [(n, rings[i][j][2]) for n, i in enumerate(members) if rings[i][j]]
+            # radii of one wall only: a ring that mixes the seat with what stands beside it (a hinge root) has a mean
+            # that says which walls it met, not how deep the seat is
+            here = [(n, rings[i][j][2]) for n, i in enumerate(members) if rings[i][j] and rings[i][j][3]]
             if len(here) >= 3:                           # two cannot say which of them is out
                 middle = np.median([r for _, r in here])
                 for n, r in here:
@@ -195,17 +200,30 @@ def _pressed(metal: m3d.Manifold, body: m3d.Manifold, pose: np.ndarray) -> float
     return (body.transform(pose) ^ metal).volume() / body.volume()
 
 
+def _shown(surface, body: m3d.Manifold, W: float, pose) -> tuple[float, float]:
+    """(share, area): of the cutter's surface, its light hole left out, the share that lies on the metal, and its area."""
+    mesh = body.to_mesh()
+    whole = trimesh.Trimesh(np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts), process=False)
+    points, _ = trimesh.sample.sample_surface_even(whole, 3000, seed=0)
+    kept = points[:, 2] > -.25 * W
+    return _on_metal(surface, points[kept] @ pose[:, :3].T + pose[:, 3]), whole.area * kept.mean()
+
+
+def _seat_left(surface, metal: m3d.Manifold, spec, pose) -> bool:
+    """The pictures' reading of a recorded seat no stone was handed over for, on top of _seat_cut: a claw seat touches
+    the metal only along its claws and beads stand over a pave seat, and both are seats. It is gone only where the
+    metal no longer touches the cutter or has filled it."""
+    body = seats.seat_body(spec)
+    return _shown(surface, body, spec[3], pose)[0] >= GATE_SHOWN and _pressed(metal, body, pose) <= GATE_FILLED
+
+
 def _seat_cut(surface, metal: m3d.Manifold, spec, pose) -> bool:
     """Whether this record's seat really is cut in the metal, there and to that height: its surface lies on the metal,
     nothing fills it, and pushed SEATED_MM further in it would meet metal (a record set too high would not)."""
     kind, _, _, W, _ = spec
     low, top = -.25 * W, 0.0 if kind in ('round', 'pave', 'collet') else 20.0        # not the light hole; not the beads
     body = seats.seat_body(spec)
-    mesh = body.to_mesh()
-    whole = trimesh.Trimesh(np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts), process=False)
-    points, _ = trimesh.sample.sample_surface_even(whole, 3000, seed=0)
-    kept = points[:, 2] > low
-    shown = _on_metal(surface, points[kept] @ pose[:, :3].T + pose[:, 3])
+    shown, area = _shown(surface, body, W, pose)
     if shown < SHOWN:
         return False
     part = body ^ m3d.Manifold.cube((100, 100, top - low), True).translate((0, 0, (top + low) / 2))
@@ -214,7 +232,7 @@ def _seat_cut(surface, metal: m3d.Manifold, spec, pose) -> bool:
     if _pressed(metal, part, pose) > FILLED:
         return False
     rests = _pressed(metal, part, deeper)
-    return rests > RESTS or rests * part.volume() > RESTS_THIN * shown * whole.area * kept.mean() * SEATED_MM
+    return rests > RESTS or rests * part.volume() > RESTS_THIN * shown * area * SEATED_MM
 
 
 def seat_middle(spec, pose) -> np.ndarray:
@@ -229,14 +247,15 @@ def _near(stones, spec, pose) -> list[tuple[float, int]]:
     return sorted(q for q in near if q[0] < .5 * spec[3])
 
 
-def bare_seats(surface: trimesh.Trimesh, stones, record) -> list[tuple[tuple, np.ndarray]]:
+def bare_seats(surface: trimesh.Trimesh, stones, record, pictures: bool = False) -> list[tuple[tuple, np.ndarray]]:
     """The records whose seat is really cut in the metal and has no gem. The sign-off and the customer's pictures
-    (seat_stones.fill) both ask here, so they cannot disagree."""
+    (seat_stones.fill) both ask here; the pictures also refuse what _seat_left says is still a seat."""
     bare = [(spec, pose) for spec, pose in record if not _near(stones, spec, pose)]
     if not bare:
         return []
     metal = seats.trimesh_to_manifold(surface)
-    return [(spec, pose) for spec, pose in bare if _seat_cut(surface, metal, spec, pose)]
+    return [(spec, pose) for spec, pose in bare
+            if _seat_cut(surface, metal, spec, pose) or pictures and _seat_left(surface, metal, spec, pose)]
 
 
 def _recorded(surface: trimesh.Trimesh, metal: m3d.Manifold, stones, record) -> tuple[dict, list[str]]:
@@ -341,8 +360,10 @@ def check(metal, stones, as_set=None) -> tuple[list[str], list[str]]:
     still_open = []
     for (name, missing), who in unread.items():
         what = ' and '.join(filter(None, (', '.join(missing[:-1]), missing[-1])))
+        lost = '' if cuts else ("; the mesh carries no seat record (a mesh made anew loses it: trimesh keeps it only in "
+                                "metadata['seats'], so carry that over)")
         still_open.append(f'open: stone{"s" if len(who) > 1 else ""} {", ".join(map(str, who))} ({name}): {what} not read '
-                          'off the seat; a judge settles it from a section picture of 1000 px or more')
+                          f'off the seat; a judge settles it from a section picture of 1000 px or more{lost}')
     return faults, still_open
 
 

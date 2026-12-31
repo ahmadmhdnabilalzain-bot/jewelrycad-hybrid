@@ -31,12 +31,29 @@ No depth-and-area line parts the planted membranes from the designers, so only E
 - A surface sample rarely lands on a hole's axis or a thin fin: re-centre, and sample fins at 0.05.
 - A test hollow must be drained, or `voids` does the refusing. `manifold.ray_cast`: long rays in 0.5 mm steps.
 - Manifold's `batch_hull` differs run to run; Qhull for posts that must come out the same (rg154).
-- `test_known_refused` rg158 and sunflower fetch photos from the training originals.
+- `test_known_refused` rg158 and sunflower fetch photos (training originals; the tip also reads two from a release).
+
+## Not covered (thin walls)
+- Tapered blades 0.015 to 0.12 mm thick whose faces meet at 13 to 25 degrees and are under 1 mm long (over 1 mm
+  and under 0.1 thick, `edge.feather` catches them). Only the sampled reading sees them, and it depends on where the
+  samples fall: an ideal 14 degree wedge was found under 1 seed in 10, a 20.7 degree one under none.
+- Walls found under every seed: two faces within 13 degrees (planted 0.055 membrane and 11.8 degree blade).
+### Those tapers on 28 stored meshes (measured only, nothing refuses them; patches are per face, 0.04 mm2 and up)
+| piece | under 1 mm, not caught | walls refused / feather now | thinnest patch: mm, angle, long, x,y,z |
+|---|---|---|---|
+| rehearsal_r7 | 1 | 0 / pass: WOULD NEWLY FALL | 0.058, 25, 0.29, (-16.17, 3.54, -2.15) |
+| sunflower | 20 (+8 over 1 mm) | 0 / fail | 0.024, 19, 0.57, (7.28, -3.77, 9.57) |
+| rehearsal_r2 | 9 | 0 / fail | 0.030, 18, 0.42, (-2.55, -15.71, -0.01) |
+| rehearsal_r5 | 53 | 46 / pass | 0.039, 18, 0.51, (-30.92, 21.89, 5.98) |
+| rehearsal_r6 | 8 | 21 / pass | 0.033, 21, 0.61, (-1.76, -4.31, 4.65) |
+| met451447 | 8 | 1 / pass | 0.052, 24, 0.69, (5.45, 21.35, 23.13) |
+| rehearsal_r4 | 2 | 3 / pass | 0.103, 24, 0.61, (9.30, -31.56, 8.92) |
+| met446732 | 2 | 29 / fail | 0.038, 18, 0.32, (-22.92, -24.42, -2.46) |
+panther: 2, both 1 mm or longer (feather refuses it). The other 19 meshes have none. Designer files: not measured.
 
 ## Not done
-- `thin_walls` gives two verdicts for `test_seats` centre_stones on two machines (CI on 1e98a482). NEXT.
-- `checklist.expected` takes `castings`, but nothing passes it until `Piece.castings` is in the tip. Until then
-  cast-apart halves without `swivel` (kada, armlet) still warn or fail on drain.
+- One drain rule with the checks session's cases (`claude/night-checks` `bench/test_drain_as_cast.py`). NEXT.
 - Walls at settings (lead's step): warning 0.24 to 0.5 under a seat; judge declared walls by patch, not median;
   lip floor per setting; the table over stored pieces.
 - Lead's piece-3 tool faults, items 2 to 5.
+- `test_nonring_job_earring` peaks near 6.8 GB (with or without this work): run it alone.

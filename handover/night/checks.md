@@ -44,16 +44,16 @@ The jeweller's handover packs hinges and `Piece.parts`. A 0 degree or empty hing
 ## Items 4, 13: done
 `seats.pave_bead`: one floor, 0.50 / 0.55 (21k / 22k), no 22k micro pave, in `pave_field`, `surface_pave`, `cad.heads`; the job,
 escalation and synth pass the order's karat; a refused field is listed as skipped. milgrain 0.35 -> 0.4 (DQ-021). `test_bead_floors`.
-Open: `seats.pave_field` still defaults to 18 (panther, rg154 builds call without karat). `parts.pave_link/drop` ignore karat:
-`test_parts` builds CB17 at 22k with 0.9 pave, which the rule forbids. Rows, stations, `cad.plan` size beads without karat too.
+Since: `karat` has no default in any head, pave or claw function; `order.json` must say it (`bench/start.karat_of`). `tools/test_undefined_names.py`
+and `tools/test_shown_calls.py` (pages' calls and `.py` callers against signatures) keep that true.
 Item 13: a turn failure is placed where the facets turn (`bench.facets`), not at the coarsest chord. `cad/test_detail_place`.
-## Item 2 (stray metal): partly, a note only
-`bench/stray.py` in the sign-off's notes names a low patch (0.04 to 0.12 mm) ringed by inward creases: a wire end grazing a
-face (`test_stray`; 0 places on rg154 here and on its builder's finished build). Not seen: an end standing clear (rg154's leg
-planted 0.39 mm out), a lump beside a plate, folded skin under a rim, a pinched point. No real fault has been caught yet.
 ## Items 18, 19: `pave_field(mill=False)` opens each sunk stone's pocket, no channel (`test_pave_mill`; default unchanged).
 19 not reproduced: `gem_fit._on_metal` now asks only within ON_MM (same answers, 1-4x faster; old worst 0.38 s on rg154).
-## piece-3, 14 and 22: `hollow.drain` reads each casting alone if the closed one fails to pass (kada: warn, then pass).
-## Open: rest of item 2; 19, 20 of item 5; piece-3's others (1, 21, 24, 28, 31, 33; 32 is exit 0 on a refusal)
-## Seen, not mine
-`test_ci_shards` balanced fails on the untouched tip too. Still red with the lead tip 0ad5fbfd merged: `test_locket` (wall.hollow 0.44; with the reds session).
+## Also done
+A delivery folder holding stale casting files is refused (`test_delivery_folder`). N7, r4, r5 declare their hinges. `sign_record sign` exits 1
+on a refusal. Closures: handed to their session as `closure-from-checks.patch`. Drain change and stray-metal note: taken out again.
+## Claws and wax floors: tables only, sent to the lead by message; nothing refuses yet
+Claws are read where the stones are: each small island beside the stone's outline followed upward, its narrowest section under the tip, worn and
+as cast (planted 0.41 / 0.55 read so; rehearsal_r6 unverified: other metal beside its stones is picked up too). glbr0031 at 535b58aa: 0.41 as cast, 0.82 worn, so the judges were right and the sheet's 0.5 was not checked.
+## rg173 0.17 mm "inside a stone": mended. The metal is real (0.15 wall between seats); the printed place was the middle of a ring-shaped patch
+## Open: 20 of item 5 (nicks); piece-3's others (1, 21, 24, 28, 31, 33); `bench/machines.py` names places by the same average
