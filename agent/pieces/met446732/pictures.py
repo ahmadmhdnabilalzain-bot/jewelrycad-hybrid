@@ -43,7 +43,7 @@ def whole(mask: np.ndarray) -> np.ndarray:
 def main(view_1: str, view_2: str, stl: str, out: str) -> None:
     out = Path(out)
     metal = trimesh.load(stl, force='mesh')
-    clasp, hinge = kada.clasp_pin(), kada.hinge_joint().body('pin').solid
+    clasp, hinge = kada.clasp_pin() + kada.clasp_ball(), kada.hinge_joint().body('pin').solid
     x, y = kada.on_plane(kada.CLASP_AT)
     other_way = clasp.translate((-x, -y, -kada.CLASP_LOW)).rotate((180, 0, 0)).translate((x, y, kada.CLASP_LOW))       # it goes in from either side: the museum's
     pins, pins_2 = (repair.from_manifold(hinge + m) for m in (clasp, other_way))            # view 2 shows its ball below, view 1 its button

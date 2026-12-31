@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import joints as J
 import face
 import repair
-from bench import checklist, clay, even_skin, look, versions
+from bench import checklist, clay, even_skin, look, rods, versions
 from bench.camera import Camera, facing
 from bench.live import Part
 from bench.piece import Piece, own_photo
@@ -105,7 +105,7 @@ JAW = [(120, 1040), (290, 825), (390, 772), (500, 740), (650, 692), (740, 668), 
        (960, 500), (978, 430), (990, 330), (995, 232)]
 AXIS = [(160, 660), (300, 550), (500, 440), (700, 400), (860, 395), (958, 392)]       # the head's own middle line
 # half width across the wrist, mm, at these shares of the axis
-WIDE = [(0, 4.45), (.12, 4.75), (.35, 5.85), (.6, 5.85), (.75, 5.2), (.88, 4.5), (.95, 3.95), (1, 3.2)]    # 1.55 tubes deep in view 2
+WIDE = [(0, 4.55), (.12, 5.0), (.35, 6.45), (.6, 6.45), (.75, 5.75), (.88, 4.95), (.95, 4.3), (1, 3.5)]    # by view 2's outline
 RIGHT_LARGER = (1.09, 1.03)            # the right head against the left one in view 1, along its axis and across it
 SQUARE = 2.25                          # superellipse exponent of the head's section
 
@@ -184,23 +184,21 @@ def mirrored(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
 STEP = 0.06                            # mm, the clay's grid
 HAMMER = .008                          # mm
 
-# the museum's view 2, the heads from the front: fitted to the outline of the whole bracelet and the clasp's tube. The camera
+# the museum's view 2, the heads from the front: fitted to the outline of the whole bracelet, the clasp and seven
+# places of either head. The camera
 # looks at the place `AT_2` of the piece, so that its middle is the photo's middle
 AT_2 = np.array([-4.898, -2.933, -6.414])
 
 
 def view_2() -> Camera:
-    rot = np.array([[.99499, .09988, -.00537], [.03024, -.35161, -.93566], [-.09534, .9308, -.35287]])
-    return Camera(rot, 100.488, 2802.12, 1632.0, 1224.0, 3264, 2448)
+    rot = np.array([[0.99701, 0.07583, 0.01527], [0.04291, -0.37806, -0.92479], [-0.06435, 0.92267, -0.38019]])
+    return Camera(rot, 140.00, 4018.5, 1623.1, 1240.7, 3264, 2448)
 
 
 
 FACE = 430, 680                        # places along the head and round it: .05 mm
 
 
-# mm the face lies further forward than its first drawing, on the left and on the right head: measured in view 2 from the line where
-# the mouths meet to the nostril's curl and the small eye. The collars stay, view 1 has their places; the smooth lip gets shorter
-FORWARD = {-1: 1.0, 1: 1.2}
 LONGER = .6                            # mm the clay runs on past view 1's outline, so that the mouths meet at the cut between them
 
 
@@ -210,7 +208,7 @@ def head_clay(step: float = STEP, side: int = -1) -> clay.Clay:
     mesh = rough_head(n, m)
     long = _length(head_axis(400)[0])[-1]
     v = mesh.vertices.copy()
-    v[:n * m] = face.modelled(v[:n * m].reshape(n, m, 3), long, FORWARD[side]).reshape(-1, 3)
+    v[:n * m] = face.modelled(v[:n * m].reshape(n, m, 3), long, side).reshape(-1, 3)
     mesh = trimesh.Trimesh(v, mesh.faces, process=False)
     form = clay.model(clay.Sketch(mesh), clay.Pose(1.0, np.eye(3), np.zeros(3), np.zeros(0)), step, mesh.bounds + .8 * np.array([[-1], [1]]))
     return hammered(form)
@@ -368,7 +366,7 @@ PLATE_AT = (1883, 1482)                 # middle of the whole roundel at the low
 PLATE_HALF, PLATE_WIDE = 5.35, 1.24     # mm half length along the hoop; half width in radians round the tube
 PLATE_HIGH = .18                       # mm over the hoop
 APART = 1.25                           # mm, how far the split roundel's halves stand off the split
-ARC = 6                                # facets in a quarter of an opening's lobe
+ARC = 8                                # facets in a quarter of an opening's lobe
 STEPS_ROUND = 96                       # flat for 2 microns, like the .7 mm along the hoop
 
 
@@ -414,12 +412,13 @@ def on_hoop(area, r0: float, r1: float, edge: float = .35) -> m3d.Manifold:
     return solid if solid.volume() > 0 else flat.mirror([0, 0, 1]).translate([0, 0, r1 - r0]).warp_batch(lay)
 
 
-# the opening as view 1 shows it from rib to rib, unrolled from the tube: a four-pointed lozenge whose sides swell in two scallops; one
-# quarter, mm. Its dark alone is a third smaller, for the lit wall inside belongs to the opening (that was the narrow form before)
-CUSP = [(1.30, 0), (1.29, .12), (1.23, .22), (1.12, .29), (.98, .32), (.86, .345), (.76, .41), (.64, .475), (.50, .505), (.36, .525),
-        (.25, .56), (.16, .61), (.07, .69), (0, .75)]
-SLIM = .02                             # mm the outline stands back from CUSP on every side: the slanted ribs keep BAR
-SIDE = .065                            # mm, one side of an opening's outline
+# the opening as view 1 shows it: a slender cross, narrow arms with a soft lobe at the end and one small point on either side; the ribs
+# swell into it in round scallops. One quarter, mm: the mean outline of the 32 openings that lie clean in the photo, .04 larger all
+# round for the rim's lit edge
+CUSP = [(1.30, 0), (1.29, .13), (1.23, .235), (1.12, .29), (1.00, .295), (.88, .275), (.76, .262), (.64, .275), (.52, .315), (.40, .375), (.29, .445),
+        (.19, .53), (.10, .605), (.04, .65), (0, .67)]
+SLIM = -.01                            # mm the outline stands back from CUSP on every side (negative: outside it), by the table of openings
+SIDE = .045                            # mm, one side of an opening's outline
 
 
 def opening(rng: np.random.Generator) -> Polygon:
@@ -629,13 +628,18 @@ AXIS_DEEP = .80                        # mm the pin lies under the hoop's skin: 
 FLARE = .22                            # mm of the seats' edge broken at the skin
 SEAT, SEAT_WALL = .25, .65             # mm between a knuckle and the other half's seat; solid gold behind the seat
 CLASP_AT = (918 * 1.1332, 432 * 1.1332)        # the clasp's tube in view 1, px
-CLASP_R, CLASP_HALF = 1.9, 5.2        # mm, the tube's radius and half length
-CLASP_HOLE, CLASP_PIN = .65, .54       # mm, radii
+CLASP_R, CLASP_HALF = 1.95, 5.2       # mm, the tube's radius and half length
+CLASP_HOLE, CLASP_PIN = .68, .60       # mm, radii
+POST, PITCH_POST, THREAD = 1.0, .25, .10    # mm: M1 coarse, right-handed, and the depth of it that is drawn; .03 of play all round
+POST_LONG, SLOT = 2.05, (.2, 1.2)      # mm of thread in the ball; the saw cut in its end, sprung open, that keeps the ball from working loose
 CLASP_LOW = .5                         # mm the tube's middle lies off the hoop's, to view 1's side: in view 2, from the other side, its
                                        # mouth ends level with the heads at z = -4.7, and the pin's ball shows under them at 6.9
 REMARKS = ('FOR THE CUSTOMER: the heads will turn under a loose wrist; order the inside size close.',        # printed on the spec sheet
-           'Cast the two halves apart; rivet the hinge pin, then put the clasp pin in and screw its ball on.')
-BUTTON = (1.4, 2.5)                   # radius and depth of the recess that the pin's button lies in
+           'FOR THE CUSTOMER: to open, unscrew the ball under the clasp (right-handed), draw the pin out upwards, swing the long half away.',
+           'FOR THE GOLDSMITH: cast the two halves, the clasp pin and its ball, four files. Hinge pin: 18k drawn wire, riveted at both ends, not cast.',
+           'Clasp pin: turn its end to 1.0 mm, cut M1 right-handed, 2 mm long; saw the end 0.2 mm wide, 1.2 deep, and spring it open so that the ball turns '
+           'stiffly. Ball: drill 0.75, tap M1, 2.2 deep.')
+BUTTON = (1.46, 2.5)                  # radius and depth of the recess that the pin's button lies in
 STRAP = 2.9                            # mm, half width of the straps that root the knuckles: the muzzles cover them
 APART_CLASP = .35                      # mm between the knuckles, and between a knuckle and the other head
 
@@ -784,14 +788,39 @@ def mouth(side: int) -> m3d.Manifold:
 
 
 def clasp_pin() -> m3d.Manifold:
-    """The pin of view 1 (a button in the tube's mouth) and view 2 (a ball under it); the ball screws on at the bench. Both
-    mouths of the tube are alike, so the pin goes in from either side: view 1 shows it one way, view 2 the other."""
+    """The pin of view 1 (a button in the tube's mouth): its button lies on the mouth's floor, its shoulder ends level with the ball's
+    top, and the threaded end holds the ball. It is drawn out upwards once the ball is off. Both mouths of the tube are alike, so the
+    pin goes in from either side: view 1 shows it one way, view 2 the other."""
     x, y = on_plane(CLASP_AT)
     z = CLASP_HALF - BUTTON[1]
-    top = z + .05 + BUTTON[1] - .95                                                # a stem in a deep recess: its ring reads dark
+    top = z + .05 + BUTTON[1] - .82
     button = upright(.88, z + .05, top) + (m3d.Manifold.sphere(.88, 96).scale([1, 1, .7]).translate([x, y, top + CLASP_LOW]) ^ upright(2, top, 9))
-    ball = m3d.Manifold.sphere(1.6, 96).scale([1.31, 1.31, 1]).translate([x, y, -CLASP_HALF - .98 + CLASP_LOW])
-    return upright(CLASP_PIN, -CLASP_HALF - 1, z + .2) + button + (ball ^ upright(3, -20, -CLASP_HALF - .1))
+    slot = m3d.Manifold.cube([3, SLOT[0], 2 * SLOT[1]], True).translate([x, y, SHOULDER - POST_LONG + CLASP_LOW])
+    return upright(CLASP_PIN, SHOULDER, z + .2) + button + (post() - slot)
+
+
+SHOULDER = -CLASP_HALF - .1            # mm from the tube's middle: where the pin's shaft ends and the ball begins
+
+
+def cast_pin() -> m3d.Manifold:
+    """The clasp pin as it is cast: its shaft runs on at full width where the thread is cut later."""
+    whole = clasp_pin() ^ upright(3, SHOULDER + .01, 9)
+    return whole + upright(CLASP_PIN, SHOULDER - POST_LONG, SHOULDER + 1)
+
+
+def post(play: float = 0.0) -> m3d.Manifold:
+    """The pin's threaded end; with `play` the room for it in the ball, the thread cut wider all round."""
+    x, y = on_plane(CLASP_AT)
+    screw = rods.threaded_post(POST + 2 * play, SHOULDER + .3, SHOULDER - POST_LONG - 3 * play, PITCH_POST, THREAD, plain=.5)
+    return repair.to_manifold(screw).translate([x, y, CLASP_LOW])
+
+
+def clasp_ball(tapped: bool = True) -> m3d.Manifold:
+    """The ball of view 2 under the clasp, screwed on the pin. Not `tapped`: as it is cast, with a centre mark for the drill."""
+    x, y = on_plane(CLASP_AT)
+    ball = m3d.Manifold.sphere(1.6, 96).scale([1.31, 1.31, 1]).translate([x, y, -CLASP_HALF - .98 + CLASP_LOW]) ^ upright(3, -20, SHOULDER - .02)
+    mark = m3d.Manifold.cylinder(.35, .05, .4, 48).translate([x, y, SHOULDER - .36 + CLASP_LOW])
+    return ball - (post(.03) if tapped else mark)
 
 
 @lru_cache(maxsize=1)
@@ -825,18 +854,18 @@ WRIST_WIDE = 55.2                      # mm, the widest way across the opening i
 INSIDE_MM = 158.9                      # mm round the opening in view 1: an ellipse fitted to its outline, contact shadow left out
 OPENS, OPENS_WAY = 90.0, -1             # degrees the long half turns about the hinge's pin, and which way about +Z
 MOUTH = 55.2                           # mm between the heads when it is open: as wide as the wrist opening itself
-SHORT, LONG = 'short half with the left head', 'long half with the right head'
+SHORT, LONG, BALL = 'short half with the left head', 'long half with the right head', 'ball of the clasp pin'
 
 
 def assembly(walls: Walls = STANDARD) -> model.Piece:
     """The two castings and their two pins, and what holds what."""
     short, long = bodies(walls)
-    pins = [('hinge pin', hinge_pin()), ('clasp pin', clasp_pin())]
+    pins = [('hinge pin', hinge_pin()), ('clasp pin', clasp_pin()), (BALL, clasp_ball())]
     about = (0.0, 0.0, OPENS_WAY), 0.0, OPENS, tuple(hinge_frame()[:, 3])
-    opening = model.Hinge(J.Motion('rotate', *about), (LONG, 'hinge pin'), removed=('clasp pin',),
+    opening = model.Hinge(J.Motion('rotate', *about), (LONG, 'hinge pin'), removed=('clasp pin', BALL),
                           mouth_at=(*on_plane(CLASP_AT), CLASP_LOW), mouth_mm=MOUTH)
     return model.Piece('bangle_hinged', [(SHORT, short), (LONG, long)], inside_width(short + long), WRIST_WIDE, hardware=pins,
-                       links=[(LONG, 'hinge pin'), (LONG, SHORT), (LONG, 'clasp pin')], hinges=[opening])
+                       links=[(LONG, 'hinge pin'), (LONG, SHORT), (BALL, 'clasp pin'), (BALL, SHORT), (BALL, LONG)], hinges=[opening])
 
 
 def inside_width(metal: m3d.Manifold) -> float:
@@ -868,7 +897,7 @@ def clasp_part() -> m3d.Manifold:
 
 
 def pins_part() -> m3d.Manifold:
-    return hinge_pin() + clasp_pin()
+    return hinge_pin() + clasp_pin() + clasp_ball()
 
 
 def parts(photo) -> list[Part]:
@@ -887,9 +916,11 @@ def build(photo: Path, light: bool = False) -> Piece:
     held = assembly(LIGHT if light else STANDARD)
     metal = trimesh.util.concatenate([repair.from_manifold(m.simplify(CRUMB)) for _, m in held.parts])
     pins = tuple((name, repair.from_manifold(m)) for name, m in held.hardware)
+    castings = [*((name, m.simplify(CRUMB)) for name, m in held.parts), ('clasp pin', cast_pin()), (BALL, clasp_ball(tapped=False))]
     order = checklist.Order('bracelet', '18k', 'yellow', bodies=2, design='met446732', bangle=True, length_mm=INSIDE_MM,
                             hollow='heads and hoop, thinnest at the bars of the net', wall_mm=THINNEST)
-    return Piece(metal, [], order, view_1(), [], pins, held, remarks=REMARKS)
+    return Piece(metal, [], order, view_1(), [], pins, held, remarks=REMARKS,
+                 castings=tuple((name, repair.from_manifold(m)) for name, m in castings))
 
 
 def main(photo: str, out: str) -> int:

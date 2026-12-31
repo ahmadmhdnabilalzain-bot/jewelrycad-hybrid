@@ -33,6 +33,23 @@ def head_of(half: m3d.Manifold) -> m3d.Manifold:
     return half ^ m3d.Manifold.cube((80, 60, 40)).translate((-40, 18, -20))
 
 
+def unscrewed(ball: m3d.Manifold, turns: float) -> m3d.Manifold:
+    """The ball turned off its right-handed thread, down by one pitch a turn."""
+    x, y = kada.on_plane(kada.CLASP_AT)
+    return ball.translate((-x, -y, 0)).rotate((0, 0, -360 * turns)).translate((x, y, -kada.PITCH_POST * turns))
+
+
+def drawn(halves: m3d.Manifold) -> dict:
+    """The clasp opened as the wearer does it; what meets on the way, mm3 at the worst place."""
+    pin, ball = kada.clasp_pin(), kada.clasp_ball()
+    near = halves ^ m3d.Manifold.cube((12, 12, 40), True).translate((*kada.on_plane(kada.CLASP_AT), 0))
+    off = [(unscrewed(ball, t / 8) ^ (pin + near)).volume() for t in range(0, 75)]
+    pulled = [(pin.translate((0, 0, .1 * k)) ^ near).volume() for k in range(0, 160)]
+    held = [(ball.translate(tuple(.2 * np.array(d))) ^ pin).volume() for d in ((0, 0, -1), (0, 0, 1))]
+    return {'ball unscrewed, meets mm3': round(max(off), 5), 'pin drawn out 16 mm, meets mm3': round(max(pulled), 5),
+            'ball pulled straight, the thread stops it': [v > TOUCH for v in held]}
+
+
 def report(short: m3d.Manifold, long: m3d.Manifold) -> dict:
     way = 1 if (turned(long, 1) ^ short).volume() <= (turned(long, -1) ^ short).volume() else -1
     free = 0
@@ -43,14 +60,15 @@ def report(short: m3d.Manifold, long: m3d.Manifold) -> dict:
         free = a
     ends = [np.asarray(m.to_mesh().vert_properties)[:, :3] for m in (head_of(short), turned(head_of(long), way * free))]
     mouth = float(cKDTree(ends[0]).query(ends[1][::5])[0].min())                    # the way in for the wrist, from point to point
-    pin = kada.clasp_pin()
+    pin, ball = kada.clasp_pin(), kada.clasp_ball()
     stopped = {}
     for name, step in {'apart': (1, 0, 0), 'up': (0, 1, 0), 'down': (0, -1, 0)}.items():
         moved = pin.translate(tuple(.4 * np.array(step)))                       # the pin taken along by the long half
         stopped[name] = (moved ^ short).volume() > TOUCH
     return {'opens to degrees': free, 'mouth mm': round(mouth, 1),
             'closed, halves run into each other mm3': round((short ^ long).volume(), 4),
-            'clasp pin runs into the halves mm3': round((pin ^ (short + long)).volume(), 4), 'clasp pin holds against': stopped}
+            'clasp pin runs into the halves mm3': round((pin ^ (short + long)).volume(), 4), 'clasp pin holds against': stopped, **drawn(short + long),
+            'ball and pin run into each other mm3': round((pin ^ ball).volume(), 5)}
 
 
 if __name__ == '__main__':
