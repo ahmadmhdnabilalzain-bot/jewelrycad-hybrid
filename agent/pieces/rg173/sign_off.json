@@ -633,7 +633,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "87d8d56c3205",
+ "rules": "3a41d0a5876b",
  "weight": {
   "cast_g": 1.286,
   "stones_g": 0.016,
@@ -1285,7 +1285,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "87d8d56c3205",
+  "rules": "3a41d0a5876b",
   "weight": {
    "cast_g": 1.226,
    "stones_g": 0.016,
@@ -1365,8 +1365,8 @@
  "stamp": {
   "round": 26,
   "first_signed": "2026-12-30T18:40:19+00:00",
-  "signed": "2026-12-31T17:02:50+00:00",
-  "minutes": 1342.5,
-  "sign_minutes": 5.1
+  "signed": "2026-12-31T17:15:32+00:00",
+  "minutes": 1355.2,
+  "sign_minutes": 6.0
  }
 }
