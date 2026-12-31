@@ -211,22 +211,40 @@ def _seat_cut(surface, metal: m3d.Manifold, spec, pose) -> bool:
     return _pressed(metal, part, pose) <= FILLED and _pressed(metal, part, deeper) > RESTS
 
 
+def seat_middle(spec, pose) -> np.ndarray:
+    """Where the middle of the girdle of the gem that this record's seat was cut for stands."""
+    return pose[:, :3] @ (0, 0, seats.seat_level(spec)) + pose[:, 3]
+
+
+def _near(stones, spec, pose) -> list[tuple[float, int]]:
+    """(distance, index) of the gems handed over for this record's seat, nearest first."""
+    middle = seat_middle(spec, pose)
+    near = [(float(np.linalg.norm(np.asarray(s.position, float) - middle)), k) for k, s in enumerate(stones)]
+    return sorted(q for q in near if q[0] < .5 * spec[3])
+
+
+def bare_seats(surface: trimesh.Trimesh, stones, record) -> list[tuple[tuple, np.ndarray]]:
+    """The records whose seat is really cut in the metal and has no gem. The sign-off and the customer's pictures
+    (seat_stones.fill) both ask here, so they cannot disagree."""
+    bare = [(spec, pose) for spec, pose in record if not _near(stones, spec, pose)]
+    if not bare:
+        return []
+    metal = seats.trimesh_to_manifold(surface)
+    return [(spec, pose) for spec, pose in bare if _seat_cut(surface, metal, spec, pose)]
+
+
 def _recorded(surface: trimesh.Trimesh, metal: m3d.Manifold, stones, record) -> tuple[dict, list[str]]:
     """(stone index -> faults against the seat cut for it) for each gem whose seat record the metal bears out, and a
     fault for every seat borne out that no stone was handed over for. The rest is left to the readings off the metal."""
-    out, spare, shown = {}, [], {}
+    out, shown = {}, {}
+    spare = [f'a seat for a {spec[1]} {spec[3]:g} mm stone is cut at '
+             f'{"(" + ", ".join(f"{v:.2f}" for v in seat_middle(spec, pose)) + ")"} and no stone is handed over for it'
+             for spec, pose in bare_seats(surface, stones, record)]
     for n, (spec, pose) in enumerate(record):
         kind, shape, cut_l, cut_w, _ = spec
         axis = pose[:, 2] / np.linalg.norm(pose[:, 2])
-        middle = pose[:, :3] @ (0, 0, seats.seat_level(spec)) + pose[:, 3]
-        near = [(float(np.linalg.norm(np.asarray(s.position, float) - middle)), k) for k, s in enumerate(stones)]
-        near = sorted(q for q in near if q[0] < .5 * cut_w)
-        if not near:
-            if _seat_cut(surface, metal, spec, pose):
-                spare.append(f'a seat for a {shape} {cut_w:g} mm stone is cut at '
-                             f'{"(" + ", ".join(f"{v:.2f}" for v in middle) + ")"} and no stone is handed over for it')
-            continue
-        for far, k in near:
+        middle = seat_middle(spec, pose)
+        for far, k in _near(stones, spec, pose):
             s = stones[k]
             if shape == s.shape and .9 < s.dims[1] / cut_w < 1.1:
                 shown.setdefault(k, []).append((far, n, axis, middle, cut_l, cut_w, spec, pose))

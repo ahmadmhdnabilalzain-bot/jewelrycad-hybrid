@@ -7,7 +7,7 @@ The plate, the melee seats and the shared beads are `cad.heads.halo_head`.
 from __future__ import annotations
 
 import manifold3d as m3d
-import repair
+import seats
 import trimesh
 from cad import heads
 
@@ -31,4 +31,4 @@ def scalloped(shape: str, L: float, W: float, melee: float = 1.2) -> tuple[trime
     lobes = [lobe.translate((*stone.position[:2], low)) for stone in part.stones]
     metal = m3d.Manifold.batch_boolean([part.shape, *lobes], m3d.OpType.Add)
     metal = metal - m3d.Manifold.batch_boolean(part.cutters, m3d.OpType.Add)
-    return wires.one_body(repair.from_manifold(metal)), part.stones
+    return wires.one_body(seats.manifold_to_trimesh(metal)), part.stones

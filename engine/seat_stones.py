@@ -1179,6 +1179,46 @@ BEAD_REACH = 0.3  # mm past a stone's width: the bead between a stone's girdle a
 FILL_REACH_MM = 0.3  # ENGINEERING: a detected seat this close to a fill's skin, or inside it, is that fill's cell
 
 
+# The seats the build cut are written on its metal (seats.read_seats). Where that record is there it is asked first: it
+# does not depend on reading the picture's geometry, so no seat of it can be taken for a bead gap, a neighbour's seat or
+# a window. The reading of the mesh stays for seats nobody recorded (designer files, uploads).
+BACK_COS_HOLE = -0.9  # a read "seat" faces the opposite way to the stone whose light hole it may be the far end of
+
+
+def _declared(mesh: trimesh.Trimesh, stones: list[Stone]) -> tuple[list[Seat], list[Stone]]:
+    """(recorded seats cut in the metal with no stone, the stones that sit in a recorded seat)."""
+    record = mesh.metadata.get("seats") or ()
+    if not record:
+        return [], []
+    from bench import gem_fit  # imports much of the engine; a mesh without a record needs none of it
+
+    bare: list[Seat] = []
+    for spec, pose in gem_fit.bare_seats(mesh, stones, record):
+        _, _, L, W, _ = spec
+        at = gem_fit.seat_middle(spec, pose)
+        if all(np.linalg.norm(at - s.position) >= 0.5 * W for s in bare):  # one seat may be recorded more than once
+            bare.append(Seat("cut", at, pose[:, 2], W, L if L > W else None, pose[:, 0], info={"source": "record"}))
+    middles = [(gem_fit.seat_middle(spec, pose), spec[3]) for spec, pose in record]
+    seated = [s for s in stones if any(np.linalg.norm(at - s.position) < 0.5 * w for at, w in middles)]
+    return bare, seated
+
+
+def _far_end(seat: Seat, seated: list[Stone], mesh: trimesh.Trimesh) -> bool:
+    """True for the open far end of the light hole under a stone that sits in its recorded seat: seen from behind a
+    hollow piece it reads as a seat (a dome paved by bench.pave: 14 of them behind 19 stones). It faces the other way,
+    is narrower than the stone, and the stone's axis reaches it through no metal."""
+    for s in seated:
+        axis = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
+        q = seat.position - np.asarray(s.position, float)
+        deep = -float(q @ axis)
+        wide = min(s.dims)
+        if float(seat.normal @ axis) / np.linalg.norm(seat.normal) < BACK_COS_HOLE and deep > 0 and seat.d < wide \
+                and np.linalg.norm(q + deep * axis) < 0.5 * wide \
+                and rays.first_hit(mesh, np.asarray(s.position, float)[None], -axis[None])[0][0] > deep:
+            return True
+    return False
+
+
 def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str = "diamond",
          detect: bool = True, seats: list[Seat] | None = None, invent: bool = True, fills=()) -> tuple[list[Stone], dict]:
     """The stones to render: the given placements, or (none given) one detected stone per seat. The report counts
@@ -1206,9 +1246,14 @@ def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str
         # two edge beads each side): a missing pavé stone leaves its cut seat, which reads as `cut`, not `claw`
         openings += [i for i in empty if i not in openings and seats[i].kind == "claw" and bead_gap(seats[i], stones)]
         empty = [i for i in empty if i not in openings]
-    rep = {"source": source, "seats_found": len(seats), "stones_placed": len(stones),
-           "seats_covered": len(covered), "empty_seats": len(empty), "openings": len(openings),
-           "empty": [seats[i].to_json() for i in empty][:50],
+    bare, seated = _declared(mesh, stones)
+    unread = [s for s in bare if all(np.linalg.norm(s.position - seats[i].position) >= 0.5 * max(s.d, seats[i].d)
+                                     for i in empty)]
+    empty = [i for i in empty if not _far_end(seats[i], seated, mesh)]
+    missing = [seats[i] for i in empty] + unread
+    rep = {"source": source, "seats_found": len(seats) + len(unread), "stones_placed": len(stones),
+           "seats_covered": len(covered), "empty_seats": len(missing), "openings": len(openings),
+           "empty": [s.to_json() for s in missing][:50],
            "kinds": {k: sum(s.kind == k for s in seats) for k in ("cut", "claw")},
            "sizes_mm": sorted({round(s.d, 2) for s in seats})[:40]}
     return stones, rep
