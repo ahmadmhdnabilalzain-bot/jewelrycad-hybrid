@@ -98,15 +98,16 @@ def solid(rods, fillet: float = 0.12, step: float = 0.05, base=None) -> trimesh.
 def threaded_post(diameter: float, start: float, end: float, pitch: float = 0.25, depth: float = 0.06,
                   plain: float = 1.0) -> trimesh.Trimesh:
     """A bought screw post along Z from `start` to `end`, for the 3DM and the pictures (never cast). `plain`: the smooth
-    length at `start` that sits in the casting. Pitch and depth: M1 coarse thread (ISO 261: 0.25 mm); measure on the photo."""
-    length = abs(end - start)
+    length at `start` that sits in the casting. Pitch and depth: M1 coarse thread (ISO 261: 0.25 mm); measure on the photo.
+    The thread is right-handed whichever way the post points: a bought screw back goes onto no other."""
+    length, way = abs(end - start), np.sign(end - start)
     turns, around = np.arange(0, length + 1e-9, pitch / 8), 48
     phi = np.linspace(0, 2 * np.pi, around, endpoint=False)
     along, turn = np.meshgrid(turns, phi, indexing='ij')
-    saw = np.abs((along / pitch - turn / (2 * np.pi)) % 1 - .5) * 2                      # 0 in the root, 1 on the crest
+    saw = np.abs((along / pitch - way * turn / (2 * np.pi)) % 1 - .5) * 2                # 0 in the root, 1 on the crest
     fade = np.clip((along - plain) / pitch, 0, 1) * np.clip((length - along) / pitch, 0, 1)
     r = diameter / 2 - depth * (1 - saw) * fade - .15 * diameter * np.clip(1 - (length - along) / (.2 * diameter), 0, 1)
-    z = start + np.sign(end - start) * along
+    z = start + way * along
     pts = np.stack([r * np.cos(turn), r * np.sin(turn), z], -1).reshape(-1, 3)
     a = (np.arange(len(turns) - 1)[:, None] * around + np.arange(around)).ravel()
     b = (np.arange(len(turns) - 1)[:, None] * around + (np.arange(around) + 1) % around).ravel()

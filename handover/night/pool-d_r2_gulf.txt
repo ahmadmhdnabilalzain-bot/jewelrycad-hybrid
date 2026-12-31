@@ -1,0 +1,22 @@
+# Gulf, round 2 (20 other questions). Self-judged by the writer of the rows: read as an upper bound.
+# question | verdict (fit/weak/missing) | row or page section
+24k order | missing | added gulf_24k
+rhodium on 22k | fit | gulf_gold_colour
+pearls and turquoise: when set | fit | gulf_work.md 5
+bells that ring | fit | gulf_drops_and_fringe
+belt for the bride | missing | added gulf_belt
+nose ring | missing | added gulf_nose_and_foot
+anklet | missing | map now names anklet_first, anklet_build
+wide ring sizing | missing | added gulf_ring
+surface finish | missing | added gulf_finish
+clasp on a heavy necklace | missing | map now names clasp_choice, clasp_stays_back
+lengthen or shorten a choker | fit | choker_by_neck
+hand piece measures | fit | gulf_hand_ornament
+head piece weight | fit | gulf_head_piece
+granulation in casting | fit | gulf_hollow_bead
+necklace of many coins | fit | gulf_coins
+copy a shop's set from a photo | fit | gulf_work.md head: no maker's design
+child's gift karat | fit | gulf_child_gold
+which pieces as wedding gold | fit | gulf_set_pieces
+how grams are quoted | fit | gulf_set_weight
+filigree on a Gulf piece | weak | tr_telkari_make (Turkish page)
