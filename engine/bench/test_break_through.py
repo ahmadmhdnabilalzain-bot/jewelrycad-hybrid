@@ -73,6 +73,20 @@ def test_a_window_half_shut_or_missing_is_named_with_its_place():
     assert len(gone) == 1 and '(360, 280) px' in gone[0] and 'the build does not' in gone[0], gone
 
 
+def test_a_band_of_the_grounds_colour_on_an_opaque_stone_is_a_note_and_nothing_else_is():
+    """met238030: the pale band of an agate has the grey of the museum's paper, and was read as an opening."""
+    def agate(wide, material='banded_agate'):
+        return piece(stones=[Stone('cabochon', (wide, wide), (3.0, 1.0, 1.0), (0, 0, 1), 'bezel', (1, 0, 0), material=material)])
+    band = photo((3, 1, 3))
+    found = break_through.check(agate(5), band)
+    assert found['problems'] == [] and '(360, 280) px' in looks(found)[0] and 'opaque stone' in looks(found)[0], found
+    for wrong in (agate(2.8), agate(5, 'diamond'), piece()):                    # past its edge; clear; no stone
+        said = break_through.check(wrong, band)['problems']
+        assert len(said) == 1 and 'the build does not' in said[0], said
+    two = break_through.check(agate(5), photo((3, 1, 3), (-5, 0, 3)))['problems']
+    assert len(two) == 1 and '(200, 300) px' in two[0], two                       # the stone excuses no opening elsewhere
+
+
 def test_a_small_window_and_a_nearly_shut_one_are_told_by_their_share():
     """rg230's second window was 0.23 % of the piece's pixels, under bench.openings' 0.3 %; a window nearly shut is not
     'missing'."""

@@ -52,6 +52,7 @@ SPOT = 0.15         # colour distance (RGB 0..1) under which two colours are the
 # 0.53 (thin chains) to 0.98: under this the camera looks elsewhere or from another distance, and would find no hole
 MIN_OVERLAP = 0.3
 PARTS = 20          # the smallest hole judged is at most this part of the piece, or nothing was looked at
+OPAQUE = ('banded_agate',)      # stones no ground shows through, whatever colour their bands have
 DARK = 0.15         # brightness under which a colour has no hue left
 
 
@@ -100,10 +101,16 @@ def check(piece: Piece, photo, widened: bool = False, corrections: tuple = ()) -
     alike = _overlap((metal | cover)[::fine, ::fine], ~seen.clear) * _in_frame(laid)
     if not alike >= MIN_OVERLAP:                        # so written that nan is no pass
         return {'problems': [_elsewhere(piece, _name(photo), alike)], 'notes': []}
-    wider, unsettled = [], []
+    wider, unsettled, on_stone = [], [], []
+    solid = _opaque(laid, wide)
     def told(ys, xs, change) -> bool:
         return declared.listed(corrections, seen.clear.shape, im.size, ys, xs, change)
-    problems = _windows(seen, metal, cover, fine, scale, widened, wider, lambda where, change: told(*np.nonzero(where), change))
+    def asked(where, change) -> bool:
+        if change == 'closes' and not (where & ~solid[:len(where)]).any():      # all of it on the stone, not a pixel beside
+            on_stone.append('({:.0f}, {:.0f}) px'.format(*np.argwhere(where).mean(0)[::-1]))
+            return True
+        return told(*np.nonzero(where), change)
+    problems = _windows(seen, metal, cover, fine, scale, widened, wider, asked)
     for hole in _holes(metal, cover, fine, scale):
         if told(hole.ys, hole.xs, 'opens'):
             continue
@@ -115,6 +122,9 @@ def check(piece: Piece, photo, widened: bool = False, corrections: tuple = ()) -
     notes = [f'holes through the outside: checked from {smallest_mm(scale):.2f} mm where the photo looks through them, nowhere else']
     if said_of := sum(len(c.openings) for c in corrections if c.excuses):
         notes.append(f'holes: {said_of} opening(s) declared as changed for the customer were not compared')
+    if on_stone:
+        notes.append("look at the photo: the ground's colour lies wholly on an opaque stone, taken for its band and not for "
+                     'an opening, at: ' + '; '.join(on_stone))
     if unsettled:
         notes.append('look at the photo: hole or reflection? The build sees through at: ' + '; '.join(unsettled))
     told = [f'Openings the photo shows narrower than {castability.MIN_OPENING_MM} mm, which casting cannot keep open, are '
@@ -220,6 +230,15 @@ def _drawn(piece: Piece, width: int) -> tuple[np.ndarray, np.ndarray]:
     if not covers:
         return metal, np.zeros_like(metal)
     return metal, look.silhouette(piece.camera, trimesh.util.concatenate(covers), width=width)
+
+
+def _opaque(piece: Piece, width: int) -> np.ndarray:
+    """Where the camera sees a stone that no ground shows through."""
+    gems = look.gems([s for s in piece.stones if s.material in OPAQUE])
+    if not gems:
+        return np.zeros((round(width * piece.camera.height / piece.camera.width) + 1, width), bool)
+    drawn = look.silhouette(piece.camera, trimesh.util.concatenate(gems), width=width)
+    return np.pad(drawn, ((0, 1), (0, 0)))              # the drawing's height is rounded
 
 
 def _in_frame(laid: Piece) -> float:
