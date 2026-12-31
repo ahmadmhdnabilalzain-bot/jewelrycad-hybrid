@@ -8,7 +8,7 @@ Read in this order: this page; [handover/CHAT.md](handover/CHAT.md) (every messa
 [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #120); [handover/sessions/](handover/sessions) (one page a session:
 hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.md). Older detail: [handover/HISTORY_2026-12-23.md](handover/HISTORY_2026-12-23.md).
 
-## Newest state: 31 December, 07:05 UTC (read this first)
+## Newest state: 31 December, 09:30 UTC (read this first)
 
 The founder stays on this account (#121): whatever below speaks of "the new account" no longer applies. They approved sub sessions, Runpod and
 reasonable spending for the work; spent so far: **$0.32** (eight Google test pictures). Still only with their own yes: merging into `main`,
@@ -17,19 +17,19 @@ always offered (#122), wax and not resin (#125), nothing on hold (#126), impossi
 be cast in one is split (#128). **Open question to the founder:** the solitaire necklace N5 resembles a famous house's own piece; it is frozen, not
 counted and used in no test; whether its public branch files go is theirs to decide. Merge nothing of claude/night-piece-1's old history (holds N5).
 
-- **Pieces. Fully finished: 0. Nothing cast yet.** Three judges' yes in BOTH weights: N6 (studs, 6facb29b; a short round for the thread's direction
-  and four small spots, then record) and rg154 (flower ring; three WEAK spots and a visible loss in the light one being mended). rg173 (80b28427):
-  judge-2 yes, judge-1 not yet (dish too shallow, bezel gap 0.1), judge-3 to come. With the judges: kada met446732 (5f8a78cd). In work: rg193, rg230,
-  glbr0031, rehearsal_r1 and r2, met451447, ram, griffin, met447021.
-- **Merged since:** pools A to D, checks 1 and 2, bracelet claws (merge-b), the locket's pin wall and the edges of hammered texture (reds), the visible-loss
-  rule of the light version (`engine/bench/shown_loss.py`), right-handed screw posts (`rods.threaded_post`).
-- **Knowledge pool, counted independently** (240 questions written before the pool was opened, `tools/pool_count/independent/`): missing 3.3 %, hidden
-  6.2 %, weak 12.9 %, wrong 0.4 %; critical questions missing + hidden 6.9 %. claude/night-pool-e closes them; a second set of 300 waits unseen
-  (only its hash is in git). The founder accepts 2 to 3 %.
-- **Being built:** drain read casting by casting (casting); splitting into parts (claude/night-parts); AI-made pictures (claude/night-ai-pictures: 6 of 6
-  found, no false alarm on 20, but easy ones; a round of subtle faults follows; not merged until a marked place is checked as strictly as the rest);
-  floors for wax by route and what keeps a clasp shut (checks); line, station and tennis bracelets at 0.30 mm (merge-b); hoop hinges (reds).
-- **CI:** run 52911960142 on 0ad5fbfd: red only in test_locket and test_job_texture, both mended since. Dispatch the next one on the newest tip.
+- **Pieces. Fully finished: 0. Nothing cast yet.** Three judges' yes in BOTH weights: rg154 (flower ring, 5365d3ba; last build: castings, file names,
+  two specks, recess depth, then the judges look at what moved, then record) and N6 (studs, 6facb29b; short round, then record). rg230 (75c26b26): two
+  yes, judge-3 to come. rg193 (0886ad7d): judge-2 yes, judge-1 same piece yes but luxury not yet (band's edge line, line between rim and web), judge-3 to
+  come; plan in its `NEXT.md`. rg173 (80b28427): same piece 3 of 3, luxury 1 of 3 (step inside the lip). ram (840a4cb3): with the judges. Kada met446732:
+  luxury 0 of 3, its clasp cannot be opened as drawn. In signing: glbr0031, rehearsal_r1, met451447, griffin (judges after 10:05), met447021.
+- **Merged since (tip 4659086d):** splitting into castable parts (`engine/bench/split.py`, `Piece.castings`), drain read casting by casting, hoops and
+  hinges of the default earrings, pool E's 105 rows and the maps of all kinds. Next: reds 507516da, parts e54a93bc, checks 5e5fb527 and 0884503a, casting's
+  final hash, claude/night-memory (piece-3: the sign-off of a 4.3 million facet piece ran out of memory), AI pictures a9b8a222 when its suite is green, then
+  the reach of `joints/check.py` (2.5 mm calls whole links over about 5 mm loose).
+- **Knowledge pool:** last independent count (240 questions): missing 3.3 %, hidden 6.2 %. The second set of 300 is being scored on pool E's 36771042.
+- **New sessions 09:20:** closures (stays shut, opens, can be assembled), pieces 5 (r3 to r7), pieces 6 (rg158, sunflower, panther), judge-4.
+- **CI:** run 52925072630 on 1e98a482: 56 of 57 green; red is `engine/test_seats.py` centre_stones, a thin-wall verdict that differs from machine to
+  machine (casting has it). Run 52938521100 on 4659086d is under way.
 - One page per session of the night: `handover/night/`; branches `claude/night-*`.
 
 ## 0. The first hour on the new account

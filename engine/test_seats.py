@@ -73,7 +73,7 @@ def main():
     pf[:2, :2] = [[-1, 0], [0, -1]]
     patch = S.SurfacePatch("cylinder", pf, size_u=6.0, size_v=5.0, radius=R_OUT)
     metal = metal - patch.shell(-2.0, 2.0, -1.6, 1.6, -T - 0.5, 0.5)
-    pave = S.pave_field(patch, 1.0)
+    pave = S.pave_field(patch, 1.0, karat=18)
 
     col = S.collet_setting(1.5, surface_frame(math.pi / 2), sink=0.2, host_depth=T + 0.5)
     settings = [*row, pave, col]
@@ -190,7 +190,7 @@ def main():
     host = m3d.Manifold.cube([14, 14, 2]).translate([-7, -7, -2])
     tilt = S.frame_at([0.3, -0.2, 0.0], [0.2, 0.1, 1.0], [1, 0, 0])  # off-axis: frames are honoured
     for c, mel, n_pr, frame in ((2.0, 0.9, 4, np.eye(4)), (1.6, 0.8, 4, tilt), (5.0, 1.3, 6, np.eye(4))):
-        halo = S.halo_head(c, mel, frame, centre_prongs=n_pr)
+        halo = S.halo_head(c, mel, frame, centre_prongs=n_pr, karat=18)
         man = S.apply_settings(host, [halo])
         assert S.manifold_to_trimesh(man).is_watertight
         hg = [S.trimesh_to_manifold(g) for g in S.stone_solids([halo])]
@@ -227,11 +227,11 @@ def pave_budget():
         assert dev < 0.005 and len(coarse.faces) < len(fine.faces), (kind, dev, len(coarse.faces), len(fine.faces))
 
     # A 150+ stone flat field (was 3.6 M triangles) and 136+ melee around a bangle (r = 33, was 3.76 M).
-    flat = S.pave_field(S.SurfacePatch("plane", np.eye(4), 18.0, 10.0), 1.0)
+    flat = S.pave_field(S.SurfacePatch("plane", np.eye(4), 18.0, 10.0), 1.0, karat=18)
     plate = m3d.Manifold.cube([22, 14, 1.5]).translate([-11, -7, -1.9])
     r = 33.0
     cyl = S.SurfacePatch("cylinder", np.eye(4), 2 * math.pi * r * 0.25, 5.0, radius=r)
-    cyl_st = S.pave_field(cyl, 1.2)
+    cyl_st = S.pave_field(cyl, 1.2, karat=18)
     bangle = (m3d.Manifold.cylinder(6, r, r, 720) - m3d.Manifold.cylinder(6, r - 2, r - 2, 720)).translate([0, 0, -3])
     for name, metal, st, n_min in (("flat", plate, flat, 150), ("bangle", bangle, cyl_st, 136)):
         assert len(st.stones) >= n_min, (name, len(st.stones))

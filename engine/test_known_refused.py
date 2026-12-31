@@ -3,8 +3,10 @@ its line out then. No piece's record is touched to make this green.
 
 Run from engine/: PYTHONPATH=. python -P test_known_refused.py"""
 
+import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -54,13 +56,20 @@ def refused(name: str) -> None:
         f'{name}: the worst place moved: {got.value:.2f} at {got.where}, listed {measure} at {where}'
 
 
+def one(name: str) -> bool:
+    try:
+        refused(name)
+        print(f'test_{name}_is_known_refused ok', flush=True)
+        return True
+    except AssertionError as e:
+        print(f'test_{name}_is_known_refused FAILED {e}', flush=True)
+        return False
+
+
 if __name__ == '__main__':
-    failed = 0
-    for name in (sys.argv[1:] or KNOWN):
-        try:
-            refused(name)
-            print(f'test_{name}_is_known_refused ok', flush=True)
-        except AssertionError as e:
-            failed += 1
-            print(f'test_{name}_is_known_refused FAILED {e}', flush=True)
-    sys.exit(1 if failed else 0)
+    if sys.argv[1:]:
+        sys.exit(0 if all([one(name) for name in sys.argv[1:]]) else 1)
+    # each piece in a run of its own, two at a time: one after the other takes 20 minutes, three need more than a CI machine's memory
+    with ThreadPoolExecutor(2) as pool:
+        codes = list(pool.map(lambda name: subprocess.run([sys.executable, '-P', __file__, name]).returncode, KNOWN))
+    sys.exit(1 if any(codes) else 0)

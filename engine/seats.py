@@ -11,7 +11,7 @@ named next to it. All dimensions are mm.
 Local frame of every setting: z is the outward seat axis (the table faces +z), z = 0 is the seat plane
 (the cup rim, the plate top, or the collet ledge). `frame` matrices are 4×4 local → world.
 
-    settings = [prong_head(3.0, frame_at(p, n, u)), pave_field(patch, 1.0)]
+    settings = [prong_head(3.0, frame_at(p, n, u)), pave_field(patch, 1.0, karat=18)]
     metal = apply_settings(metal, settings)   # cast STL: metal only
     gems = stone_solids(settings)             # 3DM only, never in the cast STL
 
@@ -277,7 +277,9 @@ def trimesh_to_manifold(tm: trimesh.Trimesh) -> m3d.Manifold:
 # through every cut and move, and the pose is read back off the finished solid. bench.gem_fit holds each gem against it.
 CUTS: dict[int, tuple] = {}
 CARRIED: dict[int, list] = {}      # solid rebuilt from a trimesh -> the record that trimesh carried
-SEAT_KINDS = ("round", "pave", "collet", "fancy", "head")
+SEAT_KINDS = ("round", "pave", "collet", "fancy", "head", "flat")
+FLAT_OUTLINES = ("round", "oval", "pear", "cushion", "wedge", "marquise", "emerald", "princess")
+FLAT_FIT = 0.04                               # room all round a flat-backed stone in its seat
 CALIBRATED_CUTS = ("hexagon", "kite", "trapezoid", "halfmoon")  # cut by cad.heads only, on export's own outline
 PAVE_UNDER_MM = 0.02                          # bench.pave: a pave stone's girdle middle lies this far under the plane     # tag -> (shape, L, W, the gem's middle above the seat plane, the cutter in its own frame)
 def tag_seat(cutter: m3d.Manifold, kind: str, shape: str, L: float, W: float, extra: tuple = ()) -> m3d.Manifold:
@@ -317,6 +319,8 @@ def seat_level(spec: tuple) -> float:
         return heads.girdle_z(shape, W) + heads.proportions(shape, W)["girdle"] / 2
     if kind == "fancy":
         return girdle_level(shape, W, *extra)
+    if kind == "flat":
+        return 0.0                                              # its back lies on the plane
     return girdle_level("round", W, kind="collet" if kind == "collet" else "seat")
 
 
@@ -329,8 +333,19 @@ def seat_body(spec: tuple) -> m3d.Manifold:
         return heads.seat_cutter(shape, L, W, W, **({"bur": extra} if extra else {"hole_ratio": None}))
     if kind == "fancy":
         return fancy_seat_cutter(shape, L, W, W, None, pavilion_deg=extra[0])
+    if kind == "flat":
+        return flat_seat_cutter(shape, L, W, 0.4 * W)
     return cq_to_manifold((collet_cutter if kind == "collet" else round_seat_cutter)(
         W, W, **({} if kind == "collet" else {"hole_ratio": None})))
+
+
+def flat_seat_cutter(outline: str, L: float, W: float, height: float) -> m3d.Manifold:
+    """The seat of a flat-backed stone of any outline, tagged: a flat bed at z = 0, open upwards over the whole stone."""
+    import export
+    if outline not in FLAT_OUTLINES:
+        raise ValueError(f"no seat for a flat-backed stone of outline {outline!r}; known: {', '.join(FLAT_OUTLINES)}")
+    cs = m3d.CrossSection([export._outline(outline, L, W, 160).tolist()]).offset(FLAT_FIT, m3d.JoinType.Round, 2.0, 96)
+    return tag_seat(m3d.Manifold.extrude(cs, height), "flat", outline, L, W)
 
 
 def seats_from_data(rows: list) -> list[tuple[tuple, np.ndarray]]:
@@ -742,7 +757,7 @@ def halo_head(centre_d: float, halo_d: float, surface_frame: np.ndarray, n_halo:
               bead_height: float = RULES["bead_height"], hole_ratio: float | None = RULES["hole_ratio"],
               prong_d: float | None = None, style: str = "waisted",
               cone_half_angle_deg: float = RULES["cone_half_angle_deg"], stone_type: str = "diamond",
-              pavilion_deg: float = GEM["pavilion_deg"], crown_deg: float = GEM["crown_deg"]) -> Setting:
+              pavilion_deg: float = GEM["pavilion_deg"], crown_deg: float = GEM["crown_deg"], *, karat: int) -> Setting:
     """Halo: a centre stone in its own prong head, raised over a ring of melee seated in a plate
     (rg168, analysis/pairs/rg168.md). No prong is shared between the centre and the halo
     (cluster_head's shared triangle prongs buried 17–24 % of the centre stone, issue #84).
@@ -762,7 +777,7 @@ def halo_head(centre_d: float, halo_d: float, surface_frame: np.ndarray, n_halo:
     n = n_halo or int(math.floor(2 * math.pi * R / pave_pitch(m)))
     if 2 * R * math.sin(math.pi / n) < m + 0.02:
         raise ValueError(f"{n} halo stones of {m} do not fit on radius {R:.3f}")
-    bd = bead_diameter(m)
+    bd = pave_bead(m, karat)
     r_in, r_out = _ring_beads(R, n, m, bd)
     top = plate - sink                                  # plate top = melee seat plane
     od = max(c + 2 * m + 0.2, 2 * (r_out + bd / 2) + 0.1)
@@ -1368,13 +1383,19 @@ def pave_bead(stone_d: float, karat: int = 18, bead_d: float | None = None, usua
     rules = alloy.pave_rules(karat, stone_d)
     if not rules['micro_pave_allowed']:
         raise ValueError(f"no micro pavé under 1.0 mm in {karat}k (stone {stone_d:g}; engine_defaults "
-                         "minimums_mm.pave_bead.note)")
+                         "minimums_mm.pave_bead.note): use stones of 1.0 mm and up, make the part in 18k, or leave it "
+                         "a plain plate")
     least = RULES["bead_d_min"] if rules['bead_mm'] <= alloy.pave_rules(18)['bead_mm'] else rules['bead_mm']
     bd = max(bead_diameter(stone_d) if usual is None else usual, least) if bead_d is None else float(bead_d)
     if bead_d is not None and bd < least:
         raise ValueError(f"bead Ø{bd:g} is under {least:g}, the smallest bead that casts and holds in {karat}k "
                          "(knowledge/decisions/settings.yaml#pave_bead)")
     return bd
+
+
+def bead_floor(stone_d: float, karat: int) -> float:
+    """The smallest pavé bead of the karat; raises where the karat sets no such stone."""
+    return pave_bead(stone_d, karat, usual=0.0)
 
 
 def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto",
@@ -1384,7 +1405,8 @@ def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto"
                cone_half_angle_deg: float = RULES["cone_half_angle_deg"], cast_in_place: bool = False,
                seat_fit: float = 0.0, prong_overhang: float = RULES["cip_prong_overhang"],
                stone_type: str = "diamond", pavilion_deg: float = GEM["pavilion_deg"],
-               crown_deg: float = GEM["crown_deg"], bead_d: float | None = None, karat: int = 18) -> Setting:
+               crown_deg: float = GEM["crown_deg"], bead_d: float | None = None,
+               mill: bool = True, *, karat: int) -> Setting:
     """Fill a surface patch with pavé: a plate (0.40) under the stones, a seat + through-hole per
     stone, shared domed bead pins, and a clearance slab that removes any (melted) metal above the
     plate. layout: 'hex' (3 beads per stone), 'rail' (one row, 4 per stone) or 'auto'. `pitch`
@@ -1394,7 +1416,9 @@ def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto"
     bands are 0.95–1.2 thick). Cast in place: the seats are the stone bodies + seat_fit, cut after
     the beads so the beads are notched to the stones. `bead_d` overrides the bead Ø (a photo with finer
     beads), never under the smallest bead that casts. karat: 21k and 22k beads are softer and start at the karat's
-    floor (karat.pave_rules: 0.50, 0.55), and 22k sets no micro pavé under 1.0 mm."""
+    floor (karat.pave_rules: 0.50, 0.55), and 22k sets no micro pavé under 1.0 mm.
+    mill=False: for stones sunk under a face, no clearance slab (it cuts a channel with a step at both ends); each
+    stone's own round pocket, `clearance` high, is opened instead."""
     if cast_in_place and bead_height < _cip_tip(stone_d, pavilion_deg, prong_overhang):
         raise ValueError(f"bead height {bead_height} cannot close over a {stone_d} girdle")
     bd = pave_bead(stone_d, karat, bead_d)
@@ -1422,7 +1446,9 @@ def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto"
     seat_cuts = [place(cutter, f) for f in seat_frames]
     bead = _cached("bead", bd, bead_height, RULES["bead_embed"], tess=bead_tess(bd))
     st = Setting(kind="pave", stone_d=stone_d,
-                 cutters=[surface_patch.shell(u0, u1, v0, v1, 0.0, clearance)]
+                 cutters=[surface_patch.shell(u0, u1, v0, v1, 0.0, clearance) if mill else
+                          m3d.Manifold.batch_boolean([place(m3d.Manifold.cylinder(clearance, margin, margin, 64), f)
+                                                      for f in seat_frames], m3d.OpType.Add)]
                  + ([] if cast_in_place else seat_cuts),
                  post_cutters=seat_cuts if cast_in_place else [],
                  retainers=[m3d.Manifold.batch_boolean([place(bead, f) for f in bead_frames],

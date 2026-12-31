@@ -175,7 +175,17 @@ def _on_metal(surface: trimesh.Trimesh, points: np.ndarray) -> float:
     if not len(near):
         return 0.0
     crop = surface.submesh([near], append=True)
-    return float((trimesh.proximity.closest_point(crop, points)[1] < ON_MM).mean())
+    # only "within ON_MM?" is asked: a triangle that near has its box within ON_MM of the point. The open-ended search
+    # for the nearest point took minutes where a stone is sunk and nothing is near (piece-2)
+    tree = crop.triangles_tree
+    pairs = [(i, f) for i, p in enumerate(points) for f in tree.intersection(np.r_[p - ON_MM, p + ON_MM])]
+    if not pairs:
+        return 0.0
+    i, f = np.asarray(pairs).T
+    near = trimesh.triangles.closest_point(crop.triangles[f], points[i])
+    on = np.zeros(len(points), bool)
+    on[i[np.linalg.norm(near - points[i], axis=1) < ON_MM]] = True
+    return float(on.mean())
 
 
 def _pressed(metal: m3d.Manifold, body: m3d.Manifold, pose: np.ndarray) -> float:
@@ -218,7 +228,8 @@ def _recorded(surface: trimesh.Trimesh, metal: m3d.Manifold, stones, record) -> 
             continue
         for far, k in near:
             s = stones[k]
-            if shape == s.shape and .9 < s.dims[1] / cut_w < 1.1:
+            flat = s.shape == 'cabochon'
+            if (kind == 'flat') == flat and shape == (s.extra.get('outline', 'oval') if flat else s.shape) and .9 < s.dims[1] / cut_w < 1.1:
                 shown.setdefault(k, []).append((far, n, axis, middle, cut_l, cut_w, spec, pose))
     for k, found in shown.items():
         s = stones[k]

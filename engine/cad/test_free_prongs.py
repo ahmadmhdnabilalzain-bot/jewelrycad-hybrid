@@ -26,21 +26,21 @@ CASES = [("round", 1.2, 1.2, [90, 210, 330]),
 
 def test_free_places_hold_on_the_exported_ring():
     for shape, L, W, places in CASES:
-        head = FP.head(shape, L, W, places)
+        head = FP.head(shape, L, W, places, karat=18)
         assert head.meta["claws"] == len(places)
         problems = SP.problems(head)
         assert not problems, (shape, L, W, places, problems[:4])
 
 
 def test_a_prong_stands_where_it_was_put():
-    claw = FP.layout("oval", 8.0, 6.0, [0, 120, 240])[1]
+    claw = FP.layout("oval", 8.0, 6.0, [0, 120, 240], karat=18)[1]
     import math
     assert abs(math.degrees(math.atan2(claw.xy[1], claw.xy[0])) - 120) < 0.5, claw.xy
 
 
 def refused(what, *args, **kw):
     try:
-        FP.head(*args, **kw)
+        FP.head(*args, **kw, karat=18)
     except PlanGap as e:
         assert what in str(e), (what, str(e))
         return

@@ -76,11 +76,12 @@ def build(photo: Path, light: bool = False) -> Piece:
     back = BACK_MM[light]
     main = plume.plume(back)
     metal, stones = casting('plume', main.parts, main.cuts, main.seats, main.after, dome.solid, dome.stone)
-    castings, findings = [(metal, (0, 0, 0))], []
+    castings, names, findings = [(metal, (0, 0, 0))], ['plume'], []
     for drop in drops.drops(back):
         lift = float(dome.height(*drop.eye))                # a drop hangs where its leaf tip is
         metal, hung = casting(drop.name, drop.parts, drop.cuts, drop.seats)
         castings.append((metal, (0, 0, lift)))
+        names.append(f'drop {drop.name}')
         findings.append((f'jump ring {drop.name}', drop.ring.apply_translation((0, 0, lift))))
         stones += [replace(s, position=(*s.position[:2], s.position[2] + lift)) for s in hung]
     order = checklist.Order('pendant', '18k', 'white', bodies=len(castings),
@@ -89,7 +90,8 @@ def build(photo: Path, light: bool = False) -> Piece:
     remarks = ('Six drops hang on jump rings (18k white, wire 0.6 mm), closed and soldered after casting.',
                'All stones are cubic zirconia, set after casting: the beads are cast open and pushed over.')
     return Piece(metal=seats.join(castings), stones=stones, order=order, camera=lens(),
-                 photo_stones=checklist.read_stones(stones), findings=tuple(findings), remarks=remarks)
+                 photo_stones=checklist.read_stones(stones), findings=tuple(findings), remarks=remarks,
+                 castings=tuple((name, m.copy().apply_translation(at)) for name, (m, at) in zip(names, castings)))
 
 
 def main(photo: str, out: str, mode: str = 'full') -> None:

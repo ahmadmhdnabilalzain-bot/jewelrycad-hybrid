@@ -180,7 +180,7 @@ if __name__ == '__main__':
     metal.export(out / 'leaf.stl')
     check('leaf', metal)
     t0 = time.time()
-    rep = checklist.sign_off(metal, [], checklist.Order('pendant', karat='18k', bail=bail, design='blender_leaf'), out / 'leaf_signoff')
+    rep = checklist.sign_off(metal, [], checklist.Order('pendant', karat='18k', bail=bail, design='blender_leaf'), out / 'leaf_signoff', photo_stones=[])
     took('leaf sign_off', t0)
     print('leaf sign_off castable', rep['castable'], 'failing', rep['failing'], 'notes', rep['notes'])
     heads = {'bench.blender': head_blender(), 'bench.forms': head_forms()}

@@ -150,6 +150,21 @@ def test_the_order_of_the_faces_does_not_change_the_answer():
     assert spread.max() < 0.03, spread
 
 
+def test_the_way_in_is_the_cut_outline_not_an_ellipse():
+    """A heart's outline lies up to 0.5 mm inside the ellipse of its length by width: metal there is beside its way in.
+    A flange high over the stone, too high to be its claws, its hole the outline grown or shrunk."""
+    stone = export.Stone('heart', (4.07, 4.07), (0.0, 0.0, TOP), setting='prong', x_axis=(1, 0, 0))
+    line = m3d.CrossSection([seats.stone_outline('heart', 4.07, 4.07, 720).tolist()])
+
+    def spare(grow: float) -> float:
+        hole = m3d.Manifold.extrude(line.offset(grow, m3d.JoinType.Round, 2.0, 96), 1.0).translate((0, 0, TOP + 2.3))
+        flange = m3d.Manifold.cylinder(0.4, 4.0, 4.0, 64).translate((0, 0, TOP + 2.6)) - hole
+        return setter.room(_mesh(flange), [stone])[0]['stone_spare_mm']
+
+    assert spare(0.15) >= 0.05, spare(0.15)
+    assert spare(-0.3) < -setter.TIP_MM, spare(-0.3)           # planted: over the stone
+
+
 def test_the_librarys_own_settings_pass():
     """The claw head, the collet and the pave seat as the part library cuts them, small to large."""
     from bench import test_gem_fit
@@ -157,6 +172,21 @@ def test_the_librarys_own_settings_pass():
         for kind, (metal, stone) in test_gem_fit._built(d).items():
             got = setter.problems(_mesh(metal), [stone])
             assert got == ([], []), (d, kind, got)
+
+
+def _pear_well(cut=(4.7, 2.8)):
+    """A pear with a flat back at the bottom of a well cut for a pear of `cut`."""
+    plate = m3d.Manifold.cube((12, 12, 2), True).translate((0, 0, -1))
+    metal = plate - seats.flat_seat_cutter('pear', *cut, 4).translate((0, 0, -1.2))
+    stone = export.Stone('cabochon', (4.7, 2.8), (0, 0, -1.2), (0, 0, 1), 'bezel', (1, 0, 0), extra={'outline': 'pear', 'dome_mm': .7})
+    return seats.manifold_to_trimesh(metal), stone
+
+
+def test_a_flat_backed_pear_goes_down_its_own_well_and_not_down_a_smaller_one():
+    metal, stone = _pear_well()
+    assert setter.room(metal, [stone])[0]['stone_spare_mm'] > 0, setter.room(metal, [stone])
+    tight, stone = _pear_well((4.4, 2.6))
+    assert setter.room(tight, [stone])[0]['stone_spare_mm'] < -setter.TIP_MM
 
 
 if __name__ == '__main__':

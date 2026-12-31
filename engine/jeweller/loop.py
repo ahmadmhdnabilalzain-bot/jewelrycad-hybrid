@@ -88,8 +88,8 @@ class Job:
         """The models that answered, which after a refusal is not the one that was asked."""
         return {role: self.state.get(role, []) for role in ('designed_by', 'judged_by')}
 
-    def _close(self, sheet, remark: dict, measure: dict) -> str:
-        reply, answered = close(self.judging, sheet, remark, measure)
+    def _close(self, sheet, remark: dict, measure: dict, declared: str = '') -> str:
+        reply, answered = close(self.judging, sheet, remark, measure, declared)
         self._credit('judged_by', [answered] if answered else [])
         return reply
 

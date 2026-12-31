@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import manifold3d as m3d
 import numpy as np
+import trimesh
 
 import export
 import seats
@@ -16,7 +17,7 @@ SIZES = (0.9, 1.5, 3.0)
 
 
 def _head(fn, d):
-    part = fn('round', d, d)
+    part = fn('round', d, d, karat=18)
     solid = lambda s: s if isinstance(s, m3d.Manifold) else seats.cq_to_manifold(s)
     metal = solid(part.shape)
     for cut in part.cutters:
@@ -62,6 +63,41 @@ def test_a_gem_3_percent_small_in_its_seat_is_refused_for_every_setting():
         for kind, (metal, stone) in _built(d).items():
             got = gem_fit.problems(metal, [_shrunk(stone, .97)])
             assert len(got) == 1 and 'too small for its seat' in got[0], (d, kind, got)
+
+
+def _flat(outline='pear', L=4.7, W=2.8, turn=25.0, deep=.42):
+    """A plate with the seat of one flat-backed stone, and the stone lying in it."""
+    pose = seats.frame_at((.3, -.2, -deep), (0, 0, 1), (np.cos(np.radians(turn)), np.sin(np.radians(turn)), 0))
+    plate = m3d.Manifold.cube((12, 12, 2), True).translate((0, 0, -1))
+    metal = seats.manifold_to_trimesh(plate - seats.place(seats.flat_seat_cutter(outline, L, W, 4), pose))
+    return metal, export.Stone('cabochon', (L, W), tuple(pose[:3, 3]), (0, 0, 1), 'bezel', tuple(pose[:3, 0]),
+                               extra={'outline': outline, 'dome_mm': .7, 'table': .85})
+
+
+def test_a_flat_backed_stone_of_any_outline_is_read_off_its_own_seat():
+    for outline in seats.FLAT_OUTLINES:
+        size = (3.0, 3.0) if outline in ('round', 'princess') else (3.4, 2.4)
+        metal, stone = _flat(outline, *size)
+        assert gem_fit.check(metal, [stone]) == ([], []), (outline, gem_fit.check(metal, [stone]))
+
+
+def test_a_flat_backed_stone_of_another_size_height_place_or_outline_is_refused():
+    metal, stone = _flat()
+    x, y, z = stone.position
+    planted = {'another size': replace(stone, size_mm=(4.5, 2.7)), 'above': replace(stone, position=(x, y, z + .1)),
+               'beside': replace(stone, position=(x + .3, y, z)), 'tilted': replace(stone, direction=(0, .1, 1))}
+    for said, wrong in planted.items():
+        got = gem_fit.problems(metal, [wrong])
+        assert len(got) == 1 and said in got[0], (said, got)
+    other = replace(stone, extra=stone.extra | {'outline': 'marquise'})
+    assert gem_fit.check(metal, [other])[1], 'a marquise is not read off a pear seat'
+
+
+def test_a_flat_seat_record_that_was_never_cut_says_nothing():
+    metal, stone = _flat()
+    solid = seats.manifold_to_trimesh(m3d.Manifold.cube((12, 12, 2), True).translate((0, 0, -1)))
+    solid.metadata['seats'] = metal.metadata['seats']
+    assert gem_fit.check(solid, [stone])[1]
 
 
 def test_neighbouring_seats_are_each_read_and_only_the_small_gem_is_named():
@@ -178,7 +214,7 @@ def test_a_gem_whose_height_cannot_be_read_is_a_named_open_line():
 
 def test_a_lone_stone_of_any_cut_is_read_against_its_own_seat_record():
     for shape, L, W in (('round', 1.5, 1.5), ('round', 6.5, 6.5), ('oval', 6.0, 4.0), ('pear', 6.0, 4.0)):
-        part = heads.bezel_head(shape, L, W)
+        part = heads.bezel_head(shape, L, W, karat=18)
         metal, stone = _head(heads.bezel_head, W) if shape == 'round' else (None, None)
         if metal is None:
             metal = part.shape if isinstance(part.shape, m3d.Manifold) else seats.cq_to_manifold(part.shape)
@@ -353,6 +389,24 @@ def test_the_sign_off_refuses_a_gem_too_small_for_its_seat():
     with tempfile.TemporaryDirectory() as out:
         rep = checklist.sign_off(seats.manifold_to_trimesh(metal), [_shrunk(stone, .97)], checklist.Order('brooch'), out)
     assert not rep['castable'] and any('too small for its seat' in f for f in rep['failing']), rep['failing']
+
+
+def test_whether_a_cutter_lies_on_metal_is_asked_only_of_the_metal_that_near():
+    """piece-2: a sunk stone left the sign-off silent for ten minutes, each point of its cutter searching far for the
+    nearest metal. Only "within ON_MM?" is asked, and the answer is the one the full search gave."""
+    skin = trimesh.creation.icosphere(subdivisions=5, radius=1.2)
+    rng = np.random.default_rng(0)
+    ways = rng.normal(size=(600, 3))
+    ways /= np.linalg.norm(ways, axis=1)[:, None]
+    points = ways * rng.choice([1.1993, 1.196, 1.188, 1.205, 1.0], 600)[:, None]     # on it, near it, far under it
+    exact = float((trimesh.proximity.closest_point(skin, points)[1] < gem_fit.ON_MM).mean())
+    was = trimesh.proximity.closest_point
+    trimesh.proximity.closest_point = None                  # the open-ended search is not to be called at all
+    try:
+        got = gem_fit._on_metal(skin, points)
+    finally:
+        trimesh.proximity.closest_point = was
+    assert abs(got - exact) < 1e-9 and .2 < got < .8, (got, exact)
 
 
 if __name__ == '__main__':

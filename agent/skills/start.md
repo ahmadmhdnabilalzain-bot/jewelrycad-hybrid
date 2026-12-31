@@ -1,6 +1,6 @@
 # Starting: from a photo to a rough shape
 
-    python -m bench.start <job folder>          # from engine/; the folder holds order.json and photo.png
+    python -m bench.start <job folder>          # from engine/; the folder holds order.json (kind, karat) and photo.png
 
 It writes `start.md` (what was read), `start.png` (red: where the shape and the photo differ), `cutout.png`,
 `elements.yaml` and `build.py`. No model is called: **you** read the photo, split the piece into the things a jeweller

@@ -399,7 +399,7 @@ def pave() -> seats.Setting:
     frame[:3, :3] = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]]).T        # u runs round the finger from the head
     patch = seats.SurfacePatch('cylinder', frame, PAVE_N * seats.pave_pitch(PAVE_D), PAVE_D, PAVE_R)
     field = seats.pave_field(patch, PAVE_D, layout='rail', plate=None, bead_height=seats.pave_bead_height(PAVE_D),
-                            clearance=0.5, cone_half_angle_deg=SEAT_CONE_DEG)
+                            clearance=0.5, karat=18, cone_half_angle_deg=SEAT_CONE_DEG)
     # pave_field mills the whole row down to the seats: here only a round pocket for each stone goes under the band's face
     wide = PAVE_D / 2 + 0.005                                          # it fits the stone: no nook is left beside the beads
     low = PAVE_D / 2 - seats.girdle_height(PAVE_D) * np.tan(np.radians(SEAT_CONE_DEG))      # the seat's own cone, carried up

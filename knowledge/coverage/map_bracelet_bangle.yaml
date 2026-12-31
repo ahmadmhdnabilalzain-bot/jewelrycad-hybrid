@@ -3,19 +3,12 @@ kind: bracelet_bangle
 for: [bracelet, anklet]
 asked: 'bracelets?|bangles?|cuffs?|cuff bracelet|anklets?'
 places:
-- {decision: wrist, closeness and form come first, axes: [wearer, form], rows: [bracelet_first, bangle_first], state: weak}
+- {decision: wrist, closeness and form come first: null, axes: [wearer, form], rows: [bracelet_first, bangle_first], state: weak}
 - {decision: real size from the photo, axes: [known part], rows: [brc_scale_from_photo], state: weak}
 - {decision: length of a bracelet or anklet, axes: [wrist, fit], rows: [bracelet_anklet_length, size_by_kind], state: weak}
-- {decision: inside of a bangle, axes: [hand, shape], rows: [bangle_inside], state: weak}
 - {decision: width and thickness by kind, axes: [kind], rows: [brc_width_by_type], state: closed}
-- {decision: bangle band section, axes: [style], rows: [brc_bangle_section], state: closed}
-- {decision: cuff gap and fit, axes: [wrist], rows: [brc_cuff_gap, cuff_fit], state: weak}
-- {decision: weight standard and light, axes: [kind, karat], rows: [weight_by_kind, brc_weight_two_grades, bracelet_weight_measured], state: weak}
+- {decision: weight standard and light, axes: [kind, karat], rows: [weight_by_kind, brc_weight_two_grades], state: weak}
 - {decision: solid or hollow bangle and its vent, axes: [weight, karat], rows: [bangle_hollow_build, bangle_weight_calc, hollow_or_solid], state: weak}
-- {decision: how the links join, axes: [kind, stone], rows: [link_joint, brc_line_links], state: closed}
-- {decision: pitch of a line of stones, axes: [stone size], rows: [line_link_pitch], state: weak}
-- {decision: chain and curb links, axes: [width], rows: [brc_chain_bracelet, curb_link_proportions, cast_link_clearance], state: weak}
-- {decision: links that must not turn over, axes: [width to thickness], rows: [link_must_not_turn], state: closed}
 - {decision: bend round the wrist, axes: [pitch, wrist], rows: [brc_drape], state: weak}
 - {decision: which clasp, axes: [load, hand], rows: [clasp_choice, clasp_size_by_chain], state: closed}
 - {decision: box clasp parts and spring, axes: [size, karat], rows: [brc_box_clasp_build, box_clasp_sheet, clasp_tongue_and_end_ring], state: weak}
@@ -27,34 +20,16 @@ places:
 - {decision: chain strength, axes: [thickness, hollow], rows: [chain_strength], state: closed}
 - {decision: underside against skin, axes: [setting], rows: [brc_inside_finish, nickel_against_skin], state: weak}
 - {decision: stones on a bangle, axes: [stone size], rows: [brc_bangle_stones, channel_stone_placing], state: closed}
-- {decision: plate charms and drops, axes: [weight], rows: [brc_id_and_charm, charm_and_dangle_rings], state: weak}
+- {decision: plate charms and drops, axes: [weight], rows: [charm_and_dangle_rings], state: weak}
 - {decision: openwork strength and openings, axes: [bar width], rows: [openwork_crush_strength, openwork_max_opening], state: weak}
 - {decision: pattern round the loop without a seam, axes: [pitch, bore], rows: [pattern_no_seam], state: closed}
-- {decision: stamp place, axes: [form], rows: [brc_stamp], state: weak}
-- {decision: print tilt and sprues, axes: [size], rows: [brc_print_and_cast, cast_sprue_size], state: closed}
-- {decision: polishing chains and clasps in heat, axes: [links], rows: [chain_polish_safe, clasp_solder_heat], state: weak}
-- {decision: bench order, axes: [joints, stones], rows: [brc_bench_order], state: weak}
-- {decision: pull the clasp holds, and when a child chain lets go, axes: [weight, wearer], rows: [clasp_pull_force], state: weak}
-- {decision: size chart for Indian numbers and children, axes: [wrist, age], rows: [bangle_size_chart], state: weak}
+- {decision: print tilt and sprues, axes: [size], rows: [brc_print_and_cast], state: closed}
+- {decision: pull the clasp holds, and when a child chain lets go: null, axes: [weight, wearer], rows: [clasp_pull_force], state: weak}
 - {decision: length for a child or baby, axes: [age], rows: [child_chain_length], state: weak}
-- {decision: expanding bangle wire and range, axes: [wrist], rows: [expanding_bangle_size], state: weak}
 - {decision: metal limits for a child, axes: [age, market], rows: [child_metal_limits], state: weak}
 - {decision: where hinge and catch sit on the wrist, axes: [hand], rows: [brc_hinge_catch_place], state: weak}
-- {decision: length changed after casting, axes: [form], rows: [brc_resize], state: weak}
-- {decision: a woven or soft band that cannot be cast, axes: [technique], rows: [old_work_casting_cannot_copy], state: weak}
-- decision: anklet
-  axes: [length, closure]
-  rows: [anklet_build]
-  state: weak
-- decision: karat for daily wear
-  axes: [karat]
-  rows: [chain_daily_karat]
-  state: weak
-- decision: links that must not open
-  axes: [section]
-  rows: [link_section_against_stretch]
-  state: weak
-- decision: keeping the shape
-  axes: [section]
-  rows: [hinged_bangle_keeps_shape]
-  state: weak
+- {decision: karat for daily wear, axes: [karat], rows: [chain_daily_karat], state: weak}
+- {decision: keeping the shape, axes: [section], rows: [hinged_bangle_keeps_shape], state: weak}
+- {decision: brc id and charm, axes: [detail], rows: [brc_id_and_charm], state: weak}
+- {decision: pave on a flexing part, axes: [detail], rows: [pave_on_a_flexing_part], state: weak}
+- {decision: bracelet weight measured, axes: [detail], rows: [bracelet_weight_measured], state: weak}
