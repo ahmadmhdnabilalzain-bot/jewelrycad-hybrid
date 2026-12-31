@@ -930,11 +930,11 @@
  },
  "judged": {
   "card": "agent/JUDGE.md",
-  "date": "2026-12-22",
-  "round": null,
+  "date": "2026-12-31",
+  "round": 4,
   "yes": 3,
   "of": 3,
-  "same_piece": true,
+  "same_piece": false,
   "wrong": [
    [],
    [],
@@ -942,26 +942,59 @@
   ],
   "weak": [
    [
-    "Upper gallery rail under the stone (WEAK, minor)",
-    "Screw thread on the posts (WEAK, minor)"
+    "very fine extra line along the upper ring (WEAK, minor)"
    ],
    [
-    "Upper gallery rail under the stone (WEAK, minor)",
-    "Lower basket rail (WEAK, minor)",
-    "Openings between the two rails (WEAK, minor)"
+    "crease where rail meets claw (WEAK, minor)"
    ],
    [
-    "Upper gallery rail under the stone (WEAK, minor)",
-    "Lower basket rail at the back (WEAK, minor)",
-    "Screw thread on the posts (WEAK, minor)"
+    "upper ring under the stone (WEAK, minor)"
    ]
   ],
   "worst": [
-   "the upper gallery rail on the frontal stud: bring it in slightly so that it no longer shows as a rim outside the stone at the left edge.",
-   "the two basket rails, best seen on the right side of the left stud: make them broader and flatter-faced with a crisp edge, instead of round slim wires, so the slot between them narrows as in the photo.",
-   "The lower basket rail at the back: make it a slightly broader, flat-sided band with crisp edges instead of a round wire, and slim the upper rail so it does not show past the stone's left edge from the front."
+   "the fine extra line along the upper ring, softer than the photo's; it does not decide.",
+   "the crease where rail meets claw (minor, accepted).",
+   "upper ring under the stone, left stud, beside the right claw."
   ],
-  "build": "4b60f1581c95"
+  "remarks": [
+   {
+    "id": "1.6",
+    "grade": "WEAK",
+    "main": false,
+    "element": "very fine extra line along the upper ring",
+    "photo": "thin, clear line",
+    "build": "softer in ours; the band itself is right. ACCEPT: seen only side by side, not measured",
+    "on": "37454812a22f59f2"
+   },
+   {
+    "id": "2.8",
+    "grade": "WEAK",
+    "main": false,
+    "element": "crease where rail meets claw",
+    "photo": "smooth join",
+    "build": "tiny nick and one small bright spot, upper right claw of the right earring; ACCEPT: seen only in matt metal close up; the setter's text says burnish it",
+    "on": "37454812a22f59f2"
+   },
+   {
+    "id": "3.5",
+    "grade": "WEAK",
+    "main": false,
+    "element": "upper ring under the stone",
+    "photo": "one full, rounded band with a thin seat edge above",
+    "build": "fuller than before, still a touch flatter; ACCEPT: 0.8 mm tall, difference only seen side by side and enlarged",
+    "on": "37454812a22f59f2",
+    "closed": {
+     "how": "measured",
+     "build": "37454812a22f59f2",
+     "answer": "ACCEPT: 0.8 mm tall with a fuller belly; the photo's band is a touch rounder, only seen side by side, enlarged",
+     "shown": null,
+     "measurement": "ring 0.8 mm tall on the signed STL (judge-3)"
+    }
+   }
+  ],
+  "short": false,
+  "build": "37454812a22f59f2",
+  "finish": "as delivered"
  },
  "stamp": {
   "round": 4,
