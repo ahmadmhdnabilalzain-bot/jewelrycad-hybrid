@@ -50,6 +50,8 @@ from joints.check import escape_offset
 TOUCH_MM3 = 1e-3            # overlap that is a rounding error
 WEAR = 0.0025
 MIN_BITE = 0.1
+BENT = 0.02                 # mm off a straight line: less is the mesh
+CAST_SLIT = 0.2             # a narrower slit casts shut (lead's ruling, no source row)
 GIVE_STEP, FAR_GIVE = 0.02, 3.0
 REFUSE_UNDECLARED = False   # the one switch: True once the lead has seen the table of stored pieces
 ENGAGE_PLAY = 0.02          # facets on a designed bite
@@ -249,41 +251,38 @@ def _wire(pin: m3d.Manifold, way: np.ndarray) -> m3d.Manifold | None:
     return bare
 
 
-def _straight_wire(pin: m3d.Manifold, way: np.ndarray, rest: m3d.Manifold) -> str | None:
-    """A rivet drawn bent (with a part wrapped round a wrist) is still bought as straight wire: does that wire, at the
-    drawn thickness, go through the drawn bores? None: the pin is not drawn bent, or no straight wire passes."""
+def _bend(pin: m3d.Manifold, way: np.ndarray) -> tuple[float, float]:
+    """(how far the pin's middle line leaves a straight one, the wire's thickness), heads left out."""
     side = _unit(np.cross(way, [1.0, 0, 0] if abs(way[0]) < 0.9 else [0, 1.0, 0]))
-    other = np.cross(way, side)
-    frame = np.column_stack([side, other, way])
+    frame = np.column_stack([side, np.cross(way, side), way])
     local = pin.transform(np.column_stack([frame.T, np.zeros(3)]))         # the pin's chord along Z
     z0, z1 = local.bounding_box()[2], local.bounding_box()[5]
-    mids, thick = [], []
+    at, mids, thick = [], [], []
     for z in np.linspace(z0, z1, 15)[1:-1]:
         box = local.slice(float(z)).bounds()
+        at.append(z)
         mids.append(((box[0] + box[2]) / 2, (box[1] + box[3]) / 2))
         thick.append(min(box[2] - box[0], box[3] - box[1]))
-    mids, d = np.array(mids), float(np.median(thick))                       # most of a rivet's length is wire
-    wire_at = mids[np.array(thick) <= d + 0.05]
-    bow = float(np.ptp(wire_at, axis=0).max())
-    ends = [max(thick[:3]), max(thick[-3:])]
-    if bow < 0.02 or max(ends) > d + PEEN_WIDER:
-        return None
-    x, y = wire_at.mean(0)
-    for dx in np.linspace(-bow, bow, 9):
-        for dy in np.linspace(-bow, bow, 9):
-            wire = m3d.Manifold.cylinder(float(z1 - z0) - 2 * PEEN_HIGH, d / 2, d / 2, 48).translate(
-                [x + dx, y + dy, z0 + PEEN_HIGH]).transform(np.column_stack([frame, np.zeros(3)]))
-            if any(_slides_out(wire, out, rest) is None for out in (way, -way)):
-                return f'drawn bowed {bow:.2f} mm: a straight {d:.2f} mm wire goes through, then is peened at both ends'
-    return None
+    d = float(np.median(thick))                                             # most of a pin's length is wire
+    wire = np.array(thick) <= d + 0.05
+    at, mids = np.array(at)[wire], np.array(mids)[wire]
+    if len(at) < 4:
+        return 0.0, d
+    line = np.column_stack([at, np.ones_like(at)])
+    off = mids - line @ np.linalg.lstsq(line, mids, rcond=None)[0]          # a tilted axis is not a bend
+    return float(np.ptp(off, axis=0).max()), d
 
 
-def _pin_failures(name: str, pin: m3d.Manifold, declared: Pin | None, rest: m3d.Manifold) -> tuple[list[str], list[str]]:
+def _pin_failures(name: str, pin: m3d.Manifold, declared: Pin | None, rest: m3d.Manifold, threaded: bool = False) -> tuple[list[str], list[str]]:
     said = f'{name}: ' if declared else f'{name}: no answer to how it is put in: '
     if _meet(rest, pin) > TOUCH_MM3:
         return [f'{said}it cannot be put in: the pin is one solid with what it turns in ({_meet(rest, pin):.3f} mm3 of it '
                 'lie in the metal)'], []
     way = _unit(declared.way) if declared else _axis(pin)
+    bend, d = _bend(pin, way)
+    if not threaded and BENT <= bend <= d / 2:     # a thread's turns are no bend             # more than that is a formed part, which the way in below judges
+        return [f'{name}: drawn bent {bend:.2f} mm: a pin is straight stock. Draw it and every bore it passes on one straight '
+                'line'], []
     ends = (way, -way)
     formed = declared.formed if declared else ''
     if not formed:
@@ -307,8 +306,6 @@ def _pin_failures(name: str, pin: m3d.Manifold, declared: Pin | None, rest: m3d.
     if not declared and (bare := _wire(pin, way)) is not None:      # a rivet drawn finished: both its heads are peened
         if any(_slides_out(bare, out, rest) is None for out in ends):
             return [], [f'{name}: a plain wire goes through, then both its heads are peened at the bench']
-    if not declared and (said_bowed := _straight_wire(pin, way, rest)):
-        return [], [f'{name}: {said_bowed}']
     return [f'{said}it cannot be put in: no straight way, either end first ({"; ".join(why) or "something stands in it"}). '
             'A ball or cap that is put on after is a body of its own, with its thread or joint declared'], []
 
@@ -435,11 +432,36 @@ def sheet(order, assembly=None) -> list[str]:
     return lines
 
 
-def _spring_failures(c: Closure, bite: float, bodies: dict, casting: bool, karat: int, colour: str):
+def _free_failure(s: Spring, casting: m3d.Manifold, thick: float) -> str:
+    """Cut through at the declared root, the leaf must come off as a body of its own. '' when it does."""
+    root, tip = np.asarray(s.root, float), np.asarray(s.tip, float)
+    d = _unit(tip - root)
+    bend = _unit(np.asarray(s.bend, float) - d * float(np.asarray(s.bend, float) @ d))
+    slab = m3d.Manifold.cube((60.0, thick + 0.04, 2 * CAST_SLIT), True).transform(       # the leaf's own section only:
+        np.column_stack([np.cross(bend, d), bend, d, root]))                             # what lies under a bend stays
+    dot = lambda p: m3d.Manifold.cube((0.06,) * 3, True).translate(p.tolist())
+    holds = lambda body, p: abs((body ^ dot(p)).volume()) > 1e-9
+    section = [c for c in (casting ^ slab).decompose() if holds(c, root)]
+    if not section:
+        return f'there is no metal at its declared root {root.round(2).tolist()}'
+    bodies = (casting - _sum(section)).decompose()
+    leaf = [b for b in bodies if holds(b, tip - d * 0.2)]
+    if not leaf:
+        return f'there is no metal at its declared tip {tip.round(2).tolist()}'
+    held = [b for b in bodies if holds(b, root - d * (CAST_SLIT + 0.1))]
+    others = _sum(b for b in bodies if b is not leaf[0])
+    gap = leaf[0].min_gap(others, CAST_SLIT + 0.1) if not others.is_empty() else np.inf
+    if (held and holds(leaf[0], root - d * (CAST_SLIT + 0.1))) or gap < CAST_SLIT - 1e-3:
+        return (f'the leaf does not come free: cut at its root it is still joined, or a slit under {CAST_SLIT} mm (which casts '
+                'shut) is all that parts it')
+    return ''
+
+
+def _spring_failures(c: Closure, bite: float, bodies: dict, cast: dict, karat: int, colour: str):
     s, name = c.spring, c.name
     if s is None:
         return [f'{name}: no answer to whether its spring stays elastic: declare the leaf (Closure.spring)'], []
-    if why := _state_failure(s, casting):
+    if why := _state_failure(s, s.body in cast):
         return [f'{name}: the spring: {why}'], []
     limit, why = spring_limit(s.state, karat, colour)
     if limit is None:
@@ -449,6 +471,10 @@ def _spring_failures(c: Closure, bite: float, bodies: dict, casting: bool, karat
     if s.size:
         (length, t), travel = s.size, bite
         notes.append(f'{name}: the leaf\'s size {length:g} x {t:g} is declared, not measured')
+        if not (s.root and s.tip):
+            notes.append(f'{name}: the leaf\'s freedom from its casting is not measured: declare its root and tip (Spring)')
+        elif why := _free_failure(s, shut, t):
+            return [f'{name}: the spring: {why}'], []
     else:
         bend, root, tip = _unit(s.bend), np.asarray(s.root, float), np.asarray(s.tip, float)
         length = float(np.linalg.norm(tip - root))
@@ -478,6 +504,8 @@ def _spring_failures(c: Closure, bite: float, bodies: dict, casting: bool, karat
         elif travel + ENGAGE_PLAY < bite:
             return [f'{name}: the spring travels {travel:.2f} mm and the catch is {bite:.2f} deep: it cannot be opened'], []
         t = float(np.median(thick))
+        if why := _free_failure(s, shut, t):           # its own body: what it mates with is checked apart from it
+            return [f'{name}: the spring: {why}'], []
     strain = 1.5 * t * travel / length ** 2
     state = {'': 'as cast', 'cast': 'as cast'}.get(s.state, s.state)
     said = (f'{name}: a {length:.1f} mm leaf {t:.2f} thick bent {travel:.2f} mm strains {100 * strain:.2f} % '
@@ -616,7 +644,7 @@ def _closure_failures(c: Closure, cast: dict, bought: dict, shells: list, others
         bite = _bite(moving, shut_path, rest, _unit(c.spring.bend))
     if worn := _worn_off(c, bite):
         return worn, []
-    bad, notes = _spring_failures(c, bite - c.filed, bodies, c.spring is not None and c.spring.body in cast, karat, colour)
+    bad, notes = _spring_failures(c, bite - c.filed, bodies, cast, karat, colour)
     if bad:
         return bad, notes
     return opens or ([], [f'{name}: held by an undercut {bite - c.filed:.2f} mm deep', *notes])
@@ -642,7 +670,7 @@ def _snap(c: Closure, bodies: dict, cast: dict, karat: int, colour: str):
         return [f'{c.name}: nothing keeps it shut: it opens without the spring giving'], []
     if worn := _worn_off(c, bite):
         return worn, []
-    bad, notes = _spring_failures(c, bite - c.filed, bodies, c.spring.body in cast, karat, colour)
+    bad, notes = _spring_failures(c, bite - c.filed, bodies, cast, karat, colour)
     if bad:
         return bad, notes
     filed = f'; file the catch by {c.filed:g} mm' if c.filed else ''
@@ -759,7 +787,8 @@ def check(metal, order, assembly=None, findings=(), castings=()) -> tuple[list[s
             bad, said = _post_failures(name, bodies[name], whole, _sum(v for k, v in bodies.items() if k != name),
                                        bool(re.search('screw|thread', _words(name))))
         else:
-            bad, said = _pin_failures(name, bodies[name], pins.get(name), rest)
+            bad, said = _pin_failures(name, bodies[name], pins.get(name), rest,
+                                      any(c.thread and name in (c.thread.male, c.thread.female) for c in declared))
         for line in bad:
             (asked if 'no answer' in line else failing).append(line)
         notes += said

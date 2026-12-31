@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 from contextlib import contextmanager
+import dataclasses
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -149,8 +150,13 @@ def bowed(sag: float):
     return run(parts, [('hinge pin', pin)])
 
 
-def test_a_rivet_drawn_bowed_with_its_bore_passes_a_straight_wire():
-    assert not bowed(.15), bowed(.15)
+def test_a_pin_drawn_bent_with_its_bore_is_refused():
+    refused(bowed(.04), 'hinge pin', 'straight stock')
+    refused(bowed(.15), 'hinge pin', 'straight stock')
+
+
+def test_the_same_pin_drawn_straight_passes():
+    assert not bowed(0.0), bowed(0.0)
 
 
 def test_a_bore_bowed_more_than_its_play_takes_no_straight_wire():
@@ -444,6 +450,50 @@ def test_the_sheet_says_the_state_and_the_workshop_step():
 def test_the_sheet_says_to_try_a_bought_tie_clip():
     lines = C.sheet(checklist.Order('tie_bar', '18k'), None)
     assert any('fit not measured: try it before setting stones' in line for line in lines), lines
+
+
+# ---- a leaf has to be free of its own casting (lead, on glbr0031) -----------------------------------------------------
+
+def joined(gap: float):
+    """A post from the tongue's base up to the middle of the leaf, `gap` short of it; 0: solid with it."""
+    under = Y1 - .35
+    return tongue(.42 if False else 0.0) + box((9.8, 10.4), (-1.0, under - gap if gap else under + .02), (.6, .95))
+
+
+def freed(gap: float):
+    shut = clasp(.42)
+    shut = dataclasses.replace(shut, pressed=(('tongue', tongue(.42) + (joined(gap) - tongue())),))
+    return run([('box', box_half()), ('tongue', joined(gap))], [], [shut])
+
+
+def test_a_leaf_solid_with_its_casting_along_its_length_is_no_spring():
+    refused(freed(0.0), 'box clasp', 'does not come free')
+
+
+def test_a_slit_narrower_than_casting_keeps_open_counts_as_closed():
+    refused(freed(.1), 'box clasp', 'does not come free')
+
+
+def test_a_slit_wide_enough_to_cast_is_open():
+    assert not [line for line in freed(.5) if 'come free' in line], freed(.5)
+
+
+def sized(gap: float, root=True):
+    """The same, the leaf declared by its size, as a U or a hook is."""
+    shut = clasp(.42)
+    leaf = dataclasses.replace(shut.spring, size=(9.5, .35), **({} if root else {'root': (), 'tip': ()}))
+    shut = dataclasses.replace(shut, spring=leaf, pressed=(('tongue', tongue(.42) + (joined(gap) - tongue())),))
+    return both([('box', box_half()), ('tongue', joined(gap))], [], [shut])
+
+
+def test_a_leaf_declared_by_its_size_has_to_come_free_too():
+    refused(sized(0.0)[0], 'box clasp', 'does not come free')
+    assert not [line for line in sized(.5)[0] if 'come free' in line], sized(.5)[0]
+
+
+def test_a_leaf_with_no_root_declared_is_asked_for_it():
+    said = sized(.5, root=False)[1]
+    assert any('freedom' in line and 'root' in line for line in said), said
 
 
 # ---- a nib that snaps behind a window (the checks session's cases) ---------------------------------------------------
