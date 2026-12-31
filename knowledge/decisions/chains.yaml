@@ -1,5 +1,5 @@
 # Necklace and chain, decisions in the order a designer takes them. Format: the header of settings.yaml.
-# The map: knowledge/coverage/map_necklace_chain.tsv
+# The map: knowledge/coverage/map_necklace_chain.yaml
 decisions:
   chain_type_from_photo:
     question: 'How do I tell which chain it is from a photo: cable, curb, figaro, rolo, box, rope, snake, wheat or byzantine?'

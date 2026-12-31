@@ -1,5 +1,5 @@
 # Openwork and scroll work, decisions in the order a designer takes them. Format: the header of settings.yaml.
-# The map: knowledge/coverage/map_openwork_scroll.tsv
+# The map: knowledge/coverage/map_openwork_scroll.yaml
 decisions:
   openwork_kind:
     question: Which technique made this openwork, and how do I tell from a photo?

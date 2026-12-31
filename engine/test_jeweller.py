@@ -11,6 +11,7 @@ import sys
 import tempfile
 import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -354,8 +355,9 @@ def test_broken_and_cut_tool_calls_never_run():
         assert 'refusal' in j.run()['why']
 
 
-def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
-    """AG-14: the coarse reader and the judge, each stop reason."""
+@contextmanager
+def stubbed_readers():
+    """The readers' pictures stubbed out → (the unusable answers by name, a SAME answer, a second reader's)."""
     from bench import look
     real, matt = look.beside_photo, look.matt
     look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
@@ -367,6 +369,14 @@ def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
     bad = {'max_tokens': thought, 'cut json': text('{"worst":', 'max_tokens'),
            'schema': text('x', 'schema_enforcement_failed'), 'refusal': text('', 'refusal')}
     try:
+        yield bad, same, same2
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
+def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
+    """AG-14: the coarse reader and the judge, each stop reason."""
+    with stubbed_readers() as (bad, same, same2):
         for name, answer in bad.items():
             tries = 1 if name == 'refusal' else 2
             with tempfile.TemporaryDirectory() as d:
@@ -385,6 +395,11 @@ def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
                 assert out['status'] == 'cannot_be_made', (name, out)
                 told = client.requests[-1]['messages'][-1]['content'][0]
                 assert told['is_error'] and 'judge' in told['content'][0]['text'], (name, told)
+
+
+def test_a_reader_asked_again_is_counted_when_its_second_answer_is_good():
+    """AG-14, the other half: a file of its own keeps each half within a CI shard."""
+    with stubbed_readers() as (bad, same, same2):
         for name in ('max_tokens', 'cut json', 'schema'):                 # asked again, the answer counts
             with tempfile.TemporaryDirectory() as d:
                 j, client = job(d, [call('hand_over', notes='x'), bad[name], same, same2])
@@ -394,9 +409,6 @@ def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
                 assert j.run()['status'] == 'delivered', (name, j.run())
                 asked = sorted(r['max_tokens'] for r in client.requests[1:4])         # two readers, one asked again
                 assert asked == [32_000, 32_000, 32_000 if name == 'schema' else 64_000], (name, asked)
-    finally:
-        look.beside_photo, look.matt = real, matt
-
 
 def test_the_records_name_the_models_that_answered_not_the_one_asked():
     """AG-13: the server may hand a refused request to a fallback model."""
@@ -1719,9 +1731,46 @@ def test_the_designer_is_the_founders_choice_of_model():
     assert model.Model(name='another').name == 'another'
 
 
-if __name__ == '__main__':
-    tests = [(n, f) for n, f in list(globals().items()) if n.startswith('test_') and callable(f)]
-    for name, fn in tests:
-        fn()
+# The file as one took over 25 minutes: the slowest tests run from a file of their own, test_jeweller_<part>.py.
+# A test named nowhere here runs from this file, so a new one is never left out.
+PARTS = {
+    'b': (
+        'test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job',
+    ),
+    'e': (
+        'test_a_reader_asked_again_is_counted_when_its_second_answer_is_good',
+    ),
+    'c': (
+        'test_a_hand_over_owes_both_weights_and_signs_for_every_file',
+        'test_the_checker_holds_the_piece_to_its_recorded_sizes',
+        'test_the_lighter_version_is_rebuilt_while_the_pictures_are_drawn',
+        'test_a_lighter_version_of_another_shape_is_not_delivered',
+        'test_nothing_is_handed_over_before_the_knowledge_was_used',
+        'test_the_brief_comes_from_the_reading_and_a_job_ends_with_its_lessons',
+    ),
+    'd': (
+        'test_a_heavy_piece_goes_out_in_two_weights_and_is_judged_once',
+        'test_a_line_the_second_jeweller_calls_unrelated_stays_open_until_it_is_settled',
+        'test_the_sign_off_hears_the_readings_elements',
+        'test_the_lighter_version_is_signed_off_while_the_judge_looks_and_dropped_when_it_refuses',
+        'test_a_change_round_starts_from_the_accepted_piece_or_says_why_not',
+        'test_a_piece_goes_out_only_through_the_checker',
+    ),
+}
+
+
+def run(part: str | None = None) -> None:
+    """Run the tests of one part, or with no part every test that no part names."""
+    every = {n: f for n, f in globals().items() if n.startswith('test_') and callable(f)}
+    named = {n for names in PARTS.values() for n in names}
+    if unknown := sorted(named - set(every)):
+        raise NameError(f'PARTS names no such test: {unknown}')
+    tests = PARTS[part] if part else [n for n in every if n not in named]
+    for name in tests:
+        every[name]()
         print('ok', name, flush=True)
     print(f'{len(tests)} tests passed; sandbox {"on" if WALLS else "NOT INSTALLED"}')
+
+
+if __name__ == '__main__':
+    run()
