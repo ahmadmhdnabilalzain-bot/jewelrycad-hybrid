@@ -171,6 +171,13 @@ def test_gate_readings():
     print('gate: CB13 gets its reading and its rebuilt-form judgment; CB08 and N4 none')
 
 
+def guards(P):
+    """The guard tests, run by test_fine_detail_guards.py: a file of their own for the CI shards."""
+    test_guards(P)
+    test_a_word_with_no_strokes_keeps_the_input(P)
+    test_a_refused_layer_keeps_the_input(P)
+
+
 if __name__ == '__main__':
     import tempfile
     P = piece()                       # the guard tests: test_fine_detail_guards.py, for the CI shards
