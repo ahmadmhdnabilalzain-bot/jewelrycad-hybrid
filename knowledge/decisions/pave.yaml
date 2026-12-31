@@ -37,7 +37,7 @@ decisions:
 
   eternity_stone_count:
     question: How many stones go round a full eternity ring of a given stone size and ring size, and how does the last one close evenly?
-    when: full eternity or a diamond wedding band set all round; the count is read from the photo or worked out for another size
+    when: full eternity or a diamond wedding band set all round; how many to model, the count is read from the photo or worked out for another size
     for: [ring.eternity, shank.pave, shank.shared_prong, shank.channel]
     page: 'knowledge/expert/design_vocabulary/proportions.yaml#eternity'
     answer: "Calculation: girdle circle D = bore + 2 x h (h = metal from the finger to the girdle, about 1.5-1.7 for 2.5 mm stones). N = floor(pi x D / (d + gap 0.1)), then gap = pi x D / N - d: share the rest evenly, never one odd stone. Example, bore 17.32 (a 7), d 2.5, h 1.5: D 20.32, N 24, gap 0.16. Gap over 0.25: change h a little or the stone by 0.1"
@@ -199,3 +199,25 @@ decisions:
     basis: Stuller CAD production standard (PV-031, PV-032); 0.15 x stone is the crown of a round (GIA proportions); no code holds it
     agrees: []
     supersedes: [PV-031, PV-032]
+
+  pave_beads_cast_or_raised:
+    question: Are pave beads and claws cast with the piece, or raised by the setter from solid metal?
+    when: 'pave, bead or bright cut setting: whether to model the beads or leave plain metal'
+    for: [pave, shank.pave, head.dome_pave]
+    page: agent/skills/stones.md
+    answer: 'Model what the setter named asks for, else: cast beads 0.45 to 0.6 across (engine fancy_pave BEAD_MM); plain metal with drilled seats only for a hand pave setter, who raises and bright cuts beads from dense metal. Never cast beads on porous or heavy sections; ask the setter; measure it on the model'
+    grade: C
+    basis: 'trade practice on both sides (Ganoksin forum threads, read as search excerpts: cast pave beads are short and hold, raised beads need solid metal); no published rule; our judgement, ask the setter'
+    agrees: []
+    supersedes: []
+
+  pave_on_a_flexing_part:
+    question: May stones go across a part that flexes or a split arm, and how are they kept?
+    when: pave or shared prongs on a split or thin shank, a curved arm, a springy part or across a joint
+    for: [pave, shank.pave, shank.split, bracelet, shank.channel]
+    page: agent/skills/stones.md
+    answer: 'No stone spans a joint or a part that springs. Stiffen it first: tie split arms with a bridge every 4 to 6 mm and under the head, keep 0.6 or more under each culet and no stones on the palm side; else channel or bezel there, not shared prongs. Measure the deflection by hand on the first casting; ask the setter; measure it on the model'
+    grade: C
+    basis: 'our judgement: flexing opens the seats (bench threads on Orchid and jewellery forums, search excerpts, say thin drilled shanks warp and drop stones; no published spacing found); ask the setter'
+    agrees: []
+    supersedes: []

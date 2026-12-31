@@ -1,0 +1,71 @@
+id	kind	question
+ring-01	ring	Can a wide band be worn in the same size as a narrow one?
+ring-02	ring	How is a three stone ring's side stones sized against the centre stone?
+ring-03	ring	How high should the side heads sit next to the centre head on a three stone ring?
+ring-04	ring	What keeps a halo from snagging and how far should it sit from the centre stone?
+ring-05	ring	How does a tension look ring with a hidden bridge differ from a true tension setting?
+ring-06	ring	How is a bypass ring kept from twisting out of shape when it is sized?
+ring-07	ring	How thick may a stacking band be before it bends?
+ring-08	ring	What inner profile does a heavy wide band need so it slides over the knuckle?
+ring-09	ring	Can a ring with a wide shank and narrow knuckle be fitted with sizing beads or a spring insert?
+ring-10	ring	How deep may a ring be engraved inside without weakening it?
+stone-01	stone	How are two birthstones of different depth set level in one ring?
+stone-02	stone	What setting protects a pearl on a ring?
+stone-03	stone	How is a stone with a chipped or uneven girdle measured before I draw the seat?
+stone-04	stone	Which way are claws turned on a square stone so they do not catch?
+stone-05	stone	How is a heart shaped stone held at the cleft?
+stone-06	stone	Can lab grown and natural stones of the same size use the same seat?
+stone-07	stone	How do I set a stone that the customer brings from an old ring?
+stone-08	stone	What is drawn for a half drilled pearl peg and how long is the peg?
+stone-09	stone	How is a cluster of different sizes arranged so it reads round?
+stone-10	stone	What metal colour do the claws take under a yellow diamond or a coloured stone?
+letter-01	letter	How do I turn a child's handwriting or a signature into a pendant that casts?
+letter-02	letter	How are two names joined on one pendant without reading as one word?
+letter-03	letter	Where do the chain loops go on a vertical name?
+letter-04	letter	What is done with the dot of an i or j on a cut name?
+letter-05	letter	How tall must an inside ring inscription be to stay legible after wear?
+letter-06	letter	How are initials interlaced on a monogram so they read in the right order?
+letter-07	letter	Should an Arabic name sit on one baseline or stack?
+letter-08	letter	What polish is given to a name pendant's letters and their edges?
+brooch-01	brooch	Which catch does a heavy brooch take and can it open on its own?
+brooch-02	brooch	How is a brooch worn on a hat or a scarf without tearing it?
+brooch-03	brooch	How are wings or petals that stand free kept from snapping?
+brooch-04	brooch	What hole or loop lets a brooch carry a safety chain?
+joint-01	joint	Which parts are laser welded rather than soldered and why?
+joint-02	joint	How is a broken or porous spot repaired after casting?
+joint-03	joint	How is a tongue of a box clasp kept from losing its spring?
+joint-04	joint	What clearance does a swivel or trembler need?
+joint-05	joint	How is a detachable element screwed on so it cannot unscrew itself?
+joint-06	joint	How are two halves of a hollow piece aligned and joined?
+finish-01	finish	How is a two tone piece masked for rhodium?
+finish-02	finish	What finish hides fingerprints and scratches on a man's piece?
+finish-03	finish	How is a brushed or satin finish kept separate from a polished edge?
+finish-04	finish	Can a blackened recess survive daily wear?
+finish-05	finish	How is yellow gold made to look antique?
+chain-01	chain	How is a chain's weight estimated for a quotation before it is made?
+chain-02	chain	Can a cast chain replace a machine chain?
+chain-03	chain	How are stations soldered into a bought chain without annealing it soft?
+bangle-01	bangle	What is the difference in wall between an open cuff and a closed bangle?
+bangle-02	bangle	How is a bangle measured for a woman who cannot close her thumb far?
+earring-01	earring	How do I stop a hoop with stones spinning so the stones face forward?
+earring-02	earring	Which earring backs suit a child or a sensitive ear?
+earring-03	earring	How are chandelier tiers weighted so they hang straight?
+pendant-01	pendant	How is a cross or symbol pendant kept from snapping at the thinnest arm?
+pendant-02	pendant	What bail opening takes the customer's existing thick chain?
+pendant-03	pendant	How is an enamel pendant cast so the enamel holds?
+order-01	order	What should the customer send with the order besides a photo?
+order-02	order	How long does a custom piece take from model to delivery?
+order-03	order	What tolerance between the approved render and the finished piece is told to the customer?
+order-04	order	What is written on the spec sheet for the setter?
+order-05	order	Can the customer's old gold be used in the casting?
+order-06	order	What is checked when the piece arrives back from the caster before it is set?
+turkish-01	turkish	How is a Turkish alem or evil eye pendant drawn?
+gulf-01	gulf	How is a Gulf ring chain or slave bracelet sized to the hand?
+islamic-01	islamic	What is the size of a men's Quran pendant and how is it kept closed?
+casting-01	casting	How is a very thin flat plate cast without warping?
+casting-02	casting	Can a hollow piece be cast in one pour with its core?
+casting-03	casting	How much must a sharp point be blunted so it casts and does not prick?
+casting-04	casting	What happens to stones of different kinds in the burnout if cast in place?
+cufflink-01	cufflink	How heavy may one cufflink be before it pulls the shirt cuff?
+tiebar-01	tiebar	Can a tie bar carry stones without them knocking off?
+anklet-01	anklet	What clasp and gap does an anklet need so it does not come off with walking?

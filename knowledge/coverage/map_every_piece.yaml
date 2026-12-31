@@ -1,0 +1,9 @@
+# Decisions every cast piece takes whatever its kind; rows are in knowledge/decisions/.
+kind: every_piece
+for: [ring, pendant, earring, bracelet, necklace, anklet, brooch, cufflinks, tie_bar]
+asked: 'polish(?:ing)? allowance|quality check|what (?:should|must) (?:the )?(?:customer|order)'
+places:
+- decision: model size, polish and floors
+  axes: [karat, face]
+  rows: [casting_and_finishing]
+  state: weak

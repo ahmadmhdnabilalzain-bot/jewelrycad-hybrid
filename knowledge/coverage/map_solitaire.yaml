@@ -28,3 +28,4 @@ places:
   - {decision: scale and stone shape from the photo, axes: [finger size], rows: [photo_scale_and_stone_shape], state: weak}
   - {decision: finish and the metal it takes, axes: [metal], rows: [polishing_allowance], state: weak}
   - {decision: checks before the file leaves, axes: [every], rows: [file_checks_before_sending], state: weak}
+  - {decision: cathedral arm section, axes: [head height], rows: [cathedral_arm_strength], state: weak}

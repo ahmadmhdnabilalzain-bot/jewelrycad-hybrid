@@ -387,3 +387,91 @@ decisions:
       only where our gauges are not final; ask the customer and the finisher
     agrees: []
     supersedes: []
+
+  wide_band_size:
+    question: Does a wide band need a larger size than a narrow one?
+    when: sizing a wide, heavy or thick ring
+    for: [ring]
+    page: agent/skills/resize.md
+    answer: 'Yes: add about a quarter size from 6 mm wide, half a size from 8 to 10 mm, more over 10; a comfort fit dome needs a little less added. Measure the finger with a band of the same width, ask the customer'
+    grade: C
+    basis: common trade advice, no table opened; our judgement; measure
+    agrees: []
+    supersedes: []
+
+  wide_band_over_knuckle:
+    question: What inside shape lets a heavy wide band slide over the knuckle?
+    when: a large knuckle, a wide band that sticks, a stiff ring
+    for: [ring, ring.band.wide]
+    page: agent/skills/wearing.md
+    answer: Comfort dome inside 0.2 to 0.35 deep with both edges rounded 0.5 to 0.8 radius; keep width under the finger 5 mm or less on a big knuckle, or add sizing beads or a spring insert inside the palm side; ask the customer the knuckle and finger sizes; measure it on the model
+    grade: C
+    basis: comfort_fit_dome and our judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  sizing_beads_insert:
+    question: Can a ring with a big knuckle be fitted with sizing beads or a spring insert?
+    when: a knuckle much larger than the finger, a ring that turns
+    for: [ring]
+    page: agent/skills/resize.md
+    answer: 'Yes, on the inside of the shank at the bottom: two sizing beads about 1.5 to 2 mm across, or a sizing spring added at the bench; size for the knuckle, then take up 1 to 2 sizes with them; keep a flat 6 to 10 mm arc for them in the model; ask the jeweller; measure it on the model'
+    grade: C
+    basis: trade practice, no page opened; our judgement
+    agrees: []
+    supersedes: []
+
+  stacking_band_floor:
+    question: How thin may a stacking or wire band be before it bends?
+    when: thin stacking bands and wire rings
+    for: [ring.stacking, ring.band, ring]
+    page: agent/skills/shanks.md
+    answer: Thickness at least 1.0 mm in 18k and 14k, 1.25 in 21k, 1.4 in 22k (shank_thickness); 1.2 to 1.5 wide; half round keeps more section than a flat wire; thinner bends out of round in daily wear; measure
+    grade: C
+    basis: shank_thickness floors and our judgement; measure and ask the caster
+    agrees: []
+    supersedes: []
+
+  three_stone_proportion:
+    question: What proportion do the flanking stones of a three stone ring take, and at what height?
+    when: three or five stone ring proportions
+    for: [ring.three_stone, ring.five_stone]
+    page: agent/skills/heads.md
+    answer: Flanking stones 0.6 to 0.75 of the main one in diameter (0.5 for a strong one); their girdles 0.5 to 1.0 mm below the main girdle, tables stepping down; leave 0.2 or more between girdles or shared claws, and check a band sits flush. Ask the customer; measure it on the model
+    grade: C
+    basis: common proportion, our judgement; ask the customer and measure the photo
+    agrees: []
+    supersedes: []
+
+  halo_distance_snag:
+    question: How far does a halo sit from the centre stone, and what keeps it from snagging?
+    when: halo spacing and height, a halo that catches on cloth
+    for: [head.halo, ring.halo]
+    page: agent/skills/heads.md
+    answer: Halo stones touching or up to 0.1 to 0.2 from the centre girdle, their tables 0.5 to 1.0 below the centre table, claws rounded and no point standing out; a bead rim 0.3 to 0.5 outside the stones; keep the whole head under 8 mm high; ask the setter; measure it on the model
+    grade: C
+    basis: engine halo_head and our judgement; ask the setter
+    agrees: []
+    supersedes: []
+
+  look_of_tension:
+    question: How is a tension look made when a true tension setting cannot be used?
+    when: a photo of a stone held between two ends, in cast gold or with a small stone
+    for: [head.tension, ring.tension, ring]
+    page: agent/skills/settings_rare.md
+    answer: 'A hidden half bezel or two claws plus a bridge under the stone inside the ends: the ends look open, the metal carries the stone; a true tension setting needs hardened alloy, a stone of Mohs 9 or more and the engine refuses it in 21k and 22k; ask the setter'
+    grade: C
+    basis: engine seats.tension_head rule and our judgement; ask the setter
+    agrees: []
+    supersedes: []
+
+  bypass_keeps_shape:
+    question: How is a bypass or crossover ring kept from twisting out of shape when it is sized?
+    when: resizing or wearing a bypass, toi et moi or crossover ring
+    for: [ring.bypass, shank.bypass, ring.toi_et_moi, shank.crossover]
+    page: agent/skills/shanks.md
+    answer: Keep a solid plain segment of 8 to 10 mm at the bottom for sizing, join the crossing arms where they pass (not just touching), arms 1.6 to 2.0 thick; size by one to two sizes only; say it on the sheet and ask the jeweller; measure it on the model
+    grade: C
+    basis: openwork_sizing_segment rule applied, our judgement
+    agrees: []
+    supersedes: []

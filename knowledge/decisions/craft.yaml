@@ -108,3 +108,135 @@ decisions:
     basis: "trade glossaries (https://www.langantiques.com/university/); search excerpt, page not opened; no code holds it"
     agrees: []
     supersedes: [DQ-020]
+
+  letters_overlap:
+    question: How far must letters overlap or touch so a cut or cast name does not crack at the joints?
+    when: a name pendant, bracelet or monogram joined edge to edge
+    for: [motif.lettering, engraving]
+    page: agent/skills/wearing.md#Children, small letters, small safe sizes
+    answer: Overlap neighbours by at least the stroke width (0.6 to 1.0 mm), never a point or edge touch; a dot or accent gets its own bridge of the stroke width. Measure each joint on the STL; ask the caster
+    grade: C
+    basis: wearing.md (our judgement) and lettering.md section 4; no published overlap found; ask the caster
+    agrees: []
+    supersedes: []
+
+  name_cast_or_cut:
+    question: Is a name pendant cast, or cut from sheet by saw or laser?
+    when: choosing how a name or word pendant is made
+    for: [motif.lettering]
+    page: agent/skills/lettering.md
+    answer: 'Cast when the letters have depth, rounded strokes, raised parts or stones; cut from 0.7 to 1.1 mm sheet for a flat plain script (denser, tougher than a casting of the same size). This pipeline delivers a cast STL: give the laser the 2D outline too if the maker cuts. Strokes 1.0 mm or more either way; measure it on the model'
+    grade: C
+    basis: thickness from shop listings (wearing.md, UNCONFIRMED); our judgement, ask the maker
+    agrees: []
+    supersedes: []
+
+  stones_on_letters:
+    question: Can stones be set along the letters of a name, and how wide must the strokes be?
+    when: diamonds or stones on a name, initial or letter pendant
+    for: [motif.lettering, stones]
+    page: agent/skills/stones.md
+    answer: 'Yes, on broad strokes only: stroke = stone + 1.0 mm (about 2.0 to 2.3 for 1.0 to 1.3 stones) and 0.4 to 0.6 under the culet; pave with beads, never on hairlines or joins; the letter is then 1.2 to 1.6 thick. Ask the setter; measure it on the model'
+    grade: C
+    basis: metal_left_for_the_setter (Ganoksin bench articles) applied to a stroke; the depth is our judgement; ask the setter
+    agrees: []
+    supersedes: []
+
+  lettering_vertical_and_loops:
+    question: Where do the chain loops go on a vertical name or a single initial, and what keeps it upright?
+    when: a name read downwards, a vertical pendant, one letter on a bail
+    for: [motif.lettering]
+    page: agent/skills/lettering.md
+    answer: One loop (or a bail) on the top letter, above the centre of mass; if the name leans, move the loop sideways until it hangs level (bench.hanging shows the tilt); two loops at the ends only for a level name. Loop inside 1.5 to 2.0 mm; measure
+    grade: C
+    basis: our judgement from pend_name_letters and pend_hang_level; measure on the STL
+    agrees: []
+    supersedes: []
+
+  dot_of_latin_letter:
+    question: What is done with the dot of an i or j, or an accent, on a cut or cast name?
+    when: i, j, accents and diacritics in a cut-out word
+    for: [motif.lettering]
+    page: agent/skills/lettering.md
+    answer: 'Bridge it: join the dot to its letter or a neighbour with a neck as wide as the stroke, or turn the dot into a stone or a heart joined the same way; never leave it loose. Measure the neck, 0.6 to 1.0 mm; ask the caster'
+    grade: C
+    basis: our judgement from name_cut_out_floors and lettering.md; ask the caster
+    agrees: []
+    supersedes: []
+
+  handwriting_to_pendant:
+    question: How do a handwriting sample or a signature become a pendant that casts?
+    when: a child or parent handwriting, a signature, a drawing turned into jewellery
+    for: [motif.lettering]
+    page: agent/skills/lettering.md
+    answer: Ask for a flat, sharp scan at full size; trace the line (bench.rectify), thicken every stroke to 0.8 to 1.2 mm, join loose pieces and keep the hand irregular; 25 to 50 mm long. Show the outline before modelling; ask the customer and measure
+    grade: C
+    basis: our judgement on the name_cut_out_floors floors; ask the customer
+    agrees: []
+    supersedes: []
+
+  two_names_one_pendant:
+    question: How are two or more names put on one pendant without reading as one word?
+    when: couples or family names on one piece
+    for: [motif.lettering]
+    page: agent/skills/lettering.md
+    answer: Stack them, or put them on two lines or interlocked rings, with a heart or small mark between; space between names wider than the space inside a word (1.5 to 2 letter widths); join by one bridge or a shared frame 0.8 to 1.0 wide; ask the customer the order; measure it on the model
+    grade: C
+    basis: our judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  inside_inscription_size:
+    question: How tall must an inscription inside a ring be so it stays readable after wear?
+    when: engraving inside a ring or bracelet, a date or words on the inside face
+    for: [motif.lettering, ring, engraving]
+    page: agent/skills/lettering.md
+    answer: Letters 1.5 to 2.5 mm high, line 0.2 to 0.3 wide and 0.2 to 0.3 deep, on a flat or gently domed inside at least 0.5 mm wider than the letters; usually engraved or laser marked after casting, never cast. Ask the engraver; measure it on the model
+    grade: C
+    basis: our judgement; casting floors (raised_and_engraved_letters) are for cast lettering, not hand or laser engraving; ask the engraver
+    agrees: []
+    supersedes: []
+
+  text_on_a_worn_ring:
+    question: Should lettering on a ring be raised, engraved or pierced, given that rings are rubbed every day?
+    when: choosing the lettering technique for a ring or a man signet with words
+    for: [motif.lettering, ring, relief.sigil]
+    page: agent/skills/medals.md
+    answer: Engraved (0.4 to 0.5 deep) or raised low inside a raised border lasts longest; high raised letters wear flat first; pierced lettering only on a wide band with a frame each side, strokes 0.8 or more. Say the wear; ask the customer and measure
+    grade: C
+    basis: medals.md (the rim takes the wear, judgement) and raised_and_engraved_letters floors; no published wear data; ask the caster
+    agrees: []
+    supersedes: []
+
+  karat_order_questions:
+    question: What should the customer send with an order besides a photo?
+    when: 'starting an order from a picture: what to ask'
+    for: [every]
+    page: agent/skills/reading_the_card.md
+    answer: Metal and karat and colour, size (finger, wrist, length) measured, budget or target grams, stone kinds and sizes or whether theirs are used, wording spelled out, who wears it and when, a second view or the back if they have it, a date. Ask before modelling
+    grade: C
+    basis: our judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  delivery_time_custom:
+    question: How long does a custom piece take from model to delivery?
+    when: quoting a lead time to a customer
+    for: [every]
+    page: agent/skills/finish_plan.md
+    answer: 'No sourced figure: add up model and approval, print, casting, finishing, setting, hallmarking and any bought part; quote only after the caster and setter give theirs, ask them'
+    grade: C
+    basis: our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  monogram_order_and_interlace:
+    question: How are the initials of a monogram arranged and interlaced so they read in the right order?
+    when: a Latin monogram or cipher of two or three letters, interlocked or stacked initials
+    for: [motif.lettering]
+    page: agent/skills/lettering.md
+    answer: 'Three letters: the surname larger in the middle, first name left, middle right; two letters: equal or the first in front. Customs differ, so copy the photo or ask. Interlaced strokes go over and under in turn as one outline, 0.35 to 0.5 gap at crossings or fully joined; measure it on the model'
+    grade: C
+    basis: lettering.md section 6 (an etiquette page it cites, and design_craft monogram_composition); the gap is our judgement; ask the customer
+    agrees: []
+    supersedes: []

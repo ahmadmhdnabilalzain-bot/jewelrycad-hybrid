@@ -297,6 +297,17 @@ def test_the_lightweight_version_never_ships_the_standard_weight_castings():
     assert abs(sum(m.volume for _, m in light.parts) - light.metal.volume) < 0.01, [m.volume for _, m in light.parts]
 
 
+def test_a_file_that_lays_the_parts_apart_is_judged_as_it_is_cast():
+    """A locket is worn shut, 0.1 mm between case and lid; its file lays the lid beside the case."""
+    worn = SimpleNamespace(parts=[('case', _box(3, 3, 2)), ('lid', _box(3, 3, 1, (0, 0, 1.6)))], links=[], hardware=[])
+    def file(at):
+        return _piece(_box(3, 3, 2) + _box(3, 3, 1, at), assembly=worn)
+    assert not _kinds(split.needed(file((4, 0, 0)))), 'laid 1 mm apart'
+    assert 'moves' in _kinds(split.needed(file((0, 0, 1.6)))), 'the file as worn'
+    assert 'moves' in _kinds(split.needed(file((3.1, 0, 0)))), 'laid apart, but 0.1 mm'
+    assert 'moves' in _kinds(split.needed(_piece(_box(3, 3, 3), assembly=worn))), 'one lump for two parts'
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):
