@@ -173,14 +173,15 @@ def built_differs(built: trimesh.Trimesh, sent: trimesh.Trimesh, order: Order, m
 
 
 def expected(order: Order, reading, grams: float | None = None,
-             built_length_mm: float | None = None) -> final_check.Expected:
+             built_length_mm: float | None = None, castings: tuple = ()) -> final_check.Expected:
     """What the final gate holds the files against. reading: final_check.ReadStones counted on the photo."""
     category = 'earring' if order.kind == 'earrings' else order.kind      # final_check names one of the pair
     return final_check.Expected(
         category, order.bodies, order.inner_diameter_mm, order.karat, order.colour, reading, grams,
         cast_in_place=order.before_casting, open_shank=order.open_shank, swivel=order.swivel, bangle=order.bangle,
         length_mm=order.length_mm, chain_bought_mm=order.chain_bought_mm, wall_mm=order.wall_mm, hollow=order.hollow,
-        built_length_mm=built_length_mm)         # measured here, never Order.built_length_mm: a script's claim
+        built_length_mm=built_length_mm,         # measured here, never Order.built_length_mm: a script's claim
+        castings=castings)
 
 
 PLAY_REACH_MM = 3.0      # no joint of a jewellery chain pulls out further

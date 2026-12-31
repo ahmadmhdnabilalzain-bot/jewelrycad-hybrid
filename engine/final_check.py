@@ -138,6 +138,8 @@ class Expected:
     declared_voids_mm3: list[float] = field(default_factory=list)
     open_shank: bool = False
     swivel: bool = False                         # a bezel cast on its own closes the opening between the band's two ends
+    # the files as cast, closed meshes, each poured on its own (bench.piece.Piece.castings); () = not said
+    castings: tuple = ()
     second_diameter_mm: float | None = None      # a two-finger ring: the +X finger's ID (inner_diameter_mm: the -X one)
     cast_in_place: bool | None = None            # stones cast with the metal; None = as the manifest marks them
     scale: float = 1.0                           # shrink factor written into the STL
@@ -381,8 +383,8 @@ def _openings(fits, edt, c: int, p: float, probe: float, necks) -> tuple[float, 
     return float(room.sum()) * p ** 3, [w for w in wide if w >= DRAIN_SLIT_MM]
 
 
-def castings(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:
-    """The separate castings in the file: each outer shell with the voids sealed inside it."""
+def outer_shells(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:
+    """Each outer shell of the file with the voids sealed inside it."""
     k = _shell_of_face(metal)
     parts = [metal.submesh([np.flatnonzero(k == i)], append=True) for i in range(int(k.max()) + 1)]
     outer = sorted((p for p in parts if p.volume > 0), key=lambda p: p.volume)
@@ -398,11 +400,15 @@ def castings(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:
 
 
 def check_drain(metal: trimesh.Trimesh, expected: Expected | None = None) -> Result:
-    """Each casting read by itself where the order declares several (a swivel's bezel, a hinge's halves): one lying
-    beside another shuts none of its holes, for it is cast alone. A file that declares one is read as it lies."""
-    if expected is None or not (expected.swivel or (expected.bodies or 0) > 1):
+    """Castings poured apart are each read by themselves: one lying beside another shuts none of its holes. Apart are
+    the declared castings, and a swivel's bezel. Several bodies are not enough: links and hinges cast in place have
+    their holes beside each other in the wax too, so without that word the file is read as it lies."""
+    parts = list(expected.castings) if expected else []
+    if not parts and expected and expected.swivel:
+        parts = outer_shells(metal)
+    if not parts:
         return _drain(metal)
-    found = [_drain(part) for part in castings(metal)]
+    found = [_drain(part) for part in parts]
     return max(found, key=lambda r: (r.status == FAIL, r.status == WARN, r.value or 0))
 
 
