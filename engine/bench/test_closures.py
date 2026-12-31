@@ -72,6 +72,23 @@ def test_a_pin_measured_with_no_way_in_is_refused_declared_or_not():
     refused(run(knuckles(), [('clasp pin', headed_pin(BALL + far_ball))]), 'clasp pin', 'cannot be put in')
 
 
+def bayonet(keyway: bool):
+    """A headed pin with a lug past the far end of its knuckle, turned a quarter off the keyway: locked as delivered."""
+    knuckle = rod_x(0, 3, 1.9) - rod_x(-9, 9, .65)
+    if keyway:
+        knuckle -= box((-1, 4), (0, 1.25), (-.2, .2))
+    pin = rod_x(-.6, 3.6, .54) + rod_x(-1.2, -.05, 1.4) + box((3.1, 3.5), (-.15, .15), (0, 1.15))
+    return run([('knuckle', knuckle)], [('clasp pin', pin)])
+
+
+def test_a_bayonet_pin_delivered_locked_has_a_way_in():
+    assert not bayonet(True), bayonet(True)
+
+
+def test_the_same_pin_with_no_keyway_has_none():
+    refused(bayonet(False), 'clasp pin', 'cannot be put in')
+
+
 def test_a_pin_known_by_two_names_is_one_body():
     bad = run(knuckles(), [('hinge_pin', headed_pin())], [], [], findings=[('hinge pin', headed_pin())])
     assert not bad, bad

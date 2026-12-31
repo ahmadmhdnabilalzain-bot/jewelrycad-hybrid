@@ -260,20 +260,42 @@ def _bend(pin: m3d.Manifold, way: np.ndarray) -> tuple[float, float]:
     frame = np.column_stack([side, np.cross(way, side), way])
     local = pin.transform(np.column_stack([frame.T, np.zeros(3)]))         # the pin's chord along Z
     z0, z1 = local.bounding_box()[2], local.bounding_box()[5]
-    at, mids, thick = [], [], []
+    at, mids, thick, broad = [], [], [], []
     for z in np.linspace(z0, z1, 15)[1:-1]:
         box = local.slice(float(z)).bounds()
         at.append(z)
         mids.append(((box[0] + box[2]) / 2, (box[1] + box[3]) / 2))
         thick.append(min(box[2] - box[0], box[3] - box[1]))
+        broad.append(max(box[2] - box[0], box[3] - box[1]))
     d = float(np.median(thick))                                             # most of a pin's length is wire
-    wire = np.array(thick) <= d + 0.05
+    wire = np.array(broad) <= d + 0.05                                     # round: no head, collar or lug in the slice
     at, mids = np.array(at)[wire], np.array(mids)[wire]
     if len(at) < 4:
         return 0.0, d
     line = np.column_stack([at, np.ones_like(at)])
     off = mids - line @ np.linalg.lstsq(line, mids, rcond=None)[0]          # a tilted axis is not a bend
     return float(np.ptp(off, axis=0).max()), d
+
+
+def _turns_out(pin: m3d.Manifold, way: np.ndarray, rest: m3d.Manifold, ends) -> int:
+    """The turn about its own axis after which the pin draws straight out, as a bayonet's does; 0 when there is none."""
+    side = _unit(np.cross(way, [1.0, 0, 0] if abs(way[0]) < 0.9 else [0, 1.0, 0]))
+    frame = np.column_stack([side, np.cross(way, side), way])
+    local = pin.transform(np.column_stack([frame.T, np.zeros(3)]))
+    z0, z1 = local.bounding_box()[2], local.bounding_box()[5]
+    boxes = [local.slice(float(z)).bounds() for z in np.linspace(z0, z1, 15)[1:-1]]
+    middle = frame @ [*np.median([((b[0] + b[2]) / 2, (b[1] + b[3]) / 2) for b in boxes], axis=0), 0.0]
+    K = np.array([[0, -way[2], way[1]], [way[2], 0, -way[0]], [-way[1], way[0], 0]])
+    for sense in (1, -1):
+        for turn in range(15, 181, 15):
+            a = math.radians(sense * turn)
+            R = np.eye(3) + math.sin(a) * K + (1 - math.cos(a)) * K @ K
+            turned = pin.transform(np.column_stack([R, middle - R @ middle]))
+            if _meet(rest, turned) > TOUCH_MM3:
+                break                              # it cannot be turned further this way
+            if any(_slides_out(turned, out, rest) is None for out in ends):
+                return turn
+    return 0
 
 
 def _pin_failures(name: str, pin: m3d.Manifold, declared: Pin | None, rest: m3d.Manifold, threaded: bool = False) -> tuple[list[str], list[str]]:
@@ -292,6 +314,9 @@ def _pin_failures(name: str, pin: m3d.Manifold, declared: Pin | None, rest: m3d.
         for out in ((way,) if declared else ends):
             if _slides_out(pin, out, rest) is None:
                 return [], [f'{name}: has a straight way in']
+    if not formed and (turn := _turns_out(pin, way, rest, (way,) if declared else ends)):
+        return [], [f'{name}: has a way in: turned {turn}° it draws straight out, as a bayonet; what locks it at the delivered '
+                    'turn is not measured']
     # a declared pin goes in as cast unless it says which end is made afterwards; an undeclared one is a modelled rivet,
     # drawn as it ends up, so either head may be the peened one
     tries = [{'out': way, 'in': -way}[formed]] if formed else [] if declared else list(ends)
