@@ -69,24 +69,24 @@ decisions:
     supersedes: []
 
   cast_tree_button:
-    question: "How is a tree built and how much metal is melted?"
-    when: "tree, trunk, button weight, how much gold to weigh"
+    question: How is a tree built and how much metal is melted?
+    when: tree, trunk, button weight, how much gold to weigh
     for: [every]
-    page: 'knowledge/expert/metals_casting/casting_rules.csv'
-    answer: "Trunk thicker than the feeders; button about equal to the pattern weight; melt = model volume x density x 2.0 to 2.2 (piece + sprues + button); thick parts at the bottom of the tree; 7 mm from wax to flask wall in platinum; old metal at most 50 percent of a charge. Ask the caster"
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: "Trunk thicker than the feeders, button about the pattern weight, thick parts low on the tree; melt = model volume x density x 2.0 to 2.2; old metal at most 50 percent. Leave 7 mm from wax to flask wall in platinum; ask the caster"
     grade: B
-    basis: "cast.sprue.button_weight, cast.tree.pt, cast.por.scrap_max and densities (knowledge/reference/metal_densities.csv); the 2.0 to 2.2 factor is that ratio plus sprues; no code holds it"
+    basis: cast.sprue.button_weight, cast.tree.pt, cast.por.scrap_max and densities (knowledge/reference/metal_densities.csv); the 2.0 to 2.2 factor is that ratio plus sprues; no code holds it
     agrees: []
     supersedes: []
 
   cast_print_setup:
-    question: "Layer height, tilt and supports for a castable resin print?"
-    when: "printing the pattern: orientation, layer, supports, resin"
+    question: Layer height, tilt and supports for a castable resin print?
+    when: 'printing the pattern: orientation, layer, supports, resin'
     for: [every]
-    page: 'knowledge/expert/metals_casting/resin_printing.csv'
-    answer: "Layer 25 to 50 um (25 for pave and fine detail); tilt 30 to 45 degrees (about 45 hides steps on curves; light parts may stand upright), signets angled; supports on unseen faces, touchpoint 0.1 to 0.35 mm, never on a seat or claw; supports are not sprues; sections over 4 mm shelled with drain holes"
+    page: knowledge/expert/metals_casting/resin_printing.csv
+    answer: "Layer 25 to 50 um, tilt 30 to 45 degrees, supports 0.1 to 0.35 mm on unseen faces, never on a seat or claw; shell sections over 4 mm with drain holes. Use 25 um for pave and fine detail; about 45 hides steps on curves; light parts may stand upright, signets angled; supports are not sprues"
     grade: B
-    basis: "Formlabs rows resin.orient, resin.supports, resin.cw.max_section; no code holds it"
+    basis: Formlabs rows resin.orient, resin.supports, resin.cw.max_section; no code holds it
     agrees: []
     supersedes: []
 
@@ -450,9 +450,9 @@ decisions:
     when: thin fins of metal on a casting, investment cracks
     for: [every]
     page: knowledge/expert/metals_casting/casting_rules.csv
-    answer: 'Fins are metal in cracks of the investment: caster side (mix, set 2 hours or as the maker says before burnout, ramp slowly, do not overheat, do not over-force the pour). In the model: no knife edges or thin webs standing alone, radius inside corners 0.3 to 0.5 mm, keep thick and thin apart; ask the caster'
-    grade: C
-    basis: casting defect references read as search excerpts (investment cracking); model side is our judgement; ask the caster
+    answer: 'Fins and webbing are metal in cracks of the investment. Causes: wrong water to powder proportion, burnout heated too fast, a flask cooled below the cristobalite point and reheated, put in the oven too soon, or knocked. Ask the caster to check these; in the model avoid knife edges and thin webs standing alone'
+    grade: B
+    basis: Ganoksin, R. D. Austin, casting investment materials and applications, opened; the model advice is our judgement; no code holds it
     agrees: []
     supersedes: []
 

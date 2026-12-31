@@ -114,7 +114,7 @@ decisions:
     when: a stone is flush or gypsy set
     for: [stones]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.flush'
-    answer: "Table flush with the metal; at least 0.5 mm of metal from the culet to the finger side; metal between and round stones: 0.35 mm for stones to 1.1, 0.45 for 1.15 to 1.8, 0.5 from 1.85; open hole about 3/4 of the stone with a seat ledge 0.3 mm (0.2 only under a 1.1 mm stone); azure cutter above the stone at 100 % of the girdle (98 % is for pilot holes and divots), the setter cuts the seat"
+    answer: "Table flush; 0.5 mm from culet to finger side; metal round stones 0.35 (to 1.1), 0.45 (1.15 to 1.8), 0.5 (from 1.85); hole 3/4 of the stone, ledge 0.3 (0.2 only under 1.1). Azure cutter above the stone at 100 % of the girdle (98 % is for pilot holes and divots); the setter cuts the seat"
     grade: B
     basis: "Stuller's two CAD production standards, opened (stuller.scene7.com) (spacing, culet, scale) and C. Lewton-Brain's gypsy setting page on Ganoksin, opened (3/4 hole, 0.3 ledge)"
     agrees:
@@ -165,7 +165,7 @@ decisions:
     when: a raised head, or a stone over the finger
     for: [stones]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head'
-    answer: "Gallery rails at least 0.4 mm apart, the pavilion only resting on the rail, the culet seen above the bottom rail; upper rail 0.25 under the girdle on a claw head (solitaire_gallery_wire), in the middle third only for one gallery on a deep basket, 0.25-0.4 mm off the pavilion; culet at least 0.5 from the finger side (designers keep 0.8); measure it on the model"
+    answer: "Rails at least 0.4 mm apart, pavilion only resting, culet seen above the bottom rail and at least 0.5 from the finger side; measure it on the model. Claw head: upper rail 0.25 under the girdle (solitaire_gallery_wire); one gallery on a deep basket in the middle third, 0.25 to 0.4 off the pavilion. Designers keep 0.8 to the finger"
     grade: B
     basis: "Stuller's two CAD production standards, opened (stuller.scene7.com); culet 0.8 from designer file ADCAD-323"
     agrees:
@@ -349,9 +349,9 @@ decisions:
     when: a pearl ring, a half drilled pearl on a peg, a cup under a pearl
     for: [stones, ring]
     page: agent/skills/stones.md
-    answer: 'Half drilled pearl on a peg in a cup: the cup covers about 1/3 of the pearl height, peg to 2/3 of the drill depth, glued, a shallow thread or barb on the peg; keep the pearl below the face of the knuckle. Peg length and diameter from the pearl drill: ask the pearl supplier'
+    answer: "Half drilled pearl on a peg in a cup: the cup covers about 1/3 of the pearl height, peg to 2/3 of the drill depth, glued, a shallow thread or barb on the peg; keep the pearl below the face of the knuckle. Peg length and diameter from the pearl drill: ask the pearl supplier. Glue with slow two part epoxy, not 5 minute"
     grade: C
-    basis: our judgement, the glue on a peg is standard bench practice; ask the pearl supplier
+    basis: "our judgement, the glue on a peg is standard bench practice; ask the pearl supplier; Orchid thread 53806 on pearl pegs (forum, opened: two part epoxy, the quick set kind degrades within a couple of years)"
     agrees: []
     supersedes: []
 

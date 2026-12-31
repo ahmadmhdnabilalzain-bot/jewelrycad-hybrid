@@ -86,7 +86,7 @@ decisions:
     when: the shank rises in arms to the head
     for: [ring.solitaire, shank.cathedral, gallery.cathedral_arch]
     page: 'analysis/CONVENTIONS.md#2. Shank dimensions'
-    answer: "The arms leave the finger circle 30 degrees each side of the top and climb to meet the claws between the lower rail and the girdle, usually 2 to 4.5 mm above the finger (start 2.5-3); never above the girdle. 6.5 stone with girdle 4.5 above the finger: meet at about 3. Keep an open arch of 1 mm or more under them; measure the side view"
+    answer: "Arms leave the circle 30 degrees each side of top and meet the claws 2 to 4.5 mm above the finger (start 2.5-3), never above the girdle; keep an open arch 1 mm or more; measure the side view. A 6.5 stone with girdle at 4.5 meets at about 3, between lower rail and girdle"
     grade: C
     basis: Ring021 arms leave at about 30 degrees and rise to about 3 (GROUP_classic); arch rise 2.0 to 4.5 from a shop page (SPB-171, SPB-172)
     agrees: []

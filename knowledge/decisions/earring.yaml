@@ -318,9 +318,9 @@ decisions:
     when: a half drilled pearl on a stud or drop
     for: [earring]
     page: 'engine/bench/pearls.py'
-    answer: "Half drilled to about 0.6 to 0.7 of its length (engine 0.65) on a 1.0 mm peg with 0.03 play for glue; a cup about half the pearl across with 0.6 wall under it, curved to the pearl; at least 0.8 pearl round the hole. Peg and cup are cast; the pearl goes on after all heat and polishing; ask the caster"
+    answer: "Half drilled to about 0.6 to 0.7 of its length (engine 0.65) on a 1.0 mm peg with 0.03 play for glue; a cup about half the pearl across with 0.6 wall under it, curved to the pearl; at least 0.8 pearl round the hole. Peg and cup are cast; the pearl goes on after all heat and polishing; ask the caster. Glue with slow two part epoxy, not 5 minute"
     grade: C
-    basis: bench.pearls; cup range is a retail figure (3 to 8 mm), not a standard
+    basis: "bench.pearls; cup range is a retail figure (3 to 8 mm), not a standard; Orchid thread 53806 on pearl pegs (forum, opened: two part epoxy, the quick set kind degrades within a couple of years)"
     agrees:
       - {at: 'bench.pearls:PEG_MM', value: 1.0}
       - {at: 'bench.pearls:CUP_WALL', value: 0.6}
@@ -353,8 +353,8 @@ decisions:
     question: Where does an earring take its feeder and how is it tilted for printing?
     when: preparing the casting of an earring
     for: [earring]
-    page: 'knowledge/expert/metals_casting/casting_rules.csv'
-    answer: "Feeder on the thickest part at the back (near the post boss), 45 degrees to the tree, never on the seen face; print face up tilted 30 to 45 degrees with supports only on the back and inside of hollows; flat thin faces at 45 to lose layer steps; ask the caster"
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: "Feeder on the thickest part at the back, never on the seen face, 45 degrees to the tree; print face up tilted 30 to 45 degrees, supports only on the back and inside hollows; ask the caster. Near the post boss is usual; flat thin faces at 45 lose layer steps"
     grade: C
     basis: sprue rules (CD-001, cast.sprue) and printer tilt (resin.orient); the casting house decides
     agrees: []
@@ -431,9 +431,9 @@ decisions:
     when: a flat plate, disc or shape stud with the post soldered on the back
     for: [earring.stud]
     page: agent/skills/findings.md
-    answer: Plate 0.8 to 1.0 mm for faces up to 10 mm, 1.0 to 1.2 above; at the post a boss 2.2 across with a blind hole 1.0 deep, so the joint is not on a thin face; polished thinner than 0.7 bends and tears; ask the caster
+    answer: "Plate 0.8 to 1.0 mm up to 10 mm faces, 1.0 to 1.2 above; at the post a boss 2.2 across with a blind hole 1.0 deep, not on a thin face; ask the caster. Under 0.6 to 0.7 a flat face dents when soldered or worn"
     grade: C
-    basis: ear_post_joint boss size (our row) and our judgement for the plate; ask the caster
+    basis: 'ear_post_joint boss (our row); Orchid thread 47794, backing thickness (forum, opened: 18 to 22 gauge, thinner sheet dented in soldering); the split by face size is our judgement'
     agrees: []
     supersedes: []
 
