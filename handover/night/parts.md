@@ -86,3 +86,18 @@ weight" (`split.not_weighed`, by place only: by size a twin ring would hide a mi
 met446732, glbr0031: only the parrot's six cement fills are named. met238030 has no committed weight; its pin stem is 0.41 g.
 
 Weak: no builder declares a metal yet. A part worn somewhere else than its finding lies would be named wrongly.
+
+## Seam strength: the numbers, before any rule (lead's (c))
+
+Floor used: 350 MPa for a soldered joint (EN ISO 9333) and the same for a laser weld (DIN 13972-2), both as cited by
+Knosp, Holliday and Corti, Gold Bulletin 36/3, 2003, "Gold in Dentistry" (link.springer.com/content/pdf/10.1007/bf03215496.pdf).
+Dental standards: taking them for jewellery is our judgement. Load compared with: 49 N (a 5 kg snag), our judgement.
+
+| piece | joint | seam | contact mm2 | located | N if the whole face is fused |
+|---|---|---|---|---|---|
+| rg154 | laser welded | ring to flower | 1.85 | yes | about 650 |
+
+The only stored soldered or welded seam (N7, rehearsal_r6, rehearsal_r7 name no such joint). Read with care: a laser
+weld fuses spots round the edge, not the whole face, so 650 N is a ceiling, not the weld's strength; a fused area under
+0.14 mm2 would fall below 49 N. Built with a stand-in photo. The judge measured three faces of 0.9 mm2 in all on an
+earlier rg154; this measure (faces within 0.05) gives 1.85. No sheet line and no refusal yet.
