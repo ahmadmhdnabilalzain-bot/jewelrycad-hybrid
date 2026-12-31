@@ -1119,8 +1119,9 @@ def _gem_dims(st: StonePlan) -> tuple[str, float, float, float, float]:
     shape = st.region.shape
     if shape == "mixed":  # one cut was not read for the group: its own proportions say round or oval
         shape = "round" if L / max(W, 1e-6) < 1.15 else "oval"
-    if shape not in export.CUTS:
-        raise ValueError(f"no {st.region.colour} stone of cut {shape!r} can be drawn; known: {sorted(export.CUTS)}")
+    if shape not in export.CUTS or shape in seats.CALIBRATED_CUTS:  # those are held by cad.heads alone: not proven here
+        raise ValueError(f"no {st.region.colour} stone of cut {shape!r} can be set in an inlay; known: "
+                         f"{sorted(set(export.CUTS) - set(seats.CALIBRATED_CUTS))}")
     table, crown, girdle, pav = export.CUTS[shape]
     return shape, L, W, (crown + girdle / 2) * W, (pav + girdle / 2) * W
 

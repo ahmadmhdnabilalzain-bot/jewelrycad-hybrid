@@ -79,8 +79,8 @@ def test_a_sound_piece_passes_both():
     rep, told = _signed(piece), []
     assert rep['castable'], rep['failing']
     quick = quick_check.quick_check(piece, told.append)
-    assert quick.refused == [] and set(quick.seconds) == {'bodies and overlap', 'coarse turns', 'fills', 'thin metal', 'stone gaps'}
-    assert len(told) == 5 and all(': ok' in line for line in told), told
+    assert quick.refused == [] and set(quick.seconds) == {'bodies and overlap', 'coarse turns', 'nicks', 'fills', 'thin metal', 'stone gaps'}
+    assert len(told) == 6 and all(': ok' in line for line in told), told
 
 
 def _refused_by_both(piece: Piece, faults: dict[str, tuple]) -> None:
@@ -100,6 +100,15 @@ def _refused_by_both(piece: Piece, faults: dict[str, tuple]) -> None:
 
 def test_a_thin_plate_is_refused_by_both():
     _refused_by_both(_thin_plate(), {'quality gate: gauges: thickness': (8.9, 0, 0), 'machines:': (8.9, 0, 0)})
+
+
+def test_a_nick_is_refused_by_both():
+    metal, at = _sound()
+    ball = (.15 ** 2 + .06 ** 2) / .12                                       # 0.3 across and 0.06 deep in the plate's face
+    face = .75                                                               # the plate is 1.5 thick
+    pit = m3d.Manifold.sphere(ball, 96).translate((3.5, -3.5, face + ball - .06))
+    fine = mesh(metal - pit).subdivide_to_size(.1, max_iter=20)              # a face with points to judge by
+    _refused_by_both(_piece(fine, at), {'nick:': (3.5, -3.5, .75)})
 
 
 def test_stray_overlap_coarse_and_bad_fills_are_refused_by_both():

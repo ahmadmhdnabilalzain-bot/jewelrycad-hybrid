@@ -12,8 +12,16 @@ never told how many must agree.
 **The rule.** A reader never says yes or no: they grade elements, and the rule decides. One reading says "the same piece" when
 it grades at least 6 elements, no main element is WRONG, MISSING, EXTRA or UNSEEN, and at most one minor element is WRONG,
 MISSING or EXTRA. A reading whose WORST names something when no element is graded WRONG, MISSING, EXTRA or WEAK
-contradicts itself and is refused: ask another reader. The piece passes when two of three readings do; the same answer twice is one reader. WEAK elements do not
-fail it; they are the list for the next round. A verdict is recorded only with the digest of the build the readers saw.
+contradicts itself and is refused: ask another reader. The same answer twice is one reader. A verdict is recorded only with the digest of the build the readers saw.
+
+**The piece passes only with no remark open** (`bench/judging.py`), at least two readers having read it. A remark is every
+element any reader grades WRONG, MISSING, EXTRA or WEAK, and a main one they could not see. Another reader's "nothing" never
+outvotes it, and a fresh reading does not wipe it. It closes only when the reader who raised it, asked again, answers GONE
+(the piece changed, the place shown enlarged) or ACCEPT (a measurement on the delivered STL against the photo decides it):
+`judging.settle`. In a job (`hand_over`) a closing judge stands for that reader: not the builder, given only the remark, the
+photo and the new build at the same place, and the measure before and after; it answers GONE, STILL THERE or NEW FAULT HERE,
+and nothing is accepted on a measure there. If reader and measurement stay apart the piece is held for a person. What an eye cannot see at this size
+(a stone 8 % small, a band 10 % thin) is measured; what cannot be measured is told to the customer as not checked.
 
 <!-- card -->
 You are the head of a jewelry workshop. A CAD jeweller built a piece from a customer's photo; you did not build it.
@@ -91,5 +99,8 @@ blackened photo and called it shallow. The matt pictures (C) and grades instead 
 **Pictures drawn with a fitted lens** (one case, `cases.py --soft-far 12`, the sunflower ring): three readers said "same piece"
 of the true file and three said no to the copy melted by 0.08 mm, through the same photo, camera and lens (`answers/sunflower_lens*`).
 One ring and one kind of fault: a yes on a fitted-lens pack still rests on B and C as well.
+
+**Fine faults** (30 cases, `analysis/judge_card/fine_results.md`): two readers named 16 and 14 of 20 planted faults, but their
+verdicts refused only 9 and 11. No true piece was refused. Neither saw two of the stones made 8 % small.
 
 Whoever changes the card or the pictures runs the cases again: `analysis/judge_card/` (the tool and the readers' answers).
