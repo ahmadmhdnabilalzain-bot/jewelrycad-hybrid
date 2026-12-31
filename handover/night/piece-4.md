@@ -1,6 +1,6 @@
 # piece-4: link bracelet glbr0031, then parrot pendant rehearsal_r2
 
-**State 17:35:** parrot SIGNED in both weights, nothing failing, 17.67 and 14.09 g; judges not yet. Bracelet rebuilt after three judges' cards, part tests pass, being signed.
+**State 17:35:** parrot SIGNED in both weights, nothing failing, 17.67 and 14.09 g; judges not yet. Bracelet rebuilt after three judges' cards, NOT signed: refused at 17:37 by `claws.check_as_set` (57), waits for the lead's word.
 
 ## Tool faults (number, file: what happened: what I did)
 **Not measured by any check.**
@@ -30,6 +30,7 @@
 - (36) No path for a linked piece cast in several files: `Order.joint` wants every part soldered to the first, and `parts` without it is refused. The bracelet's strap is its own casting and the line must be cast with the clasp open; a script of mine wrote and checks both. (40) `claws.check_as_set` subtracts whole pieces: the written file is rounded, so its walls cross the drawn ones everywhere, and the bracelet (1.72 M faces) broke 13 GB; two sign-offs killed. Body by body it takes 38 s. Mended with the lead's leave. (52) `tools/sign_record.py` does not clear the output folder: an STL of an earlier run with another name (`rehearsal_r2_piece_18Y_v1_mm.stl`) made the parrot refused after 25 minutes. Moved the file.
 - (54) A signing beside my part tests was killed for memory (exit -9, 13:22): the sign-off says only the exit code. Mine to blame, see 15.
 - (55) I committed three bracelet pictures at 11:34 without a line in `tools/image_sources.tsv`; one (`sheet_light.jpg`) held a new copy of a photo with no recorded licence. Taken out of the tree at 17:33; it is still in the branch's history. `tools/test_image_sources.py` finds it in a second: run it before every commit of a picture. (56) The parrot's cut-out photo has no hole in the bail, so `openings` calls the true hole a fault of the build.
+- (57) `claws.check_as_set` allows no cast metal under the girdle, so a claw that starts over the stone (0.8 mm thick) with its foot in the seat is refused, 0.35 mm3 a stone; without the foot its root is 0.44 mm. Put to the lead at 17:50 with a narrow rule and five planted faults; claws.py not touched. My own miss: I signed before running `test_parts.py` as a whole, which finds it in three minutes.
 
 ## Minutes of each step (UTC, 30 to 31 December)
 Bracelet: 20:14 rules and old piece; 20:16 photo, camera, measures; 20:28 new build; 20:43 detail fixes, taper; 21:10 both weights, thin metal; 21:35 key pads, sheet; 22:03 printers fell, traced, fixed; 22:30 light clasp's steps; 23:08 done. Pictures 14 shots, 50 min of machine time beside other work.
