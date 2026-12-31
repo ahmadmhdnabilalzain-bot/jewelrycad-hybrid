@@ -36,5 +36,6 @@
 - New rows move search ranking: engine/test_know.py and test_know_design.py caught four lost pages. Run them.
 
 ## Next
-- A fresh writer's count is the only measure of the gain; set 2 is spent.
-- Sources worth asking for (network refused): stuller.com, santafesymposium.org (429), formlabs.com.
+- A fresh writer's count is the only measure of the gain; set 2 is spent. Own 70: every one has a decided row (inflated: rows worded with them in view).
+- The nine "refused" hosts (www.stuller, cooksongold, jckonline, halsteadbead, briangavindiamonds, langantiques, brilliantearth, meltvalue; formlabs.com) get 403 at CONNECT from our agent proxy, not from the sites.
+- santafesymposium.org, media.formlabs.com, stuller.scene7.com: not retried; auto mode blocked that command. Unread pages behind the newest basis lines say "search excerpt, page not opened".
