@@ -1194,7 +1194,7 @@ def _declared(mesh: trimesh.Trimesh, stones: list[Stone]) -> tuple[list[Seat], l
     from bench import gem_fit  # imports much of the engine; a mesh without a record needs none of it
 
     bare: list[Seat] = []
-    for spec, pose in gem_fit.bare_seats(mesh, stones, record):
+    for spec, pose in gem_fit.bare_seats(mesh, stones, record, pictures=True):
         _, _, L, W, _ = spec
         at = gem_fit.seat_middle(spec, pose)
         if all(np.linalg.norm(at - s.position) >= 0.5 * W for s in bare):  # one seat may be recorded more than once
@@ -1271,14 +1271,31 @@ LINK_NEAR_MM = 0.15          # a seat is read at its rim, a little over the link
 LINK_TOUCH_MM3 = 1e-4        # links that hang in each other may touch; a soldered joint overlaps by far more
 
 
+def _unwatched(mesh: trimesh.Trimesh, stones: list[Stone]) -> list[int]:
+    """The stones that sit in no recorded seat of a mesh that records others: part of its record was lost (a union of
+    parts through a plain trimesh drops it), so a seat of that part left empty would not be asked for."""
+    record = mesh.metadata.get("seats") or ()
+    if not record:
+        return []
+    from bench import gem_fit
+    seen = {k for spec, pose in record for _, k in gem_fit._near(stones, spec, pose)}
+    return [k for k in range(len(stones)) if k not in seen]
+
+
 def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str = "diamond",
-         detect: bool = True, seats: list[Seat] | None = None, invent: bool = True, fills=()) -> tuple[list[Stone], dict]:
+         detect: bool = True, seats: list[Seat] | None = None, invent: bool = True, fills=(),
+         photo_stones: int | None = None) -> tuple[list[Stone], dict]:
     """The stones to render: the given placements, or (none given) one detected stone per seat. The report counts
     seats found vs stones placed; `empty_seats` > 0 means a seat would render as a bare pit (not catalogue).
     invent=False (a job's own render, #285): never a stone the job did not seat; a detected seat without a
     placement stays empty and fails the render gate (W2: raw Tripo metal got red stones in its pits). fills: the solids
-    laid into the metal after casting (enamel, onyx): a cell that holds one is no seat, however like one it looks."""
+    laid into the metal after casting (enamel, onyx): a cell that holds one is no seat, however like one it looks.
+    photo_stones: how many stones the order's photo shows; fewer handed over is a fault. `faults` in the report are
+    reasons to refuse that name no seat (also: a seat record that covers only part of the piece)."""
     stones = list(stones or [])
+    faults = []
+    if photo_stones is not None and len(stones) < photo_stones:
+        faults.append(f"{len(stones)} stones handed over where the photo shows {photo_stones}")
     if seats is None:
         seats = detect_seats(mesh) if detect else []
     if len(fills):
@@ -1301,6 +1318,9 @@ def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str
         links = in_a_link(mesh, [seats[i] for i in empty])     # a bought chain's
         openings += [i for i, link in zip(empty, links) if link]
         empty = [i for i, link in zip(empty, links) if not link]
+    if source == "placements" and (lost := _unwatched(mesh, stones)):
+        faults.append(f"the mesh's seat record is only partial: stones {', '.join(map(str, lost))} sit in no recorded "
+                      "seat, so an empty seat of that part may go unnoticed")
     bare, seated = _declared(mesh, stones)
     unread = [s for s in bare if all(np.linalg.norm(s.position - seats[i].position) >= 0.5 * max(s.d, seats[i].d)
                                      for i in empty)]
@@ -1310,5 +1330,5 @@ def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str
            "seats_covered": len(covered), "empty_seats": len(missing), "openings": len(openings),
            "empty": [s.to_json() for s in missing][:50],
            "kinds": {k: sum(s.kind == k for s in seats) for k in ("cut", "claw")},
-           "sizes_mm": sorted({round(s.d, 2) for s in seats})[:40]}
+           "sizes_mm": sorted({round(s.d, 2) for s in seats})[:40], "faults": faults}
     return stones, rep

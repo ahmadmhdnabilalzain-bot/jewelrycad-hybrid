@@ -35,6 +35,8 @@ SURROUND = math.radians(150)             # widest opening between claws that sti
 HIGH_MM = .05                            # most a gem may sit off the height its seat was cut for; planted: 0.1
 ON_MM = .01                              # a point of the recorded cutter this close to the metal lies on it
 SHOWN = .03                              # of the seat the metal must still show: true ones 0.05 and more, filled 0.01
+GATE_SHOWN = 0.01  # measured on claw heads with no stone: 0.023 (marquise) to 0.059 of the cutter touches metal
+GATE_FILLED = 0.02  # measured on pave heads: beads stand in 0.0032 of the cutter; a filled seat is near 1
 BESIDE_MM = .1                            # most a gem may sit off its seat's axis; planted: 0.3
 FILLED, RESTS = .002, .001                 # share of a cutter full of metal: at its pose at most, pushed in at least
 SEATED_MM = .1
@@ -193,17 +195,30 @@ def _pressed(metal: m3d.Manifold, body: m3d.Manifold, pose: np.ndarray) -> float
     return (body.transform(pose) ^ metal).volume() / body.volume()
 
 
+def _shown(surface, body: m3d.Manifold, W: float, pose) -> float:
+    """The share of the cutter's surface, its light hole left out, that lies on the metal."""
+    mesh = body.to_mesh()
+    whole = trimesh.Trimesh(np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts), process=False)
+    points, _ = trimesh.sample.sample_surface_even(whole, 3000, seed=0)
+    points = points[points[:, 2] > -.25 * W]
+    return _on_metal(surface, points @ pose[:, :3].T + pose[:, 3])
+
+
+def _seat_left(surface, metal: m3d.Manifold, spec, pose) -> bool:
+    """The pictures' reading of a recorded seat no stone was handed over for, on top of _seat_cut: a claw seat touches
+    the metal only along its claws and beads stand over a pave seat, and both are seats. It is gone only where the
+    metal no longer touches the cutter or has filled it."""
+    body = seats.seat_body(spec)
+    return _shown(surface, body, spec[3], pose) >= GATE_SHOWN and _pressed(metal, body, pose) <= GATE_FILLED
+
+
 def _seat_cut(surface, metal: m3d.Manifold, spec, pose) -> bool:
     """Whether this record's seat really is cut in the metal, there and to that height: its surface lies on the metal,
     nothing fills it, and pushed SEATED_MM further in it would meet metal (a record set too high would not)."""
     kind, _, _, W, _ = spec
     low, top = -.25 * W, 0.0 if kind in ('round', 'pave', 'collet') else 20.0        # not the light hole; not the beads
     body = seats.seat_body(spec)
-    mesh = body.to_mesh()
-    whole = trimesh.Trimesh(np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts), process=False)
-    points, _ = trimesh.sample.sample_surface_even(whole, 3000, seed=0)
-    points = points[points[:, 2] > low]
-    if _on_metal(surface, points @ pose[:, :3].T + pose[:, 3]) < SHOWN:
+    if _shown(surface, body, W, pose) < SHOWN:
         return False
     part = body ^ m3d.Manifold.cube((100, 100, top - low), True).translate((0, 0, (top + low) / 2))
     deeper = pose.copy()
@@ -223,14 +238,15 @@ def _near(stones, spec, pose) -> list[tuple[float, int]]:
     return sorted(q for q in near if q[0] < .5 * spec[3])
 
 
-def bare_seats(surface: trimesh.Trimesh, stones, record) -> list[tuple[tuple, np.ndarray]]:
+def bare_seats(surface: trimesh.Trimesh, stones, record, pictures: bool = False) -> list[tuple[tuple, np.ndarray]]:
     """The records whose seat is really cut in the metal and has no gem. The sign-off and the customer's pictures
-    (seat_stones.fill) both ask here, so they cannot disagree."""
+    (seat_stones.fill) both ask here; the pictures also refuse what _seat_left says is still a seat."""
     bare = [(spec, pose) for spec, pose in record if not _near(stones, spec, pose)]
     if not bare:
         return []
     metal = seats.trimesh_to_manifold(surface)
-    return [(spec, pose) for spec, pose in bare if _seat_cut(surface, metal, spec, pose)]
+    return [(spec, pose) for spec, pose in bare
+            if _seat_cut(surface, metal, spec, pose) or pictures and _seat_left(surface, metal, spec, pose)]
 
 
 def _recorded(surface: trimesh.Trimesh, metal: m3d.Manifold, stones, record) -> tuple[dict, list[str]]:

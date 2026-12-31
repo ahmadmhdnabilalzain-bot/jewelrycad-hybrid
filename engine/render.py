@@ -2195,12 +2195,13 @@ OPTIONS = ("with_stones", "metal_only")  # founder, ledger #53: "the render shou
 
 def job_piece(mesh, gems, metal: str = "yellow", karat=None, name: str = "design", kind: str | None = None,
               stone_material: str | None = None, seats=None, invent_stones: bool = True, exposure: float = 0.0,
-              reframe: bool = False, conventional: bool = False, inlays=()):
+              reframe: bool = False, conventional: bool = False, inlays=(), photo_stones: int | None = None):
     """The render_schedule.Piece of a job: its metal key, its kind, its stones and fills (`render_job` says how)."""
     import render_schedule as RS
     import seat_stones as SS
     material = stone_material or (gems[0].material if gems else "diamond")
     stones, seats_found = SS.fill(mesh, list(gems or []), material=gem_key(material), seats=seats, invent=invent_stones,
+                                photo_stones=photo_stones,
                                   **({"fills": [fill for _, fill, _ in inlays]} if inlays else {}))
     return RS.Piece(mesh, stones, metal_key(metal, karat), kind or piece_kind(mesh), name, float(exposure), bool(reframe),
                     bool(conventional), seats_found, [(inlay_key(info), fill) for _, fill, info in inlays])
@@ -2210,7 +2211,7 @@ def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: s
                exposure: float = 0.0, reframe: bool = False, turntable: int = 0, name: str = "design",
                kind: str | None = None, vision=None, stone_material: str | None = None, seats=None,
                options=OPTIONS, views: list | None = None, invent_stones: bool = True,
-               conventional: bool = False, inlays=()) -> list[Path]:
+               conventional: bool = False, inlays=(), photo_stones: int | None = None) -> list[Path]:
     """The catalogue renders of a job on this machine (render_schedule.render_catalogue): the cast mesh + its
     `export.Stone` gems → two sets (ledger #53): out_dir/with_stones/render_01.png … (a gem in every seat) and
     out_dir/metal_only/render_01.png … (the metal with its seats, prongs and holes empty by design), hero first, plus
@@ -2225,10 +2226,11 @@ def render_job(mesh, gems, out_dir, metal: str = "yellow", karat=None, preset: s
     conventional=True: the mesh is already in the engine/cad FRAME, so no pose guess (`frame_pose`: a flat piece is built
     face +Z, top +Y, and is stood up).
     turntable: frames of a turntable GIF, from the first option. inlays: the fills of the cells, as export takes them
-    ((name, mesh, info)); they are drawn with the stones."""
+    ((name, mesh, info)); they are drawn with the stones. photo_stones: the count on the order's photo; fewer gems
+    than that are not catalogue (seat_stones.fill)."""
     import render_schedule as RS
     piece = job_piece(mesh, gems, metal, karat, name, kind, stone_material, seats, invent_stones, exposure, reframe,
-                      conventional, inlays)
+                      conventional, inlays, photo_stones)
     preset = preset or os.environ.get("JOB_RENDER_PRESET") or None
     files, _ = RS.render_catalogue(piece, out_dir, vision_provider(vision), preset, options, views)
     if turntable:
