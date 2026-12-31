@@ -703,7 +703,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                 export.export_stl(clean, path)
                 mesh = trimesh.load(path)
                 thick = castability.analyse(mesh.triangles, kind=order.kind, karat=karat, scale=1.0)
-                out.append((name, mesh, thick[0], machines.table(mesh, order, thick[1]), pegs(part, mesh, laid['placed'])[:2]))
+                out.append((name, mesh, thick[0], machines.table(mesh, order, thick[1]), pegs(part, mesh, laid.get('placed', []))[:2]))
         return out
 
     def measured(sent) -> tuple:

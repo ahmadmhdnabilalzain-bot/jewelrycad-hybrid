@@ -1209,7 +1209,7 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     if late is not None:
         for mesh in {id(m): m for m in (given, metal_mesh, cast)}.values():
             mesh._cache.clear(exclude={'face_normals', 'vertex_normals'})     # tables made again when asked: 1.7 GB for 4 million facets
-        meta['warnings'] = [*(meta.get('warnings') or ()), *late(out['stl'], cleaning['placed'])]
+        meta['warnings'] = [*(meta.get('warnings') or ()), *late(out['stl'], cleaning.get('placed', []))]
     out |= {'pdf': spec_sheet(meta, metal_mesh, stones, job_dir / f'{stem}_spec.pdf', previews, report, parts, crops),
             'previews': previews, 'detail_crops': crops}
     for x in extra:  # same scale as the metal STL
