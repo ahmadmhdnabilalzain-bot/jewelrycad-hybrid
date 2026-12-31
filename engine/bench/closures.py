@@ -105,6 +105,7 @@ class Closure:
     catch: tuple = ()           # (low, high) of a box round the springy bit of the moving metal
     filed: float = 0.0          # mm the bench takes off the catch as cast
     pin: tuple = ()             # (a pin's name, the way it is drawn out): with it in the piece does not open
+    free: tuple = ()            # pairs of linked links left free, (name, name): a shut ring opens only while they bend
 
 
 @dataclass(frozen=True)
@@ -114,6 +115,8 @@ class Pin:
     name: str
     way: tuple
     formed: str = ''
+    with_open: str = ''         # a closure's name: the pin is put in while that one is open
+    cement: str = ''            # the bought body it is set into with wet cement: its way in is into that one
 
 
 # ------------------------------------------------------------------------------------------------------- the bodies
@@ -159,7 +162,8 @@ def _numbers(x):
 
 
 def pin_from(row: dict) -> Pin:
-    return Pin(str(row['name']), _numbers(row['way']), str(row['formed']))
+    return Pin(str(row['name']), _numbers(row['way']), str(row['formed']), str(row.get('with_open', '')),
+               str(row.get('cement', '')))
 
 
 def closure_from(row: dict, pressed: list) -> Closure:
@@ -175,7 +179,8 @@ def closure_from(row: dict, pressed: list) -> Closure:
                  for m in row['path'])
     return Closure(str(row['name']), tuple(map(str, row['moves'])), path, tuple(zip(map(str, row['pressed']), pressed)),
                    str(row['holds']), spring, thread, _numbers(row['touch']), _numbers(row['catch']), float(row['filed']),
-                   (str(pin[0]), _numbers(pin[1])) if pin else ())
+                   (str(pin[0]), _numbers(pin[1])) if pin else (),
+                   tuple((str(a), str(b)) for a, b in row.get('free', ())))
 
 
 def _bodies(metal, assembly, findings) -> tuple[dict, dict]:
@@ -296,6 +301,49 @@ def _turns_out(pin: m3d.Manifold, way: np.ndarray, rest: m3d.Manifold, ends) -> 
             if any(_slides_out(turned, out, rest) is None for out in ends):
                 return turn
     return 0
+
+
+def _opened(c: Closure, bodies: dict) -> dict:
+    """The bodies with `c` open: what it moves taken to the end of its path, pressed as it is while opening."""
+    pressed, out = dict(c.pressed), dict(bodies)
+    for n in c.moves:
+        solid = pressed.get(n, bodies[n])
+        for motion in c.path:
+            solid = solid.transform(motion.matrix(float(motion.hi)))
+        out[n] = solid
+    return out
+
+
+def _pin_state(name: str, declared: Pin | None, bodies: dict, cast: dict, closures: tuple, screwed: set):
+    """(what the pin goes into, why that state may not be claimed): the piece as it is when the pin is put in."""
+    there = bodies
+    if declared and declared.with_open:
+        c = next((c for c in closures if c.name == declared.with_open and c.path and set(c.moves) <= set(bodies)), None)
+        if c is None:
+            return None, f'{name}: said to go in with "{declared.with_open}" open and no closure of that name opens'
+        there = _opened(c, bodies)
+    if declared and declared.cement:
+        clasps = {n for c in closures for n in (*c.moves, *c.pin[:1])}
+        if name in clasps or 'clasp' in _words(name):
+            return None, f'{name}: it carries a clasp: cement may not hold it'
+        if name in cast or declared.cement in cast or declared.cement not in bodies:
+            return None, f'{name}: only a bought part is set in cement, into a bought part; "{declared.cement}" or the pin is not'
+        return there[declared.cement], ''
+    return _sum(v for k, v in there.items() if k != name and k not in screwed), ''
+
+
+def _left_free(c: Closure, bodies: dict, links) -> tuple[dict, str]:
+    """The bodies without the pairs of links left free, or why a pair may not be."""
+    linked = {frozenset(pair) for pair in links}
+    out = dict(bodies)
+    for a, b in c.free:
+        named = [n for n in (a, b) if re.search('clasp|tongue|box|safety', _words(n))
+                 or (c.spring and n == c.spring.body)]
+        if frozenset((a, b)) not in linked or a not in bodies or b not in bodies or named:
+            return bodies, f'{c.name}: {a} and {b} cannot be left free: only two links of the line that are linked'
+        out.pop(a, None)
+        out.pop(b, None)
+    return out, ''
 
 
 def _pin_failures(name: str, pin: m3d.Manifold, declared: Pin | None, rest: m3d.Manifold, threaded: bool = False) -> tuple[list[str], list[str]]:
@@ -835,7 +883,8 @@ def check(metal, order, assembly=None, findings=(), castings=()) -> tuple[list[s
     shells = whole.decompose()
     karat = int(order.karat.rstrip('k'))
     failing, notes, asked = [], [], []             # asked: what only a declaration can answer
-    if opens and not declared:
+    answers = [c for c in declared if not re.search('safety|guard|hinge', _words(c.name))]     # those keep nothing shut alone
+    if opens and not answers:
         what = ', '.join(needs) or ('a hinged bangle' if hinged else f'a {order.kind}')
         asked.append(f'clasp: no answer to what keeps it shut, how it opens, how it goes together and whether its spring '
                      f'holds ({what}): {HOW}')
@@ -850,9 +899,12 @@ def check(metal, order, assembly=None, findings=(), castings=()) -> tuple[list[s
         if name not in bodies:
             failing.append(f'{name}: it cannot be put in: it is not a body of its own, it is one solid with the piece')
             continue
+        rest, barred = _pin_state(name, pins.get(name), bodies, cast, declared, screwed)
+        if barred:
+            failing.append(barred)
+            continue
         if name in turned:
             continue                        # its closure's path, turn and all, is its way out and in
-        rest = _sum(v for k, v in bodies.items() if k != name and k not in screwed)
         post = 'post' in _words(name) and order.kind == 'earrings' and name not in pins
         if post:
             bad, said = _post_failures(name, bodies[name], whole, _sum(v for k, v in bodies.items() if k != name),
@@ -866,7 +918,13 @@ def check(metal, order, assembly=None, findings=(), castings=()) -> tuple[list[s
     excused = turned | {n for c in declared if c.thread for n in (c.thread.male, c.thread.female) if n}
     failing += _removed_failures(assembly, bodies, excused)
     for c in declared:
-        bad, said = _closure_failures(c, cast, bought, shells, declared, karat, order.colour)
+        kept, why = _left_free(c, cast, getattr(assembly, 'links', ()))
+        if why:
+            failing.append(why)
+            continue
+        loose_ends = set(cast) - set(kept)
+        shown = c if not loose_ends else dataclasses.replace(c, moves=tuple(n for n in c.moves if n not in loose_ends))
+        bad, said = _closure_failures(shown, kept, bought, shells, declared, karat, order.colour)
         failing += bad
         notes += said
     threaded, held = _loop_failures(assembly, castings)

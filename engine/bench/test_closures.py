@@ -633,6 +633,107 @@ def test_a_free_u_spring_comes_off_at_its_root():
     assert u_spring(False) == '', u_spring(False)
 
 
+# ---- a line bracelet shut into a ring, pins put in open or into cement (lead, from piece-4's pieces) ------------------
+
+SAFETY = C.Closure('safety', ('safety',), path=(Motion('slide', (0, 0, 1), 0, 4.0),), holds='friction')
+
+
+def line(closures, extra=(), links=()):
+    safety = box((2, 4), (-4, -2.1), (.5, 2.0))                 # each body clear of the next in the file
+    parts = [('clasp_box', box_half()), ('clasp_tongue', tongue()), ('safety', safety), *extra]
+    asm = model.Piece('tennis', parts, 60.0, 60.0, closures=list(closures), links=list(links))
+    order = checklist.Order('bracelet', '18k', bodies=len(parts), bangle=True)
+    return C.check(seats.manifold_to_trimesh(asm.metal()), order, asm)
+
+
+def test_a_declared_safety_does_not_answer_for_the_clasp():
+    said = line([SAFETY])[1]
+    assert any(line_.startswith('clasp: no answer') for line_ in said), said
+    with refusing():
+        refused(line([SAFETY])[0], 'clasp: no answer')
+
+
+BESIDE = (('link_13', box((14.7, 16), (.2, 1.0), (.6, 1.6))), ('link_14', box((17.0, 18), (.2, 1.0), (.6, 1.6))))
+RING = (('link_13', 'link_14'),)
+
+
+def ringed(free=()):
+    """The tongue draws out only while the two links beside it bend: link_13 goes with it, into link_14 if rigid."""
+    shut = clasp(.42)
+    shut = dataclasses.replace(shut, moves=('clasp_tongue', 'link_13'),
+                               path=(Motion('slide', (1, 0, 0), 0, 14.0),), free=free,
+                               pressed=(('clasp_tongue', shut.pressed[0][1]),),
+                               spring=dataclasses.replace(shut.spring, body='clasp_tongue'))
+    return line([shut], BESIDE, RING)[0]
+
+
+def test_one_stiff_group_cannot_open_a_shut_ring():
+    refused(ringed(), 'clasp', 'cannot be opened')
+
+
+def test_the_pair_of_links_left_free_lets_it_open():
+    assert not ringed(RING), ringed(RING)
+
+
+def test_only_a_linked_pair_of_links_can_be_left_free():
+    refused(ringed((('clasp_box', 'clasp_tongue'),)), 'clasp', 'left free')
+    refused(ringed((('link_13', 'safety'),)), 'clasp', 'left free')
+
+
+def flapped(pin: C.Pin, flap_moves=True):
+    """A pin in a through bore, a flap of the clasp across its way out until the clasp is opened."""
+    flap = box((3.9, 4.5), (-1, 1), (-1, 1))
+    wall = box((-4.5, -3.9), (-1, 1), (-1, 1))
+    shut = C.Closure('clasp', ('flap',), path=(Motion('slide', (0, 0, 1), 0, 9.0),), holds='friction')
+    moves = [('flap', flap + box((2.9, 3.95), (1.85, 2.3), (-.5, .5)))]
+    parts = [*knuckles(), *(moves if flap_moves else []), ('wall', wall + box((-4.5, -2.9), (-2.3, -1.85), (-.5, .5)))]
+    if not flap_moves:
+        parts.append(('flap', flap))
+    return run(parts, [('hinge pin', rod_x(-3.5, 3.5, .54))], [shut], [pin])
+
+
+def test_a_pin_that_goes_in_with_the_clasp_open_passes_when_said():
+    bad = flapped(C.Pin('hinge pin', (1.0, 0, 0), with_open='clasp'))
+    assert not [line_ for line_ in bad if 'hinge pin' in line_], bad
+
+
+def test_the_same_pin_without_saying_so_is_stopped():
+    refused(flapped(C.Pin('hinge pin', (1.0, 0, 0))), 'hinge pin', 'cannot be put in')
+
+
+def test_a_pin_walled_in_even_with_the_clasp_open_is_refused():
+    refused(flapped(C.Pin('hinge pin', (-1.0, 0, 0), with_open='clasp')), 'hinge pin', 'cannot be put in')
+    refused(flapped(C.Pin('hinge pin', (1.0, 0, 0), with_open='lever')), 'hinge pin', 'no closure')
+
+
+def pearl_pin(cement='pearl', name='eye pin', barb=False, carried=False):
+    """A pin with an eye hooked through a ring, its other end cemented into a blind hole in a pearl."""
+    ring = m3d.Manifold.revolve(m3d.CrossSection.circle(.25, 24).translate([1.0, 0]), 48)
+    eye = m3d.Manifold.revolve(m3d.CrossSection.circle(.25, 24).translate([1.0, 0]), 48).rotate([90, 0, 0])
+    stem = m3d.Manifold.cylinder(4.0, .4, .4, 32).translate([0, 0, -4.9])
+    pin = eye + stem + (m3d.Manifold.sphere(.7, 32).translate([0, 0, -4.4]) if barb else m3d.Manifold())
+    pearl = m3d.Manifold.sphere(2.6, 48).translate([0, 0, -4.6]) - m3d.Manifold.cylinder(3.0, .45, .45, 32).translate([0, 0, -4.95])
+    if barb:
+        pearl -= m3d.Manifold.sphere(.75, 32).translate([0, 0, -4.4])
+    hung = ring.translate([1.0, 0, 0])
+    closures = [C.Closure('clasp', ('pearl',), path=(Motion('slide', (0, 0, 1), 0, 1.0),), holds='pin',
+                          pin=(name, (0, 0, 1.0)))] if carried else []
+    said = C.Pin(name, (0, 0, 1.0), cement=cement)
+    return run([('hung', hung)], [(name, pin), ('pearl', pearl)], closures, [said], 'pendant')
+
+
+def test_a_pin_cemented_into_a_pearl_is_put_in_there_and_hooked_after():
+    bad = pearl_pin()
+    assert not [line_ for line_ in bad if 'eye pin' in line_], bad
+
+
+def test_cement_does_not_excuse_a_pin_walled_in_or_a_cast_part():
+    refused(pearl_pin(barb=True), 'eye pin', 'cannot be put in')
+    refused(pearl_pin(cement='hung'), 'eye pin', 'bought')
+    refused(pearl_pin(cement=''), 'eye pin', 'cannot be put in')
+    refused(pearl_pin(carried=True), 'eye pin', 'carries a clasp')
+
+
 # ---- a nib that snaps behind a window (the checks session's cases) ---------------------------------------------------
 
 def socket():
