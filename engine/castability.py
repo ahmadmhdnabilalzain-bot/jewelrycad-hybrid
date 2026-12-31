@@ -1017,11 +1017,6 @@ def place_kind(F, sel, t: float) -> str:
     return 'blade' if sheet and np.mean(sheet) > 0.5 else 'bar'
 
 
-def _on_metal(P) -> list[float]:
-    """The sample nearest the middle of a place: the middle alone can lie in the air (a rim, a half ring)."""
-    return np.round(P[np.argmin(((P - P.mean(0)) ** 2).sum(1))], 2).tolist()
-
-
 def risky_walls(F, g) -> list[str]:
     """The places under the thinnest wall a casting service takes: how many and the thinnest, then each kind with its
     places, blades first, thinnest first."""
@@ -1031,7 +1026,7 @@ def risky_walls(F, g) -> list[str]:
     said = [f'RISKY: {len(patches)} patches under the {SERVICE_WALL_MM} mm a casting service takes '
             f'(cast.wall.abs_min), thinnest {min(t for _, t in patches):.2f} mm: the designer gauges allow it, '
             'the factory may refuse it']
-    places = sorted((t, _on_metal(F['P'][sel]), place_kind(F, sel, t)) for sel, t in patches)
+    places = sorted((t, np.round(F['P'][sel].mean(0), 2).tolist(), place_kind(F, sel, t)) for sel, t in patches)
     for kind in ('blade', 'bar', 'tip'):
         of = [f'{t:.2f} mm at {at}' for t, at, k in places if k == kind]
         if of:

@@ -4,4 +4,4 @@
 - {name: claw gauge, mm: 1.46, source: photo}
 - {name: rail width, mm: 0.5, source: 'agent/CHECKLIST.md:15'}
 - {name: post, mm: 0.9, source: photo}
-- {name: light claw, mm: 0.95, source: own, why: 'behind the front rail only; the decided claw for 6.5 mm is 0.85 to 1.08'}
+- {name: light claw, mm: 1.07, source: own, why: 'behind the front rail only; the decided claw for 6.5 mm is 0.85 to 1.08'}
