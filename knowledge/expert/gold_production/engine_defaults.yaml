@@ -227,7 +227,7 @@ hallmarking:
     Vienna_Convention: {value: [999, 916, 750, 585, 375], rows: [vc.fineness], note: "no 875: 21k cannot get the CCM"}
     Hong_Kong: {value: [333, 375, 500, 585, 625, 750], rows: [hk.scope], note: "hallmarking not mandatory"}
   mark_area:
-    value: "reserve a flat >= 3 x 1 mm patch on a concealed face (inside shank bottom) for the karat stamp / laser mark; India also needs room for BIS mark + grade + 6-char HUID"
+    value: "reserve a flat >= 3 x 1 mm patch on a concealed face for the karat stamp / laser mark (on a ring: inside the shank about a quarter turn from the bottom, never at the bottom where it is cut to resize); India also needs room for BIS mark + grade + 6-char HUID"
     rows: [in.mark.components, in.huid, it.mark.id]
     note: patch size from metals_casting NEW item 4 (our proposal, not a published size)
   spec_sheet_warns:

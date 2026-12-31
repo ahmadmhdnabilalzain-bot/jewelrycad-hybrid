@@ -290,7 +290,7 @@ def retainer_top(W: float, zt: float, d: float) -> float:
     return seat_rules.prong_tip_set(W, zt, d)
 
 
-def prong_d(W: float, karat: int = 18, shape: str = "round") -> float:
+def prong_d(W: float, karat: int, shape: str = "round") -> float:
     """Claw Ø for a stone of width W (seat_rules.prong_diameter)."""
     return seat_rules.prong_diameter(W, shape, karat)
 
@@ -328,7 +328,7 @@ def claw_count(shape: str, L: float, W: float, photo: int | None = None) -> int:
 
 
 def claw_layout(shape: str, L: float, W: float, n: int | None = None, double: bool | str = False, compass: bool = False,
-                v_tips: bool = False, d: float | None = None) -> list[Claw]:
+                v_tips: bool = False, d: float | None = None, *, karat: int | None = None) -> list[Claw]:
     """Where the claws hold each cut: evenly round a round; on an oval's and a cushion's diagonals; on the corners of a
     cornered cut (tabs; a V on a princess), two a corner for eight, the long sides' middles for six; a hexagon's four (the bench rule's) on its slanted flats, six on its
     corners; a V on every corner of a six-claw hexagon, a kite and a trapezoid; a V on every point
@@ -337,7 +337,9 @@ def claw_layout(shape: str, L: float, W: float, n: int | None = None, double: bo
     compass: four claws at the ends of the axes instead of the diagonals. v_tips: a V on every corner. d: claw Ø."""
     n = claw_count(shape, L, W, n)
     L, W = dims(shape, L, W)
-    d = d or prong_d(W, shape=shape)
+    if not d and karat is None:
+        raise TypeError("claw_layout: give the claw Ø or the order's karat")
+    d = d or prong_d(W, karat, shape)
     c = outline(shape, L, W)
     size = c.length()
     place = np.linspace(0.0, size, 2880, endpoint=False)
@@ -679,7 +681,7 @@ def _finer_if_faceted(build):
 
 @_finer_if_faceted
 def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double: bool | str = False,
-              rails: int = 1, gallery_rail: bool = True, karat: int = 18, compass: bool = False, v_tips: bool = False,
+              rails: int = 1, gallery_rail: bool = True, *, karat: int, compass: bool = False, v_tips: bool = False,
               claw_d: float | None = None, material: str = "diamond", name: str = "head",
               crown_depth: float | None = None, base_mm: float | None = None,
               layout: list[Claw] | None = None, band_w: float | None = None, saddle_r: float | None = None) -> Part:
@@ -709,7 +711,7 @@ def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double
         stance = Stance(-(base_mm or max(HEAD_RULES["basket_depth"] * pr["pavilion"], 1.5 * wire)),
                         FANCY_FOOT if shape in CORNERED_FANCY else FOOT_SCALE)
     base_z = stance.base_z
-    layout = layout or claw_layout(shape, L, W, n_claws, double, compass, v_tips, single)
+    layout = layout or claw_layout(shape, L, W, n_claws, double, compass, v_tips, single, karat=karat)
     z_mid = zg + pr["girdle"] / 2
     at = _post(np.zeros(2), np.zeros(2), pd, stance, z_mid)
     posts = [_post(*(np.asarray(v, float) for v in c.foot or (c.xy, c.normal)), pd, stance, z_mid) for c in layout]
@@ -765,7 +767,7 @@ BEZEL_RIM_STEP = 0.1  # a bezel's open back stays this far inside its seat cone'
 BEZEL_LEDGE_MM = 0.5  # metal under the bearing before a bezel's back opens out
 
 
-def bezel_head(shape: str, L: float, W: float, height: float | None = None, karat: int = 18,
+def bezel_head(shape: str, L: float, W: float, height: float | None = None, *, karat: int,
                walls: tuple[float, float] | None = None,
                material: str = "diamond", name: str = "bezel") -> Part:
     """A full bezel: the shop rule's wall at the girdle (seat_rules.bezel_walls), tapered to its lip half way up the
@@ -807,7 +809,7 @@ def _closest(pts: np.ndarray) -> float:
 
 
 def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows: int = 1,
-              retention: str = "beads", karat: int = 18, material: str = "diamond", name: str = "halo",
+              retention: str = "beads", *, karat: int, material: str = "diamond", name: str = "halo",
               edge: float | None = None, gap: float | None = None, count: int | None = None) -> Part:
     """A halo of melee around ANY centre outline: the melee girdles on the centre outline grown by
     halo_gap + melee/2 (row 2 further out), evenly spaced at melee + melee_gap along it, each in its own seat on a
@@ -976,7 +978,7 @@ def gap_beads(centres: np.ndarray, stone_d: float, bead_d: float, bite: float, s
     return np.array(out)
 
 
-def cluster_head(stones_spec: list[dict], karat: int = 18, material: str = "diamond", name: str = "cluster",
+def cluster_head(stones_spec: list[dict], *, karat: int, material: str = "diamond", name: str = "cluster",
                  share_gap: float = 0.45) -> Part:
     """Packed stones of any cuts held by SHARED claws: one claw where two girdles come within `share_gap` (it holds
     both), single claws on the outer edge where a stone has no neighbour, and one gallery plate under all seats.
@@ -1092,7 +1094,7 @@ RIM_W = seats.ROW["rail_min"]  # a pave rim wire: the designer floor for a rail
 
 
 def pave_field(width: float, length: float, stone_d: float, plate: float | None = None,
-               karat: int = 18, material: str = "diamond", name: str = "pave", rim: bool = False) -> Part:
+               *, karat: int, material: str = "diamond", name: str = "pave", rim: bool = False) -> Part:
     """A pavé plate width × length (along x) with hex-packed melee: each stone in a real seat (cone + hole), four
     shared beads per stone at the triangle centres of the lattice, a rim of `edge` along the borders. A curved
     field on a band is `pave_band`. rim: a wire RIM_W wide along each long side, the field inside them (a designer's
@@ -1163,7 +1165,7 @@ def _tessellated(w: cq.Workplane) -> m3d.Manifold:
 
 
 def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, stone_d: float, centre_deg: float = 0.0,
-              karat: int = 18, material: str = "diamond", name: str = "pave_band") -> Part:
+              *, karat: int, material: str = "diamond", name: str = "pave_band") -> Part:
     """Pavé on a band, built in the ring frame (finger axis Y, top +Z): the band segment (inner radius id/2,
     `thickness`, `width` along the finger, `arc_deg` of arc centred `centre_deg` from the top), melee hex-packed in
     (arc length, y) on its outer surface, each stone in its own seat on the RADIAL normal with a light hole through to

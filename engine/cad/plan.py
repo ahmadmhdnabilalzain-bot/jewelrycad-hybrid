@@ -1866,7 +1866,7 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
             report.append({"element": e["name"], "built": tp})
         elif tp == "ornament.butterfly":
             from cad import ornaments as O
-            part, st = O.butterfly_head(d, e)  # its pavé replaces the sketch's stones on the motif
+            part, st = O.butterfly_head(d, e, karat=karat)  # its pavé replaces the sketch's stones on the motif
             d["stones"] = [s_ for s_ in d["stones"] if s_.get("part") != e["name"]] + st
             asm.add(part)
             report.append({"element": e["name"], "built": f"{tp}: plate-walled wings, {len(st)} pavé, band ends "

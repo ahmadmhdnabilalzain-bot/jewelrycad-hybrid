@@ -74,8 +74,8 @@ def variants():
     v.append(('cluster_flower', 'cluster: 7 rounds (flower)', cluster_flower))
     v.append(('pave_flat', 'pavé field 1.2 mm, beads', pave_on_band))
     v.append(('pave_band', 'pavé band: 3 rows of 1.2 over 140°', lambda: Assembly([
-        band(width=4.5, thickness=1.8), H.pave_band(ID_MM, 1.8, 4.5, 140, 1.2)])))
-    v.append(('eternity', 'eternity: 41 × 1.5, beads', lambda: Assembly([H.pave_band(ID_MM, 1.6, 2.6, 360, 1.5)])))
+        band(width=4.5, thickness=1.8), H.pave_band(ID_MM, 1.8, 4.5, 140, 1.2, karat=18)])))
+    v.append(('eternity', 'eternity: 41 × 1.5, beads', lambda: Assembly([H.pave_band(ID_MM, 1.6, 2.6, 360, 1.5, karat=18)])))
     return v
 
 
@@ -96,23 +96,23 @@ def bar_variants(size: int = 1):
             b = lambda sh=sh, L=L, W=W: halo_on_band(sh, L, W, 1, 'beads')
         elif fam == 'cluster':
             def b(sh=sh, L=L, W=W):
-                c = H.cluster_head(TB._cluster_spec(sh, L, W))
+                c = H.cluster_head(TB._cluster_spec(sh, L, W), karat=18)
                 return Assembly([band(width=2.6), mount(c, -H.HEAD_RULES['plate'], foot_half_x=foot_x(c))])
         elif fam == 'pave':
             def b(W=W):
-                p = H.pave_field(max(4.0, 3.5 * W), max(8.0, 6 * W), W)
+                p = H.pave_field(max(4.0, 3.5 * W), max(8.0, 6 * W), W, karat=18)
                 return Assembly([band(width=2.4), mount(p, -p.meta.get('plate', H.HEAD_RULES['plate']),
                                                         foot_half_x=foot_x(p))])
         else:
             def b(W=W):
                 w = max(4.5, 3.2 * W)
-                return Assembly([band(width=w, thickness=1.8), H.pave_band(ID_MM, 1.8, w, 140, W)])
+                return Assembly([band(width=w, thickness=1.8), H.pave_band(ID_MM, 1.8, w, 140, W, karat=18)])
         v.append((name, label, b))
     return v
 
 
 def claw_on_band(sh, L, W, kw, cathedral=False):
-    head = H.claw_head(sh, L, W, **kw)
+    head = H.claw_head(sh, L, W, **kw, karat=18)
     fx = foot_x(head)
     parts = [band(), mount(head, head.meta['basket_z'], foot_half_x=fx)]
     if cathedral:
@@ -122,14 +122,14 @@ def claw_on_band(sh, L, W, kw, cathedral=False):
 
 
 def bezel_on_band(sh, L, W):
-    b = H.bezel_head(sh, L, W)
+    b = H.bezel_head(sh, L, W, karat=18)
     z = H.girdle_z(sh, W) + H.proportions(sh, W)['girdle'] + H.HEAD_RULES['bezel_lip'] - b.meta['height']
     return Assembly([band(), mount(b, z, foot_half_x=foot_x(b))])
 
 
 def halo_on_band(sh, L, W, rows, ret):
-    head = H.claw_head(sh, L, W, gallery_rail=True)
-    halo = H.halo_head(sh, L, W, rows=rows, retention=ret)
+    head = H.claw_head(sh, L, W, gallery_rail=True, karat=18)
+    halo = H.halo_head(sh, L, W, rows=rows, retention=ret, karat=18)
     foot, fx = head.meta['basket_z'], foot_x(head)
     return Assembly([band(), mount(head, foot, foot_half_x=fx), mount(halo, foot, foot_half_x=fx)])
 
@@ -138,7 +138,7 @@ def cluster_w2():
     """W2-style cluster: ten 4×3 ovals in two staggered rows of five, held by shared claws."""
     spec = [{'shape': 'oval', 'L': 4.0, 'W': 3.0, 'x': (i - 2) * 3.2 + (1.6 if r else 0.0), 'y': (-1.9, 1.9)[r],
              'angle': 90.0} for r in (0, 1) for i in range(5)]
-    c = H.cluster_head(spec)
+    c = H.cluster_head(spec, karat=18)
     return Assembly([band(width=2.6), mount(c, -H.HEAD_RULES['plate'], foot_half_x=foot_x(c))])
 
 
@@ -147,12 +147,12 @@ def cluster_flower():
     for k in range(6):
         a = np.radians(60 * k)
         spec.append({'shape': 'round', 'W': 2.7, 'x': 2.95 * np.cos(a), 'y': 2.95 * np.sin(a)})
-    c = H.cluster_head(spec)
+    c = H.cluster_head(spec, karat=18)
     return Assembly([band(), mount(c, -H.HEAD_RULES['plate'], foot_half_x=foot_x(c))])
 
 
 def pave_on_band():
-    p = H.pave_field(5.0, 10.0, 1.2)
+    p = H.pave_field(5.0, 10.0, 1.2, karat=18)
     return Assembly([band(width=2.4), mount(p, -p.meta.get('plate', H.HEAD_RULES['plate']), foot_half_x=foot_x(p))])
 
 

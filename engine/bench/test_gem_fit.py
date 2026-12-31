@@ -17,7 +17,7 @@ SIZES = (0.9, 1.5, 3.0)
 
 
 def _head(fn, d):
-    part = fn('round', d, d)
+    part = fn('round', d, d, karat=18)
     solid = lambda s: s if isinstance(s, m3d.Manifold) else seats.cq_to_manifold(s)
     metal = solid(part.shape)
     for cut in part.cutters:
@@ -41,6 +41,15 @@ def _shrunk(stone, by):
     from cad import quality
     s = quality._export_stone(stone)
     return export.Stone('round', (s.size_mm[0] * by,), tuple(s.position), tuple(s.direction), s.setting)
+
+
+def test_a_seat_is_recorded_once_however_often_the_solid_is_rebuilt():
+    metal, _ = _pave(1.5)
+    half = m3d.Manifold.cube((50, 50, 50), True).translate((25, 0, 0))
+    for _ in range(3):                                   # weld through a trimesh, work on two parts, put them together
+        metal = seats.trimesh_to_manifold(seats.manifold_to_trimesh(metal))
+        metal = (metal ^ half) + (metal - half)
+    assert len(seats.read_seats(metal)) == 1, len(seats.read_seats(metal))
 
 
 def test_the_librarys_own_seats_pass():
@@ -205,7 +214,7 @@ def test_a_gem_whose_height_cannot_be_read_is_a_named_open_line():
 
 def test_a_lone_stone_of_any_cut_is_read_against_its_own_seat_record():
     for shape, L, W in (('round', 1.5, 1.5), ('round', 6.5, 6.5), ('oval', 6.0, 4.0), ('pear', 6.0, 4.0)):
-        part = heads.bezel_head(shape, L, W)
+        part = heads.bezel_head(shape, L, W, karat=18)
         metal, stone = _head(heads.bezel_head, W) if shape == 'round' else (None, None)
         if metal is None:
             metal = part.shape if isinstance(part.shape, m3d.Manifold) else seats.cq_to_manifold(part.shape)

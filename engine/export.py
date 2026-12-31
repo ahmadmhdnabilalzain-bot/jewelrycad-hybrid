@@ -1117,6 +1117,7 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     # an upstream decimation can leave two sheets meeting on a bare edge (#209); on the finger hole's wall they are
     # opened. Then the mesh is cleaned as a reader will weld it (needles flipped, near-coincident corners welded),
     # so the STL reads back as the closed solid the job reports (Phase 0 step 0.4, EXPORT_INTEGRITY.md)
+    given = metal_mesh
     metal_mesh, cleaning = clean_for_stl(metal_mesh, bore=meta.get('finger_hole'), bodies=meta.get('cast_bodies', 1))
     if cleaning['rods']:
         meta['pinch_rods'] = cleaning['rods']
@@ -1141,6 +1142,8 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     out = {'stl': export_stl(cast, stl),
            '3dm': export_3dm(metal_mesh, stones, findings, meta, job_dir / f'{stem}.3dm', brep_parts, report, inlays)}
     if late is not None:
+        for mesh in {id(m): m for m in (given, metal_mesh, cast)}.values():
+            mesh._cache.clear(exclude={'face_normals', 'vertex_normals'})     # tables made again when asked: 1.7 GB for 4 million facets
         meta['warnings'] = [*(meta.get('warnings') or ()), *late(out['stl'])]
     out |= {'pdf': spec_sheet(meta, metal_mesh, stones, job_dir / f'{stem}_spec.pdf', previews, report, parts, crops),
             'previews': previews, 'detail_crops': crops}

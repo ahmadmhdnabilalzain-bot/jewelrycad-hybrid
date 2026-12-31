@@ -137,7 +137,7 @@ def _overhang(man, stone) -> float:
 def way_in(man, stone) -> float:
     """mm3 of metal, as cast, straight over the girdle inside the cut outline less the seat's clearance: what the stone
     meets on its way down. Nothing under it excuses it (`_overhang` shrinks the outline by 4 % and forgives metal that
-    stands on metal: a claw rising from a ledge through a corner read 0). Reports only; no check refuses by it yet."""
+    stands on metal: a claw rising from a ledge through a corner read 0). `_way_notes` names it; nothing refuses by it."""
     x, y, axis = export._frame(stone)
     d = float(min(stone.dims))
     frame = np.column_stack([x, y, axis, np.asarray(stone.position, float)])
@@ -293,6 +293,17 @@ def rows(known, rules: list[dict]) -> list[dict]:
     return list(out.values())
 
 
+def _way_notes(man, stones) -> list[str]:
+    """A line per claw-set stone with metal rising from below inside its cut outline, over the girdle. Named, not
+    refused: the tool's own claw head reads 0.096 mm3 (the bur's to cut), a claw through a corner 0.087."""
+    out = []
+    for i, s in enumerate(stones):
+        if not quality.wall_setting(s.setting) and s.setting not in BEADS and (v := way_in(man, s)) > HANG_MM3:
+            out.append(f'stone {i} ({s.shape} {min(s.dims):g} mm): {v:.3f} mm3 of metal stands over its girdle inside its cut outline; the setter '
+                       'must cut or open it, or the stone does not go in')
+    return out
+
+
 def plan(metal, stones, stone_type: str, karat: int, colour: str, before_casting: bool) -> dict:
     """The stone plan of a piece; metal: the trimesh that is delivered."""
     if stone_type not in stone_policy.STONE_TYPES:
@@ -319,6 +330,8 @@ def plan(metal, stones, stone_type: str, karat: int, colour: str, before_casting
                      for m in sorted({s.material for s, k in zip(stones, kinds) if k in COLOURED})]
     if not before_casting and not unknown and all(rules_for(s, k, karat, colour)['cast_in_place'] for s, k in known):
         notes.append('these stones could also be cast in place: that needs seats cut for it (before_casting=True)')
+    if not before_casting and not problems:
+        notes += _way_notes(man, stones)
     return {'stone_type': stone_type, 'cast_in_place': before_casting, 'problems': problems,
             'rows': rows(known, rules),
             'casting': None if problems else factory_notes.casting_schedule(rules),
