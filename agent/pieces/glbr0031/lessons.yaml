@@ -33,3 +33,17 @@
   proof: machines.too_fine on one link finds nothing under 0.18 mm; 9 of 10 printers say yes, the tenth has too small a bed
   element: strap hinge
   piece: glbr0031
+- what: a safety strap that nothing held shut, signed off with nothing failing
+  seen: a reader asked what holds it; it swung freely from 0 to 120 degrees, and the test called that good
+  cause: the closing snap was left to the bench and stood in no check
+  cure: a round nib on the hook goes into a groove in the box; the strap itself is the spring
+  proof: test_parts.py pulls it over the rim, 0.08 mm at 0.238 % strain
+  element: finding.safety_catch
+  piece: glbr0031
+- what: gaps between the links more than twice the photo's, and claws on thin necks
+  seen: claw to claw 0.43 mm where the photo has about 0.15; the stone's seat came out through the link's end
+  cause: the joint lay in the back face, so the fronts parted when the line closed; the stone was as long as the link
+  cure: the joint 0.87 mm deeper in the link, wider links, a stone of 5.25 mm
+  proof: 0.23 mm worn, flat to 18 degrees past the wrist without contact, nothing thin in either weight
+  element: bracelet.tennis
+  piece: glbr0031

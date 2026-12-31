@@ -560,10 +560,9 @@ def nib(more: float = 0.0) -> m3d.Manifold:
     rim = NIB_UP - NIB_R - NEAR
     out = (AXIS[0] + BOX_Y - SNAP) ** 2 + rim ** 2                       # the circle it travels on, squared
     tip = AXIS[0] - math.sqrt(out - NIB_UP ** 2)
-    core = m3d.Manifold.cylinder(2 * NIB_HALF, NIB_R, NIB_R, 72, True).rotate([0, 90, 0])
-    core = m3d.Manifold.batch_hull([core.translate([0, 0, 0]), core.translate([0, -0.6, 0])])
-    if more:
-        core = core.minkowski_sum(ball(more))
+    e = 0.1                                                              # its ends are rounded too
+    core = m3d.Manifold.cylinder(2 * (NIB_HALF - e), NIB_R - e, NIB_R - e, 72, True).rotate([0, 90, 0])
+    core = m3d.Manifold.batch_hull([core, core.translate([0, -0.6, 0])]).minkowski_sum(ball(e + more))
     return core.translate([(STRAP_S[0] + STRAP_S[1]) / 2, tip - NIB_R, AXIS[1] + NIB_UP])
 
 
