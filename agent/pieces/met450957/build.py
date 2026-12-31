@@ -807,6 +807,32 @@ def cast_solid(step: float) -> trimesh.Trimesh:
     return one_body(repair.from_manifold(casting.simplify(SIMPLIFY_MM)))
 
 
+PATINA_UNDER = 0.10     # mm under the metal it is cut into: from here down the sunk ground keeps its old gold
+
+
+@lru_cache(maxsize=1)
+def patina() -> trimesh.Trimesh:
+    """The deeper gold that stays in the table's sunk ground when its scrolls are rubbed bright: a closed mesh round it."""
+    import manifold3d as m3
+
+    def area(rings):
+        return m3.CrossSection([np.asarray(r, float) for r in rings], m3.FillRule.EvenOdd)
+
+    def slab(section, top):
+        return section.extrude(.62).translate((0, 0, top - PATINA_UNDER - .62))
+
+    band = m3.CrossSection()
+    for path in LOBE_LINES:
+        path = np.asarray(path)
+        for a, b in zip(path, path[1:]):
+            d = (b - a) / max(np.linalg.norm(b - a), 1e-9) * (BAND_HALF + .06)
+            n = np.array([-d[1], d[0]])
+            band += m3.CrossSection([np.array([a - d - n, b + d - n, b + d + n, a - d + n])], m3.FillRule.NonZero)
+    ground = area(GROUND)
+    man = slab(ground - band, TABLE_Z[1]) + slab(ground ^ band, FRAME_TOP) + slab(area(GROUND_LACE), LACE_TOP + .1)
+    return repair.from_manifold(man.scale((1, ALONG_FINGER, 1)))
+
+
 def order() -> Order:
     return Order('ring', karat='18k', colour='yellow', inner_diameter_mm=BORE_MM, design='met450957')
 
@@ -815,7 +841,7 @@ def build(photo: Path) -> Piece:
     own_photo(photo, '1140x893:000000005b24da04dcc4d240f0b0e4b'
                    '0e250ea54e270fd5138c29d0c1b4800000000000024da249a233b0dbe054f1b4f14af15ab0c8e028c451c227124b20000')
     camera = Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})
-    return Piece(cast_solid(STEP_MM), [], order(), camera, [])
+    return Piece(cast_solid(STEP_MM), [], order(), camera, [], plated=(('old_gold', patina()),))
 
 
 # ---------------------------------------------------------------- pictures and the sign-off
@@ -837,13 +863,14 @@ def pictures(piece: Piece, photos: Path, out: Path):
     """Each museum view over the build seen by the same camera, one column a view."""
     from PIL import Image
 
-    from bench import look
+    from bench import finish, look
 
     columns = []
     cameras = {'sf48-154-10b.jpg': CAMERA, **OTHER_CAMERAS}
     for name, c in cameras.items():
         cam = Camera(**{**c, 'rot': np.array(c['rot'])})
-        made = look.render(piece.metal, [], cam, out / 'views' / Path(name).stem, views=('photo',), size=900)
+        plain, brown = finish.areas(piece.metal, piece.plated)
+        made = look.render(plain, [], cam, out / 'views' / Path(name).stem, views=('photo',), size=900, extras=brown)
         build_ = Image.open(made['photo']).convert('RGBA')
         photo_ = Image.open(photos / name).convert('RGB')
         flat = Image.new('RGB', build_.size, (18, 18, 18))
