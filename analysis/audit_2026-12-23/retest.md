@@ -53,3 +53,30 @@ partly: RJ-03
 | BF-04 | held | camera found with no clicks from five new angles, worst miss 0.05 mm |
 | TD-04 | held (by code read) | every piece folder is listed; no build.py is said in the total |
 | TD-06 | held (by code read) | the docstring says it scores the old pipeline |
+| AG-05 | held (by code read) | the ring of the finding is in the suites above; no new door found |
+| AG-06 | held | a tool that raises is told and logged, result.json written (its test raises inside hand_over) |
+| AG-08 | held (by code read) | the lighter rebuild runs beside the matt pictures; stage times are printed |
+| AG-09 | held | hand-over with 0 and 3 s left says the time ran out and the script is not at fault |
+| AG-12 | held | bench/test_looks.py passes |
+| AG-13 | held | fallback model recorded (its test hands the fallback to the server stub) |
+| AG-14 | held | each unusable stop reason, both readers: asked again, job goes on (its test provokes each) |
+| BF-02 | held | unknown line names refused by all five species |
+| BF-05 | held | three clouds a Form cannot follow are refused in mm |
+| BF-06 | held | the same picture at twice the size gives the same relief (mean difference 0.015 of 0.34) |
+| BF-07 | held | a drilled hole is reported on four grounds that are not plain |
+| BF-08 | held | flat flowers of 4, 6 and 8 petals off any finger fit |
+| CC-07 | BROKE, mended | a melee of 0.5 mm was set as 0.8 and nothing said it |
+| CC-09 | BROKE, mended | halo of -5 mm, bezel for 0.1 mm, 0 mm stones, two-turn band, stacked or no cluster stones: all built or crashed |
+| CS-10 | held | every karat and colour: signs off or is refused when the order is taken |
+| CS-11 | held | 21k and 22k thin bands carry the soft-gold note |
+| CS-12 | held | its test alters the export and the written file is judged |
+| CS-13 | held | flat plates of 0.12 to 0.45 mm are not called lumpy |
+| WB-01 | held | the engine web specs pass (102 of 102) |
+| WB-02 | held | the engine web specs pass (102 of 102) |
+| WB-03 | held | the engine web specs pass (102 of 102) |
+| WN-04 | held | the brooch gate refused the planted pin faults (same probe as AG-04) |
+| JB-02 | held | a handed-over folder is read by the contract and sold (test_handed_over, real pieces, 5 of 5 earlier this session) |
+| PC-01 | held | walls=, *a, **k, light=True default and a third argument are all refused |
+| PC-02 | held, with a limit | verdict follows the shape, not the files; a hole moved across a disc keeps volume, area, box and so the digest |
+| RJ-02 | held | engine/test_render_inlays.py passes: the inlay colour is in the pictures |
+| RJ-06 | held | six callers of one ask helper: cut off, thinking only, broken JSON, refusal |

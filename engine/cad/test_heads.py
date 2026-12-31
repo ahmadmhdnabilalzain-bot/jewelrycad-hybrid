@@ -237,6 +237,19 @@ def test_sizes_that_cannot_be_made_are_refused():
     gap(lambda: H.pave_band(17.3, 1.8, 1.0, 90, 2.0), "band 1.0 wide under 2.0 stones")
     gap(lambda: H.pave_band(17.3, 1.8, 3.0, 0, 1.5), "band of no arc")
     gap(lambda: H.pave_band(17.3, 1.8, 3.0, 3, 1.5), "band arc shorter than a stone")
+    # CC-09 again: these still built, a wrong solid each
+    gap(lambda: H.halo_head("round", -5, -5), "halo round a stone of -5 mm")
+    gap(lambda: H.halo_head("round", 6, 6, melee_d=0), "halo of 0 mm melee")
+    gap(lambda: H.bezel_head("round", 0.1, 0.1), "a bezel for a 0.1 mm stone")
+    gap(lambda: H.pave_field(3, 6, 0.0), "field of 0 mm stones")
+    gap(lambda: H.pave_band(17.3, 1.8, 3.0, 720, 1.5), "a band arc of two turns")
+    gap(lambda: H.cluster_head([]), "a cluster of no stones")
+    one = dict(shape="round", L=4, W=4, x=0, y=0, angle=0)
+    gap(lambda: H.cluster_head([one, one]), "two cluster stones in one place")
+    # CC-07 again: a size that was changed is told
+    assert H.halo_head("round", 6, 6, melee_d=0.5).meta["asked_stone_d"] == 0.5
+    assert H.pave_field(3, 6, 0.5).meta["asked_stone_d"] == 0.5
+    assert "asked_stone_d" not in H.pave_field(3, 6, 1.0).meta
     assert not FAILS, FAILS
 
 
