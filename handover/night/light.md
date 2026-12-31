@@ -32,9 +32,12 @@ Between the grid points, 6 of 6 came out: 14.6 x 1.4 x 4.7 wide 5.13 -> 4.19 g, 
 
 ## Traps, open
 - rehearsal_r2 `sign_off.json` still says castable; today's gate refuses it. Not mine to mend.
-- Tests on the merged tree, all exit 0: test_lighter_metal, test_bench_versions, test_lighten, test_lighten_printer,
-  bench/test_shown_loss, tools/test_check_lighter, test_sculpt_cavities, test_core_scoop, test_bench_finished,
-  test_sculpt, test_pave_dome, cad/test_sculpt. Not the whole suite.
+- The 180 rows ran after the first lead merge; after the second (lead 1ce0aff6, it changes the sign-off) 14 sizes were
+  rerun (the box's 8 corners, 4 inside, both 8 mm failures): all 14 gave the same grams and reasons.
+- Tests after the last merge, all exit 0: test_lighter_metal, test_bench_versions, test_lighten, test_lighten_printer,
+  bench/test_shown_loss, test_bench_finished, tools/test_check_lighter. After the first merge also: test_sculpt_cavities,
+  test_core_scoop, test_sculpt, test_pave_dome, cad/test_sculpt. Not the whole suite.
+- Lead's branch is red by itself: tools/test_ci_shards, engine/test_nonring_job_earring.py is timed at 1500 s (cap 900).
 - Large pieces get a coarse voxel grid (met451447: 0.3 mm). Upper bound with the safety voxel removed: 3.6 % (704 mm3).
   A finer grid needs tiling; the margin was not removed.
 - 18k bands 8 mm wide: 18 x 1.2 fails the nick check, 18 x 2.4 the STL check (35 zero-area faces, 56 without the
