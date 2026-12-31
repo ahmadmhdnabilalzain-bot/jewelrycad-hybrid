@@ -247,6 +247,7 @@
   "engine/test_joints_worn.py": 95,
   "engine/test_judge.py": 23,
   "engine/test_karat.py": 28,
+  "engine/test_known_refused.py": 1212,
   "engine/test_know.py": 7,
   "engine/test_know_design.py": 13,
   "engine/test_knowledge_pages.py": 122,
