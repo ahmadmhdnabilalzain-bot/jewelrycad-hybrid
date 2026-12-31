@@ -90,6 +90,7 @@ EYE_HALF, SIDE_GAP = 0.49, 0.33  # link strap, 0.98 wide; beside it in the slot
 BAR_IN = 0.35                    # the bar's middle from the end face
 THIN = 0.05                      # what the light version takes off every inner wall: they show through the windows, and an
 #                                  eye sees 0.06 (bench.shown_loss). 0.14 showed in four views
+UNSEEN = 0.5                     # and under the stones' ledge its end walls stay whole for this far
 
 BOX_S, BOX_Y, SEAM = 9.08, 3.57 * K, (3.18, 3.30)          # clasp: outer ends, half width, the seam between its halves
 BOX_WIN, BOX_WIN_Y = (-8.33, 2.55), 2.78 * K               # long window
@@ -386,13 +387,16 @@ def link(light: bool = False) -> m3d.Manifold:
     in_s, in_y = link_taper(29.0 * K)                      # sizes given at the rooms' height, then at the claws
     pad_s, pad_y = link_taper(FRONT)
     room = (max(half_link(29.0 * K) - wall, WIN_S * in_s) / in_s, (3.18 * K - wall) / in_y)      # behind the back frame
+    shows = max(half_link(29.0 * K) - 0.76, WIN_S * in_s) / in_s        # the end wall's top is seen through the stone: never thinned
+    under = LEDGE - (UNSEEN if light else 0.0)
     half = BACK_S - PAD_S / pad_s                          # between the uprights
     body = soften(block((-BACK_S, BACK_S), (-BACK_Y, BACK_Y), (BACK, FRONT))
                   - union([*between(half), gap((-9, 9), (-PAD_IN / pad_y, PAD_IN / pad_y), (END_TOP, 40))])
                   - pillow([(i * (BACK_S - PAD_S / pad_s / 2), j * (BACK_Y + PAD_IN / pad_y) / 2) for i in (-1, 1) for j in (-1, 1)]))
     body = union([body, *rails(half + 0.25)]) - union([
         window((-WIN_S, WIN_S), (-WIN_Y, WIN_Y), (BACK - 2, floor + 0.05), 'r', 0.25, ((BACK, -1),)),
-        m3d.Manifold.cube([2 * room[0], 2 * room[1], LEDGE - floor]).translate([-room[0], -room[1], floor]),
+        m3d.Manifold.cube([2 * room[0], 2 * room[1], under - floor]).translate([-room[0], -room[1], floor]),
+        m3d.Manifold.cube([2 * shows, 2 * room[1], LEDGE - floor]).translate([-shows, -room[1], floor]),
         bore(0.0, BORE / in_s, BORE / in_y),
         slot(BACK_S)])
     here = float(half_link(JOINT))
