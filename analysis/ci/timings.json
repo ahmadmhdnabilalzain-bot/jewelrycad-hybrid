@@ -442,6 +442,5 @@
   "engine/cad/test_fitting_signoff.py": 45,
   "engine/cad/test_bangle_signoff.py": 660,
   "engine/cad/test_bangle_signoff_faults.py": 460,
-  "engine/bench/test_wires_taper.py": 1
  }
 }

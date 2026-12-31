@@ -37,18 +37,18 @@ def gaps(head) -> list[float]:
 
 def test_the_foot_follows_the_band():
     for shape, L, W in CASES:
-        head = H.claw_head(shape, L, W, saddle_r=BAND_R, band_w=SP.BAND_W)  # told the band it stands on, as plan.py does
+        head = H.claw_head(shape, L, W, saddle_r=BAND_R, band_w=SP.BAND_W, karat=18)  # told the band it stands on, as plan.py does
         g = gaps(head)
         assert max(g) < -0.1, (shape, np.round(g, 2))  # every strip reaches into the band: no light under an end
         assert abs(g[0] - g[-1]) < 0.15, (shape, "the two sides differ", np.round(g, 2))
         problems = SP.problems(head)
         assert not problems, (shape, problems[:4])
-    flat = gaps(H.claw_head("kite", 10.0, 7.0))
+    flat = gaps(H.claw_head("kite", 10.0, 7.0, karat=18))
     assert max(flat) > 0.2, ("the straight foot should show the gap this fixes", np.round(flat, 2))
 
 
 def test_lower_rail_is_lighter():
-    head = H.claw_head("hexagon", 8.0, 6.0)
+    head = H.claw_head("hexagon", 8.0, 6.0, karat=18)
     wire = H.rail_d(6.0)
 
     def section(z):
