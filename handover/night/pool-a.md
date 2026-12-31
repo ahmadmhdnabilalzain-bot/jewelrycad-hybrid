@@ -1,0 +1,78 @@
+# Pool A: pavé and eternity, solitaire, bezel and signet (31 December)
+
+Branch `claude/night-pool-a`.
+
+## What is in the pool now
+
+| Map (`knowledge/coverage/`) | Places | Closed | Weak (grade C) | Open | Rows added (A / B / C) |
+|---|---|---|---|---|---|
+| map_pave_eternity | 22 | 10 | 12 | 0 | 18 (5 / 1 / 12) |
+| map_solitaire | 22 | 10 | 12 | 0 | 16 (5 / 2 / 9) |
+| map_bezel | 19 | 11 | 8 | 0 | 17 (7 / 3 / 7) |
+| map_signet | 15 | 11 | 3 | 1 | 14 (9 / 2 / 3) |
+
+32 entries were added to `knowledge/open_questions.yaml` (each says who can close it). The open place is which
+finger a signet is worn on and which way the crest faces.
+
+## Own measurement
+
+20 new questions per group, written after the rows, asked once. "Fit" is judged by me, not by a second person.
+
+| Set | File | First ask | Note |
+|---|---|---|---|
+| pavé, eternity | pool-a_pave.txt | 7 fit, 2 weak, 11 missing | before that stage's search fix |
+| solitaire | pool-a_solitaire.txt | 9 fit, 2 weak, 9 missing | before that stage's search fix |
+| bezel, signet | pool-a_bezel_signet.txt | 3 fit, 1 weak, 16 missing | before that stage's search fix |
+| bezel, signet, second set | pool-a_after.txt | about 2 fit, 2 weak, 16 missing | after the bezel synonym fix: it did not carry over |
+
+**The founder's 2-3 % is not reached by this work.** The rows exist; a search by words does not find them from a
+question put in other words. Scores on the same questions after a fix are far higher and are not counted: they are
+tuned.
+
+## The search
+
+Mended at the cause (`engine/bench/know.py`): filler words taken as the subject; a size in the question counted
+against a row; dome/domed and stone/stones as different words; "engagement ring" read as a two-word subject; "gap"
+merged with "hole"; a row for one sort of piece leading a question that never names it; missing jeweller synonyms.
+
+Added: when a question names bezel, signet, solitaire or pavé, the command `python -m bench.know` lists every decided
+question for that sort, so the asker can pick. `ask()` itself returns the same facts as before. A count that only
+reads `ask()` or `answers()` will not see this.
+
+Not mended: questions in scene words ("can the client garden in this ring"). That needs a search by meaning (a new
+dependency, not allowed here) or an asker that names the decision it wants, for which the maps are the list.
+
+Tests: `engine/test_know.py` has 8 questions that the search of 811cedf2 refuses (checked: it fails there on all 8,
+passes now). `tools/test_knowledge_maps.py` holds the maps to real rows.
+
+## One thing that got worse
+
+Of the 79 questions in the older bank, 6 now rank their expected page lower, all still within the first 8: how to
+protect an opal (2nd to 3rd), steps to build a solitaire ring (2nd to 5th), top-heavy ring (7th to 8th), milgrain
+edge (2nd to 3rd), hollow the back of a signet (3rd to 6th), overlap of joined parts (2nd to 3rd). The signet and
+overlap ones have a new decided row above that answers the question; the others are cost, not gain.
+
+## Green
+
+engine: test_know, test_know_design, test_knowledge_pages, bench/test_brief_page, bench/test_dress_kinds.
+tools: test_knowledge_agrees, test_knowledge_all, test_knowledge_exam, test_knowledge_maps, test_pool_gaps.
+
+## Later the same night: the maps lead the way in (57d0cae0)
+
+All seven maps are in one format (pool B's three turned over from .tsv): 179 places, 101 closed, 74 weak, 4 open.
+Every decided row is named by a map or listed in `knowledge/coverage/unmapped.yaml` (78 rows: the kinds that have no
+map yet, and rows for every piece). The design agent has two tools, `map` and `rows`; the brief prints the map of
+the piece; a question the words miss gets the 5 nearest rows of the map, marked NOT SURE.
+
+**Blind measurement** (`pool-a_blind.tsv`): another agent wrote 40 questions before seeing anything, then answered
+them map first, `ask` second, one pass.
+
+| Set | Fit | Weak | Missing | Fits that rest on grade C |
+|---|---|---|---|---|
+| pavé, eternity (20) | 16 | 2 | 2 | 9 |
+| solitaire (20) | 11 | 6 | 3 | 3 |
+
+It is one reader of the same model family as the writer, not an independent jeweller. The 2-3 % is not reached: 5 of 40
+missing. What is missing is mostly **reading the photo** (scale, stone diameter, telling setting styles and claw
+count apart) and size tables (carat to mm above 2 mm). Three places contradict each other and need one answer:
+eternity gap against pavé gap, claw seat depth against seat size, height of the upper gallery rail.
