@@ -60,7 +60,8 @@ Same piece 3 of 3 for both weights. Luxury: standard 2 of 3, light 0 of 3 (box o
   room over the arm's end; the turns run round up to the knob, with a dark gap.
 - Light box: a closed one-piece hollow instead of a plate. A soldered plate costs the same 3.4 g, about 60 mm of seam beside the engraving, and
   still needs a 2 mm way out. The two ways out sit in the end faces over the pins, where the knobs cover them.
-- Light shank: the hollow leaves under the pin's bore, 0.5 mm of whole wall all round in both knobs. The drain opened in the slanting edge
+- Light shank: the hollow leaves under the pin's bore, 0.67 mm of whole wall all round in both knobs (0.5 at first: the
+  sign-off refused it against the wall declared; 0.8 put the way out so low that its rim ran out to a blade). The drain opened in the slanting edge
   of the knob and showed as a notch: the knob's foot now runs down to the wire as a rounded heel, in both weights.
 - Wire: real round turns. Measured limit at 0.62 mm pitch: grooves of 0.25 to 0.30 mm all over cost either wires of 0.29 to 0.36 mm or
   valleys of 0.14 mm that one printer refuses. Built: 0.20 to 0.23 mm in the middle, 0.28 at most (was 0.09 to 0.15).

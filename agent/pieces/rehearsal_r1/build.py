@@ -63,17 +63,17 @@ KNOB_RIGHT_PX = [(452, 924, 909, 10), (449, 933, 907, 26), (442, 939, 903, 37), 
 NECK_PX = (((400, 412), (384, 465)), ((893, 425), (915, 490)))     # under the wire: what holds each knob to its arm
 NECK_MM = 3.0
 # (z, x, half width) mm down the foot of each knob's face; the left one from the photo's outline, the right one is black there
-HEEL_MM = (((13.10, 11.8, 2.05), (12.40, 12.10, 2.08), (11.80, 12.32, 1.98), (11.30, 12.50, 1.76), (10.80, 12.64, 1.50), (10.30, 12.78, 1.18), (10.02, 12.95, 0.86), (9.89, 13.22, 0.58), (9.85, 13.6, 0.40)),
-           ((13.10, 11.6, 2.05), (12.40, 11.86, 2.08), (11.80, 11.97, 1.98), (11.30, 12.04, 1.76), (10.80, 12.10, 1.50), (10.42, 12.18, 1.18), (10.20, 12.30, 0.86), (10.09, 12.48, 0.58), (10.05, 12.9, 0.40)))
+HEEL_MM = (((13.10, 11.8, 2.05), (12.40, 12.10, 2.08), (11.80, 12.32, 1.98), (11.30, 12.50, 1.80), (10.80, 12.62, 1.60), (10.30, 12.72, 1.28), (10.02, 12.88, 0.92), (9.89, 13.22, 0.58), (9.85, 13.6, 0.40)),
+           ((13.10, 11.6, 2.05), (12.40, 11.86, 2.08), (11.80, 11.97, 1.98), (11.30, 12.02, 1.80), (10.80, 12.06, 1.60), (10.42, 12.11, 1.30), (10.20, 12.20, 0.96), (10.09, 12.42, 0.62), (10.05, 12.9, 0.40)))
 FACE_ROUND_MM = 0.35                  # the knob's flat face rolls over into its dome
 KNOB_PLAY_MM = 0.40                   # beside the bezel, as wide as the photo's dark gap
 
 PIN_MM, PIN_BORE_MM, PIN_DEPTH_MM = 1.2, 1.3, 2.6
 WASHER_MM = (2.4, 0.30)               # wide, thick: one on each pin takes up the gap but 0.10 mm, the play designers leave round a hinge pin
 DRAIN_MM = 2.06                       # every way out of a hollow
-SHELL_MM, THIN_WALL_MM = 1.45, 0.8    # light shank: the shell under the bar's plain skin, and what it keeps under the deepest valley
-BORE_WALL_MM = 0.5                    # stays whole round the pin's bore in the knob
-BOX_DRAIN_Z = 2.35                    # the box's two: one in each end, over its pin, where the knob's flat face covers it
+SHELL_MM, THIN_WALL_MM = 1.45, 0.65   # light shank: the shell under the bar's plain skin; the thinnest wall anywhere, between a pin's bore and the way out
+BORE_WALL_MM = 0.67                    # stays whole round the pin's bore in the knob
+BOX_DRAIN_Z = 2.52                    # the box's two: one in each end, over its pin, where the knob's flat face covers it
 
 _E, _R = np.radians(LOOKS_DOWN_DEG), np.radians(ROLL_DEG)
 _RIGHT, _UP = np.array([1.0, 0, 0]), np.array([0, np.sin(_E), np.cos(_E)])
