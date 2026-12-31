@@ -135,3 +135,10 @@
   proof: the check read 1.256 mm where 0.72 mm was left (1.3 mm band, 6.6 % taken out)
   element: shank.plain
   pieces: [example_band]
+- what: Engraving taken from the photo's light and dark read as noise on the finished plate
+  seen: two judges praised the drawn chest ornament of the same ring and refused its plate, whose lines came from the photo's dark places
+  cause: a photo's dark places are lines, shadow, wear and dirt together, so the cut lines change width and break off
+  cure: draw every leaf, ribbon and line as a stroke with its own width and one depth; read only its course on the photo
+  proof: lines .17 mm wide and .24 mm deep, no ridge under .25 mm; the thinnest crest the check tells went from 0.10 mm to 0.48 mm
+  element: engraving.relief_cast
+  pieces: [met450957]
