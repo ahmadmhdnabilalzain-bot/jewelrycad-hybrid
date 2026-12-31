@@ -324,23 +324,35 @@ def test_an_opening_the_mend_closes_passes_only_where_declared():
     its own place is declared."""
     picture = shot((3, 1, 3), (-4, 0, 3))
     assert len(break_through.check(disc(), picture)['problems']) == 2
-    one = break_through.check(disc(), picture, corrections=at(*around(3, 1, 3.4)))
+    def closing(x, y, **more):
+        return CLASP | {'box': around(x, y, 3.4), 'openings': [{'at': [300 + x * PX, 300 - y * PX], 'change': 'closes'}]} | more
+    silent = break_through.check(disc(), picture, corrections=at(*around(3, 1, 3.4)))
+    assert len(silent['problems']) == 2, 'a box alone excuses no opening'
+    one = break_through.check(disc(), picture, corrections=read(closing(3, 1)))
     assert len(one['problems']) == 1 and '(220, 300) px' in one['problems'][0], one
-    both = break_through.check(disc(), picture, corrections=read(*[CLASP | {'box': around(x, y, 3.4)}
-                                                                    for x, y in ((3, 1), (-4, 0))]))
+    both = break_through.check(disc(), picture, corrections=read(closing(3, 1), closing(-4, 0)))
     assert both['problems'] == [], both
+    wrong_kind = CLASP | {'box': around(3, 1, 3.4), 'openings': [{'at': [360, 280], 'change': 'opens'}]}
+    assert len(break_through.check(disc(), picture, corrections=read(wrong_kind))['problems']) == 2
 
 
-def test_an_opening_only_half_inside_the_box_is_still_judged():
-    half = at(*around(4.5, 1, 3.4))
-    found = break_through.check(disc(), shot((3, 1, 3)), corrections=half)['problems']
-    assert len(found) == 1, found
+def test_a_hole_through_the_neighbour_inside_the_box_is_refused():
+    """The mend says it closes one window. A second hole drilled beside it, inside the same box, is nobody's."""
+    picture = shot((-4, 0, 3))
+    row = CLASP | {'box': around(-2.5, 0, 7), 'openings': [{'at': [220, 300], 'change': 'closes'}]}
+    assert break_through.check(disc(), picture, corrections=read(row))['problems'] == []
+    holed = break_through.check(disc(drill(-0.6, 0, 1.6)), picture, corrections=read(row))
+    assert len(holed['problems']) == 1 and 'sees through' in holed['problems'][0], holed
+    said = read(row | {'openings': [{'at': [220, 300], 'change': 'closes'}, {'at': [288, 300], 'change': 'opens'}]})
+    assert break_through.check(disc(drill(-0.6, 0, 1.6)), picture, corrections=said)['problems'] == []
 
 
-def test_a_drill_the_picture_does_not_show_passes_only_where_declared():
-    made = disc(drill(3, 1, .6), drill(-4, 0, .6))
-    found = break_through.check(made, shot(), corrections=at(*around(3, 1)))['problems']
-    assert len(found) == 1 and '(220, 300) px' in found[0], found
+def test_an_opening_is_listed_with_its_place_and_kind():
+    refused(CLASP | {'openings': [{'at': [120, 120]}]}, 'openings')
+    refused(CLASP | {'openings': [{'at': [500, 500], 'change': 'opens'}]}, 'openings')        # outside the box
+    refused(CLASP | {'openings': [{'at': [120, 120], 'change': 'widens'}]}, 'openings')
+    refused(CLASP | {'openings': 'all'}, 'openings')
+    assert read(CLASP | {'openings': [{'at': [120, 120], 'change': 'opens'}]})[0].openings == ((120, 120, 'opens'),)
 
 
 # ---- the spec sheet ----

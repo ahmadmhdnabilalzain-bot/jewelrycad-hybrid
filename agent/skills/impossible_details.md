@@ -82,12 +82,14 @@ In `reading.yaml`, one row per place; the elements list says what you **build**.
         built: a box clasp of the same width                          # what the files hold
         asked: no                        # yes: `question:` holds the one question, `built` is your proposal
         box: [412, 610, 486, 668]        # photo pixels round that place only: left, top, right, bottom
+        openings: [{at: [450, 640], change: opens}]   # each see-through the mend itself changes: opens or closes; else none
         casting: own                     # own: its own body in Piece.parts, named by `element` (assembly.md); else one
 
 The customer is asked about each row in the chat **before paying** (the list is made from the reading alone), and the spec
 sheet carries it. **Only a minor element with no stones and no writing is mended without asking.** Its own metal goes in
 `Piece.element_metal` (a bought part: `findings`) under the element's name. **Inside the box** it must be there, sit in the
-box, and nothing else may differ from the photo; a part left out or a lump added is refused. One box may hold at most a
+box, and nothing else may differ from the photo; a part left out or a lump added is refused. A see-through the box holds is
+still held to the photo unless the row lists it (`openings`). One box may hold at most a
 tenth of the piece, all boxes a fifth, at most 8 rows (our judgement, not measured). **Never refuse the photo for any of
 this** (only photo quality may): a fault too wide for a box is one question with your proposal (`asked: yes`); nothing is
 left out for it. No limit is loosened for a mended part: it casts, holds and opens by the same rules as any other.

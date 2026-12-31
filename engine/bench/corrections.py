@@ -26,7 +26,8 @@ from scipy import ndimage
 PARTS = ('clasp', 'hinge', 'bangle', 'link', 'claw', 'stone', 'pave', 'band', 'pair', 'post', 'bail', 'ear_wire',
          'lettering', 'other')
 FIELDS = ('part', 'element', 'shows', 'why', 'rule', 'built', 'asked', 'box')
-OPTIONAL = ('question', 'casting')
+OPTIONAL = ('question', 'casting', 'openings')
+CHANGES = ('opens', 'closes')                         # the build sees through where the photo does not, or the other way
 ASK_ONLY = ('stone', 'band', 'pair', 'lettering')      # the design itself: stones, main form, writing, a maker's mark
 CASTINGS = ('one', 'own')                              # own: a body of its own in Piece.parts, named by `element`
 MOST = 8
@@ -35,7 +36,8 @@ LONGEST = 200
 # piece counts for what it covers). Our judgement, not measured on real orders: a clasp, a few claws or a link fit
 BOX_SHARE = 0.10
 ALL_SHARE = 0.20
-WHOLE = 0.9          # an opening or a hole is left out only when this share of it lies in the boxes
+WHOLE = 0.9          # a listed opening or hole is left out only when this share of it lies in that row's box
+AT_PX = 4            # a listed point is on an opening within this many px of the compared drawing
 # Inside a box, of the photo's piece and of the build alike, this share must lie within NEAR of the box's short side of the
 # other. Our judgement, not measured on real orders
 NEAR = 0.2
@@ -57,6 +59,7 @@ class Correction:
     question: str = ''
     casting: str = 'one'
     excuses: bool = True            # its box is left out of the comparison (`held`)
+    openings: tuple = ()            # (x, y, 'opens' | 'closes') in photo pixels: the only see-throughs it may change
 
 
 def parse(given, elements, where: str, fixed=()) -> tuple[Correction, ...]:
@@ -102,9 +105,17 @@ def _row(row, elements, where: str, fixed=()) -> Correction:
     if not (isinstance(box, list) and len(box) == 4 and all(type(v) is int for v in box)
             and 0 <= box[0] < box[2] and 0 <= box[1] < box[3]):
         raise ValueError(f'{where}: box must be [left, top, right, bottom] in whole photo pixels, not {box!r}')
+    listed = row.get('openings', [])
+    if not (isinstance(listed, list) and len(listed) <= MOST and all(
+            isinstance(o, dict) and set(o) == {'at', 'change'} and o['change'] in CHANGES and isinstance(o['at'], list)
+            and len(o['at']) == 2 and all(type(v) is int for v in o['at'])
+            and box[0] <= o['at'][0] < box[2] and box[1] <= o['at'][1] < box[3] for o in listed)):
+        raise ValueError(f'{where}: openings must be a list of at most {MOST} {{at: [x, y], change: opens | closes}}, each '
+                         'point in photo pixels inside the box')
     text = {k: str(row.get(k, '')).strip().rstrip('.') for k in ('shows', 'why', 'rule', 'built')}
     return Correction(row['part'], row['element'], text['shows'], text['why'], text['rule'], text['built'], row['asked'],
-                      tuple(box), row.get('question', '').strip(), casting, row['part'] not in ASK_ONLY and row['element'] not in fixed)
+                      tuple(box), row.get('question', '').strip(), casting, row['part'] not in ASK_ONLY and row['element'] not in fixed,
+                      openings=tuple((*o['at'], o['change']) for o in listed))
 
 
 def _shares(mask: np.ndarray):
@@ -168,6 +179,22 @@ def excused(rows: tuple, shape: tuple, photo_size: tuple) -> np.ndarray | None:
         if c.excuses:
             out[_at(c.box, shape, photo_size)] = True
     return out if out.any() else None
+
+
+def listed(rows: tuple, shape: tuple, photo_size: tuple, ys: np.ndarray, xs: np.ndarray, change: str) -> bool:
+    """Is the see-through at these pixels of a `shape` drawing one a mend says it `change`s: its listed point is on it,
+    and all but wholly in that row's box."""
+    ky, kx = shape[0] / photo_size[1], shape[1] / photo_size[0]
+    ys, xs = np.minimum(ys, shape[0] - 1), np.minimum(xs, shape[1] - 1)
+    for c in rows:
+        if not c.excuses:
+            continue
+        rows_, columns = _at(c.box, shape, photo_size)
+        inside = (ys >= rows_.start) & (ys < rows_.stop) & (xs >= columns.start) & (xs < columns.stop)
+        if inside.mean() >= WHOLE and any(
+                kind == change and (np.hypot(ys - y * ky, xs - x * kx) <= AT_PX).any() for x, y, kind in c.openings):
+            return True
+    return False
 
 
 def _at(box: tuple, shape: tuple, photo_size: tuple) -> tuple:

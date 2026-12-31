@@ -52,6 +52,6 @@ The founder's order is chat, then payment, then the build, and there are no refu
 - Inside a box, 75 % of the photo's piece and of the build must lie within a fifth of the box's short side of the other
   (`corrections.NEAR`, `NEAR_SHARE`).
 - A small undeclared difference outside the boxes (under the outline floor, no hole or opening) still rests on the judge.
-- Inside a box, a see-through opening or hole is left out wherever it lies in the box, not only at the mended element.
+- A see-through is left out only where a row lists it (point and opens/closes) and it lies in that row's box.
 - 80 % of the mended element must lie in its boxes; differences under 10 px are taken for drawing edges.
 - Boxes are in the pixels of `photo.png`.

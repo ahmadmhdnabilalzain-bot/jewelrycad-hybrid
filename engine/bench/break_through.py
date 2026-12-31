@@ -101,11 +101,11 @@ def check(piece: Piece, photo, widened: bool = False, corrections: tuple = ()) -
     if not alike >= MIN_OVERLAP:                        # so written that nan is no pass
         return {'problems': [_elsewhere(piece, _name(photo), alike)], 'notes': []}
     wider, unsettled = [], []
-    skip = declared.excused(corrections, seen.clear.shape, im.size)
-    problems = _windows(seen, metal, cover, fine, scale, widened, wider, skip)
+    def told(ys, xs, change) -> bool:
+        return declared.listed(corrections, seen.clear.shape, im.size, ys, xs, change)
+    problems = _windows(seen, metal, cover, fine, scale, widened, wider, lambda where, change: told(*np.nonzero(where), change))
     for hole in _holes(metal, cover, fine, scale):
-        if skip is not None and skip[np.minimum(hole.ys, len(skip) - 1),
-                                     np.minimum(hole.xs, skip.shape[1] - 1)].mean() >= declared.WHOLE:
+        if told(hole.ys, hole.xs, 'opens'):
             continue
         said = _photo_says(seen, hole, scale)
         if said == 'closed':
@@ -113,8 +113,8 @@ def check(piece: Piece, photo, widened: bool = False, corrections: tuple = ()) -
         elif said == 'a spot':
             unsettled.append(_where(hole, laid, wide, scale))
     notes = [f'holes through the outside: checked from {smallest_mm(scale):.2f} mm where the photo looks through them, nowhere else']
-    if skip is not None:
-        notes.append(f'holes: the {sum(c.excuses for c in corrections)} declared place(s) of the photo were not compared (changed for the customer)')
+    if said_of := sum(len(c.openings) for c in corrections if c.excuses):
+        notes.append(f'holes: {said_of} opening(s) declared as changed for the customer were not compared')
     if unsettled:
         notes.append('look at the photo: hole or reflection? The build sees through at: ' + '; '.join(unsettled))
     told = [f'Openings the photo shows narrower than {castability.MIN_OPENING_MM} mm, which casting cannot keep open, are '
@@ -123,7 +123,7 @@ def check(piece: Piece, photo, widened: bool = False, corrections: tuple = ()) -
 
 
 def _windows(photo: Photo, metal: np.ndarray, cover: np.ndarray, fine: int, scale: float, widened: bool,
-             wider: list, skip: np.ndarray | None = None) -> list[str]:
+             wider: list, told=lambda where, change: False) -> list[str]:
     """The photo's large openings that the build lacks or shows at another size (bench.openings' shares). What the build
     sees through and the photo does not is this module's own question, hole by hole."""
     built = (metal[::fine, ::fine] | cover[::fine, ::fine]) if fine > 1 else metal | cover
@@ -149,7 +149,7 @@ def _windows(photo: Photo, metal: np.ndarray, cover: np.ndarray, fine: int, scal
                 return None
         return (f". The photo's opening is {wide:.2f} mm wide, under the {castability.MIN_OPENING_MM} mm a casting keeps "
                 'open (cast.hole.min_stuller): no build can show it at that size')
-    found = openings.compare_masks(seen[:high], built[:high], least, floor, None if skip is None else skip[:high])['problems']
+    found = openings.compare_masks(seen[:high], built[:high], least, floor, told)['problems']
     return [said for said in found if not said.endswith('the photo does not')]
 
 
