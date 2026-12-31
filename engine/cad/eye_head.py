@@ -185,13 +185,13 @@ def _field(p: dict) -> m3d.Manifold:
     return slab.warp(bend).simplify(SLIVER_MM)
 
 
-def _beads(p: dict) -> list:
+def _beads(p: dict, karat: int) -> list:
     """The grid's raised beads, each reaching BEAD_BITE_MM over the girdles of the four stones round it."""
     import seats
 
     from cad import plan
     d, pitch = p["stone"], p["stone"] + GRID_GAP
-    bd = max(seats.bead_diameter(d), 2 * (pitch / math.sqrt(2) - d / 2 + BEAD_BITE_MM))
+    bd = max(seats.pave_bead(d, karat), 2 * (pitch / math.sqrt(2) - d / 2 + BEAD_BITE_MM))
     bead = plan._bead(bd, plan.BEAD_LIFT * d)
     return [seats.place(bead, plan.stone_frame(_girdle(x, y, p), _normal(x, y, p)))
             for x, y in _bead_places(math.isqrt(p["count"]), pitch)]
@@ -206,5 +206,5 @@ def build_eye(d: dict, e: dict, karat: int) -> list[Part]:
         raise PlanGap(f"{e['name']}: the eye's field holds {p['count']} stones, the design has {len(st)}")
     cutters, _, stones = plan.seat_stones(st, e["name"], karat)  # its row beads are for one line, not a grid
     cutters += plan.bright_cuts(st, GRID_GAP)
-    return [Part(e["name"], "head", _field(p), stones, cutters=cutters, retainers=_beads(p),
+    return [Part(e["name"], "head", _field(p), stones, cutters=cutters, retainers=_beads(p, karat),
                  meta={"kind": "eye_pave", "stones": len(stones)})]

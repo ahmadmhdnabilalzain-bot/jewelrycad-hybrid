@@ -1,0 +1,7 @@
+# Halo rings; rows are in knowledge/decisions/.
+kind: halo
+for: [ring.halo]
+asked: 'halo'
+places:
+- {decision: halo distance snag, axes: [detail], rows: [halo_distance_snag], state: weak}
+- {decision: cluster reads round, axes: [detail], rows: [cluster_reads_round], state: weak}
