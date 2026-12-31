@@ -23,9 +23,10 @@ import export
 import seats
 from bench import camera, checklist, facets, look, solids, trace, wires
 from bench.piece import Piece
+from bench.sizes import size
 from final_check import ReadStones
 
-BORE = 17.35                                    # US 7
+BORE = size('finger')
 THIN = 0.0001                                   # mm, how far taking out spare faces may move the skin
 STEP = 0.028                                    # mm, the grid of the skin
 CREASE, FILLET = 0.15, 0.18                     # mm, where a wire meets a wire; where one meets the collet or the band
@@ -33,10 +34,14 @@ CREASE, FILLET = 0.15, 0.18                     # mm, where a wire meets a wire;
 CAMERA = camera.Camera(np.array([[-0.76615818, 0.64238633, 0.01847828], [-0.41821742, -0.52021673, 0.74462658],
                                  [0.48795065, 0.56277381, 0.66722545]]), 135.7518619504, 13832.1005728342, 1130.4031933809,
                        1207.4407747484, 2212, 2212)
-SCROLL = trace.Finger(9.96)                     # the wires' middle: they lie on the band and are soldered into it
+SCROLL = trace.Finger(BORE / 2 + 1.285)         # the wires' middle: they lie on the band and are soldered into it
 W, H = 0.63, 0.71                               # mm, a curl's wire across and in height
 FINE_W, FINE_H = 0.50, 0.60                     # the fifth curl, finer on the photo as well
-STONE, RIM, TUBE_R, TUBE_TOP = 1.4, 0.36, 1.06, 10.80     # the opening is 144 px, the tube 216 px, at 102 px/mm
+STONE, RIM, WALL = size('stone centre'), size('bezel lip'), size('thinnest wall')      # 144 and 36 px at 102 px/mm
+LEDGE = 0.1                                     # mm, what the stone lies on: the bench's light hole is that much smaller
+TUBE_R = STONE / 2 + max(RIM, WALL - LEDGE)     # 216 px across on the photo
+TUBE_TOP = BORE / 2 + 2.125
+LOW = BORE / 2 - 1.675                          # mm, under everything of the head
 ROOT, TAPER, SWELL = 0.60, 0.92, 1.14                       # of the wire: the last half turn thins, then rolls into its round end
 
 
@@ -58,7 +63,7 @@ PLAN = {
             '.8,-2.55,.21 .54,-2.31,.33 .33,-2.06,.34 .24,-1.9,.24 .22,-1.85,.05'),
     'E': px('-.27,-2.95,-.05 .09,-3.47,-.01 .15,-3.76,.01 -.1,-4.2,-.09 -.72,-4.47,-.33 -1.32,-4.44,-.5 '
             '-1.82,-4.14,-.57 -1.99,-3.7,-.52 -1.86,-3.3,-.45 -1.52,-3.15,-.4'),
-    'G': px('-4.72,.15,-.94 -4.38,.18,-.92 -3.79,.2,-.6 -3.27,.08,-.26 -2.82,-.16,-.09 -2.53,-.56,-.05 '
+    'G': px('-4.72,.08,-.94 -4.38,.1,-.92 -3.79,.11,-.6 -3.27,.03,-.26 -2.82,-.18,-.09 -2.53,-.56,-.05 '
             '-2.45,-1.05,-.13 -2.66,-1.49,-.16 -2.83,-1.67,-.24 -3.48,-1.84,-.44 -4.03,-1.79,-.59 '
             '-4.54,-1.66,-.68 -5.01,-1.18,-.72 -5.05,-.85,-.62 -4.82,-.58,-.54 -4.32,-.53,-.38 -3.69,-.83,-.3'),
     'F': px('-.6,-.6,0 -1.05,-1.08,-.02 -1.35,-1.42,-.06 -1.52,-1.62,-.1')}
@@ -150,7 +155,7 @@ class Shank:
         if self.collet:
             # a straight tube along Z; its lip is round on the outside too, half as wide as the wall
             tube = _rounded(np.hypot(p[..., 0], p[..., 1]) - self.tube, p[..., 2] - TUBE_TOP, RIM / 2)
-            tube = np.maximum(tube, 4 - p[..., 2])
+            tube = np.maximum(tube, LOW - 3 - p[..., 2])
             body = wires.blend(body, tube, self.joint)
         return _rounded(body, inner - r, self.inside)
 
@@ -161,14 +166,15 @@ def _rounded(a: np.ndarray, b: np.ndarray, c: float) -> np.ndarray:
 
 
 def seat() -> tuple[seats.Setting, m3d.Manifold]:
-    """The setting (for its stone's place) and what is cut for it: seat, open light hole, and the lip rounded inside."""
+    """The setting (for its stone's place) and what is cut for it: the bench's seat with its open light hole, and the lip
+    rounded inside. The round ends at the girdle: 0.03 mm lower it cut a groove there that half the printers refuse."""
     frame = seats.frame_at(np.array([0, 0, BORE / 2 - 0.12]), np.array([0, 0, 1.0]))
     setting = seats.collet_setting(STONE, frame, height=TUBE_TOP - BORE / 2 + 0.12, sink=0.0, host_depth=1.0, base_wall=0.52,
                                    lip_wall=RIM)
-    r, a = RIM / 2, np.linspace(0, np.pi / 2, 24)
-    inner = STONE / 2 + 0.005
+    r, a, inner = RIM / 2, np.linspace(0, np.pi / 2, 24), STONE / 2
     arc = np.c_[inner + r - r * np.cos(a), TUBE_TOP - r + r * np.sin(a)]
-    flare = np.vstack([[0, TUBE_TOP - r], arc, [inner + r, TUBE_TOP + 1], [0, TUBE_TOP + 1]])
+    arc = arc[arc[:, 1] > TUBE_TOP - seats.RULES['collet_seat_below_lip'] + .005]
+    flare = np.vstack([[0, arc[0, 1]], arc, [inner + r, TUBE_TOP + 1], [0, TUBE_TOP + 1]])
     cut = m3d.CrossSection([flare]).revolve(180)
     for c in setting.cutters:
         cut += c
@@ -229,7 +235,7 @@ def solid(shank: Shank, step: float = STEP):
     at = setting.stones[0][1]
     gem = export.Stone('round', (STONE,), tuple(at[:3, 3] + at[:3, 2] * seats.girdle_height(STONE, 'collet')),
                        tuple(at[:3, 2]), 'bezel', tuple(at[:3, 0]))
-    collet = m3d.Manifold.cylinder(6, TUBE_R + .01, circular_segments=180).translate((0, 0, 7))
+    collet = m3d.Manifold.cylinder(6, TUBE_R + .01, circular_segments=180).translate((0, 0, LOW))
     own = [('shank.plain', seats.manifold_to_trimesh(man - collet)), ('head.bezel', seats.manifold_to_trimesh(man ^ collet))]
     return seats.manifold_to_trimesh(man), [gem], own
 
@@ -237,7 +243,7 @@ def solid(shank: Shank, step: float = STEP):
 def _near(p: np.ndarray, paths, shank: Shank, step: float) -> np.ndarray:
     """The piece's distance at p; the wires are only asked for near the head."""
     out = np.empty(len(p), np.float32)
-    head = p[:, 2] > 7.0
+    head = p[:, 2] > LOW
     if head.any():
         out[head] = np.maximum(wires._field(p[head], paths, shank, FILLET, step),        # no wire's root in the finger hole
                                BORE / 2 - np.hypot(p[head, 0], p[head, 2]))
@@ -270,6 +276,7 @@ def main(photo: str, out: str) -> int:
     over = look.outline(photo, piece.camera, piece.metal)
     over['image'].save(out / 'outline.png')
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones)
+    print('grams', rep['grams'], 'meant', size('target weight'))
     print('outline', over['overlap'], '| castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'])
     look.beside_photo(photo, piece, out / 'views')[0].save(out / 'sheet.png')
     return 0 if rep['castable'] else 1
