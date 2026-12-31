@@ -297,6 +297,66 @@ def test_the_lightweight_version_never_ships_the_standard_weight_castings():
     assert abs(sum(m.volume for _, m in light.parts) - light.metal.volume) < 0.01, [m.volume for _, m in light.parts]
 
 
+def _links(gap, count=5):
+    """Square links through one another, `gap` apart at every joint."""
+    flat = _box(6, 6, 1) - _box(4, 4, 2)
+    step = 4.0 - gap
+    out = flat
+    for i in range(1, count):
+        out += (flat.rotate((90, 0, 0)) if i % 2 else flat).translate((i * step, 0, 0))
+    assert len(out.decompose()) == count
+    return out
+
+
+def test_links_threaded_too_close_get_a_plan_that_can_be_put_together():
+    piece = _piece(_links(0.15))
+    plan = split.propose(piece)
+    assert not plan.unsolved and plan.joint == 'soldered', plan.unsolved
+    solids = [(n, seats.trimesh_to_manifold(m)) for n, m in plan.parts]
+    stuck = [(a, b) for i, (a, x) in enumerate(solids) for b, y in solids[i + 1:] if split.threaded(x, y)]
+    assert not stuck and len(solids) == 7, (len(solids), stuck)          # three cast whole, two in halves
+    joints = [s for s in plan.steps if s.startswith('joint ')]
+    assert len(joints) == 4 and all('solder' in s for s in joints), plan.steps
+    assert len(plan.seams) == 2 and all(area > 0 for *_, area in plan.seams), plan.seams
+    rows, total = split.parts_list(piece.order, plan)
+    assert total['solder_g'] > 0 and abs(total['castings_g'] - _links(0.15).volume() * weight.density('18k', 'yellow') / 1000) < 0.01
+
+
+def test_a_run_of_links_that_keeps_the_floor_stays_one_casting():
+    piece = _piece(_links(0.35))
+    reasons = split.needed(piece)
+    assert not _kinds(reasons), reasons
+    plan = split.propose(piece, reasons)
+    assert split.verdict(piece, reasons) == 'one casting' and len(plan.parts) == 1 and not plan.steps, plan
+
+
+def test_a_kind_that_moves_with_nothing_declared_is_asked_what_moves():
+    solid = _box(20, 5, 2)
+    for order in (checklist.Order('bracelet', length_mm=180.0), checklist.Order('pendant', length_mm=20.0, style='locket'),
+                  checklist.Order('earrings', length_mm=20.0, style='lever back'),
+                  checklist.Order('earrings', length_mm=20.0, style='omega'),
+                  checklist.Order('bracelet', length_mm=180.0, bangle=True, style='hinged bangle')):
+        piece = _piece(solid, order)
+        reasons = split.needed(piece)
+        asked = [r for r in reasons if r.kind == 'undeclared']
+        assert asked and asked[0].forces and 'what moves' in asked[0].why, (order, reasons)
+        assert split.verdict(piece, reasons) == 'declare what moves'
+        plan = split.propose(piece, reasons)
+        assert len(plan.parts) == 1 and any('what moves' in u for u in plan.unsolved), plan      # never cut blind
+    for piece in (_piece(solid, checklist.Order('bracelet', length_mm=180.0, bangle=True)),       # a rigid bangle
+                  _piece(solid, checklist.Order('bracelet', length_mm=180.0), castings=(('links', _mesh(solid)),)),
+                  _piece(solid, checklist.Order('pendant', length_mm=20.0, style='locket'),
+                         findings=(('hinge pin', _mesh(_box(1, 1, 1, (0, 0, 5)))),))):
+        assert 'undeclared' not in _kinds(split.needed(piece))
+
+
+def test_polish_access_is_said_as_not_measured_at_every_joint():
+    piece = _piece(_links(0.15, count=3))
+    lines = split.sheet(piece.order, split.propose(piece))
+    said = [s for s in lines if s.startswith('polish: ')]
+    assert len(said) == 2 and all('not measured' in s and 'casting_' not in s.split(':')[0] for s in said), lines
+
+
 def test_a_file_that_lays_the_parts_apart_is_judged_as_it_is_cast():
     """A locket is worn shut, 0.1 mm between case and lid; its file lays the lid beside the case."""
     worn = SimpleNamespace(parts=[('case', _box(3, 3, 2)), ('lid', _box(3, 3, 1, (0, 0, 1.6)))], links=[], hardware=[])
