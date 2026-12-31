@@ -1,0 +1,8 @@
+# Anklets; rows are in knowledge/decisions/.
+kind: anklet
+for: [anklet, bracelet.anklet]
+asked: 'anklet'
+places:
+- {decision: anklet, axes: [length, closure], rows: [anklet_build], state: weak}
+- {decision: anklet measured forms, axes: [detail], rows: [anklet_measured_forms], state: weak}
+- {decision: anklet stays on, axes: [detail], rows: [anklet_stays_on], state: weak}

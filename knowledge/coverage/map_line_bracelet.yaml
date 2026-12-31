@@ -1,0 +1,7 @@
+# Line, tennis, station and charm bracelets; rows are in knowledge/decisions/.
+kind: line_bracelet
+for: [bracelet.tennis, bracelet.line, bracelet.station, bracelet.charm]
+asked: 'tennis|line bracelet|charm bracelet'
+places:
+- {decision: pitch of a line of stones, axes: [stone size], rows: [line_link_pitch], state: weak}
+- {decision: tennis basket base metal, axes: [detail], rows: [tennis_basket_base_metal], state: weak}

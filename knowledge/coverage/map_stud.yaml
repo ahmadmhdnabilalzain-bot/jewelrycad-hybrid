@@ -1,0 +1,6 @@
+# Studs; rows are in knowledge/decisions/.
+kind: stud
+for: [earring.stud]
+asked: 'stud'
+places:
+- {decision: stud three or four claws, axes: [detail], rows: [stud_three_or_four_claws], state: weak}

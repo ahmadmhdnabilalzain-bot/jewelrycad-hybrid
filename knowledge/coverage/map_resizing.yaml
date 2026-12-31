@@ -1,0 +1,7 @@
+# Changing the size afterwards; rows are in knowledge/decisions/.
+kind: resizing
+for: [ring, bracelet, necklace, anklet]
+asked: 're-?siz'
+places:
+- {decision: brc resize, axes: [detail], rows: [brc_resize], state: weak}
+- {decision: sizing beads insert, axes: [detail], rows: [sizing_beads_insert], state: weak}
