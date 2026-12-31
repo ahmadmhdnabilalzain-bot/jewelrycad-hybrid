@@ -56,7 +56,7 @@ def test_no_stone_is_held_at_two_points_only():
     """Two opposite beads pass the gate's open-side share, but the stone tips between them: it takes a third."""
     s = plan._loose_placement({"shape": "round", "size_mm": [1.0], "position": [0.0, 0.0, 0.0]}, "p")
     pair = [(np.array([x, 0.0, 0.0]), np.array([0.0, 0.0, 1.0]), 1.0) for x in (0.6, -0.6)]
-    beads = plan._close_sides([s], pair)
+    beads = plan._close_sides([s], pair, karat=18)
     assert len(beads) >= 3 and any(abs(b[0][1]) > 0.3 for b in beads), [b[0].round(2).tolist() for b in beads]
 
 

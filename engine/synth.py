@@ -327,6 +327,8 @@ def sample_params(case: dict, jitter: float = 0.0) -> dict:
         p["karat"] = int(_pick(rng, [18, 21, 22]))
     if "pave" in p and p.get("karat") == 22:     # no micro pave under 1.0 mm in 22k (after the draws: same stream)
         p["pave"]["stone_d"] = max(p["pave"]["stone_d"], 1.0)
+    if "halo_d" in p.get("head", {}) and p.get("karat") == 22:
+        p["head"]["halo_d"] = max(p["head"]["halo_d"], 1.0)
     return p
 
 
@@ -503,7 +505,8 @@ class Builder:
         # shared; the plate (0.95, halo OD = centre + 2 × halo + 0.2) stands on a post as wide as the plate
         od = c + 2 * m + 0.2
         surface, _ = self._mount_z(m, 0.95 - S.RULES["sink"], ped_r=od / 2 - 0.2)
-        st = S.halo_head(c, m, S.frame_at([0, 0, surface], [0, 0, 1], [1, 0, 0]))
+        st = S.halo_head(c, m, S.frame_at([0, 0, surface], [0, 0, 1], [1, 0, 0]),
+                         karat=self.p.get("karat", 18))
         self.truth["halo_od"] = round(st.meta["halo_od"], 3)
         self._add_setting(st, 1 + st.meta["n_halo"], clear=False)
 

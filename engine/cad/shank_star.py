@@ -180,7 +180,7 @@ def build(d: dict, e: dict, karat: int) -> list[Part]:
         stones = P._stones_of(d, e["name"])
         cutters, _, placed = P.seat_stones(stones, e["name"], karat)
         cutters += P.bright_cuts(stones, ROW_GAP)
-        return [Part(e["name"], "shank", solid, placed, cutters=cutters, retainers=SL._row_beads(placed),
+        return [Part(e["name"], "shank", solid, placed, cutters=cutters, retainers=SL._row_beads(placed, karat=karat),
                      meta={"row_beads": True})]
     if e["template"] == "shank.star.strand":
         return [Part(e["name"], "shank", _strand(r0, float(p["w"]), float(p["t"]), float(p["y_row"]),
