@@ -84,7 +84,7 @@ RIBBON_TAIL_RIGHT = [(0.0, -0.40), (-0.29, -0.40), (-0.29, 0.0), (-0.38, 0.28)]
 RIBBON_TAIL_LEFT = [(0.0, 0.62), (0.27, 0.58), (0.38, 0.42)]
 LIMBS, LIMB_T = ((3.4, 4.5), (-1.6, -2.35)), 0.48  # arc mm: past its end stones it thins to this, its side wall's 22 px
 BRACE_PX = [(1654, 1296), (1675, 1310), (1688, 1372), (1700, 1420), (1642, 1420), (1652, 1372)]
-BRACE_LIFT = (-0.84, -0.42)
+BRACE_LIFT = (-0.72, -0.32)                     # lower, its end came out through the ribbon's underside
 
 # ---- the loop: a flat wire with rounded edges, px of its two outlines from the joint over the peak's back to the right arm
 LOOP_OUT_PX = [(1150, 940), (1115, 921), (1081, 880), (1044, 829), (998, 802), (942, 788), (896, 792), (855, 806),
@@ -96,7 +96,7 @@ LOOP_IN_PX = [(1070, 1030), (1036, 984), (1010, 933), (985, 902), (955, 884), (9
               (1043, 1494), (1118, 1533), (1182, 1555), (1273, 1573), (1353, 1576), (1415, 1572), (1476, 1558), (1529, 1537),
               (1572, 1509), (1610, 1478)]
 LOOP_W = [(0.0, 0.74), (0.18, 0.72), (0.27, 0.64), (0.42, 0.66), (0.55, 0.72), (1.0, 0.74)]     # at the share of its way
-LOOP_T, LOOP_EDGE = 0.75, 0.21
+LOOP_T, LOOP_EDGE = 0.75, 0.26
 # height of its top over the arms' faces, at the share of its way: under them at both ends, 0.45 over the left arm
 LOOP_TOP = [(0.0, -0.60), (0.022, -0.36), (0.036, -0.23), (0.055, -0.17), (0.17, 0.10), (0.27, 0.42), (0.34, 0.46), (0.42, 0.38), (0.55, 0.05), (0.7, -0.08),
             (0.9, -0.14), (0.947, -0.17),
@@ -514,6 +514,11 @@ def shared(distance, p: np.ndarray) -> np.ndarray:
         return np.concatenate(list(pool.map(distance, np.array_split(p, max(len(p) // 20000, 1)))))
 
 
+def finger_hole() -> m3d.Manifold:
+    """As wires.finger_hole, but 1440 facets: 360 of them show as stripes in polished gold."""
+    return m3d.Manifold.cylinder(60, BORE / 2, BORE / 2, 1440, True).rotate((90, 0, 0))
+
+
 def castings(cam, step: float = STEP, light: bool = False):
     face = arch()
     body = Body((band(cam), ribbon(cam, face, RIBBON_T_LIGHT if light else RIBBON_T), brace(cam), loop(cam)))
@@ -521,7 +526,7 @@ def castings(cam, step: float = STEP, light: bool = False):
     metal = facets.even(metal, wires._Skin(partial(shared, body.distance), step), rounds=3)     # the grid's zigzag shows on polished gold
     sets = settings(cam, face)
     man = seats.apply_settings(facets.thin(metal, 0.0002), sets, max_faces=None)
-    man = solids.only_body(man - wires.finger_hole(BORE), 'rg158')
+    man = solids.only_body(man - finger_hole(), 'rg158')
     gems = []
     for s in sets:
         d, seat, _ = s.stones[0]
