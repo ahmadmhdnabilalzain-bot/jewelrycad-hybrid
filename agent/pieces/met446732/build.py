@@ -528,13 +528,31 @@ def all_openings(off: dict) -> list[tuple[str, Polygon]]:
     s, end = along(HINGE_AT), hoop().x[-1]
     plain = unary_union([oval(s, .1, APART), oval(along(PLATE_AT), .1), at_split(s)])
     both = named_openings(-UNDER, s, plain, DRIFT_SHORT, off) + named_openings(s, end + UNDER, plain, DRIFT_LONG, off)
-    both = off_the_seam(both, s)
+    for _ in range(2):                                                           # twice: a stump that goes leaves its neighbours room
+        both = off_the_seam(fuller(both, plain), s)
+    both = off_the_collars(both)
     # the collars cover the net's ends, as in the photo; a slit of an opening that would peep out beside one stays metal
     return [(n, f) for n, f in both if f.bounds[2] > PEEPS and f.bounds[0] < end - PEEPS]
 
 
 SEAM_RIM = .64                          # mm of metal between the split and an opening, on the bent tube: both edges of that rim are broken.
                                        # RIM is drawn flat, and on the wrist's side .5 mm of the drawing is .44: a neck of .38 was left
+
+
+STUNTED, STUMP = 1.2, .5               # mm2: an opening smaller than this grows if it can; one still smaller than that is left out
+
+
+def fuller(named: list[tuple[str, Polygon]], plain) -> list[tuple[str, Polygon]]:
+    """The openings that a border made short, grown into what room there is; a stump that reads as a pinhole stays metal."""
+    out = {n: f for n, f in named if f.area > STUMP}
+    for name, form in sorted(out.items(), key=lambda v: v[1].area):
+        if form.area > STUNTED:
+            continue
+        others = [translate(f, 0, k * 2 * np.pi * TUBE_R) for n, f in out.items() if n != name for k in (-1, 0, 1)]
+        taken = unary_union([plain, *(f.buffer(BAR + .01) for f in others if f.distance(form) < 3)])
+        tries = ((translate(scale(form, z, z, origin='centroid'), *d)) for z in np.arange(1.9, 1.04, -.05) for d in ASIDE if max(map(abs, d)) < .65)
+        out[name] = next((f for f in tries if f.area < 1.9 and not f.intersects(taken)), form)
+    return [(n, out[n]) for n, _ in named if n in out]
 
 
 def off_the_seam(named: list[tuple[str, Polygon]], s: float) -> list[tuple[str, Polygon]]:
@@ -560,15 +578,47 @@ def off_the_seam(named: list[tuple[str, Polygon]], s: float) -> list[tuple[str, 
     return list(out.items())
 
 
+COLLARS = (-.24, -.72), (-.20, -.64)    # where the collars end on the tube, mm from the hoop's ends: a + b cos(turn), measured on the build
+TUCKED, CLEAR = .36, .24               # mm: an opening's end lies this far under a collar or this far from it. One that ended just at its
+                                       # edge left a wedge of a slit, .05 mm wide, that no printer draws
+
+
+def off_the_collars(named: list[tuple[str, Polygon]]) -> list[tuple[str, Polygon]]:
+    """The openings that end just at a collar's edge moved along the hoop, the shortest way that leaves the bars whole."""
+    end, out = hoop().x[-1], dict(named)
+
+    def starts(form, left):
+        r = np.asarray(form.exterior.segmentize(.04).coords)
+        a, b = COLLARS[0 if left else 1]
+        return float(((r[:, 0] if left else end - r[:, 0]) - a - b * np.cos(r[:, 1] / TUBE_R)).min())
+
+    def good(form, left):
+        return not -TUCKED < starts(form, left) < CLEAR
+    for name, form in named:
+        left = form.centroid.x < end / 2
+        if min(form.bounds[0], end - form.bounds[2]) > 3 or good(form, left):
+            continue
+        others = [translate(f, 0, k * 2 * np.pi * TUBE_R) for n, f in out.items() if n != name for k in (-1, 0, 1)]
+        near = unary_union([f.buffer(BAR) for f in others if f.distance(form) < 2])
+        tries = sorted(((abs(d) + abs(u) + 3 * (1 - z), z, d, u) for z in (1, .95, .9, .85, .8) for d in np.arange(-.64, .65, .04)
+                        for u in (0, .06, -.06, .12, -.12)))
+        out[name] = next((f for _, z, d, u in tries for f in [translate(scale(form, z, z, origin='centroid'), d, u)]
+                          if good(f, left) and not f.intersects(near)), None)
+        if out[name] is None:
+            raise ValueError(f'opening {name}: no room beside the collar')
+    return list(out.items())
+
+
 UNDER, PEEPS = .75, .7                 # mm: how far the net runs on under the collars; how much of an opening shows beside one, at least
 PAST = .4                              # mm a cutter runs past the wall on both sides
-WORN = .09                             # mm, an opening's outer edge is broken at 45 degrees and the polish rounds it: the bars look slimmer
-                                       # than the BAR they keep below. Drawn round it fails the printer's facet limits against the skin
+WORN, WORN_DEEP = .09, .26             # mm, an opening's edge slopes back this much over this depth. The photo's bars are .38 wide on their lit crest
+                                       # (75 places in view 1); broken at 45 degrees ours showed their whole .56 as one bright band. This
+                                       # flank is steep enough to lie in shadow, and the bar under it keeps its strength
 
 
 def pierced(cells: list[Polygon]) -> m3d.Manifold:
     """The cutters of the openings, bent to the tube: narrower inside as the tube's circle is, with a broken outer edge."""
-    depth = np.array([TUBE_R - WALL - PAST, TUBE_R - WORN, TUBE_R + .02, TUBE_R + PAST])
+    depth = np.array([TUBE_R - WALL - PAST, TUBE_R - WORN_DEEP, TUBE_R + .02, TUBE_R + PAST])
     wider = np.array([0, 0, WORN + .02, WORN + .02])
     out = []
     for form in cells:

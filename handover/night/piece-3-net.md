@@ -35,3 +35,26 @@ View 1 and the render from its own camera, both unrolled onto the hoop and read 
 | 1/73/-1 | 2.40 | 1.00 | 1.21 | 35 | 2.90 | 1.10 | 1.41 |
 | 1/80/-2 | 2.37 | 0.92 | 1.05 | 39 | 2.27 | 0.82 | 0.76 |
 | **median** | 2.55 | 1.17 | 1.46 | 46 | 2.66 | 1.14 | 1.39 |
+
+## Strips between the openings (question of the lead, after judge-3's and judge-4's cards)
+
+The count is the same: along the hoop one opening every 3.3 to 3.4 mm in the photo and in the build (3.0 per 10 mm in a row), half rows 1.1 to 1.3 mm
+apart round the tube in both, read from view 1 and the render from its camera unrolled alike, seven places of 16 mm each. The openings' size is the same within
+5 % (table above). What looked broad was the **edge**: the photo's strip is 0.38 mm wide on its lit crest (median of 75 clear places, 10 to 90 % 0.25 to
+0.77); ours was 0.34 on the crest but 0.56 only 0.09 mm deeper, and that flat 45 degree edge shone like the crest. Now the flank slopes back over 0.26 mm.
+
+| openings | px in view 1 | photo, lit crest | ours, crest | ours, under the edge |
+|---|---|---|---|---|
+| 1/55/-1, 1/56/0 | 1665, 1617 | 0.32 | 0.46 | 0.68 |
+| 1/53/-1, 1/54/0 | 1601, 1675 | 0.30 | 0.41 | 0.63 |
+| 1/47/1, 1/48/0 | 1369, 1780 | 0.26 | 0.31 | 0.53 |
+| 1/44/0, 1/45/1 | 1242, 1802 | 0.42 | 0.34 | 0.56 |
+| 0/3/1, 0/4/0 | 437, 688 | 0.68 | 0.37 | 0.59 |
+| 1/50/0, 1/51/-1 | 1498, 1756 | 0.40 | 0.30 | 0.52 |
+| 1/42/0, 1/43/1 | 1156, 1814 | 0.50 | 0.41 | 0.63 |
+| 1/40/0, 1/41/1 | 1067, 1816 | 0.28 | 0.36 | 0.58 |
+| 1/51/1, 1/52/0 | 1519, 1707 | 0.20 | 0.36 | 0.58 |
+| 1/32/0, 1/33/-1 | 752, 1762 | 0.26 | 0.42 | 0.64 |
+
+"Under the edge" is measured between the two drawn outlines; "crest" is that less 0.22 mm, what the sloped edges take. The strip's body stays at 0.5 mm because
+that is the thinnest a casting service takes (`castability.SERVICE_WALL_MM`); 0.38 mm all through would be under it.

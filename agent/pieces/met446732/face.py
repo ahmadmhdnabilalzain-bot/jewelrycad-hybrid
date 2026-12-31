@@ -330,7 +330,7 @@ def muzzle(base: Map, side: int, flank: int) -> Map:
     for line in PLATES[side]:
         m.lay(grown(on_flank(line, flank), .07), PLATE, 3.0, foot=BED)
     if flank > 0:
-        m.cut(CURL_LINE[side], [.2, .24, .28, .28, .26, .2], [.06, .3, .42, .42, .36, .12])        # last, or the wear above fills it
+        m.cut(CURL_LINE[side], [.22, .28, .32, .33, .32, .26], [.08, .3, .42, .46, .44, .3])         # last, or the wear above fills it
     m.cut(on_flank(NOSTRIL[side], flank), [.2, .28, .3, .26], [.2, .45, .45, .25])
     m.soften(.045)
     return m
