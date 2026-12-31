@@ -92,7 +92,6 @@ BORE = 1.98                      # the ledge that carries it ends in an upright 
 SIDE_WIN = (27.05 * K, 28.6 * K, 1.6)        # the long window in each side: r, r, half its length
 EDGE = 0.15                      # the radius of every outside corner
 CROWN_R = 4.5                    # the claw tops are softly crowned, about 0.04 mm
-STRETCH = 0.95                   # of the roundings along s: after the bend their facets turn 5 degrees at most (p95), without it 5.02
 FINE = 3e-5                      # mm: what a clean-up may move; the roundings turn 5 degrees a facet
 
 BACK_S, BACK_Y, FRONT_Y = 2.465, 2.95 * K, 3.295 * K       # half a link: its back frame, and the claw faces
@@ -122,7 +121,9 @@ KEY_HEAD = (WALL_IN + 0.32, WALL_IN + 0.7, -0.75, 1.9, *KEY_BAR[4:])
 KEY_PADS = [(WALL_IN + KEY, WALL_IN + 0.55, y, y + 0.5, *KEY_HEAD[4:]) for y in (KEY_HEAD[2], KEY_HEAD[3] - 0.5)]      # flush: no V beside them
 PRESS = 0.37                             # travel of the button that frees it
 GUIDE = -2.32                            # the lower arm's guide: less play than the tab's hold
-POCKET = 1.03                            # depth of the short half's pocket at its walls; its floor is softly crowned, 0.15
+POCKET, DOME = 1.20, 0.57                # depth of the short half's pocket in its corners; its floor is a soft dome, for under the
+#                                          stone's point the investment needs a well (WELL deep, 0.6 wide) with metal below it
+WELL = 0.39
 SUNK = 0.40                              # the button's recess in the box: it sits low and still has its travel
 STRAP_S = (-4.91, -1.75)                 # safety strap
 NEAR = 0.23                              # between parts that are cast apart: hinge, strap over the box
@@ -147,11 +148,10 @@ def block(s, y, r, edge: float = EDGE) -> m3d.Manifold:
 
 @functools.cache
 def ball(r: float) -> m3d.Manifold:
-    """What rounds every edge by r: a ball that turns 5 degrees a facet along the three axes, coarser in between, where
-    only the small corners show it."""
+    """What rounds every edge by r: a ball that turns 5 degrees a facet all over."""
     q = np.radians(np.arange(0, 360, 5))
     arcs = [np.roll(np.c_[np.cos(q), np.sin(q), 0 * q], k, 1) for k in range(3)]
-    f, h = (g.ravel() for g in np.meshgrid(np.radians(np.arange(0, 360, 10)), np.radians(np.arange(-80, 81, 10))))
+    f, h = (g.ravel() for g in np.meshgrid(np.radians(np.arange(0, 360, 5)), np.radians(np.arange(-85, 86, 5))))
     return m3d.Manifold.hull_points(r * np.vstack([*arcs, np.c_[np.cos(f) * np.cos(h), np.sin(f) * np.cos(h), np.sin(h)]]))
 
 
@@ -195,7 +195,7 @@ def window(s, y, r, through: str, round_: float, faces: tuple = ()) -> m3d.Manif
 
 
 def soften(solid: m3d.Manifold, edge: float = EDGE) -> m3d.Manifold:
-    return solid.minkowski_sum(ball(edge).scale([STRETCH, 1, 1])).as_original().simplify(FINE)
+    return solid.minkowski_sum(ball(edge)).as_original().simplify(FINE)
 
 
 def softbox(s, y, r) -> m3d.Manifold:
@@ -509,11 +509,14 @@ def clasp_short(light: bool = False) -> m3d.Manifold:
     c = GEMS[2]
     floor = BACK + POCKET
     top = floor + 0.42
-    crown = m3d.Manifold.sphere(16.0, 360).scale([1, 1.0, 1]).translate([c, 0, floor + 15.85])      # 0.15 lower in the middle
+    big = (BOX_WIN_Y ** 2 + DOME ** 2) / (2 * DOME)
+    crown = m3d.Manifold.sphere(big, 360).translate([c, 0, floor - DOME + big])
     dish = window(SHORT_WIN, (-BOX_WIN_Y, BOX_WIN_Y), (BACK - 2, floor), 'r', 0.25, ((BACK, -1),)) - crown
     point = m3d.Manifold.hull_points([(c + i * x, j * x, z) for x, z in ((0.05, CULET - 0.15), (1.2, CULET - 0.15 + 1.15 * 0.862))
                                       for i in (-1, 1) for j in (-1, 1)])                       # room for investment under the point
-    cuts = [dish, point,
+    end = m3d.Manifold.cylinder(0.02, 0.3, 0.3, 72).translate([0, 0, 0.08])
+    well = m3d.Manifold.batch_hull([m3d.Manifold.cylinder(0.02, 0.22, 0.22, 72), end, end.translate([0, 0, WELL])])
+    cuts = [dish, point, well.translate([c, 0, CULET - WELL]),
             window((SHORT_WIN[0] + 0.05, SHORT_WIN[1]), (-BOX_WIN_Y, BOX_WIN_Y), (top, 28.8 * K), 'r', 0.2),
             *stone_rooms((c,)),
             button_recess(),

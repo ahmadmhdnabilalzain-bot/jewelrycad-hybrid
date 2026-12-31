@@ -31,6 +31,8 @@ STATE_PLACEHOLDER
 26. No tool measures a safety catch: a strap that nothing holds shut passed every check on 256be95. Own test in glbr0031/test_parts.py.
 27. The sign-off refuses for a missing size or parts list only at the end, after 25 minutes. Both can be read from the Order in a second.
 28. Detail gate: 72 facets a turn give exactly 5.00, and any bend after the rounding lifts it to 5.02, refused. Drew the roundings 5 % shorter along the bend.
+29. One missing hole under a culet gives two refusals: the plan then writes no casting schedule and `casting.sheet` blames the manifest. Mended the hole; both went.
+30. The chord grade reads the big flat face beside a rounding as the curve's facet, so softly rounded boxes fail (10.4 of 10.0) and no page says why. A finer rounding (5 degrees on the corners too) cures it: 6.2.
 
 ## Minutes of each step (UTC, 30 to 31 December)
 Bracelet: 20:14 rules and old piece; 20:16 photo, camera, measures; 20:28 new build; 20:43 detail fixes, taper; 21:10 both
