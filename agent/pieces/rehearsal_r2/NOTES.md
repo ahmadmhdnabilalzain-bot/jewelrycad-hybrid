@@ -54,3 +54,6 @@ the photo at its 45 px a mm: no form in the photo changes. The records name only
 these. At 0.13 four of the five printers' reasons go, the Form 3 needs 0.17. Shape frozen while it is judged: nothing built.
 Decided by the lead (17:36), for the ONE build after the three cards, not before: open these three places to 0.18 mm, so that the Form 3 is in
 too; look again for what comes up behind them; stop where a printer's wish would change what the photo shows.
+Also for that build (lead, 18:27): four paper skins, surfaces that nearly meet, largest 0.10 mm2 and about 0.005 mm thick. Find them with
+`castability.paper_skins` (claude/night-checks 6db4d176) and close them. `photo.yaml` names the museum's photo; its fingerprint was checked against
+a fresh download on 31 Dec. The sign-off takes the cut photo, not this one.

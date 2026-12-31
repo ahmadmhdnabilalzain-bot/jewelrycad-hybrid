@@ -1,0 +1,6 @@
+kind: pendant
+# The photo as the museum gives it. The sign-off reads it with its ground cleared: cut_photo.py photo.jpg photo_cut.png,
+# then tools/sign_record.py sign rehearsal_r2=photo_cut.png
+photo:
+  url: "https://images.metmuseum.org/CRDImages/es/original/DP-35997-001.jpg"
+  sha256: "7e02a32d662b6778b182b1e54d89b5995f0498739b5081baf5e138e12773450d"
