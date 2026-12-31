@@ -93,3 +93,12 @@ still held to the photo unless the row lists it (`openings`). One box may hold a
 tenth of the piece, all boxes a fifth, at most 8 rows (our judgement, not measured). **Never refuse the photo for any of
 this** (only photo quality may): a fault too wide for a box is one question with your proposal (`asked: yes`); nothing is
 left out for it. No limit is loosened for a mended part: it casts, holds and opens by the same rules as any other.
+
+**Cable links that run into each other** (no pitch, wire and link length can all be as pictured) are one `asked: yes` row
+of part `link` with the numbers you read, along the middle of the wire:
+
+    chain: {kind: cable, links: 29, wire_mm: 1.5, length_mm: 7.4, width_mm: 4.8, pitch_mm: 6.07}
+
+The question is written for you and names how much longer each link gets (a tenth at most; more is a question without this
+field). Build only after the order holds the yes: hand over, and you are sent back to `stop` with that question. Then build
+the same number of links, wire and pitch, the links that much longer.
