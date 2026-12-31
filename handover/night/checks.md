@@ -56,4 +56,4 @@ Per claw on the written file: shaft (clear of the stone, under the tip; 0.45 CD-
 showing over a high rim is read at its widest; a claw-set stone with under two claws read is said. glbr0031 at 535b58aa: shaft 0.41, 112 of 124.
 ## Paper skins (under SEAM_MM 0.015): told by `castability.paper_skins` (`test_paper_skin`); rg193 at e6afcef1: 7 places. 9 of 28 pieces have one
 ## rg173 0.17 mm "inside a stone": mended. The metal is real (0.15 wall between seats); the printed place was the middle of a ring-shaped patch
-## Open: wax floor patches (walls within 20 deg; casting's dense wall reading is merged now); 20 of item 5 (nicks); piece-3's others (1, 21, 24, 28, 31, 33); `bench/machines.py` names places by the same average
+## Wax floors: table of patches (28 pieces) sent to the lead; a script, not in the engine; waits on the lead's reading. ## Open: 20 of item 5 (nicks); piece-3's others (1, 21, 24, 28, 31, 33); `bench/machines.py` names places by the same average
