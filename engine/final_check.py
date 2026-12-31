@@ -1013,7 +1013,7 @@ HOLE_MM = 0.4                   # casting_rules.csv hole.min_stuller; HANDOVER 8
 HOLE_DEEP_MM = 0.6              # one and a half widths: shallower, the investment stands on its own mouth
 FEATHER_MM, FEATHER_DEG, FEATHER_LONG_MM = 0.1, 25.0, 1.0   # a wedge this thin, this sharp, this long
 FEATHER_SPACING_MM, FEATHER_JOIN_MM = 0.07, 0.13
-WELL_DEPTH_X, WELL_REACH_MM = 2.25, 1.6      # a blind hole up to 3.2 mm wide
+WELL_DEPTH_X, WELL_REACH_MM = 2.0, 1.6       # a blind hole up to 3.2 mm wide
 HOLE_SKY = 0.03                       # a crevice between beads or claws sees more of the sky than a well does
 BORE_MM, BORE_LONG_MM, BORE_REACH_MM = 0.6, 0.8, 6.0      # the narrowest and shortest bore, the widest looked for
 HOLLOW_AREA_MM2 = 0.5                                     # the web between two bores is a strip
@@ -1230,7 +1230,7 @@ def check_blind_wells(surface) -> Result:
     end only and breaks in the pour. Read from its floor, out along the floor's normal, while metal closes all round.
     A hole open at both ends is held at both and is not read here."""
     name = 'hole.blind_deep'
-    source = 'CD-038 (Stuller: depth/width up to 2.25); workshop.yaml printed_pattern_minimums (twice the width)'
+    source = 'workshop.yaml printed_pattern_minimums (depth at most twice the width); CD-038'
     if surface is None:
         return not_measured(name, 'castability', 'the metal is not one closed solid')
     man, P, N, _ = surface
