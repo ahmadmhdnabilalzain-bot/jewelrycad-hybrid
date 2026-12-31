@@ -1,5 +1,5 @@
 """Step 5: every photo beside the clay from the same camera, and how far the outlines miss each other.
-    sheets.py <work folder> <photos folder>   -> clay_{front,right,left,back}.jpg, outlines.jpg, outlines.json here"""
+    sheets.py <work folder> <photos folder> [clay | detail | metal_18k]   -> clay_{front,right,left,back}.jpg, outlines.jpg, outlines.json here"""
 import json, sys, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -9,12 +9,12 @@ from skimage.measure import find_contours
 from places import BOX, C
 from see import cast, picture
 from side import FILE, clay
-HERE = Path(__file__).parent; WIDE = 3200
+HERE = Path(__file__).parent; WIDE = 3200; NAME = sys.argv[3] if len(sys.argv) > 3 else 'clay'
 def edge(m): return max(find_contours(np.pad(nd.binary_fill_holes(m), 1).astype(float), .5), key=len)[:, ::-1]-1
 def far(a, b, mm): return nd.distance_transform_edt(~b)[tuple(np.clip(np.round(a[:, ::-1]).astype(int), 0, np.array(b.shape)-1).T)]/mm
 def line(e, shape): m = np.zeros(shape, bool); m[tuple(np.clip(np.round(e[:, ::-1]).astype(int), 0, np.array(shape)-1).T)] = True; return m
 def view(v, D, photos):
-    F = clay(D); x0, y0, x1, y1 = b = BOX[v]; pad = 60; q = (x0-pad, y0-pad, x1+pad, y1+pad)
+    F = clay(D, NAME); x0, y0, x1, y1 = b = BOX[v]; pad = 60; q = (x0-pad, y0-pad, x1+pad, y1+pad)
     seen = edge(np.load(f'{D}/masks.npz')[v][q[1]:q[3], q[0]:q[2]]); T = cast(F, C[v], q, 1.)[0]; made = edge(np.isfinite(T)); mm = C[v].px_mm
     d = np.r_[far(seen, line(made, T.shape), mm), far(made, line(seen, T.shape), mm)]; at = np.r_[seen, made][d.argmax()]+np.array(q[:2])
     s = (WIDE/2-10)/(x1-x0); c = picture(F, C[v], b, s); p = Image.open(f'{photos}/{FILE[v]}.jpg').crop(b).resize(c.size, Image.LANCZOS)
