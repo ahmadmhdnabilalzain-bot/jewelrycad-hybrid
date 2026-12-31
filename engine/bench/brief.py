@@ -264,8 +264,11 @@ def _decided(page: Page, reading: Reading) -> None:
             continue
         page.add(said)
     if raised[DECIDED:]:
-        page.add('Also decided for this piece, read them before choosing: '
-                 + ', '.join(f'{path.stem}#{key}' for _, key, path, _ in raised[DECIDED:]))
+        by_file: dict[str, list[str]] = {}                  # a file is named once, each of its rows by #key
+        for _, key, path, _ in raised[DECIDED:]:
+            by_file.setdefault(path.stem, []).append(f'#{key}')
+        page.add('Also decided for this piece, read them before choosing, as file#key #key: '
+                 + ', '.join(f'{stem}{" ".join(keys)}' for stem, keys in by_file.items()))
     if not raised:
         page.gaps.append('no decided answer belongs to this piece')
 
@@ -326,7 +329,7 @@ def _own_weights(page: Page, reading: Reading) -> None:
 
 def _similar(page: Page, reading: Reading, without: tuple[str, ...]) -> None:
     page.head('## Finished pieces most like it', 'similar')
-    found = finished.most_like(reading.family, _names(reading), without, SIMILAR)
+    found = finished.most_like(reading.family, _names(reading), without, SIMILAR, alike=True)
     if not found:
         page.gaps.append('no finished piece shares an element with this one')
     for piece, shared in found:
@@ -373,7 +376,8 @@ def _wrong(page: Page, reading: Reading, book: dict, without: tuple[str, ...]) -
         page.gaps.append('lessons of earlier jobs are not quoted while a piece is left out (an exam)')
     elif not found:
         page.gaps.append('no lesson of an earlier job belongs to these elements yet')
-    if not found and not any(p.hard for p, _ in finished.most_like(reading.family, _names(reading), without, SIMILAR)):
+    if not found and not any(p.hard for p, _ in
+                             finished.most_like(reading.family, _names(reading), without, SIMILAR, alike=True)):
         _lesson_of_the_family(page, reading, without)
     page.refs('On every piece', book['everything']['usually_wrong'], GENERAL)       # give way before this piece's own lessons
 

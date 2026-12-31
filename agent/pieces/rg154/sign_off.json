@@ -2985,8 +2985,8 @@
  },
  "judged": {
   "card": "agent/JUDGE.md",
-  "date": "2026-12-22",
-  "round": null,
+  "date": "2026-12-31",
+  "round": 10,
   "yes": 3,
   "of": 3,
   "same_piece": true,
@@ -2996,29 +2996,56 @@
    []
   ],
   "weak": [
+   [],
    [
-    "centre stone prongs (WEAK, minor)",
-    "prongs of the band stones (WEAK, minor)",
-    "lower bypass arm on the left (WEAK, main)",
-    "split between band and lower arm at the left shoulder (WEAK, minor)"
+    "gap between the small stones (WEAK, minor)"
    ],
    [
-    "Centre stone prongs (WEAK, minor)",
-    "Prongs of the small stones (WEAK, minor)",
-    "Lower split arm (WEAK, main)"
-   ],
-   [
-    "centre stone prongs (WEAK, minor)",
-    "beads of the small-stone row (WEAK, minor)",
-    "split between band and arm at the left shoulder (WEAK, minor)"
+    "metal edge beside the small stones (WEAK, minor)"
    ]
   ],
   "worst": [
-   "the prongs are too heavy: reduce the ball size on the band-stone prongs first, then on the three centre-stone prongs, so the stones dominate as in the photo.",
-   "the prong heads are too big and ball-like: reduce the beads along the small-stone row, and the three centre prongs, to small, fine heads tight to the stones.",
-   "reduce the beads of the small-stone row to small fine beads, so the stones dominate and the neighbouring stones show inside the upper petal's opening; slim the three centre prongs in the same way."
+   "nothing",
+   "the thin dark gap between the small stones, a trifle. Do not close it: the setter needs it.",
+   "metal edge beside the small stones, both sides of the row."
   ],
-  "build": "fb34cf5d34ae"
+  "remarks": [
+   {
+    "id": "2.10",
+    "grade": "WEAK",
+    "main": false,
+    "element": "gap between the small stones",
+    "photo": "they nearly touch",
+    "build": "a thin dark line between neighbours, 0.06 mm apart; ACCEPT: 0.06 mm, the setter needs it",
+    "on": "069e16b3a1193885",
+    "closed": {
+     "how": "measured",
+     "build": "069e16b3a1193885",
+     "answer": "ACCEPT: the thin dark gap between the small stones stays; the setter needs it",
+     "shown": null,
+     "measurement": "0.06 mm between neighbours (from the sign-off record; judge-2)"
+    }
+   },
+   {
+    "id": "3.6",
+    "grade": "WEAK",
+    "main": false,
+    "element": "metal edge beside the small stones",
+    "photo": "light, soft step curving round each stone",
+    "build": "recess of 0.025 mm, reads as a fine line; ACCEPT: 0.025 mm, the deeper trials at 0.045 were further from the photo",
+    "on": "069e16b3a1193885",
+    "closed": {
+     "how": "measured",
+     "build": "069e16b3a1193885",
+     "answer": "ACCEPT: recess beside the small stones stands; deeper trials at 0.045 mm were further from the photo",
+     "shown": null,
+     "measurement": "recess 0.025 mm (judge-3)"
+    }
+   }
+  ],
+  "short": false,
+  "build": "069e16b3a1193885",
+  "finish": "as delivered"
  },
  "stamp": {
   "round": 10,
