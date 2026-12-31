@@ -110,6 +110,11 @@ def _disc_room(rel, dirs, a, x, y, h0, half_l, half_w, cap, field):
     return best
 
 
+def _outline(stone) -> str:
+    """The cut whose outline the stone has: a flat-backed one may carry another's (export.FLAT_BACK)."""
+    return stone.extra.get('outline', 'oval') if stone.shape == 'cabochon' else stone.shape
+
+
 @lru_cache(maxsize=64)
 def _outline_field(shape: str, L: float, W: float) -> np.ndarray:
     """Signed distance to the cut girdle outline (export._outline, the stone the 3DM holds), negative inside it, on a
@@ -256,7 +261,7 @@ def room(metal: trimesh.Trimesh, stones, as_set: trimesh.Trimesh | None = None) 
         row = {'stone': i, 'shape': se.shape, 'size_mm': float(min(se.dims)), 'at': pos.round(2).tolist(),
                'set_before': getattr(s, 'extra', {}).get('set_before'), 'beads': []}
         row['stone_spare_mm'] = round(float(_disc_room(cast - pos, dirs, axis, x, y, h0, L / 2, W / 2, CAP_MM,
-                                                       _outline_field(se.shape, L, W))), 3)
+                                                       _outline_field(_outline(se), L, W))), 3)
         formed = around(closed, centres)
         for whole, top, its in _holders(closed, centres, se, body, x, y, axis):
             middle = top.mean(0)
