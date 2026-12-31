@@ -263,6 +263,11 @@ sources:
   ebay.cluster: {title: "eBay: 18k cluster ring listing with weight by size", url: "https://www.ebay.com/itm/267496149443", tier: C, access: snippet}
   sizecharts.cufflinks: {title: "size-charts.com: cufflinks size chart", url: "https://size-charts.com/size-charts/cufflinks-size-chart-and-buying-guide", tier: C, access: snippet}
   otaa.tie_bar: {title: "OTAA: correct tie bar length", url: "https://otaa.com/blogs/gentlemans-guide/correct-tie-bar-length", tier: C, access: snippet}
+  vam.armlet: {title: "V&A object records: armlets (O120214, O111701, O69624, O140678)", url: "https://api.vam.ac.uk/v2/object/O120214", tier: A, access: snippet}
+  vam.hand: {title: "V&A object record O1316498: hand ornament", url: "https://api.vam.ac.uk/v2/object/O1316498", tier: A, access: snippet}
+  vam.belt: {title: "V&A object records: belts (O1139453, O1374364, O1295637)", url: "https://api.vam.ac.uk/v2/object/O1139453", tier: A, access: snippet}
+  vam.bodice: {title: "V&A object records: bodice ornaments (O147412, O73212, O112121)", url: "https://api.vam.ac.uk/v2/object/O147412", tier: A, access: snippet}
+  sizecharts.toe_ring: {title: "Toe ring size chart (retail)", url: "https://myringsizecalculator.com/toe-ring-size-chart/", tier: C, access: snippet}
   vam.tiara: {title: "V&A object records: tiaras and diadems (O115162, O72800, O153154, O152938)", url: "https://api.vam.ac.uk/v2/object/O152938", tier: A, access: snippet}
   vam.comb: {title: "V&A object records: hair combs and hairpins (O77769, O77572, O156667, O1484420)", url: "https://api.vam.ac.uk/v2/object/O77769", tier: A, access: snippet}
   vam.tikka: {title: "V&A object record O120557: forehead ornament", url: "https://api.vam.ac.uk/v2/object/O120557", tier: A, access: snippet}

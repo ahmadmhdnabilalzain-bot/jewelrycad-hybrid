@@ -9,14 +9,22 @@ import sys
 import stone_policy
 from bench import cutout
 from bench.checklist import HEAD_SEEN_MM, ORDER_KINDS, Order
+from pieces import NOT_MADE, not_made
 
 from .loop import Job, Limits, new_job
 from .model import Model
 
 
+def _kind(said: str) -> str:
+    """A piece not made yet is told so, not only that it is no choice."""
+    if said in NOT_MADE:
+        raise argparse.ArgumentTypeError(not_made(said))
+    return said
+
+
 def order_arguments(ap: argparse.ArgumentParser) -> None:
     """What a customer orders, and what a job may not read."""
-    ap.add_argument('--kind', required=True, choices=ORDER_KINDS)
+    ap.add_argument('--kind', required=True, type=_kind, choices=ORDER_KINDS)
     ap.add_argument('--piece-type', choices=tuple(HEAD_SEEN_MM), help='which head ornament --kind head_ornament is')
     ap.add_argument('--karat', default='18k')
     ap.add_argument('--colour', default='yellow', choices=('yellow', 'white', 'rose'))

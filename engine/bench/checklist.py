@@ -32,6 +32,7 @@ import factory_notes
 import final_check
 import seats
 import weight
+from pieces import NOT_MADE, not_made
 from bench import check_cache, claws, facets, finish, gem_fit, hinge, joint, machines, nicks, ripple, setter, split, standard, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
@@ -52,6 +53,17 @@ ORDER_KINDS = ('ring', 'bracelet', 'pendant', 'necklace', 'earrings', 'brooch', 
 HEAD_SEEN_MM = {'head_ornament.tiara': (160.0, 235.0), 'head_ornament.crown': None, 'head_ornament.comb': (92.0, 121.0),
                 'head_ornament.hairpin': (70.0, 165.0), 'head_ornament.tikka': None, 'head_ornament.passa': None,
                 'head_ornament.hilal': None}
+
+# pieces held to another kind's rules (Order.piece_type): what of the piece those rules do not look at
+KIND_REMARKS = {
+    'bracelet.armlet': 'armlet: signed off as a rigid band; take the measure round the arm where it sits, never the wrist',
+    'bracelet.hand_chain': 'hand chain: signed off as a bracelet; the finger ring and the wrist-to-finger length are not '
+                           'checked, take both on the hand',
+    'bracelet.belt': 'belt: signed off as a bracelet; the buckle\'s hold on its strap and its pull are not checked',
+    'ring.toe': 'toe ring: signed off as a ring; measure the toe, and leave it open behind so that it fits',
+    'brooch.bodice': 'bodice ornament: signed off as a brooch with one pin; a long one needs sewing loops as well, which '
+                     'are not checked',
+}
 
 
 @dataclass(frozen=True)
@@ -98,6 +110,8 @@ class Order:
     piece_type: str | None = None   # 'earring.hoop': length_mm is then its outer diameter, not its height
 
     def __post_init__(self):
+        if self.kind in NOT_MADE:
+            raise ValueError(not_made(self.kind))
         if self.kind not in ORDER_KINDS:
             near = difflib.get_close_matches(str(self.kind), ORDER_KINDS, 1)
             raise ValueError(f'kind {self.kind!r}: ' + (f'did you mean {near[0]!r}? ' if near else '')
@@ -530,11 +544,11 @@ def dress_failures(order: Order, sent: trimesh.Trimesh) -> list[str]:
             for g in got if abs(g - order.length_mm) > DRESS_TOL_MM]
 
 
-def head_remarks(order: Order) -> list[str]:
-    """What the bench is told about a head ornament. Remarks, not refusals: the ranges are what museum pieces measure,
-    not what a head allows, and nothing sourced says more."""
+def kind_remarks(order: Order) -> list[str]:
+    """What the bench is told about a head ornament, or about a piece held to another kind's rules. Remarks, not
+    refusals: the ranges are what museum pieces measure, not what a body allows, and nothing sourced says more."""
     if order.kind != 'head_ornament':
-        return []
+        return [KIND_REMARKS[order.piece_type]] if order.piece_type in KIND_REMARKS else []
     name, seen, mm = order.piece_type.split('.')[1], HEAD_SEEN_MM[order.piece_type], order.length_mm
     said = [f'{name}: how it is held (loops, a bought comb or pins, a chain and hook) is not checked: ask and fit']
     if seen is None:
@@ -651,7 +665,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                              'them on the metal at 1000 px or more before casting')
     if order.seal:
         remarks = (*remarks, *lettered.remarks(words))        # the factory is told the face is mirrored
-    remarks = (*remarks, *head_remarks(order))
+    remarks = (*remarks, *kind_remarks(order))
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
     print(seen_by)
     # the early check, on the built mesh: the written file is judged below
