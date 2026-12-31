@@ -108,12 +108,40 @@ The open wire work under a head: a foot rail, a top rail, and loops, round arche
 trellis or mirrored pairs of curls (`scroll`, a bay from 6 wires wide) between them, on a plan that
 narrows to 0.8 at the foot. Union it with the head; z = 0 is the foot rail. Range: top 3 to 25 mm, oval up to 1.8,
 wire 0.6 to 1.4, rail 0.7 to 2.0, at least 5 bays, height from half the two diameters plus wire plus 0.4. Small loops
-close their corners solid. A loop swells at its sides and blends into the rails. Windows cut in a wall: `seats.open_gallery`.
+close their corners solid. A loop swells at its sides and blends into the rails. A trellis refuses a count that would
+close its diamonds. Windows cut in a wall: `seats.open_gallery`.
+
+`s_scroll` is one S-shaped wire a bay, a curl on the foot rail and its mirror under the top one. It builds on low and
+small walls that `scroll` refuses: rail plus two wires plus 0.4 high. Under about 5 wires of height its curls read as
+beads. It has fewer openings per cm2 than the designers' openwork (7.6 against 9.85 at 9 x 7 x 3.6); where `scroll`
+builds, `scroll` has two to three times as many as `s_scroll`.
 
 ```python
 metal = gallery.ring((9, 7), height=3, count=10, style='arches')
 metal = gallery.ring((5, 5), height=1.6, count=8, style='loops', wire=.7, rail=.8)
 metal = gallery.ring((11, 9), height=3.5, count=6, style='scroll', wire=.6)
+metal = gallery.ring((9, 7), height=3.6, count=10, style='s_scroll')
+```
+
+## Channel along a curved line (`channel.along`)
+
+Two walls, grooves for the girdles and a hole under every round stone, following any line on a flat face (z = 0). Union
+it with the piece. Range: stones 1.2 to 3.5 mm, walls 0.55 to 1.2 (default by stone size), the line bending on a radius
+of 3 stones or more and never coming back beside itself. Seats are cut for setting after casting; culets stay above
+z = 0, and over solid metal the holes are blind until cut on through it (blind is allowed; cut them through where the
+metal behind is under about 3 mm, for cleaning and light). Straight or round a band: `seats.channel_head`.
+
+```python
+metal, stones = channel.along(line_mm, 1.8)          # line: (x, y) traced down the middle of the row
+```
+
+## Flush (gypsy) set stones (`flush.set`)
+
+Round stones sunk into metal that is already there: table level with the face, a ledge, a hole through. Range: stones 1
+to 5 mm, 0.45 mm of metal between seats and to the edge, and metal under each as deep as the stone (0.62 x its size).
+
+```python
+metal, stones = flush.set(band, points, 2.0, normals=ways_out)        # points on the face
 ```
 
 ## Milgrain or rope border (`border.milgrain`, `border.rope`)
@@ -216,6 +244,7 @@ Draft parts (marked above) are not for a finished piece, whatever this table say
 | gallery.ring, loops | openwork | short: openings 5.4 (from 9.9) |
 | gallery.ring, trellis | openwork | short: edges 0.11 (from 0.23) |
 | gallery.ring, scroll | openwork | short: openings 6.4 (from 9.9), edges 0.12 (from 0.23) |
+| gallery.ring, s_scroll | openwork | short: openings 7.6 (from 9.9) |
 | halo.scalloped, stones not counted | pave | short: detail 0.61 (from 0.66) |
 | woven.claws | openwork | short: openings 7.7 (from 9.9) |
 | border.milgrain | pave | short: detail 0.23 (from 0.66) |
