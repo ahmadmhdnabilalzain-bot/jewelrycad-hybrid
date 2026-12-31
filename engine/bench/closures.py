@@ -416,9 +416,15 @@ def _hand(right: float, left: float) -> str | None:
     return 'right' if right > left else 'left'
 
 
-def thread_hand(solid: m3d.Manifold, origin, axis, pitch: float) -> str | None:
+def thread_hand(solid: m3d.Manifold, origin, axis, pitch: float, within: m3d.Manifold | None = None) -> str | None:
     """'right' or 'left' as the surface winds at this pitch; None: no thread of that pitch."""
     z, phi, r = _surface(solid, origin, axis)
+    if within is not None:          # the stretch inside the threaded hole: a head on the same pin drowns the thread
+        hole = (_points(within) - origin) @ _unit(axis)
+        here = (z >= hole.min()) & (z <= hole.max())
+        if here.sum() < 500:
+            return None
+        z, phi, r = z[here], phi[here], r[here]
     if (hand := _hand(*_winding(z, phi, r, pitch))) is not None:
         return hand
     long = max(6 * pitch, 1.5)          # a short thread at the end of a long part is lost in the mean of the whole
@@ -443,7 +449,7 @@ def hand_at_any_pitch(solid: m3d.Manifold, origin, axis) -> str | None:
 def _thread_failures(c: Closure, bodies: dict) -> tuple[list[str], list[str]]:
     t, name = c.thread, c.name
     male = bodies[t.male]
-    hand = thread_hand(male, t.origin, t.axis, t.pitch)
+    hand = thread_hand(male, t.origin, t.axis, t.pitch, None if t.female is None else bodies[t.female])
     if hand is None:
         return [f'{name}: nothing keeps it shut: {t.male} has no thread of {t.pitch} mm pitch'], []
     if hand != 'right':
@@ -634,7 +640,8 @@ def _spring_failures(c: Closure, bite: float, bodies: dict, cast: dict, karat: i
     said = (f'{name}: a {length:.1f} mm leaf {t:.2f} thick bent {travel:.2f} mm strains {100 * strain:.2f} % '
             f'(1.5 t d / L2), limit {100 * limit:.2f} % {state} in {karat}k')
     if strain > limit:
-        return [f'{said}: over the yield limit, it stays bent'], []
+        by = ' (by the sizes declared, not measured)' if s.size else ''
+        return [f'{said}: over the yield limit, it stays bent{by}'], []
     if strain > WEAR:
         notes.append(f'{name}: over {100 * WEAR:.2f} % at every opening: it will wear; say so to the customer')
     return [], [said, *notes]

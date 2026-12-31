@@ -401,6 +401,32 @@ def test_a_nut_of_the_other_hand_does_not_go_on():
     refused(screw(female_left=True), 'screw back')
 
 
+def flowered(threaded: bool = True):
+    """A stud with a flower fixed on its end, screwed into a nut: the head is most of the body (rehearsal_r5)."""
+    male = seats.trimesh_to_manifold(rods.threaded_post(1.0, 0.0, 4.0, plain=1.0))
+    if not threaded:
+        male = m3d.Manifold.cylinder(4.0, .45, .45, 48)                        # the teeth filed off
+    hole = seats.trimesh_to_manifold(rods.threaded_post(1.08, 0.0, 6.0, plain=1.0))
+    flower = m3d.Manifold.cylinder(.8, 3.0, 3.0, 96)
+    for k in range(7):
+        flower += m3d.Manifold.sphere(1.7, 64).scale([1, .7, .5]).translate([3.4, 0, .4]).rotate([0, 0, 360 * k / 7])
+    male += flower.translate([0, 0, -.7])
+    nut = m3d.Manifold.cylinder(2.0, 2.2, 2.2, 64).translate([0, 0, 1.6]) - hole
+    closure = C.Closure('screw back', ('nut',), holds='thread', thread=C.Thread('post', 'nut', .25, (0, 0, 0), (0, 0, 1)))
+    plate = box((7, 9), (-1, 1), (0, 1))                                  # the rest of the piece, out of the way
+    return run([('plate', plate)], [('post', male)], [closure], [C.Pin('post', (0, 0, -1.0))], 'earrings',
+               findings=[('nut', nut)])
+
+
+def test_a_thread_behind_a_big_flower_head_is_read_in_the_hole_it_screws_into():
+    bad = flowered()
+    assert not [line for line in bad if 'thread' in line], bad
+
+
+def test_the_same_flower_pin_with_its_thread_filed_off_is_refused():
+    refused(flowered(False), 'screw back', 'no thread')
+
+
 def test_a_screwed_ball_of_the_pin_goes_on_by_its_thread():
     bad = screw(back='ball of the clasp pin')
     assert not bad, bad                  # named for the pin it screws on, it is still no pin to slide in
@@ -835,6 +861,7 @@ def test_no_nib_holds_nothing():
 
 def test_a_short_spring_cannot_give_the_nib():
     refused(snapped(.3, size=(2.0, .4))[0], 'clasp', 'yield')
+    refused(snapped(.3, size=(2.0, .4))[0], 'clasp', 'by the sizes declared, not measured')
 
 
 # ---- a pin drawn out to open ---------------------------------------------------------------------------------------
