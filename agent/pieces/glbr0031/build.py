@@ -50,7 +50,7 @@ EYE_R = STRAP + RUN + BAR / 2        # the strap's outer radius round the bar
 DEEP = 0.87                          # metal between that and the back face, where the strap lies flush. The nearer the joints
                                      # are to the front, the less the claws of two links part when the line closes: 0.34
                                      # here, 0.54 with the joint in the back face. The slot must stay under the stone's ledge.
-LATCH, KEY = 0.14, 0.18              # play of the shut clasp: shoulder to catch tab, key to the short half's end wall
+LATCH, KEY = 0.14, 0.26              # play of the shut clasp: shoulder to catch tab, key to the short half's end wall
 SCALE_BACK = 25.94                   # radius of the back face at the photo's scale K = 1
 _CHORDS = 2 * (LINKS * math.sin(STEP / 2) + math.sin((UNITS - LINKS) * STEP / 2))
 JOINT = (TAUT - (LINKS + 1) * RUN - LATCH - KEY) / _CHORDS     # radius of the joints: chords + every joint's play = TAUT
@@ -68,16 +68,16 @@ SEAT = stone_policy.construction_rules(KIND, 'princess', STONE, KARAT, 'prong', 
 GIRDLE = 30.6 * K                # radius of the girdle plane
 CULET = GIRDLE - heads.CUTS['princess'][3] * STONE - heads.CUTS['princess'][2] * STONE / 2    # the stone's lowest point
 FRONT = 31.22 * K                # claw faces, 0.04 under the table: lower, their tips over the crown run out to nothing
-END_TOP = GIRDLE - 0.06          # the end walls and the rails' inner edge stand right under the stone's edge
-RAIL_TOP = 30.13 * K             # the rails' outer edge, below the claw pads
+END_TOP = GIRDLE - 0.06          # the end walls stand right under the stone's edge
+RAIL_TOP = 30.04 * K             # the rungs' flat front, 1.15 mm behind the claw faces: each claw stands free
 LEDGE = 29.35 * K                # the rooms under the stones end here; a smaller bore goes on up to the stone, so that
 DRAFT = 0.14
 BORE = 1.98                      # the ledge that carries it ends in an upright face and not in a knife edge
-SIDE_WIN = (27.05 * K, 28.6 * K)             # the window in each side: r, r. It runs from upright to upright
-RAIL_IN = 0.13                   # the rail before it lies this much lower than the uprights
-LIP_Y = STONE / 2 + 0.19                # the lip's outer wall: a flat 0.2 mm wide under the stone's edge, no knife edge
+SIDE_WIN = (27.05 * K, 28.75 * K)            # the window in each side: r, r. It runs from upright to upright
+ROOMY = 0.32                     # its round corners, and those of the notch before the rung
+RAIL_IN = 0.20                   # the rung before it lies this much lower than the uprights
 EDGE = 0.15                      # the radius of every outside corner
-CROWN_R = 4.5                    # the claw tops are softly crowned, about 0.04 mm
+CROWN_R = 2.6                    # the claw tops are cushions, 0.07 mm higher in the middle
 FINE = 1e-5                      # mm: what a clean-up may move; at 3e-5 three of them lost a strip of a rounding here and there
 
 BACK_S, BACK_Y, FRONT_Y = 2.465, 2.95 * K, 3.295 * K       # half a link: its back frame, and the claw faces
@@ -100,32 +100,33 @@ GEMS = (-6.09, 0.0, 6.09)        # its stones: four equal steps from the last li
 BORDER = 0.43                    # thickness of the long half's back border where the tongue runs over it
 SPRING = BACK + BORDER + 0.18    # the tongue's back face
 BLADE, THICK = 0.45, 1.5         # its thickness: it passes under the stones' points when drawn out; its root and neck
-TAB, TAB_LOW = (0.36, 1.84), 1.70        # the catch tab, and how far down it reaches
+TAB, TAB_LOW = (0.36, 1.84), 1.62        # the catch tab, and how far down it reaches
 SHOULDER, LOW_ARM = 1.96, 1.30           # top of the tongue behind the tab, and under it
 # the pull does not go through the spring: its free end is keyed behind the short half's end wall and slides there
-WALL_IN = 4.12                           # inner face of the short half's end wall
-KEY_BAR = (2.37, WALL_IN + 0.6, 0.5, 1.25, SPRING + 1.03, SPRING + 1.48)            # s, s, y, y, r, r
-KEY_HEAD = (WALL_IN + 0.32, WALL_IN + 0.7, -0.75, 1.9, *KEY_BAR[4:])
-# only two pads stand KEY from the wall: a slit of 0.18 mm over the whole head would fill in the casting and lock the spring
-KEY_PADS = [(WALL_IN + KEY, WALL_IN + 0.55, y, y + 0.5, *KEY_HEAD[4:]) for y in (KEY_HEAD[2], KEY_HEAD[3] - 0.5)]      # flush: no V beside them
-PRESS = 0.30                             # travel of the button that frees it
+WALL_IN = 3.78                           # inner face of the short half's end wall, where the key stands behind it
+KEY_BAR = (2.37, WALL_IN + KEY + 0.4, 0.45, 1.25, SPRING, SPRING + 0.55)            # s, s, y, y, r, r
+KEY_HEAD = (WALL_IN + KEY, WALL_IN + KEY + 0.5, 0.10, 1.95, *KEY_BAR[4:])
+APART = 0.24                             # between two places of one casting: under 0.2 mm the slit fills with metal
+ARM_END = 3.0                            # the spring's free arm ends this far before the short half's wall at 3.30
+PRESS = 0.38                             # travel of the button that frees it
 GUIDE = -2.24                            # the lower arm's guide: less play than the tab's hold
-POCKET, FLOOR = 0.60, 0.45                # the short half's pocket: its depth and its flat floor. Deeper, the stone's point would touch
-SUNK, STEM = 0.54, (0.95, 0.93)          # the button's recess, and half the stem that fills it: from outside the box is closed
-SLIT, BUTTON_UP = 0.12, 0.26                         # round the stem, all the way down
+POCKET, SHELL = 0.60, 0.45                # the short half's pocket: its depth before the stone's point, and the thickness of the shell
+#                                          that follows the stone from there, so that the pocket is 2 to 3 mm deep at its walls
+SUNK, STEM, SILL = 0.80, (1.45, 0.80), 0.45     # the thumb piece's recess, half the stem that fills it, the wall left under it
+SLIT, BUTTON_UP = 0.12, 0.08                         # round what is cast apart; how high the thumb piece's foot stands
 STRAP_S = (-4.91, -1.75)                 # safety strap
 NEAR, HINGE = 0.23, 0.125                # between parts that are cast apart: strap over the box; the joints of the hinge, as in the
 #                                          photo a line and no pin to be seen (0.11 when bent round the wrist, 0.10 is the least)
 KNUCKLES = ((-6.26, STRAP_S[0] - HINGE), (STRAP_S[1] + HINGE, -0.40))
-PIN_D, PIN_HOLE, KNUCKLE_R = 0.8, 0.84, 0.95    # a 0.8 mm pin, close in its bore: play there would let the catch go
+PIN_D, PIN_HOLE, KNUCKLE_R = 0.8, 0.86, 0.95    # a 0.8 mm pin, close in its bore: play there would let the catch go
 HEAD_ROOM = 0.44                                # round its welded end: 0.51 of metal stays beside it
 AXIS = (4.55 * K, BACK + 0.1)            # (y, r) of the safety's hinge
 PLATE, PLATE_DONE = 0.48, 0.40           # the safety strap as cast and finished: it is the spring of its own catch
-NIB_UP, NIB_R, NIB_HALF = 3.28, 0.25, 0.75       # the nib on its hook: height over the hinge's level, radius, half length. So high
+NIB_UP, NIB_R, NIB_HALF = 3.02, 0.25, 0.75       # the nib on its hook: height over the hinge's level, radius, half length. So high
 #                                          the hook is a long spring, and the groove lies in the solid metal under the stones
 GROOVE = 0.12                            # room round the nib in its groove
 GOLD_E = 85000.0                         # N/mm2, as joints/box_clasp.py has it
-SNAP, BITE = 0.32, 0.20                  # what the nib stands behind the groove's rim as cast, and filed to fit: polishing takes about 0.1
+SNAP, BITE = 0.27, 0.15                  # what the nib stands behind the groove's rim as cast, and after polishing: it needs no file
 HOOK_END = 1.8                           # width of the hook at its end: narrower where it bends less
 
 
@@ -177,9 +178,9 @@ def ball(r: float) -> m3d.Manifold:
 
 
 def puck(r: float) -> m3d.Manifold:
-    """The same for a flat strip with curved sides: round in plan, 45 degrees on the rims."""
-    b = r * math.tan(math.pi / 8)
-    return m3d.Manifold.batch_hull([m3d.Manifold.cylinder(2 * b, r, r, 72, True), m3d.Manifold.cylinder(2 * r, b, b, 72, True)])
+    """The same for a flat strip with curved sides: 72 sides in plan, its rims turned in 18 degree steps."""
+    return m3d.Manifold.batch_hull([m3d.Manifold.cylinder(2 * r * math.sin(q), r * math.cos(q), r * math.cos(q), 72, True)
+                                    for q in np.radians((9, 27, 45, 63, 81))])
 
 
 def gap(s, y, r) -> m3d.Manifold:
@@ -307,23 +308,15 @@ def slot(half: float) -> m3d.Manifold:
 
 def eye(angle: float, face: float, wall: float) -> m3d.Manifold:
     """The strap round the bar at `angle`, flat: rooted `wall` deep in the end face that lies `face` mm before the bar. One
-    outline seen from the side, as wide as the strap, with the fillets it leaves the end face by; its back is the link's
-    own back face, and it is bent with the link, so no step is left between them."""
-    e, back, root = 0.12, -(EYE_R + DEEP), -face - wall
+    outline seen from the side, as wide as the strap; its back is the link's own back face, and it is bent with the link, so no step is left between them."""
+    e, back, root = 0.18, -(EYE_R + DEEP), -face - wall
     side = m3d.CrossSection.batch_hull([m3d.CrossSection.circle(EYE_R - e, 72),
                                         m3d.CrossSection([[(root + e, 0), (0, 0), (0, EYE_R - e), (root + e, EYE_R - e)]])])
-    curl = [((EYE_R - e) * math.sin(q) ** 0.7, (back + e) * math.cos(q) ** 0.7) for q in np.radians(np.arange(0, 91, 3))]     # its tip rolls in
+    curl = [((EYE_R - e) * math.sin(q) ** 0.9, (back + e) * math.cos(q) ** 0.9) for q in np.radians(np.arange(0, 91, 3))]     # its tip rolls in
     side = side + m3d.CrossSection([[(root + e, 0), (root + e, back + e), *curl]])
-    inner = side ^ m3d.CrossSection.square([20, 20]).translate([-10, back + EDGE + e])      # the fillets keep off the link's rounded edge
     plan = m3d.CrossSection([[(root + e, e - EYE_HALF), (EYE_R + 1, e - EYE_HALF), (EYE_R + 1, EYE_HALF - e), (root + e, EYE_HALF - e)]])
-    f, fans = 0.3, []                                      # the fillets at the end face
-    arc = [(-face + f - (f + e) * math.cos(q), EYE_HALF + f - (f + e) * math.sin(q)) for q in np.radians(np.arange(0, 91, 5))]
-    for j in (1, -1):
-        fan = np.array([(root + e, 0.0), (-face + f, 0.0), *arc[::-1], (root + e, arc[0][1])]) * (1, j)
-        fans.append(m3d.CrossSection([fan], m3d.FillRule.NonZero))
-    stand = lambda c: c.extrude(4.0).rotate([90, 0, 0]).translate([0, 2.0, 0])                # x, z of the outline on x, r
-    wide = m3d.CrossSection.batch_boolean([plan, *fans], m3d.OpType.Add)
-    body = union([(stand(o) ^ p.extrude(8.0).translate([0, 0, -4.0])).minkowski_sum(ball(e)) for o, p in ((side, plan), (inner, wide))])
+    stand = side.extrude(4.0).rotate([90, 0, 0]).translate([0, 2.0, 0])                # x, z of the outline on x, r
+    body = (stand ^ plan.extrude(8.0).translate([0, 0, -4.0])).minkowski_sum(ball(e))
     hole = m3d.Manifold.cylinder(4.0, BAR / 2 + RUN, BAR / 2 + RUN, 72, True).rotate([90, 0, 0])
     k = R0 / JOINT
     return (body - hole).scale([k, 1, 1]).translate([angle * R0, 0, JOINT])
@@ -355,28 +348,31 @@ def pillow(at: list) -> m3d.Manifold:
 
 def between(half: float) -> list:
     """What stands between the uprights in front of the back frame: window and rail, open to the front; before `soften`."""
-    c = 0.22 + EDGE
+    c = ROOMY + EDGE
     low = SIDE_WIN[0] - EDGE + c
     plan = m3d.CrossSection.batch_hull([*[m3d.CrossSection.circle(c, 72).translate([i * (half + EDGE - c), low]) for i in (-1, 1)],
                                         m3d.CrossSection.square([2 * (half + EDGE), 1]).translate([-half - EDGE, 40])])
     return [plan.extrude(8).rotate([90, 0, 0]).translate([0, y, 0]) for y in (-1.6, 9.6)]
 
 
-def lip(half: float, scale: float = 1.0) -> m3d.Manifold:
-    """By which a rail climbs to the stone: seen along the bracelet, from its flat top up to right under the stone's edge."""
-    e, top = 0.05, END_TOP
-    y = np.array([(1.6, RAIL_TOP - 0.3), (2.88, RAIL_TOP - 0.3), (LIP_Y, RAIL_TOP), (LIP_Y, top), (1.6, top)])
-    plan = m3d.CrossSection.hull_points(y * (scale, 1)).offset(-e, m3d.JoinType.Miter, 2.0)
-    return plan.extrude(2 * (half - e)).minkowski_sum(ball(e)).rotate([90, 0, 90]).translate([-half + e, 0, 0])
+def rung(half: float) -> m3d.Manifold:
+    """One rung of the ladder at +y: a flat bar between the uprights, its corners with them round. Before the taper."""
+    reach, tall, past = half + ROOMY + 0.3, 1.0, ROOMY + 0.35              # past the round corners, inside the uprights
+    room = lambda lo, hi: m3d.CrossSection.square([2 * (half - ROOMY), hi - lo - 2 * ROOMY]).translate(
+        [ROOMY - half, lo + ROOMY]).offset(ROOMY, m3d.JoinType.Round, 2.0, 72)
+    side = m3d.CrossSection.square([2 * reach, RAIL_TOP - SIDE_WIN[1] + 2 * tall]).translate([-reach, SIDE_WIN[1] - tall])
+    side = side - room(SIDE_WIN[1] - 3, SIDE_WIN[1]) - room(RAIL_TOP, RAIL_TOP + 3)
+    side = side ^ m3d.CrossSection.square([2 * reach, RAIL_TOP - SIDE_WIN[1] + 2 * past]).translate([-reach, SIDE_WIN[1] - past])
+    core = side.offset(-EDGE, m3d.JoinType.Round, 2.0, 72).simplify(5e-4)
+    return core.extrude(BACK_Y - 1.6 - 2 * EDGE).rotate([90, 0, 0]).translate([0, BACK_Y - EDGE, 0]).minkowski_sum(ball(EDGE))
 
 
 def rails(half: float) -> list:
-    """The two rails between the uprights, before the taper. They lie RAIL_IN lower and widen with the uprights."""
+    """The two rungs, before the taper. They lie RAIL_IN lower than the uprights and widen with them."""
     def inside(z):
         full = link_taper(z)[1]
         return np.ones_like(z), (full * BACK_Y - RAIL_IN) / (full * BACK_Y)
-    y = link_taper(RAIL_TOP)[1]
-    one = union([tapered(softbox((-half, half), (1.6, BACK_Y), (SIDE_WIN[1], RAIL_TOP)), inside), lip(half, 1 / y)])
+    one = tapered(rung(half), inside)
     return [one, one.mirror([0, 1, 0])]
 
 
@@ -393,7 +389,7 @@ def link(light: bool = False) -> m3d.Manifold:
     body = soften(block((-BACK_S, BACK_S), (-BACK_Y, BACK_Y), (BACK, FRONT))
                   - union([*between(half), gap((-9, 9), (-PAD_IN / pad_y, PAD_IN / pad_y), (END_TOP, 40))])
                   - pillow([(i * (BACK_S - PAD_S / pad_s / 2), j * (BACK_Y + PAD_IN / pad_y) / 2) for i in (-1, 1) for j in (-1, 1)]))
-    body = union([body, *rails(half + 0.25)]) - union([
+    body = union([body, *rails(half)]) - union([
         window((-WIN_S, WIN_S), (-WIN_Y, WIN_Y), (BACK - 2, floor + 0.05), 'r', 0.25, ((BACK, -1),)),
         m3d.Manifold.cube([2 * room[0], 2 * room[1], under - floor]).translate([-room[0], -room[1], floor]),
         m3d.Manifold.cube([2 * shows, 2 * room[1], LEDGE - floor]).translate([-shows, -room[1], floor]),
@@ -435,22 +431,19 @@ def clasp_box(light: bool = False) -> m3d.Manifold:
               gap((BOX_WIN[1] - 0.40, 6), (GUIDE, BOX_WIN_Y), (BACK + BORDER, SPRING + THICK + 0.3)),
               gap((KEY_BAR[0] - SLIT, 6), (0, 9), (SPRING - SLIT, SPRING + THICK + SLIT))]          # above, no wider than the button's neck
     cuts = [window(BOX_WIN, (-BOX_WIN_Y, BOX_WIN_Y), (BACK - 2, 28.8 * K), 'r', 0.25, ((BACK, -1),)), *stone_rooms((a, b)),
-            slot(BOX_S), along(STRAP_S[0] - NEAR, STRAP_S[1] + NEAR, lap), button_recess(), nib(NEAR)]
+            slot(BOX_S), along(STRAP_S[0] - NEAR, STRAP_S[1] + NEAR, lap), button_recess(SLIT)]
     if light:
         cuts.append(window((BOX_WIN[0], BUTTON_S - 2.45 - 0.5), (-BOX_WIN_Y, BOX_WIN_Y + wall), (SPRING + 0.1, 28.8 * K), 'r', 0.2))    # over the tab's foot
     body = soften(block((s0, s1), (-BOX_Y, BOX_Y), (BACK, FRONT)) - union(square))
-    body = flared(union([body, *lips(s0, a + 2.75), *lips(b - 2.75, s1)]) - union(cuts))
+    sill = m3d.Manifold.cube([s1 - BUTTON_S + STEM[0] + 0.6, 1.0, THICK + 0.6]).translate(
+        [BUTTON_S - STEM[0] - 0.6, BOX_Y - SUNK - SILL, SPRING - 0.15])                      # the wall under the thumb piece
+    slide = gap((KEY_BAR[0] - SLIT, 6), (0, 9), (SPRING - SLIT, SPRING + THICK + SLIT))
+    body = flared(body - union(cuts[:-1]) + (sill ^ body) - cuts[-1] - slide)
     tab = union([m3d.Manifold.batch_hull([m3d.Manifold.cylinder(h, r - e, r - e, 72).translate([s, y, SPRING - 0.05 + e])
                                           for s, y, r in ((TAB[0] + 0.16, TAB_LOW + 0.16, 0.16), (TAB[1] - 0.6, TAB_LOW + 0.6, 0.6),
                                                           (TAB[0] + 0.36, 2.9, 0.16), (TAB[1] - 0.16, 2.9, 0.16))])
-                 for e in (0.06,) for h in (1.05 - 2 * e,)]).minkowski_sum(puck(0.06))
-    return flow(union([body, tab, *knuckles(), *bar_blocks(BOX_S)]), 0.0) + bar(-joint_angle(BOX_S))
-
-
-def lips(s0: float, s1: float) -> list:
-    """The rails between two pairs of claws, up to the stone."""
-    one = lip((s1 - s0) / 2 - PAD_S + 0.2).translate([(s0 + s1) / 2, 0, 0])
-    return [one, one.mirror([0, 1, 0])]
+                 for e in (0.06,) for h in (1.05 - 2 * e,)]).minkowski_sum(puck(0.06)) - button_recess(SLIT)
+    return one_body(flow(union([body, tab, *knuckles(), *bar_blocks(BOX_S)]) - nib(NEAR), 0.0) - pin_bores(), 'clasp box') + bar(-joint_angle(BOX_S))
 
 
 def flared(solid: m3d.Manifold) -> m3d.Manifold:
@@ -476,7 +469,7 @@ def ribbon(path) -> m3d.CrossSection:
 
 
 SPRING_END, ARM = -8.2, 1.0              # the bend runs to the end of the window, as in the photo
-RISE = 0.31                              # near the bend the arm gives less, so it lies lower there to pass under the tab
+RISE = 0.38                              # near the bend the arm gives less, so it lies lower there to pass under the tab
 HIDDEN = 0.55                            # narrower under the safety, where nobody sees it: there the spring gives
 EYE_END, EYE_Y = -7.33, 0.64             # the strap of the last link reaches into the bend, here when the line is rolled up 14 degrees
 NECK = 0.65                              # what is left of the bend beside it
@@ -496,12 +489,14 @@ def spring_line(pressed: float = 0.0, whole: bool = False) -> list:
         s, y = c - a * math.cos(q) ** 0.72, mid + h * math.copysign(abs(math.sin(q)) ** 0.72, q)
         w = ARM + (full - ARM) * math.cos(q) ** 2
         turn.append((EYE_END + NECK / 2, y, NECK) if abs(y) < EYE_Y and not whole else (s, y, w))
-    wide = lambda s: float(np.interp(s, [-5.6, -4.75, -1.95, -1.3], [ARM, HIDDEN, HIDDEN, ARM]))
-    lower = [(s, low, wide(s)) for s in np.linspace(4.8, c, 60)][:-1]
+    def wide(s: float) -> float:
+        k = float(np.interp(s, [-5.9, -4.4, -2.4, -1.2], [1, 0, 0, 1]))
+        return HIDDEN + (ARM - HIDDEN) * k * k * (3 - 2 * k)
+    lower = [(s, low, wide(s)) for s in np.linspace(4.4, c, 60)][:-1]
     upper = [(s, y, wide(s)) for s, y in zip(np.linspace(c, -1.4, 40), np.linspace(bow, high, 40))][1:]
     drop = high - (LOW_ARM - ARM / 2)
     ease = [(s, high - drop * (3 * t * t - 2 * t ** 3), ARM) for t, s in zip(np.linspace(0, 1, 16), np.linspace(-1.4, 0.5, 16))][1:]
-    line = [*lower, *turn, *upper, *ease, (2.9, LOW_ARM - ARM / 2, ARM)]
+    line = [*lower, *turn, *upper, *ease, (ARM_END - ARM / 2, LOW_ARM - ARM / 2, ARM)]
     return bent(line, pressed) if pressed else line
 
 
@@ -542,7 +537,7 @@ def bent(line, travel: float) -> list:
 
 def tongue(pressed: float = 0.0) -> m3d.Manifold:
     """The U-shaped spring: rooted in the short half (lower arm), round, and back past the catch tab to the button."""
-    e, line = 0.07, spring_line(pressed, whole=True)
+    e, line = 0.16, spring_line(pressed, whole=True)
     down = LOW_ARM - ARM / 2 - line[-1][1]                 # how far the end has gone down
     sinks = max(line, key=lambda p: -p[0])[1] - max(spring_line(whole=True), key=lambda p: -p[0])[1]
     link_end = m3d.CrossSection.square([3, 2 * EYE_Y - 0.4]).translate([EYE_END - 3.2, 0.2 - EYE_Y + sinks]).offset(
@@ -553,36 +548,36 @@ def tongue(pressed: float = 0.0) -> m3d.Manifold:
     flat = (flat + shoulder).offset(-0.1, m3d.JoinType.Round, 2.0, 72).offset(0.2, m3d.JoinType.Round, 2.0, 72).offset(
         -0.1 - e, m3d.JoinType.Round, 2.0, 72).simplify(5e-4)
     whole = flat.extrude(BLADE - 2 * e).translate([0, 0, SPRING + e])
-    neck = m3d.Manifold.cube([0.72 - 2 * e, BOX_Y + 0.9 - LOW_ARM + 0.7, THICK - 2 * e]).translate(
+    neck = m3d.Manifold.cube([0.65 - 2 * e, BOX_Y + 0.05 - LOW_ARM + 0.7, THICK - 2 * e]).translate(
         [KEY_BAR[0] + e, LOW_ARM - 0.7 - down, SPRING + e])
     key = [m3d.Manifold.cube([b[1] - b[0] - 2 * e, b[3] - b[2] - 2 * e, b[5] - b[4] - 2 * e]).translate(
-        [b[0] + e, b[2] + e - down, b[4] + e]) for b in (KEY_BAR, KEY_HEAD, *KEY_PADS)]
+        [b[0] + e, b[2] + e - down, b[4] + e]) for b in (KEY_BAR, KEY_HEAD)]
     blade = whole.minkowski_sum(puck(e)) + union([neck, *key]).minkowski_sum(ball(e))
     return union([blade, button().translate([0, -down, 0])])
 
 
-BUTTON_S = (SEAM[0] + SEAM[1]) / 2
+BUTTON_S, BUTTON_R = (SEAM[0] + SEAM[1]) / 2, SPRING + THICK / 2 + 0.15
 
 
 def button() -> m3d.Manifold:
     """The thumb piece over the seam: a ribbed shell on a bowed foot, and the stem that fills its slot in the box."""
-    z, y = SPRING + THICK / 2, BOX_Y + BUTTON_UP
+    z, y = BUTTON_R, BOX_Y + BUTTON_UP
     knob = m3d.Manifold.sphere(1.0, 72)
-    up = lambda s: 0.10 + 0.16 * s * s
-    fan = ((0.0, 0.32, 1.26, 1.0, 0), (0.50, 0.42, 1.66, 0.88, 7), (1.02, 0.38, 1.26, 0.94, 18), (1.46, 0.50, 1.30, 0.82, 32))
-    rows = [(i * s, w, h, deep, -i * lean, up(s)) for s, w, h, deep, lean in fan for i in ((1, -1) if s else (1,))]
+    up = lambda s: 0.10 + 0.22 * s * s
+    fan = ((0.0, 0.36, 1.36, 0.88, 0), (0.70, 0.50, 1.72, 0.86, 8), (1.46, 0.58, 1.02, 0.78, 26))      # five bold lobes, as in the photo
+    rows = [(i * s, w, h, deep, -i * lean, up(s) + 0.006 * lean) for s, w, h, deep, lean in fan for i in ((1, -1) if s else (1,))]
 
     def lobe(row, k: float) -> m3d.Manifold:
         s, w, h, deep, lean, rise = row
         return knob.scale([w * k, h / 2 * k, deep * k]).translate([0, h / 2, 0]).rotate([0, 0, lean]).translate([s, rise, 0])
     rows.sort()
-    shell = [m3d.Manifold.batch_hull([lobe(p, 0.86), lobe(q, 0.86)]) for p, q in zip(rows, rows[1:])]     # the ribs stand on one shell
-    arc = [knob.scale([0.3, 0.25, 0.93 - 0.05 * s * s]).translate([s, up(s) + 0.27, 0]) for s in np.linspace(-1.75, 1.75, 29)]
+    shell = [m3d.Manifold.batch_hull([lobe(p, 0.70), lobe(q, 0.70)]) for p, q in zip(rows, rows[1:])]     # the ribs stand on one shell
+    arc = [knob.scale([0.3, 0.25, 0.85 - 0.05 * s * s]).translate([s, up(s) + 0.27, 0]) for s in np.linspace(-1.75, 1.75, 29)]
     foot = [m3d.Manifold.batch_hull([p, q]) for p, q in zip(arc, arc[1:])]
     e = 0.1
-    low = travel_of_button() - SUNK + 0.07 - BUTTON_UP         # just over the floor of the slot when pressed
+    low = travel_of_button() - SUNK + 0.17 - BUTTON_UP         # over the floor of its recess when pressed
     stem = m3d.CrossSection.square([2 * STEM[0] - 0.8, 2 * STEM[1] - 0.8], True).offset(0.4 - e, m3d.JoinType.Round, 2.0, 72).extrude(
-        0.45 - low - 2 * e).minkowski_sum(ball(e)).rotate([-90, 0, 0]).translate([0, low + e, 0])
+        0.40 - low - 2 * e).minkowski_sum(ball(e)).rotate([-90, 0, 0]).translate([0, low + e, 0])
     return union([*foot, *shell, *[lobe(p, 1.0) for p in rows], stem]).translate([BUTTON_S, y, z])
 
 
@@ -591,40 +586,87 @@ def travel_of_button() -> float:
     return spring_line()[-1][1] - spring_line(PRESS)[-1][1]
 
 
-def button_recess() -> m3d.Manifold:
-    half, wide = STEM[0] + SLIT, STEM[1] + SLIT
-    return window((BUTTON_S - half, BUTTON_S + half), (BOX_Y - SUNK, BOX_Y + 3), (SPRING + THICK / 2 - wide, SPRING + THICK / 2 + wide),
-                  'y', 0.4 + SLIT, ((BOX_Y, 1),))
+def button_recess(free: float) -> m3d.Manifold:
+    half, wide = STEM[0] + free + 0.12, STEM[1] + free                   # the pressed arm also draws the stem 0.1 mm along
+    return window((BUTTON_S - half, BUTTON_S + half), (BOX_Y - SUNK, BOX_Y + 3), (BUTTON_R - wide, BUTTON_R + wide),
+                  'y', 0.4 + free, ((BOX_Y, 1),))
+
+
+def pocket_shell(c: float) -> m3d.Manifold:
+    """The pocket's floor: a thin hipped shell that follows the stone's point, flat where the point stands nearest."""
+    slope = heads.CUTS['princess'][3] * STONE / (STONE / 2)              # the pavilion's rise per mm from the middle
+    lean = math.hypot(1, slope)
+    e, free, near = 0.30, 0.30, 0.14                                     # the shell's edges; from it to the stone's sides, and its point
+
+    def hip(tip: float, flat: float) -> m3d.Manifold:
+        """What lies above four planes through `tip` and above `flat`."""
+        rows = [(max(flat, tip), (max(flat, tip) - tip) / slope), (LEDGE + 0.4, (LEDGE + 0.4 - tip) / slope)]
+        return m3d.Manifold.hull_points([(c + i * w, j * w, z) for z, w in rows for i in (-1, 1) for j in (-1, 1)])
+    out = hip(CULET - (free + SHELL) * lean + e * lean, BACK + POCKET + e).minkowski_sum(ball(e))
+    keep = m3d.Manifold.cube([SHORT_WIN[1] - SHORT_WIN[0] + 0.3, 2 * BOX_WIN_Y + 0.4, 9]).translate([SHORT_WIN[0] - 0.15, -BOX_WIN_Y - 0.2, BACK])
+    return (out ^ keep) - hip(CULET - free * lean, CULET - near)
 
 
 def clasp_short(light: bool = False) -> m3d.Manifold:
-    """The short half: one stone over a closed pocket, as deep as the stone's point allows; the tongue's root."""
+    """The short half: one stone over a deep pocket whose floor follows the stone; the tongue's root."""
     s0, s1 = SEAM[1], BOX_S
     c = GEMS[2]
-    floor = BACK + POCKET
-    top = floor + FLOOR
-    cuts = [window(SHORT_WIN, (-BOX_WIN_Y, BOX_WIN_Y), (BACK - 2, floor), 'r', 0.25, ((BACK, -1),)),
-            window((SHORT_WIN[0] + 0.05, SHORT_WIN[1]), (-BOX_WIN_Y, BOX_WIN_Y), (top, 28.8 * K), 'r', 0.2),
-            *stone_rooms((c,)),
-            button_recess(),
-            window((s0 - 1, SHORT_WIN[0] + 0.2), (KEY_BAR[2] - PRESS - 0.35, KEY_BAR[3] + 0.3),
-                   (KEY_BAR[4] - 0.3, 28.4 * K + 0.12), 's', 0.1, ((s0, -1),)),
-            window((c - 1.25, c + 1.25), (-9, 0), (top + 0.25, 28.6 * K), 'y', 0.25, ((-BOX_Y, -1),))]      # investment's way, hidden below
+    hollow = window(SHORT_WIN, (-BOX_WIN_Y, BOX_WIN_Y), (BACK - 2, LEDGE), 'r', 0.3, ((BACK, -1),))
+    cuts = [bore(c, BORE, BORE), button_recess(APART),
+            window((s0 - 1, SHORT_WIN[0] + 0.2), (KEY_BAR[2] - travel_of_button() - 0.3, KEY_BAR[3] + APART),
+                   (KEY_BAR[4] - APART, KEY_BAR[5] + APART), 's', 0.1, ((s0, -1),)),
+            m3d.Manifold.cube([0.8, KEY_HEAD[3] - KEY_HEAD[2] + 2 * APART + travel_of_button(), KEY_BAR[5] - KEY_BAR[4] + 2 * APART]).translate(
+                [WALL_IN, KEY_HEAD[2] - APART - travel_of_button(), KEY_BAR[4] - APART])]                       # the key's room behind the wall
     body = soften(block((s0, s1), (-BOX_Y, BOX_Y), (BACK, FRONT)) - union(notches((s0, s1), PAD_IN)))
-    body = flared(union([body, *lips(s0, s1)]) - union(cuts))
-    root = softbox((s0 + 0.2, 5.4), (-2.16, -0.94), (floor + 0.05, SPRING + BLADE))   # its end runs out in the pocket's floor
+    sill = m3d.Manifold.cube([BUTTON_S + STEM[0] + 0.7 - s0, 1.0, THICK + 0.9]).translate([s0, BOX_Y - SUNK - SILL, SPRING - 0.45])
+    body = flared(union([body - hollow, sill ^ body, pocket_shell(c)]) - union(cuts))
+    block_ = softbox((s0 + 0.2, 4.98), (-2.02, -1.02), (SPRING, SPRING + 1.3))                 # the end of the spring, in the pocket's corner
+    tab = softbox((SHORT_WIN[1] - 0.35, SHORT_WIN[1] + 0.4), (-EYE_HALF, EYE_HALF), (BACK, BACK + 0.62))     # the strap laps over the frame
     ahead = CLASP / R0 / 2 + (PITCH / 2 / R0 - joint_angle(half_link(JOINT)))      # the bar in the first link
     face = (ahead - BOX_S / R0) * JOINT
-    return flow(union([body, root, eye(ahead, face, (BOX_S - SHORT_WIN[1]) * JOINT / R0 - 0.05)]), 0.0)
+    return flow(union([body, block_, tab, eye(ahead, face, (BOX_S - SHORT_WIN[1]) * JOINT / R0 - 0.05)]), 0.0)
 
 
 # --- the folding safety ----------------------------------------------------------------------------------------------
 
+HINGE_S = (STRAP_S[0] + STRAP_S[1]) / 2
+
+
 def along(s0: float, s1: float, r: float, seg: int = 72) -> m3d.Manifold:
+    """A round body on the hinge, still flat: `straightened` and then bent, its middle line is straight."""
     return m3d.Manifold.cylinder(s1 - s0, r, r, seg).rotate([0, 90, 0]).translate([s0, *AXIS])
 
 
-def foot(ends, top: float, inner: float, reach: float = 0.40) -> m3d.Manifold:
+def straightened(solid: m3d.Manifold) -> m3d.Manifold:
+    """What lies on the hinge moves outwards as much as a straight line does that touches the wrist's circle at the
+    strap: the bend that follows leaves the hinge straight. What hugs the box stays."""
+    def lift(p):
+        q = np.array(p)
+        on = np.clip((p[:, 1] - BOX_Y + 0.35) / 0.5, 0, 1)
+        q[:, 2] += AXIS[1] * (1 / np.cos((p[:, 0] - HINGE_S) / R0) - 1) * on * on * (3 - 2 * on)
+        return q
+    return finer(solid, (0.4, 13.0, 13.0)).warp_batch(lift)
+
+
+def on_hinge(s0: float, s1: float, r: float) -> m3d.Manifold:
+    """A true straight cylinder on the bent piece's hinge, between the places s0 and s1."""
+    x0, x1 = (AXIS[1] * math.tan((s - HINGE_S) / R0) for s in (s0, s1))
+    return upright(m3d.Manifold.cylinder(x1 - x0, r, r, 96).rotate([0, 90, 0]).translate([x0, *AXIS]), HINGE_S / R0)
+
+
+def hinge_line() -> tuple:
+    """(a point of the hinge, its way), the clasp's middle at angle 0."""
+    a = HINGE_S / R0
+    return (AXIS[1] * math.sin(a), AXIS[0], AXIS[1] * math.cos(a)), (math.cos(a), 0.0, -math.sin(a))
+
+
+def pin_bores() -> m3d.Manifold:
+    head, blind = pin_span()
+    end = KNUCKLES[1][1] + 1
+    return on_hinge(blind - 0.05, end, PIN_HOLE / 2) + on_hinge(head, end, HEAD_ROOM)
+
+
+def foot(ends, top: float, inner: float, reach: float = 0.48) -> m3d.Manifold:
     """The hollow sweep by which a knuckle runs into the box, round the edge between its side and its back face.
     ends(d) -> (s0, s1) of the knuckle's foot, d wider; top: its upper end on the side; inner: its edge on the back."""
     rows = [(reach * (1 - math.sin(q)), reach * (1 - math.cos(q))) for q in np.linspace(0, np.pi / 2, 19)]     # wider by, high
@@ -648,7 +690,7 @@ def knuckles() -> list:
     """Two round barrels whose feet run softly into the side and the back of the box. The pin enters the one by the seam,
     where its sunk head closes the bore; the other bore is blind, so no end of a pin shows."""
     out = []
-    e = 0.12
+    e = 0.18
     for s0, s1 in KNUCKLES:
         barrel = along(s0 + e, s1 - e, KNUCKLE_R - e)
         root = m3d.Manifold.cube([s1 - s0 - 2 * e, 0.4, 2 * (KNUCKLE_R - e)]).translate([s0 + e, BOX_Y - 0.12, AXIS[1] + e - KNUCKLE_R])
@@ -656,8 +698,7 @@ def knuckles() -> list:
         first = s0 == KNUCKLES[0][0]                            # the foot spreads on the side away from the strap
         wide = lambda d: (s0 + 0.01 - d, s1 - 0.03) if first else (s0 + 0.03, s1 - 0.01 + d)
         out.append(foot(wide, AXIS[1] + KNUCKLE_R - 0.01, BOX_Y - 0.12 - e + 0.01))
-    head, blind = pin_span()
-    return [union(out) - along(blind - 0.05, KNUCKLES[1][1] + 1, PIN_HOLE / 2) - along(head, KNUCKLES[1][1] + 1, HEAD_ROOM)]
+    return [straightened(union(out))]
 
 
 def pin_span() -> tuple:
@@ -693,7 +734,7 @@ def safety() -> tuple:
     a lip for the thumb. Its peg stands inside the spring's bend, so a tongue whose spring has let go still cannot leave
     the box."""
     a, b = STRAP_S
-    r, e = KNUCKLE_R, 0.12                                 # its joints with the knuckles stay a line, as in the photo
+    r, e = KNUCKLE_R, 0.18                                 # soft edges, as in the photo
     plate = (BACK - NEAR - PLATE, BACK - NEAR)
     low = -BOX_Y - NEAR - PLATE
     barrel = along(a + e, b - e, r - e)
@@ -701,7 +742,7 @@ def safety() -> tuple:
         (AXIS[0], AXIS[1] - r + e), (AXIS[0] + 0.45, AXIS[1] - r + e), (AXIS[0] - 1.4, plate[0] + e), (AXIS[0] - 1.4, plate[1] - e),
         (AXIS[0] - 0.4, plate[1] - e))])
     lip = m3d.Manifold.hull_points([(s, y, z) for s in (a + e, b - e) for y, z in (
-        (low + 0.6, plate[0] + e), (low + 0.6, plate[1] - e), (low - 1.0, plate[0] + 0.32), (low - 1.0, plate[1] - e + 0.05))])
+        (low + 0.6, plate[0] + e), (low + 0.6, plate[1] - e), (low - 1.0, plate[0] + e), (low - 1.0, plate[1] - e))])
     top, slim = AXIS[1] + NIB_UP + NIB_R + 0.20, (b - a - HOOK_END) / 2
     hook = m3d.Manifold.batch_hull([block((a + d, b - d), (low, low + PLATE), z, e) for d, z in (
         (0.0, (plate[0], plate[1])), (slim, (top - 2 * e - 0.05, top)))])
@@ -709,8 +750,8 @@ def safety() -> tuple:
     strap = union([soften(flat, e), softbox((a + 0.3, a + 1.2), (-0.62, 0.35), (plate[0] + 0.2, SPRING + 0.8)),
                    nib() ^ m3d.Manifold.cube([9, 3, 9]).translate([a - 3, -BOX_Y - NEAR - 0.3, BACK - 1])])
     head, blind = pin_span()
-    pin = union([along(blind, head + 0.02, PIN_D / 2), along(head, KNUCKLES[1][1] - 0.03, HEAD_ROOM - 0.015)])
-    return strap - along(a - 1, b + 1, PIN_HOLE / 2), pin
+    pin = on_hinge(blind, head + 0.02, PIN_D / 2) + on_hinge(head, KNUCKLES[1][1] - 0.03, HEAD_ROOM - 0.015)
+    return flow(straightened(strap), 0.0) - on_hinge(a - 1, b + 1, PIN_HOLE / 2), pin
 
 
 # --- the piece -------------------------------------------------------------------------------------------------------
@@ -743,21 +784,25 @@ def turned(solid: m3d.Manifold, angle: float) -> m3d.Manifold:
     return solid.rotate([0, math.degrees(angle), 0])
 
 
-CLAW_UP, CLAW_EDGE = 1.14, 0.12          # a claw as cast: over the girdle (as drawn, the 0.41 it reaches in, 0.2 to file), its rounding
+CLAW_UP, CLAW_EDGE = 0.90, 0.15          # a claw as cast: over the girdle (0.6 as drawn, 0.2 to file, 0.1 to spare), its rounding
+CLAW_FOOT = 0.55                         # and how far down it is one with the corner under it
 
 
 def opened(solid: m3d.Manifold, stones: list) -> m3d.Manifold:
-    """The part as cast, for a setter: each claw goes straight up beside its stone instead of over its corner. What
-    bench.claws makes of any piece, with a quarter of its triangles: 28 links of it would not go through the sign-off."""
+    """The part as cast, for a setter: each claw stands straight up as thick as it is on the finished piece, so it starts
+    over the stone's corner and the setter cuts the bearing into it. Cast beside the stone it was only 0.4 mm thick."""
     for s in stones:
         turn = math.degrees(math.atan2(s.direction[0], s.direction[2]))
         flat = solid.rotate([0, -turn, 0]).translate([0, 0, -GIRDLE])
-        round_ = m3d.CrossSection.square([2 * (WIDEST + 0.3), 9], True)
-        beside = (flat.slice(0.01) ^ round_) - m3d.CrossSection.square([9, STONE + 0.04], True)     # beside the stone, not round its end
-        corners = m3d.CrossSection.square([6.5, 7.2], True) - m3d.CrossSection.square([9, 2 * PAD_IN], True)
-        core = (beside ^ corners).offset(-CLAW_EDGE - 0.005, m3d.JoinType.Miter, 2.0)
-        up = union([c.hull().simplify(0.01).extrude(CLAW_UP - CLAW_EDGE + 0.3).translate([0, 0, -0.3]) for c in core.decompose() if c.area() > 0.05]).minkowski_sum(ball(CLAW_EDGE))
-        up = up.trim_by_plane((0, 0, 1), -0.10)                            # its foot stands in the ledge, 0.06 under the girdle
+        pads = [flat.slice(z) ^ m3d.CrossSection.square([2 * (WIDEST + 0.3), 9], True) for z in (0.30, 0.50)]
+        claws = []
+        for i in (-1, 1):
+            for j in (-1, 1):
+                quarter = m3d.CrossSection.square([4, 5], True).translate([i * 3.65, j * (PAD_IN + 2.45)])
+                section = m3d.CrossSection.batch_hull([(p ^ quarter) for p in pads]).offset(-CLAW_EDGE, m3d.JoinType.Miter, 2.0)
+                claws.append(section.simplify(0.01).extrude(CLAW_UP + 0.2 - 2 * CLAW_EDGE).translate([0, 0, CLAW_EDGE - 0.2]))
+                claws.append((section ^ section.translate([-0.06 * i, -0.06 * j])).simplify(0.01).extrude(CLAW_FOOT).translate([0, 0, CLAW_EDGE - CLAW_FOOT]))
+        up = union(claws).minkowski_sum(ball(CLAW_EDGE))
         beyond = m3d.CrossSection.square([6.06, STONE + 0.04], True)       # nothing thin stays beside the stone
         flat = (flat - beyond.extrude(3.0)) + up
         solid = flat.translate([0, 0, GIRDLE]).rotate([0, turn, 0])
@@ -774,7 +819,7 @@ def clasp_halves(light: bool = False) -> tuple:
     strap, pin = safety()
     return (seated(clasp_box(light), gems[:2], 'clasp box'),
             seated(clasp_short(light) + flow(tongue(), 0.0, 0.6), gems[2:], 'clasp tongue'),
-            seated(flow(strap, 0.0), [], 'safety'), flow(pin, 0.0))
+            seated(strap, [], 'safety'), pin)
 
 
 def joints() -> list:
@@ -862,11 +907,11 @@ def clasp_tongue_part() -> m3d.Manifold:
 
 
 def safety_part() -> m3d.Manifold:
-    return turned(seated(flow(safety()[0], 0.0), [], 'safety'), clasp_angle())
+    return turned(seated(safety()[0], [], 'safety'), clasp_angle())
 
 
 def pin_part() -> m3d.Manifold:
-    return turned(flow(safety()[1], 0.0), clasp_angle())
+    return turned(safety()[1], clasp_angle())
 
 
 def stones_part() -> list:

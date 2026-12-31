@@ -82,22 +82,62 @@ def test_the_clasp_holds_shut_opens_when_pressed_and_the_safety_swings_free():
     aside = lambda y, z: max((fixed ^ short.translate([0, y, z]).rotate([0, np.degrees(s / m.JOINT), 0])).volume() for s in (0.0, 0.3, 0.6, 0.9))
     loose = [(y, z) for y in (-0.4, -0.3, -0.2, 0.2, 0.3) for z in (-0.2, 0.0, 0.2) if aside(y, z) < 0.01]
     assert not loose, f'pushed aside by {loose} mm the tongue slips past the tab'
-    freed = m.seated(m.clasp_short() + m.flow(m.tongue(m.PRESS + 0.03), 0.0), [m.stone_at(m.GEMS[2], 0.0)], 'pressed')
+    pressed = m.flow(m.tongue(m.PRESS + 0.03), 0.0)
+    freed = m.seated(m.clasp_short() + pressed, [m.stone_at(m.GEMS[2], 0.0)], 'pressed')
     way = {round(s, 2): round(out(freed, s), 4) for s in np.arange(0, 11.5, 0.25)}
     assert max(way.values()) < 1e-3, f'pressed, it strikes on the way out: {way}'
-    down = m.flow(m.button().translate([0, -m.travel_of_button() * (m.PRESS + 0.03) / m.PRESS, 0]), 0.0)
-    struck = (down ^ m.clasp_short()).volume() + (down ^ box).volume()
-    assert struck < 1e-3, f'the button strikes the floor of its slot before it frees the tongue: {struck:.4f} mm3'
-    assert m.spring_strain() <= 0.0025, f'{100 * m.spring_strain():.3f} % strain'
+    arm = lambda t: free_arm(m, m.flow(m.tongue(t), 0.0))
+    struck = {t: round((arm(t) ^ m.clasp_short()).volume() + (arm(t) ^ box).volume(), 4) for t in np.linspace(0, m.PRESS * (1 + 0.15 / m.travel_of_button()), 6)}      # and 0.15 mm further
+    assert max(struck.values()) < 1e-3, f'the pressed arm strikes metal before it frees the tongue: {struck}'
+    assert m.spring_strain() <= SPRING_LIMIT, f'{100 * m.spring_strain():.3f} % strain'
     shut = strap ^ short.rotate([0, np.degrees(2.5 / m.JOINT), 0])
     assert shut.volume() > 0.05, 'the peg does not stop a tongue whose spring has let go'
     swing = {d: (hinged(m, strap, d) ^ (box + short)).volume() for d in range(15, 121, 5)}
     assert max(swing.values()) < 1e-3, f'the safety strikes as it opens: {swing}'
 
 
+def free_arm(m, solid):
+    """The part of the spring that moves: all of it above its lower arm, the bend and its root left out."""
+    return solid.trim_by_plane((0, 1, 0), 0.0) ^ m.m3d.Manifold.cube([30, 20, 60], True).translate([-4.6 + 15, 0, 20])
+
+
+SPRING_LIMIT = 0.0042                                       # 18k rose, cast and then age hardened
+
+
+def test_the_spring_is_free_of_the_wall_except_at_its_root():
+    """The short half as cast, both weights: from the arm's end the metal goes only round the bend. A cut through the
+    bend must leave two bodies; the arm and the wall were one solid once, and the clasp could not open."""
+    m = module()
+    for light in (False, True):
+        short = m.clasp_halves(light)[1]
+        a = -6.5 / m.R0                                     # through both arms, before the bend
+        knife = m.m3d.Manifold.cube([0.1, 1.9, 9], True).translate([0, 1.05, m.SPRING + 1]).rotate([0, np.degrees(a), 0])
+        bodies = [b for b in (short - knife).decompose() if b.volume() > 0.01]
+        assert len(bodies) == 2, f'{len(bodies)} bodies: the free arm is one with the wall'
+        gap = min(
+            free_arm(m, b).min_gap(o, 1.0) for b, o in (sorted(bodies, key=lambda b: b.volume()),))
+        print(f'  {"light" if light else "standard"}: {gap:.3f} mm between the free arm and the short half')
+        assert gap >= 0.2, 'under 0.2 mm the slit fills with metal'
+
+
+def test_a_straight_pin_goes_into_the_hinge():
+    m = module()
+    box, _, strap, pin = m.clasp_halves()
+    at, way = m.hinge_line()
+    lo, hi = m.pin_span()
+    wire = m.m3d.Manifold.cylinder(30, m.PIN_D / 2, m.PIN_D / 2, 96).rotate([0, 90, 0])      # stock wire, straight, from outside
+    turn = lambda solid: solid.rotate([0, np.degrees(m.HINGE_S / m.R0), 0]).translate(list(at))
+    x0 = m.AXIS[1] * np.tan((hi - m.HINGE_S) / m.R0)
+    for out in np.arange(0, 7, 0.25):
+        assert (turn(wire.translate([x0 + out, 0, 0])) ^ (box + strap)).volume() < 1e-6, f'the wire strikes {out} mm before it is in'
+    room = turn(wire.translate([x0, 0, 0])).min_gap(box + strap, 1.0)
+    print(f'  a straight {m.PIN_D} mm wire goes in, {room:.3f} mm free all round')
+    assert room > 0.01 and (pin ^ (box + strap)).volume() < 1e-6
+
+
 def hinged(m, strap, deg: float):
     from joints.base import rotation_about
-    return strap.transform(rotation_about((0, m.AXIS[0], m.AXIS[1]), (1, 0, 0), deg))
+    return strap.transform(rotation_about(*m.hinge_line(), deg))
 
 
 def test_the_safety_snaps_shut_and_its_strap_stays_elastic():
@@ -123,7 +163,10 @@ def test_the_safety_snaps_shut_and_its_strap_stays_elastic():
     print(f'  the nib bites {high:.3f} mm as cast; filed to {m.BITE} mm the hook gives way at {100 * strain:.3f} % strain and {force:.1f} N; '
           f'the thumb travel of the spring {100 * m.spring_strain():.3f} %')
     assert low >= m.BITE + 0.1 - 0.01, 'polishing takes 0.1 mm: the bite left is too small'
-    assert strain <= 0.0025
+    assert strain <= SPRING_LIMIT
+    as_cast = strain * high / m.BITE * m.PLATE / m.PLATE_DONE
+    print(f'  unpolished it gives way at {100 * as_cast:.3f} %')
+    assert as_cast <= SPRING_LIMIT, 'as cast, before it is polished, the hook takes a set'
     worn = lambda d: (hinged(m, hook, d).translate([0, -(m.SNAP - m.BITE) - (m.PIN_HOLE - m.PIN_D), 0]) ^ box).volume()
     assert max(worn(d) for d in way) > 1e-3, 'filed to fit and with the play of its pin, the catch lets go by itself'
 
@@ -145,21 +188,24 @@ def test_the_line_bends_to_the_wrist_and_rolls_up_further():
     assert bent(-np.degrees(m.STEP), m.RUN - 0.005) < 1e-3, 'the line cannot lie flat'
 
 
-def test_the_upright_claws_stand_on_the_metal():
-    """As cast: no slit under a claw's foot (it was 0.02 mm high), and nothing in the way of the stone."""
+def test_the_claws_as_cast_leave_enough_behind_the_bearing():
+    """The setter cuts the stone's corner into the claw: half of it at most (PR-002). No slit under a claw's foot."""
     m = module()
     box, short = m.clasp_halves()[:2]
     gems = [m.stone_at(s, 0.0) for s in m.GEMS]
-    way = m.m3d.CrossSection.square([m.STONE, m.STONE], True).extrude(3.0)
+    gem = m.m3d.CrossSection.square([m.STONE + 0.04] * 2, True)
     for name, solid, stones in (('link', m.one_link(), [m.stone_at(0.0, 0.0)]), ('clasp box', box, gems[:2]), ('short half', short, gems[2:])):
         cast = m.opened(solid, stones)
         for stone in stones:
             turn = np.degrees(np.arctan2(stone.direction[0], stone.direction[2]))
             at = cast.rotate([0, -turn, 0]).translate([0, 0, -m.GIRDLE])
-            both = at.slice(0.30) ^ at.slice(-0.12) ^ m.m3d.CrossSection.square([6.5, 7.2], True)
-            slit = max((both - at.slice(z)).area() for z in (-0.09, -0.05, -0.02, 0.01, 0.05))
-            assert slit < 0.005, f'{name}: {slit:.2f} mm2 of slit under the claws'
-            assert (at ^ way).volume() < 1e-3, f'{name}: the stone cannot go down between the claws'
+            pads = [c for c in at.slice(0.45).decompose() if c.area() > 0.3 and max(abs(c.bounds()[0]), abs(c.bounds()[2])) < 3.3]
+            assert len(pads) == 4, f'{name}: {len(pads)} claws'
+            whole = min(c.bounds()[3] - c.bounds()[1] for c in pads)
+            left = min((c - gem).bounds()[3] - m.STONE / 2 - 0.02 if c.bounds()[3] > 0 else -(c - gem).bounds()[1] - m.STONE / 2 - 0.02 for c in pads)
+            slit = max((at.slice(0.30) ^ m.m3d.CrossSection.square([6.5, 7.2], True) ^ at.slice(-0.40) - at.slice(z)).area() for z in (-0.3, -0.2, -0.1, 0.0, 0.1, 0.2))
+            print(f'  {name}: claws {whole:.2f} mm thick as cast, {left:.2f} mm behind the bearing, slit {slit:.4f}')
+            assert whole >= 0.8 and left >= 0.40 and left >= 0.49 * whole
 
 
 def test_the_links_of_one_casting_stay_apart():
