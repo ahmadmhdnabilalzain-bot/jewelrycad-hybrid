@@ -1141,28 +1141,65 @@ BEAD_GAP_MAX = 2.0  # × the pavé stones round it: wider is a seat of its own (
 BEAD_REACH = 0.3  # mm past a stone's width: the bead between a stone's girdle and the gap's tips
 
 
+SAME_SEAT = 0.25  # × the stone: two recorded cuts this close, facing the same way, are one seat cut twice
+
+
+def recorded_seats(mesh: trimesh.Trimesh) -> list[Seat]:
+    """The seats the piece's own record names (metadata['seats'], seats.read_seats): none on a mesh that carries none."""
+    import seats as S
+    out: list[Seat] = []
+    for spec, pose in mesh.metadata.get("seats") or ():
+        _, _, long, wide, _ = spec
+        pose = np.asarray(pose, float)
+        normal = pose[:, 2] / np.linalg.norm(pose[:, 2])
+        at = pose[:, :3] @ (0, 0, S.seat_level(spec)) + pose[:, 3]
+        if any(np.linalg.norm(at - o.position) < SAME_SEAT * wide and float(normal @ o.normal) > 0.95 for o in out):
+            continue
+        oval = long > 1.08 * wide
+        out.append(Seat("cut", at, normal, wide, long if oval else None, pose[:, 0] if oval else None, 1.0,
+                        {"field": "record"}))
+    return out
+
+
+def match_recorded(stones: list[Stone], seats: list[Seat]) -> tuple[list[int], list[int]]:
+    """(covered, empty) of seats the record names. None of match()'s excuses: those are for pits a search may have
+    misread. A recorded seat is filled by a stone on its own axis, or it is empty, whatever its size."""
+    P = np.array([s.position for s in stones], float).reshape(-1, 3)
+    covered, empty = [], []
+    for i, s in enumerate(seats):
+        q = P - s.position
+        along = q @ s.normal
+        beside = np.linalg.norm(q - np.outer(along, s.normal), axis=1)
+        filled = (beside <= MATCH_TOL * s.d) & (np.abs(along) <= SET_DEPTH * s.d)
+        (covered if filled.any() else empty).append(i)
+    return covered, empty
+
+
 FILL_REACH_MM = 0.3  # ENGINEERING: a detected seat this close to a fill's skin, or inside it, is that fill's cell
 
 
 def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str = "diamond",
          detect: bool = True, seats: list[Seat] | None = None, invent: bool = True, fills=()) -> tuple[list[Stone], dict]:
-    """The stones to render: the given placements, or (none given) one detected stone per seat. The report counts
+    """The stones to render: the given placements, or (none given) one detected stone per seat. A piece that carries its
+    own seat record (metadata['seats']) has those seats and no others: an opening found by shape is none. The report counts
     seats found vs stones placed; `empty_seats` > 0 means a seat would render as a bare pit (not catalogue).
     invent=False (a job's own render, #285): never a stone the job did not seat; a detected seat without a
     placement stays empty and fails the render gate (W2: raw Tripo metal got red stones in its pits). fills: the solids
     laid into the metal after casting (enamel, onyx): a cell that holds one is no seat, however like one it looks."""
     stones = list(stones or [])
+    named = recorded_seats(mesh) if seats is None and detect else []
     if seats is None:
-        seats = detect_seats(mesh) if detect else []
+        seats = (named or detect_seats(mesh)) if detect else []
     if len(fills):
         seats = [s for s in seats if not any(trimesh.proximity.signed_distance(f, [s.position])[0] > -FILL_REACH_MM
                                              for f in fills)]
     source = "placements" if stones else "detected" if invent else "none"
     if not stones and invent:
         stones = [s.stone(material) for s in seats]
-    covered, empty = match(stones, seats) if stones else ([], list(range(len(seats))))
+    matching = match_recorded if named else match
+    covered, empty = matching(stones, seats) if stones else ([], list(range(len(seats))))
     openings = []
-    if source == "placements":
+    if source == "placements" and not named:
         # the design's stones are all known (a rebuilt piece): a "seat" far larger than any of them is an opening
         # of the design (H3's butterfly wing loops read as 3.4-5.7 mm seats round its 1.0 mm stones), not a seat
         biggest = max(max(s.dims) for s in stones)

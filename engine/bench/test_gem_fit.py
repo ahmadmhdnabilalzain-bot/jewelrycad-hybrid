@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import manifold3d as m3d
 import numpy as np
+import trimesh
 
 import export
 import seats
@@ -263,6 +264,15 @@ def test_every_library_cutter_of_a_round_seat_is_recorded():
 def test_a_pickled_mesh_keeps_its_record():
     metal, stone = _pave(1.5)
     assert gem_fit.check(pickle.loads(pickle.dumps(seats.manifold_to_trimesh(metal))), [stone]) == ([], [])
+
+
+def test_a_mesh_made_anew_has_lost_its_record_and_the_open_line_says_so():
+    metal, stone = _pave(1.5)
+    kept = seats.manifold_to_trimesh(metal)
+    anew = trimesh.Trimesh(kept.vertices, kept.faces, process=False)
+    open_lines = gem_fit.check(anew, [stone])[1]
+    assert open_lines and all('no seat record' in line and "metadata['seats']" in line for line in open_lines), open_lines
+    assert not any('no seat record' in line for line in gem_fit.check(kept, [stone])[1])
 
 
 def _forged(metal, stone, shift):
