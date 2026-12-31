@@ -81,6 +81,26 @@ def test_a_form_it_would_ruin_is_refused():
         raise AssertionError("a sheet thickened to twice its metal was delivered")
 
 
+def test_a_body_that_lost_a_part_of_the_form_is_refused():
+    """FF-02 again, on this door: the blemish check only looks for surface the form does not have."""
+    from types import SimpleNamespace
+    ball = trimesh.creation.icosphere(5, 6.0)
+    arm = trimesh.creation.cylinder(2.0, 10.0, sections=96)
+    arm.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [0, 1, 0]))
+    arm.apply_translation((10.5, 0, 0))
+    form = trimesh.util.concatenate([ball, arm])
+    build = G.freeform.build
+    G.freeform.build = lambda *a, **k: SimpleNamespace(mesh=ball, placed=form, report={"exact": []})
+    try:
+        G.general(SimpleNamespace(mesh=form), SimpleNamespace(place=lambda v: v), kind="pendant")
+    except ValueError as e:
+        assert "missing" in str(e), e
+    else:
+        raise AssertionError("a body with an arm of the form gone was handed out")
+    finally:
+        G.freeform.build = build
+
+
 def _pendant() -> trimesh.Trimesh:
     """A loop with a drop of wire hanging to one side, rounded as a generated form is, face +Z, +Y up."""
     import manifold3d as m3d

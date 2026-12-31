@@ -6,10 +6,10 @@ Tip read: claude/audit-12-tools-docs 05982063. `fails without the fix`: the test
 | severity | fixed | partly | open | waits for the founder | waits for the switch | all |
 |---|---|---|---|---|---|---|
 | P0 | 10 | 1 | 0 | 0 | 0 | 11 |
-| P1 | 50 | 11 | 1 | 1 | 0 | 63 |
+| P1 | 49 | 12 | 1 | 1 | 0 | 63 |
 | P2 | 68 | 1 | 2 | 1 | 2 | 74 |
 | P3 | 12 | 1 | 4 | 0 | 0 | 17 |
-| all | 140 | 14 | 7 | 2 | 2 | 165 |
+| all | 139 | 15 | 7 | 2 | 2 | 165 |
 
 | id | severity | status | commit | test | fails without the fix | owner branch | note |
 |---|---|---|---|---|---|---|---|
@@ -48,7 +48,7 @@ Tip read: claude/audit-12-tools-docs 05982063. `fails without the fix`: the test
 | FF-07 | P1 | fixed | 2de2ee81 | bench/test_general.py::test_the_body_comes_out_posed_and_sized, ::test_a_pendant_gets_its_bail, ::test_a_closed_opening_is_named_and_a_kept_one_is_not | yes | claude/audit-06-cad-freeform |  |
 | JB-01 | P1 | fixed | 969e8e72 | test_handed_over::test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice | yes | claude/audit-09-job |  |
 | JB-02 | P1 | fixed | 8e44891c | test_handed_over::test_a_handed_over_folder_is_a_delivery_the_app_sells | yes | claude/audit-09-job |  |
-| JB-03 | P1 | fixed | 8124df01 | test_handed_over::test_the_order_goes_in_as_the_customer_left_it | yes | claude/audit-09-job |  |
+| JB-03 | P1 | partly | 8124df01 | test_handed_over::test_the_order_goes_in_as_the_customer_left_it | yes | claude/audit-09-job | Re-test: the app offers 21k and 22k in white and rose; the agent order has no such alloy, so such a job is never delivered. Refuse at intake or deliver yellow with a note: the founder decides. Owner: founder |
 | JB-04 | P1 | fixed | d026f5eb | test_jeweller: a change round starts from the accepted piece; test_handed_over: what moved is measured against the accepted STL | yes | claude/audit-09-job | no real model run yet |
 | JB-05 | P1 | fixed | f451df5e | test_handed_over.py, test_jeweller.py | yes | claude/night-findings | late pictures stop and keep the STL; no timed live run (needs a key) |
 | JB-06 | P1 | fixed | f1d06baf | test_handed_over::test_a_job_that_did_not_deliver_is_never_a_refusal_to_the_customer | yes | claude/audit-09-job |  |

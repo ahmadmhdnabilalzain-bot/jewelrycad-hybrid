@@ -30,3 +30,26 @@ partly: RJ-03
 | PS-02 | held | other outline radii: every stone not set is named |
 | PS-03 | held | tilts 10, 20, 30 degrees, told and not: the stated error covers the real one |
 | AG-04 | held | a brooch ordered on the command line and signed off with a pin back: no pin line fails |
+| AG-02 | held | eight real sign-offs with stones (two stones, two settings, both casting ways) through the factory page |
+| SF-01 | held | wrong dot, missing dot, swapped, changed, extra, lost word and a letter filled back in |
+| SF-03 | held | a band inside the hole, a line off the piece, spaces only |
+| SP-03 | held | six other domes and stone sizes: no girdle under the floor |
+| SP-04 | held | 90,036 random refits, none against the count |
+| SP-05 | held | every exported cut at five sizes, the stone clear of the metal |
+| TD-03 | held | no typed reason excuses one weight above 5 g |
+| JB-03 | PARTLY | every piece and size maps; 21k and 22k white or rose are offered by the app and refused by the agent's order (founder) |
+| JB-04 | BROKE, mended | the same folder reordered in white gave back the delivered yellow piece, silently |
+| JB-05 | held | the agent's own 90 s program stopped at a 6 s limit; a used-up job makes no model call |
+| JB-06 | held (statuses by code read) | every status the loop and the workshop write has its report |
+| WN-02 | held | a 42 mm part ordered as a 450 mm necklace, with the script claiming the length |
+| WN-03 | held (by code read and named test) | the reading names three clasp kinds only |
+| WN-05 | held (by code read and named test) | a locket form goes to the locket that opens |
+| WN-06 | held (by numbers) | neck 0.3 mm, finishing 0.2 |
+| AG-03 | held | JPGs on four backgrounds: cut once, agent and checker get the same file |
+| FF-03 | held (by code read) | the method page, its skill page and the brief map name bench.general |
+| FF-07 | BROKE, mended | bench.general graded one way: a body with an arm of the form gone was handed out |
+| BF-01 | held | stretched clicks and outline on three species: the delivered head stays within the outline limit or is refused |
+| BF-03 | held | a part 2 mm in, 1.5 mm out; 3 mm and more on a 3 mm ball is refused as a fold |
+| BF-04 | held | camera found with no clicks from five new angles, worst miss 0.05 mm |
+| TD-04 | held (by code read) | every piece folder is listed; no build.py is said in the total |
+| TD-06 | held (by code read) | the docstring says it scores the old pipeline |
