@@ -35,7 +35,7 @@ Not run: met238030, neck10010, panther, rehearsal_r2, rehearsal_r5 need their
 photo to build (not in the repository).
 
 ## Tests
-- `test_closures.py` 36 planted cases, exit 0.
+- `test_closures.py` 33 planted cases, exit 0.
 - Every test file that calls `sign_off`, and the hinge, bracelet and pieces tests near it: exit 0, but for two below.
   `test_bracelet_chain` run alone, exit 0.
 - **Red, caused by this check, green on the commit before it** (not edited, for the lead):
