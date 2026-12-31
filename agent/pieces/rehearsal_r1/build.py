@@ -725,7 +725,7 @@ def build(photo: Path, light: bool = False) -> Piece:
     poses = tuple(_about_pivot(TURN_DEG) if m is head else np.eye(4) for m in castings)
     order = Order('ring', karat='18k', colour='yellow', inner_diameter_mm=BORE_MM, bodies=2, swivel=True, design='rehearsal_r1')
     return Piece(metal=trimesh.util.concatenate(castings), stones=[], order=order, camera=_camera(), photo_stones=[], findings=pins(),
-                 plated=tuple(plated), poses=poses,
+                 plated=tuple(plated), poses=poses, castings=(('shank', body), ('bezel', head)),
                  remarks=('Two castings: shank and bezel. Join with two 1.2 mm 18k pins: through each knob into the bezel, '
                           'soldered in the knob only, filed flush. The bezel must turn freely.',
                           'The cuts of both engraved faces and the valleys of the wire keep a brown patina; the rest is bright.')
