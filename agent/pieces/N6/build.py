@@ -20,7 +20,7 @@ sys.path[:0] = [str(ROOT / 'engine')]
 
 import export
 import seats
-from bench import camera, checklist, claws, look, rods, solids, versions, wires
+from bench import camera, checklist, claws, facets, look, rods, solids, versions, wires
 from bench.piece import Piece, own_photo
 from bench.sizes import size
 from cad import heads, quality
@@ -35,13 +35,13 @@ CLAW = [(0.45, 3.25, 1.36), (0.0, 3.29, 1.40), (-0.6, 3.29, 1.44), (-1.3, 3.21, 
         (-3.6, 2.42, 1.38), (-3.98, 1.85, 1.22), (-4.12, 1.2, 1.08), (-4.12, 0.5, 1.05)]
 BALL_D = 1.36
 RAIL_W = size('rail width')
-FRONT_RAIL = (3.22, -0.54, -1.09)          # outer radius, front, back; flat faces, corners rounded
+FRONT_RAIL = (3.26, -0.47, -1.12)          # outer radius, front, back; flat faces, corners rounded
 BACK_RAIL = (2.62, -3.10, -3.75)
-BACK_RAIL_W = 0.82                         # it reaches further in: between the rails the photo is mid-grey where a 0.5 mm one let daylight through
-LIP = (3.12, -0.34, -1.0)                  # a step on the front rail that runs up under the stone: the photo's thin bright line
+BACK_RAIL_W = 1.35                         # between the rails the photo shows its grey inner wall and no light: 0.82 and 1.1 let a white spot through the stone
+LIP = (3.09, -0.32, -1.0)                  # a step on the front rail that runs up under the stone: the photo's thin bright line
 LIP_CORNER = 0.13
-CORNER, EASE = 0.21, 2.6                   # the corner's reach, and how it eases into the flat faces (2: a plain arc, which starts with a jump)
-SEAT_D, SEAT_AT, SEAT_HOLE = 2.05, -4.42, 0.72     # the button that holds the post, clear of the stone's tip
+CORNER, EASE = 0.245, 2.6                  # the corner's reach, and how it eases into the flat faces (2: a plain arc, which starts with a jump)
+SEAT_D, SEAT_AT, SEAT_HOLE = 2.05, -4.42, 0.5      # the button that holds the post, clear of the stone's tip
 SEAT_FLAT = 0.25                           # its back is filed flat this share of its radius behind the middle: a wall round the hole
 POST_D, POST_END = size('post'), -15.36
 THREAD, THREAD_DEEP = 0.206, 0.05          # pitch, on three stretches of the photo's left post 0.207, 0.206, 0.205; rounded, as rolled
@@ -50,14 +50,14 @@ FILLET, HUB_FILLET = 0.12, 0.32            # where rails meet claws, and where t
 HUB_EASE = 0.35                            # the button's back edge, which lies against the ear
 LIGHT_CLAW = size('light claw')            # the light one: a claw's thickness behind the front rail, its inner side taken off
 HOLLOW_HALF = 0.34                         # half as wide as this along the claw's middle: its flanks, which the photo sees, stay whole
-HOLLOW_FOOT, HOLLOW_BREAK = 0.25, 0.1      # that hollow's round at top and bottom, and its long edges, broken
+HOLLOW_FOOT, HOLLOW_BREAK = 0.25, 0.3      # that hollow's round at top and bottom, and its long edges, broken
 LIGHT_SEAT_D = 2.02
 FOCAL, LENS, PHOTO_PX = 4215.27, 101.727, 846
 STUDS = (                                  # as they lie before the lens: rotation vector, stone's middle in mm
     ((0.3394, -0.6218, -0.2265), (-5.9788, 0.2191, 0.0)),
     ((0.3585, 0.0600, 0.0111), (5.4640, -1.0431, 1.7139)))
 STEP = 0.03                                # mm, the grid the heads are meshed on
-TIDY = 0.0004                              # mm, facets this flat are joined
+TIDY = 0.00005                              # mm, facets this flat are joined
 PAIR_STEP = 11.0                           # between the two in the file
 
 
@@ -86,6 +86,17 @@ class Rails:
         return np.min(out, 0)
 
 
+class Form:
+    """A distance as facets.even asks for it."""
+
+    def __init__(self, distance, step: float):
+        self.distance, self.step = distance, step
+
+    def normal(self, p) -> np.ndarray:
+        n = np.stack([self.distance(p + 1e-3 * a) - self.distance(p - 1e-3 * a) for a in np.eye(3)], 1)
+        return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+
+
 def joined(parts: list, base: Rails, step: float, hollow: float | None = None) -> trimesh.Trimesh:
     """rods.solid with a fillet that widens towards the back, where the four claws run into the button. hollow: how thick the
     light one leaves its claws behind the front rail."""
@@ -95,9 +106,8 @@ def joined(parts: list, base: Rails, step: float, hollow: float | None = None) -
     hi = np.max([(c[:, :3] + c[:, 3:]).max(0) for c in lines] + [base.bounds[1]], 0) + pad
     axes = [np.arange(a, b + step, step) for a, b in zip(lo, hi)]
     trees = [cKDTree(c[:, :3]) for c in lines]
-    field = np.empty([len(a) for a in axes], np.float32)
-    for i in range(0, len(axes[0]), wires.SLAB):
-        p = np.stack(np.meshgrid(axes[0][i:i + wires.SLAB], *axes[1:], indexing='ij'), -1).reshape(-1, 3)
+
+    def distance(p):
         fillet = np.interp(p[:, 2], (-4.0, -3.6), (HUB_FILLET, FILLET))
         d = base.distance(p)
         n = rods._outward(base, p, d, step)
@@ -108,8 +118,15 @@ def joined(parts: list, base: Rails, step: float, hollow: float | None = None) -
             d[ok], n[ok] = rods._join(d[ok], n[ok], far[ok] - c[k[ok], 3], away, fillet[ok])
         if hollow:                                              # taken off the inverted metal, so that its edges come out broken
             d = -rods._join(-d, -n, *behind(p, hollow), 1.2 * HOLLOW_BREAK)[0]
-        field[i:i + wires.SLAB] = d.reshape(-1, *field.shape[1:])
-    return wires.surface(field, lo, step, [r.name for r in parts])
+        return d
+
+    field = np.empty([len(a) for a in axes], np.float32)
+    for i in range(0, len(axes[0]), wires.SLAB):
+        p = np.stack(np.meshgrid(axes[0][i:i + wires.SLAB], *axes[1:], indexing='ij'), -1).reshape(-1, 3)
+        field[i:i + wires.SLAB] = distance(p).reshape(-1, *field.shape[1:])
+    skin = wires.surface(field, lo, step, [r.name for r in parts])
+    # the grid's triangles lean to and fro, which polished gold shows as teeth: their points slid along the form
+    return facets.even(skin, Form(distance, step))
 
 
 def screw_post(start: float, end: float, head: float) -> trimesh.Trimesh:
@@ -122,8 +139,9 @@ def screw_post(start: float, end: float, head: float) -> trimesh.Trimesh:
     left = along[-1] - a
     deep = THREAD_DEEP * np.clip((a - abs(head - start)) / RUN_IN, 0, 1) * np.clip(left / THREAD, 0, 1)
     nose = 0.12 * (1 - np.sqrt(np.clip(1 - np.clip(1 - left / 0.12, 0, 1) ** 2, 0, 1)))
-    r = POST_D / 2 - deep * (0.5 + 0.5 * np.cos(2 * np.pi * a / THREAD - t)) - nose
-    v = np.stack([r * np.cos(t), r * np.sin(t), start + np.sign(end - start) * a], -1).reshape(-1, 3)
+    way = np.sign(end - start)               # a right-handed thread whichever way the post points: a bought back fits no other
+    r = POST_D / 2 - deep * (0.5 + 0.5 * np.cos(2 * np.pi * a / THREAD - way * t)) - nose
+    v = np.stack([r * np.cos(t), r * np.sin(t), start + way * a], -1).reshape(-1, 3)
     n, j = len(along), np.arange(around)
     q = (np.arange(n - 1)[:, None] * around + j).ravel()
     w = (np.arange(n - 1)[:, None] * around + (j + 1) % around).ravel()
@@ -218,8 +236,10 @@ def build(photo, light: bool = False) -> Piece:
                             stone_counts={'head.basket': (2, 0)})
     held = quality.stone_checks(seats.trimesh_to_manifold(drawn), stones)['rows']
     bare, free = (max(r[k] for r in held) for k in ('max_gap_deg', 'hold_gap_deg'))
-    remarks = (f'bought, not cast: 2 threaded ear posts {POST_D:g} mm, 18k white, {abs(POST_END - back(light)):.1f} mm showing, and 2 screw backs for them',
-               'solder each post all round in its button; burnish the creases where the rails meet the claws',
+    remarks = (f'bought, not cast: 2 threaded ear posts and their 2 screw backs, 18k white, as ONE matching set from one maker: post {POST_D:g} mm, '
+               f'{abs(POST_END - back(light)):.1f} mm showing, right-handed thread, drawn {THREAD:g} mm a turn; ear threads have no standard, so a back from another set may not fit',
+               'screw back: 5 mm across or wider, so that it cannot slip into the ear hole; try each back on its own post before soldering',
+               f'solder each post {SEAT_HOLE:g} mm deep in its button, full all round; then test every joint by turning and by pull; burnish the creases where the rails meet the claws',
                f'stone on its seat, measured on the model: the longest stretch round the stone without metal under it is {bare:.1f} degrees of the 360',
                f'claws, measured on the model as set: the widest open stretch between two claws is {free:.1f} degrees of the 360 (safe up to {quality.STONE["hold_gap_deg"]:g})')
     return Piece(metal, stones, order, cam, [ReadStones('centre', 'round', 2, STONE)], posts, poses=poses(),
