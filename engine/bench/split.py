@@ -3,12 +3,15 @@
     reasons = split.needed(piece)               # piece: bench.piece.Piece; cast=, shut= what a sign-off already measured
     split.verdict(piece, reasons)               # 'one casting' | 'must be split' | 'already in parts'
     plan = split.propose(piece, reasons)        # bodies it already has, or a cut at a line of the design, with peg and seat
-    split.write(plan, out)                      # 01_band.stl .. in casting position, assembled.stl
+    split.write(plan, piece.order, out)         # '<design> PART 1 OF 2 ..stl' in casting position, the joined one named so
     split.sheet(piece.order, plan)              # parts list with weights, joining plan
 
 A reason `forces` when one casting is wrong; route 'mould' reasons hold only for wax injected in a rubber mould (printed
 wax or resin is route 'both': it holds either way). checklist.sign_off refuses on the forcing reasons of route 'both' and
 notes the mould's. Which route the caster uses is not known, so both are answered.
+
+A piece that declares its castings (Piece.castings: (name, mesh as cast[, times cast])) is judged on THOSE files, in their
+pose; how it lies worn is the sign-off's matter (collision and play), not this module's.
 
 Limits, and where each comes from:
     0.3 mm between bodies of one casting file   knowledge/decisions moving_clearance (A), findings.MIN_CLEARANCE
@@ -22,6 +25,7 @@ from __future__ import annotations
 
 import itertools
 import math
+import re
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -56,6 +60,9 @@ SEAM_LEAST_MM = 0.8             # a cut through anything narrower leaves no face
 STEP_MM = 0.25                  # the planes tried
 MOULD_GRID = 240                # rays across the longest side
 SHADED_TOLD = 0.01
+VOLUME_OFF = 0.15               # a declared casting stands for a body of the model this near its volume: a bar, groove or
+                                # peg is added at the bench
+JOINED = 'JOINED - NOT FOR CASTING'
 
 ORDER_OF_WORK = (               # agent/skills/assembly.md "Order of work"
     'cast each part', 'clean the sprues and fit the parts dry', 'pre-polish every face the joint will hide',
@@ -80,6 +87,8 @@ class Plan:
     steps: tuple
     seams: tuple                # (name, name, mm2) of each soldered face
     unsolved: tuple             # what no cut here solves: the builder's to change
+    times: tuple = ()           # how often each part's file is cast, () = once each
+    whole: object = None        # the joined model where the parts do not lie in it (declared castings, as cast)
 
 
 # ------------------------------------------------------------------------------------------------- what the piece is
@@ -95,8 +104,37 @@ def _bodies(metal: trimesh.Trimesh) -> list[tuple[str, m3d.Manifold]]:
     return [(f'casting_{i:02d}', b) for i, b in enumerate(out, 1)]
 
 
+def _declared(piece) -> list[tuple[str, trimesh.Trimesh, int]]:
+    """Piece.castings as (name, mesh as cast, times cast)."""
+    return [(c[0], c[1], c[2] if len(c) > 2 else 1) for c in getattr(piece, 'castings', ())]
+
+
+def _shells(name: str, m: trimesh.Trimesh) -> list[tuple[str, m3d.Manifold]]:
+    """The bodies of one declared file as its mesh holds them: two that run into one another stay two."""
+    found = [c for c in m.split(only_watertight=False) if c.volume > SPECK_MM3]
+    return [(name if len(found) == 1 else f'{name}:{i}', seats.trimesh_to_manifold(c)) for i, c in enumerate(found, 1)]
+
+
+def _left_out(piece) -> list[tuple[str, m3d.Manifold]]:
+    """The model's bodies that no declared casting stands for, matched one to one by volume."""
+    assembly = getattr(piece, 'assembly', None)
+    model = list(assembly.parts) if assembly is not None else _bodies(piece.metal)
+    cast = [b.volume() for name, m, times in _declared(piece) for _, b in _shells(name, m) * times]
+    out = []
+    for name, body in sorted(model, key=lambda p: -p[1].volume()):
+        v = body.volume()
+        near = min(range(len(cast)), key=lambda i: abs(cast[i] - v), default=None)
+        if near is None or abs(cast[near] - v) > VOLUME_OFF * v:
+            out.append((name, body))
+        else:
+            cast.pop(near)
+    return out
+
+
 def _files(piece) -> list[list[tuple[str, m3d.Manifold]]]:
-    """The bodies of each casting file as delivered: the given parts, else everything in the one file."""
+    """The bodies of each casting file as delivered: the declared castings, the given parts, else everything in one."""
+    if _declared(piece):
+        return [_shells(name, m) for name, m, _ in _declared(piece)]
     if _given(piece):
         return [[(name, b) for _, b in _bodies(m)] for name, m in _given(piece)]
     assembly = getattr(piece, 'assembly', None)
@@ -160,7 +198,7 @@ def needed(piece, cast: dict | None = None, shut: list | None = None, drain=None
     """Every reason for more than one casting, with its place. cast: castability.analyse's report of the metal; shut:
     bench.setter.problems' refusals; drain: the gate's 'hollow.drain' result. None: measured here."""
     order, out = piece.order, []
-    given, files = _given(piece), _files(piece)
+    given, files, declared = _given(piece), _files(piece), _declared(piece)
     for bodies in files:
         pairs = close_pairs(bodies)
         if pairs:
@@ -175,7 +213,11 @@ def needed(piece, cast: dict | None = None, shut: list | None = None, drain=None
                 out.append(Reason('mould', f'{na} and {nb} go through one another: wax injected in a rubber mould cannot '
                                   'make them in one', at, 'agent/skills/assembly.md: rubber mould (judgement)', True, 'mould'))
                 break
-    if getattr(order, 'second_colour', None) and not given:
+    if declared and (lost := _left_out(piece)):
+        at = tuple(np.round(np.mean(np.reshape(lost[0][1].bounding_box(), (2, 3)), 0), 2).tolist())
+        out.append(Reason('left out', f'{lost[0][0]} is in no declared casting ({len(lost)} such bod'
+                          f'{"ies" if len(lost) > 1 else "y"} of the model)', at, 'Piece.castings'))
+    if getattr(order, 'second_colour', None) and not given and not declared:
         out.append(Reason('colour', f'two gold colours, {order.colour} and {order.second_colour}: one pour has one alloy',
                           None, 'agent/skills/assembly.md: what is cast apart'))
     for name, m in piece.findings:
@@ -183,22 +225,22 @@ def needed(piece, cast: dict | None = None, shut: list | None = None, drain=None
                           tuple(np.round(m.bounds.mean(0), 2).tolist()), 'the piece\'s findings', False))
     if order.chain_bought_mm:
         out.append(Reason('bought', f'chain {order.chain_bought_mm:g} mm: bought', None, 'Order.chain_bought_mm', False))
-    if not given:       # each given part is judged alone by the sign-off
-        inner = [b for b in piece.metal.split(only_watertight=False) if b.is_watertight and b.volume < -SPECK_MM3]
+    if not given:       # each given part and declared casting is judged alone by the sign-off
+        inner = [b for _, m in ([(n, m) for n, m, _ in declared] or [('', piece.metal)]) for b in m.split(only_watertight=False) if b.is_watertight and b.volume < -SPECK_MM3]
         if inner:
             out.append(Reason('hollow', f'a closed hollow of {-inner[0].volume:.2f} mm3: investment and wax cannot leave it; '
                               'open a way or cast it in two', tuple(np.round(inner[0].bounds.mean(0), 2).tolist()),
                               'final_check: voids'))
-        elif (drain := drain or final_check.check_drain(piece.metal)).status == final_check.FAIL:
+        elif not declared and (drain := drain or final_check.check_drain(piece.metal)).status == final_check.FAIL:
             out.append(Reason('drain', drain.reason, None, 'final_check.check_drain (casting_rules cast.hollow.escape)'))
-        if cast is None:
+        if cast is None and not declared:
             cast = castability.analyse(piece.metal.triangles, kind=order.kind, karat=int(order.karat.rstrip('k')),
                                        scale=1.0)[0]
-        flow = cast['checks'].get('flow', {})
+        flow = {} if declared else cast['checks'].get('flow', {})
         if flow.get('verdict') == 'fail':
             out.append(Reason('feeding', '; '.join(map(str, flow.get('reasons') or [])), None, 'castability: flow'))
     out += _stones(piece, given, shut)
-    for name, size in ([(n, np.ptp(m.bounds, 0)) for n, m in given] or [('the piece', np.ptp(piece.metal.bounds, 0))]):
+    for name, size in ([(n, np.ptp(m.bounds, 0)) for n, m in given or [(n, m) for n, m, _ in declared]] or [('the piece', np.ptp(piece.metal.bounds, 0))]):
         if refused := _size_refusal(size):
             out.append(Reason('size', f'{name}: {refused}', None, 'bench.machines: build volumes and flasks'))
     return out
@@ -206,7 +248,7 @@ def needed(piece, cast: dict | None = None, shut: list | None = None, drain=None
 
 def _stones(piece, given, shut) -> list[Reason]:
     order, out = piece.order, []
-    if given:           # joint.setter_room reads them on the parts
+    if given or _declared(piece):       # joint.setter_room and the sign-off read them
         return out
     for before in sorted({s.extra['set_before'] for s in piece.stones if s.extra.get('set_before')}):
         at = next(s.position for s in piece.stones if s.extra.get('set_before') == before)
@@ -238,6 +280,8 @@ def verdict(piece, reasons) -> str:
     if _given(piece):
         return 'already in parts'
     things = 2 if piece.order.kind in ('earrings', 'cufflinks') else 1     # a pair is two things, one casting each
+    if _declared(piece):
+        return 'already in parts' if sum(t for *_, t in _declared(piece)) > things else 'one casting'
     bodies = _files(piece)[0]
     return 'already in parts' if len(bodies) > things and _groups(bodies, things) > things else 'one casting'
 
@@ -416,6 +460,11 @@ def propose(piece, reasons: list | None = None) -> Plan:
     forced = [r for r in reasons if r.forces and r.route == 'both']
     unsolved, seams, parts, joint = [], [], [], None
     given = _given(piece)
+    declared = _declared(piece)
+    if declared:
+        parts = tuple((n, m) for n, m, _ in declared)
+        joint = piece.order.joint or 'assembled'
+        return Plan(parts, joint, _steps(joint), (), (), tuple(t for *_, t in declared), piece.metal)
     bodies = _files(piece)[0] if not given else []
     if given:
         parts = [(n, seats.trimesh_to_manifold(m)) for n, m in given]
@@ -452,15 +501,19 @@ def _plain(name: str) -> str:
 
 # ------------------------------------------------------------------------------------------------- what is handed over
 
+def _times(plan: Plan) -> tuple:
+    return plan.times or (1,) * len(plan.parts)
+
+
 def parts_list(order, plan: Plan) -> tuple[list[dict], dict]:
     """(one row for each different part with its count and weight, the finished whole: castings, solder, total)."""
     gram = weight.density(order.karat, order.colour) / 1000
     alike = defaultdict(list)
-    for name, m in plan.parts:
-        alike[(round(abs(m.volume), 1), tuple(np.round(sorted(m.extents), 1)))].append((name, abs(m.volume)))
+    for (name, m), times in zip(plan.parts, _times(plan)):
+        alike[(round(abs(m.volume), 1), tuple(np.round(sorted(m.extents), 1)))] += [(name, abs(m.volume))] * times
     rows = [{'name': found[0][0], 'count': len(found), 'grams': round(found[0][1] * gram, 3),
-             'also': [n for n, _ in found[1:]]} for found in alike.values()]
-    castings = sum(abs(m.volume) for _, m in plan.parts) * gram
+             'also': sorted({n for n, _ in found} - {found[0][0]})} for found in alike.values()]
+    castings = sum(abs(m.volume) * t for (_, m), t in zip(plan.parts, _times(plan))) * gram
     solder = sum(area for *_, area in plan.seams) * SOLDER_MM * gram
     return rows, {'castings_g': round(castings, 3), 'solder_g': round(solder, 3), 'finished_g': round(castings + solder, 3)}
 
@@ -506,15 +559,31 @@ def _seam_normal(plan: Plan, name: str):
     return np.eye(3)[k] * np.sign(way[k])
 
 
-def write(plan: Plan, out_dir) -> dict:
-    """{name: path}: every part in its casting position, and the assembled model where the parts lie in the piece."""
+def write(plan: Plan, order, out_dir, joined: bool = True) -> dict:
+    """{name: path}: every part in its casting position, named PART n OF m with metal, size and weight each, and (under
+    'joined') the whole piece for looking at, named as what it is."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob(f'{order.design} PART *.stl'):
+        old.unlink()                        # an earlier run's count or weight must not lie beside this one's
+    gram = weight.density(order.karat, order.colour) / 1000
     files = {}
-    for name, m in plan.parts:
-        files[name] = out_dir / f'{name}.stl'
-        export.export_stl(export.clean_for_stl(casting_position(m, _seam_normal(plan, name)))[0], files[name])
-    files['assembled'] = out_dir / 'assembled.stl'
-    whole = m3d.Manifold.compose([seats.trimesh_to_manifold(m) for _, m in plan.parts])
-    export.export_stl(export.clean_for_stl(seats.manifold_to_trimesh(whole))[0], files['assembled'])
+    for i, ((name, m), times) in enumerate(zip(plan.parts, _times(plan)), 1):
+        lies = casting_position(m, _seam_normal(plan, name))
+        size = 'x'.join(f'{s:.1f}' for s in lies.extents)
+        files[name] = out_dir / (f'{order.design} PART {i} OF {len(plan.parts)} {name} {export.karat_code(order.metal)} '
+                                 f'{size}mm {abs(m.volume) * gram:.2f}g{f" CAST {times}" if times > 1 else ""}.stl')
+        export.export_stl(export.clean_for_stl(lies)[0], files[name])
+    if joined:
+        whole = plan.whole if plan.whole is not None else seats.manifold_to_trimesh(
+            m3d.Manifold.compose([seats.trimesh_to_manifold(m) for _, m in plan.parts]))
+        files['joined'] = out_dir / f'{order.design} {JOINED}.stl'
+        export.export_stl(export.clean_for_stl(whole)[0], files['joined'])
     return files
+
+
+def delivery_problems(out_dir) -> list[str]:
+    """For a piece cast in parts: every STL that could be taken for the part and is not one."""
+    return [f'{p.name}: an STL beside the parts that a caster can take for one; only PART n OF m files are cast, the whole '
+            f'piece is named {JOINED}' for p in sorted(Path(out_dir).rglob('*.stl'))
+            if not re.search(rf' PART \d+ OF \d+ |{JOINED}', p.name)]

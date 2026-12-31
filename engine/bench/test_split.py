@@ -16,7 +16,8 @@ import trimesh
 import export
 import seats
 import weight
-from bench import checklist, joint, split
+from bench import checklist, joint, split, versions
+from bench import piece as bench_piece
 
 
 def _mesh(m):
@@ -29,7 +30,8 @@ def _box(w, d, h, at=(0, 0, 0)):
 
 def _piece(solid, order=None, **kw):
     fields = {'metal': _mesh(solid) if isinstance(solid, m3d.Manifold) else solid, 'stones': [], 'findings': (),
-              'assembly': None, 'parts': (), 'element_metal': (), 'camera': None, 'as_set': None}
+              'assembly': None, 'parts': (), 'element_metal': (), 'camera': None, 'as_set': None,
+              'castings': ()}
     return SimpleNamespace(order=order or checklist.Order('pendant', length_mm=10.0), **{**fields, **kw})
 
 
@@ -187,9 +189,12 @@ def test_the_files_lie_in_casting_position_beside_the_assembled_model():
     order = checklist.Order('pendant', length_mm=14.0, second_colour='white', second_colour_of='head', design='two')
     piece = _piece(band + head, order, element_metal=(('band', _mesh(band)), ('head', _mesh(head))))
     with tempfile.TemporaryDirectory() as out:
-        files = split.write(split.propose(piece), out)
-        assert sorted(p.name for p in files.values()) == ['01_band.stl', '02_head.stl', 'assembled.stl'], files
-        for name in ('01_band', '02_head'):
+        files = split.write(split.propose(piece), order, out)
+        names = sorted(p.name for p in files.values())
+        assert names[0] == 'two JOINED - NOT FOR CASTING.stl' and len(names) == 3, names
+        for i, name in enumerate(('01_band', '02_head'), 1):
+            stl = files[name].name
+            assert stl.startswith(f'two PART {i} OF 2 ') and ' 18Y ' in stl and 'mm ' in stl and stl.endswith('g.stl'), stl
             m = trimesh.load(files[name])
             assert abs(m.bounds[0][2]) < 1e-3 and m.is_watertight, (name, m.bounds)
     lines = split.sheet(order, split.propose(piece))
@@ -206,6 +211,90 @@ def test_the_sign_off_refuses_one_casting_where_parts_are_needed():
         rep = checklist.sign_off(_mesh(band + loose), [], order, out, photo_stones=[])
     assert any(f.startswith('split: ') and '0.3' in f for f in rep['failing']), rep['failing']
     assert any('rubber mould' in n for n in rep['notes']), rep['notes']
+
+
+def _worn_pair():
+    """Two bodies 0.15 apart as the piece is worn, and each as its own casting."""
+    a, b = _box(3, 3, 1), _box(3, 3, 1, (3.15, 0, 0))
+    return a + b, a, b
+
+
+def test_declared_castings_are_judged_as_cast_not_as_worn():
+    worn, a, b = _worn_pair()
+    files = _piece(worn, castings=(('left', _mesh(a)), ('right', _mesh(b))))
+    reasons = split.needed(files)
+    assert not _kinds(reasons), reasons
+    assert split.verdict(files, reasons) == 'already in parts'
+    opened = _mesh(a + b.translate((0.2, 0, 0)))        # one file, cast 0.35 apart, worn 0.15 apart
+    piece = _piece(worn, castings=(('both', opened),))
+    assert not _kinds(split.needed(piece)), split.needed(piece)
+
+
+def test_declared_castings_that_still_touch_are_refused():
+    worn, a, b = _worn_pair()
+    for shift in (0.0, -0.15, -0.3):                    # 0.15 apart, touching, run into one another
+        one = trimesh.util.concatenate([_mesh(a), _mesh(b.translate((shift, 0, 0)))])
+        piece = _piece(worn, castings=(('both', one),))
+        reasons = split.needed(piece)
+        assert 'moves' in _kinds(reasons), (shift, reasons)
+        assert split.verdict(piece, reasons) == 'must be split'
+
+
+def test_a_declared_set_that_leaves_a_body_out_is_refused():
+    worn, a, b = _worn_pair()
+    reasons = split.needed(_piece(worn, castings=(('left', _mesh(a)),)))
+    assert 'left out' in _kinds(reasons), reasons
+    small = _box(1, 1, 1, (8, 0, 0))                    # as many bodies, one of them another's twin and not itself
+    reasons = split.needed(_piece(worn + small, castings=(('left', _mesh(a)), ('right', _mesh(b)), ('again', _mesh(b)))))
+    assert 'left out' in _kinds(reasons), reasons
+
+
+def test_one_file_cast_twice_covers_two_bodies():
+    worn, a, _ = _worn_pair()
+    piece = _piece(worn, castings=(('link', _mesh(a), 2),))
+    assert not _kinds(split.needed(piece)), split.needed(piece)
+    plan = split.propose(piece)
+    rows, total = split.parts_list(piece.order, plan)
+    assert rows[0]['count'] == 2 and abs(total['castings_g'] - 18 * weight.density('18k', 'yellow') / 1000) < 0.01
+    with tempfile.TemporaryDirectory() as out:
+        names = [p.name for p in split.write(plan, piece.order, out).values()]
+    assert any('CAST 2' in n and 'PART 1 OF 1' in n for n in names), names
+
+
+def test_a_delivery_of_parts_with_a_castable_looking_joined_file_is_refused():
+    with tempfile.TemporaryDirectory() as out:
+        out = Path(out)
+        for name in ('x PART 1 OF 2 a_mm.stl', 'x PART 2 OF 2 b_mm.stl', 'x JOINED - NOT FOR CASTING.stl'):
+            (out / name).write_bytes(b'')
+        assert not split.delivery_problems(out)
+        (out / 'x_ring_US7_18R_v1_mm.stl').write_bytes(b'')
+        said = split.delivery_problems(out)
+        assert said and 'x_ring_US7_18R_v1_mm.stl' in said[0], said
+
+
+def test_the_sign_off_of_declared_castings_delivers_only_parts_and_a_named_joined_file():
+    hole = m3d.Manifold.cylinder(6, 8.65, 8.65, 256, True).rotate((90, 0, 0))
+    band = m3d.Manifold.cylinder(3.0, 10.15, 10.15, 256, True).rotate((90, 0, 0)) - hole
+    top = _box(3, 3, 1.5, (0, 0, 11.05))                # worn 0.15 over the band
+    order = checklist.Order('ring', inner_diameter_mm=17.3, design='two')
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(_mesh(band + top), [], order, out, photo_stones=[],
+                                 castings=(('band', _mesh(band)), ('top', _mesh(top))))
+        names = sorted(p.name for p in Path(out).rglob('*.stl'))
+        assert Path(rep['files']['stl']).is_file() and 'JOINED - NOT FOR CASTING' in Path(rep['files']['stl']).name
+    assert len(names) == 3 and sum(' PART ' in n for n in names) == 2, names
+    assert not any(f.startswith(('split: ', 'delivery: ')) for f in rep['failing']), rep['failing']
+    assert any('PART' not in r and 'part band' in r for r in rep['remarks']), rep['remarks']
+
+
+def test_the_lightweight_version_never_ships_the_standard_weight_castings():
+    full = _box(4, 4, 2)
+    left, right = full ^ _box(2, 4, 2, (-1, 0, 0)), full ^ _box(2, 4, 2, (1, 0, 0))
+    piece = bench_piece.Piece(_mesh(full), [], checklist.Order('pendant', length_mm=4.0, joint='soldered'), None, [],
+                              parts=(('left', _mesh(left)), ('right', _mesh(right))), castings=(('both', _mesh(full)),))
+    light = versions.lighter_piece(piece, _mesh(full - _box(2, 2, 1, (0, 0, -0.5))))
+    assert not light.castings, 'a casting of the standard weight went into the lightweight delivery'
+    assert abs(sum(m.volume for _, m in light.parts) - light.metal.volume) < 0.01, [m.volume for _, m in light.parts]
 
 
 if __name__ == '__main__':
