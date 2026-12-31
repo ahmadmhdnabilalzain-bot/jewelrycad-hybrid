@@ -387,7 +387,7 @@ def metal_report(mesh, meta=None):
             'extents_mm': [round(float(e), 2) for e in mesh.extents],
             'min_wall_mm': round(float(wall if wall is not None else min_wall_estimate(mesh) or 0), 2),
             'min_wall_source': 'checks: 1 % of the surface is thinner' if wall is not None else
-                               'estimated: 1st pct of opposing-wall rays',
+                               'estimated: 1st pct of opposing-wall rays, blind to a neck between two parts',
             'thinnest_spot_mm': meta.get('thinnest_spot_mm')}
 
 
