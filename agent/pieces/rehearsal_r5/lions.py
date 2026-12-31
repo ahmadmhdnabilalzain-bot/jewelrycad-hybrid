@@ -13,22 +13,30 @@ import manifold3d as m3d
 import numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.interpolate import PchipInterpolator
-from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
+from scipy.ndimage import distance_transform_edt, gaussian_filter, gaussian_filter1d, map_coordinates
 from scipy.spatial import cKDTree
 
 LENGTH = 7.2                 # neck ring to snout (photo _1)
 HALF_W = 4.04                # the head's middle from the bangle's
-STEP = .06                   # the grid: under the finest printer pixel rule that counts here (0.1 mm)
+STEP = .045                  # the grid: under the finest printer pixel rule that counts here (0.1 mm)
 LOW, HIGH = np.array([-.5, -4.7, -4.7]), np.array([7.9, 5.9, 5.3])
 PEAR = (3.6, 2.9)            # the diamond on the forehead
 PEAR_A = 1.75                # its middle, from the neck ring
 BEAD, PITCH, PROUD = .40, .40, .21     # face beads: polishing takes about 0.1 of the top, the printers' detail is 0.10 to 0.13
-FACETS_MM = .006             # facets that leave the skin by less are merged
+FACETS_MM = .004             # facets that leave the skin by less are merged
 
 
 def _smin(x, y, k):
     h = np.maximum(k - np.abs(x - y), 0) / k
     return np.minimum(x, y) - h * h * k / 4
+
+
+def _even(line, sigma):
+    """A line of points smoothed along its length, its ends kept."""
+    straight = np.linspace(line[0], line[-1], len(line))
+    d = line - straight
+    pad = np.concatenate([-d[::-1][:-1], d, -d[::-1][1:]])      # turned over at both ends: they stay where they are
+    return straight + gaussian_filter1d(pad, sigma, axis=0)[len(line) - 1:2 * len(line) - 1]
 
 
 def _smax(x, y, k):
@@ -70,7 +78,7 @@ class Clay:
     def on_skin(self, points):
         """The points moved onto the skin, and the skin's normals there."""
         p = np.array(points, float)
-        soft = gaussian_filter(self.f, 2)
+        soft = gaussian_filter(self.f, .12 / STEP)
         slope = [g for g in np.gradient(soft, STEP)]
         for _ in range(12):
             n = np.stack([self._at(g, p) for g in slope], -1)
@@ -87,6 +95,7 @@ class Clay:
         g = np.array(guide, float)
         at = np.r_[0, np.cumsum(np.linalg.norm(np.diff(g, axis=0), axis=1))]
         fine, _ = self.on_skin(CubicSpline(at, g)(np.linspace(0, at[-1], 200)))
+        fine = _even(fine, .12 * 200 / at[-1])              # laid on the grid's own steps the line would run in teeth
         return self.on_skin(spaced(fine, step))
 
     def balls(self, centres, radius):
@@ -104,6 +113,7 @@ class Clay:
     def roll(self, guide, radius, lift=0.0, k=.12, dig=False, ends=(1., 1.)):
         """A smooth fold along a line on the skin (dig: a groove). radius swells in the middle to full, `ends` shares there."""
         c, n = self.path(guide, .04)
+        c, n = _even(c, 4), _even(n, 6)
         t = np.linspace(0, 1, len(c))
         r = radius * np.interp(t, (0, .3, .7, 1), (ends[0], 1, 1, ends[1]))
         shape = self.balls(c + lift * n, r)
@@ -114,13 +124,28 @@ class Clay:
         self.add(self.balls(c + (proud - size / 2) * n, size / 2), .04)
 
     def solid(self) -> m3d.Manifold:
-        return _solid(gaussian_filter(self.f, .6))
+        return _solid(gaussian_filter(self.f, .036 / STEP))
+
+
+def _combed(v: np.ndarray, tri: np.ndarray, rounds: int = 12) -> np.ndarray:
+    """The grid's fine steps taken out of the mesh: each point towards the middle of its neighbours and nearly as far back
+    (Taubin), so that the volume stays and only what is as fine as the grid goes."""
+    from scipy.sparse import coo_matrix, diags
+    a, b = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]).T
+    near = coo_matrix((np.ones(2 * len(a)), (np.r_[a, b], np.r_[b, a])), (len(v), len(v))).tocsr()
+    near.data[:] = 1
+    near = diags(1 / np.asarray(near.sum(1)).ravel()) @ near
+    for _ in range(rounds):
+        for share in (.5, -.52):
+            v = v + share * (near @ v - v)
+    return v
 
 
 def _solid(f: np.ndarray) -> m3d.Manifold:
     from skimage.measure import marching_cubes
     f[[0, -1]] = f[:, [0, -1]] = f[:, :, [0, -1]] = 1.0
     v, tri, _, _ = marching_cubes(f, 0.0, spacing=(STEP,) * 3, gradient_direction='ascent')
+    v = _combed(v, tri)
     out = m3d.Manifold(m3d.Mesh(np.asarray(v + LOW, np.float32), np.ascontiguousarray(tri[:, ::-1], np.uint32)))
     if out.status() != m3d.Error.NoError:
         raise ValueError(f'the lion head does not close: {out.status()}')
@@ -243,10 +268,10 @@ def cavity(wall: float) -> m3d.Manifold:
     """The hollow of a head: its skin `wall` further in, open behind to the rail and below to the wrist."""
     c = clay(plain=True)
     inside = c.f < 0
-    pad = 40
-    inside = np.concatenate([np.repeat(inside[8:9], pad, 0), inside[8:]])                 # behind the ring the rail goes on
+    pad, ring = round(2.4 / STEP), round(.48 / STEP)
+    inside = np.concatenate([np.repeat(inside[ring:ring + 1], pad, 0), inside[ring:]])                 # behind the ring the rail goes on
     low = int((-3.0 - LOW[1]) / STEP)
     inside[:, :low] = inside[:, low:low + 1]                                              # and below it is open
     deep = distance_transform_edt(np.pad(inside, ((0, 0), (pad, 0), (0, 0)), 'edge')) * STEP
-    f = gaussian_filter(wall - deep[pad - 8:, pad:], 1.2)
+    f = gaussian_filter(wall - deep[pad - ring:, pad:], .072 / STEP)
     return _solid(f)

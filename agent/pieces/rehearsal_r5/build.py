@@ -42,10 +42,13 @@ def castings(version: str) -> tuple[list, list, list, list]:
     lock = clasp.build_clasp()
     strands, strand_links = chains.build_chains()
     parts = [('arc', arc), ('arm_left', left), ('arm_right', right), *lock.parts]
-    pins = [(f'{what}_{side}', m) for side in ('left', 'right') for what, m in zip(('pin', 'front', 'flower'), body.hinge_pin(line, side))]
-    # a pin with its back flower screwed on holds the crown's two knuckles and the arm's one
-    links = [(f'flower_{side}', part) for side in ('left', 'right') for part in (f'pin_{side}', 'arc', f'arm_{side}')]
-    links += [(f'front_{side}', f'pin_{side}') for side in ('left', 'right')]
+    pins = []
+    for side in ('left', 'right'):
+        pin, flower = body.hinge_pin(line, side)
+        pins.append((f'pin_{side}', pin))
+        parts.append((f'flower_{side}', flower))             # cast; the pin is wire with the same flower soldered on its front
+    # the riveted pin and the arm's knuckles between the crown's keep all of a hinge together
+    links = [('arc', f'{what}_{side}') for side in ('left', 'right') for what in ('pin', 'flower', 'arm')]
     hardware = [*pins, *strands, *lock.hardware]
     return parts, hardware, [*links, *strand_links, *lock.links], [*arc_stones, *left_stones, *right_stones, *lock.stones]
 
@@ -63,17 +66,12 @@ def hinges(parts: list, hardware: list) -> list:
 
 def screws() -> tuple[list, list]:
     """(closures.Closure of each thread, closures.Pin of each pin: the way it comes out)."""
-    x, y = body.hinge_at(body.Line())[:2]
     threads, pins = [], []
-    for side, sign in (('left', -1), ('right', 1)):
-        at = (sign * x, y, 0.)
-        for pin, nut, at, way, pitch in ((f'pin_{side}', f'flower_{side}', at, -1., body.PITCH),
-                                         (f'pin_{side}', f'front_{side}', at, 1., body.PITCH),
-                                         (f'barpin_{side}', f'endbar_{side}', chains.ARM_END[side], 1., body.BAR_PITCH)):
-            threads.append(closures.Closure(f'screw of {nut}', (nut,), holds='thread', thread=closures.Thread(
-                pin, nut, pitch, tuple(float(v) for v in at), (0., 0., way))))
-            if nut != f'front_{side}':
-                pins.append(closures.Pin(pin, (0., 0., -way)))
+    for side in ('left', 'right'):
+        pin, nut = f'barpin_{side}', f'endbar_{side}'
+        threads.append(closures.Closure(f'screw of {nut}', (nut,), holds='thread', thread=closures.Thread(
+            pin, nut, body.BAR_PITCH, tuple(float(v) for v in chains.ARM_END[side]), (0., 0., 1.))))
+        pins += [closures.Pin(pin, (0., 0., -1.)), closures.Pin(f'pin_{side}', (0., 0., 1.), formed='in')]
     return threads, pins
 
 
@@ -99,7 +97,8 @@ def build(photo: Path, light: bool = False) -> Piece:
                   *read_stones(stones[:-len(lock.stones)])],
                  findings=tuple((name, seats.manifold_to_trimesh(m)) for name, m in hardware),
                  assembly=assembly,
-                 remarks=('Hinge pins: push each in from the front through the three knuckles, screw the back flower on, secure it with a drop of thread lock.',
+                 remarks=('Hinge pins: 2.0 mm hard 18k wire with a second cast flower soldered on its front end. Push each in from the front through the six knuckles, lay the cast back flower over its end and peen the end; the arm must still fall by its own weight.',
+                          'Clasp: cast, solder nothing near the box, age harden the box for its spring, then polish. The spring is the front strip of its floor; press the tab beside the box towards the wrist to open.',
                           'End bars: hold the stirrup over the end of the arm, push its pin in from behind and screw it into the coil.',
                           'Chains and end bars are bought; assemble after casting.',
                           'Cubic zirconia cabochons, bezel set after casting.'),

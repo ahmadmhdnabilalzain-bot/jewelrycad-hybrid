@@ -11,7 +11,9 @@ import export
 import manifold3d as m3d
 import numpy as np
 import seats
+from bench import closures
 from bench.solids import joined as _union
+from joints.base import Motion
 
 PX_PER_MM, CENTRE_PX = 27.2, (1733.0, 1190.0)
 BALL_SEG = 72
@@ -25,7 +27,14 @@ STONE_AT = (-4.0, 0.0, 4.0)
 BOX_HALF = (6.4, 2.8)
 FLOOR_Z, FACE_Z, LIP_Z, SEAT_Z = -2.1, 1.4, 2.4, 1.7      # a deep frame: rim and dividers 1 mm over the face
 SLOT_HALF_X, SLOT_Z = 2.4, (-1.5, 0.2)        # the tongue's cavity
-LEAF, LEAF_Z = 0.5, (-1.35, -0.45)            # the folded tongue spring: two leaves, 0.4 apart
+LEAF, LEAF_Z = 0.5, (-1.4, -0.5)              # the folded tongue: two leaves, 0.4 apart
+TONGUE_TIP, SHUT_Y = -3.4, -3.35              # the tongue's end; how far off the box's origin the tongue lies when shut
+# The catch, hidden under the box: the front strip of its floor is the spring. It is joined at its left end, carries a step
+# that stands in a window of the tongue, and ends in a thumb tab beside the box. A leaf inside the tongue itself, 3 mm long,
+# would strain four times what gold takes.
+SPRING_X, SPRING_Y, SPRING_Z = (-5.9, 7.4), (-2.8, -1.2), (-2.1, -1.6)
+STEP_X, STEP_Y, STEP_TOP = (1.0, 1.7), (-2.6, -1.4), -1.15       # 0.25 of the step stands behind the window's edge
+PRESS = 0.30                                  # what the step must go down: 0.25 and 0.05 of air
 
 
 def px_to_mm(px: float, py: float, z: float = 0.0) -> np.ndarray:
@@ -128,9 +137,46 @@ def _ruby_box() -> m3d.Manifold:
     cuts = [cavity]
     for x in STONE_AT:
         cuts += seats.cabochon_seat(STONE_L, STONE_W, _stone_frame(x), stone_type="cz").cutters
+    x0, x1 = SPRING_X
+    cuts.append(_box((x0, hx + .1), (-hy - 1, SPRING_Y[1] + .3), (SPRING_Z[0] - 1, SPRING_Z[1] + .3)))      # the leaf's room
     for c in cuts:
         solid -= c
     return solid
+
+
+def _leaf(pressed: bool) -> m3d.Manifold:
+    """The spring with its step and tab, at rest or with the tab pushed towards the wrist until the step lets go."""
+    (x0, x1), (y0, y1), (z0, z1) = SPRING_X, SPRING_Y, SPRING_Z
+    side = m3d.CrossSection([[(STEP_Y[0], z1 - .1), (STEP_Y[1], z1 - .1), (STEP_Y[1], STEP_TOP), (STEP_Y[1] - .4, STEP_TOP),
+                              (STEP_Y[0], z1 + .05)]])                    # a slope lets the tongue in, a square face holds it
+    step = m3d.Manifold.extrude(side, STEP_X[1] - STEP_X[0]).transform(
+        np.array([[0, 0, 1, STEP_X[0]], [1, 0, 0, 0], [0, 1, 0, 0]], float))
+    tab = m3d.Manifold.cylinder(z1 - z0, .8, .8, 48).translate((x1 - .8, (y0 + y1) / 2, z0))
+    leaf = _union([_box((x0 - .05, x1 - .8), (y0, y1), (z0, z1)), tab, step])
+    if not pressed:
+        return leaf
+
+    def bend(p):
+        """A cantilever pressed at its end, so far that the step's inner edge has gone down by PRESS."""
+        shape = lambda x: (lambda q: (3 * q ** 2 - q ** 3) / 2)(np.clip((x - x0) / (x1 - x0), 0, 1))
+        return p - np.outer(PRESS * shape(p[:, 0]) / shape(STEP_X[0]), (0, 0, 1))
+    return leaf.refine_to_length(.3).warp_batch(bend)
+
+
+def box(pressed: bool = False) -> m3d.Manifold:
+    return _union([_ruby_box(), _leaf(pressed)])
+
+
+def shut() -> tuple[list, closures.Closure]:
+    """(the two halves closed on each other in the box's frame, how they hold and open). The piece is delivered open, as
+    photographed, so its own file cannot show this: test_clasp.py measures it here."""
+    x0, x1 = SPRING_X
+    y, z = sum(SPRING_Y) / 2, sum(SPRING_Z) / 2
+    turned = np.array([[-1, 0, 0, 0], [0, -1, 0, SHUT_Y], [0, 0, 1, 0]], float)
+    parts = [('clasp_box', box()), ('clasp_tongue', _tongue_bar().transform(turned))]
+    spring = closures.Spring('clasp_box', (x0, y, z), (x1, y, z), (0, 0, -1), 'hardened', ('solder', 'harden', 'polish'))
+    return parts, closures.Closure('clasp', ('clasp_box',), (Motion('slide', (0, 1, 0), 0, 6),), (('clasp_box', box(True)),),
+                                   'undercut', spring, touch=((x1 - .7, y, SPRING_Z[1]), (0, 0, 1)))
 
 
 def _tongue_bar() -> m3d.Manifold:
@@ -139,14 +185,16 @@ def _tongue_bar() -> m3d.Manifold:
     body = [_box((-half_len, half_len), (-half_t, half_t), (FLOOR_Z, FACE_Z)), *_rail(TONGUE.rail_y, 0.0)]
     body += _knob(-7.3, 0.0, 0.8) + _knob(7.3, 0.0, 0.8)
     wide, round_r = SLOT_HALF_X - 0.6, 0.9
-    tip = -3.4
+    tip = TONGUE_TIP
     for z in LEAF_Z:                                             # photo: the tongue's end is rounded
         corners = [m3d.Manifold.cylinder(LEAF, round_r, round_r, 72).translate((x, tip + round_r, z))
                    for x in (-wide + round_r, wide - round_r)]
         root = _box((-wide, wide), (-half_t, -half_t + 0.1), (z, z + LEAF))
         body.append(m3d.Manifold.batch_hull([*corners, root]))
     body.append(_box((-wide, wide), (tip + round_r - .1, tip + round_r + .3), (LEAF_Z[0], LEAF_Z[1] + LEAF)))     # the fold
-    return _union(body)
+    # the window the box's step stands in: through the lower leaf, open at the side
+    window = _box((-wide - .1, -STEP_X[0] + .15), (SHUT_Y - STEP_Y[1] - .1, SHUT_Y - STEP_Y[0] + .1), (LEAF_Z[0] - 1, LEAF_Z[0] + LEAF))
+    return _union(body) - window
 
 
 def _stones() -> list:
@@ -156,7 +204,7 @@ def _stones() -> list:
 
 
 def build_clasp() -> Clasp:
-    parts = [('clasp_box', _ruby_box().transform(BOX.frame[:3])),
+    parts = [('clasp_box', box().transform(BOX.frame[:3])),
              ('clasp_tongue', _tongue_bar().transform(TONGUE.frame[:3]))]
     links = [(part, f'chain_{side}_{i}') for part, side in (('clasp_box', 'left'), ('clasp_tongue', 'right'))
              for i in range(1, 5)]
