@@ -271,8 +271,9 @@ def web() -> m3d.Manifold:
     # at the wrist a full sill between the two feet, no lower than they are, and a block where it would leave a crevice under a
     # knuckle; both reach into the feet: ending on their skins they left feathers of 0.04
     sill = side ^ m3d.CrossSection.square((7.6, 1.3)).translate((-.6, -4.3))
-    sill += m3d.CrossSection([[(3.9, -3.3), (6.1, -3.3), (6.1, -2.9), (5.2, -2.5), (3.9, -2.5)]])
-    return (m3d.Manifold.extrude(side, WEB + .1) + m3d.Manifold.extrude(sill, WEB + .4)).translate((0, 0, -HALF_W - .1))
+    block = m3d.CrossSection([[(3.9, -3.3), (6.1, -3.3), (6.1, -2.9), (5.2, -2.5), (3.9, -2.5)]])
+    laid = [m3d.Manifold.extrude(s, WEB + deep) for s, deep in ((side, .1), (sill, .4), (block, .7))]
+    return m3d.Manifold.batch_boolean(laid, m3d.OpType.Add).translate((0, 0, -HALF_W - .1))
 
 
 @lru_cache(4)
