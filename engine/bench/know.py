@@ -48,7 +48,10 @@ SAME = [
     'bail bale loop-for-chain', 'sprue sprues feeder gate', 'openwork filigree lattice ajour',
     'engraving engrave lettering text inscription', 'stone gem diamond', 'cabochon cab dome-stone', 'karat carat-gold purity',
     'bracelet bangle', 'child children baby toddler', 'clasp lock closure fastener', 'finding findings', 'hole opening aperture', 'gap spacing distance', 'relief emboss',
-    'milgrain millgrain', 'head setting mount', 'casting cast castable', 'resin print printer printing',
+    'milgrain millgrain',
+    'bezel rubbed-over rub-over', 'signet seal-ring crest-ring', 'men gent gents mens', 'women lady ladies womens', 'little-finger pinky',
+    'tablet slab', 'recess pocket', 'porosity pinhole pinholes', 'mirrored backwards mirror', 'taper slanted slant',
+    'straight vertical', 'height tall', 'head setting mount', 'casting cast castable', 'resin print printer printing',
     'spin top-heavy', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm', 'row rows lines', 'cutout cut-out notch',
 ]
 NEAR, MIN_ANSWERS = .5, 5     # an answer under half the best one's score is left out once there are five
@@ -416,7 +419,8 @@ NUMBER = re.compile(r'\d')
 FRAMING = frozenset(loose(words('put see sit fill happen better next fully tiny each every their they them it very here where '
                           'about model draw drawn give pick choose want keep stay end up whole good best right together '
                           'go goes may two lowest without later change into simple picture carat ct '
-                          'still just also really only other same some any more less has have after')))
+                          'still just also really only other same some any more less has have after '
+                          'treat leave carry possible client take rather if once around above')))
 MOST = .6                                    # ... or this much of it, whichever word it lacks
 SHARE = .5                                   # of the question's words, by rarity, that one line must carry
 

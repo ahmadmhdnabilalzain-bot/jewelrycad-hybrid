@@ -953,3 +953,81 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: bezel_style_full_or_half
+  matters: looks
+  kind: head.bezel
+  to_close: the setter names which stones get a half bezel and the widest open arc
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_half_opening
+  matters: stone lost
+  kind: head.bezel
+  to_close: the setter gives the covered arc that holds a stone of each shape
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_on_pointed_stone
+  matters: stone lost
+  kind: head.bezel
+  to_close: the setter or caster gives the extra metal at a bezel point
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_cabochon
+  matters: does not fit
+  kind: head.bezel
+  to_close: a measured cabochon bezel file or the setter
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_open_or_closed_back
+  matters: looks
+  kind: head.bezel
+  to_close: the caster says which closed backs cast clean
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_ring_resize
+  matters: breaks
+  kind: ring
+  to_close: the setter says how many sizes a bezel ring takes
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_wear
+  matters: stone lost
+  kind: head.bezel
+  to_close: the setter names the wall for daily wear by stone size
+  times: 0
+  improvised: ''
+  status: open
+- row: signet_engraving_depth
+  matters: looks
+  kind: ring.signet
+  to_close: an engraver gives the depth of a hand cut and a lasered seal
+  times: 0
+  improvised: ''
+  status: open
+- row: signet_face_finish
+  matters: looks
+  kind: ring.signet
+  to_close: a measured plain signet or the client
+  times: 0
+  improvised: ''
+  status: open
+- row: signet_inlaid_stone
+  matters: does not fit
+  kind: ring.signet
+  to_close: a setter gives the pocket clearance for an inlaid flat stone
+  times: 0
+  improvised: ''
+  status: open
+- row: signet_finger_and_direction
+  question: Which finger is a signet ring worn on, and which way does the crest face?
+  matters: looks
+  kind: ring.signet
+  to_close: a book of seal ring custom or a signet maker says which finger and which way the crest faces
+  times: 0
+  improvised: ''
+  status: open
