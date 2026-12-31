@@ -676,12 +676,6 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                 out.append((name, mesh, thick[0], machines.table(mesh, order, thick[1])))
         return out
 
-    def machine_lines(stl) -> list:
-        if cut:
-            tables = {name: table for name, _, _, table in own_files()}
-            return [machines.said(machines.of_parts(tables)), *(f'part {n}: {machines.said(t)}' for n, t in tables.items())]
-        return [machines.said(measured(trimesh.load(stl))[2])]
-
     def measured(sent) -> tuple:
         """(castability, its field, the machine table) of the written file."""
         cast, field = kept('analysis', (sent, order.kind, karat),
@@ -691,7 +685,11 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     def late(stl) -> list[str]:
         """What the sheet says that only the written file can tell."""
         cast, _, made = measured(trimesh.load(stl))
-        who = [f'part {name}: {machines.said(table)}' for name, _, _, table in own_files()] if cut else [machines.said(made)]
+        if cut:                                    # the sheet leads with the worst part, then each
+            tables = {name: table for name, _, _, table in own_files()}
+            who = [machines.said(machines.of_parts(tables)), *(f'part {n}: {machines.said(t)}' for n, t in tables.items())]
+        else:
+            who = [machines.said(made)]
         return [*who, *taper_lines(cast)]
 
     files, grams, gate = kept('files', (*given, parts),
