@@ -1,6 +1,6 @@
 # Ram's-head amulet, Met 547771 (1989.281.98), public domain: the form in clay
 
-State: form with the judges' last points worked, fine detail laid (`detail.py`), solid and hollow finished and checked (`metal.py`); the detail is not judged yet. Casting flow stays WARN (feeders).
+State: form stands, fine detail laid anew as height maps (`detail.py`), solid and hollow finished and checked (`metal.py`); this detail is not judged yet. Casting flow stays WARN (feeders).
 Sheets, photo beside clay in all four views and before/after: `analysis/night/ram/`.
 Size recorded: H 42, W 36, D 20 mm, 65 g. Clay across the ears: 36.05. Only W sets the scale; H and D depend on how the museum held the piece.
 
@@ -11,12 +11,12 @@ Size recorded: H 42, W 36, D 20 mm, 65 g. Clay across the ears: 36.05. Only W se
 ## Outline miss, mm (photo to clay and back, openings included, places touched by the stand and one named shadow left out)
 | view | median | 90 % under | worst |
 |---|---|---|---|
-| front | 0.08 | 0.33 | 2.73 |
+| front | 0.08 | 0.33 | 2.70 |
 | left profile | 0.05 | 0.15 | 0.84 |
 | right profile | 0.09 | 0.27 | 0.55 |
-| three-quarter | 0.10 | 0.28 | 3.50 |
+| three-quarter | 0.10 | 0.28 | 3.46 |
 
-Before this round: .08/.36/2.76, .05/.15/.84, .09/.27/.55, .10/.29/3.52. The 3.50 is a pinhole between horn and ear that the photo shows too, but the traced outline does not.
+Before this round: .08/.33/2.73, .05/.15/.84, .09/.27/.55, .10/.28/3.50. The 3.46 is a pinhole between horn and ear that the photo shows too, but the traced outline does not.
 
 The cameras now come from 32 marks alone; no outline took part. (Before, they were settled on the clay's own outline, which made the
 right profile look better, 0.08, than it was.) The clay itself was shaped to these photos, so the table shows fit, not proof.

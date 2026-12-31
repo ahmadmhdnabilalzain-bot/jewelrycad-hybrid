@@ -73,7 +73,7 @@ def relief(c, skin, p, high, wide, where=None):
     c.f[tuple(g.T)] -= (share * most).astype(np.float32)
 
 
-def painted(c, coarse, skin, box, height, apart=5):
+def painted(c, coarse, skin, box, height, apart=5, even=1.):
     """A height map (mm, + raised) given over the front photo's own pixels: `height(x, y)`. Laid on the places the photo sees inside `box`. For ribs side by side: they touch, and end where the map says."""
     x, y = np.meshgrid(np.arange(box[0], box[2] + 1, apart), np.arange(box[1], box[3] + 1, apart))
     p, n = coarse.hit(*form.CAM['F'].ray(form.full('F', np.stack([x.ravel(), y.ravel()], 1).astype(float))), some=True)
@@ -81,7 +81,10 @@ def painted(c, coarse, skin, box, height, apart=5):
     far, i = cKDTree(p).query(foot, workers=-1)
     share = share * np.clip((.5 - far) / .15, 0, 1) * np.clip(((way * n[i]).sum(1) - .2) / .3, 0, 1)       # not on the back of a thin wall
     x, y = (form.CAM['F'].project(foot)[0] - np.array(_AT['F'][:2])).T
-    c.f[tuple(g.T)] -= (share * height(x, y)).astype(np.float32)
+    lo = g.min(0)                                            # the sight lines jump by a part of a cell from place to place: evened by `even` cells, or the finishing beads the steep walls
+    more = np.zeros(g.max(0) - lo + 1, np.float32)
+    more[tuple((g - lo).T)] = share * height(x, y)
+    c.f[tuple(g.T)] -= gaussian_filter(more, even)[tuple((g - lo).T)]
 
 
 def hand(k, seed, more=1.):
@@ -232,11 +235,11 @@ def ear_ribs(c, coarse, skin):
             down = np.clip((np.interp(x, *np.array(RIM[sign], float).T) - y) / 6, 0, 1)
             open_ = np.interp(x, *np.array(RIM[sign], float).T) - np.interp(x, *mouth.T)
             roll = np.clip((open_ - 40) / 18, 0, 1) * np.clip((y - np.interp(x, *mouth.T) - 5) / 8, 0, 1)
-            end = np.clip((np.interp(y, *stalk.T[::-1]) - x) * (1 if sign == '-' else -1) / 9 - 1.6, 0, 1)
+            end = np.clip((np.interp(y, *stalk.T[::-1]) - x) * (1 if sign == '-' else -1) / (9 if sign == '-' else 14) - 1.6, 0, 1)
             up = np.clip((1.02 - along) / .55, 0, 1)
-            return .2 * (wave(k) - .55) * (1 + hand(k, 5, .15)) * down * roll * end * up ** 1.3
+            return .23 * (wave(k) - .55) * (1 + hand(k, 5, .15)) * down * roll * end * up ** 1.3
         lo, hi = ribs.reshape(-1, 2).min(0) - 25, ribs.reshape(-1, 2).max(0) + 25
-        painted(c, coarse, skin, (*lo, *hi), height)
+        painted(c, coarse, skin, (*lo, *hi), height, even=2.)
 
 
 # the ladder between the cobra's cords: rungs left standing, the ground between them sunk; they grow out of both cords. The photo counts 17 over the same way

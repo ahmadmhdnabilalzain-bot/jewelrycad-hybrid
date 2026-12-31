@@ -5,7 +5,7 @@
 - horn, tip                                  F  median 0.13  worst 0.22
 - horn, tip                                  R  median 0.08  worst 0.22
 - horn, tip                                  Q  median 0.03  worst 0.09
-+ horn, upper arm                            F  median 0.08  worst 0.40
++ horn, upper arm                            F  median 0.08  worst 0.41
 + horn, outer edge                           L  median 0.10  worst 0.26
 + horn, tip                                  F  median 0.18  worst 0.38
 ring, back edge                              L  median 0.02  worst 0.09
@@ -19,4 +19,4 @@ chin tab                                     L  median 0.07  worst 0.14
 chin tab                                     F  median 0.03  worst 0.11
 brow, widest on the - side: photo x -7.1 at row 738; clay x -7.03 at row 713 (-0.66 mm down)
 brow edge above the eye, + x on the clay [6.94 6.96 6.67] ; from photo pairs 6.8 6.9 6.9
-brow edge above the eye, - x on the clay [-6.78 -6.44 -6.24] ; from photo pairs -7.1 -6.7 -6.3
+brow edge above the eye, - x on the clay [-6.78 -6.52 -6.3 ] ; from photo pairs -7.1 -6.7 -6.3

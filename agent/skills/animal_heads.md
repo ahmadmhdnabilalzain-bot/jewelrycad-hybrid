@@ -51,12 +51,17 @@ Worked example: the ram, `analysis/opus_sculptor_ram/` (`clay.py` the tools, `fo
 - A ramp with a hard start or end in a form's middle line shows as a fine ring round it in the polish. Ease both ends.
 
 ## The fine detail: ribs, rungs, hair (ram: `detail.py`, `ribs.json`; proof, photo | clay | gold: `analysis/night/ram/detail.jpg`)
+- **A line ends IN something (rim, cord, edge) or fades out. Never a free round-ended bar.** Bars with round ends lying on a smooth floor were the first thing two judges called "pressed on by machine".
+- **Cut lines vary as a hand does:** way, spacing, depth, length by 5 to 15 %, seeded, so every build is the same (`hand`: a smooth curve through random values; steps or kinks in it show as creases).
+- Ribs side by side (ear, ladder, hair): not line by line but one height map read in the photo's own pixels (`painted`): number of the rib = a smooth function of x and y, a wave over it, a mask to the rim. They touch by themselves and end where the mask says. Even the added height by one or two grid cells: the sight lines jump by part of a cell, and `locks.finish` turns that into rows of beads on steep ribs. Look at the finished metal at 10 times, not at the field.
+- See which part stands and which is sunk before you cut. Rungs stand up between low ground and grow out of both cords; sunk slots read as vents. Round bars on a flat ground, not a sine.
+- Horn: a full horn with narrow cuts and broad low ribs, not a hose. Shallow where the horn is outline (measure the teeth on the silhouette: .06 mm here), crisp on the faces, on to the tip, a raised cord where they meet the plain face.
 - Lay it as a layer over the finished form, reading the form's own skin: then a form that moves again costs only one more run.
 - Ribs on a horn: unroll every photo on to the horn (mm along, angle round), even out the light, draw a few guide ribs by hand, count between them, then even the spacing. Say how far evening moved a rib (ram: .13 mm at most).
 - Read a guide curve between its points, never at the nearest one: jumps of .02 mm show as beads in the polish.
 - Measure across the skin, not in space: drop each grid point on to the skin first, then take its way to the line. Otherwise ends turn square and tight corners get specks. Where two lines meet let the stronger count.
 - Mask by where a groove lands: horn grooves came through a thin ear on to the floor of its bowl.
-- Depth and pitch come from casting, not from the worn original (.03 to .1 mm deep): rounded cuts .12 to .18 deep, .4 to .8 wide. Where the photo's pitch is finer than gold holds, take fewer (15 cuts for 17) and write it down.
+- Depth and pitch come from casting, not from the worn original (.03 to .1 mm deep): rounded cuts .1 to .2 deep, at least .18 wide at half their depth. Where the photo's pitch is finer than gold holds, take fewer and write it down.
 - Grid .045 mm for the detail; the form itself may stay at .1.
 
 ## A hollow head beside solid horns

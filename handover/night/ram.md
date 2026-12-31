@@ -1,41 +1,42 @@
 # ram: gold ram's head, Met 547771 (night of 30 December)
 
-Branch `claude/night-ram`. Form with both judges' last points worked, fine detail laid, solid and hollow through `locks.finish`. Waiting for the judges on the detail.
-Look at: `analysis/night/ram/`: four views, `customer_size.jpg`, `detail.jpg` (photo | clay | gold, drawn from the finished solid), `before_after_1.jpg` (photo | judged 9cc5484e | now, form only), `casting_solid.json`, `casting_hollow.json`.
+Branch `claude/night-ram`. Form stands (both judges); the detail layer is laid anew after their verdict on db866a3e ("pressed on by machine"). Solid and hollow through `locks.finish`. Waiting for the judges.
+Look at: `analysis/night/ram/`: four views, `customer_size.jpg`, `detail.jpg` (photo | clay | gold, drawn from the finished solid), `before_after_1.jpg` (photo | db866a3e | now, ten places), `casting_solid.json`, `casting_hollow.json`.
 Order and older history: `handover/sessions/ram.md`. Numbers and guesses: `analysis/opus_sculptor_ram/README.md`.
 
-## Done since 9cc5484e
-- Judge 1: throat 153 to 157 px wide over front rows 170 to 245, photo 158 to 163, was 126 to 138; sides straight; joint line on the left ear's stalk gone (a hard ramp in the ear's middle line); right horn's hollow before the tip filled up to .13, a small notch stays at the very end (see the front picture).
-- Judge 2: ears close to a point under the roll, lower wall leans back (left profile, opening at row 950: 770 to 802, photo 770 to 803); left tip full on its upper edge, blunt; nostril a round hole with a narrower cut; two lumps over the right ear eased.
-- Detail as a layer (`detail.py`, `ribs.json`), laid again in 2 min when the form moves: 52 + 54 horn ribs, 8 + 6 ear ribs, 15 rungs, 9 strokes of hair.
-- Hollow: tapers into the roots of horns, ears and loop, wall 1.5.
+## Done since db866a3e
+- Ears: 10 and 9 ribs side by side from the rim to under the upper edge, .23 crest to valley, fading at the top; no free ends.
+- Ladder: 17 raised rungs as in the photo, .59 pitch, joined to both cords; cords down into the foot.
+- Hair band: 9.1 mm from horn to horn (was 9 loose bars), 25 strokes, .1 deep, a thin line under it.
+- Horns: narrow cuts, broad low ribs, to the tips, raised cord along the inner face. Teeth on the outline .061 left, .066 right (5 to 95 %; bare form .020 and .048); wished for .05.
+- Lids over the eyes, hollow in the eyeballs, right tear narrower, cobra's eye oval, softer ear facets, thread at the left horn root gone, gap over the right ear filled smooth, nostril cut thins out.
+- Way, spacing and depth vary, seeded. Fine beads on the steep ribs, made by the finishing, found and cured (edges turned over 20 degrees in the right ear: 54 to 5 per thousand).
 
 ## Numbers
-| outline miss mm, median / 90 % / worst | 9cc5484e | now, form |
+| outline miss mm, median / 90 % / worst | db866a3e | now, form |
 |---|---|---|
-| front | .08 / .36 / 2.76 | .08 / .33 / 2.73 |
+| front | .08 / .33 / 2.73 | .08 / .33 / 2.70 |
 | left profile | .05 / .15 / .84 | .05 / .15 / .84 |
 | right profile | .09 / .27 / .55 | .09 / .27 / .55 |
-| three-quarter | .10 / .29 / 3.52 | .10 / .28 / 3.50 |
+| three-quarter | .10 / .28 / 3.50 | .10 / .28 / 3.46 |
 
 | with all detail | solid | hollow |
 |---|---|---|
-| cm3; g in 18k yellow | 4.28; 66.3 | 3.06; 47.4 |
-| `locks.finish` | closed, 1 body, 0 teeth | closed, 1 body, 4 teeth (not refused) |
+| cm3; g in 18k yellow | 4.30; 66.7 | 3.08; 47.8 |
+| `locks.finish` | closed, 1 body, 0 teeth | closed, 1 body, 3 teeth (not refused) |
 | thickness, print, clearance, weight, watertight, drains | pass | pass |
-| flow | WARN: 3 feeders, 0 severe | WARN: 4 feeders, 0 severe, no abrupt step (was 10 to 11 and 34) |
+| flow | WARN: 2 feeders, 0 severe | WARN: 6 feeders, 0 severe, no abrupt step |
 
 ## Decided
-- 15 rungs for the photo's 17 (.6 mm pitch: gold keeps .3 cut and .3 rung). Horn ribs .18 deep, the worn original .03 to .1. Seventh rib of the right ear left out: it lies in a corner too tight to cast.
-- Hair band .4 mm lower than the photo's, because our cobra's foot ends that much lower; coarser too (.65 pitch).
+- The cobra's foot stays: the band already lies close under it, so it sits .4 mm lower than the photo's.
+- Ear opening end-on left as it is: measured equal to the photo in the left profile (row 950: 770 to 802, photo 770 to 803); .3 mm would leave the photo's line.
 - The hollow's two drains (nape, jaw) are in no photo.
 
 ## Wrong or weak
-- Hair band is the weakest detail: a neat fringe where the photo has a fine, irregular band. A better one needs the cobra's foot .4 mm higher: a form move, not made.
-- Not done of judge 2's small list: upper lid over the eye's top edge, cobra's snout still a cushion, step at its foot.
-- Ribs are more even than the hand-cut ones; the horns' back ribs are guessed. Inner back of the ears, throat: guesses.
-- Three-quarter worst 3.50 is a pinhole the photo shows and our traced outline does not.
-- Flow WARN is not cleared: a caster must place the feeders. No casting has been made.
+- Not done: cobra's snout still a cushion; the right ear's upper edge still has a slight swell before the tip in three-quarter; the left gap's straight edge is not rounded.
+- Hair band is lower and plainer than the photo's. Horns' back ribs, inner back of the ears, throat: guesses.
+- Three-quarter worst 3.46 is a pinhole the photo shows and our traced outline does not.
+- Flow WARN is not cleared, and the hollow now asks for 6 feeders (4 before): a caster must place them. No casting has been made.
 
 ## Traps
 - `cams.py`, `horns.py` never again. `arms.py` rewrites `arms.json`.
