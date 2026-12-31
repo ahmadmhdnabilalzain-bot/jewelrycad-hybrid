@@ -195,7 +195,17 @@ def plan(width: float, karat: int = 18, length: float | None = None, height: flo
             t_base = W / 2 - wall - stack(flex) - low
             flex = _flex_for(L, wall, lip, t_base)
     top = W / 2 - wall - stack(flex)
+    if not length and flex.strain > strain_limit(karat):  # spring_length() reckons with a base leaf of LEAF_T; one
+        return _lengthened(width, karat, height, L)       # thickened to fill the box asks for a longer box
     return Plan(W, H, L, wall, lip, flex, W / 2 - wall - CLEARANCE - PRESS, (top - t_base, top), guide, tuple(grown))
+
+
+def _lengthened(width: float, karat: int, height: float | None, short: float) -> Plan:
+    """The shortest box, 0.1 by 0.1 from `short`, whose spring as built stays under strain_limit()."""
+    L = round(short + 0.1, 1)
+    while plan(width, karat, L, height).flex.strain > strain_limit(karat):
+        L = round(L + 0.1, 1)
+    return plan(width, karat, L, height)
 
 
 def _box_solid(p: Plan) -> tuple[m3d.Manifold, m3d.Manifold]:
@@ -414,6 +424,34 @@ def box_clasp(width: float, karat: int = 18, length: float | None = None, height
         placed.dims.update(safety_motion=replace(mo, axis=tuple(R @ mo.axis), origin=tuple(R @ mo.origin + t)),
                            safety_sprung=dims["safety_sprung"].transform(to_joint))
     return placed
+
+
+def closure(width: float, karat: int = 18):
+    """What keeps box_clasp(width, karat) shut, said in bench.closures' words, in the joint's frame (shut: box and
+    tongue mated). Declared for a piece that is written with the two mated; a bracelet written laid out flat is not."""
+    from bench.closures import Closure, Spring
+
+    p = plan(width, karat)
+    joint = box_clasp(width, karat, safety=False)
+    x0 = p.L + CLEARANCE / 2
+
+    def at(x, y, z):  # clasp frame → joint frame, as box_clasp turns it
+        return (float(-y), float(x - x0), float(z - p.H / 2))
+
+    def leaf_y(s):  # the catch leaf's middle line, unpressed
+        return p.y_flat - float(np.interp(s, p.flex.s, p.flex.catch)) - LEAF_T / 2
+
+    slot, z = p.slot_end(), sum(p.z_blade) / 2
+    root, tip = slot - 0.3, p.arm
+    # a V is two leaves in series and the judge reads one cantilever: declared is the one that strains as flex_v's beam
+    # says the V does at the free end's travel. That figure is calculated, not measured; freedom, bite and way are
+    size = (math.sqrt(1.5 * LEAF_T * PRESS / p.flex.strain), LEAF_T)
+    spring = Spring("tongue", root=at(p.x_cover - root, leaf_y(root), z), tip=at(p.x_cover - tip, leaf_y(tip), z),
+                    bend=(1.0, 0.0, 0.0), state=delivered(karat), steps=("solder", "harden", "polish"), size=size)
+    return Closure("box clasp", ("tongue",), path=(joint.release.motion,),
+                   pressed=(("tongue", joint.release.shapes["tongue"]),), holds="undercut", spring=spring,
+                   touch=(at(p.x_free - PAD[0] / 2, p.W / 2 + PRESS + 1.5 * PRESS_CLEAR + PAD[1], p.H / 2),
+                          (-1.0, 0.0, 0.0)))
 
 
 def safety_failures(joint: Joint, steps: int = MOTION_STEPS) -> list[str]:

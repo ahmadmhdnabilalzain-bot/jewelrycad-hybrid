@@ -13,10 +13,13 @@
 - Third round: step-cut claw tabs lie on the crown (side stones passed on one machine only) and `to_mesh` collapses a
   2.5 um pinch (C0045) `96b28d6f`; box clasp vent 2.0 mm, proved on the written STL files.
 - Box clasp seats: all cut at one level; the 0.008 mm was the check reading a hinge root beside the wall.
+- Box clasp 4.3-5 mm wide bent its spring 0.6-0.8 % (limit 0.42): `plan()` now lengthens the box (4.3 mm: 9.7 -> 11.3).
+  `joints.box_clasp.closure()` declares it to `bench.closures`; passes on the written box and tongue.
 
 ## Not done / found
-- Waiting on the closures fields in the lead's tip: lever back, omega, box clasp declare `Order.closures`, `pins`,
-  spring state. Judge: a spring leaf free of every wall but its root (slit 0.2+), hinge bores on one line.
+- Line bracelet: written laid out flat, so its clasp is never shut in the file and `Closure` cannot be measured there.
+  It stays undeclared (a remark). The closure's strain uses the V's equivalent leaf from `flex_v`: calculated.
+- Lever back, omega: the fitting is bought and not in the file; no body of ours moves, so nothing to declare.
 - Waiting on castings in the light version: the light hinged bangle does not sign today.
 - A job must declare a bangle's halves (`Piece(castings=...)`), else `bench.split` refuses them: 0.11 mm.
 - `split._laid_out` names equal parts by volume only: a pressed left hinge is told as "hoop_l and arm_r".

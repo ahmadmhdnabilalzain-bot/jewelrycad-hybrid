@@ -21,8 +21,9 @@ import export  # noqa: E402
 import final_check as F  # noqa: E402
 import joints as J  # noqa: E402
 import seats  # noqa: E402
-from bench import checklist  # noqa: E402
+from bench import checklist, closures as C  # noqa: E402
 from cad import bracelets as K  # noqa: E402
+from cad.bracelets import model  # noqa: E402
 BC = importlib.import_module("joints.box_clasp")  # the package hands out the function under the same name
 
 _spec = importlib.util.spec_from_file_location("line_cases", HERE / "test_bracelet_line.py")
@@ -90,7 +91,47 @@ def test_the_written_box_and_tongue_close_hold_release_and_drain():
         assert abs((floor ^ shell).volume() - floor.volume()) < 1e-6, f"no {wall} mm of floor beside the vent"
 
 
+def test_the_declared_closure_holds_opens_and_springs_on_the_written_files():
+    """bench.closures, the piece's own judge of what opens: the written box and tongue, shut."""
+    joint = J.box_clasp(4.3, safety=False)
+    with tempfile.TemporaryDirectory() as tmp:
+        parts = []
+        for name in ("box", "tongue"):
+            path = Path(tmp) / f"{name}.stl"
+            export.clean_for_stl(seats.manifold_to_trimesh(joint.body(name).solid))[0].export(path)
+            parts.append((name, seats.trimesh_to_manifold(trimesh.load(path))))
+    order = checklist.Order("bracelet", "18k", bodies=2, bangle=True)
+
+    def judged(closure):
+        asm = model.Piece("tennis", parts, 60.0, 60.0, closures=[closure])
+        return C.check(seats.manifold_to_trimesh(asm.metal()), order, asm, [])
+
+    cl = BC.closure(4.3)
+    bad, said = judged(cl)
+    assert not bad, bad
+    assert any("snaps" in w or "undercut" in w for w in said), said
+    soft, _ = judged(replace(cl, spring=replace(cl.spring, state="cast")))
+    assert any("yield" in w for w in soft), soft
+    shut, _ = judged(replace(cl, pressed=(("tongue", parts[1][1]),)))  # a button that goes nowhere
+    assert shut, "an unpressed tongue was let out"
+    for line in said:
+        print("   ", line)
+
+
+def test_no_width_of_box_clasp_takes_a_set():
+    """A narrow tongue's base leaf is thickened to fill the box, and stiffened it threw the bend into the catch leaf:
+    0.6 to 0.8 % between 4.3 and 5 mm wide, at the length the builder chose itself."""
+    for karat in (14, 18):
+        for width in (4.0, 4.3, 4.6, 5.0, 5.5, 6.36, 10.5):
+            p = BC.plan(width, karat)
+            assert p.flex.strain <= BC.strain_limit(karat), (karat, width, p.L, p.flex.strain)
+
+
 if __name__ == "__main__":
+    test_no_width_of_box_clasp_takes_a_set()
+    print("ok spring")
+    test_the_declared_closure_holds_opens_and_springs_on_the_written_files()
+    print("ok closure")
     test_the_written_box_and_tongue_close_hold_release_and_drain()
     print("ok written file")
     test_the_box_without_its_core_vent_is_refused()
