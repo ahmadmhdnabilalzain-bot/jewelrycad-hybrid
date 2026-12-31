@@ -26,3 +26,17 @@
   proof: narrowest cut 0.17 mm, 10 of 10 printers in both weights
   element: pave.carved_field
   piece: rg173
+- what: a carved field looked ragged beside every bead, though each printer took it
+  seen: two judges, saw-tooth steps of 0.05 to 0.1 mm beside the outer beads and a trough that came and went
+  cause: rims, arms, cuts and trough were cut into each other one after another; every meeting left a step
+  cure: one height for the whole field, a turned slope and a single collar round stones and beads, softly joined and smoothed
+  proof: once round the test disc no place moves by more than 0.004 mm against its neighbours; test_scallop holds it
+  element: pave.carved_field
+  piece: rg173
+- what: a bridge that sweeps up a round drum had a torn hairline where the two met
+  seen: only in a close picture; every check passed
+  cause: the sweep ran level just before the wall, so the two faces lay within 0.03 mm of each other
+  cure: sides on the drum's own tangents, and the sweep carried on 0.02 mm through the wall so that it meets it at an angle
+  proof: a picture 0.9 mm wide shows one clean line
+  element: shank.bypass
+  piece: rg173

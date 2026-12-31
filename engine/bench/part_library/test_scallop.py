@@ -178,6 +178,27 @@ def test_a_free_edge_runs_smooth_past_the_arms():
         assert np.ptp(h) < 0.02, (side, h.round(3))
 
 
+def test_a_slope_makes_one_smooth_field_with_a_ditch():
+    chart, stones, beads, border, edge = disc()
+    far = float(np.hypot(*np.asarray(border)[0]))
+    top, low = 0.25, seats.girdle_height(1.0) - scallop.SUNK
+
+    def slope(p):
+        u = np.clip((np.hypot(p[:, 0], p[:, 1]) - (far - 0.36)) / 0.36, 0, 1)
+        return low + (top - low) * u * u * (3 - 2 * u)
+    field = scallop.carve(chart, stones, beads, border, karat=18, under=-BODY, edge=edge, lip=top, slope=slope)
+    metal = seats.manifold_to_trimesh(solids.only_body(field.add, 'slope'))
+    assert metal.is_watertight
+    reach = max(np.hypot(s, v) + d / 2 for s, v, d in stones)
+    q = np.linspace(0, 2 * np.pi, 720, endpoint=False)
+    for r in np.arange(reach + 0.04, far - 0.02, 0.05):            # once round, half a degree a step: no cut, no step, no tooth
+        h = heights(chart, metal, r * np.stack([np.cos(q), np.sin(q)], 1))
+        turn = np.abs(np.roll(h, 1) + np.roll(h, -1) - 2 * h)
+        assert turn.max() < 0.004, (r, turn.max())
+    edge_line = heights(chart, metal, (far - 0.01) * np.stack([np.cos(q), np.sin(q)], 1))
+    assert np.ptp(edge_line) < 0.01 and abs(edge_line.mean() - top) < 0.01, 'the rim keeps its height all round'
+
+
 def refused(words: str, case: str, **kw):
     chart, stones, beads, border, edge = CASES[case]()
     change = {'chart': chart, 'stones': stones, 'beads': beads, 'border': border, 'karat': 18, 'under': -BODY, 'edge': edge} | kw
@@ -190,6 +211,7 @@ def refused(words: str, case: str, **kw):
 
 
 def test_planted_faults_are_refused():
+    refused('a slope belongs', 'straight', slope=lambda p: p[:, 0] * 0)
     refused('under the sunk floor', 'disc', under=-0.45)                    # the floor would be a skin
     refused('an arm of 0.2 mm', 's_row', arm=0.2)
     refused('an arm of 0.45 mm', 's_row', karat=21)                        # 21k wants 0.50

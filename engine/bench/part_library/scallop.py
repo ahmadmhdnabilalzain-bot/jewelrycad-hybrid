@@ -40,6 +40,10 @@ WELL = 0.01             # air round a girdle, on the radius
 BALL = 0.20             # where a stone stands this near the border there is no room for a cut between them that prints or polishes:
 NEAR = (0.32, 0.46)     # its rim runs into the border as a scallop, filled as a ball of this radius would. mm from girdle to border:
                         # all filled, nothing filled
+ARM_LOW = 0.08          # with a slope: an arm crosses the ditch this far under the collars, so that the ditch reads as one
+COLLAR_FALL = 0.24      # the collar's way down to the floor,
+SOFT = 0.10             # how softly collar, arms and slope run into each other,
+NOTCH = 0.16            # and the radius that fills the notches between stones and beads
 STEP = 0.02             # the net the face is drawn on
 
 
@@ -164,6 +168,20 @@ def _closed(face, area: shapely.Polygon, step: float):
     return RegularGridInterpolator((s, v), ndimage.gaussian_filter(np.maximum(up, 0), 1.0))
 
 
+def _polished(face, area: shapely.Polygon, step: float, soft: float = 0.05):
+    """The same face without a crease, as polishing leaves it; the border itself keeps its height."""
+    (s0, v0), (s1, v1) = np.array(area.bounds).reshape(2, 2)
+    pad = 5 * soft
+    s, v = np.arange(s0 - pad, s1 + pad, step), np.arange(v0 - pad, v1 + pad, step)
+    h = face(np.stack([k.ravel() for k in np.meshgrid(s, v, indexing='ij')], 1)).reshape(len(s), len(v))
+    smooth = RegularGridInterpolator((s, v), ndimage.gaussian_filter(h, soft / step), method='cubic')
+
+    def out(p):
+        inside = _ease(shapely.distance(area.exterior, shapely.points(p)) / (3 * soft))
+        return face(p) * (1 - inside) + smooth(p) * inside
+    return out
+
+
 def cores(stones, beads) -> list[tuple[float, float]]:
     """What the setter's bur, as wide as each stone, leaves of every bead: (share of its section, mm across the thickest
     place that is left). `stones`, `beads`: as for `carve`."""
@@ -178,9 +196,12 @@ def cores(stones, beads) -> list[tuple[float, float]]:
 
 def carve(chart, stones, beads, border, *, karat: int, under: float, edge: str = 'lip', lip: float | None = None,
           sunk: float = SUNK, rim: float = RIM, roll: float = ROLL, arm: float | None = None, clearance: float = 1.0,
-          step: float = STEP) -> Field:
+          step: float = STEP, slope=None, arm_low: float = ARM_LOW) -> Field:
     """under: the underside of the metal, over the chart (a piece's own body below it is untouched); lip: the border's
-    height; arm: every arm's width (the bead's own if not said); clearance: how far above the face the old metal goes."""
+    height; arm: every arm's width (the bead's own if not said); clearance: how far above the face the old metal goes.
+    slope: the border's whole inner side as one function, heights over the chart at points (n, 2), for instance a profile
+    turned round a disc. The field is then ONE surface: that slope, and a single collar round stones and beads together,
+    joined softly; no cuts beside the arms, which run `arm_low` under the collar."""
     stones, beads = np.atleast_2d(np.asarray(stones, float)), np.atleast_2d(np.asarray(beads, float))
     if edge not in ('lip', 'free'):
         raise ValueError(f"edge {edge!r}: 'lip' or 'free'")
@@ -203,6 +224,33 @@ def carve(chart, stones, beads, border, *, karat: int, under: float, edge: str =
     high = (float(upper.max()) + LIP) if lip is None else float(lip)
 
     to_border = [a for a in arms if a[1] == 'border']
+    if slope is not None and edge != 'lip':
+        raise ValueError("a slope belongs to edge='lip'")
+    if slope is not None:
+        group = shapely.union_all([shapely.Point(s, v).buffer(d / 2, 64) for s, v, d in np.vstack([stones, beads])])
+        group = group.buffer(NOTCH, 64).buffer(-NOTCH, 64)
+        wedges = []
+        for _, to, a, b, w in arms:
+            ahead = (b - a) / max(np.linalg.norm(b - a), 1e-9)
+            side = np.array([-ahead[1], ahead[0]]) * w / 2
+            wide = 1 + (FAN if to == 'border' else 0)
+            if to == 'border':
+                b, wide = b + 0.4 * ahead, wide + 0.4 * FAN / max(np.linalg.norm(b - a), 0.1)    # on past the border: no corner in the field
+            wedges.append(shapely.Polygon([a + side, a - side, b - side * wide, b + side * wide]))
+        wedges = shapely.union_all(wedges)
+        shapely.prepare([group, wedges])
+
+    def one_face(p):
+        at = shapely.points(p)
+        crest = float(upper.min()) + rim
+        collar = floor + (crest - floor) * (1 - _ease((shapely.distance(group, at) - RIM_W) / COLLAR_FALL))
+        ridge = floor + (crest - arm_low - floor) * (1 - _ease(shapely.distance(wedges, at) / COLLAR_FALL))
+        top = _larger(_larger(collar, ridge, SOFT), np.asarray(slope(p), float), SOFT)
+        if len(stones) > 1:
+            near = np.sort([np.hypot(p[:, 0] - cs, p[:, 1] - cv) - d / 2 for cs, cv, d in stones], axis=0)[:2].sum(0)
+            web = float(girdle.min()) - np.clip(WEB - near, 0, WEB) / 2
+            top = np.where(near < 2 * WEB, np.minimum(top, web + (high + 1 - web) * _ease(near / WEB - 1)), top)
+        return top
 
     def face(p):
         # the rims, cut away beside every arm that runs to the border
@@ -240,7 +288,7 @@ def carve(chart, stones, beads, border, *, karat: int, under: float, edge: str =
     net = _net(area, step, roll)
     room = (np.min([np.hypot(net[0][:, 0] - cs, net[0][:, 1] - cv) - d / 2 for cs, cv, d in stones], axis=0)
             + shapely.distance(area.exterior, shapely.points(net[0])))
-    top = face(net[0]) + _closed(face, area, step)(net[0]) * (1 - _ease((room - NEAR[0]) / (NEAR[1] - NEAR[0])))
+    top = _polished(one_face, area, step / 2)(net[0]) if slope is not None else face(net[0]) + _closed(face, area, step)(net[0]) * (1 - _ease((room - NEAR[0]) / (NEAR[1] - NEAR[0])))
     add, cut = _body(net, top, under), _body(net, top, high + clearance)
     wells = m3d.Manifold.batch_boolean([m3d.Manifold.cylinder(high + clearance - g, d / 2 + WELL, circular_segments=128)
                                         .translate((cs, cv, g)) for (cs, cv, d), g in zip(stones, girdle)], m3d.OpType.Add)
