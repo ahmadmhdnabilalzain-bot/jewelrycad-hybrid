@@ -41,6 +41,7 @@ STONE, RIM, WALL = size('stone centre'), size('bezel lip'), size('thinnest wall'
 LEDGE = 0.1                                     # mm, what the stone lies on: the bench's light hole is that much smaller
 TUBE_R = STONE / 2 + max(RIM, WALL - LEDGE)     # 216 px across on the photo
 TUBE_TOP = BORE / 2 + 2.125
+MEANT = size('target weight')                   # g, told beside the weight the build comes to
 LOW = BORE / 2 - 1.675                          # mm, under everything of the head
 ROOT, TAPER, SWELL = 0.60, 0.92, 1.14                       # of the wire: the last half turn thins, then rolls into its round end
 
@@ -276,7 +277,7 @@ def main(photo: str, out: str) -> int:
     over = look.outline(photo, piece.camera, piece.metal)
     over['image'].save(out / 'outline.png')
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones)
-    print('grams', rep['grams'], 'meant', size('target weight'))
+    print('grams', rep['grams'], 'meant', MEANT)
     print('outline', over['overlap'], '| castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'])
     look.beside_photo(photo, piece, out / 'views')[0].save(out / 'sheet.png')
     return 0 if rep['castable'] else 1

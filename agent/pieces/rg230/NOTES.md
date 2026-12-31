@@ -2,24 +2,24 @@
 - Counted on the photo: one plain band, five scrolls (A, B, C, E, G) and a short strut (F) to one side of it, one tube bezel,
   one round stone. **There is no leaf**: what was read as one is the fifth scroll G, lying on the far shoulder and seen along
   its own plane. Enlarged five times, its round wire end shows between its two strands. G is drawn in finer wire.
-- Measured on the photo at 102 px/mm, then built: wire 0.72 wide by 0.82 high (G 0.56 by 0.66); round ends 0.73 to 0.78, so
-  the wire only swells a little into its end, no balls; collet 2.12 outside; stone 1.4; band 0.90 wide at the head, 1.28 at
-  the back, 0.97 to 1.03 thick.
+- Measured on the photo at 102 px/mm, then built: wire 0.63 wide by 0.71 high (G 0.50 by 0.60), its last half turn a little
+  thinner, then swelling by a seventh into a round ball; collet 2.12 outside; stone 1.4; band 0.86 wide at the head, 1.24 at the back,
+  0.95 to 1.03 thick, its outer edges rolled 0.28, the finger's side 0.18.
+- The wires are fitted together to the outline AND to every opening one sees through, then drawn as smooth strokes. The camera looks
+  down 42 degrees: a ball that hides the wire behind it on the photo still has 0.4 mm of air round it here.
 - Camera: refitted on the band's own outline (0.9 px rms). The tool's camera before it was 5 degrees off.
-- Against the photo: outer outline overlap 0.99; edge to edge 0.03 mm median, 0.09 at the 95th percentile. The overlap the
-  sign-off prints (0.93) counts the openings, which the photo has painted black, and thin slits of its own.
-- Decided, not seen: the US 7 bore; the band behind the finger; an open light hole under the stone; the finger side, flat with
-  its edges rounded 0.18; G's far strand hangs up to 0.5 mm lower than the other scrolls, beside the band (the height at which
-  its strands clear each other and still fall on the photo's pixels).
-- Differs from the photo on purpose, for the caster: the wedge between G and the band, right of the collet, narrows below
-  0.13 mm on the photo and would fill with metal; ours ends 0.5 mm sooner in a soldered joint. C's end stops 0.1 mm shorter, so
-  that 0.3 mm of air stays to the collet. Joints between wires have a 0.15 mm fillet, on the band and collet 0.18.
-- Setter: from the collet's lip outward every other piece of metal lies at least 7.8 degrees below level; the pusher is free
-  all round. The lip is as thin as the photo's (0.36, rounded in and out).
-- Light version: the same head and the same outside at the head; the band is 0.90 thick (0.88 at the back) and 1.08 wide at
-  the back.
-- Grid: laid along the band (angle, width, height) in two welded zones, so that the band's crisp edges are grid rows. A cubic
-  grid left a saw line there.
+- Against the photo: outer outline overlap 0.99; edge to edge 0.03 mm median, 0.06 at the 95th percentile, 0.10 worst.
+- Openings, px on the photo / ours: front curl 4676 / 5863; between front curl and back wire 2106 / 1637; under the front stem 23041 /
+  22165; middle curl 4201 / 3227; behind the collet 109 / 170; shoulder triangle 1871 / 1313; a sliver of 108 in the back curl: closed.
+- Decided, not seen: the US 7 bore; the band behind the finger; an open light hole under the stone; the flat finger side; the
+  heights of the wires, which are the ones that keep 0.4 mm of air round each ball.
+- On purpose for the caster: G's ball leans on the band's edge in a soldered joint, a slit there would fill. Joints between
+  wires have a 0.15 mm fillet, on the band and collet 0.18; the bridge from the middle to the front curl is 0.44 by 0.59.
+- Setter: from the collet's lip outward all other metal lies at least 4.8 degrees below level; the pusher is free all round.
+- The wall round the light hole is 0.46: the bench's seat inside the photo's tube leaves no more. A hole of our own made it 0.5, but
+  then the checker cannot prove the stone's height, so the bench's seat stayed.
+- Light version: the same head and outside at the head; the band is 0.90 thick (0.88 at the back) and 1.06 wide at the back.
+- Grid: laid along the band (angle, width, height) in two welded zones, so that the band's edges are grid rows.
 - Source: every size comes from the photo. A search also showed a page of sizes measured on the designer's own file
   (`analysis/pairs/rg230.md`); no number was taken from it, and the designer's file was not opened.
 - Rebuild: `uv run python agent/pieces/rg230/build.py <photo> <out>`; the traced points are at the top of build.py.
