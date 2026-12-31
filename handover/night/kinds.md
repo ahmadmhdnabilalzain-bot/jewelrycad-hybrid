@@ -49,11 +49,11 @@ No figure was found for passa or hilal sizes. An anklet's brief and finished wor
 
 ## Known not to work
 
-A sound **hair comb does not reach the hand-over** (tried: 100 x 48 x 1.5 mm with eight teeth). It passes the standard
-sign-off's measures up to the lighter version, whose castability check cuts the lightened mesh into tens of millions of
-triangles and is killed for memory. `engine/castability.py` `skin_samples` (`subdivide_to_size`) is the place; halving the
-longest edge instead was tried and was not enough. It is a weakness of the check for large flat pieces with openings, not of
-the order path. Until it is mended, a comb order ends without files. Tiara, crown, hairpin, passa and hilal have no planted
+A sound **hair comb does not reach the hand-over** (tried: 100 x 48 x 1.5 mm with eight teeth). The lighter version's
+cut (`engine/lighten.py`) leaves a mesh of needle triangles: of 224,922 faces 20,188 are under 0.03 mm high and over 3 mm
+long, up to 100 mm. The castability check cuts every triangle to 0.3 mm edges, which would make about 967 million of them
+(an even mesh of that area: about 132,000), and is killed for memory. The fault is the mesh the cut leaves, not the check
+or the order path. Until it is mended, a comb order ends without files. Tiara, crown, hairpin, passa and hilal have no planted
 piece that was run to the hand-over either; a large one may meet the same limit.
 
 ## What the web side needs (nothing under web/ was changed)
