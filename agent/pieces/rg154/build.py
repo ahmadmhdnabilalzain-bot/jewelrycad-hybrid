@@ -61,8 +61,10 @@ GAPS = (424, 501, 583.5, 671, 764, 857, 957.5, 1055, 1156.5, 1250.5, 1344.5, 143
 HEAD = (1002, 1026.5)                           # px: the middle of the stone's girdle
 GIRDLE_Z = 12.2                                 # height over the finger's axis, from the climb of the arm (ARM_RISE); the
                                                 # stone's 187 px are 1.75 to 1.77 mm for every height between 12 and 13
-PETAL_T = 1.0                                   # measured upright, so 0.82 across on the legs; `light` PETAL_T_LIGHT
-PETAL_T_LIGHT, ARM_T_LIGHT = 0.75, 0.85         # taken off the undersides: what the photo shows stays
+PETAL_T = 1.0                                   # measured upright, so 0.82 across on the legs
+SLIM = 0.05                                     # `light`: so much less, square to the skin, under the petals and the arm and all round the
+                                                # outside of the band behind the row. No view shows it (bench.shown_loss: from 0.06 on)
+SLIM_FROM = {1: (48, 75), -1: (100, 118)}       # degrees from the head, right and left: from the row's end, and behind the split
 # The petals, mm out from the head's axis and across: fitted all at once to 16 corners of the three kites and their openings
 # (lines laid through the photo's edges and the build's alike, 1.0 px left), with one more unknown, how high they stand.
 PETAL = [(0.30, 0.184), (2.609, 1.943), (5.098, 0.0)]     # half outline before rounding
@@ -80,9 +82,11 @@ PETAL_SLOPE = [(1.04, 0), (1.25, 37), (2.2, 34.5), (2.58, 32.8), (2.77, 30.5), (
 # second face, whose inner line stands 28 px from the point.
 CRISP, BROAD, OPENING = 0.065, 0.20, 0.09
 TIP_FACE = {'bottom': 0.27}                     # the second face at the lower petal's tip: 28 px long
-DIP, DIP_FROM = 0.14, (0.95, 1.36)              # beside the stone the petals' faces bend down under it: mm deep, mm from its axis
-ARM_DIP, ARM_DIP_FROM = 0.08, (0.85, 1.40)      # and the other arm's, nearer to the stone
+ROOT_EASE, ROOT_SLOPE = (0.62, 1.42), 0.10      # from here on the petals' upper faces are as the shine tells; nearer to the stone they
+                                                # run on under it in one long hollow curve that ends this steep: no bend beside the stone
+ARM_DIP, ARM_DIP_FROM = 0.08, (0.60, 3.2)       # the other arm's face sinks this much under the stone: mm deep, mm from its axis
 UNDER_DIES = 0.46                               # the lower plane of the inner sides starts this far along them, outside the hub
+PETAL_FILLET, HUB_FILLET = 0.17, 0.30           # the hollow corners between two petals, and on the left between petals, claws and core
 CORNER = 0.10                                   # the petals' corners seen from above; the openings' are 0.15
 ROOT_CLOSED = 1.27                              # the right petal's opening starts at x = 1140 px, straight behind the prong
 PETALS = {'top': 90.0, 'right': 0.0, 'bottom': 270.0}
@@ -120,11 +124,15 @@ LEG_AT = (-0.92, 0.92)                          # arc mm of their middles
 BENCH = ('Cast it in TWO parts, rg154_ring.stl and rg154_flower.stl, set the row, then join them. The signed file rg154.stl '
          'shows them joined: it is not for casting. Reason: with the flower on, 10 of the 28 beads of the row cannot be reached.',
          'First set and tighten the 13 stones of the row: without the flower a 0.5 mm pusher reaches all 28 beads with '
-         '0.3 mm to spare. The two stones behind the legs (sixth and eighth from the left) go in leaning, with 0.1 mm to spare.',
+         '0.29 mm or more to spare, in both weights. The two stones behind the legs (sixth and eighth from the left) go in leaning, with 0.1 mm to spare.',
          'Then join the flower, straight down, at three faces: the tops of the two legs under the upper petal (0.3 to 0.4 mm2 each) and '
          'the end of the arm against the core under the centre stone (about 0.7 mm2, light version 0.5). Laser weld, no flame: the row is '
          'set. Lay a small fillet of weld round both leg tops, fill the seam at the arm and polish it away.',
-         'Set the centre stone last.')
+         'Set the centre stone last.',
+         'The tips of the petals bend if they catch hard. A pull straight up or down at the tip of the right or lower petal starts to bend '
+         'it at its root, as cast, at 3.8 N (light version 3.4 N), about 0.35 kg. A snag on clothing is taken as 20 N, 2 kg: our assumption, '
+         'no source; the 90 MPa yield of cast 18k behind the figures is itself of low grade. So: age harden the flower before it is '
+         'joined, and tell the wearer.')
 LEG_R = 0.31                                   # half its thickness
 LEG_LOW = -0.95                                # so far under the band's face it has sunk wholly into the flank: no end stands proud
 LEG_FACE = 0.83                                # where its middle passes the face, along the finger
@@ -190,6 +198,17 @@ def petal_rise(out) -> np.ndarray:
 
 # ---------------------------------------------------------------- the metal, exact CAD
 
+def root_face(out) -> np.ndarray:
+    """How the petals' upper faces lie beside the stone, on the same scale as petal_rise and one with it from ROOT_EASE on."""
+    a, b = ROOT_EASE
+    r = np.linspace(0, 5.4, 1101)
+    steep = np.gradient(petal_rise(r), r)
+    k = np.clip((r - a) / (b - a), 0, 1)
+    steep = np.where(r < b, np.where(r < a, 0, ROOT_SLOPE + (np.interp(b, r, steep) - ROOT_SLOPE) * k), steep)
+    z = np.r_[0, np.cumsum((steep[1:] + steep[:-1]) / 2 * np.diff(r))]
+    return np.interp(out, r, z + petal_rise(b) - np.interp(b, r, z))
+
+
 def about_finger(man: m3d.Manifold) -> m3d.Manifold:
     """From (arc mm at the band's middle radius, along the finger, radius) to the ring."""
     def bend(p):
@@ -232,7 +251,8 @@ def arm_line(cam, head, width) -> tuple[np.ndarray, np.ndarray]:
     hidden = -(width - ARM_W) / 2 + 0.001                              # both outer sides in one
     s = np.linspace(back, head[0], 420)
     v = PchipInterpolator([back, ARM_LEAVES, *pts[:, 0], head[0]], [hidden, hidden, *pts[:, 1], pts[-1, 1] - 0.02])(s)
-    return s, UnivariateSpline(s, v, s=len(s) * 0.004 ** 2, k=3)(s)          # one clean curve within 0.004 mm of the trace
+    clean = UnivariateSpline(s, v, s=len(s) * 0.004 ** 2, k=3)(s)             # one clean curve within 0.004 mm of the trace
+    return s, np.where(s < ARM_LEAVES, np.maximum(clean, hidden), clean)     # its hidden end never pokes out of the band
 
 
 def smooth(x, a: float, b: float):
@@ -303,6 +323,19 @@ def arm(s: np.ndarray, v: np.ndarray, thick: float, planes, plate: float) -> m3d
         return loft(rings[:, ::-1])
 
 
+def slimmer(ring: m3d.Manifold, width: float) -> m3d.Manifold:
+    """The light version's band: its outside drawn in by SLIM behind the row, fading in over some 20 degrees."""
+    def draw_in(p):
+        a, rad, y = np.degrees(np.arctan2(p[:, 0], p[:, 2])), np.hypot(p[:, 0], p[:, 2]), p[:, 1]
+        k = np.where(a > 0, smooth(a, *SLIM_FROM[1]), smooth(-a, *SLIM_FROM[-1]))
+        up, side = rad - (R_OUT - ROUND), np.abs(y) - (width / 2 - ROUND)          # over the rounding's middle
+        n = np.stack([np.maximum(up, 0), np.maximum(side, 0)], 1)
+        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), ROUND / 2)            # inside the metal nothing moves far
+        new = (rad - SLIM * k * n[:, 0]) / np.maximum(rad, 1e-9)
+        return np.stack([p[:, 0] * new, y - np.sign(y) * SLIM * k * n[:, 1], p[:, 2] * new], 1)
+    return ring.refine_to_length(0.25).warp_batch(draw_in)
+
+
 def crotch(width: float, s: np.ndarray, v: np.ndarray) -> m3d.Manifold:
     """The floor of the split: a hollow that starts as a fine point, breaks through to the finger where the slot is wide
     enough to cast and polish, and there runs out into the slot's two walls. No step, no edge across the slot."""
@@ -330,6 +363,50 @@ def crotch(width: float, s: np.ndarray, v: np.ndarray) -> m3d.Manifold:
     except ValueError:
         man = loft(rings[:, ::-1])
     return about_finger(man)
+
+
+def in_strips(man: m3d.Manifold, at) -> m3d.Manifold:
+    """The same body with its faces cut along x = +-at and y = +-at: bent afterwards, every strip stays straight across.
+    Triangles laid at random tip sideways instead, and a polished face shows it as a wavy line."""
+    mesh = man.to_mesh64()
+    v, f = np.array(mesh.vert_properties[:, :3]), np.array(mesh.tri_verts, np.int64)
+    for axis in (0, 1):
+        for level in np.r_[-np.array(at)[::-1], at]:
+            h = v[:, axis] - level
+            h[np.abs(h) < 1e-6] = 0
+            v[h == 0, axis] = level
+            s = np.sign(h).astype(int)
+            cut = (s[f].min(1) < 0) & (s[f].max(1) > 0)
+            if not cut.any():
+                continue
+            new, pts = {}, []
+
+            def middle(a, b):
+                key = (min(a, b), max(a, b))
+                if key not in new:
+                    a, b = key
+                    q = v[a] + (v[b] - v[a]) * (h[a] / (h[a] - h[b]))
+                    q[axis] = level
+                    new[key] = len(v) + len(pts)
+                    pts.append(q)
+                return new[key]
+            out = [f[~cut]]
+            for tri in f[cut]:
+                k = next((i for i in range(3) if s[tri[i]] == 0), None)
+                if k is not None:                                     # through one corner: two halves
+                    a, b, c = np.roll(tri, -k)
+                    m = middle(b, c)
+                    out.append([[a, b, m], [a, m, c]])
+                else:                                                 # one corner alone on its side
+                    k = next(i for i in range(3) if s[tri[i]] != s[tri[i - 1]] and s[tri[i]] != s[tri[(i + 1) % 3]])
+                    a, b, c = np.roll(tri, -k)
+                    m, n = middle(a, b), middle(a, c)
+                    out.append([[a, m, n], [m, b, c], [m, c, n]])
+            v, f = np.vstack([v, *[q[None] for q in pts]]), np.vstack(out)
+    got = m3d.Manifold(m3d.Mesh64(vert_properties=v, tri_verts=f.astype(np.uint64)))
+    if got.status() != m3d.Error.NoError or abs(got.volume() - man.volume()) > 1e-4:
+        raise ValueError(f'the cut into strips changed the body: {got.status()}')
+    return got
 
 
 def head_plate(head, thick: float) -> m3d.Manifold:
@@ -395,19 +472,22 @@ def head_plate(head, thick: float) -> m3d.Manifold:
         claw = shapely.Point(far * np.cos(a), far * np.sin(a)).buffer(PRONG_D / 2 + 0.012, 48)
         lobe = shapely.union(claw, shapely.Point(0, 0).buffer(STONE_D / 4)).convex_hull
         lobes.append(lobe)
-    plan = shapely.union_all([*plan, core, *lobes])
-    roots = plan.buffer(0.17, 16).buffer(-0.17, 16).difference(plan)      # small fillets where the petals meet
-    # the hub, its lobes and the fillets in one plate of one height: no steps, no upright lines round the claws' feet
-    hub = shapely.union_all([core, *lobes, roots.buffer(0.01)]).buffer(0.10, 32).buffer(-0.10, 32)
+    # the hub is cut out of one outline of the whole flower, its hollow corners filled: hub and petals have the same walls
+    whole = shapely.union_all([*plan, core, *lobes])
+    closed = lambda by: whole.buffer(by, 48).buffer(-by, 48)
+    claws_side = closed(HUB_FILLET).intersection(shapely.box(-9, -9, 0, 9))
+    whole = shapely.union_all([whole, closed(PETAL_FILLET), claws_side])
+    reach = PETAL[0][0] + (PETAL[1][0] - PETAL[0][0]) * UNDER_DIES
+    hub = whole.intersection(shapely.box(-reach, -reach, reach, reach))
     hub = max(getattr(hub, 'geoms', [hub]), key=lambda g: g.area)
     plate.append(block(hub, -thick, -BROAD))
     flat = (m3d.Manifold.batch_boolean(plate, m3d.OpType.Add) - m3d.Manifold.batch_boolean(cuts, m3d.OpType.Add))
-    flat = flat.simplify(0.0005).refine_to_length(0.035)
+    flat = in_strips(flat.simplify(0.0005), np.r_[np.arange(0.55, 5.35, 0.04)])
 
     def dish(p):
         out = np.maximum(np.abs(p[:, 0]), np.abs(p[:, 1]))            # along whichever petal the point belongs to
-        dip = DIP * (1 - smooth(np.hypot(p[:, 0], p[:, 1]), *DIP_FROM)) * (1 + p[:, 2] / thick)      # the underside stays
-        return np.stack([p[:, 0] + head[0], p[:, 1] + head[1], p[:, 2] + PETAL_TOP + petal_rise(out) - dip], 1)
+        low, k = petal_rise(out), 1 + p[:, 2] / thick                 # the underside stays level round the hub
+        return np.stack([p[:, 0] + head[0], p[:, 1] + head[1], p[:, 2] + PETAL_TOP + low + (root_face(out) - low) * k], 1)
     return flat.warp_batch(dish)
 
 
@@ -534,10 +614,12 @@ def solid(cam, width: float, light: bool = False) -> tuple:
     the row is set, against three faces that nobody sees: the tops of the two legs and the end of the arm."""
     head = head_place(cam)
     s, v = arm_line(cam, head, width)
-    petal_t, arm_t = (PETAL_T_LIGHT, ARM_T_LIGHT) if light else (PETAL_T, BAND_T)
+    petal_t, arm_t = (PETAL_T - SLIM, BAND_T - SLIM) if light else (PETAL_T, BAND_T)
     middle, row = centre(head, petal_t), pave()
     plate, legs, hole = head_plate(head, petal_t), ties(row.cutters, width), wires.finger_hole(BORE)
     ring = m3d.Manifold.batch_boolean([band(width), arm(s, v, arm_t, arm_planes(cam, s, v), petal_t), crotch(width, s, v)], m3d.OpType.Add)
+    if light:
+        ring = slimmer(ring, width)
     bodies = (seats.apply_settings(ring + plate, [middle, row], max_faces=None) + legs - hole).simplify(0.0002).decompose()
     joined = _clean(sum(bodies[1:], bodies[0]))
 
