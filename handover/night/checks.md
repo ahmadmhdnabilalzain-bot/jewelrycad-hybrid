@@ -54,6 +54,7 @@ Item 13: a turn failure is placed where the facets turn (`bench.facets`), not at
 `bench/stray.py` in the sign-off's notes names a low patch (0.04 to 0.12 mm) ringed by inward creases: a wire end grazing a
 face (`test_stray`; 0 places on rg154 here and on its builder's finished build). Not seen: an end standing clear (rg154's leg
 planted 0.39 mm out), a lump beside a plate, folded skin under a rim, a pinched point. No real fault has been caught yet.
+## Item 19: not reproduced. `gem_fit._on_metal` asks only within ON_MM (same answers, 1 to 4x faster; 0.38 s was the old worst on rg154)
 ## Open: rest of item 2; 18, 19, 20 of item 5; piece-3's other faults
 ## Seen, not mine
 `test_ci_shards` balanced fails on the untouched tip too. Still red with the lead tip 0ad5fbfd merged: `test_locket` (wall.hollow 0.44; with the reds session).
