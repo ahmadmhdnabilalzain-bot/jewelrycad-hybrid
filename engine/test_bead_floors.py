@@ -149,7 +149,7 @@ def test_no_head_function_guesses_the_karat():
                H.pave_band, free_prongs.head):
         karat = inspect.signature(fn).parameters.get('karat')
         assert karat is not None and karat.default is inspect.Parameter.empty, f'{fn.__name__} takes 18 when not told'
-    for layout in (H.claw_layout, lambda s, L, W: free_prongs.layout(s, L, W, [0, 180], karat=18)):
+    for layout in (H.claw_layout, lambda s, L, W: free_prongs.layout(s, L, W, [0, 120, 240])):
         try:
             layout('round', 4.0, 4.0)
         except TypeError as e:
