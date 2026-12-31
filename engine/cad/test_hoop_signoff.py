@@ -1,0 +1,76 @@
+"""uv run python -P engine/cad/test_hoop_signoff.py: the pair of plain 18 mm hinged hoops, signed off as a finished
+piece in both weights: four castings, the bought hinge pin and post in each, shut as worn."""
+from __future__ import annotations
+
+import sys
+import tempfile
+from dataclasses import replace
+from pathlib import Path
+
+import trimesh
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import final_check  # noqa: E402
+import seats  # noqa: E402
+from bench import checklist, versions  # noqa: E402
+from bench.piece import Piece as Finished  # noqa: E402
+from cad import earring_hoop as EH  # noqa: E402
+from cad.bracelets.model import Piece  # noqa: E402
+from joints.base import rivet  # noqa: E402
+
+P = {"inner_d": 18.0, "width": 3.2, "thick": 2.0}
+
+
+def hoop_pair(karat: int = 18) -> Finished:
+    (hoop, arm), closure, _bought, _ = EH.hoop_parts("body", dict(P), karat)
+    h = EH.hinge_size(karat)
+    a, _, _ = EH.F.hinge_knuckles(h.width, EH.KNUCKLES, karat, pin=EH.PIN_D, wall=EH.PIN_WALL)
+    pin_wire = rivet(h.width / 2, a.dims["hole"], a.dims["pin"]).rotate([0.0, -90.0, 0.0]).translate(closure.pivot.tolist())
+    parts, hardware, links, posts = [], [], [], []
+    for side, moved in (("l", -14.0), ("r", 14.0)):
+        for name, solid, into in ((f"hoop_{side}", hoop.solid, parts), (f"arm_{side}", arm.solid, parts),
+                                  (f"pin_{side}", pin_wire, hardware)):
+            into.append((name, solid.translate([moved, 0.0, 0.0])))
+        links += [(f"hoop_{side}", f"pin_{side}"), (f"pin_{side}", f"arm_{side}")]
+        # the post is soldered into the arm at the bench: a bought part in place, not a joint
+        posts.append((f"post_{side}", seats.manifold_to_trimesh(closure.wire.translate([moved, 0.0, 0.0]))))
+    metal = trimesh.util.concatenate([seats.manifold_to_trimesh(s) for _, s in parts])
+    across = P["inner_d"] + 2 * P["thick"]  # the outer diameter, as a customer orders a hoop
+    worn = Piece("earring", parts, across, across, hardware=hardware, links=links)
+    order = checklist.Order("earrings", karat=f"{karat}k", bodies=4, design="hoop", length_mm=across,
+                            piece_type="earring.hoop")
+    return Finished(metal, [], order, camera=None, findings=tuple(posts), assembly=worn, photo_stones=[])
+
+
+def test_a_plain_hinged_hoop_passes_the_sign_off_in_both_weights(out: Path | None = None):
+    rep = versions.two_versions(hoop_pair(), out or tempfile.mkdtemp())
+    assert rep["standard"]["castable"], rep["standard"]["failing"]
+    # the light version: signed like the standard one, or refused with the reason said
+    assert rep["lightweight"]["castable"] if rep["lightweight"] else rep["lightweight_reason"], rep
+    print("light:", "signed" if rep["lightweight"] else rep["lightweight_reason"])
+
+
+def test_a_hoop_of_the_wrong_size_or_without_its_assembly_is_not_measured_as_right():
+    piece = hoop_pair()
+    sent = piece.metal
+
+    def length(order, assembly):
+        exp = replace(checklist.expected(order, []), worn_mm=checklist.worn_earrings(order, assembly, sent))
+        [r] = final_check.check_earring_length(sent, exp)
+        return r
+
+    good = length(piece.order, piece.assembly)
+    assert good.status == final_check.PASS and good.value is not None, good
+    wrong = length(replace(piece.order, length_mm=piece.order.length_mm + 4), piece.assembly)
+    assert wrong.status == final_check.FAIL, wrong
+    assert length(piece.order, None).value is None
+    moved = replace(piece.assembly, parts=[(n, m.translate([0.0, 0.2, 0.0])) for n, m in piece.assembly.parts])
+    assert length(piece.order, moved).value is None, "an assembly that is not the file's proves no size"
+
+
+if __name__ == "__main__":
+    test_a_hoop_of_the_wrong_size_or_without_its_assembly_is_not_measured_as_right()
+    print("ok test_a_hoop_of_the_wrong_size_or_without_its_assembly_is_not_measured_as_right")
+    test_a_plain_hinged_hoop_passes_the_sign_off_in_both_weights()
+    print("ok test_a_plain_hinged_hoop_passes_the_sign_off_in_both_weights")

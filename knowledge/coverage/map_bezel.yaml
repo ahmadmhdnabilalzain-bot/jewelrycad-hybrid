@@ -111,3 +111,7 @@ places:
   rows:
   - solitaire_stone_direction
   state: closed
+- decision: heavy look against strength
+  axes: [stone size]
+  rows: [mens_bezel_look]
+  state: weak

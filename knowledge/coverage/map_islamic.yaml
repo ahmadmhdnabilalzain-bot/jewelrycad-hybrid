@@ -39,3 +39,7 @@ places:
 - {decision: 'scale for shrinkage', axes: [shared row], rows: [cast_shrink_scale], state: weak}
 - {decision: 'lid hinge pin', axes: [shared row], rows: [hinge_wall_and_pin], state: weak}
 - {decision: 'verse on cufflinks: which way it reads', axes: [shared row], rows: [cufflink_face_mirror], state: weak}
+- decision: a circle of letters held
+  axes: [layout]
+  rows: [calligraphy_circle_holds]
+  state: weak

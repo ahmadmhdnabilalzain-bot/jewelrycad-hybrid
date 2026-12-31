@@ -172,3 +172,14 @@ decisions:
       which foot direction is our reading
     agrees: []
     supersedes: []
+
+  signet_alloy_wear:
+    question: Which karat keeps a signet crest from wearing away?
+    when: choosing the metal of a signet ring with engraving or relief
+    for: [ring.signet, head.signet_table]
+    page: agent/skills/metal_choice.md
+    answer: 'Harder wears less: 18k (about 149 HV as cast) before 21k (about 97, interpolated) and 22k (about 60); 14k harder still; platinum wears by moving metal, not losing it. Keep the crest below a raised rim and engrave deep enough (0.4 to 0.5 mm)'
+    grade: B
+    basis: karat_min_dimensions rows hv.18k.ascast.shapeways, hv.22k.ascast.fischerbuhner, hv.21k.derived; platinum line is trade knowledge; no code holds it
+    agrees: []
+    supersedes: []

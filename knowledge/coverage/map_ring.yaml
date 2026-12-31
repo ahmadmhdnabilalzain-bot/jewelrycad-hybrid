@@ -1,0 +1,21 @@
+# Ring: size, shank, width, stacking; rows are in knowledge/decisions/.
+kind: ring
+for: [ring]
+asked: 'ring size|wide band|stacking|knuckle'
+places:
+- decision: size to bore
+  axes: [US size]
+  rows: [us_size_to_bore]
+  state: weak
+- decision: shank thickness
+  axes: [karat, style]
+  rows: [shank_thickness]
+  state: weak
+- decision: comfort and head height
+  axes: [width]
+  rows: [comfort_fit_dome, ring_head_wear_height]
+  state: weak
+- decision: size for a wide band
+  axes: [width]
+  rows: [wide_band_size]
+  state: weak

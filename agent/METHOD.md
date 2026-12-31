@@ -89,6 +89,8 @@ nearest the marks, ask only "Do you already have the stones?", and list the ston
 
 ## 4. Choose the construction for each element
 
+First, before any of it: **one casting or parts?** ([page](skills/assembly.md)). Parts are modelled as parts.
+
 | It looks like | Build it with |
 |---|---|
 | Scrolls, vines, openwork, wire heads, plain bands | `bench.wires`: trace the middle lines, one filleted solid |
