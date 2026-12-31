@@ -2,7 +2,7 @@
 
     python agent/pieces/met451447/build.py DT485.jpg out/      # the museum's primary picture
 
-Four castings, delivered closed: two halves and two removable pins. frame.py holds what hoop.py and clasp.py share.
+Four castings, each a file of its own, and the closed armlet, not for casting: two halves and two removable pins. frame.py holds what hoop.py and clasp.py share.
 """
 from __future__ import annotations
 
@@ -128,7 +128,8 @@ def build(photo: Path, light: bool = False) -> Piece:
     linked = model.Piece('bangle_hinged', parts, size, inner[0], links=LINKS, hinges=[opening()])
     order = checklist.Order('bracelet', '18k', 'yellow', bodies=len(parts), design='met451447', bangle=True,
                             length_mm=INSIDE_MM, hollow='hoop, sleeves, domes and bosses; thinnest at the filigree', wall_mm=THINNEST)
-    return Piece(seats.manifold_to_trimesh(linked.metal()), [], order, photo_camera(), [], assembly=linked, remarks=REMARKS)
+    return Piece(seats.manifold_to_trimesh(linked.metal()), [], order, photo_camera(), [], assembly=linked, remarks=REMARKS,
+                 castings=tuple((name, seats.manifold_to_trimesh(m)) for name, m in parts))
 
 
 def free_meshes_early() -> None:
