@@ -1013,6 +1013,8 @@ HOLE_MM = 0.4                   # casting_rules.csv hole.min_stuller; HANDOVER 8
 HOLE_DEEP_MM = 0.6              # one and a half widths: shallower, the investment stands on its own mouth
 FEATHER_MM, FEATHER_DEG, FEATHER_LONG_MM = 0.1, 25.0, 1.0   # a wedge this thin, this sharp, this long
 FEATHER_SPACING_MM, FEATHER_JOIN_MM = 0.05, 0.2      # a strip 0.06 wide still reads as one line
+WELL_SEAT_X = 2.25                              # CD-038, a seat's own hole
+WELL_READ_MM = 0.03                               # a hole drilled exactly to the limit is not over it
 WELL_DEPTH_X, WELL_REACH_MM = 2.0, 1.6       # a blind hole up to 3.2 mm wide
 HOLE_SKY = 0.03                       # a crevice between beads or claws sees more of the sky than a well does
 BORE_MM, BORE_LONG_MM, BORE_REACH_MM = 0.6, 0.8, 6.0      # the narrowest and shortest bore, the widest looked for
@@ -1225,12 +1227,13 @@ def _ring(man, m, axis):
     return np.asarray(out)
 
 
-def check_blind_wells(surface) -> Result:
+def check_blind_wells(surface, stones: list | None = None) -> Result:
     """A hole shut at one end and deeper than WELL_DEPTH_X times its width: the investment core in it is held at one
     end only and breaks in the pour. Read from its floor, out along the floor's normal, while metal closes all round.
-    A hole open at both ends is held at both and is not read here."""
+    A hole open at both ends is held at both and is not read here. The light hole under a stone's seat may go to
+    WELL_SEAT_X (CD-038: "designer wins for seat holes; flag depth/dia > 2.25")."""
     name = 'hole.blind_deep'
-    source = 'workshop.yaml printed_pattern_minimums (depth at most twice the width); CD-038'
+    source = 'workshop.yaml printed_pattern_minimums (depth at most twice the width); under a seat CD-038 (2.25)'
     if surface is None:
         return not_measured(name, 'castability', 'the metal is not one closed solid')
     man, P, N, _ = surface
@@ -1239,10 +1242,17 @@ def check_blind_wells(surface) -> Result:
     for p, n in zip(P[first], N[first]):
         low = p + 0.08 * n
         ring = _ring(man, low, n)
+        if ring is None:
+            continue
+        u, v = _around(n)                                 # a sample lands off the axis: move onto it and look again
+        w = np.linspace(0, 2 * np.pi, 12, endpoint=False)
+        shift = (ring @ np.cos(w)) * u / 6 + (ring @ np.sin(w)) * v / 6
+        ring = _ring(man, low + shift, n)
+        p, low = p + shift, low + shift
         if ring is None or ring.max() > 1.6 * max(ring.min(), 0.05):        # not a floor in a round hole
             continue
         width = float(np.median(ring + np.roll(ring, 6)))
-        if width < 0.25 or any(np.linalg.norm(low - q) < max(w, 0.5) for _, w, q in found):
+        if width < 0.25 or any(np.linalg.norm(low - q) < max(w, 0.5) for _, w, q, _ in found):
             continue
         widths, depth = [width], 0.08
         while depth < 12:
@@ -1252,15 +1262,24 @@ def check_blind_wells(surface) -> Result:
             depth += 0.1
             widths.append(float(np.median(ring + np.roll(ring, 6))))
         wide = float(np.median(widths))
-        if depth < HOLE_DEEP_MM or depth <= WELL_DEPTH_X * wide:
+        shut = depth + 0.1
+        for _ in range(4):                                # the mouth lies within the last step: find it to 0.01 mm
+            mid = (depth + shut) / 2
+            ring = _ring(man, p + mid * n, n)
+            if ring is None or np.median(ring + np.roll(ring, 6)) > 1.6 * wide:
+                shut = mid
+            else:
+                depth = mid
+        most = WELL_SEAT_X if stones and _under_a_seat(p[None], stones) >= 1 else WELL_DEPTH_X
+        if depth < HOLE_DEEP_MM or depth <= most * wide + WELL_READ_MM:
             continue
         mouth = p + (depth + 0.1) * n
         if _first(man, p + 1e-3 * n, mouth) is None and not _hits(man, mouth, n, 40):     # open above, shut below
-            found.append((depth / wide, wide, p + depth / 2 * n))
+            found.append((depth / wide, wide, p + depth / 2 * n, most))
     if not found:
         return Result(name, 'castability', PASS, 0, WELL_DEPTH_X, 'x', source)
-    ratio, wide, at = max(found, key=lambda x: x[0])
-    return Result(name, 'castability', FAIL, ratio, WELL_DEPTH_X, 'x', source, _xyz(at),
+    ratio, wide, at, most = max(found, key=lambda x: x[0] / x[3])
+    return Result(name, 'castability', FAIL, ratio, most, 'x', source, _xyz(at),
                   f'a blind hole {wide:.2f} mm wide and {ratio * wide:.2f} mm deep at {np.round(at, 2).tolist()}: '
                   'its core breaks in the pour')
 
@@ -1332,7 +1351,7 @@ def check_mesh(metal: trimesh.Trimesh, expected: Expected, stones: list | None) 
     surface = _surface(metal)
     out.append(check_hollow_walls(metal, surface, expected, stones))
     out.append(check_feather_edges(metal, surface))
-    out.append(check_blind_wells(surface))
+    out.append(check_blind_wells(surface, stones))
     out.append(check_narrow_holes(surface))
     return out + check_stones(metal, stones, expected.stones)
 

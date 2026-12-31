@@ -2,6 +2,8 @@
 that only meet at a point. Run: uv run python test_planted_faults.py (from engine/, offline)."""
 import tempfile
 
+from types import SimpleNamespace
+
 import manifold3d as m3d
 import numpy as np
 import trimesh
@@ -79,10 +81,27 @@ def test_a_deep_blind_hole_is_refused_and_a_shallow_or_open_one_is_no_fault():
         hole = m3d.Manifold.cylinder(deep, wide / 2, wide / 2, 48).translate((0, 0, long / 2 - deep + 1e-3))
         mesh = seats.manifold_to_trimesh(m3d.Manifold.cube((4, 4, long), True) - hole)
         return F.check_blind_wells(F._surface(mesh))
+    for wide in (.4, .5, .6):                       # a narrow floor holds few samples, hardly one on the axis
+        assert drilled(wide, 2.6 * wide).status == F.FAIL, ('narrow', wide)
+    for wide in (.5, 1.3):                                            # both sides of the limit
+        assert drilled(wide, 2.0 * wide).status == F.PASS, ('at the limit', wide, drilled(wide, 2.0 * wide).reason)
+        assert drilled(wide, 2.0 * wide + .1).status == F.FAIL, ('over it', wide)
     got = drilled(.96, 2.42)
     assert got.status == F.FAIL and 2.3 < got.value < 2.7 and 'blind hole' in got.reason, (got.status, got.value)
     for name, args in (('1.5 x width', (.96, 1.45)), ('open at both ends', (.72, 2.6, 2.5))):
         assert drilled(*args).status == F.PASS, (name, drilled(*args).reason)
+
+
+def test_a_seat_hole_may_go_to_the_designers_depth_and_no_deeper():
+    stone = SimpleNamespace(position=(0.0, 0.0, 2.0), direction=(0.0, 0.0, 1.0), size_mm=(1.3,), dims=(1.3, 1.3))
+    def drilled(deep):
+        hole = m3d.Manifold.cylinder(deep, .25, .25, 48).translate((0, 0, 2 - deep + 1e-3))
+        mesh = seats.manifold_to_trimesh(m3d.Manifold.cube((4, 4, 4), True) - hole)
+        return F.check_blind_wells(F._surface(mesh), [stone]), F.check_blind_wells(F._surface(mesh))
+    under, bare = drilled(1.12)                          # 2.24 x its width, read in 0.1 steps as about 2.2
+    assert (under.status, bare.status) == (F.PASS, F.FAIL), (under.reason, bare.reason)
+    under, _ = drilled(1.3)                                                       # 2.6 x
+    assert under.status == F.FAIL and under.limit == 2.25, under.reason
 
 
 def test_a_file_that_is_no_solid_is_refused_by_name():
