@@ -59,6 +59,13 @@ def test_halves_that_touch_when_shut_and_a_missing_name_are_refused():
     assert any("no part 'lid'" in f for f in failing), failing
 
 
+def test_a_hinge_that_turns_nothing_cannot_pass_the_piece():
+    """A declaration comes from the build's own script: no opening named, or nothing left standing, proves nothing."""
+    for empty in (replace(_hinge(), motion=J.Motion('rotate', (0, 1, 0), 0.0, 0.0)), replace(_hinge(), moves=()),
+                  replace(_hinge(), removed=('left', 'pin'))):
+        assert hinge.check(_ring(), empty)[0], empty
+
+
 def test_a_hinged_piece_that_declares_no_hinge_is_not_signed():
     order = checklist.Order('bracelet', bodies=2, bangle=True, length_mm=160.0)
     said = checklist.assembly_failures(order, _ring())

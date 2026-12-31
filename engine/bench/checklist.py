@@ -567,6 +567,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     if order.kind == 'brooch':
         failing += brooch_failures(sent, order.pin, findings, grams, karat)
     holes = holes or {'problems': [], 'notes': ['holes through the outside were not checked against a photo']}
+    remarks = (*remarks, *holes.get('remarks', ()))
     failing += [f'holes: {problem}' for problem in holes['problems']]
     if holes.get('unchecked'):      # a photo was given and could not be compared
         failing.append(f"holes: not measured: {holes['unchecked']}")
