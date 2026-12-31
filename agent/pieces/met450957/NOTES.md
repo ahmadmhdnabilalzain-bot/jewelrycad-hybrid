@@ -26,3 +26,9 @@
 11. Still differs, worst first: the original is worn and hand-uneven all over, the build crisp; its knobs are flatter and nicked, the
    build's round; the walls of its openings look deeper; its nose is longer and the left half of its cap more worn away.
 12. Judged before: SAME PIECE yes, luxury not yet, on the version before this one. **This build is not judged yet.**
+13. The inner corner behind each head shows from below, inside the ring, as a plain block; no photo shows that place.
+
+**Signed**, both weights, nothing failing: standard 25.90 g, light 24.70 g (1.20 g, 4.6 % less), 18k, 29.14 x 22.03 x 27.73 mm, one casting, no
+moving part. 9 of 10 printers (one refuses 0.13 mm details), 10 of 10 casting machines. Told, not refused: 12 mm2 of slits from
+0.15 mm that may fill, 6 masses that need their own feeder (light 7 to 8), one tip of 0.23 mm in the light one's reading.
+Pictures of the written STL in `judge/`: A photo and gold, B free sides, C matt; B_light the light version; the spec sheets.

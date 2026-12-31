@@ -4,7 +4,8 @@
 - **met238030**: signed in both weights and delivered: 24.83 g, light 22.39 g (9.8 % less, all from the inside of the shell), nothing failing.
   Bought pin back, proved on both written files to open, shut and hold. Pictures in `agent/pieces/met238030/judge/`. Not judged on this build.
   The bare patch by the right eye is the photo's own (every rope there has its rope in the build).
-- **met450957**: new version in work after the judges' cards (drawn engraving, no inner strips, D opening, new faces): not signed yet.
+- **met450957**: new version signed in both weights and delivered: 25.90 g, light 24.70 g (4.6 % less), nothing failing. Drawn engraving, no
+  inner strips, D opening (size = largest circle, 21.60 mm), new faces. Pictures in `agent/pieces/met450957/judge/`. Not judged on this build.
 - N7: in work, not signed: 35.1 g, light 31.1 g; three openings do not yet show what the photo shows, stones' seats not read by the check.
 - Engine, own commit 5b261717: a band of an opaque banded agate in the ground's own colour is a note, no opening.
 - Engine, own commit b8bd372: gem `banded_agate`, plating `old_gold`.
