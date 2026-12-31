@@ -20,7 +20,8 @@ blunter than the sketch's tips.
   rg154 14/14 and rg173 8/8 seats filled; each stone left out in turn is refused. Both rings drawn through the gate,
   both sets `catalogue` (preview preset; builds from claude/night-piece-2 5618065a, **pictures not committed**).
   The photos are not in git: built with a blank cut-out of the photo's size, rg173's outline check switched off.
-  A claw seat with no cutter is in no record, so the gate does not watch it.
+  A claw seat with no cutter is in no record, so the gate does not watch it once another seat is recorded
+  (claude/night-seat-gate takes this over).
 - 30: the record is not kept by force; the sign-off's open line now says the mesh carries none and to carry it over.
 
 ## What else changed
@@ -35,7 +36,7 @@ blunter than the sketch's tips.
 - The gate's reading depends on the faces it averages at an edge: compare gates on one mesh, never two builds.
 - `apply_transform` moves a mesh and not its seat record (`seats.join` moves both).
 
-## Not done, next steps
+## Closed 31 December. Not done, next steps
 1. Lost engraving (CB13): no gate. My prototype also fired on solid pieces (N1 213 mm2), not understood, not pushed.
 2. The ripple check against designer files: not run (none here).
 3. Steps on the band's join (rg168, rg173, rg112, ring008, glbr0031, N4); walls under 0.35 mm that thickening cannot
@@ -48,4 +49,6 @@ blunter than the sketch's tips.
   test_pendant_build.
 - Faults 12/30: seat_stones, seat_detect, gem_fit (27), setter, render_schedule, render_step, stone_tools, cad/plan,
   jeweller_handover (9).
+- On 184d83e0: all 67 functions of test_jeweller (test_jeweller 49, the rest by test_jeweller_b, c, d, e, f, play),
+  test_jeweller_models, test_jeweller_reserved, test_card_design_match.
 - Not run: the rest of the suite (the lead runs it).
