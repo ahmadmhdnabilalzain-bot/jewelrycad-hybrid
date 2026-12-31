@@ -10,6 +10,9 @@
 - Lead's second round: rg188 feather edge (open cluster wire over a 1 mm stone's girdle) `ced568dc`; `wall.hollow`
   counts a shallow blind hole as a bore `e99782e4`; omega stud, hoop, huggie pass the turn bar `da21bf4f`; box clasp
   core vent, and `gem_fit` compares seat heights on one-wall rings only `e6fda41a`.
+- Third round: step-cut claw tabs lie on the crown (side stones passed on one machine only) and `to_mesh` collapses a
+  2.5 um pinch (C0045) `96b28d6f`; box clasp vent 2.0 mm, proved on the written STL files.
+- Box clasp seats: all cut at one level; the 0.008 mm was the check reading a hinge root beside the wall.
 
 ## Not done / found
 - Waiting on the closures fields in the lead's tip: lever back, omega, box clasp declare `Order.closures`, `pins`,
@@ -20,7 +23,8 @@
 - Printer turn bar (5 deg) still fails: halo stud 7.5, chandelier 8.45, climber 5.64 (`test_earrings` CASES).
 - Sculpted hoop closure (`earring.py`) has no sign-off test.
 - Hollow ram: handed to the ram session (saw teeth).
-- `wall.hollow` table: panther, neck10010, rg173, ring008, met446732 not measured (need the real photo).
+- `wall.hollow` table: panther, neck10010, ring008, met446732 not measured (need the real photo). rg154 (cbab8f78)
+  passes and rg173 warns 0.43 under old and new rule alike.
 - web/: no cufflinks or tie bar in its list. `bench/start.py` `ASSUMED_MM` lacks both.
 - Crevices: 5 of 27 gap/rotation cases reach x 0.102 to 0.125 past the test's window.
 
