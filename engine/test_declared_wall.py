@@ -3,6 +3,7 @@
     uv run python test_declared_wall.py
 """
 import manifold3d as m3d
+import numpy as np
 
 import export as E
 import final_check as F
@@ -69,6 +70,14 @@ def test_a_declared_wall_passes_and_is_said():
     for d in (.38, .6):
         got = wall(band(d), declared=d)
         assert got.status == F.PASS and f'declared {d:g}' in got.reason and abs(got.value - d) < .02, (d, got.reason)
+
+
+def test_a_ray_that_grazes_an_edge_is_not_the_wall_and_a_thin_patch_is():
+    skin = np.full((40, 30), .6)
+    skin[5, 5], skin[20, 12], skin[0, 29] = .01, .06, .04                  # single rays clipping an edge
+    skin[30:33, 10:13] = .2                                                # a wall three rays wide each way
+    held = F._across(skin)
+    assert held[5, 5] == held[20, 12] == held[0, 29] == .6 and held[31, 11] == .2 and held.min() == .2
 
 
 def test_thinner_than_declared_is_refused():

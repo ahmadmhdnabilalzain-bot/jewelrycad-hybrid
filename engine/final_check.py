@@ -54,7 +54,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-from scipy.ndimage import binary_dilation, binary_erosion, distance_transform_edt, find_objects, label
+from scipy.ndimage import binary_dilation, binary_erosion, distance_transform_edt, find_objects, label, median_filter
 
 ENGINE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ENGINE))
@@ -553,6 +553,12 @@ WALL_AREA_MM2 = 1.0         # our measuring floor: less of it in one place is an
 WALL_TOL_MM = 0.02          # the rays are exact on the file; this is its tessellation
 
 
+def _across(skin: np.ndarray) -> np.ndarray:
+    """A thickness as it holds across the rays beside it: the middle of 3 x 3, round the finger on axis 0. A ray that
+    clips a rounded window edge reads a sliver its neighbours do not; a wall that wide or wider keeps its figure."""
+    return median_filter(np.pad(skin, ((1, 1), (0, 0)), 'wrap'), 3, mode='nearest')[1:-1]
+
+
 def check_wall(metal: trimesh.Trimesh, expected: Expected, stones: list | None = None) -> Result:
     """A ring's skin over the finger and outside, read by radial rays: thin only where the builder declares it, and then
     no thinner, at its thinnest and typically. Undeclared it is refused, but under a stone's seat only below the
@@ -586,7 +592,10 @@ def check_wall(metal: trimesh.Trimesh, expected: Expected, stones: list | None =
     if not read.any():
         said = f'declared {want:g} mm; no thin or hollow wall found' if want else 'no thin worn wall'
         return Result(name, 'castability', PASS, None, want, 'mm', source, reason=said)
-    thinnest, typical = (float(np.percentile(skin[read], q)) for q in (1, 50))
+    held = _across(skin)
+    values = held[read & np.isfinite(held)]
+    values = values if len(values) else skin[read]
+    thinnest, typical = (float(np.percentile(values, q)) for q in (1, 50))
     said = f'thinnest {thinnest:.2f} mm, typically {typical:.2f} mm over {cell_mm2[read].sum():.0f} mm2'
     under = f'; a worn wall under {WORN_WALL_MM} mm' if thinnest < WORN_WALL_MM - WALL_TOL_MM else ''
     if want is None:
