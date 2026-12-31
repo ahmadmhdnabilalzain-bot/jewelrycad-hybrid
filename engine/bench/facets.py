@@ -10,6 +10,7 @@ be seen. `places` lists the 2 mm cells that hold the most of them, so that the c
 
   - along the edges of cells, grooves or letters: cut them as exact solids on the finished mesh, not in the clay grid;
   - all over the skin, share_deep small: thinned too hard; deliver at clay.SIMPLIFY_MM, or `even_skin.even` before the seats;
+  - slivers in lines along the rounds, after a `simplify`: use `thin` on the grid's skin instead;
   - all over the skin, share_deep large: the skin itself is rough; iron or smooth the clay, more faces will not help.
 """
 from __future__ import annotations
@@ -34,6 +35,8 @@ MEND_DEG = 35              # `mend` settles to here: on a render, zigzags betwee
 # Our judgement, not a standard: the sculptor's head at .08 mm, mended, keeps none. The designer's own files cannot set it, their
 # creases are meant: 40 000 to 74 000 such edges each.
 TEETH_PER_CM2 = .5
+SLIVER_DEG = 7.0           # `thin`: two faces of a grid's smooth skin lean less than this from each other (6.8 on a plain band)
+THIN_MM = .0004            # `thin`: how far the skin may move, as the pieces have it
 
 
 _owed = set()                  # sculpting done in this run whose hand-over has not: `locks.lay` owes it, `locks.finish` pays
@@ -119,13 +122,67 @@ def even(mesh: trimesh.Trimesh, form, hold=False, rounds: int = 5) -> trimesh.Tr
         moved = v - was
         v = was + moved * (free * np.minimum(1, form.step / np.maximum(np.linalg.norm(moved, axis=1), 1e-12)))[:, None]
     crisp = mesh.face_adjacency_angles > np.radians(MEND_DEG)
+    beside, normals = mesh.face_adjacency, np.zeros((len(mesh.faces), 3))
     while True:                                                             # where a slide folded the skin, undo it
-        out = trimesh.Trimesh(v, mesh.faces, process=False)
-        folded = (out.face_adjacency_angles > np.radians(MEND_DEG)) & ~crisp
-        back = mesh.faces[out.face_adjacency[folded]].ravel()
+        # no Trimesh a round: each holds itself in a cycle, and a head of some million faces filled 14 GB with them
+        unit, there = trimesh.triangles.normals(v[mesh.faces])
+        normals[:] = 0
+        normals[there] = unit
+        folded = (trimesh.geometry.vector_angle(normals[beside]) > np.radians(MEND_DEG)) & ~crisp
+        back = mesh.faces[beside[folded]].ravel()
         if np.array_equal(v[back], was[back]):
-            return out
+            return trimesh.Trimesh(v, mesh.faces, process=False)
         v[back] = was[back]
+
+
+def _turned(v: np.ndarray, faces: np.ndarray, gap_mm: float, rounds: int = 30) -> np.ndarray:
+    """The same skin over the same points: where two faces lean over SLIVER_DEG from each other, the edge they share is laid
+    across the other way, if that makes the sharpest of the five edges there softer and moves the metal at most `gap_mm`."""
+    f, n = np.array(faces, np.int64), len(v)
+    unit = lambda a: a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-15)
+    angle = lambda a, b: np.arccos(np.clip((a * b).sum(-1), -1, 1))
+    following, before = (lambda k: k - k % 3 + (k + 1) % 3), (lambda k: k - k % 3 + (k + 2) % 3)
+    for _ in range(rounds):
+        half, face, across = f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), np.repeat(np.arange(len(f)), 3), f[:, [2, 0, 1]].ravel()
+        key = half[:, 0] * n + half[:, 1]
+        order = np.argsort(key)
+        twin = order[np.searchsorted(key[order], half[:, 1] * n + half[:, 0])]
+        normal = unit(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]))
+        lean = angle(normal[face], normal[face[twin]])
+        one = np.flatnonzero((lean > np.radians(SLIVER_DEG)) & (half[:, 0] < half[:, 1]))
+        two = twin[one]
+        a, b, c, d = half[one, 0], half[one, 1], across[one], across[two]
+        by_b, by_a = np.cross(v[d] - v[c], v[b] - v[c]), np.cross(v[c] - v[d], v[a] - v[d])      # faces (c, d, b) and (d, c, a)
+        sides = [twin[k] for k in (following(one), before(two), before(one), following(two))]    # b-c, d-b, c-a, a-d
+        beyond = [normal[face[k]] for k in sides]
+        old = np.max([lean[one], *(lean[k] for k in sides)], 0)
+        now = np.max([angle(unit(by_b), unit(by_a)), *(angle(unit(by_b if i < 2 else by_a), beyond[i]) for i in range(4))], 0)
+        gap = np.abs(((v[c] - v[a]) * unit(np.cross(v[b] - v[a], v[d] - v[c]))).sum(-1))
+        there = np.isin(c * n + d, key) | np.isin(d * n + c, key)
+        good = (now < old - 1e-3) & (gap <= gap_mm) & ~there & (c != d)
+        good &= np.minimum(np.linalg.norm(by_b, axis=1), np.linalg.norm(by_a, axis=1)) > 1e-12
+        touched, laid = np.zeros(len(f), bool), set()
+        for i in np.flatnonzero(good)[np.argsort((now - old)[good])]:                            # the worst first, none beside another
+            ring = [face[one[i]], face[two[i]], *(face[k[i]] for k in sides)]
+            pair = (min(c[i], d[i]), max(c[i], d[i]))
+            if touched[ring].any() or pair in laid:
+                continue
+            touched[ring] = True
+            laid.add(pair)
+            f[ring[0]], f[ring[1]] = (c[i], d[i], b[i]), (d[i], c[i], a[i])
+        if not laid:
+            break
+    return f
+
+
+def thin(skin: trimesh.Trimesh, mm: float = THIN_MM):
+    """A grid's skin with the faces it does not need taken out, as a manifold3d solid for the exact cuts that follow.
+    Use it in place of `seats.trimesh_to_manifold(skin).simplify(mm)`: that takes points out where a flat runs into a round
+    and leaves slivers there, leaning up to 180 degrees on a plain band, which `nicks` refuses and a polish shows."""
+    import seats
+    few = seats.manifold_to_trimesh(seats.trimesh_to_manifold(skin).simplify(mm))
+    v = np.array(few.vertices)
+    return seats.trimesh_to_manifold(trimesh.Trimesh(v, _turned(v, few.faces, 2 * mm), process=False))
 
 
 def refuse_teeth(mesh: trimesh.Trimesh, wanted=()) -> None:

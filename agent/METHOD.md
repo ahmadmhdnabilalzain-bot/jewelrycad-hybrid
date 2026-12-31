@@ -5,7 +5,7 @@ description of the photo, and never from another ring that looks like it.
 
 ## The hour
 
-One finished piece in 60 minutes: the pace to keep. The job is only cut at 3 hours; that is room for a hard piece, not time to fill. Look at the clock at each mark and write the minute in `log.md`
+One finished piece in 60 minutes: the pace to keep. There is no time limit (#114): the customer pays by the minute, so none is spent that the piece does not need. A step that hangs has its own limit, the money ($25) and the turns (400) still end a job, and a job that stops moving comes to us with its work kept. Look at the clock at each mark and write the minute in `log.md`
 ([where the minutes went](../analysis/proof_plan/runs/rehearsal_minutes.md)).
 
 **Look after every change**, many small looks and not a few big ones: the live bench ([page](skills/live_bench.md), as the
@@ -61,6 +61,8 @@ element whose solid is not in the finished file is refused by name ([`engine/ben
 - A ring or bangle: `camera.fit_ring` with the ordered finger size. Take the first reading, check `overlap` >= 0.95 and
   `head_lean_deg` small. The better outline score is NOT always the right reading; the way the head stands decides.
 - A flat piece (pendant, earring, brooch): `camera.facing`, or `bench.flat_camera` when it was taken at a slant; scale from a known stone, chain or ordered size.
+- The hand-over refuses a camera solved from fewer than 6 marks or missing them by over .065 (it measures that again), and any other camera with no recorded score. It never believes that score: it measures the mean outline distance itself and over 1.3 % of the piece's size re-fits the camera: `OPEN: camera not proven` where a turn closes the gap, `OPEN: the build differs from the photo` where none does. It sees about 3 degrees on a ring, 5 on a bracelet, never a flat pendant leaning to the lens, never a part 5 % too big. Either line holds the piece for a person. `camera.facing` states none: record it, `dataclasses.replace(cam, overlap=look.outline(photo, cam, metal)['overlap'])`. The sheet says `angle about the piece's x axis not proven` where a 5 degree turn barely moves the outline, with the error that puts on a length read off the photo (`OPEN:` over 2 %); three marks on stones, holes, the head or the bail that agree within 1.5 % and would not after the turn remove the line.
+- With several photos, mark points seen from both sides, keep two or more out of the fit, and run `bench.several_cameras.check`.
 - A flexible piece (bracelet, chain): one camera per link you can see well; build the link, repeat it to the length.
 - No camera yet and a generated form (`bench.fit_photo.auto_camera`): **you** mark 6 or more places, the customer is
   never asked. Look at two views of the form (`clay.picture`), take places you can name on both (rim corners and tips,
@@ -92,10 +94,12 @@ nearest the marks, ask only "Do you already have the stones?", and list the ston
 | A channel eternity, full or half (two walls) | `engine/channel_band.py` ([page](skills/stones.md)) |
 | Two heads on the ends of a bypass band (toi et moi) | `engine/cad/end_heads.py` ([page](skills/heads.md)) |
 | Shanks with a profile, signets, cathedral shoulders | `engine/cad/shanks.py` |
+| A shank whose section or line changes freely round the finger | `bench.rail` ([page](skills/free_shank.md)) |
 | Leaves, petals, animals, faces, drapery | sculpted surface: `bench.clay` on a rough form ([page](skills/sculpting.md)); by your own strokes, `bench.forms` and `bench.figure` ([page](skills/figures.md)); a plain leaf or petal: `engine/cad/sculpt.py`; crisp petals that carry pavé inside a polished rim: `bench.trays` ([page](skills/petals.md)); a beast head at a bangle or bracelet end: `bench.heads` ([page](skills/animal_heads.md)) |
 | A closed sculpted form that must land on the photo and on known sizes (beast head, face, paw, bud), crisp where the metal is | `bench.cage`: a subdivision cage along the form, fitted to the traced outline and lines, mm per part ([page](skills/cage.md)). No trace can hold it, build it by strokes: `bench.forms`. Flat-backed layers over one another: `bench.foliage` |
 | A chunky sculpted solid you already hold as a rough 3D form | `bench.general`: the form posed by `clay.fit`, one castable body out ([page](skills/general_body.md)) |
 | Curl, twist or taper a part; a surface into a wall; a part laid on a curved skin; a cord of changing section; relief from a picture; draped folds | `bench.blender` ([page](skills/blender.md)) |
+| A smooth surface through edge and ridge lines traced on the photo, or flowing from one part into another (shoulder into head) | `bench.surface` ([page](skills/network_surface.md)) |
 | Flat-backed leaves, feathers or scrolls lying over one another, traced by their edges | `bench.foliage` ([page](skills/foliage.md)) |
 | Stones set before or after casting | after, unless the order says before: [page](skills/stones.md); the sign-off refuses seats cut for the other way |
 | A name or a word, any script, raised or engraved, read back from the solid | `bench.words` ([page](skills/relief.md)) |
@@ -173,7 +177,7 @@ Every note that stays is explained in words the caster understands.
 only when the sign-off's `machines:` line (no route: nobody can make the piece) names a slit, and then only at the places it
 names: `close_solid(..., ours=lambda at: <at is one of those places>)`. A slit that only loses some printers is no reason.
 Between sign-offs run `python -m bench.quick_check <piece>/build.py photo.jpg` (from `engine/`): thin metal, stray bodies,
-overlaps, fills, coarse turns and stones closer than 0.05 mm (`bench.stone_gap`) at the sign-off's own limits, each with its place. What it refuses the sign-off refuses;
+overlaps, fills, coarse turns, nicks and stones closer than 0.05 mm (`bench.stone_gap`) at the sign-off's own limits, each with its place. What it refuses the sign-off refuses;
 a pass is not a sign-off, and it lists what it left out.
 **The lighter version is the same design, only with less gold behind it.** Lay the stones and beads once, on the standard, and
 reuse that layout: a pave laid again on the thinner wall came out with 199 stones for 211 (CB16) and 168 for 157 (CB17), another
@@ -205,7 +209,7 @@ was changed for casting and why. Someone who did not build the piece compares it
 Claws and beads of stones set after casting are handed over open (`bench.claws`, `Piece.as_set` keeps the closed look).
 
 **Castable is half of it.** Three readers who did not build the piece grade it by the card of `agent/JUDGE.md`
-(`bench.judging.pack` makes their pictures and text, `tally` applies the rule); two readings must pass. Until then the piece is not finished: take their worst difference first, change the construction (not the
+(`bench.judging.pack` makes their pictures and text, `tally` applies the rule); at least two read it and no remark stays open (`judging.settle` closes one). Until then the piece is not finished: take their worst difference first, change the construction (not the
 picture), sign off again. Give up only after two rounds that brought no gain, and hand over with the difference named.
 
 **Stop and report, never deliver,** when: a check fails that the design itself causes, two elements of the photo cannot be

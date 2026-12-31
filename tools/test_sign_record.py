@@ -128,6 +128,13 @@ def test_each_sign_off_is_stamped_with_its_round_and_minutes():
     assert first['minutes'] == 0 and moved['minutes'] >= 0 and moved['sign_minutes'] >= 0
 
 
+def test_a_resigned_shape_keeps_what_a_judge_holds_and_never_a_yes():
+    remark = {'id': '1.1', 'closed': {'build': 'a' * 16}}
+    old = {'shape': 'a' * 16, 'judged': {'same_piece': True, 'build': 'a' * 16, 'of': 2, 'short': False, 'remarks': [remark]}}
+    judged = R.merged(old, SIGNED, None, 'x', 'b' * 16)['judged']
+    assert (judged['same_piece'], judged['build'], judged['remarks']) == (False, 'b' * 16, [remark]), judged
+
+
 def test_minutes_run_from_the_first_sign_off():
     old = {'shape': 'a', 'stamp': {'round': 3, 'first_signed': '2026-12-23T10:00:00+00:00'}}
     now = dt.datetime(2026, 12, 23, 11, 30, tzinfo=dt.timezone.utc)
@@ -145,10 +152,31 @@ def test_a_card_verdict_carries_the_round_it_judged():
                             encoding='utf-8')
         real, R.PIECES = R.PIECES, Path(t)
         try:
-            R.card(readings, {'k': 'p'})
+            R.card(readings, {'k': 'p'}, 'as delivered')
         finally:
             R.PIECES = real
         assert json.loads((folder / 'sign_off.json').read_text(encoding='utf-8'))['judged']['round'] == 2
+
+
+def test_a_card_on_a_sign_off_with_no_round_is_refused():
+    with tempfile.TemporaryDirectory() as t:
+        folder = Path(t) / 'p'
+        folder.mkdir()
+        before = json.dumps({'shape': 'c' * 16})                  # signed before sign-offs were stamped
+        (folder / 'sign_off.json').write_text(before, encoding='utf-8')
+        readings = Path(t) / 'r.json'
+        readings.write_text(json.dumps([{'name': 'k', 'answers': [{'elements': [], 'worst': str(i), 'same_piece': True} for i in range(3)]}]),
+                            encoding='utf-8')
+        real, R.PIECES = R.PIECES, Path(t)
+        try:
+            R.card(readings, {'k': 'p'})
+        except ValueError as e:
+            assert 'round' in str(e), e
+        else:
+            raise AssertionError('a verdict with no round was written (PC-12)')
+        finally:
+            R.PIECES = real
+        assert (folder / 'sign_off.json').read_text(encoding='utf-8') == before
 
 
 BAND = """import trimesh, numpy as np
@@ -179,6 +207,24 @@ def test_the_record_is_signed_with_the_pieces_reading_and_its_photo():
             assert 'holes through the outside were not checked against a photo' not in notes, notes
         finally:
             R.PIECES, R.OUT = pieces, out
+
+
+def test_the_card_command_records_a_verdict_with_its_finish():
+    element = 'SAME | main | element {i} | there | there {r}'
+    rows = [{'name': 'k01', 'answers': ['\n'.join(element.format(i=i, r=r) for i in range(6)) for r in range(2)]}]
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / 'X1').mkdir()
+        (Path(tmp) / 'X1' / 'sign_off.json').write_text(json.dumps({'shape': 'd' * 16, 'stamp': {'round': 1}}), encoding='utf-8')
+        (Path(tmp) / 'r.json').write_text(json.dumps(rows), encoding='utf-8')
+        real, R.PIECES = R.PIECES, Path(tmp)
+        try:
+            R.main(['card', f'{tmp}/r.json', 'k01=X1', '--finish', 'as delivered'])
+        finally:
+            R.PIECES = real
+        judged = json.loads((Path(tmp) / 'X1' / 'sign_off.json').read_text())['judged']
+        assert (judged['same_piece'], judged['finish'], judged['remarks']) == (True, 'as delivered', []), judged
+
+
 
 
 if __name__ == '__main__':

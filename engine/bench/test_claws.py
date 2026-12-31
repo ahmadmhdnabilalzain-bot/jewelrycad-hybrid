@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import export  # noqa: E402
 import seats  # noqa: E402
-from bench import checklist, claws, stone_plan  # noqa: E402
+from bench import checklist, claws, nicks, stone_plan  # noqa: E402
 from bench.piece import Piece  # noqa: E402
 from cad.bracelets import model  # noqa: E402
 
@@ -45,6 +45,29 @@ def test_closed_claws_stand_free_and_keep_their_length():
     for row in report:                                              # 1.6 up + 0.8 in + 0.2 to file
         assert abs(row['tip_mm'] - 2.6) < 0.05, row
     assert abs(cast.bounding_box()[5] - 2.6) < 0.05
+
+
+# the riser section of one of N5's square claws as claws._claws_of cut it (commit 311fa63c): x,y in the stone's frame
+N5_CORNER = """
+    -1.905,-3.244 -1.882,-3.241 -1.858,-3.236 -1.835,-3.228 -1.813,-3.219 -1.792,-3.208 -1.772,-3.195 -1.752,-3.181
+    -1.735,-3.164 -1.719,-3.147 -1.704,-3.128 -1.691,-3.107 -1.68,-3.086 -1.671,-3.064 -1.664,-3.041 -1.658,-3.018
+    -1.655,-2.994 -1.654,-2.97 -1.654,-2.837 -1.664,-2.831 -1.668,-2.817 -1.82,-2.723 -1.994,-2.598 -2.16,-2.462
+    -2.316,-2.315 -2.462,-2.16 -2.598,-1.994 -2.709,-1.839 -2.721,-1.837 -2.729,-1.824 -2.97,-1.824 -2.994,-1.825
+    -3.018,-1.828 -3.041,-1.833 -3.064,-1.841 -3.086,-1.85 -3.107,-1.861 -3.128,-1.874 -3.147,-1.888 -3.164,-1.905
+    -3.181,-1.922 -3.195,-1.941 -3.208,-1.962 -3.219,-1.983 -3.228,-2.005 -3.236,-2.028 -3.241,-2.051 -3.244,-2.075
+    -3.245,-2.099 -3.245,-2.97 -3.244,-2.994 -3.241,-3.018 -3.236,-3.041 -3.228,-3.064 -3.219,-3.086 -3.208,-3.107
+    -3.195,-3.128 -3.181,-3.147 -3.164,-3.164 -3.147,-3.181 -3.128,-3.195 -3.107,-3.208 -3.086,-3.219 -3.064,-3.228
+    -3.041,-3.236 -3.018,-3.241 -2.994,-3.244 -2.97,-3.245 -1.929,-3.245
+"""
+
+
+def test_the_end_of_a_square_corner_claw_has_no_nick():
+    """Its straight sides were single edges and its dome long slivers, which the sign-off refused as a nick 0.29 mm deep
+    (piece-1)."""
+    section = m3d.CrossSection([[[float(v) for v in point.split(',')] for point in N5_CORNER.split()]])
+    foot = m3d.Manifold.extrude(section.offset(0.3, m3d.JoinType.Round, 2.0, 64), 0.6).translate([0, 0, -0.55])
+    end = seats.manifold_to_trimesh(claws._claw_end(section, 1.7430) + foot)
+    assert nicks.find(end) == [], nicks.find(end)
 
 
 def test_an_open_head_is_left_exactly_as_it_is():

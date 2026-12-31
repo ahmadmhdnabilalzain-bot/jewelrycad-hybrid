@@ -2,7 +2,7 @@
 
     uv run python tools/sign_record.py sign H5 N5 ...                      # sign both weights and record them
     uv run python tools/sign_record.py sign rehearsal_r1=ring.jpg          # a piece with no photo row: give its photo
-    uv run python tools/sign_record.py card <readings.json> k01=H5 ...     # record what the card readers answered
+    uv run python tools/sign_record.py card <readings.json> k01=H5 .. --finish "as delivered"  # record what the card readers answered
 
 `sign` builds the piece from its own build.py and its photo (analysis/proof_plan/sets/known.yaml, or ID=PHOTO) and signs
 the two weights in two processes, so a large mesh does not hold both in memory. A build.py that takes `light=True` builds
@@ -90,6 +90,9 @@ def merged(old: dict, standard: dict, light: dict | None, reason: str | None, sh
     moved = judged and judged.get('build') == old.get('shape') != shape       # it was tied, and the shape changed
     if judged and not moved:
         record['judged'] = judged
+    elif judged and judged.get('remarks'):       # never a yes; what a judge holds against it is looked at again
+        now = judged | {'build': shape}
+        record['judged'] = now | {'same_piece': judging.passes(now)}
     if 'withdrawn' in old and not record['castable']:
         record['withdrawn'] = old['withdrawn']
     return record
@@ -130,7 +133,7 @@ def sign(piece_id: str, photo: Path | None = None) -> dict:
     return record
 
 
-def card(readings: Path, names: dict[str, str]) -> None:
+def card(readings: Path, names: dict[str, str], finish: str | None = None) -> None:
     raw = json.loads(readings.read_text(encoding='utf-8'))
     rows = {r['name']: r['answers'] for r in (raw.get('result', raw) if isinstance(raw, dict) else raw)}
     missing = sorted(set(names) - set(rows))
@@ -142,8 +145,12 @@ def card(readings: Path, names: dict[str, str]) -> None:
         shape = data.get('shape')
         if not shape:
             raise ValueError(f'{path}: no signed shape to tie the verdict to; run `sign_record.py sign {piece_id}` first')
+        if not data.get('stamp', {}).get('round'):
+            raise ValueError(f'{path}: no round to record; run `sign_record.py sign {piece_id}` first')
+        if not finish:
+            raise ValueError(f'{path}: say what the pictures showed on top of the files (finish), or "as delivered"')
         judged = judging.record(path, judging.tally(rows[name]), date=dt.date.today().isoformat(), build=shape,
-                                round=data.get('stamp', {}).get('round'))
+                                round=data['stamp']['round'], finish=finish)
         print(f"{piece_id}: {judged['yes']}/{judged['of']} same piece")
 
 
@@ -154,6 +161,7 @@ def main(argv: list[str] | None = None) -> int:
     cards = sub.add_parser('card')
     cards.add_argument('readings', type=Path)
     cards.add_argument('names', nargs='+', metavar='NAME=ID')
+    cards.add_argument('--finish', required=True, help='what the pictures showed on top of the files, or "as delivered"')
     one = sub.add_parser('_step')
     one.add_argument('id')
     one.add_argument('name', choices=STEPS)
@@ -162,7 +170,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == '_step':
         step(args.id, args.name, args.photo)
     elif args.command == 'card':
-        card(args.readings, dict(pair.split('=', 1) for pair in args.names))
+        card(args.readings, dict(pair.split('=', 1) for pair in args.names), args.finish)
     else:
         failed = []
         for given in args.ids:

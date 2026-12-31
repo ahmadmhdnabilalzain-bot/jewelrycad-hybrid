@@ -5,9 +5,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import manifold3d as m3d
 import numpy as np
 import trimesh
 
+import seats
 from bench import checklist, nicks, signet
 
 
@@ -37,6 +39,49 @@ def test_plain_and_gently_waved_faces_have_none():
     assert nicks.find(_plate(bend=0.15)) == []
     assert nicks.find(_plate(deep=0.05, across=2.0)) == []          # wide and shallow is a wave, bench.ripple's to judge
     assert nicks.find(trimesh.creation.icosphere(5, 2.0)) == []
+
+
+def _pave_row(deep: float = 0.0) -> tuple[trimesh.Trimesh, np.ndarray]:
+    """A rail of three 0.9 stones on a band (seats.pave_field) with rg154's standing 0.36 beads at their usual facets, and
+    a pit `deep` in the band's face 0.7 mm past the last bead. The mesh and the pit's place."""
+    radius = 9.755
+    frame = np.eye(4)
+    frame[:3, :3] = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]]).T
+    patch = seats.SurfacePatch('cylinder', frame, 3 * seats.pave_pitch(.9), .9, radius)
+    field = seats.pave_field(patch, .9, layout='rail', plate=None, bead_height=seats.pave_bead_height(.9), clearance=.5)
+    pin = seats.cq_to_manifold(seats.bead_pin(.36, seats.pave_bead_height(.9), seats.RULES['bead_embed']),
+                               *seats.bead_tess(.36))
+    ring = m3d.CrossSection.circle(radius, 720) - m3d.CrossSection.circle(radius - 1.2, 720)
+    band = ring.extrude(1.4, n_divisions=24).translate((0, 0, -.7)).rotate((90, 0, 0))   # vertices all over its face
+    metal = (band - m3d.Manifold.batch_boolean(field.cutters, m3d.OpType.Add)
+             + m3d.Manifold.batch_boolean([seats.place(pin, f) for f in field.meta['bead_frames']], m3d.OpType.Add))
+    beads = np.array([b[:3, 3] for b in field.meta['bead_frames']])
+    turn = np.arctan2(beads[:, 0], beads[:, 2]).max() + .7 / radius
+    out = np.array([np.sin(turn), 0, np.cos(turn)])
+    g = metal.to_mesh()
+    mesh = trimesh.Trimesh(np.asarray(g.vert_properties)[:, :3], np.asarray(g.tri_verts))
+    at = out * radius
+    if deep:                                     # the face there cut finer (the beads' facets stay), then pushed in
+        for _ in range(12):
+            corners = mesh.vertices[mesh.faces]
+            long = np.linalg.norm(corners - np.roll(corners, 1, 1), axis=2).max(1) > .04
+            off = np.linalg.norm(trimesh.triangles.closest_point(corners, np.tile(at, (len(corners), 1))) - at, axis=1)
+            near = long & (off < .45)
+            if not near.any():
+                break
+            mesh = mesh.subdivide(np.flatnonzero(near))
+        r = np.linalg.norm(mesh.vertices - at, axis=1)
+        v = mesh.vertices - out * (deep * np.clip(1 - (r / .15) ** 2, 0, None))[:, None]
+        mesh = trimesh.Trimesh(v, mesh.faces, process=False)
+    return mesh, at
+
+
+def test_a_standing_bead_is_no_nick_and_the_nick_beside_it_is_found():
+    assert nicks.find(_pave_row()[0]) == []
+    mesh, at = _pave_row(.055)
+    found = nicks.find(mesh)
+    assert len(found) == 1 and np.linalg.norm(np.array(found[0]['at']) - at) < .1, found
+    assert abs(found[0]['depth_mm'] - .055) < .02, found
 
 
 def test_the_sign_off_refuses_a_nick_and_says_where_it_cannot_judge():
