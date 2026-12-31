@@ -106,10 +106,14 @@ STYLES = (('bracelet.bangle', ('style.ottoman',)), ('necklace', ('style.gulf_bri
           ('pendant', ('bail', 'style.arabian_amulet', 'motif.lettering')))      # the longest pages a piece gets
 
 
+def _reading(kind, names=()):
+    return Reading(kind, 'worn', '18k yellow', 'not given', tuple(Element(n, '', 1, 'plain', 'main', 0) for n in names))
+
+
 def _pages():
-    styled = [brief.maps_of(Reading(kind, 'worn', '18k yellow', 'not given',
-                                    tuple(Element(n, '', 1, 'plain', 'main', 0) for n in names))) for kind, names in STYLES]
-    return {tuple(_page(kind)) for kind in vocabulary.kinds()} | {tuple(n) for n in styled} | {('casting_finishing',)}
+    """(maps, what the piece is) of every page measured, as the designer gets it."""
+    readings = [_reading(kind) for kind in vocabulary.kinds()] + [_reading(kind, names) for kind, names in STYLES]
+    return {(tuple(brief.maps_of(r)), brief._piece(r)) for r in readings} | {(('casting_finishing',), frozenset())}
 
 
 def test_every_page_stays_within_its_length_and_cuts_no_answer_below_48_words():
@@ -121,12 +125,43 @@ def test_every_page_stays_within_its_length_and_cuts_no_answer_below_48_words():
 
     know._row = spy
     try:
-        long = {names: size for names in _pages()
-                if (size := len(know.reading_page(list(names)).split())) > know.PAGE_WORDS}
+        long = {names: size for names, on in _pages()
+                if (size := len(know.reading_page(list(names), on=on).split())) > know.PAGE_WORDS}
     finally:
         know._row = real
     assert not long, long
     assert min(c for c in caps if c is not None) >= 48 and know.SHORTEST >= 48, sorted({c for c in caps if c})
+
+
+REGIONS = ('style.ottoman', 'style.gulf_bridal', 'style.arabian_amulet')     # Turkish, Gulf, Islamic
+# A stud is not held here: its page is 5,019 words with no style at all (stays, child, earring), so a region does not fit.
+REGION_KINDS = ('ring', 'ring.signet', 'bracelet.bangle', 'earring.drop', 'earring.hoop', 'pendant', 'necklace')
+
+
+def test_a_turkish_gulf_or_islamic_piece_of_each_kind_has_its_page_within_its_length():
+    """A full page has no room for a new row of the style, so it gets filed where only another kind reads it."""
+    long = {(kind, style): size for kind in REGION_KINDS for style in REGIONS for r in [_reading(kind, [style])]
+            if (size := len(brief.reading_page(r).split())) > know.PAGE_WORDS}
+    assert not long, long
+
+
+def test_a_place_left_off_a_kinds_page_still_has_its_rows_named_there():
+    lost = {}
+    for kind in vocabulary.kinds():
+        for style in REGIONS:
+            r = _reading(kind, [style])
+            page = brief.reading_page(r)
+            rows = {k for n in brief.maps_of(r) for p in know.maps()[n]['places'] if p['state'] != 'open' for k in p['rows']}
+            if gone := [k for k in sorted(rows) if not re.search(rf'\b{k}\b', page)]:
+                lost[kind, style] = gone
+    assert not lost, lost
+
+
+def test_a_place_is_for_kinds_and_parts_that_exist():
+    known = [*vocabulary.kinds(), *vocabulary.parts(), *vocabulary.TECHNIQUES, 'child']
+    bad = {(n, p['decision'], item) for n, m in know.maps().items() for p in m['places'] for item in p.get('only', [])
+           if not any(brief.covers(item, name) for name in known)}
+    assert not bad, bad
 
 
 if __name__ == '__main__':
