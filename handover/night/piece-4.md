@@ -42,7 +42,7 @@ STATE_PLACEHOLDER
 37. The records call stones in place in rose gold high risk and still pass them; `before_casting=True` was my choice from skills/stones.md. `claws.open_piece` cured it in one line: no page of the bracelet path names it.
 38. The pool has no row for a snap's bite, only `MIN_ENGAGE` 0.3 in `engine/joints`; polishing 0.1 is under bench_setting CD-050. My first catch bit 0.077 mm: green in its own test, gone after polishing.
 39. The sign-off allows 0.1 mm between two bodies (`bracelets/check.MIN_GAP`) and does not ask whether they are cast in each other, where the pool wants 0.3.
-40. `sign_record` alone on a 16 GB machine was killed at 13.7 GB (bracelet, 1.72 M faces) in the quality step after analysis and files in one process. Its kept stages let a second start go on from there.
+40. `claws.check_as_set` subtracts whole pieces: the written file is rounded, so its walls cross the drawn ones everywhere, and the bracelet (1.72 M faces) broke 13 GB; two sign-offs killed. Body by body it takes 38 s. merge-b's file: patch and planted faults sent to the lead.
 
 ## Minutes of each step (UTC, 30 to 31 December)
 Bracelet: 20:14 rules and old piece; 20:16 photo, camera, measures; 20:28 new build; 20:43 detail fixes, taper; 21:10 both
