@@ -12,6 +12,7 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
+import math
 import re
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -195,6 +196,7 @@ def straight_length(assembly, sent: trimesh.Trimesh | None = None) -> tuple[floa
 
 
 JOINT_AGREE_MM = 1.0     # the stated joints and the metal's own contacts must give one length
+TOUCH_MM3 = 1e-6         # two solids that share this much have touched
 
 
 def worn_length(assembly, sent: trimesh.Trimesh | None = None) -> tuple[float, float] | None:
@@ -237,6 +239,7 @@ def joint_length(assembly) -> tuple[float, float] | None:
         return None
     solids = dict(assembly.parts)
     point = {a: np.array(p, float) for a, _, p in joints}
+    before = {b: a for a, b in onward.items()}
     centre = np.mean(list(point.values()), 0)
     normal = np.linalg.svd(np.array(list(point.values())) - centre)[2][2]       # of the plane the loop lies in
     said, touched, play = [], [], 0.0
@@ -251,7 +254,11 @@ def joint_length(assembly) -> tuple[float, float] | None:
             return None
         said.append(at)
         touched.append(contact[0])
-        play += contact[1]
+        # b was pulled along the loop, which at a joint runs half the turn off each link; laid straight, the slack is
+        # that much less
+        into, out = at - point[before[a]], point[b] - at
+        turn = np.arccos(np.clip(np.dot(into, out) / (np.linalg.norm(into) * np.linalg.norm(out)), -1, 1))
+        play += contact[1] * math.cos(turn / 2)
     length, metal = (float(np.linalg.norm(np.diff([*line, line[0]], axis=0), axis=1).sum()) for line in (said, touched))
     return (length + play, play) if abs(length - metal) <= JOINT_AGREE_MM else None
 
@@ -274,11 +281,11 @@ def _contact(a: m3d.Manifold, b: m3d.Manifold, centre, normal, radius: float):
     hit = next((x for x in np.arange(0.02, PLAY_REACH_MM, 0.02) if over(x).volume() > 1e-4), None)
     if hit is None:
         return None
-    low, high = hit - 0.02, hit
-    while high - low > 0.002:
+    low, high = max(hit - 0.04, 0.0), hit
+    while high - low > 0.002:       # to the first touch: 1e-4 mm3 of bite would add 0.002 mm to every joint
         half = (low + high) / 2
-        low, high = (low, half) if over(half).volume() > 1e-4 else (half, high)
-    return np.reshape(over(hit).bounding_box(), (2, 3)).mean(0), float(low)
+        low, high = (low, half) if over(half).volume() > TOUCH_MM3 else (half, high)
+    return np.reshape(over(hit).bounding_box(), (2, 3)).mean(0), float((low + high) / 2)
 
 
 def _sheet_text(pdf) -> str:
