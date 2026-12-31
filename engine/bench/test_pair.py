@@ -31,7 +31,7 @@ def job(folder: Path, shapes, spec=None) -> Path:
     for kind, data in shapes:
         getattr(d, kind)(data, fill=GOLD)
     im.save(folder / 'photo.png')
-    (folder / 'order.json').write_text(json.dumps({'kind': 'earrings'}))
+    (folder / 'order.json').write_text(json.dumps({'kind': 'earrings', 'karat': '18k'}))
     if spec is not None:
         (folder / 'elements.yaml').write_text(yaml.safe_dump(spec))
     return folder
@@ -236,7 +236,7 @@ def test_a_pairs_stone_fields_are_seated_in_both_castings():
                     grey = (245, 135, 215, 100)[k % 4]
                     d.pieslice((x - 13, 237, x + 13, 263), 45 * k, 45 * k + 45, fill=(grey, grey, grey + 8, 255))
         im.save(folder / 'photo.png')
-        (folder / 'order.json').write_text(json.dumps({'kind': 'earrings'}))
+        (folder / 'order.json').write_text(json.dumps({'kind': 'earrings', 'karat': '18k'}))
         square = lambda x: [[x, 150], [x + 200, 150], [x + 200, 350], [x, 350]]
         (folder / 'elements.yaml').write_text(yaml.safe_dump({'scale': SCALE, 'elements': [
             {'name': f'{side}_{what}', 'shape': shape, 'points': pts, **more}
@@ -307,7 +307,7 @@ def test_no_claw_or_bead_stands_above_the_stones_table():
     body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
     for size in (1.0, 1.2, 1.4, 2.0, 4.0):
         seen = [[*cam.project(np.array([[x, 0.0, 1.25]]))[0][0].tolist(), size / .025] for x in (-4.0, 4.0)]
-        metal, stones, _, loose = start.seated(body, cam, seen)
+        metal, stones, _, loose = start.seated(body, cam, seen, 18)
         assert not loose and max(start.proud(metal, stones)) <= .01, (size, loose, start.proud(metal, stones))
     st = stones[0]                                                                  # plant the two defects
     top = np.asarray(st.position) + np.asarray(st.direction) * H.gem_solid('round', 4.0, 4.0).bounding_box()[5]
@@ -332,7 +332,7 @@ def test_nothing_is_inside_a_clawed_stone_but_the_tips_bite():
     body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
     for size in (2.0, 4.0):
         seen = [[*cam.project(np.array([[x, 0.0, 1.25]]))[0][0].tolist(), size / .025] for x in (-4.0, 4.0)]
-        metal, stones, _, _ = start.seated(body, cam, seen)
+        metal, stones, _, _ = start.seated(body, cam, seen, 18)
         claw = H.claw_head('round', size, size, karat=18).meta['prong_d']
         for st in stones:
             below, above = bites(metal, st, pair._gem(st))
