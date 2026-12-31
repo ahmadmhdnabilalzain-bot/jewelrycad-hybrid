@@ -67,6 +67,9 @@ def test_a_feather_edge_is_refused_and_a_crisp_or_short_one_is_no_fault():
         return F.check_feather_edges(mesh, F._surface(mesh))
     got = feather(blade(8, 1.2))
     assert got.status == F.FAIL and got.value >= 1.0 and 'feather edge' in got.reason, (got.status, got.reason)
+    for at in range(5):                                    # a fin as narrow as it is thin: two thin strips of face
+        fin = BLOCK + m3d.Manifold.cube((.07, 2.5, .07), True).translate((2.53, .01 * at, 0))
+        assert feather(fin).status == F.FAIL, ('a narrow fin', at)
     for name, solid in (('a block', BLOCK), ('a 45 degree edge', blade(45, 3.0)), ('0.5 long', blade(8, .5))):
         assert feather(solid).status == F.PASS, (name, feather(solid).reason)
 
