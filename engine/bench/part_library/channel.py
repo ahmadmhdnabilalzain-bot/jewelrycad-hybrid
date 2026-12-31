@@ -15,7 +15,6 @@ from __future__ import annotations
 import export
 import manifold3d as m3d
 import numpy as np
-import repair
 import seats
 import trimesh
 from shapely.geometry import LineString
@@ -115,4 +114,4 @@ def along(line, stone: float, *, wall: float | None = None) -> tuple[trimesh.Tri
         stones.append(export.Stone('round', (d,), (float(p[0]), float(p[1]),
                                                    float(table - table_above_girdle_middle(d))), setting='channel'))
     metal -= m3d.Manifold.batch_boolean(cutters, m3d.OpType.Add)
-    return wires.one_body(repair.from_manifold(metal)), stones
+    return wires.one_body(seats.manifold_to_trimesh(metal)), stones

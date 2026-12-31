@@ -1265,7 +1265,7 @@ def pave(clay: C.Clay, fields, order: Order, free=(), mirror=None, metal: trimes
     report['problems'] += [f'crevice {g["mm"]} mm at {g["at"]}, outside the fields: widen it, or crevices.close fills it'
                            for g in elsewhere]
     report['problems'] += [f'grain lost at {q}' for q in _lost(man, at, way, over)]
-    return Laid(repair.from_manifold(man), stones, beads.p, at, report)
+    return Laid(seats.manifold_to_trimesh(man), stones, beads.p, at, report)
 
 
 def _girdle_gaps(laid: _Seats) -> np.ndarray:

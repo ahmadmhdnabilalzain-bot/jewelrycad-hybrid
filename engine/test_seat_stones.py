@@ -172,3 +172,35 @@ for hole in (0.5, 0.7):
     seats = [s for s in found if abs(s.d / 2.0 - 1) < 0.12]
     assert len(seats) == 3 and rep["empty_seats"] == len(found), (hole, [s.to_json() for s in found])
 print("window vs empty seat: OK")
+
+
+# a kite window in a thick sloping plate (rg154's petals): its rim reads longer than the window and off its middle, so
+# rays beside it met the plate. The stone would fall through: no seat. The seats beside it stay, with no stone in them:
+# a drilled one (planted empty), and one that holds an oval at its two tips alone.
+def kite(grow, z):
+    return [[x * (1 + grow), y * (1 + grow), z] for x, y in ((-0.75, 0), (0.75, 0.85), (1.85, 0), (0.75, -0.85))]
+
+
+def prism(corners):
+    return m3d.Manifold.hull_points(np.array([q for c in corners for q in c]))
+
+
+petal = prism([[[x, y, z] for x, y in ((-1.6, 0), (0.8, 1.9), (3.4, 0), (0.8, -1.9))] for z in (-0.9, 0.0)])
+petal -= prism([kite(0, -2), kite(0, -0.09), kite(0.12, 0.03)])
+petal = petal.rotate([0, -20, 0]).translate([4.0, 0, 0.6])
+drilled = S.cq_to_manifold(S.round_seat_cutter(1.6, 3.0, 0.7))
+tray = m3d.Manifold.cube([9, 6, 1.4], True).translate([-2.0, 0, -0.7]) - drilled.translate([-4.0, 0, 0])
+both = S.manifold_to_trimesh(petal + tray)
+found = SS.detect_seats(both)
+_, rep = SS.fill(both, [], seats=found, invent=False)
+assert found and rep["empty_seats"] == len(found) and all(np.linalg.norm(s.position[:2] - [-4.0, 0]) < 0.1 for s in found), \
+    [s.to_json() for s in found]  # the drilled hole alone, read from above and from below
+window = SS.Seat("cut", np.array([4.35, 0.0, 0.85]), np.array([-np.sin(np.radians(20)), 0, np.cos(np.radians(20))]), 1.4, 3.0)
+assert SS._falls_through(window, both) and not SS._window(window, both), "the case that the ledge rays miss"
+assert not SS._falls_through(SS.Seat("cut", np.array([-4.0, 0.0, 0.0]), _n, 1.6), both), "a drilled seat holds"
+oval = m3d.CrossSection.circle(1.0, 64).scale((1, 2))
+tips = m3d.Manifold.cube([8, 8, 1.6], True).translate([0, 0, -0.8]) - m3d.Manifold.extrude(oval, 1.0).translate([0, 0, -0.5]) \
+    - (m3d.Manifold.extrude(oval, 4).translate([0, 0, -3]) ^ m3d.Manifold.cube([4, 3.0, 9], True))
+tip_seat = SS.Seat("cut", np.zeros(3), _n, 2.0, 4.0)
+assert not SS._falls_through(tip_seat, S.manifold_to_trimesh(tips)), "an oval held at its two tips is a seat"
+print("falls through vs empty seat: OK")
