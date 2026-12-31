@@ -2425,3 +2425,465 @@ questions:
   status: answered by signet_crest_facing
   asked: Does the crest or initial on a signet face the wearer or away?
   improvised: ''
+- row: gulf_gold_colour
+  matters: looks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_fineness_mark
+  matters: looks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_set_pieces
+  matters: looks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_set_weight
+  matters: does not fit
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_light_big_work
+  matters: breaks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_unit_choker
+  matters: breaks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_drops_and_fringe
+  matters: breaks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_coins
+  matters: does not fit
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_bangle_set
+  matters: does not fit
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_hand_ornament
+  matters: does not fit
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_head_piece
+  matters: does not fit
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_hollow_bead
+  matters: looks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_child_gold
+  matters: breaks
+  kind: gulf
+  to_close: a Gulf goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_fineness
+  matters: looks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_bangle_types
+  matters: looks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_burma_build
+  matters: breaks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_hasir_build
+  matters: breaks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_kelepce
+  matters: does not fit
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_telkari_make
+  matters: breaks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_rose_cut
+  matters: looks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_silver_top
+  matters: breaks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_tughra
+  matters: looks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_coins
+  matters: does not fit
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_bridal_gold
+  matters: looks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_text_source
+  matters: breaks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_sacred_placement
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_dots_held
+  matters: breaks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_letter_order
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_seal_mirror
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_geometry_construction
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_strapwork_border
+  matters: breaks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_arabesque
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_hand_eye
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_crescent
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_mens_ring_metal
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_ring_stone
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_tasbih
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_gram_split
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_bangle_width
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_earring_weight
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_burma_strand
+  matters: looks
+  kind: turkish
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_ottoman_finish
+  matters: looks
+  kind: turkish
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_telkari_bail
+  matters: looks
+  kind: turkish
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_strap_width
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_script_choice
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_vowel_marks
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_24k
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_belt
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_nose_and_foot
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_ring
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_finish
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_hasir_ends
+  matters: looks
+  kind: turkish
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_ottoman_earring
+  matters: looks
+  kind: turkish
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_long_text
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_calligraphy_bail
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_hamsa_size
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_arch_motif
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_finish
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_unit_size
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_stones_and_daily
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_burma_twist
+  matters: looks
+  kind: turkish
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_kelepce_size
+  matters: looks
+  kind: turkish
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_name_transliteration
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_pattern_on_round
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_amulet_case
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_arabic_digits
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
