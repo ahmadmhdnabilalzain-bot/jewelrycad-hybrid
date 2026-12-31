@@ -68,6 +68,17 @@ patched, and the head made this way. Code to copy from: `analysis/opus_sculptor_
 10. **A row of locks reads by its outline.** Measure how deep the outline is scalloped, photo against clay (`scallop.py`; photo, judged, after:
    `analysis/night/griffin/fan_and_ruff_near.jpg`): equal heights gave half the gold's depth. Every second lock higher, its neighbour lower;
    below its middle each goes straight down into the head, or it hangs loose over a slit. A step at a field's edge is laid after the field.
+   No two alike in width or height: a strict high-low beat reads as a machine. The tips fade into the neck.
+11. **Hand work is a last layer of its own** (`detail.py`; photo and cast metal: `analysis/night/griffin/handwork_crest_ears.jpg`).
+   Read every stroke off a photo: from, to, width, depth. Three tools, by what the photo shows:
+   - *cut* (a drop): round floor, firm sides, pointed ends. A ball sunk along a line gave square ends and a halo: press the skin in instead.
+   - *rib*: a narrow valley with wide shoulders, so what stands between two is a round rib. A plain wide valley reads as a stamped leaf.
+   - *scoop* through a rim: a ball drawn along a straight line in ONE direction; following the skin's own direction tore the lip.
+   - A stroke starts in an edge or fades out, no two ends stand in one line, width and depth vary a little (seeded).
+   - Hammered skin: overlapping soft blows of uneven size and weight (up to 0.07 mm). Even cells with ridges look like a cut polygon net.
+   - Even the coarse cells' steps by 0.04 mm before the finer grid, or they show as ripples.
+12. **Judge the metal, not the clay.** The step to metal has its own faults: here a row of beads inside the lips (balls laid along thin places)
+   and softened rays, unseen in every clay picture. Draw the sheets from the field that is cast. Let the hollow follow each cut, so the wall stays whole.
 
 ## Before you judge it
 - Mesh with `forms.solid(work, step)` at 0.09 mm at most (0.05 to 0.06 for the last build: locks and scales show teeth

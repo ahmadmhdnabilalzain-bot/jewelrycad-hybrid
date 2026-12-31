@@ -16,9 +16,17 @@ def blunt(F, S, floor):
     r, h = floor/2/SCALE+.04, F.step; X = F.lo[0]+np.arange(F.f.shape[0])*h; Y = F.lo[1]+np.arange(F.f.shape[1])*h; s = (slice(*np.searchsorted(X, [-1., 8.5])), slice(*np.searchsorted(Y, [-7., -3.]))); f = F.f[s]
     held = nd.distance_transform_edt(f < 0, sampling=h)-.5*h > r; ball = nd.gaussian_filter(nd.distance_transform_edt(~held, sampling=h)-r, .7).astype(np.float32); deep = nd.distance_transform_edt(S.f < 0, sampling=h)[s]
     new = np.maximum(f, ball-.06-1.5*np.clip((.8-deep)/.3, 0, 1)).astype(np.float32); print('feather edge taken, mm3', round(float(((f < 0) & (new >= 0)).sum())*h**3, 2)); F.f[s] = new
+THIN = [((1.64, -5.06, -4.71), .24), ((5.3, -5.16, -1.61), .35), ((2.5, -4.89, 4.12), .26), ((-1.61, 3.84, -6.33), .47)]      # from the sign-off's own list (final mm): lips' inner edge, an ear's lower edge
+def swell(F, S, floor):
+    """The sign-off's thin spots, each a soft swelling of what it lacks, half on each face; outside at most .05 mm. (Balls laid along the lips' thin places left a row of beads one sees in the open mouth.)"""
+    h = F.step
+    for p, had in THIN:
+        c = np.array(p)/SCALE; a = np.round((c-1.6-F.lo)/h).astype(int); b = np.round((c+1.6-F.lo)/h).astype(int); s = tuple(slice(i, j) for i, j in zip(a, b)); X = F.lo+np.stack(np.meshgrid(*[np.arange(i, j) for i, j in zip(a, b)], indexing='ij'), -1)*h; d = np.linalg.norm(X-c, axis=-1)
+        F.f[s] = np.minimum(F.f[s], np.maximum(F.f[s]-(max(floor-had, 0)/2/SCALE+.05)*np.exp(-(d/.55)**4), S.f[s]-.05))
+    return F
 def back(F, S, floor=.5, spare=.03):
-    """Lips and ears thinner than a caster takes (webs inside the mouth's corners, an ear's lower edge): balls of the floor's width are laid along the middle of the thin metal. Behind the lips that lies inside the skin and is not seen; an ear's leaf grows by the few hundredths it lacks, half on each face, .05 mm at most."""
-    r = floor/2/SCALE+spare; h = F.step; m = skin(F); p, n = m.triangles_center, m.face_normals*(1 if m.volume > 0 else -1); k = (p[:, 0] > 0) & (p[:, 1] < -3.) & (p[:, 1] > -7) | (p[:, 0] > -8.) & (p[:, 1] > 2.) & (np.abs(p[:, 2]) > 3.); p, n = p[k], n[k]
+    """Ears thinner than a caster takes (the lower edge): balls of the floor's width are laid along the middle of the thin metal; an ear's leaf grows by the few hundredths it lacks, half on each face, .05 mm at most."""
+    r = floor/2/SCALE+spare; h = F.step; m = skin(F); p, n = m.triangles_center, m.face_normals*(1 if m.volume > 0 else -1); k = (p[:, 0] > -8.) & (p[:, 1] > 2.) & (np.abs(p[:, 2]) > 3.); p, n = p[k], n[k]
     t = np.arange(.1, 2*r+.03, .02); w = F((p[:, None]-n[:, None]*t[None, :, None]).reshape(-1, 3)).reshape(len(p), -1) > 0; thin = w[:, t < 2*r].any(1); half = t[w[thin].argmax(1)]/2; c = p[thin]-n[thin]*half[:, None]
     c = c[nd.map_coordinates(nd.distance_transform_edt(F.f < 0, sampling=h), ((c-F.lo)/h).T, order=1) > half-.06]      # the true middle only: a sharp edge is no thin wall
     if not len(c): return F
@@ -28,7 +36,7 @@ def back(F, S, floor=.5, spare=.03):
 if __name__ == '__main__':
     D, name = sys.argv[1:3]; wall, edge, floor, rho = map(float, sys.argv[3:7]); S = load(f'{D}/closed.npz'); h = S.step
     L = {n: p for n, (k, p) in lines([n for n in __import__('lines').S if n.startswith(('ear', 'ring', 'rim', 'crest'))]).items()}
-    head, bar = (compose.largest(b) for b in compose.finish(S.f, L, h, eyes=False, walls=(wall/SCALE, edge/SCALE))); blunt(head, S, floor); head = compose.largest(back(head, S))
+    head, bar = (compose.largest(b) for b in compose.finish(S.f, L, h, eyes=False, walls=(wall/SCALE, edge/SCALE))); blunt(head, S, floor); head = compose.largest(swell(back(head, S), S, floor))
     if __import__('os').path.exists(f'{D}/marks.npz'): z = np.load(f'{D}/marks.npz'); __import__('detail').under(head, nd.distance_transform_edt(S.f < 0, sampling=h).astype(np.float32), list(zip(z['kinds'], z['ways'])))      # the wall under the graver's cuts
     one = Field(np.minimum(head.f, bar.f), h, LO); keep(f'{D}/cast_{name}.npz', one)
     m = skin(head); m = m if m.volume > 0 else trimesh.Trimesh(m.vertices, m.faces[:, ::-1]); i = np.random.default_rng(0).choice(len(m.faces), 20000, p=m.area_faces/m.area_faces.sum()); p, n = m.triangles_center[i], m.face_normals[i]
