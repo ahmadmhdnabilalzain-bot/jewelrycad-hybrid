@@ -19,3 +19,23 @@ places:
 - {decision: gram split, axes: [budget], rows: [gulf_gram_split], state: weak}
 - {decision: bangle width and opening, axes: [width, grams], rows: [gulf_bangle_width], state: weak}
 - {decision: earring weight, axes: [grams per ear], rows: [gulf_earring_weight], state: weak}
+- {decision: 24k asked, axes: [fineness], rows: [gulf_24k], state: weak}
+- {decision: belt, axes: [units, waist], rows: [gulf_belt], state: weak}
+- {decision: nose ring and anklet, axes: [asked only], rows: [gulf_nose_and_foot, anklet_first, anklet_build], state: weak}
+- {decision: ring, axes: [size, comfort], rows: [gulf_ring], state: weak}
+- {decision: finish, axes: [polish, facets], rows: [gulf_finish], state: weak}
+- {decision: necklace clasp, axes: [load, balance], rows: [clasp_choice, clasp_stays_back], state: weak}
+- {decision: unit size, axes: [mm, count], rows: [gulf_unit_size], state: weak}
+- {decision: stones and daily wear, axes: [setting, wall], rows: [gulf_stones_and_daily], state: weak}
+- {decision: earring fixing, axes: [hook, post], rows: [hook_and_lever_back], state: weak}
+- {decision: 'jump ring size for drops', axes: [shared row], rows: [bail_and_jump_ring], state: weak}
+- {decision: 'pearl on a drop', axes: [shared row], rows: [ear_pearl_drop], state: weak}
+- {decision: 'spacing of drops', axes: [shared row], rows: [ear_drop_space], state: weak}
+- {decision: 'hinged bangle build', axes: [shared row], rows: [brc_hinged_bangle], state: weak}
+- {decision: 'drain holes in hollow units', axes: [shared row], rows: [hollow_or_solid], state: weak}
+- {decision: 'scale for shrinkage', axes: [shared row], rows: [cast_shrink_scale], state: weak}
+- {decision: 'necklace total weight for comfort', axes: [shared row], rows: [necklace_weight_total], state: weak}
+- {decision: 'a unit that flips over', axes: [shared row], rows: [link_must_not_turn], state: weak}
+- {decision: 'finest engraving', axes: [shared row], rows: [engraving_and_text], state: weak}
+- {decision: 'earring length', axes: [shared row], rows: [earlobe_and_drop], state: weak}
+- {decision: 'solid bangle weight before modelling', axes: [shared row], rows: [bangle_weight_calc], state: weak}

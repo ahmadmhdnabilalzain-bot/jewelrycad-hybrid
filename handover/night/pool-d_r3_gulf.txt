@@ -1,0 +1,22 @@
+# Gulf, round 3 (20 other questions). Self-judged by the writer of the rows: read as an upper bound.
+# question | verdict (fit/weak/missing) | row or page section
+fixing for heavy earrings | weak | map now names hook_and_lever_back
+cast or soldered unit joints | fit | gulf_unit_choker
+clearance of cast links | fit | gulf_unit_choker
+wall of a pierced plaque | fit | gulf_light_big_work
+size of one unit | missing | added gulf_unit_size
+how a crescent drop hangs | fit | gulf_drops_and_fringe
+pattern ends round a bangle | fit | gulf_bangle_set
+one motif on ring and necklace | fit | gulf_set_pieces
+red stones in a set | weak | added gulf_stones_and_daily
+how many parts are delivered | fit | gulf_light_big_work
+spec sheet lines | fit | gulf_work.md Spec sheet
+margin on the gram budget | fit | gulf_set_weight
+nose ring weight | fit | gulf_nose_and_foot
+anklet with bells | fit | anklet_build
+belt closing | fit | gulf_belt
+disc with a name instead of a coin | fit | gulf_coins, isl_letter_order
+22k for daily wear | weak | added gulf_stones_and_daily
+sharp edges of a head piece | fit | gulf_head_piece
+hollow pieces need drain holes | fit | gulf_hollow_bead
+density for 21k | fit | gulf_set_weight
