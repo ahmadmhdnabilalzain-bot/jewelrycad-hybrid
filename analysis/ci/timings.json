@@ -451,6 +451,7 @@
   "engine/cad/test_v_claw.py": 236,
   "engine/cad/test_hoop_signoff.py": 190,
   "engine/cad/test_fitting_signoff.py": 130,
+  "engine/cad/test_box_clasp_signoff.py": 400,
   "engine/cad/test_bangle_signoff.py": 660,
   "engine/cad/test_bangle_signoff_faults.py": 460
  }
