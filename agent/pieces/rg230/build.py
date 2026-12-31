@@ -42,7 +42,7 @@ TUBE_R = STONE / 2 + RIM                        # 216 px across on the photo, at
 TUBE_TOP = BORE / 2 + 2.125
 MEANT = size('target weight')                   # g, told beside the weight the build comes to
 LOW = BORE / 2 - 1.675                          # mm, under everything of the head
-ROOT, TAPER, SWELL = 0.60, 0.92, 1.14                       # of the wire: the last half turn thins, then rolls into its round end
+ROOT, TAPER, SWELL, NECK = 0.60, 0.92, 1.14, 0.80                       # of the wire: the last half turn thins, then rolls into its round end
 
 
 def px(text: str) -> np.ndarray:
@@ -59,8 +59,8 @@ PLAN = {
             '-.28,-2.96,-.03 -.01,-3.24,-.01 .41,-3.74,.02 .8,-4.14,0 1.27,-4.51,-.06 1.67,-4.74,-.11 '
             '2.72,-4.78,-.05 3.09,-4.65,-.02 3.48,-4.21,.02 3.55,-3.8,.06 3.39,-3.33,.09 3.07,-3.12,.1 '
             '2.71,-2.93,.09 2.05,-2.92,.05 1.76,-3.3,.03 1.88,-3.54,.03 1.98,-3.64,.04'),
-    'C': px('1.04,-1.09,0 1.38,-1.45,0 1.56,-1.95,0 1.54,-2.44,-.03 1.31,-2.78,-.08 .89,-2.94,-.09 .44,-2.86,-.08 .07,-2.6,-.05 '
-            '-.12,-2.25,-.02 -.09,-1.96,-.03 .04,-1.8,-.05'),
+    'C': px('1.04,-1.09,0 1.38,-1.45,0 1.56,-1.95,0 1.54,-2.44,-.03 1.31,-2.78,-.08 .89,-2.94,-.09 .44,-2.86,-.08 .04,-2.62,-.05 '
+            '-.18,-2.27,-.02 -.25,-1.98,-.03 -.14,-1.78,-.05 .08,-1.8,-.07'),
     'E': px('-.27,-2.95,-.05 .09,-3.47,-.01 .15,-3.76,.01 -.1,-4.2,-.09 -.72,-4.47,-.33 -1.32,-4.44,-.5 '
             '-1.82,-4.14,-.57 -1.99,-3.7,-.52 -1.86,-3.3,-.45 -1.52,-3.15,-.4'),
     'G': px('-4.72,.08,-.94 -4.38,.1,-.92 -3.79,.11,-.57 -3.27,.03,-.205 -2.82,-.18,-.035 -2.53,-.56,-.02 '
@@ -77,8 +77,9 @@ def gauge(name: str, along: np.ndarray, size: float, flare: float = .65) -> np.n
     if name == 'F':                              # the bridge behind the stone: a saddle, flared to both ends
         return size * (.92 + flare * np.abs(2 * along / along[-1] - 1) ** 2.5)
     if name != 'K':
-        ball = 1.0 if name == 'G' else SWELL     # G's lies free between its two strands: no more fits with air round it
-        size *= 1 - (1 - TAPER) * _ease((2.4 - left) / 1.4) + (ball - TAPER) * _ease((1.0 - left) / .75)
+        ball = 1.0 if name in 'CG' else SWELL    # G's lies free between its strands, C's is set off by its neck: no more fits
+        thin, start, run = (NECK, .85, .55) if name == 'C' else (TAPER, 1.0, .75)          # C: a neck, its ball set off
+        size *= 1 - (1 - thin) * _ease((2.4 - left) / 1.4) + (ball - thin) * _ease((start - left) / run)
     return size * (ROOT + (1 - ROOT) * _ease((along - .15) / .95)) if name in 'BCE' else size
 
 
@@ -175,12 +176,12 @@ def seat() -> tuple[seats.Setting, m3d.Manifold]:
     frame = seats.frame_at(np.array([0, 0, BORE / 2 - 0.12]), np.array([0, 0, 1.0]))
     setting = seats.collet_setting(STONE, frame, height=TUBE_TOP - BORE / 2 + 0.12, sink=0.0, host_depth=1.0, base_wall=0.52,
                                    lip_wall=RIM)
-    r, a, inner = 0.035, np.linspace(0, np.pi / 2, 12), STONE / 2 + 0.02        # air for the stone on its way in
+    r, a, inner = 0.035, np.linspace(0, np.pi / 2, 12), STONE / 2 + 0.04        # air for the stone on its way in
     arc = np.c_[inner + r - r * np.cos(a), TUBE_TOP - r + r * np.sin(a)]
     girdle = TUBE_TOP - seats.RULES['collet_seat_below_lip'] + 0.005
     under = TUBE_TOP - seats.RULES['collet_seat_below_lip'] - 0.27 * STONE        # the seat is read down to 0.25 x the stone
     bench, hole = STONE / 2 - 0.1, TUBE_R - WALL
-    cut = m3d.CrossSection([np.vstack([[0, girdle], [STONE / 2, girdle], [inner, girdle + .02], arc, [inner + r, TUBE_TOP + 1], [0, TUBE_TOP + 1]])]).revolve(180)
+    cut = m3d.CrossSection([np.vstack([[0, girdle], [STONE / 2, girdle], [inner, girdle + .04], arc, [inner + r, TUBE_TOP + 1], [0, TUBE_TOP + 1]])]).revolve(180)
     cut += m3d.CrossSection([[(0, LOW - 1), (hole, LOW - 1), (hole, under - .1), (bench, under), (bench, under + .02),
                               (0, under + .02)]]).revolve(180)
     keep = m3d.Manifold.cylinder(9, 5, 5).translate((0, 0, under))
