@@ -82,6 +82,34 @@ def test_a_small_window_and_a_nearly_shut_one_are_told_by_their_share():
     assert len(nearly) == 1 and "of the photo's" in nearly[0], nearly
 
 
+def test_a_slot_narrower_than_casting_keeps_open_is_refused_by_that_name():
+    """A 0.3 mm slot on the photo cannot be cast (0.4 mm, cast.hole.min_stuller): a build at 0.6 is still refused, and
+    says why the photo's size is out of reach. A wide window that is merely too wide does not say it."""
+    im = photo()
+    ImageDraw.Draw(im).rectangle([270, 297, 329, 302], fill=GROUND)                 # 3 x 0.3 mm in the middle
+    cut = trimesh.creation.box((3.0, 0.6, 9.0))
+    said = break_through.check(piece(cut), im)['problems']
+    assert len(said) == 1 and '0.30 mm wide' in said[0] and 'cast.hole.min_stuller' in said[0], said
+    wide = break_through.check(piece(drill(3, 1, 3.6)), photo((3, 1, 3)))['problems']
+    assert wide and not any('cast.hole' in line for line in wide), wide
+
+
+def test_a_declared_widening_passes_at_the_floor_only_and_tells_the_customer():
+    """The same 0.3 mm slot: declared widened in the reading, a build at 0.4 mm passes and the sheet says it; a build
+    wider than the floor, a longer one, a shut one and one nobody declared are refused."""
+    im = photo()
+    ImageDraw.Draw(im).rectangle([270, 297, 329, 302], fill=GROUND)
+
+    def cut(long: float, wide: float):
+        return piece(trimesh.creation.box((long, wide, 9.0)))
+    found = break_through.check(cut(3.0, .45), im, widened=True)
+    assert found['problems'] == [] and len(found['remarks']) == 1 and 'widened to 0.4 mm' in found['remarks'][0], found
+    assert break_through.check(cut(3.0, .45), im)['problems'], 'undeclared stays refused'
+    for wrong in (cut(3.0, .8), cut(6.0, .45), piece()):
+        assert break_through.check(wrong, im, widened=True)['problems']
+    assert not break_through.check(piece(), photo(), widened=True).get('remarks'), 'nothing widened, nothing told'
+
+
 def test_a_small_opening_that_the_cut_out_closed_is_a_note_and_no_problem():
     im = photo((3, 1, .6))
     assert not break_through.read(im).clear[280, 360]               # the cut-out fills it: its colour is what is left

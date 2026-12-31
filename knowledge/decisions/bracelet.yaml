@@ -1,0 +1,234 @@
+# Bracelets and bangles: one answer per place of knowledge/coverage/map_bracelet_bangle.yaml that no other file answers.
+# Format and rules: knowledge/decisions/settings.yaml (top). Museum figures: api.vam.ac.uk records with "gold" in the
+# materials, dated 1750 on, read 31 December 2026 (percentiles p10, middle, p90 of the records that give the figure).
+decisions:
+
+  brc_scale_from_photo:
+    question: "How do I get the real size of a bracelet or bangle from a photo?"
+    when: "a photo of a bracelet or bangle and no size; scaling links or band"
+    for: [bracelet, bracelet.bangle]
+    page: 'agent/skills/measuring.md'
+    answer: "Scale from a known part: a calibrated stone, a lobster 9 x 4.25 to 13 x 6.5, a worn arm or a finger beside the piece. With none, ask one length and write that it is assumed; measure"
+    grade: C
+    basis: "clasp_size_by_chain sizes; the choice of part is judgement; no code holds it"
+    agrees: []
+    supersedes: []
+
+  brc_width_by_type:
+    question: "How wide and thick is a bracelet of each kind?"
+    when: "width and depth of a line, chain, link bracelet or cuff when the photo gives no scale"
+    for: [bracelet]
+    page: 'agent/skills/wearing.md'
+    answer: "Line or tennis 3 to 6 mm wide, chain 3 to 10, linked plaques 12 to 25 (museum gold and gem pieces) and 4 to 8 thick; V&A gold bracelets: length 60 to 204 (middle 185), width 13 to 193 (middle 65, show pieces with plaques); gold bangles 58 to 89 across outside (middle 80). Copy the photo's ratio of width to the wrist"
+    grade: A
+    basis: "V&A records (38 lengths) and bracelet_weight_measured; the everyday widths are judgement; no code holds it"
+    agrees: []
+    supersedes: []
+
+  brc_bangle_section:
+    question: "What width, thickness and section does a bangle get?"
+    when: "bangle or cuff band size: plain, pave, braid, rope"
+    for: [bracelet.bangle]
+    page: 'engine/cad/bracelets/bangle.py'
+    answer: "Width x thickness from our builder: plain 5 x 2.0, pave 5 x 2.2, braid 9 x 4.2, rope 4 x 4; cuff 6 x 2.2; hinged plain 7 x 3.0. Wall over a hollow back 1.0 (braid 0.75); a band narrower than 6.5 stays solid. Change to the photo"
+    grade: A
+    basis: "our signed builder values"
+    agrees:
+      - {at: 'cad.bracelets.bangle:GROOVE_FROM_WIDTH', value: 6.5}
+      - {at: 'cad.bracelets.bangle:GROOVE_END', value: 1.5}
+    supersedes: []
+
+  brc_cuff_gap:
+    question: "How wide is the opening of a cuff and how are its ends finished?"
+    when: "open cuff bangle, torque"
+    for: [bracelet.bangle]
+    page: 'agent/skills/wearing.md'
+    answer: "Gap 25 to 35 mm, just over the thin side of the wrist; ends rounded or with terminals, no sharp corner; wall or band 2 or more thick in gold so it keeps shape (1.5 in hard alloys); it is flexed seldom, so say so; measure the wrist"
+    grade: C
+    basis: "cuff_fit and judgement; no code holds it"
+    agrees: []
+    supersedes: []
+
+  brc_hinged_bangle:
+    question: "How is a hinged bangle built: gap, hinge, tongue and safety?"
+    when: "hinged oval bangle with box clasp"
+    for: [bracelet.bangle]
+    page: 'engine/cad/bracelets/bangle_hinge.py'
+    answer: "Oval halves 0.3 apart, opening 40 degrees; hinge 1.4 shorter than the width, solid metal 4.5 either side, pin 2.0; V tongue arms 0.5 thick and 6.5 free, barb lip 0.35, play 0.12 round the slot, pressed through two windows; add a safety catch on a valuable one"
+    grade: A
+    basis: "our signed builder values"
+    agrees:
+      - {at: 'cad.bracelets.bangle_hinge:SPLIT', value: 0.3}
+      - {at: 'cad.bracelets.bangle_hinge:OPEN_DEG', value: 40.0}
+      - {at: 'cad.bracelets.bangle_hinge:ARM_T', value: 0.5}
+      - {at: 'cad.bracelets.bangle_hinge:PLAY', value: 0.12}
+    supersedes: []
+
+  brc_box_clasp_build:
+    question: "What are the parts and sizes of a cast box clasp?"
+    when: "box clasp with tongue, V spring, safety"
+    for: [bracelet, necklace]
+    page: 'engine/joints/box_clasp.py'
+    answer: "Spring leaves 0.5 thick (fabricated 0.4 to 0.7), catch step 0.4, press room 0.1, lip 0.8, fold 0.8, slot 0.3, button pad 2.2 x 0.7; leaf strain at most 0.6 percent; spring of hard wrought gold where the karat is 21 or 22. Ask the setter to fit and measure"
+    grade: A
+    basis: "our builder values from designer files and findings"
+    agrees:
+      - {at: 'joints.box_clasp:ENGAGE', value: 0.4}
+      - {at: 'joints.box_clasp:LEAF_T', value: 0.5}
+      - {at: 'joints.box_clasp:LIP_T', value: 0.8}
+    supersedes: []
+
+  brc_fold_clasp:
+    question: "When is a fold-over (deployant) clasp used and what size?"
+    when: "watch style or heavy link bracelet clasp"
+    for: [bracelet]
+    page: 'engine/joints/fold_clasp.py'
+    answer: "Heavy link bracelets and anything taken on and off with one hand: strap width 6, 9 or 14 mm to match the bracelet; bar 1.2, spring tongue 0.7, ear detent 0.4, opens 120 degrees, window at least 2.0 wide"
+    grade: A
+    basis: "our builder values; the use is bench practice"
+    agrees:
+      - {at: 'joints.fold_clasp:BAR_D', value: 1.2}
+      - {at: 'joints.fold_clasp:DETENT', value: 0.4}
+      - {at: 'joints.fold_clasp:OPEN_DEG', value: 120.0}
+    supersedes: []
+
+  brc_line_links:
+    question: "How is a line or tennis bracelet built link by link?"
+    when: "tennis, line bracelet of basket settings"
+    for: [bracelet]
+    page: 'engine/joints/tennis.py'
+    answer: "Each stone a basket link joined by a rivet pin 0.8 through eyes 0.9 thick, running gap 0.35, eye wall 0.5, arm 0.6; each joint swings 45 degrees; heavy lines use a hinge 4.5 or more long with leaf 0.5. Pitch about stone + 0.4; measure on the model"
+    grade: A
+    basis: "our builder values from GLBR designer files"
+    agrees:
+      - {at: 'joints.tennis:PIN_D', value: 0.8}
+      - {at: 'joints.tennis:EYE_T', value: 0.9}
+      - {at: 'cad.bracelets.line:LEAF', value: 0.5}
+    supersedes: []
+
+  brc_chain_bracelet:
+    question: "What wire and clearance does a cast chain bracelet get?"
+    when: "curb or cable bracelet cast as links"
+    for: [bracelet]
+    page: 'engine/cad/bracelets/chain.py'
+    answer: "Curb wire 1.8, cable 1.4 at 18k, cast clearance 0.305 between links, curb top cut flat keeping 0.4 of the wire radius; a bought drawn chain is stronger; soldered clasp at each end; ask the caster if interlocked casting is offered"
+    grade: A
+    basis: "our builder values"
+    agrees:
+      - {at: 'cad.bracelets.chain:CURB_WIRE', value: 1.8}
+      - {at: 'cad.bracelets.chain:CABLE_WIRE', value: 1.4}
+      - {at: 'cad.bracelets.chain:GAP', value: 0.305}
+    supersedes: []
+
+  brc_drape:
+    question: "How much must the joints of a bracelet bend to sit round the wrist?"
+    when: "linked bracelet, rigid runs, drape"
+    for: [bracelet]
+    page: 'agent/skills/hang.md'
+    answer: "Each joint bends 360 x pitch / circumference degrees (10 mm pitch on a 170 mm wrist: 21); allow at least twice that free each way; no rigid run over 2 links; check on the model by rotating neighbours to contact and measure the angle"
+    grade: C
+    basis: "geometry and our hang skill; the twice factor is judgement"
+    agrees: []
+    supersedes: []
+
+  brc_weight_two_grades:
+    question: "How heavy should a bracelet or bangle be, standard and lightweight?"
+    when: "weight budget; light version of a bangle or bracelet"
+    for: [bracelet, bracelet.bangle]
+    page: 'agent/skills/weight.md'
+    answer: "18k standard: line 10 to 31 g, heavy link 37 to 55, cuff 18 to 38, tube bangle 25 to 31, kada 43 to 53. Lightweight: hollow with 0.8 to 1.0 wall and the same face, 30 to 45 percent less; under 0.5 wall dents. Weigh volume x density and ask the customer's budget and measure"
+    grade: C
+    basis: "weight_by_kind figures; the percent is judgement; no code holds it"
+    agrees: []
+    supersedes: []
+
+  brc_inside_finish:
+    question: "What does the inside of a bangle or bracelet look like?"
+    when: "underside of band or links against the wrist"
+    for: [bracelet, bracelet.bangle]
+    page: 'agent/skills/back.md'
+    answer: "Smooth and polished, edges rounded 0.2 to 0.5, no prongs or peg ends proud inside, stone holes opened behind faceted stones (light holes drilled through, hole 0.5 to 0.8 of the stone); measure after polishing"
+    grade: C
+    basis: "bench practice and our skills; no code holds it"
+    agrees: []
+    supersedes: []
+
+  brc_bangle_stones:
+    question: "How are stones laid out on a bangle?"
+    when: "pave or single stones on a bangle or cuff"
+    for: [bracelet.bangle, stones]
+    page: 'engine/cad/bracelets/bangle_stones.py'
+    answer: "Pave field 0.15 between girdles, 0.8 plain outside the outer rows, at most 10 wide and 42 percent of the loop per row; single stones 1.2 metal each side, 0.8 between, 0.4 under the culet, light holes drilled through; keep stones off hinge and clasp"
+    grade: A
+    basis: "our builder values"
+    agrees:
+      - {at: 'cad.bracelets.bangle_stones:PAVE_GAP', value: 0.15}
+      - {at: 'cad.bracelets.bangle_stones:FIELD_EDGE', value: 0.8}
+      - {at: 'cad.bracelets.bangle_stones:SEAT_FLOOR', value: 0.4}
+    supersedes: []
+
+  brc_id_and_charm:
+    question: "What does an ID plate or charm bracelet need?"
+    when: "name plate bracelet, charm bracelet"
+    for: [bracelet]
+    page: 'agent/skills/lettering.md'
+    answer: "Plate 30 to 40 x 6 to 10 x 1.5 to 2.0, curved to a 30 mm radius, joined by a ring at each end through two eyes; engraving 0.3 to 0.5 deep; charms on soldered rings every 20 to 30, the chain strong for their weight (solid, 2 across or more); measure the wrist"
+    grade: C
+    basis: "charm_and_dangle_rings, chain_strength; plate sizes are judgement"
+    agrees: []
+    supersedes: []
+
+  brc_stamp:
+    question: "Where is a bracelet or bangle stamped?"
+    when: "hallmark on a bracelet, bangle, clasp"
+    for: [bracelet, bracelet.bangle]
+    page: 'knowledge/expert/gold_production/hallmarking.csv'
+    answer: "On the clasp box or tongue of a linked bracelet, inside the band of a bangle near the hinge; leave a flat 2 to 3 x 4 to 6 mm, 0.8 to 1.0 thick behind it; stamp before final polish if the workshop wants it; ask the workshop and measure the punch"
+    grade: C
+    basis: "bench practice; no code holds it"
+    agrees: []
+    supersedes: []
+
+  brc_print_and_cast:
+    question: "How is a bangle or bracelet printed and sprued?"
+    when: "casting a large ring shape: bangle, cuff, halves"
+    for: [bracelet, bracelet.bangle]
+    page: 'knowledge/expert/metals_casting/casting_rules.csv'
+    answer: "Bangle: two feeders into the thickest places (hinge block and clasp block or opposite sides), halves cast apart, printed upright tilted 30 to 45 degrees with supports outside the face; links sprued each or cast assembled with 0.3 gaps; printer's build height must take 60 to 90; ask the caster"
+    grade: B
+    basis: "cast.sprue and resin.orient rows; no code holds it"
+    agrees: []
+    supersedes: []
+
+  brc_bench_order:
+    question: "In what order is a bracelet or bangle assembled and finished?"
+    when: "handover notes for a bracelet or bangle"
+    for: [bracelet, bracelet.bangle]
+    page: 'agent/skills/assembly.md'
+    answer: "Cast, cut feeders, pre-polish parts, fit and rivet hinge and pins, solder clasp and safety, harden or bend springs after all heat, set stones, final polish, plate; try on a wrist mandrel and click the clasp 20 times; ask the workshop"
+    grade: C
+    basis: "bench practice; no code holds it"
+    agrees: []
+    supersedes: []
+
+  brc_hinge_catch_place:
+    question: Where do the hinge and the catch of a hinged bangle sit on the wrist?
+    when: a hinged bangle is laid out
+    for: [bracelet.bangle]
+    page: agent/skills/other_pieces.md
+    answer: Hinge and catch opposite each other on the narrow ends of the oval, at the sides of the wrist, so the face stays whole on top and the catch can be pressed by the other hand; for a right handed wearer on the left wrist the catch faces the body side. Ask and measure
+    grade: C
+    basis: our own judgement, no published figure searched out; measure; no code holds it
+    agrees: []
+    supersedes: []
+
+  brc_resize:
+    question: How is a bracelet made longer or shorter after casting?
+    when: the length may change after the wearer tries it
+    for: [bracelet, anklet]
+    page: agent/skills/other_pieces.md
+    answer: 'Line and link bracelets: model 2 to 3 spare links, or remove links at the joint beside the clasp; chain: cut and solder by the clasp; hinged and closed bangles are not resized, so measure the hand first; say on the order sheet which it is'
+    grade: C
+    basis: our own judgement, no published figure searched out; measure; no code holds it
+    agrees: []
+    supersedes: []

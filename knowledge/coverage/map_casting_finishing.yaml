@@ -1,0 +1,40 @@
+# The decisions from a finished model to a finished piece (casting and finishing), in order; rows are in knowledge/decisions/.
+kind: casting_finishing
+# In the brief only of pieces whose casting has to be planned; every other piece reaches it by `asked`.
+for: [openwork, filigree, bracelet.link, brooch]
+asked: 'cast(?:ing|er|able)?|sprues?|feeder|porosity|investment|polish(?:ing)?|plating|hallmark|shrink|burn[- ]?out|print(?:ed|ing|er)?'
+places:
+- {decision: the alloy karat and colour the order fixes, axes: [karat, colour], rows: [cast_alloy_choice], state: closed}
+- {decision: model size against shrinkage, axes: [route, metal], rows: [cast_shrink_scale, casting_and_finishing], state: closed}
+- {decision: allowance for polishing and setting, axes: [karat, surface], rows: [casting_and_finishing, metal_left_for_the_setter], state: closed}
+- {decision: smallest wall wire claw and hole, axes: [karat, printer], rows: [printed_pattern_minimums, thinnest_wire_and_wall], state: closed}
+- {decision: gaps that stay open between parts, axes: [gap], rows: [gap_that_stays_open, cast_link_clearance, moving_clearance], state: closed}
+- {decision: change of section and hot spots, axes: [thickness step], rows: [cast_section_changes], state: closed}
+- {decision: inside radius and edges, axes: [wear], rows: [cast_radius_edges], state: closed}
+- {decision: hollow or solid and drain holes, axes: [mass], rows: [hollow_or_solid], state: closed}
+- {decision: text and engraving depth, axes: [letter height], rows: [raised_and_engraved_letters], state: closed}
+- {decision: one part or several and how they locate, axes: [shape, stones], rows: [cast_apart_and_locate], state: weak}
+- {decision: stones cast in place, axes: [stone, metal], rows: [cast_stones_in_place], state: closed}
+- {decision: print layer tilt and supports, axes: [printer, detail], rows: [cast_print_setup], state: closed}
+- {decision: sprue size place and angle, axes: [section, metal], rows: [cast_sprue_size, sprues_and_supports, sprue_on_a_ring, sprue_long_thin_piece], state: weak}
+- {decision: tree button and gold weighed, axes: [weight, metal], rows: [cast_tree_button], state: closed}
+- {decision: burnout and investment, axes: [resin], rows: [cast_burnout], state: closed}
+- {decision: metal and flask temperature, axes: [alloy, section], rows: [cast_pour_and_flask], state: closed}
+- {decision: quench after pouring, axes: [alloy, process], rows: [cast_quench_wait], state: weak}
+- {decision: porosity and short pour, axes: [section], rows: [cast_porosity], state: closed}
+- {decision: cut sprue sand and polish, axes: [metal, surface], rows: [fin_cleanup_sequence], state: closed}
+- {decision: annealing before bending, axes: [alloy], rows: [fin_anneal_quench], state: closed}
+- {decision: order of soldering and laser, axes: [joints, stones], rows: [fin_solder_order, clasp_solder_heat, stone_takes_no_heat_or_bath], state: closed}
+- {decision: solder for the karat, axes: [karat], rows: [fin_solder_karat], state: closed}
+- {decision: setting against polishing, axes: [setting], rows: [pave_setting_access_and_order], state: weak}
+- {decision: chains and linked parts at the wheel, axes: [links], rows: [chain_polish_safe], state: weak}
+- {decision: matte hammered and dark surfaces, axes: [design], rows: [fin_surface_texture], state: weak}
+- {decision: gold and rhodium plating, axes: [colour, metal], rows: [fin_gold_plating], state: closed}
+- {decision: stamp place, axes: [piece, market], rows: [ear_stamp, pend_stamp], state: weak}
+- {decision: final check, axes: [piece], rows: [fin_quality_check], state: weak}
+- {decision: what goes to the caster, axes: [process], rows: [fin_caster_order], state: closed}
+- {decision: size tolerance the casting holds, axes: [part size], rows: [casting_size_tolerance], state: weak}
+- {decision: when a hallmark is struck and where it goes, axes: [metal], rows: [hallmark_order], state: weak}
+- {decision: matte before or after joining, axes: [reach], rows: [fin_matte_order], state: weak}
+- {decision: two weights of one design at the caster, axes: [weight], rows: [cast_two_weights], state: weak}
+- {decision: an under gallery the polish must reach, axes: [openings], rows: [openwork_inner_walls], state: weak}
