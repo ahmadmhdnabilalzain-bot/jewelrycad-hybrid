@@ -58,3 +58,24 @@ rehearsal_r1 to r3, sunflower. Not built: neck10010 (its build traces the photo)
 
 Refusing everything over 0.001 would refuse eleven stored pieces. In prong and pave settings the metal drawn over the
 girdle may be the claw before its bearing is cut; the setter cuts that. No threshold is chosen from these numbers.
+
+## `wall.hollow` before and after it reads a pocket with its stone in (session piece-1, 2026-12-31)
+
+A declared hollow is now read with the stones in (a pocket open only under its stone counts), and the rim beside a stone is
+judged as on a piece that declares nothing. Each light version was built and measured by both checks; mm is the wall refused.
+
+| piece, light | as its builder declares it, before / after | if it declared 0.5 | if it declared 0.75 |
+|---|---|---|---|
+| met447021 (declares 0.5) | passes / passes | passes / passes | 0.53, a stone's rim / 0.67, the shelf under the large stone |
+| met447021 before its mend, 0.60 behind the pocket | passes / passes | passes / passes | the pocket not seen / seen, 0.60 to 0.69 over 45 mm2 |
+| N6, rehearsal_r1, rg154 | pass / pass | pass / pass | pass / pass |
+| met446732 | passes / passes | passes / passes | 0.60 / 0.60 |
+| rg193 | passes / passes | passes / passes | 0.54 / 0.50 |
+| rg230 | open line 0.46 / the same | 0.46 / 0.46 | 0.46 / 0.46 |
+| met238030, r3, r4, r5, r7 | 0.34, 0.36, 0.39, 0.40, 0.29 / the same | the same | the same (r3: 0.66 / 0.66) |
+| rehearsal_r6 | a sealed hollow, `voids`' to refuse / the same | | |
+
+As declared, no verdict changes: only met447021 declares a wall. The five on the second last line were refused before this
+change too, by today's check on a build of today. Not measured: rg173 (needs its photo), N5 (closed), H5, met450957, panther,
+rehearsal_r2, ring008 (no light build of their own). An undeclared pocket under a stone is still not seen (0.40 mm planted
+passes): only the builder's declaration brings the stones in.

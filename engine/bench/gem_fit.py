@@ -262,7 +262,7 @@ def _recorded(surface: trimesh.Trimesh, metal: m3d.Manifold, stones, record) -> 
     """(stone index -> faults against the seat cut for it) for each gem whose seat record the metal bears out, and a
     fault for every seat borne out that no stone was handed over for. The rest is left to the readings off the metal."""
     out, shown = {}, {}
-    spare = [f'a seat for a {spec[1]} {spec[3]:g} mm stone is cut at '
+    spare = [f'a seat for a {export.outline_name(spec[1])} {spec[3]:g} mm stone is cut at '
              f'{"(" + ", ".join(f"{v:.2f}" for v in seat_middle(spec, pose)) + ")"} and no stone is handed over for it'
              for spec, pose in bare_seats(surface, stones, record)]
     for n, (spec, pose) in enumerate(record):
@@ -272,7 +272,7 @@ def _recorded(surface: trimesh.Trimesh, metal: m3d.Manifold, stones, record) -> 
         for far, k in _near(stones, spec, pose):
             s = stones[k]
             flat = s.shape == 'cabochon'
-            if (kind == 'flat') == flat and shape == (s.extra.get('outline', 'oval') if flat else s.shape) and .9 < s.dims[1] / cut_w < 1.1:
+            if (kind == 'flat') == flat and shape == (export.flat_outline(s) if flat else s.shape) and .9 < s.dims[1] / cut_w < 1.1:
                 shown.setdefault(k, []).append((far, n, axis, middle, cut_l, cut_w, spec, pose))
     for k, found in shown.items():
         s = stones[k]
