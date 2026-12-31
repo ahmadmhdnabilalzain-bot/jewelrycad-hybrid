@@ -61,13 +61,13 @@ def with_head(ring, part, z):
 
 @lru_cache(None)
 def solitaire():
-    return with_head(band(), H.claw_head('round', 5.0, 5.0), R + 1.7 + 1.6)
+    return with_head(band(), H.claw_head('round', 5.0, 5.0, karat=18), R + 1.7 + 1.6)
 
 
 @lru_cache(None)
 def pave_ring():
     signet = band(t=1.7, w=5.0) + m3d.Manifold.cube([8, 5, 2.4], True).translate([0, 0, R + 1.6])
-    return with_head(signet, H.pave_field(3.0, 4.0, 1.0), R + 2.8)
+    return with_head(signet, H.pave_field(3.0, 4.0, 1.0, karat=18), R + 2.8)
 
 
 @lru_cache(None)
@@ -203,12 +203,17 @@ def test_each_declared_casting_drains_by_itself(tmp):
     lid = m3d.Manifold.cylinder(1.0, 3.0, 3.0, 96, True)
     lids = lid.translate([0, 0, 5.4]) + lid.translate([0, 0, -5.4])          # 0.55 mm clear of both mouths
 
-    def read(man, bodies, name):
-        rep = gate(deliver(tmp, man, name=name), expected(man, category='pendant', bodies=bodies))
+    def read(man, bodies, name, castings=()):
+        rep = gate(deliver(tmp, man, name=name), expected(man, category='pendant', bodies=bodies, castings=castings))
         return [r.status for r in rep.results if r.name == 'hollow.drain'], rep.text()
 
-    got, text = read(holed(0, 180) + lids, 3, 'apart')
+    apart = tuple(mesh_of(m) for m in (holed(0, 180), lids.decompose()[0], lids.decompose()[1]))
+    got, text = read(holed(0, 180) + lids, 3, 'apart', apart)
     assert got == ['pass'], text
+    got, text = read(holed(0, 180) + lids, 3, 'in_place')       # several bodies, not said to be cast apart
+    assert got == ['fail'], text
+    got, text = read(holed(0, 180) + lids, 3, 'one_go', (mesh_of(holed(0, 180) + lids),))
+    assert got == ['fail'], text
     got, text = read(holed(0, 180) + lids, 1, 'undeclared')
     assert got == ['fail'], text
     other = m3d.Manifold.cube([3, 3, 3], True).translate([9, 0, 0])

@@ -10,6 +10,9 @@
       - {name: not in the vocabulary, words: knotted silk cord, count: 1, technique: plain, role: minor}
     writing: no                     # is writing (letters, a name, a mark) on the photo: yes, no or cannot tell
     questions: ['is the back of the head open?']
+    corrections:                    # parts no real piece could have, replaced (bench.corrections,
+      - {part: clasp, element: box clasp, shows: a ring with no way to open, why: it cannot be opened,
+         built: a box clasp of the same width, asked: no, box: [412, 610, 486, 668]}    # agent/skills/impossible_details.md)
 
 `name` is an id of the vocabulary (a part, or a motif, technique or style), `technique` a vocabulary id or one of the
 `constructions` of agent/brief_map.yaml, `stones` how many stones that element holds (left out: none).
@@ -24,22 +27,24 @@ what is left open):
 """
 from __future__ import annotations
 
+import re
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
 
-from . import safe_yaml, vocabulary
+from . import corrections, safe_yaml, vocabulary
 from .know import ROOT
 
 BRIEF_MAP = ROOT / 'agent/brief_map.yaml'
 OUTSIDE = 'not in the vocabulary'
 ROLES = ('main', 'minor')
+MARKED = re.compile(r'letter|writing|inscri|engrav|hallmark|maker|monogram|initial', re.I)
 LONGEST_FIELD = 200
 MOST = {'elements': 30, 'questions': 30}      # in one reading: the brief has one page for them
 REQUIRED = ('kind', 'worn', 'metal', 'size', 'elements')
-OPTIONAL = ('questions', 'words', 'writing')   # words: what the piece is, when its kind is outside the vocabulary
+OPTIONAL = ('questions', 'words', 'writing', 'corrections')   # words: what the piece is, when its kind is outside the vocabulary
 ELEMENT_REQUIRED = ('name', 'count', 'technique', 'role')
 ELEMENT_OPTIONAL = ('words', 'stones', 'made_of', 'relief', 'lies', 'widened')
 WRITING = ('yes', 'no', 'cannot tell')     # left out: cannot tell
@@ -83,6 +88,7 @@ class Reading:
     questions: tuple[str, ...] = ()
     words: str = ''
     writing: str = 'cannot tell'
+    corrections: tuple = ()     # bench.corrections.Correction
 
     @property
     def said(self) -> str:
@@ -188,8 +194,22 @@ def parse(data, source: str) -> Reading:
     writing = {True: 'yes', False: 'no'}.get(writing, writing) if isinstance(writing, bool) else writing   # YAML's yes/no
     if writing not in WRITING:
         raise ReadingError(f'{source}: writing must be one of {", ".join(WRITING)}')
+    try:
+        names = {(e.words if e.name == OUTSIDE else e.name): e for e in elements}
+        fixed = {n for n, e in names.items()
+                 if e.role == 'main' or e.stones or 'motif.lettering' in (e.name, e.technique) or MARKED.search(e.words)}
+        mended = corrections.parse(f.get('corrections'), set(names), source, fixed)
+    except ValueError as e:
+        raise ReadingError(str(e)) from e
     return Reading(kind, worn, metal, size, elements, tuple(_scalar(q, source, 'a question') for q in questions),
-                   _scalar(f.get('words', ''), source, 'words'), writing)
+                   _scalar(f.get('words', ''), source, 'words'), writing, mended)
+
+
+def ask_before_paying(reading: Reading) -> list[dict]:
+    """Everything the customer is asked in the chat before payment, from the reading alone, nothing built:
+    {text, question, proposal} for each declared correction, and each open question of the reading."""
+    return [corrections.ask(c) for c in reading.corrections] + [{'text': '', 'question': q, 'proposal': ''}
+                                                                for q in reading.questions]
 
 
 def open_lines(reading: Reading, ordered_text: str | None) -> tuple:

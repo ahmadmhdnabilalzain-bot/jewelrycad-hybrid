@@ -137,6 +137,11 @@ class SplitShank:
         a, b = d - (width / 2 - c), np.abs(h) - ((high - low) / 2 - c)
         return np.hypot(np.maximum(a, 0), np.maximum(b, 0)) + np.minimum(np.maximum(a, b), 0) - c
 
+    def plain(self) -> dict:
+        """Order's plain_arc_deg and plain_section: the band alone, from the bottom to where the rails end on it."""
+        arc = 180.0 - np.degrees((RAIL[-1][0] + 2 * self.fillet) / CHART.r)
+        return {**wires.plain_band(self.band, []), 'plain_arc_deg': round(float(arc), 1)}
+
     def distance(self, p: np.ndarray) -> np.ndarray:
         from scipy.spatial import cKDTree
         q = CHART.read(p)
@@ -200,8 +205,15 @@ def ties() -> list[m3d.Manifold]:
     return [one, one.mirror((0.0, 1.0, 0.0))]
 
 
+SHANK = SplitShank(wires.RingBand(BORE, BAND_W, BAND_T, BAND_W, BACK_T))
+
+
+def order() -> checklist.Order:
+    return checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=BORE, design='ring008', **SHANK.plain())
+
+
 def metal_and_stones(step: float = 0.04) -> tuple:
-    shank = wires.solid(CHART, [], SplitShank(wires.RingBand(BORE, BAND_W, BAND_T, BAND_W, BACK_T)), step=step)
+    shank = wires.solid(CHART, [], SHANK, step=step)
     setting, gems = cluster()
     man = seats.trimesh_to_manifold(shank).simplify(0.0004) - wires.finger_hole(BORE)
     man = seats.apply_settings(man + ties()[0] + ties()[1], [setting], max_faces=None)
@@ -213,7 +225,7 @@ def build(photo) -> Piece:
     """The piece from its photo alone (engine/bench/piece.py)."""
     cam = head_camera(str(photo))
     metal, gems = metal_and_stones()
-    return Piece(metal, gems, checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=BORE, design='ring008'), cam,
+    return Piece(metal, gems, order(), cam,
                  [final_check.ReadStones('accent', 'round', STONES_SEEN, STONE)])
 
 

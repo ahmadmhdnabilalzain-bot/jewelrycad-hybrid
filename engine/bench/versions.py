@@ -32,7 +32,7 @@ import export
 import lighten
 import seats
 
-from . import break_through, checklist, shown_loss
+from . import break_through, checklist, corrections as declared, shown_loss
 from .piece import Piece
 
 CARAT_G = 0.2
@@ -104,10 +104,26 @@ def lighter_piece(piece: Piece, metal) -> Piece:
     return replace(piece, metal=metal, as_set=_set_form(piece, metal), parts=parts, castings=())
 
 
-def _signed(piece: Piece, out_dir: Path, photo, elements=None, cut: bool = True) -> dict:
-    """cut: gold has come out of the metal, so it comes out of the linked bodies too."""
+def _signed(piece: Piece, out_dir: Path, photo, elements=None, corrections: tuple = (), cut: bool = True) -> dict:
+    """corrections: the reading's (bench.corrections): told on the spec sheet, their places not compared with the photo,
+    and their boxes held to their bounds. cut: gold has come out of the metal, so it comes out of the linked bodies too."""
     widened = any(e.get('widened') if isinstance(e, dict) else e.widened for e in elements or ())
-    holes = None if photo is None else break_through.check(piece, photo, widened)
+    if corrections and photo is not None:                # only what the bounds allow is left out of the comparison
+        try:
+            shown = ~break_through.read(photo).clear
+            corrections = declared.held(corrections, shown)
+        except (break_through.cutout.NotPlain, ValueError):
+            corrections = tuple(replace(c, excuses=False) for c in corrections)
+            shown = None
+    holes = None if photo is None else break_through.check(piece, photo, widened, corrections)
+    if corrections:
+        piece = replace(piece, remarks=(*piece.remarks, *(line for line in declared.for_customer(corrections)
+                                                          if line not in piece.remarks)))
+        if holes is not None and not holes.get('unchecked'):
+            if shown is None:
+                holes['problems'].append('the declared corrections could not be held against the photo')
+            else:
+                holes['problems'] += declared.faults(corrections, shown)
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out_dir, photo_stones=piece.photo_stones,
                              findings=piece.findings, assembly=_linked(piece.assembly, piece.metal) if cut else piece.assembly, fills=piece.fills,
                              plated=piece.plated, remarks=piece.remarks, as_set=piece.as_set, holes=holes,
@@ -119,9 +135,9 @@ def _signed(piece: Piece, out_dir: Path, photo, elements=None, cut: bool = True)
     return rep
 
 
-def standard(piece: Piece, out_dir, photo=None, elements=None) -> dict:
-    """elements: the reading's (checklist.sign_off)."""
-    return _signed(piece, Path(out_dir) / 'standard', photo, elements,
+def standard(piece: Piece, out_dir, photo=None, elements=None, corrections: tuple = ()) -> dict:
+    """elements: the reading's (checklist.sign_off). corrections: the reading's (_signed)."""
+    return _signed(piece, Path(out_dir) / 'standard', photo, elements, corrections,
                    cut=not _same_gold(piece.assembly, piece.metal))        # 2.5 min on a large linked piece
 
 
@@ -206,7 +222,7 @@ def stones_changed(standard, lighter) -> str | None:
 
 
 def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None = None,
-                photo=None, elements=None) -> tuple[dict | None, str | None]:
+                photo=None, elements=None, corrections: tuple = ()) -> tuple[dict | None, str | None]:
     """(report, None) or (None, reason). A `lighter` with other stones raises: that is the builder's mistake to mend, not a
     reason why the piece has no lighter version. What an earlier run left in out_dir/lightweight goes first: a refused
     version must not lie there as if it were delivered."""
@@ -219,6 +235,8 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
         if metal is None:
             return None, how
         lighter = lighter_piece(piece, metal)
+        if how['strategy'] == 'open_back':      # gold out from inside: the bore is no plain face for the ripple check
+            lighter = replace(lighter, order=replace(piece.order, opened_back=True))
     else:
         if changed := stones_changed(piece.stones, lighter.stones):
             raise ValueError(f'versions.lightweight: {changed}. Lay the stones once and reuse the layout')
@@ -229,7 +247,7 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
             return None, ("the builder's lighter piece shows that metal is gone: keep the full wall where these views see it "
                           f'({shown_loss.words(seen)})')
         how = {'strategy': 'built lighter', 'saved_pct': round(100 * saved, 1)}
-    rep = _signed(lighter, folder, photo, elements)
+    rep = _signed(lighter, folder, photo, elements, corrections)
     if not rep['castable']:
         _clear(folder)  # files that fail the sign-off are not left looking deliverable
         return None, f"the lighter metal ({how['strategy']}) fails the sign-off: {'; '.join(rep['failing'])}"
@@ -277,11 +295,11 @@ def light_option(karat: str, inner_mm: float | None = None, width_mm: float | No
     return LightOption('design', 'this size or karat has not been measured: the built band tells')
 
 
-def two_versions(piece: Piece, out_dir, lighter: Piece | None = None, photo=None) -> dict:
+def two_versions(piece: Piece, out_dir, lighter: Piece | None = None, photo=None, corrections: tuple = ()) -> dict:
     """photo: the one piece.camera was fitted on; both versions are searched for holes it does not show (break_through)."""
     out_dir = Path(out_dir)
-    std = standard(piece, out_dir, photo)
-    light, reason = lightweight(piece, std, out_dir, lighter, photo)
+    std = standard(piece, out_dir, photo, corrections=corrections)
+    light, reason = lightweight(piece, std, out_dir, lighter, photo, corrections=corrections)
     rep = {'karat': piece.order.karat, 'colour': piece.order.colour, 'stone': piece.order.stone,
            'standard': std, 'lightweight': light, 'lightweight_reason': reason,
            'lightweight_views': shown_loss.judged(piece), 'estimate_sources': SOURCES}
