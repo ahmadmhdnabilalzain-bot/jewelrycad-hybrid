@@ -511,7 +511,10 @@ def _digest(packed: Path) -> str:
 
 def _differs(piece: Piece, lighter: Piece) -> str | None:
     """What makes the lighter build another piece; its stones are compared by versions.lightweight."""
-    if lighter.order != piece.order:
+    # plain_section is the thickness each version was built with, and each is signed against its own; all else, the
+    # plain arc with it, is the same order
+    if replace(lighter.order, plain_section=piece.order.plain_section) != piece.order \
+            or (lighter.order.plain_section is None) != (piece.order.plain_section is None):
         return 'another order'
     if json.dumps(lighter.camera.to_dict(), default=_plain) != json.dumps(piece.camera.to_dict(), default=_plain):
         return 'another camera'

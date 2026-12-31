@@ -47,7 +47,8 @@ def build(photo, light=False):
     seat = setting.stones[0][1]
     gem = export.Stone('round', (STONE,), tuple(seat[:3, 3] + seat[:3, 2] * seats.girdle_height(STONE, 'collet')),
                        tuple(seat[:3, 2]), 'bezel', tuple(seat[:3, 0]))
-    return Piece(seats.manifold_to_trimesh(man), [gem], checklist.Order('ring', inner_diameter_mm=BORE, design='solitaire'),
+    return Piece(seats.manifold_to_trimesh(man), [gem], checklist.Order('ring', inner_diameter_mm=BORE, design='solitaire',
+                 **wires.plain_band(band, [], around=[(tuple(top[:3, 3]), STONE)])),
                  cam, [ReadStones('round', STONE, 1, 'bezel')], built=(('shank.plain', 1), ('setting.bezel_tube', 1)),
                  element_metal=own)
 '''

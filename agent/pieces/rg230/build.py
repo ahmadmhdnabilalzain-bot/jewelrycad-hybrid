@@ -67,10 +67,15 @@ def tube(cam) -> tuple[np.ndarray, float, float]:
     return np.array([s, v]), BORE / 2 + h, float(np.abs(miss([s, v, h])).max())
 
 
+def shank() -> wires.RingBand:
+    """The band, built and declared plain from this one definition."""
+    # fitted to the photo's silhouette (0.75 at the head, raised to the casting limit); 0.34 is about the crispest corner the gate passes
+    return wires.RingBand(BORE, width=0.95, thickness=1.05, back_width=1.10, back_thickness=1.00, corner=0.34)
+
+
 def solid(cam, step: float = 0.04):
     """(metal, stones, each element's own metal: the shank as built, and what the tube setting adds to it)."""
-    # fitted to the photo's silhouette (0.75 at the head, raised to the casting limit); 0.34 is about the crispest corner the gate passes
-    band = wires.RingBand(BORE, width=0.95, thickness=1.05, back_width=1.10, back_thickness=1.00, corner=0.34)
+    band = shank()
     scrolls = curves(cam)
     tips = strands.Dots('tips', [w.points[-1] for w in scrolls if w.name in TIPS], BALL, PROUD)
     metal = wires.solid(SCROLL, [*scrolls, tips], band, fillet=0.12, step=step)
@@ -95,7 +100,7 @@ def solid(cam, step: float = 0.04):
 
 def plain(cam) -> dict:
     """Order's plain_arc_deg and plain_section: the band without the scrolls, their balls and the tube setting."""
-    band = wires.RingBand(BORE, width=1.05, thickness=1.0, back_width=1.25, back_thickness=1.10)
+    band = shank()
     scrolls = curves(cam)
     tips = strands.Dots('tips', [w.points[-1] for w in scrolls if w.name in TIPS], BALL)
     paths = [path for curve in (*scrolls, tips) for path in curve.paths(SCROLL)]
