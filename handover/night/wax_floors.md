@@ -33,3 +33,14 @@ Floors, mm. PRINTED: wall 0.8, free wire 1.0, wire held both ends 0.8 (casting.y
 | ring008 | 0/0 |  |
 | scrollband | 0/1 | wall 0.89 x 20.7 (9) [5.3, -2.7, -8.9] I |
 | sunflower | 145/145 | wall 0.47 x 15.4 (0) [-8.8, 1.8, 4.1] PI; wall 0.28 x 7.9 (0) [8.6, -3.1, 7.5] PI; wall 0.28 x 7.7 (0) [8.2, 3.3, 8.3] PI |
+
+## Three thinnest places held at one end or none, looked at (rg193, rg154, N6, N7; current builds)
+
+| piece | thinnest, mm (tool: held) and place | on a picture |
+|---|---|---|
+| rg193 | wall 0.5 (1) [2.7, 0.6, 10.6]; 0.5 (1) [-2.7, -0.6, 10.6]; wire 0.5 (0) [2.2, -1.3, 12.2] | first two: webs of the open side frame, joined at both ends, not loose. third: one bead pin standing on the cluster, a claw end |
+| rg154 | wire 0.53 (0) [0.5, -3.4, 11.5]; 0.53 (0) [0.5, -0.4, 11.5]; 0.55 (0) [1.4, -0.9, 11.5] | lattice struts joined at both ends: not loose. "held 0" is wrong here |
+| N6 | wire 0.72 (1) [2.7, 2.8, 0.8]; [-2.7, 2.8, 0.8]; [-8.3, -2.8, 0.8] | short round stubs at the knuckle ends, joined to the frame: not loose |
+| N7 | wall 0.5 (1) [32.3, -2.2, 2.5]; [32.3, 2.2, 2.5]; wire 0.5 (1) [32.3, -2.7, -3.1] | the clasp's two spring bars, 0.5 thick in slots with 0.1 clearance, held at one end by design: the ones a maker could break |
+
+So the tool's "held" count is not to be trusted: 0 was wrong on all three rg154 places.
