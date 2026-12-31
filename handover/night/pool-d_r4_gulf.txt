@@ -1,0 +1,22 @@
+# Gulf, round 4 (20 other questions), judged before the new map links. Self-judged by the writer of the rows: read as an upper bound.
+# question | verdict (fit/weak/missing) | row or page section
+jump ring size for drops | missing | linked bail_and_jump_ring
+pearl on a drop | weak | linked ear_pearl_drop
+spacing of drops | missing | linked ear_drop_space
+mark on a bangle | fit | gulf_fineness_mark
+hinged bangle build | missing | linked brc_hinged_bangle
+clearance of cast links | fit | gulf_unit_choker
+drain holes in hollow units | weak | linked hollow_or_solid
+scale for shrinkage | missing | linked cast_shrink_scale
+necklace total weight for comfort | missing | linked necklace_weight_total
+a unit that flips over | missing | linked link_must_not_turn
+name pendant in the set | fit | isl_letter_order
+finest engraving | missing | linked engraving_and_text
+earring length | weak | linked earlobe_and_drop
+solid bangle weight before modelling | missing | linked bangle_weight_calc
+child choking parts | fit | gulf_child_gold
+one finish across the set | fit | gulf_set_pieces
+mount a real coin | fit | gulf_coins
+white gold asked | fit | gulf_gold_colour
+halve the weight | fit | gulf_light_big_work
+parts per STL | fit | gulf_light_big_work
