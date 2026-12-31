@@ -1,0 +1,216 @@
+# Necklace and chain, decisions in the order a designer takes them. Format: the header of settings.yaml.
+# The map: knowledge/coverage/map_necklace_chain.tsv
+decisions:
+  chain_type_from_photo:
+    question: 'How do I tell which chain it is from a photo: cable, curb, figaro, rolo, box, rope, snake, wheat or byzantine?'
+    when: identify chain weave, link type, what kind of chain
+    for: &id002 [chain.cable, chain.curb, chain.figaro, chain.rolo, chain.rope, chain.box, chain.snake, chain.wheat,
+      chain.byzantine]
+    page: agent/skills/wearing.md
+    answer: 'Cable: oval links at right angles. Curb: links twisted to lie flat, all the same. Figaro: one long link
+      after three short ones. Rolo (belcher): round equal links. Box: square tube links. Rope: many links that read as
+      a twisted cord. Snake: smooth plates with no visible links. Wheat: braided ears. Byzantine: pairs of rings folded
+      in a dense square-ish cord. Count the links per 10 mm and the width'
+    grade: B
+    basis: standard chain names of the trade (knowledge/design_vocabulary taxonomy) and weave descriptions in weaves
+      tables; no code holds it
+    agrees: []
+    supersedes: []
+  choker_by_neck:
+    question: How long is a choker or collar for a given neck size?
+    when: choker length from neck measurement, collar fit, comfort. choker size for a neck, how long should a choker
+      be.
+    for: &id001 [necklace]
+    page: agent/skills/wearing.md
+    answer: Measure the neck where it will sit and add 10 to 30 mm for a chain choker, 5 to 15 for a rigid collar with
+      an opening or clasp; the average woman's neck is about 343, so 356 to 380. A short extender of 50 covers the error;
+      measure the customer
+    grade: C
+    basis: own judgement; the 343 figure is a commercial shop, not a standard; measure the wearer
+    agrees: []
+    supersedes: []
+  lariat_and_y_drop:
+    question: How far does a lariat or a Y drop run?
+    when: drop of a Y style
+    for: *id001
+    page: agent/skills/wearing.md
+    answer: 'Lariat 760 to 1270 mm open, tied or slid. Y style: 406 to 457 round the neck plus a drop of 40 to 100 below
+      the joining point'
+    grade: B
+    basis: agent/taxonomy lengths for the lariat; the Y drop is trade practice; no code holds it
+    agrees: []
+    supersedes: []
+  chain_width_for_pendant:
+    question: What width of chain goes with a pendant of a given size and weight?
+    when: chain thickness for pendant, light chain for heavy pendant, men or women. which chain for a pendant, chain
+      thickness in mm.
+    for: [necklace]
+    page: agent/skills/wearing.md
+    answer: 'Women average 1.0 mm, men 3 mm and up. Pendant under 15 mm and 2 g: 0.9 to 1.2; 15 to 30 mm or 2 to 6 g:
+      1.2 to 2.0; over that 2 mm and up, solid. A solid rope of 1.8 breaks at about 6.8 kg, a hollow 2.3 at about 14
+      kg: state the chain as part of the piece'
+    grade: B
+    basis: Stuller note on averages; chain_strength row (strength figures); the weight bands are judgement; no code holds
+      it
+    agrees: []
+    supersedes: []
+  cable_link_proportions:
+    question: What are the wire and link proportions of a cable or rolo chain for a chain width?
+    when: wire diameter, inner opening of plain links. cable chain link size.
+    for: [chain.cable, chain.rolo]
+    page: agent/skills/findings.md
+    answer: 'Flat cable 1.5 wide: wire 0.47, link 1.50 x 2.00 (wire about 0.31 x width, link 1.33 x width). Round rolo:
+      wire about 0.25 x outside diameter. Jump ring at the end 0.81 wire or less for such a chain'
+    grade: B
+    basis: Halstead 1.5 mm cable chain data (maker); the rolo ratio is judgement; no code holds it
+    agrees: []
+    supersedes: []
+  curb_link_proportions:
+    question: What are the wire and link proportions of a curb or figaro chain?
+    when: curb links, wire thickness, open space, figaro long link ratio. curb chain link size.
+    for: [chain.curb, chain.figaro]
+    page: agent/skills/findings.md
+    answer: 'Curb: wire about W/3, inner open width about W/3, a link about 4 x wire + 0.5 long. Figaro: three short
+      curb links then one 2 to 3 times as long. Saw from a mandrel about 1.5 smaller than the finished inside size; ask
+      the caster or chain maker and measure a bought chain'
+    grade: C
+    basis: one forum maker (Orchid topic 65974) for curb; figaro ratio judgement; measure
+    agrees: []
+    supersedes: []
+  weave_aspect_ratio:
+    question: What ring size makes a chainmaille weave such as byzantine or 4-in-1?
+    when: jump ring inner diameter for a weave, aspect ratio ID divided by wire
+    for: [chain.byzantine, necklace, bracelet]
+    page: agent/skills/findings.md
+    answer: Aspect ratio AR = inside diameter / wire. Byzantine 3.2 to 4.2, European 4-in-1 3.3 to 3.5, many weaves 3
+      to 6; 1 mm wire needs an inside of 4 or more for two rings through each link. Below the range it binds, above it
+      falls slack
+    grade: B
+    basis: knowledge weave aspect-ratio table (maker data) and a named maker on Orchid topic 32695; no code holds it
+    agrees: []
+    supersedes: []
+  chain_grams:
+    question: How many grams does a plain cable chain weigh for its width and alloy?
+    when: grams per cm of chain, estimate gold weight of a 45 cm chain, price quote. how many grams a chain weighs, gold
+      chain weight.
+    for: *id002
+    page: agent/skills/wearing.md
+    answer: 'Calculation (wire = 0.31 x W, link = 1.33 x W): weight = 0.31 x W^2 mm3 per mm x run in mm x density. For
+      450 mm in 18k (15.5 g/cm3) about 2.1 x W^2 g: W 1.0 about 1.7 to 2.2 g, W 2.0 about 7 to 9 g. Against a maker figure
+      the calculation reads up to a quarter high; quote from the supplier gram weight and measure the chain'
+    grade: C
+    basis: calculation from the Halstead proportions, checked against Stuller 1 mm 14k 16 in = 1.31 g (calc gives 1.62);
+      measure
+    agrees: []
+    supersedes: []
+  cast_link_clearance:
+    question: What gap must cast interlocked links have so that they move and do not fuse?
+    when: print-in-place chain, cast as one piece, joint clearance of units. gap between links, play in links.
+    for: [chain.cable, chain.curb, necklace, bracelet]
+    page: agent/skills/findings.md
+    answer: Keep 0.30 to 0.36 between the metal of neighbouring links at every point (at least 0.30), sprue each link
+      or cast open and solder; wire 0.8 or more. Bought drawn chain is stronger than cast links
+    grade: A
+    basis: engine/bench findings.MIN_CLEARANCE and a designer link bracelet measured (glbr0031); no code holds it beyond
+      the clearance check
+    agrees: []
+    supersedes: []
+  jump_ring_closing:
+    question: What size jump ring and how is it closed on a chain or pendant?
+    when: jump ring gauge, solder the ring, open ring, bail ring. jump ring thickness and diameter.
+    for: [necklace, bracelet, pendant, earring]
+    page: agent/skills/findings.md
+    answer: Wire at least as thick as the chain wire, inside diameter 2 to 4 times the wire; solder or laser every ring
+      that carries weight; an unsoldered ring holds only if the wire is 1.0 or more and hard. End ring of a 1.12 cable
+      0.4 or less wire by the maker
+    grade: B
+    basis: Halstead data; bench practice; no code holds it
+    agrees: []
+    supersedes: []
+  collar_unit_gap:
+    question: How much gap and swivel do units need so that a collar or tennis necklace curves round the neck and lies
+      flat?
+    when: joint angle between stations, rigid units, curve of a line necklace. tennis necklace, riviere, joints between
+      stones so it drapes round the neck.
+    for: *id001
+    page: agent/skills/hang.md
+    answer: 'Calculation: angle per joint = 360 x p / C degrees (C = curve circumference, about 343 to 420). With p 5
+      and C 380 that is 4.7 degrees; the gap at the back face g = unit depth x angle in radians, 3 mm deep gives 0.25.
+      Give 2 to 3 times that play, 0.4 to 0.6, and measure on a print'
+    grade: C
+    basis: calculation; 2 to 3 times play is judgement; measure
+    agrees: []
+    supersedes: []
+  collar_graduation:
+    question: How do the units or links of a graduated necklace get smaller from the centre to the clasp?
+    when: graduated collar, tapering stations, centre bigger, riviere sizes. graduated necklace, sizes from centre to
+      back.
+    for: *id001
+    page: agent/skills/wearing.md
+    answer: Change one thing at a time, size or thickness, every step; steps of 0.5 in link size per 25 mm from the centre
+      (5.0, 5.0, 4.5, 4.5, 4.0, 4.0, 3.5, 3.5). For stones or stations the centre 1.3 to 2.0 times the last unit, each
+      step 5 to 10 % smaller, mirrored; measure the photo and use its ratios
+    grade: C
+    basis: a named maker (David D. Arens, Orchid topic 2130) for link steps; the station ratios are judgement; measure
+    agrees: []
+    supersedes: []
+  station_spacing:
+    question: How far apart are stations or motifs on a station necklace?
+    when: by-the-yard necklace, spaced stones or charms along a chain. spacing between stations, distance between stones
+      on a chain.
+    for: *id001
+    page: agent/skills/wearing.md
+    answer: Gaps of 2 to 5 times the motif width, equal all round, one at the centre; 25 to 75 mm between 3 to 5 mm stones.
+      Count stations on the photo and measure
+    grade: C
+    basis: own judgement; measure the photo
+    agrees: []
+    supersedes: []
+  centre_piece_attach:
+    question: How is the centre motif or drop of a necklace joined so that it hangs level and does not tip forward?
+    when: centrepiece attachment, two points of hanging, flip over, pendant centred on chain. centrepiece of a necklace
+      hangs straight.
+    for: *id001
+    page: agent/skills/hang.md
+    answer: 'Join the chain to the two upper corners of a centre wider than 15, with rings soldered at points level with
+      or above its centre of mass, and set the back just behind the chain line. A single bail only for a narrow drop.
+      Heavy centre: attach at two points and keep its mass near the skin; ask a jeweller and hang a print to measure
+      the tilt'
+    grade: C
+    basis: own judgement; hang.md checks tilt on the mesh; measure
+    agrees: []
+    supersedes: []
+  clasp_size_by_chain:
+    question: What size of lobster or spring-ring clasp matches the width W?
+    when: clasp size in mm, lobster claw, spring diameter. which lobster clasp mm.
+    for: [necklace, bracelet]
+    page: agent/skills/findings.md
+    answer: Spring ring diameter about W + 2 to 4. Lobster 7.5 x 3.5 or 9 x 4.25 for W 0.9 to 2.0, 11.5 x 4.5 or 11.5
+      x 6 for 2 to 3.5, 13 x 6.5 to 16 x 9 for 4 and up. Toggle bar about 2 x the ring inside diameter
+    grade: B
+    basis: Halstead (spring ring), Otto Frei clasp sizes; the chain ranges are trade practice; no code holds it
+    agrees: []
+    supersedes: []
+  extender_and_ends:
+    question: What does an extension tail measure and how is its end finished?
+    when: 'extender, adjustable size, end tag, hallmark tag. '
+    for: [necklace, bracelet]
+    page: agent/skills/findings.md
+    answer: Extender 40 to 70 mm of links at least as heavy as the main run, 3 to 5 usable rings, with a small tag 4
+      to 6 long at the end for the mark; end caps crimped or soldered; ask the finisher and measure
+    grade: C
+    basis: own judgement; measure
+    agrees: []
+    supersedes: []
+  necklace_weight_total:
+    question: How heavy may a necklace be for all-day wear?
+    when: total weight of collar or chain necklace in grams, too heavy. necklace grams, comfortable weight.
+    for: *id001
+    page: agent/skills/wearing.md
+    answer: Daily chain necklace 3 to 15 g, a statement collar 30 to 80 g; above about 60 to 80 g it tires the neck and
+      needs a wide back and a strong clasp. State the grams to the customer, weigh a sample and measure it; ask the caster
+      for the alloy density
+    grade: C
+    basis: own judgement; measure
+    agrees: []
+    supersedes: []
