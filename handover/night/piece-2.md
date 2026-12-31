@@ -33,6 +33,7 @@
 25. Two equal cone rims in a pave pocket leave a pinch of 0.024 mm; `export.seal_pinches` closes it with rods, and one of them filled a stone's seat: "stone 1 sunk 8.9 %", though the build's metal was right (5.2 %). The message does not name the rod. Cured in the build (the cutters overlap by 0.004).
 26. `render/bench_look.py` smooths creases under 28 degrees: shallow joints show as hairs or waves on flat faces that measure flat within 0.0015 mm.
 27. `bench/setter.py`: the least room depends on the order of the mesh's faces: same surface 0.08 to 0.30 mm, warning at 0.1, refusal at 0.
+28. `engine/test_bench_brief.py` line 272 fails on the lead's tip ba7f85c itself (`#pave_bead`, `#pave_gap`, `#shank_thickness` no longer all in the pave brief); not from this branch.
 
 ## Minutes (UTC)
 | step | from | to |
