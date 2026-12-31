@@ -1,0 +1,147 @@
+# Islamic work (geometry, arabesque, script, signs, men's rings, prayer beads): one answer per place of
+# knowledge/coverage/map_islamic.yaml that no other file answers. Format: settings.yaml header. Page:
+# agent/skills/islamic_work.md. Script floors are in lettering.md; pattern arithmetic in patterns_exact.md.
+decisions:
+
+  isl_text_source:
+    question: Where must the text of a Quran verse, name of God or other sacred word come from, and what does the sheet say?
+    when: a sacred word, verse, prayer or the name of God or a Prophet is to be on a piece
+    for: [motif.lettering]
+    page: 'agent/skills/islamic_work.md#1. Sacred words'
+    answer: "From the customer's typed text or a verified standard Quran text copied whole: never composed, completed, corrected, abbreviated, cut across or mirrored, by the agent or its tool. A person who reads the script checks the finished render letter by letter. Sheet line: 'Sacred text as supplied; to be read and approved by a person who reads Arabic before casting'. Wrong: one dot or letter changes the meaning of a holy word; a piece already cast is destroyed or unsaleable"
+    grade: C
+    basis: "founder-facing rule (founder.yaml sacred_sign_unchanged, world.yaml sign_must_not_change); our judgement on the safe side; no religious ruling read; ask the customer for the reader's yes"
+    agrees: []
+    supersedes: []
+
+  isl_sacred_placement:
+    question: Where should a sacred word or verse not be placed on jewellery?
+    when: a sacred text is offered on a ring, anklet, toe ring, back or inside of a piece
+    for: [motif.lettering]
+    page: 'agent/skills/islamic_work.md#1. Sacred words'
+    answer: "Not on anklets, toe rings, soles or anywhere sat on or stepped on; not inside a ring band or on the skin side of a piece; not where it meets impurity. Put it on a face kept above the waist, and tell the customer that many remove such a piece in the toilet. Wrong: a customer who finds the verse on a heel chain or against a toilet visit rejects the piece; rulings differ, do not give one"
+    grade: C
+    basis: "islamweb.net, islamqa.org and al-islam.org answers on Quran pendants and rings, search results, schools differ; placement list is our safe judgement; ask the customer"
+    agrees: []
+    supersedes: []
+
+  isl_dots_held:
+    question: How are dots, hamza and short marks of Arabic kept in cut-out metal?
+    when: a name or word with dots or marks is cut out as a pendant, necklace or ring
+    for: [motif.lettering]
+    page: 'agent/skills/lettering.md#2. Build it'
+    answer: "Never a loose dot and never a stalk in front: each letter's dots are rhombi joined behind by one bar to their own letter only, or the word is raised on a plate. Strokes 0.6 or more, dots no smaller than the stroke, gaps 0.4 to 0.55; ask the caster. Wrong: a dot on the wrong tooth makes another letter (ba, ta, tha, nun, ya differ only by dots)"
+    grade: C
+    basis: "lettering.md sections 2 and 3 (tool floors, outside readers); Unicode core spec chapter 9 on dotted letter forms (search); ask the caster"
+    agrees: []
+    supersedes: []
+
+  isl_letter_order:
+    question: How do I keep Arabic letter order, direction and joining right in the file?
+    when: Arabic text goes into CAD, a font tool or a mesh
+    for: [motif.lettering]
+    page: 'agent/skills/islamic_work.md#2. Script in the machine'
+    answer: "Type it as Unicode Arabic and let a shaping renderer join and order it (the lettering tool does); never paste presentation forms, never type letters isolated, never reverse the string by hand. Then read it back right to left against the typed text, dots counted. Six letters (alif, dal, dhal, ra, zay, waw) do not join forward, leave air there. Wrong: isolated or backwards letters read as nonsense to any reader"
+    grade: C
+    basis: "w3.org/TR/alreq and unicode.org core spec chapter 9 (joining and bidirectional rules, search results); design_craft.yaml non-connecting letters; lettering.md"
+    agrees: []
+    supersedes: []
+
+  isl_seal_mirror:
+    question: Is Arabic on a seal ring or stone mirrored, and may sacred words be mirrored?
+    when: a seal or signet with Arabic script is ordered
+    for: [motif.lettering]
+    page: 'agent/skills/islamic_work.md#3. Seals'
+    answer: "A seal that prints is cut mirrored so the print reads right (old seal rings carry reversed names and invocations). Our rule: never mirror a sacred word; for a name holding one (Abdullah) or a verse, ask, and offer a face to be read, not stamped. A face to be read is never mirrored. Wrong: a mirrored name worn reads backwards; unmirrored seal prints backwards"
+    grade: C
+    basis: "Met 450413 seal ring and Met reversed-inscription records (search summaries of metmuseum.org, not opened); lettering.md section 4; founder rule; ask the customer"
+    agrees: []
+    supersedes: []
+
+  isl_geometry_construction:
+    question: How is an Islamic geometric star pattern constructed?
+    when: a star, strapwork or tiling pattern is drawn
+    for: [motif.star_strap]
+    page: 'agent/skills/islamic_work.md#4. Geometry'
+    answer: "From circles and straight lines on a repeating grid: divide a circle into n (6, 8, 10, 12), join every k-th point, extend to the neighbours, then repeat the unit by the grid (square for 8, triangle for 6 and 12). Build one sector and copy; never trace by eye. A 5 or 10 star cannot tile alone. Wrong: unequal angles and a pattern that does not close at the repeat"
+    grade: C
+    basis: "Met essay Geometric Patterns in Islamic Art (metmuseum.org, search summary: circle, square, star, polygon units, symmetry) and Met lesson plan Geometric Design in Islamic Art (search); arithmetic patterns_exact.md"
+    agrees: []
+    supersedes: []
+
+  isl_strapwork_border:
+    question: How does strapwork meet a border or the edge of a panel?
+    when: an interlaced or star pattern is clipped to a bangle, plaque, ring or pendant outline
+    for: [motif.star_strap]
+    page: 'agent/skills/islamic_work.md#4. Geometry'
+    answer: "Cut the field on a mirror line of the grid so the pattern ends in half units; every strap runs into the frame, turns back, or welds to it with 0.1 overlap; frame 0.8 to 1.2 mm, no strap ends in the air or within 0.4 of another. Over and under alternate right to the edge. Wrong (measure the slivers): stray stubs catch and break; slivers under 0.4 fill in casting"
+    grade: C
+    basis: "patterns_exact.md interlace and strap rules (crystallographic, built); border cut our judgement; ask the caster for the slivers"
+    agrees: []
+    supersedes: []
+
+  isl_arabesque:
+    question: What makes an arabesque read right?
+    when: a scrolling vine or floral ground in Islamic style
+    for: [motif.scroll]
+    page: 'agent/skills/islamic_work.md#5. Arabesque'
+    answer: "One continuous stem that divides and spirals, mirrored about an axis, leaves and half-palmettes leaving along the tangent, every branch ending in a leaf or bud that touches metal; repeats whole. No figures or faces on a devotional piece. Wrong: loose scroll tips, stems of one even width, a living figure where the customer did not ask"
+    grade: C
+    basis: "Met essay on geometric and vegetal ornament (search: arabesque, abstraction, repetition, symmetry) and motif.md school table; our judgement"
+    agrees: []
+    supersedes: []
+
+  isl_hand_eye:
+    question: How are a hand (hamsa) and an eye motif drawn?
+    when: a hand of Fatima, hamsa, khamsa or eye bead
+    for: [motif.human, pendant.charm, style.arabian_amulet]
+    page: 'agent/skills/islamic_work.md#6. Hand, eye, crescent'
+    answer: "Follow the photo: fingers up or down both occur; the common amulet hand is symmetric, three fingers up and a thumb like shape at each side, an eye often in the palm. An eye bead of blue glass is bought and set cold in a bezel. Not a tenet of Islam: do not call it religious. Wrong: a real five-finger anatomy where the amulet is symmetric; glass cast in gold or heated"
+    grade: C
+    basis: "Wikipedia Hamsa and myjewishlearning.com Hamsa (search results: both orientations, Jewish and Muslim use); eye bead our judgement; ask the customer"
+    agrees: []
+    supersedes: []
+
+  isl_crescent:
+    question: Must a crescent be drawn a certain way, and what does it mean?
+    when: a crescent or crescent and star
+    for: [motif.sunburst, pendant.charm, style.arabian_amulet]
+    page: 'agent/skills/islamic_work.md#6. Hand, eye, crescent'
+    answer: "Two circles of different radius, offset, the horns ending no thinner than 0.6 to 0.8 mm (round them off; ask the caster); star points clear of the horn by 0.5 or more or joined. It is older than Islam and no religious requirement; it is an Ottoman and later national sign. Wrong: needle horns break; do not add it unasked"
+    grade: C
+    basis: "Wikipedia Star and crescent and greekcitytimes.com account (search results, sources differ on dates); sizes from lettering floors 0.4 to 0.6, ask the caster"
+    agrees: []
+    supersedes: []
+
+  isl_mens_ring_metal:
+    question: What metal and weight is a Muslim man's ring by custom?
+    when: a man's ring for a Muslim customer
+    for: [ring.signet.mens, style.arabian_amulet]
+    page: 'agent/skills/islamic_work.md#7. Men rings'
+    answer: "Ask; many Muslim men avoid gold of any colour (white gold is gold), and wear silver; platinum is disputed. Some keep silver under about 4.35 to 6 g without the stone, others name no limit; measure it. Default to silver 925 only when told. Give no ruling. Wrong: a gold ring delivered to a man who does not wear gold is returned"
+    grade: C
+    basis: "islamweb.net fatwa 81442 and islamqa.info 196131 with Hanafi and Shafii answers on islamqa.org (search results, schools differ on weight 4.35 to 6 g); measure the weight and ask"
+    agrees: []
+    supersedes: []
+
+  isl_ring_stone:
+    question: What stone and setting does a traditional Muslim man's ring carry?
+    when: a man's ring with an agate, carnelian or inscribed stone
+    for: [ring.signet.mens]
+    page: 'agent/skills/islamic_work.md#7. Men rings'
+    answer: "Carnelian or agate, flat table or low cabochon, in a closed collet rubbed over, often engraved by a specialist after the maker (never by casting); silver with applied wire and stamped bead border. Leave wall 0.8 to 1.0 mm round the stone, measure the stone and ask the setter, and no heat once set. Wrong: claws on a flat table stone; an inscription modelled into the metal when it belongs on the stone"
+    grade: C
+    basis: "Met 455498 (silver seal ring, wire, stamped beading, incised carnelian) and Met 458263 inscribed agate amulet, both listed by the Met data service; wall settings floors; ask the setter"
+    agrees: []
+    supersedes: []
+
+  isl_tasbih:
+    question: How are prayer beads (tasbih, misbaha, tesbih) built and counted?
+    when: a string of prayer beads in gold or silver
+    for: [every]
+    page: 'agent/skills/islamic_work.md#8. Prayer beads'
+    answer: "99 beads (or 33, counted three times) with two dividers marking thirds, one larger leader (imam) bead and a tassel; ask which and which count; a Turkish string may mark elevens. Beads are bought or turned; cast only dividers, leader and tassel cap. Bead 6 to 10 mm, hole 1 to 1.5 for the cord: measure the cord. Wrong: a wrong count cannot be used for prayer"
+    grade: C
+    basis: "Wikipedia Prayer beads and Tespih (search results) and Met 453030/453025 bead strings listed by the Met data service (counts vary); hole our judgement; measure"
+    agrees: []
+    supersedes: []

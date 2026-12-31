@@ -2538,3 +2538,94 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: isl_text_source
+  matters: breaks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_sacred_placement
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_dots_held
+  matters: breaks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_letter_order
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_seal_mirror
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_geometry_construction
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_strapwork_border
+  matters: breaks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_arabesque
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_hand_eye
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_crescent
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_mens_ring_metal
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_ring_stone
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_tasbih
+  matters: looks
+  kind: islamic
+  to_close: an Arabic-reading jeweller or the customer's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
