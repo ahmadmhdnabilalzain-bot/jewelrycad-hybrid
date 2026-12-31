@@ -178,3 +178,80 @@ decisions:
     basis: "agent/skills/wearing.md earring weight (search preview, unconfirmed); support chain is our judgement"
     agrees: []
     supersedes: []
+
+  gulf_24k:
+    question: "Can a Gulf order be cast in 24k?"
+    when: "pure gold is asked for"
+    for: [style.gulf_bridal]
+    page: 'agent/skills/gulf_work.md#1. Gold: karat, colour, mark'
+    answer: "24k is legal there but soft: claws, hinges, thin chain and stamped-look walls bend. Offer 22k (916) and say why; if the customer insists, make only plain, thick pieces, no stones, and ask the caster whether they pour it. Wrong: a 24k copy of a 22k model that loses its shape in the hand. Walls 0.8 to 1.0 mm: measure"
+    grade: C
+    basis: "our judgement; fineness list UAE law (search result); ask the caster"
+    agrees: []
+    supersedes: []
+
+  gulf_belt:
+    question: "How is a belt for a Gulf bride built?"
+    when: "a gold waist piece belongs to the suite"
+    for: [style.gulf_bridal]
+    page: 'agent/skills/gulf_work.md#6. Bangles, hand and head pieces'
+    answer: "Repeated units on rings or hinges with the large unit or clasp at the front, as tr_bridal_belt shows for museum belts 35 wide and 775 long. Weight runs high: hollow every unit, ask grams first, measure the waist over the dress and leave two or three spare rings. Wrong: a rigid band; a belt that sags under solid units"
+    grade: C
+    basis: "Met 919332 is Turkish, not Gulf; our judgement for Gulf use; measure the waist"
+    agrees: []
+    supersedes: []
+
+  gulf_nose_and_foot:
+    question: "Are nose rings and anklets part of a Gulf set, and what changes for them?"
+    when: "a nose piece or ankle chain is asked for with the set"
+    for: [style.gulf_bridal]
+    page: 'agent/skills/gulf_work.md#2. The set'
+    answer: "Older regional suites had them; shop sets mostly do not, so make them only when asked. Nose ring: ask pierced or clip, keep it under about 1 to 2 g, smooth post, no cast spring. Anklet: anklet_first, then anklet_build. No sacred word on an anklet. Wrong: adding them unasked to the gram budget. Measure the ankle"
+    grade: C
+    basis: "our judgement; isl_sacred_placement; ask the customer"
+    agrees: []
+    supersedes: []
+
+  gulf_ring:
+    question: "How is the wide ring of a Gulf set sized and kept comfortable?"
+    when: "a broad dome or cluster ring with drops"
+    for: [style.gulf_bridal]
+    page: 'agent/skills/gulf_work.md#2. The set'
+    answer: "Ask the finger and size with a wide gauge: bands of 8 mm and more feel tighter, usually half to one size up. Hollow the head from inside, edges rounded, height that does not catch the veil; hanging drops on closed rings. Measure the finger. Wrong: a ring sized on a thin gauge that will not pass the knuckle"
+    grade: C
+    basis: "agent/skills/weight.md wide bands (shops differ); our judgement; measure"
+    agrees: []
+    supersedes: []
+
+  gulf_finish:
+    question: "What surface does Gulf gold get?"
+    when: "the photo shows bright facets, matte fields or two tones"
+    for: [style.gulf_bridal]
+    page: 'agent/skills/gulf_work.md#3. Weight and hollow work'
+    answer: "Copy the photo: high polish, satin grounds against polished ridges, and bright facets are all seen. Facets cut with a diamond tool are a machine step after casting: model the plain form and write it on the sheet; granules and pierced work can be modelled. A second colour is rhodium plating, told as plating. Wrong: tiny cast facets that polish into mush"
+    grade: C
+    basis: "our judgement; no published Gulf standard; ask the customer"
+    agrees: []
+    supersedes: []
+
+  gulf_unit_size:
+    question: "How big is one repeated unit of a Gulf choker or belt?"
+    when: "units are drawn from a photo with no size"
+    for: [style.gulf_bridal]
+    page: 'agent/skills/gulf_work.md#4. Necklace: units and drops'
+    answer: "Scale it from the photo against the neck or a finger; with nothing to scale, start 15 to 30 mm for a choker unit, 30 to 40 for a belt unit, then count = length / (unit + joint). Show the count to the customer. Wrong: a unit so wide it cannot follow the neck. Measure the neck"
+    grade: C
+    basis: "our judgement; belt units tr_bridal_belt; ask the customer"
+    agrees: []
+    supersedes: []
+
+  gulf_stones_and_daily:
+    question: "Which stones go in Gulf pieces, and may a 21k or 22k piece be worn every day?"
+    when: "coloured stones or daily wear are asked"
+    for: [style.gulf_bridal]
+    page: 'agent/skills/gulf_work.md#5. Coins, beads, pearls'
+    answer: "Seen: pearls, turquoise, coral, red and green stones or glass in closed collets; ask real or imitation and say which on the sheet. Daily wear: 21k and 22k scratch and bend more than 18k, so plain walls 0.8 to 1.0 mm, closed settings, no thin claws; measure. Wrong: claws in 22k opening in a month"
+    grade: C
+    basis: "styles_eastern.md Gulf records; our judgement on wear; ask the customer"
+    agrees: []
+    supersedes: []
