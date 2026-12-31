@@ -45,5 +45,5 @@ No inner corner of the hollow is tighter than 0.3 mm. The wall is declared on th
 
 Signed 31 Dec 17:03, both weights, nothing failing: 17.67 g and 14.09 g (3.58 g or 20 % less), four castings, 73 mm over all. All ten
 casting machines take every casting; printers 5 of 10 for the bird, 6 for the mount, 9 for the eyes: use one that holds 0.09 mm detail.
-Outline over the cut-out 0.873: the chain links hang in another phase, and the cut-out has no hole in the bail, where photo and build have one.
+Outline of the standard weight over the cut-out 0.873: the chain links hang in another phase, and the cut-out has no hole in the bail, where photo and build have one.
 Edges 0.678. Pictures: sheet.jpg, sheet_light.jpg (the vents show on the light one's back). Judges: not yet.
