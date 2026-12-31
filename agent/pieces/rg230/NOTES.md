@@ -1,23 +1,25 @@
-# rg230: scroll ring with one tube-set diamond, US 7 (hand-built from one three-quarter photo)
-- Counted on the photo: one plain band, one scroll spray to one side of it in seven traced wires (A to G), one tube bezel, one round stone.
-- Decided, not seen: the US 7 bore, the hidden side of the band, and that the spray follows one round surface over the finger.
-- The five curls end in a 0.95 mm ball on the wire's end, as on the photo; the two left curls touch at their V.
-- Measured against the photo at 102 px/mm (mm; photo, build before, build now):
-  tube outside 2.12, 2.56, 2.14; stone opening 1.41, 1.52, 1.42; rim 0.36, 0.52, 0.36.
-  Wire A 0.74, 0.81, 0.75; C 0.80, 0.93, 0.87; B 0.72, 0.82, 0.76 (medians along each wire).
-- Band fitted to the photo's silhouette: 0.75 mm at the head on the photo, built 0.95 (1.10 at the back) for the casting
-  limit. Edge radius 0.34: crisper fails the detail gate on this 0.04 mm grid.
-- The right end is three slim wires (D, G, and H, the upper side of the V behind the tube), each rising from the band.
-  Judged by eye, not measured: the wires there have no background on both sides.
-- The rim is under the 0.5 mm a casting service takes (patch 0.47): the photo's rim is that thin, and it is over the
-  designers' 0.25 floor. Crevices under 0.4 mm are closed by bench/crevices.py; one of 0.06 mm2 at 0.36 is left.
-- Openings: median 0.77 mm2, the loops the photo's trace gives. A target of 2.2 mm2 was dropped for this piece.
-- Casting: wires 0.70 wide by 0.92 high, band about 1 thick; vine G starts inside the band; joints filleted.
-- Cast: one piece, 18k rose, from resin patterns (the thinnest places are too fine for wax-jet). Stone: cubic zirconia, set after casting.
-- Weight: 1.18 g as cast (volume times density, an estimate; not weighed). Outline overlap with the photo: 0.87.
-- Still differs: the outline is off by a little along the top of the spray and inside the band; the band's side faces read flatter and greyer than the photo's, and the wire skin is speckled.
-- Printers: a gap near 0.1 mm rules out some (Asiga Pro 4K, Asiga Max 2, B9, Form 3); sign_off.json gives each answer.
-- Judged: not yet by anyone who did not build it, so the bench exam cannot pass it.
+# rg230: scroll ring with one tube-set stone, US 7 (hand-built from one three-quarter photo)
+- Counted on the photo: one plain band, five scrolls (A, B, C, E, G) and a short strut (F) to one side of it, one tube bezel,
+  one round stone. **There is no leaf**: what was read as one is the fifth scroll G, lying on the far shoulder and seen along
+  its own plane. Enlarged five times, its round wire end shows between its two strands. G is drawn in finer wire.
+- Measured on the photo at 102 px/mm, then built: wire 0.72 wide by 0.82 high (G 0.56 by 0.66); round ends 0.73 to 0.78, so
+  the wire only swells a little into its end, no balls; collet 2.12 outside; stone 1.4; band 0.90 wide at the head, 1.28 at
+  the back, 0.97 to 1.03 thick.
+- Camera: refitted on the band's own outline (0.9 px rms). The tool's camera before it was 5 degrees off.
+- Against the photo: outer outline overlap 0.99; edge to edge 0.03 mm median, 0.09 at the 95th percentile. The overlap the
+  sign-off prints (0.93) counts the openings, which the photo has painted black, and thin slits of its own.
+- Decided, not seen: the US 7 bore; the band behind the finger; an open light hole under the stone; the finger side, flat with
+  its edges rounded 0.18; G's far strand hangs up to 0.5 mm lower than the other scrolls, beside the band (the height at which
+  its strands clear each other and still fall on the photo's pixels).
+- Differs from the photo on purpose, for the caster: the wedge between G and the band, right of the collet, narrows below
+  0.13 mm on the photo and would fill with metal; ours ends 0.5 mm sooner in a soldered joint. C's end stops 0.1 mm shorter, so
+  that 0.3 mm of air stays to the collet. Joints between wires have a 0.15 mm fillet, on the band and collet 0.18.
+- Setter: from the collet's lip outward every other piece of metal lies at least 7.8 degrees below level; the pusher is free
+  all round. The lip is as thin as the photo's (0.36, rounded in and out).
+- Light version: the same head and the same outside at the head; the band is 0.90 thick (0.88 at the back) and 1.08 wide at
+  the back.
+- Grid: laid along the band (angle, width, height) in two welded zones, so that the band's crisp edges are grid rows. A cubic
+  grid left a saw line there.
+- Source: every size comes from the photo. A search also showed a page of sizes measured on the designer's own file
+  (`analysis/pairs/rg230.md`); no number was taken from it, and the designer's file was not opened.
 - Rebuild: `uv run python agent/pieces/rg230/build.py <photo> <out>`; the traced points are at the top of build.py.
-
-**Scoreboard:** castable yes (1.18 g standard, - g lightweight, printers 6/10, casters 10/10); same piece not judged since the ball tips (0/3 before them); worst then: right-hand end of the scroll spray fused.
