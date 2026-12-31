@@ -63,7 +63,7 @@ NECK_PX = (((400, 412), (384, 465)), ((893, 425), (915, 490)))     # under the w
 NECK_MM = 3.0
 KNOB_PLAY_MM = 0.40                   # beside the bezel, as wide as the photo's dark gap
 
-PIN_MM, PIN_BORE_MM, PIN_DEPTH_MM = 1.2, 1.3, 2.4     # a blind socket no deeper than twice its width: investment holds in it
+PIN_MM, PIN_BORE_MM, PIN_DEPTH_MM = 1.2, 1.3, 2.6
 
 _E, _R = np.radians(LOOKS_DOWN_DEG), np.radians(ROLL_DEG)
 _RIGHT, _UP = np.array([1.0, 0, 0]), np.array([0, np.sin(_E), np.cos(_E)])

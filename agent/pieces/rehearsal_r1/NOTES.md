@@ -81,7 +81,7 @@ The rounds are in `log.md` and in git.
 - 10 of 10 printers and 10 of 10 casting machines accept it.
 - Flow: 7 masses want their own feeder, none severe. The shank's thickness is not graded (no finger hole along a world axis).
 - One place under 0.5 mm: 0.47 mm (gold between cartouche and border on the right, as in the photo).
-- The pin sockets in the bezel are 2.4 mm deep, 1.85 times their width.
+- The pin sockets in the bezel are 1.3 mm wide and 2.6 mm deep.
 - Rubber mould: 8 % of the skin is shaded from both halves; print it, or the mould maker cuts round it.
 - Shank and bezel are declared as the two castings (`Piece.castings`), in both weights.
 - Finishing: both castings are polished apart, before the pins; the hollow is not polished.
