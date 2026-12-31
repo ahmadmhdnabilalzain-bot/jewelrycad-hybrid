@@ -190,13 +190,13 @@ decisions:
     when: a hinged hoop or huggie that opens
     for: [earring.hoop, earring.huggie]
     page: 'engine/cad/earring_hoop.py'
-    answer: "Three knuckles (an odd count, always), bought drawn pin 0.6 mm, knuckle wall 0.45 mm, moving metal 0.35 mm apart, the hinge at the bottom and the hinged post 0.8 mm drawn wire; open the hoop on the model to prove it swings"
+    answer: "Three knuckles (an odd count, always), bought drawn pin 0.6 mm, knuckle wall 0.55 mm (a tube round a bore casts from 0.5), moving metal 0.35 mm apart, the hinge at the bottom and the hinged post 0.8 mm drawn wire; open the hoop on the model to prove it swings"
     grade: B
     basis: Charles Lewton-Brain, Basic Hinge Making Technique (odd knuckle count), opened; sizes are cad.earring_hoop
     agrees:
       - {at: 'cad.earring_hoop:KNUCKLES', value: 3}
       - {at: 'cad.earring_hoop:PIN_D', value: 0.6}
-      - {at: 'cad.earring_hoop:PIN_WALL', value: 0.45}
+      - {at: 'cad.earring_hoop:PIN_WALL', value: 0.55}
     supersedes: []
 
   ear_hoop_catch:
