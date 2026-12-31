@@ -1007,25 +1007,66 @@ def seams_of(plan: Plan) -> list[tuple]:
     return [row for row in found if row[2] or plan.seams]
 
 
+# g/cm3 of a part that is not gold, beside export.METALS: carbon spring steel, the handbook value
+OTHER_DENSITY = {'steel': 7.85}
+
+
+def _solid_part(name, mesh) -> m3d.Manifold:
+    try:
+        return seats.trimesh_to_manifold(mesh)
+    except ValueError as why:
+        raise ValueError(f'weight: bought part {name} is not a closed solid, so it cannot be weighed ({why})')
+
+
+def _beyond(casting: m3d.Manifold, solids: list) -> float:
+    """mm3 of these solids, parts that overlap counted once, that the casting does not already hold."""
+    return abs(float((m3d.Manifold.batch_boolean(solids, m3d.OpType.Add) - casting).volume())) if solids else 0.0
+
+
 def bought_mm3(metal: trimesh.Trimesh, findings) -> float:
-    """mm3 of gold in the bought or hand-made parts (the findings: chains, jump rings, pins) that the casting does not
+    """mm3 of metal in the bought or hand-made parts (the findings: chains, jump rings, pins) that the casting does not
     already hold. A zone of the casting listed there (a plating) adds none; parts that overlap count once."""
-    solids = []
+    solids = [_solid_part(name, mesh) for name, mesh in findings]
+    return _beyond(seats.trimesh_to_manifold(metal), solids) if solids else 0.0
+
+
+def bought_parts(order, metal: trimesh.Trimesh, findings) -> tuple[float, list]:
+    """(grams of gold in the bought parts, [(name, metal, grams)] of those of another metal). A part is the order's gold
+    unless its mesh says another: mesh.metadata['metal'], a key of export.METALS or of OTHER_DENSITY."""
+    if not findings:
+        return 0.0, []
+    casting = seats.trimesh_to_manifold(metal)
+    gold, other = defaultdict(list), []
     for name, mesh in findings:
-        try:
-            solids.append(seats.trimesh_to_manifold(mesh))
-        except ValueError as why:
-            raise ValueError(f'weight: bought part {name} is not a closed solid, so it cannot be weighed ({why})')
-    if not solids:
-        return 0.0
-    whole = m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
-    return abs(float((whole - seats.trimesh_to_manifold(metal)).volume()))
+        said = mesh.metadata.get('metal')
+        solid = _solid_part(name, mesh)
+        if said is None:
+            gold[weight.density(order.karat, order.colour)].append(solid)
+            continue
+        dense = export.DENSITY.get(said, OTHER_DENSITY.get(said))
+        if dense is None:
+            raise ValueError(f'weight: bought part {name} says it is {said}, of no known density, so it cannot be weighed')
+        if said.startswith('gold_'):
+            gold[dense].append(solid)
+        else:
+            other.append((name, said, _beyond(casting, [solid]) * dense / 1000))
+    return sum(_beyond(casting, solids) * dense / 1000 for dense, solids in gold.items()), other
+
+
+def not_weighed(assembly, metal: trimesh.Trimesh, findings, fills) -> list[str]:
+    """Names of the worn assembly's loose parts that neither the casting, a finding nor a fill holds: in no weight. A part
+    is held where half of it lies in one of them; its size alone holds nothing, or a twin ring would hide a missing one."""
+    if assembly is None or not assembly.hardware:
+        return []
+    held = [seats.trimesh_to_manifold(metal), *(_solid_part(name, mesh) for name, mesh in findings),
+            *(seats.trimesh_to_manifold(mesh) for _, mesh in fills if mesh.is_watertight)]
+    whole = m3d.Manifold.batch_boolean(held, m3d.OpType.Add)
+    return [name for name, solid in assembly.hardware if (solid ^ whole).volume() <= 0.5 * solid.volume()]
 
 
 def gold_line(order, castings_g: float, bought_g: float) -> str:
     return (f'gold of the finished piece {castings_g + bought_g:.2f} g: castings {castings_g:.2f} g + bought or hand-made '
-            f'parts {bought_g:.2f} g (taken as the same {order.karat} {order.colour} gold; a steel or silk part is not '
-            'gold: say so)')
+            f'parts {bought_g:.2f} g (taken as the same {order.karat} {order.colour} gold where no other metal is declared)')
 
 
 def parts_list(order, plan: Plan) -> tuple[list[dict], dict]:

@@ -635,9 +635,13 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     print(seen_by)
     # the early check, on the built mesh: the written file is judged below
     try:                                   # the loose parts are gold too: in every weight, apart from the castings
-        bought_g, unweighed = split.bought_mm3(metal, findings) * weight.density(order.karat, order.colour) / 1000, []
+        (bought_g, other), unweighed = split.bought_parts(order, metal, findings), []
+        missed = split.not_weighed(assembly, metal, findings, fills)
     except ValueError as why:
-        bought_g, unweighed = 0.0, [str(why)]
+        bought_g, other, missed, unweighed = 0.0, [], [], [str(why)]
+    remarks = (*remarks, *(f'bought part {name}: {said}, {grams:.2f} g, not gold: not in the gold weight' for name, said, grams in other))
+    if missed:
+        remarks = (*remarks, f'weight: not in the weight (in the worn assembly, in no findings): {", ".join(missed)}')
     if order.joint and parts:
         remarks = (*remarks, f"cast in {len(parts)} parts ({', '.join(n for n, _ in parts)}), then {order.joint}: set the "
                              'stones marked set before a part first, join, then the rest')

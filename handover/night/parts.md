@@ -79,5 +79,10 @@ today's builder with a blank photo). Not re-signed: the committed files still sa
 
 Not recomputed: neck10010 (its chain is read off the photo); CB05, CB17, CB23 (parts in the signed file, no builder in git).
 
-Weak: parts are taken as the order's gold (a steel part would be overweighed; the sheet says so). A builder that puts a
-loose part only in `assembly.hardware` and not in `findings` is still not weighed; no existing builder weighed here does.
+A part is the order's gold unless its mesh says otherwise (`mesh.metadata['metal']`: a key of export.METALS, or `steel`
+at 7.85, the handbook value); another metal gets its own line and stays out of the gold weight and the price.
+A loose part of `assembly.hardware` that the casting, `findings` and fills do not hold is a remark by name, "not in the
+weight" (`split.not_weighed`, by place only: by size a twin ring would hide a missing one). Run on rehearsal_r2, r5, N7,
+met446732, glbr0031: only the parrot's six cement fills are named. met238030 has no committed weight; its pin stem is 0.41 g.
+
+Weak: no builder declares a metal yet. A part worn somewhere else than its finding lies would be named wrongly.

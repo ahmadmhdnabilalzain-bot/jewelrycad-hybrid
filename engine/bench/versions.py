@@ -31,7 +31,6 @@ import trimesh
 import export
 import lighten
 import seats
-import weight
 
 from . import break_through, checklist, corrections as declared, shown_loss, split
 from .piece import Piece
@@ -262,7 +261,7 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
         _clear(folder)  # files that fail the sign-off are not left looking deliverable
         return None, f"the lighter metal ({how['strategy']}) fails the sign-off: {'; '.join(rep['failing'])}"
     saved = 1 - lighter.metal.volume / piece.metal.volume
-    standard_bought = split.bought_mm3(piece.metal, piece.findings) * weight.density(piece.order.karat, piece.order.colour) / 1000
+    standard_bought = split.bought_parts(piece.order, piece.metal, piece.findings)[0]
     grams, share = saving(rep['grams'], rep.get('bought_g', 0.0), saved, standard_bought)
     says = f'the light version saves {grams:.2f} g of gold ({100 * share:.1f} %)' + (': very little' if saved < MIN_SAVING else '')
     return rep | {'lightening': how | {'saved_g': round(grams, 2), 'says': says}}, None

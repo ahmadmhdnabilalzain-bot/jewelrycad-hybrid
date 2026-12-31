@@ -21,6 +21,7 @@ import seats
 import weight
 from bench import checklist, joint, machines, split, versions
 from bench import piece as bench_piece
+from cad.bracelets import model
 from joints import check as gate
 
 
@@ -847,6 +848,52 @@ def test_the_price_is_quoted_on_castings_and_bought_parts():
     ratio = weight.density('14k', 'yellow') / weight.density('18k', 'yellow')
     assert abs(got['18k'] - cast['18k']['recommended'] - 2.0) < 0.01, got
     assert abs(got['14k'] - cast['14k']['recommended'] - 2.0 * ratio) < 0.01, got
+
+
+def test_a_loose_part_in_no_findings_is_named_as_not_in_the_weight():
+    metal = _mesh(_box(3, 3, 1))
+    told, missed = _ring(2.0, 0.8).translate((0, 8, 0)), _ring(2.0, 0.8).translate((0, 16, 0))
+    twin = told.translate((0, 16, 0))                          # the told ring's size, and in no finding
+    worn = SimpleNamespace(hardware=[('ring_told', told), ('ring_missed', missed), ('ring_twin', twin),
+                                     ('pearl', _box(1, 1, 1, (9, 0, 0)))])
+    got = split.not_weighed(worn, metal, findings=[('jump_ring', _mesh(told))],
+                            fills=[('pearl', _mesh(_box(1, 1, 1, (9, 0, 0))))])
+    assert got == ['ring_missed', 'ring_twin'], got
+    assert split.not_weighed(None, metal, [], []) == []
+
+
+def test_a_declared_steel_part_is_not_weighed_as_gold():
+    metal = _mesh(_box(3, 3, 1))
+    ring, spring = _ring(2.0, 0.8).translate((0, 8, 0)), _ring(2.0, 0.8).translate((0, 16, 0))
+    steel = _mesh(spring)
+    steel.metadata['metal'] = 'steel'
+    rose = _mesh(ring)
+    rose.metadata['metal'] = 'gold_18k_rose'
+    order = checklist.Order('pendant', '18k', 'yellow', length_mm=10.0)
+    gold_g, other = split.bought_parts(order, metal, [('jump_ring', rose), ('spring', steel)])
+    assert abs(gold_g - ring.volume() * 15.18 / 1000) < 1e-4, gold_g          # its own colour's density
+    assert [(n, m) for n, m, _ in other] == [('spring', 'steel')] and abs(other[0][2] - spring.volume() * 7.85 / 1000) < 1e-4, other
+    steel.metadata['metal'] = 'unobtainium'
+    try:
+        split.bought_parts(order, metal, [('spring', steel)])
+    except ValueError as e:
+        assert 'unobtainium' in str(e) and 'spring' in str(e), e
+    else:
+        raise AssertionError('a metal with no known density was weighed')
+
+
+def test_the_sheet_names_the_other_metal_and_the_part_in_no_weight():
+    hole = m3d.Manifold.cylinder(6, 8.65, 8.65, 256, True).rotate((90, 0, 0))
+    band = m3d.Manifold.cylinder(3.0, 10.15, 10.15, 256, True).rotate((90, 0, 0)) - hole
+    spring = _mesh(_ring(2.0, 0.8).translate((0, 0, 15)))
+    spring.metadata['metal'] = 'steel'
+    worn = model.Piece('ring', [('band', band)], 17.3, 17.3, hardware=[('lost_link', _ring(2.0, 0.8).translate((0, 0, 25)))])
+    order = checklist.Order('ring', inner_diameter_mm=17.3, design='one')
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(_mesh(band), [], order, out, photo_stones=[], findings=[('spring', spring)], assembly=worn)
+    assert rep['bought_g'] == 0, rep['bought_g']
+    assert any('spring' in r and 'steel' in r and 'not gold' in r for r in rep['remarks']), rep['remarks']
+    assert any('not in the weight' in r and 'lost_link' in r for r in rep['remarks']), rep['remarks']
 
 
 if __name__ == '__main__':
