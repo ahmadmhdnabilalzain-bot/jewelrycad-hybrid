@@ -51,7 +51,6 @@ photo from 0.2 % of the piece's pixels (and 200 px) must be in the build, from t
 build sees through there counted. Photo px / build: rg154 (passed) 1.00 to 1.02 on five; N5, N6 have none that large.
 **rg230 is refused, at 120fcab5 and as signed now**: four windows at 0.72, 0.44, 0.60, 0.28. Its builder has to open them.
 Weak: the only passed piece with openings is rg154, so the share rests on it and on bench.openings' old 0.75 to 1.33.
-
 ## Open
 One hinge check. Then items 2, 4, 5 (3 done: facets.thin). The printers' note went to the second session.
 ## Seen, not mine
