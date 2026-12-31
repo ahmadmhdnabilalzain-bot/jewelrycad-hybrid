@@ -47,6 +47,22 @@ def no_default_box_takes_a_set():
     print("  box clasp: no default width takes a set")
 
 
+def every_width_keeps_its_spring_and_its_tongue():
+    """A default box from 3 to 8 mm in every karat offered: the spring stays elastic, the closed tongue stays in at
+    every offset and the pressed one still comes out. A box widened for its guide left the guide where the narrow box
+    had it, 0.4 short of the wall, and the tongue slid sideways off its catch."""
+    for karat in (14, 18, 21, 22):
+        for width in [3.0 + 0.25 * i for i in range(21)]:
+            joint = J.box_clasp(width, karat, safety=False)
+            d = joint.dims
+            assert d["strain"] <= d["strain_limit"] + 1e-6, (karat, width, d["strain"], d["strain_limit"])
+            box = joint.body("box").solid
+            free = J.escape_offset(box, joint.body("tongue").solid)
+            assert free is None, f"{karat}k {width}: the closed tongue comes out at offset {free}"
+            assert J.escape_offset(box, joint.release.shapes["tongue"], tilts=False) is not None, \
+                f"{karat}k {width}: the pressed tongue does not come out"
+
+
 def rejects_a_clasp_without_its_catch():
     """The old clasp: no lip in the mouth, so the tongue slides out (SURFACE-02)."""
     j = box_clasp(6.36, safety=False)
@@ -148,6 +164,7 @@ def main():
     holds_the_spring_to_the_one_rule()
     says_when_the_spring_is_too_short()
     no_default_box_takes_a_set()
+    every_width_keeps_its_spring_and_its_tongue()
     joins_its_hosts()
     for size in BANGLES.values():
         for karat in (18, 22):

@@ -199,6 +199,7 @@ def plan(width: float, karat: int = 18, length: float | None = None, height: flo
             grown.append(f"box width {W:.2f} raised by {SLOT + GUIDE_MIN - extra:.2f} for a guide beside the spring: "
                          "the leaf that would fill it stays bent")
             W, t_base, flex = W + SLOT + GUIDE_MIN - extra, LEAF_T, leaf
+            low = -W / 2 + wall + CLEARANCE  # the wall moved out: left behind, the tongue slid sideways off its catch
             guide = (low, low + GUIDE_MIN)
     top = W / 2 - wall - stack(flex)
     return Plan(W, H, L, wall, lip, flex, W / 2 - wall - CLEARANCE - PRESS, (top - t_base, top), guide, tuple(grown))
