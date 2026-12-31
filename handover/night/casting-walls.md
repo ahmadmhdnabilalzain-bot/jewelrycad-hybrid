@@ -107,3 +107,47 @@ mm thick, mm2 of faces, mm long, place in the casting file's own coordinates.
 - **rehearsal_r5_std** (fd51d9e9): 0.21 mm, 2.11 mm2, 1.6 long, at [33.7, 10.3, 0.0]; 0.20 mm, 2.08 mm2, 1.6 long, at [33.9, 10.3, -0.0]; 0.06 mm, 0.36 mm2, 0.6 long, at [-31.2, 22.0, 5.6]
 - **rg158_std** (fd51d9e9): 0.19 mm, 0.23 mm2, 1.0 long, at [3.8, 1.4, 8.4]; 0.19 mm, 0.22 mm2, 1.0 long, at [4.0, 1.5, 8.4]
 - **sunflower_std** (fd51d9e9): 0.22 mm, 4.78 mm2, 3.5 long, at [2.6, -5.1, 12.6]; 0.22 mm, 4.77 mm2, 3.3 long, at [4.8, -2.4, 12.4]; 0.22 mm, 4.76 mm2, 3.3 long, at [-5.0, 1.7, 12.6]
+
+## The lead's draft rule (not in force)
+
+Summed area under 0.25 mm, a rim at a stone counted only under 0.20 mm. N6, rg154 and rg173 read 0.00, so they do
+not set the refusing area. Builds refused if it were: 0.25 mm2 (the area a thin place already needs): 15; 0.5 mm2: 13; 1 mm2: 12 of 34. ring008 at 55e0ae37 is refused by all three.
+
+| build | commit | summed mm2 | largest patch |
+|---|---|---|---|
+| sunflower_std | fd51d9e9 | 79.26 | 4.78 |
+| rehearsal_r2_std | fd51d9e9 | 44.58 | 0.21 |
+| rehearsal_r5_std | fd51d9e9 | 15.47 | 2.11 |
+| rehearsal_r6_std | fd51d9e9 | 14.18 | 1.02 |
+| glbr0031_std | fd51d9e9 | 13.88 | 0.16 |
+| rehearsal_r5_light | fd51d9e9 | 11.12 | 0.52 |
+| ring008_new | 55e0ae37 | 9.19 | 0.15 |
+| met450957_std | fd51d9e9 | 8.18 | 0.35 |
+| panther_std | fd51d9e9 | 7.18 | 1.34 |
+| met238030_light | ba92d8f7 | 6.35 | 0.25 |
+| met238030_std | ba92d8f7 | 5.83 | 0.32 |
+| rehearsal_r4_std | fd51d9e9 | 2 | 1.01 |
+| rehearsal_r1_light | fd51d9e9 | 0.74 | 0.22 |
+| rg158_std | fd51d9e9 | 0.45 | 0.23 |
+| rehearsal_r1_std | fd51d9e9 | 0.37 | 0.22 |
+| met451447_std | fd51d9e9 | 0.09 | 0.05 |
+| met446732_new | f407477a | 0 | 0 |
+| rg173_std | 1ef27a11 | 0 | 0 |
+| H5_std | fd51d9e9 | 0 | 0 |
+| N5_std | fd51d9e9 | 0 | 0 |
+| N6_light | fd51d9e9 | 0 | 0 |
+| N6_std | fd51d9e9 | 0 | 0 |
+| N7_std | fd51d9e9 | 0 | 0 |
+| met446732_light | 08e659f3 | 0 | 0 |
+| met446732_std | 08e659f3 | 0 | 0 |
+| neck10010_std | fd51d9e9 | 0 | 0 |
+| rehearsal_r3_light | fd51d9e9 | 0 | 0 |
+| rehearsal_r3_std | fd51d9e9 | 0 | 0 |
+| rehearsal_r7_std | fd51d9e9 | 0 | 0 |
+| rg154_std | cbab8f78 | 0 | 0 |
+| rg193_std | fd51d9e9 | 0 | 0 |
+| rg230_std | eae80f19 | 0 | 0 |
+| ring008_std | fd51d9e9 | 0 | 0 |
+| scrollband_std | fd51d9e9 | 0 | 0 |
+
+Not read: met447021 (no casting file built here), the CB pieces.
