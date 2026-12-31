@@ -87,3 +87,7 @@ places:
   rows:
   - signet_crest_facing
   state: weak
+- decision: karat against wear
+  axes: [karat]
+  rows: [signet_alloy_wear]
+  state: weak

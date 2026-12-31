@@ -52,7 +52,13 @@ SAME = [
     'bezel rubbed-over rub-over', 'signet seal-ring crest-ring', 'men gent gents mens', 'women lady ladies womens', 'little-finger pinky',
     'tablet slab', 'recess pocket', 'porosity pinhole pinholes', 'mirrored backwards mirror', 'taper slanted slant',
     'straight vertical', 'height tall', 'overlap interpenetrate', 'monogram initials', 'hollow scoop cavity', 'head setting mount', 'casting cast castable', 'resin print printer printing',
-    'spin top-heavy', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm', 'row rows lines', 'cutout cut-out notch',
+    'spin spinning top-heavy', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm', 'row rows lines', 'cutout cut-out notch',
+    'repousse repoussé chased chasing hammered hammering', 'hidden-bail concealed-bail convertible', 'filigree telkari',
+    'amulet talisman taweez hirz', 'nazar evil-eye', 'bangle bilezik kada', 'karat ayar fineness', 'rhodium plating plated',
+    'matte matt satin brushed frosted', 'oxidised oxidized blackened antiqued patina', 'resize resizing sizing',
+    'price cost quote', 'lead-time turnaround delivery-time', 'solder soldering soldered braze', 'laser weld welded welding',
+    'marquise navette', 'choker collar', 'bend bends bent deform distort warp', 'break breaks snap crack cracked fracture',
+    'allergy allergic hypoallergenic', 'clean cleaning wash ultrasonic',
 ]
 NEAR, MIN_ANSWERS = .5, 5     # an answer under half the best one's score is left out once there are five
 STOP = set(['a', 'an', 'the', 'of', 'for', 'to', 'in', 'on', 'is', 'are', 'be', 'it', 'its', 'and', 'or', 'with', 'by', 'at', 'from', 'as', 'how', 'what', 'which', 'when', 'do', 'does', 'can', 'i', 'my', 'this', 'that', 'much', 'many', 'should', 'must', 'need', 'than', 'per', 'mm', 'big', 'large', 'small',
@@ -506,7 +512,9 @@ def rows_text(keys: list[str]) -> str:
 def _row(key: str, row: dict, cap: int | None) -> str:
     """A decided row on the page: id, question, answer, grade. `cap` words: whole sentences up to there."""
     answer = ' '.join(str(row['answer']).split())
-    if cap and len(answer.split()) > cap:
+    if cap and len(answer.split()) > cap and row.get('short'):     # written by hand to hold every number and 'not'
+        answer = f'{" ".join(str(row["short"]).split())} … (whole: rows {key})'
+    elif cap and len(answer.split()) > cap:
         kept = ''
         for sentence in re.split(r'(?<=[.;]) (?=\S)', answer):
             if kept and len(f'{kept} {sentence}'.split()) > cap:

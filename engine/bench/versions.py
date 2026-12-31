@@ -82,6 +82,12 @@ def _linked(assembly, metal):
     return replace(assembly, parts=[(name, body ^ left) for name, body in assembly.parts])
 
 
+def _same_gold(assembly, metal) -> bool:
+    """The linked bodies hold exactly the gold of the metal: a build that cut its metal after making them does not."""
+    whole = float(abs(metal.volume))
+    return assembly is None or abs(sum(body.volume() for _, body in assembly.parts) - whole) <= 1e-6 * whole
+
+
 def _set_form(piece: Piece, metal):
     """piece.as_set with whatever `metal` lost against piece.metal (a lighter version) taken off it too."""
     if piece.as_set is None:
@@ -90,13 +96,23 @@ def _set_form(piece: Piece, metal):
     return seats.manifold_to_trimesh(seats.trimesh_to_manifold(piece.as_set) - removed)
 
 
-def _signed(piece: Piece, out_dir: Path, photo, elements=None) -> dict:
+def lighter_piece(piece: Piece, metal) -> Piece:
+    """The piece with less metal: its joined parts lose what it lost. Castings declared in another pose cannot be cut down
+    from here, so none are passed on and the split check refuses until the builder makes them."""
+    left = seats.trimesh_to_manifold(metal)
+    parts = tuple((name, seats.manifold_to_trimesh(seats.trimesh_to_manifold(m) ^ left)) for name, m in piece.parts)
+    return replace(piece, metal=metal, as_set=_set_form(piece, metal), parts=parts, castings=())
+
+
+def _signed(piece: Piece, out_dir: Path, photo, elements=None, cut: bool = True) -> dict:
+    """cut: gold has come out of the metal, so it comes out of the linked bodies too."""
     widened = any(e.get('widened') if isinstance(e, dict) else e.widened for e in elements or ())
     holes = None if photo is None else break_through.check(piece, photo, widened)
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out_dir, photo_stones=piece.photo_stones,
-                             findings=piece.findings, assembly=_linked(piece.assembly, piece.metal), fills=piece.fills,
+                             findings=piece.findings, assembly=_linked(piece.assembly, piece.metal) if cut else piece.assembly, fills=piece.fills,
                              plated=piece.plated, remarks=piece.remarks, as_set=piece.as_set, holes=holes,
-                             camera=piece.camera, words=piece.words, elements=elements, parts=piece.parts)
+                             camera=piece.camera, words=piece.words, elements=elements, parts=piece.parts,
+                             castings=piece.castings)
     rep['weight'] = weights(rep['grams'], stones_grams(piece.stones, piece.order.stone))
     if enamel := enamel_grams(piece.fills):                  # never cast, never in cast_g or total_g
         rep['weight'] |= {'enamel_g_estimate': enamel}
@@ -105,7 +121,8 @@ def _signed(piece: Piece, out_dir: Path, photo, elements=None) -> dict:
 
 def standard(piece: Piece, out_dir, photo=None, elements=None) -> dict:
     """elements: the reading's (checklist.sign_off)."""
-    return _signed(piece, Path(out_dir) / 'standard', photo, elements)
+    return _signed(piece, Path(out_dir) / 'standard', photo, elements,
+                   cut=not _same_gold(piece.assembly, piece.metal))        # 2.5 min on a large linked piece
 
 
 def wall_over_scoop(metal, lighter, category: str | None = None) -> float:
@@ -201,7 +218,7 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
         metal, how = lighter_metal(piece)
         if metal is None:
             return None, how
-        lighter = replace(piece, metal=metal, as_set=_set_form(piece, metal))
+        lighter = lighter_piece(piece, metal)
     else:
         if changed := stones_changed(piece.stones, lighter.stones):
             raise ValueError(f'versions.lightweight: {changed}. Lay the stones once and reuse the layout')

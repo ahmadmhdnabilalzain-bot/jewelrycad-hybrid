@@ -282,6 +282,21 @@ def _from_rhino(g) -> trimesh.Trimesh:
 SLIVER_MM3 = 1e-6               # 10 micrometres cubed
 
 
+def _shell_of_face(m: trimesh.Trimesh) -> np.ndarray:
+    """The connected shell each face belongs to."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    f = np.asarray(m.faces)
+    # joined by an edge, not by a point: solids that only touch at a corner are cast apart
+    edge = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), axis=1)
+    _, edge = np.unique(edge, axis=0, return_inverse=True)
+    face = np.tile(np.arange(len(f)), 3)
+    n = len(f) + int(edge.max()) + 1                    # faces, then the edges they hang on
+    graph = coo_matrix((np.ones(len(face)), (face, len(f) + edge.ravel())), shape=(n, n))
+    _, k = np.unique(connected_components(graph, directed=False)[1][:len(f)], return_inverse=True)
+    return k
+
+
 @dataclass
 class Shells:
     volume: np.ndarray      # signed, per connected shell
@@ -290,16 +305,7 @@ class Shells:
 
     @classmethod
     def of(cls, m: trimesh.Trimesh) -> 'Shells':
-        from scipy.sparse import coo_matrix
-        from scipy.sparse.csgraph import connected_components
-        f = np.asarray(m.faces)
-        # joined by an edge, not by a point: solids that only touch at a corner are cast apart
-        edge = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), axis=1)
-        _, edge = np.unique(edge, axis=0, return_inverse=True)
-        face = np.tile(np.arange(len(f)), 3)
-        n = len(f) + int(edge.max()) + 1                    # faces, then the edges they hang on
-        graph = coo_matrix((np.ones(len(face)), (face, len(f) + edge.ravel())), shape=(n, n))
-        _, k = np.unique(connected_components(graph, directed=False)[1][:len(f)], return_inverse=True)
+        f, k = np.asarray(m.faces), _shell_of_face(m)
         t = np.asarray(m.triangles)
         t0 = t - np.asarray(m.vertices).mean(0)     # volumes about the middle: no cancellation of large terms
         vol = np.bincount(k, np.einsum('ij,ij->i', t0[:, 0], np.cross(t0[:, 1], t0[:, 2])) / 6)
@@ -318,7 +324,7 @@ class Shells:
 def check_bodies(metal: trimesh.Trimesh, expected: Expected) -> list[Result]:
     """Loose solids, sealed voids and metal counted twice."""
     sh = Shells.of(metal)
-    out = [_bodies(sh, expected), _voids(sh, expected), check_drain(metal)]
+    out = [_bodies(sh, expected), _voids(sh, expected), check_drain(metal, expected)]
     cross, xy = MR.lattice(np.asarray(metal.triangles), RAY_STEP_MM)
     ray, lo, hi, wind = cross.spans()
     odd = (wind > 1) | (wind < 0)
@@ -376,7 +382,32 @@ def _openings(fits, edt, c: int, p: float, probe: float, necks) -> tuple[float, 
     return float(room.sum()) * p ** 3, [w for w in wide if w >= DRAIN_SLIT_MM]
 
 
-def check_drain(metal: trimesh.Trimesh) -> Result:
+def castings(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:
+    """The separate castings in the file: each outer shell with the voids sealed inside it."""
+    k = _shell_of_face(metal)
+    parts = [metal.submesh([np.flatnonzero(k == i)], append=True) for i in range(int(k.max()) + 1)]
+    outer = sorted((p for p in parts if p.volume > 0), key=lambda p: p.volume)
+    held = [[p] for p in outer]
+    for void in (p for p in parts if p.volume <= 0):
+        at = void.vertices[0]
+        for p, group in zip(outer, held):                       # the smallest shell round it: an odd count of walls out
+            if np.all(p.bounds[0] <= at) and np.all(at <= p.bounds[1]) and \
+                    len(E._manifold(p).ray_cast(at, at + np.array([0.577, 0.5771, 0.5774]) * 1e3)) % 2:
+                group.append(void)
+                break
+    return [trimesh.util.concatenate(g) if len(g) > 1 else g[0] for g in held]
+
+
+def check_drain(metal: trimesh.Trimesh, expected: Expected | None = None) -> Result:
+    """Each casting read by itself where the order declares several (a swivel's bezel, a hinge's halves): one lying
+    beside another shuts none of its holes, for it is cast alone. A file that declares one is read as it lies."""
+    if expected is None or not (expected.swivel or (expected.bodies or 0) > 1):
+        return _drain(metal)
+    found = [_drain(part) for part in castings(metal)]
+    return max(found, key=lambda r: (r.status == FAIL, r.status == WARN, r.value or 0))
+
+
+def _drain(metal: trimesh.Trimesh) -> Result:
     """Air a DRAIN_HOLE_MM probe fits in and cannot leave: a hollow drained too small for resin and investment to get
     out. Read on a grid, the metal by rays. A fully sealed hollow is `voids`' too."""
     p, probe = DRAIN_PITCH_MM, DRAIN_HOLE_MM / 2

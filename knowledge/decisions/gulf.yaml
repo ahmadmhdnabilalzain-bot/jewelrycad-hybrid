@@ -7,9 +7,9 @@ decisions:
     when: a 21k or 22k piece is ordered in white or rose gold, or the colour is not named
     for: [karat.21, karat.22]
     page: 'agent/skills/gulf_work.md#1. Gold: karat, colour, mark'
-    answer: "Yellow. 22k white is not made: under 9 percent of the alloy is left to whiten it; offer 18k white, or 22k yellow with rhodium plating told as plating. 21k white is listed by at least one Saudi shop, a Saudi maker's guide calls it not standard: only if the caster names the alloy. Rose 22k (gold and copper) and 21k exist as alloys, no maker's sheet found: same rule. Refuse otherwise and ask the caster. Wrong: a white order delivered yellowish, or a density and weight quoted for an alloy nobody supplies"
+    answer: "Yellow. 22k white is not made (under 9 percent alloy): offer 18k white, or 22k yellow with rhodium told as plating; 21k white, rose 21k or 22k only if the caster names the alloy, else refuse and ask the caster. Wrong: a white order delivered yellowish, or a weight quoted for an alloy nobody supplies"
     grade: C
-    basis: "search results, none opened: help.jenshansen.com (no 22ct white); lazurde.com/en-sa gold-karat-guide against a qzs-ksa.com listing of a 21k white bangle; skyjems.ca and Wikipedia Coloured gold (22k rose); ganoksin.com/article/recent-electroforming-developments, opened (electroforming only yellow, 8k to 18k); engine_defaults.yaml holds only yellow 21k and 22k; ask the caster"
+    basis: 'search results, none opened: help.jenshansen.com (no 22ct white); lazurde.com/en-sa gold-karat-guide against a qzs-ksa.com listing of a 21k white bangle; skyjems.ca and Wikipedia Coloured gold (22k rose); ganoksin.com/article/recent-electroforming-developments, opened (electroforming only yellow, 8k to 18k); engine_defaults.yaml holds only yellow 21k and 22k; ask the caster'
     agrees: []
     supersedes: []
 
@@ -19,6 +19,7 @@ decisions:
     for: [style.gulf_bridal]
     page: 'agent/skills/gulf_work.md#1. Gold: karat, colour, mark'
     answer: "22k is 916 and 21k is 875 parts per thousand in both (the UAE law also lists 999, 750, 666, 583, 500). The mark is struck by the trade there under their rules: never model a hallmark, a maker's mark or a logo into the STL; write karat and fineness on the sheet. Wrong: 870 gold sold as 21k is refused and seized"
+    short: "22k = 916, 21k = 875 (UAE also 999, 750, 666, 583, 500). Trade strikes marks: never model hallmark, maker's mark or logo; write karat and fineness on sheet. 870 sold as 21k is refused and seized."
     grade: C
     basis: "search results of uaelegislation.gov.ae legislation 1055/1056 and the Saudi Implementing Regulation of the Law of Precious Metals (qanoniah.com); the sites refuse this network, not opened; ask the assay office"
     agrees: []
@@ -30,6 +31,7 @@ decisions:
     for: [style.gulf_bridal]
     page: 'agent/skills/gulf_work.md#2. The set'
     answer: "Ask the list; no published standard. Seen: neck (short choker of hinged units plus longer chains), earrings, ring, bangles (several alike), forehead or head ornament, hand ornament (ring joined to wrist), belt. Modern shop sets are often only necklace, earrings, ring, bracelet. All pieces share one unit and one finish. Wrong: pieces that share no unit read as five different designs"
+    short: "Ask the list; no published standard. Seen: choker and longer chains, earrings, ring, several alike bangles, head ornament, hand ornament, belt; modern often necklace, earrings, ring, bracelet. Share one unit and finish: pieces that share no unit read as five designs."
     grade: C
     basis: "Bakker and McKeown, From Cradle to Grave (academia.edu 121008484) and UAE Ministry of Culture on the murta'sha, both as cited by styles_eastern.md; Met 453252 head ornament, opened; qzs-ksa.com set listings; ask the customer"
     agrees: []
@@ -41,6 +43,7 @@ decisions:
     for: [style.gulf_bridal]
     page: 'agent/skills/gulf_work.md#3. Weight and hollow work'
     answer: "Gold is bought by the gram: ask the gram budget first. Shop sets listed online run from about 4 to 55 g (21k, Saudi); heritage bridal suites are far heavier. Build to the budget with 5 to 10 percent margin and measure the volume times 17.06 (21k) or 17.8 (22k). Wrong: a set designed at display size comes out several times the budget in solid gold"
+    short: "Ask the gram budget first. Online 21k Saudi sets about 4-55 g; bridal suites far heavier. Build to budget with 5-10 percent margin; measure volume x 17.06 (21k) or 17.8 (22k). Display-size design costs several times budget."
     grade: C
     basis: "qzs-ksa.com listings 4.6 to 52.9 g and alromaizan.com (search results, one Saudi shop dominates); densities engine_defaults.yaml; ask the caster; measure"
     agrees: []
@@ -53,6 +56,7 @@ decisions:
     page: 'agent/skills/gulf_work.md#3. Weight and hollow work'
     choices: [cast hollow from the back, cast units and assemble, buy or order pressed parts]
     answer: "Originals are pressed or die-struck from thin sheet, or electroformed (not established for 21k and 22k), or built from sheet and wire. Casting cannot reach that thinness: build hollow from the back, wall 0.62 to 0.8 mm (21k up), pierce what the photo shows open, cast unit by unit, and say on the sheet the grams against the pressed original. Wrong: a stamped look cast solid, three or more times as heavy; a 0.2 sheet drawn in CAD that will not fill. Wall: ask the caster"
+    short: "Originals: thin pressed sheet or electroform (not established for 21k, 22k). Casting cannot: hollow from back, wall 0.62-0.8 (21k up), pierce, cast unit by unit, state grams against original. Solid = three+ times heavier; 0.2 sheet will not fill; ask caster."
     grade: C
     basis: "ganoksin.com/article/recent-electroforming-developments, opened (electroforming 8k to 18k and 24k, pressing limited to simple forms); patent US5172568 (search); walls from earring.yaml earring hollow row and casting_rules; ask the caster; measure the grams"
     agrees: []
@@ -64,6 +68,7 @@ decisions:
     for: [style.gulf_bridal]
     page: 'agent/skills/gulf_work.md#4. Necklace: units and drops'
     answer: "One unit drawn once, copied; a ring or hinge between every two so it bends round the neck, never a rigid collar; larger or set unit at the centre; rows below hang free. Widths seen up to 150 mm; size it by choker_by_neck (measure the neck). Each unit cast alone, joints soldered or cast with 0.3 to 0.36 clearance (ask the caster). Wrong: one stiff plate that breaks at the neck; fused hanging rows"
+    short: "One unit copied, ring or hinge between each, never rigid; larger or set unit at centre; lower rows hang free. Widths to 150 mm; choker_by_neck. Cast units alone; clearance 0.3-0.36 if cast joined. Stiff plate breaks."
     grade: C
     basis: "styles_eastern.md Gulf bridal (Qatar Museums and UAE Ministry of Culture records, 4 of 4 units that move); clearance chains.yaml cast_link_clearance; ask the caster"
     agrees: []
@@ -86,6 +91,7 @@ decisions:
     for: [style.gulf_bridal, style.ottoman]
     page: 'agent/skills/gulf_work.md#5. Coins, beads, pearls'
     answer: "Do not model a state coin, its portrait or its legend, nor a tughra of a coin, into an STL. Build a bezel or claw frame with a loop for a real coin (customer's or bought), measure that coin, leave 0.1 to 0.2 play and no solder on it. A plain disc with the customer's own design is fine. Wrong: a copied coin is an imitation of money; a soldered real coin loses its value"
+    short: "Do not model a state coin, portrait, legend or coin tughra. Make bezel/claw frame with loop for a real coin: measure it, 0.1-0.2 play, no solder on it. Own design disc fine. Copied coin imitates money."
     grade: C
     basis: "our safe side; V&A O79174 (imitation Ottoman coins on an 1850s earring, opened) shows imitation is old practice, not that it is allowed; no coin law read; measure; ask the customer and local law"
     agrees: []
@@ -108,6 +114,7 @@ decisions:
     for: [style.gulf_bridal]
     page: 'agent/skills/gulf_work.md#6. Bangles, hand and head pieces'
     answer: "Ring or rings, a central plaque on the back of the hand, chains to a wrist bracelet with an adjustable clasp. Measure finger sizes, wrist, and knuckle-to-wrist with the hand flat and closed; chains take 10 to 15 mm slack or a slider. Wrong: taut chains tear when the hand closes; a size that fits no one"
+    short: "Ring(s), hand-back plaque, chains to wrist bracelet with adjustable clasp. Measure fingers, wrist, knuckle-to-wrist flat and closed; chains 10-15 slack or slider. Taut chains tear; sizes may fit no one."
     grade: C
     basis: "kaff named by Gulf sources (styles_eastern.md); sizes our judgement, none published; measure the hand"
     agrees: []
@@ -119,6 +126,7 @@ decisions:
     for: [style.gulf_bridal, style.najdi]
     page: 'agent/skills/gulf_work.md#6. Bangles, hand and head pieces'
     answer: "Central plaque about 100 to 130 mm high and wide on the one Saudi museum piece (12 x 9.8 x 1.5 cm), flat or curved to the brow, chains back to hooks that catch hair or a scarf. Keep it light: hollow or pierced; no sharp edge on the skin side. Wrong: solid gold at that size weighs hundreds of grams and slides; measure the head"
+    short: "Museum piece: central plaque 100-130 high and wide (12 x 9.8 x 1.5 cm), flat or curved, chains to hooks. Hollow or pierced, no sharp edge on skin. Solid weighs hundreds of grams and slides; measure head."
     grade: C
     basis: "Met 453252, opened (size); hooks and weight our judgement; one record; measure"
     agrees: []
@@ -174,6 +182,7 @@ decisions:
     for: [style.gulf_bridal]
     page: 'agent/skills/gulf_work.md#4. Necklace: units and drops'
     answer: "Per ear: about 1 to 4 g all day, 5 to 7 g for hours, 8 g or more short wear; a heavier bridal drop takes a support chain over the ear or a hair hook. Hollow the plaques before cutting drops. Wrong: a 20 g solid pair that tears or droops the lobe. Weigh the model: ask the caster"
+    short: "Per ear: about 1-4 g all day, 5-7 g hours, 8+ short wear; heavy bridal drops need support chain or hair hook. Hollow plaques first. A 20 g solid pair droops the lobe. Weigh model; ask caster."
     grade: C
     basis: "agent/skills/wearing.md earring weight (search preview, unconfirmed); support chain is our judgement"
     agrees: []
@@ -185,6 +194,7 @@ decisions:
     for: [style.gulf_bridal]
     page: 'agent/skills/gulf_work.md#1. Gold: karat, colour, mark'
     answer: "24k is legal there but soft: claws, hinges, thin chain and stamped-look walls bend. Offer 22k (916) and say why; if the customer insists, make only plain, thick pieces, no stones, and ask the caster whether they pour it. Wrong: a 24k copy of a 22k model that loses its shape in the hand. Walls 0.8 to 1.0 mm: measure"
+    short: "24k is legal but soft: claws, hinges, thin chain, thin walls bend. Offer 22k (916); if insisted, plain thick pieces only, no stones, ask if caster pours it. A 24k copy of 22k loses shape. Walls 0.8-1.0."
     grade: C
     basis: "our judgement; fineness list UAE law (search result); ask the caster"
     agrees: []
@@ -253,5 +263,27 @@ decisions:
     answer: "Seen: pearls, turquoise, coral, red and green stones or glass in closed collets; ask real or imitation and say which on the sheet. Daily wear: 21k and 22k scratch and bend more than 18k, so plain walls 0.8 to 1.0 mm, closed settings, no thin claws; measure. Wrong: claws in 22k opening in a month"
     grade: C
     basis: "styles_eastern.md Gulf records; our judgement on wear; ask the customer"
+    agrees: []
+    supersedes: []
+
+  gulf_bib_panels:
+    question: How is a large bib necklace split into panels so it drapes on the chest?
+    when: a wide Gulf or bridal bib or collar plate
+    for: [style.gulf_bridal, necklace]
+    page: agent/skills/gulf_work.md
+    answer: Panels 25 to 45 mm wide following the neck curve, joined by two rings or a hinge each side, rows of drops on closed rings; the centre panel largest and lowest; gap 0.5 to 1.0 between panels; try on a neck curve; ask the customer; measure it on the model
+    grade: C
+    basis: gulf_work.md units and collar_unit_gap; panel size is judgement; ask the maker
+    agrees: []
+    supersedes: []
+
+  gulf_ring_chain_sizing:
+    question: How is a ring chain hand ornament sized to the hand?
+    when: a finger ring linked by chains to a bracelet or wrist band
+    for: [style.gulf_bridal]
+    page: agent/skills/gulf_work.md
+    answer: Measure the finger size, the wrist, and the distance from wrist crease to the finger base with the hand flat and clenched; chains 1 to 2 cm more than the flat distance, one adjustable link at the wrist; ask the customer
+    grade: C
+    basis: gulf_hand_ornament; our judgement; measure
     agrees: []
     supersedes: []
