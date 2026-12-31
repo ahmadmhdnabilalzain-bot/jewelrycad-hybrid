@@ -147,5 +147,12 @@ def main(names):
     print('test_flow_steady: ok')
 
 
+PART_B = ('balls on arms', 'balls just over')     # test_flow_steady_b.py, for the CI shards
+
+
 if __name__ == '__main__':
-    main(sys.argv[1:])
+    if sys.argv[1:]:
+        main(sys.argv[1:])
+    else:
+        near_the_limit_takes_four_poses()
+        main([name for name in {**SOUND, **BAD} if name not in PART_B])
