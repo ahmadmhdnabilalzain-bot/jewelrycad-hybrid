@@ -15,7 +15,7 @@ it, whatever its shape, and never through to the front. `pad_mm` lifts the pin w
 The catch is a safety catch: the stem drops into a slot that is open away from the piece, and a turning ring shuts it.
 All bought parts are stand-ins with the right gauge and length; no source gives a joint's or catch's own sizes, so
 measure the bought ones and correct the pads before casting. A thumb-piece stands on the ring and moves in a window of the
-catch; it lies on one side when the ring is shut and on the other when it is open, never towards the cloth.
+catch; it lies on one side when the ring is shut and on the other when it is open, little further out than the catch.
 
 Where the numbers come from (knowledge/expert unless said otherwise):
     stem 0.6 to 1.5                  sizing_findings/findings.csv FCW-110
