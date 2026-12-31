@@ -88,7 +88,7 @@ BAR_IN = 0.35                    # the bar's middle from the end face
 THIN = 0.05                      # what the light version takes off every inner wall: they show through the windows, and an
 #                                  eye sees 0.06 (bench.shown_loss). 0.14 showed in four views
 
-BOX_S, BOX_Y, SEAM = 9.08, 3.57 * K, (3.23, 3.35)          # clasp: outer ends, half width, the seam between its halves
+BOX_S, BOX_Y, SEAM = 9.08, 3.57 * K, (3.18, 3.30)          # clasp: outer ends, half width, the seam between its halves
 BOX_WIN, BOX_WIN_Y = (-8.33, 2.55), 2.78 * K               # long window
 SHORT_WIN = (4.08, 8.32)
 GEMS = (-6.09, 0.0, 6.09)        # its stones: four equal steps from the last link's stone to the first one's
@@ -130,7 +130,7 @@ REMARKS = (
     'Do not cast the stones in place: rose gold needs an early quench that cracks them.',
     f'Length: {PULLED} mm pulled straight with the clasp shut, measured along the joints; each of the 29 joints gives 0.32 mm.',
     'Two castings and one bought pin (castings.py writes their files). The line: 28 links and both clasp halves hang in each '
-    'other, so they are printed and cast as one run with the clasp open; no gap is then under 0.16 mm. The safety strap by itself.',
+    'other, so they are printed and cast as one run with the clasp open; no gap is then under 0.19 mm. The safety strap by itself.',
     f'Hinge: {PIN_D} mm pin. Its joints are 0.11 mm: stone the strap to fit between the knuckles, do not open them. Weld the '
     'head of the pin flush; its other end stands in a blind bore.',
     f'Clasp: harden the U spring by hammering or ageing before the bracelet is worn; press the thumb piece {PRESS + 0.2:.1f} mm to open.',

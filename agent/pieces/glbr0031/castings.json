@@ -1,0 +1,168 @@
+{
+ "line": {
+  "bodies": 30,
+  "grams": 27.8,
+  "smallest_gap_mm": 0.194
+ },
+ "strap": {
+  "bodies": 1,
+  "grams": 0.41,
+  "smallest_gap_mm": null
+ },
+ "link_01": {
+  "faults": [],
+  "checks": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "printers": {
+   "yes": [
+    "asiga_max_x27",
+    "asiga_pro4k",
+    "formlabs_form4",
+    "formlabs_form3",
+    "dws_029mkiii_hr",
+    "solidscape_s300",
+    "mjp_2500w",
+    "asiga_max2_62",
+    "b9_core_xl",
+    "flashforge_wj530"
+   ]
+  },
+  "casters": {
+   "yes": [
+    "indutherm_vc500",
+    "schultheiss_vpc100",
+    "topcast_tvc5d",
+    "galloni_g5",
+    "yasui_k2",
+    "italimpianti_fim10",
+    "neutec_j2r",
+    "alexmakina_vacuum",
+    "hasung_vpc",
+    "superbmelt_dm2"
+   ]
+  }
+ },
+ "clasp_box": {
+  "faults": [],
+  "checks": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "printers": {
+   "yes": [
+    "asiga_max_x27",
+    "dws_029mkiii_hr",
+    "solidscape_s300",
+    "mjp_2500w",
+    "flashforge_wj530"
+   ],
+   "no": [
+    "asiga_pro4k",
+    "formlabs_form4",
+    "formlabs_form3",
+    "asiga_max2_62",
+    "b9_core_xl"
+   ]
+  },
+  "casters": {
+   "yes": [
+    "indutherm_vc500",
+    "schultheiss_vpc100",
+    "topcast_tvc5d",
+    "galloni_g5",
+    "yasui_k2",
+    "italimpianti_fim10",
+    "neutec_j2r",
+    "alexmakina_vacuum",
+    "hasung_vpc",
+    "superbmelt_dm2"
+   ]
+  }
+ },
+ "clasp_tongue": {
+  "faults": [],
+  "checks": {
+   "thickness": "pass",
+   "flow": "warn",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "printers": {
+   "yes": [
+    "asiga_max_x27",
+    "asiga_pro4k",
+    "formlabs_form4",
+    "dws_029mkiii_hr",
+    "solidscape_s300",
+    "mjp_2500w",
+    "asiga_max2_62",
+    "b9_core_xl",
+    "flashforge_wj530"
+   ],
+   "no": [
+    "formlabs_form3"
+   ]
+  },
+  "casters": {
+   "yes": [
+    "indutherm_vc500",
+    "schultheiss_vpc100",
+    "topcast_tvc5d",
+    "galloni_g5",
+    "yasui_k2",
+    "italimpianti_fim10",
+    "neutec_j2r",
+    "alexmakina_vacuum",
+    "hasung_vpc",
+    "superbmelt_dm2"
+   ]
+  }
+ },
+ "safety": {
+  "faults": [],
+  "checks": {
+   "thickness": "pass",
+   "flow": "pass",
+   "print": "pass",
+   "clearance": "pass",
+   "weight": "pass"
+  },
+  "printers": {
+   "yes": [
+    "asiga_max_x27",
+    "asiga_pro4k",
+    "formlabs_form4",
+    "formlabs_form3",
+    "dws_029mkiii_hr",
+    "solidscape_s300",
+    "mjp_2500w",
+    "asiga_max2_62",
+    "b9_core_xl",
+    "flashforge_wj530"
+   ]
+  },
+  "casters": {
+   "yes": [
+    "indutherm_vc500",
+    "schultheiss_vpc100",
+    "topcast_tvc5d",
+    "galloni_g5",
+    "yasui_k2",
+    "italimpianti_fim10",
+    "neutec_j2r",
+    "alexmakina_vacuum",
+    "hasung_vpc",
+    "superbmelt_dm2"
+   ]
+  }
+ }
+}
