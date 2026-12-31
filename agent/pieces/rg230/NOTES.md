@@ -7,7 +7,8 @@
   0.95 to 1.03 thick, its outer edges rolled 0.28, the finger's side 0.18.
 - The wires are fitted together to the outline AND to every opening one sees through, then drawn as smooth strokes. The camera looks
   down 42 degrees: a ball that hides the wire behind it on the photo still has 0.4 mm of air round it here.
-- Camera: refitted on the band's own outline (0.9 px rms). The tool's camera before it was 5 degrees off.
+- Camera: refitted on the band's own outline (0.9 px rms). The tool's finger axis agreed to 0.4 degrees; its turn round the finger was
+  4 degrees off, for the head's foot had been clicked on the rim that hides it.
 - Against the photo: outer outline overlap 0.99; edge to edge 0.03 mm median, 0.06 at the 95th percentile, 0.13 worst.
 - Openings, px on the photo / ours: front curl 4676 / 5274; between front curl and back wire 2106 / 1662; under the front stem 23041 /
   22572; middle curl 4201 / 4364; shoulder triangle 1871 / 1985; behind the collet 109 / 12; a sliver of 108 in the back curl: closed.
@@ -17,6 +18,9 @@
 - The band's outer edges stay rolled 0.28. 0.34 was tried on a judge's wish: the outline went from 3 to 5 px off the photo.
 - On purpose for the caster: the middle curl's back is soldered to wire B, and a brace (K) lies under the touch of the middle and
   the front curl, unseen from above: 0.62 by 0.66 mm there. G's ball lies free, 0.40 mm from the band and from its own strand.
+- **To the setter: the rim stands 0.14 mm above the stone's edge. Rub it over the stone all round; that rim is all that holds it.**
+- Declared: the wall is 0.42 mm for 0.25 mm of height just under the stone, 0.50 below that. The lip is 0.325 from the stone's edge
+  outward, 0.285 of it metal (0.27 at its broken edge) after 0.04 mm of room; the source asks 0.25 or thicker at 18k.
 - Setter: from the collet's lip outward all other metal lies at least 8.6 degrees below level; the pusher is free all round.
 - The seat is the bench's own down to 0.27 of the stone under the girdle, so that the checker can prove the stone's height; below it the
   light hole narrows to 1.05 mm and the tube keeps 0.50. The opening is 0.04 mm a side wider than the stone, its edge just broken.
