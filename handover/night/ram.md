@@ -44,7 +44,7 @@ Order and older history: `handover/sessions/ram.md`. Numbers and guesses: `analy
 - `checks/kit/all.sh` takes 11 min; never two at once.
 
 ## Tests after merging the lead's tip
-`test_image_sources`, `test_knowledge_agrees`, `test_workflows`, `test_docs_current`, `test_knowledge_pages` pass. `test_know` fails on one question ("how thick must a ring shank be"); the lead's tip alone fails the same way.
+`test_image_sources`, `test_knowledge_agrees`, `test_workflows`, `test_docs_current`, `test_knowledge_pages`, `test_know` pass on 3838767d merged; `final_check` of that tip passes on solid and hollow.
 
 ## Next
 Judges on the detail. On MEND FIRST: form points in `form.py`, then `detail.py`, `metal.py` again (12 min).
