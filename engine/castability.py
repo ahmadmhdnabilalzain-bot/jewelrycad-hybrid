@@ -1272,13 +1272,9 @@ def _facing_walls(bodies, F, limit, min_area):
 
 def _face_patches(bodies, F, limit, min_area, from_deg, to_deg):
     """Patches under `limit` whose face and the face behind meet at from_deg to to_deg (to_deg at most 25: `through`),
-    measured on samples of their own, WALL_SPACING apart: {idx: the samples of F there, at, mm: typical thickness,
-    deg: typical angle, long: longest extent}."""
-    """[(samples of F, mm)]: places where the metal is a wall under `limit` over at least `min_area`. A wall: the face
-    behind is turned no further than WALL_SLOPE out of parallel, read off the two faces themselves. A knife edge or a
-    pointed tip meets its other face at more, and is graded as a tip here (a long sharp edge is final_check's
-    `edge.feather`). Its area is measured on samples of its own, WALL_SPACING apart wherever F saw something thin: F's
-    are too far apart on a large piece, and the same solid was refused or passed as they happened to fall."""
+    read off the two faces themselves: {idx: the samples of F there, at, mm: typical thickness, deg: typical angle,
+    long: longest extent}. The area is measured on samples of its own, WALL_SPACING apart wherever F saw something thin:
+    F's are too far apart on a large piece, and the same solid was refused or passed as they happened to fall."""
     import trimesh
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
