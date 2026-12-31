@@ -48,9 +48,9 @@ def build(photo: Path, light: bool = False) -> Piece:
     mount, _ = body.mount()
     low, top, eyes = perch.build(), hanging.build(), body.eye_parts()
     bird = _cast([mount, *low.metal], [], 'bird')
-    cam = frame.camera()
-    bird, enamel = feathers.cut(bird, cam, feathers.leaves(photo), spare=body.cell_spares())
-    bird = body.seat_pearls(_cast([bird], low.cuts, 'bird with perch cells'))
+    cam, room = frame.camera(), body.chain_room(hanging.link_rooms())
+    bird, enamel = feathers.cut(bird, cam, feathers.leaves(photo), spare=[*body.cell_spares(), room])
+    bird = body.seat_pearls(_cast([bird], [*low.cuts, seats.manifold_to_trimesh(room)], 'bird with perch cells'))
     if light:
         bird = seats.manifold_to_trimesh(solids.only_body(seats.trimesh_to_manifold(body.hollow(bird)) - perch.light_bore(), 'light bird'))
     cartouche = _cast(top.metal, top.cuts, 'cartouche')

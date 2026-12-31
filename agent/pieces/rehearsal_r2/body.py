@@ -216,6 +216,7 @@ def pearls(metal: trimesh.Trimesh, sockets=()) -> list:
     return out
 
 
+LIGHT_WALL, LIGHT_WALL_Z = 0.4, -1.2                    # round the front of the bed, down to where it curves in: the pearl's shelf
 LIGHT_SHELL, LIGHT_TOP_V = 1.05, 1095                   # what stays round the light version's hollow; under the head's floor
 THROAT = ((850, 1150, 0.8), (850, 1215, 0.8), 2.6)      # the way from the neck's hollow into the pearl's bed, mm wide
 
@@ -227,7 +228,9 @@ def hollow(metal: trimesh.Trimesh) -> trimesh.Trimesh:
     top = mm(0, LIGHT_TOP_V)[1]
     inside = forms.Shape(lambda p: np.maximum(forms.distance(work, p) + LIGHT_SHELL, p[:, 1] - top), forms.bounds(work))
     a, b, wide = THROAT
-    room = _as_manifold(forms.mesh([forms.Stroke(inside), _rod(mm(*a), mm(*b), wide)], STEP))
+    # beside the front of the bed a wall stays, not the lip of 0.14 mm that hung there: hollow and bed meet behind it
+    wall = bed('body', 0.1, SEAT_GAP + LIGHT_WALL).trim_by_plane((0, 0, 1), LIGHT_WALL_Z)
+    room = (_as_manifold(forms.mesh([forms.Stroke(inside)], STEP)) - wall) + _as_manifold(forms.mesh([_rod(mm(*a), mm(*b), wide)], STEP))
     open_to = bed('body')
     solid = _as_manifold(metal)
     for part in room.decompose():
@@ -276,6 +279,14 @@ def eye_parts() -> Parts:
     return out
 
 
+def chain_room(links: list):
+    """What is milled off the shoulders so that the chains' last links swing free; the rings themselves stay whole."""
+    import manifold3d as m3d
+
+    rings = [_as_manifold(forms.mesh(_ring(mm(*at))[:1], STEP)) for at in RINGS_PX]
+    return m3d.Manifold.batch_boolean(links, m3d.OpType.Add) - m3d.Manifold.batch_boolean(rings, m3d.OpType.Add)
+
+
 def mount() -> tuple[trimesh.Trimesh, object]:
     """(the gold body as one mesh, its distance-field form for the enamel cells' floors)."""
     work = mount_work()
@@ -290,5 +301,5 @@ def cell_spares() -> list:
     the two chain rings, where a feather once grew across the chain's way."""
     import manifold3d as m3d
 
-    hole = m3d.Manifold.cylinder(3.0, (RING_OUTER - RING_WIRE) / 2, circular_segments=ROUND, center=True)
+    hole = m3d.Manifold.cylinder(1.9, RING_OUTER / 2 - RING_WIRE, circular_segments=ROUND, center=True)
     return [bed('body', 0.1, CELL_CLEAR), *(hole.translate(mm(*at).tolist()) for at in RINGS_PX)]

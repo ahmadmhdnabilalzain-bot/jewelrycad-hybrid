@@ -51,6 +51,7 @@ CURL_OUT = 0.6                                # mm the leaves' tips turn out tow
 # the bird's cast side rings, as the body module casts them (interface)
 RING_LEFT, RING_RIGHT = (632, 1223), (1027, 1263)
 CAST_RING_OD, CAST_RING_WIRE = 3.3, 0.7
+LINK_ROOM = 0.1                 # mm the shoulder keeps from a chain's last links
 UPPER_JR = (2.0, 0.6)                                     # inner d, wire: photo ring about 3 mm over all
 JR_TURN = 70.0                                            # deg out of the front plane: seen 1.1 mm wide
 BAND = (0.26, 0.7)                                       # chain links are rolled from flat band: thick, wide, mm
@@ -253,17 +254,17 @@ def upper_ring(eye: str, turn: float) -> tuple[np.ndarray, m3d.Manifold]:
     return centre - [0, radius, 0], jump_ring(centre, inner, wire, turn)
 
 
-def band_link() -> m3d.Manifold:
-    """One bought chain link, its hole along Z and its run along Y: a flat band, rounded outside."""
-    thick, wide = BAND
-    r = BAND_LINK[0] / 2 - thick
+def band_link(grow: float = 0.0) -> m3d.Manifold:
+    """One bought chain link, its hole along Z and its run along Y: a flat band, rounded outside. grow: mm all round."""
+    r = BAND_LINK[0] / 2 - BAND[0] - grow
+    thick, wide = (q + 2 * grow for q in BAND)
     t = np.linspace(-np.pi / 2, np.pi / 2, 25)
     dome = np.c_[r + 0.6 * thick + 0.4 * thick * np.cos(t), wide / 2 * np.sin(t)]
     ring = m3d.Manifold.revolve(m3d.CrossSection([np.vstack([[r, -wide / 2], dome, [r, wide / 2]])]), SEG)
     return ring.scale([1, BAND_LINK[1] / BAND_LINK[0], 1])
 
 
-def belcher(start: np.ndarray, middle, end: np.ndarray, turn: float) -> list[m3d.Manifold]:
+def belcher(start: np.ndarray, middle, end: np.ndarray, turn: float, grow: float = 0.0) -> list[m3d.Manifold]:
     """Its first link is drawn round the upper ring's wire, its last round the lower ring's; each stands square to the
     next. The upper
     ring stands `turn` degrees off the front, the cast ring faces it: the chain's quarter turns make up the difference. The pitch is the taut one or just under it, so that the links never touch."""
@@ -276,7 +277,7 @@ def belcher(start: np.ndarray, middle, end: np.ndarray, turn: float) -> list[m3d
     count = int(np.ceil((along[-1] - BAND_LINK[1]) / taut)) + 1
     count += count % 2                                         # the first link faces the viewer, the last is edge-on
     at = np.linspace(BAND_LINK[1] / 2, along[-1] - BAND_LINK[1] / 2, count)
-    link, out = band_link(), []
+    link, out = band_link(grow), []
     for i, s in enumerate(at):
         c, d = (np.array([np.interp(q, along, path[:, k]) for k in range(3)]) for q in (s, s + 0.4))
         run = (c - d) / np.linalg.norm(c - d)
@@ -295,6 +296,15 @@ def chain_side(name: str, eye: str, ring_px, middle, turn: float) -> list:
     end = mm(*ring_px) + [0, (CAST_RING_OD - CAST_RING_WIRE) / 2, 0]                 # the cast ring's highest wire
     links = trimesh.util.concatenate([mesh_of(q) for q in belcher(start, middle, end, turn)])
     return [(f"jump_ring_{name}", mesh_of(top)), (f"chain_{name}", links)]
+
+
+def link_rooms() -> list[m3d.Manifold]:
+    """The space each chain's last links need beside their cast ring: the shoulder stands close behind the left one."""
+    out = []
+    for eye, ring_px, middle, turn in (("left", RING_LEFT, CHAIN_LEFT, JR_TURN), ("right", RING_RIGHT, CHAIN_RIGHT, -JR_TURN)):
+        end = mm(*ring_px) + [0, (CAST_RING_OD - CAST_RING_WIRE) / 2, 0]
+        out += belcher(upper_ring(eye, turn)[0], middle, end, turn, grow=LINK_ROOM)[-2:]
+    return out
 
 
 def link(top_v: float, waist_v: float, bottom_v: float) -> trimesh.Trimesh:

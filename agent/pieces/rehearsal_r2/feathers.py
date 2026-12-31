@@ -19,17 +19,21 @@ from bench import feathering
 from frame import SHOWN, mm
 from perch import TAIL_Z
 
-LEAF_PX, PITCH_PX = (24, 66), (23, 35)          # 0.9 x 2.5 mm, rows every 1.3 mm, as counted on the collar
+LEAF_PX, PITCH_PX = (24, 68), (23, 41)          # 0.9 x 2.6 mm, rows every 1.6 mm, as measured on the collar's three rows
 UNEVEN = (2.0, 0.10, 6.0)                       # chased by hand: each feather's shift px, size and turn in degrees
 LIFT_MM = 0.36                                  # a feather's tip over the next one, read by eye on a 7x zoom
-RIM_MM = 0.18                                   # cell walls stay at the 0.18 mm plate floor or over it
+RIM_MM = 0.2                                    # cell walls: at 0.18 a post of 0.08 was left where three cells meet
 OPEN_SHARE = 0.12                               # the open part's middle lies this share of the length past the leaf's own
 # hue (turns) and least saturation, read on 7x zooms of the collar; gold itself sits at 0.10-0.17
 HUES = {'enamel_green': ((0.19, 0.48), 0.30), 'enamel_red': ((0.90, 0.035), 0.35), 'enamel_blue': ((0.52, 0.75), 0.12)}
-YELLOW_PX = [(802, 1117), (900, 1121), (886, 1585)]         # its hue is gold's own: found by eye on the zooms
+# colours the hue cannot tell (yellow is gold's own) or that lie between two of our leaves: found by eye on the zooms,
+# each given to the one leaf nearest to it
+BY_EYE = {(802, 1117): 'enamel_yellow', (900, 1121): 'enamel_yellow', (886, 1585): 'enamel_yellow', (873, 1124): 'enamel_red',
+          (778, 1145): 'enamel_blue'}
 SHARES = {'enamel_green': 0.72, 'enamel_red': 0.14, 'enamel_blue': 0.07, 'enamel_yellow': 0.07}    # counted on the collar
-FRINGE_V = 1054                 # the feathers under the head are chased gold without enamel
-COLLAR_ROWS_UP = 22              # the first row starts this far above the collar's edge: its tips then lie as in the photo
+FRINGE_V = 1042                 # the feathers under the head are chased gold without enamel
+MOUNT_LEAF_PX, MOUNT_PITCH_PX = (24, 68), (23, 41)      # shoulders, thighs and back; at (21, 56) most leaves are too small for a cell
+COLLAR_ROWS_UP = 40              # the first row starts this far above the collar's edge: its tips then lie as in the photo
 BELOW_THIGHS = [(500, 1606), (1100, 1606), (1100, 1700), (500, 1700)]      # legs and tail begin here
 # how the feathers lie, root to tip
 COLLAR_FLOW = [[(784, 1024), (764, 1095), (738, 1145), (700, 1195)], [(812, 1036), (796, 1110), (774, 1192)],
@@ -42,8 +46,6 @@ BACK_FLOW = [[(822, 1140), (815, 1300), (805, 1625)]]
 
 
 def _photo_colour(hsv: np.ndarray, at_px: np.ndarray) -> str | None:
-    if np.linalg.norm(np.array(YELLOW_PX) - at_px, axis=1).min() < 0.74 * PITCH_PX[0]:
-        return 'enamel_yellow'
     u, v = (at_px / SHOWN).astype(int)
     patch = hsv[v - 14:v + 15, u - 8:u + 9].reshape(-1, 3)
     votes = {}
@@ -69,8 +71,8 @@ def leaves(photo: Path) -> tuple[list, list]:
     mount_flow = feathering.flow_along(MOUNT_FLOW)
     back_flow = feathering.flow_along([*MOUNT_FLOW, *BACK_FLOW])
 
-    def laid(region, flow, holes=()) -> list:
-        return [by_hand(q) for q in feathering.rows(region, LEAF_PX, PITCH_PX, holes, flow)]
+    def laid(region, flow, holes=(), size=MOUNT_LEAF_PX, pitch=MOUNT_PITCH_PX) -> list:
+        return [by_hand(q) for q in feathering.rows(region, size, pitch, holes, flow)]
 
     def by_hand(q: np.ndarray) -> np.ndarray:
         shift, size, turn = (s * np.clip(hand.normal(0, 0.5, n), -1, 1) for s, n in zip(UNEVEN, (2, 1, 1)))
@@ -81,10 +83,14 @@ def leaves(photo: Path) -> tuple[list, list]:
     def mixed() -> str:
         return str(dice.choice(list(SHARES), p=list(SHARES.values())))
 
-    collar = laid([(u, v - COLLAR_ROWS_UP * (v < 1060)) for u, v in body.NECK_OUTLINE], collar_flow)
+    collar = laid([(u, v - COLLAR_ROWS_UP * (v < 1060)) for u, v in body.NECK_OUTLINE], collar_flow, (), LEAF_PX, PITCH_PX)
     mount = laid(body.GOLD_OUTLINE, mount_flow, (body.PEARL_OUTLINE, body.NECK_OUTLINE, BELOW_THIGHS))
     front = [(None if q[:, 1].mean() < FRINGE_V else _photo_colour(hsv, _open_part(q)) or mixed(), q / SHOWN)
              for q in [*collar, *mount]]
+    seen = np.array([_open_part(q * SHOWN) for _, q in front])
+    for at, name in BY_EYE.items():
+        nearest = int(np.linalg.norm(seen - at, axis=1).argmin())
+        front[nearest] = (name, front[nearest][1])
     behind = laid(body.GOLD_OUTLINE, back_flow, (body.NECK_OUTLINE,))
     back = [(None if q[:, 1].mean() < FRINGE_V else mixed(), q / SHOWN) for q in [*collar, *behind]]
     return front, back

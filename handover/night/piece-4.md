@@ -18,3 +18,8 @@ STATE_PLACEHOLDER
 13. `checklist.sign_off` leaves about 400 MB of pickles per run in `*.checks`: they fill the disk.
 14. Printers fell from 9 of 10 to 5 of 10 and the sign-off stayed green: the table's "no" is in the JSON only. `machines.too_fine` on one link found the crevice in 1 minute; no page points a designer there.
 15. The heavy steps do not know of each other: two builds beside a sign-off (15 GB machine) and the kernel kills one without a message in its log.
+16. `sign_off.json`, `STANDARD.md` and `files.csv` quote measures of single designer files: reported to the lead, not touched.
+17. No check reads a bought chain that stands in a casting (parrot: 0.135 mm3 inside a ring). Own test `test_bought_parts.py`.
+18. A slit of no width from two coincident faces shows only as "machines: detail 0.00 mm", without a cause. Moved the face.
+19. A word outside the vocabulary in `reading.yaml` is refused only as a late note in the sign-off, after all the minutes.
+20. A thin post where three enamel cells meet is found only by the full thickness check; no quick reading for the cell cutter.
