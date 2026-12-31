@@ -41,7 +41,7 @@ decisions:
     supersedes: []
 
   earring_weight:
-    question: How many grams may one earring weigh?
+    question: How heavy an earring do customers accept, in grams each?
     when: any earring, above all a large or solid one; too heavy for the earlobe
     for: [earring]
     page: 'agent/skills/wearing.md#How many grams can an earring weigh (heavy earrings, the ear lobe)'
