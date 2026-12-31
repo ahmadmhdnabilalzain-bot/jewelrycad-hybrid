@@ -26,3 +26,17 @@
   proof: narrowest cut 0.17 mm, 10 of 10 printers in both weights
   element: pave.carved_field
   piece: rg173
+- what: a carved field looked ragged beside every bead, though each printer took it
+  seen: two judges saw saw-tooth steps of 0.05 to 0.1 mm and a trough that came and went
+  cause: rims, arms and cuts were cut into each other one after another
+  cure: one height for all, a turned slope and a single soft collar (scallop.carve, slope=)
+  proof: no step over 0.004 mm once round the test disc
+  element: pave.carved_field
+  piece: rg173
+- what: a bridge swept up a round drum had a torn hairline at the wall
+  seen: only in a close picture
+  cause: the sweep ran level for its last 0.03 mm
+  cure: sides on the drum's tangents, the sweep carried on through the wall at an angle
+  proof: one clean line in a picture 0.9 mm wide
+  element: shank.bypass
+  piece: rg173
