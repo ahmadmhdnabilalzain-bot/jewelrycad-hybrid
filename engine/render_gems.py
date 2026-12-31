@@ -21,11 +21,13 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import HalfspaceIntersection, cKDTree
 
+import export
 import seats
 from export import CUTS, Stone, cabochon_mesh
 
 BRILLIANTS = ("round", "oval", "pear", "marquise", "cushion", "wedge", "princess", "radiant", "heart")
-KNOWN_CUTS = (*seats.FANCY_SHAPES, "baguette", "triangle", "cabochon")
+CALIBRATED_FANCY = ("hexagon", "kite", "trapezoid", "halfmoon")  # step cuts on export's own outline
+KNOWN_CUTS = (*seats.FANCY_SHAPES, "baguette", "triangle", "cabochon", *CALIBRATED_FANCY)
 N_MAINS = 8  # bezels on the crown and mains on the pavilion, aligned
 STAR_LENGTH = 0.55  # star facet: share of the way from the table edge to the girdle (GIA Excellent 0.45-0.65)
 LOWER_HALF_LENGTH = 0.77  # lower girdle facet: share of the way from the girdle to the culet (GIA Excellent 0.70-0.85)
@@ -54,6 +56,8 @@ def outline(shape: str, L: float, W: float) -> np.ndarray:
     """The girdle outline the seat is cut to, counter-clockwise."""
     if shape in seats.FANCY_SHAPES:
         return seats.stone_outline(shape, L, W, OUTLINE_POINTS)
+    if shape in CALIBRATED_FANCY:
+        return export._outline(shape, L, W, OUTLINE_POINTS)
     a, b = L / 2, W / 2
     if shape == "triangle":
         return np.array([(a, 0.0), (-a, b), (-a, -b)])
