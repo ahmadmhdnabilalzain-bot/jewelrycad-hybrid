@@ -20,17 +20,19 @@ sys.path[:0] = [str(ENGINE.parent), str(ENGINE)]
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 
 import manifold3d as m3d  # noqa: E402
+import numpy as np  # noqa: E402
 
 import design_spec as D  # noqa: E402
 import recommend as R  # noqa: E402
 from cad import intent as I  # noqa: E402
-from cad import eye_halo, motif_heads, plan, quality, reading_heads  # noqa: E402
+from cad import eye_halo, heads, motif_heads, plan, quality, reading_heads  # noqa: E402
 from cad.types import Assembly, Part, PlanGap  # noqa: E402
 
 READINGS = ENGINE.parent / "analysis" / "understanding" / "readings.json"
 US_SIZES = (4, 7, 12)
 PLATE_MM = 1.2       # the flat pendant plate a head is tried on
 PLATE_MARGIN_MM = 1.5
+PINHOLE_MM = 0.2     # a narrower gap in the metal does not survive the pour
 
 # recorded ring reading -> the stones its finished piece holds
 RINGS = {"rg180": 7, "ring008": 16, "rg190": 1, "rg230": 1, "rg193": 7, "rg154": 12, "rg168": 11}
@@ -84,6 +86,46 @@ def test_every_head_in_a_whole_ring_and_on_a_plate():
             t = time.time()
             print(f"  {key} US {us}: {whole_ring(key, us)} ({time.time() - t:.1f} s)")
         print(f"  {key} on a plate: {on_plate(key)}")
+
+
+def _light_hole_walls(key: str, us: int) -> list[str]:
+    """The band left each side of whatever a head's own cutters take out of it, where it is under the wall."""
+    asm, _ = plan.build(I.design_intent(reading(key), None, us_size=us))
+    bands = [Assembly().add(Part(p.name, p.role, p.shape)).union() for p in asm.parts if p.role == "shank"]
+    thin = []
+    for part in asm.parts:
+        for cutter in part.cutters if part.role == "head" else []:  # the shoulder pockets are their own part
+            wall = plan.wall_beside(plan.hole_beyond_stones(plan.robust_manifold(cutter, 0.005, 5.0), part.stones), bands)
+            if wall is not None and wall < heads.BAND_WALL_MM - 1e-3:
+                thin.append(f"{key} US {us}: {wall:.2f} beside a bore in {part.name}")
+    return thin
+
+
+def test_a_light_hole_keeps_the_bands_wall_or_stops_above_it():
+    """rg180 US 12 cast a 0.09 skin each side of the hole under its centre stone: 0.3 down into a band 0.9 wide."""
+    thin = [t for key in RINGS for us in range(3, 14) for t in _light_hole_walls(key, us)]
+    assert not thin, f"{len(thin)} light holes leave too little band: {thin[:8]}"
+
+
+def test_the_flower_leaves_no_pinhole_the_pour_cannot_fill():
+    """The shared inner bead did not reach the tips of the gap between three cups: a 0.02 pinhole stood there from the
+    band to the rim. Nothing under PINHOLE_MM wide survives the pour."""
+    for us in range(3, 14):
+        it = I.design_intent(reading("rg180"), None, us_size=us)
+        d = plan.as_dict(it)
+        head = next(e for e in d["elements"] if e["name"] == "flower_head")
+        part = reading_heads.builder_of(head["template"])(d, head, 18)[0]
+        metal = part.shape - m3d.Manifold.batch_boolean(part.cutters, m3d.OpType.Add)
+        _, _, z0, _, _, z1 = part.shape.bounding_box()
+        for z in np.arange(z0 + 0.1, z1, 0.1):
+            for ring in metal.slice(float(z)).to_polygons():
+                x, y = np.asarray(ring, float).T
+                area = (x @ np.roll(y, -1) - y @ np.roll(x, -1)) / 2
+                if area >= -1e-6:
+                    continue  # an outline, not a gap inside the metal
+                gap = m3d.CrossSection([ring[::-1].tolist()])
+                assert not gap.offset(-PINHOLE_MM / 2, m3d.JoinType.Round).is_empty(), (
+                    f"rg180 US {us}: a gap of {-area:.4f} mm2 at ({x.mean():.2f}, {y.mean():.2f}, {z:.2f})")
 
 
 def test_a_head_without_its_band_names_the_band_and_builds_no_ring():
