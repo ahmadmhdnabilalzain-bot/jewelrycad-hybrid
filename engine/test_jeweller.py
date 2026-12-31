@@ -1714,9 +1714,43 @@ def test_the_designer_is_the_founders_choice_of_model():
     assert model.Model(name='another').name == 'another'
 
 
-if __name__ == '__main__':
-    tests = [(n, f) for n, f in list(globals().items()) if n.startswith('test_') and callable(f)]
-    for name, fn in tests:
-        fn()
+# The file as one took over 25 minutes: the slowest tests run from a file of their own, test_jeweller_<part>.py.
+# A test named nowhere here runs from this file, so a new one is never left out.
+PARTS = {
+    'b': (
+        'test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job',
+    ),
+    'c': (
+        'test_a_hand_over_owes_both_weights_and_signs_for_every_file',
+        'test_the_checker_holds_the_piece_to_its_recorded_sizes',
+        'test_the_lighter_version_is_rebuilt_while_the_pictures_are_drawn',
+        'test_a_lighter_version_of_another_shape_is_not_delivered',
+        'test_nothing_is_handed_over_before_the_knowledge_was_used',
+        'test_the_brief_comes_from_the_reading_and_a_job_ends_with_its_lessons',
+    ),
+    'd': (
+        'test_a_heavy_piece_goes_out_in_two_weights_and_is_judged_once',
+        'test_a_line_the_second_jeweller_calls_unrelated_stays_open_until_it_is_settled',
+        'test_the_sign_off_hears_the_readings_elements',
+        'test_the_lighter_version_is_signed_off_while_the_judge_looks_and_dropped_when_it_refuses',
+        'test_a_change_round_starts_from_the_accepted_piece_or_says_why_not',
+        'test_a_piece_goes_out_only_through_the_checker',
+    ),
+}
+
+
+def run(part: str | None = None) -> None:
+    """Run the tests of one part, or with no part every test that no part names."""
+    every = {n: f for n, f in globals().items() if n.startswith('test_') and callable(f)}
+    named = {n for names in PARTS.values() for n in names}
+    if unknown := sorted(named - set(every)):
+        raise NameError(f'PARTS names no such test: {unknown}')
+    tests = PARTS[part] if part else [n for n in every if n not in named]
+    for name in tests:
+        every[name]()
         print('ok', name, flush=True)
     print(f'{len(tests)} tests passed; sandbox {"on" if WALLS else "NOT INSTALLED"}')
+
+
+if __name__ == '__main__':
+    run()
