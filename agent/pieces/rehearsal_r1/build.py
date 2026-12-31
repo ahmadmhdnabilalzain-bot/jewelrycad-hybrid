@@ -46,10 +46,11 @@ SHANK_PX = [(419, 434, 344, 411), (411, 470, 328, 450), (406, 505, 317, 495), (3
             (770, 757, 940, 772), (807, 716, 947, 738), (853, 664, 961, 681), (874, 590, 966, 597), (876, 540, 964, 541),
             (878, 495, 960, 491), (880, 450, 955, 434)]
 WRAPPED_TO, WRAPPED_FROM = 7, 15      # rows of SHANK_PX that hold the last turn, left and right
-WIRE_PITCH_MM, WIRE_DEEP_MM = 0.62, 0.24
+WIRE_PITCH_MM, WIRE_DEEP_MM = 0.62, 0.37
+WIRE_WIDE_MM = 0.47                   # each turn a round wire of its own; the gap beside it is as narrow as printers hold
 WIRE_WORN = 0.2                       # the old wire is flattened here and there: a crown stands up to this share lower or higher
-DARK_UNDER_MM = 0.095                 # the soot of the years sits this far under the crowns and deeper
-VALLEY_BALL_MM = 0.13                 # radius of the ball that reaches every valley's floor: nothing finer than printers hold
+DARK_UNDER_MM = 0.18                 # the soot of the years sits this far under the crowns and deeper
+VALLEY_BALL_MM = 0.105                 # radius of the ball that reaches every valley's floor: nothing finer than printers hold
 WRAP_DIPS_MM = 0.5                    # the lower turns dip towards the viewer: their sag grows towards the foot
 CREASE_MM, CREASE_AT_DEG = 0.35, 290  # the foot's lengthwise groove
 # knob ends from the wire up: (y, outer x, middle of the section x, half depth) px; the face towards the bezel cuts them
@@ -62,8 +63,9 @@ KNOB_RIGHT_PX = [(452, 924, 909, 10), (449, 933, 907, 26), (442, 939, 903, 37), 
 NECK_PX = (((400, 412), (384, 465)), ((893, 425), (915, 490)))     # under the wire: what holds each knob to its arm
 NECK_MM = 3.0
 # (z, x, half width) mm down the foot of each knob's face; the left one from the photo's outline, the right one is black there
-HEEL_MM = (((13.10, 11.8, 2.25), (12.40, 12.10, 2.16), (11.80, 12.32, 1.98), (11.30, 12.50, 1.76), (10.80, 12.64, 1.50), (10.46, 12.78, 1.15), (10.28, 13.02, 0.76), (10.22, 13.4, 0.40)),
-           ((13.10, 11.6, 2.25), (12.40, 11.86, 2.16), (11.80, 11.97, 1.98), (11.30, 12.04, 1.76), (10.80, 12.10, 1.50), (10.46, 12.24, 1.15), (10.28, 12.50, 0.76), (10.22, 12.9, 0.40)))
+HEEL_MM = (((13.10, 11.8, 2.05), (12.40, 12.10, 2.08), (11.80, 12.32, 1.98), (11.30, 12.50, 1.76), (10.80, 12.64, 1.50), (10.46, 12.78, 1.15), (10.28, 13.02, 0.76), (10.22, 13.4, 0.40)),
+           ((13.10, 11.6, 2.05), (12.40, 11.86, 2.08), (11.80, 11.97, 1.98), (11.30, 12.04, 1.76), (10.80, 12.10, 1.50), (10.46, 12.24, 1.15), (10.28, 12.50, 0.76), (10.22, 12.9, 0.40)))
+FACE_ROUND_MM = 0.35                  # the knob's flat face rolls over into its dome
 KNOB_PLAY_MM = 0.40                   # beside the bezel, as wide as the photo's dark gap
 
 PIN_MM, PIN_BORE_MM, PIN_DEPTH_MM = 1.2, 1.3, 2.6
@@ -142,7 +144,7 @@ def _no_crevice(high: np.ndarray, step: tuple, r: float) -> np.ndarray:
     d2 = (i * step[0]) ** 2 + (j * step[1]) ** 2
     wide = np.pad(high, [(2 * k, 2 * k) for k in n], 'edge')
     out = ndimage.grey_closing(wide, footprint=d2 <= r * r, structure=np.sqrt(np.clip(r * r - d2, 0, None)) - r)
-    return out[2 * n[0]:-2 * n[0], 2 * n[1]:-2 * n[1]]
+    return out[2 * n[0]:2 * n[0] + high.shape[0], 2 * n[1]:2 * n[1] + high.shape[1]]
 
 
 # ---------------------------------------------------------------- the engraving, as traced
@@ -170,7 +172,10 @@ RING_INSIDE_PX = [(830, 231), (1132, 228), (1357, 227), (1582, 236), (1801, 236)
                   (421, 332), (494, 280), (593, 248), (689, 235)]
 TIE_PX = [(174, 290), (207, 316), (217, 361), (212, 461), (230, 501), (255, 550), (263, 832), (246, 901), (221, 939),
           (223, 1057), (192, 1123), (161, 1128), (147, 1077), (133, 918), (139, 650), (133, 443), (154, 305)]
-TIE_RIDGE_PX = [(231, 551), (238, 712), (246, 863)]        # the low metal between the bar and the ring
+# the metal between the bar and the ring: cut down with them, they run into each other, and left rough in small knots (x, y, half size px, mm high)
+TIE_JOIN_PX = [(196, 508), (250, 500), (292, 545), (296, 700), (288, 862), (250, 905), (196, 905)]
+TIE_KNOTS_PX = [(214, 540, 13, 0.10), (246, 548, 15, 0.13), (268, 588, 12, 0.09), (226, 600, 14, 0.08), (252, 640, 15, 0.12), (208, 664, 11, 0.07),
+                (272, 690, 12, 0.08), (236, 706, 13, 0.10), (258, 752, 14, 0.10), (216, 768, 12, 0.07), (274, 800, 11, 0.07), (240, 822, 13, 0.09), (262, 862, 12, 0.07)]
 
 # the two sun discs, dished hollows: (x, y, half width, half height) px and depth mm
 DISCS_PX = (((888, 441, 169, 141), 0.6), ((1957, 695, 189, 225), 0.75))
@@ -218,8 +223,8 @@ FRONT_FRAME_INSIDE_PX = [(128, 163), (199, 173), (614, 164), (859, 174), (1513, 
                          (1013, 854), (609, 864), (324, 853), (231, 844), (131, 855), (127, 728), (125, 373)]
 CROCODILE_PX = [(169, 718), (170, 691), (187, 631), (210, 581), (252, 541), (302, 518), (459, 481), (702, 468), (973, 452),
                 (1087, 423), (1156, 395), (1231, 364), (1314, 344), (1459, 344), (1570, 352), (1660, 339), (1736, 322),
-                (1791, 304), (1871, 300), (1921, 313), (1965, 330), (2060, 339), (2132, 336), (2195, 343), (2249, 359),
-                (2273, 380), (2274, 403), (2251, 419), (2176, 432), (2106, 450), (1987, 473), (1955, 493), (1900, 518), (1823, 574),
+                (1791, 304), (1871, 300), (1921, 313), (1965, 330), (2060, 339), (2132, 336), (2165, 340), (2214, 357),
+                (2246, 381), (2258, 394), (2240, 405), (2166, 429), (2106, 450), (1987, 473), (1955, 493), (1900, 518), (1823, 574),
                 (1748, 630), (1714, 644), (1679, 648), (1648, 633), (1627, 594), (1604, 572), (1578, 576), (1593, 622),
                 (1633, 667), (1689, 706), (1748, 715), (1809, 708), (1875, 700), (1920, 723), (1901, 732), (1856, 727), (1770, 752),
                 (1699, 743), (1635, 725), (1581, 695), (1527, 664), (1501, 660), (1487, 677), (1457, 696), (1381, 716),
@@ -427,18 +432,22 @@ def _upper_face() -> _Face:
         cut = np.clip(d / 0.3, 0, 1)
         if name == 'scarab body':
             for line in BEETLE_LINES_PX:
-                d += cut * (0.10 * f.line(i, line, 26))
-            d -= cut * 0.05
+                d += cut * (0.15 * f.line(i, line, 26))
+            d -= cut * 0.07
         elif name == 'scarab head':
             for line in HEAD_LINES_PX:
-                d += cut * (0.12 * f.line(i, line, 24))
+                d += cut * (0.15 * f.line(i, line, 24))
             d -= cut * 0.06
             d = np.where((d > 0) & (f.deep[i] > 0), 0.05 * np.logaddexp(d / 0.05, f.deep[i] / 0.05), d)     # worn round where it meets the body
         elif name == 'neck':
             d = np.where((d > 0) & (f.deep[i] > 0), 0.05 * np.logaddexp(d / 0.05, f.deep[i] / 0.05), d)
         f.add(i, d)
-    i, _ = f.window(f.mm(TIE_RIDGE_PX), 0.6)                            # low gold between the bar and the ring
-    f.deep[i] -= np.clip(f.deep[i] / 0.3, 0, 1) * 0.14 * f.line(i, TIE_RIDGE_PX, 40)
+    i, d = f.hollow('tie', _curve(TIE_JOIN_PX))
+    f.deep[i] = np.where((d > 0) & (f.deep[i] > 0), 0.05 * np.logaddexp(d / 0.05, f.deep[i] / 0.05), np.maximum(d, f.deep[i]))
+    s, v = np.meshgrid(f.s, f.v, indexing='ij')
+    for x, y, size, high in TIE_KNOTS_PX:
+        (cx, cy), (ex, _) = f.mm([(x, y), (x + size, y)])
+        f.deep -= np.clip(f.deep / 0.3, 0, 1) * high * np.exp(-((s - cx) ** 2 + (v - cy) ** 2) / (ex - cx) ** 2)
     f.deep += np.clip(f.deep / 0.25, 0, 1) * np.clip(f.unevenness(0.2, 0.012), -0.03, 0.03)
     for (x, y, rx, ry), deep in DISCS_PX:
         outline = _oval(x, y, rx, ry)
@@ -558,7 +567,12 @@ def bezel(light: bool) -> tuple[trimesh.Trimesh, dict]:
 
 # ---------------------------------------------------------------- the shank
 
-SHANK_STEP_MM, SHANK_AROUND = 0.045, 240        # fine enough that no facet across a wire turn passes the printer bar
+SHANK_STEP_MM, SHANK_AROUND = 0.034, 240        # fine enough that no facet across a wire turn passes the printer bar
+
+
+def _wire_height(u: np.ndarray) -> np.ndarray:
+    """mm a round wire stands over the core, u = -1..1 across one turn."""
+    return WIRE_DEEP_MM * np.sqrt(np.clip(1 - (u * WIRE_PITCH_MM / WIRE_WIDE_MM) ** 2, 0, None))
 
 
 class _Shank:
@@ -616,15 +630,14 @@ class _Shank:
             lift = np.zeros((len(self.arc), len(a)))
             w, there, bare = self.turns(a)
             u = np.where(w > 0, 2 * np.mod(w, WIRE_PITCH_MM) / WIRE_PITCH_MM - 1, -1)
-            r = 1.12                                                              # a round wire, its valley open enough for investment
-            wire = (np.sqrt(r * r - u * u) - np.sqrt(r * r - 1)) / (r - np.sqrt(r * r - 1)) * WIRE_DEEP_MM
-            lift += there * wire * self._worn(w, a) - 0.22
+            core = 0.02 - WIRE_DEEP_MM
+            lift += np.where(w > 0, core + there * _wire_height(u) * self._worn(w, a), np.maximum(core, -0.22))
             lift += 0.25 * (1 - np.exp(-(bare / 1.9) ** 2))                              # the foot goes in under the last turn without a kink; its crease runs on in under it
             e = np.angle(np.exp(1j * (a - np.radians(CREASE_AT_DEG))))
-            lift -= CREASE_MM * (1 - np.exp(-np.clip(-w, 0, 50) / 0.1)) * np.exp(-(e / 0.22) ** 2)[None]
+            lift -= CREASE_MM * (1 - np.exp(-np.clip(-w, 0, 50) / 0.1)) * np.exp(-(e / 0.34) ** 2)[None]
             end = np.minimum(self.arc, self.arc[-1] - self.arc)[:, None]              # under each knob the last turn is round
             v = np.clip(2 * end / WIRE_PITCH_MM - 1, -1, 1)
-            last = (np.sqrt(r * r - v * v) - np.sqrt(r * r - 1)) / (r - np.sqrt(r * r - 1)) * WIRE_DEEP_MM - 0.22
+            last = core + _wire_height(v)
             lift = np.where(end < WIRE_PITCH_MM / 2, last, np.maximum(lift, last))
             around = 2 * np.pi * float(self.half.mean()) / SHANK_AROUND
             pad = SHANK_AROUND // 8
@@ -645,7 +658,8 @@ class _Shank:
         a = np.linspace(0, 2 * np.pi, SHANK_AROUND, endpoint=False)
         k, on = (0, self.mid[0] - self.mid[20]) if side < 0 else (-1, self.mid[-1] - self.mid[-21])
         on = on / np.linalg.norm(on)
-        steps = [(-0.5, 0.20), (0.0, 0.20), (0.12, 0.24), (0.22, 0.34), (0.30, 0.52), (0.34, 0.80)]       # mm past the end, mm in from the skin
+        c = WIRE_DEEP_MM - 0.02
+        steps = [(-0.5, c), (0.0, c), (0.12, c + 0.03), (0.22, c + 0.11), (0.30, c + 0.27), (0.34, c + 0.52)]       # mm past the end, mm in from the skin
         rows = [self._skin(np.full((len(self.arc), len(a)), -inset), a)[k] + np.array([on[0], 0, on[1]]) * t for t, inset in steps]
         return loft(np.stack(rows if side > 0 else rows[::-1]))
 
@@ -674,12 +688,23 @@ class _Shank:
         return np.stack([self.mid[:, :1] + unit[:, :1] * c, s, self.mid[:, 1:] + unit[:, 1:] * c], -1)
 
 
+def _rounded_face(solid: m3d.Manifold, face: float, side: int) -> m3d.Manifold:
+    """`solid` cut flat at x = face towards the bezel, the edge of the cut rolled over."""
+    r, points = FACE_ROUND_MM, []
+    lying = solid.rotate((0, -90, 0))                             # its x upright: (-z, y, x)
+    for d in r * (1 - np.cos(np.linspace(0, np.pi / 2, 14))):
+        for q in lying.slice(face + side * d).offset(-(r - np.sqrt(r * r - (r - d) ** 2)), m3d.JoinType.Round).to_polygons():
+            points.append(np.column_stack([np.full(len(q), face + side * d), q[:, 1], -q[:, 0]]))
+    far = face + side * (r - 0.01)
+    return (solid ^ _box(*((-40, far) if side < 0 else (far, 40)), 20, -40, 40)) + m3d.Manifold.hull_points(np.concatenate(points))
+
+
 def _heel(side: int) -> m3d.Manifold:
     """The knob's foot on the bezel's side: its flat face runs on down to the wire and rounds off on the last turn."""
     z, x, half = np.asarray(HEEL_MM[side > 0]).T
     at = np.linspace(z[-1], z[0], 90)
     x, half = (PchipInterpolator(z[::-1], w[::-1])(at) for w in (x, half))
-    a, inside = np.linspace(0, 2 * np.pi, 160, endpoint=False), 14.5
+    a, inside = np.linspace(0, 2 * np.pi, 160, endpoint=False), 14.0 if side < 0 else 13.5
     c, s = (np.sign(f) * np.abs(f) ** (2 / 3.0) for f in (np.cos(a), np.sin(a)))              # nearly flat in front, its corners round
     mid, deep = (x + inside) / 2, (inside - x) / 2
     return loft(np.stack([side * (mid[:, None] - deep[:, None] * c * side), half[:, None] * s, np.repeat(at[:, None], len(a), 1)], -1))
@@ -698,7 +723,7 @@ def _knob(points_px, side: int, bar: _Shank) -> m3d.Manifold:
     face = BOX_X[0] - KNOB_PLAY_MM if side < 0 else BOX_X[1] + KNOB_PLAY_MM
     ends = [m3d.Manifold.sphere(NECK_MM / 2, 64).translate((float(x), 0, float(h))) for x, h in xz(NECK_PX[side > 0])]
     neck = m3d.Manifold.batch_hull(ends) ^ bar.beyond(side)       # any wider or lower it would come through the wire on the finger's side
-    return (loft(rings) + neck + _heel(side)) ^ _box(*((-40, face) if side < 0 else (face, 40)), 20, -40, 40)
+    return _rounded_face(loft(rings) + neck + _heel(side), face, side)
 
 
 
@@ -742,8 +767,8 @@ def pins() -> tuple:
     """Bought parts: two pins of hard gold wire, through each knob into the bezel, and the washer on each between knob and bezel."""
     out = []
     left, right = (float(xz((p[5][1], p[5][0]))[0]) for p in (KNOB_PX, KNOB_RIGHT_PX))
-    for side, x0, x1, gap in (('left', left + 0.35, BOX_X[0] + PIN_DEPTH_MM - 0.1, BOX_X[0] - KNOB_PLAY_MM / 2),
-                              ('right', BOX_X[1] - PIN_DEPTH_MM + 0.1, right - 0.35, BOX_X[1] + KNOB_PLAY_MM / 2)):
+    for side, x0, x1, gap in (('left', left + 0.30, BOX_X[0] + PIN_DEPTH_MM - 0.1, BOX_X[0] - KNOB_PLAY_MM / 2),
+                              ('right', BOX_X[1] - PIN_DEPTH_MM + 0.1, right - 0.30, BOX_X[1] + KNOB_PLAY_MM / 2)):
         out.append((f'pivot pin {side}, 18k yellow wire {PIN_MM:g} x {x1 - x0:.1f} mm', seats.manifold_to_trimesh(_cylinder_x(x0, x1, PIVOT_Z, PIN_MM))))
         wide, thick = WASHER_MM
         ring = _cylinder_x(gap - thick / 2, gap + thick / 2, PIVOT_Z, wide) - _cylinder_x(gap - thick, gap + thick, PIVOT_Z, PIN_BORE_MM)
