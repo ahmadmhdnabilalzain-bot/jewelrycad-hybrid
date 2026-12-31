@@ -254,6 +254,41 @@ def clasp(press, path=14.0, state='hardened', steps=HARDEN, **leaf):
                      touch=((7.4, 2.42, 1.3), (0, 1.0, 0)))
 
 
+def shift(x=0.0, y=0.0, z=0.0, scale=1.0, mirror=1.0):
+    return ((scale * mirror, 0, 0, x), (0, scale, 0, y), (0, 0, scale, z), (0, 0, 0, 1))
+
+
+def flat(pose=None, press=.42):
+    """A line clasp as a flat strip has it: the tongue written 40 mm from its box, the shut shape given as a pose."""
+    shut = clasp(press)
+    away = lambda m: m.translate([40.0, 0, 0])
+    shut = dataclasses.replace(shut, pressed=(('tongue', away(shut.pressed[0][1])),),
+                               pose=() if pose is None else (('tongue', pose),))
+    return run([('box', box_half()), ('tongue', away(tongue()))], [], [shut])
+
+
+def test_a_clasp_written_flat_is_read_shut_by_its_pose():
+    assert not flat(shift(-40)), flat(shift(-40))
+
+
+def test_the_same_clasp_without_its_pose_is_not_shut():
+    refused(flat(), 'box clasp', 'nothing keeps it shut')
+
+
+def test_a_pose_may_move_and_turn_but_not_scale_or_mirror():
+    refused(flat(shift(-40, scale=1.02)), 'box clasp', 'rigid')
+    refused(flat(shift(-40, mirror=-1.0)), 'box clasp', 'rigid')
+
+
+def test_a_pose_that_runs_into_metal_is_refused():
+    refused(flat(shift(-40, y=.6)), 'box clasp', 'runs into', 'box')
+
+
+def test_a_pose_of_a_body_that_is_not_there_is_refused():
+    said = run([('box', box_half()), ('tongue', tongue())], [], [dataclasses.replace(clasp(.42), pose=(('lid', shift(1)),))])
+    refused(said, 'box clasp', 'lid')
+
+
 def test_a_tongue_with_no_undercut_is_not_held():
     refused(run([('box', box_half()), ('tongue', tongue(barb=0))], [], [clasp(.42, barb=0)]),
             'box clasp', 'keeps it shut')

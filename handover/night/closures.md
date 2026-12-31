@@ -1,6 +1,6 @@
 # Closures: does what opens, closes or moves really do so?
 
-`engine/bench/closures.py`, called by `checklist.sign_off`. Planted cases: `engine/bench/test_closures.py` (95).
+`engine/bench/closures.py`, called by `checklist.sign_off`. Planted cases: `engine/bench/test_closures.py` (102).
 
 ## What it asks
 1. Keeps shut: undercut measured, thread, friction, pin, bought spring. 2. Opens: the path is free over its travel,
@@ -11,7 +11,9 @@ with no loop is asked about. A pin may be declared put in with a closure open (`
 set in wet cement into a bought part (`Pin.cement`, never a pin that carries a clasp). A shut ring opens by naming a
 linked pair of links left free (`Closure.free`). A screwed part goes on by its declared thread, not by a straight way. A
 short thread on a long pin is read where it is. Before two parts are called threaded, a declared latch is also turned open
-and the way out searched at 0.1 mm. A declared safety or hinge does not answer for the clasp. 4. Spring: room, strain under the yield of its state and karat, and the leaf free of its own casting.
+and the way out searched at 0.1 mm. A thread is read inside
+the hole it screws into. A body written away from where it sits shut (a flat line) is given `Closure.pose` (name, rigid
+4x4), used only while that closure is read: no scale, and posed bodies may not run into anything. A declared safety or hinge does not answer for the clasp. 4. Spring: room, strain under the yield of its state and karat, and the leaf free of its own casting.
 
 Declared where the shape cannot say: `model.Piece.closures` (`Closure`, `Spring`, `Thread`) and `.pins` (`Pin`).
 Measured and false refuses at once. Not declared is a remark saying what to declare (`REFUSE_UNDECLARED = False` until

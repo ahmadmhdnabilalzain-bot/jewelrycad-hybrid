@@ -106,6 +106,8 @@ class Closure:
     filed: float = 0.0          # mm the bench takes off the catch as cast
     pin: tuple = ()             # (a pin's name, the way it is drawn out): with it in the piece does not open
     free: tuple = ()            # pairs of linked links left free, (name, name): a shut ring opens only while they bend
+    pose: tuple = ()            # (name, 4x4 rigid) for a body written elsewhere than it sits shut (a flat line): put there
+                                # while this closure is read, never written. Everything else here is said in that shut shape
 
 
 @dataclass(frozen=True)
@@ -180,7 +182,8 @@ def closure_from(row: dict, pressed: list) -> Closure:
     return Closure(str(row['name']), tuple(map(str, row['moves'])), path, tuple(zip(map(str, row['pressed']), pressed)),
                    str(row['holds']), spring, thread, _numbers(row['touch']), _numbers(row['catch']), float(row['filed']),
                    (str(pin[0]), _numbers(pin[1])) if pin else (),
-                   tuple((str(a), str(b)) for a, b in row.get('free', ())))
+                   tuple((str(a), str(b)) for a, b in row.get('free', ())),
+                   tuple((str(n), _numbers(m)) for n, m in row.get('pose', ())))
 
 
 def _bodies(metal, assembly, findings) -> tuple[dict, dict]:
@@ -304,9 +307,33 @@ def _turns_out(pin: m3d.Manifold, way: np.ndarray, rest: m3d.Manifold, ends) -> 
     return 0
 
 
+def _placed(solid: m3d.Manifold, matrix) -> m3d.Manifold:
+    return solid.transform(np.asarray(matrix, float)[:3])
+
+
+def _posed(c: Closure, bodies: dict) -> tuple[dict, str]:
+    """(the bodies as they sit with `c` shut, why its pose cannot be taken)."""
+    out = dict(bodies)
+    for n, matrix in c.pose:
+        if n not in bodies:
+            return bodies, f'{c.name}: its pose moves {n}, and there is no such body'
+        m = np.asarray(matrix, float)
+        if not (m.shape == (4, 4) and np.allclose(m[3], [0, 0, 0, 1]) and np.allclose(m[:3, :3] @ m[:3, :3].T, np.eye(3), atol=1e-6)
+                and np.linalg.det(m[:3, :3]) > 0):
+            return bodies, f'{c.name}: the pose of {n} is no rigid motion: it may only move and turn, never scale or mirror'
+        out[n] = _placed(bodies[n], m)
+    for n, _ in c.pose:
+        if met := next((k for k, v in out.items() if k != n and _meet(out[n], v) > TOUCH_MM3), None):
+            return bodies, f'{c.name}: posed shut, {n} runs into {met} ({_meet(out[n], out[met]):.3f} mm3)'
+    return out, ''
+
+
 def _opened(c: Closure, bodies: dict) -> dict:
     """The bodies with `c` open: what it moves taken to the end of its path, pressed as it is while opening."""
-    pressed, out = dict(c.pressed), dict(bodies)
+    bodies = _posed(c, bodies)[0]
+    matrices = dict(c.pose)
+    pressed = {n: _placed(s, matrices[n]) if n in matrices else s for n, s in c.pressed}
+    out = dict(bodies)
     for n in c.moves:
         solid = pressed.get(n, bodies[n])
         for motion in c.path:
@@ -716,6 +743,14 @@ def _open_failures(c: Closure, bodies: dict):
 def _closure_failures(c: Closure, cast: dict, bought: dict, shells: list, others: tuple, karat: int, colour: str):
     bodies = {**cast, **bought}
     name = c.name
+    written = cast
+    if c.pose:
+        bodies, why = _posed(c, bodies)
+        if why:
+            return [why], []
+        matrices = dict(c.pose)
+        c = dataclasses.replace(c, pressed=tuple((n, _placed(s, matrices[n]) if n in matrices else s) for n, s in c.pressed))
+        cast, bought = {n: bodies[n] for n in cast}, {n: bodies[n] for n in bought}
     lost = [n for n in c.moves if n not in bodies]
     if lost or not c.moves:
         return [f'{name}: the {name} cannot be opened: {lost[0] if lost else "nothing"} is not a body of its own, it is '
@@ -727,7 +762,7 @@ def _closure_failures(c: Closure, cast: dict, bought: dict, shells: list, others
             return [f'{name}: it cannot be opened: {" and ".join(c.moves)} is one solid with what it moves against '
                     f'({met:.3f} mm3 shared)'], []
     for n in c.moves:
-        if n in cast and not any(_same(cast[n], s) for s in shells):
+        if n in written and not any(_same(written[n], s) for s in shells):
             return [f'{name}: it cannot be opened: in the written file {n} is one solid with the rest of the piece'], []
     if c.thread:
         if gone := [n for n in (c.thread.male, c.thread.female) if n and n not in bodies]:
@@ -989,7 +1024,7 @@ def _loop_failures(assembly, castings) -> tuple[list[str], list[str]]:
                 and _linked(released[a], released[b])):                     # no way out, the catch pressed
             continue
         opened = (_opened(c, released) for c in getattr(assembly, 'closures', ())
-                  if c.path and {a, b} & set(c.moves) and set(c.moves) <= set(released))
+                  if c.path and not c.pose and {a, b} & set(c.moves) and set(c.moves) <= set(released))
         if any(not _linked(o[a], o[b], step=0.1) for o in opened):          # nor with a declared latch turned open
             continue
         if _threaded(solids[a], solids[b]) or _threaded(solids[b], solids[a]):

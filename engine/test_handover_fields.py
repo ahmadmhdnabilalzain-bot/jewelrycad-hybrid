@@ -40,7 +40,8 @@ def build(photo, light=False):
                                                                            ('solder', 'harden', 'polish'), (5.0, .4)),
                                                     thread=closures.Thread('pin', None, .5, (0., 0., 0.), (0, 0, 1.0)),
                                                     touch=((1., 0., 0.), (0, 1.0, 0)), catch=((0., 0., 0.), (1., 1., 1.)),
-                                                    filed=.1, pin=('pin', (1.0, 0, 0)), free=(('body', 'pin'),))],
+                                                    filed=.1, pin=('pin', (1.0, 0, 0)), free=(('body', 'pin'),),
+                                                    pose=(('pin', ((1.0, 0, 0, 9.0), (0, 1.0, 0, 0), (0, 0, 1.0, 0), (0, 0, 0, 1.0))),))],
                          pins=[closures.Pin('pin', (0, 0, 1.0), 'out', 'clasp', 'body')])
     return Piece(metal, [gem], checklist.Order('ring', inner_diameter_mm=17.0, design='x'),
                  camera.facing((100, 100), .1, (50, 50)), [ReadStones('accent', 'round', 1, 1.0)],
@@ -110,6 +111,7 @@ def test_what_a_closure_declares_crosses_as_it_was():
         assert [(m.kind, m.hi) for m in c.path] == [('slide', 3.0)], c.path
         assert p == closures.Pin('pin', (0.0, 0.0, 1.0), 'out', 'clasp', 'body'), p
         assert c.free == (('body', 'pin'),), c.free
+        assert c.pose == (('pin', ((1.0, 0.0, 0.0, 9.0), (0.0, 1.0, 0.0, 0.0), (0.0, 0.0, 1.0, 0.0), (0.0, 0.0, 0.0, 1.0))),), c.pose
 
 
 def _crossed(d: Path, build: str):
