@@ -3,19 +3,22 @@
  "failing": [],
  "notes": [
   "band.thickness: 0.957 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 35 deg from the head, (-5.28, -0.10, 7.48): under 1.0 mm over 124 deg of the band",
-  "band.width: 0.9 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 72 deg from the head, (8.73, 0.20, 2.78): under 1.0 mm over 75 deg of the band",
-  "wall.hollow: 0.46 mm (limit 0.24 mm; HANDOVER.md 8 Metal; casting_rules.csv cast.wall.abs_min) at (0.01, 0.06, 9.76): an undeclared wall 0.46 mm over 5.9 mm2 under a stone seat: open until the builder declares it",
+  "band.width: 0.9 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 77 deg from the head, (8.92, -0.20, 2.09): under 1.0 mm over 84 deg of the band",
+  "wall.hollow: 0.46 mm (limit 0.24 mm; HANDOVER.md 8 Metal; casting_rules.csv cast.wall.abs_min) at (0.00, 0.05, 9.75): an undeclared wall 0.46 mm over 5.7 mm2 under a stone seat: open until the builder declares it",
+  "setter: tightest: stone 0 has 0.03 mm to spare on its way in",
   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
   "RISKY: 2 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.47 mm: the designer gauges allow it, the factory may refuse it",
-  "standard: BELOW  crispness 0.083 (designers 0.145 reserved-08 to 1 Ring021.stl): edge crispness, 1 = a knife edge. Do: keep a crisp edge where one form lies over another",
-  "standard: ABOVE  back_polish_um 3.52 (designers 0 GLBR-0013.stl to 1.9 reserved-08): the same on the hidden side (inside a ring, the plainer face of a flat piece), um. Do: finish the inside and the back like the front"
+  "RISKY: 1 blade, thinnest first: 0.47 mm at [0.01, 0.13, 9.88]",
+  "RISKY: 1 tip, thinnest first: 0.50 mm at [-4.56, -0.96, 8.06]",
+  "standard: BELOW  crispness 0.085 (designers 0.145 reserved-08 to 1 Ring021.stl): edge crispness, 1 = a knife edge. Do: keep a crisp edge where one form lies over another",
+  "standard: ABOVE  back_polish_um 3.42 (designers 0 GLBR-0013.stl to 1.9 reserved-08): the same on the hidden side (inside a ring, the plainer face of a flat piece), um. Do: finish the inside and the back like the front"
  ],
- "grams": 1.112,
+ "grams": 1.104,
  "findings": [],
  "remarks": [
-  "nicks not judged by measuring on: back (8%), top (41%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
+  "nicks not judged by measuring on: top (41%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
  ],
- "faces": 729282,
+ "faces": 727202,
  "size_mm": [
   19.33,
   6.57,
@@ -68,43 +71,43 @@
  "machines": {
   "measures": {
    "wall": {
-    "mm": 0.473,
+    "mm": 0.471,
     "at": [
-     -0.54,
-     0.9,
-     9.76
+     0.38,
+     0.92,
+     9.81
     ]
    },
    "wire": {
-    "mm": 0.467,
+    "mm": 0.468,
     "at": [
-     -0.85,
-     0.35,
-     10.66
+     0.68,
+     0.72,
+     10.58
     ]
    },
    "gap": {
-    "mm": 0.428,
+    "mm": 0.421,
     "at": [
-     0.08,
-     -1.05,
-     9.99
+     0.37,
+     -1.12,
+     10.01
     ]
    },
    "detail": {
-    "mm": 0.37,
+    "mm": 0.333,
     "at": [
-     3.55,
-     0.38,
-     8.79
+     2.59,
+     -3.22,
+     9.71
     ]
    },
    "spot": {
-    "mm": 0.464,
+    "mm": 0.463,
     "at": [
-     0.86,
-     -0.57,
-     10.69
+     -0.97,
+     0.23,
+     10.7
     ]
    },
    "size_mm": [
@@ -174,7 +177,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.47 mm at [-0.54, 0.9, 9.76]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "casting: wall 0.47 mm at [0.38, 0.92, 9.81]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the smallest wall",
@@ -188,7 +191,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.47 mm at [-0.54, 0.9, 9.76]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "casting: wall 0.47 mm at [0.38, 0.92, 9.81]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the smallest wall",
@@ -220,7 +223,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.47 mm at [-0.54, 0.9, 9.76]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "casting: wall 0.47 mm at [0.38, 0.92, 9.81]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the smallest wall",
@@ -241,7 +244,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wall 0.47 mm at [-0.54, 0.9, 9.76]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wall 0.47 mm at [0.38, 0.92, 9.81]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ]
    }
   },
@@ -250,7 +253,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.47 mm at [-0.54, 0.9, 9.76]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.47 mm at [0.38, 0.92, 9.81]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -262,7 +265,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.47 mm at [-0.54, 0.9, 9.76]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.47 mm at [0.38, 0.92, 9.81]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -274,7 +277,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.47 mm at [-0.54, 0.9, 9.76]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.47 mm at [0.38, 0.92, 9.81]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -286,7 +289,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.47 mm at [-0.54, 0.9, 9.76]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.47 mm at [0.38, 0.92, 9.81]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "flask size not fully published",
@@ -299,7 +302,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.47 mm at [-0.54, 0.9, 9.76]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.47 mm at [0.38, 0.92, 9.81]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -311,7 +314,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.47 mm at [-0.54, 0.9, 9.76]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.47 mm at [0.38, 0.92, 9.81]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "flask size not fully published",
@@ -324,7 +327,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.47 mm at [-0.54, 0.9, 9.76]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.47 mm at [0.38, 0.92, 9.81]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -336,7 +339,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.47 mm at [-0.54, 0.9, 9.76]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.47 mm at [0.38, 0.92, 9.81]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -348,7 +351,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.47 mm at [-0.54, 0.9, 9.76]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.47 mm at [0.38, 0.92, 9.81]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -360,7 +363,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wax pattern: wall 0.47 mm at [-0.54, 0.9, 9.76]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+     "wax pattern: wall 0.47 mm at [0.38, 0.92, 9.81]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -370,47 +373,63 @@
    }
   }
  },
+ "setter": [
+  {
+   "stone": 0,
+   "shape": "round",
+   "size_mm": 1.4,
+   "at": [
+    0.0,
+    0.0,
+    10.65
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.031
+  }
+ ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "9806acd1c110",
+ "rules": "8b44344cedb8",
  "weight": {
-  "cast_g": 1.112,
+  "cast_g": 1.104,
   "stones_g": 0.003,
-  "total_g": 1.115,
-  "polished_g": 1.087,
+  "total_g": 1.107,
+  "polished_g": 1.079,
   "polished_g_range": [
-   1.079,
-   1.095
+   1.071,
+   1.087
   ],
   "melt_g": [
-   2.224,
-   2.446
+   2.208,
+   2.429
   ]
  },
- "shape": "33421ec481e16918",
+ "shape": "7f70579d5184f127",
  "lightweight": {
   "castable": true,
   "failing": [],
   "notes": [
-   "casting: thickness: solid shank 0.896 mm < 1.0 (thinnest proven: 1 (190) 1.013)",
-   "casting: flow: 1 masses need their own feeder (0 severe)",
-   "band.thickness: 0.88 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 179 deg from the head, (-0.21, -0.00, -9.11): under 1.0 mm over 290 deg of the band",
-   "band.width: 0.9 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 90 deg from the head, (9.12, -0.10, 0.03): under 1.0 mm over 149 deg of the band",
-   "wall.hollow: 0.46 mm (limit 0.24 mm; HANDOVER.md 8 Metal; casting_rules.csv cast.wall.abs_min) at (0.00, 0.06, 9.84): an undeclared wall 0.46 mm over 6.1 mm2 under a stone seat: open until the builder declares it",
+   "band.thickness: 0.927 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 35 deg from the head, (-5.27, 0.10, 7.47): under 1.0 mm over 232 deg of the band",
+   "band.width: 0.9 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 85 deg from the head, (9.12, -0.20, 0.83): under 1.0 mm over 100 deg of the band",
+   "wall.hollow: 0.46 mm (limit 0.24 mm; HANDOVER.md 8 Metal; casting_rules.csv cast.wall.abs_min) at (0.00, 0.04, 9.81): an undeclared wall 0.46 mm over 6.1 mm2 under a stone seat: open until the builder declares it",
+   "setter: tightest: stone 0 has 0.03 mm to spare on its way in",
    "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
    "RISKY: 2 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.47 mm: the designer gauges allow it, the factory may refuse it",
-   "standard: ABOVE  polish_um 3.06 (designers 0.05 GLBR-0031.stl to 2.83 reserved-08): ripple of the surface away from edges, um. Do: smooth the surfaces",
-   "standard: ABOVE  back_polish_um 3.76 (designers 0 GLBR-0013.stl to 1.9 reserved-08): the same on the hidden side (inside a ring, the plainer face of a flat piece), um. Do: finish the inside and the back like the front"
+   "RISKY: 1 blade, thinnest first: 0.47 mm at [0.0, 0.14, 9.87]",
+   "RISKY: 1 tip, thinnest first: 0.50 mm at [-4.56, -0.98, 8.09]",
+   "standard: BELOW  crispness 0.067 (designers 0.145 reserved-08 to 1 Ring021.stl): edge crispness, 1 = a knife edge. Do: keep a crisp edge where one form lies over another",
+   "standard: ABOVE  back_polish_um 3.62 (designers 0 GLBR-0013.stl to 1.9 reserved-08): the same on the hidden side (inside a ring, the plainer face of a flat piece), um. Do: finish the inside and the back like the front"
   ],
-  "grams": 0.944,
+  "grams": 1.051,
   "findings": [],
   "remarks": [
-   "nicks not judged by measuring on: back (14%), top (41%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
+   "nicks not judged by measuring on: top (40%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
   ],
-  "faces": 743284,
+  "faces": 727870,
   "size_mm": [
-   19.13,
+   19.27,
    6.57,
-   20.35
+   20.47
   ],
   "stone_plan": {
    "stone_type": "cz",
@@ -459,49 +478,49 @@
   "machines": {
    "measures": {
     "wall": {
-     "mm": 0.472,
+     "mm": 0.469,
      "at": [
-      -0.13,
-      -1.04,
-      9.21
+      0.63,
+      0.84,
+      9.79
      ]
     },
     "wire": {
-     "mm": 0.468,
+     "mm": 0.466,
      "at": [
-      0.94,
-      0.43,
-      10.58
+      0.65,
+      -0.39,
+      10.66
      ]
     },
     "gap": {
-     "mm": 0.436,
+     "mm": 0.432,
      "at": [
-      0.13,
-      -1.04,
-      10.05
+      0.12,
+      -1.05,
+      9.99
      ]
     },
     "detail": {
-     "mm": 0.21,
+     "mm": 0.199,
      "at": [
       3.65,
-      -0.35,
-      8.73
+      -0.34,
+      8.75
      ]
     },
     "spot": {
-     "mm": 0.464,
+     "mm": 0.463,
      "at": [
-      0.9,
-      -0.52,
-      10.68
+      -0.43,
+      -0.91,
+      10.72
      ]
     },
     "size_mm": [
-     19.13,
+     19.27,
      6.57,
-     20.35
+     20.47
     ],
     "cut": null,
     "unmeasured_cuts": [
@@ -565,7 +584,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.47 mm at [-0.13, -1.04, 9.21]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "casting: wall 0.47 mm at [0.63, 0.84, 9.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the smallest wall",
@@ -579,7 +598,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.47 mm at [-0.13, -1.04, 9.21]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "casting: wall 0.47 mm at [0.63, 0.84, 9.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the smallest wall",
@@ -611,7 +630,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "casting: wall 0.47 mm at [-0.13, -1.04, 9.21]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "casting: wall 0.47 mm at [0.63, 0.84, 9.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the smallest wall",
@@ -632,7 +651,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wall 0.47 mm at [-0.13, -1.04, 9.21]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wall 0.47 mm at [0.63, 0.84, 9.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ]
     }
    },
@@ -641,7 +660,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.47 mm at [-0.13, -1.04, 9.21]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.47 mm at [0.63, 0.84, 9.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -653,7 +672,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.47 mm at [-0.13, -1.04, 9.21]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.47 mm at [0.63, 0.84, 9.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -665,7 +684,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.47 mm at [-0.13, -1.04, 9.21]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.47 mm at [0.63, 0.84, 9.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -677,7 +696,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.47 mm at [-0.13, -1.04, 9.21]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.47 mm at [0.63, 0.84, 9.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "flask size not fully published",
@@ -690,7 +709,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.47 mm at [-0.13, -1.04, 9.21]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.47 mm at [0.63, 0.84, 9.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -702,7 +721,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.47 mm at [-0.13, -1.04, 9.21]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.47 mm at [0.63, 0.84, 9.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "flask size not fully published",
@@ -715,7 +734,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.47 mm at [-0.13, -1.04, 9.21]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.47 mm at [0.63, 0.84, 9.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -727,7 +746,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.47 mm at [-0.13, -1.04, 9.21]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.47 mm at [0.63, 0.84, 9.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -739,7 +758,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.47 mm at [-0.13, -1.04, 9.21]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.47 mm at [0.63, 0.84, 9.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -751,7 +770,7 @@
      "answer": "yes",
      "why": [],
      "risks": [
-      "wax pattern: wall 0.47 mm at [-0.13, -1.04, 9.21]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
+      "wax pattern: wall 0.47 mm at [0.63, 0.84, 9.79]: inside the 0.4-0.6 mm range where the fill depends on the thin area"
      ],
      "unknown": [
       "no maker figure for the thinnest section it fills"
@@ -761,25 +780,40 @@
     }
    }
   },
+  "setter": [
+   {
+    "stone": 0,
+    "shape": "round",
+    "size_mm": 1.4,
+    "at": [
+     0.0,
+     0.0,
+     10.65
+    ],
+    "set_before": null,
+    "beads": [],
+    "stone_spare_mm": 0.031
+   }
+  ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "9806acd1c110",
+  "rules": "8b44344cedb8",
   "weight": {
-   "cast_g": 0.944,
+   "cast_g": 1.051,
    "stones_g": 0.003,
-   "total_g": 0.947,
-   "polished_g": 0.923,
+   "total_g": 1.054,
+   "polished_g": 1.027,
    "polished_g_range": [
-    0.916,
-    0.93
+    1.019,
+    1.035
    ],
    "melt_g": [
-    1.888,
-    2.077
+    2.102,
+    2.312
    ]
   },
   "lightening": {
    "strategy": "built lighter",
-   "saved_pct": 15.1
+   "saved_pct": 4.8
   }
  },
  "hand_verdict": {
@@ -794,10 +828,10 @@
   ]
  },
  "stamp": {
-  "round": 9,
+  "round": 10,
   "first_signed": "2026-12-23T17:58:09+00:00",
-  "signed": "2026-12-31T01:36:05+00:00",
-  "minutes": 10537.9,
-  "sign_minutes": 14.4
+  "signed": "2026-12-31T02:40:16+00:00",
+  "minutes": 10602.1,
+  "sign_minutes": 12.1
  }
 }

@@ -3,22 +3,23 @@
   one round stone. **There is no leaf**: what was read as one is the fifth scroll G, lying on the far shoulder and seen along
   its own plane. Enlarged five times, its round wire end shows between its two strands. G is drawn in finer wire.
 - Measured on the photo at 102 px/mm, then built: wire 0.63 wide by 0.71 high (G 0.50 by 0.60), its last half turn a little
-  thinner, then swelling by a seventh into a round ball; collet 2.12 outside; stone 1.4; band 0.86 wide at the head, 1.24 at the back,
+  thinner, then swelling by a seventh into a round ball; collet 2.12 outside; stone 1.4; band 0.84 wide at the head, 1.24 at the back,
   0.95 to 1.03 thick, its outer edges rolled 0.28, the finger's side 0.18.
 - The wires are fitted together to the outline AND to every opening one sees through, then drawn as smooth strokes. The camera looks
   down 42 degrees: a ball that hides the wire behind it on the photo still has 0.4 mm of air round it here.
 - Camera: refitted on the band's own outline (0.9 px rms). The tool's camera before it was 5 degrees off.
 - Against the photo: outer outline overlap 0.99; edge to edge 0.03 mm median, 0.06 at the 95th percentile, 0.10 worst.
-- Openings, px on the photo / ours: front curl 4676 / 5863; between front curl and back wire 2106 / 1637; under the front stem 23041 /
-  22165; middle curl 4201 / 3227; behind the collet 109 / 170; shoulder triangle 1871 / 1313; a sliver of 108 in the back curl: closed.
+- Openings, px on the photo / ours: front curl 4676 / 5336; between front curl and back wire 2106 / 1843; under the front stem 23041 /
+  22349; middle curl 4201 / 3460; behind the collet 109 / 170; shoulder triangle 1871 / 1484; a sliver of 108 in the back curl: closed.
 - Decided, not seen: the US 7 bore; the band behind the finger; an open light hole under the stone; the flat finger side; the
   heights of the wires, which are the ones that keep 0.4 mm of air round each ball.
 - On purpose for the caster: G's ball leans on the band's edge in a soldered joint, a slit there would fill. Joints between
-  wires have a 0.15 mm fillet, on the band and collet 0.18; the bridge from the middle to the front curl is 0.44 by 0.59.
-- Setter: from the collet's lip outward all other metal lies at least 4.8 degrees below level; the pusher is free all round.
+  wires have a 0.15 mm fillet, on the band and collet 0.18; the bridge from the middle to the front curl is 0.43 by 0.55.
+- Setter: from the collet's lip outward all other metal lies at least 4.3 degrees below level; the pusher is free all round.
 - The wall round the light hole is 0.46: the bench's seat inside the photo's tube leaves no more. A hole of our own made it 0.5, but
   then the checker cannot prove the stone's height, so the bench's seat stayed.
-- Light version: the same head and outside at the head; the band is 0.90 thick (0.88 at the back) and 1.06 wide at the back.
+- Light version: saves 4.8 %. The same head; the band 0.03 thinner and up to 0.03 slimmer a side, which no view shows as gone. The
+  band hides no metal to take; a first light band (15 % less) was refused, for one saw it from the photo's own side.
 - Grid: laid along the band (angle, width, height) in two welded zones, so that the band's edges are grid rows.
 - Source: every size comes from the photo. A search also showed a page of sizes measured on the designer's own file
   (`analysis/pairs/rg230.md`); no number was taken from it, and the designer's file was not opened.
