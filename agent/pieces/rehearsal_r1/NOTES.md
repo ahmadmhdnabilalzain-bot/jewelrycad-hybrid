@@ -45,11 +45,11 @@ Two castings and two pins, all in `build.py` (one builder, `light=True` for the 
 
 | | before | now |
 |---|---|---|
-| standard, 18k cast | 92.40 g | 89.47 g, **signed** |
-| light, 18k cast | 44.61 g | 45.87 g, built, not signed |
-| size | 38.33 x 13.40 x 36.56 mm | 36.58 x 13.25 x 37.26 mm |
+| standard, 18k cast | 92.40 g | 92.85 g, **signed** |
+| light, 18k cast | 44.61 g | 47.22 g, built, not signed |
+| size | 38.33 x 13.40 x 36.56 mm | 36.90 x 13.36 x 37.67 mm |
 
-- Finger size 18.14 mm. Outline against the photo's: overlap 0.94 (the rest: shadowed inner edges, museum clips, 2 to 4 px at the box).
+- Finger size 18.14 mm. Outline against the photo's: overlap 0.94 (the rest: shadowed inner edges, museum clips).
 - Signs against their traces: each separate sign 0.77 to 0.99 overlap, no edge more than 0.04 mm off, nothing cut that is not traced.
   Cuts that run together in the photo (tie and ring, the beetle's parts, the hooked sign and a scratch) run together here.
 - Swivel: bezel turned a full round in steps of 5 degrees, smallest gap to the shank 0.40 mm all the way, no overlap (measured on the
@@ -78,9 +78,11 @@ The rounds are in `log.md` and in git.
 
 ## What the sign-off says of the standard weight
 
-- 5 of 10 printers and 10 of 10 casting machines accept it. The five that refuse: a detail of 0.09 mm where the right wrap meets its knob.
-- Flow: 21 masses want their own feeder, none severe. The shank's thickness is not graded (no finger hole along a world axis).
-- One place under 0.5 mm: 0.44 mm (gold between cartouche and border on the right, as in the photo).
+- 10 of 10 printers and 10 of 10 casting machines accept it.
+- Flow: 7 masses want their own feeder, none severe. The shank's thickness is not graded (no finger hole along a world axis).
+- One place under 0.5 mm: 0.47 mm (gold between cartouche and border on the right, as in the photo).
 - The pin sockets in the bezel are 2.4 mm deep, 1.85 times their width.
+- Rubber mould: 8 % of the skin is shaded from both halves; print it, or the mould maker cuts round it.
+- Shank and bezel are declared as the two castings (`Piece.castings`), in both weights.
 - Finishing: both castings are polished apart, before the pins; the hollow is not polished.
 - Nothing has been cast.
