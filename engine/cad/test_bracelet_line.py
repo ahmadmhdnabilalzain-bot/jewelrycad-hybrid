@@ -18,7 +18,6 @@ sys.path.insert(0, str(ENGINE))
 import detail_metrics  # noqa: E402
 import export  # noqa: E402
 import joints as J  # noqa: E402
-import lighten  # noqa: E402
 import design_spec as D  # noqa: E402
 import seats  # noqa: E402
 from cad import bracelets as K  # noqa: E402
@@ -172,8 +171,8 @@ def finds_the_metal_within_reach():
 
 
 def the_light_version_takes_gold_only_from_the_wrist_side():
-    """Row 122: every design is offered lighter. A tennis link's gold that no wearing view shows is the underside of
-    the root under each stone: 0.8 stays above the pocket and on every side of it."""
+    """Row 122: every design is offered lighter. What no wearing view shows of a link is the middle of the lower ring's
+    end walls and of their backing, under its stone on the wrist side: it goes, the sides stay, every link is one body."""
     from bench import checklist, shown_loss
     from bench.piece import Piece
     design = read("readings.json", "glbr0031", 170.0)
@@ -181,19 +180,14 @@ def the_light_version_takes_gold_only_from_the_wrist_side():
     assert [s.position for s in light.stones] == [s.position for s in standard.stones]
     full, left = standard.metal(), light.metal()
     taken = full - left
-    assert taken.volume() > 0.005 * full.volume(), f"{taken.volume():.1f} mm3 of {full.volume():.0f} taken: not a saving"
+    assert taken.volume() > 0.02 * full.volume(), f"{taken.volume():.1f} mm3 of {full.volume():.0f} taken: not a saving"
     assert (left - full).volume() < 0.01, "the light version has metal the standard one has not"
-    floor = lighten.floors("18k", "lightest")
-    wall, rail = floor["wall"], floor["rail"]
-    for move in ((0, 0, wall), (0, rail, 0), (0, -rail, 0)):
-        out = (taken.translate(move) - full).volume()
-        assert out < 0.01 * taken.volume(), f"under the floor beside the pockets toward {move}: {out:.2f} mm3"
-    for stone in standard.stones:  # and toward each end of each link, away from the stone
-        for sign in (-1, 1):
-            x = float(stone.position[0])
-            end = taken ^ line.box(sorted((x, x + sign * 3.0)), (-9.0, 9.0), (-9.0, 9.0))
-            out = (end.translate((sign * rail, 0, 0)) - full).volume()
-            assert out < 0.01 * taken.volume(), f"under the rail at the end of the link at x {x:.1f}: {out:.2f} mm3"
+    for name, link in light.parts:
+        bodies = [c for c in link.decompose() if c.volume() > 0.01]
+        assert len(bodies) == 1, f"{name} of the light version is {len(bodies)} bodies"
+    top = max(c.bounding_box()[5] for c in taken.decompose() if c.volume() > 0.01)  # boolean crumbs aside
+    frame_bottom = -seat.FRAME_T - 0.05
+    assert top < frame_bottom - 1.0, f"metal is taken up to z {top:.2f}, near the girdle frame at {frame_bottom:.2f}"
     def piece(linked):
         return Piece(seats.manifold_to_trimesh(linked.metal()), list(linked.stones),
                      checklist.Order(kind="bracelet", length_mm=170.0, design="tennis", bodies=len(linked.parts)), None, [],

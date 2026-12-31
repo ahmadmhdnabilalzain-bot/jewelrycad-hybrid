@@ -12,7 +12,7 @@ Heights are the basket's: girdle plane z = 0, hinge axis low, so the bracelet cu
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 
 import manifold3d as m3d
@@ -21,7 +21,6 @@ import numpy as np
 import export as E
 import findings as F
 import joints as J
-import lighten
 import seats
 from joints.base import box
 from joints.box_clasp import EMBED as CLASP_EMBED
@@ -51,6 +50,7 @@ class Setting:
     basket: seat.Basket
     reach: float  # stone centre to the nearest possible hinge axis
     axis_z: float
+    light: bool = False  # the lighter version's link: no backing under the ring's ends
 
 
 @dataclass(frozen=True)
@@ -98,30 +98,16 @@ def _setting(b: seat.Basket, axis_z: float, karat: int) -> Setting:
     return Setting(b, reach, axis_z)
 
 
-def _scooped(metal: m3d.Manifold, s: Setting, karat: int) -> m3d.Manifold:
-    """The light version of a link: a pocket up into the root each side of the stone, from the underside, which lies on
-    the wrist and is seen by no view as worn. The karat's lightest wall stays above it, and its rail at the link's end
-    and sides; toward the middle it opens into the light opening under the stone."""
-    floor = lighten.floors(f"{karat}k", "lightest")
-    wall, rail = floor["wall"], floor["rail"]
-    inner = max(s.reach - _leaf_start(link_joint(karat)) - ROOT_IN, LIGHT / 2)
-    outer = s.reach - J.CLEARANCE / 2 - rail
-    half = s.basket.stone.dims[1] / 2 + 0.15 - rail
-    t = F.karat_value(ROOT_T, "flat", karat)
-    if outer - inner < wall or half < wall or t <= wall:
-        return metal
-    bottom = s.axis_z - t / 2
-    pockets = m3d.Manifold()
-    for sign in (-1, 1):
-        pocket = box(sorted((sign * inner, sign * outer)), (-half, half), (bottom - 1.0, bottom + t - wall))
-        pocket -= seat.gem_solid(s.basket.stone, PAVILION_GAP + wall)
-        under = pocket ^ metal
-        # no gold that far above, toward this end or toward either side of the line: keep this place
-        for move in ((0, 0, wall), (sign * rail, 0, 0), (0, rail, 0), (0, -rail, 0)):
-            pocket -= (under.translate(move) - metal).translate([-v for v in move])
-        pockets += pocket
-    kept = [c for c in pockets.decompose() if c.volume() > 0.05]
-    return metal - sum(kept, m3d.Manifold()) if kept else metal
+def _ring_end(s: Setting, sign: int) -> m3d.Manifold:
+    """The middle of the lower ring's end wall and of the backing behind it, on the side `sign`, as wide as the ring's
+    own hole. The light version takes it out where a root holds that side: it lies under the stone on the wrist side and
+    the sides of the root hide it, so no view as worn sees it go. A side held by a bar keeps its wall, for the bar joins
+    the basket through it."""
+    L, W = s.basket.stone.dims
+    low_w = seat.LOW_SHARE * W
+    half = low_w / 2 - min(F.karat_value(seat.WALL, "flat", 18), 0.3 * low_w) + 0.01
+    ring_top = -(E.CUTS.get(s.basket.stone.shape, E.CUTS["round"])[3] * W + 0.35)
+    return box(sorted((0.0, sign * L)), (-half, half), (s.basket.bottom - 1.0, ring_top + 0.01))
 
 
 def _root(s: Setting, sign: int, karat: int) -> m3d.Manifold:
@@ -131,8 +117,12 @@ def _root(s: Setting, sign: int, karat: int) -> m3d.Manifold:
     inner = max(s.reach - start - ROOT_IN, LIGHT / 2)
     half = s.basket.stone.dims[1] / 2 + 0.15  # seat.basket: the frame is the stone + 0.3
     top = min(s.axis_z + start + HOOD, FRAME_TOP)
-    block = box(sorted((sign * inner, sign * (s.reach - J.CLEARANCE / 2))), (-half, half),
-                (s.axis_z - F.karat_value(ROOT_T, "flat", karat) / 2, top))
+    low = s.axis_z - F.karat_value(ROOT_T, "flat", karat) / 2
+    # close links: the hinge's clearance cuts into the end of the basket's lower ring and would leave a skin of it over
+    # the light hole, so the root reaches down behind it to the basket's bottom
+    if s.reach - link_joint(karat).dims["od"] / 2 - J.CLEARANCE < seat.LOW_SHARE * s.basket.stone.dims[0] / 2:
+        low = min(low, s.basket.bottom)
+    block = box(sorted((sign * inner, sign * (s.reach - J.CLEARANCE / 2))), (-half, half), (low, top))
     # out of the basket's light opening over the frame's height: a root standing in it reads as this stone's seat being
     # unlike its twins' (bench.gem_fit). It is joined to the frame all round and reaches in below it
     return block - seat.gem_solid(s.basket.stone, PAVILION_GAP) - seat.opening(s.basket.stone, karat)
@@ -154,6 +144,9 @@ def _hinged(metal: m3d.Manifold, s: Setting, side: str, distance: float, karat: 
         arm = _bar(s, sign, distance - _leaf_start(joint), BAR_W, karat)
     else:
         arm = _root(s, sign, karat)
+        if s.light:  # the middle only: at the sides the root and the ring stay, or one sees through from beside the line
+            end = _ring_end(s, sign)
+            metal, arm = metal - end, arm - end
     return joint.placed(_shift(sign * distance, s.axis_z)).fuse(metal + arm, side)
 
 
@@ -232,7 +225,7 @@ def _layout(settings: tuple, bar: float, run: float, room: tuple = (0.0, 0.0)) -
     return Layout(chain, tuple(centres), tuple(axes), run)
 
 
-def _links(layout: Layout, bar: float, karat: int, clasp=None, light: bool = False) -> tuple:
+def _links(layout: Layout, bar: float, karat: int, clasp=None) -> tuple:
     """([metal of each link in place], start fitting, finish fitting); equal inner links are built once. With a box
     clasp the end links are plain-tabbed, the clasp halves are fused on afterwards and there are no fittings."""
     last = len(layout.settings) - 1
@@ -244,7 +237,6 @@ def _links(layout: Layout, bar: float, karat: int, clasp=None, light: bool = Fal
         return halves[id(s)]
 
     whole: dict = {}
-    lightened: dict = {}
     out, fittings = [], []
     def tab(metal, s, sign, distance):
         if clasp:
@@ -266,10 +258,6 @@ def _links(layout: Layout, bar: float, karat: int, clasp=None, light: bool = Fal
         # the hinge halves too keep off the stone: close links bring their knuckles up beside the pavilion
         metal -= seat.gem_solid(s.basket.stone, PAVILION_GAP) - s.basket.metal
         metal = seats.as_one(metal).simplify(SLIVER)
-        if light and i not in (0, last):  # the end links carry the clasp or fittings: left solid
-            if id(s) not in lightened:
-                lightened[id(s)] = seats.as_one(_scooped(metal, s, karat)).simplify(SLIVER)
-            metal = lightened[id(s)]
         out.append(metal.translate([x, 0, 0]))
     return out, *fittings
 
@@ -291,11 +279,13 @@ def _build(design: Design, closed: float) -> Piece:
                for g in design.gems]
     axis_z = _axis_height(baskets, karat)
     settings = tuple(_setting(b, axis_z, karat) for b in baskets)
+    if design.light:
+        settings = tuple(replace(s, light=True) for s in settings)
     clasp = _clasp(design, baskets, axis_z)
     closing = _clasp_length(clasp) if clasp else ends.closing_length(karat)
     run = target - closing
     layout = _layout(settings, bar, run, _clasp_room(clasp, baskets, run) if clasp else (0.0, 0.0))
-    metals, *fittings = _links(layout, bar, karat, clasp, design.light)
+    metals, *fittings = _links(layout, bar, karat, clasp)
     if clasp:  # the box closes the finish end, the tongue starts the run: one closed length apart
         a, b = (clasp.anchors[side].point[0] for side in "ab")
         for i, side, mouth in ((-1, "a", layout.run - CLASP_EMBED - a), (0, "b", CLASP_EMBED - b)):
