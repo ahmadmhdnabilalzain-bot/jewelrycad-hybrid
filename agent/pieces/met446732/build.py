@@ -940,9 +940,10 @@ def build(photo: Path, light: bool = False) -> Piece:
     own_photo(photo, '2221x2141:0000033000fc098e17061c07180330'
                    '033803380318060e06071c017800c0000000000cc03e00725060f06038c01cc01cc00cc01c6038603830e01e0003000000')
     held = assembly(LIGHT if light else STANDARD)
-    metal = trimesh.util.concatenate([repair.from_manifold(m.simplify(CRUMB)) for _, m in held.parts])
+    held = replace(held, parts=[(name, m.simplify(CRUMB)) for name, m in held.parts])       # one mesh in the model and in its casting file
+    metal = trimesh.util.concatenate([repair.from_manifold(m) for _, m in held.parts])
     pins = tuple((name, repair.from_manifold(m)) for name, m in held.hardware)
-    castings = [*((name, m.simplify(CRUMB)) for name, m in held.parts), ('clasp pin', cast_pin()), (BALL, clasp_ball(tapped=False))]
+    castings = [*held.parts, ('clasp pin', cast_pin()), (BALL, clasp_ball(tapped=False))]
     order = checklist.Order('bracelet', '18k', 'yellow', bodies=2, design='met446732', bangle=True, length_mm=INSIDE_MM,
                             hollow='heads and hoop, thinnest at the bars of the net', wall_mm=THINNEST)
     return Piece(metal, [], order, view_1(), [], pins, held, remarks=REMARKS,
