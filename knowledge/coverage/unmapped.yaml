@@ -1,7 +1,7 @@
 # Decided rows no map names yet: the kinds without a map (and rows for every piece). A row leaves this list when a
 # map names it; tools/test_knowledge_maps.py holds every row to one of the two.
 unmapped:
-  casting: [pattern_to_metal_weight, shrinkage_by_route, casting_file_format, separate_part_gap, wax_printed_minimums, wax_injected_minimums, mould_undercuts, polishing_allowance, platinum_casting, tension_set_thickness]
+  casting: [pattern_to_metal_weight, shrinkage_by_route, casting_file_format, separate_part_gap, wax_printed_minimums, wax_injected_minimums, mould_undercuts, platinum_casting, tension_set_thickness]
   craft: [cufflink_size, brooch_pin_place, cut_down_setting]
   masters: [unseen_side_told, head_wall, thickness_of_a_style, motif_depth_and_wall]
   workshop: [stone_corners_and_brittle, lighter_version, engraving_and_text, stones_not_for_channel_or_flush, baguette_bar_and_invisible, brooch_pin_parts]

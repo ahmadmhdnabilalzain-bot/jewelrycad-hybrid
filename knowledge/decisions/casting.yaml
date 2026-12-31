@@ -371,3 +371,34 @@ decisions:
       it
     agrees: []
     supersedes: []
+
+  photo_scale_and_stone_shape:
+    question: 'The photo has no ruler: what gives the scale, and how is the stone shape and size read?'
+    when: sizing a ring or its stones from a picture
+    for:
+    - every
+    page: knowledge/expert/design_vocabulary/design_craft.yaml
+    answer: 'Scale, in order of trust: the ordered size; the finger hole (bore = 11.63 + 0.8128 x US size) measured against
+      the stones; a bought part (ear post 0.8 to 1 mm, chain); calibrated stone steps; a hand. Stone size = stone pixels
+      / bore pixels x bore mm, corrected for tilt. Shape from the outline: round; square cornered (princess); clipped corners
+      with step facets (emerald); pointed ends (marquise), one point (pear). With no anchor say it is assumed (US 7 ring,
+      6.5 centre) and ask; measure'
+    grade: C
+    basis: design_craft scale_from_one_photo and plain geometry (a calculation); the default sizes are our judgement
+    agrees: []
+    supersedes: []
+
+  file_checks_before_sending:
+    question: What must the file pass before it goes to print or casting?
+    when: before hand-over of any piece
+    for:
+    - every
+    page: agent/CHECKLIST.md
+    answer: One closed solid per casting (no open edge, sliver, hidden hollow); millimetres at true size; 3DM holds the
+      same metal and stones; no supplier finding or pearl in the gold; walls, wire and claws at or over their floors (shank 1.0, claw
+      0.5 to 0.53, openings 0.4); every hollow drains; every stone held, culet free, none touching; weight quoted is the
+      file's. Run sign_off and measure what it flags
+    grade: C
+    basis: the casting standard (agent/CHECKLIST.md), our own checks
+    agrees: []
+    supersedes: []
