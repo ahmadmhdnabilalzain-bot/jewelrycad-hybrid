@@ -357,6 +357,17 @@ def test_polish_access_is_said_as_not_measured_at_every_joint():
     assert len(said) == 2 and all('not measured' in s and 'casting_' not in s.split(':')[0] for s in said), lines
 
 
+def test_a_file_that_lays_the_parts_apart_is_judged_as_it_is_cast():
+    """A locket is worn shut, 0.1 mm between case and lid; its file lays the lid beside the case."""
+    worn = SimpleNamespace(parts=[('case', _box(3, 3, 2)), ('lid', _box(3, 3, 1, (0, 0, 1.6)))], links=[], hardware=[])
+    def file(at):
+        return _piece(_box(3, 3, 2) + _box(3, 3, 1, at), assembly=worn)
+    assert not _kinds(split.needed(file((4, 0, 0)))), 'laid 1 mm apart'
+    assert 'moves' in _kinds(split.needed(file((0, 0, 1.6)))), 'the file as worn'
+    assert 'moves' in _kinds(split.needed(file((3.1, 0, 0)))), 'laid apart, but 0.1 mm'
+    assert 'moves' in _kinds(split.needed(_piece(_box(3, 3, 3), assembly=worn))), 'one lump for two parts'
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

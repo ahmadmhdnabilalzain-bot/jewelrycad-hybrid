@@ -224,3 +224,36 @@ decisions:
     basis: "our judgement; V&A O75603 gold hinged bangle 58 across (Muscat, not Turkish); ask the caster"
     agrees: []
     supersedes: []
+
+  spread_ottoman_families:
+    question: Which Ottoman style motifs belong together, and how do I tell them apart?
+    when: 'reading Ottoman revival ornament: rosette, tulip, carnation, crescent, star, tughra'
+    for: [style.ottoman]
+    page: agent/skills/turkish_work.md
+    answer: 'Ottoman revival groups: a rosette or blossom centre with sprays, a crescent and drops; tulip, carnation and hyacinth belong to the floral family; star and crescent, tughra and coins to the emblem family. Do not mix Mughal paisley or Gulf coin fringes into it. Ask the customer and show a reference'
+    grade: C
+    basis: turkish_work.md section 5 and our judgement on the floral set; ask the customer
+    agrees: []
+    supersedes: []
+
+  turkish_bangle_weight:
+    question: What weight is a wedding bilezik or burma bangle bought as savings?
+    when: Turkish wedding gold by the gram
+    for: [style.ottoman]
+    page: agent/skills/turkish_work.md
+    answer: 'Bought by grams at 22 ayar; no sourced usual weight: ask the customer the grams first and size width and section to it'
+    grade: C
+    basis: our judgement, not a sourced weight; ask the customer
+    agrees: []
+    supersedes: []
+
+  repousse_surface_in_cad:
+    question: How is a repousse or hammered surface reproduced in CAD and casting?
+    when: chased, repousse, hammered ground on Ottoman, antique or modern pieces
+    for: [style.ottoman, relief.repousse_style, texture.hammered]
+    page: agent/skills/surface.md
+    answer: 'Model it as real relief: domes and hollows 0.3 to 0.8 high with soft edges for repousse, dimples 0.1 to 0.3 deep and 1 to 3 across for hammering, irregular; a cast copy is heavier than sheet work, so hollow the back; polish lightly or it flattens. Ask and measure a sample'
+    grade: C
+    basis: fin_surface_texture depth rule and our judgement; surface.md
+    agrees: []
+    supersedes: []

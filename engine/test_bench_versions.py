@@ -79,6 +79,19 @@ def test_the_builders_own_lighter_piece_is_signed_like_the_standard(tmp):
     assert none[0] is None and '0.0 %' in none[1]
 
 
+def test_a_small_saving_is_offered_and_said_and_a_bigger_piece_is_not(tmp):
+    """Founder row 122: a light version is offered also where it saves little, with the grams and the percent."""
+    heavy, light = band(10.5, 4.0), band(10.492, 4.0)                  # under 1 % of the gold
+    rep, reason = versions.lightweight(heavy, {'castable': True}, tmp, lighter=light)
+    assert rep, reason
+    how = rep['lightening']
+    assert 0 < how['saved_pct'] < 100 * versions.MIN_SAVING and 0 < how['saved_g'] < .1, how
+    assert f"{how['saved_g']:.2f} g" in how['says'] and '%' in how['says'] and 'very little' in how['says'], how
+    for worse in (heavy, band(10.55, 4.0)):                            # nothing comes out, or gold goes in
+        rep, reason = versions.lightweight(heavy, {'castable': True}, tmp, lighter=worse)
+        assert rep is None and 'saves' in reason, (rep, reason)
+
+
 def test_the_reading_brings_the_designers_notes_and_changes_nothing_else(tmp):
     """bench.standard only tells: with the reading's elements its lines are added to the notes, and that is all."""
     lattice = [{'name': 'openwork.lattice', 'technique': 'openwork.lattice'}]

@@ -115,9 +115,9 @@ def outside_share(light, standard) -> float:
 
 
 def lighter_than(light, standard) -> None:
-    saved = 1 - abs(light.volume) / abs(standard.volume)
-    if not saved >= versions.MIN_SAVING:
-        raise Refused(f'saves {100 * saved:.1f} % of the gold: it is not a lighter version')
+    saved = abs(standard.volume) - abs(light.volume)
+    if not saved >= versions.LEAST_SAVED_MM3:                  # little is still offered (founder, row 122)
+        raise Refused(f'saves {100 * saved / abs(standard.volume):.1f} % of the gold: it is not a lighter version')
     extent = float(np.abs(np.ptp(light.bounds, 0) - np.ptp(standard.bounds, 0)).max())
     if not (extent <= SAME_EXTENT_MM and outside_share(light, standard) <= OUTSIDE):
         raise Refused('is not the same piece with metal taken out')

@@ -78,3 +78,14 @@ decisions:
     basis: one designer training mesh (scroll band, radial thickness); no code holds it
     agrees: []
     supersedes: []
+
+  back_of_one_photo_animal:
+    question: 'From one photo only one side is seen: how is the back of an animal or figure ring decided and confirmed?'
+    when: sculpting the unseen side of a figure
+    for: [motif.animal, head.figurative, ring.figurative]
+    page: agent/skills/back.md
+    answer: 'Carry the front masses round as the animal would: same species, same scale of fur or scales, quieter detail; hollow where thick, smooth where it meets the finger; render the back and side and ask the customer to approve before casting; say it was assumed'
+    grade: C
+    basis: unseen_side_choice and unseen_side_told applied to figures; our judgement, ask the customer
+    agrees: []
+    supersedes: []

@@ -1,0 +1,13 @@
+# Cufflinks; rows are in knowledge/decisions/.
+kind: cufflinks
+for: [cufflinks]
+asked: 'cuff ?links?'
+places:
+- decision: size, back and what is refused
+  axes: [face size]
+  rows: [cufflink_first, cufflink_size, cufflink_back_choice, cufflink_refuse]
+  state: weak
+- decision: weight of each
+  axes: [face size]
+  rows: [cufflink_heavy]
+  state: weak
