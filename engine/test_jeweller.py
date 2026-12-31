@@ -567,8 +567,8 @@ def test_the_pictures_are_drawn_from_the_written_stl():
     real = look.beside_photo, look.matt, versions.standard
     drawn = []
 
-    def changed(piece, out, photo=None, elements=None):
-        rep = real[2](piece, out, photo, elements)
+    def changed(piece, out, photo=None, elements=None, *more):
+        rep = real[2](piece, out, photo, elements, *more)
         stl = trimesh.load(rep['files']['stl'], force='mesh')
         stl.apply_scale(1.01)    # 0.2 mm on the size, and every element still in the metal
         stl.export(rep['files']['stl'])
