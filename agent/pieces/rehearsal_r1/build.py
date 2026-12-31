@@ -1,7 +1,7 @@
 """rehearsal_r1: a swivel signet ring (engraved box bezel on two pivot pins, wire-wrapped arms, plain crescent foot).
 
-    build(photo)                the standard piece (solid gold)
-    build(photo, light=True)    bezel and shank hollow, closed to the eye: two ways out each, hidden between bezel and knobs
+    build(photo)                the standard piece (solid shank, a hidden core in the bezel)
+    build(photo, light=True)    thinner walls, the shank hollow too. Every way out lies on a pin's axis, closed by the bush that carries the pin
 
 Every number named *_PX was read on the order photo (1280 x 1150), or for the engraving on its two faces pulled flat;
 millimetres follow from one scale, set so that the largest circle through the finger hole (foot to bezel underside, bezel
@@ -15,10 +15,12 @@ from pathlib import Path
 
 import manifold3d as m3d
 import numpy as np
+import shapely
 import trimesh
 from scipy import ndimage
 from scipy.interpolate import PchipInterpolator
 from scipy.optimize import fsolve
+from skimage import measure
 
 import seats
 from bench import camera, rectify, relief
@@ -51,6 +53,7 @@ WIRE_WIDE_MM = 0.485                   # each turn a round wire of its own; the 
 WIRE_WORN = 0.2                       # the old wire is flattened here and there: a crown stands up to this share lower or higher
 DARK_UNDER_MM = 0.18                 # the soot of the years sits this far under the crowns and deeper
 VALLEY_BALL_MM = 0.115                 # radius of the ball that reaches every valley's floor: nothing finer than printers hold
+WRAP_MEETS = 0.5, 0.5                  # where round the arm the winding runs into its level last turn under the knob, in turns from the finger's side
 WRAP_DIPS_MM = 0.5                    # the lower turns dip towards the viewer: their sag grows towards the foot
 CREASE_MM, CREASE_AT_DEG = 0.35, 290  # the foot's lengthwise groove
 # knob ends from the wire up: (y, outer x, middle of the section x, half depth) px; the face towards the bezel cuts them
@@ -60,20 +63,17 @@ KNOB_PX = [(441, 374, 386, 10), (438, 365, 388, 26), (431, 359, 391, 37), (420, 
 KNOB_RIGHT_PX = [(452, 924, 909, 10), (449, 933, 907, 26), (442, 939, 903, 37), (431, 942, 898, 43), (420, 942, 893, 45), (410, 941, 886, 46),
                  (398, 940, 882, 46), (378, 938, 875, 46), (358, 933, 869, 43), (339, 924, 864, 37), (325, 911, 860, 29), (317, 896, 858, 18),
                  (314, 882, 858, 7)]
-NECK_PX = (((400, 412), (384, 465)), ((893, 425), (915, 490)))     # under the wire: what holds each knob to its arm
-NECK_MM = 3.0
-# (z, x, half width) mm down the foot of each knob's face; the left one from the photo's outline, the right one is black there
-HEEL_MM = (((13.10, 11.8, 2.05), (12.40, 12.10, 2.08), (11.80, 12.32, 1.98), (11.30, 12.50, 1.80), (10.80, 12.62, 1.60), (10.30, 12.72, 1.28), (10.02, 12.88, 0.92), (9.89, 13.22, 0.58), (9.85, 13.6, 0.40)),
-           ((13.10, 11.6, 2.05), (12.40, 11.86, 2.08), (11.80, 11.97, 1.98), (11.30, 12.02, 1.80), (10.80, 12.06, 1.60), (10.42, 12.11, 1.30), (10.20, 12.20, 0.96), (10.09, 12.42, 0.62), (10.05, 12.9, 0.40)))
-FACE_ROUND_MM = 0.35                  # the knob's flat face rolls over into its dome
+FOOT_Z_MM = 13.0                      # below this the knob draws in to the arm's end
+FACE_ROUND_MM = 0.28                  # the knob's flat face rolls over into its dome, and its foot into the arm
 KNOB_PLAY_MM = 0.40                   # beside the bezel, as wide as the photo's dark gap
 
-PIN_MM, PIN_BORE_MM, PIN_DEPTH_MM = 1.2, 1.3, 2.6
+PIN_MM, PIN_BORE_MM = 1.2, 1.3
 WASHER_MM = (2.4, 0.30)               # wide, thick: one on each pin takes up the gap but 0.10 mm, the play designers leave round a hinge pin
-DRAIN_MM = 2.06                       # every way out of a hollow
-SHELL_MM, THIN_WALL_MM = 1.45, 0.6    # light shank: the shell under the bar's plain skin; the thinnest wall anywhere, between a pin's bore and the way out
-BORE_WALL_MM = 0.67                    # stays whole round the pin's bore in the knob
-BOX_DRAIN_Z = 2.52                    # the box's two: one in each end, over its pin, where the knob's flat face covers it
+BOX_HOLE_MM, KNOB_HOLE_MM = 3.4, 3.0  # a hollow's ways out, on the pin's own axis: the knob covers a disc of 4.1 mm there however the bezel is turned
+BUSH_MM, KNOB_BUSH_MM = 2.5, 2.0      # length of the bush that closes each of them and carries the pin
+ARM_WAY_MM = 2.06                     # from the knob's hole down into the arm
+SHELL_MM = 1.45                       # light shank: under the bar's plain skin
+THIN_WALL_MM = 0.8, 0.65              # standard, light: the thinnest wall round a hollow, under a cut or a valley of the wire
 
 _E, _R = np.radians(LOOKS_DOWN_DEG), np.radians(ROLL_DEG)
 _RIGHT, _UP = np.array([1.0, 0, 0]), np.array([0, np.sin(_E), np.cos(_E)])
@@ -534,16 +534,16 @@ def _box(x0, x1, y_half, z0, z1) -> m3d.Manifold:
     return m3d.Manifold.cube((x1 - x0, 2 * y_half, z1 - z0)).translate((x0, -y_half, z0))
 
 
-def _rounded_box(r: float = 0.28, corner: float = 0.75) -> m3d.Manifold:
-    """The bezel about its pivot axis, lying flat: worn round at its eight corners, crisper along its edges."""
-    ball = m3d.Manifold.sphere(r, 40)
-    x, y, z = (BOX_X[1] - BOX_X[0]) / 2 - r, BOX_W / 2 - r, BOX_H / 2 - r
-    c, middle, balls = corner - r, (BOX_X[0] + BOX_X[1]) / 2, []
-    for a in np.linspace(0, np.pi / 2, 7):
-        dx, dc = c * (1 - np.cos(a)), c * (1 - np.sin(a))
-        for p in ((x - dx, y - dc, z), (x - dx, y, z - dc)):
-            balls += [ball.translate((middle + i * p[0], j * p[1], k * p[2])) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)]
-    return m3d.Manifold.batch_hull(balls)
+def _rounded_box(r: float = 0.68) -> m3d.Manifold:
+    """The bezel about its pivot axis, lying flat: worn round along its edges and at its eight corners."""
+    return _rounded(BOX_X, (-BOX_W / 2, BOX_W / 2), (-BOX_H / 2, BOX_H / 2), r)
+
+
+def _rounded(x: tuple, y: tuple, z: tuple, r: float) -> m3d.Manifold:
+    """A block with every edge and corner rolled over at r (the hollow too: investment breaks away at a sharp corner)."""
+    ball = m3d.Manifold.sphere(r, 80)
+    return m3d.Manifold.batch_hull([ball.translate((x[i] + (r, -r)[i], y[j] + (r, -r)[j], z[k] + (r, -r)[k]))
+                                    for i in (0, 1) for j in (0, 1) for k in (0, 1)])
 
 
 def bezel(light: bool) -> tuple[trimesh.Trimesh, dict]:
@@ -553,19 +553,12 @@ def bezel(light: bool) -> tuple[trimesh.Trimesh, dict]:
     solid, front = _engraved(solid.rotate((-90, 0, 0)), _front_face(), BOX_W / 2, 'antiqued')
     solid = solid.rotate((90, 0, 0))
     skins += [(name, m.rotate((90, 0, 0))) for name, m in front]
-    if light:
-        side, end, roof, floor = 1.2, 1.3, 1.75, 1.0     # 1 mm of gold stays behind the deepest cut (a disc, 0.75 mm)
-        front_wall = 1.65                                # and behind the crocodile's legs (0.65 mm)
-        low = -BOX_H / 2 + floor
-        hollow = m3d.Manifold.cube((BOX_X[1] - BOX_X[0] - 2 * end, BOX_W - side - front_wall, BOX_H / 2 - roof - low)) \
-            .translate((BOX_X[0] + end, -BOX_W / 2 + front_wall, low))
-        reach = PIN_DEPTH_MM + 0.9
-        for x0, x1 in ((BOX_X[0], BOX_X[0] + reach), (BOX_X[1] - reach, BOX_X[1])):
-            hollow -= _cylinder_x(x0, x1, 0, PIN_BORE_MM + 2.0) + _box(x0, x1, 0.9, -BOX_H / 2, 0)       # the pin's seat stands on the floor
-            hollow += _cylinder_x(x0 - 0.1, x1 + 0.1, BOX_DRAIN_Z, DRAIN_MM)
-        solid -= hollow
-    for x0 in (BOX_X[0] - 0.1, BOX_X[1] - PIN_DEPTH_MM):
-        solid -= _cylinder_x(x0, x0 + PIN_DEPTH_MM + 0.1, 0, PIN_BORE_MM)
+    # standard: 2.5 mm under every face; light: 1 mm of gold stays behind the deepest cut (a disc, 0.75 mm; the crocodile's legs, 0.65)
+    side, front_wall, roof, floor, end = (1.2, 1.65, 1.75, 1.0, 1.7) if light else (2.5, 2.5, 2.5, 2.5, 3.4)
+    low = -BOX_H / 2 + floor
+    solid -= _rounded((BOX_X[0] + end, BOX_X[1] - end), (-BOX_W / 2 + front_wall, BOX_W / 2 - side), (low, BOX_H / 2 - roof), 0.6)
+    for x0 in (BOX_X[0] - 0.1, BOX_X[1] - end - 0.1):
+        solid -= _cylinder_x(x0, x0 + end + 0.2, 0, BOX_HOLE_MM)
     return solid, skins
 
 
@@ -611,7 +604,9 @@ class _Shank:
         hand = np.random.default_rng(SEED)
         out, there = np.full((len(self.arc), len(a)), -np.inf), np.zeros((len(self.arc), len(a)))
         bare = np.full(out.shape, np.inf)
-        for up in (self.arc[self.left] - self.arc, self.arc - self.arc[self.right]):
+        for up, meets in ((self.arc[self.left] - self.arc, WRAP_MEETS[0]), (self.arc - self.arc[self.right], WRAP_MEETS[1])):
+            whole = up.max() / WIRE_PITCH_MM
+            up = up * (np.round(whole - meets) + meets) / whole
             uneven = ndimage.gaussian_filter1d(hand.standard_normal(len(up)), 0.9 / SHANK_STEP_MM)
             wave = sum(0.05 * np.sin(k * a + p) for k, p in ((1, hand.uniform(0, 6)), (2, hand.uniform(0, 6))))
             level = up[:, None] + 0.07 * (uneven / uneven.std())[:, None] + wave
@@ -668,12 +663,12 @@ class _Shank:
         rows = [self._skin(np.full((len(self.arc), len(a)), over - inset), a)[k] + np.array([on[0], 0, on[1]]) * (t + over) for t, inset in steps]
         return loft(np.stack(rows if side > 0 else rows[::-1]))
 
-    def beyond(self, side: int) -> m3d.Manifold:
+    def beyond(self, side: int, far: float = 6.0, near: float = -0.3) -> m3d.Manifold:
         """The room straight over the arm's end, 0.45 mm in from its skin."""
         a = np.linspace(0, 2 * np.pi, SHANK_AROUND, endpoint=False)
         k, on = (0, self.mid[0] - self.mid[20]) if side < 0 else (-1, self.mid[-1] - self.mid[-21])
         ring, on = self._skin(np.full((len(self.arc), len(a)), -0.45), a)[k], on / np.linalg.norm(on)
-        rows = [ring + np.array([on[0], 0, on[1]]) * t for t in (-0.3, 6.0)]
+        rows = [ring + np.array([on[0], 0, on[1]]) * t for t in (near, far)]
         return loft(np.stack(rows if side > 0 else rows[::-1]))
 
     def valleys(self) -> list[np.ndarray]:
@@ -693,32 +688,32 @@ class _Shank:
         return np.stack([self.mid[:, :1] + unit[:, :1] * c, s, self.mid[:, 1:] + unit[:, 1:] * c], -1)
 
 
-def _rounded_face(solid: m3d.Manifold, face: float, side: int) -> m3d.Manifold:
-    """`solid` cut flat at x = face towards the bezel, the edge of the cut rolled over."""
-    r, points = FACE_ROUND_MM, []
-    lying = solid.rotate((0, -90, 0))                             # its x upright: (-z, y, x)
-    for d in r * (1 - np.cos(np.linspace(0, np.pi / 2, 14))):
-        for q in lying.slice(face + side * d).offset(-(r - np.sqrt(r * r - (r - d) ** 2)), m3d.JoinType.Round).to_polygons():
-            points.append(np.column_stack([np.full(len(q), face + side * d), q[:, 1], -q[:, 0]]))
-    far = face + side * (r - 0.01)
-    return (solid ^ _box(*((-40, far) if side < 0 else (far, 40)), 20, -40, 40)) + m3d.Manifold.hull_points(np.concatenate(points))
+@lru_cache(maxsize=1)
+def _bar() -> _Shank:
+    return _Shank()
 
 
-def _heel(side: int) -> m3d.Manifold:
-    """The knob's foot on the bezel's side: its flat face runs on down to the wire and rounds off on the last turn."""
-    z, x, half = np.asarray(HEEL_MM[side > 0]).T
-    at = np.linspace(z[-1], z[0], 90)
-    x, half = (PchipInterpolator(z[::-1], w[::-1])(at) for w in (x, half))
-    a, inside = np.linspace(0, 2 * np.pi, 160, endpoint=False), 14.0 if side < 0 else 14.5
-    power = np.where(np.cos(a) * side > 0, 2 / 3.0, 1.0)                                       # nearly flat in front, its corners round; plain round behind, in the knob
-    c, s = (np.sign(f) * np.abs(f) ** power for f in (np.cos(a), np.sin(a)))
-    mid, deep = (x + inside) / 2, (inside - x) / 2
-    return loft(np.stack([side * (mid[:, None] - deep[:, None] * c * side), half[:, None] * s, np.repeat(at[:, None], len(a), 1)], -1))
+def _worn_smooth(solid: m3d.Manifold, soft: float, pitch: float = 0.04) -> m3d.Manifold:
+    """`solid` as wear leaves it: every edge and crease within `soft` mm rolled over, flat faces where they were."""
+    lo, hi = np.reshape(solid.bounding_box(), (2, 3)) + [[-4 * soft], [4 * soft]]
+    x, y, z = (np.arange(a, b, pitch) for a, b in zip(lo, hi))
+    full = np.zeros((len(x), len(y), len(z)), np.float32)
+    at = np.stack(np.meshgrid(x, y, indexing='ij'), -1).reshape(-1, 2)
+    for k, h in enumerate(z):
+        section = solid.slice(float(h))
+        if not section.is_empty():
+            whole = shapely.unary_union([shapely.Polygon(q) for q in section.to_polygons()])
+            shapely.prepare(whole)
+            full[:, :, k] = shapely.contains_xy(whole, at).reshape(len(x), len(y))
+    v, f, _, _ = measure.marching_cubes(ndimage.gaussian_filter(full, soft / pitch), 0.5, spacing=(pitch,) * 3)
+    out = m3d.Manifold(m3d.Mesh((v + [x[0], y[0], z[0]]).astype(np.float32), f[:, ::-1].astype(np.uint32)))
+    return (out if out.volume() > 0 else m3d.Manifold(m3d.Mesh((v + [x[0], y[0], z[0]]).astype(np.float32), f.astype(np.uint32)))).simplify(0.0006)
 
 
-def _knob(points_px, side: int, bar: _Shank) -> m3d.Manifold:
+@lru_cache(maxsize=4)
+def _knob(side: int) -> m3d.Manifold:
     """A knob end: the arm bent over towards the bezel, domed on top, faced flat beside it."""
-    q = np.asarray(points_px, float)
+    bar, q = _bar(), np.asarray(KNOB_PX if side < 0 else KNOB_RIGHT_PX, float)
     y, outer, middle, deep = q.T
     z, x0, xm = xz(np.stack([outer, y], 1))[:, 1], xz(np.stack([outer, y], 1))[:, 0], xz(np.stack([middle, y], 1))[:, 0]
     at = np.linspace(0, 1, 90)
@@ -727,28 +722,30 @@ def _knob(points_px, side: int, bar: _Shank) -> m3d.Manifold:
     a = np.linspace(0, 2 * np.pi, 160, endpoint=False)
     rings = np.stack([xm[:, None] + (x0 - xm)[:, None] * np.cos(a), deep[:, None] * np.sin(a), np.repeat(z[:, None], len(a), 1)], -1)
     face = BOX_X[0] - KNOB_PLAY_MM if side < 0 else BOX_X[1] + KNOB_PLAY_MM
-    ends = [m3d.Manifold.sphere(NECK_MM / 2, 64).translate((float(x), 0, float(h))) for x, h in xz(NECK_PX[side > 0])]
-    neck = m3d.Manifold.batch_hull(ends) ^ bar.beyond(side)       # any wider or lower it would come through the wire on the finger's side
-    return _rounded_face(loft(rings) + neck + _heel(side), face, side)
+    dome = loft(rings)
+    # its foot closes on the arm's end in one convex swell; any wider or lower it would come through the wire
+    foot = m3d.Manifold.batch_hull([dome.trim_by_plane((0, 0, -1), -FOOT_Z_MM), bar.beyond(side, 0.15, -0.9)])
+    return _worn_smooth((dome + foot) ^ _box(*((-40, face) if side < 0 else (face, 40)), 20, -40, 40), FACE_ROUND_MM)
+
 
 
 
 def _way_out(bar: _Shank, side: int, tube_end: int) -> m3d.Manifold:
-    """From the end of the hollow up the arm's middle and out through the foot of the knob's flat face, under the whole wall of the pin's bore."""
+    """The hole for the bush in the knob's face, on the pin's axis, and from it the way down into the hollow arm."""
     face = BOX_X[0] - KNOB_PLAY_MM if side < 0 else BOX_X[1] + KNOB_PLAY_MM
-    top = PIVOT_Z - PIN_BORE_MM / 2 - BORE_WALL_MM - DRAIN_MM / 2
-    x, z = bar.mid[tube_end]
-    stops = [(face - side * 1.3, top), (bar.mid[0 if side < 0 else -1][0] - side * 0.3, top - 0.1), (x, z)]
-    balls = [m3d.Manifold.sphere(DRAIN_MM / 2, 64).translate((float(a), 0, float(b))) for a, b in stops]
-    return m3d.Manifold.batch_hull(balls[:2]) + m3d.Manifold.batch_hull(balls[1:])
+    deep = face + side * (KNOB_BUSH_MM + 0.2)
+    top, (x, z) = bar.mid[0 if side < 0 else -1], bar.mid[tube_end]
+    stops = [(face + side * 1.35, PIVOT_Z - 0.65), (top[0] - side * 0.35, top[1] - 0.05), (x, z)]       # low enough to leave the pin its outer seat
+    balls = [m3d.Manifold.sphere(ARM_WAY_MM / 2, 64).translate((float(a), 0, float(b))) for a, b in stops]
+    return m3d.Manifold.batch_hull(balls[:2]) + m3d.Manifold.batch_hull(balls[1:]) + _cylinder_x(min(face - side, deep), max(face - side, deep), PIVOT_Z, KNOB_HOLE_MM)
 
 
 def shank(light: bool) -> tuple[m3d.Manifold, m3d.Manifold]:
     """The hoop, and the skin of its wire's valleys (for the patina)."""
-    bar = _Shank()
+    bar = _bar()
     metal = loft(bar.rings())
-    for side, points in ((-1, KNOB_PX), (1, KNOB_RIGHT_PX)):
-        metal += _knob(points, side, bar) + bar.cushion(side)
+    for side in (-1, 1):
+        metal += _knob(side) + bar.cushion(side)
     # the bezel turns: nothing of the shank stands inside its swing
     swing = float(np.hypot(BOX_W, BOX_H)) / 2 + 0.35
     metal -= _cylinder_x(BOX_X[0] - KNOB_PLAY_MM, BOX_X[1] + KNOB_PLAY_MM, PIVOT_Z, 2 * swing)
@@ -763,22 +760,37 @@ def shank(light: bool) -> tuple[m3d.Manifold, m3d.Manifold]:
         metal -= loft(bar.rings(SHELL_MM, wound=False)[ends:-ends])                # 0.8 mm or more stays under the wire's valleys
         metal -= _way_out(bar, -1, ends + 20) + _way_out(bar, 1, -ends - 20)
     wrapped = loft(bar.valleys()[0]) + loft(bar.valleys()[1])
-    knobs = _knob(KNOB_PX, -1, bar) + _knob(KNOB_RIGHT_PX, 1, bar)
+    knobs = _knob(-1) + _knob(1)
     return metal, wrapped + bar.cushion(-1, 0.02) + bar.cushion(1, 0.02) - knobs
 
 
 # ---------------------------------------------------------------- the piece
 
-def pins() -> tuple:
-    """Bought parts: two pins of hard gold wire, through each knob into the bezel, and the washer on each between knob and bezel."""
+def bushes() -> tuple:
+    """(name, how it is fixed) of the two in the bezel."""
+    return tuple((f'bezel bush {side}, 18k yellow tube {BOX_HOLE_MM:g} x {PIN_BORE_MM:g} x {BUSH_MM:g} mm', 'lasered') for side in ('left', 'right'))
+
+
+def pins(light: bool) -> tuple:
+    """Bought parts: two pins of hard gold wire, each through its knob into the bush that closes the bezel's hole; the washers
+    between knob and bezel; for the hollow shank a bush in each knob."""
     out = []
     left, right = (float(xz((p[5][1], p[5][0]))[0]) for p in (KNOB_PX, KNOB_RIGHT_PX))
-    for side, x0, x1, gap in (('left', left + 0.30, BOX_X[0] + PIN_DEPTH_MM - 0.1, BOX_X[0] - KNOB_PLAY_MM / 2),
-                              ('right', BOX_X[1] - PIN_DEPTH_MM + 0.1, right - 0.30, BOX_X[1] + KNOB_PLAY_MM / 2)):
-        out.append((f'pivot pin {side}, 18k yellow wire {PIN_MM:g} x {x1 - x0:.1f} mm', seats.manifold_to_trimesh(_cylinder_x(x0, x1, PIVOT_Z, PIN_MM))))
-        wide, thick = WASHER_MM
-        ring = _cylinder_x(gap - thick / 2, gap + thick / 2, PIVOT_Z, wide) - _cylinder_x(gap - thick, gap + thick, PIVOT_Z, PIN_BORE_MM)
-        out.append((f'washer {side}, 18k yellow sheet {wide:g} x {PIN_BORE_MM:g} x {thick:g} mm', seats.manifold_to_trimesh(ring)))
+    wide, thick = WASHER_MM
+
+    def tube(x0, x1, d):
+        return _cylinder_x(min(x0, x1), max(x0, x1), PIVOT_Z, d) - _cylinder_x(min(x0, x1) - 1, max(x0, x1) + 1, PIVOT_Z, PIN_BORE_MM)
+    for name, side, outer, end in (('left', -1, left + 0.30, BOX_X[0]), ('right', 1, right - 0.30, BOX_X[1])):
+        tip, face, gap = end - side * (BUSH_MM - 0.1), end + side * KNOB_PLAY_MM, end + side * KNOB_PLAY_MM / 2
+        pin = _cylinder_x(min(outer, tip), max(outer, tip), PIVOT_Z, PIN_MM)
+        bush = tube(end, end - side * BUSH_MM, BOX_HOLE_MM - 0.06)
+        said = [(f'pivot pin {name}, 18k yellow wire {PIN_MM:g} x {abs(outer - tip):.1f} mm', pin),
+                (bushes()[side > 0][0], bush),
+                (f'washer {name}, 18k yellow sheet {wide:g} x {PIN_BORE_MM:g} x {thick:g} mm', tube(gap - thick / 2, gap + thick / 2, wide))]
+        if light:
+            said.append((f'knob bush {name}, 18k yellow tube {KNOB_HOLE_MM:g} x {PIN_BORE_MM:g} x {KNOB_BUSH_MM:g} mm',
+                         tube(face, face + side * KNOB_BUSH_MM, KNOB_HOLE_MM - 0.06)))
+        out += [(what, seats.manifold_to_trimesh(m)) for what, m in said]
     return tuple(out)
 
 
@@ -791,12 +803,18 @@ def _about_pivot(deg: float) -> np.ndarray:
 
 
 def _bench(light: bool) -> tuple:
-    """What the bench is told: bought parts, joining, the way out and the feeders."""
+    """What the bench is told: bought parts, investment and bushes, joining, the feeders."""
     wide, thick = WASHER_MM
-    said = ('Two castings, shank and bezel. Bought parts, all hard 18k yellow, pins cut 0.5 mm long and filed back: ' + '; '.join(name for name, _ in pins()) + '.',
-            'Join: 1. washers on the bezel, bezel between the knobs, pins in from outside to 0.3 mm under the skin. 2. Fix each pin at its OUTER end '
-            'only: laser, filling the hole flush with 18k; no torch. If it must be soldered, stop-off on pin, washers and bezel: solder that runs '
-            'inward freezes the bezel. 3. File and polish the filled ends. 4. Turn the bezel a full round.',
+    said = ('Two castings, shank and bezel. Bought parts, all hard 18k yellow, pins cut 0.5 mm long and filed back: ' + '; '.join(name for name, _ in pins(light)) + '.',
+            f'The bezel is hollow, {"walls 1.0 to 1.75 mm" if light else "walls 2.5 mm, ends 3.4 mm"} before engraving. Its way out is one {BOX_HOLE_MM:g} mm hole in each end, on the '
+            f"pin's own axis, facing each other (the rule: two of 2 mm or more). Wash and blow the investment out straight through; go on only when light "
+            'passes and the weight is right.',
+            f'Closing: press a bush into each {BOX_HOLE_MM:g} mm hole, flush with the end, and laser it all round from outside. No plug is needed: the bush fills the '
+            'hole, carries the pin, and the knob covers it however the bezel is turned.',
+            'Join: 1. Bushes in, lasered, filed flush and cleaned; pass a 1.3 mm drill through them. '
+            '2. Washers on the bezel, bezel between the knobs, pins in from outside to 0.3 mm under the skin. 3. Fix each pin at its OUTER end only: laser, '
+            'filling the hole flush with 18k; no torch. If it must be soldered, stop-off on pin, washers and bezel: solder that runs inward freezes the bezel. '
+            '4. File and polish the filled ends. 5. Turn the bezel a full round.',
             f'End play: the gap beside the bezel is {KNOB_PLAY_MM:g} mm as in the original; the {thick:g} mm washer leaves {KNOB_PLAY_MM - thick:.2f} mm a side, '
             'the play our hinge pins have (2.0 in 2.21). After polishing choose washers of 0.25 to 0.35 mm that bring it back to that.',
             'For the wearer: the bezel turns freely, it does not click or lock. Take the ring off to turn it: its edges pass 15.0 mm above the foot. '
@@ -807,16 +825,14 @@ def _bench(light: bool) -> tuple:
             'long sides: they are plain here; ask the customer.')
     if light:
         return said + (
-            f'Both castings are hollow, each with two {DRAIN_MM:g} mm ways out that the assembled ring hides: bezel, one in each end over the pin hole; '
-            'shank, one in each knob face under it. Tilt the pattern to drain it; core and investment go out from one side to the other; pin the ring '
-            'only when a wire passes and the weight is right. The core of the bezel hangs on its two ways out alone: ask the caster first.',
-            'Feeders: bezel, two 3 mm gates on the plain underside where the pin seats stand on it (10 mm either side of the middle); shank, 3 mm on '
-            'each knob face above the pin hole and one on the foot.')
+            f'The shank is hollow under the wire and in the foot: one {KNOB_HOLE_MM:g} mm hole in each knob face, on the pin axis, closed by the knob bushes in the '
+            f'same way; the way from there into the arm is {ARM_WAY_MM:g} mm. Tilt the pattern to drain it. The cores hang on their two ways out alone: ask the caster first.',
+            'Feeders: bezel, two 3 mm gates on the plain underside, 10 mm either side of the middle; shank, 3 mm on each knob face above the hole and one on the foot.')
     return said + (
-        'FEEDING, SEVERE: the bezel is a solid 23 x 13 x 10 mm block of 48 g. It shrinks about 170 mm3 on freezing, and what is not fed opens under '
-        'the engraved faces. Two round 10 mm gates, 13 mm long or more, on the plain underside 6 mm either side of the middle, no choke, main sprue '
-        'thicker than both; engraved faces down or outward, never at a gate. Cut the first one open or X-ray it before any more are cast.',
-        'Shank feeder: one 8 mm gate on the foot, finger side.')
+        'WEIGHT: the hidden core takes about 12 g out of the bezel (48 g solid, 36 g now); ring about 80 g instead of 92. Nothing outside changes. A solid box is possible '
+        'on request, with feeders the caster works out.',
+        'Feeders: bezel, two 4 mm gates on the plain underside, 7 mm either side of the middle, never on an engraved face; shank, one 8 mm gate on the foot, finger side. '
+        'The core hangs on its two ways out alone: ask the caster first.')
 
 
 def build(photo: Path, light: bool = False) -> Piece:
@@ -829,8 +845,8 @@ def build(photo: Path, light: bool = False) -> Piece:
         raise ValueError('a knob has come away from its arm')
     castings = sorted([head, body], key=lambda m: tuple(m.bounds.mean(0).round(3)))
     poses = tuple(_about_pivot(TURN_DEG) if m is head else np.eye(4) for m in castings)
-    order = Order('ring', karat='18k', colour='yellow', inner_diameter_mm=BORE_MM, bodies=2, swivel=True, design='rehearsal_r1',
-                  wall_mm=THIN_WALL_MM if light else None, hollow='hollow shank and bezel, two ways out each' if light else None)
-    return Piece(metal=trimesh.util.concatenate(castings), stones=[], order=order, camera=_camera(), photo_stones=[], findings=pins(),
+    order = Order('ring', karat='18k', colour='yellow', inner_diameter_mm=BORE_MM, bodies=2, swivel=True, bushes=bushes(), design='rehearsal_r1',
+                  wall_mm=THIN_WALL_MM[light], hollow='hollow shank and bezel, two ways out each' if light else 'hollow bezel, two ways out')
+    return Piece(metal=trimesh.util.concatenate(castings), stones=[], order=order, camera=_camera(), photo_stones=[], findings=pins(light),
                  plated=tuple(plated), poses=poses, castings=(('shank', body), ('bezel', head)),
                  remarks=_bench(light))

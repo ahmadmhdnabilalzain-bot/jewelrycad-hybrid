@@ -45,3 +45,11 @@
   proof: the teeth are gone in the close-up and the grooves are 0.05 mm deeper than before the smoothing
   element: shank.tapered
   piece: rehearsal_r1
+
+- what: the drain holes of a turning bezel showed as soon as it was turned
+  seen: a judge turned the bezel by 90 degrees; every picture showed it at rest
+  cause: the holes sat beside the pin, where the knob covers them in one position only
+  cure: put a turning part's ways out on its own axis and close them with the bush that carries the pin; look at every quarter turn
+  proof: none of the hole seen past the knob up to 40 degrees off the axis at 0, 90, 180 and 270 degrees; before 45 % straight on
+  element: shank.tapered
+  piece: rehearsal_r1

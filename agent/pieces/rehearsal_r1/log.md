@@ -70,3 +70,21 @@ Same piece 3 of 3 for both weights. Luxury: standard 2 of 3, light 0 of 3 (box o
 - Signs: tie and ring share one rough floor, snout ends in a point, crocodile's body round with uneven tail, beetle's lines deeper.
 - Washers of 0.3 mm take the side play from 0.40 to 0.10 mm.
 - The heel's tip ended in a valley and left a crack of 0.05 mm: it now ends on a turn.
+
+## Fourth build, 31 December 2026: judge 4 on 5d1d948f
+
+Same piece yes in both weights, luxury not yet.
+
+- The tongue under each knob was our own heel, added to hide the shank's way out. Heel and hole are both gone: the ways out now lie on the pin's
+  axis, the one place a knob covers at every quarter turn, and the bush that closes each carries the pin.
+- Without the heel the old neck showed as ridges on the knob's flanks. Dome, foot and face are now one body, blurred by 0.28 mm: no crease.
+- The first turn under the right knob pinched on the finger side. Where the winding runs into its level last turn is now set (WRAP_MEETS), on the
+  side away from the viewer.
+- The way down into the light arm: started too high it cut the pin's outer seat, too low it left a 0.38 mm lip under the bush. Now between.
+- Standard: core in the bezel, 92.14 to 79.86 g; masses that want a feeder 7 to 3 (light 5 to 2).
+- First signing refused: pin and bush had been given as one bought part, and that part cannot be put in from outside. Right: they are two. The swivel
+  check then knew no bush; it does now (`Order.bushes`, the lead's word), each link held as a pin's seat is.
+- Tried without a bush: a 2.4 mm pin in a 2.5 mm bore. Its bore left blades of 0.11 to 0.16 mm on the round knob. Taken back.
+- Box edges 0.28 to 0.68 mm. Corners shaped apart from the edges kept a small flat; one ball for both has none. The border's groove loses under 0.1 mm at its outer lip.
+- Sheet: both walls declared, so no open line; `split.sheet` leaves out the stone steps when a piece has no stones.
+- The spec sheet's wall line read 0.61 mm at the light box's sharp solid lower edge; with the edge rolled over it reads 1.0 mm.
