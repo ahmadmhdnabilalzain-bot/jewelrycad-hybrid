@@ -492,7 +492,8 @@ def eye(e: Eye) -> m3.Manifold:
              wire(*e.ring(OUTER_RING, 0.16, round_line(OUTER_RING)), 0.54, True)]
     parts.append(e.band(4.60, 5.62, .22, -.40))          # solder between cup, rope and ring: no slit a printer would close
     parts += [wire(*line, LOOP_WIRE) for line in scallops(e)]
-    return union(parts) - e.place(m3.Manifold.cylinder(9, STONE / 2 + BEZEL_FIT, STONE / 2 + BEZEL_FIT, 200).translate((0, 0, SEAT)))
+    cup = seats.flat_seat_cutter('oval', STONE, STONE, 9)          # the engine's cut: it leaves a record that the sign-off reads
+    return union(parts) - e.place(cup.translate((0, 0, SEAT)))
 
 
 def scallops(e: Eye) -> list[tuple[np.ndarray, np.ndarray]]:
