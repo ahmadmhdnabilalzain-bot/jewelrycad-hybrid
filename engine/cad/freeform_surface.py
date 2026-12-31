@@ -55,7 +55,7 @@ def sealed(mesh: trimesh.Trimesh, part: str, step: str = "surface") -> tuple[tri
     man = _manifold_of(mesh)
     if man.status().name != "NoError" or man.is_empty():
         raise FreeformError(step, part, f"the surface is not a solid: {man.status().name}")
-    pinches, solid = 0, man
+    pinches, solid, bad = 0, man, None
     # Where two sheets only touch (a seat cutter grazing the surface) no small collapse parts them, and a large one
     # coarsens the whole body past the detail gate (rg168: 2 µm took 562k faces to 136k). The contact is filled with
     # a bead of PLUG_MM there instead, and everything else stays as fitted.
