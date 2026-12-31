@@ -2,46 +2,53 @@
  "castable": true,
  "failing": [],
  "notes": [
-  "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
+  "part shank: machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
+  "part bezel: machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
   "casting: thickness: no finger hole along a world axis: the shank was not graded",
-  "casting: flow: 7 masses need their own feeder (0 severe); hot-spot feeders 8 to 8 over 4 grid poses; the worst counts",
+  "casting: flow: 3 masses need their own feeder (0 severe)",
   "no stones seen in the photo",
-  "rubber mould: 8% of the skin is shaded from both halves pulled along y: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
+  "rubber mould: 18% of the skin is shaded from both halves pulled along y: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
   "holes through the outside: checked from 0.22 mm where the photo looks through them, nowhere else",
-  "no face was declared plain (Order.plain_arc_deg): ripple not measured"
+  "no face was declared plain (Order.plain_arc_deg): ripple not measured",
+  "pivot pin left, 18k yellow wire 1.2 x 6.7 mm: has a straight way in",
+  "pivot pin right, 18k yellow wire 1.2 x 6.3 mm: has a straight way in"
  ],
- "grams": 92.135,
+ "grams": 79.864,
  "findings": [
-  "pivot pin left, 18k yellow wire 1.2 x 6.8 mm",
+  "pivot pin left, 18k yellow wire 1.2 x 6.7 mm",
+  "bezel bush left, 18k yellow tube 3.4 x 1.3 x 2.5 mm",
   "washer left, 18k yellow sheet 2.4 x 1.3 x 0.3 mm",
-  "pivot pin right, 18k yellow wire 1.2 x 6.4 mm",
+  "pivot pin right, 18k yellow wire 1.2 x 6.3 mm",
+  "bezel bush right, 18k yellow tube 3.4 x 1.3 x 2.5 mm",
   "washer right, 18k yellow sheet 2.4 x 1.3 x 0.3 mm"
  ],
  "remarks": [
-  "Two castings, shank and bezel. Bought parts, all hard 18k yellow, pins cut 0.5 mm long and filed back: pivot pin left, 18k yellow wire 1.2 x 6.8 mm; washer left, 18k yellow sheet 2.4 x 1.3 x 0.3 mm; pivot pin right, 18k yellow wire 1.2 x 6.4 mm; washer right, 18k yellow sheet 2.4 x 1.3 x 0.3 mm.",
-  "Join: 1. washers on the bezel, bezel between the knobs, pins in from outside to 0.3 mm under the skin. 2. Fix each pin at its OUTER end only: laser, filling the hole flush with 18k; no torch. If it must be soldered, stop-off on pin, washers and bezel: solder that runs inward freezes the bezel. 3. File and polish the filled ends. 4. Turn the bezel a full round.",
+  "Two castings, shank and bezel. Bought parts, all hard 18k yellow, pins cut 0.5 mm long and filed back: pivot pin left, 18k yellow wire 1.2 x 6.7 mm; bezel bush left, 18k yellow tube 3.4 x 1.3 x 2.5 mm; washer left, 18k yellow sheet 2.4 x 1.3 x 0.3 mm; pivot pin right, 18k yellow wire 1.2 x 6.3 mm; bezel bush right, 18k yellow tube 3.4 x 1.3 x 2.5 mm; washer right, 18k yellow sheet 2.4 x 1.3 x 0.3 mm.",
+  "The bezel is hollow, walls 2.5 mm, ends 3.4 mm before engraving. Its way out is one 3.4 mm hole in each end, on the pin's own axis, facing each other (the rule: two of 2 mm or more). Wash and blow the investment out straight through; go on only when light passes and the weight is right.",
+  "Closing: press a bush into each 3.4 mm hole, flush with the end, and laser it all round from outside. No plug is needed: the bush fills the hole, carries the pin, and the knob covers it however the bezel is turned.",
+  "Join: 1. Bushes in, lasered, filed flush and cleaned; pass a 1.3 mm drill through them. 2. Washers on the bezel, bezel between the knobs, pins in from outside to 0.3 mm under the skin. 3. Fix each pin at its OUTER end only: laser, filling the hole flush with 18k; no torch. If it must be soldered, stop-off on pin, washers and bezel: solder that runs inward freezes the bezel. 4. File and polish the filled ends. 5. Turn the bezel a full round.",
   "End play: the gap beside the bezel is 0.4 mm as in the original; the 0.3 mm washer leaves 0.10 mm a side, the play our hinge pins have (2.0 in 2.21). After polishing choose washers of 0.25 to 0.35 mm that bring it back to that.",
   "For the wearer: the bezel turns freely, it does not click or lock. Take the ring off to turn it: its edges pass 15.0 mm above the foot. With the name on top the opening is 18.1 mm high, with the crocodile on top 16.5 mm, so it sits tighter.",
   "Thin on purpose: turns of the wire about 0.5 mm across at their crowns, on a solid core; a 0.4 mm bar between two cuts by the right end of the name. Polish both lightly.",
   "The cuts of both engraved faces and the valleys of the wire keep a brown patina; the rest is bright. The photo does not show the other two long sides: they are plain here; ask the customer.",
-  "FEEDING, SEVERE: the bezel is a solid 23 x 13 x 10 mm block of 48 g. It shrinks about 170 mm3 on freezing, and what is not fed opens under the engraved faces. Two round 10 mm gates, 13 mm long or more, on the plain underside 6 mm either side of the middle, no choke, main sprue thicker than both; engraved faces down or outward, never at a gate. Cut the first one open or X-ray it before any more are cast.",
-  "Shank feeder: one 8 mm gate on the foot, finger side.",
-  "nicks not judged by measuring on: left (76%), right (74%), front (58%), top (37%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting",
-  "cast as 2 files (shank, bezel), not as the piece lies",
-  "part shank: 1 x 43.97 g",
-  "part bezel: 1 x 48.17 g",
-  "finished whole 92.14 g: castings 92.14 g + solder about 0.00 g (our estimate: seam area x 0.1 mm), before polishing",
+  "WEIGHT: the hidden core takes about 12 g out of the bezel (48 g solid, 36 g now); ring about 80 g instead of 92. Nothing outside changes. A solid box is possible on request, with feeders the caster works out.",
+  "Feeders: bezel, two 4 mm gates on the plain underside, 7 mm either side of the middle, never on an engraved face; shank, one 8 mm gate on the foot, finger side. The core hangs on its two ways out alone: ask the caster first.",
+  "nicks not judged by measuring on: left (78%), right (76%), front (57%), top (27%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting",
+  "cast as 2 files (shank, bezel)",
+  "part shank: 1 x 43.84 g",
+  "part bezel: 1 x 36.03 g",
+  "finished whole 80.44 g: castings 79.86 g + bushes 0.58 g + solder about 0.00 g (our estimate: seam area x 0.1 mm), before polishing",
   "polish: access at the joints of shank, bezel: not measured",
   "join: 1. cast each part",
   "join: 2. clean the sprues and fit the parts dry",
   "join: 3. pre-polish every face the joint will hide",
-  "join: 4. set the stones marked to be set before a part goes over them",
-  "join: 5. join: fit the moving parts to one another with their pins; nothing is soldered that must move",
-  "join: 6. polish",
-  "join: 7. set the other stones",
-  "join: 8. finish: fit bought pins, springs and posts last"
+  "join: 4. join: hang the moving parts on their pins and rings; a moving joint is never soldered (a jump ring is soldered at its own opening only)",
+  "join: 5. polish",
+  "join: 6. finish: fit bought pins, springs and posts last",
+  "bush: bezel bush left, 18k yellow tube 3.4 x 1.3 x 2.5 mm: lasered to the bezel, seam all round its outer end; done and cleaned before the pin goes in, and before any stone is set that heat harms",
+  "bush: bezel bush right, 18k yellow tube 3.4 x 1.3 x 2.5 mm: lasered to the bezel, seam all round its outer end; done and cleaned before the pin goes in, and before any stone is set that heat harms"
  ],
- "faces": 1513368,
+ "faces": 1576286,
  "size_mm": [
   36.95,
   13.36,
@@ -61,49 +68,50 @@
   "3dm": "rehearsal_r1 JOINED - NOT FOR CASTING.3dm",
   "pdf": "rehearsal_r1_spec.pdf",
   "manifest": "rehearsal_r1_manifest.json",
-  "stl_shank": "rehearsal_r1 PART 1 OF 2 shank 18Y 37.4x37.0x9.3mm 43.97g.stl",
-  "stl_bezel": "rehearsal_r1 PART 2 OF 2 bezel 18Y 23.3x13.4x10.3mm 48.17g.stl"
+  "stl_shank": "rehearsal_r1 PART 1 OF 2 shank 18Y 37.3x37.0x9.3mm 43.83g.stl",
+  "stl_bezel": "rehearsal_r1 PART 2 OF 2 bezel 18Y 23.3x13.4x10.3mm 36.03g.stl",
+  "parts_picture": "rehearsal_r1 PARTS APART.png"
  },
  "machines": {
   "measures": {
    "wall": {
-    "mm": 1.804,
+    "mm": 1.946,
     "at": [
-     -2.61,
-     6.68,
-     18.89
+     1.34,
+     -6.06,
+     13.95
     ]
    },
    "wire": {
-    "mm": 1.093,
+    "mm": 1.697,
     "at": [
-     5.5,
-     -6.36,
-     19.32
+     14.79,
+     1.7,
+     14.44
     ]
    },
    "gap": {
-    "mm": 0.342,
+    "mm": 0.331,
     "at": [
-     6.87,
-     -5.95,
-     19.26
+     -10.23,
+     5.59,
+     19.25
     ]
    },
    "detail": {
-    "mm": 0.188,
+    "mm": 0.195,
     "at": [
-     -13.53,
-     0.17,
-     8.2
+     -13.63,
+     -0.39,
+     7.9
     ]
    },
    "spot": {
-    "mm": 1.057,
+    "mm": 1.12,
     "at": [
-     5.93,
-     -6.38,
-     19.32
+     6.24,
+     -6.67,
+     18.25
     ]
    },
    "size_mm": [
@@ -112,38 +120,27 @@
     37.67
    ],
    "cut": {
-    "mm": 0.206,
+    "mm": 0.211,
     "at": [
-     -14.28,
-     1.89,
-     11.15
+     16.53,
+     -0.45,
+     11.6
     ],
-    "open_deg": 113,
-    "surface_mm": 0.402,
-    "depth_mm": 0.136
+    "open_deg": 118,
+    "surface_mm": 0.404,
+    "depth_mm": 0.126
    },
    "unmeasured_cuts": [
     {
-     "mm": 0.138,
+     "mm": 0.101,
      "at": [
-      14.53,
-      2.12,
-      11.15
+      -13.11,
+      -0.54,
+      10.88
      ],
-     "open_deg": 135,
-     "surface_mm": 0.262,
-     "depth_mm": 0.056
-    },
-    {
-     "mm": 0.164,
-     "at": [
-      -17.21,
-      0.53,
-      11.95
-     ],
-     "open_deg": 127,
-     "surface_mm": 0.313,
-     "depth_mm": 0.081
+     "open_deg": 140,
+     "surface_mm": 0.195,
+     "depth_mm": 0.035
     },
     {
      "mm": 0.167,
@@ -155,6 +152,17 @@
      "open_deg": 149,
      "surface_mm": 0.304,
      "depth_mm": 0.044
+    },
+    {
+     "mm": 0.169,
+     "at": [
+      -15.03,
+      -2.18,
+      11.41
+     ],
+     "open_deg": 126,
+     "surface_mm": 0.32,
+     "depth_mm": 0.084
     }
    ]
   },
@@ -172,7 +180,8 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+     "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 140 degrees open) at [-13.11, -0.54, 10.88]"
     ]
    },
    "formlabs_form4": {
@@ -189,7 +198,7 @@
     "risks": [],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-     "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.14 mm wide at half its depth (0.26 mm at the surface, 135 degrees open) at [14.53, 2.12, 11.15]"
+     "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 140 degrees open) at [-13.11, -0.54, 10.88]"
     ]
    },
    "dws_029mkiii_hr": {
@@ -229,7 +238,8 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+     "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 140 degrees open) at [-13.11, -0.54, 10.88]"
     ]
    },
    "b9_core_xl": {
@@ -237,7 +247,8 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+     "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 140 degrees open) at [-13.11, -0.54, 10.88]"
     ]
    },
    "flashforge_wj530": {
@@ -374,119 +385,112 @@
   "shank": {
    "measures": {
     "wall": {
-     "mm": 2.493,
+     "mm": 2.556,
      "at": [
-      11.92,
-      -0.05,
-      18.25
+      11.94,
+      -0.14,
+      18.04
      ]
     },
     "wire": {
-     "mm": 1.759,
+     "mm": 1.752,
      "at": [
-      14.71,
-      -1.78,
-      14.44
+      -15.3,
+      -1.73,
+      14.45
      ]
     },
     "gap": null,
     "detail": {
-     "mm": 0.033,
+     "mm": 0.195,
      "at": [
-      12.37,
-      1.6,
-      11.44
+      12.77,
+      -0.77,
+      9.9
      ]
     },
     "spot": {
-     "mm": 1.581,
+     "mm": 1.561,
      "at": [
-      14.93,
-      1.59,
-      14.44
+      14.89,
+      1.61,
+      14.42
      ]
     },
     "size_mm": [
      36.94,
      9.26,
-     37.37
+     37.3
     ],
     "cut": {
-     "mm": 0.206,
+     "mm": 0.211,
      "at": [
-      -14.28,
-      1.89,
-      11.15
+      16.53,
+      -0.45,
+      11.6
      ],
-     "open_deg": 113,
-     "surface_mm": 0.402,
-     "depth_mm": 0.136
+     "open_deg": 118,
+     "surface_mm": 0.404,
+     "depth_mm": 0.126
     },
     "unmeasured_cuts": [
      {
-      "mm": 0.138,
+      "mm": 0.101,
       "at": [
-       14.53,
-       2.12,
-       11.15
+       -13.11,
+       -0.54,
+       10.88
       ],
-      "open_deg": 135,
-      "surface_mm": 0.262,
-      "depth_mm": 0.056
+      "open_deg": 140,
+      "surface_mm": 0.195,
+      "depth_mm": 0.035
      },
      {
-      "mm": 0.164,
+      "mm": 0.169,
       "at": [
-       -17.21,
-       0.53,
-       11.95
+       -15.03,
+       -2.18,
+       11.41
       ],
-      "open_deg": 127,
-      "surface_mm": 0.313,
-      "depth_mm": 0.081
+      "open_deg": 126,
+      "surface_mm": 0.32,
+      "depth_mm": 0.084
      }
     ]
    },
    "printers": {
     "asiga_max_x27": {
-     "answer": "no",
-     "why": [
-      "detail 0.03 mm at [12.37, 1.6, 11.44] is under 0.054 mm (2 x the 27 \u00b5m pixel)"
-     ],
+     "answer": "yes",
+     "why": [],
      "risks": [],
      "unknown": [
       "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "asiga_pro4k": {
-     "answer": "no",
-     "why": [
-      "detail 0.03 mm at [12.37, 1.6, 11.44] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
-     ],
+     "answer": "yes",
+     "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+      "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 140 degrees open) at [-13.11, -0.54, 10.88]"
      ]
     },
     "formlabs_form4": {
-     "answer": "no",
-     "why": [
-      "detail 0.03 mm at [12.37, 1.6, 11.44] is under 0.1 mm (2 x the 50 \u00b5m pixel)"
-     ],
+     "answer": "yes",
+     "why": [],
      "risks": [],
      "unknown": [
       "engraved lines with a round floor, open wider than 60 degrees, are not measured"
      ]
     },
     "formlabs_form3": {
-     "answer": "no",
-     "why": [
-      "detail 0.03 mm at [12.37, 1.6, 11.44] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
-     ],
+     "answer": "yes",
+     "why": [],
      "risks": [],
      "unknown": [
       "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-      "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.14 mm wide at half its depth (0.26 mm at the surface, 135 degrees open) at [14.53, 2.12, 11.15]"
+      "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 140 degrees open) at [-13.11, -0.54, 10.88]"
      ]
     },
     "dws_029mkiii_hr": {
@@ -520,23 +524,21 @@
      ]
     },
     "asiga_max2_62": {
-     "answer": "no",
-     "why": [
-      "detail 0.03 mm at [12.37, 1.6, 11.44] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
-     ],
+     "answer": "yes",
+     "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+      "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 140 degrees open) at [-13.11, -0.54, 10.88]"
      ]
     },
     "b9_core_xl": {
-     "answer": "no",
-     "why": [
-      "detail 0.03 mm at [12.37, 1.6, 11.44] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
-     ],
+     "answer": "yes",
+     "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+      "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 140 degrees open) at [-13.11, -0.54, 10.88]"
      ]
     },
     "flashforge_wj530": {
@@ -671,43 +673,43 @@
   "bezel": {
    "measures": {
     "wall": {
-     "mm": 1.988,
+     "mm": 1.929,
      "at": [
-      -6.36,
-      6.68,
-      18.82
+      7.1,
+      -0.3,
+      16.82
      ]
     },
     "wire": {
-     "mm": 1.103,
+     "mm": 1.934,
      "at": [
-      6.09,
-      -6.33,
-      19.32
+      1.47,
+      -4.18,
+      13.77
      ]
     },
     "gap": {
-     "mm": 0.336,
+     "mm": 0.357,
      "at": [
-      7.72,
-      -5.61,
-      19.27
-     ]
-    },
-    "detail": {
-     "mm": 0.276,
-     "at": [
-      9.04,
-      -5.93,
+      -8.44,
+      5.4,
       19.26
      ]
     },
-    "spot": {
-     "mm": 1.056,
+    "detail": {
+     "mm": 0.281,
      "at": [
-      5.97,
-      -6.34,
-      19.32
+      8.75,
+      -5.62,
+      19.25
+     ]
+    },
+    "spot": {
+     "mm": 1.222,
+     "at": [
+      -10.45,
+      1.56,
+      19.3
      ]
     },
     "size_mm": [
@@ -954,66 +956,75 @@
  },
  "setter": [],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "33d3c9bdeec6",
+ "rules": "789b9b87131e",
  "weight": {
-  "cast_g": 92.135,
+  "cast_g": 79.864,
   "stones_g": 0.0,
-  "total_g": 92.135,
-  "polished_g": 90.062,
+  "total_g": 79.864,
+  "polished_g": 78.067,
   "polished_g_range": [
-   89.371,
-   90.753
+   77.468,
+   78.666
   ],
   "melt_g": [
-   184.27,
-   202.697
+   159.728,
+   175.701
   ]
  },
- "shape": "73a6658864df25da",
+ "shape": "145145462d777e7a",
  "lightweight": {
   "castable": true,
   "failing": [],
   "notes": [
-   "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
+   "part shank: machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
+   "part bezel: machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
    "casting: thickness: no finger hole along a world axis: the shank was not graded",
-   "casting: flow: 5 masses need their own feeder (0 severe)",
+   "casting: flow: 1 masses need their own feeder (0 severe)",
    "no stones seen in the photo",
-   "rubber mould: 42% of the skin is shaded from both halves pulled along y: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
+   "rubber mould: 40% of the skin is shaded from both halves pulled along y: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
    "holes through the outside: checked from 0.22 mm where the photo looks through them, nowhere else",
-   "no face was declared plain (Order.plain_arc_deg): ripple not measured"
+   "no face was declared plain (Order.plain_arc_deg): ripple not measured",
+   "pivot pin left, 18k yellow wire 1.2 x 6.7 mm: has a straight way in",
+   "pivot pin right, 18k yellow wire 1.2 x 6.3 mm: has a straight way in"
   ],
-  "grams": 51.286,
+  "grams": 50.668,
   "findings": [
-   "pivot pin left, 18k yellow wire 1.2 x 6.8 mm",
+   "pivot pin left, 18k yellow wire 1.2 x 6.7 mm",
+   "bezel bush left, 18k yellow tube 3.4 x 1.3 x 2.5 mm",
    "washer left, 18k yellow sheet 2.4 x 1.3 x 0.3 mm",
-   "pivot pin right, 18k yellow wire 1.2 x 6.4 mm",
-   "washer right, 18k yellow sheet 2.4 x 1.3 x 0.3 mm"
+   "knob bush left, 18k yellow tube 3 x 1.3 x 2 mm",
+   "pivot pin right, 18k yellow wire 1.2 x 6.3 mm",
+   "bezel bush right, 18k yellow tube 3.4 x 1.3 x 2.5 mm",
+   "washer right, 18k yellow sheet 2.4 x 1.3 x 0.3 mm",
+   "knob bush right, 18k yellow tube 3 x 1.3 x 2 mm"
   ],
   "remarks": [
-   "Two castings, shank and bezel. Bought parts, all hard 18k yellow, pins cut 0.5 mm long and filed back: pivot pin left, 18k yellow wire 1.2 x 6.8 mm; washer left, 18k yellow sheet 2.4 x 1.3 x 0.3 mm; pivot pin right, 18k yellow wire 1.2 x 6.4 mm; washer right, 18k yellow sheet 2.4 x 1.3 x 0.3 mm.",
-   "Join: 1. washers on the bezel, bezel between the knobs, pins in from outside to 0.3 mm under the skin. 2. Fix each pin at its OUTER end only: laser, filling the hole flush with 18k; no torch. If it must be soldered, stop-off on pin, washers and bezel: solder that runs inward freezes the bezel. 3. File and polish the filled ends. 4. Turn the bezel a full round.",
+   "Two castings, shank and bezel. Bought parts, all hard 18k yellow, pins cut 0.5 mm long and filed back: pivot pin left, 18k yellow wire 1.2 x 6.7 mm; bezel bush left, 18k yellow tube 3.4 x 1.3 x 2.5 mm; washer left, 18k yellow sheet 2.4 x 1.3 x 0.3 mm; knob bush left, 18k yellow tube 3 x 1.3 x 2 mm; pivot pin right, 18k yellow wire 1.2 x 6.3 mm; bezel bush right, 18k yellow tube 3.4 x 1.3 x 2.5 mm; washer right, 18k yellow sheet 2.4 x 1.3 x 0.3 mm; knob bush right, 18k yellow tube 3 x 1.3 x 2 mm.",
+   "The bezel is hollow, walls 1.0 to 1.75 mm before engraving. Its way out is one 3.4 mm hole in each end, on the pin's own axis, facing each other (the rule: two of 2 mm or more). Wash and blow the investment out straight through; go on only when light passes and the weight is right.",
+   "Closing: press a bush into each 3.4 mm hole, flush with the end, and laser it all round from outside. No plug is needed: the bush fills the hole, carries the pin, and the knob covers it however the bezel is turned.",
+   "Join: 1. Bushes in, lasered, filed flush and cleaned; pass a 1.3 mm drill through them. 2. Washers on the bezel, bezel between the knobs, pins in from outside to 0.3 mm under the skin. 3. Fix each pin at its OUTER end only: laser, filling the hole flush with 18k; no torch. If it must be soldered, stop-off on pin, washers and bezel: solder that runs inward freezes the bezel. 4. File and polish the filled ends. 5. Turn the bezel a full round.",
    "End play: the gap beside the bezel is 0.4 mm as in the original; the 0.3 mm washer leaves 0.10 mm a side, the play our hinge pins have (2.0 in 2.21). After polishing choose washers of 0.25 to 0.35 mm that bring it back to that.",
    "For the wearer: the bezel turns freely, it does not click or lock. Take the ring off to turn it: its edges pass 15.0 mm above the foot. With the name on top the opening is 18.1 mm high, with the crocodile on top 16.5 mm, so it sits tighter.",
    "Thin on purpose: turns of the wire about 0.5 mm across at their crowns, on a solid core; a 0.4 mm bar between two cuts by the right end of the name. Polish both lightly.",
    "The cuts of both engraved faces and the valleys of the wire keep a brown patina; the rest is bright. The photo does not show the other two long sides: they are plain here; ask the customer.",
-   "Both castings are hollow, each with two 2.06 mm ways out that the assembled ring hides: bezel, one in each end over the pin hole; shank, one in each knob face under it. Tilt the pattern to drain it; core and investment go out from one side to the other; pin the ring only when a wire passes and the weight is right. The core of the bezel hangs on its two ways out alone: ask the caster first.",
-   "Feeders: bezel, two 3 mm gates on the plain underside where the pin seats stand on it (10 mm either side of the middle); shank, 3 mm on each knob face above the pin hole and one on the foot.",
-   "nicks not judged by measuring on: left (54%), right (53%), front (41%), top (24%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting",
-   "cast as 2 files (shank, bezel), not as the piece lies",
-   "part shank: 1 x 27.62 g",
-   "part bezel: 1 x 23.66 g",
-   "finished whole 51.29 g: castings 51.29 g + solder about 0.00 g (our estimate: seam area x 0.1 mm), before polishing",
+   "The shank is hollow under the wire and in the foot: one 3 mm hole in each knob face, on the pin axis, closed by the knob bushes in the same way; the way from there into the arm is 2.06 mm. Tilt the pattern to drain it. The cores hang on their two ways out alone: ask the caster first.",
+   "Feeders: bezel, two 3 mm gates on the plain underside, 10 mm either side of the middle; shank, 3 mm on each knob face above the hole and one on the foot.",
+   "nicks not judged by measuring on: left (56%), right (56%), front (46%), top (26%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting",
+   "cast as 2 files (shank, bezel)",
+   "part shank: 1 x 27.20 g",
+   "part bezel: 1 x 23.47 g",
+   "finished whole 51.24 g: castings 50.67 g + bushes 0.58 g + solder about 0.00 g (our estimate: seam area x 0.1 mm), before polishing",
    "polish: access at the joints of shank, bezel: not measured",
    "join: 1. cast each part",
    "join: 2. clean the sprues and fit the parts dry",
    "join: 3. pre-polish every face the joint will hide",
-   "join: 4. set the stones marked to be set before a part goes over them",
-   "join: 5. join: fit the moving parts to one another with their pins; nothing is soldered that must move",
-   "join: 6. polish",
-   "join: 7. set the other stones",
-   "join: 8. finish: fit bought pins, springs and posts last"
+   "join: 4. join: hang the moving parts on their pins and rings; a moving joint is never soldered (a jump ring is soldered at its own opening only)",
+   "join: 5. polish",
+   "join: 6. finish: fit bought pins, springs and posts last",
+   "bush: bezel bush left, 18k yellow tube 3.4 x 1.3 x 2.5 mm: lasered to the bezel, seam all round its outer end; done and cleaned before the pin goes in, and before any stone is set that heat harms",
+   "bush: bezel bush right, 18k yellow tube 3.4 x 1.3 x 2.5 mm: lasered to the bezel, seam all round its outer end; done and cleaned before the pin goes in, and before any stone is set that heat harms"
   ],
-  "faces": 2390248,
+  "faces": 2453016,
   "size_mm": [
    36.95,
    13.36,
@@ -1033,49 +1044,50 @@
    "3dm": "rehearsal_r1 JOINED - NOT FOR CASTING.3dm",
    "pdf": "rehearsal_r1_spec.pdf",
    "manifest": "rehearsal_r1_manifest.json",
-   "stl_shank": "rehearsal_r1 PART 1 OF 2 shank 18Y 37.4x37.0x9.3mm 27.62g.stl",
-   "stl_bezel": "rehearsal_r1 PART 2 OF 2 bezel 18Y 23.3x13.4x10.3mm 23.66g.stl"
+   "stl_shank": "rehearsal_r1 PART 1 OF 2 shank 18Y 37.3x37.0x9.3mm 27.19g.stl",
+   "stl_bezel": "rehearsal_r1 PART 2 OF 2 bezel 18Y 23.3x13.4x10.3mm 23.47g.stl",
+   "parts_picture": "rehearsal_r1 PARTS APART.png"
   },
   "machines": {
    "measures": {
     "wall": {
-     "mm": 0.903,
+     "mm": 0.833,
      "at": [
-      12.49,
-      -1.26,
-      10.58
+      13.35,
+      -0.16,
+      10.49
      ]
     },
     "wire": {
-     "mm": 0.871,
+     "mm": 0.868,
      "at": [
-      12.51,
-      1.48,
-      10.92
+      -13.14,
+      0.32,
+      10.76
      ]
     },
     "gap": {
-     "mm": 0.349,
+     "mm": 0.337,
      "at": [
-      6.59,
-      -5.62,
-      19.25
+      -10.17,
+      5.6,
+      19.27
      ]
     },
     "detail": {
-     "mm": 0.19,
+     "mm": 0.199,
      "at": [
-      -13.6,
-      -0.23,
-      8.19
+      13.62,
+      1.73,
+      10.66
      ]
     },
     "spot": {
-     "mm": 0.769,
+     "mm": 0.796,
      "at": [
-      12.14,
-      -0.29,
-      10.82
+      13.32,
+      0.08,
+      10.51
      ]
     },
     "size_mm": [
@@ -1084,38 +1096,27 @@
      37.67
     ],
     "cut": {
-     "mm": 0.206,
+     "mm": 0.211,
      "at": [
-      -14.28,
-      1.89,
-      11.15
+      16.53,
+      -0.45,
+      11.6
      ],
-     "open_deg": 113,
-     "surface_mm": 0.402,
-     "depth_mm": 0.136
+     "open_deg": 118,
+     "surface_mm": 0.404,
+     "depth_mm": 0.126
     },
     "unmeasured_cuts": [
      {
-      "mm": 0.138,
+      "mm": 0.101,
       "at": [
-       14.53,
-       2.12,
-       11.15
+       -13.11,
+       -0.54,
+       10.88
       ],
-      "open_deg": 135,
-      "surface_mm": 0.262,
-      "depth_mm": 0.056
-     },
-     {
-      "mm": 0.164,
-      "at": [
-       -17.21,
-       0.53,
-       11.95
-      ],
-      "open_deg": 127,
-      "surface_mm": 0.313,
-      "depth_mm": 0.081
+      "open_deg": 140,
+      "surface_mm": 0.195,
+      "depth_mm": 0.035
      },
      {
       "mm": 0.167,
@@ -1127,6 +1128,17 @@
       "open_deg": 149,
       "surface_mm": 0.304,
       "depth_mm": 0.044
+     },
+     {
+      "mm": 0.169,
+      "at": [
+       -15.03,
+       -2.18,
+       11.41
+      ],
+      "open_deg": 126,
+      "surface_mm": 0.32,
+      "depth_mm": 0.084
      }
     ]
    },
@@ -1144,7 +1156,8 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+      "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 140 degrees open) at [-13.11, -0.54, 10.88]"
      ]
     },
     "formlabs_form4": {
@@ -1161,7 +1174,7 @@
      "risks": [],
      "unknown": [
       "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-      "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.14 mm wide at half its depth (0.26 mm at the surface, 135 degrees open) at [14.53, 2.12, 11.15]"
+      "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 140 degrees open) at [-13.11, -0.54, 10.88]"
      ]
     },
     "dws_029mkiii_hr": {
@@ -1201,7 +1214,8 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+      "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 140 degrees open) at [-13.11, -0.54, 10.88]"
      ]
     },
     "b9_core_xl": {
@@ -1209,7 +1223,8 @@
      "why": [],
      "risks": [],
      "unknown": [
-      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+      "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 140 degrees open) at [-13.11, -0.54, 10.88]"
      ]
     },
     "flashforge_wj530": {
@@ -1346,76 +1361,76 @@
    "shank": {
     "measures": {
      "wall": {
-      "mm": 0.871,
+      "mm": 0.82,
       "at": [
-       12.54,
-       1.43,
-       10.78
+       13.36,
+       0.11,
+       10.47
       ]
      },
      "wire": {
-      "mm": 0.88,
+      "mm": 0.995,
       "at": [
-       12.38,
-       -0.58,
-       11.02
+       -12.69,
+       -0.13,
+       11.35
       ]
      },
      "gap": null,
      "detail": {
-      "mm": 0.203,
+      "mm": 0.192,
       "at": [
-       13.98,
-       1.88,
+       12.68,
+       -0.54,
        10.48
       ]
      },
      "spot": {
-      "mm": 0.719,
+      "mm": 0.785,
       "at": [
-       12.19,
-       -0.14,
-       10.78
+       13.33,
+       -0.01,
+       10.46
       ]
      },
      "size_mm": [
       36.95,
       9.26,
-      37.37
+      37.3
      ],
      "cut": {
-      "mm": 0.206,
+      "mm": 0.211,
       "at": [
-       -14.28,
-       1.89,
-       11.15
+       16.53,
+       -0.45,
+       11.6
       ],
-      "open_deg": 113,
-      "surface_mm": 0.402,
-      "depth_mm": 0.136
+      "open_deg": 118,
+      "surface_mm": 0.404,
+      "depth_mm": 0.126
      },
      "unmeasured_cuts": [
       {
-       "mm": 0.138,
+       "mm": 0.101,
        "at": [
-        14.53,
-        2.12,
-        11.15
+        -13.11,
+        -0.54,
+        10.88
        ],
-       "open_deg": 135,
-       "surface_mm": 0.262,
-       "depth_mm": 0.056
+       "open_deg": 140,
+       "surface_mm": 0.195,
+       "depth_mm": 0.035
       },
       {
-       "mm": 0.164,
+       "mm": 0.169,
        "at": [
-        -17.21,
-        0.53,
-        11.95
+        -15.03,
+        -2.18,
+        11.41
        ],
-       "open_deg": 127,
-       "surface_mm": 0.313,
-       "depth_mm": 0.081
+       "open_deg": 126,
+       "surface_mm": 0.32,
+       "depth_mm": 0.084
       }
      ]
     },
@@ -1433,7 +1448,8 @@
       "why": [],
       "risks": [],
       "unknown": [
-       "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+       "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+       "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 140 degrees open) at [-13.11, -0.54, 10.88]"
       ]
      },
      "formlabs_form4": {
@@ -1450,7 +1466,7 @@
       "risks": [],
       "unknown": [
        "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-       "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.14 mm wide at half its depth (0.26 mm at the surface, 135 degrees open) at [14.53, 2.12, 11.15]"
+       "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 140 degrees open) at [-13.11, -0.54, 10.88]"
       ]
      },
      "dws_029mkiii_hr": {
@@ -1488,7 +1504,8 @@
       "why": [],
       "risks": [],
       "unknown": [
-       "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+       "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+       "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 140 degrees open) at [-13.11, -0.54, 10.88]"
       ]
      },
      "b9_core_xl": {
@@ -1496,7 +1513,8 @@
       "why": [],
       "risks": [],
       "unknown": [
-       "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+       "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+       "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.10 mm wide at half its depth (0.20 mm at the surface, 140 degrees open) at [-13.11, -0.54, 10.88]"
       ]
      },
      "flashforge_wj530": {
@@ -1631,43 +1649,43 @@
    "bezel": {
     "measures": {
      "wall": {
-      "mm": 0.953,
+      "mm": 1.011,
       "at": [
-       -8.25,
-       -0.04,
-       14.14
+       0.62,
+       -1.99,
+       9.07
       ]
      },
      "wire": {
       "mm": 1.013,
       "at": [
-       -7.54,
-       0.18,
+       -6.37,
+       -3.73,
        10.07
       ]
      },
      "gap": {
-      "mm": 0.352,
+      "mm": 0.348,
       "at": [
-       -7.2,
-       -6.2,
-       19.27
+       -9.55,
+       5.65,
+       19.26
       ]
      },
      "detail": {
-      "mm": 0.275,
+      "mm": 0.27,
       "at": [
-       9.03,
-       -5.92,
-       19.27
+       9.25,
+       -5.64,
+       19.25
       ]
      },
      "spot": {
-      "mm": 0.918,
+      "mm": 1.009,
       "at": [
-       -8.25,
-       0.01,
-       14.16
+       4.44,
+       -0.21,
+       10.07
       ]
      },
      "size_mm": [
@@ -1914,26 +1932,26 @@
   },
   "setter": [],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "33d3c9bdeec6",
+  "rules": "789b9b87131e",
   "weight": {
-   "cast_g": 51.286,
+   "cast_g": 50.668,
    "stones_g": 0.0,
-   "total_g": 51.286,
-   "polished_g": 50.132,
+   "total_g": 50.668,
+   "polished_g": 49.528,
    "polished_g_range": [
-    49.747,
-    50.517
+    49.148,
+    49.908
    ],
    "melt_g": [
-    102.572,
-    112.829
+    101.336,
+    111.47
    ]
   },
   "lightening": {
    "strategy": "built lighter",
-   "saved_pct": 44.3,
-   "saved_g": 40.85,
-   "says": "the light version saves 40.85 g of gold (44.3 %)"
+   "saved_pct": 36.6,
+   "saved_g": 29.2,
+   "says": "the light version saves 29.20 g of gold (36.6 %)"
   }
  },
  "judged_before": {
@@ -1973,10 +1991,10 @@
   "build": "387dac311c9f"
  },
  "stamp": {
-  "round": 5,
+  "round": 6,
   "first_signed": "2026-12-31T04:15:12+00:00",
-  "signed": "2026-12-31T18:36:34+00:00",
-  "minutes": 861.4,
-  "sign_minutes": 25.9
+  "signed": "2026-12-31T22:48:25+00:00",
+  "minutes": 1113.2,
+  "sign_minutes": 23.8
  }
 }

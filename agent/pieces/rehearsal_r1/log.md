@@ -81,7 +81,7 @@ Same piece yes in both weights, luxury not yet.
 - The first turn under the right knob pinched on the finger side. Where the winding runs into its level last turn is now set (WRAP_MEETS), on the
   side away from the viewer.
 - The way down into the light arm: started too high it cut the pin's outer seat, too low it left a 0.38 mm lip under the bush. Now between.
-- Standard: core in the bezel, 92.14 to 79.86 g; masses that want a feeder 7 to 3 (light 5 to 2).
+- Standard: core in the bezel, 92.14 to 79.86 g; masses that want a feeder 7 to 3 (light 5 to 1).
 - First signing refused: pin and bush had been given as one bought part, and that part cannot be put in from outside. Right: they are two. The swivel
   check then knew no bush; it does now (`Order.bushes`, the lead's word), each link held as a pin's seat is.
 - Tried without a bush: a 2.4 mm pin in a 2.5 mm bore. Its bore left blades of 0.11 to 0.16 mm on the round knob. Taken back.

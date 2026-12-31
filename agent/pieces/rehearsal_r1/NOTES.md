@@ -96,7 +96,7 @@ piece yes, luxury not yet (tongue under each knob, holes in sight, box edges too
 ## What the sign-off says
 
 - 10 of 10 printers and 10 of 10 casting machines accept each weight.
-- Flow: standard 3 masses want their own feeder, light 2, none severe. Gates on the sheet.
+- Flow: standard 3 masses want their own feeder, light 1, none severe. Gates on the sheet.
 - Walls round the hollows: declared 0.8 mm (standard) and 0.65 mm (light), both held.
 - One place under 0.5 mm in both: 0.4 mm of gold between cartouche and border on the right, as in the photo. Named on the sheet.
 - Rubber mould: 8 % of the skin is shaded from both halves; print it, or the mould maker cuts round it.
