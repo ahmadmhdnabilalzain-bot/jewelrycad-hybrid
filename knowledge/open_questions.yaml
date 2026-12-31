@@ -4293,3 +4293,13 @@ questions:
   times: 1
   improvised: glbr0031, 124 claws
   status: open
+- row: hoop_click_fitting
+  question: Which bought gold click catch goes into a huggie or small hoop, and what are its length, height, width and post size?
+  proposal: a catch 1.4 x 1.4 x 2.0 mm for a 0.8 mm post in a seat open toward the ear (engine/cad/earring_hoop.py FIT_SIZE),
+    declared, not measured. Rio Grande's joint, catch and post set 695699GP is silver and publishes no joint or catch size.
+  matters: does not fit
+  kind: earring
+  to_close: a findings maker's drawing of a gold hoop catch, or one bought and measured
+  times: 0
+  improvised: ''
+  status: open
