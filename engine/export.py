@@ -539,9 +539,11 @@ def stone_table(stones):
     """Stones grouped by (shape, size, setting): rows of dicts with count and carat estimates."""
     rows = {}
     for s in stones:
-        cut = ' '.join(filter(None, [s.shape, s.extra.get('outline'), s.extra.get('table') and 'flat top']))
+        cut = s.shape
+        if s.shape == 'cabochon' and (s.extra.get('table') or 'outline' in s.extra):       # said as the stone is bought
+            cut = f"{'flat' if s.extra.get('table') else 'cabochon'} {s.extra.get('outline', 'oval')}"
         k = (cut, s.size_label, s.setting, s.material, bool(s.extra.get('cast_in_place')))
-        r = rows.setdefault(k, {'shape': cut, 'size_mm': s.size_label, 'setting': s.setting,
+        r = rows.setdefault(k, {'shape': s.shape, 'cut': cut, 'size_mm': s.size_label, 'setting': s.setting,
                                 'material': s.material, 'count': 0, 'ct_each': round(carat(s), 3),
                                 'set_in_wax': 'yes' if s.extra.get('cast_in_place') else 'no'})
         r['count'] += 1
@@ -1021,7 +1023,7 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None,
     rows = stone_table(stones)
     stones_t = [['Shape', 'Size mm', 'Count', 'Setting', 'Material', 'Set in wax', 'Est. ct each',
                  'Est. ct total']] + [
-        [r['shape'], r['size_mm'], r['count'], r['setting'], r['material'], r['set_in_wax'], f"{r['ct_each']:.3f}",
+        [r['cut'], r['size_mm'], r['count'], r['setting'], r['material'], r['set_in_wax'], f"{r['ct_each']:.3f}",
          f"{r['ct_total']:.3f}"] for r in rows] + (
         [['Total', '', sum(r['count'] for r in rows), '', '', '', '', f"{sum(r['ct_total'] for r in rows):.3f}"]]
         if rows else [['(no stones)', '', '', '', '', '', '', '']])
@@ -1038,7 +1040,7 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None,
              Paragraph('<b>Estimated metal weight per karat</b> (ordered metal in bold, g to 0.01)', st['Normal']),
              Spacer(1, 1.5 * MM), table(weights, [24] + [26] * len(ws)),
              Spacer(1, 4 * MM), Paragraph('<b>Stones to buy and set</b>', st['Normal']), Spacer(1, 1.5 * MM),
-             table(stones_t, [20, 18, 14, 36, 20, 18, 27, 27]), Spacer(1, 4 * MM),
+             table(stones_t, [25, 20, 14, 23, 30, 18, 25, 25]), Spacer(1, 4 * MM),
              Table([imgs, caps], colWidths=[(w_img + 2) * MM] * len(imgs), hAlign='LEFT') if imgs else Spacer(1, 1)]
     if crops:
         w_crop = 57

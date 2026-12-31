@@ -26,6 +26,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
+import export
 from cad import quality
 
 TOOLS = {'pusher': (0.5, 2.4), 'graver': (0.3, 2.0)}       # (tip across, across LONG_MM further up)
@@ -55,6 +56,23 @@ ON_MM = 0.07                # a metal point this close to a claw's or bead's own
 SAME_MM = 0.2               # two stones' beads this close are one shared bead
 
 
+def _own_edge(stone, n: int = 720) -> np.ndarray:
+    """The radius of a flat-backed stone's own outline at n even turns from its length axis; empty for an ellipse."""
+    if 'outline' not in getattr(stone, 'extra', {}):
+        return np.empty(0)
+    p = export.girdle_outline(stone, 240)
+    q = np.roll(p, -1, 0)
+    out = np.zeros(n)
+    for k, t in enumerate(np.arange(n) * 2 * np.pi / n):
+        d, e = np.array([np.cos(t), np.sin(t)]), q - p
+        across = d[0] * e[:, 1] - d[1] * e[:, 0]
+        across = np.where(np.abs(across) < 1e-12, np.nan, across)
+        far = (p[:, 0] * e[:, 1] - p[:, 1] * e[:, 0]) / across
+        along = (p[:, 0] * d[1] - p[:, 1] * d[0]) / across
+        out[k] = np.nanmax(np.where((along > -1e-9) & (along < 1 + 1e-9), far, np.nan))
+    return out
+
+
 def _directions(axis) -> np.ndarray:
     """Unit vectors within LEAN_DEG of `axis`, the straightest first."""
     a = np.asarray(axis, float) / np.linalg.norm(axis)
@@ -68,8 +86,9 @@ def _directions(axis) -> np.ndarray:
 
 
 @nb.njit(cache=False)
-def _disc_room(rel, dirs, a, x, y, h0, half_l, half_w, cap):
-    """The most room, over `dirs`, that the girdle's ellipse has on every side as it moves out from height h0."""
+def _disc_room(rel, dirs, a, x, y, h0, half_l, half_w, own, cap):
+    """The most room, over `dirs`, that the girdle has on every side as it moves out from height h0. own: the outline's
+    radius at even turns from x, for a stone that is no ellipse; empty for one that is."""
     best = -cap
     for k in range(len(dirs)):
         d = dirs[k]
@@ -83,7 +102,14 @@ def _disc_room(rel, dirs, a, x, y, h0, half_l, half_w, cap):
             s = (h - h0) / da
             ux = rel[i, 0] * x[0] + rel[i, 1] * x[1] + rel[i, 2] * x[2] - s * dx
             uy = rel[i, 0] * y[0] + rel[i, 1] * y[1] + rel[i, 2] * y[2] - s * dy
-            room = (np.sqrt((ux / half_l) ** 2 + (uy / half_w) ** 2) - 1.0) * min(half_l, half_w)
+            if len(own):
+                turn = np.arctan2(uy, ux) / (2 * np.pi) % 1.0 * len(own)
+                at = int(turn) % len(own)
+                edge = own[at] + (turn - int(turn)) * (own[(at + 1) % len(own)] - own[at])
+                share = np.sqrt(ux * ux + uy * uy) / edge
+            else:
+                share = np.sqrt((ux / half_l) ** 2 + (uy / half_w) ** 2)
+            room = (share - 1.0) * min(half_l, half_w)
             if room < low:
                 low = room
                 if low <= best:
@@ -219,7 +245,7 @@ def room(metal: trimesh.Trimesh, stones, as_set: trimesh.Trimesh | None = None) 
         h0 = 0.5 * quality.GIRDLE * W + START_MM
         row = {'stone': i, 'shape': se.shape, 'size_mm': float(min(se.dims)), 'at': pos.round(2).tolist(),
                'set_before': getattr(s, 'extra', {}).get('set_before'), 'beads': []}
-        row['stone_spare_mm'] = round(float(_disc_room(cast - pos, dirs, axis, x, y, h0, L / 2, W / 2, CAP_MM)), 3)
+        row['stone_spare_mm'] = round(float(_disc_room(cast - pos, dirs, axis, x, y, h0, L / 2, W / 2, _own_edge(se), CAP_MM)), 3)
         formed = around(closed, centres)
         for whole, top, its in _holders(closed, centres, se, body, x, y, axis):
             middle = top.mean(0)

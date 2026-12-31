@@ -159,6 +159,21 @@ def test_the_librarys_own_settings_pass():
             assert got == ([], []), (d, kind, got)
 
 
+def _pear_well(cut=(4.7, 2.8)):
+    """A pear with a flat back at the bottom of a well cut for a pear of `cut`."""
+    plate = m3d.Manifold.cube((12, 12, 2), True).translate((0, 0, -1))
+    metal = plate - seats.flat_seat_cutter('pear', *cut, 4).translate((0, 0, -1.2))
+    stone = export.Stone('cabochon', (4.7, 2.8), (0, 0, -1.2), (0, 0, 1), 'bezel', (1, 0, 0), extra={'outline': 'pear', 'dome_mm': .7})
+    return seats.manifold_to_trimesh(metal), stone
+
+
+def test_a_flat_backed_pear_goes_down_its_own_well_and_not_down_a_smaller_one():
+    metal, stone = _pear_well()
+    assert setter.room(metal, [stone])[0]['stone_spare_mm'] > 0, setter.room(metal, [stone])
+    tight, stone = _pear_well((4.4, 2.6))
+    assert setter.room(tight, [stone])[0]['stone_spare_mm'] < -setter.TIP_MM
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

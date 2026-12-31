@@ -28,7 +28,7 @@ def test_a_flat_backed_stone_keeps_its_own_outline_and_flat_top():
         plain.area_faces[plain.face_normals[:, 2] > 0.9999].sum() > 0.5)
     np.testing.assert_allclose(render.stone_render_mesh(stone).bounds, body.bounds, atol=0.02)
     row = export.stone_table([stone])[0]
-    assert row['shape'] == 'cabochon pear flat top'
+    assert row['shape'] == 'cabochon' and row['cut'] == 'flat pear'         # the rules' word, and the dealer's
 
 
 def test_what_a_flat_stone_says_of_its_form_comes_back_from_the_manifest():

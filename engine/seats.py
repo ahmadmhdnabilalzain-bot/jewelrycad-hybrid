@@ -277,7 +277,9 @@ def trimesh_to_manifold(tm: trimesh.Trimesh) -> m3d.Manifold:
 # through every cut and move, and the pose is read back off the finished solid. bench.gem_fit holds each gem against it.
 CUTS: dict[int, tuple] = {}
 CARRIED: dict[int, list] = {}      # solid rebuilt from a trimesh -> the record that trimesh carried
-SEAT_KINDS = ("round", "pave", "collet", "fancy", "head")
+SEAT_KINDS = ("round", "pave", "collet", "fancy", "head", "flat")
+FLAT_OUTLINES = ("round", "oval", "pear", "cushion", "wedge", "marquise", "emerald", "princess")
+FLAT_FIT = 0.04                               # room all round a flat-backed stone in its seat
 CALIBRATED_CUTS = ("hexagon", "kite", "trapezoid", "halfmoon")  # cut by cad.heads only, on export's own outline
 PAVE_UNDER_MM = 0.02                          # bench.pave: a pave stone's girdle middle lies this far under the plane     # tag -> (shape, L, W, the gem's middle above the seat plane, the cutter in its own frame)
 def tag_seat(cutter: m3d.Manifold, kind: str, shape: str, L: float, W: float, extra: tuple = ()) -> m3d.Manifold:
@@ -316,6 +318,8 @@ def seat_level(spec: tuple) -> float:
         return heads.girdle_z(shape, W) + heads.proportions(shape, W)["girdle"] / 2
     if kind == "fancy":
         return girdle_level(shape, W, *extra)
+    if kind == "flat":
+        return 0.0                                              # its back lies on the plane
     return girdle_level("round", W, kind="collet" if kind == "collet" else "seat")
 
 
@@ -328,8 +332,19 @@ def seat_body(spec: tuple) -> m3d.Manifold:
         return heads.seat_cutter(shape, L, W, W, **({"bur": extra} if extra else {"hole_ratio": None}))
     if kind == "fancy":
         return fancy_seat_cutter(shape, L, W, W, None, pavilion_deg=extra[0])
+    if kind == "flat":
+        return flat_seat_cutter(shape, L, W, 0.4 * W)
     return cq_to_manifold((collet_cutter if kind == "collet" else round_seat_cutter)(
         W, W, **({} if kind == "collet" else {"hole_ratio": None})))
+
+
+def flat_seat_cutter(outline: str, L: float, W: float, height: float) -> m3d.Manifold:
+    """The seat of a flat-backed stone of any outline, tagged: a flat bed at z = 0, open upwards over the whole stone."""
+    import export
+    if outline not in FLAT_OUTLINES:
+        raise ValueError(f"no seat for a flat-backed stone of outline {outline!r}; known: {', '.join(FLAT_OUTLINES)}")
+    cs = m3d.CrossSection([export._outline(outline, L, W, 160).tolist()]).offset(FLAT_FIT, m3d.JoinType.Round, 2.0, 96)
+    return tag_seat(m3d.Manifold.extrude(cs, height), "flat", outline, L, W)
 
 
 def seats_from_data(rows: list) -> list[tuple[tuple, np.ndarray]]:
