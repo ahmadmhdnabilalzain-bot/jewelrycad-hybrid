@@ -61,6 +61,7 @@ NAIL_MM = 1.2
 THREAD_PLAY = 0.015
 NUT_MM, LOBE_LEFT = 5.0, 2.0
 STEP = 0.15                 # mm along a slide, under the thinnest wall of any joint
+NEAR_SHUT = 4.0             # mm of a turn's farthest metal that is stepped finely
 DEG = 3.0
 HOW = ('declare it: model.Piece.closures=[bench.closures.Closure(name, moves=(part,), path=(joints.base.Motion(...),), '
        "holds='undercut', catch=((x, y, z), (x, y, z)), spring=Spring(body, bend=(x, y, z), state='hardened', "
@@ -505,13 +506,31 @@ def _thread_failures(c: Closure, bodies: dict) -> tuple[list[str], list[str]]:
 
 # ------------------------------------------------------------------------------------------------- declared closures
 
+def _values(motion, moving: m3d.Manifold):
+    """The values of one motion to look at, after its start. A turn is stepped by what its farthest metal travels while it
+    is near shut, where a catch is: coarse degrees on a long arm jump over it."""
+    lo, hi = float(motion.lo), float(motion.hi)
+    step = DEG if motion.kind == 'rotate' else STEP
+    cuts = [lo, hi]
+    fine = step
+    if motion.kind == 'rotate' and not moving.is_empty():
+        axis, at = _unit(motion.axis), np.asarray(motion.origin, float)
+        out = _points(moving) - at
+        radius = float(np.linalg.norm(out - np.outer(out @ axis, axis), axis=1).max())
+        if radius > 0 and (fine := math.degrees(STEP / radius)) < step:
+            near = math.degrees(NEAR_SHUT / radius)
+            if abs(hi - lo) > near:
+                cuts = [lo, lo + math.copysign(near, hi - lo), hi]
+    for i, (a, b) in enumerate(zip(cuts, cuts[1:])):
+        each = min(fine, step) if i == 0 else step
+        yield from (float(v) for v in np.linspace(a, b, max(2, int(math.ceil(abs(b - a) / each)) + 1))[1:])
+
+
 def _walk(moving: m3d.Manifold, path, fixed: m3d.Manifold):
     """(motion number, value, overlap solid) for each step of the path; a motion starts where the last one ended."""
     for i, motion in enumerate(path):
-        step = DEG if motion.kind == 'rotate' else STEP
-        n = max(2, int(math.ceil(abs(motion.hi - motion.lo) / step)) + 1)
-        for value in np.linspace(motion.lo, motion.hi, n)[1:]:
-            yield i, float(value), moving.transform(motion.matrix(float(value))) ^ fixed
+        for value in _values(motion, moving):
+            yield i, value, moving.transform(motion.matrix(value)) ^ fixed
         moving = moving.transform(motion.matrix(float(motion.hi)))
 
 
@@ -685,9 +704,8 @@ def _least_give(c: Closure, moving: m3d.Manifold, fixed: m3d.Manifold) -> tuple[
         return 0.0, 'it cannot be opened: metal that does not spring runs into the rest'
     give, bite = _unit(c.spring.bend), 0.0
     for motion in c.path:
-        step = DEG if motion.kind == 'rotate' else STEP
-        for value in np.linspace(motion.lo, motion.hi, max(2, int(math.ceil(abs(motion.hi - motion.lo) / step)) + 1))[1:]:
-            m = motion.matrix(float(value))
+        for value in _values(motion, moving):
+            m = motion.matrix(value)
             gone, way = catch.transform(m), np.asarray(m)[:3, :3] @ give
             need = next((d for d in np.arange(0.0, FAR_GIVE + GIVE_STEP, GIVE_STEP)
                          if _meet(gone.translate((way * d).tolist()), fixed) <= TOUCH_MM3), None)

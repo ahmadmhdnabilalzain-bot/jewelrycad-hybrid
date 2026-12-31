@@ -894,6 +894,15 @@ def test_no_nib_holds_nothing():
     refused(snapped(0)[0], 'clasp', 'keeps it shut')
 
 
+def test_a_catch_far_from_its_hinge_is_not_stepped_over():
+    """A locket's lid: 20 mm out, one coarse step of a turn is 1 mm, and the whole catch is passed within it."""
+    nib = box((19.8, 20.2), (-1, 1), (-.2, .2))
+    bump = box((20.0, 20.4), (-1, 1), (.3, .7))               # met only between 0.3 and 2.6 degrees of the swing
+    swing = (Motion('rotate', (0, -1, 0), 0.0, 90.0),)
+    assert C._first_hit(nib, swing, bump) is not None
+    assert C._bite(nib, swing, bump, np.array([0, 0, 1.0])) > .1
+
+
 def test_a_short_spring_cannot_give_the_nib():
     refused(snapped(.3, size=(2.0, .4))[0], 'clasp', 'yield')
     refused(snapped(.3, size=(2.0, .4))[0], 'clasp', 'by the sizes declared, not measured')
@@ -970,7 +979,7 @@ def glbr0031_safety(which):
 
 
 def test_the_safety_of_glbr0031_as_first_signed_is_refused():
-    refused(glbr0031_safety('g_old')[0], 'safety', 'bites 0.06', 'polishing')
+    refused(glbr0031_safety('g_old')[0], 'safety', 'bites 0.08', 'polishing')      # its builder measured 0.077
 
 
 def test_the_safety_of_glbr0031_as_mended_passes():
