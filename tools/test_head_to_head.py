@@ -17,33 +17,7 @@ import head_to_head as H
 from bench import camera as CAM
 from bench import look
 
-from render import find_blender
-
-tmp = Path(tempfile.mkdtemp())
-
-
-def ring(granules=8) -> trimesh.Trimesh:
-    """A 1.6 mm band round a 17 mm finger (axis Y) with a row of 1.4 mm granules on its head (+Z)."""
-    band = trimesh.creation.torus(major_radius=9.3, minor_radius=0.8, major_sections=96, minor_sections=24)
-    band.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
-    parts = [band]
-    for a in np.linspace(-0.55, 0.55, 8)[:granules]:
-        ball = trimesh.creation.icosphere(subdivisions=2, radius=0.7)
-        ball.apply_translation((10.3 * np.sin(a), 0, 10.3 * np.cos(a)))
-        parts.append(ball)
-    return trimesh.boolean.union(parts, engine='manifold')
-
-
-def save(mesh, name) -> Path:
-    mesh.export(tmp / f'{name}.stl')
-    return tmp / f'{name}.stl'
-
-
-cam = CAM.facing((600, 600), 0.04, (300, 300))
-designer = ring()
-alpha = look.silhouette(cam, designer, 600)
-photo = tmp / 'photo.png'
-Image.fromarray(np.dstack([np.full((*alpha.shape, 3), 128, np.uint8), alpha.astype(np.uint8) * 255])).save(photo)
+from head_to_head_cases import ROOT, alpha, cam, designer, photo, ring, save, tmp
 
 shifted = designer.copy().apply_translation((1.0, 0, 0))
 coarse = designer.simplify_quadric_decimation(face_count=500)
@@ -246,36 +220,5 @@ else:
 # ---- a piece's build.py may declare dataclasses: its module must be importable by name while it runs
 (tmp / 'build.py').write_text('from __future__ import annotations\nfrom dataclasses import dataclass\n@dataclass\nclass P:\n    x: int = 1\n')
 assert H.load_build(tmp).P().x == 1
-
-# ---- sheets (Blender)
-if find_blender():
-    case = {'id': 'synthetic', 'kind': 'sculpted', 'honest': True, 'photo': str(photo), 'camera': cam.to_dict(),
-            'photo_stones': 0, 'ours': {'stl': str(save(ring(0), 'o')), 'minutes': 20},
-            'designer': {'stl': str(save(big, 'd'))}}
-    (tmp / 'case.json').write_text(json.dumps(case))
-    H.run(tmp / 'case.json', tmp / 'out0', tmp / 'keys', seed=0, size=300, samples=4)
-    out = tmp / 'out0'
-    text = (out / 'reader.txt').read_text().lower()
-    assert 'ours' not in text and 'designer' not in text, text
-    assert not [p for p in out.iterdir() if 'ours' in p.name or 'designer' in p.name or p.suffix == '.stl']
-    measured = json.loads((tmp / 'keys' / 'synthetic.measure.json').read_text())
-    assert Image.open(out / 'sheet.jpg').size == (4 * 700, 5 * 700)     # with a close-up row
-    assert sorted(measured['scale']) == ['designer', 'ours'], measured['scale']     # both, by the same rule
-    assert abs(measured['scale']['designer'] - 1 / 1.2) < .03 and measured['warnings'], measured
-    assert measured['axes']['area'] == 'worse' and measured['axes']['detail'] != 'unmeasured', measured['axes']
-    assert {H.sides(seed)['A'] for seed in range(20)} == {'ours', 'designer'}
-    pilot_case = {k: v for k, v in case.items() if k != 'ours'} | {
-        'id': 'pilot', 'versions': ['old', 'new', 'designer'], 'old': {'stl': str(tmp / 'o.stl')},
-        'new': {'stl': str(save(ring(4), 'n'))}}
-    (tmp / 'pilot.json').write_text(json.dumps(pilot_case))
-    record = H.run(tmp / 'pilot.json', tmp / 'out1', tmp / 'keys', seed=1, size=300, samples=4)
-    text = (tmp / 'out1' / 'reader.txt').read_text()
-    assert not {'old', 'new', 'designer', 'ours'} & set(text.lower().replace(':', ' ').split()), text
-    assert 'A, B and C' in text and record['honest'] is False and sorted(record['scale']) == ['designer', 'new', 'old']
-    assert sorted(record['axes']) == ['new against designer', 'new against old', 'old against designer'], record['axes']
-    assert Image.open(tmp / 'out1' / 'sheet.jpg').size == (4 * 700, 6 * 700)
-    assert sorted(json.loads((tmp / 'keys' / 'pilot.json').read_text()).values()) == ['designer', 'new', 'old']
-else:
-    print('no Blender: the sheet is not checked')
 
 print('ok')
