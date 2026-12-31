@@ -1,0 +1,22 @@
+# 20 questions written after the casting map was closed, answered by reading the rows the map names
+1 I have a ring with a 4 mm head on a 1.6 mm shank: what do I change before casting?
+2 Does the caster want my STL scaled up?
+3 What flask temperature for a thin 18k yellow filigree?
+4 The caster says porosity under the stone seat, what now?
+5 How much 21k gold do I weigh out for a 900 mm3 model?
+6 Which solder for a 21k jump ring?
+7 How thick should the rhodium be on a white gold ring?
+8 Should the ring be hallmarked before or after polishing?
+9 Can I print prongs 0.6 mm thick and will they survive?
+10 What sand grit before rouge?
+11 Where do I put the sprue on a bangle?
+12 How long before quenching a white gold casting?
+13 Can the emerald be cast in place?
+14 My prongs broke when the setter bent them, why?
+15 What weight loss in polishing should I plan into a 5 g price?
+16 Is the back of a pendant sanded or left as cast?
+17 Two-tone ring: plate the white part or cast separately?
+18 What layer height for micro pave?
+19 How do I make a matte surface that does not wear off fast?
+20 What tolerance on size does a caster hold?
+# self-judged against the page: fit 1,2,3,4,7,9,10,11,12,13,16,17,18 (13); weak 5,6,14,15,19 (5); missing 8,20 (2).
