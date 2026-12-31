@@ -280,6 +280,11 @@ def test_the_brief_answers_the_questions_this_piece_raises_and_no_others():
             assert '[grade C]' not in line.split(' -> ')[1][:12], 'a C is never said as a fact'
 
 
+def test_eternity_rows_come_only_with_an_eternity_ring_or_stones_all_round():
+    assert '#eternity_' not in _decided(_piece('ring.band', 'shank.pave', stones=40))
+    assert '#eternity_' in _decided(_piece('ring.eternity.full', 'shank.pave', stones=40))
+
+
 def test_a_brief_prints_at_most_six_decisions_the_elements_first_and_names_the_rest():
     text = _decided(_piece('ring.band', 'shank.pave', 'head.prong_4', 'motif.animal', 'motif.lettering', stones=40))
     rows = [l for l in text.splitlines() if l.startswith('- ')]

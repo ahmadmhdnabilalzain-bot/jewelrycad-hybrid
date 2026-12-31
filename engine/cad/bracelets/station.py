@@ -31,7 +31,7 @@ import findings as F
 import joints as J
 import seats as S
 
-from . import ends, seat, sizing
+from . import ends, seat, sizing, taut
 from .model import BraceletError, Design, Gem, Piece
 
 GROUP = BR.STATION["group"]  # stones per rigid segment (GLBR-0020)
@@ -531,11 +531,17 @@ def _settings(design: Design) -> list[Unit]:
     return [_halo(c, halos[0], share + (i < rest), design.karat) for i, c in enumerate(centres)]
 
 
+@lru_cache(maxsize=4)
+def _linker(make: Callable, karat: int) -> Callable:
+    """One cache of built links, kept while a bracelet is laid out again at another length (taut.ordered)."""
+    return lru_cache(maxsize=None)(partial(make, karat=karat))
+
+
 def _cluster_core(design: Design, run: float) -> tuple[Core, bool]:
     """The narrowest cluster links that fit the run, and whether they fill it (else a chain takes the rest)."""
     stones = _dealt(design.gems)
     # a bracelet repeats a few links many times (CB23: 50 links, 3 different): each is built once per bracelet
-    link = lru_cache(maxsize=None)(partial(_cluster_link, karat=design.karat))
+    link = _linker(_cluster_link, design.karat)
     for rows in ROWS:
         segments = _cluster_segments(stones, rows, run, link)
         if segments is None:
@@ -622,8 +628,12 @@ def _notes(design: Design, core: Core, how: str) -> list[str]:
 
 
 def build(design: Design) -> Piece:
-    """The closed bracelet of a station, charm or cluster design."""
-    target, how = sizing.flexible_length(design)
+    """The closed bracelet of a station, charm or cluster design, as long as ordered pulled straight (taut.ordered)."""
+    return taut.ordered(lambda closed: _build(design, closed), sizing.flexible_length(design)[0])
+
+
+def _build(design: Design, closed: float) -> Piece:
+    target, how = closed, sizing.flexible_length(design)[1]
     run = target - ends.closing_length(design.karat)
     core, tags = (_charms if design.kind == "charm" else _station)(design, run)
     return _closed(design, core, tags, run, target, _notes(design, core, how))
