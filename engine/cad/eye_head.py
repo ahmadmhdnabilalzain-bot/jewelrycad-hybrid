@@ -205,5 +205,6 @@ def build_eye(d: dict, e: dict, karat: int) -> list[Part]:
     if len(st) != p["count"]:
         raise PlanGap(f"{e['name']}: the eye's field holds {p['count']} stones, the design has {len(st)}")
     cutters, _, stones = plan.seat_stones(st, e["name"], karat)  # its row beads are for one line, not a grid
+    cutters += plan.bright_cuts(st, GRID_GAP)
     return [Part(e["name"], "head", _field(p), stones, cutters=cutters, retainers=_beads(p),
                  meta={"kind": "eye_pave", "stones": len(stones)})]
