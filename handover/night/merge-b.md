@@ -32,3 +32,16 @@
 ## Traps
 - A worktree needs `cp -al render/.venv`, never a symlink. Test files run from their own folder with `python -P`.
 - test_jeweller takes over 75 min under load; the runner scripts lived in the scratchpad only.
+
+## Bracelets (line GLBR-0013, station GLBR-0020, tennis GLBR-0031)
+- All three SIGN in standard weight (castable, 0 failing, 0 open): 16.353 g, 5.956 g, 29.53 g, on a3330625. Station
+  signed again on the last lead merge; line and tennis not re-signed after it (it changes pave/halo and a delivery check).
+- No light version of any: no hidden gold to take. Line bars 1.4 x 1.2 cannot hold two 0.8 walls; a trimmed underside
+  was seen by shown_loss. Row 122 ("always offered") is NOT met for these.
+- Hinged bangle: two casting files (model.Piece.castings); 0.3 inside each, 0.1 fit between (our judgement).
+- MIN_GAP = findings.MIN_CLEARANCE. setter way-in follows the cut outline: rehearsal_r6 1 pear and r7 38 wedges go
+  fail to pass; nothing goes pass to fail; glbr0031 unchanged.
+- parts.pave_link: a slanted link's bottom eye hung free from 3.2 mm wide; mended, planted 2.4 to 4.0.
+- Red, also on lead tip 74e26b9e: test_handover_fields "castings did not cross" (bench.Piece.castings is not packed in
+  jeweller/handover.py: an agent-built piece loses its declared castings).
+- Threaded links: split.py gives only mould-route remarks for these three ("one casting"; rubber mould shaded 22-32 %).
