@@ -784,6 +784,7 @@ def patina() -> tuple[m3.Manifold, m3.Manifold]:
 
 
 PATINA = ('oxidised', 'antiqued', 'old_gold', 'satin_yellow')
+SKIN = 0.30                                             # mm: less than any wall, so what lies deeper is the inside
 WASH = 0.03                                             # mm over the sheets that takes their finish
 HALO = 0.50                                             # mm to each side of a wire that the wash still darkens a little. photo
 
@@ -797,6 +798,7 @@ def areas() -> tuple[m3.Manifold, ...]:
     bill = Field(beak_field().d - WASH).solid() - strap()
     under = union([dome_solid(-WASH), bill, *(sheet(Dome(), a, WASH) for a in head_arches()),
                    *(sheet(Flat(EAR_Z[1]), mm(a), WASH) for a in traced.TUFTS)]) ^ front
+    under -= union([dome_solid(SKIN), beak_hollow(SKIN)])                   # nothing of it on the hollow's inside
     halo = union([*(shade(*scale_rope(Dome(), a), HALO, .3) for a in head_arches()),
                   *(shade(*scale_rope(Flat(EAR_Z[1]), mm(a), 0.0), HALO, .3) for a in traced.TUFTS),
                   *(shade(*line, HALO, .3) for line in petal_lines())])
