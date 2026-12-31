@@ -1,21 +1,22 @@
 # rehearsal_r1: swivel signet ring
 
-**Both weights signed (31 December 2026). No judge has seen this build.** Picture: `own_render.png`.
+**Both weights signed (31 December 2026). No judge has seen this build**; three judged the one before it (699397aa), see Judging. Picture: `own_render.png`.
 
 Photo (CC0, by Shonagon): [ring of Horemheb, Louvre](https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Bague_d%27Horemheb_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_%C3%A9gyptiennes_N_747_%3B_LP_631.jpg/1280px-Bague_d%27Horemheb_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_%C3%A9gyptiennes_N_747_%3B_LP_631.jpg),
 sha256 `8112d3bb53531dded129cfcab13b3e6e1175ba57a434ce0b531bc8f45fb31203`. It stays out of git.
 
 ## What is built
 
-Two castings and two pins, all in `build.py` (one builder, `light=True` for the light version):
+Two castings, two pins and two washers, all in `build.py` (one builder, `light=True` for the light version):
 
 - **Bezel**: rounded box. Upper face: the cartouche and its signs. Front face: the crocodile in its frame. Both are sunk as a
   seal is cut: one depth map per face, each cut a graver's rounded hollow that is shallower where it is narrower, so a line
   ends in a point or in another cut. Depth, floors and tail plates vary slightly (seed 747, the same at every build).
   Upper cuts keep a pale brown patina, the front a dark one, as the photo shows them.
-- **Shank**: stirrup hoop, plain crescent foot with its crease, each arm wound with one wire (0.62 mm pitch, turns lying nearly
-  level and dipping towards the foot, end burnished down), a bent knob at each arm top.
-- **Pins**: two 1.2 mm 18k pins through the knobs into 1.3 mm bores, soldered in the knob only and filed flush.
+- **Shank**: stirrup hoop, plain crescent foot with its crease, each arm wound with one round wire (0.62 mm pitch, grooves 0.20 to 0.23 mm
+  in the middle, up to 0.28; turns nearly level, dipping towards the foot, end burnished down) right up to the bent knob at its top.
+- **Pins**: 1.2 mm hard 18k wire, left 6.8 mm, right 6.4 mm, 1.3 mm bores, fixed at the outer end only by laser.
+- **Washers**: 2.4 x 1.3 x 0.3 mm between bezel and knobs: 0.10 mm of play a side instead of 0.40.
 
 ## How the photo is read
 
@@ -35,24 +36,30 @@ Two castings and two pins, all in `build.py` (one builder, `light=True` for the 
   so the ring is large and heavy.
 - The border stands 0.36 mm (upper face) and up to 0.72 mm (front) inside the box's edges, 0.1 to 0.2 mm more than traced: the rim
   was thinner than casters take.
-- **Lightweight**: bezel hollow and open underneath (sides 1.2, ends 1.3, roof 1.75, front 1.65 mm: 1 mm behind the deepest cut);
-  shank a tube with a 1.35 mm wall
-  that runs from knob to knob and opens in both flat knob faces under the pins (2.12 mm each): no hole in the foot, and the investment
-  washes straight through before the pins go in. Each pin keeps its full bore over the outer 1.4 mm of the knob.
+- **Lightweight**: both castings hollow and closed to the eye. Bezel: sides 1.2, ends 1.3, roof 1.75, front 1.65, floor 1.0 mm; one 2.06 mm
+  way out in each end face, over the pin. Shank: 1.45 mm shell under the plain bar, one way out in each knob face, under the pin. The
+  assembled ring hides all four. Round every pin 0.6 mm or more of whole wall over its full seat.
+- **Closed hollow, not a plate**: a floor costs about 3.4 g either way. A plate needs some 60 mm of soldered seam beside the engraving and
+  still a 2 mm hole. The price of the hollow: its core hangs on two ways out alone, so the caster must agree first.
 
 ## Measured on the build
 
 | | before | now |
 |---|---|---|
-| standard, 18k cast | 92.40 g | 92.84 g, **signed** |
-| light, 18k cast | 44.61 g | 47.29 g, **signed** |
-| size | 38.33 x 13.40 x 36.56 mm | 36.90 x 13.36 x 37.67 mm |
+| standard, 18k cast | 92.84 g | 92.14 g, **signed** |
+| light, 18k cast | 47.29 g | 51.29 g, **signed** |
+| size | 36.90 x 13.36 x 37.67 mm | 36.95 x 13.36 x 37.67 mm |
+
+"Before" is the build the judges saw. The light one is 4 g heavier: floor of the box, whole walls round the pins.
 
 - Finger size 18.14 mm. Outline against the photo's: overlap 0.94 (the rest: shadowed inner edges, museum clips).
 - Signs against their traces: each separate sign 0.77 to 0.99 overlap, no edge more than 0.04 mm off, nothing cut that is not traced.
   Cuts that run together in the photo (tie and ring, the beetle's parts, the hooked sign and a scratch) run together here.
-- Swivel: bezel turned a full round in steps of 5 degrees, smallest gap to the shank 0.40 mm all the way, no overlap (measured on the
-  standard; the light shank only has less metal). Pins 0.05 mm free in their bores.
+- Swivel: both weights turned a full round in steps of 15 degrees, smallest gap to the shank 0.40 mm all the way, no overlap. Pins and washers
+  0.05 mm free.
+- Opening over the foot: 18.1 mm with the name on top, 16.5 mm with the crocodile; the box's edges pass 15.0 mm above it, so the ring comes
+  off the finger to turn the box.
+- Signs against the judged build: the same 21 and 2 cuts; overlap 99.8 and 98.7 %. Moved more than 0.02 mm: tie with ring, and the snout.
 - Light against standard: no visible loss in the photo's view or along the axes.
 
 ## Rebuild
@@ -70,16 +77,21 @@ checklist.sign_off(pc.metal, pc.stones, pc.order, 'out', photo_stones=pc.photo_s
 
 Run `bash render/setup.sh` once before any render.
 
+## Open question for the customer
+
+Are the other two long sides engraved? The photo does not show them; they are plain here.
+
 ## Judging
 
-No verdict stands. The 3 of 3 of 22 December 2026 was given under older rules, an older engine and another shape; it does not count.
-The rounds are in `log.md` and in git.
+Three judges on 699397aa: same piece 3 of 3 for both weights; luxury 2 of 3 for the standard, 0 of 3 for the light one. This build answers
+their list (`log.md`); it has not been judged. The 3 of 3 of 22 December 2026 (older rules, another shape) does not count.
 
 ## What the sign-off says
 
-- 10 of 10 printers and 10 of 10 casting machines accept it.
-- Flow: 7 masses want their own feeder, none severe. The shank's thickness is not graded (no finger hole along a world axis).
-- One place under 0.5 mm in the light version: 0.45 mm (gold between cartouche and border on the right, as in the photo).
+- 10 of 10 printers and 10 of 10 casting machines accept each weight.
+- Flow: standard 7 masses want their own feeder, light 5, none severe by our check. That check caps a mass at 6 mm and so understates the
+  solid box (48 g, 23 x 13 x 10 mm): by our reckoning it is severe. Gates on the sheet; the light version is the safer casting.
+- One place under 0.5 mm in both: 0.4 mm of gold between cartouche and border on the right, as in the photo. Named on the sheet.
 - The pin sockets in the bezel are 1.3 mm wide and 2.6 mm deep.
 - Rubber mould: 8 % of the skin is shaded from both halves; print it, or the mould maker cuts round it.
 - Shank and bezel are declared as the two castings (`Piece.castings`), in both weights.

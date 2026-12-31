@@ -1975,8 +1975,8 @@
  "stamp": {
   "round": 5,
   "first_signed": "2026-12-31T04:15:12+00:00",
-  "signed": "2026-12-31T15:54:25+00:00",
-  "minutes": 699.2,
-  "sign_minutes": 30.6
+  "signed": "2026-12-31T16:35:59+00:00",
+  "minutes": 740.8,
+  "sign_minutes": 28.8
  }
 }
