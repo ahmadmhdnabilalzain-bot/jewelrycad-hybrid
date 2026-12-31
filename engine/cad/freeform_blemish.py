@@ -40,9 +40,10 @@ PAD_BELOW_MM = 0.8         # ... and its footing under the surface
 SEAT_SIDE_MM = 0.9        # a seat's exact metal stands at most this far outside its stone's half width ...
 SEAT_ABOVE_MM = 1.5       # ... this far above the girdle centre (prong tips) ...
 SEAT_BELOW_MM = 3.0       # ... and this far below it (culet, footing)
-SIDE_COS = 0.1             # faces this near square to a sample's own (84 degrees and more) are the other side of an
-#                            edge: left out of its normal. At 0 an exact 90 degree edge was in or out by the last bit of
-#                            the STL's rounding, and the blurred half read as nicks (a right-angle block against itself: 1.77 mm2)
+SIDE_COS = 0.001           # faces square to a sample's own, give or take rounding, are the other side of an edge: left
+#                            out of its normal. At 0 an exact 90 degree edge was in or out by the last bit of the STL's
+#                            rounding, and the blurred half read as nicks (a right-angle block against itself: 1.77 mm2).
+#                            0.1 took faces from 84 degrees and moved readings on curved pieces (CB22: 0.40 -> 0.68)
 BAD_MM2 = 0.40             # the bar on the patches' area together (module docstring)
 STEP_MM = 0.035            # two faces that look the same way, this far off each other, beside one another: a step
 STEP_MM2 = 0.30            # on a declared band (measured CB03: 0.08 as built, 1.13 with a 0.05 step put in)
