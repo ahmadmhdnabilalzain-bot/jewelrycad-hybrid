@@ -23,6 +23,8 @@ def order_arguments(ap: argparse.ArgumentParser) -> None:
     ap.add_argument('--length', type=float, help="a bracelet's or necklace's length, a pendant's or earring's size, mm")
     ap.add_argument('--chain', type=float,
                     help='a chain to be bought, mm: --length is then the cast part alone')
+    ap.add_argument('--wall', type=float, help='a hollow or thin worn wall, as drawn, mm: measured on the file')
+    ap.add_argument('--hollow', help="what that hollow is ('scooped back', 'pin bore'); a ring needs none")
     ap.add_argument('--bangle', action='store_true')
     ap.add_argument('--text', help='the words the customer asks for on the piece')
     ap.add_argument('--seal', action='store_true', help='a seal: the words are cut mirrored')
@@ -42,7 +44,8 @@ def order_of(a: argparse.Namespace) -> dict:
         raise SystemExit(2) from None
     return {'kind': a.kind, 'karat': a.karat, 'colour': a.colour, 'inner_diameter_mm': a.diameter, 'length_mm': a.length,
             'bangle': a.bangle, 'stone': a.stone, 'wishes': a.wish,
-            'ordered_text': a.text, 'seal': a.seal, 'chain_bought_mm': a.chain}
+            'ordered_text': a.text, 'seal': a.seal, 'chain_bought_mm': a.chain, 'wall_mm': a.wall,
+            'hollow': a.hollow}
 
 
 def main(argv=None) -> int:
@@ -50,7 +53,6 @@ def main(argv=None) -> int:
     ap.add_argument('--photo', required=True)
     ap.add_argument('--out', required=True, help='the job folder; the same folder again goes on where it stopped')
     order_arguments(ap)
-    ap.add_argument('--minutes', type=float, default=Limits.minutes)
     ap.add_argument('--dollars', type=float, default=Limits.dollars)
     a = ap.parse_args(argv)
     order = order_of(a)
@@ -65,7 +67,7 @@ def main(argv=None) -> int:
     except cutout.NotPlain as e:
         print(json.dumps({'status': 'needs_better_photo', 'needed': str(e)}, indent=1))
         return 3
-    result = Job(a.out, order, Model(), Limits(minutes=a.minutes, dollars=a.dollars),
+    result = Job(a.out, order, Model(), Limits(dollars=a.dollars),
                  hide=tuple(a.hide)).run()
     print(json.dumps(result, indent=1))
     return {'delivered': 0, 'not_finished': 1, 'standard_only': 1}.get(result['status'], 3)

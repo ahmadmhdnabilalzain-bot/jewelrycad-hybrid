@@ -1,0 +1,38 @@
+order	stage	decision	axes	row	grade	state
+1	1 read the photo	What goes behind and under what the one front photo does not show?	view	masters#unseen_side_choice	C	weak (was there)
+2	1 read the photo	How far round a ring does a figure or head ornament reach?	finger or wrist size	heads#figure_arc_span	A	closed
+3	2 size	How wide and long is a sculpted head or figure on a ring, for the finger size?	finger size D	heads#head_size_on_ring	A	closed
+4	2 size	How far may a sculpted head stand above the finger on a ring?	finger size D, daily wear	heads#head_height_above_finger	A	closed
+5	2 size	How wide may a sculpted ring head be along the finger and past its sides before the fingers cannot close or the knuckle cannot bend?	finger size, along-finger length	heads#head_across_fingers	C	weak
+6	2 size	How long is an animal head terminal of a bangle or bracelet against the hoop?	bangle outer diameter, wrist	heads#terminal_head_size	A	closed
+7	3 masses	In what order is an animal head built: which big masses and planes come before the details?	head size	heads#head_masses_first	A	closed
+8	3 masses	How far do nose, forehead and brow of an animal head stand in front of the eyes?	head width W	figures#head_front_to_back	A	closed (was there)
+9	3 masses	How deep is a whole animal jewel against its outline?	outline size	figures#creature_depth	A	closed (was there)
+10	3 masses	How thick are the muzzle, the jaws, the beak and the head of an animal in profile?	head length L	heads#head_profile_thickness	A	closed
+11	4 eyes	How deep is an animal's eye cut, and how far does the eyeball stand out?	head width W	figures#carved_eye	A	closed (was there)
+12	4 eyes	How big is the eye of an animal or face, and where on the head does it sit?	head width W	heads#eye_size_and_place	A	closed
+13	4 eyes	How are stone eyes set into a sculpted animal head, and what stone size?	head width, stone size	heads#stone_eyes	C	weak
+14	4 eyes	How is the pupil or iris of a carved eye cut without a stone?	eye width	heads#carved_pupil	C	weak
+15	5 nose and mouth	How deep and wide are the nostrils and the mouth line of an animal head, and may the mouth be open?	head width W	heads#nose_and_mouth_cut	C	weak
+16	5 nose and mouth	How thick are teeth, fangs, tongue and whiskers of a sculpted head so that they cast and survive wear?	head size, karat	heads#teeth_and_fangs	C	weak
+17	6 ears and horns	Do horns and ears lie on the head or stand clear of it?	head width W	figures#horns_stand_free	A	closed (was there)
+18	6 ears and horns	How thick is a horn at the root and at the tip, and how does it taper and curl?	head length L	heads#horn_taper	A	closed
+19	6 ears and horns	What is the thinnest an ear tip, horn tip, beak tip or claw tip of a figure may be so that it survives wear?	karat, ring or pendant	heads#ear_tip_floor	C	weak
+20	6 ears and horns	How long are the ears and how far back do they sit on an animal head?	face width F	heads#ear_size	A	closed
+21	7 fur feathers scales	How deep and how wide are the grooves between toes, petals, scales, hair strands, granules and scroll leaves?	motif	figures#carved_groove_depth	A	closed (was there)
+22	7 fur feathers scales	How is fur or hair texture cut on an animal: groove width, depth, spacing and direction?	head size W	heads#fur_strands	A	closed
+23	7 fur feathers scales	How wide and deep are the locks of a lion mane or a long flowing tuft?	head width W	heads#mane_locks	C	weak
+24	7 fur feathers scales	How big are the scales of a serpent, dragon or fish skin and how far do they stand out?	finger size D	heads#scale_texture	A	closed
+25	7 fur feathers scales	How long, wide and deep are carved feathers on a bird or wing?	wing size	heads#feather_shape	C	weak
+26	7 fur feathers scales	How much are the features of a small human face deepened or enlarged compared with true proportions so that they read?	face size	open_questions#human_face_exaggeration	-	open
+27	8 transitions	How do the shoulders of a figural ring run into the band without a step?	finger size D, shank section	heads#head_to_band	A	closed
+28	8 transitions	How wide and thick is the shank of a ring that carries a sculpted head?	finger size D	heads#figural_shank_section	A	closed
+29	8 transitions	How much must a paw, jaw, tail or horn overlap or touch the band or another form so that the joint holds?	any	heads#figure_touching	B	closed
+30	9 depth and undercut	Does a sculpted head need undercut, and how much?	head width W	figures#head_undercut	A	closed (was there)
+31	9 depth and undercut	How much metal stays behind a low scroll relief on a band?	band	figures#wall_under_scroll_relief	A	closed (was there)
+32	9 depth and undercut	What is the smallest detail of a carved figure that the eye still sees and the casting holds, and how deep must carving around the eyes be to read at arm's length?	viewing distance, head size	heads#smallest_detail_seen	C	weak
+33	10 inside and weight	How is a sculpted head hollowed from inside, and where does it open for casting and cleaning?	head size, casting	heads#head_hollowing	A	closed
+34	10 inside and weight	What does a figural ring or head bangle weigh, and how much does a lighter version save?	karat, standard or light	heads#figural_weights	A	closed
+35	10 inside and weight	How is a ring with a heavy sculpted head kept from turning on the finger?	head weight, band	heads#head_balance	C	weak
+36	11 underside and edges	How is the underside of a sculpted ring head or pendant finished where it meets the skin?	bore side, pendant back	heads#figure_underside	C	weak
+37	12 castable and finish	Which parts of a sculpted head are polished, left matte or darkened, and in what order?	surface areas	heads#figure_finish	C	weak

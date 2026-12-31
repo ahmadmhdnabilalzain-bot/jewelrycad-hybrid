@@ -806,3 +806,932 @@ questions:
   times: 0
   improvised: ''
   status: open
+- question: "For a 6.5 mm round solitaire with four claws, how far should the pavilion point stay above the inside of the shank?"
+  proposal: ''
+  matters: breaks
+  kind: ring
+  to_close: "pool count S01: nothing fits; another wording does find it; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How much narrower should a solitaire shank get just under the head than at the bottom, for a 1 carat stone on a size 6 ring?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count S02: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "At what angle do the claws of a six claw solitaire lean in from the gallery to the girdle of a 7 mm stone?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count S03: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "For a 5 mm princess solitaire, how thick is the V claw metal that wraps each corner?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count S05: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How wide a gap should be left under a solitaire head so a straight wedding band can sit flush against it?"
+  proposal: ''
+  matters: does not fit
+  kind: ring
+  to_close: "pool count S07: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "For a cathedral solitaire, how high up the head do the shoulders meet it for a 6.5 mm stone?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count S09: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a 10 x 8 mm emerald cut solitaire kept from leaning and turning on the finger: what bottom width and shank weight?"
+  proposal: ''
+  matters: does not fit
+  kind: ring
+  to_close: "pool count S10: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "On a 2 mm wide band, what is the largest pave stone that still leaves enough metal at both edges?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count P01: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "In a full eternity ring of 2 mm stones, how much gap must stay between neighbouring girdles so the ring does not crack when worn?"
+  proposal: ''
+  matters: breaks
+  kind: ring
+  to_close: "pool count P02: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How far down the sides of the finger should pave go on a half eternity so it can still be resized by two sizes?"
+  proposal: ''
+  matters: does not fit
+  kind: ring
+  to_close: "pool count P03: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "For U-cut pave on a 1.8 mm shank, how deep and how wide is the U cut between two stones?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count P04: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is the number of stones chosen for a size 7 full eternity of 2.5 mm rounds so the last one closes evenly?"
+  proposal: ''
+  matters: does not fit
+  kind: ring
+  to_close: "pool count P05: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "In a three row pave band 4 mm wide, how much are the rows offset from each other and what stays between rows?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count P06: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What claw diameter for shared claws between 3 mm stones in an eternity ring?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count P07: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How thick must the band be under 1.3 mm pave so the seats and holes do not break through the inside?"
+  proposal: ''
+  matters: breaks
+  kind: ring
+  to_close: "pool count P08: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Where stones of a pave field grade in size from 1.5 to 1.0 mm, how much may two neighbours differ before the eye sees a step?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count P09: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What holds the end stone of a pave row where the row stops on a tapering shoulder?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count P10: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What taper in degrees should the outside of a bezel have on a 6 mm round so it looks light but sets well?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count B02: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How wide are the openings of a half bezel on a 7 mm round, in degrees of the girdle left bare?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count B03: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Under a bezel set cabochon, how wide should the seat ledge be and should the back be open?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count B04: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "On a men's oval signet of 14 x 12 mm, how thick is the table so it can be hand engraved 0.5 mm deep?"
+  proposal: ''
+  matters: breaks
+  kind: ring
+  to_close: "pool count B05: only part; another wording does find it; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a heavy signet ring hollowed from the back: what wall under the engraved face and at the sides?"
+  proposal: ''
+  matters: breaks
+  kind: ring
+  to_close: "pool count B06: only part; another wording does find it; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Should a signet table be flat or domed, and by how much is a domed one crowned over 13 mm?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count B08: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What border width is left round an intaglio on a cushion signet face?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count B09: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "For a flush set 2.5 mm stone in a signet band, how thick must the band be and how far below the surface does the table sit?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count B10: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "In a pierced scroll band, what is the thinnest a scroll arm may be where it curls free of the others?"
+  proposal: ''
+  matters: breaks
+  kind: openwork and scroll pieces
+  to_close: "pool count O01: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How large a touching area do two scrolls need where they meet so the joint does not break?"
+  proposal: ''
+  matters: breaks
+  kind: openwork and scroll pieces
+  to_close: "pool count O02: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How should a scroll taper from its root to its eye: what ratio of width?"
+  proposal: ''
+  matters: looks
+  kind: openwork and scroll pieces
+  to_close: "pool count O03: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How small can a pierced hole be in a 1.2 mm thick plate and still cast and polish clean?"
+  proposal: ''
+  matters: breaks
+  kind: openwork and scroll pieces
+  to_close: "pool count O05: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "In a filigree pendant of 30 mm, what wire is the outer frame and what wire the inner curls?"
+  proposal: ''
+  matters: breaks
+  kind: openwork and scroll pieces
+  to_close: "pool count O06: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Should openwork walls be bevelled or straight through, and by what angle are they opened to the back?"
+  proposal: ''
+  matters: looks
+  kind: openwork and scroll pieces
+  to_close: "pool count O07: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a dome of openwork over a finger stopped from snagging clothing and hair?"
+  proposal: ''
+  matters: does not fit
+  kind: openwork and scroll pieces
+  to_close: "pool count O08: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How much of the surface of an openwork bangle may be open before it bends in wear?"
+  proposal: ''
+  matters: breaks
+  kind: openwork and scroll pieces
+  to_close: "pool count O09: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "For milgrain along the edge of a scroll, what bead diameter and spacing?"
+  proposal: ''
+  matters: looks
+  kind: openwork and scroll pieces
+  to_close: "pool count O10: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "For a lion head ring 18 mm wide, how deep must the carving around the eyes be to read at arm's length?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count H01: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What is the thinnest an ear tip or horn tip of a ring figure may be so it survives wear?"
+  proposal: ''
+  matters: breaks
+  kind: ring
+  to_close: "pool count H03: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How far may a sculpted head stand above the finger on a ring worn every day?"
+  proposal: ''
+  matters: does not fit
+  kind: ring
+  to_close: "pool count H04: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is fur texture cut on a panther ring: groove width, depth and direction?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count H05: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "For a serpent wrapping twice round the finger, what body diameter at the neck and at the tail tip?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count H06: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How are stone eyes of 1.5 mm set into a sculpted animal head: bezel, beads or gypsy?"
+  proposal: ''
+  matters: stone lost
+  kind: ring
+  to_close: "pool count H07: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Where do the shoulders of a figural ring meet the band so there is no step against the neighbouring fingers?"
+  proposal: ''
+  matters: does not fit
+  kind: ring
+  to_close: "pool count H08: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How much should a small human face on a ring be exaggerated in relief compared with true proportions?"
+  proposal: ''
+  matters: looks
+  kind: ring
+  to_close: "pool count H09: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How wide may a sculpted ring head be across the knuckle before the fingers cannot close?"
+  proposal: ''
+  matters: does not fit
+  kind: ring
+  to_close: "pool count H10: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What is the usual height of a solitaire pendant with its bail for a 6 mm stone?"
+  proposal: ''
+  matters: looks
+  kind: pendant
+  to_close: "pool count N02: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How thick should a 25 mm coin style disc pendant be so it does not feel cheap or bend?"
+  proposal: ''
+  matters: breaks
+  kind: pendant
+  to_close: "pool count N03: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What inside size must a bail have to take a 3 mm curb chain with its clasp?"
+  proposal: ''
+  matters: does not fit
+  kind: pendant
+  to_close: "pool count N04: only part; another wording does find it; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How much may a large pendant weigh before it pulls a 1.5 mm chain out of shape?"
+  proposal: ''
+  matters: breaks
+  kind: pendant
+  to_close: "pool count N05: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is the back of a pave heart pendant finished behind the stones?"
+  proposal: ''
+  matters: looks
+  kind: pendant
+  to_close: "pool count N06: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What width and depth do the side walls of a photo locket of 22 mm need to take two pictures?"
+  proposal: ''
+  matters: does not fit
+  kind: pendant
+  to_close: "pool count N08: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "For a cross pendant 30 mm tall, where on the upright does the crossbar sit and how thick are the arms?"
+  proposal: ''
+  matters: looks
+  kind: pendant
+  to_close: "pool count N10: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How deep and how far from the post end is the notch for a butterfly back cut?"
+  proposal: ''
+  matters: does not fit
+  kind: earring
+  to_close: "pool count E02: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "For a huggie of 12 mm inside diameter, what tube cross section and where does the hinge sit?"
+  proposal: ''
+  matters: does not fit
+  kind: earring
+  to_close: "pool count E04: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Where is the post placed behind a 9 mm stud so the face does not tip forward on the lobe?"
+  proposal: ''
+  matters: does not fit
+  kind: earring
+  to_close: "pool count E05: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How large an inner diameter and wire thickness for a plain 30 mm hoop that keeps its shape?"
+  proposal: ''
+  matters: breaks
+  kind: earring
+  to_close: "pool count E06: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What basket height for a 5 mm round stud so it sits close to the ear but takes a back?"
+  proposal: ''
+  matters: does not fit
+  kind: earring
+  to_close: "pool count E08: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Should the two earrings of a figural pair be mirrored, and which way does each face?"
+  proposal: ''
+  matters: looks
+  kind: earring
+  to_close: "pool count E09: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How long is a lever back and where does its hinge go for a 15 mm drop?"
+  proposal: ''
+  matters: does not fit
+  kind: earring
+  to_close: "pool count E10: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What wire diameter and link length for an 18k curb chain 50 cm long that carries a 4 gram pendant?"
+  proposal: ''
+  matters: breaks
+  kind: necklace
+  to_close: "pool count C01: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How does the link size graduate from centre to clasp in a graduated collar?"
+  proposal: ''
+  matters: looks
+  kind: necklace
+  to_close: "pool count C02: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How much gap must two neighbouring station links have so a necklace lies flat on the neck curve?"
+  proposal: ''
+  matters: does not fit
+  kind: necklace
+  to_close: "pool count C04: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What size of lobster clasp suits a 4 mm wide chain?"
+  proposal: ''
+  matters: does not fit
+  kind: necklace
+  to_close: "pool count C05: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is a rigid front section of a necklace curved so it follows the collarbone?"
+  proposal: ''
+  matters: does not fit
+  kind: necklace
+  to_close: "pool count C06: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "In a tennis necklace of 3 mm stones, how long is each link and how much play at the joint?"
+  proposal: ''
+  matters: breaks
+  kind: necklace
+  to_close: "pool count C07: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Where do the chains attach on a centre motif 60 mm wide so it does not flip over?"
+  proposal: ''
+  matters: does not fit
+  kind: necklace
+  to_close: "pool count C08: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How much does a 45 cm cable chain of 1 mm wire weigh in 18k?"
+  proposal: ''
+  matters: looks
+  kind: necklace
+  to_close: "pool count C10: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What inside width and depth for an oval bangle for a 16 cm wrist?"
+  proposal: ''
+  matters: does not fit
+  kind: bracelet, bangle
+  to_close: "pool count G01: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How much clearance per side between hinge knuckles when the bangle is cast in two halves?"
+  proposal: ''
+  matters: does not fit
+  kind: bracelet, bangle
+  to_close: "pool count G05: only part; another wording does find it; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What play in degrees does each joint of a link bracelet need to wrap the wrist?"
+  proposal: ''
+  matters: does not fit
+  kind: bracelet, bangle
+  to_close: "pool count G07: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How is the weight of a heavy bracelet clasp balanced so the face stays on top of the wrist?"
+  proposal: ''
+  matters: does not fit
+  kind: bracelet, bangle
+  to_close: "pool count G08: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What is the largest ratio of thick to thin section next to each other before porosity appears?"
+  proposal: ''
+  matters: breaks
+  kind: any
+  to_close: "pool count F04: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What inside radius should a concave corner have so a polishing tool reaches it?"
+  proposal: ''
+  matters: looks
+  kind: any
+  to_close: "pool count F05: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "Which surfaces of a two tone ring are plated or polished before the parts are joined?"
+  proposal: ''
+  matters: looks
+  kind: any
+  to_close: "pool count F06: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How thick is rhodium plating on white gold and does it change the fit of parts?"
+  proposal: ''
+  matters: does not fit
+  kind: any
+  to_close: "pool count F07: nothing fits; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What surface finish is given inside a ring shank, and how is a comfort fit dome measured?"
+  proposal: ''
+  matters: does not fit
+  kind: any
+  to_close: "pool count F08: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How deep must a hallmark area be and how large a flat for the stamps inside a 2 mm shank?"
+  proposal: ''
+  matters: looks
+  kind: any
+  to_close: "pool count F09: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- question: "At what layer height and orientation is a ring resin printed so the polished faces stay smooth?"
+  proposal: ''
+  matters: looks
+  kind: any
+  to_close: "pool count F10: only part; a sourced line that ask finds"
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_largest_stone_for_band
+  matters: stone lost
+  kind: ring (pave and eternity)
+  to_close: a setter's word on stone size against band width for U cut and shared prong, or designer files measured
+  times: 0
+  improvised: ''
+  status: open
+- row: eternity_gap_between_stones
+  matters: stone lost
+  kind: ring (pave and eternity)
+  to_close: a setter's word, or girdle gaps measured on designer eternity files
+  times: 0
+  improvised: ''
+  status: open
+- row: eternity_resize_coverage
+  matters: does not fit
+  kind: ring (pave and eternity)
+  to_close: a bench jeweller who sizes eternity rings, on the margin at the joint
+  times: 0
+  improvised: ''
+  status: open
+- row: u_cut_and_french_pave
+  matters: looks
+  kind: ring (pave and eternity)
+  to_close: U and French cuts measured on designer files, or a setter's drawing
+  times: 0
+  improvised: ''
+  status: open
+- row: shared_prong_size
+  matters: stone lost
+  kind: ring (pave and eternity)
+  to_close: a setter's word on shared prongs for 2 to 3 mm stones
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_band_thickness_under_stone
+  matters: breaks
+  kind: ring (pave and eternity)
+  to_close: a caster's and setter's word on metal under the culet, or measured files
+  times: 0
+  improvised: ''
+  status: open
+- row: eternity_band_width
+  matters: looks
+  kind: ring (pave and eternity)
+  to_close: designer eternity bands measured, width against stone
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_field_ends
+  matters: looks
+  kind: ring (pave and eternity)
+  to_close: designer files with a half pave shoulder, the end measured
+  times: 0
+  improvised: ''
+  status: open
+- row: eternity_wear_and_choice
+  matters: stone lost
+  kind: ring (pave and eternity)
+  to_close: a setter's or repairer's word
+  times: 0
+  improvised: ''
+  status: open
+- row: eternity_weight
+  matters: looks
+  kind: ring (pave and eternity)
+  to_close: weights of cast designer eternity rings
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_setting_access_and_order
+  matters: does not fit
+  kind: ring (pave and eternity)
+  to_close: a setter's word on the free room beside a wall
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_inside_and_finish
+  matters: looks
+  kind: ring (pave and eternity)
+  to_close: a caster's word on web between azures
+  times: 0
+  improvised: ''
+  status: open
+- row: head_across_fingers
+  matters: does not fit
+  kind: sculpted head
+  to_close: a jeweller or a wearing test; hand measurements
+  times: 0
+  improvised: ''
+  status: open
+- row: stone_eyes
+  matters: stone lost
+  kind: sculpted head
+  to_close: a setter, or a designer file with stone eyes measured
+  times: 0
+  improvised: ''
+  status: open
+- row: carved_pupil
+  matters: looks
+  kind: sculpted head
+  to_close: a chaser or engraver
+  times: 0
+  improvised: ''
+  status: open
+- row: nose_and_mouth_cut
+  matters: looks
+  kind: sculpted head
+  to_close: a caster; designer heads with open mouths measured
+  times: 0
+  improvised: ''
+  status: open
+- row: teeth_and_fangs
+  matters: breaks
+  kind: sculpted head
+  to_close: a caster; broken figural pieces seen by a bench jeweller
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_tip_floor
+  matters: breaks
+  kind: sculpted head
+  to_close: a caster; wear returns on figural rings
+  times: 0
+  improvised: ''
+  status: open
+- row: mane_locks
+  matters: looks
+  kind: sculpted head
+  to_close: designer lion heads measured, or a chaser
+  times: 0
+  improvised: ''
+  status: open
+- row: feather_shape
+  matters: looks
+  kind: sculpted head
+  to_close: a chaser or a designer wing measured
+  times: 0
+  improvised: ''
+  status: open
+- row: human_face_exaggeration
+  question: How much are the features of a small human face deepened or enlarged compared with true proportions so that
+    they read?
+  matters: looks
+  kind: head.figurative, human face
+  to_close: a medal engraver or sculptor; designer files with faces measured
+  times: 0
+  improvised: ''
+  status: open
+- row: smallest_detail_seen
+  matters: looks
+  kind: sculpted head
+  to_close: a printed and cast test strip looked at at arm's length
+  times: 0
+  improvised: ''
+  status: open
+- row: head_balance
+  matters: does not fit
+  kind: sculpted head
+  to_close: a wearing test on a cast piece
+  times: 0
+  improvised: ''
+  status: open
+- row: figure_underside
+  matters: does not fit
+  kind: sculpted head
+  to_close: a jeweller's standard for comfort edges
+  times: 0
+  improvised: ''
+  status: open
+- row: figure_finish
+  matters: looks
+  kind: sculpted head
+  to_close: a finisher; the customer for matte or bright
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_max_opening
+  matters: does not fit
+  kind: openwork
+  to_close: a bench jeweller; snag returns
+  times: 0
+  improvised: ''
+  status: open
+- row: scroll_taper
+  matters: looks
+  kind: openwork
+  to_close: designer scroll files measured along their length
+  times: 0
+  improvised: ''
+  status: open
+- row: scroll_spiral
+  matters: looks
+  kind: openwork
+  to_close: a designer or chaser; scroll files measured
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_bevel
+  matters: looks
+  kind: openwork
+  to_close: a polisher or a pierced-work maker
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_milgrain
+  matters: looks
+  kind: openwork
+  to_close: a tool maker table of millgrain numbers in mm
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_backing
+  matters: does not fit
+  kind: openwork
+  to_close: a jeweller's practice for comfort liners
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_crush_strength
+  matters: breaks
+  kind: openwork
+  to_close: a sample squeezed; a bench jeweller
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_finish
+  matters: looks
+  kind: openwork
+  to_close: a finisher
+  times: 0
+  improvised: ''
+  status: open
+- row: scroll_grammar
+  question: By what rules do designers set the number, size and mirroring of scrolls in a given field (the grammar of
+    a scroll pattern)?
+  matters: looks
+  kind: openwork, scroll
+  to_close: a designer; ornament handbooks with measured plates
+  times: 0
+  improvised: ''
+  status: open
+- row: choker_by_neck
+  matters: does not fit
+  kind: necklace and chain
+  to_close: the customer's measurement; a jeweller
+  times: 0
+  improvised: ''
+  status: open
+- row: curb_link_proportions
+  matters: looks
+  kind: necklace and chain
+  to_close: a chain maker; bought curb and figaro chains measured
+  times: 0
+  improvised: ''
+  status: open
+- row: chain_grams
+  matters: does not fit
+  kind: necklace and chain
+  to_close: the chain supplier's gram weights
+  times: 0
+  improvised: ''
+  status: open
+- row: collar_unit_gap
+  matters: does not fit
+  kind: necklace and chain
+  to_close: a jeweller who made line necklaces; a printed test
+  times: 0
+  improvised: ''
+  status: open
+- row: collar_graduation
+  matters: looks
+  kind: necklace and chain
+  to_close: designer graduated necklaces measured
+  times: 0
+  improvised: ''
+  status: open
+- row: station_spacing
+  matters: looks
+  kind: necklace and chain
+  to_close: designer station necklaces measured
+  times: 0
+  improvised: ''
+  status: open
+- row: centre_piece_attach
+  matters: does not fit
+  kind: necklace and chain
+  to_close: a jeweller; a hang test on a print
+  times: 0
+  improvised: ''
+  status: open
+- row: extender_and_ends
+  matters: looks
+  kind: necklace and chain
+  to_close: a finisher or supplier
+  times: 0
+  improvised: ''
+  status: open
+- row: necklace_weight_total
+  matters: does not fit
+  kind: necklace and chain
+  to_close: a jeweller; wearing tests
+  times: 0
+  improvised: ''
+  status: open
+- row: snake_box_rope_weights
+  question: What do box, snake, rope and wheat chains weigh per length and width?
+  matters: does not fit
+  kind: necklace, bracelet
+  to_close: chain makers weight tables (Italian machine-chain makers or suppliers)
+  times: 0
+  improvised: ''
+  status: open
+- question: "How far does a setter lean the pusher beside a wall?"
+  proposal: "30 degrees from the stone's axis, our judgement (engine/bench/setter.py LEAN_DEG)"
+  matters: stone lost
+  kind: any stone setting
+  to_close: "who can answer: setter. On rg154 the count of beads no pusher reaches hangs on this angle"
+  times: 0
+  improvised: ''
+  status: open

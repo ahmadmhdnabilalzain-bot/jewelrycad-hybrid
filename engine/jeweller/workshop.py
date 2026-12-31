@@ -100,10 +100,13 @@ TOOLS = [
           ['picture', 'path'], picture=TEXT, path={'type': 'string', 'description': 'where to put it, ending in .glb'}),
     _spec('hand_over', 'Give `build.py` to the checker: rebuilt from the photo, measured, drawn, judged by someone else. '
           'It takes several minutes of the job: not for the last ones. '
-          'Accepted, or the reasons. `notes`: what you decided for hidden sides and for casting, for the factory.',
+          'Accepted, or the reasons. `notes`: what you decided for hidden sides and for casting, for the factory. '
+          'What a judge names stays open as a numbered remark: after changing what it names, give `remarks`, one '
+          '{"remark", "box": [left, top, right, bottom] in photo pixels, "before", "after"} for each open one.',
           ['notes'], notes=TEXT, afresh={'type': 'string', 'description': 'only when a piece was accepted before and you '
           'did not start from its build.py: why not'}, changes={'type': 'array', 'items': {'type': 'object', 'properties': {
-              'text': TEXT, 'applied': {'type': 'boolean'}, 'note': TEXT}, 'required': ['text', 'applied']}}),
+              'text': TEXT, 'applied': {'type': 'boolean'}, 'note': TEXT}, 'required': ['text', 'applied']}},
+          remarks={'type': 'array', 'items': {'type': 'object'}}),
     _spec('cut', 'Cut the piece out of `photo.png` by lines you trace: `outline`, a list of closed polygons [[x, y], ..] '
           'round the metal and stones in photo pixels, `holes`, those round what shows background through them. Gives back '
           'the photo with your cut. Only before there is a build.py.', ['outline'],
@@ -154,7 +157,6 @@ class Workshop:
     folder: Path                                    # this job's own folder
     hide: tuple[str, ...] = ()                      # in an exam: the design whose own pages stay closed
     sandbox: bool = True
-    deadline: float | None = None                   # time.monotonic() when the job must end
     handover: object = None                         # callable(notes) -> dict, see handover.py
     forms: object = None                            # callable(picture, target) -> words, see form.py
     reader: object = None                           # callable(sheet) -> words, see judge.coarse
@@ -588,7 +590,7 @@ class Workshop:
             raise ToolError('shape maps are switched off in this job; shape from the photo')
         return _text(self.shapes())
 
-    def _hand_over(self, notes, changes=(), afresh=''):
+    def _hand_over(self, notes, changes=(), afresh='', remarks=()):
         for c in changes:
             if not (isinstance(c, dict) and isinstance(c.get('text'), str) and isinstance(c.get('applied'), bool)
                     and isinstance(c.get('note', ''), str)):
@@ -598,7 +600,7 @@ class Workshop:
         self._lessons_written()
         if why := self._unopened(afresh) or self._unused():
             raise ToolError(why)
-        rep = self.handover(notes, *([list(changes)] if changes else []))
+        rep = self.handover(notes, *([list(changes)] if changes else []), **({'remarks': list(remarks)} if remarks else {}))
         if rep['accepted']:
             self.outcome = {'status': 'delivered', **rep}
             return _text('Accepted. The piece is handed over.')
@@ -620,7 +622,6 @@ class Workshop:
     def program(self, command, minutes: float, writable: Path | None = None) -> tuple[int | None, str, float]:
         """(code or None when stopped, what it printed, seconds). The whole family of processes ends with it. `writable`:
         one more folder the program may write to, the checker's, which the agent cannot name."""
-        left = minutes * 60 if self.deadline is None else min(minutes * 60, self.deadline - time.monotonic())
         env = {k: os.environ[k] for k in (*TOOL_VARS, 'PATH', 'LANG', 'LD_LIBRARY_PATH') if k in os.environ}
         env |= {'PYTHONPATH': str(ROOT / 'engine'), 'PYTHONDONTWRITEBYTECODE': '1', 'HOME': str(self.folder),
                 'TMPDIR': '/tmp', 'MPLBACKEND': 'Agg'}                                        # and none of our keys
@@ -629,7 +630,7 @@ class Workshop:
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace',
                               start_new_session=True) as proc:
             try:
-                said, _ = proc.communicate(timeout=max(left, 1))
+                said, _ = proc.communicate(timeout=max(minutes * 60, 1))
                 code = proc.returncode
             except subprocess.TimeoutExpired:
                 os.killpg(proc.pid, signal.SIGKILL)

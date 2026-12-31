@@ -206,7 +206,7 @@ def _raised(reading: Reading) -> tuple[set[str], set[str]]:
     return _names(reading) | {reading.kind}, plain
 
 
-DECIDED, UNMATCHED = 12, 4                              # rows a brief prints; the rank of a row that is not for the piece
+DECIDED, UNMATCHED = 6, 4                               # rows a brief prints; the rank of a row that is not for the piece
 SHEET_ONLY = {'sprues_and_supports'}                    # a sentence for the spec sheet, no choice of the designer
 SOFT_OR_POINTED = r'princess|emerald|pear|marquise|heart|baguette|trillion|opal|tanzanite|topaz|cornered'
 # rows the pool marks for every piece or every stone that only some readings raise: what the reading must name
@@ -218,6 +218,7 @@ NAMED = {
                                                   or re.search(r'hinge|link|swivel|moving|charm', said)),
 }
 LOOKS = {'figures', 'masters', 'world'}                 # TODO: by file, coarse; a field on the row would say it exactly
+LATER = {'heads', 'openwork', 'chains'}                 # wide maps of one kind: they follow the older rows, never crowd them out
 
 
 def _matched(item: str, reading: Reading, names: set[str], plain: set[str]) -> int:
@@ -235,9 +236,9 @@ def _decided(page: Page, reading: Reading) -> None:
     """The answers already decided for the questions this piece raises (knowledge/decisions/). They never give way."""
     names, plain = _raised(reading)
     page.head('## Decided', 'decided')
-    page.add('A proven row (grade A or B) is not chosen again. A row "our choice (not proven)" is used unless the photo or '
-             'a measurement says otherwise; then write in applied.yaml `file#key: did: what; measured: with what`.')
-    page.add('(file#key: knowledge/decisions/<file>.yaml, where each row names the page with its reasons)')
+    page.add('Grade A or B is not chosen again; "our choice (not proven)" holds unless the photo or a measurement says '
+             'otherwise, then write in applied.yaml `file#key: did: what; measured: with what`.')
+    page.add('(file = knowledge/decisions/<file>.yaml)')
     raised = []                                              # (rank, key, file, row): the piece's own elements first
     said_of = ' '.join(f'{e.name} {e.technique} {e.words}' for e in reading.elements).lower()
     for key, (path, row) in know.decisions().items():
@@ -248,7 +249,7 @@ def _decided(page: Page, reading: Reading) -> None:
             raised.append((rank, key, path, row))
     # what holds a stone or a wall before what is about looks, then the piece's own elements, then settings.yaml;
     # stable, so the file's order after that
-    raised.sort(key=lambda r: (r[2].stem in LOOKS, r[0], r[2].stem != 'settings'))
+    raised.sort(key=lambda r: (r[2].stem in LOOKS, r[2].stem in LATER, r[0], r[2].stem != 'settings'))
     for _, key, path, row in raised[:DECIDED]:
         chosen = re.sub(r'[;,. ]*ask the caster\.?$', '', row['answer'], flags=re.IGNORECASE)
         answer = (f"our choice (not proven): {chosen} - use this value; the sheet says 'ask the caster'" if row['grade'] == 'C'

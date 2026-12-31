@@ -15,6 +15,7 @@ Five at a time. Answer in any words; a number with "about" is fine. Each answer 
 6. How thick do you want a platinum claw, and which platinum alloy do you cast?
 7. Is your seat cut drawn smaller than the stone or slightly larger (we draw girdle + 0.03 mm)?
 8. How much heavier or lighter than our figure is a cast from 1 gram of your resin in 18k?
+9. With your resin and your casting, how thin a wall comes out whole? (We refuse under 0.12 mm.)
 
 ## Your stone setter
 

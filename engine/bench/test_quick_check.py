@@ -79,8 +79,8 @@ def test_a_sound_piece_passes_both():
     rep, told = _signed(piece), []
     assert rep['castable'], rep['failing']
     quick = quick_check.quick_check(piece, told.append)
-    assert quick.refused == [] and set(quick.seconds) == {'bodies and overlap', 'coarse turns', 'fills', 'thin metal', 'stone gaps'}
-    assert len(told) == 5 and all(': ok' in line for line in told), told
+    assert quick.refused == [] and set(quick.seconds) == {'bodies and overlap', 'coarse turns', 'nicks', 'fills', 'thin metal', 'stone gaps'}
+    assert len(told) == 6 and all(': ok' in line for line in told), told
 
 
 def _refused_by_both(piece: Piece, faults: dict[str, tuple]) -> None:
@@ -102,10 +102,36 @@ def test_a_thin_plate_is_refused_by_both():
     _refused_by_both(_thin_plate(), {'quality gate: gauges: thickness': (8.9, 0, 0), 'machines:': (8.9, 0, 0)})
 
 
+def test_a_nick_is_refused_by_both():
+    metal, at = _sound()
+    ball = (.15 ** 2 + .06 ** 2) / .12                                       # 0.3 across and 0.06 deep in the plate's face
+    face = .75                                                               # the plate is 1.5 thick
+    pit = m3d.Manifold.sphere(ball, 96).translate((3.5, -3.5, face + ball - .06))
+    fine = mesh(metal - pit).subdivide_to_size(.1, max_iter=20)              # a face with points to judge by
+    _refused_by_both(_piece(fine, at), {'nick:': (3.5, -3.5, .75)})
+
+
 def test_stray_overlap_coarse_and_bad_fills_are_refused_by_both():
     _refused_by_both(_many_faults(), {
         'bodies: 3': (9, 4, 0), 'overlap:': (4.5, 3, 0), 'quality gate: detail': (0, -3, 0),
         'fill enamel_red: 100 %': (-3, 4, 0), 'fill pearl: touches no metal': (9, 9, 0)})
+
+
+def test_a_thin_blade_is_told_as_the_sign_off_tells_it_by_kind():
+    """A 0.15 mm fin 2 mm long is a small dead end to the grading (a tip): it was left out of the quick check. Both now
+    list the places under a casting service's floor by shape, blades first."""
+    metal, at = _sound()
+    fin = _box([2, 0.15, 0.75], (-3, 4, 1.075))
+    wire = m3d.Manifold.cylinder(1.6, 0.21, 0.21, 48, True).translate((3, 4, 1.45))
+    piece = _piece(mesh(metal + fin + wire), at)
+    quick = quick_check.quick_check(piece)
+    blades = [line for line in quick.thin if 'blade' in line]
+    bars = [line for line in quick.thin if ' bar' in line]
+    assert len(blades) == 1 and '0.16 mm at [-3' in blades[0], quick.thin
+    assert len(bars) == 1 and '0.42 mm at [3' in bars[0] and quick.thin.index(blades[0]) < quick.thin.index(bars[0]), quick.thin
+    notes = _signed(piece)['notes']
+    for line in blades + bars:
+        assert NAMED.sub('', line) in notes, (line, notes)
 
 
 def test_a_coarse_turn_names_the_casting_and_the_place():

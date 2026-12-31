@@ -26,20 +26,18 @@ from pathlib import Path
 from PIL import Image
 
 import preprocess
-from deadline import LIMIT_SECONDS
 from bench import cutout, shape_map
 
 from . import handbook
 from .form import Forms
 from .handover import Handover
-from .judge import coarse, judge
+from .judge import close, coarse, judge
 from .model import Model, NoAnswer
 from .workshop import SHAPE_TOOL, TOOLS, ToolError, Workshop, picture
 
 
 @dataclass(frozen=True)
 class Limits:
-    minutes: float = LIMIT_SECONDS / 60          # the ceiling (tools/gate_rules.py), not a time to fill
     dollars: float = 25
     turns: int = 400
     forms: int = 3                               # rough 3D forms it may buy
@@ -71,9 +69,7 @@ class Job:
         kept = self.state.get('hide', [] if self.talk.exists() else hide)
         self.state['hide'] = [h for h in kept if h in hide]
         self.start = clock() - self.state['seconds']
-        until = time.monotonic() + limits.minutes * 60 - self.state['seconds']
-        self.model.until = self.judging.until = until
-        self.shop = Workshop(self.bench, tuple(hide), sandbox, deadline=until)
+        self.shop = Workshop(self.bench, tuple(hide), sandbox)
         self.shop.reader, self.shop.looks = (lambda sheet: coarse(self.judging, sheet)), self.state.get('looks', 0)
         self.shop.forms = Forms(self.folder / 'forms', limits.forms)
         self.tools = TOOLS
@@ -82,7 +78,7 @@ class Job:
         asked = {k: v for k, v in order.items() if k in ORDER_FIELDS}
         self.shop.handover = Handover(self.shop, self.folder / 'photo.png', asked, self.folder / 'handover',
                                       self._judge, tries=self.state['tries'], records=self._records,
-                                      wishes=handbook.wishes(order))
+                                      closer=self._close, wishes=handbook.wishes(order))
 
     # ---- who answered ----
     def _credit(self, role: str, models: list) -> None:
@@ -91,6 +87,11 @@ class Job:
     def _records(self) -> dict:
         """The models that answered, which after a refusal is not the one that was asked."""
         return {role: self.state.get(role, []) for role in ('designed_by', 'judged_by')}
+
+    def _close(self, sheet, remark: dict, measure: dict) -> str:
+        reply, answered = close(self.judging, sheet, remark, measure)
+        self._credit('judged_by', [answered] if answered else [])
+        return reply
 
     def _judge(self, photo, pictures: dict, facts: dict) -> dict:
         verdict = judge(self.judging, photo, pictures, facts)
@@ -165,9 +166,9 @@ class Job:
     def used(self) -> tuple[float, str]:
         """(share of the tightest limit used, all of it in words)."""
         minutes, dollars = (self.clock() - self.start) / 60, self.spent()
-        share = max(minutes / self.limits.minutes, dollars / self.limits.dollars, self.state['turns'] / self.limits.turns)
-        return share, (f'[{minutes:.0f} of {self.limits.minutes:.0f} minutes and {100 * share:.0f} % of the whole allowance '
-                       f'used' + ('; hand over what you have, then improve it]' if share > HURRY else ']'))
+        share = max(dollars / self.limits.dollars, self.state['turns'] / self.limits.turns)     # no total time (#114)
+        return share, (f'[{minutes:.0f} minutes so far, {100 * share:.0f} % of the whole allowance used'
+                       + ('; hand over what you have, then improve it]' if share > HURRY else ']'))
 
     # ---- the work ----
     def _opening(self) -> list[dict]:
