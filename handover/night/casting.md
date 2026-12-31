@@ -31,14 +31,13 @@ No depth-and-area line parts the planted membranes from the designers, so only E
 - A surface sample rarely lands on a hole's axis or a thin fin: re-centre, and sample fins at 0.05.
 - A test hollow must be drained, or `voids` does the refusing. `manifold.ray_cast`: long rays in 0.5 mm steps.
 - Manifold's `batch_hull` differs run to run; Qhull for posts that must come out the same (rg154).
-- `test_known_refused` rg158 and sunflower fetch photos from the training originals.
+- `test_known_refused` rg158 and sunflower fetch photos (training originals; the tip also reads two from a release).
 
 ## Not covered (thin walls)
 - Tapered blades 0.015 to 0.12 mm thick whose faces meet at 13 to 25 degrees and are under 1 mm long (over 1 mm
   and under 0.1 thick, `edge.feather` catches them). Only the sampled reading sees them, and it depends on where the
   samples fall: an ideal 14 degree wedge was found under 1 seed in 10, a 20.7 degree one under none.
 - Walls found under every seed: two faces within 13 degrees (planted 0.055 membrane and 11.8 degree blade).
-
 ### Those tapers on 28 stored meshes (measured only, nothing refuses them; patches are per face, 0.04 mm2 and up)
 | piece | under 1 mm, not caught | walls refused / feather now | thinnest patch: mm, angle, long, x,y,z |
 |---|---|---|---|
