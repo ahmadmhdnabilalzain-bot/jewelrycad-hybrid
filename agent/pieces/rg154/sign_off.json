@@ -24,7 +24,9 @@
   "First set and tighten the 13 stones of the row: without the flower a 0.5 mm pusher reaches all 28 beads with 0.29 mm or more to spare, in both weights. The two stones behind the legs (sixth and eighth from the left) go in leaning, with 0.1 mm to spare.",
   "Then join the flower, straight down, at three faces: the tops of the two legs under the upper petal (0.3 to 0.4 mm2 each) and the end of the arm against the core under the centre stone (about 0.7 mm2, light version 0.5). Laser weld, no flame: the row is set. Lay a small fillet of weld round both leg tops, fill the seam at the arm and polish it away.",
   "Set the centre stone last.",
-  "The tips of the petals bend if they catch hard. A pull straight up or down at the tip of the right or lower petal starts to bend it at its root, as cast, at 3.8 N (light version 3.4 N), about 0.35 kg. A snag on clothing is taken as 20 N, 2 kg: our assumption, no source; the 90 MPa yield of cast 18k behind the figures is itself of low grade. So: age harden the flower before it is joined, and tell the wearer.",
+  "For the wearer: the petals are fine and can bend if caught on cloth; take the ring off for sport and sleep.",
+  "How much, for scale. All three by the same sum, 18k as cast at 90 MPa: a pull at a petal's tip starts to bend it at 3.8 N (light version 3.4 N); a push at the tip of a round claw 1.0 mm thick and 3 mm high at 2.9 N; a sideways pull on the stone of a solitaire, 5 mm over a shoulder of 1.7 x 1.7 mm, at 14.7 N. The yield value is unproven, so these compare and promise nothing.",
+  "Recommended, not a promise: age harden the flower before it is joined.",
   "nicks not judged by measuring on: left (57%), right (48%), front (100%), back (100%), bottom (46%), top (92%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting",
   "cast in 2 parts (ring, flower), then laser welded: set the stones marked set before a part first, join, then the rest"
  ],
@@ -1438,7 +1440,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "40d6d8901739",
+ "rules": "127894c1639b",
  "weight": {
   "cast_g": 1.636,
   "stones_g": 0.018,
@@ -1480,7 +1482,9 @@
    "First set and tighten the 13 stones of the row: without the flower a 0.5 mm pusher reaches all 28 beads with 0.29 mm or more to spare, in both weights. The two stones behind the legs (sixth and eighth from the left) go in leaning, with 0.1 mm to spare.",
    "Then join the flower, straight down, at three faces: the tops of the two legs under the upper petal (0.3 to 0.4 mm2 each) and the end of the arm against the core under the centre stone (about 0.7 mm2, light version 0.5). Laser weld, no flame: the row is set. Lay a small fillet of weld round both leg tops, fill the seam at the arm and polish it away.",
    "Set the centre stone last.",
-   "The tips of the petals bend if they catch hard. A pull straight up or down at the tip of the right or lower petal starts to bend it at its root, as cast, at 3.8 N (light version 3.4 N), about 0.35 kg. A snag on clothing is taken as 20 N, 2 kg: our assumption, no source; the 90 MPa yield of cast 18k behind the figures is itself of low grade. So: age harden the flower before it is joined, and tell the wearer.",
+   "For the wearer: the petals are fine and can bend if caught on cloth; take the ring off for sport and sleep.",
+   "How much, for scale. All three by the same sum, 18k as cast at 90 MPa: a pull at a petal's tip starts to bend it at 3.8 N (light version 3.4 N); a push at the tip of a round claw 1.0 mm thick and 3 mm high at 2.9 N; a sideways pull on the stone of a solitaire, 5 mm over a shoulder of 1.7 x 1.7 mm, at 14.7 N. The yield value is unproven, so these compare and promise nothing.",
+   "Recommended, not a promise: age harden the flower before it is joined.",
    "nicks not judged by measuring on: left (58%), right (47%), front (100%), back (100%), bottom (47%), top (92%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting",
    "cast in 2 parts (ring, flower), then laser welded: set the stones marked set before a part first, join, then the rest"
   ],
@@ -2874,7 +2878,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "40d6d8901739",
+  "rules": "127894c1639b",
   "weight": {
    "cast_g": 1.541,
    "stones_g": 0.018,
@@ -2945,8 +2949,8 @@
  "stamp": {
   "round": 9,
   "first_signed": "2026-12-30T17:53:33+00:00",
-  "signed": "2026-12-31T04:30:46+00:00",
-  "minutes": 637.2,
-  "sign_minutes": 5.9
+  "signed": "2026-12-31T05:10:12+00:00",
+  "minutes": 676.6,
+  "sign_minutes": 5.6
  }
 }

@@ -129,10 +129,11 @@ BENCH = ('Cast it in TWO parts, rg154_ring.stl and rg154_flower.stl, set the row
          'the end of the arm against the core under the centre stone (about 0.7 mm2, light version 0.5). Laser weld, no flame: the row is '
          'set. Lay a small fillet of weld round both leg tops, fill the seam at the arm and polish it away.',
          'Set the centre stone last.',
-         'The tips of the petals bend if they catch hard. A pull straight up or down at the tip of the right or lower petal starts to bend '
-         'it at its root, as cast, at 3.8 N (light version 3.4 N), about 0.35 kg. A snag on clothing is taken as 20 N, 2 kg: our assumption, '
-         'no source; the 90 MPa yield of cast 18k behind the figures is itself of low grade. So: age harden the flower before it is '
-         'joined, and tell the wearer.')
+         'For the wearer: the petals are fine and can bend if caught on cloth; take the ring off for sport and sleep.',
+         'How much, for scale. All three by the same sum, 18k as cast at 90 MPa: a pull at a petal\'s tip starts to bend it at 3.8 N '
+         '(light version 3.4 N); a push at the tip of a round claw 1.0 mm thick and 3 mm high at 2.9 N; a sideways pull on the stone of a '
+         'solitaire, 5 mm over a shoulder of 1.7 x 1.7 mm, at 14.7 N. The yield value is unproven, so these compare and promise nothing.',
+         'Recommended, not a promise: age harden the flower before it is joined.')
 LEG_R = 0.31                                   # half its thickness
 LEG_LOW = -0.95                                # so far under the band's face it has sunk wholly into the flank: no end stands proud
 LEG_FACE = 0.83                                # where its middle passes the face, along the finger
