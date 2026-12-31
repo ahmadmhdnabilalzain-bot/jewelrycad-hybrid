@@ -7,6 +7,8 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
+import trimesh
+
 ENGINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE))
 import manifold3d as m3d  # noqa: E402
@@ -14,6 +16,7 @@ import numpy as np  # noqa: E402
 import trimesh  # noqa: E402
 
 import design_spec  # noqa: E402
+import export  # noqa: E402
 import seats  # noqa: E402
 from bench import checklist, claws, stone_plan  # noqa: E402
 from bench.piece import Piece  # noqa: E402
@@ -75,6 +78,20 @@ def test_a_tennis_bracelet_opens_for_the_setter():
 
 def test_a_line_bracelet_opens_for_the_setter():
     check('glbr0013')
+
+
+def test_the_written_file_is_compared_with_the_drawn_piece_cleaned_alike():
+    piece = built('glbr0013')
+    made = claws.open_piece(Piece(seats.manifold_to_trimesh(piece.metal()), list(piece.stones), None, None, [], assembly=piece))
+    sent = export.clean_for_stl(made.metal)[0]
+    claws.check_written(made.as_set, sent, made.stones)
+    lump = trimesh.creation.box((1.0, 1.0, 1.0))     # planted: metal under the run that the file does not have
+    lump.apply_translation([made.as_set.bounds[:, 0].mean(), 0.0, made.as_set.bounds[0, 2] - 0.2])
+    try:
+        claws.check_written(trimesh.util.concatenate([made.as_set, lump]), sent, made.stones)
+    except claws.ClawError:
+        return
+    raise AssertionError('planted metal away from the stones was not refused')
 
 
 def test_a_station_bracelet_opens_for_the_setter():
