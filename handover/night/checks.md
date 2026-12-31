@@ -51,7 +51,7 @@ Item 13: a turn failure is placed where the facets turn (`bench.facets`), not at
 19 not reproduced: `gem_fit._on_metal` now asks only within ON_MM (same answers, 1-4x faster; old worst 0.38 s on rg154).
 ## Also done: a delivery folder holding stale casting files is refused (`test_delivery_folder`). N7, r4, r5 declare their hinges. `sign_record sign` exits 1
 on a refusal. Closures: handed to their session as `closure-from-checks.patch`. Drain change and stray-metal note: taken out again.
-## Claws: `bench/claw_size.py` in `sign_off`, remarks only (`test_claw_size`); refuses nothing until the lead has read the second table
+## Claws: a shaft under 0.45 (14/18k), 0.52 (21k), 0.55 (22k, both derived rows) refuses (`test_claw_size`); notch and 0.45-0.50 remarks. All 28 stored pieces pass
 Per claw on the written file: shaft (clear of the stone, under the tip; 0.45 CD-033, 0.50 CD-034) and what the notch leaves (0.60, SPB-002). A claw first
 showing over a high rim is read at its widest; a claw-set stone with under two claws read is said. glbr0031 at 535b58aa: shaft 0.41, 112 of 124.
 ## Paper skins (under SEAM_MM 0.015): told by `castability.paper_skins` (`test_paper_skin`); rg193 at e6afcef1: 7 places. 9 of 28 pieces have one
