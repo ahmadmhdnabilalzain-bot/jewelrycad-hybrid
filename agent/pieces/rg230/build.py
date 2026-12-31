@@ -29,7 +29,10 @@ from final_check import ReadStones
 BORE = size('finger')
 THIN = 0.0001                                   # mm, how far taking out spare faces may move the skin
 STEP = 0.028                                    # mm, the grid of the skin
-CREASE, FILLET = 0.13, 0.15                     # mm, where a wire meets a wire; where one meets the collet or the band
+# mm: where a crease runs out in a point no fillet reaches it (the middle curl's ball against its own neck, the mouth
+# between the middle curl and the back wire): x y z, how far round it the skin is softened, by how much
+FOLDS, FOLD_MM = np.array([[0.0, -2.05, 9.9, .45], [.43, -3.21, 9.93, .4]]), 0.05
+CREASE, FILLET = 0.19, 0.15                     # mm, where a wire meets a wire; where one meets the collet or the band
 # read off the band's outline on the photo, 1660 places, 0.9 px rms (0.009 mm)
 CAMERA = camera.Camera(np.array([[-0.76615818, 0.64238633, 0.01847828], [-0.41821742, -0.52021673, 0.74462658],
                                  [0.48795065, 0.56277381, 0.66722545]]), 135.7518619504, 13832.1005728342, 1130.4031933809,
@@ -65,9 +68,9 @@ PLAN = {
             '-1.82,-4.14,-.57 -1.99,-3.7,-.52 -1.86,-3.3,-.45 -1.52,-3.15,-.4'),
     'G': px('-4.72,.08,-.94 -4.38,.1,-.92 -3.79,.11,-.57 -3.27,.03,-.205 -2.82,-.18,-.035 -2.53,-.56,-.02 '
             '-2.45,-1.05,-.08 -2.62,-1.48,-.14 -2.95,-1.75,-.24 -3.45,-1.9,-.4 -4,-2.01,-.56 -4.5,-2.02,-.7 '
-            '-5.1,-1.92,-.8 -5.65,-1.58,-.88 -5.55,-1.18,-.84 -4.9,-1.08,-.68 -4.3,-1.08,-.5'),
-    'F': px('-.6,-.6,0 -1.05,-1.08,-.02 -1.35,-1.42,-.06 -1.52,-1.62,-.1'),
-    'K': px('1.38,-2.5,-.13 1.52,-2.76,-.13 1.67,-3.02,-.13 1.82,-3.28,-.13')}         # a brace under the touch of C and B, unseen from above
+            '-5.2,-1.95,-.83 -5.93,-1.62,-.95 -5.83,-1.2,-.93 -5,-1.08,-.71 -4.3,-1.08,-.5'),
+    'F': px('-.6,-.6,0 -1.05,-1.08,-.02 -1.35,-1.42,-.045 -1.52,-1.62,-.06'),
+    'K': px('1.54,-2.5,-.05 1.62,-2.76,-.12 1.71,-3.02,-.12 1.8,-3.28,-.03')}         # a brace under the touch of C and B, unseen from above
 
 
 def gauge(name: str, along: np.ndarray, size: float, flare: float = .65) -> np.ndarray:
@@ -75,10 +78,13 @@ def gauge(name: str, along: np.ndarray, size: float, flare: float = .65) -> np.n
     root is buried thin in the wire it grows out of, so that the stem does not swell where the two join."""
     size, left = np.full(len(along), size), along[-1] - along
     if name == 'F':                              # the bridge behind the stone: a saddle, flared to both ends
+        flare = flare if flare != .1 else -.02   # wider there, not higher: it would swell the back wire from below
         return size * (.92 + flare * np.abs(2 * along / along[-1] - 1) ** 2.5)
     if name != 'K':
-        ball = 1.0 if name in 'CG' else SWELL    # G's lies free between its strands, C's is set off by its neck: no more fits
+        ball = {'C': 1.0, 'G': 1.06}.get(name, SWELL)   # G's lies between its strands, C's is set off by its neck: no more fits
         thin, start, run = (NECK, .85, .55) if name == 'C' else (TAPER, 1.0, .75)          # C: a neck, its ball set off
+        if name == 'G' and flare == .1:          # the far turn runs out low and thin along the band, as on the photo
+            size *= 1 - .18 * np.exp(-((left - 1.75) / .75) ** 2)
         size *= 1 - (1 - thin) * _ease((2.4 - left) / 1.4) + (ball - thin) * _ease((start - left) / run)
     return size * (ROOT + (1 - ROOT) * _ease((along - .15) / .95)) if name in 'BCE' else size
 
@@ -119,7 +125,7 @@ def curves() -> list[wires.Wire]:
         fine = np.linspace(0, along[-1], int(along[-1] / 0.003))
         at = CubicSpline(along, p)(fine)
         out.append(Stroke(name, at[:, :2], width=gauge(name, fine, w), height=gauge(name, fine, h, .1), lift=at[:, 2],
-                              smooth=None, fillet=CREASE))
+                              smooth=None, fillet=.14 if name == 'K' else CREASE))
     return out
 
 
@@ -203,7 +209,7 @@ def skin(shank: Shank, paths, step: float):
     """The piece's skin on a grid that runs along the band: s round the finger, v across in shares of the band's width, h
     out from the finger. A cubic grid crosses the band's edges and leaves a saw line there; on this one they are rows."""
     turn = 2 * np.pi
-    head, coarse = 0.62, 0.05                                   # rad that hold the scrolls; mm along the plain band
+    head, coarse = 0.67, 0.05                                   # rad that hold the scrolls; mm along the plain band
     n_head = int(np.ceil(2 * head * SCROLL.r / step))
     n_back = int(np.ceil((turn - 2 * head) * SCROLL.r / coarse))
     pieces = []
@@ -251,11 +257,24 @@ def solid(shank: Shank, step: float = STEP):
 
 def _near(p: np.ndarray, paths, shank: Shank, step: float) -> np.ndarray:
     """The piece's distance at p; the wires are only asked for near the head."""
+    out = _plain(p, paths, shank, step)
+    soft = _ease(1.5 * (1 - np.linalg.norm(p[:, None] - FOLDS[:, :3], axis=2) / FOLDS[:, 3]).max(1))
+    fold = soft > 0
+    if fold.any():
+        round_ = np.stack(np.meshgrid(*[[-1, 0, 1]] * 3), -1).reshape(-1, 3) * FOLD_MM
+        near = _plain((p[fold][:, None] + round_).reshape(-1, 3), paths, shank, step).reshape(-1, len(round_)).mean(1)
+        out[fold] += soft[fold] * (near - out[fold])
+    return out
+
+
+def _plain(p: np.ndarray, paths, shank: Shank, step: float) -> np.ndarray:
     out = np.empty(len(p), np.float32)
     head = p[:, 2] > LOW
     if head.any():
-        out[head] = np.maximum(wires._field(p[head], paths, shank, FILLET, step),        # no wire's root in the finger hole
-                               BORE / 2 - np.hypot(p[head, 0], p[head, 2]))
+        q = p[head]                              # the wires among themselves, then the band and the collet: two fillets
+        d = wires.blend(shank.distance(q).astype(np.float32), wires._field(q, paths, None, CREASE, step), FILLET)
+        d[np.abs(d) < 1e-3 * step] = 1e-3 * step # as wires._field: a surface through a grid point makes slivers
+        out[head] = np.maximum(d, BORE / 2 - np.hypot(q[:, 0], q[:, 2]))                 # no wire's root in the finger hole
     out[~head] = shank.distance(p[~head])
     return out
 
