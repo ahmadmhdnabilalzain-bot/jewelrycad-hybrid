@@ -887,8 +887,9 @@ def assembly(walls: Walls = STANDARD) -> model.Piece:
     about = (0.0, 0.0, OPENS_WAY), 0.0, OPENS, tuple(hinge_frame()[:, 3])
     opening = model.Hinge(J.Motion('rotate', *about), (LONG, 'hinge pin'), removed=('clasp pin', BALL),
                           mouth_at=(*on_plane(CLASP_AT), CLASP_LOW), mouth_mm=MOUTH)
+    # no link ball to short half: its middle knuckle is held by the pin and the long half's knuckles round it, which `opens.py` proves
     return model.Piece('bangle_hinged', [(SHORT, short), (LONG, long)], inside_width(short + long), WRIST_WIDE, hardware=pins,
-                       links=[(LONG, 'hinge pin'), (LONG, SHORT), (BALL, 'clasp pin'), (BALL, SHORT), (BALL, LONG)], hinges=[opening])
+                       links=[(LONG, 'hinge pin'), (LONG, SHORT), (BALL, 'clasp pin'), (BALL, LONG)], hinges=[opening])
 
 
 def inside_width(metal: m3d.Manifold) -> float:

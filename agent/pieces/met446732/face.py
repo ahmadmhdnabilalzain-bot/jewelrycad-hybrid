@@ -275,7 +275,7 @@ def halves(long: float, side: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, 
     two, one = (f.folded() for f in flanks)
     h = np.arange(two.shape[1]) * GRID
     X, H = np.meshgrid(m.x, h, indexing='ij')
-    return m.x, h, two - scales(X, H), one - pits(X, H)
+    return m.x, h, two - scales(X, H), one - scales(X, H) * ease((1.9 - H) / .5)
 
 
 def on_flank(points, flank: int) -> list:
@@ -309,7 +309,7 @@ def muzzle(base: Map, side: int, flank: int) -> Map:
 
 
 def scales(X: np.ndarray, H: np.ndarray) -> np.ndarray:
-    """The crown's fine overlapping scales, view 2's side: mm to take away."""
+    """The crown's fine overlapping scales, worn nearly flat: mm to take away."""
     rng, out = np.random.default_rng(33), np.zeros(X.shape)
     for row, h in enumerate(np.arange(.1, 2.2, .24)):
         for x in np.arange(8.4, 13.5, .42) + (.21 if row % 2 else 0):
@@ -317,17 +317,6 @@ def scales(X: np.ndarray, H: np.ndarray) -> np.ndarray:
             r, a = np.hypot(u, v), np.arctan2(v, u)
             arc = np.exp(-((r - .22) / .055) ** 2) * (np.cos(a) > -.25)
             out = np.maximum(out, .013 * arc * np.clip((13.4 - X) / .5, 0, 1) * np.clip((X - 8.3) / .5, 0, 1))
-    return out
-
-
-def pits(X: np.ndarray, H: np.ndarray) -> np.ndarray:
-    """Two loose rows of small three-cornered punch marks, view 1's side."""
-    rng, out = np.random.default_rng(5), np.zeros(X.shape)
-    for h, first in ((.85, 9.9), (1.3, 10.3)):
-        for x in np.arange(first, 13.3, .58):
-            u, v = X - x - rng.normal(0, .09), H - h - rng.normal(0, .08)
-            a = rng.uniform(.09, .13)
-            out = np.maximum(out, .06 * np.clip(1 - np.maximum(-u, .5 * u + .87 * abs(v)) / a, 0, 1))
     return out
 
 
