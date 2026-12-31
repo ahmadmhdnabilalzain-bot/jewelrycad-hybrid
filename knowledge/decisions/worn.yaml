@@ -502,9 +502,9 @@ decisions:
     when: choosing pin length and tip for a brooch
     for: [brooch]
     page: agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)
-    answer: As long as the back allows, ending under the outline (1 to 2 mm short of the edge), the point reaching past the catch by 1 to 2 mm at most; a long, smooth tapered point, stoned and polished, no flat or burr, which goes between threads instead of cutting. Measure both on the model; ask the maker
+    answer: Make the pin stem as long as the back allows; on a very long span use about 1.0 mm (18 gauge), since 0.8 flexes and can pull out of the catch. The point is a long smooth taper, stoned and polished, ending 1 to 2 mm past the catch at most; measure it on the model
     grade: C
-    basis: Lewton-Brain pinback hints (long small taper, opened) and our judgement for the margins; ask the maker
+    basis: 'Orchid thread 9239, placing pin stems (forum, opened): longest stem, 18 gauge for long spans; Lewton-Brain pinback hints (opened): long taper; the 1 to 2 mm is our judgement'
     agrees: []
     supersedes: []
 
@@ -592,7 +592,7 @@ decisions:
     page: agent/skills/clasps.md
     answer: 'Wall 0.8 to 1.0 or more on a hollow one (1.0 for wide or 21k and 22k), a rib or closed section, not an open shell; round it on a mandrel and planish or tumble to work harden, never only by casting; hinge and tongue aligned. A heat-treatable 18k can be aged: ask the caster'
     grade: C
-    basis: Ganoksin threads on work hardening bangles (read; anneal then tumble or planish) and our judgement; ask the caster
+    basis: 'Orchid thread 45904 (forum, opened): cast metal is less elastic than wrought; Orchid thread 38708, hardening 14k bracelets (opened: tumbling hardens); the walls are our judgement'
     agrees: []
     supersedes: []
 
@@ -678,9 +678,9 @@ decisions:
     when: choosing wall of a cuff that is bent to put on
     for: [bracelet.cuff, bracelet.bangle]
     page: agent/skills/clasps.md
-    answer: 'A cuff bends each time: solid or 1.0 to 1.5 wall, work hardened, no hollow thin shell; a closed or hinged bangle may be hollow with 0.8 or more. Ask how it is put on; measure'
+    answer: 'A cuff bends every time it goes on: a thin cast cuff can crack at the point of most stress, so forge or saw it from sheet, or cast it solid and thick (forum answers 2 to 4 mm) and size it right. A closed or hinged bangle may be hollow, walls 0.8 to 1.0; ask the caster and measure'
     grade: C
-    basis: cuff_fit and bangle_hollow_build; our judgement
+    basis: 'Orchid thread 45904, silver cuff bracelets thickness (forum, opened): cast metal is less elastic than wrought; the hollow wall is our judgement'
     agrees: []
     supersedes: []
 

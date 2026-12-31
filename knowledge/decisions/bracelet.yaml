@@ -232,3 +232,14 @@ decisions:
     basis: our own judgement, no published figure searched out; measure; no code holds it
     agrees: []
     supersedes: []
+
+  tennis_basket_base_metal:
+    question: What is the least metal under each basket of a tennis bracelet so it takes knocks?
+    when: the foot and base of the baskets on a line or tennis bracelet
+    for: [bracelet.tennis]
+    page: agent/skills/stones.md
+    answer: "Keep 0.4 to 0.6 mm between the culet and the back face, and the basket foot a closed frame at least 0.8 to 1.0 thick in 18k (more in 21k and 22k), so a knock lands on metal and not on the point; measure it on the model and ask the setter"
+    grade: C
+    basis: the 0.4 under the culet is brc_bangle_stones; the frame figure is our judgement, no published minimum found
+    agrees: []
+    supersedes: []
