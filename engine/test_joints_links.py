@@ -12,6 +12,7 @@ import numpy as np  # noqa: E402
 import bracelet as B  # noqa: E402
 import joints as J  # noqa: E402
 import parts as P  # noqa: E402
+from joints import check  # noqa: E402
 from joints import rings as R  # noqa: E402
 from joints import tennis as T  # noqa: E402
 from joints.base import box, rotation_about, union  # noqa: E402
@@ -53,6 +54,33 @@ def open_eye_is_caught():
     slot = box((-2, 2), (-3, 0), (-0.75, 0.75))  # wider than the 0.8 pin
     bodies = tuple(replace(b, solid=b.solid - slot) if b.name == "eye" else b for b in j.bodies)
     assert any("comes out" in f for f in J.failures(replace(j, bodies=bodies))), "a slotted eye still holds?"
+
+
+def a_large_body_is_judged_as_a_small_one():
+    """joints.check looks only at the metal near the joint once a pair has over LARGE triangles. A link that escapes and one
+    that holds, each with a long bar of far metal: the same verdict and offset with and without the crop, and again with
+    both bodies split into more than LARGE triangles each."""
+    line, joint = B.line_link(4.0), T.tennis_joint(4.24)
+    bar = lambda x: box((x, x + 30), (-0.5, 0.5), (-0.5, 0.5))
+    held = [union(b.solid for b in joint.bodies if b.side == side) for side in "ab"]
+    pairs = {"escapes": (line.manifold + bar(-32), line.manifold.translate([line.pitch, 0, 0])),
+             "holds": (held[0] + bar(held[0].bounding_box()[0] - 29.9), held[1])}
+    usual = check.LARGE
+    for name, (fixed, moving) in pairs.items():
+        found = {}
+        try:
+            for road, check.LARGE in (("whole", 10**12), ("cropped", 0)):
+                found[road] = J.escape_offset(fixed, moving)
+        finally:
+            check.LARGE = usual
+        near = check._meeting(fixed, moving, check.REACH + 2 * check.STEP)
+        assert near.volume() < 0.8 * fixed.volume(), "the bar is not far metal: this tests no crop"
+        many = [m.refine(int(np.ceil(np.sqrt(1.05 * usual / m.num_tri())))) for m in (fixed, moving)]
+        assert min(m.num_tri() for m in many) > usual
+        found["many triangles"] = J.escape_offset(*many)
+        assert (found["whole"] is not None) == (name == "escapes"), found
+        assert len(set(found.values())) == 1, f"{name}: the crop changes the answer: {found}"
+        print(f"  {name}: {found['whole']} whole, cropped, and at {[m.num_tri() for m in many]} triangles")
 
 
 def basket(pitch: float) -> m3d.Manifold:
@@ -130,6 +158,7 @@ def checks_the_clasp(name: str, karat: int):
 
 def main():
     todays_line_link_comes_apart()
+    a_large_body_is_judged_as_a_small_one()
     for karat, pitches in PITCHES.items():
         for pitch in pitches:
             checks_the_tennis_joint(pitch, karat)
