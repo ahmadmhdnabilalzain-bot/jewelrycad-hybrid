@@ -12,7 +12,7 @@ import trimesh
 
 from .. import rods
 
-STYLES = ('loops', 'arches', 'trellis', 'scroll')
+STYLES = ('loops', 'arches', 'trellis', 'scroll', 's_scroll')
 TOP = (3.0, 25.0)         # mm across the top rail, middle to middle
 OVAL = 1.8                # the longest the plan may be of its width
 WIRE = (0.6, 1.4)         # mm
@@ -24,8 +24,9 @@ SCROLL_BAY = 6           # wires across a bay, at least, for a pair of curls to 
 # one curl of a pair: (across the half bay, 0 at its middle; up the wall, 0 to 1); the other is its mirror image
 CURL = ((.15, 0), (.6, .12), (.8, .5), (.7, .8), (.48, .95), (.34, .82), (.36, .66), (.5, .6))
 CURL_OUT = .4            # bays from a bay's middle to the curl's outer side
-ALONG = 40                # points along one loop or arch
+ALONG = 40                # points along one loop, arch or S curl
 SWELL = 1.35              # a loop's sides against its wire; it tapers back to the wire at the rails
+CURL_END = 0.6            # an s_scroll's radius at its end, of the radius it starts with
 
 
 def ring(top, height: float, count: int, *, style: str = 'loops', wire: float = 0.8, rail: float = 1.0) -> trimesh.Trimesh:
@@ -53,6 +54,8 @@ def ring(top, height: float, count: int, *, style: str = 'loops', wire: float = 
         raise ValueError(f'the trellis diamonds close at a height of {height:g} mm and {count} bays: use fewer')
     if style == 'scroll' and height < rail + 3 * wire:
         raise ValueError(f'a height of {height:g} mm: scrolls of this wire need {rail + 3 * wire:g} mm')
+    if style == 's_scroll' and height < rail + 2 * wire + OPENING - 1e-9:     # lower, the two curls fill the wall
+        raise ValueError(f'a height of {height:g} mm: scrolls of this wire need {rail + 2 * wire + OPENING:g} mm')
 
     def on_wall(angle: np.ndarray, z: np.ndarray) -> np.ndarray:
         s = FOOT + (1 - FOOT) * z / height
@@ -77,6 +80,12 @@ def ring(top, height: float, count: int, *, style: str = 'loops', wire: float = 
         elif style == 'trellis':    # one bar leaning each way from every bay line: they cross at the middle of the bay
             t = np.linspace(0, 1, ALONG)
             lines = [on_wall((k + t) * step, height * t), on_wall((k + 1 - t) * step, height * t)]
+            across = wire
+        elif style == 's_scroll':   # an S: a curl on the foot rail, its mirror under the top one, neighbours touching
+            t = np.linspace(0.5 * np.pi, 2 * np.pi, ALONG)
+            r = 1 - (1 - CURL_END) * np.clip(t - 1.5 * np.pi, 0, None) / (0.5 * np.pi)
+            u, z = step / 2 * r * np.cos(t), height / 4 * (1 + r * np.sin(t))
+            lines = [on_wall((k + .5) * step + np.r_[u[::-1], -u[1:]], np.r_[z[::-1], height - z[1:]])]
             across = wire
         else:                       # two curls back to back, rooted in the foot rail and touching the top one
             lines = [on_wall((k + .5 + side * curl[0] / 2) * step, height * curl[1]) for side in (-1, 1)]

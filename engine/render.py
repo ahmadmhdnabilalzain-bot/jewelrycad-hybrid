@@ -30,11 +30,13 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
 import trimesh
+from scipy.spatial.transform import Rotation
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import judge as J  # noqa: E402
@@ -677,6 +679,78 @@ def world_rotation(cam_rotation: np.ndarray, ref=WORLD_REF_VIEW) -> np.ndarray:
     """Rotation applied to the world lookup vector (Blender Mapping node, type Point) so the environment
     sits around each camera exactly as around the reference view: world → camera → reference frame."""
     return look_rotation(*ref) @ cam_rotation.T
+# A broad flat polished face mirrors one patch of the tent, and where that patch is a black flag the picture shows a dark
+# brown plate (.72 of a pendant's metal). The photographer then moves a white card into the mirror: the tent is turned
+# round that view until the face shows a lit gradient. A piece without such a face is lit as before.
+FACE_SHARE = .30        # of the metal's area in the picture, to call it the face of the view
+FACE_DARK = .5          # of the sweep's white: a mirror direction darker than this draws the face dark
+FACE_GRADIENT = .10     # (p95 - p5) / p95 of the levels across the face: less is one flat colour
+FACE_GRADIENT_SET = .50 # what a turned tent must give: the picture's own spread is well under the levels'
+FACE_LEVELS = (.6, 2.5)  # the median the turned tent must give: lit, not burnt out
+TURNS = sorted(((yaw, pitch) for yaw in range(-70, 71, 5) for pitch in range(-45, 46, 5)),
+               key=lambda t: (abs(t[0]) + abs(t[1]), abs(t[1]), t))
+
+
+@functools.cache
+def _tent_level() -> np.ndarray:
+    return LIB.tent_envmap(MATRIX_STUDIO, 720)[..., 0] / LIB.SWEEP_WHITE
+
+
+def _flat_face(metal: trimesh.Trimesh, cam: "Camera"):
+    """(points spread evenly over it, normal) of the broad flat face this camera sees, or None."""
+    n, centre, area = metal.face_normals, metal.triangles_center, metal.area_faces
+    seen = np.clip(np.einsum("ij,ij->i", n, cam.location - centre) / np.linalg.norm(cam.location - centre, axis=1), 0, None)
+    shown = area * seen
+    keys, of = np.unique(np.round(n, 2), axis=0, return_inverse=True)
+    sums = np.bincount(of.ravel(), shown, len(keys))
+    best = int(np.argmax(sums))
+    if shown.sum() <= 0 or sums[best] / shown.sum() < FACE_SHARE:
+        return None
+    on = of.ravel() == best
+    rng = np.random.default_rng(0)
+    pick = rng.choice(np.nonzero(on)[0], 2000, p=area[on] / area[on].sum())
+    a, b = rng.random((2, len(pick), 1))
+    a, b = np.where(a + b > 1, 1 - a, a), np.where(a + b > 1, 1 - b, b)
+    v0, v1, v2 = np.moveaxis(metal.triangles[pick], 1, 0)
+    return v0 + a * (v1 - v0) + b * (v2 - v0), n[on][0]
+
+
+def face_levels(metal: trimesh.Trimesh, cam: "Camera", turn: np.ndarray, face=None) -> np.ndarray:
+    """What the flat face of this view mirrors, point by point, with the tent turned by `turn`."""
+    points, normal = face or _flat_face(metal, cam)
+    view = cam.location - points
+    view /= np.linalg.norm(view, axis=1, keepdims=True)
+    mirrored = 2 * (view @ normal)[:, None] * normal - view
+    d = mirrored @ (turn @ world_rotation(cam.rotation)).T
+    env = _tent_level()
+    u = (0.5 - np.arctan2(d[:, 1], d[:, 0]) / (2 * np.pi)) % 1
+    v = 0.5 + np.arcsin(np.clip(d[:, 2], -1, 1)) / np.pi
+    return env[np.minimum((v * env.shape[0]).astype(int), env.shape[0] - 1), (u * env.shape[1]).astype(int) % env.shape[1]]
+
+
+def _spread(levels: np.ndarray) -> float:
+    lo, hi = np.percentile(levels, [5, 95])
+    return float((hi - lo) / max(hi, 1e-9))
+
+
+def tent_turn(metal: trimesh.Trimesh, cam: "Camera") -> np.ndarray:
+    """The turn of the tent for this view: none, unless a broad flat face would be drawn dark or as one flat colour."""
+    face = _flat_face(metal, cam)
+    if face is None:
+        return np.eye(3)
+
+    def lit(levels, gradient=FACE_GRADIENT) -> bool:
+        return (levels < FACE_DARK).mean() < .02 and _spread(levels) >= gradient
+    if lit(face_levels(metal, cam, np.eye(3), face)):
+        return np.eye(3)
+    for yaw, pitch in TURNS:
+        turn = Rotation.from_euler("zx", (yaw, pitch), degrees=True).as_matrix()
+        levels = face_levels(metal, cam, turn, face)
+        if lit(levels, FACE_GRADIENT_SET) and FACE_LEVELS[0] <= np.median(levels) <= FACE_LEVELS[1]:
+            return turn
+    return np.eye(3)
+
+
 LIGHT_POWER = 25.0  # watts per (distance in scene units)^2; 1 unit = 1 mm, so Blender sees metres
 
 # The catalogue studio (#194, ledger #53/#54: "contrasty, sculpted reflections, dark and light bands, not a flat,
@@ -989,6 +1063,7 @@ def build_scene(job: RenderJob, work: Path, out_dir: Path) -> dict:
             cam["resolution"] = resolution(preset["size"], c.aspect)
             cam["dof"] = dof_for(c, hull, preset["size"])
         if mx:
+            cam["world_rotation"] = (tent_turn(metal, c) @ world_rotation(c.rotation)).tolist()
             cam |= sweep_camera(c, size) | {"mask_out": str(work / "masks" / f"{n}.png")}
         cams.append(cam)
     if job.turntable:
@@ -1047,8 +1122,8 @@ def silhouette_mask(V: np.ndarray, F: np.ndarray, cam: dict, size) -> np.ndarray
     xy = np.c_[(uv[:, 0] - sx) * L + w / 2, h / 2 - (uv[:, 1] - sy) * L]
     im = Image.new("1", (w, h), 0)
     dr = ImageDraw.Draw(im)
-    for tri in xy[np.asarray(F)]:
-        dr.polygon([tuple(p) for p in tri], fill=1)
+    for tri in xy[np.asarray(F)].reshape(-1, 6).tolist():  # plain floats: PIL takes them at twice the speed
+        dr.polygon(tri, fill=1)
     return np.array(im, bool)
 
 
@@ -1707,7 +1782,17 @@ def pixel_floors(preset: str | None) -> tuple[int, int]:
 
 def piece_mask(cfg: dict, cam: dict, shape) -> np.ndarray:
     """Silhouette of every object (metal and stones) in one view."""
-    return np.logical_or.reduce([mesh_silhouette(o["mesh"], cam, shape) for o in cfg["objects"]])
+    camera = json.dumps({k: cam[k] for k in ("location", "rotation", "lens_mm", "sensor_mm", "shift")})
+    h, w = int(shape[0]), int(shape[1])
+    bits = _piece_bits(tuple(o["mesh"] for o in cfg["objects"]), camera, (h, w))
+    return np.unpackbits(bits, count=h * w).reshape(h, w).view(bool)
+
+
+@functools.lru_cache(maxsize=64)
+def _piece_bits(meshes: tuple, camera: str, shape: tuple) -> np.ndarray:
+    """`piece_mask` packed to a bit a pixel: every view is developed before any is judged, and both need it."""
+    cam = json.loads(camera)
+    return np.packbits(np.logical_or.reduce([mesh_silhouette(m, cam, shape) for m in meshes]))
 
 
 MATRIX_CLIP_MAX = 0.03  # share of the piece's metal allowed to render pure white (the softboxes' cores)
@@ -1915,6 +2000,17 @@ def design_verdict(views: list[dict]) -> dict:
     return {"verdict": "catalogue" if passed else "reject", "approval_views": ok}
 
 
+# Views developed and judged at once after Blender has finished (numpy, scipy and zlib let go of the interpreter, so
+# they share the cores); not more, a view at 4000 px holds about 1.5 GB while it is worked on.
+POST_WORKERS = min(3, os.cpu_count() or 1)
+
+
+def per_view(fn, cameras: list[dict]) -> dict:
+    """{view name: fn(camera)}, POST_WORKERS at a time."""
+    with ThreadPoolExecutor(POST_WORKERS) as pool:
+        return dict(zip((c["name"] for c in cameras), pool.map(fn, cameras)))
+
+
 def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True, vision=None) -> dict:
     """Render every view of `job` into out_dir (RGBA PNGs) and judge each one. Returns the report dict that is
     also written to out_dir/render_report.json. Each view goes through render_judge (pre-checks, gem containment
@@ -1934,16 +2030,20 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
         exposures, depths, turn = {}, {}, None
         mt = METALS[cfg["metal"]]
         target = mt.get("meter", METER_TARGET)
+        stills = [c for c in cfg["cameras"] if not c["name"].startswith("turn_")]
+        developed = per_view(lambda c: develop_matrix(Path(c["linear_out"]), Path(c["out"]), cfg, c,
+                                                      offset=job.exposure), stills) if mx else {}
         for c in cfg["cameras"]:
             base = cfg["render"]["exposure"]
             depth = None
             if mx:
                 if c["name"].startswith("turn_") and turn is not None:
                     e = develop_matrix(Path(c["linear_out"]), Path(c["out"]), cfg, c, exposure=turn[0])
-                else:
+                elif c["name"].startswith("turn_"):
                     e = develop_matrix(Path(c["linear_out"]), Path(c["out"]), cfg, c, offset=job.exposure)
-                    if c["name"].startswith("turn_"):
-                        turn = (e,)
+                    turn = (e,)
+                else:
+                    e = developed[c["name"]]
             elif cat:  # physically based gold in a dark studio: no colour deepening or output sharpening needed
                 tone = mt.get("catalogue_tone")
                 mm = object_masks(cfg, c, _exr_shape(c["linear_out"]))[1] if tone else None
@@ -1986,15 +2086,15 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
                   "preset": job.preset, "stones": len(job.stones), "faces": int(len(job.metal_mesh.faces)),
                   "device": timings["device"],
                   "prepare_s": round(t1 - t0, 2), "scene_build_s": timings.get("build_s"), "views": []}
-        for c in cfg["cameras"]:
-            if c["name"].startswith("turn_"):
-                continue
+        verdicts = per_view(lambda c: matrix_verdict(cfg, c, Path(c["out"]), len(job.stones) > 0 and job.show_stones),
+                            stills) if judge and mx else {}
+        for c in stills:
             png = Path(c["out"])
             row = {"view": c["name"], "png": png.name, "seconds": timings["views"].get(c["name"]),
                    "sweep_px": timings.get("sweep_px", {}).get(c["name"]),  # None: no sweep behind this view
                    "exposure": exposures[c["name"]], "deepen": depths.get(c["name"], 0.0)}
             if judge and mx:
-                row.update(matrix_verdict(cfg, c, png, len(job.stones) > 0 and job.show_stones))
+                row.update(verdicts[c["name"]])
                 if vision is not None and job.show_stones and c["name"] in vision_views(cfg["cameras"], cfg["kind"]):
                     row = vision_row(row, vision, png, METALS[cfg["metal"]]["label"], bool(job.stones), job.name)
             elif judge:
