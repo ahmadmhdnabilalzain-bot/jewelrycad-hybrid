@@ -112,7 +112,7 @@ def test_a_decision_agrees_with_what_is_enforced_and_names_real_rows():
     assert len({d['question'] for d in said.values()}) == len(said), 'a question has two answers'
     for key, d in said.items():
         need = {'question', 'when', 'page', 'answer', 'grade', 'basis', 'agrees', 'supersedes', 'for'}
-        assert need <= set(d) <= need | {'choices'}, (key, need ^ set(d))
+        assert need <= set(d) <= need | {'choices', 'short'}, (key, need ^ set(d))
         assert d['grade'] in ('A', 'B', 'C'), key
         assert (ROOT / d['page'].partition('#')[0]).is_file(), (key, d['page'])
         # a figure measured in the code wins over any article: an A or B row is held to the code, or says none has it

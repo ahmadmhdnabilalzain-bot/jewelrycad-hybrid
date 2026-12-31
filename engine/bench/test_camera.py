@@ -236,10 +236,10 @@ def check_photo(folder: Path, r: Real) -> None:
     assert abs(cam.band['width_mm'] / r.width - 1) < 0.15, cam.band
 
 
-def drawn_band(bore: float, width: float, thick: float, comfort: float, dist: float, size: int = 1500):
+def drawn_band(bore: float, width: float, thick: float, comfort: float, dist: float, size: int = 1500, tilt_deg: float = 58):
     """A plain ring of known sizes and its cut-out, drawn here and not by the camera's own band model: the inner face is a
     circular arc `comfort` mm deep, the outside edges are rounded. -> (mask, the true camera, head foot, head top)."""
-    tilt, turn = np.radians((58, 35))
+    tilt, turn = np.radians((tilt_deg, 35))
     y = np.array([np.sin(tilt) * np.cos(turn), np.sin(tilt) * np.sin(turn), np.cos(tilt)])
     z = np.array([-np.sin(turn), np.cos(turn), 0.0])
     true = camera.Camera(np.stack([np.cross(y, z), y, z], 1), dist, .66 * size / (bore + 2 * thick) * dist,
@@ -276,6 +276,29 @@ def test_a_drawn_rings_scale_is_read_within_three_per_cent():
     for case in ((16.0, 2.8, 1.2, 0.0, 250), (17.1, 2.0, 1.4, 0.3, 250), (18.0, 2.6, 1.25, 0.3, 400)):
         got = band_errors(*case)
         assert abs(got['stone'] - 1) <= .03, (case, {k: round(float(v), 3) for k, v in got.items()})
+
+
+def test_a_thin_band_is_not_read_mirrored_or_turned():
+    """Bands of 1 mm, the upper third hidden by the head. Read by the share of pixels in common, the first and the last came
+    out as their mirror image, 64 degrees off, and the head was turned 3 to 13 degrees round the finger."""
+    for bore, width, thick, comfort, dist in ((17.35, 1.1, 1.0, 0.0, 136), (16.0, 1.0, 1.1, 0.1, 150), (17.35, 0.9, 0.9, 0.05, 136)):
+        mask, true, foot, top = drawn_band(bore, width, thick, comfort, dist, 2212)
+        rows = np.flatnonzero(mask.any(1))
+        got = camera.fit_ring(mask, bore, foot, top, ignore=[(0, 0, 2212, int(rows[0] + np.ptp(rows) / 3))])[0]
+        e = errors(true, got)
+        print(f'   {width} x {thick}: {e} | overlap {got.overlap} | {got.band}', flush=True)
+        assert e['axis_deg'] < 1 and e['head_deg'] < 2.5 and abs(e['scale_pct']) < 1.5, e
+
+
+def test_a_foot_clicked_along_the_head_hardly_turns_it():
+    """The rim of the band often hides where the head truly stands: its foot is then clicked higher up. No fit, so quick."""
+    true, foot, top = drawn_band(17.35, 1.1, 1.0, 0.0, 136, 2212, 50)[1:]
+    for off in (0.0, 0.2, 0.4):                                   # of the way from the foot to 3 mm above it
+        r_out = 17.35 / 2 + 1.0
+        clicked = foot + off * (top - foot)
+        turn = np.degrees(camera._head_turn(true, camera._head_phase(true, clicked, r_out) or 0.0, r_out, clicked, top))
+        print(f'   clicked {3 * off:.1f} mm up: turned {turn:.2f} degrees', flush=True)
+        assert abs(turn) < 2.5, (off, turn)
 
 
 if __name__ == '__main__':

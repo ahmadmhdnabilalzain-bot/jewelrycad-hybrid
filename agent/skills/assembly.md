@@ -6,6 +6,8 @@ More than one casting where: something moves and would stand under 0.3 from its 
 feeders than a sprue tree carries; a setter cannot reach unless stones go in first (`Stone.extra['set_before']`); larger
 than printer or flask. Rubber mould: nothing threaded through another is injected in one.
 - Model such parts as bodies, give `sign_off(parts=..)` with `Order.joint` (`soldered`, `laser welded`, `assembled`).
+- Cast otherwise than it lies (links curled open, halves apart): `Piece.castings`, (name, mesh as cast[, times]).
+  A locket, lever back or omega: say so in `Order.style` and declare what moves.
 - On a finished model: `bench.split.needed(piece)`, then `split.propose` (a cut with peg and seat) and `split.write`.
   It does not see what moves inside one solid, nor what no buff reaches: you decide those.
 
