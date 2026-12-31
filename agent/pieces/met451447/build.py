@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import gc
 import json
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -21,6 +23,7 @@ import joints as J
 import manifold3d as m3d
 import numpy as np
 import seats
+import trimesh
 from bench import checklist, look, versions
 from bench.camera import Camera
 from bench.piece import Piece, own_photo
@@ -77,6 +80,25 @@ def castings() -> list[tuple[str, m3d.Manifold]]:
 
 OPENS, OPENS_WAY = 25.0, 1               # degrees, and the sign of the turn; then the clasp's rear knuckles meet. With both pins out the halves part
 THINNEST = .4                               # mm, the filigree over the hollow; the hoop's and the sleeves' own wall is .8, .64 in the light one
+def castings_apart(light: bool) -> list[tuple[str, m3d.Manifold]]:
+    """The castings, made in a process of their own: the unions leave 3 GB behind in the one that makes them, and the sign-off
+    of 4 million facets needs that room."""
+    with tempfile.TemporaryDirectory() as folder:
+        made = Path(folder) / 'castings.npz'
+        subprocess.run([sys.executable, __file__, '_castings', str(made), 'light' if light else 'standard'], check=True)
+        with np.load(made) as kept:
+            return [(str(name), seats.trimesh_to_manifold(trimesh.Trimesh(kept[f'{name}_v'], kept[f'{name}_f'], process=False)))
+                    for name in kept['names']]
+
+
+def write_castings(made: str, weight: str) -> int:
+    with frame.weight(weight == 'light'):
+        parts = [(name, seats.manifold_to_trimesh(solid)) for name, solid in castings()]
+    np.savez(made, names=[name for name, _ in parts], **{f'{name}_v': m.vertices for name, m in parts},
+             **{f'{name}_f': m.faces for name, m in parts})
+    return 0
+
+
 REMARKS = ('Cast the four parts apart: two halves and two pins.',                                             # printed on the spec sheet
            'TO OPEN: turn the front pin a quarter turn and draw it out, then swing the halves apart. The rear pin comes out after half a turn.')
 
@@ -99,8 +121,8 @@ def build(photo: Path, light: bool = False) -> Piece:
     """light: the same piece with thinner hidden walls (frame.LIGHT_WALL)."""
     own_photo(photo, '3811x3049:00000000000000000038041c080613'
                    '76526c437c407802700270016000280010000000000000000006403b80f0c8e488ad80bc80bc80f5803d800c0000000000')
-    with frame.weight(light):
-        parts = castings()
+    free_meshes_early()                 # here, for a sign-off calls build and never main
+    parts = castings_apart(light)
     inner = (2 * (frame.A - frame.TUBE_R), 2 * (frame.B - frame.TUBE_R))
     size = bangle.inner_axis([m for name, m in parts if not name.startswith('pin')], inner)
     linked = model.Piece('bangle_hinged', parts, size, inner[0], links=LINKS, hinges=[opening()])
@@ -121,7 +143,6 @@ def free_meshes_early() -> None:
 def main(photo: str, out: str) -> int:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    free_meshes_early()
     piece = build(Path(photo))
     sheet, _ = look.beside_photo(Path(photo), piece, out / 'views', size=1800)
     sheet.save(out / 'sheet.png')
@@ -131,4 +152,4 @@ def main(photo: str, out: str) -> int:
 
 
 if __name__ == '__main__':
-    raise SystemExit(main(*sys.argv[1:3]))
+    raise SystemExit(write_castings(*sys.argv[2:4]) if sys.argv[1] == '_castings' else main(*sys.argv[1:3]))
