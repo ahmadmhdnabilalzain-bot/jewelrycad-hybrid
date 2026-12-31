@@ -1348,7 +1348,12 @@ def test_a_heavy_piece_goes_out_in_two_weights_and_is_judged_once():
     look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
     look.matt = lambda piece, out: {}
     heavy = (BUILD % 17.35).replace('10.4, 3.0', '9.75, 9.0')                # too thin for the checker to hollow
-    light = heavy.replace('def build(photo):', 'def build(photo, light=False):').replace('9.75', '(9.7 if light else 9.75)')
+    light = heavy.replace('def build(photo):', 'def build(photo, light=False):').replace(      # from inside: the outside stays
+        '    cam = ', '''    if light:
+        channel = trimesh.creation.annulus(8.5, 8.745, 7.0, sections=256)
+        channel.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
+        metal = trimesh.boolean.difference([metal, channel], engine='manifold')
+    cam = ''', 1)
     try:
         with tempfile.TemporaryDirectory() as d:
             a_photo(Path(d) / 'wide.png', 150)
