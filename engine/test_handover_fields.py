@@ -10,7 +10,7 @@ import trimesh
 from PIL import Image
 
 import seats
-from bench import closures, trace, words
+from bench import closures, trace, versions, words
 from bench.piece import Piece
 from cad.bracelets import model
 from jeweller import handover
@@ -46,7 +46,8 @@ def build(photo, light=False):
                  camera.facing((100, 100), .1, (50, 50)), [ReadStones('accent', 'round', 1, 1.0)],
                  findings=(('f', metal),), assembly=linked, fills=(('onyx', metal),), plated=(('rhodium', metal),),
                  poses=(np.eye(4),), as_set=metal.copy(), remarks=('set the stone',), built=(('a', 1),),
-                 element_metal=(('a', metal),), parts=(('solder me', metal),), words=(words.Words('AB', 'engraved', .3, trace.Flat(1.0)),), shut_mm=2.0)
+                 element_metal=(('a', metal),), parts=(('solder me', metal),),
+                 castings=(('cast me', metal.copy().apply_translation((0, 0, 7)), 2, (('groove', metal.copy()),)),), words=(words.Words('AB', 'engraved', .3, trace.Flat(1.0)),), shut_mm=2.0)
 '''
 
 
@@ -108,6 +109,67 @@ def test_what_a_closure_declares_crosses_as_it_was():
             ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0)), ((0.0, 0.0, 0.0), (1.0, 1.0, 1.0))), c
         assert [(m.kind, m.hi) for m in c.path] == [('slide', 3.0)], c.path
         assert p == closures.Pin('pin', (0.0, 0.0, 1.0), 'out'), p
+
+
+def _crossed(d: Path, build: str):
+    (d / 'build.py').write_text(build)
+    Image.new('RGBA', (100, 100)).save(d / 'blank.png')
+    handover.pack(d / 'build.py', d / 'blank.png', d)
+    return handover.unpack(d, (100, 100))
+
+
+def test_the_castings_cross_as_they_were_and_a_bad_or_lost_one_stops():
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        piece = _crossed(d, BUILD)
+        (name, mesh, times, added), = piece.castings
+        assert (name, times, [what for what, _ in added]) == ('cast me', 2, ['groove']), piece.castings
+        assert np.allclose(mesh.bounds, piece.metal.bounds + (0, 0, 7)) and np.allclose(added[0][1].bounds, piece.metal.bounds)
+        packed = json.loads((d / 'piece.json').read_text())
+        with np.load(d / 'solids.npz') as data:
+            meshes = dict(data)
+        row = packed['castings'][0]
+        bad = [[row | {'name': '../x'}], [row | {'name': ''}], [row | {'name': 'x' * 200}], [row | {'times': 0}],
+               [row | {'times': 1.5}], [row | {'times': True}], 'as cast', [row] * 500]
+        for wrong in [None, *bad]:
+            (d / 'piece.json').write_text(json.dumps({k: v for k, v in packed.items() if k != 'castings'} if wrong is None
+                                                     else packed | {'castings': wrong}))
+            try:
+                handover.unpack(d, (100, 100))
+            except (KeyError, ValueError) as e:
+                assert 'casting' in str(e), (wrong, e)
+            else:
+                raise AssertionError(f'read: {str(wrong)[:80]}')
+        (d / 'piece.json').write_text(json.dumps(packed))
+        for spoil in (lambda m: {k: v for k, v in m.items() if not k.startswith('casting_0.')},          # lost
+                      lambda m: m | {'casting_0.f': m['casting_0.f'][:-1]}):                             # open
+            np.savez(d / 'solids.npz', **spoil(meshes))
+            try:
+                handover.unpack(d, (100, 100))
+            except (KeyError, ValueError) as e:
+                assert 'casting' in str(e), e
+            else:
+                raise AssertionError('a lost or open casting was read')
+
+
+def test_the_crossed_piece_is_delivered_in_parts():
+    two = BUILD.split('def build(')[0] + '''def build(photo, light=False):
+    hole = m3d.Manifold.cylinder(6, 8.65, 8.65, 128, True).rotate((90, 0, 0))
+    band = m3d.Manifold.cylinder(3.0, 10.15, 10.15, 128, True).rotate((90, 0, 0)) - hole
+    top = m3d.Manifold.cube((3, 3, 1.5), True).translate((0, 0, 10.9))
+    band -= top
+    order = checklist.Order('ring', inner_diameter_mm=17.3, design='x', joint='soldered')
+    mesh = seats.manifold_to_trimesh
+    return Piece(mesh(band + top), [], order, camera.facing((100, 100), .1, (50, 50)), [],
+                 castings=(('band', mesh(band)), ('top', mesh(top))))
+'''
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        piece = _crossed(d, two)
+        assert [c[0] for c in piece.castings] == ['band', 'top']
+        versions.standard(piece, d / 'out')
+        names = sorted(p.name for p in (d / 'out').rglob('*.stl'))
+        assert sum(' PART ' in n and ' OF 2 ' in n for n in names) == 2, names
 
 
 def test_a_build_that_drops_the_setting_record_does_not_leave_the_sandbox():

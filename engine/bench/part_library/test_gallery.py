@@ -5,6 +5,8 @@
 from __future__ import annotations
 
 import sys
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 from pathlib import Path
 
 import manifold3d as m3d
@@ -111,17 +113,22 @@ def open_spots(man, case: dict, k: int) -> int:
     return free
 
 
+def _corner_casts_open(style_case) -> None:
+    style, case = style_case
+    metal = gallery.ring(**case, style=style)
+    assert metal.is_watertight and len(metal.split()) == 1, (style, case)
+    rep, _ = castability.analyse(metal.triangles, kind='pendant', karat=18, scale=1.0)
+    assert not [k for k, v in rep['checks'].items() if v['verdict'] == 'fail'], (style, case, rep['checks'])
+    assert abs(np.ptp(metal.vertices[:, 2]) - case['height'] - case['rail']) < .1, (style, case)
+    man = repair.to_manifold(metal)
+    spots = [open_spots(man, case, k) for k in range(case['count'])]
+    assert min(spots) >= 4, (style, case, spots)                         # light passes every bay
+
+
 def test_scroll_and_trellis_cast_open_at_every_corner():
-    for style in ('s_scroll', 'trellis'):
-        for case in CORNERS:
-            metal = gallery.ring(**case, style=style)
-            assert metal.is_watertight and len(metal.split()) == 1, (style, case)
-            rep, _ = castability.analyse(metal.triangles, kind='pendant', karat=18, scale=1.0)
-            assert not [k for k, v in rep['checks'].items() if v['verdict'] == 'fail'], (style, case, rep['checks'])
-            assert abs(np.ptp(metal.vertices[:, 2]) - case['height'] - case['rail']) < .1, (style, case)
-            man = repair.to_manifold(metal)
-            spots = [open_spots(man, case, k) for k in range(case['count'])]
-            assert min(spots) >= 4, (style, case, spots)                 # light passes every bay
+    jobs = [(style, case) for style in ('s_scroll', 'trellis') for case in CORNERS]
+    with ProcessPoolExecutor(3, mp_context=get_context('spawn')) as pool:       # 3 at once: up to 1.6 M facets each
+        assert len(list(pool.map(_corner_casts_open, jobs))) == len(jobs)      # reading a result raises its failure
 
 
 def test_scroll_and_trellis_refuse_a_wall_that_would_close():

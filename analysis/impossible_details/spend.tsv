@@ -1,0 +1,9 @@
+picture	model	prompt_tokens	thought_tokens	picture_tokens	dollars
+g1	gemini-nano-banana-3	65	970	1120	0.0410
+g2	gemini-nano-banana-3	63	1240	1120	0.0430
+g3	gemini-nano-banana-3	58	680	1120	0.0388
+g4	gemini-nano-banana-3	59	969	1120	0.0410
+g5	gemini-nano-banana-3	61	1134	1120	0.0422
+g6	gemini-nano-banana-3	61	612	1120	0.0383
+g7	gemini-nano-banana-3	61	567	1120	0.0379
+g8	gemini-nano-banana-3	58	1073	1120	0.0417

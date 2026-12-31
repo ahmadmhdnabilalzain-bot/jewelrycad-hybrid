@@ -80,7 +80,8 @@ def build(photo, light=False):
         channel = ring.revolve(360, 95.0).rotate((0, 0, -70)).rotate((-90, 0, 0))
         seat = m.seat
         m.seat = lambda: (lambda setting, cut: (setting, cut + channel))(*seat())
-    return replace(m.build(photo), built=(('shank.plain', 1), ('head.bezel', 1)))
+    made = m.build(photo)
+    return replace(made, order=replace(made.order, opened_back=light), built=(('shank.plain', 1), ('head.bezel', 1)))
 """
 SIZES = """
 - {name: finger, mm: 17.35, source: order}
