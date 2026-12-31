@@ -150,7 +150,8 @@ def render(job_dir: Path, version: str = 'recommended', by: float | None = None)
             mesh = locket.shut(mesh, rep['shut_mm'])
         R.render_job(mesh, R.stones_from_manifest(manifest), out,
                      metal=worked.get('colour') or 'yellow', karat=worked['karat'], kind=kind,
-                     invent_stones=False, seats=[], conventional=kind == 'ring', inlays=fills)
+                     invent_stones=False, seats=[], conventional=kind == 'ring', inlays=fills,
+                     photo_stones=rep.get('photo_stones'))
 
     if by is None:
         draw()

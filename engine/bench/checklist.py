@@ -491,7 +491,7 @@ def sheet_problems(pdf, sent: trimesh.Trimesh, stones, order: Order) -> list[str
             out.append(f'sheet: ring size says inner diameter {said} mm, the order {order.inner_diameter_mm:g} mm')
     rows = export.stone_table(stones)
     for r in rows:
-        want = (f"{r['shape']} {r['size_mm']} {r['count']} {r['setting']} {r['material']} {r['set_in_wax']} "
+        want = (f"{r['cut']} {r['size_mm']} {r['count']} {r['setting']} {r['material']} {r['set_in_wax']} "
                 f"{r['ct_each']:.3f} {r['ct_total']:.3f}")
         if want not in text:
             out.append(f'sheet: stone row "{want}" (shape, size, count, setting, material, carats) is not on the sheet')
@@ -618,6 +618,11 @@ def _no_solid(metal: trimesh.Trimesh, order: Order, out_dir: Path, remarks, why:
     return rep
 
 
+def kept_tapers(out_dir: Path, metal: trimesh.Trimesh) -> list:
+    kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
+    return kept('tapers', (metal,), lambda: castability.thin_tapers(metal.triangles))
+
+
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
              assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None,
              camera: Camera | None = None, words: tuple = (), elements=None, parts: tuple = (),
@@ -666,6 +671,10 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     if order.seal:
         remarks = (*remarks, *lettered.remarks(words))        # the factory is told the face is mirrored
     remarks = (*remarks, *kind_remarks(order))
+    for t in kept_tapers(out_dir, metal)[:3]:       # read on the built mesh: the sheet is written before the file is read
+        remarks = (*remarks, 'thin taper: may not fill, or breaks off as the wax is handled; check this spot on the wax '
+                             f"({t['mm']:.2f} mm, {t['deg']:.0f} degrees, {t['long']:.2f} mm long at "
+                             f"{[round(float(v), 2) for v in t['at']]})")
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
     print(seen_by)
     # the early check, on the built mesh: the written file is judged below

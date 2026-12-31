@@ -218,7 +218,7 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
     if not one and not own[0]:
         raise ValueError('no element lies on the left earring: give it its own, the right one is mirrored or read from it')
 
-    karat = int(str(order.get('metal', order.get('karat', 18))).rstrip('k'))
+    karat = start.karat_of(order)
     marks = spec.get('camera') or {}
     if unread := sorted(set(marks) - {'left', 'right'}):
         raise ValueError(f'elements.yaml `camera:` for earrings is read per earring, `left:` and `right:`, got {unread}: '

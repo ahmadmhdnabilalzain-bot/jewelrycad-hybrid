@@ -8,6 +8,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import design_spec as D  # noqa: E402
 import joints as J  # noqa: E402
+import detail_metrics as DM  # noqa: E402
 import seats  # noqa: E402
 from joints import rings as JR  # noqa: E402
 from cad import earring_build as EBU, earring_hoop as EH, intent as I, plan, quality as Q  # noqa: E402
@@ -73,6 +74,13 @@ def test_every_type_is_a_pair_of_the_declared_castings():
         if rep["stones"]:
             graded = Q.stone_checks(seats.trimesh_to_manifold(mesh), asm.stones(), expected=rep["stones"])
             assert graded["pass"], (name, graded["problems"])
+
+
+def test_the_stud_beads_and_the_hoop_rounds_are_as_fine_as_the_printer_reads():
+    for name in ("stud, omega", "hoop", "huggie"):
+        asm, _, mesh = built(name)
+        ready = DM.printer_ready(DM.measure(mesh, stones=asm.stones()))
+        assert ready["pass"], (name, ready["fails"])
 
 
 def test_both_ears_weigh_the_same_and_the_weight_is_stated():
