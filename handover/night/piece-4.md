@@ -33,6 +33,7 @@ STATE_PLACEHOLDER
 28. Detail gate: 72 facets a turn give exactly 5.00, and any bend after the rounding lifts it to 5.02, refused. Drew the roundings 5 % shorter along the bend.
 29. One missing hole under a culet gives two refusals: the plan then writes no casting schedule and `casting.sheet` blames the manifest. Mended the hole; both went.
 30. The chord grade reads the big flat face beside a rounding as the curve's facet, so softly rounded boxes fail (10.4 of 10.0) and no page says why. A finer rounding (5 degrees on the corners too) cures it: 6.2.
+31. `bench/nicks` called two convex 10.9 degree lines on a claw's rounding a pit 0.07 mm deep: wrong word, true flaw. My clean-up had dropped a strip of the rounding on some claws. The coarser build before it passed.
 
 ## Minutes of each step (UTC, 30 to 31 December)
 Bracelet: 20:14 rules and old piece; 20:16 photo, camera, measures; 20:28 new build; 20:43 detail fixes, taper; 21:10 both

@@ -92,7 +92,7 @@ BORE = 1.98                      # the ledge that carries it ends in an upright 
 SIDE_WIN = (27.05 * K, 28.6 * K, 1.6)        # the long window in each side: r, r, half its length
 EDGE = 0.15                      # the radius of every outside corner
 CROWN_R = 4.5                    # the claw tops are softly crowned, about 0.04 mm
-FINE = 3e-5                      # mm: what a clean-up may move; the roundings turn 5 degrees a facet
+FINE = 1e-5                      # mm: what a clean-up may move; at 3e-5 three of them lost a strip of a rounding here and there
 
 BACK_S, BACK_Y, FRONT_Y = 2.465, 2.95 * K, 3.295 * K       # half a link: its back frame, and the claw faces
 FLAT_X = 2.90                    # half a link's front in mm: at 5.80 the links lie side by side when the line is straight
