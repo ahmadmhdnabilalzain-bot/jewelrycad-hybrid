@@ -86,6 +86,7 @@
   "engine/bench/test_ring_opening.py": 3,
   "engine/bench/test_shape_map.py": 7,
   "engine/bench/test_sign_off_complete.py": 768,
+  "engine/bench/test_sign_off_length.py": 876,
   "engine/bench/test_sign_off_written.py": 143,
   "engine/bench/test_sizes.py": 0,
   "engine/bench/test_snap.py": 5,
