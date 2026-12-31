@@ -1,0 +1,58 @@
+{
+ "sprues": [
+  {
+   "where": "back of the sun disc",
+   "at_mm": [
+    -0.8,
+    16.4,
+    -12.53
+   ],
+   "mm_across": 4.4,
+   "mm_long": 7.5
+  },
+  {
+   "where": "back of the cobra's neck",
+   "at_mm": [
+    -0.7,
+    12.6,
+    -10.4
+   ],
+   "mm_across": 4.8,
+   "mm_long": 9.6
+  },
+  {
+   "where": "foot of the loop",
+   "at_mm": [
+    -0.7,
+    1.6,
+    -15.38
+   ],
+   "mm_across": 5.2,
+   "mm_long": 4.6
+  },
+  {
+   "where": "back of the right horn",
+   "at_mm": [
+    12.6,
+    -0.2,
+    -10.5
+   ],
+   "mm_across": 4.9,
+   "mm_long": 9.5
+  },
+  {
+   "where": "back of the left horn",
+   "at_mm": [
+    -12.8,
+    -1.5,
+    -9.29
+   ],
+   "mm_across": 4.9,
+   "mm_long": 10.7
+  }
+ ],
+ "verdict": "pass",
+ "flow": "pass",
+ "reasons": [],
+ "risky": []
+}

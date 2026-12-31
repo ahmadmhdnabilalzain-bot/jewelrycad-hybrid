@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import trimesh
 from scipy import ndimage
 from scipy.ndimage import gaussian_filter
 
@@ -20,8 +21,10 @@ from bench import clay, hollow, locks
 
 BLUR = .07                     # mm, the same last smoothing as `Clay.mesh`: the metal's skin is the skin the judges saw
 
-WALL = 1.5                     # mm. 1.1 (agent/skills/sculpting.md) left 10 to 11 feeders, 1.5 with the taper 5 and no abrupt step
-ROOTS, TAPER = 4., .4          # the room reaches (ROOTS - WALL / TAPER) mm past the bare skull at most, and closes gently: TAPER mm of depth for each mm outwards
+WALL = 2.                      # mm. 1.5 left 4 to 8 masses that thin wall cannot feed, whatever the sprues; 2 none
+ROOTS, TAPER = 3., 1.          # the room reaches (ROOTS - WALL / TAPER) mm past the bare skull at most, and closes gently: TAPER mm of depth for each mm outwards
+# where loop, horns, cobra and ears meet the skull the wall is thinner inside, else lumps stay there that nothing feeds: middle, reach, mm less
+THINNER = [((-.4, 3.3, -3.7), (3.2, 2.4, 4.6), .6), ((4.2, -1.3, -4.4), (2.2, 2.4, 2.8), .5), ((-4.8, -1.6, -3.), (2.2, 2.4, 2.8), .5)]
 DRAIN = 2.2                    # mm; the check asks for 2.0
 DRAINS = (((0, -1, -6), (0, -.55, -.84)), ((0, -7, 2), (0, -.8, -.6)))      # from inside the skull, and which way out: nape, underside of the jaw
 
@@ -35,25 +38,32 @@ def skin(field=None):
     return clay.Clay(gaussian_filter(c.f, BLUR / c.step).astype(np.float32), c.lo, c.step)
 
 
-def hollowed(solid, wall=WALL):
+def joined(a, b, soft=.5):
+    """Two empty spaces as one, the gold's edge where they meet round: a sharp lip is a blade of .2 mm to the caster."""
+    return np.maximum(a, b) + np.maximum(soft - np.abs(a - b), 0) ** 2 / (4 * soft)
+
+
+def hollowed(solid, wall=WALL, roots=ROOTS, taper=TAPER):
     """The field (mm, + inside the room) of the room in the skull and its two drains, on the solid's grid; mm3 of the room."""
     skull = form.block()
     form.skull(skull)
     out = ndimage.distance_transform_edt(skull.f > 0).astype(np.float32) * skull.step
     deep = np.where(skull.f > 0, -out, hollow._depth(clay.Clay(skull.f, skull.lo, skull.step)))      # mm inside the bare skull, - outside it
     # the room does not end at the skull: it tapers on into the roots of horns, ears and loop, so that no thin wall meets a thick root
-    depth = np.minimum(hollow._depth(solid), (deep + ROOTS) * TAPER)
+    depth = np.minimum(hollow._depth(solid), (deep + roots) * taper)
+    g = solid.lo + np.stack(np.indices(depth.shape), -1) * solid.step
+    wall = wall - np.max([mm * np.exp(-(((g - at) / reach) ** 2).sum(-1)) for at, reach, mm in THINNER], axis=0)
     room = ndimage.binary_opening(depth > wall, hollow._ball(4))
     lab, n = ndimage.label(room)
     room = lab == 1 + np.argmax(np.bincount(lab.ravel())[1:])
     near = ndimage.binary_dilation(room, iterations=2)
     field = np.where(near, gaussian_filter(np.clip(depth - wall, -2, 2), 2), -2)       # its skin follows the depth, not the voxels
-    g = solid.lo + np.stack(np.indices(field.shape), -1) * solid.step
     for a, d in DRAINS:
         d = np.array(d) / np.linalg.norm(d)
         q = g - np.array(a, float)
         t = q @ d
-        field = np.maximum(field, DRAIN / 2 - np.linalg.norm(q - np.maximum(t, 0)[..., None] * d, axis=-1))
+        hole = DRAIN / 2 - np.linalg.norm(q - np.maximum(t, 0)[..., None] * d, axis=-1)
+        field = joined(field, hole)
     return field.astype(np.float32), room.sum() * solid.step ** 3
 
 
@@ -63,8 +73,35 @@ def taken_out(solid, room, step):
     y, z = (np.arange(n) * solid.step / step for n in f.shape[1:])
     for k in range(len(f)):                                  # plane by plane: the fine grid is 2 GB
         at = np.meshgrid(y, z, indexing='ij')
-        f[k] = np.maximum(f[k], ndimage.map_coordinates(room, [np.full(at[0].shape, k * solid.step / step), *at], order=1, mode='nearest'))
+        f[k] = joined(f[k], ndimage.map_coordinates(room, [np.full(at[0].shape, k * solid.step / step), *at], order=1, mode='nearest'))
     return clay.Clay(f, solid.lo, solid.step)
+
+
+# The feeding plan: round sprues on the back, which no photo shows and the wearer does not see; all run into one runner behind the piece.
+# Name, where it stands (mm, x and y; it runs straight back), how deep it goes in (mm), mm across: solid, hollow (0: not needed)
+FEEDERS = [('back of the sun disc', (-.8, 16.4), .9, 4.4, 4.4), ("back of the cobra's neck", (-.7, 12.6), 1., 5.2, 4.8), ('behind the hood, beside the loop', (1.2, 9.2), 1., 5.2, 0), ('back of the skull', (1.6, -5.2), .9, 5.5, 0),
+           ('foot of the loop', (-.7, 1.6), 2.5, 0, 5.2), ('back of the right horn', (12.6, -.2), .9, 4.9, 4.9), ('back of the left horn', (-12.8, -1.5), .9, 4.9, 4.9)]
+RUNNER, THICK = -23., 6.                                    # mm behind the piece's middle, mm across
+
+
+def fed(metal, name):
+    """The piece on its sprues, one body, as it is cast; and the places. The same check as for the piece alone then tells whether every mass is fed."""
+    parts, places = [], []
+    rod = lambda a, b, d: trimesh.creation.cylinder(d / 2, segment=np.array([a, b], float), sections=48)
+    for what, (x, y), deep, *d in FEEDERS:
+        d = d[name == 'hollow']
+        if d:
+            v = metal.vertices[np.linalg.norm(metal.vertices[:, :2] - (x, y), axis=1) < .15]
+            z = v[:, 2].min()
+            parts.append(rod((x, y, z + deep), (x, y, RUNNER), d))
+            places.append({'where': what, 'at_mm': [x, y, round(float(z), 2)], 'mm_across': d, 'mm_long': round(float(z - RUNNER - THICK / 2), 1)})
+    parts += [rod((-13, -1, RUNNER), (13, -1, RUNNER), THICK), rod((-.7, -5.5, RUNNER), (-.7, 17, RUNNER), THICK)]
+    for end in ((-13, -1), (13, -1), (-.7, -5.5), (-.7, 17)):            # round ends: a flat one reads as a mass of its own
+        ball = trimesh.creation.icosphere(4, THICK / 2)
+        ball.apply_translation((*end, RUNNER))
+        parts.append(ball)
+    whole = trimesh.boolean.union([trimesh.Trimesh(metal.vertices, metal.faces, process=False), *parts], engine='manifold')
+    return whole, places
 
 
 def checked(metal, name, out):
@@ -94,5 +131,8 @@ if __name__ == '__main__':
         np.savez(out / f'{name}.npz', v=metal.vertices, f=metal.faces, n=metal.vertex_normals)
         metal.export(out / f'{name}.stl')
         checked(metal, name, out)
+        whole, places = fed(metal, name)
+        rep, _ = checked(whole, name + '_fed', out)
+        (out / f'{name}_feeding.json').write_text(json.dumps({'sprues': places, 'verdict': rep['verdict'], 'flow': rep['checks']['flow']['verdict'], 'reasons': rep['checks']['flow']['reasons'], 'risky': rep['risky']}, indent=1))
         for r in final_check.check_bodies(metal, final_check.Expected('pendant', 1)):
             print('  ', r, flush=True)

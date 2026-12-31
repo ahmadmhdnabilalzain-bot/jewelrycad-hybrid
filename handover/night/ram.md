@@ -1,50 +1,56 @@
 # ram: gold ram's head, Met 547771 (night of 30 December)
 
-Branch `claude/night-ram`. Form stands (both judges); the detail layer is laid anew after their verdict on db866a3e ("pressed on by machine"). Solid and hollow through `locks.finish`. Waiting for the judges.
-Look at: `analysis/night/ram/`: four views, `customer_size.jpg`, `detail.jpg` (photo | clay | gold, drawn from the finished solid), `before_after_1.jpg` (photo | db866a3e | now, ten places), `casting_solid.json`, `casting_hollow.json`.
+Branch `claude/night-ram`. This round answers judge-1's and judge-2's cards on 2f0e0d2d. Solid and hollow through `locks.finish`, both pass the casting check on their sprues. Waiting for two fresh judges.
+Look at: `analysis/night/ram/`: four views, `customer_size.jpg`, `detail.jpg` (photo | clay | gold), `before_after_1.jpg` (photo | 2f0e0d2d | now, 15 places): SOLID, the hollow one has the same skin.
+`hollow_inside.jpg`: HOLLOW, drains and cuts. `feeding.jpg`: both on their sprues, places named. `casting_solid.json`, `casting_hollow.json`: bare piece; `casting_*_on_sprues.json`, `feeding_*.json`: with sprues.
 Order and older history: `handover/sessions/ram.md`. Numbers and guesses: `analysis/opus_sculptor_ram/README.md`.
 
-## Done since db866a3e
-- Ears: 10 and 9 ribs side by side from the rim to under the upper edge, .23 crest to valley, fading at the top; no free ends.
-- Ladder: 17 raised rungs as in the photo, .59 pitch, joined to both cords; cords down into the foot.
-- Hair band: 9.1 mm from horn to horn (was 9 loose bars), 25 strokes, .1 deep, a thin line under it.
-- Horns: narrow cuts, broad low ribs, to the tips, raised cord along the inner face. Teeth on the outline .061 left, .066 right (5 to 95 %; bare form .020 and .048); wished for .05.
-- Lids over the eyes, hollow in the eyeballs, right tear narrower, cobra's eye oval, softer ear facets, thread at the left horn root gone, gap over the right ear filled smooth, nostril cut thins out.
-- Way, spacing and depth vary, seeded. Fine beads on the steep ribs, made by the finishing, found and cured (edges turned over 20 degrees in the right ear: 54 to 5 per thousand).
+## Done since 2f0e0d2d
+- Cobra's ladder: fine raised rungs (.11) on the breast's own level between soft rails, first ones faint, raised pad as the lowest field. No sunk ground, no slots, no frame.
+- Brow: the crease in front of the eye is a wide soft fold that dies away before the bridge, both sides.
+- Eyes: ram's, one uneven hollow under the upper lid, no ring; cobra's, an irregular bead in an off-centre soft socket.
+- Ears: small soft nub at each tip instead of cut facets; right ear one upper curve; no slivers or forked rib in the opening.
+- Horns: full ribs from the root and up under the ears, no loose grooves.
+- Left gap: the square block was our own filler; round now. The thin web (.64) between left horn and ear stalk is gone, the .31/.33 mm gaps are closed.
+- Hollow: wall 2 mm (was 1.5), thinner at three roots, lips of the drains rounded.
 
 ## Numbers
-| outline miss mm, median / 90 % / worst | db866a3e | now, form |
+| outline miss mm, median / 90 % / worst | 2f0e0d2d | now, form |
 |---|---|---|
-| front | .08 / .33 / 2.73 | .08 / .33 / 2.70 |
-| left profile | .05 / .15 / .84 | .05 / .15 / .84 |
-| right profile | .09 / .27 / .55 | .09 / .27 / .55 |
-| three-quarter | .10 / .28 / 3.50 | .10 / .28 / 3.46 |
+| front | .08 / .33 / 2.70 | .08 / .33 / 2.68 |
+| left profile | .05 / .15 / .84 | .05 / .14 / .84 |
+| right profile | .09 / .27 / .55 | .09 / .26 / .55 |
+| three-quarter | .10 / .28 / 3.46 | .10 / .28 / 3.46 |
+
+Ear tips in the front photo: ours x 15 and 1365, photo 16 and 1365 px. 1.2 % of the skin moved more than .1 mm, all in the places above, most .56 (left gap).
 
 | with all detail | solid | hollow |
 |---|---|---|
-| cm3; g in 18k yellow | 4.30; 66.7 | 3.08; 47.8 |
-| `locks.finish` | closed, 1 body, 0 teeth | closed, 1 body, 3 teeth (not refused) |
-| thickness, print, clearance, weight, watertight, drains | pass | pass |
-| flow | WARN: 2 feeders, 0 severe | WARN: 6 feeders, 0 severe, no abrupt step |
+| cm3; g in 18k yellow | 4.31; 66.7 | 3.36; 52.1 |
+| `locks.finish` | closed, 1 body, 0 teeth | closed, 1 body, 0 teeth |
+| thinnest 1 % | 1.2 mm | 1.3 mm |
+| narrow gaps, abrupt steps | none | none |
+| casting check on its sprues | PASS (6 sprues) | PASS (5 sprues) |
+| bare piece, no sprues | flow WARN: 2 masses want a feeder | flow WARN: 2 |
 
 ## Decided
-- The cobra's foot stays: the band already lies close under it, so it sits .4 mm lower than the photo's.
-- Ear opening end-on left as it is: measured equal to the photo in the left profile (row 950: 770 to 802, photo 770 to 803); .3 mm would leave the photo's line.
-- The hollow's two drains (nape, jaw) are in no photo.
+- The bare piece must warn: the check asks for feeders and there are none on it. `metal.fed` joins piece, sprues and runner and runs the same unchanged `castability.analyse`.
+- All sprues sit on the back. The hollow's drains (nape, jaw, 2.2 mm, in no photo) are closed with a gold plug, soldered or laser welded, filed flush, polished.
+- Cobra's foot sits .4 mm lower than the photo's: the hair band already lies close under it.
 
 ## Wrong or weak
-- Not done: cobra's snout still a cushion; the right ear's upper edge still has a slight swell before the tip in three-quarter; the left gap's straight edge is not rounded.
-- Hair band is lower and plainer than the photo's. Horns' back ribs, inner back of the ears, throat: guesses.
+- Not done: the right profile's horn edge is not calmer: .065 mm (left .061; bare form .048 and .020).
+- Hair band lower and plainer than the photo's. Horns' back ribs, inner back of the ears, throat: guesses. Cobra's snout still a cushion.
 - Three-quarter worst 3.46 is a pinhole the photo shows and our traced outline does not.
-- Flow WARN is not cleared, and the hollow now asks for 6 feeders (4 before): a caster must place them. No casting has been made.
+- Sprues are 4.4 to 5.5 mm thick and leave large places to file, one across horn ribs on each side: these must be recut by hand. No casting has been made.
 
 ## Traps
 - `cams.py`, `horns.py` never again. `arms.py` rewrites `arms.json`.
-- `detail.py` and `metal.py` with detail take up to 11 GB: nothing heavy beside them. The .045 field is 2 GB, the finished STL 140 MB: not in the repo, made by the run lines in the README.
-- `checks/kit/all.sh` takes 11 min; never two at once.
+- `detail.py` and `metal.py` with detail take up to 11 GB: nothing heavy beside them. Field and STL are not in the repo, made by the run lines in the README.
+- `form.Clay.facet`: a negative `off` leaves more gold. `checks/kit/all.sh` takes 11 min; never two at once.
 
 ## Tests after merging the lead's tip
-`test_image_sources`, `test_knowledge_agrees`, `test_workflows`, `test_docs_current`, `test_knowledge_pages`, `test_know` pass on 3838767d merged; `final_check` of that tip passes on solid and hollow.
+TESTS
 
 ## Next
-Judges on the detail. On MEND FIRST: form points in `form.py`, then `detail.py`, `metal.py` again (12 min).
+Fresh judges. On MEND FIRST: `form.py`, then `detail.py`, `metal.py` (13 min).

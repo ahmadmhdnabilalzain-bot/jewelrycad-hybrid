@@ -197,7 +197,7 @@ def coarse_onto(c, p):
 
 def off_ears(p):
     """0 on the ears' fronts: the horns run so close behind that their grooves would come through the bowls as specks."""
-    back = np.where(p[:, 0] < 0, 4.6, 7.)
+    back = np.where(p[:, 0] < 0, 4.6, 6.2)
     return np.clip(-np.minimum(np.minimum(np.abs(p[:, 0]) - 8.5, 2.95 - np.abs(p[:, 1] + 2.35)), p[:, 2] + back) / .3, 0, 1)
 
 
@@ -241,18 +241,18 @@ def ear_ribs(c, coarse, skin):
         def height(x, y):
             k, along = (terms(np.stack([x, y], 1)) @ fit).T
             k = k + hand(k, 3 if sign == '-' else 4, .1)
-            down = np.clip((np.interp(x, *np.array(RIM[sign], float).T) - y - 4) / 17, 0, 1)       # they die out before the rim
+            down = np.clip((np.interp(x, *np.array(RIM[sign], float).T) - y - 4) / 20, 0, 1)       # they die out before the rim
             open_ = np.interp(x, *np.array(RIM[sign], float).T) - np.interp(x, *mouth.T)
             roll = np.clip((open_ - 40) / 18, 0, 1) * np.clip((y - np.interp(x, *mouth.T) - 5) / 8, 0, 1)
-            end = np.clip((np.interp(y, *stalk.T[::-1]) - x) * (1 if sign == '-' else -1) / (9 if sign == '-' else 14) - 1.6, 0, 1)
+            end = np.clip((np.interp(y, *stalk.T[::-1]) - x) * (1 if sign == '-' else -1) / (20 if sign == '-' else 24) - .15, 0, 1)
             up = np.clip((1.02 - along) / .55, 0, 1)
-            return .23 * (wave(k) - .55) * (1 + hand(k, 5, .15)) * down * roll * end * up ** 1.3
+            return (.27 if sign == '+' else .23) * (wave(k) - .55) * (1 + hand(k, 5, .15)) * down * roll * end * up ** 1.3
         lo, hi = ribs.reshape(-1, 2).min(0) - 25, ribs.reshape(-1, 2).max(0) + 25
         painted(c, coarse, skin, (*lo, *hi), height, even=2.)
 
 
-# the ladder between the cobra's cords: rungs left standing, the ground between them sunk; they grow out of both cords. The photo counts 17 over the same way
-LADDER, RUNGS, SUNK = (299, 512), 17, .05
+# the ladder between the cobra's cords: fine rungs raised on the breast's own level; they grow out of both cords. The photo counts 17 over the same way
+LADDER, RUNGS = (299, 512), 17
 
 
 def ladder(c, coarse, skin):
@@ -269,11 +269,12 @@ def ladder(c, coarse, skin):
         k = np.clip(k + hand(k, 7, .09) + hand(k, 8, .05) * (across - .5) * 2, 0, RUNGS)
         inside = np.clip((np.minimum(x - a, b - x) - 5.5) / 6, 0, 1)
         inside = inside * inside * (3 - 2 * inside)
-        off = np.clip(np.abs(k - np.round(k)) / .34, 0, 1)
+        off = np.clip(np.abs(k - np.round(k)) / .31, 0, 1)
         bar = (1 - off ** 2) ** 1.2                          # round bars on a flat ground
-        raised = .08 * np.clip(np.minimum(v - LADDER[0] + 6, LADDER[1] + 6 - v) / 6, 0, 1)
-        sunk = SUNK * np.clip(np.minimum(k - .1, RUNGS - .1 - k) / .8, 0, 1)                         # no closed frame: the ground runs out above and below
-        return inside * (raised * bar - sunk * (1 - bar)) * (1 + hand(k, 9, .1))
+        raised = .11 * np.clip(.35 + (v - LADDER[0]) / 30, 0, 1) * np.clip((481 - v) / 4, 0, 1)                                       # the first ones faint: no closed frame at the top
+        pad = np.clip((v - 479) / 7, 0, 1) * np.clip((511 - v) / 20, 0, 1)                        # the lowest field is a plain raised pad, no box
+        pad = pad * pad * (3 - 2 * pad) * (1 - .35 * np.abs(2 * across - 1) ** 3)
+        return inside * np.maximum(raised * bar * (1 + hand(k, 9, .15)), .12 * pad)
     painted(c, coarse, skin, (620, LADDER[0] - 8, 742, LADDER[1] + 8), height)
 
 

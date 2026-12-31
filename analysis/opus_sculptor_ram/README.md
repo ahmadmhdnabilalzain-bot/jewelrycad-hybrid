@@ -1,6 +1,6 @@
 # Ram's-head amulet, Met 547771 (1989.281.98), public domain: the form in clay
 
-State: form stands, fine detail laid anew as height maps (`detail.py`), solid and hollow finished and checked (`metal.py`); this detail is not judged yet. Casting flow stays WARN (feeders).
+State: form stands, fine detail laid anew as height maps (`detail.py`), solid and hollow finished and checked (`metal.py`); both pass the casting check on their sprues (`metal.fed`); waiting for fresh judges.
 Sheets, photo beside clay in all four views and before/after: `analysis/night/ram/`.
 Size recorded: H 42, W 36, D 20 mm, 65 g. Clay across the ears: 36.05. Only W sets the scale; H and D depend on how the museum held the piece.
 
@@ -58,5 +58,6 @@ The museum's wire (round the head) and pin (under it) are left out. The wire hid
     ../../.venv/bin/python look.py PHOTOS out.jpg .15   # quick look about 40 s; .1 for the pictures, about 75 s
     PYTHONPATH=. ../../.venv/bin/python -c "import form, numpy; numpy.save('FORM.npy', form.build(.1).f)"      # the form's field, 3 min
     PYTHONPATH=. ../../.venv/bin/python detail.py FORM.npy DETAIL.npy            # ribs, rungs, hair on a .045 grid, 2 min, 11 GB of memory
-    PYTHONPATH=../../engine:. ../../.venv/bin/python -P metal.py OUT FORM.npy DETAIL.npy      # solid and hollow STL, casting checks, 10 min
+    PYTHONPATH=../../engine:. ../../.venv/bin/python -P metal.py OUT FORM.npy DETAIL.npy      # solid and hollow STL, casting checks, 10 min, bare and on their sprues
+    PYTHONPATH=../../engine:. ../../.venv/bin/python checks/inside.py OUT ../night/ram      # hollow_inside.jpg, feeding.jpg
     ../../.venv/bin/python checks/judge_lines.py PHOTOS  # the judge's lines, photo against clay; also checks/size.py, checks/held_out.py PHOTOS
