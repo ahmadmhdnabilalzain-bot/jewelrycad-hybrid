@@ -8,7 +8,7 @@ from scipy.spatial import cKDTree
 from scipy.interpolate import CubicSpline
 EVEN = .04      # mm: the coarser cells' steps show as ripples once the skin is worked on finer cells
 PLACES = 49      # along each stroke
-SEED = 324171; SPREAD = .72; FACE = .45, 1.4; BLOW = .012, .042; LIGHT = .035; HAMMER = 5.      # hammer: mm between blows, least and widest half length, least and deepest blow, a small blow is a light one: its depth over its half length (small and deep reads as a nick, and is refused as one), its own round (mm)
+SEED = 324171; SPREAD = .72; FACE = .45, 1.4; BLOW = .012, .042; LIGHT = .06; HAMMER = 5.      # hammer: mm between blows, least and widest half length, least and deepest blow, a small blow is a light one: its depth over its lesser half width (small and deep reads as a nick, and is refused as one), its own round (mm)
 RAISE = .25      # of a bar's depth stands over the old skin, the rest is cut beside it: raised by all of it a bar was nothing but two steep flanks and read as a dark slot
 GROOVE = .16      # mm: the cut beside a bar, bar's flank to outer lip
 mid = lambda q: [r for a, b in zip(q, q[1:]) for r in (a, tuple(tuple((np.array(a[i])+b[i])/2) for i in (0, 1)))]+[q[-1]]
@@ -29,8 +29,8 @@ MARKS = [
  ('L', [((1600,1080),(1690,1160)), ((1715,1180),(1795,1240)), ((1822,1262),(1912,1318)), ((1938,1330),(2040,1385))], .5, .06, .5, .5, 'facet'),      # its lower rim
  ('L', [((2160,1395),(2242,1348)), ((2200,1222),(2212,1292))], .32, .14, .2, .2, 'vee'),
  ('L', mid(UP_ROW), .22, .1, .3, .3, 'vee'), ('L', mid(LOW_ROW), .22, .1, .3, .3, 'vee'),      # back of the left ear: two rows leaning against each other
- ('F', [((1755,1286),(1794,1304),(1807,1343),(1801,1379),(1782,1403),(1755,1420),(1725,1427),(1703,1412),(1690,1390),(1689,1348),(1703,1314),(1728,1294),(1755,1286))], .17, .06, 1, 1, 'hoop'),      # the eyes' rings
- ('F', [((2410,1276),(2441,1288),(2461,1320),(2469,1360),(2462,1405),(2438,1434),(2408,1444),(2368,1428),(2347,1406),(2340,1368),(2343,1328),(2362,1294),(2384,1281),(2410,1276))], .18, .07, 1, 1, 'hoop'),
+ ('F', [((1755,1286),(1794,1304),(1807,1343),(1801,1379),(1782,1403),(1755,1420),(1725,1427),(1703,1412),(1690,1390),(1689,1348),(1703,1314),(1728,1294),(1755,1286))], .27, .07, 1, 1, 'hoop'),      # the eyes' rings; .27 across and more than half sunk: at .17 they stood on a neck .18 mm thin
+ ('F', [((2410,1276),(2441,1288),(2461,1320),(2469,1360),(2462,1405),(2438,1434),(2408,1444),(2368,1428),(2347,1406),(2340,1368),(2343,1328),(2362,1294),(2384,1281),(2410,1276))], .27, .07, 1, 1, 'hoop'),
  ('F', [((1546,1214),(1585,1162),(1630,1110),(1682,1070),(1741,1052),(1800,1056),(1852,1078),(1897,1130),(1936,1188))], .3, .1, .2, .2, 'edge'),      # the brows' inner edge, cut down to the lid
  ('F', [((1930,1286),(1917,1240),(1884,1175),(1852,1130),(1800,1097),(1741,1087),(1695,1100),(1650,1142),(1610,1190))], .22, .07, .2, .2, 'edge'),      # the lid's own ridge from outside
  ('F', [((2262,1106),(2330,1088),(2395,1087),(2460,1097),(2525,1142),(2573,1214),(2602,1292),(2606,1383),(2588,1458))], .3, .1, .2, .2, 'edge'),
@@ -113,7 +113,7 @@ def moved(tree, much, Y, reach=(.2, .35)):
 def work(f, lo, step, z, scale=1.):
     """All hand work laid into a field (changed in place); lo and step in the field's own mm, scale: that size over the clay's. z: marks.npz."""
     ways, hits = list(zip(z['kinds'], z['ways'])), z['hits']; top = f.shape; plain = f.copy() if f.size < 2e8 else None; rng = np.random.default_rng(SEED); N = len(hits); q = rng.normal(size=(N, 3)); q -= (q*hits[:, 3:]).sum(1, keepdims=True)*hits[:, 3:]; q /= np.linalg.norm(q, axis=1, keepdims=True)
-    long, deep = rng.uniform(*FACE, N), rng.uniform(*BLOW, N); deep = np.minimum(deep, LIGHT*long); slim = rng.uniform(.3, .85, N); lean = rng.normal(0, .05, (N, 2)); r = np.cross(hits[:, 3:], q); edge = cKDTree(z['places'][:, :3]*scale); tree = cKDTree(hits[:, :3]*scale)
+    long, deep = rng.uniform(*FACE, N), rng.uniform(*BLOW, N); slim = rng.uniform(.3, .85, N); deep = np.minimum(deep, LIGHT*long*slim); lean = rng.normal(0, .05, (N, 2)); r = np.cross(hits[:, 3:], q); edge = cKDTree(z['places'][:, :3]*scale); tree = cKDTree(hits[:, :3]*scale)
     for i in range(0, top[0], 24):
         g = f[i:i+24]; k = np.argwhere(np.abs(g) < .3)
         if not len(k): continue
