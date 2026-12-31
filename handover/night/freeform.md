@@ -48,3 +48,9 @@ rest of the suite (the lead runs it). The lead branch moved 33 commits after tha
 - CB and other brand pieces: no further work (lead's order). It was read late: seven solid pieces, five of them CB,
   were rebuilt once after it was sent, to check the final code. Nothing new of theirs is in git.
   Go on with N3 and the rg and met pieces.
+
+## Step 2 is in (after the close-out; this replaces the "not applied" lines above)
+No band is laid where the head is hollow. On 8daa5ccd, without -> with: N3 refused (head 15.05 mm2) -> solid
+(head 0, step .328, volume 223.5 -> 205.9 mm3); N1 solid -> solid (step 0 -> .022); N6 unchanged. Brand pieces
+were not built. N3's picture: the sketch's gap now stays open; its ends are cut blunter than the sketch's tips.
+Green: freeform_function 32, freeform_blemish 14, plain_band 7, general 9, test_freeform, test_pendant_build.

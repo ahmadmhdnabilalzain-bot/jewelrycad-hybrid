@@ -193,8 +193,9 @@ def test_a_round_wire_shank_that_meets_the_floor_is_not_squared():
 
 
 def test_what_stands_beside_the_band_does_not_pull_the_fill_out_to_it():
-    """A hollow head with wings wider than the band, hanging lower than the floor asks: the fill under the head is the
-    band alone, not stretched out to where the wings stand (they are not in its width)."""
+    """A hollow head with wings wider than the band, hanging lower than the floor asks: nothing is stretched out to
+    where the wings stand (they are not in its width), and since 2026-12-31 no band is laid across the hollow either:
+    the first metal over the finger there is the sketch's own arch."""
     hole = FingerHole(17.3)
 
     def sector(r0, r1, a0, a1, z0, z1):
@@ -211,7 +212,7 @@ def test_what_stands_beside_the_band_does_not_pull_the_fill_out_to_it():
     local = filled.transform(np.linalg.inv(F.S.frame_at(hole.centre, hole.axis))[:3])
     top = np.linalg.inv(F.S.frame_at(hole.centre, hole.axis))[:3, :3] @ np.array([0.0, 0.0, 1.0])
     spans = F._radial_spans(local, float(np.arctan2(top[1], top[0])), 0.0, 40)
-    assert spans[0][1] <= hole.id_mm / 2 + hole.min_band_mm + F.BAND_MARGIN_MM + 0.05, spans
+    assert spans[0][0] >= 13.0 - 0.05, spans
 
 
 def test_the_cut_of_the_hole_keeps_the_openings_the_first_reading_found():
@@ -268,14 +269,18 @@ def test_the_fill_under_an_overhanging_head_is_as_wide_as_the_hoop():
 
 
 def test_a_hollow_under_the_head_stays_open():
-    """CB03: the fill ran from the finger to the far wall of a hollow head and made it a solid block (FF-04)."""
+    """The fill ran from the finger to the far wall of a hollow head and made it a solid block (FF-04). The band
+    alone, laid across the hollow, was still metal the sketch does not have (N3, 2026-12-31): nothing is
+    laid where the sketch has no metal within the band's depth of the finger."""
     dome = m3d.Manifold.sphere(7.0, 96) - m3d.Manifold.sphere(5.5, 96)
     dome = (dome ^ m3d.Manifold.cube((16.0, 16.0, 8.0), True).translate((0, 0, 4.0))).translate((0, 0, 8.6))
     man, _, _ = built("hollow_head", torus(9.6, 1.0) - m3d.Manifold.sphere(5.6, 96).translate((0, 0, 8.6)) + dome,
                       finger_hole=FingerHole(17.0))
     one_body(man)
-    hits = sorted(h.distance * 30 for h in man.ray_cast((0, 0, 0), (0, 0, 30)))
-    assert abs(hits[0] - 8.5) < 2e-3 and hits[1] - hits[0] < 2.0 and hits[2] - hits[1] > 2.0, hits
+    up = sorted(h.distance * 30 for h in man.ray_cast((0, 0, 0), (0, 0, 30)))
+    assert len(up) == 2 and up[0] > 13.0, up               # the dome's own inner face, nothing between it and the finger
+    down = sorted(h.distance * 30 for h in man.ray_cast((0, 0, 0), (0, 0, -30)))
+    assert abs(down[0] - 8.5) < 2e-3 and down[1] - down[0] >= 0.98, down
 
 
 def test_the_fill_does_not_reach_for_a_head_above_a_band_that_is_there():
