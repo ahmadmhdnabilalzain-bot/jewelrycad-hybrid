@@ -47,3 +47,10 @@
   proof: edge.feather passes, tip radius 0.16
   element: shank.crossover
   piece: rg158
+- what: a strut closed the opening beside it, refused by the full sign-off after every quick check had passed
+  seen: 0.48 of the photo's opening
+  cause: a flat strut 0.42 wide and 0.44 deep, drawn straight out from the finger, looks 0.56 wide from the photo's camera
+  cure: a round bar shows its true width from every side; the ribbon's rim narrower only over the stones beside the opening
+  proof: openings.compare without a problem, 0.76 of the photo's
+  element: gallery.bridge
+  piece: rg158

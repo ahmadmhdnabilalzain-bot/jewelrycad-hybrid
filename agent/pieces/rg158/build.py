@@ -18,7 +18,6 @@ from pathlib import Path
 import manifold3d as m3d
 import numpy as np
 import shapely
-from PIL import Image
 from scipy.interpolate import CubicHermiteSpline, LinearNDInterpolator, PchipInterpolator, splev, splprep
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates, maximum_filter1d
 from scipy.spatial import cKDTree
@@ -74,10 +73,11 @@ RIM = 0.10                                      # the ribbon's rim over the gird
 RIBBON_T = 0.95                                 # its outline's height to its underside, which is hidden
 LIP = 0.27                                      # the border's roll over the seats' face: over the girdles by 0.10 to 0.14
 BORDER_ROLL, SUNK = 0.35, 0.20                  # the roll's width on the photo; the floor under the girdles
-BESIDE, BEAD_LIP, CALMLY = 0.15, 0.05, 1.20         # metal beside every girdle and bead: on the photo the end stones reach the
+BESIDE = (0.15,) * 6, (0.15, 0.15, 0.15, 0.11, 0.09, 0.15)      # metal above and below every girdle, less where the photo looks past it
+BEAD_LIP, CALMLY = 0.05, 1.20                   # metal beside every bead: on the photo the end stones reach the
                                                 # ribbon's very edge, which nobody can cast or set. The line gives way over
                                                 # this length, so that it stays one S
-RIBBON_EDGE, RIBBON_UNDER = 0.18, 0.18          # roundings of its rim and of its lower edge
+RIBBON_EDGE, RIBBON_UNDER = 0.18, 0.22          # roundings of its rim and of its lower edge
 RIBBON_UP_PX = [(1194, 1161), (1234, 1162), (1272, 1158), (1330, 1146), (1412, 1132),
              (1490, 1127), (1538, 1123), (1595, 1124), (1627, 1129), (1704, 1164), (1724, 1184),
              (1740, 1205), (1754, 1232), (1765, 1264), (1769, 1288), (1770, 1314), (1767, 1343), (1757, 1393)]
@@ -90,8 +90,9 @@ RIBBON_LOW_PX = [(1652, 1315), (1632, 1307), (1600, 1300),
 RIBBON_TAIL_RIGHT = [(0.0, -0.40), (-0.29, -0.40), (-0.29, 0.0), (-0.38, 0.28)]
 RIBBON_TAIL_LEFT = [(0.0, 0.62), (0.26, 0.78), (0.36, 0.50), (0.52, 0.27), (0.78, 0.14)]
 LIMBS, LIMB_T = ((4.0, 4.7), (-1.9, -2.5)), 0.50  # arc mm: past its end stones it thins to this, its side wall's 22 px
-BRACE_PX = [(1638, 1296), (1678, 1304), (1681, 1360), (1702, 1420), (1624, 1420), (1639, 1360)]  # 0.42 at its waist
-BRACE_LIFT = (-0.80, -0.36)                     # lower, its end came out through the ribbon's underside
+BRACE = [(1660, 1296, 0.21), (1661, 1345, 0.21), (1664, 1420, 0.25)]            # photo px, radius: round, so that it looks no wider
+                                                # than it is; 0.42 at its waist, wider at the foot
+BRACE_LIFT = -0.58                              # lower, its end came out through the ribbon's underside
 
 # ---- the loop: a flat wire with rounded edges, px of its two outlines from the joint over the peak's back to the right arm
 LOOP_OUT_PX = [(1150, 940), (1115, 921), (1081, 880), (1044, 829), (998, 802), (942, 788), (896, 792), (855, 806),
@@ -122,7 +123,6 @@ OPEN_BITE, OPEN_HIGH, DROP = 0.03, 0.58, 0.02   # as cast the beads stand up bes
 BEAD_BITE = 0.09                                # a bead reaches this far over a girdle
 END_BEADS_PX = [(1080, 1200), (1740, 1313)]
 SEAT_ROOM = 0.015                                # mm the seat stands off the girdle's middle
-WEB_UNDER = 0.15                                # between two stones the web ends this far under the girdles
 FILLET = 0.12
 STEP = 0.026                                    # the grid
 SOFT = 2.1                                      # 2 = a circle
@@ -332,6 +332,20 @@ class Strap:
 
 
 @dataclass(frozen=True)
+class Strut:
+    """A round bar through points, its radius running from one to the next."""
+    xyz: np.ndarray
+    r: np.ndarray
+
+    def distance(self, p):
+        best = np.full(len(p), 9.0)
+        for a, b, ra, rb in zip(self.xyz, self.xyz[1:], self.r, self.r[1:]):
+            t = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
+            best = np.minimum(best, np.linalg.norm(p - a - t[:, None] * (b - a), axis=1) - ra - (rb - ra) * t)
+        return best
+
+
+@dataclass(frozen=True)
 class Body:
     """All parts as one distance field with a small fillet at every joint: the `base` of wires.solid."""
     parts: tuple
@@ -497,9 +511,12 @@ def ribbon_lines(cam, face: Arch):
     rim = Arch(face.line + RIM * face.out)
     up, low = (outline_on(cam, rim, px, RIBBON_T, RIBBON_EDGE, 1) for px in (RIBBON_UP_PX, RIBBON_LOW_PX))
     girdles = stone_frames(face)
-    discs = [(f, d / 2 + BESIDE) for f, d in zip(girdles, STONE_D)] + [(f, BEAD_D / 2 + (BEAD_LIP if i < 10 else END_LIP)) for i, f in enumerate(bead_frames(cam, face, girdles))]
-    discs = [(*rim.read(f[:3, 3])[:2], size) for f, size in discs]
-    up, low = widened(up, discs), widened(low, discs)
+    beads = [(f, BEAD_D / 2 + (BEAD_LIP if i < 10 else END_LIP)) for i, f in enumerate(bead_frames(cam, face, girdles))]
+
+    def wide(edge, beside):
+        discs = [(f, d / 2 + b) for f, d, b in zip(girdles, STONE_D, beside)] + beads
+        return widened(edge, [(*rim.read(f[:3, 3])[:2], size) for f, size in discs])
+    up, low = wide(up, BESIDE[0]), wide(low, BESIDE[1])
     line = np.vstack([up, up[-1] + RIBBON_TAIL_RIGHT, low, low[-1] + RIBBON_TAIL_LEFT])
     line[:, 0] = seat_face(face).read(rim.place(line[:, 0], line[:, 1]))[:, 0]
     return dense(line, (len(up), len(up) + 1, len(line) - 5, len(line) - 4))
@@ -543,9 +560,9 @@ def ribbon(cam, face: Arch) -> Carved:
     return Carved(on, Outline(line), under, RIBBON_UNDER, carved(cam, face, line))
 
 
-def brace(cam) -> Slab:
-    line = on_chart(cam, HEAD, BRACE_PX, BRACE_LIFT[1])
-    return Slab(HEAD, Outline(dense(line, range(len(line)))), *BRACE_LIFT, 0.08, 0.08)
+def brace(cam) -> Strut:
+    px, r = np.array(BRACE)[:, :2], np.array(BRACE)[:, 2]
+    return Strut(HEAD.place(*on_chart(cam, HEAD, px, BRACE_LIFT).T, BRACE_LIFT), r)
 
 
 def loop(cam) -> Strap:
