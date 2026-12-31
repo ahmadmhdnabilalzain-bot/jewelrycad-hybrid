@@ -81,6 +81,12 @@ def test_beads_milgrain_a_claw_tip_and_a_wedge_of_25_degrees_pass():
         assert read(solid) == (False, [], []), name
 
 
+def test_a_skin_of_002_is_seen_between_the_seam_and_the_film():
+    """.015 to .03 was read by neither the film line nor the walls."""
+    refused, why, _ = read(web(.02))
+    assert refused and 'thinnest 0.02 mm' in why[0], why
+
+
 def test_a_designer_files_own_wall_is_told_not_refused():
     rep, _ = castability.analyse(seats.manifold_to_trimesh(web(.2)).triangles, kind='pendant', scale=1.0,
                                  designer_file=True)

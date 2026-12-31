@@ -1000,7 +1000,7 @@ def _shank_grade(t):
 # down to 0.18 mm, so this is told, never failed (metals_casting/README.md: designer gauges win, flagged RISKY)
 SERVICE_WALL_MM = 0.5
 NECK_MM, NECK_AREA_MM2 = 0.45, 0.15     # neck_patches
-TRUE_WALL_MM, TRUE_WALL_DEG, TRUE_JOIN_MM, TRUE_FILM_MM = 0.25, 20.0, 0.15, 0.03     # true_walls
+TRUE_WALL_MM, TRUE_WALL_DEG, TRUE_JOIN_MM = 0.25, 20.0, 0.15                            # true_walls
 RIM_WALL_MM, WALL_SUM_MM2, WALL_TOL_MM = 0.20, 0.25, 0.005                             # judge_true_walls
 
 
@@ -1603,13 +1603,14 @@ def without_paper(F, g, across):
 
 def true_walls(F, across, facing, thr=TRUE_WALL_MM):
     """[(area mm2, mm, samples)], largest first: metal under `thr` straight across between two faces within
-    TRUE_WALL_DEG of parallel; further out of parallel is a sharp edge. Under TRUE_FILM_MM is `paper_skins`' own.
+    TRUE_WALL_DEG of parallel; further out of parallel is a sharp edge. Under SEAM_MM is `paper_skins`' own: one
+    constant ends the one reading and starts the other, so no skin falls between them.
     Patches nearer than TRUE_JOIN_MM are one, and so are a face and the face behind it, so a place is a wall; one
     under THIN_WALL_MM2 is a crumb. The judges' wall rule; the figures are the lead's."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     from scipy.spatial import cKDTree
-    idx = np.flatnonzero((across < thr) & (across >= TRUE_FILM_MM) & (facing <= -np.cos(np.radians(TRUE_WALL_DEG))))
+    idx = np.flatnonzero((across < thr) & (across >= SEAM_MM) & (facing <= -np.cos(np.radians(TRUE_WALL_DEG))))
     if not len(idx):
         return []
     pairs = cKDTree(F['P'][idx]).query_pairs(TRUE_JOIN_MM, output_type='ndarray')
