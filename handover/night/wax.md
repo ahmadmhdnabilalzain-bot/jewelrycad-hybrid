@@ -1,6 +1,6 @@
 # wax: the caster casts from wax, not resin (founder row 125)
 
-Branch `claude/night-wax` from the lead's tip 9f953ea2.
+On `claude/night-seat-gate`, as commits of their own after the seat gate (d8058ec), on the lead's word.
 
 ## Changed
 - Spec sheet: steps start "wax pattern: printed, or injected from a rubber mould"; cast-in-place says wax; two lines,
@@ -32,6 +32,7 @@ A wax limit for any of these needs a sourced figure first; the pool's are grade 
 
 ## Proof
 - `test_wax` failed first (at the steps, then at the delivered sheet), passes now.
-- The 64 test files that reach the sheet or delivery passed on 481f0c5, before the project branch was merged.
-  After the merge: wax, printers, export, factory_notes, stone_policy, machines, pool_gaps, ci_shards,
-  knowledge_maps passed; the other test files were not run again.
+- The 64 test files that reach the sheet or delivery passed with these changes on the lead's tip 9f953ea2.
+  On this branch (with the seat gate) a smaller set was run again: wax, printers, export, factory_notes,
+  stone_policy, machines, final_check, handed_over, pool_gaps, ci_shards, knowledge_maps.
+- The project branch appends to `knowledge/open_questions.yaml` too: keep both sides' entries whole.
