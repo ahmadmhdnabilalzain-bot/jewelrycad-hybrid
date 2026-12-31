@@ -25,3 +25,16 @@ STATE_PLACEHOLDER
 20. A thin post where three enamel cells meet is found only by the full thickness check; no quick reading for the cell cutter.
 21. Until tonight's `thin_walls` nothing named a closed enamel pocket: three stripes of the perch ran on inside the metal behind the tail, under 0.07 mm of gold, in every parrot signed before. `voids` does not call them, they open at the side. Which refusal a run gives also depends on the samples: the same wall was refused at 13.96 g not at all, at 14.12 g once.
 22. A light version's bought pearl can lose its seat (only the peg left) and no check says so.
+
+## Minutes of each step (UTC, 30 to 31 December)
+Bracelet: 20:14 rules and old piece; 20:16 photo, camera, measures; 20:28 new build; 20:43 detail fixes, taper; 21:10 both
+weights, thin metal; 21:35 key pads, sheet; 22:03 printers fell, traced, fixed; 22:30 light clasp's steps; 23:08 done.
+Pictures 14 shots, 50 min of machine time beside other work.
+Parrot: 21:11 old build drawn, photo read; 21:42 head, eyes, chains, top, plumage, light version; 22:26 first quick check, 4
+refusals; 22:29 rim, pearl, mount; 22:52 bore, tail slit; 23:10 feather rows, pearl dents, chain fault; 23:18 to 23:26 lost to
+memory; 23:28 merge; 23:32 chain rooms; 23:41 shelf for the light pearl; 23:51 collar rows and colours, thigh feathers;
+00:13 merge, hollow declared; 00:21 slits of the hollow; 00:33 closed pockets on the perch; 00:56 signing starts.
+
+## Traps
+- One heavy job at a time (about 7 GB each). Both pieces sign with one command, in each NOTES.md or `tools/sign_record.py sign <id>`.
+- Parrot: a new row pitch or leaf size changes which leaf gets which colour; look at the collar again.
