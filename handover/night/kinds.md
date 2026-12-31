@@ -35,7 +35,7 @@ list kept by hand. `y` = listed; `NO` = falls through; `REFUSED` = the command o
 |---|---|---|
 | brooch | brooch | size only when one is ordered |
 | cufflinks, tie bar | their own | - |
-| tiara, crown, comb, hairpin, tikka, passa, hilal | `head_ornament` | how it is held; museum size ranges are a remark, not a refusal; no sourced comb-tooth floor (the casting wall check only) |
+| tiara, crown, comb, hairpin, tikka, passa, hilal | `head_ornament` | how it is held; museum size ranges are a remark, not a refusal; a comb tooth under 1.0 mm (the free-wire floor, `wax_printed_minimums`, grade C) is a remark, not a refusal |
 | armlet | bracelet, rigid band | - |
 | hand chain | bracelet | the finger ring, wrist-to-finger length |
 | belt | bracelet | the buckle's hold on its strap and its pull |
@@ -47,14 +47,36 @@ Button, clothing clasp and belt buckle on its own are still outside the vocabula
 
 No figure was found for passa or hilal sizes. An anklet's brief and finished words (finding 5) are unchanged.
 
-## Known not to work
+## Proven from order to hand-over (planted pieces, `engine/test_kinds_way_in*.py`)
 
-A sound **hair comb does not reach the hand-over** (tried: 100 x 48 x 1.5 mm with eight teeth). The lighter version's
-cut (`engine/lighten.py`) leaves a mesh of needle triangles: of 224,922 faces 20,188 are under 0.03 mm high and over 3 mm
-long, up to 100 mm. The castability check cuts every triangle to 0.3 mm edges, which would make about 967 million of them
-(an even mesh of that area: about 132,000), and is killed for memory. The fault is the mesh the cut leaves, not the check
-or the order path. Until it is mended, a comb order ends without files. Tiara, crown, hairpin, passa and hilal have no planted
-piece that was run to the hand-over either; a large one may meet the same limit.
+| kind | good piece reaches the hand-over | planted fault is refused |
+|---|---|---|
+| cufflinks | yes (`test_kinds_way_in.py`) | 32 mm (same file) |
+| tie bar | yes (`_b`) | 90 mm (`_g`) |
+| tikka | yes (`_c`) | - |
+| comb | yes (`_e`, 100 mm across) | tooth 0.15 mm (`_c`); delivered 1.2 mm wider than ordered (`_h`) |
+| brooch | yes (`_d`) | no catch (`_f`) |
+
+## The comb, and the shared check that was changed for it
+
+A sound comb first ran out of memory: the lighter version's cut leaves needle triangles, and `engine/castability.py` cut
+every triangle four ways to 0.3 mm edges, which grows with the square of the length on a needle. It now slices a flat
+triangle across its long edge (`fine_triangles`), at all three places that cut, so this is a change to the sign-off of
+**every** kind. Lighten's delivered mesh is untouched. Compared old against new on a brooch, N6 and rg154 (lightened):
+the same 200,000 points read the same thickness through both (0.000000 mm apart), every verdict is the same, a planted
+0.2 mm comb tooth is still found. The sampled minimum moves from seed to seed in both.
+
+A tooth thinner than 1.0 mm as read from the photo is kept and said on the sheet. The builder makes no cast tooth under
+1.0 mm; about 1.5 mm at the root to 1.0 mm near a rounded tip (our choice). By a bending sum such a tooth stays bent
+under about 2 N at the tip, about 4 N with the 1.5 mm root; **no source says what push a tooth must bear**.
+
+## Not covered
+
+- No planted piece run to the hand-over for: tiara, crown, hairpin, passa, hilal, armlet, hand chain, belt, toe ring,
+  bodice ornament.
+- Hand chain and belt are held as bracelets: the finger ring, the wrist-to-finger length, and a buckle that declares no
+  closure are not measured.
+- Watch, box, two-finger ring: not made.
 
 ## What the web side needs (nothing under web/ was changed)
 
