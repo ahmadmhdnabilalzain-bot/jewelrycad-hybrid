@@ -1888,3 +1888,101 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: pend_scale_from_photo
+  matters: does not fit
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_thickness
+  matters: breaks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_weight_two_grades
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_back_face
+  matters: looks
+  kind: pendant
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_bail_choice
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_bail_facing
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_hang_level
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_no_flip
+  matters: looks
+  kind: pendant
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_rest_on_chest
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_name_letters
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_coin_frame
+  matters: looks
+  kind: pendant
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_setting_access
+  matters: stone lost
+  kind: pendant
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_stamp
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_bench_order
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
