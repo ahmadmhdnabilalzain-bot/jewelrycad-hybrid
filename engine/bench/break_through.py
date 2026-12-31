@@ -5,7 +5,8 @@
     found['problems']                      # ['hole of 0.62 mm at (312, 375) px, 0.4 mm from stone 3 (round 1.20 mm): ..', ..]
     checklist.sign_off(.., holes=found)    # problems fail the sign-off, notes say what was not settled
 
-bench.openings compares the large openings (from 0.3 % of the piece's pixels, about 1 mm on a ring) and their size. This
+The large openings of the photo (from 0.3 % of the piece's pixels, about 1 mm on a ring) must be in the build at 0.75 to
+1.33 of their area, from the same camera (bench.openings): a missing or half-shut window is a problem. This also
 finds every see-through hole of the metal down to `smallest_mm`, stones and bought parts in place, and asks the photo:
 
 - the cut-out is clear there: the hole belongs to the piece, whatever its size (that is bench.openings' question);
@@ -93,7 +94,7 @@ def check(piece: Piece, photo) -> dict:
     alike = _overlap((metal | cover)[::fine, ::fine], ~seen.clear) * _in_frame(laid)
     if not alike >= MIN_OVERLAP:                        # so written that nan is no pass
         return {'problems': [_elsewhere(piece, _name(photo), alike)], 'notes': []}
-    problems, unsettled = [], []
+    problems, unsettled = _windows(seen, metal, cover, fine), []
     for hole in _holes(metal, cover, fine, scale):
         said = _photo_says(seen, hole, scale)
         if said == 'closed':
@@ -104,6 +105,16 @@ def check(piece: Piece, photo) -> dict:
     if unsettled:
         notes.append('look at the photo: hole or reflection? The build sees through at: ' + '; '.join(unsettled))
     return {'problems': problems, 'notes': notes}
+
+
+def _windows(photo: Photo, metal: np.ndarray, cover: np.ndarray, fine: int) -> list[str]:
+    """The photo's large openings that the build lacks or shows at another size (bench.openings' shares). What the build
+    sees through and the photo does not is this module's own question, hole by hole."""
+    built = (metal[::fine, ::fine] | cover[::fine, ::fine]) if fine > 1 else metal | cover
+    seen = ~photo.clear
+    high = min(len(seen), len(built))                  # the drawing's height is rounded
+    found = openings.compare_masks(seen[:high], built[:high])['problems']
+    return [said for said in found if not said.endswith('the photo does not')]
 
 
 def _camera_problems(piece: Piece, size: tuple[int, int], name: str) -> list[str]:

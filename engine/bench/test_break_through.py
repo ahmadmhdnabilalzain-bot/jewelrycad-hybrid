@@ -65,6 +65,14 @@ def test_an_opening_that_the_photo_shows_too_passes():
     assert len(beside['problems']) == 1 and '(220, 300) px' in beside['problems'][0], beside
 
 
+def test_a_window_half_shut_or_missing_is_named_with_its_place():
+    """rg230: the outline lay on the photo's and two see-through openings were 60 and 80 % shut; nothing asked."""
+    shut = break_through.check(piece(drill(3, 1, 1.8)), photo((3, 1, 3)))['problems']
+    assert len(shut) == 1 and '(360, 280) px' in shut[0] and "0.34 of the photo's" in shut[0], shut
+    gone = break_through.check(piece(), photo((3, 1, 3)))['problems']
+    assert len(gone) == 1 and '(360, 280) px' in gone[0] and 'the build does not' in gone[0], gone
+
+
 def test_a_small_opening_that_the_cut_out_closed_is_a_note_and_no_problem():
     im = photo((3, 1, .6))
     assert not break_through.read(im).clear[280, 360]               # the cut-out fills it: its colour is what is left

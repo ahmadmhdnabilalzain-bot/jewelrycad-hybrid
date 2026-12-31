@@ -41,7 +41,11 @@ def openings(mask: np.ndarray) -> list[dict]:
 def compare(photo, cam, mesh: trimesh.Trimesh) -> dict:
     """Each opening of the photo with the build's in the same place. {'photo', 'build', 'problems'}; no problem = alike."""
     seen = photo_mask(photo)
-    built = look.silhouette(cam, mesh, width=seen.shape[1])
+    return compare_masks(seen, look.silhouette(cam, mesh, width=seen.shape[1]))
+
+
+def compare_masks(seen: np.ndarray, built: np.ndarray) -> dict:
+    """compare() of two masks of one size: the photo's piece and the build's silhouette."""
     want, got = openings(seen), openings(built)
     problems, left = [], list(got)
     for w in want:

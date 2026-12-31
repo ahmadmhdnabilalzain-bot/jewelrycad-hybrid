@@ -39,8 +39,19 @@ e5fae7e joined 4 (0) / 3 (0) / 2 (1), flower off 0 / 0 / 0 (tightest 0.103 / 0.1
 2 (3) / 2 (3) / 1 (4); 79c9ebc3 3 (1) / 3 (0) / 1 (2). At 20 degrees 2 stones also cannot be got in. Judge-2's 10 of 28 is not
 reproduced. Question in `knowledge/open_questions.yaml` (who: setter). Passing under 0.1 mm is now a warning with the place.
 
+## quick_check's silent thin places: done
+Cause: it dropped every patch graded `tip` (under 2 mm2 and nothing hanging on it), so a small blade vanished. Now `thin` is the
+sign-off's own lines: `castability.risky_walls` counts the places under 0.5 mm, then lists blades, bars and tips (under 1 mm long)
+apart, thinnest first, 12 each. Blade or bar: whether the centres of the thickness balls lie on a sheet or a line. Test in
+`engine/bench/test_quick_check.py`. Places under 0.25 mm2 are listed by neither, as before. Not run on the kada itself.
+
+## Windows: written, NOT yet proven on real pieces
+`bench.openings.compare` (area 0.75 to 1.33 of the photo's) existed and nothing in the sign-off called it. `break_through.check` now
+does: a missing or wrong-size opening is a problem. Planted test in `engine/bench/test_break_through.py`. Still to do before merging:
+rg230 at 120fcab5 must be refused for two; N5, N6, rg154 (judges passed) must not be refused. Do not take this commit until then.
+
 ## Open
-Lead's added work, in order: quick_check thin warnings; windows (openings against the photo); one\nhinge check. Then items 2, 4, 5 (3 done by rg193's builder: facets.thin). Castable line should also say the printers' count.
+The windows proof; one hinge check. Then items 2, 4, 5 (3 done: facets.thin).
 
 ## Seen, not mine
 `tools/test_ci_shards.py::test_the_shards_are_balanced` fails on the untouched tip too (a shard needs 1500 s, limit 900).
