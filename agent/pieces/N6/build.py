@@ -49,6 +49,7 @@ RUN_IN = 0.7                               # over this length behind the head th
 FILLET, HUB_FILLET = 0.12, 0.32            # where rails meet claws, and where the four claws run together at the back
 HUB_EASE = 0.35                            # the button's back edge, which lies against the ear
 LIGHT_CLAW = size('light claw')            # the light one: a claw's thickness behind the front rail, its inner side taken off
+HOLLOW_FOOT, HOLLOW_BREAK = 0.25, 0.1      # that hollow's round at top and bottom, and its long edges, broken
 LIGHT_SEAT_D = 2.02
 FOCAL, LENS, PHOTO_PX = 4215.27, 101.727, 846
 STUDS = (                                  # as they lie before the lens: rotation vector, stone's middle in mm
@@ -84,8 +85,9 @@ class Rails:
         return np.min(out, 0)
 
 
-def joined(parts: list, base: Rails, step: float) -> trimesh.Trimesh:
-    """rods.solid with a fillet that widens towards the back, where the four claws run into the button."""
+def joined(parts: list, base: Rails, step: float, hollow: float | None = None) -> trimesh.Trimesh:
+    """rods.solid with a fillet that widens towards the back, where the four claws run into the button. hollow: how thick the
+    light one leaves its claws behind the front rail."""
     lines = [r.line() for r in parts]
     pad = 3 * step + HUB_FILLET
     lo = np.min([(c[:, :3] - c[:, 3:]).min(0) for c in lines] + [base.bounds[0]], 0) - pad
@@ -103,6 +105,8 @@ def joined(parts: list, base: Rails, step: float) -> trimesh.Trimesh:
             ok = np.isfinite(far)
             away = (p[ok] - c[k[ok], :3]) / np.maximum(far[ok, None], 1e-9)
             d[ok], n[ok] = rods._join(d[ok], n[ok], far[ok] - c[k[ok], 3], away, fillet[ok])
+        if hollow:                                              # taken off the inverted metal, so that its edges come out broken
+            d = -rods._join(-d, -n, *behind(p, hollow), 1.2 * HOLLOW_BREAK)[0]
         field[i:i + wires.SLAB] = d.reshape(-1, *field.shape[1:])
     return wires.surface(field, lo, step, [r.name for r in parts])
 
@@ -136,15 +140,22 @@ def claw_line(deg: float) -> np.ndarray:
     return np.array([(grown(r) * np.cos(a), grown(r) * np.sin(a), z) for z, r, _ in CLAW])
 
 
-def behind(thick: float) -> m3d.Manifold:
-    """What comes off the claws' inner side between the rails in the light one: a turned core that leaves `thick` of each."""
-    legs = [(z, grown(r) + g / 2 - thick) for z, r, g in CLAW[2:7]]
-    profile = [(0.0, legs[0][0]), *[(r, z) for z, r in legs], (0.0, legs[-1][0])]
+def behind(p: np.ndarray, thick: float) -> tuple[np.ndarray, np.ndarray]:
+    """Distance to what comes off the claws' inner side between the rails in the light one, and the way off it: a turned core
+    that leaves `thick` of each claw and ends at top and bottom in a round of HOLLOW_FOOT."""
+    z, reach = np.array([(z, grown(r) + g / 2 - thick) for z, r, g in CLAW[6:1:-1]]).T
     top, bottom = FRONT_RAIL[2] - 0.12, BACK_RAIL[1] + 0.12
-    core = m3d.Manifold.revolve(m3d.CrossSection([profile[::-1]]), 180)
-    if core.volume() <= 0:
-        core = m3d.Manifold.revolve(m3d.CrossSection([profile]), 180)
-    return core ^ m3d.Manifold.cylinder(top - bottom, 9, 9).translate([0, 0, bottom])
+    r = np.maximum(np.hypot(p[:, 0], p[:, 1]), 1e-9)
+    slope = np.interp(p[:, 2], (z[1:] + z[:-1]) / 2, np.diff(reach) / np.diff(z))
+    lean = 1 / np.hypot(1, slope)
+    q = np.column_stack([(r - np.interp(p[:, 2], z, reach)) * lean, np.abs(p[:, 2] - (top + bottom) / 2) - (top - bottom) / 2]) + HOLLOW_FOOT
+    out = np.maximum(q, 0)
+    far = np.linalg.norm(out, axis=1)
+    share = np.where(far[:, None] > 1e-9, out / np.maximum(far, 1e-9)[:, None], np.eye(2)[q.argmax(1)])
+    side = np.column_stack([p[:, :2] / r[:, None], -slope]) * lean[:, None]
+    end = np.column_stack([np.zeros((len(p), 2)), np.where(p[:, 2] < (top + bottom) / 2, -1.0, 1.0)])
+    n = side * share[:, :1] + end * share[:, 1:]
+    return far + np.minimum(q.max(1), 0) - HOLLOW_FOOT, n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
 
 
 def stud(light: bool = False, as_set: bool = False, step: float = STEP) -> m3d.Manifold:
@@ -159,9 +170,7 @@ def stud(light: bool = False, as_set: bool = False, step: float = STEP) -> m3d.M
             elbow, reach = line[1], BALL_D / 2 + (STONE + GROW) / 2 - np.hypot(*line[0][:2])
             tip = CLAW[0][0] + BALL_D / 2 + reach + claws.FILING_MM - CLAW[1][2] / 2
             parts.append(rods.Rod(f'riser {i}', [elbow, [*elbow[:2], tip / 2], [*elbow[:2], tip]], CLAW[1][2]))
-    man = seats.trimesh_to_manifold(joined(parts, Rails(seat_d, back(light)), step)).simplify(TIDY)
-    if light:
-        man -= behind(LIGHT_CLAW)
+    man = seats.trimesh_to_manifold(joined(parts, Rails(seat_d, back(light)), step, LIGHT_CLAW if light else None)).simplify(TIDY)
     drop = -heads.girdle_z('round', STONE) - heads.proportions('round', STONE)['girdle'] / 2
     man -= heads.seat_cutter('round', STONE, STONE, depth=0.1, hole_ratio=None).translate([0, 0, drop])
     if not as_set:
