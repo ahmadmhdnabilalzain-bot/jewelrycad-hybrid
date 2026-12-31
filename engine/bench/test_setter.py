@@ -136,6 +136,20 @@ def test_under_a_tenth_to_spare_is_a_warning_with_its_place():
             assert said[0].startswith('warning: stone 0:') and all(str(b['at']) in said[0] for b in tight), said
 
 
+def test_the_order_of_the_faces_does_not_change_the_answer():
+    """rg154's bead read 0.13 or 0.30 by the order of the mesh's faces: a point of the bead itself, between two samples,
+    stood in its own tool's way."""
+    mesh = _mesh(_plate((-2.4, 0.0, 2.4)))
+    stones = [_stone(x) for x in (-2.4, 0.0, 2.4)]
+    got = []
+    for k in range(6):
+        order = np.random.default_rng(k).permutation(len(mesh.faces))
+        rows = setter.room(trimesh.Trimesh(mesh.vertices, mesh.faces[order], process=False), stones)
+        got.append(sorted((b['at'][0] > 0, round(b['at'][0]), b['at'][1] > 0, b['pusher']) for r in rows for b in r['beads']))
+    spread = np.ptp([[b[-1] for b in one] for one in got], axis=0)
+    assert spread.max() < 0.03, spread
+
+
 def test_the_librarys_own_settings_pass():
     """The claw head, the collet and the pave seat as the part library cuts them, small to large."""
     from bench import test_gem_fit

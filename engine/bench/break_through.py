@@ -32,6 +32,7 @@ import numpy as np
 import trimesh
 from PIL import Image
 from scipy import ndimage
+import castability
 import preprocess
 
 from . import cutout, look, openings
@@ -96,7 +97,7 @@ def check(piece: Piece, photo) -> dict:
     alike = _overlap((metal | cover)[::fine, ::fine], ~seen.clear) * _in_frame(laid)
     if not alike >= MIN_OVERLAP:                        # so written that nan is no pass
         return {'problems': [_elsewhere(piece, _name(photo), alike)], 'notes': []}
-    problems, unsettled = _windows(seen, metal, cover, fine), []
+    problems, unsettled = _windows(seen, metal, cover, fine, scale), []
     for hole in _holes(metal, cover, fine, scale):
         said = _photo_says(seen, hole, scale)
         if said == 'closed':
@@ -109,14 +110,22 @@ def check(piece: Piece, photo) -> dict:
     return {'problems': problems, 'notes': notes}
 
 
-def _windows(photo: Photo, metal: np.ndarray, cover: np.ndarray, fine: int) -> list[str]:
+def _windows(photo: Photo, metal: np.ndarray, cover: np.ndarray, fine: int, scale: float) -> list[str]:
     """The photo's large openings that the build lacks or shows at another size (bench.openings' shares). What the build
     sees through and the photo does not is this module's own question, hole by hole."""
     built = (metal[::fine, ::fine] | cover[::fine, ::fine]) if fine > 1 else metal | cover
     seen = ~photo.clear
     high = min(len(seen), len(built))                  # the drawing's height is rounded
     least = max(WINDOW_SHARE * seen[:high].sum(), WINDOW_PX)
-    found = openings.compare_masks(seen[:high], built[:high], least)['problems']
+
+    def floor(where, ratio) -> str:
+        """A photo's opening that casting cannot keep open at its own size: said, so nobody hunts for a modelling fault."""
+        wide = 2 * ndimage.distance_transform_edt(np.pad(where, 1)).max() / scale
+        if wide >= castability.MIN_OPENING_MM or openings.ALIKE[0] <= ratio <= openings.ALIKE[1]:
+            return ''
+        return (f". The photo's opening is {wide:.2f} mm wide, under the {castability.MIN_OPENING_MM} mm a casting keeps "
+                'open (cast.hole.min_stuller): no build can show it at that size')
+    found = openings.compare_masks(seen[:high], built[:high], least, floor)['problems']
     return [said for said in found if not said.endswith('the photo does not')]
 
 
