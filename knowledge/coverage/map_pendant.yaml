@@ -1,7 +1,7 @@
 # The decisions a designer takes from photo to castable file for pendants, in order; rows are in knowledge/decisions/.
 kind: pendant
 for: [pendant, bail]
-asked: 'pendant|locket|bail|medallion'
+asked: 'pendants?|lockets?|bails?|medallion'
 places:
 - {decision: real size from the photo, axes: [known part, chain], rows: [pend_scale_from_photo], state: weak}
 - {decision: height width and depth by type, axes: [type], rows: [pend_size_by_type, size_by_kind], state: weak}
@@ -36,3 +36,7 @@ places:
 - {decision: stamp place, axes: [market], rows: [pend_stamp], state: weak}
 - {decision: feeder print tilt and polish allowance, axes: [mass, print], rows: [pend_print_and_cast, sprues_and_supports], state: weak}
 - {decision: bench order, axes: [joints, stones], rows: [pend_bench_order, casting_and_finishing], state: weak}
+- {decision: a sacred word or family sign when it does not fit, axes: [size], rows: [sacred_sign_unchanged], state: weak}
+- {decision: relief depth of a medallion, axes: [diameter], rows: [pend_medallion_relief], state: weak}
+- {decision: enamel cell depth, axes: [colours], rows: [cufflink_enamel_cells], state: weak}
+- {decision: a cabochon held, back open or closed, axes: [stone], rows: [bezel_cabochon, bezel_open_or_closed_back], state: weak}

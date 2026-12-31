@@ -33,6 +33,7 @@ EVEN_MM = 0.06              # longest side of the outline that is lofted into th
 SOFT_MM = 0.3               # radius that turns the section's facets into small arcs
 PRONG_MM, BEAD_MM = 0.45, 0.25    # casting floors (CHECKLIST, Metal): a thinner riser does not fill
 SEEN_MM3 = 1e-4             # as stone_plan._closed_over
+LINKED_MM = 0.001            # a bracelet's many claw ends are thinned to this, or the file passes the face cap
 ELSEWHERE_MM3 = 0.05        # boolean noise and dropped crumbs, not a change anyone sees
 
 
@@ -144,13 +145,46 @@ def check_as_set(as_set: trimesh.Trimesh, metal: trimesh.Trimesh, stones) -> Non
         near = m3d.CrossSection([_outline(stone).tolist()]).offset(max(REACH_MM, REACH_D * d) + 0.1,
                                                                    m3d.JoinType.Round, 2.0, 96)
         zones.append(_prism(near, -0.05, 2 * d).transform(_placement(stone)))
-    a, b = seats.trimesh_to_manifold(as_set), seats.trimesh_to_manifold(metal)
-    outside = ((a - b) + (b - a)) - m3d.Manifold.batch_boolean(zones, m3d.OpType.Add)
-    if outside.volume() > ELSEWHERE_MM3:
-        raise ClawError(f'as_set differs from the cast metal by {outside.volume():.2f} mm3 away from the stones')
+    a, b = _bodies(as_set), _bodies(metal)
+    if not a or not b:
+        raise ClawError(f'as_set has {len(a)} bodies and the cast metal {len(b)}: nothing to compare')
+    round_stones = m3d.Manifold.batch_boolean(zones, m3d.OpType.Add)
+    outside = _alone(a, b, round_stones) + _alone(b, a, round_stones)           # one limit for the whole piece
+    if outside > ELSEWHERE_MM3:
+        raise ClawError(f'as_set differs from the cast metal by {outside:.2f} mm3 away from the stones')
 
 
-def open_claws(metal: trimesh.Trimesh, stones) -> tuple[trimesh.Trimesh, list[dict]]:
+def _bodies(mesh: trimesh.Trimesh) -> list[m3d.Manifold]:
+    """The separate bodies, each with its closed cavities. decompose() gives a cavity as a body of its own, inside out."""
+    shells = seats.trimesh_to_manifold(mesh).decompose() if len(mesh.faces) else []
+    solid = sorted((s for s in shells if s.volume() > 0), key=lambda s: s.volume())
+    for shell in shells:
+        if shell.volume() < 0:
+            skin = seats.manifold_to_trimesh(shell)
+            void = seats.trimesh_to_manifold(trimesh.Trimesh(skin.vertices, skin.faces[:, ::-1], process=False))
+            home = next((i for i, s in enumerate(solid) if (void - s).volume() < 1e-6 * void.volume()), None)
+            if home is None:
+                raise ClawError('a cavity that lies in no body: the mesh is inside out')
+            solid[home] = solid[home] - void
+    return solid
+
+
+def _alone(bodies: list, others: list, spare: m3d.Manifold) -> float:
+    """mm3 of `bodies` that is in none of `others` nor in `spare`. Body by body: a written file is rounded, so its walls
+    cross the drawn ones everywhere, and a bracelet of 1.7 M faces took more than 13 GB in one subtraction (now 4)."""
+    def meet(p, q) -> bool:
+        p, q = np.array(p.bounding_box()), np.array(q.bounding_box())
+        return bool(np.all(p[:3] <= q[3:]) and np.all(q[:3] <= p[3:]))
+    total = 0.0
+    for body in bodies:
+        for other in others:
+            if not body.is_empty() and meet(body, other):
+                body = body - other
+        total += (body - spare).volume()
+    return total
+
+
+def open_claws(metal: trimesh.Trimesh, stones, fine: float = 0.0) -> tuple[trimesh.Trimesh, list[dict]]:
     """(the metal as cast, one report row per claw raised). Stones with nothing over them change nothing, and nothing
     else does: only what stands in an opened stone's drop path is taken off."""
     man = seats.trimesh_to_manifold(metal)
@@ -161,7 +195,7 @@ def open_claws(metal: trimesh.Trimesh, stones) -> tuple[trimesh.Trimesh, list[di
         path = m3d.CrossSection([_outline(stone).tolist()]).offset(FIT_MM, m3d.JoinType.Round, 2.0, 96)
         claws = _claws_of(man.transform(_inverse(place)), stone, path)
         for riser, reach in claws:
-            raised.append(riser.transform(place))
+            raised.append((riser.simplify(fine) if fine else riser).transform(place))
             report.append({'stone': i, 'tip_mm': round(riser.bounding_box()[5], 3), 'reach_in_mm': round(reach, 3)})
         if claws:
             drops.append(_prism(path, 0.0, 2 * d).transform(place))
@@ -191,7 +225,7 @@ def open_piece(piece):
         lo, hi = np.array(body.bounding_box()).reshape(2, 3)
         near = [s for s in stones if np.all(np.asarray(s.position) > lo - max(s.dims))
                 and np.all(np.asarray(s.position) < hi + max(s.dims))]
-        cast, report = open_claws(seats.manifold_to_trimesh(body), near)
+        cast, report = open_claws(seats.manifold_to_trimesh(body), near, LINKED_MM)
         changed |= bool(report)
         parts.append((name, seats.trimesh_to_manifold(cast) if report else body))
     if not changed:

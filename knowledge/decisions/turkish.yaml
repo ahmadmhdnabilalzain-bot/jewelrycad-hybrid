@@ -1,0 +1,226 @@
+# Turkish and Ottoman-revival work: one answer per place of knowledge/coverage/map_turkish.yaml that no other file
+# answers. Format: the header of settings.yaml. Every "Wrong:" is what goes wrong. Page: agent/skills/turkish_work.md.
+decisions:
+
+  tr_fineness:
+    question: What fineness is a Turkish ayar (22, 21, 18, 14)?
+    when: a Turkish piece is ordered by ayar, or a stamp number is named
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#1. Gold'
+    answer: "22 ayar 916, 21 875, 18 750, 14 583 (585 is also marked), 8 333. Traditional bangles and coins are 22; wire filigree is often silver. Silver work: 925 unless the customer says other. Write ayar and fineness on the sheet, model no mark. Wrong: 18k delivered for a 22 ayar order loses its colour and value"
+    grade: C
+    basis: "assay-office communique table (alomaliye.com, 2007) and lbma.org.uk Spotlight on the Turkish gold market 2021 (search results, not opened; amendments not checked); ask the assay office"
+    agrees: []
+    supersedes: []
+
+  tr_bangle_types:
+    question: Which Turkish bangle is meant (burma, hasir, Adana, Ajda, kelepce, sarnel)?
+    when: a bangle is ordered by a Turkish name or looks like one
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#2. Bangles by name'
+    answer: "Burma: twisted wires. Hasir (Trabzon): woven mat of very fine wire. Kelepce: rigid hinged cuff with a catch. Sarnel: named in shop copy for latticed rows and for the hinge; Ajda and Adana: shop names whose section was not found defined. Ask for a photo, width, grams and ayar; Adana burma is a registered name, do not claim it. Wrong: building from the name alone gives another bangle than the customer means"
+    grade: C
+    basis: "TURKPATENT Trabzon no. 94 and Erzurum burma no. 1681 (as styles_eastern.md cites); akakce.com and mynet.com shop pages, adana burma registration news (search results); ask the customer"
+    agrees: []
+    supersedes: []
+
+  tr_burma_build:
+    question: How is a burma (twisted) bangle built to cast?
+    when: a rope or twisted-wire bangle
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#2. Bangles by name'
+    answer: "Two or more round strands twisted round a circle, counted on the photo (the Erzurum registration says 22 to 28 twists); solid ends or caps where they meet; strands fused 0.1 into each other so no slot traps investment. Originals are drawn wire twisted by hand: say a cast copy is stiffer and can crack if bent. Wrong: grooved smooth tube instead of two strands; twists cut at the seam. Measure the hand; ask the caster"
+    grade: C
+    basis: "TURKPATENT no. 1681 (styles_eastern.md); patterns_exact.md twisted rope; our judgement on the fuse; measure"
+    agrees: []
+    supersedes: []
+
+  tr_hasir_build:
+    question: Can a Trabzon hasir woven bracelet be cast, and how do we deliver it?
+    when: a woven, fabric-like gold band (mat, mesh, hasir, braid sheet)
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#3. Hasir'
+    choices: [woven band bought from a weaver with cast ends, cast solid-backed imitation, refuse]
+    answer: "No: it is woven by hand from drawn 22k wire far finer than casting can form. Honest ways: (1) the STL holds only clasp, end caps and borders for a band a weaver makes; (2) a solid-backed band with the weave as surface rows 1 to 1.5 mm, odd number of rows 5 to 19, labelled a cast imitation that does not bend. Average real bracelet 80 to 120 g; measure the wrist. Wrong: a cast 'hasir' sold as woven; a mesh of free wires that does not fill"
+    grade: C
+    basis: "TURKPATENT no. 94 as styles_eastern.md cites (wire of 31 to 32 microns, 80 to 120 g); Turkish news accounts of hand weaving (search results, no gauge); ask the caster; measure"
+    agrees: []
+    supersedes: []
+
+  tr_kelepce:
+    question: How is a kelepce (hinged clamp bangle) built?
+    when: a rigid cuff that opens on a hinge with a catch
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#2. Bangles by name'
+    answer: "Two halves, hinge and pin, catch or screw pin; the decoration runs across the joint as whole units; use brc_hinged_bangle for gaps. A museum gold one of two unequal parts is 58 mm across and closed by a long pin with a granule head. Wrong: one solid band that does not pass the hand; a pin that can fall out. Measure the wrist"
+    grade: C
+    basis: "V&A O75603 (Muscat, 1890, gold hinged bracelet, opened) and bracelet.yaml brc_hinged_bangle; measure"
+    agrees: []
+    supersedes: []
+
+  tr_telkari_make:
+    question: How is telkari (Turkish openwork of twisted strands) made by hand, and what can our STL give?
+    when: openwork of fine twisted wire scrolls in frames
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#4. Telkari'
+    choices: [cast filigree-look, hand-wire by a filigree master, mix: cast frame and wire by hand]
+    answer: "A frame of heavier wire; fillers of two fine wires twisted, rolled flat, coiled, fitted in by tension and soldered (often silver). Cast: one piece with frame 0.6 to 0.7 mm, fill 0.28 to 0.4 (0.25 floor), webs where scrolls only touch, openings 0.4 or more, and say 'cast filigree-look'. Hand telkari is the craftsman's: deliver the frame and name his work. Wrong: fill under 0.25 will not run; strands that only touch break; twist lost in polishing. ask the caster"
+    grade: C
+    basis: "ganoksin.com/article/victoria-lansford-art-filigree, opened (frame 18 ga, fillers twisted 26 ga, milled); gauges filigree.md and CONVENTIONS section 4; Midyat GI news (search); ask the caster"
+    agrees: []
+    supersedes: []
+
+  tr_ottoman_stones:
+    question: Which stones does Ottoman-revival work carry and how are they set?
+    when: coloured stones in gold flowers, sprays and clasps
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#5. Ottoman revival'
+    answer: "Turquoise and red stones as cabochons in closed collets, rubies and rose-cut diamonds on court work, green enamel grounds; follow the photo and never facet a dome. Met clasp 121 x 44 mm, pendant 48 x 48 mm. Wrong: brilliant cuts and claws read as modern; a turquoise heated or left in the bath changes colour, set after"
+    grade: A
+    basis: "Met 881755, 881757, 881765 (Turkey or Iraq, late 18th century, gold, stones, glass), opened; turquoise care workshop.yaml stone_takes_no_heat_or_bath; no code holds it"
+    agrees: []
+    supersedes: []
+
+  tr_rose_cut:
+    question: How is a rose-cut diamond set in Ottoman-style work?
+    when: flat-backed faceted stones, often foiled, low and closed
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#5. Ottoman revival'
+    answer: "Closed collet with a flat floor and a lip rubbed over, stone flat side down; a dealer's foil behind it is added by the setter, never cast. Height of the stone 0.3 to 0.5 of its width: measure the stone before the seat. Wrong: a pointed seat under a flat back rocks and cracks the stone; an open back where the photo is closed"
+    grade: C
+    basis: "uncut_stones.md (rose cut depth); lyonandturnbull.com lot and 1stdibs listings of foiled rose cuts (search results, dealers); ask the setter; measure"
+    agrees: []
+    supersedes: []
+
+  tr_silver_top:
+    question: How is silver-topped gold made (silver front, gold back)?
+    when: an antique-style piece with white metal round diamonds over gold
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#5. Ottoman revival'
+    choices: [two castings soldered, one gold casting with white plating, 18k white top]
+    answer: "Two metals cannot come from one casting: cast the top (silver 925) and the back (gold) as two STL parts, 0.6 to 0.8 mm plate each, mating faces flat, soldered by the maker; or gold with rhodium told as plating. Wrong: one file sent as two metals cannot be poured; silver tarnishes and shows the join, say so. Both walls: ask the caster"
+    grade: C
+    basis: "dealer description of a silver-fronted gold-backed Victorian brooch (1stdibs search result, one source); our judgement on the two parts; ask the caster"
+    agrees: []
+    supersedes: []
+
+  tr_tughra:
+    question: How is a tughra (tugra) piece made, and may I draw one?
+    when: the photo or order shows an imperial monogram or a tughra coin
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#6. Tughra and coins'
+    answer: "Never compose or redraw one: it is a set form holding a ruler's or person's name (base sere, loops beyze, uprights tug, pennants zulfe). Take a verified image or the customer's own design, say whose tughra, have a reader check every stroke, never mirror. A new personal tughra is a calligrapher's job. Cast it pierced or raised, strokes 0.4 to 0.6 mm or more; measure. Wrong: invented letters in a sacred or royal form; thin pennants break"
+    grade: C
+    basis: "TDV Islam Ansiklopedisi 'tugra' and notesonpaper.substack.com on its parts; Met 449533 (tughra of Suleiman, listed via the Met data service); strokes lettering.md section 3; ask a calligrapher"
+    agrees: []
+    supersedes: []
+
+  tr_coins:
+    question: What are the Turkish gold coin sizes and weights a mount must hold?
+    when: a ceyrek, yarim, tam (Cumhuriyet or ziynet) coin is mounted
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#6. Tughra and coins'
+    answer: "Weights, 22k: sikke 1.804 (ceyrek), 3.608 (yarim), 7.216 (tam) g; ziynet 1.754, 3.508, 7.016 g; a ziynet gremse (2.5) is about 17.5 g without its loop, 18.15 with. Diameters differ between sources (about 18 to 22 mm, ziynet to 30): measure the customer's coin and build the frame 0.1 to 0.2 larger. Never model the coin. Wrong: a frame from a catalogue diameter lets the coin rattle or not go in"
+    grade: C
+    basis: "Treasury and Finance Ministry Cumhuriyet coin FAQ (ms.hmb.gov.tr, weights) and numista/kettner diameters, search results not opened; measure the coin"
+    agrees: []
+    supersedes: []
+
+  tr_bridal_gold:
+    question: Which gifts make up Turkish bridal gold?
+    when: a bride's set or gift gold is ordered
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#7. Bridal gold and belt'
+    answer: "Gifts are bangles, coins, a necklace, earrings and a ring, bought by the gram; no fixed list: ask which and the gram budget. Bangles of one size for the bride; keep one motif through. Wrong: a designed set that ignores grams cannot be paid for; a 'set' of plated shop copies read as solid gold weights"
+    grade: C
+    basis: "Turkish shop listings and protothema.gr account of bridal gold (search results, weak); ask the customer"
+    agrees: []
+    supersedes: []
+
+  tr_bridal_belt:
+    question: How is a Turkish bridal belt or large clasp sized?
+    when: a belt, girdle or clasp of plaques or filigree
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#7. Bridal gold and belt'
+    answer: "A museum bridal belt of filigree and silver sheet is 35 mm wide and 775 long; an old gold girdle clasp is 121 x 44. Build repeating units 30 to 40 wide, hinged or ringed, the clasp carrying the centre; measure the waist over the dress. Wrong: a cast one-piece belt that cannot bend; a length guessed without the dress"
+    grade: A
+    basis: "Met 919332 (Southeast Turkey, early 20th century) and Met 881755, opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  tr_burma_strand:
+    question: "How thick are the strands of a burma bangle, and does it open?"
+    when: "a burma is modelled and no section is given"
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#2. Bangles by name'
+    answer: "Work it from grams: volume = grams / 17.8 (22k), split over the strands along the circle; show the strand size found. Under 1.2 mm a cast strand bends: go bigger or say so. Usually a closed round slipped over the hand, inside 54 to 76 mm; a hinge only if the photo shows one. Measure the hand; ask the caster"
+    grade: C
+    basis: "calculation and our judgement; no maker publishes strand sizes; inside range workshop.yaml"
+    agrees: []
+    supersedes: []
+
+  tr_ottoman_finish:
+    question: "What finish does an Ottoman-revival piece get?"
+    when: "surface is not stated on the photo"
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#5. Ottoman revival'
+    answer: "Copy the photo. Usual revival look: raised metal polished, ground and recesses darkened (silver is oxidised; gold is left or given a satin ground), enamel and stones put in after. Darkening is a finisher's step, never a second material in the STL; write it on the sheet. Wrong: all mirror polish, so the pattern cannot be read; oxide on a rose-cut seat"
+    grade: C
+    basis: "our judgement; shop copy names oxidised telkari (search results only); ask the customer"
+    agrees: []
+    supersedes: []
+
+  tr_telkari_bail:
+    question: "Where does a telkari pendant hang from and how is the bail joined?"
+    when: "a pendant or earring drop in openwork of fine wire"
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#4. Telkari'
+    answer: "From the outer frame, never from the fill: a ring or bail on the heavy wire, on the line through the middle of weight, bail wire at least as heavy as the frame (0.8 to 1.2), hole 2 mm or more for the chain: measure the chain. Wrong: a loop on a fill scroll that tears off; a piece that hangs crooked"
+    grade: C
+    basis: "filigree.md frame and fill; our judgement on the bail; measure the chain"
+    agrees: []
+    supersedes: []
+
+  tr_hasir_ends:
+    question: "How are the ends and clasp of a hasir bracelet made?"
+    when: "a woven band needs closing"
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#3. Hasir'
+    answer: "Two rigid end caps that swallow the woven ends, soldered by the maker, joined by a box or tongue clasp with a safety. STL: the caps and clasp, the slot the width and thickness of the real band plus 0.1 to 0.2; measure the band from the weaver before cutting. Wrong: a slot guessed, so the band drops out or does not enter"
+    grade: C
+    basis: "our judgement; clasp rows in chains.yaml and bracelet.yaml; measure the band"
+    agrees: []
+    supersedes: []
+
+  tr_ottoman_earring:
+    question: "What forms do Ottoman-revival earrings take?"
+    when: "earrings are ordered in this style without a photo"
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#5. Ottoman revival'
+    answer: "Seen in the revival: a rosette or crescent top with drops below (beads, pearls, almond shapes), and filigree discs; a museum pendant measures 48 x 48 mm, so keep earrings smaller, about 25 to 45 long. Ask for a photo and the weight per ear; measure the model. Wrong: one solid plate too heavy for the lobe"
+    grade: C
+    basis: "styles_eastern.md Met records; sizes our judgement; ask the customer"
+    agrees: []
+    supersedes: []
+
+  tr_burma_twist:
+    question: "Which way does a burma twist, and do two bangles mirror?"
+    when: "a pair or set of twisted bangles"
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#2. Bangles by name'
+    answer: "Count and direction from the photo, constant pitch all round, meeting without a half turn at the joint; a pair is made as mirror twists only if the photo shows it. No photo: one direction for all, ask. Pitch about 4 to 8 mm; measure on the photo. Wrong: pitch that changes where the ends meet"
+    grade: C
+    basis: "our judgement; TÜRKPATENT twist count in styles_eastern.md (not reopened)"
+    agrees: []
+    supersedes: []
+
+  tr_kelepce_size:
+    question: "How wide and how thick is a kelepce cuff?"
+    when: "a hinged cuff is ordered without sizes"
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#2. Bangles by name'
+    answer: "Width from the photo; cuffs run from narrow bands to wide ones, so ask, and start 15 to 30 mm if nothing is shown. Wall 1.0 to 1.3 mm in 22k with a hollowed back where the relief is deep; weigh the model against the gram budget; measure the wrist. Wrong: a thin wide cuff that springs open"
+    grade: C
+    basis: "our judgement; V&A O75603 gold hinged bangle 58 across (Muscat, not Turkish); ask the caster"
+    agrees: []
+    supersedes: []
