@@ -139,7 +139,7 @@ INSIDE = {
     'front': [(-0.24, 2.42), (0.00, 2.46), (0.28, 2.40), (0.44, 2.31), (0.56, 2.22), (1.04, 2.34), (0.87, 2.70),
               (0.58, 3.00), (-0.42, 3.02), (-0.44, 2.48)]}
 SLIT = [(-3.36, 1.455), (-3.02, 1.94)]           # the small slit: its middle line, read 0.20 wide on both sides of the photo,
-SLIT_WIDE, SLIT_DEEP = (0.22, 0.15), (0.32, 0.16)               # under the 0.4 a casting keeps open: so a clean blind one, 1.5 times as deep as wide
+SLIT_WIDE, SLIT_DEEP = (0.24, 0.20), (0.32, 0.14)               # under the 0.4 a casting keeps open: so a clean blind one, 1.5 times as deep as wide
 BLIND = ('The two smallest slits of the openwork are 0.2 mm wide on the photo; casting cannot keep that open, and cut through '
          f'they would leave a wall of only 0.27 mm. They are clean drops {SLIT_DEEP[0]} mm deep, their floor sloped and round.')
 CLAWS_SAY = (f'For the caster and polisher: the claws are {PRONG_END} mm at the end as cast and have no spare metal. Do not file or '
@@ -595,6 +595,8 @@ def casting(cam: camera.Camera, light: bool = False):
         over = on_plan(metal.open, np.array([x]), np.array([y]))[0]
         if out > PITCH + 0.5 and over < -PRONG_D / 2:            # over an open window: it ends in the air, as on the photo
             foot, heel = CUP_FOOT - CLAW_HANGS, 0.16
+            if on_plan(metal.front, np.array([x]), np.array([y]))[0] < 0:        # a narrow one: more room to its outer lip
+                foot, heel = CUP_FOOT + 0.02, 0.20
         elif 1.5 < out < PITCH + 0.5:                            # in a notch: it dies into the cup's wall, no stub below it
             foot, inside = CUP_FOOT + 0.20, True
         elif out > PITCH + 0.5:                                  # the other outermost stand in the web, not a hair above it
