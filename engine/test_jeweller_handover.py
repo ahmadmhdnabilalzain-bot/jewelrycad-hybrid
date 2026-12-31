@@ -15,7 +15,8 @@ import trimesh
 from PIL import Image
 
 import test_jeweller as at
-from bench import camera, gem_fit, look
+from bench import camera, checklist, gem_fit, look
+from bench.piece import Piece
 from jeweller import handover, likeness, loop
 
 # BUILD's camera line, with the score a stored camera must carry to be handed over
@@ -234,6 +235,16 @@ def test_a_ring_with_a_stone_is_handed_over_in_two_weights():
         assert '## Stones' in page and '| 1 | ' in page and '| lightweight | **' in page, page
         for version in ('standard', 'lightweight'):
             assert list((folder / version).glob('*.stl')) and list((folder / version).glob('*.3dm')), version
+
+
+def test_each_weight_scores_its_own_camera_and_the_view_stays_one():
+    """rg230: the lighter band's outline scored .991 where the standard's scored .990, and was taken for another camera."""
+    cam = replace(camera.facing((1200, 1200), .022, (600, 600), (0, 50)), overlap=.990)
+    order = checklist.Order('ring', inner_diameter_mm=17.35, design='two')
+    made = Piece(trimesh.creation.box(), [], order, cam, [], built=(('shank.plain', 1),))
+    assert handover._differs(made, replace(made, camera=replace(cam, overlap=.991))) is None
+    assert handover._differs(made, replace(made, camera=replace(cam, focal=cam.focal * 1.001))) == 'another camera'
+    assert handover._differs(made, replace(made, camera=replace(cam, rot=cam.rot @ camera._rotation(.01, 0, 0)))) == 'another camera'
 
 
 if __name__ == '__main__':

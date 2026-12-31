@@ -142,6 +142,14 @@ def test_nearly_side_on():
     _limits('80 degrees', s, camera.fit_ring(s.mask, BORE, *s.head(), inner_px=s.rim(ROUND), outer_px=s.outside(ROUND)), 1.5, 2.5, 2)
 
 
+def test_a_band_shrunk_to_nothing_misses_every_click():
+    s = shot(80, 4.0)
+    clicks = camera._Clicks.read(s.rim(ROUND), s.outside(ROUND), BORE, None, s.mask.shape[::-1])
+    p = np.array([np.pi / 2, .4, np.log(150), 1e-5, 9., 9., 0, 0, 0, 0, 0, 0, 0, 0])
+    miss = clicks.miss(p, BORE / 2)                                 # GitHub 52865843620: qhull stopped the whole fit here
+    assert len(miss) == len(clicks) and np.isfinite(miss).all() and miss.min() > 1, miss
+
+
 def test_side_on_needs_the_thickness():
     s = shot(88, 4.0)
     clicks = {'inner_px': s.rim(ROUND), 'outer_px': s.outside(ROUND)}

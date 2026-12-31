@@ -122,12 +122,16 @@ def even(mesh: trimesh.Trimesh, form, hold=False, rounds: int = 5) -> trimesh.Tr
         moved = v - was
         v = was + moved * (free * np.minimum(1, form.step / np.maximum(np.linalg.norm(moved, axis=1), 1e-12)))[:, None]
     crisp = mesh.face_adjacency_angles > np.radians(MEND_DEG)
+    beside, normals = mesh.face_adjacency, np.zeros((len(mesh.faces), 3))
     while True:                                                             # where a slide folded the skin, undo it
-        out = trimesh.Trimesh(v, mesh.faces, process=False)
-        folded = (out.face_adjacency_angles > np.radians(MEND_DEG)) & ~crisp
-        back = mesh.faces[out.face_adjacency[folded]].ravel()
+        # no Trimesh a round: each holds itself in a cycle, and a head of some million faces filled 14 GB with them
+        unit, there = trimesh.triangles.normals(v[mesh.faces])
+        normals[:] = 0
+        normals[there] = unit
+        folded = (trimesh.geometry.vector_angle(normals[beside]) > np.radians(MEND_DEG)) & ~crisp
+        back = mesh.faces[beside[folded]].ravel()
         if np.array_equal(v[back], was[back]):
-            return out
+            return trimesh.Trimesh(v, mesh.faces, process=False)
         v[back] = was[back]
 
 

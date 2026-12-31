@@ -407,7 +407,8 @@ def check_design_match(v: JobView, vision=None, vision_key=None, offline=False, 
 def card_design_match(v: JobView, J, vision, renders):
     """The card's verdict (RJ-03). The pavé seats measured on the STL can still veto it (#78): a picture cannot show them."""
     try:
-        got = vision.read(renders[:JOB_PICTURES], preprocess.open_photo(v.photo))
+        under = [f for f in v.renders() if 'underside' in f.stem and f not in renders][:1]  # rendered without stones
+        got = vision.read([*renders[:JOB_PICTURES], *under], preprocess.open_photo(v.photo))
     except module('jeweller.workshop').ToolError as e:
         raise Unverifiable(f'the judge gave no verdict: {e}') from e
     stones = ((v.step_report('understand') or {}).get('spec') or {}).get('stones') or []
