@@ -98,7 +98,7 @@ def finish(f, L, h, t=None, eyes=True, walls=None):
     F.f += (.45*fold).astype(np.float32); f = F.f.copy(); wall += .35*fold; inner = nd.gaussian_filter(F.f, .3/h)+wall
     if walls: wall = walls[0]+(walls[1]-walls[0])*np.clip((-x-15.)/1.2, 0, 1); deep = nd.distance_transform_edt(f < 0, sampling=h).astype(np.float32)-.5*h; g = wall-deep; inner = np.maximum(g, nd.gaussian_filter(g, .3/h)+.02).astype(np.float32)
     l = LO+np.round((np.array([-4.4, -8., -7.5])-LO)/h)*h; X = grid(h, l, np.array([10.2, -1.5, 7.5])); mo, floor, hole, around, corner = mouth.opening(X, cone, smin, smax); ml = l; print('corners of the mouth', np.round(corner, 1).tolist())
-    for c in corner: inner += 1.3*np.exp(-((G-c)**2).sum(-1)/1.9**2)          # the flesh of the mouth's corners is solid, as far as the front shows it
+    for c in corner: inner += (.45 if walls else 1.3)*np.exp(-((G-c)**2).sum(-1)/1.9**2)          # the flesh of the mouth's corners is solid, as far as the front shows it; in the cast version thinner behind (at 1.3 each corner was two lumps that starve)
     # eyes (already drawn on the skin in forms.py when eyes=False)
     for s in 'RL' if eyes else '':
         c, n, p = eye(s, h, L, None); l = LO+np.round((c-2.2-LO)/h)*h; X = grid(h, l, l+4.4); r = np.sqrt(np.maximum(((X-c)**2).sum(-1)-((X-c)@n)**2, 0)); u = (X-c)@n

@@ -11,12 +11,12 @@ from places import C
 cam = C['F']; ease = lambda a: np.clip(a, 0, 1)**2*(3-2*np.clip(a, 0, 1))
 A = [(1861,1016),(1880,1045),(1903,1091),(1922,1130),(1938,1166),(1952,1200),(1962,1235),(1969,1270),(1971,1300)]      # the brows' ridges, the picture's left and right one
 B = [(2292,1036),(2274,1067),(2252,1092),(2230,1121),(2217,1150),(2211,1200),(2212,1242),(2224,1290),(2238,1335)]
-V = [(2106,1000,1.7),(2105,1045,1.42),(2102,1100,1.12),(2099,1155,.88),(2094,1210,.71),(2086,1255,.62),(2076,1300,.62)]      # the valley: pixel, and how far forward (mm). The depth is by eye: half an eye ring under what the judge saw; no photo shows it from the side
+V = [(2106,1000,1.5),(2105,1045,1.17),(2102,1100,.84),(2099,1155,.6),(2094,1210,.42),(2086,1255,.33),(2076,1300,.33)]      # the valley: pixel, and how far forward (mm). The depth is by eye: half an eye ring under what the judge saw; no photo shows it from the side
 BREAK = [(1900,1330),(1935,1306),(1970,1302),(2040,1300),(2090,1310),(2130,1342),(2165,1362),(2200,1352),(2245,1345)]      # where the brows' faces end over the fan
 RIM = [(1868,1536),(1884,1562),(1950,1592),(2000,1612),(2060,1637),(2114,1606),(2166,1557),(2210,1520),(2246,1496)]; SIDE = [(1866,1480),(1878,1425),(1900,1372),(1935,1322),(2262,1440),(2258,1392),(2246,1350)]
-# middle line from the hollow to the rim, half width, depth: pixels, pixels, mm
-PITS = [([(1922,1362),(1905,1405),(1893,1450),(1882,1495),(1880,1522)], 11, .15), ([(1984,1356),(1965,1395),(1945,1440),(1925,1490),(1910,1548)], 11, .17), ([(2006,1372),(1994,1412),(1974,1455),(1951,1505),(1934,1558)], 10, .16), ([(2016,1390),(2000,1445),(1986,1495),(1990,1536),(1997,1577)], 18, .27), ([(2036,1352),(2034,1400),(2035,1460),(2039,1540),(2043,1622)], 14, .24),
-    ([(2074,1352),(2074,1410),(2079,1460),(2085,1520),(2092,1592)], 20, .3), ([(2098,1356),(2112,1410),(2134,1458),(2150,1493),(2160,1522)], 19, .28), ([(2118,1348),(2136,1376),(2163,1410),(2185,1450),(2200,1508)], 13, .19), ([(2150,1356),(2175,1374),(2201,1402),(2218,1438),(2231,1480)], 11, .16)]
+# middle line from the hollow to the rim, half width at its widest, depth: pixels, pixels, mm. Narrow at the top, widest at two thirds, an oval point at the end, as the photo has them
+PITS = [([(1926,1366),(1906,1420),(1892,1470),(1885,1522)], 13, .17), ([(1968,1366),(1946,1420),(1926,1475),(1911,1546)], 13, .19), ([(1996,1376),(1977,1432),(1956,1492),(1938,1562)], 12, .17), ([(2010,1392),(1996,1445),(1988,1510),(1991,1590)], 21, .27), ([(2040,1372),(2038,1440),(2039,1530),(2043,1626)], 17, .25),
+    ([(2074,1372),(2077,1440),(2085,1515),(2096,1602)], 24, .3), ([(2102,1376),(2122,1428),(2146,1480),(2163,1546)], 23, .29), ([(2128,1360),(2160,1402),(2186,1450),(2202,1514)], 15, .21), ([(2156,1360),(2191,1396),(2218,1438),(2233,1488)], 14, .17)]
 # measured: ends and beginnings of the pits, met from the front and a side photo; on the head's right the sight lines pass within .1 mm, on its left within .1 to .35
 MET = [(2.65,.78,1.62),(3.42,.81,.9),(4.05,.65,.55),(4.49,.55,-.29),(3.8,.63,-.81),(2.9,1.06,-.88)]
 RIM_X = [4.25,4.6,6.1,6.68,7.02,6.3,5.45,4.35,3.2]      # how far forward the rim stands at RIM, from the same marks; on the picture's right they are sure to .35 mm only, so there the ground goes back .1 at most: more left dents in the beak's flat
@@ -32,7 +32,7 @@ def front(F, px, near=14):
     """The skin's places under pixels of the front photo."""
     o, d = cam.rays(np.array(px, float)); o = np.broadcast_to(o, d.shape); T = np.linalg.norm(o[0])-near+np.arange(0, 24, .02); v = F((o[:, None]+d[:, None]*T[None, :, None]).reshape(-1, 3)).reshape(len(d), -1); return o+d*T[(v < 0).argmax(1)][:, None]
 def bend(p, n=200): p = np.array(p, float); u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p[:, :2], axis=0), axis=1))]; return PchipInterpolator(u, p)(np.linspace(0, u[-1], n))
-def surface(F, G, culmen, y, z, sharp=.6):
+def surface(F, G, culmen, y, z, sharp=1.5):
     """x over the grid y, z.  F: the head with its brows and sockets drawn; G: the ground with the beak's planes."""
     Y, Z = np.meshgrid(y, z, indexing='ij'); m = culmen[np.argsort(-culmen[:, 1])]; at = lambda p, q, k: np.interp(-q, -p[:, 1], p[:, k])
     a, b = (nd.gaussian_filter1d(front(F, bend(q)[:, :2]), 6, axis=0, mode='nearest') for q in (A, B)); v = bend(V); o, d = cam.rays(v[:, :2]); v = o+d*((v[:, 2]-o[0] if np.ndim(o) == 1 else v[:, 2]-o[:, 0])/d[:, 0])[:, None]
@@ -43,8 +43,9 @@ def surface(F, G, culmen, y, z, sharp=.6):
     faces = np.where(faces > body, body+(faces-body)*np.exp(-(under/.3)**2), faces)      # past the break the brows' planes land on the fan: carried on, they stood beside it as a thin wall
     q = cam.project(np.stack([body, Y, Z], -1).reshape(-1, 3))[0]; cutaway = np.zeros(len(q))
     for line, w, deep in PITS:
-        l = bend(line, 300); d, i = cKDTree(l).query(q, distance_upper_bound=w); hit = np.isfinite(d); t = i[hit]/299; run = ease((t+.05)/.32); half = w*(.55+.45*run); cutaway[hit] = np.maximum(cutaway[hit], 1.1*deep*run*np.clip(1-(d[hit]/half)**2, 0, 1)**.6)
-    fan = np.maximum(body, faces*(under > 0)+(under <= 0)*-9)-cutaway.reshape(Y.shape)*np.minimum(np.sqrt(1+sum(g**2 for g in np.gradient(body, y[1]-y[0]))), 2.2); return np.where(under > 0, fan, np.maximum(faces, fan))
+        l = bend(line, 300); d, i = cKDTree(l).query(q, distance_upper_bound=w); hit = np.isfinite(d); t = i[hit]/299; run = ease((t+.03)/.5); half = w*(.3+.7*ease((t+.05)/.7))*np.sqrt(np.clip((1.001-t)/.3, 0, 1)); cutaway[hit] = np.maximum(cutaway[hit], 1.1*deep*run*np.minimum(1, (1.001-t)/.12)**.5*np.clip(1-(d[hit]/half)**2, 0, 1)**.6)
+    soft = lambda a, b, w=.9: (a+b+np.sqrt((a-b)**2+w**2))/2-.12*w      # the fan rises out of the hollow in a round, no ledge
+    fan = np.where(under > 0, soft(body, faces), body)-cutaway.reshape(Y.shape)*np.minimum(np.sqrt(1+sum(g**2 for g in np.gradient(body, y[1]-y[0]))), 2.2); return np.where(under > 0, fan, soft(faces, fan))
 def edge():      # the panel's outline in the photo
     return np.concatenate([bend(A)[:, :2], bend([(1971,1300),(1935,1322),(1900,1372),(1878,1425),(1866,1480),(1868,1536)])[:, :2], bend([(1868,1536),(1884,1562),(1950,1592),(2000,1612),(2060,1637),(2084,1660)])[:, :2], bend([(2084,1660),(2114,1606),(2166,1557),(2210,1520),(2246,1496)])[:, :2], bend([(2246,1496),(2262,1440),(2258,1392),(2246,1350)])[:, :2], bend(B)[::-1, :2]])
 def put(F, G, culmen, fade=.12):

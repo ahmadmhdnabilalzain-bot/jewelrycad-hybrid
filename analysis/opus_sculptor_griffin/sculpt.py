@@ -23,7 +23,7 @@ def parts(D, h):
         lo = LO+np.round((np.array([-14.5, 1.5, -6.5])-LO)/h)*h; out |= dict(crest=compose.crest_of(grid(h, lo, np.array([1., 11.8, 6.5]))), crest_lo=lo); np.savez(n, **out)
     return dict(np.load(n))
 def body(D, G):
-    G = panel.ground(forms.beak(G)); F = lay_all(G, forms.FORMS); F = panel.put(F, G, forms.CULMEN)
+    G = panel.ground(forms.beak(G)); F = lay_all(G, forms.FORMS); F = lay_all(panel.put(F, G, forms.CULMEN), forms.STEP)
     for v in forms.LOCKS: F = grow(F, G, v, forms.LOCKS[v])
     return lay_all(Field(mouth.lips_on(F.f, F.lo, F.step), F.step, F.lo), forms.MOUTH)
 def eased(f, h, lo, e): return f if e is None else f-nd.map_coordinates(e, np.stack(np.meshgrid(*[(lo[i]-LO[i]+np.arange(k)*h)/.5 for i, k in enumerate(f.shape)], indexing='ij')), order=1, mode='nearest').astype(np.float32)

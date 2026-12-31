@@ -2,7 +2,7 @@
  "scale": 0.982,
  "size_mm": {
   "length": 26.04,
-  "width": 19.77,
+  "width": 20.02,
   "height": 18.52
  },
  "recorded_mm": {
@@ -12,7 +12,7 @@
  },
  "scale_to_record": {
   "length": 0.975,
-  "width": 1.042,
+  "width": 1.029,
   "height": 1.031
  },
  "closed": {
@@ -20,19 +20,19 @@
   "bar": true
  },
  "volume_mm3": {
-  "head": 705.0,
+  "head": 708.0,
   "bar": 36.6
  },
  "wall_mm": {
   "all": [
    0.3,
    0.56,
-   1.3
+   1.34
   ],
   "neck": [
-   0.25,
+   0.26,
    0.34,
-   0.56
+   0.55
   ]
  }
 }
