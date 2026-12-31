@@ -8,10 +8,15 @@ from __future__ import annotations
 from dataclasses import replace
 
 import numpy as np
+import trimesh
 
 import findings as F
+import seats
 from cad import earring_bodies as EB
+from bench import checklist
+from bench import closures as BC
 from cad import earring_hoop as EH
+from cad.bracelets.model import Piece as Worn
 from cad.earring_item import Made
 from cad.types import Assembly, Part, PlanGap, Ref
 
@@ -59,6 +64,18 @@ def pair(made: Made) -> tuple[list, list]:
                   for i in right]
 
 
+def closures_of(made: Made, karat: int) -> tuple[list[str], list[str], list[str]]:
+    """(failing, what is said, lines for the workshop) of one ear as built; the other is its mirror image."""
+    hardware, closures = made.worn
+    parts = [(i.name, i.solid) for i in made.items]
+    across = float(made.items[0].solid.bounding_box()[3] - made.items[0].solid.bounding_box()[0])
+    worn = Worn("earring", parts, across, across, hardware=list(hardware), closures=list(closures))
+    metal = trimesh.util.concatenate([seats.manifold_to_trimesh(s) for _, s in parts])
+    order = checklist.Order("earrings", karat=f"{karat}k", bodies=len(parts), design="hoop")
+    failing, said = BC.check(metal, order, worn)
+    return failing, said, BC.sheet(order, worn)
+
+
 def weights(items: list, karat: int) -> dict:
     """What one ear carries: cast metal plus stones (bought findings not included)."""
     metal = F.weight_g(sum(i.solid.volume() for i in items), karat)
@@ -71,8 +88,19 @@ def build(d: dict, ref: Ref | None, karat: int) -> Assembly:
     report: list = []
     asm = Assembly(meta={"report": report, "kind": "earring"})
     bought: list = []
+    closures: dict = {"measured": [], "failing": [], "said": [], "sheet": []}
     for e in d["elements"]:
         made = one_earring(e, karat, ref)
+        if made.worn:
+            failing, said, sheet = closures_of(made, karat)
+            closures["failing"] += [f"{e['name']}: {line}" for line in failing]
+            closures["said"] += [f"{e['name']}: {line}" for line in said]
+            closures["sheet"] += sheet
+            if made.worn[1]:
+                closures["measured"].append(e["name"])
+            else:
+                closures["said"].append(f"{e['name']}: what holds it shut is not measured: the post is too short to "
+                                        "spring, and nothing else there gives by a measure")
         left, right = pair(made)
         for item in (*left, *right):
             stones = [replace(s, part=item.name) for s, _ in item.stones]
@@ -87,4 +115,6 @@ def build(d: dict, ref: Ref | None, karat: int) -> Assembly:
         report.append(note)
     metal = sum(F.weight_g(p.shape.volume(), karat) for p in asm.parts)
     asm.meta |= {"bought": bought, "cast_parts": len(asm.parts), "pair_metal_g": round(metal, 2)}
+    if closures["measured"] or closures["said"] or closures["failing"]:
+        asm.meta["closures"] = closures
     return asm

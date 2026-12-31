@@ -187,6 +187,7 @@ class Closure:
     root: np.ndarray   # where the post leaves its arm
     catch: np.ndarray  # the post's middle in the notch
     sprung: bool       # the post is long enough to be the spring
+    pin: m3d.Manifold  # the bought hinge pin, riveted
 
     def declared(self, arm: str, post: str, moved=(0.0, 0.0, 0.0)) -> list:
         """bench/closures' declaration of the snap for these two bodies, the earring moved by `moved`; [] unsprung."""
@@ -249,7 +250,9 @@ def hoop_parts(name: str, p: dict, karat: int) -> tuple[list, Closure, list, lis
     report = [f"hoop ID {2 * r_in:.1f}, {width:.2f} x {thick:.2f} mm, {GAP_DEG:.0f}° opening",
               f"hinge Ø{h.od:.2f}, post Ø{WIRE_D} " + (f"springs {NIB} mm past a nib: laser weld it, never solder"
                                              if sprung else f"snapping {SNAP_MM} mm past the catch neck")]
-    return [hoop, arm], Closure(pivot, (0.0, 0.0, 1.0), wire, tip, catch, sprung), bought, report
+    a, _, _ = F.hinge_knuckles(h.width, KNUCKLES, karat, pin=PIN_D, wall=PIN_WALL)
+    pin_wire = J.rivet(h.width / 2, a.dims["hole"], a.dims["pin"]).rotate([0.0, -90.0, 0.0]).translate(pivot.tolist())
+    return [hoop, arm], Closure(pivot, (0.0, 0.0, 1.0), wire, tip, catch, sprung, pin_wire), bought, report
 
 
 def drop_eyes(band: m3d.Manifold, r_out: float, n: int, karat: int, spacing: float = 0.0) -> tuple[m3d.Manifold, list]:
@@ -265,10 +268,14 @@ def drop_eyes(band: m3d.Manifold, r_out: float, n: int, karat: int, spacing: flo
 
 
 def hoop(name: str, p: dict, karat: int, ref=None) -> Made:
-    items, _closure, bought, report = hoop_parts(name, p, karat)
+    items, closure, bought, report = hoop_parts(name, p, karat)
+    # what the closure check reads: the bought bodies of one ear and the snap. An unsprung post is not named "post":
+    # that word is a stud's, held by a back, and its catch here has nothing declared to measure
+    post = f"{name}_post" if closure.sprung else f"{name}_wire"
+    worn = ([(f"{name}_pin", closure.pin), (post, closure.wire)], closure.declared(f"{name}_arm", post))
     n = int(p.get("drops") or 0)
     if not n:
-        return Made(items, bought, report)
+        return Made(items, bought, report, worn)
     ring, arm = items
     width = EB._drop_part(p, karat).man.bounding_box()
     r_out = float(p["inner_d"]) / 2 + max(float(p["thick"]), hinge_size(karat).od + 0.1)  # the band, not its beads
@@ -282,7 +289,7 @@ def hoop(name: str, p: dict, karat: int, ref=None) -> Made:
         more, used = EB._strand(f"{name}_d{k + 1}", eye, p, 0, karat, ring)
         hung += more
         rings += used
-    return Made([ring, arm, *hung], [*bought, *rings], [*report, f"{n} drop{'s' * (n > 1)} on bought jump rings"])
+    return Made([ring, arm, *hung], [*bought, *rings], [*report, f"{n} drop{'s' * (n > 1)} on bought jump rings"], worn)
 
 
 def cuff(name: str, p: dict, karat: int, ref=None) -> Made:

@@ -459,6 +459,7 @@
   "engine/test_thin_patch.py": 50,
   "tools/test_knowledge_maps.py": 7,
   "engine/cad/test_v_claw.py": 236,
+  "engine/cad/test_hoop_job.py": 62,
   "engine/cad/test_hoop_signoff.py": 190,
   "engine/cad/test_fitting_signoff.py": 130,
   "engine/cad/test_box_clasp_signoff.py": 500,
