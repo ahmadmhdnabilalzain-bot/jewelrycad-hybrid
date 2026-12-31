@@ -13,6 +13,7 @@ import numpy as np
 import trimesh
 
 import render as R
+import render_judge as RJ
 import seat_stones as SS
 import seats as S
 import shank
@@ -133,6 +134,54 @@ def planted() -> list[str]:
     return wrong
 
 
+def gate(mesh, stones, **kw) -> tuple[bool, dict]:
+    """(passed, report) as render.job_piece and render_schedule ask: the fill, then the seat check."""
+    rep = SS.fill(mesh, stones, invent=False, **kw)[1]
+    return RJ.seat_check(rep["seats_found"], rep["stones_placed"], rep["empty_seats"],
+                         faults=rep.get("faults", ())).passed, rep
+
+
+def claws_without_a_cutter():
+    """A claw head built with no seat cutter (claws and rails only), so its metal carries no record."""
+    part = H.claw_head("round", 5.0, 5.0, karat=18)
+    return S.manifold_to_trimesh(part.shape), [s.to_export() for s in part.stones]
+
+
+def records() -> list[str]:
+    """A claw head without a cutter, a record only part of the piece has, and the count of the photo's stones."""
+    wrong = []
+
+    def want(what, got, expected):
+        if got != expected:
+            wrong.append(f"records: {what}: passed={got}, {expected} expected")
+
+    mesh, stones = claws_without_a_cutter()
+    assert not mesh.metadata.get("seats"), "the case must carry no record"
+    want("claws with no cutter, the stone in", gate(mesh, stones)[0], True)
+    want("claws with no cutter, the stone left out", gate(mesh, [])[0], False)
+
+    two, both = on_band(S.prong_head(3.0, top()), S.collet_setting(2.5, S.frame_at([0, TOP - 0.6, 0], [0, 1, 0])))
+    two_rec = two.metadata["seats"]
+    assert len(two_rec) >= 2
+    want("two recorded heads, both stones in", gate(two, both)[0], True)
+    part = trimesh.Trimesh(two.vertices, two.faces, process=False)
+    part.metadata["seats"] = [r for r in two_rec if np.linalg.norm(r[1][:, 3] - both[0].position) < 2.0]
+    assert 0 < len(part.metadata["seats"]) < len(two_rec)
+    passed, rep = gate(part, both)
+    want("one part's record lost, all stones in", passed, False)
+    if not any("record" in f for f in rep.get("faults", ())):
+        wrong.append(f"records: the lost record is not named: {rep.get('faults')}")
+
+    mesh, stones = on_band(S.channel_head(2.0, 5, cylinder()))
+    for label, kw in (("as recorded", {}), ("no search, as handed_over draws", {"seats": []})):
+        want(f"the photo's count, all in, {label}", gate(mesh, stones, photo_stones=len(stones), **kw)[0], True)
+        for i in range(len(stones)):
+            want(f"the photo's count, stone {i} left out, {label}",
+                 gate(mesh, stones[:i] + stones[i + 1:], photo_stones=len(stones), **kw)[0], False)
+    print("FAIL" if wrong else "ok  ", "records", *wrong, flush=True)
+    return wrong
+
+
 def check(name: str) -> list[str]:
     mesh, stones = CASES[name]()
     assert stones, name
@@ -148,7 +197,7 @@ def check(name: str) -> list[str]:
 
 
 if __name__ == "__main__":
-    wrong = [] if sys.argv[1:] else planted()
-    wrong += [w for name in (sys.argv[1:] or CASES) for w in check(name) if name != "planted"]
+    wrong = [] if sys.argv[1:] else planted() + records()
+    wrong += [w for name in (sys.argv[1:] or CASES) for w in check(name) if name not in ("planted", "records")]
     assert not wrong, "\n".join(wrong)
     print("test_seat_record: OK")

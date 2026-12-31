@@ -568,6 +568,7 @@ class Handover:
         light, why_not = self._light
         changed = corrections.for_customer(seen.corrections)
         more |= {'shut_mm': piece.shut_mm,
+                 'photo_stones': sum(s.count for s in piece.photo_stones),  # the pictures hold the manifest's to it
                  'corrections': corrections.record(seen.corrections),       # each with the sentence read before paying
                  'lightweight': {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None,
                  'lightweight_reason': why_not}

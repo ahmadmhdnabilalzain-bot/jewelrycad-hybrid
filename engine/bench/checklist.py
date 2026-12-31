@@ -573,6 +573,11 @@ def _no_solid(metal: trimesh.Trimesh, order: Order, out_dir: Path, remarks, why:
     return rep
 
 
+def kept_tapers(out_dir: Path, metal: trimesh.Trimesh) -> list:
+    kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
+    return kept('tapers', (metal,), lambda: castability.thin_tapers(metal.triangles))
+
+
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
              assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None,
              camera: Camera | None = None, words: tuple = (), elements=None, parts: tuple = (),
@@ -620,6 +625,10 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                              'them on the metal at 1000 px or more before casting')
     if order.seal:
         remarks = (*remarks, *lettered.remarks(words))        # the factory is told the face is mirrored
+    for t in kept_tapers(out_dir, metal)[:3]:       # read on the built mesh: the sheet is written before the file is read
+        remarks = (*remarks, 'thin taper: may not fill, or breaks off as the wax is handled; check this spot on the wax '
+                             f"({t['mm']:.2f} mm, {t['deg']:.0f} degrees, {t['long']:.2f} mm long at "
+                             f"{[round(float(v), 2) for v in t['at']]})")
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
     print(seen_by)
     # the early check, on the built mesh: the written file is judged below
