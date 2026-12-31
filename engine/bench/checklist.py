@@ -505,10 +505,23 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
     return files, grams, gate
 
 
+CASTING_FILES = ('.stl', '.3dm', '.step', '.stp', '.iges', '.igs', '.obj', '.3mf')
+
+
+def stale_castings(out_dir: Path, written) -> list[str]:
+    """A casting file in the delivery folder that this run did not write (an earlier signing's): a caster could be sent
+    it. Named, never deleted: the run did not make it."""
+    ours = {Path(p).resolve() for p in written}
+    return [f'delivery: {f.name} is a casting file this run did not write, and a caster could be sent it: move it out '
+            'of the folder and sign again' for f in sorted(out_dir.iterdir())
+            if f.is_file() and f.suffix.lower() in CASTING_FILES and f.resolve() not in ours]
+
+
 def _no_solid(metal: trimesh.Trimesh, order: Order, out_dir: Path, remarks, why: str) -> dict:
     """The sign-off of a file that is not one closed solid: refused by name, nothing exported."""
     rep = {'castable': False, 'notes': [], 'findings': [], 'remarks': list(remarks), 'faces': len(metal.faces),
-           'failing': [f'solid: the metal is not one closed solid (a hole, or a surface with no thickness): {why}'],
+           'failing': [f'solid: the metal is not one closed solid (a hole, or a surface with no thickness): {why}',
+                       *stale_castings(out_dir, ())],
            'grams': round(abs(metal.volume) * weight.density(order.karat, order.colour) / 1000, 3),
            'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(), 'stone_plan': None, 'files': {}, 'machines': {},
            'camera': 'camera: not reached', 'rules': rules_version()}
@@ -692,6 +705,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
             files = {**files, kind: to}
         files = {**files, **{f'stl_{name}': path for name, path in plain.items()}}
         failing += [f'delivery: {line}' for line in split.delivery_problems(out_dir)]
+    failing += stale_castings(out_dir, [v for v in files.values() if isinstance(v, (str, Path))])
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
            'findings': [name for name, _ in findings], 'remarks': list(remarks),
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),
