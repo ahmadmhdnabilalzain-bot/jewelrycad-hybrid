@@ -20,7 +20,7 @@ from scipy.interpolate import CubicSpline, RBFInterpolator, UnivariateSpline, sp
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates, spline_filter
 from scipy.optimize import least_squares
 from scipy.spatial import cKDTree
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
@@ -42,51 +42,51 @@ PETAL_TURN = 29.6                               # degrees: the first petal
 PETAL_Z = 12.28                                 # the six outer girdles
 LIFT, LIFT_READ = 0.25, 0.39                    # the middle stone above them: as built (NOTES) and as read
 CLAW_HANGS = 0.12                               # so far below the cup two outer claws end, in the air (read 0.3)
-CUP_FOOT = 11.32                                # the cup's flat lower edge
+CUP_FOOT = 11.21                                # the cup's flat lower edge
 CUP_WALL = 0.16                                 # the cup stands this far out past a stone's girdle
 CUP_IN, CUP_LIP = 0.20, 0.25                    # from this far under the girdles it draws in to its foot: 0.4 stays round the light
-                                                # holes. Not at its two ends (x = 0): the web is right below, a slit would open
+                                                # holes
 CUP_UNDER = 0.0                                 # its top edge under the girdle: the photo shows no gap there
 SCALLOP = 0.50                                  # radius that runs one scallop into the next
-PRONG_D, PRONG_END = 0.56, 0.46                # foot and end: read 0.42 and 0.34; 0.50 half way up, the 18k floor (NOTES)
+PRONG_D, PRONG_WAIST, PRONG_END = 0.52, 0.505, 0.46                # foot and end: read 0.42 and 0.34; half way up over 0.50, the 18k floor (NOTES)
 PRONG_TIP = 0.44                                # above the seat plane: level with the stone's table (0.45); read 0.3 to 0.45
 PRONG_DOME, PRONG_FLAT = 0.20, 2.5              # height of its end, and how flat that is on top (2 is a ball)
 POCKET = 0.80                                   # the middle stone's blind one, this deep under its girdle: the post is below
 HOLE_D = 0.72                                   # the light hole through the cup under each outer stone (0.45 x stone)
 HUB_R = 0.98                                    # the round post, from the band up into the cup: read 0.90
 
-BAND_HEAD, BAND_BACK, BAND_T = 0.80, 1.48, 0.90 # width at the head (read 0.61, floor 0.80), at the back (1.43, and what the rolls hide), thickness (0.88)
+BAND_HEAD, BAND_BACK, BAND_T = 0.80, 1.43, 0.90 # width at the head (read 0.61, floor 0.80), at the back (1.43, and what the rolls hide), thickness (0.88)
 BAND_SWAY = 0.14                                # its middle runs this far off the finger's square plane, left and right
 # its section, from the lines of light on the photo: flat outside, a broad roll down the side, a third of the side flat, a
 # second roll in to the finger. Each roll takes this share of the width; so high is the outer one, and the inner one
-BAND_ROLL, ROLL_OUT, ROLL_IN = 0.22, 0.38, 0.18
+BAND_ROLL, ROLL_OUT, BAND_IN, ROLL_IN = 0.18, 0.30, 0.24, 0.26
 BAND_SOFT = 0.15                                # the post's edge towards the finger, rounded: it is felt
 SHEET = 0.50                                    # the sheet's thickness: read 0.3 to 0.5, floor 0.5
 SHEET_EDGE = 0.08                               # the bars are flat ribbons: their edges only broken
-CORNER = 0.085                                  # mm along a window's outline over which its corners are evened out: about 0.15 round
-WEB = 0.42                                      # the least metal left between 'east' and its neighbours
+CORNER = 0.055                                  # mm along a window's outline over which its corners are evened out: about 0.15 round
 CUT_DEEP = 0.55                                 # the windows are cut square to the sheet's face, upright from about this depth on
 RIM_W, RIM_H = 0.42, 0.66                       # the rim's section, leaning with the sheet
+RIM_DOME, RIM_EDGE = 0.08, 0.09                 # its outer face swells so much; its edges are broken so much
 RIM_OUT = 0.05                                  # the rim's middle lies this far outside the read line
 RIM_FRONT_PX, RIM_BACK_PX = 32, 25              # from the outline to its middle, seen edge on in front, from above at the back
 TIP = (-0.33, -5.46, 11.54)                     # where the rim's two halves meet: the far corner and the near one, both seen
-TIP_CORNER = 0.10                               # the mitre there, rounded this much
-TIP_REACH, TIP_CAP, TIP_LEAST = 0.255, 0.42, 0.12  # the metal ends so far past TIP; over the cap its lower side rounds up, to this share
+TIP_CORNER, TIP_UNDER = 0.06, 0.20                               # the mitre there, rounded this much
+TIP_REACH, TIP_CAP, TIP_LEAST = 0.255, 0.42, 0.30  # the metal ends so far past TIP; over the cap its lower side rounds up, to this share
 TIP_UPRIGHT = 1.4                               # mm from a tip over which the rim's section stands up
 TIP_FREE = 0.7                                  # readings this near a tip are the corner's own and are left out
-RIM_IN = {'round': 0.22, 'slot': 0.18, 'side': 0.22, 'tip': 0.24, 'long': 0.26, None: 0.28}    # a window's wall, inside the rim's middle
+RIM_IN = {'round': 0.25, 'side': 0.22, 'tip': 0.24, 'long': 0.26, None: 0.28}    # a window's wall, inside the rim's middle
 SHEET_RIM = 0.40                                # upright, where it runs into the rim that carries it
-SLOT_SHEET, SLOT_LEAN = 0.14, 2.6               # so much more round the small slot, level with the rim's lower edge, and its cut
-                                                # leaning the other way: the photo shows its wall, no daylight
-SPUR, SPUR_UP = (-2.60, -2.43), 0.27            # the long window's spur turns up at its point: with its 0.4 gap it shows as on the photo
-ROLL, ROLL_REACH = 0.16, 1.05                   # the sheet ends this far over the rim's middle, climbing over this width,
+SLIT_SHEET = 0.40                                # so much more under the blind slit
+SPUR, SPUR_UP = (-2.60, -2.43), 0.18            # the long window's spur turns up at its point: with its 0.4 gap it shows as on the photo
+ROLL, ROLL_REACH = 0.24, 1.05                   # the sheet ends this far over the rim's middle, climbing over this width,
 LAND, LEVEL = 0.26, 0.75                        # and lies level along the rim: a window's edge there is square, not a knife
 FILLET = 0.13
+FOOT_FILLET = 0.13                              # where the cup's wall stands on the web
 COVE = 0.18                                     # the hollow where the sheet runs up into the rim
 # the lighter version: a blind well up the post from the finger, 0.50 of wall round it and 0.6 of floor under the middle
 # stone's pocket. Nothing else: a thinner web, band or post shows from the side (bench.shown_loss)
-WELL_R, WELL_TOP, WELL_MOUTH = 0.48, 11.10, 0.12
-STEP = 0.035
+WELL_R, WELL_TOP, WELL_MOUTH = 0.48, 10.58, 0.12
+STEP = 0.025                                    # at 0.035 the edges, 0.05 to 0.09 round, came out toothed
 SKIN_OFF = 0.0002                                # thinning may move the skin this far: at 0.0004 a face turned 5.16 degrees, over the 5 allowed
 POST = 'round post that carries the head on the band'
 
@@ -107,30 +107,25 @@ TWINS = [((832, 545), (1457, 533)), ((850, 382), (1415, 640)), ((912, 385), (136
          ((835, 612), (1440, 443)), ((808, 609), (1468, 428))]
 UNDERSIDE = [(2.0, 3.2, 11.75), (1.0, 4.2, 11.8)]       # mm: the high side from the sheet's lower edge under the rim
 
-# The windows, mm in plan: traced on the photo's left and on its right, both laid on the built face; the two agree within 0.1.
-# One of each pair, the other is half a turn away. Those at the rim end at its inner wall. 'long' reads 0.28 at its narrow
-# end and 'slot' 0.26: held at the 0.4 a caster asks. 'east' and 'under' run on under the stones, 'inner' is hidden: the
-# lattice goes on as it goes in, six webs to the middle post and one opening under each outer stone. The web runs up to the
-# outer claws' feet: a slit beside them would neither cast nor polish.
+# The windows, mm in plan: traced on the photo unrolled on to the built face, on its left and on its right; the two agree
+# within 0.1. One of each pair, the other is half a turn away. Straight sides, real corners. Those at the rim end at its
+# inner wall. 'long' reads 0.28 at its narrow end: held at the 0.4 a caster asks. 0.40 of web is left between neighbours. Only
+# 'east' runs on under the stones, as the photo's daylight does; there it takes in the whole light hole of its stone, so
+# that no lip is left between the two. The other four outer stones have one round hole each, straight through.
 AT_RIM = {
-    'tip': [(-0.96, -4.40), (-0.88, -4.16), (-0.74, -3.90), (-0.58, -3.66), (-0.42, -3.57), (0.30, -3.46), (0.42, -3.52),
-            (0.46, -3.68), (0.51, -3.98), (0.55, -4.20)],
-    'long': [(-1.55, -4.00), (-1.36, -4.02), (-1.24, -3.93), (-1.08, -3.72), (-1.01, -3.56), (-1.01, -3.40), (-1.11, -3.16),
-             (-1.41, -2.78), (-1.73, -2.59), (-1.93, -2.55), (-2.50, -2.48), (-2.66, -2.42), (-2.73, -2.33), (-2.91, -2.01),
-             (-3.19, -1.57), (-3.28, -1.45), (-3.40, -1.41), (-3.62, -1.42), (-3.73, -1.54), (-3.71, -1.67)],
-    'round': [(-4.30, -0.94), (-3.72, -0.97), (-3.50, -0.98), (-3.36, -0.92), (-3.20, -0.72), (-3.07, -0.45), (-3.08, 0.02),
-              (-3.12, 0.42), (-3.24, 0.72), (-3.42, 0.84), (-3.80, 0.82), (-4.30, 0.74)],
-    'slot': [(-3.08, 2.02), (-2.87, 1.87), (-2.94, 1.59), (-3.06, 1.35), (-3.19, 1.24), (-3.42, 1.23), (-3.80, 1.32)],
-    'side': [(1.00, -4.10), (0.90, -3.70), (0.86, -3.42), (0.95, -3.08), (1.18, -2.72), (1.46, -2.47), (1.94, -2.41),
-             (2.34, -2.40), (2.62, -2.50)]}
+    'tip': [(-0.96, -4.40), (-0.58, -3.64), (-0.42, -3.56), (0.30, -3.46), (0.46, -3.54), (0.60, -4.15)],
+    'long': [(-1.55, -4.00), (-1.36, -4.02), (-1.02, -3.52), (-1.02, -3.34), (-1.11, -3.16), (-1.41, -2.78), (-1.80, -2.56),
+             (-2.66, -2.46), (-3.22, -1.53), (-3.32, -1.43), (-3.62, -1.42), (-3.73, -1.54), (-3.71, -1.67)],
+    'round': [(-4.30, -0.97), (-3.40, -0.97), (-3.17, -0.70), (-3.19, 0.00), (-3.33, 0.84), (-3.40, 0.90), (-4.30, 0.84)],
+    'side': [(1.22, -3.80), (0.90, -3.64), (0.84, -3.44), (1.08, -2.72), (1.30, -2.55), (2.45, -2.38), (2.62, -2.50)]}
 LONG_RIM = [(-3.55, -2.08), (-3.28, -2.43), (-2.99, -2.73), (-2.61, -3.11), (-2.21, -3.45), (-1.82, -3.79)]
 INSIDE = {
-    'east': [(1.90, 0.40), (2.20, 0.46), (2.55, 0.38), (2.76, 0.22), (2.86, -0.10), (2.94, -0.50), (3.00, -0.86), (2.92, -1.15),
-             (2.70, -1.62), (2.46, -1.95), (2.15, -2.06), (1.46, -1.98), (1.06, -1.78), (1.00, -1.42), (1.40, -0.66), (1.66, -0.10)],
-    'under': [(0.36, -2.45), (0.10, -2.54), (-0.30, -2.47), (-0.46, -2.35), (-0.57, -2.18), (-0.62, -1.96), (-0.46, -1.44),
-              (0.40, -1.40), (0.50, -1.80), (0.54, -2.14), (0.48, -2.32)],
-    'inner': [(-1.42, -0.56), (-2.18, -0.57), (-2.32, -0.79), (-2.35, -1.30), (-2.30, -1.88), (-2.20, -2.10), (-1.56, -2.10),
-              (-1.34, -1.97), (-0.96, -1.36), (-1.02, -1.10)]}
+    'east': [(2.15, 0.52), (2.66, 0.42), (2.73, 0.25), (2.92, -1.12), (2.42, -1.98), (1.50, -2.03), (1.06, -1.80), (0.98, -1.30),
+             (1.02, -0.80), (1.12, -0.50), (1.45, -0.36), (1.72, -0.10), (1.98, 0.30)]}
+SLIT = [(-3.40, 1.36), (-3.04, 1.95)]           # the small slit: its middle line, read 0.20 wide on both sides of the photo,
+SLIT_WIDE, SLIT_DEEP = 0.20, 0.30               # under the 0.4 a casting keeps open: so a clean blind one, 1.5 times as deep as wide
+BLIND = ('The two smallest slits of the openwork are 0.2 mm wide on the photo; casting cannot keep that open. They are '
+         f'clean slots {SLIT_DEEP} mm deep and do not go through.')
 GRID, FACE, HALF = 0.0125, 0.05, 7.0            # mm: the plan's step for outlines, for heights, and its half size
 
 
@@ -261,12 +256,8 @@ def windows(rim_area: Polygon) -> dict[str, Polygon]:
         free = rim_area.buffer(-RIM_IN.get(name, RIM_IN[None]), quad_segs=48)
         beyond = LONG_RIM if name == 'long' else [last * 1.25, (first + last) / 2 * 1.5, first * 1.25]
         found[name] = rounded_corners(biggest(Polygon([*points, *beyond]).intersection(free)).exterior.coords)
-    round_east = [found['side'], half_turn(found['slot']), half_turn(found['round']), half_turn(Polygon(INSIDE['inner']))]
     for name, points in INSIDE.items():
-        shape = Polygon(points)
-        if name == 'east':                                       # as far out as the photo has it, less the web a casting needs
-            shape = biggest(shape - shapely.union_all(round_east).buffer(WEB))
-        found[name] = rounded_corners(shape.exterior.coords)
+        found[name] = rounded_corners(points)
     return found | {name + "'": half_turn(shape) for name, shape in found.items()}
 
 
@@ -289,6 +280,10 @@ def smooth(t) -> np.ndarray:
 
 def on_plan(table: np.ndarray, x, y, grid: float = GRID) -> np.ndarray:
     return map_coordinates(table, [(x + HALF) / grid, (y + HALF) / grid], order=3, mode='nearest', prefilter=False)
+
+
+def slit_plan() -> Polygon:
+    return LineString(SLIT).buffer(SLIT_WIDE / 2, quad_segs=32)
 
 
 def cup_plan(places: np.ndarray) -> Polygon:
@@ -324,7 +319,7 @@ class Metal:
         self.plate = distance_map(self.outline)
         self.top, self.lean, self.roll, self.rise_x, self.rise_y = self.upper_face()
         self.open = distance_map(shapely.union_all(list(self.windows.values())))
-        self.slots = distance_map(shapely.union_all([self.windows['slot'], self.windows["slot'"]]))
+        self.slits = distance_map(shapely.union_all([slit_plan(), half_turn(slit_plan())]))
         self.cup = distance_map(cup_plan(stone_places()))
 
     def upper_face(self) -> tuple:
@@ -390,17 +385,17 @@ class Metal:
     def rim(self, x, y, z) -> np.ndarray:
         """Distance to the rim, one closed line with a clean mitre at each of its two tips."""
         (a, over_a), (b, over_b) = (self.beside(line, x, y, z) for line in self.tubes)
-        across = -wires.blend(-a, -b, TIP_CORNER)
         share = smooth((a - b) / 0.5 + 0.5)
-        across, over = np.abs(across), share * over_a + (1 - share) * over_b
+        over = share * over_a + (1 - share) * over_b
+        # the fold is crisp above and dies away into the round end below
+        across = np.abs(wires.blend(-a, -b, TIP_CORNER + (TIP_UNDER - TIP_CORNER) * smooth(0.2 - over / 0.3)))
         # the points end in a round cap from below, crisp from above
+        across = across + RIM_DOME * np.minimum(over / (RIM_H / 2), 1.5) ** 2      # flat faces, the outer one a little domed
         reach = np.hypot(*TIP[:2]) + TIP_REACH
         left = np.clip((reach - np.abs(x * TIP[0] + y * TIP[1]) / np.hypot(*TIP[:2])) / TIP_CAP, 0, 1)
         over = np.where(over < 0, -over / np.maximum(np.sqrt(1 - (1 - left) ** 2), TIP_LEAST), over)
-        # between an ellipse and a squarer curve: full, yet round everywhere, so that a reflection runs clean along it
-        q = np.stack([across / (RIM_W / 2), over / (RIM_H / 2)])
-        g = (np.sqrt((q ** 2).sum(0)) + np.cbrt((q ** 3).sum(0))) / 2
-        return (g - 1) * RIM_W / 2
+        # flat faces and an edge line all along, as the photo's light shows
+        return rounded(across - RIM_W / 2, over - RIM_H / 2, RIM_EDGE)
 
     @property
     def bounds(self) -> np.ndarray:
@@ -413,32 +408,30 @@ class Metal:
         w = BAND_HEAD + (BAND_BACK - BAND_HEAD) * (1 - f) ** 1.2
         side = np.abs(p[..., 1] - BAND_SWAY * p[..., 0] / np.maximum(rr, 1e-6)) - w / 2
         out, into = rr - r_in - BAND_T, r_in - rr
-        return np.maximum(rolled(side, out, BAND_ROLL * w, ROLL_OUT), rolled(side, into, BAND_ROLL * w, ROLL_IN))
+        return np.maximum(rolled(side, out, BAND_ROLL * w, ROLL_OUT), rolled(side, into, BAND_IN * w, ROLL_IN))
 
     def head(self, p) -> np.ndarray:
         x, y, z = p[..., 0], p[..., 1], p[..., 2]
         lean, roll = on_plan(self.lean, x, y, FACE), on_plan(self.roll, x, y, FACE)
         plate, cup = on_plan(self.plate, x, y), on_plan(self.cup, x, y)
         low = PETAL_Z - CUP_LIP
-        cup = cup + CUP_IN * smooth((np.abs(x) - 0.45) / 0.4) * np.clip((low - z) / (low - CUP_FOOT), 0, 1) ** 1.5
+        away = smooth(cup / 0.3)                                     # under the cup the windows are cut upright
+        cup = cup + CUP_IN * smooth((low - z) / (low - CUP_FOOT))
         # one skin: the sheet climbs to the rim, then the windows are cut through sheet and rim together
-        away = on_plan(self.slots, x, y)
-        slot, wide = 1 - smooth(away / 0.3), 1 - smooth(away / 0.7)     # the cut leans only at the slot, the sheet swells softly
-        thick = SHEET + (SHEET_RIM - SHEET) * roll + SLOT_SHEET * wide
+        slit = on_plan(self.slits, x, y)
+        thick = SHEET + (SHEET_RIM - SHEET) * roll + SLIT_SHEET * (1 - smooth(slit / 0.9))      # it swells softly from below
         top = on_plan(self.top, x, y, FACE)
         mid = top - thick * lean / 2
         d = rounded(plate, np.abs(z - mid) / lean - thick / 2, 0.18)         # its round end lies inside the rim
         d = wires.blend(d, self.rim(x, y, z), COVE)
-        # under the cup the bars stand up to its foot: no slit between the two
-        d = wires.blend(d, np.maximum(cup, np.maximum(mid - z, z - CUP_FOOT - 0.15)), 0.12)
-        deep = CUT_DEEP * np.tanh((top - z) / CUT_DEEP) * (1 - SLOT_LEAN * slot)
+        # the cup's wall runs down into the web in one piece; over an open window it ends level, at its foot
+        d = wires.blend(d, rounded(cup, np.maximum(mid - z, z - PETAL_Z - 0.5), 0.08), FOOT_FILLET)
+        deep = CUT_DEEP * np.tanh((top - z) / CUT_DEEP) * away
         cut = [q - deep * on_plan(rise, x, y, FACE) for q, rise in ((x, self.rise_x), (y, self.rise_y))]
-        d = rounded(-on_plan(self.open, *cut), d, SHEET_EDGE)
+        d = rounded(-np.maximum(on_plan(self.open, *cut), np.where(cup < 0.3, z - CUP_FOOT, -9)), d, SHEET_EDGE)
         centre = np.hypot(x, y)
         post = np.maximum(rounded(centre - HUB_R, BORE / 2 - np.hypot(x, z), BAND_SOFT), z - CUP_FOOT - 0.15)
-        d = wires.blend(d, post, FILLET)
-        # flush with the bars that stand up to it: a soft joint would swell where the two walls are one
-        return wires.blend(d, rounded(cup, np.maximum(CUP_FOOT - z, z - PETAL_Z - 0.5), 0.08), 0.04)
+        return wires.blend(d, post, FILLET)
 
     def distance(self, p) -> np.ndarray:
         d = self.band(p)
@@ -466,11 +459,12 @@ def turned_body(profile) -> m3d.Manifold:
 def claw(tip: float, foot: float, heel: float = 0.08) -> m3d.Manifold:
     """One claw round z: thinner towards its end, the end softly domed, the foot rounded off."""
     r0, r1 = PRONG_D / 2, PRONG_END / 2
+    waist = [PRONG_WAIST / 2, (foot + tip) / 2]
     a = np.linspace(0, np.pi / 2, 25)
     n = 2 / PRONG_FLAT
     dome = np.stack([r1 * np.cos(a).clip(0) ** n, tip - PRONG_DOME + PRONG_DOME * np.sin(a) ** n], 1)
     round_foot = np.stack([r0 - heel + heel * np.sin(a), foot + heel - heel * np.cos(a)], 1)
-    return turned_body(np.vstack([[0, foot], round_foot, dome]))
+    return turned_body(np.vstack([[0, foot], round_foot, waist, dome]))
 
 
 def claw_places(places: np.ndarray) -> list[tuple]:
@@ -491,6 +485,15 @@ def well() -> m3d.Manifold:
     mouth = np.stack([WELL_R + WELL_MOUTH * (1 - np.sin(a)), low + WELL_MOUTH * (1 - np.cos(a))], 1)
     dome = np.stack([WELL_R * np.cos(a).clip(0), WELL_TOP - WELL_R + WELL_R * np.sin(a)], 1)
     return turned_body(np.vstack([[0, low - 1], [WELL_R + WELL_MOUTH, low - 1], mouth, dome]))
+
+
+def slit(metal: Metal, shape: Polygon) -> m3d.Manifold:
+    """What a blind slit takes out: cut clean into the finished face, its floor parallel to it."""
+    rings = m3d.CrossSection([np.array(shapely.segmentize(shapely.geometry.polygon.orient(shape), 0.05).exterior.coords)[:-1]])
+
+    def on_face(p):
+        return p + np.outer(on_plan(metal.top, p[:, 0], p[:, 1], FACE), [0, 0, 1])
+    return m3d.Manifold.extrude(rings, 1.0).translate((0, 0, -SLIT_DEEP)).refine_to_length(0.06).warp_batch(on_face)
 
 
 def seat(bottom: float) -> m3d.Manifold:
@@ -517,7 +520,7 @@ def elements(man: m3d.Manifold) -> tuple:
 
 
 def casting(cam: camera.Camera, light: bool = False):
-    """(the finished metal, its stones, its elements): one body, its seats cut."""
+    """(the finished metal, its stones, its elements, mm3 the lighter ring's well took out): one body, its seats cut."""
     metal = Metal(cam)
     body = wires.solid(trace.Flat(0.0), [], metal, fillet=FILLET, step=STEP)
     body = facets.even(body, wires._Skin(metal.distance, STEP))
@@ -533,32 +536,44 @@ def casting(cam: camera.Camera, light: bool = False):
     for x, y, z in claw_places(places):
         out = np.hypot(x, y)
         foot, heel = CUP_FOOT - 0.05 if out > 1.5 else CUP_FOOT + 0.1, 0.08
-        if on_plan(metal.open, np.array([x]), np.array([y]))[0] < -PRONG_D / 2:
-            foot, heel = CUP_FOOT - CLAW_HANGS, 0.16             # over an open window: it ends with the cup, as on the photo
+        over = on_plan(metal.open, np.array([x]), np.array([y]))[0]
+        if out > PITCH + 0.5 and over < -PRONG_D / 2:            # over an open window: it ends in the air, as on the photo
+            foot, heel = CUP_FOOT - CLAW_HANGS, 0.16
+        elif out < PITCH + 0.5 and over < PRONG_D:               # beside one: it dies into the cup's wall, no stub below it
+            foot, heel = CUP_FOOT + 0.10, 0.16
         elif out > PITCH + 0.5:                                  # the other outermost stand in the web, not a hair above it
             foot = min(foot, float(on_plan(metal.top, np.array([x]), np.array([y]), FACE)[0]) - 0.25)
         claws.append(claw(z - rise + PRONG_TIP, foot, heel).translate((x, y, 0)))
-    man = m3d.Manifold.batch_boolean([man, *(seat(3.0 if i else POCKET).translate(tuple(p))
-                                             for i, p in enumerate(places))], m3d.OpType.Subtract)
+    cuts = [slit(metal, slit_plan()), slit(metal, half_turn(slit_plan()))]
+    cuts += [seat(3.0 if i else POCKET).translate(tuple(p)) for i, p in enumerate(places)]
+    man = m3d.Manifold.batch_boolean([man, *cuts], m3d.OpType.Subtract)
     man = m3d.Manifold.batch_boolean([man, *claws], m3d.OpType.Add)
+    whole = man.volume()
     if light:
         man -= well()
+    taken = whole - man.volume()
     bodies = man.decompose()
     if len(bodies) != 1:
         raise ValueError(f'{len(bodies)} separate bodies, volumes {[round(b.volume(), 2) for b in bodies]}')
     half = seats.GEM['girdle'] * STONE / 2                       # export places a stone by its girdle's middle
     gems = [export.Stone('round', (STONE,), (float(x), float(y), float(z + half)), (0.0, 0.0, 1.0), 'prong')
             for x, y, z in places]
-    return wires.one_body(seats.manifold_to_trimesh(bodies[0])), gems, elements(bodies[0])
+    return wires.one_body(seats.manifold_to_trimesh(bodies[0])), gems, elements(bodies[0]), taken
 
 
 def build(photo: Path, light: bool = False) -> Piece:
     """The ring from its photo alone. Writes nothing, renders nothing."""
     cam = solved_camera(photo)
-    metal, gems, own = casting(cam, light)
+    metal, gems, own, taken = casting(cam, light)
     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg193')
+    remarks = (BLIND,)
+    if light:                                                   # the customer reads what the lighter ring saves, in plain figures
+        saved = taken * export.DENSITY[order.metal] / 1000
+        remarks += (f'This lighter ring saves {saved:.2f} g of gold, {100 * taken / (metal.volume + taken):.1f} percent: a hollow '
+                    'inside its post, open to the finger.',)
     counted = [ReadStones('centre', 'round', 1, STONE), ReadStones('accent', 'round', 6, STONE)]     # on the photo
-    return Piece(metal, gems, order, cam, counted, built=tuple((name, 1) for name, _ in own), element_metal=own)
+    return Piece(metal, gems, order, cam, counted, built=tuple((name, 1) for name, _ in own), element_metal=own,
+                 remarks=remarks)
 
 
 def drawn_over(photo: str, cam: camera.Camera, metal: Metal):
