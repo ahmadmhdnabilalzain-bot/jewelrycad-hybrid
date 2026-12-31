@@ -2629,3 +2629,66 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: gulf_gram_split
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_bangle_width
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: gulf_earring_weight
+  matters: looks
+  kind: gulf
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_burma_strand
+  matters: looks
+  kind: turkish
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_ottoman_finish
+  matters: looks
+  kind: turkish
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_telkari_bail
+  matters: looks
+  kind: turkish
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_strap_width
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_script_choice
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open
+- row: isl_vowel_marks
+  matters: looks
+  kind: islamic
+  to_close: a goldsmith's or caster's word, or an opened published source
+  times: 0
+  improvised: ''
+  status: open

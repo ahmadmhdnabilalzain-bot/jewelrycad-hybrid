@@ -1,0 +1,22 @@
+# Islamic, round 1. Self-judged by the writer of the rows: read as an upper bound.
+# question | verdict (fit/weak/missing) | row or page section
+verse asked for: where the text comes from | fit | isl_text_source
+verse inside a ring | fit | isl_sacred_placement
+dots in cut-out | fit | isl_dots_held
+minimum stroke | fit | isl_dots_held
+seal for Abdullah | fit | isl_seal_mirror
+letters that do not join | fit | isl_letter_order
+8-point star construction | fit | isl_geometry_construction
+border of strapwork | fit | isl_strapwork_border
+strap width | missing | added isl_strap_width
+depth of over and under | missing | added isl_strap_width
+arabesque rules | fit | isl_arabesque
+hamsa up or down | fit | isl_hand_eye
+crescent horns | fit | isl_crescent
+man's ring metal | fit | isl_mens_ring_metal
+engraved agate | fit | isl_ring_stone
+bead count | fit | isl_tasbih
+bead and cord hole | fit | isl_tasbih
+which script can be cast | missing | added isl_script_choice
+vowel marks | missing | added isl_vowel_marks
+chain attachment without crossing letters | weak | lettering.md rings outside the word

@@ -16,3 +16,6 @@ places:
 - {decision: man's ring metal, axes: [custom], rows: [isl_mens_ring_metal], state: weak}
 - {decision: ring stone, axes: [stone], rows: [isl_ring_stone], state: weak}
 - {decision: prayer beads, axes: [count], rows: [isl_tasbih], state: weak}
+- {decision: strap width and crossing, axes: [width, depth], rows: [isl_strap_width], state: weak}
+- {decision: script, axes: [naskh, kufic], rows: [isl_script_choice], state: weak}
+- {decision: vowel marks, axes: [kept, held], rows: [isl_vowel_marks], state: weak}

@@ -63,7 +63,7 @@ decisions:
     when: a necklace of repeated plaques with chains or drops under it
     for: [style.gulf_bridal]
     page: 'agent/skills/gulf_work.md#4. Necklace: units and drops'
-    answer: "One unit drawn once, copied; a ring or hinge between every two so it bends round the neck, never a rigid collar; larger or set unit at the centre; rows below hang free. Widths seen up to 150 mm (measure the neck). Each unit cast alone, joints soldered or cast with 0.3 to 0.36 clearance (ask the caster). Wrong: one stiff plate that breaks at the neck; fused hanging rows"
+    answer: "One unit drawn once, copied; a ring or hinge between every two so it bends round the neck, never a rigid collar; larger or set unit at the centre; rows below hang free. Widths seen up to 150 mm; size it by choker_by_neck (measure the neck). Each unit cast alone, joints soldered or cast with 0.3 to 0.36 clearance (ask the caster). Wrong: one stiff plate that breaks at the neck; fused hanging rows"
     grade: C
     basis: "styles_eastern.md Gulf bridal (Qatar Museums and UAE Ministry of Culture records, 4 of 4 units that move); clearance chains.yaml cast_link_clearance; ask the caster"
     agrees: []
@@ -143,5 +143,38 @@ decisions:
     answer: "Smooth round edges, no small part that can come off, no dangle or coin a child can swallow, closed or adjustable bangle sized on the child, no cord or chain that does not break open. 18k or 21k by the family. Follow child_metal_limits. Wrong: a charm comes off and is swallowed. Ask the parent the age and measure the wrist"
     grade: C
     basis: "founder.yaml child rows (ASTM F2923 through mecmesin.com, search); no Gulf child-jewellery standard found (searched); our judgement"
+    agrees: []
+    supersedes: []
+
+  gulf_gram_split:
+    question: "How is the gram budget of a Gulf set shared between its pieces?"
+    when: "one total weight is given for several pieces"
+    for: [style.gulf_bridal]
+    page: 'agent/skills/gulf_work.md#3. Weight and hollow work'
+    answer: "No published rule. Start: necklace about half, bangles about a quarter or more (by their count), earrings a tenth, ring and hand piece the rest; then weigh each model and show the table to the customer before cutting. Heavier shares go to the piece seen from the front. Wrong: each piece designed alone and the total found at casting"
+    grade: C
+    basis: "our judgement; no source; ask the customer"
+    agrees: []
+    supersedes: []
+
+  gulf_bangle_width:
+    question: "How wide and heavy is one bangle of a khaleeji set, and does it open?"
+    when: "a set of like bangles is ordered without a width"
+    for: [style.gulf_bridal]
+    page: 'agent/skills/gulf_work.md#6. Bangles, hand and head pieces'
+    answer: "Shop sets listed online show widths about 5 to 9 mm and about 13 to 15 g a bangle (22k). Slip-on closed rounds are the usual set; a wide single cuff is hinged. Take width and grams from the customer, the inside from the hand, and measure the model. Wrong: a closed bangle too small to pass the hand"
+    grade: C
+    basis: "shop listings, search results only (viranijewelers, minarjewellers, 1stdibs): Indian and US shops, not Gulf makers; measure the hand"
+    agrees: []
+    supersedes: []
+
+  gulf_earring_weight:
+    question: "How heavy may one large Gulf earring be?"
+    when: "long drops or a wide disc in solid 21k or 22k"
+    for: [style.gulf_bridal]
+    page: 'agent/skills/gulf_work.md#4. Necklace: units and drops'
+    answer: "Per ear: about 1 to 4 g all day, 5 to 7 g for hours, 8 g or more short wear; a heavier bridal drop takes a support chain over the ear or a hair hook. Hollow the plaques before cutting drops. Wrong: a 20 g solid pair that tears or droops the lobe. Weigh the model: ask the caster"
+    grade: C
+    basis: "agent/skills/wearing.md earring weight (search preview, unconfirmed); support chain is our judgement"
     agrees: []
     supersedes: []

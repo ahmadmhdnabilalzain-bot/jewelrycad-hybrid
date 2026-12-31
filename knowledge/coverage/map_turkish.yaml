@@ -16,3 +16,6 @@ places:
 - {decision: coins, axes: [coin], rows: [tr_coins, gulf_coins], state: weak}
 - {decision: bridal gold, axes: [grams], rows: [tr_bridal_gold], state: weak}
 - {decision: belt and clasp, axes: [waist], rows: [tr_bridal_belt], state: closed}
+- {decision: burma strand and opening, axes: [section, hinge], rows: [tr_burma_strand], state: weak}
+- {decision: finish, axes: [polish, oxide], rows: [tr_ottoman_finish], state: weak}
+- {decision: telkari bail, axes: [where], rows: [tr_telkari_bail], state: weak}

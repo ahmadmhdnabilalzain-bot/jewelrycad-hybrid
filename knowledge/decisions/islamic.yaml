@@ -145,3 +145,36 @@ decisions:
     basis: "Wikipedia Prayer beads and Tespih (search results) and Met 453030/453025 bead strings listed by the Met data service (counts vary); hole our judgement; measure"
     agrees: []
     supersedes: []
+
+  isl_strap_width:
+    question: "How wide is a strap in a star pattern, and how deep is the over and under?"
+    when: "strapwork in a pendant, ring face, cuff or plate"
+    for: [motif.star_strap, style.arabian_amulet]
+    page: 'agent/skills/islamic_work.md#4. Geometry'
+    answer: "Strap width 1/8 to 1/5 of the star's radius, one width everywhere; raised 0.3 to 0.6 over a ground of 0.8, openings 0.4 or more, measure them. At a crossing cut the under strap back 0.2 each side, or step it down by half the raise. Wrong: straps of changing width; a crossing left as a flat cross reads as a grid. Measure the smallest opening"
+    grade: C
+    basis: "patterns_exact.md star and strap sizes (grade C there); crossing relief our judgement"
+    agrees: []
+    supersedes: []
+
+  isl_script_choice:
+    question: "Which calligraphy style, naskh or kufic, for a verse in metal?"
+    when: "the customer has not said, or the photo shows a script"
+    for: [motif.star_strap, style.arabian_amulet]
+    page: 'agent/skills/islamic_work.md#2. Script in the machine'
+    answer: "Copy the photo's script and name it. Cut-out: naskh only, never kufic (dots read wrong); raised or engraved: naskh, ruqah, kufic, nastaliq (nastaliq 4.5 mm high or more, the others read from about 5 to 8). Thuluth and diwani are not built by our tool: trace a sharp picture checked sign by sign, or say no. Never pass one script off as another; measure the alif"
+    grade: C
+    basis: "lettering.md scripts and reader tests; ask the customer"
+    agrees: []
+    supersedes: []
+
+  isl_vowel_marks:
+    question: "Are the vowel marks (harakat, tashkeel) kept, and how are they held?"
+    when: "the supplied text carries small marks above or below letters"
+    for: [motif.star_strap, style.arabian_amulet]
+    page: 'agent/skills/islamic_work.md#1. Sacred words'
+    answer: "Keep exactly the marks of the supplied text; never add or drop one, above all in a verse. Make them on a plate (raised or engraved), strokes 0.4 to 0.6 or more; if they cannot be that large, make the piece larger or ask the customer for a text without marks. Every mark joins the metal. Wrong: marks lost in casting or polishing change the reading; measure the smallest"
+    grade: C
+    basis: "our judgement; floors from engine lettering rules; no published source on harakat in casting; measure"
+    agrees: []
+    supersedes: []

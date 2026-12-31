@@ -8,7 +8,7 @@ places:
 - {decision: which pieces, axes: [customer], rows: [gulf_set_pieces], state: weak}
 - {decision: grams, axes: [budget, karat], rows: [gulf_set_weight], state: weak}
 - {decision: stamped or hollow big work, axes: [weight, casting], rows: [gulf_light_big_work], state: weak}
-- {decision: necklace units, axes: [neck], rows: [gulf_unit_choker], state: weak}
+- {decision: necklace units, axes: [neck], rows: [choker_by_neck, gulf_unit_choker], state: weak}
 - {decision: drops and fringe, axes: [movement], rows: [gulf_drops_and_fringe], state: weak}
 - {decision: coins, axes: [law, fitting], rows: [gulf_coins], state: weak}
 - {decision: beads with grain and turquoise, axes: [weight], rows: [gulf_hollow_bead], state: weak}
@@ -16,3 +16,6 @@ places:
 - {decision: hand piece, axes: [hand], rows: [gulf_hand_ornament], state: weak}
 - {decision: head piece, axes: [head], rows: [gulf_head_piece], state: weak}
 - {decision: children's gold, axes: [age], rows: [gulf_child_gold, child_metal_limits, child_chain_length], state: weak}
+- {decision: gram split, axes: [budget], rows: [gulf_gram_split], state: weak}
+- {decision: bangle width and opening, axes: [width, grams], rows: [gulf_bangle_width], state: weak}
+- {decision: earring weight, axes: [grams per ear], rows: [gulf_earring_weight], state: weak}

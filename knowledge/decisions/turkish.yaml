@@ -147,3 +147,36 @@ decisions:
     basis: "Met 919332 (Southeast Turkey, early 20th century) and Met 881755, opened; no code holds it"
     agrees: []
     supersedes: []
+
+  tr_burma_strand:
+    question: "How thick are the strands of a burma bangle, and does it open?"
+    when: "a burma is modelled and no section is given"
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#2. Bangles by name'
+    answer: "Work it from grams: volume = grams / 17.8 (22k), split over the strands along the circle; show the strand size found. Under 1.2 mm a cast strand bends: go bigger or say so. Usually a closed round slipped over the hand, inside 54 to 76 mm; a hinge only if the photo shows one. Measure the hand; ask the caster"
+    grade: C
+    basis: "calculation and our judgement; no maker publishes strand sizes; inside range workshop.yaml"
+    agrees: []
+    supersedes: []
+
+  tr_ottoman_finish:
+    question: "What finish does an Ottoman-revival piece get?"
+    when: "surface is not stated on the photo"
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#5. Ottoman revival'
+    answer: "Copy the photo. Usual revival look: raised metal polished, ground and recesses darkened (silver is oxidised; gold is left or given a satin ground), enamel and stones put in after. Darkening is a finisher's step, never a second material in the STL; write it on the sheet. Wrong: all mirror polish, so the pattern cannot be read; oxide on a rose-cut seat"
+    grade: C
+    basis: "our judgement; shop copy names oxidised telkari (search results only); ask the customer"
+    agrees: []
+    supersedes: []
+
+  tr_telkari_bail:
+    question: "Where does a telkari pendant hang from and how is the bail joined?"
+    when: "a pendant or earring drop in openwork of fine wire"
+    for: [style.ottoman]
+    page: 'agent/skills/turkish_work.md#4. Telkari'
+    answer: "From the outer frame, never from the fill: a ring or bail on the heavy wire, on the line through the middle of weight, bail wire at least as heavy as the frame (0.8 to 1.2), hole 2 mm or more for the chain: measure the chain. Wrong: a loop on a fill scroll that tears off; a piece that hangs crooked"
+    grade: C
+    basis: "filigree.md frame and fill; our judgement on the bail; measure the chain"
+    agrees: []
+    supersedes: []
