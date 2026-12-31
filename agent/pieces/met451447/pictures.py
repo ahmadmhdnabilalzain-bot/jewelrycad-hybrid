@@ -23,6 +23,7 @@ from bench import look
 
 SIDE = 1800                     # px, one side of the sheet
 CUSTOMER = 3000                 # px
+SHEET = 3200                    # px on a sheet's long side at most
 CLASP = (1200, 1200, 2650, 2560)                 # the clasp in the photo, px
 PURE = 0.25                     # how pure a colour counts as gold: the ground is blue grey, its shadow too
 
@@ -43,6 +44,12 @@ def filled(mask: np.ndarray) -> np.ndarray:
     return body | (small[holes] & (holes > 0))
 
 
+def fit(sheet: Image.Image) -> Image.Image:
+    """No side over SHEET."""
+    sheet.thumbnail((SHEET, SHEET), Image.LANCZOS)
+    return sheet
+
+
 def main(photo: str, stl: str, out: str) -> None:
     out = Path(out)
     metal, cam, shot = trimesh.load(stl, force='mesh'), armlet.photo_camera(), look.on_white(photo)
@@ -60,8 +67,8 @@ def main(photo: str, stl: str, out: str) -> None:
         made = look.render(metal, [], c, out / name, views=('photo',), size=SIDE, room=look.photo_room(photo))
         rows.append(np.concatenate([np.asarray(im.resize((c.width, c.height), Image.LANCZOS))
                                     for im in (shot.crop(box), look.on_white(made['photo']))], 1))
-        Image.fromarray(rows[-1]).save(out / f'sheet_{name}.jpg', quality=93)
-    Image.fromarray(np.concatenate(rows)).save(out / 'sheet.jpg', quality=88)
+        fit(Image.fromarray(rows[-1])).save(out / f'sheet_{name}.jpg', quality=93)
+    fit(Image.fromarray(np.concatenate(rows))).save(out / 'sheet.jpg', quality=88)
     made = look.render(metal, [], cam, out / 'customer', views=('photo', 'front', 'side', 'back'), size=CUSTOMER, room='tent')
     for name, png in made.items():
         look.on_white(png).save(out / 'customer' / f'{name}.jpg', quality=93)

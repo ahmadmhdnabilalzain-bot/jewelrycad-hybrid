@@ -135,6 +135,8 @@ def build(photo: Path, light: bool = False) -> Piece:
 def free_meshes_early() -> None:
     """A trimesh refers to itself, so only Python's full garbage collection frees it, and that waits for many objects. This
     piece has few and huge ones (4 million facets): without this the sign-off needs more than 16 GB."""
+    if gc.get_freeze_count():   # once: at the light weight's build it would keep the whole standard piece for good
+        return
     gc.collect()
     gc.freeze()                 # what is loaded by now stays; it need not be looked through each time
     gc.collect()                # and no longer counts in the share of new objects that a full collection waits for
