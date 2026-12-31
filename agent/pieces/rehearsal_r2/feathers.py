@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import body
+import collar as neck
 import manifold3d as m3d
 import numpy as np
 import seats
@@ -24,13 +25,13 @@ LEAF_PX, PITCH_PX = (24, 68), (23, 41)          # 0.9 x 2.6 mm, rows every 1.6 m
 UNEVEN = (2.0, 0.10, 6.0)                       # chased by hand: each feather's shift px, size and turn in degrees
 LIFT_MM = 0.36                                  # a feather's tip over the next one, read by eye on a 7x zoom
 RIM_MM = 0.2                                    # cell walls: at 0.18 a post of 0.08 was left where three cells meet
+BARB_SHARE, GRID_MM = 0.12, 0.045               # a gold feather's lines, and a grid that draws the edges without steps
 OPEN_SHARE = 0.12                               # the open part's middle lies this share of the length past the leaf's own
 # hue (turns) and least saturation, read on 7x zooms of the collar; gold itself sits at 0.10-0.17
 HUES = {'enamel_green': ((0.19, 0.48), 0.30), 'enamel_red': ((0.90, 0.035), 0.35), 'enamel_blue': ((0.52, 0.75), 0.12)}
 # colours the hue cannot tell (yellow is gold's own) or that lie between two of our leaves: found by eye on the zooms,
-# each given to the one leaf nearest to it
-BY_EYE = {(802, 1117): 'enamel_yellow', (900, 1121): 'enamel_yellow', (886, 1585): 'enamel_yellow', (873, 1124): 'enamel_red',
-          (778, 1145): 'enamel_blue'}
+# each given to the one leaf nearest to it; the front of the neck is read feather by feather in collar.py
+BY_EYE = {(886, 1585): 'enamel_yellow'}
 SHARES = {'enamel_green': 0.72, 'enamel_red': 0.14, 'enamel_blue': 0.07, 'enamel_yellow': 0.07}    # counted on the collar
 FRINGE_V = 1042                 # the feathers under the head are chased gold without enamel
 MOUNT_LEAF_PX, MOUNT_PITCH_PX = (24, 68), (23, 41)      # shoulders, thighs and back; at (21, 56) most leaves are too small for a cell
@@ -86,8 +87,9 @@ def leaves(photo: Path) -> tuple[list, list]:
 
     collar = laid([(u, v - COLLAR_ROWS_UP * (v < 1060)) for u, v in body.NECK_OUTLINE], collar_flow, (), LEAF_PX, PITCH_PX)
     mount = laid(body.GOLD_OUTLINE, mount_flow, (body.PEARL_OUTLINE, body.NECK_OUTLINE, BELOW_THIGHS))
-    front = [(None if q[:, 1].mean() < FRINGE_V else _photo_colour(hsv, _open_part(q)) or mixed(), q / SHOWN)
-             for q in [*collar, *mount]]
+    front = [(name, q / SHOWN) for name, q in neck.front(collar_flow)]          # read by hand, over plain chased gold
+    front += [(None, q / SHOWN) for q in collar]
+    front += [(_photo_colour(hsv, _open_part(q)) or mixed(), q / SHOWN) for q in mount]
     seen = np.array([_open_part(q * SHOWN) for _, q in front])
     for at, name in BY_EYE.items():
         nearest = int(np.linalg.norm(seen - at, axis=1).argmin())
@@ -108,7 +110,8 @@ def tail_spare():
 
 def cut(metal: trimesh.Trimesh, cam, laid: tuple[list, list], spare=()) -> tuple[trimesh.Trimesh, list]:
     front, back = laid
-    return feathering.chase(metal, cam, front, lift=LIFT_MM, rim_mm=RIM_MM, spare=[*spare, tail_spare()], back=back)
+    return feathering.chase(metal, cam, front, lift=LIFT_MM, rim_mm=RIM_MM, spare=[*spare, tail_spare()], back=back,
+                            tip_share=neck.TIP_SHARE, barb_share=BARB_SHARE, grid=GRID_MM)
 
 
 # a small cell beside each of these places would leave a film of 0.02 to 0.08 mm against its neighbour, the chain's room or

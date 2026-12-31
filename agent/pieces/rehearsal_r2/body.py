@@ -24,7 +24,7 @@ GOLD_OUTLINE = [(778, 1150), (870, 1140), (935, 1155), (975, 1205), (1010, 1240)
 PEARL_OUTLINE = [(704, 1200), (765, 1187), (829, 1188), (893, 1200), (956, 1237), (983, 1262), (1001, 1303),
                  (1002, 1362), (981, 1415), (949, 1462), (905, 1509), (861, 1548), (814, 1567), (770, 1564),
                  (728, 1538), (691, 1495), (659, 1431), (646, 1374), (643, 1309), (648, 1262), (670, 1225)]
-NECK_OUTLINE = [(781, 1024), (850, 1038), (930, 1050), (940, 1090), (956, 1140), (978, 1195), (950, 1208), (890, 1188),
+NECK_OUTLINE = [(780, 1026), (796, 1004), (850, 1010), (914, 1028), (932, 1052), (940, 1090), (956, 1140), (978, 1195), (950, 1208), (890, 1188),
                 (840, 1184), (780, 1190), (722, 1212), (706, 1190), (738, 1145), (764, 1095)]
 HEAD_CENTRE, HEAD_HALF_PX = (862, 976), (88, 74)        # head pearl: half width, half height
 HEAD_HALF_Z, HEAD_Z = 3.0, 0.6
@@ -32,7 +32,7 @@ HEAD_POWER = 2.12                                       # fuller at its shoulder
 # the pearl's own growths, read on a 4x zoom: a round boss with a step round it, and the small ball that makes the beak
 BOSS = ((863, 970, 2.95), (1.95, 1.95, 1.5))             # (u, v, z mm), half sizes mm
 BEAK = ((852, 998, 4.0), (1.18, 0.98, 1.05))
-CHIN = [(851, 1036, 3.3, 0.62), (852, 1062, 3.9, 0.36)]                             # the collar's lip under the beak
+CHIN = [(853, 1030, 3.1, 0.60), (855, 1045, 3.6, 0.42), (857, 1064, 3.8, 0.16)]     # the small V of the collar's lip under the beak
 EYES_PX = [(789, 976, 5.0), (937, 1010, -10.0)]         # and how far each leans, degrees
 EYE_TURN = 0.1                                          # let in turned to the viewer: its outer rim stands, its inner sinks
 EYE_HALF, EYE_WALL = (0.66, 1.05), 0.2                  # an almond, seen half from the side
