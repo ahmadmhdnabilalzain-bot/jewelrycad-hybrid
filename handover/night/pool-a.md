@@ -56,3 +56,23 @@ overlap ones have a new decided row above that answers the question; the others 
 
 engine: test_know, test_know_design, test_knowledge_pages, bench/test_brief_page, bench/test_dress_kinds.
 tools: test_knowledge_agrees, test_knowledge_all, test_knowledge_exam, test_knowledge_maps, test_pool_gaps.
+
+## Later the same night: the maps lead the way in (57d0cae0)
+
+All seven maps are in one format (pool B's three turned over from .tsv): 179 places, 101 closed, 74 weak, 4 open.
+Every decided row is named by a map or listed in `knowledge/coverage/unmapped.yaml` (78 rows: the kinds that have no
+map yet, and rows for every piece). The design agent has two tools, `map` and `rows`; the brief prints the map of
+the piece; a question the words miss gets the 5 nearest rows of the map, marked NOT SURE.
+
+**Blind measurement** (`pool-a_blind.tsv`): another agent wrote 40 questions before seeing anything, then answered
+them map first, `ask` second, one pass.
+
+| Set | Fit | Weak | Missing | Fits that rest on grade C |
+|---|---|---|---|---|
+| pavé, eternity (20) | 16 | 2 | 2 | 9 |
+| solitaire (20) | 11 | 6 | 3 | 3 |
+
+It is one reader of the same model family as the writer, not an independent jeweller. The 2-3 % is not reached: 5 of 40
+missing. What is missing is mostly **reading the photo** (scale, stone diameter, telling setting styles and claw
+count apart) and size tables (carat to mm above 2 mm). Three places contradict each other and need one answer:
+eternity gap against pavé gap, claw seat depth against seat size, height of the upper gallery rail.
