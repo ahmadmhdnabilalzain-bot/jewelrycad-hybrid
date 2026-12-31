@@ -2410,3 +2410,18 @@ questions:
   status: answered by tension_set_thickness
   asked: How thick is the shank of a tension set ring, and in which metal?
   improvised: ''
+- row: photo_scale_and_stone_shape
+  matters: does not fit
+  status: answered by photo_scale_and_stone_shape
+  asked: 'The photo has no ruler: what gives the scale, and how is the stone shape and size read?'
+  improvised: ''
+- row: file_checks_before_sending
+  matters: does not fit
+  status: answered by file_checks_before_sending
+  asked: What must the file pass before it goes to print or casting?
+  improvised: ''
+- row: signet_crest_facing
+  matters: looks
+  status: answered by signet_crest_facing
+  asked: Does the crest or initial on a signet face the wearer or away?
+  improvised: ''

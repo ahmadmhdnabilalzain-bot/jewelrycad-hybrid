@@ -106,3 +106,10 @@ Not done: measuring our own open data. Where the engine is on the unsafe side of
 - `export.shrink_factor` stops at 1.05; a vulcanised mould route is quoted at 5-7 %. No mould route is modelled at all.
 - Tension set drawn from 2.2 mm; every published example is 2.5-4.0.
 - Cast-in-place seats at girdle +0.03; public advice is split, the safe side where unknown is smaller.
+
+## The 9 misses and the contradictions
+
+Each of the 9 now has a row on the page of its kind (scale and stone shape from a photo, checks before the file leaves,
+bezel band size, east-west, finish allowance, crest facing, wide-band sizing). Pavé gap, metal under a stone, gallery
+rail, shank floors and the signet's solid-under-a-seal each say when the other row applies. Not measured again: a second
+count on the same questions would be a repair to the test; it needs 80 new ones.
