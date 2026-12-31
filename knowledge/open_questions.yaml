@@ -899,3 +899,68 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: openwork_max_opening
+  matters: does not fit
+  kind: openwork
+  to_close: a bench jeweller; snag returns
+  times: 0
+  improvised: ''
+  status: open
+- row: scroll_taper
+  matters: looks
+  kind: openwork
+  to_close: designer scroll files measured along their length
+  times: 0
+  improvised: ''
+  status: open
+- row: scroll_spiral
+  matters: looks
+  kind: openwork
+  to_close: a designer or chaser; scroll files measured
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_bevel
+  matters: looks
+  kind: openwork
+  to_close: a polisher or a pierced-work maker
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_milgrain
+  matters: looks
+  kind: openwork
+  to_close: a tool maker table of millgrain numbers in mm
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_backing
+  matters: does not fit
+  kind: openwork
+  to_close: a jeweller's practice for comfort liners
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_crush_strength
+  matters: breaks
+  kind: openwork
+  to_close: a sample squeezed; a bench jeweller
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_finish
+  matters: looks
+  kind: openwork
+  to_close: a finisher
+  times: 0
+  improvised: ''
+  status: open
+- row: scroll_grammar
+  question: By what rules do designers set the number, size and mirroring of scrolls in a given field (the grammar of
+    a scroll pattern)?
+  matters: looks
+  kind: openwork, scroll
+  to_close: a designer; ornament handbooks with measured plates
+  times: 0
+  improvised: ''
+  status: open
