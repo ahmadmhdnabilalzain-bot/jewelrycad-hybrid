@@ -230,8 +230,7 @@ field = scallop.carve(trace.Flat(z), stones, beads, circle, karat=18, under=-0.7
 metal = seats.apply_settings(metal - field.cut + field.add, [setting]) + field.bed
 ```
 
-`slope=`: a function that gives the border's inner side at points (n, 2), for a disc a profile turned round its middle. Then the
-field is one smooth surface with a ditch, without cuts beside the arms (rg173): the better choice inside a cup.
+`slope=` (a function: the border's inner side): one smooth surface with a ditch, no cuts; better inside a cup (rg173).
 
 ## Woven claws (`woven.claws`)
 

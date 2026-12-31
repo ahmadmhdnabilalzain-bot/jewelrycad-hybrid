@@ -333,6 +333,10 @@ parts:
     stones: true
     skills: [agent/skills/stones.md]
     tools: ['engine/cad/row_head.py', 'engine/cad/eternity.py#build']
+  - match: [pave.bead_set]            # a carved field in a cup, a disc or a ribbon; tested with stones of 0.9 to 1.6 mm, 18k and 21k
+    stage: 3
+    stones: true
+    tools: ['engine/bench/part_library/scallop.py#carve']
   - match: [pave.bead_set, shank.pave, head.dome_pave, head.bar]
     stage: 3
     stones: true
@@ -345,7 +349,7 @@ parts:
       - 'analysis/CONVENTIONS.md#3. Stone settings?Pavé beads'
       - 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.border'
     skills: [agent/skills/stones.md]
-    tools: ['engine/bench/pave.py#pave', 'engine/seats.py#pave_field', 'engine/bench/part_library/scallop.py#carve', 'engine/cad/rows.py', 'engine/cad/row_head.py', 'engine/bench/stones_on_photo.py', 'engine/bench/stones_compare.py', 'engine/bench/stones_ground.py', 'engine/bench/stones_seen.py', 'engine/bench/stones_ground.py', 'engine/bench/stones_seen.py', 'engine/bench/claws.py', 'engine/cad/fancy_pave.py#build']
+    tools: ['engine/bench/pave.py#pave', 'engine/seats.py#pave_field', 'engine/cad/rows.py', 'engine/cad/row_head.py', 'engine/bench/stones_on_photo.py', 'engine/bench/stones_compare.py', 'engine/bench/stones_ground.py', 'engine/bench/stones_seen.py', 'engine/bench/stones_ground.py', 'engine/bench/stones_seen.py', 'engine/bench/claws.py', 'engine/cad/fancy_pave.py#build']
   - match: [shank.channel]
     stage: 3
     stones: true
