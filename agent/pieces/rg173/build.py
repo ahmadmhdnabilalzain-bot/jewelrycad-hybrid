@@ -122,6 +122,8 @@ BENCH = ('Setting the seven stones of the disc. As cast, the six inner beads lea
          'Then look at the six inner beads under a loupe: each must lie on its three stones, with no crack at its foot.',
          'Polish the rim and the field by hand, no hard wheel over the rim: take at most 0.03 to 0.05 mm off. The lower left of the rim '
          'is the thinnest place (0.23 to 0.25 mm just under its crest): polish it lightly.',
+         'Beside the two bottom stones the rim itself is the wall of the seat: 0.24 and 0.26 mm at the girdle, 0.22 to 0.23 mm just above, '
+         'over a height of about 0.13 mm. Never widen those two seats outward, and leave that spot out when polishing.',
          'The wall of the small bezel round its light hole is 0.43 mm thick under the stone. It is meant: the bezel is as wide as in the '
          'photo, and the hole lets light in and lets the stone be cleaned.',
          'The band is 1.00 mm high and 0.72 mm wide beside the disc. The width is the photo\'s, and slimmer than usual for a ring worn '

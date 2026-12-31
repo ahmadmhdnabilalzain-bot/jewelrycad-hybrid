@@ -17,4 +17,4 @@
 
 `sheet.jpg` shows an OLDER build: do not judge from it. `polished.jpg` is this one.
 
-**Scoreboard:** castable yes (1.29 g standard, 1.23 g lightweight, printers 10/10, casters 10/10); camera score 0.953, outline 0.956 (0.961 with the stones), `stones_compare` passes, likeness finds nothing wrong. Judges 1 and 4 on 1ef27a11: same piece yes, luxury yes, both weights; the stronger band since then (shape 199e26265705953d, lighter aad7e50ef1440750) is theirs to look at once more.
+**Scoreboard:** castable yes (1.29 g standard, 1.23 g lightweight, printers 10/10, casters 10/10); camera score 0.953, outline 0.956 (0.961 with the stones), `stones_compare` passes, likeness finds nothing wrong. Judges 1 and 4 on 1ef27a11: same piece yes, luxury yes, both weights; both yes again, every remark closed, with the stronger band (shape 199e26265705953d, lighter aad7e50ef1440750). After that only judge 4's line on the bench sheet: the rim is the seats' wall beside the two bottom stones.
