@@ -141,7 +141,8 @@ BENCH = ('Cast only the two files named PART 1 OF 2 ring and PART 2 OF 2 flower,
          'set. Lay a fillet of weld 0.2 mm high and 0.2 mm wide all round both leg tops, so that no sharp corner is '
          'left under the petal; where the petal ends sooner, up to its edge. Fill the seam at the arm and polish it away.',
          'Set the centre stone last.',
-         'For the wearer: the petals are fine and can bend if caught on cloth; take the ring off for sport and sleep.',
+         'For the wearer: the petals are fine and can bend if they catch on cloth. A pull of about 3.8 N at the tip of a petal (light '
+         'version 3.4 N) starts to bend it: a sum, not a test. Take the ring off for sport and sleep.',
          'How much, for scale. All three by the same sum, 18k as cast at 90 MPa: a pull at a petal\'s tip starts to bend it at 3.8 N '
          '(light version 3.4 N); a push at the tip of a round claw 1.0 mm thick and 3 mm high at 2.9 N; a sideways pull on the stone of a '
          'solitaire, 5 mm over a shoulder of 1.7 x 1.7 mm, at 14.7 N. The yield value is unproven, so these compare and promise nothing.',

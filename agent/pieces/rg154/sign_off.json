@@ -27,7 +27,7 @@
   "First set and tighten the 13 stones of the row: without the flower a 0.5 mm pusher reaches all 28 beads with 0.29 mm or more to spare, in both weights. The two stones behind the legs (sixth and eighth from the left) go in leaning, with 0.1 mm to spare.",
   "Then join the flower, straight down, at three faces: the tops of the two legs under the upper petal (0.3 to 0.4 mm2 each) and the end of the arm against the core under the centre stone (about 0.7 mm2 in both weights). Laser weld, no flame: the row is set. Lay a fillet of weld 0.2 mm high and 0.2 mm wide all round both leg tops, so that no sharp corner is left under the petal; where the petal ends sooner, up to its edge. Fill the seam at the arm and polish it away.",
   "Set the centre stone last.",
-  "For the wearer: the petals are fine and can bend if caught on cloth; take the ring off for sport and sleep.",
+  "For the wearer: the petals are fine and can bend if they catch on cloth. A pull of about 3.8 N at the tip of a petal (light version 3.4 N) starts to bend it: a sum, not a test. Take the ring off for sport and sleep.",
   "How much, for scale. All three by the same sum, 18k as cast at 90 MPa: a pull at a petal's tip starts to bend it at 3.8 N (light version 3.4 N); a push at the tip of a round claw 1.0 mm thick and 3 mm high at 2.9 N; a sideways pull on the stone of a solitaire, 5 mm over a shoulder of 1.7 x 1.7 mm, at 14.7 N. The yield value is unproven, so these compare and promise nothing.",
   "Recommended, not a promise: age harden the flower before it is joined.",
   "nicks not judged by measuring on: left (57%), right (48%), front (100%), back (100%), bottom (46%), top (93%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting",
@@ -1466,7 +1466,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "744c8da66762",
+ "rules": "24810b9906b3",
  "weight": {
   "cast_g": 1.637,
   "stones_g": 0.018,
@@ -1511,7 +1511,7 @@
    "First set and tighten the 13 stones of the row: without the flower a 0.5 mm pusher reaches all 28 beads with 0.29 mm or more to spare, in both weights. The two stones behind the legs (sixth and eighth from the left) go in leaning, with 0.1 mm to spare.",
    "Then join the flower, straight down, at three faces: the tops of the two legs under the upper petal (0.3 to 0.4 mm2 each) and the end of the arm against the core under the centre stone (about 0.7 mm2 in both weights). Laser weld, no flame: the row is set. Lay a fillet of weld 0.2 mm high and 0.2 mm wide all round both leg tops, so that no sharp corner is left under the petal; where the petal ends sooner, up to its edge. Fill the seam at the arm and polish it away.",
    "Set the centre stone last.",
-   "For the wearer: the petals are fine and can bend if caught on cloth; take the ring off for sport and sleep.",
+   "For the wearer: the petals are fine and can bend if they catch on cloth. A pull of about 3.8 N at the tip of a petal (light version 3.4 N) starts to bend it: a sum, not a test. Take the ring off for sport and sleep.",
    "How much, for scale. All three by the same sum, 18k as cast at 90 MPa: a pull at a petal's tip starts to bend it at 3.8 N (light version 3.4 N); a push at the tip of a round claw 1.0 mm thick and 3 mm high at 2.9 N; a sideways pull on the stone of a solitaire, 5 mm over a shoulder of 1.7 x 1.7 mm, at 14.7 N. The yield value is unproven, so these compare and promise nothing.",
    "Recommended, not a promise: age harden the flower before it is joined.",
    "nicks not judged by measuring on: left (58%), right (47%), front (100%), back (100%), bottom (47%), top (92%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting",
@@ -2940,7 +2940,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "744c8da66762",
+  "rules": "24810b9906b3",
   "weight": {
    "cast_g": 1.543,
    "stones_g": 0.018,
@@ -3013,8 +3013,8 @@
  "stamp": {
   "round": 10,
   "first_signed": "2026-12-30T17:53:33+00:00",
-  "signed": "2026-12-31T10:26:42+00:00",
-  "minutes": 993.1,
-  "sign_minutes": 7.1
+  "signed": "2026-12-31T13:05:53+00:00",
+  "minutes": 1152.3,
+  "sign_minutes": 7.7
  }
 }
