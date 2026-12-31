@@ -72,7 +72,6 @@ def test_pulled_straight_the_line_is_as_long_as_ordered():
 
 def test_the_clasp_holds_shut_opens_when_pressed_and_the_safety_swings_free():
     from cad.bracelets import seat
-    from joints.base import rotation_about
     m = module()
     box, short, strap, pin = m.clasp_halves()
     gems = [seat.gem_solid(m.stone_at(s, 0.0), -0.01) for s in m.GEMS[:2]]
@@ -85,11 +84,48 @@ def test_the_clasp_holds_shut_opens_when_pressed_and_the_safety_swings_free():
     assert m.spring_strain() <= 0.0025, f'{100 * m.spring_strain():.3f} % strain'
     shut = strap ^ short.rotate([0, np.degrees(2.5 / m.JOINT), 0])
     assert shut.volume() > 0.05, 'the peg does not stop a tongue whose spring has let go'
-    turn = lambda deg: strap.transform(rotation_about((0, m.AXIS[0], m.AXIS[1]), (1, 0, 0), deg))
-    swing = {d: round((turn(d) ^ (box + short)).volume(), 4) for d in range(0, 121, 10)}
-    back = {-d: round((turn(-d) ^ (box + short)).volume(), 4) for d in range(0, 121, 10)}
-    print('  swing', swing, back)
-    assert min(max(swing.values()), max(back.values())) < 0.02
+    swing = {d: (hinged(m, strap, d) ^ (box + short)).volume() for d in range(15, 121, 5)}
+    assert max(swing.values()) < 1e-3, f'the safety strikes as it opens: {swing}'
+
+
+def hinged(m, strap, deg: float):
+    from joints.base import rotation_about
+    return strap.transform(rotation_about((0, m.AXIS[0], m.AXIS[1]), (1, 0, 0), deg))
+
+
+def test_the_safety_snaps_shut_and_its_strap_stays_elastic():
+    """Shut, nothing touches. On the way open the nib meets the rim of its groove and passes when the hook gives way by
+    SNAP, no more; a strap without its nib would swing freely."""
+    m = module()
+    box, short, strap, _ = m.clasp_halves()
+    assert (strap ^ box).volume() < 1e-4 and strap.min_gap(box, 1.0) > 0.15
+    way = np.arange(0.0, 15.1, 0.5)
+    rigid = max((hinged(m, strap, d) ^ box).volume() for d in way)
+    assert rigid > 1e-3, 'nothing holds the safety shut'
+    gives = lambda dy: max((hinged(m, strap, d).translate([0, -dy, 0]) ^ box).volume() for d in way if d > 0.4)
+    low, high = 0.0, 0.3
+    while high - low > 0.004:
+        mid = (low + high) / 2
+        low, high = (low, mid) if gives(mid) < 1e-4 else (mid, high)
+    print(f'  the hook gives {high:.3f} mm at {100 * m.safety_strain() * high / m.SNAP:.3f} % strain; thumb travel of the spring {100 * m.spring_strain():.3f} %')
+    assert 0.04 < high and m.safety_strain() * high / m.SNAP <= 0.0025
+
+
+def test_the_line_bends_to_the_wrist_and_rolls_up_further():
+    """Two links as worn, then turned about their joint: flat, worn, and 18 degrees a link tighter (13 links in a round)."""
+    from joints.base import rotation_about
+    m = module()
+    one = m.one_link()
+    nxt = one.rotate([0, np.degrees(m.STEP), 0])
+    a = m.STEP - m.joint_angle(m.half_link(m.JOINT))
+    joint = (m.JOINT * np.sin(a), 0, m.JOINT * np.cos(a))
+    pull = np.array([np.cos(m.STEP), 0, -np.sin(m.STEP)])
+    bent = lambda deg, slack: (one ^ nxt.transform(rotation_about(joint, (0, 1, 0), deg)).translate(slack * pull)).volume()
+    claws = lambda k: k.trim_by_plane((0, 0, 1), m.FRONT - 1.0)
+    print(f'  between the claws of two links {claws(one).min_gap(claws(nxt), 1.0):.3f} mm worn, between the links {one.min_gap(nxt, 1.0):.3f} mm')
+    assert one.min_gap(nxt, 1.0) > 0.2
+    assert max(bent(d, 0.0) for d in range(0, 19, 2)) < 1e-4
+    assert bent(-np.degrees(m.STEP), m.RUN - 0.005) < 1e-3, 'the line cannot lie flat'
 
 
 if __name__ == '__main__':

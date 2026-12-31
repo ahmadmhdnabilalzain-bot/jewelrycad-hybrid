@@ -320,7 +320,7 @@ def drop_findings():
     z, y = LOOP_HALF * np.cos(a), LOOP_HALF * np.sin(a)
     points = np.c_[np.full(48, eye[0]), (top + low) / 2 + y + np.where(y >= 0, straight, -straight), EYE_Z + z]
     loop = tapered_wire(points, 2 * PIN_WIRE, floor=2 * PIN_WIRE, closed=True)
-    shaft = tapered_wire([[eye[0], low, EYE_Z], [mm(PEARL_U, 0)[0], mm(PEARL_U, 1985)[1], EYE_Z]], 2 * PIN_WIRE, floor=2 * PIN_WIRE)
+    shaft = tapered_wire([[eye[0], low, EYE_Z], [eye[0], mm(PEARL_U, 1985)[1], EYE_Z]], 2 * PIN_WIRE, floor=2 * PIN_WIRE)
     return [('pearl_pin', trimesh.boolean.union([loop, shaft], engine='manifold'))], shaft
 
 

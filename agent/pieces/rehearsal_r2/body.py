@@ -261,11 +261,9 @@ def hollow(metal: trimesh.Trimesh) -> trimesh.Trimesh:
     return _as_mesh(max((solid + peg('body')).decompose(), key=lambda m: m.volume()))
 
 
-def eye_parts() -> Parts:
-    """Each eye: a small cast almond with a pin, let into the head pearl to its rim; red enamel, a black pupil."""
-    import manifold3d as m3d
-
-    out = Parts()
+def eye_places() -> list:
+    """The frame of each eye, 3 x 4: across, up, outward, and its place on the head pearl."""
+    out = []
     head = mm(*HEAD_CENTRE, HEAD_Z)
     half = np.array([length(HEAD_HALF_PX[0]), length(HEAD_HALF_PX[1]), HEAD_HALF_Z])
     for u, v, lean in EYES_PX:
@@ -278,8 +276,16 @@ def eye_parts() -> Parts:
         a = np.radians(lean)
         up = np.array([-np.sin(a), np.cos(a), 0.0])
         up = _unit(up - (up @ normal) * normal)
-        place = np.column_stack([np.cross(up, normal), up, normal, at]).tolist()
+        out.append(np.column_stack([np.cross(up, normal), up, normal, at]).tolist())
+    return out
 
+
+def eye_parts() -> Parts:
+    """Each eye: a small cast almond with a pin, let into the head pearl to its rim; red enamel, a black pupil."""
+    import manifold3d as m3d
+
+    out = Parts()
+    for (u, v, _), place in zip(EYES_PX, eye_places()):
         def oval(half, z0: float, z1: float, bulge: float = 1.35):
             """An upright almond: two arcs that meet above and below, their points rounded."""
             t = np.linspace(0, 2 * np.pi, ROUND, endpoint=False)

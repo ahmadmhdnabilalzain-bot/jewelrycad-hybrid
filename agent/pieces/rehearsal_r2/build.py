@@ -27,8 +27,12 @@ import body
 import feathers
 import frame
 import hanging
+import holding
 import perch
 
+# 73 mm are ordered over all; the gate measures the castings alone, and they end above the lower pearl (test_bought_parts
+# measures the 73 mm over every part)
+GOLD_MM = round(frame.HEIGHT_MM * (frame.GOLD_LOW_V - frame.TOP_V) / (frame.BOTTOM_V - frame.TOP_V), 1)
 CHAIN_MM = 1.0                  # the neck chain the top loop must take (not part of the order; trade's thin chain)
 
 
@@ -55,16 +59,31 @@ def build(photo: Path, light: bool = False) -> Piece:
         bird = seats.manifold_to_trimesh(solids.only_body(seats.trimesh_to_manifold(body.hollow(bird)) - perch.light_bore(), 'light bird'))
     cartouche = _cast(top.metal, top.cuts, 'cartouche')
 
-    fills = [*enamel, *low.fills, *top.fills, *eyes.fills, *body.pearls(bird, eyes.cuts)]
-    castings = [bird, cartouche, *eyes.metal]
+    # the parts by name, each peg and drilling with its cement groove
+    drop, bought = hanging.small_pearl(), dict(top.findings)
+    named = {'bird': bird, 'cartouche': cartouche, 'eye_left': eyes.metal[0], 'eye_right': eyes.metal[1],
+             'eight_1': bought['figure_eight_1'], 'eight_2': bought['figure_eight_2'],
+             'pin_top': bought['pearl_pin'], 'pin_perch': dict(low.findings)['pearl_pin'],
+             **{f'pearl_{n}': m for n, (_, m) in zip(body.WAYS, body.pearls(bird, eyes.cuts))},
+             'pearl_top': drop.pearl, 'pearl_perch': dict(low.fills)['pearl']}
+    keyed = holding.keys(body.eye_places(), drop)
+    parts = holding.grooved({n: seats.trimesh_to_manifold(m) for n, m in named.items()}, keyed)
+    cast = ['bird', 'cartouche', 'eye_left', 'eye_right']
+    castings = [seats.manifold_to_trimesh(parts[n]) for n in cast]
+    fills = [f for f in (*enamel, *low.fills, *top.fills, *eyes.fills) if f[0] != 'pearl']
+    fills += [('pearl', seats.manifold_to_trimesh(s)) for n, s in parts.items() if n.startswith('pearl_')]
+    findings = [(n, m) for n, m in top.findings if n.startswith(('jump_ring', 'chain'))]
+    findings += [(n, seats.manifold_to_trimesh(parts[n])) for n in ('eight_1', 'eight_2', 'pin_top', 'pin_perch')]
+    held = holding.assembly(parts, cast, hanging.chains(), keyed, frame.HEIGHT_MM)
     order = checklist.Order('pendant', '18k', 'yellow', bodies=len(castings), design='rehearsal_r2',
+                            length_mm=GOLD_MM,
                             wall_mm=body.LIGHT_WALL if light else None,
                             hollow='neck and thighs behind the big pearl, and the perch a tube' if light else None,
                             bail=checklist.Bail(tuple(float(q) for q in frame.mm(*hanging.LOOP_C)), 'Z', CHAIN_MM))
     return Piece(metal=trimesh.util.concatenate(castings), stones=[], order=order, camera=cam, photo_stones=[],
-                 findings=(*top.findings, *low.findings), fills=tuple(fills),
-                 remarks=('Pearls (4) and enamel go in after casting: pearls are glued on their pegs, eyes glued into '
-                          'the head pearl.', 'No cut stone shows in the photo: none is set.'))
+                 findings=tuple(findings), fills=tuple(fills), assembly=held,
+                 remarks=('Pearls (4) and enamel go in after casting: pearls are cemented on their pegs, eyes into '
+                          'the head pearl. Cut the groove 0.1 deep in each drilling too: the cement locks in both.', 'No cut stone shows in the photo: none is set.'))
 
 
 def main(photo: str, out: str) -> None:

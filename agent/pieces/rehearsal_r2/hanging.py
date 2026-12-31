@@ -59,8 +59,8 @@ HOOK = (0.81, 0.82)                                       # tip of the first and
 BAND_LINK = (1.74, 2.25)                                  # a link over all, across and along the run
 CHAIN_LEFT = [(728, 500), (720, 550), (715, 625), (702, 680), (690, 750), (682, 825), (677, 900), (670, 975),
               (660, 1050), (652, 1125)]
-CHAIN_RIGHT = [(895, 507), (907, 575), (917, 650), (927, 725), (937, 800), (950, 875), (965, 950), (975, 1025),
-               (990, 1100), (1005, 1175)]
+CHAIN_RIGHT = [(895, 507), (907, 575), (917, 650), (927, 725), (937, 800), (950, 875), (970, 950), (982, 1025),
+               (995, 1100), (1005, 1175)]
 LINK_U = 812
 LINK_WIRE = 0.5
 LINKS_V = [(414, 466, 522), (508, 556, 618)]              # top wire, waist, bottom wire of each link
@@ -291,11 +291,20 @@ def belcher(start: np.ndarray, middle, end: np.ndarray, turn: float, grow: float
     return out
 
 
-def chain_side(name: str, eye: str, ring_px, middle, turn: float) -> list:
+def chain_links(eye: str, ring_px, middle, turn: float) -> list[m3d.Manifold]:
+    """The upper ring and every link below it."""
     start, top = upper_ring(eye, turn)
     end = mm(*ring_px) + [0, (CAST_RING_OD - CAST_RING_WIRE) / 2, 0]                 # the cast ring's highest wire
-    links = trimesh.util.concatenate([mesh_of(q) for q in belcher(start, middle, end, turn)])
-    return [(f"jump_ring_{name}", mesh_of(top)), (f"chain_{name}", links)]
+    return [top, *belcher(start, middle, end, turn)]
+
+
+def chains() -> dict:
+    return {"left": chain_links("left", RING_LEFT, CHAIN_LEFT, JR_TURN), "right": chain_links("right", RING_RIGHT, CHAIN_RIGHT, -JR_TURN)}
+
+
+def chain_side(name: str, eye: str, ring_px, middle, turn: float) -> list:
+    top, *links = chain_links(eye, ring_px, middle, turn)
+    return [(f"jump_ring_{name}", mesh_of(top)), (f"chain_{name}", trimesh.util.concatenate([mesh_of(q) for q in links]))]
 
 
 def link_rooms() -> list[m3d.Manifold]:

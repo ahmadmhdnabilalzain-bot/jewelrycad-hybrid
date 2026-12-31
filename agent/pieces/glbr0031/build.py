@@ -31,7 +31,7 @@ from bench.piece import Piece, own_photo
 from cad import heads
 from cad.bracelets import model
 from final_check import ReadStones
-from joints.base import HEAD_T, rivet, union
+from joints.base import HEAD_T, union
 
 LENGTH = 180.0                   # ordered
 PULLED = 180.8                   # what the solids measure pulled until they touch (test_parts.py)
@@ -100,36 +100,43 @@ EYE_HALF, SIDE_GAP = 0.49, 0.33  # link strap, 0.98 wide; beside it in the slot
 BAR_IN = 0.35                    # the bar's middle from the end face
 LIGHT_WALL = 0.62                # the light version's hidden walls
 
-BOX_S, BOX_Y, SEAM = 9.08, 3.57 * K, (3.27, 3.59)          # clasp: outer ends, half width, the seam between its halves
+BOX_S, BOX_Y, SEAM = 9.08, 3.57 * K, (3.18, 3.40)          # clasp: outer ends, half width, the seam between its halves
 BOX_WIN, BOX_WIN_Y = (-8.33, 2.55), 2.78 * K               # long window
-SHORT_WIN = (4.25, 8.32)
-GEMS = (-6.2, 0.1, 6.28)         # its stones, evenly between the links' stones
+SHORT_WIN = (4.08, 8.32)
+GEMS = (-6.09, 0.0, 6.09)        # its stones: four equal steps from the last link's stone to the first one's
 BORDER = 0.43                    # thickness of the long half's back border where the tongue runs over it
 SPRING = BACK + BORDER + 0.31    # the tongue's back face
 BLADE, THICK = 0.48, 1.5         # its thickness: it passes under the stones' points when drawn out; its root and neck
 TAB, TAB_LOW = (0.36, 1.84), 1.62        # the catch tab, and how far down it reaches
 SHOULDER, LOW_ARM = 1.96, 1.30           # top of the tongue behind the tab, and under it
 # the pull does not go through the spring: its free end is keyed behind the short half's end wall and slides there
-KEY_BAR = (2.56, 4.9, 0.5, 1.25, SPRING + 0.95, SPRING + THICK)            # s, s, y, y, r, r
-KEY_HEAD = (4.30 + 0.32, 5.0, -0.75, 1.9, SPRING + 0.85, SPRING + THICK + 0.05)
+WALL_IN = 4.12                           # inner face of the short half's end wall
+KEY_BAR = (2.37, WALL_IN + 0.6, 0.5, 1.25, SPRING + 1.03, SPRING + 1.48)            # s, s, y, y, r, r
+KEY_HEAD = (WALL_IN + 0.32, WALL_IN + 0.7, -0.75, 1.9, *KEY_BAR[4:])
 # only two pads stand KEY from the wall: a slit of 0.18 mm over the whole head would fill in the casting and lock the spring
-KEY_PADS = [(4.30 + KEY, 4.85, y, y + 0.5, *KEY_HEAD[4:]) for y in (KEY_HEAD[2], KEY_HEAD[3] - 0.5)]      # flush: no V beside them
-PRESS = 0.39                             # travel of the button that frees it
-GUIDE = -2.2                             # the lower arm's guide: less play than the tab's hold
-STRAP_S = (-4.80, -1.86)                 # safety strap
-KNUCKLES = ((-6.42, -5.14), (-1.52, -0.24))
-PIN_D, PIN_HOLE, KNUCKLE_R = 0.6, 0.81, 0.95    # a 0.6 mm rivet and its bore: the head of a 0.8 mm one, sunk in the
-HEAD_ROOM = 0.72                                # knuckle, would leave a wall of 0.1 mm round it
+KEY_PADS = [(WALL_IN + KEY, WALL_IN + 0.55, y, y + 0.5, *KEY_HEAD[4:]) for y in (KEY_HEAD[2], KEY_HEAD[3] - 0.5)]      # flush: no V beside them
+PRESS = 0.37                             # travel of the button that frees it
+GUIDE = -2.32                            # the lower arm's guide: less play than the tab's hold
+POCKET = 1.03                            # depth of the short half's pocket at its walls; its floor is softly crowned, 0.15
+SUNK = 0.40                              # the button's recess in the box: it sits low and still has its travel
+STRAP_S = (-4.91, -1.75)                 # safety strap
+NEAR = 0.23                              # between parts that are cast apart: hinge, strap over the box
+KNUCKLES = ((-6.26, STRAP_S[0] - NEAR), (STRAP_S[1] + NEAR, -0.40))
+PIN_D, PIN_HOLE, KNUCKLE_R = 0.8, 0.84, 0.95    # a 0.8 mm pin, close in its bore: play there would let the catch go
+HEAD_ROOM = 0.62                                # its flush head
 AXIS = (4.55 * K, BACK + 0.1)            # (y, r) of the safety's hinge
+PLATE = 0.58                             # thickness of the safety strap: it is the spring of its own catch
+NIB_UP, NIB_R, NIB_HALF = 1.95, 0.30, 0.75       # the nib on its hook: height over the hinge's level, radius, half length
+SNAP = 0.06                              # what the hook gives way at the rim of the groove, 0.08 with the way there (test_parts)
 
 
 # --- shapes ------------------------------------------------------------------------------------------------------
 
-def block(s, y, r) -> m3d.Manifold:
-    """A sharp block already EDGE smaller all round; `soften` brings it back to size."""
-    lo, hi = np.array([s[0], y[0], r[0]]) + EDGE, np.array([s[1], y[1], r[1]]) - EDGE
+def block(s, y, r, edge: float = EDGE) -> m3d.Manifold:
+    """A sharp block already `edge` smaller all round; `soften` brings it back to size."""
+    lo, hi = np.array([s[0], y[0], r[0]]) + edge, np.array([s[1], y[1], r[1]]) - edge
     if np.any(hi <= lo):
-        raise ValueError(f'glbr0031 block: no room for {EDGE} mm edges in s {s}, y {y}, r {r}')
+        raise ValueError(f'glbr0031 block: no room for {edge} mm edges in s {s}, y {y}, r {r}')
     return m3d.Manifold.cube(hi - lo).translate(lo)
 
 
@@ -379,17 +386,17 @@ def clasp_box(light: bool = False) -> m3d.Manifold:
     a, b = GEMS[:2]
     wall = 0.14 if light else 0.0
     ends = ((s0, a + 2.75), (b - 2.75, s1))
-    lap = KNUCKLE_R + 0.36
+    lap = KNUCKLE_R + NEAR + 0.02
     square = [*[c for e in ends for c in notches(e, PAD_IN)], gap((a + 2.75, b - 2.75), (-9, 9), (RAIL_TOP, 40)),
-              gap((BOX_WIN[1] - 0.32, 6), (GUIDE, 9), (BACK + BORDER, SPRING + THICK + 0.3))]
+              gap((BOX_WIN[1] - 0.40, 6), (GUIDE, 9), (BACK + BORDER, SPRING + THICK + 0.3))]
     cuts = [window(BOX_WIN, (-BOX_WIN_Y, BOX_WIN_Y), (BACK - 2, 28.8 * K), 'r', 0.25, ((BACK, -1),)), *stone_rooms((a, b)),
-            slot(BOX_S), along(STRAP_S[0] - RUN, STRAP_S[1] + RUN, lap)]
+            slot(BOX_S), along(STRAP_S[0] - NEAR, STRAP_S[1] + NEAR, lap), button_recess(), nib(NEAR)]
     if light:
-        cuts.append(window(BOX_WIN, (-BOX_WIN_Y - wall, BOX_WIN_Y + wall), (SPRING + 0.1, 28.8 * K), 'r', 0.2))    # over the tab's foot
+        cuts.append(window((BOX_WIN[0], BUTTON_S - 2.45 - 0.5), (-BOX_WIN_Y, BOX_WIN_Y + wall), (SPRING + 0.1, 28.8 * K), 'r', 0.2))    # over the tab's foot
     body = soften(block((s0, s1), (-BOX_Y, BOX_Y), (BACK, FRONT)) - union(square)) - union(cuts)
     tab = union([m3d.Manifold.batch_hull([m3d.Manifold.cylinder(h, r - e, r - e, 72).translate([s, y, SPRING - 0.05 + e])
                                           for s, y, r in ((TAB[0] + 0.16, TAB_LOW + 0.16, 0.16), (TAB[1] - 0.6, TAB_LOW + 0.6, 0.6),
-                                                          (TAB[0] + 0.36, 3.1, 0.16), (TAB[1] - 0.16, 3.1, 0.16))])
+                                                          (TAB[0] + 0.36, 2.9, 0.16), (TAB[1] - 0.16, 2.9, 0.16))])
                  for e in (0.06,) for h in (1.05 - 2 * e,)]).minkowski_sum(puck(0.06))
     return flow(union([body, tab, *knuckles()]), 0.0) + bar(-joint_angle(BOX_S))
 
@@ -405,19 +412,23 @@ def ribbon(path) -> m3d.CrossSection:
                                           m3d.OpType.Add)
 
 
-SPRING_END, ARM, BEND_W, RISE = -7.0, 0.88, 0.49, 0.10       # the bend clears the link's strap; its arms, thinner round the bend
+SPRING_END, ARM = -7.2, 1.0              # the bend clears the strap of the last link when the line is rolled up; its arms
+RISE = 0.17                              # near the bend the arm gives less, so it lies lower there to pass under the tab
+BEND_W, HIDDEN = 0.68, 0.62              # narrower round the bend, and under the safety, where nobody sees it
 
 
 def spring_line(pressed: float = 0.0) -> list:
     """(s, y, width) along the middle of the spring, from its root round the bend to under the button. pressed: the
     button's travel, shared out as the spring bends (`bent`)."""
     low, high = -1.52, SHOULDER - 0.09 - ARM / 2             # the shoulder alone stands 0.09 higher
-    bow = high - RISE                                      # near the bend the arm gives less, so it lies lower there
-    r = (bow - low) / 2
-    c = (SPRING_END + BEND_W / 2 + r, (bow + low) / 2)
-    turn = [(c[0] - r * math.cos(t), c[1] + r * math.sin(t), BEND_W) for t in np.linspace(-np.pi / 2, np.pi / 2, 49)]
-    lower = [(s, low, w) for s, w in zip(np.linspace(4.8, c[0], 30), np.linspace(ARM, BEND_W, 30))][:-1]
-    upper = [(s, y, w) for s, y, w in zip(np.linspace(c[0], -1.4, 14), np.linspace(bow, high, 14), np.linspace(BEND_W, ARM, 14))][1:]
+    bow = high - RISE
+    h, a = (bow - low) / 2, 1.3
+    c = (SPRING_END + BEND_W / 2 + a, (bow + low) / 2)
+    turn = [(c[0] - a * math.cos(q) ** 0.72, c[1] + h * math.copysign(abs(math.sin(q)) ** 0.72, q), BEND_W)
+            for q in np.linspace(-np.pi / 2 + 1e-9, np.pi / 2 - 1e-9, 61)]
+    wide = lambda s: float(np.interp(s, [c[0], -4.7, -2.6, -1.4], [BEND_W, HIDDEN, HIDDEN, ARM]))
+    lower = [(s, low, wide(s)) for s in np.linspace(4.8, c[0], 40)][:-1]
+    upper = [(s, y, wide(s)) for s, y in zip(np.linspace(c[0], -1.4, 20), np.linspace(bow, high, 20))][1:]
     drop = high - (LOW_ARM - ARM / 2)
     ease = [(s, high - drop * (3 * t * t - 2 * t ** 3), ARM) for t, s in zip(np.linspace(0, 1, 16), np.linspace(-1.4, 0.5, 16))][1:]
     line = [*lower, *turn, *upper, *ease, (2.9, LOW_ARM - ARM / 2, ARM)]
@@ -470,37 +481,56 @@ def tongue(pressed: float = 0.0) -> m3d.Manifold:
         -0.1 - e, m3d.JoinType.Round, 2.0, 72).simplify(5e-4)
     whole = flat.extrude(BLADE - 2 * e).translate([0, 0, SPRING + e])
     neck = m3d.Manifold.cube([0.72 - 2 * e, BOX_Y + 0.9 - LOW_ARM + 0.7, THICK - 2 * e]).translate(
-        [2.56 + e, LOW_ARM - 0.7 - down, SPRING + e])
+        [KEY_BAR[0] + e, LOW_ARM - 0.7 - down, SPRING + e])
     key = [m3d.Manifold.cube([b[1] - b[0] - 2 * e, b[3] - b[2] - 2 * e, b[5] - b[4] - 2 * e]).translate(
         [b[0] + e, b[2] + e - down, b[4] + e]) for b in (KEY_BAR, KEY_HEAD, *KEY_PADS)]
     blade = whole.minkowski_sum(puck(e)) + union([neck, *key]).minkowski_sum(ball(e))
     return union([blade, button().translate([0, -down, 0])])
 
 
+BUTTON_S = (SEAM[0] + SEAM[1]) / 2
+
+
 def button() -> m3d.Manifold:
-    """The fluted thumb piece over the seam: five upright lobes on a bowed bar."""
-    z, y, m = SPRING + THICK / 2, BOX_Y + 1.3 * PRESS + 0.06, 3.41
+    """The thumb piece over the seam: a ribbed shell, its lobes fanned out from a bowed foot."""
+    z, y = SPRING + THICK / 2, BOX_Y - SUNK + 1.3 * PRESS + 0.11
     knob = m3d.Manifold.sphere(1.0, 72)
-    lobes = [knob.scale([0.53, h / 2, 1.0 - 0.08 * abs(n)]).translate([n * 0.9, up + h / 2, 0])
-             for n, h, up in ((-2, 1.15, 0.14), (-1, 1.62, 0.02), (0, 1.5, 0.04), (1, 1.62, 0.02), (2, 1.15, 0.14))]
-    core = knob.scale([2.35, 0.68, 0.93]).translate([0, 0.72, 0])
-    return union([core, *lobes]).translate([m, y, z])
+    fan = ((0.0, 0.32, 1.26, 1.0, 0), (0.50, 0.42, 1.70, 0.88, 7), (1.02, 0.34, 1.30, 0.94, 18), (1.50, 0.50, 1.36, 0.80, 34))
+    rows = [(i * s, w, h, deep, -i * lean, 0.10 + 0.12 * s * s) for s, w, h, deep, lean in fan for i in ((1, -1) if s else (1,))]
+
+    def lobe(row, k: float) -> m3d.Manifold:
+        s, w, h, deep, lean, up = row
+        return knob.scale([w * k, h / 2 * k, deep * k]).translate([0, h / 2, 0]).rotate([0, 0, lean]).translate([s, up, 0])
+    rows.sort()
+    shell = [m3d.Manifold.batch_hull([lobe(p, 0.86), lobe(q, 0.86)]) for p, q in zip(rows, rows[1:])]     # the ribs stand on one shell
+    foot = knob.scale([2.1, 0.40, 0.93]).translate([0, 0.42, 0])
+    return union([foot, *shell, *[lobe(p, 1.0) for p in rows]]).translate([BUTTON_S, y, z])
+
+
+def button_recess() -> m3d.Manifold:
+    return window((BUTTON_S - 2.45, BUTTON_S + 2.45), (BOX_Y - SUNK, BOX_Y + 3), (SPRING + THICK / 2 - 1.16, SPRING + THICK / 2 + 1.16),
+                  'y', 0.9, ((BOX_Y, 1),))
 
 
 def clasp_short(light: bool = False) -> m3d.Manifold:
-    """The short half: one stone over a closed panel, set as deep as the stone's point allows; the tongue's root."""
+    """The short half: one stone over a closed pocket, as deep as the stone's point allows; the tongue's root."""
     s0, s1 = SEAM[1], BOX_S
     c = GEMS[2]
-    top = CULET - 0.38                                     # room for the investment under the stone's point
-    panel = (top - 0.45, top)
-    cuts = [window(SHORT_WIN, (-BOX_WIN_Y, BOX_WIN_Y), (BACK - 2, panel[0]), 'r', 0.15, ((BACK, -1),)),
-            window((SHORT_WIN[0] + 0.05, SHORT_WIN[1]), (-BOX_WIN_Y, BOX_WIN_Y), (panel[1], 28.8 * K), 'r', 0.2),
+    floor = BACK + POCKET
+    top = floor + 0.42
+    crown = m3d.Manifold.sphere(16.0, 360).scale([1, 1.0, 1]).translate([c, 0, floor + 15.85])      # 0.15 lower in the middle
+    dish = window(SHORT_WIN, (-BOX_WIN_Y, BOX_WIN_Y), (BACK - 2, floor), 'r', 0.25, ((BACK, -1),)) - crown
+    point = m3d.Manifold.hull_points([(c + i * x, j * x, z) for x, z in ((0.05, CULET - 0.15), (1.2, CULET - 0.15 + 1.15 * 0.862))
+                                      for i in (-1, 1) for j in (-1, 1)])                       # room for investment under the point
+    cuts = [dish, point,
+            window((SHORT_WIN[0] + 0.05, SHORT_WIN[1]), (-BOX_WIN_Y, BOX_WIN_Y), (top, 28.8 * K), 'r', 0.2),
             *stone_rooms((c,)),
+            button_recess(),
             window((s0 - 1, SHORT_WIN[0] + 0.2), (KEY_BAR[2] - PRESS - 0.35, KEY_BAR[3] + 0.3),
                    (KEY_BAR[4] - 0.3, KEY_BAR[5] + 0.3), 's', 0.1, ((s0, -1),)),
-            window((c - 1.25, c + 1.25), (-9, 0), (panel[1] + 0.25, 28.6 * K), 'y', 0.25, ((-BOX_Y, -1),))]      # investment's way, hidden below
+            window((c - 1.25, c + 1.25), (-9, 0), (top + 0.25, 28.6 * K), 'y', 0.25, ((-BOX_Y, -1),))]      # investment's way, hidden below
     body = soften(block((s0, s1), (-BOX_Y, BOX_Y), (BACK, FRONT)) - union(notches((s0, s1), PAD_IN))) - union(cuts)
-    root = softbox((s0 + 0.2, 5.3), (-1.52 - ARM / 2, -1.52 + ARM / 2), (BACK + 0.3, SPRING + BLADE))
+    root = softbox((s0 + 0.2, 5.15), (-1.52 - ARM / 2, -1.52 + ARM / 2), (BACK + 0.25, SPRING + BLADE))     # its end stands free in the pocket
     ahead = CLASP / R0 / 2 + (PITCH / 2 / R0 - joint_angle(half_link(JOINT)))      # the bar in the first link
     face = (ahead - BOX_S / R0) * JOINT
     return flow(union([body, root, eye(ahead, face, (BOX_S - SHORT_WIN[1]) * JOINT / R0 - 0.05)]), 0.0)
@@ -512,43 +542,67 @@ def along(s0: float, s1: float, r: float, seg: int = 72) -> m3d.Manifold:
     return m3d.Manifold.cylinder(s1 - s0, r, r, seg).rotate([0, 90, 0]).translate([s0, *AXIS])
 
 
-def head_room() -> tuple:
-    """The pin's half span between its peened heads, sunk in the knuckles' outer ends."""
-    middle = (KNUCKLES[0][0] + KNUCKLES[1][1]) / 2
-    return middle, (KNUCKLES[1][1] - KNUCKLES[0][0]) / 2 - HEAD_T - 0.07
-
-
 def knuckles() -> list:
+    """Two round barrels on soft feet. The pin enters the one by the seam, where its sunk head closes the bore; the other
+    bore is blind, so no end of a pin shows."""
     out = []
-    middle, half = head_room()
+    e = 0.3
     for s0, s1 in KNUCKLES:
-        r = KNUCKLE_R
-        e = 0.3
-        body = m3d.Manifold.batch_hull([m3d.Manifold.sphere(e, 72).translate([s, y, AXIS[1] + z])
-                                        for s in (s0 + e, s1 - e) for y in (BOX_Y - 0.42 + e, AXIS[0] + r - e) for z in (e - r, r - e)])
-        outer = (s0 - 1, middle - half) if s0 == KNUCKLES[0][0] else (middle + half, s1 + 1)
-        out.append(body - along(s0 - 1, s1 + 1, PIN_HOLE / 2) - along(*outer, HEAD_ROOM))
-    return out
+        barrel = along(s0 + e, s1 - e, KNUCKLE_R - e)
+        root = m3d.Manifold.cube([s1 - s0 - 2 * e, 0.4, 2 * (KNUCKLE_R - e)]).translate([s0 + e, BOX_Y - 0.12, AXIS[1] + e - KNUCKLE_R])
+        out.append(m3d.Manifold.batch_hull([barrel, root]).minkowski_sum(ball(e)))
+        far = s0 if s0 == KNUCKLES[0][0] else s1                # the foot spreads on the side away from the strap
+        way = -1 if far == s0 else 1
+        out.append(softbox(sorted((far + way * 0.22, far - way * 0.8)), (BOX_Y - 0.4, BOX_Y + 0.26), (BACK, AXIS[1] + KNUCKLE_R + 0.2)))
+    head, blind = pin_span()
+    return [union(out) - along(blind - 0.05, KNUCKLES[1][1] + 1, PIN_HOLE / 2) - along(head, KNUCKLES[1][1] + 1, HEAD_ROOM)]
+
+
+def pin_span() -> tuple:
+    """(under its sunk head, its blind end), along s."""
+    return KNUCKLES[1][1] - HEAD_T - 0.12, KNUCKLES[0][0] + 0.45
+
+
+def nib(more: float = 0.0) -> m3d.Manifold:
+    """The catch of the safety: a round nib across the inside of its hook, `more` larger all round for its groove. Its
+    tip travels on a circle round the hinge; SNAP is by how much that circle cuts the groove's rim."""
+    rim = NIB_UP - NIB_R - NEAR
+    out = (AXIS[0] + BOX_Y - SNAP) ** 2 + rim ** 2                       # the circle it travels on, squared
+    tip = AXIS[0] - math.sqrt(out - NIB_UP ** 2)
+    core = m3d.Manifold.cylinder(2 * NIB_HALF, NIB_R, NIB_R, 72, True).rotate([0, 90, 0])
+    core = m3d.Manifold.batch_hull([core.translate([0, 0, 0]), core.translate([0, -0.6, 0])])
+    if more:
+        core = core.minkowski_sum(ball(more))
+    return core.translate([(STRAP_S[0] + STRAP_S[1]) / 2, tip - NIB_R, AXIS[1] + NIB_UP])
+
+
+def safety_strain() -> float:
+    """In the strap when the nib passes: a hook of height h on a plate as long as the hinge is away, both PLATE thick. The
+    hinge takes no bending, so the moment F h grows along the plate from nothing."""
+    h, long = AXIS[1] + NIB_UP - (BACK - NEAR - PLATE / 2), AXIS[0] + BOX_Y + NEAR + PLATE / 2
+    return SNAP * PLATE / 2 / (h * long / 3 + h * h / 3)
 
 
 def safety() -> tuple:
-    """(strap, bought pin): it folds over the back and hooks under the lower side, with a lip for the thumb. Its peg
-    stands inside the spring's bend, so a tongue whose spring has let go still cannot leave the box."""
+    """(strap, bought pin): it folds over the back and hooks under the lower side, where its nib snaps into a groove, with
+    a lip for the thumb. Its peg stands inside the spring's bend, so a tongue whose spring has let go still cannot leave
+    the box."""
     a, b = STRAP_S
-    r = KNUCKLE_R
-    plate = (BACK - RUN - 0.8, BACK - RUN)
-    low = -BOX_Y - RUN - 0.85
-    e = 0.2
-    crown = m3d.Manifold.batch_hull([m3d.Manifold.cylinder(b - a - 2 * EDGE, q, q, 72).rotate([0, 90, 0]).translate(
-        [a + EDGE, AXIS[0] + y, z]) for y, z, q in ((0, AXIS[1], r - EDGE), (r - e, plate[0] + e, e - EDGE), (r - e, AXIS[1], e - EDGE),
-                                                    (-0.6, plate[0] + e, e - EDGE))])
-    lip = m3d.Manifold.hull_points(np.array([(s, y, z) for s in (a + EDGE, b - EDGE) for y, z in (
-        (low + 0.3, plate[0] + EDGE), (low + 0.3, plate[1] - EDGE), (low - 1.0, plate[0] + 0.32), (low - 1.0, plate[1] - EDGE))]))
-    crown = crown.minkowski_sum(puck(EDGE).rotate([0, 90, 0]))
-    body = union([block((a, b), (low, AXIS[0]), plate), lip, block((a, b), (low, low + 0.85), (plate[0], BACK + 2.2))])
-    strap = crown + soften(body) + softbox((a + 0.3, a + 1.2), (-0.72, 0.25), (plate[0] + 0.2, SPRING + 0.8)) - along(a - 1, b + 1, PIN_HOLE / 2)
-    middle, half = head_room()
-    return strap, rivet(half, PIN_HOLE, PIN_D).translate([middle, *AXIS])
+    r, e = KNUCKLE_R, 0.22                                 # softer edges than the box, as in the photo
+    plate = (BACK - NEAR - PLATE, BACK - NEAR)
+    low = -BOX_Y - NEAR - PLATE
+    barrel = along(a + e, b - e, r - e)
+    over = m3d.Manifold.hull_points([(s, y, z) for s in (a + e, b - e) for y, z in (
+        (AXIS[0], AXIS[1] - r + e), (AXIS[0] + 0.45, AXIS[1] - r + e), (AXIS[0] - 1.4, plate[0] + e), (AXIS[0] - 1.4, plate[1] - e),
+        (AXIS[0] - 0.4, plate[1] - e))])
+    lip = m3d.Manifold.hull_points([(s, y, z) for s in (a + e, b - e) for y, z in (
+        (low + 0.6, plate[0] + e), (low + 0.6, plate[1] - e), (low - 1.0, plate[0] + 0.32), (low - 1.0, plate[1] - e + 0.05))])
+    flat = union([block((a, b), (low, AXIS[0]), plate, e), block((a, b), (low, low + PLATE), (plate[0], AXIS[1] + NIB_UP + 0.62), e), lip, over, barrel])
+    strap = union([soften(flat, e), softbox((a + 0.3, a + 1.2), (-0.62, 0.35), (plate[0] + 0.2, SPRING + 0.8)),
+                   nib() ^ m3d.Manifold.cube([9, 3, 9]).translate([a - 3, -BOX_Y - NEAR - 0.3, BACK - 1])])
+    head, blind = pin_span()
+    pin = union([along(blind, head + 0.02, PIN_D / 2), along(head, head + HEAD_T, HEAD_ROOM - 0.03)])
+    return strap - along(a - 1, b + 1, PIN_HOLE / 2), pin
 
 
 # --- the piece -------------------------------------------------------------------------------------------------------
@@ -596,6 +650,21 @@ def clasp_halves(light: bool = False) -> tuple:
             seated(flow(strap, 0.0), [], 'safety'), flow(pin, 0.0))
 
 
+def joints() -> list:
+    """(part, next part, the point they turn about), once round the shut loop."""
+    on = lambda a: (JOINT * math.sin(a), 0.0, JOINT * math.cos(a))
+    back = joint_angle(half_link(JOINT))                   # each link's bar lies this far before its middle
+    names = [*[f'link_{i + 1:02d}' for i in range(LINKS)], 'clasp_box', 'clasp_tongue']
+    out = [(a, b, on(link_angle(i + 1) - back)) for i, (a, b) in enumerate(zip(names[:LINKS], names[1:LINKS]))]
+    out.append((names[LINKS - 1], 'clasp_box', on(clasp_angle() - joint_angle(BOX_S))))
+    first = link_angle(0) - back
+    last = clasp_angle() - joint_angle(BOX_S)
+    mid = (np.array(on(first)) + np.array(on(last))) / 2
+    out.append(('clasp_box', 'clasp_tongue', tuple(mid.tolist())))
+    out.append(('clasp_tongue', names[0], on(first)))
+    return out
+
+
 def bracelet(light: bool = False) -> model.Piece:
     one, back = one_link(light), clasp_angle()
     parts = [(f'link_{i + 1:02d}', turned(one, link_angle(i))) for i in range(LINKS)]
@@ -604,7 +673,7 @@ def bracelet(light: bool = False) -> model.Piece:
     names = [n for n, _ in parts[:LINKS + 2]]
     links = [*zip(names, names[1:]), (names[-1], names[0]), ('clasp_box', 'safety_pin'), ('clasp_box', 'safety')]
     return model.Piece('tennis', parts, pulled_length(), LENGTH, stones_part(), [('safety_pin', pin)], links,
-                       [{'item': 'hinge pin wire', 'spec': f'{PIN_D} mm, riveted', 'karat': 18, 'qty': 1}])
+                       [{'item': 'hinge pin wire', 'spec': f'{PIN_D} mm, flush head laser welded', 'karat': 18, 'qty': 1}], joints=joints())
 
 
 def pulled_length() -> float:

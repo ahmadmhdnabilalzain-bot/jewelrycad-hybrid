@@ -14,6 +14,7 @@ import numpy as np
 PHOTO_SIZE = (2686, 4000)
 SHOWN = 1568 / 2686                     # shown px per photo px
 TOP_V, BOTTOM_V, HEIGHT_MM = 180.0, 2103.0, 73.0
+GOLD_LOW_V = 1864.0         # the lowest gold is the eye the lower pearl hangs in; below it only the bought pin and pearl
 PX_PER_MM = (BOTTOM_V - TOP_V) / HEIGHT_MM          # shown px
 CENTRE = (1568 / 2, 2335 / 2)
 
