@@ -325,6 +325,8 @@ def sample_params(case: dict, jitter: float = 0.0) -> dict:
         p["karat"] = int(_pick(rng, [18, 21, 22, 14]))
     if case["piece"] == "piece.earring_stud":
         p["karat"] = int(_pick(rng, [18, 21, 22]))
+    if "pave" in p and p.get("karat") == 22:     # no micro pave under 1.0 mm in 22k (after the draws: same stream)
+        p["pave"]["stone_d"] = max(p["pave"]["stone_d"], 1.0)
     return p
 
 
@@ -545,7 +547,7 @@ class Builder:
         h, d = self.p["head"], self.p["pave"]["stone_d"]
         patch = S.SurfacePatch("plane", S.frame_at([0, 0, self.table_top], [0, 0, 1], [1, 0, 0]),
                                h["table_l"] - 1.2, h["table_w"] - 1.2)
-        st = S.pave_field(patch, d, layout="hex")
+        st = S.pave_field(patch, d, layout="hex", karat=self.p.get("karat", 18))
         self._add_setting(st, None, clear=False)
 
     def pave_cyl(self):
@@ -563,7 +565,8 @@ class Builder:
         else:
             centres = [0.0]
         for a in centres:
-            st = S.pave_field(S.SurfacePatch("cylinder", _band_frame(a), arc_mm, size_v, radius=self.r_out), d)
+            st = S.pave_field(S.SurfacePatch("cylinder", _band_frame(a), arc_mm, size_v, radius=self.r_out), d,
+                              karat=self.p.get("karat", 18))
             self._add_setting(st, None, clear=False)
 
     def _head_half_width(self):

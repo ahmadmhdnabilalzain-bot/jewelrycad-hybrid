@@ -359,6 +359,35 @@ def test_what_cannot_be_kept_ends_with_the_reason():
     assert metal is None and len(rounds) == versions.KEEP_ROUNDS and 'still seen to be gone' in reason, reason
 
 
+def banded(metal) -> Piece:
+    return Piece(metal, [], RING, photo((.4, 0)), [], element_metal=(('shank.plain', metal),))
+
+
+def test_a_plain_band_may_be_a_tenth_slimmer_and_no_more():
+    """1.8 thick and 4 wide: 0.15 off the thickness and 0.2 off the width are under a tenth each."""
+    piece = banded(band(BORE, 10.5, 4.0))
+    assert seen_by(piece, band(BORE, 10.35, 3.8)) == set()
+    assert seen_by(piece, band(BORE, 10.25, 4.0)), '14 % of the thickness'
+    assert seen_by(piece, band(BORE, 10.5, 3.5)), '12 % of the width'
+    assert seen_by(replace(piece, element_metal=()), band(BORE, 10.35, 3.8)), 'a piece that does not name its plain band'
+    front = cut(piece.metal, cut(band(10.35, 11, 6.0), box((30, 30, 30), (0, 0, -15))))       # a step half way round
+    assert seen_by(piece, front), 'an uneven change'
+
+
+def test_a_slimmer_band_hides_no_fault_and_a_head_is_not_a_band():
+    piece, slim = banded(band(BORE, 10.5, 4.0)), band(BORE, 10.35, 4.0)
+    drill = lambda r, down: rod((0, 0, 10.5 - down), (0, 0, 13), r)  # noqa: E731  into the face of the band
+    assert '+Z' in seen_by(piece, cut(slim, drill(1.0, .25))), 'a dent in a band that got slimmer'
+    assert '+Z' in seen_by(piece, cut(slim, drill(.21, 1.0))), 'a new hole of 0.42'
+    assert seen_by(piece, cut(slim, box((1.0, 1.0, 1.5), (0, 2.0, 10.35)))), 'a notch out of the edge'
+    assert seen_by(piece, join(slim, rod((0, 0, 10.2), (0, 0, 11.3), 1.0))), 'metal that was not there before'
+    head = box((6, 4, 3), (0, 0, 11.6))
+    crowned = lambda b, h: join(b, h)  # noqa: E731
+    with_head = Piece(crowned(piece.metal, head), [], RING, photo((.4, 0)), [],
+                      element_metal=(('shank.plain', piece.metal), ('head.signet', head)))
+    assert seen_by(with_head, crowned(piece.metal, box((5.7, 4, 3), (0, 0, 11.6)))), 'a slimmer head'
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
