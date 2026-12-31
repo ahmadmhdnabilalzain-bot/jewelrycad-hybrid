@@ -44,6 +44,12 @@ BENCH_TOOL = {      # what the setter cuts the seat with, bur diameter against t
     'cluster': '90 degree bearing bur, about 0.4 x stone (SPB-015, SPB-017), a third into each shared prong (SPB-002)',
     'bezel': 'setting bur of the stone size, then the lip is pushed over (BZ-023)',
 }
+FLAT_TOOL = {       # a flat-backed stone lies on a flat floor: a round bur would cut a pointed or hollow seat under it, and it cracks
+    'bezel': 'flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is '
+             'pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)',
+    None: 'flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down '
+          '(decisions/turkish.yaml tr_rose_cut)',
+}
 PRINT_TOOL = 'tweezers: the stone is pressed into its seat in the print before investing (CIP-035); no bur'
 
 
@@ -267,6 +273,13 @@ def _after_problems(man, stones) -> list[str]:
     return out
 
 
+def _tool(stone) -> str:
+    """What the setter cuts this stone's seat with, by its back and its setting."""
+    if stone.shape == 'cabochon':
+        return FLAT_TOOL.get(stone.setting, FLAT_TOOL[None])
+    return BENCH_TOOL.get(stone.setting, 'setting bur of the stone size (PV012)')
+
+
 def _heat(rule: dict) -> str:
     if not rule['cast_in_place']:
         return 'the stone never sees the flask: it is set after casting'
@@ -287,7 +300,7 @@ def rows(known, rules: list[dict]) -> list[dict]:
             'kind': stone_policy.STONE_TYPES[name]['name'], 'shape': stone.shape, 'size_mm': list(key[1]), 'count': 1, 'setting': stone.setting,
             'set': 'before casting' if before else 'after casting',
             'why': rule['notes'] or ['set after casting: works for every stone, size and setting'],
-            'tool': PRINT_TOOL if before else BENCH_TOOL.get(stone.setting, 'setting bur of the stone size (PV012)'),
+            'tool': PRINT_TOOL if before else _tool(stone),
             'seat_allowance_mm': rule['seat_params']['fit_mm'], 'heat': _heat(rule), 'shrinkage': SHRINK,
         }
     return list(out.values())
