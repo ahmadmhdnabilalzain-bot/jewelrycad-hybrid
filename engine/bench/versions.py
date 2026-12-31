@@ -89,13 +89,22 @@ def _set_form(piece: Piece, metal):
     return seats.manifold_to_trimesh(seats.trimesh_to_manifold(piece.as_set) - removed)
 
 
+def lighter_piece(piece: Piece, metal) -> Piece:
+    """The piece with less metal: its joined parts lose what it lost. Castings declared in another pose cannot be cut down
+    from here, so none are passed on and the split check refuses until the builder makes them."""
+    left = seats.trimesh_to_manifold(metal)
+    parts = tuple((name, seats.manifold_to_trimesh(seats.trimesh_to_manifold(m) ^ left)) for name, m in piece.parts)
+    return replace(piece, metal=metal, as_set=_set_form(piece, metal), parts=parts, castings=())
+
+
 def _signed(piece: Piece, out_dir: Path, photo, elements=None) -> dict:
     widened = any(e.get('widened') if isinstance(e, dict) else e.widened for e in elements or ())
     holes = None if photo is None else break_through.check(piece, photo, widened)
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out_dir, photo_stones=piece.photo_stones,
                              findings=piece.findings, assembly=_linked(piece.assembly, piece.metal), fills=piece.fills,
                              plated=piece.plated, remarks=piece.remarks, as_set=piece.as_set, holes=holes,
-                             camera=piece.camera, words=piece.words, elements=elements, parts=piece.parts)
+                             camera=piece.camera, words=piece.words, elements=elements, parts=piece.parts,
+                             castings=piece.castings)
     rep['weight'] = weights(rep['grams'], stones_grams(piece.stones, piece.order.stone))
     if enamel := enamel_grams(piece.fills):                  # never cast, never in cast_g or total_g
         rep['weight'] |= {'enamel_g_estimate': enamel}
@@ -200,7 +209,7 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
         metal, how = lighter_metal(piece)
         if metal is None:
             return None, how
-        lighter = replace(piece, metal=metal, as_set=_set_form(piece, metal))
+        lighter = lighter_piece(piece, metal)
     else:
         if changed := stones_changed(piece.stones, lighter.stones):
             raise ValueError(f'versions.lightweight: {changed}. Lay the stones once and reuse the layout')

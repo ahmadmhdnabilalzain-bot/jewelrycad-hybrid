@@ -84,6 +84,9 @@ class Piece:
     poses: tuple = ()
     # with order.joint: the castings that are joined, (name, closed mesh in place); `metal` is the joined body
     parts: tuple = ()
+    # the files as they are cast, (name, closed mesh in its casting pose[, times cast]), where that is not how `metal`
+    # lies: a chain's runs curled open, clasp halves apart. bench.split judges gaps in these
+    castings: tuple = ()
     # `metal` as it looks with the stones set (claws pushed over), where that is not how it is cast: the pictures show
     # this, the files and the sign-off are `metal` (bench.claws makes `metal` from it)
     as_set: trimesh.Trimesh | None = None
