@@ -71,7 +71,7 @@ KNOB_PLAY_MM = 0.40                   # beside the bezel, as wide as the photo's
 PIN_MM, PIN_BORE_MM, PIN_DEPTH_MM = 1.2, 1.3, 2.6
 WASHER_MM = (2.4, 0.30)               # wide, thick: one on each pin takes up the gap but 0.10 mm, the play designers leave round a hinge pin
 DRAIN_MM = 2.06                       # every way out of a hollow
-SHELL_MM, THIN_WALL_MM = 1.45, 0.65   # light shank: the shell under the bar's plain skin; the thinnest wall anywhere, between a pin's bore and the way out
+SHELL_MM, THIN_WALL_MM = 1.45, 0.6    # light shank: the shell under the bar's plain skin; the thinnest wall anywhere, between a pin's bore and the way out
 BORE_WALL_MM = 0.67                    # stays whole round the pin's bore in the knob
 BOX_DRAIN_Z = 2.52                    # the box's two: one in each end, over its pin, where the knob's flat face covers it
 
