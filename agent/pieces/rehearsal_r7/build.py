@@ -273,7 +273,8 @@ def build(photo, light: bool = False) -> Piece:
     remarks = ('stones are bezel/bead set after casting', 'join drop to cluster with the 0.8 mm pin, rivet its ends',
                'solder the 0.8 mm ear post to the back of the arch')
     return Piece(seats.join([(m, (0, 0, 0)) for m in metals]), stones, order, cam, seen, tuple(parts), remarks=remarks,
-                 built=(('head.cluster', 4),))
+                 built=(('head.cluster', 4),),
+                 castings=tuple((f'{what} {i // 2 + 1}', m) for i, (what, m) in enumerate(zip(('cluster', 'drop') * 2, metals))))
 
 
 def main(photo: str, out: str, which: str = 'both') -> int:

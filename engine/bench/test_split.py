@@ -1,0 +1,375 @@
+"""Must a finished model be more than one casting, why, where is it cut, and is one casting refused when it must be split.
+
+    PYTHONPATH=. uv run --no-sync python bench/test_split.py        # from engine/, no pytest
+"""
+from __future__ import annotations
+
+import tempfile
+from dataclasses import replace
+from pathlib import Path
+from types import SimpleNamespace
+
+import manifold3d as m3d
+import numpy as np
+import trimesh
+
+import export
+import seats
+import weight
+from bench import checklist, joint, split, versions
+from bench import piece as bench_piece
+
+
+def _mesh(m):
+    return seats.manifold_to_trimesh(m)
+
+
+def _box(w, d, h, at=(0, 0, 0)):
+    return m3d.Manifold.cube((w, d, h), True).translate(at)
+
+
+def _piece(solid, order=None, **kw):
+    fields = {'metal': _mesh(solid) if isinstance(solid, m3d.Manifold) else solid, 'stones': [], 'findings': (),
+              'assembly': None, 'parts': (), 'element_metal': (), 'camera': None, 'as_set': None,
+              'castings': ()}
+    return SimpleNamespace(order=order or checklist.Order('pendant', length_mm=10.0), **{**fields, **kw})
+
+
+def _kinds(reasons, route='both'):
+    return {r.kind for r in reasons if r.forces and r.route == route}
+
+
+def _two(gap):
+    return _box(3, 3, 1) + _box(3, 3, 1, (3 + gap, 0, 0))
+
+
+def _chain():
+    """Two square links through one another, 0.5 mm of play: one print, never one rubber mould."""
+    ring = _box(6, 6, 1) - _box(4, 4, 2)
+    other = ring.rotate((90, 0, 0)).translate((3.5, 0, 0))
+    assert abs((ring ^ other).volume()) < 1e-6 and ring.min_gap(other, 1.0) >= 0.3
+    return ring + other
+
+
+def test_a_plain_solid_is_one_casting():
+    piece = _piece(_box(6, 6, 2))
+    reasons = split.needed(piece)
+    assert not _kinds(reasons), reasons
+    assert split.verdict(piece, reasons) == 'one casting'
+
+
+def test_two_castings_closer_than_the_cast_in_place_floor_must_be_split():
+    piece = _piece(_two(0.15))
+    reasons = split.needed(piece)
+    moves = [r for r in reasons if r.kind == 'moves']
+    assert moves and moves[0].forces and '0.15' in moves[0].why and moves[0].at is not None, reasons
+    assert 'moving_clearance' in moves[0].source
+    assert split.verdict(piece, reasons) == 'must be split'
+
+
+def test_at_the_floor_nothing_is_split_and_separate_files_solve_a_close_pair():
+    assert not _kinds(split.needed(_piece(_two(0.35))))
+    a, b = _box(3, 3, 1), _box(3, 3, 1, (3.15, 0, 0))
+    piece = _piece(a + b, checklist.Order('pendant', length_mm=10.0, joint='assembled'),
+                   parts=(('left', _mesh(a)), ('right', _mesh(b))))
+    reasons = split.needed(piece)
+    assert not _kinds(reasons), reasons
+    assert split.verdict(piece, reasons) == 'already in parts'
+
+
+def test_separate_castings_in_one_file_are_already_parts_but_a_pair_is_one_each():
+    hinged = _piece(_two(1.0))
+    assert split.verdict(hinged, split.needed(hinged)) == 'already in parts'
+    pair = _piece(_two(5.0), checklist.Order('earrings', bodies=2, length_mm=10.0))
+    assert split.verdict(pair, split.needed(pair)) == 'one casting'
+    chain = _piece(_chain())                                 # printed one through another: one casting
+    assert split.verdict(chain, split.needed(chain)) == 'one casting'
+
+
+def test_two_gold_colours_are_two_castings():
+    order = checklist.Order('pendant', length_mm=10.0, second_colour='white')
+    reasons = split.needed(_piece(_box(6, 6, 2), order))
+    assert 'colour' in _kinds(reasons), reasons
+
+
+def test_a_bought_part_is_listed_and_does_not_cut_the_casting():
+    post = _mesh(_box(0.9, 0.9, 8, (0, 0, -4)))
+    reasons = split.needed(_piece(_box(6, 6, 2), findings=(('ear post', post),)))
+    bought = [r for r in reasons if r.kind == 'bought']
+    assert bought and not bought[0].forces and 'ear post' in bought[0].why, reasons
+    assert split.verdict(_piece(_box(6, 6, 2), findings=(('ear post', post),)), reasons) == 'one casting'
+
+
+def test_a_closed_hollow_cannot_be_one_casting():
+    reasons = split.needed(_piece(_box(8, 8, 8) - _box(4, 4, 4)))
+    assert 'hollow' in _kinds(reasons), reasons
+
+
+def test_what_no_printer_or_flask_takes_is_split():
+    reasons = split.needed(_piece(_box(450, 3, 3)))
+    assert 'size' in _kinds(reasons), reasons
+
+
+def test_a_stone_set_before_a_part_goes_on():
+    stone = export.Stone('round', (1.5,), (0, 0, 1), (0, 0, 1), 'bead', extra={'set_before': 'lid'})
+    reasons = split.needed(_piece(_box(6, 6, 2), stones=[stone]))
+    assert 'stones' in _kinds(reasons), reasons
+
+
+def test_a_mass_with_more_feeders_than_any_proven_file_is_split():
+    cast = {'checks': {'flow': {'verdict': 'fail', 'reasons': ['one part needs 40 hot-spot feeders']}}}
+    reasons = split.needed(_piece(_box(6, 6, 2)), cast=cast)
+    assert 'feeding' in _kinds(reasons), reasons
+
+
+def test_linked_bodies_print_in_one_and_need_parts_for_a_rubber_mould():
+    reasons = split.needed(_piece(_chain()))
+    assert not _kinds(reasons), reasons
+    assert _kinds(reasons, 'mould'), reasons
+
+
+def test_the_mould_answer_measures_what_neither_half_reaches():
+    plain = split.mould(_mesh(_box(6, 6, 2)))
+    assert plain['shaded'] < 0.01, plain
+    tube = m3d.Manifold.cylinder(8, 3, 3, 64, True) - m3d.Manifold.cylinder(9, 2, 2, 64, True)
+    assert split.mould(_mesh(tube))['shaded'] < 0.05          # pulled along its bore
+    cage = _box(8, 8, 8) - _box(6, 6, 9) - _box(9, 6, 6) - _box(6, 9, 6)
+    assert split.mould(_mesh(cage))['shaded'] > 0.2, split.mould(_mesh(cage))
+
+
+def test_the_proposal_is_one_closed_file_a_body_with_weight_and_order_of_work():
+    piece = _piece(_two(0.15))
+    plan = split.propose(piece)
+    assert [n for n, _ in plan.parts] == ['01_casting', '02_casting'], plan.parts
+    assert all(m.is_watertight and len(m.split(only_watertight=False)) == 1 for _, m in plan.parts)
+    assert plan.joint == 'assembled' and not plan.unsolved, plan
+    rows, total = split.parts_list(piece.order, plan)
+    assert sum(r['count'] for r in rows) == 2 and rows[0]['count'] == 2, rows       # two alike
+    grams = 18 * weight.density('18k', 'yellow') / 1000
+    assert abs(total['castings_g'] - grams) < 0.01 and total['solder_g'] == 0, total
+    assert plan.steps[0].startswith('cast') and any('polish' in s for s in plan.steps), plan.steps
+
+
+def _head_on_a_band():
+    band = _box(14, 4, 2.5)
+    head = m3d.Manifold.cylinder(3, 2.5, 2.5, 64).translate((0, 0, 1.25))
+    return band, head
+
+
+def test_a_declared_element_is_cut_at_its_own_line_with_a_peg_that_goes_in_one_way():
+    band, head = _head_on_a_band()
+    order = checklist.Order('pendant', length_mm=14.0, second_colour='white', second_colour_of='head')
+    piece = _piece(band + head, order, element_metal=(('band', _mesh(band)), ('head', _mesh(head))))
+    plan = split.propose(piece)
+    assert [n for n, _ in plan.parts] == ['01_band', '02_head'] and plan.joint == 'soldered', plan
+    parts = dict(plan.parts)
+    failing, _ = joint.check(_mesh(band + head), plan.parts, 'soldered')
+    assert not failing, failing
+    low, high = (seats.trimesh_to_manifold(parts[n]) for n in ('01_band', '02_head'))
+    peg = high ^ _box(20, 20, 4, (0, 0, -0.75))                     # what reaches below the seam at z 1.25
+    assert peg.volume() > 0.5, 'no peg'
+    turned = high.rotate((0, 0, 180))
+    assert (turned ^ low).volume() > 0.05, 'the peg goes in two ways'
+
+
+def test_the_cut_never_crosses_a_stone_seat_and_each_half_fits():
+    long = _box(450, 4, 3)
+    seat = export.Stone('round', (3.0,), (0, 0, 1.5), (0, 0, 1), 'bezel')
+    piece = _piece(long, stones=[seat])
+    plan = split.propose(piece)
+    assert len(plan.parts) == 2 and not plan.unsolved, plan.unsolved
+    for _, m in plan.parts:
+        lo, hi = m.bounds[0][0], m.bounds[1][0]
+        assert not (lo > -1.5 and lo < 1.5) and not (-1.5 < hi < 1.5), (lo, hi)
+    assert not joint.check(_mesh(long), plan.parts, 'soldered')[0]
+
+
+def test_the_files_lie_in_casting_position_beside_the_assembled_model():
+    band, head = _head_on_a_band()
+    order = checklist.Order('pendant', length_mm=14.0, second_colour='white', second_colour_of='head', design='two')
+    piece = _piece(band + head, order, element_metal=(('band', _mesh(band)), ('head', _mesh(head))))
+    with tempfile.TemporaryDirectory() as out:
+        files = split.write(split.propose(piece), order, out)
+        names = sorted(p.name for p in files.values())
+        assert names[0] == 'two JOINED - NOT FOR CASTING.stl' and len(names) == 3, names
+        for i, name in enumerate(('01_band', '02_head'), 1):
+            stl = files[name].name
+            assert stl.startswith(f'two PART {i} OF 2 ') and ' 18Y ' in stl and 'mm ' in stl and stl.endswith('g.stl'), stl
+            m = trimesh.load(files[name])
+            assert abs(m.bounds[0][2]) < 1e-3 and m.is_watertight, (name, m.bounds)
+    lines = split.sheet(order, split.propose(piece))
+    assert any('01_band' in s and ' g' in s for s in lines) and any('solder' in s for s in lines), lines
+    assert any(s.startswith('join: ') for s in lines), lines
+
+
+def test_the_sign_off_refuses_one_casting_where_parts_are_needed():
+    hole = m3d.Manifold.cylinder(6, 8.65, 8.65, 256, True).rotate((90, 0, 0))
+    band = m3d.Manifold.cylinder(3.0, 10.15, 10.15, 256, True).rotate((90, 0, 0)) - hole
+    loose = _box(3, 3, 1.5, (0, 0, 11.05))              # 0.15 over the band
+    order = checklist.Order('ring', inner_diameter_mm=17.3, design='fused')
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(_mesh(band + loose), [], order, out, photo_stones=[])
+    assert any(f.startswith('split: ') and '0.3' in f for f in rep['failing']), rep['failing']
+    assert any('rubber mould' in n for n in rep['notes']), rep['notes']
+
+
+def _worn_pair():
+    """Two bodies 0.15 apart as the piece is worn, and each as its own casting."""
+    a, b = _box(3, 3, 1), _box(3, 3, 1, (3.15, 0, 0))
+    return a + b, a, b
+
+
+def test_declared_castings_are_judged_as_cast_not_as_worn():
+    worn, a, b = _worn_pair()
+    files = _piece(worn, castings=(('left', _mesh(a)), ('right', _mesh(b))))
+    reasons = split.needed(files)
+    assert not _kinds(reasons), reasons
+    assert split.verdict(files, reasons) == 'already in parts'
+    opened = _mesh(a + b.translate((0.2, 0, 0)))        # one file, cast 0.35 apart, worn 0.15 apart
+    piece = _piece(worn, castings=(('both', opened),))
+    assert not _kinds(split.needed(piece)), split.needed(piece)
+
+
+def test_declared_castings_that_still_touch_are_refused():
+    worn, a, b = _worn_pair()
+    for shift in (0.0, -0.15, -0.3):                    # 0.15 apart, touching, run into one another
+        one = trimesh.util.concatenate([_mesh(a), _mesh(b.translate((shift, 0, 0)))])
+        piece = _piece(worn, castings=(('both', one),))
+        reasons = split.needed(piece)
+        assert 'moves' in _kinds(reasons), (shift, reasons)
+        assert split.verdict(piece, reasons) == 'must be split'
+
+
+def test_a_declared_set_that_leaves_a_body_out_is_refused():
+    worn, a, b = _worn_pair()
+    reasons = split.needed(_piece(worn, castings=(('left', _mesh(a)),)))
+    assert 'left out' in _kinds(reasons), reasons
+    small = _box(1, 1, 1, (8, 0, 0))                    # as many bodies, one of them another's twin and not itself
+    reasons = split.needed(_piece(worn + small, castings=(('left', _mesh(a)), ('right', _mesh(b)), ('again', _mesh(b)))))
+    assert 'left out' in _kinds(reasons), reasons
+
+
+def test_one_file_cast_twice_covers_two_bodies():
+    worn, a, _ = _worn_pair()
+    piece = _piece(worn, castings=(('link', _mesh(a), 2),))
+    assert not _kinds(split.needed(piece)), split.needed(piece)
+    plan = split.propose(piece)
+    rows, total = split.parts_list(piece.order, plan)
+    assert rows[0]['count'] == 2 and abs(total['castings_g'] - 18 * weight.density('18k', 'yellow') / 1000) < 0.01
+    with tempfile.TemporaryDirectory() as out:
+        names = [p.name for p in split.write(plan, piece.order, out).values()]
+    assert any('CAST 2' in n and 'PART 1 OF 1' in n for n in names), names
+
+
+def test_a_delivery_of_parts_with_a_castable_looking_joined_file_is_refused():
+    with tempfile.TemporaryDirectory() as out:
+        out = Path(out)
+        for name in ('x PART 1 OF 2 a_mm.stl', 'x PART 2 OF 2 b_mm.stl', 'x JOINED - NOT FOR CASTING.stl'):
+            (out / name).write_bytes(b'')
+        assert not split.delivery_problems(out)
+        (out / 'x_ring_US7_18R_v1_mm.stl').write_bytes(b'')
+        said = split.delivery_problems(out)
+        assert said and 'x_ring_US7_18R_v1_mm.stl' in said[0], said
+
+
+def test_the_sign_off_of_declared_castings_delivers_only_parts_and_a_named_joined_file():
+    hole = m3d.Manifold.cylinder(6, 8.65, 8.65, 256, True).rotate((90, 0, 0))
+    band = m3d.Manifold.cylinder(3.0, 10.15, 10.15, 256, True).rotate((90, 0, 0)) - hole
+    top = _box(3, 3, 1.5, (0, 0, 11.05))                # worn 0.15 over the band
+    order = checklist.Order('ring', inner_diameter_mm=17.3, design='two')
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(_mesh(band + top), [], order, out, photo_stones=[],
+                                 castings=(('band', _mesh(band)), ('top', _mesh(top))))
+        names = sorted(p.name for p in Path(out).rglob('*.stl'))
+        assert Path(rep['files']['stl']).is_file() and 'JOINED - NOT FOR CASTING' in Path(rep['files']['stl']).name
+    assert len(names) == 3 and sum(' PART ' in n for n in names) == 2, names
+    assert not any(f.startswith(('split: ', 'delivery: ')) for f in rep['failing']), rep['failing']
+    assert any('PART' not in r and 'part band' in r for r in rep['remarks']), rep['remarks']
+
+
+def test_the_lightweight_version_never_ships_the_standard_weight_castings():
+    full = _box(4, 4, 2)
+    left, right = full ^ _box(2, 4, 2, (-1, 0, 0)), full ^ _box(2, 4, 2, (1, 0, 0))
+    piece = bench_piece.Piece(_mesh(full), [], checklist.Order('pendant', length_mm=4.0, joint='soldered'), None, [],
+                              parts=(('left', _mesh(left)), ('right', _mesh(right))), castings=(('both', _mesh(full)),))
+    light = versions.lighter_piece(piece, _mesh(full - _box(2, 2, 1, (0, 0, -0.5))))
+    assert not light.castings, 'a casting of the standard weight went into the lightweight delivery'
+    assert abs(sum(m.volume for _, m in light.parts) - light.metal.volume) < 0.01, [m.volume for _, m in light.parts]
+
+
+def _links(gap, count=5):
+    """Square links through one another, `gap` apart at every joint."""
+    flat = _box(6, 6, 1) - _box(4, 4, 2)
+    step = 4.0 - gap
+    out = flat
+    for i in range(1, count):
+        out += (flat.rotate((90, 0, 0)) if i % 2 else flat).translate((i * step, 0, 0))
+    assert len(out.decompose()) == count
+    return out
+
+
+def test_links_threaded_too_close_get_a_plan_that_can_be_put_together():
+    piece = _piece(_links(0.15))
+    plan = split.propose(piece)
+    assert not plan.unsolved and plan.joint == 'soldered', plan.unsolved
+    solids = [(n, seats.trimesh_to_manifold(m)) for n, m in plan.parts]
+    stuck = [(a, b) for i, (a, x) in enumerate(solids) for b, y in solids[i + 1:] if split.threaded(x, y)]
+    assert not stuck and len(solids) == 7, (len(solids), stuck)          # three cast whole, two in halves
+    joints = [s for s in plan.steps if s.startswith('joint ')]
+    assert len(joints) == 4 and all('solder' in s for s in joints), plan.steps
+    assert len(plan.seams) == 2 and all(area > 0 for *_, area in plan.seams), plan.seams
+    rows, total = split.parts_list(piece.order, plan)
+    assert total['solder_g'] > 0 and abs(total['castings_g'] - _links(0.15).volume() * weight.density('18k', 'yellow') / 1000) < 0.01
+
+
+def test_a_run_of_links_that_keeps_the_floor_stays_one_casting():
+    piece = _piece(_links(0.35))
+    reasons = split.needed(piece)
+    assert not _kinds(reasons), reasons
+    plan = split.propose(piece, reasons)
+    assert split.verdict(piece, reasons) == 'one casting' and len(plan.parts) == 1 and not plan.steps, plan
+
+
+def test_a_kind_that_moves_with_nothing_declared_is_asked_what_moves():
+    solid = _box(20, 5, 2)
+    for order in (checklist.Order('bracelet', length_mm=180.0), checklist.Order('pendant', length_mm=20.0, style='locket'),
+                  checklist.Order('earrings', length_mm=20.0, style='lever back'),
+                  checklist.Order('earrings', length_mm=20.0, style='omega'),
+                  checklist.Order('bracelet', length_mm=180.0, bangle=True, style='hinged bangle')):
+        piece = _piece(solid, order)
+        reasons = split.needed(piece)
+        asked = [r for r in reasons if r.kind == 'undeclared']
+        assert asked and asked[0].forces and 'what moves' in asked[0].why, (order, reasons)
+        assert split.verdict(piece, reasons) == 'declare what moves'
+        plan = split.propose(piece, reasons)
+        assert len(plan.parts) == 1 and any('what moves' in u for u in plan.unsolved), plan      # never cut blind
+    for piece in (_piece(solid, checklist.Order('bracelet', length_mm=180.0, bangle=True)),       # a rigid bangle
+                  _piece(solid, checklist.Order('bracelet', length_mm=180.0), castings=(('links', _mesh(solid)),)),
+                  _piece(solid, checklist.Order('pendant', length_mm=20.0, style='locket'),
+                         findings=(('hinge pin', _mesh(_box(1, 1, 1, (0, 0, 5)))),))):
+        assert 'undeclared' not in _kinds(split.needed(piece))
+
+
+def test_polish_access_is_said_as_not_measured_at_every_joint():
+    piece = _piece(_links(0.15, count=3))
+    lines = split.sheet(piece.order, split.propose(piece))
+    said = [s for s in lines if s.startswith('polish: ')]
+    assert len(said) == 2 and all('not measured' in s and 'casting_' not in s.split(':')[0] for s in said), lines
+
+
+def test_a_file_that_lays_the_parts_apart_is_judged_as_it_is_cast():
+    """A locket is worn shut, 0.1 mm between case and lid; its file lays the lid beside the case."""
+    worn = SimpleNamespace(parts=[('case', _box(3, 3, 2)), ('lid', _box(3, 3, 1, (0, 0, 1.6)))], links=[], hardware=[])
+    def file(at):
+        return _piece(_box(3, 3, 2) + _box(3, 3, 1, at), assembly=worn)
+    assert not _kinds(split.needed(file((4, 0, 0)))), 'laid 1 mm apart'
+    assert 'moves' in _kinds(split.needed(file((0, 0, 1.6)))), 'the file as worn'
+    assert 'moves' in _kinds(split.needed(file((3.1, 0, 0)))), 'laid apart, but 0.1 mm'
+    assert 'moves' in _kinds(split.needed(_piece(_box(3, 3, 3), assembly=worn))), 'one lump for two parts'
+
+
+if __name__ == '__main__':
+    for name, fn in list(globals().items()):
+        if name.startswith('test_'):
+            fn()
+            print('ok', name)

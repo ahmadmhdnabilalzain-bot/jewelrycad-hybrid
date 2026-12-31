@@ -49,16 +49,25 @@ SAME = [
     'engraving engrave lettering text inscription', 'stone gem diamond', 'cabochon cab dome-stone', 'karat carat-gold purity',
     'bracelet bangle', 'child children baby toddler', 'clasp lock closure fastener', 'finding findings', 'hole opening aperture', 'gap spacing distance', 'relief emboss',
     'milgrain millgrain',
-    'bezel rubbed-over rub-over', 'signet seal-ring crest-ring', 'men gent gents mens', 'women lady ladies womens', 'little-finger pinky',
+    'bezel rubbed-over rub-over', 'signet seal-ring crest-ring', 'men gent gents mens', 'women woman lady ladies womens', 'little-finger pinky',
     'tablet slab', 'recess pocket', 'porosity pinhole pinholes', 'mirrored backwards mirror', 'taper slanted slant',
     'straight vertical', 'height tall', 'overlap interpenetrate', 'monogram initials', 'hollow scoop cavity', 'head setting mount', 'casting cast castable', 'resin print printer printing',
     'spin spinning top-heavy', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm', 'row rows lines', 'cutout cut-out notch',
     'repousse repoussé chased chasing hammered hammering', 'hidden-bail concealed-bail convertible', 'filigree telkari',
     'amulet talisman taweez hirz', 'nazar evil-eye', 'bangle bilezik kada', 'karat ayar fineness', 'rhodium plating plated',
     'matte matt satin brushed frosted', 'oxidised oxidized blackened antiqued patina', 'resize resizing sizing',
-    'price cost quote', 'lead-time turnaround delivery-time', 'solder soldering soldered braze', 'laser weld welded welding',
+    'price cost quote quotation', 'lead-time turnaround delivery-time', 'solder soldering soldered braze', 'laser weld welded welding',
     'marquise navette', 'choker collar', 'bend bends bent deform distort warp', 'break breaks snap crack cracked fracture',
     'allergy allergic hypoallergenic', 'clean cleaning wash ultrasonic',
+    # the words a customer or a second writer uses for what the rows say another way
+    'crest coat-of-arms armorial heraldic', 'tip tips terminal terminals apex', 'teardrop pear pear-shaped',
+    'swivel rotate rotating revolve revolving pivot pivoted', 'hinge hinged articulated articulation',
+    'invisible floating', 'twist twisted wrap wraps coil coils', 'filler fill filled', 'declare declared disclose disclosed',
+    'protect protects protection guard', 'knock knocks bump impact', 'infant newborn baby', 'cross crucifix',
+    'angle angled tilted foreshortened', 'unknown assume assumed', 'emblem logo trademark', 'engraver hand-engraving',
+    'secure secured fasten hold holds', 'sharp prick pointed', 'repair mend fix', 'shrink shrinks shrinkage',
+    'centre center central', 'side flanking', 'front forward', 'legible legibility readable',
+    'tarnish tarnishes discolour discolor', 'scratch scratches scuff', 'thumb knuckle',
 ]
 NEAR, MIN_ANSWERS = .5, 5     # an answer under half the best one's score is left out once there are five
 STOP = set(['a', 'an', 'the', 'of', 'for', 'to', 'in', 'on', 'is', 'are', 'be', 'it', 'its', 'and', 'or', 'with', 'by', 'at', 'from', 'as', 'how', 'what', 'which', 'when', 'do', 'does', 'can', 'i', 'my', 'this', 'that', 'much', 'many', 'should', 'must', 'need', 'than', 'per', 'mm', 'big', 'large', 'small',
@@ -93,7 +102,7 @@ def loose(found: list[str]) -> set[str]:
 
 def words(text: str, keep: frozenset[str] = frozenset()) -> list[str]:
     """The search words of a text. `keep`: words to leave in although a question's framing drops them."""
-    raw = re.findall(r'[a-zé]+|\d+(?:\.\d+)?', _compound(text.lower().replace('_', ' ').replace('-', ' ')))
+    raw = re.findall(r'[a-zé]+|\d+(?:\.\d+)?', _compound(re.sub(r"[’']s\b", '', text.lower()).replace('_', ' ').replace('-', ' ')))
     return [_CANON.get(_stem(w), _stem(w)) for w in raw if w not in STOP or w in keep]
 
 
@@ -429,7 +438,7 @@ NUMBER = re.compile(r'\d')
 FRAMING = frozenset(loose(words('put see sit fill happen better next fully tiny each every their they them it very here where '
                           'about model draw drawn give pick choose want keep stay end up whole good best right together '
                           'go goes may two lowest without later change into simple picture carat ct '
-                          'still just also really only other same some any more less has have after '
+                          'still just also really only other same some any more less has have after before against who far different kind '
                           'treat leave carry possible client take rather if once around above')))
 MOST = .6                                    # ... or this much of it, whichever word it lacks
 SHARE = .5                                   # of the question's words, by rarity, that one line must carry
@@ -509,10 +518,15 @@ def rows_text(keys: list[str]) -> str:
     return '\n'.join(f'{k}\n{by_question[held[k][1]["question"]].show(1500)}' for k in keys)
 
 
-def _row(key: str, row: dict, cap: int | None) -> str:
+SHORTEST = 48            # words an answer is never cut below on a page: a shorter cut drops its number or its 'not'
+
+
+def _row(key: str, row: dict, cap: int | None, bare: bool = False) -> str:
     """A decided row on the page: id, question, answer, grade. `cap` words: whole sentences up to there."""
     answer = ' '.join(str(row['answer']).split())
-    if cap and len(answer.split()) > cap:
+    if cap and len(answer.split()) > cap and row.get('short'):     # written by hand to hold every number and 'not'
+        answer = f'{" ".join(str(row["short"]).split())} … (whole: rows {key})'
+    elif cap and len(answer.split()) > cap:
         kept = ''
         for sentence in re.split(r'(?<=[.;]) (?=\S)', answer):
             if kept and len(f'{kept} {sentence}'.split()) > cap:
@@ -521,15 +535,18 @@ def _row(key: str, row: dict, cap: int | None) -> str:
         if kept != answer:
             answer = f'{kept} … (whole: rows {key})'
     ours = 'our choice (not proven): ' if row['grade'] == 'C' else ''
+    if bare and not re.match(r'(?:yes|no)\b', answer, re.IGNORECASE):     # the place's heading names the decision
+        return f'[{key}] {ours}{answer} [grade {row["grade"]}]'
     return f'[{key}] {row["question"]}\n  -> {ours}{answer} [grade {row["grade"]}]'
 
 
 def reading_page(names: list[str], closed=lambda said: False, limit: int = PAGE_WORDS) -> str:
     """Every decided place of those maps, in full and in the order it is taken: the page a designer reads before any
-    search. Over `limit` words the answers lose their later sentences; a place is never left out."""
+    search. Over `limit` words the answers lose their later sentences, never below SHORTEST words; a page still over
+    then drops the question lines. A place is never left out."""
     held, filed = decisions(), maps()
 
-    def said(cap):
+    def said(cap, bare=False):
         seen, out = set(), []
         for name in names:
             out.append(f'## {name.replace("_", " ")}')
@@ -543,14 +560,16 @@ def reading_page(names: list[str], closed=lambda said: False, limit: int = PAGE_
                     if key in seen:
                         out.append(f'[{key}] read above')
                     elif not closed(f'{path.relative_to(ROOT).as_posix()}#{key} {row["question"]} {row["answer"]}'):
-                        out.append(_row(key, row, cap))
+                        out.append(_row(key, row, cap, bare))
                     seen.add(key)
         return '\n'.join(out)
 
     cap, body = None, said(None)
-    while len(body.split()) > limit - 60 and (cap is None or cap > 12):
+    while len(body.split()) > limit - 60 and (cap is None or cap > SHORTEST):
         cap = 80 if cap is None else cap - 8
         body = said(cap)
+    if len(body.split()) > limit - 60:
+        body = said(cap, bare=True)
     head = (f'# Read first: what is already decided for {", ".join(n.replace("_", " ") for n in names)}'
             f'{"" if cap is None else " (long answers cut; `rows` gives them whole)"}\n'
             'Read this page before any search. `ask` only for what is not on it; what neither has is written down as '

@@ -183,7 +183,8 @@ def build(photo: Path) -> Piece:
     order = checklist.Order('bracelet', f'{KARAT}k', 'yellow', bodies=2, design='N7', bangle=True, length_mm=INSIDE)
     return Piece(seats.manifold_to_trimesh(linked.metal()), stones, order, cam,
                  [ReadStones('accent', 'round', 4, STONE)],
-                 (('hinge pin', seats.manifold_to_trimesh(halves.pin)),), linked)
+                 (('hinge pin', seats.manifold_to_trimesh(halves.pin)),), linked,
+                 castings=tuple((name, seats.manifold_to_trimesh(m)) for name, m in parts))
 
 
 def main(photo: str, out: str) -> int:

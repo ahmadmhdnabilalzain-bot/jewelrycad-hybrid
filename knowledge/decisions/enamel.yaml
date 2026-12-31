@@ -39,7 +39,8 @@ decisions:
     when: a thin enamelled panel, a disc or a locket lid that may curl or craze, how many firings
     for: [enamel]
     page: 'agent/skills/colour_and_finish.md'
-    answer: "Thin panel: counter enamel the back or it curls. 2 to 4 thin firings at the maker's temperature, about 816 C, cool slowly. A deep cell in thick metal often goes without counter enamel (bench report, not proven); ask the enameller"
+    answer: "A thin panel enamelled on one side only curls: give it counter enamel on the back. Build up in 2 to 4 thin firings (thick fills turn milky) at the enamel maker's temperature, about 816 C, and let it cool slowly. A deep cell in thick metal is often left without counter enamel (bench report, not proven); ask the enameller"
+    short: "Panel enamelled on one side curls: counter enamel on the back. 2 to 4 thin firings (thick turns milky), about 816 C, slow cooling. Deep cell in thick metal: often without counter enamel (bench report, not proven); ask the enameller."
     grade: B
     basis: "https://www.ganoksin.com/article/enameling-applications-and-preparation/ opened (counter enamel, 2 to 4 firings); https://www.ganoksin.com/article/the-metal-underneath/ opened (firing about 1500 F, slow cooling); no code holds it"
     agrees: []
@@ -50,14 +51,15 @@ decisions:
     when: an enamelled design goes to lost wax casting, pits and bubbles in the enamel
     for: [enamel]
     page: 'agent/skills/colour_and_finish.md'
-    answer: "Possible, but pores trap pickle and discolour the enamel. Prefer sheet or struck metal; for a casting ask for a dense one, clean and neutralise it well, and do not promise a repeatable series before one sample is fired"
+    answer: "Cast bases are enamelled, but porosity is the risk: pores trap pickle and discolour the enamel. Sheet or struck metal is better when there is a choice; for a casting, ask for a dense casting, clean and neutralise it well, and do not promise a repeatable series before one sample is fired"
+    short: "Yes, but pores trap pickle and discolour enamel. Sheet or struck metal is better when there is a choice. For a casting: dense, cleaned, neutralised; do not promise a series before one sample is fired."
     grade: B
     basis: "https://www.ganoksin.com/article/the-metal-underneath/ opened; no code holds it"
     agrees: []
     supersedes: []
 
   enamel_and_later_repair:
-    question: Can an enamel ring or pendant be resized or soldered later?
+    question: Can an enamelled ring or pendant be resized or soldered later?
     when: a customer asks for a size change or a repair on a piece with fired enamel
     for: [enamel]
     page: 'agent/skills/wear_repair.md#Resizing and future repair'

@@ -126,6 +126,7 @@ decisions:
     for: [motif.lettering]
     page: agent/skills/lettering.md
     answer: 'Cut from 0.7 to 1.1 mm sheet for a flat plain script: wrought sheet is tougher and takes a better polish than cast. Cast when the letters have depth, rounded strokes, raised parts or stones, with strokes 1.0 mm or more. This pipeline delivers a cast STL: give the 2D outline too if the maker cuts; ask the maker and measure it on the model'
+    short: "Flat plain script: cut from 0.7-1.1 sheet (wrought is tougher, polishes better). Cast for depth, rounded strokes, raised parts or stones, strokes 1.0+. We deliver cast STL: add 2D outline if cut; ask maker, measure."
     grade: C
     basis: 'Orchid thread 45904 (forum, opened): cast metal is more brittle than wrought and polishes worse; sheet thickness from shop listings (wearing.md, UNCONFIRMED); the choice is our judgement'
     agrees: []
@@ -188,12 +189,12 @@ decisions:
 
   inside_inscription_size:
     question: How tall must an inscription inside a ring be so it stays readable after wear?
-    when: engraving inside a ring or bracelet, a date or words on the inside face
+    when: "engraving inside a ring or bracelet, a date or words on the inside face; how tall the lettering must be to stay readable"
     for: [motif.lettering, ring, engraving]
     page: agent/skills/lettering.md
     answer: Letters 1.5 to 2.5 mm high, line 0.2 to 0.3 wide and 0.2 to 0.3 deep, on a flat or gently domed inside at least 0.5 mm wider than the letters; usually engraved or laser marked after casting, never cast. Ask the engraver; measure it on the model
     grade: C
-    basis: our judgement; casting floors (raised_and_engraved_letters) are for cast lettering, not hand or laser engraving; ask the engraver
+    basis: "our judgement; casting floors (raised_and_engraved_letters) are for cast lettering, not hand or laser engraving; ask the engraver; an inside ring engraver lists 1.5 to 2.0 mm a character (search excerpt, page not opened)"
     agrees: []
     supersedes: []
 
@@ -224,9 +225,9 @@ decisions:
     when: quoting a lead time to a customer
     for: [every]
     page: agent/skills/finish_plan.md
-    answer: 'No sourced figure: add up model and approval, print, casting, finishing, setting, hallmarking and any bought part; quote only after the caster and setter give theirs, ask them'
+    answer: "About 4 to 6 weeks after the design is approved; a simple solitaire with the stone in stock 3 to 4; complex or multi stone work 8 or more. Quote only after the caster and setter give theirs; ask them"
     grade: C
-    basis: our judgement; ask the caster
+    basis: "retail jewellers' own pages on custom rings (Whiteflash and others) (search excerpt, page not opened); not a trade standard"
     agrees: []
     supersedes: []
 
@@ -236,6 +237,7 @@ decisions:
     for: [motif.lettering]
     page: agent/skills/lettering.md
     answer: 'Three letters: the surname larger in the middle, first name left, middle right; two letters: equal or the first in front. Customs differ, so copy the photo or ask. Interlaced strokes go over and under in turn as one outline, 0.35 to 0.5 gap at crossings or fully joined; measure it on the model'
+    short: "Three letters: surname larger in middle, first name left, middle right; two: equal or first in front. Customs differ: copy photo or ask. Interlace over/under as one outline, 0.35-0.5 gap at crossings or joined; measure."
     grade: C
     basis: lettering.md section 6 (an etiquette page it cites, and design_craft monogram_composition); the gap is our judgement; ask the customer
     agrees: []
