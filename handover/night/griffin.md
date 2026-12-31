@@ -1,58 +1,48 @@
 # griffin: gold griffin head after Met 324171 (public domain)
 
-Branch `claude/night-griffin`. Code and sources: `analysis/opus_sculptor_griffin/` (README: run line, measures, guesses). Pictures: `analysis/night/griffin/`.
+Branch `claude/night-griffin`. Code and sources: `analysis/opus_sculptor_griffin/` (README: run lines, measures, guesses). Pictures: `analysis/night/griffin/`.
 
 ## State
-- Judge 1 on `ae8d3e5`: same piece YES, MEND FIRST on two points, fan and ruff; the rest of the form stands. **Both and the two minor ones are worked through; not judged again yet.**
-- For the judge: `sheet_{front,right,left,back}.jpg`; photo / judged / now: `fan_and_ruff_near.jpg`, `before_after_*.jpg`. (`five_points_near.jpg`, `from_below.jpg` show older rounds against `ab440fb`.)
-- **Metal on this form: 18k standard castable, nothing failing**, under the lead's new casting rules (merged). The other three alloys, fine work: not done.
+- Judge 1 on `f657e183`: **the form stands.** The card's four repairs and my own two (fan rays to the rim, ruff less even, tips less blunt) are done.
+- Hand work done as an own last layer (`detail.py`: 78 strokes read off the photos, 2121 soft hammer blows, seeded): crest ribs, ear cuts, rim notches, hammered skin.
+- Metal in four versions, hollow; signed "castable" before the last merge, signing again now (PENDING). **Hand work and metal have not been judged by anyone but me.**
+- For the judges: `sheet_{front,right,left,back}.jpg` (photo beside the 18k metal, same camera), near: `handwork_crest_ears.jpg`, `handwork_face.jpg`, `ruff_back_right.jpg`. All drawn from the 18k metal, not from the clay. (`five_points_near`, `from_below`, `ten_points_near`, `trial_ear_marks` show older rounds.)
 
-## Numbers (built with .07 mm cells)
-- Head and bar: one closed body each, 26.0 x 20.0 x 18.5 mm (museum 25.4 x 20.6 x 19.1; why the depth stays: README). 745 mm3, about 14.4 g in fine gold.
-- Wall as the gold has it, 5 / 50 / 95 %: .30 / .56 / 1.34 mm; at the neck .26 / .34 / .55. Too thin to cast: see the metal plan.
-- Outline miss, 95 %: front .25, right .21, left .29, back .50 mm (judged: .24, .21, .29, .46).
-- Ruff's scallops, median mm, gold / judged / now: front left .30/.15/.24, front right .42/.23/.32, back left .30/.17/.21, back right .42/.08/.17 (`scallop.py`).
-- Outside panel, ruff, chin and the place under the right eye nothing moved over .03 mm.
+## Metal (25.98 x 18.46 x 19.95 mm; museum 25.4 x 19.1 x 20.6)
+**PENDING: all four are being signed again on the code merged with the lead's tip; table follows.**
+- Metal under the deepest cuts, least: .71 / .65 / .71 / .71 mm. Wall under its floor at .29 / .36 / .52 / .6 % of places: sharp visible edges, not thin walls.
+- Way out: a ball of 5.4 to 5.6 mm passes the neck beside the bar. The mouth is a 1.2 to 1.4 mm slot, not a vent.
+- Notes that stay: PENDING, with the table.
 
-## What was learned (method page: `agent/skills/animal_heads.md`, "A head sculpted after sharp photos")
-One calm ground, every form measured from it once, nothing smoothed after. The way goes by the form: drawn relief for what is seen square on, a body per lock, bowls carved along the sight line, ruled planes for crest and beak. The outline miss goes back into the ground, not into the finished skin.
+## Form, measured on the metal
+- Outline miss, 95 %: front .26, right .26, left .33, back .46 mm. A fit, not an independent test.
+- Ruff scallops, median, gold / metal: .30/.27, .42/.34, .30/.29, .42/.33 mm (front left, front right, back left, back right).
 
 ## Decisions taken alone
-- The rule "nothing else moves more than .1 mm" could not hold for the change of method itself: the whole head was laid anew. It held only within the later single steps, and there I looked and measured outlines; I did not run `tools/moved.py` on each.
-- Ears and crest are eased broadly (2.2 mm): 1.1 mm fitted the sides .01 to .02 mm better but swelled the ear corners into beads.
+- Eye cup crest was .22 mm: ring made .1 mm wider, now at the pool's .3 mm floor for a supported edge; the warning is gone.
+- Feather edges inside the lips cut back up to .15 to .3 mm behind the skin.
+- The slit in the back rim is closed in the metal. Hatching between the brows is not built.
+- "Nothing else moves over .1 mm" could not hold when the form was laid anew; in the later steps I measured outlines, not `tools/moved.py` each time.
+
+## Not done, not checked
+- Shrinkage, sprues, how head and bar are joined (one casting now), any wearable fitting. The order kind is "ornament": no size rule exists, so no check says the size is wearable.
+- Holes through the outside were not checked against a photo. Sign-off had no camera.
+- Files of the castings are not in git (150 MB each); `all four` = `metal.py`, `cast.py skin`, `cast.py sign`, `way_out.py` per README, about an hour.
 
 ## Weak
-Ruff on the back's right side still flatter than the gold; tips under the chin show in front on the picture's right half only; back outline (chin, crest's flank); beak flats wave a little; chin set by eye (README).
+Back outline (chin, crest's flank); chin set by eye; the fan's lower edge fades before the eye (judge: may stay); crest ribs are fewer and softer than the gold's.
 
 ## Traps
-- After a change in `ears.py` or `tent.py` delete `parts_*.npz` in the work folder; after one that carries an outline run `sculpt.py W ease` again.
-- A crease broken from cell to cell leaves stairs; a finer grid keeps them.
-- Lowering brows by script also took the lids along once: look at the sockets after every change there.
-- `facets.even` left a whole mesh per round (14 GB); `cast.py` collects every 3 s: 5.4 GB. The lead mends it.
-- `cast.py skin` can refuse: look at the date of the stl before you measure it. An old one gave me wrong numbers once.
-- Slim locks: valleys of .06 mm left 300 saw teeth (13 allowed). Cure: join .14, lean .3 instead of .5, valley fill .1: 7 teeth.
-- Look from below and behind as well: a side view does not show the chin tips.
+- **Nothing heavy beside `cast.py sign`** (11.8 GB): drawing pictures at the same time got it killed.
+- Delete the old `s_*.log` and stl before a run; I read stale numbers twice.
+- A feather edge is cured by cutting it back. Thickening moved the thin tip on (.36 to .31), and again at the right ear's tip (.33 to .27): taken back.
+- A thin leaf is thickened as one body along a line; one swelling per spot looks like finger joints.
+- The narrow-slot filling of `cast.py` took a third of the fan's depth: `FAN` keeps it out.
+- After a change in `ears.py` or `tent.py` delete `parts_*.npz`; after one that carries an outline run `sculpt.py W ease`.
+- Judge the metal, not the clay: skin, filling and thickening change what one sees.
 
-## Metal, rehearsed on the OLDER form `ab440fb` (`metal.py` hollow, `way_out.py`, `cast.py` hand-over and sign-off)
-| | wall / neck edge / floor | thinnest at neck / lips (1 %) | weight | sign-off |
-|---|---|---|---|---|
-| 18k standard | .80 / .60 / .50 | .65 / .81 mm | 17.8 g | castable, nothing failing |
-| 18k light | .70 / .60 / .50 | .65 / .73 mm | 16.1 g | castable, nothing failing |
-| 22k standard | .90 / .75 / .68 | .81 / .77 mm | 22.4 g | castable, nothing failing |
-| 22k light | .80 / .75 / .68 | .81 / .84 mm | 20.6 g | castable, nothing failing |
-
-- About 40 minutes from an accepted form to all four signed. The files stay out of git until the form is accepted. No judge has seen the metal; the order kind is "ornament", which has no size rule and no fitting of its own.
-- `locks.finish`: 9 to 11 teeth (13 allowed), one closed body. Visible skin against the clay: median .011, 99 % .04 mm. Over .1 mm at .2 % of places: slots under .2 mm wide between locks closed (before and after by eye: no difference).
-- Way out: a ball of 5.4 to 5.6 mm passes the neck beside the bar (4.0 is enough for one hole). The mouth is only a 1.1 mm slot, not a vent.
-- **On the newest form, 18k standard:** 0 teeth, 17.8 g, 12 feeders (16 allowed; it was 18 with 13 allowed, cured by lighter lumps inside the lips' corners). `metal.py` thickens lips and ear edge behind the skin. One warning: the narrow ring round the picture's right eye cup is .22 mm at its crest (visible form, left alone; decide at the detail stage). 2.7 mm2 of gaps under .4 mm may fill.
-- **Open: the kind "ornament" has no size rule, so no check says this size is wearable. Open: holes through the outside were not checked against a photo.**
-- The hollow's feather edge inside the lips (.24 mm) is taken off in `metal.py`, at least .5 mm behind the outer skin.
-- Not done: shrinkage, sprues, how head and bar are joined (now one casting).
-
-## Tool marks, trial (`detail.py`, right ear): `analysis/night/griffin/trial_ear_marks.jpg`
-- 20 strokes read off the right photo one by one, 11 on the back and 9 across the rim, .05 to .15 mm deep; no metal is added. The form off the marks stays within .02 mm at 90 % of places (cells .035, evened by .05).
-- They must be cut on cells of .035: at .07 a stroke is three cells wide. The whole head at .035 will not fit in memory at once, so patches must be cut and joined: not written.
-- The rim's marks take up to .15 from an ear edge that is already the thinnest place.
+## Method (skill page `agent/skills/animal_heads.md`, "A head sculpted after sharp photos", points 10 to 12)
+Hand work as its own last layer, read off the photo stroke by stroke, a line ends in an edge or fades; judged on the metal.
 
 ## Next
-1. The judge's word on fan and ruff. 2. All four alloys on the accepted form. 3. Detail: hatching on crest and ears, rim notches, hammered surface.
+Judges 1 and 2 on the whole piece. Then: a fitting (what is it worn as?), shrinkage, sprues.
