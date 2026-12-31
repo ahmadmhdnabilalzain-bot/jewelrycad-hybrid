@@ -22,6 +22,7 @@ import repair
 from bench import look
 
 CUSTOMER = 3000                 # px
+SHEET = 3200                    # px on a sheet's long side at most
 
 
 def gold_in(shot: Image.Image, pure: tuple) -> np.ndarray:
@@ -38,6 +39,12 @@ def whole(mask: np.ndarray) -> np.ndarray:
     holes, n = ndimage.label(~mask)
     small = np.bincount(holes.ravel()) < .005 * mask.size
     return mask | (small[holes] & (holes > 0))
+
+
+def fit(sheet: Image.Image) -> Image.Image:
+    """No side over SHEET."""
+    sheet.thumbnail((SHEET, SHEET), Image.LANCZOS)
+    return sheet
 
 
 def main(view_1: str, view_2: str, stl: str, out: str) -> None:
@@ -60,11 +67,11 @@ def main(view_1: str, view_2: str, stl: str, out: str) -> None:
         seen[gold & ours], seen[gold & ~ours], seen[ours & ~gold] = (205, 205, 205), (230, 40, 40), (40, 80, 230)
         Image.fromarray(seen).save(out / f'outline_{n}.png')
         score[f'view {n}'] = round(float((gold & ours).sum() / (gold | ours).sum()), 4)
-        Image.fromarray(rows[-1]).save(out / f'sheet_{n}.jpg', quality=93)
+        fit(Image.fromarray(rows[-1])).save(out / f'sheet_{n}.jpg', quality=93)
     print(json.dumps({'outline overlap': score}), flush=True)
     wide = rows[1].shape[1]
     first = Image.fromarray(rows[0]).resize((wide, round(rows[0].shape[0] * wide / rows[0].shape[1])), Image.LANCZOS)
-    Image.fromarray(np.concatenate([np.asarray(first), rows[1]])).save(out / 'sheet.jpg', quality=88)
+    fit(Image.fromarray(np.concatenate([np.asarray(first), rows[1]]))).save(out / 'sheet.jpg', quality=92)
     made = look.render(metal, [], kada.view_1(), out / 'customer', views=('photo', 'front', 'side', 'back'), size=CUSTOMER, extras=[('yellow', pins)], room='tent')
     for name, png in made.items():
         look.on_white(png).save(out / 'customer' / f'{name}.jpg', quality=93)

@@ -8,6 +8,7 @@ meet the higher one wins and the valley between is soft. The cuts come last.
 """
 from __future__ import annotations
 
+from copy import copy
 from functools import lru_cache
 
 import numpy as np
@@ -157,6 +158,9 @@ HORN = [(13.95, 1.95), (13.95, 1.95), (13.2, 2.2), (12.98, 2.6), (13.08, 3.2), (
 # the graver's clean cut across its end, and the line that sets off its rim: (line, widths, depths)
 LEAF_CUTS = [([(11.15, 4.15), (11.7, 3.75), (12.3, 3.3), (13.0, 2.75)], [.22, .3, .34, .3], [.05, .28, .36, .3]),
              ([(6.6, 2.75), (8.4, 2.8), (10.0, 2.62), (11.4, 2.25), (12.1, 2.15)], [.2, .3, .3, .3, .24], [.02, .09, .1, .1, .02])]
+LEAF_NOTCH = [(12.1, 3.3), (12.6, 2.85), (13.15, 2.35), (13.8, 1.85)]
+# the dark line under the leaf's rim, where it lies over the crown, and round its free tip
+UNDERCUT = [(7.5, 1.72), (8.6, 1.98), (9.6, 1.95), (10.6, 1.65), (11.6, 1.3), (12.5, 1.18), (13.4, 1.32), (13.95, 1.62)]
 HORN_BEAD = (13.42, 3.45)
 HOOK_BALL = [(2.55, 5.3), (2.85, 4.75), (3.4, 4.5), (4.0, 4.7), (4.25, 5.1), (3.9, 5.7), (3.2, 6.15), (2.65, 5.95)]
 EYE_CELL = [(4.35, 5.55), (5.2, 4.98), (6.5, 4.78), (7.9, 5.0), (8.9, 5.45), (9.75, 6.0), (9.75, 6.0), (8.6, 6.6), (7.4, 7.15), (6.4, 7.75),
@@ -177,13 +181,24 @@ LIP = [(11.75, 18), (11.75, 15.5), (11.4, 12.6), (11.4, 11.3), (11.7, 10.4), (12
 JAW = [(14.55, 18), (14.55, 15.5), (14.6, 12.2), (15.4, 11.1), (16.9, 10.65), (18.3, 9.9), (19.6, 8.5), (20.7, 7.0), (21.3, 6.0), (21.3, 6.0), (21.3, 18), (21.3, 18)]
 MOUTH = [(14.95, 11.9), (15.6, 11.2), (16.9, 11.0), (18.45, 10.6), (18.45, 10.6), (18.35, 11.6), (17.7, 12.4), (16.6, 12.85), (15.5, 12.6)]
 THROAT = [(2.6, 18), (2.6, 15.5), (2.45, 11), (2.4, 9), (2.5, 7.6), (3.1, 8.35), (3.9, 8.95), (4.95, 9.1), (4.65, 10.2), (4.55, 12), (4.6, 15.5), (4.75, 18)]
-# the snout from the front: a broad flat plate at the end of a narrow bridge; on either side a large curl hangs on it, and between the two one
-# deep hooked notch runs in from the cheek
-SNOUT = twin([(15.0, 0), (15.2, .36), (16.2, .44), (16.8, .62), (17.2, 1.15), (17.6, 1.7), (18.3, 1.9), (18.85, 1.55), (19.15, .85), (19.25, 0)])
-CURLED = [(15.45, 3.6), (15.6, 2.8), (16.2, 2.2), (17.1, 1.95), (17.9, 1.75), (18.5, 1.5), (18.95, 2.0), (18.95, 3.2), (18.6, 4.3), (17.8, 5.05), (16.7, 5.2), (15.8, 4.7)]
-CURL_BALL, CURL_SIZE = (16.95, 3.5), (1.4, 1.4)
-CURL_LINE = [(17.3, 2.0), (18.1, 2.3), (18.5, 3.1), (18.35, 4.0), (17.75, 4.75), (16.9, 5.05)]
-NOTCHED = [(15.2, .6), (16.5, .8), (17.2, 1.0), (17.8, 1.12), (18.15, .95), (18.4, .72), (18.45, 1.05), (18.2, 1.45), (17.6, 1.68), (16.8, 1.72), (16.0, 1.95), (15.2, 2.1)]
+# The snout from the front, read on view 2 unrolled for either head (-1 left, 1 right): one thin flat plate with a crisp edge. A narrow
+# bridge comes down from the brow and widens to the front into two arms, with a pocket under each. h < 0 lies on view 1's flank
+PLATES = {-1: [[(15.12, -.05), (16.0, -.13), (17.0, -.18), (17.6, -.3), (17.87, -.62), (17.75, -.88), (17.4, -.93), (17.1, -1.1), (17.5, -1.42), (18.1, -1.56), (18.6, -1.35),
+                (19.0, -.9), (19.27, -.2), (19.18, .36), (18.97, .92), (18.65, 1.27), (18.03, 1.52), (17.3, 1.66), (16.7, 2.15), (15.95, 2.55), (15.7, 2.25), (15.9, 1.55),
+                (16.3, 1.27), (17.2, 1.24), (17.7, .95), (17.4, .73), (16.7, .75), (16.0, .76), (15.6, .4)],
+               [(17.95, -1.85), (18.6, -1.72), (19.1, -1.6), (19.4, -2.1), (19.3, -2.7), (18.8, -2.6), (18.3, -2.2)]],
+          1: [[(15.05, -.3), (15.1, -.8), (15.8, -.62), (16.35, -.74), (16.78, -.95), (16.9, -1.46), (17.2, -2.16), (17.5, -2.7), (17.9, -3.2), (18.4, -3.3), (18.85, -2.65),
+               (19.1, -2.1), (18.98, -1.2), (18.6, -.76), (18.42, -.13), (18.4, .43), (18.05, .9), (17.83, .57), (17.68, .16), (17.45, .32), (17.0, .55), (16.55, .36),
+               (16.1, .19), (15.4, .06)]]}
+NOSTRIL = {-1: [(17.8, -1.7), (18.2, -1.72), (18.7, -1.58), (19.15, -1.45)], 1: [(18.2, -3.0), (17.98, -2.4), (17.98, -1.85), (18.35, -1.62), (19.05, -1.62)]}
+# the curl on view 2's flank and the cut that winds into it round a small tongue; view 1's flank has a lower one
+CURLED = {-1: [(15.65, 3.5), (15.9, 3.1), (16.6, 2.85), (17.0, 2.45), (17.4, 2.13), (18.2, 2.05), (18.75, 2.5), (18.8, 3.2), (18.3, 3.95), (17.4, 4.35), (16.4, 4.3), (15.85, 3.95)],
+          1: [(15.25, 3.0), (15.5, 2.4), (16.2, 1.95), (17.2, 1.62), (18.0, 1.75), (18.2, 2.4), (17.95, 3.1), (17.4, 3.85), (16.7, 4.25), (15.9, 4.1), (15.4, 3.6)]}
+CURL_LINE = {-1: [(17.0, 2.35), (16.85, 2.8), (17.05, 3.25), (17.5, 3.5), (17.95, 3.4)], 1: [(18.2, 2.0), (17.3, 1.85), (16.6, 2.05), (16.35, 2.5), (16.6, 2.95), (17.05, 3.1)]}
+TONGUE = {-1: (17.9, 2.85), 1: (17.3, 2.45)}
+CURLED_1 = [(15.55, 3.7), (15.7, 2.95), (16.2, 2.4), (17.0, 2.15), (17.9, 2.1), (18.55, 2.35), (18.9, 2.95), (18.75, 3.8), (18.2, 4.6), (17.3, 5.0), (16.4, 4.95), (15.8, 4.45)]
+CURL_LINE_1 = [(18.75, 3.3), (18.45, 2.72), (17.8, 2.5), (17.15, 2.75), (16.95, 3.3), (17.15, 3.85), (17.6, 4.1)]
+BED, PLATE = -.28, .3                   # mm, the ground of the pockets round the plate, and its top
 CROWN_EYE = (14.2, 0)
 BROW_CORD = [(13.35, .75), (13.75, 1.05), (14.3, 1.2), (14.9, 1.14), (15.45, .85)]
 
@@ -203,22 +218,21 @@ def rope(m: Map, line, half, top: float, foot: float = GROUND) -> None:
     m.z = np.maximum(m.z, np.where(near < w, foot + (top - foot) * np.sqrt(np.clip(1 - (near / w) ** 2, 0, 1)), -9))
 
 
-@lru_cache(maxsize=1)
-def halves(long: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """(x, h, the heights of view 2's half, of view 1's half)."""
+@lru_cache(maxsize=2)
+def halves(long: float, side: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """(x, h, the heights of view 2's half, of view 1's half) of the head `side`."""
     m = Map(long)
     for at, half, top in RINGS:
         m.z = np.maximum(m.z, np.where(abs(m.X - at) < half, GROUND + (top - GROUND) * np.sqrt(np.clip(1 - ((m.X - at) / half) ** 2, 0, 1)), -9))
     m.lay(SADDLE, -.16, .8)
     m.lay(grown(THROAT, .08), .2, .85)
     m.lay(curve(FRILL), .05, 1.0)
-    dome = -.15 + 1.1 * np.sqrt(np.clip(1 - np.abs((m.X - 10.65) / 2.95) ** 3, 0, 1)) - .3 * m.H ** 2                                                  # the crown: a gentle dome, the leaves' rims lie over its flanks
+    dome = -.15 + 1.1 * np.sqrt(np.clip(1 - np.abs((m.X - 10.65) / 2.95) ** 3, 0, 1)) - .3 * m.H ** 2  # the crown: a gentle dome, the leaves' rims lie over its flanks
     m.z = np.maximum(m.z, np.where((t := m.swell(curve(CROWN))) > 0, np.minimum(dome, GROUND + 1.9 * np.sqrt(t)), -9))
     m.lay(grown(JAW, .06), .2, .7)
     m.lay(grown(LIP, .08), .28, .8)
     for line, top, full in WAVES:
         m.lay(grown(line, .1), top, full)
-    m.lay(curve(SNOUT), .42, 1.5)
     m.lay(grown(HORN, .32), -.45, 2.0)                                          # the ledge the horn lies on
     m.lay(grown(EYE_CELL, .08), .3, .75)
     m.lay(grown(HOOK_BALL, .15), .4, .95)
@@ -229,7 +243,10 @@ def halves(long: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]
     m.z = np.maximum(m.z, GROUND + .4 * rise * rise * (3 - 2 * rise))
     m.soften(VALLEY)
     m.hollow(curve(MOUTH), .55)
-    m.ball(CURL, (.5, .5), .22)
+    m.cut(UNDERCUT, [.25, .36, .38, .4, .4, .36, .24], [.05, .26, .3, .32, .34, .3, .08])
+    m.z = m.z - .45 * np.exp(-(np.hypot(m.X - CURL[0], m.H - CURL[1]) / .88) ** 6)        # room round the curl
+    m.ball(CURL, (.62, .62), .5)
+    rope(m, TENDRIL, [.42, .36, .3, .26, .2], .42)
     m.ball(HORN_BEAD, (.36, .7), .2)
     # the eye on the flank: a drop cut free round its ball
     m.hollow(curve(LID), .3, 1.2)
@@ -252,16 +269,43 @@ def halves(long: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]
         for sign in (1, -1):
             way = np.array([np.cos(w), sign * np.sin(w)])
             m.cut([np.array(FRILL_BEAD) + .75 * way, np.array(FRILL_BEAD) + rng.uniform(1.5, 2.2) * way], [.18, .15, .1], [.12, .1, .02])
-    m.lay(curve(CURLED), .5, 1.1)
-    m.ball(CURL_BALL, CURL_SIZE, .68, foot=-.35)
-    m.soften(.05)
-    m.z = np.minimum(m.z, np.where(m.swell(curve(NOTCHED)) > 0, .1 - (.3 + .5 * ease((m.X - 15.7) / 2.2)) * np.tanh(3 * m.swell(curve(NOTCHED))), 9))      # it opens to the cheek
-    m.cut(CURL_LINE, [.2, .3, .32, .32, .2], [.04, .16, .2, .17, .04])
-    m.soften(.04)
-    both = m.folded()
-    h = np.arange(both.shape[1]) * GRID
+    flanks = muzzle(m, side, 1), muzzle(m, side, -1)
+    flanks[1].cut(LEAF_NOTCH, [.25, .42, .5, .4], [.05, .4, .55, .4])             # on view 1's flank the leaf's tip is notched deep
+    flanks[1].soften(.04)
+    two, one = (f.folded() for f in flanks)
+    h = np.arange(two.shape[1]) * GRID
     X, H = np.meshgrid(m.x, h, indexing='ij')
-    return m.x, h, both - scales(X, H), both - pits(X, H)
+    return m.x, h, two - scales(X, H), one - pits(X, H)
+
+
+def on_flank(points, flank: int) -> list:
+    """Places read across the face on view 2, h > 0 on its own flank, as the map of one flank (1 view 2's, -1 view 1's) has them."""
+    def h_1(h):                                                                  # h < 0 was read by the angle; the map of view 1 is wider there
+        return h if h >= 0 else -float(np.interp(MIDDLE - h, OTHER[1], OTHER[0]))
+    return [(x, flank * h_1(h)) for x, h in points]
+
+
+def muzzle(base: Map, side: int, flank: int) -> Map:
+    """The head's map with its snout, as one flank has it."""
+    m = copy(base)
+    if flank > 0:
+        m.lay(grown(CURLED[side], .18), .8, 1.5)
+        tongue, line = TONGUE[side], CURL_LINE[side]
+    else:
+        m.lay(curve(CURLED_1), .2, 1.5)
+        tongue, line = (17.75, 3.3), CURL_LINE_1
+    m.z = m.z - .08 * np.exp(-(np.hypot(m.X - tongue[0], m.H - tongue[1]) / .7) ** 4)        # the tongue lies lower than the band round it
+    m.cut(line, [.24, .28, .3, .3, .28, .24, .2], [.1, .24, .28, .28, .24, .14, .03])
+    front = ease((m.X - 14.6) / .8)                                              # the muzzle's grooves are worn round: no teeth where forms meet
+    m.z = m.z + front * (gaussian_filter(m.z, .09 / GRID) - m.z)
+    bed = ease((m.X - 15.0) / .5) * ease((19.25 - m.X) / .4) * ease((2.7 - np.abs(m.H)) / .5)
+    m.z = m.z + bed * (np.minimum(m.z, BED) - m.z) * (m.swell(curve(CURLED[side] if flank > 0 else CURLED_1)) == 0)
+    m.soften(.05)
+    for line in PLATES[side]:
+        m.lay(curve(on_flank(line, flank)), PLATE, 3.0, foot=BED)
+    m.cut(on_flank(NOSTRIL[side], flank), [.24, .3, .3, .3], [.2, .45, .45, .35])
+    m.soften(.045)
+    return m
 
 
 def scales(X: np.ndarray, H: np.ndarray) -> np.ndarray:
@@ -272,7 +316,7 @@ def scales(X: np.ndarray, H: np.ndarray) -> np.ndarray:
             u, v = X - x - rng.normal(0, .02), H - h - rng.normal(0, .02)
             r, a = np.hypot(u, v), np.arctan2(v, u)
             arc = np.exp(-((r - .22) / .055) ** 2) * (np.cos(a) > -.25)
-            out = np.maximum(out, .018 * arc * np.clip((13.4 - X) / .5, 0, 1) * np.clip((X - 8.3) / .5, 0, 1))
+            out = np.maximum(out, .013 * arc * np.clip((13.4 - X) / .5, 0, 1) * np.clip((X - 8.3) / .5, 0, 1))
     return out
 
 
@@ -309,7 +353,7 @@ def on_map(x: np.ndarray, h: np.ndarray, lower: np.ndarray, side: int) -> np.nda
 
 def height(x: np.ndarray, turn: np.ndarray, long: float, side: int = -1) -> np.ndarray:
     """mm over the head's outline at x mm along the axis and `turn` radians round it (0 away from the wrist, + to view 1)."""
-    gx, gh, two, one = halves(long)
+    gx, gh, two, one = halves(long, side)
     y = (turn + np.pi) % (2 * np.pi) - np.pi
     y = y * ROUND
     lower = y < MIDDLE

@@ -106,6 +106,7 @@ JAW = [(120, 1040), (290, 825), (390, 772), (500, 740), (650, 692), (740, 668), 
 AXIS = [(160, 660), (300, 550), (500, 440), (700, 400), (860, 395), (958, 392)]       # the head's own middle line
 # half width across the wrist, mm, at these shares of the axis
 WIDE = [(0, 4.55), (.12, 5.0), (.35, 6.45), (.6, 6.45), (.75, 5.75), (.88, 4.95), (.95, 4.3), (1, 3.5)]    # by view 2's outline
+WIDE_1 = [(0, 4.55), (.12, 5.0), (.35, 6.45), (.6, 6.35), (.75, 5.0), (.82, 3.8), (.88, 3.2), (.95, 3.5), (1, 3.3)]   # view 1's flank: view 2 shows it cut away under the muzzle
 RIGHT_LARGER = (1.09, 1.03)            # the right head against the left one in view 1, along its axis and across it
 SQUARE = 2.25                          # superellipse exponent of the head's section
 
@@ -138,11 +139,12 @@ def rough_head(n: int = 160, m: int = 180) -> trimesh.Trimesh:
     up = np.array([_reach(o, w, brow) for o, w in zip(c, out)])
     down = np.array([_reach(o, -w, jaw) for o, w in zip(c, out)])
     share = np.linspace(0, 1, n)
-    wide = PchipInterpolator(*np.array(WIDE).T)(share)
+    wide, wide_1 = (PchipInterpolator(*np.array(w).T)(share) for w in (WIDE, WIDE_1))
     phi = np.linspace(0, 2 * np.pi, m, endpoint=False)
     a, b = np.cos(phi), np.sin(phi)
     half = np.where(a[None] > 0, up[:, None], down[:, None])
-    r = (np.abs(a[None] / half) ** SQUARE + np.abs(b[None] / wide[:, None]) ** SQUARE) ** (-1 / SQUARE)
+    across = np.where(b[None] > 0, wide_1[:, None], wide[:, None])
+    r = (np.abs(a[None] / half) ** SQUARE + np.abs(b[None] / across) ** SQUARE) ** (-1 / SQUARE)
     rings = np.concatenate([c[:, None] + out[:, None] * (r * a)[..., None], (r * b)[..., None]], -1)
     v = np.vstack([rings.reshape(-1, 3), np.append(c[0], 0), np.append(c[-1], 0)])
     i, j = np.meshgrid(np.arange(n - 1), np.arange(m), indexing='ij')
@@ -358,7 +360,7 @@ def on_the_right(solid: m3d.Manifold) -> m3d.Manifold:
 # ---------------------------------------------------------------- the pierced hoop
 
 CELLS_ROUND, PITCH = 9, 3.42            # openings round the tube and mm along it, both by the spectrum of view 1 unrolled (phase in DRIFT)
-RIM = .6                               # mm, plain edge at the split: the photo's openings run almost to it
+RIM = .5                               # mm, plain edge at the split: the photo's openings run almost to it
 SPLIT = .40                            # mm between the closed halves
 BOW = .6                               # mm the split bows towards the long half in the middle of the tube, read on view 1
 HINGE_AT = (537 * 1.1332, 1455 * 1.1332)       # middle of the split in view 1, px
@@ -466,7 +468,7 @@ def places_read() -> dict[str, list[float]]:
 def named_openings(s0: float, s1: float, solid, drift, off: dict) -> list[tuple[str, Polygon]]:
     """The openings between two places of the hoop where view 1 shows them, clear of the plain areas, drawn in (mm along the hoop, mm
     round it, 0 = away from the wrist); a remnant that would not cast stays metal."""
-    rng = np.random.default_rng(int(s0 * 100) + 15)
+    rng = np.random.default_rng(1915 + int(s0 > 40))
     field = box(s0, -99, s1, 99).difference(solid)
     row = 2 * np.pi * TUBE_R / CELLS_ROUND
     knots, on, up = np.array(drift).T
@@ -525,9 +527,12 @@ def all_openings(off: dict) -> list[tuple[str, Polygon]]:
     """Both halves' openings by name; `off`: how far each stands off the even order, and its size."""
     s, end = along(HINGE_AT), hoop().x[-1]
     plain = unary_union([oval(s, .1, APART), oval(along(PLATE_AT), .1), at_split(s)])
-    return named_openings(.35, s, plain, DRIFT_SHORT, off) + named_openings(s, end - .35, plain, DRIFT_LONG, off)
+    both = named_openings(-UNDER, s, plain, DRIFT_SHORT, off) + named_openings(s, end + UNDER, plain, DRIFT_LONG, off)
+    # the collars cover the net's ends, as in the photo; a slit of an opening that would peep out beside one stays metal
+    return [(n, f) for n, f in both if f.bounds[2] > PEEPS and f.bounds[0] < end - PEEPS]
 
 
+UNDER, PEEPS = .75, .7                 # mm: how far the net runs on under the collars; how much of an opening shows beside one, at least
 PAST = .4                              # mm a cutter runs past the wall on both sides
 WORN = .09                             # mm, an opening's outer edge is broken at 45 degrees and the polish rounds it: the bars look slimmer
                                        # than the BAR they keep below. Drawn round it fails the printer's facet limits against the skin
@@ -623,7 +628,7 @@ def roundel(at: float, apart: float = 0.0) -> m3d.Manifold:
 
 HINGE_MM = 4.7                         # length of the hinge across the hoop
 KNUCKLE = 1.05                         # mm, its radius: .54 of wall round the pin's hole, .5 is asked of cast gold (cast.wall.hinge_tube)
-AXIS_DEEP = .80                        # mm the pin lies under the hoop's skin: a seat round it then meets the skin at 52 degrees, broken by FLARE. A pin that
+AXIS_DEEP = .90                        # mm the pin lies under the hoop's skin: a seat round it then meets the skin at 46 degrees, broken by FLARE. A pin that
                                        # lies a whole knuckle deep cuts the skin at a grazing angle, down to a blade
 FLARE = .22                            # mm of the seats' edge broken at the skin
 SEAT, SEAT_WALL = .25, .65             # mm between a knuckle and the other half's seat; solid gold behind the seat
@@ -639,8 +644,10 @@ REMARKS = ('FOR THE CUSTOMER: the heads will turn under a loose wrist; order the
            'FOR THE GOLDSMITH: cast the two halves, the clasp pin and its ball, four files. Hinge pin: 18k drawn wire, riveted at both ends, not cast.',
            'Clasp pin: turn its end to 1.0 mm, cut M1 right-handed, 2 mm long; saw the end 0.2 mm wide, 1.2 deep, and spring it open so that the ball turns '
            'stiffly. Ball: drill 0.75, tap M1, 2.2 deep.')
+RIM_FILED, RIM_UNEVEN = .13, .05        # mm taken off the outer edge of the tube's mouths, and how far their rims rise and fall
 BUTTON = (1.46, 2.5)                  # radius and depth of the recess that the pin's button lies in
-STRAP = 2.9                            # mm, half width of the straps that root the knuckles: the muzzles cover them
+STRAP, STRAP_1 = 2.9, 1.7              # mm, how far the straps that root the knuckles reach to either side: the muzzles cover them
+MEET = .42                             # mm between the two muzzles along the hoop: .3 or more square to the wavy cut
 APART_CLASP = .35                      # mm between the knuckles, and between a knuckle and the other head
 
 
@@ -756,18 +763,34 @@ def clasp_knuckles() -> tuple[m3d.Manifold, m3d.Manifold, m3d.Manifold, m3d.Mani
     third = (2 * CLASP_HALF - 2 * APART_CLASP) / 6
     x, y = on_plane(CLASP_AT)
 
+    def tube(z0: float, z1: float) -> m3d.Manifold:
+        """A knuckle; an end that is a mouth of the clasp has its outer edge filed off and is a little uneven, as by hand."""
+        a, b = (RIM_FILED if abs(z) == CLASP_HALF else 0 for z in (z0, z1))
+        low = [[1.2, z0], [CLASP_R - a, z0]] + ([[CLASP_R, z0 + a]] if a else [])
+        high = ([[CLASP_R, z1 - b]] if b else []) + [[CLASP_R - b, z1], [1.2, z1]]
+        body = m3d.Manifold.revolve(m3d.CrossSection([np.array([[0, z0], *low, *high, [0, z1]])]), 120)
+
+        def uneven(p):
+            p = np.array(p)
+            turn = np.arctan2(p[:, 1], p[:, 0])
+            p[:, 2] += np.where(CLASP_HALF - np.abs(p[:, 2]) < .5, RIM_UNEVEN * (np.sin(2 * turn + .8) + .5 * np.sin(3 * turn)), 0) * np.sign(p[:, 2])
+            return p
+        return body.warp_batch(uneven).translate([x, y, CLASP_LOW])
+
     def rooted(side: int, z0: float, z1: float) -> m3d.Manifold:
         """A knuckle and the strap that roots it in its head, lower than the tube's open end."""
-        strap = [max(z0, -STRAP), min(z1, STRAP)]
+        strap = [max(z0, -STRAP), min(z1, STRAP_1)]
+        if strap[1] <= strap[0]:                                                  # the muzzle itself holds this one
+            return tube(z0, z1)
         root = m3d.Manifold.cube([3.0, 2.4, strap[1] - strap[0]]).translate([x + side * 1.5 - 1.5, y - .6, strap[0] + CLASP_LOW])
-        return upright(CLASP_R, z0, z1) + root
+        return tube(z0, z1) + root
     outer = [(-CLASP_HALF, -third - APART_CLASP), (third + APART_CLASP, CLASP_HALF)]
     left, right = rooted(-1, -third, third), rooted(1, *outer[0]) + rooted(1, *outer[1])
     big = CLASP_R + APART_CLASP
 
     def beyond(side: int) -> m3d.Manifold:
         """What lies past the line where the muzzles meet, so that they never touch: 1 right of it, -1 left."""
-        block = m3d.Manifold.cube([4.0, 20, 20], True).translate([side * (2.0 - APART_CLASP / 2), 0, 0]).refine_to_length(.5)
+        block = m3d.Manifold.cube([4.0, 20, 20], True).translate([side * (2.0 - MEET / 2), 0, 0]).refine_to_length(.5)
 
         def move(p):
             p = np.asarray(p)
