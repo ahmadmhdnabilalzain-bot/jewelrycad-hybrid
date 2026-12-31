@@ -18,7 +18,7 @@ FIT_DEGREE = 8           # over the whole declared arc: follows a taper, not a w
 PLANES_MM = (-0.4, 0.0, 0.4)
 
 
-def measure(metal: trimesh.Trimesh, arc_deg: float) -> float | None:
+def measure(metal: trimesh.Trimesh, arc_deg: float, bore: bool = True) -> float | None:
     """The worst peak-to-trough ripple, mm, over `arc_deg` each side of the bottom; None where no band is found there."""
     grid = np.radians(np.arange(-arc_deg, arc_deg + 0.25, 0.5))
     if arc_deg >= 180:
@@ -31,7 +31,7 @@ def measure(metal: trimesh.Trimesh, arc_deg: float) -> float | None:
         faces = _faces(section.discrete, grid)
         if faces is None:
             return None
-        for theta, r in faces:
+        for theta, r in faces if bore else faces[1:]:      # an opened back: the outside alone
             values = np.interp(grid, theta, r, period=2 * np.pi)
             x = grid / np.radians(arc_deg)
             left = values - np.polynomial.legendre.legval(x, np.polynomial.legendre.legfit(x, values, FIT_DEGREE))
@@ -40,10 +40,11 @@ def measure(metal: trimesh.Trimesh, arc_deg: float) -> float | None:
     return worst
 
 
-def off_section(metal: trimesh.Trimesh, arc_deg: float, section) -> float | None:
+def off_section(metal: trimesh.Trimesh, arc_deg: float, section, bore_mm: float | None = None) -> float | None:
     """Peak-to-trough, mm, of (thickness at mid-width - the declared one) over `arc_deg` each side of the bottom: what
     `measure`'s fit follows as form. `section`: (degrees from the bottom, thickness) samples, the band as meant; between
-    them a monotone cubic, as cad.shanks sweeps it. None where no band is found."""
+    them a monotone cubic, as cad.shanks sweeps it. None where no band is found. `bore_mm`: the thickness is read from
+    this finger hole instead of the inner face (an opened back)."""
     grid = np.radians(np.arange(-arc_deg, arc_deg + 0.25, 0.5))
     if arc_deg >= 180:
         grid = grid[:-1]
@@ -52,7 +53,8 @@ def off_section(metal: trimesh.Trimesh, arc_deg: float, section) -> float | None
     if faces is None:
         return None
     (ti, ri), (to, ro) = faces
-    have = np.interp(grid, to, ro, period=2 * np.pi) - np.interp(grid, ti, ri, period=2 * np.pi)
+    inner = bore_mm / 2 if bore_mm else np.interp(grid, ti, ri, period=2 * np.pi)
+    have = np.interp(grid, to, ro, period=2 * np.pi) - inner
     deg, want = np.asarray(sorted(section), float).T
     off = have - PchipInterpolator(deg, want, extrapolate=True)(np.abs(np.degrees(grid)))
     return float(np.percentile(off, 99.5) - np.percentile(off, 0.5))

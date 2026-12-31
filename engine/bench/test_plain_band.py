@@ -1,5 +1,6 @@
 """The band builders say which part of their band is plain (from what they were given, never from the finished mesh),
 and the sign-off then refuses a ripple planted there."""
+from dataclasses import replace
 import sys
 import tempfile
 from pathlib import Path
@@ -103,6 +104,43 @@ def test_an_exact_shank_says_its_plain_arc_and_section():
     assert ripple.measure(out, arc) <= ripple.LIMIT_MM
     assert ripple.off_section(out, arc, said['plain_section']) <= ripple.LIMIT_MM
     assert ripple.measure(_planted(out, arc), arc) > ripple.LIMIT_MM
+
+
+def test_a_lighter_version_is_thinner_and_still_the_same_order():
+    """rg230: each version declares the section it was built with. That is no change to the customer's order; a lighter
+    version declaring another arc, or none, is."""
+    from types import SimpleNamespace
+
+    from bench import checklist
+    from jeweller.handover import _differs
+
+    order = checklist.Order('ring', inner_diameter_mm=17.35, plain_arc_deg=90.0, plain_section=((0, 1.0), (180, 1.05)))
+    piece = SimpleNamespace(order=order, built=(), camera=SimpleNamespace(to_dict=lambda: {}))
+    of = lambda **k: SimpleNamespace(**{**vars(piece), 'order': replace(order, **k)})
+    assert _differs(piece, of(plain_section=((0, 0.95), (180, 0.9)))) is None
+    for k in ({'plain_arc_deg': None}, {'plain_arc_deg': 40.0}, {'plain_section': None}, {'inner_diameter_mm': 18.0}):
+        assert _differs(piece, of(**k)) == 'another order', k
+
+
+def test_an_opened_back_is_no_ripple_and_the_outside_is_still_read():
+    """The automatic lightening opens the band from inside (test_jeweller's ring: 0.93 mm read as ripple, and no plain
+    band could have a lighter version). The order of that version says so: the bore is not judged, the outside is."""
+    def band(cut_in: float = 0.0, cut_out: float = 0.0):
+        hoop = m3d.Manifold.cylinder(3.0, 10.4, 10.4, 256, True) - m3d.Manifold.cylinder(4.0, 8.675, 8.675, 256, True)
+        groove = lambda r0, r1: (m3d.Manifold.cylinder(1.0, r1, r1, 256, True) - m3d.Manifold.cylinder(2.0, r0, r0, 256, True))
+        if cut_in:
+            hoop -= groove(8.0, 8.675 + cut_in) ^ m3d.Manifold.cube((30, 6, 3), True).translate((0, -9, 0))
+        if cut_out:
+            hoop -= groove(10.4 - cut_out, 11.0) ^ m3d.Manifold.cube((3, 30, 3), True).translate((0, -9, 0))
+        return seats.manifold_to_trimesh(hoop.rotate((90.0, 0.0, 0.0)))
+
+    order = checklist.Order('ring', inner_diameter_mm=17.35, plain_arc_deg=180, plain_section=((0, 1.725), (180, 1.725)))
+    assert checklist._ripple(band(), order) == ([], []), checklist._ripple(band(), order)
+    assert checklist._ripple(band(cut_in=1.0), order)[0], 'a recess in a bore that is meant plain'
+    opened = replace(order, opened_back=True)
+    failing, notes = checklist._ripple(band(cut_in=1.0), opened)
+    assert failing == [] and 'inside was not judged' in notes[0], (failing, notes)
+    assert checklist._ripple(band(cut_in=1.0, cut_out=0.1), opened)[0], 'a groove planted outside'
 
 
 if __name__ == '__main__':

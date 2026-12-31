@@ -168,7 +168,8 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
         metal, how = lighter_metal(piece)
         if metal is None:
             return None, how
-        lighter = replace(piece, metal=metal, as_set=_set_form(piece, metal))
+        order = replace(piece.order, opened_back=True) if how['strategy'] == 'open_back' else piece.order
+        lighter = replace(piece, metal=metal, as_set=_set_form(piece, metal), order=order)
     else:
         if changed := stones_changed(piece.stones, lighter.stones):
             raise ValueError(f'versions.lightweight: {changed}. Lay the stones once and reuse the layout')
