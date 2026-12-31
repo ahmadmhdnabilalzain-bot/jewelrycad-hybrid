@@ -1,0 +1,21 @@
+- what: writing copied from a photo could lose a dot or join two letters, and nothing would say so
+  seen: before the build; the engine's checks of letters need a typed text in a font
+  cause: a copied inscription has no typed text, and nobody may guess one
+  cure: bench.traced reads the photo's strokes, cuts a slice of the finished metal and names every stroke lost, added, joined or broken
+  proof: 12 tests; on this very seal one filled dot and one added stroke are each named at their place; the finished face has none
+  element: lettering
+  piece: met453205
+- what: wax, powder and lit walls in the cuts read as gold, so strokes came out thin, stepped or broken
+  seen: beside the photo at five times its size; the check could not see it, it compares with the same reading
+  cause: the reading takes what is dark for the cut, and old wax is bright
+  cure: every hidden place is a Mend with its reason, drawn along the wall of the cut and not as a box; unsure ones go to the reader
+  proof: the enlarged quarters show the outline on the photo's own edges; NOTES.md lists every place
+  element: lettering
+  piece: met453205
+- what: the walls of the cuts looked beaded, and the sign-off refused the mesh in them
+  seen: matt picture; "turn p95 29 deg" in a trial sign-off
+  cause: the mesh crossed the sharp bottom of each V at random, and the walls started exactly on the face, which left slivers
+  cure: the bottom is rounded by 0.03 mm as a graver leaves it, and the cut starts a hair above the face
+  proof: the detail check passes with 0 faults of the writing
+  element: lettering
+  piece: met453205

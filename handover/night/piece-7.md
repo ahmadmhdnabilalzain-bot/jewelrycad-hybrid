@@ -1,36 +1,37 @@
 # piece-7: today's Turkish and Gulf gold (21k, 22k)
 
-State, 31 December, 21:30 UTC: **nothing built, no piece chosen for good.** Waiting for the lead's answer on the seal and on the network.
+State, 31 December, 23:30 UTC: **one piece built, Met 453205 (seal, 22k); trial sign-off only. Waiting for the lead's look, then signed. A reader of Arabic still has to approve it.**
 
-## Photos looked at (Met open access: `isPublicDomain` read in its API, the web pages not opened)
-| Object | What | Verdict |
+| | Standard | Light |
 |---|---|---|
-| Met 453205 | stamp seal, Turkey, 18th century, silver, cast and engraved, 29 high, 27 across, 17 g | photo 3909 x 3423, two views, sharp. Offered. Silver, and sacred names on it |
-| Met 881758 | gold ring, six cups, Turkey or Iraq | original only 285 x 244 px: out |
-| Met 881760 to 881763 | gold fish pendants with written discs, Turkey or Iraq | 777 x 374 px for the whole set: out |
-| Met 881764 | tughra discs on pierced beads | looks like coins, a mint's design: out |
-| Met 451790, 451069, 444640, 444653 | Iranian bracelet; Gulf earring; Turkish clasp and bracelet | not our region, or wire and applied work: out |
-| Met 452961, 453252 | Saudi gold | not public domain: out |
-| V&A O75603 | gold bangle, Muscat, 1890 | the kind we need; its terms page is blocked here: not cleared, not used |
+| Weight, 22k | 27.9 g | 23.7 g, open pocket in the stem's back |
+| Trial sign-off | castable | castable, nothing missing in any judged view |
+| Writing against the photo | 0 faults in 58 separate marks (39 no larger than a dot) | same cuts |
 
-About 5,000 Met records were searched by their data. Pictures opened: 453205, 881758, 881759, 881761, 881764, 451790, 444640, 444653; the rest were judged by their record. Wikimedia's file pages are blocked, so no licence there can be checked.
+Look at: `agent/pieces/met453205/sheet.jpg` (photo, build, matt, flipped for the reader). Places nobody can be sure of: its NOTES.md.
+Copy for study: not for sale, not to be worn, not for advertising; sacred names. Original is silver.
 
-## The seal, as read so far
-- Disc, a flared stem with flat facets, a drilled ball at its end. The face is cut mirrored: it is a working seal and must stay mirrored.
-- Read in the flipped photo, by me, not confirmed: Muhammad in the middle; Abu Bakr, Umar, Uthman and Ali round it; round the star probably
-  the names of the Seven Sleepers; figures that may be a year. **None of this may be used as text**: `islamic#isl_text_source` asks for a supplied
-  text and a person who reads Arabic.
-- The small names in the middle are cut much finer than the outer script; whether they hold the engraving floor (0.3 to 0.4) is not measured.
+Told by the trial, not failing: ridges of gold 0.46 to 0.49 mm on the face, as the photo has them; one spot of 0.04 mm2 read as paper-thin (the depth map shows
+no thin gold where I looked, so probably a fold in the mesh: not proven); relief 0.23 mm against 0.30 of the designers (it is engraving); 4 of 10 printers refuse the finest cuts.
+
+## New tool
+`bench.traced`, test `engine/bench/test_traced.py`: a copied inscription against its photo, read off the finished metal. Goes red on a lost dot,
+a joined gap, an extra stroke, a broken stroke, a filled eye, a turned copy; tried on this seal too. It cannot judge a wrong reading of the photo
+itself (wax, dust): those places are listed for a person.
+
+## Second piece: none yet
+About 5,000 Met records searched: no open, sharp photo of cast gold from Turkey or the Gulf. Ring 881758 original is 285 x 244 px; fish pendants
+881760 to 881763 777 x 374 px for the set; 452961 and 453252 are not public domain. Commons and V&A pages are blocked here and were not gone round.
+Needed: Commons opened, or one photo from the founder.
 
 ## What the pool and the engine lacked
-1. `bench.know "talismanic seal"`: NOT IN THE POOL (Seven Sleepers seals, the usual layout, which names belong).
-2. `ring.cluster`: the brief has no shank row for this kind, and nothing for a small pointed finial (no rule, page or tool).
-3. Traced calligraphy: `lettering.read_back` and `words.problems` check typed text in a font; I found no check of a traced inscription against its photo.
+1. A check of traced writing (now built). Next: it reads dark cuts only, not raised letters on a photo.
+2. `bench.know "talismanic seal"`: not in the pool (usual layout, which names belong, how deep such seals were cut).
+3. No kind for a hand seal: it is ordered as a pendant, so the stem's back counts as unseen. No vocabulary for seal plate, stem, drilled ball.
+4. A brief cannot say a relief is below the face: it refuses a negative figure.
+5. A light version thinner in a visible place is only refused at the sign-off, after ten minutes; `shown_loss.find` alone says it in one.
+6. `ring.cluster` has no shank row, and nothing for a small pointed finial.
 
 ## Traps
-- The Met closed `v1/search` on 1 October 2026 (410); `v1.1/search` answers, and `tools/photo_bank_sources.py` already uses it.
-- The Met's `web-large` copy can be an enlargement: check the pixel size of `original` before anything else. One picture a minute.
-- Commons and V&A pages: not opened by another route. Firecrawl is not allowed (HANDOVER section 2).
-
-## Next
-The lead's yes or no to the seal in 22k, with the text and its reader; a photo of today's gold with a licence we can check. Then reading, brief, build.
+- The Met's `v1/search` is closed (410); use `v1.1/search`. Its `web-large` can be an enlargement: read the size of `original`.
+- A cut that starts exactly on a face leaves slivers and fails the mesh check: start it a hair above.

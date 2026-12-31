@@ -9,6 +9,7 @@
 - Cast: the whole face with its wide lines, border and star. Recut by hand after casting: every line under 0.3 mm (small names in the middle, points of dots, thin ends).
 - Depth of the cuts is ours, 0.32 mm: one light does not tell it.
 - The tool for the writing is `bench.traced`: it cuts a slice of the finished metal and compares it with the photo, stroke by stroke. A fault stops the build.
+- The light one keeps every outline. Its gold comes out of the stem from the back flat, the one side neither photo shows: an open pocket, 1 mm of gold round it. A first light one with a thinner stem was refused: it showed.
 - Lines thinner than 0.12 mm on the photo are cut 0.12 mm wide.
 - Wax, powder and rust hide parts of the cuts. Each place below was followed by eye. Places are px in the cut-out picture, from the upper left.
 
