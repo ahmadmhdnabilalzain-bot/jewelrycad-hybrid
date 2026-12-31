@@ -104,7 +104,7 @@ def slab(top: np.ndarray, bottom: np.ndarray) -> m3.Manifold:
 
 
 def ball(at, radius: float) -> m3.Manifold:
-    return m3.Manifold.sphere(radius, 24 + 8 * round(4 * radius)).translate(tuple(map(float, at)))
+    return m3.Manifold.sphere(radius, 48 + 8 * round(4 * radius)).translate(tuple(map(float, at)))
 
 
 def prism(outline: np.ndarray, z0: float, z1: float) -> m3.Manifold:
@@ -378,7 +378,7 @@ def sheet(ground, arch, over: float = 0.0) -> m3.Manifold:
     """A scale's tongue: it comes out of the metal and rises to its tip. over: mm its skin is lifted, for its finish."""
     a, tip, b = (np.asarray(p, float) for p in arch)
     root = (a + b) / 2
-    v, u = np.meshgrid(np.linspace(0, 0.992, 18), np.linspace(-1, 1, 22), indexing='ij')
+    v, u = np.meshgrid(np.linspace(0, 0.992, 28), np.linspace(-1, 1, 34), indexing='ij')
     at, up = ground.lay(root + (u * np.sqrt(1 - v ** 2))[..., None] * (b - a) / 2 + v[..., None] * (tip - root))
     rise = STEP_UP * (1.06 * v ** 2 - .06) + PILLOW * (1 - u ** 2) * 4 * v * (1 - v)
     return slab(at + (rise + over)[..., None] * up, at - 0.3 * up)
@@ -493,8 +493,14 @@ def scallops(e: Eye) -> list[tuple[np.ndarray, np.ndarray]]:
 
 def eye_notch(e: Eye) -> m3.Manifold:
     """Patina: the notches between the petals, under their dishes."""
-    notch = m3.Manifold.cylinder(1.2, 4.72, 4.72, 160) - m3.Manifold.cylinder(1.2, STONE / 2, STONE / 2, 160)
+    notch = m3.Manifold.cylinder(.85, 4.72, 4.72, 160) - m3.Manifold.cylinder(.85, STONE / 2, STONE / 2, 160)
     return e.place(notch.translate((0, 0, SEAT - .63)))
+
+
+def eye_petals(e: Eye) -> m3.Manifold:
+    """photo: the petals themselves are darker than the wires round them."""
+    ring = m3.Manifold.cylinder(2.5, 4.92, 4.92, 160) - m3.Manifold.cylinder(2.5, STONE / 2, STONE / 2, 160)
+    return e.place(ring.translate((0, 0, SEAT + .22)))
 
 
 def eye_shade(e: Eye) -> m3.Manifold:
@@ -615,8 +621,8 @@ def inside(outline: np.ndarray, points: np.ndarray) -> np.ndarray:
 
 
 EAR_WIRE = 0.80                                         # photo
-GRAIN = 0.27                                            # photo: a grain is 17-19 px, 25 px from the next: dark floor shows between them
-GRAIN_UP, SEAM = 0.16, 0.02                             # its middle over the sheet, and the solder it stands in: no slit under a grain
+GRAIN = 0.29                                            # photo: a grain is 17-19 px, 25 px from the next: dark floor shows between them
+GRAIN_UP, SEAM = 0.19, 0.02                             # its middle over the sheet, and the solder it stands in: no slit under a grain
 GRAIN_IN = 0.02                                         # how far from the head's oval they start: half under its rope
 UNEVEN = 0.030                                          # mm that places and sizes differ, as hand-laid grains do. decided
 
@@ -679,9 +685,9 @@ def tuft(arches) -> m3.Manifold:
 def dome_solid(inset: float) -> m3.Manifold:
     """The dome filled solid, `inset` mm inside its skin; an inset one runs out at the back, so that it cuts the shell open."""
     r = np.sin(np.linspace(0, np.pi / 2, 900)) ** (2 / FULL)
-    profile = resampled(np.c_[r * (RIM_X + RIM_Y) / 2, SKIRT + DOME * np.maximum(1 - r ** FULL, 0) ** (1 / FULL)], 0.22)
+    profile = resampled(np.c_[r * (RIM_X + RIM_Y) / 2, SKIRT + DOME * np.maximum(1 - r ** FULL, 0) ** (1 / FULL)], 0.13)
     out = profile[1:, 0] / ((RIM_X + RIM_Y) / 2)
-    at, up = Dome(edge=1.0).lay(out[:, None, None] * oval(step=.2)[0])
+    at, up = Dome(edge=1.0).lay(out[:, None, None] * oval(step=.13)[0])
     rings = at - inset * up
     foot = rings[-1].copy()
     foot[:, 2] = -3.0 if inset else 0.0
@@ -776,17 +782,24 @@ def patina() -> tuple[m3.Manifold, m3.Manifold]:
 
 
 PATINA = ('oxidised', 'antiqued', 'old_gold', 'satin_yellow')
-WASH = 0.03                                             # mm over the sheets that takes their deeper gold
+WASH = 0.03                                             # mm over the sheets that takes their finish
+HALO = 0.50                                             # mm to each side of a wire that the wash still darkens a little. photo
 
 
 def areas() -> tuple[m3.Manifold, ...]:
-    """The finishes of PATINA, in that order. photo: the sheets and the beak are a deeper gold than the wires on them, which
-    are rubbed bright; the back stays plain."""
+    """The finishes of PATINA, in that order. photo: the sheets are a soft bright gold that deepens towards the wires; the
+    beak and the petals round the eyes are deeper all over; the wires are rubbed bright and the back stays plain."""
     brown, black = patina()
+    eyes = [Eye.on(px) for px in traced.EYES]
     front = m3.Manifold.cube((60, 60, 20), True).translate((0, 0, 10.2))
-    under = union([dome_solid(-WASH), Field(beak_field().d - WASH).solid(), *(sheet(Dome(), a, WASH) for a in head_arches()),
+    bill = Field(beak_field().d - WASH).solid()
+    under = union([dome_solid(-WASH), bill, *(sheet(Dome(), a, WASH) for a in head_arches()),
                    *(sheet(Flat(EAR_Z[1]), mm(a), WASH) for a in traced.TUFTS)]) ^ front
-    return black, brown, under - union([brown, black]), front - union([under, brown, black])
+    halo = union([*(shade(*scale_rope(Dome(), a), HALO, .3) for a in head_arches()),
+                  *(shade(*scale_rope(Flat(EAR_Z[1]), mm(a), 0.0), HALO, .3) for a in traced.TUFTS),
+                  *(shade(*line, HALO, .3) for line in petal_lines())])
+    deeper = union([(halo + bill) ^ under, *(eye_petals(e) for e in eyes)]) - union([brown, black])
+    return black, brown, deeper, under - union([deeper, brown, black])
 
 
 def within(part: m3.Manifold) -> m3.Manifold:
