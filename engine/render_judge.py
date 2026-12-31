@@ -208,12 +208,14 @@ def catalogue_precheck(img) -> PreCheck:
     return PreCheck(not fails, fails, vals)
 
 
-def seat_check(seats_found: int, stones_placed: int, empty_seats: int, with_stones: bool = True) -> PreCheck:
+def seat_check(seats_found: int, stones_placed: int, empty_seats: int, with_stones: bool = True,
+               faults=()) -> PreCheck:
     """Founder, 2026-10-21: an empty seat renders as a gap. Seats found on the mesh vs stones placed in them: any
     empty seat in the with-stones option is not catalogue. The metal-only option shows its seats empty by design."""
     vals = {"seats_found": seats_found, "stones_placed": stones_placed, "empty_seats": empty_seats}
-    if with_stones and empty_seats > 0:
-        return PreCheck(False, [f"{empty_seats} of {seats_found} seats have no stone"], vals)
+    said = [f"{empty_seats} of {seats_found} seats have no stone"] if empty_seats > 0 else []
+    if with_stones and (said or faults):
+        return PreCheck(False, said + list(faults), vals)
     return PreCheck(True, [], vals)
 
 
