@@ -682,8 +682,10 @@ def castings(cam, step: float = STEP, light: bool = False):
     return finished(True), gems, finished(False)
 
 
-SETTER = ('The twelve beads are cast standing open, as straight pins: put each stone in, then push its beads over.',
-          'The two 0.90 stones at the ends are held by three beads each: set them by hand and check both under the loupe.',
+SETTER = ('The twelve beads are cast standing open, as straight pins: put each stone in, then push its beads over. Cut the seat into a bead no '
+          'deeper than 0.1 mm.',
+          'The two 0.90 stones at the ends are held by three beads each, open on one side (174 degrees from bead to bead, 145 between the pushed metal): '
+          'set them by hand and check both under the loupe.',
           'The stones lean 14 to 34 degrees along the ribbon: turn the ring for each.')
 
 
