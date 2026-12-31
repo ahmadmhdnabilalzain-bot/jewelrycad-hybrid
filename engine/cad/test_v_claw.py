@@ -40,11 +40,11 @@ def beyond(points, outline) -> np.ndarray:
 
 
 def v_claws(shape, L, W):
-    return [c for c in H.claw_layout(shape, L, W, SIX.get(shape)) if c.kind == "v"]
+    return [c for c in H.claw_layout(shape, L, W, SIX.get(shape), karat=18) if c.kind == "v"]
 
 
 def head_of(shape, L, W, band_w=None):
-    return H.claw_head(shape, L, W, n_claws=SIX.get(shape), band_w=band_w)
+    return H.claw_head(shape, L, W, n_claws=SIX.get(shape), band_w=band_w, karat=18)
 
 
 SIX = {"hexagon": 6}  # a hexagon's folded claws are the six on its corners
@@ -106,28 +106,28 @@ def test_switched_off_until_the_lead_has_seen_it():
     code = ("from cad import heads as H\n"
             "for shape, L, W in (('kite', 8, 6), ('trapezoid', 7, 5), ('halfmoon', 8, 5), ('hexagon', 7, 6)):\n"
             "    try:\n"
-            "        H.claw_head(shape, L, W, n_claws=6 if shape == 'hexagon' else None)\n"
+            "        H.claw_head(shape, L, W, n_claws=6 if shape == 'hexagon' else None, karat=18)\n"
             "        raise SystemExit(shape + ' was built')\n"
             "    except H.PlanGap as gap:\n"
             "        assert 'bezel' in str(gap), gap\n"
-            "H.claw_head('hexagon', 7, 6)\n")
+            "H.claw_head('hexagon', 7, 6, karat=18)\n")
     run = subprocess.run([sys.executable, "-P", "-c", code], capture_output=True, text=True,
                          env={**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1])})
     assert run.returncode == 0, run.stderr[-600:]
 
 
 def test_hexagon_follows_the_count():
-    six = H.claw_layout("hexagon", 7.0, 6.0, 6)
+    six = H.claw_layout("hexagon", 7.0, 6.0, 6, karat=18)
     assert len(six) == 6 and all(c.kind == "v" for c in six), [c.kind for c in six]
-    four = H.claw_layout("hexagon", 7.0, 6.0)
+    four = H.claw_layout("hexagon", 7.0, 6.0, karat=18)
     corners = np.vstack([c.xy for c in six])
     assert len(four) == 4 and min(np.linalg.norm(corners - c.xy, axis=1).min() for c in four) > 1.0
 
 
 def test_point_claws_of_the_older_cuts_are_unchanged():
     for shape, L, W in (("pear", 9.0, 6.0), ("marquise", 8.0, 4.0), ("heart", 6.0, 6.0), ("princess", 5.0, 5.0)):
-        head = H.claw_head(shape, L, W)
-        layout = H.claw_layout(shape, L, W, d=H.prong_d(W, shape=shape))
+        head = H.claw_head(shape, L, W, karat=18)
+        layout = H.claw_layout(shape, L, W, d=H.prong_d(W, shape=shape, karat=18))
         assert any(c.kind == "v" for c in layout)
         assert abs(head.shape.volume() - VOLUMES[shape]) < 0.02, (shape, head.shape.volume())
 
@@ -144,7 +144,7 @@ def test_held_on_the_exported_ring():
                                 ("halfmoon", 3.0, 1.8)]:
         problems = SP.problems(head_of(shape, L, W, band_w=SP.BAND_W))
         assert not problems, (shape, L, W, problems[:4])
-    four = H.claw_head("hexagon", 7.0, 6.0, band_w=SP.BAND_W)
+    four = H.claw_head("hexagon", 7.0, 6.0, band_w=SP.BAND_W, karat=18)
     assert not SP.problems(four), SP.problems(four)[:4]
 
 

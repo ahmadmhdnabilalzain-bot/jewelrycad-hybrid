@@ -705,6 +705,6 @@ decisions:
     page: agent/skills/necklaces.md
     answer: Offer a hinged bangle with safety, sized to the wrist plus 1 to 2 cm, instead of a closed one; else measure the folded hand circumference with soap or a tape and add 0.5; ask and measure
     grade: C
-    basis: bangle_size_chart and our judgement
+    basis: "bangle_size_chart and our judgement; retail size guides: a closed bangle is measured round the hand with the thumb tucked in, a hinged one round the wrist (search excerpt, page not opened)"
     agrees: []
     supersedes: []

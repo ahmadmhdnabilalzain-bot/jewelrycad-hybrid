@@ -308,6 +308,18 @@ def test_what_speaks_of_parts_or_joining_or_ships_two_files_must_declare_casting
         assert said and '2 STL' in said[0], said
 
 
+def test_the_sign_off_takes_parts_as_built_on_a_read_piece():
+    """The gate is given each body to drain, not the letters of 'as built'; the parts picture is drawn after the read
+    elements were measured against the designers' files."""
+    order = checklist.Order('ring', inner_diameter_mm=17.3, design='two')
+    hole = m3d.Manifold.cylinder(6, 8.65, 8.65, 128, True).rotate((90, 0, 0))
+    band = m3d.Manifold.cylinder(3.0, 10.15, 10.15, 128, True).rotate((90, 0, 0)) - hole
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(_mesh(band + _box(3, 3, 1.5, (0, 0, 11.05))), [], order, out, photo_stones=[],
+                                 castings='as built', elements=[{'name': 'head.prong4'}])
+        assert Path(rep['files']['parts_picture']).is_file()
+
+
 def test_the_sign_off_of_declared_castings_delivers_only_parts_and_a_named_joined_file():
     hole = m3d.Manifold.cylinder(6, 8.65, 8.65, 256, True).rotate((90, 0, 0))
     band = m3d.Manifold.cylinder(3.0, 10.15, 10.15, 256, True).rotate((90, 0, 0)) - hole
