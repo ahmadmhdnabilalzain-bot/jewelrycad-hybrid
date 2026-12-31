@@ -76,6 +76,9 @@ class Order:
     wall_mm: float | None = None      # a hollow or thin worn wall, as its builder declares it and draws it
     hollow: str | None = None         # what the hollow is ('scooped back', 'pin bore'); on a ring wall_mm is enough
     piece_type: str | None = None   # 'earring.hoop': length_mm is then its outer diameter, not its height
+    # what opens, closes or moves, and the pins put in at the bench (bench.closures)
+    closures: tuple = ()
+    pins: tuple = ()
 
     def __post_init__(self):
         if self.joint is not None and self.joint not in joint.KINDS:

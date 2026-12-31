@@ -1,0 +1,236 @@
+"""Planted faults of what opens and closes, each beside its healthy twin (bench.closures).
+Run: PYTHONPATH=engine .venv/bin/python -P engine/bench/test_closures.py"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import manifold3d as m3d
+import seats
+from bench import checklist, closures as C, rods
+from cad.bracelets import model
+from joints.base import Motion
+
+
+def box(x, y, z) -> m3d.Manifold:
+    return m3d.Manifold.cube([x[1] - x[0], y[1] - y[0], z[1] - z[0]]).translate([x[0], y[0], z[0]])
+
+
+def rod_x(x0, x1, r) -> m3d.Manifold:
+    return m3d.Manifold.cylinder(x1 - x0, r, r, 64).rotate([0, 90, 0]).translate([x0, 0, 0])
+
+
+def run(parts, hardware=(), closures=(), pins=(), kind='bracelet', metal=None, findings=()):
+    asm = model.Piece('bangle_hinged', list(parts), 60.0, 60.0, hardware=list(hardware))
+    order = checklist.Order(kind, '18k', bodies=len(parts), closures=tuple(closures), pins=tuple(pins))
+    sent = seats.manifold_to_trimesh(metal if metal is not None else asm.metal())
+    return C.check(sent, order, asm, [(n, seats.manifold_to_trimesh(s)) for n, s in findings])[0]
+
+
+def refused(bad, *words):
+    assert bad, 'passed a planted fault'
+    assert any(all(w in line for w in words) for line in bad), bad
+
+
+# ---- a clasp pin through knuckles ---------------------------------------------------------------------------------
+# two halves, each a knuckle on the X axis with a bore of 0.65
+
+def knuckles():
+    def one(x0, x1, side):
+        arm = box((x0, x1), (side * 1.9 - .9, side * 1.9 + .9), (-.8, .8))
+        return rod_x(x0, x1, 1.9) + arm - rod_x(-9, 9, .65)
+    return [('left half', one(-3, -.2, -1)), ('right half', one(.2, 3, 1))]
+
+
+def headed_pin(far=None) -> m3d.Manifold:
+    pin = rod_x(-3.5, 3.5, .54) + rod_x(3.05, 3.6, .9)          # its own head at +X
+    return pin if far is None else pin + far
+
+
+SMALL_HEAD = rod_x(-3.5, -3.05, .9)                              # what peening the wire's end makes
+BALL = m3d.Manifold.sphere(1.6, 64).translate([-4.2, 0, 0])
+PIN = C.Pin('clasp pin', (1.0, 0, 0))
+OPENS = C.Closure('clasp', ('clasp pin',), path=(Motion('slide', (1, 0, 0), 0, 8.0),), holds='pin')
+
+
+def test_a_pin_with_a_head_and_a_ball_has_no_way_in():
+    refused(run(knuckles(), [('clasp pin', headed_pin(BALL))], [OPENS], [PIN]), 'clasp pin', 'cannot be put in')
+
+
+def test_the_twin_peened_at_the_far_end_passes():
+    bad = run(knuckles(), [('clasp pin', headed_pin(SMALL_HEAD))], [], [C.Pin('clasp pin', (1.0, 0, 0), 'in')])
+    assert not bad, bad
+
+
+def test_a_ball_is_not_a_peened_head():
+    refused(run(knuckles(), [('clasp pin', headed_pin(BALL))], [], [C.Pin('clasp pin', (1.0, 0, 0), 'in')]),
+            'clasp pin', 'peen')
+
+
+def test_pin_and_ball_one_solid_with_the_bangle():
+    halves = knuckles()
+    whole = halves[0][1] + halves[1][1] + rod_x(-4, 4, .66) + BALL
+    refused(run([('bangle', whole)], [], [OPENS], [PIN]), 'clasp cannot be opened', 'one solid')
+
+
+def test_a_loose_pin_that_nothing_names_is_still_looked_at():
+    refused(run(knuckles(), [('clasp pin', headed_pin(BALL))]), 'clasp pin', 'no answer')
+
+
+def test_a_hinge_pin_in_a_blind_bore_has_no_way_in():
+    a, b = knuckles()
+    plugs = [('left half', a[1] + rod_x(-3.6, -3.0, 1.9)), ('right half', b[1] + rod_x(3.0, 3.6, 1.9))]
+    refused(run(plugs, [('hinge pin', rod_x(-2.9, 2.9, .54))], [], [C.Pin('hinge pin', (1.0, 0, 0))]),
+            'hinge pin', 'cannot be put in')
+
+
+def test_a_hinge_pin_in_a_through_bore_passes():
+    pin = rod_x(-3.05, 3.05, .54) + rod_x(3.05, 3.5, .9)
+    bad = run(knuckles(), [('hinge pin', pin)], [], [C.Pin('hinge pin', (1.0, 0, 0))])
+    assert not bad, bad
+
+
+# ---- a box clasp with a spring tongue ------------------------------------------------------------------------------
+# the box opens to +X, a lip of 0.45 at its mouth; the tongue is a leaf rooted at x 10 with a barb behind the lip
+
+def box_half():
+    shell = box((0, 9), (-2, 2), (0, 2.6))
+    inside = box((.6, 8.2), (-1.4, 1.4), (.5, 2.1)) + box((8.19, 9.1), (-1.4, .95), (.5, 2.1))
+    return shell - inside
+
+
+def tongue(press=0.0, barb=0.45, thick=0.4, length=8.0, fill=False):
+    """Pressed: the leaf bent towards -Y by `press` at its free end."""
+    x0, x1 = 10.0 - length, 10.0
+    y1 = .93
+    leaf = box((x0, x1), (y1 - thick, y1), (.6, 2.0))
+    if barb:
+        leaf += box((7.0, 8.1), (y1 - .01, y1 + barb), (.6, 2.0))
+    if fill:
+        leaf += box((2.0, 8.1), (-1.35, y1 - thick), (.6, 2.0))
+    if press:
+        def bend(P):
+            import numpy as np
+            P = np.array(P)
+            s = np.clip((x1 - P[:, 0]) / (x1 - x0), 0, 1)
+            P[:, 1] -= press * (3 * s ** 2 - s ** 3) / 2
+            return P
+        leaf = leaf.refine_to_length(.2).warp_batch(bend)
+    return leaf + box((9.3, 10.6), (-2, 2), (0, 2.6))
+
+
+def clasp(press, path=10.0, **leaf):
+    length = leaf.get('length', 8.0)
+    thick = leaf.get('thick', .4)
+    mid = .93 - thick / 2
+    return C.Closure('box clasp', ('tongue',), path=(Motion('slide', (1, 0, 0), 0, path),),
+                     pressed=(('tongue', tongue(press, **leaf)),), holds='undercut',
+                     spring=C.Spring('tongue', (10.0 - length + length, mid, 1.3), (10.0 - length + .2, mid, 1.3),
+                                     (0, -1.0, 0)))
+
+
+def test_a_tongue_with_no_undercut_is_not_held():
+    refused(run([('box', box_half()), ('tongue', tongue(barb=0))], [], [clasp(0.0, barb=0)]),
+            'box clasp', 'keeps it shut')
+
+
+def test_a_tongue_whose_spring_has_no_travel():
+    refused(run([('box', box_half()), ('tongue', tongue(fill=True))], [], [clasp(.55, fill=True)]),
+            'box clasp', 'spring')
+
+
+def test_a_clasp_without_an_answer_is_refused():
+    refused(run([('box', box_half()), ('tongue', tongue())], [], []), 'no answer')
+
+
+def test_the_box_clasp_that_works_passes():
+    bad = run([('box', box_half()), ('tongue', tongue())], [], [clasp(.55)])
+    assert not bad, bad
+
+
+def test_a_short_stiff_leaf_takes_a_set():
+    leaf = dict(length=3.2, thick=.6)
+    refused(run([('box', box_half()), ('tongue', tongue(**leaf))], [], [clasp(.55, **leaf)]), 'box clasp', 'yield')
+
+
+# ---- a lever back and the hoop it must not hit ----------------------------------------------------------------------
+
+def lever_case(hoop_at):
+    hoop = box((-1, 1), (hoop_at, hoop_at + 1), (-12, -2))
+    body = hoop + box((.7, 1), (.8, hoop_at + 1), (-2.2, 1)) + box((-1, 1), (-1, 1), (-.4, 1))
+    arm = box((-.4, .4), (-.5, .5), (-10, -1.0))
+    closure = C.Closure('lever back', ('lever',), path=(Motion('rotate', (1, 0, 0), 0, 45.0, (0, 0, -1.0)),),
+                        holds='friction')
+    return run([('hoop', body)], [], [closure], [], 'earrings', findings=[('lever', arm)])
+
+
+def test_a_lever_that_hits_the_hoop_does_not_open():
+    refused(lever_case(3.0), 'lever back', 'in the way')
+
+
+def test_a_lever_clear_of_the_hoop_opens():
+    bad = [line for line in lever_case(9.0) if 'in the way' in line]
+    assert not bad, bad
+
+
+# ---- a screw post and its back --------------------------------------------------------------------------------------
+
+def screw(left: bool = False, play: float = .04, female_left: bool | None = None):
+    male = rods.threaded_post(1.0, 0.0, 9.0, plain=1.0)
+    hole = rods.threaded_post(1.0 + 2 * play, 0.0, 11.0, plain=1.0)
+    for mesh, mirrored in ((male, left), (hole, left if female_left is None else female_left)):
+        if mirrored:
+            mesh.apply_scale([-1, 1, 1])
+    male, hole = (seats.trimesh_to_manifold(m) for m in (male, hole))
+    nut = m3d.Manifold.cylinder(3.0, 2.2, 2.2, 64).translate([0, 0, 4.0]) - hole
+    plate = box((-3, 3), (-3, 3), (-1, .6)) - m3d.Manifold.cylinder(3, .52, .52, 48).translate([0, 0, -1.5])
+    closure = C.Closure('screw back', ('nut',), holds='thread', thread=C.Thread('post', 'nut', .25, (0, 0, 0), (0, 0, 1)))
+    return run([('plate', plate)], [('post', male)], [closure], [C.Pin('post', (0, 0, -1.0))], 'earrings',
+               findings=[('nut', nut)])
+
+
+def test_a_right_hand_screw_with_room_passes():
+    bad = screw()
+    assert not bad, bad
+
+
+def test_a_left_hand_thread_is_refused():
+    refused(screw(left=True), 'screw back', 'hand')
+
+
+def test_a_nut_of_the_other_hand_does_not_go_on():
+    refused(screw(female_left=True), 'screw back')
+
+
+def test_a_thread_with_no_clearance_is_refused():
+    refused(screw(play=0.0), 'screw back', 'clearance')
+
+
+def test_a_bought_nut_reads_the_hand_off_the_post():
+    def one(left):
+        male = rods.threaded_post(1.0, 0.0, 9.0, plain=1.0)
+        if left:
+            male.apply_scale([-1, 1, 1])
+        closure = C.Closure('screw back', ('post',), holds='thread',
+                            thread=C.Thread('post', None, .25, (0, 0, 0), (0, 0, 1)))
+        plate = box((-3, 3), (-3, 3), (-1, .6)) - m3d.Manifold.cylinder(3, .52, .52, 48).translate([0, 0, -1.5])
+        return run([('plate', plate)], [('post', seats.trimesh_to_manifold(male))], [closure],
+                   [C.Pin('post', (0, 0, -1.0))], 'earrings')
+    assert not one(False), one(False)
+    refused(one(True), 'screw back', 'left')
+
+
+if __name__ == '__main__':
+    failed = 0
+    for name, test in list(globals().items()):
+        if name.startswith('test_'):
+            try:
+                test()
+                print('ok  ', name)
+            except Exception as e:      # every case is run, so that the red list is whole
+                failed += 1
+                print('FAIL', name, type(e).__name__, str(e)[:200])
+    print(f'{failed} failed')
+    sys.exit(1 if failed else 0)
