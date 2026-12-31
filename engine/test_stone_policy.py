@@ -218,7 +218,7 @@ def check_seats_modes():
                                **kw)
         elif fn == "pave_field":
             patch = S.SurfacePatch("plane", frame(x, 0), 3.5, 3.5)
-            s = S.pave_field(patch, size, layout="hex", **kw)
+            s = S.pave_field(patch, size, layout="hex", karat=18, **kw)
             p = s.meta["seat_frames"]
             assert abs(np.linalg.norm(p[1][:3, 3] - p[0][:3, 3]) - (size + 0.10)) < 1e-6
         elif fn == "seat_only":

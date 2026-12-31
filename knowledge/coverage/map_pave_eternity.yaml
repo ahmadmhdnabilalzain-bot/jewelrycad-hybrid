@@ -5,28 +5,29 @@ kind: pave_eternity
 for: [ring.eternity, shank.pave, shank.shared_prong, pave.bead_set, head.dome_pave]
 asked: 'pav[eé]|eternity|micro[- ]?pav'
 places:
-  - {decision: finger size to bore, axes: [ring size], rows: [us_size_to_bore], state: closed}
-  - {decision: coverage full, three quarter, half, third; how far down the sides, axes: [ring size, coverage], rows: [stones_on_part_of_a_ring, eternity_wear_and_choice], state: closed}
-  - {decision: resizing decides the coverage, axes: [ring size, sizes of change], rows: [eternity_resize_coverage], state: weak}
-  - {decision: which setting (shared prong, bright cut bead, U cut, channel, bezel), axes: [wear, stone size], rows: [eternity_wear_and_choice], state: weak}
-  - {decision: stone size for the band width, axes: [band width, style], rows: [pave_largest_stone_for_band, eternity_band_width], state: weak}
-  - {decision: stone sizes that exist and matching, axes: [stone size], rows: [melee_sizes, micro_pave_and_matching], state: weak}
-  - {decision: rows and row offset, axes: [band width, rows, stone size], rows: [pave_row_offset_and_band_width], state: closed}
-  - {decision: gap between stones, axes: [stone size, curve], rows: [eternity_gap_between_stones, pave_gap], state: weak}
-  - {decision: stone count and closing the circle, axes: [ring size, stone size, height], rows: [eternity_stone_count, stones_on_part_of_a_ring, pave_field_count_and_layout], state: closed}
-  - {decision: band thickness and metal below the culet, axes: [stone size], rows: [pave_band_thickness_under_stone, shank_thickness], state: weak}
-  - {decision: seat, through hole and azure, axes: [stone size], rows: [azure_behind_stone, seat_size_against_the_stone], state: closed}
-  - {decision: table height against the surface, axes: [stone size], rows: [pave_table_height, channel_stone_placing], state: closed}
-  - {decision: beads, size height number, axes: [stone size, karat], rows: [pave_bead], state: closed}
-  - {decision: shared prongs, size height number, axes: [stone size], rows: [shared_prong_size, claw_diameter, claw_height], state: weak}
-  - {decision: U cut, French and fishtail cut size, axes: [stone size, style], rows: [u_cut_and_french_pave], state: weak}
-  - {decision: rails and border width, axes: [style], rows: [metal_left_for_the_setter, pave_largest_stone_for_band, channel_wall], state: closed}
-  - {decision: channel width and walls, axes: [stone size, karat], rows: [channel_wall, channel_stone_placing], state: closed}
-  - {decision: stones on a dome or curve, axes: [stone size, radius], rows: [pave_stones_on_a_curve, metal_under_pave], state: closed}
-  - {decision: ends of a row and transition to plain shank, axes: [coverage], rows: [pave_field_ends], state: weak}
-  - {decision: underside, inside, edges, finish, axes: [stone size], rows: [pave_inside_and_finish], state: weak}
-  - {decision: setter access, before or after casting, axes: [stone type, stone size], rows: [pave_setting_access_and_order], state: weak}
-  - {decision: weight and the light version, axes: [ring size, width, thickness, karat], rows: [eternity_weight], state: weak}
-  - {decision: scale and stone shape from the photo, axes: [finger size], rows: [photo_scale_and_stone_shape], state: weak}
-  - {decision: finish and the metal it takes, axes: [metal], rows: [polishing_allowance], state: weak}
-  - {decision: checks before the file leaves, axes: [every], rows: [file_checks_before_sending], state: weak}
+- {decision: finger size to bore, axes: [ring size], rows: [us_size_to_bore], state: closed}
+- {decision: coverage full, three quarter: null, half: null, third; how far down the sides: null, axes: [ring size, coverage], rows: [stones_on_part_of_a_ring, eternity_wear_and_choice], state: closed}
+- {decision: resizing decides the coverage, axes: [ring size, sizes of change], rows: [eternity_resize_coverage], state: weak}
+- {decision: which setting (shared prong, bright cut bead: null, U cut: null, channel: null, bezel): null, axes: [wear, stone size], rows: [eternity_wear_and_choice], state: weak}
+- {decision: stone size for the band width, axes: [band width, style], rows: [pave_largest_stone_for_band, eternity_band_width], state: weak}
+- {decision: stone sizes that exist and matching, axes: [stone size], rows: [melee_sizes, micro_pave_and_matching], state: weak}
+- {decision: rows and row offset, axes: [band width, rows, stone size], rows: [pave_row_offset_and_band_width], state: closed}
+- {decision: gap between stones, axes: [stone size, curve], rows: [eternity_gap_between_stones, pave_gap], state: weak}
+- {decision: stone count and closing the circle, axes: [ring size, stone size, height], rows: [eternity_stone_count, stones_on_part_of_a_ring, pave_field_count_and_layout], state: closed}
+- {decision: band thickness and metal below the culet, axes: [stone size], rows: [pave_band_thickness_under_stone, shank_thickness], state: weak}
+- {decision: seat, through hole and azure: null, axes: [stone size], rows: [azure_behind_stone, seat_size_against_the_stone], state: closed}
+- {decision: table height against the surface, axes: [stone size], rows: [pave_table_height, channel_stone_placing], state: closed}
+- {decision: beads, size height number: null, axes: [stone size, karat], rows: [pave_bead], state: closed}
+- {decision: shared prongs, size height number: null, axes: [stone size], rows: [shared_prong_size, claw_diameter, claw_height], state: weak}
+- {decision: U cut, French and fishtail cut size: null, axes: [stone size, style], rows: [u_cut_and_french_pave], state: weak}
+- {decision: rails and border width, axes: [style], rows: [metal_left_for_the_setter, pave_largest_stone_for_band, channel_wall], state: closed}
+- {decision: channel width and walls, axes: [stone size, karat], rows: [channel_wall, channel_stone_placing], state: closed}
+- {decision: stones on a dome or curve, axes: [stone size, radius], rows: [pave_stones_on_a_curve, metal_under_pave], state: closed}
+- {decision: ends of a row and transition to plain shank, axes: [coverage], rows: [pave_field_ends], state: weak}
+- {decision: underside, inside: null, edges: null, finish: null, axes: [stone size], rows: [pave_inside_and_finish], state: weak}
+- {decision: setter access, before or after casting: null, axes: [stone type, stone size], rows: [pave_setting_access_and_order], state: weak}
+- {decision: weight and the light version, axes: [ring size, width, thickness, karat], rows: [eternity_weight], state: weak}
+- {decision: scale and stone shape from the photo, axes: [finger size], rows: [photo_scale_and_stone_shape], state: weak}
+- {decision: finish and the metal it takes, axes: [metal], rows: [polishing_allowance], state: weak}
+- {decision: checks before the file leaves, axes: [every], rows: [file_checks_before_sending], state: weak}
+- {decision: pave beads cast or raised, axes: [detail], rows: [pave_beads_cast_or_raised], state: weak}

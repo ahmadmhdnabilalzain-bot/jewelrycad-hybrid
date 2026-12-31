@@ -49,9 +49,9 @@ def _halo(centre_d: float, read_d: float, count: int) -> tuple[float, float]:
     return m, (m + RING_GAP) / chord
 
 
-def _beads(p: dict) -> tuple[float, list]:
+def _beads(p: dict, karat: int) -> tuple[float, list]:
     """(bead Ø, (x, y) of the beads): an inner and an outer one at every half pitch of the halo."""
-    bd = seats.bead_diameter(p["melee"])
+    bd = seats.pave_bead(p["melee"], karat)
     radii = seats._ring_beads(p["halo_r"], p["count"], p["melee"], bd)
     turns = [2 * math.pi * (i + 0.5) / p["count"] for i in range(p["count"])]
     return bd, [(r * math.cos(a), r * math.sin(a)) for a in turns for r in radii]
@@ -71,7 +71,7 @@ def design_eye_halo(ctx: HeadContext) -> HeadDesign | None:
     r0, base = ctx.bandinfo["r0"], ctx.bandinfo["r0"] + ctx.bandinfo["tt"]
     params = {"centre": c, "melee": m, "count": hg.count, "halo_r": round(halo_r, 4),
               "base": round(base, 4), "frame": r0 <= 0.0}
-    bd, places = _beads(params)
+    bd, places = _beads(params, int(ctx.rec.metal["karat"].value))
     od = max(c + 2 * m + RIM, 2 * (max(math.hypot(*q) for q in places) + bd / 2) + 0.1)
     params["od"] = round(od, 3)
     top = base - SINK + PLATE
@@ -130,7 +130,7 @@ def build_eye_halo(d: dict, e: dict, karat: int) -> list[Part]:
         placed.append(replace(plan._loose_placement(s, e["name"]), setting=s["setting"]))
     edge = p["od"] - 2 * p["halo_r"] - p["melee"]  # the halo's seats cleared past the disc's edge: no lip is left
     cutters += plan.bright_cuts(st[1:], edge)
-    bd, places = _beads(p)
+    bd, places = _beads(p, karat)
     bead = plan._bead(bd, plan.BEAD_LIFT * p["melee"])
     level = st[1]["position"][2]
     beads = [seats.place(bead, plan.stone_frame((x, y, level), (0, 0, 1))) for x, y in places]

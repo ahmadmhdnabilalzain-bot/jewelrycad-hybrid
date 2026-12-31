@@ -637,10 +637,10 @@ def _fancy_setting(seat, frame, L, W, girdle, culet, part) -> tuple[S.Setting, f
     return st, height, radius
 
 
-def _bead_setting(body, frame, W, culet, part) -> S.Setting:
+def _bead_setting(body, frame, W, culet, part, karat: int) -> S.Setting:
     """A seat cut into the surface with four bead pins (seats' pave bead size and height), each pin long enough
     to reach into a surface that falls away."""
-    bd = S.bead_diameter(W)
+    bd = S.pave_bead(W, karat)
     st = S.seat_only(W, frame, culet + 0.2)
     for x, y in S.prong_positions(W, 4, prong_d=bd):
         t = _surface_t(body, (frame @ [x, y, 0, 1])[:3], frame[:3, 2])
@@ -651,7 +651,7 @@ def _bead_setting(body, frame, W, culet, part) -> S.Setting:
     return st
 
 
-def _setting(body, seat, frame, part, metrics) -> tuple[S.Setting, float, float]:
+def _setting(body, seat, frame, part, metrics, karat: int) -> tuple[S.Setting, float, float]:
     """The seats.Setting of one request, the seat plane's height over the surface and the radius of its base."""
     L, W, girdle, culet = metrics
     kind, sink = seat.setting, S.RULES["sink"]
@@ -667,7 +667,7 @@ def _setting(body, seat, frame, part, metrics) -> tuple[S.Setting, float, float]
     if kind in ("pave", "bead"):
         if seat.shape != "round":
             raise _fail(part, f"{kind} setting takes round stones, not {seat.shape}")
-        return _bead_setting(body, frame, W, culet, part), 0.0, 0.0
+        return _bead_setting(body, frame, W, culet, part, karat), 0.0, 0.0
     if kind not in ("prong", "claw", "bezel"):
         raise _fail(part, f"setting {kind!r} is not prong, claw, bezel, pave, bead or flush")
     if seat.shape != "round":
@@ -701,14 +701,14 @@ def _lift_needed(tip: np.ndarray, up: np.ndarray, hole, wall: float) -> float:
     return float((-B + math.sqrt(B * B - 4 * A * C)) / (2 * A)) + 1e-3
 
 
-def _seat(body, seat, part: str, min_wall: float, finger_hole, elements: list):
+def _seat(body, seat, part: str, min_wall: float, finger_hole, elements: list, karat: int):
     """One seat on the body's surface: (setting, placement, gem frame). A head whose pavilion would reach the finger
     stands higher on its footing (record `lift_mm`). Adds the footing and the boss behind to the setting's bases."""
     p = _anchor(body, seat.position, seat.direction, part)
     surface = S.frame_at(p, seat.direction, seat.x_axis)
     metrics = _stone_metrics(seat, part)
     L, W, girdle, culet = metrics
-    st, height, radius = _setting(body, seat, surface, part, metrics)
+    st, height, radius = _setting(body, seat, surface, part, metrics, karat)
     culet_below, lift, frame = culet - height, 0.0, surface
     if finger_hole:
         lift = _lift_needed(p - culet_below * surface[:3, 2], surface[:3, 2], finger_hole, min_wall)
@@ -719,7 +719,7 @@ def _seat(body, seat, part: str, min_wall: float, finger_hole, elements: list):
                 raise _fail(part, f"the pavilion leaves {wall:.2f} mm to the finger hole, the wall is {min_wall} mm"
                                   f"{'' if not radius else f', and the head would stand {lift:.2f} mm higher'}")
             frame = S.offset_frame(surface, dz=lift)
-            st, height, radius = _setting(body, seat, frame, part, metrics)
+            st, height, radius = _setting(body, seat, frame, part, metrics, karat)
             culet_below = culet - height
     record = {"element": "seat", "detail": f"{seat.setting} {seat.shape}", "name": part,
               "size_mm": list(seat.size_mm), "surface": _rounded(p), "seat_height_mm": round(height, 3)}
@@ -786,7 +786,7 @@ def _check_stone(metal, gem, placement: StonePlacement, record: dict) -> None:
 
 def _seats(body, request: Request, elements: list) -> tuple[m3d.Manifold, list[StonePlacement]]:
     hole = request.finger_hole
-    built = [_seat(body, seat, f"seat_{i}", request.min_wall_mm, hole, elements)
+    built = [_seat(body, seat, f"seat_{i}", request.min_wall_mm, hole, elements, request.karat)
              for i, seat in enumerate(request.seats)]
     metal = S.apply_settings(body, [st for st, _ in built], max_faces=None)
     if hole:  # heads, footings and bosses stay out of the finger
