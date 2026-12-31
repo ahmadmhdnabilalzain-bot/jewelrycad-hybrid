@@ -17,7 +17,7 @@ def blunt(F, S, floor):
     held = nd.distance_transform_edt(f < 0, sampling=h)-.5*h > r; ball = nd.gaussian_filter(nd.distance_transform_edt(~held, sampling=h)-r, .7).astype(np.float32); deep = nd.distance_transform_edt(S.f < 0, sampling=h)[s]
     new = np.maximum(f, ball-.06-1.5*np.clip((.3-deep)/.15, 0, 1)).astype(np.float32); print('feather edge taken, mm3', round(float(((f < 0) & (new >= 0)).sum())*h**3, 2))
     cut = np.clip(4*nd.gaussian_filter(((f < 0) & (new >= 0)).astype(np.float32), 2.5), 0, 1)*np.clip((deep-.2)/.2, 0, 1); F.f[s] = (new+(nd.gaussian_filter(np.clip(new, -.4, .4), 3.)-np.clip(new, -.4, .4))*cut).astype(np.float32)      # the cut face evened, or the balls' steps stay as fine ribs one sees in the mouth
-THIN = [(.4, 4.75, -5.85), (-.64, 4.26, -6.12), (-1.5, 3.87, -6.31), (-2.72, 3.4, -6.75), (-3.9, 3.0, -7.3)], [(-6.0, 2.75, -8.1), (-6.4, 2.79, -8.26), (-6.8, 2.85, -8.4)]      # from the sign-offs' own lists (final mm): the left ear's edge, a true thin leaf
+THIN = [(.4, 4.75, -5.85), (-.64, 4.26, -6.12), (-1.5, 3.87, -6.31), (-2.72, 3.4, -6.75), (-3.9, 3.0, -7.3)], [(-6.0, 2.75, -8.1), (-6.4, 2.79, -8.26), (-6.8, 2.85, -8.4)], [(-.9, 2.2, -5.7), (-.48, 1.9, -5.24), (.45, 1.28, -4.4), (.71, 1.17, -3.88), (.9, 1.1, -3.4)], [(-.9, 6.45, 8.2), (-.36, 6.38, 8.13), (.2, 6.3, 8.05)]      # from the sign-offs' own lists (final mm): the left ear's edge, the rim outside the left eye, a tip of the right ear
 def swell(F, S, more=.085):
     """A leaf's thin edge, thickened as one body along a line, half on each face, fading at both ends, at most .08 mm. (One swelling per spot looked like the joints of a finger.)"""
     h = F.step; put = np.zeros(F.f.shape, np.float32)
