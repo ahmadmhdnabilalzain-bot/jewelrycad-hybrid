@@ -1,0 +1,8 @@
+- {name: plate, mm: 1.65, source: photo}
+- {name: light plate, mm: 1.25, source: own, why: 'the light one: 0.93 mm of gold stays under the deepest cut'}
+- {name: stem thick, mm: 3.9, source: photo}
+- {name: light stem thick, mm: 3.0, source: own, why: 'the light one: the wide sides come in, the outline from the front stays'}
+- {name: neck thick, mm: 2.8, source: photo}
+- {name: ball, mm: 7.5, source: photo}
+- {name: hole, mm: 3.2, source: photo}
+- {name: cut deep, mm: 0.32, source: own, why: "no depth can be read from one light; 0.3 to 0.5 is a seal engraver's usual cut, and 0.5 the casting limit"}

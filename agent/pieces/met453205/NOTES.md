@@ -1,0 +1,54 @@
+# Met 453205: seal with star, rings and writing, Turkey, 18th century (built 31 Dec 2026)
+
+- Photo: The Metropolitan Museum of Art, 1983.135.11. Public domain (open access, isPublicDomain true): https://www.metmuseum.org/art/collection/search/453205
+- **A copy for study. Not for sale, not to be worn, not for advertising: the face carries sacred names.**
+- **Not finished until a person who reads Arabic has approved sheet.jpg.** Nobody has yet. No word was typed or guessed: the photo's strokes are followed.
+- The writing is cut mirrored, as on the original. The print reads right; sheet.jpg has the flipped picture for the reader.
+- The original is silver (cast and engraved, 29 mm high, 27 mm across, 17 g). Ours is 22k gold. The same solid in silver would weigh 16.7 g: the hidden sides are read about right.
+- Front from DP299947.jpg, thickness, stem and ball from DP304313.jpg. Cut the first down with `python build.py cut DP299947.jpg front.png`.
+- Cast: the whole face with its wide lines, border and star. Recut by hand after casting: every line under 0.3 mm (small names in the middle, points of dots, thin ends).
+- Depth of the cuts is ours, 0.32 mm: one light does not tell it.
+- The tool for the writing is `bench.traced`: it cuts a slice of the finished metal and compares it with the photo, stroke by stroke. A fault stops the build.
+- Lines thinner than 0.12 mm on the photo are cut 0.12 mm wide.
+- Wax, powder and rust hide parts of the cuts. Each place below was followed by eye. Places are px in the cut-out picture, from the upper left.
+
+## For the reader to look at
+
+| Place | What |
+|---|---|
+| 540, 744 | the thin line across the frame fades out just before the ring |
+| 1227, 318 | the end of the stroke lies under wax |
+| 1037, 382 | wax where the star's line meets the letter |
+| 1436, 527 | powder in the end of the stroke; it may touch the next one |
+| 814, 616 | three or four graver scratches side by side, drawn as the one stroke they make |
+| 395, 369 | a ridge thinner than 0.1 mm between two cuts: drawn as one cut |
+| 200, 1113 | the dot's point stands a hair beside the letter (left as gold) |
+| 635, 749 | the dot stands a hair below the stroke (left as gold) |
+| 459, 1222 | the dot stands a hair beside the letter (left as gold) |
+| 703, 358 | a dot, or the end of the stroke it touches? |
+| 1518, 1158 | the dot's right point touches the border line |
+| 1488, 1205 | the dot's right point touches the border line |
+| 570, 742 | a thin line joins the frame and the letter: a slip of the graver, or meant? |
+| 1405, 973 | a small dark slit beside the letter's foot: a scratch? |
+
+## Followed by eye, sure
+
+- a speck of wax or dust shines in the cut (cut): 1271, 296; 1088, 302; 1102, 306; 1174, 427; 1197, 566; 1439, 589; 1294, 633; 1400, 670; 1424, 677; 941, 688; 128, 738; 1502, 964; 753, 1005; 1489, 1209; 785, 609; 1102, 497; 1097, 507; 1522, 927; 1307, 1077
+- yellow or white wax fills the cut; its walls are followed (cut): 1506, 1026; 1562, 1041; 1511, 1167; 1558, 1138; 1250, 1276; 1278, 1281; 1235, 1313; 1229, 1362; 1151, 1421; 524, 1465; 1021, 158; 1049, 189; 1036, 233; 977, 425; 1353, 398; 1571, 689; 1449, 891; 1407, 962; 1526, 936; 1517, 982; 1486, 983; 1151, 1352; 1194, 1371; 1230, 235; 1265, 298; 1305, 578; 1222, 577; 1222, 493; 1281, 465; 1460, 509; 1442, 584; 1435, 613
+- the lit wall of the cut, with wax on it (cut): 1538, 567; 1520, 566; 1458, 613; 1443, 585; 1209, 350; 1259, 346; 1213, 545; 1225, 578; 1358, 523; 1243, 530; 1314, 503; 1427, 432
+- the dot's own lower wall, lit (cut): 185, 1098
+- white powder fills half of the dot (cut): 1123, 283; 1166, 314
+- a glint across the stroke (cut): 1058, 369
+- wax fills the lower half of the dot (cut): 1515, 1165; 1485, 1216
+- rust and powder in the line (cut): 1033, 785
+- powder in the corner of the frame (cut): 760, 673
+- the thin end of the stroke, lit on one wall (cut): 898, 783
+- white powder crosses the stroke twice (cut): 1292, 660
+- the dot's own walls, lit (cut): 1480, 554
+- rust (gold): 1132, 225; 1188, 353; 1204, 328; 884, 777
+- rust on the bare metal (gold): 1481, 418
+- the letter's eye, half in shadow (gold): 992, 427; 1273, 503
+- a scratch (gold): 1165, 1392
+- a hair (gold): 696, 737
+- the bright edge between the stroke's end and the ring (gold): 971, 742
+- the border line runs all round: wax fills it on the right, at the top and at the lower left
