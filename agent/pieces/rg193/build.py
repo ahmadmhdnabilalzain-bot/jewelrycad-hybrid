@@ -82,6 +82,7 @@ COVE = 0.18                                     # the hollow where the sheet run
 # the lighter version: thinner below and towards the finger, the same from above
 LIGHT = {'sheet': 0.42, 'band': 0.86, 'post': 0.90}
 STEP = 0.035
+SKIN_OFF = 0.0002                                # thinning may move the skin this far: at 0.0004 the light ring's faces turn 5.16 degrees, over the 5 allowed
 POST = 'round post that carries the head on the band'
 
 # The head's outline on the photo, px. FRONT runs from the lower-right tip along the front and up the left side to the
@@ -500,7 +501,7 @@ def casting(cam: camera.Camera, light: bool = False):
     metal = Metal(cam, light)
     body = wires.solid(trace.Flat(0.0), [], metal, fillet=FILLET, step=STEP)
     body = facets.even(body, wires._Skin(metal.distance, STEP))
-    man = facets.thin(body)
+    man = facets.thin(body, SKIN_OFF)
     places = stone_places()
     # the cup's top: level under the six girdles, one step higher round the middle stone
     level, high = PETAL_Z - CUP_UNDER, PETAL_Z + LIFT - CUP_UNDER
