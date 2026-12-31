@@ -25,8 +25,8 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 22. MENDED (17e14b0a). Flat-backed stones (polki, table cut, flat pears) had no mesh, no seat record, no try in the setter and no
    label of their own; now `Stone('cabochon', extra={'outline','table','dome_mm'})` and `seats.flat_seat_cutter`. Moonstone has a density.
 23. MENDED by another session: the setter tries every cut by its true outline; flat-backed stones now go the same way.
-24. `sign_record.py` ends with exit 0 when the light weight was refused: read its line, not the exit code.
-25. `wall.hollow` holds the one declared number against every bore, stone rims too, and did not see 0.60 mm behind a pocket declared 0.75
+24. Mended: `sign_record.py` ends with 1 when a light weight was made and refused, whatever refused it.
+25. Mended: `wall.hollow` sees a declared pocket under its stone; a stone rim is not held to the pocket's number. Open: an undeclared pocket
    (its samples read no bore there). Did: the piece measures its own pocket (`gold_behind`) and joints (`bench/neck.py`) at every build.
 ## (b) Minutes
 | UTC | Step | Minutes |

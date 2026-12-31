@@ -8,6 +8,7 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 
+import export
 import final_check as F
 import seats
 from bench import checklist
@@ -53,6 +54,35 @@ def test_a_thin_wall_of_a_bore_is_refused_undeclared_and_held_to_the_number_decl
     assert bores(BLOCK - bore).status == F.PASS                                  # 0.9 of metal all round
     flange = BLOCK + m3d.Manifold.cube([7, 5, .38], True)                         # thin, and no hollow behind it
     assert bores(flange).status == F.PASS, bores(flange)
+
+
+def pocketed(behind, rim):
+    """(solid, stones): a round stone over a pocket with `behind` of metal at its back, open only under that stone, and a
+    second stone whose well leaves a `rim` beside a window through the block (a leaf beside a flower)."""
+    def well_of(d, x, low, high):
+        return m3d.Manifold.cylinder(high - low, d / 2, d / 2, 96).translate((x, 0, low))
+    x = 3.2
+    window = x + 2.02 + rim + 1.2
+    solid = (m3d.Manifold.cube([18, 9, 3], True) - well_of(6.4, -3, -1.5 + behind, .1) - well_of(4.4, -3, 0, 1)
+             - well_of(6.04, -3, .9, 2) - well_of(4.04, x, .3, 2) - well_of(2.4, window, -2, 2))
+    return solid, [export.Stone('cabochon', (d, d), (at, 0, z), (0, 0, 1), 'bezel') for d, at, z in ((6., -3, .91), (4., x, .31))]
+
+
+def test_a_pocket_under_a_stone_is_held_to_its_own_number_and_a_stone_rim_is_not():
+    def got(behind, rim, **declared):
+        solid, stones = pocketed(behind, rim)
+        mesh = seats.manifold_to_trimesh(solid)
+        return F.check_hollow_walls(mesh, F._surface(mesh), F.Expected('pendant', 1, None, **declared), stones)
+    drawn = dict(hollow='pocket behind the large stone', wall_mm=.75)
+    thin = got(.6, 1.5, **drawn)
+    assert thin.status == F.FAIL and abs(thin.value - .6) < .02, thin
+    sound = got(.75, .52, **drawn)
+    assert sound.status == F.PASS, sound                                # the rim is the stone's, not the pocket's
+    assert got(.6, .52, **drawn).status == F.FAIL                       # and does not hide the pocket's own fault
+    assert got(.6, .52, hollow='pocket', wall_mm=.6).status == F.PASS
+    bare = got(.75, .3)                                                 # a rim is judged as on a piece that declares nothing
+    assert (got(.75, .3, **drawn).status, got(.75, .3, **drawn).value) == (bare.status, bare.value) and bare.status != F.PASS, bare
+    assert got(.75, .15, **drawn).status == got(.75, .15).status == F.FAIL
 
 
 def blade(degrees, long):
