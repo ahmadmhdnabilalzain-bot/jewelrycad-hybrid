@@ -36,6 +36,7 @@ from bench.forms import Ball, Limb, Shape, Stroke  # noqa: E402
 from bench.piece import Piece, own_photo  # noqa: E402
 from bench.prism import Prism  # noqa: E402
 from bench.wires import finger_hole, one_body  # noqa: E402
+from cut_photo import cut  # noqa: E402
 from traced import GROUND, GROUND_LACE  # noqa: E402
 
 BORE_MM = 21.6                       # US 12 1/4: the table's underside and the band's inside, solved from the four views
@@ -50,10 +51,6 @@ CAMERA = dict(rot=[[0.99870859, 0.02908549, -0.04165554], [-0.04228083, 0.930421
               dist=104.98, focal=3206.26, cx=553.67, cy=345.28, width=1140, height=893)
 
 
-def mirrored(points):
-    return [(-x, y) for x, y in points]
-
-
 def rod(points, half):
     """A round stroke in any direction: its `side`, which a round section does not use, is kept off its own run."""
     p = np.asarray(points, float)
@@ -64,8 +61,6 @@ def rod(points, half):
 # ---------------------------------------------------------------- the table
 
 # the centre is traced on the top view laid flat (90 px a mm, the hexagon's middle at (785, 840))
-def mm(points):
-    return [((u - 785) / 90, (840 - v) / 90) for u, v in points]
 
 
 def smooth(points, step=.25, closed=False):
@@ -196,12 +191,15 @@ def lace():
     # the four windows and the nine plain holes, and the dishes round the near pair
     for window in U_WINDOWS:
         out.append(groove(ringed(window, .42), .1, top, .24))
-    for ring in ALMOND_WINDOWS + U_WINDOWS + HOLES:
+    for ring in ALMOND_WINDOWS + U_WINDOWS + HOLES[:-2]:
         line_ = smooth(traced(ring), .15, closed=True)
         out.append(Stroke(Prism([tuple(p) for p in line_[:-1]], z0 - 1.0, 14.0, round=.1), 'cut', .08))
     for ring in HOLES[-2:]:
         x, y = np.mean(traced(ring), 0)
         out.append(Stroke(Ball((x, y, top + .75), (1.05, 1.05, 1.0)), 'cut', .1))
+        # the photo sees gold through these two: the bore narrows and slants away from the camera
+        out.append(Stroke(rod([(x, y, top + .6), (x, y, top - .15), (x, y + .24, 11.4), (x, y + .42, z0 - .6)],
+                              [.62, .6, .44, .33]), 'cut', .06))
 
     # the bars across the windows, proud of the lace
     def bar(path, half, lift=.0):
@@ -256,13 +254,6 @@ def line(points, half, z, power=2.0, side=(0, 0, 1)):
     if isinstance(half, tuple):                   # one section (up and down, across) for the whole line
         half = np.tile(half, (len(points), 1))
     return Limb([(x, y, h) for (x, y), h in zip(points, z)], half, side, power)
-
-
-def spiral(x, y, r, turns, start, hand=1, n=28):
-    t = np.linspace(0, 1, n)
-    a = start + hand * turns * 2 * np.pi * t
-    rad = r * (1 - 0.72 * t)
-    return [(x + u * np.cos(w), y + u * np.sin(w)) for u, w in zip(rad, a)]
 
 
 GROUND_PX = 40                          # pixels a mm of the sunk ground's own map
@@ -758,8 +749,9 @@ SERPENT = {1: [((668, 676), 12.45, .75), ((668, 635), 12.5, 1.0), ((652, 585), 1
                ((608, 498), 11.5, 1.06), ((570, 455), 10.95, .94), ((556, 424), 10.6, .84), ((565, 403), 10.55, .8),
                ((590, 396), 10.65, .8), ((611, 411), 10.85, .78), ((609, 434), 11.0, .66)],
            -1: [((160, 616), 12.35, .75), ((164, 595), 12.45, .95), ((170, 565), 12.35, 1.1), ((180, 530), 12.0, 1.14),
-                ((190, 492), 11.5, 1.04), ((211, 452), 10.95, .92), ((226, 420), 10.6, .82), ((221, 395), 10.55, .78),
-                ((198, 383), 10.65, .78), ((179, 397), 10.85, .76), ((180, 421), 11.0, .64)]}
+                ((190, 492), 11.3, 1.04), ((211, 452), 10.3, .92), ((226, 420), 9.5, .82), ((221, 395), 9.25, .78),
+                ((198, 383), 9.3, .78), ((179, 397), 9.55, .76), ((180, 421), 9.8, .64)]}      # tucked under the edge: main view
+SLOT_X = {1: 11.6, -1: 10.35}
 SLOT = {1: [(580, 404), (577, 420), (580, 438), (592, 452), (608, 462)],
         -1: [(203, 389), (204, 408), (198, 426), (188, 440), (178, 449)]}
 
@@ -774,8 +766,11 @@ def serpent(sx, sy):
     y = pts[7][1]
     inner = (sx * (12.4 - .52 * abs(y) - .7), y, 11.45)
     out.append(Stroke(Limb([tuple(pts[7] - (0, 0, .35)), inner], [(.95, 1.0), (1.35, .72)], (0, 1, 0), 2.6), blend=.45))
+    if (sx, sy) == (-1, -1):                       # main view: on this side the beast's neck closes up to the head, a pinhole left
+        out.append(Stroke(Limb([tuple(pts[6]), (-10.25, -5.3, 10.6), (-10.95, -4.3, 10.6)], [(.8, .8), (.75, .8), (.6, .7)],
+                               (0, 0, 1), 2.4), blend=.3))
     face = np.array([.88 * sx, 0, .47])
-    slot = np.array([place(u, v, 11.6) for u, v in SLOT[sy]]) * (sx, 1, 1)
+    slot = np.array([place(u, v, SLOT_X[sy]) for u, v in SLOT[sy]]) * (sx, 1, 1)
     out.append(Stroke(rod([tuple(q) for q in slot], [(.19, .6), (.23, .7), (.21, .6), (.16, .35), (.12, .2)]), 'cut', .06))
     line_ = rod([tuple(q) for q in pts], half).middle
     radius = np.interp(np.linspace(0, 1, len(line_)), np.linspace(0, 1, len(half)), half)
@@ -904,7 +899,8 @@ def main(photos: Path, out: Path) -> int:
     piece = build(photos / 'sf48-154-10b.jpg')
     out.mkdir(parents=True, exist_ok=True)
     pictures(piece, photos, out)
-    rep = versions.two_versions(piece, out)
+    cut(photos / 'sf48-154-10b.jpg').save(out / 'cut.png')
+    rep = versions.two_versions(piece, out, photo=out / 'cut.png')
     std, light = rep['standard'], rep['lightweight']
     signed = summary(std) | {'lightweight': summary(light) if light else None,
                              'lightweight_reason': rep['lightweight_reason']}
