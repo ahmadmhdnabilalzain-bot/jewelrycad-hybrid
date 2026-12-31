@@ -5,6 +5,7 @@ import sys
 import tempfile
 import time
 from dataclasses import replace
+import functools
 from pathlib import Path
 
 import manifold3d as m3d
@@ -198,11 +199,23 @@ def passes_the_delivery_gates(kind, karat=18, gems=()):
 def reports_a_close_gap():
     """check.clearance_failures searches only as far as its rule: a gap under it is still reported exactly."""
     cube = m3d.Manifold.cube([1.0, 1.0, 1.0])
-    for gap, said in ((0.05, "gap 0.050 < 0.1"), (0.11, None), (0.6, None)):
+    for gap, said in ((0.05, "gap 0.050 < 0.3"), (0.11, "gap 0.110 < 0.3"), (0.31, None), (0.6, None)):
         parts = [("a", cube), ("b", cube.translate([1.0 + gap, 0, 0]))]
         found = check.clearance_failures(K.Piece("curb", parts, 0.0, 0.0))
         assert (not found) if said is None else (len(found) == 1 and said in found[0]), (gap, found)
-        assert abs(check.gap_under(parts[0][1], parts[1][1], 0.1) - min(gap, 0.1)) < 1e-6, gap
+        assert abs(check.gap_under(parts[0][1], parts[1][1], check.MIN_GAP) - min(gap, check.MIN_GAP)) < 1e-6, gap
+
+
+def only_separate_casting_files_may_fit_closer():
+    cube = m3d.Manifold.cube([1.0, 1.0, 1.0])
+    near = [("top", cube), ("bottom", cube.translate([1.12, 0, 0]))]
+    two = (("top",), ("bottom",))
+    piece = functools.partial(K.Piece, "bangle_hinged", size_mm=0.0, target_mm=0.0)
+    assert check.clearance_failures(piece(near)), "0.12 apart in one casting file: they fuse"
+    assert check.clearance_failures(piece(near, castings=(("top", "bottom"),))), "declared as one file"
+    assert not check.clearance_failures(piece(near, castings=two))
+    close = [near[0], ("bottom", cube.translate([1.05, 0, 0]))]
+    assert check.clearance_failures(piece(close, castings=two)), "under the fit"
 
 
 def refuses_what_does_not_fit():
@@ -224,6 +237,7 @@ def main():
     a_plain_anklet_is_a_fine_chain()
     stretched_end_links_hold_no_metal_twice()
     reports_a_close_gap()
+    only_separate_casting_files_may_fit_closer()
     centrelines_are_linked()
     neighbours_cannot_separate()
     for kind in KINDS:
