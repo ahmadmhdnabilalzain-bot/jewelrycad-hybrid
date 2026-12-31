@@ -1,0 +1,8 @@
+# The museum's own front view, public domain (open access): The Metropolitan Museum of Art 1989.281.98, "Ram's-head Amulet",
+# https://www.metmuseum.org/art/collection/search/547771. No picture in git. The build takes this one file, and only to know
+# the photo and set its camera; the form was read from it and three more of the museum's: 1989.281.98_lp, 1989.281.98_rp and
+# DP139144 (analysis/opus_sculptor_ram/marks.py).
+kind: pendant
+photo:
+  url: "https://images.metmuseum.org/CRDImages/eg/original/1989.281.98_front.jpg"
+  sha256: "75b4b287017fb0e8a43c05c1994b0728167b1d1b99fab1590234a25c9f46884e"
