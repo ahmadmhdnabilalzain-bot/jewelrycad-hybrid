@@ -1,0 +1,22 @@
+# Islamic, round 4 (20 other questions), judged before the new map links. Self-judged by the writer of the rows: read as an upper bound.
+# question | verdict (fit/weak/missing) | row or page section
+finest engraving | fit | engraving_and_text
+raised letter size | missing | linked raised_and_engraved_letters
+loops and size of a name pendant | weak | linked pend_name_letters
+man's ring top thickness | missing | linked signet_top_plate
+engraving depth on a ring face | missing | linked signet_engraving_depth
+walls of a seal cut | missing | linked signet_seal_mirrored
+pattern round a band | fit | isl_pattern_on_round
+amulet case | fit | isl_amulet_case
+loops of the case | fit | isl_amulet_case
+jump ring size | missing | linked bail_and_jump_ring
+chain for a name pendant | weak | linked necklace_weight_total
+scale for shrinkage | missing | linked cast_shrink_scale
+lid hinge pin | missing | linked hinge_wall_and_pin
+star openings | fit | isl_strap_width
+verse on cufflinks: which way it reads | weak | linked cufflink_face_mirror
+where not to place a verse | fit | isl_sacred_placement
+dots | fit | isl_dots_held
+bead count | fit | isl_tasbih
+crescent horns | fit | isl_crescent
+who verifies the text | fit | isl_text_source
