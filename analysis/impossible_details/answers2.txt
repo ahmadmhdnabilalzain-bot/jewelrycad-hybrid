@@ -1,0 +1,48 @@
+p01 | fine | REAL: two whole rings linked through each other | sure 88%
+p02 | impossible | clasp | a hinge on the left, and all the rest of the bangle is one unbroken band with no cut, tongue or catch | the halves have nowhere to part, so the hinge can never open | MEND: a seam opposite the hinge with a box clasp of the same width and outline | sure 90%
+p03 | impossible | pave | in the third row two oversized stones; one overlaps its small neighbour, the two press against each other and cover the beads | two stones cannot fill one place, and no metal is left for beads between them | MEND: the row laid again in even round stones of the size of the others, with a bead between each | sure 93%
+p04 | fine | REAL: an open torque cuff with ball ends; it needs no clasp | sure 97%
+p05 | fine | REAL: separate stones, each held by its own four beads | sure 94%
+p06 | fine | REAL: mixed cuts and sizes; the square stone sits in a low square rim beside the large bezel | sure 66%
+p07 | impossible | bail | the double loop above the open C ends short of it, with a clear gap between them | the bail joins nothing, so the pendant would fall | MEND: the same loops brought down and joined to the top of the C | sure 88%
+p08 | impossible | band | the shank stops on the lower left and only a hair-thin wire bridges the gap to the other end | a wire that thin would not cast whole or survive wearing | MEND: one continuous shank of the same width through the gap | sure 90%
+p09 | fine | REAL: an asymmetric fan, mirrored left to right as a pair | sure 93%
+p10 | impossible | link | the charm's link ends below the ring with a clear gap; it does not pass round it | the ball hangs on nothing | MEND: a whole link of the same outline passed round the ring | sure 93%
+p11 | fine | REAL: a ring whose shank splits in two under the head | sure 90%
+p12 | impossible | clasp | two identical riveted hinges opposite each other and no catch, seam or removable pin | both joints only turn, neither lets go, so it cannot be opened to put on | MEND: the left one stays a hinge, the right one becomes a clasp in the same round outline | sure 74%
+p13 | fine | REAL: a tension setting, the stone held between the two ends of the shank | sure 90%
+p14 | fine | REAL: a hinged bangle with a five-knuckle hinge and a box clasp | sure 72%
+p15 | fine | REAL: a hinged bangle with a slotted screw as hinge pin and a box clasp | sure 72%
+p16 | fine | REAL: a bypass bangle; its two ball ends overlap and it springs open | sure 85%
+p17 | impossible | link | a ring with a ball inside it lies within the chain and touches no link, nor the ball the ring | the charm hangs on nothing | MEND: the charm joined to the bottom link by a jump ring, its ball joined to its ring | sure 82%
+p18 | impossible | clasp | a plain closed ring where the clasp should be, with no gate, cut line or lever | it cannot be opened, and nothing else in the chain opens | MEND: a clasp of the same round outline that opens, such as a spring ring | sure 66%
+p19 | ask | stone | The second and third stones cover the same place, and two real stones cannot. May we set two whole stones of the same size side by side, each in its own rim, like the others in the row? | ASK | sure 92%
+p20 | impossible | pave | the middle five stones of the second row have slid down onto the third row and overlap it, leaving bare metal above | stones cannot lie inside one another and those have no seat of their own | MEND: the second row laid again in line with its ends, with beads between | sure 95%
+p21 | fine | REAL: a threader earring, a bar that passes through the ear on a chain with a weight | sure 90%
+p22 | ask | stone | The small stone beside the ring floats in the air with no metal near it. Is it part of the ring? We propose the ring with its centre stone only | ASK | sure 92%
+p23 | fine | REAL: an open ring; one end finishes in a round tip beside the head, the other carries it | sure 62%
+p24 | fine | REAL: an S-hook clasp, each end hooked through the chain | sure 72%
+p25 | impossible | clasp | the bar across the gap of the link clasp only touches both ends at a corner, with no hinge pin on either side | a gate that turns on nothing cannot open and close | MEND: the same link with a gate hinged on a pin at one end and closing against the other | sure 55%
+p26 | impossible | clasp | the front half stops short of the clasp box, and short of the hinge too; nothing is seen to cross either gap | with no tongue entering the box the clasp holds nothing | MEND: the front half carried up to both joints, with a tongue that enters the box and a knuckle on the hinge pin | sure 55%
+p27 | ask | pair | The left earring has five drops and the right has four. Is that meant? We propose five on both | ASK | sure 95%
+p28 | impossible | link | at the upper left two links lie flat and melt into each other, and their neighbours only touch them from outside | merged links cannot move, and links that only touch do not hold | MEND: whole links of the same outline, each passed through the next, turned in alternate directions | sure 94%
+p29 | impossible | link | on the right two links stand end to end, touching at the tips, and neither passes through the next | the chain would part there | MEND: whole links of the same outline, each passed through the next | sure 95%
+p30 | impossible | claw | the front right claw leans outward and ends beside the stone without touching it | it grips nothing, and the stone is loose on that side | MEND: the claw bent in over the edge of the stone like the other three | sure 92%
+p31 | ask | lettering | The four signs on the plate are not letters we can read. What exact text should be there? | ASK | sure 90%
+p32 | impossible | claw | the two front claws stop below the stone and do not reach its edge | only the back two hold, so the stone would fall out forwards | MEND: the front claws carried up and over the edge like the back two | sure 92%
+p33 | fine | REAL: a bypass ring with two overlapping ball ends | sure 92%
+p34 | fine | REAL: a matching pair with three drops each | sure 96%
+p35 | fine | REAL: a chain of large and small links in turn, all interlocked; no clasp is shown and no size is given, so we choose the clasp | sure 74%
+p36 | fine | REAL: scattered stones of several sizes, each in its own rim | sure 95%
+p37 | fine | REAL: a shawl pin, a ring and a loose bent stick | sure 62%
+p38 | fine | REAL: pave graded from large in the middle to small at the ends | sure 84%
+p39 | impossible | clasp | the tongue is a thin arm lying at the back corner of the box; the box has no slot and the arm goes into nothing | a tongue that enters no slot cannot catch, so the bracelet would fall open | MEND: a box clasp of the same size with a slot in its end and a spring tongue in line with it | sure 88%
+p40 | fine | REAL: a stone held by three claws, evenly placed | sure 94%
+p41 | ask | lettering | Some strokes of the lettering are broken or missing, so we do not want to guess the word. What exact text should be there? | ASK | sure 90%
+p42 | fine | REAL: a name plate, clear letters N O V A | sure 97%
+p43 | ask | pair | The ring at the top of the right earring is smaller than that of the left. Is that meant? We propose the larger one on both | ASK | sure 93%
+p44 | impossible | hinge | a solid bar lies along the outside of the hinge and is joined to both halves | metal across the joint keeps the hinge from turning, so the bangle cannot open | MEND: the same hinge without the bar across it | sure 84%
+p45 | fine | REAL: a name plate, clear letters E L M A | sure 97%
+p46 | fine | REAL: a toggle clasp, shown open; the bar is longer than the ring is wide | sure 92%
+p47 | fine | REAL: an ear stud with its back shown beside it; the back has a hole for the post | sure 66%
+p48 | fine | REAL: three bands side by side, the middle one beaded | sure 94%
