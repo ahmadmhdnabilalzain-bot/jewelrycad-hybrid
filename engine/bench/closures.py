@@ -857,9 +857,12 @@ def _loop_failures(assembly, castings) -> list[str]:
     files = [seats.trimesh_to_manifold(c[1]).decompose() for c in castings]
     home = {n: [i for i, shells in enumerate(files) if any(_same(m, s) for s in shells)] for n, m in assembly.parts}
     solids, out = dict(assembly.parts), []
+    released = dict(solids)                     # as they are put together: what a press gives way has given way
+    for h in (*getattr(assembly, 'hinges', ()), *getattr(assembly, 'closures', ())):
+        released.update(h.pressed)
     for a, b in assembly.links:
         if a in solids and b in solids and home[a] and home[b] and not set(home[a]) & set(home[b]) \
-                and _linked(solids[a], solids[b]):
+                and _linked(solids[a], solids[b]) and _linked(released[a], released[b]):
             out.append(f'{a} and {b}: they cannot be put together: two closed loops threaded through each other, cast in '
                        'two files, neither with a gap or a cut')
     return out

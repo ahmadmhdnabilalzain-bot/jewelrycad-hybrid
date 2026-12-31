@@ -378,10 +378,13 @@ def test_a_bought_nut_reads_the_hand_off_the_post():
 
 # ---- two loops threaded through each other ---------------------------------------------------------------------------
 
-def loops(together: bool):
+def loops(together: bool, opens: bool = False):
     ring = m3d.Manifold.revolve(m3d.CrossSection.circle(.4, 32).translate([2.0, 0]), 64)
     a, b = ring, ring.rotate([90, 0, 0]).translate([2.0, 0, 0])
-    asm = model.Piece('tennis', [('loop one', a), ('loop two', b)], 60.0, 60.0, links=[('loop one', 'loop two')])
+    cut = a - box((1, 3), (-.7, .7), (-1, 1))             # its snap pressed: a gap the other loop passes
+    hinge = model.Hinge(Motion('rotate', (0, 0, 1), 0, 1.0), ('loop one',), pressed=(('loop one', cut),))
+    asm = model.Piece('tennis', [('loop one', a), ('loop two', b)], 60.0, 60.0, links=[('loop one', 'loop two')],
+                      hinges=[hinge] if opens else [])
     mesh = seats.manifold_to_trimesh
     files = [('both', mesh(asm.metal()))] if together else [('one', mesh(a)), ('two', mesh(b))]
     order = checklist.Order('bracelet', '18k', bodies=2, bangle=True)
@@ -390,6 +393,10 @@ def loops(together: bool):
 
 def test_threaded_loops_cast_apart_cannot_be_put_together():
     refused(loops(False), 'loop one', 'put together')
+
+
+def test_halves_a_pressed_snap_lets_apart_are_not_threaded():
+    assert not [line for line in loops(False, True) if 'put together' in line], loops(False, True)
 
 
 def test_threaded_loops_cast_together_pass():
