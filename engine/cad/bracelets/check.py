@@ -14,6 +14,7 @@ from cad import quality as Q
 from .model import BraceletError, Design, Piece
 
 MIN_GAP = F.MIN_CLEARANCE  # between separately cast bodies: closer they fuse (chains.yaml cast_link_clearance, grade A)
+FIT_GAP = 0.1  # between the two halves a declared hinge joins: cast apart and fitted at the bench (a clasp arm in its box)
 SIZE_TOL = 0.5  # measured closed size against the order
 OVERLAP_MM3 = 1e-4
 SPECK_MM3 = 0.05
@@ -45,6 +46,7 @@ def gap_under(a, b, limit: float) -> float:
 def clearance_failures(piece: Piece) -> list[str]:
     out = []
     cast = {n for n, _ in piece.parts}
+    fitted = {frozenset((m, n)) for h in piece.hinges for m in h.moves for n in cast - set(h.moves)}
     for (na, a), (nb, b) in itertools.combinations([*piece.parts, *piece.hardware], 2):
         if not _near(a, b, MIN_GAP):
             continue
@@ -52,9 +54,10 @@ def clearance_failures(piece: Piece) -> list[str]:
         if v > OVERLAP_MM3:
             out.append(f"clearance: {na} and {nb} overlap by {v:.4f} mm3")
         elif na in cast and nb in cast:
-            gap = gap_under(a, b, MIN_GAP)
-            if gap < MIN_GAP - 0.005:
-                out.append(f"clearance: {na} to {nb} gap {gap:.3f} < {MIN_GAP} mm")
+            least = FIT_GAP if frozenset((na, nb)) in fitted else MIN_GAP
+            gap = gap_under(a, b, least)
+            if gap < least - 0.005:
+                out.append(f"clearance: {na} to {nb} gap {gap:.3f} < {least} mm")
     return out
 
 
