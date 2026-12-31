@@ -55,4 +55,5 @@ on a refusal. Closures: handed to their session as `closure-from-checks.patch`. 
 ## Claws and wax floors: tables only, sent to the lead by message; nothing refuses yet
 Claws are read where the stones are: each small island beside the stone's outline followed upward, its narrowest section under the tip, worn and
 as cast (planted 0.41 / 0.55 read so; rehearsal_r6 unverified: other metal beside its stones is picked up too). glbr0031 at 535b58aa: 0.41 as cast, 0.82 worn, so the judges were right and the sheet's 0.5 was not checked.
-## Open: 20 of item 5 (nicks); piece-3's others (1, 21, 24, 28, 31, 33); rg173 light version's 0.17 mm reading inside a stone
+## rg173 0.17 mm "inside a stone": mended. The metal is real (0.15 wall between seats); the printed place was the middle of a ring-shaped patch
+## Open: 20 of item 5 (nicks); piece-3's others (1, 21, 24, 28, 31, 33); `bench/machines.py` names places by the same average
