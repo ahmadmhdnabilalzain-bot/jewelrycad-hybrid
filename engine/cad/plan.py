@@ -2079,7 +2079,7 @@ def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
     if len(export.pinch_edges(seats.manifold_to_trimesh(man))):  # an edge of micrometres the boolean left (a 144-gon
         # seat over a 72-gon light hole, C0045): the STL clean would tie it with a rod. Under PINCH_SLIVER_MM there is no
         # metal to lose. Before the edges are split: after it, simplify collapsed the splits again
-        man = man.as_original().simplify(PINCH_SLIVER_MM)
+        man = seats.as_one(man).simplify(PINCH_SLIVER_MM)
     # long thin triangles (a swept band's flat side, up to 2 mm) take their smooth-shading normal from the edge round
     # they end on: the render streaked every flat side like a comb (H2, H1). Splitting edges keeps the shape exact
     man = man.refine_to_length(float(asm.meta.get("max_edge_mm") or MAX_EDGE_MM))
