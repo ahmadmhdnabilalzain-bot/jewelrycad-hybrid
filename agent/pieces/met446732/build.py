@@ -418,8 +418,8 @@ def on_hoop(area, r0: float, r1: float, edge: float = .35) -> m3d.Manifold:
 # swell into it in round scallops. One quarter, mm: the mean outline of the 32 openings that lie clean in the photo, .04 larger all
 # round for the rim's lit edge
 CUSP = [(1.30, 0), (1.29, .13), (1.23, .235), (1.12, .29), (1.00, .295), (.88, .275), (.76, .262), (.64, .275), (.52, .315), (.40, .375), (.29, .445),
-        (.19, .53), (.10, .605), (.04, .65), (0, .67)]
-SLIM = -.01                            # mm the outline stands back from CUSP on every side (negative: outside it), by the table of openings
+        (.19, .53), (.10, .635), (.04, .70), (0, .72)]
+SLIM = .0                             # mm the outline stands back from CUSP on every side (negative: outside it), by the table of openings
 SIDE = .045                            # mm, one side of an opening's outline
 
 
@@ -631,7 +631,7 @@ KNUCKLE = 1.05                         # mm, its radius: .54 of wall round the p
 AXIS_DEEP = .90                        # mm the pin lies under the hoop's skin: a seat round it then meets the skin at 46 degrees, broken by FLARE. A pin that
                                        # lies a whole knuckle deep cuts the skin at a grazing angle, down to a blade
 FLARE = .22                            # mm of the seats' edge broken at the skin
-SEAT, SEAT_WALL = .25, .65             # mm between a knuckle and the other half's seat; solid gold behind the seat
+SEAT, SEAT_WALL = .30, .65             # mm between a knuckle and the other half's seat; solid gold behind the seat
 CLASP_AT = (918 * 1.1332, 432 * 1.1332)        # the clasp's tube in view 1, px
 CLASP_R, CLASP_HALF = 1.95, 5.2       # mm, the tube's radius and half length
 CLASP_HOLE, CLASP_PIN = .68, .60       # mm, radii
