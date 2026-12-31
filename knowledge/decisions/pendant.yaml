@@ -278,3 +278,14 @@ decisions:
     basis: bench practice; allowance from CD rows (0.1 to 0.15 polish removal); no code holds it
     agrees: []
     supersedes: []
+
+  pend_medallion_relief:
+    question: How deep is the relief of a medallion for its diameter?
+    when: a medal or relief face is modelled
+    for: [pendant]
+    page: agent/skills/medals.md
+    answer: Relief 0.5 to 1.5 mm on 20 to 40 across (about 3 to 4 percent of the diameter; coins are 0.23, ultra high relief 1.8), the rim standing 0.1 to 0.2 above the highest point, back plate 0.8 to 1.0 under the deepest floor; measure the photo and ask the customer
+    grade: C
+    basis: 'medals.md cites the Royal Canadian Mint: 0.23 standard, 1.8 ultra high relief; the range between is our judgement; measure'
+    agrees: []
+    supersedes: []

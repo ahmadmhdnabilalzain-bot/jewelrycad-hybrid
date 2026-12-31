@@ -130,7 +130,7 @@ decisions:
     when: estimating or checking weight before modelling
     for: [ring.solitaire]
     page: 'knowledge/expert/design_vocabulary/taxonomy.yaml'
-    answer: "18k without the stone: standard 3 to 5 g (shank 2.0 x 1.8), heavy head 6 g; light 2 to 2.5 g with shank 1.8 x 1.5, open basket and hollowed shoulders, never under claw 0.53 or shank 1.0. 14k about 0.84 of it; 22k about 1.14. Calculation: volume in mm3 x 15.5 / 1000; measure the model"
+    answer: "18k without the stone: standard 3 to 5 g (shank 2.0 x 1.8), heavy head 6 g; light 2 to 2.5 g with shank 1.8 x 1.5, open basket and hollowed shoulders, never under claw 0.53 or shank 1.5. 14k about 0.84 of it; 22k about 1.14. Calculation: volume in mm3 x 15.5 / 1000; measure the model"
     grade: C
     basis: shop weights (solitaire_ring_weight in taxonomy) and density sums (metal_densities); ask the caster
     agrees: []
@@ -152,7 +152,7 @@ decisions:
     when: a long stone in a single stone ring
     for: [ring.solitaire, ring.east_west]
     page: 'analysis/CONVENTIONS.md#2. Shank dimensions'
-    answer: "Long axis along the finger (pointing to the nail) on a solitaire; across the finger only if the photo shows east-west. A pear's point goes toward the fingertip unless the photo shows otherwise. In a row of stones the long axis runs along the band. Read the photo"
+    answer: "Long axis along the finger (pointing to the nail) on a solitaire; across the finger only if the photo shows east-west. A pear's point goes toward the fingertip unless the photo shows otherwise. In a row of stones the long axis runs along the band. Read the photo. A bezel holds a long stone by the same rule; east-west turns stone and bezel together, the wall unchanged."
     grade: B
     basis: designer habit measured on R46 and ADCAD (GROUP_classic); pear direction is trade habit, no code holds it
     agrees: []

@@ -210,3 +210,25 @@ decisions:
     basis: "bench practice; no code holds it"
     agrees: []
     supersedes: []
+
+  brc_hinge_catch_place:
+    question: Where do the hinge and the catch of a hinged bangle sit on the wrist?
+    when: a hinged bangle is laid out
+    for: [bracelet.bangle]
+    page: agent/skills/other_pieces.md
+    answer: Hinge and catch opposite each other on the narrow ends of the oval, at the sides of the wrist, so the face stays whole on top and the catch can be pressed by the other hand; for a right handed wearer on the left wrist the catch faces the body side. Ask and measure
+    grade: C
+    basis: our own judgement, no published figure searched out; measure; no code holds it
+    agrees: []
+    supersedes: []
+
+  brc_resize:
+    question: How is a bracelet made longer or shorter after casting?
+    when: the length may change after the wearer tries it
+    for: [bracelet, anklet]
+    page: agent/skills/other_pieces.md
+    answer: 'Line and link bracelets: model 2 to 3 spare links, or remove links at the joint beside the clasp; chain: cut and solder by the clasp; hinged and closed bangles are not resized, so measure the hand first; say on the order sheet which it is'
+    grade: C
+    basis: our own judgement, no published figure searched out; measure; no code holds it
+    agrees: []
+    supersedes: []

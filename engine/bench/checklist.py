@@ -450,9 +450,10 @@ def count_failures(order: Order, stones) -> list[str]:
 
 
 def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_stones, findings, fills, as_set,
-               assembly):
-    """(files, grams, the gate's report on the written files)."""
-    files = export.deliver(out_dir, metal, list(stones), meta, findings=list(findings), inlays=finish.fill_table(fills))
+               assembly, late=None):
+    """(files, grams, the gate's report on the written files). late: export.deliver's."""
+    files = export.deliver(out_dir, metal, list(stones), meta, findings=list(findings), inlays=finish.fill_table(fills),
+                           late=late)
     grams = round(abs(trimesh.load(files['stl']).volume) * weight.density(order.karat, order.colour) / 1000, 3)
     # None stones: the gate says they were not counted, and fails
     exp = expected(order, photo_stones, grams, loop_length(assembly, trimesh.load(files['stl'])))
@@ -541,15 +542,21 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     if told:
         meta['warnings'] = told
     given = (metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set, assembly)
-    files, grams, gate = kept('files', given, lambda: _delivered(*given),
+
+    def measured(sent) -> tuple:
+        """(castability, its field, the machine table) of the written file."""
+        cast, field = kept('analysis', (sent, order.kind, karat),
+                           lambda: castability.analyse(sent.triangles, kind=order.kind, karat=karat, scale=1.0))   # mm
+        return cast, field, kept('machines', (sent, order), lambda: machines.table(sent, order, field))
+
+    files, grams, gate = kept('files', given,
+                              lambda: _delivered(*given, late=lambda stl: [machines.said(measured(trimesh.load(stl))[2])]),
                               wrote=lambda r: [v for v in r[0].values() if isinstance(v, (str, Path)) and Path(v).is_file()])
     # everything below is judged on the file the caster gets; the built mesh only warned the spec sheet (soft gold)
     sent = trimesh.load(files['stl'])                                 # read once, shared
-    cast, field = kept('analysis', (sent, order.kind, karat),
-                       lambda: castability.analyse(sent.triangles, kind=order.kind, karat=karat, scale=1.0))   # mm
+    cast, field, made_by = measured(sent)
     qual = kept('quality', (sent, as_set, stones, order.kind, karat),
                 lambda: _quality(sent, as_set, stones, order.kind, karat, cast))
-    made_by = kept('machines', (sent, order), lambda: machines.table(sent, order, field))
     differs = built_differs(metal, sent, order, made_by, early or analyse)
     failing = casting_failures(cast)
     failing += [] if qual['verdict'] == 'pass' else [quality.summary(qual)]
@@ -588,6 +595,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         failing += [f'setter: {line}' for line in shut]
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
     failing += assembly_failures(order, assembly, turned) + finish.fill_problems(metal, fills, findings)
+    failing += finish.bought_problems(metal, fills, findings)
     failing += sheet_problems(files['pdf'], sent, stones, order)
     # seal is named only for a seal order: a bench.words that cannot read one raises, rather than read it as plain text
     failing += lettered.problems(sent, words, order.ordered_text, **({'seal': True} if order.seal else {}))
@@ -609,6 +617,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                 for n in nicks.find(sent)[:5]]
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
+    notes.insert(0, machines.said(made_by))
     notes += [r.line() for r in gate.results if r.status == 'warn']
     notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes + turned
     notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else [])

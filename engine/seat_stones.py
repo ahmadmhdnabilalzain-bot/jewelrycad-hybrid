@@ -34,6 +34,7 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 import judge as J
+import rays
 from export import Stone
 
 PX_MM = 0.06  # height-field cell: a 0.8 mm melee seat is 13 cells across (judge PIT_PX_MM is 0.08)
@@ -838,7 +839,7 @@ def detect_seats(mesh: trimesh.Trimesh, n_points: int | None = None, claws: bool
         seats = [s for s in seats if all(s is not x for x in near)]
         seats.append(max(same, key=lambda s: s.score) if same else head)
     seats = [s for s in seats if not _in_bore(s, pts) and _in_sight(s, tree) and _cut_like(s)
-             and _has_bearing(s, tree)]
+             and _has_bearing(s, tree) and not _window(s, mesh)]
     seats = _not_over_pave(_not_a_cluster(_no_overlap(seats)))
     return _facing_front(_dedupe(seats), pts)
 
@@ -884,6 +885,32 @@ def _has_bearing(seat: Seat, tree: cKDTree) -> bool:
     ang = np.arctan2(rv[ok] @ np.cross(n, a), rv[ok] @ a)
     return len(np.unique(((ang + np.pi) / (2 * np.pi) * BEARING_SECTORS).astype(int) % BEARING_SECTORS)) \
         == BEARING_SECTORS
+
+
+# A window is open right through and carries no ledge: in two opposite directions there is nothing to sit a stone on,
+# from the middle out past the girdle. A seat whose stone is missing still carries it there (a drilled cone, a channel
+# groove, a bar): a drilled hole is 0.7 x the stone at the most. One open side alone stays a seat (a broken one).
+WINDOW_DIRS = 16  # directions in the girdle plane
+WINDOW_STEP_MM = 0.1  # narrower than any lip or claw, so none slips between two rays
+
+
+def _window(seat: Seat, mesh: trimesh.Trimesh) -> bool:
+    if seat.kind != "cut":
+        return False  # claws hold their stone from the side, over as wide an opening as they like
+    n = seat.normal / np.linalg.norm(seat.normal)
+    u = np.cross(n, [1.0, 0, 0] if abs(n[0]) < 0.9 else [0, 1.0, 0])
+    u /= np.linalg.norm(u)
+    v = np.cross(n, u)
+    d = seat.d
+    r_out = 0.5 * max(d, seat.length or 0.0) - min(BEARING_R[1], 0.1 * d)
+    radii = np.linspace(0.2 * d, r_out, max(2, math.ceil((r_out - 0.2 * d) / WINDOW_STEP_MM) + 1))
+    turns = np.linspace(0, 2 * np.pi, WINDOW_DIRS, endpoint=False)
+    out = np.cos(turns)[:, None] * u + np.sin(turns)[:, None] * v
+    up = GIRDLE_OVER_RIM * d + 0.5  # the rays start over the rim
+    starts = seat.position + up * n + (radii[None, :, None] * out[:, None, :]).reshape(-1, 3)
+    hit, _ = rays.first_hit(mesh, starts, np.tile(-n, (len(starts), 1)))
+    clear = (hit - up > GIRDLE_OVER_RIM * d + BEARING_DEPTH).reshape(WINDOW_DIRS, -1).all(1)
+    return bool((clear & np.roll(clear, WINDOW_DIRS // 2)).any())
 
 
 def _cut_like(seat: Seat) -> bool:

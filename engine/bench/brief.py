@@ -219,8 +219,8 @@ NAMED = {
 }
 ALL_ROUND = r'eternity|all (?:the way )?(?:a)?round'  # what a reading says when stones go round the whole band
 LOOKS = {'figures', 'masters', 'world'}                 # TODO: by file, coarse; a field on the row would say it exactly
-LATER = {'heads', 'openwork', 'chains', 'pave', 'solitaire', 'bezel', 'signet',
-         'earring', 'pendant', 'casting', 'bracelet'}  # wide maps of one kind: they follow the older rows, never crowd them out
+LATER = {'heads', 'openwork', 'chains', 'pave', 'solitaire', 'bezel', 'signet', 'earring', 'pendant', 'casting',
+         'bracelet', 'founder'}         # wide maps of one kind: they follow the older rows, never crowd them out
 
 
 def _matched(item: str, reading: Reading, names: set[str], plain: set[str]) -> int:
@@ -280,21 +280,21 @@ def maps_of(reading: Reading) -> list[str]:
 
 
 def _maps(page: Page, reading: Reading) -> None:
-    """The map of the piece's kinds, keys only: the designer picks the row, no search by words between."""
+    """Send the designer to the page of decided answers for the piece's kinds (know.reading_page) before any search."""
     names = maps_of(reading)
     if not names:
         return
-    page.head('## Map of decisions', 'decided')
-    page.add('In the order they are taken. Take the rows from here by name (the `rows` tool); use `ask` only for what '
-             'the map does not name.')
-    named: set[str] = set()                              # a row two maps share is named once
-    for name in names:
-        page.add(f'{name}:')
-        for place in know.maps()[name]['places']:
-            rows = [r for r in place['rows'] if r not in named]
-            if place['state'] != 'open' and rows:
-                named.update(rows)
-                page.add('  ' + ', '.join(rows))         # no dash: a dash is a decided row with its answer
+    page.head('## Read first', 'decided')
+    page.add(f'The page of everything decided for {", ".join(names)}, in order: the `brief` tool gives it after this '
+             f'brief (else `python -m bench.know --page {" ".join(names)}`). Search (`ask`) only for what is not on it.')
+
+
+def reading_page(reading: Reading, without: tuple[str, ...] = ()) -> str:
+    """The page of decided answers for a piece; empty when no map belongs to it."""
+    names = maps_of(reading)
+    hidden = '|'.join(rf'\b{re.escape(w)}\b' for w in without)
+    page = Page(re.compile(hidden, re.IGNORECASE) if hidden else None, without)
+    return know.reading_page(names, lambda said: page.is_closed(Line(said, '', 'rule'))) if names else ''
 
 
 def _sizes(page: Page, book: dict) -> None:
@@ -436,7 +436,8 @@ def main(argv=None) -> int:
     p.add_argument('--without', action='append', default=[], help='a finished piece to leave out of the brief')
     a = p.parse_args(argv)
     try:
-        print(brief(load(a.reading), tuple(a.without)), end='')
+        reading = load(a.reading)
+        print(brief(reading, tuple(a.without)), end='')
     except (ReadingError, BriefTooLong) as e:
         print(f'refused: {e}')
         return 1

@@ -57,7 +57,7 @@ DEPTHS = {"round": (0.16, 0.03, 0.43), "step": (0.14, 0.02, 0.50)}
 STEP_CUTS = {"asscher", "princess", "emerald", "baguette", "square", "carre", "radiant", "tapered_baguette"}
 SHAPES = STEP_CUTS | {"round"}
 # milgrain on the channel edges (finish.py reads grains of 0.3–1.3 mm as beads)
-MILGRAIN_D = 0.35
+MILGRAIN_D = 0.4           # DQ-021 (Stuller CAD/CAM): a milgrain bead at least 0.4 mm
 MILGRAIN_PITCH = 0.42
 
 

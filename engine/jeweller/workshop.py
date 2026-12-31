@@ -291,6 +291,7 @@ class Workshop:
         try:
             read = reading.load(p)
             said, pages = brief.brief(read, self.hide), brief.skill_pages(read)   # never cut: a lost section is a lost rule
+            decided = brief.reading_page(read, self.hide)
         except (reading.ReadingError, refs.BrokenRef, brief_page.BriefTooLong) as e:
             raise ToolError(str(e)) from None
         for path in re.findall(r'^- \(not quoted, read there\) (.+?): ', said, re.M):     # pushed out of a full brief
@@ -302,7 +303,7 @@ class Workshop:
                 continue                                     # what the agent cannot open cannot be asked of it
             pages = [*pages, path] if path not in pages else pages
         self._record('brief', reading_sha256=_sha256(p), pages=pages)
-        return self._unnamed(said)
+        return self._unnamed(f'{said}\n{decided}' if decided else said)
 
     def _knows(self, path='reading.yaml'):
         p = self._mine(path)
