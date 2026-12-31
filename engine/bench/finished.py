@@ -506,11 +506,15 @@ def _lesson(found: list[Found], family: str, pieces: list[Finished]) -> list[Fou
     return sorted((f for f in found if f[0].hard), key=nearness)[:1]
 
 
-def most_like(family: str, elements: set[str], without: tuple[str, ...] = (), n: int = 3) -> list[Found]:
+def most_like(family: str, elements: set[str], without: tuple[str, ...] = (), n: int = 3,
+              alike: bool = False) -> list[Found]:
     """The pieces nearest to an order, each with the element ids it shares; a piece that shares none is not like it.
 
     First those the readers passed as the same piece, then, if there is room, one refused or unjudged for its lesson.
     A build of a sealed design is never offered: it would be the answer to a blind exam. Nor is a withdrawn one.
+    `alike` (what a brief prints): only pieces of this family, or that share two elements or more. One shared claw or
+    chain across families makes no piece like another, and every brief would pay for each new one. Where no piece is
+    alike, the one with a lesson that shares most is still given: a brief is not left without what was hard.
     """
     known = {*FAMILY_WORDS, *vocabulary.families(), OUTSIDE}   # a family no past piece belongs to still has parts in common
     if family not in known:
@@ -520,6 +524,11 @@ def most_like(family: str, elements: set[str], without: tuple[str, ...] = (), n:
         raise ValueError(f'not in the design vocabulary: {unknown}')
     pieces = [p for p in index(without) if not (SEALED.search(p.id) or p.withdrawn)]
     sharing = [(p, shared) for p in pieces if (shared := tuple(sorted(p.elements & set(elements))))]
+    if alike:
+        near = [f for f in sharing if f[0].family == family or len(f[1]) > 1]
+        if not near:
+            return _lesson(sharing, family, pieces)[:n]
+        sharing = near
     passed = [f for f in sharing if f[0].judged == 'same piece']
     others = [f for f in sharing if f[0].judged != 'same piece']
     return [*_passed_order(passed, family, pieces), *_lesson(others, family, pieces)][:n]

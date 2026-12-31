@@ -1,9 +1,9 @@
 # piece-2: rg154, then rg173 in place of rehearsal_r1
 
 ## State
-- **rg154**: LAST BUILD; judge-1 and judge-2 YES in both weights, judge-3 open. Form untouched since; the sheet now tells the wearer about the petals (3.8 N, light 3.4 N, a sum, not a test). Signed again: 1.637 and 1.543 g, nothing failing, printers and casters 10/10.
+- **rg154**: three judges YES / YES in both weights on b273dfa8. Since then only the hidden seam (pegs, tongue and notch, `seam.jpg`, NOTES 19) and the sheet's text; the finished ring is point for point the judged one. 1.637 and 1.543 g, nothing failing, joined ring and both parts printers and casters 10/10. Judge-3 closed note 18 and the seam on cbab8f78; after it one bench line more.
 - **rehearsal_r1**: not touched; another session has it.
-- **rg173**: rebuilt after the judges' list on b273dfa8: carved field (`scallop.carve`), broader lip, bezel, one hollow bridge, setter's text on the sheet, seats proven by a sum on both written STLs. 1.242 and 1.166 g, nothing failing, printers and casters 10/10. NOT judged yet. Lip 0.35 broad at 15 of 24 angles only; bead tops 0.24 over it. Reasons in NOTES 5.
+- **rg173**: rebuilt to the cards of judges 1 and 4 on a3a86a94: the field is one turned slope with a ditch and one soft collar (`scallop.carve(slope=)`), rim at 11.13, bridge with upright sides, setter's text. 1.286 and 1.226 g, band 1.00 high for 0.87, nothing failing, printers and casters 10/10. NOT judged yet. Ditch 0.14 to 0.24 deep above, 0.04 to 0.12 below: no room there. Reasons in NOTES 4, 5, 13.
 
 ## Tool, check and pool faults
 1. `thumb.wikimedia.org` refused (403) by the network policy; r1's photo is in no release and not in git. Told the lead, did not go round it.
@@ -37,7 +37,7 @@
 29. Heights from one photo: unroll it round the head's axis on level planes; an edge lies straight only at its own height. This gave rg173's rim in 0.03 mm, by hand; no bench tool does it yet.
 30. `seats.manifold_to_trimesh` puts the seats' record in the mesh's metadata; a mesh made anew without it fails the sign-off with "not read off the seat" for all stones, and nothing says why (20 min lost).
 31. The delivery check refuses STL files of an EARLIER signing in the same folder (rightly), but `sign` does not clear them and does not say they are old: after the new file names came, `rg154_ring.stl` of the evening before failed the piece. Deleted by hand.
-32. The way into a seat was called free ("0.04 to spare") while the beads leaned 0.09 over the stones: the check reads the room round the stone, not the lean that the setter must cut. My notes repeated it. And `bar 0.17 at (-0.85, 2.58, 11.11)` in b273dfa8's light record lies inside a stone: a false alarm. Commit 4d5d9dfa's message lost the words `field.bed` to the shell.
+32. The way into a seat was called free ("0.04 to spare") while the beads leaned 0.09 over the stones: the check reads the room round the stone, not the lean that the setter must cut. My notes repeated it. And `bar 0.17 at (-0.85, 2.58, 11.11)` in b273dfa8's light record lies inside a stone: a false alarm. And a part's own printer answers stand only in `part_machines`: rg154's ring part was refused by up to 5 of 10 while the sign-off said 10 of 10 and nothing failing. `test_bench_brief`: the brief of a band with four elements has 52 characters left under its 30,000 on 9f953ea2; each new piece of a kind adds about 250 to 500, so the next one breaks it (`brief_page.py` cannot shorten its pointers). Commit 4d5d9dfa's message lost the words `field.bed` to the shell.
 
 ## Minutes (UTC)
 | step | from | to |
@@ -54,6 +54,7 @@
 | rg154: judge-3's points, needles, light version, bending, merge (9 builds, 7 sign-offs) | 03:09 | 04:31 |
 | rg173: the three cards: roll, dish, bridge, bezel, light wall, merge (7 builds, 4 sign-offs) | 05:11 | 06:05 |
 | rg154: the judges' last three remarks, then the lead's (black frame, nick): 13 builds, 6 row shapes measured, 7 sign-offs | 06:08 | 08:20 |
-| rg173: step inside the lip (8 floors tried, 3 sign-offs), merge | 08:31 | 09:35 |
-| rg154: last build (3 row shapes, 4 sign-offs), merge, both signed again | 09:35 | 10:33 |
+| rg173: step inside the lip (3 sign-offs); rg154: last build (3 row shapes, 4 sign-offs); merges, both signed | 08:31 | 10:33 |
 | seat gate for the pictures; `scallop.carve` with tests; rg173 on top of it (about 14 builds, 7 sign-offs), rg154's text, both signed | 10:33 | 13:14 |
+| rg154: the seam (8 builds, 7 sign-offs); `scallop.carve`: 21k disc, 1.6 mm row, brief | 13:35 | 14:45 |
+| rg173: cards of judges 1 and 4: field, rim, bridge, sleeve (8 builds, 4 sign-offs); then rg154 bench line, scallop check back, stouter band (3 trials, 3 sign-offs) | 15:17 | 17:09 |

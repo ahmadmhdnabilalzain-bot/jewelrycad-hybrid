@@ -40,6 +40,7 @@
   "engine/bench/test_check_cache.py": 67,
   "engine/bench/test_claws.py": 21,
   "engine/bench/test_clay.py": 275,
+  "engine/bench/test_closures.py": 19,
   "engine/bench/test_crevices.py": 51,
   "engine/bench/test_cutout.py": 19,
   "engine/bench/test_detail.py": 257,
@@ -454,6 +455,7 @@
   "engine/cad/test_v_claw.py": 236,
   "engine/cad/test_hoop_signoff.py": 190,
   "engine/cad/test_fitting_signoff.py": 130,
+  "engine/cad/test_box_clasp_signoff.py": 500,
   "engine/cad/test_bangle_signoff.py": 660,
   "engine/cad/test_bangle_signoff_faults.py": 460
  }
