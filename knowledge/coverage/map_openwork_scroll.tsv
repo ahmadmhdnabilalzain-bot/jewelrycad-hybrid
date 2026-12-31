@@ -1,0 +1,31 @@
+order	stage	decision	axes	row	grade	state
+1	1 read the photo	Which technique made this openwork, and how do I tell from a photo?	photo	openwork#openwork_kind	B	closed
+2	2 frame and rails	How wide is a bar of a pierced field, by what it carries?	karat, width of piece	masters#openwork_bar_width	A	closed (was there)
+3	2 frame and rails	How wide are the edge rails of an openwork hoop against its whole width W, and the field between them?	band width W	openwork#openwork_band_rails	A	closed
+4	2 frame and rails	How heavy is the outer frame of an openwork pendant or earring compared with the scrolls inside it?	piece outline, karat	openwork#openwork_outer_frame	A	closed
+5	3 layout	How deep may an opening be, and how are its inside walls finished?	plate	masters#openwork_inner_walls	B	closed (was there)
+6	3 layout	How much of an openwork area is open and how much is metal?	piece style	openwork#openwork_open_share	A	closed
+7	3 layout	What pitch does a lattice or grid need for a wire width and a wanted open share?	wire width w, open share s	openwork#openwork_lattice_pitch	A	closed
+8	3 layout	How large may an opening in openwork be before it snags or looks empty, and how long may a bar run free?	wear place, finger size	openwork#openwork_max_opening	C	weak
+9	4 scroll forms	How thick and how tall are the arms of a scroll?	piece width	openwork#scroll_wire_size	A	closed
+10	4 scroll forms	How does a scroll taper from its root to the eye of the curl?	root width, length	openwork#scroll_taper	C	weak
+11	4 scroll forms	How many turns does a curl make and what gap is between its coils?	outer diameter of the curl	openwork#scroll_spiral	C	weak
+12	4 scroll forms	How big is a ball at the end of a scroll arm or a granule on openwork?	wire diameter w	openwork#ball_ends	A	closed
+13	5 joints	Where two scrolls touch, how much must they merge?	wire width	openwork#scroll_touching	A	closed
+14	5 joints	How many bars meet at a node of a lattice, and how is the corner finished?	node	masters#openwork_nodes	C	weak (was there)
+15	5 joints	How small a gap between two cast parts stays open?	any	workshop#gap_that_stays_open	A	closed (was there)
+16	6 depth	How heavy in section is an openwork plate, and how deep may it be against its bar width?	width of piece, karat	openwork#openwork_thickness	A	closed
+17	6 depth	How is a two-level openwork built, with an ornament raised above a lattice?	piece height	openwork#openwork_layers	A	closed
+18	6 depth	Should the walls of the openings be bevelled, and how much is the top edge rounded?	plate thickness t	openwork#openwork_bevel	C	weak
+19	6 depth	What size of milgrain goes on an openwork or bezel edge?	edge width	openwork#openwork_milgrain	C	weak
+20	7 filigree	What wire sizes does hand filigree use for frame and filler?	piece type	openwork#filigree_wire_gauges	B	closed
+21	7 filigree	How big may a filigree panel be before it needs a support, and how is it vented?	panel size	openwork#filigree_support	A	closed
+22	8 stones and backs	How wide is the azure (light hole) behind a set stone?	stone size	masters#azure_behind_stone	A	closed (was there)
+23	8 stones and backs	Does openwork on a ring or pendant need a solid liner or back, and how is the back finished?	plate, wear	openwork#openwork_backing	C	weak
+24	8 stones and backs	How is a pierced lattice laid on a dome or curved band?	radius	masters#openwork_on_a_curve	A	closed (was there)
+25	9 ring parts	How is an openwork ring made so that it can still be resized?	finger size	openwork#openwork_sizing_segment	A	closed
+26	9 ring parts	Is an openwork ring or bangle strong enough not to be squeezed out of round?	band width, wall	openwork#openwork_crush_strength	C	weak
+27	10 weight and finish	How much metal stays behind a low scroll relief on a band?	band	figures#wall_under_scroll_relief	A	closed (was there)
+28	10 weight and finish	How much weight does lightening openwork save and where is it taken from?	karat, standard or light	openwork#openwork_weight_light	A	closed
+29	10 weight and finish	How is openwork finished and in what order, so that thin parts are not rounded away?	surface	openwork#openwork_finish	C	weak
+30	3 layout	By what rules do designers set the number, size and mirroring of scrolls in a given field (the grammar of a scroll pattern)?	motif width	open_questions#scroll_grammar	-	open

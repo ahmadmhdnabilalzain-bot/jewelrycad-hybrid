@@ -1498,3 +1498,232 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: head_across_fingers
+  matters: does not fit
+  kind: sculpted head
+  to_close: a jeweller or a wearing test; hand measurements
+  times: 0
+  improvised: ''
+  status: open
+- row: stone_eyes
+  matters: stone lost
+  kind: sculpted head
+  to_close: a setter, or a designer file with stone eyes measured
+  times: 0
+  improvised: ''
+  status: open
+- row: carved_pupil
+  matters: looks
+  kind: sculpted head
+  to_close: a chaser or engraver
+  times: 0
+  improvised: ''
+  status: open
+- row: nose_and_mouth_cut
+  matters: looks
+  kind: sculpted head
+  to_close: a caster; designer heads with open mouths measured
+  times: 0
+  improvised: ''
+  status: open
+- row: teeth_and_fangs
+  matters: breaks
+  kind: sculpted head
+  to_close: a caster; broken figural pieces seen by a bench jeweller
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_tip_floor
+  matters: breaks
+  kind: sculpted head
+  to_close: a caster; wear returns on figural rings
+  times: 0
+  improvised: ''
+  status: open
+- row: mane_locks
+  matters: looks
+  kind: sculpted head
+  to_close: designer lion heads measured, or a chaser
+  times: 0
+  improvised: ''
+  status: open
+- row: feather_shape
+  matters: looks
+  kind: sculpted head
+  to_close: a chaser or a designer wing measured
+  times: 0
+  improvised: ''
+  status: open
+- row: human_face_exaggeration
+  question: How much are the features of a small human face deepened or enlarged compared with true proportions so that
+    they read?
+  matters: looks
+  kind: head.figurative, human face
+  to_close: a medal engraver or sculptor; designer files with faces measured
+  times: 0
+  improvised: ''
+  status: open
+- row: smallest_detail_seen
+  matters: looks
+  kind: sculpted head
+  to_close: a printed and cast test strip looked at at arm's length
+  times: 0
+  improvised: ''
+  status: open
+- row: head_balance
+  matters: does not fit
+  kind: sculpted head
+  to_close: a wearing test on a cast piece
+  times: 0
+  improvised: ''
+  status: open
+- row: figure_underside
+  matters: does not fit
+  kind: sculpted head
+  to_close: a jeweller's standard for comfort edges
+  times: 0
+  improvised: ''
+  status: open
+- row: figure_finish
+  matters: looks
+  kind: sculpted head
+  to_close: a finisher; the customer for matte or bright
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_max_opening
+  matters: does not fit
+  kind: openwork
+  to_close: a bench jeweller; snag returns
+  times: 0
+  improvised: ''
+  status: open
+- row: scroll_taper
+  matters: looks
+  kind: openwork
+  to_close: designer scroll files measured along their length
+  times: 0
+  improvised: ''
+  status: open
+- row: scroll_spiral
+  matters: looks
+  kind: openwork
+  to_close: a designer or chaser; scroll files measured
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_bevel
+  matters: looks
+  kind: openwork
+  to_close: a polisher or a pierced-work maker
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_milgrain
+  matters: looks
+  kind: openwork
+  to_close: a tool maker table of millgrain numbers in mm
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_backing
+  matters: does not fit
+  kind: openwork
+  to_close: a jeweller's practice for comfort liners
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_crush_strength
+  matters: breaks
+  kind: openwork
+  to_close: a sample squeezed; a bench jeweller
+  times: 0
+  improvised: ''
+  status: open
+- row: openwork_finish
+  matters: looks
+  kind: openwork
+  to_close: a finisher
+  times: 0
+  improvised: ''
+  status: open
+- row: scroll_grammar
+  question: By what rules do designers set the number, size and mirroring of scrolls in a given field (the grammar of
+    a scroll pattern)?
+  matters: looks
+  kind: openwork, scroll
+  to_close: a designer; ornament handbooks with measured plates
+  times: 0
+  improvised: ''
+  status: open
+- row: choker_by_neck
+  matters: does not fit
+  kind: necklace and chain
+  to_close: the customer's measurement; a jeweller
+  times: 0
+  improvised: ''
+  status: open
+- row: curb_link_proportions
+  matters: looks
+  kind: necklace and chain
+  to_close: a chain maker; bought curb and figaro chains measured
+  times: 0
+  improvised: ''
+  status: open
+- row: chain_grams
+  matters: does not fit
+  kind: necklace and chain
+  to_close: the chain supplier's gram weights
+  times: 0
+  improvised: ''
+  status: open
+- row: collar_unit_gap
+  matters: does not fit
+  kind: necklace and chain
+  to_close: a jeweller who made line necklaces; a printed test
+  times: 0
+  improvised: ''
+  status: open
+- row: collar_graduation
+  matters: looks
+  kind: necklace and chain
+  to_close: designer graduated necklaces measured
+  times: 0
+  improvised: ''
+  status: open
+- row: station_spacing
+  matters: looks
+  kind: necklace and chain
+  to_close: designer station necklaces measured
+  times: 0
+  improvised: ''
+  status: open
+- row: centre_piece_attach
+  matters: does not fit
+  kind: necklace and chain
+  to_close: a jeweller; a hang test on a print
+  times: 0
+  improvised: ''
+  status: open
+- row: extender_and_ends
+  matters: looks
+  kind: necklace and chain
+  to_close: a finisher or supplier
+  times: 0
+  improvised: ''
+  status: open
+- row: necklace_weight_total
+  matters: does not fit
+  kind: necklace and chain
+  to_close: a jeweller; wearing tests
+  times: 0
+  improvised: ''
+  status: open
+- row: snake_box_rope_weights
+  question: What do box, snake, rope and wheat chains weigh per length and width?
+  matters: does not fit
+  kind: necklace, bracelet
+  to_close: chain makers weight tables (Italian machine-chain makers or suppliers)
+  times: 0
+  improvised: ''
+  status: open
