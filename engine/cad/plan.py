@@ -1492,8 +1492,8 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18, field: bool = Fa
         cutters.append(seats.place(H.seat_cutter(shape, L, W, depth=3.0, clear_above=1.5), M))
         placed.append(_loose_placement(s, name))
     made, retainers = {}, []
-    for b, n, dm in _close_sides(placed, _shared_beads(placed, field, close_ends), standing):
-        bd = seats.bead_diameter(dm)
+    for b, n, dm in _close_sides(placed, _shared_beads(placed, field, close_ends, karat=karat), standing, karat=karat):
+        bd = seats.pave_bead(dm, karat)
         key = (round(bd, 6), round(BEAD_LIFT * dm, 6))
         if key not in made:
             made[key] = _bead(bd, key[1])
@@ -1530,7 +1530,7 @@ def _bead(bd: float, lift: float, fine: bool = False):
 
 
 def _shared_beads(placed: list[StonePlacement], field: bool = False,
-                  close_ends: bool = False) -> list[tuple[np.ndarray, np.ndarray, float]]:
+                  close_ends: bool = False, *, karat: int) -> list[tuple[np.ndarray, np.ndarray, float]]:
     """(place, normal, stone width) of every bead: between neighbours, one where two would nearly coincide. field:
     the stones are rows side by side, where no bead may stand in a stone of the next row. close_ends: short rows that
     meet nothing else, so an end stone beaded on one side only gets its own beads too."""
@@ -1556,7 +1556,7 @@ def _shared_beads(placed: list[StonePlacement], field: bool = False,
             continue
         side /= np.linalg.norm(side)
         dm = 0.5 * (D[i] + D[j])
-        bd = seats.bead_diameter(dm)
+        bd = seats.pave_bead(dm, karat)
         h = np.linalg.norm(P[j] - P[i]) / 2
         reach = dm / 2 + bd / 2 - BEAD_BITE_MM  # a bead's centre this near a stone's closes over its crown
         # never nearer either stone than the bite: 1 mm stones at 1.05 took 8.5 % of themselves in metal (rg154 US 4)
@@ -1573,22 +1573,22 @@ def _shared_beads(placed: list[StonePlacement], field: bool = False,
         beads += [(q + reach * math.sqrt(0.5) * (tt + sgn * side), n, dm)
                   for q, tt in ((P[i], t), (P[j], -t)) for sgn in (1, -1)]
     def clear(b):
-        return not (field and _in_a_stone(b, tree, D))
+        return not (field and _in_a_stone(b, tree, D, karat))
     kept = _standing(beads, [], clear)
     stood_in = [b for b in beads if not clear(b)]
     for i, s in enumerate(placed):  # alone or at a row's end, or left short between rows: its own beads, on its diagonals
-        reach = D[i] / 2 + seats.bead_diameter(D[i]) / 2
+        reach = D[i] / 2 + seats.pave_bead(D[i], karat) / 2
         def near(of):
             return sum(np.linalg.norm(b[0] - P[i]) < reach for b in of)
-        own = [(q, N[i], D[i]) for q in _own_beads(s, seats.bead_diameter(D[i]))]
+        own = [(q, N[i], D[i]) for q in _own_beads(s, seats.pave_bead(D[i], karat))]
         if i not in held or (near(stood_in) and near(kept) < 2):
             kept = _standing(own, kept, clear)
         elif close_ends and not _surrounded(s, [b[0] for b in kept if np.linalg.norm(b[0] - P[i]) < reach]):
-            kept = _standing(own, kept, lambda b: not _in_a_stone(b, tree, D))  # never into the neighbour (H3 stone 2)
+            kept = _standing(own, kept, lambda b: not _in_a_stone(b, tree, D, karat))  # never into the neighbour (H3 stone 2)
     return kept
 
 
-def _close_sides(placed: list[StonePlacement], beads: list, standing: list = ()) -> list:
+def _close_sides(placed: list[StonePlacement], beads: list, standing: list = (), *, karat: int) -> list:
     """`beads` and, for every round they leave more open than quality.STONE['hold_gap_deg'] (held from one side only:
     two stones' shared pair, a rail's end) or at two points only, more on the open side, each clear of the other stones. A side with no such
     place is left as it is: the gate then refuses the stone by number. `standing`: where other parts' beads and prongs
@@ -1602,23 +1602,23 @@ def _close_sides(placed: list[StonePlacement], beads: list, standing: list = ())
     def holds(at, dm):  # the stones a bead at `at` stands over
         import seats
         return set(np.flatnonzero(np.linalg.norm(P - at, axis=1)
-                                  < D / 2 + seats.bead_diameter(dm) / 2 - BEAD_BITE_MM + 0.01))
+                                  < D / 2 + seats.pave_bead(dm, karat) / 2 - BEAD_BITE_MM + 0.01))
 
     for _ in range(3):  # moving a shared bead in can reopen the neighbour that was closed before it
         was = beads
         for s, q, d in zip(placed, P, D):
             if s.shape == "round":
-                beads = _close_side(s, q, float(d), beads, lambda b: not _in_a_stone(b, tree, D) and all(
-                    np.linalg.norm(b[0] - a) > BEAD_SHARE_MM for a in standing), holds)
+                beads = _close_side(s, q, float(d), beads, lambda b: not _in_a_stone(b, tree, D, karat) and all(
+                    np.linalg.norm(b[0] - a) > BEAD_SHARE_MM for a in standing), holds, karat)
         if len(beads) == len(was) and all(x is y for x, y in zip(beads, was)):
             break
     return beads
 
 
-def _close_side(s: StonePlacement, q: np.ndarray, d: float, kept: list, clear, holds) -> list:
+def _close_side(s: StonePlacement, q: np.ndarray, d: float, kept: list, clear, holds, karat: int) -> list:
     """`kept` and the beads that close this round's open side."""
     import seats
-    bd = seats.bead_diameter(d)
+    bd = seats.pave_bead(d, karat)
     reach = d / 2 + bd / 2 - BEAD_BITE_MM
     R = stone_frame(s.position, s.direction, s.x_axis)[:3, :3]
     while True:
@@ -1662,12 +1662,12 @@ def _standing(beads: list, kept: list, clear) -> list:
     return kept
 
 
-def _in_a_stone(bead: tuple, tree, widths: np.ndarray) -> bool:
+def _in_a_stone(bead: tuple, tree, widths: np.ndarray, karat: int) -> bool:
     """A bead standing further over a girdle than a setter's bite fills that stone: in a field of rows side by side
     a pair's bead lands on the stone of the next row (mermaid: 94 of 150 sunk)."""
     import seats
     at, _, dm = bead
-    over = seats.bead_diameter(dm) / 2 - BEAD_BITE_MM - BEAD_SLACK_MM
+    over = seats.pave_bead(dm, karat) / 2 - BEAD_BITE_MM - BEAD_SLACK_MM
     return any(np.linalg.norm(tree.data[k] - at) < widths[k] / 2 + over
                for k in tree.query_ball_point(at, float(widths.max()) / 2 + max(over, 0.0)))
 

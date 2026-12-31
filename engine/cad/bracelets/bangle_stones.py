@@ -213,7 +213,7 @@ class Layout:
             self.out.cut.append(cutter.transform(frame))
             self.out.stones.append(_stone(gem, frame))
         gap = pitch / math.sqrt(3)  # stone centre to the middle of each triangle of the lattice
-        radius = max(S.bead_diameter(d) / 2, gap - BEAD_REACH * d / 2 + 0.04)
+        radius = max(S.pave_bead(d, self.karat) / 2, gap - BEAD_REACH * d / 2 + 0.04)
         triangles = [((a + b) / 2, across[k] + side * row / 3) for k in range(rows + 2) for side in (-1, 1)
                      if 0 <= k + side < rows + 2 for a, b in zip(grid[k][:-1], grid[k][1:])]
         near, _ = cKDTree(spots).query(np.array(triangles))

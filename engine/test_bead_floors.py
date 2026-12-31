@@ -12,10 +12,11 @@ import trimesh
 import channel_band
 import complex_seats
 import escalate
+import parts
 import seats as S
 import surface_pave as sp
 import synth
-from cad import heads
+from cad import heads, shank_loop
 
 
 def patch() -> S.SurfacePatch:
@@ -31,7 +32,7 @@ def test_pave_beads_hold_the_karat_floor():
             raise AssertionError(f'a bead under {floor} was made in {karat}k')
         except ValueError as e:
             assert f'{karat}k' in str(e), e
-    assert S.pave_field(patch(), 1.1, bead_d=.45).meta['bead_d'] == .45     # 18k as before
+    assert S.pave_field(patch(), 1.1, bead_d=.45, karat=18).meta['bead_d'] == .45     # 18k as before
     try:
         S.pave_field(patch(), 0.9, karat=22)
         raise AssertionError('22k micro pave was made')
@@ -108,6 +109,36 @@ class _Seen(Exception):
 def test_milgrain_beads_are_at_least_as_large_as_stuller_draws_them():
     """DQ-021: bead at least 0.4 mm; beads must not touch (PV-017, 0.01)."""
     assert channel_band.MILGRAIN_D >= .4 and channel_band.MILGRAIN_PITCH - channel_band.MILGRAIN_D >= .01
+
+
+def test_a_pave_part_must_say_its_karat_and_a_22k_micro_one_says_what_works_instead():
+    for build in (lambda **kw: parts.pave_link(12.0, 6.0, melee=0.9, **kw), lambda **kw: parts.pave_drop(melee=0.9, **kw)):
+        try:
+            build()
+        except TypeError as e:
+            assert 'karat' in str(e)
+        else:
+            raise AssertionError('a pavé part was built without a karat')
+        try:
+            build(karat=22)
+        except ValueError as e:
+            assert all(w in str(e) for w in ('22k', '1.0 mm and up', '18k', 'plain plate')), e
+        else:
+            raise AssertionError('0.9 pavé built in 22k')
+        assert build(karat=18).stones
+    assert parts.pave_link(12.0, 6.0, melee=1.0, karat=22).stones
+
+
+def test_cad_beads_start_at_the_floor_of_their_karat():
+    from cad.bracelets import station
+    from cad import plan
+    for k, floor in ((21, .50), (22, .55)):
+        assert S.bead_floor(1.0, k) >= floor
+    row = [plan._loose_placement({'shape': 'round', 'size_mm': [1.0], 'position': [1.05 * i, 0, 0]}, 'p') for i in range(3)]
+    for k, floor in ((21, .50), (22, .55)):
+        for b in shank_loop._row_beads(row, karat=k):
+            box = b.bounding_box()
+            assert box[3] - box[0] >= floor - .01, (k, box[3] - box[0])
 
 
 if __name__ == '__main__':

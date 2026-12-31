@@ -15,6 +15,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 
 import final_check                          # noqa: E402
+import joints as J                          # noqa: E402
 import seats                                # noqa: E402
 from bench import checklist, even_skin, solids  # noqa: E402
 from bench.camera import Camera             # noqa: E402
@@ -75,7 +76,10 @@ def build(photo: Path, light: bool = False) -> Piece:
     if broken:
         raise ValueError(f'closure: {broken}')
     linked = model.Piece('bangle_hinged', parts, 0.0, 0.0, stones=stones, hardware=list(shut.pins),
-                         links=list(shut.links), bought=list(shut.bought))
+                         links=list(shut.links), bought=list(shut.bought),
+                         hinges=[model.Hinge(J.Motion('rotate', (0, 0, 1), 0.0, closure.OPEN_DEG,
+                                                      tuple(closure._axis(L.HINGE_PHI, closure.HINGE_OUT)[:, 3])),
+                                             (closure.HEAD,), removed=('clasp_pin',))])
     metal = seats.manifold_to_trimesh(linked.metal())
     inside = final_check.inside_perimeter(metal)
     linked.size_mm = linked.target_mm = inside / np.pi
