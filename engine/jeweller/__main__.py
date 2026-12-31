@@ -8,7 +8,7 @@ import sys
 
 import stone_policy
 from bench import cutout
-from bench.checklist import ORDER_KINDS, Order
+from bench.checklist import HEAD_SEEN_MM, ORDER_KINDS, Order
 
 from .loop import Job, Limits, new_job
 from .model import Model
@@ -17,6 +17,7 @@ from .model import Model
 def order_arguments(ap: argparse.ArgumentParser) -> None:
     """What a customer orders, and what a job may not read."""
     ap.add_argument('--kind', required=True, choices=ORDER_KINDS)
+    ap.add_argument('--piece-type', choices=tuple(HEAD_SEEN_MM), help='which head ornament --kind head_ornament is')
     ap.add_argument('--karat', default='18k')
     ap.add_argument('--colour', default='yellow', choices=('yellow', 'white', 'rose'))
     ap.add_argument('--diameter', type=float, help="a ring's inside diameter or a bangle's inside width, mm")
@@ -38,14 +39,14 @@ def order_of(a: argparse.Namespace) -> dict:
     if a.kind == 'ring' and not a.diameter:
         raise SystemExit('a ring needs --diameter')
     try:
-        Order(a.kind, a.karat, a.colour)                  # a gold nobody makes is refused when the order is taken
+        Order(a.kind, a.karat, a.colour, piece_type=a.piece_type)  # a gold nobody makes is refused when the order is taken
     except ValueError as refused:
         print(f'jeweller: error: {refused}', file=sys.stderr)
         raise SystemExit(2) from None
     return {'kind': a.kind, 'karat': a.karat, 'colour': a.colour, 'inner_diameter_mm': a.diameter, 'length_mm': a.length,
             'bangle': a.bangle, 'stone': a.stone, 'wishes': a.wish,
             'ordered_text': a.text, 'seal': a.seal, 'chain_bought_mm': a.chain, 'wall_mm': a.wall,
-            'hollow': a.hollow}
+            'hollow': a.hollow, 'piece_type': a.piece_type}
 
 
 def main(argv=None) -> int:

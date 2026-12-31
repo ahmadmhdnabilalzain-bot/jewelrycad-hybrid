@@ -45,7 +45,13 @@ from cad.bracelets.model import BraceletError
 
 
 # what an order may be for; a word that is none of these gets no rule of its own, so it is refused and never guessed at
-ORDER_KINDS = ('ring', 'bracelet', 'pendant', 'necklace', 'earrings', 'brooch', 'cufflinks', 'tie_bar')
+ORDER_KINDS = ('ring', 'bracelet', 'pendant', 'necklace', 'earrings', 'brooch', 'cufflinks', 'tie_bar', 'head_ornament')
+# a head ornament says which one it is (Order.piece_type): what the longest side means differs, so none is guessed.
+# (lowest, highest) mm of that side on museum pieces (V&A tiaras O152938 O102306 O120604 O115136 O72800, combs O77769
+# O77572 O156667, hairpins O1484420 O1360678 O41066; agent/skills/other_pieces.md). None: no source gives one.
+HEAD_SEEN_MM = {'head_ornament.tiara': (160.0, 235.0), 'head_ornament.crown': None, 'head_ornament.comb': (92.0, 121.0),
+                'head_ornament.hairpin': (70.0, 165.0), 'head_ornament.tikka': None, 'head_ornament.passa': None,
+                'head_ornament.hilal': None}
 
 
 @dataclass(frozen=True)
@@ -96,6 +102,9 @@ class Order:
             near = difflib.get_close_matches(str(self.kind), ORDER_KINDS, 1)
             raise ValueError(f'kind {self.kind!r}: ' + (f'did you mean {near[0]!r}? ' if near else '')
                              + f'one of {", ".join(ORDER_KINDS)}')
+        if self.kind == 'head_ornament' and self.piece_type not in HEAD_SEEN_MM:
+            raise ValueError(f'a head ornament says which it is (Order.piece_type), not {self.piece_type!r}: one of '
+                             f'{", ".join(HEAD_SEEN_MM)}')
         if self.joint is not None and self.joint not in joint.KINDS:
             raise ValueError(f'joint {self.joint!r}: one of {joint.KINDS}')
         if self.style is not None and self.style not in split.MOVING:
@@ -492,7 +501,7 @@ def rules_version() -> str:
 
 def size_failures(order: Order, gate) -> list[str]:
     """A hung piece with no ordered size, or one the gate could not measure, is not signed off."""
-    if order.kind in ('pendant', 'necklace', 'earrings') and order.length_mm is None:
+    if order.kind in ('pendant', 'necklace', 'earrings', 'head_ornament') and order.length_mm is None:
         return ['size: not measured: the order has no size (Order.length_mm)']
     return [f'size: not measured: {r.reason}' for r in gate.results
             if r.name.endswith('.length') and r.status == 'warn' and r.value is None]
@@ -519,6 +528,20 @@ def dress_failures(order: Order, sent: trimesh.Trimesh) -> list[str]:
     got = [float(np.ptp(p.bounds, 0)[:2].max()) for p in parts]
     return [f'size: {g:.2f} mm, ordered {order.length_mm:.1f}: {g - order.length_mm:+.2f} mm off'
             for g in got if abs(g - order.length_mm) > DRESS_TOL_MM]
+
+
+def head_remarks(order: Order) -> list[str]:
+    """What the bench is told about a head ornament. Remarks, not refusals: the ranges are what museum pieces measure,
+    not what a head allows, and nothing sourced says more."""
+    if order.kind != 'head_ornament':
+        return []
+    name, seen, mm = order.piece_type.split('.')[1], HEAD_SEEN_MM[order.piece_type], order.length_mm
+    said = [f'{name}: how it is held (loops, a bought comb or pins, a chain and hook) is not checked: ask and fit']
+    if seen is None:
+        said.append(f'{name}: no sourced size range, the ordered size is taken as it is')
+    elif mm is not None and not seen[0] <= mm <= seen[1]:
+        said.append(f'{name}: {mm:.0f} mm ordered, museum pieces measure {seen[0]:.0f} to {seen[1]:.0f}: measure the head')
+    return said
 
 
 def casting_failures(cast: dict) -> list[str]:
@@ -628,6 +651,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                              'them on the metal at 1000 px or more before casting')
     if order.seal:
         remarks = (*remarks, *lettered.remarks(words))        # the factory is told the face is mirrored
+    remarks = (*remarks, *head_remarks(order))
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
     print(seen_by)
     # the early check, on the built mesh: the written file is judged below

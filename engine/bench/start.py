@@ -51,9 +51,10 @@ ROUND_THE_FINGER = ('ring', 'bracelet')
 PAIRS = ('earrings', 'cufflinks')       # two pieces that are never welded into one
 ASSUMED_MM = dict(ring=24.0, pendant=35.0, earrings=20.0, bracelet=70.0, necklace=160.0, brooch=45.0,
                   # one face of a cufflink, and a tie bar (design_craft cufflink_construction, tie_bar_construction)
-                  cufflinks=17.0, tie_bar=45.0)   # longest side
+                  cufflinks=17.0, tie_bar=45.0,   # longest side
+                  head_ornament=100.0)                   # no source: a head piece is ordered with its size
 # pieces whose ordered length is the size of the casting itself, so that it gives the scale until a mark does better
-SIZED_BY_ORDER = ('brooch', 'cufflinks', 'tie_bar')
+SIZED_BY_ORDER = ('brooch', 'cufflinks', 'tie_bar', 'head_ornament')
 STAGGER_MM = 2e-3            # parts are moved apart by this much each before they are joined
 SPECK_MM3 = 1e-3             # a body smaller than this is a leaf the union left, not metal to weld to
 OPENING_PX = 100             # a patch of ground inside an outline below this is a glint of the cut, not an opening

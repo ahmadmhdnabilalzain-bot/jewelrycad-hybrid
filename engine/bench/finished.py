@@ -55,6 +55,7 @@ FAMILY_WORDS = {
     'brooch': r'\bbrooch\b',
     'cufflinks': r'\bcuff ?links?\b',
     'tie_bar': r'\btie[ _-](?:bar|clip)s?\b',
+    'head_ornament': r'\b(?:tiara|diadem|hair ?(?:comb|pin)|tikka|passa|hilal)s?\b',
 }
 WEAK_FAMILY_WORDS = {'ring': r'\b(?:band|shank)\b', 'bracelet': r'\bwrist\b'}       # only when no word above is found
 

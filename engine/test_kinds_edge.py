@@ -36,8 +36,32 @@ def test_every_list_kept_by_hand_knows_every_order_kind():
         assert family in know.ASKED_KIND, kind
         assert kind in start.ASSUMED_MM, kind
         assert H.RENDER_KIND[kind] in render.VIEWS, kind
-        assert H.order_of({'piece_type': kind}, None)['kind'] == kind, kind
-        assert pieces.ordered(kind).name == kind
+        piece = 'tiara' if kind == 'head_ornament' else kind        # a head ornament is ordered by which one it is
+        assert H.order_of({'piece_type': piece}, None)['kind'] == kind, kind
+        assert pieces.ordered(piece).name == piece
+
+
+def test_a_head_ornament_says_which_one_it_is():
+    for piece_type in checklist.HEAD_SEEN_MM:
+        name = piece_type.split('.')[1]
+        asked = H.order_of({'piece_type': name}, None)
+        assert (asked['kind'], asked['piece_type']) == ('head_ornament', piece_type), asked
+        assert piece_type in vocabulary.kinds(), piece_type
+    for said in (None, 'head_ornament.helmet', 'ring'):
+        try:
+            checklist.Order('head_ornament', piece_type=said)
+        except ValueError as e:
+            assert 'head_ornament.comb' in str(e), e
+        else:
+            raise AssertionError(f'a head ornament of {said!r} was taken')
+
+
+def test_a_head_ornament_outside_what_museums_hold_is_remarked_not_refused():
+    said = checklist.head_remarks(checklist.Order('head_ornament', piece_type='head_ornament.tiara', length_mm=300.0))
+    assert any('300 mm ordered' in line for line in said), said
+    said = checklist.head_remarks(checklist.Order('head_ornament', piece_type='head_ornament.passa', length_mm=80.0))
+    assert any('no sourced size range' in line for line in said), said
+    assert checklist.head_remarks(checklist.Order('ring')) == []
 
 
 def test_every_family_of_the_vocabulary_can_be_ordered():

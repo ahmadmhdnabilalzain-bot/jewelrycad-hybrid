@@ -41,6 +41,11 @@ AGENT_ONLY = {p.name: p for p in (
     Piece('brooch', 'brooch', 'brooch', 'a brooch'),
     Piece('cufflinks', 'cufflinks', 'pair of cufflinks', 'a pair of cufflinks'),
     Piece('tie_bar', 'tie_bar', 'tie bar', 'a tie bar or tie clip'),
+    # one category, one piece a subtype (bench.checklist.HEAD_SEEN_MM)
+    *(Piece(name, 'head_ornament', noun, f'a {noun} (category head_ornament, type head_ornament.{name})')
+      for name, noun in (('tiara', 'tiara or diadem'), ('crown', 'crown'), ('comb', 'hair comb'), ('hairpin', 'hairpin'),
+                         ('tikka', 'forehead pendant (maang tikka)'), ('passa', 'side head ornament (passa)'),
+                         ('hilal', 'crescent head ornament (hilal)'))),
 )}
 
 

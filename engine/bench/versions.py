@@ -42,7 +42,7 @@ SAME_PLACE_MM = 0.05       # a stone of the lighter version lies this near to it
 # kinks that leave needle facets (lighten._spline_voxels). Same mesh size, so no piece is too large for it
 SMOOTH_CAVITY = {'spline_field': True}
 SCOOP_POINTS = 20000         # on the lighter mesh, about half of them on the scoop
-FACE_UP = ('brooch', 'cufflinks', 'tie_bar')      # built face +Z, the back behind (cad.dress)
+FACE_UP = ('brooch', 'cufflinks', 'tie_bar', 'head_ornament')      # built face +Z, the back behind (cad.dress)
 MIN_SAVING = 0.01          # under 1 % the offer says the light version saves very little; it is still made (founder, row 122)
 LEAST_SAVED_MM3 = 0.65     # about 0.01 g of 18k: less than a sheet can name is no saving at all
 # Estimates, never measurements. Both sources are confidence L in knowledge/expert/metals_casting.
