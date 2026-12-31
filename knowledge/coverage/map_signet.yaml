@@ -1,0 +1,65 @@
+# The decisions a designer takes for a signet ring, photo to castable file, in order; rows are in knowledge/decisions/ (open places: knowledge/open_questions.yaml).
+kind: signet
+for: [ring.signet, head.signet_table]
+asked: 'signet|seal[- ]ring|crest[- ]ring'
+places:
+- decision: face shape and size
+  axes: [finger size, man or woman]
+  rows: [signet_face_size_and_shape, signet_head_size]
+  state: closed
+- decision: face height above the finger
+  axes: [finger size]
+  rows: [signet_height_above_finger]
+  state: closed
+- decision: top plate and head thickness
+  axes: [engraving depth]
+  rows: [signet_top_plate]
+  state: closed
+- decision: hollow back and walls
+  axes: [head size, metal]
+  rows: [signet_hollow_back]
+  state: closed
+- decision: band section at the bottom
+  axes: [finger size, man or woman]
+  rows: [signet_shank_section]
+  state: closed
+- decision: shoulders into the head
+  axes: [head width, band width]
+  rows: [signet_shank_to_head]
+  state: closed
+- decision: flat or domed face and edges
+  axes: [style]
+  rows: [signet_face_finish]
+  state: weak
+- decision: engraving depth
+  axes: [seal or ornament]
+  rows: [signet_engraving_depth]
+  state: weak
+- decision: mirrored or read-on-finger design
+  axes: [use]
+  rows: [signet_seal_mirrored]
+  state: closed
+- decision: raised relief and border
+  axes: [face size]
+  rows: [signet_relief_and_border]
+  state: closed
+- decision: inlaid stone face
+  axes: [stone size]
+  rows: [signet_inlaid_stone]
+  state: weak
+- decision: cast, forged or struck for engraving
+  axes: [engraving method]
+  rows: [signet_cast_or_struck]
+  state: closed
+- decision: weight and hollowing
+  axes: [size, metal]
+  rows: [signet_weight_and_hollowing, weight_by_kind]
+  state: closed
+- decision: resizing
+  axes: [finger size]
+  rows: [signet_resizing]
+  state: closed
+- decision: finger worn on and which way the crest faces
+  axes: [custom, client]
+  rows: [signet_finger_and_direction]
+  state: open
