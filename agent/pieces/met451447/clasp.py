@@ -295,7 +295,7 @@ def pin_front(step: float) -> trimesh.Trimesh:
     """Locked: its lugs lie across the keyways."""
     r, foot = BORE_R - CLEAR, CHAMBER[1] + CLEAR
     solids = [cylinder(r, foot, HEAD_Y, step, 'pin'), _lugs(foot, step), _lugs(_knuckle_y(MIDDLE) - LUG_H / 2, step),
-              cylinder(NECK_R, ENDS + CLEAR, HEAD_Y + 0.4, step, 'pin neck'),
+              cylinder(NECK_R, ENDS + CLEAR + 0.03, HEAD_Y + 0.4, step, 'pin neck'),       # 0.03: the knuckle's rope
               *(m.translate((0, 0, HEAD_Y)) for m in _finial(step, 'upper finial'))]
     return one_body(HINGE.place(union(solids)), 'pin_front')
 

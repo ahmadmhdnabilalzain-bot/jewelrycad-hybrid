@@ -18,7 +18,7 @@ Pinhole model: camera space x right, y up, z towards the viewer; the piece's ori
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numba as nb
 import numpy as np
@@ -45,6 +45,9 @@ START_BAND = (2.0, 1.3)      # mm, width and thickness that the search starts fr
 COMFORT_MAX = .5             # of the thickness: the deepest inner rounding that is tried
 COMFORT_AT = (.95, .8, .5)   # where across half the width the rounded inner face is drawn
 FAR_RIM, NEAR_RIM = 0, 7     # which of _band_loops are the rims of the finger hole
+OUTLINE_POINTS = 400         # places on each edge of the photo's outline that `_trace` holds the band against
+OUTLINE_FAR = .001           # of the picture: a place this far off the band's edge counts less and less (it is no band)
+ALONG = .1                   # weight of how far along the head its foot was clicked, against how far beside its line
 EDGE_PX = 6                  # `_polish` compares the pixels this near the outline
 
 
@@ -418,6 +421,101 @@ def _polish(p, r_in: float, target: np.ndarray, use: np.ndarray, free: np.ndarra
     return q
 
 
+@dataclass(frozen=True)
+class _Outline:
+    """Where the photo's bare band ends, px of the photo: against the background outside, and round the finger hole."""
+    outer: np.ndarray
+    hole: np.ndarray
+    size: int
+
+    @classmethod
+    def read(cls, mask: np.ndarray, skip: np.ndarray) -> _Outline:
+        from scipy import ndimage as ndi
+        from skimage import measure
+        soft = ndi.gaussian_filter(np.pad(mask, 2).astype(np.float32), 1.0)
+        far = ~ndi.binary_dilation(skip, iterations=3) if skip.any() else ~skip
+        loops = [c[:, ::-1] - 2 for c in measure.find_contours(soft, .5)]
+        area = [np.sum(c[:-1, 0] * c[1:, 1] - c[1:, 0] * c[:-1, 1]) / 2 for c in loops]          # holes run the other way
+        outer = int(np.argmax(np.abs(area)))
+        holes = [k for k in range(len(loops)) if area[k] * area[outer] < 0]
+        out = []
+        for c in (loops[outer], loops[max(holes, key=lambda k: abs(area[k]))]):
+            x, y = np.clip(np.round(c).astype(int), 0, [[mask.shape[1] - 1, mask.shape[0] - 1]]).T
+            c = c[far[y, x]]
+            out.append(c[np.linspace(0, len(c) - 1, min(len(c), OUTLINE_POINTS)).astype(int)] if len(c) else c)
+        return cls(*out, max(mask.shape))
+
+    def miss(self, p, r_in: float) -> np.ndarray:
+        """How far each place lies outside (+) or inside (-) the drawn band's edge, px. A band's outside is its convex
+        hull's; the hole that is seen through it lies inside every circle of its inner face."""
+        from scipy.spatial import ConvexHull
+        cam = _camera(p, 0)
+        loops = [cam.project(q)[0] for q in _band_loops(p, r_in)]
+        q = np.concatenate(loops)
+        inner = [loops[FAR_RIM], *loops[NEAR_RIM:]]
+        return np.r_[_signed(self.outer, q[ConvexHull(q).vertices]), -np.max([_signed(self.hole, c[:-1]) for c in inner], 0)]
+
+
+def _signed(points: np.ndarray, ring: np.ndarray) -> np.ndarray:
+    """Distance of the points to a convex closed line given by its corners in order, negative inside it."""
+    from scipy.spatial import cKDTree
+    i = cKDTree(ring).query(points)[1]
+    best = np.full(len(points), np.inf)
+    for k in (i - 1, i):
+        a, d = ring[k % len(ring)], ring[(k + 1) % len(ring)] - ring[k % len(ring)]
+        t = np.clip(((points - a) * d).sum(1) / np.maximum((d * d).sum(1), 1e-12), 0, 1)
+        best = np.minimum(best, np.linalg.norm(points - a - t[:, None] * d, axis=1))
+    e, m = np.roll(ring, -1, 0) - ring, ring.mean(0)
+    turn = np.sign(np.sum(ring[:, 0] * np.roll(ring[:, 1], -1) - np.roll(ring[:, 0], -1) * ring[:, 1]))
+    side = [(e[k % len(ring)] * (points - ring[k % len(ring)])[:, ::-1] * [1, -1]).sum(1) * turn for k in (i - 1, i)]
+    return np.where(np.minimum(*side) >= 0, -best, best)
+
+
+def _trace(p, r_in: float, outline: _Outline, free: np.ndarray) -> tuple[np.ndarray, float]:
+    """(the band whose edge runs closest to the photo's outline, its mean cost), p in photo px. The share of pixels two
+    outlines have in common hardly changes when a thin band is turned: on rg230 it was higher for the wrong reading, and on
+    drawn bands of 1 mm it took the ring's mirror image for the ring in three of six. The distance tells them apart."""
+    from scipy.optimize import least_squares
+    far = OUTLINE_FAR * outline.size
+    k = outline.size / FINE_PX
+    scale = np.array([.004, .004, .05, .002 * p[3], .3 * k, .3 * k, .02, .02, .02, .015, .015, .015, .06, .02])[free]
+
+    def full(x):
+        q = p.copy()
+        q[free] = x
+        q[12] = np.clip(q[12], 0, 1)
+        q[13] = np.clip(q[13], 0, COMFORT_MAX * q[9])
+        return q
+    best = None
+    for comfort in (p[13], 0.0, .2 * p[9]) if free[13] else (p[13],):      # comfort and thickness trade off
+        q = p.copy()
+        q[13] = comfort
+        run = least_squares(lambda x: outline.miss(full(x), r_in), q[free], x_scale=scale * 20, diff_step=1e-5,
+                            loss='soft_l1', f_scale=far, max_nfev=60)
+        if best is None or run.cost < best.cost:
+            best = run
+    return full(best.x), float(best.cost / len(best.fun)) / far ** 2
+
+
+def _head_turn(cam: Camera, phase: float, r_out: float, foot_px, top_px) -> float:
+    """`_head_phase` made better with both clicks: the turn whose head stands on the line through them. Where the head
+    leaves the band near the photo's edge of it, a foot clicked a pixel off, or on the rim that hides the true foot, turned
+    the head by ten degrees and more; the line of the head hardly minds. How far along that line the foot was clicked
+    counts little, but decides where the head points at the viewer and has no line."""
+    from scipy.optimize import minimize_scalar
+    clicks = np.array([foot_px, top_px], float)
+
+    def cost(turn):
+        z = np.array([np.sin(turn), 0, np.cos(turn)])
+        a, b = cam.project(np.stack([r_out * z, (r_out + 1) * z]))[0]
+        u = (b - a) / max(np.linalg.norm(b - a), 1e-9)
+        off = clicks - a
+        return np.sum((off @ [-u[1], u[0]]) ** 2) + (ALONG * (off[0] @ u)) ** 2
+    around = phase + np.radians(np.arange(-45, 46, 3))
+    best = around[np.argmin([cost(t) for t in around])]
+    return float(minimize_scalar(cost, bounds=(best - .06, best + .06), method='bounded').x)
+
+
 def _head_phase(cam: Camera, foot_px, r_out: float) -> float | None:
     """The turn that brings +Z under `foot_px` on the band's OUTER face; None: there that face looks away."""
     o, d = cam.rays(np.asarray(foot_px, float))
@@ -485,25 +583,42 @@ def fit_ring(mask: np.ndarray, bore_mm: float, head_foot_px, head_top_px, ignore
     else:
         tilt, az, scale, c = _start(target, r_in)
         start = np.array([tilt, az, 0, scale, *c, START_BAND[0], 0, 0, thickness_mm or START_BAND[1], 0, 0, 0.3, 0.1])
+    outline = None if len(clicks) else _Outline.read(mask, skip)
+    # a pixel's number is its middle: in the picture made smaller all middles lie half a new pixel less half an old one off
+    half = 0.0 if len(clicks) else (fine_k - 1) / 2
     out = []
     for flip in (0.0, np.pi):
-        best = None
+        found = []
         for dist in (6 * r_in, 20 * r_in):
             p = start.copy()
             p[1:3] = start[1] + flip, np.log(dist)
-            r = _search(p, r_in, target, use, near, free, 3)
-            best = r if best is None or r[1] < best[1] else best
-        p = best[0].copy()
-        p[3:6] *= FINE_PX / FIT_PX
-        if len(clicks) and _possible(q := _polish(p, r_in, fine, fine_use, free, fine_near), r_in):
-            p, f = q, _loss(q, r_in, fine, fine_use, fine_near)      # not held against the pixel count: that is the jitter
+            found.append(_search(p, r_in, target, use, near, free, 3))
+        if outline is None:
+            p = min(found, key=lambda q: q[1])[0].copy()
+            p[3:6] *= FINE_PX / FIT_PX
+            if _possible(q := _polish(p, r_in, fine, fine_use, free, fine_near), r_in):
+                p, f = q, _loss(q, r_in, fine, fine_use, fine_near)      # not held against the pixel count: that is the jitter
+            else:
+                p, f = _search(p, r_in, fine, fine_use, fine_near, free, 2)
         else:
-            p, f = _search(p, r_in, fine, fine_use, fine_near, free, 2)
-            if not len(clicks):
-                q = _polish(p, r_in, fine, fine_use, free, fine_near)
-                if (got := _loss(q, r_in, fine, fine_use, fine_near)) < f + .001:    # the pixel count itself is this coarse
-                    p, f = q, got
-        out.append((f, _reading(p, r_in, fine, fine_use, fine_near, fine_k, mask.shape[::-1], head_foot_px, head_top_px)))
+            traced = []
+            for p, _ in found:
+                p = p.copy()
+                p[3:6] *= k
+                p[4:6] += (k - 1) / 2
+                q, f = _trace(p, r_in, outline, free)
+                if _possible(q, r_in):
+                    traced.append((f, q))
+            if traced:
+                f, p = min(traced, key=lambda q: q[0])
+                p[4:6] -= half                                   # `_reading` puts it back
+                p[3:6] /= fine_k
+            else:                                                        # the outline is no band's: the pixels decide
+                p = min(found, key=lambda q: q[1])[0].copy()
+                p[3:6] *= FINE_PX / FIT_PX
+                p, f = _search(p, r_in, fine, fine_use, fine_near, free, 2)
+                f = np.inf
+        out.append((f, _reading(p, r_in, fine, fine_use, fine_near, fine_k, mask.shape[::-1], head_foot_px, head_top_px, half)))
     cams = [cam for _, cam in sorted(out, key=lambda q: (not q[1].band['head_on_outer_face'],
                                                          q[1].band['head_lean_deg'] > MAX_LEAN_DEG, q[0]))]
     if cams[0].overlap < MIN_OVERLAP and not accept_low:
@@ -513,22 +628,31 @@ def fit_ring(mask: np.ndarray, bore_mm: float, head_foot_px, head_top_px, ignore
     return cams
 
 
-def _reading(p, r_in: float, target, use, clicks: _Clicks, k: float, size, foot_px, top_px) -> Camera:
-    """The camera in photo pixels (k: photo px per px of `target`) with +Z turned to the head, and what the band measures."""
+def _reading(p, r_in: float, target, use, clicks: _Clicks, k: float, size, foot_px, top_px, half: float = 0.0) -> Camera:
+    """The camera in photo pixels (k: photo px per px of `target`, half: what its middles
+    lie off) with +Z turned to the head, and what the band measures."""
     overlap, seen = _overlap(p, r_in, target, use), _band_mask(p, r_in, target.shape[0])
+    if half:                                # `_band_mask` fills each pixel it touches: 5 % too much of a band 1 mm thin
+        full = _cover(np.r_[p[:4], p[4:6] + .5, p[6:]], r_in, target.shape[0]) > .5             # it counts from the corner
+        overlap = (full & target & use).sum() / max(((full | target) & use).sum(), 1)
     miss = clicks.miss(p, r_in) if len(clicks) else None
     p = p.copy()
     p[3:6] *= k
+    p[4:6] += half
     plain = _camera(p, max(size))
     t = float(p[9] + np.hypot(p[10], p[11]))
     phase = _head_phase(plain, foot_px, r_in + t)
+    # the lean is read with the turn that the foot alone gives: turned by both clicks, the mirror image leans little too
+    lean = _lean_deg(replace(plain, rot=_turned(plain.rot, p[6:], phase or 0.0)[0]), r_in + t, foot_px, top_px)
+    if phase is not None:
+        phase = _head_turn(plain, phase, r_in + t, foot_px, top_px)
     rot, shape = _turned(plain.rot, p[6:], phase or 0.0)
     cam = Camera(rot, plain.dist, plain.focal, plain.cx, plain.cy, size[0], size[1],
                  round(float(overlap), 4))
     cam.band.update(width_mm=round(float(p[6]), 3), width_swing_mm=round(float(np.hypot(p[7], p[8])), 3),
                     thickness_mm=round(float(p[9]), 3), thickness_swing_mm=round(float(np.hypot(p[10], p[11])), 3),
                     edge_round=round(float(p[12]), 2), comfort_mm=round(float(p[13]), 3), head_on_outer_face=phase is not None,
-                    head_lean_deg=round(_lean_deg(cam, r_in + t, foot_px, top_px), 1),
+                    head_lean_deg=round(lean, 1),
                     compared=round(float((seen & use).sum() / seen.sum()), 2),
                     shape=shape.round(4).tolist())
     if miss is not None:

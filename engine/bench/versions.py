@@ -42,7 +42,8 @@ SAME_PLACE_MM = 0.05       # a stone of the lighter version lies this near to it
 # kinks that leave needle facets (lighten._spline_voxels). Same mesh size, so no piece is too large for it
 SMOOTH_CAVITY = {'spline_field': True}
 SCOOP_POINTS = 20000         # on the lighter mesh, about half of them on the scoop
-MIN_SAVING = 0.01          # under 1 % of the gold the two files would be the same piece twice
+MIN_SAVING = 0.01          # under 1 % the offer says the light version saves very little; it is still made (founder, row 122)
+LEAST_SAVED_MM3 = 0.65     # about 0.01 g of 18k: less than a sheet can name is no saving at all
 # Estimates, never measurements. Both sources are confidence L in knowledge/expert/metals_casting.
 POLISH_LOSS = (0.015, 0.0225, 0.03)  # low, typical, high share of the cast weight (casting_rules cast.finish.loss_polish)
 FEEDERS = (1.0, 1.2)       # sprue and button beside the piece, x its weight (vs_designer_files vs.tree_volume)
@@ -81,6 +82,12 @@ def _linked(assembly, metal):
     return replace(assembly, parts=[(name, body ^ left) for name, body in assembly.parts])
 
 
+def _same_gold(assembly, metal) -> bool:
+    """The linked bodies hold exactly the gold of the metal: a build that cut its metal after making them does not."""
+    whole = float(abs(metal.volume))
+    return assembly is None or abs(sum(body.volume() for _, body in assembly.parts) - whole) <= 1e-6 * whole
+
+
 def _set_form(piece: Piece, metal):
     """piece.as_set with whatever `metal` lost against piece.metal (a lighter version) taken off it too."""
     if piece.as_set is None:
@@ -89,13 +96,23 @@ def _set_form(piece: Piece, metal):
     return seats.manifold_to_trimesh(seats.trimesh_to_manifold(piece.as_set) - removed)
 
 
-def _signed(piece: Piece, out_dir: Path, photo, elements=None) -> dict:
+def lighter_piece(piece: Piece, metal) -> Piece:
+    """The piece with less metal: its joined parts lose what it lost. Castings declared in another pose cannot be cut down
+    from here, so none are passed on and the split check refuses until the builder makes them."""
+    left = seats.trimesh_to_manifold(metal)
+    parts = tuple((name, seats.manifold_to_trimesh(seats.trimesh_to_manifold(m) ^ left)) for name, m in piece.parts)
+    return replace(piece, metal=metal, as_set=_set_form(piece, metal), parts=parts, castings=())
+
+
+def _signed(piece: Piece, out_dir: Path, photo, elements=None, cut: bool = True) -> dict:
+    """cut: gold has come out of the metal, so it comes out of the linked bodies too."""
     widened = any(e.get('widened') if isinstance(e, dict) else e.widened for e in elements or ())
     holes = None if photo is None else break_through.check(piece, photo, widened)
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out_dir, photo_stones=piece.photo_stones,
-                             findings=piece.findings, assembly=_linked(piece.assembly, piece.metal), fills=piece.fills,
+                             findings=piece.findings, assembly=_linked(piece.assembly, piece.metal) if cut else piece.assembly, fills=piece.fills,
                              plated=piece.plated, remarks=piece.remarks, as_set=piece.as_set, holes=holes,
-                             camera=piece.camera, words=piece.words, elements=elements, parts=piece.parts)
+                             camera=piece.camera, words=piece.words, elements=elements, parts=piece.parts,
+                             castings=piece.castings)
     rep['weight'] = weights(rep['grams'], stones_grams(piece.stones, piece.order.stone))
     if enamel := enamel_grams(piece.fills):                  # never cast, never in cast_g or total_g
         rep['weight'] |= {'enamel_g_estimate': enamel}
@@ -104,7 +121,8 @@ def _signed(piece: Piece, out_dir: Path, photo, elements=None) -> dict:
 
 def standard(piece: Piece, out_dir, photo=None, elements=None) -> dict:
     """elements: the reading's (checklist.sign_off)."""
-    return _signed(piece, Path(out_dir) / 'standard', photo, elements)
+    return _signed(piece, Path(out_dir) / 'standard', photo, elements,
+                   cut=not _same_gold(piece.assembly, piece.metal))        # 2.5 min on a large linked piece
 
 
 def wall_over_scoop(metal, lighter, category: str | None = None) -> float:
@@ -130,7 +148,7 @@ def _lightest(piece: Piece, field: lighten.Field) -> tuple:
     if any(w.startswith('printer turn') for w in turned) or '(printer bar)' in best.checks.get('note', ''):
         with patch.dict(lighten.RULES, SMOOTH_CAVITY):
             best = max(scoop(), best, key=lambda r: r.saved_frac)    # it too must pass, or the first answer stands
-    if best.strategy == 'none' or best.saved_frac < MIN_SAVING:
+    if best.strategy == 'none' or best.saved_frac * piece.metal.volume < LEAST_SAVED_MM3:
         refused = best.checks.get('refused') or []
         if (refused and all(w.endswith('takes out 0.0 %') for w in refused)      # not a refusal: there is no room
                 and not best.checks.get('rejected_castability') and not turned):
@@ -200,12 +218,12 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
         metal, how = lighter_metal(piece)
         if metal is None:
             return None, how
-        lighter = replace(piece, metal=metal, as_set=_set_form(piece, metal))
+        lighter = lighter_piece(piece, metal)
     else:
         if changed := stones_changed(piece.stones, lighter.stones):
             raise ValueError(f'versions.lightweight: {changed}. Lay the stones once and reuse the layout')
         saved = 1 - lighter.metal.volume / piece.metal.volume
-        if saved < MIN_SAVING:
+        if saved * piece.metal.volume < LEAST_SAVED_MM3:
             return None, f"the builder's lighter piece saves {100 * saved:.1f} % of the gold"
         if seen := shown_loss.find(piece, lighter):
             return None, ("the builder's lighter piece shows that metal is gone: keep the full wall where these views see it "
@@ -215,7 +233,10 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
     if not rep['castable']:
         _clear(folder)  # files that fail the sign-off are not left looking deliverable
         return None, f"the lighter metal ({how['strategy']}) fails the sign-off: {'; '.join(rep['failing'])}"
-    return rep | {'lightening': how}, None
+    saved = 1 - lighter.metal.volume / piece.metal.volume
+    grams = rep['grams'] * saved / (1 - saved)
+    says = f'the light version saves {grams:.2f} g of gold ({100 * saved:.1f} %)' + (': very little' if saved < MIN_SAVING else '')
+    return rep | {'lightening': how | {'saved_g': round(grams, 2), 'says': says}}, None
 
 
 # Plain flat-section bands measured through `lightweight` with its whole sign-off (handover/night/light.md): every size in

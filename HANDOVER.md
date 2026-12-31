@@ -8,30 +8,28 @@ Read in this order: this page; [handover/CHAT.md](handover/CHAT.md) (every messa
 [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #120); [handover/sessions/](handover/sessions) (one page a session:
 hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.md). Older detail: [handover/HISTORY_2026-12-23.md](handover/HISTORY_2026-12-23.md).
 
-## Newest state: 31 December, 05:35 UTC (read this first)
+## Newest state: 31 December, 09:30 UTC (read this first)
 
 The founder stays on this account (#121): whatever below speaks of "the new account" no longer applies. They approved sub sessions, Runpod and
 reasonable spending for the work; spent so far: **$0.32** (eight Google test pictures). Still only with their own yes: merging into `main`,
 publishing brand build files, deleting releases, closing their old pull requests. New rows: one launch with all kinds (#123), a light version is
 always offered (#122), wax and not resin (#125), nothing on hold (#126), impossible details of AI-made pictures are mended (#127), a piece that can't
-be cast in one is split (#128).
+be cast in one is split (#128). **Open question to the founder:** the solitaire necklace N5 resembles a famous house's own piece; it is frozen, not
+counted and used in no test; whether its public branch files go is theirs to decide. Merge nothing of claude/night-piece-1's old history (holds N5).
 
-- **Pieces.** rg154 (flower ring, 5618065a on claude/night-piece-2): three blind judges say same piece and luxury level in BOTH weights. The record
-  still holds three small WEAK remarks open (border of the stone row, right claw's foot, hub's outline from below); its builder closes these only.
-  Same piece yes, luxury not yet: rg173, rg193, rg230 (two scrolls), glbr0031 (its safety bar has a catch, hidden below, that bites only 0.077 mm: too little; no check of ours measures it yet),
-  kada met446732, ram (cobra's ladder). Griffin: form stands. N6, N5: light versions being mended. **Fully finished pieces: 0.** Nothing cast yet.
-- **Merged since:** checks 1 and 2, pools A, B, C (casting map, reading page the agent opens first), light's fixtures, bracelet claws that open for the
-  setter, and the findings tested again: of 143 marked fixed 129 held, 11 had broken (10 mended, CS-07 in part), 3 only partly fixed.
-- **Not to be merged:** 19eb5af7 of claude/night-light (a limit of 0.26 mm fitted to our own 0.25 mm case); a share rule replaces it.
-- **Being built:** what keeps a clasp shut and how it opens (checks); blind holes over 2 x their width, knife edges, thin patches in declared walls
-  (casting; it rightly refuses stored pieces: sunflower, rehearsal_r1, rehearsal_r2, panther); floors for wax by route (checks); splitting into
-  parts with "JOINED - NOT FOR CASTING" (claude/night-parts); AI-made pictures (claude/night-ai-pictures: first blind reading 6 of 6 found, no false
-  alarm on 20; subtle faults not proven); Turkish, Gulf and Islamic knowledge (claude/night-pool-d).
-- **Known reds:** test_reading_heads (merge-b mends it), test_locket, tests over 900 s (reds splits them: test_jeweller, cad/test_heads and six more).
-  The whole test_jeweller family, test_handed_over and test_jeweller_handover are green on 98f5a8a6, run by the lead with Blender.
-- **Bracelets line, station, tennis** (engine/cad/bracelets): the stones go in; none is signed yet and none has a light version (merge-b's next work).
-- **Knowledge pool:** the last independent count (30 December, 100 fresh questions) found 50 missing; all of A, B, C was filled since. The next count
-  by a session that fills nothing, after pool D. The target is 2 to 3 %.
+- **Pieces. Fully finished: 0. Nothing cast yet.** Three judges' yes in BOTH weights: rg154 (flower ring, 5365d3ba; last build: castings, file names,
+  two specks, recess depth, then the judges look at what moved, then record) and N6 (studs, 6facb29b; short round, then record). rg230 (75c26b26): two
+  yes, judge-3 to come. rg193 (0886ad7d): judge-2 yes, judge-1 same piece yes but luxury not yet (band's edge line, line between rim and web), judge-3 to
+  come; plan in its `NEXT.md`. rg173 (80b28427): same piece 3 of 3, luxury 1 of 3 (step inside the lip). ram (840a4cb3): with the judges. Kada met446732:
+  luxury 0 of 3, its clasp cannot be opened as drawn. In signing: glbr0031, rehearsal_r1, met451447, griffin (judges after 10:05), met447021.
+- **Merged since (tip 4659086d):** splitting into castable parts (`engine/bench/split.py`, `Piece.castings`), drain read casting by casting, hoops and
+  hinges of the default earrings, pool E's 105 rows and the maps of all kinds. Next: reds 507516da, parts e54a93bc, checks 5e5fb527 and 0884503a, casting's
+  final hash, claude/night-memory (piece-3: the sign-off of a 4.3 million facet piece ran out of memory), AI pictures a9b8a222 when its suite is green, then
+  the reach of `joints/check.py` (2.5 mm calls whole links over about 5 mm loose).
+- **Knowledge pool:** last independent count (240 questions): missing 3.3 %, hidden 6.2 %. The second set of 300 is being scored on pool E's 36771042.
+- **New sessions 09:20:** closures (stays shut, opens, can be assembled), pieces 5 (r3 to r7), pieces 6 (rg158, sunflower, panther), judge-4.
+- **CI:** run 52925072630 on 1e98a482: 56 of 57 green; red is `engine/test_seats.py` centre_stones, a thin-wall verdict that differs from machine to
+  machine (casting has it). Run 52938521100 on 4659086d is under way.
 - One page per session of the night: `handover/night/`; branches `claude/night-*`.
 
 ## 0. The first hour on the new account

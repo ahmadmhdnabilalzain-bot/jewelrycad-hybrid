@@ -1,6 +1,8 @@
 """Run: uv run python tools/test_knowledge_maps.py (every place of a kind's decision map names rows that exist, and
 `ask` does not answer from the map itself)."""
+import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 import yaml
@@ -46,6 +48,37 @@ def test_every_map_says_what_it_belongs_to():
 def test_ask_does_not_answer_from_a_map():
     facts, *_ = know.index()
     assert not [f.where for f in facts if f.where.startswith('knowledge/coverage/map_')]
+
+
+def facts_of(text):
+    """The numbers of a text (which ones) and its negations (how many of each)."""
+    return set(re.findall(r'\d+(?:\.\d+)?', text)), Counter(re.findall(r'\b(?:not|never|no)\b', text.lower()))
+
+
+def lost(full, shown):
+    (numbers, negations), (held, said) = facts_of(full), facts_of(shown)
+    return sorted(numbers - held) + sorted((negations - said).elements())
+
+
+def test_a_cut_answer_keeps_every_number_and_negation():
+    """A shortened answer that loses a number or a 'not' says something else. 48 words is the shortest a page cuts to."""
+    bad = {}
+    for key, (_, row) in know.decisions().items():
+        full = ' '.join(str(row['answer']).split())
+        shown = know._row(key, row, 48).split('\n', 1)[1].replace(f'(whole: rows {key})', '')
+        if missing := lost(full, shown):
+            bad[key] = missing
+        if short := row.get('short'):
+            assert len(str(short).split()) <= 48, (key, len(str(short).split()))
+            assert not facts_of(str(short))[0] - facts_of(full)[0], (key, 'a number the answer does not have')
+    assert not bad, f'cut answers that lose a number or a negation: {bad}'
+
+
+def test_the_search_shows_every_number_and_negation_of_an_answer():
+    shown = {f.title: f.show() for f in know.index()[0] if f.where.startswith(know.DECISIONS)}
+    bad = [key for key, (_, row) in know.decisions().items()
+           if lost(' '.join(str(row['answer']).split()), shown[row['question']])]
+    assert not bad, bad
 
 
 if __name__ == '__main__':
