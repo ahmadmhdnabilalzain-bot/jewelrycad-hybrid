@@ -61,13 +61,13 @@ def with_head(ring, part, z):
 
 @lru_cache(None)
 def solitaire():
-    return with_head(band(), H.claw_head('round', 5.0, 5.0), R + 1.7 + 1.6)
+    return with_head(band(), H.claw_head('round', 5.0, 5.0, karat=18), R + 1.7 + 1.6)
 
 
 @lru_cache(None)
 def pave_ring():
     signet = band(t=1.7, w=5.0) + m3d.Manifold.cube([8, 5, 2.4], True).translate([0, 0, R + 1.6])
-    return with_head(signet, H.pave_field(3.0, 4.0, 1.0), R + 2.8)
+    return with_head(signet, H.pave_field(3.0, 4.0, 1.0, karat=18), R + 2.8)
 
 
 @lru_cache(None)

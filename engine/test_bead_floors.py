@@ -141,6 +141,29 @@ def test_cad_beads_start_at_the_floor_of_their_karat():
             assert box[3] - box[0] >= floor - .01, (k, box[3] - box[0])
 
 
+def test_no_head_function_guesses_the_karat():
+    """A 22k order that forgets to say so must fail, not get an 18k head."""
+    import inspect
+    from cad import free_prongs, heads as H
+    for fn in (H.prong_d, H.claw_head, H.bezel_head, H.halo_head, H.cluster_head, H.pave_field,
+               H.pave_band, free_prongs.head):
+        karat = inspect.signature(fn).parameters.get('karat')
+        assert karat is not None and karat.default is inspect.Parameter.empty, f'{fn.__name__} takes 18 when not told'
+    for layout in (H.claw_layout, lambda s, L, W: free_prongs.layout(s, L, W, [0, 180], karat=18)):
+        try:
+            layout('round', 4.0, 4.0)
+        except TypeError as e:
+            assert 'karat' in str(e)
+        else:
+            raise AssertionError('a layout with neither a claw Ø nor a karat took 18')
+
+
+def test_a_motif_centre_is_built_for_the_order_karat():
+    from cad import motif_heads as M
+    soft, hard = M._star_centre(4.0, 4, 2.0, karat=22), M._star_centre(4.0, 4, 2.0, karat=18)
+    assert soft.shape.volume() > hard.shape.volume() * 1.01, 'the 22k claws are no heavier than the 18k ones'
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

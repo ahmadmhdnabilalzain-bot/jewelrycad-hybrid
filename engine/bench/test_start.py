@@ -619,7 +619,7 @@ def test_a_rings_head_stands_where_its_girdle_was_traced_and_reaches_the_band():
     a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
     girdle = rho * n + 3.0 * (np.outer(np.cos(a), across) + np.outer(np.sin(a), np.cross(n, across)))
     element = dict(name='head', shape='head', points=cam.project(girdle)[0].tolist(), claws=4)
-    metal, stones = start.ring_head(element, cam, r_top)
+    metal, stones = start.ring_head(element, cam, r_top, 18)
     assert len(stones) == 1
     assert np.linalg.norm(np.array(stones[0].position) - rho * n) < 0.15
     assert abs(float(np.atleast_1d(stones[0].size_mm)[0]) / 6.0 - 1) < 0.02
@@ -661,7 +661,7 @@ def test_a_traced_bezel_is_drafted_as_a_bezel_that_reaches_the_band_and_the_post
     a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
     ring = lambda z: cam.project(np.stack([3.0 * np.cos(a), 3.0 * np.sin(a), np.full_like(a, z)], 1))[0].tolist()   # noqa: E731
     element = dict(name='head', shape='head', points=ring(14.0), setting='bezel')
-    metal, stones = start.ring_head(element, cam, 10.0)
+    metal, stones = start.ring_head(element, cam, 10.0, 18)
     assert len(stones) == 1 and metal.is_watertight and metal.vertices[:, 2].min() < 10.0
     assert np.abs(metal.vertices[:, 2] - stones[0].position[2]).min() < .2                 # a wall at the girdle,
     ang = np.degrees(np.arctan2(metal.vertices[:, 1], metal.vertices[:, 0]))
@@ -669,10 +669,10 @@ def test_a_traced_bezel_is_drafted_as_a_bezel_that_reaches_the_band_and_the_post
     assert (np.histogram(ang[top], bins=12, range=(-180, 180))[0] > 0).all()                # all round: not claws
     flat = camera.facing((900, 900), .03, (450, 450))
     t = np.stack([450 + 100 * np.cos(a), 450 + 100 * np.sin(a)], 1).tolist()
-    made, its = pair._head(dict(name='head', shape='head', points=t, setting='bezel'), flat, .03)
+    made, its = pair._head(dict(name='head', shape='head', points=t, setting='bezel'), flat, .03, karat=18)
     assert len(its) == 1 and made.is_watertight
     try:
-        start.ring_head(dict(element, setting='tension'), cam, 10.0)
+        start.ring_head(dict(element, setting='tension'), cam, 10.0, 18)
     except ValueError as e:
         assert 'claws' in str(e) and 'bezel' in str(e)
     else:
