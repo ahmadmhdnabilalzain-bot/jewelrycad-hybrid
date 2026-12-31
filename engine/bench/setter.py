@@ -5,7 +5,7 @@ or bead that is closed over it: in millimetres to spare, per stone and tool.
     failing, notes = setter.problems(sent, stones, as_set, rows)
     setter.tightest(rows)                                       # one line for the sheet
 
-The way in: the girdle's disc, from just over the seat along one direction within LEAN of the stone's axis; its own claws
+The way in: the girdle's disc (the ellipse of a round or oval, else the cut outline), from just over the seat along one direction within LEAN of the stone's axis; its own claws
 and beads are no hindrance (they are pushed over afterwards). The tool: a rounded tip touching the claw or bead on the
 side it comes from, widening behind. Read on points sampled on the metal. A number is how much wider per side the disc or
 the tool could be in its best direction; under 0 nothing gets in. Other stones are not in the way here.
@@ -19,11 +19,14 @@ when the pusher cannot get to it.
 """
 from __future__ import annotations
 
+from functools import lru_cache
+
 import numba as nb
 import numpy as np
 import trimesh
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
+from matplotlib.path import Path
 from scipy.spatial import cKDTree
 
 import export
@@ -37,6 +40,7 @@ LEAN_DEG = 30.0             # from the stone's axis; rg154's setter leaned 10 to
 DIRECTIONS = 1200
 REACH_MM = 10.0             # a tool's blade: nothing further off is in its way
 CAP_MM = 1.0                # more room than this is not told apart
+FIELD_MM = 0.01             # grid of the distance to a cut outline
 TIP_MM = 0.03               # the stone may tip this much on its way in
 START_MM = 0.05             # the disc starts this far over the girdle
 SPACING_MM = 0.05           # metal points near a stone
@@ -56,23 +60,6 @@ ON_MM = 0.07                # a metal point this close to a claw's or bead's own
 SAME_MM = 0.2               # two stones' beads this close are one shared bead
 
 
-def _own_edge(stone, n: int = 720) -> np.ndarray:
-    """The radius of a flat-backed stone's own outline at n even turns from its length axis; empty for an ellipse."""
-    if 'outline' not in getattr(stone, 'extra', {}):
-        return np.empty(0)
-    p = export.girdle_outline(stone, 240)
-    q = np.roll(p, -1, 0)
-    out = np.zeros(n)
-    for k, t in enumerate(np.arange(n) * 2 * np.pi / n):
-        d, e = np.array([np.cos(t), np.sin(t)]), q - p
-        across = d[0] * e[:, 1] - d[1] * e[:, 0]
-        across = np.where(np.abs(across) < 1e-12, np.nan, across)
-        far = (p[:, 0] * e[:, 1] - p[:, 1] * e[:, 0]) / across
-        along = (p[:, 0] * d[1] - p[:, 1] * d[0]) / across
-        out[k] = np.nanmax(np.where((along > -1e-9) & (along < 1 + 1e-9), far, np.nan))
-    return out
-
-
 def _directions(axis) -> np.ndarray:
     """Unit vectors within LEAN_DEG of `axis`, the straightest first."""
     a = np.asarray(axis, float) / np.linalg.norm(axis)
@@ -86,9 +73,9 @@ def _directions(axis) -> np.ndarray:
 
 
 @nb.njit(cache=False)
-def _disc_room(rel, dirs, a, x, y, h0, half_l, half_w, own, cap):
-    """The most room, over `dirs`, that the girdle has on every side as it moves out from height h0. own: the outline's
-    radius at even turns from x, for a stone that is no ellipse; empty for one that is."""
+def _disc_room(rel, dirs, a, x, y, h0, half_l, half_w, cap, field):
+    """The most room, over `dirs`, that the girdle has on every side as it moves out from height h0: its ellipse, or
+    with a `field` (_outline_field) its cut outline."""
     best = -cap
     for k in range(len(dirs)):
         d = dirs[k]
@@ -102,14 +89,16 @@ def _disc_room(rel, dirs, a, x, y, h0, half_l, half_w, own, cap):
             s = (h - h0) / da
             ux = rel[i, 0] * x[0] + rel[i, 1] * x[1] + rel[i, 2] * x[2] - s * dx
             uy = rel[i, 0] * y[0] + rel[i, 1] * y[1] + rel[i, 2] * y[2] - s * dy
-            if len(own):
-                turn = np.arctan2(uy, ux) / (2 * np.pi) % 1.0 * len(own)
-                at = int(turn) % len(own)
-                edge = own[at] + (turn - int(turn)) * (own[(at + 1) % len(own)] - own[at])
-                share = np.sqrt(ux * ux + uy * uy) / edge
+            if field.size:
+                gx, gy = (ux + half_l + cap) / FIELD_MM, (uy + half_w + cap) / FIELD_MM
+                m, n = int(np.floor(gx)), int(np.floor(gy))
+                if m < 0 or n < 0 or m + 1 >= field.shape[0] or n + 1 >= field.shape[1]:
+                    continue                                    # further off than is told apart
+                fx, fy = gx - m, gy - n
+                room = ((field[m, n] * (1 - fx) + field[m + 1, n] * fx) * (1 - fy)
+                        + (field[m, n + 1] * (1 - fx) + field[m + 1, n + 1] * fx) * fy)
             else:
-                share = np.sqrt((ux / half_l) ** 2 + (uy / half_w) ** 2)
-            room = (share - 1.0) * min(half_l, half_w)
+                room = (np.sqrt((ux / half_l) ** 2 + (uy / half_w) ** 2) - 1.0) * min(half_l, half_w)
             if room < low:
                 low = room
                 if low <= best:
@@ -119,6 +108,30 @@ def _disc_room(rel, dirs, a, x, y, h0, half_l, half_w, own, cap):
             if best >= cap:
                 break
     return best
+
+
+def _outline(stone) -> str:
+    """The cut whose outline the stone has: a flat-backed one may carry another's (export.FLAT_BACK)."""
+    return stone.extra.get('outline', 'oval') if stone.shape == 'cabochon' else stone.shape
+
+
+@lru_cache(maxsize=64)
+def _outline_field(shape: str, L: float, W: float) -> np.ndarray:
+    """Signed distance to the cut girdle outline (export._outline, the stone the 3DM holds), negative inside it, on a
+    FIELD_MM grid reaching CAP_MM past its box. Empty for a round or oval stone, whose outline is the ellipse."""
+    if shape in ('round', 'oval', 'cabochon'):
+        return np.zeros((0, 0))
+    line = np.asarray(export._outline(shape, L, W, 2048), float)
+    u = np.arange(-L / 2 - CAP_MM, L / 2 + CAP_MM + 2 * FIELD_MM, FIELD_MM)
+    v = np.arange(-W / 2 - CAP_MM, W / 2 + CAP_MM + 2 * FIELD_MM, FIELD_MM)
+    at = np.c_[np.repeat(u, len(v)), np.tile(v, len(u))]
+    closed = np.vstack([line, line[:1]])
+    step = np.diff(closed, axis=0)
+    along = np.r_[0.0, np.cumsum(np.linalg.norm(step, axis=1))]
+    t = np.arange(0.0, along[-1], FIELD_MM / 4)                 # a straight side has few points of its own
+    dense = np.c_[np.interp(t, along, closed[:, 0]), np.interp(t, along, closed[:, 1])]
+    far = cKDTree(dense).query(at)[0]
+    return np.where(Path(line).contains_points(at), -far, far).reshape(len(u), len(v))
 
 
 @nb.njit(cache=False)
@@ -217,6 +230,8 @@ def room(metal: trimesh.Trimesh, stones, as_set: trimesh.Trimesh | None = None) 
     """Per stone set after casting: {'stone', 'stone_spare_mm', 'beads': [{'at', 'pusher', 'graver'}]}, a claw or bead
     shared by two stones listed once. Spare millimetres, under 0 for none; capped at CAP_MM."""
     stones = list(stones)
+    if all(getattr(s, 'extra', {}).get('cast_in_place') for s in stones):   # none to set: sampling the metal takes minutes
+        return []
     closed = metal if as_set is None else as_set
     centres = cKDTree(closed.triangles_center)
     cast_centres = centres if as_set is None else cKDTree(metal.triangles_center)
@@ -245,7 +260,8 @@ def room(metal: trimesh.Trimesh, stones, as_set: trimesh.Trimesh | None = None) 
         h0 = 0.5 * quality.GIRDLE * W + START_MM
         row = {'stone': i, 'shape': se.shape, 'size_mm': float(min(se.dims)), 'at': pos.round(2).tolist(),
                'set_before': getattr(s, 'extra', {}).get('set_before'), 'beads': []}
-        row['stone_spare_mm'] = round(float(_disc_room(cast - pos, dirs, axis, x, y, h0, L / 2, W / 2, _own_edge(se), CAP_MM)), 3)
+        row['stone_spare_mm'] = round(float(_disc_room(cast - pos, dirs, axis, x, y, h0, L / 2, W / 2, CAP_MM,
+                                                       _outline_field(_outline(se), L, W))), 3)
         formed = around(closed, centres)
         for whole, top, its in _holders(closed, centres, se, body, x, y, axis):
             middle = top.mean(0)

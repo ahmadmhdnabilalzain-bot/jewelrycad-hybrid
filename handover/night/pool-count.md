@@ -106,3 +106,122 @@ A kind has 12 questions, so one kind's figure alone says little.
 - Wrong was not hunted across the whole pool: only contradictions inside what a question showed, and the floor tables above.
 
 Full verdicts: tools/pool_count/independent/judged.tsv (id, level, verdict, row, note, question).
+
+---
+
+# Set 2 (300 fresh questions), pool at 36771042473df6a5c5efba2e288cd30f6d26c992
+
+Questions `tools/pool_count/independent/set2.tsv` (sha256 69a889b5…, pushed as a hash in 7e79628
+before the pool was opened for scoring; checked "OK" before scoring). Verdicts `judged2.tsv`.
+Rerun: `python run2.py <pool checkout> set2.tsv <out>`, then `python count2.py <pool checkout> <out>`
+(checks that every cited row was, or for HIDDEN was not, on screen: 300 checked, 0 failures).
+
+## Result (share, 95 % Wilson interval)
+
+| | CRITICAL (253) | USEFUL (47) | all (300) | set 1 all (240) |
+|---|---|---|---|---|
+| MISSING | 8.7 [5.8, 12.8] | 17.0 [8.9, 30.1] | 10.0 [7.1, 13.9] | 3.3 |
+| HIDDEN | 8.7 [5.8, 12.8] | 10.6 [4.6, 22.6] | 9.0 [6.3, 12.8] | 6.2 |
+| **no answer (M+H)** | **17.4 [13.2, 22.5]** | **27.7 [16.9, 41.8]** | **19.0 [15.0, 23.8]** | 9.6 (critical 6.9) |
+| WRONG | 0.4 [0.1, 2.2] | 0.0 | 0.3 [0.1, 1.9] | 0.4 |
+| WEAK | 29.6 [24.4, 35.5] | 23.4 [13.6, 37.2] | 28.7 [23.8, 34.0] | 12.9 |
+| FIT | 52.6 [46.4, 58.6] | 48.9 [35.3, 62.8] | 52.0 [46.4, 57.6] | 77.1 |
+| of which A/B sourced | 20.2 | 6.4 | 18.0 | 37.9 |
+| of which C, our judgement | 30.4 | 38.3 | 31.7 | 36.7 |
+| of which a skill or data file | 2.0 | 4.3 | 2.3 | 2.5 |
+
+The founder's limit is 2 to 3 %. The low end of the critical interval is 13 %.
+On the 20 kinds of set 1 only, critical M+H is 15.0 [10.7, 20.6]; on the 5 new kinds 26.4 [16.4, 39.6].
+Of the FIT answers, 95 of 156 (61 %) rest on our own judgement.
+
+## How far the two sets compare
+
+- Same search, same page, same verdict rules. Set 2 questions are more often about one case in a
+  photo, and they were not written blind (I had read many rows).
+- WEAK more than doubled. Part may be that I judged more strictly this time; I did not re-judge
+  set 1, so I cannot separate the two. M+H depends less on that than WEAK does.
+- As in set 1, the "NOT SURE: nearest 5 decisions" rows count as not shown, though the agent sees
+  them. Counting them would turn 3 HIDDEN into shown (2 critical): critical M+H 16.6 %.
+- name_pendant and islamic readings add the lettering element; cufflinks, tie bar and religious
+  pendant are read as their own kind; children and parts use one piece per question.
+- MISSING was checked by a keyword search of the decision rows. WEAK was not searched for a fuller
+  hidden row, so HIDDEN may be undercounted.
+
+## Per kind (of 12)
+
+| kind | FIT A/B | FIT C | FIT file | WEAK | HIDDEN | WRONG | MISSING | M+H |
+|---|--|--|--|--|--|--|--|--|
+| solitaire | 3 | 2 | 0 | 5 | 1 | 1 | 0 | 1 |
+| pave_eternity | 3 | 4 | 0 | 3 | 1 | 0 | 1 | 2 |
+| bezel_signet | 2 | 4 | 0 | 4 | 1 | 0 | 1 | 2 |
+| openwork_ring | 4 | 3 | 0 | 4 | 1 | 0 | 0 | 1 |
+| animal_ring | 4 | 3 | 0 | 2 | 1 | 0 | 2 | 3 |
+| stud | 4 | 5 | 0 | 2 | 1 | 0 | 0 | 1 |
+| hoop | 1 | 3 | 0 | 5 | 1 | 0 | 2 | 3 |
+| drop_earring | 4 | 5 | 0 | 1 | 1 | 0 | 1 | 2 |
+| pendant | 1 | 8 | 0 | 1 | 2 | 0 | 0 | 2 |
+| locket | 4 | 1 | 0 | 5 | 1 | 0 | 1 | 2 |
+| name_pendant | 1 | 8 | 0 | 3 | 0 | 0 | 0 | 0 |
+| brooch | 2 | 2 | 2 | 5 | 0 | 0 | 1 | 1 |
+| chain | 1 | 3 | 0 | 5 | 1 | 0 | 2 | 3 |
+| tennis | 2 | 2 | 0 | 6 | 1 | 0 | 1 | 2 |
+| link_bracelet | 4 | 4 | 1 | 2 | 0 | 0 | 1 | 1 |
+| bangle | 3 | 2 | 1 | 4 | 2 | 0 | 0 | 2 |
+| turkish | 2 | 4 | 0 | 2 | 3 | 0 | 1 | 4 |
+| gulf | 0 | 5 | 0 | 3 | 1 | 0 | 3 | 4 |
+| islamic | 0 | 5 | 0 | 4 | 1 | 0 | 2 | 3 |
+| casting | 2 | 6 | 1 | 2 | 0 | 0 | 1 | 1 |
+| cufflinks | 0 | 4 | 0 | 2 | 3 | 0 | 3 | 6 |
+| tie_bar | 3 | 3 | 1 | 2 | 1 | 0 | 2 | 3 |
+| religious_pendant | 1 | 3 | 0 | 5 | 1 | 0 | 2 | 3 |
+| children | 0 | 3 | 0 | 5 | 1 | 0 | 3 | 4 |
+| parts | 3 | 3 | 1 | 4 | 1 | 0 | 0 | 1 |
+
+## Answers cut short (separate count; verdicts above ignore it)
+
+"Lost" = the removed tail holds a digit or not/never/no/nor/without/refuse (mechanical).
+- Reading pages: 448 of 1667 row entries lose such a tail; 193 of 479 distinct rows do, on at
+  least one page. (The page says `rows` gives them whole.)
+- Search: decision rows are never cut (789 of 789 whole). Other lines (skill, csv, yaml): 66
+  lose a number or a "not", in 54 of 300 questions.
+- 9 verdicts cite a row that reached the agent only cut. 5 are FIT: link_bracelet-107, -109, -110,
+  islamic-105, parts-101. By my reading the lost part is what was asked in two: link_bracelet-109
+  (drain holes) and islamic-105 ("never on hairlines or joins").
+
+## The 20 worst holes, by harm
+
+| # | id | what a designer cannot find |
+|---|---|---|
+| 1 | children-101 H | back and post for a baby's stud (earring_back_for_child) |
+| 2 | children-107 M | edges and thickness of a piece that will be chewed |
+| 3 | children-104 M | whether, and in what size, to make a ring for a five year old |
+| 4 | solitaire-111 X | a data line puts the stamp flat at the inside shank bottom, where resizing cuts |
+| 5 | bangle-105 H | stones across a hinge (pave_on_a_flexing_part) |
+| 6 | bangle-103 H | bangle size from the folded hand (bangle_over_stiff_thumb) |
+| 7 | drop_earring-102, pendant-112 H | protecting a pear point (heart_and_square_claws, stone_corners_and_brittle) |
+| 8 | cufflinks-109 H | setting that survives knocks (claws_for_fragile_and_active) |
+| 9 | cufflinks-104 H | strength of link cufflink links (link_section_against_stretch) |
+| 10 | gulf-112 H | filler in hollow gold must be declared (chunky_hoop_hollow_fill) |
+| 11 | turkish-109 H | how close the model weight must be for gold sold by gram (fin_quality_check) |
+| 12 | turkish-108 H | karat that takes enamel (enamel_on_a_pendant) |
+| 13 | parts-102 H | peg and hole gap for solder (separate_part_gap) |
+| 14 | solitaire-110 H | ring size when only a photo exists (size_by_kind) |
+| 15 | islamic-112 M | resizing a band that carries sacred words |
+| 16 | casting-106 M | black firescale: what now |
+| 17 | pave_eternity-103 M | which row runs through where two pave rows cross |
+| 18 | tennis-107 M | how three rows of a bracelet link across |
+| 19 | animal_ring-107 M, -101 H | stiffness of an open or coiled band carrying heads |
+| 20 | drop_earring-106 M | keeping a French wire in the ear |
+
+## What the HIDDEN ones have in common
+
+1. A rule that holds for all pieces is tied to one kind's map. 11 of the hidden rows are on none
+   of the 26 pages built here: earring_back_for_child, bangle_over_stiff_thumb,
+   pave_on_a_flexing_part, heart_and_square_claws, stone_corners_and_brittle, separate_part_gap,
+   chunky_hoop_hollow_fill, enamel_on_a_pendant, claws_for_fragile_and_active,
+   sharp_points_blunted, swivel_and_trembler_gap. A map link by subject (child, point protection,
+   moving joint, declaration, enamel) would put them on the page.
+2. Kinds without a page of their own rules (cufflinks, religious pendant, children) borrow none
+   from the pieces they are built like (chain links, lettering wear, cross arms and tips).
+3. The search asks by piece and words; a question by symptom ("floating stone", "which karat
+   takes enamel") does not reach the row named by technique.

@@ -1,0 +1,7 @@
+# Joints that move; rows are in knowledge/decisions/.
+kind: moving_joint
+for: [bracelet, necklace, anklet, earring, pendant, brooch, cufflinks, tie_bar]
+asked: 'moving (?:part|joint)|swivel'
+places:
+- {decision: moving clearance, axes: [detail], rows: [moving_clearance], state: weak}
+- {decision: swivel and trembler gap, axes: [detail], rows: [swivel_and_trembler_gap], state: weak}

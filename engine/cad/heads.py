@@ -829,7 +829,7 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
     stones, cutters, beads = [], [], []
     short = None
     rim = outline(shape, L, W, fill=True)
-    bd = seats.bead_diameter(melee_d)
+    bd = seats.pave_bead(melee_d, karat)
     grow_in = gap - 0.1
     zt_m = z_m + girdle_z("round", melee_d) + pr_m["girdle"]  # melee girdle top
     top_b = bead_top(melee_d, zt_m - z_m, bd)  # bead top over the melee seat
@@ -1081,9 +1081,9 @@ def pave_seat(d: float) -> tuple[float, dict]:
                         max(0.02, HEAD_RULES["pave_cone_depth"] * d - HEAD_RULES["rim_below_surface"]))}
 
 
-def _pave_room(name: str, what: str, have: float, d: float) -> None:
+def _pave_room(name: str, what: str, have: float, d: float, karat: int) -> None:
     """A pavé stone needs half a bead of metal each side of it: less cannot be set."""
-    need = d + seats.bead_diameter(d)
+    need = d + seats.pave_bead(d, karat)
     if have < need - 1e-6:
         raise PlanGap(f"{name}: {what} {have:.2f} mm, a {d:g} mm stone and its beads need {need:.2f}")
 
@@ -1100,8 +1100,8 @@ def pave_field(width: float, length: float, stone_d: float, plate: float | None 
     0.8 mm stones, 28 of 1.0, 32 of 1.5 (500 to 1,100 mm²); the beads are not coarsened to fit."""
     d, other = _melee(stone_d, name)
     inner = width - 2 * RIM_W if rim else width  # what the stones and beads have
-    _pave_room(name, "width inside the rim" if rim else "width", inner, d)
-    _pave_room(name, "length", length, d)
+    _pave_room(name, "width inside the rim" if rim else "width", inner, d, karat)
+    _pave_room(name, "length", length, d, karat)
     plate = plate or max(HEAD_RULES["plate"], seats.RULES["pave_plate"] + 0.2)
     pitch = seats.pave_pitch(d)
     bd = seats.pave_bead(d, karat)
@@ -1180,8 +1180,8 @@ def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, ston
     rows = max(1, int((width - 2 * edge - d) // (pitch * math.sqrt(3) / 2)) + 1)
     full = arc_deg >= 359.9
     arc_len = math.radians(arc_deg) * r_out
-    _pave_room(name, "width", width, d)
-    _pave_room(name, f"an arc of {arc_deg:g} deg is", arc_len, d)
+    _pave_room(name, "width", width, d, karat)
+    _pave_room(name, f"an arc of {arc_deg:g} deg is", arc_len, d, karat)
     per = max(1, int(arc_len // pitch) if full else int((arc_len - 2 * edge - d) // pitch) + 1)
     if full:
         pitch_s = arc_len / per  # close the ring evenly

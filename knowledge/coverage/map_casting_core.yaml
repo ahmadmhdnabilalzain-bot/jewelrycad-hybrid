@@ -1,0 +1,15 @@
+# The casting rules a lacy, linked or flat piece needs; the whole casting page is map_casting_finishing.
+kind: casting_core
+for: [openwork, filigree, brooch, bracelet.link]
+asked: 'cast(?:ing|er|able)?|sprues?'
+places:
+- {decision: casting and finishing, axes: [detail], rows: [casting_and_finishing], state: weak}
+- {decision: printed pattern minimums, axes: [detail], rows: [printed_pattern_minimums], state: weak}
+- {decision: thinnest wire and wall, axes: [detail], rows: [thinnest_wire_and_wall], state: weak}
+- {decision: gap that stays open, axes: [detail], rows: [gap_that_stays_open], state: weak}
+- {decision: cast link clearance, axes: [detail], rows: [cast_link_clearance], state: weak}
+- {decision: cast section changes, axes: [detail], rows: [cast_section_changes], state: weak}
+- {decision: hollow or solid, axes: [detail], rows: [hollow_or_solid], state: weak}
+- {decision: cast sprue size, axes: [detail], rows: [cast_sprue_size], state: weak}
+- {decision: sprue long thin piece, axes: [detail], rows: [sprue_long_thin_piece], state: weak}
+- {decision: cast apart and locate, axes: [detail], rows: [cast_apart_and_locate], state: weak}

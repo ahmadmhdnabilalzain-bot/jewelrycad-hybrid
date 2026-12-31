@@ -150,6 +150,21 @@ def test_the_order_of_the_faces_does_not_change_the_answer():
     assert spread.max() < 0.03, spread
 
 
+def test_the_way_in_is_the_cut_outline_not_an_ellipse():
+    """A heart's outline lies up to 0.5 mm inside the ellipse of its length by width: metal there is beside its way in.
+    A flange high over the stone, too high to be its claws, its hole the outline grown or shrunk."""
+    stone = export.Stone('heart', (4.07, 4.07), (0.0, 0.0, TOP), setting='prong', x_axis=(1, 0, 0))
+    line = m3d.CrossSection([seats.stone_outline('heart', 4.07, 4.07, 720).tolist()])
+
+    def spare(grow: float) -> float:
+        hole = m3d.Manifold.extrude(line.offset(grow, m3d.JoinType.Round, 2.0, 96), 1.0).translate((0, 0, TOP + 2.3))
+        flange = m3d.Manifold.cylinder(0.4, 4.0, 4.0, 64).translate((0, 0, TOP + 2.6)) - hole
+        return setter.room(_mesh(flange), [stone])[0]['stone_spare_mm']
+
+    assert spare(0.15) >= 0.05, spare(0.15)
+    assert spare(-0.3) < -setter.TIP_MM, spare(-0.3)           # planted: over the stone
+
+
 def test_the_librarys_own_settings_pass():
     """The claw head, the collet and the pave seat as the part library cuts them, small to large."""
     from bench import test_gem_fit
