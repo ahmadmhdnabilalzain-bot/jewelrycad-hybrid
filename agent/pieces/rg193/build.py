@@ -141,7 +141,7 @@ INSIDE = {
 SLIT = [(-3.36, 1.455), (-3.02, 1.94)]           # the small slit: its middle line, read 0.20 wide on both sides of the photo,
 SLIT_WIDE, SLIT_DEEP = (0.24, 0.20), (0.32, 0.14)               # under the 0.4 a casting keeps open: so a clean blind one, 1.5 times as deep as wide
 BLIND = ('The two smallest slits of the openwork are 0.2 mm wide on the photo; casting cannot keep that open, and cut through '
-         f'they would leave a wall of only 0.27 mm. They are clean drops {SLIT_DEEP[0]} mm deep, their floor sloped and round.')
+         f'they would leave a wall of only 0.25 mm. They are clean drops {SLIT_DEEP[0]} mm deep, their floor sloped and round.')
 CLAWS_SAY = (f'For the caster and polisher: the claws are {PRONG_END} mm at the end as cast and have no spare metal. Do not file or '
              'buff them and do not tumble with abrasive. A short steel-shot finish only; stop at 0.40 mm.')
 SEAT_WALL = 0.33                                # declared to the checks: the thinnest of the cup, at its lips over the outer seats
