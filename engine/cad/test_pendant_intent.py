@@ -72,7 +72,7 @@ def test_a_halo_disc_is_the_head_and_its_unsized_centre_holds_the_halo():
     assert els["body"].template == "pendant.head" and "setting" not in els, list(els)
     p = els["body"].params
     from cad import heads as H
-    assert len(H.halo_head("round", p["size_mm"], p["size_mm"], melee_d=p["melee_mm"], count=26).stones) == 26
+    assert len(H.halo_head("round", p["size_mm"], p["size_mm"], melee_d=p["melee_mm"], count=26, karat=18).stones) == 26
     assert "derived from the stones" in PI.design(U.parse_spec(
         {"piece": {"category": "pendant", "type": "pendant.solitaire", "subtypes": []}, "stones": halo()})).report[1]["why"]
     # a centre size the reading gives is never widened

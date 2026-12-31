@@ -10,7 +10,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
 from bench import brief, know, vocabulary  # noqa: E402
-from bench.reading import Reading  # noqa: E402
+from bench.reading import Element, Reading  # noqa: E402
 
 MAPS = sorted((ROOT / 'knowledge/coverage').glob('map_*.yaml'))
 
@@ -102,10 +102,31 @@ def test_a_rule_for_all_kinds_is_on_every_kinds_page():
     assert not missed, missed
 
 
-def test_every_page_stays_within_its_length():
-    pages = {tuple(_page(kind)) for kind in vocabulary.kinds()} | {('casting_finishing',)}
-    long = {names: size for names in pages if (size := len(know.reading_page(list(names)).split())) > know.PAGE_WORDS}
+STYLES = (('bracelet.bangle', ('style.ottoman',)), ('necklace', ('style.gulf_bridal',)),
+          ('pendant', ('bail', 'style.arabian_amulet', 'motif.lettering')))      # the longest pages a piece gets
+
+
+def _pages():
+    styled = [brief.maps_of(Reading(kind, 'worn', '18k yellow', 'not given',
+                                    tuple(Element(n, '', 1, 'plain', 'main', 0) for n in names))) for kind, names in STYLES]
+    return {tuple(_page(kind)) for kind in vocabulary.kinds()} | {tuple(n) for n in styled} | {('casting_finishing',)}
+
+
+def test_every_page_stays_within_its_length_and_cuts_no_answer_below_48_words():
+    caps, real = [], know._row
+
+    def spy(key, row, cap, *rest):
+        caps.append(cap)
+        return real(key, row, cap, *rest)
+
+    know._row = spy
+    try:
+        long = {names: size for names in _pages()
+                if (size := len(know.reading_page(list(names)).split())) > know.PAGE_WORDS}
+    finally:
+        know._row = real
     assert not long, long
+    assert min(c for c in caps if c is not None) >= 48 and know.SHORTEST >= 48, sorted({c for c in caps if c})
 
 
 if __name__ == '__main__':

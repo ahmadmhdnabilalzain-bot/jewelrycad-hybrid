@@ -63,7 +63,7 @@ def test_cast_in_place_seats_are_refused_for_the_setter() -> None:
 @functools.cache
 def _claw_head(size: float, opened: bool):
     """A basket head of cad.heads, its claws as drawn (closed over the crown) or as cast for a setter, and its stone."""
-    part = heads.claw_head('round', size, size)
+    part = heads.claw_head('round', size, size, karat=18)
     man = part.shape
     for cutter in part.cutters:
         man = man - cutter

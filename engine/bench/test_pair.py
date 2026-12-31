@@ -31,7 +31,7 @@ def job(folder: Path, shapes, spec=None) -> Path:
     for kind, data in shapes:
         getattr(d, kind)(data, fill=GOLD)
     im.save(folder / 'photo.png')
-    (folder / 'order.json').write_text(json.dumps({'kind': 'earrings'}))
+    (folder / 'order.json').write_text(json.dumps({'kind': 'earrings', 'karat': '18k'}))
     if spec is not None:
         (folder / 'elements.yaml').write_text(yaml.safe_dump(spec))
     return folder
@@ -236,7 +236,7 @@ def test_a_pairs_stone_fields_are_seated_in_both_castings():
                     grey = (245, 135, 215, 100)[k % 4]
                     d.pieslice((x - 13, 237, x + 13, 263), 45 * k, 45 * k + 45, fill=(grey, grey, grey + 8, 255))
         im.save(folder / 'photo.png')
-        (folder / 'order.json').write_text(json.dumps({'kind': 'earrings'}))
+        (folder / 'order.json').write_text(json.dumps({'kind': 'earrings', 'karat': '18k'}))
         square = lambda x: [[x, 150], [x + 200, 150], [x + 200, 350], [x, 350]]
         (folder / 'elements.yaml').write_text(yaml.safe_dump({'scale': SCALE, 'elements': [
             {'name': f'{side}_{what}', 'shape': shape, 'points': pts, **more}
@@ -261,7 +261,7 @@ def test_basket_depth_is_read_when_marked_and_named_unseen_when_not():
     size, mm = 7.12, .04                                                     # a stone of 178 px at 25 px a mm
     for depth, lean, seen in ((1.6, 50.0, True), (3.2, 50.0, True), (2.4, 25.0, False)):
         with tempfile.TemporaryDirectory() as tmp:
-            r = max(np.hypot(*v[:2]) for v in np.asarray(H.claw_head('round', size, size, n_claws=4, base_mm=depth).shape.to_mesh()
+            r = max(np.hypot(*v[:2]) for v in np.asarray(H.claw_head('round', size, size, n_claws=4, base_mm=depth, karat=18).shape.to_mesh()
                     .vert_properties)[:, :3] if v[2] < -depth + .1)
             elements = []
             for i, x in enumerate((250, 650)):
@@ -307,7 +307,7 @@ def test_no_claw_or_bead_stands_above_the_stones_table():
     body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
     for size in (1.0, 1.2, 1.4, 2.0, 4.0):
         seen = [[*cam.project(np.array([[x, 0.0, 1.25]]))[0][0].tolist(), size / .025] for x in (-4.0, 4.0)]
-        metal, stones, _, loose = start.seated(body, cam, seen)
+        metal, stones, _, loose = start.seated(body, cam, seen, 18)
         assert not loose and max(start.proud(metal, stones)) <= .01, (size, loose, start.proud(metal, stones))
     st = stones[0]                                                                  # plant the two defects
     top = np.asarray(st.position) + np.asarray(st.direction) * H.gem_solid('round', 4.0, 4.0).bounding_box()[5]
@@ -332,8 +332,8 @@ def test_nothing_is_inside_a_clawed_stone_but_the_tips_bite():
     body = trimesh.Trimesh(slab.to_mesh().vert_properties[:, :3], slab.to_mesh().tri_verts)
     for size in (2.0, 4.0):
         seen = [[*cam.project(np.array([[x, 0.0, 1.25]]))[0][0].tolist(), size / .025] for x in (-4.0, 4.0)]
-        metal, stones, _, _ = start.seated(body, cam, seen)
-        claw = H.claw_head('round', size, size).meta['prong_d']
+        metal, stones, _, _ = start.seated(body, cam, seen, 18)
+        claw = H.claw_head('round', size, size, karat=18).meta['prong_d']
         for st in stones:
             below, above = bites(metal, st, pair._gem(st))
             assert below <= .02 and above <= .25 * claw + .01, (size, below, above, claw)
@@ -358,7 +358,7 @@ def test_a_studs_basket_is_open_round_the_pavilion_and_its_post_stays_on_the_cen
         scale = width / 220
         cam = camera.facing((600, 600), scale, (300, 300), (0.0, 0.0))
         ring_ = [[300 + 110 * np.cos(a), 300 + 110 * np.sin(a)] for a in np.linspace(0, 2 * np.pi, 24, endpoint=False)]
-        metal, stones = pair._head({'name': 'head', 'points': ring_}, cam, scale)
+        metal, stones = pair._head({'name': 'head', 'points': ring_}, cam, scale, karat=18)
         stone = stones[0]
         pavilion = H.proportions('round', stone.size_mm[0])['pavilion']
         under = stone.position[2] - metal.bounds[0][2]
@@ -372,10 +372,10 @@ def test_a_studs_basket_is_open_round_the_pavilion_and_its_post_stays_on_the_cen
         assert clear >= .2 - .02, (width, clear)
         rows = quality.stone_checks(pair._manifold(cast), stones)['rows']
         assert not rows[0]['problems'], (width, rows[0]['problems'])
-        deep, _ = pair._head({'name': 'head', 'points': ring_, 'basket': 'deep'}, cam, scale)
+        deep, _ = pair._head({'name': 'head', 'points': ring_, 'basket': 'deep'}, cam, scale, karat=18)
         assert stone.position[2] - deep.bounds[0][2] > pavilion + .2, width
     try:
-        pair._head({'name': 'head', 'points': ring_, 'basket': 'cup'}, cam, scale)
+        pair._head({'name': 'head', 'points': ring_, 'basket': 'cup'}, cam, scale, karat=18)
     except ValueError as e:
         assert 'open' in str(e) and 'deep' in str(e), e
     else:

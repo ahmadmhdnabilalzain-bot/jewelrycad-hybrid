@@ -24,6 +24,7 @@ WIRES = 3
 WIRE_OFFSET = 1.05  # wire axis to bar axis, in wire radii (2 / sqrt 3 = 1.155 would only touch)
 TWIST_DEG = 42.0  # angle of the wires to the bar at its surface
 FACET_MM = 0.09  # widest facet across a curve: under detail_metrics.PRINTER["detail_edge_mm"] (0.1)
+TURN_DEG = 3.5  # most one facet turns from the next over a crown: under the detail check's 5 deg
 STEP = {"plain": 0.4, "pave": 0.4, "braid": 0.06, "rope": 0.16}
 
 
@@ -68,8 +69,11 @@ class Arch:
 
 
 def arc_samples(arch: Arch) -> np.ndarray:
-    """Arc lengths over a crown line, a facet no wider than the print's detail edge (cad.quality's detail check)."""
-    return np.linspace(0, arch.length, max(72, int(np.ceil(arch.length / FACET_MM)) + 1))
+    """Arc lengths over a crown line, a facet no wider than the print's detail edge and turning no more than
+    TURN_DEG (cad.quality's detail check): a flat top's shoulders are tighter than their length asks for."""
+    turn = np.abs(np.diff(np.unwrap(np.arctan2(arch.N[:, 1], arch.N[:, 0]))))
+    need = np.r_[0.0, np.cumsum(np.maximum(np.diff(arch.s) / FACET_MM, turn / math.radians(TURN_DEG)))]
+    return np.interp(np.linspace(0, need[-1], max(72, int(np.ceil(need[-1])) + 1)), need, arch.s)
 
 
 def _closed_section(crown: np.ndarray) -> np.ndarray:
