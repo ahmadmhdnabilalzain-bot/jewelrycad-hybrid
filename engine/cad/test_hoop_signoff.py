@@ -8,6 +8,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import manifold3d as m3d
+import numpy as np
 import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -29,7 +30,7 @@ def hoop_pair(karat: int = 18, p: dict = P, kind: str = "earring.hoop") -> Finis
     h = EH.hinge_size(karat)
     a, _, _ = EH.F.hinge_knuckles(h.width, EH.KNUCKLES, karat, pin=EH.PIN_D, wall=EH.PIN_WALL)
     pin_wire = rivet(h.width / 2, a.dims["hole"], a.dims["pin"]).rotate([0.0, -90.0, 0.0]).translate(closure.pivot.tolist())
-    parts, hardware, links, posts = [], [], [], []
+    parts, hardware, links, posts, snaps = [], [], [], [], []
     for side, moved in (("l", -14.0), ("r", 14.0)):
         for name, solid, into in ((f"hoop_{side}", hoop.solid, parts), (f"arm_{side}", arm.solid, parts),
                                   (f"pin_{side}", pin_wire, hardware)):
@@ -37,9 +38,10 @@ def hoop_pair(karat: int = 18, p: dict = P, kind: str = "earring.hoop") -> Finis
         links += [(f"hoop_{side}", f"pin_{side}"), (f"pin_{side}", f"arm_{side}")]
         # the post is soldered into the arm at the bench: a bought part in place, not a joint
         posts.append((f"post_{side}", seats.manifold_to_trimesh(closure.wire.translate([moved, 0.0, 0.0]))))
+        snaps += closure.declared(f"arm_{side}", f"post_{side}", (moved, 0.0, 0.0))
     metal = trimesh.util.concatenate([seats.manifold_to_trimesh(s) for _, s in parts])
     across = p["inner_d"] + 2 * p["thick"]  # the outer diameter, as a customer orders a hoop
-    worn = Piece("earring", parts, across, across, hardware=hardware, links=links)
+    worn = Piece("earring", parts, across, across, hardware=hardware, links=links, closures=snaps)
     order = checklist.Order("earrings", karat=f"{karat}k", bodies=4, design="hoop", length_mm=across,
                             piece_type=kind)
     return Finished(metal, [], order, camera=None, findings=tuple(posts), assembly=worn, photo_stones=[])
@@ -56,6 +58,43 @@ def test_a_plain_hinged_hoop_passes_the_sign_off_in_both_weights(out: Path | Non
 def test_a_plain_huggie_passes_the_sign_off():
     rep = versions.standard(hoop_pair(p=HUGGIE, kind="earring.huggie"), tempfile.mkdtemp())
     assert rep["castable"], rep["failing"]
+
+
+def shut(piece: Finished) -> tuple[list, list]:
+    from bench import closures as C
+
+    return C.check(piece.metal, piece.order, piece.assembly, piece.findings)
+
+
+def test_a_hoop_post_that_is_long_enough_springs_past_a_nib():
+    bad, said = shut(hoop_pair())
+    assert not bad, bad
+    assert sum("snaps behind" in line for line in said) == 2, said
+
+
+def test_the_same_hoop_with_no_nib_is_refused():
+    keep = EH.NIB
+    try:
+        EH.NIB = 0.0
+        bad, _ = shut(hoop_pair())
+        assert any("nothing keeps it shut" in line or "without the spring" in line for line in bad), bad
+    finally:
+        EH.NIB = keep
+
+
+def test_the_same_snap_on_a_post_half_as_long_is_refused_as_bent_for_good():
+    piece = hoop_pair()
+    short = []
+    for c in piece.assembly.closures:
+        root = tuple(float(v) for v in np.asarray(c.spring.tip) - (4.0, 0.0, 0.0))    # 4 mm of post instead of 9
+        short.append(replace(c, spring=replace(c.spring, root=root)))
+    bad, _ = shut(replace(piece, assembly=replace(piece.assembly, closures=short)))
+    assert any("stays bent" in line for line in bad), bad
+
+
+def test_a_huggies_post_is_too_short_to_spring_and_declares_no_snap():
+    assert not EH.hoop_parts("body", dict(HUGGIE), 18)[1].sprung
+    assert hoop_pair(p=HUGGIE, kind="earring.huggie").assembly.closures == []
 
 
 def changed(piece: Finished, name: str, change) -> Finished:
@@ -108,6 +147,12 @@ def test_a_hoop_of_the_wrong_size_or_without_its_assembly_is_not_measured_as_rig
 
 
 if __name__ == "__main__":
+    for test in (test_a_hoop_post_that_is_long_enough_springs_past_a_nib,
+                 test_the_same_hoop_with_no_nib_is_refused,
+                 test_the_same_snap_on_a_post_half_as_long_is_refused_as_bent_for_good,
+                 test_a_huggies_post_is_too_short_to_spring_and_declares_no_snap):
+        test()
+        print("ok", test.__name__)
     test_a_hoop_of_the_wrong_size_or_without_its_assembly_is_not_measured_as_right()
     print("ok test_a_hoop_of_the_wrong_size_or_without_its_assembly_is_not_measured_as_right")
     test_a_plain_hinged_hoop_passes_the_sign_off_in_both_weights()
