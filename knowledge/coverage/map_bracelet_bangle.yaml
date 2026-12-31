@@ -4,7 +4,7 @@ places:
 - {decision: wrist, closeness and form come first, axes: [wearer, form], rows: [bracelet_first, bangle_first], state: weak}
 - {decision: real size from the photo, axes: [known part], rows: [brc_scale_from_photo], state: weak}
 - {decision: length of a bracelet or anklet, axes: [wrist, fit], rows: [bracelet_anklet_length, size_by_kind], state: weak}
-- {decision: inside of a bangle, axes: [hand, shape], rows: [bangle_inside, brc_bangle_diameter], state: weak}
+- {decision: inside of a bangle, axes: [hand, shape], rows: [bangle_inside], state: weak}
 - {decision: width and thickness by kind, axes: [kind], rows: [brc_width_by_type], state: closed}
 - {decision: bangle band section, axes: [style], rows: [brc_bangle_section], state: closed}
 - {decision: cuff gap and fit, axes: [wrist], rows: [brc_cuff_gap, cuff_fit], state: weak}

@@ -8,9 +8,9 @@ decisions:
     when: "a photo of a bracelet or bangle and no size; scaling links or band"
     for: [bracelet, bracelet.bangle]
     page: 'agent/skills/measuring.md'
-    answer: "Scale from a known part: a calibrated stone, a lobster 9 x 4.25 to 13 x 6.5, a worn wrist (women 140 to 180 mm round, men 165 to 205), the band against a finger. With none, ask one length and write that it is assumed; measure the wrist"
+    answer: "Scale from a known part: a calibrated stone, a lobster 9 x 4.25 to 13 x 6.5, a worn arm or a finger beside the piece. With none, ask one length and write that it is assumed; measure"
     grade: C
-    basis: "clasp_size_by_chain sizes; wrist ranges are judgement; no code holds it"
+    basis: "clasp_size_by_chain sizes; the choice of part is judgement; no code holds it"
     agrees: []
     supersedes: []
 
@@ -19,7 +19,7 @@ decisions:
     when: "width and depth of a line, chain, link bracelet or cuff when the photo gives no scale"
     for: [bracelet]
     page: 'agent/skills/wearing.md'
-    answer: "Line or tennis 3 to 6 mm wide, chain 3 to 10, linked plaques 12 to 25 (museum gold and gem pieces) and 4 to 8 thick; V&A gold bracelets: length 60 to 204 (middle 185), width 13 to 193 (middle 65, show pieces with plaques). Copy the photo's ratio of width to the wrist"
+    answer: "Line or tennis 3 to 6 mm wide, chain 3 to 10, linked plaques 12 to 25 (museum gold and gem pieces) and 4 to 8 thick; V&A gold bracelets: length 60 to 204 (middle 185), width 13 to 193 (middle 65, show pieces with plaques); gold bangles 58 to 89 across outside (middle 80). Copy the photo's ratio of width to the wrist"
     grade: A
     basis: "V&A records (38 lengths) and bracelet_weight_measured; the everyday widths are judgement; no code holds it"
     agrees: []
@@ -36,19 +36,6 @@ decisions:
     agrees:
       - {at: 'cad.bracelets.bangle:GROOVE_FROM_WIDTH', value: 6.5}
       - {at: 'cad.bracelets.bangle:GROOVE_END', value: 1.5}
-    supersedes: []
-
-  brc_bangle_diameter:
-    question: "What inside diameter does a round bangle need, measured pieces?"
-    when: "slip-on bangle size, hand passes"
-    for: [bracelet.bangle]
-    page: 'engine/cad/bracelets/sizing.py'
-    answer: "Never under 57 mm for an adult slip-on; V&A gold bangles 58 to 89 across (middle 80, outside). Wrist 160 or less S, to 172 M, over L; hand size decides slip-on, wrist decides hinged; measure the hand"
-    grade: A
-    basis: "V&A records (10) and our sizing module"
-    agrees:
-      - {at: 'cad.bracelets.sizing:MIN_SLIP_ON_ID', value: 57.0}
-      - {at: 'cad.bracelets.sizing:DEFAULT_WRIST', value: 165.0}
     supersedes: []
 
   brc_cuff_gap:

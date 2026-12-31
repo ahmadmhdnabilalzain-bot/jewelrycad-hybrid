@@ -218,7 +218,7 @@ NAMED = {
                                                   or re.search(r'hinge|link|swivel|moving|charm', said)),
 }
 LOOKS = {'figures', 'masters', 'world'}                 # TODO: by file, coarse; a field on the row would say it exactly
-LATER = {'heads', 'openwork', 'chains'}                 # wide maps of one kind: they follow the older rows, never crowd them out
+LATER = {'heads', 'openwork', 'chains', 'earring', 'pendant', 'casting', 'bracelet'}  # wide maps of one kind: they follow the older rows, never crowd them out
 
 
 def _matched(item: str, reading: Reading, names: set[str], plain: set[str]) -> int:

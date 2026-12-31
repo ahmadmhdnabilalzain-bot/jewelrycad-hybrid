@@ -218,7 +218,7 @@ decisions:
     when: name necklace, lettering pendant, Arabic name
     for: [motif.lettering]
     page: 'agent/skills/lettering.md'
-    answer: "Letter height 7 to 12 mm, width 25 to 45; two loops at the outer upper points of the first and last letters, level or above the centre of mass, inside 1.5 to 2.0, wire 0.8 to 1.0; thinnest stroke 0.6 to 0.8. Ask the customer the spelling and measure"
+    answer: "Letter height 7 to 12 mm, width 25 to 45; two loops at the outer upper points of the first and last letters, level or above the centre of mass, inside 1.5 to 2.0, wire 0.8 to 1.0; strokes 0.6 to 0.8. Ask the customer the spelling and measure"
     grade: C
     basis: name_cut_out_floors (craft.yaml) and centre_piece_attach; the height and width are judgement; no code holds them
     agrees: []
