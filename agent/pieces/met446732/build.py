@@ -198,7 +198,7 @@ def view_2() -> Camera:
 
 
 
-FACE = 430, 680                        # places along the head and round it: .05 mm
+FACE = 645, 1020                       # places along the head and round it: .033 mm, half the clay's step
 
 
 LONGER = .6                            # mm the clay runs on past view 1's outline, so that the mouths meet at the cut between them
@@ -211,9 +211,24 @@ def head_clay(step: float = STEP, side: int = -1) -> clay.Clay:
     long = _length(head_axis(400)[0])[-1]
     v = mesh.vertices.copy()
     v[:n * m] = face.modelled(v[:n * m].reshape(n, m, 3), long, side).reshape(-1, 3)
-    mesh = trimesh.Trimesh(v, mesh.faces, process=False)
+    mesh = folded_along(v, mesh.faces, n, m)
     form = clay.model(clay.Sketch(mesh), clay.Pose(1.0, np.eye(3), np.zeros(3), np.zeros(0)), step, mesh.bounds + .8 * np.array([[-1], [1]]))
     return hammered(form)
+
+
+def folded_along(v: np.ndarray, faces: np.ndarray, n: int, m: int) -> trimesh.Trimesh:
+    """The head's skin with every square folded along the chased line that crosses it, its shorter diagonal. Folded all one way,
+    a steep edge that runs askew over the squares comes out as a stair."""
+    i, j = (q.ravel() for q in np.meshgrid(np.arange(n - 1), np.arange(m), indexing='ij'))
+    a, b, c, d = i * m + j, (i + 1) * m + j, (i + 1) * m + (j + 1) % m, i * m + (j + 1) % m
+    first = (np.linalg.norm(v[a] - v[c], axis=1) < np.linalg.norm(v[b] - v[d], axis=1))[:, None]
+    skin = np.concatenate([np.where(first, np.stack([a, b, c], 1), np.stack([a, b, d], 1)), np.where(first, np.stack([a, c, d], 1), np.stack([d, b, c], 1))])
+    caps = faces[(faces >= n * m).any(1)]
+    k = list(caps[0]).index(n * m)
+    shared = int(caps[0][(k + 1) % 3]), int(caps[0][(k + 2) % 3])
+    if any(shared in zip(t, np.roll(t, -1)) for t in skin[(skin < m).sum(1) == 2].tolist()):       # neighbours pass their common edge opposite ways
+        skin = skin[:, ::-1]
+    return trimesh.Trimesh(v, np.concatenate([skin, caps]), process=False)
 
 
 def _length(points: np.ndarray) -> np.ndarray:
@@ -535,7 +550,7 @@ def all_openings(off: dict) -> list[tuple[str, Polygon]]:
     return [(n, f) for n, f in both if f.bounds[2] > PEEPS and f.bounds[0] < end - PEEPS]
 
 
-SEAM_RIM = .64                          # mm of metal between the split and an opening, on the bent tube: both edges of that rim are broken.
+SEAM_RIM = .78                          # mm of metal between the split and an opening, on the bent tube: both edges of that rim are broken.
                                        # RIM is drawn flat, and on the wrist's side .5 mm of the drawing is .44: a neck of .38 was left
 
 
@@ -806,10 +821,24 @@ def split_edges() -> m3d.Manifold:
     return bowed((rod(TUBE_R + .5, s - half + .01, s + half - .01) - waist).refine_to_length(.4), s)
 
 
+def sawn(form: Polygon) -> Polygon:
+    """The opening as it is cut: it ends .3 mm under a collar. Cut on, it left slits inside the head between the tube's end and the head's wall."""
+    end = hoop().x[-1]
+    if min(form.bounds[0], end - form.bounds[2]) > 3:
+        return form
+    left = form.centroid.x < end / 2
+    a, b = COLLARS[0 if left else 1]
+    y = np.linspace(form.bounds[1] - 1, form.bounds[3] + 1, 60)
+    edge = a + b * np.cos(y / TUBE_R) - .3
+    near, far = (edge, np.full(60, 20.)) if left else (end - edge, np.full(60, end - 20))
+    kept = form.intersection(Polygon(np.r_[np.stack([near, y], 1), np.stack([far, y], 1)[::-1]]))
+    return evened(max(getattr(kept, 'geoms', [kept]), key=lambda g: g.area))
+
+
 def halves_of_hoop() -> tuple[m3d.Manifold, m3d.Manifold]:
     """The pierced tube with its two roundels, split at the hinge: the short half (left head) and the long one."""
     s, end, plate_at = along(HINGE_AT), hoop().x[-1], along(PLATE_AT)
-    holes = pierced([form for _, form in all_openings(places_read())])
+    holes = pierced([sawn(form) for _, form in all_openings(places_read())])
     tube = rod(TUBE_R, -1.2, end + 1.2) - rod(TUBE_R - WALL, -3, end + 3) - holes
     hollow = unary_union([oval(s, -.7, APART).difference(box(s - 3.7, -99, s + 3.7, 99)), oval(plate_at, -.7)])
     tube -= on_hoop(hollow, TUBE_R - WALL - .3, TUBE_R - WALL + PLATE_HIGH - .05)          # behind the plates: one even wall
