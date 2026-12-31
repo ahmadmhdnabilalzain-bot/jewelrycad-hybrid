@@ -550,6 +550,11 @@ def test_a_slit_narrower_than_casting_keeps_open_counts_as_closed():
     refused(freed(.1), 'box clasp', 'does not come free')
 
 
+def test_what_keeps_the_leaf_is_said_joined_or_how_narrow_the_slit():
+    assert any('still joined' in line for line in freed(0.0)), freed(0.0)
+    assert any('slit of 0.10 mm' in line for line in freed(.1)), freed(.1)
+
+
 def test_a_slit_wide_enough_to_cast_is_open():
     assert not [line for line in freed(.5) if 'come free' in line], freed(.5)
 
@@ -570,6 +575,23 @@ def test_a_leaf_declared_by_its_size_has_to_come_free_too():
 def test_a_leaf_with_no_root_declared_is_asked_for_it():
     said = sized(.5, root=False)[1]
     assert any('freedom' in line and 'root' in line for line in said), said
+
+
+def u_spring(neck: bool):
+    """A U: the lower arm fixed in the end wall, a bend at the far end, the upper arm free beside the wall (or not)."""
+    wall = box((0, 1.5), (-2.5, 2.0), (0, 1))
+    u = box((1.4, 8), (-2, -1), (0, 1)) + box((7, 8), (-2, 1.2), (0, 1)) + box((2.2, 8), (.2, 1.2), (0, 1))
+    body = wall + u + (box((1.4, 2.3), (.3, 1.1), (0, 1)) if neck else m3d.Manifold())
+    spring = C.Spring('spring', (1.8, -1.5, .5), (2.6, .7, .5), (0, -1.0, 0), size=(9.0, 1.0))
+    return C._free_failure(spring, body, .4)
+
+
+def test_a_u_spring_whose_free_arm_is_solid_with_the_wall_is_no_spring():
+    assert 'does not come free' in u_spring(True), u_spring(True)
+
+
+def test_a_free_u_spring_comes_off_at_its_root():
+    assert u_spring(False) == '', u_spring(False)
 
 
 # ---- a nib that snaps behind a window (the checks session's cases) ---------------------------------------------------
@@ -692,6 +714,15 @@ def test_the_safety_of_glbr0031_as_mended_passes():
     bad, said = glbr0031_safety('g_new')
     assert not bad, bad
     assert any('0.18 mm' in line for line in said), said
+
+
+def test_the_u_spring_of_glbr0031_is_fused_to_its_end_wall_at_the_neck():
+    tongue = frozen('glbr0031_tongue_535b58aa.npz', 'clasp_tongue')[0]['clasp_tongue']
+    spring = C.Spring('clasp_tongue', (-2.6, -1.5, -26.0), (4.5, 1.2, -26.0), (0, -1.0, 0), size=(7.0, .4))
+    assert 'still joined' in C._free_failure(spring, tongue, .4)
+    sawn = tongue - box((-3.12, -2.82), (.15, 1.45), (-26.5, -25.5))       # the neck alone taken out: the control
+    said = C._free_failure(spring, sawn, .4)
+    assert 'still joined' not in said and 'slit of 0.16 mm' in said, said   # a second place, too narrow to cast open
 
 
 def test_the_pin_of_the_kada_met446732_cannot_be_drawn_out():

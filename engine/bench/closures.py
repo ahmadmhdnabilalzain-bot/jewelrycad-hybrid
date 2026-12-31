@@ -481,25 +481,38 @@ def sheet(order, assembly=None) -> list[str]:
 def _free_failure(s: Spring, casting: m3d.Manifold, thick: float) -> str:
     """Cut through at the declared root, the leaf must come off as a body of its own. '' when it does."""
     root, tip = np.asarray(s.root, float), np.asarray(s.tip, float)
-    d = _unit(tip - root)
-    bend = _unit(np.asarray(s.bend, float) - d * float(np.asarray(s.bend, float) @ d))
-    slab = m3d.Manifold.cube((60.0, thick + 0.04, 2 * CAST_SLIT), True).transform(       # the leaf's own section only:
-        np.column_stack([np.cross(bend, d), bend, d, root]))                             # what lies under a bend stays
+    bend = _unit(s.bend)
+    d = _unit((tip - root) - bend * float((tip - root) @ bend))   # along the arm at its root: a U's tip lies beside it
+    inside = lambda p: abs((casting ^ m3d.Manifold.cube((0.02,) * 3, True).translate(p.tolist())).volume()) > 1e-9
+    reach = []                                                    # how far the arm's own section goes at the root
+    for way in (-bend, bend):
+        k = 0
+        while k < 200 and inside(root + d * 0.02 + way * 0.02 * (k + 1)):
+            k += 1
+        reach.append(0.02 * k)
+    wide = max(thick, sum(reach)) + 0.04
+    middle = root + bend * (reach[1] - reach[0]) / 2
+    slab = m3d.Manifold.cube((60.0, wide, 2 * CAST_SLIT), True).transform(       # that section only: what lies beside stays
+        np.column_stack([np.cross(bend, d), bend, d, middle]))
     dot = lambda p: m3d.Manifold.cube((0.06,) * 3, True).translate(p.tolist())
     holds = lambda body, p: abs((body ^ dot(p)).volume()) > 1e-9
     section = [c for c in (casting ^ slab).decompose() if holds(c, root)]
     if not section:
         return f'there is no metal at its declared root {root.round(2).tolist()}'
-    bodies = (casting - _sum(section)).decompose()
+    cut = np.reshape(_sum(section).bounding_box(), (2, 3))        # a box a little proud of the section: taking the section
+    proud = m3d.Manifold.cube((cut[1] - cut[0] + 0.02).tolist()).translate((cut[0] - 0.01).tolist())    # itself leaves skins
+    bodies = [b for b in (casting - (proud ^ slab)).decompose() if b.volume() > 1e-4]
     leaf = [b for b in bodies if holds(b, tip - d * 0.2)]
     if not leaf:
         return f'there is no metal at its declared tip {tip.round(2).tolist()}'
     held = [b for b in bodies if holds(b, root - d * (CAST_SLIT + 0.1))]
     others = _sum(b for b in bodies if b is not leaf[0])
     gap = leaf[0].min_gap(others, CAST_SLIT + 0.1) if not others.is_empty() else np.inf
-    if (held and holds(leaf[0], root - d * (CAST_SLIT + 0.1))) or gap < CAST_SLIT - 1e-3:
-        return (f'the leaf does not come free: cut at its root it is still joined, or a slit under {CAST_SLIT} mm (which casts '
-                'shut) is all that parts it')
+    if held and holds(leaf[0], root - d * (CAST_SLIT + 0.1)):
+        return 'the leaf does not come free: cut at its root it is still joined to what it should spring against'
+    if gap < CAST_SLIT - 1e-3:
+        return (f'the leaf does not come free: a slit of {gap:.2f} mm is all that parts it from the metal beside it, and under '
+                f'{CAST_SLIT} mm casts shut')
     return ''
 
 
