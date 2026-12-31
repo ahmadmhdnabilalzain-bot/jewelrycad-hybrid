@@ -78,7 +78,10 @@ def _place(line: Line) -> tuple[str, str, str]:
 
 
 def _pointers(quotes: list[Quote], closed: re.Pattern | None) -> list[str]:
-    """One line per file: the headings, and the lines or names under each. A heading naming a left-out piece is dropped."""
+    """One line per file: the headings, and the lines or names under each. A heading naming a left-out piece is dropped.
+    Tools are run, not read, and a module's dotted name is its place under engine/: one line holds them all."""
+    modules = [_place(q.line)[2] for q in quotes if q.line.where.rpartition(':')[0].endswith('.py')]
+    quotes = [q for q in quotes if not q.line.where.rpartition(':')[0].endswith('.py')]
     files: dict[str, dict[str, list[str]]] = {}
     for q in quotes:
         path, heading, item = _place(q.line)
@@ -89,6 +92,8 @@ def _pointers(quotes: list[Quote], closed: re.Pattern | None) -> list[str]:
     for path, headings in files.items():
         parts = [f'{h + ": " if h else ""}{", ".join(dict.fromkeys(items))}' for h, items in headings.items()]
         out.append(f'- (not quoted, read there) {path}: {"; ".join(parts)}')
+    if modules:
+        out.append(f'- (tools under engine/, not quoted) {", ".join(dict.fromkeys(modules))}')
     return out
 
 
@@ -146,6 +151,18 @@ class Page:
                                                    q.tier, used[q.section] / BUDGETS.get(q.section, 1), rank(q.line), q.order))
             worst.pointed = True
         return text
+
+    def floor(self) -> int:
+        """The length of the page with every line that may give way only pointed at: what is left under LIMIT then is
+        all the room there is."""
+        quotes = [item for _, item in self.items if isinstance(item, Quote)]
+        were = [q.pointed for q in quotes]
+        for q in quotes:
+            q.pointed = not q.kept
+        length = len(self._text(quotes))
+        for q, was in zip(quotes, were, strict=True):
+            q.pointed = was
+        return length
 
     @staticmethod
     def _used(quotes: list[Quote]) -> dict[str, int]:

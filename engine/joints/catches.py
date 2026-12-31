@@ -23,10 +23,24 @@ from .rings import ring_solid
 
 TOGGLE_RING = (6.0, 14.0)
 HOOK_WIRE = (1.2, 2.2)
-# 0.2 % yield of 18k yellow, MPa: as cast (the annealed figure) and hardened (cold worked). Corti, Gold Bulletin, as
-# quoted in karat_min_dimensions.csv ys.18k.corti.gb (grade C: the table's columns are unverified there).
-YIELD = {'cast': 90.0, 'hard': 300.0}
+# 0.2 % yield of 18k yellow, MPa: as cast (the annealed figure), cold worked, and cast then age hardened (the low end of
+# 360-660). Corti, Gold Bulletin, as quoted in karat_min_dimensions.csv ys.18k.corti.gb (confidence L: the table's
+# column assignment is unverified there).
+YIELD = {'cast': 90.0, 'cold worked': 300.0, 'hardened': 360.0}
 STRONGER = {22: 1 / 1.86, 21: 1 / 1.54, 18: 1.0, 14: 1 / 0.67}   # ratio.strength.*.derived, against 18k
+MADE = {'cast': 'cast', 'hard': 'cold worked'}   # a hook's `made`
+HARDENS = ('yellow', 'rose')   # 18k only; we have no source that another alloy age hardens
+E_GOLD = 85000.0               # N/mm2, a textbook value; no source row in the repo
+
+
+def spring_limit(state: str, karat: int, colour: str = 'yellow') -> tuple[float | None, str]:
+    """(the strain a spring may take, '') or (None, why that state cannot be had). The one rule for every spring."""
+    state = state or 'cast'
+    if state not in YIELD:
+        return None, f"no such state '{state}' (cast, cold worked, hardened)"
+    if state == 'hardened' and (karat != 18 or colour not in HARDENS):
+        return None, f'{karat}k {colour} does not age harden, or we have no source that it does'
+    return YIELD[state] * min(1.0, STRONGER[karat]) / E_GOLD, ''
 TUG_N = 20.0            # a snag on clothing, about 2 kg: our judgement, no source: ask the caster
 TUG_NOTE = f'checked against a {TUG_N:.0f} N tug: our assumption, no source'
 HARDEN = {'hard': 'make the hook from hard drawn wire soldered on, or harden it by hammering or tumbling: as cast it is soft',
@@ -135,10 +149,10 @@ class _Hook:
 def _opens_at(h, karat: int, made: str, weight_g: float) -> float:
     """The pull that starts to unbend the C: the eye bears on the back of the bend, the shank holds it r to the side,
     so the worst section carries F x r in bending and F in tension."""
-    if made not in YIELD or karat not in STRONGER:
+    if made not in MADE or karat not in STRONGER:
         raise JointError(f"hook: made {made!r} at {karat}k: made is 'hard' or 'cast', karat one of {sorted(STRONGER)}")
     d, r = h.wire, h.r
-    opens = YIELD[made] * STRONGER[karat] / (32 * r / (np.pi * d ** 3) + 4 / (np.pi * d ** 2))
+    opens = YIELD[MADE[made]] * STRONGER[karat] / (32 * r / (np.pi * d ** 3) + 4 / (np.pi * d ** 2))
     need = TUG_N + weight_g * 9.81 / 1000
     if opens < need:
         raise JointError(f'hook: made {made}, {d} mm wire opens at {opens:.0f} N and must stand {need:.0f} N (a tug and '
