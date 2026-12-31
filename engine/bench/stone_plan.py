@@ -82,7 +82,7 @@ def _closed_over(man: m3d.Manifold, stone) -> bool:
     x, y, axis = export._frame(stone)
     length, width = stone.dims
     d = float(min(stone.dims))
-    outline = m3d.CrossSection([(OVER_SHARE * export._outline(stone.shape, length, width, 48)).tolist()])
+    outline = m3d.CrossSection([(OVER_SHARE * export.girdle_outline(stone, 48)).tolist()])
     frame = np.column_stack([x, y, axis, np.asarray(stone.position, float) + axis * 0.05 * d])
     over = m3d.Manifold.extrude(outline, 0.5 * d).transform(frame)
     return (man ^ over).volume() > 1e-4
@@ -126,7 +126,7 @@ def _overhang(man, stone) -> float:
     d = float(min(stone.dims))
     frame = np.column_stack([x, y, axis, np.asarray(stone.position, float)])
     local = man.transform(np.linalg.inv(np.vstack([frame, [0, 0, 0, 1]]))[:3])
-    outline = m3d.CrossSection([(OVER_SHARE * export._outline(stone.shape, *stone.dims, 48)).tolist()])
+    outline = m3d.CrossSection([(OVER_SHARE * export.girdle_outline(stone, 48)).tolist()])
     bottom = 0.5 * quality.GIRDLE * d - 0.1 * d
     carried = local.slice(bottom).offset(GAP_SLACK * 10, m3d.JoinType.Miter, 2.0)
     above = m3d.Manifold.extrude(outline, 0.55 * d).translate((0, 0, 0.5 * quality.GIRDLE * d))
@@ -212,7 +212,7 @@ def _seat_fault(man, stone) -> str | None:
     drop = quality.STONE['contact_mm']
     if _spread(man ^ seat.translate(tuple(-drop * axis)), stone) > quality.STONE['max_gap_deg']:
         return _floats(man, seat, axis, stone)
-    outline = export._outline(stone.shape, *stone.dims, 96)
+    outline = export.girdle_outline(stone, 96)
     reach = max(0.6, 0.2 * min(stone.dims))
     beside = (m3d.CrossSection([outline.tolist()]).offset(reach, m3d.JoinType.Round, 2.0, 96)
               - m3d.CrossSection([(0.98 * outline).tolist()]))

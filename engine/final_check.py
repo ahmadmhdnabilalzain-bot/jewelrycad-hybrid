@@ -1244,7 +1244,7 @@ def placements(manifest: dict | None) -> list | None:
         return None
     return [E.Stone(r['shape'], tuple(r['size_mm']), tuple(r['position']), tuple(r['direction']), r['setting'],
                     r['x_axis'] and tuple(r['x_axis']), r['material'],
-                    {'dome_mm': r['dome_mm']} if 'dome_mm' in r else {}) for r in rows]
+                    {k: r[k] for k in E.FLAT_BACK if k in r}) for r in rows]
 
 
 def pdf_text(path) -> str:

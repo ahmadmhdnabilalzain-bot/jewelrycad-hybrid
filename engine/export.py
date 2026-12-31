@@ -444,16 +444,34 @@ def _frame(stone):
     return x, np.cross(d, x), d
 
 
+# what a flat-backed stone's `extra` may say of its form; it travels with the stone into the manifest and back.
+# outline: another cut's girdle ('pear', 'cushion', 'wedge' ..) in place of the oval. table: an old flat diamond (polki, a
+# table cut) in place of the dome: a flat top this share of the stone's size, slanting sides round it
+FLAT_BACK = ('dome_mm', 'outline', 'table')
+
+
+def girdle_outline(stone, n=64):
+    """The placed stone's own girdle outline, length along x: a flat-backed stone may carry another cut's."""
+    return _outline(stone.extra.get('outline', 'oval') if stone.shape == 'cabochon' else stone.shape, *stone.dims, n)
+
+
 def cabochon_mesh(stone, n=64, rings=8):
-    """Cabochon: flat base at the girdle plane (position), elliptical dome CABOCHON_DOME × W high, or the
-    extra['dome_mm'] a photo shows."""
+    """A flat-backed stone: flat base at the girdle plane (position), elliptical dome CABOCHON_DOME × W high, or what its
+    `extra` says (FLAT_BACK)."""
     L, W = stone.dims
-    o = _outline('oval', L, W, n)
+    o = girdle_outline(stone, n)
+    n = len(o)
     h = stone.extra.get('dome_mm', CABOCHON_DOME * W)
     lv = [np.c_[o, np.zeros(n)]]
-    for k in range(1, rings):
-        t = k / rings
-        lv.append(np.c_[o * math.sqrt(1 - t * t), np.full(n, h * t)])
+    if table := stone.extra.get('table'):
+        if not 0.2 <= table <= 0.95:
+            raise ValueError(f'a flat stone\'s table is 0.2 to 0.95 of its size, not {table}')
+        rings, edge = 3, min(0.12, 0.3 * h)              # an upright edge the gold closes on, then the slant to the table
+        lv += [np.c_[o, np.full(n, edge)], np.c_[o * table, np.full(n, h)]]
+    else:
+        for k in range(1, rings):
+            t = k / rings
+            lv.append(np.c_[o * math.sqrt(1 - t * t), np.full(n, h * t)])
     v = np.vstack(lv + [[(0, 0, h)], [(0, 0, 0)]])
     top, bot = len(v) - 2, len(v) - 1
     i = np.arange(n)
@@ -521,8 +539,9 @@ def stone_table(stones):
     """Stones grouped by (shape, size, setting): rows of dicts with count and carat estimates."""
     rows = {}
     for s in stones:
-        k = (s.shape, s.size_label, s.setting, s.material, bool(s.extra.get('cast_in_place')))
-        r = rows.setdefault(k, {'shape': s.shape, 'size_mm': s.size_label, 'setting': s.setting,
+        cut = ' '.join(filter(None, [s.shape, s.extra.get('outline'), s.extra.get('table') and 'flat top']))
+        k = (cut, s.size_label, s.setting, s.material, bool(s.extra.get('cast_in_place')))
+        r = rows.setdefault(k, {'shape': cut, 'size_mm': s.size_label, 'setting': s.setting,
                                 'material': s.material, 'count': 0, 'ct_each': round(carat(s), 3),
                                 'set_in_wax': 'yes' if s.extra.get('cast_in_place') else 'no'})
         r['count'] += 1
@@ -1145,7 +1164,7 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
                                       'x_axis': None if s.x_axis is None else [round(float(v), 4) for v in s.x_axis],
                                       'material': s.material, 'setting': s.setting,
                                       'cast_in_place': bool(s.extra.get('cast_in_place')),
-                                      **({'dome_mm': s.extra['dome_mm']} if 'dome_mm' in s.extra else {})} for s in stones],
+                                      **{k: s.extra[k] for k in FLAT_BACK if k in s.extra}} for s in stones],
                 **({'casting': meta['casting']} if meta.get('casting') else {}),
                 **({'inlays': inlay_table(inlays)} if inlays else {}),
                 'files': {k: (Path(v).name if not isinstance(v, list) else [f'previews/{Path(p).name}' for p in v])
