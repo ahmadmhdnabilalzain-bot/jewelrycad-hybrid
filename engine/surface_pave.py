@@ -1172,7 +1172,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                  fill_sizes=None, conform: bool = True, back_exit_ok=None,
                  back_max_hidden: float = 16.0, closed_near=None, closed_r: float = 2.5,
                  exclude_near=None, size_at=None, row_offsets=(0.0,),
-                 max_stones: int | None = None, nearest=None, outlier_deg: float = 15.0) -> Setting:
+                 max_stones: int | None = None, nearest=None, outlier_deg: float = 15.0, karat: int = 18) -> Setting:
     """Pavé over the region's reference surface S. Returns a seats.Setting (apply with
     seats.apply_settings); meta['report'] has the counts and measured rule numbers.
 
@@ -1215,7 +1215,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
         raise ValueError(f"pitch {p} below stone + 0.05 (girdles would touch)")
     sd = SURFACE_RULES["seat_depth_ratio_ai"] * D if seat_depth is None else float(seat_depth)
     blo, bhi = SURFACE_RULES["bead_d_range"]
-    bd = min(bhi, max(blo, SURFACE_RULES["bead_ratio"] * D)) if bead_d is None else float(bead_d)
+    bd = seats.pave_bead(D, karat, bead_d, usual=min(bhi, max(blo, SURFACE_RULES["bead_ratio"] * D)))
     mg = D / 2 + SURFACE_RULES["edge_margin_add"] if margin is None else float(margin)
 
     asked_fill = fill_sizes
