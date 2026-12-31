@@ -252,7 +252,7 @@ def _photo_lens(photo, piece, out: Path):
     return found.lens
 
 
-def _framed(picture: Image.Image, rows: tuple) -> Image.Image:
+def framed(picture: Image.Image, rows: tuple) -> Image.Image:
     """The declared places, numbered, in red. picture: of the photo's own size."""
     out = picture.convert('RGB')
     d, wide = ImageDraw.Draw(out), max(3, max(out.size) // 250)
@@ -286,7 +286,7 @@ def pack(photo, piece, out_dir, size: int = 1000, fit_lens: bool = False, lens_o
         return look.on_white(made[name]).resize(shot.size, Image.LANCZOS).crop(box)
     pair = [look.on_white(shot), look.on_white(made['photo']).resize(shot.size, Image.LANCZOS)]
     if corrections:
-        pair = [_framed(p, corrections) for p in pair]
+        pair = [framed(p, corrections) for p in pair]
     _row([p.crop(box) for p in pair], SIDE).save(out / 'A.jpg', quality=92)
     _row([look.on_white(p) for v, p in made.items() if v != 'photo' and v not in look.MATT_LIGHTS], 800).save(out / 'B.jpg', quality=92)
     _row([seen(v) for v in look.MATT_LIGHTS], SIDE).save(out / 'C.jpg', quality=92)

@@ -335,8 +335,10 @@ class Handover:
             return no(str(e))
         if seen.corrections:                    # how much of the photo may be left out of the checks: held first
             try:
-                if wide := corrections.faults(seen.corrections, photo_mask(self.photo)):
+                shown = photo_mask(self.photo)
+                if wide := corrections.faults(seen.corrections, shown):
                     return no(*wide)
+                seen = replace(seen, corrections=corrections.held(seen.corrections, shown))
             except ValueError as e:
                 return no(str(e))
         if photo.is_dir() and not photo.is_symlink():
@@ -357,6 +359,7 @@ class Handover:
         wrong = order_differences(self.order, piece.order)
         wrong += reading.differences(seen, piece.order.kind, piece.built, sum(s.count for s in piece.photo_stones))
         wrong += self._unsized(out, piece, taken)
+        wrong += corrections.unmade(seen.corrections, [name for name, _ in piece.parts])
         lettered = piece.words or any('motif.lettering' in (e.name, e.technique) for e in seen.elements)
         if lettered and not self.order.get('ordered_text'):
             wrong.append('the photo shows lettering and the order has no words for it: do not read them off the photo; '
@@ -440,7 +443,7 @@ class Handover:
         ledger = self.out / LEDGER
         if ledger.is_file():                                 # an open remark is closed first, only by a closing judge
             with self._timed('close'):
-                self._close(ledger, digest, pictures, out, more)
+                self._close(ledger, digest, pictures, out, more, seen.corrections)
         # the judge only waits for its answer: the lighter version is signed off meanwhile, where there is memory for
         # it (else afterwards), and dropped with the block when the judge refuses
         with side_by_side.start(lambda: self._lighter(piece, seen, rep, out), 'the lighter version',
@@ -478,7 +481,7 @@ class Handover:
         kept = self.out / FLAGGED
         return json.loads(kept.read_text(encoding='utf-8')) if kept.is_file() else {}
 
-    def _close(self, ledger: Path, digest: str, pictures: dict, out: Path, more: dict) -> None:
+    def _close(self, ledger: Path, digest: str, pictures: dict, out: Path, more: dict, declared: tuple = ()) -> None:
         """Every open remark is put to a closing judge, alone, on the same place of the photo and of this build. Raises
         Refused while one stays open. A remark closed on an earlier build is open again and looked at in the same place."""
         judged = json.loads(ledger.read_text(encoding='utf-8'))['judged']
@@ -496,9 +499,10 @@ class Handover:
         for r in standing:
             change, started = looked[r['id']], time.monotonic()
             sheet = out / f'close_{len(list(out.glob("close_*.png"))) + 1}.png'
-            _same_place(photo, pictures['photo'], change['box']).save(sheet)
+            _same_place(photo, pictures['photo'], change['box'], declared).save(sheet)
             measure = {k: change[k] for k in ('before', 'after')}
-            reply = self.closer(sheet, r, measure)
+            said_of = corrections.for_judge(declared, photo.size, framed=True)
+            reply = self.closer(sheet, r, measure, *([said_of] if said_of else []))
             judged = judging.settle(ledger, r['id'], reply, build=digest, shown=str(sheet))
             next(x for x in judged['remarks'] if x['id'] == r['id']).setdefault('rounds', []).append(
                 measure | {'box': change['box'], 'build': digest, 'answer': reply,
@@ -523,7 +527,7 @@ class Handover:
         light, why_not = self._light
         changed = corrections.for_customer(seen.corrections)
         more |= {'shut_mm': piece.shut_mm,
-                 'corrections': changed,                     # what the customer reads before paying
+                 'corrections': corrections.record(seen.corrections),       # each with the sentence read before paying
                  'lightweight': {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None,
                  'lightweight_reason': why_not}
         if light is None:                                  # both weights are owed on every order
@@ -644,11 +648,15 @@ def _usable(change: dict, size: tuple[int, int]) -> bool:
             and 0 <= box[0] <= box[2] - 8 <= size[0] - 8 and 0 <= box[1] <= box[3] - 8 <= size[1] - 8)
 
 
-def _same_place(photo, drawn: Path, box: list):
-    """The photo's part (left) and the build's (right), the same box, enlarged alike."""
+def _same_place(photo, drawn: Path, box: list, declared: tuple = ()):
+    """The photo's part (left) and the build's (right), the same box, enlarged alike. declared: the reading's
+    corrections, their places framed and numbered on both halves."""
     build = look.on_white(Image.open(drawn)).resize(photo.size, Image.LANCZOS)
     k = 900 / max(box[2] - box[0], box[3] - box[1])
-    parts = [p.crop(box) for p in (look.on_white(photo), build)]
+    both = [look.on_white(photo), build]
+    if declared:
+        both = [judging.framed(p, declared) for p in both]
+    parts = [p.crop(box) for p in both]
     parts = [p.resize((round(p.width * k), round(p.height * k)), Image.LANCZOS) for p in parts]
     out = Image.new('RGB', (2 * parts[0].width + 20, parts[0].height), 'red')
     for i, p in enumerate(parts):

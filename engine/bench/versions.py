@@ -93,15 +93,22 @@ def _signed(piece: Piece, out_dir: Path, photo, elements=None, corrections: tupl
     """corrections: the reading's (bench.corrections): told on the spec sheet, their places not compared with the photo,
     and their boxes held to their bounds."""
     widened = any(e.widened for e in elements or ())
+    if corrections and photo is not None:                # only what the bounds allow is left out of the comparison
+        try:
+            shown = ~break_through.read(photo).clear
+            corrections = declared.held(corrections, shown)
+        except (break_through.cutout.NotPlain, ValueError):
+            corrections = tuple(replace(c, excuses=False) for c in corrections)
+            shown = None
     holes = None if photo is None else break_through.check(piece, photo, widened, corrections)
     if corrections:
         piece = replace(piece, remarks=(*piece.remarks, *(line for line in declared.for_customer(corrections)
                                                           if line not in piece.remarks)))
         if holes is not None and not holes.get('unchecked'):
-            try:
-                holes['problems'] += declared.faults(corrections, ~break_through.read(photo).clear)
-            except (break_through.cutout.NotPlain, ValueError) as e:
-                holes['problems'].append(f'the declared corrections could not be held against the photo: {e}')
+            if shown is None:
+                holes['problems'].append('the declared corrections could not be held against the photo')
+            else:
+                holes['problems'] += declared.faults(corrections, shown)
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out_dir, photo_stones=piece.photo_stones,
                              findings=piece.findings, assembly=_linked(piece.assembly, piece.metal), fills=piece.fills,
                              plated=piece.plated, remarks=piece.remarks, as_set=piece.as_set, holes=holes,

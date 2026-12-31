@@ -24,6 +24,7 @@ GOLD, GROUND = (200, 160, 60), (64, 64, 64)
 CAM = camera.facing((600, 600), 1 / PX, (300, 300))                # straight on: +X right, +Y up
 CLASP = {'part': 'clasp', 'element': 'clasp', 'shows': 'a closed ring where the clasp should be',
          'why': 'it has no tongue or spring, so it cannot be opened', 'built': 'a box clasp of the same width',
+         'rule': 'a clasp opens and catches (agent/skills/clasps.md)',
          'asked': False, 'box': [100, 100, 150, 150]}
 
 
@@ -68,6 +69,16 @@ def test_a_row_that_says_less_than_it_must_is_refused():
     refused(CLASP | {'asked': True}, 'question')
     refused(CLASP | {'question': 'Which?'}, 'question')
     refused(CLASP | {'extra': 1}, 'unknown')
+    refused({k: v for k, v in CLASP.items() if k != 'rule'}, "missing ['rule']")
+    refused(CLASP | {'casting': 'two'}, 'casting')
+    assert read(CLASP)[0].casting == 'one' and read(CLASP | {'casting': 'own'})[0].casting == 'own'
+
+
+def test_stones_the_band_a_pair_and_writing_are_only_ever_asked_and_never_excused():
+    for part in ('stone', 'band', 'pair', 'lettering'):
+        refused(CLASP | {'part': part}, 'asked: yes')
+        rows = read(CLASP | {'part': part, 'asked': True, 'question': 'As proposed?'})
+        assert corrections.excused(rows, (600, 600), (600, 600)) is None, part
 
 
 def test_lettering_is_never_guessed():
@@ -96,7 +107,7 @@ def block() -> np.ndarray:
 def test_a_box_is_at_most_a_tenth_and_all_boxes_a_fifth():
     assert corrections.faults(at(100, 100, 220, 220), block()) == []                       # 9 % of the piece
     wide = corrections.faults(at(100, 100, 260, 260), block())                             # 16 %
-    assert len(wide) == 1 and 'a tenth' in wide[0] and 'ask the customer' in wide[0], wide
+    assert len(wide) == 1 and 'a tenth' in wide[0] and 'asked: yes' in wide[0], wide
     three = read(*[CLASP | {'box': [x, 100, x + 120, 220]} for x in (100, 230, 360)])     # 27 % together
     said = corrections.faults(three, block())
     assert len(said) == 1 and 'a fifth' in said[0], said
@@ -120,6 +131,24 @@ def test_the_excused_pixels_are_the_boxes_and_nothing_else():
     assert corrections.excused((), (300, 300), (600, 600)) is None
 
 
+def test_a_fault_too_wide_becomes_a_question_and_excuses_nothing():
+    wide = CLASP | {'box': [100, 100, 260, 260], 'asked': True, 'question': 'May we make it a box clasp?'}
+    rows = read(wide)
+    assert corrections.faults(rows, block()) == []                 # the photo is not refused: the customer is asked
+    (kept,) = corrections.held(rows, block())
+    assert not kept.excuses and corrections.excused((kept,), (600, 600), (600, 600)) is None
+    three = read(*[CLASP | {'box': [x, 100, x + 120, 220], 'asked': True, 'question': 'So?'} for x in (100, 230, 360)])
+    assert [c.excuses for c in corrections.held(three, block())] == [True, True, False]
+    assert corrections.faults(three, block()) == []
+
+
+def test_a_mend_cast_on_its_own_is_one_of_the_parts():
+    own = read(CLASP | {'casting': 'own'})
+    said = corrections.unmade(own, ())
+    assert len(said) == 1 and "'clasp'" in said[0], said
+    assert corrections.unmade(own, ('band', 'clasp')) == [] and corrections.unmade(read(CLASP), ()) == []
+
+
 # ---- what the customer and the judge read ----
 
 def test_the_customer_is_told_in_plain_words_and_asked_when_it_is_a_question():
@@ -130,9 +159,16 @@ def test_the_customer_is_told_in_plain_words_and_asked_when_it_is_a_question():
     assert 'Please tell us: One clasp or two?' in asked and 'Unless you say otherwise we make' in asked, asked
 
 
+def test_every_change_is_recorded_with_its_reason_its_stand_in_and_the_sentence():
+    (r,) = corrections.record(read(CLASP))
+    assert r == {'part': 'clasp', 'element': 'clasp', 'seen': CLASP['shows'], 'why': CLASP['why'], 'rule': CLASP['rule'],
+                 'stands_in': CLASP['built'], 'asked': False, 'question': '', 'casting': 'one',
+                 'sentence': corrections.for_customer(read(CLASP))[0]}, r
+
+
 # ---- the outline ----
 
-def lobes(*missing: int) -> tuple[Image.Image, Piece]:
+def lobes(*missing: int, mended: tuple = ()) -> tuple[Image.Image, Piece]:
     """A photo of a 20 mm square with four tabs, and a build that lacks the tabs named. Each tab is 64 mm2
     of 656, so two that are gone break the standing floor (82 % covered) and one does not."""
     tabs = [(-18, -4, -10, 4), (10, -4, 18, 4), (-4, 10, 4, 18), (-4, -18, 4, -10)]      # x0, y0, x1, y1 mm
@@ -144,7 +180,10 @@ def lobes(*missing: int) -> tuple[Image.Image, Piece]:
     for r in [(-10, -10, 10, 10), *tabs]:
         d.rectangle(px(*r), fill=GOLD + (255,))
     boxes = []
-    for r in [(-10, -10, 10, 10), *(t for i, t in enumerate(tabs) if i not in missing)]:
+    mends = [(-17, -1.5, -10, 1.5), (10, -1.5, 17, 1.5), (-1.5, 10, 1.5, 17), (-1.5, -17, 1.5, -10)]     # 3 x 7, not 8 x 8
+    narrow = [mends[i] for i in mended]                 # a mend of another shape in a tab's place
+    kept = [t for i, t in enumerate(tabs) if i not in missing and i not in mended]
+    for r in [(-10, -10, 10, 10), *kept, *narrow]:
         mesh = trimesh.creation.box((r[2] - r[0], r[3] - r[1], 2))
         mesh.apply_translation(((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 0))
         boxes.append(mesh)
@@ -165,11 +204,29 @@ def wrong_at(photo, made, rows) -> str | None:
 
 
 def test_a_declared_part_is_not_counted_in_the_outline_and_an_undeclared_one_still_is():
-    photo, made, where = lobes(0, 1, 2)
-    assert wrong_at(photo, made, ()), 'three tabs gone must be refused'
-    assert wrong_at(photo, made, tabbed(where, 0, 1, 2)) is None, 'all three declared'
-    assert wrong_at(photo, made, tabbed(where, 0)), 'two of the three undeclared are still refused'
-    assert wrong_at(photo, made, tabbed(where, 3)), 'a box at another place excuses nothing'
+    photo, made, where = lobes(mended=(0, 1, 2, 3))
+    assert wrong_at(photo, made, ()), 'four tabs of another shape must be refused'
+    assert wrong_at(photo, made, tabbed(where, 0, 1, 2, 3)) is None, 'all four declared'
+    elsewhere = read(CLASP | {'box': [250, 250, 330, 330]})
+    assert wrong_at(photo, made, elsewhere), 'a box at another place excuses nothing'
+    photo, made, where = lobes(1, 2, mended=(0, 3))
+    assert wrong_at(photo, made, tabbed(where, 0, 3)), 'the two parts left out and not declared are still refused'
+
+
+def test_a_plain_fault_hidden_behind_a_claimed_correction_is_refused():
+    photo, made, where = lobes(0)                                    # nothing at all where the photo shows a part
+    said = wrong_at(photo, made, tabbed(where, 0))
+    assert said and 'declared' in said, said
+    photo, made, where = lobes(mended=(0,))
+    assert wrong_at(photo, made, tabbed(where, 0)) is None
+    ImageDraw.Draw(photo).rectangle([5, 5, 60, 60], fill=(0, 0, 0, 0))
+    bare = lobes()[1]                                               # a lump where the photo shows nothing
+    lump = trimesh.creation.box((8, 8, 2))
+    lump.apply_translation((14, 14, 0))
+    extra = Piece(trimesh.util.concatenate([bare.metal, lump]), [], bare.order, bare.camera, [])
+    box = read(CLASP | {'box': [640, 80, 820, 260]})
+    said = wrong_at(lobes()[0], extra, box)
+    assert said and 'declared' in said, said
 
 
 def test_the_outline_gap_leaves_out_the_declared_place_only():
@@ -253,6 +310,36 @@ def test_the_card_alone_is_unchanged_and_a_declared_part_is_named_with_its_limit
     said = corrections.for_judge(at(60, 120, 90, 180), (600, 600))
     assert 'from 10 % to 15 % across and 20 % to 30 % down' in said, said
     assert 'inside that place only' in said and 'could in fact be made' in said and 'box clasp' in said, said
+    assert 'however small' in said, said
+    asked = corrections.for_judge(read(CLASP | {'part': 'stone', 'asked': True, 'question': 'So?'}), (600, 600))
+    assert 'grade it as the photo shows it' in asked and 'DECLARED CHANGES' not in asked, asked
+
+
+def test_the_closing_judge_is_told_the_declaration_and_shown_its_box():
+    from jeweller import handover
+    seen = []
+
+    class Model:
+        def say(self, messages, system, **how):
+            seen.append(' '.join(b.get('text', '') for b in messages[0]['content']))
+            return {'stop_reason': 'end_turn', 'model': 'm',
+                    'content': [{'type': 'text', 'text': json.dumps({'answer': 'GONE', 'seen': 'x'})}]}
+    remark = {'element': 'clasp', 'grade': 'WRONG', 'photo': 'a', 'build': 'b'}
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        shot().save(d / 'p.png')
+        shot().convert('RGBA').save(d / 'built.png')
+        judge.close(Model(), d / 'p.png', remark, {'before': '1', 'after': '2'})
+        rows = at(*around(3, 1))
+        judge.close(Model(), d / 'p.png', remark, {'before': '1', 'after': '2'},
+                    corrections.for_judge(rows, (600, 600), framed=True))
+        plain = handover._same_place(Image.open(d / 'p.png'), d / 'built.png', [250, 230, 400, 330])
+        framed = handover._same_place(Image.open(d / 'p.png'), d / 'built.png', [250, 230, 400, 330], rows)
+    assert 'DECLARED' not in seen[0] and 'DECLARED' in seen[1] and 'box clasp' in seen[1], seen
+    red = lambda im: (np.asarray(im)[..., 0] > 200) & (np.asarray(im)[..., 1] < 60) & (np.asarray(im)[..., 2] < 60)
+    half = framed.width // 2
+    assert red(framed)[:, :half - 15].any() and red(framed)[:, half + 15:].any()
+    assert not red(plain)[:, :half - 15].any()
 
 
 def test_the_second_jeweller_gets_the_declared_parts_and_only_then():
@@ -316,35 +403,39 @@ def test_the_hand_over_refuses_a_box_that_is_too_wide_before_anything_is_built()
 
 
 def test_a_whole_hand_over_carries_the_change_to_the_record_the_sheet_the_page_and_the_judge():
-    """Nothing of the checker stood in for (test_jeweller_handover): the picture shows a loose bead beside a ring with no
-    stem to it, the build leaves it out and says so."""
+    """Nothing of the checker stood in for (test_jeweller_handover): the picture shows a small burr on the ring's edge
+    that catches, the build is smooth there and says so."""
     import test_jeweller as at
     import test_jeweller_handover as th
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         sent = th.photo_on_a_cloth(d)
         picture = Image.open(sent).convert('RGB')
-        ImageDraw.Draw(picture).ellipse([100, 100, 160, 160], fill=(188, 148, 62))
+        rows, columns = np.nonzero(np.abs(np.asarray(picture, int) - (188, 148, 62)).sum(-1) < 30)
+        top, left = int(rows.min()), int(columns[rows == rows.min()].mean())
+        ImageDraw.Draw(picture).ellipse([left - 8, top - 10, left + 8, top + 6], fill=(188, 148, 62))
         picture.save(sent, quality=95)
         j, _ = at.job(d, [], photo=sent)
         heard = []
         j.shop.handover.judge = lambda photo, pictures, facts: heard.append(facts) or {'same_piece': True}
-        row = {'part': 'stone', 'element': 'setting.bezel_tube', 'shows': 'a loose bead floating beside the ring',
-               'why': 'nothing holds it', 'built': 'the ring without it', 'asked': False, 'box': [92, 92, 168, 168]}
+        row = {'part': 'other', 'element': 'setting.bezel_tube', 'shows': 'a sharp burr on the edge of the setting',
+               'why': 'it would catch on skin and cloth', 'rule': 'no sharp point on a worn face', 'built': 'a smooth edge',
+               'asked': False, 'box': [left - 30, top - 30, left + 30, top + 30]}
         (j.bench / 'build.py').write_text(th.BUILD)
         (j.bench / 'reading.yaml').write_text(th.READING + f'corrections:\n  - {json.dumps(row)}\n')
         (j.bench / 'sizes.yaml').write_text(th.SIZES)
         rep = j.shop.handover('set after casting')
         assert rep['accepted'], rep['reasons']
-        (line,) = rep['corrections']
-        assert line.startswith('Changed from your picture: it shows a loose bead'), line
+        (record,) = rep['corrections']
+        line = record['sentence']
+        assert line.startswith('Changed from your picture: it shows a sharp burr'), line
         folder = Path(rep['folder'])
         for version in ('standard', 'lightweight'):
             signed = json.loads((folder / version / 'sign_off.json').read_text())
             assert line in signed['remarks'] and signed['castable'], (version, signed['remarks'])
         page = (folder / 'FACTORY.md').read_text()
         assert "## Changed from the customer's picture" in page and line in page, page
-        assert [c.part for c in heard[0]['declared']] == ['stone'], heard
+        assert [c.part for c in heard[0]['declared']] == ['other'], heard
 
 
 if __name__ == '__main__':

@@ -216,7 +216,7 @@ def against_photo(photo, piece: Piece, width: int = 900, corrections: tuple = ()
     if skip is not None:
         img[skip & (a ^ b)] = (60, 170, 90)
     covered, inside = covered_inside(a, b, skip)
-    wrong = None
+    wrong = '; '.join(declared.astray(corrections, a, b, seen.shape[::-1])) or None
     if covered < MIN_COVERED or inside < MIN_INSIDE:
         wrong = (f'on your camera the build covers only {100 * covered:.0f} % of the piece in the photo (at least '
                  f'{100 * MIN_COVERED:.0f} %) and {100 * inside:.0f} % of the build lies on it (at least {100 * MIN_INSIDE:.0f} %). '

@@ -15,10 +15,24 @@ that looks closest: same place, size, outline and finish.
 Before you call a thing impossible, rule these out, on the enlarged photo (`trace.zoom`):
 
 - **Hidden**: behind another part, on the back, under a finger, outside the frame. A clasp or hinge the photo cannot show is
-  not missing: decide it as a hidden side ([back](back.md)), no row.
+  not missing: decide it as a hidden side ([back](back.md)), no row. A hoop or bangle drawn as a closed ring, face on,
+  has its hinge or its wire out of sight: suppose it and **build a real one** (a hinged hoop, a post and catch).
+- **A part sold apart**: an ear post without its back, a chain not shown with its pendant. Supply it; no row.
 - **Blurred or small**: under a few pixels nothing is proven. Read it the ordinary way; do not "mend" noise.
 - **A real trade form you do not know**: a tension setting has no claws, a torque no clasp, a cuff no hinge, a slip-on
-  bangle no opening, mismatched earrings are sold as pairs. Ask `ask` before you decide.
+  bangle no opening. Ask `ask` before you decide.
+
+**Always a question, never our own change** (`asked: yes`): the stones, the main form (`band`), writing or a maker's mark,
+a **pair whose two differ** (they are sold so), and an **empty mount** (a stone may be meant, or the customer's own).
+
+**A clasp: how much must be seen.** One sign of opening is enough to leave it: a cut line, a gate, a lever, a tongue end, a
+safety. It is impossible only when the whole clasp place is in view and nothing there can open; or what opens can be seen
+and cannot hold: a tongue with no slot to enter, a gate with no hinge or no spring side to close on, a catch that opens
+where the pull is.
+
+**Look closer for the small ones**, part by part, enlarged: a claw that ends beside the stone and grips nothing; a link
+closed round nothing; a screw that stops short of the second side; a nut with no hole; a seam that is missing where the
+halves must part.
 
 A doubt that stays is not "impossible": build as shown, or ask. Asymmetry is design until something cannot work.
 
@@ -26,16 +40,16 @@ A doubt that stays is not "impossible": build as shown, or ask. Asymmetry is des
 
 | Part | How you see it | Stands in |
 |---|---|---|
-| `clasp` | no tongue, spring, hook or way to open; two clasps, or none on a closed chain or bracelet too small to pass the hand or head | one clasp: [clasps](clasps.md) (`joints.box_clasp`, `joints.catches`, `joints.clasp_loops`) in the same outline |
+| `clasp` | the list above; none on a closed chain too short to pass the hand or head | one clasp: [clasps](clasps.md) (`joints.box_clasp`, `joints.catches`, `joints.clasp_loops`) in the same outline |
 | `hinge` | knuckles with no pin, a pin through nothing, halves with nowhere to turn (metal across the joint) | `joints.hinge` with an odd row of knuckles, turned by `bench.hinge` ([moving parts](moving_parts.md)) |
-| `bangle` | cannot open and its inside is too small to pass the hand (under 57 mm, `cad.bracelets.sizing.MIN_SLIP_ON_ID`) | a hinge and clasp on the photo's own seams (`cad.bracelets`, kind `bangle_hinged`) |
+| `bangle` | cannot open and its inside is too small to pass the hand (under 57 mm, `cad.bracelets.sizing.MIN_SLIP_ON_ID`). **With no size given and nothing of known size in the photo this rule cannot be used**: no row | a hinge and clasp on the photo's own seams (`cad.bracelets`, kind `bangle_hinged`) |
 | `link` | two links merged into one, passing through each other, or hanging on nothing | whole links of the same outline, joined (`cad.chains`, `bench.links`, `cad.bracelets`) |
 | `claw` | a claw that touches no stone, is missing where a stone then has nothing to hold it, or like stones with different counts | the count of the like stones beside it (`cad.heads`, `engine/seats.py`) |
-| `stone` | floats without metal, overlaps another, facets that do not close, one size jumping in an even row | seated, at the row's size, apart (`engine/seats.py`, `bench.stone_gap`) |
+| `stone` | floats without metal, overlaps another, facets that do not close, one size jumping in an even row, a mount left empty | bring the metal to the stone (a floating stone: a `claw` row, claws and seat reach it). A change to the stone itself: ask |
 | `pave` | rows run into each other, beads or stones melt into one | rows laid again inside the same outline (`bench.pave`) |
 | `band` | width jumps with no design reason, or the band stops or vanishes behind the head | one continuous shank, the widths the photo shows carried through (`cad.shanks`, `bench.rail`) |
-| `pair` | left and right of a pair or a mirrored piece differ in a way no jeweller would choose (a half-formed motif) | the sounder side, mirrored (`bench.pair`) |
-| `post` `bail` `ear_wire` | joins nothing, or the chain or ear has no way through | a real finding on the same spot ([findings](findings.md): `findings.ear_post`, a bail, `joints.lever_back`) |
+| `pair` | left and right of a pair differ | **ask**, proposing the sounder side mirrored (`bench.pair`); build the photo's two |
+| `post` `bail` `ear_wire` | joins nothing, or the chain or ear has no way through though the whole of it is in view | a real finding on the same spot ([findings](findings.md): `findings.ear_post`, a bail, `joints.lever_back`) |
 | `lettering` | strokes that are no letters of any script | **never guess a word, a sacred one above all**: ask for the exact text; no row without `asked: yes` (`bench.words`) |
 | `other` | a shadow or reflection that contradicts the form (a hole that casts none, a gap lit from behind that is closed) | the form the rest of the photo proves |
 
@@ -47,12 +61,16 @@ In `reading.yaml`, one row per place; the elements list says what you **build**.
       - part: clasp
         element: box clasp               # an element of this reading: its name, or its `words` outside the vocabulary
         shows: a closed ring where the clasp should be      # plain words, for the customer
-        why: it has no tongue or spring, so it cannot be opened
-        built: a box clasp of the same width
+        why: it has no tongue or spring, so it cannot be opened       # plain words, for the customer
+        rule: a clasp opens and catches (clasps.md)                   # the rule or the measure it breaks
+        built: a box clasp of the same width                          # what the files hold
         asked: no                        # yes: `question:` holds the one question, `built` is your proposal
         box: [412, 610, 486, 668]        # photo pixels round that place only: left, top, right, bottom
+        casting: own                     # own: its own body in Piece.parts, named by `element` (assembly.md); else one
 
-The customer reads these rows before paying, and the spec sheet carries them. The checks and the judge take the photo as
-not binding **inside the box only**: one box may hold at most a tenth of the piece, all boxes a fifth, at most 8 rows.
-A larger fault is not a correction: ask the customer. No limit is loosened for a mended part: it casts, holds and opens
-by the same rules as any other.
+The customer reads each row before paying, and the spec sheet carries it. **Inside the box only** the checks and the
+judges hold the build to what you declared, and still loosely to the photo: a part left out or a lump added is refused. One
+box may hold at most a tenth of the piece, all boxes a fifth, at most 8 rows (our judgement, not measured). **Never refuse
+the photo for any of this** (only photo quality may): a fault too wide for a box is one question with your proposal
+(`asked: yes`); nothing is left out for it. No limit is loosened for a mended part: it casts, holds and opens by the same
+rules as any other.

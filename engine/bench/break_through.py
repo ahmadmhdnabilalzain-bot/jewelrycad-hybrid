@@ -114,7 +114,7 @@ def check(piece: Piece, photo, widened: bool = False, corrections: tuple = ()) -
             unsettled.append(_where(hole, laid, wide, scale))
     notes = [f'holes through the outside: checked from {smallest_mm(scale):.2f} mm where the photo looks through them, nowhere else']
     if skip is not None:
-        notes.append(f'holes: the {len(corrections)} declared place(s) of the photo were not compared (changed for the customer)')
+        notes.append(f'holes: the {sum(c.excuses for c in corrections)} declared place(s) of the photo were not compared (changed for the customer)')
     if unsettled:
         notes.append('look at the photo: hole or reflection? The build sees through at: ' + '; '.join(unsettled))
     told = [f'Openings the photo shows narrower than {castability.MIN_OPENING_MM} mm, which casting cannot keep open, are '

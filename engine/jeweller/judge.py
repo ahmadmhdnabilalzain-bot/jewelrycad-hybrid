@@ -67,12 +67,15 @@ CLOSE_SCHEMA = {
                    'seen': {'type': 'string', 'description': 'what the right half shows there, in a few words'}}}
 
 
-def close(model, sheet, remark: dict, measure: dict) -> tuple[str, str | None]:
+def close(model, sheet, remark: dict, measure: dict, declared: str = '') -> tuple[str, str | None]:
     """(the answer for bench.judging.settle, the model that gave it) on one remark. Not the builder, and not told what
-    the builder changed or hopes: only the remark, the two halves and the measure before and after."""
+    the builder changed or hopes: only the remark, the two halves and the measure before and after. declared: what bench.corrections.for_judge says of this
+    piece; the sheet then frames those places."""
     text = (f'The remark: {remark["element"]} ({remark["grade"].lower()}). The photo has: {remark["photo"]}. The earlier '
             f'build had: {remark["build"]}.\nMeasured before: {measure["before"]}. After: {measure["after"]}.')
     content = [{'type': 'text', 'text': text}, picture(preprocess.open_photo(sheet).convert('RGB'))]
+    if declared:
+        content.insert(1, {'type': 'text', 'text': declared})
     texts, answered = _finished('closing judge', model, content, CLOSE_CARD, schema=CLOSE_SCHEMA, max_tokens=8_000)
     try:
         said = json.loads(texts[-1])
