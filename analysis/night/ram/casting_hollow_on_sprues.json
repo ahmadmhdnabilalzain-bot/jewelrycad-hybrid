@@ -13,7 +13,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 18.2
+  "seconds": 17.5
  },
  "kind": "pendant",
  "bbox_mm": [
@@ -246,5 +246,5 @@
  },
  "karat": 18,
  "karat_warnings": [],
- "seconds": 126.7
+ "seconds": 123.3
 }

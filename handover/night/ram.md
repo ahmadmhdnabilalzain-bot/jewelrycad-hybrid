@@ -50,7 +50,7 @@ Ear tips in the front photo: ours x 15 and 1365, photo 16 and 1365 px. 1.2 % of 
 - `form.Clay.facet`: a negative `off` leaves more gold. `checks/kit/all.sh` takes 11 min; never two at once.
 
 ## Tests after merging the lead's tip
-TESTS
+`test_image_sources`, `test_knowledge_agrees`, `test_workflows`, `test_docs_current`, `test_knowledge_pages`, `test_know` pass on 1e98a482 merged. That tip looks harder for narrow gaps: all four casting checks and `final_check` were run again with it, same verdicts, no gap.
 
 ## Next
 Fresh judges. On MEND FIRST: `form.py`, then `detail.py`, `metal.py` (13 min).
