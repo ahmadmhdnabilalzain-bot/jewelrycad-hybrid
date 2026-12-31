@@ -787,8 +787,21 @@ def serpent(sx, sy):
         slope = (.85, .55, .95, .7)[n % 4] * (1 if n % 5 else -.6)
         a0, a1 = ((-1.35, .35), (-.5, 1.4), (-1.2, .9))[n % 3]
         arc = [p + r * (np.cos(a) * out_ + np.sin(a) * across) + d * a * slope for a in np.linspace(a0, a1, 6)]
+        arc = on_skin(np.array(arc), out[0].form)
         out.append(Stroke(rod([tuple(q) for q in arc], [.12, .21, .25, .24, .19, .1]), 'cut', .03))
     return out
+
+
+def on_skin(q, body):
+    """Points deeper than .04 in the body, brought up to its skin: where the neck bends sharply a graver's arc dived under
+    it and left a thread of metal above the tunnel."""
+    step = 1e-3 * np.eye(3)
+    for _ in range(4):
+        d = body.distance(q)
+        up = np.stack([body.distance(q + e) - body.distance(q - e) for e in step], 1)
+        up /= np.linalg.norm(up, axis=1)[:, None]
+        q = q + up * np.where(d < -.04, -.02 - d, 0)[:, None]
+    return q
 
 
 def work():
