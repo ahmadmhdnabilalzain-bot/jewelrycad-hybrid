@@ -56,4 +56,4 @@
 | rg173: the dish, webs, rolled edges (7 builds, 7 sign-offs) | 02:17 | 03:09 |
 | rg154: judge-3's points, needles, light version, bending, merge (9 builds, 7 sign-offs) | 03:09 | 04:31 |
 | rg173: the three cards: roll, dish, bridge, bezel, light wall, merge (7 builds, 4 sign-offs) | 05:11 | 06:05 |
-| rg154: the judges' last three remarks (4 builds, 7 shapes tried on the groove finder, 4 sign-offs) | 06:08 | 07:00 |
+| rg154: the judges' last three remarks, then the lead's (black frame, nick): 13 builds, 6 row shapes measured, 7 sign-offs | 06:08 | 08:20 |
