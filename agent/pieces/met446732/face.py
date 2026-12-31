@@ -15,7 +15,7 @@ import numpy as np
 import trimesh
 from matplotlib.path import Path as Outline
 from scipy.interpolate import CubicSpline
-from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.ndimage import grey_dilation, gaussian_filter, map_coordinates
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
@@ -155,12 +155,16 @@ TENDRIL = [(6.9, 2.35), (7.2, 1.75), (7.42, 1.2), (7.75, .72), (8.2, .52), (8.65
 HORN = [(13.95, 1.95), (13.95, 1.95), (13.2, 2.2), (12.98, 2.6), (13.08, 3.2), (13.1, 4.0), (12.9, 4.75), (12.35, 5.25), (11.3, 5.45), (10.1, 5.22), (9.1, 4.85), (8.0, 4.5),
         (6.8, 4.32), (5.6, 4.35), (4.7, 4.52), (4.1, 4.42), (3.5, 4.2), (2.9, 4.28), (2.5, 4.7), (2.35, 5.2), (2.12, 5.0), (2.12, 4.4), (2.45, 3.8), (3.2, 3.25), (4.4, 2.8),
         (5.8, 2.4), (7.1, 2.08), (8.1, 2.2), (9.1, 2.28), (10.1, 2.08), (11.1, 1.76), (12.1, 1.5), (13.1, 1.5)]          # its tip curls free of the body
-# the graver's clean cut across its end, and the line that sets off its rim: (line, widths, depths)
-LEAF_CUTS = [([(11.15, 4.15), (11.7, 3.75), (12.3, 3.3), (13.0, 2.75)], [.22, .3, .34, .3], [.05, .28, .36, .3]),
+# the graver's clean cuts at its end, and the line that sets off its rim: (line, widths, depths)
+LEAF_CUTS = [([(11.0, 4.1), (11.55, 3.65), (12.0, 3.32), (12.62, 3.0)], [.16, .24, .24, .2], [.05, .24, .3, .26]),
+             ([(11.75, 4.75), (12.2, 4.35), (12.6, 4.1)], [.14, .2, .16], [.03, .13, .05]),
+             ([(12.15, 4.95), (12.5, 4.6), (12.8, 4.4)], [.14, .2, .16], [.03, .12, .04]),
              ([(6.6, 2.75), (8.4, 2.8), (10.0, 2.62), (11.4, 2.25), (12.1, 2.15)], [.2, .3, .3, .3, .24], [.02, .09, .1, .1, .02])]
+# its lower edge hangs over the forehead from the tendril to the tip, where the leaf splits in two: both heads alike in view 2
+EDGE = [(7.2, 1.9), (7.7, 2.07), (8.4, 2.22), (9.15, 2.24), (9.9, 2.08), (10.7, 1.83), (11.4, 1.62), (11.9, 1.52), (12.35, 1.48), (12.8, 1.53), (13.15, 1.7), (13.4, 2.05)]
+EDGE_TOP, EDGE_FOOT = .42, -.32        # mm: the rim, and the gutter under it
+SPLIT_LEAF = [(11.4, 1.72), (11.78, 1.95), (12.0, 2.3), (12.15, 2.62), (12.62, 2.97)]
 LEAF_NOTCH = [(12.1, 3.3), (12.6, 2.85), (13.15, 2.35), (13.8, 1.85)]
-# the dark line under the leaf's rim, where it lies over the crown, and round its free tip
-UNDERCUT = [(7.5, 1.72), (8.6, 1.98), (9.6, 1.95), (10.6, 1.65), (11.6, 1.3), (12.5, 1.18), (13.4, 1.32), (13.95, 1.62)]
 HORN_BEAD = (13.42, 3.45)
 HOOK_BALL = [(2.55, 5.3), (2.85, 4.75), (3.4, 4.5), (4.0, 4.7), (4.25, 5.1), (3.9, 5.7), (3.2, 6.15), (2.65, 5.95)]
 EYE_CELL = [(4.35, 5.55), (5.2, 4.98), (6.5, 4.78), (7.9, 5.0), (8.9, 5.45), (9.75, 6.0), (9.75, 6.0), (8.6, 6.6), (7.4, 7.15), (6.4, 7.75),
@@ -245,7 +249,7 @@ def halves(long: float, side: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, 
     m.z = np.maximum(m.z, GROUND + .4 * rise * rise * (3 - 2 * rise))
     m.soften(VALLEY)
     m.hollow(curve(MOUTH), .55)
-    m.cut(UNDERCUT, [.25, .36, .38, .4, .4, .36, .24], [.05, .26, .3, .32, .34, .3, .08])
+    hang(m)
     m.z = m.z - .45 * np.exp(-(np.hypot(m.X - CURL[0], m.H - CURL[1]) / .88) ** 6)        # room round the curl
     m.ball(CURL, (.62, .62), .5)
     rope(m, TENDRIL, [.42, .36, .3, .26, .2], .42)
@@ -265,6 +269,7 @@ def halves(long: float, side: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, 
     m.soften(.045)
     for line, width, depth in LEAF_CUTS:
         m.cut(line, width, depth)
+    m.cut(SPLIT_LEAF, [.2, .26, .28, .26, .2], [.3, .34, .34, .3, .22])
     rng = np.random.default_rng(7)
     for a in np.linspace(104, 176, 7):
         w = np.radians(a + rng.uniform(-2, 2))
@@ -274,10 +279,31 @@ def halves(long: float, side: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, 
     flanks = muzzle(m, side, 1), muzzle(m, side, -1)
     flanks[1].cut(LEAF_NOTCH, [.25, .42, .5, .4], [.05, .4, .55, .4])             # on view 1's flank the leaf's tip is notched deep
     flanks[1].soften(.04)
+    for f in flanks:
+        crisp, front = gaussian_filter(sloped(f.z, 2.2), .035 / GRID), ease((f.X - 14.4) / .8)
+        f.z = gaussian_filter(sloped(f.z), .05 / GRID)
+        f.z = f.z + front * (crisp - f.z)                                        # the snout's plate keeps its edge
     two, one = (f.folded() for f in flanks)
     h = np.arange(two.shape[1]) * GRID
     X, H = np.meshgrid(m.x, h, indexing='ij')
     return m.x, h, two - scales(X, H), one - scales(X, H) * ease((1.9 - H) / .5)
+
+
+def hang(m: Map) -> None:
+    """The leaf's lower edge: a rim that stands over a gutter along its whole length; the forehead dips to it."""
+    near, share = m.from_line(curve(EDGE, closed=False))
+    over = m.H > np.interp(m.X, *np.array(EDGE).T)                              # the leaf's side of the line
+    ends = np.clip(np.minimum(share / .06, (1 - share) / .05), 0, 1)
+    dip = EDGE_FOOT + 1.3 * near ** 1.2 + 1.2 * (1 - ends)
+    rim = EDGE_TOP - 1.1 * np.clip(near - .3, 0, None) - .35 * np.clip(1 - near / .16, 0, 1) ** 2 - .9 * (1 - ends)
+    m.z = np.where(over, np.maximum(m.z, np.where(near < .8, rim, -9)), np.minimum(m.z, np.where(near < 1.3, dip, 9)))
+
+
+def sloped(z: np.ndarray, steep: float = 1.7, reach: float = .45) -> np.ndarray:
+    """No wall steeper than `steep`: the foot of a steeper one is filled. A sheer wall comes out of the clay with saw teeth."""
+    n = int(reach / GRID)
+    a, b = np.meshgrid(*[np.arange(-n, n + 1) * GRID] * 2, indexing='ij')
+    return grey_dilation(z, structure=-steep * np.hypot(a, b))
 
 
 def on_flank(points, flank: int) -> list:
@@ -310,16 +336,19 @@ def muzzle(base: Map, side: int, flank: int) -> Map:
     return m
 
 
+SCALE = .11                            # mm, how deep a scale's edge is chased: polishing takes about .03
+
+
 def scales(X: np.ndarray, H: np.ndarray) -> np.ndarray:
-    """The crown's fine overlapping scales, worn nearly flat: mm to take away."""
+    """The forehead's fine overlapping scales: mm to take away."""
     rng, out = np.random.default_rng(33), np.zeros(X.shape)
-    for row, h in enumerate(np.arange(.1, 2.2, .24)):
-        for x in np.arange(8.4, 13.5, .42) + (.21 if row % 2 else 0):
-            u, v = X - x - rng.normal(0, .02), H - h - rng.normal(0, .02)
+    for row, h in enumerate(np.arange(.15, 2.1, .33)):
+        for x in np.arange(8.7, 13.2, .56) + (.28 if row % 2 else 0):
+            u, v = X - x - rng.normal(0, .04), H - h - rng.normal(0, .03)
             r, a = np.hypot(u, v), np.arctan2(v, u)
-            arc = np.exp(-((r - .22) / .055) ** 2) * (np.cos(a) > -.25)
-            out = np.maximum(out, .013 * arc * np.clip((13.4 - X) / .5, 0, 1) * np.clip((X - 8.3) / .5, 0, 1))
-    return out
+            arc = np.exp(-((r - .29) / .075) ** 2) * ease((np.cos(a) + .35) / .4)
+            out = np.maximum(out, SCALE * arc * np.clip((13.1 - X) / .5, 0, 1) * np.clip((X - 8.6) / .5, 0, 1))
+    return out * ease((np.interp(X, *np.array(EDGE).T) - .3 - H) / .3)              # none on the leaf's rim, nor in the gutter under it
 
 
 # Where a head has the places of the map, mm nearer the muzzle: (places on the map, shifts). The two heads were chased by hand and neither
