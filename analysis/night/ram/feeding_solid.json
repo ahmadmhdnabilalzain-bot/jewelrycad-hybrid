@@ -41,24 +41,34 @@
    "mm_long": 12.2
   },
   {
-   "where": "back of the right horn",
+   "where": "foot of the loop",
    "at_mm": [
-    12.6,
-    -0.2,
-    -10.5
+    -0.7,
+    1.6,
+    -15.38
    ],
-   "mm_across": 4.9,
-   "mm_long": 9.5
+   "mm_across": 5.2,
+   "mm_long": 4.6
   },
   {
-   "where": "back of the left horn",
+   "where": "inner side of the right horn",
    "at_mm": [
-    -12.8,
-    -1.5,
-    -9.29
+    10.18,
+    -2.6,
+    -9.58
    ],
    "mm_across": 4.9,
-   "mm_long": 10.7
+   "mm_long": 12.0
+  },
+  {
+   "where": "inner side of the left horn",
+   "at_mm": [
+    -11.13,
+    -2.59,
+    -8.2
+   ],
+   "mm_across": 4.9,
+   "mm_long": 12.8
   }
  ],
  "verdict": "pass",

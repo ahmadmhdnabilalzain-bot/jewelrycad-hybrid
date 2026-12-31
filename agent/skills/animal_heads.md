@@ -66,9 +66,11 @@ Worked example: the ram, `analysis/opus_sculptor_ram/` (`clay.py` the tools, `fo
 
 ## A hollow head beside solid horns
 `metal.py` of the ram. A room that stops at the skull's bare skin leaves a thin wall against thick roots: 29 abrupt steps, 11 feeders. Let the room run on towards the roots and close gently
-(at most 1 mm of depth for each mm outwards): no abrupt step. The wall decides the feeding: 1.5 mm left 4 to 8 lumps at the roots which no sprue reached, 2 mm (and .5 less right behind the lumps) none.
+(at most 1 mm of depth for each mm outwards): no abrupt step. The wall decides the feeding: 1.5 mm left 4 to 8 lumps at the roots which no sprue reached, 2 mm drawn (.6 less right behind the lumps; measured 1.9 and 1.4) none.
 Prove the feeding with the sprues on: union piece, sprues and runner (`metal.fed`) and run the same `castability.analyse` on it. The piece alone always says "needs its own feeder"; more sprues do not cure
 a thin neck, they sit on the lump itself. Two sprues closer than .4 mm read as a narrow gap: join them or part them. Proof: `analysis/night/ram/feeding.jpg`. Round the lip of a drain (`metal.joined`), else it is a blade.
+A drain needs metal beside it too: low on the narrow jaw it left a flank of 1.2 mm, 2.5 mm higher at least 1.4. Choose its place in the frame the piece hangs in, where chest, horns and jaw hide it, not in the photo's
+(`agent/pieces/met547771/build.py`). Proof: `analysis/night/ram/hollow_inside.jpg`.
 - Two photos give the depth of an edge: slide the front photo's point along z until it lies on the other photo's edge. A wrong bend in one view with a right outline in the other is a wrong depth, not a wrong height.
 - Smoothing in several spots side by side leaves a chain of dents in the polish: one pass along the line (`Clay.iron` with many places). A blend of k mm takes k / 4 off an outline: give it back.
 - Fine rungs are raised on the ground's own level. A sunk ground reads as dark slots in a box. Let the first ones fade, close no frame.

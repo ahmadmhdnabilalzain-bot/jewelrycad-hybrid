@@ -1,6 +1,6 @@
 # Ram's-head amulet, Met 547771 (1989.281.98), public domain: the form in clay
 
-State: form stands, fine detail laid anew as height maps (`detail.py`), solid and hollow finished and checked (`metal.py`); both pass the casting check on their sprues (`metal.fed`); waiting for fresh judges.
+State: form stands, fine detail laid anew as height maps (`detail.py`), solid and hollow finished and checked (`metal.py`); both pass the casting check on their sprues (`metal.fed`); both signed off by the engine through `agent/pieces/met547771/build.py`; waiting for fresh judges.
 Sheets, photo beside clay in all four views and before/after: `analysis/night/ram/`.
 Size recorded: H 42, W 36, D 20 mm, 65 g. Clay across the ears: 36.05. Only W sets the scale; H and D depend on how the museum held the piece.
 

@@ -300,6 +300,7 @@ def hair_band(c, coarse, skin):
     painted(c, coarse, skin, (498, 530, 866, 572), height, 4)
 
 
+CRUMBS = [(14.43, -4.28, -6.63)]             # a groove's crumb behind the right ear's stalk, past the groove's own end (found by bench.nicks)
 LAYERS = [horn_ribs, ear_ribs, ladder, hair_band]
 
 
@@ -308,6 +309,11 @@ def lay(coarse, step=STEP, layers=LAYERS):
     skin = c.f.copy()
     for f in layers:
         f(c, coarse, skin)
+    for at in CRUMBS:
+        lo = np.round((np.array(at) - c.lo) / step).astype(int)
+        box = tuple(slice(i - int(1 / step), i + int(1 / step) + 1) for i in lo)
+        far = np.linalg.norm(c.lo + np.stack(np.mgrid[box], -1) * step - at, axis=-1)
+        c.f[box] += (skin[box] - c.f[box]) * np.clip((.8 - far) / .35, 0, 1)
     return c
 
 

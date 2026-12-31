@@ -26,7 +26,10 @@ ROOTS, TAPER = 3., 1.          # the room reaches (ROOTS - WALL / TAPER) mm past
 # where loop, horns, cobra and ears meet the skull the wall is thinner inside, else lumps stay there that nothing feeds: middle, reach, mm less
 THINNER = [((-.4, 3.3, -3.7), (3.2, 2.4, 4.6), .6), ((4.2, -1.3, -4.4), (2.2, 2.4, 2.8), .5), ((-4.8, -1.6, -3.), (2.2, 2.4, 2.8), .5)]
 DRAIN = 2.2                    # mm; the check asks for 2.0
-DRAINS = (((0, -1, -6), (0, -.55, -.84)), ((0, -7, 2), (0, -.8, -.6)))      # from inside the skull, and which way out: nape, underside of the jaw
+AWAY = 0, -.755, -.656         # towards the chest when the amulet hangs from its loop (agent/pieces/met547771): the jaw lies flat on it
+# from inside the skull, and which way out: nape, back of the jaw. 6 mm apart, where the horns and the jaw hide them from every side but the chest;
+# 2.5 mm lower the jaw is so narrow that the hole leaves a flank of 1.2 mm
+DRAINS = (((.11, -4.32, -1.36), AWAY), ((.51, -7.94, 3.42), AWAY))
 
 
 def skin(field=None):
@@ -78,9 +81,10 @@ def taken_out(solid, room, step):
 
 
 # The feeding plan: round sprues on the back, which no photo shows and the wearer does not see; all run into one runner behind the piece.
-# Name, where it stands (mm, x and y; it runs straight back), how deep it goes in (mm), mm across: solid, hollow (0: not needed)
+# Name, where it stands (mm, x and y; it runs straight back; the horns' two on their plain inner side, off the ribs: place, way out), how deep it goes in (mm), mm across: solid, hollow (0: not needed)
 FEEDERS = [('back of the sun disc', (-.8, 16.4), .9, 4.4, 4.4), ("back of the cobra's neck", (-.7, 12.6), 1., 5.2, 4.8), ('behind the hood, beside the loop', (1.2, 9.2), 1., 5.2, 0), ('back of the skull', (1.6, -5.2), .9, 5.5, 0),
-           ('foot of the loop', (-.7, 1.6), 2.5, 0, 5.2), ('back of the right horn', (12.6, -.2), .9, 4.9, 4.9), ('back of the left horn', (-12.8, -1.5), .9, 4.9, 4.9)]
+           ('foot of the loop', (-.7, 1.6), 2.5, 5.2, 5.2), ('inner side of the right horn', (10.2, -2.6, -9.6), (-.7, .16, -.69), .9, 4.9, 4.9), ('inner side of the left horn', (-11.1, -2.6, -8.2), (.5, -.31, -.81), .9, 4.9, 4.9)]
+LEG = 5.                                                   # mm: a sprue on a slanting place first stands off along its own way, then runs back
 RUNNER, THICK = -23., 6.                                    # mm behind the piece's middle, mm across
 
 
@@ -88,13 +92,19 @@ def fed(metal, name):
     """The piece on its sprues, one body, as it is cast; and the places. The same check as for the piece alone then tells whether every mass is fed."""
     parts, places = [], []
     rod = lambda a, b, d: trimesh.creation.cylinder(d / 2, segment=np.array([a, b], float), sections=48)
-    for what, (x, y), deep, *d in FEEDERS:
-        d = d[name == 'hollow']
-        if d:
-            v = metal.vertices[np.linalg.norm(metal.vertices[:, :2] - (x, y), axis=1) < .15]
-            z = v[:, 2].min()
-            parts.append(rod((x, y, z + deep), (x, y, RUNNER), d))
-            places.append({'where': what, 'at_mm': [x, y, round(float(z), 2)], 'mm_across': d, 'mm_long': round(float(z - RUNNER - THICK / 2), 1)})
+    for what, at, *way, deep, big, small in FEEDERS:
+        d = small if name == 'hollow' else big
+        if not d:
+            continue
+        if way:
+            foot, way = metal.vertices[np.argmin(np.linalg.norm(metal.vertices - at, axis=1))], np.array(way[0]) / np.linalg.norm(way[0])
+            bend = foot + LEG * way
+            parts += [rod(foot - deep * way, bend, d), trimesh.creation.icosphere(4, d / 2).apply_translation(bend)]
+        else:
+            foot = np.array([*at, metal.vertices[np.linalg.norm(metal.vertices[:, :2] - at, axis=1) < .15][:, 2].min()])
+            bend = foot + (0, 0, deep)
+        parts.append(rod(bend, (*bend[:2], RUNNER), d))
+        places.append({'where': what, 'at_mm': foot.round(2).tolist(), 'mm_across': d, 'mm_long': round(float((LEG if len(way) else 0) + (bend if len(way) else foot)[2] - RUNNER - THICK / 2), 1)})
     parts += [rod((-13, -1, RUNNER), (13, -1, RUNNER), THICK), rod((-.7, -5.5, RUNNER), (-.7, 17, RUNNER), THICK)]
     for end in ((-13, -1), (13, -1), (-.7, -5.5), (-.7, 17)):            # round ends: a flat one reads as a mass of its own
         ball = trimesh.creation.icosphere(4, THICK / 2)
