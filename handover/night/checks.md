@@ -49,10 +49,11 @@ rehearsal_r4, rehearsal_r5, met446732, met451447 must declare (builders' files, 
 The jeweller's handover now packs hinges, and `Piece.parts` (lost since the joint work). A 0 degree or empty hinge is refused.
 Not covered: that the pin holds is the assembly's links; taking a pin out along its keyway (armlet) stays in its opens.py;
 earring hoops, pin backs and rehearsal_r7's drop are not bangle_hinged and are not asked for a hinge.
-## Item 4: done
+## Items 4 and 13: done
 `pave_field(karat=)` holds 0.50 / 0.55 (21k / 22k), no 22k micro pave; milgrain 0.35 -> 0.4 (DQ-021). `test_bead_floors`. Synth passes no karat.
+Item 13: a turn failure is placed where the facets turn (`bench.facets`), not at the coarsest chord. `cad/test_detail_place`.
 ## Open
-Items 2 and 5, piece-3's other faults.
+Items 2; 18, 19, 20 of item 5; piece-3's other faults.
 ## Seen, not mine
 `test_ci_shards` balanced fails on the untouched tip too. Lead tip without this branch's code, same numbers: `test_locket`
 (wall.hollow 0.44 at the caster's file), `test_jeweller_handover` two weights (lighter shows 41.63 mm2 gone). Each file's other
