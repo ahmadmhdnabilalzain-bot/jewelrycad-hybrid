@@ -1381,7 +1381,8 @@ def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto"
                cone_half_angle_deg: float = RULES["cone_half_angle_deg"], cast_in_place: bool = False,
                seat_fit: float = 0.0, prong_overhang: float = RULES["cip_prong_overhang"],
                stone_type: str = "diamond", pavilion_deg: float = GEM["pavilion_deg"],
-               crown_deg: float = GEM["crown_deg"], bead_d: float | None = None, karat: int = 18) -> Setting:
+               crown_deg: float = GEM["crown_deg"], bead_d: float | None = None, karat: int = 18,
+               mill: bool = True) -> Setting:
     """Fill a surface patch with pavé: a plate (0.40) under the stones, a seat + through-hole per
     stone, shared domed bead pins, and a clearance slab that removes any (melted) metal above the
     plate. layout: 'hex' (3 beads per stone), 'rail' (one row, 4 per stone) or 'auto'. `pitch`
@@ -1391,7 +1392,9 @@ def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto"
     bands are 0.95–1.2 thick). Cast in place: the seats are the stone bodies + seat_fit, cut after
     the beads so the beads are notched to the stones. `bead_d` overrides the bead Ø (a photo with finer
     beads), never under the smallest bead that casts. karat: 21k and 22k beads are softer and start at the karat's
-    floor (karat.pave_rules: 0.50, 0.55), and 22k sets no micro pavé under 1.0 mm."""
+    floor (karat.pave_rules: 0.50, 0.55), and 22k sets no micro pavé under 1.0 mm.
+    mill=False: for stones sunk under a face, no clearance slab (it cuts a channel with a step at both ends); each
+    stone's own round pocket, `clearance` high, is opened instead."""
     if cast_in_place and bead_height < _cip_tip(stone_d, pavilion_deg, prong_overhang):
         raise ValueError(f"bead height {bead_height} cannot close over a {stone_d} girdle")
     bd = pave_bead(stone_d, karat, bead_d)
@@ -1419,7 +1422,9 @@ def pave_field(surface_patch: SurfacePatch, stone_d: float, layout: str = "auto"
     seat_cuts = [place(cutter, f) for f in seat_frames]
     bead = _cached("bead", bd, bead_height, RULES["bead_embed"], tess=bead_tess(bd))
     st = Setting(kind="pave", stone_d=stone_d,
-                 cutters=[surface_patch.shell(u0, u1, v0, v1, 0.0, clearance)]
+                 cutters=[surface_patch.shell(u0, u1, v0, v1, 0.0, clearance) if mill else
+                          m3d.Manifold.batch_boolean([place(m3d.Manifold.cylinder(clearance, margin, margin, 64), f)
+                                                      for f in seat_frames], m3d.OpType.Add)]
                  + ([] if cast_in_place else seat_cuts),
                  post_cutters=seat_cuts if cast_in_place else [],
                  retainers=[m3d.Manifold.batch_boolean([place(bead, f) for f in bead_frames],

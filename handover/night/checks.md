@@ -16,8 +16,7 @@ sign-off's own lines: `castability.risky_walls` counts places under 0.5 mm, then
 ## Windows: done
 Cause: `bench.openings.compare` existed and nothing in the sign-off called it. `break_through.check` now does: every opening of the
 photo from 0.2 % of the piece's pixels (and 200 px) must be in the build, from the same camera, at 0.75 to 1.33 of its area, all the
-build sees through there counted.
-**rg230 is refused, at 120fcab5 and as signed now.** Calibration, build / photo area of every opening counted (finger hole too):
+build sees through there counted. **rg230 is refused, at 120fcab5 and as signed.** Calibration (build / photo area, finger hole too):
 | piece | judges | openings |
 |---|---|---|
 | rg154 | passed | 1.00 1.00 1.00 1.02 1.01 |
@@ -54,7 +53,8 @@ Item 13: a turn failure is placed where the facets turn (`bench.facets`), not at
 `bench/stray.py` in the sign-off's notes names a low patch (0.04 to 0.12 mm) ringed by inward creases: a wire end grazing a
 face (`test_stray`; 0 places on rg154 here and on its builder's finished build). Not seen: an end standing clear (rg154's leg
 planted 0.39 mm out), a lump beside a plate, folded skin under a rim, a pinched point. No real fault has been caught yet.
-## Item 19: not reproduced. `gem_fit._on_metal` asks only within ON_MM (same answers, 1 to 4x faster; 0.38 s was the old worst on rg154)
-## Open: rest of item 2; 18, 19, 20 of item 5; piece-3's other faults
+## Items 18, 19: `pave_field(mill=False)` opens each sunk stone's pocket, no channel (`test_pave_mill`; default unchanged).
+19 not reproduced: `gem_fit._on_metal` now asks only within ON_MM (same answers, 1-4x faster; old worst 0.38 s on rg154).
+## Open: rest of item 2; 19, 20 of item 5; piece-3's other faults
 ## Seen, not mine
 `test_ci_shards` balanced fails on the untouched tip too. Still red with the lead tip 0ad5fbfd merged: `test_locket` (wall.hollow 0.44; with the reds session).
