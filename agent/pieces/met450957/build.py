@@ -776,6 +776,7 @@ def serpent(sx, sy):
     radius = np.interp(np.linspace(0, 1, len(line_)), np.linspace(0, 1, len(half)), half)
     length = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line_, axis=0), axis=1))]
     end = length[np.linalg.norm(line_ - pts[6], axis=1).argmin()]
+    before = None
     for n, run in enumerate(np.arange(1.5, end - .7, .62)):                      # the cuts, all but on the head
         i = min(int(np.searchsorted(length, run)), len(line_) - 4)
         p, d = line_[i], line_[i + 3] - line_[i - 3]
@@ -788,8 +789,23 @@ def serpent(sx, sy):
         a0, a1 = ((-1.35, .35), (-.5, 1.4), (-1.2, .9))[n % 3]
         arc = [p + r * (np.cos(a) * out_ + np.sin(a) * across) + d * a * slope for a in np.linspace(a0, a1, 6)]
         arc = on_skin(np.array(arc), out[0].form)
-        out.append(Stroke(rod([tuple(q) for q in arc], [.12, .21, .25, .24, .19, .1]), 'cut', .03))
+        wide = beside(arc, np.array([.12, .21, .25, .24, .19, .1]), before)
+        before = arc, wide
+        out.append(Stroke(rod([tuple(q) for q in arc], [*wide]), 'cut', .03))
     return out
+
+
+def beside(arc, half, before):
+    """A cut's half widths, thinned where it runs beside the one before it, so that .15 mm of ridge stands between them: on
+    the inside of the neck's bend they ran together and left a thread. Cuts that really cross stay as they are."""
+    if before is None:
+        return half
+    t, u = np.linspace(0, 1, len(arc)), np.linspace(0, 1, 60)
+    line_ = np.stack([np.interp(u, t, before[0][:, k]) for k in range(3)], 1)
+    far = np.linalg.norm(arc[:, None] - line_[None], axis=2)
+    if far.min() < .15:
+        return half
+    return np.clip((far - np.interp(u, t, before[1])).min(1) - .15, .05, half)
 
 
 def on_skin(q, body):
