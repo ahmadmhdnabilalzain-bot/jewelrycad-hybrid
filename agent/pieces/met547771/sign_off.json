@@ -4,6 +4,8 @@
  "notes": [
   "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
   "casting: flow: 2 masses need their own feeder (0 severe)",
+  "no stones seen in the photo",
+  "rubber mould: 9% of the skin is shaded from both halves pulled along z: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
   "holes through the outside were not checked against a photo"
  ],
  "grams": 66.734,
@@ -375,7 +377,7 @@
  },
  "setter": [],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "aea3c1979f57",
+ "rules": "c271f6c7db18",
  "weight": {
   "cast_g": 66.734,
   "stones_g": 0.0,
@@ -396,6 +398,8 @@
   "notes": [
    "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
    "casting: flow: 2 masses need their own feeder (0 severe)",
+   "no stones seen in the photo",
+   "rubber mould: 25% of the skin is shaded from both halves pulled along z: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
    "holes through the outside were not checked against a photo"
   ],
   "grams": 52.123,
@@ -769,7 +773,7 @@
   },
   "setter": [],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "aea3c1979f57",
+  "rules": "c271f6c7db18",
   "weight": {
    "cast_g": 52.123,
    "stones_g": 0.0,

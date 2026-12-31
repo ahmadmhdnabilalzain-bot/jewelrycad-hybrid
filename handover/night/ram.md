@@ -6,14 +6,8 @@ Look at: `analysis/night/ram/`: four views, `customer_size.jpg`, `detail.jpg` (p
 `hollow_inside.jpg`: HOLLOW, drains and cuts. `feeding.jpg`: both on their sprues, places named. `casting_solid.json`, `casting_hollow.json`: bare piece; `casting_*_on_sprues.json`, `feeding_*.json`: with sprues.
 Order and older history: `handover/sessions/ram.md`. Numbers and guesses: `analysis/opus_sculptor_ram/README.md`.
 
-## Done since 2f0e0d2d
-- Cobra's ladder: fine raised rungs (.11) on the breast's own level between soft rails, first ones faint, raised pad as the lowest field. No sunk ground, no slots, no frame.
-- Brow: the crease in front of the eye is a wide soft fold that dies away before the bridge, both sides.
-- Eyes: ram's, one uneven hollow under the upper lid, no ring; cobra's, an irregular bead in an off-centre soft socket.
-- Ears: small soft nub at each tip instead of cut facets; right ear one upper curve; no slivers or forked rib in the opening.
-- Horns: full ribs from the root and up under the ears, no loose grooves.
-- Left gap: the square block was our own filler; round now. The thin web (.64) between left horn and ear stalk is gone, the .31/.33 mm gaps are closed.
-- Hollow: wall 2 mm (was 1.5), thinner at three roots, lips of the drains rounded.
+## Done since 2f0e0d2d (form, in 840a4cb3)
+Cobra's ladder raised between soft rails; brow crease a wide soft fold; both eyes; ear tips and openings; full ribs from the root; left gap round and closed; hollow's wall thicker. Places: `before_after_1.jpg`.
 
 ## Numbers
 | outline miss mm, median / 90 % / worst | 2f0e0d2d | now, form |
@@ -54,8 +48,9 @@ Ear tips in the front photo: ours x 15 and 1365, photo 16 and 1365 px. 1.2 % of 
 - `detail.py` and `metal.py` with detail take up to 11 GB: nothing heavy beside them. Field and STL are not in the repo, made by the run lines in the README.
 - `form.Clay.facet`: a negative `off` leaves more gold. `checks/kit/all.sh` takes 11 min; never two at once.
 
-## Tests after merging the lead's tip
-`test_image_sources`, `test_knowledge_agrees`, `test_workflows`, `test_docs_current`, `test_knowledge_pages`, `test_know` pass on 1e98a482 merged. That tip looks harder for narrow gaps: all four casting checks and `final_check` were run again with it, same verdicts, no gap.
+## Tests after merging the lead's tip (f3ea5cc3)
+The whole build and sign-off again on the merged engine: same STL files bit for bit, both castable, nothing failing; both on their sprues pass.
+`test_image_sources`, `test_knowledge_agrees`, `test_workflows`, `test_docs_current`, `test_undefined_names`, `test_judge_pack`, `test_bench_finished`, `test_knowledge_pages`, `test_know` pass.
 
 ## Next
 The judges' answer. Then the lead's four on the form: left profile's ear a clear small cone with a bright tip; hair band higher; cobra's snout; right profile's horn edge. After any change of form run `build.py` again.
