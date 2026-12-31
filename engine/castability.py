@@ -994,21 +994,51 @@ def _shank_grade(t):
 # casting_rules.csv cast.wall.abs_min (cook_claw the same): the thinnest a casting service takes. The designer files go
 # down to 0.18 mm, so this is told, never failed (metals_casting/README.md: designer gauges win, flagged RISKY)
 SERVICE_WALL_MM = 0.5
-RISKY_PLACES = 4      # so many of the thin places are named, the thinnest first
+
+
+TIP_LONG_MM = 1.0             # a thin place shorter than this is told as a tip (ours)
+TOLD_PER_KIND = 12
+
+
+def place_kind(F, sel, t: float) -> str:
+    """'blade', 'bar' or 'tip', by the shape of the metal: the centres of the balls that set the thickness lie on a sheet
+    in a blade or a thin wall, on a line in a bar or wire."""
+    from scipy.spatial import cKDTree
+    if np.ptp(F['P'][sel], axis=0).max() < TIP_LONG_MM:
+        return 'tip'
+    Q = F['C'][F['owner'][sel]]
+    tree = cKDTree(Q)
+    sheet = []
+    for q in Q[::max(1, len(Q) // 300)]:
+        near = Q[tree.query_ball_point(q, 1.5 * t)]
+        if len(near) > 3:
+            spread = np.linalg.eigvalsh(np.cov(near.T))
+            sheet.append(spread[1] > 0.16 * spread[2])      # across its longest way it is more than 0.4 as wide
+    return 'blade' if sheet and np.mean(sheet) > 0.5 else 'bar'
+
+
+def _on_metal(P) -> list[float]:
+    """The sample nearest the middle of a place: the middle alone can lie in the air (a rim, a half ring)."""
+    return np.round(P[np.argmin(((P - P.mean(0)) ** 2).sum(1))], 2).tolist()
 
 
 def risky_walls(F, g) -> list[str]:
+    """The places under the thinnest wall a casting service takes: how many and the thinnest, then each kind with its
+    places, blades first, thinnest first."""
     patches = thin_patches(F, g, np.full(len(F['T']), SERVICE_WALL_MM))
     if not patches:
         return []
-    patches.sort(key=lambda p: p[1])
-    # the sample nearest the patch's middle: a middle alone can lie in the air (a rim, a half ring)
-    middles = [(F['P'][sel], F['P'][sel].mean(0)) for sel, _ in patches[:RISKY_PLACES]]
-    at = [P[np.argmin(((P - c) ** 2).sum(1))] for P, c in middles]
-    where = ', '.join(f'{t:.2f} at ({p[0]:.1f}, {p[1]:.1f}, {p[2]:.1f})' for (_, t), p in zip(patches, at))
-    return [f'RISKY: {len(patches)} patches under the {SERVICE_WALL_MM} mm a casting service takes '
-            f'(cast.wall.abs_min), thinnest {patches[0][1]:.2f} mm: the designer gauges allow it, '
-            f'the factory may refuse it. The thinnest: {where} mm']
+    said = [f'RISKY: {len(patches)} patches under the {SERVICE_WALL_MM} mm a casting service takes '
+            f'(cast.wall.abs_min), thinnest {min(t for _, t in patches):.2f} mm: the designer gauges allow it, '
+            'the factory may refuse it']
+    places = sorted((t, _on_metal(F['P'][sel]), place_kind(F, sel, t)) for sel, t in patches)
+    for kind in ('blade', 'bar', 'tip'):
+        of = [f'{t:.2f} mm at {at}' for t, at, k in places if k == kind]
+        if of:
+            rest = f', and {len(of) - TOLD_PER_KIND} thicker ones' if len(of) > TOLD_PER_KIND else ''
+            said.append(f'RISKY: {len(of)} {kind}{"s" if len(of) > 1 else ""}, thinnest first: '
+                        + ', '.join(of[:TOLD_PER_KIND]) + rest)
+    return said
 
 
 MIN_OPENING_MM = 0.4          # casting_rules.csv cast.hole.min_stuller: a narrower opening fills in the casting
