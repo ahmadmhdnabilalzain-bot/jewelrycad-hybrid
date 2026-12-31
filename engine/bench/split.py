@@ -59,6 +59,8 @@ SOLDER_MM = 0.1                 # solder film counted on a joint: the skill's "0
 SEAM_LEAST_MM = 0.8             # a cut through anything narrower leaves no face to solder
 STEP_MM = 0.25                  # the planes tried
 PAIRS = ('earrings', 'cufflinks')
+NEAR_MM = 0.4                   # unsoldered bodies this near are taken to move until the builder says (lead's rule)
+MOVES_BY_NAME = re.compile(r'hinge|snap', re.I)      # a bought part so named moves; a brooch's pin stem is not one
 MOVING = ('hinged bangle', 'locket', 'link bracelet', 'lever back', 'omega')      # kinds that move (founder's list)
 MOULD_GRID = 240                # rays across the longest side
 SHADED_TOLD = 0.01
@@ -66,6 +68,9 @@ VOLUME_OFF = 0.15               # a declared casting stands for a body of the mo
                                 # peg is added at the bench
 MOVED_MM = 0.05                 # a body this far from its place in the assembly is laid out for casting
 JOINED = 'JOINED - NOT FOR CASTING'
+AS_BUILT = 'as built'            # Piece.castings: the metal's own bodies are the castings, in place
+SPEAKS_OF_PARTS = re.compile(r'\b(parts|castings|join\w*|weld\w*)\b', re.I)      # 'a bought part' is not such talk
+NAMES_A_FILE = re.compile(r'[\w.-]+\.(?:stl|3dm|step|obj)\b', re.I)
 
 ORDER_OF_WORK = (               # agent/skills/assembly.md "Order of work"
     'cast each part', 'clean the sprues and fit the parts dry', 'pre-polish every face the joint will hide',
@@ -109,8 +114,11 @@ def _bodies(metal: trimesh.Trimesh) -> list[tuple[str, m3d.Manifold]]:
 
 
 def _declared(piece) -> list[tuple[str, trimesh.Trimesh, int]]:
-    """Piece.castings as (name, mesh as cast, times cast)."""
-    return [(c[0], c[1], c[2] if len(c) > 2 else 1) for c in getattr(piece, 'castings', ())]
+    """Piece.castings as (name, mesh as cast, times cast). The word 'as built': each body of the metal, where it lies."""
+    given = getattr(piece, 'castings', ())
+    if given == AS_BUILT:
+        given = [(name, seats.manifold_to_trimesh(b)) for name, b in _bodies(piece.metal)]
+    return [(c[0], c[1], c[2] if len(c) > 2 else 1) for c in given]
 
 
 def _shells(name: str, m: trimesh.Trimesh) -> list[tuple[str, m3d.Manifold]]:
@@ -217,15 +225,32 @@ def mould(metal: trimesh.Trimesh) -> dict:
 
 # ------------------------------------------------------------------------------------------------- must it be split
 
+def _unsaid(piece) -> str | None:
+    """A builder who names no style and declares nothing, though the piece shows something that moves: a bought hinge
+    pin or snap, or two bodies nearer than NEAR_MM that no solder joins (the lead's rule; an assembly is a declaration
+    of what moves too)."""
+    order = piece.order
+    if (_declared(piece) or _given(piece) or getattr(piece, 'assembly', None) is not None
+            or getattr(order, 'swivel', False)):
+        return None
+    if found := [n for n, _ in piece.findings if MOVES_BY_NAME.search(n)]:
+        return f'piece with a {found[0]}'
+    if order.joint not in ('soldered', 'laser welded') and close_pairs(_bodies(piece.metal), NEAR_MM):
+        return f'piece with two bodies under {NEAR_MM:g} mm apart and no solder'
+    return None
+
+
 def _undeclared(piece) -> str | None:
     """The kind of a piece that moves and says nothing of how: no assembly, castings, joined parts or bought part."""
     order = piece.order
     kind = getattr(order, 'style', None)
+    if kind is None and (why := _unsaid(piece)):
+        return why
     if kind is None and order.kind == 'bracelet' and not order.bangle:
         kind = 'link bracelet'
     declared = (getattr(piece, 'assembly', None) is not None or _declared(piece) or _given(piece) or piece.findings
                 or getattr(order, 'swivel', False))
-    return kind if kind in MOVING and not declared else None
+    return f'{kind}' if kind in MOVING and not declared else None
 
 
 def needed(piece, cast: dict | None = None, shut: list | None = None, drain=None) -> list[Reason]:
@@ -233,9 +258,6 @@ def needed(piece, cast: dict | None = None, shut: list | None = None, drain=None
     bench.setter.problems' refusals; drain: the gate's 'hollow.drain' result. None: measured here."""
     order, out = piece.order, []
     given, files, declared = _given(piece), _files(piece), _declared(piece)
-    if kind := _undeclared(piece):
-        out.append(Reason('undeclared', f'a {kind} moves and nothing is declared: what moves, and on what? (assembly, '
-                          'castings, joined parts or the bought part)', None, 'split.MOVING'))
     for bodies in files:
         pairs = close_pairs(bodies)
         if pairs:
@@ -250,6 +272,14 @@ def needed(piece, cast: dict | None = None, shut: list | None = None, drain=None
                 out.append(Reason('mould', f'{na} and {nb} go through one another: wax injected in a rubber mould cannot '
                                   'make them in one', at, 'agent/skills/assembly.md: rubber mould (judgement)', True, 'mould'))
                 break
+    if (kind := _undeclared(piece)) and not ('two bodies' in kind and any(r.kind == 'moves' for r in out)):
+        out.append(Reason('undeclared', f'a {kind} moves and nothing is declared: what moves, and on what? (Order.style '
+                          'with its assembly, castings, joined parts or bought part)', None, 'split.MOVING'))
+    if getattr(piece, 'castings', ()) == AS_BUILT:          # in place, so what goes through another cannot be cast apart
+        bodies = _bodies(piece.metal)
+        if stuck := [(a, b) for (a, x), (b, y) in itertools.combinations(bodies, 2) if threaded(x, y)]:
+            out.append(Reason('moves', f"{stuck[0][0]} and {stuck[0][1]} go through one another and are declared 'as built': "
+                              'they never came apart. Give their castings as cast', None, 'Piece.castings'))
     if declared and (lost := _left_out(piece)):
         at = tuple(np.round(np.mean(np.reshape(lost[0][1].bounding_box(), (2, 3)), 0), 2).tolist())
         out.append(Reason('left out', f'{lost[0][0]} is in no declared casting ({len(lost)} such bod'
@@ -535,7 +565,8 @@ def given_plan(order, parts) -> Plan:
 
 def _steps(kind: str) -> tuple:
     join = {'soldered': 'solder or laser the seats, highest-melting solder first',
-            'assembled': 'fit the moving parts to one another with their pins; nothing is soldered that must move',
+            'assembled': 'hang the moving parts on their pins and rings; a moving joint is never soldered (a jump ring is '
+                         'soldered at its own opening only)',
             'laser welded': 'laser weld the seats'}[kind]
     return tuple(s.format(join=join) for s in ORDER_OF_WORK)
 
@@ -552,7 +583,8 @@ def propose(piece, reasons: list | None = None) -> Plan:
     if declared:
         parts = tuple((n, m) for n, m, _ in declared)
         joint = piece.order.joint or 'assembled'
-        return Plan(parts, joint, _steps(joint), (), (), times=tuple(t for *_, t in declared), whole=piece.metal)
+        times = tuple(t for *_, t in declared)
+        return Plan(parts, joint, _steps(joint) if sum(times) > 1 else (), (), (), times=times, whole=piece.metal)
     bodies = _files(piece)[0] if not given else []
     if given:
         parts = [(n, seats.trimesh_to_manifold(m)) for n, m in given]
@@ -681,8 +713,25 @@ def write(plan: Plan, order, out_dir, joined: bool = True) -> dict:
     return files
 
 
-def delivery_problems(out_dir) -> list[str]:
-    """For a piece cast in parts: every STL that could be taken for the part and is not one."""
-    return [f'{p.name}: an STL beside the parts that a caster can take for one; only PART n OF m files are cast, the whole '
-            f'piece is named {JOINED}' for p in sorted(Path(out_dir).rglob('*.stl'))
-            if not re.search(rf' PART \d+ OF \d+ |{JOINED}', p.name)]
+def parcel_problems(out_dir, remarks, order, declared: bool, builders=None) -> list[str]:
+    """What in a handed-over folder could send the caster wrong. remarks: every line on the sheet; builders: those the
+    builder wrote (None: all), which alone are read for a talk of parts. declared: castings, or a joint with its parts."""
+    files = sorted(p for p in Path(out_dir).rglob('*') if p.suffix.lower() in ('.stl', '.3dm', '.step', '.obj'))
+    stls = [p for p in files if p.suffix.lower() == '.stl']
+    out = []
+    if declared:
+        out += [f'{p.name}: a file beside the parts that a caster can take for one; only PART n OF m files are cast, the whole '
+                f'piece is named {JOINED}' for p in files if not re.search(rf' PART \d+ OF \d+ |{JOINED}', p.name)]
+    else:
+        said = next((r for r in (remarks if builders is None else builders) if SPEAKS_OF_PARTS.search(r)), None)
+        if order.joint or said:
+            what = f'Order.joint {order.joint!r}' if order.joint else f'a remark ("{said[:60]}")'
+            out.append(f'{what} speaks of parts or joining and no castings are declared (Piece.castings, or Order.joint '
+                       'with its parts)')
+        if len(stls) > 1:
+            out.append(f'{len(stls)} STL files and no castings declared: {", ".join(p.name for p in stls)}')
+    for line in remarks:
+        for name in NAMES_A_FILE.findall(line):
+            if not any(p.name in line and p.name.endswith(name) for p in files):
+                out.append(f'a remark names {name}, which is not in the folder')
+    return list(dict.fromkeys(out))

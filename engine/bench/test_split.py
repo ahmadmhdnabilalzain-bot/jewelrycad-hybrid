@@ -68,7 +68,7 @@ def test_two_castings_closer_than_the_cast_in_place_floor_must_be_split():
 
 
 def test_at_the_floor_nothing_is_split_and_separate_files_solve_a_close_pair():
-    assert not _kinds(split.needed(_piece(_two(0.35))))
+    assert not _kinds(split.needed(_piece(_two(0.35), castings=(('both', _mesh(_two(0.35))),))))
     a, b = _box(3, 3, 1), _box(3, 3, 1, (3.15, 0, 0))
     piece = _piece(a + b, checklist.Order('pendant', length_mm=10.0, joint='assembled'),
                    parts=(('left', _mesh(a)), ('right', _mesh(b))))
@@ -261,15 +261,49 @@ def test_one_file_cast_twice_covers_two_bodies():
     assert any('CAST 2' in n and 'PART 1 OF 1' in n for n in names), names
 
 
+def _parcel(out, *names):
+    for name in names:
+        (Path(out) / name).write_bytes(b'')
+    return Path(out)
+
+
+PARTS = ('x PART 1 OF 2 a_mm.stl', 'x PART 2 OF 2 b_mm.stl', 'x JOINED - NOT FOR CASTING.stl', 'x JOINED - NOT FOR CASTING.3dm')
+RING = checklist.Order('ring', inner_diameter_mm=17.3)
+
+
 def test_a_delivery_of_parts_with_a_castable_looking_joined_file_is_refused():
-    with tempfile.TemporaryDirectory() as out:
-        out = Path(out)
-        for name in ('x PART 1 OF 2 a_mm.stl', 'x PART 2 OF 2 b_mm.stl', 'x JOINED - NOT FOR CASTING.stl'):
-            (out / name).write_bytes(b'')
-        assert not split.delivery_problems(out)
-        (out / 'x_ring_US7_18R_v1_mm.stl').write_bytes(b'')
-        said = split.delivery_problems(out)
-        assert said and 'x_ring_US7_18R_v1_mm.stl' in said[0], said
+    with tempfile.TemporaryDirectory() as d:
+        out = _parcel(d, *PARTS)
+        assert not split.parcel_problems(out, (), RING, True)
+        for stray in ('x_ring_US7_18R_v1_mm.stl', 'x_ring_US7_18R_v1_mm.3dm'):      # whoever wrote it
+            (out / stray).write_bytes(b'')
+            said = split.parcel_problems(out, (), RING, True)
+            assert said and stray in said[0], said
+            (out / stray).unlink()
+
+
+def test_a_remark_may_only_name_files_that_are_in_the_parcel():
+    with tempfile.TemporaryDirectory() as d:
+        out = _parcel(d, *PARTS)
+        ok = ('Cast x PART 1 OF 2 a_mm.stl first.', 'x JOINED - NOT FOR CASTING.stl shows them joined.')
+        assert not split.parcel_problems(out, ok, RING, True)
+        said = split.parcel_problems(out, ('Cast it in TWO parts, rg154_ring.stl and rg154_flower.stl, then join them.',
+                                           'The signed file (rg154.stl) shows them joined.'), RING, True)
+        assert [n for n in ('rg154_ring.stl', 'rg154_flower.stl', 'rg154.stl') if any(f' {n}' in s for s in said)] == [
+            'rg154_ring.stl', 'rg154_flower.stl', 'rg154.stl'], said
+
+
+def test_what_speaks_of_parts_or_joining_or_ships_two_files_must_declare_castings():
+    with tempfile.TemporaryDirectory() as d:
+        out = _parcel(d, 'x_ring_mm.stl')
+        assert not split.parcel_problems(out, ('Set the stones after casting; the wire is a bought part.',), RING, False)
+        for remark in ('Cast it in two parts.', 'Join the flower, straight down.', 'Laser welded at three faces.',
+                       'Two castings: shank and bezel.'):
+            assert split.parcel_problems(out, (remark,), RING, False), remark
+        assert split.parcel_problems(out, (), checklist.Order('ring', inner_diameter_mm=17.3, joint='soldered'), False)
+        _parcel(d, 'x_flower.stl')
+        said = split.parcel_problems(out, (), RING, False)
+        assert said and '2 STL' in said[0], said
 
 
 def test_the_sign_off_of_declared_castings_delivers_only_parts_and_a_named_joined_file():
@@ -323,7 +357,7 @@ def test_links_threaded_too_close_get_a_plan_that_can_be_put_together():
 
 
 def test_a_run_of_links_that_keeps_the_floor_stays_one_casting():
-    piece = _piece(_links(0.35))
+    piece = _piece(_links(0.35), castings=(('run', _mesh(_links(0.35))),))
     reasons = split.needed(piece)
     assert not _kinds(reasons), reasons
     plan = split.propose(piece, reasons)
@@ -366,6 +400,61 @@ def test_a_file_that_lays_the_parts_apart_is_judged_as_it_is_cast():
     assert 'moves' in _kinds(split.needed(file((0, 0, 1.6)))), 'the file as worn'
     assert 'moves' in _kinds(split.needed(file((3.1, 0, 0)))), 'laid apart, but 0.1 mm'
     assert 'moves' in _kinds(split.needed(_piece(_box(3, 3, 3), assembly=worn))), 'one lump for two parts'
+
+
+def test_the_sign_off_refuses_rg154s_parcel_as_it_was_written():
+    """The builder's remarks named its own part files; the sign-off writes others (judge-2)."""
+    hole = m3d.Manifold.cylinder(6, 8.65, 8.65, 256, True).rotate((90, 0, 0))
+    band = m3d.Manifold.cylinder(3.0, 10.15, 10.15, 256, True).rotate((90, 0, 0)) - hole
+    flower = _box(3, 3, 1.5, (0, 0, 10.9))
+    band -= flower
+    order = checklist.Order('ring', inner_diameter_mm=17.3, design='rg154', joint='laser welded')
+    remark = ('Cast it in TWO parts, rg154_ring.stl and rg154_flower.stl, set the row, then join them. The signed file '
+              'rg154.stl shows them joined: it is not for casting.')
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(_mesh(band + flower), [], order, out, photo_stones=[], remarks=(remark,),
+                                 parts=(('ring', _mesh(band)), ('flower', _mesh(flower))))
+        stls = sorted(p.name for p in Path(out).rglob('*.stl'))
+    said = [f for f in rep['failing'] if f.startswith('delivery: ')]
+    assert len(said) == 3 and all(any(n in f for f in said) for n in ('rg154_ring.stl', 'rg154_flower.stl', ' rg154.stl')), said
+    assert len(stls) == 3 and all(' PART ' in n or 'JOINED - NOT FOR CASTING' in n for n in stls), stls
+
+
+def test_one_word_declares_the_bodies_in_place_as_the_castings():
+    piece = _piece(_two(0.15), castings='as built')
+    reasons = split.needed(piece)
+    assert not _kinds(reasons), reasons
+    assert split.verdict(piece, reasons) == 'already in parts'
+    assert [n for n, _ in split.propose(piece, reasons).parts] == ['casting_01', 'casting_02']
+    linked = _piece(_links(0.35, count=2), castings='as built')      # through one another: they never came apart
+    assert 'moves' in _kinds(split.needed(linked)), split.needed(linked)
+
+
+def test_the_links_question_says_what_to_give():
+    said = checklist.assembly_failures(checklist.Order('earrings', bodies=4, length_mm=20.0), None)
+    assert said and '4 castings' in said[0] and 'Piece.assembly' in said[0] and 'links=' in said[0], said
+
+
+def test_the_joining_plan_never_both_forbids_and_asks_for_solder_at_one_joint():
+    step = next(s for s in split._steps('assembled') if s.startswith('join: '))
+    assert 'moving joint is never soldered' in step and 'jump ring' in step and 'own opening' in step, step
+
+
+def test_a_lever_back_a_snap_or_close_bodies_without_castings_or_style_are_refused():
+    solid = _box(4, 4, 2)
+    ear = checklist.Order('earrings', length_mm=20.0)
+    pin = (('hinge pin', _mesh(_box(1, 1, 1, (0, 0, 5)))),)
+    snap = (('snap', _mesh(_box(1, 1, 1, (0, 0, 5)))),)
+    for piece in (_piece(solid, ear, findings=pin), _piece(solid, ear, findings=snap),
+                  _piece(_two(0.35), checklist.Order('pendant', length_mm=10.0))):
+        reasons = split.needed(piece)
+        assert 'undeclared' in _kinds(reasons), (piece.order, reasons)
+    for piece in (_piece(solid, replace(ear, style='lever back'), findings=pin),
+                  _piece(solid, ear, findings=pin, castings=(('ear', _mesh(solid)),)),
+                  _piece(_two(0.45), checklist.Order('pendant', length_mm=10.0)),
+                  _piece(_two(0.35), checklist.Order('pendant', length_mm=10.0, joint='soldered')),
+                  _piece(solid, ear, findings=(('pin stem and rivet', _mesh(_box(1, 1, 1, (0, 0, 5)))),))):
+        assert 'undeclared' not in _kinds(split.needed(piece)), (piece.order, piece.findings)
 
 
 if __name__ == '__main__':

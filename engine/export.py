@@ -1019,7 +1019,7 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None,
              Paragraph('<b>Estimated metal weight per karat</b> (ordered metal in bold, g to 0.01)', st['Normal']),
              Spacer(1, 1.5 * MM), table(weights, [24] + [26] * len(ws)),
              Spacer(1, 4 * MM), Paragraph('<b>Stones to buy and set</b>', st['Normal']), Spacer(1, 1.5 * MM),
-             table(stones_t, [20, 18, 14, 36, 20, 18, 27, 27]), Spacer(1, 4 * MM),
+             table(stones_t, [20, 22, 13, 25, 40, 16, 22, 22]), Spacer(1, 4 * MM),
              Table([imgs, caps], colWidths=[(w_img + 2) * MM] * len(imgs), hAlign='LEFT') if imgs else Spacer(1, 1)]
     if crops:
         w_crop = 57

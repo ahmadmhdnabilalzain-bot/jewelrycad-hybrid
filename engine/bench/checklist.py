@@ -149,7 +149,9 @@ def assembly_failures(order: Order, assembly, said: list | None = None) -> list[
     things = order.bodies if order.swivel else 2 if pair else 1
     if assembly is None:
         needed = order.bodies > things or (order.kind == 'bracelet' and not order.bangle)
-        return ['links: not measured (give sign_off the assembly: parts, hardware, links)'] if needed else []
+        return [f'links: not measured: {order.bodies} castings and nothing says how they hang. Give Piece.assembly, a '
+                'cad.bracelets.model.Piece(kind, parts, size_mm, target_mm, hardware=[bought pins and rings], '
+                'links=[(a, b), ..])'] if needed else []
     if pair:    # the two of the pair hang on nothing but their own ear
         failures = bracelet_check.body_failures(assembly) or (
             bracelet_check.clearance_failures(assembly) + bracelet_check.link_failures(assembly))
@@ -416,10 +418,11 @@ def sheet_problems(pdf, sent: trimesh.Trimesh, stones, order: Order) -> list[str
         if not said or abs(said[0] - order.inner_diameter_mm) > .006:
             out.append(f'sheet: ring size says inner diameter {said} mm, the order {order.inner_diameter_mm:g} mm')
     rows = export.stone_table(stones)
+    solid = ''.join(text.split())      # a long word wraps inside its cell: the row's words are compared with no spaces
     for r in rows:
         want = (f"{r['shape']} {r['size_mm']} {r['count']} {r['setting']} {r['material']} {r['set_in_wax']} "
                 f"{r['ct_each']:.3f} {r['ct_total']:.3f}")
-        if want not in text:
+        if ''.join(want.split()) not in solid:
             out.append(f'sheet: stone row "{want}" (shape, size, count, setting, material, carats) is not on the sheet')
     want = f"Total {sum(r['count'] for r in rows)} {sum(r['ct_total'] for r in rows):.3f}" if rows else '(no stones)'
     if want not in text:
@@ -538,6 +541,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     elements: the reading's; with them bench.standard's notes are added (never a failure)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    builders = tuple(remarks)      # as given: the sign-off adds its own below
     karat = int(order.karat.rstrip('k'))
     try:                            # first: a surface that is no solid stops the fit and the gate, by no named line
         seats.trimesh_to_manifold(metal)
@@ -573,7 +577,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     cast_as = None
     if castings:
         cast_as = split.propose(SimpleNamespace(metal=metal, order=order, castings=castings), reasons=[])
-        remarks = (*remarks, f'cast as {len(castings)} files ({", ".join(c[0] for c in castings)}), not as the piece lies',
+        remarks = (*remarks, f'cast as {len(cast_as.parts)} files ({", ".join(n for n, _ in cast_as.parts)})',
                    *split.sheet(order, cast_as))
     analyse = functools.partial(castability.analyse, metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
     kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
@@ -688,7 +692,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
             Path(files[kind]).replace(to)
             files = {**files, kind: to}
         files = {**files, **{f'stl_{name}': path for name, path in plain.items()}}
-        failing += [f'delivery: {line}' for line in split.delivery_problems(out_dir)]
+    failing += [f'delivery: {line}' for line in split.parcel_problems(out_dir, remarks, order, cut, builders)]
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
            'findings': [name for name, _ in findings], 'remarks': list(remarks),
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),
