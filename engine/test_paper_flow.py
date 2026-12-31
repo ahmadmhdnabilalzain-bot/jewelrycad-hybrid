@@ -23,7 +23,7 @@ def test_a_film_across_a_hollow_is_no_mass_and_no_step():
     was, is_ = plain['checks']['flow'], filmed['checks']['flow']
     assert is_['reasons'] == was['reasons'], (was['reasons'], is_['reasons'])
     assert max(m['mass_thickness_mm'] for m in is_['isolated_masses']) < 1.5, is_['isolated_masses']
-    assert any('paper-thin' in line for line in filmed['risky']), filmed['risky']
+    assert any('film or flap' in line for line in filmed['risky']), filmed['risky']
 
 
 if __name__ == '__main__':

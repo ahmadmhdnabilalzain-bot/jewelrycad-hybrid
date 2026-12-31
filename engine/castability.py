@@ -2312,9 +2312,10 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     if walled and walled['refused'] and not designer_file:      # a designer file's own are proven in a factory's hands
         thick['verdict'] = 'fail'
         thick['reasons'].insert(0, walled['line'] + ': it will not cast; thicken each to its limit or more')
-        thick['locations'] = [_loc(F, sel, {'level': 'fail', 'class': CLASS_NAMES[np.bincount(cls[sel], minlength=5).argmax()],
-                                            'kind': 'wall', 'thickness_mm': round(mm, 3), 'floor_mm': floor,
-                                            'below': 'wall floor'}) for sel, mm, floor in walled['places']] + thick['locations']
+        found = [_loc(F, sel, {'level': 'fail', 'class': CLASS_NAMES[np.bincount(cls[sel], minlength=5).argmax()],
+                               'kind': 'wall', 'thickness_mm': round(mm, 3), 'floor_mm': floor, 'below': 'wall floor'})
+                 for sel, mm, floor in walled['places']]
+        thick['locations'] = sorted(thick['locations'] + found, key=lambda d: d['level'] != 'fail')     # stable
         walled = None
     if kind == 'ring' and ring is None:
         thick['verdict'] = _verdict(thick['verdict'], 'warn')
