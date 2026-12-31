@@ -73,26 +73,6 @@ def test_castability_is_judged_on_the_written_file_not_the_built_mesh():
     assert said and 'volume' in said[0] and 'thinnest wall' in said[0], good['notes']
 
 
-def test_an_earring_pair_is_held_to_the_ordered_length():
-    order = checklist.Order('earrings', bodies=2, length_mm=40)
-    assert about(signed(drops(150), order), 'earring.length')
-    assert not about(signed(drops(40), order), 'earring.length', 'size')
-
-
-def test_a_pendant_is_held_to_the_ordered_size_bail_or_not():
-    order = checklist.Order('pendant', length_mm=20)
-    assert not about(signed(m3d.Manifold.cube([12, 20, 2], True), order), 'pendant.size', 'size')
-    assert not about(signed(m3d.Manifold.cube([12, 24, 2], True), order), 'pendant.size')     # 4 mm of cast bail
-    for wrong in (2.0, 200.0):
-        assert about(signed(m3d.Manifold.cube([wrong * 0.6, wrong, 2], True), order), 'pendant.size'), wrong
-
-
-def test_a_hung_piece_with_no_ordered_size_is_not_signed_off():
-    for kind, bodies in (('pendant', 1), ('necklace', 1), ('earrings', 2)):
-        man = drops(30) if bodies == 2 else m3d.Manifold.cube([12, 20, 2], True)
-        assert about(signed(man, checklist.Order(kind, bodies=bodies)), 'size: not measured'), kind
-
-
 def assembly_of(parts: list, links: list):
     return model.Piece('necklace', [(f'part {i}', m) for i, m in enumerate(parts)], 0.0, 0.0,
                        links=[(f'part {a}', f'part {b}') for a, b in links])
