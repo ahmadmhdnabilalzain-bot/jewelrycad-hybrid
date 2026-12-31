@@ -183,6 +183,14 @@ def test_a_claws_foot_in_the_seat_is_the_setters_to_cut():
         assert abs(r['left_at']) < 0.12 and 0.4 < r['share'] < 0.6 and r['cut_mm3'] > 0.1, r
 
 
+def test_a_rounded_tip_is_not_told_as_cut_away():
+    done, cast = foot_head()
+    tips = [box((2.0, 3.3), (-1, 1), (1.0, 1.2)).rotate([0, 0, turn]) for turn in (0, 90, 180, 270)]      # 0.15 left on top
+    rows = claws.bearings(seats.manifold_to_trimesh(done - m3d.Manifold.batch_boolean(tips, m3d.OpType.Add)),
+                          seats.manifold_to_trimesh(cast), [STONE])
+    assert len(rows) == 4 and all(0.4 < r['share'] < 0.6 for r in rows), rows
+
+
 def test_the_setter_reads_which_how_deep_which_bur_and_what_is_left():
     done, cast = foot_head()
     line, = claws.bearing_remark(seats.manifold_to_trimesh(done), seats.manifold_to_trimesh(cast), [STONE], 15.0)
