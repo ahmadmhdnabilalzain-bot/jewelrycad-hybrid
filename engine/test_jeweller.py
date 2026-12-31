@@ -11,6 +11,7 @@ import sys
 import tempfile
 import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -349,8 +350,9 @@ def test_broken_and_cut_tool_calls_never_run():
         assert 'refusal' in j.run()['why']
 
 
-def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
-    """AG-14: the coarse reader and the judge, each stop reason."""
+@contextmanager
+def stubbed_readers():
+    """The readers' pictures stubbed out → (the unusable answers by name, a SAME answer, a second reader's)."""
     from bench import look
     real, matt = look.beside_photo, look.matt
     look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
@@ -362,6 +364,14 @@ def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
     bad = {'max_tokens': thought, 'cut json': text('{"worst":', 'max_tokens'),
            'schema': text('x', 'schema_enforcement_failed'), 'refusal': text('', 'refusal')}
     try:
+        yield bad, same, same2
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
+def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
+    """AG-14: the coarse reader and the judge, each stop reason."""
+    with stubbed_readers() as (bad, same, same2):
         for name, answer in bad.items():
             tries = 1 if name == 'refusal' else 2
             with tempfile.TemporaryDirectory() as d:
@@ -380,6 +390,11 @@ def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
                 assert out['status'] == 'cannot_be_made', (name, out)
                 told = client.requests[-1]['messages'][-1]['content'][0]
                 assert told['is_error'] and 'judge' in told['content'][0]['text'], (name, told)
+
+
+def test_a_reader_asked_again_is_counted_when_its_second_answer_is_good():
+    """AG-14, the other half: a file of its own keeps each half within a CI shard."""
+    with stubbed_readers() as (bad, same, same2):
         for name in ('max_tokens', 'cut json', 'schema'):                 # asked again, the answer counts
             with tempfile.TemporaryDirectory() as d:
                 j, client = job(d, [call('hand_over', notes='x'), bad[name], same, same2])
@@ -389,9 +404,6 @@ def test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job():
                 assert j.run()['status'] == 'delivered', (name, j.run())
                 asked = sorted(r['max_tokens'] for r in client.requests[1:4])         # two readers, one asked again
                 assert asked == [32_000, 32_000, 32_000 if name == 'schema' else 64_000], (name, asked)
-    finally:
-        look.beside_photo, look.matt = real, matt
-
 
 def test_the_records_name_the_models_that_answered_not_the_one_asked():
     """AG-13: the server may hand a refused request to a fallback model."""
@@ -1719,6 +1731,9 @@ def test_the_designer_is_the_founders_choice_of_model():
 PARTS = {
     'b': (
         'test_an_unusable_answer_of_a_reader_is_asked_again_and_never_ends_the_job',
+    ),
+    'e': (
+        'test_a_reader_asked_again_is_counted_when_its_second_answer_is_good',
     ),
     'c': (
         'test_a_hand_over_owes_both_weights_and_signs_for_every_file',
