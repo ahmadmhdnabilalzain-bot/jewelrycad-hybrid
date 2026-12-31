@@ -26,6 +26,9 @@ FIT = 0.02  # seat fit on the stone (per side)
 CLAW_BITE = 0.12  # a claw overlaps the girdle outline by this much
 CORNER_BITE = 0.25  # over a sharp corner the same reach covers less of the stone, so the claw goes further in
 CLAW_OVER = 0.45  # claw tip over the girdle plane
+# of each claw this much stands outside the girdle: what bench.claws needs to stand it up again for a setter
+CLAW_BESIDE = 0.57
+HEART_BESIDE = 0.69  # its claws sit where the outline falls away, so they need more
 # facets round a claw: the CAD standard's full angle even on a thin one. Relaxed to 0.05 mm facets (DM.segments) a
 # thin claw turns over 8 deg a facet, which detail_metrics reads as rows of designed edges
 CLAW_N = 4 * math.ceil(360 / DM.CAD_ANG_DEG / 4)
@@ -136,7 +139,9 @@ def basket(shape: str, L: float, W: float, karat: int = 18, material: str = "dia
     low = _ring(shape, low_l, low_w, min(wall, 0.3 * low_w), z_low - FRAME_T, z_low)
     parts = [frame, low]
     outline = _outline(shape, L, W, 360)
-    bite = CORNER_BITE if shape in CORNERED else CLAW_BITE
+    beside = HEART_BESIDE if shape == "heart" else CLAW_BESIDE
+    claw = max(claw, beside + CLAW_BITE)
+    bite = min(CORNER_BITE if shape in CORNERED else CLAW_BITE, claw - beside)
     # angles of the unit square the girdle fills, so 45 deg is a princess's corner as well as a round's diagonal
     # (the outline's point index is not its angle on straight-sided cuts)
     polar = np.degrees(np.arctan2(outline[:, 1] / (W / 2), outline[:, 0] / (L / 2)))
