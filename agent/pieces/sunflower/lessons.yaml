@@ -1,0 +1,28 @@
+- what: a grain-covered piece could not be printed, one crevice of 0.02 to 0.03 mm after the other
+  seen: the sign-off names only the narrowest; machines.too_fine named about 220 under 0.054 mm
+  cause: grains that only just touch each other or their plate leave a wedge narrower than 60 degrees
+  cure: raise the metal between the grains so that they sink in by a quarter of their size, their tops where they were; measured one family at a time, in 2 s each
+  proof: 220 places under 0.054 mm became 36, the narrowest 0.021 became 0.031 (finest printer 0.04 less 0.01 tolerance); the grains still read as separate balls
+  element: granulation
+  piece: sunflower
+- what: a shank of wires outside and a lattice inside was refused as 0.28 mm thin
+  seen: castability called it a solid shank, though the light shines through its sides
+  cause: the lattice covers more than 0.7 of the finger's side in the bottom 60 degrees, and there every line of it is measured alone
+  cure: at the bottom the lattice lies 0.42 mm back behind the two rims, as in the photo; a wall behind each rim carries the 1.0 mm
+  proof: castability and final_check both pass
+  element: shank.plain
+  piece: sunflower
+- what: the detail gate read turns of 31 degrees on wires with facets of 0.06 mm
+  seen: 18,000 pairs of facets over 5 degrees, on smooth wires
+  cause: simplify joins facets into ones the printer resolves; wires bent as polylines jump in direction; two faces that meet at under 40 degrees count as a turn, over 40 as an edge
+  cure: no simplify, points on the spline itself, and hidden faces moved so that they meet squarely or not at all
+  proof: about 220 pairs left, 95 % under 4.5 degrees (limit 5)
+  element: filigree
+  piece: sunflower
+- what: a leaf's cushion ran out to a knife edge under its rim
+  seen: edge.feather at one leaf; three mirrored twins had the same edge
+  cause: the underside was the top moved inwards along one direction, so where the side is steep nothing was left between them
+  cure: the underside is flat along both edges and hollow only in the middle
+  proof: edge.feather passes on the whole piece
+  element: motif.leaf
+  piece: sunflower
