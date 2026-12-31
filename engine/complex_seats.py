@@ -370,11 +370,12 @@ def pave_settings(mesh, det, group, stone_type, karat, skin=0.9, d=None, max_fie
             skip(fi, f"under 2 stones' area for a {d:g} mm stone")
             continue
         try:
+            seats.pave_bead(d, karat)  # 22k sets no micro pave: named as skipped, like every unbuildable field
             region = regions.get(fi, f.face_mask & ~_near_stones(mesh, keep_off), max(1.0, 1.1 * d))
         except ValueError as e:
             skip(fi, str(e))
             continue
-        st = sp.surface_pave(region, d, skin=skin, back=back, hole_ratio=kw["hole_ratio"],
+        st = sp.surface_pave(region, d, karat=karat, skin=skin, back=back, hole_ratio=kw["hole_ratio"],
                              pitch=max(kw.get("pitch") or 0, seats.pave_pitch(d)), margin=edge_margin(d, spec),
                              cone_half_angle_deg=kw["cone_half_angle_deg"], stone_type=stone_type,
                              back_exit_ok=exit_ok, closed_near=closed_near, closed_r=closed_r,
