@@ -629,6 +629,15 @@ def test_a_removed_pin_with_a_ball_each_end_cannot_be_taken_out():
     refused(hinged(knuckles(), [('clasp pin', headed_pin(BALL))], ('clasp pin',)), 'clasp pin', 'cannot be taken out')
 
 
+def test_what_comes_out_after_another_has_left_is_not_stuck():
+    """A wedge in front of the pin: taken out first, the pin then draws out."""
+    cup = box((-2, 8), (-2, 2), (-2, 2)) - box((0, 9), (-.5, .5), (-.5, .5)) - box((5, 6), (-.5, .5), (0, 3))
+    pin, wedge = box((.1, 4.9), (-.45, .45), (-.45, .45)), box((5.05, 5.95), (-.45, .45), (-.45, 1.9))
+    hinge = model.Hinge(Motion('rotate', (0, 0, 1), 0, 30.0), ('cup',), removed=('a pin', 'wedge'))
+    bad = both([('cup', cup)], [('a pin', pin), ('wedge', wedge)], hinges=[hinge])[0]
+    assert not [line for line in bad if 'taken out' in line], bad
+
+
 def test_a_removed_pin_that_comes_out_passes():
     bad = hinged(knuckles(), [('clasp pin', rod_x(-3.05, 3.05, .54) + rod_x(3.05, 3.5, .9))], ('clasp pin',))
     assert not bad, bad

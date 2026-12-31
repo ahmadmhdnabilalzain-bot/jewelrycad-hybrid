@@ -701,22 +701,29 @@ def _snap(c: Closure, bodies: dict, cast: dict, karat: int, colour: str):
 
 
 def _removed_failures(assembly, bodies: dict, excused: set) -> list[str]:
-    """Every name a hinge says is taken out to open is a body of its own that does come out."""
-    out = []
-    for name in sorted({n for h in getattr(assembly, 'hinges', ()) for n in h.removed}):
-        if name not in bodies:
-            out.append(f'{name}: the hinge says it is taken out and it is not a body of its own, it is one solid with '
-                       'the piece')
-        elif name not in excused:
-            rest = _sum(v for k, v in bodies.items() if k != name)
-            u = _axis(bodies[name])
-            if all(_slides_out(bodies[name], way, rest) is not None for way in (u, -u)):
-                out.append(f'{name}: it cannot be taken out: the hinge says removed, and no straight way is open (a turn '
-                           'first is declared in model.Piece.closures)')
-    return out
+    """Every name a hinge says is taken out to open is a body of its own that does come out, one after another: what has
+    left no longer stands in the way of the next."""
+    names = sorted({n for h in getattr(assembly, 'hinges', ()) for n in h.removed})
+    out = [f'{n}: the hinge says it is taken out and it is not a body of its own, it is one solid with the piece'
+           for n in names if n not in bodies]
+    there = dict(bodies)
+    for n in excused:                       # these leave by their own declared way (a turn, a thread)
+        there.pop(n, None)
+    waiting = [n for n in names if n in there]
+    while waiting:
+        free = None
+        for name in waiting:
+            u, rest = _axis(there[name]), _sum(v for k, v in there.items() if k != name)
+            if any(_slides_out(there[name], way, rest) is None for way in (u, -u)):
+                free = name
+                break
+        if free is None:
+            break
+        waiting.remove(free)
+        del there[free]
+    return out + [f'{name}: it cannot be taken out: the hinge says removed, and no straight way is open (a turn first is '
+                  'declared in model.Piece.closures)' for name in waiting]
 
-
-# ------------------------------------------------------------------------------------------------- the whole piece
 
 def _post_failures(name: str, post: m3d.Manifold, metal: m3d.Manifold, rest: m3d.Manifold, threaded: bool):
     """A bought ear post: it stands in the casting and its back can be put on from the free end."""
