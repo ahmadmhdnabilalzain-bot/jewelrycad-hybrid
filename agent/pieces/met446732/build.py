@@ -528,8 +528,36 @@ def all_openings(off: dict) -> list[tuple[str, Polygon]]:
     s, end = along(HINGE_AT), hoop().x[-1]
     plain = unary_union([oval(s, .1, APART), oval(along(PLATE_AT), .1), at_split(s)])
     both = named_openings(-UNDER, s, plain, DRIFT_SHORT, off) + named_openings(s, end + UNDER, plain, DRIFT_LONG, off)
+    both = off_the_seam(both, s)
     # the collars cover the net's ends, as in the photo; a slit of an opening that would peep out beside one stays metal
     return [(n, f) for n, f in both if f.bounds[2] > PEEPS and f.bounds[0] < end - PEEPS]
+
+
+SEAM_RIM = .64                          # mm of metal between the split and an opening, on the bent tube: both edges of that rim are broken.
+                                       # RIM is drawn flat, and on the wrist's side .5 mm of the drawing is .44: a neck of .38 was left
+
+
+def off_the_seam(named: list[tuple[str, Polygon]], s: float) -> list[tuple[str, Polygon]]:
+    """The openings beside the split moved away from it, or made a little smaller, till the rim is SEAM_RIM wide on the bent tube."""
+    v = np.linspace(-np.pi, np.pi, 3000)
+    ends = {g: cKDTree(hoop_place(s + BOW * np.sin(v) ** 2 + g * SPLIT / 2, v, np.full(len(v), TUBE_R))) for g in (-1, 1)}
+
+    def rim(form, g):
+        r = np.asarray(form.exterior.segmentize(.04).coords)
+        return ends[g].query(hoop_place(r[:, 0], r[:, 1] / TUBE_R, np.full(len(r), TUBE_R)))[0].min()
+    out = dict(named)
+    for name, form in named:
+        g = 1 if form.centroid.x > s else -1
+        if abs(form.centroid.x - s) > 6 or rim(form, g) >= SEAM_RIM:
+            continue
+        others = [translate(f, 0, k * 2 * np.pi * TUBE_R) for n, f in out.items() if n != name for k in (-1, 0, 1)]
+        near = unary_union([f.buffer(BAR) for f in others if f.distance(form) < 2])
+        tries = (translate(scale(form, z, z, origin='centroid'), g * d, u) for z in (1, .95, .9, .85, .8, .75, .7, .65, .6)
+                 for d in np.arange(0, .61, .04) for u in (0, .08, -.08, .16, -.16))
+        out[name] = next((f for f in tries if not f.intersects(near) and rim(f, g) >= SEAM_RIM), None)
+        if out[name] is None:
+            raise ValueError(f'opening {name}: no room beside the split')
+    return list(out.items())
 
 
 UNDER, PEEPS = .75, .7                 # mm: how far the net runs on under the collars; how much of an opening shows beside one, at least
@@ -634,16 +662,16 @@ FLARE = .22                            # mm of the seats' edge broken at the ski
 SEAT, SEAT_WALL = .30, .65             # mm between a knuckle and the other half's seat; solid gold behind the seat
 CLASP_AT = (918 * 1.1332, 432 * 1.1332)        # the clasp's tube in view 1, px
 CLASP_R, CLASP_HALF = 1.95, 5.2       # mm, the tube's radius and half length
-CLASP_HOLE, CLASP_PIN = .68, .60       # mm, radii
-POST, PITCH_POST, THREAD = 1.0, .25, .10    # mm: M1 coarse, right-handed, and the depth of it that is drawn; .04 of play all round
-POST_LONG, SLOT = 2.05, (.2, 1.2)      # mm of thread in the ball; the saw cut in its end, sprung open, that keeps the ball from working loose
+CLASP_HOLE, CLASP_PIN = .76, .68       # mm, radii
+POST, PITCH_POST, THREAD = 1.2, .25, .10    # mm: M1.2 coarse, right-handed, and the depth of it that is drawn; .04 of play all round
+POST_LONG = 1.65                       # mm of thread in the ball, 1.4 times its width: .6 mm of gold stays whole under the drill
 CLASP_LOW = .5                         # mm the tube's middle lies off the hoop's, to view 1's side: in view 2, from the other side, its
                                        # mouth ends level with the heads at z = -4.7, and the pin's ball shows under them at 6.9
 REMARKS = ('FOR THE CUSTOMER: the heads will turn under a loose wrist; order the inside size close.',        # printed on the spec sheet
            'FOR THE CUSTOMER: to open, unscrew the ball under the clasp (right-handed), draw the pin out upwards, swing the long half away.',
            'FOR THE GOLDSMITH: cast the two halves, the clasp pin and its ball, four files. Hinge pin: 18k drawn wire, riveted at both ends, not cast.',
-           'Clasp pin: turn its end to 1.0 mm, cut M1 right-handed, 2 mm long; saw the end 0.2 mm wide, 1.2 deep, and spring it open so that the ball turns '
-           'stiffly. Ball: drill 0.75, tap M1, 2.2 deep.')
+           'Clasp pin: turn its end to 1.2 mm, 1.65 long, and cut M1.2 x 0.25 right-handed up to the shoulder; no saw cut. Ball: drill 0.95, 1.8 deep, tap M1.2.',
+           'Screw the ball up hard against the pin\'s shoulder with one drop of medium thread lock: that keeps it from working loose, and a firm turn by hand opens it.')
 RIM_FILED, RIM_UNEVEN = .13, .05        # mm taken off the outer edge of the tube's mouths, and how far their rims rise and fall
 BUTTON = (1.46, 2.5)                  # radius and depth of the recess that the pin's button lies in
 STRAP, STRAP_1 = 2.9, 1.7              # mm, how far the straps that root the knuckles reach to either side: the muzzles cover them
@@ -805,7 +833,7 @@ def mouth(side: int) -> m3d.Manifold:
     """The recess in an end of the clasp's tube. Its floor slopes down to the pin: a level one mirrors like the rim and the ring reads
     twice as thick as the photo's."""
     x, y = on_plane(CLASP_AT)
-    slope = m3d.Manifold.cylinder(.8, .92, BUTTON[0], 120) + m3d.Manifold.cylinder(9, BUTTON[0], BUTTON[0], 120).translate([0, 0, .8 - 1e-3])
+    slope = m3d.Manifold.cylinder(.8, 1.0, BUTTON[0], 120) + m3d.Manifold.cylinder(9, BUTTON[0], BUTTON[0], 120).translate([0, 0, .8 - 1e-3])
     slope = slope.translate([0, 0, CLASP_HALF - BUTTON[1]])
     return (slope if side > 0 else slope.rotate([180, 0, 0])).translate([x, y, CLASP_LOW])
 
@@ -817,9 +845,8 @@ def clasp_pin() -> m3d.Manifold:
     x, y = on_plane(CLASP_AT)
     z = CLASP_HALF - BUTTON[1]
     top = z + .05 + BUTTON[1] - .82
-    button = upright(.88, z + .05, top) + (m3d.Manifold.sphere(.88, 96).scale([1, 1, .7]).translate([x, y, top + CLASP_LOW]) ^ upright(2, top, 9))
-    slot = m3d.Manifold.cube([3, SLOT[0], 2 * SLOT[1]], True).translate([x, y, SHOULDER - POST_LONG + CLASP_LOW])
-    return upright(CLASP_PIN, SHOULDER, z + .2) + button + (post() - slot)
+    button = upright(.92, z + .05, top) + (m3d.Manifold.sphere(.92, 96).scale([1, 1, .7]).translate([x, y, top + CLASP_LOW]) ^ upright(2, top, 9))
+    return upright(CLASP_PIN, SHOULDER, z + .2) + button + post()
 
 
 SHOULDER = -CLASP_HALF - .1            # mm from the tube's middle: where the pin's shaft ends and the ball begins
