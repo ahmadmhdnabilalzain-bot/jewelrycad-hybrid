@@ -1,0 +1,29 @@
+p01 | impossible | hinge | the hinge knuckles on the left have an open, empty hole; you look down into the barrel and no pin is there | with no pin through the knuckles nothing holds the two halves together, so it cannot turn as a hinge | sure 97%
+p02 | fine | sure 85%
+p03 | impossible | stone | the stone hangs above the head; the claw tips end below it and none grips its edge, with clear air down to the seat ring | nothing holds the stone, it would fall out | sure 98%
+p04 | fine | sure 88%
+p05 | fine | sure 80%
+p06 | fine | sure 90%
+p07 | fine | sure 93%
+p08 | impossible | clasp | the large oval ring at the bottom, where the clasp should be, is closed all round: no gap, gate, lever or tongue, only a small extra ring behind it | it cannot be opened, and no other link in the closed chain opens | sure 95%
+p09 | fine | sure 95%
+p10 | fine | sure 82%
+p11 | impossible | link | on the left side three links lie in one plane and run through each other's metal: two overlap by half and fuse into a small ring between them, and the lower one also melts into the next link | links must pass through each other's openings; these are merged, so they cannot be made as links or move | sure 98%
+p12 | fine | sure 92%
+p13 | fine | sure 93%
+p14 | impossible | claw | the front right claw is missing: there are claws at the back left, back right and front left only, and bare seat ring at the fourth place | the front right half of the stone has nothing over its edge, so it can tip and slide out on that side | sure 95%
+p15 | fine | sure 88%
+p16 | impossible | ear_wire | both earrings hang from a thick closed ring seen face on, with no gap, hinge, wire or post anywhere | there is no way to put it through the ear | sure 75%
+p16 | ask | pair | The left earring has five rays and the right one three: should both have five (our proposal), or do you want them different? | sure 75%
+p17 | fine | sure 90%
+p18 | fine | sure 92%
+p19 | fine | sure 90%
+p20 | fine | sure 90%
+p21 | fine | sure 85%
+p22 | fine | sure 90%
+p23 | fine | sure 82%
+p24 | fine | sure 92%
+p25 | fine | sure 88%
+p26 | fine | sure 88%
+p27 | fine | sure 93%
+p28 | fine | sure 78%
