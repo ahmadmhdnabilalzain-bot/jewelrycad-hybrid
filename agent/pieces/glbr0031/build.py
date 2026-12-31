@@ -24,8 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
 import stone_policy
-import weight
-from bench import checklist, claws, closures, look
+from bench import checklist, closures, look
 from bench.camera import Camera
 from bench.live import Part
 from bench.piece import Piece, own_photo
@@ -958,9 +957,8 @@ def build(photo, light: bool = False) -> Piece:
                             length_mm=LENGTH, built_length_mm=made.size_mm, stone=KIND, before_casting=False)
     pins = tuple((n, seats.manifold_to_trimesh(m)) for n, m in made.hardware)
     cast, set_look = seats.manifold_to_trimesh(made.metal()), seats.manifold_to_trimesh(worn.metal())
-    told = (*remarks(), *claws.bearing_remark(set_look, cast, made.stones, weight.density(f"{KARAT}k", COLOUR)))
     return Piece(cast, made.stones, order, photo_camera(),
-                 [ReadStones('centre', 'princess', 31, STONE)], pins, made, as_set=set_look, remarks=told,
+                 [ReadStones('centre', 'princess', 31, STONE)], pins, made, as_set=set_look, remarks=remarks(),
                  castings=castings(made))
 
 
