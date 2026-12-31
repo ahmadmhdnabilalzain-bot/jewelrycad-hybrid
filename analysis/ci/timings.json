@@ -45,6 +45,7 @@
   "engine/bench/test_detail.py": 257,
   "engine/bench/test_dress_kinds.py": 196,
   "engine/bench/test_drain_as_cast.py": 152,
+  "engine/bench/test_thin_taper.py": 21,
   "engine/bench/test_edges.py": 4,
   "engine/bench/test_face.py": 2,
   "engine/bench/test_feathering.py": 50,
