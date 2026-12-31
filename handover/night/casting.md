@@ -33,10 +33,15 @@ No depth-and-area line parts the planted membranes from the designers, so only E
 - Manifold's `batch_hull` differs run to run; Qhull for posts that must come out the same (rg154).
 - `test_known_refused` rg158 and sunflower fetch photos from the training originals.
 
+## Not covered (thin walls)
+- Tapered blades 0.015 to 0.12 mm thick whose faces meet at 13 to 25 degrees and are under 1 mm long (over 1 mm
+  and under 0.1 thick, `edge.feather` catches them). Only the sampled reading sees them, and it depends on where the
+  samples fall: an ideal 14 degree wedge was found under 1 seed in 10, a 20.7 degree one under none.
+- Walls found under every seed: two faces within 13 degrees (planted 0.055 membrane and 11.8 degree blade).
+
 ## Not done
-- `thin_walls` gives two verdicts for `test_seats` centre_stones on two machines (CI on 1e98a482). NEXT.
-- `checklist.expected` takes `castings`, but nothing passes it until `Piece.castings` is in the tip. Until then
-  cast-apart halves without `swivel` (kada, armlet) still warn or fail on drain.
+- One drain rule with the checks session's cases (`claude/night-checks` `bench/test_drain_as_cast.py`). NEXT.
 - Walls at settings (lead's step): warning 0.24 to 0.5 under a seat; judge declared walls by patch, not median;
   lip floor per setting; the table over stored pieces.
 - Lead's piece-3 tool faults, items 2 to 5.
+- `test_nonring_job_earring` peaks near 6.8 GB (with or without this work): run it alone.
