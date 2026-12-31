@@ -97,6 +97,21 @@ def test_a_huggies_post_is_too_short_to_spring_and_declares_no_snap():
     assert hoop_pair(p=HUGGIE, kind="earring.huggie").assembly.closures == []
 
 
+def test_an_unsprung_posts_arm_swings_clear_of_the_band():
+    """Huggies and small hoops keep the round pocket. The post squeezes through its neck (that is the catch), so it is
+    swung as thin as the neck: what that still meets is not the catch but the band's end."""
+    for p in (HUGGIE, {**P, "inner_d": 12.0}, {**P, "inner_d": 13.5}):
+        (hoop, arm), c, _bought, _ = EH.hoop_parts("body", dict(p), 18)
+        assert not c.sprung, p
+        u = (c.catch - c.pivot) / np.linalg.norm(c.catch - c.pivot)
+        thin = EH._rod(c.root - u * 0.6, c.catch + u * 0.5, EH.WIRE_D - EH.SNAP_MM - 0.02)
+        swung = arm.solid + thin
+        for deg in range(0, 41):
+            o = c.pivot
+            turned = swung.translate((-o).tolist()).rotate([0.0, 0.0, -float(deg)]).translate(o.tolist())
+            assert (turned ^ hoop.solid).volume() < 1e-3, (p["inner_d"], deg, (turned ^ hoop.solid).volume())
+
+
 def changed(piece: Finished, name: str, change) -> Finished:
     parts = [(n, change(m) if n == name else m) for n, m in piece.assembly.parts]
     metal = trimesh.util.concatenate([seats.manifold_to_trimesh(s) for _, s in parts])
@@ -150,7 +165,8 @@ if __name__ == "__main__":
     for test in (test_a_hoop_post_that_is_long_enough_springs_past_a_nib,
                  test_the_same_hoop_with_no_nib_is_refused,
                  test_the_same_snap_on_a_post_half_as_long_is_refused_as_bent_for_good,
-                 test_a_huggies_post_is_too_short_to_spring_and_declares_no_snap):
+                 test_a_huggies_post_is_too_short_to_spring_and_declares_no_snap,
+                 test_an_unsprung_posts_arm_swings_clear_of_the_band):
         test()
         print("ok", test.__name__)
     test_a_hoop_of_the_wrong_size_or_without_its_assembly_is_not_measured_as_right()

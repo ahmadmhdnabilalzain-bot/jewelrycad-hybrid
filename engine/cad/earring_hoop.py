@@ -148,8 +148,11 @@ def _catch(at: np.ndarray, u: np.ndarray, width: float) -> tuple[m3d.Manifold, m
     inward = np.cross(side, u)  # square to u: a skewed frame narrows the neck
     neck = m3d.Manifold.cube([2 * reach, r + 0.2, WIRE_D - SNAP_MM], False).translate(
         [-reach, 0.0, -(WIRE_D - SNAP_MM) / 2])
-    neck = neck.transform(np.column_stack([u, inward, side, at]).tolist())
-    return block, pocket + neck
+    wide = WIRE_D + 0.1
+    past = m3d.Manifold.cube([2 * reach, SWEEP - r, wide], False).translate([-reach, r, -wide / 2])
+    frame = np.column_stack([u, inward, side, at]).tolist()
+    # beyond the block the post is free of the neck, and its tip would still clip the band's end: the band is opened
+    return block, pocket + neck.transform(frame) + past.transform(frame)
 
 
 def _notch(at: np.ndarray, u: np.ndarray, width: float) -> tuple[m3d.Manifold, m3d.Manifold]:
