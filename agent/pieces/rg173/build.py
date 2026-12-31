@@ -55,28 +55,29 @@ WAIST = 0.46                                    # the roll is widest at this par
 # The cup: a straight wall, a wider rim that slopes up to its inside edge, the stones on a scalloped seat above it.
 CUP_Y = 3.57                                    # outline solution
 WALL_R = 2.14                                   # outline solution
-# The rim and the dish behind it. Five edges of the photo were traced and each fitted as a level circle, which gives its
-# middle, radius and height: the lip (2.314 at 10.56 from its far side, 2.255 at 10.51 from its near one), the fine groove
-# (2.204 at 10.68), the ridge's inner edge, which hides the floor (1.982 at 11.21), and the bright line at the foot of the
-# dish's wall (1.852 at 10.74), all within 1.7 px. The profile keeps inside the near silhouette, so ridge and lip are one steep face.
+# The rim and the dish behind it. Edges of the photo were traced and each fitted as a level circle (middle, radius, height): the
+# lip (2.314 at 10.56 from its far side, 2.255 at 10.51 from its near one), the fine groove (2.204 at 10.68), the edge that hides
+# the floor on the far side (1.982 at 11.21) and the bright line at the foot of the dish's wall (1.852 at 10.74), all within 1.7 px.
+# From the groove to that edge the photo shows ONE broad soft roll without a line of its own. Two sight lines, over its far
+# side and under its near one, touch it: they set its middle for every radius (ROLL_R), and leave the more height the thinner it is.
 DISH_X = -0.045                                 # the five middles: 0.02 to 0.07 left of the wall's
 RIM = [(2.14, 10.14), (2.165, 10.20), (2.225, 10.30), (2.270, 10.39), (2.285, 10.46), (2.275, 10.51), (2.255, 10.555), (2.230, 10.60),
        (2.200, 10.635)]                         # radius, height: the lip, up to the groove
 GROOVE = (2.165, 10.655)
-RIDGE = [(2.185, 10.69), (2.180, 10.75), (2.155, 10.84), (2.120, 10.94)]     # up to its round crest: middle, half its width.
-CREST, CREST_R = (2.005, 11.03), 0.08           # The photo's sight lines leave 0.12 at most there; 0.16 is cast, 3 px more
-WALL_IN = [(1.925, 10.95), (1.914, 10.87), (1.886, 10.79), (1.850, 10.74)]   # hollow, down to the floor
-DISH_R, FLOOR = 1.85, 10.74
+ROLL_R = 0.14                                   # the roll's radius: 0.34 from the groove to the dish, as wide as the photo's
+ROLL_AT = (2.005, 11.248 - 2.72 * ROLL_R)       # its middle, from the two sight lines
+FLANK = [(2.186, 10.69), (2.170, 10.76)]        # from the groove up to it
+WALL_IN = [(1.862, 10.855), (1.856, 10.845), (1.850, 10.835)]       # and down to the floor, which meets it in a hollow
+DISH_R, FLOOR = 1.85, 10.835
 HOLLOW_R, HOLLOW_TOP = 1.50, 10.0               # hidden: light and polish reach the stones' backs from the finger. It stands under
-HOLLOW_LIGHT = (1.70, 10.25)                    # the flower's middle, so that no light hole nicks its wall; 0.5 of wall is left
+HOLLOW_LIGHT = (1.55, 10.25)                    # the flower's middle, so that no light hole nicks its wall; 0.47 of wall is left
 
 CENTRE_PX = (1092.5, 1118.5)                    # photo px: the middle stone's centre,
 PETAL_PX = [(1062.5, 995), (1189, 1029), (1221.5, 1145), (1127.5, 1232.5), (1001, 1197.5), (968.5, 1080)]   # and the six
-SLOPE = 0.24                                    # the bed round the stones falls to the floor over this width
-WEB, WEB_DOWN = 0.17, 0.07                      # a raised web runs from each outer bead out to the wall: half its width, and
-                                                # how far its back lies under the bed
-FOOT = 0.09                                     # hollow round between floor and wall
-NOOK, NARROW = 0.20, (0.13, 0.18)                # where the bed comes this near to the wall (all, none) a ball of NOOK's radius fills
+SLOPE = 0.30                                    # the bed round the stones falls to the floor over this width
+FOOT = 0.10                                     # hollow round between floor and wall
+SOFT = 0.05                                     # the whole surface is smoothed over this much: no fold or pit behind the beads
+NOOK, NARROW = 0.40, (0.24, 0.40)                # where the bed comes this near to the wall (all, none) a ball of NOOK's radius fills
                                                 # the gap: no printer draws a V so fine, and no brush polishes it
 GRID = 0.02                                     # mm between the points of the dish's surface
 STONE = 1.15                                    # 121.5 px across at 107 px/mm = 1.13: the trade's 1.15
@@ -87,7 +88,7 @@ BED = 0.0                                       # the bed comes up to the girdle
 BED_FIT = 0.02                                  # and stands this far off them (on the diameter)
 SEAT_CONE_DEG = 47.0                            # seats' low angle: 50 matches the pavilion and leaves a metal sliver
 INNER_BEAD, INNER_R = 0.40, 0.70                # beads round the middle stone: 0.37 on the photo, 0.40 the least in 18k
-OUTER_BEAD, OUTER_R = 0.50, 1.46                # beads in the notches: 0.42 at 1.53 on the photo, where they do not hold: a stone may be
+OUTER_BEAD, OUTER_R = 0.50, 1.45                # beads in the notches: 0.42 at 1.53 on the photo, where they do not hold: a stone may be
                                                 # bare of metal over its girdle on 150 degrees at most (cad.quality.STONE). Here 149; 0.46 at 1.48: 166
 BEAD_H = 0.42                                   # over the seat: low and tight on the stones; 0.55 stood 7 px too low on the photo's
                                                 # chart, which is too tall
@@ -97,15 +98,20 @@ BEAD_FINE = 0.08                                # radians a facet: coarser domes
 TUBE_X, TUBE_Y = -0.204, -0.237                 # outline solution
 TUBE_R, TUBE_TOP = 0.985, 10.63                 # 211 px across its rim; outline solution 10.51, and 0.12 for the rounded lip
 TUBE_STONE = 1.3                                # 139 px across inside the lip at 107 px/mm
-LIP_OUT, LIP_IN = (0.10, 0.17), (0.06, 0.06)    # the lip rounds over: (across, down) outside, px 1178 to 1188, and inside
+LIP_OUT, LIP_IN = (0.17, 0.17), (0.09, 0.09)    # the lip rounds over: (across, down) outside, px 1178 to 1188, and inside
 LIP_STEP = (0.07, 0.13)                         # the bevel inside it, down to the stone: (across, down); a stepped one leaves a nook
 ROLL_FOOT, ROLL_HOLLOW = 0.12, 0.08             # the heads' lower edges at the finger are rolled: outside, and round the hollow
+JOIN_FADE = 0.35                                 # the rolling dies out over this way before an arm or the bridge
+CUP_JOINS = ((-32.8, 0.62), (-95.0, 0.68))        # where the right arm and the bridge run into the cup, and into the tube
+TUBE_JOINS = ((180.0, 0.50), (90.0, 0.90))
 LINK_SQUARE = 0.45                              # its section between a round (1) and a square (0): broad and nearly flat on top
-LINK_W, LINK_H, LINK_Z = 1.25, 0.84, 9.15       # the saddle between the heads: px x 1030 to 1145, its upper edge at y 1322
+LINK_W, LINK_UP, LINK_Z = 1.22, 0.42, 9.15       # the bridge between the heads: 380 of 900 px in a crop of 300, and its height over
+                                                # LINK_Z. The round shoulders beside it are the bezel's own foot, not the bridge
+LINK_DOWN = 0.62                                 # it runs down into the finger hole, which cuts it flush with both heads: no slit
 
 FLARE = 0.22                                    # the right arm swells into the cup;
 LEFT_FLARE = 0.05                               # the left one meets the tube crisply, px (985, 1343) to (985, 1437);
-LINK_FLARE = 0.33                               # the saddle is all swelling, from head to head
+LINK_FLARE = 0.30                               # the bridge meets both heads in a small hollow
 FACETS = 360
 
 
@@ -119,7 +125,7 @@ def make_camera() -> camera.Camera:
 
 def flare(gap, size: float = FLARE) -> np.ndarray:
     """How much a part swells `gap` mm before the head it runs into: a quarter round, tangent to the part."""
-    u = np.clip(1 - np.asarray(gap, float) / size, 0, 1)
+    u = np.clip(1 - (np.asarray(gap, float) + 0.03) / size, 0, 1)        # it meets the wall at a small angle: a clean line
     return size * (1 - np.sqrt(1 - u ** 2))
 
 
@@ -165,7 +171,7 @@ def band(light: bool = False) -> m3d.Manifold:
     """The wire in one sweep, from inside the tube round the back into the cup. Each head's own wall is exact."""
     back_w, back_t = (BACK_W_LIGHT, BACK_T_LIGHT) if light else (BACK_W, BACK_T)
     left, right = (PchipInterpolator(np.radians(list(run)), list(run.values())) for run in (LEFT_ARM, RIGHT_ARM))
-    ends = np.concatenate([np.linspace(0, np.radians(30), 260)[:-1], np.linspace(np.radians(30), np.pi, 260)])
+    ends = np.concatenate([np.linspace(0, np.radians(30), 520)[:-1], np.linspace(np.radians(30), np.pi, 260)])
     turns = np.concatenate([-ends[1:-1], ends[:0:-1]])
     rings = []
     for q in turns:
@@ -205,7 +211,7 @@ def link() -> m3d.Manifold:
         x = TUBE_X + (LINK_W / 2 + k) * np.sign(np.cos(q)) * np.abs(np.cos(q)) ** LINK_SQUARE
         a = TUBE_Y + np.sqrt(TUBE_R ** 2 - (x - TUBE_X) ** 2)
         b = CUP_Y - np.sqrt(WALL_R ** 2 - x ** 2)
-        rings.append(np.stack([x, a + (b - a) * u / length, LINK_Z + (LINK_H / 2 + k) * np.sign(np.sin(q)) * np.abs(np.sin(q)) ** LINK_SQUARE], 1))
+        rings.append(np.stack([x, a + (b - a) * u / length, LINK_Z + np.where(np.sin(q) > 0, LINK_UP + k, LINK_DOWN) * np.sign(np.sin(q)) * np.abs(np.sin(q)) ** LINK_SQUARE], 1))
     return coil.loft(rings)
 
 
@@ -224,11 +230,11 @@ def soft_line(points, step: float = 0.012) -> np.ndarray:
 
 
 def cup_wall() -> m3d.Manifold:
-    """Solid body and rim: a lip steps out over the wall, a fine groove runs over it, and a ridge rises out of the groove.
-    Behind the ridge the cup is hollowed as a dish."""
-    q = np.radians(np.linspace(15, 180, 9))
-    crest = np.array(CREST) + CREST_R * np.stack([np.cos(q), np.sin(q)], 1)
-    lip, ridge = soft_line(RIM), soft_line([*RIDGE, *crest, *WALL_IN])
+    """Solid body and rim: a lip steps out over the wall, a fine groove runs over it, and a broad roll rises out of the groove.
+    Behind the roll the cup is hollowed as a dish."""
+    q = np.radians(np.linspace(20, 180, 17))
+    roll = np.array(ROLL_AT) + ROLL_R * np.stack([np.cos(q), np.sin(q)], 1)
+    lip, ridge = soft_line(RIM), soft_line([*FLANK, *roll, *WALL_IN])
     rim = turned([(0, RIM[0][1]), *lip, GROOVE, *ridge, (0, FLOOR)], DISH_X, CUP_Y)
     return rim + m3d.Manifold.cylinder(RIM[0][1] + 0.05, WALL_R, WALL_R, FACETS).translate((0.0, CUP_Y, 0.0))
 
@@ -255,9 +261,9 @@ def around(radius: float, turn: float) -> np.ndarray:
     return radius * np.stack([np.cos(a), np.sin(a)], 1)
 
 
-def bed_surface(places: np.ndarray, middle: np.ndarray, webs: np.ndarray, top: float) -> m3d.Manifold:
-    """The metal in the dish as one soft surface: level with the girdles between and round the stones, falling to the floor,
-    with a raised web from each outer bead out to the wall."""
+def bed_surface(places: np.ndarray, middle: np.ndarray, top: float) -> m3d.Manifold:
+    """The metal in the dish as one soft surface: level with the girdles between and round the stones, falling softly to
+    the floor, which runs up into the wall."""
     g = np.arange(-2.0, 2.0 + GRID / 2, GRID)
     x, y = np.meshgrid(g + DISH_X, g, indexing='ij')
     out = np.hypot(x - middle[0], y - middle[1]) - np.hypot(*(places[1] - places[0]))
@@ -265,21 +271,16 @@ def bed_surface(places: np.ndarray, middle: np.ndarray, webs: np.ndarray, top: f
         out = np.minimum(out, np.hypot(x - px, y - py) - (STONE + SCALLOP) / 2)
     fall = np.clip(out / SLOPE, 0, 1)
     z = FLOOR + (top - FLOOR) * (1 - fall * fall * (3 - 2 * fall))
-    for a in webs:
-        along = (x - middle[0]) * np.cos(a) + (y - middle[1]) * np.sin(a)
-        side = np.abs((y - middle[1]) * np.cos(a) - (x - middle[0]) * np.sin(a))
-        u = np.clip(side / (2 * WEB), 0, 1)
-        z = np.maximum(z, np.where(along > 1.0, FLOOR + (top - WEB_DOWN - FLOOR) * (1 - u * u * (3 - 2 * u)), 0))
     near = np.clip(1 - (DISH_R - np.hypot(x - DISH_X, y)) / FOOT, 0, 1)
     z = np.maximum(z, FLOOR + FOOT * (1 - np.sqrt(1 - near ** 2)))
     from_middle, wall = np.hypot(x - DISH_X, y), np.array(WALL_IN)[::-1]
-    walled = np.where(from_middle < DISH_R, z, np.maximum(z, np.interp(from_middle, wall[:, 0], wall[:, 1], right=CREST[1])))
+    walled = np.where(from_middle < DISH_R, z, np.maximum(z, np.interp(from_middle, wall[:, 0], wall[:, 1], right=ROLL_AT[1])))
     ball = np.hypot(*np.meshgrid(*[np.arange(-int(NOOK / GRID), int(NOOK / GRID) + 1) * GRID] * 2))
     closed = grey_closing(walled, footprint=ball <= NOOK, structure=np.sqrt(np.maximum(NOOK ** 2 - ball ** 2, 0)))
     closed = np.minimum(np.maximum(z, closed), top + 2 * np.maximum(out + 0.02, 0))
     room = out + WALL_IN[0][0] - from_middle                  # from the bed's edge across to the wall
     tight = np.clip((NARROW[1] - room) / (NARROW[1] - NARROW[0]), 0, 1)
-    z = gaussian_filter(z + (closed - z) * tight * tight * (3 - 2 * tight), 0.035 / GRID)
+    z = gaussian_filter(z + (closed - z) * tight * tight * (3 - 2 * tight), SOFT / GRID)
     n, low = len(g), FLOOR - 0.3
     upper = np.stack([x, y + CUP_Y, z], -1).reshape(-1, 3)
     i = (np.arange(n - 1)[:, None] * n + np.arange(n - 1)).ravel()
@@ -313,7 +314,7 @@ def pave(cam, hollow_top: float) -> tuple[seats.Setting, m3d.Manifold, m3d.Manif
              .translate((float(bx), float(by + CUP_Y), FLOOR - 0.3)) for d, bx, by in spots]
     setting = seats.Setting(kind='pave', stone_d=STONE, cutters=[c for s in cuts for c in s.cutters], retainers=beads,
                             stones=[s for c in cuts for s in c.stones], meta={'seat_frames': frames, 'middle': (float(middle[0]), float(middle[1] + CUP_Y))})
-    surface = bed_surface(places, middle, between + np.arange(6) * np.pi / 3, girdle_z - BED)
+    surface = bed_surface(places, middle, girdle_z - BED)
     bed = surface.trim_by_plane((0.0, 0.0, 1.0), seat_z - 0.05)
     room = seats.stone_cutter(STONE, 0.3, seats.RULES['hole_ratio'], BED_FIT)
     for f in frames:
@@ -346,17 +347,24 @@ def lip_rounding() -> m3d.Manifold:
                       (r - 0.1, top + 0.2)], TUBE_X, TUBE_Y))
 
 
-def rolled_edge(x0: float, y0: float, radius: float, size: float, inner: bool = False) -> m3d.Manifold:
+def rolled_edge(x0: float, y0: float, radius: float, size: float, inner: bool = False, joins: tuple = ()) -> m3d.Manifold:
     """What a quarter round of `size` takes off the edge where an upright round wall meets the finger hole; `inner` for the
-    wall of a hollow, whose metal lies outside it."""
+    wall of a hollow, whose metal lies outside it. `joins`: (degrees round the wall, mm to each side) where an arm or the
+    bridge runs in; there the edge stays whole, or a slit or a small spur is left under the part."""
     side, a = (-1 if inner else 1), np.radians(np.linspace(0, 90, 13))
     deep = np.concatenate([size * (1 - np.sin(a)), [-0.05, -0.05, size]])     # into the metal from the wall,
     over = np.concatenate([size * (1 - np.cos(a)), [size, -0.1, -0.1]])       # and from the finger hole
     rings = []
     for q in np.linspace(0, 2 * np.pi, FACETS, endpoint=False):
-        r = radius - side * deep
+        whole = 1.0                                               # 0 where a part runs in: the tool shrinks away and leaves the metal
+        for at, half in joins:
+            way = radius * abs((q - np.radians(at) + np.pi) % (2 * np.pi) - np.pi) - half
+            k = float(np.clip(way / JOIN_FADE, 0, 1))
+            whole = min(whole, k * k * (3 - 2 * k))
+        less, clear = max(whole, 0.02), 0.01 * (1 - whole)
+        r = radius - side * (deep * less - clear)
         x = x0 + r * np.cos(q)
-        rings.append(np.stack([x, y0 + r * np.sin(q), np.sqrt((R_IN + over) ** 2 - x ** 2)], 1))
+        rings.append(np.stack([x, y0 + r * np.sin(q), np.sqrt((R_IN + over * less - clear) ** 2 - x ** 2)], 1))
     v = np.array(rings)
     n, m = v.shape[:2]
     i, j = (k.ravel() for k in np.meshgrid(np.arange(n), np.arange(m), indexing='ij'))
@@ -382,8 +390,9 @@ def solid(cam: camera.Camera, light: bool = False):
     hollow_r, hollow_top = HOLLOW_LIGHT if light else (HOLLOW_R, HOLLOW_TOP)
     setting, seat, bed = pave(cam, hollow_top)
     small = tube()
-    heads = cup_wall() + seat + m3d.Manifold.cylinder(TUBE_TOP - 0.5, TUBE_R, TUBE_R, FACETS).translate((TUBE_X, TUBE_Y, 0)) + link()
-    man = heads - wires.finger_hole(BORE) - rolled_edge(0.0, CUP_Y, WALL_R, ROLL_FOOT) - rolled_edge(TUBE_X, TUBE_Y, TUBE_R, ROLL_FOOT)
+    heads = cup_wall() + seat + m3d.Manifold.cylinder(TUBE_TOP - 0.5, TUBE_R, TUBE_R, FACETS).translate((TUBE_X, TUBE_Y, 0))
+    man = heads - rolled_edge(0.0, CUP_Y, WALL_R, ROLL_FOOT, joins=CUP_JOINS)
+    man = man + link() - rolled_edge(TUBE_X, TUBE_Y, TUBE_R, ROLL_FOOT, joins=TUBE_JOINS) - wires.finger_hole(BORE)
     man += band(light)
     man -= m3d.Manifold.cylinder(hollow_top, hollow_r, hollow_r, FACETS).translate((*setting.meta['middle'], 0.0))
     man -= rolled_edge(*setting.meta['middle'], hollow_r, ROLL_HOLLOW, inner=True)

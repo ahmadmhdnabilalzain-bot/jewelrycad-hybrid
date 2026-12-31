@@ -1,9 +1,9 @@
 # piece-2: rg154, then rg173 in place of rehearsal_r1
 
 ## State
-- **rg154**: judge-3's four points built (NOTES 15). Signed as two castings, 1.636 g and 1.541 g, nothing failing, printers and casters 10/10. OPEN for the lead: the petals bend at 3.8 N, light 3.4 N, not the engine's 20 N (NOTES 16).
-- **rehearsal_r1**: not touched. Its photo is on a host this environment refuses; the founder decides in the morning.
-- **rg173**: judge-1's points built: stones sunk in a dish read off the photo (NOTES 4, 5), webs, rolled lower edges. Signed in both weights, 1.239 g and 1.124 g, nothing failing, printers 9/10, casters 10/10. Outline 0.959 metal, 0.965 with stones.
+- **rg154**: judge-3's four points built (NOTES 15). Signed as two castings, 1.636 g and 1.541 g, nothing failing, printers and casters 10/10. CLOSED by the lead; the petals bend at 3.8 N, light 3.4 N (NOTES 16). Signed again on the merged tip: STLs byte for byte the same.
+- **rehearsal_r1**: not touched; another session has it.
+- **rg173**: one round from the three judges' cards built (NOTES 4, 5, 7, 10): one broad roll, smooth dish, closed bridge, round bezel lip. Signed in both weights, 1.236 g and 1.160 g, nothing failing, printers and casters 10/10. NOT judged yet. Bead tops 0.29 over the roll (0.19 before): the price of the broad roll.
 
 ## Tool, check and pool faults
 1. `thumb.wikimedia.org` refused (403) by the network policy; r1's photo is in no release and not in git. Told the lead, did not go round it.
@@ -17,7 +17,7 @@
 9. `versions` found nothing lighter for a thin ring ("open_back takes out 0.0 %"): it needs its own `light=True`.
 10. `stones_compare`: an outline drawn loosely round the row gives FAIL (11 stones, 37 % bare); drawn round the stones it passes. The tool says so in its text; its answer does not say that the outline is loose.
 11. `look.outline` counts the stones' light holes and the photo's painted triangle as missing metal (about 0.01).
-12. `engine/seat_stones.py` `detect_seats`: takes the openings of rg154's three petals for seats without a stone ("3 of 13 seats have no stone", though all 14 stones are placed), so `render_job` refuses the whole set WITH stones and says so only in `render_report.json`: it returns the metal-only pictures as if done. Gate untouched; pictures with stones made past it with `render_schedule.run_shots`, in `pictures_gate_refused/`. Same on the newest tip (0a86e62b in it) for rg154, and now for rg173: "1 of 10 seats", a place on the drum's outer wall at (-1.39, 1.15, 9.17) where no seat is cut.
+12. `engine/seat_stones.py` `detect_seats`: takes the openings of rg154's three petals for seats without a stone ("3 of 13 seats have no stone", though all 14 stones are placed), so `render_job` refuses the whole set WITH stones and says so only in `render_report.json`: it returns the metal-only pictures as if done. Gate untouched; pictures with stones made past it with `render_schedule.run_shots`, in `pictures_gate_refused/`. Same on the newest tip (0a86e62b in it) for rg154; rg173 passed the gate again after its last rebuild.
 13. `quality gate, detail`: "turn p95 5.75 over 5.0 at (4.66, -0.43, -8.39)" names a smooth place at the back of the band (3.9 there). The facets of 12 beads made it. Same fault as in a lesson of rehearsal_r1.
 14. `band.width` reads a round wire at half its depth in steps of 0.1: 0.9 for 1.02 mm. A note only.
 15. `sign_record.py sign`: a wrong word in reading.yaml ("role: detail") is told only in the notes, after four minutes. It could be read first.
@@ -56,3 +56,4 @@
 | rg173: the band as a soft roll, rule for shanks (4 builds, 3 sign-offs) | 00:37 | 00:53 |
 | rg173: the dish, webs, rolled edges (7 builds, 7 sign-offs) | 02:17 | 03:09 |
 | rg154: judge-3's points, needles, light version, bending, merge (9 builds, 7 sign-offs) | 03:09 | 04:31 |
+| rg173: the three cards: roll, dish, bridge, bezel, light wall, merge (7 builds, 4 sign-offs) | 05:11 | 06:05 |
