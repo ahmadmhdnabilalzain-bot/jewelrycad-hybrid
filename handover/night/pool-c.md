@@ -15,8 +15,8 @@ Branch `claude/night-pool-c`, lead tip ce29c2f5 merged in. No pull request.
 Where the code or a page had the figure, the row points at it. Many grade C figures are bench judgement with no source.
 
 **Missing in my own count:** hallmark before or after polishing; the size tolerance a caster holds; a child's bangle
-size; an expanding bangle; the chain for an anklet with bells; a pearl post's depth and a woman's chain length were
-missing from the pendant map until after scoring; earring question 17 (row added after scoring).
+size; an expanding bangle; the chain for an anklet with bells; a pearl post's depth (pendant; the map was given the
+earring row after scoring); earring question 17 (row added after scoring).
 Extension tail: the row existed, the bracelet map had not named it.
 
 **Changed outside knowledge:** `engine/bench/brief.py`, `LATER` now also holds `earring, pendant, casting, bracelet`, so
