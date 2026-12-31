@@ -25,10 +25,10 @@ Outline miss, mm (both ways); the column "metal" is the 18k casting with all han
 
 | view | median | 95 % | worst | metal, 95 % (worst) | judged state (`ae8d3e5`), 95 % | older clay (`eba9245`), 95 % |
 |---|---|---|---|---|---|---|
-| front | .09 | .25 | .36 (under the lower lip, picture left) | .25 (.35) | .24 | .18 |
-| right | .07 | .21 | .46 | .25 (.73) | .21 | .23 |
-| left | .07 | .29 | 1.14 (far end of the gap between the lips) | .31 (1.00) | .29 | .27 |
-| back | .17 | .50 | .73 (chin) | .48 (.72) | .46 | .43 |
+| front | .09 | .25 | .36 (under the lower lip, picture left) | .24 (.37) | .24 | .18 |
+| right | .07 | .21 | .46 | .24 (.51) | .21 | .23 |
+| left | .07 | .29 | 1.14 (far end of the gap between the lips) | .32 (1.09) | .29 | .27 |
+| back | .17 | .50 | .73 (chin) | .47 (.70) | .46 | .43 |
 
 Where front and back photo disagree about one place (chin, tops of the ears: up to .5 mm), the front is followed: weights 3 front, 2 sides, 1 back. In one same measure that took the front's 95 % from .29 to .21 and the back's from .34 to .44.
 
@@ -36,10 +36,10 @@ Ruff, how deep its outline is scalloped (`scallop.py`, each feather's crest over
 
 | | gold | `ae8d3e5` | clay | metal | deepest: gold / clay |
 |---|---|---|---|---|---|
-| front, picture left | .30 | .15 | .24 | .24 | .65 / .40 |
-| front, picture right | .42 | .23 | .32 | .34 | .45 / .48 |
-| back, picture left | .30 | .17 | .21 | .33 | .65 / .70 |
-| back, picture right | .42 | .08 | .17 | .33 | .73 / .74 |
+| front, picture left | .30 | .15 | .24 | .29 | .65 / .40 |
+| front, picture right | .42 | .23 | .32 | .32 | .45 / .48 |
+| back, picture left | .30 | .17 | .21 | .20 | .65 / .70 |
+| back, picture right | .42 | .08 | .17 | .32 | .73 / .74 |
 
 Cameras: marks left out of the fit one at a time miss by .09 mm (median), .45 (worst); two brow marks never used in it pass within .04 mm.
 The back camera is the weakest: its marks, left out one at a time, miss by .35 mm (median), 1.08 (worst). Turning it 1.8 degrees more brought its outline closer but not these marks (.35, 1.16), so it was not kept. The beak's tip, seen through the neck, stays about 1 mm off from behind: open.
@@ -127,22 +127,25 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
 **The four delivered castings from a fresh checkout** (`uv sync --locked` first; run nothing heavy beside `sign`; minutes and most memory as measured on 4 cores, 15 GB):
 
     cd analysis/opus_sculptor_griffin; P=../../.venv/bin/python; W=/tmp/griffin; O=$W/out; mkdir -p $O
-    $P masks.py photos $W; $P head.py $W; $P ground.py $W .07; $P sculpt.py $W ease; $P sculpt.py $W closed; $P detail.py $W      # 9 to 11 min, once for all four
-    $P metal.py $W 18k       .80 .60 .50 15.5; $P cast.py skin $W 18k       18k $O      # each line 2 min, 8.0 GB; then 5 min, 3.8 GB (up to 3 + 7.5 min)
+    $P masks.py photos $W; $P head.py $W; $P ground.py $W .07; $P sculpt.py $W ease; $P sculpt.py $W closed; $P detail.py $W      # 16 min, once for all four
+    $P metal.py $W 18k       .80 .60 .50 15.5; $P cast.py skin $W 18k       18k $O      # each line 4 to 5 min, 8.0 GB; then 9 to 10 min, 5.2 GB
     $P metal.py $W 18k_light .70 .60 .50 15.5; $P cast.py skin $W 18k_light 18k $O
     $P metal.py $W 22k       .90 .75 .68 17.8; $P cast.py skin $W 22k       22k $O
     $P metal.py $W 22k_light .80 .75 .68 17.8; $P cast.py skin $W 22k_light 22k $O
     sha256sum $O/*.stl
-    for n in 18k 18k_light 22k 22k_light; do $P cast.py sign $W $n ${n%_light} $O; done      # 7 to 11 min, 9.7 GB each (12.2 before the last merge)
+    for n in 18k 18k_light 22k 22k_light; do $P cast.py sign $W $n ${n%_light} $O; done      # 10 to 11 min, 10.0 GB each
 
-    9799310d799e27d87ec1a0eb12c159e5abbdb85320f97d25f2edcd413e1fc4f4  18k.stl
-    52c0e71ca23dbafe914eba98f7538fea24fbaa525934a2add3798380b2a1035e  18k_light.stl
-    426cf1b65563c3a6b4d548242ce8dcec0e83f43a7751fc692693ae8fcf6855df  22k.stl
-    34d0169b7e250815324e7bd0180d2c1263749f99b616ca4903fdfa64a1fde2df  22k_light.stl
-18k was made twice, in two fresh checkouts, the same to the last bit; the other three once.
+    bd718b18e63b74a3d9ab76c71c3d304834990b81137e10aecab0b226dd5f386f  18k.stl
+    09a47236d1f0429da73ef62560801bd47ff106009c088e8987bef2cb1be1db65  18k_light.stl
+    899db0abdb61c32c5f6dc0e7a48cea04eaa8d8a51f3eaae93eb66a32e82628d7  22k.stl
+    3c9d0f974d34ad94fab94bf56555b2c95f2bef9c03e4bcbf6f4de38c974f8927  22k_light.stl
+Each made once in one fresh checkout; the second making of 18k from zero is not finished yet.
 
     $P way_out.py $W/cast_18k.npz       # the widest ball that passes the neck
     $P sheets.py $W photos metal_18k    # the four sheets from the metal itself
+    $P section.py $W $O/18k.stl out.png  # do the cut edges survive into the file
+
+Cut edges, sculpt against the 18k file (`../night/griffin/section_18k.png`): a crest hair .113 mm high, .104 in the file, its edge turns 53 and 49 degrees within .1 mm; a brow ridge .287 and .261 mm, 28 and 31 degrees; the two lines lie .018 and .031 mm apart at most.
 
 After a change in `ears.py` or `tent.py` delete `$W/parts_*.npz`. Files: `forms.py` every form with its traced lines and heights, `drawn.py` relief between lines, `bodies.py` locks,
 `panel.py` brows, valley, fan and beak, `carve.py` ear bowls, `tent.py` (crest) and `ears.py` the solids, `compose.py` joining and outlines, `ground.py` the ground. `beak.py`, `masses.py`, `lines.py`, `relief.py`: the older way; `sculpt.py` still uses parts of the first three.
