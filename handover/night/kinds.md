@@ -29,8 +29,31 @@ list kept by hand. `y` = listed; `NO` = falls through; `REFUSED` = the command o
 4. **`checklist.Order` takes any word as a kind** and then applies no size rule and no kind rule: a silent default.
 5. Small: an anklet's brief does not say what it lacks, and past anklets are not found by the word.
 
-## Named as missing (not in the vocabulary, not built here)
+## After the work
 
-Hand chain (hathphool), belt and buckle, bodice ornament and clothing clasp, button, armlet, toe ring, watch case / bezel / bracelet,
-two-finger ring, box and other objects. `agent/skills/other_pieces.md` tells the agent how to think about them; a reading gives them as
-outside the vocabulary and the brief says that no family rules apply. None of them can be ordered by name.
+| asked for by name | held to the rules of | what is not checked (also on the spec sheet, where the row is a mapped piece) |
+|---|---|---|
+| brooch | brooch | size only when one is ordered |
+| cufflinks, tie bar | their own | - |
+| tiara, crown, comb, hairpin, tikka, passa, hilal | `head_ornament` | how it is held; museum size ranges are a remark, not a refusal; no sourced comb-tooth floor (the casting wall check only) |
+| armlet | bracelet, rigid band | - |
+| hand chain | bracelet | the finger ring, wrist-to-finger length |
+| belt | bracelet | the buckle's hold on its strap and its pull |
+| toe ring | ring | that it is open behind |
+| bodice ornament | brooch, one pin | sewing loops |
+| watch, box, two-finger ring | **not made yet**: refused by name, at the command line and at the order | |
+
+Button, clothing clasp and belt buckle on its own are still outside the vocabulary.
+
+No figure was found for passa or hilal sizes. An anklet's brief and finished words (finding 5) are unchanged.
+
+## What the web side needs (nothing under web/ was changed)
+
+`web/lib/types.ts` PIECE_TYPES offers none of: brooch, cufflinks, tie_bar, tiara, crown, comb, hairpin, tikka, passa, hilal, armlet,
+hand_chain, belt, toe_ring, bodice_ornament. Today they are ordered only through the jeweller agent (`pieces.AGENT_ONLY`). To offer
+one: add it to PIECE_TYPES with a size hint (a length for all but toe ring, which takes a ring size; the bodice ornament may take none),
+and move it from `AGENT_ONLY` to `PIECES`. For watch, box and two-finger ring, show "not made yet".
+
+## For the founder's list
+
+Watch parts (needs the bought movement or lug width), box and objects, two-finger ring (needs a check of two finger holes).
