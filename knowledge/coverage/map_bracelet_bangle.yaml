@@ -9,9 +9,6 @@ places:
 - {decision: width and thickness by kind, axes: [kind], rows: [brc_width_by_type], state: closed}
 - {decision: weight standard and light, axes: [kind, karat], rows: [weight_by_kind, brc_weight_two_grades], state: weak}
 - {decision: solid or hollow bangle and its vent, axes: [weight, karat], rows: [bangle_hollow_build, bangle_weight_calc, hollow_or_solid], state: weak}
-- {decision: how the links join, axes: [kind, stone], rows: [link_joint, brc_line_links], state: closed}
-- {decision: chain and curb links, axes: [width], rows: [brc_chain_bracelet, curb_link_proportions, cast_link_clearance], state: weak}
-- {decision: links that must not turn over, axes: [width to thickness], rows: [link_must_not_turn], state: closed}
 - {decision: bend round the wrist, axes: [pitch, wrist], rows: [brc_drape], state: weak}
 - {decision: which clasp, axes: [load, hand], rows: [clasp_choice, clasp_size_by_chain], state: closed}
 - {decision: box clasp parts and spring, axes: [size, karat], rows: [brc_box_clasp_build, box_clasp_sheet, clasp_tongue_and_end_ring], state: weak}
@@ -32,7 +29,6 @@ places:
 - {decision: metal limits for a child, axes: [age, market], rows: [child_metal_limits], state: weak}
 - {decision: where hinge and catch sit on the wrist, axes: [hand], rows: [brc_hinge_catch_place], state: weak}
 - {decision: karat for daily wear, axes: [karat], rows: [chain_daily_karat], state: weak}
-- {decision: links that must not open, axes: [section], rows: [link_section_against_stretch], state: weak}
 - {decision: keeping the shape, axes: [section], rows: [hinged_bangle_keeps_shape], state: weak}
 - {decision: brc id and charm, axes: [detail], rows: [brc_id_and_charm], state: weak}
 - {decision: pave on a flexing part, axes: [detail], rows: [pave_on_a_flexing_part], state: weak}

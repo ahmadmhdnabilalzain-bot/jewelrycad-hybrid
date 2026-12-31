@@ -98,7 +98,8 @@ class Plan:
 # ------------------------------------------------------------------------------------------------- what the piece is
 
 def _given(piece) -> tuple:
-    return tuple(piece.parts) if piece.order.joint and piece.parts else ()
+    parts = getattr(piece, 'parts', ())
+    return tuple(parts) if piece.order.joint and parts else ()
 
 
 def _bodies(metal: trimesh.Trimesh) -> list[tuple[str, m3d.Manifold]]:

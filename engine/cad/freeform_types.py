@@ -120,6 +120,7 @@ class Request:
     karat: int = 18
     hold: list = field(default_factory=list)   # ((x, y, z), radius) mm: named holes, wires, claws the walls leave alone
     draft: bool = False            # coarser grid and faces, about half the time: to look at and measure, never delivered
+    band_known: tuple | None = None  # freeform_function.fill_band's reading of the finger band, set by freeform.build
     framed: bool = False           # the sketch already stands in the canonical frame at the ordered size (the ring's
     #                                hole on its axis at id_mm): it is placed as given, so places measured on it hold
 

@@ -17,6 +17,7 @@ class HeadContext:
     rec: object
     bandinfo: dict   # intent's band numbers: r0 (bore radius), tt (thickness at the head), wt (width at the head)
     report: list
+    karat: int       # the order's: claws and walls of a soft gold are heavier
 
 
 @dataclass

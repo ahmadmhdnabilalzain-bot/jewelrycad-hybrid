@@ -128,14 +128,14 @@ def cluster(size: float = 4.0, n: int = 6):
     melee = 0.55 * size
     ring = [{"shape": "round", "W": melee, "x": math.cos(a) * (size + melee) / 2, "y": math.sin(a) * (size + melee) / 2}
             for a in np.linspace(0, 2 * math.pi, n, endpoint=False)]
-    return HD.cluster_head([{"shape": "round", "W": size, "x": 0.0, "y": 0.0}] + ring)
+    return HD.cluster_head([{"shape": "round", "W": size, "x": 0.0, "y": 0.0}] + ring, karat=18)
 
 
-HEADS = {"claw": lambda: head(HD.claw_head("round", 6, 6, n_claws=4)),
-         "claw princess": lambda: head(HD.claw_head("princess", 5, 5, n_claws=4)),
-         "claw pear": lambda: head(HD.claw_head("pear", 8, 5)),
-         "bezel": lambda: head(HD.bezel_head("oval", 7, 5)),
-         "halo": lambda: head(HD.claw_head("round", 6, 6, n_claws=4), HD.halo_head("round", 6, 6, melee_d=1.3)),
+HEADS = {"claw": lambda: head(HD.claw_head("round", 6, 6, n_claws=4, karat=18)),
+         "claw princess": lambda: head(HD.claw_head("princess", 5, 5, n_claws=4, karat=18)),
+         "claw pear": lambda: head(HD.claw_head("pear", 8, 5, karat=18)),
+         "bezel": lambda: head(HD.bezel_head("oval", 7, 5, karat=18)),
+         "halo": lambda: head(HD.claw_head("round", 6, 6, n_claws=4, karat=18), HD.halo_head("round", 6, 6, melee_d=1.3, karat=18)),
          "cluster": lambda: head(cluster())}
 
 

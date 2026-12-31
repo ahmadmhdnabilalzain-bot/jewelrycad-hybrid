@@ -3573,3 +3573,220 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: baby_earring_form
+  matters: breaks
+  kind: child earring
+  to_close: a paediatric or standards body's page
+  times: 0
+  improvised: ''
+  status: open
+- row: child_ring_or_not
+  matters: does not fit
+  kind: child ring
+  to_close: a children's size table and a safety standard opened
+  times: 0
+  improvised: ''
+  status: open
+- row: chewed_piece_edges_and_thickness
+  matters: breaks
+  kind: child
+  to_close: a toy or jewellery safety standard opened
+  times: 0
+  improvised: ''
+  status: open
+- row: child_stones
+  matters: stone lost
+  kind: child
+  to_close: a safety standard opened
+  times: 0
+  improvised: ''
+  status: open
+- row: child_pendant_weight_and_cord
+  matters: breaks
+  kind: child
+  to_close: ASTM F2923 opened
+  times: 0
+  improvised: ''
+  status: open
+- row: baby_bangle_that_grows
+  matters: breaks
+  kind: child bangle
+  to_close: a maker's page on baby bangles
+  times: 0
+  improvised: ''
+  status: open
+- row: character_charm_copyright
+  matters: not sorted
+  kind: any
+  to_close: a lawyer's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ring_size_from_a_photo
+  matters: does not fit
+  kind: ring
+  to_close: a measured study of sizing from photos
+  times: 0
+  improvised: ''
+  status: open
+- row: oval_bangle_inside
+  matters: does not fit
+  kind: bangle
+  to_close: a maker's oval size chart
+  times: 0
+  improvised: ''
+  status: open
+- row: weight_told_to_customer
+  matters: not sorted
+  kind: any
+  to_close: the founder's or workshop's weight policy
+  times: 0
+  improvised: ''
+  status: open
+- row: size_told_to_customer
+  matters: does not fit
+  kind: any
+  to_close: the workshop's measured delivery record
+  times: 0
+  improvised: ''
+  status: open
+- row: resize_pattern_all_round
+  matters: looks
+  kind: ring
+  to_close: a repair workshop's word on patterned shanks
+  times: 0
+  improvised: ''
+  status: open
+- row: resize_stones_all_round
+  matters: stone lost
+  kind: ring
+  to_close: a setter's page opened
+  times: 0
+  improvised: ''
+  status: open
+- row: resize_plain_stretch_in_a_new_design
+  matters: does not fit
+  kind: ring
+  to_close: a repair workshop's minimum plain arc
+  times: 0
+  improvised: ''
+  status: open
+- row: knife_edge_how_sharp
+  matters: looks
+  kind: ring
+  to_close: a maker's page on knife edge radius
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_wire_keeper
+  matters: breaks
+  kind: earring
+  to_close: a findings supplier's page
+  times: 0
+  improvised: ''
+  status: open
+- row: wire_that_stays_in_the_ear
+  matters: breaks
+  kind: earring
+  to_close: a nickel release limit text and a supplier's page
+  times: 0
+  improvised: ''
+  status: open
+- row: pear_point_up_cap
+  matters: stone lost
+  kind: drop
+  to_close: a setter's page
+  times: 0
+  improvised: ''
+  status: open
+- row: hoop_cast_with_stock_hinge
+  matters: does not fit
+  kind: hoop
+  to_close: a bench test
+  times: 0
+  improvised: ''
+  status: open
+- row: hoop_twist_at_the_joint
+  matters: looks
+  kind: hoop
+  to_close: a built sample
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_chain_link_strength
+  matters: breaks
+  kind: cufflinks
+  to_close: a findings supplier's page
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_stone_setting
+  matters: stone lost
+  kind: cufflinks
+  to_close: a setter's page
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_monogram_wear
+  matters: looks
+  kind: cufflinks
+  to_close: an engraver's page
+  times: 0
+  improvised: ''
+  status: open
+- row: cufflink_stamp_place
+  matters: not sorted
+  kind: cufflinks
+  to_close: the assay office rule
+  times: 0
+  improvised: ''
+  status: open
+- row: peg_head_fit
+  matters: breaks
+  kind: ring
+  to_close: a findings supplier's peg head drawing
+  times: 0
+  improvised: ''
+  status: open
+- row: pearl_replaceable_in_gold_work
+  matters: stone lost
+  kind: pearl
+  to_close: a pearl workshop's page
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_rows_crossing
+  matters: stone lost
+  kind: pave
+  to_close: a setter's page or a built sample
+  times: 0
+  improvised: ''
+  status: open
+- row: multi_row_line_links
+  matters: breaks
+  kind: bracelet
+  to_close: a maker's drawing of a multi row link
+  times: 0
+  improvised: ''
+  status: open
+- row: oval_stones_across_line
+  matters: stone lost
+  kind: bracelet
+  to_close: a maker's drawing
+  times: 0
+  improvised: ''
+  status: open
+- row: line_snag_check
+  matters: looks
+  kind: stones
+  to_close: a workshop's finishing check
+  times: 0
+  improvised: ''
+  status: open
+- row: tiara_fit_and_fixing
+  matters: does not fit
+  kind: head piece
+  to_close: a tiara maker's page
+  times: 0
+  improvised: ''
+  status: open

@@ -243,7 +243,7 @@ def pendant_intent(spec, *, karat: int = 18, overrides: dict | None = None, orde
                       report=report, archetype="pendant.cad")
     size = PS.size_of(spec, order_mm=order_mm, rec=rec)
     report.append({"element": "size", "photo": "-", "sketch": "-", "intent": size.as_report(), "why": size.why})
-    els = _bodies(spec, size.mm, ov, report)
+    els = _bodies(spec, size.mm, ov, report, int(karat))
     rods = els[0].template == "pendant.rods"
     bail = bail_of(spec)
     cw = float(ov.get("bail", {}).get("chain_width", chain_width(spec)))
@@ -280,7 +280,7 @@ def _sized(g) -> bool:
     return bool(g.size_mm_est or (g.size_rel and g.size_ref == "piece_width"))
 
 
-def _centre_mm(centre, halo, piece_mm: float) -> tuple[float, str, float | None]:
+def _centre_mm(centre, halo, piece_mm: float, karat: int) -> tuple[float, str, float | None]:
     """(centre width, why, melee size or None) of the centre stone and the halo round it. A centre the reading gives
     no size for is widened from the default until the reading's halo count goes round it."""
     d, why = _stone_mm(centre, piece_mm)
@@ -294,7 +294,7 @@ def _centre_mm(centre, halo, piece_mm: float) -> tuple[float, str, float | None]
     start = d
     while True:
         L, W = PB._stone_dims({"shape": centre.shape, "size_mm": d})
-        fitted = len(H.halo_head(centre.shape, L, W, melee_d=melee, count=halo.count).stones)
+        fitted = len(H.halo_head(centre.shape, L, W, melee_d=melee, count=halo.count, karat=karat).stones)
         if fitted >= halo.count:
             break
         if L >= piece_mm:
@@ -315,7 +315,7 @@ def _stone_mm(g, piece_mm: float) -> tuple[float, str]:
     return min(STONE_DEFAULT_MM, 0.4 * piece_mm), "no size in the reading: default, confirm with the customer"
 
 
-def _bodies(spec, size: float, ov: dict, report: list) -> list:
+def _bodies(spec, size: float, ov: dict, report: list, karat: int) -> list:
     """The body element(s) and whatever is set into or on them; the bail is added by the caller."""
     body_ov = dict(ov.get("body", {}))
     words = _words(spec)
@@ -333,7 +333,7 @@ def _bodies(spec, size: float, ov: dict, report: list) -> list:
     if tags & set(FIGURE_WORDS):
         return [_el("body", "ornament", "pendant.figure", {"size": size} | body_ov,
                     "a figure is sculpted: the general body rebuilds it from the 3D sketch (brief 01)", report,
-                    spec.notes)] + _on_face(spec, size, ov, report, centre, field)
+                    spec.notes)] + _on_face(spec, size, ov, report, centre, field, karat)
     form = form_of(spec)
     sides = next((n for word, n in POLYGONS.items() if word in words), None)
     if not form and sides:
@@ -354,11 +354,11 @@ def _bodies(spec, size: float, ov: dict, report: list) -> list:
         if form == "key" and "rosette" in words:
             p["rosette"] = 8
         return [_el("body", "ornament", "pendant.form", p | body_ov, f"{form} pendant", report, spec.notes)
-                ] + _on_face(spec, size, ov, report, centre, field)
+                ] + _on_face(spec, size, ov, report, centre, field, karat)
     own = re.sub(r"\bhalo (disc|disk|plate|frame)\b", "halo", words)  # the halo's own plate is no second body
     disc = bool(re.search(r"\b(disc|disk|plate|frame|lattice|leaf)\b", own)) or bool(spec.openwork)
     if centre is not None and not disc and not field and spec.piece.type == "pendant.solitaire":
-        return [_head(spec, centre, size, ov, report)]
+        return [_head(spec, centre, size, ov, report, karat)]
     named = body_ov.pop("outline", None)
     kind = named or outline_kind(spec)
     square = bool(re.search(r"\b(square|rectang\w*)\b", words))
@@ -385,7 +385,7 @@ def _bodies(spec, size: float, ov: dict, report: list) -> list:
         els = [_el("body", "ornament", "pendant.plate", p, f"solid {kind} plate, round edge", report, spec.notes)]
     if "rail" in ov:
         els.append(_el("rail", "ornament", "pendant.rail", dict(ov["rail"]), "the hand intent's outer rail", report))
-    return els + _on_face(spec, size, ov, report, centre, field)
+    return els + _on_face(spec, size, ov, report, centre, field, karat)
 
 
 def _grid_aspect(field) -> float | None:
@@ -401,11 +401,11 @@ def _grid_aspect(field) -> float | None:
     return 1.0
 
 
-def _head(spec, centre, size: float, ov: dict, report: list):
+def _head(spec, centre, size: float, ov: dict, report: list, karat: int):
     """A solitaire: the stone's head is the whole body (taxonomy pendant.solitaire)."""
     halo, side = _group(spec, "halo"), _group(spec, "side")
     cluster = side if side is not None and side.arrangement == "cluster" else None
-    d, why, melee = _centre_mm(centre, halo, size)
+    d, why, melee = _centre_mm(centre, halo, size, karat)
     style = "halo" if halo else "cluster" if cluster else "bezel" if centre.setting == "bezel" else "claw"
     p = {"setting": style, "shape": centre.shape, "size_mm": d, "prongs": centre.prongs or 4}
     if halo:
@@ -416,12 +416,12 @@ def _head(spec, centre, size: float, ov: dict, report: list):
                spec.notes)
 
 
-def _on_face(spec, size: float, ov: dict, report: list, centre, field) -> list:
+def _on_face(spec, size: float, ov: dict, report: list, centre, field, karat: int) -> list:
     """What sits on a body's face: a centre stone's head, a pave field."""
     out = []
     if centre is not None:
         halo = _group(spec, "halo")
-        d, why, melee = _centre_mm(centre, halo, size)
+        d, why, melee = _centre_mm(centre, halo, size, karat)
         p = {"shape": centre.shape, "size_mm": d, "setting": "bezel" if centre.setting == "bezel" else "prong",
              "prongs": centre.prongs or 4}
         if halo:
