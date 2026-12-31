@@ -67,6 +67,12 @@ No photo looks into the valley from the side; its depth is by eye after the judg
 measured from it once, nothing evened afterwards but an edge radius of .04 mm. Which form is made how: `agent/skills/animal_heads.md`, "A head sculpted after sharp photos".
 Pictures, photo beside ours and photo / before / after: `analysis/night/griffin/`.
 
+**The surface is cut, not modelled** (judge 4 on `78b577e7`: right forms, but like wax that got warm; photo, before, after: `../night/griffin/cut_before_after.jpg`).
+Forms kept; order of the work, each on the .044 mm cells of the finished metal: `arris.py` brings planes to an edge (moves of .1 mm at most, never on rims, rings, ruff, nor on the hollow's inside);
+`detail.py` then hammers (overlapping flats), cuts hair and facets stroke by stroke as traced off the photos, lays eye rings and cheek creases as wires sunk into the skin, and works the neck's end (`torn`: uneven bevels, the photo's tears).
+`cast.py` fills knife valleys BEFORE the cutting and once more after it away from every stroke; filling after the cutting had softened the rings. `PINCH` fills one short sharp valley floor behind the left ruff.
+The left cheek's lobe is one form now: its rear edge had stood .34 mm outside the front photo's outline and read as a second lobe.
+
 **The older way (up to `eba9245`): why the first clay looked draped:** the chain rounded its own edges. A known square ledge of .3 mm and a known edge of 120 degrees sent through each step (clay cells .1 mm):
 
 | step | ledge spread over | steepest | edge radius |
@@ -105,7 +111,7 @@ Light in the pictures, the same in every view and fixed to the camera (`see.py`)
 6. In the front view the tips under the chin show on the picture's right half only; the gold shows them on both.
 7. The ruff's outline is scalloped as below: on the back's right side still flatter than the gold.
 8. Under the chin all is set by eye; only the tips' ends are seen in any photo. Two clefts end there because no photo follows them.
-9. Hand work is read off the photos where they show it; the crest's left side is out of focus there, so its ribs are the least sure.
+9. Hand work is read off the photos where they show it; the crest's left side is out of focus there, so its hair is the least sure. The gold's strokes are more broken and uneven than ours.
 
 ## Run
 From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell (.1 to try, .07 for the finished one):
