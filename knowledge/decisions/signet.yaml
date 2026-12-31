@@ -40,7 +40,7 @@ decisions:
     when: "the underside of a signet head is built, to save weight and cast soundly; a lighter signet: where to take metal out from underneath"
     for: [ring.signet, head.signet_table]
     page: 'analysis/pairs/GROUP_classic.md'
-    answer: "Yes: an open scoop from the finger side about 1.6 mm deep (about the bottom band thickness), leaving 0.9 to 1.3 mm side walls and a 1.1 to 1.4 roof; rg112's is 11.6 x 5.8 x 1.6. Never seal it. A heavy solid signet is what a client may want; say the weight either way"
+    answer: "Yes: an open scoop from the finger side about 1.6 mm deep (about the bottom band thickness), leaving 0.9 to 1.3 mm side walls and a 1.1 to 1.4 roof; rg112's is 11.6 x 5.8 x 1.6. Never seal it. A heavy solid signet is what a client may want; say the weight either way. Not under a deep hand-cut seal, which stays solid (signet_top_plate)."
     grade: A
     basis: "designer files (cavity depth 1.55 to 1.65, walls 0.9 to 1.3); the dragon file ships solid at 21 g; no code holds it"
     agrees: []
@@ -151,8 +151,24 @@ decisions:
     when: a signet is offered in other sizes or a finished one is resized
     for: [ring.signet, head.signet_table]
     page: 'analysis/pairs/GROUP_classic.md'
-    answer: "In CAD a stoneless signet may be scaled as one piece within 2 sizes (weight goes with the cube of the scale: re-quote); beyond that, and always with stones, rebuild the band and keep the face. On the bench, cut and solder at the back; keep engraving and hollow clear of the bottom third"
+    answer: "In CAD a stoneless signet may be scaled as one piece within 2 sizes (weight goes with the cube of the scale: re-quote); beyond that, and always with stones, rebuild the band and keep the face. On the bench, cut and solder at the back; keep engraving and hollow clear of the bottom third. A band over 4 mm feels tighter: take the size with a gauge of the same width and model that bore, no upsize in the geometry."
     grade: A
     basis: "designer files (Stark series is a uniform scale; rule in GROUP_classic.md); bench part is own judgment; no code holds it"
+    agrees: []
+    supersedes: []
+
+  signet_crest_facing:
+    question: Does the crest or initial on a signet face the wearer or away?
+    when: orienting the cut design on the face
+    for:
+    - ring.signet
+    - head.signet_table
+    page: agent/skills/medals.md
+    answer: 'Traditionally it reads to the wearer (its foot toward the fingertip), so a quarter turn presses a seal; many
+      now wear it outward, reading to others (foot toward the hand). No rule binds: ask the customer and write it on the
+      sheet. On the model the difference is a 180 degree turn (0.0 to 180), measure it from the photo if worn'
+    grade: C
+    basis: jewellery writers and a forum read as search summaries 31 December (hespokestyle.com, habituallychic, gentlemansgazette);
+      which foot direction is our reading
     agrees: []
     supersedes: []
