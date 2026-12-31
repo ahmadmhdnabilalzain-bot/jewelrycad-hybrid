@@ -8,6 +8,7 @@ import numpy as np, trimesh
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 AGAIN = .08       # mm: the same once more after the hand work, away from every stroke
+PINCH = [(-15.3, -3.05, -4., .5, .2)]      # x, y, z, reach, evening (mm): behind the left ruff the valley's floor closes to a sharp stretch .6 mm long, no stroke near; refused as a nick in one alloy, a hair from it in the others
 VALLEY = .1      # mm: knife valleys between locks hold investment and leave saw teeth (66, 13 allowed)
 KEEP = [(4.8, -.3, -.7, 2.9)]      # place and radius, mm: the fan's rays, wide enough to cast, and (from marks.npz) the eyes and their brows; not filled there, or every edge in them goes round. Everything else is filled, and the hand work is cut after it
 STEP = .044       # mm: under locks.HAND_OVER_STEP (.045)
@@ -15,6 +16,11 @@ SCALE = .982      # size.py, metal.py
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:] = [os.path.join(HERE, '../../engine')]+[p for p in sys.path if os.path.abspath(p or '.') != HERE]      # this folder has a sculpt.py of its own that would hide the engine's
 import castability
 from bench import checklist, clay, locks
+def pinch(f, lo):
+    """Fills the named short sharp valley floors; metal is only added."""
+    for *c, reach, even in PINCH:
+        h = reach+.5+4*even; a = np.maximum(np.round((np.array(c)-h-lo)/STEP).astype(int), 0); s = tuple(slice(i, i+int(2*h/STEP)) for i in a); g = f[s]; y = np.stack(np.meshgrid(*[l+(i+np.arange(n))*STEP for l, i, n in zip(lo, a, g.shape)], indexing='ij'), -1)
+        w = np.clip((reach+.5-np.linalg.norm(y-c, axis=-1))/.5, 0, 1); w = w*w*(3-2*w); add = np.maximum(g-nd.gaussian_filter(g, even/STEP), 0)*w; skin = np.abs(g) < .04; print('pinch filled, most at the skin %.3f mm' % add[skin].max()); f[s] = g-add
 def form(n_):
     """The cast field as the bench's clay, at the final size, cut to its box. Capped at .6 mm: locks.finish resamples it by a cubic, which rings at the jump beside the bar and left a loose body in the empty neck."""
     z = np.load(n_); g, step, lo = z['f'], float(z['step']), z['lo']; a, b = (q(np.argwhere(g < .3), 0) for q in (np.min, np.max)); a = np.maximum(a-3, 0); b = np.minimum(b+4, g.shape)
@@ -31,6 +37,7 @@ def form(n_):
             g = out[i:i+24]; k = np.argwhere(soft[i:i+24] < g-.002); k = k[np.abs(g[tuple(k.T)]) < .2]
             if not len(k): continue
             y = np.array(lo)+(k+[i, 0, 0])*STEP; w = np.min([np.clip((tree.query(y, distance_upper_bound=.7, workers=-1)[0]-.35)/.3, 0, 1)]+[np.clip((np.linalg.norm(y-q[:3], axis=1)-q[3])/.4, 0, 1) for q in KEEP+eyes], 0); old = g[tuple(k.T)]; g[tuple(k.T)] = (old+(soft[i:i+24][tuple(k.T)]-old)*w).astype(np.float32)
+    pinch(out, np.array(lo))
     return clay.Clay(out, lo, STEP)
 if __name__ == '__main__':
     what, work, name, karat, out = sys.argv[1:6]; os.makedirs(out, exist_ok=True); t = time.time(); stl = f'{out}/{name}.stl'
