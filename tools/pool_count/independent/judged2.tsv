@@ -1,0 +1,301 @@
+id	kind	level	verdict	row	note	question
+solitaire-101	solitaire	CRITICAL	WEAK	claw_diameter	claw sizes, nothing on forked tips	The photo shows claws that fork into two tips each: how thick must each fork be to hold the stone?
+solitaire-102	solitaire	CRITICAL	FIT	prong_seat		How deep should the setter's seat cut into a claw without weakening it?
+solitaire-103	solitaire	CRITICAL	WEAK	solitaire_seat_and_hole	seat play 0.03; not whether to build round or oval	The customer's stone measures 6.4 by 6.6: do I build the head round or slightly oval, and how much play?
+solitaire-104	solitaire	CRITICAL	WEAK	agent/skills/wear_repair.md:40	warns against a knife edge at the bottom; no crest width	The shank in the photo is knife edged: how sharp can the edge be before it cuts or wears flat?
+solitaire-105	solitaire	USEFUL	FIT	ring_head_wear_height		How high may the stone sit before it catches on gloves and pockets?
+solitaire-106	solitaire	CRITICAL	FIT	solitaire_band_fit		A wedding band must sit flush beside this ring: what do I change in the head?
+solitaire-107	solitaire	CRITICAL	WEAK	shank_thickness	thickness floor; no width to refuse under a large stone	The photo shows a thin band under a large stone: below what width do I refuse?
+solitaire-108	solitaire	CRITICAL	FIT	stone_corners_and_brittle		For a marquise centre, how are the two points protected?
+solitaire-109	solitaire	USEFUL	WEAK	solitaire_stone_direction	direction yes; what changes in the shank no	Should the stone be turned north-south or east-west, and what changes in the shank?
+solitaire-110	solitaire	CRITICAL	HIDDEN	size_by_kind	how to get or assume a ring size is filed on the bracelet page	The finger size is unknown and only the photo exists: what do I ask and what do I assume?
+solitaire-111	solitaire	CRITICAL	WRONG	knowledge/expert/gold_production/engine_defaults.yaml:229	stamp flat at the inside shank bottom, which is where a ring is cut to resize	Where does the hallmark go so later resizing does not destroy it?
+solitaire-112	solitaire	CRITICAL	FIT	customer_stones_measured		The customer wants their old stone reused: what must I check on it before drawing the head?
+pave_eternity-101	pave_eternity	CRITICAL	FIT	pave_field_ends		This pave ends in a point: what holds the last stone?
+pave_eternity-102	pave_eternity	CRITICAL	WEAK	micro_pave_and_matching	no smallest stone worth setting	The stones in the photo get smaller toward the back: what is the smallest stone worth setting?
+pave_eternity-103	pave_eternity	CRITICAL	MISSING		no rule for two rows crossing	Two pave rows cross each other: which row runs through and what happens at the crossing?
+pave_eternity-104	pave_eternity	CRITICAL	HIDDEN	bypass_keeps_shape		A pave band twists around a plain band: how do they join so the stones are not stressed?
+pave_eternity-105	pave_eternity	CRITICAL	FIT	eternity_band_width		The picture shows stones right up to the edge with almost no metal: how much edge must stay?
+pave_eternity-106	pave_eternity	USEFUL	FIT	pave_bead		Invisible-looking pave: how small can the beads be and still hold?
+pave_eternity-107	pave_eternity	CRITICAL	FIT	pave_stones_on_a_curve		The pave wraps down the side of a curved dome: how do I keep the seats from breaking into each other?
+pave_eternity-108	pave_eternity	CRITICAL	WEAK	casting_and_finishing	true size, but nothing on what shrinkage does to stone spacing	What happens to stone spacing when the ring is printed and cast smaller than drawn?
+pave_eternity-109	pave_eternity	CRITICAL	FIT	eternity_stone_count		A full eternity must fit size 6.75 with 2 mm stones but the count does not come out even: what do I adjust?
+pave_eternity-110	pave_eternity	USEFUL	FIT	pave_inside_and_finish		Should the inside of an eternity band be open-backed under each stone or left solid?
+pave_eternity-111	pave_eternity	CRITICAL	FIT	mixed_stones_level		One stone in the photo is a different colour every third place: how are alternating stones seated at one height?
+pave_eternity-112	pave_eternity	CRITICAL	WEAK	eternity_wear_and_choice	design limits yes; what to tell about a lost stone no	How do I tell the customer what happens if a pave stone falls out, and what design limits that?
+bezel_signet-101	bezel_signet	CRITICAL	WEAK	bezel_milgrain_edge	nothing on a scalloped rim	The bezel has a scalloped edge in the photo: can the setter still rub it over the stone?
+bezel_signet-102	bezel_signet	CRITICAL	WEAK	bezel_cabochon	flat seat; nothing on an uneven base	The stone is a cabochon with an uneven base: how do I make the seat sit flat?
+bezel_signet-103	bezel_signet	CRITICAL	FIT	bezel_open_or_closed_back		A faceted stone in a bezel looks dark: what do I open behind it?
+bezel_signet-104	bezel_signet	CRITICAL	FIT	bezel_height		How much higher than the stone's girdle must the bezel wall stand?
+bezel_signet-105	bezel_signet	CRITICAL	MISSING		a gold letter held in an onyx face	The signet face in the photo is a stone slab, onyx, with a gold letter: how is the letter held in the stone?
+bezel_signet-106	bezel_signet	USEFUL	FIT	monogram_order_and_interlace		A monogram with three letters: which letter is largest and how are they laid out?
+bezel_signet-107	bezel_signet	CRITICAL	FIT	signet_seal_mirrored		The signet must seal wax: how deep and at what draft angle is the cut?
+bezel_signet-108	bezel_signet	CRITICAL	WEAK	signet_hollow_back	hollowing yes; no weight at which it spins	How heavy does a hollow signet get before it spins on the finger?
+bezel_signet-109	bezel_signet	CRITICAL	WEAK	signet_relief_and_border	face relief only, not the shoulders	The shoulders of the signet show carved relief: what depth survives polishing?
+bezel_signet-110	bezel_signet	USEFUL	FIT	signet_face_size_and_shape		Oval or cushion face for a wide finger, and what size do I propose?
+bezel_signet-111	bezel_signet	CRITICAL	HIDDEN	sign_must_not_change	what to do with an unreadable sign	Can a family crest be engraved from a low resolution photo, and what do I refuse to guess?
+bezel_signet-112	bezel_signet	CRITICAL	FIT	bezel_ring_resize		A bezel ring needs sizing up later: what in the design must allow it?
+openwork_ring-101	openwork_ring	CRITICAL	FIT	openwork_max_opening		The lace band has free curls that end in air: do I keep them or connect them?
+openwork_ring-102	openwork_ring	CRITICAL	FIT	openwork_layers		The photo shows two thin layers of openwork one over the other: how far apart and how joined?
+openwork_ring-103	openwork_ring	CRITICAL	WEAK	openwork_bar_width	bar widths, none for a bridge on the palm side	How narrow can a bridge between two openings be on the palm side?
+openwork_ring-104	openwork_ring	CRITICAL	WEAK	openwork_max_opening	opening limits for snag and pinch; nothing on soap and dirt	Will soap and dirt clog these small holes, and what opening size do I propose?
+openwork_ring-105	openwork_ring	CRITICAL	FIT	openwork_sizing_segment		The openwork ring must be sized after casting: where is the plain section?
+openwork_ring-106	openwork_ring	USEFUL	FIT	openwork_backing		Can the inside of the openwork have a smooth liner and how is it attached?
+openwork_ring-107	openwork_ring	CRITICAL	WEAK	openwork_open_share	open share and quoting order, no weight ratio to solid	How much lighter than solid will this pierced band be, and how do I quote it?
+openwork_ring-108	openwork_ring	CRITICAL	FIT	openwork_bar_width		A filigree-like pattern from the photo is too fine to cast: how do I thicken it and keep the look?
+openwork_ring-109	openwork_ring	CRITICAL	FIT	sprues_and_supports		Where do I cut the sprue on an openwork ring so no visible spot is scarred?
+openwork_ring-110	openwork_ring	USEFUL	HIDDEN	agent/skills/network_surface.md:23	mirror a shoulder read from one side	Should openwork be mirrored exactly on both shoulders when the photo shows only one?
+openwork_ring-111	openwork_ring	CRITICAL	FIT	gap_that_stays_open		A vine openwork has one branch that crosses without touching: does it need a contact point?
+openwork_ring-112	openwork_ring	CRITICAL	WEAK	openwork_crush_strength	22k widths up; no karat refused	Which karat do I refuse for very fine openwork that must not bend?
+animal_ring-101	animal_ring	CRITICAL	HIDDEN	bypass_keeps_shape	wrap-around shank sizing and stiffness filed under bypass	The snake wraps the finger twice: how does it size and will the coils bend open?
+animal_ring-102	animal_ring	CRITICAL	FIT	teeth_and_fangs		The photo shows fangs and a forked tongue: how thick must they be, or do I drop them?
+animal_ring-103	animal_ring	CRITICAL	FIT	stone_eyes		Eyes are tiny red stones: how small can they be and how are they held in a sculpted head?
+animal_ring-104	animal_ring	CRITICAL	FIT	head_hollowing		The head is large and solid in the photo: how do I hollow it and where does the core drain?
+animal_ring-105	animal_ring	USEFUL	FIT	scale_texture		Should scales be modelled one by one or suggested, at this size?
+animal_ring-106	animal_ring	CRITICAL	FIT	ear_tip_floor		Which parts of the animal will snag clothing, and how do I soften them without losing likeness?
+animal_ring-107	animal_ring	CRITICAL	MISSING		stiffness of a band with two heads across a gap	Two animal heads face each other with a gap: how stiff must the band be?
+animal_ring-108	animal_ring	CRITICAL	FIT	fur_strands		How do I show fur so it survives casting and polishing?
+animal_ring-109	animal_ring	USEFUL	MISSING		a loose ring or a stone held in a mouth	Can the mouth hold a loose ring or a stone, and how is it kept there?
+animal_ring-110	animal_ring	CRITICAL	WEAK	smallest_detail_seen	detail size limit; nothing on what likeness to promise	The customer sends a photo of their own pet: what can I promise about likeness at 15 mm?
+animal_ring-111	animal_ring	CRITICAL	FIT	figure_touching		The legs touch the band only at the paws: is that enough join?
+animal_ring-112	animal_ring	CRITICAL	WEAK	agent/skills/wearing.md:60	name the worn view; no rule which way the head faces	Which side of the head faces the knuckle when worn, and do I ask?
+stud-101	stud	CRITICAL	WEAK	engine/cad/heads.py:967	shared claws in code; no rule for the lone end stone	The stud is a cluster that ends in a single small stone at one side: how is that stone held?
+stud-102	stud	CRITICAL	FIT	ear_post_length		How long and how thick is an ear post, and where is the groove for the back?
+stud-103	stud	CRITICAL	FIT	ear_omega_fit		The face is wider than 12 mm: will it droop on the lobe, and what back do I fit?
+stud-104	stud	CRITICAL	FIT	ear_post_joint		Should the post be soldered on or cast with the head?
+stud-105	stud	CRITICAL	FIT	ear_post_position		For a flat stud from the photo, where exactly on the back does the post sit?
+stud-106	stud	USEFUL	FIT	ear_pair_mirror		Are the two studs mirrored or identical when the shape is asymmetric?
+stud-107	stud	CRITICAL	FIT	ear_back_choice		Which back do I supply for expensive diamond studs so they are not lost?
+stud-108	stud	CRITICAL	FIT	nickel_against_skin		The customer has a metal allergy: what alloy for post and back?
+stud-109	stud	USEFUL	WEAK	ear_pair_match	same stones both sides; no head for unequal stones	What head for two stones of slightly different size so the pair looks matched?
+stud-110	stud	CRITICAL	FIT	ear_post_length		A screw back is asked for: can the thread be printed and cast?
+stud-111	stud	CRITICAL	HIDDEN	baguette_bar_and_invisible	invisible setting row not reached from floating stone	The photo shows a stone floating with no visible metal: what holds it?
+stud-112	stud	USEFUL	FIT	ear_weight_two_grades		How much gold per pair should I quote for a halo stud of 8 mm?
+hoop-101	hoop	CRITICAL	WEAK	hoop_tube_and_huggie	wall given; no vent or drain holes	The hoop is a thick tube in the photo: what wall and what holes for a hollow one?
+hoop-102	hoop	CRITICAL	FIT	ear_inside_out_stones		Stones run inside and outside the hoop: how are both rows kept thick enough?
+hoop-103	hoop	CRITICAL	FIT	ear_hoop_catch		Hinge and click closure: what tolerance so it snaps and does not fall open?
+hoop-104	hoop	CRITICAL	WEAK	ear_hoop_hinge	0.8 drawn post for a hinged hoop; nothing on a cast taper to a tip	The hoop tapers to a thin tip that enters the other end: how thin can the tip be?
+hoop-105	hoop	CRITICAL	FIT	ear_hoop_size		What diameter is a huggie and how much room must the lobe have?
+hoop-106	hoop	CRITICAL	WEAK	agent/skills/patterns_exact.md:59	rope closes on itself; nothing about the joint at a hinge	The hoop is twisted like rope: how do I close the twist at the hinge?
+hoop-107	hoop	USEFUL	HIDDEN	agent/skills/network_surface.md:18	camera fit to read a true shape	Oval or teardrop hoop from a photo taken at an angle: how do I find the true shape?
+hoop-108	hoop	CRITICAL	MISSING		a charm sliding round a hoop	A charm hangs from the hoop: how do I stop it sliding to the back?
+hoop-109	hoop	CRITICAL	FIT	earring_weight		How heavy may a large hoop be per ear?
+hoop-110	hoop	CRITICAL	WEAK	check_casting_before_setting	says check distortion; not how to prevent or true	The hoops have a flat wide face: will casting warp them and how do I true them?
+hoop-111	hoop	USEFUL	MISSING		closure for stiff fingers	Which closure for an elderly customer with stiff fingers?
+hoop-112	hoop	CRITICAL	WEAK	ear_hoop_hinge	bought pin; no bought hinge tube on a cast half	Can one hoop half be cast and the hinge tube bought?
+drop_earring-101	drop_earring	CRITICAL	FIT	ear_drop_link		The drop has five tiers that move: what joint between tiers so it does not kink?
+drop_earring-102	drop_earring	CRITICAL	HIDDEN	heart_and_square_claws	V claw on a pear point filed under solitaire stones	The pear stone hangs point up: how is the point capped and held?
+drop_earring-103	drop_earring	CRITICAL	FIT	link_must_not_turn		A large flat motif hangs from a small stud: how do I stop it turning its back?
+drop_earring-104	drop_earring	CRITICAL	FIT	earring_drop_length		How long may a drop be before it hits the shoulder?
+drop_earring-105	drop_earring	CRITICAL	FIT	gulf_drops_and_fringe		The photo shows tassels of fine chain: cast or bought, and how are they fixed?
+drop_earring-106	drop_earring	CRITICAL	MISSING		keeping a French wire in the ear	What keeps the French wire from slipping out of the ear?
+drop_earring-107	drop_earring	USEFUL	FIT	earring_drops_free		Should the two drops swing together or separately?
+drop_earring-108	drop_earring	CRITICAL	WEAK	ear_hang_face	mass below the pivot; not where to joint two unequal parts	The top and bottom parts are very different weights: where do I put the joint?
+drop_earring-109	drop_earring	CRITICAL	FIT	ear_pearl_drop		A pearl drop of 12 mm: how deep a peg hole and what cup?
+drop_earring-110	drop_earring	CRITICAL	FIT	ear_drop_link		Which small rings must be soldered shut on a moving earring?
+drop_earring-111	drop_earring	USEFUL	FIT	ear_clip_unpierced		Is a clip version possible from this design and what changes?
+drop_earring-112	drop_earring	CRITICAL	FIT	openwork_thickness		The earring is long openwork: how thick to survive being dropped?
+pendant-101	pendant	CRITICAL	FIT	pend_bail_choice		This pendant photo shows no bail at all: how is it hung?
+pendant-102	pendant	CRITICAL	FIT	pend_hang_level		The centre stone is heavy and high: how do I stop the pendant leaning forward?
+pendant-103	pendant	CRITICAL	FIT	bail_for_existing_chain		Can this pendant slide over the customer's existing thick chain?
+pendant-104	pendant	CRITICAL	HIDDEN	sharp_points_blunted		The design has long thin rays like a sunburst: how thin at the tips?
+pendant-105	pendant	CRITICAL	WEAK	pend_drop_parts	hanging eye; no pivot for a stone swinging in a frame	A pendant with a stone that swings inside a frame: how is the pivot made?
+pendant-106	pendant	USEFUL	FIT	pend_scale_from_photo		What size do I propose when the photo has nothing for scale?
+pendant-107	pendant	CRITICAL	FIT	enamel_on_a_pendant		The pendant is enamel coloured in the photo: how deep are the cells and can it be cast?
+pendant-108	pendant	CRITICAL	FIT	cast_radius_edges		Which edges must be rounded where it rubs the skin and clothes?
+pendant-109	pendant	USEFUL	FIT	unseen_side_choice		Should the back be closed, pierced or follow the front?
+pendant-110	pendant	CRITICAL	FIT	pend_coin_frame		A coin is to be mounted without solder or damage: what frame?
+pendant-111	pendant	CRITICAL	FIT	centre_piece_attach		The shape is a long bar: where do the loops go to hang horizontal?
+pendant-112	pendant	CRITICAL	HIDDEN	stone_corners_and_brittle	point protection filed under solitaire and stone setting	A teardrop pave pendant ends in a sharp point: what protects the point stone?
+locket-101	locket	CRITICAL	FIT	pend_locket_case		The locket is round and very shallow in the photo: can it really hold a picture?
+locket-102	locket	CRITICAL	FIT	pend_locket_case		How are the two photos inside kept from falling out?
+locket-103	locket	CRITICAL	WEAK	pend_locket_case	walls 0.8; nothing on the strength of a pierced lid	The front has pierced work so the inside shows: how strong is the lid?
+locket-104	locket	CRITICAL	WEAK	pend_locket_hinge_catch	snap bead or friction pin; nothing on adjusting a loose snap	The snap has gone loose in wear: what design allows it to be adjusted?
+locket-105	locket	CRITICAL	MISSING		where the bail sits so the lid opens clear of the chain	How is the bail attached so the locket opens without the chain in the way?
+locket-106	locket	USEFUL	WEAK	pend_locket_hinge_catch	two-half hinge only; no leaves for four pictures	A locket for four pictures: how do the leaves hinge?
+locket-107	locket	CRITICAL	FIT	locket_make_method		Should the lid and case be cast or die struck for this thin look?
+locket-108	locket	CRITICAL	FIT	sealed_keepsake_heat		The locket holds a lock of hair or ashes: what closure and what warning?
+locket-109	locket	CRITICAL	WEAK	locket_hinge_and_opening	side hinge; nothing on the hinge line of a heart outline	Heart shaped locket: where does the hinge go so it closes true?
+locket-110	locket	CRITICAL	FIT	pend_locket_case		The lid rim does not meet after casting: what allowance did I need?
+locket-111	locket	USEFUL	HIDDEN	raised_and_engraved_letters	metal under engraving not asked for a locket	Where is the engraving for a message and how much metal under it?
+locket-112	locket	CRITICAL	WEAK	pend_weight_two_grades	pendant grades; none for a locket	What weight should a 30 mm locket be so it does not feel flimsy?
+name_pendant-101	name_pendant	CRITICAL	FIT	name_cut_out_floors		The photo shows the name with one very long thin tail under it: will it bend?
+name_pendant-102	name_pendant	CRITICAL	FIT	dot_of_latin_letter		A letter like i or j has a floating dot: how is it attached?
+name_pendant-103	name_pendant	CRITICAL	FIT	pend_name_letters		Where do the chain rings go when the first and last letters are tall?
+name_pendant-104	name_pendant	CRITICAL	FIT	pend_name_letters		The customer spells the name in a way that looks like an error: what do I do?
+name_pendant-105	name_pendant	CRITICAL	FIT	stones_on_letters		Small diamonds on the first letter only: how is that letter widened?
+name_pendant-106	name_pendant	USEFUL	FIT	pend_name_letters		Which font weight reads best at 35 mm length?
+name_pendant-107	name_pendant	CRITICAL	WEAK	agent/skills/lettering.md:105	typed characters and a proof; nothing on final forms	A name in Hebrew: what must I check in direction and final letter forms?
+name_pendant-108	name_pendant	CRITICAL	FIT	two_names_one_pendant		Two names interlocking: how do I keep both readable and strong?
+name_pendant-109	name_pendant	CRITICAL	WEAK	pend_name_letters	width 25-45; no length at which to split or refuse	The name is very long: at what length do I split it in two lines or refuse?
+name_pendant-110	name_pendant	CRITICAL	WEAK	name_cast_or_cut	sheet thickness for a cut name; no anti-twist rule	How thick so the name does not twist when the chain pulls?
+name_pendant-111	name_pendant	CRITICAL	FIT	handwriting_to_pendant		A child's handwriting from a photo: how much can I thicken the lines?
+name_pendant-112	name_pendant	USEFUL	FIT	mens_finish_scratch		High polish or brushed face for a name, and how does it wear?
+brooch-101	brooch	CRITICAL	FIT	brooch_free_standing_parts		The brooch photo has a stem of thin leaves sticking out: what stops them bending on the cloth?
+brooch-102	brooch	CRITICAL	MISSING		a brooch that also works as a hair clip	It must work as brooch and hair clip: what findings and where?
+brooch-103	brooch	CRITICAL	FIT	agent/skills/weight.md:55		The piece is large and very light in look: how do I hollow or pierce to keep weight down?
+brooch-104	brooch	CRITICAL	FIT	brooch_pin_place		How is a long bar brooch kept from rotating?
+brooch-105	brooch	CRITICAL	FIT	fin_solder_order		Stones over the area where the joint is soldered behind: how do I keep them safe?
+brooch-106	brooch	USEFUL	WEAK	brooch_pin_place	pin side and height; no lapel position	Which position on the lapel, and does it change the pin direction?
+brooch-107	brooch	CRITICAL	WEAK	swivel_and_trembler_gap	spring wire said, no gauge	A trembling butterfly is asked: what spring wire and how fixed?
+brooch-108	brooch	CRITICAL	WEAK	tie_bar_back	tie tack named, no post length	The customer wants a tie tack style pin instead: what clutch and post length?
+brooch-109	brooch	CRITICAL	FIT	brooch_catch_choice		The safety catch type for an antique style piece?
+brooch-110	brooch	USEFUL	WEAK	unseen_side_choice	no word on a separate pierced backing plate	Should the backing be a separate pierced plate?
+brooch-111	brooch	CRITICAL	FIT	agent/skills/uncut_stones.md:29		A cameo from the customer is to be framed: what holds it without cracking?
+brooch-112	brooch	CRITICAL	WEAK	brooch_pin_fit	no clearance number for fabric	How much must the pin clear the back so fabric folds fit under it?
+chain-101	chain	CRITICAL	WEAK	collar_graduation	graduation steps; not whether bought or made	The photo shows a chain graduating from thick to thin: can it be bought or must it be made?
+chain-102	chain	CRITICAL	MISSING		paperclip link proportion and wire	Paperclip links: what proportion and wire so they do not spread?
+chain-103	chain	CRITICAL	WEAK	chain_strength	solid against hollow rope; nothing on franco or wheat	A franco or wheat chain broke: what design choice prevents it?
+chain-104	chain	USEFUL	WEAK	extender_and_ends	extender weight; nothing on matching an old chain	How do I match a new chain extension to the customer's old chain?
+chain-105	chain	CRITICAL	FIT	chain_strength		Rope chain of 4 mm: hollow or solid for a man who never takes it off?
+chain-106	chain	CRITICAL	FIT	stations_into_bought_chain		The chain carries stations with stones: how are stations fixed so they do not slide?
+chain-107	chain	CRITICAL	HIDDEN	anklet_build	anklet clasp row on the bracelet page only	What length and clasp for an anklet with small bells?
+chain-108	chain	CRITICAL	WEAK	pend_tube_bail	tube wall; nothing on links wearing the bail	A chain threaded through the pendant: will the links wear the bail?
+chain-109	chain	USEFUL	FIT	chain_grams		How do I quote gram weight before ordering bought chain?
+chain-110	chain	CRITICAL	WEAK	hollow_chunky_drop_sizing	walls for drops and hoops, not chain links or their joint	Chunky hollow links from the photo: how thick the wall and where the joint?
+chain-111	chain	CRITICAL	FIT	extender_and_ends		Which end of the chain gets the hallmark tag?
+chain-112	chain	CRITICAL	MISSING		how a two-colour curb is made	A two colour curb: how are the colours made?
+tennis-101	tennis	CRITICAL	WEAK	line_link_pitch	pitch by round diameter; nothing for ovals set across	The stones in the photo are oval, set across: what changes in the link?
+tennis-102	tennis	CRITICAL	WEAK	link_must_not_turn	joint direction; graduation rule is for a collar	The bracelet graduates from 5 mm at the centre to 2 mm: how are links built?
+tennis-103	tennis	CRITICAL	FIT	clasp_safety		How many safeties and which for a bracelet with expensive stones?
+tennis-104	tennis	CRITICAL	FIT	brc_line_links		A link broke at the eye: which dimension was too small?
+tennis-105	tennis	USEFUL	HIDDEN	bezel_outer_diameter	bezel width and weight not on the bracelet page	Bezel links instead of claws: how much wider and heavier?
+tennis-106	tennis	CRITICAL	FIT	brc_line_links		The bracelet must not show metal between stones: how close can links sit and still bend?
+tennis-107	tennis	CRITICAL	MISSING		three rows linked across	Three rows side by side: how do the rows link across?
+tennis-108	tennis	CRITICAL	WEAK	halo_distance_snag	halo only; no snag check for a line of stones	How do I check the stones will not catch hair and jumpers?
+tennis-109	tennis	CRITICAL	WEAK	brc_resize	links removed beside the clasp; nothing on clasp length for a small wrist	The customer's wrist is very small: how many links come out and is the clasp too long?
+tennis-110	tennis	USEFUL	FIT	lab_grown_same_seat		Lab grown or natural, does anything in the mount change?
+tennis-111	tennis	CRITICAL	WEAK	box_clasp_sheet	tongue size; not how to hide it in one pitch	The box tongue is visible between stones: how is its length hidden in one pitch?
+tennis-112	tennis	CRITICAL	WEAK	brc_print_and_cast	orientation given for bangle halves, not small links	What print orientation for dozens of tiny links so none fail?
+link_bracelet-101	link_bracelet	CRITICAL	FIT	cast_link_clearance		The links in the photo are interlocking double Cs with no visible joint: how do I assemble them?
+link_bracelet-102	link_bracelet	CRITICAL	FIT	brc_drape		Panel bracelet with large flat plates: how wide before it stands off the wrist?
+link_bracelet-103	link_bracelet	CRITICAL	MISSING		balancing stones on every second link	Links with stones only on every second one: how do I balance the weight?
+link_bracelet-104	link_bracelet	CRITICAL	FIT	agent/skills/wear_repair.md:50		Where is the thinnest place on an interlocked oval link that will wear through?
+link_bracelet-105	link_bracelet	USEFUL	WEAK	box_clasp_sheet	built into a heavy curb link only	Can the clasp be made to look like one of the links?
+link_bracelet-106	link_bracelet	CRITICAL	FIT	hinge_pin_rivet		The bracelet uses rivets through knuckles: what rivet head and how much pin?
+link_bracelet-107	link_bracelet	CRITICAL	FIT	brc_id_and_charm		A man's ID link bracelet: what thickness of name plate and how curved?
+link_bracelet-108	link_bracelet	CRITICAL	FIT	bracelet_allowance_by_width		How tight is comfortable for a heavy bracelet that slides?
+link_bracelet-109	link_bracelet	CRITICAL	FIT	hollow_or_solid		Each link is a small hollow dome: how are they drained and closed?
+link_bracelet-110	link_bracelet	USEFUL	FIT	brc_weight_two_grades		How do I price grams before modelling all links?
+link_bracelet-111	link_bracelet	CRITICAL	FIT	clasp_choice		A toggle closure on a heavy bracelet: will it open by itself?
+link_bracelet-112	link_bracelet	CRITICAL	WEAK	cast_apart_and_locate	peg and seat; nothing on solder colour between two metals	Links of two metals: how are they joined without solder colour showing?
+bangle-101	bangle	CRITICAL	FIT	brc_cuff_gap		The photo shows an open bangle ending in two stones: how does it go on without stretching?
+bangle-102	bangle	CRITICAL	WEAK	tr_burma_strand	floor for a burma strand; no word on a plain 2 mm bangle losing round	A thin stacking bangle of 2 mm: will it go out of round?
+bangle-103	bangle	CRITICAL	HIDDEN	bangle_over_stiff_thumb	measure the folded hand, filed under sculpted heads	Slip-on bangle: how is the inner diameter chosen from the hand?
+bangle-104	bangle	CRITICAL	FIT	unscrewing_parts		A screw motif bangle that needs a tool to open: how is it made?
+bangle-105	bangle	CRITICAL	HIDDEN	pave_on_a_flexing_part	no stone across a joint, filed under pave	Pave runs across the hinge in the photo: how is the seam handled?
+bangle-106	bangle	USEFUL	FIT	agent/skills/wearing.md:53		Flat, half round or comfort inside?
+bangle-107	bangle	CRITICAL	FIT	bangle_hollow_build		The bangle is very wide and domed: how is it made hollow and closed?
+bangle-108	bangle	CRITICAL	FIT	hinge_wall_and_pin		The hinge is loose and rattles: what clearance did I need?
+bangle-109	bangle	CRITICAL	WEAK	box_tongue_spring	tongue material; nothing on a stop against flattening	How is the box clasp spring protected from being flattened?
+bangle-110	bangle	CRITICAL	WEAK	gulf_child_gold	says adjustable; no safe mechanism	A baby bangle that grows: what adjustable mechanism is safe?
+bangle-111	bangle	CRITICAL	FIT	brc_print_and_cast		What supports keep a 7 mm bangle half from warping in the kiln?
+bangle-112	bangle	USEFUL	WEAK	bangle_first	list of questions; nothing on a surprise order	What do I ask when the customer says it is for their mother as a surprise?
+turkish-101	turkish	CRITICAL	FIT	tr_burma_build		The photo shows an Adana style burma with many twists: how many strands and what twist pitch?
+turkish-102	turkish	CRITICAL	FIT	granule_diameter		A filigree brooch with granules: how are granules cast so they stay distinct?
+turkish-103	turkish	CRITICAL	FIT	gulf_coins		Customer brings a photo of a set with coins hanging: how are real coins mounted?
+turkish-104	turkish	CRITICAL	WEAK	tr_ottoman_stones	cabochon collet; no emerald warning	An Ottoman ring with a large uncut emerald: what setting and what warning?
+turkish-105	turkish	CRITICAL	FIT	tr_bangle_types		What does the customer mean by a sarnel bangle and what do I confirm?
+turkish-106	turkish	CRITICAL	FIT	gulf_finish		A Turkish wedding band with a diamond cut pattern: can it be cast?
+turkish-107	turkish	USEFUL	HIDDEN	fin_matte_order	finishing order not on the bracelet or Turkish page	Matte and bright stripes on a bilezik: in what order are they finished?
+turkish-108	turkish	CRITICAL	HIDDEN	enamel_on_a_pendant	karat for enamel filed under pendant	Enamel flowers in the photo: which karat takes enamel and what cell depth?
+turkish-109	turkish	CRITICAL	HIDDEN	fin_quality_check	weight tolerance filed under casting	22k bangles sold by gram: how close must my model weight be?
+turkish-110	turkish	CRITICAL	WEAK	tr_hasir_build	woven band; no way to fix a medallion to it	A mesh band with a central medallion: how is the medallion fixed to the weave?
+turkish-111	turkish	USEFUL	MISSING		tulip proportion readable at 15 mm	Which Ottoman tulip proportion keeps it readable at 15 mm?
+turkish-112	turkish	CRITICAL	FIT	link_must_not_turn		A heavy necklace of hinged medallions: how are they joined to hang flat?
+gulf-101	gulf	CRITICAL	FIT	gulf_drops_and_fringe		The photo shows a 21k choker with many tiny hanging balls: how is each one attached so none drops?
+gulf-102	gulf	CRITICAL	FIT	gulf_hand_ornament		A wide kaff with five finger rings: how are different finger sizes handled?
+gulf-103	gulf	CRITICAL	WEAK	gulf_belt	ask grams and hollow; no total weight or support rule	A belt for a bride: what total weight and how is it supported?
+gulf-104	gulf	CRITICAL	FIT	gulf_set_weight		Customer wants exactly 100 grams for the whole set: how do I hit it?
+gulf-105	gulf	CRITICAL	MISSING		a long pendant necklace swinging and tangling	Long pendant necklace reaching the waist: how is it kept from swinging and tangling?
+gulf-106	gulf	CRITICAL	WEAK	gulf_bangle_width	one bangle width; no clearance for a stack	Bangles to be worn as a stack of twelve: what clearance and width?
+gulf-107	gulf	USEFUL	MISSING		what Bahraini or Kuwaiti style means	What does a customer mean by Bahraini or Kuwaiti style?
+gulf-108	gulf	CRITICAL	FIT	gulf_head_piece		A head piece with chains over the hair: what hooks hold it?
+gulf-109	gulf	CRITICAL	WEAK	gulf_stones_and_daily	bought pearls; no replaceable fixing	Pearls mixed into 21k work: how are they fixed so they can be replaced?
+gulf-110	gulf	CRITICAL	MISSING		a ring over two fingers	A large ring covering two fingers: is it wearable and how is it sized?
+gulf-111	gulf	USEFUL	FIT	gulf_earring_weight		Earrings so heavy they need support: what chain over the ear?
+gulf-112	gulf	CRITICAL	HIDDEN	chunky_hoop_hollow_fill	filling must be told, filed under hoops	The set must be packed and resold by weight: what stones or filler must be declared?
+islamic-101	islamic	CRITICAL	FIT	isl_long_text		The photo shows Ayat al-Kursi in a tiny disc: at what size do I refuse?
+islamic-102	islamic	CRITICAL	FIT	isl_text_source		Calligraphy shaped like a bird: how do I verify the text before modelling?
+islamic-103	islamic	CRITICAL	FIT	isl_text_source		The customer cannot read Arabic and sends a picture: how do I confirm what it says?
+islamic-104	islamic	CRITICAL	HIDDEN	swivel_and_trembler_gap	clearance for a turning part filed under brooch and spinners	A rotating geometric disc within a frame: how is it pivoted?
+islamic-105	islamic	CRITICAL	FIT	stones_on_letters		Allah pendant with stones: where may stones sit without breaking letters?
+islamic-106	islamic	CRITICAL	WEAK	child_small_parts	child safety of the fastening; no size	A mashallah pendant for a baby: what size and fastening?
+islamic-107	islamic	USEFUL	MISSING		grid module of a square Kufic composition	Kufic square composition: what grid module casts well?
+islamic-108	islamic	CRITICAL	WEAK	isl_crescent	star points to horn; nothing on joining a name	A crescent and name together: how are they joined?
+islamic-109	islamic	CRITICAL	WEAK	isl_pattern_on_round	one sector rotated; nothing on closing the dome	An openwork dome with repeating stars as an earring: how is it built and closed?
+islamic-110	islamic	CRITICAL	WEAK	isl_tasbih	parts of the string; not how the cord is secured in the cap	A prayer bead tassel cap in gold: how is the cord secured?
+islamic-111	islamic	USEFUL	FIT	isl_finish		What finish makes engraved verses readable?
+islamic-112	islamic	CRITICAL	MISSING		resizing a band carrying words	A ring with Arabic around the band: how is it resized without cutting words?
+casting-101	casting	CRITICAL	FIT	casting_fins		The wax or resin pattern came out with a thin fin across openings: what caused it?
+casting-102	casting	CRITICAL	WEAK	fin_anneal_quench	annealing and cracking; not how to true an oval ring	A cast ring is oval after quenching: how do I true it without cracking?
+casting-103	casting	CRITICAL	FIT	casting_and_finishing		Which areas of a model need extra stock because the sprue is cut there?
+casting-104	casting	CRITICAL	FIT	check_casting_before_setting		How do I check a delivered casting for porosity before setting stones?
+casting-105	casting	CRITICAL	FIT	cast_apart_and_locate		Heavy and hair thin parts in one piece: cast together or separate?
+casting-106	casting	CRITICAL	MISSING		black firescale on a casting	Black firescale on the surface: what now and what to change?
+casting-107	casting	CRITICAL	FIT	porous_spot_repair		A casting has an incomplete tip: repair by laser or recast?
+casting-108	casting	CRITICAL	FIT	box_tongue_spring		What hardness treatment after casting for a clasp spring?
+casting-109	casting	USEFUL	FIT	knowledge/expert/gold_production/engine_defaults.yaml:251		What resolution should the STL export be so facets do not show?
+casting-110	casting	CRITICAL	WEAK	cast_two_weights	two weights of one piece; nothing on two alloys in one tree	Can two karats or colours be cast in the same tree?
+casting-111	casting	CRITICAL	FIT	shrinkage_by_route		A wax carver's original is to be reproduced: what shrinkage through a mould?
+casting-112	casting	CRITICAL	FIT	flat_thin_plate_warping		How do I keep a flat thin plate from sinking or warping in casting?
+cufflinks-101	cufflinks	CRITICAL	FIT	cufflink_heavy		What back mechanism for a heavy cufflink face from this photo?
+cufflinks-102	cufflinks	CRITICAL	WEAK	cufflink_size	stem length from the cuff; no post thickness	How long and thick is the post between face and back?
+cufflinks-103	cufflinks	CRITICAL	FIT	cufflink_heavy		Faces of 20 mm: how heavy before they drag the cuff?
+cufflinks-104	cufflinks	CRITICAL	HIDDEN	link_section_against_stretch	link strength rule filed under chains and bracelets	Chain link cufflinks: how are the chain links made strong enough?
+cufflinks-105	cufflinks	CRITICAL	FIT	cufflink_face_mirror		Are the two faces mirrored when the motif has a direction?
+cufflinks-106	cufflinks	CRITICAL	FIT	cufflink_refuse		The swivel joint is cast: will it work or must it be bought?
+cufflinks-107	cufflinks	CRITICAL	HIDDEN	text_on_a_worn_ring	raised against engraved wear filed under ring	The customer's initials on each face: raised or engraved for wear against a desk?
+cufflinks-108	cufflinks	USEFUL	WEAK	cufflink_size	face sizes; nothing on reading proportions from an angle	Oval, square or round from a photo at an angle: what proportions?
+cufflinks-109	cufflinks	CRITICAL	HIDDEN	claws_for_fragile_and_active	setting choice against knocks filed under bracelet	A stone set in each face: which setting survives knocks?
+cufflinks-110	cufflinks	CRITICAL	MISSING		where cufflinks are hallmarked	Where are cufflinks hallmarked?
+cufflinks-111	cufflinks	USEFUL	MISSING		whether the back is decorated	Should the back be decorated too?
+cufflinks-112	cufflinks	CRITICAL	MISSING		where the post joins the back of a cufflink face	Where on the face back does the post join so the face sits straight?
+tie_bar-101	tie_bar	CRITICAL	FIT	tie_bar_size		How long is a tie bar for a slim tie and a wide tie?
+tie_bar-102	tie_bar	CRITICAL	FIT	tie_clip_spring		What holds the bar on the tie: clip spring or slide, and can it be cast?
+tie_bar-103	tie_bar	CRITICAL	FIT	tie_clip_spring		The spring jaw lost its grip: which material should it have been?
+tie_bar-104	tie_bar	CRITICAL	WEAK	tie_bar_with_stones	1.5 to 2.0 for a set bar; no floor against squeezing	How thick is the bar so it does not bend when squeezed?
+tie_bar-105	tie_bar	CRITICAL	FIT	tie_bar_refuse		Teeth on the inside of the jaw: will they damage silk?
+tie_bar-106	tie_bar	USEFUL	MISSING		where on the bar the motif sits	Where on the bar does the motif sit?
+tie_bar-107	tie_bar	CRITICAL	HIDDEN	inside_inscription_size	letter height filed under lettering, not on the tie bar page	A name engraved along the bar: what letter height on a 5 mm bar?
+tie_bar-108	tie_bar	CRITICAL	WEAK	tie_bar_back	clip types; nothing on sag under a heavy motif	A heavy animal motif on the bar: will the clip sag?
+tie_bar-109	tie_bar	CRITICAL	FIT	agent/skills/findings.md:7		A tie tack with a chain: what parts are bought?
+tie_bar-110	tie_bar	CRITICAL	MISSING		what a cufflink and tie bar set keeps the same	A matching set of cufflinks and tie bar: what do I keep the same?
+tie_bar-111	tie_bar	USEFUL	FIT	mens_finish_scratch		What finish so fingerprints and scratches show least?
+tie_bar-112	tie_bar	CRITICAL	FIT	tie_bar_with_stones		A stone set on a tie bar: how deep can the setting be if the bar is thin?
+religious_pendant-101	religious_pendant	CRITICAL	WEAK	thinnest_arm_of_a_cross	arm floor; not how the figure is attached	The photo shows a crucifix with a figure: how is the figure attached and how thin may the arms be?
+religious_pendant-102	religious_pendant	CRITICAL	FIT	sacred_sign_unchanged		An openwork Orthodox cross: which bars must be kept exactly?
+religious_pendant-103	religious_pendant	CRITICAL	WEAK	monogram_order_and_interlace	crossing gap for letters; nothing said for a star	A Star of David made of two interlaced triangles: how is the interlacing made strong?
+religious_pendant-104	religious_pendant	CRITICAL	WEAK	pend_medallion_relief	relief depth; not whether it may be copied	A Miraculous Medal from a photo: may I copy it and what detail survives at 15 mm?
+religious_pendant-105	religious_pendant	CRITICAL	FIT	thinnest_arm_of_a_cross		A Latin cross of thin square wire: where does it break and how thick must it be?
+religious_pendant-106	religious_pendant	CRITICAL	FIT	pend_bail_facing		The bail of a cross: does it face front or side, and how fixed to the top arm?
+religious_pendant-107	religious_pendant	CRITICAL	HIDDEN	sharp_points_blunted	terminal tip size filed away from crosses	A Coptic or Armenian cross with fine terminals: what minimum at the tips?
+religious_pendant-108	religious_pendant	CRITICAL	WEAK	sacred_sign_unchanged	orientation stays; no curve thickness	An Om pendant: what orientation and curve thickness must be checked?
+religious_pendant-109	religious_pendant	USEFUL	MISSING		stones per arm so a cross looks centred	A cross with stones: which arm gets how many so it looks centred?
+religious_pendant-110	religious_pendant	CRITICAL	WEAK	child_small_parts	safety; no size for a christening cross	A baby's christening cross: what size and what to avoid?
+religious_pendant-111	religious_pendant	CRITICAL	FIT	sealed_keepsake_heat		A reliquary pendant holding a small relic: how is it closed permanently?
+religious_pendant-112	religious_pendant	CRITICAL	MISSING		what to ask when two faiths' signs are combined	A customer asks to combine symbols of two faiths in one pendant: what do I ask before drawing?
+children-101	children	CRITICAL	HIDDEN	earring_back_for_child	child's back row not on the earring page or in the search	Stud earrings for a six month old: what back and what size?
+children-102	children	CRITICAL	WEAK	clasp_pull_force	neck chain breakaway, not an ID bracelet	A child's ID bracelet must break if caught: how is that designed?
+children-103	children	CRITICAL	FIT	child_small_parts		What minimum size may any detachable element have for a toddler?
+children-104	children	CRITICAL	MISSING		ring for a five year old	The ring for a five year old: what size and is it sensible at all?
+children-105	children	CRITICAL	WEAK	gulf_child_gold	no loose parts; not whether or how to set stones	Can stones be used on a baby bangle, and set how?
+children-106	children	CRITICAL	FIT	child_chain_length		A bracelet meant to fit from age one to four: how adjustable?
+children-107	children	CRITICAL	MISSING		edges and thickness for a chewed piece	Edges and thickness for something that will be chewed?
+children-108	children	CRITICAL	WEAK	gulf_child_gold	breakaway cord; no weight	A pendant for a school child: what weight and cord or chain?
+children-109	children	USEFUL	WEAK	gulf_child_gold	18k or 21k by the family; nothing on knocks	Which karat for a child's gift that gets knocked about?
+children-110	children	CRITICAL	MISSING		a customer asks for a cartoon character	A cartoon character charm is requested from a photo: what do I say?
+children-111	children	CRITICAL	WEAK	brooch_refuse	refusals for adults; nothing on a newborn	Pin brooch for a newborn's blanket: acceptable or refused?
+children-112	children	CRITICAL	FIT	child_metal_limits		What do I write on the order sheet about safety testing?
+parts-101	parts	CRITICAL	FIT	cast_apart_and_locate		The piece is delivered as three parts: how does the bench know which goes where?
+parts-102	parts	CRITICAL	HIDDEN	separate_part_gap	peg clearance row not reached	What gap between a peg and its hole for soldering?
+parts-103	parts	CRITICAL	FIT	two_tone_masking		A two colour ring cast in two shells: how is the seam hidden?
+parts-104	parts	CRITICAL	FIT	swivel_and_trembler_gap		A moving flower centre that spins: how is it retained after assembly?
+parts-105	parts	CRITICAL	FIT	fin_matte_order		Which surfaces must be polished before assembly because no wheel reaches them later?
+parts-106	parts	CRITICAL	FIT	fin_solder_order		Stones are set in one part before joining: what joining method is safe?
+parts-107	parts	CRITICAL	WEAK	cast_apart_and_locate	reasons to split; not where to cut a sculpture	A large sculpture split for printing: where is the cut line placed?
+parts-108	parts	CRITICAL	WEAK	unscrewing_parts	fine thread 3 to 4 turns; no size	Screwed joint between parts: what thread size can a jeweller tap in gold?
+parts-109	parts	USEFUL	WEAK	fin_caster_order	bought parts listed; nothing on spares and pins	How are spare parts and pins listed for the maker?
+parts-110	parts	CRITICAL	FIT	hollow_halves_joined		A hollow piece closed with a back plate: how is the plate located and fixed?
+parts-111	parts	CRITICAL	WEAK	cast_apart_and_locate	peg left long; nothing on shrinkage gaps	The parts do not meet after casting because of shrinkage: what was the remedy in the design?
+parts-112	parts	CRITICAL	FIT	knowledge/expert/sizing_findings/vs_designer_files.csv:28		How are cast parts and bought findings separated in the files?
