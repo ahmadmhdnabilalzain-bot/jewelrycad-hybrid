@@ -88,6 +88,22 @@ def test_the_sign_off_writes_every_part_and_says_the_joint():
         assert any('cast in 2 parts' in r for r in rep['remarks']), rep['remarks']
 
 
+def test_a_part_no_machine_makes_is_refused_though_the_joined_piece_hides_it():
+    """A 0.15 mm pin 3 mm long on the band that sits in a bore of the block over it: joined it is solid metal, cast alone it is a hair."""
+    hole = m3d.Manifold.cylinder(6, 8.65, 8.65, 256, True).rotate((90, 0, 0))
+    band = m3d.Manifold.cylinder(3.0, 10.15, 10.15, 256, True).rotate((90, 0, 0)) - hole
+    band -= m3d.Manifold.cube((8, 3.0, 20), True).translate((0, 0, 19.9))
+    pin = m3d.Manifold.cylinder(3.4, 0.075, 0.075, 32).translate((0, 0, 9.5))         # rooted in the band
+    top = m3d.Manifold.cube((5, 3.0, 3.0), True).translate((0, 0, 11.4)) - pin
+    order = checklist.Order('ring', inner_diameter_mm=17.3, design='pinned', joint='soldered')
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(_mesh(band + pin + top), [], order, out, photo_stones=[],
+                                 parts=(('band', _mesh(band + pin)), ('top', _mesh(top))))
+    assert any(f.startswith('part band: machines:') for f in rep['failing']), rep['failing']
+    assert not any(f.startswith(('machines:', 'joint')) for f in rep['failing']), rep['failing']
+    assert set(rep['part_machines']) == {'band', 'top'}, rep.get('part_machines')
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

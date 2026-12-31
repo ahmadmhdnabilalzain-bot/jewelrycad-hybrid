@@ -31,7 +31,8 @@ joined body. `engine/bench/joint.py`: each part one closed casting, no overlap, 
 another (faces within 0.03 mm, told on the sheet with mm2; no size floor, none sourced). Each part gets its own STL, casting analysis
 and nick search. A stone with `extra['set_before'] = <part>` is read by the setter check without that part, as a real refusal.
 Test `engine/bench/test_joint.py` (5). Not done: a lightened version of a joined piece must be the builder's own (automatic lighten
-leaves `parts` stale and is refused as "do not add up"); no machines table per part.
+leaves `parts` stale and is refused as "do not add up"); each part has its machines table (`part_machines` in the
+report; a part nobody makes is refused).
 
 ## Setter: the lean decides (for a setter to settle)
 rg154, pusher 0.5 / 2.4; beads short of 28 flower beads at a lean of 20 / 30 / 40 degrees (under 0.1 mm but passing in brackets):
