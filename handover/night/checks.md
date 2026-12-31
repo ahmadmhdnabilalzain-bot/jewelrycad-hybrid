@@ -2,19 +2,18 @@
 
 Branch `claude/night-checks` (from `claude/eloquent-mccarthy-i5h0l3` at 368ba76c).
 ## 1. Setter access: done, in mm to spare
-`engine/bench/setter.py` in `checklist.sign_off`: per stone set after casting, room on the way in, and per claw or bead for a
+`bench/setter.py` in `sign_off`: per stone set after casting, room on the way in, and per claw or bead for a
 pusher (0.5 tip, 2.4 at 8 mm; refuses under 0, warns under 0.1) and a graver (told only). `set_before` makes a note instead.
 rg154: old builds miss 2 to 3 beads (bench found 2), e5fae7e flower on 3 (-0.016), flower off 0. ring008, rg173, rg230, rg193 and
-the library's claw, bezel and pave pass. Weak: hangs on the lean (30 deg, our judgement); beads short of 28 at 20 / 30 / 40 deg are
+the library's claw, bezel and pave pass. Face order (piece-2) fixed. Weak: hangs on the lean (30 deg, our judgement); beads short of 28 at 20 / 30 / 40 deg are
 4 / 3 / 2 (question in `open_questions.yaml`). Reach constants tuned, not sourced; no designer file with stone records to try.
 ## Lead's added work: soldered or laser joint: done
-`Order(joint=..)` with `Piece.parts`: each part one closed casting, no overlap, adds up within 0.5 %, meets another; own STL,
-casting analysis, nick search and machines table (`bench/joint.py`, `test_joint`). A stone's `extra['set_before']` names a part. Not done: automatic lightening of a joined piece is refused.
+`Order(joint=..)` with `Piece.parts`: each a closed casting, no overlap, adding up to 0.5 %, meeting another, checked singly
+(`bench/joint.py`, `test_joint`). `extra['set_before']` names a part. Not done: automatic lightening of a joined piece.
 ## quick_check's silent thin places: done
 Cause: it dropped every patch graded `tip` (under 2 mm2 and nothing hanging on it), so a small blade vanished. Now `thin` is the
-sign-off's own lines: `castability.risky_walls` counts the places under 0.5 mm, then lists blades, bars and tips (under 1 mm long)
-apart, thinnest first. Test in
-`engine/bench/test_quick_check.py`. Places under 0.25 mm2 are listed by neither, as before. Not run on the kada itself.
+sign-off's own lines: `castability.risky_walls` counts places under 0.5 mm, then lists blades, bars and tips, thinnest first
+(`bench/test_quick_check.py`). Places under 0.25 mm2 are listed by neither, as before. Not run on the kada itself.
 ## Windows: done
 Cause: `bench.openings.compare` existed and nothing in the sign-off called it. `break_through.check` now does: every opening of the
 photo from 0.2 % of the piece's pixels (and 200 px) must be in the build, from the same camera, at 0.75 to 1.33 of its area, all the
@@ -32,7 +31,6 @@ Any lower line from 0.73 to 1.00 parts passed from refused; 0.75 stays (a higher
 on it). No judged piece shows one too large, so 1.33 has no number against it and stays.
 Under 0.4 mm on the photo (lead's decision): a reading element with `widened: yes` passes at 0.4 to 0.5 mm (+0.1, a wax
 printer's accuracy) and the sheet tells the customer; a longer, wider or undeclared one is refused. `test_break_through`.
-Face order (piece-2's find), fixed: a bead's own point stood in its tool's way; its body is now told by place (0.03 left).
 ## Hinge: done
 `engine/bench/hinge.py`, from piece-3's two `opens.py`: a piece declares `model.Piece.hinges=[model.Hinge(motion, moves,
 removed=, pressed=, mouth_at=, mouth_mm=)]`; the sign-off turns it (every degree to 10, then every 5) and refuses halves that
@@ -45,9 +43,8 @@ rehearsal_r4, rehearsal_r5, met446732, met451447 must declare (builders' files, 
 | armlet 060936ae (3 of 3 readers) | jams within 1 deg, 2.4 mm3 | 2.5 mm3 |
 | rehearsal_r4; N7 | free to 35; 40 deg | r4's own: 35 |
 | rehearsal_r5, each arm with its end clear | free to 15 deg either way | none names an angle |
-The jeweller's handover now packs hinges, and `Piece.parts` (lost since the joint work). A 0 degree or empty hinge is refused.
-Not covered: that the pin holds is the assembly's links; taking a pin out along its keyway (armlet) stays in its opens.py;
-earring hoops, pin backs and rehearsal_r7's drop are not bangle_hinged and are not asked for a hinge.
+The jeweller's handover packs hinges and `Piece.parts`. A 0 degree or empty hinge is refused. Not covered: that the pin holds;
+taking a pin out along its keyway (armlet); hoops, pin backs and r7's drop, which are not bangle_hinged.
 ## Items 4 and 13: done
 `seats.pave_bead`: one floor, 0.50 / 0.55 (21k / 22k), no 22k micro pave, in `pave_field`, `surface_pave`, `cad.heads`; the job,
 escalation and synth pass the order's karat; a refused field is listed as skipped. milgrain 0.35 -> 0.4 (DQ-021). `test_bead_floors`.
