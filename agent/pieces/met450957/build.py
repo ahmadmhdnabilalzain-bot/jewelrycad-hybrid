@@ -878,37 +878,39 @@ def cast_solid(step: float) -> trimesh.Trimesh:
     return one_body(repair.from_manifold(casting.simplify(SIMPLIFY_MM)))
 
 
-HOOP_WALL, TABLE_WALL = 1.0, .85       # mm the light version's beds are laid out with; measured, .1 more stays
-LIGHT_FROM = 190, 350                  # deg round the finger, 270 the bottom; higher up a look along the finger sees it
-# (from, to deg round the finger, from, to y mm): bore that the main view sees through the lace keeps its full metal
-LIGHT_SEEN = ((183, 211, .3, 2.6), (257, 277, -1.1, .1), (326, 349, -.1, 2.6))
-LIGHT_GRID = .09                       # mm
+# the light version's two beds in the finger side of the hoop. 1 mm stays over them, and the very bottom stays whole: the main view
+# sees it through the lace. decided
+BED = 306, 21.5, 1.0                   # deg round the finger (270 the bottom) of its middle, half its length in deg, mm deep
+BED_WIDE = 1.42, 2.02                  # mm, half its width at its lower end and at its upper
+BED_GRID = .06                         # mm
 
 
-def bed(face, into, outside, wall, deepest, allowed):
-    """A shallow bed to cut out of a hidden face: `face` its places (rows, columns, 3), `into` the way into the metal there.
-    Everywhere `wall` mm stay to the metal's other faces (`outside`, a tree of their points)."""
+def bed():
+    """One of them, a long shape with round corners, a flat floor and a round foot, as a solid to cut."""
     import manifold3d as m3
-    from scipy.ndimage import gaussian_filter, minimum_filter
 
-    depth = np.full(face.shape[:2], deepest)
-    for deep in np.arange(deepest, -.41, -.05):                     # the deepest place that every place above it allows
-        near = outside.query(face + deep * into, workers=1)[0] < wall + .03
-        depth[near] = deep - .05
-    depth = np.minimum(depth, allowed).clip(-.4)
-    depth = gaussian_filter(minimum_filter(depth, round(.8 / LIGHT_GRID)), .4 / LIGHT_GRID, mode='constant', cval=-.4)
+    r0 = BORE_MM / 2
+    middle, half, deep = BED
+    turn = np.radians(np.arange(middle - half - 2, middle + half + 2, np.degrees(BED_GRID / r0)))
+    t, y = np.meshgrid(turn, np.arange(-2.4, 2.4, BED_GRID), indexing='ij')
+    u = (np.degrees(t) - middle) / half
+    v = y / (BED_WIDE[0] + (BED_WIDE[1] - BED_WIDE[0]) * ((u + 1) / 2).clip(0) ** 2)
+    side = 3 * (1 - (np.abs(u) ** 5 + np.abs(v) ** 5) ** .2)
+    depth = np.maximum(deep - np.logaddexp(0, (deep - side) * 9) / 9, -.3)
     n, k = depth.shape
     at = np.arange(n * k).reshape(n, k)
 
     def quads(a, b, c, d):
         return np.r_[np.stack([a, b, c], -1).reshape(-1, 3), np.stack([a, c, d], -1).reshape(-1, 3)]
 
+    def sheet(r):
+        return np.stack([r * np.cos(t), y, r * np.sin(t)], -1).reshape(-1, 3)
+
     q = at[:-1, :-1], at[1:, :-1], at[1:, 1:], at[:-1, 1:]
     rim = np.r_[at[:, 0], at[-1, 1:], at[-2::-1, -1], at[0, -2:0:-1]]
-    under, over = np.roll(rim, -1), rim
-    faces = np.r_[quads(*q), quads(*(x + n * k for x in q[::-1])), quads(under, over, over + n * k, under + n * k)]
-    solid = trimesh.Trimesh(np.r_[(face + depth[..., None] * into).reshape(-1, 3), (face - 1.5 * into).reshape(-1, 3)], faces,
-                            process=False)
+    after = np.roll(rim, -1)
+    faces = np.r_[quads(*q), quads(*(x + n * k for x in q[::-1])), quads(after, rim, rim + n * k, after + n * k)]
+    solid = trimesh.Trimesh(np.r_[sheet(r0 + depth), sheet(r0 - .8)], faces, process=False)
     if solid.volume < 0:
         solid.invert()
     man = repair.to_manifold(solid)
@@ -918,34 +920,8 @@ def bed(face, into, outside, wall, deepest, allowed):
 
 
 def lightened(metal: trimesh.Trimesh) -> trimesh.Trimesh:
-    """The light version: a channel in the hoop's finger side and a bed under the table's scrolls. Every outer face, its
-    chasing and every edge stay as they are."""
-    from scipy.ndimage import distance_transform_edt
-    from scipy.spatial import cKDTree
-
-    r0 = BORE_MM / 2
-    points, face = trimesh.sample.sample_surface(metal, 600_000, seed=1)
-    normal, far = metal.face_normals[face], np.hypot(points[:, 0], points[:, 2])
-    bore = ((normal * points * (1, 0, 1)).sum(1) / far < -.7) & (far < r0 + .5)              # it rounds off to its edges
-    under = (normal[:, 2] < -.9) & (np.abs(points[:, 2] - TABLE_Z[0]) < .1)
-
-    turn = np.radians(np.arange(*LIGHT_FROM, np.degrees(LIGHT_GRID / r0)))
-    t, w = np.meshgrid(turn, np.arange(-7, 7, LIGHT_GRID), indexing='ij')
-    out = np.stack([np.cos(t), 0 * t, np.sin(t)], -1)
-    allowed = .5 * np.minimum(turn - turn[0], turn[-1] - turn)[:, None] * r0 - .4             # it runs out softly at both ends
-    for a, b, low, high in LIGHT_SEEN:
-        off = np.hypot(np.maximum(np.maximum(np.radians(a) - t, t - np.radians(b)) * r0, 0), np.maximum(np.maximum(low - w, w - high), 0))
-        allowed = np.minimum(allowed, 1.2 * off - .4)
-    hoop = bed(r0 * out + w[..., None] * (0, 1, 0), out, cKDTree(points[~bore]), HOOP_WALL, 1.6, allowed)
-
-    x, y = np.meshgrid(np.arange(-12, 12, LIGHT_GRID), np.arange(-11, 11, LIGHT_GRID), indexing='ij')
-    below = np.stack([x, y, np.full_like(x, TABLE_Z[0])], -1)
-    # mm from the next place where something hangs under the table, or an opening goes through
-    open_ = LIGHT_GRID * distance_transform_edt(cKDTree(points[under]).query(below, workers=1)[0] < .15)
-    table_ = bed(below, np.array([0, 0, 1.]), cKDTree(points[~under]), TABLE_WALL, .8, 1.2 * open_ - .4)
-    hoop -= finger_hole(BORE_MM - .02)                                                        # only what lies behind each face
-    table_ = table_.trim_by_plane((0, 0, 1), TABLE_Z[0] - .01)
-    man = repair.to_manifold(metal) - hoop - table_
+    """The light version. Every outer face, its chasing and every edge stay as they are."""
+    man = repair.to_manifold(metal) - bed() - bed().scale((-1, 1, 1))
     return one_body(repair.from_manifold(solids.only_body(man, 'met450957 light')))
 
 
@@ -975,8 +951,8 @@ def patina() -> trimesh.Trimesh:
     return repair.from_manifold(man.scale((1, ALONG_FINGER, 1)))
 
 
-def order() -> Order:
-    return Order('ring', karat='18k', colour='yellow', inner_diameter_mm=BORE_MM, design='met450957')
+def order(light: bool = False) -> Order:
+    return Order('ring', karat='18k', colour='yellow', inner_diameter_mm=BORE_MM, design='met450957', opened_back=light)
 
 
 def build(photo: Path, light: bool = False) -> Piece:
@@ -984,7 +960,7 @@ def build(photo: Path, light: bool = False) -> Piece:
                    '0e250ea54e270fd5138c29d0c1b4800000000000024da249a233b0dbe054f1b4f14af15ab0c8e028c451c227124b20000')
     camera = Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})
     metal = cast_solid(STEP_MM)
-    return Piece(lightened(metal) if light else metal, [], order(), camera, [], plated=(('old_gold', patina()),))
+    return Piece(lightened(metal) if light else metal, [], order(light), camera, [], plated=(('old_gold', patina()),))
 
 
 # ---------------------------------------------------------------- pictures and the sign-off
