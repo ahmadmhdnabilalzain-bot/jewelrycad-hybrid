@@ -13,3 +13,5 @@
 - Two neighbours at the left (petals 10 and 11) and the left leaf's stone are up to 0.15 mm smaller and 0.1 to 0.15 mm further apart than read, so that 0.5 mm of gold can stand between them.
 - With the loose ring stood up the piece is about 36 mm high, the museum says 38: the scale comes from the width, the height was not stretched to fit.
 - Rebuild and sign: `python tools/sign_record.py sign met447021=<front view, cut out>`; the readings are at the top of build.py.
+- The thinnest gold is the rim beside the right leaf's red stone, 0.5 mm, in both weights: the photo shows the same. Behind the light one's pocket it is 0.75 mm, measured at every build (a first pocket left 0.60).
+- Where the leaves, bud, bead and ring join, the gold is measured at every build too and refused under 0.6 mm.

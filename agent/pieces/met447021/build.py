@@ -25,16 +25,17 @@ from shapely.geometry import LineString, Polygon
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
-from bench import checklist, forms, look
+from bench import checklist, forms, look, neck
 from bench.bail import Bail
 from bench.camera import facing
 from bench.forms import Ball, Facets, Stroke
 from bench.piece import Piece, own_photo
+from bench.sizes import size
 from final_check import ReadStones
 
 PHOTO = (1989, 1989)
 PHOTO_MARK = '1989x1989:000000000000006000c0008000c002b002b0013003300230007000e00000000000000000000001800300030003000d400d000cc00cc00cc00f00070000000000'
-PX_PER_MM = 39.5                       # 790 px across the flower, 20 mm in the museum's record
+PX_PER_MM = 790 / size('photo flower across')              # 790 px on the front view
 MIDDLE = (993.0, 1335.0)
 
 
@@ -81,25 +82,27 @@ FLOOR = -0.50                          # the trays' floor
 SEAT = -0.92                           # the flat the petals' stones lie on: the gold beside them is burnished over their edge
 RIM, RIB = 0.45, 0.34                  # the flower's edge, and the ribs' tops
 LEAN = 0.7                            # the trays' sides slant: mm out for a mm up
-BACK, BELLY = -2.85, -0.7             # the deepest place of the domed back, and where the flower is widest
+BACK, BELLY = -size('back at its deepest'), -0.7             # the deepest place of the domed back, and where the flower is widest
 COLLET_TOP, COLLET_SEAT = 0.62, -0.18
 COLLET_LOW, COLLET_CREST = 0.16, 0.92  # the collar's height at the stone, and how far out its crest runs
 COLLET_OUT = 1.3                       # how far its foot reaches
 MARKS, MARK_DEEP = 18, 0.13            # the hammer marks round its face
 STEM_Z = -1.35
-EYE_R, EYE_WIRE = 1.52, 1.08           # the ring cast on the bead: middle line's radius, wire
+EYE_R, EYE_WIRE = 1.52, size('cast ring wire')           # the ring cast on the bead: middle line's radius, wire
 EYE_AT = mm((980, 541))
-HANG_R, HANG_WIRE = 3.2, 1.25          # the loose ring: middle line's radius, wire
+HANG_R, HANG_WIRE = 3.2, size('loose ring wire')          # the loose ring: middle line's radius, wire
 HANG_LIES, HANG_TURNED = 31, 13        # degrees: which way it lies, and how far its opening is turned to the viewer
-REMARKS = (
-    'bought, not cast: 1 drawn round jump ring 18k yellow, wire 1.25 mm, 7.65 mm outside; thread it through the cast ring and solder it shut',
-    'stones after casting: lay each flat back on its ledge, then burnish the gold of the tray over its edge all round, as kundan work shows it',
-    'stones are cut to the sizes listed: 7 flat old-cut diamonds (polki or table cut, flat back), 7 ruby cabochons, 2 flat rubies, 1 milky cabochon',
-    'chain, not on the photo and not in the weights: a bought 18k chain up to 3.5 mm thick passes the loose ring; ask its length before paying',
-    'the back stays plain and closed as the museum shows it; polish the domes, leave the trays bright')
+# where two parts meet, px and height of a place in the thick of each: the gold between them is measured, never under JOINT
+JOINT = 0.6
+WAYS = {'left leaf to bud': ((800, 915, -1.3), (955, 960, -1.3)), 'right leaf to bud': ((1145, 915, -1.3), (990, 960, -1.3)),
+        'left leaf to flower': ((720, 1030, -1.3), (775, 1100, -1.5)), 'right leaf to flower': ((1240, 1010, -1.4), (1200, 1100, -1.5)),
+        'bud to flower': ((972, 960, -1.4), (980, 1060, -1.6)), 'bud to neck': ((975, 810, -1.35), (979, 735, -1.35)),
+        'neck to bead': ((979, 760, -1.35), (979, 690, -1.35)), 'bead to cast ring': ((979, 660, -1.35), (980, 602, -1.35))}
 GRID = 0.02
 STEP = 0.05
-WALL = 0.75                            # the light one: gold behind its pocket
+WALL = size('light wall')                            # the light one: gold behind its pocket, measured at every build
+DOMED = 0.17                                         # the back curves away from the pocket's flat floor by this much
+RIM_WALL = size('stone rim')                         # the thinnest gold beside a stone, in both weights
 POCKET_TOP, POCKET_WIDER, LEDGE = -0.85, 0.5, 0.8     # its roof under the collar, mm wider than the stone, the seat left
 
 
@@ -299,12 +302,18 @@ def pocket() -> trimesh.Trimesh:
     """What the light one leaves out: a pocket behind the large stone, open through a round hole in that stone's seat. The
     closed back the museum shows stays closed, and the stone covers the only opening."""
     bed = placed()[0].area()
-    room = Tray(Plan(bed.buffer(POCKET_WIDER)), BACK + WALL, POCKET_TOP, 0.0, 0.5)
+    room = Tray(Plan(bed.buffer(POCKET_WIDER)), BACK + WALL + DOMED, POCKET_TOP, 0.0, 0.5)
     lid = forms.Half((0, 0, POCKET_TOP), (0, 0, 1), np.array([[-9, -9, BACK], [9, 9, POCKET_TOP]]))
-    neck = Tray(Plan(bed.buffer(-LEDGE)), BACK + WALL, COLLET_SEAT, 0.0, 0.5)
+    neck = Tray(Plan(bed.buffer(-LEDGE)), BACK + WALL + DOMED, COLLET_SEAT, 0.0, 0.5)
     end = forms.Half((0, 0, 0.6), (0, 0, 1), np.array([[-9, -9, BACK], [9, 9, 0.6]]))
     under = (Stroke(room), Stroke(lid, 'keep', 0.4))
     return forms.solid((Stroke(under), Stroke(neck, blend=0.2), Stroke(end, 'keep', 0.05)), 0.05)
+
+
+def gold_behind(man: m3d.Manifold, room: m3d.Manifold) -> float:
+    """The thinnest gold between the pocket and the closed back, mm."""
+    air = m3d.Manifold.cube((30, 30, 4), True).translate((0, 0, BELLY - 2.5)) - man
+    return float(room.min_gap(air, 2.0))
 
 
 def seats_cut(man: m3d.Manifold) -> m3d.Manifold:
@@ -327,6 +336,25 @@ def hanging_ring() -> trimesh.Trimesh:
     return ring.apply_transform(pose)
 
 
+def remarks() -> tuple:
+    """What the workshop and the stone dealer are told; the stones are counted, not typed."""
+    kinds = {}
+    for s in placed():
+        name = {RUBY: 'ruby', FLAT: 'natural diamond'}.get(s.material, 'milky moonstone')
+        cut = 'flat back and flat top (polki or table cut)' if s.table else 'cabochon'
+        kinds[f'{name}, {cut}'] = kinds.get(f'{name}, {cut}', 0) + 1
+    stones = '; '.join(f'{n} x {what}' for what, n in kinds.items())
+    ring = 2 * HANG_R + HANG_WIRE
+    return (
+        f'bought, not cast: 1 round jump ring 18k yellow, wire {HANG_WIRE:g} mm, {ring:.2f} mm outside; thread it through the '
+        'cast ring and solder it shut',
+        f'stones, {len(placed())} in all, cut to the sizes and outlines listed: {stones}',
+        'stones after casting: lay each flat back on its ledge, then burnish the gold of the tray over its edge all round',
+        'chain, not on the photo and not in the weights: a bought 18k chain passes the loose ring '
+        f'({ring - 2 * HANG_WIRE:.1f} mm inside); ask its length and its widest end part before paying',
+        'the back stays plain and closed as the museum shows it; polish the domes, leave the trays bright')
+
+
 def camera():
     return facing(PHOTO, 1 / PX_PER_MM, MIDDLE, dist=600)
 
@@ -335,18 +363,23 @@ def build(photo, light: bool = False) -> Piece:
     own_photo(photo, PHOTO_MARK)
     man = seats_cut(seats.trimesh_to_manifold(forms.solid(body(), STEP)))
     if light:
-        man -= seats.trimesh_to_manifold(pocket())
+        room = seats.trimesh_to_manifold(pocket())
+        behind = gold_behind(man, room)
+        if behind < WALL - 0.02:
+            raise ValueError(f'{behind:.2f} mm of gold behind the pocket, {WALL:g} drawn')
+        man -= room
     metal = seats.manifold_to_trimesh(man)
     stones = [s.stone() for s in placed()]
     order = checklist.Order('pendant', '18k', 'yellow', design='met447021', stone='diamond_natural',
                             bail=Bail((*EYE_AT, STEM_Z), 'Z', HANG_WIRE), length_mm=31.0,           # the cast part alone
-                            **({'wall_mm': WALL, 'hollow': 'pocket behind the large stone'} if light else {}))
+                            **({'wall_mm': RIM_WALL, 'hollow': f'pocket behind the large stone, {WALL:g} mm of gold behind it; the {RIM_WALL:g} mm are the rims beside the stones, as in the standard one'} if light else {}))
+    neck.check(metal, {k: [(*mm(p[:2]), p[2]) for p in ends] for k, ends in WAYS.items()}, JOINT, reach=1.0)
     cam = camera()
     shown = trimesh.util.concatenate([metal, hanging_ring()])
     cam = replace(cam, overlap=look.outline(photo, cam, shown)['overlap'])
     return Piece(metal, stones, order, cam, [ReadStones('centre', 'cabochon', 1, stones[0].dims[0]),
                                                   ReadStones('accent', 'cabochon', 15, 3.0)],
-                 findings=(('jump ring', hanging_ring()),), remarks=REMARKS,
+                 findings=(('jump ring', hanging_ring()),), remarks=remarks(),
                  built=(('head.bezel', 16), ('petal tray', 12), ('collar', 1), ('leaf', 2), ('bud', 1), ('bead', 1), ('ring', 2)))
 
 

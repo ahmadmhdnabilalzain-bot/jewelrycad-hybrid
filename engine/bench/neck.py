@@ -38,7 +38,8 @@ def _inside(metal: trimesh.Trimesh, axes) -> np.ndarray:
 
 
 def width(metal: trimesh.Trimesh, a, b, reach: float = 0.6) -> float:
-    """mm of the thinnest place on the best way from a to b, both inside the metal; the box round them is `reach` wider."""
+    """mm of the thinnest place on the best way from a to b, both inside the metal; the box round them is `reach` wider.
+    An end near the surface caps the answer at twice its own depth: put both ends in the thick of their parts."""
     ends = np.array([a, b], float)
     axes = [np.arange(lo - reach, hi + reach + STEP_MM, STEP_MM) for lo, hi in zip(ends.min(0), ends.max(0))]
     deep = ndimage.distance_transform_edt(np.pad(_inside(metal, axes), 1, mode='edge'))[1:-1, 1:-1, 1:-1] * STEP_MM - STEP_MM / 2
