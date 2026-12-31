@@ -119,9 +119,10 @@ def _notch(near: np.ndarray, d: float) -> float:
     return float(np.linalg.norm(points[None] - centres[:, None], axis=2).min(1).max())
 
 
-def _rings(metal, stones) -> list[list[tuple[float, np.ndarray, float] | None]]:
-    """Per stone and SEAT_DEPTHS depth: (mm under the girdle's middle, centre, radius) of the circle the seat makes there,
-    or None where the metal does not surround the gem in one circle."""
+def _rings(metal, stones) -> list[list[tuple[float, np.ndarray, float, bool] | None]]:
+    """Per stone and SEAT_DEPTHS depth: (mm under the girdle's middle, centre, radius) of the circle the seat makes there
+    and whether it is one wall (every radius within 2 x SAME_MM), or None where the metal does not surround the gem in
+    one circle."""
     out: list[list] = [[] for _ in stones]
     turn = (np.arange(AZIMUTHS) + .5) * 2 * np.pi / AZIMUTHS
     for depth in SEAT_DEPTHS:
@@ -134,7 +135,7 @@ def _rings(metal, stones) -> list[list[tuple[float, np.ndarray, float] | None]]:
                 centre = np.linalg.lstsq(a, (points ** 2).sum(1), rcond=None)[0][:2]
                 rad = np.linalg.norm(points - centre, axis=1)
                 if np.ptp(rad) < max(2 * SAME_MM, ROUND * s.size_mm[0]):     # a tilted gem cuts its seat oval
-                    ring = (depth * s.size_mm[0], centre, float(rad.mean()))
+                    ring = (depth * s.size_mm[0], centre, float(rad.mean()), bool(np.ptp(rad) <= 2 * SAME_MM))
             out[i].append(ring)
     return out
 
@@ -159,7 +160,9 @@ def _seating(metal, rounds) -> tuple[list[str], set[int]]:
     for members in groups.values():
         off = np.zeros(len(members))
         for j in range(len(SEAT_DEPTHS)):
-            here = [(n, rings[i][j][2]) for n, i in enumerate(members) if rings[i][j]]
+            # radii of one wall only: a ring that mixes the seat with what stands beside it (a hinge root) has a mean
+            # that says which walls it met, not how deep the seat is
+            here = [(n, rings[i][j][2]) for n, i in enumerate(members) if rings[i][j] and rings[i][j][3]]
             if len(here) >= 3:                           # two cannot say which of them is out
                 middle = np.median([r for _, r in here])
                 for n, r in here:

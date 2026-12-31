@@ -218,6 +218,23 @@ def test_one_gem_of_a_group_01_mm_high_or_deep_is_named():
         assert not any(line.startswith(('stone 0 ', 'stone 2 ')) for line in got), (up, got)
 
 
+def test_a_second_wall_beside_one_seat_at_one_depth_is_no_height_fault():
+    """A hinge root 0.2 mm off the stone stands a little inside the basket wall at one depth: a ring of two walls is
+    not the seat, and the end link of a tennis bracelet (one root fewer) read 0.008 mm off the others."""
+    seats_at = [_pave(4.0, (x, 0.0)) for x in (0.0, 13.0, 26.0)]
+    plain = m3d.Manifold.batch_boolean([m for m, _ in seats_at], m3d.OpType.Add)
+    stones = [s for _, s in seats_at]
+    cutter = pave._cutters(SimpleNamespace(d=[4.0], frames=[seats.frame_at((13.0, 0.0, .02), (0, 0, 1))]), [4.0])[0]
+    lip = cutter - cutter.translate((-13.0, 0, 0)).scale((.98, .98, 1.0)).translate((13.0, 0, 0))
+    lip ^= m3d.Manifold.cube((3.2, 8.0, .05)).translate((10.0, -4.0, -.66))     # one side of stone 1, one depth
+    assert lip.volume() > 0
+    metal = plain + lip
+    assert gem_fit.problems(metal, stones) == [], gem_fit.problems(metal, stones)
+    for up in (.1, -.1):
+        got = gem_fit.problems(metal, [stones[0], _moved(stones[1], up=up), stones[2]])
+        assert any(line.startswith('stone 1 ') and 'higher or lower' in line for line in got), (up, got)
+
+
 def _by_hand(d, at=(0.0, 0.0)):
     """A seat no library cutter made: a plain wall round the girdle, so no seat record."""
     ring = m3d.Manifold.cylinder(1, d, d, 96, True) - m3d.Manifold.cylinder(2, d / 2 + .02, d / 2 + .02, 96, True)
