@@ -42,6 +42,7 @@ decisions:
     for: [earring.hoop, earring.huggie]
     page: 'knowledge/expert/sizing_findings/earring_findings.csv'
     answer: "Huggie: inside 8 to 12 mm. Bought hinged hoops 9.5 to 15 mm, endless hoops 10 to 40 mm. Museum gold hoops and round earrings: 13 to 51 mm across (middle 28). The inside must pass the lobe 2.5 to 3.6 thick and its hole 6 to 10 from the edge; ask the wearer and measure the photo"
+    short: "Huggie inside 8-12; hinged hoops 9.5-15; endless 10-40; museum 13-51 across (middle 28). Inside passes lobe 2.5-3.6 thick, hole 6-10 from edge; ask wearer, measure photo."
     grade: C
     basis: maker catalogue sizes (Stuller 20004, Halstead endless hoops), V&A diameters; the hole-to-edge distance is our judgement
     agrees: []
@@ -53,6 +54,7 @@ decisions:
     for: [earring]
     page: 'agent/skills/weight.md'
     answer: "Per earring: studs 0.5 to 2.5 g, drops 2 to 5, statement pieces 5 to 8; jewellers name 7 to 10 g as the most an everyday design should weigh. Light version: same outline, hollow back and thinner sections, 60 to 70 % of standard. Grams = volume (mm3) x density / 1000; measure the model"
+    short: "Per earring: studs 0.5-2.5 g, drops 2-5, statement 5-8; everyday most 7-10 g. Light: same outline, hollow back, thinner, 60-70 % of standard. Grams = mm3 x density/1000."
     grade: C
     basis: "Orchid thread 'Earrings, how heavy is too heavy' (7 to 10 g, one jeweller up to 28 g), search figures already in earring_weight; the split into two grades is our judgement"
     agrees: []
@@ -180,6 +182,7 @@ decisions:
     for: [earring.hoop, earring.huggie]
     page: 'knowledge/expert/sizing_findings/earring_findings.csv'
     answer: "Section 1.3 to 2.25 mm on bought hoops of 10 to 40; a cast hoop with stones takes the stone width + 0.6 or more. Grams = 3.14 x mean diameter x section area x density / 1000: an inside 20 hoop of 2 mm solid round 18k is 3.4 g, with a 0.3 wall 1.7 g. Over 5 to 7 g, hollow it; measure"
+    short: "Section 1.3-2.25 on hoops 10-40; with stones: stone + 0.6 or more. Grams = 3.14 x mean diameter x area x density/1000: inside 20, 2 solid 18k 3.4 g, 0.3 wall 1.7 g. Over 5-7 g hollow it."
     grade: C
     basis: maker hoop tube sizes (Halstead, Stuller 20004); the grams are a calculation at 15.5 g/cm3
     agrees: []
@@ -241,6 +244,7 @@ decisions:
     for: [earring.drop, earring.chandelier]
     page: 'agent/skills/hang.md'
     answer: "It hangs with its centre of mass straight below the top pivot, both from the front and from the side. Lean = atan(sideways offset / drop to the centre of mass): 1 mm at 20 mm is 2.9 degrees; keep it under 2 to 3. Make the face's plane right with the joints: each ring turns 90 degrees. Test it on the model and measure the lean"
+    short: "Centre of mass hangs under top pivot, front and side. Lean = atan(offset/drop): 1 mm at 20 is 2.9 degrees; keep under 2-3. Each ring turns 90 degrees: set the face plane accordingly. Measure lean."
     grade: C
     basis: statics, a calculation; the 2 to 3 degree limit is our judgement
     agrees: []
@@ -319,6 +323,7 @@ decisions:
     for: [earring]
     page: 'engine/bench/pearls.py'
     answer: "Half drilled to about 0.6 to 0.7 of its length (engine 0.65) on a 1.0 mm peg with 0.03 play for glue; a cup about half the pearl across with 0.6 wall under it, curved to the pearl; at least 0.8 pearl round the hole. Peg and cup are cast; the pearl goes on after all heat and polishing; ask the caster. Glue with slow two part epoxy, not 5 minute"
+    short: "Half drill 0.6-0.7 (engine 0.65), 1.0 peg, 0.03 play; cup half pearl across, 0.6 wall; 0.8+ pearl round hole. Peg, cup cast; pearl after heat and polish; slow two part epoxy, not 5 minute; ask caster."
     grade: C
     basis: "bench.pearls; cup range is a retail figure (3 to 8 mm), not a standard; Orchid thread 53806 on pearl pegs (forum, opened: two part epoxy, the quick set kind degrades within a couple of years)"
     agrees:
@@ -443,6 +448,7 @@ decisions:
     for: [earring.stud.martini, earring.stud.basket, earring.stud]
     page: knowledge/expert/design_vocabulary/taxonomy.yaml
     answer: Four claw basket by default (secure, sits flat on the lobe); three claw martini for a lighter, more open look under about 1 ct per ear, known to sink into the hole; four claws for anything bigger, worn daily or for sport. Ask the customer; match the pair within 0.1 to 0.15 mm; measure it on the model
+    short: "Default four claws (secure, sits flat); three-claw martini lighter, under about 1 ct per ear, can sink into hole; bigger, daily or sport: four. Ask; match pair within 0.1-0.15; measure."
     grade: C
     basis: retailer and forum opinion read as search excerpts (not opened); our judgement; ask the setter
     agrees: []

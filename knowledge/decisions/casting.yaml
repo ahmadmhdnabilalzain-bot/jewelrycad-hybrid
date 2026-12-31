@@ -30,6 +30,7 @@ decisions:
     for: [every]
     page: 'knowledge/expert/metals_casting/alloys.csv'
     answer: "Direct print and cast: scale 1.01 for gold and silver, 1.02 for platinum only if the caster asks (we model true size and say so). Through a rubber mould the master shrinks 5 to 8 percent in all; calibrate with a printed 10 mm gauge and measure. Ring sizes of production models go up 0.25 to 0.5 size"
+    short: "Direct print scale: 1.01 gold and silver, 1.02 platinum only if caster asks (we model true size, say so). Rubber mould shrinks 5-8 percent; calibrate a 10 mm gauge and measure. Production ring sizes up 0.25-0.5."
     grade: B
     basis: "Morris and Watson CAD guideline, alloy.shrink rows and CD-059 to CD-065; our default is casting_and_finishing (masters.yaml); no code holds it"
     agrees: []
@@ -41,6 +42,7 @@ decisions:
     for: [every]
     page: 'knowledge/expert/bench_setting/rules_casting_design.csv'
     answer: "Change gradually (taper over a length 3 times the step, fillet 0.3 mm or more), no thick-thin-thick, no thin neck feeding a mass (pad it), keep walls even; hollow a mass over 4 mm; round sharp edges. Metal shrinks 5 to 6 percent in volume as it freezes, so every mass needs its own feed"
+    short: "Change gradually: taper 3 x step, fillet 0.3 or more; no thick-thin-thick, no thin neck feeding a mass (pad it); hollow masses over 4; round sharp edges. Metal shrinks 5-6 percent freezing: feed every mass."
     grade: B
     basis: "CD-018 to CD-024 and cast.solid rows (Legor, Santa Fe, Ganoksin); the 3 times taper is judgement; no code holds it"
     agrees: []
@@ -85,6 +87,7 @@ decisions:
     for: [every]
     page: knowledge/expert/metals_casting/resin_printing.csv
     answer: "Layer 25 to 50 um, tilt 30 to 45 degrees, supports 0.1 to 0.35 mm on unseen faces, never on a seat or claw; shell sections over 4 mm with drain holes. Use 25 um for pave and fine detail; about 45 hides steps on curves; light parts may stand upright, signets angled; supports are not sprues"
+    short: "Layer 25-50 um (25 pave, fine detail), tilt 30-45 degrees (about 45 hides steps), supports 0.1-0.35 on unseen faces, never seat or claw. Shell over 4 mm, drain holes. Supports are not sprues."
     grade: B
     basis: Formlabs rows resin.orient, resin.supports, resin.cw.max_section; no code holds it
     agrees: []
@@ -140,6 +143,7 @@ decisions:
     for: [every]
     page: 'agent/skills/assembly.md'
     answer: "Cut the sprue close, file its stub to the form, pickle, tumble, sand 220 then 400 (to 600 on flat high shine), tripoli, then rouge (Zam for silver; platinum tripoli, Zam, green rouge), a wheel per compound, clean between; a tumbler does not take out file marks. Total loss about 0.1 to 0.2 mm"
+    short: "Cut sprue, file stub, pickle, tumble, sand 220 then 400 (600 flat high shine), tripoli, rouge (silver Zam; platinum tripoli, Zam, green), wheel per compound. Tumbling does not remove file marks. Loss about 0.1-0.2."
     grade: B
     basis: "Gary Dawson, Perfect Finishing Tools and Techniques (Ganoksin) and Orchid thread 190; cast.finish rows (0.2 removal); no code holds it"
     agrees: []
@@ -195,6 +199,7 @@ decisions:
     for: [every]
     page: 'agent/skills/colour_and_finish.md'
     answer: "High polish on faces that catch light and skin sides; matte or satin (sand 400 to 600, or bead blast) on grounds; hammered texture 0.1 to 0.3 deep made in the model; blackening in recesses of silver only. Model texture deeper than 0.1 to 0.2 or polishing takes it away. Ask the customer and measure a sample"
+    short: "Polish light-catching and skin faces; matte/satin grounds (400-600 sand or bead blast); hammered 0.1-0.3 deep modelled; blackening only in silver recesses. Texture deeper than 0.1-0.2 or polishing removes it. Ask, measure a sample."
     grade: C
     basis: "bench practice; the depth follows polish removal; no code holds it"
     agrees: []
@@ -217,6 +222,7 @@ decisions:
     for: [every]
     page: 'knowledge/expert/gold_production/factory_file_requirements.csv'
     answer: "One watertight STL (or STEP) per part in millimetres, true size; karat and colour, quantity, ring size, which faces are polished, stones and sizes, parts bought separately, no sprues or supports unless asked, the expected weight. Ask the caster for his 3 to 4 limits: wall, claw, hole, max size"
+    short: "One watertight STL/STEP per part, mm, true size; karat, colour, quantity, ring size, polished faces, stones, bought parts, no sprues or supports unless asked, expected weight. Ask caster's 3-4 limits: wall, claw, hole, max size."
     grade: B
     basis: "factory_file_requirements.csv (ffr.spec.generic_fields and bureau pages); no code holds it"
     agrees: []
@@ -256,6 +262,7 @@ decisions:
       15.6-16.4 (plan 16.5), 22k 17.7-18.6, Pt950 21.5-22.6. Per gram of castable resin (1.08 to 1.18): 14k 11.1-12.1,
       18k 13.2-14.4 (plan 14.5), 22k 15.0-16.4, Pt950 18.2-19.9. Add sprues and button on top. 21k: nothing published.
       Weigh one pattern and its casting, or ask the caster'
+    short: "Metal = pattern g x metal/pattern density. Per g wax (0.95-1.0): 14k 13.1-13.8, 18k 15.6-16.4 (plan 16.5), 22k 17.7-18.6, Pt950 21.5-22.6; resin (1.08-1.18): 11.1-12.1, 13.2-14.4 (14.5), 15.0-16.4, 18.2-19.9. 21k: nothing published; ask."
     grade: C
     basis: our calculation from densities on Ganoksin conversion threads (27807, 2435, opened) and resin data sheets read
       as search summaries; the heavier end is planned because running short ruins a cast; no code holds it
@@ -272,6 +279,7 @@ decisions:
       (wax-jet wax 0.5-0.7 plus metal 1-1.5; plan 2). Through a rubber mould: vulcanised about 5-7 % master to casting
       (some up to 10), RTV about 1-3 %, rubber makers claim 0-2.3 for the rubber alone. Ask the caster for one total factor,
       or cast a test ring and measure'
+    short: "Ship true size, say so; one side scales, never both. Direct cast about 1.5-2 % (wax-jet 0.5-0.7 + metal 1-1.5; plan 2). Rubber mould: vulcanised 5-7 % (to 10), RTV 1-3 %; rubber alone 0-2.3. Ask total factor."
     grade: C
     basis: Shapeways gold page, Ganoksin articles (natural or silicone rubber, avoiding meltdown) and Orchid threads 12500,
       48368, 33207, opened 31 December; maker figures as search summaries; figures disagree; no code holds it
@@ -287,6 +295,7 @@ decisions:
     answer: 'A watertight STL in millimetres (3DM beside it), one closed merged body for each part to cast, one part in
       each file, no interlocked or enclosed loose parts unless agreed; overlap joined elements 0.1 to 0.15 mm. No published
       unit rule: write mm on the sheet and ask the caster'
+    short: "Watertight STL in mm (3DM too), one closed body per part, one part per file, no interlocked or enclosed loose parts unless agreed; overlap joins 0.1-0.15. No published unit rule: write mm, ask caster."
     grade: C
     basis: Cooksongold and Kaprielian guides read as search summaries, Shapeways page opened; no code holds it
     agrees: []
@@ -301,6 +310,7 @@ decisions:
     answer: Posts and pin stems are wrought findings (cast ones are soft). A head or bail is split off only where
       polishing or metal feed needs it, or the caster asks. Draw 0.1 mm clearance on the mating faces (0.08 to 0.13 is
       a good solder joint) with stock on polished faces; ask the caster
+    short: "Posts, pin stems: wrought (cast are soft). Split head or bail only for polishing, feed or caster's request. Draw 0.1 mating clearance (0.08-0.13 solders well), stock on polished faces; ask caster."
     grade: C
     basis: Orchid 36451 (James Binnion on solder gaps) and 35588, Ganoksin articles, opened; no published CAD gap for cast
       parts exists, the 0.1 is our judgement; no code holds it
@@ -316,6 +326,7 @@ decisions:
     answer: 'No printer maker publishes them. Safe for an unknown caster: wall 0.8 to 1.0, free wire 1.0, supported wire 0.8,
       claw 0.5 or more as drawn, gap 0.3, a long through hole about 1.0 mm (0.3 x 3 mm fails). Under these, cast a test
       coupon or ask the caster. Support bath at the maker temperature (VisiJet M2 35 C; it softens from 40)'
+    short: "No printer maker publishes them. Safe: wall 0.8-1.0, free wire 1.0, supported 0.8, claw 0.5+, gap 0.3, long through hole about 1.0 (0.3 x 3 fails). Under: test coupon. Support bath VisiJet M2 35 C (softens from 40)."
     grade: C
     basis: our judgement from Shapeways pages and Orchid 42291 (a CAD bureau owner), opened; Stuller and Cooksongold floors
       as search summaries; layer height is not a minimum feature; no code holds it
@@ -357,6 +368,7 @@ decisions:
     - every
     page: agent/skills/machines.md
     answer: "Designer gauges are final: add no stock to walls, claws or filigree. Finishing takes about 0.1 mm, up to 0.2, from the faces it touches; optional +0.1 on plain broad polished faces only, never on wire or filigree. A wall drawn 0.8 and buffed both sides can finish 0.6 to 0.7, so mind the floor. Seats, bores and fit sizes are drawn true and said so; ask the caster"
+    short: "Gauges final: no added stock. Finishing takes about 0.1, up to 0.2; optional +0.1 only on broad plain polished faces, never wire or filigree. Wall 0.8 buffed both sides may finish 0.6-0.7. Seats, bores true; ask caster."
     grade: C
     basis: "vs.finishing (measured designer files: final gauges) decides over the general advice to add 0.1-0.2 (Orchid 42291, opened; i.materialise, search summary); no code holds it"
     agrees: []
@@ -403,6 +415,7 @@ decisions:
       / bore pixels x bore mm, corrected for tilt. Shape from the outline: round; square cornered (princess); clipped corners
       with step facets (emerald); pointed ends (marquise), one point (pear). With no anchor say it is assumed (US 7 ring,
       6.5 centre) and ask; measure'
+    short: "Scale: ordered size; bore (11.63 + 0.8128 x US size); bought part (ear post 0.8-1); stone steps; hand. Stone = stone px/bore px x bore mm. No anchor: assume US 7, 6.5 centre, say so, ask."
     grade: C
     basis: design_craft scale_from_one_photo and plain geometry (a calculation); the default sizes are our judgement
     agrees: []

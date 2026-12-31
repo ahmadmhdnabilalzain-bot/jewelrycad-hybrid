@@ -20,6 +20,7 @@ decisions:
     for: [bracelet]
     page: agent/skills/wearing.md
     answer: "Line or tennis 3 to 6 mm wide, chain 3 to 10, linked plaques 12 to 25 and 4 to 8 thick; copy the photo's ratio of width to the wrist. V&A gold bracelets (show pieces): length 60 to 204 (middle 185), width 13 to 193 (middle 65); gold bangles 58 to 89 across outside (middle 80)"
+    short: "Line/tennis 3-6 wide, chain 3-10, plaques 12-25 wide, 4-8 thick; copy the photo ratio. Museum bracelets: length 60-204 (middle 185), width 13-193 (middle 65); gold bangles 58-89 across (middle 80)."
     grade: A
     basis: V&A records (38 lengths) and bracelet_weight_measured; the everyday widths are judgement; no code holds it
     agrees: []
@@ -173,6 +174,7 @@ decisions:
     for: [bracelet]
     page: agent/skills/lettering.md
     answer: "Plate 30 to 40 x 6 to 10 x 1.5 to 2.0, curved to a 30 mm radius, a ring through an eye at each end; engraving 0.3 to 0.5 deep; charms on soldered rings every 20 to 30. The chain is solid, 2 across or more, strong for their weight; measure the wrist"
+    short: "Plate 30-40 x 6-10 x 1.5-2.0, 30 mm radius, ring through an eye each end; engraving 0.3-0.5; charms on soldered rings every 20-30. Solid chain, 2 across or more; measure wrist."
     grade: C
     basis: charm_and_dangle_rings, chain_strength; plate sizes are judgement
     agrees: []

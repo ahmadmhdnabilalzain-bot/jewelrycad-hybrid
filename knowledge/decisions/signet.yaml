@@ -8,6 +8,7 @@ decisions:
     for: [ring.signet, head.signet_table]
     page: 'analysis/pairs/GROUP_classic.md'
     answer: "Oval, octagon, cushion or round: follow the photo. Width along the finger 0.55 to 0.60 x inner diameter (US 10, 19.8 mm: about 11 to 12). Designer men's tables: 12.5 x 10.0 oval, 11.7 x 10.0 octagon. A heavy face may reach 1.0 x inner diameter. Women's and little-finger signets are smaller, about 8 to 10; measure the photo"
+    short: "Shape from photo. Width along finger 0.55-0.60 x inner diameter (US 10, 19.8: 11-12). Men's: 12.5 x 10.0 oval, 11.7 x 10.0 octagon. Heavy up to 1.0 x diameter. Women's, pinky about 8-10."
     grade: A
     basis: "designer files (rg112, Stark: table 0.55-0.60 ID wide; analysis/pairs); the women's range is own judgment; no code holds it"
     agrees: []
@@ -41,6 +42,7 @@ decisions:
     for: [ring.signet, head.signet_table]
     page: 'analysis/pairs/GROUP_classic.md'
     answer: "Yes: an open scoop from the finger side about 1.6 mm deep (about the bottom band thickness), leaving 0.9 to 1.3 mm side walls and a 1.1 to 1.4 roof; rg112's is 11.6 x 5.8 x 1.6. Never seal it. A heavy solid signet is what a client may want; say the weight either way. Not under a deep hand-cut seal, which stays solid (signet_top_plate)."
+    short: "Yes: scoop from finger side about 1.6 deep, side walls 0.9-1.3, roof 1.1-1.4 (rg112 11.6 x 5.8 x 1.6). Never seal it. State weight. Not under deep hand-cut seal (stays solid, signet_top_plate)."
     grade: A
     basis: "designer files (cavity depth 1.55 to 1.65, walls 0.9 to 1.3); the dragon file ships solid at 21 g; no code holds it"
     agrees: []
@@ -63,6 +65,7 @@ decisions:
     for: [ring.signet, head.signet_table]
     page: 'analysis/pairs/GROUP_classic.md'
     answer: "Loft one solid from the narrow bottom section to the full face width, widening steadily; a slight pinch at about 30 degrees either side of the top (rg112 1.45 mm) is a common waist. The width grows up to about 6 : 1 from back to head on a slim signet. No step or ledge where head meets shoulder unless the photo shows one"
+    short: "Loft one solid, narrow bottom to full face width; slight waist about 30 degrees each side of top (rg112 1.45). Width grows to about 6 : 1 on slim signets. No step or ledge unless photo shows."
     grade: A
     basis: "designer files (rg112 pinch 1.45 at 30 degrees, 6 to 1 taper); no code holds it"
     agrees: []
@@ -74,6 +77,7 @@ decisions:
     for: [ring.signet, head.signet_table, motif.lettering]
     page: 'analysis/pairs/GROUP_classic.md'
     answer: "Surface decoration and initials seen as they are: 0.3 to 0.5 mm deep, never through, with 0.9 mm of metal under. A seal to print in wax: about 1 mm if lasered; a hand engraver cuts it on the finished ring, so leave the face flat, solid and at least 2.5 mm thick (2.5-3.5); ask the caster and the engraver"
+    short: "Seen initials/decoration 0.3-0.5 deep, never through, 0.9 metal under. Wax seal: about 1 if lasered; hand engraver cuts finished ring: face flat, solid, 2.5+ thick (2.5-3.5); ask caster, engraver."
     grade: C
     basis: "designer files for 0.3 to 0.5; the seal depth of about 1 mm is a forum figure (range 0.5 to 1.0), ask the engraver"
     agrees: []
@@ -85,6 +89,7 @@ decisions:
     for: [ring.signet, head.signet_table, motif.lettering, relief.sigil]
     page: 'knowledge/expert/design_vocabulary/design_craft.yaml#seal_and_signet_intaglio'
     answer: "A seal that prints in wax is cut in reverse (mirrored), deep, with walls that slope outward so the wax lets go; check it by looking at the negative. A plain signet whose crest is to be read on the finger is cut the right way round, not mirrored. Ask the client which one, before modelling"
+    short: "Wax seal: cut mirrored, deep, walls sloping outward; check on the negative. A crest read on the finger is cut right way round, not mirrored. Ask which before modelling."
     grade: B
     basis: "Orchid bench engravers (family crest wax seal thread), and our design notes from Bentley and Skinner and Ganoksin; no code holds it"
     agrees: []
@@ -152,6 +157,7 @@ decisions:
     for: [ring.signet, head.signet_table]
     page: 'analysis/pairs/GROUP_classic.md'
     answer: "In CAD a stoneless signet may be scaled as one piece within 2 sizes (weight goes with the cube of the scale: re-quote); beyond that, and always with stones, rebuild the band and keep the face. On the bench, cut and solder at the back; keep engraving and hollow clear of the bottom third. A band over 4 mm feels tighter: take the size with a gauge of the same width and model that bore, no upsize in the geometry."
+    short: "Stoneless signet: scale whole within 2 sizes (re-quote, cube); beyond or with stones: rebuild band, keep face. Bench: cut at back, bottom third clear. Band over 4 mm: gauge same width, no geometric upsize."
     grade: A
     basis: "designer files (Stark series is a uniform scale; rule in GROUP_classic.md); bench part is own judgment; no code holds it"
     agrees: []
@@ -167,6 +173,7 @@ decisions:
     answer: 'Traditionally it reads to the wearer (its foot toward the fingertip), so a quarter turn presses a seal; many
       now wear it outward, reading to others (foot toward the hand). No rule binds: ask the customer and write it on the
       sheet. On the model the difference is a 180 degree turn (0.0 to 180), measure it from the photo if worn'
+    short: "Traditionally reads to wearer (foot to fingertip); many wear it outward (foot to hand). No rule: ask customer, write it on sheet. Model difference is a 180 degree turn (0.0 to 180)."
     grade: C
     basis: jewellery writers and a forum read as search summaries 31 December (hespokestyle.com, habituallychic, gentlemansgazette);
       which foot direction is our reading
