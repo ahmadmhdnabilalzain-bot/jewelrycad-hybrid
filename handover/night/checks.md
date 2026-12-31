@@ -46,13 +46,15 @@ sign-off's own lines: `castability.risky_walls` counts the places under 0.5 mm, 
 apart, thinnest first, 12 each. Blade or bar: whether the centres of the thickness balls lie on a sheet or a line. Test in
 `engine/bench/test_quick_check.py`. Places under 0.25 mm2 are listed by neither, as before. Not run on the kada itself.
 
-## Windows: written, NOT yet proven on real pieces
-`bench.openings.compare` (area 0.75 to 1.33 of the photo's) existed and nothing in the sign-off called it. `break_through.check` now
-does: a missing or wrong-size opening is a problem. Planted test in `engine/bench/test_break_through.py`. Still to do before merging:
-rg230 at 120fcab5 must be refused for two; N5, N6, rg154 (judges passed) must not be refused. Do not take this commit until then.
+## Windows: done
+Cause: `bench.openings.compare` existed and nothing in the sign-off called it. `break_through.check` now does: every opening of the
+photo from 0.2 % of the piece's pixels (and 200 px) must be in the build, from the same camera, at 0.75 to 1.33 of its area, all the
+build sees through there counted. Photo px / build: rg154 (passed) 1.00 to 1.02 on five; N5, N6 have none that large.
+**rg230 is refused, at 120fcab5 and as signed now**: four windows at 0.72, 0.44, 0.60, 0.28. Its builder has to open them.
+Weak: the only passed piece with openings is rg154, so the share rests on it and on bench.openings' old 0.75 to 1.33.
 
 ## Open
-The windows proof; one hinge check. Then items 2, 4, 5 (3 done: facets.thin).
+One hinge check. Then items 2, 4, 5 (3 done: facets.thin). The printers' note went to the second session.
 
 ## Seen, not mine
 `tools/test_ci_shards.py::test_the_shards_are_balanced` fails on the untouched tip too (a shard needs 1500 s, limit 900).

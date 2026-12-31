@@ -25,14 +25,14 @@ def enclosed(mask: np.ndarray) -> tuple[np.ndarray, int]:
     return ndimage.label(ndimage.binary_fill_holes(mask) & ~mask)
 
 
-def openings(mask: np.ndarray) -> list[dict]:
+def openings(mask: np.ndarray, least: float | None = None) -> list[dict]:
     """The closed openings of a mask, largest first: {'px': area, 'centre': (x, y), 'box': (w, h), 'where': bool array}."""
     parts, n = enclosed(mask)
     out = []
     for i in range(1, n + 1):
         where = parts == i
         ys, xs = np.nonzero(where)
-        if len(xs) >= MIN_SHARE * mask.sum():
+        if len(xs) >= (MIN_SHARE * mask.sum() if least is None else least):
             out.append({'px': len(xs), 'centre': (float(xs.mean()), float(ys.mean())),
                         'box': (int(np.ptp(xs)) + 1, int(np.ptp(ys)) + 1), 'where': where})
     return sorted(out, key=lambda o: -o['px'])
@@ -44,9 +44,10 @@ def compare(photo, cam, mesh: trimesh.Trimesh) -> dict:
     return compare_masks(seen, look.silhouette(cam, mesh, width=seen.shape[1]))
 
 
-def compare_masks(seen: np.ndarray, built: np.ndarray) -> dict:
-    """compare() of two masks of one size: the photo's piece and the build's silhouette."""
-    want, got = openings(seen), openings(built)
+def compare_masks(seen: np.ndarray, built: np.ndarray, least: float | None = None) -> dict:
+    """compare() of two masks of one size: the photo's piece and the build's silhouette. least: the photo's openings of
+    this many pixels and up are compared (None: MIN_SHARE), each with all the build sees through in its place."""
+    want, got = openings(seen, least), openings(built, 1)
     problems, left = [], list(got)
     for w in want:
         same = [g for g in left if (g['where'] & w['where']).any()]
@@ -60,5 +61,6 @@ def compare_masks(seen: np.ndarray, built: np.ndarray) -> dict:
         if not ALIKE[0] <= ratio <= ALIKE[1]:
             problems.append(f"{at}: the build shows {ratio:.2f} of the photo's ({same[0]['box']} against {w['box']} px)")
     problems += [f"opening at ({g['centre'][0]:.0f}, {g['centre'][1]:.0f}) px: the build sees through, the photo does not"
-                 for g in left]
-    return {'photo': [o['px'] for o in want], 'build': [o['px'] for o in got], 'problems': problems}
+                 for g in left if g['px'] >= MIN_SHARE * built.sum()]
+    return {'photo': [o['px'] for o in want], 'build': [o['px'] for o in got if o['px'] >= MIN_SHARE * built.sum()],
+            'problems': problems}
