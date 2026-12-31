@@ -561,8 +561,10 @@ def open_back_mask(f: Field, wall: float, rail: float, min_depth: float, region:
     if n:
         near_air = ndimage.binary_dilation(~f.inside, iterations=2)
         cav = np.isin(lab, np.unique(lab[cav & near_air]))
-    # extend one or two voxels through the concealed face so the boolean cuts cleanly (never toward visible faces)
-    grow = ndimage.binary_dilation(cav, iterations=2) & ~f.inside & _protect(f, wall, rail)
+    # carried through the concealed face past the reach of the smoothing (4 sigma), never toward visible faces: two voxels
+    # left the rounded end of the cut inside the metal, a film of 0.001 to 0.16 mm over the channel along its mouth
+    reach = max(2, int(math.ceil(4 * RULES["smooth_vox"])))
+    grow = ndimage.binary_dilation(cav, iterations=reach) & ~f.inside & _protect(f, wall, rail)
     return cav | grow
 
 

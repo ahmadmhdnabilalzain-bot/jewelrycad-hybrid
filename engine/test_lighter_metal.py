@@ -8,7 +8,9 @@ import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import detail_metrics as D
-from bench import versions
+import export
+import final_check
+from bench import checklist, versions
 from bench.checklist import Order
 from bench.piece import Piece
 
@@ -93,6 +95,17 @@ def test_a_band_with_no_room_is_told_so_not_that_nothing_safer_was_found():
     metal, why = versions.lighter_metal(band(14.0, 1.7, 2.0))
     assert metal is None and why.startswith("nothing can come out"), why
     assert "0.6 mm" in why and "1 mm" in why, why
+
+
+def test_the_mouth_of_the_scoop_leaves_no_film_of_metal_over_the_channel():
+    """The channel was carried 2 voxels past the bore and then smoothed over 6, so its rounded corner stayed inside the
+    band: 0.001 to 0.16 mm of gold over the channel along the mouth, which casting tears off."""
+    for inner, thick, width in ((22.0, 2.4, 6.0), (19.1, 1.85, 5.0)):
+        metal, how = versions.lighter_metal(band(inner, thick, width))
+        assert metal is not None, how
+        order = Order("ring", "18k", inner_diameter_mm=inner)
+        wall = final_check.check_wall(export.clean_for_stl(metal)[0], checklist.expected(order, None))
+        assert wall.status == final_check.PASS, wall.reason
 
 
 if __name__ == "__main__":
