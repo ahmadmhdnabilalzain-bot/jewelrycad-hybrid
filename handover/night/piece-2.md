@@ -3,7 +3,7 @@
 ## State
 - **rg154**: finishing round done (NOTES 14, 15 says what is open). Signed as two castings, set the row, then laser weld (NOTES 9): 1.636 g and 1.533 g, nothing failing, printers and casters 10/10, both castings too. Outline 0.967 metal, 0.977 with stones. Merged: lead ba7f85c, checks 4dc20d7. Pictures for the readers: sheet.jpg, sheet_light.jpg, feet_from_behind.jpg.
 - **rehearsal_r1**: not touched. Its photo is on a host this environment refuses; the founder decides in the morning.
-- **rg173**: third round: the band is a soft roll, no bar (NOTES 7), right arm as slim as the photo's; rule written in agent/skills/shanks.md. Signed in both weights, 1.260 g and 1.163 g, nothing failing, printers and casters 10/10. Outline 0.959 metal, 0.964 with stones.
+- **rg173**: judge-1's points built: stones sunk in a dish read off the photo (NOTES 4, 5), webs, rolled lower edges. Signed in both weights, 1.239 g and 1.124 g, nothing failing, printers 9/10, casters 10/10. Outline 0.959 metal, 0.965 with stones.
 
 ## Tool, check and pool faults
 1. `thumb.wikimedia.org` refused (403) by the network policy; r1's photo is in no release and not in git. Told the lead, did not go round it.
@@ -34,6 +34,7 @@
 26. `render/bench_look.py` smooths creases under 28 degrees: shallow joints show as hairs or waves on flat faces that measure flat within 0.0015 mm.
 27. `bench/setter.py`: the least room depends on the order of the mesh's faces: same surface 0.08 to 0.30 mm, warning at 0.1, refusal at 0.
 28. `engine/test_bench_brief.py` line 272 fails on the lead's tip ba7f85c itself (`#pave_bead`, `#pave_gap`, `#shank_thickness` no longer all in the pave brief); not from this branch.
+29. Heights from one photo: unroll it round the head's axis on level planes; an edge lies straight only at its own height. This gave rg173's rim in 0.03 mm, by hand; no bench tool does it yet.
 
 ## Minutes (UTC)
 | step | from | to |
@@ -43,9 +44,7 @@
 | posts, split root, arm, edges (6 builds, 2 to 47 s each) | 18:07 | 18:17 |
 | sign-off, nick fault, sign-off again | 18:17 | 18:24 |
 | likeness, stones, sheet, notes | 18:24 | 18:31 |
-| rg173: photo, old build beside it, readings | 18:27 | 18:31 |
-| rg173: new wire, rim, lip, bed, joints (4 builds, 3 s each) | 18:31 | 18:36 |
-| rg173: three sign-offs (light version off the photo; bead facets; pass) | 18:36 | 18:46 |
+| rg173: readings, new wire, rim, lip, bed, joints, three sign-offs (4 builds) | 18:27 | 18:46 |
 | rg173: measures on the written STL, sheet, notes | 18:44 | 18:49 |
 | rg173: re-sign on the lead's tip, pictures | 18:46 | 18:59 |
 | rg154: five remarks and the setter's room (9 builds, 5 sign-offs; 10 of it lost to fault 19) | 18:51 | 19:36 |
@@ -54,3 +53,4 @@
 | rg173: beads, slope, link, arms; 6 of 7 stones bare 166 degrees on the new tip, limit 150, caught there (7 builds, 6 sign-offs) | 22:17 | 23:15 |
 | rg154: finishing round, two castings declared (11 builds, 9 sign-offs; about 25 min of it on fault 25) | 23:20 | 00:37 |
 | rg173: the band as a soft roll, rule for shanks (4 builds, 3 sign-offs) | 00:37 | 00:53 |
+| rg173: the dish, webs, rolled edges (7 builds, 7 sign-offs) | 02:17 | 03:09 |
