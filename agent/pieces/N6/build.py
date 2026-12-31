@@ -11,7 +11,6 @@ from pathlib import Path
 
 import manifold3d as m3d
 import numpy as np
-import trimesh
 from scipy.spatial.transform import Rotation
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -85,7 +84,7 @@ def pair(metal, stone, post):
     move = [(-PAIR_STEP / 2, 0, 0), (PAIR_STEP / 2, 0, 0)]
     stones = [export.Stone(stone.shape, stone.size_mm, m, stone.direction, stone.setting) for m in move]
     posts = [(f'screw post {i}', post.copy().apply_translation(m)) for i, m in enumerate(move, 1)]
-    return trimesh.util.concatenate([metal.copy().apply_translation(m) for m in move]), stones, posts
+    return seats.join([(metal, m) for m in move]), stones, posts
 
 
 def build(photo) -> Piece:
