@@ -41,8 +41,11 @@ PITCH = 1.65                                    # read 1.635; stone + the melee 
 PETAL_TURN = 29.6                               # degrees: the first petal
 PETAL_Z = 12.28                                 # the six outer girdles
 LIFT, LIFT_READ = 0.25, 0.39                    # the middle stone above them: as built (NOTES) and as read
+CLAW_HANGS = 0.12                               # so far below the cup two outer claws end, in the air (read 0.3)
 CUP_FOOT = 11.32                                # the cup's flat lower edge
 CUP_WALL = 0.16                                 # the cup stands this far out past a stone's girdle
+CUP_IN, CUP_LIP = 0.20, 0.25                    # from this far under the girdles it draws in to its foot: 0.4 stays round the light
+                                                # holes. Not at its two ends (x = 0): the web is right below, a slit would open
 CUP_UNDER = 0.0                                 # its top edge under the girdle: the photo shows no gap there
 SCALLOP = 0.50                                  # radius that runs one scallop into the next
 PRONG_D, PRONG_END = 0.56, 0.46                # foot and end: read 0.42 and 0.34; 0.50 half way up, the 18k floor (NOTES)
@@ -61,6 +64,7 @@ BAND_SOFT = 0.15                                # the post's edge towards the fi
 SHEET = 0.50                                    # the sheet's thickness: read 0.3 to 0.5, floor 0.5
 SHEET_EDGE = 0.08                               # the bars are flat ribbons: their edges only broken
 CORNER = 0.085                                  # mm along a window's outline over which its corners are evened out: about 0.15 round
+WEB = 0.42                                      # the least metal left between 'east' and its neighbours
 CUT_DEEP = 0.55                                 # the windows are cut square to the sheet's face, upright from about this depth on
 RIM_W, RIM_H = 0.42, 0.66                       # the rim's section, leaning with the sheet
 RIM_OUT = 0.05                                  # the rim's middle lies this far outside the read line
@@ -70,7 +74,7 @@ TIP_CORNER = 0.10                               # the mitre there, rounded this 
 TIP_REACH, TIP_CAP, TIP_LEAST = 0.255, 0.42, 0.12  # the metal ends so far past TIP; over the cap its lower side rounds up, to this share
 TIP_UPRIGHT = 1.4                               # mm from a tip over which the rim's section stands up
 TIP_FREE = 0.7                                  # readings this near a tip are the corner's own and are left out
-RIM_IN = {'slot': 0.22, 'side': 0.22, 'tip': 0.24, 'long': 0.26, None: 0.28}    # a window's wall, inside the rim's middle
+RIM_IN = {'round': 0.22, 'slot': 0.22, 'side': 0.22, 'tip': 0.24, 'long': 0.26, None: 0.28}    # a window's wall, inside the rim's middle
 SHEET_RIM = 0.40                                # upright, where it runs into the rim that carries it
 SLOT_SHEET, SLOT_LEAN = 0.14, 2.6               # so much more round the small slot, level with the rim's lower edge, and its cut
                                                 # leaning the other way: the photo shows its wall, no daylight
@@ -113,18 +117,18 @@ AT_RIM = {
     'long': [(-1.55, -4.00), (-1.36, -4.02), (-1.24, -3.93), (-1.08, -3.72), (-1.01, -3.56), (-1.01, -3.40), (-1.11, -3.16),
              (-1.41, -2.78), (-1.73, -2.59), (-1.93, -2.55), (-2.50, -2.48), (-2.66, -2.42), (-2.73, -2.33), (-2.91, -2.01),
              (-3.19, -1.57), (-3.28, -1.45), (-3.40, -1.41), (-3.62, -1.42), (-3.73, -1.54), (-3.71, -1.67)],
-    'round': [(-4.30, -0.94), (-3.72, -0.97), (-3.50, -0.98), (-3.36, -0.92), (-3.20, -0.72), (-3.07, -0.45), (-3.01, 0.02),
-              (-3.08, 0.40), (-3.24, 0.66), (-3.40, 0.75), (-3.80, 0.72), (-4.30, 0.66)],
-    'slot': [(-3.08, 2.02), (-2.87, 1.87), (-2.93, 1.59), (-3.05, 1.33), (-3.18, 1.19), (-3.42, 1.18), (-3.80, 1.30)],
+    'round': [(-4.30, -0.94), (-3.72, -0.97), (-3.50, -0.98), (-3.36, -0.92), (-3.20, -0.72), (-3.07, -0.45), (-3.08, 0.02),
+              (-3.12, 0.42), (-3.24, 0.72), (-3.42, 0.84), (-3.80, 0.82), (-4.30, 0.74)],
+    'slot': [(-3.08, 2.02), (-2.87, 1.87), (-2.95, 1.59), (-3.07, 1.36), (-3.20, 1.27), (-3.42, 1.26), (-3.80, 1.34)],
     'side': [(1.00, -4.10), (0.90, -3.70), (0.86, -3.42), (0.95, -3.08), (1.18, -2.72), (1.46, -2.47), (1.94, -2.41),
              (2.34, -2.40), (2.62, -2.50)]}
 LONG_RIM = [(-3.55, -2.08), (-3.28, -2.43), (-2.99, -2.73), (-2.61, -3.11), (-2.21, -3.45), (-1.82, -3.79)]
 INSIDE = {
-    'east': [(1.86, 0.24), (2.46, 0.20), (2.55, 0.04), (2.55, -0.50), (2.53, -1.02), (2.46, -1.20), (2.27, -1.55),
-             (2.20, -1.84), (1.98, -1.94), (1.46, -1.98), (1.06, -1.78), (1.00, -1.42), (1.40, -0.66), (1.66, -0.10)],
-    'under': [(0.36, -2.45), (0.10, -2.54), (-0.30, -2.47), (-0.50, -2.36), (-0.68, -2.20), (-0.78, -1.98), (-0.46, -1.44),
-              (0.40, -1.40), (0.52, -1.80), (0.60, -2.16), (0.52, -2.33)],
-    'inner': [(-1.42, -0.62), (-2.18, -0.66), (-2.32, -0.86), (-2.35, -1.30), (-2.30, -1.88), (-2.20, -2.10), (-1.56, -2.10),
+    'east': [(1.90, 0.40), (2.20, 0.46), (2.55, 0.38), (2.76, 0.22), (2.86, -0.10), (2.94, -0.50), (3.00, -0.86), (2.92, -1.15),
+             (2.70, -1.62), (2.46, -1.95), (2.15, -2.06), (1.46, -1.98), (1.06, -1.78), (1.00, -1.42), (1.40, -0.66), (1.66, -0.10)],
+    'under': [(0.36, -2.45), (0.10, -2.54), (-0.30, -2.47), (-0.46, -2.35), (-0.57, -2.18), (-0.62, -1.96), (-0.46, -1.44),
+              (0.40, -1.40), (0.50, -1.80), (0.54, -2.14), (0.48, -2.32)],
+    'inner': [(-1.42, -0.56), (-2.18, -0.57), (-2.32, -0.79), (-2.35, -1.30), (-2.30, -1.88), (-2.20, -2.10), (-1.56, -2.10),
               (-1.34, -1.97), (-0.96, -1.36), (-1.02, -1.10)]}
 GRID, FACE, HALF = 0.0125, 0.05, 7.0            # mm: the plan's step for outlines, for heights, and its half size
 
@@ -256,7 +260,12 @@ def windows(rim_area: Polygon) -> dict[str, Polygon]:
         free = rim_area.buffer(-RIM_IN.get(name, RIM_IN[None]), quad_segs=48)
         beyond = LONG_RIM if name == 'long' else [last * 1.25, (first + last) / 2 * 1.5, first * 1.25]
         found[name] = rounded_corners(biggest(Polygon([*points, *beyond]).intersection(free)).exterior.coords)
-    found |= {name: rounded_corners(points) for name, points in INSIDE.items()}
+    round_east = [found['side'], half_turn(found['slot']), half_turn(found['round']), half_turn(Polygon(INSIDE['inner']))]
+    for name, points in INSIDE.items():
+        shape = Polygon(points)
+        if name == 'east':                                       # as far out as the photo has it, less the web a casting needs
+            shape = biggest(shape - shapely.union_all(round_east).buffer(WEB))
+        found[name] = rounded_corners(shape.exterior.coords)
     return found | {name + "'": half_turn(shape) for name, shape in found.items()}
 
 
@@ -410,6 +419,8 @@ class Metal:
         x, y, z = p[..., 0], p[..., 1], p[..., 2]
         lean, roll = on_plan(self.lean, x, y, FACE), on_plan(self.roll, x, y, FACE)
         plate, cup = on_plan(self.plate, x, y), on_plan(self.cup, x, y)
+        low = PETAL_Z - CUP_LIP
+        cup = cup + CUP_IN * smooth((np.abs(x) - 0.45) / 0.4) * np.clip((low - z) / (low - CUP_FOOT), 0, 1) ** 1.5
         # one skin: the sheet climbs to the rim, then the windows are cut through sheet and rim together
         away = on_plan(self.slots, x, y)
         slot, wide = 1 - smooth(away / 0.3), 1 - smooth(away / 0.7)     # the cut leans only at the slot, the sheet swells softly
@@ -426,7 +437,8 @@ class Metal:
         centre = np.hypot(x, y)
         post = np.maximum(rounded(centre - self.gauge['post'], BORE / 2 - np.hypot(x, z), BAND_SOFT), z - CUP_FOOT - 0.15)
         d = wires.blend(d, post, FILLET)
-        return wires.blend(d, rounded(cup, np.maximum(CUP_FOOT - z, z - PETAL_Z - 0.5), 0.08), 0.12)
+        # flush with the bars that stand up to it: a soft joint would swell where the two walls are one
+        return wires.blend(d, rounded(cup, np.maximum(CUP_FOOT - z, z - PETAL_Z - 0.5), 0.08), 0.04)
 
     def distance(self, p) -> np.ndarray:
         d = self.band(p)
@@ -451,14 +463,14 @@ def turned_body(profile) -> m3d.Manifold:
     return m3d.Manifold.revolve(m3d.CrossSection([np.asarray(profile, float)]), 96)
 
 
-def claw(tip: float, foot: float) -> m3d.Manifold:
+def claw(tip: float, foot: float, heel: float = 0.08) -> m3d.Manifold:
     """One claw round z: thinner towards its end, the end softly domed, the foot rounded off."""
     r0, r1 = PRONG_D / 2, PRONG_END / 2
     a = np.linspace(0, np.pi / 2, 25)
     n = 2 / PRONG_FLAT
     dome = np.stack([r1 * np.cos(a).clip(0) ** n, tip - PRONG_DOME + PRONG_DOME * np.sin(a) ** n], 1)
-    heel = np.stack([r0 - 0.08 + 0.08 * np.sin(a), foot + 0.08 - 0.08 * np.cos(a)], 1)
-    return turned_body(np.vstack([[0, foot], heel, dome]))
+    round_foot = np.stack([r0 - heel + heel * np.sin(a), foot + heel - heel * np.cos(a)], 1)
+    return turned_body(np.vstack([[0, foot], round_foot, dome]))
 
 
 def claw_places(places: np.ndarray) -> list[tuple]:
@@ -512,10 +524,12 @@ def casting(cam: camera.Camera, light: bool = False):
     rise = seats.girdle_height(STONE, 'seat')
     for x, y, z in claw_places(places):
         out = np.hypot(x, y)
-        foot = CUP_FOOT - 0.05 if out > 1.5 else CUP_FOOT + 0.1
-        if out > PITCH + 0.5:                                    # the outermost stand in the web, not a hair above it
+        foot, heel = CUP_FOOT - 0.05 if out > 1.5 else CUP_FOOT + 0.1, 0.08
+        if on_plan(metal.open, np.array([x]), np.array([y]))[0] < -PRONG_D / 2:
+            foot, heel = CUP_FOOT - CLAW_HANGS, 0.16             # over an open window: it ends with the cup, as on the photo
+        elif out > PITCH + 0.5:                                  # the other outermost stand in the web, not a hair above it
             foot = min(foot, float(on_plan(metal.top, np.array([x]), np.array([y]), FACE)[0]) - 0.25)
-        claws.append(claw(z - rise + PRONG_TIP, foot).translate((x, y, 0)))
+        claws.append(claw(z - rise + PRONG_TIP, foot, heel).translate((x, y, 0)))
     man = m3d.Manifold.batch_boolean([man, *(seat(3.0 if i else POCKET).translate(tuple(p))
                                              for i, p in enumerate(places))], m3d.OpType.Subtract)
     man = m3d.Manifold.batch_boolean([man, *claws], m3d.OpType.Add)
