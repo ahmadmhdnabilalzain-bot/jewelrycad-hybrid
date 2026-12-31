@@ -1414,3 +1414,87 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: pave_largest_stone_for_band
+  matters: stone lost
+  kind: ring (pave and eternity)
+  to_close: a setter's word on stone size against band width for U cut and shared prong, or designer files measured
+  times: 0
+  improvised: ''
+  status: open
+- row: eternity_gap_between_stones
+  matters: stone lost
+  kind: ring (pave and eternity)
+  to_close: a setter's word, or girdle gaps measured on designer eternity files
+  times: 0
+  improvised: ''
+  status: open
+- row: eternity_resize_coverage
+  matters: does not fit
+  kind: ring (pave and eternity)
+  to_close: a bench jeweller who sizes eternity rings, on the margin at the joint
+  times: 0
+  improvised: ''
+  status: open
+- row: u_cut_and_french_pave
+  matters: looks
+  kind: ring (pave and eternity)
+  to_close: U and French cuts measured on designer files, or a setter's drawing
+  times: 0
+  improvised: ''
+  status: open
+- row: shared_prong_size
+  matters: stone lost
+  kind: ring (pave and eternity)
+  to_close: a setter's word on shared prongs for 2 to 3 mm stones
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_band_thickness_under_stone
+  matters: breaks
+  kind: ring (pave and eternity)
+  to_close: a caster's and setter's word on metal under the culet, or measured files
+  times: 0
+  improvised: ''
+  status: open
+- row: eternity_band_width
+  matters: looks
+  kind: ring (pave and eternity)
+  to_close: designer eternity bands measured, width against stone
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_field_ends
+  matters: looks
+  kind: ring (pave and eternity)
+  to_close: designer files with a half pave shoulder, the end measured
+  times: 0
+  improvised: ''
+  status: open
+- row: eternity_wear_and_choice
+  matters: stone lost
+  kind: ring (pave and eternity)
+  to_close: a setter's or repairer's word
+  times: 0
+  improvised: ''
+  status: open
+- row: eternity_weight
+  matters: looks
+  kind: ring (pave and eternity)
+  to_close: weights of cast designer eternity rings
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_setting_access_and_order
+  matters: does not fit
+  kind: ring (pave and eternity)
+  to_close: a setter's word on the free room beside a wall
+  times: 0
+  improvised: ''
+  status: open
+- row: pave_inside_and_finish
+  matters: looks
+  kind: ring (pave and eternity)
+  to_close: a caster's word on web between azures
+  times: 0
+  improvised: ''
+  status: open
