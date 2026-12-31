@@ -98,11 +98,12 @@ def lighter_piece(piece: Piece, metal) -> Piece:
     return replace(piece, metal=metal, as_set=_set_form(piece, metal), parts=parts, castings=())
 
 
-def _signed(piece: Piece, out_dir: Path, photo, elements=None) -> dict:
+def _signed(piece: Piece, out_dir: Path, photo, elements=None, cut: bool = True) -> dict:
+    """cut: gold has come out of the metal, so it comes out of the linked bodies too."""
     widened = any(e.get('widened') if isinstance(e, dict) else e.widened for e in elements or ())
     holes = None if photo is None else break_through.check(piece, photo, widened)
     rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out_dir, photo_stones=piece.photo_stones,
-                             findings=piece.findings, assembly=_linked(piece.assembly, piece.metal), fills=piece.fills,
+                             findings=piece.findings, assembly=_linked(piece.assembly, piece.metal) if cut else piece.assembly, fills=piece.fills,
                              plated=piece.plated, remarks=piece.remarks, as_set=piece.as_set, holes=holes,
                              camera=piece.camera, words=piece.words, elements=elements, parts=piece.parts,
                              castings=piece.castings)
@@ -114,7 +115,7 @@ def _signed(piece: Piece, out_dir: Path, photo, elements=None) -> dict:
 
 def standard(piece: Piece, out_dir, photo=None, elements=None) -> dict:
     """elements: the reading's (checklist.sign_off)."""
-    return _signed(piece, Path(out_dir) / 'standard', photo, elements)
+    return _signed(piece, Path(out_dir) / 'standard', photo, elements, cut=False)      # 2.5 min on a large linked piece
 
 
 def wall_over_scoop(metal, lighter, category: str | None = None) -> float:
