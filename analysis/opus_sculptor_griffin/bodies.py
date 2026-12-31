@@ -10,9 +10,9 @@ from core import Field, unit
 from hulls import smin
 from places import views
 from drawn import Line, course
-JOIN, FLAT, RIDGE = .14, .72, 1.45      # mm: the valley's radius (at .06 the slim locks left knife valleys: 300 saw teeth in the metal); a lock's thickness against its width; its section's power: 2 is a sausage, 1 a roof
+JOIN, FLAT, RIDGE = .14, .72, 1.3      # mm: the valley's radius (at .06 the slim locks left knife valleys: 300 saw teeth in the metal); a lock's thickness against its width; its section's power: 2 is a sausage, 1 a roof
 @dataclass
-class Lock: px: list; wide: float; up: float; end: float = .5; root: float = .45; lean: float = .3; tip: float = .3      # end, root: width there against the middle; lean: how far the crest is pushed to the lower side; tip: the crest's height at the end against the middle (below 0 it dies into the ground)
+class Lock: px: list; wide: float; up: float; end: float = .36; root: float = .45; lean: float = .3; tip: float = .1      # end, root: width there against the middle; lean: how far the crest is pushed to the lower side; tip: the crest's height at the end against the middle (below 0 it dies into the ground)
 def axis(G, cam, L):
     p = sight(G, cam, L)
     for _ in range(3): p = p-G(p)[:, None]*G.normal(p, .3)

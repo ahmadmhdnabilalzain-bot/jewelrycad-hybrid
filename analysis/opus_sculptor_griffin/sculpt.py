@@ -6,6 +6,7 @@ from core import *
 from places import lines
 from hulls import smin
 from scipy import ndimage as nd
+from scipy.spatial import cKDTree
 import mouth, compose
 from ground import true
 from drawn import lay_all
@@ -28,6 +29,7 @@ def body(D, G):
     return lay_all(Field(mouth.lips_on(F.f, F.lo, F.step), F.step, F.lo), forms.MOUTH)
 def eased(f, h, lo, e): return f if e is None else f-nd.map_coordinates(e, np.stack(np.meshgrid(*[(lo[i]-LO[i]+np.arange(k)*h)/.5 for i, k in enumerate(f.shape)], indexing='ij')), order=1, mode='nearest').astype(np.float32)
 ROOTS = [((-7.15,3.55,9.6), 1.2), ((-6.6,3.1,8.8), .9), ((-7.0,2.25,-8.1), .8)]
+EVEN = [([(1.12,-1.18,-3.95),(.57,-.96,-4.3),(-.02,-.75,-4.65),(-.42,-.6,-4.88)], .6, .35), ([(2.06,1.38,-2.13),(2.1,1.12,-2.1),(2.47,.8,-2.11),(2.65,.46,-2.14)], .3, .12)]      # along a line, radius, how softly (mm): ripples under the right eye's outer corner; the crease from the right brow's foot down beside the fan. Along a line, never ball by ball: that leaves beads
 def whole(F, Q, h, e=None):
     """e: the easing of ears and crest (mm on a .5 mm grid), before their hollows are carved."""
     f = F.f.copy(); at = (LO, h); lo = Q['crest_lo']; cr = Field(eased(Q['crest'], h, lo, e), h, lo); cr = lay_all(cr, forms.CREST) if forms.CREST else cr
@@ -37,8 +39,8 @@ def whole(F, Q, h, e=None):
         l = Q[f'e{s}_lo']; g = Field(eased(Q[f'e{s}'], h, l, e), h, l); rim = bead(g, forms.EARS[s][0], forms.EARS[s][1][0].px); g = carve(g, *forms.EARS[s]); g = Field(smin(g.f, rim, .1), h, l)
         soft = (.12+2.1*np.clip((-5.4-(l[0]+np.arange(g.f.shape[0])*h))/3.4, 0, 1))[:, None, None]
         compose.put(f, at, Q[f'e{s}_root'], l, lambda a, b: smin(a, b, .7)); compose.put(f, at, g.f, l, lambda a, b: smin(a, b, soft[:a.shape[0]]))
-    for p, r in ROOTS:      # the pinch where an ear's rim meets the neck, evened there and nowhere else
-        c = np.round((np.array(p)-LO)/h).astype(int); w = int(2./h); b = tuple(slice(max(k-w, 0), min(k+w, m)) for k, m in zip(c, f.shape)); d = np.sqrt(sum(q**2 for q in np.meshgrid(*[LO[i]+np.arange(b[i].start, b[i].stop)*h-p[i] for i in range(3)], indexing='ij'))); t = np.clip((r-d)/(.6*r), 0, 1); t = t*t*(3-2*t); f[b] = f[b]*(1-t)+nd.gaussian_filter(f[b], .4/h)*t
+    for p, r, soft in [([p], r, .4) for p, r in ROOTS]+EVEN:      # the pinch where an ear's rim meets the neck, evened there and nowhere else
+        p = np.array(p, float); p = np.concatenate([a+(b-a)*np.linspace(0, 1, 30)[:, None] for a, b in zip(p, p[1:])]) if len(p) > 1 else p; l = np.round((p.min(0)-r-.5-LO)/h).astype(int); k = np.round((p.max(0)+r+.5-LO)/h).astype(int); b = tuple(slice(max(u, 0), min(v, m)) for u, v, m in zip(l, k, f.shape)); X = np.stack(np.meshgrid(*[LO[i]+np.arange(b[i].start, b[i].stop)*h for i in range(3)], indexing='ij'), -1); d = cKDTree(p).query(X.reshape(-1, 3))[0].reshape(X.shape[:3]); t = np.clip((r-d)/(.6*r), 0, 1); t = t*t*(3-2*t); f[b] = f[b]*(1-t)+nd.gaussian_filter(f[b], soft/h)*t
     a, n = nd.label(f > 0); shut = (a > 0) & (a != a[0, 0, 0]); f[nd.binary_dilation(shut, iterations=2)] = -.1      # air shut in where locks and ear roots meet is metal
     return Field(nd.gaussian_filter(f, .04/h), h, LO)      # what is finer than the cells: ripples along steep walls. An edge keeps a radius of about .04 mm
 if __name__ == '__main__':
