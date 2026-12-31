@@ -47,3 +47,8 @@ Signed 31 Dec 17:03, both weights, nothing failing: 17.67 g and 14.09 g (3.58 g 
 casting machines take every casting; printers 5 of 10 for the bird, 6 for the mount, 9 for the eyes: use one that holds 0.09 mm detail.
 Outline of the standard weight over the cut-out 0.873: the chain links hang in another phase, and the cut-out has no hole in the bail, where photo and build have one.
 Edges 0.678. Pictures: sheet.jpg, sheet_light.jpg (the vents show on the light one's back). Judges: not yet.
+Where the 0.09 mm detail is (the lead asked): on the bird the slit where a feather's tip runs out on the left shoulder, beside the side ring
+(-5.23, -2.33, 0.95), and the end of a feather groove under the lower edge of the big pearl (0.06, -15.34, 1.23), which the pearl hides from
+the photo; on the mount a corner between the wing and the ring under it (-0.94, 28.63, -0.03). At 0.15 each would be 0.06 mm wider, 3 px of
+the photo at its 45 px a mm: no form in the photo changes. The records name only the narrowest place of each kind, so more may come up behind
+these. At 0.13 four of the five printers' reasons go, the Form 3 needs 0.17. Shape frozen while it is judged: nothing built.
