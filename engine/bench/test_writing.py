@@ -44,8 +44,8 @@ def test_a_piece_with_writing_and_no_text_carries_the_question_and_one_without_d
         order: checklist.Order
         remarks: tuple = ()
 
-    handover.likeness.against_photo = lambda *_: (None, None)
-    handover.likeness.camera_unproven = lambda *_: None          # its own tests: test_jeweller_handover
+    handover.likeness.against_photo = lambda *_, **__: (None, None)
+    handover.likeness.camera_unproven = lambda *_, **__: None          # its own tests: test_jeweller_handover
     handover.versions.standard = signing
     job = SimpleNamespace(photo=None, _timed=lambda _: contextlib.nullcontext())
     plain = Made(checklist.Order('ring', inner_diameter_mm=17.3))
@@ -53,7 +53,7 @@ def test_a_piece_with_writing_and_no_text_carries_the_question_and_one_without_d
     for writing, text, asked in cases:
         piece = replace(plain, order=replace(plain.order, ordered_text=text))
         with tempfile.TemporaryDirectory() as out, contextlib.suppress(handover.Refused):
-            handover.Handover._standard(job, piece, _read(writing=writing), Path(out))
+            handover.Handover._standard(job, piece, _read(writing=writing), Path(out), 'digest')
         assert any('ask the customer' in r for r in said['remarks']) == asked, (writing, text, said['remarks'])
 
 
