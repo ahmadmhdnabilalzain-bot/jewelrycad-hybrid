@@ -34,7 +34,7 @@
 - test_jeweller takes over 75 min under load; the runner scripts lived in the scratchpad only.
 
 ## Bracelets (line GLBR-0013, station GLBR-0020, tennis GLBR-0031)
-- All three SIGN in standard weight (castable, 0 failing, 0 open): line 16.681 g, station 5.956 g, tennis 29.53 g.
+- All three SIGN in standard weight (castable, 0 failing, 0 open): line 16.682 g, station 5.956 g, tennis 29.53 g.
   Line and tennis on the clasp fix below; station on the lead merge before it (it has no box clasp).
 - Box clasp 4.3 to 5.4 mm wide: its thickened base leaf strained 1.0-1.1 % (limit 0.6) and only a note said so. Now
   widened for the guide (line: 4.37 to 5.2). The sign-off still does not REFUSE an over-strained spring.
@@ -45,6 +45,6 @@
 - MIN_GAP = findings.MIN_CLEARANCE. setter way-in follows the cut outline: rehearsal_r6 1 pear and r7 38 wedges go
   fail to pass; nothing goes pass to fail; glbr0031 unchanged.
 - parts.pave_link: a slanted link's bottom eye hung free from 3.2 mm wide; mended, planted 2.4 to 4.0.
-- Red, also on lead tip 74e26b9e: test_handover_fields "castings did not cross" (bench.Piece.castings is not packed in
-  jeweller/handover.py: an agent-built piece loses its declared castings).
 - Threaded links: split.py gives only mould-route remarks for these three ("one casting"; rubber mould shaded 22-32 %).
+- Checked on e9c60b58: 28 test files exit 0 (chain, line, station, bangle, job, split, seats, setter and the rest),
+  then the three sign-offs.
