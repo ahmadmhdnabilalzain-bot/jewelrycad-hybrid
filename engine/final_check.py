@@ -939,6 +939,14 @@ def count_tolerance(n: int) -> int:
     return math.floor(0.10 * n) if n <= COUNT_EYE_MAX else math.floor(stone_count.COUNT_TOL * n)
 
 
+def count_line(built: int, read: int) -> str | None:
+    """What is said of a piece whose count is not the reading's but inside its tolerance: a photo cannot always be
+    counted, so it is not refused, and it is never silent. None: equal, or outside the tolerance (which refuses)."""
+    if built == read or abs(built - read) > count_tolerance(read):
+        return None
+    return f'{built} stones built, {read} read off the photo'
+
+
 def check_stones(metal: trimesh.Trimesh, stones: list | None, reading: list[ReadStones] | None) -> list[Result]:
     """The stones placed (export.Stone) against the reading, and each one's seat in the metal."""
     if reading is None:
