@@ -1,6 +1,6 @@
 # Night session "pictures" (branch `claude/night-pictures`)
 
-## State: four points done, merged with the lead's 1ce0aff (merge d5a39c2, tip f3a06e8 plus this page)
+## State: four points done, merged with the lead's cd896b81 (merge d84637fb)
 
 | # | What is true now | Hash |
 |---|---|---|
@@ -32,6 +32,7 @@
   hand-over already carries them and `test_handover_fields` now checks their value.
 - Glow: a see-through stone outside the metal with alpha under 250 loses its part; about 2 px of soft edge remain.
 - Touched outside my order: one call in `engine/bench/start.py` (merge-a's), `agent/pieces` N6, rehearsal_r6, r7.
-- Tests after the merge: the 29 files that call the changed code, the image list and sign record. All pass except
-  `test_handed_over`, the known red (HANDOVER section 2: rg230 camera not proven); it fails the same way on the
-  lead's 1ce0aff alone. The whole suite was not run.
+- Tests: the 29 files that call the changed code, image list, sign record, docs; not the whole suite. After the merge
+  of e7a70783, four fail, none from this branch: `test_handed_over` (known red), and `bench/test_writing` (`_standard`
+  now needs `digest`), `cad/test_locket` (wall 0.44 mm under 0.5), `test_jeweller` (reader retry: pop from empty
+  list). The last three fail with the same message on e7a70783 alone.
