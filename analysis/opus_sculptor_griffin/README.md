@@ -3,7 +3,7 @@
 Photos: The Metropolitan Museum of Art, object 324171, accession 51.125.7, "Ornament in the shape of a griffin head", gold,
 Gift of Alastair Bradley Martin, 1951. Open Access, public domain. https://www.metmuseum.org/art/collection/search/324171
 
-`clay_{front,right,left,back}.jpg` (3200 px): photo and clay from the same camera. `outlines.jpg`: gold line = photo, black = clay.
+`clay_{front,right,left,back}.jpg` (3200 px): photo and the metal that is cast (18k standard, with hand work) from the same camera. `outlines.jpg`: gold line = photo, black = clay.
 Right and left are the head's own. Frame in mm: X to the beak, Y up, Z to the head's right.
 
 ## What each photo shows
@@ -105,7 +105,7 @@ Light in the pictures, the same in every view and fixed to the camera (`see.py`)
 6. In the front view the tips under the chin show on the picture's right half only; the gold shows them on both.
 7. The ruff's outline is scalloped as below: on the back's right side still flatter than the gold.
 8. Under the chin all is set by eye; only the tips' ends are seen in any photo. Two clefts end there because no photo follows them.
-9. Fine work is not begun: hatching on ears and crest, notches along the ear rims, tool marks.
+9. Hand work is read off the photos where they show it; the crest's left side is out of focus there, so its ribs are the least sure.
 
 ## Run
 From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell (.1 to try, .07 for the finished one):
@@ -113,13 +113,15 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
     $P masks.py photos $W; $P head.py $W; $P ground.py $W .07       # outlines, bare mass, calm ground
     $P sculpt.py $W ease         # once, and again when a form that carries an outline has changed (3 min at .07)
     $P sculpt.py $W closed       # head.npz, bar.npz; clay.npz = both, for the pictures (3 min at .07, under 1 at .1)
+    $P detail.py $W              # hand work: marks.npz (strokes, blows), detail.npz (the clay with them, to look at)
     $P size.py $W; $P sheets.py $W photos      # head.ply, bar.ply at the final scale; clay_*.jpg, outlines.*
     $P seen.py $W/clay.npz out.jpg F:1450,980,2700,2150:.8      # one place enlarged, photo beside clay
     $P cams.py                   # only when marks.py changes: fits the cameras anew into cams.json
 
     $P metal.py $W 18k .80 .60 .50 15.5 # hollowed for casting: cast_18k.npz (1 min); numbers per alloy in handover/night/griffin.md
     $P way_out.py $W/cast_18k.npz       # the widest ball that passes the neck
-    $P cast.py skin $W 18k 18k out; $P cast.py sign $W 18k 18k out      # locks.finish (5 min, 5.4 GB); sign-off (5 min, 9 GB)
+    $P cast.py skin $W 18k 18k out; $P cast.py sign $W 18k 18k out      # locks.finish (5 min, 5.4 GB); sign-off (6 min, 12 GB)
+    $P sheets.py $W photos metal_18k    # the four sheets from the metal itself
 
 After a change in `ears.py` or `tent.py` delete `$W/parts_*.npz`. Files: `forms.py` every form with its traced lines and heights, `drawn.py` relief between lines, `bodies.py` locks,
 `panel.py` brows, valley, fan and beak, `carve.py` ear bowls, `tent.py` (crest) and `ears.py` the solids, `compose.py` joining and outlines, `ground.py` the ground. `beak.py`, `masses.py`, `lines.py`, `relief.py`: the older way; `sculpt.py` still uses parts of the first three.

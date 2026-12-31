@@ -79,6 +79,7 @@ patched, and the head made this way. Code to copy from: `analysis/opus_sculptor_
    - Even the coarse cells' steps by 0.04 mm before the finer grid, or they show as ripples.
 12. **Judge the metal, not the clay.** The step to metal has its own faults: here a row of beads inside the lips (balls laid along thin places)
    and softened rays, unseen in every clay picture. Draw the sheets from the field that is cast. Let the hollow follow each cut, so the wall stays whole.
+   A feather edge where a hollow breaks out is cut back, never thickened: added metal only moves the thin tip along (0.36 mm became 0.31). Even the cut face after.
 
 ## Before you judge it
 - Mesh with `forms.solid(work, step)` at 0.09 mm at most (0.05 to 0.06 for the last build: locks and scales show teeth
