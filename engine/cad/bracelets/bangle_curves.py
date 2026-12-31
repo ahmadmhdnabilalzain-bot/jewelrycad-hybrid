@@ -19,12 +19,14 @@ SLIVER_MM = 0.001  # vertices closer than this are one: a boolean leaves them, a
 
 
 def manifold(V, F) -> m3d.Manifold:
-    """A closed mesh in either winding -> a solid."""
+    """A closed mesh in either winding -> a solid. Every facet is its own face: the kernel would merge facets a few
+    degrees apart into one and cut it again after a boolean, leaving slivers that read as nicks."""
     tri = V[F]
     volume = np.einsum("ij,ij->i", tri[:, 0], np.cross(tri[:, 1], tri[:, 2])).sum()
     F = F if volume > 0 else F[:, ::-1]
     m = m3d.Manifold(m3d.Mesh(vert_properties=np.array(V, np.float32, order="C"),
-                              tri_verts=np.array(F, np.uint32, order="C")))
+                              tri_verts=np.array(F, np.uint32, order="C"),
+                              face_id=np.arange(len(F), dtype=np.uint32)))
     if m.status() != m3d.Error.NoError:
         raise BraceletError(f"bangle: the swept band is not a closed solid ({m.status()})")
     return m

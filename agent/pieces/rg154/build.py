@@ -14,6 +14,7 @@ from pathlib import Path
 import manifold3d as m3d
 import numpy as np
 from scipy.optimize import least_squares
+from scipy.spatial import ConvexHull
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
@@ -398,7 +399,7 @@ def pave() -> seats.Setting:
     frame[:3, :3] = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]]).T        # u runs round the finger from the head
     patch = seats.SurfacePatch('cylinder', frame, PAVE_N * seats.pave_pitch(PAVE_D), PAVE_D, PAVE_R)
     field = seats.pave_field(patch, PAVE_D, layout='rail', plate=None, bead_height=seats.pave_bead_height(PAVE_D),
-                            clearance=0.5, cone_half_angle_deg=SEAT_CONE_DEG)
+                            clearance=0.5, karat=18, cone_half_angle_deg=SEAT_CONE_DEG)
     # pave_field mills the whole row down to the seats: here only a round pocket for each stone goes under the band's face
     wide = PAVE_D / 2 + 0.005                                          # it fits the stone: no nook is left beside the beads
     low = PAVE_D / 2 - seats.girdle_height(PAVE_D) * np.tan(np.radians(SEAT_CONE_DEG))      # the seat's own cone, carried up
@@ -418,6 +419,18 @@ def pave() -> seats.Setting:
     return field
 
 
+def _hull(points) -> m3d.Manifold:
+    """The convex hull on one thread (Qhull): Manifold's own orders its faces differently from run to run, and the
+    posts built of it then differed by a vertex, so the same order did not give the same file."""
+    hull = ConvexHull(points)
+    faces = hull.simplices.copy()
+    a, b, c = (points[faces[:, k]] for k in range(3))
+    inward = np.einsum('ij,ij->i', np.cross(b - a, c - a), hull.equations[:, :3]) < 0
+    faces[inward] = faces[inward, ::-1]
+    used, faces = np.unique(faces, return_inverse=True)
+    return m3d.Manifold(m3d.Mesh64(points[used], faces.reshape(-1, 3).astype(np.uint64)))
+
+
 def ties(clear: list) -> m3d.Manifold:
     """Two hidden round posts from the band's side into the top petal's legs: the head cannot bend down on the stones.
     `clear`: the small stones' seats, which the posts' feet may not fill."""
@@ -433,8 +446,8 @@ def ties(clear: list) -> m3d.Manifold:
         balls = []
         for y, up, r in line:                                         # square to the band while low, then straight up
             at = foot + out * min(up, 0) + [0, y, max(up, 0)]
-            balls.append(m3d.Manifold.sphere(r, 96).translate(tuple(at)))
-        posts += [m3d.Manifold.batch_hull(balls[k:k + 2]) for k in range(len(balls) - 1)]
+            balls.append(np.asarray(m3d.Manifold.sphere(r, 96).translate(tuple(at)).to_mesh64().vert_properties)[:, :3])
+        posts += [_hull(np.vstack(balls[k:k + 2])) for k in range(len(balls) - 1)]
     return m3d.Manifold.batch_boolean(posts, m3d.OpType.Add) - m3d.Manifold.batch_boolean(clear, m3d.OpType.Add)
 
 

@@ -30,6 +30,7 @@ HOLE_R, HOLE_LEN = 0.12, 0.35       # mm: the investment's way to the culet, pro
 COLOURED = ('ruby', 'sapphire', 'emerald')      # gems that zirconia of the same colour stands in for
 GAP_SLACK = 0.002           # mm
 OVER_SHARE = 0.96           # of the girdle outline: metal inside it, above the girdle, is over the crown
+SEAT_CLEAR_MM = 0.02        # how far inside its outline metal may stand before it is in the stone's way
 HANG_MM3 = 1e-3             # claw metal reaching in over the girdle past what stands under it: the stone cannot drop in
 SEARCH_MM = 2.0             # mm: how far a refusal looks for where the stone would sit
 SEARCH_STEP = 0.02          # mm
@@ -82,7 +83,7 @@ def _closed_over(man: m3d.Manifold, stone) -> bool:
     x, y, axis = export._frame(stone)
     length, width = stone.dims
     d = float(min(stone.dims))
-    outline = m3d.CrossSection([(OVER_SHARE * export._outline(stone.shape, length, width, 48)).tolist()])
+    outline = m3d.CrossSection([(OVER_SHARE * export.girdle_outline(stone, 48)).tolist()])
     frame = np.column_stack([x, y, axis, np.asarray(stone.position, float) + axis * 0.05 * d])
     over = m3d.Manifold.extrude(outline, 0.5 * d).transform(frame)
     return (man ^ over).volume() > 1e-4
@@ -126,11 +127,24 @@ def _overhang(man, stone) -> float:
     d = float(min(stone.dims))
     frame = np.column_stack([x, y, axis, np.asarray(stone.position, float)])
     local = man.transform(np.linalg.inv(np.vstack([frame, [0, 0, 0, 1]]))[:3])
-    outline = m3d.CrossSection([(OVER_SHARE * export._outline(stone.shape, *stone.dims, 48)).tolist()])
+    outline = m3d.CrossSection([(OVER_SHARE * export.girdle_outline(stone, 48)).tolist()])
     bottom = 0.5 * quality.GIRDLE * d - 0.1 * d
     carried = local.slice(bottom).offset(GAP_SLACK * 10, m3d.JoinType.Miter, 2.0)
     above = m3d.Manifold.extrude(outline, 0.55 * d).translate((0, 0, 0.5 * quality.GIRDLE * d))
     return (((local ^ above) - m3d.Manifold.extrude(carried, 0.7 * d).translate((0, 0, bottom))).volume())
+
+
+def way_in(man, stone) -> float:
+    """mm3 of metal, as cast, straight over the girdle inside the cut outline less the seat's clearance: what the stone
+    meets on its way down. Nothing under it excuses it (`_overhang` shrinks the outline by 4 % and forgives metal that
+    stands on metal: a claw rising from a ledge through a corner read 0). `_way_notes` names it; nothing refuses by it."""
+    x, y, axis = export._frame(stone)
+    d = float(min(stone.dims))
+    frame = np.column_stack([x, y, axis, np.asarray(stone.position, float)])
+    local = man.transform(np.linalg.inv(np.vstack([frame, [0, 0, 0, 1]]))[:3])
+    outline = m3d.CrossSection([export._outline(stone.shape, *stone.dims, 96).tolist()])
+    outline = outline.offset(-SEAT_CLEAR_MM, m3d.JoinType.Miter, 2.0)
+    return (local ^ m3d.Manifold.extrude(outline, 0.5 * d).translate((0, 0, 0.5 * quality.GIRDLE * d))).volume()
 
 
 def _first(test) -> float | None:
@@ -212,7 +226,7 @@ def _seat_fault(man, stone) -> str | None:
     drop = quality.STONE['contact_mm']
     if _spread(man ^ seat.translate(tuple(-drop * axis)), stone) > quality.STONE['max_gap_deg']:
         return _floats(man, seat, axis, stone)
-    outline = export._outline(stone.shape, *stone.dims, 96)
+    outline = export.girdle_outline(stone, 96)
     reach = max(0.6, 0.2 * min(stone.dims))
     beside = (m3d.CrossSection([outline.tolist()]).offset(reach, m3d.JoinType.Round, 2.0, 96)
               - m3d.CrossSection([(0.98 * outline).tolist()]))
@@ -279,6 +293,17 @@ def rows(known, rules: list[dict]) -> list[dict]:
     return list(out.values())
 
 
+def _way_notes(man, stones) -> list[str]:
+    """A line per claw-set stone with metal rising from below inside its cut outline, over the girdle. Named, not
+    refused: the tool's own claw head reads 0.096 mm3 (the bur's to cut), a claw through a corner 0.087."""
+    out = []
+    for i, s in enumerate(stones):
+        if not quality.wall_setting(s.setting) and s.setting not in BEADS and (v := way_in(man, s)) > HANG_MM3:
+            out.append(f'stone {i} ({s.shape} {min(s.dims):g} mm): {v:.3f} mm3 of metal stands over its girdle inside its cut outline; the setter '
+                       'must cut or open it, or the stone does not go in')
+    return out
+
+
 def plan(metal, stones, stone_type: str, karat: int, colour: str, before_casting: bool) -> dict:
     """The stone plan of a piece; metal: the trimesh that is delivered."""
     if stone_type not in stone_policy.STONE_TYPES:
@@ -305,6 +330,8 @@ def plan(metal, stones, stone_type: str, karat: int, colour: str, before_casting
                      for m in sorted({s.material for s, k in zip(stones, kinds) if k in COLOURED})]
     if not before_casting and not unknown and all(rules_for(s, k, karat, colour)['cast_in_place'] for s, k in known):
         notes.append('these stones could also be cast in place: that needs seats cut for it (before_casting=True)')
+    if not before_casting and not problems:
+        notes += _way_notes(man, stones)
     return {'stone_type': stone_type, 'cast_in_place': before_casting, 'problems': problems,
             'rows': rows(known, rules),
             'casting': None if problems else factory_notes.casting_schedule(rules),

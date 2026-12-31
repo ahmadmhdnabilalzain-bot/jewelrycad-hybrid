@@ -188,3 +188,7 @@ places:
   axes: [surface areas]
   rows: [figure_finish]
   state: weak
+- decision: the unseen side
+  axes: [view]
+  rows: [back_of_one_photo_animal]
+  state: weak

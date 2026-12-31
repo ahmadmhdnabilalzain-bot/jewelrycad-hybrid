@@ -209,6 +209,7 @@ def measure(mesh: trimesh.Trimesh, walls: bool = False, seed: int = 0) -> dict:
         'back_polish_um': _ripple_um(P, N, tree, _hidden_side(P, N, q, mid > BENT), rng),
     }
     if walls:
+        del prep, union, g, solid, parts, P, N, tree        # 3 GB for 4 million facets, beside the analysis
         _, field = CA.analyse(np.asarray(mesh.triangles), scale=1.0, designer_file=True)
         for k, name in enumerate(CA.CLASS_NAMES):
             here = field['cls'] == k

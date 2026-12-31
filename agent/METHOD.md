@@ -44,6 +44,9 @@ Open the photo, then enlarge every part of it (`trace.zoom`). Write down:
 4. What the photo hides (back, inside, far shoulder), and what a jeweller puts there. Say that it is a decision. For each
    element: seen, inferred or guessed; a highlight is not an edge (`design_craft.yaml#reading_a_photo_honestly`).
 5. Is the photo good enough? Blurred, cut off or no jewelry in it: ask for a better photo. Do not guess.
+6. Could every part be real? A picture may be made by AI and show a clasp that cannot open, merged links or a floating
+   stone. Go through [`skills/impossible_details.md`](skills/impossible_details.md), mend only what cannot be, and list each
+   mend under `corrections` in the reading.
 
 ## 1b. Ask for the brief
 
@@ -85,6 +88,8 @@ with every stone given, `pave.pave(.., fill=False)`. Never turn a photo away for
 nearest the marks, ask only "Do you already have the stones?", and list the stones to buy on the sheet ([page](skills/stones.md)).
 
 ## 4. Choose the construction for each element
+
+First, before any of it: **one casting or parts?** ([page](skills/assembly.md)). Parts are modelled as parts.
 
 | It looks like | Build it with |
 |---|---|

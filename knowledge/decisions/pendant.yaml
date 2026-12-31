@@ -64,6 +64,7 @@ decisions:
     for: [pendant, bail]
     page: 'agent/skills/findings.md'
     answer: "Small drop: cast loop or a jump ring through an eye. Classic drop or solitaire: V rabbit-ear bail. Disc or large face: hidden tube bail behind the top. Thick chain or pearls to add later: hinged enhancer bail. Wider than 15 mm and no point at top: two rings at the upper corners. Copy the photo when it shows the bail"
+    short: "Small drop: cast loop or jump ring. Solitaire: V rabbit-ear. Disc: hidden tube bail. Thick chain or pearls later: enhancer. Wider than 15 mm, no top point: two corner rings. Copy the photo."
     grade: C
     basis: findings builders and centre_piece_attach; the choice by shape is judgement; ask the customer
     agrees: []
@@ -86,6 +87,7 @@ decisions:
     for: [pendant, bail]
     page: 'agent/skills/hang.md'
     answer: "The chain runs left to right, so a fixed loop's plane is front to back (the loop opening looks sideways) and the chain lies flat; a jump ring through a front-facing eye turns 90 degrees. Bail centred over the centre of mass left-right, and in depth near it (within 0.5 to 1 mm), or the pendant leans; check with pendant_hang.hang and measure on the model"
+    short: "Fixed loop plane front to back (chain lies flat); front eye + jump ring turns 90 degrees. Bail over centre of mass, depth within 0.5-1, or it leans; check pendant_hang.hang, measure."
     grade: C
     basis: our findings frame and hang tool; the tolerance is judgement; measure on the model
     agrees: []
@@ -123,7 +125,8 @@ decisions:
     when: enhancer bail that clips onto a chain or pearl strand
     for: [pendant, bail.enhancer]
     page: 'engine/cad/pendants.py'
-    answer: "Body and gate on three knuckles, 0.3 free all round, bought pin 0.7 mm (0.5 in platinum); hinge area about 2 mm; inside 6 to 7.5 mm for pearls and thick chain; snap or spring not cast; a hinged oval pearl enhancer grips 4 to 6 mm into the bead. Ask the setter to fit it"
+    answer: "Three knuckles, 0.3 free all round, bought pin 0.7 mm (0.5 in platinum), inside 6 to 7.5 mm for pearls and thick chain; snap or spring not cast; ask the setter. Hinge area about 2 mm; a hinged oval pearl enhancer grips 4 to 6 mm into the bead"
+    short: "Three knuckles, 0.3 free, bought pin 0.7 (0.5 platinum), inside 6-7.5, snap or spring not cast; ask setter. Hinge area about 2; oval pearl enhancer grips 4-6 into bead."
     grade: B
     basis: Elliot Nesterman on Ganoksin Orchid (pin 0.7 gold and silver, 0.5 platinum), csv FCW-034 to FCW-036, our pendant skill; no code holds it
     agrees: []
@@ -167,7 +170,7 @@ decisions:
     when: pendant with hanging drops, briolettes, tassels, pearls
     for: [pendant]
     page: 'engine/cad/pendants.py'
-    answer: "Each drop hangs on a closed eye through a closed staple or jump ring with 0.3 mm or more free all round (cast in place) or assembled after polishing; wire 0.6 or more, eye inside about 1.2; check the drops do not strike each other at 30 degrees swing. Ask the setter for half-drilled pearls"
+    answer: "Each drop on a closed eye through a closed staple or jump ring, 0.3 mm or more free (cast in place) or assembled after polishing; wire 0.6 or more, eye inside about 1.2. Drops must clear each other at 30 degrees swing; ask the setter for half-drilled pearls"
     grade: B
     basis: our pendant skill (CB16) and INTERLOCK_MIN; the swing check is judgement
     agrees:
@@ -180,6 +183,7 @@ decisions:
     for: [pendant]
     page: 'engine/cad/locket.py'
     answer: "Outline 20 to 30 mm; depth = 0.28 x size, at most 7; walls 0.8; rim 1.6, lip 0.8 thick rising 1.2, fit 0.15 between halves. A sheet locket: two domed discs of 0.8, bearing plates 0.4 inside forming a lip with a 3 mm border that holds the photo"
+    short: "Outline 20-30; depth 0.28 x size, max 7; walls 0.8; rim 1.6, lip 0.8 thick rising 1.2, fit 0.15. Sheet: two domed 0.8 discs, 0.4 bearing plates forming lip, 3 mm border holds photo."
     grade: B
     basis: Nanz Aalund's locket tutorial on Ganoksin (25 mm discs, 20 and 26 gauge) and our builder
     agrees:
@@ -194,7 +198,7 @@ decisions:
     when: locket hinge, snap closure, locket catch
     for: [pendant]
     page: 'engine/cad/locket.py'
-    answer: "Three knuckles (odd number, FCW-073), outer two on the back half; pin 0.8 mm (wire 1.0 in a 1.0 bore tube for a sheet locket); 8 to 9 mm long hinge on a 25 mm locket; snap bead 0.15+0.3 out of the lip, or a friction pin of 1.0 in a 0.9 hole. Test it closes with a snap; ask the setter"
+    answer: "Three knuckles, outer two on the back half; pin 0.8 mm, hinge 8 to 9 mm on a 25 mm locket, snap bead 0.15+0.3 out of the lip or a 1.0 pin in a 0.9 hole; ask the setter. Sheet locket: 1.0 wire in a 1.0 bore tube. Test that it snaps shut"
     grade: B
     basis: our builder and Nanz Aalund's tutorial (3 mm knuckles, 1.0 ID, friction pin)
     agrees:
@@ -273,7 +277,7 @@ decisions:
     when: handover notes for a pendant; polishing, joining and setting order
     for: [pendant]
     page: 'agent/skills/assembly.md'
-    answer: "Cast, cut feeder, tumble or pre-polish, fit and solder bought bail, hinge pin and joints, ream holes, set stones, final polish, plate, fit chain and drops. Allow 0.1 to 0.2 mm per face for polishing; ask the caster, measure"
+    answer: "Cast, cut feeder, tumble or pre-polish, fit and solder bought bail, hinge pin and joints, ream holes, set stones, final polish, plate, fit chain and drops. Finishing takes about 0.1 to 0.2 mm per face; add no stock to designer gauges; ask the caster, measure"
     grade: C
     basis: bench practice; allowance from CD rows (0.1 to 0.15 polish removal); no code holds it
     agrees: []
@@ -287,5 +291,84 @@ decisions:
     answer: Relief 0.5 to 1.5 mm on 20 to 40 across (about 3 to 4 percent of the diameter; coins are 0.23, ultra high relief 1.8), the rim standing 0.1 to 0.2 above the highest point, back plate 0.8 to 1.0 under the deepest floor; measure the photo and ask the customer
     grade: C
     basis: 'medals.md cites the Royal Canadian Mint: 0.23 standard, 1.8 ultra high relief; the range between is our judgement; measure'
+    agrees: []
+    supersedes: []
+
+  locket_make_method:
+    question: Is a locket cast, die struck or made from sheet?
+    when: choosing the construction of a locket
+    for: [pendant.locket]
+    page: agent/skills/necklaces.md
+    answer: 'By hand from sheet: two domed discs about 0.8 mm with thinner 0.4 mm parts inside, tube hinge soldered. Cast: two halves with lip and hinge knuckles for a one-off or relief (engine/cad/locket.py). Die struck: plain thin halves in number. A cast half is usually made thicker, say 0.8 to 1.0, so say the grams; ask the maker and measure it on the model'
+    short: "Hand: two domed 0.8 sheet discs, 0.4 inner parts, soldered tube hinge. Cast halves with lip, knuckles for one-offs or relief. Die struck for numbers. Cast half usually 0.8-1.0: state grams; ask, measure."
+    grade: C
+    basis: Ganoksin, how to make your own locket, opened (sheet gauges, silver); a locket patent (CA2094609A1) and die-striking pages, search excerpts; the choice between them is our judgement
+    agrees: []
+    supersedes: []
+
+  locket_hinge_and_opening:
+    question: On which side is a locket hinged and which way does it open for the wearer?
+    when: hinge and catch placement on a locket
+    for: [pendant.locket]
+    page: knowledge/decisions/pendant.yaml
+    answer: Hinge on the wearer right (your left as you face it) and lid opening from the other side, snap bead there; three knuckles, one pin; the engine builds it this way. A top hinge only on a request; ask the customer
+    grade: C
+    basis: engine/cad/locket.py (hinge at the left seen from the front, snap at the right); which side is custom is our choice; ask the customer
+    agrees: []
+    supersedes: []
+
+  sealed_keepsake_heat:
+    question: Can a perfume or keepsake locket be sealed shut, and what must not be heated?
+    when: a locket holding perfume, hair, ashes or a relic, sealing it
+    for: [pendant.locket, pendant]
+    page: agent/skills/assembly.md
+    answer: 'Never heat a sealed hollow or one holding liquid: trapped moisture turns to steam and it can burst. Leave a vent hole until the last solder, or join cold (screw, snap, gasket, glue). Fill and seal after all heat and plating; perfume locket: glass vial or wick insert, not a soldered cavity'
+    short: "Never heat a sealed hollow or liquid-filled one: steam can burst it. Vent until last solder, or join cold (screw, snap, gasket, glue). Fill and seal after heat and plating; perfume: vial or wick, not soldered cavity."
+    grade: B
+    basis: Ganoksin Orchid threads on soldering hollow forms and lockets, opened; agent/skills/assembly.md; no code holds it
+    agrees: []
+    supersedes: []
+
+  pendant_size_men_women:
+    question: What size pendant for daily wear on a woman and on a man?
+    when: no size in the order, choosing a pendant height by wearer
+    for: [pendant]
+    page: agent/skills/necklaces.md
+    answer: 'Within the everyday 10 to 35 mm (pend_size_by_type): woman 12 to 20 mm high (charm 8 to 12), man 22 to 35 mm; heavier chain for the larger one. Ask the customer and show on a neckline; measure'
+    grade: C
+    basis: our judgement over size_by_kind and pend_size_by_type; ask the customer
+    agrees: []
+    supersedes: []
+
+  thinnest_arm_of_a_cross:
+    question: How is a cross or symbol pendant kept from snapping at its thinnest arm or neck?
+    when: a thin cross arm, a star point or a symbol with a narrow neck
+    for: [pendant, motif.lettering]
+    page: agent/skills/wearing.md
+    answer: No neck under 1.0 wide and 0.9 thick (1.2 on 21k and 22k), fillet inside corners 0.3 to 0.5 so no crack starts, thicken the neck where the bail pulls; measure every neck on the STL; ask the caster
+    grade: C
+    basis: cast_radius_edges and our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  bail_for_existing_chain:
+    question: What bail opening takes the chain the customer already owns?
+    when: a pendant for an existing chain, thick chain or a clasp that must pass
+    for: [pendant, bail]
+    page: agent/skills/findings.md
+    answer: Measure the chain width and its clasp; bail inside = the larger of the two plus 0.5 to 1.0 mm, or a jump ring or enhancer bail that opens; a soldered fixed bail only if the clasp passes. Ask the customer to measure both
+    grade: C
+    basis: passing_clearances and pend_bail_choice; margins are judgement
+    agrees: []
+    supersedes: []
+
+  enamel_on_a_pendant:
+    question: How is a pendant cast so enamel holds in it?
+    when: champleve or cold enamel cells on a cast pendant
+    for: [pendant, enamel]
+    page: agent/skills/colour_and_finish.md
+    answer: Cells with walls 0.4 or more, 0.5 to 0.7 deep (0.5 one colour, 0.7 layered), flat floor, never undercut; fired enamel wants 18k or 22k yellow with no zinc or little, not a zinc-rich 14k; no solder near the cells after firing. Ask the enameller and measure
+    grade: C
+    basis: enamel_cell_form and enamel_karat_and_alloy (pages opened); the wall is our judgement; ask the enameller
     agrees: []
     supersedes: []

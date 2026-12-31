@@ -44,25 +44,29 @@ def compare(photo, cam, mesh: trimesh.Trimesh) -> dict:
     return compare_masks(seen, look.silhouette(cam, mesh, width=seen.shape[1]))
 
 
-def compare_masks(seen: np.ndarray, built: np.ndarray, least: float | None = None, why=lambda where, ratio: '') -> dict:
+def compare_masks(seen: np.ndarray, built: np.ndarray, least: float | None = None, why=lambda where, ratio: '',
+                  told=lambda where, change: False) -> dict:
     """compare() of two masks of one size: the photo's piece and the build's silhouette. least: the photo's openings of
     this many pixels and up are compared (None: MIN_SHARE), each with all the build sees through in its place. why: what
-    else to say of a problem, from the photo's opening and build / photo area; None: it is no problem."""
+    else to say of a problem, from the photo's opening and build / photo area; None: it is no problem. told: is this
+    see-through one a declared mend says it 'opens' or 'closes' (bench.corrections.listed)?"""
     want, got = openings(seen, least), openings(built, 1)
     problems, left = [], list(got)
     for w in want:
         same = [g for g in left if (g['where'] & w['where']).any()]
         at = f"opening at ({w['centre'][0]:.0f}, {w['centre'][1]:.0f}) px"
         if not same:
+            if told(w['where'], 'closes'):
+                continue
             if (more := why(w['where'], 0.0)) is not None:
                 problems.append(f"{at}: the photo sees through here, the build does not{more}")
             continue
         for g in same:
             left.remove(g)
         ratio = sum(g['px'] for g in same) / w['px']
-        if not ALIKE[0] <= ratio <= ALIKE[1] and (more := why(w['where'], ratio)) is not None:
+        if not ALIKE[0] <= ratio <= ALIKE[1] and not told(w['where'], 'closes' if ratio < 1 else 'opens') and (more := why(w['where'], ratio)) is not None:
             problems.append(f"{at}: the build shows {ratio:.2f} of the photo's ({same[0]['box']} against {w['box']} px){more}")
     problems += [f"opening at ({g['centre'][0]:.0f}, {g['centre'][1]:.0f}) px: the build sees through, the photo does not"
-                 for g in left if g['px'] >= MIN_SHARE * built.sum()]
+                 for g in left if g['px'] >= MIN_SHARE * built.sum() and not told(g['where'], 'opens')]
     return {'photo': [o['px'] for o in want], 'build': [o['px'] for o in got if o['px'] >= MIN_SHARE * built.sum()],
             'problems': problems}

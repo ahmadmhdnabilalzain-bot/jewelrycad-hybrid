@@ -1,13 +1,16 @@
 """Run: uv run python tools/test_knowledge_maps.py (every place of a kind's decision map names rows that exist, and
 `ask` does not answer from the map itself)."""
+import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
-from bench import know  # noqa: E402
+from bench import brief, know, vocabulary  # noqa: E402
+from bench.reading import Element, Reading  # noqa: E402
 
 MAPS = sorted((ROOT / 'knowledge/coverage').glob('map_*.yaml'))
 
@@ -46,6 +49,84 @@ def test_every_map_says_what_it_belongs_to():
 def test_ask_does_not_answer_from_a_map():
     facts, *_ = know.index()
     assert not [f.where for f in facts if f.where.startswith('knowledge/coverage/map_')]
+
+
+def facts_of(text):
+    """The numbers of a text (which ones) and its negations (how many of each)."""
+    return set(re.findall(r'\d+(?:\.\d+)?', text)), Counter(re.findall(r'\b(?:not|never|no)\b', text.lower()))
+
+
+def lost(full, shown):
+    (numbers, negations), (held, said) = facts_of(full), facts_of(shown)
+    return sorted(numbers - held) + sorted((negations - said).elements())
+
+
+def test_a_cut_answer_keeps_every_number_and_negation():
+    """A shortened answer that loses a number or a 'not' says something else. 48 words is the shortest a page cuts to."""
+    bad = {}
+    for key, (_, row) in know.decisions().items():
+        full = ' '.join(str(row['answer']).split())
+        shown = know._row(key, row, 48).split('\n', 1)[1].replace(f'(whole: rows {key})', '')
+        if missing := lost(full, shown):
+            bad[key] = missing
+        if short := row.get('short'):
+            assert len(str(short).split()) <= 48, (key, len(str(short).split()))
+            assert not facts_of(str(short))[0] - facts_of(full)[0], (key, 'a number the answer does not have')
+    assert not bad, f'cut answers that lose a number or a negation: {bad}'
+
+
+def test_the_search_shows_every_number_and_negation_of_an_answer():
+    shown = {f.title: f.show() for f in know.index()[0] if f.where.startswith(know.DECISIONS)}
+    bad = [key for key, (_, row) in know.decisions().items()
+           if lost(' '.join(str(row['answer']).split()), shown[row['question']])]
+    assert not bad, bad
+
+
+def _page(kind):
+    return brief.maps_of(Reading(kind, 'worn', '18k yellow', 'not given', ()))
+
+
+def test_every_row_is_on_a_page_that_some_piece_gets():
+    """A row in no map is found only by the right words. `casting` is the page of a casting question."""
+    reachable = set(vocabulary.kinds()) | set(vocabulary.parts()) | set(vocabulary.TECHNIQUES) | {'casting'}
+    shown = {k for m in know.maps().values()
+             if any(brief.covers(item, name) for item in m['for'] for name in reachable)
+             for p in m['places'] for k in p['rows']}
+    assert not set(know.decisions()) - shown, sorted(set(know.decisions()) - shown)
+
+
+def test_a_rule_for_all_kinds_is_on_every_kinds_page():
+    everywhere = {name for name, m in know.maps().items() if m.get('all_kinds')}
+    assert everywhere
+    missed = {kind: sorted(everywhere - set(_page(kind))) for kind in vocabulary.kinds() if everywhere - set(_page(kind))}
+    assert not missed, missed
+
+
+STYLES = (('bracelet.bangle', ('style.ottoman',)), ('necklace', ('style.gulf_bridal',)),
+          ('pendant', ('bail', 'style.arabian_amulet', 'motif.lettering')))      # the longest pages a piece gets
+
+
+def _pages():
+    styled = [brief.maps_of(Reading(kind, 'worn', '18k yellow', 'not given',
+                                    tuple(Element(n, '', 1, 'plain', 'main', 0) for n in names))) for kind, names in STYLES]
+    return {tuple(_page(kind)) for kind in vocabulary.kinds()} | {tuple(n) for n in styled} | {('casting_finishing',)}
+
+
+def test_every_page_stays_within_its_length_and_cuts_no_answer_below_48_words():
+    caps, real = [], know._row
+
+    def spy(key, row, cap, *rest):
+        caps.append(cap)
+        return real(key, row, cap, *rest)
+
+    know._row = spy
+    try:
+        long = {names: size for names in _pages()
+                if (size := len(know.reading_page(list(names)).split())) > know.PAGE_WORDS}
+    finally:
+        know._row = real
+    assert not long, long
+    assert min(c for c in caps if c is not None) >= 48 and know.SHORTEST >= 48, sorted({c for c in caps if c})
 
 
 if __name__ == '__main__':

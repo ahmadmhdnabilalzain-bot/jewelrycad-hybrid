@@ -50,7 +50,7 @@ def floor_of(band_w):
 
 def test_the_two_that_failed():
     for shape in ("emerald", "oval"):
-        part = H.claw_head(shape, 10.0, 5.0, band_w=2.4)
+        part = H.claw_head(shape, 10.0, 5.0, band_w=2.4, karat=18)
         assert thinnest(part, 2.4) >= H.BAND_WALL_MM - 0.02, (shape, thinnest(part, 2.4))
         assert not SP.problems(part), (shape, SP.problems(part)[:3])
 
@@ -61,7 +61,7 @@ def test_every_clawed_cut_on_narrow_and_wide_bands():
         sizes = [(5.0, 5.0)] if shape in ("round", "asscher", "princess", "heart", "trillion") else [(7.0, 5.0)]
         for L, W in sizes:
             for band_w in (1.8, 2.4, 3.0):
-                got = thinnest(H.claw_head(shape, L, W, band_w=band_w), band_w)
+                got = thinnest(H.claw_head(shape, L, W, band_w=band_w, karat=18), band_w)
                 if got < floor_of(band_w) - 0.02:
                     bad.append((shape, L, W, band_w, round(got, 3)))
     assert not bad, bad

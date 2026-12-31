@@ -61,13 +61,13 @@ def with_head(ring, part, z):
 
 @lru_cache(None)
 def solitaire():
-    return with_head(band(), H.claw_head('round', 5.0, 5.0), R + 1.7 + 1.6)
+    return with_head(band(), H.claw_head('round', 5.0, 5.0, karat=18), R + 1.7 + 1.6)
 
 
 @lru_cache(None)
 def pave_ring():
     signet = band(t=1.7, w=5.0) + m3d.Manifold.cube([8, 5, 2.4], True).translate([0, 0, R + 1.6])
-    return with_head(signet, H.pave_field(3.0, 4.0, 1.0), R + 2.8)
+    return with_head(signet, H.pave_field(3.0, 4.0, 1.0, karat=18), R + 2.8)
 
 
 @lru_cache(None)
@@ -190,6 +190,38 @@ def test_a_hollow_open_all_over_or_no_bigger_than_the_probe_is_not_refused(tmp):
               - m3d.Manifold.cylinder(5, 0.8, 0.8, 64))
     rep = gate(deliver(tmp, pocket, name='pocket'), expected(pocket, category='pendant'))
     assert [r.status for r in rep.results if r.name == 'hollow.drain'] == ['pass'], rep.text()
+
+
+def test_each_declared_casting_drains_by_itself(tmp):
+    """A casting lying beside another does not shut its holes: each is cast alone. A file that declares one casting is
+    read as it lies."""
+    def holed(*turns, d=2.3):
+        hole = m3d.Manifold.cylinder(6, d / 2, d / 2, 64)
+        ball = m3d.Manifold.sphere(4.5, 128) - m3d.Manifold.sphere(3.2, 96)
+        return ball - m3d.Manifold.batch_boolean([hole.rotate([a, 0, 0]) for a in turns], m3d.OpType.Add)
+
+    lid = m3d.Manifold.cylinder(1.0, 3.0, 3.0, 96, True)
+    lids = lid.translate([0, 0, 5.4]) + lid.translate([0, 0, -5.4])          # 0.55 mm clear of both mouths
+
+    def read(man, bodies, name, castings=()):
+        rep = gate(deliver(tmp, man, name=name), expected(man, category='pendant', bodies=bodies, castings=castings))
+        return [r.status for r in rep.results if r.name == 'hollow.drain'], rep.text()
+
+    apart = tuple(mesh_of(m) for m in (holed(0, 180), lids.decompose()[0], lids.decompose()[1]))
+    got, text = read(holed(0, 180) + lids, 3, 'apart', apart)
+    assert got == ['pass'], text
+    got, text = read(holed(0, 180) + lids, 3, 'in_place')       # several bodies, not said to be cast apart
+    assert got == ['fail'], text
+    got, text = read(holed(0, 180) + lids, 3, 'one_go', (mesh_of(holed(0, 180) + lids),))
+    assert got == ['fail'], text
+    got, text = read(holed(0, 180) + lids, 1, 'undeclared')
+    assert got == ['fail'], text
+    other = m3d.Manifold.cube([3, 3, 3], True).translate([9, 0, 0])
+    got, text = read(holed(0, d=0.3) + other, 2, 'pinhole_half')
+    assert got == ['fail'], text
+    room = m3d.Manifold.sphere(4.5, 128) - m3d.Manifold.sphere(3.2, 96)
+    got, text = read(room + other, 2, 'sealed_room')
+    assert got == ['fail'], text
 
 
 def test_pavedome_one_small_hole_under_a_large_hollow_stays_refused(tmp):

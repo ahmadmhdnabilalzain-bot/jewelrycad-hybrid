@@ -1,0 +1,33 @@
+# Fired enamel, from the photo to the finished piece; rows are in knowledge/decisions/.
+kind: enamel
+for: [enamel, pendant, style.ottoman, style.gulf_bridal, cufflinks]
+asked: 'enamel|champlev|cloisonn|basse.?taille|plique|meenakari|mina\b|fire[d]? colou?r'
+places:
+- decision: whether this metal takes enamel
+  axes: [karat, colour, zinc content]
+  rows: [enamel_karat_and_alloy]
+  state: closed
+- decision: the cell in the model
+  axes: [depth, number of colours, wall]
+  rows: [enamel_cell_form]
+  state: weak
+- decision: cast, struck or sheet base
+  axes: [route, porosity]
+  rows: [enamel_on_a_cast_piece]
+  state: closed
+- decision: order with solder, stones and polish
+  axes: [heat]
+  rows: [enamel_order_of_work]
+  state: closed
+- decision: firing and the back
+  axes: [thickness, sides enamelled]
+  rows: [enamel_firing_and_backing]
+  state: closed
+- decision: later repair and resizing
+  axes: [where the enamel is]
+  rows: [enamel_and_later_repair]
+  state: weak
+- decision: enamel on a pendant
+  axes: [depth]
+  rows: [enamel_on_a_pendant]
+  state: weak

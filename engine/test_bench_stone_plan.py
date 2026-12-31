@@ -63,7 +63,7 @@ def test_cast_in_place_seats_are_refused_for_the_setter() -> None:
 @functools.cache
 def _claw_head(size: float, opened: bool):
     """A basket head of cad.heads, its claws as drawn (closed over the crown) or as cast for a setter, and its stone."""
-    part = heads.claw_head('round', size, size)
+    part = heads.claw_head('round', size, size, karat=18)
     man = part.shape
     for cutter in part.cutters:
         man = man - cutter
@@ -112,7 +112,7 @@ def test_beads_over_the_girdle_are_the_burs_to_cut() -> None:
 
 def _pave_field(d: float):
     """Three pavé stones of seats.pave_field in a plate, each at the height its drawn seat was cut for."""
-    field = seats.pave_field(seats.SurfacePatch('plane', np.eye(4), 4 * d, 1.6 * d), d)
+    field = seats.pave_field(seats.SurfacePatch('plane', np.eye(4), 4 * d, 1.6 * d), d, karat=18)
     block = m3d.Manifold.cube((8 * d, 4 * d, 1.5), True).translate((0.0, 0.0, -0.75))
     stones = []
     for _, frame, _ in field.stones:

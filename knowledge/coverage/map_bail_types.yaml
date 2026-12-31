@@ -1,0 +1,8 @@
+# Bought, hinged and hidden bails; rows are in knowledge/decisions/.
+kind: bail_types
+for: [bail.v_rabbit_ear, bail.enhancer, bail.hinged, bail.hidden, pendant.drop]
+asked: 'enhancer|rabbit.?ear|hidden bail'
+places:
+- {decision: tube and hidden bail, axes: [chain, clasp], rows: [pend_tube_bail], state: closed}
+- {decision: hinged enhancer bail, axes: [chain, pearls], rows: [pend_enhancer_bail], state: closed}
+- {decision: pend bail ready sizes, axes: [detail], rows: [pend_bail_ready_sizes], state: weak}

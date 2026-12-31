@@ -1,0 +1,42 @@
+piece	before	before_mm2	after	after_bad_mm2	after_step_mm2	after_under_head_mm2	why_refused_or_stopped
+CB01	refused	2.038	refused	1.864	1.469	38.95	19 blemishes of 1.864 mm2 that the sketch does not have; a step on the declared band or its join (1.469 mm2 be
+CB02	stop		stop				FreeformError: freeform function [finger_hole]: less than 1.0 mm of metal stays around the hole in 6 of 180 se
+CB03	solid	0.309	refused	0.364	0.29	87.942	a band across the hollow under the head: 87.942 mm2 at [0.0, 0.34, 6.75] of finger hole the sketch does not ha
+CB05	solid	0.218	solid	0.266	0.23	0.284	
+CB08	stop		stop				FreeformError: freeform place [CB08]: no finger hole found in the sketch and no size_mm given
+CB09	refused	7.082	refused	4.029	0.385	0.089	25 blemishes of 4.029 mm2 that the sketch does not have; a step on the declared band or its join (0.385 mm2 be
+CB11	refused	6.056	stop				FreeformError: freeform function [finger_hole]: less than 1.0 mm of metal stays around the hole in 1 of 180 se
+CB13	refused	0.615	refused	0.699	0.0	85.768	10 blemishes of 0.699 mm2 that the sketch does not have; a band across the hollow under the head: 85.768 mm2 a
+CB04	refused	1.494	refused	0.877	0.009	48.978	12 blemishes of 0.877 mm2 that the sketch does not have; a band across the hollow under the head: 48.978 mm2 a
+CB07	refused	34.744	refused	26.466	9.129	52.802	246 blemishes of 26.466 mm2 that the sketch does not have; a step on the declared band or its join (9.129 mm2 
+CB12	stop		stop				FreeformError: freeform function [finger_hole]: less than 1.0 mm of metal stays around the hole in 2 of 180 se
+CB14	refused	24.886	refused	13.111	2.761	288.317	59 blemishes of 13.111 mm2 that the sketch does not have; a step on the declared band or its join (2.761 mm2 b
+N1	solid	0.395	solid	0.0	0.0	0.0	
+N2	refused	0.817	refused	1.102	0.706	18.147	11 blemishes of 1.102 mm2 that the sketch does not have; a step on the declared band or its join (0.706 mm2 be
+N3	solid	0.276	refused	0.28	0.104	15.052	a band across the hollow under the head: 15.052 mm2 at [-0.07, -0.04, 8.46] of finger hole the sketch does not
+N4	refused	3.038	refused	0.861	1.602	11.106	13 blemishes of 0.861 mm2 that the sketch does not have; a step on the declared band or its join (1.602 mm2 be
+rg112	refused	0.23	refused	0.183	0.374	64.004	a step on the declared band or its join (0.374 mm2 beside it); a band across the hollow under the head: 64.004
+rg154	refused	3.602	refused	3.007	0.493	0.0	21 blemishes of 3.007 mm2 that the sketch does not have; a step on the declared band or its join (0.493 mm2 be
+rg168	refused	7.06	refused	1.015	1.915	1.16	13 blemishes of 1.015 mm2 that the sketch does not have; a step on the declared band or its join (1.915 mm2 be
+rg173	refused	1.506	refused	0.889	1.094	28.192	9 blemishes of 0.889 mm2 that the sketch does not have; a step on the declared band or its join (1.094 mm2 bes
+rg193	refused	0.619	refused	0.486	0.169	0.0	2 blemishes of 0.486 mm2 that the sketch does not have
+rg230	stop		stop				FreeformError: freeform walls [rg230]: walls of 0.35 mm would add 5.2 mm3 to 80.2 mm3 (6 %), most around (1.25
+ring008	refused	1.772	refused	1.692	0.81	0.683	19 blemishes of 1.692 mm2 that the sketch does not have; a step on the declared band or its join (0.81 mm2 bes
+fivestone	refused	0.653	refused	0.86	0.122	0.0	7 blemishes of 0.86 mm2 that the sketch does not have
+glbr0031	refused	0.493	refused	0.508	0.792	1.116	8 blemishes of 0.508 mm2 that the sketch does not have; a step on the declared band or its join (0.792 mm2 bes
+pavedome	stop		stop				FreeformError: freeform function [finger_hole]: the body has no band over 76 degrees around the 17.3 mm hole
+scrollband	refused	0.608	refused	0.532	0.0	1.412	6 blemishes of 0.532 mm2 that the sketch does not have; a band across the hollow under the head: 1.412 mm2 at 
+CB16	refused	0.892	refused	0.892	0.0	0.0	3 blemishes of 0.892 mm2 that the sketch does not have
+CB10	stop		stop				FreeformError: freeform walls [CB10]: walls of 0.35 mm would add 8.3 mm3 to 37.3 mm3 (22 %), most around (7.36
+N5	stop		stop				FreeformError: freeform walls [N5]: walls of 0.35 mm would add 11.0 mm3 to 33.3 mm3 (33 %), most around (-1.45
+neck10010	stop		stop				FreeformError: freeform walls [neck10010]: walls of 0.35 mm would add 20.9 mm3 to 143.7 mm3 (15 %), most aroun
+CB17	refused	1.504	refused	1.504	0.0	0.0	19 blemishes of 1.504 mm2 that the sketch does not have
+CB18	solid	0.114	solid	0.114	0.0	0.0	
+CB19	solid	0.0	solid	0.0	0.0	0.0	
+N6	solid	0.0	solid	0.0	0.0	0.0	
+CB21	solid	0.336	solid	0.336	0.0	0.0	
+CB20	refused	3.674	refused	3.674	0.0	0.0	48 blemishes of 3.674 mm2 that the sketch does not have
+CB22	solid	0.397	solid	0.397	0.0	0.0	
+CB23	refused	3.543	refused	3.543	0.0	0.0	48 blemishes of 3.543 mm2 that the sketch does not have
+N7	refused	0.976	refused	0.976	0.0	0.0	13 blemishes of 0.976 mm2 that the sketch does not have
+N8	refused	12.842	refused	12.842	0.0	0.0	122 blemishes of 12.842 mm2 that the sketch does not have

@@ -200,6 +200,8 @@ def main(argv: list[str] | None = None) -> int:
                 failed.append(piece_id)
                 continue
             light = record.get('lightweight')
+            if not record['castable'] or 'fails the sign-off' in str(record.get('lightweight_reason')):
+                failed.append(piece_id)                         # refused is not success, whatever was written
             print(f"{piece_id}: castable {record['castable']}, {record['grams']} g, lightweight "
                   f"{light['grams'] if light else record['lightweight_reason'][:120]}", flush=True)
             if 'written' in record:

@@ -113,13 +113,14 @@ def outline_points(shape: str, L: float, W: float, n: int = 96) -> np.ndarray:
     return seats.stone_outline(shape, L, W, n) if shape in seats.FANCY_SHAPES else export._outline(shape, L, W, n)
 
 
-def outline(shape: str, L: float, W: float, fill: bool = False) -> K.Contour:
-    """The girdle outline as a Contour. fill: a heart's cleft bridged, for the walls and plates that run round it."""
+def outline(shape: str, L: float, W: float, fill: bool = False, sides: int = 72) -> K.Contour:
+    """The girdle outline as a Contour. fill: a heart's cleft bridged, for the walls and plates that run round it. sides: a
+    round one's."""
     L, W = dims(shape, L, W)
     if shape == "baguette":
         p = np.array([(L, W), (-L, W), (-L, -W), (L, -W)]) / 2
     else:
-        p = outline_points(shape, L, W, 72 if shape == "round" else 144)
+        p = outline_points(shape, L, W, sides if shape == "round" else 144)
     return K.contour(p, K.CLEFT_FILL_MM if fill and shape == "heart" else 0.0)
 
 
@@ -143,10 +144,20 @@ def girdle_z(shape: str, W: float) -> float:
 CULET = 0.02  # a pavilion ends in a facet this share of the outline
 
 
-def gem_solid(shape: str, L: float, W: float, grow: float = 0.0, pav_grow: float | None = None) -> m3d.Manifold:
+def seat_sides(W: float) -> int:
+    """How many sides a round seat is cut with: none longer than SEAT_SIDE_MM. 72 whatever the size left a 6.5 mm seat in flat
+    bands of 5 degrees, seen in every picture without its stone. Small melee keep 72: a pave field has thousands."""
+    return 72 * max(1, math.ceil(math.pi * W / SEAT_SIDE_MM / 72))
+
+
+SEAT_SIDE_MM = 0.1
+
+
+def gem_solid(shape: str, L: float, W: float, grow: float = 0.0, pav_grow: float | None = None,
+              sides: int = 72) -> m3d.Manifold:
     """The stone (girdle bottom at z = 0): pavilion to a culet, girdle band, crown to the table; a cabochon's flat base
     and dome. grow: every face offset outward (a seat's clearance); pav_grow: the pavilion's own (default grow)."""
-    c = outline(shape, L, W)
+    c = outline(shape, L, W, sides=sides)
     pr = proportions(shape, W)
     if shape == "cabochon":
         q = np.linspace(0.0, 1.0, 13)[1:-1]
@@ -190,7 +201,7 @@ def _turned_seat(W: float, depth: float, fit: float, hole_ratio: float, bur: tup
             ring = (z, at(outer, z))
             if not profile or abs(profile[-1][0] - z) > 1e-7 or abs(profile[-1][1] - ring[1]) > 1e-6:
                 profile.append(ring)
-    c = outline("round", W, W)
+    c = outline("round", W, W, sides=seat_sides(W))
     profile = _soften(profile)
     if W > PAVE_FINE_MM:  # a large seat's walls run 0.3-0.5 mm from edge to edge: over the gate's detail edge bar
         profile = _ringed(profile)
@@ -245,9 +256,10 @@ def seat_cutter(shape: str, L: float, W: float, depth: float, fit: float = HEAD_
         if shape != "round" or clear_above or not hole_ratio:
             raise ValueError(f"a bur cone is a round stone's seat with a light hole, not {shape!r}")
         return seats.tag_seat(_turned_seat(W, depth, fit, hole_ratio, bur), "head", shape, L, W, bur)
-    c = outline(shape, L, W)
+    sides = seat_sides(W)
+    c = outline(shape, L, W, sides=sides)
     zg = girdle_z(shape, W)
-    out = [gem_solid(shape, L, W, grow=fit, pav_grow=0.0).translate([0, 0, zg])]
+    out = [gem_solid(shape, L, W, grow=fit, pav_grow=0.0, sides=sides).translate([0, 0, zg])]
     if bur is not None:
         z_rim, rim_ratio, cdepth = bur
     if clear_above:
@@ -278,7 +290,7 @@ def retainer_top(W: float, zt: float, d: float) -> float:
     return seat_rules.prong_tip_set(W, zt, d)
 
 
-def prong_d(W: float, karat: int = 18, shape: str = "round") -> float:
+def prong_d(W: float, karat: int, shape: str = "round") -> float:
     """Claw Ø for a stone of width W (seat_rules.prong_diameter)."""
     return seat_rules.prong_diameter(W, shape, karat)
 
@@ -316,7 +328,7 @@ def claw_count(shape: str, L: float, W: float, photo: int | None = None) -> int:
 
 
 def claw_layout(shape: str, L: float, W: float, n: int | None = None, double: bool | str = False, compass: bool = False,
-                v_tips: bool = False, d: float | None = None) -> list[Claw]:
+                v_tips: bool = False, d: float | None = None, *, karat: int | None = None) -> list[Claw]:
     """Where the claws hold each cut: evenly round a round; on an oval's and a cushion's diagonals; on the corners of a
     cornered cut (tabs; a V on a princess), two a corner for eight, the long sides' middles for six; a hexagon's four (the bench rule's) on its slanted flats, six on its
     corners; a V on every corner of a six-claw hexagon, a kite and a trapezoid; a V on every point
@@ -325,7 +337,9 @@ def claw_layout(shape: str, L: float, W: float, n: int | None = None, double: bo
     compass: four claws at the ends of the axes instead of the diagonals. v_tips: a V on every corner. d: claw Ø."""
     n = claw_count(shape, L, W, n)
     L, W = dims(shape, L, W)
-    d = d or prong_d(W, shape=shape)
+    if not d and karat is None:
+        raise TypeError("claw_layout: give the claw Ø or the order's karat")
+    d = d or prong_d(W, karat, shape)
     c = outline(shape, L, W)
     size = c.length()
     place = np.linspace(0.0, size, 2880, endpoint=False)
@@ -667,7 +681,7 @@ def _finer_if_faceted(build):
 
 @_finer_if_faceted
 def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double: bool | str = False,
-              rails: int = 1, gallery_rail: bool = True, karat: int = 18, compass: bool = False, v_tips: bool = False,
+              rails: int = 1, gallery_rail: bool = True, *, karat: int, compass: bool = False, v_tips: bool = False,
               claw_d: float | None = None, material: str = "diamond", name: str = "head",
               crown_depth: float | None = None, base_mm: float | None = None,
               layout: list[Claw] | None = None, band_w: float | None = None, saddle_r: float | None = None) -> Part:
@@ -697,7 +711,7 @@ def claw_head(shape: str, L: float, W: float, n_claws: int | None = None, double
         stance = Stance(-(base_mm or max(HEAD_RULES["basket_depth"] * pr["pavilion"], 1.5 * wire)),
                         FANCY_FOOT if shape in CORNERED_FANCY else FOOT_SCALE)
     base_z = stance.base_z
-    layout = layout or claw_layout(shape, L, W, n_claws, double, compass, v_tips, single)
+    layout = layout or claw_layout(shape, L, W, n_claws, double, compass, v_tips, single, karat=karat)
     z_mid = zg + pr["girdle"] / 2
     at = _post(np.zeros(2), np.zeros(2), pd, stance, z_mid)
     posts = [_post(*(np.asarray(v, float) for v in c.foot or (c.xy, c.normal)), pd, stance, z_mid) for c in layout]
@@ -753,7 +767,7 @@ BEZEL_RIM_STEP = 0.1  # a bezel's open back stays this far inside its seat cone'
 BEZEL_LEDGE_MM = 0.5  # metal under the bearing before a bezel's back opens out
 
 
-def bezel_head(shape: str, L: float, W: float, height: float | None = None, karat: int = 18,
+def bezel_head(shape: str, L: float, W: float, height: float | None = None, *, karat: int,
                walls: tuple[float, float] | None = None,
                material: str = "diamond", name: str = "bezel") -> Part:
     """A full bezel: the shop rule's wall at the girdle (seat_rules.bezel_walls), tapered to its lip half way up the
@@ -795,7 +809,7 @@ def _closest(pts: np.ndarray) -> float:
 
 
 def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows: int = 1,
-              retention: str = "beads", karat: int = 18, material: str = "diamond", name: str = "halo",
+              retention: str = "beads", *, karat: int, material: str = "diamond", name: str = "halo",
               edge: float | None = None, gap: float | None = None, count: int | None = None) -> Part:
     """A halo of melee around ANY centre outline: the melee girdles on the centre outline grown by
     halo_gap + melee/2 (row 2 further out), evenly spaced at melee + melee_gap along it, each in its own seat on a
@@ -817,7 +831,7 @@ def halo_head(shape: str, L: float, W: float, melee_d: float | None = None, rows
     stones, cutters, beads = [], [], []
     short = None
     rim = outline(shape, L, W, fill=True)
-    bd = seats.bead_diameter(melee_d)
+    bd = seats.pave_bead(melee_d, karat)
     grow_in = gap - 0.1
     zt_m = z_m + girdle_z("round", melee_d) + pr_m["girdle"]  # melee girdle top
     top_b = bead_top(melee_d, zt_m - z_m, bd)  # bead top over the melee seat
@@ -964,7 +978,7 @@ def gap_beads(centres: np.ndarray, stone_d: float, bead_d: float, bite: float, s
     return np.array(out)
 
 
-def cluster_head(stones_spec: list[dict], karat: int = 18, material: str = "diamond", name: str = "cluster",
+def cluster_head(stones_spec: list[dict], *, karat: int, material: str = "diamond", name: str = "cluster",
                  share_gap: float = 0.45) -> Part:
     """Packed stones of any cuts held by SHARED claws: one claw where two girdles come within `share_gap` (it holds
     both), single claws on the outer edge where a stone has no neighbour, and one gallery plate under all seats.
@@ -1069,9 +1083,9 @@ def pave_seat(d: float) -> tuple[float, dict]:
                         max(0.02, HEAD_RULES["pave_cone_depth"] * d - HEAD_RULES["rim_below_surface"]))}
 
 
-def _pave_room(name: str, what: str, have: float, d: float) -> None:
+def _pave_room(name: str, what: str, have: float, d: float, karat: int) -> None:
     """A pavé stone needs half a bead of metal each side of it: less cannot be set."""
-    need = d + seats.bead_diameter(d)
+    need = d + seats.pave_bead(d, karat)
     if have < need - 1e-6:
         raise PlanGap(f"{name}: {what} {have:.2f} mm, a {d:g} mm stone and its beads need {need:.2f}")
 
@@ -1080,7 +1094,7 @@ RIM_W = seats.ROW["rail_min"]  # a pave rim wire: the designer floor for a rail
 
 
 def pave_field(width: float, length: float, stone_d: float, plate: float | None = None,
-               karat: int = 18, material: str = "diamond", name: str = "pave", rim: bool = False) -> Part:
+               *, karat: int, material: str = "diamond", name: str = "pave", rim: bool = False) -> Part:
     """A pavé plate width × length (along x) with hex-packed melee: each stone in a real seat (cone + hole), four
     shared beads per stone at the triangle centres of the lattice, a rim of `edge` along the borders. A curved
     field on a band is `pave_band`. rim: a wire RIM_W wide along each long side, the field inside them (a designer's
@@ -1088,8 +1102,8 @@ def pave_field(width: float, length: float, stone_d: float, plate: float | None 
     0.8 mm stones, 28 of 1.0, 32 of 1.5 (500 to 1,100 mm²); the beads are not coarsened to fit."""
     d, other = _melee(stone_d, name)
     inner = width - 2 * RIM_W if rim else width  # what the stones and beads have
-    _pave_room(name, "width inside the rim" if rim else "width", inner, d)
-    _pave_room(name, "length", length, d)
+    _pave_room(name, "width inside the rim" if rim else "width", inner, d, karat)
+    _pave_room(name, "length", length, d, karat)
     plate = plate or max(HEAD_RULES["plate"], seats.RULES["pave_plate"] + 0.2)
     pitch = seats.pave_pitch(d)
     bd = seats.pave_bead(d, karat)
@@ -1151,7 +1165,7 @@ def _tessellated(w: cq.Workplane) -> m3d.Manifold:
 
 
 def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, stone_d: float, centre_deg: float = 0.0,
-              karat: int = 18, material: str = "diamond", name: str = "pave_band") -> Part:
+              *, karat: int, material: str = "diamond", name: str = "pave_band") -> Part:
     """Pavé on a band, built in the ring frame (finger axis Y, top +Z): the band segment (inner radius id/2,
     `thickness`, `width` along the finger, `arc_deg` of arc centred `centre_deg` from the top), melee hex-packed in
     (arc length, y) on its outer surface, each stone in its own seat on the RADIAL normal with a light hole through to
@@ -1168,8 +1182,8 @@ def pave_band(id_mm: float, thickness: float, width: float, arc_deg: float, ston
     rows = max(1, int((width - 2 * edge - d) // (pitch * math.sqrt(3) / 2)) + 1)
     full = arc_deg >= 359.9
     arc_len = math.radians(arc_deg) * r_out
-    _pave_room(name, "width", width, d)
-    _pave_room(name, f"an arc of {arc_deg:g} deg is", arc_len, d)
+    _pave_room(name, "width", width, d, karat)
+    _pave_room(name, f"an arc of {arc_deg:g} deg is", arc_len, d, karat)
     per = max(1, int(arc_len // pitch) if full else int((arc_len - 2 * edge - d) // pitch) + 1)
     if full:
         pitch_s = arc_len / per  # close the ring evenly

@@ -300,10 +300,13 @@ FAULTS = {
     'pinhole into a hollow': ('pendant', lambda p: boss(
         p, m3d.Manifold.sphere(1.0, 64).translate((7.5, 0, 0)), well(.2, 1.0, 7.5)), None),
     'trapped investment (0.3 well 2.4 deep)': ('pendant', lambda p: boss(p, well(.3, 2.4, 7.5)), None),
+    'blind hole 2.6 x as deep as wide': ('pendant', lambda p: boss(p, well(.96, 2.5, 7.5)), None),
     'touching parts (at one corner)': ('pendant', lambda p: add(boss(p), box([1, 1, 1], (10.5, 3, 2))), None),
     'parts 0.02 apart': ('pendant', lambda p: add(p, box([2, 2, 1], (6.02, 3, 0))), None),
     'inverted normals (whole file)': ('pendant', inverted, None),
     'inverted normals (one part)': ('pendant', inverted_shell, None),
+    'feather edge 1.2 long': ('pendant', lambda p: add(boss(p), m3d.Manifold.hull_points(np.array(
+        [(x, y, z) for y in (-.6, .6) for x, z in ((9.9, -.22), (9.9, 0.0), (11.5, 0.0))]))), None),
     'heavy lump behind a thin neck': ('pendant', lump, None),
     'hole in the surface': ('pendant', holed, None),
     'sheet with no thickness': ('pendant', sheet, None),

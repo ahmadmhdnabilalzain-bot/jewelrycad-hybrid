@@ -75,10 +75,8 @@ decisions:
       panther, leopard, wolf, dog, horse, ram, dragon, serpent, snake, griffin, eagle head.
     for: *id001
     page: agent/skills/living_form.md
-    answer: 'Outline, then 4 to 6 big masses (skull, muzzle, jaw, cheeks, ears), then what overlaps what (brow over eye,
-      lid over ball, lip over jaw), then 2 or 3 expression lines, then unit rows (fur, scales), finest lines last; stop
-      at the first step the size cannot hold (a unit needs 0.3 wide and 0.3 valley: 8 units on 5 mm, 16 on 10 mm, 33
-      on 20 mm)'
+    answer: "Outline, 4 to 6 big masses, then overlaps, 2 or 3 expression lines, unit rows, finest lines; stop where the size cannot hold (a unit needs 0.3 wide and 0.3 valley). Masses: skull, muzzle, jaw, cheeks, ears; overlaps: brow over eye, lid over ball, lip over jaw. 8 units fit 5 mm, 16 fit 10, 33 fit 20"
+    short: "Outline; 4-6 masses (skull, muzzle, jaw, cheeks, ears); overlaps (brow, lid, lip); 2-3 expression lines; unit rows; fine lines last. Unit needs 0.3 wide, 0.3 valley: 8 on 5 mm, 16 on 10, 33 on 20."
     grade: A
     basis: agent/skills/living_form.md (our method, computed unit counts); agent/skills/figures.md step 4; no code holds
       it
@@ -122,6 +120,7 @@ decisions:
       Set it in a small raised collet that reads as the lower lid, or flush with 0.3 to 0.5 of metal round it, under
       the brow; never open claws on a face. Light hole 0.4 to 0.5 x stone, open into the hollow. Before casting, ask
       the caster and the setter
+    short: "Eye stone 0.21-0.26 x head width (1.0-1.5 on 10 mm head, 2.0 on 14). Raised collet as lower lid, or flush, 0.3-0.5 metal round, under brow; never open claws. Light hole 0.4-0.5 x stone, into hollow. Ask caster, setter."
     grade: C
     basis: own judgement from the eye ratios and the azure row; no designer head with stone eyes measured; ask the setter
     agrees: []
@@ -148,6 +147,7 @@ decisions:
     answer: Mouth line 0.25 to 0.4 wide and 0.3 to 0.6 deep. Nostrils at the sides under the nose edge, 0.4 to 0.8 across
       and no deeper than wide. An open mouth needs at least 0.4 to 0.5 between the jaws so that it casts and can be cleaned,
       and a floor or a way out behind it; measure on the model
+    short: "Mouth line 0.25-0.4 wide, 0.3-0.6 deep. Nostrils at sides under nose, 0.4-0.8 across, no deeper than wide. Open mouth: 0.4-0.5+ between jaws, with floor or way out behind; measure."
     grade: C
     basis: own judgement on the pool's opening floor (openwork_inner_walls) and groove depths; ask the caster
     agrees: []
@@ -161,6 +161,7 @@ decisions:
     answer: Fang or tooth root 0.5 to 0.7 across, tip rounded to 0.3 to 0.4; its free end touches the other jaw or the
       tongue (never a free needle). Whiskers are dots (0.3 to 0.4 pits in 3 or 4 rows), not wires. In 21k or 22k take
       the upper numbers; ask the caster
+    short: "Fang/tooth root 0.5-0.7, tip rounded 0.3-0.4, free end touching other jaw or tongue (never free needle). Whiskers: 0.3-0.4 pits in 3-4 rows, not wires. 21k/22k: upper numbers; ask caster."
     grade: C
     basis: own judgement on the claw rule of figures.md step 8 (at least 0.35 at the root, ends inside metal); ask the
       caster
@@ -175,6 +176,7 @@ decisions:
     answer: 'Ram (one museum head): tube 0.23 x head length at the root, 0.07 at the tip (a taper of about 3 to 1), coil
       0.57 x head length across, span over both horns 2.0 x face width. On a ring head keep the tip at least 0.8 mm and
       bring it back to touch the cheek or neck'
+    short: "Ram (one museum head): root 0.23 x head length, tip 0.07 (about 3 to 1), coil 0.57 x length across, span 2.0 x face width. Rings: tip 0.8+, returning to touch cheek or neck."
     grade: A
     basis: Met 547771 measured on the pictures (animal_measures.yaml); the 0.8 and the touching tip are judgement, ask
       the caster; no code holds it
@@ -232,6 +234,7 @@ decisions:
     answer: Count the locks and rows on the photo. A lock is about 0.1 to 0.18 x head width wide, 2 to 4 times as long,
       raised with its own midline groove 0.2 to 0.4 deep, lying over the next row by a third; step between rows 0.2 to
       0.5; measure on the model and compare with the photo
+    short: "Count locks and rows on photo. Lock about 0.1-0.18 x head width wide, 2-4 x long, midline groove 0.2-0.4, overlapping next row by a third; row step 0.2-0.5; measure against photo."
     grade: C
     basis: own judgement; step height from the scale-over-neighbour figure (0.19 to 0.80) of carved_groove_depth; measure
     agrees: []
@@ -257,6 +260,7 @@ decisions:
     answer: Count rows and feathers on the photo. Feather 3 to 4 times as long as wide, at least 0.6 to 0.8 wide, each
       lapping its neighbour by about a third with a step 0.15 to 0.3 deep; midline rib 0.2 to 0.3 wide on the long flight
       feathers only, no barbs under 3 mm of feather width. Rows grow longer towards the wing tip; measure and compare
+    short: "Count from photo. Feather 3-4 x longer than wide, 0.6-0.8+ wide, lapping a third, step 0.15-0.3; midrib 0.2-0.3 only on long flight feathers, no barbs under 3 mm width. Longer to tip; measure."
     grade: C
     basis: own judgement; no practice model with feathers (living_form.md says so); measure
     agrees: []
@@ -270,6 +274,7 @@ decisions:
     answer: The shank widens from its bottom width 0.16 to 0.24 x D to the head width over 90 to 130 degrees each side
       of the bottom, one smooth sweep, no ledge. Flesh into flesh blends with 0.3 to 0.5 radius; a form lying over another
       keeps an edge of 0.1 to 0.15; a part ends inside metal, never on it
+    short: "Shank widens from 0.16-0.24 x D to head width over 90-130 degrees each side, smooth, no ledge. Flesh blends 0.3-0.5 radius; overlying forms keep 0.1-0.15 edge; parts end inside metal, never on it."
     grade: A
     basis: six designer training meshes, analysis/pairs/GROUP_figurative.md sections 1 and 4; no code holds it; blend
       radii agent/skills/figures.md step 5
@@ -312,6 +317,7 @@ decisions:
       2 to 3 times that to read: 0.3 to 0.5 wide at arm''s length. Depth that shades: socket under the brow 0.4 x eye
       width, other grooves 0.2 to 0.33 of their width. Under 0.3 wide is lost in casting and polish. Look at the render
       at actual size and measure'
+    short: "Calculated: eye resolves 1 arc minute (0.09 mm at 30 cm, 0.17 at 60 cm); lines need 2-3 x: 0.3-0.5 wide. Depth: socket 0.4 x eye width, grooves 0.2-0.33 x width. Under 0.3 is lost in casting. Measure render."
     grade: C
     basis: calculation from the 20/20 definition of one arc minute, not opened as a source; casting floor from engraving_and_text;
       depths from carved_eye and carved_groove_depth; measure
@@ -327,6 +333,7 @@ decisions:
     answer: 'No sealed voids. Open the hollow to the finger or the back: a channel 1.5 to 2.0 deep between rails 1.0
       to 1.6, or a shell of about 1.0 to 1.1 (bangle heads 1.0, lighter 0.70) whose opening runs through the bore. A
       closed cavity printed in resin needs two vents of 2.0; a wire panel at least 0.8'
+    short: "No sealed voids: open to finger or back, channel 1.5-2.0 between rails 1.0-1.6, or shell about 1.0-1.1 (bangle heads 1.0, lighter 0.70) open through bore. Closed resin cavity: two 2.0 vents; wire panel 0.8+."
     grade: A
     basis: designer panther mesh (GROUP_figurative), agent/pieces/panther and met446732 notes, agent/skills/filigree.md
       step 9; no code holds it
@@ -342,6 +349,7 @@ decisions:
       31.7 g, light 28.6 g (10 %, open back); lion-head bangle 70 mm 53.4 g, light 42.5 g (20 %, hidden walls 0.8/1.0
       thinned to 0.62/0.70). Another alloy: scale by density (14k yellow 13.0, 18k yellow 15.5, 22k 17.8). Outer surface
       never changes for the light one'
+    short: "Ours, 18k std/light: panther US 7 12.5/11.1 g (11 %); double head US 12 31.7/28.6 (10 %); lion bangle 70 mm 53.4/42.5 (20 %, walls 0.8/1.0 to 0.62/0.70). Density: 14k 13.0, 18k 15.5, 22k 17.8. Outside never changes."
     grade: A
     basis: agent/pieces panther, met450957, met446732 NOTES and sign_off.json; densities knowledge/reference/metal_densities.csv;
       no code holds it
@@ -368,6 +376,7 @@ decisions:
     answer: 'The finger hole stays a true cylinder through the head (nothing hangs into it: a sculpted skirt is trimmed
       back to the bore). Break every edge the skin meets 0.2 to 0.4 round; openings into the hollow have smooth rims;
       a pendant back is closed or evenly open with no points; measure the bore on the finished mesh'
+    short: "Finger hole stays a true cylinder (nothing hangs into it; trim to bore). Break skin edges 0.2-0.4 round; smooth rims on openings; pendant back closed or evenly open, no points; measure bore."
     grade: C
     basis: own judgement; designers trim to the bore (dragon.md skin_overhang); measure
     agrees: []
@@ -382,8 +391,97 @@ decisions:
       eyes and fur matte or antiqued for contrast; a texture finer than 0.3 is chased or struck after polishing, not
       before. Keep 0.1 to 0.2 extra on surfaces that will be filed. For what files and polishes, ask the caster and the
       finisher
+    short: "Polish high planes (brow, nose, cheek, crest) before wheel-blocking detail; grooves, eyes, fur matte or antiqued; texture finer than 0.3 chased after polishing, not before. Keep 0.1-0.2 extra where filed; ask caster."
     grade: C
     basis: own judgement; the 0.1 to 0.2 cleanup allowance is a named caster (Thomas, Orchid topic 42291) and applies
       only where our gauges are not final; ask the customer and the finisher
+    agrees: []
+    supersedes: []
+
+  wide_band_size:
+    question: Does a wide band need a larger size than a narrow one?
+    when: sizing a wide, heavy or thick ring
+    for: [ring]
+    page: agent/skills/resize.md
+    answer: 'Yes: add about a quarter size from 6 mm wide, half a size from 8 to 10 mm, more over 10; a comfort fit dome needs a little less added. Measure the finger with a band of the same width, ask the customer'
+    grade: C
+    basis: common trade advice, no table opened; our judgement; measure
+    agrees: []
+    supersedes: []
+
+  wide_band_over_knuckle:
+    question: What inside shape lets a heavy wide band slide over the knuckle?
+    when: a large knuckle, a wide band that sticks, a stiff ring
+    for: [ring, ring.band.wide]
+    page: agent/skills/wearing.md
+    answer: Comfort dome inside 0.2 to 0.35 deep with both edges rounded 0.5 to 0.8 radius; keep width under the finger 5 mm or less on a big knuckle, or add sizing beads or a spring insert inside the palm side; ask the customer the knuckle and finger sizes; measure it on the model
+    grade: C
+    basis: comfort_fit_dome and our judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  sizing_beads_insert:
+    question: Can a ring with a big knuckle be fitted with sizing beads or a spring insert?
+    when: a knuckle much larger than the finger, a ring that turns
+    for: [ring]
+    page: agent/skills/resize.md
+    answer: "Yes: two beads about 1.5 to 2 mm, or a sizing spring, inside the bottom of the shank; size for the knuckle and take up 1 to 2 sizes; keep a flat 6 to 10 mm arc in the model. The jeweller adds them at the bench; ask and measure it on the model"
+    grade: C
+    basis: trade practice, no page opened; our judgement
+    agrees: []
+    supersedes: []
+
+  stacking_band_floor:
+    question: How thin may a stacking or wire band be before it bends?
+    when: thin stacking bands and wire rings
+    for: [ring.stacking, ring.band, ring]
+    page: agent/skills/shanks.md
+    answer: Thickness at least 1.0 mm in 18k and 14k, 1.25 in 21k, 1.4 in 22k (shank_thickness); 1.2 to 1.5 wide; half round keeps more section than a flat wire; thinner bends out of round in daily wear; measure
+    grade: C
+    basis: shank_thickness floors and our judgement; measure and ask the caster
+    agrees: []
+    supersedes: []
+
+  three_stone_proportion:
+    question: What proportion do the flanking stones of a three stone ring take, and at what height?
+    when: three or five stone ring proportions
+    for: [ring.three_stone, ring.five_stone]
+    page: agent/skills/heads.md
+    answer: Flanking stones 0.6 to 0.75 of the main one in diameter (0.5 for a strong one); their girdles 0.5 to 1.0 mm below the main girdle, tables stepping down; leave 0.2 or more between girdles or shared claws, and check a band sits flush. Ask the customer; measure it on the model
+    grade: C
+    basis: common proportion, our judgement; ask the customer and measure the photo
+    agrees: []
+    supersedes: []
+
+  halo_distance_snag:
+    question: How far does a halo sit from the centre stone, and what keeps it from snagging?
+    when: halo spacing and height, a halo that catches on cloth
+    for: [head.halo, ring.halo]
+    page: agent/skills/heads.md
+    answer: Halo stones touching or up to 0.1 to 0.2 from the centre girdle, their tables 0.5 to 1.0 below the centre table, claws rounded and no point standing out; a bead rim 0.3 to 0.5 outside the stones; keep the whole head under 8 mm high; ask the setter; measure it on the model
+    grade: C
+    basis: engine halo_head and our judgement; ask the setter
+    agrees: []
+    supersedes: []
+
+  look_of_tension:
+    question: How is a tension look made when a true tension setting cannot be used?
+    when: "a photo of a stone held between two ends, in cast gold or with a small stone; a tension look ring"
+    for: [head.tension, ring.tension, ring]
+    page: agent/skills/settings_rare.md
+    answer: 'A hidden half bezel or two claws plus a bridge under the stone inside the ends: the ends look open, the metal carries the stone; a true tension setting needs hardened alloy, a stone of Mohs 9 or more and the engine refuses it in 21k and 22k; ask the setter'
+    grade: C
+    basis: "engine seats.tension_head rule; Orchid thread 43629 (forum, opened: true tension rings need heat treatable alloys, hardened before setting, standard alloys are not suitable); the hidden bezel look is our judgement"
+    agrees: []
+    supersedes: []
+
+  bypass_keeps_shape:
+    question: How is a bypass or crossover ring kept from twisting out of shape when it is sized?
+    when: "resizing or wearing a bypass, toi et moi or crossover ring; sizing a bypass ring"
+    for: [ring.bypass, shank.bypass, ring.toi_et_moi, shank.crossover]
+    page: agent/skills/shanks.md
+    answer: Keep a solid plain segment of 8 to 10 mm at the bottom for sizing, join the crossing arms where they pass (not just touching), arms 1.6 to 2.0 thick; size by one to two sizes only; say it on the sheet and ask the jeweller; measure it on the model
+    grade: C
+    basis: openwork_sizing_segment rule applied, our judgement
     agrees: []
     supersedes: []

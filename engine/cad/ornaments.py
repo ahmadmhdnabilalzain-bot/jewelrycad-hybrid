@@ -1248,7 +1248,7 @@ def band_riser(P: np.ndarray, w: float, t: float, profile: str = "d", edge: floa
     return out
 
 
-def run_end_beads(stones: list) -> list:
+def run_end_beads(stones: list, *, karat: int) -> list:
     """The two beads beyond each end of a pavé run (one run per wing): the shared-bead pair the plan's seat_stones
     puts between neighbours, placed for a virtual neighbour one pitch past the end stone, so the end stone is held
     by four beads like the rest (its outer side was bare: H3's 100 % crop). cad.plan's bead geometry and lift."""
@@ -1273,7 +1273,7 @@ def run_end_beads(stones: list) -> list:
             # crowded the corner where the two runs meet beside the body: H3's final crop)
             if len(others) and np.linalg.norm(others - P[i], axis=1).min() < dm + PL.BEAD_REACH_MM:
                 continue
-            bd = seats.bead_diameter(dm)
+            bd = seats.pave_bead(dm, karat)
             v = P[i] - P[j]
             mid = P[i] + v / 2                       # half a pitch past the end stone
             n = Nn[i] / np.linalg.norm(Nn[i])
@@ -1288,7 +1288,7 @@ def run_end_beads(stones: list) -> list:
     return out
 
 
-def butterfly_head(d: dict, e: dict):
+def butterfly_head(d: dict, e: dict, *, karat: int):
     """The plan's butterfly (template ornament.butterfly): the wings bent round the finger at the intent's height,
     their pavé replacing the sketch's stones, and the band's two ends (it stops at head_open_deg each side) rising
     into two diagonally opposite wings, so it reads as a bypass. Returns (Part, stones as intent dicts)."""
@@ -1338,7 +1338,7 @@ def butterfly_head(d: dict, e: dict):
                                                        seats.cq_to_manifold(r, 0.005, math.radians(5)) for r in risers],
                                        m3d.OpType.Add)
     out = _part(e["name"], shape, **dict(part.meta, open_deg=op, risers=[w for _, w in targets]))
-    out.retainers = run_end_beads(stones)
+    out.retainers = run_end_beads(stones, karat=karat)
     try:
         out.role = "ornament"
     except Exception:  # pragma: no cover

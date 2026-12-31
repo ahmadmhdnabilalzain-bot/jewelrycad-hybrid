@@ -38,10 +38,11 @@ def band(top=10.0):
 
 
 def bezel(under=UNDER, half=12.85):
-    return block(-half, half, 5, under, 9.2) - along_x(.65, -16, -10) - along_x(.65, 10, 16)
+    # the pin's blind hole is 2.5 deep: under twice its 1.3 width, or its core breaks in the pour (hole.blind_deep)
+    return block(-half, half, 5, under, 9.2) - along_x(.65, -16, -10.35) - along_x(.65, 10.35, 16)
 
 
-PINS = (('pin left', along_x(.6, -15, -10.1)), ('pin right', along_x(.6, 10.1, 15)))
+PINS = (('pin left', along_x(.6, -15, -10.45)), ('pin right', along_x(.6, 10.45, 15)))
 
 
 def mesh(m):
@@ -103,7 +104,7 @@ def test_the_bezel_is_held_at_both_ends():
 
 
 def test_a_band_whose_own_ends_go_into_the_bezel_needs_no_pin():
-    own = band() + along_x(.6, -14.5, -10.1) + along_x(.6, 10.1, 14.5) + along_x(.8, -14.8, -13.1) + along_x(.8, 13.1, 14.8)
+    own = band() + along_x(.6, -14.5, -10.45) + along_x(.6, 10.45, 14.5) + along_x(.8, -14.8, -13.1) + along_x(.8, 13.1, 14.8)
     assert bad(shank=own, pins=()) == '', bad(shank=own, pins=())
 
 
@@ -119,12 +120,15 @@ def test_the_declaration_must_fit_the_piece():
 
 def test_the_sign_off():
     metal, pins = mesh(band() + bezel()), [(n, mesh(p)) for n, p in PINS]
+    castings = (('shank', mesh(band())), ('bezel', mesh(bezel())))      # 0.150 apart: never one casting (bench.split)
     with tempfile.TemporaryDirectory() as d:
         order = checklist.Order('ring', bodies=2, inner_diameter_mm=SIZE, swivel=True, design='swivel')
         for found, held in ((pins, True), (pins[:1], False)):
-            rep = checklist.sign_off(metal, [], order, d, photo_stones=[], findings=found)
+            rep = checklist.sign_off(metal, [], order, d, photo_stones=[], findings=found, castings=castings)
             assert rep['castable'] == held, rep['failing']
             assert held or [f for f in rep['failing'] if 'nothing holds the bezel' in f] == rep['failing'], rep['failing']
+        whole = checklist.sign_off(metal, [], order, Path(d) / 'whole', photo_stones=[], findings=pins)
+        assert any(f.startswith('split:') for f in whole['failing']), whole['failing']
 
 
 if __name__ == '__main__':
