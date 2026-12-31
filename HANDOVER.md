@@ -10,10 +10,9 @@ hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.
 
 ## Newest state: 31 December, 15:05 UTC (read this first; the 09:30 state below it still holds where not replaced)
 
-- **Pieces. Recorded as finished: 0. Nothing cast yet.** N6 studs (e2901929): 3 of 3 yes, both weights, cards recorded; one minor remark (2.8, the nick
-  where rail meets claw) waits for judge-2's measurement, then it is the first finished piece. rg193 (e6afcef1): judge-2 yes/yes, two to come. rg154
-  (a3a86a94): 3 of 3 yes, open points (note 18, the locator) with judge-3. rg173 (a3a86a94), met447021 (e2901929), met450957 (014ad0a1): same piece yes, luxury
-  not yet, each rebuilt once from the judges' lists. Griffin 78b577e7 with judge-4. Ram 0f8ef7fc castable in both weights, its form being resculpted.
+- **Pieces. Recorded as finished: 1, the stud earrings N6** (shape 37454812a22f59f2, 1.697 / 1.653 g; 3 of 3 yes in both weights, every remark closed). **Nothing
+  cast yet.** rg193 (e6afcef1): judge-2 yes/yes, judge-4 luxury not yet, one more build. rg154 (cbab8f78): 3 of 3 yes, the seam's locator with judge-3. rg173 (a3a86a94), met447021 (e2901929), met450957 (014ad0a1): same piece yes, luxury
+  not yet, each rebuilt once from the judges' lists. Griffin 78b577e7: same head yes, master not yet, its surface being recut. Ram 0f8ef7fc castable in both weights, its form being resculpted.
   In signing: rg230, rehearsal_r1, r2, rg158, met451447, met238030. Panther and N5 frozen (founder).
 - **New rules in the sign-off:** a seat without its stone is refused, in the pictures too (`gem_fit.bare_seats`; thin wire claws count, `RESTS_THIN`); a
   blind hole deeper than twice its width; feather edges; ripples; declared corrections and `Order.opened_back`; karat must be named on every head and
