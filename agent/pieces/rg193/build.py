@@ -91,8 +91,9 @@ COVE = 0.18                                     # the hollow where the sheet run
 # the lighter version, all of it hidden under the stones and none of it open to the finger: every light hole opens as a funnel,
 # alike under all seven (a stone would else sit unlike the others), and the middle stone's pocket goes further down the post.
 # Nothing else: a thinner web, band or post shows from the side (bench.shown_loss)
-# (half its width, depth under the girdle): 0.45 of the cup's wall stays round it. In the post it keeps the width it has at 0.63
-FUNNEL, WELL_LOW = [(0.36, 1.00), (0.38, 0.93), (0.42, 0.73), (0.44, 0.63), (0.46, 0.53)], 1.90
+# (half its width, depth under the girdle): 0.45 of the cup's wall stays round it, and no edge moves further than the stones'
+# clear facets hide (0.06). In the post it keeps the width it has at 0.63 and ends twice as deep as wide, the shop's limit
+FUNNEL, WELL_LOW = [(0.36, 0.93), (0.38, 0.86), (0.412, 0.73), (0.42, 0.63)], 1.80
 STEP = 0.025                                    # at 0.035 the edges, 0.05 to 0.09 round, came out toothed
 SKIN_OFF = 0.0002                                # thinning may move the skin this far: at 0.0004 a face turned 5.16 degrees, over the 5 allowed
 POST = 'round post that carries the head on the band'
@@ -133,8 +134,9 @@ SLIT = [(-3.41, 1.37), (-3.05, 1.96)]           # the small slit: its middle lin
 SLIT_WIDE, SLIT_DEEP = 0.20, 0.30               # under the 0.4 a casting keeps open: so a clean blind one, 1.5 times as deep as wide
 BLIND = ('The two smallest slits of the openwork are 0.2 mm wide on the photo; casting cannot keep that open. They are '
          f'clean slots {SLIT_DEEP} mm deep and do not go through.')
-BAND_SAYS = (f'For the caster: the band is {BAND_T:.2f} mm thick, {BAND_HEAD:.2f} mm wide at the head and {BAND_BACK:.2f} mm at the back, as slim '
-             'as on the photo. Our own floor for a ring worn every day is 1.0 mm thick; at this gauge it can bend in hard wear.')
+BAND_SAYS = (f'For the caster: the band is {BAND_T:.2f} mm thick, {BAND_HEAD:.2f} mm wide at the head (about 0.6 on '
+             f'the photo) and {BAND_BACK:.2f} mm at the back. The thickness follows the photo. Our own floor for a ring worn every '
+             'day is 1.0 mm thick; at this gauge it can bend in hard wear.')
 GRID, FACE, HALF = 0.0125, 0.05, 7.0            # mm: the plan's step for outlines, for heights, and its half size
 
 
@@ -499,10 +501,10 @@ def claw_places(places: np.ndarray) -> list[tuple]:
 
 def funnel(middle: bool) -> m3d.Manifold:
     """What the lighter ring leaves out under one stone, z = 0 at the girdle: from the seat's cone down, no undercut."""
-    slope, r = np.tan(np.radians(90 - seats.GEM['pavilion_deg'])), FUNNEL[-1][0] + 0.02
+    slope, r = np.tan(np.radians(90 - seats.GEM['pavilion_deg'])), FUNNEL[-1][0]
     top = (r - seats.RULES['cone_rim_ratio'] * STONE / 2) / slope
     steps = [(q, -low) for q, low in FUNNEL]
-    side = [(0, -WELL_LOW), (FUNNEL[3][0], -WELL_LOW), *steps[3:]] if middle else [(0, -FUNNEL[0][1]), *steps]
+    side = [(0, -WELL_LOW), (FUNNEL[-1][0], -WELL_LOW), steps[-1]] if middle else [(0, -FUNNEL[0][1]), *steps]
     return turned_body([*side, (r, top), (0, top)])
 
 
