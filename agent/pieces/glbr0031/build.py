@@ -805,6 +805,8 @@ def opened(solid: m3d.Manifold, stones: list) -> m3d.Manifold:
                 claws.append(section.simplify(0.01).extrude(CLAW_UP + 0.2 - 2 * CLAW_EDGE).translate([0, 0, CLAW_EDGE - 0.2]))
                 claws.append((section ^ section.translate([-0.06 * i, -0.06 * j])).simplify(0.01).extrude(CLAW_FOOT).translate([0, 0, CLAW_EDGE - CLAW_FOOT]))
         up = union(claws).minkowski_sum(ball(CLAW_EDGE))
+        low, whole = m3d.Manifold.cube([20, 20, 10], True).translate([0, 0, -5.05]), up
+        up = (whole - low) + (whole ^ low ^ seat_cut(stone_at(0.0, 0.0)).translate([0, 0, -GIRDLE]))      # its foot only fills the seat
         beyond = m3d.CrossSection.square([6.06, STONE + 0.04], True)       # nothing thin stays beside the stone
         flat = (flat - beyond.extrude(3.0)) + up
         solid = flat.translate([0, 0, GIRDLE]).rotate([0, turn, 0])
