@@ -320,6 +320,17 @@ ASKED_KIND = {'ring': r'(?<!jump )(?<!neck )(?<!split )(?<!end )\brings?\b', 'pe
               'tie_bar': r'\btie[- ](?:bar|clip|slide)s?\b'}
 
 
+# sorts of piece and setting inside a kind; a decided row titled for one of them leads only a question about it
+SUBKIND = re.compile(r'\b(solitaire|engagement|eternity|pav[eé]|signet|bezel|collet)')
+NOT_NAMED = .7
+STEPS = re.compile(r'\bsteps?\b|\bhow (?:to|do i) build\b', re.IGNORECASE)
+
+
+def _subkinds(text: str) -> set[str]:
+    same = {'engagement': 'solitaire', 'pavé': 'pave', 'eternity': 'pave', 'collet': 'bezel'}
+    return {same.get(w, w) for w in SUBKIND.findall(text.lower())}
+
+
 @functools.lru_cache(maxsize=1)
 def _bound() -> dict[str, frozenset[str]]:
     """The decided rows that are for kinds of piece only (by question): a question naming another kind gets them last."""
@@ -358,7 +369,10 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
         size = sum(bag.values()) / mean
         score = sum(idf[w] * bag[w] * 2.2 / (bag[w] + 1.2 * (.65 + .35 * size)) for w in hits)  # 6.5 stands in many rows
         covered = sum(idf[w] for w in hits) / all_said          # a fact without the rare word of the question is beside it
-        ours = 1.2 if fact.where.startswith(DECISIONS) else 1       # the one answer stands before the rows round it
+        ours = 1.2 if fact.where.startswith(DECISIONS) and not STEPS.search(question) else 1
+        # the one answer stands before the rows round it; a question for the steps of a build asks for the recipe
+        if ours > 1 and SUBKIND.findall(fact.title.lower()) and not _subkinds(fact.title) & _subkinds(question):
+            ours = NOT_NAMED                                        # a row for one sort of piece the question never names
         if elsewhere(fact):
             ours = .5                                               # the answer for another kind of piece
         scored.append((-score * KINDS[fact.kind] * covered * ours, i))
@@ -393,12 +407,15 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
 # a question's size words, the pieces a second word narrows ("nose stud"), and words that say nothing of the subject
 SIZE_ASKED = re.compile(r'\bhow (?:thick|thin|wide|long|deep|high|tall|big|heavy|far|much|many|small)\b|\b(?:diameter|size|gauge|gap|'
                         r'thickness|width|length|weight|temperature|density|thinnest|smallest)\b')
-PART_OF = re.compile(r'\b(?!(?:a|an|the|of|for|my|this|that|on|in|to|and|one)\b)([a-z]+) (ring|stud|strap|bead|grill|screw|comb|bar)s?\b')
+# a word before "ring" that only says which ring is meant is no second half of a subject
+PART_OF = re.compile(r'\b(?!(?:a|an|the|of|for|my|this|that|on|in|to|and|one|engagement|wedding|diamond|gold|silver|simple|plain|'
+                     r'wide|narrow|thin|thick|top|big|small|cushion|oval|pear|round|cocktail|solitaire|eternity|bezel)\b)([a-z]+) (ring|stud|strap|bead|grill|screw|comb|bar)s?\b')
 NOT_A_SUBJECT = frozenset(loose(words('thinnest smallest widest largest minimum maximum usual')))
 NUMBER = re.compile(r'\d')
 # words a question is put in, not words for what it asks about: rare in the pool, so each would pass for the subject
 FRAMING = frozenset(loose(words('put see sit fill happen better next fully tiny each every their they them it very here where '
                           'about model draw drawn give pick choose want keep stay end up whole good best right together '
+                          'go goes may two lowest without later change into simple picture carat ct '
                           'still just also really only other same some any more less has have after')))
 MOST = .6                                    # ... or this much of it, whichever word it lacks
 SHARE = .5                                   # of the question's words, by rarity, that one line must carry

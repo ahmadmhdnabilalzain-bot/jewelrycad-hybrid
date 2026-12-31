@@ -890,3 +890,66 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: solitaire_claw_count
+  matters: stone lost
+  kind: ring (solitaire)
+  to_close: a setter's word on when six claws replace four
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_claw_tip
+  matters: looks
+  kind: ring (solitaire)
+  to_close: claw tips measured on designer solitaire files
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_v_claw
+  matters: stone lost
+  kind: ring (solitaire)
+  to_close: a setter's word, or V claws measured on designer files
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_head_height
+  matters: does not fit
+  kind: ring (solitaire)
+  to_close: designer solitaire files, table height against stone size
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_shank_taper
+  matters: looks
+  kind: ring (solitaire)
+  to_close: designer solitaire files measured under the head
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_cathedral_shoulder
+  matters: looks
+  kind: ring (solitaire)
+  to_close: designer cathedral files, meeting height against stone size
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_stability
+  matters: does not fit
+  kind: ring (solitaire)
+  to_close: a jeweller's word on top heavy rings, with stone size and shank weight
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_head_to_shank
+  matters: breaks
+  kind: ring (solitaire)
+  to_close: a caster's word on the joint section of a head
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_weight
+  matters: looks
+  kind: ring (solitaire)
+  to_close: weights of cast designer solitaires
+  times: 0
+  improvised: ''
+  status: open

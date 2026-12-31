@@ -1,0 +1,25 @@
+# The decisions a designer takes from photo to castable file for a solitaire, in order. Format: map_pave_eternity.yaml.
+kind: solitaire
+places:
+  - {decision: finger size to bore, axes: [ring size], rows: [us_size_to_bore], state: closed}
+  - {decision: stone size from carat or photo, axes: [shape, carat], rows: [melee_sizes], state: weak}
+  - {decision: head type and claw count and positions, axes: [shape, stone size], rows: [solitaire_claw_count], state: weak}
+  - {decision: stone orientation on the finger, axes: [shape], rows: [solitaire_stone_direction], state: closed}
+  - {decision: claw thickness, axes: [stone size, karat], rows: [claw_diameter, claw_diameter_soft_gold], state: weak}
+  - {decision: claw lean from gallery to girdle, axes: [stone size], rows: [solitaire_claw_lean, prong_seat], state: closed}
+  - {decision: claw height over the stone and overlap, axes: [stone size], rows: [claw_height, claw_over_girdle_edge], state: closed}
+  - {decision: claw tip shape, axes: [stone size], rows: [solitaire_claw_tip], state: weak}
+  - {decision: V claws on corners, axes: [shape], rows: [solitaire_v_claw], state: weak}
+  - {decision: head height above the finger and culet clearance, axes: [stone size, wear], rows: [solitaire_head_height, gallery_and_culet], state: weak}
+  - {decision: gallery rails, size and heights, axes: [stone size], rows: [solitaire_gallery_wire, gallery_and_culet], state: closed}
+  - {decision: seat and light hole, axes: [stone size], rows: [solitaire_seat_and_hole], state: closed}
+  - {decision: shank section at the bottom, axes: [stone size, karat, weight class], rows: [shank_thickness, solitaire_stability], state: weak}
+  - {decision: shank taper or pinch under the head, axes: [band width, stone size], rows: [solitaire_shank_taper], state: weak}
+  - {decision: cathedral shoulders and arch, axes: [head height], rows: [solitaire_cathedral_shoulder], state: weak}
+  - {decision: head to shank joint, axes: [claw size], rows: [solitaire_head_to_shank], state: weak}
+  - {decision: underside open, azure, inside finish, axes: [stone size], rows: [solitaire_seat_and_hole, pave_inside_and_finish], state: closed}
+  - {decision: flush fit of a wedding band, axes: [head width, shank width, band thickness], rows: [solitaire_band_fit], state: closed}
+  - {decision: wear, turning and leaning, axes: [stone size], rows: [solitaire_stability], state: weak}
+  - {decision: setter access and stone after casting, axes: [head type], rows: [solitaire_setting_access, stone_takes_no_heat_or_bath], state: closed}
+  - {decision: weight standard and light, axes: [ring size, section, karat], rows: [solitaire_weight], state: weak}
+  - {decision: resizing, axes: [sizes of change, shoulders], rows: [solitaire_resize], state: closed}
