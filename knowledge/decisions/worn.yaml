@@ -30,6 +30,7 @@ decisions:
     for: [tie_bar]
     page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
     answer: "Pinch (alligator) clip: a hinged, sprung rear jaw, usually toothed, for thicker ties. Slide: no hinge, the bent back arm is the spring, for thin ties, kinder to silk. Tie tack: a short pin through the tie into a clutch, set above the centre of gravity. The mechanism is bought or wrought, never cast; ask the maker for its drawing"
+    short: "Pinch clip: hinged sprung toothed jaw, thick ties. Slide: no hinge, bent arm springs, thin ties. Tie tack: pin and clutch above centre of gravity. Mechanism bought or wrought, never cast; ask maker's drawing."
     grade: C
     basis: menswear and findings shop pages read as search excerpts; a slide without a spring part is described on Orchid; ask the maker
     agrees: []
@@ -41,6 +42,7 @@ decisions:
     for: [tie_bar.clip]
     page: 'agent/skills/findings.md#Tie bar (tie clip, tie slide)'
     answer: "Buy the clip with its spring: bench jewellers report nobody makes the spring. Build the back of the bar for the clip, with flat pads under it. Solder with the spring taken out, or fit the clip last with no heat on it: a heated steel spring loses its temper. Never pickle a steel spring"
+    short: "Buy clip with spring: reportedly nobody makes it. Model flat pads. Solder with spring out, or fit clip last with no heat (heated steel loses temper). Never pickle a steel spring."
     grade: B
     basis: Orchid threads by named bench jewellers, opened (David L Huffman on tie clip springs; Peter Rowe on heat and pickle and steel springs; spring-out soldering on clip-ons); no code holds it
     agrees: []
@@ -118,6 +120,7 @@ decisions:
     for: [bracelet, necklace, anklet]
     page: 'agent/skills/findings.md#Bracelet and necklace clasp with safety; links that move'
     answer: "By load and hand. A box clasp with safety for line bracelets and valuable pieces. A toggle holds only if the ring barely passes the bar and its jump ring, and on a loose piece it can slip out. A hook holds only under tension: on a loose bracelet or anklet it must snap tight, and is never made of thin annealed wire. The wearer must be able to work it; design it as part of the piece"
+    short: "Box clasp + safety: line bracelets, valuables. Toggle holds only if ring barely passes bar; loose pieces slip. Hook holds only in tension: snap tight on loose bracelet/anklet, never thin annealed wire. Wearer must manage it."
     grade: A
     basis: "Brepohl on chain and bracelet catches, printed on Ganoksin, opened; no code holds it"
     agrees: []
@@ -140,6 +143,7 @@ decisions:
     for: [bracelet, necklace, anklet]
     page: 'agent/skills/hang.md#Chain order sheet (the chain is bought, never in the STL)'
     answer: "Measured: solid rope chain 1.8 mm across breaks near 6.8 kg, 3.4 mm over 27 kg, so twice the thickness is about four times the strength. Same size, hollow breaks near 2.3 kg against 13.6 to 15.9 solid; halving the weight loses more than half the strength. Under about 3 kg the chain is weak: say so, or refuse it for a heavy pendant"
+    short: "Solid rope 1.8 breaks near 6.8 kg, 3.4 over 27. Hollow 2.3 kg against 13.6-15.9 solid; half weight loses over half strength. Under about 3 kg is weak: say so or refuse heavy pendant."
     grade: A
     basis: "M Raykhtsum, chain strength and quality evaluation (Santa Fe Symposium), on Ganoksin, opened; the 3 kg line is our reading of it; no code holds it"
     agrees: []
@@ -162,6 +166,7 @@ decisions:
     for: [bracelet.cuff]
     page: 'agent/skills/wearing.md#Bangles and bracelets'
     answer: "Oval like the arm, the gap just wide enough to pass its thin inner side. Put on with the hand relaxed: one end between the two bones at the hand, then roll it on. It must not be squeezed shut and pulled open each time: the metal work hardens and breaks"
+    short: "Oval like the arm, gap just passing the thin inner side; put on with relaxed hand between the two wrist bones, then roll. Must not be squeezed and opened each time: work hardens and breaks."
     grade: B
     basis: "Sam Patania on Orchid (fitting metal cuff bracelets), opened; the gap in mm is measured on the wearer; no code holds it"
     agrees: []
@@ -173,6 +178,7 @@ decisions:
     for: [bracelet]
     page: 'agent/skills/weight.md'
     answer: "Museum pieces: gold bracelets 12.8 g and 25.1 g (65 mm across); gem and gold line and link bracelets 182 to 216 mm long, 12 to 25 wide, 4 to 8 thick. No source for a limit of comfort: give the model's volume times the alloy's density and let the customer choose"
+    short: "Museum: gold 12.8 g and 25.1 g (65 across); gem/gold line and link 182-216 long, 12-25 wide, 4-8 thick. No sourced comfort limit: give volume x density, customer chooses."
     grade: A
     basis: "V&A records with sizes opened (O1310018, O1310022, O141719, O147212, O153419, O1295157); no code holds it"
     agrees: []
@@ -217,6 +223,7 @@ decisions:
     for: [necklace]
     page: 'agent/skills/hang.md#Clasp and safety: where it sits and what holds if it opens'
     answer: "Choker 356 to 406 mm (14 to 16 in), close to the throat; princess 457 (18 in), over the collarbone; matinee 508 to 610 (20 to 24 in), at or above the bust; opera 711 to 813 (28 to 32 in), some makers to 889. The neck and build move where it falls: measure. None given: woman 457, man 508 to 559 (retail habit), ask"
+    short: "Choker 356-406 (14-16 in); princess 457 (18); matinee 508-610 (20-24); opera 711-813 (28-32), some 889. Build varies: measure. None given: woman 457, man 508-559, ask."
     grade: B
     basis: "Rio Grande pearl knotting sheet, Blue Nile and Stuller length guides (sizing_findings/other_sizes.csv); 457.2 is the engine default"
     agrees: [{at: 'cad.necklaces:DEFAULT_LENGTH', value: 457.2}]
@@ -382,6 +389,7 @@ decisions:
     for: [brooch]
     page: 'agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)'
     answer: "Museum pieces: about 48 mm across 20 g, 47 mm 40 g, 76 mm about 100 g, a bar of 83 x 22 mm 50 g. No sourced limit for silk: ask the cloth, give the model volume times density, hollow the back and widen the pin base on thin cloth"
+    short: "Museum: 48 across 20 g, 47 40 g, 76 about 100 g, bar 83 x 22 50 g. No sourced silk limit: ask cloth, volume x density, hollow back, widen pin base on thin cloth."
     grade: A
     basis: "V&A records opened (O112577, O112686, O111113, O1803249); the advice after the colon is judgement; no code holds it"
     agrees: []
@@ -426,6 +434,7 @@ decisions:
     for: [bracelet.bangle]
     page: 'agent/skills/wearing.md#Bangles and bracelets'
     answer: "Shape the whole band first, then cut in the hinge and the box tongue, and cut a vent so nothing is sealed. A bought or stamped hollow one has metal near 0.5 mm: it dents easily and takes only low temperature solder, so say so or make it heavier"
+    short: "Shape whole band, then cut hinge, box tongue and a vent (nothing sealed). Bought or stamped hollow: metal near 0.5, dents, low temperature solder only; say so or make heavier."
     grade: B
     basis: "Charles Lewton-Brain (hollow core bracelet) and Jo Haemer (sizing a hinged hollow bangle) on Orchid, opened; no code holds it"
     agrees: []
@@ -491,7 +500,7 @@ decisions:
     when: soldering the pin findings to a thin or openwork brooch back
     for: [brooch]
     page: agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)
-    answer: Cast a flat pad 0.8 to 1.0 thick and about 3 x 4 mm at each end, joined by a rib to the frame, never to a single thin wire; solder with the pin off, heating the body not the finding; thinner plate than 0.8 distorts and tears out; ask the caster which finding goes on; measure it on the model
+    answer: "Cast a pad 0.8 to 1.0 thick, about 3 x 4 mm, at each end, never on a single thin wire; thinner than 0.8 distorts; solder with the pin off; ask the caster. Join the pad by a rib to the frame and heat the body, not the finding; measure it on the model"
     grade: C
     basis: our judgement; Ganoksin thread on soldering pin backs (opened) gives heating order but no thickness; ask the caster
     agrees: []
@@ -502,9 +511,10 @@ decisions:
     when: choosing pin length and tip for a brooch
     for: [brooch]
     page: agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)
-    answer: As long as the back allows, ending under the outline (1 to 2 mm short of the edge), the point reaching past the catch by 1 to 2 mm at most; a long, smooth tapered point, stoned and polished, no flat or burr, which goes between threads instead of cutting. Measure both on the model; ask the maker
+    answer: Make the pin stem as long as the back allows; on a very long span use about 1.0 mm (18 gauge), since 0.8 flexes and can pull out of the catch. The point is a long smooth taper, stoned and polished, ending 1 to 2 mm past the catch at most; measure it on the model
+    short: "Longest stem possible; very long span about 1.0 (18 gauge), since 0.8 flexes out of catch. Long smooth taper point, stoned, polished, 1-2 past catch at most; measure."
     grade: C
-    basis: Lewton-Brain pinback hints (long small taper, opened) and our judgement for the margins; ask the maker
+    basis: 'Orchid thread 9239, placing pin stems (forum, opened): longest stem, 18 gauge for long spans; Lewton-Brain pinback hints (opened): long taper; the 1 to 2 mm is our judgement'
     agrees: []
     supersedes: []
 
@@ -514,6 +524,7 @@ decisions:
     for: [brooch]
     page: agent/skills/findings.md#Brooch pin (pin back, joint and catch, trombone catch)
     answer: 'No published limit. Our rule: under 10 to 15 g for silk and chiffon, up to 25 to 30 g on a wool lapel with a wide pin base; over that use a double pin, a pad behind the cloth or a safety chain; say the grams. Museum pieces run 20 to 100 g; measure and ask the wearer'
+    short: "No published limit. Ours: under 10-15 g silk/chiffon, to 25-30 g wool lapel with wide pin base; over: double pin, pad or safety chain; say grams. Museum 20-100 g; measure, ask."
     grade: C
     basis: our judgement over museum weights (brooch_weight_measured); no source gives a limit; ask the wearer
     agrees: []
@@ -525,6 +536,7 @@ decisions:
     for: [brooch]
     page: agent/skills/assembly.md#What is cast apart
     answer: Cast the ground with pin pads, and each raised layer apart, with a peg and seat that go together one way; separate where polishing needs reach or a metal colour changes; solder or laser before stones. Layers either overlap 0.15 to 0.2 or stand 0.3 to 0.8 apart, never in between; ask the caster
+    short: "Cast ground with pin pads; raised layers apart with keyed peg and seat; split for polish reach or colour change; solder before stones. Layers overlap 0.15-0.2 or stand 0.3-0.8 apart, never between."
     grade: C
     basis: assembly.md and gap_that_stays_open; our judgement on layering; ask the caster
     agrees: []
@@ -591,8 +603,9 @@ decisions:
     for: [bracelet.bangle]
     page: agent/skills/clasps.md
     answer: 'Wall 0.8 to 1.0 or more on a hollow one (1.0 for wide or 21k and 22k), a rib or closed section, not an open shell; round it on a mandrel and planish or tumble to work harden, never only by casting; hinge and tongue aligned. A heat-treatable 18k can be aged: ask the caster'
+    short: "Hollow wall 0.8-1.0+ (1.0 wide or 21k, 22k), ribbed/closed section, not open shell; mandrel, planish or tumble to harden, never only cast; align hinge and tongue. Heat-treatable 18k ages: ask."
     grade: C
-    basis: Ganoksin threads on work hardening bangles (read; anneal then tumble or planish) and our judgement; ask the caster
+    basis: 'Orchid thread 45904 (forum, opened): cast metal is less elastic than wrought; Orchid thread 38708, hardening 14k bracelets (opened: tumbling hardens); the walls are our judgement'
     agrees: []
     supersedes: []
 
@@ -612,9 +625,9 @@ decisions:
     when: a box clasp tongue that no longer clicks
     for: [bracelet, necklace]
     page: agent/skills/clasps.md
-    answer: Make the tongue from hard drawn or work hardened sheet, not soft cast metal; never anneal it in soldering (keep heat off, lever it open slightly to re-tension); a cast tongue needs a hardenable alloy and the caster age hardens it; ask the jeweller
+    answer: "Make the tongue from work hardened sheet, never soft cast metal, and keep solder heat off it: heat takes the spring, and quenching does not give it back. Air cool after soldering; in 18k, nickel white gold springs better than yellow or palladium white. Ask the jeweller"
     grade: C
-    basis: box_clasp rows and Ganoksin rehardening clasp tongue (read as excerpt); our judgement
+    basis: "Orchid thread 9547, rehardening a clasp tongue (forum, opened: keep heat off, air cool, 18k nickel white for the tongue); no code holds it"
     agrees: []
     supersedes: []
 
@@ -678,9 +691,10 @@ decisions:
     when: choosing wall of a cuff that is bent to put on
     for: [bracelet.cuff, bracelet.bangle]
     page: agent/skills/clasps.md
-    answer: 'A cuff bends each time: solid or 1.0 to 1.5 wall, work hardened, no hollow thin shell; a closed or hinged bangle may be hollow with 0.8 or more. Ask how it is put on; measure'
+    answer: 'A cuff bends every time it goes on: a thin cast cuff can crack at the point of most stress, so forge or saw it from sheet, or cast it solid and thick (forum answers 2 to 4 mm) and size it right. A closed or hinged bangle may be hollow, walls 0.8 to 1.0; ask the caster and measure'
+    short: "Cuffs flex: a thin cast cuff can crack; forge or saw from sheet, or cast solid 2-4 thick, sized right. Closed or hinged bangle may be hollow, walls 0.8-1.0; ask caster."
     grade: C
-    basis: cuff_fit and bangle_hollow_build; our judgement
+    basis: 'Orchid thread 45904, silver cuff bracelets thickness (forum, opened): cast metal is less elastic than wrought; the hollow wall is our judgement'
     agrees: []
     supersedes: []
 
