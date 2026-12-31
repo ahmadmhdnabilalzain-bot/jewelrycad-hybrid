@@ -321,7 +321,7 @@ def test_a_lever_clear_of_the_hoop_opens():
 
 # ---- a screw post and its back --------------------------------------------------------------------------------------
 
-def screw(left: bool = False, play: float = .04, female_left: bool | None = None):
+def screw(left: bool = False, play: float = .04, female_left: bool | None = None, back: str = 'nut'):
     male = rods.threaded_post(1.0, 0.0, 9.0, plain=1.0)
     hole = rods.threaded_post(1.0 + 2 * play, 0.0, 11.0, plain=1.0)
     for mesh, mirrored in ((male, left), (hole, left if female_left is None else female_left)):
@@ -330,9 +330,9 @@ def screw(left: bool = False, play: float = .04, female_left: bool | None = None
     male, hole = (seats.trimesh_to_manifold(m) for m in (male, hole))
     nut = m3d.Manifold.cylinder(3.0, 2.2, 2.2, 64).translate([0, 0, 4.0]) - hole
     plate = box((-3, 3), (-3, 3), (-1, .6)) - m3d.Manifold.cylinder(3, .52, .52, 48).translate([0, 0, -1.5])
-    closure = C.Closure('screw back', ('nut',), holds='thread', thread=C.Thread('post', 'nut', .25, (0, 0, 0), (0, 0, 1)))
+    closure = C.Closure('screw back', (back,), holds='thread', thread=C.Thread('post', back, .25, (0, 0, 0), (0, 0, 1)))
     return run([('plate', plate)], [('post', male)], [closure], [C.Pin('post', (0, 0, -1.0))], 'earrings',
-               findings=[('nut', nut)])
+               findings=[(back, nut)])
 
 
 def fine_thread(left: bool):
@@ -363,6 +363,31 @@ def test_the_hand_of_a_fine_thread_is_read_whatever_its_pitch():
     assert C.hand_at_any_pitch(m3d.Manifold.cylinder(9.0, .45, .45, 72), np.zeros(3), np.array([0, 0, 1.0])) is None
 
 
+def capped_pin(left=False):
+    """A long pin with a button, its last 2 mm turned down, threaded M1 and slotted: the kada's clasp pin (met446732)."""
+    post = rods.threaded_post(1.0, 0.0, 2.3, depth=.10, plain=.5)
+    if left:
+        post.apply_scale([-1, 1, 1])
+    screwed = seats.trimesh_to_manifold(post).rotate([180, 0, 0])            # turned end for end keeps its hand
+    button = m3d.Manifold.sphere(.88, 96).translate([0, 0, 8.6])
+    shaft = m3d.Manifold.cylinder(8.6, .6, .6, 48)
+    return shaft + button + screwed - box((-2, 2), (-.1, .1), (-3, -1.1))
+
+
+def test_a_short_thread_at_the_end_of_a_long_pin_is_read():
+    origin, axis = np.array([0, 0, 0.0]), np.array([0, 0, -1.0])
+    for left, hand in ((False, 'right'), (True, 'left')):
+        got = C.thread_hand(capped_pin(left), origin, axis, .25)
+        assert got == hand, (got, hand)
+    plain = m3d.Manifold.cylinder(8.6, .6, .6, 48) + m3d.Manifold.sphere(.88, 96).translate([0, 0, 8.6])
+    assert C.thread_hand(plain, origin, axis, .25) is None
+
+
+def test_a_turned_down_slotted_tip_is_no_bend():
+    bend, d = C._bend(capped_pin(), np.array([0, 0, 1.0]))
+    assert bend < C.BENT, (bend, d)
+
+
 def test_a_right_hand_screw_with_room_passes():
     bad = screw()
     assert not bad, bad
@@ -374,6 +399,15 @@ def test_a_left_hand_thread_is_refused():
 
 def test_a_nut_of_the_other_hand_does_not_go_on():
     refused(screw(female_left=True), 'screw back')
+
+
+def test_a_screwed_ball_of_the_pin_goes_on_by_its_thread():
+    bad = screw(back='ball of the clasp pin')
+    assert not bad, bad                  # named for the pin it screws on, it is still no pin to slide in
+
+
+def test_a_thread_with_too_little_play_says_how_much():
+    refused(screw(play=.008), 'screw back', 'mm of play')
 
 
 def test_a_thread_with_no_clearance_is_refused():

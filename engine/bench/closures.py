@@ -273,7 +273,8 @@ def _bend(pin: m3d.Manifold, way: np.ndarray) -> tuple[float, float]:
         thick.append(min(box[2] - box[0], box[3] - box[1]))
         broad.append(max(box[2] - box[0], box[3] - box[1]))
     d = float(np.median(thick))                                             # most of a pin's length is wire
-    wire = np.array(broad) <= d + 0.05                                     # round: no head, collar or lug in the slice
+    # the wire's own slices: no head, collar or lug in them, and no turned-down or slotted end
+    wire = (np.array(broad) <= d + 0.05) & (np.array(thick) >= d - 0.05)
     at, mids = np.array(at)[wire], np.array(mids)[wire]
     if len(at) < 4:
         return 0.0, d
@@ -417,7 +418,19 @@ def _hand(right: float, left: float) -> str | None:
 
 def thread_hand(solid: m3d.Manifold, origin, axis, pitch: float) -> str | None:
     """'right' or 'left' as the surface winds at this pitch; None: no thread of that pitch."""
-    return _hand(*_winding(*_surface(solid, origin, axis), pitch))
+    z, phi, r = _surface(solid, origin, axis)
+    if (hand := _hand(*_winding(z, phi, r, pitch))) is not None:
+        return hand
+    long = max(6 * pitch, 1.5)          # a short thread at the end of a long part is lost in the mean of the whole
+    found = []
+    for low in np.arange(z.min(), z.max() - long / 2, long / 4):
+        here = (z >= low) & (z < low + long)
+        if here.sum() < 2000:
+            continue
+        right, left = _winding(z[here], phi[here], r[here], pitch)
+        if _hand(right, left) and max(right, left) > 5 * r[here].std() / math.sqrt(here.sum()):    # above the sampling noise
+            found.append((max(right, left), _hand(right, left)))
+    return max(found)[1] if found else None
 
 
 def hand_at_any_pitch(solid: m3d.Manifold, origin, axis) -> str | None:
@@ -438,8 +451,11 @@ def _thread_failures(c: Closure, bodies: dict) -> tuple[list[str], list[str]]:
     if t.female is None:
         return [], [f'{name}: right-hand thread of {t.pitch} mm read off {t.male}; its back is bought']
     female = bodies[t.female]
-    if _meet(male, female) > TOUCH_MM3 or (gap := male.min_gap(female, 0.5)) < THREAD_PLAY:
-        return [f'{name}: the thread has no clearance: {t.male} and {t.female} are one solid or touch'], []
+    if _meet(male, female) > TOUCH_MM3:
+        return [f'{name}: the thread has no clearance: {t.male} and {t.female} are one solid'], []
+    if (gap := male.min_gap(female, 0.5)) < THREAD_PLAY:
+        return [f'{name}: the thread has too little clearance: {gap:.3f} mm of play between {t.male} and {t.female}, at '
+                f'least {THREAD_PLAY} mm'], []
     u = _unit(t.axis)
 
     def screwed(turns: float) -> m3d.Manifold:
@@ -903,6 +919,8 @@ def check(metal, order, assembly=None, findings=(), castings=()) -> tuple[list[s
         if barred:
             failing.append(barred)
             continue
+        if name in screwed:
+            continue                        # its way on is the thread, which _thread_failures turns it off by
         if name in turned:
             continue                        # its closure's path, turn and all, is its way out and in
         post = 'post' in _words(name) and order.kind == 'earrings' and name not in pins
