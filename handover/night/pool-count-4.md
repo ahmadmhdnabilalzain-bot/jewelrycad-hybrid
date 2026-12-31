@@ -16,7 +16,7 @@ Missing plus hidden is **11.3 % of all 300 questions** (95 % interval 8.2 to 15.
 - **Critical:** nothing is missing. The 4 gaps are all hidden. The point figure sits on the 3 % edge and the interval reaches 7.4 %, so this is not proof of passing. With WEAK and WRONG added, 16 of 135 (11.9 %) critical questions get no sound full answer.
 - **Critical and useful together:** 15 of 264 (5.7 %) missing or hidden.
 - **Hidden is half of the gap** (17 of 34). Those need the search or the reading page fixed, not new knowledge.
-- **The reading page matters.** 22 of the 223 FIT answers reach the agent only through the page. By search alone FIT is 201 of 300 (67.0 %, 61.5-72.1).
+- **The reading page matters.** 21 of the 223 FIT answers reach the agent only through the page. By search alone FIT is 202 of 300 (67.3 %, 61.8-72.4).
 
 ## Ten worst holes
 
