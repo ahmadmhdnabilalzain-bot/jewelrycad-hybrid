@@ -3,7 +3,7 @@
 Read 2026-12-31 from two cross-sections through a thin sample of each place (builds of claw commit 421da0f8c; rg193old is rg193 at e6afcef1, the skin a judge found). angle: between the two faces. The eye labels are one reader's (checks session), not a judge's.
 
 ## Can the tool tell a film or flap from the rest?
-Not cleanly, so nothing refuses. Nearest rule, faces within 10 degrees of parallel: of 15 films or flaps it takes 13, and of 26 drawn edges 1; it also takes 0 place with nothing visible.
+Not cleanly, so nothing refuses. Since then (lead): faces within 14 degrees of parallel are told as "film or flap", to be settled before a piece is recorded; steeper as "drawn edge". That takes all 15 films, plus 3 drawn edges and 1 place with nothing visible. At 10 degrees: of 15 films or flaps it takes 13, and of 26 drawn edges 1; it also takes 0 place with nothing visible.
 
 | n | piece | by eye | angle, deg | thickness, mm | faces, mm2 | place |
 |---|---|---|---|---|---|---|
