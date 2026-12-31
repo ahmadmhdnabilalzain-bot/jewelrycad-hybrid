@@ -1,0 +1,6 @@
+# Drops and chandeliers; rows are in knowledge/decisions/.
+kind: drop
+for: [earring.drop, earring.chandelier]
+asked: 'chandelier'
+places:
+- {decision: chandelier tiers level, axes: [detail], rows: [chandelier_tiers_level], state: weak}

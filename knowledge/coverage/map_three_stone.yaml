@@ -1,0 +1,6 @@
+# Three and five stone rings; rows are in knowledge/decisions/.
+kind: three_stone
+for: [ring.three_stone, ring.five_stone]
+asked: 'three stone'
+places:
+- {decision: three stone proportion, axes: [detail], rows: [three_stone_proportion], state: weak}

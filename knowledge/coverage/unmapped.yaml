@@ -1,21 +1,3 @@
 # Decided rows no map names yet: the kinds without a map (and rows for every piece). A row leaves this list when a
 # map names it; tools/test_knowledge_maps.py holds every row to one of the two.
-unmapped:
-  casting: [pattern_to_metal_weight, shrinkage_by_route, casting_file_format, separate_part_gap, wax_printed_minimums, wax_injected_minimums, mould_undercuts, platinum_casting, tension_set_thickness, links_per_tree, rhodium_white_gold, casting_fins, render_to_piece_tolerance, old_gold_reused, two_tone_masking, mens_finish_scratch, satin_next_to_polish, blackened_recess_wear, antique_look_yellow_gold, laser_or_solder, porous_spot_repair, hollow_halves_joined, flat_thin_plate_warping, hollow_cast_core, sharp_points_blunted]
-  craft: [cut_down_setting, karat_order_questions, delivery_time_custom]
-  masters: [unseen_side_told, head_wall, thickness_of_a_style, motif_depth_and_wall]
-  workshop: [stone_corners_and_brittle, lighter_version, stones_not_for_channel_or_flush, baguette_bar_and_invisible, setter_spec_sheet, check_casting_before_setting]
-  world: [strand_spacing_in_a_plait, style_of_a_living_people]
-  worn: [anklet_measured_forms, bangle_width_small_wrist, box_tongue_spring, swivel_and_trembler_gap, unscrewing_parts, anklet_stays_on, open_cuff_wall_vs_closed, bangle_over_stiff_thumb]
-  founder_questions_for_rings: [stack_ring_gap]
-  pave: [pave_beads_cast_or_raised, pave_on_a_flexing_part]
-  settings: [claws_for_fragile_and_active, mixed_stones_level, customer_stones_measured, heart_and_square_claws, lab_grown_same_seat, pearl_on_a_ring, claw_colour_under_coloured_stones, cluster_reads_round]
-  chains: [curb_for_target_weight, bracelet_allowance_by_width, stations_into_bought_chain, cast_chain_against_machine]
-  earring: [chunky_hoop_hollow_fill, stud_three_or_four_claws, chandelier_tiers_level, earring_back_for_child, hollow_chunky_drop_sizing]
-  pendant: [pendant_size_men_women, bail_for_existing_chain, enamel_on_a_pendant]
-  heads: [wide_band_over_knuckle, sizing_beads_insert, stacking_band_floor, three_stone_proportion, halo_distance_snag, look_of_tension, bypass_keeps_shape]
-  turkish: [spread_ottoman_families, turkish_bangle_weight]
-  gulf: [gulf_ring_chain_sizing]
-  islamic: [quran_pendant_size, evil_eye_drawing]
-  bracelet: [tennis_basket_base_metal]
-  search_only_rarely_needed: [hallmark_order, pend_stamp, cast_pour_and_flask, cast_quench_wait, cast_burnout, cast_tree_button, fin_cleanup_sequence, fin_caster_order, cast_two_weights, fin_matte_order, cast_print_setup, brc_stamp, brc_bench_order, brc_id_and_charm, old_work_casting_cannot_copy, expanding_bangle_size, bracelet_weight_measured, tr_coins, tr_bridal_belt, tr_hasir_ends, granule_diameter, isl_arabic_digits, isl_tasbih, cufflink_face_mirror, pend_bench_order, pend_print_and_cast, pend_bail_ready_sizes, pend_coin_frame]
+unmapped: {}
