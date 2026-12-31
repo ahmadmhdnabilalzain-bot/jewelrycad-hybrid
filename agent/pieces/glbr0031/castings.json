@@ -6,29 +6,27 @@
  },
  "clasp_box": {
   "bodies": 1,
-  "grams": 2.19,
+  "grams": 2.17,
   "smallest_gap_mm": null,
   "faults": [],
   "checks": {
    "thickness": "warn",
-   "flow": "warn",
+   "flow": "pass",
    "print": "pass",
    "clearance": "pass",
    "weight": "pass"
   },
   "printers": {
-   "no": [
+   "yes": [
     "asiga_max_x27",
     "asiga_pro4k",
     "formlabs_form4",
     "formlabs_form3",
     "dws_029mkiii_hr",
-    "asiga_max2_62",
-    "b9_core_xl"
-   ],
-   "yes": [
     "solidscape_s300",
     "mjp_2500w",
+    "asiga_max2_62",
+    "b9_core_xl",
     "flashforge_wj530"
    ]
   },
@@ -49,11 +47,11 @@
  },
  "clasp_tongue": {
   "bodies": 1,
-  "grams": 1.7,
+  "grams": 1.69,
   "smallest_gap_mm": null,
   "faults": [],
   "checks": {
-   "thickness": "pass",
+   "thickness": "warn",
    "flow": "warn",
    "print": "pass",
    "clearance": "pass",
@@ -62,17 +60,15 @@
   "printers": {
    "yes": [
     "asiga_max_x27",
+    "asiga_pro4k",
     "formlabs_form4",
+    "formlabs_form3",
     "dws_029mkiii_hr",
     "solidscape_s300",
     "mjp_2500w",
     "asiga_max2_62",
+    "b9_core_xl",
     "flashforge_wj530"
-   ],
-   "no": [
-    "asiga_pro4k",
-    "formlabs_form3",
-    "b9_core_xl"
    ]
   },
   "casters": {
