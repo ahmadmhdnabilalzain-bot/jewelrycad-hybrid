@@ -344,7 +344,24 @@ def test_a_hole_as_deep_as_its_metal_opens_it():
             assert not through, (seat_z, cast, [h.distance for h in through])
 
 
+def test_the_gallery_leaves_no_knife_edge_under_a_shallow_pavilion():
+    """The core ended on the seat plane, and a shallow cone running down into it left a tongue thinning to nothing
+    (the trillion's, about 20 degrees): a feather edge no casting fills."""
+    import final_check as F
+
+    shape, L, Wd, hs, wall = "trillion", 7.0, 5.0, 2.5, 0.45
+    zg = S.fancy_girdle_height(shape, Wd)
+    seat = S.offset_frame(np.eye(4), dz=hs)
+    head = m3d.Manifold.extrude(S._section(shape, L, Wd, 1.0), hs + zg + 0.6 + 1.2).translate([0, 0, -1.2])
+    out = S.apply_settings(head, [S.fancy_seat(shape, L, Wd, seat, hs, hole_ratio=0.45),
+                                  S.open_gallery(shape, L, Wd, seat, hs, wall)])
+    mesh = S.manifold_to_trimesh(out)
+    got = F.check_feather_edges(mesh, F._surface(mesh))
+    assert got.status == F.PASS, got.reason
+
+
 if __name__ == "__main__":
     main()
     centre_stones()
+    test_the_gallery_leaves_no_knife_edge_under_a_shallow_pavilion()
     test_a_hole_as_deep_as_its_metal_opens_it()
