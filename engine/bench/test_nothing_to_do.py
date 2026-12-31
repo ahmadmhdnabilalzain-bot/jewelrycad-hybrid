@@ -45,6 +45,17 @@ def test_the_standard_keeps_the_bodies_it_was_made_with_and_they_are_the_same_an
     assert seen == [made] and piece.assembly is made
 
 
+def test_the_setter_reads_nothing_on_a_piece_with_no_stone_to_set():
+    metal = trimesh.creation.icosphere(2, 3.0)
+    cast = export.Stone('round', (2.0,), (0, 0, 3.0), extra={'cast_in_place': True})
+    kept = setter.quality._metal_near
+    try:
+        setter.quality._metal_near = lambda *_: (_ for _ in ()).throw(AssertionError('the metal was sampled'))
+        assert setter.room(metal, []) == [] and setter.room(metal, [cast]) == []
+    finally:
+        setter.quality._metal_near = kept
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
