@@ -74,7 +74,7 @@ def strokes(F):
             out.append((kind, np.c_[s, n, half, d]))
     print(len(out), 'strokes; look at', missed, flush=True); return out
 def locks_ways(F):
-    """The ruff's locks, places along each on the skin: the planes' step leaves them alone, and only there does cast.py fill knife valleys."""
+    """The ruff's locks, places along each on the skin: the planes' step leaves them alone."""
     import forms; from places import views; from see import cast; out = []
     for v, K in forms.LOCKS.items():
         for l in K:
@@ -107,6 +107,9 @@ def under(F, deep, ways):
     """The hollow gives way under each cut by as much as the cut takes, so the wall stays as thick there as beside it. deep: mm below the outer skin; the outer .35 mm stays as it is."""
     for kind, w in ways:
         if kind not in ('facet', 'wire'): s, cut, _ = pressed(F.lo, F.step, F.f.shape, kind, w, 1., down_to=1.5); F.f[s] -= cut*np.clip((deep[s]-.35)/.1, 0, 1)
+def moved(tree, much, Y, reach=(.2, .35)):
+    """The planes' move at places Y, from the six skin places round them; none farther than `reach` mm from the clay's own skin. The metal has walls inside that the clay never had: the outside's edges came through on them, with ledges .1 mm high beside the neck bar (160 saw teeth)."""
+    d, j = tree.query(Y, k=6, workers=-1); w = 1/(d*d+1e-4); return (much[j]*w).sum(1)/w.sum(1)*np.clip((reach[1]-d[:, 0])/(reach[1]-reach[0]), 0, 1)
 def work(f, lo, step, z, scale=1.):
     """All hand work laid into a field (changed in place); lo and step in the field's own mm, scale: that size over the clay's. z: marks.npz."""
     ways, hits = list(zip(z['kinds'], z['ways'])), z['hits']; top = f.shape; plain = f.copy() if f.size < 2e8 else None; rng = np.random.default_rng(SEED); N = len(hits); q = rng.normal(size=(N, 3)); q -= (q*hits[:, 3:]).sum(1, keepdims=True)*hits[:, 3:]; q /= np.linalg.norm(q, axis=1, keepdims=True)
@@ -114,7 +117,7 @@ def work(f, lo, step, z, scale=1.):
     for i in range(0, top[0], 24):
         g = f[i:i+24]; k = np.argwhere(np.abs(g) < .3)
         if not len(k): continue
-        Y = lo+(k+[i, 0, 0])*step; v = g[tuple(k.T)]; near = np.clip((.3-np.abs(v))/.12, 0, 1); d, j = edge.query(Y, k=6, workers=-1); w = 1/(d**2+1e-4); v -= ((z['places'][j, 3]*w).sum(1)/w.sum(1)*near*scale).astype(np.float32)
+        Y = lo+(k+[i, 0, 0])*step; v = g[tuple(k.T)]; near = np.clip((.3-np.abs(v))/.12, 0, 1); v -= (moved(edge, z['places'][:, 3]*scale, Y)*near).astype(np.float32)
         d, j = tree.query(Y, k=22, workers=-1); y = (Y[:, None]-hits[j, :3]*scale)/scale; up = np.einsum('abc,abc->ab', y, hits[j, 3:]); a = np.einsum('abc,abc->ab', y, q[j]); b = np.einsum('abc,abc->ab', y, r[j]); low = deep[j]*(1-(a/long[j])**2-(b/long[j]/slim[j])**2)+np.clip(lean[j, 0]*a+lean[j, 1]*b, -.02, .02); low = (np.minimum(low, deep[j])*np.clip((.32-np.abs(up))/.16, 0, 1)).max(1); v += (np.maximum(low, 0)*near).astype(np.float32); g[tuple(k.T)] = v      # the deepest blow stands: two flats meet in an edge
     cut, lift = np.zeros(top, np.float32), np.zeros(top, np.float32)
     late = []
@@ -127,6 +130,28 @@ def work(f, lo, step, z, scale=1.):
     for s, c in late: f[s] = np.minimum(f[s], c)      # a bar stands over its neighbour's groove
     if plain is not None: b = np.abs(plain) < step/2; print('hand work at the skin, mm: from %.3f to %.3f; middle half %.3f to %.3f' % ((f-plain)[b].min(), (f-plain)[b].max(), *np.percentile((f-plain)[b], [25, 75])), flush=True)
     return f
+def torn(f, lo, step, rim, scale, end=(.0, .13), bevel=(.08, .34), tears=((2.1, -4.7, .42, .26), (-3.5, -3.3, .22, .3), (6., 4.65, .15, .15))):
+    """The neck's end worked by hand (f in place, final mm): the hollow leaves a machined band there, as wide as the casting floor; the photo has a thin torn wire. The wall stays; its end is laid in short uneven planes, a bevel on either corner, narrower and wider by chance. rim: its outer edge, a closed line, clay mm. tears: (y, z, depth, half width), final mm, small notches. The band's own place and thickness are measured in f."""
+    q = rim*scale; q = np.r_[q, q[:1]]; t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; m = int(t[-1]/.1); u = np.arange(m)*t[-1]/m; c = np.stack([nd.gaussian_filter1d(np.interp(u, t, q[:, i]), 3, mode='wrap') for i in range(3)], 1)
+    a = np.roll(c, -3, 0)-np.roll(c, 3, 0); a /= np.linalg.norm(a, axis=1, keepdims=True); e = np.array([[-1., 0, 0]])-(-a[:, :1])*a; e /= np.linalg.norm(e, axis=1, keepdims=True); n = np.cross(a, e); n *= np.sign(((c-c.mean(0))*n).sum(1, keepdims=True))
+    at = lambda p: nd.map_coordinates(f, ((p-lo)/step).reshape(-1, 3).T, order=1, mode='nearest').reshape(p.shape[:-1])
+    r = np.arange(.8, -1.8, -.02); v = at(c[:, None]-.45*e[:, None]+r[None, :, None]*n[:, None]) < 0; out = r[v.argmax(1)]; wall = np.array([(~w[k:]).argmax()*.02 if (~w[k:]).any() else 2. for w, k in zip(v, v.argmax(1))]); med = lambda x: nd.median_filter(x, 9, mode='wrap'); out, wall = med(out), med(wall); usual = np.median(wall); bar = wall > usual+.2; wall = np.where(bar, usual, wall); wall = nd.gaussian_filter1d(wall, 3, mode='wrap'); bar = nd.gaussian_filter1d(nd.maximum_filter1d(bar.astype(float), 7, mode='wrap'), 3, mode='wrap')      # where the bar runs into the wall the inner bevel fades and the end's cut runs out up the bar
+    x = np.arange(.8, -.8, -.02); v = at(c[:, None]+((out-wall/2)[:, None]*n)[:, None]+x[None, :, None]*e[:, None]) < 0; top = med(x[v.argmax(1)])
+    rng = np.random.default_rng(SEED+1)
+    def by_chance(lo_, hi):      # short straight pieces of uneven length
+        k = np.cumsum(rng.uniform(.3, 1.1, 400)); k = k[k < t[-1]-.3]; y = rng.uniform(lo_, hi, len(k)); return nd.gaussian_filter1d(np.interp(u, k, y, period=t[-1]), 1.6, mode='wrap')
+    w0, w1, w2 = by_chance(*end), by_chance(*bevel), by_chance(*bevel); tree = cKDTree(c); done = 0
+    for i in range(0, f.shape[0], 24):
+        if lo[0]+i*step > c[:, 0].max()+1: break
+        g = f[i:i+24]; k = np.argwhere(np.abs(g) < .35); Y = lo+(k+[i, 0, 0])*step; d, j = tree.query(Y, distance_upper_bound=1.2, workers=-1); on = np.isfinite(d); k, Y, j = k[on], Y[on], j[on]
+        if not len(k): continue
+        z = Y-c[j]; R = (z*n[j]).sum(1)-out[j]; A = (z*e[j]).sum(1)-top[j]; H = .5**.5; tear = np.full(len(k), -9.)
+        for y0, z0, depth, half in tears: p = np.argmin((c[:, 1]-y0)**2+(c[:, 2]-z0)**2); side = np.abs(((Y-c[p])*a[p]).sum(1)); tear = np.maximum(tear, np.where(np.linalg.norm(Y-c[p], axis=1) < 1., (A+depth*(1-side/half))*half/np.hypot(half, depth), -9.))
+        cut = np.maximum.reduce([A+w0[j], (R+A+w0[j])*H+w1[j]*H, (A+w0[j]-R-wall[j])*H+w2[j]*H-2*bar[j], tear]); cut = np.where(bar[j] > .01, np.minimum(cut, (R+wall[j]+.05)*.7+.6*(1-bar[j])), cut); cut = np.where((R < .12) & (R > -wall[j]-.25), cut, -9.); old = g[tuple(k.T)]; new = np.maximum(old, cut).astype(np.float32); done += int(((new >= 0) & (old < 0)).sum()); g[tuple(k.T)] = new
+    print('neck end: wall %.2f mm (%.2f to %.2f) .45 mm in from the end, %.2f mm3 taken' % (usual, *np.percentile(wall, [2, 98]), done*step**3), flush=True)
+def neck_line():
+    from places import lines
+    L = lines(['rim L', 'rim R']); return np.r_[L['rim L'][1], L['rim R'][1][::-1]]
 def finer(F, step):
     m = np.ceil((np.array(F.f.shape)-1)*F.step/step).astype(int)+1; k = np.arange(m.max())*step/F.step; c = nd.spline_filter(np.clip(F.f, -.8, .8), 3, output=np.float32, mode='nearest'); out = np.empty(m, np.float32)
     for q in range(m[0]): out[q] = nd.map_coordinates(c, np.stack(np.broadcast_arrays(k[q], k[:m[1], None], k[None, :m[2]])), order=3, prefilter=False, mode='nearest')
@@ -137,5 +162,5 @@ if __name__ == '__main__':
     D = sys.argv[1]; step = float(sys.argv[2]) if len(sys.argv) > 2 else .044; F = load(f'{D}/clay.npz'); print('clay', F.f.shape, F.step)
     import arris
     old = dict(np.load(f'{D}/marks.npz')) if 'again' in sys.argv else {}      # 'again': only the strokes anew (the planes take 3 min)
-    ways, hits = strokes(F), old['hits'] if old else blows(F); np.savez(f'{D}/marks.npz', kinds=[k for k, _ in ways], ways=np.stack([np.stack([np.interp(np.linspace(0, len(w)-1, PLACES), np.arange(len(w)), c) for c in w.T], 1) for _, w in ways]), hits=hits, places=old['places'] if old else arris.moves(F), locks=old['locks'] if old else locks_ways(F)); print(len(hits), 'blows')
+    ways, hits = strokes(F), old['hits'] if old else blows(F); np.savez(f'{D}/marks.npz', kinds=[k for k, _ in ways], ways=np.stack([np.stack([np.interp(np.linspace(0, len(w)-1, PLACES), np.arange(len(w)), c) for c in w.T], 1) for _, w in ways]), hits=hits, rim=neck_line(), places=old['places'] if old else arris.moves(F), hoops=[i for i, (_, w) in enumerate(ways) if np.linalg.norm(w[0, :3]-w[-1, :3]) < .01]); print(len(hits), 'blows')
     keep(f'{D}/detail.npz', Field(work(finer(F, step), np.array(F.lo), step, dict(np.load(f'{D}/marks.npz')), 1.), step, F.lo))

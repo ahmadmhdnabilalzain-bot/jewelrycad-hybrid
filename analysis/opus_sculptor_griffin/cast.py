@@ -7,8 +7,9 @@ import gc, json, os, resource, sys, threading, time
 import numpy as np, trimesh
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
+AGAIN = .08       # mm: the same once more after the hand work, away from every stroke
 VALLEY = .1      # mm: knife valleys between locks hold investment and leave saw teeth (66, 13 allowed)
-NEAR = .7, 1.3      # mm: filled wholly within the first distance of a lock's middle line, not at all beyond the second. Filled everywhere it rounded the eye rings, the fan's rays and every crease after they were cut
+KEEP = [(4.8, -.3, -.7, 2.9)]      # place and radius, mm: the fan's rays, wide enough to cast, and (from marks.npz) the eyes and their brows; not filled there, or every edge in them goes round. Everything else is filled, and the hand work is cut after it
 STEP = .044       # mm: under locks.HAND_OVER_STEP (.045)
 SCALE = .982      # size.py, metal.py
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:] = [os.path.join(HERE, '../../engine')]+[p for p in sys.path if os.path.abspath(p or '.') != HERE]      # this folder has a sculpt.py of its own that would hide the engine's
@@ -17,14 +18,19 @@ from bench import checklist, clay, locks
 def form(n_):
     """The cast field as the bench's clay, at the final size, cut to its box. Capped at .6 mm: locks.finish resamples it by a cubic, which rings at the jump beside the bar and left a loose body in the empty neck."""
     z = np.load(n_); g, step, lo = z['f'], float(z['step']), z['lo']; a, b = (q(np.argwhere(g < .3), 0) for q in (np.min, np.max)); a = np.maximum(a-3, 0); b = np.minimum(b+4, g.shape)
-    f = (np.clip(g[tuple(slice(i, j) for i, j in zip(a, b))], -.6, .6)*SCALE).astype(np.float32); g = nd.gaussian_filter(f, VALLEY/(step*SCALE)); k = np.argwhere(np.abs(f) < .3); q = np.load(os.path.join(os.path.dirname(n_), 'marks.npz'))['locks']*SCALE; w = np.zeros(f.shape, np.float32); w[tuple(k.T)] = np.clip((NEAR[1]-cKDTree(q).query((np.array(lo)+(a+k)*step)*SCALE, workers=-1)[0])/(NEAR[1]-NEAR[0]), 0, 1); g = f+(g-f)*w; d = f-np.minimum(f, g); skin = np.abs(f) < .04; print('valleys filled, mm at the skin: 99 %% %.3f, most %.3f' % (np.percentile(d[skin], 99), d[skin].max()), flush=True); f = np.minimum(f, g)      # metal is added where the evened skin lies outside, at the bottom of valleys; ridges and planes stay
+    f = (np.clip(g[tuple(slice(i, j) for i, j in zip(a, b))], -.6, .6)*SCALE).astype(np.float32); g = nd.gaussian_filter(f, VALLEY/(step*SCALE)); k = np.argwhere(np.abs(f) < .3); y = (np.array(lo)+(a+k)*step)*SCALE; z = np.load(os.path.join(os.path.dirname(n_), 'marks.npz')); eyes = [(*(q[:, :3].mean(0)*SCALE), 2.) for q in z['ways'][z['hoops']]]; w = np.zeros(f.shape, np.float32); w[tuple(k.T)] = np.min([np.clip((np.linalg.norm(y-q[:3], axis=1)-q[3])/.4, 0, 1) for q in KEEP+eyes], 0); g = f+(g-f)*w; d = f-np.minimum(f, g); skin = np.abs(f) < .04; print('valleys filled, mm at the skin: 99 %% %.3f, most %.3f' % (np.percentile(d[skin], 99), d[skin].max()), flush=True); f = np.minimum(f, g)      # metal is added where the evened skin lies outside, at the bottom of valleys; ridges and planes stay
     n = np.array(f.shape); lo, step = (lo+a*step)*SCALE, step*SCALE
     m = np.ceil((n-1)*step/STEP).astype(int)+1; k = np.arange(m.max())*STEP/step      # finer between its points by the same cubic locks.finish uses; its own doubling (.034) needs more than 15 GB for a whole head
     c = nd.spline_filter(f, 3, output=np.float32, mode='nearest'); out = np.empty(m, np.float32); marks = os.path.join(os.path.dirname(n_), 'marks.npz')
     for q in range(m[0]): out[q] = nd.map_coordinates(c, np.stack(np.broadcast_arrays(k[q], k[:m[1], None], k[None, :m[2]])), order=3, prefilter=False, mode='nearest')
     out = nd.gaussian_filter(out, .04/STEP)      # as detail.EVEN
     if os.path.exists(marks):      # the hand work last, on the finest cells, at the final size
-        import importlib.util; spec = importlib.util.spec_from_file_location('griffin_detail', os.path.join(HERE, 'detail.py')); d = importlib.util.module_from_spec(spec); spec.loader.exec_module(d); z = np.load(marks); d.work(out, np.array(lo), STEP, dict(z), SCALE)
+        import importlib.util; spec = importlib.util.spec_from_file_location('griffin_detail', os.path.join(HERE, 'detail.py')); d = importlib.util.module_from_spec(spec); spec.loader.exec_module(d); z = np.load(marks); d.work(out, np.array(lo), STEP, dict(z), SCALE); d.torn(out, np.array(lo), STEP, z['rim'], SCALE)
+        tree = cKDTree(z['ways'][:, :, :3].reshape(-1, 3)*SCALE); soft = nd.gaussian_filter(out, AGAIN/STEP)      # the planes and blows cut the valleys' floors sharp again: filled once more where no stroke lies
+        for i in range(0, len(out), 24):
+            g = out[i:i+24]; k = np.argwhere(soft[i:i+24] < g-.002); k = k[np.abs(g[tuple(k.T)]) < .2]
+            if not len(k): continue
+            y = np.array(lo)+(k+[i, 0, 0])*STEP; w = np.min([np.clip((tree.query(y, distance_upper_bound=.7, workers=-1)[0]-.35)/.3, 0, 1)]+[np.clip((np.linalg.norm(y-q[:3], axis=1)-q[3])/.4, 0, 1) for q in KEEP+eyes], 0); old = g[tuple(k.T)]; g[tuple(k.T)] = (old+(soft[i:i+24][tuple(k.T)]-old)*w).astype(np.float32)
     return clay.Clay(out, lo, STEP)
 if __name__ == '__main__':
     what, work, name, karat, out = sys.argv[1:6]; os.makedirs(out, exist_ok=True); t = time.time(); stl = f'{out}/{name}.stl'
