@@ -20,7 +20,6 @@
 - Line bracelet: written laid out flat, so its clasp is never shut in the file and `Closure` cannot be measured there.
   It stays undeclared (a remark). The closure's strain uses the V's equivalent leaf from `flex_v`: calculated.
 - Lever back, omega: the fitting is bought and not in the file; no body of ours moves, so nothing to declare.
-- Waiting on castings in the light version: the light hinged bangle does not sign today.
 - A job must declare a bangle's halves (`Piece(castings=...)`), else `bench.split` refuses them: 0.11 mm.
 - `split._laid_out` names equal parts by volume only: a pressed left hinge is told as "hoop_l and arm_r".
 - Printer turn bar (5 deg) still fails: halo stud 7.5, chandelier 8.45, climber 5.64 (`test_earrings` CASES).
@@ -46,4 +45,8 @@
   `NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR" OPENBLAS_CORETYPE=Haswell NUMBA_CPU_NAME=haswell`.
 - Mended in `export.flip_needles` (two needles back to back). Planted case in `test_export.py`.
 - Open: the same job gives 987,540 faces with AVX-512 and 996,558 without. Which step decides differently is not found.
+
+## Light hinged bangle (tip 6f140ec6)
+- Refused with the reason: V cut 0.08 mm and wire 0.20 mm in the scooped `bangle_top` (the lightener's), and `split`
+  0.12 mm off at (29.68, -1.22, 4.45) between that part and its casting (parts' `lighter_castings`, not examined).
 
