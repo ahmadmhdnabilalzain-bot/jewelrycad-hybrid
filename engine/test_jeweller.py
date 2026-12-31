@@ -41,12 +41,7 @@ def build(photo):
     return Piece(metal, [], checklist.Order('ring', inner_diameter_mm=%s, design='../x'), cam, [],
                  built=(('shank.plain', 1),), element_metal=(('shank.plain', metal),))
 '''
-LIGHT_BUILD = BUILD.replace('def build(photo):', 'def build(photo, light=False):').replace(
-    '    cam = ', '''    if light:       # a channel inside the band, open to the finger: gold comes out and the outside stays as it is
-        channel = trimesh.creation.annulus(8.0, 9.4, 1.0, sections=256)
-        channel.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
-        metal = trimesh.boolean.difference([metal, channel], engine='manifold')
-    cam = ''', 1)
+LIGHT_BUILD = BUILD.replace('def build(photo):', 'def build(photo, light=False):').replace('10.4, 3.0', '10.2 if light else 10.4, 3.0')
 SIZES = '''
 - {name: finger, mm: 17.35, source: order}
 - {name: thinnest wall, mm: 1.5, source: photo}
@@ -1348,12 +1343,7 @@ def test_a_heavy_piece_goes_out_in_two_weights_and_is_judged_once():
     look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
     look.matt = lambda piece, out: {}
     heavy = (BUILD % 17.35).replace('10.4, 3.0', '9.75, 9.0')                # too thin for the checker to hollow
-    light = heavy.replace('def build(photo):', 'def build(photo, light=False):').replace(      # from inside: the outside stays
-        '    cam = ', '''    if light:
-        channel = trimesh.creation.annulus(8.5, 8.745, 7.0, sections=256)
-        channel.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
-        metal = trimesh.boolean.difference([metal, channel], engine='manifold')
-    cam = ''', 1)
+    light = heavy.replace('def build(photo):', 'def build(photo, light=False):').replace('9.75', '(9.7 if light else 9.75)')
     try:
         with tempfile.TemporaryDirectory() as d:
             a_photo(Path(d) / 'wide.png', 150)

@@ -359,6 +359,24 @@ def test_what_cannot_be_kept_ends_with_the_reason():
     assert metal is None and len(rounds) == versions.KEEP_ROUNDS and 'still seen to be gone' in reason, reason
 
 
+def test_a_slimmer_ring_is_the_same_ring():
+    """The signed light rings' way (rg173, rg230, rg154): the outline moves in by up to a quarter of a millimetre."""
+    piece = Piece(band(BORE, 10.5, 4.0), [], RING, photo((.4, 0)), [])
+    assert seen_by(piece, band(BORE, 10.4, 4.0)) == set() and seen_by(piece, band(BORE, 10.3, 3.8)) == set()
+    assert seen_by(piece, band(BORE, 10.1, 4.0)), 'thinner by 0.4: that is seen'
+    assert seen_by(piece, band(BORE, 10.5, 3.4)), 'narrower by 0.3 a side: that is seen'
+
+
+def test_slimming_hides_no_dent_no_hole_and_no_notch():
+    piece = Piece(band(BORE, 10.5, 4.0), [], RING, photo((.4, 0)), [])
+    slim = band(BORE, 10.3, 4.0)
+    drill = lambda r, down: rod((0, 0, 10.5 - down), (0, 0, 13), r)  # noqa: E731  into the head of the band
+    assert '+Z' in seen_by(piece, cut(piece.metal, drill(1.0, .1))), 'a dent in the face'
+    assert '+Z' in seen_by(piece, cut(piece.metal, drill(.21, .8))), 'a new hole of 0.42'
+    assert '+Z' in seen_by(piece, cut(slim, drill(.21, 1.0))), 'the same hole in a band that got slimmer'
+    assert '+Z' in seen_by(piece, cut(piece.metal, box((1.0, 1.0, 1.5), (0, 2.0, 10.5)))), 'a notch out of the edge'
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

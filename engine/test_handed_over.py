@@ -58,12 +58,9 @@ elements:
   - {name: shank.plain, count: 1, technique: plain, role: main}
   - {name: head.bezel, count: 1, technique: setting.bezel_tube, role: main, stones: 1}
 """
-# the worked example's build(), with what an agent adds: what it built, and a lighter version. rg230's own light=True thins the
-# band, which shows from outside, so here gold comes out of the finger's side only, on the arc the photo does not see
+# the worked example's build(), with the two lines an agent adds: what it built, and a lighter version (a thinner band)
 BUILD = """import importlib.util
 from dataclasses import replace
-
-import manifold3d as m3d
 
 from bench import sizes
 
@@ -75,12 +72,7 @@ _spec.loader.exec_module(m)
 def build(photo, light=False):
     for name in ('finger', 'thinnest wall', 'target weight', 'stone', 'bezel wall'):
         sizes.size(name)
-    if light:       # 0.12 deep and 0.7 wide, 20 to 115 degrees round the finger from the stone
-        ring = m3d.CrossSection([[(8.4, -.35), (m.BORE / 2 + .12, -.35), (m.BORE / 2 + .12, .35), (8.4, .35)]])
-        channel = ring.revolve(360, 95.0).rotate((0, 0, -70)).rotate((-90, 0, 0))
-        seat = m.seat
-        m.seat = lambda: (lambda setting, cut: (setting, cut + channel))(*seat())
-    return replace(m.build(photo), built=(('shank.plain', 1), ('head.bezel', 1)))
+    return replace(m.build(photo, light), built=(('shank.plain', 1), ('head.bezel', 1)))
 """
 SIZES = """
 - {name: finger, mm: 17.35, source: order}

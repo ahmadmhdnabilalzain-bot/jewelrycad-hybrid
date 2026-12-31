@@ -24,7 +24,6 @@ SCORED = 'cam = replace(camera.facing((1200, 1200), .022, (600, 600), (0, 50)), 
 BUILD = '''
 from dataclasses import replace
 
-import numpy as np, trimesh
 import export, seats
 from bench import camera, checklist, sizes, trace, wires
 from bench.piece import Piece
@@ -37,17 +36,13 @@ def build(photo, light=False):
         sizes.size(name)
     cam = replace(camera.facing((1200, 1200), .022, (600, 600), (0, 50)), overlap=.97)
     camera.photo_mask(photo)                                        # build() measures on a cut-out photo
-    band = wires.RingBand(BORE, width=2.4, thickness=1.15)
+    band = wires.RingBand(BORE, width=2.4, thickness=1.0 if light else 1.15)
     metal = wires.solid(trace.Finger(BORE / 2 + .5), [], band, step=.04)
     top = seats.frame_at((0, 0, BORE / 2 + .9), (0, 0, 1))
     setting = seats.collet_setting(STONE, top, height=1.4, sink=0.0, host_depth=1.0, base_wall=.4)
     bare = seats.trimesh_to_manifold(metal).simplify(.0004)
     man = seats.apply_settings(bare, [setting], max_faces=None)
     man = max((man - wires.finger_hole(BORE)).decompose(), key=lambda m: m.volume())
-    if light:       # a channel inside the band, open to the finger: gold comes out and the outside stays as it is
-        channel = trimesh.creation.annulus(BORE / 2 - .5, BORE / 2 + .145, 1.75, sections=256)
-        channel.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
-        man = man - seats.trimesh_to_manifold(channel)
     own = (('shank.plain', seats.manifold_to_trimesh(man ^ bare)),
            ('setting.bezel_tube', seats.manifold_to_trimesh(man - bare)))
     seat = setting.stones[0][1]

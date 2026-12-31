@@ -8,7 +8,8 @@ Every ray of a view stops at the first thing it cannot pass. Where the lighter p
 off (or nearer), or meets something else than metal, over at least AREA_MM2, a reader sees the change; that the ray first went
 through an openwork head or a hole makes no difference. What changed behind a grille is one patch, not one per hole (JOIN_MM).
 Spots too small to be a patch are added up over the view, however far apart, where each is at least two rays both ways
-(0.1 mm, over what an eye tells apart): together AREA_MM2 of them is a loss. An edge that moved sideways by one ray, or a gap one ray wide in a skin, is no change, however deep it falls off behind it.
+(0.1 mm, over what an eye tells apart): together AREA_MM2 of them is a loss. A ring that only got slimmer is no loss: where its outline moved in by no more than SHIFT_MM (`_slimmed`).
+An edge that moved sideways by one ray, or a gap one ray wide in a skin, is no change, however deep it falls off behind it.
 
 Views: the photo's own camera with all it sees, the inside of a band too, for that picture is what the buyer compares. Then
 from far away along the piece's axes (frames: bench/__init__, cad/pendants, cad/bracelets), as it is worn:
@@ -33,6 +34,7 @@ import numpy as np
 import trimesh
 from scipy import ndimage
 from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
 import lighten
 
@@ -51,6 +53,11 @@ AREA_MM2 = 0.10
 # the holes of one grille add up. A hole of the smallest castable size, 0.4 mm, is over AREA_MM2 by itself.
 JOIN_MM = 0.60
 BESIDE = [(y, x) for y in (-1, 0, 1) for x in (-1, 0, 1) if (y, x) != (0, 0)]        # the rays round a ray
+# A slimmer band is an honest way to a light ring: the outline moves in, nothing is lost. The furthest the outline of a signed
+# light ring moved: rg173 0.10 (back of the band), rg230 0.18 (the band), rg154 0.25 (undersides of petals and arm). A skin
+# that sank inside a face is lost depth and stays at DEPTH_MM. Rings only: the signed light pieces measured are rings (N5 and N6
+# have no light version).
+SHIFT_MM = 0.26
 TIE_MM = 0.001            # enamel or a bought part flush with the metal: the metal is what one sees, in both versions
 FINGER_SIDES = 256
 FAR_MM = 1e5                      # a lens so far off that its rays run parallel
@@ -390,15 +397,55 @@ def _worn(standard: Piece, lighter: Piece) -> list[tuple[_Scene, _Scene]]:
             for g in np.unique(together)]
 
 
-def _compare(name: str, cam: Camera, standard: _Scene, lighter: _Scene, poses=()) -> Loss | None:
+def _compare(name: str, cam: Camera, standard: _Scene, lighter: _Scene, poses=(), ring=False) -> Loss | None:
     window = _window(cam, standard.castings)
     floor = min(cam.project(m.vertices)[1].min() for m in standard.castings) - 1
     was, now = (_seen(cam, scene, window, floor) for scene in (standard, lighter))
     changed, moved = _changed(was, now)
+    if ring:
+        changed &= ~_slimmed(cam, window, was, now, changed, lighter, poses)
     parts, area = _patches(changed)
     if not len(area):
         return None
     return Loss(name, len(area), float(area.sum()), float(moved[parts > 0].max()), _places(cam, window, changed, was, poses))
+
+
+def _slimmed(cam: Camera, window, was: _Seen, now: _Seen, changed: np.ndarray, lighter: _Scene, poses) -> np.ndarray:
+    """The changed rays that only say the piece got slimmer. A whole changed region is that when it reaches the standard
+    piece's own outline, every place in it is still within SHIFT_MM of the lighter metal, and what passes by the skin in it
+    (further off than SHIFT_MM along the ray, or nothing) reaches the outline too. A dent inside a face does not reach the
+    outline; a new hole or slot, also in a face that sank, passes by where there was none. Neither is slimming."""
+    none = np.zeros(changed.shape, bool)
+    if not (changed & (was.casting >= 0)).any():
+        return none
+    # the standard's own outline: a ray beside one that meets nothing, or a skin SHIFT_MM and more away
+    depth = 1 / was.near
+    edge = ndimage.binary_dilation(was.casting < 0, np.ones((3, 3)))
+    edge |= (ndimage.maximum_filter(depth, 3) - depth > SHIFT_MM) | (depth - ndimage.minimum_filter(depth, 3) > SHIFT_MM)
+    metal = changed & (was.casting >= 0)
+    gone = np.zeros(changed.shape, bool)
+    gone[metal] = _off(lighter.castings, _places(cam, window, metal, was, poses), was.casting[metal], poses) > SHIFT_MM
+    with np.errstate(divide='ignore'):
+        past = metal & ((now.casting < 0) | (1 / now.near - depth > SHIFT_MM))
+    ring = np.ones((3, 3))
+    spots, _ = ndimage.label(past, structure=ring)
+    pierced = past & ~np.isin(spots, np.unique(spots[edge & past]))
+    # lone rays along an edge do not decide; a spot two rays both ways does (and metal where there was none is no slimming)
+    against = ndimage.binary_opening(gone | pierced | (changed & (was.casting < 0)), structure=np.ones((2, 2)))
+    regions, _ = ndimage.label(changed, structure=ring)
+    slim = np.setdiff1d(np.unique(regions[edge & changed]), np.unique(regions[against]))
+    return changed & np.isin(regions, slim[slim > 0])
+
+
+def _off(castings: list, places: np.ndarray, which: np.ndarray, poses) -> np.ndarray:
+    """How far each place is from the lighter metal's surface, which is sampled finer than the rays are apart."""
+    meshes = [m if i >= len(poses) else m.copy().apply_transform(np.linalg.inv(np.asarray(poses[i], float)))
+              for i, m in enumerate(castings)]
+    both = trimesh.util.concatenate(meshes)
+    count = int(both.area / (STEP_MM / 2) ** 2)
+    points = trimesh.sample.sample_surface_even(both, count, seed=0)[0] if count < 200_000 else \
+        trimesh.sample.sample_surface(both, min(count, 3_000_000), seed=0)[0]
+    return cKDTree(points).query(places, distance_upper_bound=2 * SHIFT_MM)[0]
 
 
 def _together(found: list[Loss]) -> Loss:
@@ -410,11 +457,11 @@ def _together(found: list[Loss]) -> Loss:
 def find(standard: Piece, lighter: Piece) -> list[Loss]:
     """What of the standard piece's metal is seen to be gone (or moved) in the lighter one, view by view. The castings are
     compared as cast: claws stand open in both. `judged` says which views these are."""
-    found = []
+    found, ring = [], standard.order.kind == 'ring'
     if standard.camera is not None:
-        found.append([_compare('photo', _fine(standard.camera), _laid(standard), _laid(lighter), standard.poses)])
+        found.append([_compare('photo', _fine(standard.camera), _laid(standard), _laid(lighter), standard.poses, ring)])
     worn = _worn(standard, lighter)
-    found += [[_compare(name, cam, *pair) for pair in worn] for name, cam in views(standard.order).items()]
+    found += [[_compare(name, cam, *pair, ring=ring) for pair in worn] for name, cam in views(standard.order).items()]
     return [_together(seen) for losses in found if (seen := [x for x in losses if x])]
 
 
