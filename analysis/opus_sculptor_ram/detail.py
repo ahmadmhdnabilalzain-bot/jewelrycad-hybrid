@@ -9,10 +9,11 @@ import json
 import sys
 
 import numpy as np
-from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates, spline_filter
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, label, map_coordinates, spline_filter
 from scipy.spatial import cKDTree
 
 import form
+from marks import _AT
 
 BLUR = .07                                                   # mm, the last smoothing of `Clay.mesh`, given to the form before the detail: the cuts keep their depth
 STEP = .045                                                  # mm; locks.finish works a coarser grid finer by itself
@@ -34,17 +35,14 @@ def finer(c, step=STEP):
     return n
 
 
-def relief(c, skin, p, high, wide, reach=.6, where=None):
-    """Lines of places on the skin (a list), raised (+) or cut (-) by `high` mm at the middle, running out round over `wide` mm to each side: one value per place. `where(places on the skin)`: how much is laid there, 0..1."""
-    each = p, high, wide
-    p, wide = np.vstack(p), np.concatenate(wide)
-    cut = c.region(p.min(0) - reach - wide.max(), p.max(0) + reach + wide.max())[0]
-    f = c.f[cut]
-    g = np.argwhere(np.abs(f) < reach)
-    start, tree = [k.start for k in cut], cKDTree(p)
-    keep = np.isfinite(tree.query((g + start) * c.step + c.lo, distance_upper_bound=float(np.hypot(wide.max(), reach) + .1), workers=-1)[0])
-    g = g[keep]
-    q = (g + start) * c.step + c.lo
+def feet(c, skin, p, room, reach=.6):
+    """The grid's points near the places p, each dropped on the skin: (index in c.f, the foot, how much of a relief it takes 0..1, the skin's direction there)."""
+    cut = c.region(p.min(0) - reach - room, p.max(0) + reach + room)[0]
+    g = np.argwhere(np.abs(skin[cut]) < reach)
+    start = np.array([k.start for k in cut])
+    keep = np.isfinite(cKDTree(p).query((g + start) * c.step + c.lo, distance_upper_bound=float(np.hypot(room, reach) + .1), workers=-1)[0])
+    g = g[keep] + start
+    q = g * c.step + c.lo
     foot = q                       # every point is first dropped on the skin: only there is the way to the line even
     near = tuple(slice(max(k.start - 12, 0), k.stop + 12) for k in cut)
     even, start = skin[near], np.array([k.start for k in near])
@@ -58,15 +56,44 @@ def relief(c, skin, p, high, wide, reach=.6, where=None):
         n /= np.maximum(steep, 1e-6)
         foot = foot - n * np.clip(map_coordinates(even, at, order=1), -reach, reach)[:, None]
     fade = np.clip((reach - np.linalg.norm(q - foot, axis=1)) / .3, 0, 1)            # inside and outside the skin it dies away
+    return g, foot, fade * clear, n
+
+
+def relief(c, skin, p, high, wide, where=None):
+    """Lines of places on the skin (a list), raised (+) or cut (-) by `high` mm at the middle, running out round over `wide` mm to each side: one value per place. `where(places on the skin)`: how much is laid there, 0..1."""
+    g, foot, share, _ = feet(c, skin, np.vstack(p), max(w.max() for w in wide))
     most = np.zeros(len(g))
-    for p, high, wide in zip(*each):                         # line by line, the strongest counts: the nearest one alone leaves a step where two lines run together
+    for p, high, wide in zip(p, high, wide):                 # line by line, the strongest counts: the nearest one alone leaves a step where two lines run together
         k = np.flatnonzero(((foot > p.min(0) - wide.max()) & (foot < p.max(0) + wide.max())).all(1))
         far, i = cKDTree(p).query(foot[k], workers=-1)
         a = high[i] * np.cos(np.clip(far / wide[i], 0, 1) * np.pi / 2) ** 2
         most[k] = np.where(np.abs(a) > np.abs(most[k]), a, most[k])
     if where is not None:
         most *= where(foot)
-    f[tuple(g.T)] -= (fade * clear * most).astype(np.float32)
+    c.f[tuple(g.T)] -= (share * most).astype(np.float32)
+
+
+def painted(c, coarse, skin, box, height, apart=5):
+    """A height map (mm, + raised) given over the front photo's own pixels: `height(x, y)`. Laid on the places the photo sees inside `box`. For ribs side by side: they touch, and end where the map says."""
+    x, y = np.meshgrid(np.arange(box[0], box[2] + 1, apart), np.arange(box[1], box[3] + 1, apart))
+    p, n = coarse.hit(*form.CAM['F'].ray(form.full('F', np.stack([x.ravel(), y.ravel()], 1).astype(float))), some=True)
+    g, foot, share, way = feet(c, skin, p, .3)
+    far, i = cKDTree(p).query(foot, workers=-1)
+    share = share * np.clip((.5 - far) / .15, 0, 1) * np.clip(((way * n[i]).sum(1) - .2) / .3, 0, 1)       # not on the back of a thin wall
+    x, y = (form.CAM['F'].project(foot)[0] - np.array(_AT['F'][:2])).T
+    c.f[tuple(g.T)] -= (share * height(x, y)).astype(np.float32)
+
+
+def hand(k, seed, more=1.):
+    """A steady hand's unevenness: about 0, another value for every whole k, no kink between them, always the same."""
+    v = spline_filter(np.random.default_rng(seed).uniform(-1, 1, 400), output=np.float32)
+    k = np.asarray(k, float) + 100
+    return more * map_coordinates(v, [k.ravel()], order=3, prefilter=False).reshape(k.shape)
+
+
+def wave(k):
+    """Ribs side by side, one to every whole number: 1 on the crest, 0 in the round valley."""
+    return .5 + .5 * np.cos(2 * np.pi * k)
 
 
 def dense(p, *more, step=.02):
@@ -76,7 +103,7 @@ def dense(p, *more, step=.02):
     return [np.stack([np.interp(e, t, k) for k in p.T], 1), *(np.interp(e, t, np.broadcast_to(m, len(t))) for m in more), e]
 
 
-RIB = .18                       # mm deep where the pitch is .6 or more; the worn original keeps .03 to .1 on its outline, the pool asks .15 of an engraved cut
+RIB = .12                       # mm deep on the faces where the pitch is .6 or more, half of it on the outer curve; the worn original keeps .03 to .1 on its outline
 
 
 def lines(c, sign):
@@ -86,6 +113,10 @@ def lines(c, sign):
     u = np.arange(r['u'][0], r['u'][-1] + 1, 1.)
     s = np.array([np.interp(u, r['u'], k) for k in r['at']])
     s = gaussian_filter1d(s, 5, axis=1, mode='nearest')
+    more = np.arange(s[-1].mean() + .6, f[-1] - .35, .6)[:, None]                      # on over the blunt end, as in the photo
+    s = np.vstack([s, s[-1] + (more - s[-1].mean())])
+    n = np.arange(len(s))[:, None]
+    s = s + np.gradient(s, axis=0) * (hand(n, 21 + (sign == '-'), .08) + hand(n * 1. + u / 47, 23, .08))        # cut by hand: neither the way nor the depth quite even
     i = np.interp(s, f, np.arange(len(f)))
     k, w = np.minimum(i.astype(int), len(f) - 2), i - np.minimum(i.astype(int), len(f) - 2)
     read = lambda q: q[k] * (1 - w).reshape(w.shape + (1,) * (q.ndim - 1)) + q[k + 1] * w.reshape(w.shape + (1,) * (q.ndim - 1))     # between the course's places: whole ones make the cuts jump .02 mm, seen as beads
@@ -104,7 +135,8 @@ def lines(c, sign):
     on = np.clip(np.minimum(u - lo, hi - u) / 28 + 1, 0, 1)  # past what a photo shows they run out
     bend = gaussian_filter1d(np.gradient(gaussian_filter1d(d, 30, axis=0), f, axis=0), 60, axis=0)
     outer = -(way * (bend / np.maximum(np.linalg.norm(bend, axis=1, keepdims=True), .05))[k]).sum(-1)
-    on = on * (.8 + .2 * np.clip(outer, -1, 1))              # deepest on the outer curve
+    under = np.clip(-way[..., 1] * 1.5 - .5, 0, 1) * np.clip((s - f[-1] + 20) / 4, 0, 1)
+    on = on * (1 - .7 * np.maximum(np.clip(outer * 1.6 - .6, 0, 1), under)) * (1 + hand(n * 1.3 + u / 60, 25, .16))        # crisp on the faces, shallow on the outer curve: there they are the outline, in the photo nearly smooth
     own = c.swept(line, n1, n2, reach)                       # the horn alone: where solder, ear or skull lie over it there is no groove
     own = map_coordinates(own[1], ((p - c.lo) / c.step - [k.start for k in own[0]]).reshape(-1, 3).T, order=1, mode='nearest').reshape(s.shape)
     ridge, inner = (np.stack([((e - line) * n).sum(1) for n in (n1, n2)], 1) for e in edge)        # the plain face: grooves end at its ridge, the edge stays whole
@@ -116,17 +148,39 @@ def lines(c, sign):
     up *= np.sign((up * (ridge + inner)).sum(1, keepdims=True))
     top = (beside * read(up)).sum(-1) > -1.6                    # on the ridge's side of the horn, not under it
     wide = np.linalg.norm(inner - ridge, axis=1)[k]
-    face = np.clip((-near - .02) / .3, 0, 1)
+    face = np.clip((-near - .1) / .24, 0, 1)
     face = np.where(top & (near < wide + .6) | ~top, np.where(top, face, 1), np.clip((near - wide - .6) / .5, 0, 1))
-    on = on * face * np.clip((.2 - own) / .15, 0, 1)
-    on = gaussian_filter1d(on, 5, axis=1)
+    on = on * face * np.clip((.1 - own) / .08, 0, 1)
+    if sign == '+':                                          # below the right ear, in front, they begin at one line under the solder
+        y = (form.CAM['F'].project(p.reshape(-1, 3))[0][:, 1] - _AT['F'][1]).reshape(s.shape)
+        on = on * (1 - np.clip(way[..., 2] * 4, 0, 1) * np.clip((s - f[-1] + 24) / 3, 0, 1) * np.clip((985 - y) / 42, 0, 1) ** .8)
+    for groove in on:                                        # no stubs: a piece under 35 degrees long is left out
+        part, many = label(groove > .15)
+        for k in range(1, many + 1):
+            if (part == k).sum() < 35:
+                groove[part == k] = 0
+    on = gaussian_filter1d(on, 2, axis=1)
     n = len(s)
-    on *= np.interp(np.arange(n), [0, 1, n - 4, n - 1], [.8, 1, 1, .4])[:, None]
+    on *= np.interp(np.arange(n), [0, 1, n - 3, n - 1], [.9, 1, 1, .7])[:, None]
     apart = np.full(s.shape, 9.)
     for j in range(n - 1):                                   # straight across from one groove to the next
         for a, b in ((j, j + 1), (j + 1, j)):
             apart[a] = np.minimum(apart[a], cKDTree(p[b]).query(p[a])[0])
-    return p, on, gaussian_filter1d(apart, 8, axis=1, mode='nearest')
+    apart = gaussian_filter1d(apart, 8, axis=1, mode='nearest')
+    on *= np.clip((apart - .24) / .12, 0, 1)                 # where they run together at the root they stop: no hair-thin lines
+    k = (there > .35) & (f < f[-1] - 1.2)                    # the raised edge between the ribs and the plain face
+    brim = coarse_onto(c, edge[0][k][::6])
+    return p, on, apart, brim, np.clip(np.minimum(np.interp(f[k][::6], [f[k][0], f[k][0] + 3], [0, 1]), (f[-1] - 1.2 - f[k][::6]) / 1.5), 0, 1)
+
+
+def coarse_onto(c, p):
+    """Places near the skin moved on to it."""
+    slope = np.gradient(gaussian_filter(c.f, 1.5))
+    at = lambda q, a: map_coordinates(a, ((q - c.lo) / c.step).T, order=1, mode='nearest')
+    for _ in range(30):
+        n = np.stack([at(p, g) for g in slope], 1)
+        p = p - n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6) * np.clip(at(p, c.f), -.1, .1)[:, None]
+    return gaussian_filter1d(p, 4, axis=0, mode='nearest')
 
 
 def off_ears(p):
@@ -137,36 +191,56 @@ def off_ears(p):
 
 def horn_ribs(c, coarse, skin):
     for sign in '+-':
-        p, on, apart = lines(coarse, sign)
+        p, on, apart, brim, much = lines(coarse, sign)
         places, high, wide = [], [], []
         for q, a, b in zip(p, on, apart):
             q, a, b, _ = dense(q, a, b)
-            places.append(q), high.append(-RIB * a * np.clip(b / .6, .5, 1)), wide.append(np.clip(.47 * b, .2, .4))
+            places.append(q), high.append(-RIB * a * np.clip(b / .6, .5, 1)), wide.append(np.clip(.37 * b, .18, .3))          # narrow cuts, broad low ribs between
         relief(c, skin, places, high, wide, where=off_ears)
+        q, h, _ = dense(brim, much)
+        relief(c, skin, [q], [.1 * h], [np.full(len(q), .22)])
 
 
-# the ribs in the bowl of each ear, front photo, from the lower rim up under the roll
+# the ribs in the bowl of each ear, front photo, from the lower rim up under the roll: guides, the count comes from MANY
 EAR = {'-': [[(48, 816), (72, 810), (100, 800)], [(70, 837), (100, 827), (138, 795)], [(97, 849), (130, 833), (175, 797)], [(119, 862), (160, 844), (208, 800)], [(149, 868), (185, 848), (238, 805)],
-             [(179, 879), (215, 858), (268, 812)], [(208, 890), (245, 867), (292, 826)], [(258, 880), (279, 864), (297, 846)]],
-       '+': [[(1314, 850), (1280, 838), (1245, 815)], [(1290, 868), (1258, 843), (1222, 806)], [(1264, 883), (1225, 846), (1190, 803)], [(1238, 890), (1198, 850), (1162, 803)], [(1212, 896), (1172, 858), (1138, 812)],
+             [(179, 879), (215, 858), (268, 812)], [(208, 890), (245, 867), (292, 826)], [(243, 893), (274, 872), (304, 842)]],
+       '+': [[(1338, 832), (1310, 824), (1275, 808)], [(1314, 850), (1280, 838), (1245, 815)], [(1290, 868), (1258, 843), (1222, 806)], [(1264, 883), (1225, 846), (1190, 803)], [(1238, 890), (1198, 850), (1162, 803)], [(1212, 896), (1172, 858), (1138, 812)],
              [(1174, 888), (1148, 862), (1123, 832)]]}
-
-UNDER = .93
+MANY = {'-': 10, '+': 9}
+RIM = {'-': [(30, 806), (60, 838), (100, 863), (150, 885), (200, 897), (250, 899), (300, 890)], '+': [(1100, 878), (1150, 893), (1190, 897), (1245, 887), (1295, 865), (1325, 847), (1358, 818)]}      # the bowl's lower rim: there the ribs end
 
 
 def ear_ribs(c, coarse, skin):
-    for ribs in EAR.values():
-        places, high = [], []
-        for px in ribs:
-            way = np.linspace(.12, (len(px) - 1) * UNDER, 12)  # the photo loses them in the shadow under the roll: there they run out
-            p, _, t = form.run(*form.at(coarse, 'F', np.stack([np.interp(way, np.arange(len(px)), k) for k in np.array(px, float).T], 1)), 60, 3)
-            q, h, _ = dense(p, np.interp(t, [0, .15, .55, .95], [.2, 1, .9, 0]))
-            places.append(q), high.append(.17 * h)
-        relief(c, skin, places, high, [np.full(len(q), .3) for q in places])
+    for sign, ribs in EAR.items():
+        ribs = np.array(ribs, float)
+        s = np.linspace(0, 1, 11)
+        at = np.stack([(1 - s) * (1 - 2 * s) * ribs[:, None, 0, k] + 4 * s * (1 - s) * ribs[:, None, 1, k] + s * (2 * s - 1) * ribs[:, None, 2, k] for k in (0, 1)], -1).reshape(-1, 2)
+        number = np.repeat(np.arange(len(ribs)), len(s)) * (MANY[sign] - 1) / (len(ribs) - 1)
+        middle, size = at.mean(0), at.std(0)
+
+        def terms(p):                                        # which rib, and how far along it: one smooth cubic of the photo's x and y, so it runs on past the guides
+            x, y = ((p - middle) / size).T
+            return np.stack([x ** a * y ** b for a in range(4) for b in range(4 - a)], 1)
+        fit = np.linalg.lstsq(terms(at), np.stack([number, np.tile(s, len(ribs))], 1), rcond=None)[0]
+        print('ear', sign, 'guides read back to', np.abs(terms(at) @ fit - np.stack([number, np.tile(s, len(ribs))], 1)).max(0).round(2))
+        mouth, stalk = np.array(form.SHUT[sign][0], float), np.array(form.LIP[sign], float)
+        mouth = mouth[np.argsort(mouth[:, 0])]
+
+        def height(x, y):
+            k, along = (terms(np.stack([x, y], 1)) @ fit).T
+            k = k + hand(k, 3 if sign == '-' else 4, .1)
+            down = np.clip((np.interp(x, *np.array(RIM[sign], float).T) - y) / 6, 0, 1)
+            open_ = np.interp(x, *np.array(RIM[sign], float).T) - np.interp(x, *mouth.T)
+            roll = np.clip((open_ - 40) / 18, 0, 1) * np.clip((y - np.interp(x, *mouth.T) - 5) / 8, 0, 1)
+            end = np.clip((np.interp(y, *stalk.T[::-1]) - x) * (1 if sign == '-' else -1) / 9 - 1.6, 0, 1)
+            up = np.clip((1.02 - along) / .55, 0, 1)
+            return .2 * (wave(k) - .55) * (1 + hand(k, 5, .15)) * down * roll * end * up ** 1.3
+        lo, hi = ribs.reshape(-1, 2).min(0) - 25, ribs.reshape(-1, 2).max(0) + 25
+        painted(c, coarse, skin, (*lo, *hi), height)
 
 
-# the ladder between the cobra's cords: cuts from cord to cord. The photo counts 17, .42 mm from one to the next along the slanting hood; gold keeps .3 of cut and .3 of rung.
-LADDER, RUNG = (300, 492), .6
+# the ladder between the cobra's cords: rungs left standing, the ground between them sunk; they grow out of both cords. The photo counts 17 over the same way
+LADDER, RUNGS, SUNK = (299, 512), 17, .13
 
 
 def ladder(c, coarse, skin):
@@ -174,21 +248,24 @@ def ladder(c, coarse, skin):
     side = [np.interp(y, *np.array(k, float).T[::-1]) for k in form.CORDS]
     p = form.at(coarse, 'F', np.stack([sum(side) / 2, y], 1))[0]
     t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(gaussian_filter1d(p, 4, axis=0, mode='nearest'), axis=0), axis=1))]
-    many = int(t[-1] / RUNG)
-    print('ladder', round(t[-1], 2), 'mm,', many, 'cuts')
-    places, high = [], []
-    for y in np.interp((np.arange(many) + .5) / many * t[-1], t, y):
-        a, b = (np.interp(y, *np.array(k, float).T[::-1]) for k in form.CORDS)
-        x = np.linspace(a + 9, b - 9, 14)
-        q, k = form.at(coarse, 'F', np.stack([x, y - 2 * np.sin(np.linspace(0, np.pi, 14))], 1))
-        q = gaussian_filter1d(q, 1, axis=0, mode='nearest')
-        q, h, e = dense(q, 1.)
-        places.append(q), high.append(np.clip(np.minimum(e, e[-1] - e) / .3 + .15, 0, 1) * -.17)
-    relief(c, skin, places, high, [np.full(len(q), RUNG * .47) for q in places])
+    print('ladder', round(t[-1], 2), 'mm,', RUNGS, 'rungs,', round(t[-1] / RUNGS, 2), 'mm from one to the next')
+
+    def height(x, v):
+        a, b = (np.interp(v, *np.array(k, float).T[::-1]) for k in form.CORDS)
+        across = np.clip((x - a) / (b - a), 0, 1)
+        k = np.interp(v + 2.2 * np.sin(np.pi * across), y, t / t[-1] * RUNGS)       # rungs sag a little, as in the photo
+        k = np.clip(k + hand(k, 7, .09) + hand(k, 8, .05) * (across - .5) * 2, 0, RUNGS)
+        inside = np.clip((np.minimum(x - a, b - x) - 5.5) / 6, 0, 1)
+        inside = inside * inside * (3 - 2 * inside)
+        off = np.clip(np.abs(k - np.round(k)) / .34, 0, 1)
+        bar = (1 - off ** 2) ** 1.2                          # round bars on a flat ground
+        raised = .06 * np.clip(np.minimum(v - LADDER[0] + 6, LADDER[1] + 6 - v) / 6, 0, 1)
+        return inside * (raised * bar - SUNK * (1 - bar)) * (1 + hand(k, 9, .1))
+    painted(c, coarse, skin, (620, LADDER[0] - 8, 742, LADDER[1] + 8), height)
 
 
-# the band of hair at the cobra's foot, front photo: short upright strokes, side by side. Our foot ends .4 mm lower than the photo's: the band lies as much lower, under it
-BAND, STROKE = [(574, 552), (600, 556), (680, 560), (750, 560), (790, 556)], [12, 12, 12, 12, 12]
+# the band of hair under the cobra's foot, front photo: short upright strokes side by side from horn to horn, a thin line along their lower edge
+BAND, STROKE = [(522, 551), (560, 557), (600, 560), (680, 563), (750, 562), (800, 558), (842, 551)], .36
 
 
 def hair_band(c, coarse, skin):
@@ -196,14 +273,17 @@ def hair_band(c, coarse, skin):
     e = np.linspace(x[0], x[-1], 200)
     p = gaussian_filter1d(form.at(coarse, 'F', np.stack([e, np.interp(e, x, y)], 1))[0], 3, axis=0, mode='nearest')
     t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
-    many = int(t[-1] / .6)
-    places, high = [], []
-    for k in np.interp((np.arange(many) + .5) / many * t[-1], t, e):
-        q = form.at(coarse, 'F', np.stack([np.full(9, k), np.interp(k, x, y) + np.interp(k, x, STROKE) * np.linspace(1, -1, 9)], 1))[0]
-        q, h, far = dense(q, np.array([0, .35, .75, 1, 1, .9, .7, .4, 0]))
-        places.append(q), high.append(-.12 * h)
-    print('hair band', round(t[-1], 2), 'mm,', many, 'strokes, the last', round(far[-1], 2), 'mm long')
-    relief(c, skin, places, high, [np.full(len(q), .27) for q in places])
+    print('hair band', round(t[-1], 2), 'mm,', int(t[-1] / STROKE), 'strokes')
+
+    def height(u, v):
+        up = np.interp(u, x, y) - v                          # pixels above the line
+        k = np.interp(u + .12 * up, e, t) / STROKE
+        ends = np.clip(np.minimum(u - x[0], x[-1] - u) / 14, 0, 1)
+        k = k + hand(k, 11, .1)
+        tall = 12.5 + hand(k, 12, 1)
+        strokes = -.1 * (1 - wave(k)) * (1 + hand(k, 13, .15)) * np.clip((up - 1.5) / 2.5, 0, 1) * np.clip((tall - up) / 4, 0, 1)
+        return ends * (strokes + .08 * np.cos(np.clip(np.abs(up) / 3.4, 0, 1) * np.pi / 2) ** 2)
+    painted(c, coarse, skin, (514, 530, 850, 572), height, 4)
 
 
 LAYERS = [horn_ribs, ear_ribs, ladder, hair_band]

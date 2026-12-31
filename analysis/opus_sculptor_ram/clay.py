@@ -384,14 +384,16 @@ class Clay:
             raise ValueError(f'not on the skin: {at(s.f).round(2)}')
         return p, n
 
-    def hit(s, eye, rays):
-        """Where sight lines meet the clay, and the outward direction there."""
+    def hit(s, eye, rays, some=False):
+        """Where sight lines meet the clay, and the outward direction there. `some`: only those that do."""
         at = lambda p, f: map_coordinates(f, ((p - s.lo) / s.step).T, order=1, mode='nearest')
         t = np.full(len(rays), np.linalg.norm(eye - (s.lo + s.shape * s.step / 2)) - 32.)
         for i in range(220):
             t = t + np.clip(at(eye + rays * t[:, None], s.f), -.3, BAND) * (.8 if i < 160 else .2)         # small steps at the end: a weld leaves the field steep
         p = eye + rays * t[:, None]
-        if np.abs(at(p, s.f)).max() > .1:
+        if some:
+            p = p[np.abs(at(p, s.f)) < .05]
+        elif np.abs(at(p, s.f)).max() > .1:
             raise ValueError(f'sight lines miss the clay: {np.abs(at(p, s.f)).round(1)}')
         f = gaussian_filter(s.f, .4 / s.step)
         e = np.eye(3) * .2

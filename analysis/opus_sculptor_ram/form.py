@@ -104,10 +104,13 @@ EYE = {'L': (1, [(503, 840), (630, 804)], 1.07, [(630, 795), (603, 778), (562, 7
        'R': (-1, [(832, 811), (712, 803)], .82, [(709, 800), (724, 784), (756, 777), (796, 778), (822, 788), (838, 804), (854, 815), (870, 830), (889, 851), (909, 876)], [(709, 797), (716, 823), (745, 837), (785, 843), (814, 835), (836, 812)])}
 
 
-BROW_DEEP = {-1: ([0, .25, .5, .42, .16, 0, 0], [.2, .25, .3, .5, 1.2, 1.6, 1.6], [2., 2., 2.2, 2.4, 2.4, 2.4, 2.4]),      # depth of the crease, width of the roll over it, of the flat under it: firm over the eye to its corner, then running out
+BROW_DEEP = {-1: ([0, .25, .44, .26, .06, 0, 0], [.2, .25, .3, .5, 1.2, 1.6, 1.6], [2., 2., 2.2, 2.4, 2.4, 2.4, 2.4]),      # depth of the crease, width of the roll over it, of the flat under it: firm over the eye to its corner, then running out
              1: ([.15, .3, .42, .32, .12, 0, 0], [.3, .3, .35, .6, 1.2, 1.6, 1.6], [2., 2., 2.2, 2.4, 2.4, 2.4, 2.4])}
-INNER = {1: [.1, .2, .24, .26, .32, .4, .36, .25, .15, .06], -1: [.1, .2, .24, .26, .34, .48, .52, .42, .24, .08]}           # half width of the cut: before the front corner it opens to a dark almond, the one the front photo shows beside the bridge
+INNER = {1: [.1, .2, .24, .26, .32, .4, .36, .25, .15, .06], -1: [.1, .2, .24, .26, .32, .38, .36, .28, .16, .06]}           # half width of the cut: before the front corner it opens to a dark almond, the one the front photo shows beside the bridge
 BEAD = {1: .13, -1: .15}                                                 # mm the ball's middle lies under the old skin
+
+LID = {'L': [(634, 796), (616, 780), (592, 771), (562, 770), (532, 780), (510, 797)], 'R': [(706, 797), (722, 782), (748, 773), (778, 770), (806, 775), (828, 789)]}
+PUPIL = {'L': (562, 811), 'R': (776, 801)}
 
 
 def face(c):
@@ -132,6 +135,10 @@ def face(c):
         long = q[0] - q[1] - out[0] * .5                     # the ball looks a little forward
         c.cut(c.egg(middle[0] + out[0] * .4, np.array([np.linalg.norm(long) / 2, tall, .85]), long, out[0]), .12)       # the ball's bed: no old skin stands through it
         c.add(c.egg(middle[0] - out[0] * BEAD[k], np.array([np.linalg.norm(long) / 2, tall, .62]), long, out[0]), .1)
+        p, m, t = run(*at(c, v, LID[v]), 60, 4)              # the upper lid lies over the ball's top edge
+        c.add(c.strip((p + m * .02)[::4], m[::4], np.interp(t[::4], [0, .25, .75, 1], [.08, .24, .24, .08]), np.interp(t[::4], [0, .25, .75, 1], [.02, .17, .17, .02])), .12)
+        q, m = at(c, v, [PUPIL[v]])                          # the shallow long hollow in the ball, under the upper lid
+        c.cut(c.egg(q[0] + m[0] * .16, (.85, .42, .3), long, m[0]), .14)
 
 
 # from each nostril a channel runs down and in to a V: the pad between them stands proud, its flanks fall into the channels. Front photo, outer top to
@@ -171,7 +178,7 @@ def muzzle(c):
         c.crease(p, out, deep, np.interp(t, [0, 1], [1., .8]), np.interp(t, [0, 1], [2.6, 1.6]) * (1 if k > 0 else .7))
         a, b = at(c, 'F', px[1:]), at(c, PIT[k][0], [PIT[k][1]])          # one comma: a round head, a narrow tail with round walls
         p, n, t = run(np.vstack([b[0], a[0]]), np.vstack([b[1], a[1]]), 60, 3)
-        c.cut(c.strip(p[::4], n[::4], np.interp(t[::4], [0, .1, .32, .7, 1], [.4, .52, .24, .18, .04]), np.interp(t[::4], [0, .1, .32, .7, 1], [.65, .85, .45, .32, .04])), .14)
+        c.cut(c.strip(p[::4], n[::4], np.interp(t[::4], [0, .1, .32, .7, 1], [.4, .52, .23, .13, .03]), np.interp(t[::4], [0, .1, .32, .7, 1], [.65, .85, .45, .26, .03])), .14)
     p, n, t = run(*map(np.vstack, zip(*(at(c, v, px) for v, px in MOUTH))), 90, 7)
     place_, d = c.strip(p[::5], n[::5], np.interp(t[::5], [0, .08, .25, .75, .92, 1], [.09, .17, .17, .17, .18, .08]), np.interp(t[::5], [0, .08, .25, .75, .92, 1], [.08, .17, .12, .1, .22, .07]))
     c.cut((place_, gaussian_filter(d, .09 / c.step)), .1)
@@ -212,6 +219,14 @@ def solder(c):
     """Where the goldsmith's solder shows full: between hood and left horn."""
     c.add(c.strip([(-2.0, 5.5, -2.0), (-3.4, 5.5, -2.9), (-4.9, 4.9, -3.9)], (0, 1, 0), .8, .8), .5)
     c.weld(at(c, 'F', [(608, 518)])[0][0] + (0, 0, .3), (1.4, 1.5, 1.5), .9, .6)          # and no pocket between it and the foot
+
+
+def calm(c):
+    """The thread the left horn's solder leaves on the forehead, evened away along its whole length."""
+    for q in at(c, 'F', [(444, 623), (450, 611), (460, 599), (471, 588), (484, 579), (498, 571), (511, 563), (523, 553), (533, 545)])[0]:
+        c.iron(q, 1.1, .28)
+    c.weld(at(c, 'F', [(1105, 697)])[0][0], (3., 1.1, 1.6), 1.3, .7)           # the lumps in the gap over the right ear: filled between, not worn down, the web is thin
+
 
 
 def ears(c):
@@ -275,7 +290,7 @@ def ears(c):
         p, n, t = roll
         c.add(c.strip((p + np.stack([t * 0, np.interp(t, [0, .5, 1], [.15, .32, .25]), np.interp(t, [0, .25, .5, 1], [-1.4, -.75, -.3, -.14])], 1))[::3], (0, 0, 1), np.interp(t[::3], [0, .5, 1], [.4, .6, .45]), np.interp(t[::3], [0, .3, .5, .85, 1], [.3, .45, .58, .55, .4])), .35)          # ... and the roll comes forward over the mouth
         for px, z, n in FACETS[k]:
-            c.facet(place.on('F', [px], 2, line[-1][2] + z)[0], n, 0)
+            c.facet(place.on('F', [px], 2, line[-1][2] + z)[0], n, -.05, soft=.18)
 
 
 # where each horn starts: its border on the skull, read in the front photo and in its profile (they agree within .24 mm)
@@ -423,14 +438,14 @@ def hole(c):
 # the disc: an egg whose outline touches the sight lines of all four photos (checks/kit/egg_fit.py: miss .04 to .07 mm)
 DISC = (-.79, 17.11, -10.42), (1.86, 1.98, 2.54), (0, -.52, .85)
 # two raised cords down the hood, the ladder of rungs between them comes with the detail
-CORDS = [[(630, 296), (637, 340), (646, 390), (655, 440), (659, 468), (661, 486), (663, 503)], [(712, 296), (717, 340), (723, 390), (728, 440), (730, 466), (731, 484), (732, 502)]]
+CORDS = [[(630, 296), (637, 340), (646, 390), (655, 440), (659, 468), (661, 486), (663, 503), (665, 517)], [(712, 296), (717, 340), (723, 390), (728, 440), (730, 466), (731, 484), (732, 502), (733, 517)]]
 
 
 def cobra(c):
     for px in CORDS:
         p, n, _ = run(*at(c, 'F', px), 40, 2)
         k = np.r_[0:37:4, 39]
-        c.add(c.strip((p + n * .02)[k], n[k], .2, [.02, .12, .2] + [.24] * 7 + [.12]), .12)
+        c.add(c.strip((p + n * .02)[k], n[k], .2, [.02, .12, .2] + [.24] * 6 + [.18, .03]), .12)
     # head: a blunt block over the throat, its flat underside running down into the hood
     c.add(c.strip([(-.74, 16.02, -6.6), (-.74, 16.05, -7.8), (-.76, 15.75, -9.0), (-.78, 15.5, -9.8)], (0, 1, .1), [1.22, 1.6, 1.72, 1.5], [.72, .9, 1.1, 1.15], 2.6), .3)
     c.add(c.egg((-.7, 16.18, -6.68), (1.32, .86, .9), (1, 0, 0), (0, 1, 0)), .9)                    # snout
@@ -445,9 +460,9 @@ def cobra(c):
     # eyes: a flat almond set into the side of the head, a ring cut in it, a bead in the ring
     for k, eye in ((1, (.88, 15.93, -8.36)), (-1, (-2.36, 15.89, -8.12))):
         eye, side = np.array(eye), np.array([k, 0, 0.])
-        c.add(c.egg(eye, (1.05, .9, .5), (0, .12, 1), side), .06)
-        c.cut(c.egg(eye + side * .52, (.78, .64, .3), (0, .12, 1), side), .05)
-        c.add(c.egg(eye + side * .2, (.52, .45, .36), (0, .12, 1), side), .04)
+        c.add(c.egg(eye, (1.05, .88, .5), (0, .3, 1), side), .2)
+        c.cut(c.egg(eye + side * .52, (.84, .6, .3), (0, .3, 1), side), .1)
+        c.add(c.egg(eye + side * .2, (.62, .43, .36), (0, .42, 1), side), .06)
 
 
 def edges(c):
@@ -476,7 +491,7 @@ def block(step=.1):
 
 
 STAGES = [('skull', skull), ('face', face), ('muzzle', muzzle), ('ring', ring), ('cobra', cobra), ('edges', edges), ('horn+', partial(horn, sign='+')), ('horn-', partial(horn, sign='-')),
-          ('ears', ears), ('solder', solder), ('openings', openings), ('hole', hole)]
+          ('ears', ears), ('solder', solder), ('openings', openings), ('calm', calm), ('hole', hole)]
 
 
 def build(step=.1):
