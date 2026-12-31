@@ -10,6 +10,7 @@ import numpy as np
 import trimesh
 
 import render as R
+import render_judge as RJ
 import seat_stones as SS
 import seats as S
 import shank
@@ -54,6 +55,37 @@ stones, rep = SS.fill(ring, [], seats=found)  # a designer STL: one stone per se
 assert rep["source"] == "detected" and len(stones) == len(found) and rep["empty_seats"] == 0
 stones, rep = SS.fill(ring, [], seats=found, invent=False)  # a job's own render never invents stones (#285)
 assert not stones and rep["empty_seats"] == len(found) and rep["source"] == "none", rep
+
+# --- a piece's own seat record is asked beside the search by shape, never instead of it ------------------------
+field = S.pave_field(S.SurfacePatch("cylinder", fr, size_u=6, size_v=2.0, radius=R0), 1.0)
+own = S.apply_settings(band, [field])
+set_in = [R.stone_from_solid(g) for g in S.stone_solids([field])]
+stones, rep = SS.fill(own, set_in)
+assert rep["empty_seats"] == 0 and not rep["faults"], rep
+stones, rep = SS.fill(own, set_in[1:])                                         # a recorded seat left empty: refused
+assert rep["empty_seats"] == 1 and not RJ.seat_check(rep["seats_found"], rep["stones_placed"], rep["empty_seats"]).passed, rep
+pit = S.cq_to_manifold(S.round_seat_cutter(1.5, 3.0, hole_ratio=None)).transform(
+    S.frame_at([0, 0, -R0 + 0.1], [0, 0, -1], [1, 0, 0])[:3])                  # cut by hand: in no record
+own_pit = S.manifold_to_trimesh(S.trimesh_to_manifold(own) - pit)
+own_pit.metadata["seats"] = own.metadata["seats"]
+stones, rep = SS.fill(own_pit, set_in)
+assert rep["empty_seats"] >= 1, rep
+own.metadata["seats"] = own.metadata["seats"] * 2                              # a seat cut twice is one seat
+stones, rep = SS.fill(own, set_in[1:])
+assert rep["empty_seats"] == 1, rep
+# a big recorded seat among small stones is no "opening of the design", and a big stone beside an empty one covers nothing
+big = S.prong_head(2.0, S.frame_at([0, 0, -R0 + 0.3], [0, 0, -1], [1, 0, 0]), n_prongs=3)
+two = S.apply_settings(band, [field, big])
+all_in = [R.stone_from_solid(g) for g in S.stone_solids([field, big])]
+stones, rep = SS.fill(two, all_in)
+assert rep["seats_found"] == len(all_in) and rep["empty_seats"] == 0, rep
+stones, rep = SS.fill(two, [t for t in all_in if t.dims[0] < 1.5])
+assert rep["empty_seats"] == 1 and rep["openings"] == 0, rep
+for k in range(len(all_in)):                                                  # whichever one stone is left out
+    stones, rep = SS.fill(two, all_in[:k] + all_in[k + 1:])
+    assert rep["empty_seats"] == 1, (k, all_in[k].dims, rep)
+
+print(f"record: {len(set_in)} recorded seats; one left empty refuses, and so does a pit no record names")
 
 # --- claw heads: a 6-prong 3.0 on the shoulder, a 4-prong 6.5 on a halo ---------------------------------------
 band = shank.make_shank(17.3, "classic", width_bottom=2.6, thickness_bottom=1.8, width_top=4, thickness_top=2.0)

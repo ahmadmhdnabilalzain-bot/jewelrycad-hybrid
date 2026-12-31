@@ -351,8 +351,10 @@ def check(metal, stones, as_set=None) -> tuple[list[str], list[str]]:
     still_open = []
     for (name, missing), who in unread.items():
         what = ' and '.join(filter(None, (', '.join(missing[:-1]), missing[-1])))
+        lost = '' if cuts else ("; the mesh carries no seat record (a mesh made anew loses it: trimesh keeps it only in "
+                                "metadata['seats'], so carry that over)")
         still_open.append(f'open: stone{"s" if len(who) > 1 else ""} {", ".join(map(str, who))} ({name}): {what} not read '
-                          'off the seat; a judge settles it from a section picture of 1000 px or more')
+                          f'off the seat; a judge settles it from a section picture of 1000 px or more{lost}')
     return faults, still_open
 
 
