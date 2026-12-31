@@ -1,5 +1,10 @@
 # Re-test of the "fixed" rows: the old fault provoked again, not only the named test
 
+## Total
+
+143 rows were "fixed". Held: 129. Broke: 11 (10 mended, 1 open: CS-07). Partly: 3 (RJ-03, AG-01, JB-03).
+Of the 113 held outside the sample: 52 by a new probe, 52 only by their own test run again, 9 by reading the code.
+
 ## Sample (seed 20261230), 20 rows
 held: FF-01 JB-09 CS-09 TD-10 WN-08 CC-05 JB-01 RJ-05 RJ-10 PC-03 TD-02 TD-12 TD-01 RJ-08 RJ-11 AG-10
 broke, mended: PC-12 FF-10 AG-07
@@ -54,12 +59,12 @@ partly: RJ-03
 | TD-04 | held (by code read) | every piece folder is listed; no build.py is said in the total |
 | TD-06 | held (by code read) | the docstring says it scores the old pipeline |
 | AG-05 | held (by code read) | the ring of the finding is in the suites above; no new door found |
-| AG-06 | held | a tool that raises is told and logged, result.json written (its test raises inside hand_over) |
+| AG-06 | held (its test only) | a tool that raises is told and logged, result.json written (its test raises inside hand_over) |
 | AG-08 | held (by code read) | the lighter rebuild runs beside the matt pictures; stage times are printed |
 | AG-09 | held | hand-over with 0 and 3 s left says the time ran out and the script is not at fault |
-| AG-12 | held | bench/test_looks.py passes |
-| AG-13 | held | fallback model recorded (its test hands the fallback to the server stub) |
-| AG-14 | held | each unusable stop reason, both readers: asked again, job goes on (its test provokes each) |
+| AG-12 | held (its test only) | bench/test_looks.py passes |
+| AG-13 | held (its test only) | fallback model recorded (its test hands the fallback to the server stub) |
+| AG-14 | held (its test only) | each unusable stop reason, both readers: asked again, job goes on (its test provokes each) |
 | BF-02 | held | unknown line names refused by all five species |
 | BF-05 | held | three clouds a Form cannot follow are refused in mm |
 | BF-06 | held | the same picture at twice the size gives the same relief (mean difference 0.015 of 0.34) |
@@ -69,14 +74,65 @@ partly: RJ-03
 | CC-09 | BROKE, mended | halo of -5 mm, bezel for 0.1 mm, 0 mm stones, two-turn band, stacked or no cluster stones: all built or crashed |
 | CS-10 | held | every karat and colour: signs off or is refused when the order is taken |
 | CS-11 | held | 21k and 22k thin bands carry the soft-gold note |
-| CS-12 | held | its test alters the export and the written file is judged |
+| CS-12 | held (its test only) | its test alters the export and the written file is judged |
 | CS-13 | held | flat plates of 0.12 to 0.45 mm are not called lumpy |
-| WB-01 | held | the engine web specs pass (102 of 102) |
-| WB-02 | held | the engine web specs pass (102 of 102) |
-| WB-03 | held | the engine web specs pass (102 of 102) |
+| WB-01 | held (its test only) | the engine web specs pass (102 of 102) |
+| WB-02 | held (its test only) | the engine web specs pass (102 of 102) |
+| WB-03 | held (its test only) | the engine web specs pass (102 of 102) |
 | WN-04 | held | the brooch gate refused the planted pin faults (same probe as AG-04) |
-| JB-02 | held | a handed-over folder is read by the contract and sold (test_handed_over, real pieces, 5 of 5 earlier this session) |
+| JB-02 | held (its test only) | a handed-over folder is read by the contract and sold (test_handed_over, real pieces, 5 of 5 earlier this session) |
 | PC-01 | held | walls=, *a, **k, light=True default and a third argument are all refused |
 | PC-02 | held, with a limit | verdict follows the shape, not the files; a hole moved across a disc keeps volume, area, box and so the digest |
-| RJ-02 | held | engine/test_render_inlays.py passes: the inlay colour is in the pictures |
+| RJ-02 | held (its test only) | engine/test_render_inlays.py passes: the inlay colour is in the pictures |
 | RJ-06 | held | six callers of one ask helper: cut off, thinking only, broken JSON, refusal |
+| CC-08 | held | 30 mm square of 1.0 stones: 848 stones, 15 s, 2.6 GB, 2.07M of 3M faces |
+| CC-10 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| CC-11 | held (by code read) | the method page names the old-path modules and test_reading_heads passes; heads fitted to one piece stay |
+| CS-14 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| FF-08 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| JB-08 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| JB-10 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| PC-06 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| PC-07 | held | a loose ball of 0.99 and 0.11 mm3 is refused, not thrown away |
+| PC-08 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| PC-09 | held, with a limit | its test passes; a new reading taken on pictures() cannot be detected (said when fixed) |
+| PC-10 | held, with a limit | its test passes; a large smooth area can still hide a small faceted patch (said when fixed) |
+| PC-11 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| PS-04 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| PS-05 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| PS-06 | held | seen sizes 0.3 and 3.5 mm in a 1.2 to 1.8 field are refused |
+| PS-07 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| PS-08 | held | marquise stones end to end at 0.02 and 0.06 mm are reported, 0.2 passes |
+| PS-09 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| PS-10 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| RJ-07 | held, with a limit | a yes is still possible with every minor element unseen; the three faults of the finding are refused |
+| RJ-09 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| SF-04 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| SF-05 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| SF-06 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| SF-07 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| SF-08 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| SF-09 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| SP-06 | held | three unknown inlay materials are refused by name; its test covers the unknown cut |
+| SP-07 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| SP-08 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| SP-11 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| TD-05 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| TD-07 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| TD-09 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| TD-14 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| WB-05 | held (its test only) | the whole web suite passes (118 of 118), its own case included |
+| WB-06 | held (its test only) | the whole web suite passes (118 of 118), its own case included |
+| WB-07 | held (its test only) | the whole web suite passes (118 of 118), its own case included |
+| WB-08 | held (its test only) | the whole web suite passes (118 of 118), its own case included |
+| WN-07 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| AG-11 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| AG-15 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| CS-15 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| FF-11 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| FF-12 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| TD-11 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| TD-13 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| TD-15 | held (its test only) | the named suite, which builds the faulty input, was run again and passes |
+| WB-10 | held (its test only) | the whole web suite passes (118 of 118), its own case included |
+| WB-11 | held (its test only) | the whole web suite passes (118 of 118), its own case included |
