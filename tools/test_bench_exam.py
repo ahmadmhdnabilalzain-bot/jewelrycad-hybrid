@@ -172,6 +172,21 @@ def test_a_data_change_takes_the_verdict_away(tmp):
     assert res['same'] == 'judged an older build' and has(res, 'sign_off.json: shape'), res
 
 
+def test_a_photo_row_with_an_outline_gives_the_cut_out(tmp):
+    """A build that needs the cut-out, where only the museum's whole picture is public: met447021 could not be built from a
+    fresh checkout."""
+    from PIL import Image
+    Image.new('RGB', (60, 40), (200, 160, 120)).save(tmp / 'whole.png')
+    sha = B.P.GR.file_sha256(tmp / 'whole.png')
+    folder = make(tmp)
+    (folder / 'photo.yaml').write_text(f'kind: ring\nphoto:\n  url: "{(tmp / "whole.png").as_uri()}"\n  sha256: "{sha}"\n'
+                                       '  outline_px:\n    - [[10, 5], [50, 5], [50, 35], [10, 35]]\n'
+                                       '    - [[20, 15], [30, 15], [30, 25], [20, 25]]\n')
+    im = Image.open(B.P.fetch_file(B.photo_row(folder, {})['photo'], tmp / 'in'))
+    assert im.size == (60, 40) and im.getpixel((40, 20)) == (200, 160, 120, 255)
+    assert [im.getpixel(p)[3] for p in ((5, 20), (25, 20), (12, 8))] == [0, 0, 255]       # ground, opening, piece
+
+
 def test_a_piece_names_its_own_photo_row(tmp):
     """TD-04: a piece outside the known set is examined from the photo row in its own folder."""
     (tmp / 'ring.png').write_bytes(b'photo bytes')

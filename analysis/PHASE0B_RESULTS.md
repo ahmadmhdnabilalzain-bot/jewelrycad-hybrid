@@ -111,6 +111,14 @@ What the comparison shows:
 **Known limit.** H1's photo has dashed lines from the background printed across the metal. Masking cannot remove
 them, and Tripo turned them into extra beading on the shank (§3, H1).
 
+### A clear stone is no opening (`fill_stones`, 31 Dec 2026)
+
+BiRefNet left a hole of 4,363 px where Met 447021 has a clear stone at the lower right. 70 public domain photos of the Met's
+jewellery were cut out with it: 152 enclosed holes. The distance between a hole's colour balance and the backdrop's is 0.082 at
+most for 150 of them, openings in deep shadow included; 0.234 for one between the jewels of 39456, which shows no backdrop; 0.341
+for the stone. Over 0.2 a hole is filled: those two, no other. The 114 largest holes were looked at one by one, the other 38 only measured.
+Not solved: a grey stone on a grey backdrop, and the opposite fault (the model closes two dark openings beside 447021's stem).
+
 ## 2. Geometry scores (`tools/score_phase0.py`, unchanged scorer)
 
 The scorer is unchanged: scale by RMS radius, then PCA plus 24 flips plus ICP; chamfer and F-score in mm on the

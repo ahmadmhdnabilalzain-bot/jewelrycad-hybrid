@@ -2,7 +2,7 @@
 
 - Photo: The Metropolitan Museum of Art, 17.191.31, "Gift of J. Pierpont Morgan, 1917". Public domain (open access, isPublicDomain true): https://www.metmuseum.org/art/collection/search/447021
 - Museum's size: 38 x 20 x 3 mm. Scale from the 20 mm across the flower: 39.5 px a mm on the front view.
-- The outline is checked against the photo's own cut-out (gold against ground by colour), not against the tracing it was built from.
+- `photo.yaml` fetches the front view and cuts it out by its outline, so a fresh checkout signs the piece without a picture in git. The outline (gold against ground, by colour) is not the tracing the piece was built from; overlap 0.97.
 - The back view gave the closed domed back, the leaves' backs and the bead's sides. No side view: heights are ours, held by the museum's 3 mm.
 - The metal alone is a little deeper than 3 mm and the large stone stands above it: the old stones and gold are worn.
 - Collar: a shallow funnel, crest 0.92 mm outside the stone, hammer marks on its inner face. A first build with a flat lip fluted outside was wrong.
