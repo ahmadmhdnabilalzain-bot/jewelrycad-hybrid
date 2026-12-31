@@ -3650,3 +3650,31 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: resize_pattern_all_round
+  matters: looks
+  kind: ring
+  to_close: a repair workshop's word on patterned shanks
+  times: 0
+  improvised: ''
+  status: open
+- row: resize_stones_all_round
+  matters: stone lost
+  kind: ring
+  to_close: a setter's page opened
+  times: 0
+  improvised: ''
+  status: open
+- row: resize_plain_stretch_in_a_new_design
+  matters: does not fit
+  kind: ring
+  to_close: a repair workshop's minimum plain arc
+  times: 0
+  improvised: ''
+  status: open
+- row: knife_edge_how_sharp
+  matters: looks
+  kind: ring
+  to_close: a maker's page on knife edge radius
+  times: 0
+  improvised: ''
+  status: open

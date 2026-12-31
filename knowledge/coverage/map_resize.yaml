@@ -1,0 +1,21 @@
+# Changing a ring's size later, by what crosses the cut; rows are in knowledge/decisions/.
+kind: resize
+for: [resize]
+asked: 'resiz\w*|re-siz\w*|siz(?:e|ed|ing) (?:it )?(?:up|down|later)|stretch\w*|hallmark|karat stamp|knife.?edge'
+places:
+- decision: stamp out of the way of the cut
+  axes: [position]
+  rows: [hallmark_place_and_resizing, hallmark_order]
+  state: weak
+- decision: plain band
+  axes: [size step]
+  rows: [resize_plain_band_stretch_or_cut]
+  state: closed
+- decision: pattern, enamel, stones or a signet across the cut
+  axes: [what crosses the cut]
+  rows: [resize_pattern_all_round, resize_stones_all_round, eternity_resize_coverage, signet_resizing, openwork_sizing_segment, enamel_and_later_repair, bezel_ring_resize, solitaire_resize]
+  state: weak
+- decision: designing for a later resize
+  axes: [plain arc]
+  rows: [resize_plain_stretch_in_a_new_design, knife_edge_how_sharp]
+  state: weak

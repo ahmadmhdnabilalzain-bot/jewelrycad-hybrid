@@ -1,0 +1,68 @@
+# Resizing and repair of a finished ring, by what crosses the cut. The row's format is in settings.yaml.
+decisions:
+
+  hallmark_place_and_resizing:
+    question: Where on a ring does the karat stamp or hallmark go so that resizing later does not destroy it?
+    when: placing the stamp patch in the model, where does the hallmark go
+    for: [ring]
+    page: 'agent/skills/wear_repair.md#Resizing and future repair'
+    answer: "Not at the bottom of the shank, where rings are cut: put it inside, about a quarter turn (90 degrees) from the cut, on a flat patch with metal behind it. A bench sizing a ring cuts the bottom centre and keeps its cut about 90 degrees from the stamp"
+    grade: B
+    basis: "https://www.ganoksin.com/article/ring-sizing-tips-tricks/ opened (cut at the bottom centre; keep the cut 90 degrees from the stamp); patch size from engine_defaults.yaml mark_area; no code holds it"
+    agrees: []
+    supersedes: []
+
+  resize_plain_band_stretch_or_cut:
+    question: Is a plain ring stretched or cut and soldered to change its size?
+    when: making a plain or comfort band larger or smaller by a small or large step
+    for: [ring]
+    page: 'agent/skills/wear_repair.md#Resizing and future repair'
+    answer: "A small step on a plain band with no stone and no old solder joint can be stretched or compressed, about a half size at most if the metal allows; a ring with stones is never stretched on a mandrel. A larger step is cut at the bottom centre, with stock let in or taken out, soldered and rounded"
+    grade: B
+    basis: "https://www.ganoksin.com/article/different-methods-how-to-resize-rings/ opened (textbook excerpt, E. Brepohl: stretching; no stretching with stones); https://www.ganoksin.com/article/ring-sizing-tips-tricks/ opened (butt or V joint); the half size is https://orchid.ganoksin.com/t/resizing-a-ring-with-design-work-around-it/27147 opened; no code holds it"
+    agrees: []
+    supersedes: []
+
+  resize_pattern_all_round:
+    question: Can a ring with an engraved, woven, twisted or carved pattern all the way round be resized?
+    when: celtic knot, rope, floral, milgrain or carved shank with no plain stretch and a customer may need another size
+    for: [ring]
+    page: 'agent/skills/wear_repair.md#Resizing and future repair'
+    answer: "Not without showing, beyond a quarter to half size: plain borders let it be compressed or stretched about that much; a thick one may be ground inside for an eighth; a sleeve inside takes it down. A cut needs a whole repeat added or removed and the pattern recut by hand. Say so before the order; ask the bench"
+    grade: C
+    basis: "https://orchid.ganoksin.com/t/resizing-a-ring-with-design-work-around-it/27147 opened (jewellers' replies); the whole repeat is our judgement"
+    agrees: []
+    supersedes: []
+
+  resize_stones_all_round:
+    question: How is a ring with stones set all round, pave or channel, made larger or smaller?
+    when: an eternity band or a fully set shank needs another size
+    for: [ring]
+    page: 'agent/skills/wear_repair.md#Resizing and future repair'
+    answer: "Only in whole stones: cut between two stones, add metal and set 1 or 2 more, or take stones out to go smaller; this needs stones that stand the torch, else they come out or the piece is laser welded. It is never stretched. Tell the customer a half eternity can be sized and a full one hardly"
+    grade: C
+    basis: "https://orchid.ganoksin.com/t/resizing-a-ring-with-design-work-around-it/27147 opened (cut between stones, laser for stones that take no heat); sizing figures in eternity_resize_coverage; ask the setter"
+    agrees: []
+    supersedes: []
+
+  resize_plain_stretch_in_a_new_design:
+    question: How much plain shank is left in a new design so that it can be resized?
+    when: designing ornament or stones on a ring the customer may want resized later
+    for: [ring]
+    page: 'agent/skills/wear_repair.md#Resizing and future repair'
+    answer: "Leave a plain arc at the bottom, with no stone, pattern or enamel, of 90 degrees or more; under 60, say on the order sheet that it cannot be resized without cutting the ornament. Designers' files often leave less (median about 110), so do not promise resizing by default"
+    grade: C
+    basis: "wear_repair.md (20 practice files measured for the median; the 90 and 60 are our judgement); measure on the model"
+    agrees: []
+    supersedes: []
+
+  knife_edge_how_sharp:
+    question: How sharp may a knife edge shank be before it cuts the finger or wears flat?
+    when: a knife edge or peaked profile is seen in the photo
+    for: [shank.knife_edge, profile.knife_edge]
+    page: 'agent/skills/wear_repair.md#The shank at the palm side'
+    answer: "Never a true point: round the ridge to a radius of 0.2 to 0.3 and keep the two side edges at the finger rounded too; on the palm side flatten the ridge or let it fade into a rounded profile, where wear is fastest (our judgement); measure the section under the ridge against the karat floor"
+    grade: C
+    basis: "our judgement; no page read gives a radius; wear at the palm is from wear_repair.md"
+    agrees: []
+    supersedes: []
