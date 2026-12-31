@@ -956,14 +956,14 @@ def check(metal, order, assembly=None, findings=(), castings=()) -> tuple[list[s
     return failing, notes
 
 
-def _linked(a: m3d.Manifold, b: m3d.Manifold) -> bool:
+def _linked(a: m3d.Manifold, b: m3d.Manifold, step: float = 0.3) -> bool:
     """Neither gets away from the other: with _threaded (a loop through an opening), two loops. Not split.threaded: its reach is one ring's width, and two linked rings can
     move further than that against each other."""
     x, y = (np.reshape(s.bounding_box(), (2, 3)) for s in (a, b))
     if not ((x[0] < y[1]).all() and (y[0] < x[1]).all()):
         return False
     reach = float(np.ptp(x, 0).max() + np.ptp(y, 0).max())
-    return escape_offset(a, b, reach=reach, step=0.3, tilts=False) is None
+    return escape_offset(a, b, reach=reach, step=step, tilts=False) is None
 
 
 def _loop_failures(assembly, castings) -> tuple[list[str], list[str]]:
@@ -981,9 +981,13 @@ def _loop_failures(assembly, castings) -> tuple[list[str], list[str]]:
         if not (a in solids and b in solids and home[a] and home[b] and not set(home[a]) & set(home[b])
                 and _linked(released[a], released[b])):                     # no way out, the catch pressed
             continue
+        opened = (_opened(c, released) for c in getattr(assembly, 'closures', ())
+                  if c.path and {a, b} & set(c.moves) and set(c.moves) <= set(released))
+        if any(not _linked(o[a], o[b], step=0.1) for o in opened):          # nor with a declared latch turned open
+            continue
         if _threaded(solids[a], solids[b]) or _threaded(solids[b], solids[a]):
             out.append(f'{a} and {b}: they cannot be put together: two closed loops threaded through each other, cast in '
-                       'two files, neither with a gap or a cut')
+                       'two files, neither with a gap or a cut. If a catch gives between them, declare it pressed (Closure.pressed)')
         else:
             asked.append(f'{a} and {b}: no answer to how they go together: cast apart, and neither comes away from the other. '
                          'If a catch gives, declare it pressed (Closure.pressed)')

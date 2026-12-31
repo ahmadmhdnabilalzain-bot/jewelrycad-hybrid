@@ -489,6 +489,33 @@ def test_a_ring_really_threaded_on_the_same_bangle_cannot_be_put_together():
     assert len(said) == 1, said
 
 
+def hooked(opens: bool):
+    """A hook round one bar of a narrow frame, its throat turned outwards-in while shut: held. Turned a quarter on the bar
+    (its declared path) it lifts off, past a lip it must first step 0.1 aside for (glbr0031's safety strap on its box)."""
+    frame = box((-1, 4), (-4, 4), (-.5, .5)) - box((0, 3), (-3, 3), (-1, 1))        # bars: x -1..0 and x 3..4
+    bar = box((-1, 0), (-3, 3), (-.5, .5))
+    throat = box((-1.02, .2), (-9, 9), (-.52, 9))                                  # open along +Z once turned
+    lip = box((-1.02, -.95), (-9, 9), (1.0, 1.2))
+    turned = box((-1.6, .8), (-2, 2), (-1.1, 1.2)) - throat + lip
+    shut = turned.translate([.5, 0, 0]).rotate([0, -90, 0]).translate([-.5, 0, 0])      # about the bar's axis, along Y
+    assert C._meet(frame, shut) < C.TOUCH_MM3, C._meet(frame, shut)
+    latch = C.Closure('safety', ('hook',), path=(Motion('rotate', (0, 1, 0), 0, 90.0, (-.5, 0, 0)),), holds='friction')
+    parts = [('frame', frame), ('hook', shut)]
+    asm = model.Piece('tennis', parts, 60.0, 60.0, links=[('frame', 'hook')], closures=[latch] if opens else [])
+    mesh = seats.manifold_to_trimesh
+    return C._loop_failures(asm, tuple((n, mesh(m)) for n, m in parts))
+
+
+def test_a_hook_that_lifts_off_once_turned_open_is_not_threaded():
+    assert hooked(True) == ([], []), hooked(True)
+
+
+def test_the_same_hook_with_no_way_to_turn_it_cannot_be_put_together():
+    said = hooked(False)[0]
+    refused(said, 'frame and hook', 'put together')
+    refused(said, 'frame and hook', 'Closure.pressed')
+
+
 def test_threaded_loops_cast_together_pass():
     assert not loops(True), loops(True)
 
