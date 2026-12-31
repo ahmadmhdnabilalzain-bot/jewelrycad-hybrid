@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory() as tmp:
     im = Image.new('RGBA', size, (0, 0, 0, 0))
     ImageDraw.Draw(im).ellipse((300, 200, 900, 800), fill=(210, 170, 80, 255))
     im.save(folder / 'photo.png')
-    (folder / 'order.json').write_text(json.dumps({'kind': 'pendant'}))
+    (folder / 'order.json').write_text(json.dumps({'kind': 'pendant', 'karat': '18k'}))
     boss = [[600 + 80 * np.cos(a), 500 + 80 * np.sin(a)] for a in np.linspace(0, 2 * np.pi, 24)]
     spec = {'camera': MARKS, 'depth': depth | {'need_mm': 1.0},
             'elements': [{'name': 'boss', 'shape': 'dome', 'points': np.round(boss, 1).tolist(), 'top': 'tip'}]}
@@ -101,7 +101,7 @@ for bad, word in (({'mirror': True, 'places': twins()}, 'zero'), (depth | {'zero
 with tempfile.TemporaryDirectory() as tmp:
     folder = Path(tmp)
     im.save(folder / 'photo.png')
-    (folder / 'order.json').write_text(json.dumps({'kind': 'pendant'}))
+    (folder / 'order.json').write_text(json.dumps({'kind': 'pendant', 'karat': '18k'}))
     spec['camera'] = {k: v for k, v in MARKS.items() if k != 'focal_px'}
     (folder / 'elements.yaml').write_text(yaml.safe_dump(spec))
     try:
