@@ -66,6 +66,39 @@ def test_behind_a_sealed_cavity_the_voids_check_refuses():
     assert [r for r in F.check_bodies(metal, F.Expected('ring', 1, ID)) if r.name == 'voids'][0].status == F.FAIL
 
 
+def side_groove(over_finger, lip=.33, deep=1.5):
+    """A groove cut into one side face of a solid band, round the whole ring: a lip `lip` thick over it."""
+    cut = tube(ID / 2 + over_finger, ID / 2 + DEEP - lip, 2 * deep).translate((0, WIDTH / 2, 0))
+    return seats.manifold_to_trimesh(tube(ID / 2, ID / 2 + DEEP, WIDTH) - cut)
+
+
+def thin_outside(n=1, width=.6, high=.6):
+    """A cavity that leaves .38 outside (.8 over the finger), with n windows through one side face into it."""
+    m = tube(ID / 2, ID / 2 + DEEP, WIDTH) - tube(ID / 2 + .8, ID / 2 + DEEP - .38, WIDTH - 1.6)
+    for k in range(n):
+        cut = m3d.Manifold.cube([width, 2.0, high], True).translate((0, WIDTH / 2 - .2, ID / 2 + 1.46))
+        m -= cut.rotate((0, 360 * k / n, 0))
+    return seats.manifold_to_trimesh(m)
+
+
+def test_a_lip_over_a_groove_open_to_the_outside_is_no_hollow():
+    got = wall(side_groove(1.0))
+    assert got.status != F.FAIL, (got.status, got.reason)
+
+
+def test_the_wall_over_the_finger_under_a_groove_is_still_read():
+    got = wall(side_groove(.38, lip=.8))
+    assert got.status == F.FAIL and abs(got.value - .38) < .02, (got.status, got.reason)
+
+
+def test_a_drain_light_openings_and_a_gallery_leave_it_a_hollow():
+    """The thin skin is the outer one: the case the openness of the gap decides. A drain, windows in the side, and so
+    many wide ones that thin bars are left between them: from inside, nearly all round is still metal."""
+    for n, width, high in ((1, .6, .6), (4, 1.5, 1.0), (12, 3.0, 1.0)):
+        got = wall(thin_outside(n, width, high))
+        assert got.status == F.FAIL and abs(got.value - .38) < .02, (n, got.status, got.reason)
+
+
 def test_a_declared_wall_passes_and_is_said():
     for d in (.38, .6):
         got = wall(band(d), declared=d)

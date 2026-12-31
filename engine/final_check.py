@@ -597,6 +597,29 @@ def _across(skin: np.ndarray) -> np.ndarray:
     return median_filter(np.pad(skin, ((1, 1), (0, 0)), 'wrap'), 3, mode='nearest')[1:-1]
 
 
+# A gap between two runs of a ray is the inside of a hollow only where, seen from it, nearly everything round is metal.
+OPEN_SKY = 0.12             # our judgement from planted shapes and rg173, no source (the figures: _lips)
+GAP_REACH_MM = 12.0         # past this a way out of a gap counts as open; hits are looked for in half-millimetre steps
+
+
+def _lips(man, points: np.ndarray, cells: np.ndarray, shape: tuple) -> np.ndarray:
+    """The cells (flat indices; `points`, the middle of each one's gap) whose gap is open to the outside: judged by the
+    typical place of each connected gap, so a drain hole or a light opening does not open the cavity round it.
+    OPEN_SKY: of the sky, the typical place of a gap sees 0.00 in a shell with a drain, 0.00 to 0.03 beside windows in
+    its side, 0.07 between a gallery's thin bars, 0.16 to 0.31 in a groove 1.2 mm wide and 2 to 0.75 mm deep, and 0.41
+    under rg173's disc lip. A deeper or narrower groove than these still counts as a hollow: the safe side."""
+    flat = np.zeros(shape, bool)
+    flat.flat[cells] = True
+    patches = label(flat)[0].flat[cells]
+    open_ = np.zeros(len(cells), bool)
+    rng = np.random.default_rng(0)
+    for k in np.unique(patches):
+        of = patches == k
+        some = rng.permutation(np.flatnonzero(of))[:40]
+        open_[of] = np.median([_sky(man, points[i], 100, reach=GAP_REACH_MM) for i in some]) >= OPEN_SKY
+    return cells[open_]
+
+
 def check_wall(metal: trimesh.Trimesh, expected: Expected, stones: list | None = None) -> Result:
     """A ring's skin over the finger and outside, read by radial rays: thin only where the builder declares it, and then
     no thinner, at its thinnest and typically. Undeclared it is refused, but under a stone's seat only below the
@@ -622,6 +645,16 @@ def check_wall(metal: trimesh.Trimesh, expected: Expected, stones: list | None =
     hollow.flat[cell[last > at]] = True
     inside = binary_erosion(np.isfinite(skin), np.ones((1, 2 * round(WALL_EDGE_MM / RAY_STEP_MM) + 1), bool))
     floor = max(WORN_WALL_MM, want or 0.0) - WALL_TOL_MM
+    # Where the outer run is the thinner and its gap is open to the outside, that run is a lip over a groove, not the
+    # skin of a hollow. The run over the finger stays the worn wall whatever lies beyond it.
+    a, z = at[last > at], last[last > at]
+    outer = (end[z] - start[z]) < (end[a] - start[a])
+    a, z, cells = a[outer], z[outer], cell[last > at][outer]
+    if (skin.flat[cells] < floor).any():
+        mid = (end[z - 1] + start[z]) / 2
+        theta, y = grid.theta[cells // grid.shape[1]], grid.y[cells % grid.shape[1]]
+        points = np.column_stack([band.centre[0] + mid * np.cos(theta), y, band.centre[1] + mid * np.sin(theta)])
+        hollow.flat[_lips(E._manifold(metal), points, cells, grid.shape)] = False
     found, n = label(inside & (skin < floor))
     cell_mm2 = radius * math.radians(RAY_DEG) * RAY_STEP_MM
     areas = np.bincount(found.ravel(), cell_mm2.ravel())[1:]
@@ -1113,14 +1146,14 @@ def _hits(man, at, d, reach: float = 6) -> bool:
     return any(man.ray_cast(at + a * d, at + (a + 0.5) * d) for a in np.arange(0, reach, 0.5))
 
 
-def _sky(man, at, directions: int = 200, side=None) -> float:
+def _sky(man, at, directions: int = 200, side=None, reach: float = 6) -> float:
     """The share of directions (all round, or on `side` of a face) that leave `at` without meeting metal."""
     k = np.arange(directions) + 0.5
     z, w = 1 - 2 * k / directions, k * math.pi * (3 - 5 ** 0.5)
     ways = np.column_stack([np.sqrt(1 - z * z) * np.cos(w), np.sqrt(1 - z * z) * np.sin(w), z])
     if side is not None:
         ways = ways[ways @ side > 0]
-    return float(np.mean([not _hits(man, at, d) for d in ways]))
+    return float(np.mean([not _hits(man, at, d, reach) for d in ways]))
 
 
 def _closed_round(man, m, n, axis, reach: float = BORE_REACH_MM) -> list | None:
