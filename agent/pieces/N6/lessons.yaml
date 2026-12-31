@@ -1,0 +1,49 @@
+- what: the pair failed the print-detail turn bar after its claws were opened, though the drawn head passed
+  seen: turn 5.9 degrees against 5.0; the place the report named was not where the turns were
+  cause: claws.open_piece sets risers on the drawn claws; the joint at the stone's level and the riser ends are coarse
+  cure: the open claws are drawn in the head itself, the same bar carried straight up beside the stone's way in
+  proof: 985 of 991 coarse turns sat at the claws; 5.9 to 3.7 degrees
+  element: head.prong_4
+  piece: N6
+- what: flat-faced rails with a round corner gave coarse turns along the flat faces
+  seen: one bare head 6.8 degrees at a grid of 0.03 mm
+  cause: a plain arc starts with a jump in curvature, so the first facet beside a flat face turns by a whole step
+  cure: an eased corner (exponent 2.6 in place of a circle), reach 0.21 mm
+  proof: 6.8 to 2.1 degrees
+  element: gallery.rail
+  piece: N6
+- what: the earlier studs were laid under the photo with a lens without perspective
+  seen: posts narrow by 6 % towards their ends on the photo, ours did not
+  cause: camera.facing stands 2000 mm away unless told otherwise
+  cure: lens distance and both studs' poses fitted together from 60 readings
+  proof: 1.27 px mean miss, 0.03 mm
+  element: finding.screw_back
+  piece: N6
+- what: slits of daylight between the stone's edge and the upper rail
+  seen: two judges
+  cause: the rail's rounded inner corner ended short of the stone's pavilion
+  cure: a step on the rail that runs up under the girdle and is cut by the seat, so the stone rests on it all round
+  proof: no see-through pixel left inside the studs' outline; the stone is held in both weights
+  element: gallery.rail
+  piece: N6
+- what: the thread read as a weave, not as rings
+  seen: two judges, on the right post
+  cause: rods.threaded_post draws eight steps a turn, and the pitch was 0.19 against the photo's 0.206
+  cure: an own post with fourteen steps a turn and a rounded profile, its thread running in
+  proof: rings over the whole width of both posts in the close-up
+  element: finding.screw_back
+  piece: N6
+- what: the screw posts were drawn with a left-handed thread
+  seen: a judge
+  cause: the groove's turn kept its sign when the post pointed down
+  cure: the sign of the post's way goes into the turn; the order names post and screw back as one matching set
+  proof: the groove followed on the mesh, right-handed 0.93 against 0.02, before the other way round
+  element: finding.screw_back
+  piece: N6
+- what: fine teeth along every round in the polished picture, though the form was smooth
+  seen: three judges, at the light one's grooves
+  cause: the grid's triangles lean to and fro; a finer simplify or points set exactly on the form changed nothing
+  cure: facets.even slides the points along the form
+  proof: the same close-up before and after; sharp turns in the grooves 20.8 to 0.1 mm of edge, with a wider break and a narrower groove
+  element: head.prong_4
+  piece: N6
