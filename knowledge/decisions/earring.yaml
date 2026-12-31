@@ -1,0 +1,372 @@
+# Earrings: one answer per place of knowledge/coverage/map_earring.yaml that no other file answers.
+# Format and rules: knowledge/decisions/settings.yaml (top). Museum figures: api.vam.ac.uk records with "gold" in the
+# materials, dated 1750 on, read 31 December 2026 (percentiles p10, middle, p90 of the records that give the figure).
+decisions:
+
+  ear_scale_from_photo:
+    question: How do I get the real size of an earring from a photo with no ruler?
+    when: a photo of earrings and no size given; scaling the outline
+    for: [earring]
+    page: 'knowledge/expert/sizing_findings/earring_findings.csv'
+    answer: "Scale from a part of known size: a round stone of a calibrated size, a post 0.76 to 0.80 mm, a lever back 14 to 18 mm tall, a French hook 18 to 24 mm, an ear lobe 17.6 to 20.1 mm long in a worn photo. With none, ask for one length and write that it is assumed; measure"
+    grade: C
+    basis: maker sizes of bought findings and one anatomy study of the lobule (csv lobe_size); measure the part or ask the customer
+    agrees: []
+    supersedes: []
+
+  ear_drop_size:
+    question: How long, how wide and how deep is a drop or chandelier earring?
+    when: sizing a drop, dangle or chandelier earring; the drop length from the ear
+    for: [earring.drop, earring.chandelier]
+    page: 'agent/skills/wearing.md'
+    answer: "Gold drop earrings in the V&A: length 42 to 110 mm (middle 64), width 15 to 56 (middle 28), front to back 6 to 25 (middle 14). These are dress pieces; everyday drops are 20 to 40 long. Take the proportions from the photo and one real length"
+    grade: A
+    basis: V&A collection records, 171 lengths, 187 widths, 182 depths; no code holds it
+    agrees: []
+    supersedes: []
+
+  ear_stud_size:
+    question: What diameter is the face of a stud or button earring?
+    when: sizing a stud, cluster or button earring
+    for: [earring.stud]
+    page: 'knowledge/expert/sizing_findings/earring_findings.csv'
+    answer: "A solitaire stud is the stone plus its claws: stone 3 to 8 mm (0.1 to 2 ct a stone). Cluster and halo studs about 7 to 14 mm across, buttons up to 20 to 25; over 13 mm give it a second support (wide back or omega). Read the photo against the lobe and measure"
+    grade: C
+    basis: stone sizes from carat tables; cluster and button ranges are our judgement; 13 mm from an Orchid jeweller on omega backs
+    agrees: []
+    supersedes: []
+
+  ear_hoop_size:
+    question: What diameter is a hoop or huggie earring?
+    when: sizing a hoop, creole or huggie
+    for: [earring.hoop, earring.huggie]
+    page: 'knowledge/expert/sizing_findings/earring_findings.csv'
+    answer: "Huggie: inside 8 to 12 mm. Bought hinged hoops 9.5 to 15 mm, endless hoops 10 to 40 mm. Museum gold hoops and round earrings: 13 to 51 mm across (middle 28). The inside must pass the lobe 2.5 to 3.6 thick and its hole 6 to 10 from the edge; ask the wearer and measure the photo"
+    grade: C
+    basis: maker catalogue sizes (Stuller 20004, Halstead endless hoops), V&A diameters; the hole-to-edge distance is our judgement
+    agrees: []
+    supersedes: []
+
+  ear_weight_two_grades:
+    question: How heavy is the standard version of an earring and how heavy the light one?
+    when: quoting two weights for earrings, standard and light
+    for: [earring]
+    page: 'agent/skills/weight.md'
+    answer: "Per earring: studs 0.5 to 2.5 g, drops 2 to 5, statement pieces 5 to 8; jewellers name 7 to 10 g as the most an everyday design should weigh. Light version: same outline, hollow back and thinner sections, 60 to 70 % of standard. Grams = volume (mm3) x density / 1000; measure the model"
+    grade: C
+    basis: "Orchid thread 'Earrings, how heavy is too heavy' (7 to 10 g, one jeweller up to 28 g), search figures already in earring_weight; the split into two grades is our judgement"
+    agrees: []
+    supersedes: []
+
+  ear_hollow_back:
+    question: How do I lighten a solid earring, and how thin may its wall be?
+    when: an earring too heavy, or the light version
+    for: [earring]
+    page: 'knowledge/expert/gold_production/karat_min_dimensions.csv'
+    answer: "Hollow from the back and leave it open. Wall 0.5 to 0.8 mm in 18k and 14k, 0.62 or more in 21k, 0.68 or more in 22k; under 0.8 ask the caster. A cavity that is closed needs two escape holes of 2 to 4 mm; better leave none closed. Keep metal full behind stones and at the post root"
+    grade: C
+    basis: wall floors by karat are calculations from hardness (karat_min_dimensions min.wall), caster guides give 0.8 (casting_rules); ask the caster
+    agrees: []
+    supersedes: []
+
+  ear_back_face:
+    question: What is on the back of an earring that the photo does not show?
+    when: designing the unseen back of an earring
+    for: [earring]
+    page: 'agent/skills/back.md'
+    answer: "A calm open back: hollow behind domes, windows of 1 mm or more behind stones so light gets in and it can be cleaned, a rim 0.8 to 1.0 mm round it, a flat pad 2 to 3 mm where the post or omega sits, no sharp point or burr on the side against skin; measure the model and ask the setter"
+    grade: C
+    basis: our own practice and the hollowing rules; no standard read
+    agrees: []
+    supersedes: []
+
+  ear_post_length:
+    question: How long is an earring post?
+    when: choosing or drawing the bought post of a stud or post earring
+    for: [earring.stud, earring.climber, earring.jacket, finding.push_back]
+    page: 'knowledge/expert/sizing_findings/earring_findings.csv'
+    answer: "9.5 to 11.1 mm from the back face, 11 standard; longer (12.7) for a thick lobe, a wide omega or a heavy piece. Threaded posts for screw backs: 9.5 long, 0.76 to 1.0 thick. Bought drawn wire, never cast"
+    grade: B
+    basis: maker sheets (Stuller 1601, 1800, threaded 24065, Cooksongold, Halstead); findings.ear_post builds 11.0
+    agrees:
+      - {at: 'findings:RULES.post_len', value: 11.0}
+    supersedes: []
+
+  ear_post_notch:
+    question: Where is the groove on an earring post for the butterfly back?
+    when: modelling or checking the post end and its back
+    for: [earring.stud, finding.push_back]
+    page: 'knowledge/expert/sizing_findings/earring_findings.csv'
+    answer: "A shallow groove about 2 mm from the tip; a guard back uses two. Keep it shallow: a deep groove weakens the post and it breaks there. Tip rounded, not sharp"
+    grade: B
+    basis: Charles Lewton-Brain, How to Make Earring Posts by Hand (Ganoksin), opened; 2 mm from maker posts (notch_pos_from_tip)
+    agrees:
+      - {at: 'findings:RULES.post_notch_from_tip', value: 2.0}
+    supersedes: []
+
+  ear_post_position:
+    question: Where on the back does the post go so the earring hangs straight and does not tip?
+    when: placing the post on a stud or post drop; the earring droops forward or turns
+    for: [earring.stud, earring.jacket]
+    page: 'agent/skills/findings.md#Ear wires, lever back, omega back, studs'
+    answer: "Above the centre of weight and straight over it seen from the front, so nothing turns. Round and centred designs: in the middle. Others: toward the top, but 3 to 5 mm in from the top edge, so a stretched hole stays hidden. Check the centre of mass of the finished model and measure; a wide piece gets two points (post and omega)"
+    grade: C
+    basis: "statics; Orchid thread 'Position for clip-on earring backs' (offset toward the top, not close to the edge), opened; the 3 to 5 mm is our judgement"
+    agrees: []
+    supersedes: []
+
+  ear_post_joint:
+    question: How is the post fixed to a cast earring, and what do I model for it?
+    when: joining the post after casting; what the STL carries at the post
+    for: [earring.stud, earring.climber, earring.jacket]
+    page: 'agent/skills/findings.md#Ear wires, lever back, omega back, studs'
+    answer: "Solder a bought post after casting, never cast it. Model a boss 2.2 mm across with a blind hole of post + 0.05 mm, 1.0 deep, on solid metal. The bench tests the joint by twisting the post, which also hardens it again after soldering"
+    grade: B
+    basis: Charles Lewton-Brain on soldering posts (Ganoksin), opened; boss and hole are findings.post_seat
+    agrees:
+      - {at: 'findings:RULES.post_boss_d', value: 2.2}
+      - {at: 'findings:RULES.post_hole_depth', value: 1.0}
+    supersedes: []
+
+  ear_back_choice:
+    question: Which back nut or clutch, and what size, holds the earring?
+    when: choosing friction, screw, disc or omega back by size and weight
+    for: [earring.stud, finding.push_back, finding.screw_back]
+    page: 'knowledge/expert/sizing_findings/earring_findings.csv'
+    answer: "Small light stud: friction back about 5 mm. Heavy: 6.5 to 7.3 mm; very heavy 8 to 9.5 or a 9 to 12 mm disc behind. Valuable stones: screw or guard back (post 1.07 for the guard kind). Wider than 13 mm or heavy drop: omega. All bought, say which in the sheet"
+    grade: B
+    basis: maker catalogue sizes (Stuller 22482, 23357, 23358, plastic disc clutches); no code holds it
+    agrees: []
+    supersedes: []
+
+  ear_omega_fit:
+    question: Where does an omega or clip back sit on a heavy earring?
+    when: a wide or heavy earring with an omega back
+    for: [earring, finding.omega]
+    page: 'agent/skills/clasps.md'
+    answer: "Post through the open middle of the clip, clip plate top about level with the top of the earring so it cannot droop, a face of at least 13 to 14 mm to carry it. Post heavier, about 1.07 mm. Do not anneal the clip when soldering; joints.omega_back builds small, medium, large; measure the lobe"
+    grade: C
+    basis: "Orchid threads on omega clips and clip position, opened (named only by handle); post size is the engine's"
+    agrees:
+      - {at: 'joints.earwire:OMEGA_POST_D', value: 1.07}
+    supersedes: []
+
+  ear_clip_unpierced:
+    question: What goes on an earring for an ear that is not pierced?
+    when: the customer's ears are not pierced, clip-on earrings
+    for: [earring]
+    page: 'agent/skills/clasps.md'
+    answer: "A clip back: a paddle on a riveted pin with a bought spring that presses a lobe 1.5 to 3.5 mm thick (joints.clip_back), pad about 6 mm. Clip grip fades with weight: keep it light, ask the wearer and measure the lobe"
+    grade: C
+    basis: engine clip_back limits; lobe 2.5 to 3.6 from an anatomy study; no retention force sourced
+    agrees: []
+    supersedes: []
+
+  ear_lever_fit:
+    question: How is a lever back fitted to a drop earring and how tall is it?
+    when: a drop earring on a lever back
+    for: [earring.drop, finding.lever_back]
+    page: 'knowledge/expert/sizing_findings/earring_findings.csv'
+    answer: "Lever about 16 mm tall (14 or 18 for small or large), wire 0.76. Its closed ring takes a cast eye on top of the drop, turned so the face looks forward; give that eye 1.2 to 1.3 mm inside. The lever's spring is bought and never heated"
+    grade: B
+    basis: maker sheets (Halstead S750, Rio Grande 690346); findings.lever_back builds 16.0
+    agrees:
+      - {at: 'findings:RULES.lever_height', value: 16.0}
+    supersedes: []
+
+  ear_hoop_tube:
+    question: How thick is a hoop, and what does it weigh?
+    when: section of a hoop or huggie, solid or hollow
+    for: [earring.hoop, earring.huggie]
+    page: 'knowledge/expert/sizing_findings/earring_findings.csv'
+    answer: "Section 1.3 to 2.25 mm on bought hoops of 10 to 40; a cast hoop with stones takes the stone width + 0.6 or more. Grams = 3.14 x mean diameter x section area x density / 1000: an inside 20 hoop of 2 mm solid round 18k is 3.4 g, with a 0.3 wall 1.7 g. Over 5 to 7 g, hollow it; measure"
+    grade: C
+    basis: maker hoop tube sizes (Halstead, Stuller 20004); the grams are a calculation at 15.5 g/cm3
+    agrees: []
+    supersedes: []
+
+  ear_hoop_hinge:
+    question: How is the hinge of a hoop or huggie built?
+    when: a hinged hoop or huggie that opens
+    for: [earring.hoop, earring.huggie]
+    page: 'engine/cad/earring_hoop.py'
+    answer: "Three knuckles (an odd count, always), bought drawn pin 0.6 mm, knuckle wall 0.45 mm, moving metal 0.35 mm apart, the hinge at the bottom and the hinged post 0.8 mm drawn wire; open the hoop on the model to prove it swings"
+    grade: B
+    basis: Charles Lewton-Brain, Basic Hinge Making Technique (odd knuckle count), opened; sizes are cad.earring_hoop
+    agrees:
+      - {at: 'cad.earring_hoop:KNUCKLES', value: 3}
+      - {at: 'cad.earring_hoop:PIN_D', value: 0.6}
+      - {at: 'cad.earring_hoop:PIN_WALL', value: 0.45}
+    supersedes: []
+
+  ear_hoop_catch:
+    question: How does a hoop or huggie click shut?
+    when: the catch of a hinged hoop, snap or click
+    for: [earring.hoop, earring.huggie]
+    page: 'engine/cad/earring_hoop.py'
+    answer: "The post snaps into a slot whose neck is 0.3 mm narrower than the wire (finishing takes 0.2 off a catch, so never less), with 0.5 mm metal round the pocket. A fabricated tube catch in gold uses 0.2 to 0.4 wall, not for casting"
+    grade: B
+    basis: cad.earring_hoop catch rules; Charles Lewton-Brain, Basic Tubing Catch Fabrication (Ganoksin), opened
+    agrees:
+      - {at: 'cad.earring_hoop:SNAP_MM', value: 0.3}
+      - {at: 'cad.earring_hoop:CATCH_WALL', value: 0.5}
+    supersedes: []
+
+  ear_drop_link:
+    question: What rings or eyes join the parts of a drop earring?
+    when: moving drop parts, rows of links, stone drops under a stud
+    for: [earring.drop, earring.chandelier]
+    page: 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles'
+    answer: "Eye about 1.6 mm inside of 0.8 wire at the top of each part (designer files), wire 0.6 to 1.0 by weight; the hole 0.5 to 1.0 mm over the wire that passes so it swings; rings soldered or lasered shut. Turn alternate joints a quarter turn so faces look forward"
+    grade: A
+    basis: designer files (CONVENTIONS §5, findings.RULES drop_eye); clearance also named by an Orchid jeweller
+    agrees:
+      - {at: 'findings:RULES.chain_pass_margin', value: 0.5}
+    supersedes: []
+
+  ear_drop_space:
+    question: How far apart must neighbouring drops stand so they swing and do not tangle?
+    when: chandelier or fringe earrings with several hanging parts
+    for: [earring.chandelier, earring.drop]
+    page: 'agent/skills/wearing.md'
+    answer: "Gap at rest at least 0.3 to 0.5 mm, and more for long parts: a drop of length L swinging 10 degrees moves L x 0.17 at its tip (20 mm: 3.5 mm). Hang neighbours at different lengths so tips do not meet, the longest in the middle or as the photo shows; measure the swing on the model"
+    grade: C
+    basis: calculation (arc of a pendulum); no sourced swing angle
+    agrees: []
+    supersedes: []
+
+  ear_hang_face:
+    question: How do I make a drop earring face forward and hang upright?
+    when: the face of a drop tilts, turns sideways or hangs crooked
+    for: [earring.drop, earring.chandelier]
+    page: 'agent/skills/hang.md'
+    answer: "It hangs with its centre of mass straight below the top pivot, both from the front and from the side. Lean = atan(sideways offset / drop to the centre of mass): 1 mm at 20 mm is 2.9 degrees; keep it under 2 to 3. Make the face's plane right with the joints: each ring turns 90 degrees. Test it on the model and measure the lean"
+    grade: C
+    basis: statics, a calculation; the 2 to 3 degree limit is our judgement
+    agrees: []
+    supersedes: []
+
+  ear_pair_mirror:
+    question: Are the two earrings the same or mirrored, and which is left and which right?
+    when: building the second earring of a pair
+    for: [earring]
+    page: 'agent/skills/composition.md'
+    answer: "Symmetric faces: two equal castings. A face with a direction (animal, leaf, spray, initial) is mirrored: build the second by mirroring, then re-check stones and mirrored letters (never mirror writing). L and R are the wearer's; heads or tips look toward the face unless the photo shows otherwise; ask"
+    grade: C
+    basis: our own practice; no standard read
+    agrees: []
+    supersedes: []
+
+  ear_pair_match:
+    question: How closely must the two earrings of a pair match in weight and stones?
+    when: signing off a pair
+    for: [earring]
+    page: 'agent/skills/weight.md'
+    answer: "Same stone sizes, shapes and colours each side; the two files the same volume within 1 to 2 %, cast weights within about 0.1 to 0.2 g or 5 %, the same hang angle and length within 0.5 mm; compare both models and measure"
+    grade: C
+    basis: our own judgement; a customer sees a pair side by side; ask the caster for the casting spread
+    agrees: []
+    supersedes: []
+
+  ear_climber:
+    question: How long and curved is an ear climber, and where is its post?
+    when: a climber or crawler earring that runs up the ear
+    for: [earring.climber]
+    page: 'engine/cad/earring_hoop.py'
+    answer: "Order length as read from the photo (about 15 to 35 mm), bowed with a radius about 1.1 x the length, ends rounded, the post near the lower end and a second small hold higher if long. Ear rims differ: ask the wearer and measure the ear"
+    grade: C
+    basis: cad.earring_hoop.climber (radius 1.1 x length, post low); the length range is our judgement
+    agrees: []
+    supersedes: []
+
+  ear_cuff_gap:
+    question: What opening does an ear cuff need to stay on?
+    when: an ear cuff or clip-on rim ornament with no piercing
+    for: [earring.cuff]
+    page: 'engine/cad/earring_hoop.py'
+    answer: "A C-shaped band with a 100 degree opening, inside diameter read from the photo (about 8 to 12 mm), ends rounded; soft enough karat to be nudged once, never a cast spring. The grip is fitted on the wearer: ask and measure the rim"
+    grade: C
+    basis: cad.earring_hoop.cuff; size range our judgement; no grip force sourced
+    agrees:
+      - {at: 'cad.earring_hoop:CUFF_GAP_DEG', value: 100.0}
+    supersedes: []
+
+  ear_jacket:
+    question: What hole and thickness has an earring jacket?
+    when: a jacket that sits behind a stud
+    for: [earring.jacket]
+    page: 'knowledge/expert/sizing_findings/earring_findings.csv'
+    answer: "A flat ring or half ring with a hole 0.9 to 1.0 mm for a 0.8 post, 0.8 to 1.0 thick, sticking out 2 to 4 mm past the stud on each side it shows, centre of mass under the post so it hangs straight; measure the stud"
+    grade: C
+    basis: post diameters from maker sheets; hole clearance and overlap our judgement
+    agrees: []
+    supersedes: []
+
+  ear_stud_head:
+    question: How high does a stud's stone head stand and what is behind the stone?
+    when: the basket of a solitaire or cluster stud
+    for: [earring.stud]
+    page: 'analysis/CONVENTIONS.md#3. Stone settings'
+    answer: "Keep it low so the stud sits against the lobe: culet just inside the back face (stone depth about 0.6 x width, plus 0.3 to 0.5 under it), open basket, claws as for rings by stone size, post boss solid below the culet; a tall head tips forward; measure the model"
+    grade: C
+    basis: stone depth from GIA proportions, claw sizes from claw_diameter; the clearances are our judgement
+    agrees: []
+    supersedes: []
+
+  ear_pearl_drop:
+    question: How is a pearl held on an earring?
+    when: a half drilled pearl on a stud or drop
+    for: [earring]
+    page: 'engine/bench/pearls.py'
+    answer: "Half drilled to about 0.6 to 0.7 of its length (engine 0.65) on a 1.0 mm peg with 0.03 play for glue; a cup about half the pearl across with 0.6 wall under it, curved to the pearl; at least 0.8 pearl round the hole. Peg and cup are cast; the pearl goes on after all heat and polishing; ask the caster"
+    grade: C
+    basis: bench.pearls; cup range is a retail figure (3 to 8 mm), not a standard
+    agrees:
+      - {at: 'bench.pearls:PEG_MM', value: 1.0}
+      - {at: 'bench.pearls:CUP_WALL', value: 0.6}
+      - {at: 'bench.pearls:DRILL', value: 0.65}
+    supersedes: []
+
+  ear_skin_edges:
+    question: How must an earring be shaped so it does not scratch or catch hair?
+    when: comfort and wear of an earring, sharp points, wire ends
+    for: [earring]
+    page: 'agent/skills/wearing.md'
+    answer: "Round every edge that can touch skin or hair (radius 0.2 to 0.3 mm), no open wire end or needle point, no V slot 0.3 to 1.0 wide that traps hair, claw tips rounded; the post end rounded; measure the radii on the STL"
+    grade: C
+    basis: our judgement; fillet value from the casting edge rule (cast.edge.fillet 0.3)
+    agrees: []
+    supersedes: []
+
+  ear_stamp:
+    question: Where is the karat mark stamped on an earring?
+    when: hallmark or karat stamp on small earrings
+    for: [earring]
+    page: 'knowledge/expert/gold_production/hallmarking.csv'
+    answer: "On each earring: the flat back beside the post, the inside of a hoop, or the omega pad; leave a flat 2 to 3 by 3 to 5 mm, at least 0.8 thick. Rules differ by market (some accept a card for tiny pieces): ask the assayer of the sales country; do not engrave the mark in the CAD unless the factory asks, and measure the flat"
+    grade: C
+    basis: market rules in hallmarking.csv; stamp area our judgement
+    agrees: []
+    supersedes: []
+
+  ear_cast_and_print:
+    question: Where does an earring take its feeder and how is it tilted for printing?
+    when: preparing the casting of an earring
+    for: [earring]
+    page: 'knowledge/expert/metals_casting/casting_rules.csv'
+    answer: "Feeder on the thickest part at the back (near the post boss), 45 degrees to the tree, never on the seen face; print face up tilted 30 to 45 degrees with supports only on the back and inside of hollows; flat thin faces at 45 to lose layer steps; ask the caster"
+    grade: C
+    basis: sprue rules (CD-001, cast.sprue) and printer tilt (resin.orient); the casting house decides
+    agrees: []
+    supersedes: []
+
+  ear_bench_order:
+    question: In what order are findings soldered, stones set and the earring polished?
+    when: planning the workshop steps of an earring
+    for: [earring]
+    page: 'agent/skills/finish_plan.md'
+    answer: "Clean and pre-polish the casting, solder posts, eyes and pads, pickle, set the stones, final polish, plate if ordered, fit springs, nuts and drops last. No heat after stones, glue, pearls or springs are on; ask the setter"
+    grade: C
+    basis: common bench order; the heat rule is stone_takes_no_heat_or_bath
+    agrees: []
+    supersedes: []

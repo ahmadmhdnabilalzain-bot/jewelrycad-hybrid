@@ -1,5 +1,5 @@
 # Sculpted heads and figures, decisions in the order a designer takes them. Format: the header of settings.yaml.
-# The map: knowledge/coverage/map_sculpted_heads.tsv
+# The map: knowledge/coverage/map_sculpted_heads.yaml
 decisions:
   figure_arc_span:
     question: How far round a ring does a figure or head ornament reach?
