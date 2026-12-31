@@ -1727,3 +1727,164 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: ear_scale_from_photo
+  matters: does not fit
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_stud_size
+  matters: does not fit
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_hoop_size
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_weight_two_grades
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_hollow_back
+  matters: breaks
+  kind: earring
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_back_face
+  matters: looks
+  kind: earring
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_post_position
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_omega_fit
+  matters: does not fit
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_clip_unpierced
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_hoop_tube
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_drop_space
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_hang_face
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_pair_mirror
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_pair_match
+  matters: stone lost
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_climber
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_cuff_gap
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_jacket
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_stud_head
+  matters: stone lost
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_pearl_drop
+  matters: looks
+  kind: earring
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_skin_edges
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_stamp
+  matters: looks
+  kind: earring
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_cast_and_print
+  matters: breaks
+  kind: earring
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_bench_order
+  matters: stone lost
+  kind: earring
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
