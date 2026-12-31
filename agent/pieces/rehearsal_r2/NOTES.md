@@ -52,3 +52,5 @@ Where the 0.09 mm detail is (the lead asked): on the bird the slit where a feath
 the photo; on the mount a corner between the wing and the ring under it (-0.94, 28.63, -0.03). At 0.15 each would be 0.06 mm wider, 3 px of
 the photo at its 45 px a mm: no form in the photo changes. The records name only the narrowest place of each kind, so more may come up behind
 these. At 0.13 four of the five printers' reasons go, the Form 3 needs 0.17. Shape frozen while it is judged: nothing built.
+Decided by the lead (17:36), for the ONE build after the three cards, not before: open these three places to 0.18 mm, so that the Form 3 is in
+too; look again for what comes up behind them; stop where a printer's wish would change what the photo shows.
