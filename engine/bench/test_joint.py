@@ -51,6 +51,14 @@ def test_what_does_not_join_is_refused():
     assert any('do not add up' in f for f in failing), failing
 
 
+def test_fitted_parts_need_not_touch_but_still_add_up():
+    low, lid = _parts()
+    apart = lid.translate((0, 0, 0.4))
+    assert joint.check(_mesh(low + apart), _named(low, apart), 'assembled')[0] == []
+    failing, _ = joint.check(_mesh(low + lid.translate((0, 0, -0.2))), _named(low, lid.translate((0, 0, -0.2))), 'assembled')
+    assert any('overlap' in f for f in failing), failing
+
+
 def test_a_stone_set_first_is_read_without_the_part_that_goes_on_after():
     low, lid = _parts()
     sent, parts = _mesh(low + lid), _named(low, lid)

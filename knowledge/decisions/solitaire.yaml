@@ -182,3 +182,14 @@ decisions:
       - {at: 'cad.heads:HEAD_RULES.fit', value: 0.03}
       - {at: 'cad.heads:HEAD_RULES.hole_ratio', value: 0.45}
     supersedes: []
+
+  cathedral_arm_strength:
+    question: What arm section does a cathedral shoulder need so it stays strong under the head?
+    when: modelling the arches of a cathedral solitaire
+    for: [shank.cathedral, gallery.cathedral_arch, ring.solitaire]
+    page: agent/skills/shanks.md
+    answer: 'Arm no thinner than the shank bottom: at least 1.5 wide and 1.5 to 1.8 thick where it leaves the band, tapering to the claw, meeting the head on a full face 1.0 x 1.0 or more; a gap under the arch is free; a thin arm takes height, not more taper; ask the caster'
+    grade: C
+    basis: 'shank floors and our judgement (search: forum and maker advice, no test data); ask the caster'
+    agrees: []
+    supersedes: []

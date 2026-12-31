@@ -266,3 +266,113 @@ decisions:
     basis: "melee-express, Imperial Facets and Stuller tolerance charts, read as search excerpts (calibrated_sizes.csv MEL rows); no code holds it"
     agrees: []
     supersedes: []
+
+  head_alloy_on_two_colour:
+    question: Which metal are the claws or head made of when the band is a different colour, and how is the head joined?
+    when: a white head on a yellow or rose band, a two colour solitaire, pendant or stud head, nickel white gold claws
+    for: [head]
+    page: knowledge/expert/bench_setting/engine_defaults.yaml
+    answer: 'Platinum or palladium white gold heads, not nickel white gold: 14k nickel white heads crack in setting. The head is cast or bought apart, located by a peg in a seat, soldered or lasered before the stone goes in, with a solder of the lower karat of the two parts; say both alloys on the sheet'
+    grade: B
+    basis: engine_defaults nickel_white_gold_heads (Grice, Santa Fe Symposium 2002, row PR-064); peg and solder order from agent/skills/assembly.md; no code holds it
+    agrees: []
+    supersedes: []
+
+  soft_stone_setting_warning:
+    question: Can an emerald, opal or other fragile stone go in a bezel closed with a hammer, and what is the customer told?
+    when: emerald, opal, tanzanite, tourmaline, peridot or an included stone in a bezel, flush or hammered setting; a hammered texture near a stone
+    for: [stones]
+    page: agent/skills/stone_kinds.md#What each stone allows
+    answer: 'A bezel that covers the girdle protects it best, but burnish or push it over, do not hammer on a fragile stone; no flush, channel or pave with it. Texture and hammer the metal before the stone goes in. Tell the customer: it can chip in setting or in wear, take it off for work, no ultrasonic or steam'
+    grade: B
+    basis: 'GIA, Gemstone Durability: Design to Display (Gems & Gemology), opened; Ganoksin, colored gemstone jewelry design and repair, opened; no code holds it'
+    agrees: []
+    supersedes: []
+
+  claws_for_fragile_and_active:
+    question: Claws or a bezel for someone who works with the hands or wears the piece every day, in a sport or at work?
+    when: an active wearer, a tennis bracelet or ring knocked daily, choosing claw against bezel or channel
+    for: [stones]
+    page: agent/skills/stones.md
+    answer: Bezel first, then channel, then six claws, four claws last; low setting, no stones standing proud. Check claws every 6 to 12 months; ask the setter
+    grade: C
+    basis: our judgement from the protection order in eternity_wear_and_choice and bezel_wear; ask the setter
+    agrees: []
+    supersedes: []
+
+  mixed_stones_level:
+    question: How are stones of different depth or size set in one piece so their tables look level?
+    when: birthstones, mixed sizes, a cluster or row of stones of different depths
+    for: [stones]
+    page: agent/skills/stones.md
+    answer: 'Level the tables (or the crowns seen from front), not the culets: draw each seat from its own stone depth, deepen the plate or head to the deepest, keep 0.4 to 0.6 of metal under each culet and open the hole behind; measure the customer stones, ask the setter'
+    grade: C
+    basis: our judgement; GIA prong guidance does not cover it; ask the setter and measure
+    agrees: []
+    supersedes: []
+
+  customer_stones_measured:
+    question: How do I measure a stone the customer brings, or one with a chipped or uneven girdle, before drawing the seat?
+    when: a customer stone to set from an old ring, a reused or heirloom stone, an old cut
+    for: [stones]
+    page: agent/skills/stones.md
+    answer: 'Ask for the loose stone: length, width and depth at three places with a gauge to 0.05 to 0.1 mm, the girdle thickness and any chip. Draw the seat for the largest reading, keep a claw off a chip; a mounted stone is measured by the setter after it comes out, never from a photo; ask the setter'
+    grade: C
+    basis: our judgement; ask the setter and measure
+    agrees: []
+    supersedes: []
+
+  heart_and_square_claws:
+    question: Where do claws stand on a heart, a square or a triangle stone, and how are its points and cleft held?
+    when: heart shape, princess, square, trillion or triangle stone in claws
+    for: [head.prong, head.v_prong, stones]
+    page: agent/skills/settings_rare.md
+    answer: Every point gets a V claw or bezel; a square takes 4 corner V claws; a heart takes a V on the point and two claws on the lobes each side of the cleft, the cleft itself left free. Claws 1.0 to 1.2 wide on cornered stones; ask the setter; measure it on the model
+    grade: C
+    basis: our judgement on the V claw rule (solitaire_v_claw, CONVENTIONS §3); ask the setter
+    agrees: []
+    supersedes: []
+
+  lab_grown_same_seat:
+    question: Do lab grown diamonds or stones take the same seat and claws as natural ones?
+    when: lab grown or synthetic stones, replacing a natural stone with a lab stone
+    for: [stones]
+    page: agent/skills/stones.md
+    answer: 'Same size, same seat and claws: lab diamond has diamond hardness. But depth and girdle differ stone to stone, so measure the stones to hand (length, width, depth within 0.05 to 0.1 mm) and allow for heat: ask the supplier before soldering with a lab coloured stone in place'
+    grade: C
+    basis: our judgement from the material (lab and natural diamond share hardness); ask the caster and setter, measure
+    agrees: []
+    supersedes: []
+
+  pearl_on_a_ring:
+    question: What setting holds a pearl on a ring without it coming off or wearing?
+    when: a pearl ring, a half drilled pearl on a peg, a cup under a pearl
+    for: [stones, ring]
+    page: agent/skills/stones.md
+    answer: 'Half drilled pearl on a peg in a cup: the cup covers about 1/3 of the pearl height, peg to 2/3 of the drill depth, glued, a shallow thread or barb on the peg; keep the pearl below the face of the knuckle. Peg length and diameter from the pearl drill: ask the pearl supplier'
+    grade: C
+    basis: our judgement, the glue on a peg is standard bench practice; ask the pearl supplier
+    agrees: []
+    supersedes: []
+
+  claw_colour_under_coloured_stones:
+    question: What metal colour should the claws be under a yellow, pink or coloured stone?
+    when: fancy yellow diamond, citrine, ruby, emerald or blue stone and the colour of its head
+    for: [head]
+    page: agent/skills/stones.md
+    answer: Yellow gold under yellow stones, rose under pink and morganite, white under diamonds, blue and green stones; emerald sits well in yellow too. The setting colour shows through a light stone, so tell the customer and render both; ask the customer
+    grade: C
+    basis: trade habit and our judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  cluster_reads_round:
+    question: How are stones of different sizes arranged so a cluster reads round?
+    when: a cluster head of mixed stones, a flower or halo of stones
+    for: [head.cluster, head.flower_cluster, head.halo]
+    page: agent/skills/heads.md
+    answer: 'One largest at centre, the ring of equal stones round it, gaps even; 5 to 8 petals; smaller fill stones only in notches. Rim stones of one size within 0.1 mm; turn the cluster so the gap, not a stone, faces the shank. Measure the outline: it should be within 0.3 of a circle; ask the setter; measure it on the model'
+    grade: C
+    basis: our judgement from taxonomy head.cluster and the engine cluster_head; ask the setter
+    agrees: []
+    supersedes: []

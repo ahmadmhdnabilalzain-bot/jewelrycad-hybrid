@@ -40,6 +40,16 @@ def test_the_shards_are_balanced():
     assert max(work) <= 15 * 60, f'a shard needs {max(work)} s'
 
 
+def unmeasured(tests: list[str], seconds: dict) -> list[str]:
+    return sorted(set(tests) - set(seconds))
+
+
+def test_every_test_file_has_a_measured_time():
+    assert unmeasured(['a', 'new'], {'a': 1}) == ['new']      # a slow new file must not slip in as 120 s
+    missing = unmeasured(S.all_tests(), SECONDS)
+    assert not missing, f'run each once and put its seconds into analysis/ci/timings.json: {missing}'
+
+
 def never_run(source: str) -> list[str]:
     """The test_ functions that a test file defines and does not call when it runs as a script, which is how CI runs it."""
     body = ast.parse(source).body

@@ -153,3 +153,7 @@ places:
   axes: [motif width]
   rows: [scroll_grammar]
   state: open
+- decision: soldering fine wire
+  axes: [wire size]
+  rows: [filigree_solder_fine_wire]
+  state: weak

@@ -3,6 +3,8 @@
     failing, notes = joint.check(sent, parts, 'soldered')          # sent: the joined piece, parts: ((name, trimesh), ..)
     failing, notes = joint.setter_room(sent, stones, parts)        # a stone set before a part is joined: without it
 
+'assembled': the parts are fitted and stay free (a tongue in its box, a hinged safety): they need not touch.
+
 The signed file is the joined body. Each part is its own casting and file, lying where it goes: they must not overlap,
 must add up to the signed piece, and each must meet another. The faces where they meet are told for the spec sheet; no
 floor is set for a joint's size (no sourced number in the pool).
@@ -18,7 +20,7 @@ from scipy.spatial import cKDTree
 import seats
 from bench import setter
 
-KINDS = ('soldered', 'laser welded')
+KINDS = ('soldered', 'laser welded', 'assembled')
 MEET_MM = 0.03              # faces this close are one joint
 SPACING_MM = 0.05
 OVERLAP_MM3 = 0.02          # parts may not fill the same space
@@ -71,7 +73,7 @@ def check(sent: trimesh.Trimesh, parts, kind: str) -> tuple[list[str], list[str]
                 for n in group:
                     joined[n] = group
     for n in names:
-        if joined[n] != joined[names[0]]:
+        if kind != 'assembled' and joined[n] != joined[names[0]]:
             failing.append(f'joint: part {n} is joined to nothing that holds {names[0]}')
     total = sum(float(s.volume()) for s in solids.values())
     signed = abs(float(sent.volume))
