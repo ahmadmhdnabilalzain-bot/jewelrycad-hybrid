@@ -1,14 +1,17 @@
 # path<TAB>own render or plot | designer piece rendered | photo; <licence>; <file>:<line that records it> | no licence recorded; kept until done (#112) | not sure. See test_image_sources.py
 agent/pieces/H5/sheet.jpg	no licence recorded; kept until done (#112)
 agent/pieces/N5/sheet.jpg	no licence recorded; kept until done (#112)
+agent/pieces/N6/change.jpg	own render or plot
 agent/pieces/N6/sheet.jpg	no licence recorded; kept until done (#112)
 agent/pieces/N7/sheet.jpg	no licence recorded; kept until done (#112)
 agent/pieces/glbr0031/sheet.jpg	no licence recorded; kept until done (#112)
 agent/pieces/met238030/sheet.jpg	photo; Public domain; agent/pieces/met238030/NOTES.md:5
 agent/pieces/met446732/sheet.jpg	photo; Public domain; agent/pieces/met446732/NOTES.md:3
+agent/pieces/met447021/sheet.jpg	photo; Public domain; agent/pieces/met447021/NOTES.md:3
 agent/pieces/met450957/sheet.jpg	photo; Open Access; agent/pieces/met450957/NOTES.md:1
 agent/pieces/met451447/sheet.jpg	photo; Public domain; agent/pieces/met451447/NOTES.md:3
 agent/pieces/neck10010/sheet.jpg	no licence recorded; kept until done (#112)
+agent/pieces/rg154/feet_from_behind.jpg	own render or plot
 agent/pieces/rg154/sheet.jpg	no licence recorded; kept until done (#112)
 agent/pieces/rg158/sheet.jpg	no licence recorded; kept until done (#112)
 agent/pieces/rg173/sheet.jpg	no licence recorded; kept until done (#112)
@@ -1164,3 +1167,68 @@ analysis/judge_card/fine_cases/vnh3up/C.jpg	own render or plot
 analysis/judge_card/fine_cases/ygw4x7/A.jpg	own render or plot
 analysis/judge_card/fine_cases/ygw4x7/B.jpg	own render or plot
 analysis/judge_card/fine_cases/ygw4x7/C.jpg	own render or plot
+analysis/impossible_details/pictures/g1.jpg	photo; made for us with Google's image model; analysis/impossible_details/README.md:3
+analysis/impossible_details/pictures/g2.jpg	photo; made for us with Google's image model; analysis/impossible_details/README.md:3
+analysis/impossible_details/pictures/g3.jpg	photo; made for us with Google's image model; analysis/impossible_details/README.md:3
+analysis/impossible_details/pictures/g4.jpg	photo; made for us with Google's image model; analysis/impossible_details/README.md:3
+analysis/impossible_details/pictures/g5.jpg	photo; made for us with Google's image model; analysis/impossible_details/README.md:3
+analysis/impossible_details/pictures/g6.jpg	photo; made for us with Google's image model; analysis/impossible_details/README.md:3
+analysis/impossible_details/pictures/g7.jpg	photo; made for us with Google's image model; analysis/impossible_details/README.md:3
+analysis/impossible_details/pictures/g8.jpg	photo; made for us with Google's image model; analysis/impossible_details/README.md:3
+analysis/impossible_details/pictures/r1.png	own render or plot
+analysis/impossible_details/pictures/r2.png	own render or plot
+analysis/impossible_details/pictures/r3.png	own render or plot
+analysis/impossible_details/pictures/r4.png	own render or plot
+analysis/impossible_details/pictures/r5.png	own render or plot
+analysis/impossible_details/pictures/r6.png	own render or plot
+analysis/impossible_details/pictures/r7.png	own render or plot
+analysis/impossible_details/pictures/r8.png	own render or plot
+analysis/impossible_details/pictures/r9.png	own render or plot
+analysis/impossible_details/pictures2/s01.png	own render or plot
+analysis/impossible_details/pictures2/s02.png	own render or plot
+analysis/impossible_details/pictures2/s03.png	own render or plot
+analysis/impossible_details/pictures2/s04.png	own render or plot
+analysis/impossible_details/pictures2/s05.png	own render or plot
+analysis/impossible_details/pictures2/s06.png	own render or plot
+analysis/impossible_details/pictures2/s07.png	own render or plot
+analysis/impossible_details/pictures2/s08.png	own render or plot
+analysis/impossible_details/pictures2/s09.png	own render or plot
+analysis/impossible_details/pictures2/s10.png	own render or plot
+analysis/impossible_details/pictures2/s11.png	own render or plot
+analysis/impossible_details/pictures2/s12.png	own render or plot
+analysis/impossible_details/pictures2/s13.png	own render or plot
+analysis/impossible_details/pictures2/s14.png	own render or plot
+analysis/impossible_details/pictures2/s15.png	own render or plot
+analysis/impossible_details/pictures2/s16.png	own render or plot
+analysis/impossible_details/pictures2/s17.png	own render or plot
+analysis/impossible_details/pictures2/s18.png	own render or plot
+analysis/impossible_details/pictures2/s19.png	own render or plot
+analysis/impossible_details/pictures2/s20.png	own render or plot
+analysis/impossible_details/pictures2/s21.png	own render or plot
+analysis/impossible_details/pictures2/s22.png	own render or plot
+analysis/impossible_details/pictures2/s23.png	own render or plot
+analysis/impossible_details/pictures2/s24.png	own render or plot
+analysis/impossible_details/pictures2/s25.png	own render or plot
+analysis/impossible_details/pictures2/s26.png	own render or plot
+analysis/impossible_details/pictures2/s27.png	own render or plot
+analysis/impossible_details/pictures2/s28.png	own render or plot
+analysis/impossible_details/pictures2/s29.png	own render or plot
+analysis/impossible_details/pictures2/s30.png	own render or plot
+analysis/impossible_details/pictures2/s31.png	own render or plot
+analysis/impossible_details/pictures2/s32.png	own render or plot
+analysis/impossible_details/pictures2/s33.png	own render or plot
+analysis/impossible_details/pictures2/s34.png	own render or plot
+analysis/impossible_details/pictures2/s35.png	own render or plot
+analysis/impossible_details/pictures2/s36.png	own render or plot
+analysis/impossible_details/pictures2/s37.png	own render or plot
+analysis/impossible_details/pictures2/s38.png	own render or plot
+analysis/impossible_details/pictures2/s39.png	own render or plot
+analysis/impossible_details/pictures2/s40.png	own render or plot
+analysis/impossible_details/pictures2/s41.png	own render or plot
+analysis/impossible_details/pictures2/s42.png	own render or plot
+analysis/impossible_details/pictures2/s43.png	own render or plot
+analysis/impossible_details/pictures2/s44.png	own render or plot
+analysis/impossible_details/pictures2/s45.png	own render or plot
+analysis/impossible_details/pictures2/s46.png	own render or plot
+analysis/impossible_details/pictures2/s47.png	own render or plot
+analysis/impossible_details/pictures2/s48.png	own render or plot

@@ -160,7 +160,7 @@ Tried on one region in three ways (`analysis/opus_sculptor/`): even bars read as
 | Folds' `back` / `lead` | 1.2 to 1.7 / 0.7 to 1.1 mm |
 | Blend at the root, then `crisp` | 0.5 mm, then 0.18; at 0.07 a 0.06 grid gives saw teeth that look like dirt in the polish, at 0.25 folds go dull |
 | Tip narrows and sinks over | 0.8 to 2.4 mm |
-| Last evening of the field | 1 cell (`locks.on(even=1.0)`), then `locks.finish` |
+| Last evening of the field | 1 cell (`locks.on(form, field, even=1.0)`), then `locks.finish` |
 
 10. **Tool marks last, on the joined and evened field**: matting is even punching (`clay.punch`: 0.33 mm apart, 0.30 wide,
     0.03 deep, 0.45 mm clear of what lies over it), a rosette's strokes are short grooves (by hand, no tool yet: 0.36 wide, 0.13 deep).

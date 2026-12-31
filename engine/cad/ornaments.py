@@ -1288,7 +1288,7 @@ def run_end_beads(stones: list, *, karat: int) -> list:
     return out
 
 
-def butterfly_head(d: dict, e: dict):
+def butterfly_head(d: dict, e: dict, *, karat: int):
     """The plan's butterfly (template ornament.butterfly): the wings bent round the finger at the intent's height,
     their pavé replacing the sketch's stones, and the band's two ends (it stops at head_open_deg each side) rising
     into two diagonally opposite wings, so it reads as a bypass. Returns (Part, stones as intent dicts)."""

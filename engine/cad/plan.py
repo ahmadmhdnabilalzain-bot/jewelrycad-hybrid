@@ -714,8 +714,9 @@ def build_cluster_open(d: dict, e: dict, karat: int) -> Part:
     shapes, cutters, stones, rings = [], [], [], []
     for (shape, L, W, pr, zg), M, s in zip(info, frames, st):
         R, t = M[:3, :3], M[:3, 3]
-        # the basket ring: under the girdle, at 0.8 of the outline (it bears on the pavilion)
-        zb = zg - 0.45 * pr["pavilion"]
+        # the basket ring: under the girdle, at 0.8 of the outline (it bears on the pavilion). No crest of it stands over
+        # the girdle: a small stone's seat cut it there into a tongue 0.09 thick over the crown (rg188, edge.feather)
+        zb = zg - max(0.45 * pr["pavilion"], wire / 2)
         ring = np.c_[H.outline_points(shape, L, W, 64) * 0.8, np.full(64, zb)] @ R.T + t
         rings.append(ring)
         shapes.append(_moved(K.rail(H.outline(shape, L, W, fill=True).at(0.0, 0.8), 0.0, zb, wire)[0], M))
@@ -1866,7 +1867,7 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
             report.append({"element": e["name"], "built": tp})
         elif tp == "ornament.butterfly":
             from cad import ornaments as O
-            part, st = O.butterfly_head(d, e)  # its pavé replaces the sketch's stones on the motif
+            part, st = O.butterfly_head(d, e, karat=karat)  # its pavé replaces the sketch's stones on the motif
             d["stones"] = [s_ for s_ in d["stones"] if s_.get("part") != e["name"]] + st
             asm.add(part)
             report.append({"element": e["name"], "built": f"{tp}: plate-walled wings, {len(st)} pavé, band ends "

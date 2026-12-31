@@ -138,6 +138,8 @@ class Expected:
     declared_voids_mm3: list[float] = field(default_factory=list)
     open_shank: bool = False
     swivel: bool = False                         # a bezel cast on its own closes the opening between the band's two ends
+    # the files as cast, closed meshes, each poured on its own (bench.piece.Piece.castings); () = not said
+    castings: tuple = ()
     second_diameter_mm: float | None = None      # a two-finger ring: the +X finger's ID (inner_diameter_mm: the -X one)
     cast_in_place: bool | None = None            # stones cast with the metal; None = as the manifest marks them
     scale: float = 1.0                           # shrink factor written into the STL
@@ -382,8 +384,8 @@ def _openings(fits, edt, c: int, p: float, probe: float, necks) -> tuple[float, 
     return float(room.sum()) * p ** 3, [w for w in wide if w >= DRAIN_SLIT_MM]
 
 
-def castings(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:
-    """The separate castings in the file: each outer shell with the voids sealed inside it."""
+def outer_shells(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:
+    """Each outer shell of the file with the voids sealed inside it."""
     k = _shell_of_face(metal)
     parts = [metal.submesh([np.flatnonzero(k == i)], append=True) for i in range(int(k.max()) + 1)]
     outer = sorted((p for p in parts if p.volume > 0), key=lambda p: p.volume)
@@ -399,11 +401,15 @@ def castings(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:
 
 
 def check_drain(metal: trimesh.Trimesh, expected: Expected | None = None) -> Result:
-    """Each casting read by itself where the order declares several (a swivel's bezel, a hinge's halves): one lying
-    beside another shuts none of its holes, for it is cast alone. A file that declares one is read as it lies."""
-    if expected is None or not (expected.swivel or (expected.bodies or 0) > 1):
+    """Castings poured apart are each read by themselves: one lying beside another shuts none of its holes. Apart are
+    the declared castings, and a swivel's bezel. Several bodies are not enough: links and hinges cast in place have
+    their holes beside each other in the wax too, so without that word the file is read as it lies."""
+    parts = list(expected.castings) if expected else []
+    if not parts and expected and expected.swivel:
+        parts = outer_shells(metal)
+    if not parts:
         return _drain(metal)
-    found = [_drain(part) for part in castings(metal)]
+    found = [_drain(part) for part in parts]
     return max(found, key=lambda r: (r.status == FAIL, r.status == WARN, r.value or 0))
 
 
@@ -1045,6 +1051,11 @@ SPACING_MM = 0.1                # one sample per 0.1 x 0.1 mm of surface
 SEAT_WALL_MM = 0.24             # HANDOVER 8 "Metal": the designers' thinnest under a stone's seat (0.24 to 0.27)
 HOLE_MM = 0.4                   # casting_rules.csv hole.min_stuller; HANDOVER 8: "floor 0.4"
 HOLE_DEEP_MM = 0.6              # one and a half widths: shallower, the investment stands on its own mouth
+FEATHER_MM, FEATHER_DEG, FEATHER_LONG_MM = 0.1, 25.0, 1.0   # a wedge this thin, this sharp, this long
+FEATHER_SPACING_MM, FEATHER_JOIN_MM = 0.05, 0.2      # a strip 0.06 wide still reads as one line
+WELL_SEAT_X = 2.25                              # CD-038, a seat's own hole
+WELL_READ_MM = 0.03                               # a hole drilled exactly to the limit is not over it
+WELL_DEPTH_X, WELL_REACH_MM = 2.0, 1.6       # a blind hole up to 3.2 mm wide
 HOLE_SKY = 0.03                       # a crevice between beads or claws sees more of the sky than a well does
 BORE_MM, BORE_LONG_MM, BORE_REACH_MM = 0.6, 0.8, 6.0      # the narrowest and shortest bore, the widest looked for
 HOLLOW_AREA_MM2 = 0.5                                     # the web between two bores is a strip
@@ -1201,6 +1212,118 @@ def check_hollow_walls(metal: trimesh.Trimesh, surface, expected: Expected, ston
                                reason=f'{expected.hollow or "hollow"} declared {declared:g} mm' if declared else '')
 
 
+def check_feather_edges(metal: trimesh.Trimesh, surface) -> Result:
+    """A wedge that runs out to nothing: faces within FEATHER_DEG of each other, closer than FEATHER_MM, along
+    FEATHER_LONG_MM. It does not fill, or breaks off at the polish. A crisp edge is a wider angle and passes. Only our
+    own files come here: designers' files carry such edges and are theirs (castability tells their thin walls)."""
+    name, source = 'edge.feather', 'judge-3 on met446732; printers.csv printer.heygears.pac10 min wall 0.12 mm'
+    if surface is None:
+        return not_measured(name, 'castability', 'the metal is not one closed solid')
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    man = surface[0]
+    n = int(min(metal.area / FEATHER_SPACING_MM ** 2, 900_000))
+    P, face = trimesh.sample.sample_surface(metal, n, seed=0)
+    P, N = np.asarray(P), np.asarray(metal.face_normals)[face]
+    t = np.full(n, np.inf)
+    cos = -math.cos(math.radians(FEATHER_DEG))
+    for i, (p, m) in enumerate(zip(P, N)):
+        hit = _first(man, p - 1e-4 * m, p - FEATHER_MM * m)
+        if hit is not None and np.dot(hit.normal, m) < cos:
+            t[i] = np.linalg.norm(np.asarray(hit.position) - p)
+    thin = np.flatnonzero((t >= 0.004) & (t < FEATHER_MM))
+    worst = None
+    if len(thin):
+        pairs = cKDTree(P[thin]).query_pairs(FEATHER_JOIN_MM, output_type='ndarray')
+        pairs = pairs[np.einsum('ij,ij->i', N[thin[pairs[:, 0]]], N[thin[pairs[:, 1]]]) > 0.7]      # one face of it
+        graph = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(thin), len(thin)))
+        label_ = connected_components(graph, directed=False)[1]
+        order = np.argsort(label_, kind='stable')
+        for patch in np.split(thin[order], np.flatnonzero(np.diff(label_[order])) + 1):
+            if len(patch) < 8:
+                continue
+            off = P[patch] - P[patch].mean(0)
+            long = float(np.ptp(off @ np.linalg.svd(off, full_matrices=False)[2][0]))
+            if long >= FEATHER_LONG_MM and (worst is None or long > worst[0]):
+                worst = (long, float(np.median(t[patch])), P[patch].mean(0))
+    if worst is None:
+        return Result(name, 'castability', PASS, None, FEATHER_LONG_MM, 'mm', source)
+    long, mm, at = worst
+    return Result(name, 'castability', FAIL, long, FEATHER_LONG_MM, 'mm', source, _xyz(at),
+                  f'a feather edge {long:.1f} mm long, {mm:.2f} mm thick, at {np.round(at, 2).tolist()}')
+
+
+def _ring(man, m, axis):
+    """The metal round `m` across `axis`: the 12 distances to it, or None where it does not close all round."""
+    u, v = _around(axis)
+    out = []
+    for w in np.linspace(0, 2 * np.pi, 12, endpoint=False):
+        d = math.cos(w) * u + math.sin(w) * v
+        hit = _first(man, m, m + WELL_REACH_MM * d)
+        if hit is None:
+            return None
+        out.append(float(np.linalg.norm(np.asarray(hit.position) - m)))
+    return np.asarray(out)
+
+
+def check_blind_wells(surface, stones: list | None = None) -> Result:
+    """A hole shut at one end and deeper than WELL_DEPTH_X times its width: the investment core in it is held at one
+    end only and breaks in the pour. Read from its floor, out along the floor's normal, while metal closes all round.
+    A hole open at both ends is held at both and is not read here. The light hole under a stone's seat may go to
+    WELL_SEAT_X (CD-038: "designer wins for seat holes; flag depth/dia > 2.25")."""
+    name = 'hole.blind_deep'
+    source = 'workshop.yaml printed_pattern_minimums (depth at most twice the width); under a seat CD-038 (2.25)'
+    if surface is None:
+        return not_measured(name, 'castability', 'the metal is not one closed solid')
+    man, P, N, _ = surface
+    _, first = np.unique((P / 0.1).astype(int), axis=0, return_index=True)
+    found: list[tuple[float, float, np.ndarray]] = []
+    for p, n in zip(P[first], N[first]):
+        low = p + 0.08 * n
+        ring = _ring(man, low, n)
+        if ring is None:
+            continue
+        u, v = _around(n)                                 # a sample lands off the axis: move onto it and look again
+        w = np.linspace(0, 2 * np.pi, 12, endpoint=False)
+        shift = (ring @ np.cos(w)) * u / 6 + (ring @ np.sin(w)) * v / 6
+        ring = _ring(man, low + shift, n)
+        p, low = p + shift, low + shift
+        if ring is None or ring.max() > 1.6 * max(ring.min(), 0.05):        # not a floor in a round hole
+            continue
+        width = float(np.median(ring + np.roll(ring, 6)))
+        if width < 0.25 or any(np.linalg.norm(low - q) < max(w, 0.5) for _, w, q, _ in found):
+            continue
+        widths, depth = [width], 0.08
+        while depth < 12:
+            ring = _ring(man, p + (depth + 0.1) * n, n)
+            if ring is None or np.median(ring + np.roll(ring, 6)) > 1.6 * np.median(widths):      # the mouth
+                break
+            depth += 0.1
+            widths.append(float(np.median(ring + np.roll(ring, 6))))
+        wide = float(np.median(widths))
+        shut = depth + 0.1
+        for _ in range(4):                                # the mouth lies within the last step: find it to 0.01 mm
+            mid = (depth + shut) / 2
+            ring = _ring(man, p + mid * n, n)
+            if ring is None or np.median(ring + np.roll(ring, 6)) > 1.6 * wide:
+                shut = mid
+            else:
+                depth = mid
+        most = WELL_SEAT_X if stones and _under_a_seat(p[None], stones) >= 1 else WELL_DEPTH_X
+        if depth < HOLE_DEEP_MM or depth <= most * wide + WELL_READ_MM:
+            continue
+        mouth = p + (depth + 0.1) * n
+        if _first(man, p + 1e-3 * n, mouth) is None and not _hits(man, mouth, n, 40):     # open above, shut below
+            found.append((depth / wide, wide, p + depth / 2 * n, most))
+    if not found:
+        return Result(name, 'castability', PASS, 0, WELL_DEPTH_X, 'x', source)
+    ratio, wide, at, most = max(found, key=lambda x: x[0] / x[3])
+    return Result(name, 'castability', FAIL, ratio, most, 'x', source, _xyz(at),
+                  f'a blind hole {wide:.2f} mm wide and {ratio * wide:.2f} mm deep at {np.round(at, 2).tolist()}: '
+                  'its core breaks in the pour')
+
+
 def check_narrow_holes(surface) -> Result:
     """A straight hole narrower than HOLE_MM and HOLE_DEEP_MM long or more, open at an end: the investment in it breaks
     off. Curved crevices between beads, wires and claws are not holes and are not read here."""
@@ -1267,6 +1390,8 @@ def check_mesh(metal: trimesh.Trimesh, expected: Expected, stones: list | None) 
     out += check_weight(float(Shells.of(metal).volume.sum()), expected)
     surface = _surface(metal)
     out.append(check_hollow_walls(metal, surface, expected, stones))
+    out.append(check_feather_edges(metal, surface))
+    out.append(check_blind_wells(surface, stones))
     out.append(check_narrow_holes(surface))
     return out + check_stones(metal, stones, expected.stones)
 
@@ -1278,7 +1403,7 @@ def placements(manifest: dict | None) -> list | None:
         return None
     return [E.Stone(r['shape'], tuple(r['size_mm']), tuple(r['position']), tuple(r['direction']), r['setting'],
                     r['x_axis'] and tuple(r['x_axis']), r['material'],
-                    {'dome_mm': r['dome_mm']} if 'dome_mm' in r else {}) for r in rows]
+                    {k: r[k] for k in E.FLAT_BACK if k in r}) for r in rows]
 
 
 def pdf_text(path) -> str:

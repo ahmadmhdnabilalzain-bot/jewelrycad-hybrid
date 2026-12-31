@@ -211,6 +211,14 @@ def _near(p: np.ndarray, paths, shank: Shank, step: float) -> np.ndarray:
     return out
 
 
+def plain(shank: Shank) -> dict:
+    """Order's plain_arc_deg and plain_section: the band without the scrolls and the collet, read from what is built."""
+    band = wires.RingBand(BORE, width=shank.width, thickness=shank.thickness, back_width=shank.back_width,
+                          back_thickness=shank.back_thickness, corner=shank.corner)
+    paths = [path for curve in curves() for path in curve.paths(SCROLL)]
+    return wires.plain_band(band, paths, around=[((0.0, 0.0, BORE / 2 - 0.12), shank.tube)], fillet=shank.joint)
+
+
 def seen_by(photo) -> camera.Camera:
     """The camera for the photo at the size it is given; CAMERA was read at 2212 px across."""
     width, height = Image.open(photo).size
@@ -222,7 +230,7 @@ def build(photo, light: bool = False) -> Piece:
     """`light`: the same head and the same band seen from outside; the band is thinner towards the finger's back."""
     shank = Shank(.88, 1.08, .90, .88) if light else Shank(.90, 1.28, .97, 1.03)
     metal, gems, own = solid(shank)
-    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg230')
+    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg230', **plain(shank))
     cam = seen_by(photo)
     cam = replace(cam, overlap=look.outline(photo, cam, metal)['overlap'])        # measured on this very metal
     return Piece(metal, gems, order, cam, [ReadStones('centre', 'round', 1, STONE)],   # one stone on the photo

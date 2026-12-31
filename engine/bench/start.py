@@ -76,13 +76,22 @@ elements:
 """
 
 
+def karat_of(order: dict) -> int:
+    """The order's karat as a number. Asked here, once: a soft gold built as 18k comes out too thin."""
+    said = order.get('metal', order.get('karat'))
+    if said is None:
+        raise ValueError('order.json: give "karat" ("18k", "21k" or "22k")')
+    return int(str(said).lower().rstrip('k'))
+
+
 def read_order(folder: Path) -> dict:
     path = folder / 'order.json'
     if not path.is_file():
-        raise ValueError(f'{path}: no order. Write at least {{"kind": "ring"}}')
+        raise ValueError(f'{path}: no order. Write at least {{"kind": "ring", "karat": "18k"}}')
     order = json.loads(path.read_text(encoding='utf-8'))
     if not isinstance(order, dict) or not order.get('kind'):
         raise ValueError(f'{path}: give "kind" (ring, pendant, earrings, bracelet, necklace, brooch)')
+    karat_of(order)
     return order
 
 
@@ -539,7 +548,7 @@ def doubt_the_finder(parts: list, px_per_mm: float) -> None:
                          'and `beads: [[x, y]]` on the element')
 
 
-def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int = 18) -> tuple[trimesh.Trimesh, list, list, list]:
+def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int) -> tuple[trimesh.Trimesh, list, list, list]:
     """Read stones ([x, y, diameter] in photo px) as round stones on the front of the drafted body: up to BEAD_MAX_MM in
     pave seats with shared beads (cad.earring_item.seated), larger ones in the library's claw head (cad.heads.claw_head),
     its basket sunk HEAD_SINK_MM into the body. -> (metal, stones, places [x, y] that miss the body, places of the
@@ -594,7 +603,7 @@ def seated(metal: trimesh.Trimesh, cam: camera.Camera, seen: list, karat: int = 
     return seats.manifold_to_trimesh(whole), stones, place(set(range(len(px))) - set(order)), place(loose)
 
 
-def _on_ring(element: dict, cam: camera.Camera, r_top: float):
+def _on_ring(element: dict, cam: camera.Camera, r_top: float, karat: int):
     """The library's claw head for the round stone whose girdle is traced on a ring's photo (`shape: head`): it stands
     on the finger's middle plane (y = 0), along the radius that the girdle's middle is seen on, its basket foot sunk
     HEAD_SINK_MM into the band where it meets it. r_top: that top's radius. -> the placed part."""
@@ -614,15 +623,15 @@ def _on_ring(element: dict, cam: camera.Camera, r_top: float):
     if setting not in ('claws', 'bezel'):
         raise ValueError(f"element {element['name']!r}: setting is `claws` or `bezel`, got {setting!r}")
     if setting == 'bezel':
-        head = H.bezel_head('round', width, width, name=element['name'])
+        head = H.bezel_head('round', width, width, name=element['name'], karat=karat)
         gz = float(head.stones[0].position[2])
         if (short := head.meta['bottom'] - (r_top - HEAD_SINK_MM - rho + gz)) > 0:          # its collet down to the band
-            head = H.bezel_head('round', width, width, height=head.meta['height'] + short, name=element['name'])
+            head = H.bezel_head('round', width, width, height=head.meta['height'] + short, name=element['name'], karat=karat)
         return H.place(head, plan.stone_frame(at - out * gz, out))
     tips = element.get('claw_tips')
     made = dict(shape='round', L=width, W=width, n_claws=len(tips) if tips else element.get('claws'),
                 claw_d=round(float(element['claw_px'] * (cam.dist - depth) / cam.focal), 2) if element.get('claw_px') else None,
-                name=element['name'])
+                name=element['name'], karat=karat)
     bare = H.claw_head(**made)
     gz = float(bare.stones[0].position[2])
     v = np.asarray(bare.shape.to_mesh().vert_properties)[:, :3]
@@ -646,12 +655,12 @@ def _on_ring(element: dict, cam: camera.Camera, r_top: float):
     return H.place(head, frame)
 
 
-def headed(metal: trimesh.Trimesh | None, cam: camera.Camera, heads: list, r_top: float) -> tuple[trimesh.Trimesh, list]:
+def headed(metal: trimesh.Trimesh | None, cam: camera.Camera, heads: list, r_top: float, karat: int) -> tuple[trimesh.Trimesh, list]:
     """(metal, stones): a ring's claw heads (`shape: head`) joined to its body, their seats cut through both."""
     from cad import earring_item
     from cad.types import Part
     import seats
-    parts = [_on_ring(element, cam, r_top) for element in heads]
+    parts = [_on_ring(element, cam, r_top, karat) for element in heads]
     if metal is not None:
         whole = m3d.Manifold(m3d.Mesh(np.asarray(metal.vertices, np.float32), np.asarray(metal.faces, np.uint32)))
         parts = [Part('body', 'ornament', whole), *parts]
@@ -659,9 +668,9 @@ def headed(metal: trimesh.Trimesh | None, cam: camera.Camera, heads: list, r_top
     return seats.manifold_to_trimesh(item.solid), [placed.to_export() for placed, _ in item.stones]
 
 
-def ring_head(element: dict, cam: camera.Camera, r_top: float) -> tuple[trimesh.Trimesh, list]:
+def ring_head(element: dict, cam: camera.Camera, r_top: float, karat: int) -> tuple[trimesh.Trimesh, list]:
     """(metal, stones) of one ring head alone."""
-    return headed(None, cam, [element], r_top)
+    return headed(None, cam, [element], r_top, karat)
 
 
 def _oval_camera(order: dict, element: dict, size) -> tuple[camera.Camera, dict, str, str | None]:
@@ -790,6 +799,7 @@ def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, he
             ring_heads: list = (), r_top: float = 0.0) -> str:
     kept = {f.name: order[f.name] for f in fields(Order) if f.name in order and f.name != 'bail'}
     kept.setdefault('design', 'design')
+    kept['karat'] = f'{karat_of(order)}k'
     drawn = [p for p in parts if p['shape'] != 'stones' or p['args'].get('stones')]
     remarks = tuple(f"{p['name']}: {p['buy']}" for p in parts if 'buy' in p)
     told = f', remarks={remarks!r}' if remarks else ''                       # printed on the spec sheet
@@ -802,7 +812,7 @@ def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, he
         args = ''.join(f', {k}={v!r}' for k, v in p['args'].items())
         made = (f"start.hoop(CAMERA['band']['shape'], {bore / 2!r}, camera_of(photo), {heads!r}, {p['args'].get('shoulders')!r})"
                 if p['shape'] == 'hoop' else
-                f"start.ring_head({next(e for e in ring_heads if e['name'] == p['name'])!r}, camera_of(photo), {round(r_top, 3)!r})[0]"
+                f"start.ring_head({next(e for e in ring_heads if e['name'] == p['name'])!r}, camera_of(photo), {round(r_top, 3)!r}, {karat_of(kept)!r})[0]"
                 if p['shape'] == 'head' else
                 f"start.bail(**{p['args']!r})" if p['shape'] == 'bail' else
                 f"start.oval(**{p['args']!r})" if p['shape'] == 'oval' else
@@ -821,10 +831,10 @@ def _script(order: dict, parts: list, cam: camera.Camera, bore: float | None, he
     built = f'start.join([{metal}]{apart})'
     lines = [f'    metal, stones = {built}, []']
     if ring_heads:
-        lines = [f'    metal, stones = start.headed({built}, camera_of(photo), {list(ring_heads)!r}, {round(r_top, 3)!r})']
+        lines = [f'    metal, stones = start.headed({built}, camera_of(photo), {list(ring_heads)!r}, {round(r_top, 3)!r}, {karat_of(kept)!r})']
     if seen and metal:                 # a field alone has no body to seat its stones in
         under, more = ('metal', 'its') if ring_heads else (built, 'stones')
-        lines = [*(lines if ring_heads else []), f'    metal, {more}, _, _ = start.seated({under}, camera_of(photo), {seen!r}, {kept.get("karat", 18)!r})',
+        lines = [*(lines if ring_heads else []), f'    metal, {more}, _, _ = start.seated({under}, camera_of(photo), {seen!r}, {karat_of(kept)!r})',
                  *(['    stones += its'] if ring_heads else [])]
     body += ['def parts(photo):', '    from bench.live import Part', f'    return [{listed}]', '', '',
              'def build(photo):', *lines, f'    return Piece(metal, stones, Order(**{kept!r}{hangs}), camera_of(photo), None{told})', '']
@@ -1048,7 +1058,7 @@ def start(folder) -> dict:
     solids = {p['name']: hoop(cam.band['shape'], r_in, cam, heads, p['args'].get('shoulders')) if p['shape'] == 'hoop'
               else on_band(p['points'], cam, **p['args']) if p.get('on')
               else oval(**p['args']) if p['shape'] == 'oval'
-              else ring_head(next(e for e in ring_heads if e['name'] == p['name']), cam, float(top))[0] if p['shape'] == 'head'
+              else ring_head(next(e for e in ring_heads if e['name'] == p['name']), cam, float(top), karat_of(order))[0] if p['shape'] == 'head'
               else solid(p['shape'], p['points'], cam, p['plane'], **p['args']) for p in drawn}
     hung = None
     if order['kind'] == 'pendant' and not flat and spec.get('bail') != 'none':
@@ -1065,9 +1075,9 @@ def start(folder) -> dict:
     if body := [solids[p['name']] for p in drawn if p['shape'] not in ('stones', 'head')]:     # a field alone has nothing to weld
         joined = join(body, welds, weld=order['kind'] != 'earrings')
     if ring_heads:
-        joined = headed(joined, cam, ring_heads, float(top))[0]
+        joined = headed(joined, cam, ring_heads, float(top), karat_of(order))[0]
     read = [q for p in drawn if p['shape'] == 'stones' for q in p['args']['stones']]
-    setting = seated(joined, cam, read, order.get('karat', 18))[1:] if read and joined is not None else None
+    setting = seated(joined, cam, read, karat_of(order))[1:] if read and joined is not None else None
     width = min(cut.width, fit_photo.WIDTH)
     have = np.logical_or.reduce([fit_photo.shadow(cam, s, width) for s in solids.values()])
     regions = fit_photo.regions(fit_photo._shrunk(mask, width), have, cut.width / width / cam.px_per_mm)
