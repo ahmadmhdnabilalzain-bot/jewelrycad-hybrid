@@ -548,6 +548,8 @@ def build(photo, light: bool = False) -> Piece:
         if behind < WALL - 0.02:
             raise ValueError(f'{behind:.2f} mm of gold behind the pocket, {WALL:g} drawn')
         man, shut = man - room, shut - room
+    # the seats' cuts leave edges of under a millionth of a mm, which close up when the file is written: they go first
+    man, shut = (seats.as_one(m).simplify(1e-4) for m in (man, shut))
     metal = seats.manifold_to_trimesh(man)
     stones = [s.stone() for s in placed()]
     order = checklist.Order('pendant', '18k', 'yellow', design='met447021', stone='diamond_natural',
