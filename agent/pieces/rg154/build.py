@@ -26,6 +26,7 @@ from final_check import ReadStones
 
 PHOTO_PX = 2052                                 # the photo's side: every px reading below is on it
 BORE = 17.35                                    # US 7: the order gave no size
+KARAT = 18                                      # the order's
 BEAD_D = 0.36                                   # the photo's are 32 to 33 px, 0.32; 0.35 is the smallest bead designers cast
                                                 # (knowledge vs_designer_files.csv VS-22), 0.37 to 0.45 x stone (PV-040)
 BAND_T = 1.08                                   # the arm's side wall seen from above at x = 400 px: 32 px = 1.1
@@ -546,7 +547,7 @@ def pave() -> seats.Setting:
     frame[:3, :3] = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]]).T        # u runs round the finger from the head
     patch = seats.SurfacePatch('cylinder', frame, PAVE_N * seats.pave_pitch(PAVE_D), PAVE_D, PAVE_R)
     field = seats.pave_field(patch, PAVE_D, layout='rail', plate=None, bead_height=seats.pave_bead_height(PAVE_D),
-                            clearance=0.5, cone_half_angle_deg=SEAT_CONE_DEG)
+                            clearance=0.5, cone_half_angle_deg=SEAT_CONE_DEG, bead_d=BEAD_D, karat=KARAT)
     # pave_field mills the whole row down to the seats: here only a round pocket for each stone goes under the band's face
     wide = PAVE_D / 2 + 0.005                                          # it fits the stone: no nook is left beside the beads
     low = PAVE_D / 2 - seats.girdle_height(PAVE_D) * np.tan(np.radians(SEAT_CONE_DEG))      # the seat's own cone, carried up
@@ -738,7 +739,7 @@ def build(photo: Path, light: bool = False) -> Piece:
     metal, stones, castings = solid(cam, width, light)
     for s in stones[1:]:                                             # the row is set before the flower hides its beads
         s.extra['set_before'] = 'flower'
-    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg154', joint='laser welded')
+    order = checklist.Order('ring', f'{KARAT}k', 'rose', inner_diameter_mm=BORE, design='rg154', joint='laser welded')
     return Piece(metal, stones, order, cam, list(PHOTO_STONES), remarks=BENCH, parts=tuple(zip(('ring', 'flower'), castings)))
 
 

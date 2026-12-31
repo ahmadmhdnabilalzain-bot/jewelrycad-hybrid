@@ -626,7 +626,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "962afd9f4f30",
+ "rules": "aea3c1979f57",
  "weight": {
   "cast_g": 1.236,
   "stones_g": 0.016,
@@ -1262,7 +1262,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "962afd9f4f30",
+  "rules": "aea3c1979f57",
   "weight": {
    "cast_g": 1.16,
    "stones_g": 0.016,
@@ -1279,7 +1279,9 @@
   },
   "lightening": {
    "strategy": "built lighter",
-   "saved_pct": 6.2
+   "saved_pct": 6.2,
+   "saved_g": 0.08,
+   "says": "the light version saves 0.08 g of gold (6.2 %)"
   }
  },
  "hand_verdict": {
@@ -1340,8 +1342,8 @@
  "stamp": {
   "round": 16,
   "first_signed": "2026-12-30T18:40:19+00:00",
-  "signed": "2026-12-31T07:38:03+00:00",
-  "minutes": 777.7,
-  "sign_minutes": 4.5
+  "signed": "2026-12-31T08:21:25+00:00",
+  "minutes": 821.1,
+  "sign_minutes": 4.6
  }
 }
