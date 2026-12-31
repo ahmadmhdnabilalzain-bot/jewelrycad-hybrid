@@ -3790,3 +3790,13 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: gold_elastic_modulus
+  question: What is the elastic (Young's) modulus of 18k yellow and rose casting gold, as cast, cold worked and age hardened?
+  proposal: 85 GPa (engine/joints/catches.py E_GOLD, a textbook value with no source). It sets every strain limit, yield
+    divided by E. A 10 % wrong E moves the limit by about 10 %, so a spring near its limit passes or is refused wrongly.
+  matters: breaks
+  kind: any sprung clasp
+  to_close: an alloy maker's data sheet or a caster's test that states E for the alloy and its state
+  times: 0
+  improvised: ''
+  status: open
