@@ -1,11 +1,13 @@
 # path<TAB>own render or plot | designer piece rendered | photo; <licence>; <file>:<line that records it> | no licence recorded; kept until done (#112) | not sure. See test_image_sources.py
 agent/pieces/H5/sheet.jpg	no licence recorded; kept until done (#112)
 agent/pieces/N5/sheet.jpg	no licence recorded; kept until done (#112)
+agent/pieces/N6/change.jpg	own render or plot
 agent/pieces/N6/sheet.jpg	no licence recorded; kept until done (#112)
 agent/pieces/N7/sheet.jpg	no licence recorded; kept until done (#112)
 agent/pieces/glbr0031/sheet.jpg	no licence recorded; kept until done (#112)
 agent/pieces/met238030/sheet.jpg	photo; Public domain; agent/pieces/met238030/NOTES.md:5
 agent/pieces/met446732/sheet.jpg	photo; Public domain; agent/pieces/met446732/NOTES.md:3
+agent/pieces/met447021/sheet.jpg	photo; Public domain; agent/pieces/met447021/NOTES.md:3
 agent/pieces/met450957/sheet.jpg	photo; Open Access; agent/pieces/met450957/NOTES.md:1
 agent/pieces/met451447/sheet.jpg	photo; Public domain; agent/pieces/met451447/NOTES.md:3
 agent/pieces/neck10010/sheet.jpg	no licence recorded; kept until done (#112)

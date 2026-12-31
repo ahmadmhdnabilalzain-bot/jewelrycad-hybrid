@@ -23,6 +23,10 @@ Worked example: `pieces/N6/build.py` (diamond studs).
    then `bench.claws.open_claws(metal, stones)` for the file and `Piece(cast, .., as_set=metal)`, so the pictures keep
    the closed look and the sign-off weighs the cast one.
 
+9. **Square posts with bars between them** (a box head): lay posts, bars and seat ring as one distance
+   field (`bench.rods._join`), not bar by bar with a fillet each: those end in small Vs at every rolled edge, where no wheel
+   reaches. Name every joint and its ends to `bench.fillets.check`.
+
 Mistakes already made: front rail as wide as the stone, so that it showed as a gold ring round it (it sits just inside
 the edge); post ball touching the diamond's tip (rule 5, found by the sign-off). Claws drawn as one
 even arc where the photo has an elbow at the stone and a straight leg below it; arms laid over the claws' feet as extra
