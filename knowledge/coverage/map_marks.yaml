@@ -1,0 +1,7 @@
+# Marks and stamps; rows are in knowledge/decisions/.
+kind: marks
+for: [ring, pendant, earring, bracelet, necklace, anklet, brooch, cufflinks, tie_bar]
+all_kinds: true
+asked: 'hallmark|stamp'
+places:
+- {decision: hallmark order, axes: [detail], rows: [hallmark_order], state: weak}

@@ -73,7 +73,7 @@ def test_a_graded_row_shares_its_bead_in_the_gap():
     from cad.types import StonePlacement
     big, small = (StonePlacement("round", (d,), (x, 0.0, 0.0), (0.0, 0.0, 1.0), "pave")
                   for d, x in ((1.4, 0.0), (0.8, 1.22)))
-    beads = plan._shared_beads([big, small])
+    beads = plan._shared_beads([big, small], karat=18)
     assert all(abs(q[0] - 0.76) < 0.02 for q, _, _ in beads), [q[0] for q, _, _ in beads]
 
 
@@ -81,7 +81,7 @@ def test_a_row_junction_has_a_bead_on_each_side():
     from cad.types import StonePlacement
     for pitch in (1.07, 1.27):  # the ribbon's and the star row's
         row = [StonePlacement("round", (1.0,), (i * pitch, 0.0, 0.0), (0.0, 0.0, 1.0), "pave") for i in range(4)]
-        boxes = [b.bounding_box() for b in SL._row_beads(row)]
+        boxes = [b.bounding_box() for b in SL._row_beads(row, karat=18)]
         at = np.array([[(b[0] + b[3]) / 2, (b[1] + b[4]) / 2] for b in boxes])
         bd = max(b[3] - b[0] for b in boxes)
         assert min(b[3] - b[0] for b in boxes) > bd - 0.01, "one bead size a row"
@@ -106,7 +106,7 @@ def test_the_row_beads_are_round_in_close_up():
     import seats
     from cad.types import StonePlacement
     row = [StonePlacement("round", (1.0,), (i * 1.1, 0.0, 0.0), (0.0, 0.0, 1.0), "pave") for i in range(3)]
-    for bead in SL._row_beads(row):
+    for bead in SL._row_beads(row, karat=18):
         ball = seats.manifold_to_trimesh(bead)
         top = ball.face_adjacency_angles[ball.triangles_center[ball.face_adjacency][:, 0, 2] > ball.bounds[1, 2] - 0.15]
         assert np.degrees(top.max()) < 9, np.degrees(top.max())
@@ -151,7 +151,7 @@ def test_a_row_bead_is_small_and_the_sheet_says_what_the_setter_does():
     from cad.types import StonePlacement
     for stone, bead in ((1.1, 0.44), (0.9, 0.40)):
         row = [StonePlacement("round", (stone,), (i * (stone + 0.12), 0.0, 0.0), (0.0, 0.0, 1.0), "pave") for i in range(3)]
-        got = [b.bounding_box() for b in SL._row_beads(row)]
+        got = [b.bounding_box() for b in SL._row_beads(row, karat=18)]
         assert all(abs(b[3] - b[0] - bead) < 0.005 for b in got), (stone, [b[3] - b[0] for b in got])
     spec = D.finalize(D.from_dict(json.loads(json.dumps(READINGS["rg154"]["spec"]))))
     _, rep = plan.build(I.design_intent(spec, us_size=7, karat=18).to_dict(), karat=18)
