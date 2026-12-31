@@ -66,7 +66,9 @@ STONE_D = [0.9, 1.2, 1.3, 1.25, 1.15, 0.9]      # read 0.96, 1.26, 1.36, 1.28, 1
 TAIL_FROM, TAIL_DIVE = -1.75, 1.1               # x where the arch turns down, and how fast
 STONE_GAP = 0.05                                # this between two girdles
 RIM = 0.10                                      # the ribbon's rim over the girdles: tables stand just proud of it
-RIBBON_T, RIBBON_T_LIGHT = 0.95, 0.80           # rim to underside; the underside is hidden
+RIBBON_T, RIBBON_T_LIGHT = 0.95, 0.62           # rim to underside; the underside is hidden
+LIGHT_FROM = (0.25, 0.50)                        # mm from the ribbon's nearer edge: thinner from the first, as thin as that at the second
+LIGHT_ALONG = (-1.35, -0.95)                     # and along it: its left end shows its underside from the side, so that stays
 LIP, BEAD_LIP, CALMLY = 0.11, 0.05, 1.20         # metal beside every girdle and bead: on the photo the end stones reach the
                                                 # ribbon's very edge, which nobody can cast or set. The line gives way over
                                                 # this length, so that it stays one S
@@ -108,10 +110,8 @@ BEAD_HIGH = 0.42                                # over the seat (seats.RULES bea
 END_TURN, END_BITE, END_LIP = (30.0, 31.0), 0.115, 0.14                         # degrees: the photo's end beads leave 177 of their stone bare, it could slide out
 BEAD_BITE = 0.09                                # a bead reaches this far over a girdle
 END_BEADS_PX = [(1080, 1200), (1740, 1313)]
-CONE_DEG = 47.0                                 # each pocket is one cone from its hole to the rim: it carries the pavilion, and
-                                                # between two pockets it leaves a cusp from the rim down to the bead, as the
-                                                # photo's bright cut has
-WEB_UNDER = 0.15                                # between two stones the web ends this far under the girdles, at the seats' ledges
+SEAT_ROOM = 0.015                                # mm the seat stands off the girdle's middle
+WEB_UNDER = 0.15                                # between two stones the web ends this far under the girdles
 FILLET = 0.12
 STEP = 0.026                                    # the grid
 SOFT = 2.4                                      # 2 = a circle
@@ -288,7 +288,7 @@ class Slab:
             near = ((uv > box.min(0) - 1) & (uv < box.max(0) + 1)).all(1)
             if near.any():
                 side[near] = np.minimum(side[near], self.outline.distance(uv[near]))
-        return rounded(side, q[:, 2], self.low(q[:, 0]) if callable(self.low) else self.low, self.high, self.r_low,
+        return rounded(side, q[:, 2], self.low(q[:, :2]) if callable(self.low) else self.low, self.high, self.r_low,
                        self.r_high(q[:, 0]) if callable(self.r_high) else self.r_high)
 
 
@@ -415,7 +415,15 @@ def ribbon(cam, face: Arch, thick: float) -> Slab:
     up, low = widened(up, discs), widened(low, discs)
     line = np.vstack([up, up[-1] + RIBBON_TAIL_RIGHT, low, low[-1] + RIBBON_TAIL_LEFT])
     at = (len(up), len(up) + 1, len(line) - 3, len(line) - 2)
-    return Slab(rim, Outline(dense(line, at)), lambda s: -deep(s), 0.0, RIBBON_UNDER, RIBBON_EDGE)
+
+    def under(q):
+        """The underside. The lighter weight is thinner only between its two edges and beside its left end, which show."""
+        inside = np.minimum(np.interp(q[:, 0], *up[np.argsort(up[:, 0])].T) - q[:, 1], q[:, 1] - np.interp(q[:, 0], *low[np.argsort(low[:, 0])].T))
+        k = np.clip((inside - LIGHT_FROM[0]) / (LIGHT_FROM[1] - LIGHT_FROM[0]), 0, 1)
+        k = np.minimum(k, np.clip((q[:, 0] - LIGHT_ALONG[0]) / (LIGHT_ALONG[1] - LIGHT_ALONG[0]), 0, 1))
+        k = k * k * (3 - 2 * k)
+        return -(1 - k) * deep(q[:, 0], full=RIBBON_T) - k * deep(q[:, 0])
+    return Slab(rim, Outline(dense(line, at)), under, 0.0, RIBBON_UNDER, RIBBON_EDGE)
 
 
 def brace(cam) -> Slab:
@@ -481,11 +489,13 @@ def bead_frames(cam, face: Arch, girdles) -> list[np.ndarray]:
     return [seats.frame_at(face.place(*q), face.normal(*q)) for q in out]
 
 
-def mouth(d: float, frame) -> m3d.Manifold:
-    """Over the girdle the seat opens as one cone, up through the rim."""
-    open_ = np.tan(np.radians(CONE_DEG))
-    turn = m3d.Manifold.revolve(m3d.CrossSection([[(0, 0), (d / 2, 0), (d / 2 + 0.8 * open_, 0.8), (0, 0.8)]]), 128)
-    return seats.place(turn, frame)
+def mouth(d: float) -> m3d.Manifold:
+    """From the rim of the library's bearing cone (seat plane, z = 0) the seat opens on as one cone, past the girdle and up
+    through the rim. The library's own opening is a cylinder: it leaves a ledge 0.08 mm wide here, too fine to print."""
+    rim, middle = seats.RULES['cone_rim_ratio'] * d / 2, seats.girdle_level('round', d)
+    out = (d / 2 + SEAT_ROOM - rim) / middle
+    top = middle + 0.8
+    return m3d.Manifold.revolve(m3d.CrossSection([[(0, -0.01), (rim - 0.01 * out, -0.01), (rim + top * out, top), (0, top)]]), 128)
 
 
 def settings(cam, face: Arch):
@@ -493,8 +503,10 @@ def settings(cam, face: Arch):
     beads = bead_frames(cam, face, girdles)
     sets = []
     for d, f in zip(STONE_D, girdles):
-        s = seats.seat_only(d, seats.offset_frame(f, -seats.girdle_height(d, 'seat')), depth=2.0, hole_ratio=0.5)
-        s.cutters.append(mouth(d, f))
+        under = seats.offset_frame(f, -seats.girdle_height(d, 'seat'))
+        s = seats.seat_only(d, under, depth=2.0, hole_ratio=0.5)
+        cone = seats.round_seat_cutter(d, 2.0, 0.5, clearance=0.0)          # the library's cone and hole, with its record
+        s.cutters[:] = [seats.place(seats.cq_to_manifold(cone), under), seats.place(mouth(d), under)]
         sets.append(s)
     for i in range(5):                                                # the web between two stones
         a, b = beads[2 * i][:3, 3], beads[2 * i + 1][:3, 3]

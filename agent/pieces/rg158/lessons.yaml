@@ -19,3 +19,17 @@
   proof: swelling under the ribbon 0.026 mm before, 0.000 after
   element: gallery.bridge
   piece: rg158
+- what: the first full sign-off failed after every quick check had passed
+  seen: four of six stones not held (bare arc 186 to 360 degrees), an opening at 0.58 of the photo's, the stones' height not read
+  cause: quick_check looks at none of the three
+  cure: before signing run quality.stone_checks, openings.compare and gem_fit.check; cut the library's own seat (clearance 0) and open its cone upwards, so that the record stays true
+  proof: bare arcs 128 to 145 degrees, no fault and no open line from gem_fit, printers that accept it 9 of 10 instead of 5
+  element: motif.scroll
+  piece: rg158
+- what: a lighter version was refused twice because the thinner underside showed
+  seen: 0.10 to 0.12 mm2 of loss, each time from another side
+  cause: the hidden underside was guessed, not looked up
+  cure: build it far too thin once, let shown_loss (area limit at 0.005 in a scratch script) list every ray that sees it, and keep the full wall there
+  proof: nothing seen lost, even with the scratch limit at 0.02 mm2
+  element: motif.scroll
+  piece: rg158
