@@ -653,6 +653,20 @@ def test_a_named_groove_counts_where_the_casting_is_turned_for_the_pattern():
     assert off > 0.3 and np.allclose(at, (2.8, 0, 0.6), atol=(0.8, 2.2, 0.5)), (off, at)     # told on the body, at the groove
 
 
+def test_a_body_with_two_axes_almost_alike_is_still_laid_on_its_copy():
+    """glbr0031's curled links: seven of fourteen copies were read as 1.5 mm off."""
+    g = np.random.default_rng(1)
+    body = _box(10, 4, 4.02)
+    for _ in range(3):
+        x, side, size = g.uniform(-4, 4), int(g.integers(4)), g.uniform(0.5, 0.9)
+        body += _box(size, size, size, (x, 0, 2.0 + size / 3)).rotate((90 * side, 0, 0))
+    rng = np.random.default_rng(3)
+    for turn in range(3):          # the copy's skin is cut into other triangles, as a curled link's is
+        cast = body.rotate(tuple(rng.uniform(0, 360, 3))).translate(tuple(rng.uniform(-20, 20, 3))).refine(3)
+        off = split._differs(_mesh(cast), _mesh(body), [])[0]
+        assert off <= split.SHAPE_MM, (turn, off)
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

@@ -146,6 +146,34 @@ def _sample(m: trimesh.Trimesh) -> np.ndarray:
     return np.vstack([corners, trimesh.sample.sample_surface(m, SHAPE_POINTS, seed=0)[0]])
 
 
+def _skin(m: trimesh.Trimesh, about) -> tuple[np.ndarray, np.ndarray]:
+    """(points from `about`, their areas) that integrate any polynomial up to the fifth power over the skin exactly
+    (Dunavant's seven-point rule), so a moment does not depend on how the skin is cut into triangles."""
+    s15 = math.sqrt(15)
+    rows, weights = [(1 / 3, 1 / 3, 1 / 3)], [9 / 40]
+    for a, w in (((6 - s15) / 21, (155 - s15) / 1200), ((6 + s15) / 21, (155 + s15) / 1200)):
+        rows += [(1 - 2 * a, a, a), (a, 1 - 2 * a, a), (a, a, 1 - 2 * a)]
+        weights += [w] * 3
+    points = np.einsum('qk,tkx->tqx', np.array(rows), np.asarray(m.triangles)).reshape(-1, 3)
+    return points - about, np.outer(m.area_faces, weights).ravel()
+
+
+def _own_frame(m: trimesh.Trimesh) -> tuple[np.ndarray, np.ndarray] | None:
+    """(centre, axes as rows) that any turned and shifted copy of the mesh shares: from two uneven moments of its skin.
+    None: the shape is too even to give them (then its axes and their turns are tried)."""
+    r, w = _skin(m, m.center_mass)
+    rr = (r * r).sum(1)
+    u, v = ((w * rr ** k) @ r / w.sum() for k in (1, 2))
+    if np.linalg.norm(u) < 1e-6:
+        return None
+    x = u / np.linalg.norm(u)
+    y = v - (v @ x) * x
+    if np.linalg.norm(y) < 1e-6 * max(np.linalg.norm(v), 1.0):
+        return None
+    y /= np.linalg.norm(y)
+    return m.center_mass, np.array([x, y, np.cross(x, y)])
+
+
 def _turns(a: np.ndarray, b: np.ndarray):
     """Rigid moves (never a mirror) that may lay point cloud a on b: as it lies, then axis on axis, each way round and
     by eighths about each, for a body with two axes alike."""
@@ -176,7 +204,13 @@ def _differs(cast: trimesh.Trimesh, body: trimesh.Trimesh, additions) -> tuple[f
     a, b = _sample(cast), _sample(body)
     tree = cKDTree(b)
     pick = a[:: max(1, len(a) // 400)]
-    starts = sorted(_turns(a, b), key=lambda t: float(np.median(tree.query(trimesh.transform_points(pick, t))[0])))[:6]
+    mine, theirs = _own_frame(cast), _own_frame(body)
+    exact = []
+    if mine and theirs:
+        exact = [np.eye(4)]
+        exact[0][:3, :3] = theirs[1].T @ mine[1]
+        exact[0][:3, 3] = theirs[0] - exact[0][:3, :3] @ mine[0]
+    starts = sorted([*exact, *_turns(a, b)], key=lambda t: float(np.median(tree.query(trimesh.transform_points(pick, t))[0])))[:6]
     best = (math.inf, None, None)
     for start in starts:
         move = trimesh.registration.icp(pick, b, initial=start, reflection=False, scale=False, max_iterations=40)[0]
@@ -209,7 +243,7 @@ def _differs(cast: trimesh.Trimesh, body: trimesh.Trimesh, additions) -> tuple[f
 
 def _print(m: trimesh.Trimesh) -> tuple:
     """A fingerprint of a shape that no turn or shift changes and a mirror does (when the shape has a hand)."""
-    r, w = m.triangles_center - m.center_mass, m.area_faces
+    r, w = _skin(m, m.center_mass)
     c = (r * w[:, None]).T @ r / w.sum()
     rr = (r * r).sum(1)
     u, v = ((w * rr ** k) @ r / w.sum() for k in (1, 2))
