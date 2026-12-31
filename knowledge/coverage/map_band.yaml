@@ -1,0 +1,7 @@
+# Plain, wide and stacking bands; rows are in knowledge/decisions/.
+kind: band
+for: [ring.band, ring.stacking]
+asked: 'stacking|wide band'
+places:
+- {decision: wide band over knuckle, axes: [detail], rows: [wide_band_over_knuckle], state: weak}
+- {decision: stacking band floor, axes: [detail], rows: [stacking_band_floor], state: weak}

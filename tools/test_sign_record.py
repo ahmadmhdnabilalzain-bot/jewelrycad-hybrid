@@ -284,6 +284,20 @@ def test_the_records_written_beside_are_not_tracked_by_git():
     assert 'agent/pieces/*/sign_off.failed.json' in ignored and 'agent/pieces/*/sign_off.trial.json' in ignored
 
 
+def test_a_piece_that_comes_out_refused_is_told_by_the_exit_code():
+    def rc(record):
+        was, R.sign = R.sign, lambda *a, **k: record
+        try:
+            return R.main(['sign', 'x'])
+        finally:
+            R.sign = was
+    good = {'castable': True, 'grams': 1.0, 'lightweight': {'grams': 0.9}, 'lightweight_reason': None}
+    assert rc(good) == 0
+    assert rc(good | {'lightweight': None, 'lightweight_reason': 'nothing left to take off'}) == 0      # none made: no refusal
+    assert rc(good | {'castable': False}) == 1
+    assert rc(good | {'lightweight': None, 'lightweight_reason': 'the lighter metal (shell) fails the sign-off: walls'}) == 1
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
