@@ -48,7 +48,7 @@ The founder's order is chat, then payment, then the build, and there are no refu
 - A picture made from the engine's own chain can prove the road only (question, answer, mend, sign-off), **not** that a
   customer's picture is matched. It is not to be counted as a solved picture. The real case stays open.
 
-## Proposal, not built: links that run into each other
+## Proposal, approved by the lead, not built: links that run into each other
 
 The customer wants "the same chain"; a picture whose links interpenetrate cannot be matched opening by opening.
 
@@ -68,6 +68,16 @@ The customer wants "the same chain"; a picture whose links interpenetrate cannot
 - **Before building**: the engine must prove long links hold (it did not for 7.4 mm; the cause in
   `cad/bracelets/check.py` is not yet found). This replaces one photo check by another for one asked case: the lead's and
   the founder's call.
+
+The lead's conditions (start after the suite's hash is merged):
+
+1. The customer's sentence names the change in mm and says the look stays, in the customer's language.
+2. The yes is stored with the order; the check reads the stored yes, never the build script.
+3. Planted case 7: links right, but another thing in the picture changed (a charm or the clasp missing). Case 8: an openly
+   visible gap between links closed up.
+4. First find why `holds` fails at 7.4 mm in `cad/bracelets/check.py` (a finding for all chains). Read the escape search
+   changed on `claude/night-piece-3` (94d874db) before that. A wrong check is mended with a planted link that does fall
+   off; wrong links: the builder learns the limit.
 
 ## Seen while building the proof (not from this branch's changes)
 
