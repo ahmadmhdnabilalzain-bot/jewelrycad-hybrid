@@ -520,13 +520,16 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         # each part is its own casting: written, judged alone, and the stones set before it goes on read without it
         unsound, joint_notes = joint.check(sent, parts, order.joint)
         failing += unsound
-        written = []
+        written, part_machines = [], {}
         for name, part in parts:
             path = out_dir / f'{order.design}_{name}.stl'
             export.export_stl(export.clean_for_stl(part)[0], path)
             written.append((name, trimesh.load(path)))
             files = {**files, f'stl_{name}': path}
-            alone, _ = castability.analyse(written[-1][1].triangles, kind=order.kind, karat=karat, scale=1.0)
+            alone, thick = castability.analyse(written[-1][1].triangles, kind=order.kind, karat=karat, scale=1.0)
+            # the joined piece can hide what a printer or caster refuses in one casting
+            part_machines[name] = machines.table(written[-1][1], order, thick)
+            failing += [f'part {name}: {line}' for line in machines.no_route(part_machines[name])]
             failing += [f'part {name}: {line}' for line in casting_failures(alone)]
             failing += [f"part {name}: nick: {n['depth_mm']:.3f} mm deep at {n['at']}" for n in nicks.find(written[-1][1])[:3]]
         shut, places = joint.setter_room(sent, stones, written)
@@ -570,6 +573,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
            'stone_plan': plan,
            'files': {k: str(v) for k, v in files.items() if isinstance(v, (str, Path))}}
     rep['machines'] = made_by
+    if order.joint:
+        rep['part_machines'] = part_machines
     rep['setter'] = [{k: v for k, v in r.items() if k != 'touches'} for r in places]
     rep['camera'] = seen_by
     rep['rules'] = rules_version()
