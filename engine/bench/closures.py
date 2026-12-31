@@ -45,7 +45,7 @@ import trimesh
 import seats
 from joints.base import Motion, HEAD_T, RIVET_HEAD_OVER, rotation_about
 from joints.catches import spring_limit
-from joints.check import escape_offset
+from joints.check import _threaded, escape_offset
 
 TOUCH_MM3 = 1e-3            # overlap that is a rounding error
 WEAR = 0.0025
@@ -869,7 +869,9 @@ def check(metal, order, assembly=None, findings=(), castings=()) -> tuple[list[s
         bad, said = _closure_failures(c, cast, bought, shells, declared, karat, order.colour)
         failing += bad
         notes += said
-    failing += _loop_failures(assembly, castings)
+    threaded, held = _loop_failures(assembly, castings)
+    failing += threaded
+    asked += held
     asked = [line if 'declare it:' in line else f'{line}; {HOW}' for line in asked]
     if REFUSE_UNDECLARED:
         failing += asked
@@ -879,7 +881,7 @@ def check(metal, order, assembly=None, findings=(), castings=()) -> tuple[list[s
 
 
 def _linked(a: m3d.Manifold, b: m3d.Manifold) -> bool:
-    """One loop goes through the other. Not split.threaded: its reach is one ring's width, and two linked rings can
+    """Neither gets away from the other: with _threaded (a loop through an opening), two loops. Not split.threaded: its reach is one ring's width, and two linked rings can
     move further than that against each other."""
     x, y = (np.reshape(s.bounding_box(), (2, 3)) for s in (a, b))
     if not ((x[0] < y[1]).all() and (y[0] < x[1]).all()):
@@ -888,19 +890,27 @@ def _linked(a: m3d.Manifold, b: m3d.Manifold) -> bool:
     return escape_offset(a, b, reach=reach, step=0.3, tilts=False) is None
 
 
-def _loop_failures(assembly, castings) -> list[str]:
-    """Two loops threaded through each other can only be cast threaded: in one file."""
+def _loop_failures(assembly, castings) -> tuple[list[str], list[str]]:
+    """(refused, asked). Two loops threaded through each other can only be cast threaded, in one file. Held with no loop
+    through any opening is a catch or a trap: how it goes together is then asked for."""
     if assembly is None or not castings:
-        return []
+        return [], []
     files = [seats.trimesh_to_manifold(c[1]).decompose() for c in castings]
     home = {n: [i for i, shells in enumerate(files) if any(_same(m, s) for s in shells)] for n, m in assembly.parts}
-    solids, out = dict(assembly.parts), []
+    solids, out, asked = dict(assembly.parts), [], []
     released = dict(solids)                     # as they are put together: what a press gives way has given way
     for h in (*getattr(assembly, 'hinges', ()), *getattr(assembly, 'closures', ())):
         released.update(h.pressed)
     for a, b in assembly.links:
-        if a in solids and b in solids and home[a] and home[b] and not set(home[a]) & set(home[b]) \
-                and _linked(solids[a], solids[b]) and _linked(released[a], released[b]):
+        if not (a in solids and b in solids and home[a] and home[b] and not set(home[a]) & set(home[b])
+                and _linked(released[a], released[b])):                     # no way out, the catch pressed
+            continue
+        if _threaded(solids[a], solids[b]) or _threaded(solids[b], solids[a]):
             out.append(f'{a} and {b}: they cannot be put together: two closed loops threaded through each other, cast in '
                        'two files, neither with a gap or a cut')
-    return out
+        else:
+            asked.append(f'{a} and {b}: no answer to how they go together: cast apart, and neither comes away from the other. '
+                         'If a catch gives, declare it pressed (Closure.pressed)')
+    return out, asked
+
+

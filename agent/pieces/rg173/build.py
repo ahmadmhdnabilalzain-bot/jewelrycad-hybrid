@@ -122,6 +122,8 @@ BENCH = ('Setting the seven stones of the disc. As cast, the six inner beads lea
          'Then look at the six inner beads under a loupe: each must lie on its three stones, with no crack at its foot.',
          'Polish the rim and the field by hand, no hard wheel over the rim: take at most 0.03 to 0.05 mm off. The lower left of the rim '
          'is the thinnest place (0.23 to 0.25 mm just under its crest): polish it lightly.',
+         'Beside the two bottom stones the rim itself is the wall of the seat: 0.24 and 0.26 mm at the girdle, 0.22 to 0.23 mm just above, '
+         'over a height of about 0.13 mm. Never widen those two seats outward, and leave that spot out when polishing.',
          'The wall of the small bezel round its light hole is 0.43 mm thick under the stone. It is meant: the bezel is as wide as in the '
          'photo, and the hole lets light in and lets the stone be cleaned.',
          'The band is 1.00 mm high and 0.72 mm wide beside the disc. The width is the photo\'s, and slimmer than usual for a ring worn '
@@ -455,9 +457,8 @@ def build(photo: Path, light: bool = False) -> Piece:
     overlap = look.outline(photo, cam, metal)['overlap']
     if overlap < MIN_OUTLINE:
         raise ValueError(f'the ring covers {overlap} of the photo\'s outline, under {MIN_OUTLINE}: is this the photo of rg173?')
-    # The small bezel's wall round its light hole is 0.435 mm, and meant (NOTES 15). Order.wall_mm does not say so, on purpose: it
-    # would hold the whole ring to that figure, and final_check.check_wall reads the open groove outside the disc's rim as a hollow.
-    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg173')
+    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg173',
+                            hollow='light hole under the small stone', wall_mm=0.43)   # the bezel's wall round it (NOTES 15)
     return Piece(metal, gems, order, cam, counted(), remarks=BENCH)
 
 

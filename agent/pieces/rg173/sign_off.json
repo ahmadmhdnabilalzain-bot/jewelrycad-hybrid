@@ -6,7 +6,6 @@
   "casting: flow: 1 masses need their own feeder (0 severe)",
   "band.width: 0.8 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 58 deg from the head, (7.81, -0.06, 4.82): under 1.0 mm over 81 deg of the band",
   "band.width.head: 0.7 mm (limit 0.9 mm; CONVENTIONS \u00a72, under the head) at 25 deg from the head, (3.92, 1.34, 8.29): under 0.9 mm over 40 deg of the band",
-  "wall.hollow: 0.435 mm (limit 0.24 mm; HANDOVER.md 8 Metal; casting_rules.csv cast.wall.abs_min) at (-0.19, -0.36, 10.11): an undeclared wall 0.43 mm over 3.1 mm2 under a stone seat: open until the builder declares it",
   "rubber mould: 19% of the skin is shaded from both halves pulled along y: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
   "setter: tightest: stone 7 has 0.03 mm to spare on its way in, the pusher 0.29 mm at a claw or bead of stone 2, the graver 0.30 mm at a claw or bead of stone 2",
   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
@@ -26,6 +25,7 @@
   "Order: the middle stone first; then the six outer stones, let in from the rim side; then push all twelve beads down on to the stones. The single stone comes last. Its seat has only 0.005 mm of room round the girdle as drawn, before shrinkage: try the real stone before anything else, open the seat if it does not drop in, then rub the lip over all round.",
   "Then look at the six inner beads under a loupe: each must lie on its three stones, with no crack at its foot.",
   "Polish the rim and the field by hand, no hard wheel over the rim: take at most 0.03 to 0.05 mm off. The lower left of the rim is the thinnest place (0.23 to 0.25 mm just under its crest): polish it lightly.",
+  "Beside the two bottom stones the rim itself is the wall of the seat: 0.24 and 0.26 mm at the girdle, 0.22 to 0.23 mm just above, over a height of about 0.13 mm. Never widen those two seats outward, and leave that spot out when polishing.",
   "The wall of the small bezel round its light hole is 0.43 mm thick under the stone. It is meant: the bezel is as wide as in the photo, and the hole lets light in and lets the stone be cleaned.",
   "The band is 1.00 mm high and 0.72 mm wide beside the disc. The width is the photo's, and slimmer than usual for a ring worn daily: it can bend. Ask the caster for a yes to it, and tell the wearer to take the ring off for sport, housework and sleep.",
   "nicks not judged by measuring on: left (8%), right (12%), front (29%), back (49%), top (75%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
@@ -80,7 +80,7 @@
   ],
   "casting": null,
   "steps": [
-   "print resin",
+   "wax pattern: printed, or injected from a rubber mould",
    "invest",
    "burnout",
    "cast",
@@ -635,7 +635,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "3a41d0a5876b",
+ "rules": "189e6cd7f98f",
  "weight": {
   "cast_g": 1.286,
   "stones_g": 0.016,
@@ -659,7 +659,6 @@
    "casting: flow: 1 masses need their own feeder (0 severe)",
    "band.width: 0.8 mm (limit 1 mm; castability.THRESHOLDS['shank']) at 63 deg from the head, (8.20, -0.16, 4.12): under 1.0 mm over 88 deg of the band",
    "band.width.head: 0.7 mm (limit 0.9 mm; CONVENTIONS \u00a72, under the head) at 25 deg from the head, (3.92, 1.34, 8.29): under 0.9 mm over 40 deg of the band",
-   "wall.hollow: 0.435 mm (limit 0.24 mm; HANDOVER.md 8 Metal; casting_rules.csv cast.wall.abs_min) at (-0.21, -0.35, 10.12): an undeclared wall 0.43 mm over 3.2 mm2 under a stone seat: open until the builder declares it",
    "rubber mould: 19% of the skin is shaded from both halves pulled along y: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
    "setter: tightest: stone 7 has 0.03 mm to spare on its way in, the pusher 0.28 mm at a claw or bead of stone 2, the graver 0.29 mm at a claw or bead of stone 2",
    "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
@@ -680,6 +679,7 @@
    "Order: the middle stone first; then the six outer stones, let in from the rim side; then push all twelve beads down on to the stones. The single stone comes last. Its seat has only 0.005 mm of room round the girdle as drawn, before shrinkage: try the real stone before anything else, open the seat if it does not drop in, then rub the lip over all round.",
    "Then look at the six inner beads under a loupe: each must lie on its three stones, with no crack at its foot.",
    "Polish the rim and the field by hand, no hard wheel over the rim: take at most 0.03 to 0.05 mm off. The lower left of the rim is the thinnest place (0.23 to 0.25 mm just under its crest): polish it lightly.",
+   "Beside the two bottom stones the rim itself is the wall of the seat: 0.24 and 0.26 mm at the girdle, 0.22 to 0.23 mm just above, over a height of about 0.13 mm. Never widen those two seats outward, and leave that spot out when polishing.",
    "The wall of the small bezel round its light hole is 0.43 mm thick under the stone. It is meant: the bezel is as wide as in the photo, and the hole lets light in and lets the stone be cleaned.",
    "The band is 1.00 mm high and 0.72 mm wide beside the disc. The width is the photo's, and slimmer than usual for a ring worn daily: it can bend. Ask the caster for a yes to it, and tell the wearer to take the ring off for sport, housework and sleep.",
    "nicks not judged by measuring on: left (12%), right (5%), front (32%), back (49%), top (69%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
@@ -734,7 +734,7 @@
    ],
    "casting": null,
    "steps": [
-    "print resin",
+    "wax pattern: printed, or injected from a rubber mould",
     "invest",
     "burnout",
     "cast",
@@ -1289,7 +1289,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "3a41d0a5876b",
+  "rules": "189e6cd7f98f",
   "weight": {
    "cast_g": 1.226,
    "stones_g": 0.016,
@@ -1324,8 +1324,8 @@
  },
  "judged": {
   "card": "agent/JUDGE.md",
-  "date": "2026-12-22",
-  "round": null,
+  "date": "2026-12-31",
+  "round": 28,
   "yes": 3,
   "of": 3,
   "same_piece": true,
@@ -1336,41 +1336,164 @@
   ],
   "weak": [
    [
-    "band thickness at the front arms (WEAK, main)",
-    "band section and edges (WEAK, minor)",
-    "rim of the large head (WEAK, main)",
-    "side wall of the large head (WEAK, minor)",
-    "plate around the cluster stones (WEAK, minor)",
-    "small bezel rim (WEAK, minor)"
+    "collars at the outer six beads (WEAK, minor)",
+    "rim of the small bezel (WEAK, minor)"
    ],
    [
-    "Band thickness and taper (WEAK, main)",
-    "Band section and edges (WEAK, minor)",
-    "Rim of the large head (WEAK, main)",
-    "Plate under the cluster stones (WEAK, minor)",
-    "Rim of the small bezel (WEAK, minor)"
+    "field inside the rim (WEAK, main)",
+    "disc rim (WEAK, main)",
+    "neck (WEAK, minor)",
+    "small bezel (WEAK, minor)",
+    "band near the head (WEAK, minor)"
    ],
    [
-    "Band thickness and section (WEAK, main)",
-    "Band edges and inner face (WEAK, minor)",
-    "Rim of the large head (WEAK, main)",
-    "Metal bed around the cluster stones (WEAK, minor)",
-    "Bezel of the small stone (WEAK, minor)",
-    "Joint of the left band end to the small bezel (WEAK, minor)"
+    "step inside the lip (WEAK, minor)"
    ]
   ],
   "worst": [
-   "slim the two front arms of the band by about a quarter to a third and taper them towards the heads; next, cut the crisp step into the rim of the large head.",
-   "the rim of the large head: replace the plain broad rounded rim with a narrow crisp raised lip, a fine step around its outside and a clean inner bevel meeting a smooth, gap-free plate around the seven stones.",
-   "the rim of the large round head: cut the fine groove and add the narrow inner lip, so that it reads as a crisp stepped border instead of one plain rounded rim."
+   "the collars at the outer six beads, too flat.",
+   "the disc rim, narrower than the photo's.",
+   "the step inside the lip, on the left, 0.08 mm at its shallowest."
   ],
-  "build": "4158acf5ee4a"
+  "remarks": [
+   {
+    "id": "1.10",
+    "grade": "WEAK",
+    "main": false,
+    "element": "collars at the outer six beads",
+    "photo": "clear curved ridges running from each bead to the rim",
+    "build": "same place, but flatter, they hardly show in polish",
+    "on": "199e26265705953d",
+    "closed": {
+     "how": "measured",
+     "build": "199e26265705953d",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/rg173/sheet.jpg",
+     "measurement": "rises 0.11 mm out of the dip between two beads (11.04 against 10.93, 1.70 mm from the disc's middle)"
+    }
+   },
+   {
+    "id": "1.11",
+    "grade": "WEAK",
+    "main": false,
+    "element": "rim of the small bezel",
+    "photo": "rolled, with an inner step round the stone",
+    "build": "plain, a little flatter",
+    "on": "199e26265705953d",
+    "closed": {
+     "how": "measured",
+     "build": "199e26265705953d",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/rg173/sheet.jpg",
+     "measurement": "0.32 mm wall, a little flatter than the photo"
+    }
+   },
+   {
+    "id": "2.4",
+    "grade": "WEAK",
+    "main": true,
+    "element": "field inside the rim",
+    "photo": "dark trough along the upper half, soft collars round the stones",
+    "build": "same layout, smooth; collars lower and softer",
+    "on": "199e26265705953d",
+    "closed": {
+     "how": "measured",
+     "build": "199e26265705953d",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/rg173/sheet.jpg",
+     "measurement": "trough about 0.18 mm under the rim over the upper half; collars 0.08 to 0.10 mm above the trough round the three upper stones"
+    }
+   },
+   {
+    "id": "2.5",
+    "grade": "WEAK",
+    "main": true,
+    "element": "disc rim",
+    "photo": "broad soft cushion with a crisp line at its inner foot",
+    "build": "rounded, about three quarters as wide at the left",
+    "on": "199e26265705953d",
+    "closed": {
+     "how": "measured",
+     "build": "199e26265705953d",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/rg173/sheet.jpg",
+     "measurement": "0.33 to 0.37 mm from trough to outer edge at most places"
+    }
+   },
+   {
+    "id": "2.7",
+    "grade": "WEAK",
+    "main": false,
+    "element": "neck",
+    "photo": "broad smooth hollow, small lip at the disc",
+    "build": "as broad and hollow; no lip, meets the small setting lower",
+    "on": "199e26265705953d",
+    "closed": {
+     "how": "measured",
+     "build": "199e26265705953d",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/rg173/sheet.jpg",
+     "measurement": "1.64 mm wide mid-way"
+    }
+   },
+   {
+    "id": "2.8",
+    "grade": "WEAK",
+    "main": false,
+    "element": "small bezel",
+    "photo": "rounded rim, fine step inside, closing on the stone",
+    "build": "plainer, rounder ring, not yet closed on the stone",
+    "on": "199e26265705953d",
+    "closed": {
+     "how": "measured",
+     "build": "199e26265705953d",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/rg173/sheet.jpg",
+     "measurement": "lip 0.32 mm thick, 0.14 mm above the girdle; rubbing it over closes it"
+    }
+   },
+   {
+    "id": "2.10",
+    "grade": "WEAK",
+    "main": false,
+    "element": "band near the head",
+    "photo": "long lines along the arm",
+    "build": "plain round",
+    "on": "199e26265705953d",
+    "closed": {
+     "how": "measured",
+     "build": "199e26265705953d",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/rg173/sheet.jpg",
+     "measurement": "plain round 1.00 x 0.80 mm; the lines may be only reflections"
+    }
+   },
+   {
+    "id": "3.5",
+    "grade": "WEAK",
+    "main": false,
+    "element": "step inside the lip",
+    "photo": "steep and crisp, one dark line all round",
+    "build": "there all round, but softer and on the left shallower",
+    "on": "199e26265705953d",
+    "closed": {
+     "how": "measured",
+     "build": "199e26265705953d",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/rg173/sheet.jpg",
+     "measurement": "0.08 to 0.26 mm deep, measured every 15 degrees"
+    }
+   }
+  ],
+  "short": false,
+  "build": "199e26265705953d",
+  "finish": "as delivered"
  },
  "stamp": {
   "round": 28,
   "first_signed": "2026-12-30T18:40:19+00:00",
-  "signed": "2026-12-31T18:01:21+00:00",
-  "minutes": 1401.0,
-  "sign_minutes": 4.1
+  "signed": "2026-12-31T21:26:10+00:00",
+  "minutes": 1605.8,
+  "sign_minutes": 7.6
  }
 }

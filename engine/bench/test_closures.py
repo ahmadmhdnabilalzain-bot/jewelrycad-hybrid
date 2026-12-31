@@ -14,6 +14,7 @@ import numpy as np
 import seats
 import trimesh
 from bench import checklist, closures as C, rods
+from cad import bracelets as K
 from cad.bracelets import model
 from joints.base import Motion, rivet
 
@@ -414,6 +415,44 @@ def test_threaded_loops_cast_apart_cannot_be_put_together():
 
 def test_halves_a_pressed_snap_lets_apart_are_not_threaded():
     assert not [line for line in loops(False, True) if 'put together' in line], loops(False, True)
+
+
+def test_a_ball_caught_in_a_socket_is_not_two_loops_but_is_asked_about():
+    socket = (box((-5, 5), (-5, 5), (-3, 3)) - box((-3, 3), (-3, 3), (-2, 2))
+              - m3d.Manifold.cylinder(3.0, 1.0, 1.0, 48).translate([0, 0, 1.5]))
+    ball = m3d.Manifold.sphere(1.6, 48) + m3d.Manifold.cylinder(5.0, .7, .7, 48)
+    parts = [('socket', socket), ('ball', ball)]
+    asm = model.Piece('tennis', parts, 60.0, 60.0, links=[('socket', 'ball')])
+    mesh = seats.manifold_to_trimesh
+    order = checklist.Order('bracelet', '18k', bodies=2, bangle=True)
+    bad, said = C.check(mesh(asm.metal()), order, asm, [], [(n, mesh(m)) for n, m in parts])
+    assert not bad, bad
+    assert any('socket and ball' in line and 'how they go together' in line and 'pressed' in line for line in said), said
+    with refusing():
+        refused(C.check(mesh(asm.metal()), order, asm, [], [(n, mesh(m)) for n, m in parts])[0], 'how they go together')
+
+
+def bangle(ring: bool):
+    """The engine's default hinged bangle, its halves cast apart; `ring`: one more loop, round the bottom half's tube."""
+    built = K.build(K.Design('bangle_hinged', K.Order()))
+    parts = list(built.parts)
+    if ring:
+        torus = m3d.Manifold.revolve(m3d.CrossSection.circle(.4, 32).translate([4.8, 0]), 96)
+        parts.append(('ring', torus.rotate([0, 90, 0]).translate([0, 0, -26.9])))
+        built = dataclasses.replace(built, parts=parts, links=[*built.links, ('bangle_bottom', 'ring')])
+    bad, asked = C._loop_failures(built, tuple((n, seats.manifold_to_trimesh(m)) for n, m in parts))
+    assert not asked, asked
+    return bad
+
+
+def test_the_halves_of_a_shut_bangle_are_held_by_their_catch_not_threaded():
+    assert bangle(False) == [], bangle(False)
+
+
+def test_a_ring_really_threaded_on_the_same_bangle_cannot_be_put_together():
+    said = bangle(True)
+    refused(said, 'bangle_bottom and ring', 'put together')
+    assert len(said) == 1, said
 
 
 def test_threaded_loops_cast_together_pass():

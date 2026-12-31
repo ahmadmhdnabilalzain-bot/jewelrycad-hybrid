@@ -60,6 +60,12 @@ SHRINK = DEFAULTS['export']['shrinkage']
 TRUE_SIZE_TEXT = 'True size, no shrink compensation applied (scale 1.000)'
 CASTING_TEXT = ('Assumed, not confirmed by your caster: no sprues in the file (you add them); walls from 0.8 mm and claws from '
                 '0.5 mm as drawn are safe in printed wax, 1.0 mm walls through a rubber mould; check anything thinner')
+# The caster casts from wax; printed directly or injected into a rubber mould is not known, so the sheet says both
+# (knowledge/decisions/casting.yaml: shrinkage_by_route, wax_printed_minimums, wax_injected_minimums, mould_undercuts).
+WAX_ROUTES = ('Printed wax: about 1.5-2 % smaller as cast (not compensated in the file); support wax is removed in a bath '
+              "at the wax maker's temperature (VisiJet M2 35 C); burnout on the wax maker's schedule",
+              'Rubber-mould wax: print a master first; about 5-7 % master to casting (RTV 1-3 %); keep walls 1.0 mm; '
+              'deep undercuts, hollows and interlocked parts need a core or to be split, or are printed in wax instead')
 # The designers' gauges are the final CAD (bench_setting README §"no blanket thickening", CONVENTIONS): nothing is added
 # for polishing, and the factory is told so with what polishing takes (PR-028, allow.finish.stuller).
 FINISHING = yaml.safe_load((DEFAULTS_YAML.parents[1] / 'bench_setting/engine_defaults.yaml').read_text(encoding='utf-8'))[
@@ -215,7 +221,7 @@ def spec_notes(meta):
     f = shrink_factor(meta)
     notes = [TRUE_SIZE_TEXT if f == 1.0 else
              f'Shrink compensation applied on request: scale {f:.3f} on the metal STL only (do not add your own)',
-             AS_CAST_TEXT, SOLDER_TEXT, CASTING_TEXT]
+             AS_CAST_TEXT, SOLDER_TEXT, CASTING_TEXT, *WAX_ROUTES]
     dest = str(meta.get('destination') or '').strip().lower()
     if METALS[metal]['karat'] == 21 and not dest:   # the order has no destination field yet: the factory must ask
         notes.append('WARNING: 21k (875) is not a legal grade in the EU, the UK or India; confirm the destination')
@@ -224,6 +230,8 @@ def spec_notes(meta):
         notes.append(f"WARNING: {warn} ({meta['destination']}); choose 22k (916) or 18k (750)")
     if metal == 'gold_18k_white_pd':
         notes.append('Pd white pours ~1250-1370 °C (about 300 °C hotter than yellow 18k)')
+    if meta.get('mould_note'):
+        notes.append(meta['mould_note'])
     return notes
 
 
@@ -232,6 +240,17 @@ def wall_line(report):
     p1 = f"{report['min_wall_mm']:.2f} mm ({report['min_wall_source']})"
     spot = report.get('thinnest_spot_mm')
     return p1 if spot is None else f'{spot:.2f} mm at the thinnest graded spot; {p1}'
+
+
+def mould_note(mesh):
+    """The sheet's line for a piece a two-part mould cannot give up in one pull (bench.split.mould: the skin with metal
+    both above and below it along the best of three axes), else None. A note: rubber gives, so nothing is refused."""
+    from bench import split  # imports much of the engine
+    m = split.mould(mesh)
+    if m['shaded'] <= split.SHADED_TOLD:
+        return None
+    return (f"RUBBER MOULD: {m['shaded']:.0%} of the skin is shaded from two mould halves pulled along {m['axis']}, the "
+            'best of three: the mould maker must cut round it or core it, or use a directly printed wax')
 
 
 def printer_check(meta, report):
@@ -1180,6 +1199,8 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
         for mesh in {id(m): m for m in (given, metal_mesh, cast)}.values():
             mesh._cache.clear(exclude={'face_normals', 'vertex_normals'})     # tables made again when asked: 1.7 GB for 4 million facets
         meta['warnings'] = [*(meta.get('warnings') or ()), *late(out['stl'])]
+    if note := mould_note(metal_mesh):
+        meta['mould_note'] = note
     out |= {'pdf': spec_sheet(meta, metal_mesh, stones, job_dir / f'{stem}_spec.pdf', previews, report, parts, crops),
             'previews': previews, 'detail_crops': crops}
     for x in extra:  # same scale as the metal STL

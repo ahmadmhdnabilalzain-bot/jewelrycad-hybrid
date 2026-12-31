@@ -3,7 +3,7 @@
 ## State
 - **rg154**: three judges YES / YES in both weights on b273dfa8. Since then only the hidden seam (pegs, tongue and notch, `seam.jpg`, NOTES 19) and the sheet's text; the finished ring is point for point the judged one. 1.637 and 1.543 g, nothing failing, joined ring and both parts printers and casters 10/10. Judge-3 closed note 18 and the seam on cbab8f78; after it one bench line more. Recorded as finished by the lead.
 - **rehearsal_r1**: not touched; another session has it.
-- **rg173**: judges 1 and 4 YES / YES in both weights on 1ef27a11. Since then the band 1.00 high for 0.87 (the lead's word: it stays; shape 199e26265705953d, frozen) and lines on the bench sheet. 1.286 and 1.226 g, nothing failing, printers and casters 10/10. The judges look once more at the band. Reasons in NOTES 4, 5, 7, 13 to 16.
+- **rg173**: judges 1 and 4 YES / YES in both weights on 1ef27a11. Since then the band 1.00 high for 0.87 (the lead's word: it stays; shape 199e26265705953d, frozen) and lines on the bench sheet. 1.286 and 1.226 g, nothing failing, printers and casters 10/10. Judges 1 and 4 said yes to it again, every remark closed. Reasons in NOTES 4, 5, 7, 13 to 16.
 
 ## Tool, check and pool faults
 1. `thumb.wikimedia.org` refused (403) by the network policy; r1's photo is in no release and not in git. Told the lead, did not go round it.

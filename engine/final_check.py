@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import base64
 import functools
+import itertools
 import json
 import math
 import re
@@ -54,6 +55,9 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 from scipy.ndimage import binary_dilation, binary_erosion, distance_transform_edt, find_objects, label, median_filter
 
 ENGINE = Path(__file__).resolve().parent
@@ -597,6 +601,68 @@ def _across(skin: np.ndarray) -> np.ndarray:
     return median_filter(np.pad(skin, ((1, 1), (0, 0)), 'wrap'), 3, mode='nearest')[1:-1]
 
 
+# A gap between two runs of a ray is the inside of a hollow only where, seen from it, nearly everything round is metal.
+OPEN_SKY = 0.12             # our judgement from planted shapes and rg173, no source (the figures: _lips)
+GAP_REACH_MM = 12.0         # past this a way out of a gap counts as open; hits are looked for in half-millimetre steps
+
+
+def _gaps(cells: np.ndarray, begin: np.ndarray, end: np.ndarray, shape: tuple) -> np.ndarray:
+    """A label per cell: neighbouring cells are one gap where their stretches of air overlap along the rays."""
+    at = np.full(shape, -1)
+    at.flat[cells] = np.arange(len(cells))
+    pairs = []
+    for other in (np.roll(at, -1, 0), np.pad(at[:, 1:], ((0, 0), (0, 1)), constant_values=-1)):
+        i, j = at[(at >= 0) & (other >= 0)], other[(at >= 0) & (other >= 0)]
+        meet = np.minimum(end[i], end[j]) > np.maximum(begin[i], begin[j])
+        pairs.append(np.stack([i[meet], j[meet]]))
+    i, j = np.concatenate(pairs, 1)
+    joined = coo_matrix((np.ones(len(i)), (i, j)), shape=(len(cells), len(cells)))
+    return connected_components(joined, directed=False)[1]
+
+
+def _lips(man, points: np.ndarray, cells: np.ndarray, patches: np.ndarray) -> np.ndarray:
+    """The cells (flat indices; `points`, the middle of each one's gap; `patches`, `_gaps`' labels) whose gap is open
+    to the outside: judged by the typical place of each connected gap, so a drain hole or a light opening does not open
+    the cavity round it.
+    OPEN_SKY: of the sky, the typical place of a gap sees 0.00 in a shell with a drain, 0.00 to 0.03 beside windows in
+    its side, 0.07 between a gallery's thin bars, 0.16 to 0.31 in a groove 1.2 mm wide and 2 to 0.75 mm deep, and 0.41
+    under rg173's disc lip. A deeper or narrower groove than these still counts as a hollow: the safe side."""
+    open_ = np.zeros(len(cells), bool)
+    rng = np.random.default_rng(0)
+    for k in np.unique(patches):
+        of = patches == k
+        some = rng.permutation(np.flatnonzero(of))[:40]
+        open_[of] = np.median([_sky(man, points[i], 100, reach=GAP_REACH_MM) for i in some]) >= OPEN_SKY
+    return cells[open_]
+
+
+CORNER_NEAR_MM, CORNER_AREA_MM2 = 0.25, 0.25     # how far from the thin run faces are looked for; a real patch of
+# WALL_AREA_MM2 has two faces that large, a clipped corner has none
+
+
+def _ray_points(band, grid, cells: np.ndarray, begin: np.ndarray, end: np.ndarray) -> np.ndarray:
+    """The two ends and the middle of one run per cell (flat indices of the radial grid)."""
+    theta, y = grid.theta[cells // grid.shape[1]], grid.y[cells % grid.shape[1]]
+    return np.concatenate([np.column_stack([band.centre[0] + r * np.cos(theta), y, band.centre[1] + r * np.sin(theta)])
+                           for r in (begin, (begin + end) / 2, end)])
+
+
+def _two_faced(surface, points: np.ndarray, floor: float) -> bool:
+    """Whether the surface by `points` has metal under `floor` straight behind it (`check_hollow_walls`' reading: along
+    the normal, to a face turned the other way): the radial ray's thin reading is a wall there and no clipped corner."""
+    man, P, N, each = surface
+    near = cKDTree(P).query_ball_point(points, CORNER_NEAR_MM)
+    near = np.unique(np.fromiter(itertools.chain.from_iterable(near), np.int64))
+    n = 0
+    for i in near:
+        hit = _first(man, P[i] - 1e-4 * N[i], P[i] - (floor + 0.05) * N[i])
+        if hit is not None and np.dot(hit.normal, N[i]) < -0.7 and np.linalg.norm(np.asarray(hit.position) - P[i]) < floor:
+            n += 1
+            if n * each >= CORNER_AREA_MM2:
+                return True
+    return False
+
+
 def check_wall(metal: trimesh.Trimesh, expected: Expected, stones: list | None = None) -> Result:
     """A ring's skin over the finger and outside, read by radial rays: thin only where the builder declares it, and then
     no thinner, at its thinnest and typically. Undeclared it is refused, but under a stone's seat only below the
@@ -622,10 +688,29 @@ def check_wall(metal: trimesh.Trimesh, expected: Expected, stones: list | None =
     hollow.flat[cell[last > at]] = True
     inside = binary_erosion(np.isfinite(skin), np.ones((1, 2 * round(WALL_EDGE_MM / RAY_STEP_MM) + 1), bool))
     floor = max(WORN_WALL_MM, want or 0.0) - WALL_TOL_MM
+    # Where the outer run is the thinner and its gap is open to the outside, that run is a lip over a groove, not the
+    # skin of a hollow. The run over the finger stays the worn wall whatever lies beyond it.
+    a, z = at[last > at], last[last > at]
+    outer = (end[z] - start[z]) < (end[a] - start[a])
+    a, z, cells = a[outer], z[outer], cell[last > at][outer]
+    if (skin.flat[cells] < floor).any():
+        mid = (end[z - 1] + start[z]) / 2
+        theta, y = grid.theta[cells // grid.shape[1]], grid.y[cells % grid.shape[1]]
+        points = np.column_stack([band.centre[0] + mid * np.cos(theta), y, band.centre[1] + mid * np.sin(theta)])
+        hollow.flat[_lips(E._manifold(metal), points, cells, _gaps(cells, end[z - 1], start[z], grid.shape))] = False
     found, n = label(inside & (skin < floor))
     cell_mm2 = radius * math.radians(RAY_DEG) * RAY_STEP_MM
     areas = np.bincount(found.ravel(), cell_mm2.ravel())[1:]
     thin = np.isin(found, 1 + np.flatnonzero(areas >= WALL_AREA_MM2))
+    if want is not None:            # a ray that clips the corner of solid metal reads a short chord where no wall is
+        solid = [k for k in 1 + np.flatnonzero(areas >= WALL_AREA_MM2) if hollow.ravel()[(found == k).ravel()].mean() < 0.5]
+        if solid and (surface := _surface(metal)) is not None:
+            for k in solid:
+                cells = np.flatnonzero((found == k).ravel())
+                a, z = (np.searchsorted(ray, cells, side) for side in ('left', 'right'))
+                run = np.where((end - start)[a] <= (end - start)[z - 1], a, z - 1)
+                if not _two_faced(surface, _ray_points(band, grid, cells, start[run], end[run]), floor):
+                    thin &= found != k
     read = thin | (hollow & inside)
     if not read.any():
         said = f'declared {want:g} mm; no thin or hollow wall found' if want else 'no thin worn wall'
@@ -939,6 +1024,14 @@ def count_tolerance(n: int) -> int:
     return math.floor(0.10 * n) if n <= COUNT_EYE_MAX else math.floor(stone_count.COUNT_TOL * n)
 
 
+def count_line(built: int, read: int) -> str | None:
+    """What is said of a piece whose count is not the reading's but inside its tolerance: a photo cannot always be
+    counted, so it is not refused, and it is never silent. None: equal, or outside the tolerance (which refuses)."""
+    if built == read or abs(built - read) > count_tolerance(read):
+        return None
+    return f'{built} stones built, {read} read off the photo'
+
+
 def check_stones(metal: trimesh.Trimesh, stones: list | None, reading: list[ReadStones] | None) -> list[Result]:
     """The stones placed (export.Stone) against the reading, and each one's seat in the metal."""
     if reading is None:
@@ -1105,14 +1198,14 @@ def _hits(man, at, d, reach: float = 6) -> bool:
     return any(man.ray_cast(at + a * d, at + (a + 0.5) * d) for a in np.arange(0, reach, 0.5))
 
 
-def _sky(man, at, directions: int = 200, side=None) -> float:
+def _sky(man, at, directions: int = 200, side=None, reach: float = 6) -> float:
     """The share of directions (all round, or on `side` of a face) that leave `at` without meeting metal."""
     k = np.arange(directions) + 0.5
     z, w = 1 - 2 * k / directions, k * math.pi * (3 - 5 ** 0.5)
     ways = np.column_stack([np.sqrt(1 - z * z) * np.cos(w), np.sqrt(1 - z * z) * np.sin(w), z])
     if side is not None:
         ways = ways[ways @ side > 0]
-    return float(np.mean([not _hits(man, at, d) for d in ways]))
+    return float(np.mean([not _hits(man, at, d, reach) for d in ways]))
 
 
 def _closed_round(man, m, n, axis, reach: float = BORE_REACH_MM) -> list | None:
