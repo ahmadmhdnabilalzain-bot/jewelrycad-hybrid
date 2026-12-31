@@ -194,7 +194,7 @@ def thin_metal(piece: Piece) -> tuple[list[str], list[str]]:
     `machines` names only the thinnest wall and wire; thin: every place under a casting service's floor, by kind, as the
     sign-off's notes tell it."""
     karat = int(piece.order.karat.rstrip('k'))
-    cast, skin = castability.analyse(piece.metal.triangles, kind=piece.order.kind, karat=karat, scale=1.0)   # mm
+    cast, skin = castability.analyse(piece.metal.triangles, kind=piece.order.kind, karat=karat, scale=1.0, stones=list(piece.stones))   # mm
     refused = _gauges(piece, cast, karat)
     if skin is None:                                  # no closed solid: refused above, and there is no skin to measure
         return refused, []

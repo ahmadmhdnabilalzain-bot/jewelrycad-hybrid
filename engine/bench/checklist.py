@@ -646,9 +646,10 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         cast_as = split.propose(SimpleNamespace(metal=metal, order=order, castings=castings), reasons=[])
         remarks = (*remarks, f'cast as {len(cast_as.parts)} files ({", ".join(n for n, _ in cast_as.parts)})',
                    *split.sheet(order, cast_as))
-    analyse = functools.partial(castability.analyse, metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
+    analyse = functools.partial(castability.analyse, metal.triangles, kind=order.kind, karat=karat, scale=1.0,   # mm
+                                stones=list(stones))
     kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
-    early = kept('early', (metal, order.kind, karat), analyse) if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
+    early = kept('early', (metal, stones, order.kind, karat), analyse) if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
     soft = [w['text'] for w in early[0].get('karat_warnings') or []] if early else []
     remarks = (*remarks, *closures.sheet(order, assembly))
     told = [*remarks, *finish.plating_lines(plated), *soft, *([seen_by] if unsure else [])]
@@ -675,14 +676,14 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                 path = Path(tmp) / f'{i}.stl'
                 export.export_stl(export.clean_for_stl(part)[0], path)
                 mesh = trimesh.load(path)
-                thick = castability.analyse(mesh.triangles, kind=order.kind, karat=karat, scale=1.0)
+                thick = castability.analyse(mesh.triangles, kind=order.kind, karat=karat, scale=1.0, stones=list(stones))
                 out.append((name, mesh, thick[0], machines.table(mesh, order, thick[1])))
         return out
 
     def measured(sent) -> tuple:
         """(castability, its field, the machine table) of the written file."""
-        cast, field = kept('analysis', (sent, order.kind, karat),
-                           lambda: castability.analyse(sent.triangles, kind=order.kind, karat=karat, scale=1.0))   # mm
+        cast, field = kept('analysis', (sent, stones, order.kind, karat), lambda: castability.analyse(
+            sent.triangles, kind=order.kind, karat=karat, scale=1.0, stones=list(stones)))   # mm
         return cast, field, kept('machines', (sent, order), lambda: machines.table(sent, order, field))
 
     def late(stl) -> list[str]:

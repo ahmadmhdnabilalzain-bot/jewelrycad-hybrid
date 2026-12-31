@@ -52,6 +52,9 @@ def test_a_pointed_tip_a_knife_edge_and_an_engraved_line_are_no_neck():
 def test_a_true_wall_under_a_quarter_is_said_with_its_place_and_an_edge_is_not():
     web = cube(2, 2, 2, (-1.6, 0, 0)) + cube(2, 2, 2, (1.6, 0, 0)) + cube(1.4, 1.2, .2)
     said = [line for line in told(web)[0] if 'walls under 0.25 mm' in line]
+    assert not said, said      # over .25 mm2 it is refused now: test_true_walls
+    said = [line for line in told(cube(2, 2, 2, (-1.1, 0, 0)) + cube(2, 2, 2, (1.1, 0, 0)) + cube(.4, .4, .2))[0]
+            if 'walls under 0.25 mm' in line]
     assert len(said) == 1 and '0.20 mm over' in said[0] and ' at [' in said[0], said
     edge = m3d.CrossSection([[(0, 0), (np.tan(np.radians(30)), 1.0), (0, 1.0)]]).extrude(1.5)
     knife = cube(3, 3, 1.0, (0, 0, -.5)) + edge.rotate((90, 0, 0)).translate((0, .75, 0)).mirror((0, 0, 1)).translate((0, 0, 1.0))
