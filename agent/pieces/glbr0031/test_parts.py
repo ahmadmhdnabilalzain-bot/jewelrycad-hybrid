@@ -104,18 +104,32 @@ def free_arm(m, solid):
 SPRING_LIMIT = 0.0042                                       # 18k rose, cast and then age hardened
 
 
+def spring_gap(m, short) -> float:
+    """mm between the free arm and the rest of the short half, clasp's middle at angle 0. Cut through the bend it must be
+    two bodies; the arm and the wall were one solid once, and the clasp could not open."""
+    a = -6.5 / m.R0                                         # through both arms, before the bend
+    knife = m.m3d.Manifold.cube([0.1, 1.9, 9], True).translate([0, 1.05, m.SPRING + 1]).rotate([0, np.degrees(a), 0])
+    bodies = sorted((b for b in (short - knife).decompose() if b.volume() > 0.01), key=lambda b: b.volume())
+    assert len(bodies) == 2, f'{len(bodies)} bodies: the free arm is one with the wall'
+    return free_arm(m, bodies[0]).min_gap(bodies[1], 1.0)
+
+
+def pin_room(m, metal) -> float:
+    """mm round a straight stock wire pushed into the hinge from outside, the clasp open."""
+    at, way = m.hinge_line()
+    hi = m.pin_span()[0]
+    wire = m.m3d.Manifold.cylinder(30, m.PIN_D / 2, m.PIN_D / 2, 96).rotate([0, 90, 0])
+    turn = lambda solid: solid.rotate([0, np.degrees(m.HINGE_S / m.R0), 0]).translate(list(at))
+    lo = m.AXIS[1] * np.tan((m.pin_span()[1] - m.HINGE_S) / m.R0)
+    for out in np.arange(0, 7, 0.25):
+        assert (turn(wire.translate([lo + out, 0, 0])) ^ metal).volume() < 1e-6, f'the wire strikes {out} mm before it is in'
+    return turn(wire.translate([lo, 0, 0])).min_gap(metal, 1.0)
+
+
 def test_the_spring_is_free_of_the_wall_except_at_its_root():
-    """The short half as cast, both weights: from the arm's end the metal goes only round the bend. A cut through the
-    bend must leave two bodies; the arm and the wall were one solid once, and the clasp could not open."""
     m = module()
     for light in (False, True):
-        short = m.clasp_halves(light)[1]
-        a = -6.5 / m.R0                                     # through both arms, before the bend
-        knife = m.m3d.Manifold.cube([0.1, 1.9, 9], True).translate([0, 1.05, m.SPRING + 1]).rotate([0, np.degrees(a), 0])
-        bodies = [b for b in (short - knife).decompose() if b.volume() > 0.01]
-        assert len(bodies) == 2, f'{len(bodies)} bodies: the free arm is one with the wall'
-        gap = min(
-            free_arm(m, b).min_gap(o, 1.0) for b, o in (sorted(bodies, key=lambda b: b.volume()),))
+        gap = spring_gap(m, m.clasp_halves(light)[1])
         print(f'  {"light" if light else "standard"}: {gap:.3f} mm between the free arm and the short half')
         assert gap >= 0.2, 'under 0.2 mm the slit fills with metal'
 
@@ -123,16 +137,43 @@ def test_the_spring_is_free_of_the_wall_except_at_its_root():
 def test_a_straight_pin_goes_into_the_hinge():
     m = module()
     box, _, strap, pin = m.clasp_halves()
-    at, way = m.hinge_line()
-    lo, hi = m.pin_span()
-    wire = m.m3d.Manifold.cylinder(30, m.PIN_D / 2, m.PIN_D / 2, 96).rotate([0, 90, 0])      # stock wire, straight, from outside
-    turn = lambda solid: solid.rotate([0, np.degrees(m.HINGE_S / m.R0), 0]).translate(list(at))
-    x0 = m.AXIS[1] * np.tan((hi - m.HINGE_S) / m.R0)
-    for out in np.arange(0, 7, 0.25):
-        assert (turn(wire.translate([x0 + out, 0, 0])) ^ (box + strap)).volume() < 1e-6, f'the wire strikes {out} mm before it is in'
-    room = turn(wire.translate([x0, 0, 0])).min_gap(box + strap, 1.0)
+    room = pin_room(m, box + strap)
     print(f'  a straight {m.PIN_D} mm wire goes in, {room:.3f} mm free all round')
     assert room > 0.01 and (pin ^ (box + strap)).volume() < 1e-6
+
+
+def test_the_written_files_have_a_free_spring_and_a_straight_hinge():
+    """The same two on the STL that goes out, both weights: the joined file and the castings. Nothing signed: skipped, and said."""
+    import trimesh
+    import seats
+    m = module()
+    signed = Path(__file__).resolve().parents[3] / 'data/proof/signed/glbr0031'
+    back = -np.degrees(m.clasp_angle())
+    for light, weight in ((False, 'standard'), (True, 'lightweight')):
+        files = sorted((signed / weight).glob('*.stl'))
+        if not files:
+            print(f'  {weight}: NOT CHECKED, no written files in {signed / weight}')
+            continue
+        drawn = dict(zip(('clasp_box', 'clasp_tongue', 'safety'), m.clasp_halves(light)[:3]))
+        joined = [f for f in files if 'JOINED' in f.name]
+        assert len(joined) == 1, files
+        shells = [s.rotate([0, back, 0]) for s in seats.trimesh_to_manifold(trimesh.load(joined[0])).decompose()]
+        same = lambda s, d: np.allclose(s.bounding_box(), d.bounding_box(), atol=0.05)
+        found = {n: [s for s in shells if same(s, d)] for n, d in drawn.items()}
+        assert all(len(v) == 1 for v in found.values()), {n: len(v) for n, v in found.items()}
+        gap = spring_gap(m, found['clasp_tongue'][0])
+        room = pin_room(m, found['clasp_box'][0] + found['safety'][0])
+        cast = {n: s for n, s, *_ in m.castings(m.bracelet(light, cast=True))}
+        for name in ('clasp_tongue',):                      # its own file, laid at its own origin: moved back onto the drawing
+            want = np.array(seats.trimesh_to_manifold(cast[name]).bounding_box())
+            part = [f for f in files if 'PART' in f.name and name in f.name]
+            assert len(part) == 1, (name, [f.name for f in files])
+            solid = seats.trimesh_to_manifold(trimesh.load(part[0]))
+            have = np.array(solid.bounding_box())
+            assert np.allclose(have[3:] - have[:3], want[3:] - want[:3], atol=0.05), (name, have, want)
+            gap_cast = spring_gap(m, solid.translate((want - have)[:3].tolist()).rotate([0, back, 0]))
+        print(f'  {weight}, written: spring free by {gap:.3f} mm (its casting {gap_cast:.3f}), the 0.80 wire goes in with {room:.3f} mm round it')
+        assert min(gap, gap_cast) >= 0.2 and room > 0.01
 
 
 def hinged(m, strap, deg: float):
@@ -160,7 +201,7 @@ def test_the_safety_snaps_shut_and_its_strap_stays_elastic():
         mid = (low + high) / 2
         low, high = (low, mid) if gives(mid) < 1e-4 else (mid, high)
     strain, force = m.catch_spring()
-    print(f'  the nib bites {high:.3f} mm as cast; filed to {m.BITE} mm the hook gives way at {100 * strain:.3f} % strain and {force:.1f} N; '
+    print(f'  the nib bites {high:.3f} mm as cast; polished to {m.BITE} mm the hook gives way at {100 * strain:.3f} % strain and {force:.1f} N; '
           f'the thumb travel of the spring {100 * m.spring_strain():.3f} %')
     assert low >= m.BITE + 0.1 - 0.01, 'polishing takes 0.1 mm: the bite left is too small'
     assert strain <= SPRING_LIMIT
@@ -168,7 +209,7 @@ def test_the_safety_snaps_shut_and_its_strap_stays_elastic():
     print(f'  unpolished it gives way at {100 * as_cast:.3f} %')
     assert as_cast <= SPRING_LIMIT, 'as cast, before it is polished, the hook takes a set'
     worn = lambda d: (hinged(m, hook, d).translate([0, -(m.SNAP - m.BITE) - (m.PIN_HOLE - m.PIN_D), 0]) ^ box).volume()
-    assert max(worn(d) for d in way) > 1e-3, 'filed to fit and with the play of its pin, the catch lets go by itself'
+    assert max(worn(d) for d in way) > 1e-3, 'polished and with the play of its pin, the catch lets go by itself'
 
 
 def test_the_line_bends_to_the_wrist_and_rolls_up_further():

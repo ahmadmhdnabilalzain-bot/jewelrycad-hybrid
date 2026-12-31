@@ -24,14 +24,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
 import stone_policy
-from bench import checklist, look
+from bench import checklist, closures, look
 from bench.camera import Camera
 from bench.live import Part
 from bench.piece import Piece, own_photo
 from cad import heads
 from cad.bracelets import model
 from final_check import ReadStones
-from joints.base import HEAD_T, rotation_about, union
+from joints.base import HEAD_T, Motion, rotation_about, union
 
 LENGTH = 180.0                   # ordered
 PULLED = 180.8                   # what the solids measure pulled until they touch (test_parts.py)
@@ -134,27 +134,29 @@ HOOK_END = 1.8                           # width of the hook at its end: narrowe
 
 def remarks() -> tuple:
     return (
-        f'Stones: 31 cubic zirconias, princess {STONE} mm, set after casting, link by link. The claws are cast upright; cut the '
-        'bearing, seat the stone and push the four claws over its corners, then file them flat and square as in the pictures.',
+        f'Stones: 31 cubic zirconias, princess {STONE} mm, set after casting, link by link. The claws are cast upright and stand over '
+        "the stone's corners, 0.87 mm thick on the links: cut the bearing into them, no deeper than half (0.43 mm stays behind the "
+        'stone), seat the stone, push the four claws over its corners, then file them flat and square as in the pictures.',
         'Do not cast the stones in place: rose gold needs an early quench that cracks them.',
         f'Length: {PULLED} mm pulled straight with the clasp shut, measured along the joints; each of the 29 joints gives 0.32 mm.',
-        'Castings: two equal runs of 14 links, each cast in one, curled a little tighter than worn '
-        'so that 0.3 mm is between its links; clasp box, short half with its tongue, and safety strap, one each.',
+        'Castings: two equal runs of 14 links, each cast in one, curled a little tighter than worn so that 0.3 mm is between its '
+        'links; clasp box, short half with its tongue, and safety strap, one each. The links of a run are 14 separate bodies in the '
+        'tree: give each link its own sprue.',
+        'Before the stones are set, flush the investment out of the room behind each: on the links by the side windows, on the short clasp '
+        'half from above, through the seat, for its pocket is closed as in the photo.',
+        "Polish the casting seams out of the claws' outer faces: they are what the customer sees first.",
         f'Three joints are put together after casting: the bar in the clasp box and in the first link of each run is {BAR} mm hard '
         'wire, 2.2 mm long: put it through the eye of the neighbour, lay it into its groove in the end face, laser weld both ends and file flush.',
-        f'Hinge of the safety strap, put together after casting: {PIN_D} mm hard pin in {PIN_HOLE} mm bores, joints 0.11 mm. Stone '
-        'the strap to fit between the knuckles, do not open them. Weld the head of the pin flush with a laser; its other end '
-        'stands in a blind bore.',
-        f'Clasp: harden the U spring by hammering or ageing before the bracelet is worn; press the thumb piece {PRESS + 0.2:.1f} mm to open.',
-        'The tongue is one casting with the short half: its key stands behind the end wall. If metal bridges the two pads of the '
-        'key, one pass of a 0.15 mm saw frees it.',
+        'Order of work on the short clasp half and the safety strap: cast, laser weld and solder all that is near, then AGE HARDEN both, '
+        'then polish. No heat afterwards. They are the springs of the clasp: left as cast they would stay bent.',
+        f'Hinge of the safety strap: {PIN_D} mm straight hard wire in {PIN_HOLE} mm straight bores, joints 0.11 mm. Put it in with the clasp '
+        'OPEN, from the side of the seam. Stone the strap to fit between the knuckles, do not open them. Weld the head of the pin '
+        'flush with a laser; its other end stands in a blind bore.',
+        f'Clasp: press the thumb piece {PRESS + 0.2:.1f} mm to open. The tongue is one casting with the short half; {APART:.2f} mm is free round its '
+        'spring everywhere but at its root, so nothing has to be sawn free.',
         f'Safety: fold the strap over the back. The round nib inside its hook snaps into the groove in the lower side of the box. '
-        f'It is cast {SNAP:.1f} mm proud: finish the strap to {PLATE_DONE:.2f} mm, then file the nib until it holds by {BITE:.1f} mm and no less. '
-        f'The hook then springs at {100 * catch_spring()[0]:.2f} % strain and lets go at about {catch_spring()[1]:.0f} N; push the lip away from the box to open it.',
-        'Harden the strap (age it, or planish it) before it is fitted: as cast or annealed it takes a set and holds nothing. '
-        'No solder on it or beside it afterwards, only the laser.',
-        'The pocket of the short clasp half is closed as in the photo: investment enters and leaves the room under the stone '
-        'by the window in the lower side wall. Flush it there.',
+        f'It works as cast; do not file it. Polishing takes the strap to {PLATE_DONE:.2f} mm and the bite from {SNAP:.2f} to about {BITE:.2f} mm: leave no less '
+        f'than 0.10. The hook then springs at {100 * catch_spring()[0]:.2f} % strain and lets go at about {catch_spring()[1]:.0f} N; push the lip away from the box to open it.',
     )
 
 
@@ -837,6 +839,21 @@ def joints() -> list:
     return out
 
 
+def safety_catch(strap: m3d.Manifold) -> closures.Closure:
+    """How the safety holds and opens, for the sign-off. The clasp itself cannot be declared there: a Closure moves one stiff
+    group, and in a shut line the tongue only comes out while the links beside it bend (test_parts.py draws it out). The leaf
+    is a hook on a plate: `size` is the straight leaf that strains as catch_spring has it."""
+    at, way = hinge_line()
+    turn = lambda v: tuple(np.asarray(rotation_about((0, 0, 0), (0, 1, 0), math.degrees(clasp_angle())))[:3, :3] @ np.array(v))
+    box = np.reshape(strap.bounding_box(), (2, 3))
+    long = math.sqrt(1.5 * PLATE_DONE * BITE / catch_spring()[0])
+    return closures.Closure(
+        'safety', ('safety',), path=(Motion('rotate', turn(way), 0.0, 15.0, turn(at)),), holds='undercut',
+        catch=(tuple(box[0] - 0.1), (box[1][0] + 0.1, 0.0, box[1][2] + 0.1)), filed=SNAP - BITE,
+        spring=closures.Spring('safety', bend=(0, -1.0, 0), size=(round(long, 2), PLATE_DONE), state='hardened',
+                               steps=('solder', 'harden', 'polish')))
+
+
 def bracelet(light: bool = False, cast: bool = False) -> model.Piece:
     """cast: its claws upright, as the caster gets it; else as worn, pushed over the stones."""
     one, back = one_link(light), clasp_angle()
@@ -851,7 +868,7 @@ def bracelet(light: bool = False, cast: bool = False) -> model.Piece:
     links = [*zip(names, names[1:]), (names[-1], names[0]), ('clasp_box', 'safety_pin'), ('clasp_box', 'safety')]
     return model.Piece('tennis', parts, pulled_length(), LENGTH, stones_part(), [('safety_pin', pin)], links,
                        [{'item': 'hinge pin wire', 'spec': f'{PIN_D} mm, pushed in flush, end laser welded', 'karat': 18, 'qty': 1},
-                        {'item': 'joint bar wire', 'spec': f'{BAR} mm hard, laser welded', 'karat': 18, 'qty': 3}], joints=joints())
+                        {'item': 'joint bar wire', 'spec': f'{BAR} mm hard, laser welded', 'karat': 18, 'qty': 3}], joints=joints(), closures=[safety_catch(strap)])
 
 
 def castings(made: model.Piece) -> tuple:
