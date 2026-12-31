@@ -23,6 +23,7 @@ from bench import camera, checklist, trace, words
 from bench.piece import Piece
 from cad.bracelets import model
 from final_check import ReadStones
+import joints as J
 
 def build(photo, light=False):
     box = m3d.Manifold.cube((4, 4, 2), True)
@@ -30,12 +31,14 @@ def build(photo, light=False):
     gem = export.Stone('round', (1.0,), (0, 0, 1), (0, 0, 1), 'pave')
     linked = model.Piece('bangle', [('body', box)], 60.0, 60.0, hardware=[('pin', box.translate((9, 0, 0)))],
                          links=[('body', 'pin')], joints=[('body', 'pin', (1., 2., 3.))],
-                         bought=[{'item': 'pin', 'qty': 1}], notes=['solder'], heads={'claw'})
+                         bought=[{'item': 'pin', 'qty': 1}], notes=['solder'], heads={'claw'},
+                         hinges=[model.Hinge(J.Motion('rotate', (0, 1, 0), 0.0, 30.0, (1., 0., 0.)), ('pin',),
+                                             pressed=(('pin', box),), mouth_at=(1., 2., 3.), mouth_mm=40.0)])
     return Piece(metal, [gem], checklist.Order('ring', inner_diameter_mm=17.0, design='x'),
                  camera.facing((100, 100), .1, (50, 50)), [ReadStones('accent', 'round', 1, 1.0)],
                  findings=(('f', metal),), assembly=linked, fills=(('onyx', metal),), plated=(('rhodium', metal),),
                  poses=(np.eye(4),), as_set=metal.copy(), remarks=('set the stone',), built=(('a', 1),),
-                 element_metal=(('a', metal),), words=(words.Words('AB', 'engraved', .3, trace.Flat(1.0)),), shut_mm=2.0)
+                 element_metal=(('a', metal),), parts=(('solder me', metal),), words=(words.Words('AB', 'engraved', .3, trace.Flat(1.0)),), shut_mm=2.0)
 '''
 
 
