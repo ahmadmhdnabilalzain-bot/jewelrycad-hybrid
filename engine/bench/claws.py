@@ -155,7 +155,7 @@ def check_as_set(as_set: trimesh.Trimesh, metal: trimesh.Trimesh, stones) -> Non
     missing, added = _alone(a, b, round_stones), _alone(b, a, round_stones)
     if missing + added <= ELSEWHERE_MM3:                                        # one limit for the whole piece
         return
-    feet = _feet(a, b, stones)                          # asked only of a piece that is refused without it
+    feet = _kept_feet(as_set, metal, stones, a, b)      # asked only of a piece that is refused without it
     if feet:
         added = _alone(b, a, m3d.Manifold.batch_boolean([round_stones, *(f['foot'] for f in feet)], m3d.OpType.Add))
     if missing + added > ELSEWHERE_MM3:
@@ -171,7 +171,7 @@ def bearings(as_set: trimesh.Trimesh, metal: trimesh.Trimesh, stones) -> list[di
     (the whole cut), cast_mm and left_mm (how thick the claw is before the cut and after it, at the height where what is
     left is thinnest between its root and its rounded tip), left_at (that height, mm from the girdle), share (the largest
     part of a claw's thickness that the cut takes at any one height)."""
-    feet = _feet(_bodies(as_set), _bodies(metal), stones)
+    feet = _kept_feet(as_set, metal, stones)
     return [{k: v for k, v in f.items() if k not in ('foot', 'severed')} for f in feet]
 
 
@@ -206,6 +206,19 @@ def _thick(section: m3d.CrossSection) -> float:
         k = (lo + hi) / 2
         lo, hi = (k, hi) if section.offset(-k / 2, m3d.JoinType.Round, 2.0, 48).area() > 1e-6 else (lo, k)
     return lo
+
+
+def _kept_feet(as_set: trimesh.Trimesh, metal: trimesh.Trimesh, stones, *bodies) -> list[dict]:
+    """_feet, once for the same metal and stones: 4 s a stone, and a sign-off asks for a piece several times."""
+    key = hash(as_set), hash(metal), repr(stones)               # a trimesh hashes its vertices and faces
+    if key not in _FEET:
+        while len(_FEET) >= 4:
+            del _FEET[next(iter(_FEET))]
+        _FEET[key] = _feet(*(bodies or (_bodies(as_set), _bodies(metal))), stones)
+    return _FEET[key]
+
+
+_FEET: dict = {}
 
 
 def _feet(as_set: list[m3d.Manifold], metal: list[m3d.Manifold], stones) -> list[dict]:
