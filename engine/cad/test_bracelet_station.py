@@ -11,7 +11,8 @@ sys.path.insert(0, str(ROOT / "engine"))
 import castability  # noqa: E402
 import design_spec  # noqa: E402
 import detail_metrics as DM  # noqa: E402
-import export as E  # noqa: E402
+import export as E
+import final_check  # noqa: E402
 import joints as J  # noqa: E402
 import seats as S  # noqa: E402
 from cad import bracelets as K  # noqa: E402
@@ -69,6 +70,9 @@ def casts_without_feathers(piece: K.Piece):
     triangles = S.manifold_to_trimesh(piece.metal().refine_to_length(plan.MAX_EDGE_MM)).triangles
     thickness = castability.analyse(triangles, kind=None, scale=1.0)[0]["checks"]["thickness"]
     assert thickness["verdict"] == "pass", thickness["reasons"]
+    mesh = S.manifold_to_trimesh(piece.metal())
+    holes = final_check.check_narrow_holes(final_check._surface(mesh))
+    assert holes.status == final_check.PASS, holes.reason
 
 
 def names_what_is_bought(piece: K.Piece):

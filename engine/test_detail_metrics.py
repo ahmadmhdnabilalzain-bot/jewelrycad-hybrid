@@ -237,7 +237,9 @@ import seats                                                                    
 from cad.bracelets import seat                                                           # noqa: E402
 
 basket = seat.basket('pear', 6.4, 4.1)
-notched = seats.manifold_to_trimesh(basket.metal.refine_to_length(0.08))
+# (the basket's own seat is cut with the library's smooth cutter and leaves no notch: the claw is pressed here)
+claw = m3d.Manifold.cylinder(3, .5, .5, 64).translate((3.2, 0, -2)) - seat.gem_solid(basket.stone, seat.FIT)
+notched = seats.manifold_to_trimesh(claw.refine_to_length(0.08))
 seen = D.measure(notched)['faceting']
 assert seen['n'] > 0, 'the notch is not there to judge'
 assert D.measure(notched, stones=[basket.stone])['faceting'] == {'n': 0, 'places': []}

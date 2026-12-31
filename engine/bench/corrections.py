@@ -9,6 +9,10 @@ Stones, the band, a pair, writing and the main form are never changed on our own
 nothing. A mend is its own element of the piece: it must be there, sit in its box, and nothing else there may differ. A fault too
 wide for a box is never a reason to refuse the photo: it is one question with a proposal, and excuses nothing (`held`).
 
+Links that run into each other are a row of their own (`chain`, bench.chain_mend): the main form, so only asked. With the
+customer's yes (`agreed_mm`, set from the order, never from a script) and the delivered links read off the metal, the
+see-throughs no wider than one link's opening inside its box are not compared (`chain_see_through`). The outline is.
+
     rows = parse(data['corrections'], {element names}, 'reading.yaml')
     faults(rows, mask)                 # mask: the piece in the photo; a wide box that asks nothing is sent back
     rows = held(rows, mask)            # which rows may leave their box out of the comparison
@@ -23,10 +27,12 @@ from dataclasses import dataclass, replace
 import numpy as np
 from scipy import ndimage
 
+from . import chain_mend
+
 PARTS = ('clasp', 'hinge', 'bangle', 'link', 'claw', 'stone', 'pave', 'band', 'pair', 'post', 'bail', 'ear_wire',
          'lettering', 'other')
 FIELDS = ('part', 'element', 'shows', 'why', 'rule', 'built', 'asked', 'box')
-OPTIONAL = ('question', 'casting', 'openings')
+OPTIONAL = ('question', 'casting', 'openings', 'chain')
 CHANGES = ('opens', 'closes')                         # the build sees through where the photo does not, or the other way
 ASK_ONLY = ('stone', 'band', 'pair', 'lettering')      # the design itself: stones, main form, writing, a maker's mark
 CASTINGS = ('one', 'own')                              # own: a body of its own in Piece.parts, named by `element`
@@ -60,6 +66,8 @@ class Correction:
     casting: str = 'one'
     excuses: bool = True            # its box is left out of the comparison (`held`)
     openings: tuple = ()            # (x, y, 'opens' | 'closes') in photo pixels: the only see-throughs it may change
+    chain: tuple = ()               # bench.chain_mend's `shown`, as (name, value) pairs
+    agreed_mm: float | None = None  # the link length the customer agreed to, from the order
 
 
 def parse(given, elements, where: str, fixed=()) -> tuple[Correction, ...]:
@@ -101,6 +109,11 @@ def _row(row, elements, where: str, fixed=()) -> Correction:
         raise ValueError(f'{where}: a {row["part"]} is the design itself: never changed on our own, only asked (asked: yes)')
     if (casting := row.get('casting', 'one')) not in CASTINGS:
         raise ValueError(f'{where}: casting must be one of {list(CASTINGS)}, not {casting!r}')
+    if (chain := row.get('chain')) is not None:
+        if row['part'] != 'link' or not row['asked']:
+            raise ValueError(f'{where}: a chain is a row of part link, and it is asked (asked: yes)')
+        if why := chain_mend.fault(chain):
+            raise ValueError(f'{where}: {why}')
     box = row['box']
     if not (isinstance(box, list) and len(box) == 4 and all(type(v) is int for v in box)
             and 0 <= box[0] < box[2] and 0 <= box[1] < box[3]):
@@ -113,9 +126,11 @@ def _row(row, elements, where: str, fixed=()) -> Correction:
         raise ValueError(f'{where}: openings must be a list of at most {MOST} {{at: [x, y], change: opens | closes}}, each '
                          'point in photo pixels inside the box')
     text = {k: str(row.get(k, '')).strip().rstrip('.') for k in ('shows', 'why', 'rule', 'built')}
+    question = chain_mend.question(chain) if chain else row.get('question', '').strip()     # ours names the change
     return Correction(row['part'], row['element'], text['shows'], text['why'], text['rule'], text['built'], row['asked'],
-                      tuple(box), row.get('question', '').strip(), casting, row['part'] not in ASK_ONLY and row['element'] not in fixed,
-                      openings=tuple((*o['at'], o['change']) for o in listed))
+                      tuple(box), question, casting,
+                      not chain and row['part'] not in ASK_ONLY and row['element'] not in fixed,
+                      openings=tuple((*o['at'], o['change']) for o in listed), chain=tuple((chain or {}).items()))
 
 
 def _shares(mask: np.ndarray):
@@ -197,6 +212,44 @@ def listed(rows: tuple, shape: tuple, photo_size: tuple, ys: np.ndarray, xs: np.
     return False
 
 
+def chain_see_through(chains: list, shape: tuple, photo_size: tuple, ys: np.ndarray, xs: np.ndarray,
+                      px_per_mm: float) -> bool:
+    """Is the see-through at these pixels of a `shape` drawing one between an agreed chain's links: all but wholly in that
+    row's box, centred among the links and no larger than one link's own opening? chains: (row, its delivered links'
+    centres as (x, y) in the drawing), only for rows whose links were read and found right (chain_mend.failures).
+    px_per_mm: of the drawing."""
+    ys, xs = np.minimum(ys, shape[0] - 1), np.minimum(xs, shape[1] - 1)
+    for c, links in chains:
+        shown = dict(c.chain)
+        near = max(shown['pitch_mm'] / 2, (shown['width_mm'] + shown['wire_mm']) / 2) * px_per_mm
+        across = shown['width_mm'] - shown['wire_mm']          # inside the wire: a stadium
+        opening = ((c.agreed_mm - shown['width_mm']) * across + np.pi / 4 * across ** 2) * px_per_mm ** 2
+        rows_, columns = _at(c.box, shape, photo_size)
+        inside = (ys >= rows_.start) & (ys < rows_.stop) & (xs >= columns.start) & (xs < columns.stop)
+        among = len(links) and np.hypot(*(links - (xs.mean(), ys.mean())).T).min() <= near
+        if inside.mean() >= WHOLE and len(ys) <= opening and among:
+            return True
+    return False
+
+
+def chain_apart(chains: list, seen: np.ndarray, built: np.ndarray, photo_size: tuple, px_per_mm: float) -> list[str]:
+    """Inside an agreed chain's box: longer links move edges by less than a wire, so a patch as thick as the wire that
+    only the photo or only the build has is something else changed (a charm left out, a gap closed up). Stricter than the
+    outline's floor, which lets both pass. chains as in chain_see_through; seen, built: the photo's piece and the drawn
+    build, one shape."""
+    out, high = [], min(len(seen), len(built))
+    seen, built = seen[:high], built[:high]
+    for c, _ in chains:
+        place = _at(c.box, seen.shape, photo_size)
+        wire = dict(c.chain)['wire_mm'] * px_per_mm
+        for said, differs in (('the photo has metal the build has not', seen & ~built),
+                              ('the build has metal where the photo has none', built & ~seen)):
+            patch = differs[place]
+            if patch.any() and 2 * ndimage.distance_transform_edt(np.pad(patch, 1)).max() >= wire:
+                out.append(f'at the agreed chain {c.element!r} {said}, a wire thick or more: only the links may be longer')
+    return out
+
+
 def _at(box: tuple, shape: tuple, photo_size: tuple) -> tuple:
     ky, kx = shape[0] / photo_size[1], shape[1] / photo_size[0]
     left, top, right, bottom = box
@@ -270,6 +323,25 @@ def unmade(rows: tuple, part_names) -> list[str]:
             for n, c in enumerate(rows, 1) if c.casting == 'own' and c.element not in part_names]
 
 
+def agreed(rows: tuple, order: dict) -> tuple:
+    """The chain rows with the length the customer said yes to, read from the order: order['agreed']."""
+    yes = {a.get('element'): float(a['length_mm']) for a in order.get('agreed') or ()}
+    return tuple(replace(c, agreed_mm=yes.get(c.element)) if c.chain else c for c in rows)
+
+
+def unagreed(rows: tuple) -> list[str]:
+    """A chain that cannot be made and has no yes yet: nothing is built, the customer is asked first."""
+    return [f'correction {n} ({c.part}): the customer has not agreed. Ask with `stop`, reason "photo", needed "{c.question}"'
+            for n, c in enumerate(rows, 1) if c.chain and c.agreed_mm is None]
+
+
+def links_wrong(rows: tuple, metal) -> list[str]:
+    """The agreed chains whose links on the delivered metal are not the ones agreed."""
+    return [f for c in rows if c.chain and c.agreed_mm is not None
+            for f in chain_mend.failures(c.element, dict(c.chain), metal,
+                                         {'agreed': [{'element': c.element, 'length_mm': c.agreed_mm}]})]
+
+
 def ask(c: Correction) -> dict:
     """One row as the chat before payment puts it."""
     return {'text': f'Your picture shows {c.shows}; {c.why}.', 'question': c.question or 'May we make it that way?',
@@ -287,10 +359,19 @@ def for_customer(rows: tuple) -> list[str]:
     said = []
     for c in rows:
         line = f'Changed from your picture: it shows {c.shows}; {c.why}. '
+        if c.chain:
+            line += (f'You agreed: we make the same chain with {_longer(c)}. It looks the same: same kind of link, same '
+                     'number of links, same length and thickness.' if c.agreed_mm else f'Please tell us: {c.question}')
+            said.append(line)
+            continue
         line += (f'Please tell us: {c.question} Unless you say otherwise we make {c.built}.' if c.asked
                  else f'We make {c.built} instead.')
         said.append(line)
     return said
+
+
+def _longer(c: Correction) -> str:
+    return f'each link {round(c.agreed_mm - dict(c.chain)["length_mm"], 1)} mm longer'
 
 
 def for_judge(rows: tuple, photo_size: tuple, framed: bool = False) -> str:
@@ -305,7 +386,9 @@ def for_judge(rows: tuple, photo_size: tuple, framed: bool = False) -> str:
         return (f'{n}. {c.part} ({c.element}), from {left / wide:.0%} to {right / wide:.0%} across and {top / high:.0%} to '
                 f'{bottom / high:.0%} down'.replace('%', ' %') + f' of the whole photo. The photo shows {c.shows}; {c.why}.')
     mends = [f'{place(n, c)} Declared to be built: {c.built}.' for n, c in enumerate(rows, 1) if c.excuses]
-    asks = [f'{place(n, c)} The customer is asked: {c.question}' for n, c in enumerate(rows, 1) if not c.excuses]
+    agreed = [f'{place(n, c)} Built: the same chain with {_longer(c)}.' for n, c in enumerate(rows, 1) if c.agreed_mm]
+    asks = [f'{place(n, c)} The customer is asked: {c.question}' for n, c in enumerate(rows, 1)
+            if not c.excuses and not c.agreed_mm]
     where = 'The pictures frame each place in red with its number. ' if framed else ''
     out = []
     if mends:
@@ -317,6 +400,11 @@ def for_judge(rows: tuple, photo_size: tuple, framed: bool = False) -> str:
                    "see that the photo's part could in fact be made and would work as it is, grade it WRONG. It never "
                    'covers a change of stones, of the main form or of writing. Every difference outside these places is '
                    'graded as always.\n' + '\n'.join(mends))
+    if agreed:
+        out.append('AGREED BY THE CUSTOMER. ' + where + 'The links of this chain could not be made as pictured. Inside '
+                   'that place grade SAME when it is the same kind of link, the same number of links and the same wire, '
+                   'the see-throughs between links differing only as longer links make them; anything else is WRONG.\n'
+                   + '\n'.join(agreed))
     if asks:
         out.append('ASKED OF THE CUSTOMER, not yet answered. Nothing is excused here: grade it as the photo shows it, as '
                    'everywhere else.\n' + '\n'.join(asks))
