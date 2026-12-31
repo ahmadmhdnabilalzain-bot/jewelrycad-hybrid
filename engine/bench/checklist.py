@@ -36,7 +36,7 @@ from bench import words as lettered
 from bench.bail import Bail, check_bail
 from bench.pin_catch import PinBack, brooch_failures
 from cad import quality
-from cad.bracelets import chain, ends, check as bracelet_check
+from cad.bracelets import chain, ends, taut, check as bracelet_check
 from cad.bracelets.model import BraceletError
 
 
@@ -204,6 +204,7 @@ def straight_length(assembly, sent: trimesh.Trimesh | None = None) -> tuple[floa
 
 JOINT_AGREE_MM = 1.0     # the stated joints and the metal's own contacts must give one length
 TOUCH_MM3 = 1e-6         # two solids that share this much have touched
+FILED_AGREE_MM = 0.05    # a body in the written file stands where the assembly has it
 
 
 def worn_length(assembly, sent: trimesh.Trimesh | None = None) -> tuple[float, float] | None:
@@ -213,9 +214,40 @@ def worn_length(assembly, sent: trimesh.Trimesh | None = None) -> tuple[float, f
     bodies = [m for _, m in (*assembly.parts, *assembly.hardware)] if assembly is not None else []
     if len(bodies) < 8:
         return None
+    if held_by_bought(assembly):
+        return run_length(assembly, sent) or joint_length(assembly)
     if (straight := straight_length(assembly, sent)) is not None:
         return straight
     return joint_length(assembly)
+
+
+def held_by_bought(assembly) -> bool:
+    """Do bought pins or chain hold the cast bodies to one another? Then the straight ruler for links cast through one
+    another (straight_length) does not apply."""
+    return any(b['item'] in ('hinge pin wire', 'cable chain') for b in assembly.bought)
+
+
+def run_length(assembly, sent: trimesh.Trimesh | None = None) -> tuple[float, float] | None:
+    """cad.bracelets.taut on a run laid along X; with `sent`, on the written file's bodies, each of which must be the
+    assembly's part where it stands."""
+    if not assembly.links:
+        return None
+    mid = np.array([np.reshape(m.bounding_box(), (2, 3)).mean(0) for _, m in (*assembly.parts, *assembly.hardware)])
+    if np.ptp(mid[:, 1:], axis=0).max() > 0.05 * np.ptp(mid[:, 0]):
+        return None
+    if sent is not None:
+        bodies = [seats.trimesh_to_manifold(b) for b in sent.split(only_watertight=False)]
+        boxes = np.array([m.bounding_box() for m in bodies])
+        if len(bodies) != len(assembly.parts):
+            return None
+        filed = []
+        for name, m in assembly.parts:
+            off = np.abs(boxes - np.array(m.bounding_box())).max(axis=1)
+            if off.min() > FILED_AGREE_MM:
+                return None
+            filed.append((name, bodies[int(off.argmin())]))
+        assembly = replace(assembly, parts=filed)
+    return taut.measure(assembly)
 
 
 def loop_length(assembly, sent: trimesh.Trimesh | None = None) -> float | None:
