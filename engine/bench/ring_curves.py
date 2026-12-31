@@ -125,6 +125,7 @@ def run(folder: Path, order: dict, cut, spec: dict) -> dict:
     made = metal(elements, cam, r_in)
     kept = {f.name: order[f.name] for f in fields(Order) if f.name in order and f.name != 'bail'}
     kept.setdefault('design', 'design')
+    kept['karat'] = f'{start.karat_of(order)}k'
     text = '\n'.join(['"""A ring of curves from bench.start: change a curve\'s points, width or thickness."""',
                       'from bench import ring_curves', '', f'ELEMENTS = {elements!r}', f'CAMERA = {cam.to_dict()!r}', '', '',
                       'def build(photo):', f'    return ring_curves.build_piece(ELEMENTS, CAMERA, {r_in!r}, {kept!r})', ''])
