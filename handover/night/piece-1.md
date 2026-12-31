@@ -28,6 +28,10 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 24. Mended: `sign_record.py` ends with 1 when a light weight was made and refused, whatever refused it.
 25. Mended: `wall.hollow` sees a declared pocket under its stone; a stone rim is not held to the pocket's number. Open: an undeclared pocket
    (its samples read no bore there). Did: the piece measures its own pocket (`gold_behind`) and joints (`bench/neck.py`) at every build.
+26. MENDED. No uneven stone could be said: a flat-backed one took a named cut only. Now `extra['outline']` may be its own points and
+   `extra['facets']` its slanting faces; seat, record, setter, 3DM, sheet and pictures all read the same points.
+27. MENDED. `preprocess` took a clear stone for a hole (`fill_stones`); a piece's `photo.yaml` may carry its outline, so an empty folder signs it.
+28. Open: the stone plan tells the setter "setting bur of the stone size" also for a flat-backed stone on a ledge; there is nothing to bur.
 ## (b) Minutes
 | UTC | Step | Minutes |
 |---|---|---|
@@ -44,16 +48,19 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 | 06:10 | met447021: photo cut out and read, built, flat-stone tools mended, first trial passed 07:14 | 64 |
 | 07:20 | met447021: joints and light pocket measured, one light one refused, both signed 08:50 | 90 |
 | 07:40 | N6: judges' five spots, beside the pendant | 200 |
+| 11:00 | faults 24, 25, 27 mended, each with a planted fault | 150 |
+| 14:40 | met447021 second form: fault 26, stones and collar traced, five looks, trial passed, signed | 200 |
 
-One sign-off for both weights: N6 25 minutes since its skin is evened, met447021 20 to 25. Both signed on the lead's tip 55597fe2.
+One sign-off for both weights: N6 25 minutes, met447021 35 to 45 beside other work.
 ## State
-met447021 (10.353 / 9.239 g, 18k yellow): signed in both weights, nothing failing; 16 stones, all flat-backed. Outline against the photo's cut-out 0.97.
-Joints between leaves, bud, bead and ring 0.6 mm or more; thinnest rim beside a stone 0.5 mm, as the photo has it. Not done: likeness is not
-judged; no side view exists, heights are ours; the chain is our addition; the light one has 1 severe thick mass to feed (the caster's call).
-N6 (1.697 / 1.653 g): signed again after the judges' five spots: right-handed thread; post and nut ordered as one matching set; no light
-between the rings (inner ring 1.35 mm wide); upper ring fuller; grooves without teeth; hub 0.48 mm at its thinnest (was 0.34) but for the hole's rounded mouth (0.40), which the post's solder fills.
-Its RISKY lines (0.14 to 0.39 mm) are the two corners of the open, uncut claws, solid behind and filed away at setting.
-The post is bought and soldered 0.5 mm deep (was 0.72: only 0.44 mm of gold stood over the hole, now 0.66).
-N5 is STOPPED by the lead (its head resembles a known house's own design): no form rounds, pictures, example or proof use. Only general rules live on.
+met447021 (10.659 / 9.545 g, 18k yellow, shape f7d5891f515e406f): second form after the three cards (SAME PIECE, LUXURY NOT YET), signed in both
+weights from an empty folder, nothing failing. `change.jpg` shows photo, before, now. All 15 small stones in their own traced outlines, seven clear
+ones and two red ones with slanting facets; collar with its own crest and 16 folds; 0.35 mm lips, 0.58 mm over the ledge (middle 0.65); three arches; bud's
+frame open at its foot; loose ring's wire 1.6 (measured 62 to 66 px).
+Not done or not proven: likeness is for the judges; no side view exists, heights are ours; where a tray wall stands beside a stone that wall is the lip,
+thicker than 0.35; 30 thin patches named RISKY (0.31 to 0.38 mm), mostly the lips; a 0.5 mm pusher has only 0.01 to 0.04 mm to spare at petal 12 and the bud;
+the light one has 1 severe thick mass to feed. The bead is still crisper than the worn one.
+N6 (1.697 / 1.653 g): three judges YES/YES, finished. Bench lines added since; the shape is unchanged.
+N5 is STOPPED by the lead: no form rounds, pictures, example or proof use. Only general rules live on.
 ## Next
-The three judges look at N6's five spots; readers judge met447021. Nothing else is open here.
+The three judges look at met447021's second form. Nothing else is open here.
