@@ -428,6 +428,7 @@
   "engine/test_planted_faults.py": 4,
   "engine/test_thin_patch.py": 50,
   "tools/test_knowledge_maps.py": 7,
-  "engine/cad/test_v_claw.py": 236
+  "engine/cad/test_v_claw.py": 236,
+  "engine/cad/test_hoop_signoff.py": 62
  }
 }
