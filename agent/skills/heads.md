@@ -28,6 +28,27 @@ metal, cutters (the seats) and stone placements, the seat plane at z = 0 (`pave_
 A size that cannot be made raises `PlanGap` and names it. A wedge is bezel-held: no claw head. A large pave is slow:
 30 x 30 mm took 9 GB of memory.
 
+## Prongs where the photo has them (`engine/cad/free_prongs.py`)
+`claw_head` places prongs by a rule per cut. When the photo shows them elsewhere, give their bearings seen from the table
+(0 = the stone's length axis or point, counter-clockwise): `free_prongs.head('pear', 6.0, 4.0, [(0, 'v'), 120, 240])`.
+3 or more prongs, stones 1.2-10 mm wide, no side open over 145 deg; a refusal says which prong to add or move. Then
+`cad.setting_proof.problems(head)` must be empty: it checks the stone and the casting on the exported STL.
+
+## A gallery under a bezel (`engine/cad/under_bezel.py`)
+When the photo shows light or a slot under a bezel, not one solid collet: `under_bezel.build(shape, L, W, gap=0.8)`
+is the shallow bezel, an open window, a lower wall below the culet and posts joining them. Stones 2 to 10 mm, window
+at least 0.4. It stands on the band like any head; on a deep stone over a narrow band the band fills the middle of
+the window, so look at the side view.
+
+## Cornered fancy cuts: hexagon, kite, trapezoid, half-moon
+`heads.claw_head` and `heads.bezel_head` take these names. Length along x and never under the width, 1.2 to 10 mm wide.
+A kite's long point is at +x, a trapezoid's wide end at -x, a half-moon's flat side at -y. Depths are not published
+for these cuts (grade C): measure the real stone and ask the caster. Briolettes are
+not built.
+
+**Switched off until the lead has seen it (`cad/heads.py` FOLDED_V):** `claw_head` of a kite, a trapezoid, a half-moon or a six-claw hexagon is refused; hold the stone by `bezel_head`. A hexagon's four claws on its flats are built. When on, a corner of these cuts gets a folded V claw: a slim wall 0.45 mm past the girdle, two lips about 0.4 mm over the crown (grade C: ask the setter). A hexagon gets four claws on its slanted flats, or six on its corners with `claw_head(n_claws=6)`: give the count the photo shows. `claw_head(saddle_r=)`: the band's outer radius, so the foot of a cornered fancy cut sits on the round band (the planner passes it when the stone's length runs round the finger). `claw_head(band_w=)`: give the band's width and the light hole keeps 0.8 mm of band each side of it, or is left out **Seen by the lead on 30 December: stays off.** Open: from the side it is a solid folded plate over the whole height of the head; a goldsmith's V claw is a slim wedge, only as wide as its tip needs, narrowing downward (sizes the pool gives: HANDOVER section 8, lips 0.3 to 0.5 mm, rounded corner 0.2 to 0.3 mm; do not cut the seat deeper than a third of the claw, knowledge/expert/gems_settings/settings_prong_bezel.csv SPB-011).
+(the planner passes it for a ring's centre head).
+
 ## A pierced head
 A sheet with windows and a frame of wires look alike in a small picture. Enlarge first (`trace.zoom`). Rounded windows
 with filleted corners mean a sheet; round wires crossing mean wires. On rg193 two judges refused thin wires and then

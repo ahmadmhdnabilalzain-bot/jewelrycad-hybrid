@@ -67,6 +67,27 @@ Before casting: stone volume inside metal (a printed seat must take the stone), 
 the crown, girdle gaps. After casting: a seat already closed over the crown is refused. Limit of the check: it reads the
 geometry, not the stones the factory bought; buy them before printing and test-fit a printed seat (ST-E04).
 
+## A full shared-prong eternity (`cad.eternity`)
+`eternity.build(stone_d, id_mm)` is the whole ring: rounds 1.5 to 3.5 mm, 0.1 mm apart, all round an inside of 14 to
+22 mm, on a band no wider than the stones, two claws with flat tips out at the edges of every joint, the side walls
+cut out in a U under every stone, seats open to the finger. A stone is trimmed 0.1 mm at most to close the circle, else
+the gap widens: print the asset's "said" line when it is there. It cannot be resized after: order the finger's size. Print "not compared with a photo of a real
+piece". A half row across the top is `head.shared_prong` (`cad.row_head.ring`).
+
+## Fancy-cut pave (`cad.fancy_pave`)
+`fancy_pave.build(shape, L, W, id_mm, rows=2, arc_deg=120)`: princess, radiant, asscher or emerald stones (sides 1.3
+to 3 mm, L round the finger) in 1 to 4 rows over 30 to 200 deg of the top, small beads at the corners (0.45 mm up to
+2 mm stones, 0.6 at 3), shared where one bead reaches all its stones. The band it returns is as wide as the rows need,
+with a thin raised bright-cut edge on both sides. Print "not compared with a photo of a real piece". Baguettes go in a
+channel; rounds in `heads.pave_band`.
+
+## A channel along any line (`cad.channel_path`)
+Trace the middle of the channel in 3D at the wall top and give the surface's outward normal at each point:
+`channel_path.build(points, up, 'round', 2.0)`; `count=` for the photo's number, `closed=True` for an eternity,
+`along=` for a baguette, `drill_mm=` the host's thickness under the channel so the light holes open. Rounds and
+straight-sided cuts 1.3-5 mm. Union the part with its host (`Assembly`), then `cad.setting_proof.problems(assembly)`
+must be empty. A refusal says whether to open a bend, lengthen the path or widen the wall.
+
 ## A row of large stones across a ring (`cad.row_head`)
 Three-stone, five-stone and the like, on a finger. Two constructions: `RH.SHARED` (claws shared between neighbours,
 the stones follow the finger) and `RH.BAR` (stones level on a straight block with a rim each side and a bead pair in

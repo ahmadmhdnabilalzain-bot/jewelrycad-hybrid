@@ -36,6 +36,8 @@ import seats  # noqa: E402
 from cad import contour as K, heads as H, plan as P, quality as Q  # noqa: E402
 from cad.types import Assembly, PlanGap  # noqa: E402
 
+H.FOLDED_V = True  # every head is proven, the folded claw too; off in the engine until the lead has seen it
+
 FAILS = []
 
 
