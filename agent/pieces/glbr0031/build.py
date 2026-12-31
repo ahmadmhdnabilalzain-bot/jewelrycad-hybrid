@@ -102,7 +102,8 @@ WIN_S, WIN_Y = 1.785, 2.01 * K   # half the window of the back frame
 PAD_S, PAD_IN = 1.09, 2.395 * K  # claw pads: their length, and how near the middle they reach over the stone
 EYE_HALF, SIDE_GAP = 0.49, 0.33  # link strap, 0.98 wide; beside it in the slot
 BAR_IN = 0.35                    # the bar's middle from the end face
-LIGHT_WALL = 0.62                # the light version's hidden walls
+THIN = 0.05                      # what the light version takes off every inner wall: they show through the windows, and an
+#                                  eye sees 0.06 (bench.shown_loss). 0.14 showed in four views
 
 BOX_S, BOX_Y, SEAM = 9.08, 3.57 * K, (3.18, 3.40)          # clasp: outer ends, half width, the seam between its halves
 BOX_WIN, BOX_WIN_Y = (-8.33, 2.55), 2.78 * K               # long window
@@ -332,8 +333,8 @@ def pillow(at: list) -> m3d.Manifold:
 
 def link(light: bool = False) -> m3d.Manifold:
     """One link round the wrist with its middle at angle 0, its seat not yet cut."""
-    wall = LIGHT_WALL if light else 0.76
-    floor = BACK + (0.62 if light else 0.8)
+    thin = THIN if light else 0.0
+    wall, floor = 0.76 - thin, BACK + 0.8 - thin
     in_s, in_y = link_taper(29.0 * K)                      # sizes given at the rooms' height, then at the claws
     pad_s, pad_y = link_taper(FRONT)
     room = (max(half_link(29.0 * K) - wall, WIN_S * in_s) / in_s, (3.18 * K - wall) / in_y)      # behind the back frame
@@ -375,7 +376,7 @@ def clasp_box(light: bool = False) -> m3d.Manifold:
     """The long half: two stones, the window over the spring, the catch tab, the button's slot, the safety's hinge."""
     s0, s1 = -BOX_S, SEAM[0]
     a, b = GEMS[:2]
-    wall = 0.14 if light else 0.0
+    wall = THIN if light else 0.0
     ends = ((s0, a + 2.75), (b - 2.75, s1))
     lap = KNUCKLE_R + NEAR + 0.02
     square = [*[c for e in ends for c in notches(e, PAD_IN)], gap((a + 2.75, b - 2.75), (-9, 9), (RAIL_TOP, 40)),
@@ -716,7 +717,7 @@ def camera_of(photo) -> Camera:
 
 
 def build(photo, light: bool = False) -> Piece:
-    """light: the same outside, stones and joints; hidden walls behind the frames at LIGHT_WALL."""
+    """light: the same outside, stones and joints; the inner walls THIN mm thinner."""
     own_photo(photo, '3367x3367:0000000000000000000000b803971c'
                    '473e030a4f025800000000000000000000000000000000000000001d00ec60e0b8c07cf4b03da000000000000000000000')
     made = bracelet(light)
