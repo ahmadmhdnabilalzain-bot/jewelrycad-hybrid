@@ -16,6 +16,7 @@ import seats
 from bench import forms
 from bench.forms import Limb
 from bench.links import MIN_FLOOR_MM, tapered_wire
+from bench.solids import joined
 from bench.wires import _without_pinholes, blend, one_body, skin
 
 import body
@@ -342,19 +343,19 @@ def pearl(shaft) -> trimesh.Trimesh:
     return trimesh.boolean.difference([body, hole], engine='manifold')
 
 
-LIGHT_BORE, LIGHT_LINE, LIGHT_VENT = .8, (520, 940), (912, .6)      # radius mm; from u to u px; the vent's u and radius
+LIGHT_BORE, LIGHT_LINE = .8, (610, 940)                 # radius mm; from u to u px
+LIGHT_VENTS, VENT_UP = ((720, 750), (872, 902), .45), .15   # the vents: from u to u px, their radius; above the middle line, unseen from below
 
 
 def light_bore() -> m3d.Manifold:
-    """The light version's perch is a tube: open at its left end, which the front view shows edge-on, and through a vent
-    in its back, so that the investment stands on two feet and washes out."""
+    """The light version's perch is a tube with closed ends (an open one showed from the side) and two long vents in its
+    back, so that the investment stands on two feet and washes out."""
     us, vs = np.array(PERCH_LINE).T
     at = lambda u: mm(u, np.interp(u, us, vs), PERCH_Z)
-    u = np.r_[LIGHT_LINE[0] - 40, np.linspace(*LIGHT_LINE, 24)]
-    core = tapered_wire([at(q) for q in u], 2 * LIGHT_BORE, floor=2 * LIGHT_BORE, step=.05)
-    u, r = LIGHT_VENT
-    vent = m3d.Manifold.cylinder(4.0, r, r, 72).translate([*at(u)[:2], PERCH_Z - 4.0])
-    return seats.trimesh_to_manifold(core) + vent
+    core = tapered_wire([at(q) for q in np.linspace(*LIGHT_LINE, 24)], 2 * LIGHT_BORE, floor=2 * LIGHT_BORE, step=.05)
+    *ends, r = LIGHT_VENTS
+    rod = lambda u: m3d.Manifold.cylinder(4.0, r, r, 72).translate([at(u)[0], at(u)[1] + VENT_UP, PERCH_Z - 4.0])
+    return seats.trimesh_to_manifold(core) + joined([m3d.Manifold.batch_hull([rod(a), rod(b)]) for a, b in ends])
 
 
 def build() -> frame.Parts:

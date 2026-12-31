@@ -26,7 +26,9 @@ Rebuilt on 30 December from the photo. The version of 23 December (3 of 3 reader
 
 ## The light version (`build(photo, light=True)`)
 Same outside. The neck, shoulders and thighs are hollow behind the big pearl, which closes them; its bed keeps a wall of
-0.4 mm that curves in under the pearl as a shelf. The perch is a tube, open at its left end and through a vent behind.
+0.4 mm that curves in under the pearl as a shelf. The perch is a tube with closed ends and
+two oval vents behind (an open end showed from the side). The way from the neck into the pearl's bed ends 1.05 mm before the
+middle: further forward it showed past the pearl.
 No inner corner of the hollow is tighter than 0.3 mm. The wall is declared on the order; undeclared, the final check refuses it.
 
 ## Traps

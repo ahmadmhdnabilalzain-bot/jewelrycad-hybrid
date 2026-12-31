@@ -219,7 +219,9 @@ def pearls(metal: trimesh.Trimesh, sockets=()) -> list:
 LIGHT_WALL, LIGHT_WALL_Z = 0.4, -1.2                    # round the front of the bed, down to where it curves in: the pearl's shelf
 LIGHT_TOOL = 0.3                                        # smallest inner radius of the light hollow
 LIGHT_SHELL, LIGHT_TOP_V = 1.05, 1095                   # what stays round the light version's hollow; under the head's floor
-THROAT = ((850, 1150, 0.8), (850, 1215, 0.8), 2.6)      # the way from the neck's hollow into the pearl's bed, mm wide
+# the ways from the neck's hollow into the pearl's bed, side by side, mm wide: an oval that ends 1.05 in front of the middle,
+# for further forward it shows past the pearl (bench.shown_loss)
+THROAT = [((u, 1150, 0.25), (u, 1215, 0.25), 1.6) for u in (825, 850, 875)]
 
 
 def _no_slits(room, r: float, step: float = 0.06):
@@ -248,10 +250,9 @@ def hollow(metal: trimesh.Trimesh) -> trimesh.Trimesh:
     work = mount_work(cut=False)
     top = mm(0, LIGHT_TOP_V)[1]
     inside = forms.Shape(lambda p: np.maximum(forms.distance(work, p) + LIGHT_SHELL, p[:, 1] - top), forms.bounds(work))
-    a, b, wide = THROAT
     # beside the front of the bed a wall stays, not the lip of 0.14 mm that hung there: hollow and bed meet behind it
     wall = bed('body', 0.1, SEAT_GAP + LIGHT_WALL).trim_by_plane((0, 0, 1), LIGHT_WALL_Z)
-    room = (_as_manifold(forms.mesh([forms.Stroke(inside)], STEP)) - wall) + _as_manifold(forms.mesh([_rod(mm(*a), mm(*b), wide)], STEP))
+    room = (_as_manifold(forms.mesh([forms.Stroke(inside)], STEP)) - wall) + _as_manifold(forms.mesh([_rod(mm(*a), mm(*b), wide) for a, b, wide in THROAT], STEP))
     room = _no_slits(room, LIGHT_TOOL)
     open_to = bed('body')
     solid = _as_manifold(metal)
