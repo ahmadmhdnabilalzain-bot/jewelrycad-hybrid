@@ -1221,18 +1221,20 @@ def culet_pockets(d: dict, asm: Assembly, heads: list, report: list):
             # between the side walls of the strand under this stone: a split's or a bypass's arm, not the finger's middle
             yc, w0, _t = _carrier_at(d, math.degrees(math.atan2(culet[0], culet[2])), float(culet[1]), path,
                                      float(path["w"][0]), float(path["t"][0]))
-            half = w0 / 2 - POCKET_WALL_MM
+            half = max(w0 / 2 - POCKET_WALL_MM, 0.0)  # a negative one turned the slab and the hole inside out
             cut = cone ^ m3d.Manifold.cube([60.0, 2 * half, 60.0], True).translate([0.0, yc, 0.0])
             seat = H.seat_cutter(st.shape, max(st.size_mm), W, depth=0.1, hole_ratio=None, clear_above=W)
             zl = H.girdle_z(st.shape, W) + H.proportions(st.shape, W)["girdle"] / 2
             seat = _moved(seat, stone_frame(P, n, st.x_axis, (0.0, 0.0, zl)))
             beside = (seat - cut) ^ band
-            if beside.volume() > POCKET_BESIDE * W ** 3:  # the strand's edge would stand in the stone itself
+            # no useful slot between the walls (a strand under 1.7: the slab was empty and the pavilion stayed buried),
+            # or the strand's edge would stand in the stone itself: the pocket opens across
+            if half < H.LIGHT_HOLE_LEAST_MM / 2 or beside.volume() > POCKET_BESIDE * W ** 3:
                 cut = cone + seat
                 notes.append(f"{st.shape} {D:.1f}: wider than the strand under it, whose edge gives way to the pavilion")
             floor = float(np.hypot(culet[0], culet[2])) - POCKET_CLEAR_MM - r0
-            if floor < POCKET_FLOOR_MM:  # the light hole a designer drills instead
-                hole_r = min(0.5, half * 0.6)
+            hole_r = min(0.5, half)  # never wider than leaves the walls; narrower than a bore casts open: none
+            if floor < POCKET_FLOOR_MM and 2 * hole_r >= H.LIGHT_HOLE_LEAST_MM:  # the light hole a designer drills instead
                 a = math.atan2(culet[0], culet[2])
                 hole = m3d.Manifold.cylinder(float(np.hypot(culet[0], culet[2])) - r0 + 1.0, hole_r, hole_r, 32)
                 hole = hole.rotate([0.0, math.degrees(a) + 180.0, 0.0]).translate(list(culet))
