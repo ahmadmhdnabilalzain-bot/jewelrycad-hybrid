@@ -232,8 +232,24 @@ def _zip_index(release: str, name: str) -> dict[str, Path]:
     return {k: Path(v) for k, v in json.loads(index.read_text()).items()}
 
 
+def cut_out(photo: Path, rings: list) -> Path:
+    """The photo with its ground taken away, as cut.png beside it. rings: the piece's outline first, then its openings, in the
+    photo's pixels [[x, y], ..]. For a build that needs the cut-out where only the museum's own picture is public."""
+    from PIL import Image, ImageDraw, ImageOps
+    with Image.open(photo) as im:
+        im = ImageOps.exif_transpose(im).convert('RGB')
+    alpha = Image.new('L', im.size)
+    draw = ImageDraw.Draw(alpha)
+    for ring, value in zip(rings, (255, *[0] * (len(rings) - 1))):
+        draw.polygon([tuple(p) for p in ring], fill=value)
+    im.putalpha(alpha)
+    im.save(photo.with_name('cut.png'))
+    return photo.with_name('cut.png')
+
+
 def fetch_file(source: dict, dest: Path) -> Path:
-    """One input file, checked against its sha256. Holdout targets are refused by GL.download."""
+    """One input file, checked against its sha256; with `outline_px` it is then cut out (`cut_out`). Holdout targets are
+    refused by GL.download."""
     want = source['sha256']
     try:
         if 'path' in source:
@@ -258,7 +274,7 @@ def fetch_file(source: dict, dest: Path) -> Path:
         raise InputProblem(f'{type(e).__name__}: {getattr(e, "stderr", None) or e}'.strip()[:300]) from e
     if got != want:
         raise InputProblem(f'{f.name} is another file than the set names (sha256 {got[:12]}, expected {want[:12]})')
-    return f
+    return cut_out(f, source['outline_px']) if source.get('outline_px') else f
 
 
 def fetch_inputs(row: dict, data: Path = DATA / 'in') -> dict:

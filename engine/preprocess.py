@@ -285,6 +285,31 @@ def clean_mask(matte: np.ndarray, thr: float = 0.5) -> np.ndarray:
     return m
 
 
+STONE_HUE = 0.2  # between the colour balance of the backdrop in 150 openings (0.08 and less, in deep shadow too) and of a
+# clear stone a model took for one (0.34): 70 museum photos, analysis/PHASE0B_RESULTS.md
+
+
+def fill_stones(mask: np.ndarray, rgb: np.ndarray) -> np.ndarray:
+    """The mask with those enclosed holes filled that do not show the backdrop: a clear or smoky stone in its setting
+    looks like a dim piece of backdrop to a matting model. Light or dark, a backdrop keeps its colour balance, a stone over
+    metal has another. A grey stone on a grey backdrop has nothing to tell by and stays a hole."""
+    holes, k = ndimage.label(ndimage.binary_fill_holes(mask) & ~mask)
+    ground = ~ndimage.binary_dilation(ndimage.binary_fill_holes(mask), iterations=8)
+    if not k or not ground.any():
+        return mask
+
+    def balance(pixels):
+        c = np.median(pixels, 0)
+        return c / (c.mean() + 1e-4)
+    plain, out = balance(rgb[ground]), mask.copy()
+    for i, box in enumerate(ndimage.find_objects(holes), 1):
+        hole = holes[box] == i
+        inside = ndimage.binary_erosion(np.pad(hole, 1), iterations=max(1, round(hole.sum() ** 0.5 / 20)))[1:-1, 1:-1]
+        if np.linalg.norm(balance(rgb[box][inside if inside.any() else hole]) - plain) > STONE_HUE:
+            out[box] |= hole
+    return out
+
+
 COPY_AREA_RATIO = 0.45  # parts.find_copies: components are copies when the smaller has >= 45 % of the larger's area
 COPY_PAD = 0.03  # loose bits (a drop, a stone) reaching this share of the kept copy's size beyond its box stay with it
 
@@ -359,6 +384,9 @@ def preprocess(path_or_img, method: str = "auto", margin: float = 0.08, backgrou
             print(f"preprocess: {used} unavailable ({e!r}); using classical", file=sys.stderr)
             used, matte = "classical", classical_matte(src)
     mask = clean_mask(matte)
+    if used != "alpha":  # an alpha channel says itself where the piece is open
+        filled = fill_stones(mask, src)
+        matte, mask = np.where(filled & ~mask, 1.0, matte), filled
     if not mask.any():
         raise ValueError("no object found")
     kept, full = None, mask

@@ -284,6 +284,17 @@ def test_the_records_written_beside_are_not_tracked_by_git():
     assert 'agent/pieces/*/sign_off.failed.json' in ignored and 'agent/pieces/*/sign_off.trial.json' in ignored
 
 
+REFUSED = ('the lighter metal (shell) fails the sign-off: walls',              # bench.versions.lightweight's own words
+           "the builder's lighter piece saves 0.4 % of the gold",
+           "the builder's lighter piece shows that metal is gone: keep the full wall where these views see it (photo: 41.63 mm2)")
+
+
+def test_the_refusals_tried_here_are_the_ones_the_bench_writes():
+    said = (Path(R.__file__).resolve().parents[1] / 'engine/bench/versions.py').read_text(encoding='utf-8')
+    for words in ('fails the sign-off: ', "the builder's lighter piece saves", "the builder's lighter piece shows that metal is gone"):
+        assert words in said, words
+
+
 def test_a_piece_that_comes_out_refused_is_told_by_the_exit_code():
     def rc(record):
         was, R.sign = R.sign, lambda *a, **k: record
@@ -295,7 +306,15 @@ def test_a_piece_that_comes_out_refused_is_told_by_the_exit_code():
     assert rc(good) == 0
     assert rc(good | {'lightweight': None, 'lightweight_reason': 'nothing left to take off'}) == 0      # none made: no refusal
     assert rc(good | {'castable': False}) == 1
-    assert rc(good | {'lightweight': None, 'lightweight_reason': 'the lighter metal (shell) fails the sign-off: walls'}) == 1
+    for why in REFUSED:
+        assert rc(good | {'lightweight': None, 'lightweight_reason': why}) == 1, why
+
+
+def test_a_refused_lighter_version_never_takes_the_place_of_a_signed_one():
+    for why in REFUSED:
+        with tempfile.TemporaryDirectory() as t:
+            tracked, files = run_over(Path(t), PASSED, castable=True, reason=why)
+        assert tracked == PASSED and 'sign_off.failed.json' in files, (why, files)
 
 
 if __name__ == '__main__':
