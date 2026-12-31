@@ -17,8 +17,6 @@ import detail_metrics as DM
 import export as E
 import findings as F
 import joints as J
-import seat_rules
-from cad import quality
 
 from .model import BraceletError
 
@@ -122,12 +120,8 @@ def claw_angles(shape: str) -> tuple:
             "round": (45, 135, 225, 315)}.get(shape, (45, 135, 225, 315))
 
 
-def basket(shape: str, L: float, W: float, karat: int = 18, material: str = "diamond",
-           cast_in_place: bool = False) -> Basket:
-    """A four-claw (three for a pear) open basket for one stone. The frame is 1 claw wider than the girdle.
-
-    As delivered it is the seat of a setter: the bearing is cut under the girdle, nothing stands over it, and the claws
-    rise past the set position to be pushed over (rule PR-004). cast_in_place: the claws already closed on the stone."""
+def basket(shape: str, L: float, W: float, karat: int = 18, material: str = "diamond") -> Basket:
+    """A four-claw (three for a pear) open basket for one stone. The frame is 1 claw wider than the girdle."""
     if min(L, W) < 1.4:
         raise BraceletError(f"seat: a {L} x {W} stone is too small for a claw basket (bead or pave it)")
     stone = E.Stone(shape, (L,) if shape == "round" else (L, W), (0.0, 0.0, 0.0), (0, 0, 1), "prong", (1, 0, 0),
@@ -151,25 +145,14 @@ def basket(shape: str, L: float, W: float, karat: int = 18, material: str = "dia
         u = p / np.linalg.norm(p)
         centre = p + u * (claw / 2 - bite)
         foot = p * 0.72 / 1.0
-        over = CLAW_OVER if cast_in_place else _set_over(stone) + claw / 2
-        foot, knee, top = ((*foot, z_low - FRAME_T + claw / 2), (*centre, -0.4), (*centre, over))
+        foot, knee, top = ((*foot, z_low - FRAME_T + claw / 2), (*centre, -0.4), (*centre, CLAW_OVER))
         parts.append(_claw(foot, knee, top, claw / 2))
     metal = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add) - gem_solid(stone, FIT)
-    if not cast_in_place:       # the way in: the girdle's own outline, clear from the girdle up
-        way = m3d.CrossSection([_outline(shape, L + 2 * FIT, W + 2 * FIT)])
-        metal = metal - m3d.Manifold.extrude(way, 4 * W).translate([0, 0, 0])
     bodies = [b for b in metal.decompose() if b.volume() > 0.05]
     if len(bodies) != 1:
         raise BraceletError(f"seat: the basket for {stone.name} is {len(bodies)} bodies")
     bb = metal.bounding_box()
     return Basket(bodies[0], stone, max(-bb[0], bb[3]), max(-bb[1], bb[4]), bb[2], bb[5])
-
-
-def _set_over(stone: E.Stone) -> float:
-    """mm over the girdle's middle the claws stand as delivered: half the girdle and rule PR-004's set position."""
-    rule = seat_rules.bench()["prong_head"]["prong_length_above_girdle"]
-    over = rule["set_over_girdle"]["small" if min(stone.dims) < rule["small_below"] else "value"]
-    return 0.5 * quality.GIRDLE * min(stone.dims) + over
 
 
 def placed(b: Basket, x: float, y: float = 0.0, z: float = 0.0, turn_deg: float = 0.0) -> tuple:
