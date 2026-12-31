@@ -67,7 +67,7 @@ def on_plate(key: str) -> str:
     spec = reading(key)
     spec.openwork = False  # a plate has no shoulders to open
     rec = R.recommend(spec, us_size=7)
-    head = reading_heads.design(spec.head.style, reading_heads.HeadContext(spec, rec, {"r0": 0.0, "tt": PLATE_MM}, []))
+    head = reading_heads.design(spec.head.style, reading_heads.HeadContext(spec, rec, {"r0": 0.0, "tt": PLATE_MM}, [], 18))
     d = {"elements": [], "stones": json.loads(json.dumps([vars(s) for s in head.stones]))}
     across, along = (v / 2 + PLATE_MARGIN_MM for v in head.footprint)
     plate = Part("plate", "gallery", m3d.Manifold.cube([2 * across, 2 * along, PLATE_MM]).translate([-across, -along, 0]))
@@ -104,7 +104,7 @@ def test_heads_of_one_style_are_told_apart_by_their_motif():
     for key in ("rg154", "rg190", "rg230", "rg193"):
         spec = reading(key)
         spec.motifs = ["motif.wave"]  # a motif none of these heads draws
-        context = reading_heads.HeadContext(spec, R.recommend(spec, us_size=7), {"r0": 0.0, "tt": PLATE_MM}, [])
+        context = reading_heads.HeadContext(spec, R.recommend(spec, us_size=7), {"r0": 0.0, "tt": PLATE_MM}, [], 18)
         assert reading_heads.design(spec.head.style, context) is None, f"{key}: a head drew a motif it does not know"
 
 

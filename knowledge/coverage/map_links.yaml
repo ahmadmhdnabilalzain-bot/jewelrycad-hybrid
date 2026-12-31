@@ -1,0 +1,9 @@
+# Bracelets of links; rows are in knowledge/decisions/.
+kind: links
+for: [bracelet.link, bracelet.line, bracelet.station, bracelet.charm, bracelet.tennis, chain]
+asked: 'link'
+places:
+- {decision: how the links join, axes: [kind, stone], rows: [link_joint, brc_line_links], state: closed}
+- {decision: chain and curb links, axes: [width], rows: [brc_chain_bracelet, curb_link_proportions, cast_link_clearance], state: weak}
+- {decision: links that must not turn over, axes: [width to thickness], rows: [link_must_not_turn], state: closed}
+- {decision: links that must not open, axes: [section], rows: [link_section_against_stretch], state: weak}

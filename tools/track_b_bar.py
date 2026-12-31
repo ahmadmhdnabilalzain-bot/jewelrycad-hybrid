@@ -138,17 +138,17 @@ def build(v):
     from cad.types import Assembly
     fam, cut, L, W = v["family"], v["cut"], v["L"], v["W"]
     if fam == "claw":
-        return Assembly([H.claw_head(cut, L, W)]), None
+        return Assembly([H.claw_head(cut, L, W, karat=18)]), None
     if fam == "bezel":
-        return Assembly([H.bezel_head(cut, L, W)]), None
+        return Assembly([H.bezel_head(cut, L, W, karat=18)]), None
     if fam == "halo":
-        return Assembly([H.claw_head(cut, L, W), H.halo_head(cut, L, W)]), "cup"
+        return Assembly([H.claw_head(cut, L, W, karat=18), H.halo_head(cut, L, W, karat=18)]), "cup"
     if fam == "cluster":
-        return Assembly([H.cluster_head(_cluster_spec(cut, L, W))]), "cup"
+        return Assembly([H.cluster_head(_cluster_spec(cut, L, W), karat=18)]), "cup"
     if fam == "pave":
-        return Assembly([H.pave_field(max(4.0, 3.5 * W), max(8.0, 6 * W), W)]), "pave"
+        return Assembly([H.pave_field(max(4.0, 3.5 * W), max(8.0, 6 * W), W, karat=18)]), "pave"
     if fam == "pave_band":
-        return Assembly([H.pave_band(17.3, 1.8, max(4.5, 3.2 * W), 140, W)]), "pave"
+        return Assembly([H.pave_band(17.3, 1.8, max(4.5, 3.2 * W), 140, W, karat=18)]), "pave"
     raise ValueError(fam)
 
 

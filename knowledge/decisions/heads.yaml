@@ -466,7 +466,7 @@ decisions:
 
   look_of_tension:
     question: How is a tension look made when a true tension setting cannot be used?
-    when: a photo of a stone held between two ends, in cast gold or with a small stone
+    when: "a photo of a stone held between two ends, in cast gold or with a small stone; a tension look ring"
     for: [head.tension, ring.tension, ring]
     page: agent/skills/settings_rare.md
     answer: 'A hidden half bezel or two claws plus a bridge under the stone inside the ends: the ends look open, the metal carries the stone; a true tension setting needs hardened alloy, a stone of Mohs 9 or more and the engine refuses it in 21k and 22k; ask the setter'
@@ -477,7 +477,7 @@ decisions:
 
   bypass_keeps_shape:
     question: How is a bypass or crossover ring kept from twisting out of shape when it is sized?
-    when: resizing or wearing a bypass, toi et moi or crossover ring
+    when: "resizing or wearing a bypass, toi et moi or crossover ring; sizing a bypass ring"
     for: [ring.bypass, shank.bypass, ring.toi_et_moi, shank.crossover]
     page: agent/skills/shanks.md
     answer: Keep a solid plain segment of 8 to 10 mm at the bottom for sizing, join the crossing arms where they pass (not just touching), arms 1.6 to 2.0 thick; size by one to two sizes only; say it on the sheet and ask the jeweller; measure it on the model

@@ -93,8 +93,7 @@ decisions:
     supersedes: []
   chain_grams:
     question: How many grams does a plain cable chain weigh for its width and alloy?
-    when: grams per cm of chain, estimate gold weight of a 45 cm chain, price quote. how many grams a chain weighs, gold
-      chain weight.
+    when: "grams per cm of chain, estimate gold weight of a 45 cm chain, price quote. how many grams a chain weighs, gold chain weight; a weight quotation before the chain is made"
     for: *id002
     page: agent/skills/wearing.md
     answer: 'Calculation (wire = 0.31 x W, link = 1.33 x W): weight = 0.31 x W^2 mm3 per mm x run in mm x density. For

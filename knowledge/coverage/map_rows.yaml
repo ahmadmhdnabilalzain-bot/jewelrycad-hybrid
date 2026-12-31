@@ -1,0 +1,17 @@
+# Crossing and side by side stone rows, and head ornaments; rows are in knowledge/decisions/.
+kind: rows
+for: [bracelet.tennis, bracelet.line, ring.bypass]
+asked: 'cross(?:es|ing)? each other|crossing|braid\w*|rows side by side|multi.?row|three rows|oval stones|snag\w*|catch hair|tiara|headband|diadem|headpiece'
+places:
+- decision: stones where rows cross or a part bends
+  axes: [rows, joint]
+  rows: [pave_rows_crossing, pave_on_a_flexing_part]
+  state: weak
+- decision: links of a stone line
+  axes: [rows, stone shape, pitch]
+  rows: [multi_row_line_links, oval_stones_across_line, line_link_pitch, line_snag_check]
+  state: weak
+- decision: head ornaments
+  axes: [across, high, grams]
+  rows: [tiara_size, tiara_fit_and_fixing, gulf_head_piece]
+  state: weak

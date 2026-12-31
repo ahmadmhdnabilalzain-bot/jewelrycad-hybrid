@@ -49,16 +49,25 @@ SAME = [
     'engraving engrave lettering text inscription', 'stone gem diamond', 'cabochon cab dome-stone', 'karat carat-gold purity',
     'bracelet bangle', 'child children baby toddler', 'clasp lock closure fastener', 'finding findings', 'hole opening aperture', 'gap spacing distance', 'relief emboss',
     'milgrain millgrain',
-    'bezel rubbed-over rub-over', 'signet seal-ring crest-ring', 'men gent gents mens', 'women lady ladies womens', 'little-finger pinky',
+    'bezel rubbed-over rub-over', 'signet seal-ring crest-ring', 'men gent gents mens', 'women woman lady ladies womens', 'little-finger pinky',
     'tablet slab', 'recess pocket', 'porosity pinhole pinholes', 'mirrored backwards mirror', 'taper slanted slant',
     'straight vertical', 'height tall', 'overlap interpenetrate', 'monogram initials', 'hollow scoop cavity', 'head setting mount', 'casting cast castable', 'resin print printer printing',
     'spin spinning top-heavy', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm', 'row rows lines', 'cutout cut-out notch',
     'repousse repoussé chased chasing hammered hammering', 'hidden-bail concealed-bail convertible', 'filigree telkari',
     'amulet talisman taweez hirz', 'nazar evil-eye', 'bangle bilezik kada', 'karat ayar fineness', 'rhodium plating plated',
     'matte matt satin brushed frosted', 'oxidised oxidized blackened antiqued patina', 'resize resizing sizing',
-    'price cost quote', 'lead-time turnaround delivery-time', 'solder soldering soldered braze', 'laser weld welded welding',
+    'price cost quote quotation', 'lead-time turnaround delivery-time', 'solder soldering soldered braze', 'laser weld welded welding',
     'marquise navette', 'choker collar', 'bend bends bent deform distort warp', 'break breaks snap crack cracked fracture',
     'allergy allergic hypoallergenic', 'clean cleaning wash ultrasonic',
+    # the words a customer or a second writer uses for what the rows say another way
+    'crest coat-of-arms armorial heraldic', 'tip tips terminal terminals apex', 'teardrop pear pear-shaped',
+    'swivel rotate rotating revolve revolving pivot pivoted', 'hinge hinged articulated articulation',
+    'invisible floating', 'twist twisted wrap wraps coil coils', 'filler fill filled', 'declare declared disclose disclosed',
+    'protect protects protection guard', 'knock knocks bump impact', 'infant newborn baby', 'cross crucifix',
+    'angle angled tilted foreshortened', 'unknown assume assumed', 'emblem logo trademark', 'engraver hand-engraving',
+    'secure secured fasten hold holds', 'sharp prick pointed', 'repair mend fix', 'shrink shrinks shrinkage',
+    'centre center central', 'side flanking', 'front forward', 'legible legibility readable',
+    'tarnish tarnishes discolour discolor', 'scratch scratches scuff', 'thumb knuckle',
 ]
 NEAR, MIN_ANSWERS = .5, 5     # an answer under half the best one's score is left out once there are five
 STOP = set(['a', 'an', 'the', 'of', 'for', 'to', 'in', 'on', 'is', 'are', 'be', 'it', 'its', 'and', 'or', 'with', 'by', 'at', 'from', 'as', 'how', 'what', 'which', 'when', 'do', 'does', 'can', 'i', 'my', 'this', 'that', 'much', 'many', 'should', 'must', 'need', 'than', 'per', 'mm', 'big', 'large', 'small',
@@ -93,7 +102,7 @@ def loose(found: list[str]) -> set[str]:
 
 def words(text: str, keep: frozenset[str] = frozenset()) -> list[str]:
     """The search words of a text. `keep`: words to leave in although a question's framing drops them."""
-    raw = re.findall(r'[a-zé]+|\d+(?:\.\d+)?', _compound(text.lower().replace('_', ' ').replace('-', ' ')))
+    raw = re.findall(r'[a-zé]+|\d+(?:\.\d+)?', _compound(re.sub(r"[’']s\b", '', text.lower()).replace('_', ' ').replace('-', ' ')))
     return [_CANON.get(_stem(w), _stem(w)) for w in raw if w not in STOP or w in keep]
 
 
@@ -429,7 +438,7 @@ NUMBER = re.compile(r'\d')
 FRAMING = frozenset(loose(words('put see sit fill happen better next fully tiny each every their they them it very here where '
                           'about model draw drawn give pick choose want keep stay end up whole good best right together '
                           'go goes may two lowest without later change into simple picture carat ct '
-                          'still just also really only other same some any more less has have after '
+                          'still just also really only other same some any more less has have after before against who far different kind '
                           'treat leave carry possible client take rather if once around above')))
 MOST = .6                                    # ... or this much of it, whichever word it lacks
 SHARE = .5                                   # of the question's words, by rarity, that one line must carry
