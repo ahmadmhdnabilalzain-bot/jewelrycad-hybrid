@@ -33,3 +33,17 @@
   proof: nothing seen lost, even with the scratch limit at 0.02 mm2
   element: motif.scroll
   piece: rg158
+- what: a bead-set row passed every gate and three judges still said no luxury
+  seen: balls on straight posts in a flat plate; the photo has scoops, a raised soft edge and an arm from every bead
+  cause: the plate was drawn as one flat face and the beads put on it
+  cure: scallop.carve on the seats' surface, its face taken as a height map into the same distance field as the arms, so that every joint gets its fillet
+  proof: photo and render side by side at 1:1, no coarse turn, no nick, no thin metal refused
+  element: motif.scroll
+  piece: rg158
+- what: a pointed end was an upright blade
+  seen: 0.05 wide and 0.9 high at the finger, two judges out of three named it first
+  cause: a plate's outline ran into a sharp corner over its whole thickness
+  cure: round every convex corner of the outline (buffer in, buffer out), roll the lower edge there, move the corner out so that the tip ends where the photo's does
+  proof: edge.feather passes, tip radius 0.16
+  element: shank.crossover
+  piece: rg158

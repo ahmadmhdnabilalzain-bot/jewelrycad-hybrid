@@ -8,7 +8,6 @@ pixels, all others mm. X runs across the head, Y along the finger, Z from the fi
 """
 from __future__ import annotations
 
-import json
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -18,15 +17,17 @@ from pathlib import Path
 
 import manifold3d as m3d
 import numpy as np
+import shapely
 from PIL import Image
-from scipy.interpolate import CubicHermiteSpline, PchipInterpolator, splev, splprep
-from scipy.ndimage import gaussian_filter1d, maximum_filter1d
+from scipy.interpolate import CubicHermiteSpline, LinearNDInterpolator, PchipInterpolator, splev, splprep
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates, maximum_filter1d
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
 from bench import camera, checklist, facets, look, solids, trace, wires
+from bench.part_library import scallop
 from bench.piece import Piece, own_photo
 from final_check import ReadStones
 
@@ -44,35 +45,39 @@ CAMERA = {'rot': [[0.99979, 0.01989, -0.0051], [-0.02054, 0.9685, -0.24815], [0.
           'dist': 75.0, 'focal': 7459.825, 'cx': 1291.87, 'cy': 1097.486}
 
 # ---- the two arms: px on the photo in front, mm on HEAD (middle line) at the sides and the back
-RIGHT_LOW_PX = [(1352, 1292), (1380, 1329), (1422, 1382), (1468, 1428), (1510, 1463), (1562, 1499), (1620, 1534),
+RIGHT_LOW_PX = [(1326, 1255), (1352, 1292), (1380, 1329), (1422, 1382), (1468, 1428), (1510, 1463), (1562, 1499), (1620, 1534),
                 (1684, 1561), (1750, 1580), (1806, 1592)]
 RIGHT_UP_PX = [(1462, 1264), (1510, 1291), (1568, 1322), (1605, 1348), (1645, 1370), (1710, 1396), (1766, 1412),
                (1824, 1421)]
 RIGHT_MID = [(8.10, -2.04), (11.48, -1.69), (14.86, -0.85), (18.24, -0.36), (22.5, 0.0)]
 LEFT_LOW_PX = [(690, 1270), (745, 1264), (837, 1245), (918, 1218), (975, 1194), (1030, 1166), (1070, 1140), (1113, 1112),
                (1172, 1068), (1212, 1034), (1238, 1023), (1252, 1043), (1269, 1096), (1284, 1146), (1290, 1166)]
-LEFT_UP_PX = [(1416, 1162), (1384, 1097), (1354, 1035), (1330, 979), (1300, 893), (1275, 823), (1266, 799),
+LEFT_UP_PX = [(1416, 1162), (1384, 1097), (1354, 1035), (1330, 979), (1300, 893), (1272, 811), (1264, 785),
               (1220, 860), (1175, 899), (1132, 931), (1080, 960), (1030, 985), (1009, 1004), (968, 1025), (933, 1040),
               (876, 1061), (810, 1078), (716, 1092), (670, 1094)]
-PEAK_PX = (1266, 799)
+PEAK_PX = (1264, 785)            # 14 px past the photo's tip: its corner is rounded
+CORNER = 0.16                                   # every corner of the arms' outline is rounded to this: the peak must not prick
+LOW_ROLL, ROLL_OVER = 0.26, (0.30, 1.50)         # and their lower edge at the finger is rolled this round there, fading out over this way
 LEFT_MID = [(-22.5, 0.0), (-18.24, 0.15), (-14.86, 0.27), (-11.48, 0.32), (-8.10, 0.63)]
-ARM_EDGE, BACK_EDGE = 0.25, 0.36                # rounding of the outer edges: 21 to 25 px from outline to flat in front; rounder
+ARM_EDGE, BACK_EDGE = 0.30, 0.36                # rounding of the outer edges: 21 to 25 px from outline to flat in front; rounder
 BACK_FROM = (5.0, 9.0)                          # from the sides (arc mm) round the back
 
 # ---- the ribbon: an arch along X, straight along Y. Stones 1 to 6 as solved on the photo: x, y, z, lean about Y (deg)
 STONES = [(-1.44, 1.20, 9.72, -37.0), (-0.46, 1.12, 10.22, -17.0), (0.80, 1.26, 10.20, 18.0), (1.99, 1.33, 9.66, 31.0),
           (3.03, 1.15, 9.01, 32.0), (3.81, 0.68, 8.51, 30.0)]
 STONE_D = [0.9, 1.2, 1.3, 1.25, 1.15, 0.9]      # read 0.96, 1.26, 1.36, 1.28, 1.17, 0.86: the trade's sizes that leave
-TAIL_FROM, TAIL_DIVE = -1.75, 1.1               # x where the arch turns down, and how fast
+TAIL_FROM, TAIL_DIVE = -1.60, 0.40               # x where the arch turns down, and how fast
+SEAT_STONE = 1.15                               # the stone whose seat height the one seats' face has
+FULL_FROM = (-0.12, 0.15)                        # mm past the end beads: the carving runs out
 STONE_GAP = 0.05                                # this between two girdles
 RIM = 0.10                                      # the ribbon's rim over the girdles: tables stand just proud of it
-RIBBON_T, RIBBON_T_LIGHT = 0.95, 0.62           # rim to underside; the underside is hidden
-LIGHT_FROM = (0.25, 0.50)                        # mm from the ribbon's nearer edge: thinner from the first, as thin as that at the second
-LIGHT_ALONG = (-1.35, -0.95)                     # and along it: its left end shows its underside from the side, so that stays
-LIP, BEAD_LIP, CALMLY = 0.11, 0.05, 1.20         # metal beside every girdle and bead: on the photo the end stones reach the
+RIBBON_T = 0.95                                 # its outline's height to its underside, which is hidden
+LIP = 0.27                                      # the border's roll over the seats' face: over the girdles by 0.10 to 0.14
+BORDER_ROLL, SUNK = 0.35, 0.20                  # the roll's width on the photo; the floor under the girdles
+BESIDE, BEAD_LIP, CALMLY = 0.15, 0.05, 1.20         # metal beside every girdle and bead: on the photo the end stones reach the
                                                 # ribbon's very edge, which nobody can cast or set. The line gives way over
                                                 # this length, so that it stays one S
-RIBBON_EDGE, RIBBON_UNDER = 0.18, 0.10          # roundings of its rim and of its lower edge
+RIBBON_EDGE, RIBBON_UNDER = 0.18, 0.18          # roundings of its rim and of its lower edge
 RIBBON_UP_PX = [(1194, 1161), (1234, 1162), (1272, 1158), (1330, 1146), (1412, 1132),
              (1490, 1127), (1538, 1123), (1595, 1124), (1627, 1129), (1704, 1164), (1724, 1184),
              (1740, 1205), (1754, 1232), (1765, 1264), (1769, 1288), (1770, 1314), (1767, 1343), (1757, 1393)]
@@ -83,10 +88,10 @@ RIBBON_LOW_PX = [(1652, 1315), (1632, 1307), (1600, 1300),
 # mm from the outline's last point at each end to the rest of that end: its two corners lie inside the arms. The photo's tails
 # taper to 0.2 there, too thin to cast; these keep 0.3
 RIBBON_TAIL_RIGHT = [(0.0, -0.40), (-0.29, -0.40), (-0.29, 0.0), (-0.38, 0.28)]
-RIBBON_TAIL_LEFT = [(0.0, 0.62), (0.27, 0.58), (0.38, 0.42)]
-LIMBS, LIMB_T = ((3.4, 4.5), (-1.6, -2.35)), 0.42  # arc mm: past its end stones it thins to this, its side wall's 22 px
-BRACE_PX = [(1660, 1296), (1676, 1310), (1689, 1372), (1701, 1420), (1653, 1420), (1660, 1372)]
-BRACE_LIFT = (-0.70, -0.36)                     # lower, its end came out through the ribbon's underside
+RIBBON_TAIL_LEFT = [(0.0, 0.62), (0.26, 0.78), (0.36, 0.50), (0.52, 0.27), (0.78, 0.14)]
+LIMBS, LIMB_T = ((4.0, 4.7), (-1.9, -2.5)), 0.50  # arc mm: past its end stones it thins to this, its side wall's 22 px
+BRACE_PX = [(1638, 1296), (1678, 1304), (1681, 1360), (1702, 1420), (1624, 1420), (1639, 1360)]  # 0.42 at its waist
+BRACE_LIFT = (-0.80, -0.36)                     # lower, its end came out through the ribbon's underside
 
 # ---- the loop: a flat wire with rounded edges, px of its two outlines from the joint over the peak's back to the right arm
 LOOP_OUT_PX = [(1150, 940), (1115, 921), (1081, 880), (1044, 829), (998, 802), (942, 788), (896, 792), (855, 806),
@@ -100,21 +105,27 @@ LOOP_IN_PX = [(1070, 1030), (1036, 984), (1010, 933), (985, 902), (955, 884), (9
 LOOP_W = [(0.0, 0.74), (0.18, 0.72), (0.27, 0.64), (0.42, 0.66), (0.55, 0.72), (1.0, 0.74)]     # at the share of its way
 LOOP_T, LOOP_EDGE = 0.75, 0.26
 # height of its top over the arms' faces, at the share of its way: under them at both ends, 0.45 over the left arm
-LOOP_TOP = [(0.0, -0.60), (0.022, -0.36), (0.036, -0.23), (0.055, -0.17), (0.17, 0.10), (0.27, 0.42), (0.34, 0.46), (0.42, 0.38), (0.55, 0.05), (0.7, -0.08),
+LOOP_TOP = [(0.0, -0.60), (0.022, -0.42), (0.036, -0.36), (0.055, -0.33), (0.17, 0.10), (0.27, 0.42), (0.34, 0.46), (0.42, 0.38), (0.55, 0.05), (0.7, -0.08),
             (0.9, -0.14), (0.947, -0.17),
             (0.964, -0.23), (0.978, -0.36), (1.0, -0.60)]
 
+POCKET_WALL, POCKET_ROUND = 0.42, 0.20           # the lighter weight's channel on the finger's side: the walls beside it, its corners
+POCKET_DEEP, POCKET_TO = (0.36, 0.15), (4.6, 6.6)  # its depth under the head (0.64 stays, the floor is 0.60) and down the sides (0.85
+                                                # stays, the floor is 0.80), passing over between these arc mm from the middle
+POCKET_END = 13.0                               # it stops here: the photo looks into the ring at the back, from about 15 on
 BEAD_D = 0.36                                   # the photo's are 0.20 to 0.24, too small to cast and to hold; 0.35 is the
                                                 # smallest bead designers cast (knowledge vs_designer_files.csv VS-22)
 BEAD_HIGH = 0.42                                # over the seat (seats.RULES bead_height_min 0.40)
 END_TURN, END_BITE, END_LIP = (30.0, 31.0), 0.115, 0.14                         # degrees: the photo's end beads leave 177 of their stone bare, it could slide out
+OPEN_BITE, OPEN_HIGH, DROP = 0.03, 0.58, 0.02   # as cast the beads stand up beside the stones: 0.26 of each is left when the
+                                                # way in for the stones (this wider than the girdle) is cut, 0.25 is the floor
 BEAD_BITE = 0.09                                # a bead reaches this far over a girdle
 END_BEADS_PX = [(1080, 1200), (1740, 1313)]
 SEAT_ROOM = 0.015                                # mm the seat stands off the girdle's middle
 WEB_UNDER = 0.15                                # between two stones the web ends this far under the girdles
 FILLET = 0.12
 STEP = 0.026                                    # the grid
-SOFT = 2.4                                      # 2 = a circle
+SOFT = 2.1                                      # 2 = a circle
 CALM = 0.012                                    # an outline may leave its read points by this much, about 1.4 px
 
 
@@ -275,7 +286,7 @@ class Slab:
     outline: Outline
     low: object                                 # height of its underside: mm, or a function of s
     high: float
-    r_low: float
+    r_low: object                               # of its lower edge: mm, or a function of (s, v)
     r_high: object                              # rounding of the outer edge: mm, or a function of s
     turns: tuple = (0.0,)
 
@@ -288,7 +299,8 @@ class Slab:
             near = ((uv > box.min(0) - 1) & (uv < box.max(0) + 1)).all(1)
             if near.any():
                 side[near] = np.minimum(side[near], self.outline.distance(uv[near]))
-        return rounded(side, q[:, 2], self.low(q[:, :2]) if callable(self.low) else self.low, self.high, self.r_low,
+        return rounded(side, q[:, 2], self.low(q[:, :2]) if callable(self.low) else self.low, self.high,
+                       self.r_low(q[:, :2]) if callable(self.r_low) else self.r_low,
                        self.r_high(q[:, 0]) if callable(self.r_high) else self.r_high)
 
 
@@ -323,6 +335,7 @@ class Strap:
 class Body:
     """All parts as one distance field with a small fillet at every joint: the `base` of wires.solid."""
     parts: tuple
+    pocket: object = None
     bounds: np.ndarray = field(default_factory=lambda: np.array([[-10.6, -5.2, -10.0], [10.6, 5.2, 11.0]]))
 
     def distance(self, p):
@@ -330,7 +343,33 @@ class Body:
         total = np.full(len(q), 9.0)
         for part in self.parts:
             total = wires.blend(total, part.distance(q), FILLET)
+        if self.pocket is not None:
+            total = np.maximum(total, -self.pocket.distance(q))
         return total.reshape(p.shape[:-1])
+
+
+@dataclass(frozen=True)
+class Pocket:
+    """The lighter weight: a soft channel in the band's side on the finger, with a full wall on both sides of it."""
+    arms: Slab
+
+    @cached_property
+    def lines(self):
+        inside = shapely.Polygon(self.arms.outline.line).buffer(-POCKET_WALL - POCKET_ROUND, 32)
+        inside -= shapely.box(POCKET_END, -20, TURN - POCKET_END, 20)
+        inside = inside.buffer(POCKET_ROUND, 32)
+        return [Outline(np.array(shapely.segmentize(part.exterior, 0.03).coords)[:-1]) for part in getattr(inside, 'geoms', [inside])
+                if part.area > 0.5]
+
+    def distance(self, p):
+        q = self.arms.chart.read(p)
+        side, near = np.full(len(q), 9.0), np.abs(q[:, 2] + T) < 1.5
+        for line in self.lines:
+            for t in self.arms.turns:
+                side[near] = np.minimum(side[near], line.distance(q[near, :2] + [t, 0.0]))
+        k = np.clip((np.abs((q[:, 0] + TURN / 2) % TURN - TURN / 2) - POCKET_TO[0]) / (POCKET_TO[1] - POCKET_TO[0]), 0, 1)
+        deep = POCKET_DEEP[0] + (POCKET_DEEP[1] - POCKET_DEEP[0]) * k * k * (3 - 2 * k)
+        return rounded(side, q[:, 2], -T - 1, -T + deep, 0.01, 0.12)
 
 
 # ---------------------------------------------------------------- the parts
@@ -370,7 +409,19 @@ def band(cam) -> Slab:
                       edge(RIGHT_MID[1:], 1)[::-1], up[::-1]])
     first = len(low) + 2 * (len(RIGHT_MID) - 1) // 2 + len(back) + len(LEFT_MID) - 1 + len(left_low)
     sharp = (0, first - 1, first, first + k, len(line) - 1)
-    return Slab(HEAD, Outline(dense(line, sharp)), -T - SPARE, 0.0, 0.01, arm_edge, (0.0, TURN))
+    whole = shapely.Polygon(dense(line, sharp))
+    soft = whole.buffer(-CORNER, 64).buffer(CORNER, 64)               # the peak and the two ends under the ribbon: no corner stays
+    soft = np.array(shapely.segmentize(soft.exterior, 0.02).coords)[:-1]
+    peak = np.array(whole.exterior.coords)[np.argmax([y for _, y in whole.exterior.coords])]
+    tip = soft[np.argmin(np.linalg.norm(soft - peak, axis=1))]
+    ends = [tip] + [soft[np.argmin(np.linalg.norm(soft - line[c], axis=1))] for c in (0, first - 1, first, len(line) - 1)]
+
+    def near(q):                                                      # 1 at the peak's tip and at the two ends
+        far = np.min([np.linalg.norm(q + [t, 0.0] - at, axis=1) for at in ends for t in (0.0, TURN)], axis=0)
+        k = np.clip((ROLL_OVER[1] - far) / (ROLL_OVER[1] - ROLL_OVER[0]), 0, 1)
+        return k * k * (3 - 2 * k)
+    return Slab(HEAD, Outline(soft), lambda q: -T - SPARE + (SPARE + 0.02) * near(q), 0.0,
+                lambda q: 0.01 + LOW_ROLL * near(q), arm_edge, (0.0, TURN))
 
 
 def calm(points) -> np.ndarray:
@@ -403,27 +454,93 @@ def widened(points, discs) -> np.ndarray:
     return (line + n * soft[:, None])[np.unique(np.r_[0:len(line):5, len(line) - 1])]
 
 
-def ribbon(cam, face: Arch, thick: float) -> Slab:
+def seat_face(face: Arch) -> Arch:
+    """The one surface all seats stand on, under the girdles' arch."""
+    return Arch(face.line - seats.girdle_height(SEAT_STONE) * face.out)
+
+
+@dataclass(frozen=True)
+class Relief:
+    """Heights over a chart on an even net: (height, slope) at (s, v)."""
+    low: np.ndarray
+    step: float
+    high: np.ndarray
+
+    def __call__(self, q):
+        at = ((q - self.low) / self.step).T
+        du, dv = np.gradient(self.high, self.step)
+        return [map_coordinates(k, at, order=1, mode='nearest') for k in (self.high, np.hypot(du, dv))]
+
+
+@dataclass(frozen=True)
+class Carved:
+    """A plate on a chart whose upper face is a relief."""
+    chart: object
+    outline: Outline
+    low: object
+    r_low: float
+    face: Relief
+
+    def distance(self, p):
+        q = self.chart.read(p)
+        box, out = self.outline.line, np.full(len(q), 9.0)
+        near = ((q[:, :2] > box.min(0) - 1) & (q[:, :2] < box.max(0) + 1)).all(1) & (np.abs(q[:, 2]) < 2.5)
+        r, (uv, z) = self.r_low, (q[near, :2], q[near, 2])
+        high, slope = self.face(uv)
+        top = (z - high) / np.sqrt(1 + np.minimum(slope, 3) ** 2)
+        out[near] = -wires.blend(-top, -corner(self.outline.distance(uv) + r, self.low(uv) - z + r, r), 0.06)
+        return out
+
+
+def ribbon_lines(cam, face: Arch):
+    """Its two long edges on the seats' face, wide enough round every stone and bead."""
     rim = Arch(face.line + RIM * face.out)
-    def deep(s, full=thick):
-        k = sum(np.clip((s - a) / (b - a), 0, 1) for a, b in LIMBS)
-        return full + (LIMB_T - full) * k * k * (3 - 2 * k)
-    up, low = (outline_on(cam, rim, px, partial(deep, full=RIBBON_T), RIBBON_EDGE, 1) for px in (RIBBON_UP_PX, RIBBON_LOW_PX))
+    up, low = (outline_on(cam, rim, px, RIBBON_T, RIBBON_EDGE, 1) for px in (RIBBON_UP_PX, RIBBON_LOW_PX))
     girdles = stone_frames(face)
-    discs = [(f, d / 2 + LIP) for f, d in zip(girdles, STONE_D)] + [(f, BEAD_D / 2 + (BEAD_LIP if i < 10 else END_LIP)) for i, f in enumerate(bead_frames(cam, face, girdles))]
+    discs = [(f, d / 2 + BESIDE) for f, d in zip(girdles, STONE_D)] + [(f, BEAD_D / 2 + (BEAD_LIP if i < 10 else END_LIP)) for i, f in enumerate(bead_frames(cam, face, girdles))]
     discs = [(*rim.read(f[:3, 3])[:2], size) for f, size in discs]
     up, low = widened(up, discs), widened(low, discs)
     line = np.vstack([up, up[-1] + RIBBON_TAIL_RIGHT, low, low[-1] + RIBBON_TAIL_LEFT])
-    at = (len(up), len(up) + 1, len(line) - 3, len(line) - 2)
+    line[:, 0] = seat_face(face).read(rim.place(line[:, 0], line[:, 1]))[:, 0]
+    return dense(line, (len(up), len(up) + 1, len(line) - 5, len(line) - 4))
+
+
+def carved(cam, face: Arch, line) -> Relief:
+    """The face the setter cuts: a sunk floor, a soft rim round every stone, an arm from every bead into the rolled border.
+    Past the end beads the ribbon is full again."""
+    on, girdles = seat_face(face), stone_frames(face)
+    stones = np.array([(*on.read(f[:3, 3])[:2], d) for f, d in zip(girdles, STONE_D)])
+    beads = np.array([(*on.read(f[:3, 3])[:2], BEAD_D) for f in bead_frames(cam, face, girdles)])
+    under = -0.8
+    cut = scallop.carve(trace.Flat(0.0), stones, beads, line, karat=18, under=under, edge='free', lip=LIP, sunk=SUNK, roll=BORDER_ROLL)
+    p = np.asarray(cut.add.to_mesh64().vert_properties)[:, :3]
+    p = p[p[:, 2] > under + 0.05]
+    p = p[np.min([np.hypot(p[:, 0] - s, p[:, 1] - v) - d / 2 for s, v, d in stones], axis=0) > scallop.WELL + 0.002]
+    low, step = line.min(0) - 0.1, 0.01
+    s, v = (np.arange(a, b, step) for a, b in zip(low, line.max(0) + 0.1))
+    q = np.stack(np.meshgrid(s, v, indexing='ij'), -1).reshape(-1, 2)
+    area = shapely.Polygon(line)
+    high = LinearNDInterpolator(p[:, :2], p[:, 2])(q)
+    deep = shapely.distance(area.exterior, shapely.points(q)) * np.where(shapely.contains_xy(area, q[:, 0], q[:, 1]), 1, 0)
+    half = BORDER_ROLL / 2
+    full = cut.floor + (LIP - cut.floor) * np.sqrt(np.clip(1 - np.maximum((half - deep) / half, 0) ** 2, 0.04, 1))
+    past = np.zeros(len(q))                                           # 0 beside the row, 1 past its end beads
+    for bead, stone in ((beads[11, :2], stones[5, :2]), (beads[10, :2], stones[0, :2])):
+        on_from = (q - bead) @ (bead - stone) / np.linalg.norm(bead - stone)
+        past = np.maximum(past, np.clip((on_from - FULL_FROM[0]) / (FULL_FROM[1] - FULL_FROM[0]), 0, 1))
+    past = past * past * (3 - 2 * past)
+    high = np.where((deep > 0) & np.isfinite(high), high, full)
+    return Relief(low, step, gaussian_filter((high + (np.maximum(full, high) - high) * past).reshape(len(s), len(v)), 3.5))
+
+
+def ribbon(cam, face: Arch) -> Carved:
+    line, on = ribbon_lines(cam, face), seat_face(face)
+    top = RIM + seats.girdle_height(SEAT_STONE)
 
     def under(q):
-        """The underside. The lighter weight is thinner only between its two edges and beside its left end, which show."""
-        inside = np.minimum(np.interp(q[:, 0], *up[np.argsort(up[:, 0])].T) - q[:, 1], q[:, 1] - np.interp(q[:, 0], *low[np.argsort(low[:, 0])].T))
-        k = np.clip((inside - LIGHT_FROM[0]) / (LIGHT_FROM[1] - LIGHT_FROM[0]), 0, 1)
-        k = np.minimum(k, np.clip((q[:, 0] - LIGHT_ALONG[0]) / (LIGHT_ALONG[1] - LIGHT_ALONG[0]), 0, 1))
-        k = k * k * (3 - 2 * k)
-        return -(1 - k) * deep(q[:, 0], full=RIBBON_T) - k * deep(q[:, 0])
-    return Slab(rim, Outline(dense(line, at)), under, 0.0, RIBBON_UNDER, RIBBON_EDGE)
+        k = sum(np.clip((q[:, 0] - a) / (b - a), 0, 1) for a, b in LIMBS)
+        return top - (RIBBON_T + (LIMB_T - RIBBON_T) * k * k * (3 - 2 * k))
+    return Carved(on, Outline(line), under, RIBBON_UNDER, carved(cam, face, line))
 
 
 def brace(cam) -> Slab:
@@ -470,10 +587,10 @@ def stone_frames(face: Arch) -> list[np.ndarray]:
     return [seats.frame_at(face.place(s, v), face.normal(s, v)) for s, v in at]
 
 
-def bead_frames(cam, face: Arch, girdles) -> list[np.ndarray]:
+def bead_frames(cam, face: Arch, girdles, cast: bool = False) -> list[np.ndarray]:
     """Two shared beads at each seam and one at each end, as the photo has them: girdle frames of their middles."""
     at = [face.read(f[:3, 3])[:2] for f in girdles]
-    reach = [d / 2 + BEAD_D / 2 - BEAD_BITE for d in STONE_D]
+    reach = [d / 2 + BEAD_D / 2 - (OPEN_BITE if cast else BEAD_BITE) for d in STONE_D]
     out = []
     for i in range(5):
         along = at[i + 1] - at[i]
@@ -485,7 +602,7 @@ def bead_frames(cam, face: Arch, girdles) -> list[np.ndarray]:
     for i, px in zip((0, 5), END_BEADS_PX):
         away = on_chart(cam, face, [px], 0.25)[0] - at[i]
         a = np.arctan2(away[1], away[0]) + np.radians(END_TURN[i > 0])
-        out.append(at[i] + (reach[i] + BEAD_BITE - END_BITE) * np.array([np.cos(a), np.sin(a)]))
+        out.append(at[i] + (reach[i] + (0 if cast else BEAD_BITE - END_BITE)) * np.array([np.cos(a), np.sin(a)]))
     return [seats.frame_at(face.place(*q), face.normal(*q)) for q in out]
 
 
@@ -498,24 +615,21 @@ def mouth(d: float) -> m3d.Manifold:
     return m3d.Manifold.revolve(m3d.CrossSection([[(0, -0.01), (rim - 0.01 * out, -0.01), (rim + top * out, top), (0, top)]]), 128)
 
 
-def settings(cam, face: Arch):
+def settings(cam, face: Arch, cast: bool):
+    """Seats and beads: pushed over the stones as in the photo, or standing up beside them, as it is cast."""
+    on, sets = seat_face(face), []
     girdles = stone_frames(face)
-    beads = bead_frames(cam, face, girdles)
-    sets = []
+
+    def standing(f):
+        s, v = on.read(f[:3, 3])[:2]
+        return seats.frame_at(on.place(s, v), on.normal(s, v))
     for d, f in zip(STONE_D, girdles):
-        under = seats.offset_frame(f, -seats.girdle_height(d, 'seat'))
-        s = seats.seat_only(d, under, depth=2.0, hole_ratio=0.5)
+        s = seats.seat_only(d, standing(f), depth=2.0, hole_ratio=0.5)
         cone = seats.round_seat_cutter(d, 2.0, 0.5, clearance=0.0)          # the library's cone and hole, with its record
-        s.cutters[:] = [seats.place(seats.cq_to_manifold(cone), under), seats.place(mouth(d), under)]
+        s.cutters[:] = [seats.place(seats.cq_to_manifold(cone), standing(f)), seats.place(mouth(d), standing(f))]
         sets.append(s)
-    for i in range(5):                                                # the web between two stones
-        a, b = beads[2 * i][:3, 3], beads[2 * i + 1][:3, 3]
-        across = np.linalg.norm(b - a) - 0.16
-        f = seats.frame_at((a + b) / 2, girdles[i][:3, 2] + girdles[i + 1][:3, 2], b - a)
-        sets[i].cutters.append(seats.place(m3d.Manifold.cube((across, 0.3, 1.0), True).translate((0, 0, 0.5 - WEB_UNDER)), f))
-    pin = seats.cq_to_manifold(seats.bead_pin(BEAD_D, BEAD_HIGH), *seats.bead_tess(BEAD_D))
-    low = seats.girdle_height(1.15, 'seat')
-    sets[0].retainers += [seats.place(pin, seats.offset_frame(f, -low)) for f in beads]
+    pin = seats.cq_to_manifold(seats.bead_pin(BEAD_D, OPEN_HIGH if cast else BEAD_HIGH), *seats.bead_tess(BEAD_D))
+    sets[0].retainers += [seats.place(pin, standing(f)) for f in bead_frames(cam, face, girdles, cast)]
     return sets
 
 
@@ -532,18 +646,28 @@ def finger_hole() -> m3d.Manifold:
 
 def castings(cam, step: float = STEP, light: bool = False):
     face = arch()
-    body = Body((band(cam), ribbon(cam, face, RIBBON_T_LIGHT if light else RIBBON_T), brace(cam), loop(cam)))
+    arms = band(cam)
+    body = Body((arms, ribbon(cam, face), brace(cam), loop(cam)), Pocket(arms) if light else None)
     metal = wires.solid(HEAD, [], body, step=step)
     metal = facets.even(metal, wires._Skin(partial(shared, body.distance), step), rounds=3)     # the grid's zigzag shows on polished gold
-    sets = settings(cam, face)
-    man = seats.apply_settings(facets.thin(metal, 0.0002), sets, max_faces=None)
-    man = solids.only_body(man - finger_hole(), 'rg158')
-    gems = []
-    for s in sets:
-        d, seat, _ = s.stones[0]
-        centre = seat[:3, 3] + seat[:3, 2] * (seats.girdle_height(d, 'seat') + 0.015 * d)   # middle of the girdle
-        gems.append(export.Stone('round', (d,), tuple(centre), tuple(seat[:3, 2]), 'bead', tuple(seat[:3, 0])))
-    return seats.manifold_to_trimesh(man), gems
+    plain, hole = facets.thin(metal, 0.0002), finger_hole()
+    gems, ways = [], []
+    for d, seat, _ in (one.stones[0] for one in settings(cam, face, False)):
+        low = seat[:3, 3] + seat[:3, 2] * seats.girdle_height(d, 'seat')
+        gems.append(export.Stone('round', (d,), tuple(low + seat[:3, 2] * 0.015 * d), tuple(seat[:3, 2]), 'bead', tuple(seat[:3, 0])))
+        ways.append(seats.place(m3d.Manifold.cylinder(2.0, d / 2 + DROP, circular_segments=128), seats.frame_at(low, seat[:3, 2])))
+
+    def finished(cast):
+        man = seats.apply_settings(plain, settings(cam, face, cast), max_faces=None) - hole
+        if cast:
+            man -= m3d.Manifold.batch_boolean(ways, m3d.OpType.Add)
+        return seats.manifold_to_trimesh(solids.only_body(man, 'rg158'))
+    return finished(True), gems, finished(False)
+
+
+SETTER = ('The twelve beads are cast standing open, as straight pins: put each stone in, then push its beads over.',
+          'The two 0.90 stones at the ends are held by three beads each: set them by hand and check both under the loupe.',
+          'The stones lean 14 to 34 degrees along the ribbon: turn the ring for each.')
 
 
 def order_and_count() -> tuple[checklist.Order, list]:
@@ -555,29 +679,24 @@ def build(photo, light: bool = False) -> Piece:
     """The exam's contract: the camera is fitted already (CAMERA), so `photo` only names what it came from."""
     own_photo(photo, '2600x2600')
     cam = cam_from_photo()
-    metal, gems = castings(cam, light=light)
+    metal, gems, closed = castings(cam, light=light)
     order, counted = order_and_count()
-    return Piece(metal, gems, order, cam, counted)
+    return Piece(metal, gems, order, cam, counted, remarks=SETTER, as_set=closed)
 
 
-def main(photo: str, out: str, step: str = str(STEP)) -> int:
+def main(photo: str, out: str) -> int:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    cam = cam_from_photo()
-    a = np.array(Image.open(photo).convert('RGBA'))
-    a[..., 3] = np.where(a[..., 3] > 240, 255, 0)        # the photo's floor shadow is not metal
-    metal, gems = castings(cam, float(step))
-    over = look.outline(Image.fromarray(a), cam, metal)
+    piece = build(photo)
+    over = look.outline(photo, piece.camera, piece.metal)
     over['image'].save(out / 'outline.png')
-    order, counted = order_and_count()
-    rep = checklist.sign_off(metal, gems, order, out, photo_stones=counted)
-    rep['camera_overlap'] = over['overlap']
-    (out / 'sign_off.json').write_text(json.dumps(rep, indent=1), encoding='utf-8')
+    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones, remarks=piece.remarks,
+                             as_set=piece.as_set)
     print('outline', over['overlap'], '| castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'])
-    views = look.render(metal, [export.gem_mesh(g) for g in gems], cam, out / 'views', 'rose')
+    views = look.render(piece.shown().metal, look.gems(piece.stones), piece.camera, out / 'views', 'rose')
     look.sheet(photo, views).save(out / 'sheet.png')
     return 0 if rep['castable'] else 1
 
 
 if __name__ == '__main__':
-    raise SystemExit(main(*sys.argv[1:4]))
+    raise SystemExit(main(*sys.argv[1:3]))
