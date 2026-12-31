@@ -41,8 +41,7 @@
 ## Minutes (UTC)
 | step | from | to |
 |---|---|---|
-| rules, photo, baseline sign-off; measuring slope and corners, new petals and beads | 17:50 | 18:07 |
-| posts, split root, arm, edges (6 builds, 2 to 47 s each) | 18:07 | 18:17 |
+| rules, photo, baseline sign-off; slope and corners, new petals and beads; posts, split root, arm, edges | 17:50 | 18:17 |
 | sign-off, nick fault, sign-off again; likeness, stones, sheet, notes | 18:17 | 18:31 |
 | rg173: readings, new wire, rim, lip, bed, joints, three sign-offs (4 builds) | 18:27 | 18:46 |
 | rg173: measures on the written STL, sheet, notes, re-sign, pictures | 18:44 | 18:59 |
