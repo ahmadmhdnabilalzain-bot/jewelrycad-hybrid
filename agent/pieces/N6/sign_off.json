@@ -9,7 +9,11 @@
   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
   "RISKY: 3 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.14 mm: the designer gauges allow it, the factory may refuse it",
   "RISKY: 1 blade, thinnest first: 0.14 mm at [-7.33, 2.74, 0.95]",
-  "RISKY: 2 bars, thinnest first: 0.27 mm at [3.34, -2.4, 1.22], 0.39 mm at [-7.37, -2.7, 1.08]"
+  "RISKY: 2 bars, thinnest first: 0.27 mm at [3.73, -2.75, 1.04], 0.39 mm at [-7.37, -2.7, 1.08]",
+  "screw post 1: the back goes on from the free end with nothing in its way",
+  "screw post 1: right-hand thread read off the post",
+  "screw post 2: the back goes on from the free end with nothing in its way",
+  "screw post 2: right-hand thread read off the post"
  ],
  "grams": 1.697,
  "findings": [
@@ -19,7 +23,9 @@
  "remarks": [
   "bought, not cast: 2 threaded ear posts and their 2 screw backs, 18k white, as ONE matching set from one maker: post 0.9 mm, 10.7 mm showing, right-handed thread, drawn 0.206 mm a turn; ear threads have no standard, so a back from another set may not fit",
   "screw back: 5 mm across or wider, so that it cannot slip into the ear hole; try each back on its own post before soldering",
-  "solder each post 0.5 mm deep in its button, full all round; then test every joint by turning and by pull; burnish the creases where the rails meet the claws",
+  "solder each post 0.5 mm deep in its button, held square in a jig, for the hole alone guides it little: solder into the hole first, then a small fillet all round; no solder in the first turns of the thread, or the back will not run up to the button",
+  "test every post by turning and by pull: solder that did not run all round it is what would fail",
+  "polish the inner corners between rails and claws with thread or a fine point, a wheel does not reach them; polish the faint ripples under the four arms beside the button",
   "stone on its seat, measured on the model: the longest stretch round the stone without metal under it is 0.1 degrees of the 360",
   "claws, measured on the model as set: the widest open stretch between two claws is 65.7 degrees of the 360 (safe up to 150)",
   "nicks not judged by measuring on: left (64%), right (65%), front (58%), back (58%), bottom (95%), top (70%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
@@ -447,7 +453,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "d3bf0992a409",
+ "rules": "9d2fe84835a1",
  "weight": {
   "cast_g": 1.697,
   "stones_g": 0.675,
@@ -471,7 +477,11 @@
    "casting: flow: 4 masses need their own feeder (0 severe)",
    "rubber mould: 4% of the skin is shaded from both halves pulled along z: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
    "setter: tightest: stone 0 has 0.02 mm to spare on its way in, the pusher 0.29 mm at a claw or bead of stone 1, the graver 0.33 mm at a claw or bead of stone 1",
-   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else"
+   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
+   "screw post 1: the back goes on from the free end with nothing in its way",
+   "screw post 1: right-hand thread read off the post",
+   "screw post 2: the back goes on from the free end with nothing in its way",
+   "screw post 2: right-hand thread read off the post"
   ],
   "grams": 1.653,
   "findings": [
@@ -481,7 +491,9 @@
   "remarks": [
    "bought, not cast: 2 threaded ear posts and their 2 screw backs, 18k white, as ONE matching set from one maker: post 0.9 mm, 10.7 mm showing, right-handed thread, drawn 0.206 mm a turn; ear threads have no standard, so a back from another set may not fit",
    "screw back: 5 mm across or wider, so that it cannot slip into the ear hole; try each back on its own post before soldering",
-   "solder each post 0.5 mm deep in its button, full all round; then test every joint by turning and by pull; burnish the creases where the rails meet the claws",
+   "solder each post 0.5 mm deep in its button, held square in a jig, for the hole alone guides it little: solder into the hole first, then a small fillet all round; no solder in the first turns of the thread, or the back will not run up to the button",
+   "test every post by turning and by pull: solder that did not run all round it is what would fail",
+   "polish the inner corners between rails and claws with thread or a fine point, a wheel does not reach them; polish the faint ripples under the four arms beside the button",
    "stone on its seat, measured on the model: the longest stretch round the stone without metal under it is 0.1 degrees of the 360",
    "claws, measured on the model as set: the widest open stretch between two claws is 65.7 degrees of the 360 (safe up to 150)",
    "nicks not judged by measuring on: left (70%), right (71%), front (64%), back (64%), bottom (94%), top (70%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
@@ -900,7 +912,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "d3bf0992a409",
+  "rules": "9d2fe84835a1",
   "weight": {
    "cast_g": 1.653,
    "stones_g": 0.675,
@@ -1013,8 +1025,8 @@
  "stamp": {
   "round": 4,
   "first_signed": "2026-12-30T19:19:38+00:00",
-  "signed": "2026-12-31T12:34:48+00:00",
-  "minutes": 1035.2,
-  "sign_minutes": 27.8
+  "signed": "2026-12-31T22:06:47+00:00",
+  "minutes": 1607.2,
+  "sign_minutes": 29.3
  }
 }

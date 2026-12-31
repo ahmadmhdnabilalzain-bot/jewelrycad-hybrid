@@ -31,6 +31,7 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 27. MENDED. `preprocess` took a clear stone for a hole (`fill_stones`); a piece's `photo.yaml` may carry its outline, so an empty folder signs it.
 29. MENDED. `wall.hollow` counts a blind hole as a bore since be9c5d67, and refused the pendant's lip: it looked for a stone's collet up to 0.3 mm
    over the stone's place, which for a flat-backed one is its back. Limits unchanged: under 0.24, without a stone, or far over it stays refused.
+30. Open: `split.SPEAKS_OF_PARTS` refused N6 for "test every joint": that joint is the solder round a bought, declared post. The line now names the post.
 28. Open: the stone plan tells the setter "setting bur of the stone size" also for a flat-backed stone on a ledge; there is nothing to bur.
 ## (b) Minutes
 | UTC | Step | Minutes |
