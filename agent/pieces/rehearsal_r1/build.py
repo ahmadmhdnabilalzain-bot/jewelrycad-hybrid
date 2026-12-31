@@ -603,23 +603,22 @@ def _knob(points_px, side: int) -> m3d.Manifold:
     return (loft(rings) + m3d.Manifold.batch_hull(ends)) ^ _box(*((-40, face) if side < 0 else (face, 40)), 20, -40, 40)
 
 
+DRAIN_MM, DRAIN_Z = 2.12, 13.4          # the tube's two ways out: in the knobs' flat faces, against the bezel, under the pins
+
+
+def _way_out(bar: _Shank, side: int, tube_end: int) -> m3d.Manifold:
+    """From the end of the hollow up the arm and out through the knob's flat face, where no view reaches it."""
+    face = BOX_X[0] - KNOB_PLAY_MM if side < 0 else BOX_X[1] + KNOB_PLAY_MM
+    x, z = bar.mid[tube_end]
+    stops = [(face - side * 1.3, DRAIN_Z), (face + side * 1.3, DRAIN_Z - 0.1), (x, z)]
+    balls = [m3d.Manifold.sphere(DRAIN_MM / 2, 64).translate((a, 0, b)) for a, b in stops]
+    return m3d.Manifold.batch_hull(balls[:2]) + m3d.Manifold.batch_hull(balls[1:])
+
+
 def shank(light: bool) -> tuple[m3d.Manifold, m3d.Manifold]:
     """The hoop, and the skin of its wire's valleys (for the patina)."""
     bar = _Shank()
     metal = loft(bar.rings()) + _knob(KNOB_PX, -1) + _knob(KNOB_RIGHT_PX, 1)
-    if light:
-        wall = 1.35                                                               # 1.1 mm under the wire's valleys
-        ends = int(2.6 / SHANK_STEP_MM)
-        inner = bar.rings(wall, wound=False)[ends:-ends]
-        metal -= loft(inner)
-        for f in (0.16, 0.5, 0.84):                                               # drain holes in the foot, from the finger side
-            i = int(bar.left + (bar.right - bar.left) * f)
-            at, along = np.array([bar.mid[i, 0], 0, bar.mid[i, 1]]), bar.mid[i + 1] - bar.mid[i - 1]
-            way = np.array([-along[1], along[0]]) / np.linalg.norm(along)               # square through the wall
-            way *= -np.sign(way @ bar.mid[i])
-            hole = m3d.Manifold.cylinder(bar.half[i] + 0.5, 1.05, 1.05, 96)
-            turn = trimesh.geometry.align_vectors((0, 0, 1), (way[0], 0, way[1]))
-            metal -= hole.transform(np.asarray(turn)[:3]).translate(at)
     # the bezel turns: nothing of the shank stands inside its swing
     swing = float(np.hypot(BOX_W, BOX_H)) / 2 + 0.35
     metal -= _cylinder_x(BOX_X[0] - KNOB_PLAY_MM, BOX_X[1] + KNOB_PLAY_MM, PIVOT_Z, 2 * swing)
@@ -629,6 +628,10 @@ def shank(light: bool) -> tuple[m3d.Manifold, m3d.Manifold]:
     left_face, right_face = BOX_X[0] - KNOB_PLAY_MM, BOX_X[1] + KNOB_PLAY_MM
     metal -= _cylinder_x(left_face - 7, left_face + 0.1, PIVOT_Z, PIN_BORE_MM)
     metal -= _cylinder_x(right_face - 0.1, right_face + 7, PIVOT_Z, PIN_BORE_MM)
+    if light:
+        ends = int(2.6 / SHANK_STEP_MM)
+        metal -= loft(bar.rings(1.35, wound=False)[ends:-ends])                   # 1.1 mm stays under the wire's valleys
+        metal -= _way_out(bar, -1, ends + 20) + _way_out(bar, 1, -ends - 20)
     wrapped = loft(bar.valleys()[0]) + loft(bar.valleys()[1])
     knobs = _knob(KNOB_PX, -1) + _knob(KNOB_RIGHT_PX, 1)
     return metal, wrapped - knobs
@@ -669,4 +672,6 @@ def build(photo: Path, light: bool = False) -> Piece:
                  plated=tuple(plated), poses=poses,
                  remarks=('Two castings: shank and bezel. Join with two 1.2 mm 18k pins: through each knob into the bezel, '
                           'soldered in the knob only, filed flush. The bezel must turn freely.',
-                          'The cuts of both engraved faces and the valleys of the wire keep a brown patina; the rest is bright.'))
+                          'The cuts of both engraved faces and the valleys of the wire keep a brown patina; the rest is bright.')
+                 + (('The hollow of the shank runs from knob to knob and opens in both knob faces under the pin holes: wash the '
+                     'investment out from one side to the other before the pins go in.',) if light else ()))
