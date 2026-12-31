@@ -428,7 +428,7 @@ parts:
       - 'agent/CHECKLIST.md#Metal?Openings'
     skills: [agent/skills/openwork.md, agent/skills/filigree.md, agent/skills/museum_views.md, agent/LIBRARY.md]
     tools: ['engine/bench/pierced.py', 'engine/bench/prism.py', 'engine/bench/flat_plate.py', 'engine/bench/wires.py', 'engine/bench/part_library/filigree.py#petal',
-            'engine/bench/part_library/shank.py#lattice', 'engine/bench/part_library/lace_dome.py#dome']
+            'engine/bench/part_library/shank.py#lattice', 'engine/bench/part_library/lace_dome.py#dome', 'engine/bench/shut_opening.py']
   - match: [motif.animal, motif.serpent, motif.butterfly, motif.wing, motif.fish, motif.sea_life]
     stage: 2
     skills: [agent/skills/living_creatures.md]
