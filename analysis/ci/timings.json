@@ -69,6 +69,7 @@
   "engine/bench/test_sign_off_written.py": 143,
   "engine/bench/test_sizes.py": 0,
   "engine/bench/test_snap.py": 5,
+  "engine/bench/test_split.py": 329,
   "engine/bench/test_solids.py": 4,
   "engine/bench/test_start.py": 371,
   "engine/bench/test_stone_gap.py": 20,

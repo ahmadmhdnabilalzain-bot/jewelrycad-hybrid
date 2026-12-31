@@ -62,6 +62,7 @@ MOULD_GRID = 240                # rays across the longest side
 SHADED_TOLD = 0.01
 VOLUME_OFF = 0.15               # a declared casting stands for a body of the model this near its volume: a bar, groove or
                                 # peg is added at the bench
+MOVED_MM = 0.05                 # a body this far from its place in the assembly is laid out for casting
 JOINED = 'JOINED - NOT FOR CASTING'
 
 ORDER_OF_WORK = (               # agent/skills/assembly.md "Order of work"
@@ -138,7 +139,26 @@ def _files(piece) -> list[list[tuple[str, m3d.Manifold]]]:
     if _given(piece):
         return [[(name, b) for _, b in _bodies(m)] for name, m in _given(piece)]
     assembly = getattr(piece, 'assembly', None)
-    return [list(assembly.parts) if assembly is not None else _bodies(piece.metal)]
+    if assembly is None:
+        return [_bodies(piece.metal)]
+    return [_laid_out(assembly, piece.metal) or list(assembly.parts)]
+
+
+def _laid_out(assembly, metal) -> list[tuple[str, m3d.Manifold]]:
+    """The file's own bodies where it lays the assembly's parts apart (a locket's lid beside its case), named by volume.
+    [] unless the file holds a body for each part and one of them lies elsewhere: parts that touch, or that the file
+    shows as worn, are judged as the assembly has them."""
+    left, out, moved = [b for _, b in _bodies(metal)], [], False
+    if len(left) != len(assembly.parts):
+        return []
+    for name, part in sorted(assembly.parts, key=lambda p: -p[1].volume()):
+        body = min(left, key=lambda b: abs(b.volume() - part.volume()))
+        if abs(body.volume() - part.volume()) > VOLUME_OFF * part.volume():
+            return []
+        left.remove(body)
+        out.append((name, body))
+        moved |= bool(np.abs(np.subtract(body.bounding_box(), part.bounding_box())).max() > MOVED_MM)
+    return out if moved else []
 
 
 def _near(a: m3d.Manifold, b: m3d.Manifold, reach: float) -> bool:
