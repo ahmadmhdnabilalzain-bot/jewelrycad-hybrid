@@ -1,5 +1,5 @@
-"""uv run python -P engine/cad/test_hoop_signoff.py: the pair of plain 18 mm hinged hoops, signed off as a finished
-piece in both weights: four castings, the bought hinge pin and post in each, shut as worn."""
+"""uv run python -P engine/cad/test_hoop_signoff.py: the pair of plain 18 mm hinged hoops (in both weights) and of
+plain huggies, signed off as finished pieces: four castings, the bought hinge pin and post in each, shut as worn."""
 from __future__ import annotations
 
 import sys
@@ -20,10 +20,11 @@ from cad.bracelets.model import Piece  # noqa: E402
 from joints.base import rivet  # noqa: E402
 
 P = {"inner_d": 18.0, "width": 3.2, "thick": 2.0}
+HUGGIE = {**P, "inner_d": 9.0}
 
 
-def hoop_pair(karat: int = 18) -> Finished:
-    (hoop, arm), closure, _bought, _ = EH.hoop_parts("body", dict(P), karat)
+def hoop_pair(karat: int = 18, p: dict = P, kind: str = "earring.hoop") -> Finished:
+    (hoop, arm), closure, _bought, _ = EH.hoop_parts("body", dict(p), karat)
     h = EH.hinge_size(karat)
     a, _, _ = EH.F.hinge_knuckles(h.width, EH.KNUCKLES, karat, pin=EH.PIN_D, wall=EH.PIN_WALL)
     pin_wire = rivet(h.width / 2, a.dims["hole"], a.dims["pin"]).rotate([0.0, -90.0, 0.0]).translate(closure.pivot.tolist())
@@ -36,10 +37,10 @@ def hoop_pair(karat: int = 18) -> Finished:
         # the post is soldered into the arm at the bench: a bought part in place, not a joint
         posts.append((f"post_{side}", seats.manifold_to_trimesh(closure.wire.translate([moved, 0.0, 0.0]))))
     metal = trimesh.util.concatenate([seats.manifold_to_trimesh(s) for _, s in parts])
-    across = P["inner_d"] + 2 * P["thick"]  # the outer diameter, as a customer orders a hoop
+    across = p["inner_d"] + 2 * p["thick"]  # the outer diameter, as a customer orders a hoop
     worn = Piece("earring", parts, across, across, hardware=hardware, links=links)
     order = checklist.Order("earrings", karat=f"{karat}k", bodies=4, design="hoop", length_mm=across,
-                            piece_type="earring.hoop")
+                            piece_type=kind)
     return Finished(metal, [], order, camera=None, findings=tuple(posts), assembly=worn, photo_stones=[])
 
 
@@ -49,6 +50,11 @@ def test_a_plain_hinged_hoop_passes_the_sign_off_in_both_weights(out: Path | Non
     # the light version: signed like the standard one, or refused with the reason said
     assert rep["lightweight"]["castable"] if rep["lightweight"] else rep["lightweight_reason"], rep
     print("light:", "signed" if rep["lightweight"] else rep["lightweight_reason"])
+
+
+def test_a_plain_huggie_passes_the_sign_off():
+    rep = versions.standard(hoop_pair(p=HUGGIE, kind="earring.huggie"), tempfile.mkdtemp())
+    assert rep["castable"], rep["failing"]
 
 
 def test_a_hoop_of_the_wrong_size_or_without_its_assembly_is_not_measured_as_right():
@@ -67,6 +73,10 @@ def test_a_hoop_of_the_wrong_size_or_without_its_assembly_is_not_measured_as_rig
     assert length(piece.order, None).value is None
     moved = replace(piece.assembly, parts=[(n, m.translate([0.0, 0.2, 0.0])) for n, m in piece.assembly.parts])
     assert length(piece.order, moved).value is None, "an assembly that is not the file's proves no size"
+    shells = piece.metal.split(only_watertight=False)
+    twice = trimesh.util.concatenate([shells[0], shells[0].copy(), *shells[2:]])    # one delivered twice, one missing
+    assert len(twice.split(only_watertight=False)) == 4
+    assert checklist.worn_earrings(piece.order, piece.assembly, twice) == (), "two castings claimed one part"
 
 
 if __name__ == "__main__":
@@ -74,3 +84,5 @@ if __name__ == "__main__":
     print("ok test_a_hoop_of_the_wrong_size_or_without_its_assembly_is_not_measured_as_right")
     test_a_plain_hinged_hoop_passes_the_sign_off_in_both_weights()
     print("ok test_a_plain_hinged_hoop_passes_the_sign_off_in_both_weights")
+    test_a_plain_huggie_passes_the_sign_off()
+    print("ok test_a_plain_huggie_passes_the_sign_off")

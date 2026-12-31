@@ -146,7 +146,8 @@ def ring_solid(inner_d: float, wire: float, axis: str = "Z", seg: int = 64, wire
 def eye(centre, karat: int = 18) -> m3d.Manifold:
     """Cast round-wire eye in the XY face plane (axis Z) centred at `centre`."""
     j = joint_sizes(karat)
-    return ring_solid(j["eye_id"], j["eye_wire"], "Z").translate(list(map(float, centre)))
+    # cast metal is read by the detail gate (facets turning 5 deg at most); a bought ring is not, and stays coarse
+    return ring_solid(j["eye_id"], j["eye_wire"], "Z", 96, 96).translate(list(map(float, centre)))
 
 
 def eye_offset(karat: int = 18) -> float:

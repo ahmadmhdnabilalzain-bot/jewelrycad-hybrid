@@ -125,7 +125,13 @@ def worn_earrings(order: Order, assembly, sent: trimesh.Trimesh) -> tuple:
         return ()
     built = {n: np.array(m.bounding_box()).reshape(2, 3) for n, m in assembly.parts}
     cast = [c.bounds for c in sent.split(only_watertight=False)]
-    if len(cast) != len(built) or any(min(np.abs(c - b).max() for b in built.values()) > WORN_MATCH_MM for c in cast):
+    free = dict(built)          # one casting, one part: a part delivered twice must not stand for a missing one
+    for c in cast:
+        name = next((n for n, b in free.items() if np.abs(c - b).max() <= WORN_MATCH_MM), None)
+        if name is None:
+            return ()
+        del free[name]
+    if free:
         return ()
     out = []
     for g in sorted({group[n] for n in built}):
