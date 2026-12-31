@@ -12,7 +12,7 @@ from places import C
 from drawn import Line, course
 JOIN, FLAT, RIDGE = .06, .72, 1.45      # mm: the valley's radius; a lock's thickness against its width; its section's power: 2 is a sausage, 1 a roof
 @dataclass
-class Lock: px: list; wide: float; up: float; end: float = .5; root: float = .8; lean: float = .5      # end, root: width there against the middle; lean: how far the crest is pushed to the lower side
+class Lock: px: list; wide: float; up: float; end: float = .5; root: float = .45; lean: float = .5      # end, root: width there against the middle; lean: how far the crest is pushed to the lower side
 def under(G, L):
     """A lock where every sight line grazes: its middle line given in space as (x, z), set on the ground's underside."""
     q = np.array(L.px, float); u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; q = np.stack([np.interp(np.arange(0, u[-1], .05), u, c) for c in q.T], 1); Y = np.arange(-12, -3, .05); v = G(np.stack([np.repeat(q[:, 0], len(Y)), np.tile(Y, len(q)), np.repeat(q[:, 1], len(Y))], 1)).reshape(len(q), -1); return np.stack([q[:, 0], Y[(v < 0).argmax(1)], q[:, 1]], 1)
@@ -26,7 +26,7 @@ def sight(G, cam, L):
 def grow(F, G, view, locks):
     f = F.f.copy(); cam = C.get(view); every = None
     for L in locks:
-        p, N = axis(G, cam, L); s = np.linspace(0, 1, len(p)); w = 1.16*L.wide*PchipInterpolator([0, .35, .72, .9, 1], [L.root, .85, 1, .84, L.end])(s); up = L.up*PchipInterpolator([0, .35, .7, 1], [-.55, .7, 1., .2])(s); T = unit(np.gradient(p, axis=0)); S = unit(np.cross(T, N)); down = S*np.sign(-(S[:, 1:2])); c = p+N*(up-w*FLAT)[:, None]
+        p, N = axis(G, cam, L); s = np.linspace(0, 1, len(p)); w = 1.16*L.wide*PchipInterpolator([0, .35, .72, .9, 1], [L.root, .85, 1, .84, L.end])(s); up = L.up*PchipInterpolator([0, .35, .7, 1], [-1.3, .55, 1., .3])(s); T = unit(np.gradient(p, axis=0)); S = unit(np.cross(T, N)); down = S*np.sign(-(S[:, 1:2])); c = p+N*(up-w*FLAT)[:, None]
         u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]; at = np.arange(0, u[-1], .008); c, N, down, T, w = (np.stack([np.interp(at, u, b) for b in np.reshape(a, (len(u), -1)).T], 1) for a in (c, N, down, T, w)); N, down, T, w = unit(N), unit(down), unit(T), w[:, 0]      # samples far closer than the grid: at .05 mm the nearest one left ripples along every lock; blending between two samples tore the locks under the chin
         a = np.maximum(((c.min(0)-1.4-F.lo)/F.step).astype(int), 0); b = np.minimum(((c.max(0)+1.4-F.lo)/F.step).astype(int)+2, f.shape); k = tuple(slice(i, j) for i, j in zip(a, b)); X = F.lo+np.stack(np.meshgrid(*[np.arange(i, j) for i, j in zip(a, b)], indexing='ij'), -1)*F.step; x = X.reshape(-1, 3)
         d, i = cKDTree(c).query(x, distance_upper_bound=1.6, workers=-1); g = np.full(len(x), 3.); m = np.isfinite(d); i = i[m]; r = x[m]-c[i]; n, e, l = (r*N[i]).sum(1), (r*down[i]).sum(1), (r*T[i]).sum(1); W = w[i]

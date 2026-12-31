@@ -11,7 +11,7 @@ from ground import true
 from drawn import lay_all
 from bodies import grow
 from carve import carve, bead
-import forms
+import forms, panel
 def load(n): z = np.load(n); return Field(z['f'], float(z['step']), z['lo'])
 def keep(n, F): np.savez(n, f=F.f.astype(np.float32), step=F.step, lo=F.lo)
 def parts(D, h):
@@ -23,7 +23,7 @@ def parts(D, h):
         lo = LO+np.round((np.array([-14.5, 1.5, -6.5])-LO)/h)*h; out |= dict(crest=compose.crest_of(grid(h, lo, np.array([1., 11.8, 6.5]))), crest_lo=lo); np.savez(n, **out)
     return dict(np.load(n))
 def body(D, G):
-    G = forms.beak(G); F = lay_all(G, forms.FORMS)
+    G = panel.ground(forms.beak(G)); F = lay_all(G, forms.FORMS); F = panel.put(F, G, forms.CULMEN)
     for v in forms.LOCKS: F = grow(F, G, v, forms.LOCKS[v])
     return lay_all(Field(mouth.lips_on(F.f, F.lo, F.step), F.step, F.lo), forms.MOUTH)
 def eased(f, h, lo, e): return f if e is None else f-nd.map_coordinates(e, np.stack(np.meshgrid(*[(lo[i]-LO[i]+np.arange(k)*h)/.5 for i, k in enumerate(f.shape)], indexing='ij')), order=1, mode='nearest').astype(np.float32)
@@ -34,11 +34,12 @@ def whole(F, Q, h, e=None):
     soft = (.35-.17*np.clip((lo[0]+np.arange(cr.f.shape[0])*h+3.)/1., 0, 1)+1.*np.clip((-6.-(lo[0]+np.arange(cr.f.shape[0])*h))/3, 0, 1))[:, None, None]; X_, Z_ = (lo[i]+np.arange(cr.f.shape[i])*h for i in (0, 2)); up = lambda q: np.clip(q, 0, 1)**2*(3-2*np.clip(q, 0, 1)); w = (up((X_-X_[0]-.1)/1.9)[:, None]*up((Z_-Z_[0]-.1)/1.6)*up((Z_[-1]-Z_-.1)/1.6))[:, None]      # the crest dies away before its own box ends
     compose.put(f, at, cr.f, lo, lambda a, b: a+w*(smin(a, b, soft)-a))
     for s in 'RL':
-        l = Q[f'e{s}_lo']; g = Field(eased(Q[f'e{s}'], h, l, e), h, l); rim = bead(g, forms.EARS[s][0], forms.EARS[s][1][0].px); g = carve(g, *forms.EARS[s]); g = Field(smin(g.f, rim, .2), h, l)
+        l = Q[f'e{s}_lo']; g = Field(eased(Q[f'e{s}'], h, l, e), h, l); rim = bead(g, forms.EARS[s][0], forms.EARS[s][1][0].px); g = carve(g, *forms.EARS[s]); g = Field(smin(g.f, rim, .1), h, l)
         soft = (.12+2.1*np.clip((-5.4-(l[0]+np.arange(g.f.shape[0])*h))/3.4, 0, 1))[:, None, None]
         compose.put(f, at, Q[f'e{s}_root'], l, lambda a, b: smin(a, b, .7)); compose.put(f, at, g.f, l, lambda a, b: smin(a, b, soft[:a.shape[0]]))
     for p, r in ROOTS:      # the pinch where an ear's rim meets the neck, evened there and nowhere else
         c = np.round((np.array(p)-LO)/h).astype(int); w = int(2./h); b = tuple(slice(max(k-w, 0), min(k+w, m)) for k, m in zip(c, f.shape)); d = np.sqrt(sum(q**2 for q in np.meshgrid(*[LO[i]+np.arange(b[i].start, b[i].stop)*h-p[i] for i in range(3)], indexing='ij'))); t = np.clip((r-d)/(.6*r), 0, 1); t = t*t*(3-2*t); f[b] = f[b]*(1-t)+nd.gaussian_filter(f[b], .4/h)*t
+    a, n = nd.label(f > 0); shut = (a > 0) & (a != a[0, 0, 0]); f[nd.binary_dilation(shut, iterations=2)] = -.1      # air shut in where locks and ear roots meet is metal
     return Field(nd.gaussian_filter(f, .04/h), h, LO)      # what is finer than the cells: ripples along steep walls. An edge keeps a radius of about .04 mm
 if __name__ == '__main__':
     D = sys.argv[1]; name = sys.argv[2] if len(sys.argv) > 2 else 'try'; t = time.time(); G = load(f'{D}/ground.npz'); h = G.step

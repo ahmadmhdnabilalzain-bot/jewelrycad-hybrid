@@ -126,7 +126,7 @@ def finish(f, L, h, t=None, eyes=True, walls=None):
     return Field(f.astype(np.float32), h), Field(whole, h)
 def largest(F):
     l, n = nd.label(F.f < 0); z = np.bincount(l.ravel())[1:]; print('loose pieces', n, sorted(z.tolist())[::-1][:5]); k = 1+z.argmax(); f = np.where((F.f < 0) & (l != k), .5*F.step, F.f)
-    l, n = nd.label(f >= 0); z = np.bincount(l.ravel())[1:]; shut = (f >= 0) & (l != 1+z.argmax()); print('air shut in, cells', int(shut.sum()), 'at', (F.lo+np.argwhere(shut).mean(0)*F.step).round(1).tolist() if shut.any() else ''); assert shut.sum()*F.step**3 < 2., 'a real hollow is shut in'; f[shut] = -.5*F.step
+    l, n = nd.label(f >= 0); z = np.bincount(l.ravel())[1:]; shut = (f >= 0) & (l != 1+z.argmax()); print('air shut in, cells', int(shut.sum()), 'at', (F.lo+np.argwhere(shut).mean(0)*F.step).round(1).tolist() if shut.any() else ''); assert shut.sum()*F.step**3 < 2., 'a real hollow is shut in'; near = nd.binary_dilation(shut, np.ones((3, 3, 3))); f[near] = np.minimum(f[near], -.5*F.step)
     return Field(np.where(np.abs(f) < 1e-4, 1e-4, f).astype(np.float32), F.step, F.lo)      # no value at zero: it makes slivers in the skin
 if __name__ == '__main__':
     D = sys.argv[1]; h = float(sys.argv[2]) if len(sys.argv) > 2 else .125; f, L = join(D, h); np.savez(f'{D}/outer.npz', f=f, step=h, lo=LO); head, bar = (largest(b) for b in finish(f, L, h)); F = Field(np.minimum(head.f, bar.f), head.step, head.lo)
