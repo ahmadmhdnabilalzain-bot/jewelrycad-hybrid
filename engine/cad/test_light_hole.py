@@ -16,6 +16,8 @@ import numpy as np
 import seats
 from cad import heads as H, setting_proof as SP
 
+H.FOLDED_V = True  # the switched-off V claws too, so their hole is right before they are passed (as test_v_claw)
+
 warnings.filterwarnings("ignore")
 
 

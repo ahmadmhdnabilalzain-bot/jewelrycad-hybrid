@@ -257,7 +257,7 @@ status:
   CS-04: [fixed, 4e81bfc7, "engine/bench/test_sign_off_complete.py test_a_sign_off_with_no_photo_count_is_refused_even_with_no_stones_listed"]
   CS-05: [fixed, 3a65d077, "engine/bench/test_sign_off_written.py test_a_wall_under_what_a_casting_service_takes_is_noted (a note; the 0.18 fail floor is kept)"]
   CS-06: [fixed, 23fbe16a, "engine/bench/test_sign_off_written.py test_a_slit_inside_one_casting_that_metal_would_fill_is_noted (a note, not a refusal)"]
-  CS-07: [open, "moved to slice 05 by the lead (engine/cad/heads.py, quality.py)", 60]
+  CS-07: [partly, "14 of about 95 claw heads still fail the turn bar (re-test)", 60]
   CS-08: [fixed, 234a118d, "engine/bench/test_sign_off_complete.py test_the_alloy_filed_is_the_alloy_weighed"]
   CS-09: [fixed, 73b5cc8d, "engine/bench/test_sign_off_written.py test_the_weight_the_files_state_is_checked_against_the_stl"]
   CS-10: [fixed, 959ba1bf, "engine/bench/test_sign_off_written.py test_a_gold_nobody_makes_is_refused_when_the_order_is_taken"]

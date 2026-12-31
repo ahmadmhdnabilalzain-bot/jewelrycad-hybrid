@@ -163,7 +163,9 @@ def _figure(p: dict, name: str, ref):
         worst = blemish["worst"][0]
         raise CP.PlanGap(f"{name}: the rebuilt figure is not the sketch's shape: {blemish['bad_mm2']} mm2 of surface "
                          f"the sketch does not have, largest at {worst['at']}")
-    return res.solid, {"path": "general body", **res.report, "blemish": blemish}, None
+    if (gone := freeform_blemish.lost_mm2(res.mesh, res.placed)) > freeform_blemish.LOST_MM2:
+        raise CP.PlanGap(f"{name}: the rebuilt figure is missing {gone:.0f} mm2 of the sketch's surface")
+    return res.solid, {"path": "general body", **res.report, "blemish": blemish, "lost_mm2": round(gone, 2)}, None
 
 
 def _outline_of(p: dict):

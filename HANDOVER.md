@@ -8,25 +8,30 @@ Read in this order: this page; [handover/CHAT.md](handover/CHAT.md) (every messa
 [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #120); [handover/sessions/](handover/sessions) (one page a session:
 hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.md). Older detail: [handover/HISTORY_2026-12-23.md](handover/HISTORY_2026-12-23.md).
 
-## Newest state: the night of 30 December (read this first)
+## Newest state: 31 December, 05:35 UTC (read this first)
 
 The founder stays on this account (#121): whatever below speaks of "the new account" no longer applies. They approved sub sessions, Runpod and
-reasonable spending for the work; spent that night so far: **$0**. Still only with their own yes: merging into `main`, publishing brand build files,
-deleting releases, closing their old pull requests.
+reasonable spending for the work; spent so far: **$0.32** (eight Google test pictures). Still only with their own yes: merging into `main`,
+publishing brand build files, deleting releases, closing their old pull requests. New rows: one launch with all kinds (#123), a light version is
+always offered (#122), wax and not resin (#125), nothing on hold (#126), impossible details of AI-made pictures are mended (#127), a piece that can't
+be cast in one is split (#128).
 
-- **Merged tonight:** merge-a (surfaces, camera: a click moved by less than a pixel no longer turns the head, limit 0.5 deg; several photos of one
-  piece), merge-c 2 and 3 (surface and free shank tools), pool-1, pool-2 (108 collected questions, 86 open), findings (165 rows: 142 fixed, 12 partly,
-  7 open, 2 founder, 2 at the switch; 3 of 20 "fixed" rows tried again had broken, so all others are being tried again), `facets.thin` for `simplify(0.0004)`.
-- **Judged by three blind readers:** N6 earrings 3 of 3 yes, same piece and luxury level (open: one 0.37 mm edge, the stone's seat measured, rebuild on the
-  final tip). N5 2 of 3 (chain, claws). rg154 same piece, only the post feet left. rg193 same piece; web as one sheet, claws, points, band.
-  met446732 bangle same piece from above; muzzles and heads. Griffin's form: five points left before metal. Ram: small round.
-- **Known reds:** test_handed_over every time (the old rg230 example lies 1.3 % from its photo, camera not proven; cure: the rebuilt ring, branch claude/night-rg230);
-  test_jeweller, test_nonring_job_earring and test_nonring_job_cuff over the 25 minutes on GitHub, and with them test_ci_shards (reds session).
-- **Checks that did not exist and are being built** (session "checks", branch claude/night-checks): a setter's reach in mm, a hinge really opened,
-  pieces cast in parts and joined, stray ends and lumps, bead floors for 21k and 22k.
-- **Knowledge pool, independent count (30 December, 100 fresh questions, a session that fills nothing): 24 fit, 26 weak, 50 MISSING**
-  ([table](handover/night/pool_count.md)); worst pave and eternity, sculpted heads, openwork. The 13.8 % further down was the filler's own count.
-  Being filled by decision maps, not by these questions: branches claude/night-pool-a, -b, -c. The next count again by a session that fills nothing.
+- **Pieces.** rg154 (flower ring, 5618065a on claude/night-piece-2): three blind judges say same piece and luxury level in BOTH weights. The record
+  still holds three small WEAK remarks open (border of the stone row, right claw's foot, hub's outline from below); its builder closes these only.
+  Same piece yes, luxury not yet: rg173, rg193, rg230 (two scrolls), glbr0031 (its safety bar has a catch, hidden below, that bites only 0.077 mm: too little; no check of ours measures it yet),
+  kada met446732, ram (cobra's ladder). Griffin: form stands. N6, N5: light versions being mended. **Fully finished pieces: 0.** Nothing cast yet.
+- **Merged since:** checks 1 and 2, pools A, B, C (casting map, reading page the agent opens first), light's fixtures, bracelet claws that open for the
+  setter, and the findings tested again: of 143 marked fixed 129 held, 11 had broken (10 mended, CS-07 in part), 3 only partly fixed.
+- **Not to be merged:** 19eb5af7 of claude/night-light (a limit of 0.26 mm fitted to our own 0.25 mm case); a share rule replaces it.
+- **Being built:** what keeps a clasp shut and how it opens (checks); blind holes over 2 x their width, knife edges, thin patches in declared walls
+  (casting; it rightly refuses stored pieces: sunflower, rehearsal_r1, rehearsal_r2, panther); floors for wax by route (checks); splitting into
+  parts with "JOINED - NOT FOR CASTING" (claude/night-parts); AI-made pictures (claude/night-ai-pictures: first blind reading 6 of 6 found, no false
+  alarm on 20; subtle faults not proven); Turkish, Gulf and Islamic knowledge (claude/night-pool-d).
+- **Known reds:** test_reading_heads (merge-b mends it), test_locket, tests over 900 s (reds splits them: test_jeweller, cad/test_heads and six more).
+  The whole test_jeweller family, test_handed_over and test_jeweller_handover are green on 98f5a8a6, run by the lead with Blender.
+- **Bracelets line, station, tennis** (engine/cad/bracelets): the stones go in; none is signed yet and none has a light version (merge-b's next work).
+- **Knowledge pool:** the last independent count (30 December, 100 fresh questions) found 50 missing; all of A, B, C was filled since. The next count
+  by a session that fills nothing, after pool D. The target is 2 to 3 %.
 - One page per session of the night: `handover/night/`; branches `claude/night-*`.
 
 ## 0. The first hour on the new account
