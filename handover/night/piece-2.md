@@ -1,7 +1,7 @@
 # piece-2: rg154, then rg173 in place of rehearsal_r1
 
 ## State
-- **rg154**: judge-3's four points built (NOTES 15). Signed as two castings, 1.636 g and 1.541 g, nothing failing, printers and casters 10/10. CLOSED by the lead; the petals bend at 3.8 N, light 3.4 N (NOTES 16). Signed again on the merged tip: STLs byte for byte the same.
+- **rg154**: 3 of 3 judges yes (same piece, luxury, both weights) on 5618065a. Their last three small remarks are built (NOTES 17, `changed.jpg`): recess round each small stone, right claw's foot, hub line from below. Signed, 1.637 g and 1.542 g, nothing failing, printers and casters 10/10. To be looked at again by the judges.
 - **rehearsal_r1**: not touched; another session has it.
 - **rg173**: one round from the three judges' cards built (NOTES 4, 5, 7, 10): one broad roll, smooth dish, closed bridge, round bezel lip. Signed in both weights, 1.236 g and 1.160 g, nothing failing, printers and casters 10/10. NOT judged yet. Bead tops 0.29 over the roll (0.19 before): the price of the broad roll.
 
@@ -15,7 +15,7 @@
 7. `settings#pave_gap`: "a single row with beads between the stones: 0.35 gap". This photo's single row stands at 0.05. The photo won.
 8. "how is a three prong head supported under petals": only sculpting pages. The brief has no kind for a flower ring and no page for metal petals; for a new round it quotes the piece's own old notes as the most similar piece.
 9. `versions` found nothing lighter for a thin ring ("open_back takes out 0.0 %"): it needs its own `light=True`.
-10. `stones_compare`: an outline drawn loosely round the row gives FAIL (11 stones, 37 % bare); drawn round the stones it passes. The tool says so in its text; its answer does not say that the outline is loose.
+10. `stones_compare`: MY fault, not the tool's. An outline drawn 35 px too high round rg154's row gave FAIL (11 stones of 0.73 mm); round the row it passes (10 of 0.86). Its text says so; its answer does not say that the outline cuts stones.
 11. `look.outline` counts the stones' light holes and the photo's painted triangle as missing metal (about 0.01).
 12. `engine/seat_stones.py` `detect_seats`: takes the openings of rg154's three petals for seats without a stone ("3 of 13 seats have no stone", though all 14 stones are placed), so `render_job` refuses the whole set WITH stones and says so only in `render_report.json`: it returns the metal-only pictures as if done. Gate untouched; pictures with stones made past it with `render_schedule.run_shots`, in `pictures_gate_refused/`. Same on the newest tip (0a86e62b in it) for rg154; rg173 passed the gate again after its last rebuild.
 13. `quality gate, detail`: "turn p95 5.75 over 5.0 at (4.66, -0.43, -8.39)" names a smooth place at the back of the band (3.9 there). The facets of 12 beads made it. Same fault as in a lesson of rehearsal_r1.
@@ -40,8 +40,7 @@
 ## Minutes (UTC)
 | step | from | to |
 |---|---|---|
-| rules, method, photo, baseline sign-off (2.5 of it) | 17:50 | 17:55 |
-| measuring slope and corners, new petals and beads | 17:55 | 18:07 |
+| rules, photo, baseline sign-off; measuring slope and corners, new petals and beads | 17:50 | 18:07 |
 | posts, split root, arm, edges (6 builds, 2 to 47 s each) | 18:07 | 18:17 |
 | sign-off, nick fault, sign-off again | 18:17 | 18:24 |
 | likeness, stones, sheet, notes | 18:24 | 18:31 |
@@ -57,3 +56,4 @@
 | rg173: the dish, webs, rolled edges (7 builds, 7 sign-offs) | 02:17 | 03:09 |
 | rg154: judge-3's points, needles, light version, bending, merge (9 builds, 7 sign-offs) | 03:09 | 04:31 |
 | rg173: the three cards: roll, dish, bridge, bezel, light wall, merge (7 builds, 4 sign-offs) | 05:11 | 06:05 |
+| rg154: the judges' last three remarks (4 builds, 7 shapes tried on the groove finder, 4 sign-offs) | 06:08 | 07:00 |

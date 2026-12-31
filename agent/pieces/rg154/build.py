@@ -31,9 +31,12 @@ BEAD_D = 0.36                                   # the photo's are 32 to 33 px, 0
 BAND_T = 1.08                                   # the arm's side wall seen from above at x = 400 px: 32 px = 1.1
 BEAD_HIGH = 0.40                                # over the seat: low and tight on the stones, as the photo has them; the least
                                                 # that still holds (seats.RULES bead_height_min)
-TROUGH, TROUGH_FLOOR = 0.60, 0.06               # the row lies in a shallow trough: its foot under the beads, or a nook opens beside them ...
-BORDER = 0.95                                   # ... whose sides slope up to a line just outside the stones: the photo's bright border.
-                                                # A blunt ridge, no thin wall. It ends at the last stones' edge, not behind the end beads
+RECESS, RECESS_FLOOR = (0.67, 0.965), 0.06       # each stone lies in a recess of its own with a crisp step round it: mm round the finger and
+                                                # across, and deep. The photo: a flat line just past the stone, a round corner,
+                                                # and it dies into the beads; outside the beads the metal stands full height
+RECESS_CORNER, RECESS_SLOPE = 0.10, 0.040       # its corners seen from above, and how far its walls lean out: steeper (0.012) makes a groove of 0.08 mm
+                                                # that five of ten printers refuse; the photo's step has a small slope as well
+BETWEEN = 0.50                                  # between two stones the same floor runs through, its edges hidden under the beads
 PAVE_SUNK = 0.10                                # the small stones' girdles stand level with the band's face, not over it
 BEAD_APART = 0.50                               # the two beads of a pair: 45 to 53 px between their middles
 BEAD_END_IN = 0.03                              # the end pairs stand this much closer to their stones: 424 and 1600 px
@@ -86,9 +89,11 @@ ROOT_EASE, ROOT_SLOPE = (0.62, 1.42), 0.10      # from here on the petals' upper
                                                 # run on under it in one long hollow curve that ends this steep: no bend beside the stone
 ARM_DIP, ARM_DIP_FROM = 0.08, (0.60, 3.2)       # the other arm's face sinks this much under the stone: mm deep, mm from its axis
 UNDER_DIES = 0.46                               # the lower plane of the inner sides starts this far along them, outside the hub
-PETAL_FILLET, HUB_FILLET = 0.17, 0.30           # the hollow corners between two petals, and on the left between petals, claws and core
+PETAL_FILLET, HUB_FILLET = 0.17, 0.60           # the hollow corners between two petals, and on the left between petals and claws; core and
+                                                # claws have one line round them, so the outline swings only once on each side
 CORNER = 0.10                                   # the petals' corners seen from above; the openings' are 0.15
-ROOT_CLOSED = 1.27                              # the right petal's opening starts at x = 1140 px, straight behind the prong
+ROOT_CLOSED = 1.305                             # the right petal's opening starts straight behind the prong, as in the photo, whose foot stands wholly
+                                                # on the plate: this side of the opening has no bevel, or the bevel cuts under the claw
 PETALS = {'top': 90.0, 'right': 0.0, 'bottom': 270.0}
 PRONG_D = 0.53                                  # tapering to 0.46: the photo's are 0.42, the least for a claw is 0.53
                                                 # (knowledge/decisions/settings.yaml)
@@ -126,7 +131,7 @@ BENCH = ('Cast it in TWO parts, rg154_ring.stl and rg154_flower.stl, set the row
          'First set and tighten the 13 stones of the row: without the flower a 0.5 mm pusher reaches all 28 beads with '
          '0.29 mm or more to spare, in both weights. The two stones behind the legs (sixth and eighth from the left) go in leaning, with 0.1 mm to spare.',
          'Then join the flower, straight down, at three faces: the tops of the two legs under the upper petal (0.3 to 0.4 mm2 each) and '
-         'the end of the arm against the core under the centre stone (about 0.7 mm2, light version 0.5). Laser weld, no flame: the row is '
+         'the end of the arm against the core under the centre stone (about 0.7 mm2 in both weights). Laser weld, no flame: the row is '
          'set. Lay a small fillet of weld round both leg tops, fill the seam at the arm and polish it away.',
          'Set the centre stone last.',
          'For the wearer: the petals are fine and can bend if caught on cloth; take the ring off for sport and sleep.',
@@ -468,7 +473,10 @@ def head_plate(head, thick: float) -> m3d.Manifold:
         hole = rounded(WINDOW, 0.15, ROOT_CLOSED if name == 'right' else None)
         cut = [block(hole, -thick - 0.2, 0.2)]
         for wide, z, way in ((OPENING, 0.0, 1), (CRISP, -thick, -1)):
-            cut.append(body([(z - way * wide, hole), (z + way * 0.05, hole.buffer(wide + 0.05, 16))]))
+            wider = hole.buffer(wide + 0.05, 16)
+            if name == 'right':
+                wider = wider.intersection(shapely.box(ROOT_CLOSED, -9, 9, 9)).buffer(-0.15, 16).buffer(0.15, 16)     # corners as the opening's: the bevel dies out in a cone
+            cut.append(body([(z - way * wide, hole), (z + way * 0.05, wider)]))
         cuts += [c.rotate((0, 0, turn)) for c in cut]
     core = shapely.Point(0, 0).buffer(STONE_D / 2, 48)
     far = STONE_D / 2 + PRONG_D / 6 + PRONG_OUT                    # the claws stand in lobes of the plate, flush below
@@ -479,6 +487,7 @@ def head_plate(head, thick: float) -> m3d.Manifold:
     # the hub is cut out of one outline of the whole flower, its hollow corners filled: hub and petals have the same walls
     whole = shapely.union_all([*plan, core, *lobes])
     closed = lambda by: whole.buffer(by, 48).buffer(-by, 48)
+    whole = shapely.union(whole, shapely.union_all([core, *lobes]).convex_hull)
     claws_side = closed(HUB_FILLET).intersection(shapely.box(-9, -9, 0, 9))
     whole = shapely.union_all([whole, closed(PETAL_FILLET), claws_side])
     reach = PETAL[0][0] + (PETAL[1][0] - PETAL[0][0]) * UNDER_DIES
@@ -533,14 +542,27 @@ def pave() -> seats.Setting:
     over = 0.004                                                       # past the cone's own rim: two equal rims leave a pinch
     pocket = (m3d.Manifold.cylinder(PAVE_SUNK + over, low, wide, 96).translate((0, 0, -over))
               + m3d.Manifold.cylinder(0.5, wide, circular_segments=96).translate((0, 0, PAVE_SUNK)))
-    end = np.degrees(max(abs(np.arctan2(f[0, 3], f[2, 3])) for f in field.meta['seat_frames'])
-                     + (PAVE_D / 2 - 0.09) / PAVE_R)                  # up to the last stone's edge: the end beads hide its end
-    a, b, low, high = TROUGH / 2, BORDER / 2, R_OUT - TROUGH_FLOOR, R_OUT + 0.01
-    out = b + (b - a) * 0.01 / TROUGH_FLOOR                            # the sides' slope carried on just over the face
-    profile = m3d.CrossSection([[(low, -a), (high, -out), (high, out), (low, a)]], m3d.FillRule.NonZero)
-    trough = m3d.Manifold.revolve(profile, 1440, 2 * end).rotate((0, 0, 90 - end)).rotate((90, 0, 0))
+    last = max(abs(np.arctan2(f[0, 3], f[2, 3])) for f in field.meta['seat_frames'])
+    low, high = R_OUT - RECESS_FLOOR, R_OUT + 0.03
+    channel = m3d.Manifold.revolve(m3d.CrossSection([[(low, -BETWEEN / 2), (high, -BETWEEN / 2), (high, BETWEEN / 2), (low, BETWEEN / 2)]],
+                                                    m3d.FillRule.NonZero), 1440, 2 * np.degrees(last))
+    channel = channel.rotate((0, 0, 90 - np.degrees(last))).rotate((90, 0, 0))            # from the first stone to the last
+
+    def outline(more, z):
+        half, c, a = np.array(RECESS) / 2 + more, RECESS_CORNER, np.linspace(0, np.pi / 2, 17)
+        q = np.concatenate([np.c_[sx * (half[0] - c + c * np.cos(a)), sy * (half[1] - c + c * np.sin(a))] for sx in (1, -1) for sy in (1, -1)])
+        return np.c_[q, np.full(len(q), z)]
+    over_face = 0.03
+    recess = m3d.Manifold.hull_points(np.vstack([outline(-RECESS_SLOPE, -RECESS_FLOOR), outline(RECESS_SLOPE * over_face / RECESS_FLOOR, over_face)]))
+    recesses = []
+    for f in field.meta['seat_frames']:                               # laid square to the band, whichever way the seat's own axes lie
+        turn = np.arctan2(f[0, 3], f[2, 3])
+        g = np.eye(4)
+        g[:3, :3] = m3d_turn(turn)
+        g[:3, 3] = [R_OUT * np.sin(turn), 0, R_OUT * np.cos(turn)]
+        recesses.append(seats.place(recess, g))
     field.cutters[0] = m3d.Manifold.batch_boolean([seats.place(pocket, f) for f in field.meta['seat_frames']]
-                                                  + [trough], m3d.OpType.Add)
+                                                  + recesses + [channel], m3d.OpType.Add)
     # pave_field has one bead for every stone of a size, 0.45 here: the photo's own size goes on the same places
     pin = seats.cq_to_manifold(seats.bead_pin(BEAD_D, BEAD_HIGH, seats.RULES['bead_embed']),
                                seats.bead_tess(BEAD_D)[0], 0.1)          # 6 degrees a facet: a round dome
