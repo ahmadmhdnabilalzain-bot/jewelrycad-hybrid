@@ -1,10 +1,9 @@
 # Decided rows no map names yet: the kinds without a map (and rows for every piece). A row leaves this list when a
 # map names it; tools/test_knowledge_maps.py holds every row to one of the two.
 unmapped:
-  craft: [name_cut_out_floors, raised_and_engraved_letters, cufflink_size, earring_weight, brooch_pin_place, hook_and_lever_back, child_small_parts, cut_down_setting]
-  masters: [unseen_side_told, leader_size, casting_and_finishing, size_by_kind, head_wall, thickness_of_a_style, motif_depth_and_wall]
-  settings: [thinnest_wire_and_wall, moving_clearance, hinge_wall_and_pin, bail_and_jump_ring, ear_post]
-  workshop: [hollow_or_solid, cast_apart_and_locate, stone_corners_and_brittle, lighter_version, engraving_and_text, printed_pattern_minimums, sprues_and_supports, stones_not_for_channel_or_flush, baguette_bar_and_invisible, earlobe_and_drop, hoop_tube_and_huggie, brooch_pin_parts, hinge_pin_rivet, bangle_inside, bracelet_anklet_length, sprue_on_a_ring]
-  world: [pattern_closes, pattern_no_seam, strand_spacing_in_a_plait, granule_diameter, sign_must_not_change, style_of_a_living_people, old_work_casting_cannot_copy]
-  worn: [tie_bar_first, tie_bar_size, tie_bar_back, tie_clip_spring, tie_slide_strip, tie_bar_weight, tie_bar_worn, tie_bar_refuse, sprue_long_thin_piece, bracelet_first, box_clasp_sheet, cuff_fit, bracelet_weight_measured, charm_and_dangle_rings, anklet_first, anklet_measured_forms, anklet_build, nickel_against_skin, cufflink_first, cufflink_back_choice, cufflink_face_mirror, cufflink_enamel_cells, cufflink_refuse, brooch_first, brooch_pin_fit, brooch_weight_measured, brooch_as_pendant, brooch_refuse, bangle_first, bangle_hollow_build, bangle_weight_calc, earring_first, stud_sits_upright, earring_drops_free, earring_refuse]
   casting: [pattern_to_metal_weight, shrinkage_by_route, casting_file_format, separate_part_gap, wax_printed_minimums, wax_injected_minimums, mould_undercuts, polishing_allowance, platinum_casting, tension_set_thickness]
+  craft: [cufflink_size, brooch_pin_place, cut_down_setting]
+  masters: [unseen_side_told, head_wall, thickness_of_a_style, motif_depth_and_wall]
+  workshop: [stone_corners_and_brittle, lighter_version, engraving_and_text, stones_not_for_channel_or_flush, baguette_bar_and_invisible, brooch_pin_parts]
+  world: [pattern_closes, strand_spacing_in_a_plait, granule_diameter, sign_must_not_change, style_of_a_living_people, old_work_casting_cannot_copy]
+  worn: [tie_bar_first, tie_bar_size, tie_bar_back, tie_clip_spring, tie_slide_strip, tie_bar_weight, tie_bar_worn, tie_bar_refuse, anklet_first, anklet_measured_forms, anklet_build, cufflink_first, cufflink_back_choice, cufflink_face_mirror, cufflink_enamel_cells, cufflink_refuse, brooch_first, brooch_pin_fit, brooch_weight_measured, brooch_refuse]

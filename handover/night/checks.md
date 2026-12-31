@@ -1,29 +1,12 @@
 # checks: real faults the judges found and our checks let through
 
 Branch `claude/night-checks` (from `claude/eloquent-mccarthy-i5h0l3` at 368ba76c).
-## 1. Setter access: done, now in millimetres to spare
-`engine/bench/setter.py`, called by `checklist.sign_off` on the written STL. Per stone set after casting: room on every side of
-the girdle's disc on its way in, and per claw or bead the room round a pusher (0.5 tip, 2.4 at 8 mm; refuses under 0) and a
-graver (0.3, 2.0; told only). Rows in `sign_off.json` `setter`, the tightest on the sheet's notes.
-`Stone.extra['set_before'] = 'the flower'` turns a refusal into a note. Test `engine/bench/test_setter.py` (9).
-
-| rg154 | stones short | beads the pusher misses | tightest pusher room |
-|---|---|---|---|
-| 9815d36a (posts beside beads; bench: 1 stone, 2 beads) | 0 (one is 0.029 short, inside the 0.03 tip) | 2 of 28 | -0.07 |
-| 79c9ebc3 | 0 | 3 of 28 | -0.013 |
-| e5fae7e, flower on (builder: 0.02 to 0.13 at four beads; judge-2: 10 of 28 missed) | 0 | 3 of 28 | -0.016 |
-| e5fae7e, flower off | 0 | 0 of 28 | 0.126 |
-
-ring008, rg173, rg230, rg193: pass. The library's claw, bezel and pave settings pass.
-
-Weak, said plainly:
-- The answer hangs on the lean (30 degrees, our judgement): at 45 the old faults vanish, at 25 a stone of e5fae7e flower-on is
-  refused too. Judge-2's 10 of 28 is not reproduced.
-- Metal within 0.3 mm of a bead and under 0.5 mm over the girdle counts as the bead itself. These reaches are tuned on the pieces
-  above, not sourced.
-- Lean, blade widening and both tools are no pool rows. Claws are read with the pusher.
-- Not tried on a designer file: training_originals holds no file with stone records (STL and pictures only).
-
+## 1. Setter access: done, in mm to spare
+`engine/bench/setter.py` in `checklist.sign_off`: per stone set after casting, room on the way in, and per claw or bead for a
+pusher (0.5 tip, 2.4 at 8 mm; refuses under 0, warns under 0.1) and a graver (told only). `set_before` makes a note instead.
+rg154: old builds miss 2 to 3 beads (bench found 2), e5fae7e flower on 3 (-0.016), flower off 0. ring008, rg173, rg230, rg193 and
+the library's claw, bezel and pave pass. Weak: hangs on the lean (30 deg, our judgement); beads short of 28 at 20 / 30 / 40 deg are
+4 / 3 / 2 (question in `open_questions.yaml`). Reach constants tuned, not sourced; no designer file with stone records to try.
 ## Lead's added work: soldered or laser-welded joint: done
 `Order(joint='soldered' | 'laser welded')`, `bodies` stays the finished piece's; `Piece.parts` = ((name, mesh), ..) in place, `metal` the
 joined body. `engine/bench/joint.py`: each part one closed casting, no overlap, adds up to the signed piece within 0.5 %, meets
@@ -32,28 +15,46 @@ and nick search. A stone with `extra['set_before'] = <part>` is read by the sett
 Test `engine/bench/test_joint.py` (5). Not done: a lightened version of a joined piece must be the builder's own (automatic lighten
 leaves `parts` stale and is refused as "do not add up"); each part has its machines table (`part_machines` in the
 report; a part nobody makes is refused).
-
-## Setter: the lean decides (for a setter to settle)
-rg154, pusher 0.5 / 2.4; beads short of 28 flower beads at a lean of 20 / 30 / 40 degrees (under 0.1 mm but passing in brackets):
-e5fae7e joined 4 (0) / 3 (0) / 2 (1), flower off 0 / 0 / 0 (tightest 0.103 / 0.126 / 0.162). With the 3 centre claws (31): 9815d36a
-2 (3) / 2 (3) / 1 (4); 79c9ebc3 3 (1) / 3 (0) / 1 (2). At 20 degrees 2 stones also cannot be got in. Judge-2's 10 of 28 is not
-reproduced. Question in `knowledge/open_questions.yaml` (who: setter). Passing under 0.1 mm is now a warning with the place.
-
 ## quick_check's silent thin places: done
 Cause: it dropped every patch graded `tip` (under 2 mm2 and nothing hanging on it), so a small blade vanished. Now `thin` is the
 sign-off's own lines: `castability.risky_walls` counts the places under 0.5 mm, then lists blades, bars and tips (under 1 mm long)
-apart, thinnest first, 12 each. Blade or bar: whether the centres of the thickness balls lie on a sheet or a line. Test in
+apart, thinnest first. Test in
 `engine/bench/test_quick_check.py`. Places under 0.25 mm2 are listed by neither, as before. Not run on the kada itself.
-
 ## Windows: done
 Cause: `bench.openings.compare` existed and nothing in the sign-off called it. `break_through.check` now does: every opening of the
 photo from 0.2 % of the piece's pixels (and 200 px) must be in the build, from the same camera, at 0.75 to 1.33 of its area, all the
-build sees through there counted. Photo px / build: rg154 (passed) 1.00 to 1.02 on five; N5, N6 have none that large.
-**rg230 is refused, at 120fcab5 and as signed now**: four windows at 0.72, 0.44, 0.60, 0.28. Its builder has to open them.
-Weak: the only passed piece with openings is rg154, so the share rests on it and on bench.openings' old 0.75 to 1.33.
+build sees through there counted.
+**rg230 is refused, at 120fcab5 and as signed now.** Calibration, build / photo area of every opening counted (finger hole too):
+| piece | judges | openings |
+|---|---|---|
+| rg154 | passed | 1.00 1.00 1.00 1.02 1.01 |
+| rg173; N5, N6 | passed | 1.02; none large enough |
+| rg193 before its windows were opened | wrong | 1.01 1.07 **0.70** 1.00 **0.48 0.09** 0.88 (bold: the three its builder then opened) |
+| rg230 as signed | wrong | 0.99 0.72 0.79 0.44 0.60 0.28 |
+| kada met446732 6b5ec8c0 | wrong | 1.07 only: the tube's piercings are not counted, the check is blind to them |
+| rg193 signed now (not judged) | - | 1.01 1.07 0.78 1.00 1.14 0.79 0.88 |
+Any lower line from 0.73 to 1.00 parts passed from refused; 0.75 stays (a higher one would refuse today's rg193 with no verdict
+on it). No judged piece shows one too large, so 1.33 has no number against it and stays.
+Under 0.4 mm on the photo (lead's decision): a reading element with `widened: yes` passes at 0.4 to 0.5 mm (+0.1, a wax
+printer's accuracy) and the sheet tells the customer; a longer, wider or undeclared one is refused. `test_break_through`.
+Face order (piece-2's find), fixed: a bead's own point stood in its tool's way; its body is now told by place (0.03 left).
+## Hinge: done
+`engine/bench/hinge.py`, from piece-3's two `opens.py`: a piece declares `model.Piece.hinges=[model.Hinge(motion, moves,
+removed=, pressed=, mouth_at=, mouth_mm=)]`; the sign-off turns it (every degree to 10, then every 5) and refuses halves that
+meet shut or on the way, or a mouth narrower than asked. A `bangle_hinged` piece declaring none is **not signed**: N7,
+rehearsal_r4, rehearsal_r5, met446732, met451447 must declare (builders' files, not touched); the cad bangle does.
+| real case | check says | builder's opens.py |
+|---|---|---|
+| kada met446732, rebuilt | 90 deg, mouth 69.2 mm; other way jams at 1 | 90, 69.2 |
+| armlet met451447 rebuilt | 25 deg, mouth 23.5 mm | 25, 23 |
+| armlet 060936ae (3 of 3 readers) | jams within 1 deg, 2.4 mm3 | 2.5 mm3 |
+The jeweller's handover now packs hinges, and `Piece.parts` (lost since the joint work). A 0 degree or empty hinge is refused.
+Not covered: that the pin holds is the assembly's links; taking a pin out along its keyway (armlet) stays in its opens.py;
+earring hoops, pin backs and rehearsal_r7's drop are not bangle_hinged and are not asked for a hinge.
 ## Open
-One hinge check. Then items 2, 4, 5 (3 done: facets.thin). The printers' note went to the second session.
+Items 2, 4, 5 (3 done: facets.thin). The printers' note went to the second session.
 ## Seen, not mine
-`tools/test_ci_shards.py::test_the_shards_are_balanced` fails on the untouched tip too (a shard needs 1500 s, limit 900).
-Lead tip cd896b81, without this branch's code: `test_bench_versions` heavy band (open_back lighter refused by wall.declared) and
-`test_bench_brief` (the pave brief lacks #pave_bead/#pave_gap) fail. Every other test function in both files passes here.
+`test_ci_shards` balanced fails on the untouched tip too.
+Lead tip without this branch's code, same numbers: `test_bench_brief` (pave brief lacks #pave_bead/#pave_gap), `test_locket`
+(wall.hollow 0.44 at the caster's file), `test_jeweller_handover` two weights (lighter shows 41.63 mm2 gone). Each file's other
+tests pass here (jeweller_handover: up to that test, and the one after it).

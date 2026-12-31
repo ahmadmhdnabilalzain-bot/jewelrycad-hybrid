@@ -1866,6 +1866,342 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: ear_scale_from_photo
+  matters: does not fit
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_stud_size
+  matters: does not fit
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_hoop_size
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_weight_two_grades
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_hollow_back
+  matters: breaks
+  kind: earring
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_back_face
+  matters: looks
+  kind: earring
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_post_position
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_omega_fit
+  matters: does not fit
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_clip_unpierced
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_hoop_tube
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_drop_space
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_hang_face
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_pair_mirror
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_pair_match
+  matters: stone lost
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_climber
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_cuff_gap
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_jacket
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_stud_head
+  matters: stone lost
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_pearl_drop
+  matters: looks
+  kind: earring
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_skin_edges
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_stamp
+  matters: looks
+  kind: earring
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_cast_and_print
+  matters: breaks
+  kind: earring
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_bench_order
+  matters: stone lost
+  kind: earring
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_scale_from_photo
+  matters: does not fit
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_thickness
+  matters: breaks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_weight_two_grades
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_back_face
+  matters: looks
+  kind: pendant
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_bail_choice
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_bail_facing
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_hang_level
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_no_flip
+  matters: looks
+  kind: pendant
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_rest_on_chest
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_name_letters
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_coin_frame
+  matters: looks
+  kind: pendant
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_setting_access
+  matters: stone lost
+  kind: pendant
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_stamp
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_bench_order
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: cast_quench_wait
+  matters: looks
+  kind: casting and finishing
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: fin_surface_texture
+  matters: looks
+  kind: casting and finishing
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: fin_quality_check
+  matters: looks
+  kind: casting and finishing
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_scale_from_photo
+  matters: does not fit
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_cuff_gap
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_drape
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_weight_two_grades
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_inside_finish
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_id_and_charm
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_stamp
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_bench_order
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
 - row: pattern_to_metal_weight
   matters: breaks
   status: answered by pattern_to_metal_weight
@@ -1884,7 +2220,7 @@ questions:
 - row: separate_part_gap
   matters: does not fit
   status: answered by separate_part_gap
-  asked: Which parts are cast separately, and how much gap is left where they join?
+  asked: How much gap is drawn where parts cast apart are joined?
   improvised: ''
 - row: wax_printed_minimums
   matters: breaks

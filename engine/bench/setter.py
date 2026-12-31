@@ -131,7 +131,7 @@ def _normals(metal: trimesh.Trimesh, points) -> np.ndarray:
 
 
 def _holders(metal: trimesh.Trimesh, centres: cKDTree, stone, body, x, y, axis) -> list[tuple[np.ndarray, np.ndarray]]:
-    """Each claw or bead over the stone: (all of it over the girdle, its top)."""
+    """Each claw or bead over the stone: (all of it over the girdle, its top, the middle its body stands round)."""
     lo, hi = body.bounds[0] - 0.9, body.bounds[1] + 0.9      # its claws stand past the stone itself
     M = quality._metal_near(metal, lo, hi, 0.04, centres)
     if not len(M):
@@ -166,10 +166,25 @@ def _holders(metal: trimesh.Trimesh, centres: cKDTree, stone, body, x, y, axis) 
         up = _normals(metal, top) @ axis > 0.0                  # the plate's face beside a sunk bead is not its top
         top = top[up] if up.sum() >= MIN_POINTS else top
         # all of it: what stands round its top, so that the far side of a bead is not in its own way
-        flat = (above - top.mean(0)) - np.outer((above - top.mean(0)) @ axis, axis)
-        whole = np.vstack([whole, above[np.linalg.norm(flat, axis=1) < (BEAD_BODY if stone.setting in BEADS else CLAW_BODY)]])
-        out.append((whole, top))
+        middle = top.mean(0)
+        body_r = BEAD_BODY if stone.setting in BEADS else CLAW_BODY
+        whole = np.vstack([whole, above[_in_body(above, pos, axis, girdle, cap, middle, body_r)]])
+        out.append((whole, top, (pos, axis, girdle, cap, middle, body_r)))
     return out
+
+
+def _in_body(points, pos, axis, girdle, cap, middle, body_r) -> np.ndarray:
+    """Which points stand within a claw's or bead's body: round the middle of its top, over the girdle and no higher."""
+    h = (points - pos) @ axis
+    flat = (points - middle) - np.outer((points - middle) @ axis, axis)
+    return (h > girdle) & (h < cap) & (np.linalg.norm(flat, axis=1) < body_r)
+
+
+def _others(points, whole, body) -> np.ndarray:
+    """The points that are not this claw or bead: off its sampled metal, and outside its body. The body is told by place,
+    so a point of the bead that falls between two samples is not left standing in its tool's way."""
+    near = np.isfinite(cKDTree(whole).query(points, distance_upper_bound=ON_MM)[0])
+    return points[~near & ~_in_body(points, *body)]
 
 
 def room(metal: trimesh.Trimesh, stones, as_set: trimesh.Trimesh | None = None) -> list[dict]:
@@ -199,19 +214,18 @@ def room(metal: trimesh.Trimesh, stones, as_set: trimesh.Trimesh | None = None) 
 
         dirs = _directions(axis)
         cast = around(metal, cast_centres)
-        own = [w for w, _ in _holders(metal, cast_centres, se, body, x, y, axis)]
-        if own:
-            cast = cast[~np.isfinite(cKDTree(np.vstack(own)).query(cast, distance_upper_bound=ON_MM)[0])]
+        for w, _, its in _holders(metal, cast_centres, se, body, x, y, axis):
+            cast = _others(cast, w, its)
         h0 = 0.5 * quality.GIRDLE * W + START_MM
         row = {'stone': i, 'shape': se.shape, 'size_mm': float(min(se.dims)), 'at': pos.round(2).tolist(),
                'set_before': getattr(s, 'extra', {}).get('set_before'), 'beads': []}
         row['stone_spare_mm'] = round(float(_disc_room(cast - pos, dirs, axis, x, y, h0, L / 2, W / 2, CAP_MM)), 3)
         formed = around(closed, centres)
-        for whole, top in _holders(closed, centres, se, body, x, y, axis):
+        for whole, top, its in _holders(closed, centres, se, body, x, y, axis):
             middle = top.mean(0)
             shared = next((b for at, b in seen if np.linalg.norm(at - middle) < SAME_MM), None)
             if shared is None:
-                rest = formed[~np.isfinite(cKDTree(whole).query(formed, distance_upper_bound=ON_MM)[0])]
+                rest = _others(formed, whole, its)
                 rest = rest[np.argsort(np.linalg.norm(rest - middle, axis=1))]      # the nearest first: it stops sooner
                 shared = {'at': middle.round(2).tolist()}
                 for name, (tip, wide) in TOOLS.items():
