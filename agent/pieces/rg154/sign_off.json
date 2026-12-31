@@ -15,6 +15,7 @@
   "RISKY: 2 bars, thinnest first: 0.47 mm at [-0.53, -2.73, 12.33], 0.49 mm at [0.74, -0.71, 11.0]",
   "RISKY: 6 tips, thinnest first: 0.36 mm at [1.46, 0.25, 9.85], 0.36 mm at [-4.27, 0.25, 9.0], 0.36 mm at [5.13, -0.25, 8.54], 0.39 mm at [4.88, 0.47, 7.26], 0.47 mm at [-0.5, -1.02, 12.42], 0.47 mm at [1.06, -1.92, 12.45]",
   "narrow gap: 9.2 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.15 mm: it may fill in the casting",
+  "no face was declared plain (Order.plain_arc_deg): ripple not measured",
   "standard: BELOW  beads_per_cm2 7.21 (designers 15.63 reserved-07 to 23.05 reserved-11): beads and claw tips per cm2 of metal surface. Do: set the beads closer, in full rows (no photo was compared)",
   "standard: BELOW  detail 0.646 (designers 0.664 a1.stl to 0.827 reserved-11): share of the surface with detail within 0.4 mm. Do: break the broad smooth faces up with the detail the photo shows (no photo was compared)"
  ],
@@ -27,7 +28,7 @@
   "First set and tighten the 13 stones of the row: without the flower a 0.5 mm pusher reaches all 28 beads with 0.29 mm or more to spare, in both weights. The two stones behind the legs (sixth and eighth from the left) go in leaning, with 0.1 mm to spare.",
   "Then join the flower, straight down, at three faces: the tops of the two legs under the upper petal (0.3 to 0.4 mm2 each) and the end of the arm against the core under the centre stone (about 0.7 mm2 in both weights). Laser weld, no flame: the row is set. Lay a fillet of weld 0.2 mm high and 0.2 mm wide all round both leg tops, so that no sharp corner is left under the petal; where the petal ends sooner, up to its edge. Fill the seam at the arm and polish it away.",
   "Set the centre stone last.",
-  "For the wearer: the petals are fine and can bend if caught on cloth; take the ring off for sport and sleep.",
+  "For the wearer: the petals are fine and can bend if they catch on cloth. A pull of about 3.8 N at the tip of a petal (light version 3.4 N) starts to bend it: a sum, not a test. Take the ring off for sport and sleep.",
   "How much, for scale. All three by the same sum, 18k as cast at 90 MPa: a pull at a petal's tip starts to bend it at 3.8 N (light version 3.4 N); a push at the tip of a round claw 1.0 mm thick and 3 mm high at 2.9 N; a sideways pull on the stone of a solitaire, 5 mm over a shoulder of 1.7 x 1.7 mm, at 14.7 N. The yield value is unproven, so these compare and promise nothing.",
   "Recommended, not a promise: age harden the flower before it is joined.",
   "nicks not judged by measuring on: left (57%), right (48%), front (100%), back (100%), bottom (46%), top (93%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting",
@@ -106,7 +107,8 @@
   ],
   "notes": [
    "setter-set by choice",
-   "these stones could also be cast in place: that needs seats cut for it (before_casting=True)"
+   "these stones could also be cast in place: that needs seats cut for it (before_casting=True)",
+   "stone 0 (round 1.75 mm): 0.012 mm3 of metal stands over its girdle inside its cut outline; the setter must cut or open it, or the stone does not go in"
   ]
  },
  "files": {
@@ -1466,7 +1468,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "744c8da66762",
+ "rules": "86542f95e9fe",
  "weight": {
   "cast_g": 1.637,
   "stones_g": 0.018,
@@ -1499,6 +1501,7 @@
    "RISKY: 4 bars, thinnest first: 0.29 mm at [5.15, 0.5, 7.72], 0.31 mm at [-2.7, -0.51, 8.86], 0.47 mm at [-0.54, -2.73, 12.36], 0.48 mm at [0.77, -0.66, 11.07]",
    "RISKY: 4 tips, thinnest first: 0.36 mm at [-2.43, 0.24, 9.66], 0.44 mm at [0.42, -1.24, 11.98], 0.47 mm at [1.06, -1.92, 12.46], 0.47 mm at [-0.51, -1.04, 12.39]",
    "narrow gap: 9.4 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.15 mm: it may fill in the casting",
+   "no face was declared plain (Order.plain_arc_deg): ripple not measured",
    "standard: BELOW  beads_per_cm2 7.4 (designers 15.63 reserved-07 to 23.05 reserved-11): beads and claw tips per cm2 of metal surface. Do: set the beads closer, in full rows (no photo was compared)",
    "standard: BELOW  detail 0.648 (designers 0.664 a1.stl to 0.827 reserved-11): share of the surface with detail within 0.4 mm. Do: break the broad smooth faces up with the detail the photo shows (no photo was compared)"
   ],
@@ -1511,7 +1514,7 @@
    "First set and tighten the 13 stones of the row: without the flower a 0.5 mm pusher reaches all 28 beads with 0.29 mm or more to spare, in both weights. The two stones behind the legs (sixth and eighth from the left) go in leaning, with 0.1 mm to spare.",
    "Then join the flower, straight down, at three faces: the tops of the two legs under the upper petal (0.3 to 0.4 mm2 each) and the end of the arm against the core under the centre stone (about 0.7 mm2 in both weights). Laser weld, no flame: the row is set. Lay a fillet of weld 0.2 mm high and 0.2 mm wide all round both leg tops, so that no sharp corner is left under the petal; where the petal ends sooner, up to its edge. Fill the seam at the arm and polish it away.",
    "Set the centre stone last.",
-   "For the wearer: the petals are fine and can bend if caught on cloth; take the ring off for sport and sleep.",
+   "For the wearer: the petals are fine and can bend if they catch on cloth. A pull of about 3.8 N at the tip of a petal (light version 3.4 N) starts to bend it: a sum, not a test. Take the ring off for sport and sleep.",
    "How much, for scale. All three by the same sum, 18k as cast at 90 MPa: a pull at a petal's tip starts to bend it at 3.8 N (light version 3.4 N); a push at the tip of a round claw 1.0 mm thick and 3 mm high at 2.9 N; a sideways pull on the stone of a solitaire, 5 mm over a shoulder of 1.7 x 1.7 mm, at 14.7 N. The yield value is unproven, so these compare and promise nothing.",
    "Recommended, not a promise: age harden the flower before it is joined.",
    "nicks not judged by measuring on: left (58%), right (47%), front (100%), back (100%), bottom (47%), top (92%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting",
@@ -1590,7 +1593,8 @@
    ],
    "notes": [
     "setter-set by choice",
-    "these stones could also be cast in place: that needs seats cut for it (before_casting=True)"
+    "these stones could also be cast in place: that needs seats cut for it (before_casting=True)",
+    "stone 0 (round 1.75 mm): 0.012 mm3 of metal stands over its girdle inside its cut outline; the setter must cut or open it, or the stone does not go in"
    ]
   },
   "files": {
@@ -2940,7 +2944,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "744c8da66762",
+  "rules": "86542f95e9fe",
   "weight": {
    "cast_g": 1.543,
    "stones_g": 0.018,
@@ -3013,8 +3017,8 @@
  "stamp": {
   "round": 10,
   "first_signed": "2026-12-30T17:53:33+00:00",
-  "signed": "2026-12-31T10:26:42+00:00",
-  "minutes": 993.1,
-  "sign_minutes": 7.1
+  "signed": "2026-12-31T13:26:33+00:00",
+  "minutes": 1173.0,
+  "sign_minutes": 6.9
  }
 }
