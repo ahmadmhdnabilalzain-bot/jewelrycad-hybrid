@@ -92,7 +92,8 @@ UNDER_DIES = 0.46                               # the lower plane of the inner s
 PETAL_FILLET, HUB_FILLET = 0.17, 0.60           # the hollow corners between two petals, and on the left between petals and claws; core and
                                                 # claws have one line round them, so the outline swings only once on each side
 CORNER = 0.10                                   # the petals' corners seen from above; the openings' are 0.15
-BEVEL_STARTS_DEG = 25.0                         # how steeply that opening's bevel grows out of the side
+HUB_ROUND, HUB_ROUND_FROM = 0.08, (0.80, 0.50)   # the hub's upper edge on the left, over the arm, is rolled: radius, growing to it along this way
+BEVEL_STARTS_DEG = 12.0                         # how steeply that opening's bevel grows out of the side
 ROOT_CLOSED = 1.305                             # the right petal's opening starts straight behind the prong, as in the photo, whose foot stands wholly
                                                 # on the plate: this side of the opening has no bevel, or the bevel cuts under the claw
 PETALS = {'top': 90.0, 'right': 0.0, 'bottom': 270.0}
@@ -127,15 +128,18 @@ SEAT_CONE_DEG = 47.0                            # seats' low angle: 50 matches t
 # under a leg of the top petal. They stand here so that a setter gets in: every small stone goes in from above, and a 0.5 mm
 # beading tool reaches every bead (NOTES.md 9). 0.6 thick is the least metal under a head.
 LEG_AT = (-0.92, 0.92)                          # arc mm of their middles
-BENCH = ('Cast it in TWO parts, rg154_ring.stl and rg154_flower.stl, set the row, then join them. The signed file rg154.stl '
-         'shows them joined: it is not for casting. Reason: with the flower on, 10 of the 28 beads of the row cannot be reached.',
+BENCH = ('Cast only the two files named PART 1 OF 2 ring and PART 2 OF 2 flower, set the row, then join them. The file named '
+         'JOINED - NOT FOR CASTING shows the finished ring. Reason: with the flower on, 10 of the 28 beads of the row cannot be reached.',
          'Before casting, look at the wax under a loupe along both sides of the row: the wall beside each small stone is 0.37 mm, and '
          'thins to 0.11 mm at its upper edge. A wall that is torn, bent or not filled there means a new wax.',
+         'The beads of the row are 0.36 mm thick, under the 0.5 mm that some casting services ask: cast only when the caster has '
+         'confirmed them in writing.',
          'First set and tighten the 13 stones of the row: without the flower a 0.5 mm pusher reaches all 28 beads with '
          '0.29 mm or more to spare, in both weights. The two stones behind the legs (sixth and eighth from the left) go in leaning, with 0.1 mm to spare.',
          'Then join the flower, straight down, at three faces: the tops of the two legs under the upper petal (0.3 to 0.4 mm2 each) and '
          'the end of the arm against the core under the centre stone (about 0.7 mm2 in both weights). Laser weld, no flame: the row is '
-         'set. Lay a small fillet of weld round both leg tops, fill the seam at the arm and polish it away.',
+         'set. Lay a fillet of weld 0.2 mm high and 0.2 mm wide all round both leg tops, so that no sharp corner is '
+         'left under the petal; where the petal ends sooner, up to its edge. Fill the seam at the arm and polish it away.',
          'Set the centre stone last.',
          'For the wearer: the petals are fine and can bend if caught on cloth; take the ring off for sport and sleep.',
          'How much, for scale. All three by the same sum, 18k as cast at 90 MPa: a pull at a petal\'s tip starts to bend it at 3.8 N '
@@ -421,7 +425,7 @@ def in_strips(man: m3d.Manifold, at) -> m3d.Manifold:
     return got
 
 
-def head_plate(head, thick: float) -> m3d.Manifold:
+def head_plate(head, thick: float, rolled_hub: bool = True) -> m3d.Manifold:
     """Three open petals and the core under the stone as one plate, built flat from convex bodies, then risen."""
     import shapely
     from shapely.affinity import rotate
@@ -505,7 +509,18 @@ def head_plate(head, thick: float) -> m3d.Manifold:
     reach = PETAL[0][0] + (PETAL[1][0] - PETAL[0][0]) * UNDER_DIES
     hub = whole.intersection(shapely.box(-reach, -reach, reach, reach))
     hub = max(getattr(hub, 'geoms', [hub]), key=lambda g: g.area)
-    plate.append(block(hub, -thick, -BROAD))
+    # On the left its crisp upper edge would run out over the arm's sloping side in a sharp point: it is rolled there. The
+    # roll grows from nothing beside the claw and ends inside the arm.
+    side = max((s for s in zip(hub.exterior.coords[:-1], hub.exterior.coords[1:]) if min(s[0][1], s[1][1]) > 0.02 and max(s[0][0], s[1][0]) < -0.7),
+               key=lambda s: np.hypot(*np.subtract(*s)))
+    low, high = sorted((np.array(s) for s in side), key=lambda s: s[1])
+    q, rings = np.radians(np.linspace(0, 90, 13)), []
+    for y in np.linspace(HUB_ROUND_FROM[0], low[1], 40):
+        x, big = np.interp(y, [low[1], high[1]], [low[0], high[0]]), max(HUB_ROUND * float(smooth(HUB_ROUND_FROM[0] - y, 0, HUB_ROUND_FROM[0] - HUB_ROUND_FROM[1])), 1e-4)
+        rings.append(np.vstack([np.c_[x + big * (1 - np.cos(q)), np.full(13, y), -BROAD - big * (1 - np.sin(q))],
+                                [[x + big, y, 0.05 - BROAD], [x - 0.05, y, 0.05 - BROAD], [x - 0.05, y, -BROAD - big]]]))
+    rolled = loft(np.array(rings)) if rolled_hub else m3d.Manifold()
+    plate.append(block(hub, -thick, -BROAD) - rolled)
     flat = (m3d.Manifold.batch_boolean(plate, m3d.OpType.Add) - m3d.Manifold.batch_boolean(cuts, m3d.OpType.Add))
     flat = in_strips(flat.simplify(0.0005), np.r_[np.arange(0.55, 5.35, 0.04)])
 
@@ -663,7 +678,7 @@ def solid(cam, width: float, light: bool = False) -> tuple:
 
     ring = seats.apply_settings(ring, [row], max_faces=None) + legs - hole
     under_stone = m3d.Manifold.cylinder(6.0, STONE_D / 2, STONE_D / 2, 192).translate((*head, PETAL_TOP - petal_t - 0.5))
-    for taken in (plate, *middle.retainers, *middle.cutters, under_stone):     # the arm ends square, no thin flag over the core
+    for taken in (head_plate(head, petal_t, rolled_hub=False), *middle.retainers, *middle.cutters, under_stone):     # the arm ends square, no thin flag over the core
         ring -= taken
     pieces = sorted(ring.decompose(), key=lambda m: -m.volume())
     lost = sum(m.volume() for m in pieces[1:])                    # ends of the arm and legs past the joint
