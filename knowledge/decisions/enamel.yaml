@@ -40,6 +40,7 @@ decisions:
     for: [enamel]
     page: 'agent/skills/colour_and_finish.md'
     answer: "A thin panel enamelled on one side only curls: give it counter enamel on the back. Build up in 2 to 4 thin firings (thick fills turn milky) at the enamel maker's temperature, about 816 C, and let it cool slowly. A deep cell in thick metal is often left without counter enamel (bench report, not proven); ask the enameller"
+    short: "Panel enamelled on one side curls: counter enamel on the back. 2 to 4 thin firings (thick turns milky), about 816 C, slow cooling. Deep cell in thick metal: often without counter enamel (bench report, not proven); ask the enameller."
     grade: B
     basis: "https://www.ganoksin.com/article/enameling-applications-and-preparation/ opened (counter enamel, 2 to 4 firings); https://www.ganoksin.com/article/the-metal-underneath/ opened (firing about 1500 F, slow cooling); no code holds it"
     agrees: []
@@ -51,6 +52,7 @@ decisions:
     for: [enamel]
     page: 'agent/skills/colour_and_finish.md'
     answer: "Cast bases are enamelled, but porosity is the risk: pores trap pickle and discolour the enamel. Sheet or struck metal is better when there is a choice; for a casting, ask for a dense casting, clean and neutralise it well, and do not promise a repeatable series before one sample is fired"
+    short: "Yes, but pores trap pickle and discolour enamel. Sheet or struck metal is better when there is a choice. For a casting: dense, cleaned, neutralised; do not promise a series before one sample is fired."
     grade: B
     basis: "https://www.ganoksin.com/article/the-metal-underneath/ opened; no code holds it"
     agrees: []
