@@ -51,3 +51,21 @@
 - The two faint scratches beside the hooked sign are shallow and round-floored now, not deep V cuts.
 - Box: camera 380 mm away instead of 520, edges read again: on the photo's edge within about 0.1 mm. Outline overlap 0.945.
 - Wire: turns 0.12 mm (was 0.07) uneven, crowns up to a fifth lower or higher.
+
+## Third build, 31 December 2026: what three judges found on 699397aa
+
+Same piece 3 of 3 for both weights. Luxury: standard 2 of 3, light 0 of 3 (box open underneath, hollow broken into the pin holes).
+
+- The core came through the wire under both knobs because the knob's neck was wider than the wound arm there. The neck is now cut to the
+  room over the arm's end; the turns run round up to the knob, with a dark gap.
+- Light box: a closed one-piece hollow instead of a plate. A soldered plate costs the same 3.4 g, about 60 mm of seam beside the engraving, and
+  still needs a 2 mm way out. The two ways out sit in the end faces over the pins, where the knobs cover them.
+- Light shank: the hollow leaves under the pin's bore, 0.5 mm of whole wall all round in both knobs. The drain opened in the slanting edge
+  of the knob and showed as a notch: the knob's foot now runs down to the wire as a rounded heel, in both weights.
+- Wire: real round turns. Measured limit at 0.62 mm pitch: grooves of 0.25 to 0.30 mm all over cost either wires of 0.29 to 0.36 mm or
+  valleys of 0.14 mm that one printer refuses. Built: 0.20 to 0.23 mm in the middle, 0.28 at most (was 0.09 to 0.15).
+- The valleys looked toothed: the height grid stepped along the winding. Smoothed along the turn, not across it.
+- Knob faces rolled over 0.35 mm; the foot's crease is a soft roll that runs in under the wire.
+- Signs: tie and ring share one rough floor, snout ends in a point, crocodile's body round with uneven tail, beetle's lines deeper.
+- Washers of 0.3 mm take the side play from 0.40 to 0.10 mm.
+- The heel's tip ended in a valley and left a crack of 0.05 mm: it now ends on a turn.

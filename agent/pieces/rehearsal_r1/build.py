@@ -1,7 +1,7 @@
 """rehearsal_r1: a swivel signet ring (engraved box bezel on two pivot pins, wire-wrapped arms, plain crescent foot).
 
     build(photo)                the standard piece (solid gold)
-    build(photo, light=True)    hollow bezel (open underneath) and hollow shank with drain holes
+    build(photo, light=True)    bezel and shank hollow, closed to the eye: two ways out each, hidden between bezel and knobs
 
 Every number named *_PX was read on the order photo (1280 x 1150), or for the engraving on its two faces pulled flat;
 millimetres follow from one scale, set so that the largest circle through the finger hole (foot to bezel underside, bezel
@@ -71,6 +71,7 @@ KNOB_PLAY_MM = 0.40                   # beside the bezel, as wide as the photo's
 PIN_MM, PIN_BORE_MM, PIN_DEPTH_MM = 1.2, 1.3, 2.6
 WASHER_MM = (2.4, 0.30)               # wide, thick: one on each pin takes up the gap but 0.10 mm, the play designers leave round a hinge pin
 DRAIN_MM = 2.06                       # every way out of a hollow
+SHELL_MM, THIN_WALL_MM = 1.45, 0.8    # light shank: the shell under the bar's plain skin, and what it keeps under the deepest valley
 BORE_WALL_MM = 0.5                    # stays whole round the pin's bore in the knob
 BOX_DRAIN_Z = 2.35                    # the box's two: one in each end, over its pin, where the knob's flat face covers it
 
@@ -663,7 +664,7 @@ class _Shank:
         k, on = (0, self.mid[0] - self.mid[20]) if side < 0 else (-1, self.mid[-1] - self.mid[-21])
         on = on / np.linalg.norm(on)
         c = WIRE_DEEP_MM - 0.02
-        steps = [(-0.5, c), (0.0, c), (0.12, c + 0.03), (0.22, c + 0.11), (0.30, c + 0.27), (0.34, c + 0.52)]       # mm past the end, mm in from the skin
+        steps = [(-0.5, c - 0.12), (0.0, c - 0.12), (0.10, c - 0.08), (0.18, c), (0.25, c + 0.11), (0.30, c + 0.27), (0.34, c + 0.52)]       # mm past the end, mm in from the skin
         rows = [self._skin(np.full((len(self.arc), len(a)), over - inset), a)[k] + np.array([on[0], 0, on[1]]) * (t + over) for t, inset in steps]
         return loft(np.stack(rows if side > 0 else rows[::-1]))
 
@@ -709,7 +710,8 @@ def _heel(side: int) -> m3d.Manifold:
     at = np.linspace(z[-1], z[0], 90)
     x, half = (PchipInterpolator(z[::-1], w[::-1])(at) for w in (x, half))
     a, inside = np.linspace(0, 2 * np.pi, 160, endpoint=False), 14.0 if side < 0 else 14.5
-    c, s = (np.sign(f) * np.abs(f) ** (2 / 3.0) for f in (np.cos(a), np.sin(a)))              # nearly flat in front, its corners round
+    power = np.where(np.cos(a) * side > 0, 2 / 3.0, 1.0)                                       # nearly flat in front, its corners round; plain round behind, in the knob
+    c, s = (np.sign(f) * np.abs(f) ** power for f in (np.cos(a), np.sin(a)))
     mid, deep = (x + inside) / 2, (inside - x) / 2
     return loft(np.stack([side * (mid[:, None] - deep[:, None] * c * side), half[:, None] * s, np.repeat(at[:, None], len(a), 1)], -1))
 
@@ -758,7 +760,7 @@ def shank(light: bool) -> tuple[m3d.Manifold, m3d.Manifold]:
     metal -= _cylinder_x(right_face - 0.1, right_face + 7, PIVOT_Z, PIN_BORE_MM)
     if light:
         ends = int(2.6 / SHANK_STEP_MM)
-        metal -= loft(bar.rings(1.35, wound=False)[ends:-ends])                   # 1.0 mm stays under the wire's valleys
+        metal -= loft(bar.rings(SHELL_MM, wound=False)[ends:-ends])                # 0.8 mm or more stays under the wire's valleys
         metal -= _way_out(bar, -1, ends + 20) + _way_out(bar, 1, -ends - 20)
     wrapped = loft(bar.valleys()[0]) + loft(bar.valleys()[1])
     knobs = _knob(KNOB_PX, -1, bar) + _knob(KNOB_RIGHT_PX, 1, bar)
@@ -827,7 +829,8 @@ def build(photo: Path, light: bool = False) -> Piece:
         raise ValueError('a knob has come away from its arm')
     castings = sorted([head, body], key=lambda m: tuple(m.bounds.mean(0).round(3)))
     poses = tuple(_about_pivot(TURN_DEG) if m is head else np.eye(4) for m in castings)
-    order = Order('ring', karat='18k', colour='yellow', inner_diameter_mm=BORE_MM, bodies=2, swivel=True, design='rehearsal_r1')
+    order = Order('ring', karat='18k', colour='yellow', inner_diameter_mm=BORE_MM, bodies=2, swivel=True, design='rehearsal_r1',
+                  wall_mm=THIN_WALL_MM if light else None, hollow='hollow shank and bezel, two ways out each' if light else None)
     return Piece(metal=trimesh.util.concatenate(castings), stones=[], order=order, camera=_camera(), photo_stones=[], findings=pins(),
                  plated=tuple(plated), poses=poses, castings=(('shank', body), ('bezel', head)),
                  remarks=_bench(light))
