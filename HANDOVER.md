@@ -8,20 +8,23 @@ Read in this order: this page; [handover/CHAT.md](handover/CHAT.md) (every messa
 [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #120); [handover/sessions/](handover/sessions) (one page a session:
 hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.md). Older detail: [handover/HISTORY_2026-12-23.md](handover/HISTORY_2026-12-23.md).
 
-## Newest state: 31 December, 18:30 UTC (read this first; the 15:05 state below it holds where not replaced)
+## Newest state: 31 December, 21:30 UTC (read this first; the 15:05 state below it holds where not replaced)
 
-- **Pieces. Recorded as finished: 2.** The stud earrings N6 (1.697 / 1.653 g) and the flower ring rg154 (shape 069e16b3a1193885, 1.637 / 1.543 g):
-  3 of 3 judges yes in both weights, every remark closed. **Nothing cast yet.** Both still have to pass the coming check for stray rods (below).
-  Closest behind: rg173 (stronger band 199e26265705953d; judge-1 yes, judge-4 and its builder's last hash to come), rg230 (eae80f19: 3 yes, one small last
-  pass, then a look at that spot). With the judges: rg158 (d424dccd), rg193 (b8eecb53), kada met446732 (08e659f3), parrot rehearsal_r2 (76096149).
-  The owl met238030 (ba92d8f7): judge-1 same piece yes, luxury not yet; being rebuilt from the card. Panther and N5 frozen (founder).
+- **Pieces. Recorded as finished: 3.** The stud earrings N6 (1.697 / 1.653 g), the flower ring rg154 (shape 069e16b3a1193885, 1.637 / 1.543 g) and the
+  seven-stone ring rg173 (shape 199e26265705953d, 1.286 / 1.226 g): 3 of 3 judges yes in both weights, every remark closed. **Nothing cast yet.** All
+  three are signed again once the tools stand still (stray rods, hold of bezels, short thin necks: all three checks are being built).
+  Closest behind: rg193 (f3f39e01, signed; judges 1, 2 and 5 look at it), rg230 (last pass being signed), then rg158 (d424dccd).
+  Rebuilding from a judge's card: pendant met447021 (its nine flat stones had no gold over them: no check saw it), kada met446732 (muzzles approved by
+  the lead at 1ce9209e), signet rehearsal_r1, parrot rehearsal_r2, owl met238030, ring met450957. Panther and N5 frozen (founder).
 - **Stray rods:** `export.seal_pinches` lays a rod wherever two surfaces only just touch; the owl had 226, visible, one on a stone's seat. A check
   (`engine/bench/stray_rods.py`) is being built by the AI pictures session, with a table over all stored pieces. The cure is in the drawing: let parts
   sink into each other by 0.05 mm.
 - **Merged since:** splitting into parts (944861c1), closures A (what keeps it shut, how it opens, can the pins go in), the box clasp and one-wall
   rings, the shorter design brief, rg154's record, 64 shards. **Closures:** undeclared is a remark until builders declare; measured or declared and false refuses.
-- **Under test here:** merge-b 075ab98f (line, station and tennis bracelets sign in standard weight; no light version yet, and 21 and 23 stones
-  against 26 and 28 read off the photos: both open). **Ready to merge after it:** ce6a82da (Turkish, Gulf and Islamic rows on the pages of every kind).
+- **Merged since 18:30:** no false empty seats (night-seat-gate f5314938), wax lines on the sheet, stone count line, open grooves are no hollow and a
+  clipped corner is no wall (night-casting 18142dbc), light holes stop above a narrow band (night-merge-b c8ce63ab), the locket's two castings.
+- **Being built:** tennis and line bracelets at the photo's pitch and their light versions, then a clasp that carries stones (merge-b); the hold of every
+  bezel all round (seat gate); short thin necks, `castability.thin_patches` drops places under 0.25 mm2 (casting); snaps of hoops and lockets (closures).
 - **CI:** run 53005483844 on fd51d9e9: 56 of 60 shards green. Red, each owned: test_nonring_job_pendant and test_pendant_types (reds),
   test_bench_side_by_side (casting), test_reading_heads rg180 (merge-b).
 - **Knowledge pool:** the session's save was refused again. Its rows, the corrected Qatar source (our link is a cancelled Saudi regulation) and the
