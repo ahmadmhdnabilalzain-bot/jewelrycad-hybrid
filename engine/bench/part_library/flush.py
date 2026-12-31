@@ -43,7 +43,10 @@ def _seat(d: float, through: float) -> m3d.Manifold:
     girdle = -(seats.crown_height(d) + seats.GEM["girdle"] * d)          # the girdle's lower edge under the face
     floor = girdle - (bur - hole) * np.tan(np.radians(seats.GEM["pavilion_deg"]))
     profile = [(0, -through), (hole, -through), (hole, floor), (bur, girdle), (bur, 0.5), (0, 0.5)]
-    return m3d.CrossSection([profile]).revolve(96)
+    # recorded at the depth its stone sits (set), so the pictures' check knows the seat without searching for it
+    z0 = -table_above_girdle_middle(d) - seats.seat_level(('round', 'round', d, d, ()))
+    cutter = m3d.CrossSection([profile]).revolve(96).translate((0, 0, -z0))
+    return seats.tag_seat(cutter, 'round', 'round', d, d).translate((0, 0, z0))
 
 
 def _frame(at: np.ndarray, out: np.ndarray) -> np.ndarray:
@@ -92,4 +95,4 @@ def set(metal: trimesh.Trimesh, at, stone: float, *, normals=(0, 0, 1)) -> tuple
         stones.append(export.Stone('round', (d,), tuple(float(v) for v in middle), tuple(float(v) for v in out),
                                    setting='flush'))
     cut = repair.to_manifold(metal) - m3d.Manifold.batch_boolean(cutters, m3d.OpType.Add)
-    return wires.one_body(repair.from_manifold(cut)), stones
+    return wires.one_body(seats.manifold_to_trimesh(cut)), stones

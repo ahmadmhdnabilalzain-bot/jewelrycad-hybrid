@@ -98,7 +98,7 @@ def _leaves(h: Hinge, karat: int) -> tuple[m3d.Manifold, m3d.Manifold, dict, lis
     a, b, pin = F.hinge_knuckles(h.width, KNUCKLES, karat, pin=PIN_D, wall=PIN_WALL)
     t = min(h.od, F.karat_value(1.0, "flat", karat))
     start = h.od / 2 + CLEAR_MM
-    bore = m3d.Manifold.cylinder(3 * h.width, h.hole / 2, h.hole / 2, 48, True).rotate([0.0, 90.0, 0.0])
+    bore = m3d.Manifold.cylinder(3 * h.width, h.hole / 2, h.hole / 2, 96, True).rotate([0.0, 90.0, 0.0])
     halves = []
     for own, sign in ((a, -1), (b, 1)):
         knuckles = own.manifold()
@@ -131,7 +131,7 @@ def _sleeve(p0, p1, d: float) -> m3d.Manifold:
 def _catch(at: np.ndarray, u: np.ndarray, width: float) -> tuple[m3d.Manifold, m3d.Manifold]:
     """(the catch block at `at`, the cut in it): a round pocket along u, its neck open toward the hoop's centre."""
     r = WIRE_D / 2 + CATCH_WALL
-    block = m3d.Manifold.cylinder(float(width), r, r, 48, True).translate([float(v) for v in at])
+    block = m3d.Manifold.cylinder(float(width), r, r, 96, True).translate([float(v) for v in at])
     reach = 2 * r
     pocket = _rod(at - u * reach, at + u * reach, WIRE_D + 0.02)
     side = np.cross(u, -at)
@@ -236,7 +236,7 @@ def cuff(name: str, p: dict, karat: int, ref=None) -> Made:
     start, end = 90.0 + CUFF_GAP_DEG / 2, 450.0 - CUFF_GAP_DEG / 2
     band = arc(r_in, r_in + thick, width, start, end)
     for a in (start, end):  # rounded ends: nothing sharp slides over the ear
-        band += m3d.Manifold.cylinder(width, thick / 2, thick / 2, 48, True).translate(
+        band += m3d.Manifold.cylinder(width, thick / 2, thick / 2, 96, True).translate(
             [float(v) for v in _at(r_in + thick / 2, a)])
     stones = band_stones(r_in + thick, start + 10.0, end - 10.0, p)
     item = seated(band, stones, name, karat, p.get("field_group"))
