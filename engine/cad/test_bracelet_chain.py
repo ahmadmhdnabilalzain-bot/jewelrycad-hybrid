@@ -7,6 +7,7 @@ import time
 from dataclasses import replace
 import functools
 from pathlib import Path
+from types import SimpleNamespace
 
 import manifold3d as m3d
 import numpy as np
