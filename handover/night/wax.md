@@ -29,3 +29,9 @@ A wax limit for any of these needs a sourced figure first; the pool's are grade 
 - Stored sheets and sign-off notes are not rebuilt; they still read resin until the piece is built again.
 - The limits above are not re-based on wax.
 - The mould note does not say which place cannot release, only the share.
+
+## Proof
+- `test_wax` failed first (at the steps, then at the delivered sheet), passes now.
+- The 64 test files that reach the sheet or delivery passed on 481f0c5, before the project branch was merged.
+  After the merge: wax, printers, export, factory_notes, stone_policy, machines, pool_gaps, ci_shards,
+  knowledge_maps passed; the other test files were not run again.
