@@ -73,8 +73,8 @@ stones:                        # when an element or the piece carries stones
 # several_cameras serves the photos, not an element: METHOD.md names it, and a line here pushed pages out of the brief.
 # ripple is run by the sign-off itself; what a builder declares for it is in agent/skills/general_body.md.
 # neck and fillets are named by the pages that use them (prongs_and_studs.md, findings.md): as lines here they pushed pages out.
-# corrections serves the reading, not an element: METHOD.md step 1 names its page (agent/skills/impossible_details.md).
-left_out: [brief, brief_page, check_cache, coarse_look, must, finished, judging, know, lessons, live, piece, reading, refs, safe_yaml, searches, side_by_side, vocabulary, fault_bank, in_solid, grade, gem_fit, stones_rim, several_cameras, ripple, corrections, neck, fillets]
+# corrections serves the reading, not an element: METHOD.md step 1 names its page (agent/skills/impossible_details.md). chain_mend is its links row.
+left_out: [brief, brief_page, check_cache, coarse_look, must, finished, judging, know, lessons, live, piece, reading, refs, safe_yaml, searches, side_by_side, vocabulary, fault_bank, in_solid, grade, gem_fit, stones_rim, several_cameras, ripple, corrections, chain_mend, neck, fillets]
 
 machines:                      # when an element has detail that a printer or caster may not hold
   rules: ['agent/skills/machines.md#Reading an answer']
@@ -317,7 +317,7 @@ parts:
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#heart_stone_setting'
       - 'knowledge/expert/design_vocabulary/design_craft.yaml#oval_stone_claw_placement'
     skills: ['agent/skills/prongs_and_studs.md', 'agent/skills/heads.md', 'agent/LIBRARY.md']
-    tools: ['engine/seats.py#prong_head', 'engine/seats.py#fancy_seat', 'engine/cad/heads.py', 'engine/bench/claws.py', 'engine/bench/measure.py', 'engine/bench/part_library/woven.py#claws', 'engine/cad/row_head.py', 'engine/cad/free_prongs.py#head']
+    tools: ['engine/seats.py#prong_head', 'engine/seats.py#fancy_seat', 'engine/cad/heads.py', 'engine/bench/claws.py', 'engine/bench/claw_size.py', 'engine/bench/measure.py', 'engine/bench/part_library/woven.py#claws', 'engine/cad/row_head.py', 'engine/cad/free_prongs.py#head']
   - match: [head.bezel, setting.bezel_tube, head.illusion]
     stage: 3
     stones: true
@@ -333,6 +333,10 @@ parts:
     stones: true
     skills: [agent/skills/stones.md]
     tools: ['engine/cad/row_head.py', 'engine/cad/eternity.py#build']
+  - match: [pave.bead_set]            # a carved field in a cup, a disc or a ribbon; tested with stones of 0.9 to 1.6 mm, 18k and 21k
+    stage: 3
+    stones: true
+    tools: ['engine/bench/part_library/scallop.py#carve']
   - match: [pave.bead_set, shank.pave, head.dome_pave, head.bar]
     stage: 3
     stones: true

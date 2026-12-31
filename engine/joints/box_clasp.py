@@ -32,6 +32,7 @@ PRESS = ENGAGE + PRESS_CLEAR
 LEAF_T = 0.5  # spring leaf: fabricated tongues 0.4-0.7 (FCW-067/068/069). Not karat-scaled: a thicker leaf bends worse
 SLOT = 0.3  # narrowest slot of the V, the split of the cast tongue in findings before SURFACE-02
 LIP_T = 0.8  # lip along the pull: the designers' box wall (GLBR-0031); karat-scaled
+VENT_MM = 1.4               # the core vent in the wrist face, square
 FOLD_T = 0.8  # metal joining the two leaves at the deep end; inferred, one box wall
 GUIDE_MIN = 0.8  # a wide tongue gets a rigid guide beside the spring once this much width is left; inferred
 NECK_Z = 0.6  # button neck height; inferred (leaf 0.5 + finishing)
@@ -193,6 +194,13 @@ def plan(width: float, karat: int = 18, length: float | None = None, height: flo
         for _ in range(30):
             t_base = W / 2 - wall - stack(flex) - low
             flex = _flex_for(L, wall, lip, t_base)
+        leaf = _flex_for(L, wall, lip)
+        if flex.strain > strain_limit(karat) >= leaf.strain:  # that thick a leaf takes a set: widen for the guide instead
+            grown.append(f"box width {W:.2f} raised by {SLOT + GUIDE_MIN - extra:.2f} for a guide beside the spring: "
+                         "the leaf that would fill it stays bent")
+            W, t_base, flex = W + SLOT + GUIDE_MIN - extra, LEAF_T, leaf
+            low = -W / 2 + wall + CLEARANCE  # the wall moved out: left behind, the tongue slid sideways off its catch
+            guide = (low, low + GUIDE_MIN)
     top = W / 2 - wall - stack(flex)
     return Plan(W, H, L, wall, lip, flex, W / 2 - wall - CLEARANCE - PRESS, (top - t_base, top), guide, tuple(grown))
 
@@ -204,7 +212,10 @@ def _box_solid(p: Plan) -> tuple[m3d.Manifold, m3d.Manifold]:
                     box((p.L - p.lip - 0.01, p.L + 1), (-yw, p.y_lip), z),
                     box((p.x_free - NECK_X - CLEARANCE, p.L + 1), (p.y_lip - 0.01, p.W / 2 + 1),
                         (p.wall, p.z_blade[0] + NECK_Z + CLEARANCE))])
-    return box((0, p.L), (-p.W / 2, p.W / 2), (0, p.H)) - inside, inside
+    # a core vent through the wrist face at the closed end: the core of the inside, shut there and open only from the
+    # side slot on, hung 5.6 mm on a 2 mm section and broke in the pour (hole.blind_deep)
+    vent = box((p.wall, p.wall + VENT_MM), (-VENT_MM / 2, VENT_MM / 2), (-1.0, p.wall + 0.01))
+    return box((0, p.L), (-p.W / 2, p.W / 2), (0, p.H)) - inside - vent, inside
 
 
 def _strip(p: Plan, s: np.ndarray, low: np.ndarray, high: np.ndarray) -> m3d.CrossSection:

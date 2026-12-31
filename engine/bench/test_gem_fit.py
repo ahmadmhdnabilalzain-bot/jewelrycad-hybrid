@@ -93,6 +93,28 @@ def test_a_flat_backed_stone_of_another_size_height_place_or_outline_is_refused(
     assert gem_fit.check(metal, [other])[1], 'a marquise is not read off a pear seat'
 
 
+HAND_CUT = ((-2.0, -.6), (-1.2, -1.1), (.9, -1.0), (1.8, -.5), (2.1, .3), (1.2, 1.1), (-.7, 1.2), (-1.8, .5))
+
+
+def test_a_stone_of_its_own_outline_is_held_to_that_outline():
+    """An old stone cut by hand has no named cut: its points are the cut, for the seat, the reading and the plain data."""
+    metal, stone = _flat(HAND_CUT, 4.1, 2.3)
+    assert gem_fit.check(metal, [stone]) == ([], []), gem_fit.check(metal, [stone])
+    back = replace(stone, extra=stone.extra | {'outline': [list(p) for p in HAND_CUT]})        # as a file gives it back
+    assert gem_fit.check(metal, [back]) == ([], [])
+    (spec, pose), = seats.read_seats(seats.trimesh_to_manifold(metal), None)
+    row = [spec[0], [list(p) for p in spec[1]], *spec[2:], pose.tolist()]
+    assert seats.seats_from_data([row])[0][0] == spec
+    other = replace(stone, extra=stone.extra | {'outline': 'oval'})
+    assert gem_fit.check(metal, [other])[1], 'an oval is not read off a hand-cut seat'
+    for wrong in ([[0, 0], [1, 1]], [[0, 0], [1, 'x'], [1, 1]], [[0, 0], [1, 99], [1, 1]], [[0, 0], [1, float('nan')], [1, 1]]):
+        try:
+            seats.seats_from_data([[spec[0], wrong, *spec[2:], pose.tolist()]])
+        except ValueError:
+            continue
+        raise AssertionError(f'{wrong} went through')
+
+
 def test_a_flat_seat_record_that_was_never_cut_says_nothing():
     metal, stone = _flat()
     solid = seats.manifold_to_trimesh(m3d.Manifold.cube((12, 12, 2), True).translate((0, 0, -1)))
@@ -194,6 +216,23 @@ def test_one_gem_of_a_group_01_mm_high_or_deep_is_named():
         got = gem_fit.problems(metal, [stones[0], _moved(stones[1], up=up), stones[2]])
         assert any(line.startswith('stone 1 ') and 'higher or lower' in line for line in got), (up, got)
         assert not any(line.startswith(('stone 0 ', 'stone 2 ')) for line in got), (up, got)
+
+
+def test_a_second_wall_beside_one_seat_at_one_depth_is_no_height_fault():
+    """A hinge root 0.2 mm off the stone stands a little inside the basket wall at one depth: a ring of two walls is
+    not the seat, and the end link of a tennis bracelet (one root fewer) read 0.008 mm off the others."""
+    seats_at = [_pave(4.0, (x, 0.0)) for x in (0.0, 13.0, 26.0)]
+    plain = m3d.Manifold.batch_boolean([m for m, _ in seats_at], m3d.OpType.Add)
+    stones = [s for _, s in seats_at]
+    cutter = pave._cutters(SimpleNamespace(d=[4.0], frames=[seats.frame_at((13.0, 0.0, .02), (0, 0, 1))]), [4.0])[0]
+    lip = cutter - cutter.translate((-13.0, 0, 0)).scale((.98, .98, 1.0)).translate((13.0, 0, 0))
+    lip ^= m3d.Manifold.cube((3.2, 8.0, .05)).translate((10.0, -4.0, -.66))     # one side of stone 1, one depth
+    assert lip.volume() > 0
+    metal = plain + lip
+    assert gem_fit.problems(metal, stones) == [], gem_fit.problems(metal, stones)
+    for up in (.1, -.1):
+        got = gem_fit.problems(metal, [stones[0], _moved(stones[1], up=up), stones[2]])
+        assert any(line.startswith('stone 1 ') and 'higher or lower' in line for line in got), (up, got)
 
 
 def _by_hand(d, at=(0.0, 0.0)):

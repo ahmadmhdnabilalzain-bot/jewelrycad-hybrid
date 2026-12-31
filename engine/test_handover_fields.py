@@ -30,7 +30,7 @@ def build(photo, light=False):
     metal = seats.manifold_to_trimesh(box)
     gem = export.Stone('round', (1.0,), (0, 0, 1), (0, 0, 1), 'pave')
     linked = model.Piece('bangle', [('body', box)], 60.0, 60.0, hardware=[('pin', box.translate((9, 0, 0)))],
-                         links=[('body', 'pin')], joints=[('body', 'pin', (1., 2., 3.))],
+                         links=[('body', 'pin')], joints=[('body', 'pin', (1., 2., 3.))], castings=(('body',),),
                          bought=[{'item': 'pin', 'qty': 1}], notes=['solder'], heads={'claw'},
                          hinges=[model.Hinge(J.Motion('rotate', (0, 1, 0), 0.0, 30.0, (1., 0., 0.)), ('pin',),
                                              pressed=(('pin', box),), mouth_at=(1., 2., 3.), mouth_mm=40.0)],
@@ -170,6 +170,8 @@ def test_the_crossed_piece_is_delivered_in_parts():
         versions.standard(piece, d / 'out')
         names = sorted(p.name for p in (d / 'out').rglob('*.stl'))
         assert sum(' PART ' in n and ' OF 2 ' in n for n in names) == 2, names
+        assert _crossed(d, two.replace("castings=(('band', mesh(band)), ('top', mesh(top))))", "castings='as built')")
+                        ).castings == 'as built'
 
 
 def test_a_build_that_drops_the_setting_record_does_not_leave_the_sandbox():

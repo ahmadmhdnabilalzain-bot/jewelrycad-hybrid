@@ -20,7 +20,7 @@ rows = {r['id'] for r in csv.DictReader(open(ROOT / 'knowledge/expert/gold_produ
 want = {'generic_dlp_50um', 'asiga_max_x27', 'asiga_pro4k', 'formlabs_form4', 'formlabs_form3', 'dws_029mkiii_hr',
         'phrozen_mini8k', 'solidscape_s300', 'mjp_2500w'}
 assert want <= set(P.PROFILES), want - set(P.PROFILES)
-assert P.DEFAULT_PRINTER == 'generic_dlp_50um'
+assert P.DEFAULT_PRINTER == 'mjp_2500w'
 for name, p in P.PROFILES.items():
     assert {'label', 'xy_um', 'layer_um', 'formats', 'max_upload_mb', 'rows'} <= set(p), name
     assert 1 <= p['xy_um'] <= 100 and 1 <= p['layer_um'] <= 100 and p['max_upload_mb'] > 0, name

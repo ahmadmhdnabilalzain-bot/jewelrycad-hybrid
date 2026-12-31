@@ -1,4 +1,5 @@
 # The decisions for Gulf (GCC) work, photo to castable file; rows in knowledge/decisions/.
+# `only`: the place is printed on the read-first page only of a piece it covers; else its rows are named by key.
 kind: gulf
 for: [style.gulf_bridal]
 asked: 'gulf|khaleeji|emirati|saudi|kuwaiti|qatari|bahraini|omani|najd|murta|21 ?k|22 ?k'
@@ -8,36 +9,36 @@ places:
 - {decision: which pieces, axes: [customer], rows: [gulf_set_pieces], state: weak}
 - {decision: grams, axes: [budget, karat], rows: [gulf_set_weight], state: weak}
 - {decision: stamped or hollow big work, axes: [weight, casting], rows: [gulf_light_big_work], state: weak}
-- {decision: necklace units, axes: [neck], rows: [choker_by_neck, gulf_unit_choker], state: weak}
-- {decision: drops and fringe, axes: [movement], rows: [gulf_drops_and_fringe], state: weak}
+- {decision: necklace units, axes: [neck], rows: [choker_by_neck, gulf_unit_choker], state: weak, only: [necklace]}
+- {decision: drops and fringe, axes: [movement], rows: [gulf_drops_and_fringe], state: weak, only: [earring, necklace, pendant]}
 - {decision: coins, axes: [law, fitting], rows: [gulf_coins], state: weak}
 - {decision: beads with grain and turquoise, axes: [weight], rows: [gulf_hollow_bead], state: weak}
-- {decision: bangle set, axes: [hand, count], rows: [gulf_bangle_set, bangle_inside, bangle_size_chart], state: weak}
-- {decision: hand piece, axes: [hand], rows: [gulf_hand_ornament], state: weak}
-- {decision: head piece, axes: [head], rows: [gulf_head_piece], state: weak}
-- {decision: children's gold, axes: [age], rows: [gulf_child_gold, child_metal_limits, child_chain_length], state: weak}
+- {decision: bangle set, axes: [hand, count], rows: [gulf_bangle_set, bangle_inside, bangle_size_chart], state: weak, only: [bracelet]}
+- {decision: hand piece, axes: [hand], rows: [gulf_hand_ornament], state: weak, only: [ring, bracelet]}
+- {decision: head piece, axes: [head], rows: [gulf_head_piece], state: weak, only: [pendant, necklace]}
+- {decision: children's gold, axes: [age], rows: [gulf_child_gold, child_metal_limits, child_chain_length], state: weak, only: [child, bracelet, anklet]}
 - {decision: gram split, axes: [budget], rows: [gulf_gram_split], state: weak}
-- {decision: bangle width and opening, axes: [width, grams], rows: [gulf_bangle_width], state: weak}
-- {decision: earring weight, axes: [grams per ear], rows: [gulf_earring_weight], state: weak}
+- {decision: bangle width and opening, axes: [width, grams], rows: [gulf_bangle_width], state: weak, only: [bracelet]}
+- {decision: earring weight, axes: [grams per ear], rows: [gulf_earring_weight], state: weak, only: [earring]}
 - {decision: 24k asked, axes: [fineness], rows: [gulf_24k], state: weak}
-- {decision: belt, axes: [units, waist], rows: [gulf_belt], state: weak}
-- {decision: nose ring and anklet, axes: [asked only], rows: [gulf_nose_and_foot, anklet_first, anklet_build], state: weak}
-- {decision: ring, axes: [size, comfort], rows: [gulf_ring], state: weak}
+- {decision: belt, axes: [units, waist], rows: [gulf_belt], state: weak, only: [bracelet, necklace]}
+- {decision: nose ring and anklet, axes: [asked only], rows: [gulf_nose_and_foot, anklet_first, anklet_build], state: weak, only: [anklet, bracelet.anklet]}
+- {decision: ring, axes: [size, comfort], rows: [gulf_ring], state: weak, only: [ring]}
 - {decision: finish, axes: [polish, facets], rows: [gulf_finish], state: weak}
-- {decision: necklace clasp, axes: [load, balance], rows: [clasp_choice, clasp_stays_back], state: weak}
-- {decision: unit size, axes: [mm, count], rows: [gulf_unit_size], state: weak}
+- {decision: necklace clasp, axes: [load, balance], rows: [clasp_choice, clasp_stays_back], state: weak, only: [bracelet, necklace, anklet]}
+- {decision: unit size, axes: [mm, count], rows: [gulf_unit_size], state: weak, only: [bracelet, necklace]}
 - {decision: stones and daily wear, axes: [setting, wall], rows: [gulf_stones_and_daily], state: weak}
-- {decision: earring fixing, axes: [hook, post], rows: [hook_and_lever_back], state: weak}
-- {decision: jump ring size for drops, axes: [shared row], rows: [bail_and_jump_ring], state: weak}
-- {decision: pearl on a drop, axes: [shared row], rows: [ear_pearl_drop], state: weak}
-- {decision: spacing of drops, axes: [shared row], rows: [ear_drop_space], state: weak}
-- {decision: hinged bangle build, axes: [shared row], rows: [brc_hinged_bangle], state: weak}
+- {decision: earring fixing, axes: [hook, post], rows: [hook_and_lever_back], state: weak, only: [earring]}
+- {decision: jump ring size for drops, axes: [shared row], rows: [bail_and_jump_ring], state: weak, only: [earring, necklace, pendant]}
+- {decision: pearl on a drop, axes: [shared row], rows: [ear_pearl_drop], state: weak, only: [earring]}
+- {decision: spacing of drops, axes: [shared row], rows: [ear_drop_space], state: weak, only: [earring, necklace]}
+- {decision: hinged bangle build, axes: [shared row], rows: [brc_hinged_bangle], state: weak, only: [bracelet]}
 - {decision: drain holes in hollow units, axes: [shared row], rows: [hollow_or_solid], state: weak}
 - {decision: scale for shrinkage, axes: [shared row], rows: [cast_shrink_scale], state: weak}
-- {decision: necklace total weight for comfort, axes: [shared row], rows: [necklace_weight_total], state: weak}
-- {decision: a unit that flips over, axes: [shared row], rows: [link_must_not_turn], state: weak}
+- {decision: necklace total weight for comfort, axes: [shared row], rows: [necklace_weight_total], state: weak, only: [necklace]}
+- {decision: a unit that flips over, axes: [shared row], rows: [link_must_not_turn], state: weak, only: [bracelet, necklace]}
 - {decision: finest engraving, axes: [shared row], rows: [engraving_and_text], state: weak}
-- {decision: earring length, axes: [shared row], rows: [earlobe_and_drop], state: weak}
-- {decision: solid bangle weight before modelling, axes: [shared row], rows: [bangle_weight_calc], state: weak}
-- {decision: panels of a bib, axes: [width], rows: [gulf_bib_panels], state: weak}
-- {decision: gulf ring chain sizing, axes: [detail], rows: [gulf_ring_chain_sizing], state: weak}
+- {decision: earring length, axes: [shared row], rows: [earlobe_and_drop], state: weak, only: [earring]}
+- {decision: solid bangle weight before modelling, axes: [shared row], rows: [bangle_weight_calc], state: weak, only: [bracelet]}
+- {decision: panels of a bib, axes: [width], rows: [gulf_bib_panels], state: weak, only: [necklace]}
+- {decision: gulf ring chain sizing, axes: [detail], rows: [gulf_ring_chain_sizing], state: weak, only: [ring, bracelet]}
