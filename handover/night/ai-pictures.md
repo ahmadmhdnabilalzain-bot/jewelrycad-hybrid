@@ -50,7 +50,7 @@ The founder's order is chat, then payment, then the build, and there are no refu
 - A picture made from the engine's own chain can prove the road only (question, answer, mend, sign-off), **not** that a
   customer's picture is matched. It is not to be counted as a solved picture. The real case stays open.
 
-## Proposal, approved by the lead, not built: links that run into each other
+## Links that run into each other: built as proposed (`engine/bench/chain_mend.py`)
 
 The customer wants "the same chain"; a picture whose links interpenetrate cannot be matched opening by opening.
 
@@ -67,9 +67,8 @@ The customer wants "the same chain"; a picture whose links interpenetrate cannot
 - **Planted wrong cases, each must be refused**: (1) curb or paperclip links for a cable chain; (2) 27 or 31 links where
   the picture has 29; (3) 1.2 mm wire for 1.5; (4) link a fifth longer; (5) the right chain with no yes from the customer;
   (6) the same declaration on a chain whose links do not run into each other.
-- **Before building**: the engine must prove long links hold (it did not for 7.4 mm; the cause in
-  `cad/bracelets/check.py` is not yet found). This replaces one photo check by another for one asked case: the lead's and
-  the founder's call.
+- Long links had first to be proven to hold: step 4 below. This replaces one photo check by another for one asked case:
+  the lead's and the founder's call.
 
 The lead's conditions (start after the suite's hash is merged):
 
@@ -80,6 +79,34 @@ The lead's conditions (start after the suite's hash is merged):
 4. First find why `holds` fails at 7.4 mm in `cad/bracelets/check.py` (a finding for all chains). Read the escape search
    changed on `claude/night-piece-3` (94d874db) before that. A wrong check is mended with a planted link that does fall
    off; wrong links: the builder learns the limit.
+
+### Built
+
+- The reading gives a `link` row, `asked: yes`, with `chain: {kind, links, wire_mm, length_mm, width_mm, pitch_mm}`. A
+  chain whose links already thread each other, or would need more than a tenth longer, is refused at reading.
+- The question is the engine's and names the change in mm and that it looks the same. The yes is stored on the order,
+  `order['agreed'] = [{'element', 'length_mm'}]`; a script cannot set it. Without it the hand-over returns the question
+  before anything is built.
+- With it, the links are read off the delivered metal (count, length, width, wire, pitch, crosswise), in every version.
+  Only then, a see-through inside the row's box, among the links and no larger than one link's opening, is not compared.
+  The outline is compared as before. No other limit changed.
+- Planted and refused: curb-like (flat) and paperclip links, 7 and 11 links for 9, wire 1.2 for 1.5, a link a fifth
+  longer, wrong pitch, the chain as pictured (fused), no yes, a yes for another element, links that need no mend, a
+  see-through wider than a link's opening, a small one away from the links.
+
+Weak and not done:
+
+- **Nothing writes `order['agreed']` yet**: the order chat (`web/`, not touched) has to store the yes.
+- **The sentence is English only.** The engine holds no customer language; the chat must translate, keeping the mm.
+- No whole hand-over of a chain with longer links has been run: the pieces are tested on straight 4 to 11 link chains.
+- Cable only. The largest opening allowed is that of a link lying flat, so a tilted link's allowance is generous.
+- A clasp ring of the links' own size (within 0.2 mm) would be counted as a link and refused.
+- All limits (0.1 mm wire, 0.15 mm sizes and pitch, a tenth longer) are our judgement, not measured.
+- The lead's cases 7 (a 4 mm charm left out) and 8 (a 1.6 mm gap closed up) passed the standing outline and openings
+  checks, with or without a chain row (the outline floor is 82 % covered). For an agreed chain only, its box now holds no
+  patch a wire thick or more that just the picture or just the build has (`chain_apart`). **On a real photo this may
+  refuse a right chain** whose links lie a wire's width off the picture's: it has only seen drawn pictures. The same gap
+  in the plain outline floor, for pieces without a chain row, is left as it is.
 
 ### Step 4 done: the holds check is mended (`engine/joints/check.py`)
 

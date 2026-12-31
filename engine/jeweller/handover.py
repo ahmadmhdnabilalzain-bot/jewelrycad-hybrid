@@ -115,7 +115,7 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
              'poses': [np.asarray(p, float).tolist() for p in piece.poses], 'castings': castings,
              'assembly': None if linked is None else {
                  'kind': linked.kind, 'size_mm': linked.size_mm, 'target_mm': linked.target_mm, 'links': linked.links,
-                 'joints': linked.joints,
+                 'joints': linked.joints, 'castings': linked.castings,
                  'hinges': [{'motion': asdict(h.motion), 'moves': h.moves, 'removed': h.removed,
                              'pressed': [n for n, _ in h.pressed], 'mouth_at': h.mouth_at, 'mouth_mm': h.mouth_mm}
                             for h in linked.hinges],
@@ -231,7 +231,8 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
                        'notes': [str(n)[:500] for n in linked['notes']], 'heads': {str(h)[:80] for h in linked['heads']}}
             linked = model.Piece(**linked | {'links': [tuple(x) for x in linked['links']],
                                              'joints': [(str(a), str(b), tuple(map(float, c))) for a, b, c in linked['joints']],
-                                             'hinges': hinges, 'closures': declared},
+                                             'hinges': hinges, 'closures': declared,
+                                             'castings': tuple(tuple(map(str, c)) for c in linked['castings'])},
                                  **{g: [(n, seats.trimesh_to_manifold(m)) for n, m in b] for g, b in bodies.items()})
     metal.metadata['seats'] = seats.seats_from_data(facts['seats'])      # a list, empty when the build cut none
     known = {f.name for f in fields(export.Stone)}
@@ -387,6 +388,9 @@ class Handover:
             seen = reading.load(out / 'reading.yaml')
         except reading.ReadingError as e:
             return no(str(e))
+        seen = replace(seen, corrections=corrections.agreed(seen.corrections, self.order))
+        if asked := corrections.unagreed(seen.corrections):
+            return no(*asked)
         if seen.corrections:                    # how much of the photo may be left out of the checks: held first
             try:
                 shown = photo_mask(self.photo)
@@ -414,6 +418,7 @@ class Handover:
         wrong += reading.differences(seen, piece.order.kind, piece.built, sum(s.count for s in piece.photo_stones))
         wrong += self._unsized(out, piece, taken)
         wrong += corrections.unmade(seen.corrections, [name for name, _ in piece.parts])
+        wrong += corrections.links_wrong(seen.corrections, piece.metal)
         lettered = piece.words or any('motif.lettering' in (e.name, e.technique) for e in seen.elements)
         if lettered and not self.order.get('ordered_text'):
             wrong.append('the photo shows lettering and the order has no words for it: do not read them off the photo; '

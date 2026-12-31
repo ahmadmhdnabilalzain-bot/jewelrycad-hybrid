@@ -30,7 +30,7 @@ def build(photo, light=False):
     metal = seats.manifold_to_trimesh(box)
     gem = export.Stone('round', (1.0,), (0, 0, 1), (0, 0, 1), 'pave')
     linked = model.Piece('bangle', [('body', box)], 60.0, 60.0, hardware=[('pin', box.translate((9, 0, 0)))],
-                         links=[('body', 'pin')], joints=[('body', 'pin', (1., 2., 3.))],
+                         links=[('body', 'pin')], joints=[('body', 'pin', (1., 2., 3.))], castings=(('body',),),
                          bought=[{'item': 'pin', 'qty': 1}], notes=['solder'], heads={'claw'},
                          hinges=[model.Hinge(J.Motion('rotate', (0, 1, 0), 0.0, 30.0, (1., 0., 0.)), ('pin',),
                                              pressed=(('pin', box),), mouth_at=(1., 2., 3.), mouth_mm=40.0)],
