@@ -154,7 +154,9 @@ SLIT = [(-3.36, 1.455), (-3.02, 1.94)]           # the small slit: its middle li
 SLIT_WIDE, SLIT_DEEP = (0.24, 0.20), (0.32, 0.14)               # under the 0.4 a casting keeps open: so a clean blind one, 1.5 times as deep as wide
 BLIND = ('The two smallest slits of the openwork are 0.2 mm wide on the photo; casting cannot keep that open, and cut through '
          f'they would leave a wall of only 0.25 mm. They are clean drops {SLIT_DEEP[0]} mm deep, their floor sloped and round.')
-SEAT_WALL = 0.35                                # declared to the checks: nothing of the cup is thinner, both weights measured
+# declared to the checks: `wall.declared` reads 0.33 along the finger's radius, askew through a corner of the web beside the side
+# openings at (3.2, 0, 10.65); square across the metal is 0.44 there. The thinnest of all is the cup's lips, 0.35 to 0.37: SEAT_SAYS
+WALL_READ = 0.33
 SEAT_SAYS = ('For the caster, to agree before casting: under the stones the cup is thinner than the general 0.5 mm. It is about '
              '0.41 mm round the light holes and 0.35 to 0.37 mm at the lips beside the outer seats, where the stone and its claws '
              'back it.')
@@ -680,7 +682,7 @@ def build(photo: Path, light: bool = False) -> Piece:
     """The ring from its photo alone. Writes nothing, renders nothing."""
     cam = solved_camera(photo)
     metal, gems, own = casting(cam, light)
-    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg193', wall_mm=SEAT_WALL)
+    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg193', wall_mm=WALL_READ)
     remarks = (SEAT_SAYS, SETTER_SAYS, POLISH_SAYS, BLIND, BAND_SAYS)
     if light:                                                   # the customer reads what the lighter ring saves, in plain figures
         whole = casting(cam)[0].volume
