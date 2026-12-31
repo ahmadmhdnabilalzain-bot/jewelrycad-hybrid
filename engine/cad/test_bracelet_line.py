@@ -152,7 +152,7 @@ def box_clasp_is_built_when_read():
     assert any(i.startswith("safety catch") for i in items) and [n for n, _ in piece.hardware].count("safety") == 1, items
     assert not any("safety" in x for x in design.unbuilt), design.unbuilt
     assert abs(piece.size_mm - 179.0) < 1e-6, piece.size_mm
-    first, last = piece.parts[0][1], piece.parts[-1][1].translate([-piece.size_mm, 0, 0])
+    first, last = piece.parts[0][1], piece.parts[-1][1].translate([-piece.closed_mm, 0, 0])   # as it lies; size_mm is pulled straight
     assert J.escape_offset(last, first, tilts=False) is None, "the clasp lets go of the tongue"
     assert J.check.overlap(last, first) < 1e-4, "box and tongue collide when closed"
     assert metal_failures(piece) == [], metal_failures(piece)

@@ -1,7 +1,6 @@
 # checks: real faults the judges found and our checks let through
 
 Branch `claude/night-checks` (from `claude/eloquent-mccarthy-i5h0l3` at 368ba76c).
-
 ## 1. Setter access: done, now in millimetres to spare
 `engine/bench/setter.py`, called by `checklist.sign_off` on the written STL. Per stone set after casting: room on every side of
 the girdle's disc on its way in, and per claw or bead the room round a pusher (0.5 tip, 2.4 at 8 mm; refuses under 0) and a
@@ -52,9 +51,9 @@ photo from 0.2 % of the piece's pixels (and 200 px) must be in the build, from t
 build sees through there counted. Photo px / build: rg154 (passed) 1.00 to 1.02 on five; N5, N6 have none that large.
 **rg230 is refused, at 120fcab5 and as signed now**: four windows at 0.72, 0.44, 0.60, 0.28. Its builder has to open them.
 Weak: the only passed piece with openings is rg154, so the share rests on it and on bench.openings' old 0.75 to 1.33.
-
 ## Open
 One hinge check. Then items 2, 4, 5 (3 done: facets.thin). The printers' note went to the second session.
-
 ## Seen, not mine
 `tools/test_ci_shards.py::test_the_shards_are_balanced` fails on the untouched tip too (a shard needs 1500 s, limit 900).
+Lead tip cd896b81, without this branch's code: `test_bench_versions` heavy band (open_back lighter refused by wall.declared) and
+`test_bench_brief` (the pave brief lacks #pave_bead/#pave_gap) fail. Every other test function in both files passes here.
