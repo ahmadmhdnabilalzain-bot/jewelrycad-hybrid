@@ -3798,3 +3798,11 @@ questions:
   times: 0
   improvised: ''
   status: open
+- question: "A claw cast upright over the stone's edge has a foot in the seat. How deep may the setter's bur follow it, how much wider than the stone does it cut, and how thin may the claw be left before it counts as cut through?"
+  proposal: as deep as the finished seat touches the stone and at most half the pavilion; 0.1 mm wider; under 0.1 mm is cut through; our judgement, no source (engine/bench/claws.py)
+  matters: stone lost
+  kind: claw-set stones
+  to_close: a setter's word, or a test claw cut at the bench
+  times: 1
+  improvised: glbr0031, 124 claws
+  status: open
