@@ -190,8 +190,13 @@ def ring_wire(path: np.ndarray, z: float, r: float) -> m3d.Manifold:
     p, nrm = c.along(u[u < c.length() - WIRE_LEAST_MM / 2])
     n = len(p)
     a = np.linspace(0, 2 * math.pi, segments(r), endpoint=False)
-    v = np.stack([np.c_[p + nrm * (r * math.cos(t)), np.full(n, z + r * math.sin(t))] for t in a], axis=1).reshape(-1, 3)
-    return _solid(v, _quads(n, len(a), wrap=True)[:, ::-1], f"wire ring of radius {r}")
+    v = np.stack([np.c_[p + nrm * (r * math.cos(t)), np.full(n, z + r * math.sin(t))] for t in a], axis=1)
+    step = np.roll(p, -1, axis=0) - p
+    if any((((step + (np.roll(nrm, -1, axis=0) - nrm) * s) * step).sum(1) < -1e-9).any() for s in (r, -r)):
+        # a turn tighter than the wire: the swept tube crosses itself and leaves a skin inside the metal, which the
+        # sign-off reads as a wall. Built in pieces, the union keeps only the outside
+        return union([m3d.Manifold.hull_points(np.vstack([v[i], v[(i + 1) % n]]).tolist()) for i in range(n)])
+    return _solid(v.reshape(-1, 3), _quads(n, len(a), wrap=True)[:, ::-1], f"wire ring of radius {r}")
 
 
 def union(pieces: list[m3d.Manifold]) -> m3d.Manifold:
