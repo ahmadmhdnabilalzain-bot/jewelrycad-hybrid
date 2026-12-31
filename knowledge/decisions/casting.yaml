@@ -450,9 +450,9 @@ decisions:
     when: thin fins of metal on a casting, investment cracks
     for: [every]
     page: knowledge/expert/metals_casting/casting_rules.csv
-    answer: 'Fins are metal in cracks of the investment: caster side (mix, set 2 hours or as the maker says before burnout, ramp slowly, do not overheat, do not over-force the pour). In the model: no knife edges or thin webs standing alone, radius inside corners 0.3 to 0.5 mm, keep thick and thin apart; ask the caster'
-    grade: C
-    basis: casting defect references read as search excerpts (investment cracking); model side is our judgement; ask the caster
+    answer: 'Fins and webbing are metal in cracks of the investment. Causes: wrong water to powder proportion, burnout heated too fast, a flask cooled below the cristobalite point and reheated, put in the oven too soon, or knocked. Ask the caster to check these; in the model avoid knife edges and thin webs standing alone'
+    grade: B
+    basis: Ganoksin, R. D. Austin, casting investment materials and applications, opened; the model advice is our judgement; no code holds it
     agrees: []
     supersedes: []
 

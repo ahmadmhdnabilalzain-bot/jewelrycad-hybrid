@@ -431,9 +431,9 @@ decisions:
     when: a flat plate, disc or shape stud with the post soldered on the back
     for: [earring.stud]
     page: agent/skills/findings.md
-    answer: Plate 0.8 to 1.0 mm for faces up to 10 mm, 1.0 to 1.2 above; at the post a boss 2.2 across with a blind hole 1.0 deep, so the joint is not on a thin face; polished thinner than 0.7 bends and tears; ask the caster
+    answer: Plate 0.8 to 1.0 mm for faces up to 10 mm, 1.0 to 1.2 above; at the post a boss 2.2 across with a blind hole 1.0 deep, so the joint is not on a thin face; under 0.6 to 0.7 a flat face dents when soldered or worn; ask the caster
     grade: C
-    basis: ear_post_joint boss size (our row) and our judgement for the plate; ask the caster
+    basis: 'ear_post_joint boss (our row); Orchid thread 47794, backing thickness (forum, opened: 18 to 22 gauge, thinner sheet dented in soldering); the split by face size is our judgement'
     agrees: []
     supersedes: []
 

@@ -207,7 +207,7 @@ decisions:
     page: agent/skills/stones.md
     answer: 'Model what the setter named asks for, else: cast beads 0.45 to 0.6 across (engine fancy_pave BEAD_MM); plain metal with drilled seats only for a hand pave setter, who raises and bright cuts beads from dense metal. Never cast beads on porous or heavy sections; ask the setter; measure it on the model'
     grade: C
-    basis: 'trade practice on both sides (Ganoksin forum threads, read as search excerpts: cast pave beads are short and hold, raised beads need solid metal); no published rule; our judgement, ask the setter'
+    basis: 'Ganoksin, bead stone setting (opened: cut the seat deep enough to leave metal for the beads) and engine fancy_pave BEAD_MM; no published comparison of cast and raised beads; our judgement, ask the setter'
     agrees: []
     supersedes: []
 

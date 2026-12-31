@@ -125,9 +125,9 @@ decisions:
     when: choosing how a name or word pendant is made
     for: [motif.lettering]
     page: agent/skills/lettering.md
-    answer: 'Cast when the letters have depth, rounded strokes, raised parts or stones; cut from 0.7 to 1.1 mm sheet for a flat plain script (denser, tougher than a casting of the same size). This pipeline delivers a cast STL: give the laser the 2D outline too if the maker cuts. Strokes 1.0 mm or more either way; measure it on the model'
+    answer: 'Cut from 0.7 to 1.1 mm sheet for a flat plain script: wrought sheet is tougher and takes a better polish than cast. Cast when the letters have depth, rounded strokes, raised parts or stones, with strokes 1.0 mm or more. This pipeline delivers a cast STL: give the 2D outline too if the maker cuts; ask the maker and measure it on the model'
     grade: C
-    basis: thickness from shop listings (wearing.md, UNCONFIRMED); our judgement, ask the maker
+    basis: 'Orchid thread 45904 (forum, opened): cast metal is more brittle than wrought and polishes worse; sheet thickness from shop listings (wearing.md, UNCONFIRMED); the choice is our judgement'
     agrees: []
     supersedes: []
 

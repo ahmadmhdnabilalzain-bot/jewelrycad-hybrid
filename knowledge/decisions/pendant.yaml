@@ -295,9 +295,9 @@ decisions:
     when: choosing the construction of a locket
     for: [pendant.locket]
     page: agent/skills/necklaces.md
-    answer: 'Cast (two halves, lip and hinge knuckles, engine/cad/locket.py) for a one-off and relief; die struck for plain thin halves in number; formed from 0.5 to 0.7 sheet by a goldsmith for light weight. A cast half is usually made thicker than a struck one: say the grams; ask the maker; measure it on the model'
+    answer: 'By hand from sheet: two domed discs about 0.8 mm with thinner 0.4 mm parts inside, tube hinge soldered. Cast: two halves with lip and hinge knuckles for a one-off or relief (engine/cad/locket.py). Die struck: plain thin halves in number. A cast half is usually made thicker, say 0.8 to 1.0, so say the grams; ask the maker and measure it on the model'
     grade: C
-    basis: a locket patent (CA2094609A1) and die-striking pages read as search excerpts, and engine/cad/locket.py; our judgement, ask the caster
+    basis: Ganoksin, how to make your own locket, opened (sheet gauges, silver); a locket patent (CA2094609A1) and die-striking pages, search excerpts; the choice between them is our judgement
     agrees: []
     supersedes: []
 
