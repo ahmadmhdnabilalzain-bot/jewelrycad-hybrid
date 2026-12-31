@@ -39,6 +39,7 @@ from bench import checklist, corrections, follow, in_solid, judging, look, readi
 from bench.camera import Camera, photo_mask
 from bench.pin_catch import PinBack
 from bench.piece import Piece, own_lighter
+from bench.split import AS_BUILT
 from cad.bracelets import model
 import joints as J
 import preprocess
@@ -82,11 +83,14 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
     solids = {'metal': piece.metal} | {f'{group}_{i}': m for group in NAMED for i, (_, m) in enumerate(getattr(piece, group))}
     if piece.as_set is not None:
         solids['as_set'] = piece.as_set
-    castings = []
-    for i, (name, mesh, *more) in enumerate(piece.castings):
-        added = more[1] if len(more) > 1 else ()
-        solids |= {f'casting_{i}': mesh} | {f'casting_{i}_{j}': m for j, (_, m) in enumerate(added)}
-        castings.append({'name': name, 'times': more[0] if more else 1, 'added': [what for what, _ in added]})
+    castings = piece.castings
+    if castings != AS_BUILT:
+        rows = []
+        for i, (name, mesh, *more) in enumerate(castings):
+            added = more[1] if len(more) > 1 else ()
+            solids |= {f'casting_{i}': mesh} | {f'casting_{i}_{j}': m for j, (_, m) in enumerate(added)}
+            rows.append({'name': name, 'times': more[0] if more else 1, 'added': [what for what, _ in added]})
+        castings = rows
     linked = piece.assembly
     if linked is not None:
         for group in ('parts', 'hardware'):
@@ -160,8 +164,10 @@ def _hinge(row: dict, pressed: list) -> model.Hinge:
 
 def _castings(rows, solid):
     """Piece.castings from plain rows: a short name, a whole number of casts and closed meshes, or nothing is read."""
+    if rows == AS_BUILT:
+        return AS_BUILT
     if not isinstance(rows, list) or len(rows) > MAX_CASTINGS:
-        raise ValueError(f'castings: {str(rows)[:80]!r} is not a list of at most {MAX_CASTINGS}')
+        raise ValueError(f'castings: {str(rows)[:80]!r} is not {AS_BUILT!r} or a list of at most {MAX_CASTINGS}')
 
     def closed(key):
         try:
@@ -233,7 +239,8 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
                  [final_check.ReadStones(**s) for s in facts['photo_stones']], assembly=linked or None,
                  poses=tuple(np.array(p, float) for p in facts['poses']),
                  built=tuple((str(n), int(c)) for n, c in facts['built']), as_set=as_set,
-                 words=_words(facts['words']), castings=castings, remarks=tuple(str(r)[:500] for r in facts['remarks']), shut_mm=shut, **named)
+                 words=_words(facts['words']), castings=castings, remarks=(wrote := tuple(str(r)[:500] for r in facts['remarks'])), builder_remarks=wrote,
+                 shut_mm=shut, **named)
 
 
 def _camera(facts: dict, photo_size: tuple[int, int]) -> Camera:
