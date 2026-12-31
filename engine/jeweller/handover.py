@@ -35,8 +35,8 @@ from PIL import Image
 
 import seats
 import text_shape
-from bench import checklist, follow, in_solid, judging, look, reading, side_by_side, sizes, trace, versions, words
-from bench.camera import Camera
+from bench import checklist, corrections, follow, in_solid, judging, look, reading, side_by_side, sizes, trace, versions, words
+from bench.camera import Camera, photo_mask
 from bench.pin_catch import PinBack
 from bench.piece import Piece, own_lighter
 from cad.bracelets import model
@@ -333,6 +333,12 @@ class Handover:
             seen = reading.load(out / 'reading.yaml')
         except reading.ReadingError as e:
             return no(str(e))
+        if seen.corrections:                    # how much of the photo may be left out of the checks: held first
+            try:
+                if wide := corrections.faults(seen.corrections, photo_mask(self.photo)):
+                    return no(*wide)
+            except ValueError as e:
+                return no(str(e))
         if photo.is_dir() and not photo.is_symlink():
             shutil.rmtree(photo)
         photo.unlink(missing_ok=True)
@@ -361,7 +367,7 @@ class Handover:
             return no(*wrong)
         built = digest                                                                 # the piece alone, for the remarks
         try:
-            self._unproven = [*likeness.measured_with(self.photo, piece), *likeness.camera_open(self.photo, piece),
+            self._unproven = [*likeness.measured_with(self.photo, piece), *likeness.camera_open(self.photo, piece, corrections=seen.corrections),
                               *likeness.unproven_angles(self.photo, piece)]
         except ValueError as e:                              # no cut-out to hold the camera against
             return no(str(e))
@@ -394,7 +400,7 @@ class Handover:
         """(sign-off, what the report shows) of a standard version that is castable and the same piece."""
         try:
             with self._timed('likeness'):
-                wrong, overlay = likeness.against_photo(self.photo, piece)
+                wrong, overlay = likeness.against_photo(self.photo, piece, corrections=seen.corrections)
         except ValueError as e:
             raise Refused(str(e)) from e
         if wrong:
@@ -406,7 +412,7 @@ class Handover:
             piece = replace(piece, remarks=(*piece.remarks, *asked))
         try:
             with self._timed('sign_off'):
-                rep = versions.standard(piece, out, self.photo, seen.elements)
+                rep = versions.standard(piece, out, self.photo, seen.elements, seen.corrections)
         except Exception as e:  # noqa: BLE001 - geometry no check can measure is a failed piece, not a failed job
             (out / 'error.txt').write_text(traceback.format_exc(), encoding='utf-8')
             raise Refused(f'the standard could not be measured on this geometry: {type(e).__name__}: {e}')
@@ -442,7 +448,8 @@ class Handover:
             with self._timed('judge'):
                 verdict = self.judge(self.photo, pictures,
                                      measured | {'stones': _count(piece.stones), 'rules_named': self.workshop.named()}
-                                     | ({'answers': answers} if answers else {}))
+                                     | ({'answers': answers} if answers else {})
+                                     | ({'declared': seen.corrections} if seen.corrections else {}))
             doubted = {k: self.workshop.said(k) for k in verdict.get('unrelated', ())}
             piece_kind = self.workshop._kind()
             for named in (self.workshop.named() if doubted else ()):      # the second jeweller: beside the point
@@ -514,14 +521,16 @@ class Handover:
             with self._timed('lighter'):
                 self._light = self._lighter(piece, seen, rep, out)
         light, why_not = self._light
+        changed = corrections.for_customer(seen.corrections)
         more |= {'shut_mm': piece.shut_mm,
+                 'corrections': changed,                     # what the customer reads before paying
                  'lightweight': {k: light[k] for k in ('weight', 'lightening', 'notes', 'files')} if light else None,
                  'lightweight_reason': why_not}
         if light is None:                                  # both weights are owed on every order
             return {'accepted': False, 'standard_accepted': True, **more, 'reasons': [
                 'the standard version is accepted and kept: change nothing that build(photo) makes',
                 f'the lighter version, build(photo, light=True), is still owed: {why_not}']}
-        (out / 'FACTORY.md').write_text(factory.page(piece, rep, light, why_not, notes), encoding='utf-8')
+        (out / 'FACTORY.md').write_text(factory.page(piece, rep, light, why_not, notes, changed), encoding='utf-8')
         return {'accepted': True, 'reasons': [], **more}
 
     def _lighter(self, piece: Piece, seen: reading.Reading, rep: dict, out: Path) -> tuple[dict | None, str | None]:
@@ -543,7 +552,8 @@ class Handover:
                     return None, '; '.join(bad)
             if lighter:
                 lighter = replace(lighter, remarks=(*lighter.remarks, *self._unproven))
-            light, why_not = versions.lightweight(piece, rep, out, lighter, self.photo, seen.elements)
+            light, why_not = versions.lightweight(piece, rep, out, lighter, self.photo, seen.elements,
+                                                  seen.corrections)
             # the checker's own hollowing takes only hidden metal; a builder's lighter build is held to the reading
             if light and lighter and (absent := _absent(seen, lighter, light)):
                 return None, '; '.join(absent)

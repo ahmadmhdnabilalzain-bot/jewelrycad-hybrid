@@ -156,16 +156,18 @@ TOLERANCE = .015                    # of the photo piece's longer side: camera a
 MIN_COVERED, MIN_INSIDE = .82, .87
 
 
-def beyond(a: np.ndarray, b: np.ndarray, px: float) -> float:
-    """The share of `a` that lies more than `px` from `b`."""
-    return float((a & (ndi.distance_transform_edt(~b) > px)).sum() / max(a.sum(), 1))
+def beyond(a: np.ndarray, b: np.ndarray, px: float, skip: np.ndarray | None = None) -> float:
+    """The share of `a` that lies more than `px` from `b`. skip: places of `a` that are not counted, on either side of
+    the share (bench.corrections)."""
+    counted = a if skip is None else a & ~skip
+    return float((counted & (ndi.distance_transform_edt(~b) > px)).sum() / max(counted.sum(), 1))
 
 
-def covered_inside(want: np.ndarray, have: np.ndarray) -> tuple[float, float]:
+def covered_inside(want: np.ndarray, have: np.ndarray, skip: np.ndarray | None = None) -> tuple[float, float]:
     """(share of the photo's outline `want` that the build's `have` covers, share of the build that lies on the photo's)."""
     ys, xs = np.nonzero(want)
     px = TOLERANCE * max(np.ptp(ys), np.ptp(xs))
-    return 1 - beyond(want, have, px), 1 - beyond(have, want, px)
+    return 1 - beyond(want, have, px, skip), 1 - beyond(have, want, px, skip)
 
 
 def regions(want: np.ndarray, have: np.ndarray, mm_px: float) -> dict:

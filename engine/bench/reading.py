@@ -10,6 +10,9 @@
       - {name: not in the vocabulary, words: knotted silk cord, count: 1, technique: plain, role: minor}
     writing: no                     # is writing (letters, a name, a mark) on the photo: yes, no or cannot tell
     questions: ['is the back of the head open?']
+    corrections:                    # parts no real piece could have, replaced (bench.corrections,
+      - {part: clasp, element: box clasp, shows: a ring with no way to open, why: it cannot be opened,
+         built: a box clasp of the same width, asked: no, box: [412, 610, 486, 668]}    # agent/skills/impossible_details.md)
 
 `name` is an id of the vocabulary (a part, or a motif, technique or style), `technique` a vocabulary id or one of the
 `constructions` of agent/brief_map.yaml, `stones` how many stones that element holds (left out: none).
@@ -30,7 +33,7 @@ from pathlib import Path
 
 import yaml
 
-from . import safe_yaml, vocabulary
+from . import corrections, safe_yaml, vocabulary
 from .know import ROOT
 
 BRIEF_MAP = ROOT / 'agent/brief_map.yaml'
@@ -39,7 +42,7 @@ ROLES = ('main', 'minor')
 LONGEST_FIELD = 200
 MOST = {'elements': 30, 'questions': 30}      # in one reading: the brief has one page for them
 REQUIRED = ('kind', 'worn', 'metal', 'size', 'elements')
-OPTIONAL = ('questions', 'words', 'writing')   # words: what the piece is, when its kind is outside the vocabulary
+OPTIONAL = ('questions', 'words', 'writing', 'corrections')   # words: what the piece is, when its kind is outside the vocabulary
 ELEMENT_REQUIRED = ('name', 'count', 'technique', 'role')
 ELEMENT_OPTIONAL = ('words', 'stones', 'made_of', 'relief', 'lies', 'widened')
 WRITING = ('yes', 'no', 'cannot tell')     # left out: cannot tell
@@ -83,6 +86,7 @@ class Reading:
     questions: tuple[str, ...] = ()
     words: str = ''
     writing: str = 'cannot tell'
+    corrections: tuple = ()     # bench.corrections.Correction
 
     @property
     def said(self) -> str:
@@ -188,8 +192,12 @@ def parse(data, source: str) -> Reading:
     writing = {True: 'yes', False: 'no'}.get(writing, writing) if isinstance(writing, bool) else writing   # YAML's yes/no
     if writing not in WRITING:
         raise ReadingError(f'{source}: writing must be one of {", ".join(WRITING)}')
+    try:
+        mended = corrections.parse(f.get('corrections'), {e.words if e.name == OUTSIDE else e.name for e in elements}, source)
+    except ValueError as e:
+        raise ReadingError(str(e)) from e
     return Reading(kind, worn, metal, size, elements, tuple(_scalar(q, source, 'a question') for q in questions),
-                   _scalar(f.get('words', ''), source, 'words'), writing)
+                   _scalar(f.get('words', ''), source, 'words'), writing, mended)
 
 
 def open_lines(reading: Reading, ordered_text: str | None) -> tuple:

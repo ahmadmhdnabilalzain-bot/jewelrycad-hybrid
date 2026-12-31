@@ -35,7 +35,7 @@ from scipy import ndimage
 import castability
 import preprocess
 
-from . import cutout, look, openings
+from . import corrections as declared, cutout, look, openings
 from .camera import photo_mask
 from .piece import Piece, as_photographed
 
@@ -79,10 +79,11 @@ def smallest_mm(px_per_mm: float) -> float:
     return max(FILLS_MM, PHOTO_PX / px_per_mm)
 
 
-def check(piece: Piece, photo, widened: bool = False) -> dict:
+def check(piece: Piece, photo, widened: bool = False, corrections: tuple = ()) -> dict:
     """{'problems': [..], 'notes': [..]}: see the top of the file. What is wrong with the camera is a problem, because the
     build brings it; only what is wrong with the photo leaves the piece unchecked. widened: the reading declares openings
-    under the casting floor widened; 'remarks' then holds the line that tells the customer."""
+    under the casting floor widened; 'remarks' then holds the line that tells the customer. corrections: the reading's
+    (bench.corrections): an opening or hole wholly at a declared place is not asked about."""
     im = preprocess.open_photo(photo)
     if wrong := _camera_problems(piece, im.size, _name(photo)):
         return {'problems': wrong, 'notes': []}
@@ -100,14 +101,20 @@ def check(piece: Piece, photo, widened: bool = False) -> dict:
     if not alike >= MIN_OVERLAP:                        # so written that nan is no pass
         return {'problems': [_elsewhere(piece, _name(photo), alike)], 'notes': []}
     wider, unsettled = [], []
-    problems = _windows(seen, metal, cover, fine, scale, widened, wider)
+    skip = declared.excused(corrections, seen.clear.shape, im.size)
+    problems = _windows(seen, metal, cover, fine, scale, widened, wider, skip)
     for hole in _holes(metal, cover, fine, scale):
+        if skip is not None and skip[np.minimum(hole.ys, len(skip) - 1),
+                                     np.minimum(hole.xs, skip.shape[1] - 1)].mean() >= declared.WHOLE:
+            continue
         said = _photo_says(seen, hole, scale)
         if said == 'closed':
             problems.append(f'{_where(hole, laid, wide, scale)}: the build sees through, the photo shows closed metal')
         elif said == 'a spot':
             unsettled.append(_where(hole, laid, wide, scale))
     notes = [f'holes through the outside: checked from {smallest_mm(scale):.2f} mm where the photo looks through them, nowhere else']
+    if skip is not None:
+        notes.append(f'holes: the {len(corrections)} declared place(s) of the photo were not compared (changed for the customer)')
     if unsettled:
         notes.append('look at the photo: hole or reflection? The build sees through at: ' + '; '.join(unsettled))
     told = [f'Openings the photo shows narrower than {castability.MIN_OPENING_MM} mm, which casting cannot keep open, are '
@@ -116,7 +123,7 @@ def check(piece: Piece, photo, widened: bool = False) -> dict:
 
 
 def _windows(photo: Photo, metal: np.ndarray, cover: np.ndarray, fine: int, scale: float, widened: bool,
-             wider: list) -> list[str]:
+             wider: list, skip: np.ndarray | None = None) -> list[str]:
     """The photo's large openings that the build lacks or shows at another size (bench.openings' shares). What the build
     sees through and the photo does not is this module's own question, hole by hole."""
     built = (metal[::fine, ::fine] | cover[::fine, ::fine]) if fine > 1 else metal | cover
@@ -142,7 +149,7 @@ def _windows(photo: Photo, metal: np.ndarray, cover: np.ndarray, fine: int, scal
                 return None
         return (f". The photo's opening is {wide:.2f} mm wide, under the {castability.MIN_OPENING_MM} mm a casting keeps "
                 'open (cast.hole.min_stuller): no build can show it at that size')
-    found = openings.compare_masks(seen[:high], built[:high], least, floor)['problems']
+    found = openings.compare_masks(seen[:high], built[:high], least, floor, None if skip is None else skip[:high])['problems']
     return [said for said in found if not said.endswith('the photo does not')]
 
 

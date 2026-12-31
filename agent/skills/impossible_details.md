@@ -45,7 +45,7 @@ In `reading.yaml`, one row per place; the elements list says what you **build**.
 
     corrections:
       - part: clasp
-        element: findings.clasp          # an element of this reading
+        element: box clasp               # an element of this reading: its name, or its `words` outside the vocabulary
         shows: a closed ring where the clasp should be      # plain words, for the customer
         why: it has no tongue or spring, so it cannot be opened
         built: a box clasp of the same width

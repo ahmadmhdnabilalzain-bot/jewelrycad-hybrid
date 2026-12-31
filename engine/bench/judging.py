@@ -17,8 +17,10 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-from PIL import Image, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 import preprocess
+
+from . import corrections as declared
 
 CARD = Path(__file__).resolve().parents[2] / 'agent' / 'JUDGE.md'
 CARD_NAME = 'agent/JUDGE.md'        # how a verdict in a sign_off.json says which card was read
@@ -250,12 +252,25 @@ def _photo_lens(photo, piece, out: Path):
     return found.lens
 
 
-def pack(photo, piece, out_dir, size: int = 1000, fit_lens: bool = False, lens_on=None, written=None) -> str:
+def _framed(picture: Image.Image, rows: tuple) -> Image.Image:
+    """The declared places, numbered, in red. picture: of the photo's own size."""
+    out = picture.convert('RGB')
+    d, wide = ImageDraw.Draw(out), max(3, max(out.size) // 250)
+    font = ImageFont.load_default(size=max(14, max(out.size) // 30))
+    for n, c in enumerate(rows, 1):
+        d.rectangle(c.box, outline=(255, 0, 0), width=wide)
+        d.text((c.box[0] + wide, c.box[1] + wide), str(n), fill=(255, 0, 0), font=font)
+    return out
+
+
+def pack(photo, piece, out_dir, size: int = 1000, fit_lens: bool = False, lens_on=None, written=None,
+         corrections: tuple = ()) -> str:
     """Writes A.jpg, B.jpg and C.jpg into out_dir and returns the text to give, word for word, to each fresh reader.
     fit_lens: the photo is soft with depth; draw the build in A through the photo's own lens (bench.lens). There is no lens to
     hand in: it is fitted here or refused (lens.NoLens). B and C stay sharp, so that no blur hides melted relief.
     lens_on: the piece the lens is read on when it is not this one: the true file, for a melted copy of it (analysis/judge_card).
-    written: the delivered STL; its metal is drawn instead of the piece's mesh in memory, so a reader judges what is sold."""
+    written: the delivered STL; its metal is drawn instead of the piece's mesh in memory, so a reader judges what is sold.
+    corrections: the reading's (bench.corrections): their places are framed in A and said after the card."""
     from . import look
     out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -269,11 +284,15 @@ def pack(photo, piece, out_dir, size: int = 1000, fit_lens: bool = False, lens_o
 
     def seen(name: str) -> Image.Image:
         return look.on_white(made[name]).resize(shot.size, Image.LANCZOS).crop(box)
-    _row([look.on_white(shot).crop(box), seen('photo')], SIDE).save(out / 'A.jpg', quality=92)
+    pair = [look.on_white(shot), look.on_white(made['photo']).resize(shot.size, Image.LANCZOS)]
+    if corrections:
+        pair = [_framed(p, corrections) for p in pair]
+    _row([p.crop(box) for p in pair], SIDE).save(out / 'A.jpg', quality=92)
     _row([look.on_white(p) for v, p in made.items() if v != 'photo' and v not in look.MATT_LIGHTS], 800).save(out / 'B.jpg', quality=92)
     _row([seen(v) for v in look.MATT_LIGHTS], SIDE).save(out / 'C.jpg', quality=92)
     where = '\n'.join(f'Picture {k}: {out / k}.jpg' for k in 'ABC')
-    return f'{card()}\n\nLook only at these three pictures and open no other file:\n{where}\n\n{ANSWER}'
+    told = declared.for_judge(corrections, shot.size, framed=True)
+    return f'{card()}{chr(10) * 2 + told if told else ""}\n\nLook only at these three pictures and open no other file:\n{where}\n\n{ANSWER}'
 
 
 def elements_schema() -> dict:
