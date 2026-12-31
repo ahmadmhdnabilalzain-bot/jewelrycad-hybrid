@@ -27,13 +27,14 @@ places:
 - {decision: pattern on band or dome, axes: [repeat], rows: [isl_pattern_on_round], state: weak}
 - {decision: amulet case, axes: [box, loops], rows: [isl_amulet_case], state: weak}
 - {decision: signet face and ring size, axes: [mm], rows: [signet_face_size_and_shape], state: weak}
-- {decision: 'raised letter size', axes: [shared row], rows: [raised_and_engraved_letters], state: weak}
-- {decision: 'loops and size of a name pendant', axes: [shared row], rows: [pend_name_letters], state: weak}
-- {decision: 'man''s ring top thickness', axes: [shared row], rows: [signet_top_plate], state: weak}
-- {decision: 'engraving depth on a ring face', axes: [shared row], rows: [signet_engraving_depth], state: weak}
-- {decision: 'walls of a seal cut', axes: [shared row], rows: [signet_seal_mirrored], state: weak}
-- {decision: 'lid hinge pin', axes: [shared row], rows: [hinge_wall_and_pin], state: weak}
-- decision: a circle of letters held
-  axes: [layout]
-  rows: [calligraphy_circle_holds]
-  state: weak
+- {decision: raised letter size, axes: [shared row], rows: [raised_and_engraved_letters], state: weak}
+- {decision: loops and size of a name pendant, axes: [shared row], rows: [pend_name_letters], state: weak}
+- {decision: man's ring top thickness, axes: [shared row], rows: [signet_top_plate], state: weak}
+- {decision: engraving depth on a ring face, axes: [shared row], rows: [signet_engraving_depth], state: weak}
+- {decision: walls of a seal cut, axes: [shared row], rows: [signet_seal_mirrored], state: weak}
+- {decision: lid hinge pin, axes: [shared row], rows: [hinge_wall_and_pin], state: weak}
+- {decision: a circle of letters held, axes: [layout], rows: [calligraphy_circle_holds], state: weak}
+- {decision: isl tasbih, axes: [detail], rows: [isl_tasbih], state: weak}
+- {decision: isl arabic digits, axes: [detail], rows: [isl_arabic_digits], state: weak}
+- {decision: quran pendant size, axes: [detail], rows: [quran_pendant_size], state: weak}
+- {decision: evil eye drawing, axes: [detail], rows: [evil_eye_drawing], state: weak}

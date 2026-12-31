@@ -31,7 +31,7 @@ from bench import forms, solids  # noqa: E402
 from bench.camera import Camera  # noqa: E402
 from bench.checklist import Order  # noqa: E402
 from bench.forms import Ball, Limb, Shape, Stroke  # noqa: E402
-from bench.piece import Piece  # noqa: E402, own_photo
+from bench.piece import Piece, own_photo  # noqa: E402
 from bench.prism import Prism  # noqa: E402
 from bench.wires import finger_hole, one_body  # noqa: E402
 
