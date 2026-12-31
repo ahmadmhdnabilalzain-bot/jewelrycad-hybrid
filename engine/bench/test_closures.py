@@ -11,7 +11,7 @@ import manifold3d as m3d
 import seats
 from bench import checklist, closures as C, rods
 from cad.bracelets import model
-from joints.base import Motion
+from joints.base import Motion, rivet
 
 
 def box(x, y, z) -> m3d.Manifold:
@@ -91,6 +91,38 @@ def test_a_hinge_pin_in_a_through_bore_passes():
     pin = rod_x(-3.05, 3.05, .54) + rod_x(3.05, 3.5, .9)
     bad = run(knuckles(), [('hinge pin', pin)], [], [C.Pin('hinge pin', (1.0, 0, 0))])
     assert not bad, bad
+
+
+def lipped():
+    """The knuckles with a lip beyond each end of the pin: the wire passes it, a head does not."""
+    lip = rod_x(3.9, 4.3, 1.9) - rod_x(3.8, 4.4, .7)
+    (l, left), (r, right) = knuckles()
+    return [(l, left + lip.translate([-8.2, 0, 0]) + box((-4.3, -2.9), (-2.8, -1.7), (-.8, .8))),
+            (r, right + lip + box((2.9, 4.3), (1.7, 2.8), (-.8, .8)))]
+
+
+def test_a_wire_peened_at_both_ends_passes():
+    bad = run(lipped(), [('hinge pin', rivet(3.0, 1.3, 1.08))])
+    assert not bad, bad
+
+
+def test_a_ball_beside_a_peened_head_is_still_refused():
+    refused(run(lipped(), [('hinge pin', headed_pin(BALL))]), 'hinge pin', 'cannot be put in')
+
+
+def test_the_axis_of_a_short_riveted_pin_is_exact():
+    import numpy as np
+    for turn in ((0, 6.1, 0), (17, 6, 31), (80, 45, 10)):
+        pin = rivet(0.9, 1.01, 0.8).rotate(list(turn))
+        true = _turned((1, 0, 0), turn)
+        off = np.degrees(np.arccos(min(1.0, abs(float(C._axis(pin) @ true)))))
+        assert off < 0.2, f'{off:.2f} deg off at {turn}'
+
+
+def _turned(v, turn):
+    import numpy as np
+    at = m3d.Manifold.cube([.01, .01, .01], True).translate(list(v)).rotate(list(turn))
+    return np.reshape(at.bounding_box(), (2, 3)).mean(0)
 
 
 # ---- a box clasp with a spring tongue ------------------------------------------------------------------------------
@@ -252,6 +284,33 @@ def test_threaded_loops_cast_apart_cannot_be_put_together():
 
 def test_threaded_loops_cast_together_pass():
     assert not loops(True), loops(True)
+
+
+# ---- an ear post and the back that goes on it -------------------------------------------------------------------------
+
+def stud(wall_top: float):
+    """A post sunk 1.5 into a plate (face z = 0), a rim 1.5 off its axis standing wall_top over the face."""
+    plate = box((-6, 6), (-6, 6), (-2, 0)) + box((1.5, 2.2), (-6, 6), (-.1, wall_top))
+    post = m3d.Manifold.cylinder(11.0, .45, .45, 48).translate([0, 0, -1.5])
+    order = checklist.Order('earrings', '18k')
+    return C.check(seats.manifold_to_trimesh(plate), order, None, [('ear post', seats.manifold_to_trimesh(post))])[0]
+
+
+def test_the_lobe_is_counted_from_where_the_post_leaves_the_metal():
+    assert not stud(1.5), stud(1.5)           # the back sits 2 past the face, over the low rim
+
+
+def test_a_wall_beside_a_post_stops_its_back():
+    refused(stud(6.0), 'ear post', 'back cannot be put on')
+
+
+# ---- what is bought and not in the file -------------------------------------------------------------------------------
+
+def test_a_tie_bar_says_its_bought_clip_is_not_measured():
+    metal = seats.manifold_to_trimesh(box((-25, 25), (-3, 3), (-1, 1)))
+    bad, said = C.check(metal, checklist.Order('tie_bar', '18k', length_mm=50.0))
+    assert not bad, bad
+    assert any('clip' in line and 'not measured' in line for line in said), said
 
 
 if __name__ == '__main__':

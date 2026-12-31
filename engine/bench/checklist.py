@@ -30,7 +30,7 @@ import factory_notes
 import final_check
 import seats
 import weight
-from bench import check_cache, claws, facets, finish, gem_fit, hinge, joint, machines, nicks, setter, split, standard, stone_gap, stone_plan, swivel
+from bench import check_cache, claws, closures, facets, finish, gem_fit, hinge, joint, machines, nicks, setter, split, standard, stone_gap, stone_plan, swivel
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import detail
@@ -662,6 +662,9 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += dress_failures(order, sent)
     if order.kind == 'brooch':
         failing += brooch_failures(sent, order.pin, findings, grams, karat)
+    # what opens, closes or moves does so, answered from the written metal
+    stuck, moving = closures.check(sent, order, assembly, findings, castings)
+    failing += stuck
     holes = holes or {'problems': [], 'notes': ['holes through the outside were not checked against a photo']}
     remarks = (*remarks, *holes.get('remarks', ()))
     failing += [f'holes: {problem}' for problem in holes['problems']]
@@ -678,6 +681,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     notes += split.said(sent, reasons)
     notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes + turned
     notes += holes['notes'] + near + soft + cast['risky'] + differs + ([seen_by] if unsure else [])
+    notes += moving
     if elements:
         notes += standard.sign_off_lines(metal, elements)
     if cut:     # the casters' files are the parts; the whole piece stays for looking at, under a name that says so

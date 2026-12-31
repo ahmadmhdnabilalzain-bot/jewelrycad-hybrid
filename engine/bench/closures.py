@@ -149,9 +149,12 @@ def _slides_out(pin: m3d.Manifold, way: np.ndarray, rest: m3d.Manifold) -> float
 
 
 def _axis(solid: m3d.Manifold) -> np.ndarray:
+    """The axis of a turned part. From the faces' normals, by area: the two directions across a solid of revolution
+    weigh the same, the axis is the odd one. Exact on the mesh: a spread of sampled points is degrees off on a stubby one."""
     mesh = seats.manifold_to_trimesh(solid)
-    pts = np.asarray(trimesh.sample.sample_surface(mesh, 4000, seed=0)[0])
-    return np.linalg.svd(pts - pts.mean(0), full_matrices=False)[2][0]
+    normals = np.asarray(mesh.face_normals)
+    w, v = np.linalg.eigh((normals * np.asarray(mesh.area_faces)[:, None]).T @ normals)      # ascending
+    return v[:, 0] if w[1] - w[0] > w[2] - w[1] else v[:, 2]
 
 
 def _head(pin: m3d.Manifold, way: np.ndarray) -> tuple[float, float, float]:
@@ -172,6 +175,18 @@ def _head(pin: m3d.Manifold, way: np.ndarray) -> tuple[float, float, float]:
         high = float(t.max() - low)
     wide = r[t >= t.max() - max(high, 0.05)]
     return 2 * pin_r, 2 * float(wide.max()), high
+
+
+def _wire(pin: m3d.Manifold, way: np.ndarray) -> m3d.Manifold | None:
+    """The pin before either end was peened; None when an end is too big to have been peened from its own wire."""
+    bare = pin
+    for end in (way, -way):
+        d, wide, high = _head(pin, end)
+        if wide > d + PEEN_WIDER or high > PEEN_HIGH:
+            return None
+        if high:
+            bare = bare.trim_by_plane((-end).tolist(), -(float((_points(pin) @ end).max()) - high - 0.01))
+    return bare
 
 
 def _pin_failures(name: str, pin: m3d.Manifold, declared: Pin | None, rest: m3d.Manifold) -> tuple[list[str], list[str]]:
@@ -200,6 +215,9 @@ def _pin_failures(name: str, pin: m3d.Manifold, declared: Pin | None, rest: m3d.
         if _slides_out(bare, -end, rest) is None:
             return [], [f'{name}: put in, then its {wide:.2f} mm head is peened at the bench']
         why.append('with that head left to peen, the other end still does not pass')
+    if not declared and (bare := _wire(pin, way)) is not None:      # a rivet drawn finished: both its heads are peened
+        if any(_slides_out(bare, out, rest) is None for out in ends):
+            return [], [f'{name}: a plain wire goes through, then both its heads are peened at the bench']
     return [f'{said}it cannot be put in: no straight way, either end first ({"; ".join(why) or "something stands in it"}). '
             'A ball or cap that is put on after is a body of its own, with its thread or joint declared'], []
 
@@ -443,9 +461,11 @@ def _post_failures(name: str, post: m3d.Manifold, metal: m3d.Manifold, rest: m3d
     if min(near) > 1.0:
         return [f'{name}: it is joined to nothing: the nearer end is {min(near):.1f} mm from the metal'], []
     long = float(np.linalg.norm(tip - root))
+    crossed = _faces_along(mesh, root - out * 1e-3, out)          # an odd count: the root is sunk in the casting
+    sunk = float(crossed[0]) if len(crossed) % 2 and crossed[0] < long else 0.0
     side = _unit(np.cross(out, [1.0, 0, 0] if abs(out[0]) < 0.9 else [0, 1.0, 0]))
-    sweep = m3d.Manifold.cylinder(max(long - LOBE_LEFT, 1.0) + 3.0, NUT_MM / 2, NUT_MM / 2, 48).transform(
-        np.column_stack([side, np.cross(out, side), out, root + out * LOBE_LEFT]))
+    sweep = m3d.Manifold.cylinder(max(long - sunk - LOBE_LEFT, 1.0) + 3.0, NUT_MM / 2, NUT_MM / 2, 48).transform(
+        np.column_stack([side, np.cross(out, side), out, root + out * (sunk + LOBE_LEFT)]))
     if (met := _meet(sweep, rest)) > TOUCH_MM3:
         return [f'{name}: its back cannot be put on: metal stands within {NUT_MM / 2} mm of the post ({met:.3f} mm3)'], []
     notes = [f'{name}: the back goes on from the free end with nothing in its way']
@@ -472,11 +492,10 @@ def check(metal, order, assembly=None, findings=(), castings=()) -> tuple[list[s
     bought_clasp = any('clasp' in _words(i) for i in items)
     needs = sorted({n for n in named if NEEDS.search(_words(n))})
     hinged = getattr(assembly, 'kind', '') == 'bangle_hinged'
-    opens = hinged or bool(needs) or order.kind == 'tie_bar' or (
-        order.kind == 'bracelet' and not order.bangle and not bought_clasp)
+    opens = hinged or bool(needs) or (order.kind == 'bracelet' and not order.bangle and not bought_clasp)
     loose = [n for n in named if re.search(r'\b(pin|rivet|post)\b|pin$|post', _words(n))]
     linked = bool(castings and getattr(assembly, 'links', ()))
-    if not (declared or pins or opens or loose or bought_clasp or linked):
+    if not (declared or pins or opens or loose or bought_clasp or linked or order.kind == 'tie_bar'):
         return [], []
     cast, bought = _bodies(metal, assembly, findings)
     bodies = {**cast, **bought}
@@ -488,6 +507,8 @@ def check(metal, order, assembly=None, findings=(), castings=()) -> tuple[list[s
         what = ', '.join(needs) or ('a hinged bangle' if hinged else f'a {order.kind}')
         failing.append(f'clasp: no answer to what keeps it shut, how it opens, how it goes together and whether its spring '
                        f'holds ({what}): declare it (Order.closures) so that the metal can be measured')
+    if order.kind == 'tie_bar' and not declared:
+        notes.append('tie bar: its sprung clip is bought and soldered on, not in the file, so it is not measured')
     if bought_clasp:
         notes.append('clasp: bought, with the maker\'s spring; not modelled, so not measured')
     turned = {n for c in declared if any(m.kind == 'rotate' for m in c.path) for n in c.moves}
