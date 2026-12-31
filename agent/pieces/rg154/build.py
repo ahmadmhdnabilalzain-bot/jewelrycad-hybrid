@@ -366,41 +366,44 @@ def crotch(width: float, s: np.ndarray, v: np.ndarray) -> m3d.Manifold:
 
 
 def in_strips(man: m3d.Manifold, at) -> m3d.Manifold:
-    """The same body with its faces cut along x = +-at and y = +-at: bent afterwards, every strip stays straight across.
-    Triangles laid at random tip sideways instead, and a polished face shows it as a wavy line."""
+    """The same body with the faces of each petal cut straight across at every `at` mm out: bent afterwards, every strip
+    stays straight. Triangles laid at random tip sideways instead, and a polished face shows it as a wavy line."""
     mesh = man.to_mesh64()
     v, f = np.array(mesh.vert_properties[:, :3]), np.array(mesh.tri_verts, np.int64)
     for axis in (0, 1):
         for level in np.r_[-np.array(at)[::-1], at]:
             h = v[:, axis] - level
-            h[np.abs(h) < 1e-6] = 0
-            v[h == 0, axis] = level
+            h[np.abs(h) < 0.004] = 0                                  # a corner this near: the cut goes through it, no sliver beside it
             s = np.sign(h).astype(int)
             cut = (s[f].min(1) < 0) & (s[f].max(1) > 0)
-            if not cut.any():
-                continue
             new, pts = {}, []
 
             def middle(a, b):
+                """The new corner on this edge; None where the edge does not cross here, or only on another petal's side."""
+                if s[a] * s[b] >= 0:
+                    return None
                 key = (min(a, b), max(a, b))
                 if key not in new:
                     a, b = key
                     q = v[a] + (v[b] - v[a]) * (h[a] / (h[a] - h[b]))
                     q[axis] = level
-                    new[key] = len(v) + len(pts)
-                    pts.append(q)
+                    new[key] = None if abs(q[1 - axis]) > abs(level) else len(v) + len(pts)
+                    if new[key] is not None:
+                        pts.append(q)
                 return new[key]
             out = [f[~cut]]
             for tri in f[cut]:
-                k = next((i for i in range(3) if s[tri[i]] == 0), None)
-                if k is not None:                                     # through one corner: two halves
+                mids = [middle(tri[k], tri[(k + 1) % 3]) for k in range(3)]
+                have = [k for k in range(3) if mids[k] is not None]
+                if not have:
+                    out.append(tri[None])
+                elif len(have) == 1:                                  # from the opposite corner: two halves
+                    a, b, c = np.roll(tri, -have[0])
+                    out.append([[a, mids[have[0]], c], [mids[have[0]], b, c]])
+                else:                                                 # one corner cut off
+                    k = have[1] if (have[0] + 1) % 3 == have[1] else have[0]      # the corner between the two cut edges
                     a, b, c = np.roll(tri, -k)
-                    m = middle(b, c)
-                    out.append([[a, b, m], [a, m, c]])
-                else:                                                 # one corner alone on its side
-                    k = next(i for i in range(3) if s[tri[i]] != s[tri[i - 1]] and s[tri[i]] != s[tri[(i + 1) % 3]])
-                    a, b, c = np.roll(tri, -k)
-                    m, n = middle(a, b), middle(a, c)
+                    m, n = mids[k], mids[k - 1]
                     out.append([[a, m, n], [m, b, c], [m, c, n]])
             v, f = np.vstack([v, *[q[None] for q in pts]]), np.vstack(out)
     got = m3d.Manifold(m3d.Mesh64(vert_properties=v, tri_verts=f.astype(np.uint64)))
@@ -621,7 +624,7 @@ def solid(cam, width: float, light: bool = False) -> tuple:
     if light:
         ring = slimmer(ring, width)
     bodies = (seats.apply_settings(ring + plate, [middle, row], max_faces=None) + legs - hole).simplify(0.0002).decompose()
-    joined = _clean(sum(bodies[1:], bodies[0]))
+    joined = _clean(sum(bodies[1:], bodies[0]), head)
 
     ring = seats.apply_settings(ring, [row], max_faces=None) + legs - hole
     under_stone = m3d.Manifold.cylinder(6.0, STONE_D / 2, STONE_D / 2, 192).translate((*head, PETAL_TOP - petal_t - 0.5))
@@ -632,12 +635,59 @@ def solid(cam, width: float, light: bool = False) -> tuple:
     if lost > 0.5:
         raise ValueError(f'the joint cuts {lost:.2f} mm3 off the ring')
     flower = seats.apply_settings(plate, [middle], max_faces=None)
-    return joined, gems([middle, row]), (_clean(pieces[0]), _clean(flower))
+    return joined, gems([middle, row]), (_clean(pieces[0], head), _clean(flower, head))
 
 
-def _clean(man) -> trimesh.Trimesh:
+def no_needles(metal: trimesh.Trimesh, head, high: float = 0.0008) -> trimesh.Trimesh:
+    """Triangles lower than `high` mm go: each is turned over its long side into its neighbour's plane. Left across a sharp
+    edge, one of them ties the two faces together and a mirror picture smears there. The skin moves by less than `high`.
+    Only on the petals: the stones' seats keep their exact cones, which the sign-off reads."""
+    v, f = np.asarray(metal.vertices), np.array(metal.faces)
+
+    def shape(tri):
+        """(height over the long side, the corner opposite it, unit normal)."""
+        p = v[tri]
+        side = [np.linalg.norm(p[(k + 2) % 3] - p[(k + 1) % 3]) for k in range(3)]
+        n = np.cross(p[1] - p[0], p[2] - p[0])
+        size = np.linalg.norm(n)
+        k = int(np.argmax(side))
+        return size / max(side[k], 1e-12), k, n / max(size, 1e-300)
+    for _ in range(6):
+        edge = {(int(a), int(b)): i for i, tri in enumerate(f) for a, b in zip(tri, np.roll(tri, -1))}
+        p = v[f]
+        middle = p.mean(1)
+        petals = (middle[:, 2] > R_OUT + BEAD_HIGH + 0.3) & (np.hypot(*(middle[:, :2] - head).T) > STONE_D / 2 + PRONG_D)
+        longest = np.linalg.norm(p - np.roll(p, 1, 1), axis=2).max(1)
+        low = np.flatnonzero(petals & (np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1) < high * longest))
+        touched, done = set(), 0
+        for i in low:
+            h, k, _ = shape(f[i])
+            c, a, b = (int(x) for x in np.roll(f[i], -k))              # a-b is the long side
+            j = edge.get((b, a))
+            if j is None or i in touched or j in touched:
+                continue
+            w = next(int(x) for x in f[j] if x not in (a, b))
+            if w == c or (c, w) in edge or (w, c) in edge:
+                continue
+            one, two = np.array([a, w, c]), np.array([w, b, c])
+            (h1, _, n1), (h2, _, n2), (_, _, n) = shape(one), shape(two), shape(f[j])
+            if min(h1, h2) <= h or min(n1 @ n, n2 @ n) < 0.999:        # no better, or it would bend the neighbour's face
+                continue
+            f[i], f[j] = one, two
+            edge.update({(c, w): i, (w, c): j})
+            touched.update({i, j})
+            done += 1
+        if not done:
+            break
+    out = trimesh.Trimesh(v, f, process=False, metadata=metal.metadata)      # with the record of the seats: none was touched
+    if not out.is_watertight or abs(out.volume - metal.volume) > 1e-3:
+        raise ValueError('turning the needles over opened the metal')
+    return out
+
+
+def _clean(man, head) -> trimesh.Trimesh:
     metal = seats.manifold_to_trimesh(man.simplify(0.0002))
-    return wires.one_body(seats.manifold_to_trimesh(seats.trimesh_to_manifold(metal).simplify(0.0001)))   # no needle is left
+    return no_needles(wires.one_body(seats.manifold_to_trimesh(seats.trimesh_to_manifold(metal).simplify(0.0001))), head)
 
 
 # Counted on the photo, apart from PAVE_N: one stone in the head; in the band 5 small ones left of the top petal, 3 in its
