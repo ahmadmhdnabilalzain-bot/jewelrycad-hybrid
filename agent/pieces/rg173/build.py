@@ -39,13 +39,13 @@ OUTLINE_FIT = 0.984                             # that solution's overlap with t
 MIN_OUTLINE = 0.93                              # below this the photo is not this piece (or the build is wrong)
 
 # The arms' middle along the finger, mm, at each angle round it (0 = cup, + = photo's right): the same solution.
-LEFT_ARM = {-180: 0.0, -100: 0.0, -75: -0.298, -50: -0.256, -25: -0.253, 0: -0.253}
+LEFT_ARM = {-180: 0.0, -100: 0.0, -75: -0.268, -50: -0.211, -25: -0.208, 0: -0.208}
 RIGHT_ARM = {0: 3.599, 25: 1.335, 50: 0.168, 75: -0.221, 100: 0.0, 180: 0.0}
 INSIDE = 0.15                                   # wire and link run this far into the heads
 READ_W, READ_T = 0.755, 0.853                   # the outline's section at the heads, running on to
 BACK_W, BACK_T = 1.33, 1.13                     # the far side, which is the heavier one
-FRONT_W, FRONT_T = 0.82, 0.87                   # built beside the heads: a cast shank fails under 0.80, and 0.86 is the thinnest
-SHANK = 0.88                                    # that a designer's file proves; so also all round the rest
+FRONT_W, FRONT_T = 0.82, 1.00                   # built beside the heads. 1.00 high for daily wear: the camera looks along that
+SHANK = 0.88                                    # height, so the arms still show the photo's width; the least width all round
 TAPER_DEG = (17.0, 35.5)                        # between these angles from the head
 RIGHT_W, RIGHT_UP = 0.72, 0.03                  # the right arm thins further towards the cup, and lies this much nearer to it
 BACK_W_LIGHT, BACK_T_LIGHT = 1.28, 1.08         # the light version's far side: no skin moves by more than 0.05, which nobody sees
@@ -120,8 +120,8 @@ BENCH = ('Setting the seven stones of the disc. As cast, the six inner beads lea
          'stones. The single stone comes last. Its bezel leaves it 0.01 mm of room: try the real stone before anything else, open the '
          'seat if it does not drop in, then rub the bezel over all round.',
          'Then look at the six inner beads under a loupe: each must lie on its three stones, with no crack at its foot.',
-         'The band is 0.87 mm high and 0.72 mm wide beside the disc, as slim as in the photo and under the 1.0 mm that is usual for a ring '
-         'worn daily: it can bend. Ask the caster for a yes to it, and tell the wearer to take the ring off for sport, housework and sleep.')
+         'The band is 1.00 mm high and 0.72 mm wide beside the disc. The width is the photo\'s, and slimmer than usual for a ring worn '
+         'daily: it can bend. Ask the caster for a yes to it, and tell the wearer to take the ring off for sport, housework and sleep.')
 
 
 def make_camera() -> camera.Camera:
@@ -190,7 +190,7 @@ def band(light: bool = False) -> m3d.Manifold:
         y, slope = float(line(q)) + near_cup, float(line.derivative()(q)) / (R_IN + 0.5)
         near = np.clip((away - TAPER_DEG[0]) / (TAPER_DEG[1] - TAPER_DEG[0]), 0, 1)
         near, front = near * near * (3 - 2 * near), (1 + np.cos(q)) / 2
-        w, t = (float(larger(f + (r - f) * front, least + (SHANK - least) * near))
+        w, t = (float(larger(f + (r - f) * front, least + (max(SHANK, least) - least) * near))
                 for f, r, least in ((back_w, READ_W, FRONT_W), (back_t, READ_T, FRONT_T)))
         x = (R_IN + t / 2) * np.sin(q)
         across = np.array([-slope * np.cos(q), 1.0, slope * np.sin(q)]) / np.hypot(1, slope)
