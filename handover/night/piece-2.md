@@ -33,9 +33,9 @@
 25. Two equal cone rims in a pave pocket leave a pinch of 0.024 mm; `export.seal_pinches` closes it with rods, and one of them filled a stone's seat: "stone 1 sunk 8.9 %", though the build's metal was right (5.2 %). The message does not name the rod. Cured in the build (the cutters overlap by 0.004).
 26. `render/bench_look.py` smooths creases under 28 degrees: shallow joints show as hairs or waves on flat faces that measure flat within 0.0015 mm.
 27. `bench/setter.py`: the least room depends on the order of the mesh's faces: same surface 0.08 to 0.30 mm, warning at 0.1, refusal at 0. Fixed on the lead's tip; both pieces signed on it.
-28. `engine/test_bench_brief.py` line 272 fails on the lead's tip ba7f85c itself (`#pave_bead`, `#pave_gap`, `#shank_thickness` no longer all in the pave brief); not from this branch.
+28. r5: a film of 0.02 mm across a hollow makes castability's flow check report lumps of 3.6 mm that are not there, while the thickness check passes the mesh; `cad/bracelets/check._holder` cannot express a pin kept by two loose nuts, nor `closures` a clasp delivered open; rehearsal pieces carry no photo link. (Before: `test_bench_brief.py` line 272 failed on tip ba7f85c itself.)
 29. Heights from one photo: unroll it round the head's axis on level planes; an edge lies straight only at its own height. This gave rg173's rim in 0.03 mm, by hand; no bench tool does it yet.
-30. `seats.manifold_to_trimesh` puts the seats' record in the mesh's metadata; a mesh made anew without it fails the sign-off with "not read off the seat" for all stones, and nothing says why (20 min lost).
+30. `seats.manifold_to_trimesh` puts the seats' record in the mesh's metadata; a mesh made anew without it fails the sign-off with "not read off the seat" for all stones, and nothing says why (20 min lost). `trimesh.util.concatenate` drops the record too (r5: 55 stones); `seats.join` keeps it.
 31. The delivery check refuses STL files of an EARLIER signing in the same folder (rightly), but `sign` does not clear them and does not say they are old: after the new file names came, `rg154_ring.stl` of the evening before failed the piece. Deleted by hand.
 32. The way into a seat was called free ("0.04 to spare") while the beads leaned 0.09 over the stones: the check reads the room round the stone, not the lean that the setter must cut. My notes repeated it. And `bar 0.17 at (-0.85, 2.58, 11.11)` in b273dfa8's light record lies inside a stone: a false alarm. And a part's own printer answers stand only in `part_machines`: rg154's ring part was refused by up to 5 of 10 while the sign-off said 10 of 10 and nothing failing. `test_bench_brief`: the brief of a band with four elements has 52 characters left under its 30,000 on 9f953ea2; each new piece of a kind adds about 250 to 500, so the next one breaks it (`brief_page.py` cannot shorten its pointers). Commit 4d5d9dfa's message lost the words `field.bed` to the shell. `final_check.check_wall`, once `Order.wall_mm` is set: a ray that crosses an open groove outside a rim counts as a hollow, so a true declaration is refused (rg173 NOTES 15).
 
@@ -49,8 +49,7 @@
 | rg154: legs without feet, the ripple, the setter's room, two castings (7 builds, 3 sign-offs) | 21:39 | 22:17 |
 | rg173: beads, slope, link, arms; 6 of 7 stones bare 166 degrees on the new tip, limit 150, caught there (7 builds, 6 sign-offs) | 22:17 | 23:15 |
 | rg154: finishing round, two castings declared (11 builds, 9 sign-offs; about 25 min of it on fault 25) | 23:20 | 00:37 |
-| rg173: the band as a soft roll, rule for shanks (4 builds, 3 sign-offs) | 00:37 | 00:53 |
-| rg173: the dish, webs, rolled edges (7 builds, 7 sign-offs) | 02:17 | 03:09 |
+| rg173: soft roll, rule for shanks; dish, webs, rolled edges (11 builds, 10 sign-offs) | 00:37 | 03:09 |
 | rg154: judge-3's points, needles, light version, bending, merge (9 builds, 7 sign-offs) | 03:09 | 04:31 |
 | rg173: the three cards: roll, dish, bridge, bezel, light wall, merge (7 builds, 4 sign-offs) | 05:11 | 06:05 |
 | rg154: the judges' last three remarks, then the lead's (black frame, nick): 13 builds, 6 row shapes measured, 7 sign-offs | 06:08 | 08:20 |
@@ -58,3 +57,4 @@
 | seat gate for the pictures; `scallop.carve` with tests; rg173 on top of it (about 14 builds, 7 sign-offs), rg154's text, both signed | 10:33 | 13:14 |
 | rg154: the seam (8 builds, 7 sign-offs); `scallop.carve`: 21k disc, 1.6 mm row, brief | 13:35 | 14:45 |
 | rg173: cards of judges 1 and 4: field, rim, bridge, sleeve (8 builds, 4 sign-offs); then rg154 bench line, scallop check back, stouter band, back, and in again (3 trials, 7 sign-offs; about 1 h lost because messages crossed) | 15:17 | 17:56 |
+| r5: heads (two looks), hinge, clasp, first sign-off (failed), hollow and facets; from 21:44 trial sign-off, r4 read anew | 18:32 | 21:50 |

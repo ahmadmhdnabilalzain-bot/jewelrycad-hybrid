@@ -1,6 +1,20 @@
 # rehearsal_r4: hinged bangle with two beast heads and a chased ball (18k yellow, 80 x 78 x 22 mm)
 
-## Next
+## Read anew on all four museum views (not built yet)
+- The band is NOT scrollwork: it is the beast head of the front, repeated and shrinking to the back. Every unit has a hooked
+  crest with two rolled flames, two rolled horns with a ringed knob on top, a ribbed leaf between them, a feathered collar
+  behind; on each flank an almond eye with cross-hatching and a feathered lid, beads, a lobed leaf, a volute.
+  That is why both rounds of readers called the band wrong: it was drawn as spirals.
+- Measured on view 3 (80 mm over all = 26 pixels a mm): from eye to eye about 13 mm; an eye about 6 x 4 mm.
+- View 3: the ball carries a demon's mask on each flank (brows, round eyes, nose, open mouth, tongue), a fluted parasol
+  and a stepped eight-petalled button on a neck. View 0 shows pierced curls round the parasol.
+- The back joint: two narrow collars with a row of punched dots each, and a small barrel on the outside.
+- Lost stones: view 0 shows three rubies and one empty collet; view 1 (black and white) shows the pair, collets empty.
+- The skin was melted by smoothing (0.5 to 0.84 mm) made for the facet check. rehearsal_r5 passes that check with a 0.045 grid
+  and facets of 0.001, without such smoothing: sculpt one unit as a volume (`r5/lions.Clay`), repeat it scaled.
+- `unit_rough.py` is the first rough of that unit: places and sizes only, not used by the build.
+
+## Before that reading (the source as it stands)
 1. Judges' round 1 (first standard build, 221.5 g): 0 of 3. Worst first: the band relief read as small equal
    spirals (the original has large high overlapping leaf scrolls, a lobed outline); the heads read as pleated
    cones with loose parts; the stone curls as thin hooks (the original has thick stacked coils); front ball soft.
