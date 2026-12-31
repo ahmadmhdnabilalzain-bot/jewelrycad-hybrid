@@ -964,7 +964,14 @@
     "element": "very fine extra line along the upper ring",
     "photo": "thin, clear line",
     "build": "softer in ours; the band itself is right. ACCEPT: seen only side by side, not measured",
-    "on": "37454812a22f59f2"
+    "on": "37454812a22f59f2",
+    "closed": {
+     "how": "measured",
+     "build": "37454812a22f59f2",
+     "answer": "ACCEPT: the strip on the stone's side of the upper ring is about 0.08 mm narrower than the photo's; the strong black line is a reflection that ends in mid band, not metal",
+     "shown": null,
+     "measurement": "strip 0.07-0.12 mm against 0.15-0.20 in the photo, +/-0.03; ring 0.67 x 0.81 mm on the signed STL (judge-1)"
+    }
    },
    {
     "id": "2.8",
