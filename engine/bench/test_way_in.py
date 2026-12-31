@@ -42,6 +42,15 @@ def test_claws_beside_the_stone_a_bezel_and_a_ledge_leave_the_way_free():
             assert stone_plan.way_in(metal, stone(shape)) <= stone_plan.HANG_MM3, shape
 
 
+def test_the_plan_names_the_carried_claw_in_its_own_line_and_refuses_nothing_new():
+    for shape, at in (('baguette', (2.0, 1.0)), ('princess', (2.75, 2.75)), ('oval', (3.0, 0.0))):
+        through = post(at[0] + 0.05, at[1] + (0.05 if at[1] else 0.0)) + ledge(shape)
+        assert stone_plan._way_notes(through, [stone(shape)]), shape
+        assert not stone_plan._way_notes(ledge(shape), [stone(shape)]), shape
+        lip = export.Stone(shape, SHAPES[shape], (0, 0, 0), setting='bezel')
+        assert not stone_plan._way_notes(through, [lip]), shape
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
