@@ -1,7 +1,9 @@
 # The decisions a designer takes from photo to castable file for pave and eternity, in order.
 # `rows`: decision keys of knowledge/decisions/. state: closed (number/formula, A or B or a calculation),
 # weak (a range, grade C: confirm), open (in open_questions.yaml). Not searched by `ask` (tools/test_knowledge_maps.py).
-kind: pave_and_eternity
+kind: pave_eternity
+for: [ring.eternity, shank.pave, shank.shared_prong, pave.bead_set, head.dome_pave]
+asked: 'pav[eé]|eternity|micro[- ]?pav'
 places:
   - {decision: finger size to bore, axes: [ring size], rows: [us_size_to_bore], state: closed}
   - {decision: coverage full, three quarter, half, third; how far down the sides, axes: [ring size, coverage], rows: [stones_on_part_of_a_ring, eternity_wear_and_choice], state: closed}

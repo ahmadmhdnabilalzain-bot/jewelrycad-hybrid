@@ -324,7 +324,7 @@ ASKED_KIND = {'ring': r'(?<!jump )(?<!neck )(?<!split )(?<!end )\brings?\b', 'pe
 
 
 # sorts of piece and setting inside a kind; a decided row titled for one of them leads only a question about it
-SUBKIND = re.compile(r'\b(solitaire|engagement|eternity|pav[eé]|signet|bezel|collet)')
+SUBKIND = re.compile(r'\b(solitaire|engagement|eternity|pav[eé]|signet|bezel|collet|sculpted|figural|openwork|filigree)')
 NOT_NAMED = .7
 STEPS = re.compile(r'\bsteps?\b|\bhow (?:to|do i) build\b', re.IGNORECASE)
 
@@ -460,17 +460,73 @@ def answers(question: str, found: list[Fact]) -> list[Fact]:
 CHECK = 'Does this answer your question: yes / beside / weak? Give it in your next call; unanswered counts as a miss.'
 
 
-SORTS = ('bezel', 'signet', 'solitaire', 'pave')
+# ---- the maps: the decisions of a kind, in the order they are taken (knowledge/coverage/map_*.yaml) ----------------------
+
+COVERAGE = 'knowledge/coverage/'
+NEAREST = 5
 
 
-def decided_for(question: str) -> list[str]:
-    """The decided questions filed under the sort of piece or setting the question names, as "key: question".
+@functools.lru_cache(maxsize=1)
+def maps() -> dict[str, dict]:
+    """Every decision map by its name: `for` (the pieces and parts it belongs to), `asked` (the words a question names
+    it by) and `places` (decision, axes, rows, state)."""
+    return {p.stem.removeprefix('map_'): yaml.safe_load(p.read_text(encoding='utf-8'))
+            for p in sorted((ROOT / COVERAGE).glob('map_*.yaml'))}
 
-    A search by words cannot know that "sleeping in a rubover ring" is a question of wear; the list of what is decided
-    for a sort lets the one who asks pick the question."""
-    sorts = (set(words(question)) | _subkinds(question)) & set(SORTS)
-    return [f'{key}: {row["question"]}' for key, (_, row) in decisions().items()
-            if any(s in name for s in sorts for name in row.get('for', ()))]
+
+def maps_asked(question: str) -> list[str]:
+    return [name for name, m in maps().items() if re.search(rf'\b(?:{m["asked"]})', question, re.IGNORECASE)]
+
+
+def map_text(name: str) -> str:
+    """One kind's map: a line a decision, with the keys of the rows that answer it."""
+    if name not in maps():
+        raise ValueError(f'no map {name}; there are {", ".join(maps())}')
+    lines = [f'- {p["decision"]}: {", ".join(p["rows"])}' + ('' if p['state'] == 'closed' else f' [{p["state"]}]')
+             for p in maps()[name]['places']]
+    return '\n'.join([f'Map of {name}: decision: rows [weak = shop judgement, open = nobody has said]. '
+                      'Read rows by name (`rows`).', *lines])
+
+
+def rows_text(keys: list[str]) -> str:
+    """The named decided rows, whole."""
+    held = decisions()
+    unknown = [k for k in keys if k not in held]
+    if unknown:
+        raise ValueError(f'no decided row {", ".join(unknown)}; take the keys from a map')
+    by_question = {f.title: f for f in index()[0] if f.where.startswith(DECISIONS)}
+    return '\n'.join(f'{k}\n{by_question[held[k][1]["question"]].show(1500)}' for k in keys)
+
+
+def nearest(question: str, names: list[str], limit: int = NEAREST) -> list[str]:
+    """The rows of those maps nearest a question, best first: rarer shared words weigh more, the decision's name most.
+    A guess, to be shown as one."""
+    facts, _, _, _ = index()
+    often = _loose_seen()
+    asked = loose([w for w in words(question) if not w[0].isdigit()]) - FRAMING
+    idf = {w: math.log(1 + (len(facts) - often[w] + .5) / (often[w] + .5)) for w in asked}
+    held = decisions()
+    best: dict[str, float] = {}
+    for name in names:
+        for place in maps()[name]['places']:
+            for key in place['rows']:
+                if key not in held:
+                    continue
+                row = held[key][1]
+                named = asked & loose(words(f'{place["decision"]} {key.replace("_", " ")} {row["question"]}'))
+                said = asked & loose(words(f'{row["when"]} {row["answer"]} {" ".join(place["axes"])}'))
+                score = 2 * sum(idf[w] for w in named) + sum(idf[w] for w in said - named)
+                best[key] = max(score, best.get(key, 0))
+    return sorted(best, key=lambda k: -best[k])[:limit]
+
+
+def not_sure(question: str, names: list[str]) -> str:
+    """What is said instead of a bare miss: the nearest rows of the maps, plainly marked. Empty without a map."""
+    keys = nearest(question, names)
+    if not keys:
+        return ''
+    return (f'NOT SURE: the nearest {len(keys)} decisions of the map of {", ".join(names)}. Use one only if it is about '
+            f'your question; else it is not answered.\n{rows_text(keys)}')
 
 
 def covers(fact: Fact) -> str:
@@ -485,11 +541,16 @@ def covers(fact: Fact) -> str:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    p.add_argument('question', nargs='+')
+    p.add_argument('question', nargs='*')
+    p.add_argument('--map', choices=list(maps()), help="one kind's decisions and the rows that answer them")
+    p.add_argument('--rows', nargs='+', help='decided rows by key, whole')
     p.add_argument('--kind', action='append', default=[], choices=list(KINDS))
     p.add_argument('--limit', type=int, default=8)
     p.add_argument('--hide', action='append', default=[], help='a design id whose own measurements stay closed')
     a = p.parse_args(argv)
+    if a.map or a.rows:
+        print('\n\n'.join(filter(None, (map_text(a.map) if a.map else '', rows_text(a.rows) if a.rows else ''))))
+        return 0
     found = ask(' '.join(a.question), a.limit, tuple(a.kind), tuple(a.hide))
     question = ' '.join(a.question)
     answered = answers(question, found)
@@ -497,9 +558,9 @@ def main(argv=None) -> int:
         print('NOT IN THE POOL: no line carries what is asked. Do not take a number from the related lines below; '
               'write this question down as a miss.' + ('\n\nrelated only:' if found else ''))
     print('\n'.join(f'{covers(f)}\n{f.show()}' for f in found))
-    titles = decided_for(question)
-    if titles:
-        print('\ndecided for what you named (ask one of these in its own words):\n  ' + '\n  '.join(titles))
+    guess = not_sure(question, maps_asked(question)) if not answered or len(answered) < 2 else ''
+    if guess:
+        print('\n' + guess)
     if answered:
         print(CHECK)
     return 0 if answered else 1

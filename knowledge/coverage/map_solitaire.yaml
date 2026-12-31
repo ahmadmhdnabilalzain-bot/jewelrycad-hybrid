@@ -1,5 +1,7 @@
 # The decisions a designer takes from photo to castable file for a solitaire, in order. Format: map_pave_eternity.yaml.
 kind: solitaire
+for: [ring.solitaire]
+asked: 'solitaire|engagement'
 places:
   - {decision: finger size to bore, axes: [ring size], rows: [us_size_to_bore], state: closed}
   - {decision: stone size from carat or photo, axes: [shape, carat], rows: [melee_sizes], state: weak}

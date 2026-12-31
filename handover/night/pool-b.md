@@ -6,9 +6,9 @@ Branch `claude/night-pool-b`, night of 30 December.
 
 | Kind | Map (decisions in order, with their axes) | New rows | Places | Closed | Weak (grade C) | Open |
 |---|---|---|---|---|---|---|
-| Sculpted heads and figures | `knowledge/coverage/map_sculpted_heads.tsv` | `knowledge/decisions/heads.yaml` (28) | 37 | 23 | 13 | 1 |
-| Openwork and scroll | `knowledge/coverage/map_openwork_scroll.tsv` | `knowledge/decisions/openwork.yaml` (22) | 30 | 20 | 9 | 1 |
-| Necklace and chain | `knowledge/coverage/map_necklace_chain.tsv` | `knowledge/decisions/chains.yaml` (17) | 34 | 16 | 17 | 1 |
+| Sculpted heads and figures | `knowledge/coverage/map_sculpted_heads.yaml` | `knowledge/decisions/heads.yaml` (28) | 37 | 23 | 13 | 1 |
+| Openwork and scroll | `knowledge/coverage/map_openwork_scroll.yaml` | `knowledge/decisions/openwork.yaml` (22) | 30 | 20 | 9 | 1 |
+| Necklace and chain | `knowledge/coverage/map_necklace_chain.yaml` | `knowledge/decisions/chains.yaml` (17) | 34 | 16 | 17 | 1 |
 
 "Closed" is grade A or B. Many A rows rest on one or two measured pieces, and each row's `basis` says so.
 Weak and open places are in `knowledge/open_questions.yaml` with who can answer them.

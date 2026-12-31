@@ -269,6 +269,30 @@ def _decided(page: Page, reading: Reading) -> None:
         page.gaps.append('no decided answer belongs to this piece')
 
 
+def maps_of(reading: Reading) -> list[str]:
+    """The decision maps of a piece: every map filed for its kind or for one of its elements or techniques."""
+    names = _names(reading) | {reading.kind} | {e.technique for e in reading.elements}
+    said = ' '.join(f'{e.name} {e.technique} {e.words}' for e in reading.elements)
+    return [name for name, m in know.maps().items()
+            if any(covers(item, n) for item in m['for'] for n in names)
+            or name == 'pave_eternity' and re.search(ALL_ROUND, said, re.IGNORECASE)]
+
+
+def _maps(page: Page, reading: Reading) -> None:
+    """The map of the piece's kinds, keys only: the designer picks the row, no search by words between."""
+    names = maps_of(reading)
+    if not names:
+        return
+    page.head('## Map of decisions', 'decided')
+    page.add('In the order they are taken. Take the rows from here by name (the `rows` tool); use `ask` only for what '
+             'the map does not name.')
+    for name in names:
+        page.add(f'{name}:')
+        for place in know.maps()[name]['places']:
+            if place['state'] != 'open':
+                page.add('  ' + ', '.join(place['rows']))     # no dash: a dash is a decided row with its answer
+
+
 def _sizes(page: Page, book: dict) -> None:
     page.head('## How sure the sizes are', 'sizes')
     page.refs('From a front photo', book['everything']['size'], WRONG, keep=True)
@@ -385,6 +409,7 @@ def brief(reading: Reading, without: tuple[str, ...] = ()) -> str:
     page.add('Grade of a figure: A measured, standard, museum, laboratory or patent; B a maker\'s or caster\'s data; C forum, '
              'shop or our judgement: ask the caster or measure before it decides the build.')
     _decided(page, reading)
+    _maps(page, reading)
     _kind(page, reading, book)
     _elements(page, reading, book)
     _conditional(page, reading, book)

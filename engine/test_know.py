@@ -108,10 +108,19 @@ def test_a_row_is_found_when_it_is_asked_another_way():
     assert not missed, f'the pool holds these and did not give them: {missed}'
 
 
-def test_a_named_sort_lists_what_is_decided_for_it():
-    said = know.decided_for('Can the client sleep and garden in a rubover ring?')
-    assert any(line.startswith('bezel_wear: ') for line in said) and len(said) >= 15, said
-    assert know.decided_for('how is a box clasp made') == []
+def test_a_map_gives_its_rows_and_a_row_is_read_by_name():
+    said = know.map_text('solitaire')
+    assert '- ' in said and 'solitaire_claw_count' in said
+    row = know.rows_text(['solitaire_claw_count'])
+    assert row.startswith('solitaire_claw_count\n[rule] ') and 'source: knowledge/decisions/solitaire.yaml:' in row
+
+
+def test_a_question_the_words_miss_gets_the_nearest_rows_marked_not_sure():
+    question = 'Can the client sleep and garden in a rubover ring?'
+    assert know.maps_asked(question) == ['bezel'] and not know.answers(question, know.ask(question))
+    said = know.not_sure(question, know.maps_asked(question))
+    assert said.startswith('NOT SURE') and len(know.nearest(question, ['bezel'])) == 5
+    assert know.maps_asked('how is a box clasp made') == [] and know.not_sure('how is a box clasp made', []) == ''
 
 
 def test_each_answer_says_what_it_covers():

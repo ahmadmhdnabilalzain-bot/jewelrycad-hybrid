@@ -1,5 +1,7 @@
 # The decisions a designer takes for a bezel, collet or tube setting, photo to castable file, in order; rows are in knowledge/decisions/.
 kind: bezel
+for: [head.bezel, setting.bezel_tube]
+asked: 'bezel|collet|rub(?:bed)?[- ]?over'
 places:
 - decision: full, half or partial bezel
   axes: [stone shape, stone hardness]
