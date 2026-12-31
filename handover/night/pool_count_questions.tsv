@@ -1,0 +1,101 @@
+kind	id	question
+solitaire	S01	For a 6.5 mm round solitaire with four claws, how far should the pavilion point stay above the inside of the shank?
+solitaire	S02	How much narrower should a solitaire shank get just under the head than at the bottom, for a 1 carat stone on a size 6 ring?
+solitaire	S03	At what angle do the claws of a six claw solitaire lean in from the gallery to the girdle of a 7 mm stone?
+solitaire	S04	On a tulip head solitaire with an 8 x 6 mm oval, how high above the finger should the table of the stone sit for daily wear?
+solitaire	S05	For a 5 mm princess solitaire, how thick is the V claw metal that wraps each corner?
+solitaire	S06	Where does the lower gallery rail of a basket head sit, as a height between the culet and the girdle, on a 6 mm stone?
+solitaire	S07	How wide a gap should be left under a solitaire head so a straight wedding band can sit flush against it?
+solitaire	S08	What claw tip shape and diameter suits a 0.3 carat round in a delicate solitaire?
+solitaire	S09	For a cathedral solitaire, how high up the head do the shoulders meet it for a 6.5 mm stone?
+solitaire	S10	How is a 10 x 8 mm emerald cut solitaire kept from leaning and turning on the finger: what bottom width and shank weight?
+pave_eternity	P01	On a 2 mm wide band, what is the largest pave stone that still leaves enough metal at both edges?
+pave_eternity	P02	In a full eternity ring of 2 mm stones, how much gap must stay between neighbouring girdles so the ring does not crack when worn?
+pave_eternity	P03	How far down the sides of the finger should pave go on a half eternity so it can still be resized by two sizes?
+pave_eternity	P04	For U-cut pave on a 1.8 mm shank, how deep and how wide is the U cut between two stones?
+pave_eternity	P05	How is the number of stones chosen for a size 7 full eternity of 2.5 mm rounds so the last one closes evenly?
+pave_eternity	P06	In a three row pave band 4 mm wide, how much are the rows offset from each other and what stays between rows?
+pave_eternity	P07	What claw diameter for shared claws between 3 mm stones in an eternity ring?
+pave_eternity	P08	How thick must the band be under 1.3 mm pave so the seats and holes do not break through the inside?
+pave_eternity	P09	Where stones of a pave field grade in size from 1.5 to 1.0 mm, how much may two neighbours differ before the eye sees a step?
+pave_eternity	P10	What holds the end stone of a pave row where the row stops on a tapering shoulder?
+bezel_signet	B01	For an oval 10 x 8 mm cabochon in a full bezel, how high does the bezel wall rise over the girdle edge?
+bezel_signet	B02	What taper in degrees should the outside of a bezel have on a 6 mm round so it looks light but sets well?
+bezel_signet	B03	How wide are the openings of a half bezel on a 7 mm round, in degrees of the girdle left bare?
+bezel_signet	B04	Under a bezel set cabochon, how wide should the seat ledge be and should the back be open?
+bezel_signet	B05	On a men's oval signet of 14 x 12 mm, how thick is the table so it can be hand engraved 0.5 mm deep?
+bezel_signet	B06	How is a heavy signet ring hollowed from the back: what wall under the engraved face and at the sides?
+bezel_signet	B07	How wide should the bottom of the shank be on a signet with a 16 mm head, size 10?
+bezel_signet	B08	Should a signet table be flat or domed, and by how much is a domed one crowned over 13 mm?
+bezel_signet	B09	What border width is left round an intaglio on a cushion signet face?
+bezel_signet	B10	For a flush set 2.5 mm stone in a signet band, how thick must the band be and how far below the surface does the table sit?
+openwork_scroll	O01	In a pierced scroll band, what is the thinnest a scroll arm may be where it curls free of the others?
+openwork_scroll	O02	How large a touching area do two scrolls need where they meet so the joint does not break?
+openwork_scroll	O03	How should a scroll taper from its root to its eye: what ratio of width?
+openwork_scroll	O04	In openwork on a 6 mm wide ring, how much solid rail stays at each edge of the band?
+openwork_scroll	O05	How small can a pierced hole be in a 1.2 mm thick plate and still cast and polish clean?
+openwork_scroll	O06	In a filigree pendant of 30 mm, what wire is the outer frame and what wire the inner curls?
+openwork_scroll	O07	Should openwork walls be bevelled or straight through, and by what angle are they opened to the back?
+openwork_scroll	O08	How is a dome of openwork over a finger stopped from snagging clothing and hair?
+openwork_scroll	O09	How much of the surface of an openwork bangle may be open before it bends in wear?
+openwork_scroll	O10	For milgrain along the edge of a scroll, what bead diameter and spacing?
+sculpted_head	H01	For a lion head ring 18 mm wide, how deep must the carving around the eyes be to read at arm's length?
+sculpted_head	H02	How thick should the walls be when a sculpted animal head on a ring is hollowed from inside?
+sculpted_head	H03	What is the thinnest an ear tip or horn tip of a ring figure may be so it survives wear?
+sculpted_head	H04	How far may a sculpted head stand above the finger on a ring worn every day?
+sculpted_head	H05	How is fur texture cut on a panther ring: groove width, depth and direction?
+sculpted_head	H06	For a serpent wrapping twice round the finger, what body diameter at the neck and at the tail tip?
+sculpted_head	H07	How are stone eyes of 1.5 mm set into a sculpted animal head: bezel, beads or gypsy?
+sculpted_head	H08	Where do the shoulders of a figural ring meet the band so there is no step against the neighbouring fingers?
+sculpted_head	H09	How much should a small human face on a ring be exaggerated in relief compared with true proportions?
+sculpted_head	H10	How wide may a sculpted ring head be across the knuckle before the fingers cannot close?
+pendant	N01	Where is the bail placed on an asymmetric pendant so it hangs level?
+pendant	N02	What is the usual height of a solitaire pendant with its bail for a 6 mm stone?
+pendant	N03	How thick should a 25 mm coin style disc pendant be so it does not feel cheap or bend?
+pendant	N04	What inside size must a bail have to take a 3 mm curb chain with its clasp?
+pendant	N05	How much may a large pendant weigh before it pulls a 1.5 mm chain out of shape?
+pendant	N06	How is the back of a pave heart pendant finished behind the stones?
+pendant	N07	For a drop pendant of two linked parts, what jump ring wire and diameter lets them swing without tipping forward?
+pendant	N08	What width and depth do the side walls of a photo locket of 22 mm need to take two pictures?
+pendant	N09	How deep should the dish be behind an enamelled pendant face, and how high the cell walls?
+pendant	N10	For a cross pendant 30 mm tall, where on the upright does the crossbar sit and how thick are the arms?
+earring	E01	What post diameter and length for a stud earring in 18k for an ordinary lobe?
+earring	E02	How deep and how far from the post end is the notch for a butterfly back cut?
+earring	E03	What is the most one drop earring may weigh for comfortable all day wear?
+earring	E04	For a huggie of 12 mm inside diameter, what tube cross section and where does the hinge sit?
+earring	E05	Where is the post placed behind a 9 mm stud so the face does not tip forward on the lobe?
+earring	E06	How large an inner diameter and wire thickness for a plain 30 mm hoop that keeps its shape?
+earring	E07	How are the tiers of a chandelier earring joined so they move but do not tangle?
+earring	E08	What basket height for a 5 mm round stud so it sits close to the ear but takes a back?
+earring	E09	Should the two earrings of a figural pair be mirrored, and which way does each face?
+earring	E10	How long is a lever back and where does its hinge go for a 15 mm drop?
+necklace_chain	C01	What wire diameter and link length for an 18k curb chain 50 cm long that carries a 4 gram pendant?
+necklace_chain	C02	How does the link size graduate from centre to clasp in a graduated collar?
+necklace_chain	C03	What length is a choker, a princess and a matinee necklace for a woman?
+necklace_chain	C04	How much gap must two neighbouring station links have so a necklace lies flat on the neck curve?
+necklace_chain	C05	What size of lobster clasp suits a 4 mm wide chain?
+necklace_chain	C06	How is a rigid front section of a necklace curved so it follows the collarbone?
+necklace_chain	C07	In a tennis necklace of 3 mm stones, how long is each link and how much play at the joint?
+necklace_chain	C08	Where do the chains attach on a centre motif 60 mm wide so it does not flip over?
+necklace_chain	C09	What gap should a soldered jump ring allow in a rolo link of 1 mm wire so links move freely as cast?
+necklace_chain	C10	How much does a 45 cm cable chain of 1 mm wire weigh in 18k?
+bracelet_bangle	G01	What inside width and depth for an oval bangle for a 16 cm wrist?
+bracelet_bangle	G02	How many knuckles and what pin diameter for the hinge of a 5 mm wide hinged bangle?
+bracelet_bangle	G03	How long and thick is the tongue of a box clasp on a 6 mm bracelet, and how much spring lift?
+bracelet_bangle	G04	What safety catch goes on a box clasp and where is it placed?
+bracelet_bangle	G05	How much clearance per side between hinge knuckles when the bangle is cast in two halves?
+bracelet_bangle	G06	How large an opening does a cuff need to go over the wrist, and how much may it be bent?
+bracelet_bangle	G07	What play in degrees does each joint of a link bracelet need to wrap the wrist?
+bracelet_bangle	G08	How is the weight of a heavy bracelet clasp balanced so the face stays on top of the wrist?
+bracelet_bangle	G09	For a tennis bracelet of 2.5 mm stones, what is the usual length and the number of links?
+bracelet_bangle	G10	How thick should a solid slip-on bangle of 4 mm width be so it keeps its round shape?
+casting_finishing	F01	How much larger must the model be to allow for shrinkage in 18k yellow casting from a resin print?
+casting_finishing	F02	How much metal is lost to filing and polishing on a flat face, so how much to add in the model?
+casting_finishing	F03	Where is the sprue put on a ring with a heavy head and a thin shank?
+casting_finishing	F04	What is the largest ratio of thick to thin section next to each other before porosity appears?
+casting_finishing	F05	What inside radius should a concave corner have so a polishing tool reaches it?
+casting_finishing	F06	Which surfaces of a two tone ring are plated or polished before the parts are joined?
+casting_finishing	F07	How thick is rhodium plating on white gold and does it change the fit of parts?
+casting_finishing	F08	What surface finish is given inside a ring shank, and how is a comfort fit dome measured?
+casting_finishing	F09	How deep must a hallmark area be and how large a flat for the stamps inside a 2 mm shank?
+casting_finishing	F10	At what layer height and orientation is a ring resin printed so the polished faces stay smooth?

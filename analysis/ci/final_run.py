@@ -27,7 +27,7 @@ import ci_shards as c  # noqa: E402
 
 HEAVY = ('engine/test_fine_detail.py', 'engine/test_texture_geometry.py')
 OWN = ('tools/test_launch_gate_c.py', 'engine/bench/test_sign_off_complete.py', 'engine/test_handed_over.py',
-       'engine/test_seat_detect.py')     # long: a shard each, so none of them holds up a shared one
+       'engine/test_handed_over_folder.py', 'engine/test_seat_detect.py')     # long: a shard each, so none of them holds up a shared one
 JOBS, SHARD_MINUTES = 2, 75
 LIMIT_SECONDS = 3 * 60 * 60                # only to name a hung file; CI's own 25 minutes cut off files that pass
 ENV = c.ENV | {'CI': 'true', 'REQUIRE_BLENDER': '1'}
