@@ -1290,12 +1290,17 @@ def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str
     invent=False (a job's own render, #285): never a stone the job did not seat; a detected seat without a
     placement stays empty and fails the render gate (W2: raw Tripo metal got red stones in its pits). fills: the solids
     laid into the metal after casting (enamel, onyx): a cell that holds one is no seat, however like one it looks.
-    photo_stones: how many stones the order's photo shows; fewer handed over is a fault. `faults` in the report are
-    reasons to refuse that name no seat (also: a seat record that covers only part of the piece)."""
+    photo_stones: how many stones the order's photo shows; a count outside the sign-off's tolerance of it is a fault,
+    one inside it is said in the report's `count_line`. `faults` in the report are reasons to refuse that name no seat
+    (also: a seat record that covers only part of the piece)."""
     stones = list(stones or [])
     faults = []
-    if photo_stones is not None and len(stones) < photo_stones:
-        faults.append(f"{len(stones)} stones handed over where the photo shows {photo_stones}")
+    said = None
+    if photo_stones is not None:
+        from final_check import count_line, count_tolerance  # the sign-off's own tolerance; imports much of the engine
+        if abs(len(stones) - photo_stones) > count_tolerance(photo_stones):
+            faults.append(f"{len(stones)} stones handed over where the photo shows {photo_stones}")
+        said = count_line(len(stones), photo_stones)
     if seats is None:
         seats = detect_seats(mesh) if detect else []
     if len(fills):
@@ -1332,5 +1337,6 @@ def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str
            "seats_covered": len(covered), "empty_seats": len(missing), "openings": len(openings),
            "empty": [s.to_json() for s in missing][:50],
            "kinds": {k: sum(s.kind == k for s in seats) for k in ("cut", "claw")},
-           "sizes_mm": sorted({round(s.d, 2) for s in seats})[:40], "faults": faults}
+           "sizes_mm": sorted({round(s.d, 2) for s in seats})[:40], "faults": faults,
+           **({"count_line": said} if said else {})}
     return stones, rep
