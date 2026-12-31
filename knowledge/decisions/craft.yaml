@@ -189,12 +189,12 @@ decisions:
 
   inside_inscription_size:
     question: How tall must an inscription inside a ring be so it stays readable after wear?
-    when: engraving inside a ring or bracelet, a date or words on the inside face
+    when: "engraving inside a ring or bracelet, a date or words on the inside face; how tall the lettering must be to stay readable"
     for: [motif.lettering, ring, engraving]
     page: agent/skills/lettering.md
     answer: Letters 1.5 to 2.5 mm high, line 0.2 to 0.3 wide and 0.2 to 0.3 deep, on a flat or gently domed inside at least 0.5 mm wider than the letters; usually engraved or laser marked after casting, never cast. Ask the engraver; measure it on the model
     grade: C
-    basis: our judgement; casting floors (raised_and_engraved_letters) are for cast lettering, not hand or laser engraving; ask the engraver
+    basis: "our judgement; casting floors (raised_and_engraved_letters) are for cast lettering, not hand or laser engraving; ask the engraver; an inside ring engraver lists 1.5 to 2.0 mm a character (search excerpt, page not opened)"
     agrees: []
     supersedes: []
 
@@ -225,9 +225,9 @@ decisions:
     when: quoting a lead time to a customer
     for: [every]
     page: agent/skills/finish_plan.md
-    answer: 'No sourced figure: add up model and approval, print, casting, finishing, setting, hallmarking and any bought part; quote only after the caster and setter give theirs, ask them'
+    answer: "About 4 to 6 weeks after the design is approved; a simple solitaire with the stone in stock 3 to 4; complex or multi stone work 8 or more. Quote only after the caster and setter give theirs; ask them"
     grade: C
-    basis: our judgement; ask the caster
+    basis: "retail jewellers' own pages on custom rings (Whiteflash and others) (search excerpt, page not opened); not a trade standard"
     agrees: []
     supersedes: []
 

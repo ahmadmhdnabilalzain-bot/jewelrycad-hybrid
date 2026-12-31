@@ -156,7 +156,7 @@ def omega_back(karat: int = 18, size: str = "medium") -> Joint:
         raise JointError(f"omega back: clip engages the notch by {engage:.2f} < {MIN_ENGAGE}")
 
     def rod(radius: float, z0: float, z1: float):
-        return m3d.Manifold.cylinder(float(z1 - z0), float(radius), float(radius), 64).translate([0, 0, float(z0)])
+        return m3d.Manifold.cylinder(float(z1 - z0), float(radius), float(radius), 96).translate([0, 0, float(z0)])
 
     hole_top = -boss_h + depth
     seat = rod(boss_d / 2, -boss_h, 0.0) - rod(r + 0.025, -boss_h - 1, hole_top)
