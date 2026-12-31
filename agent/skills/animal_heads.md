@@ -35,7 +35,7 @@ nothing: take the nearest one and adjust its landmarks.
 Worked example: the ram, `analysis/opus_sculptor_ram/` (`clay.py` the tools, `form.py` the forms); proof, photo | before | after: `analysis/night/ram/before_after_1.jpg`.
 - An outline within .1 mm says nothing about planes. Look at the clay in the photo's own light (`checks/kit/stage.py`) with the photo's outline over it, close up, in every view.
 - Brow, socket and tear gutter are ONE job, solved in all views together. Draw the brow's edge and the gutter's floor in two photos each: where their sight lines meet is the true depth
-  (they missed each other by .01 mm; the floor lay .65 to .9 mm under our smooth cheek). Then one ruled plane from edge to floor (`face` in `form.py`) makes shelf, socket and gutter at once. A crease cut into a smooth cheek never did. Proof: `before_after_1.jpg`, first two rows.
+  (they missed each other by .01 mm; the floor lay .65 to .9 mm under our smooth cheek). Then one ruled plane from edge to floor (`face` in `form.py`) makes shelf, socket and gutter at once. A crease cut into a smooth cheek never did. Proof: `before_after_1.jpg`, rows 10 and 11.
 - A flat cut meant for one form (`Clay.facet`) also cuts whatever stands before it: the disc's flats had sliced the cobra's neck. Give it a reach (`within`).
 - Eye: an almond grown into a thin lid, a cut only at its front corner; a bead on the floor of a punched socket reads as a loose egg. Brow: a crease, firm only to its corner. Muzzle: a proud pad between two channels.
 - A nose bridge must roll into the cheek. Rings through few points leave a ridge down its whole length: take the section's first four waves (`even` in `form.py`).
