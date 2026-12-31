@@ -15,6 +15,7 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 
+import castability
 import seats
 from bench import checklist, finish, quick_check
 from bench.piece import Piece
@@ -191,6 +192,23 @@ def test_the_command_runs_a_build_and_says_what_it_leaves_out():
         assert quick_check.main(f'{folder}/build.py', 'photo.jpg') == 1
     said = out.getvalue()
     assert 'REFUSED bodies: 2' in said and 'not checked:' in said and all(w in said for w in quick_check.NOT_CHECKED), said
+
+
+def test_the_place_named_for_a_ring_shaped_thin_patch_is_on_the_metal():
+    """A thin rim round an opening: the average of its faces is the middle of the opening, where nothing is. A judge's
+    reader went there, found a stone and no metal, and took the 0.17 mm for a phantom."""
+    washer = m3d.Manifold.cylinder(0.25, 3.0, 3.0, 96, True) - m3d.Manifold.cylinder(1.0, 2.0, 2.0, 96, True)
+    said = []
+    real = castability.risky_walls
+    castability.risky_walls = lambda F, g: said.extend(real(F, g)) or []
+    try:
+        castability.analyse(mesh(washer).triangles, kind='pendant', karat=18, scale=1.0)
+    finally:
+        castability.risky_walls = real
+    at = [np.array([float(v) for v in m.split(',')]) for line in said for m in re.findall(r'mm at \[([^\]]+)\]', line)]
+    assert at, said
+    for place in at:
+        assert 1.99 <= np.hypot(place[0], place[1]) <= 3.0 and abs(place[2]) <= 0.13, (place, said)
 
 
 if __name__ == '__main__':

@@ -1059,6 +1059,7 @@ WELL_DEPTH_X, WELL_REACH_MM = 2.0, 1.6       # a blind hole up to 3.2 mm wide
 HOLE_SKY = 0.03                       # a crevice between beads or claws sees more of the sky than a well does
 BORE_MM, BORE_LONG_MM, BORE_REACH_MM = 0.6, 0.8, 6.0      # the narrowest and shortest bore, the widest looked for
 HOLLOW_AREA_MM2 = 0.5                                     # the web between two bores is a strip
+BLIND_BORE_MM, BLIND_BORE_X = 0.5, 0.5        # a blind hole: this deep, and this share of its width; less is a dimple
 
 
 def _surface(metal: trimesh.Trimesh):
@@ -1131,7 +1132,7 @@ def _closed_round(man, m, n, axis, reach: float = BORE_REACH_MM) -> list | None:
 
 def _bore_behind(man, p, n) -> bool:
     """Whether the air a face looks into is a bore or a cavity: its cross-section closed all round, at least BORE_MM
-    wide, and closed on for BORE_LONG_MM and most of its own width. A flange stands in open air, a crevice between
+    wide, and closed on for BORE_LONG_MM and most of its own width, or a blind hole (_blind_hole). A flange stands in open air, a crevice between
     beads is narrower, and a field inside a rim is shallower than it is wide."""
     hit = _first(man, p + 1e-4 * n, p + BORE_REACH_MM * n)
     if hit is None:
@@ -1151,9 +1152,27 @@ def _bore_behind(man, p, n) -> bool:
                 if man.ray_cast(at, step) or _closed_round(man, step, n, axis) is None:
                     break
                 at, length = step, length + 0.2
-        if length >= need - 1e-9:
+        if length >= need - 1e-9 or _blind_hole(man, m, n, axis, 2 * float(np.median(ring))):
             return True
     return False
+
+
+def _blind_hole(man, m, n, axis, wide: float) -> bool:
+    """Whether the closed air at `m` is a hole with a floor one way along `axis` and its mouth the other, deep enough
+    that the metal round it is a ring wall (a post's boss) and no flat dimple."""
+    floors, depth = 0, 0.0
+    for way in (1, -1):
+        at = m
+        for _ in range(int(BORE_REACH_MM / 0.05)):
+            step = at + 0.05 * way * axis
+            hit = _first(man, at, step)
+            if hit is not None:
+                floors, depth = floors + 1, depth + float(np.linalg.norm(np.asarray(hit.position) - at))
+                break
+            if _closed_round(man, step, n, axis) is None:
+                break
+            at, depth = step, depth + 0.05
+    return floors == 1 and depth >= max(BLIND_BORE_MM, BLIND_BORE_X * wide) - WELL_READ_MM
 
 
 def _under_a_seat(points, stones) -> float:

@@ -151,7 +151,7 @@ def _cross(body: m3d.Manifold, clear: m3d.Manifold, width: float) -> tuple[m3d.M
     made = m3d.Manifold.batch_hull([ball(-reach, z), ball(reach, z)])
     for dx in (-reach, reach):
         made += m3d.Manifold.batch_hull([ball(dx, z), ball(dx, body.bounding_box()[2] + CROSS_D / 2)])
-    made += _disc(x, y, z - CROSS_D / 2, z + CROSS_D / 2, width / 2)
+    made += m3d.Manifold.cylinder(CROSS_D, width / 2, width / 2, 96).translate([float(x), float(y), float(z - CROSS_D / 2)])
     return made, np.array([x, y])
 
 
