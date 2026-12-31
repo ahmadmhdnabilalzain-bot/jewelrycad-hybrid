@@ -181,7 +181,7 @@ ROW_BEAD_NOTE = ("Row beads: the cast file carries them as ball-topped pins at t
                  "and rounds it with a beading tool. The pictures show the beads as set.")
 
 
-def _row_beads(placed: list) -> list:
+def _row_beads(placed: list, *, karat: int) -> list:
     """At each junction a pair of beads, one each side of the row line, each biting both neighbours; on a stone's open
     side (a run's end, a wide gap) its own pair on the diagonals. One bead size a row, grown from ROW_BEAD_X_STONE only as
     far as the pair needs to stand apart: smaller beads doubled into lumps, one bead left two opposite points."""
@@ -189,8 +189,8 @@ def _row_beads(placed: list) -> list:
     from cad.plan import _bead, _own_beads, stone_frame, BEAD_BITE_MM, BEAD_LIFT
     P = [np.asarray(s.position, float) for s in placed]
     D = [min(s.size_mm) for s in placed]
-    bd = max(ROW_BEAD_MIN_MM, ROW_BEAD_X_STONE * max(D))
-    largest = 1.35 * max(seats.bead_diameter(d) for d in D)  # a junction that asks for more is a gap, not two neighbours
+    bd = max(ROW_BEAD_MIN_MM, ROW_BEAD_X_STONE * max(D), seats.bead_floor(max(D), karat))
+    largest = 1.35 * max(seats.pave_bead(d, karat) for d in D)  # a junction that asks for more is a gap, not two neighbours
 
     def pair(i: int, j: int, bd: float):
         """(from stone i along the row, off the row line) of the pair's beads, or None where they would not bite both
@@ -240,6 +240,6 @@ def build(d: dict, e: dict, karat: int) -> list[Part]:
         from cad.plan import _stones_of, seat_stones
         solid = _strip(RIBBON, float(p["w"]), float(p["t"]), r0, "the pave ribbon")
         cutters, _, placed = seat_stones(_stones_of(d, e["name"]), e["name"], karat)
-        return [Part(e["name"], "setting", solid, placed, cutters=cutters, retainers=_row_beads(placed),
+        return [Part(e["name"], "setting", solid, placed, cutters=cutters, retainers=_row_beads(placed, karat=karat),
                      meta={"row_beads": True})]
     raise PlanGap(f"no builder for {e['template']} ({e['name']})")

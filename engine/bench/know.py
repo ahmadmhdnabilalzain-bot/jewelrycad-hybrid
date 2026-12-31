@@ -509,10 +509,15 @@ def rows_text(keys: list[str]) -> str:
     return '\n'.join(f'{k}\n{by_question[held[k][1]["question"]].show(1500)}' for k in keys)
 
 
-def _row(key: str, row: dict, cap: int | None) -> str:
+SHORTEST = 48            # words an answer is never cut below on a page: a shorter cut drops its number or its 'not'
+
+
+def _row(key: str, row: dict, cap: int | None, bare: bool = False) -> str:
     """A decided row on the page: id, question, answer, grade. `cap` words: whole sentences up to there."""
     answer = ' '.join(str(row['answer']).split())
-    if cap and len(answer.split()) > cap:
+    if cap and len(answer.split()) > cap and row.get('short'):     # written by hand to hold every number and 'not'
+        answer = f'{" ".join(str(row["short"]).split())} … (whole: rows {key})'
+    elif cap and len(answer.split()) > cap:
         kept = ''
         for sentence in re.split(r'(?<=[.;]) (?=\S)', answer):
             if kept and len(f'{kept} {sentence}'.split()) > cap:
@@ -521,15 +526,18 @@ def _row(key: str, row: dict, cap: int | None) -> str:
         if kept != answer:
             answer = f'{kept} … (whole: rows {key})'
     ours = 'our choice (not proven): ' if row['grade'] == 'C' else ''
+    if bare and not re.match(r'(?:yes|no)\b', answer, re.IGNORECASE):     # the place's heading names the decision
+        return f'[{key}] {ours}{answer} [grade {row["grade"]}]'
     return f'[{key}] {row["question"]}\n  -> {ours}{answer} [grade {row["grade"]}]'
 
 
 def reading_page(names: list[str], closed=lambda said: False, limit: int = PAGE_WORDS) -> str:
     """Every decided place of those maps, in full and in the order it is taken: the page a designer reads before any
-    search. Over `limit` words the answers lose their later sentences; a place is never left out."""
+    search. Over `limit` words the answers lose their later sentences, never below SHORTEST words; a page still over
+    then drops the question lines. A place is never left out."""
     held, filed = decisions(), maps()
 
-    def said(cap):
+    def said(cap, bare=False):
         seen, out = set(), []
         for name in names:
             out.append(f'## {name.replace("_", " ")}')
@@ -543,14 +551,16 @@ def reading_page(names: list[str], closed=lambda said: False, limit: int = PAGE_
                     if key in seen:
                         out.append(f'[{key}] read above')
                     elif not closed(f'{path.relative_to(ROOT).as_posix()}#{key} {row["question"]} {row["answer"]}'):
-                        out.append(_row(key, row, cap))
+                        out.append(_row(key, row, cap, bare))
                     seen.add(key)
         return '\n'.join(out)
 
     cap, body = None, said(None)
-    while len(body.split()) > limit - 60 and (cap is None or cap > 12):
+    while len(body.split()) > limit - 60 and (cap is None or cap > SHORTEST):
         cap = 80 if cap is None else cap - 8
         body = said(cap)
+    if len(body.split()) > limit - 60:
+        body = said(cap, bare=True)
     head = (f'# Read first: what is already decided for {", ".join(n.replace("_", " ") for n in names)}'
             f'{"" if cap is None else " (long answers cut; `rows` gives them whole)"}\n'
             'Read this page before any search. `ask` only for what is not on it; what neither has is written down as '

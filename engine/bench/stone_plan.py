@@ -30,6 +30,7 @@ HOLE_R, HOLE_LEN = 0.12, 0.35       # mm: the investment's way to the culet, pro
 COLOURED = ('ruby', 'sapphire', 'emerald')      # gems that zirconia of the same colour stands in for
 GAP_SLACK = 0.002           # mm
 OVER_SHARE = 0.96           # of the girdle outline: metal inside it, above the girdle, is over the crown
+SEAT_CLEAR_MM = 0.02        # how far inside its outline metal may stand before it is in the stone's way
 HANG_MM3 = 1e-3             # claw metal reaching in over the girdle past what stands under it: the stone cannot drop in
 SEARCH_MM = 2.0             # mm: how far a refusal looks for where the stone would sit
 SEARCH_STEP = 0.02          # mm
@@ -131,6 +132,19 @@ def _overhang(man, stone) -> float:
     carried = local.slice(bottom).offset(GAP_SLACK * 10, m3d.JoinType.Miter, 2.0)
     above = m3d.Manifold.extrude(outline, 0.55 * d).translate((0, 0, 0.5 * quality.GIRDLE * d))
     return (((local ^ above) - m3d.Manifold.extrude(carried, 0.7 * d).translate((0, 0, bottom))).volume())
+
+
+def way_in(man, stone) -> float:
+    """mm3 of metal, as cast, straight over the girdle inside the cut outline less the seat's clearance: what the stone
+    meets on its way down. Nothing under it excuses it (`_overhang` shrinks the outline by 4 % and forgives metal that
+    stands on metal: a claw rising from a ledge through a corner read 0). Reports only; no check refuses by it yet."""
+    x, y, axis = export._frame(stone)
+    d = float(min(stone.dims))
+    frame = np.column_stack([x, y, axis, np.asarray(stone.position, float)])
+    local = man.transform(np.linalg.inv(np.vstack([frame, [0, 0, 0, 1]]))[:3])
+    outline = m3d.CrossSection([export._outline(stone.shape, *stone.dims, 96).tolist()])
+    outline = outline.offset(-SEAT_CLEAR_MM, m3d.JoinType.Miter, 2.0)
+    return (local ^ m3d.Manifold.extrude(outline, 0.5 * d).translate((0, 0, 0.5 * quality.GIRDLE * d))).volume()
 
 
 def _first(test) -> float | None:
