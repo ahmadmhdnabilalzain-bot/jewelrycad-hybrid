@@ -1986,3 +1986,24 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: cast_quench_wait
+  matters: looks
+  kind: casting and finishing
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: fin_surface_texture
+  matters: looks
+  kind: casting and finishing
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: fin_quality_check
+  matters: looks
+  kind: casting and finishing
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
