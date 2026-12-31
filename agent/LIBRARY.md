@@ -210,9 +210,9 @@ ring.
 Range: centre 3 to 14 mm (any shape halo_head takes), melee 0.9 to 2.0. The centre's own head is not here.
 
 ```python
-metal, stones = halo.scalloped('round', 5, 5, melee=1.0)
-metal, stones = halo.scalloped('oval', 8, 6, melee=1.3)
-metal, stones = halo.scalloped('cushion', 7, 7, melee=1.6)
+metal, stones = halo.scalloped('round', 5, 5, melee=1.0, karat=18)
+metal, stones = halo.scalloped('oval', 8, 6, melee=1.3, karat=18)
+metal, stones = halo.scalloped('cushion', 7, 7, melee=1.6, karat=18)
 ```
 
 ## Woven claws (`woven.claws`)

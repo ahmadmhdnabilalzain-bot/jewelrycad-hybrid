@@ -1105,7 +1105,7 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
     top = None
     footprint = (0.0, 0.0)
 
-    drawn = reading_heads.design(hs, reading_heads.HeadContext(spec, rec, bandinfo, report))
+    drawn = reading_heads.design(hs, reading_heads.HeadContext(spec, rec, bandinfo, report, int(rec.metal["karat"].value)))
     if drawn is not None:  # a head with its own designer (cad.reading_heads); it stands on the band by itself
         info = {"top": drawn.top, "footprint": drawn.footprint, "on_band": True, "dome_count": None,
                 "fit_band": drawn.fit_band, "row": None, "ends": None}
@@ -1281,7 +1281,7 @@ def head(spec, rec, fit, archetype: str, bandinfo: dict, report: list, overrides
                             round(math.degrees(math.atan2(footprint[0] / 2, r0 + bandinfo["tt"])), 1),
                             {"span_deg": float(np.mean(G["joints"]["shoulder_blend"]["span_deg"])),
                              "fillet": G["joints"]["shoulder_blend"]["fillet"]}, f"grammar.yaml joints.{jk}"))
-        side_stones.add_side_settings(reading_heads.HeadContext(spec, rec, bandinfo, report), elements, stones)
+        side_stones.add_side_settings(reading_heads.HeadContext(spec, rec, bandinfo, report, int(rec.metal["karat"].value)), elements, stones)
 
     elif cluster:
         i, g = max(cluster, key=lambda x: x[1].count)

@@ -1,4 +1,4 @@
-# Every offline test of the repository. The required check on a pull request is the last job, self-checks: green only
+# Every test of the repository that needs no paid service. The required check on a pull request is the last job, self-checks: green only
 # when every shard and the web app passed.
 name: ci
 
@@ -40,6 +40,8 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0  # Ubuntu 24.04 blocks bwrap without it
           echo "REQUIRE_BLENDER=1" >> "$GITHUB_ENV"
       - run: uv run python tools/ci_shards.py run --shard "$SHARD"
+        env:
+          GH_TOKEN: ${{ github.token }}  # read only; engine/test_known_refused.py reads two photos from a release
 
   # lint, typecheck, then browser tests against a production build with the mock engine and mock payments (no secrets)
   web:

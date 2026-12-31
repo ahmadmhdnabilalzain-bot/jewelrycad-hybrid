@@ -38,7 +38,7 @@ def build(photo):
     metal = trimesh.creation.annulus(8.675, 10.4, 3.0, sections=256)
     metal.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))
     cam = replace(camera.facing((400, 400), .06, (200, 200)), overlap=.97)     # the hand-over takes no camera without a score
-    return Piece(metal, [], checklist.Order('ring', inner_diameter_mm=%s, design='../x'), cam, [],
+    return Piece(metal, [], checklist.Order('ring', inner_diameter_mm=%s, plain_arc_deg=180, design='../x'), cam, [],
                  built=(('shank.plain', 1),), element_metal=(('shank.plain', metal),))
 '''
 LIGHT_BUILD = BUILD.replace('def build(photo):', 'def build(photo, light=False):').replace(
@@ -580,8 +580,8 @@ def test_the_pictures_are_drawn_from_the_written_stl():
     real = look.beside_photo, look.matt, versions.standard
     drawn = []
 
-    def changed(piece, out, photo=None, elements=None):
-        rep = real[2](piece, out, photo, elements)
+    def changed(piece, out, photo=None, elements=None, *more):
+        rep = real[2](piece, out, photo, elements, *more)
         stl = trimesh.load(rep['files']['stl'], force='mesh')
         stl.apply_scale(1.01)    # 0.2 mm on the size, and every element still in the metal
         stl.export(rep['files']['stl'])

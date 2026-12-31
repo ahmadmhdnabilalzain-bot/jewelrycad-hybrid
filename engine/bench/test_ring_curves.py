@@ -40,7 +40,7 @@ def job(tmp: Path, elements, drawn) -> Path:
         for q in p:
             d.ellipse((q[0] - width / 2, q[1] - width / 2, q[0] + width / 2, q[1] + width / 2), fill=(190, 150, 70))
     im.save(tmp / 'photo.png')
-    (tmp / 'order.json').write_text(json.dumps({'kind': 'ring', 'inner_diameter_mm': ID}))
+    (tmp / 'order.json').write_text(json.dumps({'kind': 'ring', 'karat': '18k', 'inner_diameter_mm': ID}))
     (tmp / 'elements.yaml').write_text(yaml.safe_dump(
         {'camera': {'top': {'centre': C.tolist()}}, 'scale': {'from': [0, 0], 'to': [PX_MM, 0], 'mm': 1.0},
          'elements': elements}))

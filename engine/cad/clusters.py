@@ -71,7 +71,7 @@ def design_flower(ctx: HeadContext) -> HeadDesign | None:
     stones = [StoneIntent("round", (round(d, 3),), (round(float(u), 4), round(float(v), 4), round(zg, 4)), (0, 0, 1),
                           "prong", "flower_head", i) for u, v in _layout(pitch)]
     outer = OUTER_PRONG_R * d
-    prong_d = H.prong_d(d)
+    prong_d = H.prong_d(d, ctx.karat)
     zt = H.girdle_z("round", d) + H.proportions("round", d)["girdle"]
     top = seat_z - r0 + H.retainer_top(d, zt, prong_d)
     why = "one centre and six petals of one size in seat cups with shared ball prongs (pairs/rg180)"

@@ -113,7 +113,7 @@ def _silhouette_fit(made: tuple, cam: camera.Camera, mask: np.ndarray, centre: n
     return float((drawn & seen).sum() / max((drawn | seen).sum(), 1))
 
 
-def _head(element: dict, cam: camera.Camera, mm_px: float, mask: np.ndarray | None = None) -> tuple[trimesh.Trimesh, list]:
+def _head(element: dict, cam: camera.Camera, mm_px: float, mask: np.ndarray | None = None, *, karat: int) -> tuple[trimesh.Trimesh, list]:
     """(metal, stones) of the library's claw head for a round stone whose girdle is traced on the photo, facing +Z."""
     from cad import heads as H
     from cad.earring_item import solidify
@@ -122,7 +122,7 @@ def _head(element: dict, cam: camera.Camera, mm_px: float, mask: np.ndarray | No
     if (setting := element.get('setting', 'claws')) not in ('claws', 'bezel'):
         raise ValueError(f"element {element['name']!r}: setting is `claws` or `bezel`, got {setting!r}")
     if setting == 'bezel':
-        item = solidify([H.bezel_head('round', width, width, name=element['name'])], element['name'])
+        item = solidify([H.bezel_head('round', width, width, name=element['name'], karat=karat)], element['name'])
         at = start._cast(cam, [(girdle.min(0) + girdle.max(0)) / 2], False, 0.0)[0]
         import seats                                                          # its conversion keeps the union's vertices
         metal = seats.manifold_to_trimesh(item.solid.translate([float(at[0]), float(at[1]), 0.0]))
@@ -132,13 +132,14 @@ def _head(element: dict, cam: camera.Camera, mm_px: float, mask: np.ndarray | No
     if tips is not None and len(tips) < 2:
         raise ValueError(f"element {element['name']!r}: claw_tips needs the tip of every claw, got {len(tips)}")
     made = dict(shape='round', L=width, W=width, n_claws=len(tips) if tips else element.get('claws'),
-                claw_d=round(element['claw_px'] * mm_px, 2) if element.get('claw_px') else None, name=element['name'])
+                claw_d=round(element['claw_px'] * mm_px, 2) if element.get('claw_px') else None, name=element['name'],
+                karat=karat)
     basket = element.get('basket', 'open')
     if 'basket' not in element and element.get('basket_low') is None and mask is not None:
         # the one whose outline fits the drawing better; a tie stays open
         girdle = np.asarray(element['points'], float)
         centre, reach = (girdle.min(0) + girdle.max(0)) / 2, .75 * float(np.ptp(girdle, axis=0).max())
-        fit = {b: _silhouette_fit(_head({**element, 'basket': b}, cam, mm_px), cam, mask, centre, reach) for b in ('open', 'deep')}
+        fit = {b: _silhouette_fit(_head({**element, 'basket': b}, cam, mm_px, karat=karat), cam, mask, centre, reach) for b in ('open', 'deep')}
         if fit['deep'] > fit['open']:
             basket = element['basket_fitted'] = 'deep'
     if basket not in ('open', 'deep'):
@@ -217,7 +218,7 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
     if not one and not own[0]:
         raise ValueError('no element lies on the left earring: give it its own, the right one is mirrored or read from it')
 
-    karat = int(str(order.get('metal', order.get('karat', 18))).rstrip('k'))
+    karat = start.karat_of(order)
     marks = spec.get('camera') or {}
     if unread := sorted(set(marks) - {'left', 'right'}):
         raise ValueError(f'elements.yaml `camera:` for earrings is read per earring, `left:` and `right:`, got {unread}: '
@@ -243,7 +244,7 @@ def run(folder: Path, order: dict, cut: Image.Image) -> dict:
             for p in drawn:
                 if p['shape'] == 'head':
                     element = next(e for e in own[i] if e['name'] == p['name'])
-                    metal_of_head, its = _head(element, cam, mm_px, mask)
+                    metal_of_head, its = _head(element, cam, mm_px, mask, karat=karat)
                     p['basket_mm'], p['setting'] = element.get('basket_mm'), element.get('setting', 'claws')
                     p['basket'] = 'deep' if element.get('basket_fitted') else element.get('basket')
                     p['plane'], p['side'] = ('top', 0.0), side
