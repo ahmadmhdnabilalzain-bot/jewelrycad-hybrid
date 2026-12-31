@@ -45,6 +45,8 @@ The founder's order is chat, then payment, then the build, and there are no refu
   nothing excused and the clasp is asked (it is 11 % of the piece), but the sign-off **failed**: 38 `assembly: holds`
   failures (links as long as the picture's are not proven to hold), the lobster stands in the gold (my placement), and the
   picture's openings are not matched (its links run into each other, so they cannot be cast as drawn).
+- The engine's own default cable chain (180 mm, 18k) passes the whole sign-off: 42 parts, 14.92 g, nothing failing. So the
+  `holds` failures belong to the long links of this attempt, not to every chain.
 - A picture made from the engine's own chain can prove the road only (question, answer, mend, sign-off), **not** that a
   customer's picture is matched. It is not to be counted as a solved picture. The real case stays open.
 
