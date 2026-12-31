@@ -27,3 +27,6 @@ places:
   - {decision: underside, inside, edges, finish, axes: [stone size], rows: [pave_inside_and_finish], state: weak}
   - {decision: setter access, before or after casting, axes: [stone type, stone size], rows: [pave_setting_access_and_order], state: weak}
   - {decision: weight and the light version, axes: [ring size, width, thickness, karat], rows: [eternity_weight], state: weak}
+  - {decision: scale and stone shape from the photo, axes: [finger size], rows: [photo_scale_and_stone_shape], state: weak}
+  - {decision: finish and the metal it takes, axes: [metal], rows: [polishing_allowance], state: weak}
+  - {decision: checks before the file leaves, axes: [every], rows: [file_checks_before_sending], state: weak}

@@ -9,6 +9,8 @@ Units mm.
 from __future__ import annotations
 
 import math
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 
 import manifold3d as m3d
@@ -127,6 +129,23 @@ def slab(c: Contour, z0: float, z1: float, d: float = 0.0, round_top: float = 0.
     return loft([(c.at(g), z) for g, z in prof])
 
 
+_FINER = ContextVar("finer", default=(1.0, 1.0))  # times as many segments: (on a claw, on everything else)
+
+
+@contextmanager
+def finer(claws: float, rest: float):
+    """Rounds built inside have this many times as many segments (heads.claw_head, for a head that reads faceted)."""
+    was = _FINER.set((claws, rest))
+    try:
+        yield
+    finally:
+        _FINER.reset(was)
+
+
+def fineness() -> tuple[float, float]:
+    return _FINER.get()
+
+
 def segments(r: float, strict: bool = True) -> int:
     """Circle segments of a round of radius r: within CHORD_MM of the surface and turning at most ANGLE_DEG between
     facets, narrow facets included (24 segments on a 1.08 claw left 0.14 mm facets turning 15 deg). strict=False lets
@@ -136,7 +155,7 @@ def segments(r: float, strict: bool = True) -> int:
     by_turn = math.ceil(360.0 / ANGLE_DEG)
     if not strict:
         by_turn = min(by_turn, math.ceil(2 * math.pi * r / 0.095))
-    return int(min(256, max(24, by_chord, by_turn)))
+    return int(min(256, round(max(24, by_chord, by_turn) * _FINER.get()[1])))
 
 
 def ball(r: float, at=(0.0, 0.0, 0.0), strict: bool = True) -> m3d.Manifold:

@@ -199,7 +199,7 @@ decisions:
     when: a stone is sunk level into the surface of a band or plate
     for: [ring]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush'
-    answer: "Hole through about 0.75 x stone, leaving a ledge of at least 0.3 mm for the stone to sit on; the table level with the surface. Metal thickness more than the stone's whole depth, otherwise the hole must run through so the culet clears inside the finger"
+    answer: "Hole through about 0.75 x stone, leaving a ledge of at least 0.3 mm for the stone to sit on; the table level with the surface. Metal thickness more than the stone's whole depth, otherwise the hole must run through so the culet clears inside the finger. Where the band is thick enough keep 0.5 from the culet to the finger side (flush_setting_metal); a closed back keeps 1.0 under the culet (bezel_open_or_closed_back)."
     grade: B
     basis: "Ganoksin flush setting article (BZ-021, BZ-022), our PV-057"
     agrees:
