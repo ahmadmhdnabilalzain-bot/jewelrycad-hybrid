@@ -24,7 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 import export
 import seats
 import stone_policy
-from bench import checklist, closures, look
+from bench import checklist, closures, look, stone_plan
+from bench import claws as setters
 from bench.camera import Camera
 from bench.live import Part
 from bench.piece import Piece, own_photo
@@ -172,11 +173,11 @@ def block(s, y, r, edge: float = EDGE) -> m3d.Manifold:
 
 
 @functools.cache
-def ball(r: float) -> m3d.Manifold:
-    """What rounds every edge by r: a ball that turns 5 degrees a facet all over."""
-    q = np.radians(np.arange(0, 360, 5))
+def ball(r: float, turn: int = 5) -> m3d.Manifold:
+    """What rounds every edge by r: a ball that turns 5 degrees a facet all over; less where a bend is added to it."""
+    q = np.radians(np.arange(0, 360, turn))
     arcs = [np.roll(np.c_[np.cos(q), np.sin(q), 0 * q], k, 1) for k in range(3)]
-    f, h = (g.ravel() for g in np.meshgrid(np.radians(np.arange(0, 360, 5)), np.radians(np.arange(-85, 86, 5))))
+    f, h = (g.ravel() for g in np.meshgrid(np.radians(np.arange(0, 360, turn)), np.radians(np.arange(turn - 90, 90, turn))))
     return m3d.Manifold.hull_points(r * np.vstack([*arcs, np.c_[np.cos(f) * np.cos(h), np.sin(f) * np.cos(h), np.sin(h)]]))
 
 
@@ -219,8 +220,8 @@ def window(s, y, r, through: str, round_: float, faces: tuple = ()) -> m3d.Manif
     return union(cut).transform(frame)
 
 
-def soften(solid: m3d.Manifold, edge: float = EDGE) -> m3d.Manifold:
-    return solid.minkowski_sum(ball(edge)).as_original().simplify(FINE)
+def soften(solid: m3d.Manifold, edge: float = EDGE, turn: int = 5) -> m3d.Manifold:
+    return solid.minkowski_sum(ball(edge, turn)).as_original().simplify(FINE)
 
 
 def softbox(s, y, r) -> m3d.Manifold:
@@ -645,10 +646,10 @@ def straightened(solid: m3d.Manifold) -> m3d.Manifold:
     strap: the bend that follows leaves the hinge straight. What hugs the box stays."""
     def lift(p):
         q = np.array(p)
-        on = np.clip((p[:, 1] - BOX_Y + 0.35) / 0.5, 0, 1)
+        on = np.clip((p[:, 1] - BOX_Y + 0.35) / 1.0, 0, 1)      # over 1 mm: in 0.5 the soft edge showed a kink
         q[:, 2] += AXIS[1] * (1 / np.cos((p[:, 0] - HINGE_S) / R0) - 1) * on * on * (3 - 2 * on)
         return q
-    return finer(solid, (0.4, 13.0, 13.0)).warp_batch(lift)
+    return finer(solid, (0.4, 0.1, 13.0)).warp_batch(lift)       # across too: whole triangles there folded into a comb of 0.05 mm teeth
 
 
 def on_hinge(s0: float, s1: float, r: float) -> m3d.Manifold:
@@ -750,7 +751,7 @@ def safety() -> tuple:
     hook = m3d.Manifold.batch_hull([block((a + d, b - d), (low, low + PLATE), z, e) for d, z in (
         (0.0, (plate[0], plate[1])), (slim, (top - 2 * e - 0.05, top)))])
     flat = union([block((a, b), (low, AXIS[0]), plate, e), hook, lip, over, barrel])
-    strap = union([soften(flat, e), softbox((a + 0.3, a + 1.2), (-0.62, 0.35), (plate[0] + 0.2, SPRING + 0.8)),
+    strap = union([soften(flat, e, 3), softbox((a + 0.3, a + 1.2), (-0.62, 0.35), (plate[0] + 0.2, SPRING + 0.8)),
                    nib() ^ m3d.Manifold.cube([9, 3, 9]).translate([a - 3, -BOX_Y - NEAR - 0.3, BACK - 1])])
     head, blind = pin_span()
     pin = on_hinge(blind, head + 0.02, PIN_D / 2) + on_hinge(head, KNUCKLES[1][1] - 0.03, HEAD_ROOM - 0.015)
@@ -788,6 +789,7 @@ def turned(solid: m3d.Manifold, angle: float) -> m3d.Manifold:
 
 
 CLAW_UP, CLAW_EDGE = 0.90, 0.15          # a claw as cast: over the girdle (0.6 as drawn, 0.2 to file, 0.1 to spare), its rounding
+FOOT_DEEP = 0.28                         # mm under its seat at most: the setter's bur may take 0.30
 CLAW_FOOT = 0.55                         # and how far down it is one with the corner under it
 
 
@@ -802,17 +804,27 @@ def opened(solid: m3d.Manifold, stones: list) -> m3d.Manifold:
         for i in (-1, 1):
             for j in (-1, 1):
                 quarter = m3d.CrossSection.square([4, 5], True).translate([i * 3.65, j * (PAD_IN + 2.45)])
-                section = m3d.CrossSection.batch_hull([(p ^ quarter) for p in pads]).offset(-CLAW_EDGE, m3d.JoinType.Miter, 2.0)
+                section = m3d.CrossSection.batch_hull([(p ^ quarter) for p in pads]).offset(-CLAW_EDGE - 0.015, m3d.JoinType.Miter, 2.0)
                 claws.append(section.simplify(0.01).extrude(CLAW_UP + 0.2 - 2 * CLAW_EDGE).translate([0, 0, CLAW_EDGE - 0.2]))
                 claws.append((section ^ section.translate([-0.08 * i, -0.08 * j])).simplify(0.01).extrude(CLAW_FOOT).translate([0, 0, CLAW_EDGE - CLAW_FOOT]))
         up = union(claws).minkowski_sum(ball(CLAW_EDGE))
         # the foot fills only the seat, and stands 0.05 in the metal round it: ending on the seat's own face left bare edges
         room = seat_cut(stone_at(0.0, 0.0)).translate([0, 0, -GIRDLE]).as_original().minkowski_sum(ball(0.05))
         up = up - (m3d.Manifold.cube([20, 20, 10], True).translate([0, 0, -5.05]) - room)
+        # and no deeper than a setter's bur takes: the stone, drawn 0.28 higher, is free of it (bench.stone_plan)
+        up = up - stone_plan._body(stone_at(0.0, 0.0)).translate([0, 0, FOOT_DEEP - GIRDLE]).trim_by_plane([0, 0, -1], 0.05)
+        worn = union(m3d.Manifold.cube([WIDEST - 1.6, 5, 3], True).translate([i * (WIDEST + 1.7) / 2, j * (PAD_IN + 2.45), 1.52])
+                     for i in (-1, 1) for j in (-1, 1))                    # the claws as worn, and not the next stone's
         beyond = m3d.CrossSection.square([6.06, STONE + 0.04], True)       # nothing thin stays beside the stone
-        flat = (flat - beyond.extrude(3.0)) + up
+        flat = (flat - worn - beyond.extrude(3.0)) + up
         solid = flat.translate([0, 0, GIRDLE]).rotate([0, turn, 0])
     return one_body(solid, 'opened claws')
+
+
+def pushed(cast: m3d.Manifold, worn: m3d.Manifold, stones: list) -> m3d.Manifold:
+    """The part as worn, made of nothing but the metal that is cast: away from the stones the setter adds none."""
+    room = [setters._prism(setters._round_stone(s), -0.05, 11).transform(setters._placement(s)) for s in stones]
+    return one_body(worn ^ union([cast, *room]), 'worn')
 
 
 def one_link(light: bool = False) -> m3d.Manifold:
@@ -862,9 +874,10 @@ def bracelet(light: bool = False, cast: bool = False) -> model.Piece:
     """cast: its claws upright, as the caster gets it; else as worn, pushed over the stones."""
     one, back = one_link(light), clasp_angle()
     box, short, strap, pin = clasp_halves(light)
-    if cast:
-        gems = [stone_at(s, 0.0) for s in GEMS]
-        one, box, short = opened(one, [stone_at(0.0, 0.0)]), opened(box, gems[:2]), opened(short, gems[2:])
+    gems = [stone_at(s, 0.0) for s in GEMS]
+    sets = ((one, [stone_at(0.0, 0.0)]), (box, gems[:2]), (short, gems[2:]))
+    up = [opened(*made) for made in sets]
+    one, box, short = up if cast else [pushed(u, *made) for u, made in zip(up, sets)]
     box, short, strap, pin = (turned(m, back) for m in (box, short, strap, pin))
     parts = [(f'link_{i + 1:02d}', turned(one, link_angle(i))) for i in range(LINKS)]
     parts += [('clasp_box', box), ('clasp_tongue', short), ('safety', strap)]
