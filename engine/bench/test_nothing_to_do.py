@@ -26,6 +26,9 @@ def test_the_standard_keeps_the_bodies_it_was_made_with_and_they_are_the_same_an
     metal = seats.manifold_to_trimesh(made.metal())
     for (name, body), (_, cut) in zip(made.parts, versions._linked(made, metal).parts):
         assert abs(body.volume() - cut.volume()) < 1e-6 * body.volume(), name
+    hole = m3d.Manifold.cylinder(4.0, 0.2, 0.2, 24, True).translate((-3.0, 0, 0))
+    trimmed = seats.manifold_to_trimesh(made.metal() - hole)
+    assert versions._same_gold(made, metal) and not versions._same_gold(made, trimmed)     # planted: cut after linking
     piece = Piece(metal, [], None, None, [], assembly=made)
     seen, kept = [], (versions.checklist.sign_off, versions._linked)
 

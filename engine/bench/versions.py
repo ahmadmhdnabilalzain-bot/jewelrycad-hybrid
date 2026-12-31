@@ -82,6 +82,12 @@ def _linked(assembly, metal):
     return replace(assembly, parts=[(name, body ^ left) for name, body in assembly.parts])
 
 
+def _same_gold(assembly, metal) -> bool:
+    """The linked bodies hold exactly the gold of the metal: a build that cut its metal after making them does not."""
+    whole = float(abs(metal.volume))
+    return assembly is None or abs(sum(body.volume() for _, body in assembly.parts) - whole) <= 1e-6 * whole
+
+
 def _set_form(piece: Piece, metal):
     """piece.as_set with whatever `metal` lost against piece.metal (a lighter version) taken off it too."""
     if piece.as_set is None:
@@ -115,7 +121,8 @@ def _signed(piece: Piece, out_dir: Path, photo, elements=None, cut: bool = True)
 
 def standard(piece: Piece, out_dir, photo=None, elements=None) -> dict:
     """elements: the reading's (checklist.sign_off)."""
-    return _signed(piece, Path(out_dir) / 'standard', photo, elements, cut=False)      # 2.5 min on a large linked piece
+    return _signed(piece, Path(out_dir) / 'standard', photo, elements,
+                   cut=not _same_gold(piece.assembly, piece.metal))        # 2.5 min on a large linked piece
 
 
 def wall_over_scoop(metal, lighter, category: str | None = None) -> float:
