@@ -2461,3 +2461,80 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: tr_fineness
+  matters: looks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_bangle_types
+  matters: looks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_burma_build
+  matters: breaks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_hasir_build
+  matters: breaks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_kelepce
+  matters: does not fit
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_telkari_make
+  matters: breaks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_rose_cut
+  matters: looks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_silver_top
+  matters: breaks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_tughra
+  matters: looks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_coins
+  matters: does not fit
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_bridal_gold
+  matters: looks
+  kind: turkish
+  to_close: a Turkish goldsmith or caster's word, or an opened official or maker's page
+  times: 0
+  improvised: ''
+  status: open
