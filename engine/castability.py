@@ -26,6 +26,7 @@ import os
 import sys
 import time
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 
@@ -475,6 +476,71 @@ def _sample_mesh(m, face_spacing, rng):
     return pts, m.face_normals[f], face_spacing[f]
 
 
+class _Cut(NamedTuple):
+    """A body's triangles cut for sampling and rays: bare pieces, not a mesh (they share no vertices)."""
+    triangles: np.ndarray
+    face_normals: np.ndarray
+
+    @property
+    def triangles_center(self):
+        return self.triangles.mean(1)
+
+    @property
+    def area_faces(self):
+        t = self.triangles
+        return np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1) / 2
+
+    def take(self, faces):
+        return _Cut(self.triangles[faces], self.face_normals[faces])
+
+
+def fine_triangles(mesh):
+    """The mesh's triangles with no edge over SAMPLE_FACE_MM, cut so a needle costs its length and not the square of it:
+    cut in four (or halved at the longest edge, which leaves a second long edge) the lightened comb's 100 x 0.02 mm needles
+    made hundreds of millions of pieces. A long triangle under half that edge high is sliced across its longest edge;
+    a higher one has its longest edge halved until it is either. The pieces need not share edges, since they are only
+    sampled and struck by rays, and each keeps the normal of the triangle it came from."""
+    todo, of = np.array(mesh.triangles, np.float64), np.arange(len(mesh.faces))
+    done, whose = [], []
+    while len(todo):
+        edge = np.linalg.norm(todo - np.roll(todo, -1, axis=1), axis=2)      # edge i: corner i to corner i + 1
+        first, longest = edge.argmax(1), edge.max(1)
+        row = np.arange(len(todo))
+        a, b, c = (todo[row, (first + i) % 3] for i in range(3))             # a to b is the longest edge
+        along = (b - a) / np.maximum(longest, 1e-300)[:, None]
+        foot = a + along * ((c - a) * along).sum(1)[:, None]
+        short = longest <= SAMPLE_FACE_MM
+        flat = ~short & (np.linalg.norm(c - foot, axis=1) <= SAMPLE_FACE_MM / 2)
+        done.append(todo[short])
+        whose.append(of[short])
+        for end in (a, b):                                                   # the two right triangles beside the height
+            tri, parent = _sliced(end[flat], foot[flat], c[flat])
+            done.append(tri)
+            whose.append(of[flat][parent])
+        high = ~short & ~flat
+        a, b, c, of = a[high], b[high], c[high], of[high]
+        mid = (a + b) / 2
+        todo = np.concatenate([np.stack([a, mid, c], 1), np.stack([mid, b, c], 1)])
+        of = np.concatenate([of, of])
+    return _Cut(np.concatenate(done), np.asarray(mesh.face_normals)[np.concatenate(whose)])
+
+
+def _sliced(end, foot, top):
+    """Right triangles (sharp corner `end`, right angle at `foot`, third corner `top`), each cut across into strips short
+    enough that no edge of their two halves passes SAMPLE_FACE_MM, when foot to top is at most half of it.
+    Returns (triangles, the index of the triangle each came from)."""
+    length = np.linalg.norm(foot - end, axis=1)
+    n = np.where(length > 1e-9, np.ceil(length / (0.8 * SAMPLE_FACE_MM)), 0).astype(int)
+    parent = np.repeat(np.arange(len(n)), n)
+    k = np.arange(len(parent)) - np.repeat(np.cumsum(n) - n, n)              # which strip of its triangle
+    u0, u1 = (k / n[parent])[:, None], ((k + 1) / n[parent])[:, None]
+    p, base, side = end[parent], (foot - end)[parent], (top - end)[parent]
+    b0, b1, t0, t1 = p + base * u0, p + base * u1, p + side * u0, p + side * u1
+    upper = k > 0                                                            # the first strip is a triangle already
+    return (np.concatenate([np.stack([b0, b1, t1], 1), np.stack([b0, t1, t0], 1)[upper]]),
+            np.concatenate([parent, parent[upper]]))
+
+
 def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.0, seed=0):
     """Two-pass adaptive sampling: a coarse pass finds where the piece is thin, the fine pass samples at
     spacing ≈ thickness / 7 (0.035-0.12 mm) so a 0.2 mm wire gets ~18 samples round its circumference.
@@ -496,7 +562,7 @@ def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.
     Tc = local_thickness(Pc, Cc, Rc, np.full(len(Pc), coarse), tc)
     P, N, L, S = [], [], [], []
     budget = []
-    meshes = [m.subdivide_to_size(SAMPLE_FACE_MM, max_iter=20) for m in meshes]
+    meshes = [fine_triangles(m) for m in meshes]
     for m in meshes:
         _, j = tc.query(m.triangles_center, workers=-1)
         budget.append(np.clip(Tc[j] / 7, fine, max(0.12, coarse)))
@@ -519,7 +585,7 @@ def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.
             near = np.flatnonzero((sp * k > 1.5 * fine) &
                                   (hairlike.query(m.triangles_center, workers=-1)[0] < SAMPLE_FACE_MM / 2))
             if len(near):
-                for keep, got in zip(more, _sample_mesh(m.submesh([near], append=True), np.full(len(near), fine), rng)):
+                for keep, got in zip(more, _sample_mesh(m.take(near), np.full(len(near), fine), rng)):
                     keep.append(got)
     P, N, S, L = np.concatenate(P), np.concatenate(N), np.concatenate(S), np.concatenate(L)
     # the per-body meshes (with trimesh's cached triangles, normals, centres: 1-2 GB on CB18's 4.2 M faces) are
@@ -1210,9 +1276,7 @@ def through(bodies, F, limit, cos=-0.9, chunk=50_000, facing=None):
         idx = np.flatnonzero(L == b)
         if not len(idx):
             continue
-        m = _to_trimesh(body).subdivide_to_size(SAMPLE_FACE_MM, max_iter=20)
-        tri, fn = np.asarray(m.triangles), np.asarray(m.face_normals)
-        del m
+        tri, fn = fine_triangles(_to_trimesh(body))
         centre = tri.mean(1)
         rad = np.linalg.norm(tri - centre[:, None], axis=2).max(1)
         low = -1.0
@@ -1314,11 +1378,12 @@ def _face_patches(bodies, F, limit, min_area, from_deg, to_deg):
         mine = near[F['L'][near] == b]
         if not len(mine):
             continue
-        m = _to_trimesh(body).subdivide_to_size(SAMPLE_FACE_MM, max_iter=20)
-        centre = np.asarray(m.triangles).mean(1)
-        rad = np.linalg.norm(np.asarray(m.triangles) - centre[:, None], axis=2).max(1)
+        m = fine_triangles(_to_trimesh(body))
+        centre = m.triangles_center
+        rad = np.linalg.norm(m.triangles - centre[:, None], axis=2).max(1)
         keep = np.flatnonzero(cKDTree(F['P'][mine]).query(centre, workers=-1)[0] <= WALL_REACH + rad)
-        part = m.submesh([keep], append=True)
+        part = trimesh.Trimesh(m.triangles[keep].reshape(-1, 3), np.arange(3 * len(keep)).reshape(-1, 3),
+                               face_normals=m.face_normals[keep], process=False)
         parts.append((b, part))
         total += float(part.area)
     if not parts:
