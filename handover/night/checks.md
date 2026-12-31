@@ -9,8 +9,7 @@ the library's claw, bezel and pave pass. Weak: hangs on the lean (30 deg, our ju
 4 / 3 / 2 (question in `open_questions.yaml`). Reach constants tuned, not sourced; no designer file with stone records to try.
 ## Lead's added work: soldered or laser joint: done
 `Order(joint=..)` with `Piece.parts`: each part one closed casting, no overlap, adds up within 0.5 %, meets another; own STL,
-casting analysis, nick search and machines table (`bench/joint.py`, `test_joint`). A stone's `extra['set_before']` names a part.
-Not done: automatic lightening of a joined piece is refused.
+casting analysis, nick search and machines table (`bench/joint.py`, `test_joint`). A stone's `extra['set_before']` names a part. Not done: automatic lightening of a joined piece is refused.
 ## quick_check's silent thin places: done
 Cause: it dropped every patch graded `tip` (under 2 mm2 and nothing hanging on it), so a small blade vanished. Now `thin` is the
 sign-off's own lines: `castability.risky_walls` counts the places under 0.5 mm, then lists blades, bars and tips (under 1 mm long)
