@@ -779,8 +779,11 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         del sent                                                     # the notes measure the built mesh once more
         metal._cache.clear(exclude={'face_normals', 'vertex_normals'})
         notes += standard.sign_off_lines(metal, elements)
-    failing += [f'delivery: {line}' for line in split.parcel_problems(out_dir, remarks, order, cut, builders)]
-    failing += stale_castings(out_dir, [v for v in files.values() if isinstance(v, (str, Path))])
+    written = [v for v in files.values() if isinstance(v, (str, Path))]
+    ours = {Path(v).resolve() for v in written}
+    old = [f for f in out_dir.iterdir() if f.is_file() and f.resolve() not in ours]     # stale_castings names these
+    failing += [f'delivery: {line}' for line in split.parcel_problems(out_dir, remarks, order, cut, builders, refused=old)]
+    failing += stale_castings(out_dir, written)
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
            'findings': [name for name, _ in findings], 'remarks': list(remarks),
            'faces': len(metal.faces), 'size_mm': np.ptp(metal.bounds, 0).round(2).tolist(),

@@ -1049,11 +1049,12 @@ def whole_file(folder: Path, pattern: str) -> Path | None:
     return named[0] if len(named) == 1 else None
 
 
-def parcel_problems(out_dir, remarks, order, declared: bool, builders=None) -> list[str]:
+def parcel_problems(out_dir, remarks, order, declared: bool, builders=None, refused=()) -> list[str]:
     """What in a handed-over folder could send the caster wrong. remarks: every line on the sheet; builders: those the
-    builder wrote (None: all), which alone are read for a talk of parts. declared: castings, or a joint with its parts."""
+    builder wrote (None: all), which alone are read for a talk of parts. declared: castings, or a joint with its parts.
+    refused: files the caller has already refused by name (checklist.stale_castings), not counted again."""
     files = sorted(p for p in Path(out_dir).rglob('*') if p.suffix.lower() in ('.stl', '.3dm', '.step', '.obj'))
-    stls = [p for p in files if p.suffix.lower() == '.stl']
+    stls = [p for p in files if p.suffix.lower() == '.stl' and p.resolve() not in {Path(r).resolve() for r in refused}]
     out = []
     if declared:
         out += [f'{p.name}: a file beside the parts that a caster can take for one; only PART n OF m files are cast, the whole '
