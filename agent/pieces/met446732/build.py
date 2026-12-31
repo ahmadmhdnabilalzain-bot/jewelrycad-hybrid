@@ -350,7 +350,7 @@ def on_the_right(solid: m3d.Manifold) -> m3d.Manifold:
 # ---------------------------------------------------------------- the pierced hoop
 
 CELLS_ROUND, PITCH = 9, 3.42            # openings round the tube and mm along it, both by the spectrum of view 1 unrolled (phase in DRIFT)
-RIM = .45                              # mm, plain edge at the split: the photo's openings run almost to it
+RIM = .6                               # mm, plain edge at the split: the photo's openings run almost to it
 SPLIT = .40                            # mm between the closed halves
 BOW = .6                               # mm the split bows towards the long half in the middle of the tube, read on view 1
 HINGE_AT = (537 * 1.1332, 1455 * 1.1332)       # middle of the split in view 1, px
@@ -707,16 +707,26 @@ def split_edges() -> m3d.Manifold:
     return bowed((rod(TUBE_R + .5, s - half + .01, s + half - .01) - waist).refine_to_length(.4), s)
 
 
+def bore(wall: float, s: float, end: float) -> m3d.Manifold:
+    """The hoop's hollow: `wall` of gold round it, WALL at the hinge (s), in a soft ramp: a step inside is a cut too fine to print."""
+    ring = np.asarray(m3d.CrossSection.circle(1, STEPS_ROUND).to_polygons()[0])
+
+    def lay(p):
+        p = np.asarray(p)
+        on = p[:, 2] * (end + 6) - 3
+        gold = wall + (WALL - wall) * (1 - ease((np.abs(on - s) - 3.7) / 2.5))
+        return hoop_place(on, np.arctan2(-p[:, 1], p[:, 0]), (TUBE_R - gold) * np.hypot(p[:, 0], p[:, 1]))
+    return m3d.Manifold.extrude(m3d.CrossSection([ring]), 1.0, int((end + 6) / .7)).warp_batch(lay)
+
+
 def halves_of_hoop(walls: Walls = STANDARD) -> tuple[m3d.Manifold, m3d.Manifold]:
     """The pierced tube with its two roundels, split at the hinge: the short half (left head) and the long one."""
     s, end, plate_at = along(HINGE_AT), hoop().x[-1], along(PLATE_AT)
     holes = pierced([form for _, form in all_openings(places_read())])
-    tube = rod(TUBE_R, -1.2, end + 1.2) - rod(TUBE_R - WALL, -3, end + 3) - holes
+    tube = rod(TUBE_R, -1.2, end + 1.2) - bore(walls.hoop, s, end) - holes
     hollow = unary_union([oval(s, -.7, APART).difference(box(s - 3.7, -99, s + 3.7, 99)), oval(plate_at, -.7)])
-    tube -= on_hoop(hollow, TUBE_R - WALL - .3, TUBE_R - WALL + PLATE_HIGH - .05)          # behind the plates: one even wall
-    if walls.hoop < WALL:
-        plates = on_hoop(unary_union([oval(s, .3, APART), oval(plate_at, .3)]), TUBE_R - WALL - PAST, TUBE_R)
-        tube -= rod(TUBE_R - walls.hoop, -3, end + 3) - plates - rod(TUBE_R, s - 3.7, s + 3.7)
+    if walls.hoop == WALL:                                                                    # behind the plates: one even wall. The light one's is even as it is
+        tube -= on_hoop(hollow, TUBE_R - WALL - .3, TUBE_R - WALL + PLATE_HIGH - .05)
     solid = across(KNUCKLE + SEAT + SEAT_WALL, -9, 9).transform(hinge_frame()) ^ rod(TUBE_R, s - 4, s + 4)          # gold behind the seats
     # the corners between that gold's inside and the split, broken
     groove = m3d.Manifold.cube([18, .78, .78], True).rotate([45, 0, 0]).translate([0, .48, -KNUCKLE - SEAT - SEAT_WALL])
