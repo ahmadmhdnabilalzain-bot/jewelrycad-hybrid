@@ -72,7 +72,11 @@ def escape_offset(fixed: m3d.Manifold, moving: m3d.Manifold, reach: float | None
     first) over the collision-free translations on a `step` lattice, repeated for small tilts about the body's own
     centre. moves: the directions it may creep in, where only those matter (a toggle is loose when slack; what counts
     is that it does not follow the pull). reach: None takes it from the metal (reach_for)."""
-    reach = reach_for(fixed, moving) if reach is None else reach
+    if reach is None:
+        # Held at REACH is held at any longer reach, so the metal is read only for a body that got out there.
+        out = escape_offset(fixed, moving, REACH, step, tilts, moves)
+        longer = reach_for(fixed, moving) if out is not None else REACH
+        return out if longer <= REACH else escape_offset(fixed, moving, longer, step, tilts, moves)
     bb = np.array(moving.bounding_box())
     centre = (bb[:3] + bb[3:]) / 2
     poses = [None] + ([(axis, s * TILT_DEG) for axis in np.eye(3) for s in (-1, 1)] if tilts else [])

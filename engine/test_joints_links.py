@@ -208,6 +208,21 @@ def a_hinge_pin_half_out_escapes():
         "a pin half out of its knuckle was reported as held"
 
 
+def a_held_link_is_not_measured_for_slack():
+    """Held at check.REACH is held at any longer one, so the metal is read only for a body that got out there: reading
+    it costs seconds on a finished piece of millions of triangles."""
+    a, b = linked(3.0, 1.0)
+    real, calls = check.reach_for, []
+    check.reach_for = lambda *x: calls.append(x) or real(*x)
+    try:
+        assert check.escape_offset(a, b) is None
+        assert not calls, 'a held link was measured'
+        assert check.escape_offset(a, cut_open(b, 2.0)) is not None
+        assert calls, 'a body out at check.REACH was not measured'
+    finally:
+        check.reach_for = real
+
+
 def overlap_mm3(a: m3d.Manifold, b: m3d.Manifold) -> float:
     return abs((a ^ b).volume())
 
@@ -217,6 +232,7 @@ def main():
     a_large_body_is_judged_as_a_small_one()
     a_long_link_is_held_by_its_own_slack()
     a_hinge_pin_half_out_escapes()
+    a_held_link_is_not_measured_for_slack()
     for karat, pitches in PITCHES.items():
         for pitch in pitches:
             checks_the_tennis_joint(pitch, karat)
