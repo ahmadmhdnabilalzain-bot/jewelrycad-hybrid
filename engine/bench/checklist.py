@@ -607,6 +607,26 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     if told:
         meta['warnings'] = told
     given = (metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set, assembly)
+    cut = bool(castings) or bool(order.joint and parts)
+    plan_cut = cast_as if castings else split.given_plan(order, parts) if cut else None
+
+    @functools.cache
+    def own_files() -> list:
+        """(name, the part as its file is written, its machine table) of each casting file, where the piece is in parts."""
+        out = []
+        with tempfile.TemporaryDirectory() as tmp:
+            for i, (name, part) in enumerate(plan_cut.parts if cut else ()):
+                path = Path(tmp) / f'{i}.stl'
+                export.export_stl(export.clean_for_stl(part)[0], path)
+                mesh = trimesh.load(path)
+                thick = castability.analyse(mesh.triangles, kind=order.kind, karat=karat, scale=1.0)
+                out.append((name, mesh, thick[0], machines.table(mesh, order, thick[1])))
+        return out
+
+    def machine_lines(stl) -> list:
+        if cut:
+            return [f'part {name}: {machines.said(table)}' for name, _, _, table in own_files()]
+        return [machines.said(measured(trimesh.load(stl))[2])]
 
     def measured(sent) -> tuple:
         """(castability, its field, the machine table) of the written file."""
@@ -614,8 +634,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                            lambda: castability.analyse(sent.triangles, kind=order.kind, karat=karat, scale=1.0))   # mm
         return cast, field, kept('machines', (sent, order), lambda: machines.table(sent, order, field))
 
-    files, grams, gate = kept('files', given,
-                              lambda: _delivered(*given, late=lambda stl: [machines.said(measured(trimesh.load(stl))[2])]),
+    files, grams, gate = kept('files', (*given, castings, parts),
+                              lambda: _delivered(*given, late=machine_lines),
                               wrote=lambda r: [v for v in r[0].values() if isinstance(v, (str, Path)) and Path(v).is_file()])
     # everything below is judged on the file the caster gets; the built mesh only warned the spec sheet (soft gold)
     sent = trimesh.load(files['stl'])                                 # read once, shared
@@ -634,8 +654,6 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     faults, still_open = gem_fit.check(metal, stones, as_set)
     failing += [f'stones: {line}' for line in (*faults, *still_open)]
     joint_notes, before_solder, turned = [], [], []                # can a setter get in, on the last mesh
-    cut = bool(castings) or bool(order.joint and parts)
-    plan_cut = cast_as if castings else split.given_plan(order, parts) if cut else None
     written, part_machines = [], {}
     if order.joint:
         unsound, joint_notes = joint.check(sent, parts, order.joint)
@@ -643,17 +661,13 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     elif parts:
         failing.append(f"joint: {len(parts)} parts given and the order names no joint")
     # each part is its own casting: judged alone, and the stones set before it goes on read without it
-    with tempfile.TemporaryDirectory() as tmp:
-        for i, (name, part) in enumerate(plan_cut.parts if cut else ()):
-            path = Path(tmp) / f'{i}.stl'
-            export.export_stl(export.clean_for_stl(part)[0], path)
-            written.append((name, trimesh.load(path)))
-            alone, thick = castability.analyse(written[-1][1].triangles, kind=order.kind, karat=karat, scale=1.0)
-            # the joined piece can hide what a printer or caster refuses in one casting
-            part_machines[name] = machines.table(written[-1][1], order, thick)
-            failing += [f'part {name}: {line}' for line in machines.no_route(part_machines[name])]
-            failing += [f'part {name}: {line}' for line in casting_failures(alone)]
-            failing += [f"part {name}: nick: {n['depth_mm']:.3f} mm deep at {n['at']}" for n in nicks.find(written[-1][1])[:3]]
+    for name, mesh, alone, table in own_files():
+        written.append((name, mesh))
+        # the joined piece can hide what a printer or caster refuses in one casting
+        part_machines[name] = table
+        failing += [f'part {name}: {line}' for line in machines.no_route(table)]
+        failing += [f'part {name}: {line}' for line in casting_failures(alone)]
+        failing += [f"part {name}: nick: {n['depth_mm']:.3f} mm deep at {n['at']}" for n in nicks.find(mesh)[:3]]
     if order.joint:
         shut, places = joint.setter_room(sent, stones, written)
         failing += shut
@@ -691,7 +705,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                 for n in nicks.find(sent)[:5]]
     notes = [f'casting: {k}: {"; ".join(map(str, v.get("reasons") or []))}'
              for k, v in cast['checks'].items() if v['verdict'] == 'warn']
-    notes.insert(0, machines.said(made_by))
+    notes[:0] = [f'part {name}: {machines.said(table)}' for name, table in part_machines.items()] or [machines.said(made_by)]
     notes += [r.line() for r in gate.results if r.status == 'warn']
     notes += split.said(sent, reasons)
     notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes + turned

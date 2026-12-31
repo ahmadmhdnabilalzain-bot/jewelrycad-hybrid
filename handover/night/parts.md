@@ -22,6 +22,15 @@ Branch `claude/night-parts`. Code: `engine/bench/split.py`, wired into `checklis
 The N7, r6 and r7 runs were made before the wrapped-cell fix. Their counts include false "stone row not on the sheet"
 lines (20 of r7's 66, 1 of r6's 129). None of the three was refused for split, delivery or joints.
 
+## For the web step (web/ untouched on this branch)
+
+1. A piece in parts signs into `<design> PART n OF m ... .stl` files, a `... JOINED - NOT FOR CASTING` stl and 3dm, a picture
+   `<design> PARTS APART.png` and the pdf; `sign_off`'s `files` names the parts `stl_<casting>` and the picture `parts_picture`.
+2. `web/lib/types.ts` `deliverables` needs a list of part files beside stl, 3dm and pdf (or one zip of parts, list and picture).
+3. `web/lib/jobs.ts` `publicFiles` and `productionNames` must serve them after payment; `engineReports.ts` must require them.
+4. `engine/contract.py` `build_result` must then pass them on, and the refusal in `engine/handed_over.py` comes out.
+5. Until then `handed_over` refuses to sell a piece in parts; the sign-off itself does not refuse.
+
 ## Weak, and not done
 
 - The app sells one stl, 3dm and pdf (`web/lib/jobs.ts`). A piece in parts is now stopped at `handed_over` with that reason,
@@ -29,5 +38,6 @@ lines (20 of r7's 66, 1 of r6's 129). None of the three was refused for split, d
 - `tools/proof_score_check.py` reads a parts folder by its JOINED file. It checks the lighter version with the standard
   castings, so a lighter delivery in parts is refused there by shape.
 - Polishing access at a joint is not measured; the sheet says so.
+- How well a seam can be JOINED (contact area, locating, strength) is not yet judged: the lead's seam rule is next.
 - The shape rule's 0.05 mm is our judgement (`split.SHAPE_MM`), as is the 0.4 mm "taken to move" distance (the lead's rule).
 - The parts picture is a flat-shaded drawing, not a render, and has no dimensions (none asked for).

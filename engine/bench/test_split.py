@@ -319,6 +319,15 @@ def test_the_sign_off_of_declared_castings_delivers_only_parts_and_a_named_joine
         names = sorted(p.name for p in Path(out).rglob('*.stl'))
         assert Path(rep['files']['stl']).is_file() and 'JOINED - NOT FOR CASTING' in Path(rep['files']['stl']).name
         assert Path(rep['files']['parts_picture']).is_file()
+        told = checklist._sheet_text(rep['files']['pdf'])
+    # the sheet says which machines take each part's own file, never what the file not for casting would get (glbr0031)
+    assert 'part band: machines:' in told and 'part top: machines:' in told and told.count('machines:') == 2, told
+    assert sum(n.startswith(('part band: machines:', 'part top: machines:')) for n in rep['notes']) == 2, rep['notes']
+    assert not any(n.startswith('machines:') for n in rep['notes']), rep['notes']
+    with tempfile.TemporaryDirectory() as out:
+        one = checklist.sign_off(_mesh(band), [], order, out, photo_stones=[])
+        told = checklist._sheet_text(one['files']['pdf'])
+    assert told.count('machines:') == 1 and 'part band' not in told and one['notes'][0].startswith('machines:'), told
     assert len(names) == 3 and sum(' PART ' in n for n in names) == 2, names
     assert not any(f.startswith(('split: ', 'delivery: ')) for f in rep['failing']), rep['failing']
     assert any('PART' not in r and 'part band' in r for r in rep['remarks']), rep['remarks']
