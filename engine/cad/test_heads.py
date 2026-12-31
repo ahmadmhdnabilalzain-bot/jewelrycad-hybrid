@@ -186,6 +186,7 @@ def main():
     test_a_pave_field_one_stone_wide_is_built()
     test_sizes_that_cannot_be_made_are_refused()
     test_a_heart_halo_keeps_its_stones_apart_and_says_a_short_count()
+    test_a_corner_claw_bends_over_its_corner()
     test_the_design_path_refuses_a_short_halo_by_name()
     print(f"{'PASS' if not FAILS else 'FAIL'} in {time.time() - t0:.0f} s")
     return 0 if not FAILS else 1

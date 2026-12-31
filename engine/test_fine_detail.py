@@ -171,14 +171,18 @@ def test_gate_readings():
     print('gate: CB13 gets its reading and its rebuilt-form judgment; CB08 and N4 none')
 
 
-if __name__ == '__main__':
-    import tempfile
-    P = piece()
-    test_rebuild(P)
-    test_rebuild_raised('Sara', 1.2)     # raised (SURFACE-13) and with small letters (SURFACE-14)
+def guards(P):
+    """The guard tests, run by test_fine_detail_guards.py: a file of their own for the CI shards."""
     test_guards(P)
     test_a_word_with_no_strokes_keeps_the_input(P)
     test_a_refused_layer_keeps_the_input(P)
+
+
+if __name__ == '__main__':
+    import tempfile
+    P = piece()                       # the guard tests: test_fine_detail_guards.py, for the CI shards
+    test_rebuild(P)
+    test_rebuild_raised('Sara', 1.2)     # raised (SURFACE-13) and with small letters (SURFACE-14)
     test_what_the_reading_does_not_list_stays()
     with tempfile.TemporaryDirectory() as d:
         test_job_step(P, Path(d))
