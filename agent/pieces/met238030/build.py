@@ -54,8 +54,8 @@ NOSTRIL = 1.2                                           # mm deep. decided
 PUSH_HOLE = 5.2                                         # mm through the cup's floor: a 1.4 mm ledge carries the stone. decided
 LOOP_WIRE = 0.36                                        # photo: 0.30-0.35; half sunk in the sheet, so that it is a ridge and no free wire
 PETALS_ROUND = 18                                       # photo: petals of the setting, 57 px apart
-FACET, FACET_WIDE = 0.0006, 0.085                       # mm the facets may leave the skin by, and their width round a wire
-WELD = 0.001                                            # mm: shorter edges go, or one closes up when the STL is welded
+FACET, WIRE_SIDES = 0.00015, 76                         # mm the facets may leave the skin by; a wire's sides, under the bar's 5 deg each
+WELD = 0.0004                                            # mm: shorter edges go, or one closes up when the STL is welded
 CRUMB = 0.01                                            # mm3: a chip smaller than this is dust of a cut, not a part
 PIN_Y = 1.9                                             # photo of the back: the pin lies a little above the middle
 
@@ -312,13 +312,23 @@ def frames(line: np.ndarray, up: np.ndarray, closed: bool) -> tuple[np.ndarray, 
 
 def wire(line: np.ndarray, up: np.ndarray, diameter: float, closed: bool = False) -> m3.Manifold:
     side, out = frames(line, up, closed)
-    around = max(14, int(np.ceil(np.pi * diameter / FACET_WIDE)))
-    a = np.linspace(0, 2 * np.pi, around, endpoint=False)[None, :, None]
+    a = np.linspace(0, 2 * np.pi, WIRE_SIDES, endpoint=False)[None, :, None]
     return bent(line[:, None] + diameter / 2 * (np.cos(a) * side[:, None] + np.sin(a) * out[:, None]), closed)
+
+
+def eased_ends(line: np.ndarray, up: np.ndarray, over: float, start: bool = True, turn: float = 5.0) -> tuple[np.ndarray, np.ndarray]:
+    """The line with steps that shorten towards its ends, so that an end rounded off over `over` mm turns `turn` degrees a facet."""
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+    near = over * (1 - np.cos(np.radians(np.arange(0, 90, turn))))
+    inner = s[(s > (over if start else -1)) & (s < s[-1] - over)]
+    at = np.r_[near if start else [], inner, s[-1] - near[::-1]]
+    return tuple(np.stack([np.interp(at, s, q[:, k]) for k in range(3)], 1) for q in (line, up))
 
 
 def rope(line: np.ndarray, up: np.ndarray, diameter: float = ROPE, closed: bool = False, around: int = 28) -> m3.Manifold:
     """Two strands turned round each other: their outline, turned along the line. Closed: the turns come out whole."""
+    if not closed:
+        line, up = eased_ends(line, up, ROUND_END)
     side, out = frames(line, up, closed)
     steps = np.linalg.norm(np.diff(line, axis=0, append=line[:1]), axis=1)
     s = np.r_[0, np.cumsum(steps)]
@@ -533,13 +543,14 @@ def stones() -> list[export.Stone]:
 
 def nostrils() -> m3.Manifold:
     """Pockets, not holes: the photo sees black in them, and the back photo no light. Their depth is decided."""
-    smooth = m3.JoinType.Round                           # open to the wire, with no corner sharper than a printer draws
-    drills = [m3.CrossSection([spline(mm(px), .06, True)], m3.FillRule.NonZero).offset(-.18, smooth).offset(.08, smooth)
+    smooth = m3.JoinType.Round                           # its edge under the wire's, half a millimetre of cheek outside it
+    drills = [m3.CrossSection([spline(mm(px), .06, True)], m3.FillRule.NonZero).offset(-.34, smooth).offset(.08, smooth)
               for px in traced.NOSTRILS]
     return union([d.extrude(7).translate((0, 0, 5)) for d in drills]) - beak_field().solid().translate((0, 0, -NOSTRIL))
 
 
 RIDGE_WIRE, NOSTRIL_WIRE = 0.46, 0.42                   # photo: 14-17 px; the nostrils' a little finer
+STRAP_EDGE, STRAP_END = 0.20, 0.30                     # mm its edges and its end are rounded. decided
 STRAP_FROM, STRAP = 1955, 0.80                          # photo: the row where the two wires melt into one flat strap; its width, 29 px
 
 
@@ -564,18 +575,24 @@ def ridge_lines() -> list[tuple[np.ndarray, np.ndarray]]:
 
 
 def strap() -> m3.Manifold:
-    """What the two wires melt into: one flat band over the hook, as high as the wires, with a square end."""
+    """What the two wires melt into: one flat band over the hook, as high as the wires, its end rubbed round."""
     (left, up), (right, _) = ridge_lines()
     middle = (left + right[cKDTree(right).query(left)[1]]) / 2
     on = np.flatnonzero(middle[:, 1] < mm([0, STRAP_FROM])[1])
     line, up = gaussian_filter1d(middle[on], 4, axis=0, mode='nearest'), unit(gaussian_filter1d(up[on], 6, axis=0, mode='nearest'))
     run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
-    fine = np.linspace(0, run[-1], int(run[-1] / .03))
-    line, up = (PchipInterpolator(run, q)(fine) for q in (line, up))
-    w, h = STRAP / 2, RIDGE_WIRE / 2 + ROPE_LIFT                 # `ribbon` counts from the metal, ROPE_LIFT under the line
-    a = np.linspace(0, np.pi / 2, 22)
-    edge = np.c_[w - .13 + .13 * np.sin(a), h - .13 + .13 * np.cos(a)]
-    return ribbon(line, up, [(-w, -.25), *(edge[::-1] * [-1, 1]), *edge, (w, -.25)])
+    fine = np.linspace(0, run[-1], int(run[-1] / .015))
+    line, up = eased_ends(*(PchipInterpolator(run, q)(fine) for q in (line, up)), STRAP_END, start=False, turn=2.0)
+    w, h, r = STRAP / 2, RIDGE_WIRE / 2 + ROPE_LIFT, STRAP_EDGE  # `h` counts from the metal, ROPE_LIFT under the line
+    a = np.radians(np.arange(0, 91, 5))
+    edge = np.c_[w - r + r * np.sin(a), h - r + r * np.cos(a)]
+    section = np.array([(-w, -.25), *(edge[::-1] * [-1, 1]), *edge, (w, -.25)])[::-1]
+    left_ = np.linalg.norm(line - line[-1], axis=1)
+    k = np.sqrt(1 - (1 - np.clip(left_ / STRAP_END, 0, 1)) ** 2).clip(.1)[:, None]
+    side, out = frames(line, up, False)
+    low = np.interp(left_, [0, .3, 1.2], [.0, -.03, -.25])[:, None]                # shallower at the hook, or it folds over itself
+    across, over = (w - STRAP_END * (1 - k)) / w * section[:, 0], low + (section[:, 1] + .25) * (h - low - STRAP_END * (1 - k)) / (h + .25)
+    return bent(line[:, None] + across[..., None] * side[:, None] + (over - ROPE_LIFT)[..., None] * out[:, None])
 
 
 def ridge_seam() -> m3.Manifold:
@@ -584,6 +601,7 @@ def ridge_seam() -> m3.Manifold:
     apart, near = cKDTree(right).query(left)
     beside = np.flatnonzero(apart < 1.45 * RIDGE_WIRE)
     beside = np.arange(beside[0], beside[-1] + 1)
+    beside = beside[left[beside, 1] > mm([0, STRAP_FROM + 40])[1]]         # it ends inside the strap, not under its tip
     return wire((left[beside] + right[near[beside]]) / 2 + .02 * up[beside], up[beside], 0.40)
 
 
@@ -591,7 +609,7 @@ def beak() -> m3.Manifold:
     melted = mm([0, STRAP_FROM + 25])[1]
     apart = [(line[line[:, 1] > melted], up[line[:, 1] > melted]) for line, up in ridge_lines()]
     parts = [beak_field().solid(), *(wire(*line, RIDGE_WIRE) for line in apart)]
-    parts += [ball(line[0], RIDGE_WIRE / 2) for line, _ in ridge_lines()] + [ridge_seam(), strap()]
+    parts += [ball(line[0], RIDGE_WIRE / 2) for line, _ in ridge_lines()] + [ridge_seam()]
     parts += [wire(*laid(Face(), spline(mm(px), .06, True), 0.10), NOSTRIL_WIRE, True) for px in traced.NOSTRILS]
     parts += [ball(laid(Face(), mm([px]), 0.42)[0][0], 0.48) for px in traced.BEAK_GRAINS]
     return union(parts)
@@ -763,7 +781,9 @@ def cast(wall: float) -> m3.Manifold:
     hollow = union([dome_solid(wall), beak_hollow(NOSTRIL + wall - .1)])
     shell = front - hollow - nostrils()
     whole = union([shell, rim(), *(within(part) for part in (hinge(), catch(), safety_loop()))])
-    return outer_shell(whole - union([push_hole(e) for e in eyes])).set_tolerance(WELD).simplify(FACET)
+    whole = outer_shell(whole - union([push_hole(e) for e in eyes])).set_tolerance(WELD).simplify(FACET)
+    # joined last and finer: within WELD the strap's small rounds would be flattened to 11 degrees a facet
+    return outer_shell(whole.set_tolerance(WELD / 10) + strap())
 
 
 def patina() -> tuple[m3.Manifold, m3.Manifold]:
