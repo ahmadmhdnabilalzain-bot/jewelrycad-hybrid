@@ -1,6 +1,8 @@
 {
  "about": "Seconds of each test file, GitHub run 52865843620 (4 cores). Not from GitHub: the files split for the shards (a busy session machine, two or three files side by side; the test_jeweller parts among them) and the two test_handed_over files (estimates). tools/ci_shards.py balances the CI jobs with them; tools/test_ci_shards.py refuses a test file without a number.",
  "seconds": {
+  "engine/bench/test_paper_skin.py": 20,
+  "engine/bench/test_claw_size.py": 25,
   "tools/test_shown_calls.py": 13,
   "engine/bench/test_plain_band.py": 133,
   "engine/bench/test_ripple.py": 436,
