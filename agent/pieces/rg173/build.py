@@ -457,9 +457,8 @@ def build(photo: Path, light: bool = False) -> Piece:
     overlap = look.outline(photo, cam, metal)['overlap']
     if overlap < MIN_OUTLINE:
         raise ValueError(f'the ring covers {overlap} of the photo\'s outline, under {MIN_OUTLINE}: is this the photo of rg173?')
-    # The small bezel's wall round its light hole is 0.435 mm, and meant (NOTES 15). Order.wall_mm does not say so, on purpose: it
-    # would hold the whole ring to that figure, and final_check.check_wall reads the open groove outside the disc's rim as a hollow.
-    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg173')
+    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg173',
+                            hollow='light hole under the small stone', wall_mm=0.43)   # the bezel's wall round it (NOTES 15)
     return Piece(metal, gems, order, cam, counted(), remarks=BENCH)
 
 
