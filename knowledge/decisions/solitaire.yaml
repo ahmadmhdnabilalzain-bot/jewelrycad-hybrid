@@ -1,0 +1,184 @@
+# Solitaire: one answer per place of knowledge/coverage/map_solitaire.yaml that no other file answers.
+# Format and rules: knowledge/decisions/settings.yaml (top).
+decisions:
+
+  solitaire_claw_count:
+    question: Four or six claws for a solitaire, and where do they stand for each stone shape?
+    when: choosing the head of a single centre stone; the photo does not show all claws
+    for: [ring.solitaire, head.prong_4, head.prong_6, head.v_prong]
+    page: 'knowledge/expert/gems_settings/settings_prong_bezel.csv'
+    answer: "Count what the photo shows. Round: 4, or 6 from about 1 ct (6.5 mm) or for daily wear, claws at equal angles. Princess and radiant: 4 V claws at the corners. Pear: 5 (V on the point). Marquise: 6 (2 V, 4 at the belly). Oval: 4 or 6. Emerald: 4 at the clipped corners. Heart: 3 to 5. Ask the setter; measure the photo"
+    grade: C
+    basis: cad.heads CLAW_COUNTS builds these counts; Ganoksin marquise setting (SPB-062 to SPB-067); 6 from 1 ct is shop habit, range 0.75 to 1.5 ct, ask the caster
+    agrees: []
+    supersedes: []
+
+  solitaire_claw_lean:
+    question: At what angle do the claws lean, from the gallery up to the girdle?
+    when: drawing the claws of a basket, peg or tulip head, claws that look splayed or tilted
+    for: [ring.solitaire, head.prong_4, head.prong_6, head.basket, head.tulip]
+    page: 'knowledge/expert/bench_setting/rules_prong_head.csv'
+    answer: "Claws rise at 70-80 degrees to the girdle plane (10-20 degrees out from upright, default 75), spreading outward as they go up, and the last part over the girdle turns in by 0.5 of the claw thickness. Calculation: foot circle = stone - 2 x H x tan(lean), H the claw height below the girdle; 6.5 stone, H 3, 15 degrees: 4.9"
+    grade: B
+    basis: GIA bench tips (PR-001, prong_seat row, pages opened by the source check), the foot circle is a calculation, no code holds it
+    agrees: []
+    supersedes: []
+
+  solitaire_claw_tip:
+    question: What shape and size is the tip or end of a claw, ball or point?
+    when: finishing the top of each claw, ball, pointed or flat
+    for: [ring.solitaire, head.prong_4, head.prong_6]
+    page: 'analysis/CONVENTIONS.md#3. Stone settings'
+    answer: "Round dome or ball the claw's own thickness up to 1.2 x it: 0.70 claw (0.3 ct, 4.3 mm) tip 0.7-0.85; 1 ct claw 0.9-1.1, tip about 1.0. Modelled long for the setter (claw_height), never a flat cut; a pointed or talon tip only if the photo shows it; measure the photo"
+    grade: C
+    basis: claw table (designer files); ball tip 1.0 on claws 1.0-1.4 (Ring021, GROUP_classic C10); smaller sizes scaled, our judgement
+    agrees: []
+    supersedes: []
+
+  solitaire_v_claw:
+    question: How thick is the V claw that wraps a pointed corner?
+    when: princess, pear, marquise, heart, radiant or trillion corners
+    for: [ring.solitaire, head.v_prong]
+    page: 'analysis/CONVENTIONS.md#3. Stone settings'
+    answer: "A slim folded wall: each lip 0.3 to 0.5 mm thick (stones 4 to 8 mm), corner rounded 0.2 to 0.3, each arm of the V running 1.1 x the claw thickness along the side from the point. The point itself sits in a small relief hole so it cannot chip. Castable floor 0.5 at the foot; ask the setter or ask the caster"
+    grade: C
+    basis: our engine ruling for V claws (HANDOVER section 8); relief under the point PR-038 and PR-056; arm length from cad.heads V_ARM, measure the photo
+    agrees: []
+    supersedes: []
+
+  solitaire_head_height:
+    question: How high above the finger does a solitaire stone sit?
+    when: setting the height of head, table and culet from the photo or for daily wear
+    for: [ring.solitaire, head.basket, head.tulip, head.peg, shank.cathedral]
+    page: 'analysis/CONVENTIONS.md#2. Shank dimensions'
+    answer: "Calculation: table = culet clearance (0.5-1.0) + stone depth (0.6 x width). 6.5 round: 4.4-4.9; 8 x 6 oval: 4.1-4.6. Designer solitaires run 3.8 to 8.5 from finger to head top; daily wear keep the table 5 to 7 at most. Low heads are kinder, tall ones show more stone. Read the side view; measure"
+    grade: C
+    basis: depth 0.6 x width (GIA proportions); 3.8-8.5 measured (CONVENTIONS §2); 5-7 comfort limit is shop figures (SPB-173 to SPB-175), ask the caster
+    agrees: []
+    supersedes: []
+
+  solitaire_gallery_wire:
+    question: How thick are the gallery rails of a solitaire head, and how high is the lower one?
+    when: basket, tulip or cathedral head with one or two rails, the wire ring under the stone
+    for: [ring.solitaire, head.basket, head.tulip, gallery.rail]
+    page: 'analysis/CONVENTIONS.md#2. Shank dimensions'
+    answer: "Rail diameter 0.17 x stone width, never under 0.55 or over 1.1 mm (6.5 stone: 1.1). Upper rail 0.25 mm under the girdle; lower rail about half way down the claws, at least 0.55 above the finger and 0.4 clear of the upper one. Basket foot 0.9 x pavilion depth below the girdle"
+    grade: A
+    basis: cad.heads HEAD_RULES from designers' frames 0.8-1.3 and Ring021 (rail 1.1 at 0.55 above the finger)
+    agrees:
+      - {at: 'cad.heads:HEAD_RULES.rail_gap', value: 0.25}
+      - {at: 'cad.heads:HEAD_RULES.basket_depth', value: 0.9}
+    supersedes: []
+
+  solitaire_shank_taper:
+    question: How wide and thick is a solitaire shank under the head compared with the bottom?
+    when: choosing the taper of the shank for an engagement ring, the band gets thinner or thicker toward the head
+    for: [ring.solitaire, shank.tapered, shank.reverse_tapered]
+    page: 'analysis/CONVENTIONS.md#2. Shank dimensions'
+    answer: "Read the photo, three forms. Constant: the same section all round (common). Wider and thicker to the head: width 1.4-2.5 x, thickness +0.1-0.3 by 120-150 degrees from the bottom. Narrowed to the head (pinched, for a big-looking stone): under the head 0.6-0.65 of the bottom, never under 1.5 x 1.5 mm. 1 ct default: bottom 2.0-2.2 wide, 1.8 under the head; measure"
+    grade: C
+    basis: constant and widening measured on five designer files (GROUP_classic C4); narrowing 0.84-0.94 from 1.43 on a rose gold family; the 1 ct default is our judgement
+    agrees: []
+    supersedes: []
+
+  solitaire_cathedral_shoulder:
+    question: How high up the head do the shoulders of a cathedral solitaire meet it?
+    when: the shank rises in arms to the head
+    for: [ring.solitaire, shank.cathedral, gallery.cathedral_arch]
+    page: 'analysis/CONVENTIONS.md#2. Shank dimensions'
+    answer: "The arms leave the finger circle 30 degrees each side of the top and climb to meet the claws between the lower rail and the girdle, usually 2 to 4.5 mm above the finger (start 2.5-3); never above the girdle. 6.5 stone with girdle 4.5 above the finger: meet at about 3. Keep an open arch of 1 mm or more under them; measure the side view"
+    grade: C
+    basis: Ring021 arms leave at about 30 degrees and rise to about 3 (GROUP_classic); arch rise 2.0 to 4.5 from a shop page (SPB-171, SPB-172)
+    agrees: []
+    supersedes: []
+
+  solitaire_band_fit:
+    question: Will a straight wedding band sit flush against a solitaire, and what gap does the head need?
+    when: the order or the photo shows a band worn beside the ring
+    for: [ring.solitaire]
+    page: 'analysis/CONVENTIONS.md#2. Shank dimensions'
+    answer: "Calculation: the head overhangs the shank by o = (head width - shank width) / 2. Flush needs every metal of the head within o of the shank edge to sit higher than the band: at least band thickness + 0.2 above the finger (1.6 band: 1.8). Else leave a gap of o, or curve the band. 7 mm head on a 2.0 shank: o 2.5"
+    grade: A
+    basis: calculation (side view geometry), no code holds it
+    agrees: []
+    supersedes: []
+
+  solitaire_stability:
+    question: What keeps a heavy centre stone from turning and leaning on the finger?
+    when: a stone over about 1.5 ct or 8 mm, or a tall head on a thin shank; the ring flops, rolls or spins to one side
+    for: [ring.solitaire, ring.cocktail]
+    page: 'knowledge/expert/design_vocabulary/design_craft.yaml'
+    answer: "Put weight low and width at the bottom: bottom width 2.5-3 mm and thickness 1.8-2.2 for a 10 x 8 stone, a flattened or squared (euro) base, head no taller than needed. A head weighing more than the lower half of the shank rolls. Sizing beads inside help a loose fit; try a print, measure"
+    grade: C
+    basis: our judgement and the spin note in design_craft; no dimensioned source; ask the caster
+    agrees: []
+    supersedes: []
+
+  solitaire_head_to_shank:
+    question: How are head and shank joined, and how far do claws and head sink into the shank?
+    when: assembling the head on the band before casting, how deep the claws go into the band
+    for: [ring.solitaire, head.peg, head.basket]
+    page: 'analysis/CONVENTIONS.md#4. Construction, resolution, castability'
+    answer: "Union into one body: every claw and rail overlaps the shank by at least 0.15 mm, the usual root 0.3 to 0.5 with a small fillet so no sharp notch is left for casting. A peg or collet head ends flush with the bore, never poking through. For the joint section measure: not under 1.0 x 1.0 mm (0.8 to 1.2 by size)"
+    grade: C
+    basis: joint overlap 0.15 (rules_casting_design); collet flush with the bore (R46); root depth and section our judgement, ask the caster
+    agrees: []
+    supersedes: []
+
+  solitaire_weight:
+    question: What does a solitaire ring weigh in 18k, standard and light?
+    when: estimating or checking weight before modelling
+    for: [ring.solitaire]
+    page: 'knowledge/expert/design_vocabulary/taxonomy.yaml'
+    answer: "18k without the stone: standard 3 to 5 g (shank 2.0 x 1.8), heavy head 6 g; light 2 to 2.5 g with shank 1.8 x 1.5, open basket and hollowed shoulders, never under claw 0.53 or shank 1.5. 14k about 0.84 of it; 22k about 1.14. Calculation: volume in mm3 x 15.5 / 1000; measure the model"
+    grade: C
+    basis: shop weights (solitaire_ring_weight in taxonomy) and density sums (metal_densities); ask the caster
+    agrees: []
+    supersedes: []
+
+  solitaire_resize:
+    question: How many sizes can a solitaire be resized, and what moves with the size?
+    when: made bigger or smaller later without redoing the head, or ordered in another finger size
+    for: [ring.solitaire]
+    page: 'analysis/CONVENTIONS.md#2. Shank dimensions'
+    answer: "Rebuild the shank at the new bore with the same section; the head, claws and stone stay rigid, never scale the whole ring. A plain shank sizes 2 sizes easily, one size is 0.813 mm of diameter (2.55 mm of length); pave or channel shoulders leave less, see the plain stretch rule. Over 2 sizes: remodel"
+    grade: A
+    basis: designers regenerate the shank and keep the head (GROUP_classic resizing), size step from the ring size table, no code holds it
+    agrees: []
+    supersedes: []
+
+  solitaire_stone_direction:
+    question: Which way round does an oval, pear, marquise or emerald cut stone lie on a solitaire?
+    when: a long stone in a single stone ring
+    for: [ring.solitaire, ring.east_west]
+    page: 'analysis/CONVENTIONS.md#2. Shank dimensions'
+    answer: "Long axis along the finger (pointing to the nail) on a solitaire; across the finger only if the photo shows east-west. A pear's point goes toward the fingertip unless the photo shows otherwise. In a row of stones the long axis runs along the band. Read the photo. A bezel holds a long stone by the same rule; east-west turns stone and bezel together, the wall unchanged."
+    grade: B
+    basis: designer habit measured on R46 and ADCAD (GROUP_classic); pear direction is trade habit, no code holds it
+    agrees: []
+    supersedes: []
+
+  solitaire_setting_access:
+    question: What room must the setter have around the centre stone of a solitaire?
+    when: rails, shoulders or a halo stand close to the claws
+    for: [ring.solitaire, head.basket, head.cluster]
+    page: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head'
+    answer: "Claws stand free above the girdle with nothing over the crown: keep 1.5 mm clear above the girdle for the seat cutter, shoulders and curls 0.6 mm or more from the claws, the stone set after casting (from above, claws bent in). An open gallery underneath lets the stone be cleaned"
+    grade: A
+    basis: cad.heads clear_above; pads of metal_left_for_the_setter (Stuller) for 0.6
+    agrees:
+      - {at: 'cad.heads:HEAD_RULES.clear_above', value: 1.5}
+    supersedes: []
+
+  solitaire_seat_and_hole:
+    question: What seat and light hole does the head of a solitaire have under the stone?
+    when: the hole under the centre stone, over a solid top, a peg head or a collet
+    for: [ring.solitaire, head.peg]
+    page: 'analysis/CONVENTIONS.md#3. Stone settings'
+    answer: "In claws the stone rests on the claw notches, no floor under it: the basket stays open. Over a solid top, a tapered seat at the girdle + 0.03 mm and a through hole 0.45 x width (0.35-0.55), never under 0.4; 6.5 stone: hole 2.9. The culet touches nothing"
+    grade: A
+    basis: cad.heads fit and hole_ratio from designer files (CONVENTIONS §3, masters azure_behind_stone)
+    agrees:
+      - {at: 'cad.heads:HEAD_RULES.fit', value: 0.03}
+      - {at: 'cad.heads:HEAD_RULES.hole_ratio', value: 0.45}
+    supersedes: []

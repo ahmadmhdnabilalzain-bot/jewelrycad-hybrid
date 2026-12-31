@@ -3,29 +3,6 @@
 # Closing one: put the answer in the pool with its source, set status to `answered by <row>`, add the question as the
 # agent asked it under `asked`; the test then checks that `ask` finds that row. `tools/pool_gaps.py --list` prints them.
 questions:
-- row: hook_clasp_load
-  question: What pull must a clasp hook or catch hold before it opens?
-  proposal: 20 N, an assumption with no source
-  matters: breaks
-  kind: necklace, bracelet
-  to_close: a pull test on a cast hook, or a jeweller's standard
-  times: 0
-  improvised: ''
-  status: open
-- row: claw_diameter_soft_gold
-  matters: stone lost
-  kind: ring
-  to_close: a setter's or caster's word on claws in 21k and 22k. So far, A calculation from maker strength sheets gives x1.28 to x1.46 on the 0.53 mm claw (0.68 to 0.77 mm), not a tested piece
-  times: 0
-  improvised: ''
-  status: open
-- row: bezel_height
-  matters: stone lost
-  kind: any stone setting
-  to_close: a setter's word, or designer files with bezels measured
-  times: 0
-  improvised: ''
-  status: open
 - row: channel_wall
   matters: stone lost
   kind: ring, bracelet
@@ -66,13 +43,6 @@ questions:
   improvised: ''
   status: answered by seat_size_against_the_stone
   asked: "Is a seat drawn larger or smaller than the stone?"
-- row: baguette_bar_and_invisible
-  matters: stone lost
-  kind: ring, bracelet
-  to_close: a setter's word
-  times: 0
-  improvised: ''
-  status: open
 - row: stone_corners_and_brittle
   matters: stone lost
   kind: ring
@@ -81,13 +51,6 @@ questions:
   improvised: ''
   status: answered by stone_corners_and_brittle
   asked: "What holds a stone with corners or points, or a soft or brittle one?"
-- row: micro_pave_and_matching
-  matters: stone lost
-  kind: pave
-  to_close: a setter's word
-  times: 0
-  improvised: ''
-  status: open
 - row: melee_sizes
   matters: stone lost
   kind: pave
@@ -112,13 +75,6 @@ questions:
   improvised: ''
   status: answered by hollow_or_solid
   asked: "When is a part hollowed, what wall, and where do the holes go?"
-- row: openwork_nodes
-  matters: breaks
-  kind: openwork
-  to_close: measured on our own openwork meshes and one cast
-  times: 0
-  improvised: ''
-  status: open
 - row: openwork_inner_walls
   matters: looks
   kind: openwork
@@ -151,27 +107,6 @@ questions:
   improvised: ''
   status: answered by printed_pattern_minimums
   asked: "What are the smallest wall, claw and hole a printed resin pattern or a casting bureau takes?"
-- row: clasp_tongue_and_end_ring
-  matters: breaks
-  kind: necklace, bracelet
-  to_close: "a bench jeweller's word, or a bought clasp measured. So far, Bending sums only: an 18k tongue stays bent unless age hardened; a closed 0.8 end ring yields near 10 N (soft) to 35 N (hard). The 20 N load is our assumption"
-  times: 0
-  improvised: ''
-  status: open
-- row: ear_post
-  matters: breaks
-  kind: earring
-  to_close: "the post supplier's size for 21k and 22k. So far, Bending sums only: a 22k 1.0 post bends at about the same side load as an 18k 0.8 one (3 N hard, 0.9 N soft). The load a post really sees is unknown"
-  times: 0
-  improvised: ''
-  status: open
-- row: clasp_safety
-  matters: breaks
-  kind: necklace, bracelet, brooch
-  to_close: the founder's choice of clasps
-  times: 0
-  improvised: ''
-  status: open
 - row: cast_apart_and_locate
   matters: does not fit
   kind: any
@@ -187,20 +122,6 @@ questions:
   improvised: ''
   status: answered by engraving_and_text
   asked: "How fine can engraving, raised detail and lettering be?"
-- row: sprues_and_supports
-  matters: looks
-  kind: any
-  to_close: 'the founder''s caster: do they want sprues in the file'
-  times: 0
-  improvised: ''
-  status: open
-- row: earring_weight
-  matters: does not fit
-  kind: earring
-  to_close: the founder's word from customers who wear them
-  times: 0
-  improvised: ''
-  status: open
 - row: brooch_pin_place
   matters: does not fit
   kind: brooch
@@ -209,13 +130,6 @@ questions:
   improvised: ''
   status: answered by brooch_pin_place
   asked: "Where on the back does a brooch pin go, and which way does the catch open?"
-- row: hook_and_lever_back
-  matters: does not fit
-  kind: earring
-  to_close: the founder's supplier's findings catalogue
-  times: 0
-  improvised: ''
-  status: open
 - row: child_small_parts
   matters: does not fit
   kind: child's piece
@@ -306,20 +220,6 @@ questions:
   matters: looks
   kind: any
   to_close: the founder's word
-  times: 0
-  improvised: ''
-  status: open
-- row: style_of_a_living_people
-  matters: looks
-  kind: any
-  to_close: the founder's word on wording; a lawyer for the US rule
-  times: 0
-  improvised: ''
-  status: open
-- row: old_work_casting_cannot_copy
-  matters: looks
-  kind: any
-  to_close: the founder's word on what to offer the customer
   times: 0
   improvised: ''
   status: open
@@ -1735,3 +1635,793 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: solitaire_claw_count
+  matters: stone lost
+  kind: ring (solitaire)
+  to_close: a setter's word on when six claws replace four
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_claw_tip
+  matters: looks
+  kind: ring (solitaire)
+  to_close: claw tips measured on designer solitaire files
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_v_claw
+  matters: stone lost
+  kind: ring (solitaire)
+  to_close: a setter's word, or V claws measured on designer files
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_head_height
+  matters: does not fit
+  kind: ring (solitaire)
+  to_close: designer solitaire files, table height against stone size
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_shank_taper
+  matters: looks
+  kind: ring (solitaire)
+  to_close: designer solitaire files measured under the head
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_cathedral_shoulder
+  matters: looks
+  kind: ring (solitaire)
+  to_close: designer cathedral files, meeting height against stone size
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_stability
+  matters: does not fit
+  kind: ring (solitaire)
+  to_close: a jeweller's word on top heavy rings, with stone size and shank weight
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_head_to_shank
+  matters: breaks
+  kind: ring (solitaire)
+  to_close: a caster's word on the joint section of a head
+  times: 0
+  improvised: ''
+  status: open
+- row: solitaire_weight
+  matters: looks
+  kind: ring (solitaire)
+  to_close: weights of cast designer solitaires
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_style_full_or_half
+  matters: looks
+  kind: head.bezel
+  to_close: the setter names which stones get a half bezel and the widest open arc
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_half_opening
+  matters: stone lost
+  kind: head.bezel
+  to_close: the setter gives the covered arc that holds a stone of each shape
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_on_pointed_stone
+  matters: stone lost
+  kind: head.bezel
+  to_close: the setter or caster gives the extra metal at a bezel point
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_cabochon
+  matters: does not fit
+  kind: head.bezel
+  to_close: a measured cabochon bezel file or the setter
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_open_or_closed_back
+  matters: looks
+  kind: head.bezel
+  to_close: the caster says which closed backs cast clean
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_ring_resize
+  matters: breaks
+  kind: ring
+  to_close: the setter says how many sizes a bezel ring takes
+  times: 0
+  improvised: ''
+  status: open
+- row: bezel_wear
+  matters: stone lost
+  kind: head.bezel
+  to_close: the setter names the wall for daily wear by stone size
+  times: 0
+  improvised: ''
+  status: open
+- row: signet_engraving_depth
+  matters: looks
+  kind: ring.signet
+  to_close: an engraver gives the depth of a hand cut and a lasered seal
+  times: 0
+  improvised: ''
+  status: open
+- row: signet_face_finish
+  matters: looks
+  kind: ring.signet
+  to_close: a measured plain signet or the client
+  times: 0
+  improvised: ''
+  status: open
+- row: signet_inlaid_stone
+  matters: does not fit
+  kind: ring.signet
+  to_close: a setter gives the pocket clearance for an inlaid flat stone
+  times: 0
+  improvised: ''
+  status: open
+- row: signet_finger_and_direction
+  question: Which finger is a signet ring worn on, and which way does the crest face?
+  matters: looks
+  kind: ring.signet
+  to_close: a book of seal ring custom or a signet maker says which finger and which way the crest faces
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_scale_from_photo
+  matters: does not fit
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_stud_size
+  matters: does not fit
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_hoop_size
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_weight_two_grades
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_hollow_back
+  matters: breaks
+  kind: earring
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_back_face
+  matters: looks
+  kind: earring
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_post_position
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_omega_fit
+  matters: does not fit
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_clip_unpierced
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_hoop_tube
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_drop_space
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_hang_face
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_pair_mirror
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_pair_match
+  matters: stone lost
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_climber
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_cuff_gap
+  matters: looks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_jacket
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_stud_head
+  matters: stone lost
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_pearl_drop
+  matters: looks
+  kind: earring
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_skin_edges
+  matters: breaks
+  kind: earring
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_stamp
+  matters: looks
+  kind: earring
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_cast_and_print
+  matters: breaks
+  kind: earring
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_bench_order
+  matters: stone lost
+  kind: earring
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_scale_from_photo
+  matters: does not fit
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_thickness
+  matters: breaks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_weight_two_grades
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_back_face
+  matters: looks
+  kind: pendant
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_bail_choice
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_bail_facing
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_hang_level
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_no_flip
+  matters: looks
+  kind: pendant
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_rest_on_chest
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_name_letters
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_coin_frame
+  matters: looks
+  kind: pendant
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_setting_access
+  matters: stone lost
+  kind: pendant
+  to_close: a setter's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_stamp
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_bench_order
+  matters: looks
+  kind: pendant
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: cast_quench_wait
+  matters: looks
+  kind: casting and finishing
+  to_close: a caster's word
+  times: 0
+  improvised: ''
+  status: open
+- row: fin_surface_texture
+  matters: looks
+  kind: casting and finishing
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: fin_quality_check
+  matters: looks
+  kind: casting and finishing
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_scale_from_photo
+  matters: does not fit
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_cuff_gap
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_drape
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_weight_two_grades
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_inside_finish
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_id_and_charm
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_stamp
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_bench_order
+  matters: looks
+  kind: bracelet, bangle
+  to_close: a bench jeweller, or our own measure on a real piece
+  times: 0
+  improvised: ''
+  status: open
+- row: hook_clasp_load
+  question: What pull must a clasp hook or catch hold before it opens?
+  proposal: 20 N, an assumption with no source
+  matters: breaks
+  kind: necklace, bracelet
+  to_close: a pull test on a cast hook, or a jeweller's standard
+  times: 0
+  improvised: ''
+  status: answered by clasp_pull_force
+  asked: How hard must a clasp hold before it opens (in grams pulled)?
+- row: openwork_nodes
+  matters: breaks
+  kind: openwork
+  to_close: measured on our own openwork meshes and one cast
+  times: 0
+  improvised: ''
+  status: answered by openwork_nodes
+  asked: 'A lattice or openwork: how do you finish the point where many bars meet?'
+- row: clasp_tongue_and_end_ring
+  matters: breaks
+  kind: necklace, bracelet
+  to_close: "a bench jeweller's word, or a bought clasp measured. So far, Bending sums only: an 18k tongue stays bent unless age hardened; a closed 0.8 end ring yields near 10 N (soft) to 35 N (hard). The 20 N load is our assumption"
+  times: 0
+  improvised: ''
+  status: answered by clasp_tongue_and_end_ring
+  asked: 'Box clasp: how thick is the tongue, and how thick the ring at the chain end?'
+- row: ear_post
+  matters: breaks
+  kind: earring
+  to_close: "the post supplier's size for 21k and 22k. So far, Bending sums only: a 22k 1.0 post bends at about the same side load as an 18k 0.8 one (3 N hard, 0.9 N soft). The load a post really sees is unknown"
+  times: 0
+  improvised: ''
+  status: answered by ear_post
+  asked: 'Earring posts in 21k and 22k: what thickness do you buy?'
+- row: clasp_safety
+  matters: breaks
+  kind: necklace, bracelet, brooch
+  to_close: the founder's choice of clasps
+  times: 0
+  improvised: ''
+  status: answered by clasp_safety
+  asked: Which clasps do you want on necklaces and bracelets, and do pieces of value get a second catch?
+- row: earring_weight
+  matters: does not fit
+  kind: earring
+  to_close: the founder's word from customers who wear them
+  times: 0
+  improvised: ''
+  status: answered by earring_weight
+  asked: How heavy an earring do your customers accept?
+- row: hook_and_lever_back
+  matters: does not fit
+  kind: earring
+  to_close: the founder's supplier's findings catalogue
+  times: 0
+  improvised: ''
+  status: answered by hook_and_lever_back
+  asked: Which ear hooks and lever backs do you fit, and what are their sizes?
+- row: style_of_a_living_people
+  matters: looks
+  kind: any
+  to_close: the founder's word on wording; a lawyer for the US rule
+  times: 0
+  improvised: ''
+  status: answered by style_of_a_living_people
+  asked: What do you call a piece made in the style of a living people's jewellery?
+- row: old_work_casting_cannot_copy
+  matters: looks
+  kind: any
+  to_close: the founder's word on what to offer the customer
+  times: 0
+  improvised: ''
+  status: answered by old_work_casting_cannot_copy
+  asked: When an old technique cannot be cast (lace platinum, woven strap), what do you offer instead?
+- row: bangle_size_chart
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by bangle_size_chart
+  asked: What size chart do you use for bangles, bracelets and anklets?
+- row: earring_drop_length
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by earring_drop_length
+  asked: How long an earring do they wear?
+- row: sacred_sign_unchanged
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by sacred_sign_unchanged
+  asked: May a sacred word, cross or family sign ever be changed to fit a piece?
+- row: child_metal_limits
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by child_metal_limits
+  asked: Which safety standard applies to children's pieces where you sell?
+- row: clasp_pull_force
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by clasp_pull_force
+  asked: How hard must a clasp hold before it opens (in grams pulled)?
+- row: comfort_fit_dome
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by comfort_fit_dome
+  asked: 'A comfort fit band: how deep is the dome inside?'
+- row: stack_ring_gap
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by stack_ring_gap
+  asked: 'A wedding band against an engagement ring: how much gap do you accept?'
+- row: ring_head_wear_height
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by ring_head_wear_height
+  asked: How tall may a ring head stand before customers complain that it catches?
+- row: pear_drop_swing
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: answered by pear_drop_swing
+  asked: How do you hang a pear drop so it swings freely?
+- row: child_chain_length
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: expanding_bangle_size
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: hallmark_order
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: casting_size_tolerance
+  matters: looks
+  kind: every
+  to_close: a bench test or a caster; answered on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_inside_out_stones
+  matters: looks
+  kind: every
+  to_close: a bench test, a caster or a setter; on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_bead_on_wire
+  matters: looks
+  kind: every
+  to_close: a bench test, a caster or a setter; on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: pend_medallion_relief
+  matters: looks
+  kind: every
+  to_close: a bench test, a caster or a setter; on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_hinge_catch_place
+  matters: looks
+  kind: every
+  to_close: a bench test, a caster or a setter; on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: brc_resize
+  matters: looks
+  kind: every
+  to_close: a bench test, a caster or a setter; on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: fin_matte_order
+  matters: looks
+  kind: every
+  to_close: a bench test, a caster or a setter; on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: cast_two_weights
+  matters: looks
+  kind: every
+  to_close: a bench test, a caster or a setter; on our judgement meanwhile
+  times: 0
+  improvised: ''
+  status: open
+- row: claw_diameter_soft_gold
+  matters: stone lost
+  improvised: ''
+  status: answered by claw_diameter_soft_gold
+  asked: How thick is a small stone's claw (prong) in 22k or 21k?
+- row: bezel_height
+  matters: stone lost
+  improvised: ''
+  status: answered by bezel_height
+  asked: How high does a bezel wall stand over the girdle?
+- row: baguette_bar_and_invisible
+  matters: stone lost
+  improvised: ''
+  status: answered by baguette_bar_and_invisible
+  asked: How close are baguettes in bars, and how is an invisible setting drawn?
+- row: micro_pave_and_matching
+  matters: stone lost
+  improvised: ''
+  status: answered by micro_pave_and_matching
+  asked: What counts as micro pave, and how closely must stones match?
+- row: sprues_and_supports
+  matters: looks
+  improvised: ''
+  status: answered by sprues_and_supports
+  asked: Do I draw sprues and print supports in the file?
+- row: pattern_to_metal_weight
+  matters: breaks
+  status: answered by pattern_to_metal_weight
+  asked: How many grams of gold or platinum does one gram of wax or resin pattern need?
+  improvised: ''
+- row: shrinkage_by_route
+  matters: does not fit
+  status: answered by shrinkage_by_route
+  asked: How much does a piece shrink from the model to the casting, and who scales the file?
+  improvised: ''
+- row: casting_file_format
+  matters: breaks
+  status: answered by casting_file_format
+  asked: Which file do casting houses want, and in what state?
+  improvised: ''
+- row: separate_part_gap
+  matters: does not fit
+  status: answered by separate_part_gap
+  asked: How much gap is drawn where parts cast apart are joined?
+  improvised: ''
+- row: wax_printed_minimums
+  matters: breaks
+  status: answered by wax_printed_minimums
+  asked: What are the thinnest features of a wax-jet printed pattern?
+  improvised: ''
+- row: wax_injected_minimums
+  matters: breaks
+  status: answered by wax_injected_minimums
+  asked: What are the thinnest features of wax injected into a rubber mould?
+  improvised: ''
+- row: mould_undercuts
+  matters: breaks
+  status: answered by mould_undercuts
+  asked: Which shapes cannot come out of a rubber mould, and what is done then?
+  improvised: ''
+- row: polishing_allowance
+  matters: breaks
+  status: answered by polishing_allowance
+  asked: How much metal does finishing take off, and what does that mean for thin parts?
+  improvised: ''
+- row: platinum_casting
+  matters: breaks
+  status: answered by platinum_casting
+  asked: Which platinum alloy is cast, and how thick are platinum walls and claws?
+  improvised: ''
+- row: tension_set_thickness
+  matters: stone lost
+  status: answered by tension_set_thickness
+  asked: How thick is the shank of a tension set ring, and in which metal?
+  improvised: ''
+- row: photo_scale_and_stone_shape
+  matters: does not fit
+  status: answered by photo_scale_and_stone_shape
+  asked: 'The photo has no ruler: what gives the scale, and how is the stone shape and size read?'
+  improvised: ''
+- row: file_checks_before_sending
+  matters: does not fit
+  status: answered by file_checks_before_sending
+  asked: What must the file pass before it goes to print or casting?
+  improvised: ''
+- row: signet_crest_facing
+  matters: looks
+  status: answered by signet_crest_facing
+  asked: Does the crest or initial on a signet face the wearer or away?
+  improvised: ''

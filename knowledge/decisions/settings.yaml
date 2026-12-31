@@ -38,7 +38,7 @@ decisions:
     page: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm'
     answer: "Stones up to 1.6 mm: 22k 0.65-0.70 mm from waist to tip, 21k 0.60-0.65 (18k and 14k 0.50-0.55; a measured 0.53 still passes); ask the caster"
     grade: C
-    basis: our scaling of the designer floor by karat hardness; ask the caster
+    basis: "our scaling of the designer floor by karat hardness; ask the caster; searched 31 December: nothing published for 21k or 22k claws; general floors run 0.45-0.5 (Stuller, Cooksongold, a CAD bureau) to 0.8 (i.materialise rods), so this stays our judgement"
     agrees:
       - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.prong_diameter_small_stones.by_karat.22', value: 0.70}
       - {at: 'knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.prong_diameter_small_stones.by_karat.21', value: 0.65}
@@ -89,9 +89,9 @@ decisions:
     when: a stone is held by a bezel, collet or tube
     for: [head.bezel, setting.bezel_tube]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush'
-    answer: "0.15-1.0 mm over the girdle by stone size, half the crown height as the start, 0.15 at least on melee; ask the caster"
+    answer: "0.15-1.0 mm over the girdle by stone size, 0.15 at least on melee; a faceted stone from 4 mm: draw 0.6 to 0.8, never under half the crown height (a setter can file a tall wall down, not build a short one up); ask the caster"
     grade: C
-    basis: research rule BZ-001, no designer measure
+    basis: "research rule BZ-001, no designer measure; 31 December: Orchid 44948 (0.5-0.66, opened) and a GIA bench tip (at least half the crown, opened)"
     agrees:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.wall_above_girdle.min_for_melee', value: 0.15}
     supersedes: [SPB-075, SPB-083, SPB-090, SPB-092]
@@ -114,7 +114,7 @@ decisions:
     when: a stone is flush or gypsy set
     for: [stones]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.flush'
-    answer: "Table flush with the metal; at least 0.5 mm of metal from the culet to the finger side; metal between and round stones: 0.35 mm for stones to 1.1, 0.45 for 1.15 to 1.8, 0.5 from 1.85; open hole about 3/4 of the stone with a seat ledge 0.2-0.3 mm; azure cutter above the stone at 100 % of the girdle (98 % is for pilot holes and divots), the setter cuts the seat"
+    answer: "Table flush with the metal; at least 0.5 mm of metal from the culet to the finger side; metal between and round stones: 0.35 mm for stones to 1.1, 0.45 for 1.15 to 1.8, 0.5 from 1.85; open hole about 3/4 of the stone with a seat ledge 0.3 mm (0.2 only under a 1.1 mm stone); azure cutter above the stone at 100 % of the girdle (98 % is for pilot holes and divots), the setter cuts the seat"
     grade: B
     basis: "Stuller's two CAD production standards, opened (stuller.scene7.com) (spacing, culet, scale) and C. Lewton-Brain's gypsy setting page on Ganoksin, opened (3/4 hole, 0.3 ledge)"
     agrees:
@@ -165,7 +165,7 @@ decisions:
     when: a raised head, or a stone over the finger
     for: [stones]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head'
-    answer: "Gallery rails at least 0.4 mm apart, the pavilion only resting on the rail, the culet seen above the bottom rail; upper rail in the middle third between girdle and culet (our judgement), 0.25-0.4 mm off the pavilion; culet at least 0.5 from the finger side (designers keep 0.8); measure it on the model"
+    answer: "Gallery rails at least 0.4 mm apart, the pavilion only resting on the rail, the culet seen above the bottom rail; upper rail 0.25 under the girdle on a claw head (solitaire_gallery_wire), in the middle third only for one gallery on a deep basket, 0.25-0.4 mm off the pavilion; culet at least 0.5 from the finger side (designers keep 0.8); measure it on the model"
     grade: B
     basis: "Stuller's two CAD production standards, opened (stuller.scene7.com); culet 0.8 from designer file ADCAD-323"
     agrees:
@@ -178,7 +178,7 @@ decisions:
     when: every ring
     for: [ring]
     page: 'analysis/CONVENTIONS.md#2. Ring sizing and shank'
-    answer: "Fashion band at least 1.0 mm in 18k (21k 1.25, 22k 1.4); classic solitaire 1.7 or more (21k 2.15, 22k 2.35)"
+    answer: "Fashion band at least 1.0 mm in 18k (21k 1.25, 22k 1.4); classic solitaire 1.7 or more (21k 2.15, 22k 2.35). A light or pinched engagement shank may go to 1.5, never under (solitaire_shank_taper)."
     grade: A
     basis: designer files (CONVENTIONS §2); karat values are our scaling
     agrees:

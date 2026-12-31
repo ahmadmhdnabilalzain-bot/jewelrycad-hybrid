@@ -217,8 +217,10 @@ NAMED = {
     'cast_apart_and_locate': lambda r, said: bool(re.search(r'\band\b|two|/', r.metal.lower())
                                                   or re.search(r'hinge|link|swivel|moving|charm', said)),
 }
+ALL_ROUND = r'eternity|all (?:the way )?(?:a)?round'  # what a reading says when stones go round the whole band
 LOOKS = {'figures', 'masters', 'world'}                 # TODO: by file, coarse; a field on the row would say it exactly
-LATER = {'heads', 'openwork', 'chains'}                 # wide maps of one kind: they follow the older rows, never crowd them out
+LATER = {'heads', 'openwork', 'chains', 'pave', 'solitaire', 'bezel', 'signet', 'earring', 'pendant', 'casting',
+         'bracelet', 'founder'}         # wide maps of one kind: they follow the older rows, never crowd them out
 
 
 def _matched(item: str, reading: Reading, names: set[str], plain: set[str]) -> int:
@@ -245,6 +247,8 @@ def _decided(page: Page, reading: Reading) -> None:
         if 'for' not in row:
             raise ValueError(f'{path}: decision {key} names no `for`, so no brief can tell whether to show it')
         rank = min((_matched(f, reading, names, plain) for f in row['for']), default=UNMATCHED)
+        if key.startswith('eternity_') and not re.search(ALL_ROUND, f'{reading.kind} {said_of}'):
+            continue                                         # a pave band is no eternity ring until the reading says so
         if rank < UNMATCHED and key not in SHEET_ONLY and NAMED.get(key, lambda *_: True)(reading, said_of):
             raised.append((rank, key, path, row))
     # what holds a stone or a wall before what is about looks, then the piece's own elements, then settings.yaml;
@@ -264,6 +268,33 @@ def _decided(page: Page, reading: Reading) -> None:
                  + ', '.join(f'{path.stem}#{key}' for _, key, path, _ in raised[DECIDED:]))
     if not raised:
         page.gaps.append('no decided answer belongs to this piece')
+
+
+def maps_of(reading: Reading) -> list[str]:
+    """The decision maps of a piece: every map filed for its kind or for one of its elements or techniques."""
+    names = _names(reading) | {reading.kind} | {e.technique for e in reading.elements}
+    said = ' '.join(f'{e.name} {e.technique} {e.words}' for e in reading.elements)
+    return [name for name, m in know.maps().items()
+            if any(covers(item, n) for item in m['for'] for n in names)
+            or name == 'pave_eternity' and re.search(ALL_ROUND, said, re.IGNORECASE)]
+
+
+def _maps(page: Page, reading: Reading) -> None:
+    """Send the designer to the page of decided answers for the piece's kinds (know.reading_page) before any search."""
+    names = maps_of(reading)
+    if not names:
+        return
+    page.head('## Read first', 'decided')
+    page.add(f'The page of everything decided for {", ".join(names)}, in order: the `brief` tool gives it after this '
+             f'brief (else `python -m bench.know --page {" ".join(names)}`). Search (`ask`) only for what is not on it.')
+
+
+def reading_page(reading: Reading, without: tuple[str, ...] = ()) -> str:
+    """The page of decided answers for a piece; empty when no map belongs to it."""
+    names = maps_of(reading)
+    hidden = '|'.join(rf'\b{re.escape(w)}\b' for w in without)
+    page = Page(re.compile(hidden, re.IGNORECASE) if hidden else None, without)
+    return know.reading_page(names, lambda said: page.is_closed(Line(said, '', 'rule'))) if names else ''
 
 
 def _sizes(page: Page, book: dict) -> None:
@@ -382,6 +413,7 @@ def brief(reading: Reading, without: tuple[str, ...] = ()) -> str:
     page.add('Grade of a figure: A measured, standard, museum, laboratory or patent; B a maker\'s or caster\'s data; C forum, '
              'shop or our judgement: ask the caster or measure before it decides the build.')
     _decided(page, reading)
+    _maps(page, reading)
     _kind(page, reading, book)
     _elements(page, reading, book)
     _conditional(page, reading, book)
@@ -404,7 +436,8 @@ def main(argv=None) -> int:
     p.add_argument('--without', action='append', default=[], help='a finished piece to leave out of the brief')
     a = p.parse_args(argv)
     try:
-        print(brief(load(a.reading), tuple(a.without)), end='')
+        reading = load(a.reading)
+        print(brief(reading, tuple(a.without)), end='')
     except (ReadingError, BriefTooLong) as e:
         print(f'refused: {e}')
         return 1

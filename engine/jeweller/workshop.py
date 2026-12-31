@@ -71,6 +71,11 @@ TOOLS = [
           'recipes, and which function builds what. Answers come with file and line, our own rules first. A question about the '
           'craft only: nothing of the customer or their words.',
           ['question'], question=TEXT, kind={'type': 'string', 'enum': list(know.KINDS)}),
+    _spec('map', "The decisions a designer takes for one kind of piece, in order, one line each with the keys of the rows "
+          'that answer it. Take rows from it by name (`rows`) before you ask.', ['of'],
+          of={'type': 'string', 'enum': list(know.maps())}),
+    _spec('rows', 'Read decided rows whole, by the keys a map or a brief names.', ['keys'],
+          keys={'type': 'array', 'items': TEXT}),
     _spec('fits', 'Say whether the last `ask` answer answers your question: yes, beside (about something else) or weak.',
           ['answer'], answer={'type': 'string', 'enum': ['yes', 'beside', 'weak']}),
     _spec('brief', 'The design brief of the piece you read: standards of its kind, for every element the rule, skill page '
@@ -226,8 +231,36 @@ class Workshop:
         if have:
             told += f'\n\n{know.CHECK} Say it with `fits`.'
         if not have or how != 'strong':
-            told += _unsure(key)
+            names = sorted(set(know.maps_asked(question)) | set(self._maps()))
+            guess = know.not_sure(question, names)
+            told += (f'\n\n{guess}' if guess else '') + _unsure(key)
         return self._unnamed(told)
+
+    def _maps(self) -> list[str]:
+        """The decision maps of the piece in this job, once it is read."""
+        said = self.folder / 'reading.yaml'
+        if said.is_symlink() or not said.is_file():
+            return []
+        try:
+            return brief.maps_of(reading.load(said))
+        except reading.ReadingError:
+            return []
+
+    def _map(self, of: str) -> list[dict]:
+        try:
+            said = know.map_text(of)
+        except ValueError as e:
+            raise ToolError(str(e)) from None
+        self._record('map', of=of)
+        return self._unnamed(said)
+
+    def _rows(self, keys: list) -> list[dict]:
+        try:
+            said = know.rows_text([str(k) for k in keys])
+        except ValueError as e:
+            raise ToolError(str(e)) from None
+        self._record('rows', keys=keys)
+        return self._unnamed(said)
 
     def _fits(self, answer: str) -> list[dict]:
         key = misses.judge(self.folder.parent, answer)
@@ -258,6 +291,7 @@ class Workshop:
         try:
             read = reading.load(p)
             said, pages = brief.brief(read, self.hide), brief.skill_pages(read)   # never cut: a lost section is a lost rule
+            decided = brief.reading_page(read, self.hide)
         except (reading.ReadingError, refs.BrokenRef, brief_page.BriefTooLong) as e:
             raise ToolError(str(e)) from None
         for path in re.findall(r'^- \(not quoted, read there\) (.+?): ', said, re.M):     # pushed out of a full brief
@@ -269,7 +303,7 @@ class Workshop:
                 continue                                     # what the agent cannot open cannot be asked of it
             pages = [*pages, path] if path not in pages else pages
         self._record('brief', reading_sha256=_sha256(p), pages=pages)
-        return self._unnamed(said)
+        return self._unnamed(f'{said}\n{decided}' if decided else said)
 
     def _knows(self, path='reading.yaml'):
         p = self._mine(path)

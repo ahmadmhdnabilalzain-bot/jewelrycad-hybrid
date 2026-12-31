@@ -90,6 +90,54 @@ def test_a_question_the_pool_cannot_answer_is_said_so():
     assert not refused, f'refused though the pool has it: {refused}'
 
 
+ASKED_ANOTHER_WAY = [   # rows that exist, asked in other words; each was refused before the search was mended
+    ('How many grams is a simple 1 carat solitaire in 18k?', 'solitaire_weight'),
+    ('My big cushion ring flops to one side, what do I change in the shank?', 'solitaire_stability'),
+    ('How many claws does each diamond get in a claw set eternity band and how fat are they?', 'shared_prong_size'),
+    ('On a fully diamond set wedding band in US 5 with 2 mm diamonds, how many diamonds do I model?', 'eternity_stone_count'),
+    ('Should the sides of a collet be vertical or slanted?', 'bezel_outside_taper'),
+    ('Is it possible to size a rubover ring up two sizes?', 'bezel_ring_resize'),
+    ("I want a gent's signet in size 11, how big should the oval top be?", 'signet_face_size_and_shape'),
+    ('Will a graver open up pinholes if the ring is cast rather than struck?', 'signet_cast_or_struck'),
+]
+
+
+def test_a_row_is_found_when_it_is_asked_another_way():
+    missed = [(q, key) for q, key in ASKED_ANOTHER_WAY
+              if know.decisions()[key][1]['question'] not in [f.title for f in know.answers(q, know.ask(q))]]
+    assert not missed, f'the pool holds these and did not give them: {missed}'
+
+
+def test_a_map_gives_its_rows_and_a_row_is_read_by_name():
+    said = know.map_text('solitaire')
+    assert '- ' in said and 'solitaire_claw_count' in said
+    row = know.rows_text(['solitaire_claw_count'])
+    assert row.startswith('solitaire_claw_count\n[rule] ') and 'source: knowledge/decisions/solitaire.yaml:' in row
+
+
+def test_the_reading_page_has_every_decided_place_of_its_kinds_and_stays_readable():
+    every = list(know.maps())
+    for names in [[n] for n in every] + [['pave_eternity', 'bezel'], every]:
+        page = know.reading_page(names, limit=6000 if len(names) < 3 else 100_000)
+        for name in names:
+            for place in know.maps()[name]['places']:
+                assert f'### {place["decision"]}' in page, (name, place['decision'])
+                assert all(f'[{k}]' in page for k in place['rows'] if place['state'] != 'open'), place
+        assert len(page.split()) <= (6000 if len(names) < 3 else 100_000), names
+    short = know.reading_page(every, limit=6000)            # far too much for one page: cut answers, not places
+    assert 'long answers cut' in short and short.count('### ') == sum(len(m['places']) for m in know.maps().values())
+    assert len(short.split()) < len(know.reading_page(every, limit=100_000).split())
+    assert '[solitaire_claw_count]' not in know.reading_page(['solitaire'], lambda said: 'solitaire_claw_count' in said)
+
+
+def test_a_question_the_words_miss_gets_the_nearest_rows_marked_not_sure():
+    question = 'Can the client sleep and garden in a rubover ring?'
+    assert know.maps_asked(question) == ['bezel'] and not know.answers(question, know.ask(question))
+    said = know.not_sure(question, know.maps_asked(question))
+    assert said.startswith('NOT SURE') and len(know.nearest(question, ['bezel'])) == 5
+    assert know.maps_asked('how is a box clasp made') == [] and know.not_sure('how is a box clasp made', []) == ''
+
+
 def test_each_answer_says_what_it_covers():
     """The lead's second layer: the word test leaks, the agent that reads does not, so it is told what it reads."""
     row = next(f for f in know.ask('how thick must a ring shank be') if f.where.startswith(know.DECISIONS))

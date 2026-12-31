@@ -35,6 +35,10 @@ def check(assembly, hinge: Hinge) -> tuple[list[str], list[str]]:
     solids = dict((*assembly.parts, *assembly.hardware))
     if missing := [n for n in (*hinge.moves, *hinge.removed) if n not in solids]:
         return [f"hinge: there is no part '{missing[0]}' (parts: {list(solids)})"], []
+    stands = [n for n, _ in assembly.parts if n not in (*hinge.moves, *hinge.removed)]
+    if not (hinge.motion.kind == 'rotate' and 0 < hinge.motion.hi <= 360 and hinge.moves and stands):
+        return [f'hinge: the declaration turns nothing against anything (opening {hinge.motion.hi:g} degrees, moves '
+                f'{list(hinge.moves)}, removed {list(hinge.removed)}): name what turns, how far, and leave a casting standing'], []
     shut = m3d.Manifold.compose([solids[n] for n in hinge.moves])
     moving = m3d.Manifold.compose([dict(hinge.pressed).get(n, solids[n]) for n in hinge.moves])
     fixed = m3d.Manifold.compose([m for n, m in solids.items() if n not in (*hinge.moves, *hinge.removed)])

@@ -25,6 +25,24 @@ def test_every_place_names_rows_that_exist_or_an_open_question():
                 assert place['rows'] and set(place['rows']) <= rows, (path.name, place['decision'], set(place['rows']) - rows)
 
 
+def test_every_row_is_named_by_a_map_or_listed_as_unmapped():
+    named = {k for m in know.maps().values() for p in m['places'] for k in p['rows']}
+    listed = yaml.safe_load((ROOT / 'knowledge/coverage/unmapped.yaml').read_text(encoding='utf-8'))['unmapped']
+    unmapped = [k for keys in listed.values() for k in keys]
+    rows = set(know.decisions())
+    assert not rows - named - set(unmapped), f'in no map and not listed: {sorted(rows - named - set(unmapped))}'
+    assert set(unmapped) <= rows - named, f'listed but mapped or gone: {sorted(set(unmapped) - (rows - named))}'
+
+
+def test_the_list_of_unmapped_rows_is_not_an_answer_either():
+    assert not [f for f in know.index()[0] if f.where.startswith('knowledge/coverage/unmapped')]
+
+
+def test_every_map_says_what_it_belongs_to():
+    for name, m in know.maps().items():
+        assert m['kind'] == name and m['for'] and m['asked'] and m['places'], name
+
+
 def test_ask_does_not_answer_from_a_map():
     facts, *_ = know.index()
     assert not [f.where for f in facts if f.where.startswith('knowledge/coverage/map_')]

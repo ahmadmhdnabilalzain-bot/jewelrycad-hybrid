@@ -13,6 +13,12 @@ under it, never stands beside it.
 
     python -m bench.know "bead size for 1.3 mm pavé stones"          (from engine/; as the agent: the `ask` tool)
     python -m bench.know --kind tool "seat for an oval stone"        only the functions that build or check it
+    python -m bench.know --map solitaire                              one kind's decisions, in order (tool `map`)
+    python -m bench.know --rows solitaire_claw_count                  decided rows by name (tool `rows`)
+
+For a kind with a map, **read the page first**: the `brief` tool gives, after the brief, every decided answer of
+the piece's kinds in order (`python -m bench.know --page pave_eternity bezel`). `ask` only for what is not on it;
+what neither has is an open question.
 
 Every answer gives its file and line. A number that goes into a piece is written with that place beside it, or with the
 photo it was measured on. If nothing fits, ask once more in other words, and then say "not in the knowledge": decide like
