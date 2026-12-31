@@ -5,9 +5,8 @@ import sys
 import tempfile
 import time
 from dataclasses import replace
+import functools
 from pathlib import Path
-from types import SimpleNamespace
-from types import SimpleNamespace
 
 import manifold3d as m3d
 import numpy as np
@@ -207,14 +206,16 @@ def reports_a_close_gap():
         assert abs(check.gap_under(parts[0][1], parts[1][1], check.MIN_GAP) - min(gap, check.MIN_GAP)) < 1e-6, gap
 
 
-def only_hinged_halves_may_fit_closer():
+def only_separate_casting_files_may_fit_closer():
     cube = m3d.Manifold.cube([1.0, 1.0, 1.0])
-    parts = [("top", cube), ("bottom", cube.translate([1.12, 0, 0]))]
-    hinge = SimpleNamespace(moves=("top",))
-    assert check.clearance_failures(K.Piece("bangle_hinged", parts, 0.0, 0.0)), "0.12 apart and no hinge: they fuse"
-    assert not check.clearance_failures(K.Piece("bangle_hinged", parts, 0.0, 0.0, hinges=[hinge]))
-    close = [parts[0], ("bottom", cube.translate([1.05, 0, 0]))]
-    assert check.clearance_failures(K.Piece("bangle_hinged", close, 0.0, 0.0, hinges=[hinge])), "under the fit"
+    near = [("top", cube), ("bottom", cube.translate([1.12, 0, 0]))]
+    two = (("top",), ("bottom",))
+    piece = functools.partial(K.Piece, "bangle_hinged", size_mm=0.0, target_mm=0.0)
+    assert check.clearance_failures(piece(near)), "0.12 apart in one casting file: they fuse"
+    assert check.clearance_failures(piece(near, castings=(("top", "bottom"),))), "declared as one file"
+    assert not check.clearance_failures(piece(near, castings=two))
+    close = [near[0], ("bottom", cube.translate([1.05, 0, 0]))]
+    assert check.clearance_failures(piece(close, castings=two)), "under the fit"
 
 
 def refuses_what_does_not_fit():
@@ -236,7 +237,7 @@ def main():
     a_plain_anklet_is_a_fine_chain()
     stretched_end_links_hold_no_metal_twice()
     reports_a_close_gap()
-    only_hinged_halves_may_fit_closer()
+    only_separate_casting_files_may_fit_closer()
     centrelines_are_linked()
     neighbours_cannot_separate()
     for kind in KINDS:

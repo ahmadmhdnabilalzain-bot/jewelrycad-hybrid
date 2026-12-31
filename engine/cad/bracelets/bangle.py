@@ -157,10 +157,12 @@ def hinged(design: Design) -> Piece:
     return Piece(design.kind, parts, inner_axis([m for _, m in parts], inner), inner[0], body.stones,
                  hardware=[("hinge_pin", halves.pin)],
                  hinges=[Hinge(halves.motion, ("bangle_top",), pressed=(("bangle_top", halves.top_pressed),))],
+                 castings=(("bangle_top",), ("bangle_bottom",)),
                  links=[("bangle_top", "bangle_bottom"), ("bangle_top", "hinge_pin")], bought=halves.bought,
                  heads=body.heads,
                  notes=[*_notes(design, body, how), opening,
-                        "the two halves are cast apart: pin the hinge and fit the clasp arms into their box after casting"])
+                        "the two halves are two casting files: pin the hinge and fit the clasp arms into their box after casting "
+                        f"(the arms have {H.PLAY:g} mm of play there, our judgement, no sourced figure)"])
 
 
 def strip(design: Design) -> Piece:
