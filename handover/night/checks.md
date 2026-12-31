@@ -54,7 +54,11 @@ escalation and synth pass the order's karat; a refused field is listed as skippe
 Open: `seats.pave_field` still defaults to 18 (panther, rg154 builds call without karat). `parts.pave_link/drop` ignore karat:
 `test_parts` builds CB17 at 22k with 0.9 pave, which the rule forbids. Rows, stations, `cad.plan` size beads without karat too.
 Item 13: a turn failure is placed where the facets turn (`bench.facets`), not at the coarsest chord. `cad/test_detail_place`.
+## Item 2 (stray metal): partly, a note only
+`bench/stray.py` in the sign-off's notes names a low patch (0.04 to 0.12 mm) ringed by inward creases: a wire end grazing a
+face (`test_stray`; 0 places on rg154 here and on its builder's finished build). Not seen: an end standing clear (rg154's leg
+planted 0.39 mm out), a lump beside a plate, folded skin under a rim, a pinched point. No real fault has been caught yet.
 ## Open
-Items 2; 18, 19, 20 of item 5; piece-3's other faults.
+Rest of item 2; 18, 19, 20 of item 5; piece-3's other faults.
 ## Seen, not mine
 `test_ci_shards` balanced fails on the untouched tip too. Still red with the lead tip 0ad5fbfd merged: `test_locket` (wall.hollow 0.44; with the reds session).
