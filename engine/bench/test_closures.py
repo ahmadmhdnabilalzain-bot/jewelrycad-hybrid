@@ -125,6 +125,26 @@ def _turned(v, turn):
     return np.reshape(at.bounding_box(), (2, 3)).mean(0)
 
 
+def bowed(sag: float):
+    """Knuckles and rivet bent together, as a part wrapped round a wrist is: the bore bows `sag` over 6 mm."""
+    def bend(p):
+        import numpy as np
+        q = np.array(p)
+        q[:, 1] += sag * (1 - (q[:, 0] / 3.0) ** 2)
+        return q
+    parts = [(n, m.refine_to_length(.3).warp_batch(bend)) for n, m in knuckles()]
+    pin = rivet(3.0, 1.3, 1.08).refine_to_length(.3).warp_batch(bend)
+    return run(parts, [('hinge pin', pin)])
+
+
+def test_a_rivet_drawn_bowed_with_its_bore_passes_a_straight_wire():
+    assert not bowed(.15), bowed(.15)
+
+
+def test_a_bore_bowed_more_than_its_play_takes_no_straight_wire():
+    refused(bowed(.6), 'hinge pin', 'cannot be put in')
+
+
 # ---- a box clasp with a spring tongue ------------------------------------------------------------------------------
 # the box opens to +X, a lip at its mouth. The tongue is a V: a base leaf from the end plate to the fold, the sprung
 # leaf coming back with a barb behind the lip and a button that stands out through a slot in the side

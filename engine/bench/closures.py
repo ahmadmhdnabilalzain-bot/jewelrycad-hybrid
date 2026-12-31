@@ -189,6 +189,35 @@ def _wire(pin: m3d.Manifold, way: np.ndarray) -> m3d.Manifold | None:
     return bare
 
 
+def _straight_wire(pin: m3d.Manifold, way: np.ndarray, rest: m3d.Manifold) -> str | None:
+    """A rivet drawn bent (with a part wrapped round a wrist) is still bought as straight wire: does that wire, at the
+    drawn thickness, go through the drawn bores? None: the pin is not drawn bent, or no straight wire passes."""
+    side = _unit(np.cross(way, [1.0, 0, 0] if abs(way[0]) < 0.9 else [0, 1.0, 0]))
+    other = np.cross(way, side)
+    frame = np.column_stack([side, other, way])
+    local = pin.transform(np.column_stack([frame.T, np.zeros(3)]))         # the pin's chord along Z
+    z0, z1 = local.bounding_box()[2], local.bounding_box()[5]
+    mids, thick = [], []
+    for z in np.linspace(z0, z1, 15)[1:-1]:
+        box = local.slice(float(z)).bounds()
+        mids.append(((box[0] + box[2]) / 2, (box[1] + box[3]) / 2))
+        thick.append(min(box[2] - box[0], box[3] - box[1]))
+    mids, d = np.array(mids), float(np.median(thick))                       # most of a rivet's length is wire
+    wire_at = mids[np.array(thick) <= d + 0.05]
+    bow = float(np.ptp(wire_at, axis=0).max())
+    ends = [max(thick[:3]), max(thick[-3:])]
+    if bow < 0.02 or max(ends) > d + PEEN_WIDER:
+        return None
+    x, y = wire_at.mean(0)
+    for dx in np.linspace(-bow, bow, 9):
+        for dy in np.linspace(-bow, bow, 9):
+            wire = m3d.Manifold.cylinder(float(z1 - z0) - 2 * PEEN_HIGH, d / 2, d / 2, 48).translate(
+                [x + dx, y + dy, z0 + PEEN_HIGH]).transform(np.column_stack([frame, np.zeros(3)]))
+            if any(_slides_out(wire, out, rest) is None for out in (way, -way)):
+                return f'drawn bowed {bow:.2f} mm: a straight {d:.2f} mm wire goes through, then is peened at both ends'
+    return None
+
+
 def _pin_failures(name: str, pin: m3d.Manifold, declared: Pin | None, rest: m3d.Manifold) -> tuple[list[str], list[str]]:
     said = f'{name}: ' if declared else f'{name}: no answer to how it is put in: '
     if _meet(rest, pin) > TOUCH_MM3:
@@ -218,6 +247,8 @@ def _pin_failures(name: str, pin: m3d.Manifold, declared: Pin | None, rest: m3d.
     if not declared and (bare := _wire(pin, way)) is not None:      # a rivet drawn finished: both its heads are peened
         if any(_slides_out(bare, out, rest) is None for out in ends):
             return [], [f'{name}: a plain wire goes through, then both its heads are peened at the bench']
+    if not declared and (said_bowed := _straight_wire(pin, way, rest)):
+        return [], [f'{name}: {said_bowed}']
     return [f'{said}it cannot be put in: no straight way, either end first ({"; ".join(why) or "something stands in it"}). '
             'A ball or cap that is put on after is a body of its own, with its thread or joint declared'], []
 
