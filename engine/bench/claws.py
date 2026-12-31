@@ -43,6 +43,7 @@ ELSEWHERE_MM3 = 0.05        # boolean noise and dropped crumbs, not a change any
 BUR_MM = 0.1                # the bur takes this much more than the stone's own body. Our judgement, no source
 PAVILION_SHARE = 0.5        # a foot goes no deeper than this share of the pavilion, however deep the seat. Our judgement
 SEVERED_MM = 0.1            # a finished claw thinner than this under its tip is cut through. Our judgement
+ROOT_SHARE = 0.9        # of a worn claw's root, and of its metal, that must stand in the casting. Our judgement
 FOOT_STEP = 0.05            # mm between the heights at which a claw is read
 
 
@@ -170,6 +171,43 @@ def check_as_set(as_set: trimesh.Trimesh, metal: trimesh.Trimesh, stones) -> Non
     if cut:
         raise ClawError(f"the bearing cuts {len(cut)} claws through, the first on stone {cut[0]['stone'] + 1} at "
                         f"{cut[0]['at']}: {cut[0]['left_mm']:.2f} mm is left {cut[0]['left_at']:+.2f} mm from the girdle")
+
+
+def speaks_for(as_set: trimesh.Trimesh, metal: trimesh.Trimesh, stones) -> set[int]:
+    """The stones (from 0) whose seat may be read on the metal as worn, because a cast claw's foot fills it in the casting
+    (bench.gem_fit). Only where check_as_set passes, the setter cuts a foot out of that stone's seat, and the casting has
+    the gold for what the worn metal shows there: nothing of its seat is missing from the casting, and every claw that
+    holds the stone stands on a claw of the casting with at least as much metal to bend."""
+    try:
+        check_as_set(as_set, metal, stones)
+    except ClawError:
+        return set()
+    footed = {f['stone'] for f in _kept_feet(as_set, metal, stones)}
+    bodies, out = (_bodies(metal), _bodies(as_set)), set()
+    for n in sorted(footed):
+        stone = stones[n]
+        place, near, size = _placement(stone), _round_stone(stone), float(min(stone.dims))
+        here = _prism(near, -size, 2 * size).transform(place)
+        cast, done = (m3d.Manifold.batch_boolean([b ^ here for b in side if _meet(b, here)],
+                                                 m3d.OpType.Add).transform(_inverse(place)) for side in bodies)
+        gem = seats.trimesh_to_manifold(export.gem_mesh(stone)).transform(_inverse(place))
+        bears = gem.minkowski_sum(m3d.Manifold.sphere(BUR_MM, 12)).trim_by_plane((0, 0, -1), 0.0)       # what it rests on
+        lost = (done - cast) ^ bears                            # piece by piece: two meshes leave dust along every face
+        if any(p.volume() > SEEN_MM3 for p in lost.decompose()):
+            continue
+        inside = _prism(m3d.CrossSection([(OVER_SHARE * _outline(stone)).tolist()]), 0.0, 2 * size)
+        up = (cast ^ _prism(near, 0.0, 2 * size)).decompose()
+        for claw in (done ^ _prism(near, 0.0, 2 * size)).decompose():
+            if (claw ^ inside).volume() <= SEEN_MM3:
+                continue                                        # stands beside the stone: does not hold it
+            root = claw.slice(0.02)
+            stands = root ^ cast.slice(0.02)
+            gold = sum(c.volume() for c in up if (c ^ _prism(root, 0.0, 0.1)).volume() > SEEN_MM3)     # what is bent
+            if root.is_empty() or stands.area() < ROOT_SHARE * root.area() or gold < ROOT_SHARE * claw.volume():
+                break
+        else:
+            out.add(n)
+    return out
 
 
 def bearings(as_set: trimesh.Trimesh, metal: trimesh.Trimesh, stones) -> list[dict]:
