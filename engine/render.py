@@ -30,6 +30,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -1121,8 +1122,8 @@ def silhouette_mask(V: np.ndarray, F: np.ndarray, cam: dict, size) -> np.ndarray
     xy = np.c_[(uv[:, 0] - sx) * L + w / 2, h / 2 - (uv[:, 1] - sy) * L]
     im = Image.new("1", (w, h), 0)
     dr = ImageDraw.Draw(im)
-    for tri in xy[np.asarray(F)]:
-        dr.polygon([tuple(p) for p in tri], fill=1)
+    for tri in xy[np.asarray(F)].reshape(-1, 6).tolist():  # plain floats: PIL takes them at twice the speed
+        dr.polygon(tri, fill=1)
     return np.array(im, bool)
 
 
@@ -1781,7 +1782,17 @@ def pixel_floors(preset: str | None) -> tuple[int, int]:
 
 def piece_mask(cfg: dict, cam: dict, shape) -> np.ndarray:
     """Silhouette of every object (metal and stones) in one view."""
-    return np.logical_or.reduce([mesh_silhouette(o["mesh"], cam, shape) for o in cfg["objects"]])
+    camera = json.dumps({k: cam[k] for k in ("location", "rotation", "lens_mm", "sensor_mm", "shift")})
+    h, w = int(shape[0]), int(shape[1])
+    bits = _piece_bits(tuple(o["mesh"] for o in cfg["objects"]), camera, (h, w))
+    return np.unpackbits(bits, count=h * w).reshape(h, w).view(bool)
+
+
+@functools.lru_cache(maxsize=64)
+def _piece_bits(meshes: tuple, camera: str, shape: tuple) -> np.ndarray:
+    """`piece_mask` packed to a bit a pixel: every view is developed before any is judged, and both need it."""
+    cam = json.loads(camera)
+    return np.packbits(np.logical_or.reduce([mesh_silhouette(m, cam, shape) for m in meshes]))
 
 
 MATRIX_CLIP_MAX = 0.03  # share of the piece's metal allowed to render pure white (the softboxes' cores)
@@ -1989,6 +2000,17 @@ def design_verdict(views: list[dict]) -> dict:
     return {"verdict": "catalogue" if passed else "reject", "approval_views": ok}
 
 
+# Views developed and judged at once after Blender has finished (numpy, scipy and zlib let go of the interpreter, so
+# they share the cores); not more, a view at 4000 px holds about 1.5 GB while it is worked on.
+POST_WORKERS = min(3, os.cpu_count() or 1)
+
+
+def per_view(fn, cameras: list[dict]) -> dict:
+    """{view name: fn(camera)}, POST_WORKERS at a time."""
+    with ThreadPoolExecutor(POST_WORKERS) as pool:
+        return dict(zip((c["name"] for c in cameras), pool.map(fn, cameras)))
+
+
 def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True, vision=None) -> dict:
     """Render every view of `job` into out_dir (RGBA PNGs) and judge each one. Returns the report dict that is
     also written to out_dir/render_report.json. Each view goes through render_judge (pre-checks, gem containment
@@ -2008,16 +2030,20 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
         exposures, depths, turn = {}, {}, None
         mt = METALS[cfg["metal"]]
         target = mt.get("meter", METER_TARGET)
+        stills = [c for c in cfg["cameras"] if not c["name"].startswith("turn_")]
+        developed = per_view(lambda c: develop_matrix(Path(c["linear_out"]), Path(c["out"]), cfg, c,
+                                                      offset=job.exposure), stills) if mx else {}
         for c in cfg["cameras"]:
             base = cfg["render"]["exposure"]
             depth = None
             if mx:
                 if c["name"].startswith("turn_") and turn is not None:
                     e = develop_matrix(Path(c["linear_out"]), Path(c["out"]), cfg, c, exposure=turn[0])
-                else:
+                elif c["name"].startswith("turn_"):
                     e = develop_matrix(Path(c["linear_out"]), Path(c["out"]), cfg, c, offset=job.exposure)
-                    if c["name"].startswith("turn_"):
-                        turn = (e,)
+                    turn = (e,)
+                else:
+                    e = developed[c["name"]]
             elif cat:  # physically based gold in a dark studio: no colour deepening or output sharpening needed
                 tone = mt.get("catalogue_tone")
                 mm = object_masks(cfg, c, _exr_shape(c["linear_out"]))[1] if tone else None
@@ -2060,15 +2086,15 @@ def render(job: RenderJob, out_dir, keep_work: bool = False, judge: bool = True,
                   "preset": job.preset, "stones": len(job.stones), "faces": int(len(job.metal_mesh.faces)),
                   "device": timings["device"],
                   "prepare_s": round(t1 - t0, 2), "scene_build_s": timings.get("build_s"), "views": []}
-        for c in cfg["cameras"]:
-            if c["name"].startswith("turn_"):
-                continue
+        verdicts = per_view(lambda c: matrix_verdict(cfg, c, Path(c["out"]), len(job.stones) > 0 and job.show_stones),
+                            stills) if judge and mx else {}
+        for c in stills:
             png = Path(c["out"])
             row = {"view": c["name"], "png": png.name, "seconds": timings["views"].get(c["name"]),
                    "sweep_px": timings.get("sweep_px", {}).get(c["name"]),  # None: no sweep behind this view
                    "exposure": exposures[c["name"]], "deepen": depths.get(c["name"], 0.0)}
             if judge and mx:
-                row.update(matrix_verdict(cfg, c, png, len(job.stones) > 0 and job.show_stones))
+                row.update(verdicts[c["name"]])
                 if vision is not None and job.show_stones and c["name"] in vision_views(cfg["cameras"], cfg["kind"]):
                     row = vision_row(row, vision, png, METALS[cfg["metal"]]["label"], bool(job.stones), job.name)
             elif judge:
