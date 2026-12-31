@@ -3,20 +3,6 @@
 # Closing one: put the answer in the pool with its source, set status to `answered by <row>`, add the question as the
 # agent asked it under `asked`; the test then checks that `ask` finds that row. `tools/pool_gaps.py --list` prints them.
 questions:
-- row: claw_diameter_soft_gold
-  matters: stone lost
-  kind: ring
-  to_close: a setter's or caster's word on claws in 21k and 22k. So far, A calculation from maker strength sheets gives x1.28 to x1.46 on the 0.53 mm claw (0.68 to 0.77 mm), not a tested piece
-  times: 0
-  improvised: ''
-  status: open
-- row: bezel_height
-  matters: stone lost
-  kind: any stone setting
-  to_close: a setter's word, or designer files with bezels measured
-  times: 0
-  improvised: ''
-  status: open
 - row: channel_wall
   matters: stone lost
   kind: ring, bracelet
@@ -57,13 +43,6 @@ questions:
   improvised: ''
   status: answered by seat_size_against_the_stone
   asked: "Is a seat drawn larger or smaller than the stone?"
-- row: baguette_bar_and_invisible
-  matters: stone lost
-  kind: ring, bracelet
-  to_close: a setter's word
-  times: 0
-  improvised: ''
-  status: open
 - row: stone_corners_and_brittle
   matters: stone lost
   kind: ring
@@ -72,13 +51,6 @@ questions:
   improvised: ''
   status: answered by stone_corners_and_brittle
   asked: "What holds a stone with corners or points, or a soft or brittle one?"
-- row: micro_pave_and_matching
-  matters: stone lost
-  kind: pave
-  to_close: a setter's word
-  times: 0
-  improvised: ''
-  status: open
 - row: melee_sizes
   matters: stone lost
   kind: pave
@@ -150,13 +122,6 @@ questions:
   improvised: ''
   status: answered by engraving_and_text
   asked: "How fine can engraving, raised detail and lettering be?"
-- row: sprues_and_supports
-  matters: looks
-  kind: any
-  to_close: 'the founder''s caster: do they want sprues in the file'
-  times: 0
-  improvised: ''
-  status: open
 - row: brooch_pin_place
   matters: does not fit
   kind: brooch
@@ -2370,3 +2335,93 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: claw_diameter_soft_gold
+  matters: stone lost
+  improvised: ''
+  status: answered by claw_diameter_soft_gold
+  asked: How thick is a small stone's claw (prong) in 22k or 21k?
+- row: bezel_height
+  matters: stone lost
+  improvised: ''
+  status: answered by bezel_height
+  asked: How high does a bezel wall stand over the girdle?
+- row: baguette_bar_and_invisible
+  matters: stone lost
+  improvised: ''
+  status: answered by baguette_bar_and_invisible
+  asked: How close are baguettes in bars, and how is an invisible setting drawn?
+- row: micro_pave_and_matching
+  matters: stone lost
+  improvised: ''
+  status: answered by micro_pave_and_matching
+  asked: What counts as micro pave, and how closely must stones match?
+- row: sprues_and_supports
+  matters: looks
+  improvised: ''
+  status: answered by sprues_and_supports
+  asked: Do I draw sprues and print supports in the file?
+- row: pattern_to_metal_weight
+  matters: breaks
+  status: answered by pattern_to_metal_weight
+  asked: How many grams of gold or platinum does one gram of wax or resin pattern need?
+  improvised: ''
+- row: shrinkage_by_route
+  matters: does not fit
+  status: answered by shrinkage_by_route
+  asked: How much does a piece shrink from the model to the casting, and who scales the file?
+  improvised: ''
+- row: casting_file_format
+  matters: breaks
+  status: answered by casting_file_format
+  asked: Which file do casting houses want, and in what state?
+  improvised: ''
+- row: separate_part_gap
+  matters: does not fit
+  status: answered by separate_part_gap
+  asked: How much gap is drawn where parts cast apart are joined?
+  improvised: ''
+- row: wax_printed_minimums
+  matters: breaks
+  status: answered by wax_printed_minimums
+  asked: What are the thinnest features of a wax-jet printed pattern?
+  improvised: ''
+- row: wax_injected_minimums
+  matters: breaks
+  status: answered by wax_injected_minimums
+  asked: What are the thinnest features of wax injected into a rubber mould?
+  improvised: ''
+- row: mould_undercuts
+  matters: breaks
+  status: answered by mould_undercuts
+  asked: Which shapes cannot come out of a rubber mould, and what is done then?
+  improvised: ''
+- row: polishing_allowance
+  matters: breaks
+  status: answered by polishing_allowance
+  asked: How much metal does finishing take off, and what does that mean for thin parts?
+  improvised: ''
+- row: platinum_casting
+  matters: breaks
+  status: answered by platinum_casting
+  asked: Which platinum alloy is cast, and how thick are platinum walls and claws?
+  improvised: ''
+- row: tension_set_thickness
+  matters: stone lost
+  status: answered by tension_set_thickness
+  asked: How thick is the shank of a tension set ring, and in which metal?
+  improvised: ''
+- row: photo_scale_and_stone_shape
+  matters: does not fit
+  status: answered by photo_scale_and_stone_shape
+  asked: 'The photo has no ruler: what gives the scale, and how is the stone shape and size read?'
+  improvised: ''
+- row: file_checks_before_sending
+  matters: does not fit
+  status: answered by file_checks_before_sending
+  asked: What must the file pass before it goes to print or casting?
+  improvised: ''
+- row: signet_crest_facing
+  matters: looks
+  status: answered by signet_crest_facing
+  asked: Does the crest or initial on a signet face the wearer or away?
+  improvised: ''

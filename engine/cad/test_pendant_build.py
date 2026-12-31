@@ -135,6 +135,31 @@ def test_a_figure_that_is_not_the_sketchs_shape_is_refused():
         FF.build = build
 
 
+def test_a_figure_that_lost_a_part_of_the_sketch_is_refused():
+    """FF-02 again: the blemish check only looks for surface the sketch does not have, so a body with an arm lost passed."""
+    import trimesh
+    from cad import freeform as FF
+    from cad.types import PlanGap
+    ball = m3d.Manifold.sphere(8, 256)
+    arm = m3d.Manifold.cylinder(12, 2.5, 2.5, 128).rotate([0, 90, 0]).translate([6, 0, 0])
+    sketch = seats.manifold_to_trimesh(ball + arm)
+    # an AI sketch carries faces inside itself: they are no lost part
+    with_inside = trimesh.util.concatenate([sketch, trimesh.creation.icosphere(subdivisions=4, radius=3.0)])
+    build = FF.build
+    try:
+        for body, ref, refused in ((ball, sketch, True), (ball + arm, sketch, False), (ball + arm, with_inside, False)):
+            got = seats.manifold_to_trimesh(body)
+            FF.build = lambda *a, _b=got, _s=body, _r=ref, **k: SimpleNamespace(mesh=_b, solid=_s, placed=_r, report={})
+            try:
+                PB._figure({"size": 28.0}, "body", SimpleNamespace(mesh=ref))
+            except PlanGap as e:
+                assert refused and "missing" in str(e), e
+            else:
+                assert not refused, "a figure with its arm lost was delivered"
+    finally:
+        FF.build = build
+
+
 if __name__ == "__main__":
     failed = []
     for name, test in [(n, f) for n, f in globals().items() if n.startswith("test_")]:

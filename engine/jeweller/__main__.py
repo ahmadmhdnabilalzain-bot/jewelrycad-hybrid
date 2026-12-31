@@ -62,6 +62,8 @@ def main(argv=None) -> int:
         ap.error(str(refused))
     try:
         new_job(a.out, a.photo, order)
+    except ValueError as e:                               # the folder holds another order's job
+        ap.error(str(e))
     except cutout.NotPlain as e:
         print(json.dumps({'status': 'needs_better_photo', 'needed': str(e)}, indent=1))
         return 3
