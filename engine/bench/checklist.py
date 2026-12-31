@@ -245,7 +245,7 @@ def built_differs(built: trimesh.Trimesh, sent: trimesh.Trimesh, order: Order, m
 
 
 def expected(order: Order, reading, grams: float | None = None,
-             built_length_mm: float | None = None) -> final_check.Expected:
+             built_length_mm: float | None = None, castings: tuple = ()) -> final_check.Expected:
     """What the final gate holds the files against. reading: final_check.ReadStones counted on the photo."""
     category = 'earring' if order.kind == 'earrings' else order.kind      # final_check names one of the pair
     return final_check.Expected(
@@ -253,7 +253,8 @@ def expected(order: Order, reading, grams: float | None = None,
         cast_in_place=order.before_casting, open_shank=order.open_shank, swivel=order.swivel, bangle=order.bangle,
         length_mm=order.length_mm, chain_bought_mm=order.chain_bought_mm, wall_mm=order.wall_mm, hollow=order.hollow,
         piece_type=order.piece_type,
-        built_length_mm=built_length_mm)         # measured here, never Order.built_length_mm: a script's claim
+        built_length_mm=built_length_mm,         # measured here, never Order.built_length_mm: a script's claim
+        castings=castings)
 
 
 PLAY_REACH_MM = 3.0      # no joint of a jewellery chain pulls out further
@@ -523,13 +524,14 @@ def count_failures(order: Order, stones) -> list[str]:
 
 
 def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_stones, findings, fills, as_set,
-               assembly, late=None):
+               assembly, castings: tuple = (), late=None):
     """(files, grams, the gate's report on the written files). late: export.deliver's."""
     files = export.deliver(out_dir, metal, list(stones), meta, findings=list(findings), inlays=finish.fill_table(fills),
                            late=late)
     grams = round(abs(trimesh.load(files['stl']).volume) * weight.density(order.karat, order.colour) / 1000, 3)
     # None stones: the gate says they were not counted, and fails
-    exp = expected(order, photo_stones, grams, loop_length(assembly, trimesh.load(files['stl'])))
+    exp = expected(order, photo_stones, grams, loop_length(assembly, trimesh.load(files['stl'])),
+                   tuple(c[1] for c in castings))           # declared castings are poured apart: drained each by itself
     exp = replace(exp, worn_mm=worn_earrings(order, assembly, trimesh.load(files['stl'])))
     # the quote checked is the one the manifest and spec sheet state, not one reckoned here from the same file
     stated = json.loads(Path(files['manifest']).read_text(encoding='utf-8'))['metal']
@@ -637,7 +639,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
             told.append(wall.reason)
     if told:
         meta['warnings'] = told
-    given = (metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set, assembly)
+    given = (metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set, assembly, castings)
 
     def measured(sent) -> tuple:
         """(castability, its field, the machine table) of the written file."""

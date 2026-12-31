@@ -43,6 +43,15 @@ def _shrunk(stone, by):
     return export.Stone('round', (s.size_mm[0] * by,), tuple(s.position), tuple(s.direction), s.setting)
 
 
+def test_a_seat_is_recorded_once_however_often_the_solid_is_rebuilt():
+    metal, _ = _pave(1.5)
+    half = m3d.Manifold.cube((50, 50, 50), True).translate((25, 0, 0))
+    for _ in range(3):                                   # weld through a trimesh, work on two parts, put them together
+        metal = seats.trimesh_to_manifold(seats.manifold_to_trimesh(metal))
+        metal = (metal ^ half) + (metal - half)
+    assert len(seats.read_seats(metal)) == 1, len(seats.read_seats(metal))
+
+
 def test_the_librarys_own_seats_pass():
     for d in SIZES:
         for kind, (metal, stone) in _built(d).items():
