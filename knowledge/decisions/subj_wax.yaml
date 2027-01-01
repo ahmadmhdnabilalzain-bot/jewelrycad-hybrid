@@ -1,0 +1,473 @@
+# Wax, printed patterns, moulds, investing and casting faults: the pattern from the file to the raw casting.
+decisions:
+
+  route_to_the_pattern:
+    question: 'Printed pattern, milled wax, hand wax or injected wax: which route for this piece and run?'
+    when: one-off or series, choosing how the wax is made
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'One-off or changing design: print (resin or wax-jet). Hand wax: organic one-offs. Milled wax: solid bands and
+      signets without undercuts. Series: one metal master, rubber mould, injected waxes. Deep undercuts or lace: print each
+      piece instead of moulding'
+    grade: C
+    basis: our shop judgement; no published break-even run size was found; ask the caster which he prices lower
+    agrees: []
+    supersedes: []
+
+  export_mesh_fineness:
+    question: How fine do I export the STL mesh (chord tolerance, angle, triangle count)?
+    when: STL export settings, facets showing on the casting, file too large
+    for:
+    - every
+    page: knowledge/expert/gold_production/engine_defaults.yaml#export.mesh
+    answer: Chord (surface) deviation 0.005 mm, our export. Outside tables allow 0.005 to 0.02 mm with an angle near 15 degrees.
+      Above 0.02 facets can show on polished curves. Cut a huge file by decimating flat areas, never seats or claws; ask the
+      caster for his file limit
+    short: Surface deviation 0.005 mm (ours); outside tables 0.005 to 0.02 mm, angle about 15 degrees; above 0.02 facets can
+      show. Decimate flats, never seats or claws; ask the caster.
+    grade: C
+    basis: engine_defaults export.mesh; Alibre export table search summaries, page not opened; ask the caster for his limit
+    agrees:
+    - at: knowledge/expert/gold_production/engine_defaults.yaml#export.mesh.chord_tolerance_mm
+      value: 0.005
+    supersedes: []
+
+  file_names_and_part_list:
+    question: How do I name the files and bodies, and what goes on the part list?
+    when: handing a job to a caster or setter, several parts or variants
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'One name per part: job, design, part, metal, ring size, revision (J102_ringA_head_18KW_US6_r2); mm, one part
+      per file. Part list: part, quantity (pairs: left and right named), metal and colour, finish, stones per part with cut,
+      size and count. No trade standard exists; follow the caster''s scheme if he has one'
+    short: 'Like J102_ringA_head_18KW_US6_r2: job, design, part, metal, size, revision; one part per file, mm. List per part:
+      quantity (left, right), metal, colour, finish, stones (cut, size, count). No trade standard exists; ask the caster.'
+    grade: C
+    basis: our convention; no published naming standard was found; ask the caster
+    agrees: []
+    supersedes: []
+
+  where_to_split_a_model:
+    question: Where do I split a model into separate parts?
+    when: two metal colours, stones hidden under a part, polish access, model larger than the printer
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: Split where metals change colour or karat, where a part blocks the setter or the polisher, at hinges and moving
+      joints, or to fit the printer and feed metal. Cut on a hidden flat face, add a peg and hole to locate, 0.08 to 0.13
+      mm clearance, and say on the sheet who solders or lasers; ask the caster
+    short: Split at a colour or karat change, where polisher or setter cannot reach, at joints, or for printer size. Hidden
+      flat face, locating peg, 0.08 to 0.13 mm clearance; say who solders; ask the caster.
+    grade: C
+    basis: our shop judgement; clearance from separate_part_gap; ask the caster which parts he wants loose
+    agrees: []
+    supersedes: []
+
+  wash_printed_pattern:
+    question: How do I wash a castable resin print?
+    when: right after printing, before curing or investing; tacky or white surface
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Two alcohol (IPA) baths: 5 min agitated, then 5 min in a clean second bath (Formlabs castable resins); flush
+      holes and seats with a soft brush or syringe. Over 5 % resin in the IPA leaves it tacky: change it. Dry fully, 30 min
+      or compressed air. Your resin maker''s sheet wins; ask the caster'
+    short: 'IPA 5 min, then 5 min in a clean second bath; flush holes and seats. Over 5 % resin in the IPA leaves tacky: change
+      it. Dry fully (30 min or air). Maker''s sheet wins; ask the caster.'
+    grade: C
+    basis: Formlabs Form Wash time settings and Castable Wax guides, search summaries, page not opened; ask the caster
+    agrees: []
+    supersedes: []
+
+  cure_printed_pattern:
+    question: Do I post-cure a castable resin pattern, and for how long?
+    when: washed print, UV oven or sunlight, soft or brittle pattern, residue or cracks after burnout
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Follow that resin''s sheet; makers differ. Formlabs Castable Wax 40: no post-cure needed, optional up to 30 min
+      with no heat for bulky parts. Some resins require heat and UV. Cure dry and only after full drying; under-cure leaves
+      soft, distorting patterns, over-cure can make them brittle; ask the caster'
+    short: 'Maker''s sheet decides. Castable Wax 40: no post-cure needed, optional up to 30 min, no heat; others may need
+      heat and UV. Dry before curing; ask the caster.'
+    grade: C
+    basis: Formlabs guides, search summaries, page not opened; effect of over and under cure is our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  supports_off_before_or_after_cure:
+    question: Do supports come off before or after the cure, and how are the scars dressed?
+    when: removing supports from a castable or model resin print
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: Take supports off after washing and drying, before any cure, while the resin is not yet hard (unless the resin
+      maker says otherwise). Snip clear of the surface, do not twist off claws or thin wire, then trim the nubs flush and
+      smooth before investing; no scar on a seat or claw
+    short: After wash and dry, before any cure (unless the maker differs). Snip clear, do not twist off claws or thin wire,
+      trim nubs flush; no scar on a seat or claw.
+    grade: C
+    basis: our shop judgement; no source found that fixes the order; ask the caster
+    agrees: []
+    supersedes: []
+
+  print_failures:
+    question: 'What went wrong with the print: missing claws, split layers, warping, cupping, ridges?'
+    when: a printed pattern failed or came out wrong
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Missing claws or beads: an island without support. Split layers or a fallen part: weak supports, dirty tank film,
+      pauses. Bulge or hole in a hollow: cupping, add a drain or tilt. Steps: tilt 40 to 70 degrees or thinner layer. White
+      bloom: poor wash. Warped flat part: stand it at an angle; measure again'
+    short: 'Missing claws: unsupported island. Split layers: weak supports or dirty tank. Cupping: drain or tilt. Steps: tilt
+      40 to 70 degrees, thinner layer. White bloom: poor wash; measure again.'
+    grade: C
+    basis: resin print troubleshooting pages, search summaries, page not opened; measure the part and reprint a test
+    agrees: []
+    supersedes: []
+
+  pattern_storage:
+    question: How long can printed patterns and waxes wait, and how are they stored?
+    when: patterns printed days before investing, resin bottle on the shelf
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: Keep patterns dry, cool, out of sunlight and UV (a closed box), away from heat that sags thin parts, and invest
+      within a few days; old resin patterns turn brittle. Keep resin in its closed bottle, shaken before use, inside the maker's
+      date. No published shelf time for finished patterns
+    short: Dry, cool, dark, closed box; invest within a few days, old patterns turn brittle. Resin closed, shaken, inside
+      its date. No published shelf time for finished patterns.
+    grade: C
+    basis: our shop judgement; searched 1 January, nothing published for finished patterns; ask the caster
+    agrees: []
+    supersedes: []
+
+  wax_kinds_for_injection_and_carving:
+    question: 'Which wax: flexible, firm filigree or memory wax, and which carving wax?'
+    when: choosing injection wax for a mould or carving wax for a hand model
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Filigree and undercuts: a flexible wax that survives pulling. Flat crisp work: a firmer wax. Pieces sized or
+      bent in wax: a tough higher-melting wax. Carving: hard wax for turning and fine edges, softer for filing by hand. Names
+      and colours differ by maker, so take the maker''s chart; ask the caster'
+    grade: C
+    basis: maker listings (Freeman, Kerr) and Orchid threads, search summaries, page not opened; ask the caster which wax
+      he runs
+    agrees: []
+    supersedes: []
+
+  wax_injection_faults:
+    question: What causes short fills, bubbles, flash or sink marks in injected waxes?
+    when: wax patterns come out of the rubber mould incomplete or marked
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Short fill: add vents, raise wax or mould temperature or pressure a little. Bubbles: keep the pot topped up,
+      dry air, less turbulence. Flash: less pressure, check clamp and mould register. Sink marks: lower wax temperature, hold
+      longer under pressure, larger sprue. Change one setting at a time; measure'
+    grade: C
+    basis: Ganoksin wax defects article, Romanoff troubleshooting sheet, Stuller checklist, search summaries, page not opened;
+      measure the wax temperature
+    agrees: []
+    supersedes: []
+
+  wax_handling:
+    question: How do I store and handle wax patterns without distorting them?
+    when: waiting waxes, thin bands and wires in wax
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: Lift by the sprue, never by a thin shank or claw. Lay rings flat on a soft dry surface at room temperature, away
+      from sun and heat; do not stack. Check roundness on the mandrel before treeing; remake a bent wax rather than straightening
+      it if stone seats moved
+    grade: C
+    basis: our shop judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  mould_cut_and_keys:
+    question: 'How is a rubber mould cut: keys, parting line, vents and cores?'
+    when: cutting a mould from a master, undercuts, trapped air
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: Start at the sprue, cut to the master with wavy or pyramid keys so halves register, put the parting line on an
+      edge that finishing removes, add fine vent cuts from far high points, and cut undercuts into a separate core or flap.
+      Silicone copies finer detail; natural rubber lasts longer
+    grade: C
+    basis: Ganoksin mould-cutting articles and GIA spiral cut note, search summaries, page not opened; ask the mould cutter
+    agrees: []
+    supersedes: []
+
+  cold_mould_for_resin_master:
+    question: Can a printed resin master go into a rubber mould, or does it need a cold (RTV) mould?
+    when: moulding a resin or wax master that heat would damage
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Vulcanised rubber needs about 150 C and pressure: use it on metal masters or a resin the maker rates for it.
+      Fragile resin or wax masters: room-temperature (RTV) silicone, shrinking about 1-3 % to the casting. Best practice:
+      cast the print in silver, finish it, mould that; ask the caster'
+    grade: C
+    basis: rubber maker pages and Orchid threads, search summaries, page not opened; vulcanising temperature from rubber_mould_from_master;
+      ask the caster
+    agrees: []
+    supersedes: []
+
+  scaled_file_by_route:
+    question: 'A caster asks for a scaled file: which single factor per route?'
+    when: the caster wants shrink compensation in the STL
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Ship true size (1.000) unless asked. Asked: printed pattern cast direct x1.02 (1.015-1.02; one guide says 1.01
+      for gold and silver). Vulcanised rubber route x1.06 (1.05-1.07, some to 1.10). RTV route x1.02 (1.01-1.03). One factor
+      once; scale metal, never the stones; ask the caster'
+    short: 'Default 1.000. Asked: direct print x1.02 (1.015-1.02; one guide 1.01 gold, silver); vulcanised x1.06 (1.05-1.07,
+      to 1.10); RTV x1.02 (1.01-1.03). Once, metal not stones; ask the caster.'
+    grade: C
+    basis: shrinkage_by_route and engine on_request 1.02 (range 1.015-1.02); Morris and Watson say 1.01 gold and silver; ask
+      the caster
+    agrees: []
+    supersedes: []
+
+  how_many_sprues:
+    question: How many sprues, and where, for rings, wide bands, long thin parts and large plates?
+    when: treeing; a casting came out short or porous
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Plain ring: one at the thickest part of the shank. Wide or heavy band: two, or one fan-shaped. Long thin wire
+      or chain parts: a gate every 15 to 20 mm along it. Large plate: two or three from one side so metal runs one way. Never
+      onto a seat or ornament; ask the caster'
+    short: 'Ring: one at the thickest shank; wide band two or a fan; long thin: a gate every 15 to 20 mm; large plate two
+      or three from one side. Never onto seat or ornament.'
+    grade: C
+    basis: Orchid and Stuller sprueing notes, search summaries, page not opened; gate spacing is our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  tree_layout:
+    question: 'How is a wax tree laid out: trunk, angle, spacing, distance to the flask?'
+    when: building the tree before investing
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Feeders at 45 degrees up the trunk, heavy pieces low, pieces 3-5 mm apart, none touching, at least 7 mm to the
+      flask wall (platinum figure, safe for all) and 10-15 mm under the top of the investment. Weigh the tree: wax grams x
+      metal density x 1.1 plus button; ask the caster'
+    short: Feeders 45 degrees, heavy low, pieces 3-5 mm apart, 7 mm or more to the flask wall, 10-15 mm cover on top; metal
+      = wax grams x density x 1.1 plus button; ask the caster.
+    grade: C
+    basis: Rio Grande platinum sheet (7 mm), Stuller sprueing, search summaries, page not opened; top cover and piece spacing
+      are our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  mixed_thick_and_thin_on_a_tree:
+    question: Can thick and thin pieces go in one flask, and how much metal do I melt?
+    when: one tree holding heavy signets and fine wire work
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Better not: each wants its own flask temperature (thin hotter, heavy cooler). If you must, thin pieces high,
+      heavy low, and use the middle temperature. Metal: pattern weight x specific gravity of the alloy (about 15.5 for 18k
+      yellow) plus the sprue button, about 10-20 % spare; weigh and ask the caster'
+    grade: C
+    basis: Stuller casting tips (flask temperature by section), search summaries, page not opened; spare is our judgement;
+      ask the caster
+    agrees: []
+    supersedes: []
+
+  debubblizer_on_waxes:
+    question: Do I need debubblizer on waxes before investing?
+    when: bubbles stuck in recesses as metal beads on the casting
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Optional with good vacuum investing, helpful for deep recesses and undercuts: dip or spray, then let it dry completely
+      before investing; a wet film damages the surface. It never replaces a tree without air traps and proper vacuuming'
+    grade: C
+    basis: Orchid threads and Ganoksin investment procedure, search summaries, page not opened; ask the caster
+    agrees: []
+    supersedes: []
+
+  invest_gypsum_mix:
+    question: 'Gypsum investment for gold and silver: powder to water, mixing, vacuum and working time?'
+    when: investing waxes or resin patterns for gold or silver
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Weigh both; add powder to water. Usual water:powder 38-40:100 by weight (R&R PlastiCast 38:100, Ultra-Vest MAXX
+      40:100), working time about 8-9 min: mix, vacuum about 1 min at a rolling boil, pour down the flask side, vacuum again,
+      then leave still. The maker''s sheet wins; ask the caster'
+    short: Powder into water, by weight 38-40:100 (maker sheets), working time about 8-9 min; vacuum about 1 min, pour down
+      the side, vacuum again, leave still. Maker's sheet wins; ask the caster.
+    grade: C
+    basis: R&R / Rio Grande instruction sheets and Ganoksin casting investment article, search summaries, page not opened;
+      ask the caster
+    agrees: []
+    supersedes: []
+
+  invest_platinum_palladium:
+    question: What investment do platinum and palladium need?
+    when: casting platinum or palladium; surface reaction or crumbled mould
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Never plain gypsum: it breaks down at platinum temperatures. Use phosphate-bonded platinum investment with its
+      own water or binder, short working time, and its maker''s burnout chart; flasks run far hotter (see the pour rows).
+      Palladium also usually goes to phosphate; ask the caster'
+    grade: C
+    basis: Rio Grande platinum casting sheet and fem (Klotz) PGM casting paper, search summaries, page not opened; ask the
+      caster
+    agrees: []
+    supersedes: []
+
+  invest_stone_in_place:
+    question: Which stones survive casting in place, and in what investment?
+    when: stones set in the wax or printed pattern before casting
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: Diamonds, and most sapphires and rubies without fissures or filling; not emerald, opal, pearl, coral, amber, turquoise
+      or treated stones. Use stone-casting investment with boric acid, lower flask temperature (about 482 C) and no water
+      quench. Gold and silver only as a rule; ask the caster and the stone dealer
+    short: Diamond, sound sapphire and ruby; never emerald, opal, pearl, coral, amber, turquoise or filled stones. Boric-acid
+      investment, flask about 482 C, no water quench; ask the caster and dealer.
+    grade: C
+    basis: JCK stone-in-place article (482 C) and casting_rules, search summaries, page not opened; list of stones is our
+      judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  invest_set_time_and_resin_investment:
+    question: How long must an invested flask stand, and does resin need another investment?
+    when: flask just poured; cracked or finned castings from resin patterns
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Let it set undisturbed 1 to 2 hours (follow the sheet; some ask overnight), then load damp into the kiln; do
+      not bump it. Resin patterns expand and can crack a mould: use an investment made for resin, with the resin maker''s
+      schedule; ask the caster'
+    grade: C
+    basis: R&R instruction sheets and resin makers, search summaries, page not opened; ask the caster
+    agrees: []
+    supersedes: []
+
+  flask_type_and_size:
+    question: 'Which flask: size, clearance, solid or perforated, vacuum or centrifugal?'
+    when: choosing a flask for a tree
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: Leave about 7-10 mm from wax to the wall and 10-15 mm above the highest piece. Perforated flasks with a paper
+      or tape wrap are for vacuum casting; solid flasks for centrifugal. Vacuum suits mixed gold and silver trees; centrifugal
+      or vacuum-pressure fills fine and platinum work; ask the caster
+    grade: C
+    basis: Rio Grande sheets and casting_rules, search summaries, page not opened; ask the caster
+    agrees: []
+    supersedes: []
+
+  platinum_burnout_peak:
+    question: What burnout peak does a platinum flask need?
+    when: platinum in phosphate investment
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Follow the investment maker''s chart. A published platinum ramp reaches 927 C in about 3.5 hours (Maerz), then
+      cools to flask temperature: 704-860 C heavy, 871-927 medium, 1010 light findings (Rio Grande). Never use a gold gypsum
+      schedule; ask the caster'
+    grade: C
+    basis: Maerz paper and Rio Grande flask figures, search summaries, page not opened; ask the caster
+    agrees: []
+    supersedes: []
+
+  burnout_incomplete_or_too_hot:
+    question: How do I know burnout was incomplete or too hot?
+    when: black or grey ring in the sprue hole, sulphur smell, brittle or rough castings
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Incomplete: dark or grey sprue hole, black rough casting, short fill from blocked pores: hold longer at peak,
+      more air. Too hot or too fast: gypsum breaks down above about 732 C (brittle gassy metal), boiling wax roughens the
+      surface. Keep the maker''s ramp; ask the caster'
+    grade: C
+    basis: Stuller investing and burnout article (732 C), Ganoksin, search summaries, page not opened; ask the caster
+    agrees: []
+    supersedes: []
+
+  scrap_against_new_metal:
+    question: How much old metal against new in a melt, and what flux?
+    when: reusing sprues and buttons
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: At least half new metal (some shops use two thirds for white gold and fine work), scrap pickled clean of investment
+      and oxide, never mixed karats or colours. Add a little boric acid or borax flux; deoxidiser sparingly, halved when scrap
+      is reused again and again; ask your alloy maker or the caster
+    grade: C
+    basis: casting tree row (old at most 50 percent), Otto Frei deoxidiser note, search summaries, page not opened; two thirds
+      is our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  divest_and_pickle:
+    question: How is investment removed and the casting pickled?
+    when: after quenching the flask
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Quench as the quench row says, knock and water-jet the investment off, brush; pickle in warm sodium bisulphate
+      (safety pickle), then rinse and neutralise. No iron or steel in the pickle: it plates copper on the gold. Do not pickle
+      pearls or soft stones. Never hydrofluoric acid; platinum investment is removed by the caster'
+    grade: C
+    basis: Stuller pickling note and general bench practice, search summaries, page not opened; ask the caster for platinum
+    agrees: []
+    supersedes: []
+
+  defect_inclusions:
+    question: 'Hard black or glassy specks (inclusions) in the casting: why and what to do?'
+    when: specks that tear in polishing
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Bits of investment washed in (sharp wax corners, weak mix, bumped flask), crucible or slag particles, and oxides
+      from old scrap or overheating. Fix: round sharp corners at the sprue, mix investment as stated, clean crucible, flux,
+      less scrap. Small ones: drill or laser out; many: recast; ask the caster'
+    grade: C
+    basis: defect articles, search summaries, page not opened; ask the caster
+    agrees: []
+    supersedes: []
+
+  defect_rough_surface:
+    question: 'Rough, pitted or orange-peel surface: why?'
+    when: casting surface not as smooth as the pattern
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Rough all over: burnout too fast or too hot, investment mix wrong or too old, metal or flask too hot. Bumps or
+      beads: bubbles, vacuum better. Orange peel after polish: large grain from overheating. Fine layer lines: print settings,
+      not casting. Change one thing and cast a test; ask the caster'
+    grade: C
+    basis: defect articles, search summaries, page not opened; ask the caster
+    agrees: []
+    supersedes: []
+
+  defect_cracks_and_bending:
+    question: 'Cracked or bent castings: what causes them and can they be saved?'
+    when: crack at a thick-thin joint, ring out of round
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Cracks: quenched too hot (some white golds), sharp inside corners, thick meeting thin, or dirty metal. Bent:
+      pattern sagged or warped in the flask or pulled at divesting. Round a ring on a mandrel after annealing; never bend
+      past a set seat. A crack through a shank or claw is recast, not filled'
+    grade: C
+    basis: quench and section rows; repair choice is our judgement; ask the caster
+    agrees: []
+    supersedes: []

@@ -1,0 +1,14 @@
+# Stone sizes and weights by cut, odd stones, beads, kundan and polki, halos, mixed pave and the setter's work.
+kind: stones_and_setters
+for: [pave, head.halo, head.cluster, head.illusion, head.bezel, style.kundan_meenakari, setting, gallery.hidden_halo]
+asked: 'carats?|depth|deep|pavilion|baguettes?|rose[- ]cut|old[- ](?:mine|european)|briolette|beads?|turquoise|coral|amber|kundan|polki|jadau|halo|pave|mixed|bar[- ]set|illusion|glu(?:e|ed)|setter|setting tools?|bur|graver|loose stone|replace'
+places:
+- {decision: depth and weight by cut, axes: [cut, millimetres], rows: [depth_and_weight_round, depth_and_weight_oval_pear_marquise, depth_and_weight_cushion_radiant_asscher, depth_and_weight_princess, depth_and_weight_emerald_cut, depth_and_weight_trillion_heart_kite, depth_and_weight_baguette, uneven_baguettes, carat_for_other_stones], state: weak}
+- {decision: rose and old cuts, axes: [height, seat], rows: [rose_cut_seat, old_cut_seat], state: weak}
+- {decision: drops beads caps and organic stones, axes: [drill, heat], rows: [briolette_and_drop_mounting, turquoise_beads, coral_beads, amber_beads, bead_cap_size], state: weak}
+- {decision: kundan and polki, axes: [foil, cup], rows: [kundan_build, polki_seat], state: weak}
+- {decision: halo stones against the centre, axes: [size, count], rows: [halo_stone_size_by_centre, double_and_hidden_halo], state: weak}
+- {decision: mixed-size pave, axes: [order, gap], rows: [mixed_size_pave_layout], state: weak}
+- {decision: bar illusion and glued setting, axes: [metal, seat], rows: [bar_setting_bars, illusion_setting, glued_settings], state: weak}
+- {decision: setter's room tools and order, axes: [order, tool], rows: [setters_room, setters_tools, order_of_setting_work], state: weak}
+- {decision: checking and repairing set stones, axes: [fault], rows: [check_the_stones_are_tight, replace_stone_or_prong], state: weak}

@@ -62,10 +62,10 @@ decisions:
     when: "shrinkage allowance, scale factor, rubber mould copies"
     for: [every]
     page: 'knowledge/expert/metals_casting/alloys.csv'
-    answer: "Direct print and cast: scale 1.01 for gold and silver, 1.02 for platinum only if the caster asks (we model true size and say so). Through a rubber mould the master shrinks 5 to 8 percent in all; calibrate with a printed 10 mm gauge and measure. Ring sizes of production models go up 0.25 to 0.5 size"
-    short: "Direct print scale: 1.01 gold and silver, 1.02 platinum only if caster asks (we model true size, say so). Rubber mould shrinks 5-8 percent; calibrate a 10 mm gauge and measure. Production ring sizes up 0.25-0.5."
+    answer: "Ship true size (scale 1.000) and say so. If the caster asks for a scaled file: direct printed pattern 1.02 (1.015-1.02; Morris and Watson give 1.01 for gold and silver). Through a rubber mould 5 to 7 percent in all, some to 10; one factor once. Calibrate with a printed 10 mm gauge and measure. Ring sizes of production models go up 0.25 to 0.5 size"
+    short: "True size 1.000, say so. Asked for scale: direct print 1.02 (1.015-1.02; one guide 1.01 gold, silver); rubber mould 5-7 percent, to 10; once only. Calibrate a 10 mm gauge and measure. Production ring sizes up 0.25-0.5."
     grade: B
-    basis: "Morris and Watson CAD guideline, alloy.shrink rows and CD-059 to CD-065; our default is casting_and_finishing (masters.yaml); no code holds it"
+    basis: "Morris and Watson CAD guideline, alloy.shrink rows and CD-059 to CD-065; agreed with shrinkage_by_route; our default is casting_and_finishing (masters.yaml); no code holds it"
     agrees: []
     supersedes: []
 
