@@ -1,6 +1,6 @@
 # rehearsal_r1: swivel signet ring
 
-**Both weights signed on 1 January 2027 (24c28898); the form changed after that (judge 5's D, the fresh judge's four remarks, a third way out of the light shank) and is NOT signed.** Same piece yes, luxury not yet. Cards: see Judging. Pictures: `own_render.png`,
+**Both weights signed on 1 January 2027, build e7b95b6e, nothing failing.** It answers judge 5's D and the fresh judge's four remarks, and gives the light shank a third way out; judges have not seen it yet. Cards: see Judging. Pictures ("signed" in them is the build before, 24c28898; "now, not signed" is this one): `own_render.png`,
 `arms_photo_old_new.jpg`, `foot_photo_old_new.jpg`, `knobs_photo_old_new.jpg`, `engraving_photo_old_new.jpg`, `knob_before_after.png`, `foot_finger_side_old_new.png`.
 
 Photo (CC0, by Shonagon): [ring of Horemheb, Louvre](https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Bague_d%27Horemheb_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_%C3%A9gyptiennes_N_747_%3B_LP_631.jpg/1280px-Bague_d%27Horemheb_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_%C3%A9gyptiennes_N_747_%3B_LP_631.jpg),
@@ -50,19 +50,19 @@ Two castings and bought parts (pins, bushes, washers), all in `build.py` (one bu
 
 ## Measured on the build
 
-| | 6d9a8dbe | **signed, 24c28898** | now, not signed |
+| | 6d9a8dbe | signed before, 24c28898 | **signed now, e7b95b6e** |
 |---|---|---|---|
 | standard, 18k cast | 79.86 g | 80.49 g | 80.61 g |
 | light, 18k cast | 50.67 g | 50.25 g | 50.33 g |
 | size | 36.95 x 13.36 x 37.67 mm | 36.92 x 13.36 x 37.56 mm | 36.92 x 13.36 x 37.57 mm |
 
-Castings only; the bought parts add 0.96 g (standard) and 1.30 g (light, signed), 1.39 g with the foot disc.
+Castings only; the bought parts add 0.96 g (standard) and 1.30 g (light, 24c28898), 1.40 g now with the foot disc.
 
 - Lower edge of the last turn against the photo's: left up to 0.63 mm too high, right up to 0.89, now within 0.10 and 0.21 mm.
 - Light foot at the new hole: section modulus 38.0 mm3 with the hole open, 48.2 with the disc welded in all through, 59.4 in the middle of the foot beside it (standard 71.8).
 - Thinnest metal round the light shank's hollow 0.70 mm, straight through, beside the right knob's bush.
 
-- Foot's finger side (after the signing): up to 0.19 mm lower, the calmest line from wire to wire that stays outside the finger's circle, so the bore cuts nothing; largest circle 18.165 mm (ordered 18.14, +-0.05). Light wall there 0.80 mm at its least (signed 0.82), beside the right winding; 1.14 in the middle (signed 1.08).
+- Foot's finger side: up to 0.19 mm lower, the calmest line from wire to wire that stays outside the finger's circle, so the bore cuts nothing; largest circle 18.165 mm (ordered 18.14, +-0.05). Light wall there 0.80 mm at its least (signed 0.82), beside the right winding; 1.14 in the middle (signed 1.08).
 - Finger size 18.14 mm. Outline against the photo's: overlap 0.94 (the rest: shadowed inner edges, museum clips).
 - Signs against their traces: each separate sign 0.77 to 0.99 overlap, no edge more than 0.04 mm off, nothing cut that is not traced.
   Cuts that run together in the photo (tie and ring, the beetle's parts, the hooked sign and a scratch) run together here.
@@ -106,11 +106,11 @@ yes, luxury not yet, in both weights: winding ends, flat on the finger side, chi
 ## What the sign-off says
 
 - 10 of 10 printers and 10 of 10 casting machines accept each weight.
-- Flow: standard 3 masses want their own feeder, light 1, none severe. Gates on the sheet.
+- Flow: standard 4 masses want their own feeder (shank 1, bezel 3), light 3 (shank), none severe. Gates on the sheet.
 - Walls round the hollows: declared 0.8 mm (standard) and 0.65 mm (light), both held.
 - One place under 0.5 mm in both: 0.4 mm of gold between cartouche and border on the right, as in the photo. Named on the sheet.
 - Rubber mould: 18 % (standard) and 41 % (light) of the skin is shaded from both halves; print it, or the mould maker cuts round it.
 - Shank and bezel are declared as the two castings (`Piece.castings`), in both weights.
 - Finishing: both castings are polished apart, before the pins; the hollow is not polished.
 - Nothing has been cast.
-- Finished whole, before polishing: standard 81.46 g, light 51.55 g: castings plus 0.96 g and 1.30 g of pins, bushes and washers.
+- Finished whole, before polishing: standard 81.58 g, light 51.73 g: castings plus 0.96 g and 1.40 g of pins, bushes, washers and the foot disc.
