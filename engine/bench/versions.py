@@ -270,7 +270,9 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
     standard_bought = split.bought_parts(piece.order, piece.metal, piece.findings)[0]
     del piece                               # two weights of 4 million facets do not fit beside one sign-off (16 GB)
     gc.collect()
-    rep = _signed(lighter, folder, photo, elements, corrections)
+    # a builder's own lighter piece has its bodies already: cut again with its own metal a link of glbr0031 fell into 13
+    # crumbs of four times the facets, and the sign-off was killed at 14 GB
+    rep = _signed(lighter, folder, photo, elements, corrections, cut=not _same_gold(lighter.assembly, lighter.metal))
     if not rep['castable']:
         _clear(folder)  # files that fail the sign-off are not left looking deliverable
         return None, f"the lighter metal ({how['strategy']}) fails the sign-off: {'; '.join(rep['failing'])}"
