@@ -1,6 +1,6 @@
 """Recompute the held-back scores of pool-subjects-b and check every verdict against what the agent was shown.
 
-First make the retrieval on the measured commit (copy pool-subjects-b_heldback_assign.json to RUN/assign.json):
+First make the retrieval on the measured commit (copy pool-subjects-b_<name>_assign.json to RUN/assign.json):
     PYTHONHASHSEED=0 python tools/pool_count/independent/run3.py POOL RUN
 Then:
     python handover/night/pool-subjects-b_check.py RUN [heldback|second40]
