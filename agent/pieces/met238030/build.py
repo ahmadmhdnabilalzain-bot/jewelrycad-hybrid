@@ -664,7 +664,7 @@ def stone_radius(z: np.ndarray) -> np.ndarray:
 
 TOUCH = 0.01                                            # mm left where the frill touches the stone: two skins on one place cannot be told apart
 BASE = -0.50                                            # mm under the stone's edge: there the frill stands on the head
-LIP_ROOT, LIP_TIP, LIP_STANDS = 0.33, 0.24, 0.51        # mm: the lip behind a stone, thick and bevelled at its edge; its height behind the stone. decided
+LIP_ROOT, LIP_TIP, LIP_STANDS = 0.42, 0.24, 0.51        # mm: the lip behind a stone, thick and bevelled at its edge; its height behind the stone. decided
 LIP_FOOT, LIP_BEND, LIP_ANGLE = 0.24, 0.50, 0.58        # mm in front of the stone's back where it starts to bend (half its thickness inside its root), and
 #                                                         over how much; rad: stretch: thickness x angle / 2 / length, .33 x .58 / 2 / .5 = 19 %. decided
 RELIEF, RELIEF_TOP = 4.74, 0.10                         # mm: how far out the bowl is cut away round it, and how far up: 0.3 stay to the front
@@ -942,7 +942,7 @@ GRAIN_IN = 0.02                                         # how far from the head'
 UNEVEN = 0.030                                          # mm that places and sizes differ, as hand-laid grains do. decided
 
 
-BARE, HEAP, CLOSER = 0.03, 5, 0.03                      # share of places left bare, grains to a heap, how far they lie drawn together. photo
+HEAP, CLOSER = 5, 0.03                                  # grains to a heap, how far they lie drawn together. photo
 
 
 def ear_outline(pixels) -> tuple[np.ndarray, np.ndarray]:
@@ -981,10 +981,8 @@ def ear_grains(line: np.ndarray, sheet: np.ndarray) -> np.ndarray:
         own = cKDTree(grains).query(field)[1]
         n = np.bincount(own, minlength=len(grains))
         grains = np.stack([np.bincount(own, field[:, k], len(grains)) / np.maximum(n, 1) for k in (0, 1)], 1)[n > 0]
-    # photo: they lie in small heaps with bare places between, no honeycomb
+    # photo: they lie in small heaps, no honeycomb, and the field is closed
     dice = np.random.default_rng(238)
-    inner = cKDTree(line).query(grains)[0] > EAR_WIRE / 2 + 1.5 * GRAIN
-    grains = grains[~(inner & (dice.random(len(grains)) < BARE))]
     heaps = grains[dice.permutation(len(grains))[:max(len(grains) // HEAP, 1)]]
     return grains + CLOSER * (heaps[cKDTree(heaps).query(grains)[1]] - grains)
 
@@ -1108,12 +1106,12 @@ def patina() -> tuple[m3.Manifold, m3.Manifold]:
 PATINA = ('oxidised', 'antiqued', 'old_gold', 'satin_yellow')
 SKIN = 0.30                                             # mm: less than any wall, so what lies deeper is the inside
 WASH = 0.03                                             # mm over the sheets that takes their finish
-HALO = 0.50                                             # mm to each side of a wire that the wash still darkens a little. photo
 
 
 def areas() -> tuple[m3.Manifold, ...]:
-    """The finishes of PATINA, in that order. photo: the sheets are a soft bright gold that deepens towards the wires; the
-    beak and the petals round the eyes are deeper all over; the wires are rubbed bright and the back stays plain."""
+    """The finishes of PATINA, in that order. photo: the sheets and the beak are a soft bright gold, the petals
+    round the eyes are deeper all over, the wires are rubbed bright and the back stays plain. Its deeper tone towards the wires runs out
+    softly; a finish ends in an edge, so it is left out."""
     brown, black = patina()
     eyes = [Eye.on(px) for px in traced.EYES]
     front = m3.Manifold.cube((60, 60, 20), True).translate((0, 0, 10.2))
@@ -1121,10 +1119,7 @@ def areas() -> tuple[m3.Manifold, ...]:
     under = union([dome_solid(-WASH), bill, *(sheet(Dome(), a, WASH) for a in head_arches()),
                    *(sheet(Flat(EAR_Z[1]), mm(a), WASH) for a in traced.TUFTS)]) ^ front
     under -= union([dome_solid(SKIN), beak_hollow(SKIN)])                   # nothing of it on the hollow's inside
-    halo = union([*(shade(*scale_rope(Dome(), a), HALO, .3) for a in head_arches()),
-                  *(shade(*scale_rope(Flat(EAR_Z[1]), mm(a), 0.0), HALO, .3) for a in traced.TUFTS),
-                  *(shade(*line, HALO, .3) for line in petal_lines())])
-    deeper = union([(halo + bill) ^ under, *(eye_petals(e) for e in eyes)]) - union([brown, black])
+    deeper = union([eye_petals(e) for e in eyes]) - union([brown, black])
     return black, brown, deeper, under - union([deeper, brown, black])
 
 
@@ -1165,11 +1160,16 @@ LEAN = {'MALLOC_ARENA_MAX': '2', 'MALLOC_TRIM_THRESHOLD_': '65536', 'MALLOC_MMAP
 
 
 REMARKS = (
+    'made in this order: 1 print the pattern in wax and cast it in one piece; 2 solder the hinge and the catch to their pads; 3 anneal and quench, for the two lips behind '
+    'the stones; 4 matt the sheets, burnish the wires; 5 rivet the hard pin stem; 6 set the two stones from behind; 7 bend each lip over its stone; '
+    '8 blacken the recesses with a cold blackening for gold, dabbed on and kept off the agate, which is porous, and rub the raised parts bright',
+    'pattern: in wax only, on a Solidscape of the S300 series, a ProJet MJP 2500W or a Flashforge WaxJet WJ530. Resin printers do not take this piece: between the strands where ropes '
+    'meet there are slits down to 0.03 mm that close in resin',
     'stones: two banded agate cabochons 8.0 mm, flat back, high dome of 4.0 mm (decided: the photo gives no height), dark middle, ordered to size. Hinge and catch are soldered first; swing the pin open. The stones go in from the back of the head, through an 8.08 mm channel, '
     'against the inside of the frill, which is cast in its final place and is never bent: its lips stand over the edge of the stone. Try both first; '
     'if a lip touches early, ease it from behind',
-    'behind each stone a lip stands in a relief of the bowl: 0.33 mm thick, bevelled to 0.24 at its edge, 0.51 high over the flat back. Anneal and quench before '
-    'the stones go in. Turn it in over the back with a burnisher, a little at a time and from opposite sides, until it lies 0.23 mm over the stone all round, no further: the bend then stretches the gold by about 19 % (by formula, not tried). '
+    'behind each stone, on the back only, a lip stands in a relief of the bowl: 0.42 mm thick, bevelled to 0.24 at its edge, 0.51 high over the flat back. Anneal the lip before '
+    'bending, about 24 % stretch, and quench; do it before the stones go in. Turn it in over the back with a burnisher, a little at a time and from opposite sides, until it lies 0.23 mm over the stone all round, no further (the stretch is by formula, not tried). '
     'No torch, no laser, no solder once the stones are in. Do a trial on a spare stone. To take a stone out, lift the lip from behind with a thin blade; '
     'bent back and forth it hardens and may crack: anneal it while the stone is out',
     'the thinnest gold, 0.27 mm, is at the tops of the shells round the stones: no polishing there, only a light hand burnish. '
