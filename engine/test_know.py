@@ -77,7 +77,7 @@ def test_the_question_bank():
 
 ABSENT = [                              # nothing in the pool answers these; a near line must not pass as an answer
     'how long is the bar of a belly button piercing', 'what is the import duty on a gold ring in Japan',
-    'how thick is the post of a nose stud', 'how wide is a watch strap lug', 'how tall is a tiara comb tooth',
+    'how long is the post of a dermal anchor', 'how wide is a watch strap lug', 'how tall is a tiara comb tooth',
     'how big is the hole of a charm bead for a Pandora bracelet', 'what torque closes a titanium dental bridge screw',
     'how deep is a kintsugi lacquer line on a pendant', 'how many grams is a platinum grill for six teeth',
 ]

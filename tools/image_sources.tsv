@@ -9,8 +9,20 @@ agent/pieces/met238030/sheet.jpg	photo; Public domain; agent/pieces/met238030/NO
 agent/pieces/met446732/sheet.jpg	photo; Public domain; agent/pieces/met446732/NOTES.md:3
 agent/pieces/met447021/change.jpg	photo; Public domain; agent/pieces/met447021/NOTES.md:3
 agent/pieces/met447021/sheet.jpg	photo; Public domain; agent/pieces/met447021/NOTES.md:3
+agent/pieces/met451068/form.jpg	photo; Public domain; agent/pieces/met451068/NOTES.md:3
+agent/pieces/met451068/details.jpg	photo; Public domain; agent/pieces/met451068/NOTES.md:3
+agent/pieces/met451068/close.jpg	photo; Public domain; agent/pieces/met451068/NOTES.md:3
+agent/pieces/met453205/reader.jpg	photo; Public domain; agent/pieces/met453205/NOTES.md:3
+agent/pieces/met453205/side.jpg	photo; Public domain; agent/pieces/met453205/NOTES.md:3
+agent/pieces/met453205/edges.jpg	photo; Public domain; agent/pieces/met453205/NOTES.md:3
+agent/pieces/met453205/sheet.jpg	photo; Public domain; agent/pieces/met453205/NOTES.md:3
+agent/pieces/met453205/mended.jpg	photo; Public domain; agent/pieces/met453205/NOTES.md:3
+agent/pieces/met453205/hook.jpg	photo; Public domain; agent/pieces/met453205/NOTES.md:3
 agent/pieces/met450957/sheet.jpg	photo; Open Access; agent/pieces/met450957/NOTES.md:1
 agent/pieces/met451447/sheet.jpg	photo; Public domain; agent/pieces/met451447/NOTES.md:3
+agent/pieces/met451447/closure.jpg	own render or plot
+agent/pieces/met451447/whole.jpg	own render or plot
+handover/night/piece-3-muzzles.jpg	photo; Public domain; agent/pieces/met446732/NOTES.md:3
 agent/pieces/neck10010/sheet.jpg	no licence recorded; kept until done (#112)
 agent/pieces/rg154/feet_from_behind.jpg	own render or plot
 agent/pieces/rg154/seam.jpg	own render or plot
@@ -19,10 +31,19 @@ agent/pieces/rg158/sheet.jpg	no licence recorded; kept until done (#112)
 agent/pieces/rg173/polished.jpg	own render or plot
 agent/pieces/rg173/sheet.jpg	no licence recorded; kept until done (#112)
 agent/pieces/rg193/sheet.jpg	no licence recorded; kept until done (#112)
+agent/pieces/rehearsal_r1/own_render.png	own render or plot
+agent/pieces/rehearsal_r1/knob_before_after.png	own render or plot
+agent/pieces/rehearsal_r1/foot_finger_side_old_new.png	own render or plot
+agent/pieces/rehearsal_r1/foot_photo_old_new.jpg	photo; CC0; agent/pieces/rehearsal_r1/NOTES.md:6
+agent/pieces/rehearsal_r1/arms_photo_old_new.jpg	photo; CC0; agent/pieces/rehearsal_r1/NOTES.md:6
+agent/pieces/rehearsal_r1/knobs_photo_old_new.jpg	photo; CC0; agent/pieces/rehearsal_r1/NOTES.md:6
+agent/pieces/rehearsal_r1/engraving_photo_old_new.jpg	photo; CC0; agent/pieces/rehearsal_r1/NOTES.md:6
 agent/pieces/rg230/own_render.png	own render or plot
 agent/pieces/rg230/sheet.jpg	no licence recorded; kept until done (#112)
 agent/pieces/ring008/change.jpg	own render or plot
 agent/pieces/ring008/sheet.jpg	no licence recorded; kept until done (#112)
+agent/pieces/rehearsal_r3/change.jpg	photo; CC0; agent/pieces/rehearsal_r3/NOTES.md:3
+agent/pieces/scrollband/change.jpg	own render or plot
 agent/pieces/scrollband/sheet.jpg	no licence recorded; kept until done (#112)
 analysis/A1_designer_large/011_sec.png	own render or plot
 analysis/A1_designer_large/011_splat.png	designer piece rendered
@@ -1236,4 +1257,5 @@ analysis/impossible_details/pictures2/s45.png	own render or plot
 analysis/impossible_details/pictures2/s46.png	own render or plot
 analysis/impossible_details/pictures2/s47.png	own render or plot
 analysis/impossible_details/pictures2/s48.png	own render or plot
+handover/night/rg154_short_cuts.png	own render or plot
 handover/night/rg193_head.jpg	own render or plot

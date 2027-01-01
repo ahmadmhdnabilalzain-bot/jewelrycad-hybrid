@@ -1,0 +1,24 @@
+kind: earring.drop
+worn: in pierced ears, a pair; heavy, for short wear
+metal: 21k yellow
+size: 70 mm from the top of the hook to the lowest grain, ordered; the museum gives none
+elements:
+  - {name: finding.french_hook, count: 1, technique: plain, role: minor, made_of: wire, relief: 1,
+     lies: 'an open ring of round wire, its end in the tube'}
+  - {name: not in the vocabulary, words: tube wound with twisted wire, count: 1, technique: twisted_wire.rope, role: minor, made_of: wire, relief: 0.5,
+     lies: 'under the hook, over the ball'}
+  - {name: not in the vocabulary, words: pierced ball, count: 1, technique: openwork.pierced_sheet, role: main, made_of: sheet, relief: 1,
+     lies: 'its short neck stands in the upper collar; a band of grains between two twisted wires round it'}
+  - {name: not in the vocabulary, words: cage of eight bars, count: 2, technique: twisted_wire.rope, role: main, made_of: wire, relief: 0.5,
+     lies: 'over and under the cup; each bar is four twisted wires side by side, a thin disc on each end'}
+  - {name: not in the vocabulary, words: gathered cup, count: 1, technique: plain, role: main, made_of: sheet, relief: 0.5,
+     lies: 'between the cages, open at both ends; full round ribs of uneven width, a soft even furrow between them'}
+  - {name: granulation, count: 2, technique: granulation, role: main, made_of: grain, relief: 0.5,
+     lies: 'a row of grains between two twisted wires round each rim of the cup'}
+  - {name: not in the vocabulary, words: bead with a boss in a ring of grains, count: 9, technique: granulation, role: main, made_of: solid, relief: 1,
+     lies: 'pressed together in two rows of six and three under the lower cage'}
+  - {name: not in the vocabulary, words: plain bead, count: 3, technique: plain, role: minor, made_of: solid, relief: 1, lies: 'under the ringed beads'}
+  - {name: not in the vocabulary, words: barrel bead with a cluster of grains, count: 1, technique: granulation, role: minor, made_of: solid, relief: 1,
+     lies: 'the foot of the drop, leaning a little to the right'}
+writing: no
+questions: ['how many beads are on the back?', 'what does the back of the ball look like?']

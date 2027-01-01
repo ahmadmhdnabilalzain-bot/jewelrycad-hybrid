@@ -31,7 +31,7 @@ def build(photo, light=False):
     gem = export.Stone('round', (1.0,), (0, 0, 1), (0, 0, 1), 'pave')
     linked = model.Piece('bangle', [('body', box)], 60.0, 60.0, hardware=[('pin', box.translate((9, 0, 0)))],
                          links=[('body', 'pin')], joints=[('body', 'pin', (1., 2., 3.))], castings=(('body',),),
-                         bought=[{'item': 'pin', 'qty': 1}], notes=['solder'], heads={'claw'},
+                         bought=[{'item': 'pin', 'qty': 1}], notes=['solder'], heads={'claw'}, soldered=[('body', 'pin')],
                          hinges=[model.Hinge(J.Motion('rotate', (0, 1, 0), 0.0, 30.0, (1., 0., 0.)), ('pin',),
                                              pressed=(('pin', box),), mouth_at=(1., 2., 3.), mouth_mm=40.0)],
                          closures=[closures.Closure('clasp', ('pin',), path=(J.Motion('slide', (1, 0, 0), 0.0, 3.0),),
@@ -43,7 +43,7 @@ def build(photo, light=False):
                                                     filed=.1, pin=('pin', (1.0, 0, 0)), free=(('body', 'pin'),),
                                                     pose=(('pin', ((1.0, 0, 0, 9.0), (0, 1.0, 0, 0), (0, 0, 1.0, 0), (0, 0, 0, 1.0))),))],
                          pins=[closures.Pin('pin', (0, 0, 1.0), 'out', 'clasp', 'body')])
-    return Piece(metal, [gem], checklist.Order('ring', inner_diameter_mm=17.0, design='x'),
+    return Piece(metal, [gem], checklist.Order('ring', inner_diameter_mm=17.0, design='x', closed_by=(('f', 'lasered'),)),
                  camera.facing((100, 100), .1, (50, 50)), [ReadStones('accent', 'round', 1, 1.0)],
                  findings=(('f', metal),), assembly=linked, fills=(('onyx', metal),), plated=(('rhodium', metal),),
                  poses=(np.eye(4),), as_set=metal.copy(), remarks=('set the stone',), built=(('a', 1),),
@@ -125,6 +125,7 @@ def test_the_castings_cross_as_they_were_and_a_bad_or_lost_one_stops():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         piece = _crossed(d, BUILD)
+        assert piece.order.closed_by == (('f', 'lasered'),), piece.order.closed_by
         (name, mesh, times, added), = piece.castings
         assert (name, times, [what for what, _ in added]) == ('cast me', 2, ['groove']), piece.castings
         assert np.allclose(mesh.bounds, piece.metal.bounds + (0, 0, 7)) and np.allclose(added[0][1].bounds, piece.metal.bounds)

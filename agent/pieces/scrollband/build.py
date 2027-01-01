@@ -1,10 +1,9 @@
 """scrollband: a wide band with raised rails, three acanthus and fleur-de-lis repeats and three sapphires.
 
-    python agent/pieces/scrollband/build.py photo.png out/ [step_mm]     # from the repository's root, engine environment
+    python agent/pieces/scrollband/build.py photo.png out/       # from the repository's root, engine environment
 
-Every number is read on the photo (see camera_fit.py) or is a named trade rule. No designer file was opened.
-The piece is modelled with one repeat centred on the head (+Z) and turned into the photo's place at the end, so that
-no wire crosses the chart's seam at the back.
+Every number is read on the photo (camera_fit.py, carving.py) or is a named trade rule. No designer file was opened.
+The piece is modelled with one repeat centred on the head (+Z) and turned into the photo's place at the end.
 """
 from __future__ import annotations
 
@@ -19,143 +18,111 @@ import trimesh
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parents[2] / 'engine'), str(HERE)]
 import camera_fit
+import carving
 import export
 import seats
-from bench import camera, checklist, look, solids, trace, wires
+from bench import camera, checklist, finish, held, look, solids, trace
 from bench.live import Part
-from bench.piece import Piece
+from bench.piece import Piece, own_photo
 from final_check import ReadStones
 
-BORE = camera_fit.BORE         # the size the photo was traced at
+MARK = '618x618:000000300058010c04c60553074b2b23312e1d1c1a181c7009e00780060000000000004007a00e701b383aac78b4d45cced0e2e0e5e063003600380018000000'
 ORDERED = 18.9                  # mm, the ordered finger size; no size in the photo, so the order gives it
-K = ORDERED / BORE              # everything traced is scaled by this: the photo fixes proportions, the order the size
-WIDTH = 9.5                     # mm, read by the camera fit
-FIELD_T, RAIL_T, GROOVE_T = 1.0 / K, 1.35 / K, 0.9 / K   # mm over the bore, as delivered: a 0.8 to 1.1 mm band
-COMFORT = 0.5 / K               # mm the finger face is domed: none at the middle, this much at the edges
-RAIL_FROM, FIELD_TO = 3.15, 2.85              # mm from the middle: the rail's inner edge, the field's edge
-CHAMFER = 0.18                  # mm on the rails' outer and inner corners
-FIELD = trace.Finger(BORE / 2 + FIELD_T)
-REPEATS = 3                     # measured: stations 23.1 mm apart on a 69.2 mm round
-PITCH = 2 * np.pi * FIELD.r / REPEATS
-PHOTO_S0 = 4.6                  # mm, where the fleur's middle line stands in the photo's chart
-STONE = 2.5                     # mm, round sapphire (measured 2.4 to 2.8, calibrated size)
-RELIEF_H, RELIEF_LIFT = 0.65, 0.15            # mm: a leaf's blade stands 0.47 over the field, sunk 0.17 into it
-BLADE_FULL = 1.25                             # traced widths are a blade's bright middle; its edges are fainter
-RIB_W, RIB_H, RIB_LIFT = 0.34, 0.55, 0.38     # mm: the raised midrib that reads as carving (floor 0.25)
-TIP_W = 0.45                                  # mm: a blade's tip is no sharper than this (polish, finish check)
-RIB_FROM = 0.55                               # mm: blades this wide carry a midrib
-ON_AXIS = 0.1                                 # mm: a traced point this near the fleur's mirror line lies on it
-PEG_D, PEG_OVERLAP, PEG_ABOVE = 0.90, 0.15, 0.35   # mm: flat-topped round pegs, as the photo shows
-SEAT_OVER_FIELD = 0.30                        # mm: the seat plane stands this high over the field
-STEP = 0.04                     # mm: the carving's ridges stay edges and the surface passes; .055 passes neither
-BLEND = 0.04                    # mm, blade into blade and field: carved edges, not flowing metal
-BAND_SEGMENTS = 540             # facets round the band
-SIMPLIFY = 0.0004               # mm the relief may move when its facets are merged; 0.002 fails the finish check
-
-# Middle lines on the unwrapped photo, (s, v) mm, with a width per point. The wing is mirrored in v (top and bottom
-# match on the photo); the fleur's half is mirrored in s about PHOTO_S0.
-WING = {
-    'stem': ([(14.1, 1.1), (13.0, 1.1), (11.8, 1.5), (11.0, 2.0), (10.2, 2.4), (9.3, 2.55), (8.5, 2.45),
-              (7.85, 2.0), (7.55, 1.35), (7.75, 0.7), (8.25, 0.35), (8.8, 0.4), (9.05, 0.95), (8.85, 1.35),
-              (8.5, 1.35)], [.45, .55, .65, .65, .65, .65, .62, .60, .60, .55, .52, .50, .48, .42, .40]),
-    'leaf': ([(12.4, 1.2), (13.3, 1.4), (14.2, 1.55)], [.55, .45, .30]),
-    'throat': ([(8.8, 2.45), (9.45, 1.75), (9.6, 1.0), (10.1, 0.55), (10.85, 0.45), (11.2, 0.9), (10.95, 1.3)],
-               [.55, .50, .48, .48, .46, .42, .40]),
-    'crest': ([(10.4, 2.2), (11.2, 2.3), (11.9, 2.5), (12.05, 2.8)], [.55, .50, .42, .30]),
-    'hook': ([(10.8, 1.95), (11.8, 1.75), (12.8, 1.85), (13.3, 2.2), (12.95, 2.55)], [.55, .55, .50, .42, .30]),
-    'frond': ([(11.0, 1.8), (11.5, 1.15), (11.95, 0.6), (11.75, 0.2)], [.55, .48, .40, .30]),
-    'tie': ([(9.6, 1.1), (9.75, 0.35), (9.65, -0.05)], [.45, .45, .45]),
-}
-FLEUR = {
-    'spear': ([(4.6, 1.1), (4.65, 2.0), (4.65, 2.75)], [.70, .60, .30]),
-    'lobe': ([(4.65, 1.0), (5.0, 1.85), (5.6, 2.1), (6.15, 1.8), (6.35, 1.35), (6.05, 1.2)],
-             [.55, .60, .60, .55, .45, .40]),
-    'coil': ([(4.6, 0.65), (5.15, 0.2), (5.75, 0.0), (6.3, 0.3), (6.4, 0.75), (6.05, 1.1), (5.65, 0.95),
-              (5.6, 0.65)], [.60, .60, .60, .55, .50, .48, .42, .40]),
-    'leaf': ([(4.6, -0.2), (5.2, -0.7), (5.9, -1.05), (6.4, -0.85), (6.5, -0.45)], [.60, .65, .55, .45, .40]),
-    'fan': ([(4.65, -0.7), (5.0, -1.45), (5.35, -2.05)], [.55, .50, .30]),
-    'tail': ([(4.6, -0.5), (4.6, -1.7), (4.65, -2.65)], [.70, .60, .30]),
-    'bud': ([(6.0, 0.05), (6.65, 0.15), (7.05, -0.25), (6.7, -0.55)], [.55, .55, .50, .40]),
-    'drop': ([(6.35, 0.55), (6.75, 0.85), (6.95, 1.2)], [.35, .40, .55]),
-    'knot': ([(4.6, 0.7), (5.05, 0.72)], [.55, .55]),
-    'stem': ([(4.6, -0.6), (4.6, 0.15), (4.6, 1.05)], [.80, .80, .70]),
-    'crown': ([(4.6, 2.1), (5.1, 2.45), (5.55, 2.35)], [.50, .48, .40]),
-}
+FIELD_T = 1.0                   # mm, the band under the ornament. The photo's drawing has 0.35: no caster takes that
+R = ORDERED / 2 + FIELD_T       # mm, the field as made
+K = R / camera_fit.FIELD_R      # everything traced is scaled by this: the outside is the photo's, the finger hole the order's
+WIDTH, RAIL_FROM = camera_fit.WIDTH * K, camera_fit.RAIL_FROM * K
+RAIL_UP = (camera_fit.RAIL_R - camera_fit.FIELD_R) * K      # mm the rails stand over the field: straight walls, no groove
+COMFORT, DOME = 0.55, 3.7       # mm the finger face falls away at the edges, and how late: a side face as slim as the photo's
+# the light version, (|v|, mm) taken from the finger side: too little to see (bench.shown_loss), and 1.0 mm stays everywhere
+SPARED = [(RAIL_FROM, 0.0), (3.15, 0.05), (3.88, 0.05), (4.05, 0.0)]
+CHAMFER, EASED = 0.18, 0.09     # mm on the rails' outer and inner corners
+# ... and a shallow dish in the finger face under the field: 0.84 mm is left there (the engine's floor is 0.80). The lands beside it
+# and a pad round each stone, whose point reaches 0.9 under the field, stay as they are: they hold the finger's size
+DISH, DISH_V, DISH_S = 0.16, (1.5, 2.3), (1.6, 2.6)         # mm deep; |v| and mm from a stone where it is full and where it ends
+UNSEEN = (-85, -70, 95, 110)    # degrees round the finger: the photo looks onto the inside of the rest, which keeps its full wall
+FIELD = trace.Finger(R)
+REPEATS = 3                     # measured: three light holes in the far wall, 120 degrees apart
+PITCH = 2 * np.pi * R / REPEATS
+PHOTO_S0 = 4.03 * K             # mm, where the fleur's middle line stands in the photo's chart
+FLEUR_AT = 4.06                 # mm, the same line in the chart carving.WING was traced in
+CARVED_S = -0.07 * K            # mm the carving lies off the middle between two stones: both halves of it read on the photo
+WING_V = -0.04                  # mm the wings lie off the band's middle: upper and lower half read on the photo
+STONE = 2.2                     # mm, round sapphire: 2.0 to 2.2 measured, calibrated size
+PEG_D = 0.86 * K                # mm: flat-topped round pegs, as the photo shows
+PEG_AT = np.hypot(.866, .91) * K               # mm from the stone's middle to a peg's
+PEG_TOP = 0.716 * K             # mm over the field, read where pegs meet their mirror image
+PEG_ABOVE = 0.66                # mm a peg stands over the girdle: girdle and table fall on the photo's own outlines so
+PEG_EDGE = 0.07                 # mm, the bevel round a peg's flat top
+LAP = 0.14                      # mm each peg's head lies over the stone's edge when set; the push is this and WAY_IN
+WAY_IN = 0.03                   # mm the pegs stand clear of the stone all round, as cast
+LIGHT_HOLE = 0.3                # of the stone: the 0.6 mm hole seen in the band's inside
+BAND_SEGMENTS = 720             # facets round the band
 
 
-class Backing:
-    """A thin shell just under the field's surface: the ornament's wires flow into one another on it. The band itself is
-    exact CAD (rail_band) and hides the shell."""
-    OUTER, INNER = FIELD_T - 0.08, FIELD_T - 0.45
-
-    @property
-    def bounds(self) -> np.ndarray:
-        r = BORE / 2 + FIELD_T + 0.1
-        return np.array([[-r, -FIELD_TO, -r], [r, FIELD_TO, r]])
-
-    def distance(self, p: np.ndarray) -> np.ndarray:
-        h = np.hypot(p[..., 0], p[..., 2]) - BORE / 2
-        return np.maximum(np.maximum(h - self.OUTER, self.INNER - h), np.abs(p[..., 1]) - (FIELD_TO - 0.1))
+def turned(outline):
+    return manifold3d.CrossSection([outline]).revolve(BAND_SEGMENTS).rotate((90, 0, 0))
 
 
 def rail_band():
-    """Exact band: a field, a groove each side and a raised rail at each edge, turned round the finger axis (+Y)."""
-    half, c = WIDTH / 2, CHAMFER
-    deep = -wires.BORE_SPARE
-    right = [(half, deep), (half, RAIL_T - c), (half - c, RAIL_T), (RAIL_FROM + c, RAIL_T), (RAIL_FROM, RAIL_T - c),
-             (RAIL_FROM, GROOVE_T), (FIELD_TO, GROOVE_T), (FIELD_TO, FIELD_T)]
-    section = right + [(-v, h) for v, h in right[::-1]]                       # (v, height over the bore)
-    outline = [(BORE / 2 + h, v) for v, h in section][::-1]                   # (radius, v), counter-clockwise
-    return manifold3d.CrossSection([outline]).revolve(BAND_SEGMENTS).rotate((90, 0, 0))
+    """Exact band: the field and a raised rail at each edge, turned round the finger axis (+Y)."""
+    half, top, c, e = WIDTH / 2, R + RAIL_UP, CHAMFER, EASED
+    a = np.radians(np.linspace(0, 90, 21))
+    right = [(half, ORDERED / 2 - .5)] + [(half - c + c * np.cos(x), top - c + c * np.sin(x)) for x in a]
+    right += [(RAIL_FROM + e - e * np.sin(x), top - e + e * np.cos(x)) for x in a] + [(RAIL_FROM, R)]
+    return turned([(r, v) for v, r in right + [(-v, r) for v, r in right[::-1]]][::-1])
 
 
-def finger_face():
-    """The hole, cut last, with a comfort fit: a finger face domed across the width."""
-    v = np.linspace(-WIDTH / 2 - 0.5, WIDTH / 2 + 0.5, 81)
-    outline = [(0.0, v[0])] + [(BORE / 2 + COMFORT * (2 * x / WIDTH) ** 2, x) for x in v] + [(0.0, v[-1])]
-    return manifold3d.CrossSection([outline]).revolve(BAND_SEGMENTS).rotate((90, 0, 0))
-
-
-def _wire(name: str, traced, offset: float, flip_s: bool = False, flip_v: bool = False) -> list[wires.Wire]:
-    """A traced blade and, when it is wide enough to show one, its midrib."""
-    points, width = traced
-    p = np.asarray(points, float) - [PHOTO_S0, 0]
-    p[np.abs(p[:, 0]) < ON_AXIS, 0] = 0          # else the two halves draw its ridge twice, with a nick between
-    p *= [-1 if flip_s else 1, -1 if flip_v else 1]
-    p += [offset, 0]
-    out = [wires.Wire(name, p, width=list(np.clip(np.multiply(width, BLADE_FULL), TIP_W, None)), height=RELIEF_H, lift=RELIEF_LIFT, smooth=0.002)]
-    if max(width) >= RIB_FROM:
-        out.append(wires.crest(f'{name} rib', p, RIB_W, RIB_H, RIB_LIFT, smooth=0.002))     # the photo's sharp line
-    return out
-
-
-def ornament() -> list[wires.Wire]:
-    out = []
-    for k in range(-(REPEATS // 2), REPEATS - REPEATS // 2):
-        for flip_s in (False, True):
-            for name, t in WING.items():
-                out += [w for flip_v in (False, True) for w in _wire(f'wing {name} {k}', t, k * PITCH, flip_s, flip_v)]
-            for name, t in FLEUR.items():
-                out += _wire(f'fleur {name} {k}', t, k * PITCH, flip_s)
-    return out
+def finger_face(light: bool = False):
+    """The hole, cut last, with a comfort fit: the finger face falls away towards the band's edges. light: a little
+    deeper under the two rails, and dished between the stones where the photo does not look."""
+    v = np.linspace(-WIDTH / 2 - 0.3, WIDTH / 2 + 0.3, 193)
+    fall = COMFORT * abs(2 * v / WIDTH) ** DOME + light * np.interp(abs(v), *zip(*SPARED))
+    if not light:
+        return turned([(0.0, v[0])] + list(zip(ORDERED / 2 + fall, v)) + [(0.0, v[-1])])
+    a = np.linspace(0, 2 * np.pi, BAND_SEGMENTS, endpoint=False)
+    s = (a * R + PITCH / 2) % PITCH - PITCH / 2                            # from the middle between two stones
+    away = np.hypot((PITCH / 2 - abs(s))[:, None], v)
+    dish = DISH * (1 - carving.smoothstep((abs(v) - DISH_V[0]) / (DISH_V[1] - DISH_V[0]))) \
+        * carving.smoothstep((away - DISH_S[0]) / (DISH_S[1] - DISH_S[0]))
+    deg = (np.degrees(a) + 180) % 360 - 180
+    dish *= carving.smoothstep(np.interp(deg, UNSEEN, (0, 1, 1, 0)))[:, None]
+    r = ORDERED / 2 + fall + dish
+    face = np.stack([r * np.sin(a)[:, None], np.broadcast_to(v, r.shape), r * np.cos(a)[:, None]], -1)
+    n, m = r.shape
+    i, k = (x.ravel() for x in np.meshgrid(np.arange(n), np.arange(m - 1), indexing='ij'))
+    p, q = i * m + k, (i + 1) % n * m + k
+    ends = [(np.arange(n) * m + c, n * m + e) for e, c in enumerate((0, m - 1))]
+    faces = [np.c_[p, q, q + 1], np.c_[p, q + 1, p + 1]]
+    faces += [np.c_[ring, np.full(n, tip), np.roll(ring, -1)][:, ::1 if e == 0 else -1] for e, (ring, tip) in enumerate(ends)]
+    mesh = trimesh.Trimesh(np.vstack([face.reshape(-1, 3), [[0, v[0], 0], [0, v[-1], 0]]]), np.vstack(faces), process=False)
+    if mesh.volume < 0:
+        mesh.invert()
+    return seats.trimesh_to_manifold(mesh)
 
 
 def turn() -> np.ndarray:
     """From the modelled place to the photo's: round the finger axis by the fleur's angle."""
-    return trimesh.transformations.rotation_matrix(PHOTO_S0 / FIELD.r, [0, 1, 0])
+    return trimesh.transformations.rotation_matrix(PHOTO_S0 / R, [0, 1, 0])
 
 
 def station(s_mm: float) -> seats.Setting:
     """One sapphire in four flat-topped round pegs standing straight on the field: no basket, as the photo shows."""
     frame = seats.frame_at(FIELD.place(s_mm, 0.0), FIELD.normal(s_mm, 0.0), u_dir=(0, 1, 0))
-    seat = seats.offset_frame(frame, dz=SEAT_OVER_FIELD)
-    cut = seats.seat_only(STONE, seat, depth=FIELD_T + SEAT_OVER_FIELD + 0.5, hole_ratio=0.6, stone_type='sapphire')
-    top = SEAT_OVER_FIELD + seats.girdle_top(STONE) + PEG_ABOVE
-    out_r = STONE / 2 + PEG_D / 2 - PEG_OVERLAP
-    pegs = [manifold3d.Manifold.cylinder(top + 0.4, PEG_D / 2, PEG_D / 2, 72)
-            .translate((out_r * np.cos(a), out_r * np.sin(a), -0.4)) for a in np.radians([45, 135, 225, 315])]
+    up = PEG_TOP - PEG_ABOVE - seats.girdle_top(STONE)                         # the seat plane over the field
+    cut = seats.seat_only(STONE, seats.offset_frame(frame, dz=up), depth=FIELD_T + up + 0.5, hole_ratio=LIGHT_HOLE, stone_type='sapphire')
+    cut.cutters, cut.post_cutters = [], cut.cutters         # the seat is cut through the pegs too: so the stone can be put in
+    # ... and it follows the stone's own underside, for the light hole is small and leaves it much to lie on; WAY_IN beside it
+    wide, tan = STONE / 2 + .03, np.tan(np.radians(seats.GEM['pavilion_deg']))
+    low = seats.girdle_height(STONE) + (seats.GEM['girdle'] - export.CUTS['round'][2]) * STONE / 2                # the girdle's lower edge
+    outline = [(0, low - wide * tan), (wide, low), (wide, low + .03), (STONE / 2 + WAY_IN, low + .03), (STONE / 2 + WAY_IN, low + 2), (0, low + 2)]
+    cut.post_cutters += [seats.place(manifold3d.CrossSection([outline]).revolve(192), cut.stones[0][1])]
+    r = PEG_D / 2
+    peg = (manifold3d.Manifold.cylinder(PEG_TOP + 0.4 - PEG_EDGE, r, r, 96)
+           + manifold3d.Manifold.cylinder(PEG_EDGE, r, r - PEG_EDGE, 96).translate((0, 0, PEG_TOP + 0.4 - PEG_EDGE)))
     cut.kind = 'prong'
-    cut.retainers = [seats.place(peg, frame) for peg in pegs]
+    cut.retainers = [seats.place(peg.translate((PEG_AT * np.cos(a), PEG_AT * np.sin(a), -0.4)), frame)
+                     for a in np.arctan2([.866, .866, -.866, -.866], [.91, -.91, .91, -.91])]
     return cut
 
 
@@ -167,84 +134,119 @@ def stones(settings) -> list[export.Stone]:
     out = []
     for st in settings:
         seat = turn() @ st.stones[0][1]
-        centre = (seat[:3, 3] + seat[:3, 2] * seats.girdle_height(STONE)) * K
-        out.append(export.Stone('round', (STONE * K,), tuple(centre), tuple(seat[:3, 2]), 'prong', tuple(seat[:3, 0]),
+        centre = seat[:3, 3] + seat[:3, 2] * (seats.girdle_height(STONE) + seats.GEM['girdle'] * STONE / 2)   # its girdle's middle
+        out.append(export.Stone('round', (STONE,), tuple(centre), tuple(seat[:3, 2]), 'prong', tuple(seat[:3, 0]),
                                 material='sapphire'))
     return out
 
 
-def castings(step: float = STEP) -> tuple[trimesh.Trimesh, list[export.Stone]]:
-    relief = wires.solid(FIELD, ornament(), Backing(), fillet=BLEND, step=step)
+def _round(one):
+    """The same carving at every repeat."""
+    return manifold3d.Manifold.batch_boolean([one.rotate((0, 360 / REPEATS * k, 0)) for k in range(REPEATS)],
+                                             manifold3d.OpType.Add)
+
+
+def wings(blades: dict, cover: float = 0.0):
+    """The upper right half of a wing, mirrored across the band and across the fleur, at every repeat."""
+    one = carving.solid(blades, R, K, cover=cover).rotate((0, -np.degrees(FLEUR_AT * K / R), 0))
+    both = one + one.mirror((0, 1, 0))
+    return _round((both + both.mirror((1, 0, 0))).rotate((0, np.degrees(CARVED_S / R), 0)).translate((0, WING_V, 0)))
+
+
+def fleurs(blades: dict, cover: float = 0.0):
+    return _round(carving.solid(blades, R, K, mirrored=True, cover=cover).rotate((0, np.degrees(CARVED_S / R), 0)))
+
+
+def _placed(solid):
+    """Turned to the photo's place."""
+    return solid.rotate((0, np.degrees(PHOTO_S0 / R), 0))
+
+
+def castings(light: bool = False) -> tuple[trimesh.Trimesh, list[export.Stone]]:
+    """The ring as it leaves the mould: the pegs stand clear of the stone's way in."""
     settings = stations()
-    metal = seats.trimesh_to_manifold(relief).simplify(SIMPLIFY) + rail_band()
-    man = seats.apply_settings(metal, settings, max_faces=None)
-    man = solids.only_body(man - finger_face(), 'scrollband')
-    mesh = seats.manifold_to_trimesh(man)
-    mesh.apply_transform(turn())
-    mesh.apply_scale(K)
-    return mesh, stones(settings)
+    man = seats.apply_settings(rail_band() + wings(carving.WING) + fleurs(carving.FLEUR), settings, max_faces=None)
+    man = solids.only_body(man - finger_face(light), 'scrollband').simplify(carving.SIMPLIFY)
+    return seats.manifold_to_trimesh(_placed(man)), stones(settings)
+
+
+def pressed(cast: trimesh.Trimesh, gems) -> trimesh.Trimesh:
+    """The ring with its stones set. The pegs are too stout and too short under the stone to bend over: the setter squeezes each
+    head in until it lies on the crown, LAP over the stone's edge. Each level of the cast peg slides in as far as the crown lets
+    it, so its gold stays what it was and its top stays flat (bench.claws.press leans the whole peg and holds nothing here)."""
+    man = seats.trimesh_to_manifold(cast)
+    band = STONE * seats.GEM['girdle'] / 4                       # half the girdle's height
+    rise = np.tan(np.radians(seats.GEM['crown_deg']))
+
+    def squeeze(v):
+        v, at = v.copy(), np.clip(v[:, 2] - band, 0, LAP * rise)
+        v[:, 0] -= WAY_IN * np.clip((v[:, 2] + band) / (2 * band), 0, 1) + at / rise
+        return v
+    circle = manifold3d.CrossSection.circle
+    plan = circle(PEG_D / 2, 96).translate((PEG_AT, 0)) - circle(STONE / 2 + WAY_IN, 192)           # a cast head seen from above
+    lie, peg = np.array(gems[0].direction), _placed(stations()[0].retainers[0])
+    top = float((np.asarray(peg.to_mesh().vert_properties)[:, :3] @ lie).max() - np.array(gems[0].position) @ lie)
+    full = (manifold3d.Manifold.cylinder(top + 1 - PEG_EDGE, PEG_D / 2, PEG_D / 2, 96)
+            + manifold3d.Manifold.cylinder(PEG_EDGE, PEG_D / 2, PEG_D / 2 - PEG_EDGE, 96).translate((0, 0, top + 1 - PEG_EDGE)))
+    head = plan.extrude(top + band, 60).translate((0, 0, -band)).warp_batch(squeeze)
+    head = head.trim_by_plane((0, 0, -1), -(top - PEG_EDGE)) + (
+        head.trim_by_plane((0, 0, 1), top - PEG_EDGE) ^ full.translate((PEG_AT - WAY_IN - LAP, 0, -1)))
+    # .01 into the head: cut on its very underside the two would meet on one plane and leave crumbs
+    gone = manifold3d.Manifold.cylinder(2, PEG_D / 2 + .02, PEG_D / 2 + .02, 96).translate((PEG_AT, 0, .01 - band))
+    taken, put = [], []
+    for st, gem in zip(stations(), gems):
+        middle = np.array(gem.position)
+        for peg in st.retainers:
+            peg = _placed(peg)
+            out = np.array(peg.bounding_box()).reshape(2, 3).mean(0) - middle
+            z = np.array(gem.direction)
+            x = out - (out @ z) * z
+            x /= np.linalg.norm(x)
+            there = np.stack([x, np.cross(z, x), z, middle], 1)
+            taken.append(gone.transform(there))
+            put.append(head.transform(there))
+    union = lambda solids: manifold3d.Manifold.batch_boolean(solids, manifold3d.OpType.Add)
+    stones_in = union([seats.trimesh_to_manifold(export.gem_mesh(g)) for g in gems])
+    out = seats.manifold_to_trimesh(solids.only_body((man - union(taken)) + (union(put) - stones_in), 'the set ring'))
+    if made := held.gold_lines(cast, out, gems):
+        raise ValueError('; '.join(made))
+    return out
 
 
 # ---------------------------------------------------------------- the same piece as named parts, for bench.live
 
-LOOK_STEP = 0.10                # mm, the carving while its shapes are being changed; build() keeps STEP
-
-
-def _placed(solid):
-    """Turned to the photo's place, the finger hole cut."""
-    return (solid - finger_face()).rotate((0, np.degrees(PHOTO_S0 / FIELD.r), 0)).scale((K, K, K))
-
-
 def _rail_slabs():
-    r = BORE / 2 + RAIL_T + 1
+    r = R + RAIL_UP + 1
     one = manifold3d.Manifold.cube((2 * r, WIDTH, 2 * r), True)
     return one.translate((0, RAIL_FROM + WIDTH / 2, 0)) + one.translate((0, -RAIL_FROM - WIDTH / 2, 0))
 
 
 def band_part():
-    """The field and its grooves, the three seats cut."""
+    """The field, the three seats cut."""
     cutters = [replace(st, retainers=[]) for st in stations()]
-    return _placed(seats.apply_settings(rail_band() - _rail_slabs(), cutters, max_faces=None))
+    return _placed(seats.apply_settings(rail_band() - _rail_slabs(), cutters, max_faces=None) - finger_face())
 
 
 def rails_part():
-    return _placed(rail_band() ^ _rail_slabs())
+    return _placed((rail_band() ^ _rail_slabs()) - finger_face())
 
 
-class OneRepeat(Backing):
-    """The hidden shell of the repeat at the head alone: the other two are the same, turned."""
-    HALF = PITCH / 2 - 0.1
-
-    @property
-    def bounds(self) -> np.ndarray:
-        r, side = super().bounds[1, 0], self.HALF / FIELD.r
-        return np.array([[-r * np.sin(side), -FIELD_TO, r * np.cos(side) / 2], [r * np.sin(side), FIELD_TO, r]])
-
-    def distance(self, p: np.ndarray) -> np.ndarray:
-        return np.maximum(super().distance(p), np.abs(np.arctan2(p[..., 0], p[..., 2])) * FIELD.r - self.HALF)
+def _over_field(solid):
+    return solid - manifold3d.Manifold.cylinder(WIDTH, R - 0.03, R - 0.03, BAND_SEGMENTS, True).rotate((90, 0, 0))
 
 
-def _carving(traced: dict, mirrors, step: float):
-    """One ornament, computed once and set at every repeat, on the hidden shell that joins its blades."""
-    found = [w for name, t in traced.items() for flip_s, flip_v in mirrors for w in _wire(name, t, 0, flip_s, flip_v)]
-    carved = seats.trimesh_to_manifold(wires.solid(FIELD, found, OneRepeat(), fillet=BLEND, step=step))
-    under = manifold3d.Manifold.cylinder(WIDTH, FIELD.r - 0.03, FIELD.r - 0.03, BAND_SEGMENTS, True)
-    carved -= under.rotate((90, 0, 0))                     # the shell hides under the field: not drawn
-    return _placed(manifold3d.Manifold.batch_boolean(
-        [carved.rotate((0, 360 / REPEATS * k, 0)) for k in range(REPEATS)], manifold3d.OpType.Add))
+def wing_part(blades: dict):
+    return _placed(_over_field(wings(blades)))
 
 
-def wing_part(step: float):
-    return _carving(WING, [(a, b) for a in (False, True) for b in (False, True)], step)
-
-
-def fleur_part(step: float):
-    return _carving(FLEUR, [(False, False), (True, False)], step)
+def fleur_part(blades: dict):
+    return _placed(_over_field(fleurs(blades)))
 
 
 def stations_part():
     """The twelve pegs."""
-    return _placed(manifold3d.Manifold.batch_boolean([r for st in stations() for r in st.retainers], manifold3d.OpType.Add))
+    return _placed(manifold3d.Manifold.batch_boolean([r for st in stations() for r in st.retainers], manifold3d.OpType.Add)
+                   - finger_face())
 
 
 def stones_part() -> list[export.Stone]:
@@ -252,45 +254,51 @@ def stones_part() -> list[export.Stone]:
 
 
 def parts(photo) -> list[Part]:
-    return [Part('band', band_part), Part('rails', rails_part), Part('wing', wing_part, LOOK_STEP),
-            Part('fleur', fleur_part, LOOK_STEP), Part('stations', stations_part), Part('stones', stones_part)]
-
-
-def sized(cam: camera.Camera) -> camera.Camera:
-    """The traced camera for the piece at the ordered size: the same picture from K times the distance."""
-    return replace(cam, dist=cam.dist * K)
+    return [Part('band', band_part), Part('rails', rails_part), Part('wing', wing_part, carving.WING, material='white'),
+            Part('fleur', fleur_part, carving.FLEUR, material='white'), Part('stations', stations_part), Part('stones', stones_part)]
 
 
 def camera_of(photo) -> camera.Camera:
-    return sized(camera.Camera.load(Path(__file__).with_name('camera.json')))
+    """The camera fitted to this photo, kept beside this file; for the piece as made it stands K times as far."""
+    cam = camera.Camera.load(HERE / 'camera.json')
+    return replace(cam, dist=cam.dist * K)
 
 
-def build(photo) -> Piece:
-    """The exam's contract: the camera fitted to this photo is kept beside this file (camera_fit.py)."""
-    metal, gems = castings()
+def plating() -> tuple:
+    """The photo's ornament is white on a yellow band: rhodium on the carving alone."""
+    hood = _placed(wings(carving.WING, .03) + fleurs(carving.FLEUR, .03))
+    return (('rhodium', seats.manifold_to_trimesh(hood)),)
+
+
+BENCH = (f'Stones: lay each sapphire in from above, {WAY_IN:g} mm free all round, then squeeze the heads of its four pegs in by '
+         f'{WAY_IN + LAP:.2f} mm until they lie {LAP:g} on the crown, two opposite ones first. Only the cast gold moves, none is added. Stout pegs: anneal, try one stone first.',
+         'The white of the carving is rhodium on yellow gold: a thin skin that wears, and has to be renewed after some years.')
+
+
+def build(photo, light: bool = False) -> Piece:
+    """The piece from its photo alone (engine/bench/piece.py); light: the lighter version."""
+    own_photo(photo, MARK)
+    metal, gems = castings(light)
     order = checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=ORDERED, design='scrollband')
-    return Piece(metal, gems, order, camera_of(photo), [ReadStones('accent', 'round', REPEATS, STONE * K)])
+    return Piece(metal, gems, order, camera_of(photo), [ReadStones('accent', 'round', REPEATS, STONE)], plated=plating(),
+                 as_set=pressed(metal, gems), remarks=BENCH)
 
-def main(photo: str, out: str, step: str = str(STEP)) -> int:
+
+def main(photo: str, out: str) -> int:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    cam = camera.Camera.load(out / 'camera.json') if (out / 'camera.json').exists() else None
-    if cam is None:
-        camera_fit.main(photo, str(out))
-        cam = camera.Camera.load(out / 'camera.json')
-    cam = sized(cam)
-    metal, gems = castings(float(step))
-    over = look.outline(photo, cam, metal)
+    piece = build(photo)
+    over = look.outline(photo, piece.camera, piece.metal)
     over['image'].save(out / 'outline.png')
-    order = checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=ORDERED, design='scrollband')
-    rep = checklist.sign_off(metal, gems, order, out, photo_stones=[ReadStones('accent', 'round', REPEATS, STONE * K)])
-    rep['outline_overlap'] = over['overlap']
+    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones, plated=piece.plated,
+                             as_set=piece.as_set)
     print('outline', over['overlap'], '| grams', rep['grams'], '| faces', rep['faces'], '| castable', rep['castable'],
           '| failing', rep['failing'], '| notes', rep['notes'])
-    views = look.render(metal, [export.gem_mesh(g) for g in gems], cam, out / 'views', 'yellow')
+    plain, dressed = finish.areas(piece.as_set, piece.plated)
+    views = look.render(plain, look.gems(piece.stones), piece.camera, out / 'views', 'yellow', extras=dressed)
     look.sheet(photo, views).save(out / 'sheet.png')
     return 0 if rep['castable'] else 1
 
 
 if __name__ == '__main__':
-    raise SystemExit(main(*sys.argv[1:4]))
+    raise SystemExit(main(*sys.argv[1:3]))

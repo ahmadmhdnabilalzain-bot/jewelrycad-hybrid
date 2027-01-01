@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import final_check as FC
 import seats
 
-from bench import checklist, split, swivel
+from bench import checklist, piece, split, swivel
 
 SIZE = 18.2                       # foot to the bezel's underside; from side to side it is 26
 FOOT, UNDER, PIVOT = -13.0, 5.2, 7.2
@@ -142,6 +142,35 @@ def test_a_bush_is_held_to_what_a_pin_is_held_to():
     assert nothing in alone, 'a pin without its bush: ' + alone
 
 
+def test_a_bush_closed_at_its_inner_end_stops_the_pin():
+    hollow = bushed() - block(-9.8, 9.8, 4, UNDER + 1, 8.2)            # as a cored box is: nothing behind the bush
+    pin, far = mesh(PINS[0][1]), 5.0
+    vent, floor = along_x(.25, -11, -9), along_x(1.67, -10.35, -9.85)
+    def goes(tube):
+        return swivel.slides_in(pin, [mesh(hollow), mesh(tube)], far)
+    assert goes(bush(-1)) == far, 'an open bush lets it into the box'
+    assert goes(bush(-1) + floor) <= .1 + 1e-9
+    assert goes(bush(-1) + floor - vent) <= .1 + 1e-9, 'a vent narrower than the pin still stops it'
+    assert goes(bush(-1) + floor - along_x(.65, -11, -9)) == far, 'a hole as wide as the bore does not'
+
+
+def test_how_far_a_pin_goes_inward_is_said_and_refuses_nothing():
+    hollow = bushed() - block(-9.8, 9.8, 4, UNDER + 1, 8.2)
+    floor = along_x(1.67, -10.35, -9.85)
+    pins = (*PINS, (BUSH[0], bush(-1) + floor), (BUSH[1], bush(1)))
+    order = checklist.Order('ring', bodies=2, inner_diameter_mm=SIZE, swivel=True, bushes=FIXED)
+    found = [(n, mesh(p)) for n, p in pins]
+    metal = mesh(band() + hollow)
+    left, right = swivel.remarks(metal, found, order)
+    washer = ('washer left', mesh(along_x(1.2, -12.99, -12.86) - along_x(.65, -14, -12)))
+    assert swivel.remarks(metal, [*found, washer], order)[1:] == [right], 'a washer is not welded: it is no pin'
+    assert 'pin left goes 0.' in left and 'stopped' in left and 'RISKY' not in left, left
+    assert 'RISKY' in right and 'nothing stops pin right' in right, right
+    assert swivel.problems(metal, found, order) == []
+    blind = swivel.remarks(mesh(band() + bezel()), [(n, mesh(p)) for n, p in PINS], checklist.Order('ring', bodies=2, inner_diameter_mm=SIZE, swivel=True))
+    assert len(blind) == 2 and all('stopped' in s for s in blind), blind
+
+
 def test_the_bush_declaration_names_a_part_and_a_way():
     assert 'no bought part' in bush_said(bushes=(*FIXED, ('ghost', 'lasered')))
     assert 'fixed how' in bush_said(bushes=(FIXED[0], (BUSH[1], 'glued')))
@@ -185,6 +214,14 @@ def test_the_sign_off():
             assert held or [f for f in rep['failing'] if 'nothing holds the bezel' in f] == rep['failing'], rep['failing']
         whole = checklist.sign_off(metal, [], order, Path(d) / 'whole', photo_stones=[], findings=pins)
         assert any(f.startswith('split:') for f in whole['failing']), whole['failing']
+
+
+def test_what_lies_on_the_bezel_is_the_bezels_though_the_bands_box_holds_it_too():
+    parts = [mesh(band()), mesh(bezel())]
+    skin = parts[1].vertices[parts[1].vertices[:, 2] > PIVOT]
+    for castings, its in ((parts, 1), (parts[::-1], 0)):
+        assert piece.nearest_casting(castings, skin) == its
+        assert piece.nearest_casting(castings, parts[0].vertices[parts[0].vertices[:, 2] < 0]) == 1 - its
 
 
 if __name__ == '__main__':

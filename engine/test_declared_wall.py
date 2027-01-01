@@ -157,6 +157,44 @@ def test_a_thin_place_in_a_wide_declared_hollow_is_refused_by_the_patch():
         assert got.status == status, (got.status, got.reason)
 
 
+def collet(thick, high=2.2):
+    """A 3 mm stone in its own round collet standing on the band: the cast rim beside the stone, `thick` wide."""
+    base = ID / 2 + DEEP - .15
+    wall_ = (m3d.Manifold.cylinder(high, 1.5 + thick, 1.5 + thick, 180) - m3d.Manifold.cylinder(high + 1, 1.5, 1.5, 180).translate((0, 0, -.5)))
+    metal = seats.manifold_to_trimesh(tube(ID / 2, ID / 2 + DEEP, WIDTH) + wall_.translate((0, 0, base)))
+    stone = E.Stone('round', (3.0,), (0.0, 0.0, base + high - .5), (0.0, 0.0, 1.0), 'bezel', None, 'cz', {})
+    return metal, [stone]
+
+
+def hollow(metal, stones=None):
+    return F.check_hollow_walls(metal, F._surface(metal), F.Expected('ring', 1, ID), stones)
+
+
+def test_a_rim_its_seat_describes_is_judged_by_the_seats_rule_only():
+    metal, stones = collet(.25)                                   # a bezel's own lip, at the seat's floor for it
+    assert hollow(metal).status == F.FAIL          # no seat describes it: told
+    got = hollow(metal, stones)
+    assert got.status == F.PASS, (got.status, got.value, got.reason)
+    metal, stones = collet(.25)                                   # the same wall with its stone set elsewhere: told
+    stones[0] = E.Stone('round', (3.0,), (6.0, 0.0, stones[0].position[2]), (0.0, 0.0, 1.0), 'bezel', None, 'cz', {})
+    assert hollow(metal, stones).status == F.FAIL
+    metal, stones = collet(.25)                                   # and a claw seat describes no rim
+    stones[0] = E.Stone('round', (3.0,), stones[0].position, (0.0, 0.0, 1.0), 'prong', None, 'cz', {})
+    assert hollow(metal, stones).status != F.PASS
+    thin, stones = collet(.17)                                    # under the seat's own floor: still told
+    got = hollow(thin, stones)
+    assert got.status != F.PASS and abs(got.value - .17) < .02, (got.status, got.value, got.reason)
+
+
+def test_a_lip_with_a_second_hole_behind_it_is_that_holes_wall_too():
+    well = lambda d, x, low, high: m3d.Manifold.cylinder(high - low, d / 2, d / 2, 96).translate((x, 0, low))
+    solid = m3d.Manifold.cube([14, 9, 3], True) - well(4.04, 0, .3, 2) - well(2.4, 2.02 + .25 + 1.2, -2, 2)
+    stone = E.Stone('round', (4.0,), (0.0, 0.0, .9), (0.0, 0.0, 1.0), 'bezel', None, 'cz', {})
+    metal = seats.manifold_to_trimesh(solid)
+    got = F.check_hollow_walls(metal, F._surface(metal), F.Expected('pendant', 1, None), [stone])
+    assert got.status != F.PASS and .24 < got.value < .35, (got.status, got.value, got.reason)    # .25 at its narrowest
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

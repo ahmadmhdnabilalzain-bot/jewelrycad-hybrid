@@ -23,3 +23,4 @@ places:
 - {decision: eternity, halo and cluster ring grams, axes: [both versions], rows: [wt_eternity_cluster_grams], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
 - {decision: rush, season and cancellation, axes: [time, deposit], rows: [wt_rush_season_cancel], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
 - {decision: making a design bigger, axes: [weight by scale], rows: [wt_bigger_design_weight], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: resizing up several sizes, axes: [gold added, charge], rows: [wt_resize_up_charge], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}

@@ -89,7 +89,7 @@ Grades A, B, C: [hang](hang.md). Densities and grams: `engine/weight.py`, `knowl
 - **When:** a band 6 mm or wider.
 - **Do:** domed inside (comfort fit) with a flat or shaped outside; hollow the inside only if the wall stays 0.8 and the
   edges stay solid. [C]
-- **Number:** size by a gauge of the **same width**: a flat wide band feels tighter (shops say up half a size from 5 to 6 mm),
+- **Number:** size by a gauge of the **same width**: a flat wide band feels tighter (advice, row `wide_band_size`: a quarter size from 6 mm, half from 8),
   and shops disagree on comfort fit (half a size down, or none). [C
   [whiteflash](https://www.whiteflash.com/blog/comfort-fit-vs-standard-fit-wedding-bands/),
   [quince](https://www.quince.com/ring-size-guide)]; a 7 mm comfort gauge set is sold [B Esslinger]. Ask.
