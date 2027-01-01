@@ -4,6 +4,7 @@ hinge between them with its removable pin. Read off wb-57.88c (front), h and i (
 Each half's `panel` frame: x to the picture's right, y up, z out of the clasp's face, the origin between its two discs.
 The front pin is a bayonet: two lugs at its foot and two at its middle pass the keyways of the knuckles, and a quarter
 turn of the finial locks them, the lower ones under the lowest knuckle (left half), the others inside the fourth (right).
+The foot is slit: one of its lugs stands on a leaf that has to spring past a rib in the lugs' chamber, and snaps in behind it.
 It is delivered locked. How the original's pin came out is not visible.
 
 Coarser than the original, so that it casts: granules 0.488 (about 0.42), sheet 0.8 and discs 0.7 (about 0.2 to
@@ -17,7 +18,7 @@ from dataclasses import dataclass
 import manifold3d as m3d
 import numpy as np
 import trimesh
-from clasp_forms import (GRAIN, Bulb, Frame, Solid, along, axis_frame, circle_row, cylinder, grains, loft, loop,
+from clasp_forms import (GRAIN, Bulb, Frame, Solid, along, axis_frame, blunt, circle_row, cylinder, grains, loft, loop,
                          on_barrel, one_body, pear_outline, prism, ring_wire, rod, rope_ring, sides, union)
 from clasp_roundel import LIP, Roundel, gusset, knob, rim, roundel
 from frame import (CLASP_DEG, CLASP_TILT_DEG, CLEAR, COLLAR_OVERLAP, FRONT_HINGE_Z, INTO_COLLAR, TUBE_R, WALL, hoop_point,
@@ -52,6 +53,11 @@ HINGE_X = 0.6                                      # the hinge stands this far t
 HEM_X, HEM_Y = 3.9, (-21.7, 20.0)                  # the upright sheet along the hinge: its inner face, its two ends
 NECK_R, FINIAL_R, FINIAL_H = 2.9, 3.4, 3.7
 LUG_H, LUG_W = 1.2, 1.1                             # height and width of the pin's lugs
+PIN_PLAY, LUG_R = 0.1, 1.95                        # the pin is cast apart and polished in: its play all round; the lugs' reach
+SLIT, LEAF, LEAF_LONG = 0.5, 0.8, 12.0             # the slit up the pin's foot, and the leaf it parts from it: thickness, length
+RIB_BITE, RIB_AT = 0.25, (112.0, 118.0, 124.0, 142.0)    # the rib stands this far into the leaf lug's way. Degrees round the chamber: its
+                                                   # steep side, which holds, its top, and its soft side, over which the pin is closed
+STOP_R, STOP_AT = 1.55, (222.0, 250.0)             # and the stop that the other lug runs onto: no turning past the locked place
 MIDDLE = 4                                         # the pin has lugs in the hollow of this knuckle of the right half too
 WEB = 1.7                                          # half the width of the box between a knuckle and the hem
 HINGE = Frame(np.array([HINGE_X, 0.0, FRONT_HINGE_Z]), np.array([[0.0, 1, 0], [0, 0, 1], [1, 0, 0]]))   # x: to the viewer
@@ -295,23 +301,50 @@ def _pin_seat(step: float) -> tuple[list[Solid], list[Solid]]:
     over = np.column_stack([np.diag([1.0, -1, -1]), (0, 0, FOOT_Y)])
     cap = [m.transform(over) for m in _finial(step, 'lower finial')]
     neck = cylinder(NECK_R, FOOT_Y - 0.5, -ENDS + 0.3, step, 'lower neck')
-    room = cylinder(KEY_R, FOOT_Y - WALL - 0.1, CHAMBER[0], step, 'lug chamber')
+    room = _chamber(FOOT_Y - WALL - 0.1, CHAMBER[0])
     return [HINGE.place(m) for m in [neck, *cap]], [HINGE.place(room)]
+
+
+def _chamber(z0: float, z1: float) -> Solid:
+    """The round room the lower lugs turn in, with the rib that the sprung lug snaps behind and the other lug's stop."""
+    deg = np.arange(0, 360, 1.5)
+    a, b, c, d = RIB_AT
+    up = np.interp(deg, (a, b, c, d), (0, 1, 1, 0))
+    r = KEY_R - (KEY_R - LUG_R + RIB_BITE) * up * up * (3 - 2 * up)
+    lo, hi = STOP_AT
+    r = np.minimum(r, KEY_R - (KEY_R - STOP_R) * np.clip(np.minimum(deg - lo + 4, hi + 2 - deg) / 4, 0, 1))
+    t = np.radians(deg)
+    return prism(np.stack([r * np.cos(t), r * np.sin(t)], 1), z0, z1)
 
 
 def _lugs(z: float, step: float) -> Solid:
     """Two lugs of the pin, from height z up, turned across the keyways."""
     bar = Solid.cube((LUG_W, 2 * KEY_R, LUG_H)).translate((-LUG_W / 2, -KEY_R, z))
-    return bar ^ cylinder(KEY_R - CLEAR, z, z + LUG_H, step, 'pin lugs')
+    return bar ^ cylinder(LUG_R, z, z + LUG_H, step, 'pin lugs')
+
+
+PIN_R = BORE_R - PIN_PLAY
+PIN_FOOT = CHAMBER[1] + CLEAR
+LEAF_FROM = PIN_R - LEAF                                        # the leaf's flat side, from the pin's middle; the slit lies before it
 
 
 def pin_front(step: float) -> trimesh.Trimesh:
     """Locked: its lugs lie across the keyways."""
-    r, foot = BORE_R - CLEAR, CHAMBER[1] + CLEAR
-    solids = [cylinder(r, foot, HEAD_Y, step, 'pin'), _lugs(foot, step), _lugs(_knuckle_y(MIDDLE) - LUG_H / 2, step),
+    solids = [cylinder(PIN_R, PIN_FOOT, HEAD_Y, step, 'pin'), _lugs(PIN_FOOT, step), _lugs(_knuckle_y(MIDDLE) - LUG_H / 2, step),
               cylinder(NECK_R, ENDS + CLEAR + 0.03, HEAD_Y + 0.4, step, 'pin neck'),       # 0.03: the knuckle's rope
               *(m.translate((0, 0, HEAD_Y)) for m in _finial(step, 'upper finial'))]
-    return one_body(HINGE.place(union(solids)), 'pin_front')
+    top = PIN_FOOT + LEAF_LONG
+    slit = prism([(-9, LEAF_FROM - SLIT), (9, LEAF_FROM - SLIT), (9, LEAF_FROM), (-9, LEAF_FROM)], PIN_FOOT - 1, top)
+    end = Solid.cylinder(18, SLIT / 2, SLIT / 2, 32, True).rotate((0, 90, 0)).translate((0, LEAF_FROM - SLIT / 2, top))   # round: no crack starts there
+    return one_body(HINGE.place(union(solids) - slit - end), 'pin_front')
+
+
+def click() -> dict[str, np.ndarray]:
+    """The leaf on the closed clasp, for bench.closures: its root and tip, the way it gives, and a box round its lug alone."""
+    middle = LEAF_FROM + LEAF / 2
+    low = HINGE.points((0, LEAF_FROM - 0.05, PIN_FOOT - 1))
+    return {'root': HINGE.points((0, middle, PIN_FOOT + LEAF_LONG)), 'tip': HINGE.points((0, middle, PIN_FOOT + 0.1)),
+            'bend': -HINGE.axes[:, 1], 'lug': np.array([low - (0, 0, 3), HINGE.points((3, KEY_R, PIN_FOOT + LUG_H + 0.1))])}
 
 
 # ---------------------------------------------------------------- one half
@@ -370,7 +403,10 @@ def half(which: str, step: float) -> trimesh.Trimesh:
     carrier = sleeve + collar_frame(side).place(cylinder(COLLAR_R, -COLLAR_W, COLLAR_OVERLAP, step, f'{which} collar'))
     metal.append(sleeve)
     bosses = [_boss(b, face, step, f'{which} boss {i + 1}') for i, b in enumerate(plan.bosses)]
-    air.append(_sweep(side, SLEEVE_R - skin_wall(), WALL / 28, 1.0, step, f'{which} sleeve inside'))
+    tube = _sweep(side, SLEEVE_R - skin_wall(), WALL / 28, 1.0, step, f'{which} sleeve inside')
+    air.append(tube)
+    for _, hollow in bosses:
+        air += blunt(hollow[0], tube) + blunt(hollow[2], tube) + blunt(hollow[0], hollow[2])
     for made in (_hem(side, step), *bosses):
         metal += made[0]
         air += made[1]

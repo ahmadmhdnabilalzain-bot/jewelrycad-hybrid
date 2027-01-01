@@ -61,7 +61,8 @@ def with_head(ring, part, z):
 
 @lru_cache(None)
 def solitaire():
-    return with_head(band(), H.claw_head('round', 5.0, 5.0, karat=18), R + 1.7 + 1.6)
+    # 3.0 wide: in the 2.6 band the head's opening leaves walls of 0.18 mm beside it, which do not cast
+    return with_head(band(w=3.0), H.claw_head('round', 5.0, 5.0, karat=18), R + 1.7 + 1.6)
 
 
 @lru_cache(None)
