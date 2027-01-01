@@ -73,3 +73,22 @@ existing row. **This is not a score:** the rows were written with these question
 
 I used Firecrawl for fact checks (about 8 credits) before reading the founder's "no Firecrawl" rule. I have
 not used it since.
+
+## Next round (2027-01-01)
+
+Supersedes "Not done" above for the weak answers and the ring sizes.
+
+- **Founder's rule in the trade rows:** app orders are paid in advance, never refunded, and an order taken is
+  made (FOUNDER_INSTRUCTIONS #107, #118). Warranty, resize, breakage, old gold and insurance terms now say
+  the owner decides.
+- **40 further questions** (`pool-count-4_new40.tsv`, committed at 08e4596e before the mend): the answering
+  row is shown for 11 before and 27 after; 6 have a row that does not come up (M02, M03, M14, M19, M25,
+  M40); 7 have no row named for them (M04, M08, M30, M33, M36, M37, M38).
+- **The 60:** unanswered 7 before this round, 4 after (1 hidden, 3 missing): 6.7 %. FIT 50, WEAK 6.
+- **Weak answers:** 23 new rows; 22 reach their question (`cold_enamel_life` does not). Most are our
+  judgement, not a published source, and say what to measure or whom to ask.
+- **No sheet found:** 21k pouring, trembler spring wire, Turkish marking law, labour prices. The rows say so.
+- **Japanese and Chinese ring sizes:** from search excerpts only; chart hosts are blocked here.
+
+These figures are not an independent score: I wrote the 40 and judged the 60 myself, knowing the pool.
+"Shown" for the 40 means the row I had named for the question appears, not that a jeweller judged the answer.

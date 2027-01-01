@@ -39,6 +39,7 @@ from bench import checklist, closures, corrections, follow, in_solid, judging, l
 from bench.camera import Camera, photo_mask
 from bench.pin_catch import PinBack
 from bench.piece import Piece, own_lighter
+from bench import split
 from bench.split import AS_BUILT
 from cad.bracelets import model
 import joints as J
@@ -113,6 +114,8 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
              'order': asdict(piece.order), 'camera': piece.camera.to_dict(), 'stones': [asdict(s) for s in piece.stones],
              'photo_stones': [asdict(s) for s in piece.photo_stones], 'built': piece.built, **{group: [n for n, _ in getattr(piece, group)] for group in NAMED},
              'poses': [np.asarray(p, float).tolist() for p in piece.poses], 'castings': castings,
+             'metals': {f'{group}_{i}': str(m.metadata['metal']) for group in NAMED
+                        for i, (_, m) in enumerate(getattr(piece, group)) if 'metal' in m.metadata},
              'assembly': None if linked is None else {
                  'kind': linked.kind, 'size_mm': linked.size_mm, 'target_mm': linked.target_mm, 'links': linked.links,
                  'joints': linked.joints, 'castings': linked.castings,
@@ -216,6 +219,7 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
         as_set = solid('as_set') if facts['as_set'] else None
         castings = _castings(facts['castings'], solid)
         named = {g: tuple((str(n), solid(f'{g}_{i}')) for i, n in enumerate(facts[g])) for g in NAMED}
+        _metals(facts['metals'], {f'{g}_{i}': mesh for g in NAMED for i, (_, mesh) in enumerate(named[g])})
         linked = facts['assembly']
         if linked:
             bodies = {g: [(n, solid(f'assembly_{g}_{i}')) for i, n in enumerate(linked.pop(g))] for g in ('parts', 'hardware')}
@@ -249,6 +253,17 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
                  built=tuple((str(n), int(c)) for n, c in facts['built']), as_set=as_set,
                  words=_words(facts['words']), castings=castings, remarks=(wrote := tuple(str(r)[:500] for r in facts['remarks'])), builder_remarks=wrote,
                  shut_mm=shut, **named)
+
+
+def _metals(said, meshes: dict) -> None:
+    """A part that is not the order's gold keeps saying so (bench.split.bought_parts), or a steel spring is weighed and
+    priced as gold on this side. Only a metal of known density, of a part that crossed, is taken."""
+    import export
+    known = set(export.DENSITY) | set(split.OTHER_DENSITY) if isinstance(said, dict) else set()
+    if not (isinstance(said, dict) and all(k in meshes and isinstance(v, str) and v in known for k, v in said.items())):
+        raise ValueError(f'the metal of a part is not a known metal of a part of this piece: {str(said)[:120]}')
+    for key, metal in said.items():
+        meshes[key].metadata['metal'] = metal
 
 
 def _camera(facts: dict, photo_size: tuple[int, int]) -> Camera:

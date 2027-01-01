@@ -1,8 +1,8 @@
 """uv run python -P engine/cad/test_bangle_signoff.py: the engine's default hinged bangle (two cast halves, the
-bought pin, the sprung clasp), signed off as a finished piece. Planted faults: test_bangle_signoff_faults.py.
+bought pin, the sprung clasp), signed off as a finished piece. Planted faults: test_bangle_signoff_faults.py
+and test_bangle_signoff_undeclared.py.
 
-No light version yet, and the report says why: the scoop leaves a 0.08 mm V cut and a 0.20 mm wire in bangle_top, and
-the split check finds the lightened top half 0.12 mm off its lightened casting (bench.split.lighter_castings)."""
+No light version yet, and the report says why: the scoop leaves a nick 0.028 mm deep in bangle_top."""
 from __future__ import annotations
 
 import sys
@@ -52,11 +52,6 @@ def test_the_default_hinged_bangle_passes_the_sign_off_and_says_why_there_is_no_
     # the light version: signed like the standard one, or refused with the reason said
     assert rep["lightweight"]["castable"] if rep["lightweight"] else rep["lightweight_reason"], rep
     print("light:", "signed" if rep["lightweight"] else rep["lightweight_reason"])
-
-
-def test_halves_not_declared_as_two_castings_are_refused():
-    rep = versions.standard(replace(finished(), castings=()), tempfile.mkdtemp())
-    assert not rep["castable"] and any(f.startswith("split:") for f in rep["failing"]), rep["failing"]
 
 
 if __name__ == "__main__":

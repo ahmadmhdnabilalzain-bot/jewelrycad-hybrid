@@ -54,6 +54,7 @@ Item 13: a turn failure is placed where the facets turn (`bench.facets`), not at
 Per claw on the written file: shaft (clear of the stone, under the tip; 0.45 CD-033, 0.50 CD-034) and what the notch leaves (0.60, SPB-002). A claw first showing over a high rim is read at its widest; a claw-set stone with under two claws read is said. glbr0031 at 535b58aa: shaft 0.41, 112 of 124.
 ## Paper skins: faces within 14 deg = "film or flap" remark, settle before recording; steeper = "drawn edge" (`test_paper_skin`, `paper_skins.md`). Filmed-hollow flow: `film_case.py`, casting's
 ## rg173 0.17 mm "inside a stone": mended. The metal is real (0.15 wall between seats); the printed place was the middle of a ring-shaped patch
-## Wax floors: tool `handover/night/wax_floors.py`, table beside it; not wired (lead). Flat blind wells: tool, plants and table `handover/night/flat_wells.*`; nothing refuses. r5 and r6 real, r1 and N7 false.
-Open, not begun: enamel backing; `machines.py` lines 62/128; 13 vs 20 deg walls; free arms; item 20 (nicks); wax count
-("held 0" wrong on rg154's struts: plant a strut held both ends). Also noted: `wall.declared` ray reads a corner (rg193 f3f39e01).
+## Wax floors: tool `handover/night/wax_floors.py`, table beside it; not wired (lead). Flat blind wells: told at sign-off, no refusal (`bench/flat_wells.py`, `flat_wells.md`): r5, r6; floors from 0.6 mm2.
+Open, not begun: enamel backing; `machines.py` lines 62/128; 13 vs 20 deg walls; free arms. Done since: wax count (b25180d7). `wall.declared` at a corner (rg193 f3f39e01): already mended here, the same STL reads
+0.33 with that branch's check and 0.56 with ours. Item 20: short engraved cuts (half the area) are now told, not refused. CI: 3 slow files halved, 72 to 76 shards (limit 900 s kept).
+Still slow, one test each: bangle sign-off 878 s here, cuff job 950 s on GitHub. Folder halves not measured (no Blender).

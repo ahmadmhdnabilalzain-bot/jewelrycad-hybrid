@@ -1,19 +1,21 @@
-# Flat blind wells: the tool's table (`flat_wells.py`, `flat_wells_plants.py`). Nothing refuses; the lead's call.
+# Flat blind wells: told at sign-off (`bench/flat_wells.py`, `test_flat_wells.py`). Nothing refuses.
 
-`check_blind_wells` reads round floors only. Depth rule used: at most twice the NARROW side (workshop.yaml: "depth at
-most twice the width"; no pool row speaks of 4 x area / perimeter). The two rules differ on one stored piece (r5).
-Planted: 4 x 2.41 and 6.70 deep (2.8x), 3 x 1 and 2.6 deep, 2 x 0.6 and 1.6 deep are told; the same at under 2x are
-silent, and so is a through slot with a ledge (the first version read that as a well, `rehearsal_r4`).
+Width is the widest circle in the section (a rectangle's narrow side); depth may be twice that (workshop.yaml; no pool
+row speaks of 4 x area / perimeter). Round and square holes up to 3.2 mm stay with `check_blind_wells`. A side or floor
+way out 0.4 mm or wider makes a well open. Floors are looked at from 0.6 mm2 up: smaller faces by the thousand took 7 to
+9 minutes a piece. Not read: curved floors, the gap round a central post, a floor vent that does not run straight.
 
-Stored pieces (28): 23 read nothing (r4 and met451447 after the ledge mend). The other five, cut along their own axis:
+Stored pieces (27 ids in `agent/pieces`, rebuilt files): every one read, each under 50 s on the five largest.
 
-| piece | narrow side x depth, mm | times | place | what the cut shows |
-|---|---|---|---|---|
-| rehearsal_r5 | 1.70 x 4.88 | 2.9 | [-24.7, -35.3, -0.9] | a rectangular pocket 1.7 x 4.8, shut at the bottom. REAL by narrow side; 1.9 by 4A/P (2.51), so that rule passes it |
-| rehearsal_r6 | 0.48 to 0.74 x 2.2 to 2.5 | 3 to 5 | [±5.6, 11.8, 5.8] | crescent crevices between two round forms, shut at the bottom. Narrow and real by the section; a judge to say |
-| rehearsal_r1 | 1.16 read (drawn 1.30) x 2.58 | 2.2 | [±10.6, -0.2, 13.8] | the swivel pins' ROUND bores, drawn 1.3 x 2.6 = 2.0, at the limit. FALSE: the tool reads a round hole narrow |
-| N7 | 0.40 x 1.28 | 3.2 | 26 places, [-19.8, 0.6, 26.7] | gaps between a stud and the wall of a wide open cup. FALSE: not a well |
+| piece | read | cut along its own axis |
+|---|---|---|
+| rehearsal_r5 | 1.70 wide, 4.89 deep (2.9x) at [-24.5, -35.2, -0.7] | a pocket 1.7 x 4.8, shut: real (1.9x by 4A/P, which would pass it) |
+| rehearsal_r6 | 0.75 wide, 2.28 deep (3.0x) at [6.4, 11.9, 5.6] | a crevice between two round forms, shut: for a judge |
+| the other 25 | nothing | r1's pin bores and N7's stud gaps, read falsely before, are silent |
 
-So before it could refuse: leave round holes to `check_blind_wells`, and ask that the narrow pair be the well's own two
-walls (N7). It also sees only straight up and down the axis: a vent in the SIDE of a well is not seen.
-Time: 4 s to 11 min a piece.
+Lost by the size limit, for r6's builder (read with floors from 0.1 mm2, in 74 s; told by no check now):
+
+| r6 crevice | wide, deep | at |
+|---|---|---|
+| 1 | 0.49 wide, 2.49 deep (5x) | [-5.6, 11.9, 5.8] |
+| 2 | 0.50 wide, 1.28 deep (2.6x) | [-5.0, 15.0, 4.7] |

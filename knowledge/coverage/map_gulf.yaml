@@ -42,3 +42,5 @@ places:
 - {decision: solid bangle weight before modelling, axes: [shared row], rows: [bangle_weight_calc], state: weak, only: [bracelet]}
 - {decision: panels of a bib, axes: [width], rows: [gulf_bib_panels], state: weak, only: [necklace]}
 - {decision: gulf ring chain sizing, axes: [detail], rows: [gulf_ring_chain_sizing], state: weak, only: [ring, bracelet]}
+- {decision: hayar, axes: [shape, wear], rows: [gulf_hayar_piece], state: weak, only: [necklace, bracelet, head_ornament]}
+- {decision: murtaʿisha, axes: [shape, size], rows: [gulf_murtaisha_piece], state: closed, only: [necklace, bracelet, head_ornament]}

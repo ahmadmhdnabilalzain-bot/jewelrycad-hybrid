@@ -51,7 +51,7 @@ Grades A, B, C: [hang](hang.md). Densities and grams: `engine/weight.py`, `knowl
 - **Wrong:** drawing first and finding 40 g on a 15 g budget; promising a lighter version that was never built.
 
 ## Too heavy
-- **When:** the estimate or mesh is over the order.
+- **When:** the estimate or mesh is over the order, or the lightweight version is drawn: how to remove gold safely.
 - **Do, in this order:** 1 hollow from behind (`bench.hollow`, `lighten`); 2 pierce the hidden back; 3 narrow or thin
   where it does not show; 4 walls down to the floor of the metal ([metal](metal_choice.md)); 5 lower the karat only with
   the customer's yes. Never from claws, shank bottom, hinge knuckles or bail. [C judgement]
