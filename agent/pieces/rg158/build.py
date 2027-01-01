@@ -117,8 +117,8 @@ LOOP_TOP = [(0.0, -0.60), (0.022, -0.42), (0.036, -0.36), (0.055, -0.33), (0.17,
             (0.9, -0.14), (0.947, -0.17),
             (0.964, -0.23), (0.978, -0.36), (1.0, -0.60)]
 
-POCKET_WALL, POCKET_ROUND = 0.42, 0.20           # the lighter weight's channel on the finger's side: the walls beside it, its corners
-POCKET_DEEP, POCKET_FROM = 0.15, 6.8              # its depth (0.85 stays, the floor is 0.80) and where it starts, arc mm from the middle: none on the
+POCKET_WALL, POCKET_ROUND = 0.42, 0.50           # the lighter weight's channel on the finger's side: the walls beside it, its two round ends
+POCKET_DEEP, POCKET_FROM = 0.16, 6.8              # its depth (0.84 stays, the floor is 0.80) and where it starts, arc mm from the middle: none on the
                                                 # shoulders, where a ring bends
 POCKET_END = 13.0                               # it stops here: the photo looks into the ring at the back, from about 15 on
 CAST_D = 0.36                                   # the photo's are 0.20 to 0.24, too small to cast and to hold; 0.35 is the
@@ -370,7 +370,6 @@ class Strut:
 class Body:
     """All parts as one distance field with a small fillet at every joint: the `base` of wires.solid."""
     parts: tuple                                # the arms first, the ribbon second
-    pocket: object = None
     bounds: np.ndarray = field(default_factory=lambda: np.array([[-10.6, -5.2, -10.0], [10.6, 5.2, 11.0]]))
 
     def distance(self, p):
@@ -382,33 +381,51 @@ class Body:
                 d = -wires.blend(-d, -(self.parts[1].above(q) - 1.6 * np.maximum(part.from_ends(q) - END_OVER, 0) ** 2), RISE_SOFT)
             total = wires.blend(total, d, FILLET)
         total = -wires.blend(-total, np.hypot(q[:, 0], q[:, 2]) - BORE / 2 - SPARE, 0.04)
-        if self.pocket is not None:
-            total = np.maximum(total, -self.pocket.distance(q))
         return total.reshape(p.shape[:-1])
 
 
-@dataclass(frozen=True)
-class Pocket:
-    """The lighter weight: a soft channel in the band's side on the finger, with a full wall on both sides of it."""
-    arms: Slab
+def channels(arms: Slab) -> m3d.Manifold:
+    """The lighter weight: a soft channel in each side of the band, on the finger, with a full wall on both sides of it. Cut exactly and in
+    steps under 0.05 mm across: a grid draws its small hollow coarse."""
+    shape, out = shapely.Polygon(arms.outline.line), []
+    for a, b in ((POCKET_FROM, POCKET_END), (TURN - POCKET_END, TURN - POCKET_FROM)):
+        ends = np.sin(np.linspace(-np.pi / 2, np.pi / 2, 41)[1:-1])
+        s = np.r_[a + POCKET_ROUND * (1 + ends[:20]), np.arange(a + POCKET_ROUND + .05, b - POCKET_ROUND - .02, .1), b - POCKET_ROUND * (1 - ends[19:])]
+        sides = []
+        for x in s:
+            for t in arms.turns:
+                cut = shape.intersection(shapely.LineString([(x + t, -20), (x + t, 20)]))
+                if cut.length > 0:
+                    sides.append((cut.bounds[1] + POCKET_WALL, cut.bounds[3] - POCKET_WALL))
+                    break
+        low, high = np.array(sides).T
+        full = np.sqrt(np.clip(1 - np.clip(1 - np.minimum(s - a, b - s) / POCKET_ROUND, 0, 1) ** 2, 0, 1))     # round at both ends
+        turn = np.linspace(0, np.pi, 41)
+        across, deep = -np.sign(np.cos(turn)) * np.abs(np.cos(turn)) ** (2 / 3), np.sin(turn) ** (2 / 3)         # steep sides, soft floor
+        v = (low + high)[:, None] / 2 + (high - low)[:, None] / 2 * full[:, None] * across
+        rows = []
+        for h, y in ((-T + POCKET_DEEP * full[:, None] * deep, v), (np.full_like(v, -T - .3), v)):
+            way = s[:, None] / HEAD.r + 0 * y
+            rows.append(np.stack([(HEAD.r + h) * np.sin(way), y, (HEAD.r + h) * np.cos(way)], -1))
+        out.append(closed_sheet(*rows))
+    return out[0] + out[1]
 
-    @cached_property
-    def lines(self):
-        inside = shapely.Polygon(self.arms.outline.line).buffer(-POCKET_WALL - POCKET_ROUND, 32)
-        inside -= shapely.box(POCKET_END, -20, TURN - POCKET_END, 20)
-        inside -= shapely.box(-POCKET_FROM, -20, POCKET_FROM, 20)
-        inside -= shapely.box(TURN - POCKET_FROM, -20, TURN + POCKET_FROM, 20)
-        inside = inside.buffer(POCKET_ROUND, 32)
-        return [Outline(np.array(shapely.segmentize(part.exterior, 0.03).coords)[:-1]) for part in getattr(inside, 'geoms', [inside])
-                if part.area > 0.5]
 
-    def distance(self, p):
-        q = self.arms.chart.read(p)
-        side, near = np.full(len(q), 9.0), np.abs(q[:, 2] + T) < 1.5
-        for line in self.lines:
-            for t in self.arms.turns:
-                side[near] = np.minimum(side[near], line.distance(q[near, :2] + [t, 0.0]))
-        return rounded(side, q[:, 2], -T - 1, -T + POCKET_DEEP, 0.01, 0.12)
+def closed_sheet(top, bottom) -> m3d.Manifold:
+    """The solid between two grids of points, (n, m, 3) each, that share their rows."""
+    n, m = top.shape[:2]
+    at = np.arange(n * m).reshape(n, m)
+    a, b, c, d = at[:-1, :-1].ravel(), at[1:, :-1].ravel(), at[1:, 1:].ravel(), at[:-1, 1:].ravel()
+    face = np.vstack([np.stack([a, b, c], 1), np.stack([a, c, d], 1)])
+    rim = np.r_[at[0, :-1], at[:-1, -1], at[-1, :0:-1], at[:0:-1, 0]]
+    after, k = np.roll(rim, -1), n * m
+    f = np.vstack([face, face[:, ::-1] + k, np.stack([rim, after, rim + k], 1), np.stack([after, after + k, rim + k], 1)])
+    v = np.asarray(np.vstack([top.reshape(-1, 3), bottom.reshape(-1, 3)]), np.float32)
+    for g in (f, f[:, ::-1]):
+        man = m3d.Manifold(m3d.Mesh(v, np.asarray(g, np.uint32)))
+        if man.status() == m3d.Error.NoError and man.volume() > 0:
+            return man
+    raise ValueError(f'the channel is no solid: {man.status()} {man.volume()}')
 
 
 # ---------------------------------------------------------------- the parts
@@ -746,10 +763,12 @@ def finger_hole() -> m3d.Manifold:
 def castings(cam, step: float = STEP, light: bool = False):
     face = arch()
     arms = band(cam)
-    body = Body((arms, ribbon(cam, face), brace(cam), loop(cam)), Pocket(arms) if light else None)
+    body = Body((arms, ribbon(cam, face), brace(cam), loop(cam)))
     metal = wires.solid(HEAD, [], body, step=step)
     metal = facets.even(metal, wires._Skin(partial(shared, body.distance), step), rounds=3)     # the grid's zigzag shows on polished gold
     plain, hole = facets.thin(metal, 0.0002), finger_hole()
+    if light:
+        hole += channels(arms)
     gems = []
     for d, seat, _ in (one.stones[0] for one in settings(cam, face, False)):
         low = seat[:3, 3] + seat[:3, 2] * seats.girdle_height(d, 'seat')
@@ -768,7 +787,7 @@ SETTER = ('The twelve beads are NOT closed: they are cast as short open pins, 0.
           'The two 0.90 stones at the ends are held by three beads each, open on one side (about 143 degrees between the pressed metal, 150 is '
           'the most we allow): set them by hand and check both under the loupe.',
           'The stones lean 14 to 34 degrees along the ribbon: turn the ring for each.')
-LIGHTER = ('This lighter weight saves only 0.02 g of gold, about 1 % of the standard weight: a shallow channel on the side of the finger, which '
+LIGHTER = ('This lighter weight saves only about 0.015 g of gold, about 1 % of the standard weight: a shallow channel on the side of the finger, which '
            'nobody sees when it is worn. The shoulders, where a ring bends, keep their full thickness, and nothing else can go without being seen.',)
 
 
