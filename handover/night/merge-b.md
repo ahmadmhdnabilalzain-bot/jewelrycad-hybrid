@@ -56,4 +56,5 @@
 - Real skin, small (holes <= 0.04 mm3): rg173 end_a (0.00), rg188 culet (0.03-0.08), H2 culet (0.04-0.06).
 - Mostly covered by metal round it: rg173 end_b (size 4 partly bare), H6 seats (0.31-0.49), rg190 (0.36-0.45),
   rg230 (size 12 an exposed speck of 0.22, hole 0.00 mm3).
+- RED on the lead tip (d93f8ea2) itself, same message: cad/test_bangle_signoff (a5e79bae, marked NOT YET TESTED).
 - Also: hinged bangle is two casting files, 0.3 inside each, 0.1 fit (our judgement).
