@@ -1,5 +1,6 @@
 """uv run python -P engine/cad/test_bangle_signoff.py: the engine's default hinged bangle (two cast halves, the
-bought pin, the sprung clasp), signed off as a finished piece. Planted faults: test_bangle_signoff_faults.py.
+bought pin, the sprung clasp), signed off as a finished piece. Planted faults: test_bangle_signoff_faults.py
+and test_bangle_signoff_undeclared.py.
 
 The light version is signed too. It takes little (one shallow scoop in the bore, 0.2 % of the gold)."""
 from __future__ import annotations
@@ -49,11 +50,6 @@ def test_the_default_hinged_bangle_passes_the_sign_off_in_both_weights():
     rep = versions.two_versions(finished(), tempfile.mkdtemp())
     assert rep["standard"]["castable"], rep["standard"]["failing"]
     assert rep["lightweight"] and rep["lightweight"]["castable"], rep["lightweight_reason"]
-
-
-def test_halves_not_declared_as_two_castings_are_refused():
-    rep = versions.standard(replace(finished(), castings=()), tempfile.mkdtemp())
-    assert not rep["castable"] and any(f.startswith("split:") for f in rep["failing"]), rep["failing"]
 
 
 if __name__ == "__main__":

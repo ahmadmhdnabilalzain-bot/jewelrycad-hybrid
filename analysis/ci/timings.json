@@ -300,7 +300,8 @@
   "engine/test_nonring_job_tennis.py": 191,
   "engine/test_one_casting.py": 2,
   "engine/test_open_shank.py": 40,
-  "engine/test_parts.py": 282,
+  "engine/test_parts_rules.py": 624,
+  "engine/test_parts.py": 744,
   "engine/test_pave_args.py": 20,
   "engine/test_pave_dome.py": 42,
   "engine/test_pave_extent.py": 39,
@@ -430,6 +431,7 @@
   "engine/test_preflight.py": 6,
   "engine/cad/test_bracelet_station.py": 224,
   "engine/test_lettering_scripts.py": 192,
+  "engine/bench/test_short_cuts.py": 5,
   "engine/bench/test_flat_wells.py": 19,
   "engine/bench/test_gem_fit.py": 144,
   "tools/test_final_run.py": 0,
@@ -452,7 +454,8 @@
   "engine/test_jeweller_d.py": 691,
   "engine/test_jeweller_e.py": 427,
   "engine/test_handed_over.py": 900,
-  "engine/test_handed_over_folder.py": 600,
+  "engine/test_handed_over_folder_2.py": 700,
+  "engine/test_handed_over_folder.py": 700,
   "tools/test_round_trip_record.py": 684,
   "tools/test_head_to_head_sheets.py": 627,
   "tools/test_bench_exam_b.py": 737,
@@ -489,7 +492,8 @@
   "engine/cad/test_hoop_signoff.py": 190,
   "engine/cad/test_fitting_signoff.py": 130,
   "engine/cad/test_box_clasp_signoff.py": 630,
-  "engine/cad/test_bangle_signoff.py": 660,
+  "engine/cad/test_bangle_signoff_undeclared.py": 224,
+  "engine/cad/test_bangle_signoff.py": 878,
   "engine/cad/test_bangle_signoff_faults.py": 460
  }
 }

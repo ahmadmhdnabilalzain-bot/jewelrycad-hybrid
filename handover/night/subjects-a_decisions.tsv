@@ -1,0 +1,182 @@
+id	subject	part	aspect	decision	before
+P001	photo	scale	ring size known	bore gives the scale: size to mm, measured across the inner rim in the view	S
+P002	photo	scale	ring size known	stone diameter from bore ratio; ellipse correction when the ring is tilted	S
+P003	photo	scale	worn on a hand	finger width, nail width, how far to trust them (range), male/female/child	M
+P004	photo	scale	worn on ear/neck/wrist	earlobe, neck, wrist as scale and their error	M
+P005	photo	scale	object in frame	coin, card, ruler, mm paper: same plane and same distance rule	T
+P006	photo	scale	no known size	standard sizes of findings as clues: jump ring, clasp, post, stone sizes, chain	T
+P007	photo	scale	no known size	default size by piece kind when nothing in the picture fixes it, and what to ask	T
+P008	photo	scale	no known size	how much error to expect from each clue, and what to state to the customer	M
+P009	photo	scale	stone count	sizing stones from a known centre stone; melee step sizes	T
+P010	photo	scale	thickness	reading thickness and depth from a front view; typical ratios per piece	T
+P011	photo	distortion	close range	how phone distance changes proportions (near parts larger) with numbers	M
+P012	photo	distortion	close range	how to recognise it (converging sides, bore not round) and correct it	M
+P013	photo	distortion	wide lens	edge of frame stretching; ask for a photo from farther with zoom	M
+P014	photo	distortion	tilt	foreshortening: circle reads as ellipse, angle from axis ratio	S
+P015	photo	distortion	mirror	selfie or mirrored pictures flip lettering and asymmetry	T
+P016	photo	distortion	colour	lighting and white balance change metal colour and stone colour	T
+P017	photo	distortion	blur	shallow depth of field and motion blur: what not to trust	M
+P018	photo	distortion	filter	retouched shop pictures: smoothed edges, fake shine, composites	M
+P019	photo	construction	seams	solder seam, colour step, fillet: assembled	M
+P020	photo	construction	seams	casting signs: parting line, porosity, soft detail, uniform section	M
+P021	photo	construction	parts	identical repeated units = separate castings joined by rings or pins	M
+P022	photo	construction	parts	when to split for casting: moving parts, two metals, stones, hollow, enamel	N
+P023	photo	construction	hand vs cast	hand wire, stamped sheet, die struck against cast: how to tell and what to model	T
+P024	photo	construction	hollow	hollow vs solid from photo: seams, holes, edge wall, weight claims	S
+P025	photo	stones	real vs metal	set stone: facet edges sharp, colour, fire, dark windows, table reflection	M
+P026	photo	stones	real vs metal	cast grain or diamond-cut facets: same colour as metal, round beads, no table outline	M
+P027	photo	stones	real vs metal	setting evidence: prongs, bezel lip, seat holes behind	M
+P028	photo	stones	real vs metal	rhodium-white spots on yellow gold that imitate stones (illusion setting)	N
+P029	photo	stones	real vs metal	what to ask when still unsure; default	T
+P030	photo	stones	cut	brilliant/princess/baguette/rose/cabochon from a small picture	T
+P031	photo	stones	type	enamel or resin read as stone; pearl vs metal ball	N
+P032	photo	hidden	back	what to assume for the unseen back by piece kind	S
+P033	photo	hidden	side	profile height and gallery when only the front is shown	T
+P034	photo	hidden	shank	lower shank when hidden by the hand	T
+P035	photo	hidden	repeats	count of stones/motifs on the unseen part	S
+P036	photo	hidden	clasp	clasp and fittings not visible: which to choose	T
+P037	photo	hidden	tell	what to tell the customer as assumed	S
+P038	photo	old pictures	halftone	printed catalogue: dot screen, how far detail can be trusted	M
+P039	photo	old pictures	light	black-and-white: depth from shadow and highlight, light direction	M
+P040	photo	old pictures	drawing	engraved line drawings and catalogue scale (often reduced or enlarged)	M
+P041	photo	old pictures	scan	rephotographed print: skew, page curve, how to square it	M
+P042	photo	old pictures	colour	colour of metal/stones cannot be read from black and white: ask	M
+P043	photo	AI pictures	impossible	links running into each other, floating stones, prongs on nothing	S
+P044	photo	AI pictures	impossible	asymmetry between mirrored sides, count mismatch: which side to follow	S
+P045	photo	AI pictures	impossible	lettering garbled: never copy, ask for the text	N
+P046	photo	AI pictures	impossible	lace too fine to cast: minimum wall and opening	N
+P047	photo	AI pictures	impossible	scale nonsense: stone or wire sizes that cannot exist	T
+P048	photo	AI pictures	how to tell	signs a picture is AI made	T
+P049	photo	AI pictures	customer	what to tell and get approved before modelling	N
+P050	photo	pair	lost earring	mirror or copy: which parts are handed (mirror) and which not	T
+P051	photo	pair	lost earring	measure the survivor, not the photo; weight match within what	M
+P052	photo	pair	lost earring	matching karat colour and finish and wear	T
+P053	photo	pair	lost earring	posts/hooks same type and position	M
+P054	photo	pair	lost earring	ear wire side, stone match	M
+P055	photo	views	disagree	several photos show different things: which view wins for which measure	M
+P056	photo	views	disagree	photo vs customer's words or sketch: which wins and when to ask	M
+P057	photo	views	disagree	two different pieces mixed (reference mood boards)	M
+P058	photo	views	enough	which views to ask for and how to shoot them	T
+P059	photo	ask	order	questions that cannot be guessed before modelling from a photo	S
+P060	photo	check	model	compare model render with the photo at the same viewpoint	S
+E001	enamel	technique	types	champleve, cloisonne, plique-a-jour, basse-taille, painted, grisaille, guilloche, ronde-bosse, cold enamel: which suits what	T
+E002	enamel	technique	types	meenakari (Indian), Russian filigree enamel, Ottoman enamel: what is different	N
+E003	enamel	technique	choice	fired vs resin vs lacquer: price, wear, how to tell, what to say to customer	S
+E004	enamel	cell	champleve	depth, wall width, floor, undercut, minimum cell width, corners	S
+E005	enamel	cell	basse-taille	depth and floor engraving slope	T
+E006	enamel	cell	cloisonne	wire height, wire thickness, gold/silver wire, fixing, tray depth and wall	M
+E007	enamel	cell	plique	cell size, wall, wire, backing removed, minimum cell	M
+E008	enamel	cell	cold enamel	cell depth, minimum width for a syringe	M
+E009	enamel	cell	painted	ground, surface, no cell	M
+E010	enamel	cell	casting	modelling enamel cells in CAD: tolerances after casting and polishing	T
+E011	enamel	metal	sheet	thickness of base by size of panel	M
+E012	enamel	metal	sheet	doming to resist warping	M
+E013	enamel	metal	alloy gold	karat and alloy that takes enamel, colour by colour	S
+E014	enamel	metal	alloy silver	fine silver, sterling, Argentium: firescale, flux	T
+E015	enamel	metal	alloy copper	copper, gilding metal, brass zinc limit	N
+E016	enamel	metal	platinum/palladium/steel	can it be enamelled	M
+E017	enamel	metal	firing temperature	enamel firing range vs metal melting and solder	S
+E018	enamel	counter	need	when counter enamel is needed and when not	S
+E019	enamel	counter	amount	thickness relative to front, coefficient of expansion	M
+E020	enamel	pooling	colour	colour depth and darkening, thin edges go pale, layer thickness	M
+E021	enamel	pooling	cold	meniscus, shrinkage of resin, pour level, bubbles	M
+E022	enamel	pooling	firing	crawl, pull away from edges, crazing, cracking causes	M
+E023	enamel	edge	exposed	enamel on an outer edge or wearing face: protect with a rim	T
+E024	enamel	edge	ring	enamel all round a shank: wear, knocks, where not to put it	T
+E025	enamel	edge	flush	stoned flush or left proud or recessed	M
+E026	enamel	order	solder	solder melting point under enamel	S
+E027	enamel	order	plating	gold plating or rhodium after enamel: heat, chemicals	T
+E028	enamel	order	stones	stones set after firing; which survive	T
+E029	enamel	order	finish	stoning, flash firing, polishing the metal after	S
+E030	enamel	order	pickle	what acid or pickle is allowed after enamel	T
+E031	enamel	repair	chipped fired	can it be refired; patch with cold enamel; risk	T
+E032	enamel	repair	chipped cold	remove and repour, colour match	M
+E033	enamel	repair	resize	resize or solder with enamel present	S
+E034	enamel	repair	cleaning	how a customer cleans enamel; ultrasonic	M
+E035	enamel	miniature	painted	painted miniature on enamel: size, firing, protection under glass or rock crystal	M
+E036	enamel	colour	match	colour samples, transparent vs opaque, red difficulties, gold foil under	M
+E037	enamel	cost	time	enamel adds how much time and money, by size and colours	M
+E038	enamel	cost	minimum	what to promise: colour variance, series	T
+E039	enamel	standards	safety	lead-free enamel, skin contact	M
+R001	region	Turkish	sets	bridal set pieces and usual grams	S
+R002	region	Turkish	karat	legal karats, ayar marks, hallmark	T
+R003	region	Turkish	making	telkari wire gauges and solder	S
+R004	region	Turkish	making	hasir weave build and width, grams	S
+R005	region	Turkish	making	burma twist, strand, pitch, clasp	S
+R006	region	Turkish	making	Adana/Trabzon named bangles (kelep, burmali, ajda) widths and grams	T
+R007	region	Turkish	making	coins: ata, resat, ceyrek, yarim sizes, weights, mounting	S
+R008	region	Turkish	pieces	belt, head piece, hand piece, anklet	T
+R009	region	Turkish	signs	tughra, crescent-star, evil eye, tulip	T
+R010	region	Turkish	quote	how Turkish shops quote (has altin, making)	M
+R011	region	Gulf	sets	bridal set pieces and grams per country	T
+R012	region	Gulf	karat	legal karats and marks per country	S
+R013	region	Gulf	pieces	murta'asha, hizam belt, haaya/hand piece, head piece, nose ring, anklet	T
+R014	region	Gulf	making	hollow big work, coins, granulation, filigree	S
+R015	region	Gulf	signs	falcon, dallah, palm, sword, state emblems: rules	T
+R016	region	Gulf	law	flag, emblem, ruler's picture restrictions	T
+R017	region	Gulf	quote	making per gram, old gold exchange	T
+R018	region	Egypt	sets	shabka pieces and weights	M
+R019	region	Egypt	karat	karats and stamp, hallmark	M
+R020	region	Egypt	pharaonic	cartouche rules, hieroglyph spelling, ankh, eye of Horus, scarab, lotus, Nefertiti	N
+R021	region	Egypt	pieces	kerdan, ghawayesh, khulkhal, hand piece, earrings	M
+R022	region	Egypt	replica law	copying museum pieces and antiquities export	M
+R023	region	Levant	sets	Syrian, Lebanese, Palestinian, Jordanian bridal gold; mabroumeh, snake bracelet, lira	M
+R024	region	Levant	karat	legal karats and stamps	M
+R025	region	Levant	signs	maps, cedar, olive, Handala, national symbols, keys	M
+R026	region	Levant	coins	Ottoman lira, English sovereign, rashadi weights	T
+R027	region	Maghreb	sets	Moroccan, Algerian, Tunisian, Libyan bridal pieces and weights (belt, khit errouh, fibula, khalkhal)	N
+R028	region	Maghreb	karat	legal karats and hallmarks (poincons)	M
+R029	region	Maghreb	signs	khamsa, fibula, berber signs and colours	N
+R030	region	Nubian	pieces	Nubian gold: beaded necklaces, crescent earrings, nose ring, forehead coin	M
+R031	region	Bedouin	pieces	Bedouin silver and gold: amulet cases, coins, bells, chains, headdress, nose ring	M
+R032	region	Bedouin	materials	silver grade, coral, agate, turquoise, glass: dating and repair	M
+R033	region	Yemeni	making	granulation size and solder, filigree, amulet cases, belts, jambiya fittings	N
+R034	region	Indian	sets	bridal set pieces and grams	N
+R035	region	Indian	karat	BIS hallmark, HUID, 916, kundan rule	T
+R036	region	Indian	making	kundan, jadau, polki, meenakari, temple work, jhumka, nath, maang tikka, haath phool, kamarband, bichiya, mangalsutra	N
+R037	region	Islamic	signs	Quran and names: where they may sit, not in toilet, handling, dots	S
+R038	region	Islamic	signs	geometric star, arabesque, crescent, hand of Fatima, evil eye	S
+R039	region	Islamic	rules	men and gold, silver weight custom, images of faces/animals	S
+R040	region	Islamic	calligraphy	scripts, legibility at size, spelling check	S
+R041	region	Common	granulation	granule size, fusing, CAD alternative	N
+R042	region	Common	hand pieces	ring-bracelet chain lengths, sizing	T
+R043	region	Common	belts	waist measurement, sections, clasp, weight	S
+R044	region	Common	head pieces	fixing in hair, weight limit	S
+R045	region	Common	maps/flags	map outline minimum size and wall, flag colours in enamel, law	M
+R046	region	Common	words	regional names a customer uses for a piece	T
+W001	weight	heavy	ring band	width x thickness and grams by karat, women and men	T
+W002	weight	heavy	solitaire	shank width/thickness, head size, grams for light and standard and heavy	S
+W003	weight	heavy	signet	table, shank, grams	S
+W004	weight	heavy	eternity/halo/cluster	grams light and heavy	T
+W005	weight	heavy	pendant	size vs grams, wall thickness light and heavy	S
+W006	weight	heavy	earring	stud/hoop/drop grams per ear, comfort limits	S
+W007	weight	heavy	bangle	width, thickness, grams hollow and solid	T
+W008	weight	heavy	bracelet	link thickness and grams, tennis	T
+W009	weight	heavy	necklace	grams by length and width	T
+W010	weight	heavy	chain	grams per cm by chain type and width, hollow vs solid	T
+W011	weight	heavy	brooch/cufflink/tie bar	grams light and heavy	T
+W012	weight	light	how	what may be thinned and floor values; hollowing; when refused	T
+W013	weight	light	difference	what to tell a customer light costs in wear	M
+W014	weight	convert	karat	weight of the same model in 14, 18, 21, 22k, 950 platinum, silver	S
+W015	weight	convert	carat	carat to gram; stone weight from diameter; total stones weight	N
+W016	weight	convert	wax/resin	wax or resin weight to metal weight factor	S
+W017	weight	convert	volume	CAD volume x density	S
+W018	weight	add	stones	stone weight included or excluded from gross weight	M
+W019	weight	add	solder	solder weight allowance	M
+W020	weight	add	findings	weights of post+butterfly, lobster, jump rings, bails	M
+W021	weight	add	sprue	sprue, casting loss, polishing loss percent	T
+W022	weight	add	tolerance	delivered weight may differ from quote by how much	S
+W023	weight	quote	metal	net gold weight x rate for karat, wastage percent	S
+W024	weight	quote	making	per gram vs per piece, typical bands by region and work	M
+W025	weight	quote	stones	setting fee per stone, stone price	T
+W026	weight	quote	design	CAD fee, print, sample, mould	T
+W027	weight	quote	other	plating, engraving, enamel, hallmarking, tax, margin	T
+W028	weight	quote	old gold	old gold exchange and melt deduction	S
+W029	weight	quote	deposit	deposit, price lock when gold rate moves, validity of quote	T
+W030	weight	time	stages	CAD, approval, print, cast, set, finish days	T
+W031	weight	time	rush	what can be shortened	M
+W032	weight	time	season	wedding season, hallmarking queue	M
+W033	weight	change	approval	change after CAD approval: what it costs and who pays	M
+W034	weight	change	after casting	change after casting: recast vs alter	M
+W035	weight	change	weight	final weight differs from promised: rule	T
+W036	weight	change	cancel	cancellation and deposit	T

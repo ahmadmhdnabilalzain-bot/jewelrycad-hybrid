@@ -255,7 +255,8 @@ def _sections(m: Mesh, seeds: Seeds) -> Sections:
     return Sections(*(np.concatenate(column) for column in zip(*parts)))
 
 
-def _joined(P: np.ndarray, length: np.ndarray, s: Sections, chosen: np.ndarray, min_area: float) -> list[dict]:
+def _joined(P: np.ndarray, length: np.ndarray, s: Sections, chosen: np.ndarray, min_area: float,
+            short: list | None = None) -> list[dict]:
     """The chosen sections as cuts, narrowest first: neighbours of like width together, read by their median, if their
     walls cover min_area (what a patch must cover everywhere else in this check)."""
     here = np.flatnonzero(chosen)
@@ -269,6 +270,9 @@ def _joined(P: np.ndarray, length: np.ndarray, s: Sections, chosen: np.ndarray, 
     walls = 2 * np.hypot(s.surface / 2, s.depth)[here] * length[here]
     area = np.bincount(label, weights=walls, minlength=count)
     out = [_told(P, s, here[label == n]) for n in np.flatnonzero(area >= min_area)]
+    if short is not None:               # half the area or more: one small change elsewhere brings it over or drops it
+        near = (area < min_area) & (area >= min_area / 2)
+        short += sorted((_told(P, s, here[label == n]) for n in np.flatnonzero(near)), key=lambda cut: cut['mm'])
     return sorted(out, key=lambda cut: cut['mm'])
 
 
@@ -279,9 +283,10 @@ def _told(P: np.ndarray, s: Sections, rows: np.ndarray) -> dict:
             'surface_mm': round(float(s.surface[k]), 3), 'depth_mm': round(float(s.depth[k]), 3)}
 
 
-def find(metal, min_area: float = castability.MIN_PATCH_AREA) -> tuple[list[dict], list[dict]]:
+def find(metal, min_area: float = castability.MIN_PATCH_AREA, short: list | None = None) -> tuple[list[dict], list[dict]]:
     """metal: the written piece (trimesh, mm). Returns the V cuts open between 60 and 120 degrees, and the other narrow
-    marks with two lips (wider open, or with a round or flat floor), which nothing here can judge."""
+    marks with two lips (wider open, or with a round or flat floor), which nothing here can judge.
+    short: a list to fill with the V cuts whose walls cover less than min_area but at least half of it."""
     m = _connected(metal)
     seeds = _seeds(m)
     if not len(seeds.P):
@@ -291,4 +296,4 @@ def find(metal, min_area: float = castability.MIN_PATCH_AREA) -> tuple[list[dict
     vee = s.mm <= V_SHAPE * s.surface
     cut = real & vee & (s.open_deg >= OPEN_DEG[0]) & (s.open_deg <= OPEN_DEG[1])
     other = real & ~cut & (s.open_deg > OPEN_DEG[0])
-    return _joined(seeds.P, seeds.length, s, cut, min_area), _joined(seeds.P, seeds.length, s, other, min_area)
+    return _joined(seeds.P, seeds.length, s, cut, min_area, short), _joined(seeds.P, seeds.length, s, other, min_area)
