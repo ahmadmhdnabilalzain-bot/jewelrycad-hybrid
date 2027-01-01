@@ -1,6 +1,6 @@
 # rehearsal_r1: swivel signet ring
 
-**Both weights signed (31 December 2026); the shank, the papers and the bezel bushes changed after that and wait for the next signing.** Judges 4 and 2 said yes to the signed build, both weights. Four cards on earlier builds: see Judging. Pictures: `own_render.png`,
+**Both weights signed on 1 January 2027.** Judges 4 and 2 said yes to the build before this one; judge 5 has still to close three points. Cards on earlier builds: see Judging. Pictures: `own_render.png`,
 `knob_before_after.png`, `foot_photo_old_new.jpg`, `arms_photo_old_new.jpg`.
 
 Photo (CC0, by Shonagon): [ring of Horemheb, Louvre](https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Bague_d%27Horemheb_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_%C3%A9gyptiennes_N_747_%3B_LP_631.jpg/1280px-Bague_d%27Horemheb_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_%C3%A9gyptiennes_N_747_%3B_LP_631.jpg),
@@ -49,13 +49,13 @@ Two castings and bought parts (pins, bushes, washers), all in `build.py` (one bu
 
 ## Measured on the build
 
-| | signed, 6d9a8dbe | now, not signed |
+| | signed before, 6d9a8dbe | **signed now** |
 |---|---|---|
 | standard, 18k cast | 79.86 g | 80.49 g |
 | light, 18k cast | 50.67 g | 50.25 g |
-| size | 36.95 x 13.36 x 37.67 mm | the signing will say |
+| size | 36.95 x 13.36 x 37.67 mm | 36.92 x 13.36 x 37.56 mm |
 
-Castings only; the bought parts add 0.8 g (standard) and 1.2 g (light).
+Castings only; the bought parts add 0.96 g (standard) and 1.30 g (light).
 
 - Finger size 18.14 mm. Outline against the photo's: overlap 0.94 (the rest: shadowed inner edges, museum clips).
 - Signs against their traces: each separate sign 0.77 to 0.99 overlap, no edge more than 0.04 mm off, nothing cut that is not traced.
@@ -101,8 +101,8 @@ arm's turns too level, the right band's last turn short on its inner side. This 
 - Flow: standard 3 masses want their own feeder, light 1, none severe. Gates on the sheet.
 - Walls round the hollows: declared 0.8 mm (standard) and 0.65 mm (light), both held.
 - One place under 0.5 mm in both: 0.4 mm of gold between cartouche and border on the right, as in the photo. Named on the sheet.
-- Rubber mould: 8 % of the skin is shaded from both halves; print it, or the mould maker cuts round it.
+- Rubber mould: 18 % (standard) and 41 % (light, its hollow counted) of the skin is shaded from both halves; print it, or the mould maker cuts round it.
 - Shank and bezel are declared as the two castings (`Piece.castings`), in both weights.
 - Finishing: both castings are polished apart, before the pins; the hollow is not polished.
 - Nothing has been cast.
-- Not signed yet: the sheet's finished weight must count every bought part: about 1.0 g above the standard casting, 1.3 g above the light one (`bench.split` on claude/night-parts). In `sign_off.json` it still counts only the bezel bushes.
+- Finished whole, before polishing: standard 81.46 g, light 51.55 g: castings plus 0.96 g and 1.30 g of pins, bushes and washers.
