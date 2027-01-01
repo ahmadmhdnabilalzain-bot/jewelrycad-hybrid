@@ -67,7 +67,8 @@ def _bought(order, findings, assembly, remarks, missing: list) -> list[dict]:
         grams = _grams(order, mesh, metal)
         told = [r for r in remarks if re.search(rf'\b{_noun(said)}s?\b', r, re.I)]
         kept = plates.get(name) or fixed.get(name) or (entry or {}).get('note')
-        hot = bool(HEAT.search(kept or ' '.join(told)))
+        named = [s for r in told for s in re.split(r'(?<=[.;])\s', r) if re.search(rf'\b{_noun(said)}s?\b', s, re.I)]
+        hot = bool(HEAT.search(kept or ' '.join(named)))
         if not kept and told:
             kept = f'as the designer says below (the lines about the {_noun(said)})'
         if not kept:
@@ -210,7 +211,11 @@ def build(order, metal, plan=None, stones=(), findings=(), assembly=None, plated
         steps.append(f'Joint not solved: {line}. Ask the designer.')
         missing.append(line)
     fitting = lambda row: f'{row["count"]} x {row["part"]} (B{row["number"][1:]}): {row["kept"].rstrip(".")}'
-    if hot := [row for row in bought if row['hot']]:
+    theirs = any(r.startswith('Join') for r in remarks)      # the designer's own order: no order of ours beside it
+    if theirs and bought:
+        listed = '; '.join(f'{row["count"]} x {row["part"]} (B{row["number"][1:]})' for row in bought)
+        steps.append(f"Fit the bought and hand-made parts in the designer's order of joining, given below: {listed}.")
+    if not theirs and (hot := [row for row in bought if row['hot']]):
         steps.append(f'Fix on by heat, before any stone that heat harms is near it: {"; ".join(map(fitting, hot))}.')
     for h in hinges:
         steps.append(f'Hinge: {" and ".join(h.moves)} turns on the hinge. Try it: it must swing without force.')
@@ -223,7 +228,7 @@ def build(order, metal, plan=None, stones=(), findings=(), assembly=None, plated
             steps.append(f'Set the stones: {words}.')
     for name, _ in fills:
         steps.append(f'Fill with {name.replace("_", " ")} after casting and polishing.')
-    if cold := [row for row in bought if not row['hot']]:
+    if not theirs and (cold := [row for row in bought if not row['hot']]):
         steps.append(f'Fit last: {"; ".join(map(fitting, cold))}.')
     plating = [line for line in _plating(plated)]
     if order.colour == 'white':
@@ -249,8 +254,6 @@ def build(order, metal, plan=None, stones=(), findings=(), assembly=None, plated
         missing.append('how the parts are held together')
         steps.insert(-1, f'How the parts are held together: {MISSING}.')
     told = [r for r in remarks if JOINS.search(r) and not FEEDERS.search(r) and not WARNS.search(r)]
-    if any(r.startswith('Join') for r in told):
-        steps.insert(0, "The designer's order of joining is below: where it differs from these steps, follow the designer's order.")
 
     told += [n for n in map(str, getattr(assembly, 'notes', ())) if JOINS.search(n) and n not in told]   # a clasp's fitting
     warnings = [f'{name}: no heat after the spring is hardened (only a laser weld far from the spring).' for name in hard]

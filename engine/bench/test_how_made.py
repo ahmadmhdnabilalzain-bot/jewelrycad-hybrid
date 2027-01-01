@@ -137,7 +137,10 @@ def test_a_part_soldered_on_goes_in_before_any_stone_and_a_long_note_is_not_repe
                 remarks=('Join: 1. Pins in. 2. Fix each pin by laser.', 'WEIGHT: 12 g, with feeders the caster works out.'))
     steps = ' '.join(pins['steps'])
     assert steps.count('pin left') == 1 and 'Fix each pin' not in steps and 'WEIGHT' not in steps, steps
-    assert "designer's order" in steps, steps
+    assert "designer's order" in steps and 'by heat' not in steps, steps
+    washer = data(checklist.Order('ring', inner_diameter_mm=18), findings=(('washer', post),),
+                  remarks=('Put the washer on the bezel. Then laser the pin.',))
+    assert 'by heat' not in ' '.join(washer['steps']), washer['steps']
 
 
 if __name__ == '__main__':
