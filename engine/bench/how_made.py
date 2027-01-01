@@ -57,6 +57,9 @@ def _bought(order, findings, assembly, remarks, missing: list) -> list[dict]:
     for name, mesh in findings:
         key = (_words(name), round(abs(mesh.volume), 2), tuple(np.round(sorted(mesh.extents), 1)))
         alike.setdefault(key, []).append((name, mesh))
+    threaded = {n for c in getattr(assembly, 'closures', ()) if getattr(c, 'holds', '') == 'thread'
+                for n in (*c.moves, c.thread.male)}
+    formed = {p.name for p in getattr(assembly, 'pins', ()) if p.formed}
     rows = []
     for (said, *_), found in alike.items():
         name, mesh = found[0]
@@ -71,6 +74,10 @@ def _bought(order, findings, assembly, remarks, missing: list) -> list[dict]:
         hot = bool(HEAT.search(kept or ' '.join(named)))
         if not kept and told:
             kept = f'as the designer says below (the lines about the {_noun(said)})'
+        if not kept and name in threaded:
+            kept = 'held by a screw thread: screw it home'
+        if not kept and name in formed:
+            kept = 'push it in, then form its end so that it stays'
         if not kept:
             missing.append(f'how the {said} is kept in')
         item = entry['item'] if entry else said
@@ -100,7 +107,7 @@ def _stones(stones) -> list[tuple[str, str | None, bool]]:
     """(the words, set before which part, set in the wax) for each kind of stone."""
     found = Counter((s.shape, s.size_label, s.material, s.setting, s.extra.get('set_before'),
                      bool(s.extra.get('cast_in_place'))) for s in stones)
-    return [(f'{n} {shape} {size} mm {material}, {setting or "setting " + MISSING}', before, in_wax)
+    return [(f'{n} {shape} {size} mm {material.replace("_", " ")}, {setting or "setting " + MISSING}', before, in_wax)
             for (shape, size, material, setting, before, in_wax), n in found.items()]
 
 
@@ -222,6 +229,8 @@ def build(order, metal, plan=None, stones=(), findings=(), assembly=None, plated
     hard = [c.name for c in closing if getattr(c.spring, 'state', '') == 'hardened']
     for name in hard:
         steps.append(f'Harden the spring of {name} (age harden) after the last soldering and before polishing.')
+    if not hard and any(re.search(r'\bharden', r, re.I) for r in remarks):      # asked for in words only
+        steps.append("Harden (heat treatment), as the designer's line about hardening below says.")
     steps.append('Polish.')
     for words, before, waxed in stone_kinds:
         if not before and not waxed:
@@ -243,6 +252,8 @@ def build(order, metal, plan=None, stones=(), findings=(), assembly=None, plated
     elif order.length_mm:
         word = 'length' if order.kind in ('bracelet', 'necklace') else 'size'
         checks.append(f'{word} {order.length_mm:g} mm')
+    elif order.bangle and getattr(assembly, 'size_mm', 0):
+        checks.append(f'inner size {assembly.size_mm:g} mm')
     else:
         checks.append(f'size: {MISSING}')
         missing.append('the size')
@@ -297,7 +308,7 @@ def story(found: dict, folder, report: dict, metal: str, paragraph, table) -> li
         size = r['size'] or f'{_mm(report["extents_mm"])} mm'
         grams = r['weight'] or f'{report["weights_g"][metal]:.2f}'
         rows.append([r['number'], r['part'], r['count'], r['how'], r['metal'], size, grams, r['file']])
-    out += [Spacer(1, 3 * MM), table(rows, [9, 27, 9, 24, 24, 27, 15, 45]), paragraph('Steps, in this order', 'Heading3')]
+    out += [Spacer(1, 3 * MM), table(rows, [11, 27, 9, 24, 24, 27, 15, 43]), paragraph('Steps, in this order', 'Heading3')]
     out += [paragraph(f'{i}. {step}', 'Normal') for i, step in enumerate(found['steps'], 1)]
     if found['designer']:
         out.append(paragraph('The designer also says', 'Heading3'))

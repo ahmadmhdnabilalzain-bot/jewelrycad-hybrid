@@ -143,6 +143,19 @@ def test_a_part_soldered_on_goes_in_before_any_stone_and_a_long_note_is_not_repe
     assert 'by heat' not in ' '.join(washer['steps']), washer['steps']
 
 
+def test_a_thread_holds_its_parts_a_hardening_asked_for_is_a_step_and_a_bangle_has_its_size():
+    rod = seats.manifold_to_trimesh(m3d.Manifold.cylinder(12, 0.9, 0.9, 24))
+    thread = SimpleNamespace(name='screw of endbar_left', moves=('endbar_left',), holds='thread', spring=None,
+                             thread=SimpleNamespace(male='barpin_left'))
+    assembly = model.Piece('bangle_hinged', [], 58.0, 58.0, closures=[thread])
+    found = data(checklist.Order('bracelet', bangle=True), findings=(('barpin_left', rod),), assembly=assembly,
+                 stones=[export.Stone('cabochon', (4.0, 3.0), (0, 0, 1), material='ruby_cz', setting='bezel')],
+                 remarks=('Clasp box: age hardening is NOT optional. All soldering first, then harden, then polish.',))
+    steps = ' '.join(found['steps'])
+    before(steps, 'Harden', 'Polish.', 'ruby cz')
+    assert 'screw thread' in words(found) and 'inner size 58 mm' in steps and not found['missing'], (steps, found['missing'])
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
