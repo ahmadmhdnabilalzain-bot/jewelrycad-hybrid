@@ -54,7 +54,7 @@ KNUCKLE_Z, KNUCKLES, KNUCKLE_GAP = 7.8, 6, .3            # photo _5: six knuckle
 FLOWER_Z, FLOWER_REACH = 8.9, 2.7                       # 20 mm over both flower heads; the hollow they stand in
 PEENED = (2.8, .5)                                          # the pin's head made at the bench (joints.base: hole + 0.6, 0.5 high)
 LUG_R, LUG_Z, LUG_HOLE = 1.75, 3.0, 1.5
-MERGE_MM = 0.001                        # facets that leave the skin by less are merged: a lighter, faster file
+MERGE_MM = 0.0005                       # facets that leave the skin by less are merged: a lighter file. At .001 the merged ones turned 5 degrees instead of 4
 
 
 HEAD_WALL = 1.2                         # a head's wall; the light version's thins out only deep inside, not at its openings (lions.cavity)
