@@ -8,7 +8,21 @@ Read in this order: this page; [handover/CHAT.md](handover/CHAT.md) (every messa
 [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #120); [handover/sessions/](handover/sessions) (one page a session:
 hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.md). Older detail: [handover/HISTORY_2026-12-23.md](handover/HISTORY_2026-12-23.md).
 
-## Newest state: 1 January, 04:55 UTC (read this first; the 02:50 state below it holds where not replaced)
+## Newest state: 1 January, 05:50 UTC (read this first; the 04:55 state below it holds where not replaced)
+
+- **Tip c14819d7 + this page**; CI run 53094888943 is on c14819d7 (72 shards). New in it: notes on AI-made details, flat blind wells and thin wax walls told at the sign-off,
+  `engine/shells.py`; the quick check measures the file that the caster gets. Joint tests green here. 25 stale test times replaced; four files stay over a shard's 900 s until
+  the checks session has split them (bangle_signoff, handed_over_folder, nonring_job_cuff, parts).
+- **Next packages:** parts 5382e2de (its named tests are running; the merge is resolved, not committed), then piece-1 1a340ed0 (N6's castings, `split.py`), seat gate 24c96a8a
+  (low rims told to the setter), casting cf43d97b (wall rule with one answer for any seed: read its table first).
+- **Judged:** griffin 145fde24, both pairs: same piece yes, luxury not yet (judge-5, judge-6): left cheek, ruff, brows, crest, strokes, right ear's rim 0.10 to 0.15 mm, eye rings 0.28.
+  Its session lost its work folder and waits for the founder's yes to rebuild the clay from committed code.
+- **Sent back by the lead:** ring met450957 430126b9 (openwork floats in a well, fields read as a stencil, faces, jagged band ends), parrot rehearsal_r2's neck (honeycomb, not feathers).
+- **r5 (hinged bangle):** refused once, 0.40 mm web in the clasp's tongue; 0.7 now, signing since 05:33. **glbr0031:** its links' gap in wear is 0.232 where the check asks 0.3: the joint is
+  widened; the limit itself changes only with the founder's yes.
+- **One cause behind stones that only look held:** each builder draws the set state by hand, and some add gold nobody cast. The seat session builds one shared function and a check of set against cast.
+
+## Earlier state: 1 January, 04:55 UTC (the 02:50 state below it holds where not replaced)
 
 - **The whole suite was green on a61b4156** (CI run 53083829612, 66 of 66 jobs). Since then 5d0a5ae5: the scroll ring, and head ornaments, cufflinks and tie bars end to end
   (`handover/night/kinds.md`), 68 shards. In the joint tests: notes on AI-made details, one `trimesh.split` (`engine/shells.py`), flat blind wells told at the sign-off.
