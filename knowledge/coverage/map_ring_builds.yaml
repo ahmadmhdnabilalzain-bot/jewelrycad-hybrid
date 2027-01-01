@@ -1,0 +1,11 @@
+# Ring builds: sections, twisted and plaited shanks, moving rings, widths, signet crests and inside text.
+kind: ring_builds
+for: [shank.twisted, shank.wire_bundle, motif.plait, head.signet_table, ring.band.chevron, ring.toe, ring.bypass]
+asked: 'shank|profile|twist(?:ed)?|plait(?:ed)?|braid|spinner|fidget|puzzle|midi|knuckle|armou?r ring|man.?s|woman.?s|band width|heavy ring|crest|arms|logo|signet|inside text|inscription|engrav|letters|open ring|adjustable ring|ring guard|enhancer|thumb|pinky|two[- ]tone'
+places:
+- {decision: section and weight of the shank, axes: [profile, thickness], rows: [shank_profile_choice, heavy_ring_measures], state: weak}
+- {decision: twisted plaited and two-part shanks, axes: [strand, join], rows: [twisted_shank_build, plaited_shank_build, two_tone_two_part_ring_join], state: weak}
+- {decision: spinner puzzle and armour rings, axes: [gap, assembly], rows: [spinner_ring_build, puzzle_ring_gaps_and_wire, armour_ring_joints], state: weak}
+- {decision: widths sizes guards and hinged shanks, axes: [width, fit], rows: [midi_ring_size, band_widths_man_and_woman, open_ring_gap_and_spring, ring_guard_and_enhancer, thumb_and_pinky_ring, hinged_shank_for_big_knuckle], state: weak}
+- {decision: crest relief on a face, axes: [depth, rights], rows: [signet_relief_depth_levels, crest_drawing_from_customer], state: weak}
+- {decision: text inside and sunk letters, axes: [height, length], rows: [inside_text_length_by_size, recessed_letter_least_depth], state: weak}
