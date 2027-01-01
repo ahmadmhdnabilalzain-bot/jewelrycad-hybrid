@@ -106,6 +106,7 @@ def rests(casting: trimesh.Trimesh, root, along, back: Back, wear: Wear = Wear()
 
 
 def worst(*args, **more) -> Rest:
+    """How far an earring with a post nods in a real ear, in degrees: the rest (`rests`, same arguments) that leans most."""
     return max(rests(*args, **more), key=lambda r: abs(r.nod_deg))
 
 
