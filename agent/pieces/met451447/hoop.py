@@ -82,8 +82,8 @@ RIM = ((-172, -3.9), (-158, -4.7), (-142, -5.4), (-128, -6.0), (-112, -6.2), (-9
        (112, -0.3), (128, -0.9), (142, -1.5), (158, -2.2))
 RIM_FOREMOST = min(u for _, u in RIM)
 RIDGE = 0.5                     # wire diameter of the ridges along the lip
-RIDGES = (0.3, 0.8, 1.3)        # from the lip; the rope lies behind them
-ROPE_AT = 1.85
+RIDGES = (0.2, 0.64, 1.08)      # from the lip: the lip cuts the first, and each sinks into the next, or a knife cut stays between; the rope lies behind
+ROPE_AT = 1.58
 ROPE_BACK = 2.1                 # under the dome the rope ends this far from the pin's axis
 KNUCKLE_R, KNUCKLE_Y = 2.1, 0.85            # one wall round the bore; the left knuckle is |y| < KNUCKLE_Y, so low
                                             # that the lug above it also meets the right knuckle under it
@@ -369,7 +369,7 @@ def _groove_wires(name: str, arc: Arc, half: Half) -> list[m3d.Manifold]:
         base, fluted = half.collar(arc, s, psi)
         sunk = WIRE_SUNK * (1 - half.full(s) * fluted)
         middle = arc.place(s, psi, base + (PLAIN_R if k == PLAIN_START else WIRE_R) - F.TUBE_R - sunk)
-        up = arc.place(s, psi, F.TUBE_R + 1) - middle
+        up = arc.place(s, psi, F.TUBE_R + 9) - middle           # from over the collar's bell too: nearer, the rope's twist turned over
         if k == PLAIN_START:
             out.append(_wire(f'{name} plain wire', middle, up, PLAIN))
         else:
@@ -451,7 +451,7 @@ def _before_lip() -> m3d.Manifold:
     turn = np.arctan2(line[:, 1], line[:, 2])
     round_ = np.stack([0 * turn, np.sin(turn), np.cos(turn)], -1)
     u = np.array([1.0, 0, 0])
-    rings = [-20 * u + 14 * round_, line[:, :1] * u + 14 * round_, line[:, :1] * u + 7 * round_]
+    rings = [-20 * u + 14 * round_, *(line[:, :1] * u + r * round_ for r in (14, *np.arange(10.5, 7.9, -0.25), 7))]
     return _skin('before the rim', np.stack(rings), np.stack([-20 * u, line[:, 0].mean() * u]))
 
 
