@@ -1,7 +1,7 @@
 # Met 451068: gold filigree earring, Saudi Arabia or Oman, 19-20th century (1 Jan 2027)
 
 - Photo: The Metropolitan Museum of Art, 52.4.3, the right-hand one of the pair. Public domain (isPublicDomain true): https://www.metmuseum.org/art/collection/search/451068
-- **State: signed in both weights at 3fd78893. The drawing has moved on since (a peg on the two seams without one, broader grooves, slits filled) and is not signed again yet.** `form.jpg`: photo, matt, gold, our outline on the photo. `details.jpg`: five places, photo beside matt. Parts in `shape.py`, order and remarks in `build.py`.
+- **State: signed in both weights on 1 January 2027, 20:18 UTC (shape 1ce4348b), castable, nothing failing.** `form.jpg`: photo, matt, gold, our outline on the photo. `details.jpg`: five places, photo beside matt, both from the signed file. `close2.jpg`: belly, bosses, cone's foot and collar, before the last changes to ball and tube. Parts in `shape.py`, order and remarks in `build.py`.
 - The museum gives no size. 70 mm from the top of the hook to the lowest grain is ordered, not read. 21k yellow.
 - The camera looks down on it by about 17.5 degrees (the upper band's far rim shows behind the bars), 30.7 px per mm. Outline overlap 0.904.
 - The second picture (52.4.3-4.jpg, 910 x 1308, black and white) shows the pair from another side: used for the counts.
@@ -37,7 +37,8 @@
 
 ## Weight and walls (21k, one ear, hook in)
 
-- Signed: standard 14.6 g, light 14.4 g with the hook, before solder; the castings alone 14.06 and 13.89. By part, standard: cup 5.6 (light 5.4), drop 4.2, upper cage 1.7, lower cage 1.7, top 1.0, hook 0.5. Only the cup is thinner in the light one.
+- Signed, with the hook: standard 15.1 g, light 14.6 g, 0.56 g less (3.7 %). The castings alone 14.61 and 14.05. By part, standard: cup 6.1 (light 5.9), drop 4.3 (light 3.9), upper and lower cage 1.7 each, top 1.0, hook 0.5. Nothing more to take out of cones and top.
+- Machines: standard 5 of 10 printers, light 4 of 10 (one slit of 0.03 mm between grains of the drop), both 10 of 10 casting machines.
 - Hollowing does not bring it under 8 g: it stays short wear. Support chain or hair hook with its own ring, told before paying.
 - The cup's wall is square to its skin: 0.68 standard, 0.65 light (the floor for 21k is 0.62).
 

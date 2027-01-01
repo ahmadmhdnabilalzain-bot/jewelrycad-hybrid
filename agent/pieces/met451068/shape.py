@@ -10,6 +10,7 @@ import numpy as np
 from scipy import ndimage as nd
 from bench import crevices
 from bench.sizes import size
+from bench.solids import joined as add
 from detail_metrics import segments
 from scipy.interpolate import PchipInterpolator, splev, splprep
 
@@ -21,10 +22,6 @@ WALL = dict(standard=size('wall'), light=size('thinnest wall'))         # the 21
 BAR, BASE = 1.58, .63                              # a bar's width, and its solid gold under the wires
 DISC, PROUD = .64, .3                              # a disc's thickness, and how much of it stands on the bar
 WIRE = size('hook wire')                           # drawn
-
-
-def add(parts) -> M:
-    return M.batch_boolean(list(parts), m3d.OpType.Add)
 
 
 def rev(rows) -> M:

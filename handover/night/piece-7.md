@@ -1,6 +1,6 @@
 # piece-7: today's Turkish and Gulf gold (21k, 22k)
 
-State, 1 January, 14:00 UTC: **both pieces signed in both weights, castable. The seal Met 453205 (22k) is not finished until a person who reads Arabic has approved the writing (`reader.jpg`, 15 numbers). The earring Met 451068 (21k) is signed at 3fd78893; its drawing has moved on (pegs, broader grooves) and is signed once more after the third judge's card.**
+State, 1 January, 20:45 UTC: **both pieces signed in both weights, castable. The seal Met 453205 (22k) is not finished until a person who reads Arabic has approved the writing (`reader.jpg`, 15 numbers); four places are redrawn since its signing (see its NOTES) and wait for one more signing after the reader. The earring Met 451068 (21k) is signed again with what the third judge asked for.**
 
 | Seal | Standard | Light |
 |---|---|---|
@@ -18,7 +18,7 @@ a joined gap, an extra stroke, a broken stroke, a filled eye, a turned copy; tri
 itself (wax, dust): those places are listed for a person.
 
 ## Second piece: signed in both weights (`agent/pieces/met451068/`)
-Met 451068, gold earring of twisted wire, "Saudi Arabia or Oman", 19-20th century, public domain by the Met's API. 70 mm ordered, 21k, a pair, five castings and a drawn hook. 14.6 g an ear with its hook, 14.4 light: short wear only, told before paying. 4 of 10 printers, 10 of 10 casting machines. Open remark: the seams top to upper cage and lower cage to drop have no peg or notch to place them. Look at `form.jpg` and `details.jpg`.
+Met 451068, gold earring of twisted wire, "Saudi Arabia or Oman", 19-20th century, public domain by the Met's API. 70 mm ordered, 21k, a pair, five castings and a drawn hook. 15.1 g an ear with its hook, 14.6 light (0.56 g, 3.7 % less): short wear only, told before paying. 5 of 10 printers (light 4), 10 of 10 casting machines. All five seams fit one way only. The caster confirms that the ball washes out (1.5 mm way out, the rule asks for 2). Look at `form.jpg` and `details.jpg`.
 Dropped: 444653 (4000 px, but coral, glass, six links), 881755 to 881765 (pictures under 900 px). Commons and V&A pages are blocked here and were not gone round.
 
 ## What the pool and the engine lacked
@@ -28,7 +28,8 @@ Dropped: 444653 (4000 px, but coral, glass, six links), 881755 to 881765 (pictur
 4. A brief cannot say a relief is below the face: it refuses a negative figure.
 5. A light version thinner in a visible place is only refused at the sign-off, after ten minutes; `shown_loss.find` alone says it in one.
 6. Nothing checks a handle or a stem for bending, and no source in the pool gives the yield of 22k. No tool solves a second photo's camera from a flat engraved face.
-7. `ring.cluster` has no shank row, and nothing for a small pointed finial.
+7. `bench.quick_check` leaves out the wall, blind hole and drain checks, and the light version: twice it passed a shape that the sign-off refused an hour later. The sign-off names only the worst wall, not the next.
+8. `ring.cluster` has no shank row, and nothing for a small pointed finial.
 
 ## Traps
 - A hollow wall offset sideways is too thin on a slope or in a fold (0.28 for 0.68): offset it square to the skin.
