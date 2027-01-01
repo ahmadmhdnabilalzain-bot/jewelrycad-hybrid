@@ -30,3 +30,5 @@ places:
 - {decision: mixed reference pictures, axes: [mood board], rows: [photo_several_references], state: weak, only: [brooch, tie_bar, cufflinks, anklet]}
 - {decision: what was not seen, axes: [approval], rows: [photo_not_seen_list], state: weak, only: [brooch, tie_bar, cufflinks, anklet]}
 - {decision: stone size from ring size, axes: [scale], rows: [photo_stone_size_from_ring_size], state: weak, only: [brooch, tie_bar, cufflinks, anklet]}
+- {decision: chain links in a photo, axes: [solid or hollow], rows: [photo_chain_solid_or_hollow], state: weak, only: [brooch, tie_bar, cufflinks, anklet]}
+- {decision: medal from a rubbing and a snapshot, axes: [recovering relief], rows: [photo_relief_from_rubbing], state: weak, only: [brooch, tie_bar, cufflinks, anklet]}
