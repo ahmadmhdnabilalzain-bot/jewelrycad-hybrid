@@ -98,7 +98,7 @@ def build(photo: Path, light: bool = False) -> Piece:
                        'from then on no torch, the air shut in would burst the wall or blow the seam. File flush, polish')
         remarks.append('core pin near the nose: optional. Our decision, no caster was asked: the core stands on two necks of investment 8 mm apart, and what lies free '
                        'beyond the jaw neck is a stub 6 mm long and 3 to 5 mm thick. Who wants one sets it from the underside and solders its hole before the plugs')
-        remarks.append("the customer's card (lightweight/customer_card.txt) says it too: hollow, closed for good, laser only. Hand it over with the piece")
+        remarks.append(f'tell the customer, in writing, with the piece: {TOLD}')
     remarks.append('no photo shows the back of the ears, the back ribs of the horns or the throat: these are our reading')
     cast = trimesh.Trimesh(hung(cast.vertices), cast.faces, process=False)
     middle = np.add(*form.HOLE[:2]) / 2
@@ -109,18 +109,33 @@ def build(photo: Path, light: bool = False) -> Piece:
     closed = [(name, trimesh.Trimesh(hung(m.vertices), m.faces, process=False)) for name, m in closed]
     if closed:
         head, more = (sum(abs(m.volume) for m in some) * weight.density(order.karat, order.colour) / 1000 for some in ([cast], [m for _, m in closed]))
-        remarks.append(f'weight: the casting {head:.2f} g, its two plugs fitted and filed {more:.2f} g, together {head + more:.2f} g. The plugs are drawn in the 3DM, layer Findings; '
-                       'lightweight/plugs/ holds four STL: each as it is turned, with a grip to saw off, and as it sits, its seam full and filed')
+        remarks.append(f'weight: the casting {head:.2f} g, its two plugs fitted and filed {more:.2f} g, together {head + more:.2f} g. The plugs are drawn in the 3DM, layer Findings, as they sit, '
+                       'seam full and filed. Each is turned from 3.2 mm rod: ' + '; '.join(turned_as(name, mesh) for name, mesh in closed) + '; 6 mm more behind it, 3 mm across, to hold it by, sawn off after the seam')
     return Piece(cast, [], order, camera(), [], findings=closed, remarks=tuple(remarks))
+
+
+TOLD = ('the head is hollow and closed for good. The plug at the nape was soldered first, the one under the jaw last, by laser: no torch anywhere on the piece from then on, the air shut in '
+        'would burst the wall. Repairs by laser only')       # on the sheet itself: tools/sign_record.py calls build() alone, and what main() writes beside the files is not there then
+
+
+def length(name: str, sits) -> float:
+    """mm from the drain's start to where the skin lies highest over it, along the drain. `sits`: the plug as fitted, as worn."""
+    a, d = rams.DRAINS[rams.PLUGS.index(name)]
+    return float(((sits.vertices - hung(a)) @ (TURN @ (np.array(d) / np.linalg.norm(d)))).max())
+
+
+def turned_as(name: str, sits) -> str:
+    """The taper of metal.rod in words, its half millimetre over the skin included."""
+    across = lambda t: rams.DRAIN + 2 * (rams.WIDER * t - rams.PLAY)
+    end = length(name, sits) + .5
+    return f'{name} {end - .4:.1f} mm long, {across(.4):.2f} mm across at the end that goes in, {across(end):.2f} mm at the other'
 
 
 def write_plugs(closed, out: Path) -> None:
     """Each plug as STL beside the castings, never among them: as it sits, and as it is turned."""
     out.mkdir(parents=True, exist_ok=True)
     for name, sits in closed:
-        a, d = rams.DRAINS[rams.PLUGS.index(name)]
-        long = float(((sits.vertices - hung(a)) @ (TURN @ (np.array(d) / np.linalg.norm(d)))).max())
-        raw = rams.rod(name, long)
+        raw = rams.rod(name, length(name, sits))
         sits.export(out / f'{name.replace(" ", "_")}_fitted.stl')
         trimesh.Trimesh(hung(raw.vertices), raw.faces, process=False).export(out / f'{name.replace(" ", "_")}_as_turned.stl')
 
@@ -130,7 +145,8 @@ CARD = '''Ram's head amulet, 18k yellow gold, hollow.
 Please keep this card with the piece and show it to any jeweller who works on it.
 
 FOR THE JEWELLER
-This head is hollow and closed for good: two gold plugs, one at the nape and one under the jaw.
+This head is hollow and closed for good: two gold plugs, one at the nape (soldered, first)
+and one under the jaw (by laser, last).
 No torch, anywhere on the piece: the air shut in would burst the wall or blow a seam.
 Repair by laser only. The wall is {wall:g} mm at its thinnest: go easy when filing and polishing.
 No steam or vacuum on an opened or cracked seam: water would stay inside.
