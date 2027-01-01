@@ -53,6 +53,7 @@ ROPE_STEP = 0.046                                       # mm, facets along a wir
 LEGS = 0.38                                             # photo: rad the wire runs on past the half round, between its neighbours
 STEP_UP = 0.16                                          # a feather's tip over the one it covers; its rope stands 0.4 higher still. decided
 DISH = 0.10                                             # photo: its sheet lies a little hollow between its wires, as hammered. decided
+STONE_HIGH = 3.5                                        # mm of its dome: the photo shows it well rounded, its height is not given. decided
 STONE = 8.0                                             # photo: 7.9-8.05; a calibrated cabochon
 BEZEL_WALL, BEZEL_FIT = 0.80, 0.04                      # rule: seat_rules.bezel_walls(8, 18) asks 0.8 at the base
 NOSTRIL = 1.2                                           # mm deep. decided
@@ -647,7 +648,7 @@ def back_lip(e: Eye, angle: float = 0.0) -> m3.Manifold:
 @lru_cache(maxsize=1)
 def stone_profile() -> tuple[np.ndarray, np.ndarray]:
     """The cabochon as the engine draws it: its radius at each height over its edge."""
-    at = export.Stone('cabochon', (STONE, STONE), (0., 0., 0.), (0., 0., 1.), 'bezel', (1., 0., 0.), material='banded_agate')
+    at = export.Stone('cabochon', (STONE, STONE), (0., 0., 0.), (0., 0., 1.), 'bezel', (1., 0., 0.), material='banded_agate', extra={'dome_mm': STONE_HIGH})
     v = np.asarray(export.gem_mesh(at).vertices)
     z, n = np.unique(v[:, 2].round(4), return_inverse=True)
     r = np.zeros(len(z))
@@ -661,9 +662,10 @@ def stone_radius(z: np.ndarray) -> np.ndarray:
 
 TOUCH = 0.01                                            # mm left where the frill touches the stone: two skins on one place cannot be told apart
 BASE = -0.50                                            # mm under the stone's edge: there the frill stands on the head
-LIP_ROOT, LIP_TIP, LIP_STANDS = 0.36, 0.24, 0.58        # mm: the lip behind a stone, thick and bevelled at its edge; its height behind the stone. decided
-LIP_FOOT, LIP_BEND, LIP_ANGLE = 0.16, 0.50, 0.88        # mm in front of the stone's back where it starts to bend, and over how much; rad. decided
-RELIEF, RELIEF_TOP = 4.74, 0.04                         # mm: how far out the bowl is cut away round it, and how far up: 0.3 stay to the front
+LIP_ROOT, LIP_TIP, LIP_STANDS = 0.33, 0.24, 0.51        # mm: the lip behind a stone, thick and bevelled at its edge; its height behind the stone. decided
+LIP_FOOT, LIP_BEND, LIP_ANGLE = 0.24, 0.50, 0.58        # mm in front of the stone's back where it starts to bend (half its thickness inside its root), and
+#                                                         over how much; rad: stretch: thickness x angle / 2 / length, .33 x .58 / 2 / .5 = 19 %. decided
+RELIEF, RELIEF_TOP = 4.74, 0.10                         # mm: how far out the bowl is cut away round it, and how far up: 0.3 stay to the front
 
 
 ROPE_RING, INNER_RING, OUTER_RING = 5.19, 5.70, 7.0     # photo: radii of the wires round an eye
@@ -769,7 +771,7 @@ def stones() -> list[export.Stone]:
     for px in traced.EYES:
         e = Eye.on(px)
         out.append(export.Stone('cabochon', (STONE, STONE), tuple(e.at + (SEAT + .01) * e.axes[2]), tuple(e.axes[2]), 'bezel',
-                                tuple(e.axes[0]), material='banded_agate', extra={'from_behind': True}))
+                                tuple(e.axes[0]), material='banded_agate', extra={'from_behind': True, 'dome_mm': STONE_HIGH}))
     return out
 
 
@@ -1147,10 +1149,11 @@ REMARKS = (
     'stones: two banded agate cabochons 8.0 mm, dark middle, ordered to size. Hinge and catch are soldered first; swing the pin open. The stones go in from the back of the head, through an 8.08 mm channel, '
     'against the inside of the frill, which is cast in its final place and is never bent: its lips stand over the edge of the stone. Try both first; '
     'if a lip touches early, ease it from behind',
-    'behind each stone a lip stands in a relief of the bowl: 0.36 mm thick, bevelled to 0.24 at its edge, 0.58 high over the flat back. Anneal and quench before '
-    'the stones go in. Turn it in over the back with a burnisher, a little at a time and from opposite sides, until it lies 0.35 mm or more over the stone all round. '
+    'behind each stone a lip stands in a relief of the bowl: 0.33 mm thick, bevelled to 0.24 at its edge, 0.51 high over the flat back. Anneal and quench before '
+    'the stones go in. Turn it in over the back with a burnisher, a little at a time and from opposite sides, until it lies 0.23 mm over the stone all round, no further: the bend then stretches the gold by about 19 % (by formula, not tried). '
     'No torch, no laser, no solder once the stones are in. Do a trial on a spare stone. To take a stone out, lift the lip from behind with a thin blade; '
     'bent back and forth it hardens and may crack: anneal it while the stone is out',
+    'the thinnest gold, 0.24 mm, is at the tops of a few shells round the stones (under 0.3 mm2 in all): no polishing there, only a light hand burnish',
     'finish, in this order: etch or fine blast the sheets matt first, then brush or hand-burnish only the tops of ropes, wires, lips and '
     'grains; no polishing wheel and no long tumbling, they round the ropes off; no granulation on the sheets',
     'the pin stem is bent at the bench to its spring, so that it presses into the catch',

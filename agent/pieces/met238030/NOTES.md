@@ -10,9 +10,9 @@ The record says `isPublicDomain: true` (read 2026-12-22). Photos used: DP-12990-
   22.39 g, light 20.24 g (9.6 % less, `shown_loss` finds nothing), one casting; walls under 0.25 mm: 0.18 mm2, light 0.20 (limit 0.25), thinnest 0.24.
   **Setting: the stones are held from behind, cold.** The frill of 17 shells is one piece with the head, cast in its final place, each pair sharing one
   wall: lip .24 at its top, hollow 0.5 deep; it stands over the stone's edge all the way round. The stone goes in from the open bowl (0.04 mm to
-  spare). Behind it a cast lip, 0.36 thick, bevelled to 0.24, 0.58 high, stands in a relief of the bowl and is turned in over the flat back: 0.34 mm
-  over it all round, a 0.5 mm pusher has 0.13 mm to spare there. `as_set` is that lip bent, the same gold. By formula the outside of the bend stretches about 30 %
-  (thickness x angle / 2 / length) and its edge is pressed together about 9 %: much for a closed lip, hence annealed first, and **not tried on metal**: trial on a spare stone.
+  spare). Behind it a cast lip, 0.33 thick, bevelled to 0.24, 0.51 high, stands in a relief of the bowl and is turned in over the flat back: 0.22 mm
+  over it all round, a 0.5 mm pusher has 0.16 mm to spare there. `as_set` is that lip bent, the same gold. By formula the outside of the bend stretches about 19 %
+  (thickness x angle / 2 / length) and its edge is pressed together about 7 %: annealed first, and **not tried on metal**: trial on a spare stone.
   Out again: lift the lip. The photo of the back shows a closed bowl: here the stones' backs and their lips show in it.
   Round the eyes the feathers run up to the outer ring and under it; the ring lies 0.3 mm higher, as on the photo. One feather at the upper right of the
   right eye is added (`LOST_SCALES`): the photo has a bare place there with the trace of a wire. What follows is the signed build.
