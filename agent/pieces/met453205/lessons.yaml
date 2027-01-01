@@ -54,3 +54,17 @@
   proof: the bowl's edge lies within a pixel of the traced one; test_a_small_bowl_stays_round fails on the square cut
   element: motif.lettering
   piece: met453205
+- what: the sign-off refused the seal after 17 minutes for a nick of 0.14 mm in the hollow where the stem meets the plate
+  seen: the sign-off's nick line; the quick check had not been run on the last shape
+  cause: the stem's mesh was simplified by 0.0006 mm, which left facets turning 20 degrees in a hollow of 0.5 mm radius; the check reads them as a dent
+  cure: simplify the stem by a third of that, and run bench.quick_check on the final shape before every signing
+  proof: bench.nicks finds none on both weights and no edge in the hollow turns more than 8 degrees
+  element: not in the vocabulary
+  piece: met453205
+- what: the sign-off refused the delivery because the last signing's casting file still lay in the folder
+  seen: the delivery line of the same record
+  cause: the height is part of the file name; the ball had grown 0.1 mm, so the new file did not replace the old one
+  cure: after a change of height, width or weight move the old casting file out of data/proof/signed first
+  proof: one casting file in the folder
+  element: not in the vocabulary
+  piece: met453205

@@ -284,7 +284,7 @@ def handle() -> m3d.Manifold:
     made = m3d.Manifold(m3d.Mesh(points.astype(np.float32), faces.astype(np.uint32)))
     if made.status() != m3d.Error.NoError or made.volume() <= 0:
         raise ValueError(f'the handle is not a solid: {made.status()}, {made.volume():.1f} mm3')
-    return made.simplify(SMOOTH)
+    return made.simplify(SMOOTH / 3)                                          # coarser leaves facets of 20 degrees in the foot's hollow
 
 
 def recess(body: m3d.Manifold) -> m3d.Manifold:
