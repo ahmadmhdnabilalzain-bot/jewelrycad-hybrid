@@ -429,8 +429,9 @@ def solder(line: np.ndarray, up: np.ndarray, edge: bool = False) -> m3.Manifold:
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
     near = np.clip(np.minimum(s, s[-1] - s) / SEAM_END, 0, 1)
     k = np.maximum(np.sqrt(1 - (1 - near) ** 2), .15)[:, None]
-    x, z = np.array([(-.28, .07), (-.40, -.15), (.40, -.15), (.28, .07)][::-1]).T
-    x, z = x * k, -.15 + (z + .15) * k - ROPE_LIFT
+    foot = .27 if edge else .15                          # its outer side stands free there: over 0.25 thick, as it casts
+    x, z = np.array([(-.28, .07), (-.40, -foot), (.40, -foot), (.28, .07)][::-1]).T
+    x, z = x * k, -foot + (z + foot) * k - ROPE_LIFT
     if edge:
         outer = np.sign(((line - line[[0, -1]].mean(0)) * side).sum(1))[:, None]
         x = np.where(x * outer > EDGE_SEAM, EDGE_SEAM * outer, x)
@@ -556,7 +557,7 @@ def setting_petal(k: int) -> m3.Manifold:
     a = round_line(.8, .045)
     ring = np.c_[wide * np.cos(a), long * np.sin(a), np.zeros_like(a)]
     loop = wire(ring, np.broadcast_to([0, 0, 1.0], ring.shape), LOOP_TOP, True)
-    rings = [np.c_[r * ring[:, :2], np.full(len(a), z)] for r, z in ((1.0, .02), (1.0, -1.1))]
+    rings = [np.c_[(1 + PETAL_OUT / wide) * ring[:, :2], np.full(len(a), z)] for z in (.02, -1.1)]
     cup = [np.c_[(1 - (PETAL_WALL + .5 * (1 - np.sqrt(1 - t * t))) / wide) * ring[:, :2], np.full(len(a), .3 - (CUP_DEEP + .3) * t)]
            for t in np.sin(np.linspace(0, np.pi / 2, 14))]
     tongue = skin(np.stack(rings[::-1])) - skin(np.stack(cup[::-1]))
@@ -566,7 +567,8 @@ def setting_petal(k: int) -> m3.Manifold:
 
 
 PETAL = np.array([0.80, 0.62])                          # photo: half a loop's width and length, to the middle of its wire
-LOOP_TOP, PETAL_WALL, CUP_DEEP = 0.30, 0.10, 0.55       # mm: the loop's wire, the cup's wall inside its middle, the cup's depth
+LOOP_TOP, PETAL_WALL, CUP_DEEP = 0.30, 0.15, 0.55       # mm: the loop's wire, the cup's wall inside its middle, the cup's depth
+PETAL_OUT = 0.13                                        # mm the same wall reaches out under the wire: over 0.25 in all, as it casts
 PETAL_LEAN, PETAL_AT = 16, 4.82                         # deg it leans out, mm its middle lies from the stone's: only the half
 PETALS_OUT = 5.10                                       # towards the stone is seen, the rope covers the rest
 
