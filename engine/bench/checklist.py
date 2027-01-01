@@ -55,6 +55,7 @@ class Order:
     # a bezel cast on its own, between the two ends of the band on pivot pins, closes the finger opening: the opening need
     # not be round, inner_diameter_mm is the largest circle that passes with the bezel as delivered (bench.swivel)
     swivel: bool = False
+    bushes: tuple = ()           # a swivel's bushes, fixed in the bezel: (name of the bought part, 'lasered' or 'soldered')
     bangle: bool = False
     # a ring's band declared plain and polished for this many degrees each side of the bottom (180: all round): measured
     # for ripple (bench.ripple). None: hammered, fluted, relief or not said, and the report says it was not measured
@@ -643,6 +644,9 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         meta['notes'] = (factory_notes.standard_casting(karat, order.colour, True) + '. Steps: '
                          + ' > '.join(plan['steps']))
     remarks = (*remarks, *(line for line in detail.unchecked() if line not in remarks))   # not left to the builder
+    counted = None if photo_stones is None else final_check.count_line(len(stones), sum(g.count for g in photo_stones))
+    if counted:                                             # on the sheet, and below in the notes the judges read
+        remarks = (*remarks, f'stones: {counted}')
     if (worn := worn_length(assembly)) is not None:       # what a shop will measure, and how much of it is slack
         remarks = (*remarks, play_line(*worn))
     if blind := nicks.unjudged(metal):              # an open line until a judge has seen those parts
@@ -650,18 +654,22 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                              'them on the metal at 1000 px or more before casting')
     if order.seal:
         remarks = (*remarks, *lettered.remarks(words))        # the factory is told the face is mirrored
+    if as_set is not None and len(stones):          # what the setter cuts away by hand, and what it leaves of each claw
+        density = weight.density(order.karat, order.colour)
+        remarks = (*remarks, *check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))(
+            'bearings', (metal, as_set, stones, density), lambda: claws.bearing_remark(as_set, metal, stones, density)))
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
     print(seen_by)
     # the early check, on the built mesh: the written file is judged below
     if order.joint and parts:
         remarks = (*remarks, f"cast in {len(parts)} parts ({', '.join(n for n, _ in parts)}), then {order.joint}: set the "
                              'stones marked set before a part first, join, then the rest')
-        remarks = (*remarks, *split.sheet(order, split.given_plan(order, parts)))     # weights, seams, order of work
+        remarks = (*remarks, *split.sheet(order, split.given_plan(order, parts), bool(len(stones))))     # weights, seams, order of work
     cast_as = None
     if castings:
         cast_as = split.propose(SimpleNamespace(metal=metal, order=order, castings=castings), reasons=[])
         remarks = (*remarks, f'cast as {len(cast_as.parts)} files ({", ".join(n for n, _ in cast_as.parts)})',
-                   *split.sheet(order, cast_as))
+                   *split.sheet(order, cast_as, bool(len(stones)), swivel.bush_grams(order, findings)), *swivel.sheet(order))
     analyse = functools.partial(castability.analyse, metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
     kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
     early = kept('early', (metal, order.kind, karat), analyse) if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
@@ -742,13 +750,16 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += [r.line() for r in gate.results if r.status == 'fail']
     failing += size_failures(order, gate)
     failing += count_failures(order, stones)
+    claw_bad, claw_said = claw_size.judge(sent, stones, karat)
+    failing += claw_bad
     failing += [f'stones: {problem}' for problem in plan['problems']]
     if photo_stones is None:
         failing.append('stones: nobody said how many the photo shows: give sign_off photo_stones=[] if none are seen, '
                        "else photo_stones=[final_check.ReadStones('centre', 'round', 1, size), ...]")
     crowded, near = stone_gap.problems(stones)
     failing += crowded
-    faults, still_open = gem_fit.check(metal, stones, as_set)
+    worn_said: list[str] = []
+    faults, still_open = gem_fit.check(metal, stones, as_set, worn_said)
     failing += [f'stones: {line}' for line in (*faults, *still_open)]
     joint_notes, before_solder, turned = [], [], []                # can a setter get in, on the last mesh
     written, part_machines = [], {}
@@ -814,9 +825,11 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     notes += [r.line() for r in gate.results if r.status == 'warn']
     if photo_stones is not None and not photo_stones:
         notes.append('no stones seen in the photo')
+    if counted:
+        notes.append(f'stones: {counted}')
     notes += split.said(sent, reasons)
     notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes + turned
-    notes += holes['notes'] + near + soft + cast['risky'] + claw_size.notes(sent, stones) + differs + ([seen_by] if unsure else []) + unmeasured
+    notes += holes['notes'] + near + soft + cast['risky'] + claw_said + worn_said + differs + ([seen_by] if unsure else []) + unmeasured
     notes += moving
     if cut:     # the casters' files are the parts; the whole piece stays for looking at, under a name that says so
         plain = split.write(plan_cut, order, out_dir, joined=False)

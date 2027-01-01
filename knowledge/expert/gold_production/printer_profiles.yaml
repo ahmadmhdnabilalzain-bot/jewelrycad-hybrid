@@ -9,7 +9,9 @@
 # `table: true` marks the machines engine/bench/machines.py answers for, read on the makers' pages 2026-12-22.
 # pixel_rule false: a jetting machine, whose DPI says nothing about the smallest feature. `minimums` only where the
 # maker states one. Other profiles are kept for old jobs; older printers.csv rows are search excerpts.
-default: generic_dlp_50um
+# A wax printer (founder row 125). The one whose printers.csv table row has confidence H; which machine the caster runs
+# is not known. No profile is judged unless an order names a printer.
+default: mjp_2500w
 pixel_floor_factor: 2.0
 profiles:
   generic_dlp_50um:

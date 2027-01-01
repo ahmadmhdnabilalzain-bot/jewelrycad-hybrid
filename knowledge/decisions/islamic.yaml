@@ -330,3 +330,24 @@ decisions:
     basis: the common nazar layout and isl_hand_eye; our judgement
     agrees: []
     supersedes: []
+
+  isl_motifs_to_take_care:
+    question: 'Which motifs need care on an Islamic commission: animals, faces, figures, cross, Star of David, zodiac,
+      gold for a man?'
+    when: a Muslim customer's piece has a living creature, a face, a coin portrait, a zodiac sign, a six-pointed star
+      or a cross, or is a man's gold ring
+    for:
+    - motif.star_strap
+    - style.arabian_amulet
+    page: agent/skills/islamic_work.md#1. Sacred words
+    answer: 'Some rulings forbid images of living beings (three-dimensional ones most of all), zodiac signs, crosses,
+      Stars of David and gold rings for men; others permit some. Show the motif and ask the customer before modelling;
+      do not argue the ruling. Plants and geometry are the safe offer. Placement: isl_sacred_placement'
+    short: Some rulings forbid living beings (three-dimensional most), zodiac, crosses, Stars of David, men's gold
+      rings; others permit some. Ask the customer before modelling; do not give a ruling. Plants/geometry safe. See
+      isl_sacred_placement.
+    grade: C
+    basis: https://islamqa.info/en/answers/4160 and https://islamweb.net/en/fatwa/86958/animal-charms-for-bracelet
+      opened; differing view from a search excerpt; ask the customer
+    agrees: []
+    supersedes: []

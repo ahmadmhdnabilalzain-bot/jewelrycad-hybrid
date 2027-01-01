@@ -242,7 +242,10 @@ def build(photo, light: bool = False) -> Piece:
     remarks = (f'bought, not cast: 2 threaded ear posts and their 2 screw backs, 18k white, as ONE matching set from one maker: post {POST_D:g} mm, '
                f'{abs(POST_END - back(light)):.1f} mm showing, right-handed thread, drawn {THREAD:g} mm a turn; ear threads have no standard, so a back from another set may not fit',
                'screw back: 5 mm across or wider, so that it cannot slip into the ear hole; try each back on its own post before soldering',
-               f'solder each post {SEAT_HOLE:g} mm deep in its button, full all round; then test every joint by turning and by pull; burnish the creases where the rails meet the claws',
+               f'solder each post {SEAT_HOLE:g} mm deep in its button, held square in a jig, for the hole alone guides it little: solder into the hole first, '
+               'then a small fillet all round; no solder in the first turns of the thread, or the back will not run up to the button',
+               'test every joint by turning and by pull: a dry joint is what would fail',
+               'burnish the creases where the rails meet the claws; polish the faint ripples under the four arms beside the button',
                f'stone on its seat, measured on the model: the longest stretch round the stone without metal under it is {bare:.1f} degrees of the 360',
                f'claws, measured on the model as set: the widest open stretch between two claws is {free:.1f} degrees of the 360 (safe up to {quality.STONE["hold_gap_deg"]:g})')
     return Piece(metal, stones, order, cam, [ReadStones('centre', 'round', 2, STONE)], posts, poses=poses(),

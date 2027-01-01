@@ -32,7 +32,7 @@ PRESS = ENGAGE + PRESS_CLEAR
 LEAF_T = 0.5  # spring leaf: fabricated tongues 0.4-0.7 (FCW-067/068/069). Not karat-scaled: a thicker leaf bends worse
 SLOT = 0.3  # narrowest slot of the V, the split of the cast tongue in findings before SURFACE-02
 LIP_T = 0.8  # lip along the pull: the designers' box wall (GLBR-0031); karat-scaled
-VENT_MM = 1.4               # the core vent in the wrist face, square
+VENT_MM = 2.0               # the core vent in the wrist face, square: the drain rule's hole (final_check.DRAIN_HOLE_MM)
 FOLD_T = 0.8  # metal joining the two leaves at the deep end; inferred, one box wall
 GUIDE_MIN = 0.8  # a wide tongue gets a rigid guide beside the spring once this much width is left; inferred
 NECK_Z = 0.6  # button neck height; inferred (leaf 0.5 + finishing)
@@ -421,6 +421,34 @@ def box_clasp(width: float, karat: int = 18, length: float | None = None, height
         placed.dims.update(safety_motion=replace(mo, axis=tuple(R @ mo.axis), origin=tuple(R @ mo.origin + t)),
                            safety_sprung=dims["safety_sprung"].transform(to_joint))
     return placed
+
+
+def closure(width: float, karat: int = 18):
+    """What keeps box_clasp(width, karat) shut, said in bench.closures' words, in the joint's frame (shut: box and
+    tongue mated). Declared for a piece that is written with the two mated; a bracelet written laid out flat is not."""
+    from bench.closures import Closure, Spring
+
+    p = plan(width, karat)
+    joint = box_clasp(width, karat, safety=False)
+    x0 = p.L + CLEARANCE / 2
+
+    def at(x, y, z):  # clasp frame → joint frame, as box_clasp turns it
+        return (float(-y), float(x - x0), float(z - p.H / 2))
+
+    def leaf_y(s):  # the catch leaf's middle line, unpressed
+        return p.y_flat - float(np.interp(s, p.flex.s, p.flex.catch)) - LEAF_T / 2
+
+    slot, z = p.slot_end(), sum(p.z_blade) / 2
+    root, tip = slot - 0.3, p.arm
+    # a V is two leaves in series and the judge reads one cantilever: declared is the one that strains as flex_v's beam
+    # says the V does at the free end's travel. That figure is calculated, not measured; freedom, bite and way are
+    size = (math.sqrt(1.5 * LEAF_T * PRESS / p.flex.strain), LEAF_T)
+    spring = Spring("tongue", root=at(p.x_cover - root, leaf_y(root), z), tip=at(p.x_cover - tip, leaf_y(tip), z),
+                    bend=(1.0, 0.0, 0.0), state=delivered(karat), steps=("solder", "harden", "polish"), size=size)
+    return Closure("box clasp", ("tongue",), path=(joint.release.motion,),
+                   pressed=(("tongue", joint.release.shapes["tongue"]),), holds="undercut", spring=spring,
+                   touch=(at(p.x_free - PAD[0] / 2, p.W / 2 + PRESS + 1.5 * PRESS_CLEAR + PAD[1], p.H / 2),
+                          (-1.0, 0.0, 0.0)))
 
 
 def safety_failures(joint: Joint, steps: int = MOTION_STEPS) -> list[str]:

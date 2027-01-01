@@ -28,12 +28,27 @@ def _claw():
 
 def _said(man) -> list[str]:
     report, _ = castability.analyse(_mesh(man).triangles, kind='pendant', karat=18, scale=1.0)
-    return [line for line in report['risky'] if 'paper' in line]
+    return [line for line in report['risky'] if f'{castability.SEAM_MM} mm' in line]
 
 
 def test_a_skin_round_the_foot_of_a_dome_is_told():
     said = _said(_claw() - _ring(0.245, 0.15, 0.93, 0.5))           # a groove leaves 0.005 of metal round the foot
-    assert len(said) == 1 and '1 place' in said[0] and '0.005 mm' in said[0], said
+    assert len(said) == 1 and said[0].startswith('RISKY: film or flap') and '1 place' in said[0], said
+    assert '0.005 mm' in said[0] and ' at [' in said[0], said
+
+
+def _wedge(deg):
+    """A block with a fin 2 mm long whose two faces meet at `deg`."""
+    high = 2.0 * np.tan(np.radians(deg))
+    fin = m3d.CrossSection([[(0.0, 0.0), (2.05, 0.0), (2.05, high)]]).extrude(2.0)
+    return fin + m3d.Manifold.cube((1.5, 1.5, 2.0)).translate((2.0, -0.5, 0.0))
+
+
+def test_faces_near_parallel_are_a_film_and_steeper_ones_a_drawn_edge():
+    said = _said(_wedge(6))
+    assert len(said) == 1 and said[0].startswith('RISKY: film or flap'), said
+    said = _said(_wedge(20))
+    assert len(said) == 1 and said[0].startswith('drawn edge') and 'RISKY' not in said[0], said
 
 
 def test_a_sound_claw_and_a_slit_of_air_as_narrow_say_nothing():

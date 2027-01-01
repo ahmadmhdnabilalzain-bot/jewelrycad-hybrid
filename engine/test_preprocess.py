@@ -231,6 +231,32 @@ def test_a_see_through_stone_inside_the_metal_stays():
             assert P.iou(got, truth) > 0.99, (name, P.iou(got, truth))
 
 
+def test_a_clear_stone_is_no_opening_and_a_shadowed_opening_is_no_stone():
+    """A matting model sees through a clear stone in its setting and leaves a hole there. It is filled by its colour; the
+    bore beside it stays open, lit or in deep shadow. The same colour as the backdrop cannot be told: it stays a hole."""
+    m = ring_mask()
+    yy, xx = np.mgrid[0:H, 0:W]
+    stone, bore = np.hypot(yy - 330, xx - 700) < 40, np.hypot(yy - 520, xx - 700) < 148
+    beige, noise = np.array([.79, .63, .47]), np.random.default_rng(0).normal(0, .03, (H, W, 3))
+    was = P.model_matte
+    try:
+        P.model_matte = lambda rgb, *a, **k: (m & ~stone).astype(np.float32)      # what the model answered for the stone
+        for shade in (1.0, .5, .2):
+            for name, colour, filled in (("clear stone over gold", (.49, .31, .17), True), ("backdrop's own", beige * .5, False)):
+                rgb = np.where(m[..., None], (.8, .6, .2), beige)
+                rgb[bore & ~m] = beige * shade
+                rgb[stone] = colour
+                photo = Image.fromarray((np.clip(rgb + noise, 0, 1) * 255).astype(np.uint8))
+                r = P.preprocess(photo, "birefnet")
+                assert bool(r.mask[330, 700]) is filled and not r.mask[520, 700], (name, shade)
+                x0, y0, x1, y1 = r.info["crop_xyxy"]
+                side = r.info["square_side"]
+                at = (700 - round((x0 + x1) / 2 - side / 2), 330 - round((y0 + y1) / 2 - side / 2))
+                assert (r.image.getpixel(at)[3] == 255) is filled, (name, shade, r.image.getpixel(at))
+    finally:
+        P.model_matte = was
+
+
 if __name__ == "__main__":
     test_alpha_halo()
     test_classical_shadow()
@@ -240,4 +266,5 @@ if __name__ == "__main__":
     test_the_glow_round_a_transparent_picture_is_not_metal()
     test_a_job_is_laid_without_the_glow()
     test_a_see_through_stone_inside_the_metal_stays()
+    test_a_clear_stone_is_no_opening_and_a_shadowed_opening_is_no_stone()
     print("preprocess: all checks passed")
