@@ -119,7 +119,7 @@ decisions:
 
   isl_mens_ring_metal:
     question: What metal and weight is a Muslim man's ring by custom?
-    when: a man's ring for a Muslim customer
+    when: "a man's ring for a Muslim customer; religion or faith forbids gold to men, observant man, religious reasons, weight limit"
     for: [ring.signet.mens, style.arabian_amulet]
     page: 'agent/skills/islamic_work.md#7. Men rings'
     answer: "Ask; many Muslim men avoid gold of any colour (white gold is gold), and wear silver; platinum is disputed. Some keep silver under about 4.35 to 6 g without the stone, others name no limit; measure it. Default to silver 925 only when told. Give no ruling. Wrong: a gold ring delivered to a man who does not wear gold is returned"
