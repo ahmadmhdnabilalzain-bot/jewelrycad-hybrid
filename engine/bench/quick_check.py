@@ -171,9 +171,9 @@ def _patch_line(patch: dict) -> str:
             f"at {patch['centre']}")
 
 
-def _gauges(piece: Piece, cast: dict, karat: int) -> list[str]:
+def _gauges(piece: Piece, metal: trimesh.Trimesh, cast: dict, karat: int) -> list[str]:
     """What castability refuses: the reasons, the gate's rejects with their places, and the thin places it leaves out."""
-    gate = quality.gauge_check(piece.metal, piece.order.kind, karat, cast)
+    gate = quality.gauge_check(metal, piece.order.kind, karat, cast)
     told = {str(r['where']) for r in gate['rejects']}
     return (checklist.casting_failures(cast) + [f'quality gate: {quality.reject_text(r)}' for r in gate['rejects']]
             + [f'casting: thickness: {_patch_line(x)}' for x in _thin_patches(cast, 'fail') if str(x['centre']) not in told])
@@ -194,8 +194,9 @@ def thin_metal(piece: Piece) -> tuple[list[str], list[str]]:
     `machines` names only the thinnest wall and wire; thin: every place under a casting service's floor, by kind, as the
     sign-off's notes tell it."""
     karat = int(piece.order.karat.rstrip('k'))
-    cast, skin = castability.analyse(piece.metal.triangles, kind=piece.order.kind, karat=karat, scale=1.0, stones=list(piece.stones))   # mm
-    refused = _gauges(piece, cast, karat)
+    metal = _as_sent(piece.metal)
+    cast, skin = castability.analyse(metal.triangles, kind=piece.order.kind, karat=karat, scale=1.0, stones=list(piece.stones))   # mm
+    refused = _gauges(piece, metal, cast, karat)
     if skin is None:                                  # no closed solid: refused above, and there is no skin to measure
         return refused, []
     refused += machines.no_route(_machine_answers(machines.measure(skin)))

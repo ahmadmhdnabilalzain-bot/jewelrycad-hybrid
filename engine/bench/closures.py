@@ -133,6 +133,7 @@ class Pin:
     formed: str = ''
     with_open: str = ''         # a closure's name: the pin is put in while that one is open
     cement: str = ''            # the bought body it is set into with wet cement: its way in is into that one
+    ends: tuple = ()            # loose bodies riveted over or screwed on the pin's ends, after it is in: they keep it
 
 
 # ------------------------------------------------------------------------------------------------------- the bodies
@@ -179,7 +180,7 @@ def _numbers(x):
 
 def pin_from(row: dict) -> Pin:
     return Pin(str(row['name']), _numbers(row['way']), str(row['formed']), str(row.get('with_open', '')),
-               str(row.get('cement', '')))
+               str(row.get('cement', '')), tuple(map(str, row.get('ends', ()))))
 
 
 def closure_from(row: dict, pressed: list) -> Closure:
@@ -375,7 +376,8 @@ def _pin_state(name: str, declared: Pin | None, bodies: dict, cast: dict, closur
         if name in cast or declared.cement in cast or declared.cement not in bodies:
             return None, f'{name}: only a bought part is set in cement, into a bought part; "{declared.cement}" or the pin is not'
         return there[declared.cement], ''
-    return _sum(v for k, v in there.items() if k != name and k not in screwed), ''
+    later = set(declared.ends) if declared else set()             # they go on after the pin is in
+    return _sum(v for k, v in there.items() if k != name and k not in screwed and k not in later), ''
 
 
 def _left_free(c: Closure, bodies: dict, links) -> tuple[dict, str]:

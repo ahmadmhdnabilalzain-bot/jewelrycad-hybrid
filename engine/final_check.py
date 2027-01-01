@@ -12,8 +12,8 @@ What is measured, and the verify check each result counts under (Result.group):
 
     watertight    stl.closed        the STL as a reader welds it: no open, non-manifold or degenerate geometry
                   bodies            loose solids against the number the order asks for (ring 1, earring pair 2, ...)
-                  voids             sealed hollows (trapped resin, weight that is not there)
-                  hollow.drain      hollows open only by holes too small for resin and investment to leave
+                  voids             sealed hollows (trapped print material, weight that is not there)
+                  hollow.drain      hollows open only by holes too small for investment (and a resin print's resin) to leave
                   overlap           metal covered twice by overlapping shells, or a shell turned inside out
                   3dm.*             the 3DM's metal is the STL's: volume, bounding box, bodies
     ring_id       ring.size         largest circle that fits through the hole over the full width, against the order;
@@ -371,7 +371,7 @@ def _voids(sh: Shells, expected: Expected) -> Result:
     return Result('voids', 'watertight', FAIL if bad else PASS, worst, limit, 'mm3',
                   'castability_proven.json print.cavity_mm3',
                   '; '.join(f'{-sh.volume[i]:.3f} mm3 at {_xyz(sh.centre[i])}' for i in bad[:4]),
-                  'sealed hollow: resin stays trapped in it' if bad else '')
+                  'sealed hollow: resin or support wax stays trapped in it' if bad else '')
 
 
 def _openings(fits, edt, c: int, p: float, probe: float, necks) -> tuple[float, list[float]]:
@@ -418,7 +418,7 @@ def check_drain(metal: trimesh.Trimesh, expected: Expected | None = None) -> Res
 
 
 def _drain(metal: trimesh.Trimesh) -> Result:
-    """Air a DRAIN_HOLE_MM probe fits in and cannot leave: a hollow drained too small for resin and investment to get
+    """Air a DRAIN_HOLE_MM probe fits in and cannot leave: a hollow drained too small for investment (or a print's resin) to get
     out. Read on a grid, the metal by rays. A fully sealed hollow is `voids`' too."""
     p, probe = DRAIN_PITCH_MM, DRAIN_HOLE_MM / 2
     cross, xy = MR.lattice(np.asarray(metal.triangles), p)
@@ -465,7 +465,7 @@ def _drain(metal: trimesh.Trimesh) -> Result:
     value, worst, ways, area = max(held or noted)
     at = np.argwhere(fits == worst).mean(0) - margin
     where = _xyz([*(xy[0] + at[:2] * p), z0 + at[2] * p])
-    said = (f'a hollow with no {DRAIN_HOLE_MM:g} mm way out: resin and investment stay in it' if held else
+    said = (f'a hollow with no {DRAIN_HOLE_MM:g} mm way out: investment, and resin from a resin print, stay in it' if held else
             f'no {DRAIN_HOLE_MM:g} mm way out ({ways} openings, {area:.0f} mm2 together): caster, check that it washes out')
     return Result('hollow.drain', 'watertight', FAIL if held else WARN, value, 0.0, 'mm3', source, where, said)
 
@@ -961,9 +961,10 @@ def check_pendant_size(metal: trimesh.Trimesh, expected: Expected) -> list[Resul
     if expected.length_mm is None:  # the job path has no ordered size; bench.checklist.sign_off refuses that
         return []
     got = float(max(np.ptp(metal.bounds, 0)[:2]))
-    over = max(got - expected.length_mm - PENDANT_BAIL_MM, 0.0) - max(expected.length_mm - got, 0.0)
-    return [Result('pendant.size', 'ring_id', PASS if abs(over) <= EARRING_TOL_MM else FAIL, got, expected.length_mm,
-                   'mm', f'the order, +-{EARRING_TOL_MM} mm and up to {PENDANT_BAIL_MM:.1f} mm of cast bail', '',
+    bail = 0.0 if expected.category in ('brooch', 'head_ornament') else PENDANT_BAIL_MM      # these cast none
+    over = max(got - expected.length_mm - bail, 0.0) - max(expected.length_mm - got, 0.0)
+    return [Result(f'{expected.category}.size', 'ring_id', PASS if abs(over) <= EARRING_TOL_MM else FAIL, got, expected.length_mm,
+                   'mm', f'the order, +-{EARRING_TOL_MM} mm' + (f' and up to {bail:.1f} mm of cast bail' if bail else ''), '',
                    f'{got - expected.length_mm:+.2f} mm off')]
 
 
@@ -1541,7 +1542,7 @@ def check_mesh(metal: trimesh.Trimesh, expected: Expected, stones: list | None) 
         out += check_bracelet_size(metal, expected)
     elif expected.category == 'earring':
         out += check_earring_length(metal, expected)
-    elif expected.category == 'pendant':
+    elif expected.category in ('pendant', 'brooch', 'head_ornament'):
         out += check_pendant_size(metal, expected)
     out += check_weight(float(Shells.of(metal).volume.sum()), expected)
     surface = _surface(metal)

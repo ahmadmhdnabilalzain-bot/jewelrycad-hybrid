@@ -192,3 +192,5 @@ places:
   axes: [view]
   rows: [back_of_one_photo_animal]
   state: weak
+- {decision: which software, axes: [detail], rows: [sculpt_software_choice], state: weak}
+- {decision: trade and rare builds of sculpted heads, axes: [detail], rows: [portrait_likeness], state: weak}

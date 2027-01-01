@@ -3814,6 +3814,14 @@ questions:
   times: 0
   improvised: ''
   status: open
+- question: "What allowance on the girdle does a stone cast in place need in a wax pattern?"
+  proposal: "keep +0.03 mm: from resin, no wax figure found (one search, dental results only)"
+  matters: breaks
+  kind: any
+  to_close: a caster's word or a test casting
+  times: 0
+  improvised: ''
+  status: open
 - row: gold_elastic_modulus
   question: What is the elastic (Young's) modulus of 18k yellow and rose casting gold, as cast, cold worked and age hardened?
   proposal: 85 GPa (engine/joints/catches.py E_GOLD, a textbook value with no source). It sets every strain limit, yield
@@ -4280,6 +4288,258 @@ questions:
   improvised: ''
   status: open
 - row: snake_coil_ring_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: sculpt_software_choice
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: brand_design_copy
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: fede_ring_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: armlet_fit
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: magnetic_clasp_use
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: finger_size_changes
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: surprise_ring_size
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: stone_breaks_in_setting
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: order_approval_and_deposit
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: warranty_offer
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: insurance_valuation
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: old_gold_valuation
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: wedding_band_thickness
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: solid_bangle_thickness
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: chain_style_strength
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: necklace_front_curve
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: toi_et_moi_heads
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: link_bracelet_last_join
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: pearl_glue_life
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: platinum_insert_in_gold
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: rose_gold_cracked
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: electroforming_earrings
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: filled_gold_disclosure
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: claddagh_proportions
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: niello_on_gold
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: portrait_likeness
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: front_back_earring
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: double_clip_brooch
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: convertible_diadem
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: armour_ring_joint
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_sweeper_balance
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: flip_pendant_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: body_chain_break_safe
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: screw_barrel_clasp
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: lacy_pendant_loop
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: cast_burnout
   matters: not sorted
   kind: any
   to_close: a source opened for the figure, or the caster's or maker's word

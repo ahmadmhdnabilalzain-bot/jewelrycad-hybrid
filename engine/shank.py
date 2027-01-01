@@ -24,6 +24,7 @@ from dataclasses import dataclass
 import numba as nb
 import numpy as np
 import trimesh
+import shells as _canon
 
 # ---------------------------------------------------------------------------------------------
 # Ring size conversion
@@ -310,7 +311,7 @@ def solid_bodies(mesh, min_volume_mm3=1e-3, touch_mm=TOUCH_MM):
     floating. A ring must be one body: a detached head is an uncastable part."""
     import manifold3d as m3d
 
-    shells = mesh.split(only_watertight=False) if len(mesh.faces) else []
+    shells = _canon.split(mesh) if len(mesh.faces) else []
     mans = []
     for sh in shells:
         mm = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(sh.vertices, np.float32),

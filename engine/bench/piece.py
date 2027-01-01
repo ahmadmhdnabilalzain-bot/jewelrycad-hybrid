@@ -24,6 +24,7 @@ import final_check
 
 from .camera import Camera
 from .checklist import Order
+import shells
 
 
 MARK_SIDE, MARK_STEP = 16, 3      # a mark: which way the grey steps over a 16 x 16 thumbnail, two bits a place
@@ -136,7 +137,7 @@ def shape_of(piece: Piece) -> str:
 
 
 def _castings(metal: trimesh.Trimesh) -> list[trimesh.Trimesh]:
-    return sorted(metal.split(only_watertight=False), key=lambda m: tuple(m.bounds.mean(0).round(3)))
+    return sorted(shells.split(metal), key=lambda m: tuple(m.bounds.mean(0).round(3)))
 
 
 def nearest_casting(castings: list[trimesh.Trimesh], points) -> int:
