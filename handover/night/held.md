@@ -31,12 +31,15 @@ rehearsal_r2 builds with no stones.
 height, tilt. `bench.setter`: whether a tool gets there. None asks a claw's height before it is bent.
 
 ## Set gold that was never cast is REFUSED (`held.gold_refusal`: over the piece, 0.01 mm3 a stone)
-Would refuse by the table: met447021 (+9.08), ring008 (+0.65 at 1.0 mm reach), scrollband's old `pressed`.
-No set drawing: told with the stone count; rg154, rg173, rg193, rg230 have none.
-Cure: `claws.press(metal, stones, claws=())` (claws, rims); `claws.raise_grains(metal, stones, grains)` (beads,
-from posts or the face; ring008: 52 grains, set under cast, 96 % of each there). press adds small through-gaps to
-the set picture only (genus met447021 3 to 32, scrollband 4 to 24). A faceted stone's collet at or above its lip floor
-with open air outside is no hollow wall any more; flat backs keep the open line (test_planted_faults expects it).
+Would refuse by the table: met447021, ring008, scrollband's old `pressed`. No set drawing: told with the stone
+count; rg154, rg173, rg193, rg230 have none.
+Cure: `claws.press(metal, stones, claws)` (claws, rims); `claws.raise_grains(metal, stones, grains)` (beads).
+press raises unless its result gains no gold, loses none (0.01 mm3 a stone) and every stone is retained. A rim level
+now stops where it meets the stone (it used to be driven in and trimmed: 0.12 mm3 off a plain collet).
+Real pieces: rg173, rg230 pass. Refused: ring008 and scrollband (not retained), met447021 (1.85 mm3), owl (0.22).
+Open: small gaps where shared walls split (seen on met447021 and scrollband before they were refused).
+A faceted stone's collet at or above its lip floor with open air outside is no hollow wall any more; flat backs keep
+the open line (test_planted_faults expects it).
 
 ## Do the three finished pieces hold their stones (measured, folders untouched; gold over the stone 10 % of the crown run)
 rg193 7 of 7 as cast. rg173 8 of 8: seven as cast, the bezel after its push (0.10 in). rg154 12 of 14:

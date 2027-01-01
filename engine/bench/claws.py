@@ -458,6 +458,10 @@ def _pushed_rim(man: m3d.Manifold, stone, read: tuple, spoken: list, others: lis
         return None
     mouth = 1.0 + gap / half.min()
     c = mouth ** 2 - (1.0 - held.LIP_MM / half.min()) ** 2
+    gem = seats.trimesh_to_manifold(export.gem_mesh(stone)).transform(_inverse(place))
+    heights = np.linspace(0.0, top + 0.05, 64)
+    stands = np.array([max((float(np.hypot(*(np.asarray(q) / half).T).max()) for q in gem.slice(float(z)).to_polygons()), default=0.0)
+                       for z in np.maximum(heights, 1e-3)])      # how far out the stone itself stands at each height
 
     def unit(v):
         return np.hypot(v[:, 0] / half[0], v[:, 1] / half[1])
@@ -466,7 +470,9 @@ def _pushed_rim(man: m3d.Manifold, stone, read: tuple, spoken: list, others: lis
         r = np.maximum(unit(p), 1e-9)
         up = np.clip(p[:, 2] / full, 0.0, 1.0)
         p = p.copy()
-        p[:, :2] *= (np.sqrt(np.maximum(r ** 2 - c * up ** 2, 0.0)) / r)[:, None]
+        # never into the stone: a level stops where it meets it, and so keeps all its gold
+        pull = np.minimum(c * up ** 2, np.maximum(mouth ** 2 - np.interp(p[:, 2], heights, stands) ** 2, 0.0))
+        p[:, :2] *= (np.sqrt(np.maximum(r ** 2 - pull, 0.0)) / r)[:, None]
         return p
     return wall.transform(place), (wall + foot).simplify(0.002).refine_to_length(0.15).warp_batch(bend).transform(place), room
 
@@ -475,7 +481,14 @@ def press(metal: trimesh.Trimesh, stones, claws: list = ()) -> trimesh.Trimesh:
     """THE set state of a casting: its own claws and rims pushed over the stones, never gold drawn again.
     claws: the solids the claws are drawn as when set, which say only how far in each tip goes; the cast claw is sheared
     there. Every walled stone (held.walled) has its cast rim closed until it stands held.LIP_MM over the edge. Both keep
-    their gold and the stones then only take some away. The sum is proved before the result is returned."""
+    their gold.
+
+    A piece calls it once, with its stones and the claws it draws as set (its placed pegs), and hands the result over as
+    the set state; claws=() where only rims are pushed:
+        as_set = claws.press(metal, stones, [peg.translate(at) for at in places])
+
+    Proved before the result is returned, else ClawError: no more gold than is cast and none lost (held.GOLD_TOL_MM3 a
+    stone), no body loose, every stone retained. It bends claws and rims; for grains use raise_grains."""
     man = seats.trimesh_to_manifold(metal)
     stones = [quality._export_stone(s) for s in stones]
     bent, taken = [], []
@@ -520,6 +533,7 @@ def press(metal: trimesh.Trimesh, stones, claws: list = ()) -> trimesh.Trimesh:
             bent.append(pushed[1])
             rooms.append(pushed[2])
     if not bent:
+        _proved(man, man, stones)
         return metal
     union = lambda solids: m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
     shut = (man - union(taken)) + (union(bent) - union(gems))
@@ -530,7 +544,21 @@ def press(metal: trimesh.Trimesh, stones, claws: list = ()) -> trimesh.Trimesh:
     made = held.gold_lines(metal, out, stones)
     if made:
         raise ClawError('; '.join(made))
+    _proved(man, seats.trimesh_to_manifold(out), stones)
     return out
+
+
+def _proved(cast: m3d.Manifold, shut: m3d.Manifold, stones) -> None:
+    """What press promises of its result. Bending never loses gold, and a set stone is retained (cad.quality)."""
+    lost = cast.volume() - shut.volume()
+    if lost > held.GOLD_TOL_MM3 * len(stones):
+        raise ClawError(f'press: {lost:.2f} mm3 of gold lost over {len(stones)} stones ({held.GOLD_TOL_MM3} mm3 a stone allowed): '
+                        'more stands within reach than the claw or rim to be bent, and it would be squeezed into the stone')
+    loose = [f'stone {r["stone"]} ({r["setting"]}): {w}' for r in quality.stone_checks(shut, stones)['rows'] if not r['retained']
+             for w in r['problems'] if w.startswith('not retained')]
+    if loose:
+        raise ClawError('press: ' + '; '.join(loose[:held.SHEET_STONES]) + (f' and {len(loose) - held.SHEET_STONES} more' if len(loose) > held.SHEET_STONES else '')
+                        + '. press bends claws and rims; for a grain cut the post as deep as its grain takes (claws.raise_grains)')
 
 
 def raise_grains(metal: trimesh.Trimesh, stones, grains: list) -> trimesh.Trimesh:
