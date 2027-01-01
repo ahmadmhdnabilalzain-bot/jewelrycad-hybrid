@@ -2,6 +2,7 @@
 import sys
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -60,17 +61,14 @@ def test_a_mark_of_one_lone_edge_is_read_wherever_the_piece_lies():
     on_top = plate.edges_unique[(ends[..., 2] > .49).all(1) & (np.abs(ends[..., :2]).max(axis=(1, 2)) < .6)]
     v[on_top[0], 2] -= .003
     assert sharp(trimesh.Trimesh(v, plate.faces)) == sharp(plate) + 1
-    rng, met = np.random.default_rng(5), 0
-    for _ in range(2000):                                          # about one place in a hundred rounds that way
-        turn = trimesh.transformations.random_rotation_matrix(rng.random(3))[:3, :3]
-        laid = v @ turn.T + rng.uniform(-30, 30, 3)
-        low, high = laid[on_top[0]].min(0), laid[on_top[0]].max(0)
-        if (np.linalg.norm(laid[on_top[0]] - (low + high) / 2, axis=1) > np.linalg.norm(high - low) / 2).all():
-            assert nicks.find(trimesh.Trimesh(laid, plate.faces, process=False)) == []
-            met += 1
-            if met == 3:
-                return
-    raise AssertionError('no place rounds that way any more: the test proves nothing')
+    bent = trimesh.Trimesh(v, plate.faces, process=False)
+    # which places round that way depends on the CPU (one in a hundred with AVX-512, none found without), so the hair is taken here
+    norm = np.linalg.norm
+    a_hair_short = lambda x, axis=None: norm(x, axis=axis) if axis is not None else np.nextafter(norm(x), 0)
+    with mock.patch.object(np.linalg, 'norm', a_hair_short):
+        two = bent.vertices[on_top[0]]
+        assert (norm(two - two.mean(0), axis=1) > np.linalg.norm(two[1] - two[0]) / 2).all(), 'the ends are not past half the edge'
+        assert nicks.find(bent) == []
 
 
 def _pave_row(deep: float = 0.0) -> tuple[trimesh.Trimesh, np.ndarray]:
