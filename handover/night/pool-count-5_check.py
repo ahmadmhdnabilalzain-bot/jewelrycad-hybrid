@@ -52,4 +52,12 @@ for level in ['C', 'U', 'R', None]:
 fit = [q for q in V if V[q]['verdict'] == 'F']
 page_only = [q for q in fit if 'search' not in shown(q)]
 print('FIT through search alone', rate(len(fit) - len(page_only), 300), '; through the reading page only', len(page_only))
+# asked-before split: the ids listed in the report as not asked before (a reader's judgement, not recomputed)
+report = (here / 'pool-count-5.md').read_text()
+new = re.findall(r'Q\d{3}', report.split('Not asked before:')[1].split('"Nearly the same"')[0])
+assert len(new) == len(set(new)) == 43
+for name, ids in [('asked before', sorted(set(V) - set(new))), ('not asked before', new)]:
+    c = collections.Counter(V[q]['verdict'] for q in ids)
+    print(name, len(ids), dict(c), 'M+H', rate(c['M'] + c['H'], len(ids)))
+    print('  levels', dict(collections.Counter(R[q]['level'] for q in ids)))
 print('all checks passed')
