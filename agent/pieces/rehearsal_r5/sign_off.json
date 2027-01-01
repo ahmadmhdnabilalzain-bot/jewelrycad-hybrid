@@ -2,36 +2,60 @@
  "castable": true,
  "failing": [],
  "notes": [
-  "casting: thickness: 3 patches under the engine floor, above the fail floor (designer gauges 0.18-0.25)",
-  "casting: flow: 40 masses need their own feeder (0 severe); 1061 abrupt thick-to-thin steps",
-  "casting: clearance: 2 gaps, min 0.2974 mm, under the 0.3 rule",
-  "bangle.inside:: the order has no length: check the size at the bench"
+  "machines: 1 of 10 printers and 10 of 10 casting machines accept this piece. Most refuse for one reason (5 of the 9 that refuse): detail 0.05 mm at [-25.03, 30.95, -6.68], too fine for them.",
+  "casting: flow: 42 masses need their own feeder (0 severe); 98 abrupt thick-to-thin steps; hot-spot feeders 12 to 14 over 4 grid poses; the worst counts",
+  "casting: clearance: 2 gaps, min 0.1731 mm: the parts fuse into one casting, as in the proven file 20 0.0369; open to >= 0.3 if they must move",
+  "bangle.inside:: the order has no length: check the size at the bench",
+  "rubber mould: 55% of the skin is shaded from both halves pulled along y: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
+  "setter: tightest: stone 0 has 0.03 mm to spare on its way in",
+  "hinge: arm_right and clasp_tongue and endbar_right and barpin_right and chain_right_1 and chain_right_2 and chain_right_3 and chain_right_4 turns free to 15 degrees",
+  "hinge: arm_left and clasp_box and endbar_left and barpin_left and chain_left_1 and chain_left_2 and chain_left_3 and chain_left_4 turns free to 15 degrees",
+  "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
+  "look at the photo: hole or reflection? The build sees through at: hole of 0.73 mm at (2138, 1963) px, 36.5 mm from stone 55 (cabochon 4.10x3.30 mm); hole of 0.64 mm at (1105, 2021) px, 3.8 mm from stone 55 (cabochon 4.10x3.30 mm); hole of 0.60 mm at (1026, 2053) px, 3.7 mm from stone 54 (cabochon 4.10x3.30 mm); hole of 0.60 mm at (946, 2085) px, 3.9 mm from stone 53 (cabochon 4.10x3.30 mm); hole of 0.49 mm at (1165, 1996) px, 4.2 mm from stone 55 (cabochon 4.10x3.30 mm); hole of 0.39 mm at (887, 2109) px, 3.9 mm from stone 53 (cabochon 4.10x3.30 mm)",
+  "RISKY: 103 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.28 mm: the designer gauges allow it, the factory may refuse it",
+  "RISKY: 7 blades, thinnest first: 0.41 mm at [-29.45, -31.89, -0.89], 0.41 mm at [13.66, -25.89, 0.73], 0.41 mm at [-22.97, -30.31, -0.04], 0.41 mm at [18.32, -29.58, -0.35], 0.41 mm at [15.38, -28.48, 0.14], 0.41 mm at [-26.56, -30.76, -0.83], 0.46 mm at [-23.19, -36.49, -1.88]",
+  "RISKY: 54 bars, thinnest first: 0.28 mm at [6.31, 39.3, -0.49], 0.29 mm at [24.08, 32.08, 0.49], 0.29 mm at [-19.13, 35.39, -1.1], 0.30 mm at [3.73, 39.62, 1.11], 0.30 mm at [21.41, 34.02, -0.56], 0.30 mm at [-9.69, 38.67, -0.43], 0.31 mm at [-34.69, 11.59, 0.89], 0.31 mm at [-23.57, 32.44, 1.12], 0.31 mm at [9.6, 38.67, -0.51], 0.31 mm at [14.23, 37.45, -1.07], 0.31 mm at [34.38, 14.01, 0.32], 0.31 mm at [34.77, 10.36, 0.04], and 42 thicker ones",
+  "RISKY: 42 tips, thinnest first: 0.30 mm at [-24.11, -32.96, 2.15], 0.30 mm at [-28.92, -38.38, 2.16], 0.30 mm at [-25.22, -36.9, 2.16], 0.30 mm at [-20.4, -31.47, 2.16], 0.31 mm at [-26.43, -33.91, 2.16], 0.31 mm at [-22.9, -35.95, 2.15], 0.31 mm at [-21.53, -35.4, 2.15], 0.31 mm at [-19.19, -34.46, 2.16], 0.31 mm at [-22.73, -32.43, 2.15], 0.31 mm at [-30.14, -35.38, 2.15], 0.31 mm at [-27.79, -34.46, 2.15], 0.31 mm at [-26.62, -37.44, 2.16], and 30 thicker ones",
+  "narrow gap: 458.5 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.16 mm: it may fill in the casting",
+  "barpin_left: has a straight way in",
+  "barpin_right: has a straight way in",
+  "pin_left: put in, then its 2.84 mm head is peened at the bench",
+  "pin_right: put in, then its 2.84 mm head is peened at the bench",
+  "screw of endbar_left: right-hand thread 0.25 mm, 0.021 mm play a side, held against a straight pull",
+  "screw of endbar_right: right-hand thread 0.25 mm, 0.021 mm play a side, held against a straight pull",
+  "standard: BELOW  crispness 0.06 (designers 0.145 reserved-08 to 1 Ring021.stl): edge crispness, 1 = a knife edge. Do: keep a crisp edge where one form lies over another"
  ],
- "grams": 71.57,
+ "grams": 88.926,
  "findings": [
   "pin_left",
   "pin_right",
   "endbar_left",
+  "barpin_left",
   "chain_left_1",
   "chain_left_2",
   "chain_left_3",
   "chain_left_4",
   "endbar_right",
+  "barpin_right",
   "chain_right_1",
   "chain_right_2",
   "chain_right_3",
   "chain_right_4"
  ],
  "remarks": [
-  "Hinge pins: thread the arm, then solder the second flower head.",
+  "Hinge pins: 2.0 mm hard 18k wire with a second cast flower soldered on its front end. Push each in from the front through the six knuckles, lay the cast back flower over its end and peen the end; the arm must still fall by its own weight.",
+  "Clasp box: age hardening is NOT optional. Its spring is the front strip of its floor; as cast it stays bent at the first opening. Order an 18k yellow alloy that can be age hardened; heat and time from the alloy maker's sheet. All soldering first, then harden, then polish; no soldering and no heat on the box afterwards, repairs included. Set the stones after hardening.",
+  "To open: press the tab beside the box towards the wrist and draw the bar out. The spring wears with use: look at it at every service.",
+  "End bars: hold the stirrup over the end of the arm, push its pin in from behind and screw it into the coil.",
   "Chains and end bars are bought; assemble after casting.",
-  "Cubic zirconia cabochons, bezel set after casting."
+  "Cubic zirconia cabochons, bezel set after casting.",
+  "nicks not judged by measuring on: left (59%), right (59%), front (34%), back (36%), bottom (69%), top (64%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
  ],
- "faces": 1400314,
+ "faces": 2552846,
  "size_mm": [
-  71.11,
-  80.01,
-  17.01
+  70.61,
+  79.81,
+  17.49
  ],
  "stone_plan": {
   "stone_type": "cz",
@@ -42,10 +66,64 @@
     "kind": "Cubic zirconia",
     "shape": "cabochon",
     "size_mm": [
+     4.0,
+     3.0
+    ],
+    "count": 26,
+    "setting": "bezel",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, then the lip is pushed over (BZ-023)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "cabochon",
+    "size_mm": [
      3.0,
      3.0
     ],
-    "count": 1,
+    "count": 10,
+    "setting": "bezel",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, then the lip is pushed over (BZ-023)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "cabochon",
+    "size_mm": [
+     3.6,
+     2.9
+    ],
+    "count": 12,
+    "setting": "bezel",
+    "set": "after casting",
+    "why": [
+     "setter-set by choice"
+    ],
+    "tool": "setting bur of the stone size, then the lip is pushed over (BZ-023)",
+    "seat_allowance_mm": 0.0,
+    "heat": "the stone never sees the flask: it is set after casting",
+    "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
+   },
+   {
+    "kind": "Cubic zirconia",
+    "shape": "cabochon",
+    "size_mm": [
+     2.5,
+     2.5
+    ],
+    "count": 4,
     "setting": "bezel",
     "set": "after casting",
     "why": [
@@ -75,8 +153,9 @@
     "shrinkage": "the metal shrinks about 1 % in casting (alloy.shrink.allowance.morris); the files are true size, scaled on request (export shrink_factor)"
    }
   ],
+  "casting": null,
   "steps": [
-   "print resin",
+   "wax pattern: printed, or injected from a rubber mould",
    "invest",
    "burnout",
    "cast",
@@ -89,80 +168,564 @@
   ]
  },
  "files": {
-  "stl": "/tmp/claude-0/s/107554850589/scratchpad/out4/standard/rehearsal_r5_piece_18Y_v1_mm.stl",
-  "3dm": "/tmp/claude-0/s/107554850589/scratchpad/out4/standard/rehearsal_r5.3dm",
-  "pdf": "/tmp/claude-0/s/107554850589/scratchpad/out4/standard/rehearsal_r5_spec.pdf",
-  "manifest": "/tmp/claude-0/s/107554850589/scratchpad/out4/standard/rehearsal_r5_manifest.json"
+  "stl": "rehearsal_r5_piece_18Y_v1_mm.stl",
+  "3dm": "rehearsal_r5.3dm",
+  "pdf": "rehearsal_r5_spec.pdf",
+  "manifest": "rehearsal_r5_manifest.json"
  },
  "machines": {
   "measures": {
    "wall": {
-    "mm": 0.209,
+    "mm": 0.331,
     "at": [
-     33.72,
-     10.24,
-     0.02
+     15.76,
+     36.84,
+     -5.78
     ]
    },
    "wire": {
-    "mm": 0.214,
+    "mm": 0.343,
     "at": [
-     33.74,
-     9.92,
-     -0.09
+     13.71,
+     37.51,
+     5.57
     ]
    },
    "gap": {
-    "mm": 0.076,
+    "mm": 0.119,
     "at": [
-     26.45,
-     19.82,
-     6.73
+     -33.74,
+     5.94,
+     0.21
     ]
    },
    "detail": {
-    "mm": 0.052,
+    "mm": 0.051,
     "at": [
-     33.49,
-     14.37,
-     -5.74
+     -25.03,
+     30.95,
+     -6.68
     ]
    },
    "spot": {
-    "mm": 0.207,
+    "mm": 0.305,
     "at": [
-     33.92,
-     10.19,
-     0.05
+     -24.08,
+     -32.79,
+     2.18
     ]
    },
    "size_mm": [
-    71.1,
-    80.01,
-    17.01
+    70.6,
+    79.81,
+    17.49
    ],
    "cut": {
-    "mm": 0.39,
+    "mm": 0.142,
     "at": [
-     34.94,
-     9.99,
-     1.46
+     -26.0,
+     25.44,
+     -8.0
     ],
-    "open_deg": 90,
-    "surface_mm": 0.78,
-    "depth_mm": 0.343
+    "open_deg": 106,
+    "surface_mm": 0.29,
+    "depth_mm": 0.096
    },
-   "unmeasured_cuts": []
+   "unmeasured_cuts": [
+    {
+     "mm": 0.134,
+     "at": [
+      -25.44,
+      25.41,
+      -8.05
+     ],
+     "open_deg": 124,
+     "surface_mm": 0.281,
+     "depth_mm": 0.071
+    },
+    {
+     "mm": 0.134,
+     "at": [
+      -25.44,
+      25.41,
+      8.05
+     ],
+     "open_deg": 124,
+     "surface_mm": 0.281,
+     "depth_mm": 0.071
+    },
+    {
+     "mm": 0.134,
+     "at": [
+      25.44,
+      25.41,
+      -8.05
+     ],
+     "open_deg": 124,
+     "surface_mm": 0.281,
+     "depth_mm": 0.071
+    },
+    {
+     "mm": 0.134,
+     "at": [
+      25.44,
+      25.41,
+      8.05
+     ],
+     "open_deg": 124,
+     "surface_mm": 0.281,
+     "depth_mm": 0.071
+    },
+    {
+     "mm": 0.139,
+     "at": [
+      -29.62,
+      17.91,
+      -8.04
+     ],
+     "open_deg": 124,
+     "surface_mm": 0.301,
+     "depth_mm": 0.073
+    },
+    {
+     "mm": 0.139,
+     "at": [
+      -29.62,
+      17.91,
+      8.04
+     ],
+     "open_deg": 124,
+     "surface_mm": 0.301,
+     "depth_mm": 0.073
+    },
+    {
+     "mm": 0.139,
+     "at": [
+      29.62,
+      17.91,
+      -8.04
+     ],
+     "open_deg": 124,
+     "surface_mm": 0.301,
+     "depth_mm": 0.073
+    },
+    {
+     "mm": 0.139,
+     "at": [
+      29.62,
+      17.91,
+      8.04
+     ],
+     "open_deg": 124,
+     "surface_mm": 0.301,
+     "depth_mm": 0.073
+    },
+    {
+     "mm": 0.142,
+     "at": [
+      -30.09,
+      2.65,
+      -8.08
+     ],
+     "open_deg": 140,
+     "surface_mm": 0.269,
+     "depth_mm": 0.051
+    },
+    {
+     "mm": 0.142,
+     "at": [
+      -30.09,
+      2.65,
+      8.08
+     ],
+     "open_deg": 140,
+     "surface_mm": 0.269,
+     "depth_mm": 0.051
+    },
+    {
+     "mm": 0.142,
+     "at": [
+      30.09,
+      2.65,
+      -8.08
+     ],
+     "open_deg": 140,
+     "surface_mm": 0.269,
+     "depth_mm": 0.051
+    },
+    {
+     "mm": 0.142,
+     "at": [
+      30.09,
+      2.65,
+      8.08
+     ],
+     "open_deg": 140,
+     "surface_mm": 0.269,
+     "depth_mm": 0.051
+    },
+    {
+     "mm": 0.145,
+     "at": [
+      -26.96,
+      24.6,
+      7.81
+     ],
+     "open_deg": 124,
+     "surface_mm": 0.319,
+     "depth_mm": 0.076
+    },
+    {
+     "mm": 0.145,
+     "at": [
+      26.96,
+      24.6,
+      7.81
+     ],
+     "open_deg": 124,
+     "surface_mm": 0.319,
+     "depth_mm": 0.076
+    },
+    {
+     "mm": 0.147,
+     "at": [
+      -29.69,
+      19.74,
+      -7.56
+     ],
+     "open_deg": 135,
+     "surface_mm": 0.282,
+     "depth_mm": 0.06
+    },
+    {
+     "mm": 0.147,
+     "at": [
+      29.69,
+      19.74,
+      -7.56
+     ],
+     "open_deg": 135,
+     "surface_mm": 0.282,
+     "depth_mm": 0.06
+    },
+    {
+     "mm": 0.148,
+     "at": [
+      -30.09,
+      0.13,
+      -7.44
+     ],
+     "open_deg": 130,
+     "surface_mm": 0.297,
+     "depth_mm": 0.066
+    },
+    {
+     "mm": 0.148,
+     "at": [
+      -30.09,
+      0.13,
+      7.44
+     ],
+     "open_deg": 130,
+     "surface_mm": 0.297,
+     "depth_mm": 0.066
+    },
+    {
+     "mm": 0.148,
+     "at": [
+      30.09,
+      0.13,
+      -7.44
+     ],
+     "open_deg": 130,
+     "surface_mm": 0.297,
+     "depth_mm": 0.066
+    },
+    {
+     "mm": 0.148,
+     "at": [
+      30.09,
+      0.13,
+      7.44
+     ],
+     "open_deg": 130,
+     "surface_mm": 0.297,
+     "depth_mm": 0.066
+    },
+    {
+     "mm": 0.149,
+     "at": [
+      -32.32,
+      16.06,
+      -8.46
+     ],
+     "open_deg": 151,
+     "surface_mm": 0.247,
+     "depth_mm": 0.036
+    },
+    {
+     "mm": 0.149,
+     "at": [
+      -33.76,
+      16.4,
+      8.43
+     ],
+     "open_deg": 151,
+     "surface_mm": 0.268,
+     "depth_mm": 0.038
+    },
+    {
+     "mm": 0.149,
+     "at": [
+      33.76,
+      16.4,
+      -8.43
+     ],
+     "open_deg": 151,
+     "surface_mm": 0.268,
+     "depth_mm": 0.038
+    },
+    {
+     "mm": 0.149,
+     "at": [
+      33.76,
+      16.4,
+      8.43
+     ],
+     "open_deg": 151,
+     "surface_mm": 0.268,
+     "depth_mm": 0.038
+    },
+    {
+     "mm": 0.151,
+     "at": [
+      -29.75,
+      18.6,
+      7.9
+     ],
+     "open_deg": 127,
+     "surface_mm": 0.334,
+     "depth_mm": 0.073
+    },
+    {
+     "mm": 0.151,
+     "at": [
+      29.75,
+      18.6,
+      -7.9
+     ],
+     "open_deg": 127,
+     "surface_mm": 0.334,
+     "depth_mm": 0.073
+    },
+    {
+     "mm": 0.151,
+     "at": [
+      29.75,
+      18.6,
+      7.9
+     ],
+     "open_deg": 127,
+     "surface_mm": 0.334,
+     "depth_mm": 0.073
+    },
+    {
+     "mm": 0.151,
+     "at": [
+      32.92,
+      3.96,
+      -8.5
+     ],
+     "open_deg": 150,
+     "surface_mm": 0.276,
+     "depth_mm": 0.04
+    },
+    {
+     "mm": 0.151,
+     "at": [
+      33.74,
+      4.34,
+      8.28
+     ],
+     "open_deg": 150,
+     "surface_mm": 0.287,
+     "depth_mm": 0.039
+    },
+    {
+     "mm": 0.152,
+     "at": [
+      -30.0,
+      19.1,
+      -7.96
+     ],
+     "open_deg": 128,
+     "surface_mm": 0.312,
+     "depth_mm": 0.073
+    },
+    {
+     "mm": 0.152,
+     "at": [
+      -26.29,
+      25.0,
+      -7.9
+     ],
+     "open_deg": 126,
+     "surface_mm": 0.342,
+     "depth_mm": 0.078
+    },
+    {
+     "mm": 0.152,
+     "at": [
+      -26.29,
+      25.0,
+      7.9
+     ],
+     "open_deg": 126,
+     "surface_mm": 0.342,
+     "depth_mm": 0.078
+    },
+    {
+     "mm": 0.152,
+     "at": [
+      26.29,
+      25.0,
+      -7.9
+     ],
+     "open_deg": 126,
+     "surface_mm": 0.342,
+     "depth_mm": 0.078
+    },
+    {
+     "mm": 0.152,
+     "at": [
+      26.29,
+      25.0,
+      7.9
+     ],
+     "open_deg": 126,
+     "surface_mm": 0.342,
+     "depth_mm": 0.078
+    },
+    {
+     "mm": 0.153,
+     "at": [
+      -33.33,
+      3.89,
+      -8.52
+     ],
+     "open_deg": 146,
+     "surface_mm": 0.271,
+     "depth_mm": 0.047
+    },
+    {
+     "mm": 0.153,
+     "at": [
+      -34.07,
+      3.37,
+      8.46
+     ],
+     "open_deg": 152,
+     "surface_mm": 0.278,
+     "depth_mm": 0.038
+    },
+    {
+     "mm": 0.153,
+     "at": [
+      -25.75,
+      28.72,
+      -8.51
+     ],
+     "open_deg": 148,
+     "surface_mm": 0.253,
+     "depth_mm": 0.043
+    },
+    {
+     "mm": 0.153,
+     "at": [
+      25.75,
+      28.72,
+      -8.51
+     ],
+     "open_deg": 148,
+     "surface_mm": 0.253,
+     "depth_mm": 0.043
+    },
+    {
+     "mm": 0.153,
+     "at": [
+      25.75,
+      28.72,
+      8.51
+     ],
+     "open_deg": 148,
+     "surface_mm": 0.253,
+     "depth_mm": 0.043
+    },
+    {
+     "mm": 0.154,
+     "at": [
+      -25.72,
+      28.75,
+      8.5
+     ],
+     "open_deg": 148,
+     "surface_mm": 0.253,
+     "depth_mm": 0.044
+    },
+    {
+     "mm": 0.165,
+     "at": [
+      -32.58,
+      16.81,
+      -8.43
+     ],
+     "open_deg": 146,
+     "surface_mm": 0.288,
+     "depth_mm": 0.051
+    },
+    {
+     "mm": 0.165,
+     "at": [
+      -32.58,
+      16.81,
+      8.43
+     ],
+     "open_deg": 146,
+     "surface_mm": 0.288,
+     "depth_mm": 0.051
+    },
+    {
+     "mm": 0.165,
+     "at": [
+      32.58,
+      16.81,
+      -8.43
+     ],
+     "open_deg": 146,
+     "surface_mm": 0.288,
+     "depth_mm": 0.051
+    },
+    {
+     "mm": 0.165,
+     "at": [
+      32.58,
+      16.81,
+      8.43
+     ],
+     "open_deg": 146,
+     "surface_mm": 0.288,
+     "depth_mm": 0.051
+    }
+   ]
   },
   "printers": {
    "asiga_max_x27": {
     "answer": "no",
     "why": [
-     "size [71.1, 80.01, 17.01] mm does not fit the build volume [51.8, 29.2, 75] mm"
+     "size [70.6, 79.81, 17.49] mm does not fit the build volume [51.8, 29.2, 75] mm"
     ],
     "risks": [
-     "casting: wall 0.21 mm at [33.72, 10.24, 0.02]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: wire 0.21 mm at [33.74, 9.92, -0.09]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
+     "casting: wall 0.33 mm at [15.76, 36.84, -5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -171,12 +734,11 @@
    "asiga_pro4k": {
     "answer": "no",
     "why": [
-     "gap 0.08 mm at [26.45, 19.82, 6.73] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
-     "detail 0.05 mm at [33.49, 14.37, -5.74] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     "gap 0.12 mm at [-33.74, 5.94, 0.21] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+     "detail 0.05 mm at [-25.03, 30.95, -6.68] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
     ],
     "risks": [
-     "casting: wall 0.21 mm at [33.72, 10.24, 0.02]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: wire 0.21 mm at [33.74, 9.92, -0.09]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
+     "casting: wall 0.33 mm at [15.76, 36.84, -5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -185,12 +747,10 @@
    "formlabs_form4": {
     "answer": "no",
     "why": [
-     "gap 0.08 mm at [26.45, 19.82, 6.73] is under 0.1 mm (2 x the 50 \u00b5m pixel)",
-     "detail 0.05 mm at [33.49, 14.37, -5.74] is under 0.1 mm (2 x the 50 \u00b5m pixel)"
+     "detail 0.05 mm at [-25.03, 30.95, -6.68] is under 0.1 mm (2 x the 50 \u00b5m pixel)"
     ],
     "risks": [
-     "casting: wall 0.21 mm at [33.72, 10.24, 0.02]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: wire 0.21 mm at [33.74, 9.92, -0.09]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
+     "casting: wall 0.33 mm at [15.76, 36.84, -5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -199,25 +759,23 @@
    "formlabs_form3": {
     "answer": "no",
     "why": [
-     "wire 0.21 mm at [33.74, 9.92, -0.09] is under 0.3 mm (Formlabs filigree figure, Castable Wax)",
-     "gap 0.08 mm at [26.45, 19.82, 6.73] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
-     "detail 0.05 mm at [33.49, 14.37, -5.74] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
+     "gap 0.12 mm at [-33.74, 5.94, 0.21] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+     "detail 0.05 mm at [-25.03, 30.95, -6.68] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+     "V cut 0.14 mm wide at half its depth (0.29 mm at the surface, 106 degrees open) at [-26.0, 25.44, -8.0] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
     ],
     "risks": [
-     "a small spot 0.21 mm at [33.92, 10.19, 0.05] is under 0.3 mm: a short pin, a tip or a sharp edge",
-     "casting: wall 0.21 mm at [33.72, 10.24, 0.02]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: wire 0.21 mm at [33.74, 9.92, -0.09]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
+     "casting: wall 0.33 mm at [15.76, 36.84, -5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
-     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+     "40 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.13 mm wide at half its depth (0.28 mm at the surface, 124 degrees open) at [-25.44, 25.41, -8.05]"
     ]
    },
    "dws_029mkiii_hr": {
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.21 mm at [33.72, 10.24, 0.02]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: wire 0.21 mm at [33.74, 9.92, -0.09]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
+     "casting: wall 0.33 mm at [15.76, 36.84, -5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -227,9 +785,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.21 mm at [33.72, 10.24, 0.02] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: wire 0.21 mm at [33.74, 9.92, -0.09] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: a small spot 0.21 mm at [33.92, 10.19, 0.05] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.33 mm at [15.76, 36.84, -5.78] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+     "casting: wire 0.34 mm at [13.71, 37.51, 5.57]: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the smallest wall",
@@ -243,9 +800,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.21 mm at [33.72, 10.24, 0.02] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: wire 0.21 mm at [33.74, 9.92, -0.09] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: a small spot 0.21 mm at [33.92, 10.19, 0.05] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.33 mm at [15.76, 36.84, -5.78] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+     "casting: wire 0.34 mm at [13.71, 37.51, 5.57]: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the smallest wall",
@@ -258,12 +814,10 @@
    "asiga_max2_62": {
     "answer": "no",
     "why": [
-     "gap 0.08 mm at [26.45, 19.82, 6.73] is under 0.124 mm (2 x the 62 \u00b5m pixel)",
-     "detail 0.05 mm at [33.49, 14.37, -5.74] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
+     "detail 0.05 mm at [-25.03, 30.95, -6.68] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
     ],
     "risks": [
-     "casting: wall 0.21 mm at [33.72, 10.24, 0.02]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: wire 0.21 mm at [33.74, 9.92, -0.09]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
+     "casting: wall 0.33 mm at [15.76, 36.84, -5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -272,12 +826,11 @@
    "b9_core_xl": {
     "answer": "no",
     "why": [
-     "gap 0.08 mm at [26.45, 19.82, 6.73] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
-     "detail 0.05 mm at [33.49, 14.37, -5.74] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     "gap 0.12 mm at [-33.74, 5.94, 0.21] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
+     "detail 0.05 mm at [-25.03, 30.95, -6.68] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
     ],
     "risks": [
-     "casting: wall 0.21 mm at [33.72, 10.24, 0.02]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "casting: wire 0.21 mm at [33.74, 9.92, -0.09]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
+     "casting: wall 0.33 mm at [15.76, 36.84, -5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -287,9 +840,8 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.21 mm at [33.72, 10.24, 0.02] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: wire 0.21 mm at [33.74, 9.92, -0.09] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: a small spot 0.21 mm at [33.92, 10.19, 0.05] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "casting: wall 0.33 mm at [15.76, 36.84, -5.78] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
+     "casting: wire 0.34 mm at [13.71, 37.51, 5.57]: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the smallest wall",
@@ -305,18 +857,16 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wall 0.21 mm at [33.72, 10.24, 0.02]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "wire 0.21 mm at [33.74, 9.92, -0.09]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
+     "wall 0.33 mm at [15.76, 36.84, -5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ]
    },
    "wax": {
     "answer": "no",
     "why": [
-     "wall 0.21 mm at [33.72, 10.24, 0.02] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "wire 0.21 mm at [33.74, 9.92, -0.09] is under 0.3 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+     "wall 0.33 mm at [15.76, 36.84, -5.78] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
     ],
     "risks": [
-     "a small spot 0.21 mm at [33.92, 10.19, 0.05] is under 0.3 mm: a short pin, a tip or a sharp edge"
+     "wire 0.34 mm at [13.71, 37.51, 5.57]: inside the 0.3-0.4 mm range where the fill depends on the thin area"
     ]
    }
   },
@@ -326,8 +876,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.21 mm at [33.72, 10.24, 0.02]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: wire 0.21 mm at [33.74, 9.92, -0.09]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [15.76, 36.84, -5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -340,8 +889,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.21 mm at [33.72, 10.24, 0.02]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: wire 0.21 mm at [33.74, 9.92, -0.09]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [15.76, 36.84, -5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -354,8 +902,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.21 mm at [33.72, 10.24, 0.02]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: wire 0.21 mm at [33.74, 9.92, -0.09]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [15.76, 36.84, -5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -368,8 +915,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.21 mm at [33.72, 10.24, 0.02]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: wire 0.21 mm at [33.74, 9.92, -0.09]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [15.76, 36.84, -5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "flask size not fully published",
@@ -383,8 +929,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.21 mm at [33.72, 10.24, 0.02]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: wire 0.21 mm at [33.74, 9.92, -0.09]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [15.76, 36.84, -5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -397,8 +942,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.21 mm at [33.72, 10.24, 0.02]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: wire 0.21 mm at [33.74, 9.92, -0.09]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [15.76, 36.84, -5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "flask size not fully published",
@@ -412,8 +956,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.21 mm at [33.72, 10.24, 0.02]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: wire 0.21 mm at [33.74, 9.92, -0.09]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [15.76, 36.84, -5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -426,8 +969,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.21 mm at [33.72, 10.24, 0.02]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: wire 0.21 mm at [33.74, 9.92, -0.09]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [15.76, 36.84, -5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -440,8 +982,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.21 mm at [33.72, 10.24, 0.02]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: wire 0.21 mm at [33.74, 9.92, -0.09]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [15.76, 36.84, -5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -454,8 +995,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.21 mm at [33.72, 10.24, 0.02]: inside the 0.2-0.4 mm range where the fill depends on the thin area",
-     "resin pattern: wire 0.21 mm at [33.74, 9.92, -0.09]: inside the 0.2-0.3 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [15.76, 36.84, -5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -465,50 +1005,746 @@
    }
   }
  },
- "judged": {
-  "card": "agent/JUDGE.md",
-  "date": "2026-12-23",
-  "round": 4,
-  "yes": 0,
-  "of": 3,
-  "same_piece": false,
-  "wrong": [
-   [
-    "carved collar blocks (WRONG, main)",
-    "chain tassels (WRONG, main)"
+ "setter": [
+  {
+   "stone": 0,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    -22.36,
+    32.77,
+    5.4
    ],
-   [
-    "carved collar blocks (WRONG, main)",
-    "leaf motifs (WRONG, minor)"
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 1,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    -17.29,
+    35.77,
+    5.4
    ],
-   [
-    "carved collar blocks (WRONG, main)"
-   ]
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 2,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    -11.72,
+    37.7,
+    5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 3,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    -5.9,
+    38.87,
+    5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 4,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    0.0,
+    39.35,
+    5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 5,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    5.9,
+    38.87,
+    5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 6,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    11.72,
+    37.7,
+    5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 7,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    17.29,
+    35.77,
+    5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 8,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    22.36,
+    32.77,
+    5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 9,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    -22.36,
+    32.77,
+    -5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 10,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    -17.29,
+    35.77,
+    -5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 11,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    -11.72,
+    37.7,
+    -5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 12,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    -5.9,
+    38.87,
+    -5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 13,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    0.0,
+    39.35,
+    -5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 14,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    5.9,
+    38.87,
+    -5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 15,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    11.72,
+    37.7,
+    -5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 16,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    17.29,
+    35.77,
+    -5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 17,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    22.36,
+    32.77,
+    -5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 18,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    -22.46,
+    32.73,
+    0.0
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.033
+  },
+  {
+   "stone": 19,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    -17.97,
+    35.48,
+    0.0
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.033
+  },
+  {
+   "stone": 20,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    -13.05,
+    37.36,
+    0.0
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.034
+  },
+  {
+   "stone": 21,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    -7.89,
+    38.56,
+    0.0
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.034
+  },
+  {
+   "stone": 22,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    -2.64,
+    39.28,
+    0.0
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.034
+  },
+  {
+   "stone": 23,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    2.64,
+    39.28,
+    0.0
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.034
+  },
+  {
+   "stone": 24,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    7.89,
+    38.56,
+    0.0
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.034
+  },
+  {
+   "stone": 25,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    13.05,
+    37.36,
+    0.0
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.034
+  },
+  {
+   "stone": 26,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    17.97,
+    35.48,
+    0.0
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.033
+  },
+  {
+   "stone": 27,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    22.46,
+    32.73,
+    0.0
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.033
+  },
+  {
+   "stone": 28,
+   "shape": "cabochon",
+   "size_mm": 2.9,
+   "at": [
+    26.77,
+    29.61,
+    4.04
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.039
+  },
+  {
+   "stone": 29,
+   "shape": "cabochon",
+   "size_mm": 2.9,
+   "at": [
+    26.77,
+    29.61,
+    -4.04
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.039
+  },
+  {
+   "stone": 30,
+   "shape": "cabochon",
+   "size_mm": 2.9,
+   "at": [
+    -26.77,
+    29.61,
+    4.04
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.039
+  },
+  {
+   "stone": 31,
+   "shape": "cabochon",
+   "size_mm": 2.9,
+   "at": [
+    -26.77,
+    29.61,
+    -4.04
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.039
+  },
+  {
+   "stone": 32,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    -34.16,
+    12.12,
+    5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 33,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    -34.39,
+    8.47,
+    5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 34,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    -34.16,
+    12.12,
+    -5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 35,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    -34.39,
+    8.47,
+    -5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 36,
+   "shape": "cabochon",
+   "size_mm": 2.5,
+   "at": [
+    -34.14,
+    12.46,
+    0.0
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.034
+  },
+  {
+   "stone": 37,
+   "shape": "cabochon",
+   "size_mm": 2.5,
+   "at": [
+    -34.41,
+    8.12,
+    0.0
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.034
+  },
+  {
+   "stone": 38,
+   "shape": "cabochon",
+   "size_mm": 2.9,
+   "at": [
+    -33.9,
+    16.55,
+    4.04
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.039
+  },
+  {
+   "stone": 39,
+   "shape": "cabochon",
+   "size_mm": 2.9,
+   "at": [
+    -33.9,
+    16.55,
+    -4.04
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.039
+  },
+  {
+   "stone": 40,
+   "shape": "cabochon",
+   "size_mm": 2.9,
+   "at": [
+    -34.32,
+    3.51,
+    4.04
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.039
+  },
+  {
+   "stone": 41,
+   "shape": "cabochon",
+   "size_mm": 2.9,
+   "at": [
+    -34.32,
+    3.51,
+    -4.04
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.039
+  },
+  {
+   "stone": 42,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    34.16,
+    12.12,
+    5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 43,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    34.39,
+    8.47,
+    5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 44,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    34.16,
+    12.12,
+    -5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 45,
+   "shape": "cabochon",
+   "size_mm": 3.0,
+   "at": [
+    34.39,
+    8.47,
+    -5.4
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.03
+  },
+  {
+   "stone": 46,
+   "shape": "cabochon",
+   "size_mm": 2.5,
+   "at": [
+    34.14,
+    12.46,
+    0.0
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.034
+  },
+  {
+   "stone": 47,
+   "shape": "cabochon",
+   "size_mm": 2.5,
+   "at": [
+    34.41,
+    8.12,
+    0.0
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.034
+  },
+  {
+   "stone": 48,
+   "shape": "cabochon",
+   "size_mm": 2.9,
+   "at": [
+    33.9,
+    16.55,
+    4.04
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.039
+  },
+  {
+   "stone": 49,
+   "shape": "cabochon",
+   "size_mm": 2.9,
+   "at": [
+    33.9,
+    16.55,
+    -4.04
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.039
+  },
+  {
+   "stone": 50,
+   "shape": "cabochon",
+   "size_mm": 2.9,
+   "at": [
+    34.32,
+    3.51,
+    4.04
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.039
+  },
+  {
+   "stone": 51,
+   "shape": "cabochon",
+   "size_mm": 2.9,
+   "at": [
+    34.32,
+    3.51,
+    -4.04
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.039
+  },
+  {
+   "stone": 52,
+   "shape": "cabochon",
+   "size_mm": 3.3,
+   "at": [
+    -28.38,
+    -36.42,
+    1.8
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.032
+  },
+  {
+   "stone": 53,
+   "shape": "cabochon",
+   "size_mm": 3.3,
+   "at": [
+    -24.67,
+    -34.93,
+    1.8
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.032
+  },
+  {
+   "stone": 54,
+   "shape": "cabochon",
+   "size_mm": 3.3,
+   "at": [
+    -20.96,
+    -33.43,
+    1.8
+   ],
+   "set_before": null,
+   "beads": [],
+   "stone_spare_mm": 0.032
+  }
+ ],
+ "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
+ "rules": "189e6cd7f98f",
+ "weight": {
+  "cast_g": 88.926,
+  "stones_g": 1.973,
+  "total_g": 90.899,
+  "polished_g": 86.925,
+  "polished_g_range": [
+   86.258,
+   87.592
   ],
-  "weak": [
-   [
-    "wire bands on blocks (WEAK, minor)",
-    "joint flowers (WEAK, minor)",
-    "chain-end coils (WEAK, minor)",
-    "clasp box (WEAK, main)"
-   ],
-   [
-    "joint flowers (WEAK, minor)",
-    "chain tassels (WEAK, main)"
-   ],
-   [
-    "outline and proportions (WEAK, main)",
-    "side panels (WEAK, minor)",
-    "wire bands on blocks (WEAK, minor)",
-    "chain-end coils (WEAK, minor)",
-    "chain tassels (WEAK, main)",
-    "clasp box (WEAK, minor)"
-   ]
-  ],
-  "worst": [
-   "recarve the collar blocks as crisp pointed leaves",
-   "recarve the collar blocks as crisp pointed leaves",
-   "recarve the collar blocks as crisp pointed leaves"
+  "melt_g": [
+   177.852,
+   195.637
   ]
+ },
+ "shape": "1f886475c1c166cf",
+ "lightweight_reason": "the builder's lighter piece shows that metal is gone: keep the full wall where these views see it (photo: 103.44 mm2, up to 11.51 mm deep; -X: 2.86 mm2, up to 43.75 mm deep; +X: 2.86 mm2, up to 43.75 mm deep; -Y: 203.67 mm2, up to 13.60 mm deep; +Y: 7.74 mm2, up to 55.85 mm deep)",
+ "stamp": {
+  "round": 1,
+  "first_signed": "2027-01-01T03:08:35+00:00",
+  "signed": "2027-01-01T03:08:35+00:00",
+  "minutes": 0.0,
+  "sign_minutes": 66.1
  }
 }
