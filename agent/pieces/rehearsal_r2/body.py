@@ -11,7 +11,8 @@ from shapely.geometry import Polygon
 from scipy.ndimage import distance_transform_edt, gaussian_filter, gaussian_filter1d, map_coordinates
 
 from bench import forms
-from frame import Parts, length, mm
+from bench.solids import only_body
+from frame import RING_Z, Parts, length, mm
 
 STEP = 0.05                 # mm, the grid of the distance fields (0.06 leaves the round rim and rings over the 5 degree detail bar)
 GRID = 0.03                 # mm, the grid of an outline's flat distance
@@ -32,10 +33,13 @@ HEAD_POWER = 2.12                                       # fuller at its shoulder
 # the pearl's own growths, read on a 4x zoom: a round boss with a step round it, and the small ball that makes the beak
 BOSS = ((863, 970, 2.95), (1.95, 1.95, 1.5))             # (u, v, z mm), half sizes mm
 BEAK = ((852, 998, 4.0), (1.18, 0.98, 1.05))
+GROWN = (0.40, 0.16)                                    # mm over which boss and beak run into the pearl: one grown form
 CHIN = [(853, 1030, 3.1, 0.60), (855, 1045, 3.6, 0.42), (857, 1064, 3.8, 0.16)]     # the small V of the collar's lip under the beak
 EYES_PX = [(789, 976, 5.0), (937, 1010, -10.0)]         # and how far each leans, degrees
 EYE_TURN = 0.1                                          # let in turned to the viewer: its outer rim stands, its inner sinks
-EYE_HALF, EYE_WALL = (0.66, 1.05), 0.2                  # an almond, seen half from the side
+EYE_HALF, EYE_WALL = (0.60, 1.05), 0.2                  # an almond, seen half from the side
+EYE_SINK, EYE_PROUD = 0.45, 0.12                        # mm the cup is let in, and how far its rim follows over the pearl's skin
+EYE_FLOOR, EYE_PIN = 0.0, (-0.45, -1.10, 0.4)           # the cell's floor; the pin's root, end and radius, along the eye's own axis
 RINGS_PX = [(632, 1223), (1027, 1263)]
 RING_OUTER, RING_WIRE = 3.3, 0.7                        # as heavy as in the photo
 THIGHS = [((715, 1560, 0.5), (1.45, 2.1, 1.7)), ((859, 1560, 0.5), (1.8, 2.1, 1.7))]        # feathered, the legs come out below
@@ -100,7 +104,7 @@ def _head_work(grow: float = 0.0) -> list:
                       (length(HEAD_HALF_PX[0]) + grow, length(HEAD_HALF_PX[1]) + grow, HEAD_HALF_Z + grow),
                       power=HEAD_POWER)
     boss, beak = (forms.Ball(tuple(mm(*at)), tuple(h + grow for h in half)) for at, half in (BOSS, BEAK))
-    return [forms.Stroke(head), forms.Stroke(boss, blend=0.12), forms.Stroke(beak, blend=0.06)]
+    return [forms.Stroke(head), forms.Stroke(boss, blend=GROWN[0]), forms.Stroke(beak, blend=GROWN[1])]
 
 
 def _rod(a, b, d: float) -> forms.Stroke:
@@ -116,7 +120,7 @@ def _ring(centre: np.ndarray) -> list:
     points = [tuple(centre + [r * np.cos(a), r * np.sin(a), 0]) for a in turn]
     inward = np.array([1.0 if centre[0] < mm(850, 0)[0] else -1.0, 0.0, 0.0])
     loop = forms.Limb(points, RING_WIRE / 2, side=(0, 0, 1))
-    return [forms.Stroke(loop, blend=0.05), _rod(centre + inward * r, centre + inward * (r + 1.0) - [0, 0, 1.2], 1.1)]
+    return [forms.Stroke(loop, blend=0.05), _rod(centre + inward * r, centre + inward * (r + 1.0) - [0, 0, 0.3], 1.1)]
 
 
 def mount_work(cut: bool = True) -> list:
@@ -134,7 +138,7 @@ def mount_work(cut: bool = True) -> list:
     work = [gold, neck, *thighs, forms.Stroke(chin, blend=0.2), seat, rim]
     work.append(forms.Stroke(forms.Shape(tuple_distance(_head_work(SEAT_GAP)), forms.bounds(_head_work(SEAT_GAP))), 'cut', 0.05))
     for u, v in RINGS_PX:
-        work.extend(_ring(mm(u, v)))
+        work.extend(_ring(mm(u, v, RING_Z)))
     return work if cut else [gold, neck, *thighs]
 
 
@@ -273,7 +277,7 @@ def eye_places() -> list:
         at = np.array([*mm(u, v)[:2], z])
         far = (at - head) / half
         normal = _unit(_unit(np.sign(far) * np.abs(far) ** (HEAD_POWER - 1) / half) + [0, 0, EYE_TURN])
-        at = at - 0.3 * normal                              # let into the pearl: only the rim shows
+        at = at - EYE_SINK * normal                         # let into the pearl: only the rim shows
         a = np.radians(lean)
         up = np.array([-np.sin(a), np.cos(a), 0.0])
         up = _unit(up - (up @ normal) * normal)
@@ -293,18 +297,23 @@ def eye_parts() -> Parts:
             line = np.c_[half[0] * np.sign(np.cos(t)) * np.abs(np.cos(t)) ** bulge, half[1] * np.sin(t)]
             return m3d.CrossSection([line]).extrude(z1 - z0).translate([0, 0, z0])
 
-        inner = tuple(h - EYE_WALL for h in EYE_HALF)
-        cup = oval(EYE_HALF, -0.45, 0.35) - oval(inner, 0.02, 1.0) + m3d.Manifold.cylinder(1.4, 0.4, 0.4, ROUND).translate([0, 0, -1.8])
-        black = oval((0.2, 0.36), 0.0, 0.42, 1.0).translate([np.sign(u - HEAD_CENTRE[0]) * 0.27, 0, 0])
-        bar = m3d.Manifold.cube([2.0, 0.62, 0.3]).translate([-1.0, -0.31, 0.0]) ^ oval(inner, 0.0, 0.3)
-        cup = cup + (bar - black)                           # gold between the red above and below, as in the photo
-        red = (oval(inner, 0.02, 0.28) - cup - black) ^ cup.hull()
-        pupil = black - oval((3, 3), -1.0, 0.02)
-        wide = tuple(h + 0.03 for h in EYE_HALF)            # the socket, open to the front, and the pin's drilling
-        socket = oval(wide, -0.48, 2.5) + m3d.Manifold.cylinder(1.5, 0.43, 0.43, ROUND).translate([0, 0, -1.85])
-        out.cuts.append(_as_mesh(socket.transform(place)))
-        out.metal.append(_as_mesh(cup.transform(place)))
-        out.fills += [('enamel_red', _as_mesh(red.transform(place))), ('enamel_black', _as_mesh(pupil.transform(place)))]
+        root, end, r = EYE_PIN
+        inner, wide = (tuple(h + d for h in EYE_HALF) for d in (-EYE_WALL, 0.03))
+        lay = lambda solid: solid.transform(place)
+        over = lambda mm_: _as_manifold(forms.mesh(_head_work(mm_), STEP))
+        rim, glass = over(EYE_PROUD), over(EYE_PROUD - 0.06)               # the eye's face follows the pearl's own curve
+        cup = lay(oval(EYE_HALF, root, 1.2) - oval(inner, EYE_FLOOR, 2.0)) ^ rim
+        cup = cup + lay(m3d.Manifold.cylinder(root - end + 0.05, r, r, ROUND).translate([0, 0, end]))
+        black = lay(oval((0.17, 0.40), EYE_FLOOR, 1.2, 1.0).translate([np.sign(u - HEAD_CENTRE[0]) * 0.22, 0, 0])) ^ rim
+        bar = lay(m3d.Manifold.cube([2.0, 0.55, 1.2]).translate([-1.0, -0.275, EYE_FLOOR - 0.05]) ^ oval(tuple(h + 0.05 for h in inner), -0.1, 1.2)) ^ glass
+        cup = only_body(cup + (bar - black), 'eye cup')                           # gold between the red above and below, as in the photo
+        bed = lay(oval(tuple(h - 0.002 for h in inner), EYE_FLOOR + 0.002, 1.2)) ^ glass
+        red = m3d.Manifold.compose([q for q in (bed - cup - black).decompose() if q.volume() > 0.005])
+        pupil = max((black - cup).decompose(), key=lambda q: q.volume())
+        socket = oval(wide, root - 0.03, 2.5) + m3d.Manifold.cylinder(root - end + 0.05, r + 0.03, r + 0.03, ROUND).translate([0, 0, end - 0.05])
+        out.cuts.append(_as_mesh(lay(socket)))
+        out.metal.append(_as_mesh(cup))
+        out.fills += [('enamel_red', _as_mesh(red)), ('enamel_black', _as_mesh(pupil))]
     return out
 
 
@@ -312,7 +321,7 @@ def chain_room(links: list):
     """What is milled off the shoulders so that the chains' last links swing free; the rings themselves stay whole."""
     import manifold3d as m3d
 
-    rings = [_as_manifold(forms.mesh(_ring(mm(*at))[:1], STEP)) for at in RINGS_PX]
+    rings = [_as_manifold(forms.mesh(_ring(mm(*at, RING_Z))[:1], STEP)) for at in RINGS_PX]
     return m3d.Manifold.batch_boolean(links, m3d.OpType.Add) - m3d.Manifold.batch_boolean(rings, m3d.OpType.Add)
 
 
@@ -333,4 +342,4 @@ def cell_spares() -> list:
 
     hole = m3d.Manifold.cylinder(1.9, RING_OUTER / 2 - RING_WIRE, circular_segments=ROUND, center=True)
     crease = m3d.Manifold.sphere(CREASE_R, ROUND).translate(CREASE)
-    return [bed('body', 0.1, CELL_CLEAR), crease, *(hole.translate(mm(*at).tolist()) for at in RINGS_PX)]
+    return [bed('body', 0.1, CELL_CLEAR), crease, *(hole.translate(mm(*at, RING_Z).tolist()) for at in RINGS_PX)]

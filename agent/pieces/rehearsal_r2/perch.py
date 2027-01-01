@@ -42,17 +42,18 @@ SHORTEST_CELL = .6                                  # mm; a shorter one is left 
 HATCH_PITCH, HATCH_W, HATCH_DEPTH = .45, .2, .15
 
 # ---- legs: (u, v, z, radius mm); toes: (u, v) lying over the perch's front, the last point the claw's tip
-LEGS = [[(714, 1510, .1, 1.0), (712, 1575, .7, 1.0), (708, 1618, 1.25, .98), (697, 1650, 1.75, .9), (680, 1674, 1.9, .85)],
-        [(852, 1510, .1, 1.0), (848, 1578, .7, 1.0), (844, 1620, 1.25, .98), (842, 1652, 1.75, .9), (846, 1678, 1.9, .85)]]
-FRONT_TOES = [[(674, 1684), (648, 1698), (640, 1720), (636, 1748), (632, 1780)],
-              [(682, 1686), (706, 1698), (710, 1726), (704, 1756), (698, 1787)],
-              [(838, 1690), (820, 1702), (810, 1726), (804, 1750), (801, 1778)],
-              [(854, 1694), (874, 1707), (880, 1734), (881, 1764), (881, 1795)]]
-TOE_D = [1.45, 1.15, .95, .9]                         # knuckle to the claw's root, smooth
-KNUCKLES = {1: .63, 3: .53}                         # a joint's radius, mm, at these points of a toe
-CLAW_D = [.8, .62, .34]                            # a step narrower than the toe; only the tip is under 0.5
-TOE_SUNK = .35                                      # share of a toe's radius that stands out of the perch's middle
-CLAW_ARCH, CLAW_TIP = .5, .04                       # mm the claw's middle and tip stand off the perch's skin
+LEGS = [[(714, 1510, .1, 1.0), (714, 1575, .7, .90), (714, 1618, 1.15, .80), (709, 1650, 1.55, .80), (692, 1678, 1.75, .92)],
+        [(852, 1510, .1, 1.0), (845, 1578, .7, .98), (843, 1620, 1.15, .88), (843, 1655, 1.55, .88), (845, 1682, 1.75, .92)]]
+FEET = [((664, 1684), (684, 1677), (704, 1688)), ((824, 1693), (846, 1684), (868, 1698))]        # the arch each leg widens into, above both toes
+FOOT_R, FOOT_Z = .62, 1.95
+FRONT_TOES = [[(672, 1682), (652, 1688), (642, 1712), (635, 1738), (632, 1778)],
+              [(694, 1682), (709, 1694), (709, 1716), (704, 1748), (699, 1783)],
+              [(836, 1688), (820, 1697), (813, 1716), (806, 1742), (802, 1776)],
+              [(858, 1690), (876, 1702), (881, 1728), (883, 1760), (882, 1793)]]
+TOE_D = [1.15, 1.02, .90, .86]                        # the foot to the claw's root: slim, in one line
+CLAW_D = [.86, .66, .40]                            # a step narrower than the toe; only the tip is under 0.5
+TOE_SUNK = .80                                      # share of a toe's radius that stands out of the perch's middle
+CLAW_ARCH, CLAW_TIP = .34, .04                       # mm the claw's middle and tip stand off the perch's skin
 HIND_TOES = [(676, 1688), (846, 1692)]
 HIND_D = [1.2, 1.04, .9, .6]
 
@@ -107,11 +108,15 @@ def perch_front(u: float, v: float) -> float:
 def toe_lines(points) -> list:
     """(points mm, diameters) of one front toe: the toe, then its claw hooking down onto the perch."""
     def on_perch(u, v, off):
-        return mm(u, v, max(perch_front(u, v) + off, 1.9 if v < 1700 else 0))
+        return mm(u, v, max(perch_front(u, v) + off, 2.15 if v < 1735 else 0))
     toe = [on_perch(u, v, d / 2 * TOE_SUNK) for (u, v), d in zip(points, TOE_D)]
     (u0, v0), (u1, v1) = points[-2:]
     claw = [toe[-1], on_perch((u0 + u1) / 2, (v0 + v1) / 2, CLAW_ARCH), on_perch(u1, v1, CLAW_TIP)]
     return [(toe, TOE_D), (claw, CLAW_D)]
+
+
+def foot_lines() -> list:
+    return [[mm(u, v, FOOT_Z - (.25 if k != 1 else 0)) for k, (u, v) in enumerate(arch)] for arch in FEET]
 
 
 def hind_line(u: float, v: float) -> tuple:
@@ -126,17 +131,14 @@ def toe_wires(grow: float = 0.0) -> m3d.Manifold:
     """All toes and claws as one solid; grow (mm on the radius) makes the space the enamel cells keep clear of."""
     lines = [line for points in FRONT_TOES for line in toe_lines(points)] + [hind_line(*at) for at in HIND_TOES]
     wires = [tapered_wire(p, np.add(d, 2 * grow), floor=MIN_FLOOR_MM, step=.03) for p, d in lines]
-    joints = [m3d.Manifold.sphere(1.0, 96).scale([r + grow, r * 1.4 + grow, r + grow]).translate(toe_lines(points)[0][0][k].tolist())
-              for points in FRONT_TOES for k, r in KNUCKLES.items()]
-    return m3d.Manifold.batch_boolean([*(seats.trimesh_to_manifold(w) for w in wires), *joints], m3d.OpType.Add)
+    wires += [tapered_wire(p, 2 * (FOOT_R + grow), floor=MIN_FLOOR_MM, step=.03) for p in foot_lines()]
+    return m3d.Manifold.batch_boolean([seats.trimesh_to_manifold(w) for w in wires], m3d.OpType.Add)
 
 
 def toes_field(g: Grid) -> np.ndarray:
-    """The toes and claws as a distance, knuckles included: what the enamel cells keep clear of."""
-    lines = []
-    for points in FRONT_TOES:
-        (toe, d), claw = toe_lines(points)
-        lines += [(toe, [max(q, 2 * KNUCKLES.get(k, 0)) for k, q in enumerate(d)]), claw]
+    """The toes, claws and feet as a distance: what the enamel cells keep clear of."""
+    lines = [line for points in FRONT_TOES for line in toe_lines(points)]
+    lines += [(p, [2 * FOOT_R] * len(p)) for p in foot_lines()]
     lines += [hind_line(*at) for at in HIND_TOES]
     return np.minimum.reduce([g.field(Limb(p, np.array(d) / 2, side=(1, 0, 0))) for p, d in lines])
 

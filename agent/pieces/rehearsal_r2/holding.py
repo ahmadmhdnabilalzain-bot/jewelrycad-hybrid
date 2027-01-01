@@ -53,8 +53,8 @@ def keys(eye_places: list, drop) -> list:
         d = body.WAYS[name][0]
         out.append(Keyed('bird', f'pearl_{name}', tuple(tip - 1.2 * d), tuple(d), body.PEG / 2, body.PEG / 2 + body.DRILL_GAP))
     for side, place in zip(('left', 'right'), eye_places):
-        place = np.array(place)
-        out.append(Keyed(f'eye_{side}', 'pearl_head', tuple(place @ (0, 0, -1.3, 1)), tuple(place[:, 2]), 0.4, 0.43))
+        place, (root, end, r) = np.array(place), body.EYE_PIN
+        out.append(Keyed(f'eye_{side}', 'pearl_head', tuple(place @ (0, 0, (root + end) / 2 - 0.05, 1)), tuple(place[:, 2]), r, r + 0.03))
     out.append(Keyed('pin_top', 'pearl_top', tuple(drop.entry + drop.axis * drop.drill / 2), tuple(drop.axis),
                      hanging.PIN_STEM / 2, drop.hole / 2, 0.08))
     out.append(Keyed('pin_perch', 'pearl_perch', (mm(perch.EYE_AT[0], 0)[0], mm(0, 1965)[1], perch.EYE_Z), (0, 1, 0),

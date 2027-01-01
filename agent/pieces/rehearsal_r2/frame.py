@@ -17,6 +17,7 @@ TOP_V, BOTTOM_V, HEIGHT_MM = 180.0, 2103.0, 73.0
 GOLD_LOW_V = 1864.0         # the lowest gold is the eye the lower pearl hangs in; below it only the bought pin and pearl
 PX_PER_MM = (BOTTOM_V - TOP_V) / HEIGHT_MM          # shown px
 CENTRE = (1568 / 2, 2335 / 2)
+RING_Z = -1.6               # mm the bird's two chain rings stand behind the middle: the right chain then passes clear of the head pearl
 
 
 def mm(u: float, v: float, z: float = 0.0) -> np.ndarray:
