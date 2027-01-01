@@ -577,7 +577,7 @@ def hold(metal: trimesh.Trimesh) -> tuple:
     return tuple(out)
 
 
-def remarks(light: bool, held_by: tuple) -> tuple:
+def remarks(light: bool, held_by: tuple, not_drawn: float) -> tuple:
     """What the workshop and the stone dealer are told; the stones are counted, not typed."""
     kinds = {}
     for s in placed():
@@ -597,6 +597,8 @@ def remarks(light: bool, held_by: tuple) -> tuple:
         'setting: lay each flat back in its seat, push the edge of the gold all round down onto the stone\'s slope, then burnish it '
         'smooth into the tray; no second line stays beside the stone. '
         f'A lip {LIFT:g} mm high and {LIFT_WIDE:g} mm wide is cast round every stone for it, {HIDDEN:g} mm of it ends over the stone',
+        f'the pictures with the stones set show {not_drawn:.1f} mm3 less gold than is cast, about {not_drawn / len(placed()):.2f} a stone: the part of each lip that the '
+        'burnisher spreads thin into the tray is not drawn. No gold is taken away, the weight is the casting\'s',
         'room is tight beside the stones: a pusher 0.5 mm across the tip has 0.06 to 0.1 mm to spare at the fifteen small ones, so take one of '
         '0.3 mm there. Set the small stones first and the large one last',
         'hold, measured on the gold as cast every 4 degrees: gold stands over the edge of every stone all the way round. '
@@ -640,7 +642,7 @@ def build(photo, light: bool = False) -> Piece:
     cam = replace(cam, overlap=look.outline(photo, cam, shown)['overlap'])
     return Piece(metal, stones, order, cam, [ReadStones('centre', 'cabochon', 1, stones[0].dims[0]),
                                                   ReadStones('accent', 'cabochon', 15, 3.0)],
-                 findings=(('jump ring', hanging_ring()),), as_set=seats.manifold_to_trimesh(shut), remarks=remarks(light, hold(metal)),
+                 findings=(('jump ring', hanging_ring()),), as_set=seats.manifold_to_trimesh(shut), remarks=remarks(light, hold(metal), metal.volume - shut.volume()),
                  built=(('head.bezel', 16), ('petal tray', 12), ('collar', 1), ('leaf', 2), ('bud', 1), ('bead', 1), ('ring', 2)))
 
 
