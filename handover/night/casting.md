@@ -5,7 +5,7 @@
 - Undeclared thin wall of a bore or cavity (`wall.hollow`), away from a seat; straight narrow holes; corner joints.
 - `edge.feather`: under 0.1 mm thick, faces within 25 degrees, 1 mm long or more.
 - `hole.blind_deep`: a blind hole deeper than 2 x its width (under a stone 2.25, CD-038). Read on its axis to 0.01 mm.
-- `hollow.drain` reads apart only `Expected.castings` and a swivel's bezel; several bodies are read as they lie.
+- `hollow.drain` reads apart only `Expected.castings` and a swivel's bezel.
 
 ## Refused today on our pieces (`engine/test_known_refused.py`; no piece's record was touched)
 | piece | check | measure | where |
@@ -18,20 +18,21 @@
 
 `cad/test_shank_designs.py` is red: rg188's swirl has a real 0.08 skin over a cavity at (-1.28, -0.48, 8.74).
 
-## Thin patches, the table behind the 0.12 line (36 designer files, 26 of ours)
-| thinner than | designer: >=0.05 / 0.25 / 0.5 / 2 mm2 | ours: >=0.05 / 0.25 / 0.5 / 2 mm2 |
-|---|---|---|
-| 0.05 | 6 / 2 / 1 / 0 | 6 / 2 / 0 / 0 |
-| 0.12 | 13 / 11 / 5 / 1 | 16 / 13 / 9 / 1 |
-| 0.25 | 29 / 13 / 7 / 3 | 18 / 14 / 11 / 2 |
-No depth-and-area line parts the planted membranes from the designers, so only EVEN walls are judged.
-
+## Since the lead's wall ruling (2026-12-31)
+- REFUSED: metal under 0.25 mm straight across (faces within 20 deg), 0.25 mm2 or more added up; 0.20 at a stone's
+  rim (from 0.1 under the girdle up). Designer files: told. Under 0.25 mm2: said. `test_true_walls.py`.
+  Table over stored pieces (computed before face pairs were joined): `casting-walls.md`.
+- Round wire under 0.245 is a wall by this measure; the 0.18 wire floor no longer lets it through.
+- `verify.py`'s rerun path passes no stones, so it holds a rim to 0.25: stricter.
+- `wall.declared` adds the thinnest straight across when 0.05 under its finger reading. `test_wall_said.py`.
+- OPEN with the lead: `test_castability.py` line 205 wants a 0.14 web to WARN (EE1 has 0.131); the ruling refuses it.
+- OPEN: necks under 0.5 are on no sheet. Wanted: one line, the three thinnest carrying a stone, loop or bridge.
+- OPEN (asked before): one reading for the wall line, the 6 mm reach cap, the flow check's mass cap.
 ## Traps
 - `wall.hollow` on a designer ring refuses many (0.02 to 0.40 at bores). Never point it at one.
 - A surface sample rarely lands on a hole's axis or a thin fin: re-centre, and sample fins at 0.05.
 - A test hollow must be drained, or `voids` does the refusing. `manifold.ray_cast`: long rays in 0.5 mm steps.
 - Manifold's `batch_hull` differs run to run; Qhull for posts that must come out the same (rg154).
-- `test_known_refused` rg158 and sunflower fetch photos (training originals; the tip also reads two from a release).
 
 ## Not covered (thin walls)
 - Tapered blades 0.015 to 0.12 mm thick whose faces meet at 13 to 25 degrees and are under 1 mm long (over 1 mm
@@ -52,8 +53,7 @@ No depth-and-area line parts the planted membranes from the designers, so only E
 panther: 2, both 1 mm or longer (feather refuses it). The other 19 meshes have none. Designer files: not measured.
 
 ## Not done
-- One drain rule with the checks session's cases (`claude/night-checks` `bench/test_drain_as_cast.py`). NEXT.
-- Walls at settings (lead's step): warning 0.24 to 0.5 under a seat; judge declared walls by patch, not median;
-  lip floor per setting; the table over stored pieces.
+- One drain rule with the checks session's cases (`claude/night-checks` `bench/test_drain_as_cast.py`).
+- Walls at settings: warning 0.24 to 0.5 under a seat; judge declared walls by patch, not median.
 - Lead's piece-3 tool faults, items 2 to 5.
-- `test_nonring_job_earring` peaks near 6.8 GB (with or without this work): run it alone.
+- `test_nonring_job_earring` peaks near 6.8 GB: run it alone. `test_known_refused` fetches photos.
