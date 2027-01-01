@@ -38,10 +38,10 @@
   on the sheet.
 - Builder: hinge axis lowered 0.33 (tennis) / 0.40 (line), frame lip wider, blunt corner under a hinge, basket seats
   at 0.023 (seat.py BASKET_FIT: at 0.02 they lay on claws' drop path, 17 pegs; at 0.025 facet turn 5.02 deg > 5).
-- Why so light versions save little: station, `Design.light` is read by line.py only. Line, the marquise and princess
-  links must stay whole (shown_loss sees the metal gone) and the rest gives 0.19 g.
-- Coring: at 0.8 mm walls nothing (0.00 g both). At 0.5 mm walls an upper bound of 0.63 g line, 0.16 g station, in
-  separate pockets of 7 mm3 at most, each needing an opening; not built.
+- Light saves little: line marquise and princess links stay whole (shown_loss); no coring (lead: too little).
+- Station: no lighter build. An unchanged piece, where the checker's hollowing finds nothing either, now gives the
+  standard's own files in lightweight/ with "nothing to take out without it being seen or too thin" (54872cb8).
+  Station order run: castable, 0 failing. test_bench_versions, sign_record, judge_pack, handed_over, jeweller_handover 0.
 - Box clasp per karat DONE (50d17d50): 18k cast as before (cast meshes bit-identical); 14k/21k/22k the tongue spring
   is made of 0.5 mm cold worked sheet in a slot of its cast plate, laser soldered, box 10 % over the shortest.
   Nine test files exit 0. Line signed at 14k: 14.48 g cast + 1.49 g made or bought, tongue "holds"; ONE failing:
