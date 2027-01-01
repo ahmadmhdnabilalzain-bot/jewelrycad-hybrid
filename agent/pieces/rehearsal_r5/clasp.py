@@ -195,7 +195,10 @@ def _tongue_bar() -> m3d.Manifold:
                    for x in (-wide + round_r, wide - round_r)]
         root = _box((-wide, wide), (-half_t, -half_t + 0.1), (z, z + LEAF))
         body.append(m3d.Manifold.batch_hull([*corners, root]))
-    body.append(_box((-wide, wide), (tip + round_r - .1, tip + round_r + .3), (LEAF_Z[0], LEAF_Z[1] + LEAF)))     # the fold
+    outline = m3d.Manifold.batch_hull([m3d.Manifold.cylinder(LEAF_Z[1] + LEAF - LEAF_Z[0], round_r, round_r, 72).translate((x, tip + round_r, LEAF_Z[0]))
+                                       for x in (-wide + round_r, wide - round_r)]
+                                      + [_box((-wide, wide), (-half_t, -half_t + .1), (LEAF_Z[0], LEAF_Z[1] + LEAF))])
+    body.append(outline ^ _box((-wide, wide), (tip + .5, tip + 1.2), (LEAF_Z[0], LEAF_Z[1] + LEAF)))      # the fold, 0.7 thick: 0.4 was no castable wall
     # the window the box's step stands in: through the lower leaf, open at the side
     window = _box((-wide - .1, -STEP_X[0] + .15), (SHUT_Y - STEP_Y[1] - .1, SHUT_Y - STEP_Y[0] + .1), (LEAF_Z[0] - 1, LEAF_Z[0] + LEAF))
     return _union(body) - window
