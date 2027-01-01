@@ -30,7 +30,7 @@ places:
 - {decision: cast pour and flask, axes: [detail], rows: [cast_pour_and_flask], state: weak}
 - {decision: cast tree button, axes: [detail], rows: [cast_tree_button], state: weak}
 - {decision: cast print setup, axes: [detail], rows: [cast_print_setup], state: weak}
-- {decision: cast burnout, axes: [detail], rows: [cast_burnout], state: weak}
+- {decision: cast burnout, axes: [detail], rows: [cast_burnout, cast_burnout_resin_castable_wax_40], state: weak}
 - {decision: cast quench wait, axes: [detail], rows: [cast_quench_wait], state: weak}
 - {decision: fin cleanup sequence, axes: [detail], rows: [fin_cleanup_sequence], state: weak}
 - {decision: fin caster order, axes: [detail], rows: [fin_caster_order, job_sheet_photo_assumptions], state: weak}
