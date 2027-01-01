@@ -51,8 +51,8 @@ FINE = 0.50, 0.60                               # the brace
 FAR = 0.62, 0.60                                # the far curl's wire: even all along, a touch finer than the others, as on the photo
 FAR_TO = 6.0, 1.6                               # mm along the back wire: from here on, within so much, it is as strong as the other wires
 STEM = 0.70, 0.72                               # the stem behind the stone: a round wire of its own, its crest level with the back wire
-# the front curl and the far curl's stem cross the band: there the wire goes deeper, its crest unchanged, or a wedge is left that no wax fills
-DEEPER = {'A': (np.array([2.84, -.02]), 0.95, 0.14), 'G': (np.array([-2.68, -.38]), 9, 0.08)}      # where, within mm, by mm; the stem all along
+# the front curl crosses the band: there its wire goes deeper, its crest unchanged, or a wedge is left that no wax fills
+DEEPER = {'A': (np.array([2.84, -.02]), 0.95, 0.14)}        # where, within mm, by mm. Not the far curl's stem: the opening under it closes
 # on the photo the stone shows 142 px across inside the set rim, 1.32 mm at 107.7 px/mm: a 1.50 mm stone under 0.1 mm of gold all round
 STONE, RIM, WALL = size('stone centre'), size('bezel lip'), size('thinnest wall')
 TUBE_R = STONE / 2 + RIM                        # 2.05 on the photo (216 px at 106 px/mm); 0.03 more a side, so that a wax pattern fills at the lip
