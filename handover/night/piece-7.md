@@ -18,8 +18,8 @@ Told by the trial, not failing: ridges of gold from 0.46 mm, as the photo has th
 a joined gap, an extra stroke, a broken stroke, a filled eye, a turned copy; tried on this seal too. It cannot judge a wrong reading of the photo
 itself (wax, dust): those places are listed for a person.
 
-## Second piece: proposed, not started
-Met 451068, gold filigree earring, "Saudi Arabia or Oman", 19-20th century, public domain by the Met's API, 2744 px. No size given by the museum.
+## Second piece: the form is ready, no ornament yet (`agent/pieces/met451068/`)
+Met 451068, gold filigree earring, "Saudi Arabia or Oman", 19-20th century, public domain by the Met's API, 2744 px. Ordered 70 mm, 21k, a pair. The form weighs 14.0 g an ear: too heavy for daily wear, the lead decides.
 Dropped: 444653 (4000 px, but coral, glass, six links), 881755 to 881765 (pictures under 900 px). Commons and V&A pages are blocked here and were not gone round.
 
 ## What the pool and the engine lacked
