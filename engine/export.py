@@ -473,6 +473,8 @@ def _frame(stone):
 # facets, in place of the table: its slanting faces as ((towards which side in degrees from x, how steep in degrees, how high it
 # passes over the stone's middle in mm), ..), under a flat top at dome_mm
 FLAT_BACK = ('dome_mm', 'outline', 'table', 'facets')
+# the keys of a stone's `extra` that go into the manifest with it. open_bezel: the photo shows a half or bar bezel
+CARRIED = (*FLAT_BACK, 'open_bezel')
 EDGE_MM = 0.1  # what the gold closes on: a faceted stone's upright edge is nowhere lower
 
 
@@ -695,7 +697,8 @@ def _areas(v, f):
 def flip_needles(mesh, passes=12):
     """Zero-area needles (three distinct collinear corners) removed by flipping their long edge: needle (b, c, a)
     with b on c-a and its neighbour (a, c, d) become (b, c, d) and (b, d, a), the same surface without a face of no
-    area. A flip that would make a degenerate face or an edge already in the mesh is skipped. Returns (mesh, flips)."""
+    area. A flip that would make an edge already in the mesh is skipped, and one that would make a degenerate face too,
+    unless the neighbour is a needle itself and the edge gets shorter. Returns (mesh, flips)."""
     v = np.asarray(mesh.vertices, float)
     f = np.asarray(mesh.faces).copy()
     n = len(v)
@@ -731,7 +734,9 @@ def flip_needles(mesh, passes=12):
             if np.searchsorted(und, lo * n + hi) < len(und) and und[np.searchsorted(und, lo * n + hi)] == lo * n + hi:
                 continue  # b-d is already an edge: the flip would make it non-manifold
             new = np.array([[b, c, d], [b, d, a]])
-            if (_areas(v, new) < DEGENERATE_MM2).any():
+            if (_areas(v, new) < DEGENERATE_MM2).any() and not (  # two needles back to back: flip their shared edge to
+                    _areas(v, t2[None])[0] < DEGENERATE_MM2        # a shorter one, and each gets a real face beside it
+                    and np.linalg.norm(v[b] - v[d]) < L[k]):
                 continue
             f[i], f[nb] = new
             busy.update((i, nb))
@@ -1225,7 +1230,7 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
                                       'x_axis': None if s.x_axis is None else [round(float(v), 4) for v in s.x_axis],
                                       'material': s.material, 'setting': s.setting,
                                       'cast_in_place': bool(s.extra.get('cast_in_place')),
-                                      **{k: s.extra[k] for k in FLAT_BACK if k in s.extra}} for s in stones],
+                                      **{k: s.extra[k] for k in CARRIED if k in s.extra}} for s in stones],
                 **({'casting': meta['casting']} if meta.get('casting') else {}),
                 **({'inlays': inlay_table(inlays)} if inlays else {}),
                 'files': {k: (Path(v).name if not isinstance(v, list) else [f'previews/{Path(p).name}' for p in v])
