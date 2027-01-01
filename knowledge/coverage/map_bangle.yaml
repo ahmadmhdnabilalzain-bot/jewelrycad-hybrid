@@ -14,3 +14,4 @@ places:
 - {decision: bangle width small wrist, axes: [detail], rows: [bangle_width_small_wrist], state: weak}
 - {decision: open cuff wall vs closed, axes: [detail], rows: [open_cuff_wall_vs_closed], state: weak}
 - {decision: bangle over stiff thumb, axes: [detail], rows: [bangle_over_stiff_thumb], state: weak}
+- {decision: a customary set, axes: [count], rows: [gulf_bangle_set, tr_bridal_gold], state: weak, only: [bracelet]}

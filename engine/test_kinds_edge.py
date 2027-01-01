@@ -7,6 +7,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parents[1] / 'tools'))
+import bench_exam  # noqa: E402
 import handed_over as H  # noqa: E402
 import pieces  # noqa: E402
 import render  # noqa: E402
@@ -41,6 +43,16 @@ def test_every_list_kept_by_hand_knows_every_order_kind():
         piece = 'tiara' if kind == 'head_ornament' else kind        # a head ornament is ordered by which one it is
         assert H.order_of({'piece_type': piece}, None)['kind'] == kind, kind
         assert pieces.ordered(piece).name == piece
+
+
+def test_a_piece_may_name_itself_by_every_kind_the_other_lists_know():
+    """photo.yaml's `kind` (tools/bench_exam.ORDER_KIND): `sign` refused a brooch, which the taxonomy and orders know."""
+    known = {*checklist.ORDER_KINDS, *vocabulary.families(), 'bangle'}
+    assert set(bench_exam.ORDER_KIND) == known, set(bench_exam.ORDER_KIND) ^ known
+    assert set(bench_exam.ORDER_KIND.values()) == set(checklist.ORDER_KINDS)
+    for kind, order_kind in bench_exam.ORDER_KIND.items():
+        family = 'bracelet' if kind == 'bangle' else kind
+        assert family in reading.ORDER_FAMILIES.get(order_kind, ()) or family == order_kind, (kind, order_kind)
 
 
 def test_a_head_ornament_says_which_one_it_is():

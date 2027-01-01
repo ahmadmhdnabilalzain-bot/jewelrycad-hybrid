@@ -1,0 +1,276 @@
+# Reading a customer's picture: scale, distortion, build, stones, hidden sides. The row's format is in settings.yaml.
+decisions:
+  photo_scale_from_hand:
+    question: Can I get the size from a hand or a fingernail in the photo?
+    when: no ruler, worn piece, estimating millimetres from the body
+    for: &id001
+    - every
+    page: agent/skills/impossible_details.md
+    answer: Only roughly. A woman's ring finger is about 15 to 19 mm across and a thumbnail about 11 to 15 mm wide, so a size
+      read from them can be out by a fifth. Use it to choose a design size, then ask for ring size or a coin photo and measure.
+    grade: C
+    basis: our judgement; nail widths not opened at a source
+    agrees: []
+    supersedes: []
+    short: 'Only roughly: a woman''s ring finger is about 15 to 19 mm across, a thumbnail 11 to 15 mm, so it can be out by
+      a fifth. Pick a design size, then ask ring size or a coin photo and measure.'
+  photo_scale_from_object:
+    question: How do I use a coin, card or ruler in the photo as the scale?
+    when: reference object beside the jewelry, scaling a picture in CAD
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: It must lie at the same depth as the part you measure and face the camera. A bank card is 85.6 x 54 mm; a ruler
+      marked in the same plane gives about 2 to 5 percent, a coin lying nearer or further much worse. Measure two directions
+      to catch tilt.
+    grade: C
+    basis: card size ISO/IEC 7810 ID-1 as commonly stated; error is our judgement
+    agrees: []
+    supersedes: []
+    short: Same depth as the part, facing the camera. Bank card 85.6 x 54 mm; a ruler in the plane about 2 to 5 percent, a
+      coin nearer or further much worse. Measure two directions.
+  photo_scale_clues_in_piece:
+    question: What in the picture itself tells the size when nothing else does?
+    when: scale from a clasp, ear post, stone or chain
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: 'Bought parts help: an ear post is about 0.8 to 1.0 mm thick, a lobster clasp 8 to 13 mm long, a ring bore follows
+      the wearer''s size. State which clue you used; expect 10 percent or worse, and ask the customer to measure one part.'
+    grade: C
+    basis: our judgement; findings sizes as sold by suppliers
+    agrees: []
+    supersedes: []
+  photo_close_range_distortion:
+    question: Why does a close phone picture make one part look too big?
+    when: wide-angle distortion, stone looks huge, shank looks thin, macro mode
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: Parts nearer the lens are enlarged. On a ring 20 mm deep, near against far differs about 25 percent from 100 mm,
+      11 from 200 mm and 4 from 500 mm (our arithmetic). Ask for a picture from 30 cm or more using zoom, and measure widths
+      at one depth.
+    grade: C
+    basis: pinhole geometry, d/(d - depth), computed here
+    agrees: []
+    supersedes: []
+    short: 'Near parts are enlarged. Ring 20 mm deep: near against far about 25 percent from 100 mm, 11 from 200 mm, 4 from
+      500 mm. Ask for 30 cm or more with zoom; measure at one depth.'
+  photo_shallow_focus:
+    question: Part of the piece is blurred in the photo; what do I model there?
+    when: shallow depth of field, out of focus side, soft detail
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: A blurred edge is not a rounded edge. Take form only from sharp areas, mirror what symmetry allows, and list what
+      you could not see; ask for a second picture focused on that part before making fine detail there.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  photo_mirrored_or_retouched:
+    question: 'Can I trust a social-media picture: flipped, filtered or retouched?'
+    when: mirror selfie, edited shop picture, colour and lettering reversed
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: Check lettering and hallmarks read the right way (a selfie may be mirrored), and do not take colour, stone brightness
+      or thinness from a filtered or retouched shot. Ask for the original file or a plain daylight photo before quoting.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  photo_depth_from_one_view:
+    question: How thick should I make it when I only have the front view?
+    when: one photo, unknown depth, how deep is the head
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: The front gives no depth. Use the kind's usual thickness and the casting minimum, shadows only as a hint, and
+      tell the customer the depth is chosen by us; ask for a side view at right angles and measure anything they still have.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  photo_views_disagree:
+    question: Two photos of the same piece show different things; which do I follow?
+    when: conflicting views, drawing and picture differ, front against side
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: 'First check they are the same piece and not mirrored. Then: a measured part beats a picture, a square-on view
+      beats an angled one, the sharpest beats the soft. Where they still differ, show the customer both readings and let them
+      choose; never average them silently.'
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  photo_views_to_ask:
+    question: Which photos should I ask the customer to send?
+    when: what views are needed to copy or remake a piece
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: Square-on front, side and back, the inside with any stamps, one worn shot for size, and one with a coin or ruler
+      flat beside it, in daylight from 30 cm or more, no filter. With a sample in hand, measure it instead.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  photo_seams_show_build:
+    question: How do I tell from a photo that a piece was made in separate parts?
+    when: solder seam, two castings, assembled head, colour line
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: Look for a fine line or colour step where parts meet, a head sitting on a shank, undercuts one mould could not
+      release, two metal colours with a sharp boundary, and moving links. A polished join may hide; model the join where polishing
+      and setting need it.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  photo_when_to_split:
+    question: When should I split the model into separate castings?
+    when: one piece or several, two tone, hidden areas to polish
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: Split where a surface cannot be polished or set once joined, where two alloys or colours meet, for a moving part,
+      or where one thick and one very thin mass would fill badly. Give each joint a seat or peg and solder gap 0.05 to 0.1
+      mm; ask the caster.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+    short: Split where it cannot be polished or set once joined, at two alloys or colours, for moving parts, or thick against
+      very thin. Seat or peg, solder gap 0.05 to 0.1 mm; ask the caster.
+  photo_handmade_or_cast_tell:
+    question: Can a photo show whether the piece was hand-made, die-struck or cast?
+    when: copy of an old piece, machine chain, stamped sheet
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: 'Hints only: uneven wire and solder spots suggest hand work, identical crisp repeats and thin sheet suggest stamping,
+      soft corners and pits suggest casting. It changes weight and look; say what our cast version will differ in before quoting.'
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  photo_stone_against_metal_grain:
+    question: Is that a real stone, a cast ball of metal or a diamond-cut facet?
+    when: sparkle in the picture, imitation pave, textured metal
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: A stone shows inner facets, a table and a claw or wall holding it; a grain is one round highlight in metal colour;
+      diamond-cut facets flash flat mirrors with no claws and share the metal's tint. Ask for a closer tilted shot or video
+      before pricing stones.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  photo_illusion_and_cluster:
+    question: The stone looks big; could it be an illusion plate or a cluster?
+    when: one large stone or several small ones, mirror setting
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: Look for straight cut mirrors round a small centre, or seams of several girdles. An illusion plate can make a
+      stone look about half as wide again. Quote stones only after asking carat weight or a close photo, and measure a sample
+      if there is one.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  photo_pearl_bead_enamel_tell:
+    question: How do I tell a pearl, a gold bead or enamel apart in a picture?
+    when: white or coloured round dots, material unclear
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: A pearl has a soft glow and broad highlight, often on a cup and post; a gold bead mirrors sharply in metal colour;
+      enamel sits flush inside a metal wall with a glassy flat highlight; paint may be matt or chipped. When unsure, ask,
+      because the model differs.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  photo_old_print:
+    question: Can I work from an old printed or catalogue picture?
+    when: halftone dots, black and white, engraving, scanned page
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: 'Yes for outline and layout, not for fine detail or colour: print dots hide small grains, engraved catalogue plates
+      may be enlarged or reduced, and a photographed page may be skewed. Scan flat and square, take scale from a stated size,
+      and say what is guessed.'
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  photo_black_and_white_reading:
+    question: The picture is black and white; what can I not know from it?
+    when: old family photo, metal colour, stone colour
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: Not the metal colour, not the stone kind or colour, and dark stones may read as holes. Ask the family what it
+      was, offer choices, and write each choice as chosen, not copied.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  photo_ai_picture_tells:
+    question: How do I spot an AI-made jewelry picture and what do I do with it?
+    when: rendered inspiration image, melted prongs, mixed patterns
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: 'Look for prongs that hold nothing, stones merging, chain links that do not connect, patterns that change round
+      the band and garbled letters. Treat it as a mood picture: redraw a buildable design, list the changes, and get approval
+      before modelling.'
+    grade: C
+    basis: our judgement; see the skill page
+    agrees: []
+    supersedes: []
+  photo_lettering_unreadable:
+    question: The lettering in the picture is unreadable or wrong; do I copy it?
+    when: Arabic or English name distorted, AI text, worn engraving
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: Never copy shapes that look like letters. Ask for the exact text typed, set it in a real font or calligraphy,
+      and have the customer approve the spelling and direction before anything is printed.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  photo_lost_earring_of_pair:
+    question: One earring of a pair is lost; how do I remake it from the other?
+    when: matching a single earring, mirror or same
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: 'Decide first whether the pair mirrors or repeats: look at motifs with a direction, letters and hinge side. Measure
+      and weigh the survivor, match post, back and stone sizes, allow casting and polishing loss, and warn that age and colour
+      may differ a little.'
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  photo_several_references:
+    question: The customer sends several pictures and wants this from one and that from another; how do I proceed?
+    when: combining references, head of one ring with band of another
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: Number the pictures and write which part comes from which, then check the parts fit each other in size and setting
+      room. Draw it once and have them approve the drawing; each later swap is a change to price.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  photo_not_seen_list:
+    question: What do I tell the customer about the parts the photo does not show?
+    when: hidden back, inside, underside of head, clasp
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: 'Send a short list: hidden side, depth, back finish, clasp and inside, each with our choice. Have it approved
+      with the drawing; without that, a difference found later is argued as our mistake.'
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  photo_stone_size_from_ring_size:
+    question: How do I estimate stone diameters from a photo when only the ring size is known?
+    when: ring size gives bore, stones in mm, carat guess
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: The size gives the inner diameter (US 6 to 7 is about 16.5 to 17.3 mm). On a square-on view, compare the stone's
+      width in pixels with the bore or outer width at the same depth; expect about 10 percent, more if tilted; before ordering
+      measure a stone.
+    grade: C
+    basis: ring size table; error is our judgement
+    agrees: []
+    supersedes: []
