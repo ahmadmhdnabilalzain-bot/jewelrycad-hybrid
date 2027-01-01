@@ -32,7 +32,7 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 31. MENDED. `setter.room` took gold pressed onto a stone all round (`as_set`) for one claw and put the tool on the ribs; now every 15 degrees.
 33. MENDED. Two studs declared 'as built' were told to hang moving parts, solder and fit posts after the stones; a pair's two castings are not joined (`split`).
 32. Open: `flow` follows the skin only: the ring round a pocket reads as fed through the stone's lip (severe), though from outside it is fed.
-## (b) Minutes
+## (b) Minutes (one sign-off for both weights: N6 25, met447021 35 to 45)
 | UTC | Step | Minutes |
 |---|---|---|
 | 17:49 | baseline of the old builds, photos read, lens and poses fitted | 17 |
@@ -45,14 +45,14 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 | 11:00 | faults 24, 25, 27 mended, each with a planted fault | 150 |
 | 14:40 | met447021 second form: fault 26, stones and collar traced, five looks, trial passed, signed; refused on the newer tip, fault 29, signed again | 330 |
 | 06:30 | met447021 fourth form: two cards, stones, collar, backs, five looks, not signed | 75 |
+| 08:30 | met447021: joined list (openings, collar, leaves, setter's room), three Turkish candidates | 90 |
 | 22:10 | met447021 third form: hold, trays, ruby, setter's check, five looks, signed twice; N6's bench line, signed again | 230 |
 
-One sign-off for both weights: N6 25 minutes, met447021 35 to 45 beside other work.
 ## State
-met447021: FOURTH form drawn to both judges' cards, NOT SIGNED; `data/proof` still holds the third (10.339 / 9.225 g). About 9.96 / 8.85 g. Pictures and the table
-of 16 visible areas: `agent/pieces/met447021/before_signing.jpg`, `.._close.jpg`. Visible 95 to 103 % of each outline (was 72 to 96). Hold 100 % at all 16. Set state 1.0 mm3 under the
-casting (whole piece; round petals 2, 3 and 10 up to 0.13 over). Pusher's room least 0.035. Gold beside each stone 0.5 or more.
-Left leaf's neck: 22 degrees in 0.25 mm (was 59), no crease: the thin leaf's own round edge. Light one severe mass, said on its sheet.
+met447021: FIFTH look of the fourth form, drawn to the joined list of 37cbb163, NOT SIGNED; `data/proof` still holds the third (10.339 / 9.225 g). About 9.81 / 8.71 g. Pictures and the table
+of 16 visible areas: `agent/pieces/met447021/before_signing.jpg`, `.._close.jpg`. Visible 95 to 106 % of each outline (was 72 to 96). Hold 100 % at all 16. Set state 1.2 mm3 under the
+casting (whole piece; round petals 2, 3 and 10 up to 0.13 over). Pusher's room least 0.06. Gold beside each stone 0.5 or more.
+Openings 117 / 111 % of the photo's (were 77 / 89), own opening check clean for both. Collar: 16 scoops; the smooth band at the stone is its mirror image (see the picture without stones). Light one severe mass, said on its sheet.
 The "70.88 mm3" of the light one: the STANDARD set model held against the light metal gives 70.2; the light one's own passes. No tool drops the pocket.
 N6 (1.697 / 1.653 g): three judges YES/YES, finished. Bench lines and `castings='as built'` (one file a stud, posts bought) added since; shape unchanged.
 N5 is STOPPED by the lead: no form rounds, pictures, example or proof use. Only general rules live on.
