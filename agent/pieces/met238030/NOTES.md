@@ -6,13 +6,14 @@ The record says `isPublicDomain: true` (read 2026-12-22). Photos used: DP-12990-
 
 - **Changed after judge-2's card and the lead's order on the eyes; not signed again yet.** sign_off.json, sheet.jpg and judge/A, B, B_light, C and the
   spec PDFs are of the signed build of 7062eb67; judge/close_*.jpg are of this one (eyes: photo, as cast without stones, set; close_face: photo, ours;
-  close_back: the head as cast, then with stones, rings and pin; close_beak, close_ear, close_feathers, close_stripes: the build before, same there):
-  23.87 g, light 21.61 g (9.5 % less), one head and two rings of 0.26 g each; walls under 0.25 mm: 0.15 mm2, light 0.05 (limit 0.25), thinnest 0.24.
-  **Setting: the stones are held from behind.** The frill of 17 shells is one piece with the head, cast in its final place, each pair sharing one wall: lip .24 at its
-  top, hollow 0.5 deep. Its lips stand over the stone's edge all the way round (`bench.held`: 100 %, was 63 %). The stone goes in through an
-  8.08 mm channel from the open bowl (0.04 mm to spare), a ring 0.8 thick follows and is laser welded at its rear edge, 0.8 mm from the agate; the channel is 0.9 to
-  1.95 mm long behind the stone, so the ring never stands out into the bowl. No sourced safe distance between laser and agate is in the knowledge: trial on a
-  spare stone. Out again: grind the welds, push the ring out. The photo of the back shows a closed bowl: here two rings and the stones' backs show in it.
+  close_back and close_lip_behind: as cast, set; close_beak, close_ear, close_feathers, close_stripes, close_free: an earlier build, those places are unchanged):
+  22.39 g, light 20.24 g (9.6 % less, `shown_loss` finds nothing), one casting; walls under 0.25 mm: 0.18 mm2, light 0.20 (limit 0.25), thinnest 0.24.
+  **Setting: the stones are held from behind, cold.** The frill of 17 shells is one piece with the head, cast in its final place, each pair sharing one
+  wall: lip .24 at its top, hollow 0.5 deep; it stands over the stone's edge all the way round. The stone goes in from the open bowl (0.04 mm to
+  spare). Behind it a cast lip, 0.36 thick, bevelled to 0.24, 0.58 high, stands in a relief of the bowl and is turned in over the flat back: 0.34 mm
+  over it all round, a 0.5 mm pusher has 0.13 mm to spare there. `as_set` is that lip bent, the same gold. By formula the outside of the bend stretches about 30 %
+  (thickness x angle / 2 / length) and its edge is pressed together about 9 %: much for a closed lip, hence annealed first, and **not tried on metal**: trial on a spare stone.
+  Out again: lift the lip. The photo of the back shows a closed bowl: here the stones' backs and their lips show in it.
   Round the eyes the feathers run up to the outer ring and under it; the ring lies 0.3 mm higher, as on the photo. One feather at the upper right of the
   right eye is added (`LOST_SCALES`): the photo has a bare place there with the trace of a wire. What follows is the signed build.
 - **Signed, both weights**, nothing failing: standard 24.33 g, light 21.86 g (2.47 g, 10.2 % less), 18k yellow, 41.32 x 34.99 x

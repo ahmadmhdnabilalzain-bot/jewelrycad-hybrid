@@ -22,6 +22,7 @@ import manifold3d as m3
 import numpy as np
 import trimesh
 from scipy.interpolate import PchipInterpolator
+from scipy.optimize import brentq
 from scipy.ndimage import distance_transform_edt, gaussian_filter, gaussian_filter1d, grey_closing, map_coordinates
 from scipy.spatial import cKDTree
 
@@ -606,12 +607,41 @@ def way_in(e: Eye) -> m3.Manifold:
     return e.place(m3.Manifold.revolve(m3.CrossSection([line]), 360).translate((0, 0, SEAT)))
 
 
-def back_ring(e: Eye) -> m3.Manifold:
-    """Cast apart: pushed in behind the stone and laser welded to the channel at its rear edge, off the stone."""
-    r = STONE / 2 + BEZEL_FIT + .0006                    # drawn a hair into the channel's wall, so that the joined body is one
-    line = [[RING_IN, -RING_DEEP], [r, -RING_DEEP], [r, .1], [RING_IN, .1]]
-    bed = seats.flat_seat_cutter('oval', STONE, STONE, 1)          # the engine's cut: it leaves a record that the sign-off reads
-    return e.place((m3.Manifold.revolve(m3.CrossSection([line]), 360) - bed).translate((0, 0, SEAT)))
+def turned(line) -> m3.Manifold:
+    return m3.Manifold.revolve(m3.CrossSection([np.asarray(line, float)]), 360)
+
+
+def relief() -> m3.Manifold:
+    """What is taken from the bowl round the lip behind a stone: room to get behind the lip with a burnisher."""
+    r, out, top = STONE / 2 + BEZEL_FIT + LIP_ROOT, RELIEF, RELIEF_TOP
+    line = [[0, -4], [out + .34, -4], [out + .30, -1.0], [out, -.62], [out, top - .20], [out - .05, top - .07], [out - .15, top],
+            [r + .10, top], [r + .03, top - .03], [r, top - .10], [0, top - .10]]
+    return turned(line)
+
+
+def lip_line(angle: float = 0.0, k: float = 1.0) -> np.ndarray:
+    """The section of the lip behind a stone, (radius, height over the stone's back); angle: how far it is turned in, rad. It
+    bends over LIP_BEND from its foot on; k: how much thicker it is than as cast."""
+    s = np.linspace(0, LIP_FOOT + LIP_STANDS, 60)
+    thick = k * np.interp(s, [0, s[-1] - .18, s[-1]], [LIP_ROOT, LIP_ROOT, LIP_TIP])
+    lean, step, r = angle * np.clip(s / LIP_BEND, 0, 1), np.diff(s, prepend=0), STONE / 2 + BEZEL_FIT
+    inner = np.c_[r - np.cumsum(np.sin(lean) * step), LIP_FOOT - np.cumsum(np.cos(lean) * step)]
+    outer = inner + thick[:, None] * np.c_[np.cos(lean), -np.sin(lean)]
+    return np.vstack([[r, LIP_FOOT + .05], inner, outer[::-1], [r + LIP_ROOT, LIP_FOOT + .05]])
+
+
+@lru_cache(maxsize=2)
+def lip_body(angle: float) -> m3.Manifold:
+    """Turned in, it keeps its gold: joined to the head round it, there is as much as was cast."""
+    r = STONE / 2 + BEZEL_FIT
+    head = turned([[r, -2], [6, -2], [6, .3], [r, .3]]) - relief()
+    gold = (head + turned(lip_line())).volume()
+    k = brentq(lambda k: (head + turned(lip_line(angle, k))).volume() - gold, .5, 1.5) if angle else 1.0
+    return turned(lip_line(angle, k))
+
+
+def back_lip(e: Eye, angle: float = 0.0) -> m3.Manifold:
+    return e.place(lip_body(angle).translate((0, 0, SEAT)))
 
 
 @lru_cache(maxsize=1)
@@ -631,7 +661,9 @@ def stone_radius(z: np.ndarray) -> np.ndarray:
 
 TOUCH = 0.01                                            # mm left where the frill touches the stone: two skins on one place cannot be told apart
 BASE = -0.50                                            # mm under the stone's edge: there the frill stands on the head
-RING_IN, RING_DEEP = 3.10, 0.80                         # mm: the ring behind the stone; its weld is the second away from the agate. decided
+LIP_ROOT, LIP_TIP, LIP_STANDS = 0.36, 0.24, 0.58        # mm: the lip behind a stone, thick and bevelled at its edge; its height behind the stone. decided
+LIP_FOOT, LIP_BEND, LIP_ANGLE = 0.16, 0.50, 0.88        # mm in front of the stone's back where it starts to bend, and over how much; rad. decided
+RELIEF, RELIEF_TOP = 4.74, 0.04                         # mm: how far out the bowl is cut away round it, and how far up: 0.3 stay to the front
 
 
 ROPE_RING, INNER_RING, OUTER_RING = 5.19, 5.70, 7.0     # photo: radii of the wires round an eye
@@ -680,7 +712,7 @@ def scallops(e: Eye) -> list[tuple[np.ndarray, np.ndarray]]:
 def eye_notch(e: Eye) -> m3.Manifold:
     """Patina: the gap between the frill and the stone, and the shells' fronts down in it."""
     front = m3.CrossSection([ordered(shell_lines(e.side)[0])]).offset(-.06, m3.JoinType.Round)
-    return e.place((m3.Manifold.extrude(front, 1.25) - m3.Manifold.cylinder(1.25, 3.99, 3.99, 160)).translate((0, 0, SEAT - .62)))
+    return e.place((m3.Manifold.extrude(front, .56) - m3.Manifold.cylinder(.56, 3.99, 3.99, 160)).translate((0, 0, SEAT + RELIEF_TOP + .03)))
 
 
 def ordered(ring: np.ndarray) -> np.ndarray:
@@ -729,16 +761,15 @@ def run_in(line: np.ndarray) -> np.ndarray:
     return line
 
 
-RINGS = ('ring behind the left eye', 'ring behind the right eye')
 
 
 def stones() -> list[export.Stone]:
     """The agates: banded, the bands lying level, so that the round cut shows them as rings."""
     out = []
-    for px, ring in zip(traced.EYES, RINGS):
+    for px in traced.EYES:
         e = Eye.on(px)
         out.append(export.Stone('cabochon', (STONE, STONE), tuple(e.at + (SEAT + .01) * e.axes[2]), tuple(e.axes[2]), 'bezel',
-                                tuple(e.axes[0]), material='banded_agate', extra={'set_before': ring, 'from_behind': True}))
+                                tuple(e.axes[0]), material='banded_agate', extra={'from_behind': True}))
     return out
 
 
@@ -1024,7 +1055,7 @@ DROPS = [(-16.26, -10.36, 1.97, .24), (-15.96, -1.62, 6.50, .15)]               
 
 
 def cast(wall: float) -> m3.Manifold:
-    """All that is cast in one but the pin back's two pads; the two rings behind the stones are cast apart (`back_ring`)."""
+    """All that is cast in one but the pin back's two pads and the lips behind the stones (`back_lip`), which `build` joins to it."""
     eyes = [Eye.on(px) for px in traced.EYES]
     worn = head_feathers() - union([eye_clear(e) for e in eyes])
     half = len(traced.TUFTS) // 2
@@ -1036,7 +1067,7 @@ def cast(wall: float) -> m3.Manifold:
     whole = union([shell, rim(), within(safety_loop()), *drops])
     whole = outer_shell(seated(whole)).set_tolerance(WELD).simplify(FACET)
     # joined last and finer: within WELD the strap's small rounds would be flattened to 11 degrees a facet
-    return outer_shell((whole.set_tolerance(WELD / 10) + strap()) - union([way_in(e) for e in eyes]))
+    return outer_shell((whole.set_tolerance(WELD / 10) + strap()) - union([part for e in eyes for part in (e.place(relief().translate((0, 0, SEAT))), way_in(e))]))
 
 
 def patina() -> tuple[m3.Manifold, m3.Manifold]:
@@ -1098,13 +1129,12 @@ def build(photo: Path, light: bool = False) -> piece.Piece:
     shell = cast(wall)
     pin = pin_back(shell)
     head = pin.fit(shell)
-    rings = [back_ring(Eye.on(px)) for px in traced.EYES]
-    parts = [('head', head), *zip(RINGS, [r - head for r in rings])]
-    metal = seats.manifold_to_trimesh(outer_shell(union([head, *rings])))
-    order = checklist.Order('brooch', '18k', 'yellow', design='met238030', stone='cz', joint='laser welded',
+    eyes = [Eye.on(px) for px in traced.EYES]
+    metal, as_set = (seats.manifold_to_trimesh(outer_shell(union([head, *(back_lip(e, angle) for e in eyes)]))) for angle in (0.0, LIP_ANGLE))
+    order = checklist.Order('brooch', '18k', 'yellow', design='met238030', stone='cz',
                             pin=replace(pin.record, at=tuple(round(v, 6) for v in pin.record.at)))
     return piece.Piece(metal, stones(), order, the_camera(), [final_check.ReadStones('centre', 'cabochon', 2, STONE)],
-                       findings=pin.findings(), remarks=REMARKS, parts=tuple((n, seats.manifold_to_trimesh(m)) for n, m in parts),
+                       findings=pin.findings(), remarks=REMARKS, as_set=as_set,
                        plated=tuple((name, seats.manifold_to_trimesh(area)) for name, area in zip(PATINA, areas())))
 
 
@@ -1117,9 +1147,10 @@ REMARKS = (
     'stones: two banded agate cabochons 8.0 mm, dark middle, ordered to size. Hinge and catch are soldered first; swing the pin open. The stones go in from the back of the head, through an 8.08 mm channel, '
     'against the inside of the frill, which is cast in its final place and is never bent: its lips stand over the edge of the stone. Try both first; '
     'if a lip touches early, ease it from behind',
-    'then push a ring (cast apart, 8.08 mm outside, 6.2 inside, 0.8 thick, filed to a push fit) in behind each stone until it bears on the flat back, and laser weld it at four '
-    'places of its rear edge, the beam pointed at the channel wall: 0.8 mm of gold stand between weld and agate. No torch, no solder once '
-    'the stones are in. Do a trial on a spare stone. To take a stone out, grind the four welds away and push the ring out',
+    'behind each stone a lip stands in a relief of the bowl: 0.36 mm thick, bevelled to 0.24 at its edge, 0.58 high over the flat back. Anneal and quench before '
+    'the stones go in. Turn it in over the back with a burnisher, a little at a time and from opposite sides, until it lies 0.35 mm or more over the stone all round. '
+    'No torch, no laser, no solder once the stones are in. Do a trial on a spare stone. To take a stone out, lift the lip from behind with a thin blade; '
+    'bent back and forth it hardens and may crack: anneal it while the stone is out',
     'finish, in this order: etch or fine blast the sheets matt first, then brush or hand-burnish only the tops of ropes, wires, lips and '
     'grains; no polishing wheel and no long tumbling, they round the ropes off; no granulation on the sheets',
     'the pin stem is bent at the bench to its spring, so that it presses into the catch',
@@ -1130,7 +1161,7 @@ REMARKS = (
 def signed(photo: Path, out: Path, version: str) -> None:
     p = build(photo, light=version == 'lightweight')
     rep = checklist.sign_off(p.metal, p.stones, p.order, out / version, p.photo_stones, findings=p.findings, plated=p.plated,
-                             remarks=p.remarks, parts=p.parts)
+                             remarks=p.remarks, as_set=p.as_set)
     print(version, 'castable', rep['castable'], rep['grams'], 'g', rep['size_mm'], rep['faces'], 'faces', rep['failing'])
 
 
