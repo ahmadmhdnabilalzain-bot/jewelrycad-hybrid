@@ -192,6 +192,19 @@ def test_a_hollow_open_all_over_or_no_bigger_than_the_probe_is_not_refused(tmp):
     assert [r.status for r in rep.results if r.name == 'hollow.drain'] == ['pass'], rep.text()
 
 
+def test_the_drain_grid_measured_in_slabs_is_the_same_to_the_bit():
+    """At 90 million cells scipy's own sums took 7 GB and the signing was killed: the slabs may change the memory, nothing else."""
+    from scipy.ndimage import distance_transform_edt
+    rng = np.random.default_rng(5)
+    for share in (.3, .9999):                           # crowded, and so empty that whole slabs hold no metal
+        air = rng.random((3 * FC.NEAR_SLAB + 7, 31, 23)) < share
+        whole = distance_transform_edt(air, sampling=FC.DRAIN_PITCH_MM)
+        assert np.array_equal(FC._depth(air, FC.DRAIN_PITCH_MM), whole)
+        for reach in (FC.DRAIN_HOLE_MM / 2, 1.3):
+            assert np.array_equal(FC._near(~air, FC.DRAIN_PITCH_MM, reach), whole < reach)
+    assert not FC._near(np.zeros((70, 4, 4), bool), FC.DRAIN_PITCH_MM, 1.0).any()
+
+
 def test_each_declared_casting_drains_by_itself(tmp):
     """A casting lying beside another does not shut its holes: each is cast alone. A file that declares one casting is
     read as it lies."""

@@ -316,6 +316,35 @@ def test_what_speaks_of_parts_or_joining_or_ships_two_files_must_declare_casting
         assert said and '2 STL' in said[0], said
 
 
+def _halves(gap):
+    return _box(3, 3, 1) + _box(3, 3, 1, (3 + gap, 0, 0))
+
+
+def _declared_pair(a, b, **kw):
+    """The two as an assembly's parts, with what it says moves."""
+    return model.Piece('bangle_hinged', [('a', a), ('b', b)], 60.0, 60.0, **kw)
+
+
+def test_a_joint_between_two_cast_halves_is_talk_of_parts_and_a_moving_joint_is_not():
+    """'joint' is a hinge's word too, so the piece decides: cast faces within the solder gap that nothing declares moving."""
+    remark = ('polish round the joint after casting',)
+    left, right = _box(3, 3, 1), _box(3, 3, 1, (3.02, 0, 0))
+    turns = SimpleNamespace(motion=None, moves=('b',))          # model.Hinge: the names that turn
+    with tempfile.TemporaryDirectory() as d:
+        out = _parcel(d, 'x_ring_mm.stl')
+        said = lambda piece: split.parcel_problems(out, remark, RING, False, piece=piece)
+        for halves in (_piece(_halves(0.02)), _piece(_halves(0.02), assembly=_declared_pair(left, right))):
+            assert said(halves) and 'joint' in said(halves)[0], said(halves)
+        hinge = _piece(left + right, assembly=_declared_pair(left, right, hinges=[turns]))
+        clasp = _piece(left + right, assembly=_declared_pair(left, right, closures=[turns]))
+        resting = _piece(left + right, assembly=_declared_pair(left, right, links=[('a', 'b')]))  # chain links that touch
+        for moving in (hinge, clasp, resting, _piece(_chain()), _piece(_halves(0.35)), _piece(_box(3, 3, 1))):
+            assert not said(moving), said(moving)
+        halves = _piece(_halves(0.02))
+        assert not split.parcel_problems(out, ('Set the stones after casting.',), RING, False, piece=halves)
+        assert not split.parcel_problems(out, remark, RING, False, piece=halves, builders=())   # the engine's own line
+
+
 def test_the_sign_off_takes_parts_as_built_on_a_read_piece():
     """The gate is given each body to drain, not the letters of 'as built'; the parts picture is drawn after the read
     elements were measured against the designers' files."""
@@ -619,6 +648,18 @@ def test_a_parts_folder_is_read_as_the_whole_piece_never_as_one_of_its_parts():
     with tempfile.TemporaryDirectory() as d:
         out = _parcel(d, *PARTS)
         assert proof_score_check.one_file(out, '*.stl').name == 'x JOINED - NOT FOR CASTING.stl'
+
+
+def test_a_casting_that_lies_on_its_body_is_not_slid_along_its_own_curve_by_the_fit():
+    """The light bangle's lower half: 0.005 mm from its body as it lay, called 0.16 mm off after the fit slid it round."""
+    def half_ring(around, section):
+        return m3d.Manifold.revolve(m3d.CrossSection.circle(3.0, section).translate((30, 0)), around, 180.0)
+
+    body, cast = split._light(half_ring(360, 96)), split._light(half_ring(331, 64))
+    assert split._differs(cast, body, [])[0] <= split.SHAPE_MM, split._differs(cast, body, [])[:2]
+    boss = split._light(half_ring(331, 64) + m3d.Manifold.sphere(1.0, 48).translate((0, 33.0, 0)))
+    gone, at = split._differs(boss, body, [])[:2]
+    assert gone > 0.5 and at is not None, (gone, at)          # what really differs is still found
 
 
 def test_the_app_does_not_sell_a_piece_in_parts_as_its_joined_file():
