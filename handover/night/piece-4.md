@@ -1,6 +1,6 @@
 # piece-4: link bracelet glbr0031, then parrot pendant rehearsal_r2
 
-**State 1 January 00:20:** parrot signed in both weights (17.67 and 14.09 g), two judges want a rebuild (list with the lead), not begun. Bracelet: refused 21:01 (63 to 67), all of it mended, all part tests green at 00:19, signing since 00:20; no judge has seen this shape.
+**State 1 January 06:00:** Bracelet: refused 04:24 (68 to 70), mended in the gold, its part tests run; NOT signed in its present shape. Parrot: cap and neck drawn anew and judged by the lead: cap go after three changes, neck not yet; the whole bird is not built. Its signed version (17.67 and 14.09 g) is the old one.
 
 ## Tool faults (number, file: what happened: what I did)
 **Not measured by any check.**
@@ -35,6 +35,8 @@
 - (61) `export._pinch_clusters` holds the distance of every pair of bare edges closer than 0.5 mm: my first rebuild had over 2000 (the claw's foot ended on the seat's own face, MY fault, mended), the exporter's rods made more, and the sign-off was killed at 16 GB after 23 minutes without a word of why (18:56, 19:28). It should count the edges first and refuse by name. `test_parts.py` finds them in two minutes now. (62) Two builds of the same code gave other cache keys, so no finished stage was kept from one run to the next; not looked into.
 - (63) `gem_fit` read the seat only in the casting, where an upright claw's foot fills it: 31 open lines. Mended with the lead's leave (cb3f749e): the metal as worn answers for claw stones, under `claws.speaks_for`. Round stones there are still refused by the older "too small" reading. (64) Refused after 48 minutes for what `castability`, `stone_plan` and `quality.detail_check` say of ONE link in two: my own overview of the four parts now runs first. Worth a tool: sign off one part of each kind before the whole.
 - (65) MY FAULT, found only by declaring the clasp: the light box kept metal in the button's recess and could not be opened; signed so before. My test pressed the standard weight only. (66) `closures` reads the bite over the whole path and all metal: the shut safety's peg and links pushed too far came out as a spring bent 0.97 and 6.38 mm. Cure: a `pose` with the safety open, and four links left free. The refusal names no place; it cost an hour. (67) A comb of 0.05 mm teeth on the safety: my bend moved whole triangles of a rounded edge. The thickness check named it (0.017 mm), rightly; a shelf of 0.15 mm in the clasp box was found by casting's new `true_walls`, by nothing before.
+- (68) `cad/bracelets/check.clearance_failures` measures the 0.3 mm for casting on the bracelet as WORN: links of one file, cast curled and there 0.303 apart (`split` reads that), were refused for 0.232 as worn. I wanted to change the check; my permission system refused the edit, the lead left it as it is and asks the founder. The gold was changed: 0.31 as worn, the front edge moved 0.01 mm. (69) MY FAULT: castings with a groove for a wire must name that wire (4th field of `Piece.castings`), and the assembly its files. `split`'s refusal says "in no declared casting" and not that field; 33 lines after 40 minutes that two readings of 3 minutes find.
+- (70) The container was restarted at some time after 00:50 while it stood idle under a signing: run dead, three hours lost, nobody told until 03:44. A long signing needs its session kept awake. (71) No check tells a honeycomb from plumage; only the lead's eye did, twice.
 
 ## Minutes of each step (UTC, 30 to 31 December)
 Bracelet: 20:14 rules and old piece; 20:16 photo, camera, measures; 20:28 new build; 20:43 detail fixes, taper; 21:10 both weights, thin metal; 21:35 key pads, sheet; 22:03 printers fell, traced, fixed; 22:30 light clasp's steps; 23:08 done. Pictures 14 shots, 50 min of machine time beside other work.
@@ -43,6 +45,7 @@ Bracelet again: 01:14 to 02:44 clasp, spring, catch, roundings; 03:16 standard s
 Parrot again: 12:08 to 12:33 refused for a stale file; 12:35 to 13:02 films and crevice; 13:03 killed at 13:24 (memory); 14:03 again.
 
 Bracelet, 31 December evening: 18:56 and 19:28 killed (memory), 20:13 to 21:01 refused, 21:10 to 22:00 foot, comb, creases, 22:00 to 23:20 seat rule and clasp declared, 23:20 to 00:00 shelf and proofs.
+1 January: 00:20 to about 00:50 signing, dead; 03:45 to 04:24 signing, refused; 04:38 to 05:05 causes; 05:05 to 05:33 parrot's cap and neck; 05:33 on joint gap, all part tests.
 
 ## Traps
 - One heavy job at a time (a sign-off peaks at 13 GB of 15). Both pieces sign with one command: `tools/sign_record.py sign glbr0031` (65 min), `... sign rehearsal_r2=<photo>` (25 min).

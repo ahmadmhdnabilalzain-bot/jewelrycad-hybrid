@@ -83,7 +83,8 @@ FINE = 1e-5                      # mm: what a clean-up may move; at 3e-5 three o
 
 BACK_S, BACK_Y, FRONT_Y = 2.465, 2.95 * K, 3.295 * K       # half a link: its back frame, and the claw faces
 FLAT_X = 2.90                    # half a link's front in mm: at 5.80 the links lie side by side when the line is straight
-FLAT_FROM = 30.15 * K
+FLAT_FROM = 30.65 * K            # where the end faces turn: at 30.15 two links as worn came within 0.23 mm, 1 mm behind the claw
+#                                  faces; now 0.31. The front edge itself moved 0.01 mm
 WIDEST = FLAT_X * R0 / FLAT_FROM
 WIN_S, WIN_Y = 1.785, 2.01 * K   # half the window of the back frame
 PAD_S, PAD_IN = 1.09, 2.395 * K  # claw pads: their length, and how near the middle they reach over the stone
