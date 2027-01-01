@@ -257,7 +257,7 @@
   "engine/test_inlays_face.py": 6,
   "engine/test_inlays_groove.py": 5,
   "engine/test_inlays_head.py": 70,
-  "engine/test_inlays_pair.py": 140,
+  "engine/test_inlays_pair.py": 600,
   "engine/test_jeweller.py": 550,
   "engine/test_jeweller_models.py": 4,
   "engine/test_job.py": 468,
