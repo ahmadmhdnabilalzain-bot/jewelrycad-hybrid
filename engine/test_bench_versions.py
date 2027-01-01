@@ -11,7 +11,7 @@ import trimesh
 
 sys.path.insert(0, str(Path(__file__).parent))
 import export  # noqa: E402
-from bench import versions  # noqa: E402
+from bench import split, versions  # noqa: E402
 from bench.camera import facing  # noqa: E402
 from bench.checklist import Order  # noqa: E402
 from bench.piece import Piece  # noqa: E402
@@ -90,6 +90,25 @@ def test_a_small_saving_is_offered_and_said_and_a_bigger_piece_is_not(tmp):
     for worse in (heavy, band(10.55, 4.0)):                            # nothing comes out, or gold goes in
         rep, reason = versions.lightweight(heavy, {'castable': True}, tmp, lighter=worse)
         assert rep is None and 'saves' in reason, (rep, reason)
+
+
+def test_the_number_and_the_sentence_say_the_same_share_where_a_part_is_bought(tmp):
+    """The signet: 37.6 in saved_pct, 36.7 % in the words beside it. The one share is of the finished piece's grams."""
+    post = trimesh.creation.cylinder(radius=1.0, height=8.0, transform=trimesh.transformations.translation_matrix((0, 0, 20)))
+    heavy, light = (replace(band(r, 4.0), findings=(('post', post),)) for r in (10.5, 10.45))
+    bought = split.bought_parts(heavy.order, heavy.metal, heavy.findings)[0]
+    kept = versions.checklist.sign_off
+    versions.checklist.sign_off = lambda *_, **__: {'castable': True, 'failing': [], 'grams': 5.0, 'bought_g': bought}
+    try:
+        (tmp / 'lightweight').mkdir()
+        rep, reason = versions.lightweight(heavy, {'castable': True}, tmp, lighter=light)
+    finally:
+        versions.checklist.sign_off = kept
+    assert rep, reason
+    how = rep['lightening']
+    assert f"({how['saved_pct']:.1f} %)" in how['says'], how
+    finished = 5.0 + bought + how['saved_g']                      # the standard's: its casting and its bought post
+    assert abs(how['saved_pct'] - 100 * how['saved_g'] / finished) < 0.2, how
 
 
 def test_the_reading_brings_the_designers_notes_and_changes_nothing_else(tmp):
