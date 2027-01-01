@@ -13,6 +13,10 @@ the tool could be in its best direction; under 0 nothing gets in. Other stones a
 A stone that is set before a separate part is soldered on says so, export.Stone.extra['set_before'] = 'the flower': it
 becomes a note with its place, not a refusal. Stones cast in place need no setter.
 
+A flat-backed stone that goes in from the back of the piece, against a frame cast in its final place, says so too,
+extra['from_behind'] = True: its way is read behind its flat back, with the frame in the metal, and no tool is asked at
+the frame, which nobody pushes (bench.held reads whether it stands over the stone's edge).
+
 Sizes: the pusher (0.5 tip, 2.4 wide 8 mm up) and the graver (0.3, 2.0) are the tools the lead measured rg154 with; they
 are no pool rows. The pool's beading tools run from 0.25 (PV-041), no. 5 is 0.45 (PV-044). A claw or bead is refused only
 when the pusher cannot get to it.
@@ -253,17 +257,20 @@ def room(metal: trimesh.Trimesh, stones, as_set: trimesh.Trimesh | None = None) 
             near = quality._metal_near(m, pos - FAR_MM, pos + FAR_MM, SPACING_MM, c)
             return np.vstack([near, far[d < REACH_MM]])         # all of it: a large face's centre may lie outside the box
 
-        dirs = _directions(axis)
         cast = around(metal, cast_centres)
-        for w, _, its in _holders(metal, cast_centres, se, body, x, y, axis):
+        behind = bool(getattr(s, 'extra', {}).get('from_behind'))
+        if behind and se.shape != 'cabochon':
+            raise ValueError(f'stone {i}: only a flat-backed stone is read from behind, this one is {se.shape}')
+        for w, _, its in [] if behind else _holders(metal, cast_centres, se, body, x, y, axis):
             cast = _others(cast, w, its)
-        h0 = 0.5 * quality.GIRDLE * W + START_MM
+        h0, way = (START_MM, -axis) if behind else (0.5 * quality.GIRDLE * W + START_MM, axis)
+        dirs = _directions(way)
         row = {'stone': i, 'shape': se.shape, 'size_mm': float(min(se.dims)), 'at': pos.round(2).tolist(),
                'set_before': getattr(s, 'extra', {}).get('set_before'), 'beads': []}
-        row['stone_spare_mm'] = round(float(_disc_room(cast - pos, dirs, axis, x, y, h0, L / 2, W / 2, CAP_MM,
+        row['stone_spare_mm'] = round(float(_disc_room(cast - pos, dirs, way, x, y, h0, L / 2, W / 2, CAP_MM,
                                                        _outline_field(_outline(se), L, W))), 3)
         formed = around(closed, centres)
-        for whole, top, its in _holders(closed, centres, se, body, x, y, axis):
+        for whole, top, its in [] if behind else _holders(closed, centres, se, body, x, y, axis):
             middle = top.mean(0)
             shared = next((b for at, b in seen if np.linalg.norm(at - middle) < SAME_MM), None)
             if shared is None:

@@ -189,6 +189,30 @@ def test_a_flat_backed_pear_goes_down_its_own_well_and_not_down_a_smaller_one():
     assert setter.room(tight, [stone])[0]['stone_spare_mm'] < -setter.TIP_MM
 
 
+def _framed(plug: bool = False):
+    """A plate with a channel right through, its front edge cast over the edge of a flat-backed stone."""
+    plate = m3d.Manifold.cylinder(3.0, 7.0, 7.0, 180).translate((0, 0, -2.0))
+    way = m3d.Manifold.cylinder(4.5, 4.04, 4.04, 180).translate((0, 0, -4.0)) + m3d.Manifold.cylinder(3, 3.8, 3.8, 180)
+    plate -= way
+    if plug:
+        plate += m3d.Manifold.cylinder(.5, 7.0, 7.0, 180).translate((0, 0, -2.0))
+    return seats.manifold_to_trimesh(plate)
+
+
+def test_a_stone_that_goes_in_from_behind_is_read_from_behind():
+    behind = export.Stone('cabochon', (8.0, 8.0), (0., 0., 0.), (0., 0., 1.), 'bezel', (1., 0., 0.), extra={'from_behind': True})
+    assert setter.problems(_framed(), [behind])[0] == []
+    assert 0 < setter.room(_framed(), [behind])[0]['stone_spare_mm'] < .05
+    assert setter.problems(_framed(plug=True), [behind])[0]            # shut behind: it does not go in
+    cut = export.Stone('round', (8.0, 8.0), (0., 0., 0.), (0., 0., 1.), 'bezel', (1., 0., 0.), extra={'from_behind': True})
+    try:
+        setter.room(_framed(), [cut])
+    except ValueError as said:
+        assert 'flat-backed' in str(said)
+    else:
+        raise AssertionError('a faceted stone was read from behind')
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):
