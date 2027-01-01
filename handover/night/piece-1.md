@@ -48,12 +48,12 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 | 06:30 | met447021 fourth form: two cards, stones, collar, backs, five looks, not signed | 75 |
 | 08:30 | met447021: joined list (openings, collar, leaves, setter's room), three Turkish candidates | 90 |
 | 11:20 | met447021: collar 0.15 deep, lip fuller, `claws.press` tried twice, signed (8 min standard, 50 light), pictures, 444653 read | 190 |
+| 15:05 | met447021: both cards in one build (collar, hold, ribs, loop, plates, bulb), lead's look, signed once (30 min both weights) | 185 |
 | 22:10 | met447021 third form: hold, trays, ruby, setter's check, five looks, signed twice; N6's bench line, signed again | 230 |
 
 ## State
-met447021: NOT SIGNED. One build for the two judges' cards stands in build.py; `before_signing.jpg` shows it beside the photo and the signed shape. The signature in `data/proof/signed` is of the shape before (9.838 / 8.733 g).
-Trial numbers at a 0.05 mm step, 9.92 / 8.81 g: set, the gold leans 0.153 mm or more over the large stone, 0.060 or more over the small ones; height over each edge, 100 %; pusher 0.050 mm spare or more.
-One bar under 0.5 mm is left: 0.38 at the tray edge beside the stone at 4 o'clock (7.5, -2.9); the light one has none. Visible 95 to 106 % of each area, openings 117 / 111 %.
-Next: the lead looks at the picture, then sign both weights once, `sheet.jpg` and `close.jpg` anew, drop `before_signing.jpg`.
+met447021: SIGNED 1 Jan 14:50 in both weights, 9.844 / 8.738 g (shape 0ada5a7af17ef9fa, rules d82505c5973b), with both judges' points. Written STLs: closed, one body, no bad edge, no empty face,
+gold higher than every stone's edge all round, nothing under 0.5 mm (a coarse trial read 0.41 at the bud's rim, light one). Set: 0.15 mm over the large stone, 0.06 over the small. Pusher 0.05 mm spare or more.
+Visible 95 to 106 % of each area, openings 117 / 111 %. Heavy masses: standard 5 mild, light 1 severe, both said on the sheets. `sheet.jpg`, `close.jpg` show this shape. Not judged yet.
 met444653 (hinged bracelet, six plates): photo links and outline in its folder, read, NOT built; the lead's yes comes first. Its line in `image_sources.tsv` comes with its first picture.
 N6 (1.697 / 1.653 g): three judges YES/YES, finished. N5 is STOPPED by the lead: no form rounds, pictures, example or proof use.
