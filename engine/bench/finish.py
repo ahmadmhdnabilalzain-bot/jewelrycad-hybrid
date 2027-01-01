@@ -41,7 +41,7 @@ ENAMEL = {'black': (.006, .006, .007), 'white': (.80, .79, .76), 'red': (.36, .0
           'clear_flux': (.26, .23, .11),                                  # clear over gold: the metal shows through
           'painted': (.16, .33, .66)}                                     # tones that run: the mesh carries its own vertex colours
 # clear coloured enamel: what is left of white light that goes down to the gold and back. The engraved floor shines through
-CLEAR_ENAMEL = {'clear_green': (.14, .72, .22), 'clear_red': (.86, .05, .07), 'clear_yellow': (1.0, .74, .12), 'clear_blue': (.10, .24, .82)}
+CLEAR_ENAMEL = {'clear_green': (.22, .86, .34), 'clear_red': (.86, .05, .07), 'clear_yellow': (1.0, .74, .12), 'clear_blue': (.10, .24, .82)}
 CLEAR_WAY_MM = 0.6                            # the way of that light: a cell 0.3 deep, down and back
 SEEN_THROUGH = library.GEM_COLOUR_MM          # mm of stone behind a facet's colour: its own depth, matched by eye
 LAID_IN = 0.02                                # a fill may share this much of its volume with the metal (facets)

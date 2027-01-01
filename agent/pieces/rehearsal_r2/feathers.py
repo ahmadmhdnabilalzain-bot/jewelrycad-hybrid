@@ -26,8 +26,8 @@ UNEVEN = (2.0, 0.10, 6.0)                       # chased by hand: each feather's
 LIFT_MM = 0.36                                  # a feather's tip over the next one, read by eye on a 7x zoom
 DEPTH_MM = 0.38                                 # from a feather's skin to its cell's floor: 0.3 of enamel, its face lies under the rim
 RIM_MM = neck.RIM_MM                            # cell walls: at 0.18 a post of 0.08 was left where three cells meet
-BARB_SHARE, GRID_MM = 0.48, 0.045               # a gold feather's lines, and a grid that draws the edges without steps
-ENGRAVED_MM = 0.08                              # fine barbs in the cells' floors: in the photo they shine through the clear enamel
+BARB_SHARE, GRID_MM = 0.34, 0.045               # a gold feather's lines, and a grid that draws the edges without steps
+ENGRAVED_MM = 0.035                             # fine barbs in the cells' floors: in the photo they shine through the clear enamel
 OPEN_SHARE = 0.12                               # the open part's middle lies this share of the length past the leaf's own
 # hue (turns) and least saturation, read on 7x zooms of the collar; gold itself sits at 0.10-0.17
 HUES = {'enamel_green': ((0.19, 0.48), 0.30), 'enamel_red': ((0.90, 0.035), 0.35), 'enamel_blue': ((0.52, 0.75), 0.12)}

@@ -7,26 +7,26 @@ from __future__ import annotations
 
 import manifold3d as m3d
 import numpy as np
+from scipy.interpolate import CubicSpline, PchipInterpolator
+from scipy.spatial.distance import cdist
 
 from bench import feathering
 from frame import PX_PER_MM, mm
 
 CROP = (730.0, 890.0, 290 / 1400)
 G, R, B, Y = (f'enamel_{c}' for c in ('green', 'red', 'blue', 'yellow'))
-# every feather as it shows, traced: slim, pointed at both ends, no two alike in width or lean
+# every feather as it shows, traced: slim, pointed at both ends, no two alike in width or lean.
+# Five more show as slivers at the neck's edges and beside the upper red one, too narrow for a cell between two rims: they stay gold
 CELLS = [
     (R, (261, 770), (266, 800), (269, 870), (262, 895), (240, 945), (210, 992), (200, 975), (205, 925), (226, 860), (244, 805)),
-    (G, (284, 728), (302, 752), (308, 788), (302, 812), (290, 838), (276, 822), (268, 788), (268, 752)),
     (G, (322, 812), (345, 830), (362, 855), (375, 882), (372, 908), (350, 945), (325, 985), (284, 1022), (275, 1000), (277, 960), (287, 920), (298, 880), (308, 838)),
     (G, (420, 806), (446, 815), (470, 835), (485, 855), (480, 888), (465, 922), (445, 955), (418, 990), (405, 965), (398, 928), (380, 918), (374, 890), (385, 850), (400, 822)),
     (R, (540, 848), (562, 862), (584, 878), (580, 905), (563, 945), (540, 988), (526, 985), (510, 955), (490, 942), (478, 918), (490, 895), (506, 870)),
-    (G, (604, 905), (606, 950), (604, 990), (590, 1034), (566, 1036), (546, 1010), (560, 965), (580, 930)),
     (G, (648, 864), (668, 872), (682, 895), (692, 932), (680, 955), (660, 980), (630, 984), (610, 972), (603, 945), (606, 910), (620, 884)),
     (G, (728, 768), (743, 778), (749, 802), (748, 850), (738, 880), (714, 898), (700, 880), (692, 850), (697, 810), (708, 785)),
     (G, (754, 884), (770, 890), (782, 908), (786, 940), (783, 980), (770, 1008), (742, 1024), (730, 1005), (726, 970), (730, 926)),
     (G, (868, 884), (888, 900), (896, 930), (893, 965), (885, 1010), (875, 1048), (862, 1076), (852, 1040), (843, 990), (840, 935), (850, 905)),
     (G, (950, 862), (961, 882), (958, 920), (950, 970), (945, 1010), (934, 1054), (924, 1030), (915, 990), (904, 940), (906, 908), (926, 880)),
-    (R, (950, 972), (966, 988), (977, 1014), (987, 1042), (1001, 1090), (1008, 1130), (1010, 1168), (994, 1140), (974, 1092), (955, 1042), (944, 1006)),
     (G, (194, 1004), (190, 1040), (178, 1076), (156, 1116), (132, 1150), (92, 1196), (88, 1180), (102, 1146), (126, 1090), (152, 1044)),
     (G, (268, 962), (282, 1006), (276, 1060), (264, 1096), (236, 1128), (210, 1158), (182, 1184), (178, 1160), (190, 1126), (204, 1088), (214, 1040), (234, 994)),
     (Y, (378, 998), (398, 1018), (400, 1050), (385, 1090), (355, 1130), (325, 1170), (303, 1194), (298, 1152), (305, 1090), (316, 1040), (342, 1014)),
@@ -45,8 +45,6 @@ CELLS = [
     (G, (872, 1220), (906, 1236), (930, 1275), (938, 1320), (926, 1370), (896, 1420), (878, 1410), (862, 1380), (855, 1320), (850, 1265)),
     (G, (952, 1380), (973, 1398), (982, 1432), (944, 1456), (930, 1440), (934, 1410)),
     (R, (974, 1240), (1000, 1254), (1021, 1285), (1046, 1320), (1056, 1360), (1058, 1398), (1032, 1394), (1010, 1370), (985, 1325), (964, 1285)),
-    (R, (82, 1258), (52, 1295), (26, 1326), (-4, 1350), (-6, 1318), (20, 1282), (48, 1258)),
-    (G, (132, 1328), (127, 1366), (106, 1394), (92, 1358)),
 ]
 # the gold between them, traced too: torn teeth of uneven length along the upper edge, tongues between the feathers, and the
 # fringe along the lower edge. It lies over the feathers' rims and carries the graver's lines
@@ -63,18 +61,6 @@ TEETH = [
     ((870, 768), (894, 775), (894, 860), (884, 892), (868, 866)),
     ((897, 775), (972, 805), (946, 850), (904, 908), (898, 870)),
 ]
-TONGUES = [
-    ((288, 845), (284, 905), (272, 960), (222, 984), (246, 940), (268, 900)), ((276, 1020), (296, 1024), (298, 1060), (274, 1108), (263, 1060)),
-    ((384, 922), (398, 935), (402, 985), (372, 998), (310, 1020), (346, 958)), ((444, 962), (474, 990), (444, 1008), (416, 1046), (404, 1000), (420, 992)),
-    ((474, 930), (504, 956), (540, 996), (552, 1052), (526, 1040), (500, 1002)), ((588, 900), (584, 935), (566, 970), (556, 1040), (544, 1000), (564, 950)),
-    ((640, 985), (684, 960), (680, 1000), (660, 1044), (634, 1082), (612, 1040), (603, 985)), ((690, 870), (722, 900), (728, 930), (712, 952), (696, 930)),
-    ((700, 950), (716, 960), (728, 1012), (746, 1030), (744, 1100), (724, 1056)), ((780, 1010), (792, 1050), (772, 1080), (750, 1108), (752, 1040)),
-    ((812, 925), (836, 932), (842, 1000), (866, 1094), (846, 1086), (812, 1046), (792, 1000), (790, 950)), ((966, 905), (986, 930), (994, 1010), (970, 984), (958, 950)),
-    ((280, 1095), (292, 1160), (246, 1168), (214, 1196), (228, 1140)), ((396, 1080), (408, 1130), (410, 1182), (360, 1225), (296, 1290), (296, 1210), (346, 1154)),
-    ((516, 1100), (534, 1140), (534, 1182), (492, 1204), (446, 1236), (474, 1172)), ((640, 1128), (656, 1180), (662, 1236), (606, 1240), (556, 1310), (606, 1186)),
-    ((742, 1140), (776, 1180), (798, 1236), (740, 1242), (690, 1306), (672, 1246), (716, 1216)), ((872, 1130), (906, 1212), (866, 1222), (834, 1290), (834, 1232), (852, 1190)),
-    ((958, 1110), (984, 1108), (1010, 1180), (1016, 1262), (976, 1236), (962, 1180)), ((1012, 1190), (1062, 1300), (1086, 1350), (1054, 1334), (1014, 1260)),
-]
 FRINGE = [
     ((92, 1330), (96, 1390), (60, 1420), (-10, 1462), (-10, 1380), (44, 1346)), ((142, 1326), (152, 1350), (166, 1410), (112, 1426), (130, 1372)),
     ((304, 1278), (318, 1332), (340, 1374), (250, 1392), (168, 1416), (200, 1356), (240, 1316)), ((446, 1290), (454, 1350), (460, 1404), (350, 1398), (404, 1340)),
@@ -86,9 +72,14 @@ FRINGE = [
 FLAPS = [((560, 628), (604, 640), (634, 690), (628, 768), (606, 838), (580, 772), (556, 700)),
          ((700, 640), (652, 640), (626, 690), (624, 768), (614, 838), (656, 782), (690, 710))]
 RIM_MM = 0.245                                           # gold round a cell; drawn 0.22 left 0.236 standing, 0.25 is asked between two
-PART_MM = 0.14                                           # the cut between two teeth of bare gold
+PART_MM = 0.20                                           # the cut between two teeth of bare gold
 LAP_MM = 0.035                                           # the chased gold stays this far off the enamel
-FULL_MM = 0.07                                           # a cell is cut so much larger all round than it is traced: the relief's soft edges take that again
+FULL_MM = 0.07                                           # a cell is cut so much wider each side than it is traced: the relief's soft edges take that again
+AT = (0.0, 0.18, 0.42, 0.72, 1.0)                        # where along a feather its two sides are read off the trace
+ROOM = 0.50                                              # so much wider than its trace a cell may grow where nothing is beside it
+ASIDE_MM = 0.12                                          # so far at most a cell moves from where it is traced
+TONGUE_MM = 0.55                                         # the gold of a feather runs on past its enamel and laps the row below
+BROAD_PX, BROAD_PITCH_PX = (34, 130), (28, 70)           # the plain gold under all of it: few edges, long lines
 
 
 def shown(x, y) -> np.ndarray:
@@ -101,48 +92,116 @@ def _rooted(flow, line: np.ndarray) -> np.ndarray:
     return np.roll(line, -int((line @ way).argmin()), axis=0)
 
 
-def _cells() -> list[tuple[str, m3d.CrossSection]]:
-    """(colour, cell) in shown px. Two nearer than the rim give way by halves along the line they share."""
-    drawn = [(c[0], feathering._shape(np.array([shown(*p) for p in c[1:]])).offset(FULL_MM * PX_PER_MM, m3d.JoinType.Miter, 2.0)) for c in CELLS]
-    need, out = (RIM_MM + feathering.STEP_CLEAR_MM) * PX_PER_MM, []
-    for i, (colour, mine) in enumerate(drawn):
-        for k, (_, other) in enumerate(drawn):
-            if k == i or (feathering._grown(other, need) ^ mine).is_empty():
-                continue
-            low, high = 0.0, need                                         # the gap the photo leaves
-            while high - low > 0.05:
-                mid = (low + high) / 2
-                low, high = (mid, high) if (feathering._grown(other, mid) ^ mine).is_empty() else (low, mid)
-            out_of = feathering._grown(other, (need + low) / 2)
-            mine = mine - out_of
-        out.append((colour, max(mine.decompose(), key=lambda c: c.area())))
-    return out
+class _Feather:
+    """A trace made fair: a middle line and two sides, each one smooth curve through what the trace says at AT; pointed at both ends."""
+
+    def __init__(self, flow, trace):
+        line = np.array([shown(*p) for p in trace])
+        way = flow(line.mean(0)[None])[0]
+        i, k = np.unravel_index((0.4 * cdist(line, line) + np.abs(np.subtract.outer(line @ way, line @ way))).argmax(), (len(line),) * 2)
+        self.root, self.tip = (line[i], line[k]) if (line[k] - line[i]) @ way > 0 else (line[k], line[i])
+        self.short = 0.0
+        long = np.linalg.norm(self.tip - self.root)
+        axis = (self.tip - self.root) / long
+        self.aside = np.array([-axis[1], axis[0]])
+        shape, sides = feathering._shape(line), []
+        for at in AT[1:-1]:                                             # the mean reach of a short stretch: no nick of the trace is followed
+            a, b = (self.root + (at + d) * long * axis for d in (-0.07, 0.07))
+            far = 400 * self.aside
+            strip = shape ^ feathering._shape(np.array([a - far, b - far, b + far, a + far]))
+            off = (np.vstack(strip.to_polygons()) - self.root) @ self.aside
+            half = strip.area() / (0.14 * long) / 2
+            sides.append(((off.min() + off.max()) / 2, half))
+        middle, half = np.array([(0, 0), *sides, (0, 0)]).T
+        self.middle, self.half = CubicSpline(AT, middle), PchipInterpolator(AT, half)
+        self.long, self.wide = long, 1.0
+
+    def line(self, more_px: float = 0.0, on_px: float = 0.0) -> np.ndarray:
+        """Its outline from the root round; more_px: wider each side; on_px: the tip drawn out."""
+        t = np.linspace(0, 1, 30)
+        half = (np.maximum(self.half(t), 0) + more_px * np.sqrt(4 * t * (1 - t))) * self.wide
+        root, tip = self.root + self.short * (self.tip - self.root), self.tip - self.short * (self.tip - self.root)
+        tip = tip + on_px * (tip - root) / np.linalg.norm(tip - root)
+        spine = root + t[:, None] * (tip - root) + self.middle(t)[:, None] * self.aside
+        return np.vstack([spine + half[:, None] * self.aside, (spine - half[:, None] * self.aside)[-2:0:-1]])
+
+
+def _cells(flow) -> list[tuple[str, _Feather]]:
+    """(colour, feather). Two cells nearer than the rim move apart a little, grow slimmer and shorter until they are not: no nicks."""
+    need, more = (RIM_MM + feathering.STEP_CLEAR_MM) * PX_PER_MM, FULL_MM * PX_PER_MM
+    all_ = [(c[0], _Feather(flow, c[1:])) for c in CELLS]
+    start = [f.root.copy() for _, f in all_]
+    for _ in range(120):
+        lines, clear = [f.line(more) for _, f in all_], True
+        shapes = [feathering._shape(q) for q in lines]
+        for i, (_, a) in enumerate(all_):
+            for k, (_, b) in enumerate(all_[:i]):
+                gap = 0.0 if not (shapes[i] ^ shapes[k]).is_empty() else cdist(lines[i], lines[k]).min()
+                if gap >= need:
+                    continue
+                clear = False
+                apart = lines[i].mean(0) - lines[k].mean(0)
+                apart = 0.1 * (need - gap) * apart / np.linalg.norm(apart)
+                for f, way, home in ((a, apart, start[i]), (b, -apart, start[k])):
+                    if np.linalg.norm(f.root + way - home) < ASIDE_MM * PX_PER_MM:
+                        f.root, f.tip = f.root + way, f.tip + way
+                    along = abs(apart @ (f.tip - f.root)) / np.linalg.norm(apart) / np.linalg.norm(f.tip - f.root)      # 1: one below the other
+                    f.wide *= 1 - 0.01 * (1 - along)
+                    f.short += 0.003 * along
+        if clear:
+            for _ in range(60):                                             # where there is room the feathers fill it, all in step, as in the photo
+                for i, (_, f) in enumerate(all_):
+                    others = np.vstack([q for k, q in enumerate(lines) if k != i])
+                    for what, by, most in (('wide', 0.01, 1.0 + ROOM), ('short', -0.003, -0.10)):
+                        was = getattr(f, what)
+                        if (was + by - most) * by < 0:
+                            setattr(f, what, was + by)
+                            now = f.line(more)
+                            gap = cdist(now, others)
+                            if gap.min() < need:                            # one side touches: it may slide to the open one
+                                a, b = np.unravel_index(gap.argmin(), gap.shape)
+                                slide = (now[a] - others[b]) / gap.min() * (need - gap.min() + 0.05)
+                                f.root, f.tip = f.root + slide, f.tip + slide
+                                if np.linalg.norm(f.root - start[i]) > ASIDE_MM * PX_PER_MM * 1.5 or cdist(f.line(more), others).min() < need:
+                                    f.root, f.tip = f.root - slide, f.tip - slide
+                                    setattr(f, what, was)
+                    lines[i] = f.line(more)
+            return all_
+    raise ValueError(f'collar: feathers {i} and {k} of the neck are traced over each other')
 
 
 def front(flow) -> list:
     """(material or None, outline in shown px), upper ones first: the chased gold over the feathers' rims, never on the enamel."""
-    cells = _cells()
-    enamel = sum((c for _, c in cells), m3d.CrossSection())
-    off = feathering._grown(enamel, LAP_MM * PX_PER_MM)
+    cells, more = _cells(flow), FULL_MM * PX_PER_MM
+    drawn = [feathering._shape(f.line(more)) for _, f in cells]
+    off = feathering._grown(sum(drawn, m3d.CrossSection()), LAP_MM * PX_PER_MM)
     out = [(None, np.array([shown(*p) for p in flap])) for flap in FLAPS]
-    for line in (*TEETH, *TONGUES, *FRINGE):
+    for line in (*TEETH, *FRINGE):
         bare = feathering._shape(np.array([shown(*p) for p in line])).offset(-(PART_MM / 2 if line in TEETH else 0.0) * PX_PER_MM, m3d.JoinType.Miter, 4.0)
         left = [c for c in (bare - off).decompose() if c.area() > (0.15 * PX_PER_MM) ** 2]
         out += [(None, _rooted(flow, np.array(max(c.to_polygons(), key=len)))) for c in left]
-    for colour, cell in cells:
+    for (colour, feather), cell in zip(cells, drawn):
         line = np.array(max(feathering._grown(cell, RIM_MM * PX_PER_MM).to_polygons(), key=len))
         out.append((colour, _rooted(flow, line)))
+        tongue = feathering._shape(feather.line(more + 0.6 * RIM_MM * PX_PER_MM, TONGUE_MM * PX_PER_MM)) - (off - feathering._grown(cell, LAP_MM * PX_PER_MM))
+        out.append((None, _rooted(flow, np.array(max(max(tongue.decompose(), key=lambda c: c.area()).to_polygons(), key=len)))))
+    box = np.array([shown(*p) for p in ((-60, 600), (1180, 600), (1180, 1560), (-60, 1560))])
+    out += [(None, q) for q in feathering.rows(box, BROAD_PX, BROAD_PITCH_PX, (), flow)]
     return out
 
 
 # the collar's upper edge as it shows, left to right: uneven, and scooped to a lip under the beak
 EDGE = [(150, 648), (236, 652), (300, 670), (392, 682), (482, 682), (532, 656), (590, 664), (648, 660), (692, 678), (742, 732), (800, 752),
         (880, 770), (968, 806), (1100, 850)]
+# the torn edge: cuts between its teeth, each (where, how deep, half its width at the top)
+CUTS = [(264, 44, 13), (299, 30, 12), (332, 52, 14), (398, 40, 13), (440, 30, 12), (501, 46, 14), (752, 34, 12), (788, 48, 14), (869, 36, 13), (918, 40, 13)]
 
 
 def above() -> m3d.Manifold:
     """All that would stand over the collar's upper edge, right through the neck: cut off before the pearl's bed."""
-    line = [mm(*shown(*p))[:2] for p in EDGE]
+    at, high = np.array(EDGE, float).T
+    torn = [*EDGE, *(p for x, deep, wide in CUTS for p in ((x - wide, np.interp(x - wide, at, high)), (x, np.interp(x, at, high) + deep), (x + wide, np.interp(x + wide, at, high))))]
+    line = [mm(*shown(*p))[:2] for p in sorted(torn)]
     top = line[0][1] + 6
     ring = [[line[0][0], top], *[p.tolist() for p in line], [line[-1][0], top]]
     return m3d.CrossSection([ring], m3d.FillRule.NonZero).extrude(24).translate([0, 0, -12])

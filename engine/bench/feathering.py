@@ -37,8 +37,9 @@ SOFT_MM = 0.05          # the chisel's own rounding of every step of the relief
 STEP_CLEAR_MM = 0.03    # a cell stays that far off the leaf above it, whose step is rounded by SOFT_MM
 GROUND_MM = -0.08       # the relief dives under the old skin where no leaf lies, so the two never share a surface
 ROOT_SHARE, RIM_PROUD, KEEL = 0.10, 0.20, 0.15      # shares of the lift: height at the root, rim over enamel, middle ridge
+RIM_CHASED = 0.35                                   # where the graver runs over the rims: how deep, against the bare gold
 BARB_MM, BARB_SHARE = 0.32, 0.22                    # a gold leaf's chiselled lines: apart, and deep as a share of the lift
-FLOOR_BARB_MM, FLOOR_CLOSE = 0.22, 0.5              # lines under clear enamel: apart at the root, and how much closer they lie at the tip
+FLOOR_BARB_MM, FLOOR_CLOSE = 0.24, 0.1              # lines under clear enamel: apart at the root, and how much closer they lie at the tip
 FULL_FACING = 0.45      # cosine between skin and camera: from here to edge-on the relief fades out
 LEAST_FACING = 0.35     # flatter than this a leaf is drawn out nearly three times: it takes no cell
 # a pointed leaf in its own box (x, y in -0.5..0.5; +y is the way it points); the first point is its root
@@ -202,7 +203,7 @@ class _Relief:
                 at.reshape(-1, 2)).reshape(u.shape)
             edge = ndimage.distance_transform_edt(bed)
             barbs = barb_share * (0.5 - 0.5 * np.cos(2 * np.pi * aside / (BARB_MM * px_per_mm)))
-            sunk = barbs if name is None else np.where(edge > rim_px, RIM_PROUD, barbs * chased)        # chased: the graver runs over the rims too
+            sunk = barbs if name is None else np.where(edge > rim_px, RIM_PROUD, barbs * RIM_CHASED * chased)        # chased: the graver runs over the rims too
             h = lift * (ROOT_SHARE + (1 - ROOT_SHARE - KEEL) * along + KEEL * keel - sunk)
             window = (slice(a[1], b[1]), slice(a[0], b[0]))
             height[window] = np.where(on, h, height[window])
