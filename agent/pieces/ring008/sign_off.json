@@ -48,7 +48,7 @@
   ],
   "casting": null,
   "steps": [
-   "print resin",
+   "wax pattern: printed, or injected from a rubber mould",
    "invest",
    "burnout",
    "cast",
@@ -991,7 +991,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "8480c32301b4",
+ "rules": "9c8e678b801f",
  "weight": {
   "cast_g": 2.007,
   "stones_g": 0.008,
@@ -1057,7 +1057,7 @@
    ],
    "casting": null,
    "steps": [
-    "print resin",
+    "wax pattern: printed, or injected from a rubber mould",
     "invest",
     "burnout",
     "cast",
@@ -2000,7 +2000,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "8480c32301b4",
+  "rules": "9c8e678b801f",
   "weight": {
    "cast_g": 1.955,
    "stones_g": 0.008,
@@ -2071,8 +2071,8 @@
  "stamp": {
   "round": 1,
   "first_signed": "2026-12-31T21:52:19+00:00",
-  "signed": "2026-12-31T21:52:19+00:00",
-  "minutes": 0.0,
+  "signed": "2027-01-01T02:08:04+00:00",
+  "minutes": 255.8,
   "sign_minutes": 4.6
  }
 }

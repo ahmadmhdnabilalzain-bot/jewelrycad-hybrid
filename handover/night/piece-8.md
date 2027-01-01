@@ -9,8 +9,9 @@ Times UTC, 31 Dec 2026, 4 cores. r6 and r7 left: their photos are lost.
 2. `camera.fit_ring` on ring008: rails 4 px off (outline 0.75). Did: own camera from rims and prong tops (0.86; the rest is the wider band).
 3. `bench/wires.solid` (distance grid) leaves ragged rail edges at 0.04 mm. Did: the rails are swept exactly; 1.7 s in place of 30 s.
 4. `CLAUDE.md` is named in the order and is not in the repository.
-5. OPEN, sign-off: razor fins under 0.001 mm thick pass it. scrollband had one at every blunt leaf end; `export.pinch_edges` found
-   them (0.26 to 1.6 mm of bare edge, now 0.02). Nothing in the sign-off reports that number. Worth a told line.
+5. Razor fins passed the sign-off. scrollband had one at every blunt leaf end; `export.pinch_edges` found them (0.26 to 1.6 mm of
+   bare edge, now 0.02). The new `stray_rods` check tells the pegs laid over such edges, not the fins: a told line with the length
+   of bare edge in the built metal is still missing.
 6. OPEN, `worn.py` of rehearsal_r3 turns the earring about the post's buried end, not where it leaves the gold: a deeper hole
    then "hangs better". I first believed it, then undid it. The piece looks 11 degrees down, limit 10, and is said to.
 7. `tools/sign_record.py`: an old `data/proof/signed/<id>` of the same builder refuses a new signature as stale. Did: deleted it first.
