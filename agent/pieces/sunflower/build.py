@@ -515,7 +515,7 @@ def flat_ring(r0: float, r1: float, z0: float, z1: float) -> m3.Manifold:
 # photo: 1 + 6 + 12 + 18 grains, 0.52 apart, touching. Here 0.06 apart, joined by necks (see `beads`), their tops where the photo has them
 SEED = 0.25
 STAND = 0.02                                              # photo: a field's grains stand nearly whole on their sheet, their middles this far over it
-SEED_RINGS = [(0, 1, 0), (.53, 6, 0), (1.04, 12, 15), (1.53, 18, 0)]
+SEED_RINGS = [(0, 1, 0), (.53, 6, 0), (1.07, 12, 0), (1.43, 14, 12.7)]          # photo: fitted to 1 px to the grains' middles; any other number is 1.5 to 6 px off
 
 
 def flower(light: bool = False) -> list:
@@ -535,7 +535,7 @@ def flower(light: bool = False) -> list:
     prof = np.r_[np.stack([x, y], 1), np.stack([.94 * x[::-1], y[::-1] - DOME_T[light]], 1)]
     turn = np.stack([np.stack([a * np.cos(t), a * np.sin(t), np.full(180, b)], 1) for a, b in prof])
     parts.append(skin(turn))
-    parts.append(flat_ring(1.46, 2.10, 13.63, 14.02))        # hidden: closes the pits between the seeds and the leaves' roots
+    parts.append(flat_ring(1.40, 2.10, 13.63, 14.14))        # hidden: closes the pits between the seeds and the leaves' roots
     parts.append(flat_ring(3.26, 3.68, 12.78, 13.28))      # photo: the ring that carries both rows of leaves
     parts.append(flat_ring(3.80, 4.34, 11.98, 12.58))        # photo: the ring under the posts
     return parts
@@ -634,9 +634,9 @@ def leaf(light: bool = False) -> list:
     # out to a knife edge where its side is steep
     under = np.maximum(H - LEAF_T[light], 0) - .14 - H
     parts = [plate(top[6:], (under[..., None] * n[:, None])[6:])]
-    parts += [tube(q - d * radial(q), .15) for q in (np.vstack([U[:-1], S[:1]]), np.vstack([Lw[:-1], S[-1:]])) for d in (0, .20)]            # photo: no wire shows round the blunt end
+    for q, r in ((np.vstack([U[:-1], S[:1]]), .15), (np.vstack([Lw[:-1], S[-1:]]), .185)):            # photo: no wire shows round the blunt end; the lower one is the thicker, no slit stays under the lowest grains
+        parts += [tube(q + (r - .15) * radial(q), r), tube(q - .20 * radial(q), .15)]
     parts.append(tube(S - .12 * radial(S), .15))
-    parts.append(tube(np.vstack([Lw[:-1], S[-1:]]) + .12 * radial(np.vstack([Lw[:-1], S[-1:]])), .15))         # no slit under the lowest grains
     # photo: every grain it shows, each where it stands and as large; what faces away is packed the same way
     m = unit(np.cross(np.gradient(top, axis=0), np.gradient(top, axis=1)))
     m *= np.sign((m * n[:, None]).sum(-1))[..., None]
