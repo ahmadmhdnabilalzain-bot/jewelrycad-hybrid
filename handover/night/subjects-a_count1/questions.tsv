@@ -1,0 +1,61 @@
+id	subject	level	kind	castg	question
+H01	photo	C	solitaire	0	lady sent a phone pic of her mum's ring shot from really close up, the stone looks huge and the shank skinny at the back. can i take sizes straight off it or is the camera lying to me?
+H02	photo	C	pendant	0	customer wants this pendant from a screenshot, nothing next to it for size. what do i ask her for so i don't make it way too big or tiny?
+H03	photo	C	bangle	1	looking at this pic of a wide bangle with lots of little flowers on it, how do i tell which bits should be cast with the body and which ones we make separate and solder on after?
+H04	photo	C	band	0	this ring in the photo is all sparkly on top, is that tiny stones or just diamond cut gold? i don't want to quote stones if it's only texture
+H05	photo	C	earring	0	she lost one earring and only has the other one plus an old wedding photo. can we just copy the one she has, or does the pair need to be mirrored?
+H06	photo	U	brooch	1	all i've got is a front view of grandma's brooch. what do you do about the back, just guess?
+H07	photo	U	locket	0	got a scanned old black and white print of a locket, kinda blurry and faded. how much can you really get out of that and what's gonna be made up?
+H08	photo	C	halo	1	client brought a picture that i'm pretty sure is AI, the prongs melt into each other and the chain of tiny stones goes nowhere. how do i explain what can actually be made?
+H09	photo	C	figring	0	she sent two pictures of the ring she wants, one has 3 leaves on the side and the other has 5. which one do i follow?
+H10	photo	U	hoop	0	from a pic of someone wearing hoops, can you work out roughly how big across they are?
+H11	photo	C	chain	0	photo of a gold chain, how can i tell if it's solid links or hollow? he wants the same look and the same weight
+H12	photo	U	tension	1	the website picture shows the stone just floating between the two ends of the ring. is it really held like that or is something hidden i can't see?
+H13	photo	U	cuff	0	the only photo of the cuff is taken at a slant so it looks oval and one side is fatter. how do i get the true width and shape from it?
+H14	photo	U	stud	1	shiny white piece in the picture, lots of glare. can't tell if the middle is a hole, a polished dent or a stone, what should i check?
+H15	photo	R	medal	1	customer has only a pencil rubbing and a crooked snapshot of his dad's old medal, can we get the relief back from that or not?
+H16	enamel	C	pendant	1	customer wants blue enamel on a gold pendant, how deep do i need to make the pockets in the model?
+H17	enamel	C	enamelr	0	can i size this enamel ring up one size or will the colour crack?
+H18	enamel	C	bangle	0	enamel chipped on her bangle, can we just torch a bit more in or does the whole lot have to come off first? there's stones in it too
+H19	enamel	C	enamelr	0	what's the difference between the real fired enamel and the cold resin stuff, and which one do i tell the customer she's paying for?
+H20	enamel	C	solitaire	0	do i set the diamond before the enamel goes on or after?
+H21	enamel	C	stud	1	little enamel flower studs came out of casting with pinholes in the recesses, will the enamel cover them up?
+H22	enamel	U	hoop	0	which colours give the most trouble? she wants a bright red on yellow gold hoops
+H23	enamel	U	pendant	1	for see-through enamel where you can see the engraved lines underneath, how should the surface under it be finished?
+H24	enamel	U	earring	0	wanna do that wire outline style with different colours in each little cell, what wire and what metal works best?
+H25	enamel	U	cuff_l	0	why do they put enamel on the back of a flat piece as well? do i really need that on a thin plate cuff?
+H26	enamel	U	name	1	name pendant with black filling in the letters, do i rhodium or polish first then fill, or the other way round?
+H27	enamel	U	signet	0	how's the enamel gonna hold up on a signet worn every day compared to just leaving it engraved?
+H28	enamel	C	charm	1	can hot enamel go on a piece that's already been soldered together? the jump ring and bail are on with easy solder
+H29	enamel	R	brooch	0	old brooch has those colours with no backing, looks like stained glass. how's that done and can it be repaired?
+H30	enamel	R	turkp	0	is there any enamel i should worry about having lead in it, like on old pieces we're asked to redo?
+H31	region	C	gulfn	0	bride's family wants a full set, what usually comes in a gulf wedding set and which piece eats most of the gold?
+H32	region	C	bangle	0	egyptian customer says she wants her shabka in 18 but her mother says it has to be 21. what's normal and how do i mark it?
+H33	region	C	islamicp	0	he wants ayat al kursi on a small round pendant, how small can it go and still be readable, and how do we make sure there's no mistake in it?
+H34	region	C	turkb	0	what do they mean by 22 ayar bilezik, and can i cast it or does it need to be made another way?
+H35	region	U	headorn	0	what's that gold piece the bride wears over the head and down the forehead, and how heavy do they usually make it so it doesn't drag?
+H36	region	U	link	0	gold coin belt for a moroccan bride, how's it sized and how does it close so it sits right over the dress?
+H37	region	U	figpend	0	she wants a nefertiti head pendant, which way should the face look and what goes wrong when people copy it badly?
+H38	region	U	pendant	0	map of palestine pendant with the key on it, what do i need to get right on the outline before we cut?
+H39	region	U	gulfb	0	customer asks for kaff bracelet with the rings joined to the wrist by chains. how do you measure the hand for it?
+H40	region	C	turkp	0	how much gold is actually in a çeyrek coin, and if she wants it framed as a pendant can we solder onto the coin?
+H41	region	U	earring	0	indian auntie wants jhumkas in kundan, is that the same as polki? and can i make it with prongs instead?
+H42	region	U	bangle	0	what are the hollow twisty anklets and bangles bedouin women wore, and if someone wants a copy do we make it hollow or solid?
+H43	region	R	pendant	0	nubian lady wants the big flat gold discs necklace her grandmother had, what's it like and what are the discs called?
+H44	region	R	filig	0	how's yemeni filigree with all the tiny beads different from normal filigree, can we fake it by casting?
+H45	region	C	name	0	man wants an arabic name ring in gold to wear, and another customer asks if men can wear gold at all. what do i say and what do i offer instead?
+H46	weight	C	gulfb	0	she saw the bangle in light weight and wants the heavy one. what actually gets bigger, the width, the thickness or both, and by how much?
+H47	weight	C	solitaire	0	stone is 1.5 carat, what do i take off the total weight to get the gold weight?
+H48	weight	C	chain	0	how much will a 50cm rope chain weigh in 18k, roughly, about 2.5mm thick?
+H49	weight	C	band	1	wax model weighs 0.62 g, how many grams of 21k do i need for it including the sprue?
+H50	weight	C	pendant	0	customer approved the CAD at 6 grams, now she wants it a third bigger. she thinks it'll be 8 grams, is that right?
+H51	weight	C	bangle	0	how do i work out the price at the counter, gold price today plus what exactly?
+H52	weight	C	eternity	0	full stone ring, quote says 4.5 g gross. how much of that is stones and does she pay gold price on it?
+H53	weight	U	hoop	1	why did the finished hoops come out lighter than the casting? how much do we normally lose in filing and polish?
+H54	weight	U	gulfn	0	how long should i tell them for a big custom necklace set, from drawing to pickup?
+H55	weight	C	tennis	0	changed her mind about the design after the wax was already printed, who pays and what do i charge?
+H56	weight	U	signet	1	can we hollow the back of this heavy signet to bring the price down without it feeling cheap or caving in?
+H57	weight	U	drop	0	these drop earrings are coming out 9 grams each, too heavy? what's the most before it pulls the ear?
+H58	weight	U	link	0	does solder, the clasp and the jump rings count in the gold weight, and is the lock the same karat?
+H59	weight	R	open	0	same ring design, she wants it in platinum instead of 18k yellow, what happens to the weight and the price?
+H60	weight	U	chain	0	this old chain is 14k and 22 grams, he wants the same length and look in 21k. what will it weigh now?

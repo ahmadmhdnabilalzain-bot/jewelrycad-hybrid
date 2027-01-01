@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import export  # noqa: E402
 import seats  # noqa: E402
-from bench import checklist, claws, nicks, quick_check, stone_plan  # noqa: E402
+from bench import checklist, claws, held, nicks, quick_check, stone_plan  # noqa: E402
 from bench.piece import Piece  # noqa: E402
 from cad.bracelets import model, seat  # noqa: E402
 
@@ -270,6 +270,26 @@ def test_the_sign_off_puts_the_bearings_on_the_sheet_without_the_builders_help()
     said = sheet(*foot_head())
     assert said.count('BEARINGS') == 1 and '4 claws, on stone 1' in said and 'LEFT at the thinnest: 0.4' in said, said
     assert 'BEARINGS' not in sheet(head(bend=True), opened(head(bend=True))[0])         # claws with no foot: nothing to say
+
+
+def test_a_claw_drawn_set_is_the_cast_claw_moved_and_adds_no_gold():
+    """Four cast posts with the stone's way bitten out of their inner faces, as a seat bur leaves them."""
+    gem = seats.trimesh_to_manifold(export.gem_mesh(STONE))
+    crown = gem.bounding_box()[5]
+    posts = [box((2.75, 3.65), (-0.45, 0.45), (-3.1, crown)).rotate([0, 0, turn]) for turn in (0, 90, 180, 270)]
+    way_in = m3d.Manifold.cylinder(8, 3.05, 3.05, 256).translate([0, 0, -0.6])
+    cast = box((-4, 4), (-4, 4), (-4, -3)) + m3d.Manifold.batch_boolean(posts, m3d.OpType.Add) - way_in
+    mesh = seats.manifold_to_trimesh(cast)
+    shut = claws.press(mesh, [STONE], posts)
+    row, = held.set_gold(mesh, shut, [STONE])
+    assert not row['from_nothing'] and row['added_mm3'] > .05 and abs(row['added_mm3'] - row['removed_mm3']) <= held.GOLD_TOL_MM3, row     # moved, not made
+    over = m3d.Manifold.cylinder(crown, 2.9, 2.9, 256) - m3d.Manifold.cylinder(crown, 2.0, 2.0, 256)
+    assert (seats.trimesh_to_manifold(shut) ^ over).volume() > .02, 'the claws reach over the stone'
+    assert (seats.trimesh_to_manifold(shut) ^ gem).volume() < 1e-3, 'and stand on it, not in it'
+    assert len(seats.trimesh_to_manifold(shut).decompose()) == 1, 'one piece, as the casting is: no crumbs, no loose tip'
+    # the fault: the uncut posts drawn back over the casting is gold that nobody cast
+    drawn = seats.manifold_to_trimesh(cast + m3d.Manifold.batch_boolean(posts, m3d.OpType.Add) - gem)
+    assert held.set_gold(mesh, drawn, [STONE])[0]['from_nothing']
 
 
 if __name__ == '__main__':

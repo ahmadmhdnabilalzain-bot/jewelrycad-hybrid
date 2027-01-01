@@ -451,6 +451,23 @@ def closure(width: float, karat: int = 18):
                           (-1.0, 0.0, 0.0)))
 
 
+def measured_apart(width: float, karat: int = 18) -> tuple[list[str], str]:
+    """(what fails, the sheet's line) for box_clasp(width, karat) shut on the joint itself: box and tongue mated and read
+    by bench.closures. For a piece written with its clasp apart (a line laid flat), where no file holds it shut."""
+    import seats
+    from bench import checklist, closures
+    from cad.bracelets import model
+
+    joint = box_clasp(width, karat, safety=False)
+    pair = model.Piece('tennis', [(n, joint.body(n).solid) for n in ('box', 'tongue')], 60.0, 60.0,
+                       closures=[closure(width, karat)])
+    order = checklist.Order('bracelet', f'{karat}k', bodies=2, bangle=True)
+    failing, said = closures.check(seats.manifold_to_trimesh(pair.metal()), order, pair, [])
+    if failing:
+        return failing, f'clasp measured apart: does not hold: {"; ".join(failing)}'
+    return [], f'clasp measured apart: holds ({"; ".join(said)})' if said else 'clasp measured apart: holds'
+
+
 def safety_failures(joint: Joint, steps: int = MOTION_STEPS) -> list[str]:
     """Does the safety do its job? Closed, it alone keeps a pressed tongue in the box; it does not fall open; sprung,
     it swings open past the closed clasp. (Joint as built: dims['safety_motion'] is not moved by placed().)"""

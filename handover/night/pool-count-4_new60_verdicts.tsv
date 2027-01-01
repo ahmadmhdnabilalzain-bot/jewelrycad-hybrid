@@ -29,12 +29,12 @@ N27	words	H	H	lab_grown_same_seat	only lab diamond, no moissanite or zircon offe
 N28	words	M	F	brand_design_copy	
 N29	words	M	F	brand_design_copy	
 N30	words	M	F	old_gold_valuation	
-N31	words	H	H	signet_engraving_depth,raised_and_engraved_letters,engraving_and_text	depth given, wear on an outer face not said
+N31	words	H	W	signet_engraving_depth,raised_and_engraved_letters,engraving_and_text	depth given, wear on an outer face not said
 N32	words	F	F	thinnest_wire_and_wall,lacy_pendant_loop,openwork_crush_strength	
 N33	words	F	F	swivel_and_trembler_gap	
 N34	words	H	W	swivel_and_trembler_gap	clearance given, not how the band is retained
 N35	words	F	F	legal_karats_gulf,signet_alloy_wear,chain_daily_karat,karat_order_questions	
-N36	words	H	H	isl_mens_ring_metal	
+N36	words	H	F	isl_mens_ring_metal	
 N37	words	M	F	order_approval_and_deposit,stone_breaks_in_setting	
 N38	words	M	F	sculpt_software_choice	
 N39	words	F	F	character_charm_copyright	
@@ -46,7 +46,7 @@ N44	prose	M	F	armlet_fit
 N45	prose	M	F	fede_ring_build	
 N46	prose	M	M		
 N47	prose	F	F	anklet_first,anklet_measured_forms,bracelet_anklet_length,anklet_stays_on	
-N48	prose	H	H	gulf_belt,tr_bridal_belt	how a belt hangs, not the fittings behind a buckle
+N48	prose	H	W	gulf_belt,tr_bridal_belt	how a belt hangs, not the fittings behind a buckle
 N49	prose	F	F	gulf_hand_ornament	
 N50	prose	F	F	two_finger_ring_bores	
 N51	prose	F	F	locket_hinge_and_opening,locket_make_method,pend_locket_hinge_catch	

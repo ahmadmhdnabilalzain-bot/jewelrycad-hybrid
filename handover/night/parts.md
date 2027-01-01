@@ -53,6 +53,15 @@ lines (20 of r7's 66, 1 of r6's 129). None of the three was refused for split, d
 - Threaded: the sign-off follows `split.threaded` (can the two be slid apart). `joints.check._threaded` asks only whether
   one passes through an opening, to set how far that gate searches. They differ for a rod that slides out of an eye.
 
+## Parts 2 (branch `claude/night-parts-2`)
+
+- A remark's 'joint' counts only where two cast bodies lie within 0.05 mm and no link, hinge or closure moves one of the
+  two (`split._faces_to_join`). Closest distance only: two bodies touching at one point count. Stored pieces not rebuilt.
+- The light hinged bangle's `split` refusal was false: the fit slid `bangle_bottom` along its own curve (0.005 mm off as
+  it lay, called 0.16). `_differs` now judges the pose as it lies first. The standard castings against the light bodies
+  are still refused for `bangle_top`.
+- The light bangle is still refused: nick 0.028 mm deep in `bangle_top` at [29.8, 1.3, 6.0]. Not examined.
+
 ## Weights count the bought parts (judge's find on rehearsal_r2)
 
 The sign-off weighed the STL alone. Chains, jump rings and pins are declared as `findings` (3DM only), so they were in

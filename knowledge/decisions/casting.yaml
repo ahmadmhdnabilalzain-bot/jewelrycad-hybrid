@@ -29,7 +29,7 @@ decisions:
     when: "18k rose or red, 22k, 21k casting temperature, how hot the metal"
     for: [every]
     page: 'knowledge/expert/metals_casting/alloys.csv'
-    answer: "Your alloy's sheet decides. Cooksongold 18k rose melts 885-915, pours 985-1065. Cooksongold 22k (DS) melts 965-980, pours 1030-1100. No 21k sheet is held: ask the caster."
+    answer: "Your alloy's sheet decides. Cooksongold 18k rose melts 885-915, pours 985-1065; 22k (DS) melts 965-980, pours 1030-1100. No 21k sheet was found: ask your alloy maker, and cast a small test tree before the order."
     grade: B
     basis: "Cooksongold 18ct RP and 22ct DS sheets (alloys.csv alloy.au18r*, au22y*); no code holds it"
     agrees: []

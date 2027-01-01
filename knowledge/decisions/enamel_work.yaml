@@ -1,0 +1,407 @@
+# Enamel: technique, metal, cells, colour, faults, repair. The row's format is in settings.yaml.
+decisions:
+  enamel_technique_by_metal_work:
+    question: 'Which enamel technique suits the piece: champleve, cloisonne, plique-a-jour, basse-taille or painted?'
+    when: choosing the enamel technique from a photo, what cast work can take
+    for: &id001
+    - enamel
+    page: agent/skills/colour_and_finish.md
+    answer: 'Champleve: sunk cells in cast or thick metal. Cloisonne: flat wires on fine silver or gold. Plique-a-jour: open
+      cells, no back. Basse-taille: transparent over a cut relief. Painted and grisaille: fine powder on a domed plate, a
+      specialist''s job. Ask the enameller.'
+    grade: C
+    basis: our judgement from https://www.ganoksin.com/article/enameling-applications-and-preparation/ opened and https://www.ganoksin.com/article/enameling-care-considerations
+      opened
+    agrees: []
+    supersedes: []
+  enamel_regional_styles:
+    question: How do meenakari, Ottoman-revival enamel and filigree enamel differ in the build?
+    when: a customer names meenakari, Russian or Turkish enamel work
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'Meenakari: champleve cells in gold, often the back of a kundan jewel. Ottoman revival: green grounds round set
+      stones. Filigree enamel: twisted wire cells filled, wire showing as the line. Each needs its own cell walls; ask for
+      a photo of the exact work.'
+    grade: C
+    basis: our judgement; knowledge styles_eastern (kundan backs) and tr_ottoman_stones
+    agrees: []
+    supersedes: []
+  enamel_cloisonne_wire:
+    question: How thick and how high is cloisonne wire, and can it be cast?
+    when: cloisonne wire gauge, walls between colours, cloisonne against champleve on a cast piece; wire outline style with
+      different colours in each little cell, which wire and what metal works best
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'Wire is flat strip set on edge, about 28 to 36 gauge (0.13 to 0.32 mm) thick, measure it, in fine silver or 22k
+      and up; its height is the enamel depth. It is not cast: the model gives the tray and rim, the enameller lays wire. Cast
+      champleve walls are thicker. Ask the enameller.'
+    grade: C
+    basis: search excerpt of https://orchid.ganoksin.com/t/cloisonne-wire/68832 (quoting an enamelling book); https://www.ganoksin.com/article/enameling-on-sterling-silver
+      opened uses 22K wire
+    agrees: []
+    supersedes: []
+    short: 'Flat strip 28 to 36 gauge (0.13 to 0.32 mm, measure), fine silver or 22k and up; height = enamel depth. Not cast:
+      model gives tray and rim. Cast champleve walls are thicker. Ask the enameller.'
+  enamel_cloisonne_tray:
+    question: How is the tray and rim of a cloisonne piece built?
+    when: the frame round cloisonne enamel, height of the rim, warping of the frame
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: A base with a rim thick enough not to warp in firing and cooling; the enamel is built until it stands slightly
+      above the rim, then stoned level. Wires sit on a fired base coat. Ask the enameller for the rim height.
+    grade: B
+    basis: https://www.ganoksin.com/article/enameling-applications-and-preparation/ opened and https://www.ganoksin.com/article/enameling-on-sterling-silver
+      opened; no code holds it
+    agrees: []
+    supersedes: []
+  enamel_plique_cells:
+    question: How big can plique-a-jour cells be and how many firings do they take?
+    when: see-through enamel with no back, window enamel, stained glass look; old brooch colours with no backing, looks like
+      stained glass, how is it done and can it be repaired
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'Cells cannot be much larger than 6 x 6 mm, or the glass does not hold; 4 to 10 firings by size and complexity.
+      Draw closed walls all round each cell, edges rounded for the glass to climb; no solder after. Repair: refill only the
+      broken cells and refire if nothing else forbids kiln heat; ask the enameller.'
+    grade: B
+    basis: https://www.ganoksin.com/article/enameling-care-considerations opened; the repair advice is our judgement; no code
+      holds it
+    agrees: []
+    supersedes: []
+    short: 'Cells not much over 6 x 6 mm; 4 to 10 firings. Closed walls, rounded edges, no solder after. Repair: refill broken
+      cells and refire if kiln heat is allowed; ask the enameller.'
+  enamel_metal_thickness:
+    question: How thick must the metal under enamel be?
+    when: thickness of the base plate, disc, pendant panel, will it warp or craze
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'Gauge examples only, no rule by panel size found: most plates 18 gauge (1.0 mm), jewelry from 28 gauge repousse
+      (0.32) to 14 gauge champleve (1.6). For a 20 to 30 mm panel we keep 0.8 to 1.0 under the enamel floor; ask the enameller
+      and measure.'
+    grade: C
+    basis: https://www.ganoksin.com/article/metals-for-enameling/ opened (gauges); the panel figure is our judgement
+    agrees: []
+    supersedes: []
+  enamel_dome_against_warp:
+    question: Should an enamel panel be domed or flat?
+    when: warping and cracking of a flat enamel disc, shape of the panel
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'Dome it slightly where the design allows: it holds its shape better than a flat sheet, and enamellers report
+      round panels warping less than square ones. A flat panel needs counter enamel and a stiff rim. Ask the enameller; measure
+      after firing.'
+    grade: C
+    basis: search excerpt of https://orchid.ganoksin.com/t/enameling-large-flat-copper/28867; dome is our judgement
+    agrees: []
+    supersedes: []
+  enamel_counter_coats:
+    question: How much counter enamel does the back need?
+    when: back of a flat enamel panel, cracking, curling
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: A panel enamelled on one side curls, so enamel both sides. An 18 gauge base needed one counter coat, thinner gauge
+      about three (one maker). Use an enamel of matching expansion, about as thick as the front. Ask the enameller.
+    grade: B
+    basis: https://www.ganoksin.com/article/enameling-applications-and-preparation/ opened and https://www.ganoksin.com/article/enameling-on-sterling-silver
+      opened; no code holds it
+    agrees: []
+    supersedes: []
+  enamel_silver_alloys:
+    question: 'Which silver takes hot enamel: fine, sterling 925 or Argentium?'
+    when: enamel on silver jewelry, crazing, discolouring, firescale
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'Fine silver is the safe choice; one source says not under 950 and does not recommend sterling 925, others fire
+      sterling after bright dipping, lower at 760 to 788 C (1400 to 1450 F), to avoid crazing and darkening. Argentium: reports
+      conflict. Test first, ask the enameller.'
+    grade: B
+    basis: https://www.ganoksin.com/article/enameling-applications-and-preparation/ opened, https://www.ganoksin.com/article/enameling-on-sterling-silver
+      opened, https://www.ganoksin.com/article/metals-suitable-for-enameling/ opened; no code holds it
+    agrees: []
+    supersedes: []
+  enamel_copper_and_brass:
+    question: Can copper, gilding metal or brass be enamelled?
+    when: enamel on base metal, how much zinc is allowed
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'Copper is the usual base, oxygen-free best; gilding metal (95 copper, 5 zinc) works. Brass: sources disagree,
+      one says zinc under 5 percent only, another says 20 to 40 percent brass works with low-firing high-expansion enamels.
+      Test a sample, ask the enameller.'
+    grade: B
+    basis: https://www.ganoksin.com/article/metals-suitable-for-enameling/ opened and https://www.ganoksin.com/article/enameling-applications-and-preparation/
+      opened (the conflict is theirs); no code holds it
+    agrees: []
+    supersedes: []
+  enamel_platinum_steel:
+    question: Can platinum, palladium or steel be enamelled?
+    when: enamel on platinum ring, stainless, white metals
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'Platinum takes low-expansion enamels fired about 788 C or medium-expansion about 871 C. Palladium: no source
+      found. Low-carbon steel needs a ground coat first; stainless: not found. Do not promise any without a fired sample from
+      the enameller.'
+    grade: B
+    basis: https://www.ganoksin.com/article/metals-suitable-for-enameling/ opened; no code holds it
+    agrees: []
+    supersedes: []
+  enamel_firing_temperatures:
+    question: At what temperature is enamel fired, and which metals or joints melt near it?
+    when: firing heat, melting of the base, solder, silver wire on copper
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: Jewelry enamel fires about 760 to 820 C (1400 to 1500 F). Copper melts at 1083 C, fine silver 961, sterling starts
+      to melt near 800, silver wire on copper can fuse from about 779. Keep a margin under the alloy and solder; ask the enameller.
+    grade: B
+    basis: https://www.ganoksin.com/article/enameling-care-considerations opened (range), https://www.ganoksin.com/article/metals-suitable-for-enameling/
+      opened (melting points, converted from F); no code holds it
+    agrees: []
+    supersedes: []
+  enamel_red_pink_and_foil:
+    question: Why does red enamel turn orange on silver, and how are pinks got on yellow gold?
+    when: colour comes out wrong, red on silver, pink on gold, foil under enamel; which colours give the most trouble, she
+      wants a bright red on yellow gold hoops or a ring
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'Reds and pinks go orange fired straight on silver: put a silver flux or clear coat first. Pink and purple do
+      not show on yellow gold: lay fine silver or 24k foil under those cells. On yellow gold choose opaque red; see-through
+      red can look brownish. Fire a sample first.'
+    grade: B
+    basis: https://www.ganoksin.com/article/metals-suitable-for-enameling/ opened, https://www.ganoksin.com/article/enameling-on-sterling-silver
+      opened, https://www.ganoksin.com/article/enameling-care-considerations opened; the yellow gold advice is our judgement;
+      no code holds it
+    agrees: []
+    supersedes: []
+    short: 'Reds go orange straight on silver: flux under. Pinks, purples do not show on yellow gold: fine silver or 24k foil.
+      Opaque red is safest on yellow gold. Fire a sample.'
+  enamel_colour_depth:
+    question: Why does transparent enamel go dark, pale or cloudy?
+    when: colour sample differs, dull or muddy transparent, thin edge looks white
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: Transparent colour deepens with thickness, so thin edges look pale; long or hot firing browns or clouds it, as
+      does metal dissolving into the glass (copper-rich gold gives muddy tones); too fine or unwashed powder clouds. Even
+      layers, washed powder, a fired sample.
+    grade: B
+    basis: https://www.ganoksin.com/article/enameling-care-considerations opened, https://www.ganoksin.com/article/metals-suitable-for-enameling/
+      opened, https://www.ganoksin.com/article/enameling-applications-and-preparation/ opened; no code holds it
+    agrees: []
+    supersedes: []
+  enamel_cracks_and_crawl:
+    question: Why does enamel crack, pull away from the edges or bubble?
+    when: fault after firing, crazing, creeping, pinholes, peeling
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'Cracks: expansion not matched, metal too thin, counter enamel missing or wrong. Pulling from edges: coat too
+      heavy, powder too fine, overfired. Bubbles: dirty metal or enamel, or carbonated water. A bad chemical bubble means
+      stripping and starting over, not another firing.'
+    grade: B
+    basis: https://www.ganoksin.com/article/enameling-applications-and-preparation/ opened, https://www.ganoksin.com/article/enameling-tips-cause-effect/
+      opened, https://www.ganoksin.com/article/enameling-care-considerations opened; no code holds it
+    agrees: []
+    supersedes: []
+  enamel_wearing_faces:
+    question: Where should enamel not go on a piece that is knocked every day?
+    when: enamel ring shank, outer edge, bracelet, chipping at edges; how will enamel hold up on a signet worn every day compared
+      with just leaving it engraved
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: Keep it below a metal rim, never out to a sharp edge, and off the palm side of a ring and the striking side of
+      a bangle. Rim about 0.5 to 0.8 mm wide, enamel recessed a little; measure the model and ask the enameller. Engraving
+      only softens and can be recut; enamel can chip at one knock.
+    grade: C
+    basis: our judgement; glass chips at unprotected edges (https://www.ganoksin.com/article/enameling-applications-and-preparation/
+      opened asks for walls)
+    agrees: []
+    supersedes: []
+    short: Keep below a metal rim, never to a sharp edge, palm side or striking side. Rim about 0.5 to 0.8 mm, recessed; measure,
+      ask. Engraving softens and recuts; enamel can chip.
+  enamel_flush_level:
+    question: Should enamel sit flush with the metal or below it?
+    when: finishing the enamel surface, stoning, level of the fill
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'Fired: fill a little proud, stone flush with the walls, fire once more for gloss. Cold: level or a hair under
+      the rim (0.05 to 0.1 mm) so it does not catch and lift; ask the finisher and measure on a sample.'
+    grade: C
+    basis: https://www.ganoksin.com/article/enameling-on-sterling-silver opened (overfill then stone) and our judgement
+    agrees: []
+    supersedes: []
+  enamel_cold_cells:
+    question: How are cells drawn for cold enamel, and how is it poured without bubbles?
+    when: resin colour in a cast piece, syringe fill, meniscus, shrinkage
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: Flat floor, vertical walls, depth 0.4 to 0.7 mm and measure it, width 0.6 mm or more so a needle gets in, closed
+      all round. Fill in one go slightly full, warm gently to burst bubbles, top up after cure if it sinks; ask the finisher
+      and test.
+    grade: C
+    basis: our judgement; no source found
+    agrees: []
+    supersedes: []
+  enamel_plating_after:
+    question: Can an enamelled piece be gold or rhodium plated, or pickled?
+    when: order of plating and enamel, acid on enamel, two tone with enamel; black filling in the letters of a name pendant,
+      rhodium or polish first then fill or the other way round
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'Fired: enamel first, plate after. Cold filling (black letters): polish, plate, then fill. Do not enamel over
+      rhodium, which cannot take the firing. Acid pickle and etching baths can dull or attack glass, lead-bearing most: keep
+      pickling short and cool, and plate a test piece first. Ask the plater and enameller.'
+    grade: C
+    basis: search excerpt of https://orchid.ganoksin.com/t/enamelling-on-top-of-rhodium-plated-silver/49033; pickle caution
+      is our judgement
+    agrees: []
+    supersedes: []
+    short: 'Fired: enamel first, plate after. Cold filling (black letters): polish, plate, then fill. Do not enamel over rhodium;
+      keep pickle short and cool; test with the plater.'
+  enamel_stones_and_organics:
+    question: Which stones can be near fired enamel, and when are they set?
+    when: setting stones on an enamelled piece, kiln heat, CZ with enamel
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: Set stones after the last firing. Never fire pearl, coral, turquoise, opal, emerald, amber or glue. Some makers
+      fire diamond or zirconia in place with the enamel; only on their own test. Cold enamel goes on after setting only if
+      the resin can be kept off stones.
+    grade: C
+    basis: our judgement and colour_and_finish (pearl, coral, turquoise after); https://ganoksin.com/article/setting-cz-enamel
+      search excerpt
+    agrees: []
+    supersedes: []
+  enamel_repair_fired:
+    question: Can chipped or cracked fired enamel be repaired, and what do I tell the customer?
+    when: old enamel damage, a chip on a ring, refiring
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'Small pits can be cleaned, refilled and refired only if the whole piece stands kiln heat again: no stones, springs
+      or soft solder left. Cracks in a ring shape are hard to mend. Tell them colour may not match; otherwise offer a cold
+      patch, named as such.'
+    grade: B
+    basis: https://www.ganoksin.com/article/enameling-applications-and-preparation/ opened and https://www.ganoksin.com/article/enameling-tips-cause-effect/
+      opened; the cold patch is our judgement; no code holds it
+    agrees: []
+    supersedes: []
+  enamel_repair_cold:
+    question: How is damaged cold enamel redone?
+    when: resin chipped, yellowed or lost from a cell
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: Dig or soften out the whole cell, clean to bare metal, mix to a colour chip from the piece and pour fresh; a patch
+      in part of a cell shows. Do not promise an exact shade after ageing; ask the finisher.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  enamel_cleaning_care:
+    question: How does a customer clean and wear an enamelled piece?
+    when: care card for enamel, ultrasonic, steam
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: Soft cloth, lukewarm water with mild soap, dry. No ultrasonic, no steam, no sudden hot to cold, no bleach or solvent
+      on cold enamel; take it off for sport and work. No page read says ultrasonic is safe.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  enamel_painted_miniature:
+    question: How is a painted enamel miniature made and set into a piece?
+    when: a portrait or picture in enamel on a pendant or ring
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: A specialist paints fine enamel in many firings on a domed copper or gold plate, counter enamelled. The model
+      gives a bezel cup with 0.2 to 0.3 mm play all round and a lip burnished over, gently, cold; a crystal cover needs an
+      air gap. First measure the finished plate.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+    short: Specialist paints fine enamel in firings on a domed, counter-enamelled plate. Bezel cup with 0.2 to 0.3 mm play,
+      lip burnished over cold; crystal cover needs an air gap. First measure the plate.
+  enamel_sample_and_colour_promise:
+    question: What may I promise a customer about the enamel colour?
+    when: approving a colour from a screen or picture, matching a pair
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'Nothing from a screen: fire a sample on the same metal and thickness and let them approve it. Say opaque or transparent;
+      a maker keeps a small palette (about ten colours for one teacher), and shades vary between firings, so make a pair together.'
+    grade: B
+    basis: https://www.ganoksin.com/article/enameling-applications-and-preparation/ opened and https://www.ganoksin.com/article/enameling-care-considerations
+      opened; no code holds it
+    agrees: []
+    supersedes: []
+  enamel_lead_and_children:
+    question: 'Is enamel safe: lead-free or leaded, and for children?'
+    when: enamel on children pieces, skin contact, lead in enamel
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'Enamels come with and without lead; leaded ones give better reds, and the two are not mixed. For children, mouth
+      contact or sale in the US or EU use lead-free with the supplier''s certificate: the US limit for a child''s product
+      is 100 ppm lead.'
+    grade: B
+    basis: https://www.ganoksin.com/article/enameling-on-sterling-silver opened, https://www.ganoksin.com/article/enameling-care-considerations
+      opened; child limit as in child_metal_limits; no code holds it
+    agrees: []
+    supersedes: []
+  enamel_model_allowance:
+    question: What do I draw in the model so enamel cells come out right after casting and polishing?
+    when: CAD cell walls and depth, metal removed by polishing
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: Polishing takes metal off the tops, so draw walls 0.5 to 0.6 mm and cells 0.6 to 0.8 mm deep, corners rounded,
+      floor flat, no undercut; after polish about 0.4 to 0.5 wall and the finished 0.5 to 0.7 depth of enamel_cell_form remain.
+      Keep the same metal under the floor as before; measure the casting.
+    grade: C
+    basis: our judgement over enamel_cell_form
+    agrees: []
+    supersedes: []
+    short: 'Polish takes metal: model walls 0.5 to 0.6 mm, cells 0.6 to 0.8 deep, rounded corners, flat floor, no undercut;
+      finished about 0.4 to 0.5 wall and 0.5 to 0.7 deep. Measure.'
+  enamel_time_and_price:
+    question: How much time and money does enamel add?
+    when: quoting an enamelled piece, lead time
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'Each colour and layer is its own firing and cooling: 2 to 4 for a cell fill, 4 to 10 for plique, plus sample
+      and stoning. Ask the enameller''s price per piece and days before quoting; add a sample round and one spare casting
+      to the quote.'
+    grade: C
+    basis: firing counts from https://www.ganoksin.com/article/enameling-care-considerations opened and https://www.ganoksin.com/article/enameling-applications-and-preparation/
+      opened; the rest is our judgement
+    agrees: []
+    supersedes: []
+  enamel_or_resin_how_told:
+    question: How do I tell fired glass enamel from resin or lacquer on an old or quoted piece?
+    when: customer asks if it is real enamel, price difference
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: Glass is hard, cold to the touch and glassy, scratches poorly and chips in curved flakes; resin is warmer, softer,
+      scratches and can yellow. Never test with a hot needle or solvent on a customer's piece; say which you sell and price
+      it so.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  enamel_basse_taille_prep:
+    question: How is the metal prepared for translucent enamel over an engraved pattern?
+    when: basse-taille, guilloche, bright cut under colour; see-through enamel where you can see the engraved lines underneath,
+      how should the surface under it be finished, polished or matt floor
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: Cut the pattern bright, deepest places darkest in colour, relief about 0.2 to 0.5 mm below the rim, no sandblast
+      or polish compound left. Cast patterns need re-cutting to shine. Clean, then fire a thin flux or colour; ask the enameller
+      and measure a sample.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  enamel_pooling_and_edges:
+    question: How do I shape cells and edges so enamel does not pool or chip?
+    when: runs, thick corners, chipped edge, drain
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'Fired enamel needs no drain holes, but even depth: flat floor, rounded inside corners, no deep pockets beside
+      shallow ones, and a wall all round 0.5 to 0.8 mm or more so nothing runs over or is exposed to knocks. Before firing,
+      measure depth across the cells.'
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
