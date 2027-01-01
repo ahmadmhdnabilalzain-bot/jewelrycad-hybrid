@@ -111,8 +111,8 @@ def traced_loops(photo) -> list[np.ndarray]:
     """The cuts' edges in mm as the photo's pixels have them, a hair as wide as a graver's finest line."""
     seen = marks(photo)[0]
     kept = (seen & ~_hairs(~seen)) | _hairs(seen)
-    for p in edges.WIDER:
-        kept |= nd.binary_dilation(seen & traced.filled([np.array(p, float)], seen.shape), disk(2))
+    for more, p in edges.WIDER:
+        kept |= nd.binary_dilation(seen & traced.filled([np.array(p, float)], seen.shape), disk(more))
     soft = nd.gaussian_filter(kept.astype(float), EVEN)
     loops = [to_mm(c[:, ::-1] - 1) for c in measure.find_contours(np.pad(soft, 1), .5)]
     return [np.asarray(q) for q in m3d.CrossSection([p[:-1] for p in loops if len(p) > 8], m3d.FillRule.EvenOdd).to_polygons()]

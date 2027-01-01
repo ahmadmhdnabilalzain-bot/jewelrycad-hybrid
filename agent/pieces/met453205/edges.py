@@ -35,12 +35,12 @@ SMOOTH = [
     (1132.0, 1466.2, 6.8),
     (1074.0, 412.0, 11.0), (1102.0, 1041.0, 10.0), (1044.0, 1129.0, 7.0), (969.0, 975.0, 6.0),
 ]
-# strokes the photo shows a touch wider than the tracer has them, and too fine for a printer: 2 px wider on each side
-WIDER = [[(984, 938), (1030, 930), (1042, 934), (1042, 956), (1012, 962), (984, 974)]]
+# a stroke too fine to cast, 0.15 mm wide at half its depth after this: (px wider on each side, where)
+WIDER = [(3, [(984, 938), (1030, 930), (1042, 934), (1042, 956), (1012, 962), (984, 974)]), (5, [(1022, 946), (1046, 942), (1046, 956), (1022, 956)])]
 # small bowls and eyes: round on the photo, and so tight that the finder takes them for corners
 BOWLS = [(863.0, 745.0, 17.0), (743.0, 230.0, 24.0), (1038.0, 500.0, 7.0)]
 # corners the photo shows and the finder missed
-SHARP = [(691.0, 594.5), (1380.0, 344.2), (1281.5, 1005.5), (1212.8, 1015.5), (1240.2, 1009.2)]
+SHARP = [(691.0, 594.5), (1040.0, 935.5), (1380.0, 344.2), (1281.5, 1005.5), (1212.8, 1015.5), (1240.2, 1009.2)]
 # part of a cut that wax or glare hides
 CUT = [
     [(590.0, 552.5), (600.0, 556.5), (605.5, 567.5), (594.0, 569.0)],
