@@ -40,6 +40,13 @@ end = row(FACE + beads([45, 315]) - GEM)
 assert not end["retained"] and end["hold_gap_deg"] >= 180, end
 assert any(f"round {end['hold_gap_deg']:.0f}°" in w for w in end["problems"]), end["problems"]
 
+# a petal high over a row stone hides neither its beads nor their absence (a ray from above was fooled by one: rg154)
+petal = m3d.Manifold.cube((2.0, 2.0, 0.3), True).translate((0, 0, HALF + 1.2))
+leg = m3d.Manifold.cube((0.3, 2.0, 1.6), True).translate((1.6, 0, HALF + 0.6)) + m3d.Manifold.cube((1.0, 2.0, 0.3), True).translate((1.2, 0, HALF + 1.2))
+for metal, plain in ((FACE + beads([45, 135, 225, 315]) - GEM, whole), (FACE + beads([45, 315]) - GEM, end)):
+    under = row(metal + petal + leg)
+    assert under["retained"] == plain["retained"] and abs(under["hold_gap_deg"] - plain["hold_gap_deg"]) < 2, (plain, under)
+
 # a bead cut flat at the girdle's upper edge stands over nothing: rounding must not make it hold
 for tilt, pos in ((0.0, (0.0, 0.0, 0.0)), (0.1, (-0.96, 0.0, 9.72)), (0.59, (-5.44, 0.0, 8.11)), (0.31, (2.84, 0.0, 9.34))):
     flat = (FACE - GEM) + beads([45, 135, 225, 315], 0.45).trim_by_plane((0, 0, -1), -HALF)
