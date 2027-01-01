@@ -14,6 +14,7 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 from PIL import Image
+from scipy.interpolate import CubicSpline, splev, splprep
 from scipy.spatial import cKDTree
 from skimage.measure import marching_cubes
 
@@ -22,72 +23,120 @@ import export
 import seats
 from bench import camera, checklist, facets, look, solids, trace, wires
 from bench.piece import Piece
+from bench.sizes import size
 from final_check import ReadStones
 
-BORE = 17.35                                    # US 7
+BORE = size('finger')
 THIN = 0.0001                                   # mm, how far taking out spare faces may move the skin
 STEP = 0.028                                    # mm, the grid of the skin
-CREASE, FILLET = 0.15, 0.18                     # mm, where a wire meets a wire; where one meets the collet or the band
+# mm: where a crease runs out in a point no fillet reaches it (the middle curl's ball against its own neck, the mouth
+# between the middle curl and the back wire): x y z, how far round it the skin is softened, by how much
+FOLDS, FOLD_MM = np.array([[0.0, -2.05, 9.9, .45], [.43, -3.21, 9.93, .4]]), 0.05
+SEAT_WALL = 0.42                                # mm, the tube's wall just under the stone, over 0.25 mm of height; 0.50 below
+CREASE, FILLET = 0.19, 0.15                     # mm, where a wire meets a wire; where one meets the collet or the band
 # read off the band's outline on the photo, 1660 places, 0.9 px rms (0.009 mm)
 CAMERA = camera.Camera(np.array([[-0.76615818, 0.64238633, 0.01847828], [-0.41821742, -0.52021673, 0.74462658],
                                  [0.48795065, 0.56277381, 0.66722545]]), 135.7518619504, 13832.1005728342, 1130.4031933809,
                        1207.4407747484, 2212, 2212)
-SCROLL = trace.Finger(9.96)                     # the wires' middle: they lie on the band and are soldered into it
-W, H = 0.72, 0.82                               # mm, a curl's wire across and in height
-FINE_W, FINE_H = 0.56, 0.66                     # the fifth curl, finer on the photo as well
-STONE, RIM, TUBE_R, TUBE_TOP = 1.4, 0.36, 1.06, 10.80     # the opening is 144 px, the tube 216 px, at 102 px/mm
-TAPER, SWELL = 0.90, 1.08                       # of the wire: the last half turn thins, then rolls into its round end
+SCROLL = trace.Finger(BORE / 2 + 1.285)         # the wires' middle: they lie on the band and are soldered into it
+W, H = 0.63, 0.71                               # mm, a curl's wire across and in height
+FINE = 0.50, 0.60                               # the brace
+FAR = 0.62, 0.60                                # the far curl's wire: even all along, a touch finer than the others, as on the photo
+STONE, RIM, WALL = size('stone centre'), size('bezel lip'), size('thinnest wall')      # 144 and 36 px at 102 px/mm
+TUBE_R = STONE / 2 + RIM                        # 216 px across on the photo, at 106 px/mm: it stands nearer than the band
+TUBE_TOP = BORE / 2 + 2.125
+MEANT = size('target weight')                   # g, told beside the weight the build comes to
+LOW = BORE / 2 - 1.675                          # mm, under everything of the head
+ROOT, TAPER, SWELL, NECK = 0.60, 0.92, 1.14, 0.80                       # of the wire: the last half turn thins, then rolls into its round end
 
 
 def px(text: str) -> np.ndarray:
     return np.array([[float(n) for n in pair.split(',')] for pair in text.split()])
 
 
-# the wires' middles, mm on the finger: s round it, v along it. Each root starts inside what the wire grows out of.
+# the wires' middles, mm on the finger: s round it, v along it, the height over SCROLL. Fitted together to the photo's
+# outline AND its windows, with 0.4 mm of air asked round every ball end. Each root starts inside what the wire grows out of.
 PLAN = {
-    'A': px('.45,-.5 .9,-.95 1.4,-1.29 2.02,-1.62 2.7,-1.83 3.37,-1.83 3.98,-1.61 4.47,-1.22 4.78,-.70 4.87,-.14 4.75,.36 '
-            '4.46,.78 4.05,1.05 3.58,1.09 3.14,.84 2.89,.40 2.96,-.12 3.43,-.62'),
-    'B': px('-2.74,-1.36 -2.4,-1.33 -2.05,-1.42 -1.6,-1.64 -1.05,-1.97 -.51,-2.36 -.13,-2.8 .1,-3.27 .38,-3.72 .8,-4.09 1.38,-4.42 1.99,-4.68 2.58,-4.77 '
-            '3.08,-4.63 3.4,-4.29 3.5,-3.83 3.36,-3.38 3.02,-3.06 2.58,-2.93 2.13,-2.98 1.83,-3.2 1.78,-3.56 1.98,-3.94'),
-    'C': px('.95,-.98 1.38,-1.36 1.61,-1.8 1.62,-2.24 1.43,-2.6 1.06,-2.81 .63,-2.8 .26,-2.56 .09,-2.18 .23,-1.80'),
-    'E': px('-.17,-2.80 .12,-3.36 .17,-3.78 -.05,-4.02 -.46,-3.95 -.87,-3.63 -1.17,-3.22 -1.27,-2.9 -1.13,-2.76 -.86,-2.89'),
-    'G': px('-5.0,0 -4.5,.07 -4.0,.13 -3.4,.12 -2.83,-.07 -2.42,-.42 -2.3,-.91 -2.42,-1.27 -2.74,-1.36 -3.15,-1.27 '
-            '-3.55,-1.14 -4.04,-.79 -4.42,-.5 -4.62,-.25 -4.38,-.2 -4.05,-.38 -3.72,-.54'),
-    'F': px('-.6,-.6 -1.1,-1.05 -1.35,-1.27 -1.52,-1.42')}
+    'A': px('.49,-.45,0 .89,-1,0 1.4,-1.29,0 1.97,-1.65,0 2.74,-1.89,0 3.37,-1.85,0 4.05,-1.59,0 4.55,-1.11,0 '
+            '4.79,-.61,0 4.85,-.23,0 4.78,.28,0 4.49,.81,0 4.04,1.04,0 3.48,1.05,0 3.23,.96,0 2.84,.48,0 '
+            '2.87,-.09,0 3.43,-.59,0'),
+    'B': px('-3.07,-1.74,-.32 -2.69,-1.59,-.19 -2.3,-1.52,-.11 -1.62,-1.71,-.04 -1.12,-2.06,-.06 -.65,-2.53,-.06 '
+            '-.28,-2.96,-.03 -.01,-3.24,-.01 .41,-3.74,.02 .8,-4.14,0 1.27,-4.51,-.06 1.67,-4.74,-.11 '
+            '2.72,-4.78,-.05 3.09,-4.65,-.02 3.48,-4.21,.02 3.55,-3.8,.06 3.39,-3.33,.09 3.07,-3.12,.1 '
+            '2.71,-2.93,.09 2.05,-2.92,.05 1.76,-3.3,.03 1.88,-3.54,.03 1.98,-3.64,.04'),
+    'C': px('1.04,-1.09,0 1.38,-1.45,0 1.56,-1.95,0 1.54,-2.44,-.03 1.31,-2.78,-.08 .89,-2.94,-.09 .44,-2.86,-.08 .04,-2.62,-.05 '
+            '-.18,-2.27,-.02 -.25,-1.98,-.03 -.14,-1.78,-.05 .08,-1.8,-.07'),
+    'E': px('-.27,-2.95,-.05 .09,-3.47,-.01 .15,-3.76,.01 -.1,-4.2,-.09 -.72,-4.47,-.33 -1.32,-4.44,-.5 '
+            '-1.82,-4.14,-.57 -1.99,-3.7,-.52 -1.86,-3.3,-.45 -1.52,-3.15,-.4'),
+    'G': px('-4.72,.08,-.94 -4.38,.1,-.92 -3.79,.11,-.57 -3.27,.03,-.205 -2.82,-.18,-.035 -2.53,-.56,-.02 -2.45,-1.05,-.08 -2.62,-1.48,-0.07 '
+            '-3,-1.79,-0.305 -3.5,-1.98,-0.493 -4.05,-2.08,-0.66 -4.6,-2.1,-0.795 -5.15,-2.03,-0.9 -5.64,-1.86,-0.935 -6.03,-1.58,-0.935 -6.23,-1.2,-0.935 '
+            '-6.09,-0.82,-0.91 -5.7,-0.61,-0.84 -5.25,-0.58,-0.74 -4.83,-0.66,-0.655 -4.52,-0.87,-0.59 -4.46,-1.15,-0.575'),
+    'F': px('-.6,-.6,0 -1.05,-1.08,-.02 -1.35,-1.42,-.045 -1.52,-1.62,-.06'),
+    'K': px('1.54,-2.5,-.05 1.62,-2.76,-.12 1.71,-3.02,-.12 1.8,-3.28,-.03')}         # a brace under the touch of C and B, unseen from above
 
 
-def gauge(name: str, points: np.ndarray, size: float) -> np.ndarray:
-    """The wire's width at each point: even to its last half turn, a little thinner there, swelling into its round end."""
-    if name == 'F':
-        return np.full(len(points), size)
-    to_end = np.r_[np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1)[::-1])[::-1], 0]
-    size = size * np.interp(to_end, [0, .25, .8, 1.9], [SWELL, SWELL, TAPER, 1])
-    return size * np.interp(to_end[0] - to_end, [0, 1.3], [FINE_W / W, 1]) if name == 'B' else size    # B grows out of G
+def gauge(name: str, along: np.ndarray, size: float, flare: float = .65) -> np.ndarray:
+    """The wire's width at each place (mm along it): even to its last half turn, a little thinner there, then its ball. A
+    root is buried thin in the wire it grows out of, so that the stem does not swell where the two join."""
+    size, left = np.full(len(along), size), along[-1] - along
+    if name == 'F':                              # the bridge behind the stone: a saddle, flared to both ends
+        flare = flare if flare != .1 else -.02   # wider there, not higher: it would swell the back wire from below
+        return size * (.92 + flare * np.abs(2 * along / along[-1] - 1) ** 2.5)
+    if name != 'K':
+        ball = 1.0 if name == 'C' else SWELL     # C's is set off by its neck: no more fits
+        thin, start, run = (NECK, .85, .55) if name == 'C' else (.96 if name == 'G' else TAPER, 1.0, .75)   # C: a neck, its ball set off
+        size *= 1 - (1 - thin) * _ease((2.4 - left) / 1.4) + (ball - thin) * _ease((start - left) / run)
+    return size * (ROOT + (1 - ROOT) * _ease((along - .15) / .95)) if name in 'BCE' else size
 
 
-# G's height over the other wires, point by point: its root sinks into the band, its far strand drops beside the band and
-# comes back over it, so the round end lies between the two strands (all read off the photo's outline)
-G_LIFT = np.array([-.80, -.66, -.40, -.10, 0, 0, 0, 0, -.03, -.15, -.28, -.42, -.50, -.50, -.40, -.27, -.21])
+def _ease(x: np.ndarray) -> np.ndarray:
+    """0 to 1 with no break in slope or bend: a cubic's ends show as a line across the polish."""
+    x = np.clip(x, 0, 1)
+    return x ** 3 * (10 - 15 * x + 6 * x * x)
+
+
+class Stroke(wires.Wire):
+    """A wire read at its own points. The bench's wire is read every .025 mm and takes its width from the nearest reading:
+    where a curl's end tapers that leaves stairs of 5 to 10 microns, a comb in the polish."""
+
+    def curve(self) -> np.ndarray:
+        return np.c_[self.points, np.asarray(self.width) / 2, np.asarray(self.height) / 2, self.lift]
+
+    def paths(self, chart) -> list[wires.Path]:
+        """The bench reads a curl in stretches; where one ends in the swelling end the light broke on it, so none does."""
+        path = super().paths(chart)[0]
+        left = np.r_[np.cumsum(np.linalg.norm(np.diff(path.xyz[::-1], axis=0), axis=1))[::-1], 0]
+        starts = [a for a, _ in path.arms if a == 0 or not .3 < left[a] < 1.2]        # a short wire keeps its one stretch
+        ends = [*starts[1:], len(path.xyz) - 1]
+        object.__setattr__(path, 'arms', tuple((a, cKDTree(path.xyz[a:e + 1])) for a, e in zip(starts, ends)))
+        return [path]
 
 
 def curves() -> list[wires.Wire]:
+    """One smooth stroke each: place, height and width all run through splines, so no light breaks on a point."""
     out = []
     for name, p in PLAN.items():
-        w, h = (FINE_W, FINE_H) if name == 'G' else (W, H)
-        lift = G_LIFT if name == 'G' else np.zeros(len(p))
-        out.append(wires.Wire(name, p, width=gauge(name, p, w), height=gauge(name, p, h), lift=lift, smooth=0.006,
-                              fillet=CREASE))
+        w, h = {'G': FAR, 'K': FINE}.get(name, (W, H))
+        line = splprep(p.T, s=0.004, k=3)[0]
+        p = np.stack(splev(np.linspace(0, 1, 40 * len(p)), line), 1)
+        along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+        p = np.stack([np.interp(np.linspace(0, along[-1], 60), along, q) for q in p.T], 1)
+        along = np.linspace(0, along[-1], 60)
+        fine = np.linspace(0, along[-1], int(along[-1] / 0.003))
+        at = CubicSpline(along, p)(fine)
+        out.append(Stroke(name, at[:, :2], width=gauge(name, fine, w), height=gauge(name, fine, h, .1), lift=at[:, 2],
+                              smooth=None, fillet=.14 if name == 'K' else CREASE))
     return out
 
 
 @dataclass(frozen=True)
 class Shank:
-    """The band and the collet's outside as one distance: crisp outer edges, a small round at the finger's side."""
+    """The band and the collet's outside as one distance: broadly rolled outer edges, a smaller round at the finger's side."""
     width: float
     back_width: float
     thickness: float
     back_thickness: float
-    corner: float = 0.16
+    corner: float = 0.28
     inside: float = 0.18                         # the round of the edges on the finger
     joint: float = 0.12                          # band into collet
     tube: float = TUBE_R
@@ -117,7 +166,7 @@ class Shank:
         if self.collet:
             # a straight tube along Z; its lip is round on the outside too, half as wide as the wall
             tube = _rounded(np.hypot(p[..., 0], p[..., 1]) - self.tube, p[..., 2] - TUBE_TOP, RIM / 2)
-            tube = np.maximum(tube, 4 - p[..., 2])
+            tube = np.maximum(tube, LOW - 3 - p[..., 2])
             body = wires.blend(body, tube, self.joint)
         return _rounded(body, inner - r, self.inside)
 
@@ -128,17 +177,22 @@ def _rounded(a: np.ndarray, b: np.ndarray, c: float) -> np.ndarray:
 
 
 def seat() -> tuple[seats.Setting, m3d.Manifold]:
-    """The setting (for its stone's place) and what is cut for it: seat, open light hole, and the lip rounded inside."""
+    """The setting (for its stone's place) and what is cut for it: the bench's seat, the lip's inner edge just broken so
+    that the stone fills the opening, and under the seat a light hole that leaves the tube its full wall."""
     frame = seats.frame_at(np.array([0, 0, BORE / 2 - 0.12]), np.array([0, 0, 1.0]))
     setting = seats.collet_setting(STONE, frame, height=TUBE_TOP - BORE / 2 + 0.12, sink=0.0, host_depth=1.0, base_wall=0.52,
                                    lip_wall=RIM)
-    r, a = RIM / 2, np.linspace(0, np.pi / 2, 24)
-    inner = STONE / 2 + 0.005
+    r, a, inner = 0.035, np.linspace(0, np.pi / 2, 12), STONE / 2 + 0.04        # air for the stone on its way in
     arc = np.c_[inner + r - r * np.cos(a), TUBE_TOP - r + r * np.sin(a)]
-    flare = np.vstack([[0, TUBE_TOP - r], arc, [inner + r, TUBE_TOP + 1], [0, TUBE_TOP + 1]])
-    cut = m3d.CrossSection([flare]).revolve(180)
+    girdle = TUBE_TOP - seats.RULES['collet_seat_below_lip'] + 0.005
+    under = TUBE_TOP - seats.RULES['collet_seat_below_lip'] - 0.27 * STONE        # the seat is read down to 0.25 x the stone
+    bench, hole = STONE / 2 - 0.1, TUBE_R - WALL
+    cut = m3d.CrossSection([np.vstack([[0, girdle], [STONE / 2, girdle], [inner, girdle + .04], arc, [inner + r, TUBE_TOP + 1], [0, TUBE_TOP + 1]])]).revolve(180)
+    cut += m3d.CrossSection([[(0, LOW - 1), (hole, LOW - 1), (hole, under - .1), (bench, under), (bench, under + .02),
+                              (0, under + .02)]]).revolve(180)
+    keep = m3d.Manifold.cylinder(9, 5, 5).translate((0, 0, under))
     for c in setting.cutters:
-        cut += c
+        cut += c ^ keep
     return setting, cut
 
 
@@ -155,7 +209,7 @@ def skin(shank: Shank, paths, step: float):
     """The piece's skin on a grid that runs along the band: s round the finger, v across in shares of the band's width, h
     out from the finger. A cubic grid crosses the band's edges and leaves a saw line there; on this one they are rows."""
     turn = 2 * np.pi
-    head, coarse = 0.62, 0.05                                   # rad that hold the scrolls; mm along the plain band
+    head, coarse = 0.67, 0.05                                   # rad that hold the scrolls; mm along the plain band
     n_head = int(np.ceil(2 * head * SCROLL.r / step))
     n_back = int(np.ceil((turn - 2 * head) * SCROLL.r / coarse))
     pieces = []
@@ -196,17 +250,31 @@ def solid(shank: Shank, step: float = STEP):
     at = setting.stones[0][1]
     gem = export.Stone('round', (STONE,), tuple(at[:3, 3] + at[:3, 2] * seats.girdle_height(STONE, 'collet')),
                        tuple(at[:3, 2]), 'bezel', tuple(at[:3, 0]))
-    collet = m3d.Manifold.cylinder(6, TUBE_R + .01, circular_segments=180).translate((0, 0, 7))
+    collet = m3d.Manifold.cylinder(6, TUBE_R + .01, circular_segments=180).translate((0, 0, LOW))
     own = [('shank.plain', seats.manifold_to_trimesh(man - collet)), ('head.bezel', seats.manifold_to_trimesh(man ^ collet))]
     return seats.manifold_to_trimesh(man), [gem], own
 
 
 def _near(p: np.ndarray, paths, shank: Shank, step: float) -> np.ndarray:
     """The piece's distance at p; the wires are only asked for near the head."""
+    out = _plain(p, paths, shank, step)
+    soft = _ease(1.5 * (1 - np.linalg.norm(p[:, None] - FOLDS[:, :3], axis=2) / FOLDS[:, 3]).max(1))
+    fold = soft > 0
+    if fold.any():
+        round_ = np.stack(np.meshgrid(*[[-1, 0, 1]] * 3), -1).reshape(-1, 3) * FOLD_MM
+        near = _plain((p[fold][:, None] + round_).reshape(-1, 3), paths, shank, step).reshape(-1, len(round_)).mean(1)
+        out[fold] += soft[fold] * (near - out[fold])
+    return out
+
+
+def _plain(p: np.ndarray, paths, shank: Shank, step: float) -> np.ndarray:
     out = np.empty(len(p), np.float32)
-    head = p[:, 2] > 7.0
+    head = p[:, 2] > LOW
     if head.any():
-        out[head] = wires._field(p[head], paths, shank, FILLET, step)
+        q = p[head]                              # the wires among themselves, then the band and the collet: two fillets
+        d = wires.blend(shank.distance(q).astype(np.float32), wires._field(q, paths, None, CREASE, step), FILLET)
+        d[np.abs(d) < 1e-3 * step] = 1e-3 * step # as wires._field: a surface through a grid point makes slivers
+        out[head] = np.maximum(d, BORE / 2 - np.hypot(q[:, 0], q[:, 2]))                 # no wire's root in the finger hole
     out[~head] = shank.distance(p[~head])
     return out
 
@@ -226,15 +294,26 @@ def seen_by(photo) -> camera.Camera:
     return replace(CAMERA, focal=CAMERA.focal * k, cx=CAMERA.cx * k, cy=CAMERA.cy * k, width=width, height=height)
 
 
+BENCH = ('setter: rub the rim over the stone all round, nothing else holds it (opening 1.48 mm for a 1.40 mm stone)',
+         'the far curl on the shoulder runs into the band, all one casting: clear the investment from both corners there; polish by hand '
+         'or tumble, no hard wheel',
+         'polish the inside of the band first, then the underside of the far curl, 0.04 mm above the finger: do not grind it')
+LIGHTER = ('for the customer: this light version has a slimmer band and saves 0.05 g of gold (4.7 %); for daily wear the '
+           'standard weight is advised',)
+
+
 def build(photo, light: bool = False) -> Piece:
-    """`light`: the same head and the same band seen from outside; the band is thinner towards the finger's back."""
-    shank = Shank(.88, 1.08, .90, .88) if light else Shank(.90, 1.28, .97, 1.03)
+    """`light`: the same head; the band 0.03 mm thinner and up to 0.03 slimmer a side, under what a view shows as gone. The
+    band hides no metal to take: slimming it by 0.15 saved 15 % and was seen from the photo's own side."""
+    shank = Shank(.84, 1.18, .92, 1.0) if light else Shank(.84, 1.24, .95, 1.03)
     metal, gems, own = solid(shank)
-    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg230', **plain(shank))
+    order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg230', **plain(shank),
+                            wall_mm=SEAT_WALL, hollow='tube wall beside the stone, 0.25 mm high')
     cam = seen_by(photo)
     cam = replace(cam, overlap=look.outline(photo, cam, metal)['overlap'])        # measured on this very metal
     return Piece(metal, gems, order, cam, [ReadStones('centre', 'round', 1, STONE)],   # one stone on the photo
-                 built=(('shank.plain', 1), ('head.bezel', 1)), element_metal=tuple(own))
+                 built=(('shank.plain', 1), ('head.bezel', 1)), element_metal=tuple(own),
+                 remarks=(*BENCH, *(LIGHTER if light else ())))
 
 
 def main(photo: str, out: str) -> int:
@@ -243,7 +322,8 @@ def main(photo: str, out: str) -> int:
     piece = build(photo)
     over = look.outline(photo, piece.camera, piece.metal)
     over['image'].save(out / 'outline.png')
-    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones)
+    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones, remarks=piece.remarks)
+    print('grams', rep['grams'], 'meant', MEANT)
     print('outline', over['overlap'], '| castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'])
     look.beside_photo(photo, piece, out / 'views')[0].save(out / 'sheet.png')
     return 0 if rep['castable'] else 1

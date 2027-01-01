@@ -1,0 +1,2850 @@
+{
+"K": {
+"band": [
+"ring.band",
+[]
+],
+"signet": [
+"ring.signet",
+[
+[
+"head.signet_table",
+"plain",
+0
+]
+]
+],
+"eternity": [
+"ring.eternity",
+[
+[
+"shank.pave",
+"pave.bead_set",
+40
+]
+]
+],
+"solitaire": [
+"ring.solitaire",
+[
+[
+"head.prong_4",
+"plain",
+1
+]
+]
+],
+"bezelring": [
+"ring.band",
+[
+[
+"head.bezel",
+"plain",
+1
+]
+]
+],
+"bypass": [
+"ring.bypass",
+[]
+],
+"halo": [
+"ring.halo",
+[
+[
+"head.prong_4",
+"plain",
+1
+]
+]
+],
+"figring": [
+"ring.figurative",
+[
+[
+"head.figurative",
+"plain",
+0
+]
+]
+],
+"tension": [
+"ring.tension",
+[]
+],
+"stud": [
+"earring.stud",
+[]
+],
+"hoop": [
+"earring.hoop",
+[]
+],
+"drop": [
+"earring.drop",
+[]
+],
+"earring": [
+"earring",
+[]
+],
+"pendant": [
+"pendant",
+[
+[
+"bail",
+"plain",
+0
+]
+]
+],
+"locket": [
+"pendant.locket",
+[
+[
+"bail",
+"plain",
+0
+]
+]
+],
+"name": [
+"pendant",
+[
+[
+"bail",
+"plain",
+0
+],
+[
+"motif.lettering",
+"plain",
+0
+]
+]
+],
+"islamicp": [
+"pendant",
+[
+[
+"style.arabian_amulet",
+"plain",
+0
+],
+[
+"motif.lettering",
+"plain",
+0
+]
+]
+],
+"chain": [
+"necklace",
+[
+[
+"chain.curb",
+"plain",
+0
+]
+]
+],
+"tennis": [
+"bracelet.tennis",
+[
+[
+"head.prong_4",
+"plain",
+40
+]
+]
+],
+"link": [
+"bracelet.link",
+[]
+],
+"bangle": [
+"bracelet.bangle",
+[]
+],
+"cuff": [
+"bracelet.cuff",
+[]
+],
+"hinged": [
+"bracelet.bangle.hinged",
+[]
+],
+"brooch": [
+"brooch",
+[]
+],
+"cuff_l": [
+"cufflinks",
+[]
+],
+"headorn": [
+"head_ornament",
+[]
+],
+"gulfn": [
+"necklace",
+[
+[
+"style.gulf_bridal",
+"plain",
+0
+]
+]
+],
+"gulfb": [
+"bracelet.bangle",
+[
+[
+"style.gulf_bridal",
+"plain",
+0
+]
+]
+],
+"turkb": [
+"bracelet.bangle",
+[
+[
+"style.ottoman",
+"plain",
+0
+]
+]
+],
+"turkp": [
+"pendant",
+[
+[
+"style.ottoman",
+"plain",
+0
+],
+[
+"bail",
+"plain",
+0
+]
+]
+],
+"open": [
+"ring.band",
+[
+[
+"openwork",
+"openwork",
+0
+]
+]
+],
+"filig": [
+"pendant",
+[
+[
+"filigree",
+"filigree",
+0
+],
+[
+"bail",
+"plain",
+0
+]
+]
+],
+"enamelr": [
+"ring.band",
+[
+[
+"enamel",
+"plain",
+0
+]
+]
+],
+"engr": [
+"ring.signet",
+[
+[
+"engraving",
+"plain",
+0
+]
+]
+],
+"stacking": [
+"ring.stacking",
+[]
+],
+"three": [
+"ring.three_stone",
+[
+[
+"head.prong_4",
+"plain",
+1
+]
+]
+],
+"toi": [
+"ring.toi_et_moi",
+[
+[
+"head.prong_4",
+"plain",
+1
+]
+]
+],
+"pavering": [
+"ring.solitaire",
+[
+[
+"head.prong_4",
+"plain",
+1
+],
+[
+"shank.pave",
+"pave.bead_set",
+30
+]
+]
+],
+"channel": [
+"ring.band",
+[
+[
+"shank.channel",
+"plain",
+12
+]
+]
+],
+"huggie": [
+"earring.huggie",
+[]
+],
+"chand": [
+"earring.chandelier",
+[]
+],
+"solpend": [
+"pendant",
+[
+[
+"head.prong_4",
+"plain",
+1
+],
+[
+"bail",
+"plain",
+1
+]
+]
+],
+"enh": [
+"pendant",
+[
+[
+"bail.enhancer",
+"plain",
+1
+]
+]
+],
+"medal": [
+"pendant.medallion",
+[
+[
+"bail",
+"plain",
+1
+]
+]
+],
+"tneck": [
+"necklace",
+[
+[
+"head.prong_4",
+"plain",
+80
+]
+]
+],
+"lariat": [
+"necklace.lariat",
+[]
+],
+"charm": [
+"bracelet.charm",
+[]
+],
+"anklet": [
+"anklet",
+[]
+],
+"tiebar": [
+"tie_bar",
+[]
+],
+"figbangle": [
+"bracelet.bangle",
+[
+[
+"head.figurative",
+"plain",
+1
+]
+]
+],
+"figpend": [
+"pendant",
+[
+[
+"head.figurative",
+"plain",
+1
+],
+[
+"bail",
+"plain",
+1
+]
+]
+],
+"islopen": [
+"pendant",
+[
+[
+"style.arabian_amulet",
+"plain",
+0
+],
+[
+"motif.star_strap",
+"openwork",
+0
+]
+]
+],
+"engband": [
+"ring.band",
+[
+[
+"engraving",
+"plain",
+0
+]
+]
+]
+},
+"Q": [
+{
+"id": "Q001",
+"level": "C",
+"group": "rings",
+"question": "The photo shows a plain half-round wedding band, 4 mm wide. How thick should I make it in 18k so it doesn't bend or wear through?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q002",
+"level": "C",
+"group": "rings",
+"question": "How thin can the bottom of the shank go on a solitaire with a one carat stone?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q003",
+"level": "C",
+"group": "rings",
+"question": "The customer is a size 17 European. What inside diameter do I put in the CAD file?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q004",
+"level": "C",
+"group": "rings",
+"question": "I'm making a wide 9 mm band for someone who normally wears a size 54 in a thin ring. What size do I actually model?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q005",
+"level": "C",
+"group": "rings",
+"question": "For a four prong solitaire with a 6.5 mm round stone, how thick should the prongs be?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q006",
+"level": "C",
+"group": "rings",
+"question": "How tall does the head of a solitaire need to be so the point of the stone doesn't touch the finger?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q007",
+"level": "U",
+"group": "rings",
+"question": "What is the difference in build between a cathedral shank and a plain shank with a peg head, and which casts safer?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q008",
+"level": "C",
+"group": "rings",
+"question": "The picture is a halo ring with 1.3 mm stones around an oval centre. How much gap do I leave between the halo and the centre stone?",
+"kind": "halo",
+"castg": 0
+},
+{
+"id": "Q009",
+"level": "U",
+"group": "rings",
+"question": "Can a full eternity ring be resized later, and what should I tell the customer before I make it?",
+"kind": "eternity",
+"castg": 0
+},
+{
+"id": "Q010",
+"level": "C",
+"group": "rings",
+"question": "For a full eternity band with 2 mm stones, how do I work out how many stones fit at size 52?",
+"kind": "eternity",
+"castg": 0
+},
+{
+"id": "Q011",
+"level": "C",
+"group": "rings",
+"question": "How deep and how thick must the face of a signet ring be if the customer wants a crest engraved by hand later?",
+"kind": "signet",
+"castg": 0
+},
+{
+"id": "Q012",
+"level": "U",
+"group": "rings",
+"question": "A man wants a heavy signet with an oval top about 15 by 12 mm. What finished weight in 18k should I expect?",
+"kind": "signet",
+"castg": 0
+},
+{
+"id": "Q013",
+"level": "C",
+"group": "rings",
+"question": "The bomb\u00e9 cocktail ring in the photo is very tall and wide. Do I have to hollow it, and how thick do I leave the wall?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q014",
+"level": "U",
+"group": "rings",
+"question": "How do I keep a big cocktail ring from spinning around on the finger?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q015",
+"level": "C",
+"group": "rings",
+"question": "The engagement ring and the wedding band have to sit flush together. How do I design that?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q016",
+"level": "U",
+"group": "rings",
+"question": "What width and height should thin stacking rings be so they don't deform?",
+"kind": "stacking",
+"castg": 0
+},
+{
+"id": "Q017",
+"level": "C",
+"group": "rings",
+"question": "The customer wants a split shank that opens into two thin rails. How thin can each rail be?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q018",
+"level": "C",
+"group": "rings",
+"question": "I want to make a tension ring like the photo where the stone seems to float. Can I cast that in 18k and will it hold?",
+"kind": "tension",
+"castg": 0
+},
+{
+"id": "Q019",
+"level": "U",
+"group": "rings",
+"question": "How is a spinner ring built, and how much clearance does the rotating band need?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q020",
+"level": "C",
+"group": "rings",
+"question": "For a three stone trilogy ring, how close can the baskets be before they become one weak or uncleanable mass?",
+"kind": "three",
+"castg": 0
+},
+{
+"id": "Q021",
+"level": "U",
+"group": "rings",
+"question": "What is a comfort fit and how much extra gold does it take?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q022",
+"level": "C",
+"group": "rings",
+"question": "The ring has a twisted rope shank all the way round. Can it still be sized, and how do I plan for that?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q023",
+"level": "U",
+"group": "rings",
+"question": "How do I build a crossover ring where two bands pass over each other?",
+"kind": "bypass",
+"castg": 0
+},
+{
+"id": "Q024",
+"level": "C",
+"group": "rings",
+"question": "A toi et moi ring with a pear and an emerald cut: how do I support both heads so they don't snag or bend?",
+"kind": "toi",
+"castg": 0
+},
+{
+"id": "Q025",
+"level": "C",
+"group": "rings",
+"question": "The design has a pear stone as centre. What protects the tip?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q026",
+"level": "C",
+"group": "rings",
+"question": "What is the minimum wall and prong for a marquise solitaire?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q027",
+"level": "U",
+"group": "rings",
+"question": "How should a men's band with a brushed centre and polished edges be modelled so the finisher can do it cleanly?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q028",
+"level": "C",
+"group": "rings",
+"question": "My client's knuckle is much bigger than the base of the finger. What can I build into the ring?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q029",
+"level": "U",
+"group": "rings",
+"question": "How do I make an open cuff ring that the wearer can squeeze to fit without it cracking?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q030",
+"level": "C",
+"group": "rings",
+"question": "The customer wants a ring with two tones, white head and yellow shank. Do I cast it as one piece or separately, and what gap for the joint?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q031",
+"level": "U",
+"group": "rings",
+"question": "How is a gimmal or puzzle ring made so the bands interlock and still move?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q032",
+"level": "R",
+"group": "rings",
+"question": "A customer brought a photo of a poison ring with a hinged lid on top. What do I need to plan for the lid?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q033",
+"level": "R",
+"group": "rings",
+"question": "How would you build a toe ring or a midi ring that sits above the knuckle so it stays on?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q034",
+"level": "R",
+"group": "rings",
+"question": "What are the proportions of a traditional Claddagh ring and can it be cast as one piece?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q035",
+"level": "R",
+"group": "rings",
+"question": "Someone wants an armour ring that covers the whole finger with a joint. How is the joint made?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q036",
+"level": "U",
+"group": "rings",
+"question": "How much does a ring shrink from my CAD model to the finished casting, and do I scale it up?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q037",
+"level": "C",
+"group": "rings",
+"question": "If I need to size a ring two sizes up after casting, how should the shank be designed so it is possible?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q038",
+"level": "U",
+"group": "rings",
+"question": "For a bezel set solitaire like the photo, how wide should the rim of the bezel be seen from above?",
+"kind": "bezelring",
+"castg": 0
+},
+{
+"id": "Q039",
+"level": "C",
+"group": "rings",
+"question": "The ring in the picture has tiny pav\u00e9 on the shoulders going halfway down. How much metal must remain under those stones?",
+"kind": "pavering",
+"castg": 0
+},
+{
+"id": "Q040",
+"level": "U",
+"group": "rings",
+"question": "What shank width suits a 2 carat stone so it looks in proportion and doesn't flop over?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q041",
+"level": "R",
+"group": "rings",
+"question": "How is a fede or clasped hands ring usually constructed?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q042",
+"level": "U",
+"group": "rings",
+"question": "Should I put a gallery or a bridge under the head, and what does it do?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q043",
+"level": "C",
+"group": "earrings",
+"question": "What post diameter and length should I use for 18k stud earrings?",
+"kind": "stud",
+"castg": 0
+},
+{
+"id": "Q044",
+"level": "C",
+"group": "earrings",
+"question": "How heavy can an earring be before it starts to drag or tear the earlobe?",
+"kind": "earring",
+"castg": 0
+},
+{
+"id": "Q045",
+"level": "C",
+"group": "earrings",
+"question": "The photo shows big 40 mm hoops. Should they be solid or hollow, and what tube size?",
+"kind": "hoop",
+"castg": 0
+},
+{
+"id": "Q046",
+"level": "C",
+"group": "earrings",
+"question": "How do I build a hinged huggie hoop that clicks shut and stays shut?",
+"kind": "huggie",
+"castg": 0
+},
+{
+"id": "Q047",
+"level": "U",
+"group": "earrings",
+"question": "What inner diameter is usual for a huggie that hugs the lobe?",
+"kind": "huggie",
+"castg": 0
+},
+{
+"id": "Q048",
+"level": "C",
+"group": "earrings",
+"question": "Where exactly should the post sit on a stud cluster so it doesn't tip forward on the ear?",
+"kind": "stud",
+"castg": 0
+},
+{
+"id": "Q049",
+"level": "C",
+"group": "earrings",
+"question": "For long chandelier earrings, how big should the jump rings between the tiers be and should they be soldered?",
+"kind": "chand",
+"castg": 0
+},
+{
+"id": "Q050",
+"level": "U",
+"group": "earrings",
+"question": "How do I make drop earrings swing freely without twisting to face sideways?",
+"kind": "drop",
+"castg": 0
+},
+{
+"id": "Q051",
+"level": "U",
+"group": "earrings",
+"question": "Screw back, friction back or lever back: which should I give an expensive pair of diamond studs?",
+"kind": "stud",
+"castg": 0
+},
+{
+"id": "Q052",
+"level": "U",
+"group": "earrings",
+"question": "How is a French lever back shaped and can I cast it or should I buy it?",
+"kind": "earring",
+"castg": 0
+},
+{
+"id": "Q053",
+"level": "U",
+"group": "earrings",
+"question": "What wire thickness do I use for a simple hook earwire?",
+"kind": "drop",
+"castg": 0
+},
+{
+"id": "Q054",
+"level": "C",
+"group": "earrings",
+"question": "The customer has stretched or heavy lobes and wants large statement earrings. What can I add to support them?",
+"kind": "earring",
+"castg": 0
+},
+{
+"id": "Q055",
+"level": "C",
+"group": "earrings",
+"question": "How do I make sure the left and right earring are true mirror images when the design is asymmetric?",
+"kind": "earring",
+"castg": 0
+},
+{
+"id": "Q056",
+"level": "U",
+"group": "earrings",
+"question": "How are clip-on earrings built for someone without pierced ears?",
+"kind": "earring",
+"castg": 0
+},
+{
+"id": "Q057",
+"level": "U",
+"group": "earrings",
+"question": "What is the construction of an ear cuff so it grips without hurting?",
+"kind": "earring",
+"castg": 0
+},
+{
+"id": "Q058",
+"level": "C",
+"group": "earrings",
+"question": "For a climber earring that goes up the ear, how do I curve it and where do the posts go?",
+"kind": "stud",
+"castg": 0
+},
+{
+"id": "Q059",
+"level": "U",
+"group": "earrings",
+"question": "How do I design an ear jacket that sits behind a stud?",
+"kind": "hoop",
+"castg": 0
+},
+{
+"id": "Q060",
+"level": "C",
+"group": "earrings",
+"question": "The hoops have stones set all round the front and inside the back. How many stones and where do I stop?",
+"kind": "drop",
+"castg": 0
+},
+{
+"id": "Q061",
+"level": "U",
+"group": "earrings",
+"question": "What clearance does a pearl need on a peg, and how long and thick should the peg be?",
+"kind": "drop",
+"castg": 0
+},
+{
+"id": "Q062",
+"level": "U",
+"group": "earrings",
+"question": "How do threader earrings work and what chain do they need?",
+"kind": "stud",
+"castg": 0
+},
+{
+"id": "Q063",
+"level": "R",
+"group": "earrings",
+"question": "How would I build a double sided front and back earring where the big ball sits behind the ear?",
+"kind": "drop",
+"castg": 0
+},
+{
+"id": "Q064",
+"level": "R",
+"group": "earrings",
+"question": "A customer wants a traditional jhumka style bell. How is the dome and the fringe made light enough to wear?",
+"kind": "stud",
+"castg": 0
+},
+{
+"id": "Q065",
+"level": "U",
+"group": "earrings",
+"question": "Is nickel white gold safe for earring posts for a customer with sensitive ears?",
+"kind": "stud",
+"castg": 0
+},
+{
+"id": "Q066",
+"level": "U",
+"group": "earrings",
+"question": "How small should I keep earrings for a baby, and which back is safe for a child?",
+"kind": "hoop",
+"castg": 0
+},
+{
+"id": "Q067",
+"level": "C",
+"group": "earrings",
+"question": "The twisted hoop in the photo is a thick tube. How do I close the ends and leave a way to drain the investment and polishing compound?",
+"kind": "hoop",
+"castg": 0
+},
+{
+"id": "Q068",
+"level": "U",
+"group": "earrings",
+"question": "What weight per pair is normal for medium 18k hoops?",
+"kind": "drop",
+"castg": 0
+},
+{
+"id": "Q069",
+"level": "R",
+"group": "earrings",
+"question": "How is an ear pin or sweeper that hangs along the neck balanced?",
+"kind": "stud",
+"castg": 0
+},
+{
+"id": "Q070",
+"level": "U",
+"group": "earrings",
+"question": "Should the post be cast together with the earring or soldered on after, and why?",
+"kind": "stud",
+"castg": 0
+},
+{
+"id": "Q071",
+"level": "C",
+"group": "pendants",
+"question": "How big must the bail be so it slides over the chain and its clasp?",
+"kind": "pendant",
+"castg": 0
+},
+{
+"id": "Q072",
+"level": "C",
+"group": "pendants",
+"question": "The pendant keeps flipping around on the chain in my past jobs. How do I balance it so it hangs face forward?",
+"kind": "pendant",
+"castg": 0
+},
+{
+"id": "Q073",
+"level": "C",
+"group": "pendants",
+"question": "How thick should a flat disc pendant be if it will be engraved on both sides?",
+"kind": "pendant",
+"castg": 0
+},
+{
+"id": "Q074",
+"level": "C",
+"group": "pendants",
+"question": "How do I make a locket that opens on a hinge and stays closed?",
+"kind": "locket",
+"castg": 0
+},
+{
+"id": "Q075",
+"level": "U",
+"group": "pendants",
+"question": "What depth do I need inside a locket to hold two photos?",
+"kind": "locket",
+"castg": 0
+},
+{
+"id": "Q076",
+"level": "U",
+"group": "pendants",
+"question": "How are the photos held inside a locket?",
+"kind": "locket",
+"castg": 0
+},
+{
+"id": "Q077",
+"level": "C",
+"group": "pendants",
+"question": "The photo is a solitaire pendant with a hidden bail. How is that built so the chain doesn't wear the prongs?",
+"kind": "solpend",
+"castg": 0
+},
+{
+"id": "Q078",
+"level": "U",
+"group": "pendants",
+"question": "What size should a cross pendant be for a man compared with a woman?",
+"kind": "pendant",
+"castg": 0
+},
+{
+"id": "Q079",
+"level": "C",
+"group": "pendants",
+"question": "For a heart pendant that is puffed and hollow, how thick do I keep the shell and where do the holes go?",
+"kind": "pendant",
+"castg": 0
+},
+{
+"id": "Q080",
+"level": "U",
+"group": "pendants",
+"question": "A dog tag style pendant with a name: what size and thickness feel right without costing too much?",
+"kind": "pendant",
+"castg": 0
+},
+{
+"id": "Q081",
+"level": "U",
+"group": "pendants",
+"question": "How do I make an enhancer bail that opens so the pendant can go on pearls?",
+"kind": "enh",
+"castg": 0
+},
+{
+"id": "Q082",
+"level": "U",
+"group": "pendants",
+"question": "The customer wants a pendant that can also be worn as a brooch. What fitting do I use?",
+"kind": "pendant",
+"castg": 0
+},
+{
+"id": "Q083",
+"level": "C",
+"group": "pendants",
+"question": "How do I design a coin pendant frame that holds a real gold coin without soldering or damaging it?",
+"kind": "medal",
+"castg": 0
+},
+{
+"id": "Q084",
+"level": "U",
+"group": "pendants",
+"question": "What makes a medallion with relief read well at only 20 mm?",
+"kind": "medal",
+"castg": 0
+},
+{
+"id": "Q085",
+"level": "R",
+"group": "pendants",
+"question": "How is a box pendant for carrying a small folded paper or prayer closed securely?",
+"kind": "locket",
+"castg": 0
+},
+{
+"id": "Q086",
+"level": "R",
+"group": "pendants",
+"question": "A customer asks for a pendant that holds a little of a loved one's ashes. How should the chamber be sealed?",
+"kind": "locket",
+"castg": 0
+},
+{
+"id": "Q087",
+"level": "U",
+"group": "pendants",
+"question": "How do the halves of a split friendship pendant need to be modelled so each hangs straight?",
+"kind": "pendant",
+"castg": 0
+},
+{
+"id": "Q088",
+"level": "C",
+"group": "pendants",
+"question": "Where can a jump ring loop be placed on a thin, lacy pendant so it doesn't tear off?",
+"kind": "filig",
+"castg": 0
+},
+{
+"id": "Q089",
+"level": "R",
+"group": "pendants",
+"question": "How do you build a spinning or flip pendant that shows two faces?",
+"kind": "pendant",
+"castg": 0
+},
+{
+"id": "Q090",
+"level": "U",
+"group": "pendants",
+"question": "What chain thickness should I suggest for a 10 gram pendant?",
+"kind": "pendant",
+"castg": 0
+},
+{
+"id": "Q091",
+"level": "U",
+"group": "chains",
+"question": "What are the standard necklace lengths and where does each one sit on the body?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q092",
+"level": "C",
+"group": "chains",
+"question": "Which chain style is strongest for carrying a heavy pendant every day?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q093",
+"level": "C",
+"group": "chains",
+"question": "Can I 3D print and cast a whole chain already linked, and what gap do the links need?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q094",
+"level": "U",
+"group": "chains",
+"question": "Should I buy machine made chain or cast the links, and when is each right?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q095",
+"level": "C",
+"group": "chains",
+"question": "The photo is a chunky Cuban link. How do I work out its weight at 50 cm before I quote?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q096",
+"level": "U",
+"group": "chains",
+"question": "What is the difference between a curb, a figaro, a rolo and a box chain?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q097",
+"level": "U",
+"group": "chains",
+"question": "How are hollow chains different in wear and repair, and should I warn the customer?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q098",
+"level": "C",
+"group": "chains",
+"question": "For a tennis necklace, how are the links joined so it drapes and doesn't flip over?",
+"kind": "tneck",
+"castg": 0
+},
+{
+"id": "Q099",
+"level": "C",
+"group": "chains",
+"question": "A rivi\u00e8re with graduated stones: how do I plan the sizes so it flows evenly from centre to back?",
+"kind": "tneck",
+"castg": 0
+},
+{
+"id": "Q100",
+"level": "C",
+"group": "chains",
+"question": "How do I make a rigid front section of a necklace follow the curve of the neck and collarbone?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q101",
+"level": "U",
+"group": "chains",
+"question": "What is the right inner diameter and wire size for a torque or collar necklace?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q102",
+"level": "C",
+"group": "chains",
+"question": "The necklace has many small drops along the front. How do I stop them tangling?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q103",
+"level": "C",
+"group": "chains",
+"question": "How thick should jump rings be on a delicate 18k necklace so they don't open?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q104",
+"level": "U",
+"group": "chains",
+"question": "How does a lariat or Y necklace stay in place?",
+"kind": "lariat",
+"castg": 0
+},
+{
+"id": "Q105",
+"level": "U",
+"group": "chains",
+"question": "Where should the extender go and how long should it be?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q106",
+"level": "C",
+"group": "chains",
+"question": "A name necklace in script: how thick and how tall should the letters be?",
+"kind": "name",
+"castg": 0
+},
+{
+"id": "Q107",
+"level": "U",
+"group": "chains",
+"question": "How are pearls strung with knots, and should I do it myself or send it out?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q108",
+"level": "R",
+"group": "chains",
+"question": "How is a mesh or woven gold ribbon necklace made, and can a small workshop do it?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q109",
+"level": "R",
+"group": "chains",
+"question": "What is a Byzantine weave and how much gold does it eat compared with a curb?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q110",
+"level": "U",
+"group": "chains",
+"question": "How do I attach a chain to both sides of a centre motif so it doesn't kink?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q111",
+"level": "U",
+"group": "chains",
+"question": "Which clasp size and type do I put on a heavy 60 gram necklace?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q112",
+"level": "R",
+"group": "chains",
+"question": "How would I make a body chain or a back drop necklace that doesn't break when the wearer moves?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q113",
+"level": "C",
+"group": "bracelets",
+"question": "What inside size should a bangle be if it has to pass over the hand?",
+"kind": "bangle",
+"castg": 0
+},
+{
+"id": "Q114",
+"level": "U",
+"group": "bracelets",
+"question": "How do I measure a wrist and how much do I add for a chain bracelet?",
+"kind": "link",
+"castg": 0
+},
+{
+"id": "Q115",
+"level": "C",
+"group": "bracelets",
+"question": "How thick does a solid bangle need to be so it doesn't go out of round?",
+"kind": "bangle",
+"castg": 0
+},
+{
+"id": "Q116",
+"level": "C",
+"group": "bracelets",
+"question": "The photo is a wide hollow bangle. What wall thickness keeps it from denting?",
+"kind": "bangle",
+"castg": 0
+},
+{
+"id": "Q117",
+"level": "C",
+"group": "bracelets",
+"question": "For a hinged oval bangle, where do the hinge and the clasp go?",
+"kind": "hinged",
+"castg": 0
+},
+{
+"id": "Q118",
+"level": "C",
+"group": "bracelets",
+"question": "How do I build a box clasp with a tongue and a safety catch for a tennis bracelet?",
+"kind": "tennis",
+"castg": 0
+},
+{
+"id": "Q119",
+"level": "C",
+"group": "bracelets",
+"question": "How many links and what joint play does a tennis bracelet with 3 mm stones need?",
+"kind": "tennis",
+"castg": 0
+},
+{
+"id": "Q120",
+"level": "U",
+"group": "bracelets",
+"question": "How do I shape an open cuff so it goes on at the side of the wrist and stays?",
+"kind": "cuff",
+"castg": 0
+},
+{
+"id": "Q121",
+"level": "C",
+"group": "bracelets",
+"question": "Can a rose gold cuff be bent to fit after casting or will it crack?",
+"kind": "cuff",
+"castg": 0
+},
+{
+"id": "Q122",
+"level": "U",
+"group": "bracelets",
+"question": "What weight range should I expect for a set of six thin Gulf bangles?",
+"kind": "gulfb",
+"castg": 0
+},
+{
+"id": "Q123",
+"level": "U",
+"group": "bracelets",
+"question": "How is an expandable or adjustable bangle made?",
+"kind": "bangle",
+"castg": 0
+},
+{
+"id": "Q124",
+"level": "U",
+"group": "bracelets",
+"question": "How do I hang charms on a charm bracelet so they don't twist it or fall off?",
+"kind": "charm",
+"castg": 0
+},
+{
+"id": "Q125",
+"level": "C",
+"group": "bracelets",
+"question": "A large link bracelet with each link cast separately: how do I assemble the last links without ruining the finish?",
+"kind": "link",
+"castg": 0
+},
+{
+"id": "Q126",
+"level": "U",
+"group": "bracelets",
+"question": "How wide can a rigid bracelet be before it is uncomfortable on a small wrist?",
+"kind": "bangle",
+"castg": 0
+},
+{
+"id": "Q127",
+"level": "U",
+"group": "bracelets",
+"question": "The hand chain with a ring attached from the photo: how do I size it?",
+"kind": "link",
+"castg": 0
+},
+{
+"id": "Q128",
+"level": "R",
+"group": "bracelets",
+"question": "How is an upper arm armlet fitted so it doesn't slide down?",
+"kind": "cuff",
+"castg": 0
+},
+{
+"id": "Q129",
+"level": "R",
+"group": "bracelets",
+"question": "What is different about an anklet's length and clasp compared with a bracelet?",
+"kind": "anklet",
+"castg": 0
+},
+{
+"id": "Q130",
+"level": "U",
+"group": "bracelets",
+"question": "How do I make an ID bracelet plate curve with the wrist and still engrave well?",
+"kind": "link",
+"castg": 0
+},
+{
+"id": "Q131",
+"level": "C",
+"group": "bracelets",
+"question": "For a newborn baby's bracelet, what is the safe size and construction?",
+"kind": "charm",
+"castg": 0
+},
+{
+"id": "Q132",
+"level": "R",
+"group": "bracelets",
+"question": "How are the segments of a flexible snake bracelet articulated?",
+"kind": "link",
+"castg": 0
+},
+{
+"id": "Q133",
+"level": "C",
+"group": "brooches",
+"question": "Which pin and catch do I use on a brooch, and where do they sit so it doesn't droop?",
+"kind": "brooch",
+"castg": 0
+},
+{
+"id": "Q134",
+"level": "C",
+"group": "brooches",
+"question": "How heavy can a brooch be before it pulls the fabric down, and how do I spread the load?",
+"kind": "brooch",
+"castg": 0
+},
+{
+"id": "Q135",
+"level": "U",
+"group": "brooches",
+"question": "What is a trembler brooch and how thick is the spring wire?",
+"kind": "brooch",
+"castg": 0
+},
+{
+"id": "Q136",
+"level": "U",
+"group": "brooches",
+"question": "How long should the pin stem be beyond the catch, and what gauge?",
+"kind": "brooch",
+"castg": 0
+},
+{
+"id": "Q137",
+"level": "R",
+"group": "brooches",
+"question": "How would I make a stick pin or a hijab pin that doesn't damage fine cloth?",
+"kind": "brooch",
+"castg": 0
+},
+{
+"id": "Q138",
+"level": "C",
+"group": "head",
+"question": "For a bridal tiara, how is the frame made to fit the head and stay on without pain?",
+"kind": "headorn",
+"castg": 0
+},
+{
+"id": "Q139",
+"level": "C",
+"group": "head",
+"question": "Can a tiara be cast in gold, or should the frame be hand made from wire?",
+"kind": "headorn",
+"castg": 0
+},
+{
+"id": "Q140",
+"level": "U",
+"group": "head",
+"question": "How is a forehead ornament or tikka hung and weighted so it sits in the middle?",
+"kind": "headorn",
+"castg": 0
+},
+{
+"id": "Q141",
+"level": "R",
+"group": "head",
+"question": "What holds a heavy hair ornament or comb in the hair?",
+"kind": "headorn",
+"castg": 0
+},
+{
+"id": "Q142",
+"level": "R",
+"group": "head",
+"question": "How do I design a diadem that converts into a necklace?",
+"kind": "headorn",
+"castg": 0
+},
+{
+"id": "Q143",
+"level": "C",
+"group": "cufflinks",
+"question": "What are the usual face size and post length for cufflinks so they go through a shirt cuff?",
+"kind": "cuff_l",
+"castg": 0
+},
+{
+"id": "Q144",
+"level": "C",
+"group": "cufflinks",
+"question": "Which cufflink back do I use, and how strong must the swivel joint be?",
+"kind": "cuff_l",
+"castg": 0
+},
+{
+"id": "Q145",
+"level": "U",
+"group": "cufflinks",
+"question": "How heavy should a pair of 18k cufflinks be to feel good without being too expensive?",
+"kind": "cuff_l",
+"castg": 0
+},
+{
+"id": "Q146",
+"level": "U",
+"group": "cufflinks",
+"question": "How long should a tie bar be compared with the width of the tie?",
+"kind": "tiebar",
+"castg": 0
+},
+{
+"id": "Q147",
+"level": "C",
+"group": "cufflinks",
+"question": "What makes the clip of a tie bar grip, and can I cast the spring part in gold?",
+"kind": "tiebar",
+"castg": 0
+},
+{
+"id": "Q148",
+"level": "R",
+"group": "cufflinks",
+"question": "How are shirt studs for a tuxedo built?",
+"kind": "cuff_l",
+"castg": 0
+},
+{
+"id": "Q149",
+"level": "R",
+"group": "brooches",
+"question": "How do I turn an old pair of clip brooches into a double clip that joins together?",
+"kind": "brooch",
+"castg": 0
+},
+{
+"id": "Q150",
+"level": "U",
+"group": "head",
+"question": "Customer wants a crown for a statue or a child's ceremony. How do I size it and keep it light?",
+"kind": "headorn",
+"castg": 0
+},
+{
+"id": "Q151",
+"level": "C",
+"group": "setting",
+"question": "How much of the stone's girdle should a prong cover once it is bent over?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q152",
+"level": "C",
+"group": "setting",
+"question": "How much higher than the girdle should I model the prongs before setting?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q153",
+"level": "C",
+"group": "setting",
+"question": "For pav\u00e9 with 1.2 mm stones, how far apart do the holes go and how thick must the plate be?",
+"kind": "pavering",
+"castg": 0
+},
+{
+"id": "Q154",
+"level": "C",
+"group": "setting",
+"question": "Should I cast the beads for pav\u00e9 in the CAD model or let the setter raise them?",
+"kind": "pavering",
+"castg": 0
+},
+{
+"id": "Q155",
+"level": "C",
+"group": "setting",
+"question": "What is the minimum wall on each side for channel set stones?",
+"kind": "channel",
+"castg": 0
+},
+{
+"id": "Q156",
+"level": "C",
+"group": "setting",
+"question": "How big should the seat hole under a stone be compared with the stone diameter?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q157",
+"level": "C",
+"group": "setting",
+"question": "An emerald is the centre stone. What setting protects it and what must I tell the setter?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q158",
+"level": "U",
+"group": "setting",
+"question": "Which stones are too soft or fragile for daily wear in a ring?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q159",
+"level": "C",
+"group": "setting",
+"question": "Can I leave the stones in the wax and cast them in place, and which stones survive that?",
+"kind": "solitaire",
+"castg": 1
+},
+{
+"id": "Q160",
+"level": "C",
+"group": "setting",
+"question": "For a full bezel around an oval cabochon, how thick and how high should the bezel be?",
+"kind": "bezelring",
+"castg": 0
+},
+{
+"id": "Q161",
+"level": "C",
+"group": "setting",
+"question": "How do I set princess cut stones so the corners don't chip?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q162",
+"level": "U",
+"group": "setting",
+"question": "What is the difference between shared prong, French pav\u00e9 and fishtail setting?",
+"kind": "pavering",
+"castg": 0
+},
+{
+"id": "Q163",
+"level": "C",
+"group": "setting",
+"question": "For an invisible setting like the photo, can my caster do it and what tolerances does it need?",
+"kind": "pavering",
+"castg": 0
+},
+{
+"id": "Q164",
+"level": "U",
+"group": "setting",
+"question": "How is a bar setting built and how thick are the bars?",
+"kind": "channel",
+"castg": 0
+},
+{
+"id": "Q165",
+"level": "U",
+"group": "setting",
+"question": "What is a flush or gypsy setting and how much depth of metal does it need?",
+"kind": "bezelring",
+"castg": 0
+},
+{
+"id": "Q166",
+"level": "C",
+"group": "setting",
+"question": "The customer brought their own heirloom stone. What do I measure and check before designing around it?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q167",
+"level": "C",
+"group": "setting",
+"question": "How do I estimate the carat weight of a stone from its measurements in millimetres?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q168",
+"level": "U",
+"group": "setting",
+"question": "Should diamonds be set in white metal heads on a yellow ring, and why?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q169",
+"level": "U",
+"group": "setting",
+"question": "How many prongs should an oval or a large round have, and where do they go?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q170",
+"level": "C",
+"group": "setting",
+"question": "How much space must be open behind a stone so light gets in and it can be cleaned?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q171",
+"level": "C",
+"group": "setting",
+"question": "A pearl half drilled onto a cup: what glue do I use and will it last?",
+"kind": "solpend",
+"castg": 0
+},
+{
+"id": "Q172",
+"level": "U",
+"group": "setting",
+"question": "How is a cluster of different sized stones laid out so it doesn't look like a flat lump?",
+"kind": "halo",
+"castg": 0
+},
+{
+"id": "Q173",
+"level": "R",
+"group": "setting",
+"question": "How are baguettes set around a centre stone in a ballerina style?",
+"kind": "halo",
+"castg": 0
+},
+{
+"id": "Q174",
+"level": "R",
+"group": "setting",
+"question": "What is an illusion setting and does it make a small diamond look bigger?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q175",
+"level": "R",
+"group": "setting",
+"question": "How do I set an opal doublet safely?",
+"kind": "bezelring",
+"castg": 0
+},
+{
+"id": "Q176",
+"level": "U",
+"group": "setting",
+"question": "Are lab grown diamonds or moissanite set any differently?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q177",
+"level": "C",
+"group": "setting",
+"question": "Can a stone already set be left on the piece if I have to solder or laser near it?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q178",
+"level": "C",
+"group": "setting",
+"question": "What gap do I leave between girdles of neighbouring melee so the setter has metal to work with and no stones touch?",
+"kind": "pavering",
+"castg": 0
+},
+{
+"id": "Q179",
+"level": "C",
+"group": "closures",
+"question": "How many knuckles should a small hinge have and how much clearance between them?",
+"kind": "hinged",
+"castg": 0
+},
+{
+"id": "Q180",
+"level": "C",
+"group": "closures",
+"question": "What size hinge pin goes into a bangle, and how is it fixed so it never works out?",
+"kind": "hinged",
+"castg": 0
+},
+{
+"id": "Q181",
+"level": "C",
+"group": "closures",
+"question": "Can a hinge be cast already assembled or do I need tubing?",
+"kind": "hinged",
+"castg": 1
+},
+{
+"id": "Q182",
+"level": "C",
+"group": "closures",
+"question": "How do I design a push button tongue so it keeps its spring?",
+"kind": "tennis",
+"castg": 0
+},
+{
+"id": "Q183",
+"level": "C",
+"group": "closures",
+"question": "Which alloy and temper do I use for the spring parts of a clasp?",
+"kind": "link",
+"castg": 0
+},
+{
+"id": "Q184",
+"level": "U",
+"group": "closures",
+"question": "Lobster, spring ring, toggle or box clasp: how do I choose?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q185",
+"level": "C",
+"group": "closures",
+"question": "How long must the bar of a toggle clasp be compared with the ring so it can't slip back through?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q186",
+"level": "U",
+"group": "closures",
+"question": "How does a magnetic clasp do on a gold bracelet, and is it safe enough?",
+"kind": "link",
+"castg": 0
+},
+{
+"id": "Q187",
+"level": "U",
+"group": "closures",
+"question": "What is a figure eight safety and where do I put it?",
+"kind": "tennis",
+"castg": 0
+},
+{
+"id": "Q188",
+"level": "R",
+"group": "closures",
+"question": "How is a hidden screw barrel clasp made?",
+"kind": "chain",
+"castg": 0
+},
+{
+"id": "Q189",
+"level": "U",
+"group": "closures",
+"question": "The customer has arthritis and can't work small clasps. What closure do you suggest?",
+"kind": "link",
+"castg": 0
+},
+{
+"id": "Q190",
+"level": "C",
+"group": "closures",
+"question": "The snap hoop I made last time doesn't click. What did I get wrong in the design?",
+"kind": "hoop",
+"castg": 0
+},
+{
+"id": "Q191",
+"level": "C",
+"group": "hollow",
+"question": "The customer's budget is half the weight of the solid design. How do I lighten it without it looking or feeling cheap?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q192",
+"level": "C",
+"group": "hollow",
+"question": "What is the minimum wall thickness I can reliably cast in 18k?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q193",
+"level": "C",
+"group": "hollow",
+"question": "How do I hollow the underside of a ring in CAD and keep it strong?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q194",
+"level": "C",
+"group": "hollow",
+"question": "Where do I put drain holes in a closed hollow form so the investment comes out?",
+"kind": "pendant",
+"castg": 1
+},
+{
+"id": "Q195",
+"level": "U",
+"group": "hollow",
+"question": "Is electroforming a good way to make big light earrings, and what are the downsides?",
+"kind": "earring",
+"castg": 1
+},
+{
+"id": "Q196",
+"level": "U",
+"group": "hollow",
+"question": "How much gold do I save by going from solid to a 0.6 mm shell on a domed pendant?",
+"kind": "pendant",
+"castg": 1
+},
+{
+"id": "Q197",
+"level": "C",
+"group": "hollow",
+"question": "Should I cast a hollow piece in two halves and laser them together, or in one with a core?",
+"kind": "bangle",
+"castg": 1
+},
+{
+"id": "Q198",
+"level": "U",
+"group": "hollow",
+"question": "When is die struck or stamped hollow work better than casting?",
+"kind": "pendant",
+"castg": 1
+},
+{
+"id": "Q199",
+"level": "C",
+"group": "hollow",
+"question": "Can a hollow piece go in the ultrasonic or be heated for repair without bursting?",
+"kind": "bangle",
+"castg": 1
+},
+{
+"id": "Q200",
+"level": "R",
+"group": "hollow",
+"question": "What is wax filled or resin filled gold jewelry, and is it honest to sell?",
+"kind": "bangle",
+"castg": 1
+},
+{
+"id": "Q201",
+"level": "U",
+"group": "hollow",
+"question": "How do I add a honeycomb or lattice on the back so it is light and still polishable?",
+"kind": "pendant",
+"castg": 1
+},
+{
+"id": "Q202",
+"level": "U",
+"group": "casting",
+"question": "What are the parts of 750 yellow gold and how do the other karats differ?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q203",
+"level": "C",
+"group": "casting",
+"question": "How do I convert the volume of my CAD model into grams of 18k yellow, white and rose?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q204",
+"level": "U",
+"group": "casting",
+"question": "How many grams of gold do I need for each gram of printed wax or resin?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q205",
+"level": "C",
+"group": "casting",
+"question": "Where do I attach the sprue on a ring, and how thick should it be?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q206",
+"level": "C",
+"group": "casting",
+"question": "My casting came back full of porosity near the thick part. What caused it and how do I design it out?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q207",
+"level": "C",
+"group": "casting",
+"question": "Part of the filigree didn't fill. What do I change?",
+"kind": "filig",
+"castg": 1
+},
+{
+"id": "Q208",
+"level": "C",
+"group": "casting",
+"question": "What flask and metal temperatures suit 18k yellow gold?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q209",
+"level": "C",
+"group": "casting",
+"question": "Which burnout schedule do castable resins need compared with carving wax?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q210",
+"level": "C",
+"group": "casting",
+"question": "Can I cast with stones in place or with a platinum or steel part already in the tree?",
+"kind": "solitaire",
+"castg": 1
+},
+{
+"id": "Q211",
+"level": "C",
+"group": "casting",
+"question": "Why did my rose gold piece crack after casting?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q212",
+"level": "U",
+"group": "casting",
+"question": "Should I use palladium or nickel white gold, and does it need rhodium?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q213",
+"level": "C",
+"group": "casting",
+"question": "Can I reuse sprues and old scrap gold for the next casting, and how much new metal do I add?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q214",
+"level": "U",
+"group": "casting",
+"question": "What is the difference between centrifugal and vacuum casting for fine detail?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q215",
+"level": "C",
+"group": "casting",
+"question": "What is the smallest detail and line width my resin printer and casting will actually keep?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q216",
+"level": "U",
+"group": "casting",
+"question": "How much do I allow for metal lost in filing and polishing when I model thicknesses?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q217",
+"level": "U",
+"group": "casting",
+"question": "Is it worth making a rubber mould if the customer may want a second one?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q218",
+"level": "U",
+"group": "casting",
+"question": "How hard is 18k as cast, and can it be work or age hardened?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q219",
+"level": "C",
+"group": "casting",
+"question": "Which solder karat and colour do I use on 18k so the assay still passes?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q220",
+"level": "C",
+"group": "casting",
+"question": "If the piece must be hallmarked 750, what can bring the assay below it?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q221",
+"level": "U",
+"group": "casting",
+"question": "Where should the hallmark go so it doesn't get damaged or spoil the design?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q222",
+"level": "U",
+"group": "casting",
+"question": "Is 9k or 10k good enough for a ring worn daily, and what changes in the design compared with 18k?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q223",
+"level": "C",
+"group": "casting",
+"question": "What changes in prongs and wall thickness when the job is in 22k?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q224",
+"level": "R",
+"group": "casting",
+"question": "What is green gold made of and does it cast well?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q225",
+"level": "R",
+"group": "casting",
+"question": "How is purple or blue gold different to work with?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q226",
+"level": "C",
+"group": "finishing",
+"question": "In what order are polishing, setting, soldering, rhodium and enamel done?",
+"kind": "solitaire",
+"castg": 1
+},
+{
+"id": "Q227",
+"level": "C",
+"group": "finishing",
+"question": "How deep should the cells be for hot enamel on 18k and how thick the metal under it?",
+"kind": "enamelr",
+"castg": 1
+},
+{
+"id": "Q228",
+"level": "C",
+"group": "finishing",
+"question": "Can any gold alloy take vitreous enamel or will some discolour or lift?",
+"kind": "enamelr",
+"castg": 1
+},
+{
+"id": "Q229",
+"level": "U",
+"group": "finishing",
+"question": "Is cold enamel or resin good enough for a ring, and how long does it last?",
+"kind": "enamelr",
+"castg": 1
+},
+{
+"id": "Q230",
+"level": "C",
+"group": "finishing",
+"question": "What is the smallest letter height that can be read and cast on a ring?",
+"kind": "engr",
+"castg": 1
+},
+{
+"id": "Q231",
+"level": "C",
+"group": "finishing",
+"question": "Should lettering be in the CAD model or engraved after casting?",
+"kind": "engr",
+"castg": 1
+},
+{
+"id": "Q232",
+"level": "C",
+"group": "finishing",
+"question": "How deep and wide do the letters on the inside of a band need to be so they survive polishing?",
+"kind": "engband",
+"castg": 1
+},
+{
+"id": "Q233",
+"level": "U",
+"group": "finishing",
+"question": "How is a matte, satin, hammered or sandblast surface done and which wears off fastest?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q234",
+"level": "C",
+"group": "finishing",
+"question": "How do I design so the polisher can reach inside the openwork?",
+"kind": "open",
+"castg": 1
+},
+{
+"id": "Q235",
+"level": "U",
+"group": "finishing",
+"question": "How thick should rhodium plating be and how often will it need redoing?",
+"kind": "solitaire",
+"castg": 1
+},
+{
+"id": "Q236",
+"level": "U",
+"group": "finishing",
+"question": "How are black or oxidised details done on gold, since it doesn't tarnish like silver?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q237",
+"level": "U",
+"group": "finishing",
+"question": "What is milgrain and how big should the beads be?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q238",
+"level": "U",
+"group": "finishing",
+"question": "Can a laser engrave a fingerprint or a handwriting on a pendant and what do I need from the customer?",
+"kind": "name",
+"castg": 1
+},
+{
+"id": "Q239",
+"level": "R",
+"group": "finishing",
+"question": "How is niello or a champlev\u00e9 look done on a signet?",
+"kind": "signet",
+"castg": 1
+},
+{
+"id": "Q240",
+"level": "R",
+"group": "finishing",
+"question": "What is granulation and can it be imitated convincingly in casting?",
+"kind": "filig",
+"castg": 1
+},
+{
+"id": "Q241",
+"level": "U",
+"group": "finishing",
+"question": "How do I get a crisp mirror polish on flat surfaces without rounding the edges?",
+"kind": "signet",
+"castg": 1
+},
+{
+"id": "Q242",
+"level": "U",
+"group": "finishing",
+"question": "Which finishes can't be resized or repaired without being redone?",
+"kind": "band",
+"castg": 1
+},
+{
+"id": "Q243",
+"level": "U",
+"group": "regional",
+"question": "A Gulf customer asks for 21k. How does designing in 21k differ from 18k?",
+"kind": "gulfb",
+"castg": 0
+},
+{
+"id": "Q244",
+"level": "U",
+"group": "regional",
+"question": "What is in a full Gulf bridal set and roughly what does each piece weigh?",
+"kind": "gulfn",
+"castg": 0
+},
+{
+"id": "Q245",
+"level": "U",
+"group": "regional",
+"question": "What is a Turkish Trabzon has\u0131r bracelet and can it be cast?",
+"kind": "turkb",
+"castg": 0
+},
+{
+"id": "Q246",
+"level": "U",
+"group": "regional",
+"question": "What are Adana burma bangles and how are they made?",
+"kind": "turkb",
+"castg": 0
+},
+{
+"id": "Q247",
+"level": "U",
+"group": "regional",
+"question": "What weights and purity are the Turkish quarter, half and full gold coins used in jewelry?",
+"kind": "turkp",
+"castg": 0
+},
+{
+"id": "Q248",
+"level": "C",
+"group": "regional",
+"question": "A customer wants an Ayat al-Kursi pendant. How small can the Arabic text be and stay correct and readable?",
+"kind": "islamicp",
+"castg": 0
+},
+{
+"id": "Q249",
+"level": "C",
+"group": "regional",
+"question": "How do I check that Arabic lettering from a picture is spelled and joined correctly before casting?",
+"kind": "islamicp",
+"castg": 0
+},
+{
+"id": "Q250",
+"level": "U",
+"group": "regional",
+"question": "Are there things I should watch for when a piece carries Quranic verses or the name of God?",
+"kind": "islamicp",
+"castg": 0
+},
+{
+"id": "Q251",
+"level": "U",
+"group": "regional",
+"question": "How do I build an eight pointed star or girih pattern so it stays accurate when openwork?",
+"kind": "islopen",
+"castg": 0
+},
+{
+"id": "Q252",
+"level": "U",
+"group": "regional",
+"question": "What is different about Ottoman style work with rose cut stones and how do I reproduce the look?",
+"kind": "turkp",
+"castg": 0
+},
+{
+"id": "Q253",
+"level": "R",
+"group": "regional",
+"question": "What are a hizam belt and a kaff, and how are they sized?",
+"kind": "gulfn",
+"castg": 0
+},
+{
+"id": "Q254",
+"level": "U",
+"group": "regional",
+"question": "Do Muslim men wear gold rings, and what do I offer a groom who doesn't?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q255",
+"level": "U",
+"group": "regional",
+"question": "What hallmark and purity rules apply if I sell in Saudi Arabia, the Emirates or Turkey?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q256",
+"level": "C",
+"group": "sculpture",
+"question": "The customer wants a panther head ring. How do I get the sculpted head into castable CAD from one photo?",
+"kind": "figring",
+"castg": 0
+},
+{
+"id": "Q257",
+"level": "C",
+"group": "sculpture",
+"question": "A lion head bangle end: how do I hollow it and join it to the band?",
+"kind": "figbangle",
+"castg": 0
+},
+{
+"id": "Q258",
+"level": "U",
+"group": "sculpture",
+"question": "How deep should eyes, mouth and fur lines be so they still read after polishing?",
+"kind": "figring",
+"castg": 0
+},
+{
+"id": "Q259",
+"level": "C",
+"group": "sculpture",
+"question": "What is the thinnest bar I can use in openwork so nothing breaks?",
+"kind": "open",
+"castg": 0
+},
+{
+"id": "Q260",
+"level": "C",
+"group": "sculpture",
+"question": "How do I connect the elements of a lacy floral openwork so the metal fills and it doesn't bend?",
+"kind": "open",
+"castg": 0
+},
+{
+"id": "Q261",
+"level": "U",
+"group": "sculpture",
+"question": "How is real filigree different from cast imitation filigree, and can customers tell?",
+"kind": "filig",
+"castg": 0
+},
+{
+"id": "Q262",
+"level": "C",
+"group": "sculpture",
+"question": "Ears, horns and petals stick out on the model. How thick must the tips be?",
+"kind": "figring",
+"castg": 0
+},
+{
+"id": "Q263",
+"level": "U",
+"group": "sculpture",
+"question": "Which software is best for sculpting a face compared with building a band?",
+"kind": "figring",
+"castg": 0
+},
+{
+"id": "Q264",
+"level": "R",
+"group": "sculpture",
+"question": "Can I make a portrait head pendant of a real person that actually looks like them?",
+"kind": "figpend",
+"castg": 0
+},
+{
+"id": "Q265",
+"level": "C",
+"group": "photo",
+"question": "I only have one front photo. How do I work out the real size of the piece?",
+"kind": "pendant",
+"castg": 0
+},
+{
+"id": "Q266",
+"level": "C",
+"group": "photo",
+"question": "How do I guess what the back of the piece looks like when the picture doesn't show it?",
+"kind": "pendant",
+"castg": 0
+},
+{
+"id": "Q267",
+"level": "C",
+"group": "photo",
+"question": "The picture was clearly made by AI. How do I spot the parts that are physically impossible to make?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q268",
+"level": "C",
+"group": "photo",
+"question": "In the AI picture the prongs melt into the stones and the number of stones differs on each side. What do I do?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q269",
+"level": "U",
+"group": "photo",
+"question": "How can I tell from a photo whether it is yellow gold, rose gold or plated, and which karat?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q270",
+"level": "U",
+"group": "photo",
+"question": "How do I tell if the stones in the photo are pav\u00e9, micro pav\u00e9 or just a textured surface?",
+"kind": "pavering",
+"castg": 0
+},
+{
+"id": "Q271",
+"level": "C",
+"group": "photo",
+"question": "The photo was taken at an angle. How do I correct the perspective before tracing?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q272",
+"level": "U",
+"group": "photo",
+"question": "What should I ask the customer before I start modelling from their picture?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q273",
+"level": "U",
+"group": "photo",
+"question": "The picture is a famous brand's design. Can I copy it for my customer?",
+"kind": "pendant",
+"castg": 0
+},
+{
+"id": "Q274",
+"level": "U",
+"group": "photo",
+"question": "How do I tell a large stone's cut from a blurry photo?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q275",
+"level": "C",
+"group": "photo",
+"question": "How do I use a worn photo, on a hand or ear, to scale the piece?",
+"kind": "earring",
+"castg": 0
+},
+{
+"id": "Q276",
+"level": "U",
+"group": "photo",
+"question": "What do I show the customer for approval so there are no surprises when the gold piece arrives?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q277",
+"level": "U",
+"group": "photo",
+"question": "Can an AI image to 3D tool give me a castable model, and what must I fix on it?",
+"kind": "pendant",
+"castg": 0
+},
+{
+"id": "Q278",
+"level": "U",
+"group": "photo",
+"question": "The render looks much thinner and lighter than anything real. How do I explain that to the customer?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q279",
+"level": "U",
+"group": "quoting",
+"question": "How do I build a price for a custom piece: gold, stones, labour and margin?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q280",
+"level": "U",
+"group": "quoting",
+"question": "How do I quote when the gold price can move before the job is delivered?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q281",
+"level": "U",
+"group": "quoting",
+"question": "How much casting loss and wastage should I charge?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q282",
+"level": "U",
+"group": "quoting",
+"question": "What is normal labour cost for casting, setting per stone and polishing?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q283",
+"level": "C",
+"group": "quoting",
+"question": "How close should the finished weight be to the weight I promised, and what do I write in the quote?",
+"kind": "band",
+"castg": 0
+},
+{
+"id": "Q284",
+"level": "U",
+"group": "quoting",
+"question": "How do US, UK, European and Asian ring sizes convert?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q285",
+"level": "C",
+"group": "quoting",
+"question": "The partner wants to surprise her with a ring and doesn't know the size. What do I do?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q286",
+"level": "U",
+"group": "quoting",
+"question": "How does a finger's size change with heat, pregnancy or time of day, and when should I measure?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q287",
+"level": "U",
+"group": "quoting",
+"question": "What deposit and approval steps should I take before casting?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q288",
+"level": "U",
+"group": "quoting",
+"question": "If the customer gives old gold to be remade, how do I value it and can I use it directly?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q289",
+"level": "U",
+"group": "quoting",
+"question": "How long should I tell the customer the whole job takes?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q290",
+"level": "R",
+"group": "quoting",
+"question": "How do I value a piece for the customer's insurance?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q291",
+"level": "U",
+"group": "quoting",
+"question": "How much does the price change if I make the same design in 14k instead of 18k?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q292",
+"level": "R",
+"group": "quoting",
+"question": "What warranty on stones and resizing is reasonable to offer?",
+"kind": "solitaire",
+"castg": 0
+},
+{
+"id": "Q293",
+"level": "C",
+"group": "jobsheet",
+"question": "What must be on the job sheet I send to the caster?",
+"kind": "solitaire",
+"castg": 1
+},
+{
+"id": "Q294",
+"level": "C",
+"group": "jobsheet",
+"question": "What must the setter's sheet say about stones, seats and finish?",
+"kind": "solitaire",
+"castg": 1
+},
+{
+"id": "Q295",
+"level": "C",
+"group": "jobsheet",
+"question": "What checks do I run on the STL file before sending it for printing?",
+"kind": "solitaire",
+"castg": 1
+},
+{
+"id": "Q296",
+"level": "C",
+"group": "jobsheet",
+"question": "When the casting comes back, what do I inspect before it goes to the setter?",
+"kind": "solitaire",
+"castg": 1
+},
+{
+"id": "Q297",
+"level": "U",
+"group": "jobsheet",
+"question": "Should I send STL, STEP or my native file, and in what units?",
+"kind": "solitaire",
+"castg": 1
+},
+{
+"id": "Q298",
+"level": "U",
+"group": "jobsheet",
+"question": "How do I record the customer's stones so none get swapped or lost between workshops?",
+"kind": "solitaire",
+"castg": 1
+},
+{
+"id": "Q299",
+"level": "U",
+"group": "jobsheet",
+"question": "What tolerances is it realistic to ask of a casting house?",
+"kind": "solitaire",
+"castg": 1
+},
+{
+"id": "Q300",
+"level": "R",
+"group": "jobsheet",
+"question": "Who is responsible if a stone breaks during setting, and how do I write that down?",
+"kind": "solitaire",
+"castg": 1
+}
+]
+}

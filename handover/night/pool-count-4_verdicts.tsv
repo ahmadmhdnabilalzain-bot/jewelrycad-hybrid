@@ -1,0 +1,301 @@
+id	verdict	answering_rows	note
+Q001	W	stacking_band_floor	floor for thin bands, not the thickness for a 4 mm wedding band
+Q002	F	solitaire_shank_taper,shank_thickness	
+Q003	F	ring_size_eu_french_iso,ring_size_system_unnamed	
+Q004	F	wide_band_size	
+Q005	F	claw_diameter,solitaire_claw_tip	
+Q006	F	solitaire_head_height	
+Q007	W	solitaire_cathedral_shoulder,peg_head_fit	no comparison of the two builds or which casts
+Q008	F	halo_distance_snag	
+Q009	F	eternity_resize_coverage	
+Q010	F	eternity_stone_count	
+Q011	F	signet_engraving_depth	
+Q012	F	signet_weight_and_hollowing,weight_by_kind	
+Q013	H	hollow_or_solid,head_hollowing	hidden: row exists, not shown
+Q014	F	solitaire_stability,head_balance	
+Q015	F	solitaire_band_fit	
+Q016	F	stacking_band_floor	
+Q017	F	split_shank_proportions	
+Q018	F	tension_set_thickness,look_of_tension	
+Q019	H	swivel_and_trembler_gap,file:agent/skills/moving_parts.md	spinner entry in moving_parts.md and worn rows, not shown
+Q020	F	three_stone_proportion	
+Q021	W	comfort_fit_dome	no extra gold amount
+Q022	F	resize_pattern_all_round	
+Q023	F	bypass_keeps_shape	
+Q024	W	bypass_keeps_shape,line_snag_check	how two heads are supported is not said
+Q025	F	solitaire_claw_count,solitaire_v_claw	
+Q026	F	solitaire_v_claw,claw_diameter	
+Q027	F	satin_next_to_polish	
+Q028	F	sizing_beads_insert	
+Q029	W	cuff_fit,open_cuff_wall_vs_closed	bracelet cuff rows, not a ring
+Q030	F	separate_part_gap,head_alloy_on_two_colour,file:agent/skills/assembly.md	
+Q031	F	puzzle_ring_build	
+Q032	F	poison_ring_lid	
+Q033	F	toe_ring_open	
+Q034	M		clasped-hand page gives build, no Claddagh proportions
+Q035	M		
+Q036	F	cast_shrink_scale,shrinkage_by_route	
+Q037	F	resize_plain_band_stretch_or_cut,resize_plain_stretch_in_a_new_design	
+Q038	F	bezel_total_height,bezel_outer_diameter	
+Q039	F	pave_band_thickness_under_stone,metal_under_pave	
+Q040	F	solitaire_stability,solitaire_shank_taper	
+Q041	H	file:agent/skills/old_types.md	old_types.md clasped-hand ring
+Q042	W	gallery_and_culet,solitaire_gallery_wire	what it does is not said
+Q043	F	ear_post,ear_post_length	
+Q044	F	earring_weight,ear_weight_two_grades,earlobe_and_drop	
+Q045	F	ear_hoop_tube,chunky_hoop_hollow_fill	
+Q046	F	ear_hoop_catch,ear_hoop_hinge	
+Q047	F	ear_hoop_size	
+Q048	F	ear_post_position,ear_stud_head	
+Q049	F	ear_drop_link	
+Q050	F	earring_drops_free,ear_hang_face	
+Q051	F	ear_back_choice	
+Q052	F	hook_and_lever_back	
+Q053	F	ear_wire_keeper	
+Q054	F	ear_omega_fit,earlobe_and_drop,stud_sits_upright	
+Q055	F	ear_pair_mirror	
+Q056	F	ear_clip_unpierced	
+Q057	F	ear_cuff_gap	
+Q058	F	ear_climber	
+Q059	F	ear_jacket	
+Q060	F	ear_inside_out_stones	
+Q061	F	peg_head_fit,ear_pearl_drop	
+Q062	F	threader_earring_build	
+Q063	M		
+Q064	W	hollow_chunky_drop_sizing	no jhumka dome or fringe build
+Q065	F	nickel_against_skin	
+Q066	W	baby_earring_form,child_stones	size for a baby thin
+Q067	F	hollow_or_solid,hoop_twist_at_the_joint,ear_hollow_back	
+Q068	F	ear_hoop_tube,chunky_hoop_hollow_fill	
+Q069	M		only general hanging balance
+Q070	F	ear_post_joint	
+Q071	F	passing_clearances	
+Q072	F	pend_no_flip,pend_hang_level	
+Q073	F	pend_thickness	
+Q074	F	locket_hinge_and_opening,pend_locket_hinge_catch	
+Q075	F	pend_locket_case	
+Q076	F	pend_locket_case	
+Q077	F	pend_bail_choice,pend_tube_bail	
+Q078	F	pendant_size_men_women,pend_size_by_type	
+Q079	F	hollow_or_solid,pend_back_face	
+Q080	F	size_by_kind,name_cut_out_floors,pend_thickness	
+Q081	F	pend_enhancer_bail	
+Q082	F	brooch_as_pendant	
+Q083	F	gulf_coins,pend_coin_frame	
+Q084	F	pend_medallion_relief	
+Q085	F	isl_amulet_case,quran_pendant_size	
+Q086	F	sealed_keepsake_heat	
+Q087	F	pend_hang_level	
+Q088	H	tr_telkari_bail	bail on the outer frame, never the fill
+Q089	M		
+Q090	F	chain_width_for_pendant	
+Q091	F	necklace_length_names	
+Q092	W	chain_strength	strength of rope only, styles not compared
+Q093	F	cast_link_clearance	
+Q094	F	cast_chain_against_machine	
+Q095	F	chain_grams,curb_for_target_weight	
+Q096	F	chain_type_from_photo	
+Q097	F	rope_chain_repair,chain_strength	
+Q098	F	link_joint,brc_line_links	
+Q099	F	collar_graduation	
+Q100	W	collar_unit_gap,rigid_collar_stays	no curve method
+Q101	W	rigid_collar_stays	no diameter and wire size pair
+Q102	H	pend_drop_parts,ear_drop_space,gulf_drops_and_fringe	answering row exists, search does not show it
+Q103	F	jump_ring_closing	
+Q104	F	lariat_and_y_drop	
+Q105	F	extender_and_ends	
+Q106	F	pend_name_letters	
+Q107	W	pearl_knotting	
+Q108	H	milanese_mesh_strap	
+Q109	W	weave_aspect_ratio,chain_type_from_photo	no gold weight comparison
+Q110	F	centre_piece_attach	
+Q111	F	clasp_size_by_chain,clasp_choice	
+Q112	M		
+Q113	F	bangle_over_stiff_thumb,bangle_inside	
+Q114	F	bracelet_anklet_length,bracelet_allowance_by_width	
+Q115	W	hinged_bangle_keeps_shape,openwork_crush_strength	no solid bangle thickness
+Q116	F	brc_bangle_section,bangle_hollow_build	
+Q117	F	brc_hinged_bangle,brc_hinge_catch_place	
+Q118	F	brc_box_clasp_build,box_clasp_sheet	
+Q119	F	brc_line_links,line_link_pitch	
+Q120	F	brc_cuff_gap	
+Q121	F	open_cuff_wall_vs_closed	
+Q122	F	gulf_bangle_width,gulf_bangle_set	
+Q123	F	expanding_bangle_size	
+Q124	F	charm_and_dangle_rings	
+Q125	W	link_joint,brc_print_and_cast	finish at the last join not covered
+Q126	F	bangle_width_small_wrist,brc_width_by_type	
+Q127	F	gulf_ring_chain_sizing	
+Q128	H	file:agent/skills/other_pieces.md	armlet section
+Q129	F	bracelet_anklet_length,anklet_stays_on	
+Q130	F	brc_id_and_charm	
+Q131	F	baby_bangle_that_grows,child_chain_length	
+Q132	W	multi_row_line_links,brc_line_links	snake articulation not covered
+Q133	F	brooch_pin_place,brooch_catch_choice	
+Q134	F	brooch_weight_on_fabric	
+Q135	W	swivel_and_trembler_gap	no spring wire thickness
+Q136	F	brooch_pin_point	
+Q137	W	brooch_weight_on_fabric,brooch_back_finish	
+Q138	F	tiara_fit_and_fixing	
+Q139	F	tiara_fit_and_fixing,file:agent/skills/other_pieces.md	
+Q140	F	maang_tikka_size,file:agent/skills/other_pieces.md	
+Q141	H	hair_comb_build,hairpin_build,tiara_fit_and_fixing	answering row exists, search does not show it
+Q142	M		
+Q143	F	cufflink_size,cufflink_post_thickness	
+Q144	F	cufflink_back_choice,cufflink_chain_link_strength	
+Q145	F	cufflink_heavy,cufflink_refuse	
+Q146	F	tie_bar_size	
+Q147	F	tie_clip_spring	
+Q148	F	shirt_studs_matching	
+Q149	M		
+Q150	H	circlet_crown_sections,tiara_size	answering row exists, search does not show it
+Q151	F	claw_over_girdle_edge	
+Q152	F	claw_height	
+Q153	F	pave_gap,pave_band_thickness_under_stone,metal_under_pave	
+Q154	F	pave_beads_cast_or_raised	
+Q155	F	channel_wall	
+Q156	F	solitaire_seat_and_hole,azure_behind_stone	
+Q157	F	bezel_wear,stone_takes_no_heat_or_bath,soft_stone_setting_warning	
+Q158	F	stone_corners_and_brittle,claws_for_fragile_and_active	
+Q159	F	cast_stones_in_place	
+Q160	F	bezel_cabochon	
+Q161	F	solitaire_v_claw,heart_and_square_claws	
+Q162	W	u_cut_and_french_pave,shared_prong_size	three styles not told apart
+Q163	F	baguette_bar_and_invisible	
+Q164	F	file:agent/skills/settings_rare.md,baguette_bar_and_invisible	
+Q165	F	flush_stone_seat	
+Q166	F	customer_stones_measured	
+Q167	F	carat_estimate_from_mm	
+Q168	F	claw_colour_under_coloured_stones	
+Q169	F	solitaire_claw_count	
+Q170	F	ear_back_face,solitaire_seat_and_hole	
+Q171	W	pearl_on_a_ring,ear_pearl_drop	glue named, how long it lasts not said
+Q172	F	cluster_reads_round	
+Q173	F	file:agent/skills/settings_rare.md	
+Q174	F	file:agent/skills/settings_rare.md	
+Q175	W	soft_stone_setting_warning,stone_takes_no_heat_or_bath	nothing on doublets
+Q176	F	lab_grown_same_seat	
+Q177	F	fin_solder_order,laser_or_solder	
+Q178	F	eternity_gap_between_stones,pave_gap	
+Q179	F	moving_clearance,file:agent/skills/moving_parts.md	
+Q180	F	hinge_wall_and_pin,hinge_pin_rivet	
+Q181	F	moving_clearance,pend_cast_hinge	
+Q182	F	brc_box_clasp_build,box_tongue_spring	
+Q183	F	box_tongue_spring,brc_box_clasp_build	
+Q184	F	clasp_choice,clasp_size_by_chain	
+Q185	F	clasp_size_by_chain	
+Q186	H	file:knowledge/expert/design_vocabulary/design_craft.yaml:120	magnetic_clasp_limit is named, its text not shown
+Q187	F	clasp_safety	
+Q188	M		
+Q189	W	brc_fold_clasp,clasp_choice	nothing for weak hands beyond one-hand fold clasp
+Q190	F	ear_hoop_catch	
+Q191	F	hollow_or_solid,cast_two_weights,lighter_version	
+Q192	F	casting_and_finishing,printed_pattern_minimums	
+Q193	F	hollow_or_solid	
+Q194	F	hollow_or_solid,hollow_cast_core	
+Q195	M	file:agent/skills/gulf_work.md	named only, downsides absent, not shown
+Q196	W	pend_weight_two_grades	a range for 0.8 walls, not 0.6
+Q197	F	hollow_halves_joined,hollow_cast_core	
+Q198	F	signet_cast_or_struck,locket_make_method,gulf_light_big_work	
+Q199	F	hollow_halves_joined,sealed_keepsake_heat	
+Q200	M		
+Q201	W	openwork_inner_walls	no cell or rib size for a lattice back
+Q202	F	alloy_down_from_fine_gold	
+Q203	W	karat_density_and_weight_factor	no rose density
+Q204	F	pattern_to_metal_weight	
+Q205	F	sprue_on_a_ring,cast_sprue_size	
+Q206	F	cast_porosity	
+Q207	F	lace_ring_sprues,vacuum_or_centrifugal_thin_work	
+Q208	X	cast_pour_and_flask	18k yellow pour 930-1000 C is one low-melting alloy; another 18ct melts to 960 C and pours 1000-1100 C
+Q209	F	cast_burnout,wax_or_resin_pattern	
+Q210	W	cast_stones_in_place	steel or platinum insert not covered
+Q211	W	cast_quench_wait,fin_anneal_quench	rose cracking cause not stated
+Q212	F	rhodium_white_gold,nickel_against_skin,cast_alloy_choice	
+Q213	F	old_gold_reused,cast_tree_button	
+Q214	F	vacuum_or_centrifugal_thin_work	
+Q215	F	printed_pattern_minimums,smallest_detail_seen	
+Q216	F	casting_and_finishing	
+Q217	W	rubber_mould_from_master	not whether it pays
+Q218	F	cast_alloy_choice,gold_age_hardening	
+Q219	F	fin_solder_karat,solder_fineness_by_law	
+Q220	F	solder_fineness_by_law	
+Q221	F	hallmark_place_and_resizing	
+Q222	W	karat_density_and_weight_factor,enamel_on_9k_14k	no 9k design floors or wear
+Q223	F	claw_diameter_soft_gold,casting_and_finishing	
+Q224	W	green_and_other_gold_colours	whether it casts well not said
+Q225	F	green_and_other_gold_colours	
+Q226	F	enamel_order_of_work,fin_gold_plating	
+Q227	F	enamel_cell_form	
+Q228	F	enamel_karat_and_alloy	
+Q229	W	cold_resin_or_fired_enamel	no life given
+Q230	F	raised_and_engraved_letters,inside_inscription_size,smallest_detail_seen	
+Q231	F	inside_inscription_size,signet_engraving_depth	
+Q232	H	inside_inscription_size	answering row exists, search does not show it
+Q233	F	fin_surface_texture,mens_finish_scratch	
+Q234	F	openwork_inner_walls,openwork_bevel	
+Q235	W	fin_gold_plating,rhodium_white_gold	no redo interval
+Q236	F	blackened_recess_wear,antique_look_yellow_gold	
+Q237	F	openwork_milgrain	
+Q238	W	handwriting_to_pendant	fingerprint not covered
+Q239	M		niello absent
+Q240	F	granule_diameter	
+Q241	W	signet_face_finish,cast_radius_edges	no polishing method
+Q242	F	enamel_and_later_repair,resize_pattern_all_round	
+Q243	F	casting_and_finishing,gulf_stones_and_daily	
+Q244	F	gulf_set_pieces,gulf_set_weight,gulf_gram_split	
+Q245	F	tr_hasir_build	
+Q246	F	tr_bangle_types,tr_burma_build	
+Q247	F	tr_coins	
+Q248	F	isl_long_text,quran_pendant_size	
+Q249	F	isl_letter_order,isl_name_transliteration	
+Q250	F	isl_sacred_placement,isl_text_source	
+Q251	F	isl_geometry_construction	
+Q252	F	tr_rose_cut,tr_ottoman_stones	
+Q253	F	gulf_belt,gulf_hand_ornament,gulf_ring_chain_sizing	
+Q254	H	isl_motifs_to_take_care	gold rings for men; no alternative offered
+Q255	W	legal_karats_gulf,solder_fineness_by_law	Turkish marking rules missing
+Q256	F	head_size_on_ring,head_height_above_finger,head_hollowing	
+Q257	F	terminal_head_size,head_hollowing,bangle_hollow_build	
+Q258	F	fur_strands,nose_and_mouth_cut,relief_depth_survives_polish	
+Q259	F	openwork_bar_width,thinnest_wire_and_wall	
+Q260	F	openwork_crush_strength,openwork_max_opening,openwork_nodes	
+Q261	F	tr_telkari_make,filigree_wire_gauges	
+Q262	F	ear_tip_floor	
+Q263	H	file:knowledge/expert/gold_production/factory_file_requirements.csv	only a trade job-ad summary
+Q264	M		
+Q265	F	pend_scale_from_photo,photo_scale_and_stone_shape	
+Q266	F	unseen_side_told,pend_back_face	
+Q267	F	ai_picture_impossible_details	
+Q268	F	ai_picture_impossible_details,photo_asymmetry_keep_or_mirror	
+Q269	F	karat_colour_from_photo	
+Q270	W	micro_pave_and_matching	no way to tell pave from texture
+Q271	F	photo_tilt_ellipse_correction	
+Q272	F	karat_order_questions	
+Q273	H	character_charm_copyright	
+Q274	W	photo_blurred_low_resolution	no cue for the cut
+Q275	F	ear_scale_from_photo,brc_scale_from_photo	
+Q276	F	changed_design_told_customer,render_to_piece_tolerance	
+Q277	H	file_checks_before_sending,ai_picture_impossible_details	answering row exists, search does not show it
+Q278	F	render_to_piece_tolerance,changed_design_told_customer	
+Q279	F	quote_custom_piece_lines,quote_margin_and_range	
+Q280	F	quote_custom_piece_lines,quote_margin_and_range	
+Q281	F	workshop_casting_loss	
+Q282	W	quote_custom_piece_lines	no labour figures
+Q283	F	weight_told_to_customer	
+Q284	W	us_size_to_bore,ring_size_eu_french_iso,ring_size_uk	no Japanese or Chinese sizes
+Q285	W	ring_size_gulf_saudi,ring_size_system_unnamed	only measure a ring that fits; the dedicated row on sizing from an owned ring is not shown
+Q286	M		
+Q287	W	changed_design_told_customer	no deposit
+Q288	H	old_gold_reused	row says old gold use, not valuation; not shown
+Q289	H	delivery_time_custom	
+Q290	M		
+Q291	F	karat_density_and_weight_factor,quote_custom_piece_lines	
+Q292	M		
+Q293	F	job_sheet_photo_assumptions,fin_caster_order	
+Q294	F	setter_spec_sheet	
+Q295	F	file_checks_before_sending	
+Q296	F	check_casting_before_setting	
+Q297	F	fin_caster_order,casting_file_format	
+Q298	W	customer_stones_measured	no tagging or receipt
+Q299	F	casting_size_tolerance	
+Q300	M		

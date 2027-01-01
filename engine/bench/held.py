@@ -41,6 +41,7 @@ REACH_MM = 0.15          # metal that starts further off the outline cannot be p
 FAR_MM = 1.0             # no lip is followed further than this past the outline
 GRAIN_MM = 0.02
 LIP_MM = 0.12
+SHEET_STONES = 6          # entries on the sheet's one line; the rest are counted (ours: the sheet is one page)
 CLAWS = ("prong", "claw", "pave", "bead", "channel", "tension")
 
 
@@ -180,6 +181,46 @@ def _two_ends(holds: np.ndarray) -> bool:
     return min(apart, 360 - apart) >= ENDS_APART_DEG
 
 
+def _bare(stone, row: dict) -> list[tuple[int, int, float]]:
+    """(degrees, clock place, mm of height missing) of each bare stretch over BARE_SAID_DEG; 0 mm where the lip stands
+    high enough and is too thin."""
+    holds, out = row["holds"], []
+    for first, n in _runs(~holds):
+        if n * STEP_DEG <= BARE_SAID_DEG:
+            continue
+        at = np.arange(first, first + n) % len(holds)
+        short = need_mm(stone) - float(np.median(row["high"][at]))
+        out.append((n * STEP_DEG, _clock(stone, row["points"][at[n // 2]]), short if short > ROUNDING_MM else 0.0))
+    return out
+
+
+def sheet_lines(metal: trimesh.Trimesh, stones) -> list[str]:
+    """What the setter is told on the spec sheet: each stone's widest bare stretch, all on one line; the open bezels once."""
+    stones = list(stones)
+    said, opened = [], []
+    for row in lips(metal, stones):
+        if row["open"]:
+            opened.append(str(row["stone"]))
+            continue
+        bare = _bare(quality._export_stone(stones[row["stone"]]), row)
+        if not bare:
+            continue
+        deg, place, short = max(bare)
+        how = f"{short:.2f} mm low" if short else "thin"
+        more = f" (+{len(bare) - 1} more)" if len(bare) > 1 else ""
+        said.append(f'stone {row["stone"]}, {place} o\'clock: {how} over {deg} degrees{more}')
+    out = []
+    if said:
+        rest = len(said) - SHEET_STONES
+        tail = f"; and {rest} more stones, see the sign-off" if rest > 0 else ""
+        out.append(f'rim: {"; ".join(said[:SHEET_STONES])}{tail}; push from the sides first')
+    if opened:
+        many = "s" if len(opened) > 1 else ""
+        out.append(f'open bezel by design: stone{many} {", ".join(opened)}; set by their two ends' if many
+                   else f'open bezel by design: stone {opened[0]}; set by its two ends')
+    return out
+
+
 def problems(metal: trimesh.Trimesh, stones) -> tuple[list[str], list[str]]:
     """(why a stone cannot be held, what a setter is told) on the metal as written."""
     stones = list(stones)
@@ -188,14 +229,9 @@ def problems(metal: trimesh.Trimesh, stones) -> tuple[list[str], list[str]]:
         stone = quality._export_stone(stones[row["stone"]])
         holds = row["holds"]
         said = f'stone {row["stone"]} ({row["shape"]} {row["size_mm"]:g} mm) at {row["at"]}'
-        for first, n in _runs(~holds):
-            if n * STEP_DEG <= BARE_SAID_DEG:
-                continue
-            at = np.arange(first, first + n) % len(holds)
-            short = need_mm(stone) - float(np.median(row["high"][at]))
-            what = f"{short:.2f} mm of height missing" if short > ROUNDING_MM else f"the lip under {LIP_MM:g} mm thick"
-            place = _clock(stone, row["points"][at[n // 2]])
-            remarks.append(f"warning: {said}: no lip to push over {n * STEP_DEG} degrees round {place} o'clock, {what}")
+        for deg, place, short in _bare(stone, row):
+            what = f"{short:.2f} mm of height missing" if short else f"the lip under {LIP_MM:g} mm thick"
+            remarks.append(f"warning: {said}: no lip to push over {deg} degrees round {place} o'clock, {what}")
         if row["open"]:
             remarks.append(f"warning: {said}: an open bezel by its design, judged by its two ends")
             if not _two_ends(holds):

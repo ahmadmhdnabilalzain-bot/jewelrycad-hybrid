@@ -12,6 +12,6 @@
 - Stones: cubic zirconia unless the order says otherwise; set after casting.
 - Light weight: a groove down the middle of each claw's inner side between the rails, shallow (1.07 mm left): at 0.95 it left ridges of 0.21 mm beside it; its flanks stay whole, for the photo's side sees them (`bench.shown_loss`); the hollow's ends rounded (0.25) and its long edges broken (0.1);
   nothing of it shows from the front.
-- At the bench: solder each post all round in its button; burnish the creases where the rails meet the claws.
+- At the bench: solder each post all round in its button; polish the inner corners between rails and claws with thread or a fine point, a wheel does not reach them.
 - Rebuild and sign: `python tools/sign_record.py sign N6=<photo>`; places are at the top of build.py.
 - The sign-off's thinnest place, 0.37 mm, is no blade: an 83 degree corner of a solid claw (0.83 mm2), beside the stone's way in.

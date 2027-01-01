@@ -788,3 +788,36 @@ decisions:
     basis: our judgement; nothing published found
     agrees: []
     supersedes: []
+
+  fede_ring_build:
+    question: "How is a clasped hands ring (fede, claddagh, gimmel) built?"
+    when: "two hands holding or clasping, a heart between hands, hoops that open into two or three"
+    for: [every]
+    page: 'agent/skills/old_types.md'
+    answer: "Band, then cuffs, then the two hands as one relief mass with the finger partings cut (thumbs over, fingers wrapping the other hand); a heart or crown sits between or above them; count the fingers the photo shows; no fingers as separate free wires. A gimmel comes apart into two or three interlocked hoops: ask whether it must open"
+    grade: C
+    basis: "old_types.md (V and A museum fede rings for the form; the build order is our judgement, not yet built on a piece)"
+    agrees: []
+    supersedes: []
+
+  armlet_fit:
+    question: "How is an upper arm armlet sized and kept from sliding down?"
+    when: "band worn above the elbow, armlet, bajuband"
+    for: [every]
+    page: 'agent/skills/other_pieces.md'
+    answer: "Measure the arm where it sits, never the wrist; an oval, open cuff with sprung ends or a hinge, so the gap passes the arm and then grips it; smooth inside; spring ends in hardened gold, thickest at the back that bends. A soft thin open cuff stays open and slides: thicken the back or hinge it"
+    grade: C
+    basis: "other_pieces.md (V and A armlet sizes 84 to 124 high, 61 to 117 wide; the grip is our judgement)"
+    agrees: []
+    supersedes: []
+
+  magnetic_clasp_use:
+    question: "Is a magnetic clasp safe on a gold bracelet or necklace?"
+    when: "magnet fastener, stiff or weak hands, easy to close"
+    for: [every]
+    page: 'knowledge/expert/design_vocabulary/design_craft.yaml'
+    answer: "Only for a light piece that may be lost without harm, or with a safety chain or catch; a heavy gold bracelet or necklace takes a box clasp with safety instead. Magnets are bought and set in caps, never cast, fitted after all casting and soldering heat. Ask about a pacemaker or implanted device (ask the doctor)"
+    grade: C
+    basis: "design_craft.yaml magnetic_clasp_limit (trade opinion); the pacemaker caution is our judgement"
+    agrees: []
+    supersedes: []
