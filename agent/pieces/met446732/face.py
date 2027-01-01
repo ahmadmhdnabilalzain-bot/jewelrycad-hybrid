@@ -337,7 +337,7 @@ def muzzle(base: Map, side: int, flank: int) -> Map:
     return m
 
 
-SCALE = .11                            # mm, how deep a scale's edge is chased: polishing takes about .03
+SCALE = .125                           # mm, how deep a scale's edge is chased: polishing takes about .03
 
 
 def scales(X: np.ndarray, H: np.ndarray) -> np.ndarray:

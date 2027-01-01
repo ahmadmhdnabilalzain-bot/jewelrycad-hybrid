@@ -962,7 +962,10 @@ def bodies(walls: Walls = STANDARD) -> tuple[m3d.Manifold, m3d.Manifold]:
     short, long = halves_of_hoop()
     knuckle_l, knuckle_r, room_l, room_r = clasp_knuckles()
     bore = upright(CLASP_HOLE, -9, 9) + mouth(1) + mouth(-1)
-    left, right = left - room_l + knuckle_l, right - room_r + knuckle_r
+    # the head's softened fillet holds a rough copy of the tube, which broke through the exact one in specks at its filed upper
+    # mouth; the lower one is grown into the head
+    free = upright(CLASP_R + .1, CLASP_HALF - .6, CLASP_HALF + 1)
+    left, right = left - room_l + knuckle_l, right - room_r - free + knuckle_r
     halves = short + left - bore, long + right - bore
     return tuple(whole(h) for h in halves)
 
