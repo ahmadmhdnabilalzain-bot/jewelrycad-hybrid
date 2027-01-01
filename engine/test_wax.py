@@ -103,4 +103,20 @@ five = C.caster_lines(looked(fins(.3, .4, .5, .6, .7)))[0]
 assert 'and 2 more places' in five and '0.60 mm' not in five, five
 assert C.caster_lines(looked(fins(1.0, 1.2))) == []
 
+# 7. the wall pass stays within memory on a finely meshed piece: at 50,000 samples a batch this tube took 5.9 GB, and
+#    bench/part_library/test_rope.py over 13 (killed). In a process of its own, so the peak is this reading's
+import subprocess
+import sys
+
+PEAK = """
+import resource, warnings
+warnings.filterwarnings('ignore')
+import manifold3d as m3d, castability as C, seats as S
+tube = m3d.Manifold.cylinder(8, 8, 8, 96) - m3d.Manifold.cylinder(8, 7.4, 7.4, 96)
+rep = C.analyse(S.manifold_to_trimesh(tube.refine_to_length(.08)).triangles, kind='other', karat=18, scale=1.0)[0]
+print(rep['checks']['thickness']['caster_walls']['places'], resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20)
+"""
+got = subprocess.run([sys.executable, '-P', '-c', PEAK], capture_output=True, text=True, check=True).stdout.split()
+assert got[-2] == '1' and float(got[-1]) < 3, f'places {got[-2]}, peak {float(got[-1]):.1f} GB'
+
 print('test_wax: OK')

@@ -1286,7 +1286,10 @@ def caster_walls(bodies, F):
     from scipy import ndimage
     # the reading on F's own samples only: `thin_walls` resamples every thin place 0.025 mm apart, which at this limit took
     # 92 s and more than the machine's memory on a ring. A remark can do without it
-    found = _even_walls(bodies, F, CASTER_WALL_MM, MIN_PATCH_AREA)
+    # in small batches: a 0.85 mm reach holds thousands of faces on a finely meshed piece, and 50,000 samples at once
+    # took over 13 GB (bench/part_library/test_rope.py). The answers are the same at any batch size
+    t = through(bodies, F, CASTER_WALL_MM + 0.05, chunk=2_000)
+    found = _even_walls(bodies, F, CASTER_WALL_MM, MIN_PATCH_AREA, t=t)
     if not found:
         return {'places': 0, 'thinnest': []}
     cells = [np.floor(F['P'][samples] / CASTER_JOIN_MM).astype(int) for samples, _ in found]
