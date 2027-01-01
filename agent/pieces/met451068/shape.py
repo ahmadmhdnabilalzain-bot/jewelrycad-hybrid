@@ -55,8 +55,8 @@ CUT = .16                                          # how deep the groove between
 
 
 def _groove(turn: np.ndarray) -> np.ndarray:
-    """0 on a strand's back, 1 in the groove between two: its floor is round and over half the spacing wide, so that a print holds it."""
-    return 1 - np.abs(np.cos(turn)) ** 3
+    """0 on a strand's back, 1 in the groove between two: its floor is round and half the spacing wide, so that a print holds it."""
+    return 1 - np.abs(np.cos(turn)) ** 2.4
 
 
 def twist(u: np.ndarray, s: np.ndarray, r: float, pitch: float, hand) -> np.ndarray:
@@ -74,11 +74,12 @@ def ring(c, n, wide: float, r: float, pitch: float = .6, hand: int = 1) -> M:
     x /= np.linalg.norm(x)
     y = np.cross(n, x)
     turns = max(3, round(2 * np.pi * wide / pitch))
-    t = np.linspace(0, 2 * np.pi, turns * max(10, round(pitch / .045)), endpoint=False)
-    b = np.linspace(0, 2 * np.pi, 20, endpoint=False)
+    t = np.linspace(0, 2 * np.pi, turns * max(10, round(pitch / .022)), endpoint=False)
+    b = np.linspace(0, 2 * np.pi, 32, endpoint=False)
     out = np.cos(t)[:, None] * x + np.sin(t)[:, None] * y
     # one wire with the groove of the twist, no two loose strands: it stays solid where it lies on the gold
-    q = r * (1 - .45 * _groove(turns * t[:, None] + hand * b[None]))
+    seen = np.clip((np.cos(b) + .75) / .6, 0, 1) if wide < 1 else 1                # a small ring is smooth towards its hole: there the twist would close up
+    q = r * (1 - .45 * seen * _groove(turns * t[:, None] + hand * b[None]))
     mid = np.asarray(c, float) + wide * out
     p = mid[:, None] + q[..., None] * (np.cos(b)[None, :, None] * out[:, None] + np.sin(b)[None, :, None] * n)
     return _solid(p.reshape(-1, 3), _grid(np.concatenate([p, p[:1]]), len(t)))
@@ -139,7 +140,7 @@ THREES = [-57, -19, 23, 61, 101, 141.5, 182, 222, 262.5]                        
 EYES = [2, 42, 81, 121, 162, 202, 242, 283, 322]                                    # the round eyes between them
 
 HIGH = 54, ((2.66, .34, 1),)                        # latitude and wire rings of the second row above, and of the one below
-DEEP = -37, ((2.66, .38, 1), (2.6, .555, -1))            # the outer wire sinks .04 into the inner: less, and they only kiss
+DEEP = -37, ((2.66, .4, 1),)
 
 
 def _on_ball(lon: float, lat: float, r: float) -> np.ndarray:
@@ -156,7 +157,7 @@ def _window(lon: float, lat: float, size: float, up: int) -> M:
 
 def tube() -> M:
     """The tube with its winding of twisted wire, as relief."""
-    z, th = np.linspace(49.3, 55.35, 190), np.linspace(0, 2 * np.pi, 200, endpoint=False)
+    z, th = np.linspace(49.3, 55.35, 330), np.linspace(0, 2 * np.pi, 300, endpoint=False)
     half = TURNS / 2
     u = (z[:, None] - th[None] / (2 * np.pi) * TURNS + half) % TURNS - half
     q = .7 + twist(u, th[None] * .8, half, 2 * np.pi * .8 / 9, 1)
@@ -167,7 +168,7 @@ def tube() -> M:
 def top() -> M:
     c, up = np.array([0, 0, BALL_Z]), np.array([0, 0, 1.])
     out = ball(c, BALL_R, ROUND) + rev([(2.3, BALL_Z - .4), (2.655, BALL_Z - .4), (2.655, BALL_Z + .4), (2.3, BALL_Z + .4)])
-    out += ring(c + up * .42, up, 2.6, .15, .6) + ring(c - up * .42, up, 2.6, .15, .6, -1)
+    out += ring(c + up * .35, up, 2.6, .15, .6) + ring(c - up * .35, up, 2.6, .15, .6, -1)
     out += add(ring(_on_ball(a, 33, q), _on_ball(a, 33, 1) - c, wide, .13, pitch, hand)
                for a in EYES for q, wide, pitch, hand in ((2.66, .4, .56, 1), (2.58, .62, .56, -1)))
     for lat, rows in HIGH, DEEP:                                       # a second row in each half, each opening in its ring of wire
@@ -175,11 +176,11 @@ def top() -> M:
     out -= ball(c, BALL_R - .65, 96)
     eyes = add(rod(_on_ball(a, 33, 2.5), _on_ball(a, 33, 1) - c, 3, .64 + .15, n=48) for a in EYES)
     holes = [_window(a, 19.5, .9, 1) - eyes for a in THREES] + [_window(a, -19.5, .95, -1) for a in THREES]       # a window stops at the rope
-    for angles, lat, wide in ((EYES, 33, .23), (THREES, HIGH[0], .21), (EYES, DEEP[0], .25)):
+    for angles, lat, wide in ((EYES, 33, .285), (THREES, HIGH[0], .24), (EYES, DEEP[0], .3)):      # out to the wire: a ledge beside it is a slit
         holes += [rod(_on_ball(a, lat, 2.3), _on_ball(a, lat, 1) - c, 2.0, wide) for a in angles]
     out -= add(holes)
     out += grains(c, up, 2.56, 20, .25)
-    out += rev([(0, 48.7), (1.45, 48.7), (1.15, 49.0), (1.02, 49.3), (1.0, 49.9), (.7, 49.9), (.7, 50), (0, 50)]) + tube()
+    out += rev([(0, 48.7), (1.3, 48.7), (1.12, 49.0), (1.02, 49.3), (1.0, 49.9), (.7, 49.9), (.7, 50), (0, 50)]) + tube()
     out += rev([(.6, 43.1), (1.3, 43.1), (1.3, 44.6), (.6, 44.6)]) + key(42.3, 43.4, 1.3) - rod((0, 0, 43.5), up, 3.4, .66)
     return out - rod((0, 0, TUBE_TOP), up, 2 * SEATED, WIRE / SCALE / 2 + .05)                       # room for the solder
 
@@ -204,8 +205,8 @@ def _bar(a0, r0, z0, a1, r1, z1, hands, pitch: float) -> tuple[M, np.ndarray, np
     n -= d * (n @ d)
     n /= np.linalg.norm(n)
     r = BAR / 8
-    s = np.linspace(0, long, int(long / .035))
-    u = np.unique(np.round([(k - 1.5) * 2 * r + r * np.sin(np.linspace(-np.pi / 2, np.pi / 2, 17)) for k in range(4)], 6))
+    s = np.linspace(0, long, int(long / .018))
+    u = np.unique(np.round([(k - 1.5) * 2 * r + r * np.sin(np.linspace(-np.pi / 2, np.pi / 2, 21)) for k in range(4)], 6))
     wire = np.minimum((u / (2 * r) + 2).astype(int), 3)
     high = twist((u - (wire - 1.5) * 2 * r)[None], s[:, None] + wire * .11, r, pitch, np.array(hands)[wire][None])
     high[(s < .2) | (s > long - .2)] = r                                          # plain ends, so that the seats have no teeth
@@ -243,7 +244,7 @@ def _cage(foot, head, rows, near_foot, near_head, small, hands, pitch, rng) -> t
                 places.append(M.cube((2 * half, 2, 1), True).transform(np.c_[[-side[1], side[0], 0], side, [0, 0, 1], side * 5.8 + [0, 0, ROPE_TOP]]))
                 turn = np.degrees(np.arctan2(half + .15, 5.62))
                 where = np.degrees(np.arctan2(q[0], -q[1]))
-                knobs += [ball(at(where + e * turn) * 5.62 + [0, 0, 34.6], .2, 48) for e in (-1, 1)]
+                knobs += [ball(at(where + e * turn) * 5.62 + [0, 0, 34.53], .2, 48) for e in (-1, 1)]
     return add(bars + discs), (add(places), add(knobs))
 
 
@@ -315,9 +316,9 @@ def cup(wall: float, rope_ends: tuple[M, M]) -> M:
     body -= rev([(0, 25), (4.3, 25), (4.3, 27), (0, 27)]) + rev([(0, 33), (4.95, 33), (4.95, 35), (0, 35)])
     up = (0, 0, 1)
     body += rev([(4.85, 33.5), (5.84, 33.5), (5.6, 34.66), (4.85, 34.66)]) + rev([(4.2, 25.5), (4.98, 25.5), (5.285, 25.63), (5.56, 26.7), (4.2, 26.7)])
-    for (z0, r0), (z1, r1), count in (((33.66, 5.8), (34.6, 5.62), 45), ((25.66, 5.27), (26.52, 5.5), 42)):
+    for (z0, r0), (z1, r1), count in (((33.73, 5.787), (34.53, 5.633), 45), ((25.69, 5.278), (26.49, 5.492), 42)):
         body += ring((0, 0, z0), up, r0, .18) + ring((0, 0, z1), up, r1, .18, hand=-1) - gaps
-        body += grains(np.array([0, 0, (z0 + z1) / 2]), up, (r0 + r1) / 2 + .02, count, .255)
+        body += grains(np.array([0, 0, (z0 + z1) / 2]), up, (r0 + r1) / 2 + .02, count, .27)             # the grains sink .05 into both ropes: less, and a slit stays
     return body + knobs
 
 
@@ -342,9 +343,9 @@ def _closed(p: np.ndarray, ends=None) -> M:
 
 
 # ---- drop: 6, 3 and 3 beads pressed together round a bored stem, a barrel bead, grains
-ROW6 = dict(at=(-40, 21, 80, 141, 200, 260), R=2.5, z=14.2, r=1.95, ring=1.72, boss=1.05, down=24, cave=.94, deep=.72, room=1.5, grains=20)
+ROW6 = dict(at=(-40, 21, 80, 141, 200, 260), R=2.5, z=14.2, r=1.95, ring=1.72, boss=1.05, down=24, cave=.94, deep=.72, room=1.5, grains=20, grain=.265)
 THREE_BALLS = (-52, 68, 188)
-ROW3 = dict(at=(-3, 102, -130), R=1.2, z=10.35, r=1.85, ring=1.62, boss=.98, down=28, cave=.94, deep=.6, room=1.25, grains=18)
+ROW3 = dict(at=(-3, 102, -130), R=1.2, z=10.35, r=1.85, ring=1.62, boss=.98, down=28, cave=.94, deep=.6, room=1.25, grains=18, grain=.275)
 
 
 def first(a: float) -> float:
@@ -361,7 +362,7 @@ def _bossed(row: dict) -> tuple[M, M]:
         c = at(a) * row['R'] + [0, 0, row['z']]
         face = c + n * row['r'] * .66
         solid += [M.hull(ball(c, row['r']) + rod(face, n, .1, row['ring'] - .12)), rod(face + n * .1, n, .4, row['ring'] - .18, row['ring'] - .13),
-                  ball(face + n * .25, row['boss']), grains(face + n * .27, n, row['ring'] - .2, row['grains'], .25, first(a)),
+                  ball(face + n * .25, row['boss']), grains(face + n * .27, n, row['ring'] - .2, row['grains'], row['grain'], first(a)),
                   *(ring(c + n * k, n, (row['r'] ** 2 - k * k) ** .5, .17, hand=h) for k, h in ((.78, 1), (.36, -1)))]
         hollow += [ball(c, row['cave']), ball(c + n * row['deep'], row['cave'] - .06), rod(c * [.5, .5, 1], [*c[:2], 0], row['R'], min(.5, row['cave']))]
     return add(solid), add(hollow) + M.cylinder(1.4, row['room'], row['room'], 64, True).translate([0, 0, row['z']])
