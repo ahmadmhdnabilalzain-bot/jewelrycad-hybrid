@@ -22,15 +22,15 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
    label of their own; now `Stone('cabochon', extra={'outline','table','dome_mm'})` and `seats.flat_seat_cutter`. Moonstone has a density.
 24. Mended: `sign_record.py` ends with 1 when a light weight was made and refused, whatever refused it.
 25. Mended: `wall.hollow` sees a declared pocket under its stone; a stone rim is not held to the pocket's number. An undeclared one is a remark now (`bench.under_stone`)
-   (its samples read no bore there). Did: the piece measures its own pocket (`gold_behind`) and joints (`bench/neck.py`) at every build.
 26. MENDED. No uneven stone could be said: a flat-backed one took a named cut only. Now `extra['outline']` may be its own points and
    `extra['facets']` its slanting faces; seat, record, setter, 3DM, sheet and pictures all read the same points.
 27. MENDED. `preprocess` took a clear stone for a hole (`fill_stones`); a piece's `photo.yaml` may carry its outline, so an empty folder signs it.
 29. MENDED. `wall.hollow` counts a blind hole as a bore since be9c5d67, and refused the pendant's lip: it looked for a stone's collet up to 0.3 mm
    over the stone's place, which for a flat-backed one is its back. Limits unchanged: under 0.24, without a stone, or far over it stays refused.
-30. Open: `split.SPEAKS_OF_PARTS` refused N6 for "test every joint": that joint is the solder round a bought, declared post. The line now names the post.
+30. Settled for N6 by its castings; open: `split.SPEAKS_OF_PARTS` refused N6 for "test every joint": that joint is the solder round a bought, declared post. The line now names the post.
 28. MENDED. The stone plan sent the setter with a round setting bur to a flat-backed stone; now a flat seat and the lip (tr_rose_cut).
 31. MENDED. `setter.room` took gold pressed onto a stone all round (`as_set`) for one claw and put the tool on the ribs; now every 15 degrees.
+33. MENDED. Two studs declared 'as built' were told to hang moving parts, solder and fit posts after the stones; a pair's two castings are not joined (`split`).
 32. Open: `flow` follows the skin only: the ring round a pocket reads as fed through the stone's lip (severe), though from outside it is fed.
 ## (b) Minutes
 | UTC | Step | Minutes |
@@ -54,6 +54,6 @@ flat stone's edge, on the sheet stone by stone. No second line in the trays; rub
 Not done or not proven: likeness is for the judges; heights are ours. Pusher's room 0.02 (light 0.01) at the ruby at 12, 0.04 and 0.05 at petals 6 and 7,
 all against the collar, where the photo has them touching (the graver has 0.11, light 0.10); the judge asked for 0.15. The light one still reads 1 severe mass (32). With the
 gold pressed over, the flat stones show smaller than in the photo, most at 9 o'clock and in the bud.
-N6 (1.697 / 1.653 g): three judges YES/YES, finished. Bench lines added since; the shape is unchanged.
+N6 (1.697 / 1.653 g): three judges YES/YES, finished. Bench lines and `castings='as built'` (one file a stud, posts bought) added since; shape unchanged.
 N5 is STOPPED by the lead: no form rounds, pictures, example or proof use. Only general rules live on.
 Next: the judges look at the third form. An undeclared pocket under a stone is told now (`bench.under_stone`, table in `piece-1-rooms.md`).
