@@ -3,8 +3,22 @@ kind: ring
 for: [ring]
 asked: 'ring size|wide band|stacking|knuckle'
 places:
-- {decision: size to bore, axes: [US size], rows: [us_size_to_bore], state: weak}
+- {decision: size to bore, axes: [US size], rows: [us_size_to_bore, ring_size_eu_french_iso, ring_size_turkish, ring_size_uk, ring_size_gulf_saudi, ring_size_system_unnamed], state: weak}
 - {decision: shank thickness, axes: [karat, style], rows: [shank_thickness], state: weak}
 - {decision: comfort and head height, axes: [width], rows: [comfort_fit_dome, ring_head_wear_height], state: weak}
 - {decision: size for a wide band, axes: [width], rows: [wide_band_size], state: weak}
 - {decision: stack ring gap, axes: [detail], rows: [stack_ring_gap], state: weak}
+- {decision: split shank, axes: [detail], rows: [split_shank_proportions], state: weak}
+- {decision: rolling ring, axes: [detail], rows: [rolling_ring_band_size], state: weak}
+- {decision: puzzle ring, axes: [detail], rows: [puzzle_ring_build], state: weak}
+- {decision: chevron band, axes: [detail], rows: [chevron_band_fit], state: weak}
+- {decision: two-finger ring, axes: [detail], rows: [two_finger_ring_bores], state: weak}
+- {decision: opening lid, axes: [detail], rows: [poison_ring_lid], state: weak}
+- {decision: toe ring, axes: [detail], rows: [toe_ring_open], state: weak}
+- {decision: weight per ring size, axes: [detail], rows: [weight_price_per_ring_size], state: weak}
+- {decision: snake coil, axes: [detail], rows: [snake_coil_ring_build], state: weak}
+- {decision: inscription inside, axes: [detail], rows: [inside_inscription_size], state: weak, only: [ring.band, ring.stacking, ring.signet, engraving]}
+- {decision: turning parts and old types, axes: [detail], rows: [swivel_and_trembler_gap, fede_ring_build], state: weak, only: [ring.band, ring.stacking, ring.cocktail, ring.fashion, ring.figurative]}
+- {decision: trade and rare builds of ring, axes: [detail], rows: [finger_size_changes, surprise_ring_size, wedding_band_thickness, claddagh_proportions], state: weak, only: [ring.band, ring.solitaire, ring.stacking]}
+- {decision: trade and rare builds of ring, axes: [detail], rows: [toi_et_moi_heads], state: weak, only: [ring.toi_et_moi, ring.bypass]}
+- {decision: other rare builds of ring, axes: [detail], rows: [armour_ring_joint], state: weak, only: [ring.fashion, ring.figurative, ring.cocktail]}

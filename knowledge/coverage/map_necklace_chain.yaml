@@ -44,3 +44,10 @@ places:
 - {decision: stations into bought chain, axes: [detail], rows: [stations_into_bought_chain], state: weak}
 - {decision: cast chain against machine, axes: [detail], rows: [cast_chain_against_machine], state: weak}
 - {decision: box tongue spring, axes: [detail], rows: [box_tongue_spring], state: weak}
+- {decision: hook clasp, axes: [detail], rows: [hook_and_eye_clasp], state: weak}
+- {decision: bead necklace, axes: [detail], rows: [gold_bead_necklace_sizes], state: weak}
+- {decision: soldering onto finished chain, axes: [detail], rows: [jump_ring_on_finished_chain_heat], state: weak}
+- {decision: drops along a necklace, axes: [detail], rows: [ear_drop_space, magnetic_clasp_use], state: weak}
+- {decision: mesh strap, axes: [detail], rows: [milanese_mesh_strap], state: weak}
+- {decision: trade and rare builds of necklace chain, axes: [detail], rows: [chain_style_strength, necklace_front_curve], state: weak}
+- {decision: other rare builds of necklace chain, axes: [detail], rows: [body_chain_break_safe, screw_barrel_clasp], state: weak, only: [necklace]}

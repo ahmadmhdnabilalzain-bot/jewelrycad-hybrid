@@ -33,3 +33,6 @@ places:
 - {decision: brc id and charm, axes: [detail], rows: [brc_id_and_charm], state: weak}
 - {decision: pave on a flexing part, axes: [detail], rows: [pave_on_a_flexing_part], state: weak}
 - {decision: bracelet weight measured, axes: [detail], rows: [bracelet_weight_measured], state: weak}
+- {decision: mesh strap, axes: [detail], rows: [milanese_mesh_strap], state: weak}
+- {decision: armlet and magnetic clasp, axes: [detail], rows: [armlet_fit, magnetic_clasp_use], state: weak, only: [bracelet.cuff, bracelet.link]}
+- {decision: trade and rare builds of bracelet bangle, axes: [detail], rows: [solid_bangle_thickness, link_bracelet_last_join], state: weak, only: [bracelet.cuff, bracelet.link]}

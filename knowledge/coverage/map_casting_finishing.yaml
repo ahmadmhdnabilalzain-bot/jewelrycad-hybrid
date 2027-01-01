@@ -19,10 +19,10 @@ places:
 - {decision: porosity and short pour, axes: [section], rows: [cast_porosity], state: closed}
 - {decision: annealing before bending, axes: [alloy], rows: [fin_anneal_quench], state: closed}
 - {decision: order of soldering and laser, axes: [joints, stones], rows: [fin_solder_order, clasp_solder_heat, stone_takes_no_heat_or_bath], state: closed}
-- {decision: solder for the karat, axes: [karat], rows: [fin_solder_karat], state: closed}
+- {decision: solder for the karat, axes: [karat], rows: [fin_solder_karat, solder_fineness_by_law], state: closed}
 - {decision: setting against polishing, axes: [setting], rows: [pave_setting_access_and_order], state: weak}
 - {decision: matte hammered and dark surfaces, axes: [design], rows: [fin_surface_texture], state: weak}
-- {decision: gold and rhodium plating, axes: [colour, metal], rows: [fin_gold_plating], state: closed}
+- {decision: gold and rhodium plating, axes: [colour, metal], rows: [fin_gold_plating, vermeil_and_plating_life], state: closed}
 - {decision: final check, axes: [piece], rows: [fin_quality_check], state: weak}
 - {decision: size tolerance the casting holds, axes: [part size], rows: [casting_size_tolerance], state: weak}
 - {decision: an under gallery the polish must reach, axes: [openings], rows: [openwork_inner_walls], state: weak}
@@ -33,7 +33,7 @@ places:
 - {decision: cast burnout, axes: [detail], rows: [cast_burnout], state: weak}
 - {decision: cast quench wait, axes: [detail], rows: [cast_quench_wait], state: weak}
 - {decision: fin cleanup sequence, axes: [detail], rows: [fin_cleanup_sequence], state: weak}
-- {decision: fin caster order, axes: [detail], rows: [fin_caster_order], state: weak}
+- {decision: fin caster order, axes: [detail], rows: [fin_caster_order, job_sheet_photo_assumptions], state: weak}
 - {decision: fin matte order, axes: [detail], rows: [fin_matte_order], state: weak}
 - {decision: cast two weights, axes: [detail], rows: [cast_two_weights], state: weak}
 - {decision: pattern to metal weight, axes: [detail], rows: [pattern_to_metal_weight], state: weak}
@@ -66,3 +66,19 @@ places:
 - {decision: old work casting cannot copy, axes: [detail], rows: [old_work_casting_cannot_copy], state: weak}
 - {decision: unscrewing parts, axes: [detail], rows: [unscrewing_parts], state: weak}
 - {decision: black skin and fire stain, axes: [alloy, heat], rows: [firescale_on_a_casting], state: closed}
+- {decision: rivet cold join, axes: [detail], rows: [rivet_cold_join], state: weak}
+- {decision: grams and fine gold by karat, axes: [detail], rows: [karat_density_and_weight_factor], state: weak}
+- {decision: making the alloy from fine gold, axes: [detail], rows: [alloy_down_from_fine_gold], state: weak}
+- {decision: green and unusual colours, axes: [detail], rows: [green_and_other_gold_colours], state: weak}
+- {decision: hardening after assembly, axes: [detail], rows: [gold_age_hardening], state: weak}
+- {decision: pattern material, axes: [detail], rows: [wax_or_resin_pattern], state: weak}
+- {decision: casting method, axes: [detail], rows: [vacuum_or_centrifugal_thin_work], state: weak}
+- {decision: wax injection settings, axes: [detail], rows: [wax_injection_temperature_pressure], state: weak}
+- {decision: mould from a master, axes: [detail], rows: [rubber_mould_from_master], state: weak}
+- {decision: free wire and span, axes: [detail], rows: [unsupported_thin_wire_span], state: weak}
+- {decision: casting loss in the quote, axes: [detail], rows: [workshop_casting_loss], state: weak}
+- {decision: moving joint from the order, axes: [detail], rows: [hinge_solder_without_seizing], state: weak}
+- {decision: thin edges and points, axes: [detail], rows: [tapered_edge_thinnest], state: weak}
+- {decision: stiffness, axes: [detail], rows: [gold_stiffness_18k], state: weak}
+- {decision: cast pour for other alloys, axes: [detail], rows: [cast_pour_rose_22k_21k, cast_pour_14k_white, cast_pour_silver_platinum], state: weak}
+- {decision: trade and rare builds of casting finishing, axes: [detail], rows: [platinum_insert_in_gold, rose_gold_cracked], state: weak}

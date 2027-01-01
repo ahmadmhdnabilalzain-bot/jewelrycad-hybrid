@@ -85,7 +85,7 @@ def test_the_file_for_the_caster_lays_the_lid_clear_of_the_case(out=None):
     # worn: shut, on the bought pin of its hinge; neither half may come off it
     it = L.build(float(size))
     worn = Piece("locket", [("case", it.case), ("lid", it.lid)], float(size), float(size), hardware=[("pin", it.pin)],
-                 links=[("case", "pin"), ("case", "lid")])
+                 links=[("case", "pin"), ("case", "lid")], castings=(("case",), ("lid",)))    # laid clear, cast apart
     report = checklist.sign_off(cast, [], order, out or tempfile.mkdtemp(), photo_stones=[], assembly=worn)
     assert report["castable"], report["failing"]
 
@@ -99,6 +99,34 @@ def test_the_job_pictures_and_judges_the_locket_shut():
     steps = types.SimpleNamespace(records=[{"step": "cad_build", "report": {"shut_mm": 4.0}}])
     assert abs(job.pictured(steps, cast).extents[2] - (cast.extents[2] - 4.0)) < 1e-3
     assert job.pictured(types.SimpleNamespace(records=[]), cast) is cast  # every other piece is shown as cast
+
+def shut_refusals(it) -> list[str]:
+    """bench/closures over the shut locket, with the snap the builder declares."""
+    from bench import checklist
+    from cad.bracelets.model import Piece
+    from bench import closures as C
+
+    worn = Piece("locket", [("case", it.case), ("lid", it.lid)], 25.0, 25.0, hardware=[("pin", it.pin)],
+                 closures=[it.closure])
+    metal = seats.manifold_to_trimesh(it.case + it.lid)
+    return C.check(metal, checklist.Order("pendant", bodies=2, design="locket"), worn)[0]
+
+
+def test_the_snap_is_a_leaf_that_gives_without_staying_bent():
+    for outline in ("oval", "round"):
+        it = L.build(25.0, outline=outline)
+        assert not shut_refusals(it), (outline, shut_refusals(it))
+        assert not L.failures(it), L.failures(it)
+
+
+def test_the_same_snap_with_its_slit_closed_is_refused():
+    keep, L.SLIT = L.SLIT, 0.0
+    try:
+        said = shut_refusals(L.build(25.0))
+    finally:
+        L.SLIT = keep
+    assert any("spring" in line and ("joined" in line or "slit" in line) for line in said), said
+
 
 def drawn_from(told_more: dict, kind: str) -> list:
     """What handed_over.render draws from a delivered folder of this reading and hand-over."""

@@ -93,6 +93,28 @@ def test_a_flat_backed_stone_of_another_size_height_place_or_outline_is_refused(
     assert gem_fit.check(metal, [other])[1], 'a marquise is not read off a pear seat'
 
 
+HAND_CUT = ((-2.0, -.6), (-1.2, -1.1), (.9, -1.0), (1.8, -.5), (2.1, .3), (1.2, 1.1), (-.7, 1.2), (-1.8, .5))
+
+
+def test_a_stone_of_its_own_outline_is_held_to_that_outline():
+    """An old stone cut by hand has no named cut: its points are the cut, for the seat, the reading and the plain data."""
+    metal, stone = _flat(HAND_CUT, 4.1, 2.3)
+    assert gem_fit.check(metal, [stone]) == ([], []), gem_fit.check(metal, [stone])
+    back = replace(stone, extra=stone.extra | {'outline': [list(p) for p in HAND_CUT]})        # as a file gives it back
+    assert gem_fit.check(metal, [back]) == ([], [])
+    (spec, pose), = seats.read_seats(seats.trimesh_to_manifold(metal), None)
+    row = [spec[0], [list(p) for p in spec[1]], *spec[2:], pose.tolist()]
+    assert seats.seats_from_data([row])[0][0] == spec
+    other = replace(stone, extra=stone.extra | {'outline': 'oval'})
+    assert gem_fit.check(metal, [other])[1], 'an oval is not read off a hand-cut seat'
+    for wrong in ([[0, 0], [1, 1]], [[0, 0], [1, 'x'], [1, 1]], [[0, 0], [1, 99], [1, 1]], [[0, 0], [1, float('nan')], [1, 1]]):
+        try:
+            seats.seats_from_data([[spec[0], wrong, *spec[2:], pose.tolist()]])
+        except ValueError:
+            continue
+        raise AssertionError(f'{wrong} went through')
+
+
 def test_a_flat_seat_record_that_was_never_cut_says_nothing():
     metal, stone = _flat()
     solid = seats.manifold_to_trimesh(m3d.Manifold.cube((12, 12, 2), True).translate((0, 0, -1)))
@@ -196,6 +218,23 @@ def test_one_gem_of_a_group_01_mm_high_or_deep_is_named():
         assert not any(line.startswith(('stone 0 ', 'stone 2 ')) for line in got), (up, got)
 
 
+def test_a_second_wall_beside_one_seat_at_one_depth_is_no_height_fault():
+    """A hinge root 0.2 mm off the stone stands a little inside the basket wall at one depth: a ring of two walls is
+    not the seat, and the end link of a tennis bracelet (one root fewer) read 0.008 mm off the others."""
+    seats_at = [_pave(4.0, (x, 0.0)) for x in (0.0, 13.0, 26.0)]
+    plain = m3d.Manifold.batch_boolean([m for m, _ in seats_at], m3d.OpType.Add)
+    stones = [s for _, s in seats_at]
+    cutter = pave._cutters(SimpleNamespace(d=[4.0], frames=[seats.frame_at((13.0, 0.0, .02), (0, 0, 1))]), [4.0])[0]
+    lip = cutter - cutter.translate((-13.0, 0, 0)).scale((.98, .98, 1.0)).translate((13.0, 0, 0))
+    lip ^= m3d.Manifold.cube((3.2, 8.0, .05)).translate((10.0, -4.0, -.66))     # one side of stone 1, one depth
+    assert lip.volume() > 0
+    metal = plain + lip
+    assert gem_fit.problems(metal, stones) == [], gem_fit.problems(metal, stones)
+    for up in (.1, -.1):
+        got = gem_fit.problems(metal, [stones[0], _moved(stones[1], up=up), stones[2]])
+        assert any(line.startswith('stone 1 ') and 'higher or lower' in line for line in got), (up, got)
+
+
 def _by_hand(d, at=(0.0, 0.0)):
     """A seat no library cutter made: a plain wall round the girdle, so no seat record."""
     ring = m3d.Manifold.cylinder(1, d, d, 96, True) - m3d.Manifold.cylinder(2, d / 2 + .02, d / 2 + .02, 96, True)
@@ -210,6 +249,22 @@ def test_a_gem_whose_height_cannot_be_read_is_a_named_open_line():
         assert found == [] and len(still_open) == 1, (found, still_open)
         assert still_open[0].startswith(f'open: {named} (round 1.50 mm): height not read'), still_open
         assert 'section picture' in still_open[0] and '1000 px' in still_open[0]
+
+
+def test_a_stone_whose_ring_is_not_one_wall_is_still_spoken_for():
+    """The row comparison reads one-wall rings only. A stone it cannot read is refused by its own seat record, and
+    where the mesh carries none it is a named open line, never silence."""
+    pairs = [_pave(1.5, (5.0 * i, 0.0)) for i in range(3)]
+    metal = m3d.Manifold.batch_boolean([m for m, _ in pairs], m3d.OpType.Add)
+    st = [s for _, s in pairs]
+    askew = [st[0], _moved(st[1], up=.1, tilt=16), st[2]]  # no depth of its seat reads as one wall
+    assert not any(r and r[3] for r in gem_fit._rings(metal, askew)[1])
+    found, _ = gem_fit.check(metal, askew)
+    assert any(f.startswith('stone 1') and 'above where its seat was cut for' in f for f in found), found
+    for stones, named in ((askew, 'stone 1 (round 1.50 mm): size, height and tilt'),
+                          (st[:2], 'stones 0, 1 (round 1.50 mm): height')):  # two: no middle to compare with
+        found, still_open = gem_fit.check(metal.as_original(), stones)  # as_original: the seat record is gone
+        assert any(named in line and 'not read' in line for line in still_open), (found, still_open)
 
 
 def test_a_lone_stone_of_any_cut_is_read_against_its_own_seat_record():
@@ -254,6 +309,63 @@ def test_claws_opened_for_casting_keep_the_record_of_the_closed_mesh():
     cast.metadata.clear()                                             # claws.open_claws rebuilds the mesh
     assert gem_fit.check(cast, [_as_export(stone)])[1], 'without the record the height is open'
     assert gem_fit.check(cast, [_as_export(stone)], closed) == ([], [])
+
+
+def _claw_cast(d=5.5):
+    """(as worn, as cast, stone): a square stone in the library's claw seat, a claw over each corner. As cast each claw is
+    thicker inwards, with a foot that fills the seat down to 0.4 mm under the girdle: the setter cuts it."""
+    box = lambda x, y, z: m3d.Manifold.cube((x[1] - x[0], y[1] - y[0], z[1] - z[0])).translate((x[0], y[0], z[0]))
+    r = d / 2
+    stone = export.Stone('princess', (d, d), (0, 0, 0), (0, 0, 1), 'prong', (1.0, 0.0, 0.0))
+    solid, inner = box((-r - .5, r + .5), (-r - .5, r + .5), (-3.4, -.4)), m3d.Manifold()
+    for turn in range(0, 360, 90):
+        solid += box((r - .5, r + .5), (r - .5, r + .5), (-3.3, 1.2)).rotate((0, 0, turn))
+        inner += box((r - .5, r + .1), (r - .5, r + .1), (-.4, 1.2)).rotate((0, 0, turn))
+    girdle = heads.girdle_z('princess', d) + heads.proportions('princess', d)['girdle'] / 2
+    seat = heads.seat_cutter('princess', d, d, 4.0, hole_ratio=None).translate((0, 0, -girdle))
+    crown = seats.trimesh_to_manifold(export.gem_mesh(stone)).trim_by_plane((0, 0, 1), 0.0)
+    worn = solid - seat.trim_by_plane((0, 0, -1), 0.0) - crown
+    return worn, worn + (inner ^ solid), stone
+
+
+def test_a_seat_a_cast_claws_foot_fills_is_read_on_the_metal_as_worn():
+    """What is told on the worn metal is told in full: a wrong size, height or tilt is refused there as anywhere."""
+    worn, cast, stone = _claw_cast()
+    look, metal, said = seats.manifold_to_trimesh(worn), seats.manifold_to_trimesh(cast), []
+    assert gem_fit.check(look, [stone]) == ([], []), gem_fit.check(look, [stone])
+    assert gem_fit.check(metal, [stone])[1], 'the foot fills the seat: the casting alone cannot say'
+    assert gem_fit.check(metal, [stone], look, said) == ([], []), gem_fit.check(metal, [stone], look)
+    assert len(said) == 1 and 'stones 1:' in said[0], said
+    lean = np.radians(5)
+    for name, wrong in (('size', replace(stone, size_mm=(5.3, 5.3))), ('height', replace(stone, position=(0, 0, .1))),
+                        ('height', replace(stone, position=(0, 0, -.1))),
+                        ('tilt', replace(stone, direction=(np.sin(lean), 0, np.cos(lean))))):
+        found, still_open = gem_fit.check(metal, [wrong], look)
+        assert found or still_open, name                    # the sign-off refuses on either
+        print(f'    {name}: {(found or still_open)[0][:100]}')
+
+
+def test_the_worn_metal_may_not_answer_where_the_casting_has_no_gold_for_it():
+    worn, cast, stone = _claw_cast()
+    look, r = seats.manifold_to_trimesh(worn), stone.size_mm[0] / 2
+    cube = lambda x, y, z: m3d.Manifold.cube((x[1] - x[0], y[1] - y[0], z[1] - z[0])).translate((x[0], y[0], z[0]))
+    planted = {'a claw that was never cast': cube((r - .6, r + .7), (r - .6, r + .7), (0, 2)),
+               'a claw cast at half its length': cube((r - .6, r + .7), (r - .6, r + .7), (.4, 2)),
+               'a casting with the seat cut away on one side': cube((r - .8, r + .1), (-1, 1), (-1.6, 0))}
+    for name, gone in planted.items():
+        found, still_open = gem_fit.check(seats.manifold_to_trimesh(cast - gone), [stone], look)
+        assert found or still_open, name
+    metal = seats.manifold_to_trimesh(cast)
+    lump = seats.manifold_to_trimesh(cast + cube((-.5, .5), (-.5, .5), (-6, -2.5)))
+    assert gem_fit.check(lump, [stone], look)[1], 'a worn look of another piece answers nothing'
+    assert gem_fit.check(metal, [replace(stone, setting='bezel')], look)[1], 'only a claw has a foot'
+
+
+def test_a_wrong_seat_the_casting_shows_is_not_excused_by_the_metal_as_worn():
+    worn, _, stone = _claw_cast()
+    look = seats.manifold_to_trimesh(worn)
+    high = replace(stone, position=(0, 0, .1))
+    assert any('above' in line for line in gem_fit.check(look, [high], look)[0]), gem_fit.check(look, [high], look)
 
 
 def test_a_pave_field_names_the_small_the_large_and_the_unrecorded_stone():
@@ -408,6 +520,35 @@ def test_the_sign_off_refuses_a_gem_too_small_for_its_seat():
     with tempfile.TemporaryDirectory() as out:
         rep = checklist.sign_off(seats.manifold_to_trimesh(metal), [_shrunk(stone, .97)], checklist.Order('brooch'), out)
     assert not rep['castable'] and any('too small for its seat' in f for f in rep['failing']), rep['failing']
+
+
+def _cabochon(L, W):
+    """A cabochon's seat sunk in a block, as seats.cabochon_seat cuts it, and the stone handed over for it."""
+    seat = seats.cabochon_seat(L, W, seats.frame_at((0, 0, -1.0), (0, 0, 1), (1, 0, 0)))
+    block = seats.manifold_to_trimesh(m3d.Manifold.cube((20, 20, 4), True).translate((0, 0, -2)))
+    return seats.apply_settings(block, [seat]), export.Stone('cabochon', (L, W), (0.0, 0.0, -1.0), (0, 0, 1), 'seat', (1, 0, 0))
+
+
+def test_a_cabochon_in_the_seat_cut_for_it_is_read_through_the_hand_over():
+    """piece-2: the cutter took the stone's own size while its record said FLAT_FIT of room, so the record met metal."""
+    for size in ((6.0, 4.0), (14.0, 10.0)):
+        metal, stone = _cabochon(*size)
+        assert gem_fit.check(metal, [stone]) == ([], []), (size, gem_fit.check(metal, [stone]))
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(metal, [stone], checklist.Order('brooch'), out,
+                                 photo_stones=checklist.read_stones([stone]))
+    assert rep['failing'], 'an open ledge holds no stone: the retention gate speaks'   # and it alone, of the stones:
+    assert not [f for f in rep['failing'] if 'not read' in f or 'seat was cut' in f or 'its seat' in f], rep['failing']
+
+
+def test_a_seat_its_record_does_not_bear_out_says_why():
+    metal, stone = _cabochon(6.0, 4.0)
+    solid = seats.trimesh_to_manifold(metal)
+    lip = (m3d.Manifold.cylinder(1.0, 1.0, 1.0, 96, True).scale((3.02, 2.02, 1))
+           - m3d.Manifold.cylinder(2.0, 1.0, 1.0, 96, True).scale((2.8, 1.8, 1))).translate((0, 0, -.5))
+    found, still_open = gem_fit.check((solid + lip).as_original(), [stone], as_set=metal)
+    assert found == [] and len(still_open) == 1, (found, still_open)
+    assert 'metal fills' in still_open[0] and 'of the seat its record says is cut' in still_open[0], still_open
 
 
 def test_whether_a_cutter_lies_on_metal_is_asked_only_of_the_metal_that_near():

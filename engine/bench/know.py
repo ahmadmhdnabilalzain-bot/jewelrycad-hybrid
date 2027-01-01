@@ -52,7 +52,7 @@ SAME = [
     'bezel rubbed-over rub-over', 'signet seal-ring crest-ring', 'men gent gents mens', 'women woman lady ladies womens', 'little-finger pinky',
     'tablet slab', 'recess pocket', 'porosity pinhole pinholes', 'mirrored backwards mirror', 'taper slanted slant',
     'straight vertical', 'height tall', 'overlap interpenetrate', 'monogram initials', 'hollow scoop cavity', 'head setting mount', 'casting cast castable', 'resin print printer printing',
-    'spin spinning top-heavy', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm', 'row rows lines', 'cutout cut-out notch',
+    'spin spinning top-heavy', 'spinner fidget', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm', 'row rows lines', 'cutout cut-out notch',
     'repousse repoussé chased chasing hammered hammering', 'hidden-bail concealed-bail convertible', 'filigree telkari',
     'amulet talisman taweez hirz', 'nazar evil-eye', 'bangle bilezik kada', 'karat ayar fineness', 'rhodium plating plated',
     'matte matt satin brushed frosted', 'oxidised oxidized blackened antiqued patina', 'resize resizing sizing',
@@ -64,7 +64,7 @@ SAME = [
     'swivel rotate rotating revolve revolving pivot pivoted', 'hinge hinged articulated articulation',
     'invisible floating', 'twist twisted wrap wraps coil coils', 'filler fill filled', 'declare declared disclose disclosed',
     'protect protects protection guard', 'knock knocks bump impact', 'infant newborn baby', 'cross crucifix',
-    'angle angled tilted foreshortened', 'unknown assume assumed', 'emblem logo trademark', 'engraver hand-engraving',
+    'angle angled tilted foreshortened', 'unknown assume assumed', 'emblem logo trademark brand branded', 'replica copy copies copied', 'remade remake remodel recast reused reuse', 'lacy lace', 'quiver quivering tremble trembling trembler', 'knot knots knotting tangle tangles tangling', 'magnet magnets magnetic', 'engraver hand-engraving',
     'secure secured fasten hold holds', 'sharp prick pointed', 'repair mend fix', 'shrink shrinks shrinkage',
     'centre center central', 'side flanking', 'front forward', 'legible legibility readable',
     'tarnish tarnishes discolour discolor', 'scratch scratches scuff', 'thumb knuckle',
@@ -102,7 +102,9 @@ def loose(found: list[str]) -> set[str]:
 
 def words(text: str, keep: frozenset[str] = frozenset()) -> list[str]:
     """The search words of a text. `keep`: words to leave in although a question's framing drops them."""
-    raw = re.findall(r'[a-zé]+|\d+(?:\.\d+)?', _compound(re.sub(r"[’']s\b", '', text.lower()).replace('_', ' ').replace('-', ' ')))
+    said = re.sub(r"\b\w+n[’']t\b", ' ', text.lower())        # "doesn't" is a "not", not the words "doesn" and "t"
+    said = re.sub(r"[’'](?:s|re|ve|ll|d|m)\b", '', said)
+    raw = re.findall(r'[a-zé]+|\d+(?:\.\d+)?', _compound(said.replace('_', ' ').replace('-', ' ')))
     return [_CANON.get(_stem(w), _stem(w)) for w in raw if w not in STOP or w in keep]
 
 
@@ -439,6 +441,7 @@ FRAMING = frozenset(loose(words('put see sit fill happen better next fully tiny 
                           'about model draw drawn give pick choose want keep stay end up whole good best right together '
                           'go goes may two lowest without later change into simple picture carat ct '
                           'still just also really only other same some any more less has have after before against who far different kind '
+        'enough offer client customer she her he his want wants '
                           'treat leave carry possible client take rather if once around above')))
 MOST = .6                                    # ... or this much of it, whichever word it lacks
 SHARE = .5                                   # of the question's words, by rarity, that one line must carry
@@ -471,7 +474,7 @@ def answers(question: str, found: list[Fact]) -> list[Fact]:
         share = sum(idf[w] for w in here) / (sum(idf.values()) or 1)
         # the rarest word is only a guess at the subject: a line that carries most of the question needs no such guess
         if (((subject is None or subject in here) and share >= SHARE or share >= MOST)
-                and all(p in plain for p in phrases) and (not sized or NUMBER.search(fact.text))):
+                and all(p in plain or p.endswith(' ring') and re.search(rf'\b{p.split()[0]}s\b', plain) for p in phrases) and (not sized or NUMBER.search(fact.text))):
             out.append(fact)
     return out
 
@@ -540,17 +543,27 @@ def _row(key: str, row: dict, cap: int | None, bare: bool = False) -> str:
     return f'[{key}] {row["question"]}\n  -> {ours}{answer} [grade {row["grade"]}]'
 
 
-def reading_page(names: list[str], closed=lambda said: False, limit: int = PAGE_WORDS) -> str:
+def under(prefix: str, name: str) -> bool:
+    """`head.prong` covers head.prong_4; `bail` covers bail.hinged; `ring` covers ring.halo."""
+    return name == prefix or name.startswith((prefix + '.', prefix + '_'))
+
+
+def reading_page(names: list[str], closed=lambda said: False, limit: int = PAGE_WORDS, on: frozenset = frozenset()) -> str:
     """Every decided place of those maps, in full and in the order it is taken: the page a designer reads before any
     search. Over `limit` words the answers lose their later sentences, never below SHORTEST words; a page still over
-    then drops the question lines. A place is never left out."""
+    then drops the question lines. `on` is what the piece is (its kind, its parts, `child`): a place whose map entry is for
+    `only` other things is not printed, its rows are named by key in one line at the end. With no `on`, every place is
+    printed. No row is ever left off."""
     held, filed = decisions(), maps()
 
     def said(cap, bare=False):
-        seen, out = set(), []
+        seen, out, elsewhere = set(), [], {}
         for name in names:
             out.append(f'## {name.replace("_", " ")}')
             for place in filed[name]['places']:
+                if on and place['state'] != 'open' and place.get('only') and not any(under(i, n) for i in place['only'] for n in on):
+                    elsewhere.update(dict.fromkeys(k for k in place['rows'] if not shut(k, *held[k])))
+                    continue
                 out.append(f'### {place["decision"]}')
                 if place['state'] == 'open':
                     out.append('  nobody has said: decide from the photo and write the question down (`ask`)')
@@ -559,22 +572,31 @@ def reading_page(names: list[str], closed=lambda said: False, limit: int = PAGE_
                     path, row = held[key]
                     if key in seen:
                         out.append(f'[{key}] read above')
-                    elif not closed(f'{path.relative_to(ROOT).as_posix()}#{key} {row["question"]} {row["answer"]}'):
+                    elif not shut(key, path, row):
                         out.append(_row(key, row, cap, bare))
                     seen.add(key)
+        if other := [k for k in elsewhere if k not in seen]:
+            out.append(f'## other kinds of piece\nNot printed; `rows` by name if this order has such a part: {", ".join(other)}')
         return '\n'.join(out)
 
+    def shut(key, path, row):
+        return closed(f'{path.relative_to(ROOT).as_posix()}#{key} {row["question"]} {row["answer"]}')
+
+    def heading(cap):
+        return (f'# Read first: what is already decided for {", ".join(n.replace("_", " ") for n in names)}'
+                f'{"" if cap is None else " (long answers cut; `rows` gives them whole)"}\n'
+                'Read this page before any search. `ask` only for what is not on it; what neither has is written down as '
+                'an open question (a missed `ask` records it). Grade A or B is not chosen again; C is our choice until '
+                'the photo or a measurement says otherwise.')
+
+    room = limit - len(heading(SHORTEST).split()) - 3        # the heading and the word count share the limit
     cap, body = None, said(None)
-    while len(body.split()) > limit - 60 and (cap is None or cap > SHORTEST):
+    while len(body.split()) > room and (cap is None or cap > SHORTEST):
         cap = 80 if cap is None else cap - 8
         body = said(cap)
-    if len(body.split()) > limit - 60:
+    if len(body.split()) > room:
         body = said(cap, bare=True)
-    head = (f'# Read first: what is already decided for {", ".join(n.replace("_", " ") for n in names)}'
-            f'{"" if cap is None else " (long answers cut; `rows` gives them whole)"}\n'
-            'Read this page before any search. `ask` only for what is not on it; what neither has is written down as '
-            'an open question (a missed `ask` records it). Grade A or B is not chosen again; C is our choice until the '
-            'photo or a measurement says otherwise.')
+    head = heading(cap)
     page = f'{head}\n{body}'
     return f'{page}\n({len(page.split()) + 3} words)'
 
@@ -626,12 +648,13 @@ def main(argv=None) -> int:
     p.add_argument('--map', choices=list(maps()), help="one kind's decisions and the rows that answer them")
     p.add_argument('--page', nargs='+', choices=list(maps()), help='every decided place of these kinds, in full')
     p.add_argument('--rows', nargs='+', help='decided rows by key, whole')
+    p.add_argument('--on', nargs='+', default=[], help='with --page: what the piece is (kind, parts, child)')
     p.add_argument('--kind', action='append', default=[], choices=list(KINDS))
     p.add_argument('--limit', type=int, default=8)
     p.add_argument('--hide', action='append', default=[], help='a design id whose own measurements stay closed')
     a = p.parse_args(argv)
     if a.page:
-        print(reading_page(a.page))
+        print(reading_page(a.page, on=frozenset(a.on)))
         return 0
     if a.map or a.rows:
         print('\n\n'.join(filter(None, (map_text(a.map) if a.map else '', rows_text(a.rows) if a.rows else ''))))
