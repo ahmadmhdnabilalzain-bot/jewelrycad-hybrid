@@ -113,7 +113,7 @@ CREST = [(0, 185), (12, 187), (22, 178), (30, 180), (40, 178), (50, 173), (60, 1
          (240, 181), (250, 172), (260, 166), (270, 164), (280, 168), (300, 168), (310, 177), (320, 185), (326, 181), (334, 190), (345, 190), (352, 186)]
 # the fine ridges between its 16 facets, degrees, counted on both front views unrolled: clear on the black-and-white one from 139 to 320
 RIDGES = (4, 24, 46, 70, 93, 115, 139, 161, 183, 207, 229, 251, 272, 296, 320, 342)
-SCOOP = 0.1                            # every facet is hollowed this deep between its ridges, from the crest down to the stone
+SCOOP = 0.15                           # every facet is hollowed this deep between its ridges, from the crest down to the stone
 DRAWN_IN = 0.12                        # the crest bows out between the ridges by this much
 # the raised rounded rims over the three upper petals and round the bud, px along their crests
 ARCHES = {'petal 12': [(784, 1125), (782, 1085), (800, 1048), (842, 1033), (880, 1036), (905, 1052)],
@@ -130,7 +130,7 @@ EDGE, RIM_STEEP = 0.3, 48              # a flat stone's upright side, and the sl
 HIDDEN = size('gold over a stone\'s edge')     # every stone is this much larger all round than the photo shows it: the gold covers that
 OVER = 0.15                            # the tray's floor ends this far over a flat stone's upright side
 CABOCHON_HELD = 0.42                   # and this far over a domed stone's back
-LIFT, LIFT_WIDE = size('raised lip'), 0.3              # the lip cast round every stone on that floor: the setter pushes it over the edge
+LIFT, LIFT_WIDE = size('raised lip'), 0.34             # the lip cast round every stone on that floor: the setter pushes it over the edge
 PUSHED = -0.01                         # what is left of it when it is pushed over: a shallow burnished hollow
 RUN, RUN_ABOVE = 0.3, 0.3              # a tray's floor rises this much a mm away from the stone: the petals', the bud's and the leaves'
 RIM, RIB = 0.45, 0.28                  # the flower's edge, and the ribs' tops
@@ -489,7 +489,7 @@ def body(lift: float = LIFT) -> tuple:
     pod = (Stroke(Pod(Mound(bud), 0.2, -0.7, -2.65, round=0.5, power=3.0)), Stroke(waist, blend=0.8),
            Stroke(Tray(Plan(closed(BUD_TRAY, 0.02)), low['bud'], 0.2, 0.35, stone=beds['bud'], run=RUN_ABOVE, lift=lift), 'cut', 0.3))
     work.append(Stroke(pod, blend=BUD_NECK))
-    foot = bud_stone.area(ROOM).intersection(Point(0, mm((0, 950))[1] - 20).buffer(20, 1, cap_style=3))     # the flower's rim stands back from the bud's foot, for the pusher
+    foot = bud_stone.area(ROOM + 0.03).intersection(Point(0, mm((0, 950))[1] - 20).buffer(20, 1, cap_style=3))     # the flower's rim stands back from the bud's foot, for the pusher
     work.append(Stroke(Tray(Plan(foot), low['bud'], round=0.3, stone=beds['bud'], run=RUN_ABOVE, lift=lift), 'cut', 0.15))
     # the bead: a worn block, a narrow upright diamond on each face
     a, b, c = 1.62, 1.55, 1.5                     # half: across, up, deep
