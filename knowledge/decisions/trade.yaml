@@ -14,10 +14,10 @@ decisions:
 
   surprise_ring_size:
     question: "The ring is a surprise and the size is not known: how is it found and made safe?"
-    when: "proposal, secret, partner does not know the size"
+    when: "proposal, secret, partner does not know the size; partner wants to surprise her and does not know the ring size"
     for: [every]
     page: 'agent/README.md'
-    answer: "Borrow a ring already worn on that same finger and measure its inside diameter, or ask a close friend. Choose a design that can be resized (not a full eternity), agree one resize after the proposal, and write that the size is an estimate."
+    answer: "Borrow a ring already worn on that same finger and measure its inside diameter, or ask a close friend. Choose a design that can be resized (not a full eternity) and write that the size is an estimate. Whether a resize is included, the owner decides."
     grade: C
     basis: "jewellers' guides read as search excerpts (brilliantearth.com, bluenile.com); the resize term is our judgement"
     agrees: []
@@ -28,7 +28,7 @@ decisions:
     when: "customer's own stone, chipped or cracked by the setter, liability, waiver"
     for: [every]
     page: 'agent/README.md'
-    answer: "Without a signed paper the shop likely bears it. Before work: photograph the stone, note inclusions, chips and treatments, its declared value, that setting carries a risk, and who pays; both sign. No waiver excuses carelessness. Have a lawyer check the form."
+    answer: "Without a signed paper the shop likely bears it; the owner decides the terms. Before work: photograph the stone, note inclusions, chips and treatments, declared value, that setting carries a risk, and who pays; both sign. No waiver excuses carelessness. Ask a lawyer."
     grade: C
     basis: "trade sources read as search excerpts (jckonline.com take-in procedures, orchid.ganoksin.com liability threads); not legal advice"
     agrees: []
@@ -39,9 +39,9 @@ decisions:
     when: "advance payment, CAD or render approval, changes after approval"
     for: [every]
     page: 'agent/README.md'
-    answer: "Written order first: size, karat, colour, weight range, stones, price, date. The customer approves renders from several angles in writing; changes after approval are priced anew. Deposits differ by shop (often 50 percent); decide yours and state whether it is refunded."
+    answer: "In the app (founder, #118): weight range, expected cost and completion time first, then the customer pays in advance; no refunds; an order taken is made. Write size, karat, colour and stones. Other shops often take 50 percent; elsewhere the owner decides."
     grade: C
-    basis: "shop policies read as search excerpts (whiteflash.com, miadonna.com); the founder's order flow is FOUNDER_INSTRUCTIONS #118"
+    basis: "FOUNDER_INSTRUCTIONS #107 and #118; other shops' habit from whiteflash.com and miadonna.com, read as search excerpts"
     agrees: []
     supersedes: []
 
@@ -50,9 +50,9 @@ decisions:
     when: "guarantee, free resize, loose stone, repair after delivery"
     for: [every]
     page: 'agent/README.md'
-    answer: "Our suggestion: state in writing a period for casting and setting faults (stone tightening free), one free resize where the design allows, and what is excluded: knocks, wear, others' repairs, customer's stones. Offer only what your setter will stand behind; check local consumer law."
+    answer: "The owner decides; promise nothing in their name, and an app order is not refunded (#118). To put to them: free mending of casting and setting faults for a stated period, whether a resize is included, and what is excluded: knocks, wear, others' repairs. Check consumer law."
     grade: C
-    basis: "our judgement; no published standard found"
+    basis: "no founder decision on warranty; FOUNDER_INSTRUCTIONS #118 for refunds; the suggestions are our judgement"
     agrees: []
     supersedes: []
 
@@ -61,7 +61,7 @@ decisions:
     when: "appraisal, replacement value, certificate for the insurer"
     for: [every]
     page: 'agent/README.md'
-    answer: "Give a dated, signed document: description, metal, karat and weighed grams, each stone's measures, weight and quality or certificate, photographs, and the retail replacement value (not resale). Ask the insurer what it requires; renew about every two years."
+    answer: "Whether the shop issues one, the owner decides. It is dated and signed: description, metal, karat and weighed grams, each stone's measures, weight, quality or certificate, photographs, retail replacement value (not resale). Ask the insurer; renew about every two years."
     grade: C
     basis: "jewelersmutual.com and chubb.com appraisal pages read as search excerpts"
     agrees: []
@@ -72,7 +72,7 @@ decisions:
     when: "scrap gold credit, grandmother's gold, part exchange"
     for: [every]
     page: 'knowledge/expert/metals_casting/casting_rules.csv'
-    answer: "Weigh it in front of the customer without stones, test its karat (stamp alone is not proof), value fine gold content at the day's price less the refiner's charge, and write it on the order. Best refined or traded for known alloy, not melted straight in."
+    answer: "Whether old gold is taken, the owner decides. If so: weigh it before the customer without stones, test the karat (a stamp is not proof), value fine gold at day price less refining, write it down. Refine or trade it, not melt in."
     grade: C
     basis: "old_gold_reused (casting.yaml) for the melting; the valuing steps are our judgement"
     agrees: []
@@ -226,7 +226,7 @@ decisions:
     when: "real face, likeness, memorial portrait"
     for: [every]
     page: 'agent/skills/medals.md'
-    answer: "Only as good as the pictures: ask for a sharp front and both profiles. A profile in relief holds likeness best and at small size. Show the render for written approval, allow revisions, and promise a likeness in style, not a photograph."
+    answer: "Only as good as the pictures: ask for a sharp front and both profiles. A profile in relief holds likeness best and at small size. Promise a likeness in style, not a photograph; approval and revisions are the owner's decision, settled before payment."
     grade: C
     basis: "medals.md (one profile, planes first); the order terms are our judgement"
     agrees: []

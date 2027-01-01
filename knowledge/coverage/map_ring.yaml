@@ -22,3 +22,4 @@ places:
 - {decision: trade and rare builds of ring, axes: [detail], rows: [finger_size_changes, surprise_ring_size, wedding_band_thickness, claddagh_proportions], state: weak, only: [ring.band, ring.solitaire, ring.stacking]}
 - {decision: trade and rare builds of ring, axes: [detail], rows: [toi_et_moi_heads], state: weak, only: [ring.toi_et_moi, ring.bypass]}
 - {decision: other rare builds of ring, axes: [detail], rows: [armour_ring_joint], state: weak, only: [ring.fashion, ring.figurative, ring.cocktail]}
+- {decision: Japanese and Chinese sizes, axes: [system], rows: [ring_size_japan, ring_size_china], state: weak, only: [ring]}
