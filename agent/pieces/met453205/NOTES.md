@@ -3,6 +3,7 @@
 - Photo: The Metropolitan Museum of Art, 1983.135.11. Public domain (open access, isPublicDomain true): https://www.metmuseum.org/art/collection/search/453205
 - **A copy for study. Not for sale, not to be worn, not for advertising: the face carries sacred names.**
 - **Not finished until a person who reads Arabic has approved `reader.jpg` (15 numbered questions).** Nobody has yet. No word was typed or guessed: the photo's strokes are followed.
+- **Signed at 2a124b2f. Three strokes are redrawn since and not signed yet** (the third judge; window pixels): the stroke at 706, 360 in one piece, a round bend at 570, 306, a straight bar at 1467, 700. The one signing waits for judge 7 and the reader. The pictures here still show the signed shape.
 - The writing is cut mirrored, as on the original. The print reads right; sheet.jpg has the flipped picture for the reader.
 - The original is silver (cast and engraved, 29 mm high, 27 mm across, 17 g). Ours is 22k gold. The same solid in silver would weigh 16.6 g with the thicker waist.
 - Front from DP299947.jpg, the rest from DP304313.jpg and sf1983-135-11b.jpg. Cut the first down with `python build.py cut DP299947.jpg front.png`.
@@ -31,7 +32,7 @@
 | Ring | Place | What |
 |---|---|---|
 | 1 | 1225, 320 | the end of the stroke lies under wax |
-| 2 | 703, 358 | a dot under the stroke, drawn apart as the second photo shows; or the stroke's own end? |
+| 2 | 703, 358 | the stroke's own end, or a dot? Drawn apart on `reader.jpg`; joined in the drawing since: a fibre lay over the groove, and the second photo is without it |
 | 3 | 396, 370 | a ridge thinner than 0.1 mm between two cuts: drawn as one cut |
 | 4 | 1436, 528 | powder in the end of the stroke; it may touch the next one |
 | 5 | 962, 738 | the small sign and the ring round it, drawn apart by a hair as the second photo shows; meant to touch? |
