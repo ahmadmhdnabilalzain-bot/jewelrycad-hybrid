@@ -421,7 +421,9 @@ def open_claws(metal: trimesh.Trimesh, stones, mesh: tuple = FINE_END) -> tuple[
     return seats.manifold_to_trimesh(cast), report
 
 
-FLAKE_MM3 = 1e-4            # a body under this is a shell with nothing in it
+ROOM = 1.01                 # what is cut out for a moved claw: its drawn solid this much wider
+ROOT_MM = 0.02              # a moved claw or rim keeps a foot in its stump, so the two weld and do not just touch
+CRUMB_MM3 = 0.01            # a body under this is a sliver the cut left (open_claws drops the same); dropping takes gold
 PUSH_MM = 0.4               # a rim standing further than this outside the stone is not pushed over it (ours)
 
 
@@ -449,6 +451,8 @@ def _pushed_rim(man: m3d.Manifold, stone, read: tuple, spoken: list, others: lis
     if spoken:                                               # gold between two stones is moved once
         wall -= m3d.Manifold.batch_boolean(spoken, m3d.OpType.Add)
     wall = wall.transform(_inverse(place))
+    foot = (man ^ outer.translate((0, 0, -ROOT_MM)).transform(place)).transform(_inverse(place))
+    foot = foot.trim_by_plane((0.0, 0.0, -1.0), -ROOT_MM) ^ outer.translate((0, 0, -ROOT_MM))
     if wall.is_empty():
         return None
     mouth = 1.0 + gap / half.min()
@@ -463,7 +467,7 @@ def _pushed_rim(man: m3d.Manifold, stone, read: tuple, spoken: list, others: lis
         p = p.copy()
         p[:, :2] *= (np.sqrt(np.maximum(r ** 2 - c * up ** 2, 0.0)) / r)[:, None]
         return p
-    return wall.transform(place), wall.simplify(0.002).refine_to_length(0.15).warp_batch(bend).transform(place), room
+    return wall.transform(place), (wall + foot).simplify(0.002).refine_to_length(0.15).warp_batch(bend).transform(place), room
 
 
 def press(metal: trimesh.Trimesh, stones, claws: list = ()) -> trimesh.Trimesh:
@@ -483,7 +487,8 @@ def press(metal: trimesh.Trimesh, stones, claws: list = ()) -> trimesh.Trimesh:
         z0 = -0.05 * float(min(stones[k].dims))                     # the bearing: nothing under it moves
         high = (0.0, 0.0, 1.0), z0
         drawn = claw.transform(back).trim_by_plane(*high)
-        cast = (man ^ claw).transform(back).trim_by_plane(*high)
+        rooted = (man ^ claw).transform(back).trim_by_plane((0.0, 0.0, 1.0), z0 - ROOT_MM)    # what moves, with a foot
+        cast = rooted.trim_by_plane(*high)
         if drawn.is_empty() or cast.is_empty():
             continue
         out = np.array(cast.bounding_box()).reshape(2, 3).mean(0)[:2]
@@ -500,22 +505,25 @@ def press(metal: trimesh.Trimesh, stones, claws: list = ()) -> trimesh.Trimesh:
             v = v.copy()
             v[:, :2] -= (shift * up ** 2)[:, None] * out
             return v
-        taken.append(cast.transform(place))
-        bent.append(cast.refine_to_length(0.1).warp_batch(bend).transform(place))
+        x0, y0, _, x1, y1, _ = claw.transform(back).bounding_box()
+        mid = np.array([(x0 + x1) / 2, (y0 + y1) / 2, 0.0])
+        room = claw.transform(back).translate(tuple(-mid)).scale((ROOM, ROOM, 1.0)).translate(tuple(mid))
+        taken.append(room.trim_by_plane(*high).transform(place))      # no face shared with the casting: no slivers
+        bent.append(rooted.refine_to_length(0.1).warp_batch(bend).transform(place))   # the foot is the stump's own gold
     read = held.rims(metal, stones)   # where each rim stands on the casting
     rooms = []
     for k, stone in enumerate(stones):
         pushed = _pushed_rim(man, stone, read[k], rooms, stones[:k] + stones[k + 1:]) if k in read and held.walled(stone) else None
         if pushed:
-            taken.append(pushed[0])
+            taken.append(pushed[2])          # the room, not the wall in it: no face shared with what stays
             bent.append(pushed[1])
             rooms.append(pushed[2])
     if not bent:
         return metal
     union = lambda solids: m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
     shut = (man - union(taken)) + (union(bent) - union(gems))
-    kept = [b for b in shut.decompose() if b.volume() > FLAKE_MM3]      # faces shared with the casting leave empty shells
-    if len(kept) > sum(b.volume() > FLAKE_MM3 for b in man.decompose()):
+    kept = [b for b in shut.decompose() if b.volume() > CRUMB_MM3]      # faces shared with the casting leave empty shells
+    if len(kept) > sum(b.volume() > CRUMB_MM3 for b in man.decompose()):
         raise ClawError(f'setting left {len(kept)} bodies: a claw or a rim came loose')
     out = seats.manifold_to_trimesh(union(kept))
     made = held.gold_lines(metal, out, stones)
