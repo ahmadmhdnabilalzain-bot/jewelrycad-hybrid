@@ -13,8 +13,10 @@ from __future__ import annotations
 import collections
 import contextlib
 
+import manifold3d as m3d
 import numpy as np
 import yaml
+from scipy.spatial import cKDTree
 
 import castability
 import printers
@@ -168,8 +170,47 @@ def too_fine(metal, order, limit_mm: float) -> list[dict]:
     return [g for g in found if g['mm'] < limit_mm]
 
 
-def measure(field) -> dict:
-    """field: the thickness field of castability.analyse. Returns {wall, wire, gap, detail, spot} (each {mm, at} or
+def _thin_limits() -> dict:
+    """{'wall', 'wire'}: the thickest section that some printer or process still says no to."""
+    printed = [printer_limits(p) for p in pattern_machines().values()]
+    floors = casting_data()['process_floor'].values()
+    return {q: max([x[q][0] for x in printed if q in x] + [x[key][0] for x in floors]) for q, key in
+            (('wall', 'wall_mm'), ('wire', 'filigree_mm'))}
+
+
+def _second_look(metal, field, through, out: dict) -> None:
+    """A wall or wire figure that some machine could refuse is not left to which samples fell where: a patch of about
+    MIN_PATCH_AREA holds some 25 of them, and rg230's .33 lip was read as .54 in five samplings of six. The skin is
+    sampled again, NEAR_TIMES as closely round every place that reads under the limits, and that reading counts."""
+    limits = _thin_limits()
+    kinds = {'wall': WALL_CLASSES, 'wire': ROD_CLASSES}
+    thin = {q: through & np.isin(field['cls'], c) & (field['T'] < limits[q]) for q, c in kinds.items()}
+    at = field['P'][thin['wall'] | thin['wire']]
+    if not len(at):
+        return
+    # the written metal is closed as a rule: building the solid anew takes 106 s on 1.5 M faces
+    # (not metal.triangles, which the mesh would keep)
+    solid = m3d.Manifold(m3d.Mesh(np.asarray(metal.vertices, np.float32), np.asarray(metal.faces, np.uint32)))
+    bodies = [solid] if solid.status() == m3d.Error.NoError and not solid.is_empty() \
+        else castability.solid_bodies(metal.vertices.view(np.ndarray)[metal.faces])
+    again = castability.thickness_field(bodies, near=at)
+    graph = castability.sample_graph(again)
+    again['cls'] = castability.classify_regions(again, graph, None)[0]
+    graph = castability.sample_graph(again)
+    close = np.isfinite(cKDTree(at).query(again['P'], distance_upper_bound=castability.NEAR_MM / 2, workers=-1)[0])
+    stands = _through(again) & close
+    for q, classes in kinds.items():
+        found = _thinnest(again, graph, stands & np.isin(again['cls'], classes), again['T'])
+        if found and found['mm'] < limits[q]:
+            out[q] = found
+        elif out[q] and out[q]['mm'] < limits[q]:      # the first sampling's thin place did not stand up
+            rest = through & np.isin(field['cls'], classes) & ~thin[q]
+            out[q] = _thinnest(field, castability.sample_graph(field), rest, field['T'])
+
+
+def measure(field, metal=None) -> dict:
+    """metal: the mesh `field` was sampled from, for a second look at thin places (`_second_look`).
+    field: the thickness field of castability.analyse. Returns {wall, wire, gap, detail, spot} (each {mm, at} or
     None: the piece has none) and size_mm. gap: the narrowest place a slot reaches, because where it closes it fuses.
     spot: the thinnest patch of at least SPOT_AREA_MM2, any shape."""
     graph = castability.sample_graph(field)
@@ -181,6 +222,8 @@ def measure(field) -> dict:
            'wire': _thinnest(field, graph, through & np.isin(classes, ROD_CLASSES), thickness)}
     out['gap'] = _thinnest(field, graph, open_space & (cosine < FACING['gap']), width)
     out['detail'] = next(iter(_grooves(field, graph, width, open_space & (cosine < FACING['detail']))), None)
+    if metal is not None:
+        _second_look(metal, field, through, out)
     out['spot'] = _thinnest(field, graph, through, thickness, SPOT_AREA_MM2)
     out['size_mm'] = np.ptp(field['P'], 0).round(2).tolist()
     return out
@@ -335,7 +378,7 @@ def table(metal, order, field=None) -> dict:
         return {'measures': None, 'printers': {n: dict(refused) for n in machines},
                 'casting_process': {p: dict(refused) for p in data['process_floor']},
                 'casters': {n: dict(refused) for n in casters}}
-    measures = measure(field)
+    measures = measure(field, metal)
     measures['detail'] = next(iter(_all_grooves(metal, field)), None)
     short: list = []
     found, unmeasured = cuts.find(metal, short=short)
