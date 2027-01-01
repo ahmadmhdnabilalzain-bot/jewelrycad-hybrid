@@ -721,7 +721,13 @@ def beak() -> m3.Manifold:
         apart.append((line - (.12 * sunk ** 2 * (3 - 2 * sunk))[:, None] * up, up))         # each end dives into the strap
     parts = [beak_field().solid(), *(wire(*line, RIDGE_WIRE) for line in apart)]
     parts += [ball(line[0], RIDGE_WIRE / 2) for line, _ in ridge_lines()] + [ridge_seam()]
-    parts += [wire(*laid(Face(), spline(mm(px), .06, True), 0.10), NOSTRIL_WIRE, True) for px in traced.NOSTRILS]
+    for px in traced.NOSTRILS:                     # in two halves that meet in its point: one skin round it would cross itself there
+        line, up = laid(Face(), spline(mm(px), .06, True), 0.10)
+        tip = int(np.argmin(line[:, 1]))
+        line, up = np.roll(line, -tip, 0), np.roll(up, -tip, 0)
+        line, up, top = np.vstack([line, line[:1]]), np.vstack([up, up[:1]]), int(np.argmax(line[:, 1]))
+        parts += [wire(line[half], up[half], NOSTRIL_WIRE) for half in (slice(None, top + 2), slice(top - 1, None))]
+        parts.append(ball(line[0], NOSTRIL_WIRE / 2))
     parts += [ball(laid(Face(), mm([px]), 0.42)[0][0], 0.48) for px in traced.BEAK_GRAINS]
     return union(parts)
 
