@@ -2,7 +2,7 @@
 
 - Photo: The Metropolitan Museum of Art, 1983.135.11. Public domain (open access, isPublicDomain true): https://www.metmuseum.org/art/collection/search/453205
 - **A copy for study. Not for sale, not to be worn, not for advertising: the face carries sacred names.**
-- **Not finished until a person who reads Arabic has approved sheet.jpg.** Nobody has yet. No word was typed or guessed: the photo's strokes are followed.
+- **Not finished until a person who reads Arabic has approved `reader.jpg` (15 numbered questions).** Nobody has yet. No word was typed or guessed: the photo's strokes are followed.
 - The writing is cut mirrored, as on the original. The print reads right; sheet.jpg has the flipped picture for the reader.
 - The original is silver (cast and engraved, 29 mm high, 27 mm across, 17 g). Ours is 22k gold. The same solid in silver would weigh 16.6 g with the thicker waist.
 - Front from DP299947.jpg, the rest from DP304313.jpg and sf1983-135-11b.jpg. Cut the first down with `python build.py cut DP299947.jpg front.png`.
