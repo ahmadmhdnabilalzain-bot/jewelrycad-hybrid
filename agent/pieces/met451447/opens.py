@@ -44,13 +44,14 @@ def pin_report(pin, halves, axis, out: int, key_deg: float) -> dict:
     free = [(turned(pin, axis, key_deg, out * d) ^ h).volume() for d in OUT_MM for h in halves]
     turn = [(turned(pin, axis, a) ^ h).volume() for a in np.linspace(0, key_deg, 7) for h in halves]
     return {'worn, touches mm3': round(sum((pin ^ h).volume() for h in halves), 4), 'worn, pulled: stopped': max(met) > TOUCH,
-            f'turns {key_deg:.0f} degrees to its keyway, meets at most mm3': round(max(turn), 4),
+            f'turns {key_deg:.0f} degrees to its keyway, meets at most mm3 (the front one: its leaf springs over the rib)': round(max(turn), 4),
+            'free to turn in wear, degrees': [next((w * a for a in range(1, 181) if sum((turned(pin, axis, w * a) ^ h).volume() for h in halves) > TOUCH), None)
+                                              for w in (-1, 1)],
             'then drawn out, meets at most mm3': round(max(free), 4)}
 
 
 def main(light: bool) -> None:
-    with frame.weight(light):
-        cast = dict(armlet.castings())
+    cast = dict(armlet.castings_apart(light))
     left, right = cast['left'], cast['right']
     front = line(lambda m: armlet._tilted(clasp.HINGE.place(m)), (0, 0, 0), (0, 0, 1))
     rear = line(hoop._on_pin, (0, 0, 0), (0, 1, 0))
@@ -59,7 +60,7 @@ def main(light: bool) -> None:
     print('rear pin', pin_report(cast['pin_rear'], (left, right), rear, -1, 180), flush=True)
     opened, both = 0, m3d.Manifold.batch_boolean([left, cast['pin_rear']], m3d.OpType.Add)
     way = min((1, -1), key=lambda w: (turned(right, rear, w) ^ both).volume())
-    for a in (1, 3, 6, 10, 15, 20, 25, 30, 35, 40):
+    for a in (1, 3, 6, 10, 15, 20, *range(22, 76)):
         if (turned(right, rear, way * a) ^ both).volume() > TOUCH:
             print('touches at degrees', a, flush=True)
             break
