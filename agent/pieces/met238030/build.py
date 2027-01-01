@@ -31,7 +31,7 @@ import export
 import final_check
 import seats
 import traced
-from bench import camera, checklist, finish, look, piece, pin_catch
+from bench import camera, checklist, finish, forms, look, piece, pin_catch
 from bench.solids import resampled, spline
 
 WALLS = {'standard': 0.68, 'lightweight': 0.55}         # mm of shell under the feathers: over 25 g cloth does not carry it. decided
@@ -464,7 +464,8 @@ def scale_line(arch, legs: float) -> np.ndarray:
 
 
 def scale_rope(ground, arch, legs: float = LEGS) -> tuple[np.ndarray, np.ndarray]:
-    return laid(ground, scale_line(arch, legs), ROPE_LIFT, 0.22)     # stiff enough to turn the dome's edge without a kink
+    line = scale_line(arch, legs)
+    return laid(ground, run_in(line) if isinstance(ground, Dome) else line, ROPE_LIFT, 0.22)     # stiff enough to turn the dome's edge without a kink
 
 
 def sheet(ground, arch, over: float = 0.0) -> m3.Manifold:
@@ -488,7 +489,7 @@ def head_feathers() -> m3.Manifold:
 
 
 def head_arches() -> list[np.ndarray]:
-    return [mm(arch) for arch in traced.SCALES]
+    return [mm(arch) for arch in (*traced.SCALES, *traced.LOST_SCALES)]
 
 
 # ---------------------------------------------------------------- eyes
@@ -498,13 +499,14 @@ class Eye:
     """The frame of one eye: Z out of the dome, at the middle of its stone."""
     at: np.ndarray
     axes: np.ndarray                                     # rows: x, y, z
+    side: int = 0                                        # 0 the left one on the photo, 1 the right
 
     @classmethod
     def on(cls, pixel) -> Eye:
         at, up = Dome().lay(mm([pixel]))
         z = unit(up[0] + [0, 0, EYE_UP])
         x = unit(np.cross([0, 1, 0], z))
-        return cls(at[0], np.stack([x, np.cross(z, x), z]))
+        return cls(at[0], np.stack([x, np.cross(z, x), z]), int(pixel[0] > traced.MIDDLE[0]))
 
     @property
     def frame(self) -> np.ndarray:
@@ -543,89 +545,73 @@ def round_line(radius: float, step: float = ROPE_STEP) -> np.ndarray:
     return np.linspace(0, 2 * np.pi, int(2 * np.pi * radius / step), endpoint=False)
 
 
-def bezel(cups: bool = True) -> m3.Manifold:
-    """The stone's cup, in the eye's frame: a plain wall, and cups on tongues over it that will be pressed to the stone."""
-    r0 = STONE / 2 + BEZEL_FIT
-    a = round_line(r0)
-    section = [(LEDGE_R - .2, BASE), (r0 + BEZEL_WALL, BASE), (r0 + BEZEL_WALL + .06, -2.7), (LEDGE_R - .2, -2.7)]
-    wall = skin(np.stack([np.stack([r * np.cos(a), r * np.sin(a), np.full_like(a, SEAT + z)], 1) for r, z in section][::-1], 1), True)
-    floor = m3.Manifold.cylinder(2.3 + SEAT + .01, LEDGE_R, LEDGE_R, 160).translate((0, 0, -2.3))
-    return union([wall, floor, *(setting_petal(k) for k in range(PETALS_ROUND if cups else 0))])
+SHELLS, FIRST = 17, 92.0                                # photo: shells of the setting, one of them at 92 degrees on both eyes
+SHELL_IN, SHELL_CUSP, SHELL_BACK = 3.965, 4.66, 4.93    # photo: mm from the middle to a lip's front, to the point between two, to the back
+LIP = 0.120                                             # half its top, mm: a narrow light line; it widens to .30 and more below. decided
+LIP_DRAFT, LIP_HIGH, LIP_LEAN = 0.20, 0.95, 0.10        # mm a side per mm down; its middle over the stone's edge; its fall to the rope. decided
+SHELL_DEEP, SHELL_ROUND = 0.50, 0.26                    # mm of the hollow, and of the round at its floor. decided
+SHELL_GRID = 0.03                                       # mm
 
 
-def setting_petal(k: int, set_: bool = False, lip: bool = False) -> m3.Manifold:
-    """photo: a wide shell with a round lip, one shoulder to shoulder with the next, no two alike, the rope close behind them.
-    Each stands on a tongue of its own. As cast it is clear of the stone; `set_`: the same cup with its tongue bent until
-    the cup touches the stone. Nothing is added or taken away by that. `lip`: only the skin of its lip, which is rubbed bright."""
-    dice = np.random.default_rng(1860 + k)
-    wide = CUP_RIM[0] * dice.uniform(.97, 1.01)
-    turn, lean, up, where, wave = dice.uniform([-.4, -3, -.04, 0, .6], [.4, 3, .04, 6.28, 1])
-    a = round_line(.6, .05)
-    uneven = 1 + .022 * wave * np.sin(2 * a + where) + .014 * wave * np.sin(3 * a + 2 * where)      # as made by hand
-
-    def full(v: np.ndarray) -> np.ndarray:
-        return np.sign(v) * np.abs(v) ** (2 / CUP_SQUARE)
-
-    def ring(half_wide: float, half_deep: float, z: float, middle: float, tilt: float, hand: float = 0.0) -> np.ndarray:
-        by = 1 + hand * (uneven - 1)
-        q, t = half_deep * full(np.sin(a)) * by, np.radians(tilt)
-        return np.c_[half_wide * full(np.cos(a)) * (1 + CUP_FAN * np.sin(a) * (half_wide > TONGUE[0] / 2 + .01)) * by, middle + q * np.cos(t), SEAT + z + q * np.sin(t) + .8 * hand * (uneven - 1)]
-
-    deep, high, lean = CUP_RIM[1], CUP_HIGH + up, CUP_LEAN + lean
-    sin, cos = np.sin(np.radians(lean)), np.cos(np.radians(lean))
-    middle = STONE / 2 + CUP_OFF + (deep + CUP_WIRE / 2) * cos
-    foot = STONE / 2 + BEZEL_FIT + TONGUE[1] / 2
-
-    def bowl(less: float, depth: float, over: float = 0.0) -> np.ndarray:
-        """Half a hollow egg that hangs from the lip, square to it: `less` in from the lip's middle, `depth` deep."""
-        rows = [(1, -over)] if over else []
-        rows += [((1 - d ** 2.3) ** (1 / 2.3), d) for d in np.sin(np.linspace(0, np.pi / 2, 16))]
-        return np.stack([ring((wide - less) * max(c, .04), (deep - less) * max(c, .04), high, middle, lean, c)
-                         + depth * d * np.array([0, sin, -cos]) for c, d in rows])
-
-    rim = ring(wide, deep, high, middle, lean, 1)
-    way = np.broadcast_to([0., -sin, cos], rim.shape)
-    top = high - (deep - .10) * sin - .05                # the tongue ends inside the cup's inner wall
-    tongue = [ring(w / 2, TONGUE[1] / 2, z, foot, 0) for w, z in ((FOOT, BASE - .4), *((FOOT, z) for z in np.linspace(BASE, top, 9)))]
-    cup = skin(bowl(-(CUP_WIRE / 2 - .01), CUP_DEEP + .25)[::-1]) + skin(np.stack(tongue)).trim_by_plane((0, sin, -cos), -(SEAT + high) * cos + middle * sin)
-    cup = cup - skin(bowl(CUP_IN, CUP_DEEP, 1.0)[::-1]) + wire(rim, way, CUP_WIRE, True)
-    drop = m3.Manifold.cylinder(9, STONE / 2 + BEZEL_FIT, STONE / 2 + BEZEL_FIT, 360).translate((0, 0, SEAT + BASE))
-    h = np.linspace(0, 1, 25)                            # a shallow hollow under the lip, so that the lip is what touches the stone
-    groove = np.c_[STONE / 2 + BEZEL_FIT + BACKED * np.sin(np.pi * h) ** 1.2, SEAT + .09 + h * (top - .11)]
-    drop += m3.Manifold.revolve(m3.CrossSection([np.vstack([[3.5, groove[0, 1]], groove, [3.5, groove[-1, 1]]])]), 360)
-    cup -= drop                                          # the stone's way in
-    if set_:
-        by = pressed(cup, foot, k)
-        cup = by(wire(rim, way, CUP_WIRE + .05, True) if lip else cup)
-    return cup.rotate((0, 0, 360 * (k + .5) / PETALS_ROUND + turn - 90))
+@lru_cache(maxsize=2)
+def shell_lines(eye_: int) -> tuple[np.ndarray, np.ndarray]:
+    """(the scalloped front, all lips), points on the lips' middles. photo: wide shells, straight at the back, round in front,
+    each pair sharing one wall; no two alike."""
+    dice, turn = np.random.default_rng(1860 + eye_), 2 * np.pi / SHELLS
+    edge = np.radians(FIRST) + turn * (np.arange(SHELLS) + .5) + dice.uniform(-.028, .028, SHELLS)
+    near, cusp = SHELL_IN + dice.uniform(-.01, .065, SHELLS), SHELL_CUSP + dice.uniform(-.06, .05, SHELLS)
+    t = np.linspace(-1, 1, 200)
+    t = np.sign(t) * (1 - (1 - np.abs(t)) ** 1.6)
+    front, rest = [], [SHELL_BACK * np.stack([np.cos(round_line(5, .01)), np.sin(round_line(5, .01))], 1)]
+    for k in range(SHELLS):
+        a, c = edge[k - 1] - (2 * np.pi if k == 0 else 0), edge[k]
+        point = np.where(t < 0, cusp[k - 1], cusp[k])
+        r, th = point - (point - near[k]) * (1 - np.abs(t) ** 1.85) ** (1 / 1.85), (a + c) / 2 + t * (c - a) / 2
+        front.append(np.stack([r * np.cos(th), r * np.sin(th)], 1))
+        wall = np.linspace(cusp[k], SHELL_BACK, 40)
+        rest.append(np.stack([wall * np.cos(c), wall * np.sin(c)], 1))
+    front = np.vstack(front)
+    return front, np.vstack([front, *rest])
 
 
-def pressed(cup: m3.Manifold, foot: float, k: int):
-    """How the setter leaves the cast cup, as a move of its metal: its tongue an arc over TONGUE_FREE whose middle keeps its length, the cup over it
-    turned whole, until it touches the stone."""
+def frill(eye_: int) -> m3.Manifold:
+    """photo: one unbroken frill of shells round the stone, in the eye's frame. Cast where it stays: nothing of it is bent."""
+    front, lips = shell_lines(eye_)
+    g = np.arange(-5.4, 5.4, .02)
+    at = np.stack(np.meshgrid(g, g, indexing='ij'), -1).reshape(-1, 2)
+    to_lip = cKDTree(lips).query(at)[0].reshape(len(g), len(g))
+    out = (cKDTree(front).query(at)[0] * np.where(inside(front, at), 1, -1)).reshape(len(g), len(g))      # + towards the stone
+    wave = list(zip((5, 9, 14, 23), (.022, .018, .014, .008), np.random.default_rng(7 + eye_).uniform(0, 6.28, 4)))
 
-    def bend(p: np.ndarray, by: float) -> np.ndarray:
-        up = p[:, 2] - SEAT - BASE
-        t = by * np.clip(up / TONGUE_FREE, 0, 1)
-        on, over, arc = p[:, 1] - foot, np.maximum(up - TONGUE_FREE, 0), TONGUE_FREE / by
-        return np.stack([p[:, 0], foot - arc * (1 - np.cos(t)) + on * np.cos(t) - over * np.sin(t),
-                         SEAT + BASE + np.minimum(up, 0) + arc * np.sin(t) + on * np.sin(t) + over * np.cos(t)], -1)
+    def metal(p: np.ndarray) -> np.ndarray:
+        where = ((p[:, :2] - g[0]) / .02).T
+        lip, ahead = (map_coordinates(f, where, order=1, mode='nearest') for f in (to_lip, out))
+        r, th, z = np.hypot(p[:, 0], p[:, 1]), np.arctan2(p[:, 1], p[:, 0]), p[:, 2] - SEAT
+        high = LIP_HIGH - LIP_LEAN * (r - SHELL_IN) + sum(a * np.sin(n * th + q) for n, a, q in wave)      # as made by hand
+        half = LIP + LIP_DRAFT * np.clip(high - z, 0, .45)
+        wall = np.where(z < high, lip, np.hypot(lip, z - high)) - half
+        floor = np.maximum(z - high + SHELL_DEEP, ahead - half)
+        d = np.minimum(wall, floor) - np.maximum(SHELL_ROUND - np.abs(wall - floor), 0) ** 2 / (4 * SHELL_ROUND)
+        return np.maximum.reduce([d, BASE - z, r - 5.05])
 
-    at = np.asarray(cup.refine_to_length(.1).to_mesh().vert_properties)[:, :3].astype(float)
-    at = at[at[:, 2] > SEAT + .02]
-    low, high = 1e-6, np.radians(50)
-    for _ in range(16):
-        half = (low + high) / 2
-        p = bend(at, half)
-        free = (np.hypot(p[:, 0], p[:, 1]) - stone_radius(p[:, 2] - SEAT - .01)).min() > TOUCH
-        low, high = (half, high) if free else (low, half)
-    BENT[k] = low
+    box = [[-5.1, -5.1, SEAT + BASE - .05], [5.1, 5.1, SEAT + 1.3]]
+    return seats.trimesh_to_manifold(forms.solid((forms.Stroke(forms.Shape(metal, box)),), SHELL_GRID))
 
-    def drawn(v: np.ndarray) -> np.ndarray:              # under the stone's edge, out of sight, the 0.03 mm it moves there is not drawn
-        w = np.clip((v[:, 2] - SEAT + .04) / .2, 0, 1)[:, None]
-        return v + w * w * (3 - 2 * w) * (bend(v, low) - v)
 
-    return lambda part: part.refine_to_length(.1).warp_batch(drawn)
+def way_in(e: Eye) -> m3.Manifold:
+    """The stone's way, from behind: a round channel through the head, and the stone's own shape where the frill stops it."""
+    z = np.r_[.05, np.linspace(.3, 1.6, 40)]
+    r = np.r_[STONE / 2 + BEZEL_FIT, stone_radius(z[1:] - .01) + TOUCH]
+    line = np.vstack([[0, -4], [STONE / 2 + BEZEL_FIT, -4], np.c_[r, z], [0, 1.6]])
+    return e.place(m3.Manifold.revolve(m3.CrossSection([line]), 360).translate((0, 0, SEAT)))
+
+
+def back_ring(e: Eye) -> m3.Manifold:
+    """Cast apart: pushed in behind the stone and laser welded to the channel at its rear edge, off the stone."""
+    r = STONE / 2 + BEZEL_FIT + .0006                    # drawn a hair into the channel's wall, so that the joined body is one
+    line = [[RING_IN, -RING_DEEP], [r, -RING_DEEP], [r, .1], [RING_IN, .1]]
+    bed = seats.flat_seat_cutter('oval', STONE, STONE, 1)          # the engine's cut: it leaves a record that the sign-off reads
+    return e.place((m3.Manifold.revolve(m3.CrossSection([line]), 360) - bed).translate((0, 0, SEAT)))
 
 
 @lru_cache(maxsize=1)
@@ -643,94 +629,116 @@ def stone_radius(z: np.ndarray) -> np.ndarray:
     return np.interp(z, *stone_profile(), right=0.0)
 
 
-BENT: dict[int, float] = {}                             # rad each cup was bent, for the numbers on the sheet
-BACKED = 0.055                                          # mm
-TOUCH = 0.008                                           # mm left where a cup touches: two skins on one place cannot be told apart
-CUP_RIM, CUP_WIRE = (0.570, 0.45), 0.30                 # photo: half a cup's width and depth to the middle of its lip; the lip's round
-CUP_HIGH, CUP_DEEP, CUP_LEAN = 0.86, 0.36, -24          # mm of the lip over the stone's edge, mm deep; deg it looks to the stone, as cast. decided
-CUP_SQUARE, CUP_FAN = 2.15, 0.11                         # photo: fuller than an oval (2), and wider towards the rope, as a shell
-CUP_OFF = 0.06                                          # mm the cups start outside the stone: it drops in past them
-CUP_IN = 0.21                                           # mm the hollow lies inside the lip's middle
-BASE, LEDGE_R = -0.50, 3.72                             # the tongues start this far under the stone's edge, in a trench it hides; the ledge in it
-FOOT = 1.18                                             # mm a tongue is wide
-TONGUE, TONGUE_FREE = (0.84, 0.35), 0.70                # mm thick is the second; the height over which it bends, measured. decided
+TOUCH = 0.01                                            # mm left where the frill touches the stone: two skins on one place cannot be told apart
+BASE = -0.50                                            # mm under the stone's edge: there the frill stands on the head
+RING_IN, RING_DEEP = 3.10, 0.80                         # mm: the ring behind the stone; its weld is the second away from the agate. decided
 
 
 ROPE_RING, INNER_RING, OUTER_RING = 5.19, 5.70, 7.0     # photo: radii of the wires round an eye
+RING_LIFT, RUN_IN = 0.20, 1.3                            # mm of its middle over the head; how near a feather's rope ends that is carried on to it. decided
 
 
-TRENCH = 4.66                                           # mm: the room the cups' tongues stand in, closed behind by the rope's solder
+RING_UP = (0.0, 0.30)                                   # photo: the outer ring lies a little above the stone's middle
 ROPE_LEVEL = 0.6                                        # of the head's fall round the eye that the rope does not follow. photo
-ROPE_STANDS = 0.20                                      # mm: round the cups it stands free by half, as round as on the head. photo
+ROPE_STANDS = 0.52                                      # mm: its middle over the head; it lies close behind the shells. photo
 
 
-def eye(e: Eye, set_: bool = False) -> m3.Manifold:
-    wound = e.ring(ROPE_RING, ROPE_STANDS, round_line(ROPE_RING))
+def outer_ring(a: np.ndarray) -> np.ndarray:
+    """How far the outer ring runs from the eye's middle at each angle."""
+    return OUTER_RING + RING_UP[0] * np.cos(a) + RING_UP[1] * np.sin(a)
+
+
+def eye(e: Eye) -> m3.Manifold:
+    a = round_line(ROPE_RING)
+    wound = e.ring(ROPE_RING, ROPE_STANDS, a)
     low = (wound[0] - e.at) @ e.axes[2]
-    wound = wound[0] + (ROPE_LEVEL * (low.max() - low))[:, None] * e.axes[2], wound[1]      # the head falls away, the rope stays behind the cups
-    parts = [e.place(bezel(not set_)), rope(*wound, ROPE, True), wire(*e.ring(INNER_RING, 0.12, round_line(INNER_RING)), 0.40, True),
-             wire(*round_again(*e.ring(OUTER_RING, 0.16, round_line(OUTER_RING), True)), 0.54, True)]
+    wound = wound[0] + (ROPE_LEVEL * (low.max() - low))[:, None] * e.axes[2], wound[1]      # the head falls away, the rope stays behind the shells
+    a = round_line(OUTER_RING)
+    parts = [rope(*wound, ROPE, True), wire(*e.ring(INNER_RING, 0.12, round_line(INNER_RING)), 0.40, True),
+             wire(*round_again(*e.ring(outer_ring(a), RING_LIFT, a, True)), 0.54, True)]
     a = round_line(5.0)
     low = (e.ring(ROPE_RING, 0, a)[0] - e.at) @ e.axes[2]
     up = (ROPE_LEVEL * (low.max() - low))[:, None] * e.axes[2]
     corner = lambda r, z, k: e.ring(r, z, a)[0] + k * up
-    parts.append(skin(np.stack([corner(TRENCH - .2, ROPE_STANDS - .06, 1), corner(4.95, ROPE_STANDS - .06, 1), corner(5.19, ROPE_STANDS - .2, 1),
-                                corner(5.50, ROPE_STANDS - .16, 1), corner(5.70, .12, 0), corner(5.66, -.4, 0), corner(TRENCH - .2, -.4, 0)], 1), True))          # solder between cup, rope and ring: no slit a printer would close
+    parts.append(skin(np.stack([corner(4.6, ROPE_STANDS - .06, 1), corner(4.95, ROPE_STANDS - .06, 1), corner(5.19, ROPE_STANDS - .2, 1),
+                                corner(5.50, ROPE_STANDS - .16, 1), corner(5.70, .12, 0), corner(5.66, -.4, 0), corner(4.6, -.4, 0)], 1), True))          # solder between frill, rope and ring: no slit a printer would close
     parts += [wire(*line, LOOP_WIRE) for line in scallops(e)]
-    cup = seats.flat_seat_cutter('oval', STONE, STONE, 9)          # the engine's cut: it leaves a record that the sign-off reads
-    parts[1:] = [union(parts[1:]) - trench(e)]
-    cut = union(parts) - e.place(cup.translate((0, 0, SEAT)))
-    return union([cut, *(e.place(setting_petal(k, True)) for k in range(PETALS_ROUND))]) if set_ else cut      # bent after the cut
-
-
-def trench(e: Eye) -> m3.Manifold:
-    """The room round the ledge that the cups' tongues stand and bend in."""
-    return e.place((m3.Manifold.cylinder(4, TRENCH, TRENCH, 240) - m3.Manifold.cylinder(4, LEDGE_R, LEDGE_R, 240)).translate((0, 0, SEAT + BASE)))
+    wall = m3.Manifold.cylinder(2.3 + SEAT + BASE + .1, 4.84, 4.90, 200).translate((0, 0, -2.3))           # the channel's wall, down into the head
+    return union([*parts, e.place(union([wall, frill(e.side)]))])
 
 
 def scallops(e: Eye) -> list[tuple[np.ndarray, np.ndarray]]:
     """photo: 17 small arches between the two plain rings."""
     n, t = 17, np.linspace(0, np.pi, 40)
-    return [e.ring(5.80 + 0.86 * np.sin(t), 0.075, 2 * np.pi * (k + .5) / n + 0.47 * 2 * np.pi / n * np.cos(t), True) for k in range(n)]
+    out = []
+    for k in range(n):
+        a = 2 * np.pi * (k + .5) / n + 0.47 * 2 * np.pi / n * np.cos(t)
+        out.append(e.ring(5.80 + (outer_ring(a) - 6.18) * np.sin(t), 0.075, a, True))
+    return out
 
 
 def eye_notch(e: Eye) -> m3.Manifold:
-    """Patina: the notches between the petals, under their dishes."""
-    notch = m3.Manifold.cylinder(1.05, 4.62, 4.62, 160) - m3.Manifold.cylinder(1.05, STONE / 2, STONE / 2, 160)
-    return e.place(notch.translate((0, 0, SEAT - .63)))
+    """Patina: the gap between the frill and the stone, and the shells' fronts down in it."""
+    front = m3.CrossSection([ordered(shell_lines(e.side)[0])]).offset(-.06, m3.JoinType.Round)
+    return e.place((m3.Manifold.extrude(front, 1.25) - m3.Manifold.cylinder(1.25, 3.99, 3.99, 160)).translate((0, 0, SEAT - .62)))
+
+
+def ordered(ring: np.ndarray) -> np.ndarray:
+    return ring[np.argsort(np.arctan2(ring[:, 1], ring[:, 0]), kind='stable')]
 
 
 def eye_petals(e: Eye) -> m3.Manifold:
-    """photo: the petals themselves are darker than the wires round them."""
-    ring = m3.Manifold.cylinder(3.6, 5.00, 5.00, 160) - m3.Manifold.cylinder(3.6, STONE / 2, STONE / 2, 160)
-    lips = union([setting_petal(k, True, True) for k in range(PETALS_ROUND)])
-    return e.place(ring.translate((0, 0, SEAT - .40)) - lips)
+    """photo: the shells' hollows are darker than their lips and the wires round them."""
+    line = [[4.02, -.4], [5.0, -.4], [5.0, LIP_HIGH - .13], [4.02, LIP_HIGH - .03]]
+    return e.place(m3.Manifold.revolve(m3.CrossSection([line]), 360).translate((0, 0, SEAT)))
 
 
 def eye_shade(e: Eye) -> m3.Manifold:
     """Patina: both sides of the rope, and the floor along the rings and arches."""
-    parts = [e.band(5.42, 5.56, .14, -.1), e.band(5.80, 5.95, .04, -.2), e.band(6.66, 7.33, .10, -.2)]
+    parts = [e.band(5.42, 5.56, .14, -.1), e.band(5.80, 5.95, .04, -.2), e.band(outer_ring(round_line(5.0)) - .36, outer_ring(round_line(5.0)) + .36, .10, -.2)]
     return union(parts + [shade(at, up, 0.23, 0.12) for at, up in scallops(e)])
 
 
 def eye_clear(e: Eye) -> m3.Manifold:
-    """No feather runs into the eye: what is cut from them."""
-    return e.place(m3.Manifold.cylinder(9, 7.12, 7.12, 160).translate((0, 0, -3)))
+    """What is cut from the feathers: all that lies inside the middle of the outer ring. They run up to the ring and go under it."""
+    a = round_line(OUTER_RING)
+    return prism(e.ring(outer_ring(a) + .10, 0, a)[0][:, :2], -3, 16)
 
 
-def pocket(e: Eye) -> m3.Manifold:
-    """The room under a stone, cut from the front down to the head's own shell: less gold in the cup, and the bowl behind stays
-    closed, as on the photo of the back. The investment leaves it in front, before the stone goes in. decided"""
-    return e.place(m3.Manifold.cylinder(6, POCKET / 2, POCKET / 2, 96).translate((0, 0, -3))) - dome_solid(0)
+def run_in(line: np.ndarray) -> np.ndarray:
+    """A feather's rope carried on to the ring round the eye, where it ends near it. photo"""
+    for px in traced.EYES:
+        e = Eye.on(px)
+        a = round_line(OUTER_RING)
+        ring = e.ring(outer_ring(a), 0, a)[0][:, :2]
+        tree, middle = cKDTree(ring), ring.mean(0)
+        for _ in range(2):
+            line = line[::-1]
+            far, tip = tree.query(line[-1])[0], tree.query(line[len(line) // 2])[0]
+            if inside(ring, line[-1:])[0] or far > (RUN_IN if line[-1][1] > middle[1] else RUN_IN / 2) or far > tip - .3:
+                continue
+            at, way = line[-1], unit(line[-1] - line[-4])
+            more = []
+            while not inside(ring, at[None])[0] and len(more) < 80:
+                to = unit(ring[tree.query(at)[1]] - at)
+                way = unit(way + .09 * to)
+                at = at + ROPE_STEP * way
+                more.append(at)
+            more += [at + ROPE_STEP * k * unit(middle - at) for k in range(1, 9)]
+            line = np.vstack([line, more])
+    return line
+
+
+RINGS = ('ring behind the left eye', 'ring behind the right eye')
 
 
 def stones() -> list[export.Stone]:
     """The agates: banded, the bands lying level, so that the round cut shows them as rings."""
     out = []
-    for px in traced.EYES:
+    for px, ring in zip(traced.EYES, RINGS):
         e = Eye.on(px)
         out.append(export.Stone('cabochon', (STONE, STONE), tuple(e.at + (SEAT + .01) * e.axes[2]), tuple(e.axes[2]), 'bezel',
-                                tuple(e.axes[0]), material='banded_agate'))
+                                tuple(e.axes[0]), material='banded_agate', extra={'set_before': ring, 'from_behind': True}))
     return out
 
 
@@ -1012,24 +1020,23 @@ LEDGE, LEDGE_WIDE = 1.2, 4.0                            # mm: how thick, and wid
 
 # ---------------------------------------------------------------- the casting
 
-DROPS = [(-16.26, -10.36, 1.97, .24)]                   # x, y, z, radius: solder run into a nook 0.2 mm wide where two ropes cross
+DROPS = [(-16.26, -10.36, 1.97, .24), (-15.96, -1.62, 6.50, .15)]                   # x, y, z, radius: solder run into nooks 0.2 mm wide where two ropes meet
 
 
-def cast(wall: float, set_: bool = False) -> m3.Manifold:
-    """All that is cast but the pin back's two pads; `set_`: with the cups bent to the stones."""
+def cast(wall: float) -> m3.Manifold:
+    """All that is cast in one but the pin back's two pads; the two rings behind the stones are cast apart (`back_ring`)."""
     eyes = [Eye.on(px) for px in traced.EYES]
     worn = head_feathers() - union([eye_clear(e) for e in eyes])
     half = len(traced.TUFTS) // 2
-    head = union([dome_solid(0), worn, beak(), forehead()]) - union([trench(e) for e in eyes])
-    front = union([head, *(eye(e, set_) for e in eyes), *(ear(px) for px in traced.EARS),
+    front = union([dome_solid(0), worn, beak(), forehead(), *(eye(e) for e in eyes), *(ear(px) for px in traced.EARS),
                    tuft(traced.TUFTS[:half]), tuft(traced.TUFTS[half:])])
     hollow = union([dome_solid(wall), bowl_dip(wall)])
     shell = front - hollow - nostrils()
     drops = [m3.Manifold.sphere(r, 40).translate((x, y, z)) for x, y, z, r in DROPS]
     whole = union([shell, rim(), within(safety_loop()), *drops])
-    whole = outer_shell(seated(whole) - union([pocket(e) for e in eyes])).set_tolerance(WELD).simplify(FACET)
+    whole = outer_shell(seated(whole)).set_tolerance(WELD).simplify(FACET)
     # joined last and finer: within WELD the strap's small rounds would be flattened to 11 degrees a facet
-    return outer_shell(whole.set_tolerance(WELD / 10) + strap())
+    return outer_shell((whole.set_tolerance(WELD / 10) + strap()) - union([way_in(e) for e in eyes]))
 
 
 def patina() -> tuple[m3.Manifold, m3.Manifold]:
@@ -1090,11 +1097,14 @@ def build(photo: Path, light: bool = False) -> piece.Piece:
     wall = WALLS['lightweight' if light else 'standard']
     shell = cast(wall)
     pin = pin_back(shell)
-    metal = seats.manifold_to_trimesh(pin.fit(shell))
-    order = checklist.Order('brooch', '18k', 'yellow', design='met238030', stone='cz',
+    head = pin.fit(shell)
+    rings = [back_ring(Eye.on(px)) for px in traced.EYES]
+    parts = [('head', head), *zip(RINGS, [r - head for r in rings])]
+    metal = seats.manifold_to_trimesh(outer_shell(union([head, *rings])))
+    order = checklist.Order('brooch', '18k', 'yellow', design='met238030', stone='cz', joint='laser welded',
                             pin=replace(pin.record, at=tuple(round(v, 6) for v in pin.record.at)))
     return piece.Piece(metal, stones(), order, the_camera(), [final_check.ReadStones('centre', 'cabochon', 2, STONE)],
-                       findings=pin.findings(), remarks=REMARKS, as_set=seats.manifold_to_trimesh(pin.fit(cast(wall, True))),
+                       findings=pin.findings(), remarks=REMARKS, parts=tuple((n, seats.manifold_to_trimesh(m)) for n, m in parts),
                        plated=tuple((name, seats.manifold_to_trimesh(area)) for name, area in zip(PATINA, areas())))
 
 
@@ -1104,12 +1114,13 @@ LEAN = {'MALLOC_ARENA_MAX': '2', 'MALLOC_TRIM_THRESHOLD_': '65536', 'MALLOC_MMAP
 
 
 REMARKS = (
-    'stones: two banded agate cabochons 8.0 mm, dark middle, ordered to size: each drops into its 8.08 mm seat with 0.04 mm room; try both '
-    'before bending anything. Anneal after casting and quench in water, so that the yellow 18k stays soft; then set. Seventeen cups stand '
-    'round each stone, each on a tongue of its own that starts 0.5 mm under the stone; push them over one by one, across from each other, '
-    'about 0.2 mm at the lip (9 degrees) until each lip touches the stone; agate cracks under a hard push. No heat once the stones are in',
-    'under each stone is a blind room, 6.4 mm wide, open to the front only: wash the investment out of it before setting',
-    'finish, in this order: etch or fine blast the sheets matt first, then brush or hand-burnish only the tops of ropes, wires, cups and '
+    'stones: two banded agate cabochons 8.0 mm, dark middle, ordered to size. Hinge and catch are soldered first; swing the pin open. The stones go in from the back of the head, through an 8.08 mm channel, '
+    'against the inside of the frill, which is cast in its final place and is never bent: its lips stand over the edge of the stone. Try both first; '
+    'if a lip touches early, ease it from behind',
+    'then push a ring (cast apart, 8.08 mm outside, 6.2 inside, 0.8 thick, filed to a push fit) in behind each stone until it bears on the flat back, and laser weld it at four '
+    'places of its rear edge, the beam pointed at the channel wall: 0.8 mm of gold stand between weld and agate. No torch, no solder once '
+    'the stones are in. Do a trial on a spare stone. To take a stone out, grind the four welds away and push the ring out',
+    'finish, in this order: etch or fine blast the sheets matt first, then brush or hand-burnish only the tops of ropes, wires, lips and '
     'grains; no polishing wheel and no long tumbling, they round the ropes off; no granulation on the sheets',
     'the pin stem is bent at the bench to its spring, so that it presses into the catch',
     'pin stem: hard 18k wire 0.9 mm, riveted through its hinge after casting; the bought hinge and catch are soldered to the two cast pads, the '
@@ -1119,7 +1130,7 @@ REMARKS = (
 def signed(photo: Path, out: Path, version: str) -> None:
     p = build(photo, light=version == 'lightweight')
     rep = checklist.sign_off(p.metal, p.stones, p.order, out / version, p.photo_stones, findings=p.findings, plated=p.plated,
-                             remarks=p.remarks)
+                             remarks=p.remarks, parts=p.parts)
     print(version, 'castable', rep['castable'], rep['grams'], 'g', rep['size_mm'], rep['faces'], 'faces', rep['failing'])
 
 

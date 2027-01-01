@@ -4,7 +4,10 @@
 - **met238030**: rebuilt from judge 1's card, signed again in both weights: 24.33 g, light 21.86 g (10.2 % less, all from the inside), nothing
   failing. No wall under 0.25 mm, no metal counted twice, pin proved on both written files. Pictures in `agent/pieces/met238030/judge/`. Not judged on this build.
   Open: the beak is one severe mass (104 mm3), it needs its own feeder from inside; gaps down to 0.07 mm between ropes may fill.
-- **met238030, after judge-2's card**: all nine points changed, shown to the lead, **not signed again**; then the cups round the eyes drawn again as the lead asked; close-ups in judge/close_*.jpg. 23.83 g, light 21.36 g.
+- **met238030, after judge-2's card and the lead's order on the eyes**: one fixed frill round each stone, stones held from behind by a laser welded ring, feathers carried under
+  the outer ring. 23.87 g, light 21.61 g (9.5 % less). Shown to the lead, **not signed again**. Pictures: judge/close_*.jpg.
+- Engine, own commit de907347: `bench.setter` reads a flat-backed stone marked `from_behind` from behind. Known gap, older than that: a frame cast shut over a flat-backed
+  stone is taken for the stone's own lip, so without the mark a stone that cannot go in from the front is not refused.
 - **met450957**: rebuilt whole, the lead's seven points done, shown again, **not signed**; sign_off.json, sheet and judge/A, B, C are of the old build,
   judge/ring_*.jpg and ring_stripes.png of the new one. 26.63 g, light 25.46 g (4.4 % less). Walls under 0.25: 0.15 mm2, light 0.12 (limit 0.25). No stray peg.
   Hole table in its NOTES.md. To do before signing: the sign-off itself and the tests.

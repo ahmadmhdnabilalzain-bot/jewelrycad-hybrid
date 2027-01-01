@@ -127,3 +127,6 @@ NOSTRILS = [                   # the middle of the raised wire round each
      (2060, 1882), (2050, 1912)],
 ]
 BEAK_GRAINS = [(1849, 1646), (2072, 1645)]
+
+# right of the ring over the right eye the photo shows only the trace of a wire on a bare place: the feather that stood there. decided
+LOST_SCALES = [[(2489, 1322), (2546, 1297), (2578, 1375)]]
