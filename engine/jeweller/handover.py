@@ -53,6 +53,7 @@ CASTING_NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9 _.-]{0,59}')      # becomes a 
 REBUILD_MINUTES = 30                               # the checker's own run of build.py: a guard against a hang
 STEP_MINUTES = 60                                  # any one step of a hand-over: a guard against a hang, not a budget
 TAKEN = 'taken.json'                               # the rows of sizes.yaml that the build took
+SEATS = 'seats.json'                               # each version's seat record, in its folder
 NAMED = ('findings', 'fills', 'plated', 'element_metal', 'parts')   # groups of (name, mesh) in a Piece
 LIGHT_GB_PER_MFACE = 3.0                           # the lighter sign-off beside (measured: rehearsal_r5, 1.4 M faces)
 LIGHT_WAIT_S = 1800.0                              # a whole sign-off: 7 minutes on that bangle
@@ -110,7 +111,7 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
     written = [{**{k: getattr(w, k) for k in ('text', 'mode', 'height', 'at', 'font', 'mirror')},
                 'chart': [type(w.chart).__name__, *asdict(w.chart).values()]} for w in piece.words]
     facts = {'words': written, 'remarks': piece.remarks, 'shut_mm': piece.shut_mm, 'as_set': piece.as_set is not None,
-             'seats': [[*spec[:4], spec[4], pose.tolist()] for spec, pose in cuts],   # where to look, never a verdict
+             'seats': _rows(cuts),
              'order': asdict(piece.order), 'camera': piece.camera.to_dict(), 'stones': [asdict(s) for s in piece.stones],
              'photo_stones': [asdict(s) for s in piece.photo_stones], 'built': piece.built, **{group: [n for n, _ in getattr(piece, group)] for group in NAMED},
              'poses': [np.asarray(p, float).tolist() for p in piece.poses], 'castings': castings,
@@ -118,7 +119,7 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
                         for i, (_, m) in enumerate(getattr(piece, group)) if 'metal' in m.metadata},
              'assembly': None if linked is None else {
                  'kind': linked.kind, 'size_mm': linked.size_mm, 'target_mm': linked.target_mm, 'links': linked.links,
-                 'joints': linked.joints, 'castings': linked.castings,
+                 'joints': linked.joints, 'castings': linked.castings, 'soldered': linked.soldered,
                  'hinges': [{'motion': asdict(h.motion), 'moves': h.moves, 'removed': h.removed,
                              'pressed': [n for n, _ in h.pressed], 'mouth_at': h.mouth_at, 'mouth_mm': h.mouth_mm}
                             for h in linked.hinges],
@@ -127,6 +128,16 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
                  'bought': linked.bought, 'notes': linked.notes, 'heads': sorted(linked.heads)}}
     (out / 'piece.json').write_text(json.dumps(facts, default=_plain), encoding='utf-8')
     (out / TAKEN).write_text(json.dumps(sorted(sizes.TAKEN)), encoding='utf-8')
+
+
+def _rows(cuts: list) -> list:
+    """Seat records as plain data: where to look, never a verdict."""
+    return [[*spec[:4], spec[4], pose.tolist()] for spec, pose in cuts]
+
+
+def keep_seats(folder: Path, metal: trimesh.Trimesh) -> None:
+    """The seats this metal records, beside its files: the STL keeps none, and the pictures ask each for its stone."""
+    (folder / SEATS).write_text(json.dumps(_rows(metal.metadata.get('seats', ())), default=_plain), encoding='utf-8')
 
 
 def _plain(x):
@@ -235,6 +246,7 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
                        'notes': [str(n)[:500] for n in linked['notes']], 'heads': {str(h)[:80] for h in linked['heads']}}
             linked = model.Piece(**linked | {'links': [tuple(x) for x in linked['links']],
                                              'joints': [(str(a), str(b), tuple(map(float, c))) for a, b, c in linked['joints']],
+                                             'soldered': [(str(a), str(b)) for a, b in linked['soldered']],
                                              'hinges': hinges, 'closures': declared,
                                              'castings': tuple(tuple(map(str, c)) for c in linked['castings'])},
                                  **{g: [(n, seats.trimesh_to_manifold(m)) for n, m in b] for g, b in bodies.items()})
@@ -280,7 +292,8 @@ def _camera(facts: dict, photo_size: tuple[int, int]) -> Camera:
 def _order(facts: dict) -> checklist.Order:
     hung, pin = facts.get('bail'), facts.get('pin')
     return checklist.Order(**facts | {'bail': hung and checklist.Bail(**hung | {'centre': tuple(hung['centre'])}),
-                                      'pin': pin and PinBack(**pin)})          # PinBack checks its own numbers
+                                      'pin': pin and PinBack(**pin),           # PinBack checks its own numbers
+                                      'closed_by': tuple(tuple(c) for c in facts.get('closed_by', ()))})
 
 
 def order_differences(asked: dict, built: checklist.Order) -> list[str]:
@@ -599,6 +612,7 @@ class Handover:
             with self._timed('lighter'):
                 self._light = self._lighter(piece, seen, rep, out)
         light, why_not = self._light
+        keep_seats(out / 'standard', piece.metal)
         changed = corrections.for_customer(seen.corrections)
         more |= {'shut_mm': piece.shut_mm,
                  'photo_stones': sum(s.count for s in piece.photo_stones),  # the pictures hold the manifest's to it
@@ -636,6 +650,8 @@ class Handover:
             # the checker's own hollowing takes only hidden metal; a builder's lighter build is held to the reading
             if light and lighter and (absent := _absent(seen, lighter, light)):
                 return None, '; '.join(absent)
+            if light:      # the checker's own hollowing takes only hidden metal: the standard's seats stay
+                keep_seats(out / 'lightweight', (lighter or piece).metal)
             return light, why_not
         except (Refused, ValueError) as e:                   # ValueError: other stones than the standard's
             return None, str(e)

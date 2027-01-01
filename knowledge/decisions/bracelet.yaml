@@ -173,8 +173,8 @@ decisions:
     when: name plate bracelet, charm bracelet
     for: [bracelet]
     page: agent/skills/lettering.md
-    answer: "Plate 30 to 40 x 6 to 10 x 1.5 to 2.0, curved to a 30 mm radius, a ring through an eye at each end; engraving 0.3 to 0.5 deep; charms on soldered rings every 20 to 30. The chain is solid, 2 across or more, strong for their weight; measure the wrist"
-    short: "Plate 30-40 x 6-10 x 1.5-2.0, 30 mm radius, ring through an eye each end; engraving 0.3-0.5; charms on soldered rings every 20-30. Solid chain, 2 across or more; measure wrist."
+    answer: "Plate 30 to 40 x 6 to 10 x 1.5 to 2.0, curved to a 30 mm radius, a ring through an eye at each end; engraving 0.3 to 0.5 deep; charms on soldered rings every 20 to 30. An adult's chain is solid, 2 across or more, strong for their weight; measure the wrist"
+    short: "Plate 30-40 x 6-10 x 1.5-2.0, 30 mm radius, ring through an eye each end; engraving 0.3-0.5; charms on soldered rings every 20-30. Adult: solid chain, 2 across or more; measure wrist."
     grade: C
     basis: charm_and_dangle_rings, chain_strength; plate sizes are judgement
     agrees: []

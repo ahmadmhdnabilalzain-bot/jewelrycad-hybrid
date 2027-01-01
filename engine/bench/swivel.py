@@ -27,6 +27,7 @@ PUSH_MM = 0.6         # how far a part is pushed to see whether something stops 
 STOPPED_MM3 = 1e-3
 FREE_WAYS = 2         # a part on a pin slides along the pin only; of the 13 ways tried at most two lie that close to one
 WAYS = [np.array(w) / np.linalg.norm(w) for w in product((-1, 0, 1), repeat=3) if w > (0, 0, 0)]
+STEP_IN_MM = 0.02      # slides_in
 FIXED = ('lasered', 'soldered')      # how a bush is held in the bezel
 MOVED_MM = 0.01           # the pins make the opening this much smaller: they are in it
 
@@ -90,6 +91,42 @@ def bushes(order, findings) -> list[str]:
     names = [name for name, _ in findings]
     return [f'swivel: Order.bushes names {name}, no bought part' for name, _ in order.bushes if name not in names] \
         + [f'swivel: {name}: fixed how? one of {FIXED}' for name, how in order.bushes if how not in FIXED]
+
+
+def slides_in(pin: trimesh.Trimesh, others, far: float = 10.0) -> float:
+    """mm the pin goes inward, toward the middle of the bezel, before something in `others` stops it, should its weld fail;
+    `far` when nothing does."""
+    body, rest = (seats.trimesh_to_manifold(m) for m in (pin, trimesh.util.concatenate(list(others))))
+    way = -float(np.sign(pin.bounds[:, 0].mean()))
+    at_rest = (body ^ rest).volume()                     # a pin may be modelled a hair into its seat (LAID_IN)
+    for mm in np.arange(STEP_IN_MM, far, STEP_IN_MM):
+        if (body.translate((way * mm, 0, 0)) ^ rest).volume() > at_rest + STOPPED_MM3:
+            return float(mm - STEP_IN_MM)
+    return far
+
+
+def remarks(metal: trimesh.Trimesh, findings, order, far: float = 10.0) -> list[str]:
+    """How far each pivot pin goes inward should its weld fail. Said, never refused: no table of stored pieces yet."""
+    castings = final_check.swivel_castings(metal)
+    if order.kind != 'ring' or len(castings) != 2:
+        return []                                               # `problems` says it
+    try:
+        solids = {name: seats.trimesh_to_manifold(m) for name, m in findings}
+    except ValueError:
+        return []
+    band, bezel = castings
+    seats_in = [bezel, *(solids[name] for name, _ in order.bushes if name in solids)]
+    said = []
+    for name, pin in findings:
+        own = solids[name]
+        if not touch(own, band) or not any(touch(own, s) for s in seats_in):
+            continue
+        if any((own.hull() ^ m).volume() > STOPPED_MM3 for n, m in solids.items() if n != name):
+            continue                                            # a washer or bush: a pin goes through it
+        mm = slides_in(pin, [metal, *(m for n, m in findings if n != name)], far)
+        said.append(f'swivel: should its weld fail, {name} goes {mm:.2f} mm inward and is stopped' if mm < far else
+                    f'swivel: RISKY: should its weld fail, nothing stops {name} within {far:g} mm inward: it can free the bezel')
+    return said
 
 
 def bush_grams(order, findings) -> float:

@@ -1,6 +1,27 @@
 # rehearsal_r3: pair of granulated hoop earrings with domed rows (18k yellow, 14 x 17 mm)
 
-## Next
+Photo: Cleveland Museum of Art 1920.251, CC0. `change.jpg`: photo and build, left earring and then right.
+
+## Round 5 (31 December): rebuilt on the museum's large photo; not judged yet
+1. Both earrings solved again as two views of one shape (2 px on the 900 px photo). The hoop narrows from 2.56 to 1.95 mm
+   away from the granulated end: that opened the see-through opening to the photo's (1.19 and 1.16 of it, limit 1.33).
+2. Domes stand where the photo's marks are, broad and flat; the row on the far edge is new. Granules lie by chance in two
+   sizes, no longer in ruled rows. The disc has a wire and 54 teeth.
+3. Weights: 12.07 g standard, 10.51 g lightweight the pair (1.56 g or 13 % less). Light: the granulated end is hollow,
+   0.70 mm wall, one 2.05 mm way out on the side against the neck. It shows from no free side.
+4. Closure: a 13 mm soldered ear post with a wide friction back, hidden behind the hoop in the photo's view. It stands on a
+   flat on a dome of the far row; a hole there left walls of 0.03 mm. **Not tried on an ear.**
+5. **Fails the hanging check** (`worn.py`, not part of the sign-off), limit 10 degrees: 11 standard, 12 light, on the post alone and in a
+   real lobe (`bench/lobe.py`) alike, with a 5 mm nut or a 10 mm support back. Ten of them are the hoop turning on its own leaning
+   post. The photo's look is kept; the order tells the customer before paying. The post is 13 mm now, not seen in either camera.
+6. Delivered now facing +Z and hanging along +Y, as the check of the lightweight reads it; before, its unseen side was wrong.
+7. Still differs, worst first: our gold is mirror bright, the photo's is worn and pitted; the photo's granules are a little
+   finer and more crowded; its domes are dented, one has a hole; its disc teeth are less even.
+8. `rows.json` holds the marks of round 4; the build no longer reads them.
+
+**Scoreboard:** castable yes (12.07 g standard, 10.51 g lightweight, 1.56 g or 13 % less; printers 3/10, casters 10/10); same piece: this shape not judged yet (an earlier shape 2/3 by the card).
+
+## Round 4 (earlier shape)
 1. **Round 4 passes the card, 2 of 3**, on the exact delivered files; standard 14.63 g, lightweight 10.04 g the pair. The
    same design has moved between 2 of 3 and 1 of 3 before, so it is near the edge.
 2. All three readers: domes too small and too round (make them broader and flatter), granules in ruled rows, disc rim

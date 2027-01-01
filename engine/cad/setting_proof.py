@@ -59,6 +59,6 @@ def problems(what, karat: int = 18) -> list[str]:
     if len(bodies) != 1:
         out.append(f"{len(bodies)} loose bodies, not one casting")
     out += Q.stone_checks(metal, stones, expected=len(stones))["problems"]
-    gauges = Q.gauge_check(mesh, kind="ring", karat=karat)
+    gauges = Q.gauge_check(mesh, kind="ring", karat=karat, stones=stones)
     return out + [Q.reject_text(r) for r in gauges["rejects"]] + ([] if gauges["pass"] or gauges["rejects"]
                                                                   else [f"gauges fail: {gauges['failing']}"])

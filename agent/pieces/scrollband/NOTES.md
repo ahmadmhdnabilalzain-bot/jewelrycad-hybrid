@@ -1,14 +1,14 @@
-# scrollband, played by hand
+- Counted on the photo: three stations of one round sapphire in four flat-topped round pegs, standing straight on the band; three fleurs, each between two acanthus wings of scrolls, leaves and hooks; two raised rails with straight walls; a 0.6 light hole behind each stone. Ornament white, band yellow: rhodium on the carving only.
+- Three repeats, 23 mm apart. Hidden: the third repeat is taken to be the same as the two seen. Size: US 10 traced, none was given.
+- Carving: leaves, palmette and shells are outlines read on the photo unrolled along the finger, with a dished top and hollows; scrolls are strokes of their own width with one cut along them; all end blunt and round. 0.35 to 0.42 high, under the rails (0.43): read on the photo's left edge. `python tools/clay_pair.py scrollband PHOTO out.png 1.9 -3.3 6.5 3.3 --flat` lays photo and build side by side.
+- Camera: own fit from four edge circles and the light hole (`camera_fit.py`, 0.9 px). The circles say nothing about the turn round the finger; left free it drifted 8 px, so the hole's place in the piece now holds it. Every read point of the girdle lies within 1 px.
+- Setting: the pegs are cast with the stone's way in open, 0.03 mm clear. The setter squeezes each head 0.17 in, 0.14 over the stone's edge: drawn as the cast gold itself slid in, nothing added. `claws.press` leans the whole peg and left every stone loose: the pegs have no length under the girdle.
+- Mended after the pictures looked right: razor fins under 0.001 mm thick at every blunt leaf end (the wall's foot flared sideways only), a ledge round each dome, and facets of 6 degrees in tight bends. The sign-off did not see the fins; `test_parts.py` does.
+- Walls: none under 0.25 mm, no bare edges, no razor fins, in both weights.
+- Light version: a dish 0.16 deep in the finger face under the field (0.83 mm left at the least, the floor is 0.80), only on the half the photo does not look into: all the way round saved 0.56 g, but 37 mm2 of it showed; 0.05 under the rails. The lands beside it and a pad round each stone keep the finger's size. Nothing of it is on the side that is seen.
+- White is rhodium: a skin that wears, and has to be renewed after some years.
+- Still differs, worst first: the sapphires are darker and greyer than the photo's bright blue (our render, not the metal); the photo's carving sparkles with a rougher skin; the leaf tips are 0.2 mm wide and round where the photo's run out sharp; its fine engraved lines on the leaves are two or three hollows here.
+- Notes of the sign-off: tips, bars and blades of 0.24 to 0.4 mm (the designer gauges allow them, a factory may refuse), gaps of 0.07 mm that may fill in; six black patches of the photo (1.4 to 2.1 mm) are taken for reflections on closed metal: ask the customer; a fine resin printer is needed.
+- `change.jpg` is this build (no photo in it); `sheet.jpg` still shows the earlier one, as the photo has no licence on record.
 
-1. Counted: 3 stations of one round sapphire in 4 prongs; 3 fleur-de-lis, each between two acanthus wings; 2 raised rails.
-2. Three repeats, not four: the stations stand 23.1 mm apart on a 69.2 mm round (the old reading had assumed four).
-3. Hidden sides: the third repeat is the same as the two seen. Ring size US 10 (19.84 mm): none was given.
-4. Camera from three edge circles (`camera_fit.py`): the hole is not see-through, so `camera.fit_ring` cannot read it.
-5. For casting: field 1.15, groove floor 1.0, rail 1.35 mm; ornament 0.57 high; a 0.6 hole-ratio light hole under each stone.
-6. Flow note: the three stations are heavier than the band beside them: feed the casting there.
-7. NOT the same piece (judge): leaves and fleur are smooth wires, the photo's are pointed, veined, cupped carving (relief work).
-8. Build: `python agent/pieces/scrollband/build.py photo.png out/` (photo: release gate-meshes, scrollband.input.png).
-9. 256 s, 3.4 GB peak, 570k faces, step 0.052 mm. No designer file was opened.
-10. Crisp edges (later): midribs are `wires.crest`, blend 0.04, step 0.04: 896k faces, edge crispness 0.88, creases mended of grid teeth, sign-off green. Still round: the blades (no flat cuts, no cupping).
-
-**Scoreboard:** castable NO (13.48 g standard, - g lightweight, printers 5/10, casters 10/10); same piece 0/3 by the card; worst: central palmette; surface detail 6.0 deg over 5.0.
+**Scoreboard:** castable yes (9.669 g standard, 9.364 g lightweight, 0.305 g or 3.2 % less; printers 5/10 standard, 4/10 lightweight, casters 10/10); same piece: this shape not judged yet (an earlier shape 0/3 by the card).

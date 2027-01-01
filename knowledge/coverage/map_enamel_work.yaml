@@ -34,3 +34,5 @@ places:
 - {decision: fired or resin, axes: [test, tell], rows: [enamel_or_resin_how_told], state: weak}
 - {decision: engraving under translucent enamel, axes: [relief, surface], rows: [enamel_basse_taille_prep], state: weak}
 - {decision: pooling and edge chipping, axes: [cell layout], rows: [enamel_pooling_and_edges], state: weak}
+- {decision: cracks on cooling, axes: [model changes], rows: [enamel_cracked_on_cooling], state: weak}
+- {decision: matching an old enamel colour, axes: [test tiles], rows: [enamel_match_old_colour], state: weak}

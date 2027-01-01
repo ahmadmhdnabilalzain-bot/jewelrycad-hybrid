@@ -105,26 +105,23 @@ decisions:
     for: &id002
     - style.gulf_bridal
     page: agent/skills/styles_eastern.md
-    answer: A crescent or triangle gold medallion worn at the forehead or on a long necklace, sometimes with chain layers
-      over the crown. Build a light front sheet with a rim and drops on closed rings, loops at both upper ends; measure on
-      the head and weigh one drop.
+    answer: 'A crescent or triangle gold medallion (also called shnaf, tfruqah, hlali) worn at the forehead or on a long necklace (mariyyat umm shnaf, on gold beads), sometimes with chain layers over the crown. Build a light front sheet with a rim and drops on closed rings, loops at both upper ends; measure on the head and weigh one drop.'
     grade: C
-    basis: search excerpt of https://thezay.org/dictionary/hyar/; build is our judgement
+    basis: 'opened 2027-01-01: https://thezay.org/uae_jewellery (shape, names, wearing) and https://artsandculture.google.com/story/IAXRYJxU7vGaIw; build is our judgement'
     agrees: []
     supersedes: []
+    short: 'Hayar (shnaf, hlali): crescent or triangle medallion, forehead or long bead necklace. Light front sheet, rim, drops on closed rings, loops at both upper ends; measure on the head, weigh one drop.'
   gulf_murtaisha_piece:
     question: What is a murtaʿasha or murtaisha and how is it built?
     when: Emirati chest necklace with trembling drops
     for: *id002
     page: agent/skills/styles_eastern.md
-    answer: Squares side by side with circles hanging on short chains below, up to about 15 cm wide. Each square is its own
-      unit joined to the next so it follows the chest; the hanging circles must move freely. Confirm the local form with the
-      customer's photo.
+    answer: 'Squares side by side with circles or chains hanging below, up to about 15 cm wide; each square its own unit joined to the next so it follows the chest, hanging parts free. A Qatar museum bridal one is openwork plaques joined by seven chains side by side, tied behind by a thin chain with hook and loop. Confirm the form with the customer''s photo.'
     grade: B
-    basis: https://moc.gov.ae/en/%D8%A7%D9%84%D8%B3%D8%AC%D9%84-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A/al-murtaisha/ as recorded
-      in styles_eastern; joints are our judgement; no code holds it
+    basis: 'https://moc.gov.ae/en/%D8%A7%D9%84%D8%B3%D8%AC%D9%84-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A/al-murtaisha/ as recorded in styles_eastern; opened 2027-01-01: https://artsandculture.google.com/asset/necklace/AgFdFFJFJ3OGVA (National Museum of Qatar) and https://artsandculture.google.com/story/IAXRYJxU7vGaIw (Al Shindagha Museum); joints are our judgement; no code holds it'
     agrees: []
     supersedes: []
+    short: 'Murtaisha: linked squares or plaques, hanging circles or chains free, about 15 cm wide. Qatar museum one: openwork plaques, seven chains side by side, thin back chain, hook and loop. Confirm by photo.'
   in_hallmark:
     question: What marking must gold sold in India carry?
     when: BIS, HUID code, karat marking
@@ -210,16 +207,20 @@ decisions:
     supersedes: []
   lv_bridal_gold:
     question: What do Syrian, Lebanese or Jordanian brides usually get in gold?
-    when: Levant wedding set, mabroum, shabka pieces and weight
+    when: Levant wedding set, mabroum, shabka pieces and weight; mabroumeh, mabroume, mabrouma bracelets, what are they and
+      how are they made
     for: *id004
     page: agent/skills/styles_eastern.md
-    answer: 'The shabka is the bride''s gold: rings, twisted mabroum bracelets and other bangles, necklace and earrings. No
-      source gives a usual set weight by country; ask for the gram budget and split it across the pieces, writing each weight
-      on the quote.'
+    answer: 'Mabroum means twisted: mabroumeh bangles are thick wires twisted together, closed with caps, clasp or hinge,
+      worn several alike. The shabka is the bride''s gold: rings, twisted mabroum bracelets and other bangles, necklace and
+      earrings. No source gives a usual set weight by country; ask for the gram budget and split it across the pieces, writing
+      each weight on the quote.'
     grade: C
-    basis: search excerpts (jeweller blogs)
+    basis: 'search excerpts (jeweller blogs); twisted bangle (mabrouma) in Libyan use: https://www.daftar.afikra.com/articles/of-bracelets-in-libyan-jewelry opened 2027-01-01; construction is our judgement'
     agrees: []
     supersedes: []
+    short: 'Mabroumeh: thick wires twisted together, capped, clasped or hinged, several alike. Shabka: rings, mabroum bracelets,
+      bangles, necklace, earrings. No usual set weight: take the gram budget, write each weight.'
   lv_karats_and_stamps:
     question: Which karats are usual in Syria, Lebanon, Jordan, Palestine and Iraq?
     when: 21k or 18k, official assay office
@@ -254,6 +255,22 @@ decisions:
       measure the sample.
     grade: C
     basis: our judgement
+    agrees: []
+    supersedes: []
+  mg_libyan_bracelets:
+    question: 'How are Libyan bracelets made and worn: hdida, mabrouma, deblej or swar cuffs?'
+    when: Libyan bangles, wide open cuff, twisted bangle, widen to put on
+    for:
+    - style.maghreb
+    page: agent/skills/styles_eastern.md
+    answer: 'Bangles (hdida) up to 3 cm wide; thin ones worn 5 or 7 to a wrist; mabrouma is twisted. Wide cuffs (deblej,
+      swar) are sheet, open at one side, in pairs, widened by hand and squeezed shut, never slid over the hand: so
+      900 silver or 22k gold, which bend. Do not cast them in a springy alloy.'
+    short: 'Hdida up to 3 cm; thin ones in 5 or 7; mabrouma twisted. Deblej/swar: open sheet cuffs in pairs, widened
+      and squeezed shut, never slid on; 900 silver or 22k, not a springy cast alloy.'
+    grade: C
+    basis: https://www.daftar.afikra.com/articles/of-bracelets-in-libyan-jewelry opened 2027-01-01 (one cultural journal);
+      the casting warning is our judgement
     agrees: []
     supersedes: []
   mg_karats_marks:
@@ -336,16 +353,19 @@ decisions:
       its own ring. Unit 6 to 10 mm; cast a string, test drape, measure and weigh ten.
   eg_other_pieces:
     question: What are the kerdan, ghawayesh and khulkhal and how are they built?
-    when: Egyptian necklace, bangles set, anklet
+    when: Egyptian necklace, bangles set, anklet; kirdan, kirdan necklace, kholkhal, khelkhal, ghawayesh, egyptian bride mother
+      asks what it is and the difference
     for: *id001
     page: agent/skills/styles_eastern.md
-    answer: 'Kerdan: a wide collar or bib of linked units. Ghawayesh: plain or patterned bangles bought by weight, often several
-      alike. Khulkhal: an anklet, often heavy with drops. Build repeats as one unit, size on the body, and measure a sample
-      if the family has one.'
+    answer: 'Kerdan (kirdan): worn at the neck, a wide collar or bib of linked units. Ghawayesh: plain or patterned bangles
+      bought by weight, often several alike. Khulkhal (kholkhal): worn at the ankle, an anklet, often heavy with drops. Build
+      repeats as one unit, size on the body, and measure a sample if the family has one.'
     grade: C
     basis: our judgement; no source opened
     agrees: []
     supersedes: []
+    short: 'Kerdan (kirdan): at the neck, wide collar of linked units. Khulkhal (kholkhal): at the ankle, often heavy with
+      drops. Ghawayesh: bangles bought by weight, alike. Build one unit; size on the body, measure a sample.'
   in_pieces:
     question: What are the common Indian bridal pieces and what must be measured for each?
     when: nose ring, forehead piece, hand piece, waist belt, toe ring
@@ -382,16 +402,19 @@ decisions:
     supersedes: []
   mg_signs_and_fibula:
     question: How are the Maghreb khamsa, fibula (tizerzai) and Berber signs made?
-    when: Amazigh brooch pair with chain, hand of Fatma
+    when: Amazigh brooch pair with chain, hand of Fatma; pair of triangle silver pins with a chain between, Algerian or Moroccan,
+      what are they and how are they worn
     for: *id005
     page: agent/skills/styles_eastern.md
-    answer: Fibulae come as a pair of triangular pins joined by a chain, with a ring and tongue pin; khamsa as a flat hand,
-      often engraved or enamelled. Keep pin tongues in drawn hard wire, not cast, and ask which region's signs; measure an
-      original.
+    answer: 'Fibulae (tizerzai): two triangular pins, one worn at each shoulder to hold the cloth, chain across the chest,
+      each with ring and tongue pin; khamsa as a flat hand, often engraved or enamelled. Keep pin tongues in drawn hard wire,
+      not cast, and ask which region''s signs; measure an original.'
     grade: C
     basis: our judgement
     agrees: []
     supersedes: []
+    short: 'Tizerzai: two triangular pins, one at each shoulder holding the cloth, chain across the chest, ring and tongue
+      pin. Khamsa: flat hand, engraved or enamelled. Pin tongues drawn hard wire, not cast; measure an original.'
   ym_filigree_granulation:
     question: How is Yemeni style applied-thread and grain decoration made today?
     when: silver granules, fused grains, amulet case, Sanaa style
@@ -438,5 +461,107 @@ decisions:
       Measure an original and the ankle.'
     grade: C
     basis: our judgement; no source opened
+    agrees: []
+    supersedes: []
+  gulf_tola_mithqal:
+    question: How many grams is a tola of gold, and a mithqal?
+    when: customer gives weight in tola, mithqal, miskal
+    for: *id002
+    page: agent/skills/styles_eastern.md
+    answer: '1 tola = 11.66 g (180 grains), still used in Gulf gold souks. Mithqal: a reference gives 4.25 to 4.5 g (4.25 for gold, 4.5 for other goods); Gulf and Iraqi shops usually mean 5 g (not confirmed on an opened page). Write grams on the quote, ask which mithqal, and measure on your scale.'
+    grade: C
+    basis: 'opened 2027-01-01: https://en.wikipedia.org/wiki/Tola_(unit) and https://en.wikipedia.org/wiki/Mithqal; the 5 g shop mithqal from search excerpts only'
+    agrees: []
+    supersedes: []
+    short: '1 tola 11.66 g (180 grains). Mithqal: 4.25 to 4.5 g (gold 4.25, goods 4.5); Gulf and Iraqi shops usually 5 g, unconfirmed. Write grams, ask which mithqal, measure on your scale.'
+  in_mangalsutra:
+    question: What must a mangalsutra have, and does the design change by community?
+    when: indian wedding necklace, black beads, thali, vati
+    for: *id003
+    page: agent/skills/styles_eastern.md
+    answer: 'Yes, it changes. Usual: a black-bead string and a gold pendant; Maharashtrian: two small cups (vati); South Indian:
+      a thali whose shape names the community; north and west: varied pendants, some diamond. Ask for the mother''s or a photo;
+      never substitute a shape.'
+    grade: C
+    basis: search excerpts of jeweller blogs
+    agrees: []
+    supersedes: []
+  in_navratna_order:
+    question: Is there a fixed order for the nine navratna stones, or can I arrange them by colour?
+    when: navaratna pendant or ring, nine planets
+    for: *id003
+    page: agent/skills/styles_eastern.md
+    answer: 'Not by colour. Ruby sits in the centre; one common order round it, clockwise from the top: diamond, pearl, coral,
+      hessonite, blue sapphire, cat''s eye, yellow sapphire, emerald. Traditions differ, so the family or their astrologer
+      confirms before setting.'
+    grade: C
+    basis: search excerpts of https://en.wikipedia.org/wiki/Navaratna and others
+    agrees: []
+    supersedes: []
+  isl_name_of_god_daily:
+    question: 'She worries about wearing an Allah pendant in the bathroom and about it flipping: is there a design answer?'
+    when: religious name pendant, washroom, turns over
+    for: *id006
+    page: agent/skills/styles_eastern.md
+    answer: 'Many Muslims take the name of God off, or cover it, in the toilet: give a lobster clasp easy to open or a closed
+      locket. Against flipping: wide bail or two bails, weight behind low. Rulings differ; she asks her own scholar.'
+    grade: C
+    basis: our judgement; flipping as in pend_no_flip
+    agrees: []
+    supersedes: []
+  in_museum_kada_size:
+    question: How big and heavy is a real gold kada with animal heads?
+    when: kada size, indian head bangle, lion or elephant ends
+    for: *id003
+    page: agent/skills/styles_eastern.md
+    answer: 'Met 446732, 19th century: 70 x 70 x 10 mm. Our hollow copy in 18k: 53.4 g standard, 42.5 g light, walls 0.8 to
+      1.0 mm on the hoop and heads (light 0.62 to 0.7). Measure the wrist and set the gram budget first.'
+    grade: B
+    basis: agent/pieces/met446732/NOTES.md, https://www.metmuseum.org/art/collection/search/446732; no code holds it
+    agrees: []
+    supersedes: []
+  in_museum_flower_pendant:
+    question: What size is an old North Indian gold flower pendant with stones?
+    when: indian flower pendant, kundan style size
+    for: *id003
+    page: agent/skills/styles_eastern.md
+    answer: 'Met 447021, 18th to 19th century: 38 x 20 x 3 mm, closed domed back; stones in a lip pushed over flat backs.
+      Use it as a proportion check, ask the customer the size, and measure the stones.'
+    grade: B
+    basis: agent/pieces/met447021/NOTES.md, https://www.metmuseum.org/art/collection/search/447021; no code holds it
+    agrees: []
+    supersedes: []
+  isl_museum_armlet_size:
+    question: What sizes does an old Islamic gold filigree and granulation armlet have?
+    when: medieval persian armlet, museum proportions, granule size
+    for: *id006
+    page: agent/skills/styles_eastern.md
+    answer: 'Met 451447, Iran, early 11th century: clasp 64 mm high, about 105 mm across at most; grains about 0.42 mm, 0.36
+      on the rear pin (our reading of its photos). Our cast copy: hollow hoop halves, 0.8 mm walls.'
+    grade: B
+    basis: agent/pieces/met451447/NOTES.md, Met collection record https://www.metmuseum.org/art/collection/search/451447;
+      no code holds it
+    agrees: []
+    supersedes: []
+  tr_telkari_hand_wire:
+    question: What does a telkari craftsman draw by hand for the frame and the filling?
+    when: hand-drawn telkari gauges, telkari teli
+    for: *id007
+    page: agent/skills/turkish_work.md
+    answer: 'Frame: about 1.0 mm square, or round wire rolled flat (a Turkish course gives 0.6 to 0.8 mm, its ''60-80 mikron''). Filler: two strands twisted twice the same way, annealed, rolled flat (0.4 mm strands to about 0.25 to 0.3 thick, 1.0 to 1.15 wide). Filed solder powder with borax, sprinkled from the back on wetted work; flame off as it flows. A mould copy: tr_telkari_make.'
+    grade: B
+    basis: 'opened: https://www.ganoksin.com/borisat/nenam/filigree1.htm, https://www.ganoksin.com/article/victoria-lansford-art-filigree and (2027-01-01) the Turkish education ministry module https://megep.meb.gov.tr/mte_program_modul/moduller_pdf/Telk%C3%A2ri.pdf, whose ''mikron'' we read as hundredths of a mm; no code holds it'
+    agrees: []
+    supersedes: []
+    short: 'Frame about 1.0 mm square (Turkish course: 0.6-0.8, its ''60-80 mikron''). Filler: two 0.4 strands twisted twice, annealed, rolled 0.25-0.3 thick, 1.0-1.15 wide. Solder powder with borax from the back; flame off as it flows.'
+  tr_ajda_weight:
+    question: How many grams is one Ajda bangle usually?
+    when: ajda weight, ajda bilezik gram, how heavy
+    for: *id007
+    page: agent/skills/turkish_work.md
+    answer: Shop listings in 22 ayar run about 8 to 25 g each, 10 g the most seen. Take the customer's grams first, then size
+      width and wall to them; measure the model.
+    grade: C
+    basis: 'seen in search excerpts, pages not opened: https://www.akakce.com/bilezik/ajda.html and https://www.cimri.com/bilezikler/22-ayar-ajda'
     agrees: []
     supersedes: []

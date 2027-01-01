@@ -17,7 +17,7 @@ places:
   state: closed
 - decision: wall height over the girdle
   axes: [crown height, stone size]
-  rows: [bezel_height]
+  rows: [bezel_height, set_lean]
   state: weak
 - decision: lip profile and taper
   axes: [stone size]
