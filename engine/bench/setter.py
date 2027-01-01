@@ -110,13 +110,13 @@ def _disc_room(rel, dirs, a, x, y, h0, half_l, half_w, cap, field):
     return best
 
 
-def _outline(stone) -> str:
+def _outline(stone) -> str | tuple:
     """The cut whose outline the stone has: a flat-backed one may carry another's (export.FLAT_BACK)."""
-    return stone.extra.get('outline', 'oval') if stone.shape == 'cabochon' else stone.shape
+    return export.flat_outline(stone) if stone.shape == 'cabochon' else stone.shape
 
 
 @lru_cache(maxsize=64)
-def _outline_field(shape: str, L: float, W: float) -> np.ndarray:
+def _outline_field(shape: str | tuple, L: float, W: float) -> np.ndarray:
     """Signed distance to the cut girdle outline (export._outline, the stone the 3DM holds), negative inside it, on a
     FIELD_MM grid reaching CAP_MM past its box. Empty for a round or oval stone, whose outline is the ellipse."""
     if shape in ('round', 'oval', 'cabochon'):

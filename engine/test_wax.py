@@ -1,0 +1,77 @@
+"""The workshops cast from WAX (founder row 125): printed wax, or wax injected into a rubber mould. Run: python test_wax.py"""
+import csv
+from pathlib import Path
+
+import manifold3d as m3d
+import yaml
+
+import export as E
+import printers as P
+import seats as S
+import stone_policy as SP
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# 1. no line the workshop reads says resin, and the steps say which wax
+n = 0
+for stone in SP.STONE_TYPES:
+    for size in (1.2, 6.5):
+        for colour in ('yellow', 'white'):
+            r = SP.construction_rules(stone, 'round', size, 18, 'prong', gold_colour=colour)
+            said = [*r['deliverables']['spec_sheet'], *r['deliverables']['factory_steps'],
+                    *[str(v) for v in r['casting'].values()]]
+            assert not [t for t in said if 'resin' in t.lower()], (stone, size, said)
+            first = r['deliverables']['factory_steps'][0]
+            assert 'wax pattern' in first and 'printed' in first and 'rubber mould' in first, first
+            n += 1
+assert n >= 20
+
+# 2. every sheet has one line for each route, with figures that stand in the pool's row
+rows = yaml.safe_load((ROOT / 'knowledge/decisions/casting.yaml').read_text(encoding='utf-8'))
+rows = {k: v for part in ([rows] if 'shrinkage_by_route' in rows else rows.values()) if isinstance(part, dict)
+        for k, v in part.items()}
+notes = E.spec_notes({})
+assert not [t for t in notes if 'resin' in t.lower()], notes
+(printed,), (moulded,) = [t for t in notes if t.startswith('Printed wax:')], \
+    [t for t in notes if t.startswith('Rubber-mould wax:')]
+for line, figures, row in ((printed, ('1.5-2 %',), 'shrinkage_by_route'), (printed, ('35 C',), 'wax_printed_minimums'),
+                           (moulded, ('5-7 %', '1-3 %'), 'shrinkage_by_route'),
+                           (moulded, ('1.0 mm',), 'wax_injected_minimums')):
+    for f in figures:
+        assert f in line and f.replace(' %', '') in rows[row]['answer'], (f, row, line)
+assert 'support' in printed.lower() and 'burnout' in printed.lower()
+assert 'undercut' in moulded and 'split' in moulded
+
+# 3. the default printer is a wax printer of a sourced row; with no printer named, nothing is judged by it
+p = P.profile()
+assert p['pattern'] == 'wax' and p['table'], p
+sourced = {r['id']: r for r in csv.DictReader(open(ROOT / 'knowledge/expert/gold_production/printers.csv',
+                                                   encoding='utf-8'))}
+assert sourced[f"printer.table.{P.DEFAULT_PRINTER}"]['confidence'] == 'H'
+assert P.pixel_check(0.01) == {'feature_mm': 0.01, 'needs_xy_um': 5.0, 'printer': None, 'xy_um': None, 'ok': True,
+                               'warning': None}
+assert P.profile()['max_upload_mb'] == P.profile('generic_dlp_50um')['max_upload_mb']
+
+# 4. a piece a two-part mould cannot give up in one pull is told so; one it can is not
+box = m3d.Manifold.cube((10, 10, 10), True)
+ring = m3d.Manifold.cylinder(2, 10, circular_segments=96) - m3d.Manifold.cylinder(2, 8.5, circular_segments=96)
+hollow = box - m3d.Manifold.sphere(3, 64)
+for name, solid, told in (('box', box, False), ('plain band', ring, False), ('closed hollow', hollow, True)):
+    line = E.mould_note(S.manifold_to_trimesh(solid))
+    assert bool(line) == told, (name, line)
+    assert not told or (line.startswith('RUBBER MOULD:') and 'printed wax' in line), line
+
+# 5. the delivery writes it on the sheet: a band with a closed channel in its wall
+import json
+import tempfile
+
+channel = ring - m3d.Manifold.revolve(m3d.CrossSection.circle(.3, 32).translate((9.25, 0)), 96).translate((0, 0, 1))
+for solid, told in ((channel, True), (ring, False)):
+    with tempfile.TemporaryDirectory() as job:
+        out = E.deliver(job, S.manifold_to_trimesh(solid), meta={'design': 'wax', 'style': 'band'})
+        said = json.loads(Path(out['manifest']).read_text())['spec_notes']
+        assert any(t.startswith('RUBBER MOULD:') for t in said) == told, (told, said)
+        pdf = Path(out['pdf']).read_bytes()
+        assert pdf.count(b'/Type /Page\n') + pdf.count(b'/Type /Page ') == 1, 'the sheet is one page'
+
+print('test_wax: OK')

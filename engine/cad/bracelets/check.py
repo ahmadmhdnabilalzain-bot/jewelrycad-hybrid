@@ -57,8 +57,12 @@ def clearance_failures(piece: Piece) -> list[str]:
             least = FIT_GAP if file.get(na) != file.get(nb) else MIN_GAP
             gap = gap_under(a, b, least)
             if gap < least - 0.005:
-                out.append(f"clearance: {na} to {nb} gap {gap:.3f} < {least} mm")
+                apart = " (cast apart and fitted at the bench? then declare it: Piece.castings)" if least > FIT_GAP and gap >= FIT_GAP else ""
+                out.append(f"clearance: {na} to {nb} gap {gap:.3f} < {least} mm{apart}")
     return out
+
+
+END_PLAY = 0.05  # a rivet head or nut this near the pin is on it
 
 
 def _holder(piece: Piece, a: str, b: str, hardware: set) -> list[str]:
@@ -75,14 +79,28 @@ def link_failures(piece: Piece) -> list[str]:
     out, seen = [], {}
     solids = dict((*piece.parts, *piece.hardware))
     hardware = {n for n, _ in piece.hardware}
+    ends, fixed = {}, set()  # a pin kept by loose ends: they travel with it, so it is they that must stop it
+    for p in piece.pins:
+        for n in p.ends:
+            if n not in hardware or n == p.name or p.name not in solids:
+                out.append(f"holds: {p.name}: said to be kept by {n}, which is no bought body of its own")
+            elif solids[n].min_gap(solids[p.name], 0.1) > END_PLAY and (solids[n] ^ solids[p.name]).volume() <= 0:
+                out.append(f"holds: {p.name}: {n} is not on the pin, so it keeps nothing")
+            else:
+                ends.setdefault(p.name, []).append(n)
+                fixed |= {(p.name, n), (n, p.name)}
     for a, b in piece.links:
         if a not in solids or b not in solids:
             out.append(f"holds: {a} / {b}: no such part")
             continue
-        holder = J.base.union([solids[n] for n in _holder(piece, a, b, hardware)])
-        key = shape_key(holder, solids[b])  # repeated identical links are searched once
+        if (a, b) in fixed:
+            continue
+        kept = ends.get(b, [])
+        holder = J.base.union([solids[n] for n in _holder(piece, a, b, hardware) if n not in kept])
+        moving = J.base.union([solids[n] for n in (b, *kept)]) if kept else solids[b]
+        key = shape_key(holder, moving)  # repeated identical links are searched once
         if key not in seen:
-            seen[key] = J.escape_offset(holder, solids[b], tilts=False)
+            seen[key] = J.escape_offset(holder, moving, tilts=False)
         if seen[key] is not None:
             out.append(f"holds: {b} comes away from {a}: free at offset {seen[key]} mm")
     return out

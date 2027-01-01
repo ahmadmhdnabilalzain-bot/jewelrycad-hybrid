@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import final_check as FC
 import seats
 
-from bench import checklist, swivel
+from bench import checklist, split, swivel
 
 SIZE = 18.2                       # foot to the bezel's underside; from side to side it is 26
 FOOT, UNDER, PIVOT = -13.0, 5.2, 7.2
@@ -49,10 +49,10 @@ def mesh(m):
     return seats.manifold_to_trimesh(m)
 
 
-def bad(shank=None, head=None, size=SIZE, pins=PINS, declared=True, **more) -> str:
+def bad(shank=None, head=None, size=SIZE, pins=PINS, declared=True, bushes=(), **more) -> str:
     """What the two halves of the check say, failures only."""
     metal = mesh((shank or band()) + (head or bezel()))
-    order = checklist.Order('ring', bodies=2, inner_diameter_mm=size, swivel=declared, **more)
+    order = checklist.Order('ring', bodies=2, inner_diameter_mm=size, swivel=declared, bushes=bushes, **more)
     said = [r.line() for r in FC.check_band(metal, FC.Expected('ring', 2, size, swivel=declared, **more)) if not r.ok]
     if declared:
         said += swivel.problems(metal, [(n, mesh(p)) for n, p in pins], order)
@@ -101,6 +101,62 @@ def test_the_bezel_is_held_at_both_ends():
     undrilled = block(-12.85, 12.85, 5, UNDER, 9.2)
     assert 'bore its hole' in bad(head=undrilled)
     assert 'stand into the finger opening' in bad(pins=(*PINS, ('stray', along_x(.6, -12.9, -7, 0))))
+
+
+BUSH = 'bush left', 'bush right'
+FIXED = tuple((name, 'lasered') for name in BUSH)
+
+
+def bushed(half=12.85, r=1.7):
+    """The bezel with a wide hole in each end, for a bush."""
+    return block(-half, half, 5, UNDER, 9.2) - along_x(r, -16, -9.6) - along_x(r, 9.6, 16)
+
+
+def bush(side, outer=1.67, inner=.65, x=(10.4, 12.85)):
+    x0, x1 = (-x[1], -x[0]) if side < 0 else x
+    return along_x(outer, x0, x1) - along_x(inner, x0 - 1, x1 + 1)
+
+
+def bush_said(left=None, bushes=FIXED, head=None, more=()):
+    pins = (*PINS, (BUSH[0], left or bush(-1)), (BUSH[1], bush(1)), *more)
+    return bad(head=head or bushed(), pins=pins, bushes=bushes)
+
+
+def test_a_pin_may_turn_in_a_bush_fixed_in_the_bezel():
+    assert bush_said() == '', bush_said()
+
+
+def test_a_bush_is_held_to_what_a_pin_is_held_to():
+    nothing = 'nothing holds the bezel on its -X side'
+    assert bush_said(left=bush(-1, outer=1.62)) == ''
+    for said, why in ((bush_said(left=bush(-1, outer=1.45)), ''),                              # loose in the bezel
+                      (bush_said(left=bush(-1, x=(13.1, 13.4))), ''),                          # does not reach the bezel
+                      (bush_said(left=bush(-1, inner=.85)), ''),                               # the pin rattles in it
+                      (bush_said(left=bush(-1, outer=1.45, inner=.85)), ''),                   # loose in both
+                      (bush_said(bushes=FIXED[1:]), 'slides out along the pin'),               # nothing stops it
+                      (bush_said(head=bushed(r=1.4)), 'of bush left lies in solid metal'),      # its hole is too small
+                      (bush_said(left=bush(-1, outer=1.52, inner=.78)), 'mm together'),        # loose in both, by less than a pin may be in each
+                      (bush_said(left=bush(-1, x=(11.7, 12.85)), more=(('second', bush(-1, x=(10.4, 11.6))),)), 'one a side')):
+        assert nothing in said and why in said, (why, said)
+    alone = bad(head=bushed(), pins=(PINS[0], *PINS[1:], (BUSH[1], bush(1))), bushes=FIXED[1:])
+    assert nothing in alone, 'a pin without its bush: ' + alone
+
+
+def test_the_bush_declaration_names_a_part_and_a_way():
+    assert 'no bought part' in bush_said(bushes=(*FIXED, ('ghost', 'lasered')))
+    assert 'fixed how' in bush_said(bushes=(FIXED[0], (BUSH[1], 'glued')))
+
+
+def test_the_sheet_names_the_seam_and_weighs_the_bushes():
+    order = checklist.Order('ring', bodies=2, inner_diameter_mm=SIZE, swivel=True, bushes=FIXED)
+    parts = [(n, mesh(bush(s))) for n, s in zip(BUSH, (-1, 1))]
+    lines = swivel.sheet(order)
+    assert len(lines) == 2 and all('lasered to the bezel' in s and 'before the pin' in s and 'heat harms' in s for s in lines), lines
+    grams = swivel.bush_grams(order, [*parts, ('pin', mesh(PINS[0][1]))])
+    assert abs(grams - sum(m.volume for _, m in parts) * .0155) < .02 and grams > .4, grams
+    plan = split.Plan((('band', mesh(band())),), 'assembled', (), (), ())
+    whole = [float(next(s for s in split.sheet(order, plan, False, g) if 'finished whole' in s).split()[2]) for g in (0.0, grams)]
+    assert abs(whole[1] - whole[0] - grams) < .011, whole
 
 
 def test_a_band_whose_own_ends_go_into_the_bezel_needs_no_pin():
