@@ -54,6 +54,7 @@
   "engine/bench/test_chase.py": 3,
   "engine/bench/test_check_cache.py": 67,
   "engine/bench/test_claws.py": 80,
+  "engine/cad/test_bare_arc.py": 6,
   "engine/bench/test_clay.py": 275,
   "engine/bench/test_closures.py": 100,
   "engine/bench/test_crevices.py": 51,
