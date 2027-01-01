@@ -93,6 +93,13 @@ def test_the_setter_adds_no_gold_and_every_stone_is_held():
     assert not any(r['retained'] for r in rows), 'a stone cannot go in'
 
 
+def test_both_versions_are_as_fine_as_the_quality_gate_asks():
+    for light in (False, True):
+        metal, gems = module().castings(light)
+        seen = quality.detail_check(metal, stones=gems)
+        assert seen['pass'], (light, seen['failing'])
+
+
 def test_no_two_sheets_meet_along_a_bare_edge():
     whole, _ = module().castings()
     assert whole.is_watertight

@@ -98,7 +98,7 @@ FLEUR = {
         2.377), (0.236, 2.535), (0.128, 2.721), (0.0, 2.967)), ((((0.0, 2.161), (0.0, 2.505), (0.0, 2.869)), 0.13, 0.12),
         (((0.255, 1.965), (0.54, 2.024), (0.786, 1.975)), 0.11, 0.14), (((0.049, 1.257), (0.167, 1.474), (0.324, 1.66)), 0.045,
         0.07)), half=True, height=0.37, low=((2.65, 1.0), (2.95, 0.65))),
-    'petal': Stroke(((0.069, 0.57, 0.098), (0.138, 0.786, 0.098), (0.324, 1.081, 0.123), (0.54, 1.297, 0.152), (0.835, 1.464,
+    'petal': Stroke(((0.069, 0.57, 0.13), (0.138, 0.786, 0.13), (0.324, 1.081, 0.135), (0.54, 1.297, 0.152), (0.835, 1.464,
         0.182), (1.13, 1.533, 0.211), (1.336, 1.434, 0.236), (1.424, 1.218, 0.226), (1.405, 1.11, 0.167)), ((-0.35, 0.055,
         0.09),), height=0.38, root=(0.069, 0.57), reach=0.25),
     'volute': Stroke(((0.098, 0.196, 0.098), (0.246, -0.079, 0.128), (0.491, -0.305, 0.157), (0.835, -0.403, 0.167), (1.179,
@@ -128,6 +128,7 @@ FLEUR = {
 }
 
 SHOULDER = 0.055                # mm: radius of a blade's upper edges
+EASE = 0.002                    # mm: the first step of that round, next to the wall
 TIP = 0.075                     # mm: half the width of the narrowest tip: what prints and casts
 SLIM, TAPER = 0.15, 0.45        # mm: half the width no blade goes under, and how far from a pointed end that holds: a wall thinner
 #                                 than 0.25 as made is refused (castability's true walls); a point is an edge, no wall
@@ -258,16 +259,20 @@ def leaf_solid(b: Leaf | Stroke, radius: float, scale: float, cover: float = 0.0
     if not shape.exterior.is_ccw:
         way = -way
     out = np.c_[way[:, 1], -way[:, 0]] / np.linalg.norm(way, axis=1)[:, None]
-    foot = p.copy()
+    foot, edge = p.copy(), np.c_[p[:rim], top[:rim]]                    # the round leaves the wall without a kink: its first
+    if not cover:                                                       # step is only EASE wide
+        p[:rim] -= out * EASE
+        top[:rim] = leaf_top(b, p[:rim], np.full(rim, EASE))
     if not cover:                                                       # the wall leans out: no undercut
-        foot[:rim] += out * (WALL * (top[:rim] + SUNK))[:, None]
+        foot[:rim] += out * (WALL * (edge[:, 2] + SUNK))[:, None]
     low = np.full(len(p), .004 if cover else -SUNK)
     n, i = len(p), np.arange(rim)
     j = (i + 1) % rim
     if not shape.exterior.is_ccw:
         i, j = j, i
-    faces = np.r_[tri, tri[:, ::-1] + n, np.c_[i, i + n, j], np.c_[j, i + n, j + n]]
-    flat = np.r_[np.c_[p, top], np.c_[foot, low]] * scale
+    faces = np.r_[tri, tri[:, ::-1] + n, np.c_[i, i + 2 * n, j], np.c_[j, i + 2 * n, j + 2 * n],
+                  np.c_[i + 2 * n, i + n, j + 2 * n], np.c_[j + 2 * n, i + n, j + n]]
+    flat = np.r_[np.c_[p, top], np.c_[foot, low], edge] * scale
     s, r = flat[:, 0] / radius, radius + flat[:, 2]
     man = m3d.Manifold(m3d.Mesh(np.asarray(np.c_[r * np.sin(s), flat[:, 1], r * np.cos(s)], np.float32), np.asarray(faces, np.uint32)))
     assert man.status() == m3d.Error.NoError, (b, man.status())
