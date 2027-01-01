@@ -42,7 +42,8 @@ ORDER_OF_WORK = (
     'The two folded middle links go in the same way. Every soldering is done before any enamel or pearl is near.',
     '4. Fire the enamel: bird, top mount and both eye cups. The cells are about 0.3 deep; the enameller says yes to them before casting.',
     '5. LAST, cold: the eyes into the head pearl, the head pearl and the big pearl on their pegs, each hanging pearl on its pin, all with '
-    'two part cement. No heat and no ultrasonic bath after that.',
+    'two part cement. No heat and no ultrasonic bath after that. The big pearl stands 0.03 from the upright wall of its bed: when the cement is hard, lay '
+    'the gold edge against it with a smooth burnisher, by hand, never with a hammer.',
     'No cut stone shows in the photo: none is set.')
 LIGHT_WORK = ('Light version: the perch is a tube with two slots in its back, where the gold is plain. They let the investment out. The one '
               'behind the tail may be closed with a plate of the same gold before the enamel; the other stays open to drain.',)

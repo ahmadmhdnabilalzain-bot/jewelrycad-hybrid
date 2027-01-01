@@ -19,6 +19,7 @@ from frame import RING_Z, Parts, length, mm
 STEP = 0.05                 # mm, the grid of the distance fields (0.06 leaves the round rim and rings over the 5 degree detail bar)
 GRID = 0.03                 # mm, the grid of an outline's flat distance
 SEAT_GAP = 0.06             # mm between a pearl and its seat (adhesive)
+LIP_GAP = 0.03              # and at the upright wall of the big pearl's bed, where the gap is seen as a black line
 ROUND = 144                 # segments of a turned part: 48 left 7.5 degree facets, over the detail bar
 
 GOLD_OUTLINE = [(778, 1150), (870, 1140), (935, 1155), (975, 1205), (1010, 1240), (1032, 1275), (1022, 1305),
@@ -39,6 +40,7 @@ GROWN = (0.55, 0.26)                                    # mm over which boss and
 CHIN = [(853, 1030, 3.1, 0.60), (855, 1045, 3.6, 0.42), (857, 1064, 3.8, 0.16)]     # the small V of the collar's lip under the beak
 EYES_PX = [(786, 976, 5.0, 0.1, 1.0), (933, 1010, 18.0, 0.5, 1.2)]  # how far each leans, degrees, is turned to the viewer where it is let in, and is broader
 EYE_HALF, EYE_WALL, EYE_LIP = (0.58, 1.00), 0.27, 0.12                  # an almond, seen half from the side
+EYE_ROUND = 1.15                                         # how full its lower end is (1: an oval)
 PUPIL = 0.17, 0.42, 0.03                                # half width, half height, how far to the outer side
 EYE_TIP = 0.13                                          # the almond's two ends are no sharper than this radius
 EYE_SINK, EYE_PROUD = 0.45, 0.02                        # mm the cup is let in, and how far its rim follows over the pearl's skin
@@ -132,8 +134,45 @@ class Neck:
         return np.hypot(np.maximum(u, 0), np.maximum(v, 0)) + np.minimum(np.maximum(u, v), 0) - self.ROLL
 
 
-def body_pearl(grow: float = 0.0) -> Pillow:
-    return Pillow(PEARL_OUTLINE, -3.1, 0.6, 4.9, roll=4.5, grow=grow)
+class BellyPearl(Pillow):
+    """The big pearl: behind a pillow, in front one dome from its edge to its crown, which lies left of the middle, as the photo's
+    shading has it. Its bed is what it sweeps on the way in, so the dome does not change how it sits.
+    As a seat (grow == SEAT_GAP) its upright wall keeps only LIP_GAP: the gold is seen to lie on the pearl."""
+    CROWN, TOP, EDGE, BULGE = (812, 1318), 5.1, 0.95, 0.55          # place (shown px), its height, where the dome begins (z mm), 0.5: an ellipse
+
+    def __init__(self, grow: float = 0.0):
+        super().__init__(PEARL_OUTLINE, -3.1, 0.6, self.TOP, roll=4.5, grow=grow)
+        self.lip = LIP_GAP if grow == SEAT_GAP else grow
+        line = _dense(outline_mm(PEARL_OUTLINE))
+        crown = mm(*self.CROWN)[:2]
+        n = self.flat.shape
+        at = self.lo + np.stack(np.meshgrid(*(np.arange(k) * GRID for k in n), indexing='ij'), -1) - crown
+        way, far = np.arctan2(*(line - crown).T[::-1]), np.linalg.norm(line - crown, axis=1)
+        order = np.argsort(way)
+        edge = np.interp(np.arctan2(at[..., 1], at[..., 0]), way[order], far[order], period=2 * np.pi)
+        high = gaussian_filter(1 - (np.hypot(at[..., 0], at[..., 1]) / edge) ** 2, 2)
+        self.high, self.slope = high, np.hypot(*np.gradient(high, GRID))
+
+    def distance(self, p: np.ndarray) -> np.ndarray:
+        cell = ((p[:, :2] - self.lo) / GRID).T
+        flat, high, slope = (map_coordinates(q, cell, order=1, mode='nearest') for q in (self.flat, self.high, self.slope))
+        back, mid, _ = self.z
+        fall = (mid - back) * self.edge                             # so far down the wall behind is upright
+        out = flat - np.where(p[:, 2] > mid - fall, self.lip, self.grow)
+        across, down = np.maximum(flat - self.grow + self.roll, 0), mid - p[:, 2] - fall - self.grow
+        tall = (1 - self.edge) * (mid - back)
+        near = np.hypot(across / self.roll, np.maximum(down, 0) / tall)
+        steep = np.hypot(across / self.roll ** 2, np.maximum(down, 0) / tall ** 2)
+        out = np.maximum(out, np.where(down > 0, near * (near - 1) / np.maximum(steep, 1e-9), out))
+        out = np.maximum(out, flat - self.lip)                      # nowhere wider: the wall is as wide as the widest place that passes it
+        up = np.maximum(p[:, 2] - self.EDGE, 0) / (self.TOP - self.EDGE)
+        rate = np.hypot(up ** (1 / self.BULGE - 1) / self.BULGE / (self.TOP - self.EDGE), slope)
+        dome = (up ** (1 / self.BULGE) - high) / np.maximum(rate, 0.1) - self.lip
+        return np.where(p[:, 2] > self.EDGE, np.maximum(dome, out), out)
+
+
+def body_pearl(grow: float = 0.0) -> BellyPearl:
+    return BellyPearl(grow)
 
 
 def _head_work(grow: float = 0.0) -> list:
@@ -186,7 +225,7 @@ def floored(metal: trimesh.Trimesh, enamel: list, edge) -> tuple[trimesh.Trimesh
 def mount_work(cut: bool = True) -> list:
     """The one gold form of the body, before any enamel cell. cut: with the rooms of its two pearls."""
     gold = forms.Stroke(Pillow(GOLD_OUTLINE, -4.6, -0.9, 1.5, roll=3.5, edge=0.12))
-    seat = forms.Stroke(body_pearl(SEAT_GAP), 'cut', 0.05)
+    seat = forms.Stroke(body_pearl(-0.05), 'cut', 0.05)           # a hair too small: seat_pearls cuts the lip last and sharp, close to the pearl
     neck = forms.Stroke(Neck(), blend=0.3)
     # the seat cut leaves the mount's right edge a horn that tapers to nothing: a bead wire carries it
     # without it the straight bed leaves the domed gold a lip that runs out to nothing
@@ -365,8 +404,9 @@ def eye_parts() -> Parts:
             return plan.extrude(z1 - z0).translate([0, 0, z0])
 
         def oval(half, bulge: float = 1.9):
-            """An upright almond: two arcs that meet in a blunt point above and below (bulge 1: an oval)."""
+            """An upright almond: two arcs that meet in a blunt point above, round below as in the photo (bulge 1: an oval)."""
             t = np.linspace(0, 2 * np.pi, ROUND, endpoint=False)
+            bulge = np.where(np.sin(t) < 0, min(bulge, EYE_ROUND), bulge)
             return m3d.CrossSection([np.c_[half[0] * np.sign(np.cos(t)) * np.abs(np.cos(t)) ** bulge, half[1] * np.sin(t)]])
 
         def fair(plan):
