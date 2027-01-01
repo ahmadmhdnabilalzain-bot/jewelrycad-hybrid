@@ -835,7 +835,7 @@ def _components(g, mask):
 
 def _loc(F, sel, extra=None):
     p = F['P'][sel]
-    d = {'centre': np.round(p.mean(0), 2).tolist(), 'bbox_min': np.round(p.min(0), 2).tolist(),
+    d = {'centre': (np.round(p.mean(0), 2) + 0.0).tolist(), 'bbox_min': np.round(p.min(0), 2).tolist(),
          'bbox_max': np.round(p.max(0), 2).tolist(), 'area_mm2': round(float(F['A'][sel].sum()), 3)}
     if extra:
         d.update(extra)
