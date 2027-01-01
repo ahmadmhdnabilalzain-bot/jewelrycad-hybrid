@@ -12,7 +12,7 @@ Pipeline
    thickness of the feature they belong to, not ~0.
 3. Checks, each pass/warn/fail with numbers and offending locations:
    thickness (per region class), metal flow (transitions, isolated masses, feed paths, sprue points),
-   print (min feature, sealed resin, islands, open skins), clearances (fusing gaps), weight.
+   print (min feature, sealed cavities, islands, open skins), clearances (fusing gaps), weight.
 
 Thresholds are the designer minimums from analysis/CONVENTIONS.md; see THRESHOLDS for each source.
 Calibration on the production-proven designer files: analysis/CASTABILITY_CALIBRATION.md.
@@ -47,7 +47,7 @@ THRESHOLDS = {
     'structural': {'warn': 0.25, 'fail': 0.18},
     # CONVENTIONS §3: the sheet under pavé melee is 0.40 (50/51); thinner sheets cannot hold seats
     'pave_plate': 0.40,
-    # castable resin print: 50 µm layers/pixels (3alola .3mf: 0.05 layers) → < 3 px is not resolved
+    # from a resin print: 50 µm layers/pixels (3alola .3mf: 0.05 layers), < 3 px is not resolved; not confirmed for wax
     'print_min_feature': {'warn': 0.20, 'fail': 0.15},
     # CONVENTIONS §5: interlocked rings cast in place need ≥ 0.3 clearance (12#10010P ships 0.038 → fuses).
     # 0.20-0.30 warns: within tessellation/print tolerance of the rule (GLBR-0013 links measure 0.290)
@@ -60,7 +60,7 @@ SAMPLE_FACE_MM = 0.3    # longest triangle edge the sampler keeps: the spacing i
                         # large as CAD writes a flat face took a 0.15 wall's from the thick metal beside it (read 0.22)
 MIN_PATCH_AREA = 0.25   # mm2: a thin spot must cover at least this connected area to count (≈ 0.5 × 0.5)
 # A wall: two faces back to back, as far apart all over. Under THIN_WALL_MM no casting resin prints it
-# (gold_production/printers.csv printer.heygears.pac10: 0.12 mm, the lowest a casting resin claims; our pieces'
+# (gold_production/printers.csv printer.heygears.pac10: 0.12 mm, the lowest a casting resin claims, not confirmed for wax; our pieces'
 # table: handover/night/casting.md). Read by a ray through the metal (`through`): the thickness map lends a small
 # membrane the thickness of the metal round it, and MIN_PATCH_AREA never saw one.
 THIN_WALL_MM = 0.12
@@ -71,6 +71,8 @@ PAPER_MM2 = 0.03            # both faces of a skin together: under this it is a 
 WALL_EVEN_MM = 0.02         # the thickness may change this much within WALL_NEAR: a wedge's taper changes more
 WALL_SLOPE = 0.23           # or the two faces are this near parallel (13 degrees)
 WALL_NEAR = 0.1
+CASTER_WALL_MM = 0.8        # wax_printed_minimums, wax_injected_minimums (grade C): a remark, never a refusal (ruled)
+CASTER_JOIN_MM = 0.5        # wall patches this close are one place on the sheet (ours)
 TAPER_DEG, TAPER_LONG_MM = 25.0, 0.2       # thin_tapers: our judgement, no source
 WALL_REACH, WALL_SPACING = 0.2, 0.025      # thin_walls' own samples: how far round a thin place, how close
 FEED_RATIO = 1.3        # a section may be fed through a neck down to 1/1.3 of its own thickness
@@ -365,7 +367,7 @@ def _assemble(solids, inverted, base, t0, whole=None, designer_file=False):
     """The union solid from the closed shells: solids [(Manifold, shell)] of positive volume, inverted
     [(Manifold, trimesh)] of negative volume; nested shells, enclosed cavities and stone placeholders as below.
     designer_file: only an imported designer file holds inverted stone placeholders; in the engine's own metal the same
-    shape is a sealed cavity (trapped resin, and weight that is not there).
+    shape is a sealed cavity (trapped print material, and weight that is not there).
     whole: the valid solid the shells were decomposed from. It is the union with its cavities already cut, so no
     boolean runs on it (every negative shell of a valid solid lies inside its metal); a stone placeholder is filled."""
     import manifold3d as mf
@@ -1355,6 +1357,46 @@ def _even_walls(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2, t=None):
     return [(sel[label == c], float(np.median(t[sel[label == c]]))) for c in np.flatnonzero(area >= min_area)]
 
 
+def caster_walls(bodies, F):
+    """{'places': n, 'thinnest': up to three (mm, [x, y, z])}: the walls under CASTER_WALL_MM, thinnest first. A place is
+    a run of wall patches that touch (both faces, and the pieces a face was split into), not one patch."""
+    from scipy import ndimage
+    # the reading on F's own samples only: `thin_walls` resamples every thin place 0.025 mm apart, which at this limit took
+    # 92 s and more than the machine's memory on a ring. A remark can do without it
+    # in small batches: a 0.85 mm reach holds thousands of faces on a finely meshed piece, and 50,000 samples at once
+    # took over 13 GB (bench/part_library/test_rope.py). The answers are the same at any batch size
+    t = through(bodies, F, CASTER_WALL_MM + 0.05, chunk=2_000)
+    found = _even_walls(bodies, F, CASTER_WALL_MM, MIN_PATCH_AREA, t=t)
+    if not found:
+        return {'places': 0, 'thinnest': []}
+    cells = [np.floor(F['P'][samples] / CASTER_JOIN_MM).astype(int) for samples, _ in found]
+    low = np.min([c.min(0) for c in cells], 0)
+    grid = np.zeros(np.max([c.max(0) for c in cells], 0) - low + 1, bool)
+    for c in cells:
+        grid[tuple((c - low).T)] = True
+    label, n = ndimage.label(grid, np.ones((3, 3, 3)))
+    thinnest = {}
+    for (samples, mm), c in zip(found, cells):
+        place = label[tuple(c[0] - low)]
+        if place not in thinnest or mm < thinnest[place][0]:
+            thinnest[place] = (mm, samples)
+    out = []
+    for mm, samples in sorted(thinnest.values(), key=lambda w: w[0])[:3]:
+        P = F['P'][samples]
+        at = P[np.argmin(((P - P.mean(0)) ** 2).sum(1))]           # a sample of the wall, not a point in the air
+        out.append((round(mm, 2), np.round(at, 2).tolist()))
+    return {'places': n, 'thinnest': out}
+
+
+def caster_lines(rep):
+    """The one line on the sheet for the caster, or none."""
+    walls = rep.get('checks', {}).get('thickness', {}).get('caster_walls')
+    if not walls or not walls['places']:
+        return []
+    said = '; '.join(f'{mm:.2f} mm at ({x:g}, {y:g}, {z:g})' for mm, (x, y, z) in walls['thinnest'])
+    more = walls['places'] - len(walls['thinnest'])
+    return [f'walls under {CASTER_WALL_MM:g} mm, ask the caster or cast a test coupon (printed or injected wax; a remark, '
+            f'not a refusal): {said}' + (f'; and {more} more places' if more else '')]
 def paper_skins(bodies, F) -> list[str]:
     """Places where the metal behind a face is thinner than a seam (SEAM_MM). `thin_walls` leaves those out, as two
     surfaces that only meet, and the feather check wants a wedge 1 mm long: a ring of paper 0.5 mm across round the foot
@@ -1556,7 +1598,7 @@ def check_thickness(F, g, cls, prongs, shank, walls=(), designer_file=False):
     if walls:
         n_fail += 0 if designer_file else len(walls)
         reasons.append(f'{len(walls)} walls under {THIN_WALL_MM} mm, thinnest {min(mm for _, mm in walls):.3f} mm: '
-                       + ('as a designer file carries them' if designer_file else 'no casting resin prints them'))
+                       + ('as a designer file carries them' if designer_file else 'under what a casting resin prints; not confirmed for wax'))
     locs.sort(key=lambda d: (d['level'] != 'fail', d['thickness_mm']))
     v = 'fail' if n_fail else ('warn' if locs else 'pass')
     reasons += _patch_reasons(locs)
@@ -1909,7 +1951,7 @@ def _print_patch_reasons(locs):
 
 
 def check_print(F, g, prep, bodies_info, inner):
-    """Castable-resin print: minimum feature, sealed (trapped-resin) cavities, loose islands, open skins."""
+    """The printed pattern (limits from resin, not confirmed for wax): minimum feature, sealed cavities, loose islands, open skins."""
     thr = np.full(len(F['T']), THRESHOLDS['print_min_feature']['fail'])
     fails = thin_patches(F, g, thr)
     warns = thin_patches(F, g, np.full(len(F['T']), THRESHOLDS['print_min_feature']['warn']))
@@ -1958,7 +2000,7 @@ def check_print(F, g, prep, bodies_info, inner):
     if cav:
         ext['cavity_mm3'] = cav[0]['volume_mm3']
     if big_cav:
-        v, _ = 'fail', reasons.append(f'{len(big_cav)} sealed cavities trap resin')
+        v, _ = 'fail', reasons.append(f'{len(big_cav)} sealed cavities trap resin or support wax and keep investment out')
     elif cav:
         v = _verdict(v, 'warn')
         reasons.append(f'{len(cav)} sealed micro-cavities < 0.01 mm3')
@@ -2268,6 +2310,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     F['cells'] = cell_graph(F, g)
     walls, tapers = walls_and_tapers(bodies, F)
     thick = check_thickness(F, g, cls, prongs, shank, walls, designer_file)
+    thick['caster_walls'] = caster_walls(bodies, F)
     if kind == 'ring' and ring is None:
         thick['verdict'] = _verdict(thick['verdict'], 'warn')
         thick['reasons'].append('no finger hole along a world axis: the shank was not graded')

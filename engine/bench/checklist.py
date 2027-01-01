@@ -811,11 +811,12 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         """What the sheet says that only the written file can tell."""
         if cut:             # by the castings: the whole is never poured, and measuring it here takes 16 GB at 4 million facets
             return [f'part {name}: {line}' for name, _, cast, table, (refused, told) in own_files()
-                    for line in (machines.said(table), *tooth_remarks(order, table), *taper_lines(cast), *refused, *told)]
+                    for line in (machines.said(table), *tooth_remarks(order, table), *taper_lines(cast),
+                                 *castability.caster_lines(cast), *refused, *told)]
         written = trimesh.load(stl)
         cast, _, made = measured(written)
         refused, told, _ = pegs(metal, written, placed)
-        return [machines.said(made), *tooth_remarks(order, made), *taper_lines(cast), *refused, *told]
+        return [machines.said(made), *tooth_remarks(order, made), *taper_lines(cast), *castability.caster_lines(cast), *refused, *told]
 
     named = ([(n, *np.reshape(m.bounding_box(), (2, 3))) for n, m in assembly.parts] if assembly is not None
              else [(n, *m.bounds) for n, m in parts])         # for a refusal to say which part
