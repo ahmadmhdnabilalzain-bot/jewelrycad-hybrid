@@ -25,7 +25,7 @@ the build covers with a bought part or an inlay counts as covered: the judge see
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -35,7 +35,7 @@ from scipy import ndimage
 import castability
 import preprocess
 
-from . import chain_mend, corrections as declared, cutout, look, openings
+from . import chain_mend, corrections as declared, cutout, look, openings, patches
 from .camera import photo_mask
 from .piece import Piece, as_photographed
 
@@ -117,6 +117,15 @@ def check(piece: Piece, photo, widened: bool = False, corrections: tuple = ()) -
     wrong_links += declared.chain_apart(chains, ~seen.clear, drawn, im.size, scale)
     problems = wrong_links + _windows(seen, metal, cover, fine, scale, widened, wider,
                                       lambda where, change: told(*np.nonzero(where), change))
+    high = min(len(seen.clear), len(drawn))
+    want, have = ~seen.clear[:high], drawn[:high].copy()
+    declared_ = declared.excused(corrections, want.shape, im.size)     # a mend is meant to differ there
+    for c, _ in chains:                                               # and longer links: chain_apart judges their box
+        box = declared.excused((replace(c, excuses=True),), want.shape, im.size)
+        declared_ = box if declared_ is None else declared_ | box
+    if declared_ is not None:
+        have[declared_] = want[declared_]
+    differing = patches.lines(want, have, scale)
     for hole in _holes(metal, cover, fine, scale):
         if told(hole.ys, hole.xs, 'opens'):
             continue
@@ -128,6 +137,7 @@ def check(piece: Piece, photo, widened: bool = False, corrections: tuple = ()) -
     notes = [f'holes through the outside: checked from {smallest_mm(scale):.2f} mm where the photo looks through them, nowhere else']
     if said_of := sum(len(c.openings) for c in corrections if c.excuses):
         notes.append(f'holes: {said_of} opening(s) declared as changed for the customer were not compared')
+    notes += differing
     if unsettled:
         notes.append('look at the photo: hole or reflection? The build sees through at: ' + '; '.join(unsettled))
     told = [f'Openings the photo shows narrower than {castability.MIN_OPENING_MM} mm, which casting cannot keep open, are '
