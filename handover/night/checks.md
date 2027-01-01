@@ -56,4 +56,7 @@ Per claw on the written file: shaft (clear of the stone, under the tip; 0.45 CD-
 showing over a high rim is read at its widest; a claw-set stone with under two claws read is said. glbr0031 at 535b58aa: shaft 0.41, 112 of 124.
 ## Paper skins: faces within 14 deg = "film or flap" remark, settle before recording; steeper = "drawn edge" (`test_paper_skin`, `paper_skins.md`). Filmed-hollow flow: `film_case.py`, casting's
 ## rg173 0.17 mm "inside a stone": mended. The metal is real (0.15 wall between seats); the printed place was the middle of a ring-shaped patch
-## Wax floors: tool `handover/night/wax_floors.py`, table beside it; not wired (lead). Open: 20 of item 5 (nicks); `wall.declared` ray reads a corner (rg193 f3f39e01); flat blind wells; enamel backing
+## Wax floors: tool `handover/night/wax_floors.py`, table beside it; not wired (lead).
+## Flat blind wells: tool, test and table `handover/night/flat_wells.*`; nothing refuses. r5 and r6 real, r1 and N7 false.
+Open, not begun: enamel backing; `machines.py` lines 62/128; 13 vs 20 deg walls; free arms; item 20 (nicks); wax count
+("held 0" wrong on rg154's struts: plant a strut held both ends). Also noted: `wall.declared` ray reads a corner (rg193 f3f39e01).
