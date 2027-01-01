@@ -11,9 +11,12 @@ import body
 import hanging
 import perch
 import seats
+from bench import closures
 from cad.bracelets import model
 from frame import mm
 
+# both hanging pearls are drilled from above: their pins come out upwards, and only cement holds them
+PINS = [closures.Pin('pin_top', (0, 1, 0), cement='pearl_top'), closures.Pin('pin_perch', (0, 1, 0), cement='pearl_perch')]
 SLIP = 0.005            # mm between the drawn cement and its groove, so that the bodies stay apart
 
 
@@ -84,5 +87,5 @@ def assembly(solids: dict, cast: list, chains: dict, keyed: list, size: float) -
     for i, k in enumerate(keyed, 1):
         hardware.append((f'cement_{i}', k.cement()))
         links += [(k.pearl, f'cement_{i}'), (f'cement_{i}', k.peg)]
-    return model.Piece('pendant', [(n, solids[n]) for n in cast], size, size, hardware=hardware, links=links,
+    return model.Piece('pendant', [(n, solids[n]) for n in cast], size, size, hardware=hardware, links=links, pins=PINS,
                        bought=[{'item': 'two part cement', 'spec': 'in the grooves of pegs and drillings', 'karat': 0, 'qty': len(keyed)}])

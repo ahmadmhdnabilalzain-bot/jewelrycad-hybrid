@@ -35,6 +35,17 @@ import perch
 # measures the 73 mm over every part)
 GOLD_MM = round(frame.HEIGHT_MM * (frame.GOLD_LOW_V - frame.TOP_V) / (frame.BOTTOM_V - frame.TOP_V), 1)
 FEATHERS_OFF = 0.3              # mm the feathers stop before the chains' room: a cell beside it left films of 0.02 mm
+ORDER_OF_WORK = (
+    '1. Choose the four pearls FIRST. Cut both big seats, the collar\'s edge and the pegs to the pearls in hand: two baroque pearls are never alike.',
+    '2. Cast, clean and polish. Cut a groove 0.1 deep in each drilling to face the one in its peg: the cement locks in both.',
+    '3. Hang the metal parts: open the end links of both chains and the jump rings sideways, hook them in, close them, solder. '
+    'The two folded middle links go in the same way. Every soldering is done before any enamel or pearl is near.',
+    '4. Fire the enamel: bird, top mount and both eye cups. The cells are about 0.3 deep; the enameller says yes to them before casting.',
+    '5. LAST, cold: the eyes into the head pearl, the head pearl and the big pearl on their pegs, each hanging pearl on its pin, all with '
+    'two part cement. No heat and no ultrasonic bath after that.',
+    'No cut stone shows in the photo: none is set.')
+LIGHT_WORK = ('Light version: the perch is a tube with two slots in its back, where the gold is plain. They let the investment out. The one '
+              'behind the tail may be closed with a plate of the same gold before the enamel; the other stays open to drain.',)
 CHAIN_MM = 1.0                  # the neck chain the top loop must take (not part of the order; trade's thin chain)
 
 
@@ -86,10 +97,7 @@ def build(photo: Path, light: bool = False) -> Piece:
                             bail=checklist.Bail(tuple(float(q) for q in frame.mm(*hanging.LOOP_C)), 'Z', CHAIN_MM))
     return Piece(metal=trimesh.util.concatenate(castings), stones=[], order=order, camera=cam, photo_stones=[],
                  findings=tuple(findings), fills=tuple(fills), assembly=held, castings=tuple(zip(cast, castings)),
-                 remarks=('Pearls (4) and enamel go in after casting: pearls are cemented on their pegs, eyes into '
-                          'the head pearl. Cut the groove 0.1 deep in each drilling too: the cement locks in both.',
-                          'The two hanging pearls: open the eye of the pin sideways, hook it on, close it; then cement the pin into the pearl.',
-                          'No cut stone shows in the photo: none is set.'))
+                 remarks=(*ORDER_OF_WORK, *(LIGHT_WORK if light else ())))
 
 
 def main(photo: str, out: str) -> None:

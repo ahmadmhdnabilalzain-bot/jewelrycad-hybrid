@@ -24,7 +24,7 @@ import frame
 from frame import PX_PER_MM, mm
 
 STEP = 0.05
-CELL_DEPTH = 0.25                       # champleve cell
+CELL_DEPTH = 0.32                       # champleve cell
 FILL_UNDER = 0.02                       # enamel is stoned just under the gold
 
 # ---- perch: middle line and size read on the photo (dia. about 3.3 mm), z = +1 by order
@@ -346,7 +346,20 @@ def pearl(shaft) -> trimesh.Trimesh:
 
 
 LIGHT_BORE, LIGHT_LINE = .8, (610, 940)                 # radius mm; from u to u px
+VENT_RIM = .35                                          # mm of plain gold round a vent
 LIGHT_VENTS, VENT_UP = ((714, 754), (875, 910), .39), .21   # the vents: from u to u px, their radius; above the middle line, unseen from below
+
+
+def vents(grow: float = 0.0) -> m3d.Manifold:
+    """The light version's two slots through the back of the perch. grow: mm all round, the plain gold the stripes leave there
+    in both weights: a slot through enamel would lay its edge bare."""
+    us, vs = np.array(PERCH_LINE).T
+    *ends, r = LIGHT_VENTS
+
+    def rod(u: float) -> m3d.Manifold:
+        x, y, _ = mm(u, np.interp(u, us, vs))
+        return m3d.Manifold.cylinder(4.0, r + grow, r + grow, 72).translate([x, y + VENT_UP, PERCH_Z - 4.0])
+    return joined([m3d.Manifold.batch_hull([rod(a), rod(b)]) for a, b in ends])
 
 
 def light_bore() -> m3d.Manifold:
@@ -355,9 +368,7 @@ def light_bore() -> m3d.Manifold:
     us, vs = np.array(PERCH_LINE).T
     at = lambda u: mm(u, np.interp(u, us, vs), PERCH_Z)
     core = tapered_wire([at(q) for q in np.linspace(*LIGHT_LINE, 24)], 2 * LIGHT_BORE, floor=2 * LIGHT_BORE, step=.05)
-    *ends, r = LIGHT_VENTS
-    rod = lambda u: m3d.Manifold.cylinder(4.0, r, r, 72).translate([at(u)[0], at(u)[1] + VENT_UP, PERCH_Z - 4.0])
-    return seats.trimesh_to_manifold(core) + joined([m3d.Manifold.batch_hull([rod(a), rod(b)]) for a, b in ends])
+    return seats.trimesh_to_manifold(core) + vents()
 
 
 def build() -> frame.Parts:
@@ -374,7 +385,7 @@ def build() -> frame.Parts:
     parts = frame.Parts()
     parts.metal = [one_body(seats.manifold_to_trimesh(cast))]
 
-    clear = toe_wires(grow=.08)
+    clear = toe_wires(grow=.08) + vents(grow=VENT_RIM)
     others = least(np.minimum.reduce([legs, eye, slab - TAIL_CLEAR, toes_field(g) - TOE_CLEAR]))
     along = np.maximum(cell_ends, stripe)
     perch_cut = cell(raw, along, others, .12)
