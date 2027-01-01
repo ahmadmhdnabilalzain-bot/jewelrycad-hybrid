@@ -52,3 +52,8 @@
 ## Decided by the lead
 
 - 70 mm stays. Bar wires and tube winding as relief on solid gold at the photo's size, 0.15 deep or more; band grains 0.50 at the photo's spacing of 0.8.
+
+## Lessons
+
+- A small hole takes its number of sides from its own tiny radius: 13 flats at 1.3 mm across, and the sign-off refuses it. Give every round hole 64 sides or more by hand.
+- A wire laid a hair over the edge of its strip ends in metal of 0.005 mm, a whole bar long. Let the strip reach right under it. The same at a disc 0.01 mm under a rim: part the two faces by 0.05 mm. The quick check names one such place; look for all of them, casting by casting.
