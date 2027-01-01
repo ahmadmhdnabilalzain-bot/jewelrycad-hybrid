@@ -9,7 +9,7 @@ Read from the photographs (DT485 unwrapped onto the hoop, wb-57.88d, e, f, i):
   pin stands through both: a plain ball on top of the collar, a granulated dome below, where the pin is drawn out.
 
 Decided here, because no photograph shows it:
-- the right half ends in a ball inside the collar, whose lip is cut back outside: the hinge opens 30 degrees;
+- the right half ends in a ball inside the collar, whose lip is cut back outside: the hinge opens 45 degrees;
 - three knuckles inside (right, left, right) between the collar's two walls;
 - the pin is parallel to the front one (frame.pin_axis), or the front knuckles jam as the hoop opens. So it leans 14 degrees to
   the wrist, as the dome's place in DT485 asks too, and 19 along the tube; the collar's lip slants with it;

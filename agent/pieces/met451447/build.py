@@ -69,8 +69,10 @@ def _one_body(name: str, solid: m3d.Manifold) -> m3d.Manifold:
 
 # where touching granules shut a pocket of .1 to .2 mm behind a pinhole, and its rim stood as a film of no thickness: each is filled
 # from inside (radius .15). The right half's was the tip of a cut granule, standing up as a sheet: one whole small granule takes its place. Found by castability.paper_skins on the written castings
-PLUGS: dict[str, list[tuple[float, float, float, float]]] = {'left': [(-24.48, -4.42, 26.65, 0.15)], 'right': [(27.55, -7.4, 37.12, 0.2)]}
-CUTS: dict[str, list[tuple[float, float, float, float]]] = {}
+PLUGS: dict[str, list[tuple[float, float, float, float]]] = {'right': [(27.55, -7.4, 37.12, 0.2)]}
+# inside the right half two rounded edges run side by side: the ridge left between them was a wall of 0.04 mm
+CUTS: dict[str, list[tuple[float, float, float, float]]] = {
+    'right': [(*at, 0.34) for at in np.linspace((6.7, 7.44, 33.95), (8.5, 7.34, 33.45), 13).round(3).tolist()]}
 
 
 def castings() -> list[tuple[str, m3d.Manifold]]:
@@ -83,7 +85,7 @@ def castings() -> list[tuple[str, m3d.Manifold]]:
         solids += [m3d.Manifold.sphere(r, 24).translate(at) for *at, r in PLUGS.get(name, ())]
         whole = m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
         for *at, r in CUTS.get(name, ()):
-            whole -= m3d.Manifold.sphere(r, 24).translate(at)
+            whole -= m3d.Manifold.sphere(r, 96).translate(at)
         out.append((name, _one_body(name, whole)))
     return out
 
@@ -117,7 +119,7 @@ REMARKS = ('Cast the four parts apart, in wax or castable resin: two halves and 
            'before polishing. Ease the lug with a stone if the click is too hard; do not lap the pin, it would only get loose.',
            'Rear pin: put in, turned half a turn to its place, then one laser spot from its dome to the collar; it never has to come out in wear.',
            'Finishing: brush or magnetic polishing only, never a wheel: it would take the granules off.',
-           'Weight: a heavy piece, about 320 g in the standard weight. The light version saves only about 5 %.')
+           'Weight: a heavy piece, about 316 g in the standard weight. The light version saves only 4.6 %.')
 
 
 def rear_pin() -> tuple[np.ndarray, np.ndarray]:

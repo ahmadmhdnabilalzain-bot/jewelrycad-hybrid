@@ -186,7 +186,7 @@ BLUNT = 0.45                    # where two hollows break into each other the wa
                                 # this radius along that line leaves an edge over 0.3 thick
 
 
-def blunt(a: Solid, b: Solid) -> list[Solid]:
+def blunt(a: Solid, b: Solid, radius: float = BLUNT) -> list[Solid]:
     """Air along the closed lines where the skins of two hollows cross."""
     a, b = a.as_original(), b.as_original()
     both = a ^ b
@@ -211,7 +211,7 @@ def blunt(a: Solid, b: Solid) -> list[Solid]:
             continue
         path = along(path, 0.12, closed=True)
         path = gaussian_filter1d(path, 2, axis=0, mode='wrap')
-        out.append(ring_wire(path, path - path.mean(0), 2 * BLUNT, 'blunted edge', 80))
+        out.append(ring_wire(path, path - path.mean(0), 2 * radius, 'blunted edge', 80))
     return out
 
 
@@ -316,6 +316,9 @@ def loop(place: Place, s: float, long: float, size: float, wire: float, up: bool
     out = []
     for k, (a, b, at) in enumerate(((long / 2, (size - wire) / 2, 0.0),
                                     ((eye - wire) / 2, (eye - wire) / 2, (1 if up else -1) * (long - eye) / 2))):
+        if a < 0.75 * wire:                                                   # the wire would meet itself in the eye and leave a pit: a ball
+            out += grains(*place(np.array([s + at]), np.zeros(1)), 0.92 * eye, 0.3 * wire)
+            continue
         turn = np.linspace(0, 2 * np.pi, wire_facets(max(a, b) + wire / 2), endpoint=False)
         t = np.arctan2(b * np.sin(turn), a * np.cos(turn))                  # equal turn from point to point
         p, n = place(s + at + a * np.cos(t), b * np.sin(t))

@@ -30,7 +30,7 @@ BED_UP = 0.2                    # and how high the bed of the loose granules lie
 RIM_W, RIM_UP = 1.10, 0.45      # the raised border round an opening, two beaded wires on it, a row of granules at its foot
 TIP, FOOT, HOLE_W = 5.0, 10.6, 3.1     # an opening from its tip to its round foot, measured over the dome from the top
 COIN_R = 9.8
-RELIEF, SLOPE = (0.24, 0.5), 0.5    # height of the script, thin strokes and broad ones, and how much its sides slope
+RELIEF, SLOPE = (0.22, 0.28), 0.5    # height of the script, thin strokes and broad ones (at 0.5 the broad ones set last, each a hot spot), and how much its sides slope
 # the strokes below are px of wb-57.88b.JPG, cropped at (690, 170) for 'left' and (1340, 160) for 'right'
 COIN_PX, COIN_MIDDLE = 18.7, (240, 234)     # px per mm, the coin's middle
 
@@ -202,7 +202,7 @@ def _dome(r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:
     metal += grains(foot, foot, FOOT_BEAD, -0.15) + grains(tips, tips, TIP_BEAD, -0.1)
     # the boss opens into the dome over its whole foot
     under = boss.inside(WALL, r.name + ' boss').translate(at)
-    air = [room, under, bore.translate(at), *blunt(room, under)]
+    air = [room, under, bore.translate(at), *blunt(room, under, 0.75)]
     return metal, air + [_opening(t, f'{r.name} opening {i + 1}') for i, t in enumerate(turns)]
 
 
