@@ -50,6 +50,7 @@ class Design:
     findings: frozenset = frozenset()  # the reading's finding ids
     decisions: tuple = ()  # (element, what, why) strings, for the report
     unbuilt: tuple = ()  # elements read in the photo that this builder does not make: never silently lost
+    light: bool = False  # the lighter version: gold out where no wearing view shows it (row 122); line and tennis only
 
     def __post_init__(self):
         if self.kind not in KINDS:
@@ -94,6 +95,7 @@ class Piece:
     hinges: list = field(default_factory=list)  # bench.hinge.Hinge: a hinged piece declares how it opens
     closures: list = field(default_factory=list)  # bench.closures.Closure: what keeps it shut, how it opens
     pins: list = field(default_factory=list)      # bench.closures.Pin: the way each pin goes in
+    soldered: list = field(default_factory=list)  # (name, name) pairs soldered at the bench: they hold as one body
     castings: tuple = ()  # tuples of part names, one per casting file, where the parts are not cast in one
 
     def solid(self, name: str):

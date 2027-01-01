@@ -193,8 +193,8 @@ decisions:
     when: the file carries a seat or bore
     for: [stones]
     page: 'agent/skills/stones.md'
-    answer: "Claw seat the setter cuts: model it at 100 % of the girdle; claws overlap 0.15 and the model notch cuts no deeper than 25 % of the claw. Cutter sizes for other cuts, not claw seats: pilot holes and divots 98 %, flush (gypsy) azure cutter 100 %, channel cutter 95 % (rounds) or 98 % (princess, baguette), shared-prong channel 110 %. Cast in place: girdle plus 0.03 to 0.1 and a printed test first. A customer stone must be within 0.1 of the modelled one"
-    short: "Claw seat: model 100 % girdle, claws overlap 0.15, notch max 25 % of claw. Other cutters: pilot 98 %, flush 100 %, channel 95 % round/98 % square, shared 110 %. Not claw seat sizes. Cast in place girdle +0.03-0.1; no untested print. Customer stone within 0.1."
+    answer: "Claw seat the setter cuts: model it at 100 % of the girdle; where a notch is asked for, claws overlap 0.15 (no notch: claw_over_girdle_edge) and the model notch cuts no deeper than 25 % of the claw. Cutter sizes for other cuts, not claw seats: pilot holes and divots 98 %, flush (gypsy) azure cutter 100 %, channel cutter 95 % (rounds) or 98 % (princess, baguette), shared-prong channel 110 %. Cast in place: girdle plus 0.03 to 0.1 and a printed test first. A customer stone must be within 0.1 of the modelled one"
+    short: "Claw seat 100% girdle; notched: overlap 0.15, no deeper than 25%; no notch: claw_over_girdle_edge. Not claw seats: pilot 98%, flush 100%, channel 95% round, 98% square, shared 110%. In-place +0.03-0.1, test print. Customer stone: within 0.1."
     grade: B
     basis: "Stuller's two CAD production standards, opened (stuller.scene7.com); engine/seats.py and its tests seat cast-in-place stones at +0.03; no code holds it; 31 December: public advice disagrees (98 % to 105 %); where nothing else is known the safe side is smaller, a bur opens a seat and nothing closes one"
     agrees: []

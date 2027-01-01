@@ -126,7 +126,10 @@ def kept_back(old: dict, record: dict) -> bool:
     """Whether writing `record` would put a failing run in the place of a passing record."""
     if not old.get('castable') or 'withdrawn' in old:
         return False
-    lost = isinstance(old.get('lightweight'), dict) and light_refused(record)
+    # a real lighter version replaced by the standard's own files is lost too
+    said = [(r.get('lightweight') or {}).get('lightening', {}).get('strategy') for r in (old, record)]
+    lost = isinstance(old.get('lightweight'), dict) and (light_refused(record) or (
+        said[1] == versions.NOTHING and said[0] != versions.NOTHING))
     return not record['castable'] or lost
 
 

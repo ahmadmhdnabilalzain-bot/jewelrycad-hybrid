@@ -509,7 +509,12 @@ assert C.size_of({"size": {"kind": "ring", "system": "US", "value": "7"}}) == {"
 assert C.size_of({"size": {"kind": "length", "value": 18, "unit": "cm", "length_mm": 180}}) == {"length_mm": 180.0}
 assert C.size_of({"size": {"kind": "length", "value": 7, "unit": "in"}}) == {"length_mm": 7 * 25.4}
 assert C.size_of({"size": {"kind": "none"}}) is None and C.size_of({}) is None
-assert C.karat_of({"karat": "22k"}) == "22k" and C.karat_of({}) == "18k"
+assert C.karat_of({"karat": "22k"}) == "22k"
+try:
+    C.karat_of({})
+    raise AssertionError("a metal was guessed")
+except ValueError as refused:
+    assert "karat" in str(refused)
 try:
     C.karat_of({"karat": "9k"})
     raise AssertionError("9k is not offered")

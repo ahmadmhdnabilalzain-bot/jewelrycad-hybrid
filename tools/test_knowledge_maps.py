@@ -125,12 +125,12 @@ def test_every_page_stays_within_its_length_and_cuts_no_answer_below_48_words():
 
     know._row = spy
     try:
-        long = {names: size for names, on in _pages()
-                if (size := len(know.reading_page(list(names), on=on).split())) > know.PAGE_WORDS}
+        long = {names: size for names, on in _pages()              # each page as a builder is handed it
+                if (size := max(len(p.split()) for p in know.reading_pages(list(names), on=on))) > know.PAGE_WORDS}
     finally:
         know._row = real
     assert not long, long
-    assert min(c for c in caps if c is not None) >= 48 and know.SHORTEST >= 48, sorted({c for c in caps if c})
+    assert min((c for c in caps if c is not None), default=48) >= 48 and know.SHORTEST >= 48, sorted({c for c in caps if c})
 
 
 REGIONS = ('style.ottoman', 'style.gulf_bridal', 'style.arabian_amulet')     # Turkish, Gulf, Islamic
@@ -141,8 +141,24 @@ REGION_KINDS = ('ring', 'ring.signet', 'bracelet.bangle', 'earring.drop', 'earri
 def test_a_turkish_gulf_or_islamic_piece_of_each_kind_has_its_page_within_its_length():
     """A full page has no room for a new row of the style, so it gets filed where only another kind reads it."""
     long = {(kind, style): size for kind in REGION_KINDS for style in REGIONS for r in [_reading(kind, [style])]
-            if (size := len(brief.reading_page(r).split())) > know.PAGE_WORDS}
+            if (size := max(len(p.split()) for p in brief.reading_pages(r))) > know.PAGE_WORDS}
     assert not long, long
+
+
+def test_every_order_is_handed_whole_pages_and_a_style_its_own():
+    """No page over the length and none shortened; an order with a style gets the piece's page and the style's, both
+    named in the brief."""
+    readings = [_reading(kind) for kind in vocabulary.kinds()] + [_reading(kind, names) for kind, names in STYLES]
+    readings += [_reading(kind, [style]) for kind in REGION_KINDS for style in REGIONS]
+    for r in readings:
+        names, pages = brief.maps_of(r), brief.reading_pages(r)
+        assert all(len(p.split()) <= know.PAGE_WORDS and 'long answers cut' not in p for p in pages), (r.kind, names)
+        style = know.style_maps(names)
+        if style:
+            titles = [p.split('already decided for ', 1)[1].split('\n', 1)[0] for p in pages]
+            own = [t for t in titles if any(n.replace('_', ' ') in t for n in style)]
+            assert own and len(pages) > len(own), (r.kind, names, titles)
+            assert all(n in brief.brief(r) for n in style) and 'read every page' in brief.brief(r), (r.kind, names)
 
 
 def test_a_place_left_off_a_kinds_page_still_has_its_rows_named_there():

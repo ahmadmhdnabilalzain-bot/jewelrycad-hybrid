@@ -69,6 +69,7 @@ import export as E  # noqa: E402
 import factory_notes as FN  # noqa: E402
 import findings as F  # noqa: E402
 import mesh_rays as MR  # noqa: E402
+import seat_rules  # noqa: E402
 import shank as S  # noqa: E402
 import weight as W  # noqa: E402
 
@@ -746,6 +747,11 @@ def check_wall(metal: trimesh.Trimesh, expected: Expected, stones: list | None =
     values = values if len(values) else skin[read]
     thinnest, typical = (float(np.percentile(values, q)) for q in (1, 50))
     said = f'thinnest {thinnest:.2f} mm, typically {typical:.2f} mm over {cell_mm2[read].sum():.0f} mm2'
+    # read from the finger and at its 1st percentile: a wall that faces sideways (round a passage) is not in it
+    other = CA.thinnest_across(metal.triangles, thinnest - ACROSS_SAYS_MM, stones or ())
+    if other:
+        said = (f'thinnest {thinnest:.2f} mm from the finger ({other[0]:.2f} mm straight across at '
+                f'{np.round(other[1], 1).tolist()}), typically {typical:.2f} mm over {cell_mm2[read].sum():.0f} mm2')
     under = f'; a worn wall under {WORN_WALL_MM} mm' if thinnest < WORN_WALL_MM - WALL_TOL_MM else ''
     if want is None:
         if not thin.any():
@@ -783,6 +789,7 @@ def check_band(metal: trimesh.Trimesh, expected: Expected, stones: list | None =
     return [_ring_size(band, expected), *_band_section(band, expected), check_wall(metal, expected, stones)]
 
 
+ACROSS_SAYS_MM = 0.05       # check_wall says the reading straight across where it is this much thinner
 SEAM_DEG = 3.0              # a rounded end seen from the finger runs out to nothing over its last degrees
 
 
@@ -1335,6 +1342,39 @@ def _beside_a_stone(points, normals, t, stones, gems) -> np.ndarray:
     return rim
 
 
+def _seat_lips(man, points, normals, t, stones, karat) -> np.ndarray:
+    """Which thin samples are the cast rim of a walled faceted stone, no thinner than that seat's own lip floor
+    (bezel_tube_flush.wall_thickness): the seat's record describes that gold and its rule has judged it (bench.held),
+    so it is not judged again as the wall of a hollow nobody declared. A lip has open air outside it: where another
+    hole stands behind the wall (a window beside the stone's well), it is that hole's wall too and stays judged."""
+    from bench import held
+    out = np.zeros(len(points), bool)
+    for s in stones:
+        if not held.walled(s) or getattr(s, 'shape', '') == 'cabochon':     # a flat back's lip stays an open line
+            continue
+        floor = seat_rules.bezel_walls(float(min(s.dims)), int(str(karat or 18).rstrip('kK')))[1] - WALL_TOL_MM
+        a = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
+        v = points - np.asarray(s.position, float)
+        h = v @ a
+        collet = ((np.linalg.norm(v - np.outer(h, a), axis=1) <= max(s.dims) / 2 + WORN_WALL_MM)
+                  & (h >= -float(max(s.dims))) & (h <= 0.5 * float(min(s.dims))) & (np.abs(normals @ a) < 0.7))
+        mine = np.flatnonzero(collet & (t >= floor))
+        if not len(mine):
+            continue
+        u, w = _around(a)
+        sector = (np.degrees(np.arctan2(v[mine] @ w, v[mine] @ u)) % 360 // 30).astype(int)
+        radial = v[mine] - np.outer(h[mine], a)
+        outward = (normals[mine] * radial).sum(1) > 0            # which of the wall's two faces the sample is on
+        for k in np.unique(sector):
+            here = np.flatnonzero(sector == k)
+            some = here[::max(len(here) // 5, 1)]
+            beyond = [(points[i], normals[i]) if o else (points[i] - t[i] * normals[i], -normals[i])
+                      for i, o in zip(mine[some], outward[some])]
+            if np.mean([_bore_behind(man, p, n) for p, n in beyond]) < 0.5:
+                out[mine[here]] = True
+    return out
+
+
 def check_hollow_walls(metal: trimesh.Trimesh, surface, expected: Expected, stones: list | None) -> Result:
     """The wall of a bore or a drained cavity, under WORN_WALL_MM over HOLLOW_AREA_MM2, on any kind of piece. Its builder
     declares it (Order.hollow: what it is; Order.wall_mm: the wall as drawn) and is held to that number. Undeclared it is
@@ -1362,6 +1402,8 @@ def check_hollow_walls(metal: trimesh.Trimesh, surface, expected: Expected, ston
         rim[thin] = _beside_a_stone(P[thin], N[thin], t[thin], stones, gems)
         thin = thin[~rim[thin] | (t[thin] < WORN_WALL_MM - WALL_TOL_MM)]
         closed = E.manifold3d.Manifold.batch_boolean([man, *gems], E.manifold3d.OpType.Add)
+    if stones and len(thin):
+        thin = thin[~_seat_lips(man, P[thin], N[thin], t[thin], stones, expected.karat)]
     open_line = None
     # a counted stone that was not delivered leaves its seat unknown (`stones.count` refuses that file)
     unplaced = sum(g.count for g in expected.stones or ()) > len(stones or ())
