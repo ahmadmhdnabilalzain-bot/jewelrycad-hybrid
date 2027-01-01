@@ -1,14 +1,14 @@
 # piece-7: today's Turkish and Gulf gold (21k, 22k)
 
-State, 1 January, 09:30 UTC: **seal Met 453205 (22k) signed in both weights. Not finished until a person who reads Arabic has approved the writing (`reader.jpg`, 10 numbers). Earring Met 451068 (21k): cup and ball redrawn after the lead's look, being signed.**
+State, 1 January, 11:50 UTC: **earring Met 451068 (21k) signed in both weights, castable. Seal Met 453205 (22k): mended after two judges, NOT signed again yet (waits for the third card); its `sign_off.json` is the shape before. The seal is not finished until a person who reads Arabic has approved the writing (`reader.jpg`, 15 numbers).**
 
 | Seal | Standard | Light |
 |---|---|---|
-| Weight, 22k | 28.68 g | 27.13 g, arched panel in the stem's unseen flat |
-| Sign-off | castable, nothing failing | castable, nothing missing in any judged view |
-| Machines | 6 of 10 printers, 10 of 10 casting machines | the same |
+| Weight, 22k (new shape) | 28.7 g | 27.7 g, 3.3 % less, arched panel in the stem's unseen flat |
+| Sign-off, shape before | castable, nothing failing | castable, nothing missing in any judged view |
+| Machines, shape before | 6 of 10 printers, 10 of 10 casting machines | the same |
 
-Look at, in `agent/pieces/met453205/`: `side.jpg` (both museum cameras), `edges.jpg` (the judges' eight places), `sheet.jpg`. The waist is 2.0 mm, not 1.25: soft gold would bend.
+Look at, in `agent/pieces/met453205/`: `side.jpg` (both museum cameras), `mended.jpg` (what the last judges named), `edges.jpg` (the eight places before), `sheet.jpg`. The waist is 2.0 mm, not 1.25: soft gold would bend.
 Copy for study: not for sale, not to be worn, not for advertising; sacred names. Original is silver.
 
 ## New tools
@@ -17,8 +17,8 @@ Copy for study: not for sale, not to be worn, not for advertising; sacred names.
 a joined gap, an extra stroke, a broken stroke, a filled eye, a turned copy; tried on this seal too. It cannot judge a wrong reading of the photo
 itself (wax, dust): those places are listed for a person.
 
-## Second piece: built, trial sign-off clean in both weights, not signed yet (`agent/pieces/met451068/`)
-Met 451068, gold earring of twisted wire, "Saudi Arabia or Oman", 19-20th century, public domain by the Met's API. 70 mm ordered, 21k, a pair, five castings and a drawn hook. 14.8 g an ear with its hook, 14.5 light: short wear only, told before paying. Look at `form.jpg` and `details.jpg`. Waits for the lead's word on the picture.
+## Second piece: signed in both weights (`agent/pieces/met451068/`)
+Met 451068, gold earring of twisted wire, "Saudi Arabia or Oman", 19-20th century, public domain by the Met's API. 70 mm ordered, 21k, a pair, five castings and a drawn hook. 14.6 g an ear with its hook, 14.4 light: short wear only, told before paying. 4 of 10 printers, 10 of 10 casting machines. Open remark: the seams top to upper cage and lower cage to drop have no peg or notch to place them. Look at `form.jpg` and `details.jpg`.
 Dropped: 444653 (4000 px, but coral, glass, six links), 881755 to 881765 (pictures under 900 px). Commons and V&A pages are blocked here and were not gone round.
 
 ## What the pool and the engine lacked

@@ -126,20 +126,19 @@ APART = [
     ([(209, 1235), (212, 1234), (224, 1254), (221, 1256)], 'gold between the dot and the border line'),
     ([(197, 1109), (202, 1106), (205, 1116), (197, 1121)], 'gold between the dot and the letter'),
     ([(625, 747), (645, 747), (645, 751), (625, 751)], 'gold between the dot and the stroke'),
-    ([(457, 1212), (461, 1212), (463, 1233), (458, 1233)], 'gold between the dot and the letter'),
+    ([(454, 1209), (462, 1209), (466.5, 1235), (455.5, 1235)], 'gold between the dot and the letter'),
     ([(168, 1068), (178, 1070), (176, 1077), (168, 1075)], 'gold between the dot and the letter above it'),
     ([(957, 729), (967, 741), (976, 757), (986, 773), (979, 774), (969, 760), (960, 746), (952, 733)], 'gold between the small letter and the ring round it'),
     ([(684, 342), (697, 343), (712, 349), (718, 354), (716, 358), (706, 352), (694, 348), (684, 347)], 'gold between the dot and the stroke above it'),
     ([(1028, 376), (1046, 376), (1046, 389), (1037, 384), (1028, 379)], 'gold between the star\'s line and the letter'),
     ([(1212, 452), (1217, 455), (1210, 484), (1204, 482)], 'gold between the letter\'s corner and the star\'s line'),
-    ([(374, 1199), (400, 1191), (424, 1183), (424, 1198), (415, 1207), (407, 1205), (400, 1197), (376, 1204)], 'gold between the letter\'s end and the star\'s line'),
+    ([(374, 1199), (400, 1191), (424, 1183), (424, 1199), (415, 1209), (408, 1208), (401, 1203), (388, 1206), (376, 1209)], 'gold between the letter\'s end and the star\'s line'),
     ([(1236, 1284), (1243, 1284), (1242, 1306), (1237, 1306)], 'gold between the two dots'),
     ([(934, 548), (941, 556), (945, 568), (948, 580), (944, 602), (934, 606), (930, 598), (936, 578), (939, 568), (933, 558)], 'gold between the small sign and the frame; a chip beside it'),
     ([(943, 509), (960, 512), (960, 522), (943, 518)], 'a scratch across the gold between the ring and the frame'),
     ([(474, 236), (474, 244), (500, 241), (520, 239), (546, 238), (549, 222), (556, 210), (566, 203), (578, 199), (578, 190), (538, 200), (510, 218)], 'bare gold in shadow above the stroke, and a chip'),
     ([(232, 1117), (240, 1115), (257, 1138), (250, 1142), (236, 1128)], 'the letter\'s eye'),
-    ([(679, 767), (692, 764), (690, 786), (676, 786)], 'a scratch at the letter\'s corner'),
-    ([(1229, 294), (1243, 294), (1243, 324), (1239, 324), (1234, 315), (1229, 312)], 'a nick beside the stroke\'s end')]
+    ([(679, 767), (692, 764), (690, 786), (676, 786)], 'a scratch at the letter\'s corner')]
 JOINED = [
     ([(935, 700), (946, 713), (957, 728), (967, 740), (976, 756), (986, 772), (992, 772), (985, 745), (975, 725), (950, 700)], 'the ring\'s own edge, where the letter comes near'),
     ([(884, 427), (897, 427), (897, 440), (884, 436)], 'the dot stands on the star\'s line'),
@@ -158,7 +157,9 @@ DOUBTS = (((1518, 1158), 'the dot\'s right point touches the border line'),
           ((703, 358), 'a dot under the stroke: drawn apart, as the second photo shows; or the stroke\'s own end?'),
           ((852, 742), 'a brown speck in the small letter\'s bowl: drawn as a stain, not cut; or the end of the stroke?'),
           ((862, 714), 'a faint upright line over the small letter: drawn as a scratch, not cut; or a light stroke?'),
-          ((967, 970), 'the letter\'s end and the frame: drawn apart by a hair, as the photo shows; meant to touch?'))
+          ((967, 970), 'the letter\'s end and the frame: drawn apart by a hair, as the photo shows; meant to touch?'),
+          ((412, 1199), 'the letter\'s hook, the star\'s line above and the dot beside it: drawn apart; meant to touch?'),
+          ((793, 747), 'the start of the word: the soft shadow over it is drawn as shadow, not cut'))
 
 
 BORDER = 'the border line runs all round: wax fills it on the right, at the top and at the lower left'

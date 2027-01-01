@@ -55,9 +55,9 @@ BALL, BALL_AT, HOLE = (size('ball through the hole') / 2, size('ball across') / 
 BALL_MID = np.array([-.11, -.48])
 EGG, FULL = -.08, .65                    # the ball is a little slimmer towards its end, and fuller than an ellipsoid beside the hole
 HOLE_TURN = -62.0                        # degrees on the face's plane: the way the hole runs, square to the stem's wide sides
-MELT = 0.9                               # mm: how far the neck and the ball run into each other
-LEFT, RIM = size('light wall'), 1.0       # the light one: a panel in the stem's other flat, this left behind it, this border round it
-PANEL_TOP, ARCH, SOFT, FLOOR, LEANS = 7.15, 2.3, .55, .8, np.radians(10)
+MELT = 1.5                               # mm: how far the neck and the ball run into each other
+LEFT, RIM = size('light wall'), 1.2       # the light one: a panel in the stem's other flat, this left behind it, this border round it
+PANEL_TOP, ARCH, SOFT, FLOOR, LEANS = 5.8, 1.7, .55, .5, np.radians(6)
 BREAK = .25                              # mm: the quarter round on the panel's rim
 DEEP, STEEP = size('cut deep'), np.tan(np.radians(62))                   # the graver's floor, and its walls
 FINE = .025                             # mm: the cuts' own mesh
@@ -234,7 +234,8 @@ def handle() -> m3d.Manifold:
     one, other = ((1 - sweep) * smooth(k, .15) + sweep * smooth(k, .8) for k in (WIDE, OTHER))
     deep = (1 - sweep) * smooth(DEEPS, .25) + sweep * smooth(DEEPS, .7)
     flare = .5 - np.sqrt(np.maximum(.25 - np.clip(PLATE + .5 - d, 0, .5) ** 2, 0))
-    ease = np.interp(d, (19.0, 23.0), (.2, .9))
+    ease = np.clip((d - 16) / 7, 0, 1)
+    ease = .2 + .7 * ease ** 2 * (3 - 2 * ease)
     to_ball = np.clip((d - 18) / 6, 0, 1)
     to_ball = to_ball ** 2 * (3 - 2 * to_ball)
     along, over = np.array([-np.sin(a), np.cos(a)]), np.array([np.cos(a), np.sin(a)])
@@ -254,7 +255,7 @@ def handle() -> m3d.Manifold:
             bar = np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(q.max(1), 0) - r
             egg = _egg(np.r_[mid, -z] + out3 * far[:, None])
             near = np.maximum(MELT - np.abs(bar - egg), 0) / MELT
-            return np.minimum(bar, egg) - near ** 2 * MELT / 4
+            return np.minimum(bar, egg) - near ** 3 * MELT / 6               # its bend starts at nought: no line where the melt begins
 
         if z > 23.5:                                                          # past the neck the bar is inside the ball, then ends
             outside = lambda far: _egg(np.r_[mid, -z] + out3 * far[:, None])
@@ -296,7 +297,8 @@ def recess(body: m3d.Manifold) -> m3d.Manifold:
     rings, lip = [], np.linspace(0, np.pi / 2 - .15, 16)
     for up, inset in ([(FLOOR * (1 - np.cos(t)), FLOOR * (1 - np.sin(t))) for t in turn] + [(u, 0) for u in np.linspace(FLOOR, deep - BREAK, 16)[1:-1]]
                       + [(deep - BREAK * (1 - np.sin(t)), -BREAK * (1 - np.cos(t))) for t in lip] + [(deep + .4, -BREAK - .5)]):
-        edge = field.buffer(-inset - (deep - up) * np.tan(LEANS), quad_segs=48).exterior.segmentize(.02)      # the wall's own lean
+        edge = field.buffer(-inset - (deep - up) * np.tan(LEANS), quad_segs=48)      # the wall's own lean
+        edge = edge.buffer(-.4, quad_segs=48).buffer(.4, quad_segs=48).exterior.segmentize(.02)                     # no corner at the foot
         q = np.asarray(edge.coords)[:-1] - heart
         t = np.arctan2(q[:, 1], q[:, 0])
         flat = heart + np.interp(way, t, np.hypot(*q.T), period=2 * np.pi)[:, None] * np.c_[np.cos(way), np.sin(way)]

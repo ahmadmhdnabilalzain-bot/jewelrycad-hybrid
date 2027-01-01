@@ -37,7 +37,7 @@
 
 ## Weight and walls (21k, one ear, hook in)
 
-- Standard 14.8 g, light 14.5 g; without the hook 14.3 and 14.0. By part, standard: cup 5.6, drop 4.2, upper cage 1.7, lower cage 1.7, top 1.0, hook 0.5. Only the cup is thinner in the light one.
+- Signed: standard 14.6 g, light 14.4 g with the hook, before solder; the castings alone 14.06 and 13.89. By part, standard: cup 5.6 (light 5.4), drop 4.2, upper cage 1.7, lower cage 1.7, top 1.0, hook 0.5. Only the cup is thinner in the light one.
 - Hollowing does not bring it under 8 g: it stays short wear. Support chain or hair hook with its own ring, told before paying.
 - The cup's wall is square to its skin: 0.68 standard, 0.65 light (the floor for 21k is 0.62).
 
