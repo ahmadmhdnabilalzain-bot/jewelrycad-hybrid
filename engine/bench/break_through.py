@@ -147,6 +147,8 @@ def check(piece: Piece, photo, widened: bool = False, corrections: tuple = ()) -
         declared_ = box if declared_ is None else declared_ | box
     if declared_ is not None:
         have[declared_] = want[declared_]
+    for window in openings.openings(want, max(WINDOW_SHARE * want.sum(), WINDOW_PX)):     # _windows compares each
+        have[window['where']] = False
     differing = patches.lines(want, have, scale)
     for hole in _holes(metal, cover, fine, scale):
         if told(hole.ys, hole.xs, 'opens'):
