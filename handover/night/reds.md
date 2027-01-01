@@ -35,26 +35,16 @@
 - `too_fine` samples the skin: a sliver right under the limit is found on one mesh and missed on the next.
 - The bangle tests take 11 and 8 minutes, the box clasp 8.
 - Stud 7 of the omega pave field sits at 7.96 % sunk (limit 8): two beads crowd it.
-## Next
-- Declare the closures once the fields land; then the light bangle.
-## Pendant job red on GitHub (2 faces without area)
-- Depends on the CPU. To reproduce GitHub's machines here:
-  `NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR" OPENBLAS_CORETYPE=Haswell NUMBA_CPU_NAME=haswell`.
-- Mended in `export.flip_needles` (two needles back to back). Planted case in `test_export.py`.
-## Light hinged bangle (tip 6f140ec6)
-- Refused with the reason: V cut 0.08 mm and wire 0.20 mm in the scooped `bangle_top` (the lightener's), and `split`
-  0.12 mm off at (29.68, -1.22, 4.45) between that part and its casting (parts' `lighter_castings`, not examined).
-## Shape value and verdicts, AVX-512 on against off (N6, rg154; head cad15972)
-- `shape`, weight, castable, failing and every machine answer: the same. `shape` is rounded measures already.
-- Thin-patch warnings differ. N6's STL is byte-identical, yet `trimesh.split` (unstable argsort) orders its faces
-  by CPU. With a stable split in `castability._split` (tried in scratch only) both say: 1 patch, 0.35 mm (today:
-  3 patches 0.14 mm with AVX-512, none without). So those warnings hang on face order. Change not made.
-- rg154 does not build with AVX-512 off: the seam leaves a crumb of 0.0 mm3 and `build.py` counts a second body.
-  Dropping bodies under 1e-6 mm3 there lets both weights sign. Not changed.
-- N6 fails `delivery` on today's tip on any CPU: signed before the no-castings-declared rule (1cf2afa4).
-- The 987,540 / 996,558 faces of the pendant job: not traced.
-## Cabochon seat (piece-2)
-- `seats.cabochon_seat` now cuts with `flat_seat_cutter`, so FLAT_FIT of room is in the metal as in the record.
-- `gem_fit`'s open line names why a seat record was refused. `rehearsal_r4`, `r5` change shape (less metal, 0.7 and
-  0.15 mm3); not re-signed.
-
+## Later findings (AVX off: `NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR" OPENBLAS_CORETYPE=Haswell
+NUMBA_CPU_NAME=haswell`)
+- Pendant job red on GitHub: two needles back to back, mended in `export.flip_needles`.
+- Shape, weight and verdicts of N6 and rg154 match with AVX-512 on and off. Warnings did not: `trimesh.split` ordered
+  faces by CPU. Now one order (`engine/shells.py`). N6's thin patches still vary with the sample seed (0-2 patches,
+  0.17-0.25): casting told.
+- rg154 drops a sliver under 1e-6 mm3 clear of pegs and stones (it touches the tongue face); shapes unchanged.
+- N6 fails `delivery`: it declares no castings (piece-1 adds that at the last re-sign).
+- `seats.cabochon_seat` cuts the 0.04 its record claims; `gem_fit` says why a record is refused. `rehearsal_r4`, `r5`
+  change shape (0.7 and 0.15 mm3 less), not re-signed.
+- The light hinged bangle signs. Two faults: `split._differs` slid a casting off the body it lay on; the scoop's mouth
+  was narrower than the scoop (`lighten._carried_out`). It saves only 0.2 % (4.5 mm3, about 0.07 g).
+- Flat wells: planted pair in `handover/night/flat_wells_box.py` for the checks session.

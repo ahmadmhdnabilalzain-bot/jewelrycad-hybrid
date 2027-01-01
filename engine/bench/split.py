@@ -212,14 +212,7 @@ def _differs(cast: trimesh.Trimesh, body: trimesh.Trimesh, additions) -> tuple[f
         exact[0][:3, :3] = theirs[1].T @ mine[1]
         exact[0][:3, 3] = theirs[0] - exact[0][:3, :3] @ mine[0]
     starts = sorted([*exact, *_turns(a, b)], key=lambda t: float(np.median(tree.query(trimesh.transform_points(pick, t))[0])))[:6]
-    best = (math.inf, None, None)
-    for start in starts:
-        move = trimesh.registration.icp(pick, b, initial=start, reflection=False, scale=False, max_iterations=40)[0]
-        for _ in range(2):          # then on the skin itself, not its points
-            near = trimesh.proximity.closest_point(body, trimesh.transform_points(pick, move))
-            keep = near[1] <= max(float(np.quantile(near[1], 0.8)), 1e-9)
-            move = trimesh.registration.procrustes(pick[keep], near[0][keep], reflection=False, scale=False)[0]
-        move = _settled(cast.vertices, body.vertices, move)
+    def worst_at(move):
         back = np.linalg.inv(move)
         worst = (0.0, None)
         # each skin's points against the other: (distance from, the same points on the body, and where the casting lies)
@@ -235,6 +228,23 @@ def _differs(cast: trimesh.Trimesh, body: trimesh.Trimesh, additions) -> tuple[f
             if len(over) and gone[over].max() > worst[0]:
                 i = over[np.argmax(gone[over])]
                 worst = (float(gone[i]), tuple(np.round(on_body[i], 2).tolist()))
+        return worst
+
+    # where it already lies first: a casting in place is not to be slid off its body by the search below (the light
+    # bangle's halves lay within 0.005 mm and came out 0.16 mm off)
+    best = (math.inf, None, None)
+    if float(np.median(trimesh.proximity.closest_point(body, pick[::4])[1])) < SHAPE_MM:
+        best = (*worst_at(np.eye(4)), np.eye(4))
+        if best[0] <= SHAPE_MM:
+            return best
+    for start in starts:
+        move = trimesh.registration.icp(pick, b, initial=start, reflection=False, scale=False, max_iterations=40)[0]
+        for _ in range(2):          # then on the skin itself, not its points
+            near = trimesh.proximity.closest_point(body, trimesh.transform_points(pick, move))
+            keep = near[1] <= max(float(np.quantile(near[1], 0.8)), 1e-9)
+            move = trimesh.registration.procrustes(pick[keep], near[0][keep], reflection=False, scale=False)[0]
+        move = _settled(cast.vertices, body.vertices, move)
+        worst = worst_at(move)
         if worst[0] < best[0]:
             best = (*worst, move)
         if best[0] <= SHAPE_MM:
