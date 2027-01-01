@@ -18,7 +18,7 @@ decisions:
     when: "casting temperature, pouring temperature, how hot the metal, flask temperature, thin or heavy section"
     for: [every]
     page: 'knowledge/expert/metals_casting/alloys.csv'
-    answer: "Pour by alloy, not karat: your sheet's liquidus plus 40 to 150 C, more when thin; no sheet, ask. 18k yellows differ: Legor (liquidus 870) 930-1000; Cooksongold KK (905) 970-1055; HCB (960) 1000-1100. Flask: KK 600-650; Legor 460-720 by section."
+    answer: "Pour by alloy, not karat: your sheet's liquidus plus 40 to 150 C, more when thin; no sheet, ask. 18k yellows differ: Legor (liquidus 870) 930-1000, thin under 0.5 mm 970-1000; Cooksongold KK (905) 970-1055; HCB (960) 1000-1100. Flask: KK 600-650; Legor 460-720 by section."
     grade: B
     basis: "Legor C182N1 and Cooksongold 18ct KK sheets opened; HCB read as a search excerpt; the 40 to 150 is what the three give, our reading (alloys.csv alloy.au18y*); no code holds it"
     agrees: []
@@ -138,6 +138,17 @@ decisions:
     grade: C
     basis: one jeweller's wax ramp 300, 700, 1350 F (instructables.com and other pages, search excerpts,
       no investment maker's sheet opened); Formlabs schedules in resin_printing.csv for resin
+    agrees: []
+    supersedes: []
+
+  cast_burnout_resin_castable_wax_40:
+    question: "What is the burnout schedule for a Formlabs Castable Wax 40 resin pattern?"
+    when: "castable resin instead of wax, resin ash, cracked mould"
+    for: [every]
+    page: 'knowledge/expert/metals_casting/resin_printing.csv'
+    answer: "Dry at 55 C, hold 180 min at 150 and at 300, ramp 4 C/min to 732 C and hold 180 min. Use investment made for resin (boric acid 1 percent helps); thick parts crack the mould, so shell them. Ask the caster which schedule he runs."
+    grade: B
+    basis: "Formlabs schedules in resin_printing.csv; no code holds it"
     agrees: []
     supersedes: []
 
