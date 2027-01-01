@@ -54,3 +54,6 @@ NUMBA_CPU_NAME=haswell`)
 - rg154's auto band (`shank_star`): the bright cut left the band's corner as a 0.095 fin beside every row stone. Cut off
   along the row (`_edge_cuts`, on the band's solid only); smallest rim 0.179, US 3-13. `cad/test_shank_star_lip`.
   Not a fin, not mended: at US 4 a leaf edge leaves a 0.01 air slit against the band's side.
+- Hinged bangle (1 January, not mended, lead's word "no change now"): it casts its box clasp tongue at every karat
+  (`box_clasp(made=False)`). `measured_apart` says the cast tongue does not hold at 14k, 21k and 22k; the line and
+  tennis bracelets there now get the sheet tongue, the bangle does not.
