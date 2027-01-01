@@ -962,7 +962,7 @@ REMARKS = (
     'the stone, a little at a time and across from each other, under a light push; agate cracks under a hard one',
     'under each stone is a blind room, 6.4 mm wide, open to the front only: wash the investment out of it before setting',
     'finish: the sheets keep a fine matt skin (etched or fine blasted), ropes, wires and grains are rubbed bright; no granulation on the sheets',
-    'pin stem: hard 18k wire 0.9 mm, riveted through the joint after casting; joint and catch are soldered to the two cast pads, the '
+    'pin stem: hard 18k wire 0.9 mm, riveted through its hinge after casting; the bought hinge and catch are soldered to the two cast pads, the '
     'thumb-piece of the catch turns its ring open and shut')
 
 
