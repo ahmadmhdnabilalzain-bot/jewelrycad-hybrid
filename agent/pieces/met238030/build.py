@@ -696,13 +696,8 @@ def eye(e: Eye) -> m3.Manifold:
     low = (e.ring(ROPE_RING, 0, a)[0] - e.at) @ e.axes[2]
     up = (ROPE_LEVEL * (low.max() - low))[:, None] * e.axes[2]
     corner = lambda r, z, k: e.ring(r, z, a)[0] + k * up
-    parts.append(skin(np.stack([corner(4.6, ROPE_STANDS + .06, 1), corner(4.97, ROPE_STANDS + .06, 1), corner(5.19, ROPE_STANDS - .05, 1),
-                                corner(5.50, ROPE_STANDS - .02, 1), corner(5.70, .12, 0), corner(5.66, -.4, 0), corner(4.6, -.4, 0)], 1), True))          # solder between frill, rope and ring: no slit a printer would close
-    # solder in the feet of the two plain rings: else creases of 0.03 that no printer resolves
-    foot = lambda r, z: e.ring(outer_ring(a) + r, z, a, True)[0]
-    parts.append(skin(np.stack([foot(-.20, .20), foot(.20, .20), foot(.48, .03), foot(.48, -.3), foot(-.50, -.3), foot(-.50, .03)][::-1], 1), True))
-    low = lambda r, z: e.ring(INNER_RING + r, z, a)[0]
-    parts.append(skin(np.stack([low(-.1, .14), low(.15, .14), low(.36, .02), low(.36, -.3), low(-.1, -.3)][::-1], 1), True))
+    parts.append(skin(np.stack([corner(4.6, ROPE_STANDS - .06, 1), corner(4.95, ROPE_STANDS - .06, 1), corner(5.19, ROPE_STANDS - .2, 1),
+                                corner(5.50, ROPE_STANDS - .16, 1), corner(5.70, .12, 0), corner(5.66, -.4, 0), corner(4.6, -.4, 0)], 1), True))          # solder between frill, rope and ring: no slit a printer would close
     parts += [wire(*line, LOOP_WIRE) for line in scallops(e)]
     wall = m3.Manifold.cylinder(2.3 + SEAT + BASE + .1, 4.84, 4.90, 200).translate((0, 0, -2.3))           # the channel's wall, down into the head
     top = EDGE_HIGH + SEAT - SUNK                                                                         # the plain edge that holds the stone in front
@@ -738,11 +733,7 @@ def eye_petals(e: Eye) -> m3.Manifold:
 
 def eye_shade(e: Eye) -> m3.Manifold:
     """Patina: both sides of the rope, and the floor along the rings and arches."""
-    a = round_line(5.0)
-    low = (e.ring(ROPE_RING, 0, a)[0] - e.at) @ e.axes[2]
-    up = (ROPE_LEVEL * (low.max() - low))[:, None] * e.axes[2]
-    groove = [e.ring(r, z, a)[0] + k * up for r, z, k in ((5.40, ROPE_STANDS + .03, 1), (5.60, ROPE_STANDS - .16, 1), (5.60, -.1, 0), (5.40, -.1, 0))]
-    parts = [skin(np.stack(groove, 1), True), e.band(5.84, 6.08, .13, -.2), e.band(outer_ring(a) - .52, outer_ring(a) + .50, .19, -.2)]       # the rings' solder too
+    parts = [e.band(5.42, 5.56, .14, -.1), e.band(5.80, 5.95, .04, -.2), e.band(outer_ring(round_line(5.0)) - .36, outer_ring(round_line(5.0)) + .36, .10, -.2)]
     return union(parts + [shade(at, up, 0.23, 0.12) for at, up in scallops(e)])
 
 
