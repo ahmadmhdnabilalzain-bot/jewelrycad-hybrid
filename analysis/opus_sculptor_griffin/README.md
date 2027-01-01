@@ -129,7 +129,7 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
     $P cams.py                   # only when marks.py changes: fits the cameras anew into cams.json
     $P hang.py file.stl 2        # how a casting hangs on a 2 mm cord round its bar
 
-**The two delivered 18k castings from a fresh checkout of `8ac9de12`; later commits hold a clay try of the ruffs and make other files** (`uv sync --locked` first; run nothing heavy beside `sign`; minutes and most memory as measured on 4 cores, 15 GB):
+**The two delivered 18k castings from a fresh checkout of `8ac9de12`; later commits hold clay tries of the ruffs and the bar and make other files** (`uv sync --locked` first; run nothing heavy beside `sign`; minutes and most memory as measured on 4 cores, 15 GB):
 
     cd analysis/opus_sculptor_griffin; P=../../.venv/bin/python; W=/tmp/griffin; O=$W/out; mkdir -p $O
     $P masks.py photos $W; $P head.py $W; $P ground.py $W .07; $P sculpt.py $W ease; $P sculpt.py $W closed; $P detail.py $W      # 12 min, 8.3 GB, once for both

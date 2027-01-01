@@ -85,6 +85,16 @@ def join(D, h):
     say('crest and ears')
     f = true_to_outlines(Field(f, h, LO), D, 5, None, 1.).f; f = corners(f, LO, h); say('outlines')      # once more with crest and ears on, against the photos' whole outlines
     return f, L
+BAR_UP = float(__import__('os').environ.get('BAR_UP', 0.))      # mm the whole bar stands nearer the crown than the back photo shows it; 0: as traced
+SADDLE = (-1.55, .28, .28, 2.1, 3.6)      # OUR OWN CHANGE, not on the gold: place along the bar from its middle (+ to the head's right), how deep it is cut, how high its two shoulders stand, where they stand and where they end, mm. On the bar's side towards the head only, so nothing shows from behind. Why: on a straight bar a cord has no resting place, it runs to one end (hang.py)
+def bar_line():
+    """The bar's middle line from the back photo; how far behind the rim it sits is a guess."""
+    w = []
+    for px in [(1526, 1746), (1817, 1711), (2099, 1670), (2382, 1589), (2668, 1479)]: o, d = C['B'].rays(np.array(px, float)); w.append(o+d*((-16.6-o[0])/d[0]))
+    return nd.gaussian_filter1d(np.stack([np.interp(np.linspace(0, 4, 400), range(5), c) for c in np.array(w).T], 1), 30, axis=0, mode='nearest')+(0, BAR_UP, 0)
+def saddle(way):
+    """Half the bar's thickness towards the head, at every place of its line."""
+    at, cut, up, near, end = SADDLE; s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(way, axis=0), axis=1))]; u = np.abs(s-s[-1]/2-at); S = lambda q: np.clip(q, 0, 1)**2*(3-2*np.clip(q, 0, 1)); return .9-cut+(cut+up)*S(u/near)-up*S((u-near)/(end-near))
 def finish(f, L, h, t=None, eyes=True, walls=None):
     """The closed skin f hollowed, eyes and mouth cut, neck torn open, bar set in.
     walls: (wall, at the neck's edge) in mm for the casting: the hollow then keeps that TRUE distance from the outer skin everywhere."""
@@ -115,10 +125,7 @@ def finish(f, L, h, t=None, eyes=True, walls=None):
     f = smax(smax(f, -cut, .06), behind, .06)
     say('hollow')
     # the bar, bent up toward the head's right side; how far behind the rim it sits is a guess
-    bx = -16.6; way = []
-    for px in [(1526, 1746), (1817, 1711), (2099, 1670), (2382, 1589), (2668, 1479)]: o_, d = C['B'].rays(np.array(px, float)); way.append(o_+d*((bx-o_[0])/d[0]))
-    way = np.array(way); way = np.stack([np.interp(np.linspace(0, 4, 400), range(5), w) for w in way.T], 1); way = nd.gaussian_filter1d(way, 30, axis=0, mode='nearest')
-    s = tuple(slice(max(int((a-1.2-o)/h), 0), int((b+1.2-o)/h)) for a, b, o in zip(way.min(0), way.max(0), LO)); bar = cKDTree(way).query(G[s].reshape(-1, 3), workers=-1)[0].reshape(G[s].shape[:3]); v = np.abs(G[s]-way[cKDTree(way).query(G[s].reshape(-1, 3), workers=-1)[1]].reshape(G[s].shape)); bar = ((v**3.5).sum(-1))**(1/3.5)-.9; whole = np.full(f.shape, 9., np.float32); whole[s] = smax(bar, F.f[s]+.08, .05); say('bar')
+    way = bar_line(); s = tuple(slice(max(int((a-1.5-o)/h), 0), int((b+1.5-o)/h)) for a, b, o in zip(way.min(0), way.max(0), LO)); k = cKDTree(way).query(G[s].reshape(-1, 3), workers=-1)[1]; v = (G[s].reshape(-1, 3)-way[k]).reshape(G[s].shape); half = saddle(way)[k].reshape(v.shape[:3]); v[..., 0] = np.where(v[..., 0] > 0, v[..., 0]*(.9/half), v[..., 0]); bar = ((np.abs(v)**3.5).sum(-1))**(1/3.5)-.9; whole = np.full(f.shape, 9., np.float32); whole[s] = smax(bar, F.f[s]+.08, .05); say('bar')
     return Field(f.astype(np.float32), h), Field(whole, h)
 def largest(F):
     l, n = nd.label(F.f < 0); z = np.bincount(l.ravel())[1:]; print('loose pieces', n, sorted(z.tolist())[::-1][:5]); k = 1+z.argmax(); f = np.where((F.f < 0) & (l != k), .5*F.step, F.f)
