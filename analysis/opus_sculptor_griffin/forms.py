@@ -1,6 +1,7 @@
 """The forms drawn on the closed skin, one patch each (drawn.py).  Pixels of the photo named first; heights in mm toward that camera over the evened skin, by eye unless said."""
 import numpy as np
 from scipy import ndimage as nd
+import left
 from drawn import Patch, crease, soft, cut, swept, through
 from bodies import Lock
 from carve import Hollow
@@ -18,6 +19,8 @@ LO_ = [(2410,1262),(2445,1275),(2468,1310),(2478,1360),(2470,1410),(2445,1440),(
 LI = [(2410,1291),(2435,1300),(2452,1330),(2460,1360),(2455,1400),(2430,1428),(2400,1436),(2365,1420),(2348,1395),(2343,1350),(2353,1320),(2380,1298)]
 RM = [(1755,1286),(1794,1304),(1807,1343),(1801,1379),(1782,1403),(1755,1420),(1725,1427),(1703,1412),(1690,1390),(1689,1348),(1703,1314),(1728,1294)]
 LM = [(2410,1276),(2441,1288),(2461,1320),(2469,1360),(2462,1405),(2438,1434),(2408,1444),(2368,1428),(2347,1406),(2340,1368),(2343,1328),(2362,1294),(2384,1281)]
+RIN = [(1752,1293),(1784,1304),(1801,1336),(1802,1372),(1786,1400),(1756,1417),(1722,1421),(1702,1404),(1694,1370),(1697,1335),(1717,1307)]
+ROUT = [(1766,1276),(1799,1294),(1815,1332),(1815,1384),(1792,1418),(1755,1440),(1714,1440),(1687,1414),(1677,1370),(1681,1326),(1710,1292)]
 # the two straps over the right eye, seen best from the right: brow, the groove under it, the lid's ridge; the front patch and the right one lay the very same lines
 BROW = [(2548,1232),(2505,1290),(2455,1360),(2400,1420),(2335,1480),(2250,1517),(2150,1535),(2050,1565),(1950,1592),(1850,1610),(1750,1624),(1650,1630)], [.24,.28,.31,.33,.34,.34,.33,.32,.31,.31,.32,.22]
 UNDER = [(2550,1296),(2514,1350),(2468,1425),(2400,1517),(2330,1565),(2230,1590),(2110,1598),(2020,1613),(1950,1641),(1850,1646),(1750,1644),(1655,1640)], [-.06,-.1,-.16,-.2,-.22,-.22,-.22,-.22,-.22,-.22,-.18,-.06]
@@ -26,7 +29,7 @@ EDGE = [(1590,1420),(1602,1398),(1610,1350),(1618,1320),(1632,1264),(1649,1214),
 UP = [.06,.1,.14,.16,.18,.18,.18,.18,.18,.18,.17,.16,.16,.15,.12,.08]; WALL = [(.03,1.,'c'),(.15,(-.24,),'c')]
 straps = lambda by: [crease(*BROW, by=by), crease(*UNDER, by=by), crease(*LID, by=by)]
 # all of the right eye, traced from the front
-eye = lambda by: [swept(EDGE, UP, WALL, by=by), swept(EDGE[5:], UP[5:], [(-.42,(-.1,),'s'),(-.09,.9,'s')], by=by), *ring(RM, .2, -.14, -.07, half=.05, by=by),
+eye = lambda by: [swept(EDGE, UP, WALL, by=by), swept(EDGE[5:], UP[5:], [(-.42,(-.1,),'s'),(-.09,.9,'s')], by=by), *left.ringed(RIN, ROUT, [.28,.28,.27,.26,.26,.28,.29,.28,.25,.24,.26], by=by),
     soft([(1650,1440),(1690,1495),(1760,1512),(1820,1482),(1862,1410),(1872,1320)], -.18, by=by), crease([(1690,1552),(1745,1552),(1805,1530),(1852,1482),(1882,1420),(1896,1350)], [.06,.1,.12,.12,.1,.04], by=by),
     # the pointed fold outside it
     crease([(1546,1428),(1540,1455),(1550,1488),(1582,1518),(1620,1550),(1648,1588)], [.1,.15,.18,.18,.15,.05], by=by), crease([(1558,1428),(1582,1462),(1620,1505),(1653,1545),(1664,1580)], [0.,-.08,-.1,-.08,0.], by=by), crease([(1606,1412),(1616,1452),(1648,1498),(1682,1548)], [.08,.12,.12,.04], by=by)]
@@ -109,7 +112,7 @@ def beak(G, out=2.2, swell=.02, edge=.18):
     a = np.round((np.array([3., -5.6, -4.8])-G.lo)/G.step).astype(int); b = np.round((np.array([9., -.6, 4.4])-G.lo)/G.step).astype(int); k = tuple(slice(i, j) for i, j in zip(a, b)); x, y, z = (G.lo[n]+np.arange(a[n], b[n])*G.step for n in range(3)); Y, Z = np.meshgrid(y, z, indexing='ij')
     cx, cz = (np.interp(-Y, -m[:, 1], m[:, n]) for n in (0, 2)); d = Z-cz; t = np.sqrt(d**2+edge**2)/out; r = .5+.5*d/np.sqrt(d**2+edge**2); s = np.polyval(far[1], Y)*r+np.polyval(far[-1], Y)*(1-r); q = np.minimum(t, 1.4); X = cx*(1-q)+s*q+swell*4*q*(1-q); g = np.gradient(X, G.step); c = 1/np.sqrt(1+np.minimum(g[0]**2+g[1]**2, 6))
     w = ease((1.05-t)/.5)*ease((-1.2-Y)/1.3)*ease((Y-np.interp(Z, u[o, 2], u[o, 1])+.75)/.4); f = G.f.copy(); near = ease((1.6-np.abs(f[k]))/.6); W = w[None]*near; f[k] = f[k]*(1-W)+((x[:, None, None]-X)*c)*W; return Field(f.astype(np.float32), G.step, G.lo)
-import left; LOCKS['L'] = [Lock([(2282,2160),(2340,2232),(2402,2300),(2450,2352)], .38, .42, ridge=1.05), Lock([(2250,2232),(2298,2310),(2350,2390)], .38, .5, ridge=1.05)]; FORMS = [FACE, left.EYE, R, NECK, NAPE, left.LEFT]      # L and its locks: the older, rounder left side, kept to compare
+LOCKS['R'] = LOCKS['R'][-2:]; LOCKS['L'] = [Lock([(2282,2160),(2340,2232),(2402,2300),(2450,2352)], .38, .42, ridge=1.05), Lock([(2250,2232),(2298,2310),(2350,2390)], .38, .5, ridge=1.05)]; import right; FORMS = [FACE, left.EYE, right.RIGHT, NECK, NAPE, left.LEFT]      # L and its locks: the older, rounder left side, kept to compare
 # the fan's lower edge: one clean step over the beak, laid after the panel (within the panel its soft border ate it)
 STEP = [Patch('F', [(1830,1430),(1900,1440),(2060,1540),(2220,1420),(2320,1420),(2320,1530),(2200,1620),(2075,1730),(1930,1680),(1820,1620)], [swept([(1872,1490),(1868,1536),(1888,1564),(1950,1593),(2005,1614),(2048,1636),(2074,1656),(2112,1610),(2164,1561),(2210,1524),(2250,1500),(2286,1486),(2318,1474)], [.06,.15,.19,.2,.2,.13,.04,.13,.2,.2,.18,.12,0.], [(-.28,0.,'s'),(-.05,.45,'c'),(.05,-.55,'c'),(.5,0.,'s')])], fade=.2, name='fan, lower edge')]
 # once the lips are on: the upper fold runs on past the mouth's corner and lies over the jaw

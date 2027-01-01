@@ -11,7 +11,7 @@ from places import C
 cam = C['F']; ease = lambda a: np.clip(a, 0, 1)**2*(3-2*np.clip(a, 0, 1))
 A = [(1861,1016),(1880,1045),(1903,1091),(1922,1130),(1938,1166),(1952,1200),(1962,1235),(1969,1270),(1971,1300)]      # the brows' ridges, the picture's left and right one
 B = [(2292,1036),(2274,1067),(2252,1092),(2230,1121),(2217,1150),(2211,1200),(2212,1242),(2224,1290),(2238,1335)]
-V = [(2106,1000,1.5),(2105,1045,1.17),(2102,1100,.84),(2099,1155,.6),(2094,1210,.42),(2086,1255,.33),(2076,1300,.33)]      # the valley: pixel, and how far forward (mm). The depth is by eye: half an eye ring under what the judge saw; no photo shows it from the side
+V = [(2106,1000,1.95),(2105,1045,1.62),(2102,1100,1.29),(2099,1155,1.05),(2094,1210,.9),(2086,1255,.83),(2076,1300,.83)]      # the valley: pixel, and how far forward (mm). The depth is by eye: half an eye ring under what the judge saw; no photo shows it from the side
 BREAK = [(1900,1330),(1935,1306),(1970,1302),(2040,1300),(2090,1310),(2130,1342),(2165,1362),(2200,1352),(2245,1345)]      # where the brows' faces end over the fan
 RIM = [(1868,1536),(1884,1562),(1950,1592),(2000,1612),(2060,1637),(2114,1606),(2166,1557),(2210,1520),(2246,1496)]; SIDE = [(1866,1480),(1878,1425),(1900,1372),(1935,1322),(2262,1440),(2258,1392),(2246,1350)]
 # middle line from the hollow to the rim, half width at its widest, depth: pixels, pixels, mm. Narrow at the top, widest at two thirds; each runs out INTO the rim, none stops free in the field; no two alike
@@ -32,12 +32,12 @@ def front(F, px, near=14):
     """The skin's places under pixels of the front photo."""
     o, d = cam.rays(np.array(px, float)); o = np.broadcast_to(o, d.shape); T = np.linalg.norm(o[0])-near+np.arange(0, 24, .02); v = F((o[:, None]+d[:, None]*T[None, :, None]).reshape(-1, 3)).reshape(len(d), -1); return o+d*T[(v < 0).argmax(1)][:, None]
 def bend(p, n=200): p = np.array(p, float); u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p[:, :2], axis=0), axis=1))]; return PchipInterpolator(u, p)(np.linspace(0, u[-1], n))
-def surface(F, G, culmen, y, z, sharp=1.5):
+def surface(F, G, culmen, y, z, sharp=.25):
     """x over the grid y, z.  F: the head with its brows and sockets drawn; G: the ground with the beak's planes."""
     Y, Z = np.meshgrid(y, z, indexing='ij'); m = culmen[np.argsort(-culmen[:, 1])]; at = lambda p, q, k: np.interp(-q, -p[:, 1], p[:, k])
     a, b = (nd.gaussian_filter1d(front(F, bend(q)[:, :2]), 6, axis=0, mode='nearest') for q in (A, B)); v = bend(V); o, d = cam.rays(v[:, :2]); v = o+d*((v[:, 2]-o[0] if np.ndim(o) == 1 else v[:, 2]-o[:, 0])/d[:, 0])[:, None]
     a, b, v = (q[np.argsort(-q[:, 1])] for q in (a, b, v)); za, zb, zv, xa, xb, xv = (at(p, Y, k) for p, k in ((a, 2), (b, 2), (v, 2), (a, 0), (b, 0), (v, 0)))
-    left, right = xv+(xa-xv)*(Z-zv)/(za-zv), xv+(xb-xv)*(Z-zv)/(zb-zv); faces = (left+right+np.sqrt((left-right)**2+sharp**2))/2      # two planes and one line, its floor a little round
+    left, right = xv+(xa-xv)*(Z-zv)/(za-zv), xv+(xb-xv)*(Z-zv)/(zb-zv); faces = (left+right+np.sqrt((left-right)**2+sharp**2))/2      # two planes and one line: a true V
     k = front(F, bend(BREAK)[:, :2]); k = k[np.argsort(k[:, 2])]; under = np.interp(Z, k[:, 2], k[:, 1])-Y; under = np.maximum(under, 0)
     r = front(G, RIM); r[:, 0] += .03; s = front(F, SIDE); print('panel sides, x', s.round(2).tolist()); c = m[(m[:, 1] < 1.8) & (m[:, 1] > -1.75)][::1]; root = np.array([[1.5,2.02,-.2],[1.55,1.95,.5],[1.55,1.72,-1.0]]); p = np.concatenate([c, r, s, root, np.array(MET)]); body = RBFInterpolator(p[:, 1:], p[:, 0], kernel='thin_plate_spline', smoothing=.01)(np.stack([Y, Z], -1).reshape(-1, 2)).reshape(Y.shape)
     faces = np.where(faces > body, body+(faces-body)*np.exp(-(under/.3)**2), faces)      # past the break the brows' planes land on the fan: carried on, they stood beside it as a thin wall
