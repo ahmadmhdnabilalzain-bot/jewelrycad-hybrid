@@ -418,6 +418,55 @@ def open_claws(metal: trimesh.Trimesh, stones, mesh: tuple = FINE_END) -> tuple[
     return seats.manifold_to_trimesh(cast), report
 
 
+FLAKE_MM3 = 1e-4            # a body under this is a shell with nothing in it
+
+
+def press(metal: trimesh.Trimesh, stones, claws: list) -> trimesh.Trimesh:
+    """The set state of a piece cast with its claws open: each cast claw itself, bent over, never one drawn again.
+    claws: the solids they are drawn as when set, which say only how far in the tip goes. The bend is a shear along the
+    stone's axis (each level slides in, more the higher), which keeps every claw's gold; the stone then only takes
+    some away, so the picture cannot hold more than the casting."""
+    man = seats.trimesh_to_manifold(metal)
+    stones = list(stones)
+    bent, taken = [], []
+    gems = [seats.trimesh_to_manifold(export.gem_mesh(s)) for s in stones]
+    for claw in claws:
+        centre = np.array(claw.bounding_box()).reshape(2, 3).mean(0)
+        k = min(range(len(stones)), key=lambda i: np.linalg.norm(centre - np.asarray(stones[i].position, float)))
+        place = _placement(stones[k])
+        back = _inverse(place)
+        z0 = -0.05 * float(min(stones[k].dims))                     # the bearing: nothing under it moves
+        high = (0.0, 0.0, 1.0), z0
+        drawn = claw.transform(back).trim_by_plane(*high)
+        cast = (man ^ claw).transform(back).trim_by_plane(*high)
+        if drawn.is_empty() or cast.is_empty():
+            continue
+        out = np.array(cast.bounding_box()).reshape(2, 3).mean(0)[:2]
+        out /= np.linalg.norm(out)
+
+        def tip_in(solid) -> float:
+            v = np.asarray(solid.to_mesh().vert_properties)[:, :3]
+            return float((v[v[:, 2] > v[:, 2].max() - 0.05, :2] @ out).min())
+        top = cast.bounding_box()[5]
+        shift = max(tip_in(cast) - tip_in(drawn), 0.0)
+
+        def bend(v, out=out, z0=z0, top=top, shift=shift):
+            up = np.clip((v[:, 2] - z0) / (top - z0), 0.0, 1.0)
+            v = v.copy()
+            v[:, :2] -= (shift * up ** 2)[:, None] * out
+            return v
+        taken.append(cast.transform(place))
+        bent.append(cast.refine_to_length(0.1).warp_batch(bend).transform(place))
+    if not bent:
+        return metal
+    union = lambda solids: m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
+    shut = (man - union(taken)) + (union(bent) - union(gems))
+    kept = [b for b in shut.decompose() if b.volume() > FLAKE_MM3]      # faces shared with the casting leave empty shells
+    if len(kept) > sum(b.volume() > FLAKE_MM3 for b in man.decompose()):
+        raise ClawError(f'bending the claws left {len(kept)} bodies: a claw came loose')
+    return seats.manifold_to_trimesh(union(kept))
+
+
 def open_piece(piece):
     """A bench.piece.Piece drawn closed: the same piece with `metal` as cast and `as_set` as drawn. A linked piece is
     opened part by part, so the assembly checks see the metal that is delivered."""
