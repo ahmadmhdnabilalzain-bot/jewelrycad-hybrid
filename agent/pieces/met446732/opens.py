@@ -39,6 +39,15 @@ def unscrewed(ball: m3d.Manifold, turns: float) -> m3d.Manifold:
     return ball.translate((-x, -y, 0)).rotate((0, 0, -360 * turns)).translate((x, y, -kada.PITCH_POST * turns))
 
 
+def turned_in_seat(pin: m3d.Manifold, near: m3d.Manifold) -> int:
+    """Degrees the worn pin can be turned about itself before its square meets the seat: 90 is a pin that turns with its ball."""
+    x, y = kada.on_plane(kada.CLASP_AT)
+    for a in range(1, 91):
+        if min((pin.translate((-x, -y, 0)).rotate((0, 0, w * a)).translate((x, y, 0)) ^ near).volume() for w in (1, -1)) > TOUCH:
+            return a - 1
+    return 90
+
+
 def drawn(halves: m3d.Manifold) -> dict:
     """The clasp opened as the wearer does it; what meets on the way, mm3 at the worst place."""
     pin, ball = kada.clasp_pin(), kada.clasp_ball()
@@ -46,12 +55,12 @@ def drawn(halves: m3d.Manifold) -> dict:
     off = [(unscrewed(ball, t / 8) ^ (pin + near)).volume() for t in range(0, 75)]
     pulled = [(pin.translate((0, 0, .1 * k)) ^ near).volume() for k in range(0, 160)]
     held = [(ball.translate(tuple(.2 * np.array(d))) ^ pin).volume() for d in ((0, 0, -1), (0, 0, 1))]
-    return {'ball unscrewed, meets mm3': round(max(off), 5), 'pin drawn out 16 mm, meets mm3': round(max(pulled), 5),
+    return {'clasp pin turns in its seat, degrees': turned_in_seat(pin, near), 'ball unscrewed, meets mm3': round(max(off), 5), 'pin drawn out 16 mm, meets mm3': round(max(pulled), 5),
             'ball pulled straight, the thread stops it': [v > TOUCH for v in held]}
 
 
 def report(short: m3d.Manifold, long: m3d.Manifold) -> dict:
-    way = 1 if (turned(long, 1) ^ short).volume() <= (turned(long, -1) ^ short).volume() else -1
+    way = kada.OPENS_WAY                                                         # at 1 degree both ways are free
     free = 0
     for a in STEPS:
         met = (turned(long, way * a) ^ short).volume()

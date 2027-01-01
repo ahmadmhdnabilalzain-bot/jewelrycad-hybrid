@@ -385,7 +385,7 @@ HINGE_AT = (537 * 1.1332, 1455 * 1.1332)       # middle of the split in view 1, 
 PLATE_AT = (1883, 1482)                 # middle of the whole roundel at the lower right
 PLATE_HALF, PLATE_WIDE = 5.35, 1.24     # mm half length along the hoop; half width in radians round the tube
 PLATE_HIGH = .18                       # mm over the hoop
-APART = 1.25                           # mm, how far the split roundel's halves stand off the split
+APART = 1.35                           # mm, how far the split roundel's halves stand off the split
 ARC = 8                                # facets in a quarter of an opening's lobe
 STEPS_ROUND = 96                       # flat for 2 microns, like the .7 mm along the hoop
 
@@ -432,21 +432,21 @@ def on_hoop(area, r0: float, r1: float, edge: float = .35) -> m3d.Manifold:
     return solid if solid.volume() > 0 else flat.mirror([0, 0, 1]).translate([0, 0, r1 - r0]).warp_batch(lay)
 
 
-# the opening as view 1 shows it: a slender cross, narrow arms with a soft lobe at the end and one small point on either side; the ribs
-# swell into it in round scallops. One quarter, mm: the mean outline of the 32 openings that lie clean in the photo, .04 larger all
-# round for the rim's lit edge
-CUSP = [(1.30, 0), (1.29, .13), (1.23, .235), (1.12, .29), (1.00, .295), (.88, .275), (.76, .262), (.64, .275), (.52, .315), (.40, .375), (.29, .445),
-        (.19, .53), (.10, .635), (.04, .70), (0, .72)]
+# the opening as views 1 and 3 show it enlarged: four points. A sharp cusp to either side of its middle; from it the rib swells in with two
+# round scallops to a narrow neck; the arm ends in a small cornered lobe. One quarter, mm, points drawn long: the rounding takes .1 off
+CUSP = [(1.30, 0), (1.295, .09), (1.245, .17), (1.17, .235), (1.10, .255), (1.02, .225), (.93, .17), (.83, .145), (.73, .165), (.65, .215), (.59, .275), (.54, .305),
+        (.48, .305), (.39, .305), (.29, .335), (.205, .405), (.135, .51), (.08, .625), (.035, .73), (0, .79)]
+CORNER = .10                           # mm, no corner of an opening is sharper: the wax and the investment hold it
 SLIM = .0                             # mm the outline stands back from CUSP on every side (negative: outside it), by the table of openings
 SIDE = .045                            # mm, one side of an opening's outline
 
 
 def opening(rng: np.random.Generator) -> Polygon:
-    """One opening as sawn by hand: a cusp up and down, a soft lobe at either end; no two quite alike."""
+    """One opening as sawn by hand: a cusp up and down, a cornered lobe at either end; no two quite alike."""
     k = 1 + np.clip(rng.normal(0, .015, 4), -.02, .02)
     q = np.array(CUSP, float)
     ring = np.vstack([q * [k[0], k[1]], (q * [-k[2], k[1]])[-2::-1], (q * [-k[2], -k[3]])[1:], (q * [k[0], -k[3]])[-2:0:-1]])
-    return evened(rotate(Polygon(ring).buffer(-.05 - SLIM).buffer(.05, quad_segs=ARC), np.clip(rng.normal(0, 1.2), -2, 2), origin=(0, 0)))
+    return evened(rotate(Polygon(ring).buffer(-CORNER - SLIM).buffer(CORNER, quad_segs=ARC), np.clip(rng.normal(0, 1.2), -2, 2), origin=(0, 0)))
 
 
 def evened(form: Polygon) -> Polygon:
@@ -541,10 +541,19 @@ def at_split(s: float) -> Polygon:
     return Polygon(np.r_[np.stack([middle - half, v], 1), np.stack([middle + half, v], 1)[::-1]])
 
 
+def behind_the_seats(s: float) -> Polygon:
+    """Where the gold behind the hinge's seats meets the tube's wall, and a hair more: an opening there would be cut off flat by it."""
+    r = KNUCKLE + SEAT + SEAT_WALL
+    v = np.linspace(-np.pi, np.pi, 2001) * TUBE_R
+    off = TUBE_R * (1 - np.cos(v / TUBE_R)) - AXIS_DEEP
+    v, half = v[np.abs(off) < r], np.sqrt(r ** 2 - off[np.abs(off) < r] ** 2) + .15
+    return Polygon(np.r_[np.stack([s - half, v], 1), np.stack([s + half, v], 1)[::-1]]).buffer(0)
+
+
 def all_openings(off: dict) -> list[tuple[str, Polygon]]:
     """Both halves' openings by name; `off`: how far each stands off the even order, and its size."""
     s, end = along(HINGE_AT), hoop().x[-1]
-    plain = unary_union([oval(s, .1, APART), oval(along(PLATE_AT), .1), at_split(s)])
+    plain = unary_union([oval(s, .1, APART), oval(along(PLATE_AT), .1), at_split(s), behind_the_seats(s)])
     both = named_openings(-UNDER, s, plain, DRIFT_SHORT, off) + named_openings(s, end + UNDER, plain, DRIFT_LONG, off)
     for _ in range(2):                                                           # twice: a stump that goes leaves its neighbours room
         both = off_the_seam(fuller(both, plain), s)
@@ -553,7 +562,7 @@ def all_openings(off: dict) -> list[tuple[str, Polygon]]:
     return [(n, f) for n, f in both if f.bounds[2] > PEEPS and f.bounds[0] < end - PEEPS]
 
 
-SEAM_RIM = .78                          # mm of metal between the split and an opening, on the bent tube: both edges of that rim are broken.
+SEAM_RIM = .66                          # mm of metal between the split and an opening, on the bent tube: both edges of that rim are broken.
                                        # RIM is drawn flat, and on the wrist's side .5 mm of the drawing is .44: a neck of .38 was left
 
 
@@ -727,11 +736,11 @@ def roundel(at: float, apart: float = 0.0) -> m3d.Manifold:
 
 # ---------------------------------------------------------------- hinge and clasp
 
-HINGE_MM = 4.7                         # length of the hinge across the hoop
-KNUCKLE = 1.05                         # mm, its radius: .54 of wall round the pin's hole, .5 is asked of cast gold (cast.wall.hinge_tube)
-AXIS_DEEP = .90                        # mm the pin lies under the hoop's skin: a seat round it then meets the skin at 46 degrees, broken by FLARE. A pin that
+HINGE_MM = 5.5                         # length of the hinge across the hoop, .71 of the tube: as wide as its skin stands over the pin
+KNUCKLE = 1.3                          # mm, its radius; .5 of wall round the pin's hole is asked of cast gold (cast.wall.hinge_tube)
+AXIS_DEEP = 1.15                       # mm the pin lies under the hoop's skin: a seat round it then meets the skin at 44 degrees, broken by FLARE. A pin that
                                        # lies a whole knuckle deep cuts the skin at a grazing angle, down to a blade
-FLARE = .22                            # mm of the seats' edge broken at the skin
+FLARE = .30                            # mm of the seats' edge broken at the skin
 SEAT, SEAT_WALL = .30, .65             # mm between a knuckle and the other half's seat; solid gold behind the seat
 CLASP_AT = (918 * 1.1332, 432 * 1.1332)        # the clasp's tube in view 1, px
 CLASP_R, CLASP_HALF = 1.95, 5.2       # mm, the tube's radius and half length
@@ -744,12 +753,16 @@ REMARKS = ('FOR THE CUSTOMER: the heads will turn under a loose wrist; order the
            'FOR THE CUSTOMER: to open, unscrew the ball under the clasp (right-handed), draw the pin out upwards, swing the long half away.',
            'FOR THE GOLDSMITH: cast the two halves, the clasp pin and its ball, four files. Hinge pin: 18k drawn wire, riveted at both ends, not cast.',
            'Clasp pin: turn its end to 1.2 mm, 1.65 long, and cut M1.2 x 0.25 right-handed up to the shoulder; no saw cut. Ball: drill 0.95, 1.8 deep, tap M1.2.',
+           'The square under the pin\'s button sits in the square seat of the tube and keeps the pin from turning with its ball: file the seat true, never round.',
+           'Cast play: 0.30 mm beside every knuckle of hinge and clasp, 0.08 round the clasp pin. Closer: leave the knuckles full and file each to 0.10 at the bench.',
            'Screw the ball up hard against the pin\'s shoulder with one drop of medium thread lock: that keeps it from working loose, and a firm turn by hand opens it.')
 RIM_FILED, RIM_UNEVEN = .13, .05        # mm taken off the outer edge of the tube's mouths, and how far their rims rise and fall
-BUTTON = (1.46, 2.5)                  # radius and depth of the recess that the pin's button lies in
+BUTTON = (1.46, 2.1)                  # radius and depth of the recess that the pin's button lies in
+KEY, KEY_DEEP, KEY_PLAY = 1.46, .62, .07   # mm: the square under the button, across its flats; its height; the air to its seat on every side. A pin
+                                       # round all over turns with its ball and never lets go of it
 STRAP, STRAP_1 = 2.9, 1.7              # mm, how far the straps that root the knuckles reach to either side: the muzzles cover them
 MEET = .42                             # mm between the two muzzles along the hoop: .3 or more square to the wavy cut
-APART_CLASP = .35                      # mm between the knuckles, and between a knuckle and the other head
+APART_CLASP = .30                      # mm between the knuckles, and between a knuckle and the other head
 
 
 @lru_cache(maxsize=1)
@@ -909,30 +922,40 @@ def clasp_knuckles() -> tuple[m3d.Manifold, m3d.Manifold, m3d.Manifold, m3d.Mani
 
         def move(p):
             p = np.asarray(p)
-            return p + np.stack([x + .03 + wave(*p.T), np.full(len(p), y + 5), np.zeros(len(p))], 1)
+            worn = .08 * np.sin(3.3 * p[:, 1] + .9) * (side > 0)                    # the left snout's edge is wavy besides
+            return p + np.stack([x + .03 + wave(*p.T) + worn, np.full(len(p), y + 5), np.zeros(len(p))], 1)
         return block.warp_batch(move)
     room_left = upright(big, outer[0][0] - 9, -third) + upright(big, third, 9) + beyond(1)
     room_right = upright(big, -third - APART_CLASP, third + APART_CLASP) + beyond(-1)
     return left, right, room_left, room_right
 
 
+def square(across_flats: float, z0: float, z1: float) -> m3d.Manifold:
+    """A square body on the clasp's axis, its corners rounded; its sides lie along the hoop and across it."""
+    x, y = on_plane(CLASP_AT)
+    flat = box(-across_flats / 2, -across_flats / 2, across_flats / 2, across_flats / 2).buffer(-.15).buffer(.15, quad_segs=ARC)
+    return m3d.Manifold.extrude(m3d.CrossSection([np.asarray(flat.exterior.coords)[:0:-1]]), z1 - z0).translate([x, y, z0 + CLASP_LOW])
+
+
 def mouth(side: int) -> m3d.Manifold:
-    """The recess in an end of the clasp's tube. Its floor slopes down to the pin: a level one mirrors like the rim and the ring reads
+    """The recess in an end of the clasp's tube, with the square seat in its floor. The floor slopes down to the pin: a level one mirrors like the rim and the ring reads
     twice as thick as the photo's."""
     x, y = on_plane(CLASP_AT)
-    slope = m3d.Manifold.cylinder(.8, 1.0, BUTTON[0], 120) + m3d.Manifold.cylinder(9, BUTTON[0], BUTTON[0], 120).translate([0, 0, .8 - 1e-3])
+    slope = m3d.Manifold.cylinder(.5, 1.26, BUTTON[0], 120) + m3d.Manifold.cylinder(9, BUTTON[0], BUTTON[0], 120).translate([0, 0, .5 - 1e-3])
     slope = slope.translate([0, 0, CLASP_HALF - BUTTON[1]])
-    return (slope if side > 0 else slope.rotate([180, 0, 0])).translate([x, y, CLASP_LOW])
+    seat = square(KEY + 2 * KEY_PLAY, CLASP_HALF - BUTTON[1] - KEY_DEEP - KEY_PLAY, CLASP_HALF - BUTTON[1] + .1).translate([-x, -y, -CLASP_LOW])
+    return ((slope + seat) if side > 0 else (slope + seat).rotate([180, 0, 0])).translate([x, y, CLASP_LOW])
 
 
 def clasp_pin() -> m3d.Manifold:
-    """The pin of view 1 (a button in the tube's mouth): its button lies on the mouth's floor, its shoulder ends level with the ball's
+    """The pin of view 1 (a button in the tube's mouth): a square under the button keeps it from turning, the button lies on the mouth's floor, its shoulder ends level with the ball's
     top, and the threaded end holds the ball. It is drawn out upwards once the ball is off. Both mouths of the tube are alike, so the
     pin goes in from either side: view 1 shows it one way, view 2 the other."""
     x, y = on_plane(CLASP_AT)
     z = CLASP_HALF - BUTTON[1]
     top = z + .05 + BUTTON[1] - .82
-    button = upright(.92, z + .05, top) + (m3d.Manifold.sphere(.92, 96).scale([1, 1, .7]).translate([x, y, top + CLASP_LOW]) ^ upright(2, top, 9))
+    foot = m3d.Manifold.cylinder(.5, 1.16, .92, 120).translate([x, y, z + .05 + CLASP_LOW])
+    button = upright(.92, z + .05, top) + foot + square(KEY, z + .05 - KEY_DEEP, z + .1) + (m3d.Manifold.sphere(.92, 96).scale([1, 1, .7]).translate([x, y, top + CLASP_LOW]) ^ upright(2, top, 9))
     return upright(CLASP_PIN, SHOULDER, z + .2) + button + post()
 
 
@@ -979,6 +1002,8 @@ def bodies(walls: Walls = STANDARD) -> tuple[m3d.Manifold, m3d.Manifold]:
 
 def whole(half: m3d.Manifold) -> m3d.Manifold:
     """The casting without the grains of no volume that a boolean leaves; a real loose part is an error."""
+    if half.status() != m3d.Error.NoError or half.volume() <= 0:
+        raise ValueError(f'no casting: {half.status()}, {half.volume():.3f} mm3')
     first, *rest = sorted(half.as_original().simplify(FACET).decompose(), key=lambda m: -m.volume())
     loose = [m.volume() for m in rest if abs(m.volume()) > 1e-3]
     if loose:

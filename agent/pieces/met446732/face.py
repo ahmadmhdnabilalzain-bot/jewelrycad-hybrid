@@ -246,7 +246,8 @@ def halves(long: float, side: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, 
     roll(m)
     # the eye on the flank: a drop cut free round its ball
     m.hollow(curve(LID), .3, 1.2)
-    m.ball(EYE, (.74, .72), .34)
+    r = np.hypot(m.X - EYE[0], m.H - EYE[1])                                      # a raised disc, a little domed
+    m.z = np.maximum(m.z, np.where(r < .8, np.minimum(.3 + .12 * (1 - (r / .8) ** 2), -.45 + 2.6 * (.8 - r)), -9))
     # the fan: a hollow round its bead, the bead
     r = np.hypot(m.X - FRILL_BEAD[0], m.H)
     m.z = m.z - .18 * np.exp(-(r / 1.0) ** 4)
