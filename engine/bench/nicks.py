@@ -21,6 +21,7 @@ DEEP_MM = 0.02           # shallower goes in normal polishing
 GAP_EDGES = 2            # sharp places this many edges apart belong to one spot
 JUDGED_MM = 0.45         # a place this near a sharp edge has no plain face around it to judge by
 RING_MM = 0.25           # the surface around a spot that its depth is measured from
+SECOND_LOOK_MM = 0.04    # the second look reads the faces round a named place at points this far apart
 
 
 def find(metal: trimesh.Trimesh) -> list[dict]:
@@ -54,18 +55,45 @@ def find(metal: trimesh.Trimesh) -> list[dict]:
             centre, radius = (low + high) / 2, across / 2
             outer = np.array(tree.query_ball_point(centre, radius + RING_MM), int)
             far = np.linalg.norm(V[outer] - centre, axis=1)
-            inner, ring = outer[far <= radius], outer[far > radius + RING_MM / 3]
+            inner, ring = np.union1d(spot, outer[far <= radius]), outer[far > radius + RING_MM / 3]   # a lone edge's ends round off `radius`
             more = np.setdiff1d(ring[sharp[ring]], spot)
             if len(more):                  # one pit's rim can come in arcs further apart than GAP_EDGES: take them in
                 spot = np.r_[spot, more]
                 continue
             if len(ring) < 6 or sharp[ring].any():      # nothing around to judge by, or design around it
                 break
-            depth = _under(V[inner], V[ring], N[ring].mean(0))
+            up = N[ring].mean(0)
+            depth = _under(V[inner], V[ring], up)
+            if depth >= DEEP_MM:           # the ring's corners may lie all to one side of it: ask the faces too
+                points, facing = _around(metal, centre, radius + RING_MM / 3, radius + RING_MM, up)
+                depth = min(depth, _under(V[inner], points, facing)) if len(points) >= 6 else 0.0
             if depth >= DEEP_MM and not any(np.linalg.norm(centre - q['at']) < radius + q['across_mm'] / 2 for q in out):
                 out.append({'at': centre.round(3).tolist(), 'depth_mm': round(depth, 3), 'across_mm': round(across, 3)})
             break
     return sorted(out, key=lambda q: -q['depth_mm'])
+
+
+def _around(metal: trimesh.Trimesh, centre: np.ndarray, near: float, far: float,
+            up: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(points, mean normal) on the faces that look `up`'s way, between `near` and `far` from `centre`: an even grid
+    on each face, so a large face counts for what it covers and not for where its corners are."""
+    T, N = np.asarray(metal.triangles), np.asarray(metal.face_normals)
+    middle = T.mean(1)
+    reach = np.linalg.norm(T - middle[:, None], axis=2).max(1)
+    picked = np.flatnonzero((np.linalg.norm(middle - centre, axis=1) - reach <= far) & (N @ up > 0))
+    points, normals = [np.zeros((0, 3))], [np.zeros((0, 3))]
+    for k in picked:
+        n = int(np.ceil(np.linalg.norm(T[k] - np.roll(T[k], 1, 0), axis=1).max() / SECOND_LOOK_MM))
+        i, j = np.divmod(np.arange((n + 1) ** 2), n + 1)
+        inside = i + j <= n
+        share = np.stack([i[inside], j[inside], n - i[inside] - j[inside]], 1) / max(n, 1)
+        p = share @ T[k]
+        away = np.linalg.norm(p - centre, axis=1)
+        p = p[(away > near) & (away <= far)]
+        points.append(p)
+        normals.append(np.repeat(N[k][None], len(p), 0))
+    normals = np.concatenate(normals)
+    return np.concatenate(points), normals.mean(0) if len(normals) else np.asarray(up)
 
 
 def unjudged(metal: trimesh.Trimesh) -> str:
