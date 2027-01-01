@@ -12,7 +12,9 @@ import trimesh
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / 'engine'))
 import export  # noqa: E402
+import seats  # noqa: E402
 from bench import live, look  # noqa: E402
+from cad import quality  # noqa: E402
 
 
 def module():
@@ -77,6 +79,17 @@ def test_the_lighter_one_takes_gold_from_the_finger_side_alone_and_keeps_the_flo
         a = np.arctan2(taken[:, 0], taken[:, 2]) * m.R - (k + .5) * m.PITCH
         a = (a + np.pi * m.R) % (2 * np.pi * m.R) - np.pi * m.R
         assert np.hypot(a, v)[deep].min() > m.DISH_S[0] - 0.1
+
+
+def test_the_setter_adds_no_gold_and_every_stone_is_held():
+    m = module()
+    cast, gems = m.castings()
+    shut = m.pressed(cast, gems)
+    assert abs(shut.volume - cast.volume) < 0.05, shut.volume - cast.volume
+    rows = quality.stone_checks(seats.trimesh_to_manifold(shut), gems)['rows']
+    assert len(rows) == m.REPEATS and all(r['retained'] and r['hold_gap_deg'] < 90 for r in rows), rows
+    rows = quality.stone_checks(seats.trimesh_to_manifold(cast), gems)['rows']
+    assert not any(r['retained'] for r in rows), 'a stone cannot go in'
 
 
 def test_no_two_sheets_meet_along_a_bare_edge():

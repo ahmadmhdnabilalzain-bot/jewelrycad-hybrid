@@ -21,7 +21,7 @@ import camera_fit
 import carving
 import export
 import seats
-from bench import camera, checklist, finish, look, solids, trace
+from bench import camera, checklist, finish, held, look, solids, trace
 from bench.live import Part
 from bench.piece import Piece, own_photo
 from final_check import ReadStones
@@ -53,6 +53,7 @@ PEG_AT = np.hypot(.866, .91) * K               # mm from the stone's middle to a
 PEG_TOP = 0.716 * K             # mm over the field, read where pegs meet their mirror image
 PEG_ABOVE = 0.66                # mm a peg stands over the girdle: girdle and table fall on the photo's own outlines so
 PEG_EDGE = 0.07                 # mm, the bevel round a peg's flat top
+LAP = 0.14                      # mm each peg's head lies over the stone's edge when set; the push is this and WAY_IN
 WAY_IN = 0.03                   # mm the pegs stand clear of the stone all round, as cast
 LIGHT_HOLE = 0.3                # of the stone: the 0.6 mm hole seen in the band's inside
 BAND_SEGMENTS = 720             # facets round the band
@@ -109,7 +110,7 @@ def station(s_mm: float) -> seats.Setting:
     cut = seats.seat_only(STONE, seats.offset_frame(frame, dz=up), depth=FIELD_T + up + 0.5, hole_ratio=LIGHT_HOLE, stone_type='sapphire')
     cut.cutters, cut.post_cutters = [], cut.cutters         # the seat is cut through the pegs too: so the stone can be put in
     # ... and it follows the stone's own underside, for the light hole is small and leaves it much to lie on; WAY_IN beside it
-    wide, tan = STONE / 2 + .01, np.tan(np.radians(seats.GEM['pavilion_deg']))
+    wide, tan = STONE / 2 + .03, np.tan(np.radians(seats.GEM['pavilion_deg']))
     low = seats.girdle_height(STONE) + (seats.GEM['girdle'] - export.CUTS['round'][2]) * STONE / 2                # the girdle's lower edge
     outline = [(0, low - wide * tan), (wide, low), (wide, low + .03), (STONE / 2 + WAY_IN, low + .03), (STONE / 2 + WAY_IN, low + 2), (0, low + 2)]
     cut.post_cutters += [seats.place(manifold3d.CrossSection([outline]).revolve(192), cut.stones[0][1])]
@@ -167,12 +168,45 @@ def castings(light: bool = False) -> tuple[trimesh.Trimesh, list[export.Stone]]:
 
 
 def pressed(cast: trimesh.Trimesh, gems) -> trimesh.Trimesh:
-    """The ring with its stones set: each peg pressed back over the girdle, on to the crown, as the photo shows it."""
-    pegs = manifold3d.Manifold.batch_boolean([p for st in stations() for p in st.retainers], manifold3d.OpType.Add)
-    bodies = manifold3d.Manifold.batch_boolean([seats.trimesh_to_manifold(export.gem_mesh(g)) for g in gems], manifold3d.OpType.Add)
-    # over the girdle only: what stands under it is the seat, cut to the stone
-    low = manifold3d.Manifold.cylinder(2 * WIDTH, R + PEG_TOP - PEG_ABOVE, R + PEG_TOP - PEG_ABOVE, BAND_SEGMENTS, True).rotate((90, 0, 0))
-    return seats.manifold_to_trimesh(seats.trimesh_to_manifold(cast) + (_placed(pegs - low) - bodies))
+    """The ring with its stones set. The pegs are too stout and too short under the stone to bend over: the setter squeezes each
+    head in until it lies on the crown, LAP over the stone's edge. Each level of the cast peg slides in as far as the crown lets
+    it, so its gold stays what it was and its top stays flat (bench.claws.press leans the whole peg and holds nothing here)."""
+    man = seats.trimesh_to_manifold(cast)
+    band = STONE * seats.GEM['girdle'] / 4                       # half the girdle's height
+    rise = np.tan(np.radians(seats.GEM['crown_deg']))
+
+    def squeeze(v):
+        v, at = v.copy(), np.clip(v[:, 2] - band, 0, LAP * rise)
+        v[:, 0] -= WAY_IN * np.clip((v[:, 2] + band) / (2 * band), 0, 1) + at / rise
+        return v
+    circle = manifold3d.CrossSection.circle
+    plan = circle(PEG_D / 2, 96).translate((PEG_AT, 0)) - circle(STONE / 2 + WAY_IN, 192)           # a cast head seen from above
+    lie, peg = np.array(gems[0].direction), _placed(stations()[0].retainers[0])
+    top = float((np.asarray(peg.to_mesh().vert_properties)[:, :3] @ lie).max() - np.array(gems[0].position) @ lie)
+    full = (manifold3d.Manifold.cylinder(top + 1 - PEG_EDGE, PEG_D / 2, PEG_D / 2, 96)
+            + manifold3d.Manifold.cylinder(PEG_EDGE, PEG_D / 2, PEG_D / 2 - PEG_EDGE, 96).translate((0, 0, top + 1 - PEG_EDGE)))
+    head = plan.extrude(top + band, 60).translate((0, 0, -band)).warp_batch(squeeze)
+    head = head.trim_by_plane((0, 0, -1), -(top - PEG_EDGE)) + (
+        head.trim_by_plane((0, 0, 1), top - PEG_EDGE) ^ full.translate((PEG_AT - WAY_IN - LAP, 0, -1)))
+    gone = manifold3d.Manifold.cylinder(2, PEG_D / 2 + .02, PEG_D / 2 + .02, 96).translate((PEG_AT, 0, -band))
+    taken, put = [], []
+    for st, gem in zip(stations(), gems):
+        middle = np.array(gem.position)
+        for peg in st.retainers:
+            peg = _placed(peg)
+            out = np.array(peg.bounding_box()).reshape(2, 3).mean(0) - middle
+            z = np.array(gem.direction)
+            x = out - (out @ z) * z
+            x /= np.linalg.norm(x)
+            there = np.stack([x, np.cross(z, x), z, middle], 1)
+            taken.append(gone.transform(there))
+            put.append(head.transform(there))
+    union = lambda solids: manifold3d.Manifold.batch_boolean(solids, manifold3d.OpType.Add)
+    stones_in = union([seats.trimesh_to_manifold(export.gem_mesh(g)) for g in gems])
+    out = seats.manifold_to_trimesh((man - union(taken)) + (union(put) - stones_in))
+    if made := held.gold_lines(cast, out, gems):
+        raise ValueError('; '.join(made))
+    return out
 
 
 # ---------------------------------------------------------------- the same piece as named parts, for bench.live
@@ -232,13 +266,18 @@ def plating() -> tuple:
     return (('rhodium', seats.manifold_to_trimesh(hood)),)
 
 
+BENCH = (f'Stones: lay each sapphire in from above, {WAY_IN:g} mm free all round, then squeeze the heads of its four pegs in by '
+         f'{WAY_IN + LAP:.2f} mm until they lie {LAP:g} on the crown, two opposite ones first. Only the cast gold moves, none is added. Stout pegs: anneal, try one stone first.',
+         'The white of the carving is rhodium on yellow gold: a thin skin that wears, and has to be renewed after some years.')
+
+
 def build(photo, light: bool = False) -> Piece:
     """The piece from its photo alone (engine/bench/piece.py); light: the lighter version."""
     own_photo(photo, MARK)
     metal, gems = castings(light)
     order = checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=ORDERED, design='scrollband')
     return Piece(metal, gems, order, camera_of(photo), [ReadStones('accent', 'round', REPEATS, STONE)], plated=plating(),
-                 as_set=pressed(metal, gems))
+                 as_set=pressed(metal, gems), remarks=BENCH)
 
 
 def main(photo: str, out: str) -> int:
