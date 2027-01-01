@@ -105,7 +105,8 @@ def _locket(asm: Assembly, p: dict, karat: int, name: str) -> dict:
         raise CP.PlanGap(f"{name}: " + "; ".join(bad))
     dims = {"kind": "locket", "stone_xy": None, "face_z": float(it.lid.bounding_box()[5]),
             "cavity_mm3": round(it.cavity_mm3), "play_mm": LK.PLAY,
-            "note": "two castings, laid apart in the file; fitted shut at the bench on the hinge pin"}
+            "note": "two castings, laid apart in the file; fitted shut at the bench on the hinge pin; harden the case "
+                    "after any soldering and before polishing: its snap is a leaf that must spring"}
     asm.add(Part(name, "ornament", it.lid, meta=dims), Part(f"{name}_case", "ornament", it.case))
     asm.meta.setdefault("bought", []).extend(it.bought)
     asm.meta["hang_on"] = f"{name}_case"

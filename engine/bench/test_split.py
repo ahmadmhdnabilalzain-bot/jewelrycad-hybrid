@@ -497,6 +497,15 @@ def test_the_joining_plan_never_both_forbids_and_asks_for_solder_at_one_joint():
     assert 'moving joint is never soldered' in step and 'jump ring' in step and 'own opening' in step, step
 
 
+def test_a_piece_without_stones_is_not_told_to_set_any():
+    plan = split.Plan((('band', _mesh(_box(4, 4, 2))),), 'assembled', split._steps('assembled'), (), ())
+    order = checklist.Order('ring', inner_diameter_mm=17.3)
+    bare, set_ = split.sheet(order, plan, stones=False), split.sheet(order, plan)
+    assert not any('stone' in line for line in bare) and any('set the other stones' in line for line in set_), bare
+    steps = [line for line in bare if line.startswith('join: ')]
+    assert [line.split('.')[0] for line in steps] == [f'join: {i}' for i in range(1, len(steps) + 1)], steps
+
+
 def test_a_lever_back_a_snap_or_close_bodies_without_castings_or_style_are_refused():
     solid = _box(4, 4, 2)
     ear = checklist.Order('earrings', length_mm=20.0)

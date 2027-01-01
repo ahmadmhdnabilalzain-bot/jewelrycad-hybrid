@@ -323,13 +323,17 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: 'No printer maker publishes them. Safe for an unknown caster: wall 0.8 to 1.0, free wire 1.0, supported wire 0.8,
-      claw 0.5 or more as drawn, gap 0.3, a long through hole about 1.0 mm (0.3 x 3 mm fails). Under these, cast a test
-      coupon or ask the caster. Support bath at the maker temperature (VisiJet M2 35 C; it softens from 40)'
-    short: "No printer maker publishes them. Safe: wall 0.8-1.0, free wire 1.0, supported 0.8, claw 0.5+, gap 0.3, long through hole about 1.0 (0.3 x 3 fails). Under: test coupon. Support bath VisiJet M2 35 C (softens from 40)."
+    answer: 'No wax-jet maker publishes them. Safe for an unknown caster: wall 0.8 to 1.0, free wire 1.0, supported
+      wire 0.8, claw 0.5 or more, gap 0.3, a long through hole about 1.0 (0.3 x 3 mm fails). One caster accepts from
+      0.40 (flat areas 0.50, gaps 0.20); resin mesh prints
+      at 0.3 but is fragile. Under the safe set, cast a test coupon or ask the caster. Support bath at the maker
+      temperature (VisiJet M2 35 C; it softens from 40)'
+    short: 'No maker publishes them. Safe: wall 0.8-1.0, free wire 1.0, supported 0.8, claw 0.5+, gap 0.3,
+      long through hole about 1.0 (0.3 x 3 fails). One caster: from 0.40, flat 0.50, gap 0.20; resin mesh 0.3, fragile. Below: test coupon. Support bath VisiJet M2 35 C (softens 40).'
     grade: C
-    basis: our judgement from Shapeways pages and Orchid 42291 (a CAD bureau owner), opened; Stuller and Cooksongold floors
-      as search summaries; layer height is not a minimum feature; no code holds it
+    basis: our judgement from Shapeways pages and Orchid 42291 (a CAD bureau owner), opened; Stuller and Cooksongold
+      floors as search summaries; layer height is not a minimum feature; no code holds it; https://morrisandwatson.com/casting/cad-design-guidelines
+      and https://formlabs.com/white-papers/introduction-to-casting-for-3d-printed-jewelry-patterns opened
     agrees: []
     supersedes: []
 
@@ -339,13 +343,17 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: 'Safe: walls 1.0 mm (0.8 only on small areas with a short flow path), wires not under 0.6-0.8, every thin element
-      joined to a feed path. Skilled shops have injected about 0.6 with some failures. Nothing is published for claws:
-      give extra vents, or ask the caster to print thin pieces instead'
+    answer: 'Safe: walls 1.0 mm (0.8 only on small areas with a short flow path), wires not under 0.6-0.8, every thin
+      element joined to a feed path. Skilled shops have injected about 0.6 with some failures. Nothing is published
+      for claws: give extra vents, or ask the caster to print thin pieces instead. A caster that moulds pieces for
+      copies asks 0.9 mm at least'
     grade: C
-    basis: Ganoksin article on avoiding meltdown and Orchid 38469, 34994, 21166, opened; our judgement; no code holds it
+    basis: Ganoksin article on avoiding meltdown and Orchid 38469, 34994, 21166, opened; our judgement; no code holds
+      it; https://morrisandwatson.com/casting/cad-design-guidelines opened
     agrees: []
     supersedes: []
+    short: 'Safe: walls 1.0 (0.8 small, short flow), wires not under 0.6-0.8, thin parts fed; about 0.6 injected with
+      some failures. Claws: nothing published; vents, or ask caster to print. Moulding caster: 0.9 least.'
 
   mould_undercuts:
     question: Which shapes cannot come out of a rubber mould, and what is done then?
@@ -622,3 +630,321 @@ decisions:
     basis: cast_radius_edges and ear_tip_floor; our judgement, measure
     agrees: []
     supersedes: []
+
+  karat_density_and_weight_factor:
+    question: What density is 9k, 10k, 14k, 18k, 21k, 22k and 24k gold, and what weight or fine gold factor converts
+      an 18k weight?
+    when: density, specific gravity, grams by karat, convert 18k weight to 9ct 14k 21k 22k, fine gold content, pure
+      gold grams, metal price, how much cheaper in metal is 9k than 18k for the same design
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: knowledge/reference/metal_densities.csv
+    answer: 'Yellow g/cm3: 9k 11.2, 10k 11.4, 14k 13.0, 18k 15.5, 21k 17.0, 22k 17.8, 24k 19.32. Same model, weight
+      x18k: 0.72, 0.74, 0.84, 1, 1.10, 1.15, 1.25; fine gold x18k: 0.36, 0.41, 0.65, 1, 1.28, 1.40, 1.66. Yellow spans
+      11.2 to 19.32. Alloy changes it: measure.'
+    grade: C
+    basis: https://cooksongold.com/downloads/files/bullion/9ctDF_properties_sheet.pdf opened (9k 11.2); https://patents.google.com/patent/US11970762
+      opened (conventional 21k 17.006); 10k-18k, 22k, 24k from knowledge/reference/metal_densities.csv (not reopened);
+      factors are our arithmetic
+    agrees: []
+    supersedes: []
+
+  alloy_down_from_fine_gold:
+    question: How much alloy do I add to 24k fine gold to make 22k, 21k, 18k, 14k, 10k or 9k by weight?
+    when: alloying, melt own gold, master alloy, add copper and silver, make 18k from 24k, lower the karat
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/metal_choice.md
+    answer: 'Grams of alloy per 1 g fine, 0.09 to 1.66: 22k 0.09, 21k 0.14, 18k 0.33, 14k 0.71, 10k 1.40, 9k 1.66.
+      18k yellow is Au 75, Ag 12.5, Cu 12.5; rose Ag 6.25, Cu 18.75. Stay rich, assay; ask the caster for master alloy.'
+    grade: C
+    basis: https://joyeros.app/en/tools/gold-alloy-chart opened (ratios, compositions); 21k and 9k are arithmetic
+      (999/fineness - 1)
+    agrees: []
+    supersedes: []
+
+  green_and_other_gold_colours:
+    question: How is green gold made, and can blue, purple or other coloured gold be used in jewellery?
+    when: green gold, electrum, pale gold, purple gold, blue gold, coloured gold, tricolour, cadmium
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/colour_and_finish.md
+    answer: 'Green is gold with more silver, less copper: green-yellow at 14-29 percent silver, pale above that. Never
+      cadmium greens (toxic). Purple (Au-Al, about 79 percent gold) and blue (Au-In, Au-Ga) are brittle: use only
+      as inlays, not cast structure. Ask the caster which green is stocked.'
+    grade: C
+    basis: https://en.wikipedia.org/wiki/Colored_gold opened
+    agrees: []
+    supersedes: []
+
+  gold_age_hardening:
+    question: What temperature and time age hardens gold to make it springy or harder?
+    when: age hardening, heat treat, harden 14k 18k, spring gold, clip, tension, clasp tongue soft after soldering,
+      oven
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/findings.md
+    answer: '14k yellow (585, Ag 205, Cu 210): 360 C for 60 min after anneal. 18k rose (750, Ag 45, Cu 205): 280 C,
+      60 min, 325 HV. 18k palladium white AA225: 325 C, about 30 min. Solder first; reheating loses it. Alloys differ:
+      ask the caster for the datasheet.'
+    short: '14k yellow (585, Ag 205, Cu 210): 360 C 60 min after anneal. 18k rose (750, Ag 45, Cu 205): 280 C, 60
+      min, 325 HV. 18k Pd white AA225: 325 C, about 30 min. Solder first; reheating loses it. Alloys differ: ask the
+      caster for the datasheet.'
+    grade: C
+    basis: https://orchid.ganoksin.com/t/age-hardening-metals/8130/2 opened (A. Revere, World Gold Council data);
+      https://cooksongold.com/downloads/files/bullion/18ctAA225_properties_sheet.pdf opened; https://orchid.ganoksin.com/t/heat-treated-alloys/45428/3
+      opened (solder first)
+    agrees: []
+    supersedes: []
+
+  wax_or_resin_pattern:
+    question: Should the pattern be printed in wax or in castable resin?
+    when: wax printer, castable resin, SLA DLP, burnout, ash, which pattern for filigree, caster wax schedule
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: knowledge/expert/metals_casting/resin_printing.csv
+    answer: Wax-jet patterns are 100 percent wax and fit a normal schedule; resin must burn out, Formlabs at 732 C
+      or more with suited investment. Its Castable Wax (20 percent wax) suits fine detail, True Cast walls 0.5-5 mm.
+      Before printing, ask the caster.
+    grade: C
+    basis: https://culetstudio.com/blog/cad-production/castable-resin-vs-wax opened (commercial blog quoting maker
+      pages)
+    agrees: []
+    supersedes: []
+
+  vacuum_or_centrifugal_thin_work:
+    question: Vacuum or centrifugal casting for thin, fine or filigree work?
+    when: spin casting, centrifuge, vacuum casting, thin walls not filling, lace, small flask, tree
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    - filigree
+    - openwork
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: 'Centrifugal pushes much harder: fills thin parts more completely at lower flask heat, finer grain, but
+      breaks weak investment more. Suits one or two rings; vacuum suits big trees and is safer. Either works for a
+      skilled house: ask the caster.'
+    grade: C
+    basis: https://orchid.ganoksin.com/t/casting-equipment/11379/7 opened (P. Rowe, forum)
+    agrees: []
+    supersedes: []
+
+  wax_injection_temperature_pressure:
+    question: What temperature and pressure is jewellery wax injected into a rubber mould?
+    when: wax injector, wax pot, injection pressure psi, short fill, flashing, bubbles in wax
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: 'Pressure 2-10 psi, as low as fills. Temperature by wax: one all-purpose flake wax is 66-71 C; use the
+      lowest that fills and change one degree at a time. Stir, measure in the wax itself; follow the wax maker, or
+      ask the caster.'
+    grade: B
+    basis: https://freemanwax.com/datasheets/Injection/injectionoperating.pdf and https://jetsinc.com/waxes-and-wax-working/injection-wax/jewelry-injection-wax-ruby-red-freeman-flakes-1-lb-lost-wax-casting-freeman-wax
+      opened; no code holds it
+    agrees: []
+    supersedes: []
+
+  rubber_mould_from_master:
+    question: How is a rubber mould made from a master for repeat copies?
+    when: vulcanised rubber mold, master model, sprue on master, copies, pairs, production, frame
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: 'Polished, rhodium-plated metal master with a 3 mm sprue, about 8 mm rubber each side. Castaldo natural
+      rubber: 152 C, 7.5 min per 3.2 mm layer, at least 30, at most 75 min; poor fill: 143 C, double time. Master
+      about 10 percent heavy for finishing: ask the caster.'
+    short: 'Polished rhodium-plated master, 3 mm sprue, about 8 mm rubber each side. Castaldo natural: 152 C, 7.5
+      min per 3.2 mm layer, at least 30, at most 75 min; poor fill: 143 C, double time. Master about 10 percent heavy:
+      ask the caster.'
+    grade: B
+    basis: https://castaldo.com/wp-content/uploads/2022/01/Natural-Rubber-Gold-Label-Instructions-Datasheet-2022-SECURE.pdf
+      and https://ganoksin.com/article/creating-rubber-mold opened; no code holds it
+    agrees: []
+    supersedes: []
+
+  unsupported_thin_wire_span:
+    question: How thin and how long can an unsupported wire be in a gold casting?
+    when: unsupported span, free standing wire, cantilever, thin wire breaks or bends, prong-like sprig, filigree
+      tie
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    - filigree
+    - openwork
+    page: agent/skills/openwork.md
+    answer: 'Shapeways gold: wire held at two sides at least 0.8, held at one side 1.0, walls 0.8. No maximum span
+      length is published: tie a free run longer than about 6 bar widths (5-6 mm on a 0.8-1.0 wire) and ask the caster.'
+    grade: C
+    basis: https://www.shapeways.com/materials/gold opened (diameters); 6 bar widths is our rule from openwork_max_opening
+    agrees: []
+    supersedes: []
+
+  photo_tilt_ellipse_correction:
+    question: 'The photo is taken at an angle and a round stone or ring looks like an ellipse: how do I correct tilt
+      and perspective when measuring?'
+    when: measuring a tilted photo, a circle seen as an oval or ellipse, foreshortened width or height
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/measuring.md#2. Camera of a flat piece
+    answer: 'The ellipse''s long axis is the true diameter; tilt = arccos(short / long) (0.87 short/long is 30 degrees,
+      which shortens 13 % down the tip). Divide only lengths across the long axis by the ratio. Better: fit flat_camera
+      with the file''s EXIF focal length and check a second known length; error over 3 %, get a better photo'
+    short: 'Long axis = true diameter; tilt = arccos(short/long) (0.87 = 30 degrees, 13 % short). Divide only lengths
+      across the long axis. Better: flat_camera with EXIF focal length, check second known length; over 3 % error,
+      better photo.'
+    grade: B
+    basis: agent/skills/measuring.md sections 2 and 4 (30 degrees costs 13 %, 3 % limit); arccos is plain geometry
+      for a distant lens, a calculation; a stone that may really be oval is not a circle, ask; no code holds it
+    agrees: []
+    supersedes: []
+
+  photo_blurred_low_resolution:
+    question: 'The photo is blurred, small or low resolution: what can still be read and what do I ask for?'
+    when: blurry, pixelated, tiny, screenshot or compressed picture; stones or wires too soft to count or measure
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/measuring.md#7. How sure a size is from one front photo
+    answer: Read only outline and proportions; under 15 px a stone, the stone check says nothing, so do not count
+      or size from it. Never enlarge and invent detail. Ask for the original file, a sharp close photo, a side view
+      and one known size. If none comes, mark each element seen, inferred or guessed
+    short: Read outline and proportions only; under 15 px a stone the check says nothing, so do not count or size.
+      Never enlarge or invent detail. Ask original file, sharp close photo, side view, one known size. Else mark seen,
+      inferred or guessed.
+    grade: C
+    basis: agent/skills/stones.md (under 15 px a stone the comparison says nothing; renders only), measuring.md section
+      7, design_craft.yaml reading_a_photo_honestly; ask the customer
+    agrees: []
+    supersedes: []
+
+  workshop_casting_loss:
+    question: What casting loss percentage is added to the gold in a quote or metal issue?
+    when: metal loss, wastage, casting and polishing loss, how much extra gold to charge or issue
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: knowledge/expert/metals_casting/casting_rules.csv
+    answer: 'Ask the workshop for its own measured figure. Published ones differ and count differently: 3 to 8 % of
+      finished weight for casting plus finishing in 14k/18k (one factory page), 5 to 12 % of gross metal (one software
+      vendor). Sprue and button are not loss if they come back; state the basis on the quote'
+    short: 'Ask the workshop''s measured figure. Published differ: 3-8 % of finished weight, casting+finishing 14k/18k
+      (factory page); 5-12 % of gross (software vendor). Returned sprue/button not loss; state basis.'
+    grade: C
+    basis: 'https://tonglin-jewelry.com/guides/gold-weight-loss-manufacturing-guide.html and https://startforge.app/blog/how-to-quote-custom-jewelry-commission,
+      both opened; casting_rules.csv cast.finish.loss_polish 1.5-3 % (excerpt only); 21k/22k: nothing read; ask the
+      caster'
+    agrees: []
+    supersedes: []
+
+  job_sheet_photo_assumptions:
+    question: On the job sheet to the caster and setter, how are sizes and parts taken from a photo marked?
+    when: writing the work order for a piece modelled from a picture with no measured sizes
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: knowledge/expert/design_vocabulary/design_craft.yaml
+    answer: Beside the usual caster and setter lines, mark each size and hidden part as ordered, measured, inferred
+      (from what) or guessed, name the reference that set the scale, and list what the customer still has to confirm.
+      Do not send to casting while a guess changes fit, stone size or construction
+    short: Mark sizes and hidden parts ordered, measured, inferred (from what) or guessed; name scale reference; list
+      customer confirmations. Do not cast while a guess changes fit, stone size or construction.
+    grade: C
+    basis: design_craft.yaml reading_a_photo_honestly and scale_from_one_photo; what goes to the caster and setter
+      is in fin_caster_order and setter_spec_sheet; our judgement, ask the customer
+    agrees: []
+    supersedes: []
+
+  tapered_edge_thinnest:
+    question: What is the thinnest tapered edge or point that fills in cast gold?
+    when: knife edge, feather edge, petal or leaf tip, sharp point drawn to nothing
+    for:
+    - filigree
+    - openwork
+    page: agent/skills/machines.md
+    answer: 'Do not draw to a sharp edge: a caster asks every edge and point to be rounded to a radius of at least
+      0.125 mm, component thickness at least 0.40 mm and broad or flat areas 0.50 mm. Sharp edges break investment
+      into the casting. Ask your caster'
+    grade: B
+    basis: https://morrisandwatson.com/casting/cad-design-guidelines opened; one caster; no code holds it
+    agrees: []
+    supersedes: []
+    short: 'No sharp edges: round edges and points to radius 0.125 or more; thickness 0.40 or more, broad flats 0.50.
+      Sharp edges break investment. Ask caster.'
+
+  gold_stiffness_18k:
+    question: What is the stiffness (Young's modulus, E) of cast 18k gold?
+    when: Young's modulus, elastic modulus, GPa, spring, sag or deflection calculation
+    for:
+    - necklace
+    - anklet
+    page: knowledge/reference/metal_densities.csv
+    answer: 'About 75 to 95 GPa by alloy: database figures put cast yellow 18k near the bottom and some white and
+      rose grades at the top. None is a measurement of your alloy: low end for sag or deflection, high end for a strain
+      limit, or ask the caster'
+    grade: C
+    basis: https://fabdigit.com/materials/precious-metal-18k read as search excerpt; no measured cast figure found;
+      engine/joints/box_clasp.py uses 85
+    agrees: []
+    supersedes: []
+    short: 'About 75-95 GPa by alloy; cast yellow near the low end, some white/rose higher. None measured on your
+      alloy: low end for sag, high end for a strain limit; ask caster.'

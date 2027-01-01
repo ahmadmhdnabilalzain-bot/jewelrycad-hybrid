@@ -1,0 +1,7 @@
+# Reading the customer's photo; rows are in knowledge/decisions/.
+kind: photo
+for: [ring, earring, brooch, cufflinks, tie_bar, anklet, enamel]
+asked: 'photo|picture|image|blur\w*|asymmetr\w*|symmetr\w*|perspective|floating|AI.?generated|render'
+places:
+- {decision: every piece from the order, axes: [detail], rows: [photo_asymmetry_keep_or_mirror, photo_tilt_ellipse_correction, photo_blurred_low_resolution, ai_picture_impossible_details, floating_stone_or_unsupported_part, karat_colour_from_photo, solid_or_hollow_from_photo, hidden_repeats_count, model_checked_against_photo], state: weak}
+- {decision: declaration from the order, axes: [detail], rows: [changed_design_told_customer], state: weak}

@@ -1,4 +1,14 @@
-"""How thick each claw of the finished metal is: its shaft, and what the stone's seat leaves of it. Remarks only.
+"""How thick each claw of the finished metal is: its shaft, and what the stone's seat leaves of it.
+
+A shaft under the floor of its karat refuses; everything else here is a remark. What the rows speak of:
+- min.prong.18k.stuller (knowledge/expert/gold_production/karat_min_dimensions.csv): 0.45 mm, "18k/14k gold baseline",
+  pinpoint settings, a prong otherwise proportional to its stone: the least for any stone size. CD-033 is the same
+  Stuller figure ("gold", pinpoint, no karat or size). CD-034 (Cooksongold, 0.5 mm) names neither: remark only.
+- 21k 0.52 and 22k 0.55: min.prong.21k.derived, min.prong.22k.derived. DERIVED from the 18k row by yield load,
+  confidence L; no published figure per karat.
+- Any other karat has no row: remark only.
+Beads and bead stems are no claws (only stones set in claws are read), and a claw that only shows over the metal round
+it has no shaft to read: it is never refused.
 
 A claw is a small island of metal beside a claw-set stone's outline, followed up from under the girdle. Its width is the
 narrower way across its section. The shaft is read where it does not touch the stone and under its rounded tip, the
@@ -14,7 +24,8 @@ from scipy.spatial import ConvexHull
 from cad import quality
 
 CLAWS = ('claws', 'claw', 'prong', 'prongs')
-SHAFT_REFUSE_MM = 0.45     # min.prong.18k.stuller, CD-033. A remark until the lead has read the table of stored pieces
+FLOORS = {14: (0.45, 'min.prong.18k.stuller, CD-033'), 18: (0.45, 'min.prong.18k.stuller, CD-033'),
+          21: (0.52, 'min.prong.21k.derived'), 22: (0.55, 'min.prong.22k.derived')}
 SHAFT_MM = 0.50            # CD-034 (Cooksongold), Formlabs
 NOTCH_SHARE = 0.60         # SPB-002: a bearing takes 33 to 40 % of the prong, so at least this much of it stays
 STEP = 0.03
@@ -96,18 +107,24 @@ def _worst(rows: list[dict], key) -> str:
     return f'{len(rows)} claw{"s" if len(rows) > 1 else ""}, worst at stone {row["stone"]} {row["at"]}'
 
 
-def notes(metal: trimesh.Trimesh, stones) -> list[str]:
-    """What the spec sheet and the sign-off's notes say of the claws. Nothing here fails a piece yet."""
+def judge(metal: trimesh.Trimesh, stones, karat: int) -> tuple[list[str], list[str]]:
+    """(failing, remarks) of the claws of the written metal."""
     claw_set = [i for i, s in enumerate(stones) if getattr(s, 'setting', None) in CLAWS]
     if not claw_set:
-        return []
-    every, said = read(metal, stones), []
-    rows = [r for r in every if not r['emerges'] or r['shaft'] >= SHAFT_MM]
-    thin = [r for r in rows if r['shaft'] < SHAFT_REFUSE_MM]
+        return [], []
+    every, failing, said = read(metal, stones), [], []
+    floor, row = FLOORS.get(karat, (None, None))
+    least = floor or FLOORS[18][0]
+    rows = [r for r in every if not r['emerges']]                    # what only shows over metal is no shaft
+    thin = [r for r in rows if r['shaft'] < least]
     if thin:
-        said.append(f'RISKY: claw shaft {min(r["shaft"] for r in thin):.2f} mm, under the {SHAFT_REFUSE_MM} mm a prong '
-                    f'takes (min.prong.18k.stuller, CD-033): {_worst(thin, lambda r: r["shaft"])}')
-    low = [r for r in rows if SHAFT_REFUSE_MM <= r['shaft'] < SHAFT_MM]
+        what = f'claw shaft {min(r["shaft"] for r in thin):.2f} mm, under the {least} mm'
+        where = _worst(thin, lambda r: r['shaft'])
+        if floor:
+            failing.append(f'{what} floor for {karat}k ({row}): {where}')
+        else:
+            said.append(f'RISKY: {what} of an 18k prong; no row for {karat}k: {where}')
+    low = [r for r in rows if least <= r['shaft'] < SHAFT_MM]
     if low:
         said.append(f'claw shaft {min(r["shaft"] for r in low):.2f} mm, under {SHAFT_MM} mm (CD-034): '
                     f'{_worst(low, lambda r: r["shaft"])}')
@@ -116,7 +133,7 @@ def notes(metal: trimesh.Trimesh, stones) -> list[str]:
     if cut:
         said.append(f'claw notch leaves {100 * min(map(share, cut)):.0f} % of the shaft, under {100 * NOTCH_SHARE:.0f} % '
                     f'(SPB-002): {_worst(cut, share)}')
-    hidden = [r for r in every if r['emerges'] and r['shaft'] < SHAFT_MM]
+    hidden = [r for r in every if r['emerges'] and r['shaft'] < max(SHAFT_MM, least)]
     if hidden:
         said.append(f'claw shaft not read: only {min(r["shaft"] for r in hidden):.2f} mm showing over the metal round it: '
                     f'{_worst(hidden, lambda r: r["shaft"])}')
@@ -124,4 +141,4 @@ def notes(metal: trimesh.Trimesh, stones) -> list[str]:
     if unread:
         said.append(f'claw thickness not read on {len(unread)} claw-set stone{"s" if len(unread) > 1 else ""} '
                     f'(first: stone {unread[0]}): fewer than two claws found beside it')
-    return said
+    return failing, said

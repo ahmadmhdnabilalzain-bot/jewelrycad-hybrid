@@ -695,7 +695,8 @@ def _areas(v, f):
 def flip_needles(mesh, passes=12):
     """Zero-area needles (three distinct collinear corners) removed by flipping their long edge: needle (b, c, a)
     with b on c-a and its neighbour (a, c, d) become (b, c, d) and (b, d, a), the same surface without a face of no
-    area. A flip that would make a degenerate face or an edge already in the mesh is skipped. Returns (mesh, flips)."""
+    area. A flip that would make an edge already in the mesh is skipped, and one that would make a degenerate face too,
+    unless the neighbour is a needle itself and the edge gets shorter. Returns (mesh, flips)."""
     v = np.asarray(mesh.vertices, float)
     f = np.asarray(mesh.faces).copy()
     n = len(v)
@@ -731,7 +732,9 @@ def flip_needles(mesh, passes=12):
             if np.searchsorted(und, lo * n + hi) < len(und) and und[np.searchsorted(und, lo * n + hi)] == lo * n + hi:
                 continue  # b-d is already an edge: the flip would make it non-manifold
             new = np.array([[b, c, d], [b, d, a]])
-            if (_areas(v, new) < DEGENERATE_MM2).any():
+            if (_areas(v, new) < DEGENERATE_MM2).any() and not (  # two needles back to back: flip their shared edge to
+                    _areas(v, t2[None])[0] < DEGENERATE_MM2        # a shorter one, and each gets a real face beside it
+                    and np.linalg.norm(v[b] - v[d]) < L[k]):
                 continue
             f[i], f[nb] = new
             busy.update((i, nb))

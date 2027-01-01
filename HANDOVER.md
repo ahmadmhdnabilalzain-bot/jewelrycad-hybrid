@@ -8,7 +8,23 @@ Read in this order: this page; [handover/CHAT.md](handover/CHAT.md) (every messa
 [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #120); [handover/sessions/](handover/sessions) (one page a session:
 hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.md). Older detail: [handover/HISTORY_2026-12-23.md](handover/HISTORY_2026-12-23.md).
 
-## Newest state: 31 December, 21:30 UTC (read this first; the 15:05 state below it holds where not replaced)
+## Newest state: 31 December, 23:00 UTC (read this first; the 21:30 state below it holds where not replaced)
+
+- **Tip ed605f8a**, CI run 53052108825 on it. In it since 21:30: thin claws are refused (`engine/bench/claw_size.py`), black reflections are no holes
+  (`break_through`), closures B with hinge steps of 0.25 degrees and the locket's sprung lid, the knowledge pool's two rounds after the third count
+  (saved by the founder's own word; PR 561). Run 53042166273 on ea470cae: 64 of 66 green, the one real red (`test_upright`) mended.
+- **Next package:** 603cf011 = the tip + reds fb1d25b3 (box clasp spring, `gem_fit` proofs, `export.flip_needles`) + checks 3877fdfd ("film or flap").
+- **Reds that came and went were the CPU:** with AVX-512 off (`NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR" OPENBLAS_CORETYPE=Haswell
+  NUMBA_CPU_NAME=haswell`) the same build has other faces. Whether `shape` in sign_off.json stays the same is being checked (reds).
+- **Real thin walls the sign-off passes today** (0.18 rims on ring008, 0.13 lip on glbr0031, 0.05 strips on r5, 0.12 floors on r6): draft rule under 0.25
+  refused, rims round a stone under 0.20, area from casting's table (`handover/night/casting-walls.md` on claude/night-casting), the lead rules after it.
+- **`seats.cabochon_seat` leaves no room for its stone** though its record says 0.04 (reds has it).
+- **With judges:** ram met547771 (0460a761; 5 and 3), rg230 (13ce87bd; 3, then 5), rg193 (eea0a932; 1, 5, then 4). A piece is recorded only with a yes from a
+  judge who never saw it before. ring008: judge-2 yes, judge-5 not yet, being rebuilt.
+- **Weight fix** (bought parts, other metals, seam strength; claude/night-parts 5cc058f2, unproven) and the bezels' hold are in their long runs.
+- **Pool count, fourth set:** a fresh session measures ed605f8a. Open with the founder: N5's files, the panther's origin, access to Wikimedia Commons, `main`.
+
+## Earlier state: 31 December, 21:30 UTC (the 15:05 state below it holds where not replaced)
 
 - **Pieces. Recorded as finished: 3.** The stud earrings N6 (1.697 / 1.653 g), the flower ring rg154 (shape 069e16b3a1193885, 1.637 / 1.543 g) and the
   seven-stone ring rg173 (shape 199e26265705953d, 1.286 / 1.226 g): 3 of 3 judges yes in both weights, every remark closed. **Nothing cast yet.** All

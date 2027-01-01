@@ -5,7 +5,7 @@ for: [motif.star_strap, style.arabian_amulet]
 asked: 'islamic|arabesque|arabic|quran|koran|calligraphy|hamsa|khamsa|fatima|crescent|tasbih|misbaha|tesbih|prayer beads|strapwork|geometric pattern'
 places:
 - {decision: whose sacred text, axes: [source, proof], rows: [isl_text_source, sacred_sign_unchanged, sign_must_not_change], state: weak}
-- {decision: where it may sit, axes: [placement], rows: [isl_sacred_placement], state: weak, only: [ring, bracelet, pendant, necklace, motif.lettering]}
+- {decision: where it may sit, axes: [placement], rows: [isl_sacred_placement, isl_motifs_to_take_care], state: weak, only: [ring, bracelet, pendant, necklace, motif.lettering]}
 - {decision: letter order and joins, axes: [script], rows: [isl_letter_order], state: weak, only: [ring, bracelet, pendant, necklace, motif.lettering]}
 - {decision: dots and marks held, axes: [cut-out or plate], rows: [isl_dots_held, engraving_and_text], state: weak, only: [ring, bracelet, pendant, necklace, motif.lettering]}
 - {decision: seal or read, axes: [use], rows: [isl_seal_mirror], state: weak, only: [ring, bracelet, pendant, necklace, motif.lettering]}

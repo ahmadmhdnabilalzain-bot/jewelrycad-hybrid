@@ -44,6 +44,7 @@ class Made:
     items: list
     bought: list = field(default_factory=list)
     report: list = field(default_factory=list)
+    worn: tuple = ()  # (bought bodies of one ear in place, bench.closures.Closure list): what opens, to be measured
 
 
 def one_body(solid: m3d.Manifold, step: str) -> m3d.Manifold:

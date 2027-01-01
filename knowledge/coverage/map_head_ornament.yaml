@@ -1,0 +1,11 @@
+# Head ornaments: tiara, tikka, headpiece, crown, comb, hairpin; rows are in knowledge/decisions/.
+kind: head_ornament
+for: [brooch]
+asked: 'tiara|diadem|crown|circlet|(?:maang )?tikka|head ?piece|head ornament|forehead|hair ?comb|hair ?pin'
+places:
+- {decision: tiara weight, axes: [detail], rows: [tiara_weight_all_day], state: weak}
+- {decision: forehead ornament, axes: [detail], rows: [maang_tikka_size], state: weak}
+- {decision: joined plaques, axes: [detail], rows: [headpiece_joined_plaques], state: weak}
+- {decision: circlet in sections, axes: [detail], rows: [circlet_crown_sections], state: weak}
+- {decision: hair comb, axes: [detail], rows: [hair_comb_build], state: weak}
+- {decision: hairpin, axes: [detail], rows: [hairpin_build], state: weak}
