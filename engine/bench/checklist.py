@@ -633,6 +633,7 @@ def _delivered(metal, stones, order: Order, out_dir: Path, meta: dict, photo_sto
     # the quote checked is the one the manifest and spec sheet state, not one reckoned here from the same file
     stated = json.loads(Path(files['manifest']).read_text(encoding='utf-8'))['metal']
     exp = replace(exp, grams=stated['weights_g'][order.metal])
+    _forget(metal, *exp.castings)                            # the gate reads a grid of 90 million cells beside them
     gate = final_check.check_files(files['stl'], files['3dm'], exp, manifest=files['manifest'], spec_pdf=files['pdf'])
     if as_set is not None and len(stones):
         final_check.judge_held_as_set(gate, as_set, list(stones))
@@ -751,6 +752,10 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         density = weight.density(order.karat, order.colour)
         remarks = (*remarks, *check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))(
             'bearings', (metal, as_set, stones, density), lambda: claws.bearing_remark(as_set, metal, stones, density)))
+        remarks = (*remarks, *held.gold_lines(metal, as_set, stones))      # whoever drew the set state
+    if as_set is None and len(stones):
+        remarks = (*remarks, f"set state not drawn: {len(stones)} stone{'s' * (len(stones) != 1)} set, no picture of "
+                             'the setting made from the cast gold')
     remarks = (*remarks, *kind_remarks(order))
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
     print(seen_by)
@@ -872,6 +877,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += count_failures(order, stones)
     claw_bad, claw_said = claw_size.judge(sent, stones, karat)
     failing += claw_bad
+    failing += held.gold_refusal(metal, as_set, stones) if as_set is not None else []
     failing += [f'stones: {problem}' for problem in plan['problems']]
     if photo_stones is None:
         failing.append('stones: nobody said how many the photo shows: give sign_off photo_stones=[] if none are seen, '
@@ -956,7 +962,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     notes += split.said(sent, reasons)
     notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes + turned
     notes += holes['notes'] + near + soft + [f'{who}{line}' for who, report in poured for line in report['risky']]
-    notes += claw_said + flat_wells.notes(sent, stones) + worn_said + differs + ([seen_by] if unsure else []) + unmeasured
+    notes += claw_said + flat_wells.notes(sent, stones) + machines.short_line(made_by.get('measures') or {})
+    notes += worn_said + differs + ([seen_by] if unsure else []) + unmeasured
     notes += moving + under_stone.said(sent, [quality._export_stone(s) for s in stones], order.hollow)
     if cut:     # the casters' files are the parts; the whole piece stays for looking at, under a name that says so
         plain = split.write(plan_cut, order, out_dir, joined=False)
@@ -975,7 +982,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     written = [v for v in files.values() if isinstance(v, (str, Path))]
     ours = {Path(v).resolve() for v in written}
     old = [f for f in out_dir.iterdir() if f.is_file() and f.resolve() not in ours]     # stale_castings names these
-    failing += [f'delivery: {line}' for line in split.parcel_problems(out_dir, remarks, order, cut, builders, refused=old)]
+    failing += [f'delivery: {line}' for line in split.parcel_problems(out_dir, remarks, order, cut, builders, refused=old,
+                                                                    piece=as_made)]
     failing += stale_castings(out_dir, written)
     rep = {'castable': not failing and gate.passed, 'failing': failing, 'notes': notes, 'grams': grams,
            'bought_g': round(bought_g, 3),

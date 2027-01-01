@@ -1,0 +1,12 @@
+# Levantine and Palestinian work. Rows in knowledge/decisions/.
+kind: levant
+for: [style.levantine]
+asked: 'levant|syria|lebanon|leban|jordan|palestin|iraq|damascen|mabroum|map pendant|flag'
+places:
+- {decision: country map pendant, axes: [outline, border, bail], rows: [lv_map_pendant], state: weak}
+- {decision: flag in jewelry, axes: [colours, order], rows: [lv_flag_pendant], state: weak}
+- {decision: place name pendant, axes: [script, strength], rows: [lv_arabic_place_name], state: weak}
+- {decision: Levantine bride's gold, axes: [pieces], rows: [lv_bridal_gold], state: weak}
+- {decision: Levant and Iraq karats, axes: [fineness], rows: [lv_karats_and_stamps], state: weak}
+- {decision: cedar, olive, key, Handala, axes: [signs], rows: [lv_national_symbols], state: weak}
+- {decision: lira, sovereign, rashadi, axes: [coin size], rows: [lv_gold_coins], state: weak}
