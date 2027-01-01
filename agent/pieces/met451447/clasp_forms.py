@@ -188,6 +188,24 @@ BLUNT = 0.45                    # where two hollows break into each other the wa
 
 def blunt(a: Solid, b: Solid, radius: float = BLUNT) -> list[Solid]:
     """Air along the closed lines where the skins of two hollows cross."""
+    return [ring_wire(path, path - path.mean(0), 2 * radius, 'blunted edge', 80) for path in _crossings(a, b)]
+
+
+def blunt_all(pairs) -> list[Solid]:
+    """Air along the crossings of every pair, and midway where two of these lines run side by side: a ridge of no thickness stood there."""
+    paths = [path for a, b in pairs for path in _crossings(a, b)]
+    out = [ring_wire(path, path - path.mean(0), 2 * BLUNT, 'blunted edge', 80) for path in paths]
+    for i, one in enumerate(paths):
+        for other in paths[i + 1:]:
+            off, which = cKDTree(other).query(one)
+            middle = (one + other[which]) / 2
+            near = (off < 2 * BLUNT + 0.5) & (off > 0.1)          # what stays between two channels is half a millimetre or more
+            balls = [Solid.sphere(BLUNT, 80).translate(m.tolist()) if n else None for m, n in zip(middle, near)]
+            out += [Solid.batch_hull([p, q]) for p, q in zip(balls, balls[1:] + balls[:1]) if p is not None and q is not None]
+    return out
+
+
+def _crossings(a: Solid, b: Solid) -> list[np.ndarray]:
     a, b = a.as_original(), b.as_original()
     both = a ^ b
     if both.is_empty() or both.volume() < 1e-3:
@@ -210,8 +228,7 @@ def blunt(a: Solid, b: Solid, radius: float = BLUNT) -> list[Solid]:
         if len(path) < 8:
             continue
         path = along(path, 0.12, closed=True)
-        path = gaussian_filter1d(path, 2, axis=0, mode='wrap')
-        out.append(ring_wire(path, path - path.mean(0), 2 * radius, 'blunted edge', 80))
+        out.append(gaussian_filter1d(path, 2, axis=0, mode='wrap'))
     return out
 
 

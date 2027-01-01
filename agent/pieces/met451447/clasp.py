@@ -18,7 +18,7 @@ from dataclasses import dataclass
 import manifold3d as m3d
 import numpy as np
 import trimesh
-from clasp_forms import (GRAIN, Bulb, Frame, Solid, along, axis_frame, blunt, circle_row, cylinder, grains, loft, loop,
+from clasp_forms import (GRAIN, Bulb, Frame, Solid, along, axis_frame, blunt_all, circle_row, cylinder, grains, loft, loop,
                          on_barrel, one_body, pear_outline, prism, ring_wire, rod, rope_ring, sides, union)
 from clasp_roundel import LIP, Roundel, gusset, knob, rim, roundel
 from frame import (CLASP_DEG, CLASP_TILT_DEG, CLEAR, COLLAR_OVERLAP, FRONT_HINGE_Z, INTO_COLLAR, TUBE_R, WALL, hoop_point,
@@ -405,8 +405,7 @@ def half(which: str, step: float) -> trimesh.Trimesh:
     bosses = [_boss(b, face, step, f'{which} boss {i + 1}') for i, b in enumerate(plan.bosses)]
     tube = _sweep(side, SLEEVE_R - skin_wall(), WALL / 28, 1.0, step, f'{which} sleeve inside')
     air.append(tube)
-    for _, hollow in bosses:
-        air += blunt(hollow[0], tube) + blunt(hollow[2], tube) + blunt(hollow[0], hollow[2])
+    air += blunt_all([pair for _, (room, _, drain) in bosses for pair in ((room, tube), (drain, tube), (room, drain))])
     for made in (_hem(side, step), *bosses):
         metal += made[0]
         air += made[1]
