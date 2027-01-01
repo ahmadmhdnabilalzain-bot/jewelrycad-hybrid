@@ -112,6 +112,30 @@ def test_a_drawn_look_that_differs_away_from_the_stones_is_refused():
         raise AssertionError('a picture of another piece was accepted')
 
 
+def test_a_lip_turned_in_behind_a_stone_from_behind_is_no_other_piece():
+    """Only for a stone that goes in from behind, only round its back, and no deeper than a lip stands."""
+    def frame(lip, deep=0.0):
+        ring = m3d.Manifold.cylinder(3.0, 6.0, 6.0, 96).translate((0, 0, -1.5)) - m3d.Manifold.cylinder(3.0, 4.05, 4.05, 96).translate((0, 0, -1.5))
+        for inner, outer, low in lip:
+            ring += (m3d.Manifold.cylinder(.5, outer, outer, 96) - m3d.Manifold.cylinder(.5, inner, inner, 96)).translate((0, 0, low - deep))
+        return seats.manifold_to_trimesh(ring)
+
+    def said(stone, set_, cast):
+        try:
+            claws.check_as_set(set_, cast, [stone])
+        except claws.ClawError as e:
+            return str(e)
+        return ''
+    plain = export.Stone('cabochon', (8.0, 8.0), (0., 0., 0.), (0., 0., 1.), 'bezel', (1., 0., 0.))
+    stone = export.Stone('cabochon', (8.0, 8.0), (0., 0., 0.), (0., 0., 1.), 'bezel', (1., 0., 0.), extra={'from_behind': True})
+    cast, shut = frame([]), frame([(3.7, 4.2, -.55)])
+    assert said(stone, shut, cast) == ''
+    assert 'away from the stones' in said(plain, shut, cast)                                    # put in from the front: refused as before
+    assert 'away from the stones' in said(stone, frame([(3.7, 4.2, -.55)], deep=.4), cast)      # too deep for a lip
+    wide = m3d.Manifold.cylinder(.4, 1.0, 1.0, 32).translate((7.5, 0, -.5)) + seats.trimesh_to_manifold(shut)
+    assert 'away from the stones' in said(stone, seats.manifold_to_trimesh(wide), cast)         # beside the stone's place
+
+
 def test_a_linked_piece_is_opened_part_by_part():
     far = head(bend=False).translate([30, 0, 0])
     linked = model.Piece('tennis', [('a', head(bend=True)), ('b', far)], 180.0, 180.0, [STONE])

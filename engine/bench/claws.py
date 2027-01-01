@@ -41,6 +41,7 @@ SEEN_MM3 = 1e-4             # as stone_plan._closed_over
 # simplifying the fine ends instead left slivers that read 20-30 um. Its inset is small because the drawn claw's round tip
 # crosses the riser's wall: at 0.005 that crease turned 7.6 deg on every claw of a basket
 FINE_END, LINKED_END = (360, DOME_STEPS, EVEN_MM, INSET_MM), (144, 32, 0.07, 0.001)
+BEHIND_MM = 0.7             # a lip turned in over the back of a stone put in from behind stands at most this far behind it (ours)
 ELSEWHERE_MM3 = 0.05        # boolean noise and dropped crumbs, not a change anyone sees
 # A claw cast upright over the stone's edge has its foot in the seat; the setter cuts it away with the bearing (_feet).
 BUR_MM = 0.1                # the bur takes this much more than the stone's own body. Our judgement, no source
@@ -151,13 +152,15 @@ def _claws_of(local: m3d.Manifold, stone, path: m3d.CrossSection,
 
 def check_as_set(as_set: trimesh.Trimesh, metal: trimesh.Trimesh, stones) -> None:
     """The drawn look may differ from the cast metal only where claws stand: over and just round each stone, above its
-    girdle, and where the setter's bur cuts a cast claw's foot out of the seat (_feet). Else the judge would see another
-    piece than the file."""
+    girdle, and where the setter's bur cuts a cast claw's foot out of the seat (_feet). Behind the back of a stone that goes
+    in from behind (extra['from_behind']), BEHIND_MM deep, its lip is turned in. Else the judge would see another piece than
+    the file."""
     if not len(stones):
         raise ClawError('as_set without stones: there is no claw that could differ')
     zones = []
     for stone in stones:
-        zones.append(_prism(_round_stone(stone), -0.05, 2 * float(min(stone.dims))).transform(_placement(stone)))
+        low = -BEHIND_MM if stone.extra.get('from_behind') else -0.05
+        zones.append(_prism(_round_stone(stone), low, 2 * float(min(stone.dims))).transform(_placement(stone)))
     a, b = _bodies(as_set), _bodies(metal)
     if not a or not b:
         raise ClawError(f'as_set has {len(a)} bodies and the cast metal {len(b)}: nothing to compare')
