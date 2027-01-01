@@ -162,7 +162,7 @@ SEAT_SAYS = ('For the caster, to agree before casting: under the stones the cup 
              '0.41 mm round the light holes and 0.35 to 0.37 mm at the lips beside the outer seats, where the stone and its claws '
              'back it; the last 0.1 mm of a lip tapers to its edge. Most of the cup\'s wall is 0.40 to 0.50 mm: a service that asks for '
              '0.5 mm may refuse it.')
-POST_SAYS = ('For the caster: where the hole up the post opens at the finger its wall is 0.37 mm for the last 0.3 mm, and 0.51 mm '
+POST_SAYS = ('For the caster: where the hole up the post opens at the finger its wall narrows to 0.37 mm in the last 0.2 mm, and is 0.51 mm '
              'above that.')
 SETTER_SAYS = ('For the setter: notch the twelve outer claws once, no deeper than 0.17 mm. After setting slim them to 0.47 mm, not under. '
                'The six round the middle stone stay as they are: one light notch for each stone, no second cut. The core '
