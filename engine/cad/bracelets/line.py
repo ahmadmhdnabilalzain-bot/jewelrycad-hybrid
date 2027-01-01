@@ -240,7 +240,7 @@ def _stones_on_box(design: Design, baskets: list, settings: tuple, bar: float, t
     deck, top = _deck(baskets, design.karat)
     shortest_box = _clasp(design, baskets, axis_z, deck=deck, top=top).dims["box"][0]
     pitch = 2 * sum(s.reach for s in settings) / len(settings) + bar
-    ends_ = 2 * max(b.half_length for b in baskets) + 0.2
+    ends_ = _box_ends(baskets, design.karat)
     fill = max(int((shortest_box - ends_) // pitch) + 1, 1)
     best = None  # (stones, stones on the box, clasp, layout)
     for k in range(fill, fill + 5):
@@ -256,12 +256,19 @@ def _stones_on_box(design: Design, baskets: list, settings: tuple, bar: float, t
     return best[2], best[1], best[3]
 
 
-def _on_box(link: m3d.Manifold, clasp, box_at: float, baskets: list, layout: Layout, k: int) -> tuple:
+def _box_ends(baskets: list, karat: int) -> float:
+    """The box's length that is not pitch: half a stone at each end of its row and a casting wall past it (with less,
+    the seat left a 0.08 mm skin as the box's end wall on the 22k tennis bracelet)."""
+    wall = F.karat_value(F.RULES["box_wall"], "flat", karat)
+    return 2 * max(max(b.half_length, b.stone.dims[0] / 2 + wall) for b in baskets)  # a claw's tip lies in that wall
+
+
+def _on_box(link: m3d.Manifold, clasp, box_at: float, baskets: list, layout: Layout, k: int, karat: int) -> tuple:
     """(the end link with its box's settings, their stones): the row's next k baskets on the box's deck, at its pitch."""
     bb = clasp.body("box").solid.translate([float(box_at), 0, 0]).bounding_box()
     middle, n = (bb[0] + bb[3]) / 2, len(layout.settings)
     pitch = min((layout.centres[-1] - layout.centres[0]) / (n - 1),
-                (bb[3] - bb[0] - 2 * max(b.half_length for b in baskets) - 0.2) / max(k - 1, 1))
+                (bb[3] - bb[0] - _box_ends(baskets, karat)) / max(k - 1, 1))
     metal, seats_, stones = link, [], []
     for i in range(k):
         basket = baskets[(n + i) % len(baskets)]
@@ -410,7 +417,8 @@ def _build(design: Design, closed: float) -> Piece:
         box_at = layout.run - CLASP_EMBED - a
     crown = []
     if on_box:
-        metals[-1], crown = _on_box(metals[-1], clasp, box_at, baskets, layout, on_box)
+        metals[-1], crown = _on_box(metals[-1], clasp, box_at, baskets, layout, on_box,
+                                   design.karat)
 
     names = [f"link_{i:02d}" for i in range(len(metals))]
     pins = [f"pin_{i:02d}" for i in range(len(layout.axes))]

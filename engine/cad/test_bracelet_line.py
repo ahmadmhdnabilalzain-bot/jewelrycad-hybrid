@@ -325,6 +325,9 @@ def the_row_runs_on_over_the_box_below_18k():
                 culet = seat.gem_solid(stone).bounding_box()[2]
                 floor = m3d.Manifold.cylinder(wall - 0.05, 0.25, 0.25, 24).translate([x, y, culet - line.CULET_RELIEF - wall])
                 assert (floor ^ box_link).volume() > 0.999 * floor.volume(), (key, karat, x, "no floor under the culet")
+            last = piece.stones[-1]                     # a casting wall of box beyond the outermost box stone
+            past = box_link.bounding_box()[3] - (last.position[0] + last.dims[0] / 2)
+            assert past >= wall - 0.01, (key, karat, "box end wall", round(float(past), 3), wall)
             whole = m3d.Manifold.batch_boolean([m for _n, m in piece.parts], m3d.OpType.Add)
             buried = [r["what"] for r in final_check._buried_culets(whole, piece.stones)]
             assert buried == [], (key, karat, buried)
