@@ -73,7 +73,7 @@ _spec.loader.exec_module(m)
 
 
 def build(photo):
-    for name in ('thinnest wall', 'length', 'target weight'):
+    for name in ('thinnest wall', '{long}', 'target weight'):
         sizes.size(name)
     made = m.build(photo)
     made = replace(made, photo_stones=[], built=(('shank.plain', 1),),
@@ -100,11 +100,12 @@ def handed(root: Path, app: dict, size: dict | None, planted: tuple, kind_id: st
         (bench / name).unlink()
     start.start(bench)
     (bench / 'build.py').rename(bench / 'draft.py')
-    (bench / 'build.py').write_text(BUILD.format(extra=extra), encoding='utf-8')
+    long = 'finger' if order['kind'] == 'ring' else 'length'
+    (bench / 'build.py').write_text(BUILD.format(extra=extra, long=long), encoding='utf-8')
     (bench / 'reading.yaml').write_text(reading(kind_id), encoding='utf-8')
     size_mm = order.get('length_mm') or order.get('inner_diameter_mm')
     (bench / 'sizes.yaml').write_text(f'- {{name: thinnest wall, mm: {thick}, source: photo}}\n'
-                                      f'- {{name: length, mm: {size_mm}, source: order}}\n'
+                                      f'- {{name: {long}, mm: {size_mm}, source: order}}\n'
                                       '- {name: target weight, g: 8.0, source: photo}\n', encoding='utf-8')
     shop = Workshop(bench, sandbox=False)
     asked = {k: v for k, v in order.items() if k in ORDER_FIELDS}

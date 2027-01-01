@@ -11,6 +11,7 @@ import seats
 import trimesh
 from cad import shanks
 from cad.freeform_types import FingerHole
+from shapely.geometry import Polygon
 
 from bench import checklist, ripple
 
@@ -40,6 +41,29 @@ def test_honest_plain_bands_are_within_the_limit():
         worst = ripple.measure(mesh, 120.0)
         print(name, worst)
         assert worst is not None and worst < 0.02, (name, worst)
+
+
+def _open_behind(peak_mm: float, half_gap_deg: float = 12.0) -> trimesh.Trimesh:
+    """_waved with the bottom of the hoop cut away: a toe ring open behind."""
+    ring = _waved(peak_mm)
+    far = 3 * R_IN
+    half = far * np.tan(np.radians(half_gap_deg))
+    wedge = trimesh.creation.extrude_polygon(Polygon([(0, 0), (-half, -far), (half, -far)]), 10.0)
+    wedge.apply_translation((0, 0, -5.0))
+    wedge.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (1, 0, 0)))     # (x, y) -> (x, z)
+    return trimesh.boolean.difference([ring, wedge], engine='manifold')
+
+
+def test_a_band_open_behind_is_measured_either_side_of_its_opening():
+    honest = _open_behind(0.0)
+    assert ripple.measure(honest, 150.0) is None, 'read as a closed band it has no arc through the bottom'
+    worst = ripple.measure(honest, 150.0, open_behind=True)
+    assert worst is not None and worst < 0.02, worst
+    assert ripple.measure(_open_behind(0.1), 150.0, open_behind=True) > ripple.LIMIT_MM
+    assert ripple.measure(_open_behind(0.0, 60.0), 150.0, open_behind=True) is None, 'that is no band open behind'
+    assert ripple.off_section(honest, 150.0, ((0.0, 1.7), (180.0, 1.7)), open_behind=True) < 0.005
+    closed = _waved(0.05)                                   # open_behind changes nothing on a band with its bottom
+    assert ripple.measure(closed, 120.0, open_behind=True) == ripple.measure(closed, 120.0)
 
 
 def test_ripple_on_a_declared_plain_face_is_caught_outside_and_inside():
