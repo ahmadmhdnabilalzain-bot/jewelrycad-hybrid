@@ -33,7 +33,8 @@ PERCH_LINE = [(505, 1716), (530, 1727), (580, 1743), (650, 1753), (730, 1759), (
               (1003, 1783), (1048, 1788)]
 LEFT_END = ((537, 1722), (-.92, -.39, 0.0))         # oblique plane: (pixel on it, outward direction)
 RIGHT_END = ((1001, 1783), (.72, .22, .66))         # the face that looks at the viewer
-STRIPES, STRIPE_W = 20, .31                         # as in the photo the blue is broader than the gold, 0.21 mm between
+STRIPES, STRIPE_GOLD = 20, .27                      # as many as in the photo; the gold between two is a wall of one thickness down to the floor
+STRIPE_W = 2 * np.pi * PERCH_R / STRIPES - STRIPE_GOLD  # the blue at the skin: no broader than the gold, in the photo it is (0.31 to 0.21): that wall would not cast
 BORE_R, BORE_DEPTH = PERCH_R - .58, .45             # the open end: a wide mouth, rim 0.5 or more after rounding
 END_ROUND = .8, .3                                  # the left end's long point is blunt in the photo
 CELL_STOPS = .4, .5                               # stripe cells end this far inside the left and right end faces
@@ -203,7 +204,8 @@ def perch_fields(g: Grid):
     angle = np.arctan2((v * line['across'][i]).sum(1), (v * line['side'][i]).sum(1))
     pitch = 2 * np.pi / STRIPES
     stripe = g.empty()
-    stripe[near] = (np.abs((angle + pitch / 2) % pitch - pitch / 2) * PERCH_R) - STRIPE_W / 2
+    out = np.linalg.norm(v, axis=1)
+    stripe[near] = np.abs((angle + pitch / 2) % pitch - pitch / 2) * out - (pitch * out - STRIPE_GOLD) / 2
     middle, c = np.round(angle / pitch) * pitch, line['c'][i]
 
     def least(field) -> np.ndarray:

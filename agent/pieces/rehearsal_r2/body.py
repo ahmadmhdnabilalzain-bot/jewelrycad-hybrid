@@ -8,10 +8,12 @@ import numpy as np
 import trimesh
 from matplotlib.path import Path as Outline
 from shapely.geometry import Polygon
+from scipy.spatial import cKDTree
 from scipy.ndimage import distance_transform_edt, gaussian_filter, gaussian_filter1d, map_coordinates
 
 from bench import forms
 from bench.solids import only_body
+from bench.wires import skin
 from frame import RING_Z, Parts, length, mm
 
 STEP = 0.05                 # mm, the grid of the distance fields (0.06 leaves the round rim and rings over the 5 degree detail bar)
@@ -35,10 +37,12 @@ BOSS = ((863, 970, 2.95), (1.95, 1.95, 1.5))             # (u, v, z mm), half si
 BEAK = ((852, 998, 4.0), (1.18, 0.98, 1.05))
 GROWN = (0.55, 0.26)                                    # mm over which boss and beak run into the pearl: one grown form
 CHIN = [(853, 1030, 3.1, 0.60), (855, 1045, 3.6, 0.42), (857, 1064, 3.8, 0.16)]     # the small V of the collar's lip under the beak
-EYES_PX = [(786, 976, 5.0, 0.1), (935, 1011, -6.0, 1.5)]  # how far each leans, degrees, and is turned to the viewer where it is let in
-EYE_HALF, EYE_WALL, EYE_LIP = (0.57, 0.99), 0.25, 0.10                  # an almond, seen half from the side
+EYES_PX = [(786, 976, 5.0, 0.1, 1.0), (935, 1010, -6.0, 0.35, 1.3)]  # how far each leans, degrees, is turned to the viewer where it is let in, and is broader
+EYE_HALF, EYE_WALL, EYE_LIP = (0.58, 1.00), 0.27, 0.12                  # an almond, seen half from the side
+EYE_TIP = 0.13                                          # the almond's two ends are no sharper than this radius
 EYE_SINK, EYE_PROUD = 0.45, 0.02                        # mm the cup is let in, and how far its rim follows over the pearl's skin
-EYE_FLOOR, EYE_PIN = 0.0, (-0.45, -1.10, 0.4)           # the cell's floor; the pin's root, end and radius, along the eye's own axis
+EYE_DEEP, EYE_GRID = 0.33, 0.02                         # the cell's depth under the face everywhere, and the grid it is drawn on
+EYE_PIN = (-0.45, -1.10, 0.4)                           # the pin's root, end and radius, along the eye's own axis
 RINGS_PX = [(632, 1223), (1027, 1263)]
 RING_OUTER, RING_WIRE = 3.3, 0.7                        # as heavy as in the photo
 THIGHS = [((715, 1560, 0.5), (1.45, 2.1, 1.7)), ((859, 1560, 0.5), (1.8, 2.1, 1.7))]        # feathered, the legs come out below
@@ -265,12 +269,18 @@ def hollow(metal: trimesh.Trimesh) -> trimesh.Trimesh:
     return _as_mesh(max((solid + peg('body')).decompose(), key=lambda m: m.volume()))
 
 
+def _dense(line: np.ndarray, step: float = 0.005) -> np.ndarray:
+    """Points along a closed line."""
+    ends = np.roll(line, -1, 0)
+    return np.vstack([a + np.linspace(0, 1, max(int(np.linalg.norm(b - a) / step), 1), endpoint=False)[:, None] * (b - a) for a, b in zip(line, ends)])
+
+
 def eye_places() -> list:
     """The frame of each eye, 3 x 4: across, up, outward, and its place on the head pearl."""
     out = []
     head = mm(*HEAD_CENTRE, HEAD_Z)
     half = np.array([length(HEAD_HALF_PX[0]), length(HEAD_HALF_PX[1]), HEAD_HALF_Z])
-    for u, v, lean, turn in EYES_PX:
+    for u, v, lean, turn, _ in EYES_PX:
         flat = np.abs((mm(u, v)[:2] - head[:2]) / half[:2])
         z = head[2] + half[2] * max(1 - (flat ** HEAD_POWER).sum(), 0.04) ** (1 / HEAD_POWER)
         at = np.array([*mm(u, v)[:2], z])
@@ -289,32 +299,46 @@ def eye_parts() -> Parts:
     import manifold3d as m3d
 
     out = Parts()
-    for (u, v, *_), place in zip(EYES_PX, eye_places()):
-        def oval(half, z0: float, z1: float, bulge: float = 1.9):
-            """An upright almond: two arcs that meet in a point above and below (bulge 1: an oval)."""
-            t = np.linspace(0, 2 * np.pi, ROUND, endpoint=False)
-            line = np.c_[half[0] * np.sign(np.cos(t)) * np.abs(np.cos(t)) ** bulge, half[1] * np.sin(t)]
-            return m3d.CrossSection([line]).extrude(z1 - z0).translate([0, 0, z0])
+    over = lambda mm_: _as_manifold(forms.mesh(_head_work(mm_), STEP))
+    rim, glass = over(EYE_PROUD), over(EYE_PROUD - 0.02)                   # the eye's face follows the pearl's own curve
+    root, end, r = EYE_PIN
+    for (u, v, *_, broad), place in zip(EYES_PX, eye_places()):
+        def up(plan, z0: float, z1: float):
+            return plan.extrude(z1 - z0).translate([0, 0, z0])
 
-        root, end, r = EYE_PIN
-        inner, wide = (tuple(h + d for h in EYE_HALF) for d in (-EYE_WALL, 0.03))
+        def oval(half, bulge: float = 1.9):
+            """An upright almond: two arcs that meet in a blunt point above and below (bulge 1: an oval)."""
+            t = np.linspace(0, 2 * np.pi, ROUND, endpoint=False)
+            return m3d.CrossSection([np.c_[half[0] * np.sign(np.cos(t)) * np.abs(np.cos(t)) ** bulge, half[1] * np.sin(t)]])
+
+        def fair(plan):
+            return plan.offset(-EYE_TIP, m3d.JoinType.Miter).offset(EYE_TIP, m3d.JoinType.Round, circular_segments=48)
+
         lay = lambda solid: solid.transform(place)
-        lip = tuple(h - EYE_LIP for h in EYE_HALF)
-        def room(less: float, low: float):
-            """The cell: it opens towards the face, so the gold that shows round the enamel is a line and the wall is not."""
-            a, b = (tuple(h - less for h in q) for q in (inner, lip))
-            return m3d.Manifold.batch_hull([oval(a, low, low + .01), oval(b, EYE_SINK - .05, 2.0)])
-        over = lambda mm_: _as_manifold(forms.mesh(_head_work(mm_), STEP))
-        rim, glass = over(EYE_PROUD), over(EYE_PROUD - 0.02)               # the eye's face follows the pearl's own curve
-        cup = lay(oval(EYE_HALF, root, 1.2) - room(0.0, EYE_FLOOR)) ^ rim
+        whole = fair(oval((EYE_HALF[0] * broad, EYE_HALF[1])))
+        line = np.array(max(whole.to_polygons(), key=len))
+
+        def room(less: float, deep: float):
+            """The cell in its place: as deep under the face everywhere, its wall square to the almond's outline. Just under the
+            face it opens at 45 degrees: a bevel, so only a line of gold shows and no wall is thin."""
+            x, y, z = (np.arange(a, b, EYE_GRID) for a, b in zip((*line.min(0), -0.4), (*line.max(0), 1.2)))
+            at = np.stack(np.meshgrid(x, y, z, indexing='ij'), -1)
+            under = -forms.distance(_head_work(EYE_PROUD), (at.reshape(-1, 3) @ np.array(place)[:, :3].T + np.array(place)[:, 3])).reshape(at.shape[:3])
+            flat = np.stack(np.meshgrid(x, y, indexing='ij'), -1).reshape(-1, 2)
+            inside = Outline(line).contains_points(flat).reshape(len(x), len(y))
+            wall = np.where(inside, cKDTree(_dense(line)).query(flat)[0].reshape(len(x), len(y)), 0.0)[..., None]
+            opened = np.clip(EYE_WALL - EYE_LIP - np.maximum(under, 0), 0, None)
+            field = np.maximum.reduce([EYE_WALL + less - opened - wall, under - deep + less, -0.3 - under])
+            return lay(_as_manifold(skin(np.pad(field, 1, constant_values=1.0), np.array([x[0], y[0], z[0]]) - EYE_GRID, EYE_GRID)))
+        cup = (lay(up(whole, root, 1.2)) - room(0.0, EYE_DEEP)) ^ rim
         cup = cup + lay(m3d.Manifold.cylinder(root - end + 0.05, r, r, ROUND).translate([0, 0, end]))
-        black = lay(oval((0.17, 0.40), EYE_FLOOR, 1.2, 1.0).translate([np.sign(u - HEAD_CENTRE[0]) * 0.22, 0, 0])) ^ rim
-        bar = lay(m3d.Manifold.cube([2.0, 0.55, 1.2]).translate([-1.0, -0.275, EYE_FLOOR - 0.05]) ^ room(-0.05, -0.1)) ^ glass
+        black = lay(up(oval((0.17 * broad, 0.40), 1.0), -0.4, 1.2).translate([np.sign(u - HEAD_CENTRE[0]) * 0.22 * broad, 0, 0])) ^ rim
+        bar = (lay(m3d.Manifold.cube([2.0, 0.55, 1.2]).translate([-1.0, -0.275, -0.4])) ^ room(-0.05, EYE_DEEP)) ^ glass
         cup = only_body(cup + (bar - black), 'eye cup')                           # gold between the red above and below, as in the photo
-        bed = lay(room(0.002, EYE_FLOOR + 0.002)) ^ glass
+        bed = room(0.002, EYE_DEEP) ^ glass
         red = m3d.Manifold.compose([q for q in (bed - cup - black).decompose() if q.volume() > 0.005])
         pupil = max((black - cup).decompose(), key=lambda q: q.volume())
-        socket = oval(wide, root - 0.03, 2.5) + m3d.Manifold.cylinder(root - end + 0.05, r + 0.03, r + 0.03, ROUND).translate([0, 0, end - 0.05])
+        socket = up(whole.offset(0.03, m3d.JoinType.Round, circular_segments=48), root - 0.03, 2.5) + m3d.Manifold.cylinder(root - end + 0.05, r + 0.03, r + 0.03, ROUND).translate([0, 0, end - 0.05])
         out.cuts.append(_as_mesh(lay(socket)))
         out.metal.append(_as_mesh(cup))
         out.fills += [('enamel_red', _as_mesh(red)), ('enamel_black', _as_mesh(pupil))]
