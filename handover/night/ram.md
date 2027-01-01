@@ -6,11 +6,11 @@ Look at `analysis/night/ram/`: four views, `customer_size.jpg`, `detail.jpg` (ph
 `hollow_inside.jpg`: HOLLOW, drains and cuts. `feeding.jpg`: both on their sprues. `casting_*.json`, `feeding_*.json`: bare and on sprues.
 ## Now: mended after judges 3 and 5, NOT signed, waits for the lead's yes
 The signed files (`agent/pieces/met547771`: STL hashes, `sign_off.json`, `sheet.jpg`, NOTES) are still the form of 0460a761, and so are `before_after_1`, `detail` and `customer_size.jpg`.
-Of the new form: the four views, `judge3_places.jpg` (photo | 0460a761 | now), `hollow_inside`, `feeding`, all `casting_*` and `feeding_*.json`.
-- Mended: both eyes; forehead rolls over, 28 low beads; cobra's foot, rails, rungs, cushion; nostrils to a V, mouth line whole; ears' ribs to the root; one seam under each ear; rib valleys on the outer curve .05 to .14 mm (median); chin tab; nick in the throat.
-- Gold check of the whole form: both weights 1 body, closed, 0 teeth, all PASS on their sprues; bare they warn (2 and 1 masses). Solid 4260 mm3, 8 sprues; hollow 3333 mm3, 5 sprues.
-- Drains 11 mm apart, nape and jaw. Plugs are drawn: in the 3DM and as STL in `plugs/`; 0 mm3 in the gold; casting 51.66 g + plugs .28 g = 51.94 g.
-- Moved over .1 mm: 2.1 % of the skin, every patch in a place named above. Outline miss as before.
+Of the new form: the four views, `eyes_recut.jpg` (photo | 6cfa5ab3 | now | now in gold), `judge3_places.jpg` (photo | 0460a761 | 6cfa5ab3, so its eyes are the older ones), `hollow_inside`, `feeding`, all `casting_*` and `feeding_*.json`.
+- After the lead's look at 6cfa5ab3: each eye a ball standing .45 mm proud under a lid, no ring; a narrow uneven duct; the brow's fold at most .3 mm deep; sun ball one smooth egg. Mended before: forehead rolls over, 28 low beads; cobra's foot, rails, rungs, cushion; nostrils to a V, mouth line whole; ears' ribs to the root; one seam under each ear; rib valleys on the outer curve .05 to .14 mm (median); chin tab; nick in the throat.
+- Gold check of the whole form: both weights 1 body, closed, 0 teeth, all PASS on their sprues; bare they warn (3 and 1 masses). Solid 4270 mm3, 8 sprues; hollow 3329 mm3, 5 sprues. The cobra's neck sprue sits .8 mm higher: without that, 1 and 2 masses stayed unfed.
+- Drains 11 mm apart, nape and jaw. Plugs are drawn: in the 3DM and as STL in `plugs/`; 0 mm3 in the gold; about 51.9 g in all, the build measures it.
+- Moved over .1 mm since 6cfa5ab3: 1.2 % of the skin, eyes (brow's fold with them) and sun ball only. Outline miss as before.
 - CORRECTION: "PASS on its sprues" below was measured at 20:47 on an earlier form, not on the one signed at 22:26. Not rerun there.
 - Weak: no short groove between nose and mouth (two tries were ragged, left out); cobra's foot lacks the knobbed corners; lower horns' last ribs not measured to the tip.
 

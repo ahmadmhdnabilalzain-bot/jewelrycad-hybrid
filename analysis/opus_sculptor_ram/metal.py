@@ -141,7 +141,7 @@ def taken_out(solid, room, step):
 
 # The feeding plan: round sprues on the back, which no photo shows and the wearer does not see; all run into one runner behind the piece.
 # Name, where it stands (mm, x and y; it runs straight back; the horns' two on their plain inner side, off the ribs: place, way out), how deep it goes in (mm), mm across: solid, hollow (0: not needed)
-FEEDERS = [('back of the sun disc', (-.8, 16.4), .9, 4.4, 4.4), ("back of the cobra's neck", (-.7, 12.6), 1., 5.2, 4.8), ('behind the hood, beside the loop', (1.2, 9.2), 1., 5.2, 0), ('back of the skull', (1.6, -5.2), .9, 5.5, 0),
+FEEDERS = [('back of the sun disc', (-.8, 16.4), .9, 4.4, 4.4), ("back of the cobra's neck", (-.7, 13.4), 1., 5.2, 5.2), ('behind the hood, beside the loop', (1.2, 9.2), 1., 5.2, 0), ('back of the skull', (1.6, -5.2), .9, 5.5, 0),
            ('inner side of the right horn, above the ear', (8.98, 3.04, -9.96), (-.71, 0, -.71), 1.2, 4.8, 0),
            ('foot of the loop', (-.7, 1.6), 2.5, 6., 5.2), ('inner side of the right horn, under the ear', (9.57, -4.24, -6.17), (-.72, 0, -.69), 1.2, 5.3, 5.3), ('inner side of the left horn', (-11.1, -2.6, -8.2), (.5, -.31, -.81), .9, 4.9, 4.9)]
 LEG = 5.                                                   # mm: a sprue on a slanting place first stands off along its own way, then runs back

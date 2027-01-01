@@ -14,11 +14,11 @@
    "where": "back of the cobra's neck",
    "at_mm": [
     -0.7,
-    12.6,
-    -10.4
+    13.4,
+    -10.49
    ],
    "mm_across": 5.2,
-   "mm_long": 9.3
+   "mm_long": 9.2
   },
   {
    "where": "behind the hood, beside the loop",
@@ -85,6 +85,6 @@
  "flow": "pass",
  "reasons": [],
  "risky": [
-  "narrow gap: 9.1 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.10 mm: it may fill in the casting"
+  "narrow gap: 9.1 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.09 mm: it may fill in the casting"
  ]
 }
