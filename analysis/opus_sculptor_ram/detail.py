@@ -308,8 +308,38 @@ def hair_band(c, coarse, skin):
     painted(c, coarse, skin, (480, 515, 858, 570), height, 4)
 
 
+def eyes(c, coarse, skin):
+    """Both eyes cut once more on the fine grid, edges of .03 mm where the form's grid can only hold .1. Only the difference is laid on, and only where the face's own skin is still the outermost."""
+    plain = form.block(coarse.step)
+    form.skull(plain)
+    bare = plain.f.copy()
+    form.face(plain)
+    cut = form.block(coarse.step)
+    cut.f = plain.f.copy()
+    for v, (k, deep, proud) in form.EYE.items():
+        form.eye(cut, bare, v, k, deep, proud)
+    for v, (k, deep, proud) in form.EYE.items():
+        now, plain.f = plain.f, bare
+        at = form.at(plain, v, np.vstack([form.TRENCH[v], form.DUCT[v]]))[0]
+        plain.f = now
+        box = c.region(at.min(0) - 2., at.max(0) + 2.)[0]
+        low = c.lo + np.array([b.start for b in box]) * c.step
+        small = type(c)(low, low + c.step, c.step)
+        small.shape = np.array([b.stop - b.start for b in box])
+        places = np.stack(np.meshgrid(*[(small.lo[i] + np.arange(small.shape[i]) * c.step - coarse.lo[i]) / coarse.step for i in range(3)], indexing='ij'))
+        less = tuple(slice(max(int(q.min()) - 8, 0), int(q.max()) + 10) for q in places)
+        places -= np.array([b.start for b in less])[:, None, None, None]
+        fine = lambda f: map_coordinates(gaussian_filter(f[less], BLUR / coarse.step), places, order=3).astype(np.float32)
+        was = fine(cut.f)
+        small.f = fine(plain.f)
+        form.eye(small, fine(bare), v, k, deep, proud, .35, at)
+        own = np.clip((.3 - np.abs(skin[box] - was)) / .15, 0, 1)
+        side = np.min([np.minimum(i, n - 1 - i) for i, n in zip(np.indices(own.shape), own.shape)], axis=0) * c.step
+        c.f[box] += (gaussian_filter(small.f, .03 / c.step) - was) * own * np.clip(side / .4, 0, 1)
+
+
 CRUMBS = [(14.43, -4.28, -6.63)]             # a groove's crumb behind the right ear's stalk, past the groove's own end (found by bench.nicks)
-LAYERS = [horn_ribs, ear_ribs, ladder, hair_band]
+LAYERS = [eyes, horn_ribs, ear_ribs, ladder, hair_band]
 
 
 def lay(coarse, step=STEP, layers=LAYERS):

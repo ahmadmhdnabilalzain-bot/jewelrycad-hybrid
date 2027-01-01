@@ -9,12 +9,14 @@ from pathlib import Path
 import numpy as np
 from scipy.interpolate import CubicSpline, PchipInterpolator
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
+from matplotlib.path import Path as Shape
+from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
 import cams
 import horns
 import place
-from clay import Clay
+from clay import BAND, Clay
 from traces import full
 
 HERE = Path(__file__).parent
@@ -99,18 +101,21 @@ def groove(c, view, px, wide, deep, soft=.15):
 # profile and in the front photo: the sight lines meet within .02 mm, .65 to .9 mm under a smooth cheek), last a turn between nose and cheek (front photo)
 VALLEY = {1: ('L', [(640, 752), (602, 758), (562, 771), (526, 785)], [(498, 800), (484, 830), (480, 858), (452, 888), (426, 912)], [(928, 782), (904, 815), (888, 842), (876, 868)], [(878, 900), (869, 942), (857, 990)]),
           -1: ('R', [(700, 748), (740, 757), (782, 763), (814, 772)], [(836, 790), (850, 815), (868, 838), (885, 855), (906, 872)], [(470, 785), (490, 815), (512, 842), (532, 880)], [(530, 910), (540, 947), (554, 990)])}
-FOLD = [(0, .1, .5, 1.4), (.12, .3, .6, 1.6), (.25, .4, 1., 2.), (.36, .45, 1.9, 2.4), (.6, .4, 1.9, 2.4), (.75, .3, 1.8, 2.4), (.88, .14, 1.7, 2.4), (.96, .02, 1.7, 2.4), (1, 0, 1.7, 2.4)]      # share along it, mm deep where no second photo says, mm of skin that turns down into it, mm it takes to come up on the cheek
-# the eye: a plain ball under a heavy lid. View, the ball's front and back corner, half height, the line below
-EYE = {'L': (1, [(503, 840), (630, 804)], 1.07, [(630, 792), (633, 822), (610, 856), (570, 876), (530, 872), (498, 842)]),
-       'R': (-1, [(832, 811), (712, 803)], .82, [(709, 797), (716, 823), (745, 837), (785, 843), (814, 835), (836, 812)])}
+FOLD = [(0, .1, .5, 1.4), (.12, .3, .6, 1.6), (.25, .4, 1., .7), (.36, .45, 1.9, .42), (.6, .4, 1.9, .42), (.75, .3, 1.8, .42), (.88, .14, 1.7, .6), (.96, .02, 1.7, 1.6), (1, 0, 1.7, 2.4)]      # share along it, mm deep where no second photo says, mm of skin that turns down into it, mm it takes to come up on the cheek
+# the eye, four lines read on each profile photo at six times its size: the trench round the ball (its upper edge is the lid's thin edge), the almond ball in it,
+# the one tear duct out of its front corner (upper edge down, lower edge back), and the lid, a narrow band between brow and trench
+TRENCH = {'L': [(611, 752), (590, 757), (570, 762), (550, 767), (530, 775), (512, 784), (498, 793), (490, 802), (484, 815), (481, 830), (484, 850), (499, 873), (513, 877), (523, 883), (537, 887), (553, 883), (573, 874), (590, 868), (610, 862), (627, 852), (638, 832), (642, 800), (640, 775), (629, 759)],
+          'R': [(709, 757), (730, 762), (760, 767), (780, 770), (800, 773), (825, 774), (838, 780), (847, 790), (849, 804), (840, 825), (820, 843), (817, 851), (800, 855), (783, 859), (760, 856), (743, 849), (727, 842), (715, 833), (706, 816), (701, 795), (701, 773)]}
+BALL = {'L': [(511, 822), (514, 812), (523, 805), (543, 795), (563, 784), (587, 775), (607, 772), (621, 777), (628, 790), (631, 808), (626, 825), (612, 843), (594, 856), (572, 864), (547, 868), (525, 866), (514, 855), (511, 838)],
+        'R': [(723, 786), (747, 784), (767, 783), (797, 783), (820, 787), (827, 796), (826, 808), (818, 820), (803, 830), (780, 834), (760, 832), (742, 825), (728, 813), (721, 799)]}
+DUCT = {'L': [(496, 812), (480, 838), (465, 861), (450, 872), (430, 884), (416, 897), (432, 905), (450, 903), (470, 892), (485, 883), (502, 870), (512, 845)],
+        'R': [(838, 792), (862, 808), (882, 826), (900, 850), (914, 874), (904, 885), (885, 880), (863, 869), (847, 861), (830, 853), (818, 840), (822, 815)]}
+EYE = {'L': (1, .62, .06), 'R': (-1, .62, .06)}                               # mm the trench goes under the bare cheek, mm the ball stands over it
 # the brow's edge, crisp: over the eye from the profile, from the corner inward to the bridge from the front photo. From it one plane, a little hollow, falls to the valley
 BROW = {1: ([(640, 745), (600, 750), (566, 755), (536, 763)], [(951, 744), (930, 755), (910, 766), (893, 777), (882, 793), (876, 816), (872, 850), (867, 890), (861, 935), (855, 980)]),
         -1: ([(706, 737), (740, 750), (770, 755), (795, 759)], [(435, 747), (456, 753), (476, 760), (500, 768), (520, 780), (529, 800), (534, 838), (540, 885), (547, 935), (555, 980)])}
 BOSS = {'L': (548, 742), 'R': (792, 743)}                                 # the brow's corner stands out over the eye
-GUTTER = {1: (.42, .24), -1: (.6, .3)}                                    # half its width, at the lid and at its end
-LEAN = {1: .9, -1: 1.1}                                                  # it opens to the front as well as to the side: the front photo sees its floor
-BEAD = {1: .3, -1: .26}                                                   # mm the ball's middle lies under the old skin
-LID = {'L': [(634, 796), (616, 780), (592, 771), (562, 772), (532, 783), (512, 799), (504, 811)], 'R': [(706, 797), (722, 782), (748, 773), (778, 772), (806, 778), (826, 790), (834, 802)]}
+LID = .28                                                                 # mm wide
 
 
 def across(c, v, a, w, b, many=24):
@@ -131,11 +136,48 @@ def across(c, v, a, w, b, many=24):
     return np.array(out)
 
 
+def bare_cheek(c):
+    """The head's field before anything folds, on the grid of `c`."""
+    b = block(c.step)
+    skull(b)
+    return b.f
+
+
+def eye(c, bare, v, k, deep, proud, soft=1., near=None):
+    """One eye, cut and set as heights over the `bare` cheek (the field before anything folds), every edge where the photo has it."""
+    trench, ball, duct = (full(v, q[v]) for q in (TRENCH, BALL, DUCT))
+    if near is None:
+        now, c.f = c.f, bare
+        near = c.hit(*CAM[v].ray(np.vstack([trench, ball])))[0]
+        c.f = now
+    box, g = c.region(near.min(0) - 1.6, near.max(0) + 1.6)
+    px, z = CAM[v].project(g.reshape(-1, 3))
+    mm = -np.asarray(z).ravel() / CAM[v].f
+
+    def inside(q):                                           # mm inside an outline, across the sight line
+        n = len(q)
+        o = PchipInterpolator(np.arange(n + 1), np.vstack([q, q[:1]]))(np.linspace(0, n, 800, endpoint=False))
+        return (cKDTree(o).query(px, workers=-1)[0] * mm * np.where(Shape(o).contains_points(px), 1, -1)).reshape(g.shape[:3])
+
+    one, b = mm.reshape(g.shape[:3]), bare[box]
+    t, e, d = inside(trench), inside(ball), inside(duct)
+    low = (px[:, 1] - trench[:, 1].mean()).reshape(one.shape) * one
+    ahead = ((ball[:, 0].min() - px[:, 0]) if k > 0 else (px[:, 0] - ball[:, 0].max())).reshape(one.shape) * one        # mm before the ball's front corner
+    level = b + .04 + .35 * np.clip(ahead + 1, 0, 2.) ** 2         # the lid: a thin band over the trench, sinking into the bridge before the front corner
+    c.add((box, np.clip(np.maximum.reduce([-t - LID, t - .1, level, low - .1]), -BAND, BAND)), .12 * soft)
+    one, two = np.maximum(-d, -b - np.minimum(2. * np.maximum(d, 0), 1.)), np.maximum(-t, -b - deep * np.clip(t / .3, 0, 1))
+    h = np.clip(.5 + .5 * (one - two) / .3, 0, 1)            # duct and trench are one cut: their floors run into each other, the edge round both stays sharp
+    c.cut((box, np.clip(one * (1 - h) + two * h - .3 * h * (1 - h), -BAND, BAND)), .1 * soft)
+    u = 1 - np.clip(e / e.max(), 0, 1)                       # the ball: full at its rim, one even dome
+    dome = gaussian_filter(np.sqrt(1 - u * u), .22 / c.step)
+    c.add((box, np.clip(np.maximum(-e, (b + deep - (deep + proud) * dome / dome.max()) * .7), -BAND, BAND)), .08 * soft)
+
+
 def face(c):
-    eyes = {v: (at(c, v, ends)[0], *at(c, v, [np.mean(ends, 0)]), run(*at(c, v, LID[v]), 60, 3), run(*at(c, v, under), 60, 3)) for v, (_, ends, _, under) in EYE.items()}        # read off the bare cheek, before it folds
     for v, px in BOSS.items():
         (p,), (n,) = at(c, v, [px])
-        c.swell(p, (1.9, 1.), eyes[v][0][0] - eyes[v][0][1], n, .38)
+        q = at(c, v, [BALL[v][0], BALL[v][len(BALL[v]) // 2]])[0]
+        c.swell(p, (1.9, 1.), q[0] - q[1], n, .38)
     for k, (v, back, side, front, tail) in VALLEY.items():
         real = across(c, v, side, 'F', front)
         deep = -map_coordinates(c.f, ((real - c.lo) / c.step).T, order=1)
@@ -164,21 +206,13 @@ def face(c):
         c.iron(rim[56::3], 1.5, .3)
         c.iron(floor[-1], 1.5, .4)
         c.iron((floor[stop] + 2 * floor[-1]) / 3, 1.1, .25)
-        up = n + (0, 0, LEAN[k])
-        up /= np.linalg.norm(up, axis=1, keepdims=True)
-        q = p - n * deep[:, None]                            # the gutter itself: a broad channel along the valley's bottom, open from the lid's front corner to its blunt end
-        i = (e > t[len(a)] - .6) & (e < t[-len(b) - 1] + .15)
-        c.cut(c.strip((q + up * .05)[i][::3], up[i][::3], np.linspace(*GUTTER[k], i.sum())[::3], np.interp(np.linspace(0, 1, i.sum()), [0, .6, 1], [.55, .5, .15])[::3], 2.6), .12)
-        c.iron(np.vstack([q[stop - 1:stop + 14:3], floor[stop + 2::6]]), .65, .15)                      # its end runs out without a step
-    for v, (k, ends, tall, _) in EYE.items():
-        q, middle, out, lid, under = eyes[v]
-        p, m, t = under
-        place_, d = c.strip(p[::3], m[::3], .1, .12)
-        c.cut((place_, gaussian_filter(d, .13 / c.step)), .16)
-        long = q[0] - q[1] - out[0] * .5                     # the ball looks a little forward
-        c.add(c.egg(middle[0] - out[0] * BEAD[k], np.array([np.linalg.norm(long) / 2, tall, .62]), long, out[0]), .08)
-        p, m, t = lid                                        # the heavy upper lid lies over the ball's top edge and round its front corner
-        c.add(c.strip((p - m * np.interp(t, [0, .7, 1], [.12, .12, .34])[:, None])[::4], m[::4], np.interp(t[::4], [0, .2, .75, 1], [.12, .34, .36, .14]), np.interp(t[::4], [0, .2, .75, 1], [.04, .24, .26, .06])), .2)
+
+
+def eyes(c):
+    """Both eyes, last in the face; `detail.py` cuts them once more on its own fine grid."""
+    bare = bare_cheek(c)
+    for v, (k, deep, proud) in EYE.items():
+        eye(c, bare, v, k, deep, proud)
 
 
 # from each nostril a channel runs down and in to a V: the pad between them stands proud, its flanks fall into the channels. Front photo, outer top to
@@ -276,11 +310,6 @@ def calm(c):
         c.iron(at(c, 'R', [px])[0][0], r, blur)
     c.iron(at(c, 'F', [(1117, 878)])[0][0], .9, .3)          # the end of the right bowl's inner edge
     c.weld(at(c, 'F', [(1105, 697)])[0][0], (3., 1.1, 1.6), 1.3, .7)           # the lumps in the gap over the right ear: filled between, not worn down, the web is thin
-    c.f = -c.f                                               # the right lid's front corner hung free over the socket, a hook .27 mm thick: worn back to where a ball of .45 fits into the gold
-    c.weld((6.5, -1.3, 3.05), (1., .9, 1.), .45, .4)
-    c.f = -c.f
-    c.iron((6.3, -1.1, 3.), .9, .12)
-    c.weld((5.85, -1.95, 3.05), (.6, .65, .7), .3, .4)       # and the slit behind the ball's front edge, too narrow for the investment, is closed
 
 
 
@@ -584,7 +613,7 @@ def block(step=.1):
     return Clay((-19.2, -18.8, -18.4), (19.2, 21., 14.2), step)
 
 
-STAGES = [('skull', skull), ('face', face), ('muzzle', muzzle), ('ring', ring), ('cobra', cobra), ('edges', edges), ('horn+', partial(horn, sign='+')), ('horn-', partial(horn, sign='-')),
+STAGES = [('skull', skull), ('face', face), ('eyes', eyes), ('muzzle', muzzle), ('ring', ring), ('cobra', cobra), ('edges', edges), ('horn+', partial(horn, sign='+')), ('horn-', partial(horn, sign='-')),
           ('ears', ears), ('solder', solder), ('openings', openings), ('calm', calm), ('hole', hole)]
 
 
