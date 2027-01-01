@@ -10,9 +10,12 @@
   and a stepped eight-petalled button on a neck. View 0 shows pierced curls round the parasol.
 - The back joint: two narrow collars with a row of punched dots each, and a small barrel on the outside.
 - Lost stones: view 0 shows three rubies and one empty collet; view 1 (black and white) shows the pair, collets empty.
+- Outline read on view 3 with the width set to 80 mm: depth 78.5 (museum: 78), so the view is square on. Opening 51.8 x 39.1,
+  NOT near round: the 78 holds the ball and its parasol, `layout.AY` 30.2 is wrong (about 25). Band, relief and all, from
+  the inner edge: 18 to 19 mm wide beside the ball, 17 at 40 deg, 14 to 15 at 90, 13 at 120, 11 to 12 at 150 to 170. Six heads a side.
+- `chase.py`: the unit as heights on the unrolled tube (the original is chased sheet); takes the place of `unit_rough.py`.
 - The skin was melted by smoothing (0.5 to 0.84 mm) made for the facet check. rehearsal_r5 passes that check with a 0.045 grid
   and facets of 0.001, without such smoothing: sculpt one unit as a volume (`r5/lions.Clay`), repeat it scaled.
-- `unit_rough.py` is the first rough of that unit: places and sizes only, not used by the build.
 
 ## Before that reading (the source as it stands)
 1. Judges' round 1 (first standard build, 221.5 g): 0 of 3. Worst first: the band relief read as small equal
