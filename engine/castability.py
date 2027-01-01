@@ -999,7 +999,6 @@ def _shank_grade(t):
 # casting_rules.csv cast.wall.abs_min (cook_claw the same): the thinnest a casting service takes. The designer files go
 # down to 0.18 mm, so this is told, never failed (metals_casting/README.md: designer gauges win, flagged RISKY)
 SERVICE_WALL_MM = 0.5
-NECK_MM, NECK_AREA_MM2 = 0.45, 0.15     # neck_patches
 TRUE_WALL_MM, TRUE_WALL_DEG, TRUE_JOIN_MM = 0.25, 20.0, 0.15                            # true_walls
 RIM_WALL_MM, WALL_SUM_MM2, WALL_TOL_MM = 0.20, 0.25, 0.005                             # judge_true_walls
 
@@ -1036,48 +1035,10 @@ def patch_place(F, sel, t: float) -> np.ndarray:
     return P[np.argmin(((P - middle) ** 2).sum(1))]
 
 
-def neck_patches(F, g, across, thr=NECK_MM, min_area=NECK_AREA_MM2):
-    """[(samples, mm)]: places where two near-parallel faces stand under `thr` apart and together cover `min_area`.
-    across: `through` of every sample. thin_patches misses a short neck twice over: it has under MIN_PATCH_AREA on each
-    side, and the thickness field reads the mass next door through it (met446732's end bar: 0.72 read, 0.35 across).
-    So the straight distance is read, and a side is counted with the side behind it. `through` takes only faces within
-    26 degrees of parallel (a waisted neck's are 17 out; a knife edge or a pointed tip is further).
-    thr and min_area are our judgement, no source. met446732's end bar: .336 mm on .245 mm2 and .377 on .176, both
-    sides together. At .5 and .15 it would bring a hundred of that piece's net bars, drawn at .47 to .50, with it."""
-    from scipy.sparse import coo_matrix
-    from scipy.sparse.csgraph import connected_components
-    P, N = F['P'], F['N']
-    idx = np.flatnonzero((across < thr) & (across >= SEAM_MM))
-    if not len(idx):
-        return []
-    behind = F['tree'].query(P[idx] - N[idx] * across[idx][:, None], workers=-1)[1]
-    low = np.zeros(len(P), bool)
-    low[idx] = True
-    low[behind] = True
-    side, n = _components(g, low)
-    if not n:
-        return []
-    joined = coo_matrix((np.ones(len(idx)), (side[idx], side[behind])), shape=(n, n))
-    of = connected_components(joined, directed=False)[1]
-    lab = np.full(len(P), -1)
-    lab[low] = of[side[low]]
-    area = np.bincount(lab[low], weights=F['A'][low])
-    out = []
-    for c in np.flatnonzero(area >= min_area):
-        sel = np.flatnonzero(lab == c)
-        out.append((sel, float(np.median(across[sel][np.isfinite(across[sel])]))))
-    return out
-
-
-def risky_walls(F, g, across=None) -> list[str]:
+def risky_walls(F, g) -> list[str]:
     """The places under the thinnest wall a casting service takes: how many and the thinnest, then each kind with its
     places, blades first, thinnest first."""
     patches = thin_patches(F, g, np.full(len(F['T']), SERVICE_WALL_MM))
-    if across is not None:          # the necks the thickness field does not show
-        seen = np.zeros(len(F['T']), bool)
-        for sel, _ in patches:
-            seen[sel] = True
-        patches += [(sel, mm) for sel, mm in neck_patches(F, g, across) if seen[sel].mean() < 0.2]
     if not patches:
         return []
     said = [f'RISKY: {len(patches)} patches under the {SERVICE_WALL_MM} mm a casting service takes '
@@ -1629,6 +1590,31 @@ def true_walls(F, across, facing, thr=TRUE_WALL_MM):
                    if area[c] >= THIN_WALL_MM2), key=lambda w: -w[0])
 
 
+def thinnest_across(tris, limit, stones=()) -> tuple | None:
+    """(mm, point): the thinnest metal straight across in any direction under `limit`, on a patch that is no crumb
+    (`true_walls`); None where there is none. Metal at a stone's rim is left out (`stone_rims`); claws and wires are
+    not."""
+    prep, bodies, _ = _read_solid(np.asarray(tris, np.float64), 1.0, None, False, False)
+    if not prep['ok']:
+        return None
+    F, _ = skin_samples(bodies)
+    facing = np.zeros(len(F['P']))
+    across = through(bodies, F, limit, facing=facing)
+    across[stone_rims(F['P'], stones)] = np.inf
+    lo, hi, found = SEAM_MM, limit, None
+    while hi - lo > .005:
+        mid = (lo + hi) / 2
+        walls = true_walls(F, across, facing, mid)
+        if walls:
+            hi, found = mid, min(walls, key=lambda w: w[1])
+        else:
+            lo = mid
+    if found is None:
+        return None
+    _, mm, sel = found
+    return mm, patch_place(F, sel, mm)
+
+
 def stone_rims(P, stones) -> np.ndarray:
     """Which points are the metal a setter works over a stone: over or round its edge, from .1 mm under the
     girdle plane up (bezel lips, cup rims, claw tips). stones: anything with position (girdle centre), direction (out of the seat) and size_mm."""
@@ -1644,6 +1630,11 @@ def stone_rims(P, stones) -> np.ndarray:
     return rim
 
 
+def _mm2(area: float) -> str:
+    """An area as the wall line says it. One decimal from 1 mm2: the built mesh and its STL differ in the second."""
+    return f'{area:.1f}' if area >= 1 else f'{area:.2f}'
+
+
 def judge_true_walls(F, across, facing, stones=()) -> dict | None:
     """The true walls under TRUE_WALL_MM (RIM_WALL_MM at a stone's rim), added up over the piece: {'area', 'refused',
     'line', 'places': [(samples, mm, floor)]}, None where there is none. A reading within WALL_TOL_MM of its limit
@@ -1654,9 +1645,9 @@ def judge_true_walls(F, across, facing, stones=()) -> dict | None:
         return None
     total = sum(w[0] for w in walls)
     places = [(sel, mm, float(np.median(limit[sel]))) for _, mm, sel in walls[:3]]
-    said = ', '.join(f'{mm:.2f} mm over {area:.2f} mm2 at {np.round(patch_place(F, sel, mm), 2).tolist()}'
+    said = ', '.join(f'{mm:.2f} mm over {_mm2(area)} mm2 at {np.round(patch_place(F, sel, mm), 2).tolist()}'
                      for area, mm, sel in walls[:3])
-    line = (f'walls under {TRUE_WALL_MM} mm ({RIM_WALL_MM} at a stone\'s rim): {total:.2f} mm2 of faces on {len(walls)} '
+    line = (f'walls under {TRUE_WALL_MM} mm ({RIM_WALL_MM} at a stone\'s rim): {_mm2(total)} mm2 of faces on {len(walls)} '
             f'place{"s" if len(walls) > 1 else ""}, thinnest {min(w[1] for w in walls):.2f} mm; the largest: {said}')
     return {'area': total, 'refused': total >= WALL_SUM_MM2, 'line': line, 'places': places}
 
@@ -2306,7 +2297,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     F['cls'] = cls
     F['cells'] = cell_graph(F, g)
     facing = np.zeros(len(F['T']))
-    across = through(bodies, F, SERVICE_WALL_MM, facing=facing)    # read once: the walls and, further out, the necks
+    across = through(bodies, F, SERVICE_WALL_MM, facing=facing)    # read once, for the walls
     walls, tapers = walls_and_tapers(bodies, F, across=across)
     thick = check_thickness(F, g, cls, prongs, shank, walls, designer_file)
     walled = judge_true_walls(F, across, facing, stones)
@@ -2331,7 +2322,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     rep['samples'] = int(len(F['T']))
     rep['checks'] = {k: {kk: vv for kk, vv in v.items() if not kk.startswith('_')} for k, v in checks.items()}
     rep['verdict'] = _verdict(*(v['verdict'] for v in checks.values()))
-    rep['risky'] = (risky_walls(F, g, across) + ([f'RISKY: {walled["line"]}'] if walled else []) + narrow_gaps(F, U)
+    rep['risky'] = (risky_walls(F, g) + ([f'RISKY: {walled["line"]}'] if walled else []) + narrow_gaps(F, U)
                     + paper_skins(bodies, F))
     rep['thin_tapers'] = tapers
     # the extreme value of every graded feature, independent of the floors: analysis/castability/proven_floors.py

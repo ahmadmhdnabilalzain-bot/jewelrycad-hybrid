@@ -94,6 +94,18 @@ def test_a_designer_files_own_wall_is_told_not_refused():
     assert any('walls under' in line for line in rep['risky']), rep['risky']
 
 
+def test_a_true_wall_under_a_quarter_is_said_with_its_place_and_an_edge_is_not():
+    web2 = cube(2, 2, 2, (-1.6, 0, 0)) + cube(2, 2, 2, (1.6, 0, 0)) + cube(1.4, 1.2, .2)
+    refused, _, said = read(web2)
+    assert refused and not [line for line in said if 'walls under' in line], said      # over .25 mm2: refused, not said
+    said = [line for line in read(cube(2, 2, 2, (-1.1, 0, 0)) + cube(2, 2, 2, (1.1, 0, 0)) + cube(.4, .4, .2))[2]
+            if 'walls under 0.25 mm' in line]
+    assert len(said) == 1 and '0.20 mm over' in said[0] and ' at [' in said[0], said
+    edge = m3d.CrossSection([[(0, 0), (np.tan(np.radians(30)), 1.0), (0, 1.0)]]).extrude(1.5)
+    knife = cube(3, 3, 1.0, (0, 0, -.5)) + edge.rotate((90, 0, 0)).translate((0, .75, 0)).mirror((0, 0, 1)).translate((0, 0, 1.0))
+    assert not [line for line in read(knife)[2] if 'walls under' in line]
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):
