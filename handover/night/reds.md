@@ -33,6 +33,9 @@
 - Do not put `engine/cad` on `sys.path` (numba takes `cad/coverage.py` for `coverage`).
 - Swept bracelet facets each carry their own `face_id`: without it the kernel merges and recuts them into nicks.
 - `too_fine` samples the skin: a sliver right under the limit is found on one mesh and missed on the next.
+- The wall rule too: a thin patch near 0.25 mm2 passes or fails with the sampling. rg230, signed with a cast lip 0.20 high and
+  0.285 thick: the same lip on the next form read 0.09 to 0.29 mm2 over shuffled face orders (light), 3 printers refusing in 2 of 6,
+  for `medial_class` calls the lip wire here and wall there. At 0.18 high: 0.11 at most in 12. Shuffle the faces before you sign.
 - The bangle tests take 11 and 8 minutes, the box clasp 8.
 - Stud 7 of the omega pave field sits at 7.96 % sunk (limit 8): two beads crowd it.
 ## Later findings (AVX off: `NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR" OPENBLAS_CORETYPE=Haswell
