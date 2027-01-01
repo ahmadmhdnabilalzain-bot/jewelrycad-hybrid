@@ -40,6 +40,7 @@ CHAMFER, EASED = 0.18, 0.09     # mm on the rails' outer and inner corners
 # ... and a shallow dish in the finger face under the field: 0.84 mm is left there (the engine's floor is 0.80). The lands beside it
 # and a pad round each stone, whose point reaches 0.9 under the field, stay as they are: they hold the finger's size
 DISH, DISH_V, DISH_S = 0.16, (1.5, 2.3), (1.6, 2.6)         # mm deep; |v| and mm from a stone where it is full and where it ends
+UNSEEN = (-85, -70, 95, 110)    # degrees round the finger: the photo looks onto the inside of the rest, which keeps its full wall
 FIELD = trace.Finger(R)
 REPEATS = 3                     # measured: three light holes in the far wall, 120 degrees apart
 PITCH = 2 * np.pi * R / REPEATS
@@ -74,7 +75,7 @@ def rail_band():
 
 def finger_face(light: bool = False):
     """The hole, cut last, with a comfort fit: the finger face falls away towards the band's edges. light: a little
-    deeper under the two rails, the only metal here that is thicker than a shank needs."""
+    deeper under the two rails, and dished between the stones where the photo does not look."""
     v = np.linspace(-WIDTH / 2 - 0.3, WIDTH / 2 + 0.3, 193)
     fall = COMFORT * abs(2 * v / WIDTH) ** DOME + light * np.interp(abs(v), *zip(*SPARED))
     if not light:
@@ -84,6 +85,8 @@ def finger_face(light: bool = False):
     away = np.hypot((PITCH / 2 - abs(s))[:, None], v)
     dish = DISH * (1 - carving.smoothstep((abs(v) - DISH_V[0]) / (DISH_V[1] - DISH_V[0]))) \
         * carving.smoothstep((away - DISH_S[0]) / (DISH_S[1] - DISH_S[0]))
+    deg = (np.degrees(a) + 180) % 360 - 180
+    dish *= carving.smoothstep(np.interp(deg, UNSEEN, (0, 1, 1, 0)))[:, None]
     r = ORDERED / 2 + fall + dish
     face = np.stack([r * np.sin(a)[:, None], np.broadcast_to(v, r.shape), r * np.cos(a)[:, None]], -1)
     n, m = r.shape

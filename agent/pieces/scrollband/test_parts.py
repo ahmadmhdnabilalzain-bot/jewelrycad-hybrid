@@ -63,7 +63,7 @@ def test_the_band_is_the_ordered_size_with_a_comfort_fit():
 def test_the_lighter_one_takes_gold_from_the_finger_side_alone_and_keeps_the_floor_and_the_size():
     m = module()
     whole, light = m.castings()[0], m.castings(light=True)[0]
-    assert whole.volume - light.volume > 30, (whole.volume, light.volume)          # over half a gram
+    assert whole.volume - light.volume > 19, (whole.volume, light.volume)          # 0.3 g: half a gram showed in the photo's view
     outside = [x.vertices[np.linalg.norm((x.vertices @ m.turn()[:3, :3])[:, [0, 2]], axis=1) > m.R - 0.01] for x in (whole, light)]
     assert abs(len(outside[0]) - len(outside[1])) < 0.02 * len(outside[0])         # nothing of it is on the side that is seen
     taken = np.asarray((m.finger_face(True) - m.finger_face()).to_mesh().vert_properties)[:, :3]
@@ -79,6 +79,15 @@ def test_the_lighter_one_takes_gold_from_the_finger_side_alone_and_keeps_the_flo
         a = np.arctan2(taken[:, 0], taken[:, 2]) * m.R - (k + .5) * m.PITCH
         a = (a + np.pi * m.R) % (2 * np.pi * m.R) - np.pi * m.R
         assert np.hypot(a, v)[deep].min() > m.DISH_S[0] - 0.1
+
+
+def test_the_photo_does_not_see_that_the_lighter_one_lost_gold():
+    from bench import checklist, shown_loss
+    from bench.piece import Piece
+    m = module()
+    order = checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=m.ORDERED, design='scrollband')
+    whole, light = (Piece(*m.castings(x), order, m.camera_of(None)) for x in (False, True))
+    assert not (seen := shown_loss.find(whole, light)), shown_loss.words(seen)
 
 
 def test_the_setter_adds_no_gold_and_every_stone_is_held():
