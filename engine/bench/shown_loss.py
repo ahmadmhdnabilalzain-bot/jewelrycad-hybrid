@@ -150,36 +150,105 @@ def _glass(piece: Piece) -> list[tuple]:
              np.asarray(s.direction, float) / np.linalg.norm(s.direction)) for m, s in zip(gems(clear), clear)]
 
 
-@nb.njit(cache=True)
-def _hit(o, d, tris, skip):
-    """(distance, face) of the nearest triangle ahead on the ray, face -1 where there is none."""
-    best, face = np.inf, -1
-    for k in range(len(tris)):
-        if k == skip:
+LEAF = 4                  # facets in a box of a stone's tree that is not split further
+PAD_MM = 1e-6             # a box is this much wider than its facets: `_hit` takes a ray 1e-9 of a facet outside it
+
+
+def _tree(tris: np.ndarray) -> tuple:
+    """A stone's facets in boxes within boxes, halved at the middle one along the box's longest side: a ray then tries the few
+    facets whose boxes it crosses instead of all 400. (boxes (n, 2, 3); nodes (n, 2): the two boxes in it, or, where the first
+    is -1 - k, the facets order[k : k + second]; order)."""
+    middles, order = tris.mean(1), np.arange(len(tris))
+    boxes, nodes = [None], [None]
+    todo = [(0, 0, len(tris))]
+    while todo:
+        node, first, end = todo.pop()
+        mine = order[first:end]
+        corners = tris[mine].reshape(-1, 3)
+        boxes[node] = corners.min(0) - PAD_MM, corners.max(0) + PAD_MM
+        if len(mine) <= LEAF:
+            nodes[node] = -1 - first, len(mine)
             continue
-        a = tris[k, 0]
-        e1, e2 = tris[k, 1] - a, tris[k, 2] - a
-        h = np.cross(d, e2)
-        det = e1.dot(h)
-        if abs(det) < 1e-12:
-            continue
-        s = o - a
-        u = s.dot(h) / det
-        q = np.cross(s, e1)
-        v = d.dot(q) / det
-        t = e2.dot(q) / det
-        if u >= -1e-9 and v >= -1e-9 and u + v <= 1 + 1e-9 and 1e-7 < t < best:
-            best, face = t, k
-    return best, face
+        axis = int(np.argmax(np.ptp(middles[mine], axis=0)))
+        order[first:end] = mine[np.argsort(middles[mine, axis], kind='stable')]
+        half, new = (first + end) // 2, len(nodes)
+        nodes[node] = new, new + 1
+        boxes += [None, None]
+        nodes += [None, None]
+        todo += [(new, first, half), (new + 1, half, end)]
+    return np.asarray(boxes, float), np.asarray(nodes, np.int64), order
 
 
 @nb.njit(cache=True)
+def _crosses(o, d, box, best):
+    """Whether the ray goes through the box before `best`."""
+    near, far = 0.0, best
+    for k in range(3):
+        if d[k] == 0.0:
+            if o[k] < box[0, k] or o[k] > box[1, k]:
+                return False
+            continue
+        one, two = (box[0, k] - o[k]) / d[k], (box[1, k] - o[k]) / d[k]
+        near, far = max(near, min(one, two)), min(far, max(one, two))
+    return near <= far
+
+
+@nb.njit(cache=True)
+def _hit(o, d, corner, e1, e2, boxes, nodes, order, skip):
+    """(distance, face, facets tried) of the nearest triangle ahead on the ray, face -1 where there is none; of two met at
+    the same distance, the one that comes first. corner, e1, e2: each triangle's first corner and its two edges from it."""
+    best, face, tried = np.inf, -1, 0
+    stack = np.empty(64, np.int64)
+    stack[0], top = 0, 1
+    while top:
+        top -= 1
+        node = stack[top]
+        if not _crosses(o, d, boxes[node], best):
+            continue
+        if nodes[node, 0] >= 0:
+            stack[top], stack[top + 1] = nodes[node, 0], nodes[node, 1]
+            top += 2
+            continue
+        first = -1 - nodes[node, 0]
+        for k in order[first:first + nodes[node, 1]]:
+            if k == skip:
+                continue
+            tried += 1
+            ux, uy, uz, vx, vy, vz = e1[k, 0], e1[k, 1], e1[k, 2], e2[k, 0], e2[k, 1], e2[k, 2]
+            hx, hy, hz = d[1] * vz - d[2] * vy, d[2] * vx - d[0] * vz, d[0] * vy - d[1] * vx
+            det = ux * hx + uy * hy + uz * hz
+            if abs(det) < 1e-12:
+                continue
+            sx, sy, sz = o[0] - corner[k, 0], o[1] - corner[k, 1], o[2] - corner[k, 2]
+            u = (sx * hx + sy * hy + sz * hz) / det
+            qx, qy, qz = sy * uz - sz * uy, sz * ux - sx * uz, sx * uy - sy * ux
+            v = (d[0] * qx + d[1] * qy + d[2] * qz) / det
+            t = (vx * qx + vy * qy + vz * qz) / det
+            if u >= -1e-9 and v >= -1e-9 and u + v <= 1 + 1e-9 and 1e-7 < t and (t < best or (t == best and k < face)):
+                best, face = t, k
+    return best, face, tried
+
+
 def _returned(origins, dirs, tris, normals, n, girdle, up):
     """True for every ray that total internal reflection sends back out of the stone above its girdle. normals: outward."""
+    return _traced(origins, dirs, tris, normals, n, girdle, up)[0]
+
+
+def _traced(origins, dirs, tris, normals, n, girdle, up):
+    """`_returned`, with the facets tried and the stretches of ray searched."""
+    facets = tris[:, 0].copy(), tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
+    return _bounced(origins, dirs, (*facets, *_tree(tris)), normals, n, girdle, up)
+
+
+@nb.njit(cache=True)
+def _bounced(origins, dirs, stone, normals, n, girdle, up):
     out = np.zeros(len(dirs), np.bool_)
+    tried, segments = 0, 0
+    corner, e1, e2, boxes, nodes, order = stone
     for i in range(len(dirs)):
         view = dirs[i] / np.linalg.norm(dirs[i])
-        t, face = _hit(origins[i], view, tris, -1)
+        t, face, count = _hit(origins[i], view, corner, e1, e2, boxes, nodes, order, -1)
+        tried, segments = tried + count, segments + 1
         if face < 0:
             continue
         o = origins[i] + t * view
@@ -189,7 +258,8 @@ def _returned(origins, dirs, tris, normals, n, girdle, up):
             continue
         d = view / n + (cos / n - np.sqrt(1 - (1 - cos * cos) / (n * n))) * m
         for _ in range(BOUNCES):
-            t, face = _hit(o, d, tris, face)
+            t, face, count = _hit(o, d, corner, e1, e2, boxes, nodes, order, face)
+            tried, segments = tried + count, segments + 1
             if face < 0:
                 break
             o = o + t * d
@@ -201,7 +271,13 @@ def _returned(origins, dirs, tris, normals, n, girdle, up):
             leaving = n * d + (np.sqrt(1 - n * n * (1 - cos * cos)) - n * cos) * m
             out[i] = leaving.dot(view) < 0 and (o - girdle).dot(up) >= 0
             break
-    return out
+    return out, tried, segments
+
+
+def _nearest_hit(o, d, tris):
+    """(distance, face) as `_returned` finds them, for one ray."""
+    facets = tris[:, 0].copy(), tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
+    return _hit(o, d, *facets, *_tree(tris), -1)[:2]
 
 
 def _room(metal: trimesh.Trimesh, center: np.ndarray, axis: np.ndarray) -> float:
@@ -502,3 +578,4 @@ def find(standard: Piece, lighter: Piece) -> list[Loss]:
 def words(found: list[Loss]) -> str:
     """The losses as a reason says them."""
     return '; '.join(f'{x.view}: {x.area_mm2:.2f} mm2, up to {x.deepest_mm:.2f} mm deep' for x in found)
+
