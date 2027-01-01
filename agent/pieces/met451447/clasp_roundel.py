@@ -251,4 +251,5 @@ def gusset(side: int, up: int) -> Solid:
     upright sheet along the hinge (cut there by the caller), as the back view wb-57.88g shows."""
     start = -5.4 if side > 0 and up > 0 else 0.0           # ground shows between disc and upright at the upper right alone
     shape = np.array([(-14.0, start), (-11.6, start), (-4.5, -10.2), (10.5, -10.0), (10.5, -13.8), (-14.0, -13.8)]) * (side, up)
-    return prism(shape, -LIP - 0.6, -LIP + 0.2)
+    shape = shapely.Polygon(shape).buffer(-1.0).buffer(1.0, 32).exterior.coords[:-1]                     # no raw corner
+    return prism(np.asarray(shape), -LIP - 0.6, -LIP + 0.2)

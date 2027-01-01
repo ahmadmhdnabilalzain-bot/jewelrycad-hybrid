@@ -17,6 +17,7 @@ from dataclasses import dataclass
 
 import manifold3d as m3d
 import numpy as np
+import shapely
 import trimesh
 from clasp_forms import (GRAIN, Bulb, Frame, Solid, along, axis_frame, blunt_all, circle_row, cylinder, grains, loft, loop,
                          on_barrel, one_body, pear_outline, prism, ring_wire, rod, rope_ring, sides, union)
@@ -50,7 +51,9 @@ ROPE, ROPE_LEAD, ROPE_OUT = 0.6, 1.2, 0.05         # the twisted wires along a k
 PITCH_Y, KNUCKLES = 5.83, 7                        # the odd knuckles, from the top, belong to the picture's left half
 KNUCKLE_R, BORE_R, KEY_R, KEY_W = 3.0, 1.45, 2.15, 1.7
 HINGE_X = 0.6                                      # the hinge stands this far to the picture's right of the middle
-HEM_X, HEM_Y = 3.9, (-21.7, 20.0)                  # the upright sheet along the hinge: its inner face, its two ends
+HEM_X, HEM_Y = 3.9, (-26.2, 25.6)                  # the upright sheet along the hinge: its inner face, its two ends
+HEM_Z, HEM_ROUND, HEM_BREAK = (30.4, 36.7), 2.9, 0.2   # its depth, the round of its corners, and how far its edges are broken
+RIM_ROUND = 5.0                                      # a disc's rim sinks into the disc over this length at its two ends, round like a leaf
 NECK_R, FINIAL_R, FINIAL_H = 2.9, 3.4, 3.7
 LUG_H, LUG_W = 1.2, 1.1                             # height and width of the pin's lugs
 PIN_PLAY, LUG_R = 0.1, 1.95                        # the pin is cast apart and polished in: its play all round; the lugs' reach
@@ -318,12 +321,15 @@ def _chamber(z0: float, z1: float) -> Solid:
 
 
 def _lugs(z: float, step: float) -> Solid:
-    """Two lugs of the pin, from height z up, turned across the keyways."""
-    bar = Solid.cube((LUG_W, 2 * KEY_R, LUG_H)).translate((-LUG_W / 2, -KEY_R, z))
-    return bar ^ cylinder(LUG_R, z, z + LUG_H, step, 'pin lugs')
+    """Two lugs of the pin, from height z up, turned across the keyways; every edge is broken."""
+    flat = shapely.box(-LUG_W / 2, -KEY_R, LUG_W / 2, KEY_R) & shapely.Point(0, 0).buffer(LUG_R, sides(LUG_R, step) // 4)
+    less = flat.buffer(-LUG_BREAK)
+    return Solid.batch_hull([prism(less.exterior.coords[:-1], z, z + LUG_H),
+                             prism(less.buffer(LUG_BREAK, 8).exterior.coords[:-1], z + LUG_BREAK, z + LUG_H - LUG_BREAK)])
 
 
 PIN_R = BORE_R - PIN_PLAY
+LUG_BREAK = 0.1                                                 # mm: no sharp edge on what runs in the gold
 PIN_FOOT = CHAMBER[1] + CLEAR
 LEAF_FROM = PIN_R - LEAF                                        # the leaf's flat side, from the pin's middle; the slit lies before it
 
@@ -351,7 +357,11 @@ def click() -> dict[str, np.ndarray]:
 
 def _hem(side: int, step: float) -> tuple[list[Solid], list[Solid]]:
     """The upright sheet along the hinge, the beads on the sleeve's edge, and the drain behind the knuckles."""
-    sheet = Solid.cube((WALL, HEM_Y[1] - HEM_Y[0], 6.3)).translate((HEM_X, HEM_Y[0], 30.4))
+    turn = np.linspace(0, 2 * np.pi, 120, endpoint=False) + np.pi / 120       # round ends, as the photo's thin leaf
+    way = np.stack([np.cos(turn), np.sin(turn)], 1)
+    middle = np.where(way > 0, [HEM_Y[1] - HEM_ROUND, HEM_Z[1] - HEM_ROUND], [HEM_Y[0] + HEM_ROUND, HEM_Z[0] + HEM_ROUND])
+    sheet = loft(np.stack([np.c_[np.full(120, HEM_X + x), middle + (HEM_ROUND - less) * way]
+                           for x, less in ((0, HEM_BREAK), (HEM_BREAK, 0), (WALL - HEM_BREAK, 0), (WALL, HEM_BREAK))]), 'hem')
     end = axis_frame((SLEEVE_IN[0] + 0.3, 0, SLEEVE_IN[1]), (1, 0, 0))
     beads = [end.place(g) for g in circle_row(SLEEVE_R, 0, GRAIN)]
     drain = Solid.cube((3, 5.0, 1.2)).translate((HEM_X - 1, -2.5, 28.7))
@@ -379,8 +389,13 @@ def _rim_arc(at: Frame, side: int, up: int, radius: float) -> Solid:
     free, t = np.roll(free, -turn), np.roll(t, -turn)
     edges = np.flatnonzero(np.diff(np.r_[False, free, False].astype(int))).reshape(-1, 2)
     a, b = max(edges, key=lambda e: e[1] - e[0])
-    round_ = np.unwrap(t[a:b])[::8]
-    return prism([(0, 0), *(2 * radius * np.stack([np.cos(round_), np.sin(round_)], 1))], -LIP - 1, 1)
+    ends = np.unwrap(t[a:b])[[0, -1]]
+    turn = np.linspace(*ends, 400)
+    far = np.clip(np.minimum(turn - ends[0], ends[1] - turn) * radius / RIM_ROUND, 0, 1)
+    deep = np.maximum((LIP + 1) * np.sqrt(1 - (1 - far) ** 2), 0.3)
+    way = np.stack([np.cos(turn), np.sin(turn), 0 * turn], 1)
+    corners = [(0.5 * radius, 1.0), (2 * radius, 1.0), (2 * radius, None), (0.5 * radius, None)]
+    return loft(np.stack([q * way + np.array([0, 0, 1.0]) * (-deep if z is None else z + 0 * deep)[:, None] for q, z in corners], 1), 'rim arc')
 
 
 def _roundel_on(side: int, up: int, r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:

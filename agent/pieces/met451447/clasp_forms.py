@@ -24,6 +24,7 @@ GRAIN = 0.488                  # granule diameter; about 0.42 on the original
 PITCH = 0.55                    # granule spacing along a row
 LAID = 0.515                    # and the nearest two of a field stand: a hair apart, so that no two run together
 EVEN = 0.545                    # the spacing that the whole field has, were it laid in perfect rows
+TRIES, SHAKES = 4, 900           # how often a field is laid, and the steps in which it comes to rest; the one with the smallest bare place stays
 ROPE_CORE, ROPE_STEP = 0.41, 0.08 # a rope's solid heart, and its mesh along it, both as in hoop.py
 SUNK = 0.025                    # a granule's widest line lies this deep in its carrier. Higher, its skirt shows and the
                                 # union cuts every granule into a third more facets
@@ -288,27 +289,33 @@ class Bulb:
         patch = skin[dice.choice(len(skin), 40000, p=area / area.sum())]
         size = area.sum() * (u[1] - u[0]) * (t[1] - t[0]) / e ** 2
         count = int(size / (EVEN ** 2 * np.sqrt(3) / 2))
-        at = patch[dice.choice(len(patch), count, replace=False)]
-        for _ in range(150):                                # each to the middle of what lies nearest to it
-            near = cKDTree(at).query(patch)[1]
-            share = np.maximum(np.bincount(near, minlength=count), 1)
-            at = np.stack([np.bincount(near, patch[:, k], count) for k in range(3)], 1) / share[:, None]
         tree = cKDTree(skin)
         out /= area[:, None]
-        for _ in range(400):                                # and the last close pairs apart, along the skin
-            on = tree.query(at)[1]
-            at -= ((at - skin[on]) * out[on]).sum(1, keepdims=True) * out[on]
-            pairs = cKDTree(at).query_pairs(LAID, output_type='ndarray')
-            if not len(pairs):
-                break
-            way = at[pairs[:, 0]] - at[pairs[:, 1]]
-            far = np.linalg.norm(way, axis=1, keepdims=True)
-            push = way / np.maximum(far, 1e-6) * (LAID + 0.005 - far) / 2
-            for side, sign in ((0, 1), (1, -1)):
-                np.add.at(at, pairs[:, side], sign * push)
-        found = tree.query(at)[1]
-        found = found[apart(skin[found], LAID - 0.012)]
-        return skin[found], out[found]
+        best = (9.0, None)
+        for _ in range(TRIES):
+            at = patch[dice.choice(len(patch), count, replace=False)]
+            for _ in range(60):                             # first each to the middle of what lies nearest to it
+                near = cKDTree(at).query(patch)[1]
+                share = np.maximum(np.bincount(near, minlength=count), 1)
+                at = np.stack([np.bincount(near, patch[:, k], count) for k in range(3)], 1) / share[:, None]
+            for i in range(SHAKES):                         # then all push each other away, and are shaken less and less: rows form
+                on = tree.query(at)[1]
+                at = skin[on]
+                pairs = cKDTree(at).query_pairs(1.5 * EVEN, output_type='ndarray')
+                way = at[pairs[:, 0]] - at[pairs[:, 1]]
+                far = np.maximum(np.linalg.norm(way, axis=1, keepdims=True), 0.05)
+                push = np.minimum((EVEN / far) ** 13, 4) * way / far
+                move = np.zeros_like(at)
+                np.add.at(move, pairs[:, 0], push)
+                np.add.at(move, pairs[:, 1], -push)
+                calm = 1 - i / SHAKES
+                at = at + 0.03 * EVEN * move * (0.3 + calm) + dice.normal(0, 0.09 * EVEN * max(calm - 0.3, 0) ** 2, at.shape)
+            found = tree.query(at)[1]
+            found = found[apart(skin[found], LAID - 0.012)]
+            bare = cKDTree(skin[found]).query(patch)[0].max()
+            if bare < best[0]:
+                best = bare, found
+        return skin[best[1]], out[best[1]]
 
     def granulated(self, start: float = 0.5, end_deg: float = 102.0) -> list[Solid]:
         return grains(*self.field(start, end_deg), GRAIN)
