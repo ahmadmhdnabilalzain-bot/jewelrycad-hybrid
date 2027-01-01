@@ -12,7 +12,7 @@ import re
 STONE_IN_PLACE = 'stone-in-place'
 TITLE = 'STONE-IN-PLACE CASTING'
 LIMITS = ('burnout_max_c', 'flask_max_c')       # the lowest of all stones counts: one flask, one burnout
-SCHEDULE = ('investment', 'resin', 'fill', 'cooling')
+SCHEDULE = ('investment', 'pattern', 'fill', 'cooling')
 POLICY_CUT = {'cabochon_round': 'cabochon', 'mixed': 'round'}     # a row's shape -> stone_policy's cut
 CITATION = re.compile(r'\s*\([^()]*(?:knowledge/|\.(?:csv|ya?ml|md|py)\b)[^()]*\)')
 
@@ -51,7 +51,7 @@ def casting_of_rows(rows: list[dict], stone_type: str, karat: int, colour: str) 
 
 
 def standard_casting(karat: int, colour: str, has_stones: bool) -> str:
-    """The caster's line for a piece with no stone in the resin."""
+    """The caster's line for a piece with no stone in the wax."""
     import stone_policy as S
     _, (lo, hi) = S.flask_range(karat, colour, None)
     return f'casting: standard burnout, flask {lo}-{hi} °C at the pour' + (
@@ -62,7 +62,7 @@ def schedule_lines(block: dict) -> list[str]:
     """The block as printed. The limits come first and in numbers: the standard burnout destroys the stones."""
     return [f"Burnout max {block['burnout_max_c']} °C; flask max {block['flask_max_c']} °C at the pour, held "
             f"{block['hold_at_cast_temp_min']} min at casting temperature",
-            f"Investment: {block['investment']}", f"Resin: {block['resin']}", f"Fill: {block['fill']}",
+            f"Investment: {block['investment']}", f"Pattern: {block['pattern']}", f"Fill: {block['fill']}",
             f"Cooling: {block['cooling']}", *block['stones'], 'Steps: ' + ' > '.join(block['steps'])]
 
 

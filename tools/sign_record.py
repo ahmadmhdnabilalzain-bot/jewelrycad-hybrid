@@ -111,11 +111,18 @@ def stamp(old: dict, shape: str, sign_minutes: float, now: dt.datetime) -> dict:
             'sign_minutes': round(sign_minutes, 1)}
 
 
+def light_refused(record: dict) -> bool:
+    """Whether a lighter version was made and refused, by the sign-off or for what it shows or saves: not the same as a piece
+    that has no room for one."""
+    why = str(record.get('lightweight_reason') or '')
+    return 'fails the sign-off' in why or why.startswith("the builder's lighter piece")
+
+
 def kept_back(old: dict, record: dict) -> bool:
     """Whether writing `record` would put a failing run in the place of a passing record."""
     if not old.get('castable') or 'withdrawn' in old:
         return False
-    lost = isinstance(old.get('lightweight'), dict) and 'fails the sign-off' in str(record.get('lightweight_reason'))
+    lost = isinstance(old.get('lightweight'), dict) and light_refused(record)
     return not record['castable'] or lost
 
 
@@ -200,7 +207,7 @@ def main(argv: list[str] | None = None) -> int:
                 failed.append(piece_id)
                 continue
             light = record.get('lightweight')
-            if not record['castable'] or 'fails the sign-off' in str(record.get('lightweight_reason')):
+            if not record['castable'] or light_refused(record):
                 failed.append(piece_id)                         # refused is not success, whatever was written
             print(f"{piece_id}: castable {record['castable']}, {record['grams']} g, lightweight "
                   f"{light['grams'] if light else record['lightweight_reason'][:120]}", flush=True)

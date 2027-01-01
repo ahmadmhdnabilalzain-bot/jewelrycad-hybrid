@@ -384,3 +384,39 @@ decisions:
     basis: our judgement from taxonomy head.cluster and the engine cluster_head; ask the setter
     agrees: []
     supersedes: []
+
+  carat_estimate_from_mm:
+    question: How many carats is the centre stone of a given mm size?
+    when: estimate carat weight from the mm measured on the photo; round, oval, pear, marquise or emerald cut; coloured
+      stone
+    for:
+    - earring
+    - necklace
+    page: knowledge/reference/diamond_round_mm_carat.csv
+    answer: 'Round diamond: 4.1 mm 0.25 ct, 5.1 0.5, 6.5 1, 8.1 2. Else mm x mm x depth x SG x 0.0018 round, 0.0020
+      oval, 0.0018 pear, 0.0017 marquise, 0.0025 rectangle step cut. Depth is not seen from the front and 5 % on size
+      is about 16 % on weight: say ''about'', ask the certificate or measure. So round 0.25 to 2 ct is 4.1 to 8.1
+      mm'
+    short: 'Round: 4.1/5.1/6.5/8.1 mm = 0.25 to 2 ct (0.25, 0.5, 1, 2). Else mm x mm x depth x SG x 0.0018 round,
+      0.0020 oval, 0.0018 pear, 0.0017 marquise, 0.0025 step. Depth not seen; 5 % size = 16 % weight: not exact, ask
+      certificate or measure.'
+    grade: C
+    basis: knowledge/reference/diamond_round_mm_carat.csv (GIA formula d^2 x depth x 0.0061); https://gemsociety.org/article/estimating-gem-weight
+      opened (shape factors, well-proportioned stones); 1.05 cubed is our sum; measure
+    agrees: []
+    supersedes: []
+
+  claw_bead_floor_21k_22k:
+    question: How thick must claws and beads be in 21k and 22k gold?
+    when: stones set in 21k or 22k, claw or bead size in high karat, soft gold prongs
+    for:
+    - karat.21
+    - karat.22
+    page: agent/skills/settings_rare.md
+    answer: 'No maker publishes a floor for 21k or 22k. 22k is soft for claws: set in a bezel, or make heads and claws
+      in a harder 18k alloy where the hallmark rules allow, or draw claws and beads heavier than in 18k and ask the
+      setter'
+    grade: C
+    basis: https://riogrande.com/article?name=GoldGuidePart3 read as search excerpt; our judgement
+    agrees: []
+    supersedes: []

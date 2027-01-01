@@ -501,8 +501,8 @@ def construction_rules(stone_type: str, cut: str, size: float, karat: int, setti
                           + (" + 0.5–2 % boric acid by weight" if st["boric_acid"] else ", NO boric acid (dulls CZ)")
                           + "; not phosphate-bonded",
             "burnout_max_c": BURNOUT_CAP_C, "flask_max_c": st["flask_max_c"], "hold_at_cast_temp_min": 60,
-            "resin": "use the resin maker's low-temperature (≤ 630 °C) schedule; the standard 740–750 °C "
-                     "resin burnout destroys the stones (CIP-024)",
+            "pattern": "wax: use the wax maker's low-temperature (≤ 630 °C) schedule; a standard 740–750 °C "
+                       "burnout destroys the stones (CIP-024)",
             "fill": "raise the metal temperature, not the flask, for fill (CIP-014)",
             "cooling": "cool in the flask ≥ 60 min, then knock out cold; never quench hot (CIP-016/017; "
                        "Legor allows a quench after 45–60 min, CIP-015)",
@@ -559,6 +559,9 @@ def flask_range(karat: int, gold_colour: str, section_mm: float | None) -> tuple
     return row, given or (int(float(r["value_min"])), int(float(r["value_max"])))
 
 
+WAX_STEP = "wax pattern: printed, or injected from a rubber mould"  # which one the workshop uses is not known
+
+
 def _deliverables(cip: bool, st: dict, cut: str, d: float) -> dict:
     if cip:
         return {
@@ -567,10 +570,10 @@ def _deliverables(cip: bool, st: dict, cut: str, d: float) -> dict:
                          "stones in, then invests",
             "3dm": "gem solids on the Stones layer, named CAST-IN-PLACE",
             "spec_sheet": [f"STONES CAST IN PLACE: {st['name']}, {cut} {d} mm (list with count)",
-                           "buy the stones before printing; they go into the resin before investing",
+                           "buy the stones before printing; they go into the wax pattern before investing",
                            "follow the stone-in-place casting schedule on this sheet",
                            "after casting: inspect every stone (cracks, clouding, frosting), tighten prongs, polish"],
-            "factory_steps": ["print resin", "press stones into seats", "invest (stone-in-place investment)",
+            "factory_steps": [WAX_STEP, "press stones into seats", "invest (stone-in-place investment)",
                               "burnout ≤ 630 °C", "cast", "slow cool, no hot quench", "clean, inspect, polish"],
         }
     return {
@@ -578,7 +581,7 @@ def _deliverables(cip: bool, st: dict, cut: str, d: float) -> dict:
         "3dm": "gem solids on the Stones layer for reference and renders",
         "spec_sheet": [f"stones SET AFTER CASTING: {st['name']}, {cut} {d} mm (list with count)",
                        "the setter cuts the bearings to the actual stones and trims the prongs"],
-        "factory_steps": ["print resin", "invest", "burnout", "cast", "clean and pre-polish",
+        "factory_steps": [WAX_STEP, "invest", "burnout", "cast", "clean and pre-polish",
                           "set stones (setter)", "final polish"],
     }
 

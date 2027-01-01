@@ -1179,6 +1179,49 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
     return d2
 
 
+def hole_beyond_stones(cutter, stones: list):
+    """What a cutter takes beyond the room its stones need: the light hole, which may stop; the stone's seat may not."""
+    import manifold3d as m3d
+    from cad import heads as H
+    if not stones:
+        return cutter
+    return cutter - m3d.Manifold.batch_boolean([_gem(s, H.HEAD_RULES["fit"]) for s in stones], m3d.OpType.Add)
+
+
+def wall_beside(cutter, bands: list) -> float | None:
+    """The least band left to the two sides (y) of what `cutter` takes out of any one band; None where it takes nothing."""
+    import manifold3d as m3d
+    walls = []
+    for band in bands:
+        bite = cutter ^ band
+        if bite.volume() < 1e-4:
+            continue
+        x0, y0, z0, x1, y1, _ = bite.bounding_box()
+        _, lo, _, _, hi, _ = (band ^ m3d.Manifold.cube([x1 - x0, 100.0, 100.0]).translate([x0, -50.0, z0])).bounding_box()
+        walls.append(min(y0 - lo, hi - y1))
+    return min(walls, default=None)
+
+
+def spare_band(parts: list, asm: Assembly, report: list) -> None:
+    """A head's light hole keeps BAND_WALL_MM of band each side of it, or stops above the band: rg180 US 12 cast a
+    0.09 skin each side of the hole under its centre stone. The seat records stay on the trimmed cutter's faces."""
+    import manifold3d as m3d
+    from cad import heads as H
+    bands = [robust_manifold(p.shape, 0.005, 5.0) for p in asm.parts if p.role == "shank"]
+    for p in parts:
+        cuts = [(robust_manifold(c, 0.005, 5.0), c) for c in p.cutters]
+        walls = [wall_beside(hole_beyond_stones(m, p.stones), bands) for m, _ in cuts]
+        stop = [w is not None and w < H.BAND_WALL_MM for w in walls]
+        if not any(stop):
+            continue
+        # the hole stops; the room each stone itself needs does not (rg154: its centre's culet stands in the band)
+        band = hole_beyond_stones(m3d.Manifold.batch_boolean(bands, m3d.OpType.Add), p.stones)
+        p.cutters = [m - band if s else c for (m, c), s in zip(cuts, stop)]
+        least = max(min(w for w, s in zip(walls, stop) if s), 0)
+        report.append({"element": p.name, "built": f"{sum(stop)} light holes stop above the band: cut into it they would "
+                       f"leave {least:.2f} mm beside them, under {H.BAND_WALL_MM:g}"})
+
+
 def culet_pockets(d: dict, asm: Assembly, heads: list, report: list):
     """The band bridges on under every head: the head's own cutters (a claw head's deep seat cutter slotted W3's band
     even with no notch asked for) no longer cut the band; each head stone whose pavilion dips into the band gets a
@@ -1782,10 +1825,12 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     return asm, {"report": asm.meta["report"], "parts": [p.name for p in asm.parts], "stones": len(asm.stones()),
                  "notes": ([ROW_BEAD_NOTE] if any(p.meta.get("row_beads") for p in asm.parts) else [])
                  + [f"{p.name}: claw stock, {p.meta['stock_mm']:.2f} mm over the table, cut after setting."
-                    for p in asm.parts if p.meta.get("stock_mm", 0) > 0],
+                    for p in asm.parts if p.meta.get("stock_mm", 0) > 0]
+                 + list((asm.meta.get("closures") or {}).get("sheet", [])),
                  "claims": built_claims(d["elements"], asm.parts), "category": category,
                  "bought": asm.meta.get("bought", []),
                  **({"shut_mm": asm.meta["shut_mm"]} if "shut_mm" in asm.meta else {}),
+                 **({"closures": asm.meta["closures"]} if "closures" in asm.meta else {}),
                  "cast_bodies": asm.meta["cast_bodies"], "seconds": asm.meta["seconds"]}
 
 
@@ -1807,11 +1852,13 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
             log.info("%s (%s)", e["name"], e["template"])
             asm.add(*SD.builder_for(e["template"]).build(d, e, karat))
             report.append({"element": e["name"], "built": e["template"]})
+        spare_band([p for p in asm.parts if p.role == "head"], asm, report)
         return asm
     log.info("the bands")
     bands = [build_dome(d, dome, karat, report)] if dome else build_bands(d, report)
     asm.add(*bands)
     frames, seated = {}, {"dome"} if dome else set()
+    named = []  # the parts of the heads with their own builder (cad.reading_heads)
     for e in d["elements"]:
         tp = e["template"]
         log.info("%s (%s)", e["name"], tp)
@@ -1897,7 +1944,9 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
         elif tp == "head.dome_pave":
             continue  # built with its band (build_dome)
         elif reading_heads.builder_of(tp):  # a head with its own designer and builder (cad.reading_heads)
-            asm.add(*reading_heads.builder_of(tp)(d, e, karat))
+            own = reading_heads.builder_of(tp)(d, e, karat)
+            named += [p for p in own if p.role == "head"]
+            asm.add(*own)
             seated.add(e["name"])
             report.append({"element": e["name"], "built": tp})
         elif tp in ("head.halo.gallery", "head.cluster.gallery"):
@@ -1914,6 +1963,7 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
                            report)
         culet_pockets(d, asm, [p for p in asm.parts if p.role in ("head", "setting", "gallery") and p.role != "shank"],
                       report)
+    spare_band(named, asm, report)
     carried = _head_seated(asm, list(heads_built.values())) if heads_built else 0.0
     if carried:  # the risen shoulders already carry the head: posts would only show as stubs beside it
         report.append({"element": "head", "built": f"no posts: the head sits {carried:.1f} mm3 deep in the shoulders"})
