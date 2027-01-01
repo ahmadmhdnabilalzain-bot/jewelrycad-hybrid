@@ -21,3 +21,4 @@ places:
 - {decision: turning parts and old types, axes: [detail], rows: [swivel_and_trembler_gap, fede_ring_build], state: weak, only: [ring.band, ring.stacking, ring.cocktail, ring.fashion, ring.figurative]}
 - {decision: trade and rare builds of ring, axes: [detail], rows: [finger_size_changes, surprise_ring_size, wedding_band_thickness, claddagh_proportions], state: weak, only: [ring.band, ring.solitaire, ring.stacking]}
 - {decision: trade and rare builds of ring, axes: [detail], rows: [toi_et_moi_heads], state: weak, only: [ring.toi_et_moi, ring.bypass]}
+- {decision: other rare builds of ring, axes: [detail], rows: [armour_ring_joint], state: weak, only: [ring.fashion, ring.figurative, ring.cocktail]}

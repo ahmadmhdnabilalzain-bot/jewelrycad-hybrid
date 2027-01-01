@@ -4489,3 +4489,45 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: armour_ring_joint
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ear_sweeper_balance
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: flip_pendant_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: body_chain_break_safe
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: screw_barrel_clasp
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: lacy_pendant_loop
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
