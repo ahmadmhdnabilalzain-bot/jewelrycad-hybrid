@@ -33,12 +33,13 @@ STEP = 0.028                                    # mm, the grid of the skin
 # between the middle curl and the back wire): x y z, how far round it the skin is softened, by how much
 FOLDS, FOLD_MM = np.array([[0.0, -2.05, 9.9, .45], [.43, -3.21, 9.93, .4]]), 0.05
 # mm, the cast lip over the middle of the stone's edge; the round outside it. Low, and its corner crisp, so that a wax pattern fills it
-LIP_TOP, LIP_ROUND = 0.20, 0.08
+LIP_TOP, LIP_ROUND = 0.18, 0.08
 AIR, OVER = 0.02, 0.095                         # mm: round the stone on its way in; the gold over its edge once it is set
-SET_TOP, SET_ROUND = 0.197, 0.235                # the set lip over the same, 0.05 under the stone's table; its outer round
-SET_FACE = 0.10                                 # the set lip rolls over from its tip on the stone to its top within this width
+SET_TOP, SET_ROUND = 0.215, 0.33                # the set lip over the same, level with the stone's table to 0.03; its outer round
+SET_FACE = 0.07                                 # the set lip rolls over from its tip on the stone to its top within this width
 HOLE = 0.70                                     # the light hole, of the stone: the tube keeps 0.53 round it
 HOLE_ROUND = 0.08                               # the light hole's edge on the finger
+SHARP = 0.05                                    # mm, the crease where the stem behind the stone and the far curl's stem die into the back wire
 CREASE, FILLET = 0.19, 0.15                     # mm, where a wire meets a wire; where one meets the collet or the band
 # read off the band's outline on the photo, 1660 places, 0.9 px rms (0.009 mm)
 CAMERA = camera.Camera(np.array([[-0.76615818, 0.64238633, 0.01847828], [-0.41821742, -0.52021673, 0.74462658],
@@ -48,6 +49,10 @@ SCROLL = trace.Finger(BORE / 2 + 1.285)         # the wires' middle: they lie on
 W, H = 0.63, 0.71                               # mm, a curl's wire across and in height
 FINE = 0.50, 0.60                               # the brace
 FAR = 0.62, 0.60                                # the far curl's wire: even all along, a touch finer than the others, as on the photo
+FAR_TO = 6.0, 1.6                               # mm along the back wire: from here on, within so much, it is as strong as the other wires
+STEM = 0.70, 0.72                               # the stem behind the stone: a round wire of its own, a hair over the back wire
+# the front curl and the far curl's stem cross the band: there the wire goes deeper, its crest unchanged, or a wedge is left that no wax fills
+DEEPER = {'A': (np.array([2.84, -.02]), 0.95, 0.14), 'G': (np.array([-2.68, -.38]), 9, 0.08)}      # where, within mm, by mm; the stem all along
 # on the photo the stone shows 142 px across inside the set rim, 1.32 mm at 107.7 px/mm: a 1.50 mm stone under 0.1 mm of gold all round
 STONE, RIM, WALL = size('stone centre'), size('bezel lip'), size('thinnest wall')
 TUBE_R = STONE / 2 + RIM                        # 2.05 on the photo (216 px at 106 px/mm); 0.03 more a side, so that a wax pattern fills at the lip
@@ -67,33 +72,41 @@ PLAN = {
     'A': px('.49,-.45,0 .89,-1,0 1.4,-1.29,0 1.97,-1.65,0 2.74,-1.89,0 3.37,-1.85,0 4.05,-1.59,0 4.55,-1.11,0 '
             '4.79,-.61,0 4.85,-.23,0 4.78,.28,0 4.49,.81,0 4.04,1.04,0 3.48,1.05,0 3.23,.96,0 2.84,.48,0 '
             '2.87,-.09,0 3.43,-.59,0'),
-    'B': px('-3.07,-1.74,-.32 -2.69,-1.59,-.19 -2.3,-1.52,-.11 -1.62,-1.71,-.04 -1.12,-2.06,-.06 -.65,-2.53,-.06 '
+    # the back wire: it starts in the far curl's ball on the shoulder and runs in one stroke behind the stone to the left curl
+    'B': px('-4.46,-1.15,-.575 -4.52,-.87,-.59 -4.83,-.66,-.655 -5.25,-.58,-.74 -5.7,-.61,-.84 -6.09,-.82,-.91 -6.23,-1.2,-.935 '
+            '-6.03,-1.58,-.935 -5.64,-1.86,-.935 -5.15,-2.03,-.9 -4.6,-2.1,-.795 -4.05,-2.08,-.66 -3.5,-1.98,-.493 -3,-1.79,-.305 '
+            '-2.69,-1.63,-.19 -2.3,-1.56,-.11 -1.62,-1.71,-.04 -1.12,-2.06,-.06 -.65,-2.53,-.06 '
             '-.28,-2.96,-.03 -.01,-3.24,-.01 .41,-3.74,.02 .8,-4.14,0 1.27,-4.51,-.06 1.67,-4.74,-.11 '
             '2.72,-4.78,-.05 3.09,-4.65,-.02 3.48,-4.21,.02 3.55,-3.8,.06 3.39,-3.33,.09 3.07,-3.12,.1 '
-            '2.71,-2.93,.09 2.05,-2.92,.05 1.76,-3.3,.03 1.88,-3.54,.03 1.98,-3.64,.04'),
+            '2.71,-2.93,.09 2.05,-2.92,.05 1.76,-3.3,.03 1.88,-3.54,.03 2.08,-3.74,.04'),
     'C': px('1.04,-1.09,0 1.38,-1.45,0 1.56,-1.95,0 1.54,-2.44,-.03 1.31,-2.78,-.08 .89,-2.94,-.09 .44,-2.86,-.08 .04,-2.62,-.05 '
             '-.18,-2.27,-.02 -.25,-1.98,-.03 -.14,-1.78,-.05 .08,-1.8,-.07'),
     'E': px('-.27,-2.95,-.05 .09,-3.47,-.01 .15,-3.76,.01 -.1,-4.2,-.09 -.72,-4.47,-.33 -1.32,-4.44,-.5 '
             '-1.82,-4.14,-.57 -1.99,-3.7,-.52 -1.86,-3.3,-.45 -1.52,-3.15,-.4'),
-    'G': px('-4.72,.08,-.94 -4.38,.1,-.92 -3.79,.11,-.57 -3.27,.03,-.205 -2.82,-.18,-.035 -2.53,-.56,-.02 -2.45,-1.05,-.08 -2.62,-1.48,-0.07 '
-            '-3,-1.79,-0.305 -3.5,-1.98,-0.493 -4.05,-2.08,-0.66 -4.6,-2.1,-0.795 -5.15,-2.03,-0.9 -5.64,-1.86,-0.935 -6.03,-1.58,-0.935 -6.23,-1.2,-0.935 '
-            '-6.09,-0.82,-0.91 -5.7,-0.61,-0.84 -5.25,-0.58,-0.74 -4.83,-0.66,-0.655 -4.52,-0.87,-0.59 -4.46,-1.15,-0.575'),
-    'F': px('-.6,-.6,0 -1.05,-1.08,-.02 -1.35,-1.42,-.045 -1.52,-1.62,-.06'),
-    'K': px('1.54,-2.5,-.05 1.62,-2.76,-.12 1.71,-3.02,-.12 1.8,-3.28,-.03')}         # a brace under the touch of C and B, unseen from above
+    'K': px('1.54,-2.5,-.05 1.62,-2.76,-.12 1.71,-3.02,-.12 1.8,-3.28,-.03'),        # a brace under the touch of C and B, unseen from above
+    # the far curl's stem: out of the band, and into the back wire with a crease
+    'G': px('-4.72,0,-.94 -4.38,.02,-.92 -3.79,.06,-.57 -3.27,.02,-.205 -2.84,-.18,-.045 -2.57,-.56,-.04 -2.46,-1,-.09 -2.42,-1.42,-.15'),
+    'F': px('-.6,-.6,0 -1.05,-1.08,.015 -1.35,-1.42,.01 -1.57,-1.67,-.06')}
 
 
-def gauge(name: str, along: np.ndarray, size: float, flare: float = .65) -> np.ndarray:
-    """The wire's width at each place (mm along it): even to its last half turn, a little thinner there, then its ball. A
-    root is buried thin in the wire it grows out of, so that the stem does not swell where the two join."""
+def gauge(name: str, along: np.ndarray, size: float, far: float) -> np.ndarray:
+    """The wire's width (or height) at each place, mm along it: even to its last half turn, a little thinner there, then its
+    ball. A root is buried thin in the wire it grows out of, so that the stem does not swell where the two join.
+    `far`: the same of the far curl, whose finer wire the back wire grows out of."""
     size, left = np.full(len(along), size), along[-1] - along
-    if name == 'F':                              # the bridge behind the stone: a saddle, flared to both ends
-        flare = flare if flare != .1 else -.02   # wider there, not higher: it would swell the back wire from below
-        return size * (.92 + flare * np.abs(2 * along / along[-1] - 1) ** 2.5)
-    if name != 'K':
-        ball = 1.0 if name == 'C' else SWELL     # C's is set off by its neck: no more fits
-        thin, start, run = (NECK, .85, .55) if name == 'C' else (.96 if name == 'G' else TAPER, 1.0, .75)   # C: a neck, its ball set off
-        size *= 1 - (1 - thin) * _ease((2.4 - left) / 1.4) + (ball - thin) * _ease((start - left) / run)
-    return size * (ROOT + (1 - ROOT) * _ease((along - .15) / .95)) if name in 'BCE' else size
+
+    def curled(left, thin, ball, start=1.0, run=.75):
+        return 1 - (1 - thin) * _ease((2.4 - left) / 1.4) + (ball - thin) * _ease((start - left) / run)
+    if name == 'F':
+        return size
+    if name == 'G':                              # its foot is thin inside the band, or the band's face swells over it
+        return size * (ROOT + (1 - ROOT) * _ease((along - .3) / 1.0))
+    if name == 'K':
+        return size
+    size *= curled(left, NECK, 1.0, .85, .55) if name == 'C' else curled(left, TAPER, SWELL)     # C: a neck, its ball set off: no more fits
+    if name == 'B':
+        return (far + (size - far) * _ease((along - FAR_TO[0]) / FAR_TO[1])) * curled(along, .96, SWELL)
+    return size * (ROOT + (1 - ROOT) * _ease((along - .15) / .95)) if name in 'CE' else size
 
 
 def _ease(x: np.ndarray) -> np.ndarray:
@@ -113,6 +126,8 @@ class Stroke(wires.Wire):
         """The bench reads a curl in stretches; where one ends in the swelling end the light broke on it, so none does."""
         path = super().paths(chart)[0]
         left = np.r_[np.cumsum(np.linalg.norm(np.diff(path.xyz[::-1], axis=0), axis=1))[::-1], 0]
+        if self.name == 'B':                                                         # this one has a ball at both ends
+            left = np.minimum(left, left[0] - left)
         starts = [a for a, _ in path.arms if a == 0 or not .3 < left[a] < 1.2]        # a short wire keeps its one stretch
         ends = [*starts[1:], len(path.xyz) - 1]
         object.__setattr__(path, 'arms', tuple((a, cKDTree(path.xyz[a:e + 1])) for a, e in zip(starts, ends)))
@@ -123,16 +138,20 @@ def curves() -> list[wires.Wire]:
     """One smooth stroke each: place, height and width all run through splines, so no light breaks on a point."""
     out = []
     for name, p in PLAN.items():
-        w, h = {'G': FAR, 'K': FINE}.get(name, (W, H))
+        w, h = {'G': FAR, 'K': FINE, 'F': STEM}.get(name, (W, H))
         line = splprep(p.T, s=0.004, k=3)[0]
         p = np.stack(splev(np.linspace(0, 1, 40 * len(p)), line), 1)
         along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
-        p = np.stack([np.interp(np.linspace(0, along[-1], 60), along, q) for q in p.T], 1)
-        along = np.linspace(0, along[-1], 60)
+        p = np.stack([np.interp(np.linspace(0, along[-1], max(60, int(along[-1] / .2))), along, q) for q in p.T], 1)
+        along = np.linspace(0, along[-1], len(p))
         fine = np.linspace(0, along[-1], int(along[-1] / 0.003))
         at = CubicSpline(along, p)(fine)
-        out.append(Stroke(name, at[:, :2], width=gauge(name, fine, w), height=gauge(name, fine, h, .1), lift=at[:, 2],
-                              smooth=None, fillet=.14 if name == 'K' else CREASE))
+        high, deep = gauge(name, fine, h, FAR[1]), np.zeros(len(fine))
+        if name in DEEPER:
+            place, reach, by = DEEPER[name]
+            deep = by * _ease(1.6 * (1 - np.linalg.norm(at[:, :2] - place, axis=1) / reach))
+        out.append(Stroke(name, at[:, :2], width=gauge(name, fine, w, FAR[0]), height=high + deep, lift=at[:, 2] - deep / 2,
+                          smooth=None, fillet={'K': .14, 'F': SHARP, 'G': SHARP}.get(name, CREASE)))
     return out
 
 
@@ -223,7 +242,7 @@ def rubbed(man: m3d.Manifold) -> m3d.Manifold:
     a, foot = np.linspace(np.pi / 2, 0, 24), crown + .012
     roll = np.c_[tip + SET_FACE - SET_FACE * np.cos(a), foot + (top - foot) * np.sin(a)][::-1]
     on = _turned([(tip - .01, crown + .01 * slope), (STONE / 2 + .001, mid + edge + .002), (STONE / 2 + .001, mid), (STONE / 2 + AIR + .06, mid),
-                  (STONE / 2 + AIR + .06, TUBE_TOP), (tip - .01, TUBE_TOP)])
+                  (STONE / 2 + AIR + .06, TUBE_TOP - .01), (TUBE_R - .01, TUBE_TOP - LIP_ROUND - .01), (TUBE_R - .01, top + .02), (tip - .01, top + .02)])
     off = _turned([(0, foot - .05), (tip, foot - .05), *roll, *_arc(out, top - SET_ROUND, SET_ROUND, 90, 0),        # the whole rim in one cut
                    (TUBE_R + .001, top - SET_ROUND), (TUBE_R + .001, TUBE_TOP + .1), (0, TUBE_TOP + .1)])
     return solids.only_body(man + on - off, 'rg230 as set')
@@ -328,7 +347,7 @@ def seen_by(photo) -> camera.Camera:
 
 
 BENCH = ('setter: the opening is 1.54 mm for a 1.50 mm stone; rub the lip over the stone all round, 0.1 mm, and burnish it down tight: '
-         "nothing else holds it; the stone's table ends 0.05 mm above the gold",
+         "nothing else holds it; the stone's table ends 0.03 mm above the gold",
          'the far curl on the shoulder runs into the band, all one casting: clear the investment from both corners there; polish by hand '
          'or tumble, no hard wheel',
          'polish the inside of the band first, then the underside of the far curl, 0.04 mm above the finger: do not grind it',
