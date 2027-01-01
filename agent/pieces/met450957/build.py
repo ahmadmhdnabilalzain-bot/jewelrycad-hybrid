@@ -287,14 +287,15 @@ def shield(sx):
     # the smooth apron ends in a double ridge that dips to the middle
     for ridge, line_ in (([(276, 794), (300, 814), (345, 838), (385, 857), (408, 866)], [(270, 776), (308, 806), (352, 829), (392, 847), (414, 855)]),
                          ([(562, 805), (532, 822), (484, 844), (446, 860), (426, 866)], [(572, 788), (526, 812), (478, 833), (442, 848), (426, 854)])):
-        out.append(chased(sx, ridge, [.14, .27, .3, .3, .28], .08, 'add', .1))
+        out.append(chased(sx, ridge, [.14, .27, .3, .27, .2], .0, 'add', .1))
         out.append(chased(sx, line_, .13, .02))
         out.append(chased(sx, [(u, v + 14) for u, v in ridge], .2, .0))
     # the tongue between the panels, solid down to the band: its hollow side closed over a bubble
     out.append(chased(sx, [(424, 868), (428, 892), (432, 918), (434, 934)], .75, -.5, 'add', .05))
-    out.append(chased(sx, [(424, 868), (428, 892), (432, 918), (434, 934)], [.62, .58, .55, .6], .08, 'add', .08))
+    line_ = [((424, 868), -.16), ((428, 892), -.08), ((432, 918), -.14), ((434, 934), -.26)]                     # no end of it stands out of the outline
+    out.append(Stroke(rod([on_shield(sx, [q], h)[0] for q, h in line_], [.62, .58, .55, .55]), blend=.1))
     for u in (-7, 8):
-        out.append(chased(sx, [(424 + u, 878), (428 + u, 897), (432 + u, 915)], .11, .62, 'cut', .03))
+        out.append(chased(sx, [(424 + u, 878), (428 + u, 897), (432 + u, 915)], .11, .45, 'cut', .03))
     for side in (((397, 874), (400, 897), (404, 916)), ((454, 868), (460, 893), (464, 916))):
         out.append(chased(sx, side, .18))
     # the panels: a scroll in each, feather lines round it
@@ -304,15 +305,17 @@ def shield(sx):
     out.append(chased(sx, turned(360, 878, 20, 4, 1.8, .2), .14))
     out.append(chased(sx, [(312, 838), (338, 846), (372, 858), (388, 872)], [.1, .15, .16, .1]))
     out.append(chased(sx, [(336, 894), (360, 906), (390, 910)], [.1, .16, .1]))
-    # the ledge under them and the lower field
-    for side in ([(350, 921), (380, 922), (409, 922)], [(456, 922), (505, 922), (556, 921)]):       # it stops at the tongue on each side
-        out.append(chased(sx, side, .17, .0))
-    out.append(chased(sx, [(352, 935), (396, 936), (450, 937), (505, 936), (562, 934)], .32, .1, 'add', .1))
-    out += nicks(sx, [(362, 930), (450, 931), (552, 929)], [(364, 943), (450, 944), (556, 942)], 12, .12, .3)
-    out.append(chased(sx, turned(402, 962, 15, 3, 1.6, .4), .15, within=.8))
-    out.append(chased(sx, turned(496, 962, 16, 3, 1.6, 2.7), .15, within=.8))
-    out.append(chased(sx, [(370, 958), (384, 976), (410, 984), (440, 978), (452, 960)], [.1, .16, .17, .16, .1], within=.74))
-    out.append(chased(sx, [(540, 956), (528, 974), (502, 984), (470, 980), (458, 962)], [.1, .16, .17, .16, .1], within=.74))
+    # the ledge under them, and under it one swollen, worn mask: the tongue runs out on it as its nose, two soft round eyes, a broad mouth
+    out.append(chased(sx, [(352, 926), (400, 928), (450, 929), (505, 928), (562, 925)], .26, .0, 'cut', .2))
+    mid = on_shield(sx, [(434, 926)])[0][1]                        # the tongue's foot: the mask hangs from it
+    at = lambda deg, y, lift: hoop_point(sx * deg, y + mid * np.clip((deg - 40) / 24, 0, 1), lift)
+    for deg, wide in ((59, 2.0), (53, 2.2), (47, 2.0)):
+        out.append(Stroke(rod([at(deg, y * wide, -.78) for y in (-1, -.6, 0, .6, 1)], [.75, 1.0, 1.1, 1.0, .75]), blend=.5))
+    out.append(Stroke(rod([at(64, 0, -.2), at(59, 0, .0), at(54, 0, .0), at(50, 0, -.15)], [.5, .42, .46, .5]), blend=.25))
+    for side in (1, -1):
+        out.append(Stroke(Ball(at(54.5, side * 1.4, .42), (.6, .78, .6)), 'cut', .3))
+        out.append(Stroke(rod([at(60, side * .7, .02), at(60.5, side * 1.4, .0), at(58.5, side * 2.1, -.14)], [.24, .32, .24]), blend=.3))
+    out.append(Stroke(rod([at(48.2, -1.3, .22), at(47, -.5, .32), at(47, .5, .32), at(48.2, 1.3, .22)], [.2, .25, .25, .2]), 'cut', .12))
     return out
 
 
@@ -327,13 +330,13 @@ def hoop():
     out = []
     width = lambda deg: along(HALF_WIDTH, abs(deg))
     for sy in (1, -1):                                            # a notched border, no line along the edge
-        for d in np.arange(-56, 57, 6.0):
+        for d in np.arange(-36, 37, 6.0):
             out.append(Stroke(rod([hoop_point(d - 1.2, sy * (width(d) - .95)), hoop_point(d + 1.2, sy * (width(d) - .3))],
                                   [.17, .24]), 'cut', .03))
-    vine = np.linspace(-56, 56, 90)
+    vine = np.linspace(-38, 38, 64)
     out.append(Stroke(rod([hoop_point(d, .75 * np.sin(np.radians(d) * np.pi / np.radians(16))) for d in vine], .23),
                       'cut', .04))
-    for k, deg in enumerate(np.arange(-48, 49, 16)):
+    for k, deg in enumerate(np.arange(-32, 33, 16)):
         side = 1 if k % 2 == 0 else -1
         y0 = -side * .5
         t = np.linspace(0, 1, 22)
@@ -356,10 +359,12 @@ def band():
 
 HEAD = np.array([11.6, -.15, 9.75])
 HEAD_HALF = np.array([2.1, 3.8, 4.8])
-CROWN_HALF = 3.15                     # the egg's half height above its middle: the cap ends under the table's dome
+CROWN_HALF = 3.15                     # the egg's half height above its middle, all of it under the cap
 TILT = 0.44                           # the face looks a little upwards: the chin stands out, the brow draws back
 HEAD_BACK = 10.1                      # mm from the finger's axis: the head's flat back
-CAP_LIFT = .32                        # the cap stands this much proud of the face under its brim
+HEM = 10.3                            # the cap's lower edge: a third of the head is cap, as on sf48-154-10a
+CAP_TOP, CAP_TILT = 13.3, .12        # mm: it rises to the plate's face beside the knob; it stands steeper than the face
+CAP_HALF = np.array([2.35, 3.95])     # its half depth and half width at the hem: a little more than the face's
 
 
 def jaw(z):
@@ -393,63 +398,81 @@ def drawn(sx, points, half, lift=0.0, op='cut', blend=.04):
     return Stroke(rod([spot(sx, *q, lift) for q in points], half), op, blend)
 
 
+def hem(y):
+    return HEM + .08 * y                                          # a little higher on the right
+
+
+def cap_x(y, z, lift=0.0):
+    """The front of the cap at (y, z)."""
+    u = np.clip((z - HEM) / (CAP_TOP - HEM), 0, 1)
+    k = (1 - u ** 1.9) ** (1 / 2.3)
+    left = max(k ** 2.3 - abs((y - HEAD[1]) / (CAP_HALF[1] * (1 - .12 * u))) ** 2.3, 0) ** (1 / 2.3)
+    return HEAD[0] + TILT * (HEAD[2] - HEM) + CAP_TILT * (HEM - z) + CAP_HALF[0] * left + lift
+
+
 def head_distance(p):
-    """The egg itself, and the cap as the part of it above the brim, standing proud."""
+    """The egg of the face, and over it the cap: one closed, rounded body down to its hem."""
     a, b, c = HEAD_HALF
     x, y, z = np.abs(p[:, 0]), p[:, 1] - HEAD[1], p[:, 2] - HEAD[2]
-    x = x - HEAD[0] - TILT * -z
+    out = x - HEAD[0] + TILT * z
     c = np.where(z > 0, CROWN_HALF, c)
     b = b * jaw(z)
+    face_ = ((np.abs(out / a) ** 2.3 + np.abs(y / b) ** 2.3 + np.abs(z / c) ** 2.6) ** (1 / 2.3) - 1) * a
 
-    def egg(grow):
-        s = (np.abs(x / (a + grow)) ** 2.3 + np.abs(y / (b + grow * .4)) ** 2.3 + np.abs(z / (c + grow * .5)) ** 2.6) ** (1 / 2.3)
-        return (s - 1) * a
-
-    brim = 11.2 + .1 * y                                        # its lower edge, a little higher on the right
-    over, soft = np.stack([egg(CAP_LIFT), brim - p[:, 2]]), .3                                      # the brim is a round roll, no lip
-    d = np.minimum(egg(0.0), over.max(0) + np.maximum(soft - np.abs(over[0] - over[1]), 0) ** 2 / (4 * soft))
+    up = np.maximum(p[:, 2] - HEM, 0) / (CAP_TOP - HEM)
+    over = x - HEAD[0] - TILT * (HEAD[2] - HEM) - CAP_TILT * (HEM - p[:, 2])
+    cap_ = ((np.abs(over / CAP_HALF[0]) ** 2.3 + np.abs(y / (CAP_HALF[1] * (1 - .12 * np.minimum(up, 1)))) ** 2.3 + up ** 1.9) ** (1 / 2.3) - 1) * CAP_HALF[0]
+    under, soft = hem(p[:, 1]) - p[:, 2], .25                       # its lower edge is round
+    cap_ = np.maximum(cap_, under) + np.maximum(soft - np.abs(cap_ - under), 0) ** 2 / (4 * soft)
+    d = np.minimum(face_, cap_)
     inside = .9 * (12.45 - np.abs(p[:, 0]) - .49 * np.abs(p[:, 1] + .08))                            # the plate's own corner stays bare
     d = np.maximum(d, np.minimum(inside, p[:, 2] - TABLE_Z[1] + .12))
     k, back = .3, HEAD_BACK - np.abs(p[:, 0])                     # flat towards the finger
     return np.maximum(d, back) + np.maximum(k - np.abs(d - back), 0) ** 2 / (4 * k)
 
 
+def low(z):
+    """The face's marks, first drawn for a face up to 11 mm, brought under the hem."""
+    return 5.0 + (z - 5.0) * .86
+
+
+EYE_UP = .24
+
+
 def face(sx):
     """A broad, calm face, as sf48-154-10a and 48.154.10 show it: round cheeks and chin, a low heavy brow right under the cap, full
-    lids over the eyes, a drilled pupil, a short straight nose, the mouth one short cut; round it all the coif's rim."""
+    lids over the eyes, a drilled pupil, a short straight nose, the mouth one short cut. It runs round into the sides of the head, no rim."""
     out = []
-    turn = np.radians(np.linspace(-14, 194, 31))
-    b, c = HEAD_HALF[1] * .85, HEAD_HALF[2] * .86
-    rim = [(b * jaw(-c * np.sin(t)) * np.sign(np.cos(t)) * abs(np.cos(t)) ** (2 / 2.3), HEAD[2] - c * np.sign(np.sin(t)) * abs(np.sin(t)) ** (2 / 2.6))
-           for t in turn]
-    out.append(drawn(sx, rim, .2, .03, blend=.1))
-    out.append(drawn(sx, [(a, 11.03 + .1 * a) for a in np.linspace(-3.2, 3.2, 9)], .17, .08, blend=.08))         # under the brim
     for side in (1, -1):                                                       # the eye lies a little back, the cheek swells under it
-        out.append(Stroke(Ball(spot(sx, side * 1.35, 9.2, .2), (.34, .95, .62)), 'cut', .3))
-        out.append(Stroke(Ball(spot(sx, side * 1.5, 7.75, -.72), (.95, 1.1, 1.0)), blend=.5))
-    out.append(Stroke(Ball(spot(sx, 0, 6.25, -.6), (.8, 1.1, .8)), blend=.5))                              # the chin, round and broad
-    out.append(drawn(sx, [(0, 9.9), (0, 9.2), (0, 8.6), (0, 8.05)], [(.2, .3), (.24, .26), (.34, .32), (.46, .36)], -.14, 'add', .3))
+        out.append(Stroke(Ball(spot(sx, side * 1.3, EYE_UP + low(9.2), .2), (.34, .92, .55)), 'cut', .3))
+        out.append(Stroke(Ball(spot(sx, side * 1.45, low(7.75), -.72), (.95, 1.1, .95)), blend=.5))
+    out.append(Stroke(Ball(spot(sx, 0, low(6.25), -.6), (.8, 1.1, .75)), blend=.5))                              # the chin, round and broad
+    out.append(drawn(sx, [(0, low(z)) for z in (9.9, 9.2, 8.6, 8.05)], [(.2, .3), (.24, .26), (.34, .32), (.46, .36)], -.14, 'add', .3))
     for side in (1, -1):
         def at(*q, k=side):
-            return [(k * a, z) for a, z in q]
+            return [(k * a * 1.02, EYE_UP + low(z)) for a, z in q]
         out.append(drawn(sx, at((.3, 9.95), (.95, 10.12), (1.7, 10.1), (2.4, 9.8)), [.2, .27, .27, .18], -.06, 'add', .2))        # the brow
-        out.append(Stroke(Ball(spot(sx, side * 1.35, 9.12, -.34), (.42, .8, .44)), blend=.05))                # the eye
+        out.append(Stroke(Ball(spot(sx, side * 1.3, EYE_UP + low(9.12), -.34), (.42, .88, .46)), blend=.05))                # the eye
         out.append(drawn(sx, at((.56, 9.14), (.9, 9.42), (1.4, 9.5), (1.85, 9.38), (2.2, 9.1)), [.1, .15, .17, .15, .1], -.06, 'add', .06))     # its lid
         out.append(drawn(sx, at((.66, 8.72), (1.1, 8.55), (1.6, 8.55), (2.1, 8.74)), [.07, .12, .12, .07], -.08, blend=.06))
-        out.append(Stroke(Ball(spot(sx, side * 1.35, 9.06, .08), (.2, .2, .15)), 'cut', .04))                # the pupil
-    out.append(drawn(sx, [(-.66, 7.12), (0, 7.04), (.66, 7.12)], [.1, .17, .1], .06, blend=.04))
+        out.append(Stroke(Ball(spot(sx, side * 1.3, EYE_UP + low(9.06), .08), (.2, .22, .17)), 'cut', .04))                # the pupil
+    out.append(drawn(sx, [(-.62, low(7.08)), (0, low(7.08)), (.62, low(7.08))], [.11, .15, .11], .05, blend=.04))
+    out += [drawn(sx, [(a, low(7.3)), (a, low(6.86))], .12, .06, blend=.04) for a in (-.72, .72)]                    # a nick at each end
     return out
+
+
+def on_cap(sx, points, half, lift=0.0, op='cut', blend=.05):
+    return Stroke(rod([(sx * cap_x(HEAD[1] + a, z, lift), HEAD[1] + a, z) for a, z in points], half), op, blend)
 
 
 def cap(sx):
     """The cap's front: the knob runs down into it as a soft drop, on one side its end lies turned over with a curved line
-    under it, on the other a leaf's mark and two nicks."""
-    lift = CAP_LIFT
-    return [drawn(sx, [(.05, 12.75), (0, 12.2), (-.1, 11.7), (-.25, 11.3)], [(.7, .85), (.45, .7), (.26, .42), (.12, .18)], lift - .12, 'add', .35),
-            drawn(sx, [(.5, 12.45), (1.1, 12.3), (1.75, 12.1), (2.4, 11.7)], [.22, .3, .28, .16], lift - .08, 'add', .25),
-            drawn(sx, [(.45, 12.2), (.7, 11.85), (1.2, 11.75), (1.75, 11.66), (2.3, 11.35)], [.1, .18, .19, .17, .1], lift + .02, blend=.05),
-            drawn(sx, [(-1.95, 11.85), (-1.5, 12.05), (-1.05, 11.95)], [.09, .19, .09], lift + .02, blend=.05),
-            drawn(sx, [(-2.3, 11.5), (-2.0, 11.42)], .12, lift + .02), drawn(sx, [(-1.85, 11.4), (-1.55, 11.34)], .12, lift + .02)]
+    under it, on the other a leaf's mark; along the hem one line."""
+    return [on_cap(sx, [(.05, 12.9), (0, 12.4), (-.1, 11.9), (-.2, 11.4), (-.25, 11.0)], [.75, .62, .48, .34, .2], -.18, 'add', .35),
+            on_cap(sx, [(.6, 12.35), (1.2, 12.2), (1.9, 11.9), (2.5, 11.5)], [.3, .38, .36, .2], -.14, 'add', .3),
+            on_cap(sx, [(.6, 12.0), (.85, 11.65), (1.4, 11.55), (2.0, 11.4), (2.6, 11.0)], [.1, .2, .21, .19, .1], .03),
+            on_cap(sx, [(-2.2, 11.6), (-1.7, 11.85), (-1.2, 11.75)], [.1, .21, .1], .03),
+            on_cap(sx, [(a, hem(a) + .42) for a in np.linspace(-3.1, 3.1, 11)], [.08, *[.13] * 9, .08], .05)]
 
 
 JOINT_R, JOINT_HALF = 13.1, 1.6            # mm: its hollow face from the finger's axis; half its width along the finger
@@ -760,7 +783,8 @@ def patina() -> trimesh.Trimesh:
 
 
 SIZE_LINES = ("size: a round ring mandrel reads 21.6 mm, US 12.3; the band is a D, as the museum's: 77.0 mm round on the inside, 23.6 mm "
-              'wide, so it has room at the sides and can turn on a round finger. Order by the mandrel',)
+              'wide, so it has room at the sides and can turn on a round finger. Order by the mandrel',
+              'width: the 30.1 mm across the two heads is read off the photographs, not given by the museum')
 
 
 def order(light: bool = False) -> Order:
