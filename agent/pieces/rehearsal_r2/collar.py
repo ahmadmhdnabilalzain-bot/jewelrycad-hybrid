@@ -7,9 +7,12 @@ from __future__ import annotations
 
 import manifold3d as m3d
 import numpy as np
+import trimesh
 from scipy.interpolate import CubicSpline, PchipInterpolator
+from scipy.ndimage import gaussian_filter
 from scipy.spatial.distance import cdist
 
+import seats
 from bench import feathering
 from frame import PX_PER_MM, mm
 
@@ -198,22 +201,45 @@ EDGE = [(150, 648), (236, 652), (300, 670), (392, 682), (482, 682), (532, 656), 
         (880, 770), (968, 806), (1100, 850)]
 # the torn edge: broad folded tongues, round at the top, three deep cuts between them and the rest shallow: (where, how deep)
 CUTS = [(264, 14), (332, 20), (398, 24), (501, 62), (745, 22), (788, 56), (869, 20), (922, 26)]
-AXIS_Z, CALM_DEEP, CALM_PITCH = 0.6, 26, 120             # where front and back of the edge meet, mm; the back's tips, crop px
 CUT_PX = 34                                              # half the width over which a cut runs out into the tongues beside it
+CALM_DEEP, CALM_TIPS = 0.20, 8                           # behind, where no photo shows it: low even tips, mm deep, so many in the half round
+RIM_AT = ((2.63, 0.64), (2.75, 3.02))                    # the collar's oval at its top: middle (x, z) and half width, half depth, mm
+REACH, CELL = 5.0, 0.05                                  # the cut's half size and its grid, mm
+
+
+def _height(x: np.ndarray, z: np.ndarray) -> np.ndarray:
+    """How high the collar may stand at (x, z), mm: the edge goes round the collar and its tips run in to the middle, so none
+    of them is a flute that goes straight through."""
+    (cx, cz), (a, b) = RIM_AT
+    turn = np.arctan2((z - cz) / b, (x - cx) / a)
+    at, high = np.array(EDGE, float).T
+    round_ = cx + a * np.cos(turn)                                                            # where this tip stands on the rim, seen from the front
+    crop = (round_ - mm(*shown(0, 0))[0]) / (mm(*shown(1, 0))[0] - mm(*shown(0, 0))[0])
+    edge = np.interp(crop, at, high)
+    torn = np.max([deep * np.clip(1 - np.abs(crop - c) / CUT_PX, 0, 1) ** 2 for c, deep in CUTS], axis=0)
+    per_px = mm(*shown(0, 0))[1] - mm(*shown(0, 1))[1]
+    base = mm(*shown(0, 0))[1] - per_px * edge
+    front, behind = per_px * torn, CALM_DEEP * np.sin(CALM_TIPS * turn) ** 2
+    side = np.clip(0.5 + np.sin(turn) / 0.5, 0, 1)                                            # the two run into each other at the sides
+    return base - (side * front + (1 - side) * behind)
 
 
 def above() -> m3d.Manifold:
-    """All that would stand over the collar's upper edge, right through the neck: cut off before the pearl's bed."""
-    at, high = np.array(EDGE, float).T
-    x = np.union1d(np.linspace(at[0], at[-1], 240), [c for c, _ in CUTS])
-    y = np.interp(x, at, high) + np.max([deep * np.clip(1 - np.abs(x - c) / CUT_PX, 0, 1) ** 2 for c, deep in CUTS], axis=0)
-    line = [mm(*shown(*p))[:2] for p in zip(x, y)]
-    top = line[0][1] + 6
-    ring = [[line[0][0], top], *[p.tolist() for p in line], [line[-1][0], top]]
-    front = m3d.CrossSection([ring], m3d.FillRule.NonZero).extrude(12).translate([0, 0, AXIS_Z])
-    # behind, where no photo shows it: the same height, in low even tips
-    tips = CALM_DEEP * np.sin(np.pi * (x - 300) / CALM_PITCH) ** 2                          # from 300 to 900; further out, at the two sides, the front's own
-    calm = np.where((x > 300) & (x < 900), np.interp(x, at, high) + tips, y)
-    line = [mm(*shown(*p))[:2] for p in zip(x, calm)]
-    ring = [[line[0][0], top], *[p.tolist() for p in line], [line[-1][0], top]]
-    return front + m3d.CrossSection([ring], m3d.FillRule.NonZero).extrude(12 + 1e-3).translate([0, 0, AXIS_Z - 12])
+    """All that would stand over the collar's upper edge: cut off before the pearl's bed."""
+    (cx, cz), _ = RIM_AT
+    n = int(2 * REACH / CELL) + 1
+    x, z = (c + np.linspace(-REACH, REACH, n) for c in (cx, cz))
+    X, Z = np.meshgrid(x, z, indexing='ij')
+    low = np.stack([X, gaussian_filter(_height(X, Z), 0.8), Z], -1).reshape(-1, 3)
+    top = low.copy()
+    top[:, 1] = low[:, 1].max() + 6
+    i = np.arange(n * n).reshape(n, n)
+    a, b, c, d = (q.ravel() for q in (i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]))
+    floor = np.vstack([np.c_[a, b, c], np.c_[a, c, d]])
+    rim = np.r_[i[:-1, 0], i[-1, :-1], i[:0:-1, -1], i[0, :0:-1]]
+    on = np.roll(rim, -1)
+    k = n * n
+    faces = np.vstack([floor, floor[:, ::-1] + k, np.c_[rim, rim + k, on + k], np.c_[rim, on + k, on]])
+    solid = trimesh.Trimesh(np.vstack([low, top]), faces, process=False)
+    solid.fix_normals()
+    return seats.trimesh_to_manifold(solid)

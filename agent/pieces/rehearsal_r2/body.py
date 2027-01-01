@@ -418,6 +418,7 @@ def mount() -> tuple[trimesh.Trimesh, object]:
 
 CREASE, CREASE_R = (1.25, -16.52, 0.81), 0.7           # between belly and leg: a cell there left a film of 0.017 mm behind it
 CELL_FLOOR, CELL_LEFT = 0.27, 0.6                       # gold under a cell over the head pearl, and the least share of a cell that may be left
+RING_BARE = 0.22                                        # mm round a ring's wire where no feather grows
 CELL_CLEAR = 0.26                                       # from a pearl to the first cell: a wall of 0.20 mm beside its bed
 
 
@@ -428,9 +429,10 @@ def cell_spares() -> list:
 
     hole = m3d.Manifold.cylinder(1.9, RING_OUTER / 2 - RING_WIRE, circular_segments=ROUND, center=True)
     crease = m3d.Manifold.sphere(CREASE_R, ROUND).translate(CREASE)
-    rings = []                                          # the rings themselves stay plain wire, as in the photo
+    rings = []                                          # the rings themselves stay plain wire, as in the photo; the wall behind them is chased
+    wire = m3d.CrossSection.circle(RING_WIRE / 2 + RING_BARE, 48).translate([(RING_OUTER - RING_WIRE) / 2, 0]).revolve(ROUND)
     for at in RINGS_PX:
         x, y, z = mm(*at, RING_Z).tolist()
         out = 1.0 if at[0] > HEAD_CENTRE[0] else -1.0
-        rings.append(m3d.Manifold.cylinder(2.2, RING_OUTER / 2 + 0.5, circular_segments=ROUND, center=True).translate([x, y, z]).trim_by_plane((out, 0, 0), out * x - 0.1))
+        rings.append(wire.translate([x, y, z]).trim_by_plane((out, 0, 0), out * x - 0.1))
     return [bed('body', 0.1, CELL_CLEAR), crease, *rings, *(hole.translate(mm(*at, RING_Z).tolist()) for at in RINGS_PX)]
