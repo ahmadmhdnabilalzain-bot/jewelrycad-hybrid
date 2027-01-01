@@ -337,7 +337,8 @@ def index() -> tuple[list[Fact], list[Counter], Counter, float]:
 ASKED_KIND = {'ring': r'(?<!jump )(?<!neck )(?<!split )(?<!end )\brings?\b', 'pendant': r'\b(?:pendants?|lockets?)\b',
               'brooch': r'\bbrooch(?:es)?\b', 'earring': r'\b(?:earrings?|huggies?)\b', 'bracelet': r'\b(?:bracelets?|bangles?)\b',
               'necklace': r'\bnecklaces?\b', 'anklet': r'\banklets?\b', 'cufflinks': r'\bcuff[- ]?links?\b',
-              'tie_bar': r'\btie[- ](?:bar|clip|slide)s?\b'}
+              'tie_bar': r'\btie[- ](?:bar|clip|slide)s?\b',
+              'head_ornament': r'\b(?:tiaras?|diadems?|hair[- ]?(?:combs?|pins?)|tikkas?|passas?|hilals?|head ornaments?)\b'}
 
 
 # sorts of piece and setting inside a kind; a decided row titled for one of them leads only a question about it

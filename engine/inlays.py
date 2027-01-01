@@ -56,6 +56,7 @@ import export
 import recommend
 import seats
 import stone_policy
+import shells
 
 ROOT = Path(__file__).resolve().parents[1]
 KB = ROOT / "knowledge" / "expert"
@@ -1729,7 +1730,7 @@ def split_copies(mesh: trimesh.Trimesh, mask: np.ndarray, n: int):
     if len(big) != n:
         return None
     masks = [lab == i for i in big]
-    bodies = mesh.split(only_watertight=False)
+    bodies = shells.split(mesh)
     vol = np.array([abs(float(b.volume)) if b.is_watertight else float(b.area) for b in bodies])
     order = np.argsort(-vol)
     main = [int(i) for i in order if vol[i] >= COPY_MIN * vol.max()]
