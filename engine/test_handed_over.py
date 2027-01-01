@@ -10,6 +10,7 @@ that a test can afford them. It needs Blender and Node 22.6 or newer.
 import functools
 import hashlib
 import io
+import importlib.util
 import json
 import zipfile
 import math
@@ -20,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -30,7 +32,7 @@ import contract as C
 import field_report as FR
 from jeweller import handbook
 import handed_over as H
-from bench import brief, know, reading, searches
+from bench import brief, know, look, reading, searches
 import render as R
 import saved_work
 import deadline as clock
@@ -83,6 +85,29 @@ def build(photo, light=False):
     made = m.build(photo)
     return replace(made, order=replace(made.order, opened_back=light), built=(('shank.plain', 1), ('head.bezel', 1)))
 """
+# the same build() on a smaller body, for the one hand-over that test_handed_over_folder.py takes its job from
+SMALL_BUILD = BUILD.replace('def build(photo, light=False):', """# rg230's own head (its seat, its stone, its camera) on a plain band, without the curls: their skin on a fine grid made
+# one hand-over take over 20 minutes. Every step of it still runs, for one stone and both weights
+def small(shank=None):
+    wheel = lambda r: m3d.Manifold.cylinder(3.0, r, circular_segments=256, center=True)     # test_jeweller's band
+    band = (wheel(10.4) - wheel(m.BORE / 2)).rotate((90, 0, 0))
+    low = m.BORE / 2 + .3
+    tube = m3d.Manifold.cylinder(m.TUBE_TOP - low, m.TUBE_R, circular_segments=180).translate((0, 0, low))
+    setting, cut = m.seat()
+    man = ((band + tube) - cut).refine_to_length(.08)      # flat cuts only: the gate asks for edges under 0.1 mm
+    at = setting.stones[0][1]
+    gem = m.export.Stone('round', (m.STONE,), tuple(at[:3, 3] + at[:3, 2] * m.seats.girdle_height(m.STONE, 'collet')),
+                         tuple(at[:3, 2]), 'bezel', tuple(at[:3, 0]))
+    collet = m3d.Manifold.cylinder(6, m.TUBE_R + .01, circular_segments=180).translate((0, 0, m.LOW))
+    own = [('shank.plain', m.seats.manifold_to_trimesh(man - collet)),
+           ('head.bezel', m.seats.manifold_to_trimesh(man ^ collet))]
+    return m.seats.manifold_to_trimesh(man), [gem], own
+
+
+m.solid, m.plain = small, lambda shank: {{'plain_arc_deg': 120}}      # the seat's hole opens the band under the stone
+
+
+def build(photo, light=False):""")
 SIZES = """
 - {name: finger, mm: 17.35, source: order}
 - {name: thinnest wall, mm: 1.0, source: photo}
@@ -102,14 +127,32 @@ def photo(to: Path) -> Path:
     return to
 
 
+def own_photo(to: Path) -> Path:
+    """The photo of the body that SMALL_BUILD makes: our render of it from the build's camera, cut out."""
+    script = to.with_suffix('.py')
+    script.write_text(SMALL_BUILD.format(example=str(RG230 / 'build.py')), encoding='utf-8')
+    spec = importlib.util.spec_from_file_location('small_body', script)
+    made = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(made)
+    metal, stones, _ = made.small()
+    px, seen = 1106, made.m.CAMERA
+    k = px / seen.width
+    cam = replace(seen, focal=seen.focal * k, cx=seen.cx * k, cy=seen.cy * k, width=px, height=px)
+    png = look.render(metal, look.gems(stones), cam, to.parent / 'own', 'rose', views=('photo',), size=px)['photo']
+    im = np.asarray(look.on_white(png).resize((2212, 2212), Image.LANCZOS))
+    alpha = ((im.min(2) < 243) & (im.max(2) > 30)).astype(np.uint8) * 255
+    Image.fromarray(np.dstack([im, alpha]), 'RGBA').save(to)
+    return to
+
+
 def handed_over(root: Path) -> Path:
     """The job folder as an agent leaves it: order.json, handover/try_1, result.json."""
     job = root / 'job'
-    prepare(job, photo(root / 'cut.png').read_bytes(), PARAMS, root / 'work_prepare')
+    prepare(job, own_photo(root / 'cut.png').read_bytes(), PARAMS, root / 'work_prepare')
     order = json.loads((job / 'order.json').read_text())
     assert order == ORDER, order
     order = {k: v for k, v in order.items() if k in ORDER_FIELDS}
-    (job / 'bench/build.py').write_text(BUILD.format(example=str(RG230 / 'build.py')), encoding='utf-8')
+    (job / 'bench/build.py').write_text(SMALL_BUILD.format(example=str(RG230 / 'build.py')), encoding='utf-8')
     (job / 'bench/reading.yaml').write_text(READING, encoding='utf-8')
     (job / 'bench/sizes.yaml').write_text(SIZES, encoding='utf-8')
     shop = Workshop(job / 'bench', sandbox=False)
@@ -163,6 +206,12 @@ def refused(job: Path, params: dict, work: Path, *said: str) -> None:
         assert all(w in str(e) for w in said), e
     else:
         raise AssertionError(f'delivered, and should have been refused: {said}')
+
+
+def with_pictures(job: Path) -> None:
+    """The recommended file's catalogue pictures, for a test that takes them as given: it may run on a job of its own."""
+    if not (job / 'handover/try_1/catalogue/recommended/drawn.sha256').is_file():
+        H.render(job, 'recommended')
 
 
 def test_a_handed_over_folder_is_a_delivery_the_app_sells(job: Path, root: Path):
@@ -273,6 +322,7 @@ def test_a_folder_that_is_not_what_was_signed_off_is_refused(job: Path, root: Pa
         refused(folder, PARAMS, root / 'refused', 'changed after')
 
     held = copy_of(job, root / 'held')          # an open camera line holds the piece for a person
+    with_pictures(held)                         # a delivery is composed before it is held: it needs the pictures
     signed = held / 'handover/try_1/standard/sign_off.json'
     said = json.loads(signed.read_text())
     said['remarks'] = [*said['remarks'], 'OPEN: camera not proven: the outline is off']
@@ -292,7 +342,7 @@ def test_a_folder_that_is_not_what_was_signed_off_is_refused(job: Path, root: Pa
 def test_pictures_that_run_out_of_time_keep_the_stl(job: Path, root: Path):
     """RJ-01: a render that outlasts its time is stopped, with Blender, and said; the signed-off files stay."""
     slow = copy_of(job, root / 'slow')
-    shutil.rmtree(slow / 'handover/try_1/catalogue')
+    shutil.rmtree(slow / 'handover/try_1/catalogue', ignore_errors=True)          # none may be there to begin with
     stl = next((slow / 'handover/try_1/standard').glob('*.stl'))
     signed, real, mark = stl.read_bytes(), R.render_job, root / 'blender.pid'
 
@@ -694,7 +744,7 @@ def small_pictures() -> None:
         R.PRESETS[name] = R.PRESETS[name] | {'size': 512, 'samples': 8}
 
 
-if __name__ == '__main__':     # the tests that take a finished job run in test_handed_over_folder.py: together, over 25 minutes
+if __name__ == '__main__':     # the tests that take a finished job run in test_handed_over_folder.py: too long together
     small_pictures()
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
