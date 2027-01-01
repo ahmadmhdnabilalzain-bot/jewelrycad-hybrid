@@ -150,7 +150,7 @@ SOFT = 0.9                 # cells: takes the grid's steps out of the valley flo
 ACUTE = 0.62               # the distance's slope on the middle of a corner of 76 degrees: wider ones stay as they are drawn
 CORE, RAMP = 2.0, 3.0      # cells round a crevice in which the filling stands whole, and those in which it runs out
 AT = 5                     # cells round a given point in which its corner counts as a crevice
-CHUNK = 110                # planes of the grid worked on at a time
+CHUNK = 40                 # planes of the grid worked on at a time: memory goes with it, the result does not (sunflower: 9.9 GB at 110)
 
 
 @dataclass
