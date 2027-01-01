@@ -19,3 +19,17 @@
   proof: the detail check passes with 0 faults of the writing
   element: lettering
   piece: met453205
+- what: the walls of every stroke were lumpy every 0.2 to 0.4 mm, with small spurs, though no stroke was wrong
+  seen: by the lead, matt picture at full size beside the photo; our own check passed it
+  cause: the edge was the photo's pixels, only blurred; the check of the writing asks which strokes there are, not how clean they are
+  cure: bench.graver draws each edge as few even curves that run on into sharp corners; wax and chips are on a hand list
+  proof: on the finished metal the waves along the walls went from 0.033 to 0.009 mm at p90, the writing still has 0 faults; test_graver.py
+  element: lettering
+  piece: met453205
+- what: a comb of gold 0.001 mm thick stood in a cut, and later beads glittered along the bottoms of the cuts
+  seen: castability's paper-thin warning at one place; the beads in the matt picture
+  cause: a flat outline split into triangles has long thin ones, and bending them down makes ridges; an even grid with every cell split the same way makes beads
+  cure: the floor is an even grid, each cell folded along the cut's bottom; the outline then trims it
+  proof: no paper-thin place in either weight, and no beads in the same matt picture
+  element: lettering
+  piece: met453205

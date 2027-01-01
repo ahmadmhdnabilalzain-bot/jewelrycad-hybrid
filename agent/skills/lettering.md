@@ -33,6 +33,7 @@ No answer yet: hand over with the word named as open. A wrong sacred word is not
 | Name ring | `lettered_band(text, 'raised', id_mm)` |
 | Word on your own piece | `bench.words.Words(..)`, `words.lay`, `words.problems` |
 | Writing copied from a photo, nobody gives the text | `bench.traced`: `read`, `Mend` for hidden places, `cut` + `compare` on the finished metal; a reader still approves the picture |
+| Its edges, cut as a graver cuts them | `bench.graver.fair(loop, free=, sharp=)` on every traced edge before the cut, `dot` for its dots; then `ripple` under 0.01 mm at p90, and `traced.compare` again |
 
 - `height` is a capital H (the alif stands near it). At 5 mm `محمد` is about 19 x 3.5 mm, at 10 mm about 33 x 6 mm;
   Latin `Sara` as a cut-out refuses at 5 mm (necks under 0.6) and holds at 8. Read the refusal: it names what to change.

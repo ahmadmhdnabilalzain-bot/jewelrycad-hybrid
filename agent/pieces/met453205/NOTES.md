@@ -7,6 +7,9 @@
 - The original is silver (cast and engraved, 29 mm high, 27 mm across, 17 g). Ours is 22k gold. The same solid in silver would weigh 16.7 g: the hidden sides are read about right.
 - Front from DP299947.jpg, thickness, stem and ball from DP304313.jpg. Cut the first down with `python build.py cut DP299947.jpg front.png`.
 - Cast: the whole face with its wide lines, border and star. Recut by hand after casting: every line under 0.3 mm (small names in the middle, points of dots, thin ends).
+- The edges are cut as a graver cuts them (`bench.graver`): long clean curves between sharp corners. The photo's edge is followed to 0.034 mm on 99 % of the plain walls. Further off: corners run out sharp where the photo rounds them, and wax (up to 0.155 mm, at 405, 716); one plain place, 0.077 mm at 671, 484. The hand list is edges.py.
+- `photo.yaml` names the museum's whole picture with the seal's outline; the build takes that one or the cut-down one.
+- Two sprues: the main one on the ball, a second where the stem meets the plate. Never on the face.
 - Depth of the cuts is ours, 0.32 mm: one light does not tell it.
 - The tool for the writing is `bench.traced`: it cuts a slice of the finished metal and compares it with the photo, stroke by stroke. A fault stops the build.
 - The light one keeps every outline. Its gold comes out of the stem from the back flat, the one side neither photo shows: an open pocket, 1 mm of gold round it. A first light one with a thinner stem was refused: it showed.
@@ -23,6 +26,7 @@
 | 1436, 527 | powder in the end of the stroke; it may touch the next one |
 | 814, 616 | three or four graver scratches side by side, drawn as the one stroke they make |
 | 395, 369 | a ridge thinner than 0.1 mm between two cuts: drawn as one cut |
+| 217, 1243 | the dot's point stands a hair beside the border line (left as gold) |
 | 200, 1113 | the dot's point stands a hair beside the letter (left as gold) |
 | 635, 749 | the dot stands a hair below the stroke (left as gold) |
 | 459, 1222 | the dot stands a hair beside the letter (left as gold) |

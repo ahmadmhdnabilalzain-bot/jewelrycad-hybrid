@@ -18,6 +18,7 @@ from PIL import Image
 from scipy import ndimage as nd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
+import edges
 from bench.traced import Mend, clean, filled, mended, read
 
 AT, WINDOW = (1080, 1010), (1720, 1700)
@@ -117,12 +118,14 @@ BARE = [
     ([(868, 766), (888, 766), (894, 778), (896, 787), (875, 792)], 'rust'),
     ([(1162, 1383), (1169, 1383), (1169, 1402), (1162, 1402)], 'a scratch'), ([(691, 732), (702, 732), (700, 742), (693, 743)], 'a hair'),
     ([(968, 727), (970, 727), (975, 758), (972, 758)], 'the bright edge between the stroke\'s end and the ring')]
-BARE_UNSURE = [([(197, 1109), (202, 1106), (205, 1116), (197, 1121)], 'the dot\'s point stands a hair beside the letter'),
+BARE_UNSURE = [([(209, 1235), (212, 1234), (224, 1254), (221, 1256)], 'the dot\'s point stands a hair beside the border line'),
+               ([(197, 1109), (202, 1106), (205, 1116), (197, 1121)], 'the dot\'s point stands a hair beside the letter'),
                ([(625, 747), (645, 747), (645, 751), (625, 751)], 'the dot stands a hair below the stroke'),
                ([(457, 1212), (461, 1212), (463, 1233), (458, 1233)], 'the dot stands a hair beside the letter')]
+EDGES = [(p, True, 'wax or glare hides the edge of the cut') for p in edges.CUT] + [(p, False, 'a stain or shadow looks cut') for p in edges.BARE]
 SPOT = np.array([(-11, -8), (11, -8), (11, 8), (-11, 8)])
 MENDS = tuple(Mend(tuple(map(tuple, SPOT + p)), True, 'a speck of wax or dust shines in the cut') for p in SPECKS) + tuple(Mend(tuple(p), add, why, sure) for rows, add, sure in ((CUT, True, True), (CUT_UNSURE, True, False), (BARE, False, True),
-                                                                      (BARE_UNSURE, False, False)) for p, why in rows)
+                                                                      (BARE_UNSURE, False, False)) for p, why in rows) + tuple(Mend(tuple(p), add, why) for p, add, why in EDGES)
 DOUBTS = (((703, 358), 'a dot, or the end of the stroke it touches?'), ((1518, 1158), 'the dot\'s right point touches the border line'),
           ((1488, 1205), 'the dot\'s right point touches the border line'),
           ((570, 742), 'a thin line joins the frame and the letter: a slip of the graver, or meant?'),

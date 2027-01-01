@@ -27,9 +27,10 @@ from skimage import measure
 from skimage.morphology import disk, skeletonize
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[3] / 'engine')]
+import edges
 import seats
 import writing
-from bench import look, traced
+from bench import graver, look, traced
 from bench.bail import Bail
 from bench.camera import facing
 from bench.checklist import Order
@@ -37,6 +38,7 @@ from bench.piece import Piece, own_photo
 from bench.sizes import size
 
 PHOTO_MARK = '1720x1700:00f0005c05de0cb714cf2f19551125156553265922770c930ccf018e027800e007003e807a20f208cb30d0e6aa24d2289aac8924cc88d324e2307a3039800f00'
+WHOLE_MARK = '3909x3423:0000000000000000000000e000b001700370043002b0006000c00000000000000000000000000000010007000f000c8018800a000d000e000300000000000000'      # the same, not cut down: photo.yaml
 K, MIDDLE = writing.PX_PER_MM, (860.0, 832.0)
 LOOKS_UP = 10.0                          # degrees: the photo sees the plate's lower side, and the ring 1.5 % flat
 MARGIN = 0.32                            # mm from the border line to the plate's edge
@@ -48,11 +50,11 @@ BACK = 1                                 # the stem's back flat looks this way a
 BALL, BALL_AT, HOLE = size('ball'), 24.7, size('hole')
 HOLE_TURN = -48.0                        # degrees on the face's plane: the way the hole runs, square to the stem's wide sides
 DEEP, STEEP = size('cut deep'), np.tan(np.radians(62))                   # the graver's floor, and its walls
-FINE = 0.035                             # mm: the cuts' own mesh
+FINE = .025                             # mm: the cuts' own mesh
 SMOOTH = 0.0006                          # mm: what the mesh may be simplified by
 ROUND = 0.03                             # mm: the graver's point and the foot of its walls
 HAIR = 3                                 # px each side of the middle of a hairline, or of a hair's breadth of gold between two cuts: 0.12 mm
-EVEN = 2.4                               # px: the cuts' edges are evened over this, or their walls look beaded in the light
+EVEN = 1.2                               # px: only the pixels' own stairs; the grain is taken out by bench.graver
 CHAIN = 1.2
 RECUT = 0.3                              # mm: a line narrower than this is recut by hand after casting
 
@@ -95,14 +97,39 @@ def _hairs(mask: np.ndarray) -> np.ndarray:
 
 
 @lru_cache(maxsize=2)
-def outlines(photo) -> m3d.CrossSection:
-    """The cuts' edges in mm: only the pixels' own stairs are smoothed away, and a hair is as wide as a graver's finest line."""
+def traced_loops(photo) -> list[np.ndarray]:
+    """The cuts' edges in mm as the photo's pixels have them, a hair as wide as a graver's finest line."""
     seen = marks(photo)[0]
     kept = (seen & ~_hairs(~seen)) | _hairs(seen)
     soft = nd.gaussian_filter(kept.astype(float), EVEN)
     loops = [to_mm(c[:, ::-1] - 1) for c in measure.find_contours(np.pad(soft, 1), .5)]
-    loops = [np.asarray(shapely.LineString(p).simplify(SMOOTH).coords)[:-1] for p in loops if len(p) > 8]
-    return m3d.CrossSection(loops, m3d.FillRule.EvenOdd)
+    return [np.asarray(q) for q in m3d.CrossSection([p[:-1] for p in loops if len(p) > 8], m3d.FillRule.EvenOdd).to_polygons()]
+
+
+@lru_cache(maxsize=2)
+def graved(photo) -> tuple:
+    """(edge, how far each of its points is from the photo's edge, whether it is a dot) of every cut, as a graver leaves it."""
+    smooth = [(*to_mm(np.array([[x, y]]))[0], r / K) for x, y, r in edges.SMOOTH]
+    sharp = [tuple(p) for p in to_mm(np.array(edges.SHARP, float))]
+    dots, out = [to_mm(np.array(q, float)) for q in edges.DOTS], []
+    for q in traced_loops(photo):
+        size_mm, middle = np.ptp(q, axis=0).max(), q.mean(0)
+        mine = [d for d in dots if np.linalg.norm(d.mean(0) - middle) < .3] if size_mm < 1.2 else []
+        got = graver.dot(q, mine[0]) if mine else graver.dot(q) if size_mm < 1 and graver.area(q) > 0 else None
+        if got is None:
+            on = lambda p, r: np.linalg.norm(q - p[:2], axis=1).min() < r
+            edge, moved = graver.fair(q, free=[p for p in smooth if on(p, p[2])], sharp=[p for p in sharp if on(p, .12)])
+        else:
+            edge, moved = got[0], np.full(len(got[0]), got[1])
+        out.append((edge, moved, got is not None))
+    return tuple(out)
+
+
+@lru_cache(maxsize=2)
+def outlines(photo) -> m3d.CrossSection:
+    """The cuts' edges in mm."""
+    lines = [np.asarray(shapely.LineString(np.vstack([q, q[:1]])).simplify(SMOOTH).coords)[:-1] for q, _, _ in graved(photo)]
+    return m3d.CrossSection(lines, m3d.FillRule.EvenOdd)
 
 
 @lru_cache(maxsize=2)
@@ -126,15 +153,26 @@ def depths(photo) -> np.ndarray:
 def cuts(photo) -> m3d.Manifold:
     """The graver's cuts: walls that lean, a V where the line is thin and a floor where it is wide."""
     flat, deep = outlines(photo), nd.spline_filter(depths(photo), 3)
-
-    def sink(v):
-        v = np.array(v)
-        low = v[:, 2] < .025
-        v[low, 2] = -nd.map_coordinates(deep, to_px(v[low, :2])[:, ::-1].T, order=3, prefilter=False)
-        v[~low, 2] = .05
-        return v
+    # the floor on an even grid: a flat outline cut into triangles has long thin ones, which bend into ridges 0.001 mm thick
+    x0, y0, x1, y1 = flat.bounds()
+    nx, ny = (int(np.ceil((b - a) / FINE)) + 7 for a, b in ((x0, x1), (y0, y1)))
+    x, y = np.meshgrid(x0 + (np.arange(nx) - 3) * FINE, y0 + (np.arange(ny) - 3) * FINE)
+    at = np.c_[x.ravel(), y.ravel()]
+    low = -nd.map_coordinates(deep, to_px(at)[:, ::-1].T, order=3, prefilter=False, mode='nearest')
+    i = np.arange(nx * ny).reshape(ny, nx)
+    a, b, c, d = (q.ravel() for q in (i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]))
+    flip = np.abs(low[b] - low[d]) < np.abs(low[a] - low[c])        # each cell folds along the cut's bottom, not across it
+    top = np.r_[np.where(flip[:, None], np.c_[a, b, d], np.c_[a, b, c]), np.where(flip[:, None], np.c_[b, c, d], np.c_[a, c, d])] + nx * ny
+    rim = np.r_[i[0, :-1], i[:-1, -1], i[-1, :0:-1], i[:0:-1, 0]]
+    nxt = np.roll(rim, -1)
+    faces = np.r_[top, top[:, ::-1] - nx * ny, np.c_[rim, nxt, nxt + nx * ny], np.c_[rim, nxt + nx * ny, rim + nx * ny]]
+    points = np.r_[np.c_[at, low], np.c_[at, np.full(len(at), 1.0)]]
+    under = m3d.Manifold(m3d.Mesh(points.astype(np.float32), faces.astype(np.uint32)))
+    if under.status() != m3d.Error.NoError:
+        raise ValueError(f'the cuts\' floor is not a solid: {under.status()}')
     # a hair wider than the cut, so that its walls run up through the face: starting on the face they would leave slivers
-    return flat.offset(.015, m3d.JoinType.Round).extrude(.05).refine_to_length(FINE).warp_batch(sink).simplify(SMOOTH)
+    wall = flat.offset(.015, m3d.JoinType.Round).extrude(DEEP + .15).translate((0, 0, -DEEP - .1))
+    return (under ^ wall).simplify(SMOOTH)
 
 
 def plate_outline() -> shapely.Polygon:
@@ -255,6 +293,8 @@ def remarks(photo) -> tuple:
         f'the thinnest {thin:.2f} mm): the small names in the middle, the dots\' points and the strokes\' thin ends. The wide '
         f'lines and the border are cast, {DEEP:g} mm deep, and only cleaned',
         'the graver follows the cast line and adds nothing: every dot and every gap is on the picture',
+'two sprues: the main one on the ball, a second where the stem meets the plate (on the light one beside the stem, on the '
+        'plate\'s back): both are heavy and the neck between them is thin. Never on the face or on the plate\'s rim',
         'cord or ring, not on the photo and not in the weight: up to 2.5 mm passes the hole',
         f'places on the photo hidden by wax, powder or shadow, followed by eye: {len(told)}; {sum("NOT SURE" in t or "look at" in t for t in told)} '
         'of them are for the reader to look at (NOTES.md lists them)')
@@ -265,7 +305,8 @@ POCKET = (f'the light one: an open pocket in the stem\'s back flat, {WALL:g} mm 
 
 
 def build(photo, light: bool = False) -> Piece:
-    own_photo(photo, PHOTO_MARK)
+    size = Image.open(photo).size
+    own_photo(photo, PHOTO_MARK if size == writing.WINDOW else WHOLE_MARK)
     man = solid(photo, light)
     if faults := check_writing(photo, man):
         raise ValueError(f'the writing is not the photo\'s, {len(faults)} places: ' + '; '.join(map(str, faults[:12])))
@@ -277,6 +318,8 @@ def build(photo, light: bool = False) -> Piece:
     order = Order('pendant', '22k', 'yellow', design='met453205', seal=True, bail=Bail((0, BALL_AT, 0), 'Z', CHAIN),
                   length_mm=round(float(np.ptp(metal.bounds[:, 1])), 1))
     cam = camera()
+    if size != writing.WINDOW:                                                # the museum's whole picture: the same view, moved
+        cam = replace(cam, cx=cam.cx + writing.AT[0], cy=cam.cy + writing.AT[1], width=size[0], height=size[1])
     cam = replace(cam, overlap=look.outline(photo, cam, metal)['overlap'])
     return Piece(metal, [], order, cam, [], plated=(('oxidised', black), ('satin_yellow', face)), remarks=remarks(photo) + ((POCKET,) if light else ()),
                  built=(('seal plate', 1), ('stem', 1), ('drilled ball', 1)))

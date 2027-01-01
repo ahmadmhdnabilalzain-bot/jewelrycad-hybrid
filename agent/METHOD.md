@@ -109,6 +109,7 @@ First, before any of it: **one casting or parts?** ([page](skills/assembly.md)).
 | Stones set before or after casting | after, unless the order says before: [page](skills/stones.md); the sign-off refuses seats cut for the other way |
 | A name or a word, any script, raised or engraved, read back from the solid | `bench.words` ([page](skills/relief.md)) |
 | Writing already on the piece, no text given: traced from the photo, and the finished metal checked against it stroke by stroke | `bench.traced` ([page](skills/lettering.md)) |
+| The edges of a traced cut (engraving, seal, pierced outline) come out lumpy every 0.2 to 0.4 mm: the pixel's grain | `bench.graver`: `fair` (clean curves, sharp corners), `dot`, `ripple` ([page](skills/lettering.md)) |
 | Signs, monograms drawn by hand, crossed strokes, rim, trench and medallion; dished discs (`relief.dished`) | `bench.relief` ([page](skills/relief.md)) |
 | A museum piece seen from several sides; a traced sheet with openings | `bench.views`, `bench.prism` ([page](skills/museum_views.md)) |
 | Plumage, scales or locks in rows, raised, with enamel cells | `bench.feathering` (`rows` lays them on the photo's outline, `chase` raises and fills) |
