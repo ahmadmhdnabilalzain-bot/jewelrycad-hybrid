@@ -16,7 +16,7 @@ from pathlib import Path
 import manifold3d as m3d
 import numpy as np
 import trimesh
-from scipy.interpolate import PchipInterpolator, splev, splprep
+from scipy.interpolate import splev, splprep
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 from shapely import contains_xy
 from shapely.affinity import rotate, translate
@@ -60,9 +60,10 @@ PILLOW_R = [(1348, 968), (1310, 916), (1255, 881), (1188, 870), (1138, 882), (11
             (1304, 1019)]
 BAR = -1.25                            # how far back the bar goes
 # the ribs between the petals, from the collet outwards
-RIBS = [((1030, 1160), (1050, 1010)), ((1145, 1205), (1225, 1070)), ((1185, 1257), (1380, 1255)), ((1185, 1368), (1375, 1412)),
-        ((1152, 1455), (1290, 1600)), ((1070, 1490), (1076, 1660)), ((905, 1490), (903, 1660)), ((835, 1462), (740, 1600)),
-        ((800, 1390), (600, 1388)), ((800, 1300), (600, 1262)), ((835, 1205), (715, 1095)), ((938, 1160), (900, 1010))]
+RIBS = [((1030, 1160), (1050, 1010)), ((1139, 1201), (1221, 1068)), ((1185, 1276), (1380, 1236)), ((1185, 1368), (1375, 1412)),
+        ((1148, 1459), (1287, 1603)), ((1066, 1490), (1075, 1660)), ((904, 1490), (902, 1660)), ((830, 1459), (736, 1597)),
+        ((800, 1379), (600, 1407)), ((799, 1305), (604, 1241)), ((836, 1204), (715, 1095)), ((938, 1160), (900, 1010))]
+CRESTED = RIBS[1:11]                   # these end in one straight round crest; the other two are the arches' own sides
 
 RUBY, FLAT = 'ruby', 'diamond'
 OVAL = ((987, 1333), (287, 275))       # the large stone: middle and size, px
@@ -113,14 +114,15 @@ CREST = [(0, 185), (12, 187), (22, 178), (30, 180), (40, 178), (50, 173), (60, 1
          (240, 181), (250, 172), (260, 166), (270, 164), (280, 168), (300, 168), (310, 177), (320, 185), (326, 181), (334, 190), (345, 190), (352, 186)]
 # the fine ridges between its 16 facets, degrees, counted on both front views unrolled: clear on the black-and-white one from 139 to 320
 RIDGES = (4, 24, 46, 70, 93, 115, 139, 161, 183, 207, 229, 251, 272, 296, 320, 342)
-SCOOP = 0.15                           # every facet is hollowed this deep between its ridges, from the crest down to the stone
-DRAWN_IN = 0.12                        # the crest bows out between the ridges by this much
+SCOOP, SCOOP_STONE = 0.24, 0.17        # every facet is hollowed this deep between its ridges, and this deep where it meets the stone
+RIM_EVEN = 0.3                         # of the hollow's depth is left at the crest: the rim itself runs evenly round, without teeth
+DRAWN_IN = 0.1                         # the crest bows out between the ridges by this much
 # the raised rounded rims over the three upper petals and round the bud, px along their crests
 ARCHES = {'petal 12': [(784, 1125), (782, 1085), (800, 1048), (842, 1033), (880, 1036), (905, 1052)],
           'petal 1': [(936, 1150), (924, 1095), (914, 1045), (927, 1020), (957, 1010), (987, 1008), (1020, 1012), (1040, 1034), (1043, 1085), (1044, 1145)],
           'petal 2': [(1058, 1048), (1080, 1034), (1112, 1030), (1150, 1043), (1184, 1075), (1192, 1110)]}
 # the waist from the bead down into the bud: px down the photo, height of its middle, half its width, half its depth, mm
-WAIST = [(700, -1.35, 1.36, 1.25), (745, -1.35, 1.34, 1.2), (790, -1.35, 1.4, 1.05), (840, -1.3, 1.3, 0.7), (880, -1.3, 1.0, 0.4)]
+WAIST = [(700, -1.35, 1.08, 1.15), (742, -1.35, 1.3, 1.2), (790, -1.35, 1.4, 1.05), (840, -1.3, 1.3, 0.7), (880, -1.3, 1.0, 0.4)]
 BUD_TRAY = [(926, 1012), (916, 965), (905, 920), (901, 880), (907, 845), (930, 814), (960, 797), (985, 794), (1012, 803), (1036, 828), (1049, 860), (1054, 900),
             (1044, 950), (1032, 1012)]                             # inside the bud's rim, open at its foot
 
@@ -132,15 +134,18 @@ OVER = 0.15                            # the tray's floor ends this far over a f
 OVER_AT = {'petal 6': 0.18, 'petal 12': 0.18, 'bud': 0.2}     # and here, where a dent in the outline takes the upright side higher
 HELD_AT = {'petal 7': 0.45}            # as CABOCHON_HELD
 CABOCHON_HELD = 0.42                   # and this far over a domed stone's back
-LIFT, LIFT_WIDE = size('raised lip'), 0.36             # the lip cast round every stone on that floor: the setter pushes it over the edge
+LIFT, LIFT_WIDE = size('raised lip'), 0.38             # the lip cast round every stone on that floor: the setter pushes it over the edge
 PUSHED = -0.01                         # what is left of it when it is pushed over: a shallow burnished hollow
 RUN, RUN_ABOVE = 0.3, 0.3              # a tray's floor rises this much a mm away from the stone: the petals', the bud's and the leaves'
 RIM, RIB = 0.45, 0.28                  # the flower's edge, and the ribs' tops
+RIB_R, RIB_TOP = (0.09, 0.2), (-0.06, 0.04)   # the round crest laid along each rib: thinner and lower where a stone stands close, for the pusher
+LEAN_CENTRE, LEAN_SMALL = 0.15, 0.055   # set, the gold leans at least this far in over a stone's widest line
 LEAN = 0.5                            # the trays' sides slant: mm out for a mm up
 BACK, BELLY = -size('back at its deepest'), -0.7             # the deepest place of the domed back, and where the flower is widest
 COLLET_TOP, COLLET_SEAT = 0.66, -0.33
-COLLET_LOW = 0.4                       # the collar's height at the stone, where a scoop's middle still touches well above its widest line: one slope from there to its crest
-CENTRE_HIDDEN = 0.16                   # the large stone draws in slowly: the gold goes this far over its widest line
+COLLET_LOW = 0.45                      # the collar's height at the stone, where a scoop's middle still touches well above its widest line: one slope from there to its crest
+CENTRE_LIFT_WIDE = 0.52                # its lip is wider than the small ones': more gold is pushed over
+CENTRE_HIDDEN = 0.172                  # the large stone draws in slowly: the gold goes this far over its widest line
 COLLET_SIDE = 0.08                     # its outside is nearly upright, as its shade on the photo shows: mm out for a mm down
 COLLET_FOOT = 0.07                     # how much wider than its crest it stands on the trays' floor
 ROOM = 0.32                            # a tray's rim stands at least this far off its stone, for the pusher
@@ -265,9 +270,9 @@ class Pod:
         return smooth_max(dome, p[:, 2] - self.top - self.swell * (1 - np.clip(u, 0, 1) ** 2), self.round)
 
 
-def lip(out: np.ndarray) -> np.ndarray:
+def lip(out: np.ndarray, wide: float = LIFT_WIDE) -> np.ndarray:
     """The raised lip round a stone, 1 high, by the distance from the stone's edge: a flat top, then a round fall."""
-    return 0.5 + 0.5 * np.cos(np.pi * np.clip((out - 0.5 * LIFT_WIDE) / (0.75 * LIFT_WIDE), 0, 1))
+    return 0.5 + 0.5 * np.cos(np.pi * np.clip((out - 0.5 * wide) / (0.75 * wide), 0, 1))
 
 
 @dataclass(frozen=True)
@@ -296,22 +301,19 @@ class Tray:
         return smooth_max(side, (floor - p[:, 2]) / np.hypot(1, self.run), self.round)
 
 
-def round_the_stone(table) -> PchipInterpolator:
-    """A reading round the large stone, degrees against mm, closed on itself."""
-    t, v = np.array(sorted(table), float).T
-    t, v = np.r_[t - 360, t, t + 360], np.tile(v, 3)
-    return PchipInterpolator(np.radians(t), v)
-
-
 def crest() -> Polygon:
     """The collar's pressed edge, seen from the front."""
     turn = np.linspace(0, 2 * np.pi, 720, endpoint=False)
-    far = gaussian_filter(round_the_stone(CREST)(turn), 5, mode='wrap') / PX_PER_MM + 0.1             # its rounding takes about that much off again
+    a, v = np.array(CREST, float).T                             # the readings' even course: four waves round; what is left is wear, 0.08 mm
+
+    def waves(at):
+        return np.column_stack([np.ones_like(at)] + [g(k * at) for k in range(1, 5) for g in (np.cos, np.sin)])
+    far = waves(turn) @ np.linalg.lstsq(waves(np.radians(a)), v, rcond=None)[0] / PX_PER_MM + 0.1     # its rounding takes about that much off again
     at = np.radians(RIDGES)
     at = np.r_[at[-1] - 2 * np.pi, at, at[0] + 2 * np.pi]
     k = np.clip(np.searchsorted(at, turn) - 1, 0, len(at) - 2)
     middle = 2 * (turn - at[k]) / (at[k + 1] - at[k]) - 1         # -1 and 1 at the creases: between them the edge bows out
-    far = far - DRAWN_IN * np.abs(middle) ** 2.5
+    far = far - DRAWN_IN * middle ** 2
     return Polygon(mm(OVAL[0]) + far[:, None] * np.stack([np.cos(turn), np.sin(turn)], 1))
 
 
@@ -349,16 +351,18 @@ class Collet:
         inside = chord(near)
         share = np.clip((far - inside) / (chord(out) - inside), -0.2, 1.3)
         across = 2 * a / (a + b) - 1
-        return COLLET_LOW + (COLLET_TOP - COLLET_LOW) * share - SCOOP * (1 - np.abs(across) ** 3)
+        s = np.clip(share, 0, 1)
+        deep = (SCOOP_STONE + (SCOOP - SCOOP_STONE) * np.sin(np.pi * s / 2)) * (1 - (1 - RIM_EVEN) * s ** 4)
+        return COLLET_LOW + (COLLET_TOP - COLLET_LOW) * share - deep * (1 - np.abs(across) ** 3)
 
     def distance(self, p: np.ndarray) -> np.ndarray:
         d, out, z = self.inner(p), self.outer(p), p[:, 2]
         x, y = p[:, 0] - self.middle[0], p[:, 1] - self.middle[1]
         turn, far = np.arctan2(y, x) % (2 * np.pi), np.hypot(x, y)
         soft = 0.03 / np.maximum(far, 1.0)                       # no crease is sharper than a tool leaves it
-        top = np.mean([self._face((turn + s * soft) % (2 * np.pi), far) for s in (-1, 0, 1)], axis=0) + self.lift * lip(d)
+        top = np.mean([self._face((turn + s * soft) % (2 * np.pi), far) for s in (-1, 0, 1)], axis=0) + self.lift * lip(d, CENTRE_LIFT_WIDE)
         wall = (out - COLLET_SIDE * (COLLET_TOP - z)) / np.hypot(1, COLLET_SIDE)
-        return smooth_max(smooth_max((z - top) / np.hypot(1, 0.5), wall, 0.14), self.foot - z, 0.05)
+        return smooth_max(smooth_max((z - top) / np.hypot(1, 0.5), wall, 0.18), self.foot - z, 0.05)
 
 
 @dataclass(frozen=True)
@@ -480,6 +484,13 @@ def body(lift: float = LIFT) -> tuple:
         s = next(s for s in placed()[1:] if c.contains(Point(s.at)))
         c, name = c.union(s.area(ROOM)), s.name
         work.append(Stroke(Tray(Plan(c), low[name], round=0.42, stone=beds[name], run=RUN, lift=lift), 'cut', 0.24))
+    inside = closed(FLOWER).buffer(-0.3)
+    for a, b in CRESTED:                                        # one even crest along each rib, from under the collar into the flower's rim
+        line = LineString([mm(a), mm(b)]).intersection(inside)
+        ends = np.array(line.coords)[[0, -1]]
+        r = float(np.clip(min(line.distance(s.area()) for s in placed()) - 0.22, *RIB_R))
+        high = float(np.interp(r, RIB_R, RIB_TOP))
+        work.append(Stroke(Limb([(*(ends[0] + k * (ends[1] - ends[0])), high - r - 0.05 * k) for k in (0, .33, .67, 1)], r), blend=0.1))
     centre = stones['centre']
     work.append(Stroke(Collet(Plan(centre.area(), 2.6), Plan(crest(), 2.6), tuple(centre.at), -1.2, lift), blend=0.1))
     for px in ARCHES.values():
@@ -498,15 +509,20 @@ def body(lift: float = LIFT) -> tuple:
     foot = bud_stone.area(ROOM + 0.03).intersection(Point(0, mm((0, 950))[1] - 20).buffer(20, 1, cap_style=3))     # the flower's rim stands back from the bud's foot, for the pusher
     work.append(Stroke(Tray(Plan(foot), low['bud'], round=0.3, stone=beds['bud'], run=RUN_ABOVE, lift=lift), 'cut', 0.15))
     # the bead: a worn block, a narrow upright diamond on each face
-    a, b, c = 1.62, 1.55, 1.5                     # half: across, up, deep
-    wide, tall = 1.2, 1.5                         # half the diamond in front
-    lean = 0.62
+    a, b, c = 1.25, 1.55, 1.5                     # half: across, up, deep
+    top = 1.85                                    # its flat top: the cast ring's wire stands 0.3 mm deep in it, with a plain crease
+    wide, tall = 1.15, 1.5                         # half the diamond in front
+    lean = 0.76                                   # the side flats are wide enough to carry a whole plate each
     square = [((x + s * a, bead, STEM_Z), (s, 0, 0)) for s in (1, -1)] + [((x, bead, STEM_Z + s * c), (0, 0, s)) for s in (1, -1)]
-    square += [((x + i * 0.84 * a, bead + j * 0.84 * b, STEM_Z), (i, j, 0)) for i in (1, -1) for j in (1, -1)]
+    square += [((x + i * 0.84 * 1.62, bead - 0.84 * b, STEM_Z), (i, -1, 0)) for i in (1, -1)]
+    square += [((x + i, bead + top, STEM_Z), (i, 1, 0)) for i in (1, -1)]
     corner = [((x + i * wide, bead, STEM_Z + k * c), (i / wide, j / tall, k * lean)) for i in (1, -1) for j in (1, -1) for k in (1, -1)]
-    box = np.array([[x - a, bead - b, STEM_Z - c], [x + a, bead + b, STEM_Z + c]])
-    work.append(Stroke(Facets(square + corner, 0.4, box), blend=0.3))
-    work.append(Stroke(Hoop((*EYE_AT, STEM_Z), EYE_R, EYE_WIRE), blend=0.4))
+    box = np.array([[x - a, bead - b, STEM_Z - c], [x + a, bead + top, STEM_Z + c]])
+    flat = forms.Half((x, bead + top, STEM_Z), (0, 1, 0), box)
+    work.append(Stroke((Stroke(Facets(square + corner, 0.4, box)), Stroke(flat, 'keep', 0.1)), blend=0.3))
+    for i in (1, -1):                             # a low round plate on each side, as the front view shows it on the right
+        work.append(Stroke(Ball((x + i * (a - 0.05), bead, STEM_Z), (0.4, 1.05, 1.05)), blend=0.02))
+    work.append(Stroke(Hoop((*EYE_AT, STEM_Z), EYE_R, EYE_WIRE), blend=0.06))
     work.append(Stroke(Ball((*mm((978, 1664)), -1.0), (0.66, 0.55, 0.5), power=3.2), blend=0.08))       # the peg at the flower's foot
     return tuple(work)
 
@@ -583,7 +599,28 @@ def hold(metal: trimesh.Trimesh) -> tuple:
     return tuple(out)
 
 
-def remarks(light: bool, held_by: tuple, not_drawn: float) -> tuple:
+def leans(shut: trimesh.Trimesh) -> dict:
+    """How far the gold, pushed over, leans in over each stone's widest line: the least of 90 places round it, mm. Looked at
+    straight from above: where gold stands over the stone, the ray ends on it, else it falls to the seat."""
+    out, deep = {}, np.arange(0.0, 0.3, 0.005)
+    for s in placed():
+        ring = orient(s.area()).exterior
+        t = np.linspace(0, ring.length, 90, endpoint=False)
+        p, q = (np.array([ring.interpolate((v + d) % ring.length).coords[0] for v in t]) for d in (-0.01, 0.01))
+        along = (q - p) / np.linalg.norm(q - p, axis=1)[:, None]
+        at = ((p + q) / 2)[:, None] + deep[None, :, None] * np.stack([-along[:, 1], along[:, 0]], 1)[:, None]
+        at = np.c_[at.reshape(-1, 2), np.full(at.size // 2, 5.0)]
+        top = 5.0 - rays.first_hit(shut, at, np.tile((0.0, 0.0, -1.0), (len(at), 1)))[0].reshape(len(t), -1)
+        over = top > s.seat + 0.15
+        out[s.name] = float((deep[-1] if over.all() else np.where(over, deep, 0.0).max(1).min()))
+    least = {k: LEAN_CENTRE if k == 'centre' else LEAN_SMALL for k in out}
+    low = {k: round(v, 3) for k, v in out.items() if v < least[k]}
+    if low:
+        raise ValueError(f'set, the gold leans too little over the widest line of {low}; least {LEAN_CENTRE} and {LEAN_SMALL}')
+    return out
+
+
+def remarks(light: bool, held_by: tuple, not_drawn: float, lean: dict) -> tuple:
     """What the workshop and the stone dealer are told; the stones are counted, not typed."""
     kinds = {}
     for s in placed():
@@ -602,20 +639,24 @@ def remarks(light: bool, held_by: tuple, not_drawn: float) -> tuple:
         'under every clear stone: a bright polished floor or silver foil, or it looks grey',
         'setting: lay each flat back in its seat, push the edge of the gold all round down onto the stone\'s slope, then burnish it '
         'smooth into the tray; no second line stays beside the stone. '
-        f'A lip {LIFT:g} mm high and {LIFT_WIDE:g} mm wide is cast round every stone for it, {HIDDEN:g} mm of it ends over the stone',
+        f'A lip {LIFT:g} mm high and {LIFT_WIDE:g} mm wide ({CENTRE_LIFT_WIDE:g} round the large stone) is cast round every stone for it',
+        'AS CAST NO STONE IS HELD: every lip stands open and the setter closes it. Measured on the piece as set, every 4 degrees, the gold '
+        f'leans in over the widest line by at least {lean["centre"]:.2f} mm at the large stone and {min(v for k, v in lean.items() if k != "centre"):.2f} mm at the small ones, all the way round',
         f'the pictures with the stones set show {not_drawn:.1f} mm3 less gold than is cast, about {not_drawn / len(placed()):.2f} a stone: the part of each lip that the '
         'burnisher spreads thin into the tray is not drawn. No gold is taken away, the weight is the casting\'s',
         'room is tight beside the stones: a pusher 0.5 mm across the tip has 0.06 to 0.1 mm to spare at the fifteen small ones, so take one of '
         '0.3 mm there. Set the small stones first and the large one last',
-        'hold, measured on the gold as cast every 4 degrees: gold stands over the edge of every stone all the way round. '
+        'gold for it, measured on the piece as cast every 4 degrees: it stands higher than the edge of every stone all the way round. '
         'Least height over the edge, mm: ' + ', '.join(held_by),
         (f'light one: before the large stone closes the pocket behind it, wash the pocket out, dry it warm and look inside. Print the wax: '
          f'a rubber mould cannot leave a pocket {wide + 2 * POCKET_WIDER:.1f} mm wide through its {wide - 2 * LEDGE:.1f} mm mouth. The caster feeds '
          'the gold between the large stone and the ruby at 8 o\'clock on its own, from the back: thin gold all round cuts it off' if light else
-         f'solid: up to {under:.1f} mm of gold under the large stone. The caster names where it is fed'),
+         f'solid: up to {under:.1f} mm of gold under the large stone, the thickest place: feed it from behind, a sprue on the middle of the dome, and polish the dome after'),
         f'the gold beside the leaves\' stones is {leaf_wall():.2f} mm at its thinnest: ask the caster before pouring',
         'chain, not on the photo and not in the weights: a bought 18k chain passes the loose ring '
         f'({ring - 2 * HANG_WIRE:.1f} mm inside); ask its length and its widest end part before paying',
+        f'depth {COLLET_TOP - BACK:.1f} mm without the stones, the museum says 3: the collar stands {COLLET_TOP:.1f} mm over the face to hold the large stone; '
+        'the old gold is worn and no side view exists',
         'the back stays plain and closed as the museum shows it; polish the domes, leave the trays bright')
 
 
@@ -637,7 +678,7 @@ def build(photo, light: bool = False) -> Piece:
     man, shut = (seats.as_one(m).simplify(1e-4) for m in (man, shut))
     if shut.volume() > man.volume():
         raise ValueError(f'set, it shows {shut.volume() - man.volume():.2f} mm3 more gold than is cast')
-    metal = seats.manifold_to_trimesh(man)
+    metal, as_set = seats.manifold_to_trimesh(man), seats.manifold_to_trimesh(shut)
     stones = [s.stone() for s in placed()]
     order = checklist.Order('pendant', '18k', 'yellow', design='met447021', stone='diamond_natural',
                             bail=Bail((*EYE_AT, STEM_Z), 'Z', HANG_WIRE), length_mm=31.0,           # the cast part alone
@@ -648,7 +689,7 @@ def build(photo, light: bool = False) -> Piece:
     cam = replace(cam, overlap=look.outline(photo, cam, shown)['overlap'])
     return Piece(metal, stones, order, cam, [ReadStones('centre', 'cabochon', 1, stones[0].dims[0]),
                                                   ReadStones('accent', 'cabochon', 15, 3.0)],
-                 findings=(('jump ring', hanging_ring()),), as_set=seats.manifold_to_trimesh(shut), remarks=remarks(light, hold(metal), metal.volume - shut.volume()),
+                 findings=(('jump ring', hanging_ring()),), as_set=as_set, remarks=remarks(light, hold(metal), metal.volume - shut.volume(), leans(as_set)),
                  built=(('head.bezel', 16), ('petal tray', 12), ('collar', 1), ('leaf', 2), ('bud', 1), ('bead', 1), ('ring', 2)))
 
 
