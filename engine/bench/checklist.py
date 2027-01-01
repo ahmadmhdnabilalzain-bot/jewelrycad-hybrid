@@ -656,8 +656,12 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                            lambda: castability.analyse(sent.triangles, kind=order.kind, karat=karat, scale=1.0))   # mm
         return cast, field, kept('machines', (sent, order), lambda: machines.table(sent, order, field))
 
-    files, grams, gate = kept('files', given,
-                              lambda: _delivered(*given, late=lambda stl: [machines.said(measured(trimesh.load(stl))[2])]),
+    def late(stl) -> list:
+        """What can only be read on the written file: the machines that take it, and the walls to ask the caster about."""
+        cast, _, made_by = measured(trimesh.load(stl))
+        return [machines.said(made_by), *castability.caster_lines(cast)]
+
+    files, grams, gate = kept('files', given, lambda: _delivered(*given, late=late),
                               wrote=lambda r: [v for v in r[0].values() if isinstance(v, (str, Path)) and Path(v).is_file()])
     # everything below is judged on the file the caster gets; the built mesh only warned the spec sheet (soft gold)
     sent = trimesh.load(files['stl'])                                 # read once, shared
