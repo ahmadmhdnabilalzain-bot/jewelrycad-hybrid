@@ -29,3 +29,9 @@
 
 ## Run
 From `engine/`: `build.build(photo)` / `build.build(photo, light=True)` of `agent/pieces/rehearsal_r4/build.py`.
+
+## The new form (not in the build yet)
+`tube.py` (oval, tube, six heads a side), `chase.py` (the head), `beak.py`, `ball.py`, `shells.py` (hollow). `form_plain.jpg`
+and `form_carved.jpg`: own renders from view 3's and view 0's cameras. Outlines on view 3 overlap 85 % plain, 91 % carved;
+carved 80.5 mm wide (museum 80), ball 22.0 high (22). Without hinge, clasp and stones. Known: the front eyes stand lower and
+wider than on the photo; view 0's camera comes from the old build, so that view is for looking only.

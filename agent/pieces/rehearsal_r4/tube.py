@@ -13,9 +13,10 @@ import chase
 
 OPEN = (25.9, 19.55)                              # half the opening: 51.8 x 39.1
 _PHI = (0., 15., 25., 40., 60., 90., 120., 150., 170., 180.)
-_A = (6.6, 6.9, 7.2, 6.9, 6.3, 5.7, 5.3, 4.8, 4.6, 4.6)          # half the tube, across the ring, without its relief
+_A = (7.3, 7.5, 7.75, 7.85, 7.2, 6.32, 5.61, 5.3, 4.95, 4.6)          # half the tube across the ring, relief left out: fitted to the outline, but
+# beside the ball, where the beak makes the outline
 _B = (7.6, 7.9, 8.2, 7.7, 6.9, 6.2, 5.8, 5.3, 5.1, 5.1)          # and up: read on views 0 and 1, less sure
-TIP, EYES, END = 10.9, (25.4, 58.4, 81.9, 103.9, 124.2, 147.3), 168.
+TIP, EYES, END = 16.5, (25.4, 58.4, 81.9, 103.9, 124.2, 147.3), 168.
 EYE_X = 9.7                                                # where the eye lies in the unit
 RELIEF = .95                                               # of the drawn heights, at the front
 
@@ -43,12 +44,12 @@ def half_round(phi):
     return np.pi * (3 * (a + b) - np.sqrt((3 * a + b) * (a + 3 * b))) / 2
 
 
-def heights(phi, psi, stones=True):
+def heights(phi, psi):
     """Relief (mm) at the points (phi, psi) in degrees, -180 to 180."""
     along, round_ = _along(np.abs(phi)), np.abs(psi) / 180 * chase.HALF
     h = np.full(along.shape, -9.)
     for k in range(6):
-        s = chase.unit(k == 0 and stones)
+        s = chase.unit(k == 0)
         x = (k + 1 - along) * chase.PITCH
         on = (x > s.x[0]) & (x < s.x[-1])
         if on.any():

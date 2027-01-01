@@ -100,7 +100,8 @@ def _arc(at, r, a, b, n=7, flat=1.):
 
 
 @lru_cache(4)
-def unit(horn_stone: bool = False, step: float = STEP) -> Sheet:
+def unit(front: bool = False, step: float = STEP) -> Sheet:
+    """front: the head at the ball: a stone on each horn instead of the rings, its beak a solid of its own (beak.py)."""
     s = Sheet(step)
     fade = np.clip((16.5 - s.Y) / 4, 0, 1)
     s.h += fade * (.55 + .45 * np.cos(2 * np.pi * (s.X - 3.6) / PITCH * 2))      # two swells a head: horns and eyes
@@ -148,11 +149,13 @@ def unit(horn_stone: bool = False, step: float = STEP) -> Sheet:
                                                  (4.45, 4.4, 2.0, 1.8, 2.1, 1.3), (4.9, 4.3, 1.65, 1.5, 2.5, 1.1))):
         s.oval((x, y), (a, b), -6, base, rise, .5, .15, .16)
     s.oval((5.9, 4.15), (1.45, 1.4), 0, 2.6, 1.5, .5, .2, .2)
-    if not horn_stone:
+    if not front:
         rr = np.hypot(s.X - 6.1, s.Y - 4.1)
         for q in (.35, .75):
             s.h -= .1 * np.clip(1 - ((rr - q) / .09) ** 2, 0, 1)
     # the crest: a hooked beak, a flame each side that rolls up over the brow
+    if front:
+        return s
     w = _run(s.X, (6.6, 8.2, 9.6, 11.0, 12.2, 13.1, 13.7), (-.5, 2.1, 2.5, 2.0, 1.2, .6, -.4))
     r = np.clip(np.abs(s.Y) / np.maximum(w, .05), 0, 1)
     top = _run(s.X, (6.6, 8.2, 9.8, 11.5, 13.7), (.5, 1.8, 2.8, 3.0, 1.9))
