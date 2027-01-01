@@ -280,7 +280,8 @@ def _camera(facts: dict, photo_size: tuple[int, int]) -> Camera:
 def _order(facts: dict) -> checklist.Order:
     hung, pin = facts.get('bail'), facts.get('pin')
     return checklist.Order(**facts | {'bail': hung and checklist.Bail(**hung | {'centre': tuple(hung['centre'])}),
-                                      'pin': pin and PinBack(**pin)})          # PinBack checks its own numbers
+                                      'pin': pin and PinBack(**pin),           # PinBack checks its own numbers
+                                      'closed_by': tuple(tuple(c) for c in facts.get('closed_by', ()))})
 
 
 def order_differences(asked: dict, built: checklist.Order) -> list[str]:

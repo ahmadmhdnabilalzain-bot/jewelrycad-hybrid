@@ -81,6 +81,9 @@ class Order:
     # not be round, inner_diameter_mm is the largest circle that passes with the bezel as delivered (bench.swivel)
     swivel: bool = False
     bushes: tuple = ()           # a swivel's bushes, fixed in the bezel: (name of the bought part, 'lasered' or 'soldered')
+    # plates of the casting's own gold welded into a way out and dressed flush with the skin: (name of the bought part,
+    # 'lasered' or 'soldered'). bench.shown_loss then sees them as metal
+    closed_by: tuple = ()
     bangle: bool = False
     # a ring's band declared plain and polished for this many degrees each side of the bottom (180: all round): measured
     # for ripple (bench.ripple). None: hammered, fluted, relief or not said, and the report says it was not measured
@@ -122,6 +125,8 @@ class Order:
         if self.kind == 'head_ornament' and self.piece_type not in HEAD_SEEN_MM:
             raise ValueError(f'a head ornament says which it is (Order.piece_type), not {self.piece_type!r}: one of '
                              f'{", ".join(HEAD_SEEN_MM)}')
+        if wrong := [how for _, how in self.closed_by if how not in swivel.FIXED]:
+            raise ValueError(f'closed_by: fixed how? one of {swivel.FIXED}, not {wrong[0]!r}')
         if self.joint is not None and self.joint not in joint.KINDS:
             raise ValueError(f'joint {self.joint!r}: one of {joint.KINDS}')
         if self.style is not None and self.style not in split.MOVING:
@@ -760,6 +765,9 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         cast_as = split.propose(SimpleNamespace(metal=metal, order=order, castings=castings), reasons=[])
         remarks = (*remarks, f'cast as {len(cast_as.parts)} files ({", ".join(n for n, _ in cast_as.parts)})',
                    *split.sheet(order, cast_as, stones, bought_g), *swivel.sheet(order))      # a bush is a finding: in bought_g
+    remarks = (*remarks, *(f'closing plate: {name}: {how} in all round, dressed flush and polished, no seam to be seen or felt'
+                           for name, how in order.closed_by))
+    failing_closed = [f'closed_by: {name} is no bought part' for name, _ in order.closed_by if name not in dict(findings)]
     if bought_g:
         poured_mm3 = (sum(abs(m.volume) * t for (_, m), t in zip(cast_as.parts, cast_as.times or (1,) * len(cast_as.parts)))
                       if castings else abs(metal.volume))
@@ -923,6 +931,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     if holes.get('unchecked'):      # a photo was given and could not be compared
         failing.append(f"holes: not measured: {holes['unchecked']}")
     failing += [] if castings else machines.no_route(made_by)
+    failing += failing_closed
     failing += facets.unfinished()
     failing += [f"nick: {n['depth_mm']:.3f} mm deep, {n['across_mm']:.2f} mm across, in a plain face at {n['at']}"
                 for n in nicks.find(sent)[:5]]
@@ -942,7 +951,10 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     notes += split.said(sent, reasons) + (swivel.remarks(metal, findings, order) if order.swivel else [])
     notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes + turned
     notes += holes['notes'] + near + soft + [f'{who}{line}' for who, report in poured for line in report['risky']]
-    notes += claw_said + flat_wells.notes(sent, stones) + machines.short_line(made_by.get('measures') or {})
+    # a piece cast in parts has no measures of the whole: each casting's short cuts are its own
+    measured_as = [(f'part {name}: ', table) for name, table in part_machines.items()] if cut else [('', made_by)]
+    notes += claw_said + flat_wells.notes(sent, stones)
+    notes += [who + line for who, table in measured_as for line in machines.short_line(table.get('measures') or {})]
     notes += worn_said + differs + ([seen_by] if unsure else []) + unmeasured
     notes += moving + under_stone.said(sent, [quality._export_stone(s) for s in stones], order.hollow)
     if cut:     # the casters' files are the parts; the whole piece stays for looking at, under a name that says so

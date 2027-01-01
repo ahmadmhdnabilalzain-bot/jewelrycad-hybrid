@@ -89,6 +89,7 @@ class _Scene:
     castings: list
     covers: list
     glass: list                 # (cut stone, refractive index, girdle point, table normal) of every transparent stone
+    closing: list = ()          # (casting it is part of, mesh): the declared closing plates, seen as that casting's metal
 
 
 @dataclass(frozen=True)
@@ -139,7 +140,21 @@ def _covers(piece: Piece) -> list[trimesh.Trimesh]:
     """What is no casting and lets no light through."""
     from .look import gems
     stones = gems([s for s in piece.stones if _opaque(s.material)])
-    return [*stones, *(m for name, m in piece.fills if _opaque(name)), *(m for _, m in piece.findings)]
+    return [*stones, *(m for name, m in piece.fills if _opaque(name)),
+            *(m for name, m in piece.findings if not _closes(piece.order, name, m))]
+
+
+def _closes(order, name: str, mesh: trimesh.Trimesh) -> bool:
+    """A bought part that is the casting's skin: declared welded in and dressed flush (Order.closed_by), and of the casting's
+    own karat and colour, which a part that names no metal is (split.bought_parts). On two colours of gold it is not known
+    which casting it closes, so none counts."""
+    said = mesh.metadata.get('metal')
+    return (name in dict(order.closed_by) and not order.second_colour
+            and (said is None or said.startswith(f'gold_{order.karat}_{order.colour}')))
+
+
+def _closing(piece: Piece) -> list[trimesh.Trimesh]:
+    return [m for name, m in piece.findings if _closes(piece.order, name, m)]
 
 
 def _glass(piece: Piece) -> list[tuple]:
@@ -150,36 +165,105 @@ def _glass(piece: Piece) -> list[tuple]:
              np.asarray(s.direction, float) / np.linalg.norm(s.direction)) for m, s in zip(gems(clear), clear)]
 
 
-@nb.njit(cache=True)
-def _hit(o, d, tris, skip):
-    """(distance, face) of the nearest triangle ahead on the ray, face -1 where there is none."""
-    best, face = np.inf, -1
-    for k in range(len(tris)):
-        if k == skip:
+LEAF = 4                  # facets in a box of a stone's tree that is not split further
+PAD_MM = 1e-6             # a box is this much wider than its facets: `_hit` takes a ray 1e-9 of a facet outside it
+
+
+def _tree(tris: np.ndarray) -> tuple:
+    """A stone's facets in boxes within boxes, halved at the middle one along the box's longest side: a ray then tries the few
+    facets whose boxes it crosses instead of all 400. (boxes (n, 2, 3); nodes (n, 2): the two boxes in it, or, where the first
+    is -1 - k, the facets order[k : k + second]; order)."""
+    middles, order = tris.mean(1), np.arange(len(tris))
+    boxes, nodes = [None], [None]
+    todo = [(0, 0, len(tris))]
+    while todo:
+        node, first, end = todo.pop()
+        mine = order[first:end]
+        corners = tris[mine].reshape(-1, 3)
+        boxes[node] = corners.min(0) - PAD_MM, corners.max(0) + PAD_MM
+        if len(mine) <= LEAF:
+            nodes[node] = -1 - first, len(mine)
             continue
-        a = tris[k, 0]
-        e1, e2 = tris[k, 1] - a, tris[k, 2] - a
-        h = np.cross(d, e2)
-        det = e1.dot(h)
-        if abs(det) < 1e-12:
-            continue
-        s = o - a
-        u = s.dot(h) / det
-        q = np.cross(s, e1)
-        v = d.dot(q) / det
-        t = e2.dot(q) / det
-        if u >= -1e-9 and v >= -1e-9 and u + v <= 1 + 1e-9 and 1e-7 < t < best:
-            best, face = t, k
-    return best, face
+        axis = int(np.argmax(np.ptp(middles[mine], axis=0)))
+        order[first:end] = mine[np.argsort(middles[mine, axis], kind='stable')]
+        half, new = (first + end) // 2, len(nodes)
+        nodes[node] = new, new + 1
+        boxes += [None, None]
+        nodes += [None, None]
+        todo += [(new, first, half), (new + 1, half, end)]
+    return np.asarray(boxes, float), np.asarray(nodes, np.int64), order
 
 
 @nb.njit(cache=True)
+def _crosses(o, d, box, best):
+    """Whether the ray goes through the box before `best`."""
+    near, far = 0.0, best
+    for k in range(3):
+        if d[k] == 0.0:
+            if o[k] < box[0, k] or o[k] > box[1, k]:
+                return False
+            continue
+        one, two = (box[0, k] - o[k]) / d[k], (box[1, k] - o[k]) / d[k]
+        near, far = max(near, min(one, two)), min(far, max(one, two))
+    return near <= far
+
+
+@nb.njit(cache=True)
+def _hit(o, d, corner, e1, e2, boxes, nodes, order, skip):
+    """(distance, face, facets tried) of the nearest triangle ahead on the ray, face -1 where there is none; of two met at
+    the same distance, the one that comes first. corner, e1, e2: each triangle's first corner and its two edges from it."""
+    best, face, tried = np.inf, -1, 0
+    stack = np.empty(64, np.int64)
+    stack[0], top = 0, 1
+    while top:
+        top -= 1
+        node = stack[top]
+        if not _crosses(o, d, boxes[node], best):
+            continue
+        if nodes[node, 0] >= 0:
+            stack[top], stack[top + 1] = nodes[node, 0], nodes[node, 1]
+            top += 2
+            continue
+        first = -1 - nodes[node, 0]
+        for k in order[first:first + nodes[node, 1]]:
+            if k == skip:
+                continue
+            tried += 1
+            ux, uy, uz, vx, vy, vz = e1[k, 0], e1[k, 1], e1[k, 2], e2[k, 0], e2[k, 1], e2[k, 2]
+            hx, hy, hz = d[1] * vz - d[2] * vy, d[2] * vx - d[0] * vz, d[0] * vy - d[1] * vx
+            det = ux * hx + uy * hy + uz * hz
+            if abs(det) < 1e-12:
+                continue
+            sx, sy, sz = o[0] - corner[k, 0], o[1] - corner[k, 1], o[2] - corner[k, 2]
+            u = (sx * hx + sy * hy + sz * hz) / det
+            qx, qy, qz = sy * uz - sz * uy, sz * ux - sx * uz, sx * uy - sy * ux
+            v = (d[0] * qx + d[1] * qy + d[2] * qz) / det
+            t = (vx * qx + vy * qy + vz * qz) / det
+            if u >= -1e-9 and v >= -1e-9 and u + v <= 1 + 1e-9 and 1e-7 < t and (t < best or (t == best and k < face)):
+                best, face = t, k
+    return best, face, tried
+
+
 def _returned(origins, dirs, tris, normals, n, girdle, up):
     """True for every ray that total internal reflection sends back out of the stone above its girdle. normals: outward."""
+    return _traced(origins, dirs, tris, normals, n, girdle, up)[0]
+
+
+def _traced(origins, dirs, tris, normals, n, girdle, up):
+    """`_returned`, with the facets tried and the stretches of ray searched."""
+    facets = tris[:, 0].copy(), tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
+    return _bounced(origins, dirs, (*facets, *_tree(tris)), normals, n, girdle, up)
+
+
+@nb.njit(cache=True)
+def _bounced(origins, dirs, stone, normals, n, girdle, up):
     out = np.zeros(len(dirs), np.bool_)
+    tried, segments = 0, 0
+    corner, e1, e2, boxes, nodes, order = stone
     for i in range(len(dirs)):
         view = dirs[i] / np.linalg.norm(dirs[i])
-        t, face = _hit(origins[i], view, tris, -1)
+        t, face, count = _hit(origins[i], view, corner, e1, e2, boxes, nodes, order, -1)
+        tried, segments = tried + count, segments + 1
         if face < 0:
             continue
         o = origins[i] + t * view
@@ -189,7 +273,8 @@ def _returned(origins, dirs, tris, normals, n, girdle, up):
             continue
         d = view / n + (cos / n - np.sqrt(1 - (1 - cos * cos) / (n * n))) * m
         for _ in range(BOUNCES):
-            t, face = _hit(o, d, tris, face)
+            t, face, count = _hit(o, d, corner, e1, e2, boxes, nodes, order, face)
+            tried, segments = tried + count, segments + 1
             if face < 0:
                 break
             o = o + t * d
@@ -201,7 +286,13 @@ def _returned(origins, dirs, tris, normals, n, girdle, up):
             leaving = n * d + (np.sqrt(1 - n * n * (1 - cos * cos)) - n * cos) * m
             out[i] = leaving.dot(view) < 0 and (o - girdle).dot(up) >= 0
             break
-    return out
+    return out, tried, segments
+
+
+def _nearest_hit(o, d, tris):
+    """(distance, face) as `_returned` finds them, for one ray."""
+    facets = tris[:, 0].copy(), tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
+    return _hit(o, d, *facets, *_tree(tris), -1)[:2]
 
 
 def _room(metal: trimesh.Trimesh, center: np.ndarray, axis: np.ndarray) -> float:
@@ -273,8 +364,9 @@ def _seen(cam: Camera, scene: _Scene, window, floor: float) -> _Seen:
     shape = window[3], window[2]
     near, casting = np.full(shape, 1 / (cam.dist - floor)), np.full(shape, -1)
     right, down = np.zeros(shape), np.zeros(shape)
-    for i, mesh in enumerate([*scene.castings, *scene.covers]):
-        metal = i < len(scene.castings)
+    meshes = [*((i, m) for i, m in enumerate(scene.castings)), *scene.closing, *((-1, m) for m in scene.covers)]
+    for i, mesh in meshes:
+        metal = i >= 0
         x, y, w, h = _overlap(window, _window(cam, [mesh]))
         if w <= 0 or h <= 0:
             continue
@@ -283,7 +375,7 @@ def _seen(cam: Camera, scene: _Scene, window, floor: float) -> _Seen:
         here = np.s_[y - window[1]:y - window[1] + h, x - window[0]:x - window[0] + w]
         new, face = nearest_face(uvn, faces, x, y, w, h)
         first = new > near[here] + (0 if metal else TIE_MM) * near[here] ** 2
-        near[here][first], casting[here][first] = new[first], i if metal else -1
+        near[here][first], casting[here][first] = new[first], i
         right[here][first], down[here][first] = _slopes(uvn, faces)[face[first]].T
     for mesh, n, girdle, up in scene.glass:
         x, y, w, h = _overlap(window, _window(cam, [mesh]))
@@ -372,7 +464,8 @@ def _laid(piece: Piece) -> _Scene:
     if piece.poses:
         castings = [c.copy().apply_transform(p) for c, p in zip(_castings(piece.metal), piece.poses, strict=True)]
     moved = as_photographed(piece)
-    return _Scene(castings, _covers(moved), _glass(moved))
+    closing = [(nearest_casting(castings, m.vertices), m) for m in _closing(moved)]
+    return _Scene(castings, _covers(moved), _glass(moved), closing)
 
 
 def _worn_together(castings: list, piece: Piece) -> np.ndarray:
@@ -392,10 +485,10 @@ def _worn(standard: Piece, lighter: Piece) -> list[tuple[_Scene, _Scene]]:
 
     def mine(things, group, mesh=lambda x: x) -> list:
         return [x for x in things if together[nearest_casting(castings, mesh(x).vertices)] == group]
-    return [tuple(_Scene(mine(metal, g), [*mine(covers, g), *finger], mine(glass, g, lambda x: x[0]))
-                  for metal, covers, glass in ((castings, _covers(standard), _glass(standard)),
-                                               (_castings(lighter.metal), _covers(lighter), _glass(lighter))))
-            for g in np.unique(together)]
+    def scene(metal, piece, g) -> _Scene:
+        return _Scene(mine(metal, g), [*mine(_covers(piece), g), *finger], mine(_glass(piece), g, lambda x: x[0]),
+                      [(0, m) for m in mine(_closing(piece), g)])     # worn: no poses, so any casting of the group will do
+    return [(scene(castings, standard, g), scene(_castings(lighter.metal), lighter, g)) for g in np.unique(together)]
 
 
 def _compare(name: str, cam: Camera, standard: _Scene, lighter: _Scene, poses=(), band=None) -> Loss | None:
@@ -502,3 +595,4 @@ def find(standard: Piece, lighter: Piece) -> list[Loss]:
 def words(found: list[Loss]) -> str:
     """The losses as a reason says them."""
     return '; '.join(f'{x.view}: {x.area_mm2:.2f} mm2, up to {x.deepest_mm:.2f} mm deep' for x in found)
+

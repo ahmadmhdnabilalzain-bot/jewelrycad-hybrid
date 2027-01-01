@@ -15,8 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import export  # noqa: E402
 import lighten  # noqa: E402
 import seats  # noqa: E402
-from bench import shown_loss, versions  # noqa: E402
+from bench import checklist, shown_loss, versions  # noqa: E402
 from bench.camera import facing  # noqa: E402
+from bench.look import gems  # noqa: E402
 from bench.checklist import Order  # noqa: E402
 from bench.piece import Piece  # noqa: E402
 
@@ -172,6 +173,55 @@ def test_a_clear_stone_that_windows_still_shows_the_metal_behind_it():
     for stone in (export.Stone('round', (3.1,), (0, 5, 3.0), direction=(np.sin(.7), 0, np.cos(.7))),
                   export.Stone('emerald', (3.4, 2.6), (0, 5, 3.0), material='rock_crystal')):
         assert '+Z' in seen_by(replace(piece, stones=[stone]), lighter), stone
+
+
+def _stone_rays(stone, seed: int) -> tuple:
+    """A stone's mesh, and rays at it: straight down through every 0.05 mm, random ones from a lens near and far, and rays at
+    its corners and along its edges, where two facets are met at once."""
+    mesh = gems([stone])[0]
+    size, rng = float(max(stone.dims)), np.random.default_rng(seed)
+    axis = np.arange(-size / 2, size / 2, 0.11)
+    x, y = (a.ravel() for a in np.meshgrid(axis, axis))
+    straight = np.column_stack([x, y, np.full(len(x), 10.0)]), np.tile([0.0, 0.0, -1.0], (len(x), 1))
+    corners = mesh.vertices[rng.choice(len(mesh.vertices), 150)]
+    edges = mesh.vertices[mesh.edges_unique[rng.choice(len(mesh.edges_unique), 150)]].mean(1)
+    at = np.vstack([corners, edges, mesh.vertices.mean(0) + rng.uniform(-size / 2, size / 2, (700, 3)) * (1, 1, .2)])
+    lens = rng.normal(0, 1, (len(at), 3)) * (size, size, size / 2) + (0, 0, 3 * size)
+    lens[::2] *= 20000 / np.linalg.norm(lens[::2], axis=1)[:, None]            # the views of `shown_loss` look from far away
+    origins, dirs = np.vstack([straight[0], lens]), np.vstack([straight[1], at - lens])
+    dirs = dirs / np.linalg.norm(dirs, axis=1)[:, None]
+    return mesh, np.ascontiguousarray(origins), np.ascontiguousarray(dirs)
+
+
+@contextmanager
+def every_facet():
+    """The stone's tree as one box round all its facets: the plain search, with the same arithmetic."""
+    kept, shown_loss.LEAF = shown_loss.LEAF, 10 ** 9
+    try:
+        yield
+    finally:
+        shown_loss.LEAF = kept
+
+
+def test_a_stones_rays_try_few_of_its_facets_and_answer_as_trying_them_all():
+    for k, (shape, size) in enumerate((('round', (1.5,)), ('round', (5.0,)), ('oval', (6, 4)), ('marquise', (6.5, 3.26)),
+                                       ('emerald', (5, 3.5)), ('heart', (4, 4)), ('pear', (5, 3.2)))):
+        turn = trimesh.transformations.rotation_matrix(0.3 * k, (1, 1, 1))[:3, :3]
+        stone = export.Stone(shape, size, (3.0 * k, -2.0, 1.0), tuple(turn[:, 2]), 'prong', tuple(turn[:, 0]), 'diamond')
+        mesh, origins, dirs = _stone_rays(stone, k)
+        origins = np.ascontiguousarray(origins @ turn.T + stone.position)
+        dirs = np.ascontiguousarray(dirs @ turn.T)
+        tris, normals = np.ascontiguousarray(mesh.triangles, float), np.ascontiguousarray(mesh.face_normals, float)
+        given = (origins, dirs, tris, normals, 2.417, np.asarray(stone.position, float), turn[:, 2])
+        out, tried, segments = shown_loss._traced(*given)
+        some = [(origins[i], dirs[i] / np.linalg.norm(dirs[i]), tris) for i in range(0, len(dirs), 3)]
+        hits = [shown_loss._nearest_hit(*ray) for ray in some]
+        with every_facet():
+            out_all, tried_all, segments_all = shown_loss._traced(*given)
+            assert [shown_loss._nearest_hit(*ray) for ray in some] == hits, shape    # face and distance, to the bit
+        assert np.array_equal(out, out_all) and segments == segments_all, shape
+        assert tried < tried_all / 5 and tried < segments * len(tris) / 5, (shape, tried / segments, len(tris))
+        assert 0 < out.sum() < len(out), shape
 
 
 def test_a_spot_too_small_or_too_shallow_is_no_loss():
@@ -386,6 +436,46 @@ def test_a_slimmer_band_hides_no_fault_and_a_head_is_not_a_band():
     with_head = Piece(crowned(piece.metal, head), [], RING, photo((.4, 0)), [],
                       element_metal=(('shank.plain', piece.metal), ('head.signet', head)))
     assert seen_by(with_head, crowned(piece.metal, box((5.7, 4, 3), (0, 0, 11.6)))), 'a slimmer head'
+
+
+def _closed(sunk: float = 0.0, metal: str | None = None, colour: str = 'yellow', declared: bool = True):
+    """A solid block, and the same block hollow with its way out in the face closed by a disc of its own gold."""
+    block = box((8, 6, 8), (0, 0, 0))
+    hollow = cut(block, box((5, 3, 5), (0, 0, 0)), rod((0, 0, 0), (0, 0, 5), 1.5))
+    disc = rod((0, 0, 2.5), (0, 0, 4 - sunk), 1.495)
+    if metal:
+        disc.metadata['metal'] = metal
+    order = Order('pendant', '18k', colour, closed_by=(('disc', 'lasered'),) if declared else ())
+    standard = Piece(block, [], Order('pendant', '18k', colour), photo(), [])
+    return standard, replace(standard, metal=hollow, order=order, findings=(('disc', disc),))
+
+
+def test_a_declared_disc_of_the_same_gold_dressed_flush_is_metal():
+    assert shown_loss.find(*_closed()) == []
+
+
+def test_a_closing_disc_left_low_shows():
+    assert '+Z' in {x.view for x in shown_loss.find(*_closed(sunk=0.1))}
+
+
+def test_the_way_out_left_open_shows():
+    standard, lighter = _closed()
+    assert '+Z' in {x.view for x in shown_loss.find(standard, replace(lighter, findings=()))}
+
+
+def test_steel_or_another_gold_or_an_undeclared_disc_is_not_metal():
+    for made in (dict(metal='steel'), dict(metal='gold_18k_yellow', colour='white'), dict(declared=False)):
+        assert '+Z' in {x.view for x in shown_loss.find(*_closed(**made))}, made
+    assert shown_loss.find(*_closed(metal='gold_18k_yellow')) == []
+
+
+def test_the_sheet_names_the_joint_and_a_name_that_is_no_bought_part_fails():
+    _, closed = _closed()
+    for findings, missing in ((closed.findings, False), ((), True)):
+        with tempfile.TemporaryDirectory() as out:
+            rep = checklist.sign_off(closed.metal, [], closed.order, out, photo_stones=[], findings=findings)
+        assert any(r.startswith('closing plate: disc: lasered in') for r in rep['remarks']), rep['remarks']
+        assert ('closed_by: disc is no bought part' in rep['failing']) == missing, rep['failing']
 
 
 if __name__ == '__main__':
