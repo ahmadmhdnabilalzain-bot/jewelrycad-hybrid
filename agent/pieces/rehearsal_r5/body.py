@@ -8,7 +8,7 @@ each, tied by lozenges with a diamond each and by a pair of lion heads at every 
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import export
 import lions
@@ -55,14 +55,20 @@ LUG_R, LUG_Z, LUG_HOLE = 1.75, 3.0, 1.5
 MERGE_MM = 0.001                        # facets that leave the skin by less are merged: a lighter, faster file
 
 
+HEAD_WALL, HEAD_DEEP = 1.2, (2.0, -1.0)   # a head's wall; the light version's is thinner only past this (along, up): not at its openings
+FULL_BY = 2.5                           # mm before a head where the light version's flanks are full again
+
+
 @dataclass(frozen=True)
 class Walls:
     side: float                      # a rail's flanks
     under: float                     # below the cells' floor
     head: float                      # a head's flanks and top, under its relief
+    lip: float = .9                  # the flanks at the channel's mouth, which is seen from the wrist
+    crown: float = .75               # below the cells' floor of the crown: one looks straight onto it between the arms
 
 
-WALLS = {'standard': Walls(.9, .75, 1.2), 'light': Walls(.65, .6, 1.0)}
+WALLS = {'standard': Walls(.9, .75, 1.2), 'light': Walls(.65, .6, .95)}        # the light one is thinner only where no view sees it (bench.shown_loss)
 
 
 def segments(diameter: float) -> int:
@@ -176,10 +182,19 @@ def rail_section(lift: float = 0.0) -> np.ndarray:
     return np.array(outer + inner)
 
 
-def rail_hollow(walls: Walls) -> np.ndarray:
-    top, lo, hi = FLOOR - walls.under, RAIL_IN + walls.side, RAIL_OUT - walls.side
-    return np.array([(top, lo + .3), (top, hi - .3), (top - .3, hi), (0, hi), (-2.9, hi - .2), (-3.3, hi - .55), (-8, hi - .55),
-                     (-8, lo + .55), (-3.3, lo + .55), (-2.9, lo + .2), (0, lo), (top - .3, lo)])
+def rail_hollow(walls: Walls, under: float) -> np.ndarray:
+    top, lo, hi, lip_lo, lip_hi = FLOOR - under, RAIL_IN + walls.side, RAIL_OUT - walls.side, RAIL_IN + walls.lip, RAIL_OUT - walls.lip
+    return np.array([(top, lip_lo + .3), (top, lip_hi - .3), (top - .3, lip_hi), (top - .6, hi), (-1.8, hi), (-2.9, lip_hi - .2), (-3.3, lip_hi - .55),
+                     (-8, lip_hi - .55), (-8, lip_lo + .55), (-3.3, lip_lo + .55), (-2.9, lip_lo + .2), (-1.8, lo), (top - .6, lo), (top - .3, lip_lo)])
+
+
+def channel(line: Line, s0: float, s1: float, walls: Walls, under: float, full: tuple) -> m3d.Manifold:
+    """The hollow under both rails from s0 to s1. Its flanks are as thin as `walls.side` only between the two places of `full`:
+    nearer to a head one looks in past the lip."""
+    whole = loft(line, stations(s0, s1), rail_hollow(replace(walls, side=walls.lip), under))
+    if walls.side < walls.lip:
+        whole += loft(line, stations(*full), rail_hollow(walls, under))
+    return both(whole)
 
 
 def both(m: m3d.Manifold) -> m3d.Manifold:
@@ -192,7 +207,10 @@ def heads(line: Line, neck: float, way: int, wall: float) -> tuple[m3d.Manifold,
     stiff piece, set square to the line just behind its ears."""
     p, t, n = line.frame(neck + way * SET_AT)
     out = []
-    for m in (union([lions.head(), lions.web()]), lions.cavity(wall)):
+    hollow = lions.cavity(HEAD_WALL)
+    if wall < HEAD_WALL:
+        hollow += lions.cavity(wall) ^ m3d.Manifold.cube((30, 30, 30)).translate((*HEAD_DEEP, -15))
+    for m in (union([lions.head(), lions.web()]), hollow):
         out.append(union([m.transform(np.column_stack([way * t, n, (0, 0, side), p - way * SET_AT * t + (0, 0, side * lions.HALF_W)]))
                           for side in (1, -1)]))
     return tuple(out)
@@ -324,7 +342,7 @@ def hinge_room(line: Line, walls: Walls, first: int) -> m3d.Manifold:
     """Where the heads stay full: a wall behind the slots of the other side's knuckles, and only a skin over its own, which
     are walls themselves (full, each foot was a lump that needs its own feeder)."""
     x, y = hinge_at(line)[:2]
-    slots = [cylinder_z(x, y, KNUCKLE_R + .3 + walls.side, z0 - KNUCKLE_GAP - SLOT_WEB, z1 + KNUCKLE_GAP + SLOT_WEB) for z0, z1 in knuckle_spans(1 - first)]
+    slots = [cylinder_z(x, y, KNUCKLE_R + .3 + walls.lip, z0 - KNUCKLE_GAP - SLOT_WEB, z1 + KNUCKLE_GAP + SLOT_WEB) for z0, z1 in knuckle_spans(1 - first)]
     return union([cylinder_z(x, y, KNUCKLE_R + .1, -9, 9), *slots])
 
 
@@ -363,8 +381,8 @@ def arc_casting(line: Line, walls: Walls) -> tuple[m3d.Manifold, list]:
     neck, _, _ = plain_span(line)
     ss = stations(0, neck + .3)
     rails = both(loft(line, ss, rail_section()) - loft(line, stations(-.0, neck + .5), cell_trough()) - dots(line, DOT_PITCH / 2, neck))
-    lions_, caves = heads(line, neck, 1, walls.head)
-    hollow = union([both(loft(line, stations(0, neck + .3), rail_hollow(walls))), caves - hinge_room(line, walls, 0)])
+    lions_, caves = heads(line, neck, 1, HEAD_WALL)            # full in both versions: one looks into them past the hinge
+    hollow = union([channel(line, 0, neck + .3, walls, walls.crown, (0, neck - FULL_BY)), caves - hinge_room(line, walls, 0)])
     half = hinged(line, union([rails, lions_]), -1, 0) - hollow
     metal, hollow = union([half, mirrored(half)]), hollow + mirrored(hollow)
     bars, rubies = ruby_cells(line, 0., CROWN_RUBIES, CROWN_PITCH, True)
@@ -387,7 +405,7 @@ def arm_casting(line: Line, walls: Walls, side: str) -> tuple[m3d.Manifold, list
                  - dots(line, s0 + .2, s1))
     first, cave = heads(line, s0, -1, walls.head)
     last, cave_2 = heads(line, s1, 1, walls.head)
-    hollow = union([both(loft(line, stations(s0 - .3, s1 + .3), rail_hollow(walls))), cave - hinge_room(line, walls, 1), cave_2])
+    hollow = union([channel(line, s0 - .3, s1 + .3, walls, walls.under, (s0 + FULL_BY, s1 - FULL_BY)), cave - hinge_room(line, walls, 1), cave_2])
     metal = hinged(line, union([rails, first, last]), 1, 1) - hollow
     mid = (s0 + s1) / 2
     bars, rubies = ruby_cells(line, mid, ARM_RUBIES, ARM_PITCH, False)
