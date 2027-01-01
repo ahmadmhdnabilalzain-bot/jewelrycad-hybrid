@@ -75,9 +75,10 @@ STONE_GAP = 0.05                                # this between two girdles
 RIM = 0.10                                      # the ribbon's rim over the girdles: tables stand just proud of it
 RIBBON_T = 0.95                                 # its outline's height to its underside, which is hidden
 LIP = 0.23                                      # the border over the seats' face, one height all round: 0.06 to 0.11 over the girdles
-SCALLOP = (0.035, 0.16)                         # photo: round every stone one polished hollow, its crisp outer line beside the ribbon's own and
-BORDER = 0.11                                   # a border this wide left of it; so wide at least, so wide at most
-TONGUE, TONGUE_SIDE = 0.16, 0.12                 # at every bead the line swings in to the stone: half the metal left there, and over this way
+SCALLOP = (0.05, 0.11)                          # photo: above and below every stone one smooth hollow from bead to bead, a single arc so wide at least
+BORDER = 0.10                                   # and at most; where it is widest the flat border beside it is no narrower than this
+TONGUE, TONGUE_SIDE = 0.17, 0.12                 # half the metal left at every bead; between the two beads of a seam the cut is back over this way
+SCALLOP_EDGE = 0.05                             # its upper edge is this soft
 RIM_ROUND = 0.10                                # the border's outer edge
 BESIDE = (0.19,) * 6, (0.18, 0.18, 0.18, 0.13, 0.11, 0.17)      # metal above and below every girdle, less where the photo looks past it
 BEAD_LIP, CALMLY = 0.0, 1.20                    # metal beside every pin: none, it stands flush. On the photo the end stones reach the
@@ -127,7 +128,7 @@ BEAD_D, FOOT_D, FOOT_HIGH = 0.25, 0.38, 0.24     # after setting: the beading to
                                                 # holds the stone; its edge stands this high
 BEAD_HIGH = 0.42                                # over the seat (seats.RULES bead_height_min 0.40)
 END_TURN, END_BITE = (30.0, 31.0), 0.115                         # degrees: the photo's end beads leave 177 of their stone bare, it could slide out
-OPEN_BITE, END_OPEN, OPEN_HIGH, DROP = 0.03, 0.08, 0.460, 0.02   # as cast the beads stand up beside the stones: 0.26 of each is left when the
+OPEN_BITE, END_OPEN, OPEN_HIGH, DROP = 0.04, 0.08, 0.464, 0.02   # as cast the beads stand up beside the stones: 0.26 of each is left when the
                                                 # way in for the stones (this wider than the girdle) is cut, 0.25 is the floor
 BEAD_BITE = 0.105                               # a bead's foot reaches this far over a girdle
 END_BEADS_PX = [(1080, 1200), (1740, 1313)]
@@ -576,18 +577,28 @@ def hollow(cam, face: Arch, line, k: int) -> m3d.Manifold:
     beads = beads[np.linalg.norm(beads - at, axis=1) < d / 2 + CAST_D / 2 + .05]
     t = np.linspace(0, 2 * np.pi, 360, endpoint=False)
     way = np.stack([np.cos(t), np.sin(t)], 1)
-    wide = shapely.distance(shapely.Polygon(line).exterior, shapely.points(at + d / 2 * way)) - BORDER
-    wide = np.clip(wide, *SCALLOP)
-    for b in beads - at:
-        turn = np.abs((t - np.arctan2(b[1], b[0]) + np.pi) % (2 * np.pi) - np.pi) * np.linalg.norm(b)
-        x = np.clip((turn - TONGUE) / TONGUE_SIDE, 0, 1)
-        wide *= .12 + .88 * x * x * (3 - 2 * x)
+    room = shapely.distance(shapely.Polygon(line).exterior, shapely.points(at + d / 2 * way)) - BORDER
+    turn = np.sort(np.arctan2(*(beads - at).T[::-1]) % (2 * np.pi))
+    half = TONGUE / np.linalg.norm(beads - at, axis=1).mean()
+    wide = np.zeros(360)
+    for a, b in zip(turn, np.r_[turn[1:], turn[0] + 2 * np.pi]):
+        u = (t - a) % (2 * np.pi)
+        on_it, x = u < b - a, np.clip(2 * (u - half) / (b - a - 2 * half) - 1, -1, 1)
+        if b - a > np.radians(75):                                     # above or below the stone: one arc, running out along the stone at both beads
+            size = np.clip(room[on_it].min(), *SCALLOP)
+            wide = np.where(on_it, size * (1 - x ** 4) ** 1.5, wide)
+        else:                                                          # towards the next stone: nothing stands up between the two
+            k = np.clip((1 - np.abs(x)) * (b - a - 2 * half) / 2 * d / 2 / TONGUE_SIDE, 0, 1)
+            wide = np.where(on_it, SCALLOP[1] * k * k * (3 - 2 * k), wide)
     wide = gaussian_filter1d(wide, 3, mode='wrap')
     rim, middle = seats.RULES['cone_rim_ratio'] * d / 2, seats.girdle_level('round', d)
     u = np.sin(np.linspace(0, np.pi / 2, 14))
     low = np.array([[rim - 0.01 * (d / 2 + SEAT_ROOM - rim) / middle, -0.01]])
-    ring = [(np.full(360, low[0, 0]), low[0, 1])] + [(d / 2 + SEAT_ROOM + x * wide, middle + (LIP + .015 - middle) * (1 - np.sqrt(max(1 - x * x, 0)))) for x in u]
-    ring.append((ring[-1][0] + .05, 1.2))
+    top, turned = LIP - SCALLOP_EDGE * np.sin(np.radians(65)), np.radians(np.linspace(8, 65, 7))
+    ring = [(np.full(360, low[0, 0]), low[0, 1])] + [(d / 2 + SEAT_ROOM + x * wide, middle + (top - middle) * (1 - np.sqrt(max(1 - x * x, 0)))) for x in u]
+    ring += [(ring[-1][0] + SCALLOP_EDGE * (1 - np.cos(a)), top + SCALLOP_EDGE * np.sin(a)) for a in turned]
+    ring.append((ring[-1][0] + .3, LIP + .3))
+    ring.append((ring[-1][0], 1.2))
     p = np.vstack([np.column_stack([a[:, None] * way, np.full(360, z)]) for a, z in ring] + [[[0, 0, ring[0][1]], [0, 0, 1.2]]])
     n, i, j = len(ring), np.arange(360), (np.arange(360) + 1) % 360
     f = [np.column_stack([a * 360 + i, a * 360 + j, (a + 1) * 360 + j]) for a in range(n - 1)] + [np.column_stack([a * 360 + i, (a + 1) * 360 + j, (a + 1) * 360 + i]) for a in range(n - 1)]
