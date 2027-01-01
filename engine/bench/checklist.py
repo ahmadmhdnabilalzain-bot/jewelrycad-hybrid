@@ -948,7 +948,10 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     notes += split.said(sent, reasons)
     notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes + turned
     notes += holes['notes'] + near + soft + [f'{who}{line}' for who, report in poured for line in report['risky']]
-    notes += claw_said + flat_wells.notes(sent, stones) + machines.short_line(made_by.get('measures') or {})
+    # a piece cast in parts has no measures of the whole: each casting's short cuts are its own
+    measured_as = [(f'part {name}: ', table) for name, table in part_machines.items()] if cut else [('', made_by)]
+    notes += claw_said + flat_wells.notes(sent, stones)
+    notes += [who + line for who, table in measured_as for line in machines.short_line(table.get('measures') or {})]
     notes += worn_said + differs + ([seen_by] if unsure else []) + unmeasured
     notes += moving + under_stone.said(sent, [quality._export_stone(s) for s in stones], order.hollow)
     if cut:     # the casters' files are the parts; the whole piece stays for looking at, under a name that says so
