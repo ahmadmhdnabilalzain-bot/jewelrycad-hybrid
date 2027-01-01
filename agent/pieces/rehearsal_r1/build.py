@@ -62,6 +62,7 @@ KNOB_PX = [(441, 374, 386, 10), (438, 365, 388, 26), (431, 359, 391, 37), (420, 
 KNOB_RIGHT_PX = [(452, 924, 909, 10), (449, 933, 907, 26), (442, 939, 903, 37), (431, 942, 898, 43), (420, 942, 893, 45), (410, 941, 886, 46),
                  (398, 940, 882, 46), (378, 938, 875, 46), (358, 933, 869, 43), (339, 924, 864, 37), (325, 911, 860, 29), (317, 896, 858, 18),
                  (314, 882, 858, 7)]
+EASE_MM, EASE_AT_MM, EASE_LONG_MM, EASE_ROUND_DEG = 0.25, 34.2, 13.7, 70  # the foot's finger side lies this much lower here along the arc, fading out over so far each way: the finger bore passes over it and cuts no oval
 DIPS_IN_MM = 4.0                      # over this way the bare foot sinks in under the last turn
 FOOT_Z_MM = 13.0                      # below this the knob draws in to the arm's end
 FACE_ROUND_MM = 0.28                  # the knob's flat face rolls over into its dome, and its foot into the arm
@@ -623,7 +624,12 @@ class _Shank:
     def rings(self, off: float = 0.0, wound: bool = True) -> np.ndarray:
         """(stations, around, 3) points of the skin, `off` mm under it."""
         a = np.linspace(0, 2 * np.pi, SHANK_AROUND, endpoint=False)               # from the far side of the ring round over the finger's
-        return self._skin(self._wire(a) if wound else np.full((len(self.arc), len(a)), -off), a)
+        return self._skin((self._wire(a) if wound else -off) - self._ease(a), a)
+
+    def _ease(self, a: np.ndarray) -> np.ndarray:
+        """mm the foot gives way to the finger, per station and angle; the light shank's hollow goes down with it."""
+        long, round_ = (np.cos(np.pi / 2 * np.clip(d, -1, 1)) ** 2 for d in ((self.arc - EASE_AT_MM) / EASE_LONG_MM, np.angle(np.exp(1j * a)) / np.radians(EASE_ROUND_DEG)))
+        return EASE_MM * long[:, None] * round_[None]
 
     def _wire(self, a: np.ndarray) -> np.ndarray:
         """mm the wound arms stand over the plain bar, per station and angle; the bare foot too."""

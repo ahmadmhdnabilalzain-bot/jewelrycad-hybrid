@@ -1,6 +1,6 @@
 # rehearsal_r1: swivel signet ring
 
-**Both weights signed on 1 January 2027.** Judges 4 and 2 said yes to the build before this one; judge 5 has still to close three points. Cards on earlier builds: see Judging. Pictures: `own_render.png`,
+**Both weights signed on 1 January 2027 (24c28898); the foot's finger side changed after that and waits for the next signing.** Judge 5: same piece yes, points A, B, C closed, D (the oval the finger bore cut) mended since, see `foot_finger_side_old_new.png`. Cards on earlier builds: see Judging. Pictures: `own_render.png`,
 `knob_before_after.png`, `foot_photo_old_new.jpg`, `arms_photo_old_new.jpg`.
 
 Photo (CC0, by Shonagon): [ring of Horemheb, Louvre](https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Bague_d%27Horemheb_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_%C3%A9gyptiennes_N_747_%3B_LP_631.jpg/1280px-Bague_d%27Horemheb_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_%C3%A9gyptiennes_N_747_%3B_LP_631.jpg),
@@ -57,6 +57,7 @@ Two castings and bought parts (pins, bushes, washers), all in `build.py` (one bu
 
 Castings only; the bought parts add 0.96 g (standard) and 1.30 g (light).
 
+- Foot's finger side (after the signing): up to 0.25 mm lower, faded over 13.7 mm each way, so the bore cuts nothing; largest circle 18.14 -> 18.16 mm, still US 8. Castings 80.36 g and 50.24 g; light wall there 0.82 mm as before.
 - Finger size 18.14 mm. Outline against the photo's: overlap 0.94 (the rest: shadowed inner edges, museum clips).
 - Signs against their traces: each separate sign 0.77 to 0.99 overlap, no edge more than 0.04 mm off, nothing cut that is not traced.
   Cuts that run together in the photo (tie and ring, the beetle's parts, the hooked sign and a scratch) run together here.

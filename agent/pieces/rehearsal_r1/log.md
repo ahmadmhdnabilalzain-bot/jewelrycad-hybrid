@@ -111,3 +111,5 @@ Same piece yes in both weights, luxury not yet.
   3.1 degrees per mm there. The foot's seven rows are now the calmest run that keeps to the traced outline (least third difference of width, depth and
   middle): bend 3.9 to 3.1 to 3.5. Price: the bare foot's built edge lies 0.08 and 0.10 mm off the traced one on the average, 0.31 at most (was 0.04, 0.21).
 - The right band's last turn stands twice in `SHANK_PX`. With it once the foot takes the arm's slope and the hump is back.
+- Judge 5, D: the finger bore (radius 9.07) cut an oval 0.14 mm deep into the foot. Lowering only the oval's middle (0.185 mm over 9 mm) left a small hump on its left,
+  seen in the stripes; 0.25 mm centred 4 mm further left and faded over 13.7 mm each way runs straight through. The wire is untouched, as the foot's length is.
