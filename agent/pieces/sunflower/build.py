@@ -29,8 +29,8 @@ BORE = 17.35                       # US 7, the order
 RB = BORE / 2
 OVAL = 0.14                        # as the photo's
 TILT = 0.50                        # the grain plates of the shoulder fall this much per mm inwards
-SET_BACK, SET_DEG = 0.20, 46          # photo: at the bottom the lattice lies back behind the two rims, which alone touch the finger
-RAIL_LONG, RAIL_WIDE = 0.58, 0.27  # half sizes of the inner rail
+SET_BACK, SET_DEG = 0.41, 40          # photo: at the bottom the lattice lies back behind the two rims, which alone touch the finger
+RAIL_LONG, RAIL_WIDE = 0.67, 0.27  # half sizes of the inner rail
 # thickness of the three sheets that carry grains and are seen from outside only: (standard, light). The light weight takes
 # its gold from their undersides, over the finger
 LEAF_T, DOME_T, BUD_T = (0.70, 0.60), (0.62, 0.50), (0.60, 0.50)
@@ -255,10 +255,10 @@ def shank_half_width(t):           # photo: traced rims at both sides
     return 2.19 + 0.156 * np.cos(t) - 0.53 * np.cos(2 * t)
 
 
-def shank_rail(t):                 # photo; there it closes to 0.3 over the finger at the bottom: the last 60 degrees gain 0.58
+def shank_rail(t):                 # photo; there it closes to 0.3 over the finger at the bottom: the last 60 degrees gain 0.66
     c = np.cos(t)
     k = np.clip((-c - .5) / .5, 0, 1)
-    return 9.793 + 0.681 * c - 0.133 * np.cos(2 * t) + 0.58 * k ** 2 * (3 - 2 * k)
+    return 9.793 + 0.681 * c - 0.133 * np.cos(2 * t) + 0.66 * k ** 2 * (3 - 2 * k)
 
 
 class Gallery:
@@ -323,10 +323,10 @@ def side_wall(g: Gallery) -> list:
     run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(sec * [RAIL_LONG, RAIL_WIDE], axis=0), axis=1))]
     p, q = (np.interp(np.linspace(0, run[-1], 110, endpoint=False), run, v) for v in sec.T)         # a flat wire with round edges
     k = under_head(I)[:, None]
-    wide_ = RAIL_WIDE + (.11 * np.exp(-((np.abs(deg(I)) - 35) / 7) ** 2) + .05 * np.exp(-((np.abs(deg(I)) - 20) / 9) ** 4))[:, None]        # rule: 0.8 deep; there the rail alone carries the band
+    wide_ = RAIL_WIDE + (.11 * np.exp(-((np.abs(deg(I)) - 35) / 7) ** 2) + .05 * np.exp(-((np.abs(deg(I)) - 12) / 17) ** 4))[:, None]        # rule: 0.8 deep; there the rail alone carries the band
     mid, half, thin = I + .16 * k * long, (RAIL + k * (RAIL_LONG - RAIL))[:, None], (RAIL + k * (wide_ - RAIL))[:, None]
     parts.append(skin(mid[:, None] + half * p[:, None] * long[:, None] + thin * q[:, None] * wide[:, None], True))
-    at = np.abs(deg(I)) < 54                            # hidden, over the finger: its slanted flank would run out to a thin edge there
+    at = (np.abs(deg(I)) < 54) & (np.abs(deg(I)) > 28)                            # hidden, over the finger: its slanted flank would run out to a thin edge there
     flank = (mid - .34 * side * k)[at] + .05 * out[at]
     parts += mirrored([tube(flank[flank[:, 0] > .4], .24)], [ONE, np.array([-1, 1, 1.])])
     lie = rope_line(g, g.loop(lambda u: u, 900))
@@ -378,11 +378,14 @@ def shank(strip) -> list:
     w, r = shank_half_width(t) - 0.25, shank_rail(t) - 0.05 - .08 * early   # its top at the wires' middles, under the grooves' floors
     J = np.linspace(-1, 1, 5)
     top = np.stack([r[:, None] * np.sin(t)[:, None] + 0 * J, w[:, None] * J, r[:, None] * np.cos(t)[:, None] + 0 * J], -1)
-    deep = WALL - .10 + .11 * np.clip((82 - np.degrees(np.minimum(t, 2 * np.pi - t))) / 8, 0, 1)                  # with the floors over it 0.5; by the shoulder it lies bare
+    deep = WALL - .13 + .14 * np.clip((82 - np.degrees(np.minimum(t, 2 * np.pi - t))) / 8, 0, 1)                  # with the floors over it 0.5; by the shoulder it lies bare
     parts.append(plate(top, -deep[:, None, None] * np.stack([np.sin(t), 0 * t, np.cos(t)], 1)[:, None]))
     # inside: a flat band along each rim, flat wires between, a cross bar at every oval's edge. On the sides they stand free; at the
     # bottom, where the ring is thin, they are raised bars on the sheet
     t = np.linspace(np.radians(START), 2 * np.pi - np.radians(START), 236)
+    for x in (138, 222):                                                  # a cross bar stands there: every second long wire ends under it
+        t[np.argmin(np.abs(t - np.radians(x)))] = np.radians(x)
+    bottom = np.abs(t - np.pi) < np.radians(42) - 1e-6
     rad = np.stack([np.sin(t), 0 * t, np.cos(t)], 1)
 
     def back(x):
@@ -393,29 +396,31 @@ def shank(strip) -> list:
         mid = rad[on] * (RB + (high + low) / 2)[on][:, None] + [0, 1, 0] * ((y0 + y1) / 2)[on][:, None]
         return flat_wire(mid, [0, 1, 0] * ((y1 - y0) / 2)[on][:, None], rad[on] * ((high - low) / 2)[on][:, None])
     w = shank_half_width(t)
-    gap = lambda x: shank_rail(x) + .05 - WALL - RB                       # the sheet's underside over the finger
+    gap = lambda x: shank_rail(x) + .08 - WALL - RB                       # the sheet's underside over the finger
 
     def reach(x):                                                          # where a slot under 0.24 would stay between bar and sheet, it rises into the sheet
         k = np.clip((WALL + .42 - gap(x)) / .16, 0, 1)
         return WALL + .12 + k * k * (3 - 2 * k) * np.maximum(gap(x) - WALL + .04, 0)          # so deep that its straight flank meets the sheet, not its soft corner
     low, high = back(t) - .15 * (back(t) < .01), reach(t)
     under = under_head(rad) + .25 * np.clip((78 - np.abs(deg(rad))) / 8, 0, 1)                               # there the rail grows wide: the rim stays round it
+    k = np.clip((95 - np.abs(deg(rad))) / 10, 0, 1)                    # rule: 0.5 at its rounded edge too, where the sheet stands clear of it
     for sg in (1, -1):
-        parts.append(flat(sg * (w + .21 + .50 * under), sg * (w - .34), 0 * t - .15, WALL + 0 * t, np.abs(t - np.pi) < np.radians(120)))
-    for f in np.linspace(-1, 1, 9)[1:-1]:                     # photo: about nine rows; the narrow bottom has room for every second bar
-        y, on = f * (w - .36), np.abs(t - np.pi) < np.radians(74)
-        for part in ([slice(None)] if round(f * 4) % 2 == 0 else [~on & (t < np.pi), ~on & (t > np.pi)]):
+        parts.append(flat(sg * (w + .21 + .50 * under), sg * (w - .34), 0 * t - .15, WALL + .09 * k * k * (3 - 2 * k), np.abs(t - np.pi) < np.radians(120)))
+    for f in np.linspace(-1, 1, 9)[1:-1]:                     # photo: about nine rows, unbroken; the narrow bottom has room for every second bar, 0.2 apart
+        y = f * (w - .36 - .26 * back(t) / SET_BACK)
+        for part in ([slice(None)] if round(f * 4) % 2 else [~bottom & (t < np.pi), ~bottom & (t > np.pi)]):
             parts.append(flat(y - .11, y + .11, low, high, part))
     for x in np.r_[START + .7, np.arange(60, 306, 6), 359.3 - START] * np.pi / 180:
         w1, e = shank_half_width(x) - .3, np.array([np.cos(x), 0, -np.sin(x)])
         c = np.array([np.sin(x), 0, np.cos(x)])
-        lo_, hi = back(x) + (-.15 if back(x) < .01 else .07), reach(x) - .07 * (reach(x) < WALL + .13)          # a step below the long wires: level crowns graze
+        lo_, hi = back(x) + (-.15 if back(x) < .01 else .05), reach(x) - .07 * (reach(x) < WALL + .13)          # a step below the long wires: level crowns graze
         y = np.linspace(-w1, w1, 2)[:, None]
         parts.append(flat_wire(c * (RB + (lo_ + hi) / 2) + y * [0, 1, 0], 0 * y + e * .11, 0 * y + c * (hi - lo_) / 2))
     # rule: the wires close the outside, so the band is 1.0 deep (final_check). Three webs join the two layers on the sides, and a
     # wall behind each rim does it at the bottom
     face = w - .34                                        # clear of the ovals' backs (a slit there is too fine to print), well inside the outermost wire
-    webs = [(f * (w - .36), .13, slice(None), .30) for f in (-.5, 0, .5)] + [(sg * (face - .20), .20, np.abs(t - np.pi) < np.radians(SET_DEG + 10), .33) for sg in (1, -1)]
+    webs = [(f * (w - .36 - .26 * back(t) / SET_BACK), .13, side, .30) for f in (-.5, 0, .5) for side in ((gap(t) > .46) & (np.cos(t) > -.5) & (t < np.pi), (gap(t) > .46) & (np.cos(t) > -.5) & (t > np.pi))]       # not where the sheet lies on the bars anyway
+    webs += [(sg * (face + .08), .24, np.abs(t - np.pi) < np.radians(SET_DEG + 16), .29) for sg in (1, -1)]          # over the rim, where nobody sees it; beside it shows no more than one lattice bar's width
     for y, half, on, foot in webs:
         out = shank_rail(t) - .06
         top = np.stack([rad * out[:, None] + [0, 1, 0] * (y + e)[:, None] for e in (-half, half)], 1)
