@@ -16,7 +16,8 @@ from scipy.spatial import cKDTree
 from skimage.draw import polygon2mask
 from skimage.measure import find_contours
 
-STEP = .02                                  # mm between two places of the map
+STEP = .02                                  # mm between two points of a curve
+MAP = .0125                                 # mm between two places of the map
 HALF = (13.4, 11.8)
 LAND = .25                                  # mm of metal between two cuts, at the top
 SHIFT = .2                                  # mm a cut may lie off the photo's, to keep LAND
@@ -30,8 +31,8 @@ SLAB = [(12.75, -.05), (7.25, 11.2), (-6.35, 11.2), (-12.4, -.1), (-6.6, -10.85)
 RIM = .56                                   # the ticked edge outside the border line
 
 LINES = json.loads((Path(__file__).parent / 'plate_lines.json').read_text())
-NX, NY = (int(round(2 * h / STEP)) for h in HALF)
-X, Y = np.meshgrid((np.arange(NX) + .5) * STEP - HALF[0], (np.arange(NY) + .5) * STEP - HALF[1], indexing='ij')
+NX, NY = (int(round(2 * h / MAP)) for h in HALF)
+X, Y = np.meshgrid((np.arange(NX) + .5) * MAP - HALF[0], (np.arange(NY) + .5) * MAP - HALF[1], indexing='ij')
 
 
 def curve(points, close=False, step=.02):
@@ -61,17 +62,40 @@ def eased(points, over):
 
 
 def mask(ring):
-    return polygon2mask((NX, NY), (np.asarray(ring)[:, :2] + HALF) / STEP - .5)
+    return polygon2mask((NX, NY), (np.asarray(ring)[:, :2] + HALF) / MAP - .5)
 
 
 def far(a):
     """mm from each place of `a` to the nearest place that is not."""
-    return distance_transform_edt(a) * STEP
+    return distance_transform_edt(a) * MAP
 
 
-def signed(a, over=2.0):
-    """mm inside `a` (under zero outside it), its edge without the map's stairs."""
-    return gaussian_filter(far(a) - far(~a), over)
+def signed(rings, a, reach=.6):
+    """mm inside the closed lines (under zero outside), measured to the lines themselves near them: read off the map alone a steep
+    wall would show the map's stairs. a: the same area as a map."""
+    close = [np.vstack([r, r[:1]]) if np.hypot(*(r[0] - r[-1])) > 1e-9 else np.asarray(r) for r in rings]
+    dense = [evenly(r, .004)[:-1] for r in close]
+    p = np.vstack(dense)
+    t = np.vstack([np.roll(q, -1, 0) - np.roll(q, 1, 0) for q in dense])
+    out = far(a) - far(~a)
+    near = np.abs(out) < reach
+    here = np.c_[X[near], Y[near]]
+    d, i = cKDTree(p).query(here)
+    v = here - p[i]
+    square = np.abs(t[i, 0] * v[:, 1] - t[i, 1] * v[:, 0]) / np.maximum(np.linalg.norm(t[i], axis=1), 1e-9)
+    d = np.where(d < .02, np.minimum(d, square), d)                         # to the line, not to its nearest point
+    side = np.sign(out[near])
+    beside_ = d < 1.5 * MAP                                                     # here the map does not know the side: the line does
+    turn = np.sign(t[i, 0] * v[:, 1] - t[i, 1] * v[:, 0])
+    clear = ~beside_ & (d < 4 * MAP)
+    sense = np.ones(len(p))
+    at = 0
+    for q in dense:                                                         # which hand of each line is inside
+        mine = clear & (i >= at) & (i < at + len(q))
+        sense[at:at + len(q)] = np.sign((turn * side)[mine].sum()) or 1
+        at += len(q)
+    out[near] = np.where(beside_, turn * sense[i], side) * d
+    return out
 
 
 def graver(q, w):
@@ -141,7 +165,7 @@ def beside(cuts):
     return out.reshape(X.shape)
 
 
-def engraved(high, cuts, deep, where, half=.035):
+def engraved(high, cuts, deep, where, half=.042):
     return np.where(where, high - deep * np.clip(-beside(cuts) / half, 0, 1), high)
 
 
@@ -157,10 +181,10 @@ def ticks(ring, outward, pitch, near, out_):
 
 def openwork(inside):
     """The centre's metal without its cuts: bands over the lobes' ground, thirteen windows with walls that lean in."""
-    hole = np.zeros(X.shape, bool)
-    for ring in LINES['holes']:
-        hole |= mask(curve(ring, True))
-    deep = signed(hole) - .05
+    hole, rings = np.zeros(X.shape, bool), [curve(ring, True) for ring in LINES['holes']]
+    for ring in rings:
+        hole |= mask(ring)
+    deep = signed(rings, hole) - .05
     hole = deep > 0
     high = LOBES_FALL[1] + (LOBES_FALL[0] - LOBES_FALL[1]) * np.sin(np.clip(far(inside) / 1.6, 0, 1) * np.pi / 2)
     high -= .12 * np.exp(-np.clip(-deep, 0, None) / .12)
@@ -201,7 +225,7 @@ def drawing():
     lace = engraved(lace, spirals, SPIRAL_DEEP, metal, .07)
 
     # the quatrefoil's band: unbroken, a line round it, thin cuts across
-    wall = np.clip(.5 + signed(q) / .1, 0, 1)
+    wall = np.clip(.5 + signed([ring], q) / .1, 0, 1)
     high = np.where(lace > -3, wall * np.clip(lace, -3, None), np.where(wall > 0, np.minimum(lace, 0), 0))
     high = engraved(high, ticks(ring, 1, .52, .1, BORDER - .06), .13, ~q & (out_ < BORDER), .04)
     high -= np.where(~q, .15 * np.clip(1 - ((out_ - BORDER) / .07) ** 2, 0, 1), 0)
@@ -219,12 +243,12 @@ def drawing():
         one = mask(patch) & room
         g |= one & (far(~g) > LAND + .01) if g.any() else one
     g = ~(far(~(far(g) > .05)) > .055)                              # no sliver finer than a tool
-    edges = [(c + .5) * STEP - HALF for c in find_contours(gaussian_filter(g.astype(float), 1.0), .5)]
-    depth = gaussian_filter(far(g), .8)
-    high = np.where(g, -GROUND_DEEP * np.clip(depth / .09, 0, 1), high)
+    edges = [(c + .5) * MAP - HALF for c in find_contours(gaussian_filter(g.astype(float), 1.6), .5)]
+    depth = signed(edges, g)
+    high = np.where(depth > 0, -GROUND_DEEP * np.clip(depth / .09, 0, 1), high)
     punch = np.cos(2 * np.pi * (X + .5 * Y) / .16) * np.cos(2 * np.pi * Y * .866 / .16)
-    high += np.where(g, .022 * punch * np.clip((depth - .05) / .05, 0, 1), 0)
-    rims = [np.c_[(c + .5) * STEP - HALF, np.full(len(c), .07)] for part, at in ((out_ * ~q, BORDER), (edge, RIM))
+    high += np.where(depth > 0, .022 * punch * np.clip((depth - .05) / .05, 0, 1), 0)
+    rims = [np.c_[(c + .5) * MAP - HALF, np.full(len(c), .07)] for part, at in ((out_ * ~q, BORDER), (edge, RIM))
             for c in find_contours(part, at) if len(c) > 400]
     lines = list(rims)
     border = np.vstack(edges)
@@ -233,7 +257,7 @@ def drawing():
         lines += [] if one is None else [one]
     fine = kept([(s, w * .85) for s, w in LINES['short']], [np.c_[e, np.zeros(len(e))] for e in edges] + lines)
     field = ~q & (out_ > BORDER - .1) & (edge > RIM - .1)
-    for cuts_, deep, half in ((lines[len(rims):], LONG_DEEP, .035), (fine, FINE_DEEP, .03)):
+    for cuts_, deep, half in ((lines[len(rims):], LONG_DEEP, .05), (fine, FINE_DEEP, .038)):
         high = np.where(field, np.minimum(high, -deep * np.clip(-beside(cuts_) / half, 0, 1)), high)
     return high, g, whole, lines[len(rims):] + fine + cuts + spirals
 
@@ -266,7 +290,7 @@ def above(face, under, spared, lift=.05):
     body = m3.Manifold(m3.Mesh64(points, faces.astype(np.uint64)))
     if body.status() != m3.Error.NoError or body.volume() <= 0:
         raise ValueError(f'the relief is not closed: {body.status()}, {body.volume():.3f}')
-    return body.simplify(.0008)
+    return body.simplify(.0012)
 
 
 def dark(under, band=.08):
@@ -279,7 +303,7 @@ def dark(under, band=.08):
     level = np.where(low, np.maximum(whole, -2.5) + .1, np.where(here, whole - under, np.nan))
     steps = np.floor(level / band)
     for k in np.unique(steps[np.isfinite(steps)]):
-        rings = [(c - 1 + .5) * STEP - HALF for c in find_contours(np.pad((steps == k).astype(float), 1), .5) if len(c) > 8]
+        rings = [(c - 1 + .5) * MAP - HALF for c in find_contours(np.pad((steps == k).astype(float), 1), .5) if len(c) > 8]
         if rings:
             out.append((rings, float(k * band)))
     return out
