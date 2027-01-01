@@ -26,10 +26,15 @@ Not floors of a wax or resin part (no change): service wall 0.5 (`SERVICE_WALL_M
 wear floors (metal), `THRESHOLDS` wire / plate / prong / shank (designer files, metal), mesh tolerances in
 `complex_seats` and `needles`.
 
-## What would actually change a verdict
-Only `pave_dome.vent_d` could be raised on a source's figure. Refusing under 0.8 as the wax figure would refuse signed
-pieces (our collet lip is 0.25, claws from 0.33), and the source is grade C. The honest form is one remark on the sheet:
-"thinner than 0.8 mm in places: ask the caster, or cast a test coupon".
-
-## Not done
-No stored piece was re-read against these figures; that count comes before any remark is added.
+## Decided by the lead and done (the table above is the list as it stood before)
+- `pave_dome.vent_d` 0.8 to 1.0. Smallest tile section at 14 to 23 mm, 14k, 18k, 22k: 1.4 mm, so none moves.
+- Walls under 0.8 mm: one line on the spec sheet, three thinnest places, never a refusal (`castability.caster_walls`,
+  patches of 0.25 mm2 or more; those within 0.5 mm are one place, ours). Real pieces: rg173 2 places, thinnest 0.43;
+  rg230 5, 0.46; rg193 1, 0.49; neck10010 5, 0.43; H5 9, 0.32; N7 9, 0.50; met447021 8, 0.35. Costs 6 to 32 s a piece.
+  Uses `_even_walls` only: `thin_walls` (project branch) took 92 s and ran out of memory at this limit.
+  Measured in batches of 2,000: at 50,000, `bench/part_library/test_rope.py` was killed over 13 GB (2.0 now;
+  test: `test_wax` part 7).
+- After the merge with the project branch `final_check` had two `_lips`: ours is `_bare_lips` now.
+- "resin" reworded where a wax figure holds (halo gap 0.3) or physics does (sealed cavity); elsewhere marked as a resin
+  figure, not confirmed for wax. No figure changed but the vent.
+- Seat fit +0.03 kept, marked from resin; on `knowledge/open_questions.yaml`. One search: dental crown results only.

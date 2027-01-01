@@ -25,7 +25,7 @@ Tripo dome; one body, no sealed void, castability WARN with thickness PASS (the 
 
 Skin and liner follow the karat floor (`lighten.floors(karat)["wall"]`: 0.6 in 18k/14k, 0.75 / 0.85 in 21k / 22k);
 the designer minimums are the floors and are never undercut. A tile whose cavity section would be under `vent_d`
-(0.8, the resin vent floor) either way stays solid.
+(1.0, the long through hole a printed wax wants, decisions `wax_printed_minimums`, grade C) either way stays solid.
 
 Frame: the job's canonical frame: bore centre at the origin, finger axis Y, head toward +Z. Lengths in mm.
 
@@ -58,7 +58,7 @@ DESIGNER = {
     "arc_deg": 207.0,
     "n_tiles": 12,
     "slit": 0.5,                 # 0.4–0.6
-    "vent_d": 0.8,               # CONVENTIONS §4: vents ≥ 0.8 for resin (the smallest cavity section kept)
+    "vent_d": 1.0,               # wax_printed_minimums, grade C (lead's ruling): the smallest cavity section kept
     "stone_d": 0.8,              # a1: seat pitch 0.85 = stone + 0.05, hole Ø0.40 (≈ 0.45–0.5 × stone)
     "taper_deg": 125.0,          # the crown falls to the shank by ±125° (a1: 6.4 at the top, 5.1 at ±60°, 3.8 at ±100°)
     "height_power": 1.0,         # H(φ) = t + (Hmax − t) · cos(π/2 · |φ| / taper) ** p
@@ -245,7 +245,7 @@ def build(p: DomeParams, karat: str = "18k", hollow: bool = True) -> tuple[m3d.M
         open_box = False
         if hollow and not inner.is_empty():
             b = inner.bounds()
-            # a cavity worth having: at least a vent's width (0.8) each way, so investment flows in and drains
+            # a cavity worth having: at least a vent's width (vent_d) each way, so investment flows in and drains
             if min(b[2] - b[0], b[3] - b[1]) >= p.vent_d:
                 # 0.6 of the slit from each side: the two cavities overlap and clear the whole slit above the liner
                 # (no web of shank left in it), but never end on the next tile's end face or the shank's (coincident
