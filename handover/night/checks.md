@@ -54,6 +54,6 @@ on a refusal. Closures: handed to their session as `closure-from-checks.patch`. 
 ## Claws: a shaft under 0.45 (14/18k), 0.52 (21k), 0.55 (22k, both derived rows) refuses (`test_claw_size`); notch and 0.45-0.50 remarks. All 28 stored pieces pass
 Per claw on the written file: shaft (clear of the stone, under the tip; 0.45 CD-033, 0.50 CD-034) and what the notch leaves (0.60, SPB-002). A claw first
 showing over a high rim is read at its widest; a claw-set stone with under two claws read is said. glbr0031 at 535b58aa: shaft 0.41, 112 of 124.
-## Paper skins (under SEAM_MM 0.015): told by `castability.paper_skins` (`test_paper_skin`); rg193 at e6afcef1: 7 places. 9 of 28 pieces have one
+## Paper skins: faces within 14 deg = "film or flap" remark, settle before recording; steeper = "drawn edge" (`test_paper_skin`, `paper_skins.md`). Filmed-hollow flow: `film_case.py`, casting's
 ## rg173 0.17 mm "inside a stone": mended. The metal is real (0.15 wall between seats); the printed place was the middle of a ring-shaped patch
-## Wax floors: table of patches (28 pieces) sent to the lead; a script, not in the engine; waits on the lead's reading. ## Open: 20 of item 5 (nicks); piece-3's others (1, 21, 24, 28, 31, 33); `bench/machines.py` names places by the same average
+## Wax floors: tool `handover/night/wax_floors.py`, table beside it; not wired (lead). Open: 20 of item 5 (nicks); `wall.declared` ray reads a corner (rg193 f3f39e01); flat blind wells; enamel backing
