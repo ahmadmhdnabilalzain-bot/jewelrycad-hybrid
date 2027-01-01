@@ -35,10 +35,9 @@ BOSS = ((863, 970, 2.95), (1.95, 1.95, 1.5))             # (u, v, z mm), half si
 BEAK = ((852, 998, 4.0), (1.18, 0.98, 1.05))
 GROWN = (0.55, 0.26)                                    # mm over which boss and beak run into the pearl: one grown form
 CHIN = [(853, 1030, 3.1, 0.60), (855, 1045, 3.6, 0.42), (857, 1064, 3.8, 0.16)]     # the small V of the collar's lip under the beak
-EYES_PX = [(789, 976, 5.0), (937, 1010, -10.0)]         # and how far each leans, degrees
-EYE_TURN = 0.1                                          # let in turned to the viewer: its outer rim stands, its inner sinks
-EYE_HALF, EYE_WALL = (0.60, 1.05), 0.2                  # an almond, seen half from the side
-EYE_SINK, EYE_PROUD = 0.45, 0.12                        # mm the cup is let in, and how far its rim follows over the pearl's skin
+EYES_PX = [(789, 976, 5.0, 0.1), (934, 1008, -6.0, 0.55)]  # how far each leans, degrees, and is turned to the viewer where it is let in
+EYE_HALF, EYE_WALL, EYE_LIP = (0.62, 1.10), 0.26, 0.12                  # an almond, seen half from the side
+EYE_SINK, EYE_PROUD = 0.45, 0.02                        # mm the cup is let in, and how far its rim follows over the pearl's skin
 EYE_FLOOR, EYE_PIN = 0.0, (-0.45, -1.10, 0.4)           # the cell's floor; the pin's root, end and radius, along the eye's own axis
 RINGS_PX = [(632, 1223), (1027, 1263)]
 RING_OUTER, RING_WIRE = 3.3, 0.7                        # as heavy as in the photo
@@ -271,12 +270,12 @@ def eye_places() -> list:
     out = []
     head = mm(*HEAD_CENTRE, HEAD_Z)
     half = np.array([length(HEAD_HALF_PX[0]), length(HEAD_HALF_PX[1]), HEAD_HALF_Z])
-    for u, v, lean in EYES_PX:
+    for u, v, lean, turn in EYES_PX:
         flat = np.abs((mm(u, v)[:2] - head[:2]) / half[:2])
         z = head[2] + half[2] * max(1 - (flat ** HEAD_POWER).sum(), 0.04) ** (1 / HEAD_POWER)
         at = np.array([*mm(u, v)[:2], z])
         far = (at - head) / half
-        normal = _unit(_unit(np.sign(far) * np.abs(far) ** (HEAD_POWER - 1) / half) + [0, 0, EYE_TURN])
+        normal = _unit(_unit(np.sign(far) * np.abs(far) ** (HEAD_POWER - 1) / half) + [0, 0, turn])
         at = at - EYE_SINK * normal                         # let into the pearl: only the rim shows
         a = np.radians(lean)
         up = np.array([-np.sin(a), np.cos(a), 0.0])
@@ -290,9 +289,9 @@ def eye_parts() -> Parts:
     import manifold3d as m3d
 
     out = Parts()
-    for (u, v, _), place in zip(EYES_PX, eye_places()):
-        def oval(half, z0: float, z1: float, bulge: float = 1.35):
-            """An upright almond: two arcs that meet above and below, their points rounded."""
+    for (u, v, *_), place in zip(EYES_PX, eye_places()):
+        def oval(half, z0: float, z1: float, bulge: float = 1.9):
+            """An upright almond: two arcs that meet in a point above and below (bulge 1: an oval)."""
             t = np.linspace(0, 2 * np.pi, ROUND, endpoint=False)
             line = np.c_[half[0] * np.sign(np.cos(t)) * np.abs(np.cos(t)) ** bulge, half[1] * np.sin(t)]
             return m3d.CrossSection([line]).extrude(z1 - z0).translate([0, 0, z0])
@@ -300,14 +299,19 @@ def eye_parts() -> Parts:
         root, end, r = EYE_PIN
         inner, wide = (tuple(h + d for h in EYE_HALF) for d in (-EYE_WALL, 0.03))
         lay = lambda solid: solid.transform(place)
+        lip = tuple(h - EYE_LIP for h in EYE_HALF)
+        def room(less: float, low: float):
+            """The cell: it opens towards the face, so the gold that shows round the enamel is a line and the wall is not."""
+            a, b = (tuple(h - less for h in q) for q in (inner, lip))
+            return m3d.Manifold.batch_hull([oval(a, low, low + .01), oval(b, EYE_SINK - .05, 2.0)])
         over = lambda mm_: _as_manifold(forms.mesh(_head_work(mm_), STEP))
-        rim, glass = over(EYE_PROUD), over(EYE_PROUD - 0.06)               # the eye's face follows the pearl's own curve
-        cup = lay(oval(EYE_HALF, root, 1.2) - oval(inner, EYE_FLOOR, 2.0)) ^ rim
+        rim, glass = over(EYE_PROUD), over(EYE_PROUD - 0.02)               # the eye's face follows the pearl's own curve
+        cup = lay(oval(EYE_HALF, root, 1.2) - room(0.0, EYE_FLOOR)) ^ rim
         cup = cup + lay(m3d.Manifold.cylinder(root - end + 0.05, r, r, ROUND).translate([0, 0, end]))
         black = lay(oval((0.17, 0.40), EYE_FLOOR, 1.2, 1.0).translate([np.sign(u - HEAD_CENTRE[0]) * 0.22, 0, 0])) ^ rim
-        bar = lay(m3d.Manifold.cube([2.0, 0.55, 1.2]).translate([-1.0, -0.275, EYE_FLOOR - 0.05]) ^ oval(tuple(h + 0.05 for h in inner), -0.1, 1.2)) ^ glass
+        bar = lay(m3d.Manifold.cube([2.0, 0.55, 1.2]).translate([-1.0, -0.275, EYE_FLOOR - 0.05]) ^ room(-0.05, -0.1)) ^ glass
         cup = only_body(cup + (bar - black), 'eye cup')                           # gold between the red above and below, as in the photo
-        bed = lay(oval(tuple(h - 0.002 for h in inner), EYE_FLOOR + 0.002, 1.2)) ^ glass
+        bed = lay(room(0.002, EYE_FLOOR + 0.002)) ^ glass
         red = m3d.Manifold.compose([q for q in (bed - cup - black).decompose() if q.volume() > 0.005])
         pupil = max((black - cup).decompose(), key=lambda q: q.volume())
         socket = oval(wide, root - 0.03, 2.5) + m3d.Manifold.cylinder(root - end + 0.05, r + 0.03, r + 0.03, ROUND).translate([0, 0, end - 0.05])

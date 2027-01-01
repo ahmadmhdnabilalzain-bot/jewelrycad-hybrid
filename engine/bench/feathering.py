@@ -10,7 +10,7 @@ camera's rays; a cell's walls stand square to the skin, so on a flank they are a
 faces away takes `back`, or the same leaves mirrored. A leaf rises from its root to `lift` mm
 at its tip and drops there onto the next one; its rim stands proud of the enamel. A cell is `depth` mm deep and no wall
 between two cells is under `rim_mm`. A leaf of material None is chased gold. Skin seen edge-on and metal too thin for a
-cell take the leaf but no cell. `engraved`: fine barbs cut that deep in the cells' floors, as under clear enamel. Fish scales, petals on a calyx and fur locks are the same job with another outline.
+cell take the leaf but no cell. `engraved`: fine lines cut that deep in the cells' floors, root to tip, as under clear enamel. Fish scales, petals on a calyx and fur locks are the same job with another outline.
 """
 from __future__ import annotations
 
@@ -30,13 +30,15 @@ from .photo_cells import prisms
 
 GRID_MM = 0.06
 KEEP_MM = 0.5           # metal under a cell's floor: thinner places get the raised leaf but no cell
+ROUND_HEAD = 0.5        # the rounding of such a cell's head, as a share of its mean width
+POINT_LONG = 3.0        # a sharp cell's point reaches at most so many times the rounding beyond it
 LEAST_FILL_MM3 = 0.03   # no smaller cell is cut: a pit of that size neither casts nor takes enamel
 SOFT_MM = 0.05          # the chisel's own rounding of every step of the relief
 STEP_CLEAR_MM = 0.03    # a cell stays that far off the leaf above it, whose step is rounded by SOFT_MM
 GROUND_MM = -0.08       # the relief dives under the old skin where no leaf lies, so the two never share a surface
 ROOT_SHARE, RIM_PROUD, KEEL = 0.10, 0.20, 0.15      # shares of the lift: height at the root, rim over enamel, middle ridge
 BARB_MM, BARB_SHARE = 0.32, 0.22                    # a gold leaf's chiselled lines: apart, and deep as a share of the lift
-FLOOR_BARB_MM, FLOOR_SLANT = 0.24, 3.0               # barbs under clear enamel: apart, and how steeply they run from the middle to the tip
+FLOOR_BARB_MM, FLOOR_CLOSE = 0.22, 0.5              # lines under clear enamel: apart at the root, and how much closer they lie at the tip
 FULL_FACING = 0.45      # cosine between skin and camera: from here to edge-on the relief fades out
 LEAST_FACING = 0.35     # flatter than this a leaf is drawn out nearly three times: it takes no cell
 # a pointed leaf in its own box (x, y in -0.5..0.5; +y is the way it points); the first point is its root
@@ -136,18 +138,35 @@ def _bed_of(outline: np.ndarray, tip_share: float) -> np.ndarray:
     return outline - tip_share * ((outline - root) @ axis)[:, None] * axis
 
 
-def layered(leaves, rim_px: float, clear_px: float = 0.0, tip_share: float = 0.0) -> tuple[m3d.CrossSection, dict]:
+def _lancets(shape: m3d.CrossSection, outline: np.ndarray) -> m3d.CrossSection:
+    """Each piece of the cell with a round head, and its half towards the leaf's tip left as it is."""
+    way = outline[np.linalg.norm(outline - outline[0], axis=1).argmax()] - outline[0]
+    way = way / np.linalg.norm(way)
+    aside, far, out = np.array([-way[1], way[0]]), 1e4, m3d.CrossSection()
+    for piece in shape.decompose():
+        if piece.is_empty():
+            continue
+        line = np.vstack(piece.to_polygons())
+        long, mid = np.ptp(line @ way), ((line @ way).min() + (line @ way).max()) / 2 * way
+        round_ = ROUND_HEAD * piece.area() / long
+        low = piece ^ _shape(np.array([mid - aside * far, mid + aside * far, mid + (aside + way) * far, mid - (aside - way) * far]))
+        out = out + _grown(piece.offset(-round_, m3d.JoinType.Miter), round_) + low
+    return out
+
+
+def layered(leaves, rim_px: float, clear_px: float = 0.0, tip_share: float = 0.0, pointed: bool = False) -> tuple[m3d.CrossSection, dict]:
     """(the ground all leaves cover, {material: its cells}). An earlier leaf lies over a later one: a cell is its own
     leaf less a rim all round, less what the leaves above it cover and `clear_px` more. Two cells are thus never
     nearer than the rim. Tails too narrow for enamel are rounded off. tip_share: how much of a leaf's length stays bare
-    gold at its tip."""
+    gold at its tip. pointed: a cell keeps its point, where round would cut it short."""
     covered, cells = m3d.CrossSection(), {}
     least = 0.6 * rim_px
     for name, outline in leaves:
         whole = _shape(outline)
         if name is not None:
             cell = _shape(_bed_of(outline, tip_share)).offset(-rim_px, m3d.JoinType.Miter) - _grown(covered, clear_px)
-            cell = _grown(cell.offset(-least, m3d.JoinType.Miter), least)
+            cell = cell.offset(-least, m3d.JoinType.Miter)
+            cell = _lancets(cell.offset(least, m3d.JoinType.Miter, POINT_LONG), outline) if pointed else _grown(cell, least)
             cells[name] = cells.get(name, m3d.CrossSection()) + m3d.CrossSection.compose(
                 [c for c in cell.decompose() if c.area() >= (2 * rim_px) ** 2])
         covered = covered + whole
@@ -185,8 +204,8 @@ class _Relief:
             h = lift * (ROOT_SHARE + (1 - ROOT_SHARE - KEEL) * along + KEEL * keel - sunk)
             window = (slice(a[1], b[1]), slice(a[0], b[0]))
             height[window] = np.where(on, h, height[window])
-            slant = (rel @ axis - FLOOR_SLANT * aside) / np.hypot(1, FLOOR_SLANT)      # barbs leave the middle towards the tip
-            self.lines[window] = np.where(on, 0.5 - 0.5 * np.cos(2 * np.pi * slant / (FLOOR_BARB_MM * px_per_mm)), self.lines[window])
+            line = aside / (1 - FLOOR_CLOSE * along)                                # from the root to the point, closing up towards it
+            self.lines[window] = np.where(on, 0.5 - 0.5 * np.cos(2 * np.pi * line / (FLOOR_BARB_MM * px_per_mm)), self.lines[window])
         self.height = ndimage.gaussian_filter(height, SOFT_MM * px_per_mm)
 
     def at(self, px: np.ndarray, sharp: np.ndarray) -> np.ndarray:
@@ -286,9 +305,9 @@ def _outside_mm(cells: m3d.CrossSection, px: np.ndarray, px_per_mm: float) -> np
 
 
 def _pockets(skin: _Skin, cam: Camera, leaves, side: int, band: m3d.Manifold, rim_mm: float, spare: list,
-             tip_share: float = 0.0) -> list:
+             tip_share: float = 0.0, pointed: bool = False) -> list:
     """(material, pockets) of the leaves on the skin that faces the camera (side 1) or away from it (-1)."""
-    _, cells = layered(leaves, rim_mm * cam.px_per_mm, STEP_CLEAR_MM * cam.px_per_mm, tip_share)
+    _, cells = layered(leaves, rim_mm * cam.px_per_mm, STEP_CLEAR_MM * cam.px_per_mm, tip_share, pointed)
     out = []
     for name, shape in sorted(cells.items()):
         if shape.is_empty():
@@ -300,13 +319,13 @@ def _pockets(skin: _Skin, cam: Camera, leaves, side: int, band: m3d.Manifold, ri
 
 def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth: float = 0.30, rim_mm: float = 0.18,
           spare=(), back=None, tip_share: float = 0.0, barb_share: float = BARB_SHARE, grid: float = GRID_MM,
-          engraved: float = 0.0) -> tuple[trimesh.Trimesh, list]:
+          engraved: float = 0.0, pointed: bool = False) -> tuple[trimesh.Trimesh, list]:
     """(metal with the raised leaves and their cells, [(enamel material, fill mesh)]).
     leaves: (material or None, outline in photo pixels, its root first), upper ones first: where two overlap, the earlier
     lies on top. back: the leaves of the skin that faces away from the camera, when they are not the same ones.
     spare: manifolds where the skin is not touched at all. tip_share: how much of each leaf stays bare gold at its tip.
     barb_share: depth of a gold leaf's chiselled lines, as a share of the lift. grid: mm; finer draws cleaner edges.
-    engraved: mm; the barbs cut in the cells' floors, below `depth`, which shine through clear enamel."""
+    pointed: cells keep their points (`layered`). engraved: mm; the lines cut in the cells' floors, below `depth`, which shine through clear enamel."""
     if not len(leaves):
         raise ValueError('feathering.chase: no leaves to lay')
     back = list(leaves if back is None else back)
@@ -327,7 +346,7 @@ def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth
     band = (skin.raised(high + 0.1) - skin.raised(high - depth - engraved * lines)) ^ skin.deep_enough(depth + engraved + KEEP_MM, lift)
     fills, cut = [], full
     for side, laid in ((1, leaves), (-1, back)):
-        for name, pockets in _pockets(skin, cam, laid, side, band, rim_mm, list(spare), tip_share):
+        for name, pockets in _pockets(skin, cam, laid, side, band, rim_mm, list(spare), tip_share, pointed):
             kept = [p for p in (full ^ pockets).decompose() if p.volume() >= LEAST_FILL_MM3]
             fills += [(name, repair.from_manifold(b)) for b in kept]
             if kept:
