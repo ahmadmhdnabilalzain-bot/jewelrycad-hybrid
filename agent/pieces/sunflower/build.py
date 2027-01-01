@@ -361,7 +361,7 @@ def shank(strip) -> list:
         if k % 2:                                         # photo: from 115 degrees on every second wire carries grains
             tb = np.arange(np.radians(118), 2 * np.pi - np.radians(118), 0.45 / 9.6)
             w1, r1 = shank_half_width(tb) - 0.28, shank_rail(tb) + 0.05
-            parts += [ball(q, 0.17) for q, x in zip(np.stack([r1 * np.sin(tb), f * w1, r1 * np.cos(tb)], 1), tb) if abs(x - np.pi) > .053]
+            parts += [ball(q, 0.17) for q, x in zip(np.stack([r1 * np.sin(tb), f * w1, r1 * np.cos(tb)], 1), tb) if abs(x - np.pi) > .11]
     # the wires touch: the ball of VALLEY rolled along each groove gives it a round floor instead of a crevice
     for f0, f1 in zip(fr[:-1], fr[1:]):
         a = max(start(f0, 2.2), start(f1, 2.2)) + .02
@@ -393,7 +393,7 @@ def shank(strip) -> list:
     gap = lambda x: shank_rail(x) + .08 - WALL - RB                       # the sheet's underside over the finger
 
     def reach(x):                                                          # where a slot under 0.24 would stay between bar and sheet, it rises into the sheet
-        k = np.clip((ROWS + .30 - gap(x)) / .16, 0, 1)
+        k = np.maximum(np.clip((ROWS + .30 - gap(x)) / .16, 0, 1), np.clip((71 - np.degrees(np.minimum(x, 2 * np.pi - x))) / 4, 0, 1))         # and where the sheet begins: its end over free rows is a pocket
         return ROWS + k * k * (3 - 2 * k) * np.maximum(gap(x) + .16 - ROWS, 0)          # so deep that its straight flank meets the sheet, not its soft corner
     low, high = 0 * t + SET_BACK, reach(t)
     under = under_head(rad) + .25 * np.clip((78 - np.abs(deg(rad))) / 8, 0, 1)                               # there the rail grows wide: the rim stays round it
