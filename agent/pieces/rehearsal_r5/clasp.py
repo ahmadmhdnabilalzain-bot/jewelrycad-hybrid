@@ -28,6 +28,7 @@ STONE_AT = (-4.0, 0.0, 4.0)
 BOX_HALF = (6.4, 2.8)
 FLOOR_Z, FACE_Z, LIP_Z, SEAT_Z = -2.1, 1.4, 2.5, 1.8      # a deep frame: rim and dividers 1 mm over the face
 SLOT_HALF_X, SLOT_Z = 2.4, (-1.5, 0.15)        # the tongue's cavity
+DRAIN_Y = (0.6, 2.1)                          # its way out through the floor, past the tongue's end (0.05 when shut)
 LEAF, LEAF_Z = 0.5, (-1.4, -0.5)              # the folded tongue: two leaves, 0.4 apart
 TONGUE_TIP, SHUT_Y = -3.4, -3.35              # the tongue's end; how far off the box's origin the tongue lies when shut
 # The catch, hidden under the box: the front strip of its floor is the spring. It is joined at its left end, carries a step
@@ -136,7 +137,8 @@ def _ruby_box() -> m3d.Manifold:
     body += _knob(-7.2, 0.6, 1.0) + _knob(7.2, 0.6, 1.0)
     solid = _union(body)
     cavity = _box((-SLOT_HALF_X, SLOT_HALF_X), (-hy - 1.0, hy - 0.7), SLOT_Z)
-    cuts = [cavity]
+    # open to the wrist behind the tongue's end: 4.9 deep and blind, the investment would stay in it
+    cuts = [cavity, _box((-SLOT_HALF_X, SLOT_HALF_X), DRAIN_Y, (FLOOR_Z - 1, SLOT_Z[0] + .1))]
     for x in STONE_AT:
         cuts.append(cabochon_cut((STONE_L, STONE_W), _stone_frame(x)))
     x0, x1 = SPRING_X
