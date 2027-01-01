@@ -522,6 +522,35 @@ def test_the_sign_off_refuses_a_gem_too_small_for_its_seat():
     assert not rep['castable'] and any('too small for its seat' in f for f in rep['failing']), rep['failing']
 
 
+def _cabochon(L, W):
+    """A cabochon's seat sunk in a block, as seats.cabochon_seat cuts it, and the stone handed over for it."""
+    seat = seats.cabochon_seat(L, W, seats.frame_at((0, 0, -1.0), (0, 0, 1), (1, 0, 0)))
+    block = seats.manifold_to_trimesh(m3d.Manifold.cube((20, 20, 4), True).translate((0, 0, -2)))
+    return seats.apply_settings(block, [seat]), export.Stone('cabochon', (L, W), (0.0, 0.0, -1.0), (0, 0, 1), 'seat', (1, 0, 0))
+
+
+def test_a_cabochon_in_the_seat_cut_for_it_is_read_through_the_hand_over():
+    """piece-2: the cutter took the stone's own size while its record said FLAT_FIT of room, so the record met metal."""
+    for size in ((6.0, 4.0), (14.0, 10.0)):
+        metal, stone = _cabochon(*size)
+        assert gem_fit.check(metal, [stone]) == ([], []), (size, gem_fit.check(metal, [stone]))
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(metal, [stone], checklist.Order('brooch'), out,
+                                 photo_stones=checklist.read_stones([stone]))
+    assert rep['failing'], 'an open ledge holds no stone: the retention gate speaks'   # and it alone, of the stones:
+    assert not [f for f in rep['failing'] if 'not read' in f or 'seat was cut' in f or 'its seat' in f], rep['failing']
+
+
+def test_a_seat_its_record_does_not_bear_out_says_why():
+    metal, stone = _cabochon(6.0, 4.0)
+    solid = seats.trimesh_to_manifold(metal)
+    lip = (m3d.Manifold.cylinder(1.0, 1.0, 1.0, 96, True).scale((3.02, 2.02, 1))
+           - m3d.Manifold.cylinder(2.0, 1.0, 1.0, 96, True).scale((2.8, 1.8, 1))).translate((0, 0, -.5))
+    found, still_open = gem_fit.check((solid + lip).as_original(), [stone], as_set=metal)
+    assert found == [] and len(still_open) == 1, (found, still_open)
+    assert 'metal fills' in still_open[0] and 'of the seat its record says is cut' in still_open[0], still_open
+
+
 def test_whether_a_cutter_lies_on_metal_is_asked_only_of_the_metal_that_near():
     """piece-2: a sunk stone left the sign-off silent for ten minutes, each point of its cutter searching far for the
     nearest metal. Only "within ON_MM?" is asked, and the answer is the one the full search gave."""
