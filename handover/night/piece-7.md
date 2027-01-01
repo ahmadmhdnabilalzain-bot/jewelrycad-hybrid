@@ -1,12 +1,12 @@
 # piece-7: today's Turkish and Gulf gold (21k, 22k)
 
-State, 1 January, 08:15 UTC: **seal Met 453205 (22k) mended after two judges: handle, ball, light version, eight places in the writing. Trial sign-off clean in both weights; the signed record is still the OLD seal. Waits for the lead's yes, then a reader of Arabic (`reader.jpg`, 10 numbers).**
+State, 1 January, 09:30 UTC: **seal Met 453205 (22k) signed in both weights. Not finished until a person who reads Arabic has approved the writing (`reader.jpg`, 10 numbers). Earring Met 451068 (21k): cup and ball redrawn after the lead's look, being signed.**
 
-| | Standard | Light |
+| Seal | Standard | Light |
 |---|---|---|
-| Weight, 22k | 28.7 g | 26.5 g, finished recess in the stem's unseen flat |
-| Trial sign-off | castable, nothing failing | castable, nothing missing in any judged view |
-| Writing against the photo | 0 faults | 0 faults |
+| Weight, 22k | 28.68 g | 27.13 g, arched panel in the stem's unseen flat |
+| Sign-off | castable, nothing failing | castable, nothing missing in any judged view |
+| Machines | 6 of 10 printers, 10 of 10 casting machines | the same |
 
 Look at, in `agent/pieces/met453205/`: `side.jpg` (both museum cameras), `edges.jpg` (the judges' eight places), `sheet.jpg`. The waist is 2.0 mm, not 1.25: soft gold would bend.
 Copy for study: not for sale, not to be worn, not for advertising; sacred names. Original is silver.
