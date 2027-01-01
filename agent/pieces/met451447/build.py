@@ -69,7 +69,7 @@ def _one_body(name: str, solid: m3d.Manifold) -> m3d.Manifold:
 
 # where touching granules shut a pocket of .1 to .2 mm behind a pinhole, and its rim stood as a film of no thickness: each is filled
 # from inside (radius .15). The right half's was the tip of a cut granule, standing up as a sheet: one whole small granule takes its place. Found by castability.paper_skins on the written castings
-PLUGS: dict[str, list[tuple[float, float, float, float]]] = {}
+PLUGS: dict[str, list[tuple[float, float, float, float]]] = {'left': [(-24.48, -4.42, 26.65, 0.15)], 'right': [(27.55, -7.4, 37.12, 0.2)]}
 CUTS: dict[str, list[tuple[float, float, float, float]]] = {}
 
 

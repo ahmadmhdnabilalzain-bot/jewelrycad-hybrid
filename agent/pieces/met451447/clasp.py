@@ -284,7 +284,7 @@ def _finial(step: float, name: str) -> list[Solid]:
     dome = _finial_dome()
     a = np.linspace(0, 2 * np.pi, 80, endpoint=False)
     edge = np.stack([np.cos(a), np.sin(a), 0 * a], 1)
-    return [dome.body(name), *dome.granulated(end_deg=86),
+    return [dome.body(name), *dome.granulated(end_deg=79),
             ring_wire(edge * FINIAL_R + (0, 0, 0.25), edge, 0.5, name + ' edge'),
             knob(FINIAL_H, step, name)[0]]
 
@@ -335,7 +335,7 @@ def pin_front(step: float) -> trimesh.Trimesh:
               *(m.translate((0, 0, HEAD_Y)) for m in _finial(step, 'upper finial'))]
     top = PIN_FOOT + LEAF_LONG
     slit = prism([(-9, LEAF_FROM - SLIT), (9, LEAF_FROM - SLIT), (9, LEAF_FROM), (-9, LEAF_FROM)], PIN_FOOT - 1, top)
-    end = Solid.cylinder(18, SLIT / 2, SLIT / 2, 32, True).rotate((0, 90, 0)).translate((0, LEAF_FROM - SLIT / 2, top))   # round: no crack starts there
+    end = Solid.cylinder(18, SLIT / 2, SLIT / 2, 120, True).rotate((0, 90, 0)).translate((0, LEAF_FROM - SLIT / 2, top))   # round: no crack starts there
     return one_body(HINGE.place(union(solids) - slit - end), 'pin_front')
 
 
