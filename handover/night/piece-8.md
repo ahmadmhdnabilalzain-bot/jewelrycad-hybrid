@@ -1,4 +1,4 @@
-# piece-8: ring008, scrollband, rehearsal_r3 (ring008 and r3 signed in both weights)
+# piece-8: ring008, scrollband, rehearsal_r3 (all three signed in both weights)
 Times UTC, 31 Dec 2026, 4 cores. r6 and r7 left: their photos are lost.
 ## (a) Where tools, checks or the pool stopped me or were wrong
 1. MENDED. `bench/break_through.py::read` took every pure black pixel for an opening, because some cut-outs (rg230) paint theirs
@@ -23,12 +23,12 @@ Times UTC, 31 Dec 2026, 4 cores. r6 and r7 left: their photos are lost.
 10. The sign-off's "narrowest gap" is the ball pressed into a corner: ring008 reads 0.09 where no two facing walls stand closer
     than 0.24 (rays straight across). The number should be the distance of the faces that were found. Not mended, shared file.
 11. Wall rule of night-casting, read with its own reader: ring008 and r3 0 mm2 in both weights, scrollband had 4.3 mm2 and has
-    0.05 standard, 0.07 light (limit 0.25). The rule itself is not on the project branch yet, so the signatures do not hold it.
+    0 now in both (limit 0.25). The rule itself is not on the project branch yet, so the signatures do not hold it.
 ## (b) Pieces
 | Piece | Standard | Light | State |
 |---|---|---|---|
 | ring008 | 2.037 g | 1.985 g (-0.05 g, 2.6 %) | shoulders redrawn on the joined list, both signed; new shape not judged; printers 10/10 |
-| scrollband | 9.669 g | 9.111 g (-0.56 g, 5.8 %) | redrawn, NOT signed yet: claws and seat still to do |
+| scrollband | 9.669 g | 9.364 g (-0.31 g, 3.2 %) | redrawn leaf by leaf, both signed; new shape not judged; printers 5/10, light 4/10 |
 | rehearsal_r3, the pair | 12.07 g | 10.51 g (-1.56 g, 13 %) | both signed; not judged; printers 3/10; droops 11 / 12 degrees |
 
 No protected brand's design was seen in the three photos.

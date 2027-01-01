@@ -86,7 +86,7 @@ def test_the_photo_does_not_see_that_the_lighter_one_lost_gold():
     from bench.piece import Piece
     m = module()
     order = checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=m.ORDERED, design='scrollband')
-    whole, light = (Piece(*m.castings(x), order, m.camera_of(None)) for x in (False, True))
+    whole, light = (Piece(*m.castings(x), order, m.camera_of(None), []) for x in (False, True))
     assert not (seen := shown_loss.find(whole, light)), shown_loss.words(seen)
 
 
