@@ -3,7 +3,7 @@
 Branch `claude/night-griffin`. Code and sources: `analysis/opus_sculptor_griffin/` (README: run lines, measures, guesses). Pictures: `analysis/night/griffin/`.
 
 ## State
-- Judge 4 on `78b577e7`: same animal yes, same hand and luxury **not yet**: right forms, but edges like warm wax. **The surface has been recut since; the lead finds it the best of the project, no judge has seen it.** After the lead's look: ears traced tooth by tooth, eye rings flat bands.
+- **Judges 5 (18k pair) and 6 (22k pair) on `145fde24`: same piece yes, luxury NOT YET.** The gold is cut planes meeting in crisp edges; ours is soft clay with even marks. List under "Next"; nothing of it begun.
 - Recut, forms kept: crest hair stroke by stroke, tuft planes, facets on both ear rims, chevrons on the left ear, cheek creases as wires, brow edges, irregular blows below, torn neck end. The left cheek's extra lobe is gone.
 - All four castings "castable", nothing failing, 10 of 10 printers and 10 of 10 casting machines, signed on merge `f030ab06` (lead's `11c1dd7b`). Later tips change `checklist.py`: not signed on those.
 - For the judges: `sheet_{front,right,left,back}.jpg` (photo beside the 18k metal, same camera), near: `handwork_crest_ears.jpg`, `handwork_face.jpg`, `ruff_back_right.jpg`; what the recut changed: `cut_before_after.jpg`; do the edges survive into the file: `section_18k.png`.
@@ -49,4 +49,12 @@ The gold's strokes are more broken; its eye rings are hammered, ours even. The c
 - After a change in `ears.py` or `tent.py` delete `parts_*.npz`; after one that carries an outline run `sculpt.py W ease`; after any form, `detail.py W` in full.
 
 ## Next
-Judges 4 and 2. Then a fitting (what is it worn as?), shrinkage, sprues. Method: skill page `agent/skills/animal_heads.md`, points 10 to 14.
+Order: a crisp form pass, no marks, on the LEFT side; show the lead grey clay beside the left photo; then the right side, then marks. No casting before the lead's yes to all four sides. Merge the lead's `c14819d7` before the next casting. Points, mm:
+1. Ruff locks (judge 5's worst), left (-10.3,1.2,-8.8) to (-12.3,-5.0,-7.8), right (-9.2,.6,9.8) to (-10.6,-5.3,8.7): two flat sides, one ridge of 100 to 120 degrees (ours 133 to 157), .1 rounding, each over the next, width and tip varied.
+2. Left cheek (judge 6's worst), (-1.5,-1.5,-5.9) to (-5.3,-3.8,-8.2): folds rolling over each other, not double hairlines; add the fold (-1.5,-.7,-5.5) to (-4.5,-.1,-6.6) and the uneven edge near (-4.2,.9,-6.3). Right round (-4.8,-3.7,8.3): judge 5 only.
+3. Brows: flat planes, a real V at (1.5,3.4,.1), outer hook wider and square at (-.9,1.3,-5.2).
+4. Eye rings uneven as in the photo, running into the socket, .45 thick at least (ours .28, .5 free).
+5. Crest, right: second lobe (-4.7,8.6,.9) one flat plane, upright front near x -3.6, clear valley, third lobe (-2.5,7.3,.8) with its own face. Slot (-3.4,6.6,-2.1): .4 or closed.
+6. Ear rims thin out to .10 to .15, say the judges: .35 at least, flat bevel, slanting notches kept, no steps inside.
+7. Strokes (crest, ears, fan, hairs (5.9,-.8,0)) one by one from the photo: uneven, running out, some raised, no slot under .4. No comb under the chin. Fewer oval dents, long burnished planes; neck edge (-17.2,2.4,-3.8) an irregular folded lip; pit (5.1,-6.0,-.7) smoothed; left neck fold a little deeper.
+Right already: masses, outline, beak, lips, bar, rear crest lobe. Later: a fitting, shrinkage, sprues. Method: `agent/skills/animal_heads.md`, points 10 to 14.
