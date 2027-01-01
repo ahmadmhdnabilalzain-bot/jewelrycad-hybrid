@@ -317,6 +317,42 @@ def test_a_refused_lighter_version_never_takes_the_place_of_a_signed_one():
         assert tracked == PASSED and 'sign_off.failed.json' in files, (why, files)
 
 
+def test_each_weights_log_holds_its_steps_and_seconds_whether_it_ends_well_or_is_killed():
+    """The log was written only after a crash: a run that took two hours said nothing about where the time went."""
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+        (tmp / 'pieces' / 'p').mkdir(parents=True)
+        child = tmp / 'child.py'
+        child.write_text(
+            'import json, os, signal, sys\n'
+            'name = sys.argv[3]\n'
+            'print(f"sign-off: analysis of {name} took 12.5 s")\n'
+            f'out = {str(tmp / "out" / "p")!r}\n'
+            'if name == "lightweight" and os.path.exists(out + "/kill"):\n'
+            '    os.kill(os.getpid(), signal.SIGKILL)\n'
+            'result = {"shape": "s", "report": {"castable": True, "files": {}}} if name == "standard" else '
+            '{"report": None, "reason": "x"}\n'
+            'json.dump(result, open(f"{out}/{name}.json", "w"))\n', encoding='utf-8')
+        real = R.PIECES, R.OUT, R.__file__
+        R.PIECES, R.OUT, R.__file__ = tmp / 'pieces', tmp / 'out', str(child)
+        try:
+            R.sign('p')
+            logs = {n: (tmp / 'out' / 'p' / f'{n}.log').read_text(encoding='utf-8') for n in R.STEPS}
+            (tmp / 'out' / 'p' / 'kill').write_text('')
+            try:
+                R.sign('p')
+            except RuntimeError as error:
+                assert 'lightweight.log' in str(error)
+            else:
+                raise AssertionError('a killed step was taken as signed')
+            killed = (tmp / 'out' / 'p' / 'lightweight.log').read_text(encoding='utf-8')
+        finally:
+            R.PIECES, R.OUT, R.__file__ = real
+    for name, log in logs.items():
+        assert f'analysis of {name} took 12.5 s' in log and f'sign_record: {name} ' in log and ' s, exit 0' in log, log
+    assert 'analysis of lightweight took 12.5 s' in killed and ' s, exit -9' in killed, killed
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
