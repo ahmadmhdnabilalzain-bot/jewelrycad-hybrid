@@ -1,9 +1,19 @@
 # ram: gold ram's head, Met 547771 (night of 30 December)
 
-Branch `claude/night-ram`. The judges' round (brow and eyes, cobra, ribs, ears, hollow) is in and both weights are signed: waiting for fresh judges.
+Branch `claude/night-ram`. The judges' round (brow and eyes, cobra, ribs, ears, hollow) is in and was signed; a second round is open, see Now.
 **`agent/pieces/met547771`: standard 66.2 g and lightweight 51.8 g both castable, nothing failing, 10 of 10 printers and 10 of 10 casting machines, no risk named by any.**
 Look at `analysis/night/ram/`: four views, `customer_size.jpg`, `detail.jpg` (photo | clay | gold), `before_after_1.jpg` (photo | 0f8ef7fc | now, 15 places): SOLID, the hollow one has the same skin.
 `hollow_inside.jpg`: HOLLOW, drains and cuts. `feeding.jpg`: both on their sprues. `casting_*.json`, `feeding_*.json`: bare and on sprues.
+## Now: mended after judges 3 and 5, NOT signed, waits for the lead's yes
+The signed files (`agent/pieces/met547771`: STL hashes, `sign_off.json`, `sheet.jpg`, NOTES) are still the form of 0460a761, and so are `before_after_1`, `detail` and `customer_size.jpg`.
+Of the new form: the four views, `judge3_places.jpg` (photo | 0460a761 | now), `hollow_inside`, `feeding`, all `casting_*` and `feeding_*.json`.
+- Mended: both eyes; forehead rolls over, 28 low beads; cobra's foot, rails, rungs, cushion; nostrils to a V, mouth line whole; ears' ribs to the root; one seam under each ear; rib valleys on the outer curve .05 to .14 mm (median); chin tab; nick in the throat.
+- Gold check of the whole form: both weights 1 body, closed, 0 teeth, all PASS on their sprues; bare they warn (2 and 1 masses). Solid 4260 mm3, 8 sprues; hollow 3333 mm3, 5 sprues.
+- Drains 11 mm apart, nape and jaw. Plugs are drawn: in the 3DM and as STL in `plugs/`; 0 mm3 in the gold; casting 51.66 g + plugs .28 g = 51.94 g.
+- Moved over .1 mm: 2.1 % of the skin, every patch in a place named above. Outline miss as before.
+- CORRECTION: "PASS on its sprues" below was measured at 20:47 on an earlier form, not on the one signed at 22:26. Not rerun there.
+- Weak: no short groove between nose and mouth (two tries were ragged, left out); cobra's foot lacks the knobbed corners; lower horns' last ribs not measured to the tip.
+
 Order and older history: `handover/sessions/ram.md`. Numbers and guesses: `analysis/opus_sculptor_ram/README.md`.
 
 ## Done since 0f8ef7fc
@@ -34,7 +44,6 @@ sha256 and the build line: NOTES.md there, point 10; run in a fresh clone.
 - All sprues sit on the back, the horns' two on the plain inner side; right one moved nearer to the ear's joint, which stayed unfed.
 - Delivered as it hangs, 49 degrees out of the museum's front view; both drains lie against the chest.
 - The delivery check refused the hollow once, for the word "join" in a remark about the wall. The rule stays; the remark now says the head is one casting and the plugs are turned from rod.
-- 156,447 saw teeth reported for the hollow made WITHOUT a detail field: not reproduced. Four forms tried (75460ae2, 2b937e8c, ba0fcc9c, one of this round): 0, 0, 0 and 3 teeth, inside the limit. Cause unknown.
 
 ## Wrong or weak
 - Hair band straighter and more like a comb than the photo's. Cobra's head softer. A short run of ribs fades under the right ear in the front view.

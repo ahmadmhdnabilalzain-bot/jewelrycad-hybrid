@@ -61,3 +61,5 @@ The museum's wire (round the head) and pin (under it) are left out. The wire hid
     PYTHONPATH=../../engine:. ../../.venv/bin/python -P metal.py OUT FORM.npy DETAIL.npy      # solid and hollow STL, casting checks, 20 min, 11 GB, bare and on their sprues
     PYTHONPATH=../../engine:. ../../.venv/bin/python checks/inside.py OUT ../night/ram      # hollow_inside.jpg, feeding.jpg
     ../../.venv/bin/python checks/judge_lines.py PHOTOS  # the judge's lines, photo against clay; also checks/size.py, checks/held_out.py PHOTOS
+
+Open: 156,447 saw teeth reported for the hollow made WITHOUT a detail field: not reproduced. Four forms tried (75460ae2, 2b937e8c, ba0fcc9c, one of this round): 0, 0, 0 and 3 teeth, inside the limit. Cause unknown.

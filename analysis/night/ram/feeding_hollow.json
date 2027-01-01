@@ -8,7 +8,7 @@
     -12.53
    ],
    "mm_across": 4.4,
-   "mm_long": 7.5
+   "mm_long": 7.2
   },
   {
    "where": "back of the cobra's neck",
@@ -18,7 +18,7 @@
     -10.4
    ],
    "mm_across": 4.8,
-   "mm_long": 9.6
+   "mm_long": 9.3
   },
   {
    "where": "foot of the loop",
@@ -28,7 +28,7 @@
     -15.38
    ],
    "mm_across": 5.2,
-   "mm_long": 4.6
+   "mm_long": 4.3
   },
   {
    "where": "inner side of the right horn, under the ear",
@@ -37,8 +37,8 @@
     -4.24,
     -6.17
    ],
-   "mm_across": 4.8,
-   "mm_long": 15.4
+   "mm_across": 5.3,
+   "mm_long": 15.1
   },
   {
    "where": "inner side of the left horn",
@@ -48,11 +48,13 @@
     -8.2
    ],
    "mm_across": 4.9,
-   "mm_long": 12.8
+   "mm_long": 12.5
   }
  ],
  "verdict": "pass",
  "flow": "pass",
  "reasons": [],
- "risky": []
+ "risky": [
+  "narrow gap: 3.5 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.27 mm: it may fill in the casting"
+ ]
 }

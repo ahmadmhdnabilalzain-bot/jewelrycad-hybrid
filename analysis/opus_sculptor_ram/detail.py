@@ -301,11 +301,11 @@ def ladder(c, coarse, skin):
         off = np.clip(np.abs(k - np.round(k)) / .31, 0, 1)
         bar = (1 - off ** 2) ** 1.2                          # round bars on a flat ground
         raised = .17 * np.clip(.35 + (v - LADDER[0]) / 30, 0, 1) * np.clip((481 - v) / 4, 0, 1)                                       # the first ones faint: no closed frame at the top
-        pad = np.clip((v - 479) / 7, 0, 1) * np.clip((511 - v) / 20, 0, 1)                        # the lowest field is a plain raised pad, no box
-        pad = pad * pad * (3 - 2 * pad) * (1 - .35 * np.abs(2 * across - 1) ** 3)
-        rail = np.cos(np.clip(np.minimum(np.abs(x - a), np.abs(x - b)) / 6.5, 0, 1) * np.pi / 2) ** 2 * np.clip((v - LADDER[0] - 5) / 16, 0, 1) * np.clip((503 - v) / 10, 0, 1)
-        base = .11 * np.cos(np.clip(np.abs(v - 508 - 4 * np.sin(np.pi * across)) / 5, 0, 1) * np.pi / 2) ** 2 * np.clip((np.minimum(x - a, b - x) + 16) / 10, 0, 1)      # the foot's base bar
-        return np.maximum(inside * np.maximum(raised * bar * (1 + hand(k, 9, .15)), .26 * pad), .15 * rail) - base      # between two round rails
+        pad = np.sqrt(np.clip(1 - np.abs((v - 494) / 15) ** 2.6, 0, 1))                          # the lowest field is a full cushion, no box
+        pad = gaussian_filter(pad, 1.2) * (1 - .35 * np.abs(2 * across - 1) ** 3)
+        rail = np.cos(np.clip(np.minimum(np.abs(x - a), np.abs(x - b)) / 6.5, 0, 1) * np.pi / 2) ** 2 * np.clip((v - LADDER[0] - 5) / 16, 0, 1) * np.clip((512 - v) / 26, 0, 1)
+        base = .11 * np.cos(np.clip(np.abs(v - 511 - 3 * np.sin(np.pi * across)) / 5, 0, 1) * np.pi / 2) ** 2 * np.clip((np.minimum(x - a, b - x) + 16) / 10, 0, 1)      # the foot's base bar
+        return np.maximum(inside * np.maximum(raised * bar * (1 + hand(k, 9, .15)), .24 * pad), .15 * rail) - base      # between two round rails
     painted(c, coarse, skin, (612, LADDER[0] - 8, 756, LADDER[1] + 12), height)
 
 
