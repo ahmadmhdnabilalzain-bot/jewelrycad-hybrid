@@ -8,10 +8,11 @@ CHECKS = ('bench_setting/check_rules.py', 'cad_workflow/check_recipes.py', 'desi
           'gems_settings/check_tables.py', 'gold_production/validate.py', 'metals_casting/validate.py',
           'sizing_findings/check_sizing_findings.py')
 CHECKED_BY_THE_ENGINE = {'stone_types'}     # engine/test_stone_policy.py reads every rule
+CHECKED_BY_THE_TOOLS = {'workshop_process'}     # tools/test_workshop_steps.py reads every step
 
 if __name__ == '__main__':
     folders = {p.name for p in EXPERT.iterdir() if p.is_dir() and not p.name.startswith(('.', '_'))}
-    unchecked = folders - {c.split('/')[0] for c in CHECKS} - CHECKED_BY_THE_ENGINE
+    unchecked = folders - {c.split('/')[0] for c in CHECKS} - CHECKED_BY_THE_ENGINE - CHECKED_BY_THE_TOOLS
     assert not unchecked, f'knowledge folders without a check: {sorted(unchecked)}'
     failed = []
     for check in CHECKS:
