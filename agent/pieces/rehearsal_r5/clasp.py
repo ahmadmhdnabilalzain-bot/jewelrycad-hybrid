@@ -28,9 +28,10 @@ STONE_AT = (-4.0, 0.0, 4.0)
 BOX_HALF = (6.4, 2.8)
 FLOOR_Z, FACE_Z, LIP_Z, SEAT_Z = -2.1, 1.4, 2.5, 1.8      # a deep frame: rim and dividers 1 mm over the face
 SLOT_HALF_X, SLOT_Z = 2.4, (-1.5, 0.15)        # the tongue's cavity
-DRAIN_Y = (0.6, 2.1)                          # its way out through the floor, past the tongue's end (0.05 when shut)
+DRAIN_Y = (0.6, 1.8)                          # its way out through the floor, past the tongue's end (0.05 when shut)
 # The box is a shell, cored from the wrist side: as a block it counted 16 feeders on one reading and 17 on the next.
 WALL, GUIDE, ROOF_Z = 1.0, 0.7, 0.4            # its outer walls, the two ribs that guide the tongue, the cores' depth
+ROUND, BREAK = 0.5, 0.2                      # the openings' corners; their edge at the wrist is broken
 ROOT_X = -5.2                                 # the spring's root stays solid up to here
 LEAF, LEAF_Z = 0.5, (-1.4, -0.5)              # the folded tongue: two leaves, 0.4 apart
 TONGUE_TIP, SHUT_Y = -3.4, -3.35              # the tongue's end; how far off the box's origin the tongue lies when shut
@@ -125,6 +126,16 @@ def _knob(x: float, y: float, r: float) -> list[m3d.Manifold]:
     return [_ball((x + s * 0.35 * r, y, 0), r * 0.85), _bar((x - s * r, y, 0), (x, y, 0), 1.0), *ring]
 
 
+def _opening(x, y, top: float) -> m3d.Manifold:
+    """A core open to the wrist: round corners, and the edge the skin meets broken."""
+    half = (x[1] - x[0]) / 2 - ROUND, (y[1] - y[0]) / 2 - ROUND
+    plan = lambda grow: m3d.CrossSection.batch_hull([
+        m3d.CrossSection.circle(ROUND + grow, 64).translate((sx * half[0], sy * half[1])) for sx in (-1, 1) for sy in (-1, 1)])
+    slab = lambda grow, a, b: m3d.Manifold.extrude(plan(grow), b - a).translate((0, 0, a))
+    rim = m3d.Manifold.batch_hull([slab(BREAK + .1, FLOOR_Z - .1, FLOOR_Z - .099), slab(0, FLOOR_Z + BREAK, FLOOR_Z + BREAK + .001)])
+    return _union([slab(0, FLOOR_Z - .1, top), rim]).translate((sum(x) / 2, sum(y) / 2, 0))
+
+
 def _stone_frame(x: float) -> np.ndarray:
     return seats.frame_at((x, 0, SEAT_Z), (0, 0, 1), (0, 1, 0))
 
@@ -139,18 +150,18 @@ def _ruby_box() -> m3d.Manifold:
     body += [frame, *_rail(BOX.rail_y, hy - 0.4)]
     body += _knob(-7.2, 0.6, 1.0) + _knob(7.2, 0.6, 1.0)
     solid = _union(body)
-    cavity = _box((-SLOT_HALF_X, SLOT_HALF_X), (-hy - 1.0, hy - 0.7), SLOT_Z)
+    cavity = _box((-SLOT_HALF_X, SLOT_HALF_X), (-hy - 1.0, hy - WALL), SLOT_Z)
     # open to the wrist behind the tongue's end: 4.9 deep and blind, the investment would stay in it
-    cuts = [cavity, _box((-SLOT_HALF_X, SLOT_HALF_X), DRAIN_Y, (FLOOR_Z - 1, SLOT_Z[0] + .1))]
+    cuts = [cavity, _opening((-SLOT_HALF_X, SLOT_HALF_X), DRAIN_Y, SLOT_Z[0] + .1)]
     for x in STONE_AT:
         cuts.append(cabochon_cut((STONE_L, STONE_W), _stone_frame(x)))
     x0, x1 = SPRING_X
     cuts.append(_box((x0, hx + .1), (-hy - 1, SPRING_Y[1] + .3), (SPRING_Z[0] - 1, SPRING_Z[1] + .3)))      # the leaf's room
     rib = SLOT_HALF_X + GUIDE
     for left, right, root in ((rib, hx - WALL, rib), (-hx + WALL, -rib, ROOT_X)):
-        cuts.append(_box((left, right), (SPRING_Y[1] + .3, hy - WALL), (FLOOR_Z - 1, ROOF_Z)))
-        cuts.append(_box((root, right), (-hy + WALL, SPRING_Y[1] + .4), (SPRING_Z[1], ROOF_Z)))           # over the leaf
-    cuts.append(_box((-SLOT_HALF_X + GUIDE, SLOT_HALF_X - GUIDE), (-hy + 1.2, hy - .7), (SLOT_Z[0] + 1, ROOF_Z)))
+        cuts.append(_opening((left, right), (DRAIN_Y[0] - .7, hy - WALL), ROOF_Z))
+        cuts.append(_box((root, right), (-hy + WALL, 0.0), (SPRING_Z[1] + .2, ROOF_Z)))           # over the leaf
+    cuts.append(_box((-SLOT_HALF_X + GUIDE, SLOT_HALF_X - GUIDE), (-hy + 1.2, hy - WALL), (SLOT_Z[0] + 1, ROOF_Z)))
     for c in cuts:
         solid -= c
     return solid

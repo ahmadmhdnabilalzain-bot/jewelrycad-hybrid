@@ -33,7 +33,7 @@ INNER_MM = 55.0
 
 
 # counted on each casting by itself (castability, worst of four grid poses; no more than 16 are allowed)
-FEEDERS = {name: f'Feeders, each casting by itself: crown {crown}, left arm {left}, right arm {right}, clasp box 13 (most in this piece; the limit is 16; '
+FEEDERS = {name: f'Feeders, each casting by itself: crown {crown}, left arm {left}, right arm {right}, clasp box 12 (the limit is 16; '
                  f'our advice, not measured: feed the box at its floor), clasp tongue 4, each flower 1.'
            for name, crown, left, right in (('standard', 12, 6, 6), ('light', 12, 10, 9))}
 
@@ -104,6 +104,7 @@ def build(photo: Path, light: bool = False) -> Piece:
                  assembly=assembly,
                  remarks=('Hinge pins: 2.0 mm hard 18k wire with a second cast flower soldered on its front end. Push each in from the front through the six knuckles, lay the cast back flower over its end and peen the end; the arm must still fall by its own weight.',
                           'Clasp box: age hardening is NOT optional. Its spring is the front strip of its floor; as cast it stays bent at the first opening. Order an 18k yellow alloy that can be age hardened; heat and time from the alloy maker\'s sheet. All soldering first, then harden, then polish; no soldering and no heat on the box afterwards, repairs included. Set the stones after hardening.',
+                          'The box is cored from the wrist side through three openings, outer walls 1.0 mm. Their edge at the skin is broken 0.2 mm in the model: keep it smooth when polishing, no sharp edge on the wrist.',
                           'To open: press the tab beside the box towards the wrist and draw the bar out. The spring wears with use: look at it at every service.',
                           'End bars: hold the stirrup over the end of the arm, push its pin in from behind and screw it into the coil.',
                           'Chains and end bars are bought; assemble after casting.',
