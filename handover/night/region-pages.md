@@ -19,3 +19,12 @@ figures taken from their excerpts are grade C in the rows. No proxy, cache or mi
 | goldpalace.com | not tried | /products/22k-gold-traditional-ayatul-kursi-pendant | prayer pendant size and grams |
 | www.daftar.afikra.com | not tried | /articles/of-bracelets-in-libyan-jewelry | twisted bangle names and making |
 | www.haberturk.com, www.ntv.com.tr | not tried | Trabzon hasır articles | wire thickness (excerpts disagree), grams, weaving |
+
+## Read on 2027-01-01, after the founder opened the sites (approval relayed by the lead)
+
+Opened and used in rows: megep.meb.gov.tr (telkari module), thezay.org/uae_jewellery, artsandculture.google.com
+(the three pages), www.daftar.afikra.com, en.wikipedia.org (Tola, Mithqal).
+Opened, nothing to take: qm.org.qa (a book notice, no figures), en.wikipedia.org/wiki/Filigree (no sizes).
+Not read: en.wikipedia.org/wiki/Navaratna (429, left alone), collections.vam.ac.uk (no record address was listed),
+moc.gov.ae and www.britishmuseum.org (403, left alone). The shop and news hosts in the table were not opened to us.
+The table above is as it stood before.

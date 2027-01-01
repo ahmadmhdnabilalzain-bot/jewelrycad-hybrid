@@ -69,10 +69,8 @@ def _one_body(name: str, solid: m3d.Manifold) -> m3d.Manifold:
 
 # where touching granules shut a pocket of .1 to .2 mm behind a pinhole, and its rim stood as a film of no thickness: each is filled
 # from inside (radius .15). The right half's was the tip of a cut granule, standing up as a sheet: one whole small granule takes its place. Found by castability.paper_skins on the written castings
-PLUGS = {'left': [(-25.71, -8.04, 31.89, .15), (-25.04, -7.11, 29.5, .15), (-24.79, -6.37, 28.41, .15), (-24.38, -3.22, 25.97, .15), (-24.51, -.73, 25.25, .15)],
-         'right': [(27.56, -7.36, 36.97, .244)]}
-
-CUTS = {'right': [(4.9, -21.29, 42.72, .09)]}            # a granule that the hem cut off but for 0.015 mm
+PLUGS: dict[str, list[tuple[float, float, float, float]]] = {}
+CUTS: dict[str, list[tuple[float, float, float, float]]] = {}
 
 
 def castings() -> list[tuple[str, m3d.Manifold]]:
@@ -91,7 +89,7 @@ def castings() -> list[tuple[str, m3d.Manifold]]:
 
 
 DRAWN_MM = 45.0                             # a pin is free of both halves after this
-OPENS, OPENS_WAY = 25.0, 1               # degrees, and the sign of the turn; then the clasp's rear knuckles meet. With both pins out the halves part
+OPENS, OPENS_WAY = 45.0, 1    # degrees, and the sign of the turn: then the rear joint meets; the mouth is 45 mm. With both pins out the halves part
 THINNEST = .4                               # mm, the filigree over the hollow; the hoop's and the sleeves' own wall is .8, .72 in the light one
 def castings_apart(light: bool) -> list[tuple[str, m3d.Manifold]]:
     """The castings, made in a process of their own: the unions leave 3 GB behind in the one that makes them, and the sign-off
@@ -112,10 +110,14 @@ def write_castings(made: str, weight: str) -> int:
     return 0
 
 
-REMARKS = ('Cast the four parts apart: two halves and two pins.',                                             # printed on the spec sheet
-           'TO OPEN: turn the front pin a quarter turn and draw it out, then swing the halves apart. The rear pin comes out after half a turn.',
-           'Finishing: once the rear pin is in and turned to its place, tack its dome to the collar with one laser spot; it never has to come out in wear. '
-           'Lap the front pin in until its quarter turn is stiff: the turn alone keeps it from working loose.')
+REMARKS = ('Cast the four parts apart, in wax or castable resin: two halves and two pins.',                           # printed on the spec sheet
+           'TO OPEN: turn the front pin a quarter turn, past its click, and draw it out upwards; the halves swing 45 degrees about the rear pin, '
+           'the mouth is 45 mm. TO CLOSE: put the pin in, turn it back until it clicks and stops.',
+           'Front pin: its foot is slit, one lug stands on a springing leaf 0.8 x 12 mm and snaps behind a rib in the lowest knuckle. Age harden the pin '
+           'before polishing. Ease the lug with a stone if the click is too hard; do not lap the pin, it would only get loose.',
+           'Rear pin: put in, turned half a turn to its place, then one laser spot from its dome to the collar; it never has to come out in wear.',
+           'Finishing: brush or magnetic polishing only, never a wheel: it would take the granules off.',
+           'Weight: a heavy piece, about 320 g in the standard weight. The light version saves only about 5 %.')
 
 
 def rear_pin() -> tuple[np.ndarray, np.ndarray]:
@@ -132,14 +134,30 @@ def opening() -> model.Hinge:
                        mouth_at=tuple(frame.hoop_point(frame.CLASP_DEG) * (0, 0, 1)))
 
 
+def _stands(point, way: bool = False) -> np.ndarray:
+    """A point of the clasp, or a direction, as the finished piece has it."""
+    pivot, turn = np.array([0.0, 0.0, frame.hoop_point(frame.CLASP_DEG)[2]]), Rotation.from_euler('x', frame.CLASP_TILT_DEG, degrees=True)
+    return turn.apply(np.asarray(point, float) - (0 if way else pivot)) + (0 if way else pivot)
+
+
+def front_click() -> dict:
+    """What keeps the front pin from turning back: the sprung lug at its foot, behind the rib in the last knuckle's chamber."""
+    at = clasp.click()
+    low, high = at['lug']
+    corners = _stands(np.array([[x, y, z] for x in (low[0], high[0]) for y in (low[1], high[1]) for z in (low[2], high[2])]))
+    return {'catch': (tuple(corners.min(0)), tuple(corners.max(0))),
+            'spring': closures.Spring('pin_front', tuple(_stands(at['root'])), tuple(_stands(at['tip'])), tuple(_stands(at['bend'], True)),
+                                      state='hardened', steps=('harden', 'polish'))}
+
+
 def bayonets() -> list[closures.Closure]:
-    """Both pins are held by lugs behind the knuckles: each turns to its keyways and only then draws out."""
-    ends = [np.asarray(_tilted(clasp.HINGE.place(m3d.Manifold.sphere(.01, 32).translate([0, 0, z]))).bounding_box()) for z in (0, 10)]
-    a, b = ((e[:3] + e[3:]) / 2 for e in ends)
-    lines = {'pin_front': ((a, (b - a) / np.linalg.norm(b - a)), 90.0, 1), 'pin_rear': (rear_pin(), 180.0, -1)}
-    return [closures.Closure(name.replace('_', ' '), (name,), holds='undercut',
+    """Both pins are held by lugs behind the knuckles: each turns to its keyways and only then draws out. The front one has to
+    spring past its rib first."""
+    front = (_stands(clasp.HINGE.points((0, 0, 0))), _stands(clasp.HINGE.axes[:, 2], True))
+    lines = {'pin_front': (front, 90.0, 1, front_click()), 'pin_rear': (rear_pin(), 180.0, -1, {})}
+    return [closures.Closure(name.replace('_', ' '), (name,), holds='undercut', **click,
                              path=(J.Motion('rotate', tuple(way), 0.0, turn, tuple(at)), J.Motion('slide', tuple(out * way), 0.0, DRAWN_MM)))
-            for name, ((at, way), turn, out) in lines.items()]
+            for name, ((at, way), turn, out, click) in lines.items()]
 
 
 def build(photo: Path, light: bool = False) -> Piece:
