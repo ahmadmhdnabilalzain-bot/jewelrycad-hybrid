@@ -79,6 +79,8 @@ FLEUR = {
 
 SHOULDER = 0.055                # mm: radius of a blade's upper edges
 TIP = 0.075                     # mm: half the width of the narrowest tip: what prints and casts
+SLIM, TAPER = 0.15, 0.45        # mm: half the width no blade goes under, and how far from a pointed end that holds: a wall thinner
+#                                 than 0.25 as made is refused (castability's true walls); a point is an edge, no wall
 FLUTE = 0.085                   # mm: depth of the grooves between a blade's ridges
 WALL = np.tan(np.radians(8))    # a wall leans outwards by this going down: no undercut
 ALONG = 0.002                   # mm between the points of a middle line
@@ -105,7 +107,11 @@ def middle(b: Blade):
     at = np.linspace(a, z, max(int((z - a) / ALONG), 8))
     f = np.interp(at, length, fine)
     line = np.c_[np.interp(at, length, q[:, 0]), np.interp(at, length, q[:, 1])]
-    return line, PchipInterpolator(t, np.maximum(p[:, 2], TIP))(f), (at - a) / (z - a)
+    wide = PchipInterpolator(t, np.maximum(p[:, 2], TIP))(f)
+    far = np.full(len(at), TAPER)                                       # mm to the nearest pointed end
+    for pointed, away in ((p[0, 2] < TIP, at - a), (p[-1, 2] < TIP, z - at)):
+        far = np.minimum(far, away) if pointed else far
+    return line, np.maximum(wide, TIP + (SLIM - TIP) * smoothstep(far / TAPER)), (at - a) / (z - a)
 
 
 def edges(b: Blade):

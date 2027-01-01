@@ -67,6 +67,7 @@ RAIL_OUT = [(0, 10.58), (1.4, 10.50), (7.4, 10.46), (8.5, 10.32), (9.2, 10.10), 
 CROWN_IN = [(0, 0.10), (0.5, 0.11), (1.6, 0.24), (7.0, 0.24)]   # the crown falls this far to its inner edge (on the photo gold turns to
 CROWN_OUT, LEAN_DROP, HEEL = 0.20, 0.25, 0.15   # flat wall at 10.20 to 10.35) and to its outer one; there the flat wall leans out while it
 #                                                 falls LEAN_DROP more: 2.5 px of it show past the far rail's crown. HEEL: inner corners
+VALLEY = 0.08                                   # half the floor between the two crowns where they meet
 LEAN = [(0, 0.19), (5.0, 0.22)]                 # share of the width that this leaning wall takes
 # At three of the four ends the leaning wall sweeps up over the crown, which ends as a point on its inner edge; from there on it
 # is the shoulder's top. |s| where that starts and is done: the near rail's left end, and the far rail's two behind it.
@@ -151,12 +152,13 @@ def smooth(s: float, a: float, b: float) -> float:
 
 
 def blunt(v: float) -> float:
-    """The inner wall's |v|, closed where the fork of the rails is narrower than some 0.2: a slit would fill by chance."""
-    return v * smooth(v, 0.06, 0.16) if v > 0 else v
+    """The inner wall's |v|, closed where the fork of the rails is narrower than some 0.2, and opening from there at once as the
+    round end of a slot: two walls that part slowly leave a slit that fills by chance."""
+    return v * float(np.sqrt(np.clip((v - 0.08) / 0.05, 0, 1))) if v > 0 else v
 
 
 def profile(inner: float, crown: float, outer: float, low: float, edge_in: float, high: float, edge_out: float, shelf: float,
-            round_out: float) -> np.ndarray:
+            round_out: float, valley: float = 1.0) -> np.ndarray:
     """(v, radius) of one half of the shank, cut square to the finger's turn: up at `inner`, over a dome from inner to crown,
     down or along to the outer wall's rounded top at `shelf`, and round the underside. Always the same number of corners."""
     a = np.radians(np.linspace(180, 0, 65))
@@ -164,6 +166,10 @@ def profile(inner: float, crown: float, outer: float, low: float, edge_in: float
     up = np.sin(a) ** 0.8                                        # a little fuller than an ellipse
     dome = np.stack([(inner + crown) / 2 + (crown - inner) / 2 * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** 0.8,
                      side + (high - side) * up], -1)
+    if inner > -VALLEY:                                          # where the two crowns meet: a valley with a floor, no crack
+        floor = np.interp(inner + VALLEY, dome[:, 0], dome[:, 1])
+        share = smooth(-abs(inner), -(VALLEY if inner < 0 else 0.5), 0) * valley
+        dome[:, 1] += share * np.maximum(0, floor - dome[:, 1]) * (dome[:, 0] < inner + VALLEY)
     c, h = round_out, HEEL
     slope = np.linspace(dome[-1], (outer - c, shelf), 9)[1:-1]
     top = arc((outer - c, shelf - c), (c, c), 90, 0, 19)
@@ -230,7 +236,7 @@ class SplitShank:
                     sunk = 0.03 * float(np.clip(-left / 0.05, 0, 1))   # its inner edge lies in the far half's top
                     high = band + float(along(d, tongue_up))
                     q = profile(left, right, outer, low, (1 - k) * (high - fall) + k * (band - sunk), high,
-                                (1 - k) * (high - CROWN_OUT) + k * band, (1 - k) * (high - CROWN_OUT - LEAN_DROP) + k * band, edge)
+                                (1 - k) * (high - CROWN_OUT) + k * band, (1 - k) * (high - CROWN_OUT - LEAN_DROP) + k * band, edge, 1 - smooth(d, 8.2, 8.9))
                     k = float(d > 9.49)
                 else:
                     a, b = SWEEP_NEAR if near else SWEEP_FAR
@@ -330,13 +336,17 @@ def metal_and_stones(light: bool = False) -> tuple:
     return cast, seats.manifold_to_trimesh(held), gems, parts
 
 
+BENCH = ('Grains raised by the setter, four a stone, out of the posts; in the casting nothing holds the stones yet.',
+         'The slots between the outer posts are about 0.25 mm wide: clean them by hand, so that none stays filled by chance.')
+
+
 def build(photo, light: bool = False) -> Piece:
     """The piece from its photo alone (engine/bench/piece.py)."""
     own_photo(photo, MARK)
     cam = photo_camera()
     cast, held, gems, parts = metal_and_stones(light)
     return Piece(cast, gems, order(light), cam, [final_check.ReadStones('accent', 'round', STONES_SEEN, STONE)],
-                 as_set=held, element_metal=parts)
+                 as_set=held, element_metal=parts, remarks=BENCH)
 
 
 def main(photo: str, out: str) -> int:
