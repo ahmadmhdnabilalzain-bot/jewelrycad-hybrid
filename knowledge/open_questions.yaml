@@ -5278,13 +5278,6 @@ questions:
   times: 0
   improvised: ''
   status: open
-- row: wt_chain_per_cm
-  matters: not sorted
-  kind: any
-  to_close: a source opened for the figure, or the caster's or maker's word
-  times: 0
-  improvised: ''
-  status: open
 - row: wt_making_per_gram_or_piece
   matters: not sorted
   kind: any
@@ -6255,6 +6248,52 @@ questions:
   matters: stone lost
   kind: any
   to_close: "a real setter's word on the gap: our check allows 0.05, Stuller's CAD guide asks 0.15 with pinpoint claws"
+  times: 0
+  improvised: ''
+  status: open
+- row: wt_chain_per_cm
+  matters: not sorted
+  kind: any
+  to_close: a second source for Cuban grams per cm and the lightest that does not kink; one seller listing excerpt so far (5 mm solid 14k, about 0.8 g per cm)
+  times: 0
+  improvised: ''
+  status: open
+- row: tr_ajda_weight
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- question: "How many grams is one burma bangle, thin to thick?"
+  proposal: ''
+  matters: not sorted
+  kind: bracelet
+  to_close: "a second independent source: only one price-listing site excerpt (9 to 50 g, 22k) so far"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How big and heavy is an Ayat al-Kursi pendant in solid gold?"
+  proposal: ''
+  matters: not sorted
+  kind: pendant
+  to_close: "a second independent source: one shop excerpt only (22k, 2 to 5 g, 21 to 30 mm high)"
+  times: 0
+  improvised: ''
+  status: open
+- question: "How many grams and how wide is one wide Gulf bangle in 21k?"
+  proposal: ''
+  matters: not sorted
+  kind: bracelet
+  to_close: "two agreeing sources: one shop excerpt (8.5 to 10 g) and one listing of a set of four (about 13 g, 5 mm) disagree"
+  times: 0
+  improvised: ''
+  status: open
+- question: "What gauges does a Turkish telkari workshop use for frame and fill wire?"
+  proposal: ''
+  matters: not sorted
+  kind: any
+  to_close: "open the MEGEP Telkari module (handover/night/region-pages.md); Ganoksin filigree gauges are used meanwhile"
   times: 0
   improvised: ''
   status: open
