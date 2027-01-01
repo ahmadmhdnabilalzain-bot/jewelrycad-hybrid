@@ -25,17 +25,19 @@ def skin(carved: bool = True, n: int = 420, m: int = 360):
     p = mid[:, None] + half[:, None] * np.cos(a)[None, :, None]
     z = wide[:, None] * across
     lift = .35 * np.exp(-(d / 10) ** 2) * np.clip((1 - s) * 4, 0, 1)            # the ridge
-    if carved:                                                                # a flame on each flank: from the tip along the jaw, rolled up at its root
-        edge = 52 + 30 * (1 - s) ** 1.5 + 30 * np.clip((.42 - s) / .2, 0, 1) ** 2
-        on = lambda q, w: np.clip(q / w, 0, 1) ** .6
-        fade = np.clip((1 - s) * 7, 0, 1) * np.clip((s - .2) * 9, 0, 1)
-        lift = lift + fade * (.42 * on(d - edge, 9) - .22 * np.exp(-((d - edge - 20) / 8) ** 2) - .16 * np.exp(-((d - edge + 3) / 3) ** 2))
-        ribs = .5 + .5 * np.cos(2 * np.pi * (s * 30 + d / 30))
-        lift = lift - .10 * ribs * np.clip((d - edge - 26) / 6, 0, 1) * np.clip((140 - d) / 10, 0, 1) * fade * (s > .45)
-        u, v = (s - .33) * 24, (d - 112) / 16                                 # the curl at the flame's root
-        r = np.hypot(u, v)
-        turn = np.cos(np.arctan2(v, u) + 2 * np.pi * r / .95)
-        lift = lift + np.clip(1.9 - r, 0, 1) * (.3 + .2 * turn)
+    if carved:                                                                # an acanthus leaf on each flank: both meet in the point
+        edge = 42 + 26 * (1 - s) ** 1.2                                       # its rolled upper edge; the crest above stays smooth metal
+        fade = np.clip((1 - s) * 7, 0, 1) * np.clip((s - .22) * 8, 0, 1)
+        q = d - edge
+        lift = lift + fade * (.5 * np.clip(q / 7, 0, 1) ** .5 - .42 * np.exp(-((q - 21) / 9) ** 2) - .2 * np.exp(-((q + 2.5) / 3) ** 2))
+        vein = np.abs((s * 15 + np.clip(q, 0, None) / 46) % 1 - .5) * 2
+        lift = lift - .26 * np.clip((vein - .45) / .55, 0, 1) * np.clip((q - 14) / 8, 0, 1) * np.clip((150 - d) / 12, 0, 1) * fade * (s > .47)
+        u, v = (s - .36) * 16, (d - 112) / 15                                 # the deep round curl at the leaf's foot, about 3 mm across
+        r, turn = np.hypot(u, v), np.cos(np.arctan2(v, u) - 2 * np.pi * np.hypot(u, v) / 1.25)
+        lift = lift + np.clip((1.75 - r) / .3, 0, 1) * (.25 + .25 * turn) + .12 * np.exp(-(r / .38) ** 2)
+        at = s * 16 / .75                                                     # the dotted line on the smooth crest
+        dot = np.hypot((at - np.round(at)) * .75, (q + 11) / 14)
+        lift = lift - .22 * np.clip(1 - (dot / .2) ** 2, 0, 1) * (s > .1) * (s < .72)
     n2 = np.stack([half[:, :1] * 0 + np.cos(a)[None] * half[:, :1], half[:, 1:] * 0 + np.cos(a)[None] * half[:, 1:], (across / np.maximum(wide, .05)[:, None]) * (half ** 2).sum(1)[:, None]], -1)
     n2 /= np.linalg.norm(n2, axis=-1, keepdims=True) + 1e-9
     lift = lift * np.clip(wide / 2., .05, 1)[:, None]

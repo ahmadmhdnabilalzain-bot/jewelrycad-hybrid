@@ -44,12 +44,23 @@ def half_round(phi):
     return np.pi * (3 * (a + b) - np.sqrt((3 * a + b) * (a + 3 * b))) / 2
 
 
-def heights(phi, psi, plain=False):
-    """Relief (mm) at the points (phi, psi) in degrees, -180 to 180; plain: the swelling bodies alone, not carved."""
+def _scale(k):
+    """(mm in the skin, mm of height) of one unit on head k: the smaller of along and round."""
+    eye = EYES[k]
+    slope = float(_along(eye + .5) - _along(eye - .5))
+    c = middle(np.array([eye - .5, eye + .5]))[0]
+    long_ = float(np.linalg.norm(c[1] - c[0])) / (slope * chase.PITCH)
+    return round(min(long_, float(half_round(eye)) / chase.HALF), 2), round(RELIEF * float(half_round(eye) / half_round(25.)), 2)
+
+
+def heights(phi, psi, plain=False, side=1):
+    """Relief (mm) at the points (phi, psi) in degrees, -180 to 180; plain: the swelling bodies alone, not carved;
+    side: +1 the half towards +X, -1 the other, whose heads differ a little."""
     along, round_ = _along(np.abs(phi)), np.abs(psi) / 180 * chase.HALF
     h = np.full(along.shape, -9.)
     for k in range(6):
-        s = chase.unit(k == 0)
+        mm, up = _scale(k)
+        s = chase.unit(k == 0, mm, up, 2 * k + (3 if side > 0 else 4))
         x = (k + 1 - along) * chase.PITCH
         on = (x > s.x[0]) & (x < s.x[-1])
         if on.any():

@@ -48,12 +48,13 @@ def _under(h: np.ndarray, wall: float, near: tuple, wrap: tuple) -> np.ndarray:
     return gaussian_filter(low, [wall * .5 / s for s in near], mode=wrap) - wall
 
 
-def half(wall: float | None) -> m3d.Manifold:
-    """The half towards +X, hollow (wall None: solid)."""
+def half(wall: float | None, side: int = 1) -> m3d.Manifold:
+    """The half towards +X (side -1: the other, its heads a little different), hollow (wall None: solid)."""
     phi, psi = np.meshgrid(np.arange(FIRST, LAST, D_PHI), np.arange(-180, 180, D_PSI), indexing='ij')
-    h = gaussian_filter(tube.heights(phi, psi), .7, mode=('nearest', 'wrap'))
+    h = gaussian_filter(tube.heights(phi, psi, side=side), .7, mode=('nearest', 'wrap'))
     inn = None if wall is None else tube.skin(phi, psi, _under(h, wall, (.055, .052), ('nearest', 'wrap')))
-    return _closed(tube.skin(phi, psi, h), inn, 'half ring')
+    solid = _closed(tube.skin(phi, psi, h), inn, 'half ring')
+    return solid if side > 0 else solid.mirror([1, 0, 0])
 
 
 def orb(wall: float | None, grow: float = 0.) -> m3d.Manifold:
@@ -63,7 +64,7 @@ def orb(wall: float | None, grow: float = 0.) -> m3d.Manifold:
         _, r, radius, n = ball._line()
     def moved(lift):
         az = np.radians(np.arange(0, 360, .35))
-        rr, rho = r[:, None] - lift * n[:, :1], np.maximum(radius[:, None] + lift * np.abs(n[:, 1:]), .05)
+        rr, rho = r[:, None] + lift * n[:, :1], np.maximum(radius[:, None] + lift * n[:, 1:], .05)
         return np.stack([rho * np.cos(az), -rr, rho * np.sin(az) * ball.TALL], -1)
     if grow:
         return _closed(moved(h + grow), None, 'room round the ball')
@@ -73,6 +74,7 @@ def orb(wall: float | None, grow: float = 0.) -> m3d.Manifold:
 if __name__ == '__main__':
     import sys
     for wall in map(float, sys.argv[1:] or ('.9',)):
-        a, b = half(wall), orb(wall)
-        print(f'wall {wall}: half {a.volume() * .01558:.1f} g, ball {b.volume() * .01558:.1f} g, both halves and ball '
-              f'{(2 * a.volume() + b.volume()) * .01558:.1f} g; faces {a.num_tri()}, {b.num_tri()}', flush=True)
+        a, c, b = half(wall), half(wall, -1), orb(wall)
+        low, high = np.array([s.bounding_box() for s in (a, c, b)])[:, :3].min(0), np.array([s.bounding_box() for s in (a, c, b)])[:, 3:].max(0)
+        print(f'wall {wall}: halves {a.volume() * .01558:.1f} and {c.volume() * .01558:.1f} g, ball {b.volume() * .01558:.1f} g; '
+              f'over all {(high - low).round(2)} mm; {[s.status().name for s in (a, c, b)]}', flush=True)

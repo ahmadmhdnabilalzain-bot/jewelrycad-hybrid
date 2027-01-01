@@ -37,6 +37,15 @@ From `engine/`: `build.build(photo)` / `build.build(photo, light=True)` of `agen
 Read on view 3: the outline has valleys at 27, 58, 86, 107, 130 and 154 degrees from the ball, 2 to 3 mm deep, between the snout
 of each head and its horns; the wrist's edge is smooth (0.3). The eyes stand nearly across the band (26 to 30 degrees off the
 radius on heads 2 and 3), not along it. The ball sits 0.75 mm off the middle. The rubies of one head are 7.2 mm apart (view 0).
-Ours against the mean of the photo's two sides: outline +0.2 mm, scatter 0.75; the photo's sides differ by 0.56 themselves.
-Known: too high at 42 to 46 degrees (+1.8), too low at 54 (-1.8); both halves still mirror twins; no hinge, no dotted collars.
+Ours against the mean of the photo's two sides: outline +0.40 mm, scatter 0.75; the photo's sides differ by 0.56 themselves.
+Worst places: +1.8 at 46 degrees, +2.2 at 106, -1.3 at 54. Over all 80.9 x 76.5 x 22.0 mm (museum: 80 x 78 x 22).
+Floors for the fine strokes: 0.55 mm apart and 0.2 deep (finishes.yaml: polishing takes up to 0.2; tools.yaml: a line wants 0.3 of
+width). Measured on the smoothed surface, the six eyes: 0.49 to 0.55 apart, 0.21 to 0.23 deep. So the net is at the floor with
+nothing to spare, and below the 0.4 that finishes.yaml wants for detail that must read after polish: polish the eyes by hand, lightly.
+The photo's hatching is finer (0.47 front, 0.39 next, read by its frequency): the floor won.
+The two halves differ: places by up to 0.16, eyes' lean by up to 4 degrees; surface 0.07 mm in the mean, 0.98 at most.
+The crown of leaves carries 16 small ring collets: six show on view 0, 22.6 degrees apart, which makes 16 round; the back is a guess.
+They stay empty, and sunk, not pierced. The fourth ruby is FILLED: its three sisters show what was there. Both go to the customer.
+Hollow, 18k, without hinge, clasp and stones: wall 0.9: 181.4 g; wall 0.65: 137.9 g, closed solids. True walls not read yet.
+Not there yet: hinge, dotted collars, clasp pin, seats for the rubies.
 View 0's camera comes from the old build: for looking only.
