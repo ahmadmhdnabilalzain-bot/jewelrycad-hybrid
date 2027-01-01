@@ -314,6 +314,7 @@
   "engine/test_nonring_job_pendant.py": 494,
   "engine/test_nonring_job_tennis.py": 191,
   "engine/test_one_casting.py": 2,
+  "engine/test_ornament.py": 8,
   "engine/test_open_shank.py": 40,
   "engine/test_parts_rules.py": 624,
   "engine/test_parts.py": 744,
