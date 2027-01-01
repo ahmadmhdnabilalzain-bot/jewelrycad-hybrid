@@ -54,3 +54,17 @@
   proof: no line between wall and stone; thin patches fell from 30 to 4
   element: head.bezel
   piece: met447021
+- what: every stone showed a fifth to a quarter too small once it was set
+  seen: two judges measured the stones beside the photo, 70 to 84 % of most outlines
+  cause: the stone was cut at the edge the photo shows, and the gold then covered more of it
+  cure: a stone is its visible outline plus what the gold covers; the cover is narrow and runs all the way round
+  proof: rays from the photo's camera see 95 to 103 % of every outline's area, all sixteen
+  element: head.bezel
+  piece: met447021
+- what: a closed back swelled by the distance to its outline had pleats and folded triangles
+  seen: stripes laid over the back; a fan from two points in the dome, a ridge down each leaf
+  cause: that distance has a ridge wherever two sides are equally near
+  cure: the height of a skin blown up over the outline, smooth everywhere, exact for an ellipse
+  proof: the stripes run calm over dome, bud and leaves; the dome turns at most 1.3 degrees in 0.25 mm
+  element: motif.flower
+  piece: met447021
