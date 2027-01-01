@@ -9,6 +9,7 @@ from collections import Counter
 import numpy as np
 
 import export
+import seats
 import weight
 from bench import split
 
@@ -114,23 +115,31 @@ def build(order, metal, plan=None, stones=(), findings=(), assembly=None, plated
     closing = list(getattr(assembly, 'closures', ()))
     links = list(getattr(assembly, 'links', ()))
     things = 2 if order.kind in split.PAIRS else 1
-    loose, said_remarks = 0, []
+    loose, said_remarks, apart = 0, [], None
 
     if plan is None:
         bodies = split._bodies(metal)
         if len(bodies) > things and split._groups(bodies, things) > things:
             loose = len(bodies)
+            said_remarks.append(f'how made: {loose} loose bodies in one file, no castings declared')
+        # an assembly names its cast bodies, one closed casting each (cad.bracelets.model.Piece.parts)
+        if loose and len(named := getattr(assembly, 'parts', ())) == loose:
+            parts = tuple((n, seats.manifold_to_trimesh(m)) for n, m in named)
+            apart = split.Plan(parts, 'assembled', (), (), ())
+    one_file = export.stl_name(meta, order.design.replace(' ', '_'))
+    if plan is None and apart is None:
         row = {'number': 1, 'part': 'the whole piece', 'count': 1, 'how': 'cast from wax', 'metal': gold['label'],
-               'size': None, 'weight': None, 'file': export.stl_name(meta, order.design.replace(' ', '_')), 'kept': ''}
+               'size': None, 'weight': None, 'file': one_file, 'kept': ''}
         rows, cast, different = [row], things, 1
     else:
         rows = []
-        for i, ((name, mesh), times) in enumerate(zip(plan.parts, split._times(plan)), 1):
-            lies = split.casting_position(mesh, split._seam_normal(plan, name))
+        shown = apart or plan
+        for i, ((name, mesh), times) in enumerate(zip(shown.parts, split._times(shown)), 1):
+            lies = split.casting_position(mesh, split._seam_normal(shown, name))
             rows.append({'number': i, 'part': name, 'count': times, 'how': 'cast from wax', 'metal': gold['label'],
                          'size': f'{_mm(lies.extents)} mm', 'weight': f'{_grams(order, mesh):.2f}',
-                         'file': split.part_name(order, plan, i, name, mesh, times), 'kept': ''})
-        cast, different = sum(split._times(plan)), len(split.parts_list(order, plan)[0])
+                         'file': one_file if apart else split.part_name(order, plan, i, name, mesh, times), 'kept': ''})
+        cast, different = sum(split._times(shown)), len(split.parts_list(order, shown)[0])
     bought = _bought(order, findings, assembly, remarks, missing)
     number = sum(r['count'] for r in bought)
 
@@ -140,12 +149,15 @@ def build(order, metal, plan=None, stones=(), findings=(), assembly=None, plated
         extra = f', plus {number} {kind} part{"s" * (number != 1)}'
         if any(r.lower().startswith('bought') for r in remarks):
             extra += ' shown in the model (read what the designer says below for all that is to be bought)'
-    if loose:
+    if apart:
+        headline = (f'Cast in {cast} pieces ({different} different){extra}. All are in one STL file: the designer gives '
+                    'no file for each piece.')
+        missing.append('a file for each piece to be cast')
+    elif loose:
         headline = (f'The file holds {loose} separate pieces and the designer declares no castings. '
                     f'How many are cast: {MISSING}{extra}.')
         rows[0]['part'] = f'one file with {loose} separate pieces'
         missing.append(f'the file holds {loose} separate pieces and declares no castings')
-        said_remarks.append(f'how made: {loose} loose bodies in one file, no castings declared')
     else:
         headline = f'Cast in {cast} piece{"s" * (cast != 1)} ({different} different){extra}.'
     why = ''
@@ -159,6 +171,7 @@ def build(order, metal, plan=None, stones=(), findings=(), assembly=None, plated
         why = 'These are the two of a pair.'
 
     stone_kinds = _stones(stones)
+    plan = plan or apart
     joint = plan.joint if plan is not None else None
     seams = plan.seams if joint in ('soldered', 'laser welded') else ()
     several = plan is not None and cast > 1 and joint is not None
@@ -223,7 +236,8 @@ def build(order, metal, plan=None, stones=(), findings=(), assembly=None, plated
     if order.inner_diameter_mm:
         checks.append(f'inner diameter {order.inner_diameter_mm:g} mm')
     elif order.length_mm:
-        checks.append(f'size {order.length_mm:g} mm')
+        word = 'length' if order.kind in ('bracelet', 'necklace') else 'size'
+        checks.append(f'{word} {order.length_mm:g} mm')
     else:
         checks.append(f'size: {MISSING}')
         missing.append('the size')
@@ -238,6 +252,7 @@ def build(order, metal, plan=None, stones=(), findings=(), assembly=None, plated
     if any(r.startswith('Join') for r in told):
         steps.insert(0, "The designer's order of joining is below: where it differs from these steps, follow the designer's order.")
 
+    told += [n for n in map(str, getattr(assembly, 'notes', ())) if JOINS.search(n) and n not in told]   # a clasp's fitting
     warnings = [f'{name}: no heat after the spring is hardened (only a laser weld far from the spring).' for name in hard]
     for c in closing:
         state = getattr(c.spring, 'state', None)
@@ -251,7 +266,8 @@ def build(order, metal, plan=None, stones=(), findings=(), assembly=None, plated
         warnings.append('Finish all soldering before you set the other stones: no torch on a set stone.')
     warnings += [r for r in remarks if WARNS.search(r) and not FEEDERS.search(r)]
     return {'headline': headline, 'why': why, 'rows': rows + bought, 'steps': steps, 'designer': told,
-            'warnings': warnings, 'missing': list(dict.fromkeys(missing)), 'remarks': said_remarks, 'picture': None}
+            'warnings': warnings, 'missing': list(dict.fromkeys(missing)), 'remarks': said_remarks, 'picture': None,
+            'apart': apart}
 
 
 def _plating(plated) -> list[str]:

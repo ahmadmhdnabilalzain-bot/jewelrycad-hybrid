@@ -74,6 +74,15 @@ def test_loose_bodies_with_no_castings_declared_are_a_remark_and_no_guess():
     assert [n for n in rep['notes'] if n.startswith('how made:') and MISSING in n], rep['notes']
 
 
+def test_the_named_bodies_of_an_assembly_are_listed_and_pictured_though_no_castings_are_declared():
+    arc, arm = m3d.Manifold.cube([10, 4, 2], True), m3d.Manifold.cube([6, 4, 2], True).translate([12, 0, 0])
+    assembly = model.Piece('bangle_hinged', [('arc', arc), ('arm', arm)], 0, 0, links=[('arc', 'arm')])
+    rep, _, said, images = signed(arc + arm, checklist.Order('bracelet', bangle=True, length_mm=22), assembly=assembly)
+    assert 'Cast in 2 pieces (2 different)' in said and 'arc' in said and 'arm' in said, said
+    assert 'one STL file' in said and (900, 1020) in images, (said, images)
+    assert [r for r in rep['remarks'] if r.startswith('how made: 2 loose bodies')], rep['remarks']
+
+
 def data(order, **more) -> dict:
     metal = seats.manifold_to_trimesh(more.pop('man', m3d.Manifold.cube([8, 8, 2], True)))
     return how_made.build(order, metal, **more)
@@ -88,10 +97,12 @@ def test_a_bought_pin_is_listed_with_what_orders_it_and_how_it_is_kept():
     pin = seats.manifold_to_trimesh(m3d.Manifold.cylinder(8, 0.4, 0.4, 24))
     bought = [{'item': 'hinge pin wire', 'spec': 'Ø0.80 x 8 mm, hard 18k', 'qty': 1, 'note': 'peen both ends'}]
     assembly = model.Piece('bangle_hinged', [('top', None), ('bottom', None)], 0, 0, bought=bought,
-                           hinges=[SimpleNamespace(moves=('top',), removed=())])
+                           hinges=[SimpleNamespace(moves=('top',), removed=())],
+                           notes=['fit the clasp arms into their box after casting', 'band 7 x 3 mm, plain'])
     found = data(checklist.Order('bracelet', bangle=True, length_mm=200), findings=(('hinge_pin', pin),), assembly=assembly)
     said = words(found)
     assert 'plus 1 bought or hand-made part' in said and 'Ø0.80 x 8 mm' in said and 'peen both ends' in said, said
+    assert found['designer'] == ['fit the clasp arms into their box after casting'] and 'length 200 mm' in said, (found['designer'], said)
     assert 'made from wire or sheet by hand' in said and 'moves freely' in said and not found['missing'], (said, found['missing'])
     bare = data(checklist.Order('bracelet', bangle=True, length_mm=200), findings=(('hinge_pin', pin),))
     assert MISSING in words(bare) and any('hinge pin' in m for m in bare['missing']), bare['missing']
