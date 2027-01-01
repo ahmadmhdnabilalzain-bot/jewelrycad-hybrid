@@ -183,7 +183,8 @@ def top() -> M:
     out -= add(holes)
     out += grains(c, up, 2.56, 20, .25)
     out += rev([(0, 48.7), (1.3, 48.7), (1.12, 49.0), (1.02, 49.3), (1.0, 49.9), (.7, 49.9), (.7, 50), (0, 50)]) + tube()
-    out += rev([(.6, 43.1), (1.3, 43.1), (1.3, 44.6), (.6, 44.6)]) + key(42.3, 43.4, 1.3) - rod((0, 0, 43.5), up, 3.4, .66)
+    out += rev([(.6, 43.1), (1.3, 43.1), (1.3, 44.6), (.6, 44.6)]) + key(42.3, 43.4, 1.3)
+    out -= rod((0, 0, 43.5), up, 3.4, .78)                             # the ball's way out, through its wall and the neck
     return out - rod((0, 0, TUBE_TOP), up, 2 * SEATED, FOOT_R + .02)                       # room for the solder
 
 

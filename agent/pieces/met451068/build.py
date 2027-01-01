@@ -50,7 +50,7 @@ def remarks(grams: float) -> tuple:
         'no polishing wheel on the twisted wires and the grains: burnish and brush them, polish only the discs, the cup and the bosses',
         'the hook has no catch, as on the photo',
         'clean the investment out of the nine ringed beads through the bore at the top of the drop before soldering; the ball empties '
-        'through its windows: the caster confirms that it washes out',
+        'through its neck (1.5 mm) and its windows: the caster confirms that it washes out',
         'the back was never seen: it repeats the rhythm of the front, hand-uneven as the front is')
 
 
