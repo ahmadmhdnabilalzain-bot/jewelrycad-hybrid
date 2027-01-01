@@ -1,7 +1,7 @@
 # How far cup walls and cast-open claws must bend to reach their stones (`bends.py`). A table; nothing refuses.
 
 Degrees = atan(push / free height). **The pool gives no limit in degrees** (none found; the nearest rim rules are
-BZ-001/002/003/007), so this is the spread only. Walls from `held.rims` of the seat branch; claws from
+BZ-001/002/003/007), so this is the spread only. Walls from `bench.held.rims` (the seat work, merged ed40dc50; N6's row read again on its new build); claws from
 `claws._claws_of` on the drawn metal. Only N5 and N6 are cast open; the other prong claws are drawn closed, and are read
 as if cast open. 27 stored pieces read; planted wall and claws check the arithmetic.
 
