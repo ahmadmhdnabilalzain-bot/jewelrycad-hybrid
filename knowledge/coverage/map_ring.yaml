@@ -17,3 +17,7 @@ places:
 - {decision: toe ring, axes: [detail], rows: [toe_ring_open], state: weak}
 - {decision: weight per ring size, axes: [detail], rows: [weight_price_per_ring_size], state: weak}
 - {decision: snake coil, axes: [detail], rows: [snake_coil_ring_build], state: weak}
+- {decision: inscription inside, axes: [detail], rows: [inside_inscription_size], state: weak, only: [ring.band, ring.stacking, ring.signet, engraving]}
+- {decision: turning parts and old types, axes: [detail], rows: [swivel_and_trembler_gap, fede_ring_build], state: weak, only: [ring.band, ring.stacking, ring.cocktail, ring.fashion, ring.figurative]}
+- {decision: trade and rare builds of ring, axes: [detail], rows: [finger_size_changes, surprise_ring_size, wedding_band_thickness, claddagh_proportions], state: weak, only: [ring.band, ring.solitaire, ring.stacking]}
+- {decision: trade and rare builds of ring, axes: [detail], rows: [toi_et_moi_heads], state: weak, only: [ring.toi_et_moi, ring.bypass]}
