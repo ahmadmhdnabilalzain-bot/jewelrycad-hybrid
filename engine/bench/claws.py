@@ -20,6 +20,9 @@ import trimesh
 
 import export
 import seats
+from cad import quality
+
+from . import held
 
 from .stone_plan import OVER_SHARE
 
@@ -419,15 +422,57 @@ def open_claws(metal: trimesh.Trimesh, stones, mesh: tuple = FINE_END) -> tuple[
 
 
 FLAKE_MM3 = 1e-4            # a body under this is a shell with nothing in it
+PUSH_MM = 0.4               # a rim standing further than this outside the stone is not pushed over it (ours)
 
 
-def press(metal: trimesh.Trimesh, stones, claws: list) -> trimesh.Trimesh:
-    """The set state of a piece cast with its claws open: each cast claw itself, bent over, never one drawn again.
-    claws: the solids they are drawn as when set, which say only how far in the tip goes. The bend is a shear along the
-    stone's axis (each level slides in, more the higher), which keeps every claw's gold; the stone then only takes
-    some away, so the picture cannot hold more than the casting."""
+def _pushed_rim(man: m3d.Manifold, stone, read: tuple, spoken: list, others: list = ()) -> tuple[m3d.Manifold, m3d.Manifold, m3d.Manifold] | None:
+    """(the cast wall round a stone, the same gold pushed over its edge, the
+    room it was taken from), or None where no wall is in reach. In the
+    stone's outline as unit circle, every point goes to r'^2 = r^2 - c*up^2: a ring keeps its area, so each level keeps
+    its gold and the wall thickens as it closes, as a pushed lip does."""
+    gap, top, thick, edge = read
+    full = max(edge + 0.05, 0.05)                           # from here up the wall goes the whole way
+    if not -held.LIP_MM < gap <= PUSH_MM or top <= 0.05:
+        return None                                          # over the stone already, or too far out to be laid on it
+    place = _placement(stone)
+    half = np.abs(np.asarray(_outline(stone))).max(0)
+    outer = m3d.Manifold.cylinder(top + 0.05, 1.0, 1.0, 180).scale((*(half + max(gap, 0.0) + thick + 0.1), 1.0))
+    room = outer.transform(place)                            # from the girdle's level to the rim's top
+    here, mine = np.asarray(stone.position, float), float(max(stone.dims)) / 2
+    for other in others:                                     # a neighbour's rim is the neighbour's: split halfway
+        apart = np.asarray(other.position, float) - here
+        d, theirs = float(np.linalg.norm(apart)), float(max(other.dims)) / 2
+        if 1e-6 < d < mine + theirs + 2 * held.NEAR_MM:
+            n = apart / d
+            room = room.trim_by_plane(tuple(-n), -(float(n @ here) + d * mine / (mine + theirs)))
+    wall = man ^ room
+    if spoken:                                               # gold between two stones is moved once
+        wall -= m3d.Manifold.batch_boolean(spoken, m3d.OpType.Add)
+    wall = wall.transform(_inverse(place))
+    if wall.is_empty():
+        return None
+    mouth = 1.0 + gap / half.min()
+    c = mouth ** 2 - (1.0 - held.LIP_MM / half.min()) ** 2
+
+    def unit(v):
+        return np.hypot(v[:, 0] / half[0], v[:, 1] / half[1])
+
+    def bend(p, c=c, full=full):
+        r = np.maximum(unit(p), 1e-9)
+        up = np.clip(p[:, 2] / full, 0.0, 1.0)
+        p = p.copy()
+        p[:, :2] *= (np.sqrt(np.maximum(r ** 2 - c * up ** 2, 0.0)) / r)[:, None]
+        return p
+    return wall.transform(place), wall.simplify(0.002).refine_to_length(0.15).warp_batch(bend).transform(place), room
+
+
+def press(metal: trimesh.Trimesh, stones, claws: list = ()) -> trimesh.Trimesh:
+    """THE set state of a casting: its own claws and rims pushed over the stones, never gold drawn again.
+    claws: the solids the claws are drawn as when set, which say only how far in each tip goes; the cast claw is sheared
+    there. Every walled stone (held.walled) has its cast rim closed until it stands held.LIP_MM over the edge. Both keep
+    their gold and the stones then only take some away. The sum is proved before the result is returned."""
     man = seats.trimesh_to_manifold(metal)
-    stones = list(stones)
+    stones = [quality._export_stone(s) for s in stones]
     bent, taken = [], []
     gems = [seats.trimesh_to_manifold(export.gem_mesh(s)) for s in stones]
     for claw in claws:
@@ -457,14 +502,26 @@ def press(metal: trimesh.Trimesh, stones, claws: list) -> trimesh.Trimesh:
             return v
         taken.append(cast.transform(place))
         bent.append(cast.refine_to_length(0.1).warp_batch(bend).transform(place))
+    read = held.rims(metal, stones)   # where each rim stands on the casting
+    rooms = []
+    for k, stone in enumerate(stones):
+        pushed = _pushed_rim(man, stone, read[k], rooms, stones[:k] + stones[k + 1:]) if k in read and held.walled(stone) else None
+        if pushed:
+            taken.append(pushed[0])
+            bent.append(pushed[1])
+            rooms.append(pushed[2])
     if not bent:
         return metal
     union = lambda solids: m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
     shut = (man - union(taken)) + (union(bent) - union(gems))
     kept = [b for b in shut.decompose() if b.volume() > FLAKE_MM3]      # faces shared with the casting leave empty shells
     if len(kept) > sum(b.volume() > FLAKE_MM3 for b in man.decompose()):
-        raise ClawError(f'bending the claws left {len(kept)} bodies: a claw came loose')
-    return seats.manifold_to_trimesh(union(kept))
+        raise ClawError(f'setting left {len(kept)} bodies: a claw or a rim came loose')
+    out = seats.manifold_to_trimesh(union(kept))
+    made = held.gold_lines(metal, out, stones)
+    if made:
+        raise ClawError('; '.join(made))
+    return out
 
 
 def open_piece(piece):

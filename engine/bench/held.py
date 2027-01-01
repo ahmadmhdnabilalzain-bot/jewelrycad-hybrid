@@ -124,6 +124,28 @@ def _round_stones(metal: trimesh.Trimesh, stones):
         yield k, stone, points, offsets, edge, crown - float(np.median(edge)), over
 
 
+def rims(metal: trimesh.Trimesh, stones) -> dict[int, tuple[float, float, float]]:
+    """Each walled stone's own rim on this metal, by its place in the list: (how far its inner face stands outside the
+    outline, the height of its top in the stone's frame, its thickness), the middles round it. A stone with no wall round
+    half of it has none."""
+    out = {}
+    for k, _, _, offsets, edge, _, over in _round_stones(metal, stones):
+        on = over > 0.05
+        some = on.any(1)
+        if some.mean() < 0.5:
+            continue
+        inner, height, thick = [], [], []
+        for row, i in zip(over[some], np.argmax(on[some], axis=1)):
+            end = i
+            while end < len(offsets) and row[end] > 0.05:
+                end += 1
+            inner.append(offsets[i])
+            height.append(row[i:end].max())
+            thick.append((end - i) * GRAIN_MM)
+        out[k] = float(np.median(inner)), float(np.median(edge) + np.median(height)), float(np.median(thick)), float(np.median(edge))
+    return out
+
+
 def lips(metal: trimesh.Trimesh, stones) -> list[dict]:
     out = []
     for k, stone, points, offsets, edge, _, over in _round_stones(metal, stones):
@@ -184,19 +206,33 @@ def set_gold(cast: trimesh.Trimesh, shut: trimesh.Trimesh, stones) -> list[dict]
     state there is the cast one."""
     a, b = seats.trimesh_to_manifold(cast), seats.trimesh_to_manifold(shut)
     added, removed = b - a, a - b
+    stones = list(stones)
+    read = rims(cast, stones)                   # near a walled stone takes in the whole of its cast rim
     out = []
     for k, placed in enumerate(stones):
         stone = quality._export_stone(placed)
         x, y, axis = export._frame(stone)
         wide, deep = float(max(stone.dims)), float(min(stone.dims))
         pose = np.column_stack([x, y, axis, np.asarray(stone.position, float)])
-        near = manifold3d.Manifold.cylinder(1.5 * deep + 1.0, wide / 2 + NEAR_MM, wide / 2 + NEAR_MM, 96)
+        reach = max(NEAR_MM, max(read[k][0], 0.0) + read[k][2] + 0.15) if k in read and walled(stone) else NEAR_MM
+        near = manifold3d.Manifold.cylinder(1.5 * deep + 1.0, wide / 2 + reach, wide / 2 + reach, 96)
         near = near.translate((0, 0, -0.5 * deep)).transform(pose)
         more, less = (added ^ near).volume(), (removed ^ near).volume()
         out.append({"stone": k, "shape": stone.shape, "setting": stone.setting, "size_mm": deep,
                     "added_mm3": round(more, 4), "removed_mm3": round(less, 4),
                     "from_nothing": more > less + GOLD_TOL_MM3, "not_drawn": more + less <= GOLD_TOL_MM3})
     return out
+
+
+def gold_lines(cast: trimesh.Trimesh, shut: trimesh.Trimesh, stones) -> list[str]:
+    """One line for the stones round which the set picture shows gold nobody casts, whoever drew it."""
+    bad = [r for r in set_gold(cast, shut, stones) if r["from_nothing"]]
+    if not bad:
+        return []
+    worst = max(bad, key=lambda r: r["added_mm3"] - r["removed_mm3"])
+    names = ", ".join(str(r["stone"]) for r in bad[:SHEET_STONES]) + (f" and {len(bad) - SHEET_STONES} more" if len(bad) > SHEET_STONES else "")
+    return [f"set picture: stone {names} shows {worst['added_mm3']:.2f} mm3 of gold that is not in the casting "
+            f"({worst['removed_mm3']:.2f} mm3 taken away)"]
 
 
 def _runs(on: np.ndarray) -> list[tuple[int, int]]:

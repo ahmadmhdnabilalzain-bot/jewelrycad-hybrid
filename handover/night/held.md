@@ -51,3 +51,10 @@ What a setter needs, from the pool: rim at least half the crown height over the 
 least 10 % of the crown distance (BZ-002, BZ-003); cast wall at least 0.45 mm (BZ-007; our rows go to 0.25 at the lip).
 No source for lip height against thickness. Public designer files were not read (closed to this session).
 Rule for builders: a photo shows the finished rim's opening, not the stone (`agent/skills/stones.md`, `bezel_height`).
+
+## The one set state: `bench.claws.press(metal, stones, claws=())`
+The casting's own claws (sheared) and rims (closed until 0.12 mm over the edge) are moved, then the stones take some
+away; it raises ClawError if any stone ends with gold nobody cast. A builder may still draw his own: the sign-off reads
+it (`held.gold_lines`, told, not refused). Near a stone now takes in its whole cast rim (1.0 mm was short of 0.98 thick
+walls). Tried: rg230 rim 0 to 100 % covered (+0.057 / -0.067 mm3); rg173 0 to 100 % (+0.048 / -0.054); met447021 16
+rims 97-100 % (+24.3 / -34.1, volume -0.55 %); scrollband claws +0.147 / -0.147. Not tried: ring008, owl.
