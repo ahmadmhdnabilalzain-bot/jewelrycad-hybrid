@@ -9,11 +9,11 @@ places:
 - {decision: supports and print failures, axes: [support, fault], rows: [supports_off_before_or_after_cure, print_failures], state: weak}
 - {decision: injection wax and its faults, axes: [wax, fault], rows: [wax_kinds_for_injection_and_carving, wax_injection_faults, wax_handling], state: weak}
 - {decision: rubber and silicone moulds, axes: [cut, heat], rows: [mould_cut_and_keys, cold_mould_for_resin_master], state: weak}
-- {decision: one shrink scale for each route, axes: [route], rows: [scaled_file_by_route], state: weak}
+- {decision: one shrink scale for each route, axes: [route], rows: [scaled_file_by_route, casting_came_out_small], state: weak}
 - {decision: number and place of sprues, axes: [form], rows: [how_many_sprues], state: weak}
-- {decision: tree and flask, axes: [spacing, clearance], rows: [tree_layout, mixed_thick_and_thin_on_a_tree, flask_type_and_size], state: weak}
-- {decision: investing by metal and stone, axes: [metal, stones], rows: [debubblizer_on_waxes, invest_gypsum_mix, invest_platinum_palladium, invest_stone_in_place, invest_set_time_and_resin_investment], state: weak}
+- {decision: tree and flask, axes: [spacing, clearance], rows: [tree_layout, mixed_thick_and_thin_on_a_tree, flask_type_and_size, rings_per_flask], state: weak}
+- {decision: investing by metal and stone, axes: [metal, stones], rows: [debubblizer_on_waxes, invest_gypsum_mix, invest_platinum_palladium, invest_stone_in_place, invest_set_time_and_resin_investment, pd950_pour_and_flask], state: weak}
 - {decision: burnout of the flask, axes: [peak, fault], rows: [platinum_burnout_peak, burnout_incomplete_or_too_hot], state: weak}
-- {decision: metal to melt, axes: [scrap], rows: [scrap_against_new_metal], state: weak}
+- {decision: metal to melt, axes: [scrap], rows: [scrap_against_new_metal, flask_left_too_long], state: weak}
 - {decision: divesting and pickling, axes: [metal], rows: [divest_and_pickle], state: weak}
 - {decision: casting faults and repair, axes: [fault], rows: [defect_inclusions, defect_rough_surface, defect_cracks_and_bending], state: weak}
