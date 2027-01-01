@@ -220,11 +220,16 @@ def _order_count(design: Design) -> int:
     return len(build(replace(design, karat=18, light=False)).stones)
 
 
+CULET_RELIEF = 0.4  # blind drill under a culet set in the box's deck (the links are open there)
+CULET_DRILL = 0.3   # its radius: a setter's bur, wide enough that the culet's tip touches nothing
+
+
 def _deck(baskets: list, karat: int) -> tuple:
-    """(the deck's thickness, its top): a casting wall of floor under the deepest culet, up to just under the girdles."""
+    """(the deck's thickness, its top): a casting wall of floor under the deepest culet's relief, up to just under the
+    girdles."""
     culet = min(seat.cutter(b.stone).bounding_box()[2] for b in baskets)
     top = -0.05
-    return top - (culet - F.karat_value(F.RULES["box_wall"], "flat", karat)) + 0.05, top
+    return top - (culet - CULET_RELIEF - F.karat_value(F.RULES["box_wall"], "flat", karat)) + 0.05, top
 
 
 def _stones_on_box(design: Design, baskets: list, settings: tuple, bar: float, target: float, axis_z: float) -> tuple:
@@ -264,7 +269,10 @@ def _on_box(link: m3d.Manifold, clasp, box_at: float, baskets: list, layout: Lay
         setting, stone = seat.placed(basket, x)
         # the basket's gallery may not reach under the deck's floor, where the tongue runs
         metal += setting.trim_by_plane((0, 0, 1), float(seat.cutter(basket.stone).bounding_box()[2]) - 0.3)
-        seats_.append(seat.cutter(basket.stone).translate([float(x), 0, 0]))
+        cut = seat.cutter(basket.stone)
+        drill = m3d.Manifold.cylinder(CULET_RELIEF + 0.1, CULET_DRILL, CULET_DRILL, 32)
+        seats_.append((cut + drill.translate([0, 0, float(cut.bounding_box()[2]) - CULET_RELIEF])).translate(
+            [float(x), 0, 0]))
         stones.append(stone)
     metal -= J.base.union(seats_)
     return seats.as_one(metal).simplify(SLIVER), stones
