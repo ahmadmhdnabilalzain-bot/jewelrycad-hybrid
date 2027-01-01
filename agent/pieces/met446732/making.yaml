@@ -1,0 +1,38 @@
+# How this piece is made, as data for the guide. One bangle. Figures: mm and g; the weights are those of the files named. Shape: face.py, build.py.
+make: 1
+mirrored: no
+karat: 18k yellow
+castings:                                          # numbered as the files are; file: what its name begins with after "met446732 "
+  - {id: short half, file: PART 1 OF 4 short half with the left head, say: 'the short half: pierced tube with the left head', g: G_SHORT, g_light: L_SHORT}
+  - {id: long half, file: PART 2 OF 4 long half with the right head, say: 'the long half: pierced tube with the right head', g: G_LONG, g_light: L_LONG}
+  - {id: clasp pin, file: PART 3 OF 4 clasp pin, say: 'the clasp pin: a button, a square under it, a shaft; its thread is cut at the bench', g: G_PIN, g_light: G_PIN}
+  - {id: clasp ball, file: PART 4 OF 4 clasp ball, say: 'the ball that screws on the pin; centre mark for the drill', g: G_BALL, g_light: G_BALL}
+not_cast:
+  - id: hinge pin
+    say: the hinge's pin
+    made_of: drawn round wire, 18k yellow, 0.8 thick, hard
+    count: 1
+    wire_length: 7.5                               # 5.5 across the knuckles and 1.0 at either end to rivet
+washing_out:                                       # before anything is put together
+  - {casting: short half, where: the head, way_out: 'open into the pierced tube, the tube open at its end', ask: the caster confirms that it washes out}
+  - {casting: long half, where: the head, way_out: 'open into the pierced tube, the tube open at its end', ask: the caster confirms that it washes out}
+seams: []                                          # nothing is soldered
+bench_before:
+  - 'hinge: every knuckle has 0.30 of air as cast; closer, leave the knuckles full and file each to 0.10. Ream the bore to 0.85 through both halves held together'
+  - 'clasp pin: turn its end to 1.2, 1.65 long, cut M1.2 x 0.25 right-handed up to the shoulder; no saw cut'
+  - 'clasp ball: drill 0.95, 1.8 deep, tap M1.2 x 0.25'
+  - 'clasp: try the pin in both mouths; the square lies in its seat with 0.07 of air and must not turn. File the seat true, never round'
+putting_together:
+  - {n: 1, put: long half, into: short half, how: 'the one knuckle between the two', check: it swings 90 degrees and meets nothing}
+  - {n: 2, put: hinge pin, into: both halves, how: 'through the three knuckles; rivet both ends round in their dishes', holds: 'the two riveted heads', again: it stays in}
+  - {n: 3, put: clasp pin, into: both halves, how: 'through the three knuckles of the clasp with its square in the seat; from above as in view 1 or from below as in view 2', holds: 'the button above, the ball below; the square keeps it from turning', again: this one the wearer takes out}
+  - {n: 4, put: clasp ball, into: clasp pin, how: 'screwed up hard against the shoulder, one drop of medium thread lock', holds: 'the thread', again: a firm turn by hand opens it}
+solder_g: 0
+closing:
+  catch: a pin with a screwed ball
+  how: 'to open: unscrew the ball (the square holds the pin), draw the pin out, swing the long half away'
+  opening: MOUTH                                   # the way in for the wrist
+finish:
+  polish: [heads, clasp, medallions]
+  by_hand: 'the net: thread-polish through the openings; no hard wheel over the scales'
+tell_the_customer: ['the heads turn under a loose wrist: order the inside size close', 'cast and chased in the wax, not hand-chased sheet', 'a fine safety chain from the ball to the tube can be added; the museum''s piece has none']

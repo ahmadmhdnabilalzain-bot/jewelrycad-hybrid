@@ -410,6 +410,9 @@ def _roundel_on(side: int, up: int, r: Roundel, step: float) -> tuple[list[Solid
              at.place(gusset(side, up)) - panel(side).place(under_strap) - _up_to(HEM_X + WALL / 2, side)], [at.place(a) for a in air])
 
 
+BLUNT_FROM = 3.88                                               # mm from the clasp's middle: the hinge's own wall ends at 4.0
+
+
 def half(which: str, step: float) -> trimesh.Trimesh:
     side, plan = SIDES[which], HALVES[which]
     face = panel(side)
@@ -420,7 +423,8 @@ def half(which: str, step: float) -> trimesh.Trimesh:
     bosses = [_boss(b, face, step, f'{which} boss {i + 1}') for i, b in enumerate(plan.bosses)]
     tube = _sweep(side, SLEEVE_R - skin_wall(), WALL / 28, 1.0, step, f'{which} sleeve inside')
     air.append(tube)
-    air += blunt_all([pair for _, (room, _, drain) in bosses for pair in ((room, tube), (drain, tube), (room, drain))])
+    wall = Solid.cube((2 * BLUNT_FROM, 200, 200), True)         # at the hinge the channels would bite .45 mm into a wall of .7
+    air += [ch - wall for ch in blunt_all([pair for _, (room, _, drain) in bosses for pair in ((room, tube), (drain, tube), (room, drain))])]
     for made in (_hem(side, step), *bosses):
         metal += made[0]
         air += made[1]

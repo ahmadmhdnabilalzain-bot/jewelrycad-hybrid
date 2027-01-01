@@ -433,9 +433,9 @@ def on_hoop(area, r0: float, r1: float, edge: float = .35) -> m3d.Manifold:
 
 
 # the opening as views 1 and 3 show it enlarged: four points. A sharp cusp to either side of its middle; from it the rib swells in with two
-# round scallops to a narrow neck; the arm ends in a small cornered lobe. One quarter, mm, points drawn long: the rounding takes .1 off
-CUSP = [(1.30, 0), (1.295, .09), (1.245, .17), (1.17, .235), (1.10, .255), (1.02, .225), (.93, .17), (.83, .145), (.73, .165), (.65, .215), (.59, .275), (.54, .305),
-        (.48, .305), (.39, .305), (.29, .335), (.205, .405), (.135, .51), (.08, .625), (.035, .73), (0, .79)]
+# round scallops to a narrow neck, .4 wide or the investment there would break in the casting; the arm ends in a small cornered lobe. One quarter, mm, points drawn long: the rounding takes .1 off
+CUSP = [(1.30, 0), (1.295, .10), (1.25, .19), (1.18, .255), (1.10, .278), (1.02, .258), (.94, .220), (.85, .205), (.76, .215), (.68, .25), (.61, .30), (.55, .325),
+        (.48, .32), (.39, .315), (.29, .34), (.205, .405), (.135, .505), (.08, .615), (.035, .72), (0, .78)]
 CORNER = .10                           # mm, no corner of an opening is sharper: the wax and the investment hold it
 SLIM = .0                             # mm the outline stands back from CUSP on every side (negative: outside it), by the table of openings
 SIDE = .045                            # mm, one side of an opening's outline
@@ -856,6 +856,10 @@ def sawn(form: Polygon) -> Polygon:
     return evened(max(getattr(kept, 'geoms', [kept]), key=lambda g: g.area))
 
 
+# what breaks the inner corner of the split in the short half and in the long one: its side, and its middle from the pin (along the hoop, out), mm
+GROOVE = {'a': (.6, .48, -2.25), 'b': (.78, .55, -2.18)}
+
+
 def halves_of_hoop() -> tuple[m3d.Manifold, m3d.Manifold]:
     """The pierced tube with its two roundels, split at the hinge: the short half (left head) and the long one."""
     s, end, plate_at = along(HINGE_AT), hoop().x[-1], along(PLATE_AT)
@@ -864,15 +868,18 @@ def halves_of_hoop() -> tuple[m3d.Manifold, m3d.Manifold]:
     hollow = unary_union([oval(s, -.7, APART).difference(box(s - 3.7, -99, s + 3.7, 99)), oval(plate_at, -.7)])
     tube -= on_hoop(hollow, TUBE_R - WALL - .3, TUBE_R - WALL + PLATE_HIGH - .05)          # behind the plates: one even wall
     solid = across(KNUCKLE + SEAT + SEAT_WALL, -9, 9).transform(hinge_frame()) ^ rod(TUBE_R, s - 4, s + 4)          # gold behind the seats
-    # the corners between that gold's inside and the split, broken
-    groove = m3d.Manifold.cube([18, .6, .6], True).rotate([45, 0, 0]).translate([0, .48, -KNUCKLE - SEAT - SEAT_WALL])
-    solid -= groove.transform(hinge_frame()) ^ rod(TUBE_R - WALL, s - 4, s + 4)
+
+    def broken(size: float, y: float, z: float) -> m3d.Manifold:
+        """What breaks the corner between that gold's inside and the split."""
+        groove = m3d.Manifold.cube([18, size, size], True).rotate([45, 0, 0]).translate([0, y, z])
+        return groove.transform(hinge_frame()) ^ rod(TUBE_R - WALL, s - 4, s + 4)
+
     body = tube + solid + roundel(s, APART) - split_edges() + roundel(plate_at)
     made = hinge_sides()
 
     def side(which: str, reach: m3d.Manifold) -> m3d.Manifold:
         knuckles, cut = made[which]
-        return (body ^ bowed(reach.refine_to_length(.4), s)) - (cut ^ rod(9, s - 4, s + 4)) + knuckles
+        return (body ^ bowed(reach.refine_to_length(.4), s)) - broken(*GROOVE[which]) - (cut ^ rod(9, s - 4, s + 4)) + knuckles
     return side('a', rod(9, -2, s - SPLIT / 2)), side('b', rod(9, s + SPLIT / 2, end + 2))
 
 
@@ -954,7 +961,7 @@ def clasp_pin() -> m3d.Manifold:
     x, y = on_plane(CLASP_AT)
     z = CLASP_HALF - BUTTON[1]
     top = z + .05 + BUTTON[1] - .82
-    foot = m3d.Manifold.cylinder(.3, 1.22, .92, 120).translate([x, y, z + .05 + CLASP_LOW])
+    foot = (upright(1.2, z + .05, z + .51) + m3d.Manifold.cylinder(.28, 1.2, .92, 120).translate([x, y, z + .5 + CLASP_LOW]))     # no sharp rim under it
     button = upright(.92, z + .05, top) + foot + square(KEY, z + .05 - KEY_DEEP, z + .1) + (m3d.Manifold.sphere(.92, 96).scale([1, 1, .7]).translate([x, y, top + CLASP_LOW]) ^ upright(2, top, 9))
     return upright(CLASP_PIN, SHOULDER, z + .2) + button + post()
 
