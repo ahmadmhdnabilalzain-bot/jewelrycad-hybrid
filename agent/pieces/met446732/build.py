@@ -272,7 +272,9 @@ STANDARD = Walls()                     # the signed piece, judged against the ph
 LIGHT = Walls(skin=.70, least=.63)
 
 
-SKIN_FACES = 300_000, 120_000           # outside and inside of one head: facets of .08 mm, level enough for the printer's bar
+SKIN_FACES = {-1: 400_000, 1: 300_000}  # outside of the left head and of the right: facets of .07 and .08 mm. At 300,000 the left one kept teeth
+                                       # of .04 mm beside a chased line
+INSIDE_FACES = 120_000                 # inside of either: level enough for the printer's bar
 
 
 FILLET, BLUNT = .5, .22                # mm at the clasp: crevices narrower than twice the first are metal, metal thinner than twice the second is none
@@ -332,7 +334,7 @@ def hollow_head(walls: Walls = STANDARD, side: int = -1) -> m3d.Manifold:
     # the muzzle's end stays solid: the wavy cut between the heads takes from it later
     end = m3d.Manifold.cube([20, 40, 40], True).translate([on_plane(CLASP_AT)[0] - APART_CLASP / 2 - .3 - SKIN_LEFT + 10, 25, 0])
     outside, _ = clay.finish(fitted(chased, side))
-    return repair.to_manifold(even_skin.even(outside, SKIN_FACES[0])) - (repair.to_manifold(even_skin.even(inside, SKIN_FACES[1])) - end)
+    return repair.to_manifold(even_skin.even(outside, SKIN_FACES[side])) - (repair.to_manifold(even_skin.even(inside, INSIDE_FACES)) - end)
 
 
 def head_walls(form: clay.Clay, walls: Walls) -> tuple:
@@ -630,12 +632,17 @@ PAST = .4                              # mm a cutter runs past the wall on both 
 WORN, WORN_DEEP = .09, .26             # mm, an opening's edge slopes back this much over this depth. The photo's bars are .38 wide on their lit crest
                                        # (75 places in view 1); broken at 45 degrees ours showed their whole .56 as one bright band. This
                                        # flank is steep enough to lie in shadow, and the bar under it keeps its strength
+WORN_ROUND = .045                      # mm, each of the four facets that round the corner between the flank and the sawn side
 
 
 def pierced(cells: list[Polygon]) -> m3d.Manifold:
     """The cutters of the openings, bent to the tube: narrower inside as the tube's circle is, with a broken outer edge."""
-    depth = np.array([TUBE_R - WALL - PAST, TUBE_R - WORN_DEEP, TUBE_R + .02, TUBE_R + PAST])
-    wider = np.array([0, 0, WORN + .02, WORN + .02])
+    lean = np.arctan2(WORN, WORN_DEEP)                                            # where the flank begins it is worn round, no crease
+    turn = np.cumsum([WORN_ROUND * np.array([np.sin(a), np.cos(a)]) for a in lean * np.array([.24, .48, .70, .88])], axis=0)
+    start = TUBE_R - WORN_DEEP - 2 * WORN_ROUND
+    top = turn[-1, 0] + (TUBE_R + .02 - start - turn[-1, 1]) * np.tan(lean)
+    depth = np.array([TUBE_R - WALL - PAST, start, *(start + turn[:, 1]), TUBE_R + .02, TUBE_R + PAST])
+    wider = np.array([0, 0, *turn[:, 0], top, top])
     out = []
     for form in cells:
         ring = np.asarray(form.exterior.coords)[:-1]
