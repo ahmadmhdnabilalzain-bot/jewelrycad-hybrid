@@ -109,6 +109,7 @@ COUNT_EYE_MAX = 20          # PLAN Phase 2: counts up to 20 are read within 10 %
 CULET_R_MM = 0.05
 DRAIN_HOLE_MM = 2.0         # casting_rules.csv cast.hollow.escape: the smaller hole a hollow may drain by
 DRAIN_PITCH_MM = 0.2        # the grid the air is read on: a 2.0 mm hole passes the probe, a 1.6 mm one does not
+NEAR_SLAB = 64              # cells: how much of the grid is measured at a time (_near)
 DRAIN_SLIT_MM = 0.4       # casting_rules.csv cast.hole.min_stuller: a narrower way fills in, it drains nothing
 # Both read off the training designer STLs on the grid above; no published row. A pocket of room up to 10.7 mm3 (20.stl)
 # is no hollow; the widest probe that gets out of 20's other pockets reads 1.68 mm. The grid reads a way out 0.1-0.25 mm
@@ -374,6 +375,30 @@ def _voids(sh: Shells, expected: Expected) -> Result:
                   'sealed hollow: resin stays trapped in it' if bad else '')
 
 
+def _depth(air: np.ndarray, p: float) -> np.ndarray:
+    """distance_transform_edt(air, sampling=p), its own sums done slab by slab: it holds 5 GB for 90 million cells, this 2."""
+    to = distance_transform_edt(air, sampling=p, return_distances=False, return_indices=True)
+    out = np.empty(air.shape)
+    for a in range(0, air.shape[0], NEAR_SLAB):
+        part = to[:, a:a + NEAR_SLAB]
+        away = part - np.indices(part.shape[1:], dtype=part.dtype)
+        away[0] -= a
+        out[a:a + NEAR_SLAB] = np.sqrt(np.add.reduce((away.astype(np.float64) * p) ** 2, axis=0))
+    return out
+
+
+def _near(there: np.ndarray, p: float, reach: float) -> np.ndarray:
+    """The cells nearer than `reach` to a cell of `there`. Slab by slab, each with its margin: the same answer as over the whole
+    grid, which for 90 million cells took 2 GB at a time."""
+    out, margin = np.zeros(there.shape, bool), int(np.ceil(reach / p)) + 1
+    for a in range(0, there.shape[0], NEAR_SLAB):
+        b, start = a + NEAR_SLAB, max(0, a - margin)
+        slab = there[start:b + margin]
+        if slab.any():                                              # without one, the distances mean nothing
+            out[a:b] = (distance_transform_edt(~slab, sampling=p) < reach)[a - start:b - start]
+    return out
+
+
 def _openings(fits, edt, c: int, p: float, probe: float, necks) -> tuple[float, list[float]]:
     """(the room in pocket c, mm3; the width of each way from it to the outer air, mm): `necks` is the air neither side's
     probe sweeps, labelled, with each neck's box and the necks that reach the outer air (over the whole grid: a way
@@ -432,7 +457,7 @@ def _drain(metal: trimesh.Trimesh) -> Result:
     solid = np.cumsum(ends[:, :nz], axis=1, dtype=np.int16) > 0
     margin = int(np.ceil(probe / p)) + 1
     air = np.pad(~solid.reshape(nx, -1, nz), margin, constant_values=True)
-    edt = distance_transform_edt(air, sampling=p)
+    edt = _depth(air, p)
     fits, n = label(edt >= probe)                                       # where the probe's centre can be
     count = np.bincount(fits.ravel(), minlength=n + 1)
     count[[0, fits[0, 0, 0]]] = 0                                       # metal, and the air outside
@@ -440,18 +465,19 @@ def _drain(metal: trimesh.Trimesh) -> Result:
     held, noted, necks = [], [], None
 
     @functools.cache
-    def reach(d):               # where a probe of diameter d can travel, labelled; the corner is the outer air
-        return label(edt >= d / 2)[0]
+    def outer(d):               # where a probe of diameter d can travel from the corner, which is the outer air
+        ways = label(edt >= d / 2)[0]
+        return ways == ways[0, 0, 0]
 
     def gets_out(c, d):
-        return bool((reach(d)[fits == c] == reach(d)[0, 0, 0]).any())
+        return bool(outer(d)[fits == c].any())
 
     for c in np.flatnonzero(count):
         if gets_out(c, DRAIN_PASS_MM):
             continue
         if necks is None:
-            lab = label(air & ~(distance_transform_edt(fits == 0, sampling=p) < probe), np.ones((3, 3, 3)))[0]
-            out = binary_dilation(distance_transform_edt(fits != fits[0, 0, 0], sampling=p) < probe, iterations=2)
+            lab = label(air & ~_near(fits != 0, p, probe), np.ones((3, 3, 3)))[0]
+            out = binary_dilation(_near(fits == fits[0, 0, 0], p, probe), iterations=2)
             necks = lab, find_objects(lab), np.unique(lab[out])
         room, wide = _openings(fits, edt, c, p, probe, necks)
         if room <= DRAIN_POCKET_MM3:                                    # no bigger than the probe: no hollow
