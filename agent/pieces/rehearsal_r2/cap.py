@@ -11,6 +11,7 @@ from functools import cached_property
 import manifold3d as m3d
 import numpy as np
 from scipy.interpolate import CubicSpline, PchipInterpolator, RectBivariateSpline
+from scipy.ndimage import gaussian_filter1d
 from scipy.spatial import cKDTree
 from shapely.geometry import MultiPoint, Point
 
@@ -37,20 +38,20 @@ LIP = [(552, 1352, 1.75, .13), (503, 1292, 2.10, .15), (472, 1225, 2.34, .16), (
        (806, 1240, 2.36, .16), (790, 1302, 2.08, .15), (752, 1356, 1.72, .13)]
 PETAL = [(0.50, 1.20), (0.74, 0.62), (0.90, 0.26), (1.00, 0.04), (1.075, 0.06)]      # from wall to lip: size against the lip, mm behind it
 PETAL_AT, PETAL_ROOM = (640, 1222), ((642, 1225, 2.15), (0.86, 1.02, 1.08))         # its middle; the hollow that runs back to the wall
-BUD = [(645, 1170, 1.25, .13), (646, 1218, 1.95, .20), (648, 1275, 2.45, .28), (651, 1325, 2.72, .27), (652, 1352, 2.78, .17)]
+BUD = [(645, 1150, 1.10, .12), (646, 1200, 2.05, .24), (648, 1250, 2.58, .33), (651, 1305, 2.84, .37), (652, 1350, 2.95, .30)]
 # leaves, root to tip: place, half width across (crop px), how far the middle stands out (mm); then how much more its left and
 # right rims stand out. No two are alike, the tips bend outward
 LEAVES = [
-    ([(548, 1376, 44, 1.55), (440, 1352, 72, 1.45), (352, 1282, 86, 1.35), (306, 1190, 64, 1.48), (284, 1110, 10, 1.90)], .34, .26),
-    ([(566, 1378, 32, 2.00), (492, 1336, 50, 2.10), (428, 1272, 56, 2.08), (376, 1208, 42, 2.20), (338, 1152, 8, 2.60)], .24, .32),
-    ([(762, 1380, 32, 2.00), (836, 1334, 54, 2.06), (898, 1266, 64, 2.02), (934, 1196, 50, 2.16), (958, 1136, 9, 2.60)], .36, .22),
-    ([(868, 1380, 42, 1.55), (980, 1320, 60, 1.48), (1046, 1236, 60, 1.38), (1062, 1152, 44, 1.50), (1030, 1080, 9, 1.95)], .22, .30),
+    ([(512, 1374, 30, 1.50), (430, 1356, 52, 1.45), (344, 1300, 58, 1.35), (292, 1206, 46, 1.48), (296, 1112, 10, 1.95)], .36, .24),
+    ([(528, 1350, 22, 1.62), (474, 1328, 38, 2.04), (416, 1278, 40, 2.08), (366, 1216, 32, 2.22), (340, 1162, 7, 2.65)], .24, .34),
+    ([(812, 1358, 22, 1.62), (858, 1326, 40, 2.00), (900, 1272, 44, 2.02), (934, 1204, 34, 2.20), (948, 1138, 8, 2.65)], .36, .20),
+    ([(900, 1374, 28, 1.50), (980, 1342, 46, 1.48), (1046, 1274, 46, 1.38), (1074, 1184, 36, 1.50), (1042, 1086, 9, 2.00)], .22, .30),
 ]
 LEAF_R, LEAF_RIM = 0.16, 0.20                             # mm: half the sheet's thickness in the hollow and at its raised rim
 # the two twigs the leaves grow from, cut off round: middle line with its radius in mm; the ends' planes
 TWIGS = [([(120, 1462, .31), (230, 1456, .33), (350, 1440, .35), (480, 1432, .40), (640, 1438, .48)], ((166, 1460), (-1.0, .08))),
          ([(655, 1440, .48), (800, 1438, .42), (920, 1410, .36), (1030, 1368, .36), (1130, 1338, .38), (1230, 1318, .38)], ((1188, 1327), (1.0, .18)))]
-TWIG_Z = 0.34                                             # mm before and behind the middle: a pair, one per face
+TWIG_Z = 0.46                                             # mm before and behind the middle: a pair, one per face
 EYES = {'left': ((733, 437), 34, 14), 'middle': ((810, 408), 38, 17), 'right': ((896, 428), 34, 14)}      # shown px: middle, outer, hole
 ROOTS = {'left': [(178, 1452), (440, 1446)], 'middle': [(510, 1432), (850, 1432)], 'right': [(925, 1420), (1182, 1345)]}    # where each ear leaves its twig
 EAR_HALF_Z, EAR_ROLL = 0.44, 0.36
@@ -117,6 +118,7 @@ def loop() -> Ringed:
     half = len(sides) // 2
     fine = lambda rows: PchipInterpolator(range(len(rows)), rows)(np.linspace(0, len(rows) - 1, 24))
     ring = [*((x + r * np.cos(a), y - r * np.sin(a)) for a in turn), *fine(sides[:half]), *fine(sides[half:])]
+    ring = gaussian_filter1d(np.array(ring), 2.0, axis=0, mode='wrap')      # by hand: one even line, no corner where arc and side meet
     return Ringed(shown(ring), (LOOP_C, LOOP_HOLE_R), LOOP_HALF_Z, LOOP_ROLL)
 
 
@@ -186,8 +188,8 @@ def clay() -> list:
         for side in (1, -1):
             twig = Limb([at(x, y, side * TWIG_Z) for x, y, _ in points], [r for *_, r in points], side=(0, 0, 1))
             cut = Half(tuple(at(*end)), (*out, 0.0), twig.box + np.array([[-.5], [.5]]))
-            ground.append(Stroke((Stroke(twig), Stroke(cut, 'keep', 0.10)), blend=SOFT))
-    ground += [Stroke(ear(n), blend=SOFT) for n in EYES]
+            ground.append(Stroke((Stroke(twig), Stroke(cut, 'keep', 0.24)), blend=SOFT))
+    ground += [Stroke(ear(n), blend=CRISP) for n in EYES]
     for side in (1, -1):
         (x, y, z), half = PETAL_ROOM
         room = Ball(tuple(at(x, y, side * z)), half)

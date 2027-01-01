@@ -36,7 +36,7 @@ STEP_CLEAR_MM = 0.03    # a cell stays that far off the leaf above it, whose ste
 GROUND_MM = -0.08       # the relief dives under the old skin where no leaf lies, so the two never share a surface
 ROOT_SHARE, RIM_PROUD, KEEL = 0.10, 0.20, 0.15      # shares of the lift: height at the root, rim over enamel, middle ridge
 BARB_MM, BARB_SHARE = 0.32, 0.22                    # a gold leaf's chiselled lines: apart, and deep as a share of the lift
-FLOOR_BARB_MM, FLOOR_SLANT = 0.24, 0.8               # barbs under clear enamel: apart, and how far they run towards the tip
+FLOOR_BARB_MM, FLOOR_SLANT = 0.24, 3.0               # barbs under clear enamel: apart, and how steeply they run from the middle to the tip
 FULL_FACING = 0.45      # cosine between skin and camera: from here to edge-on the relief fades out
 LEAST_FACING = 0.35     # flatter than this a leaf is drawn out nearly three times: it takes no cell
 # a pointed leaf in its own box (x, y in -0.5..0.5; +y is the way it points); the first point is its root
