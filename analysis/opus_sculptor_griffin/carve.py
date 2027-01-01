@@ -27,7 +27,7 @@ def carve(F, view, hollows, k=2):
     g = np.gradient(D, k/mm); lean = np.sqrt(1+np.minimum(g[0]**2+g[1]**2, 16)); x = F.lo+np.stack(np.meshgrid(*[np.arange(m) for m in F.f.shape], indexing='ij'), -1)*F.step; near = (F.f < .4) & (F.f > -4); x = x[near]; q, _ = cam.project(x); c = [(q[:, 1]-at[1])/k-.5, (q[:, 0]-at[0])/k-.5]
     m = lambda a, out: nd.map_coordinates(a, c, order=1, cval=out); z = np.linalg.norm(x-cam.eye, axis=1)-m(T, 1e3); hole = (z-m(D, 0.))/m(lean, 1.); hole = np.maximum(hole, -m(s, -1.)); f = F.f.copy(); f[near] = np.maximum(f[near], -hole); calm = np.zeros(f.shape, np.float32); calm[near] = np.clip((m(s, -1.)-.12)/.25, 0, 1); f = f*(1-calm)+nd.gaussian_filter(f, .14/F.step)*calm; return Field(f, F.step, F.lo)
 
-def bead(F, view, px, r=.18, sink=.1):
+def bead(F, view, px, r=.27, sink=.14):
     """A firm rim: an even bead along a traced closed line on the solid's skin, `sink` mm of its half thickness `r` let in."""
     from scipy.spatial import cKDTree
     cam = C[view]; q, _ = course(Line(px, 0., closed=True), cam.px_mm, .05); a = (q.min(0)-40).astype(int); n = np.ceil((q.max(0)+40-a)/2).astype(int); t = cast(F, cam, (a[0], a[1], a[0]+n[0]*2, a[1]+n[1]*2), .5)[0].astype(float); t = t[tuple(nd.distance_transform_edt(~np.isfinite(t), return_indices=True)[1])]

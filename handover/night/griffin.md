@@ -4,7 +4,7 @@ Branch `claude/night-griffin`. Code and sources: `analysis/opus_sculptor_griffin
 
 ## State
 - **Judges 5 (18k pair) and 6 (22k pair) on `145fde24`: same piece yes, luxury NOT YET.** The gold is cut planes meeting in crisp edges; ours is soft clay with even marks. List under "Next".
-- **Begun on 1 January, left side only, clay, no marks, NOT yet accepted by the lead**: ruff, cheek folds, brow and eye ring as planes and steps (`left.py`; pictures `left_planes_clay.jpg`, `left_eye_clay.jpg`; numbers from `facets.py`). Ridges of the nine feathers 78 to 117 degrees, 1, 3, 5 and 9 partly under the 100 asked. Ring by its tracing .13 to .24 wide at the crest, .36 to .45 at the foot: under the .45 asked. Right half of the head moved nowhere over .1 mm; beside the two patches 457 of 156 000 places did, most .27. The castings and sheets here are still the older form.
+- **Since then, 1 January: the whole head recut as planes, folds and steps, clay without marks, sent to the lead, not accepted yet** (`clay_sides.jpg`, `clay_front_back.jpg`, `clay_near.jpg`; the left side alone was accepted at `dbb85ffd`). Code: `left.py`, `right.py`, `forms.py`, `tent.py`. Against the clay before this pass beak, lips, rear crest lobe and the right ear's back moved nowhere more than .1 mm. Nothing of it is cast: the metal below is the older head.
 - Recut, forms kept: crest hair stroke by stroke, tuft planes, facets on both ear rims, chevrons on the left ear, cheek creases as wires, brow edges, irregular blows below, torn neck end. The left cheek's extra lobe is gone.
 - All four castings "castable", nothing failing, 10 of 10 printers and 10 of 10 casting machines, signed on merge `f030ab06` (lead's `11c1dd7b`). Later tips change `checklist.py`: not signed on those.
 - For the judges: `sheet_{front,right,left,back}.jpg` (photo beside the 18k metal, same camera), near: `handwork_crest_ears.jpg`, `handwork_face.jpg`, `ruff_back_right.jpg`; what the recut changed: `cut_before_after.jpg`; do the edges survive into the file: `section_18k.png`.
@@ -49,12 +49,9 @@ The gold's strokes are more broken; its eye rings are hammered, ours even. The c
 - After a change in `ears.py` or `tent.py` delete `parts_*.npz`; after one that carries an outline run `sculpt.py W ease`; after any form, `detail.py W` in full.
 
 ## Next
-Order: a crisp form pass, no marks, on the LEFT side; show the lead grey clay beside the left photo; then the right side, then marks. No casting before the lead's yes to all four sides. Merge the lead's `c14819d7` before the next casting. Points, mm:
-1. Ruff locks (judge 5's worst), left (-10.3,1.2,-8.8) to (-12.3,-5.0,-7.8), right (-9.2,.6,9.8) to (-10.6,-5.3,8.7): two flat sides, one ridge of 100 to 120 degrees (ours 133 to 157), .1 rounding, each over the next, width and tip varied.
-2. Left cheek (judge 6's worst), (-1.5,-1.5,-5.9) to (-5.3,-3.8,-8.2): folds rolling over each other, not double hairlines; add the fold (-1.5,-.7,-5.5) to (-4.5,-.1,-6.6) and the uneven edge near (-4.2,.9,-6.3). Right round (-4.8,-3.7,8.3): judge 5 only.
-3. Brows: flat planes, a real V at (1.5,3.4,.1), outer hook wider and square at (-.9,1.3,-5.2).
-4. Eye rings uneven as in the photo, running into the socket, .45 thick at least (ours .28, .5 free).
-5. Crest, right: second lobe (-4.7,8.6,.9) one flat plane, upright front near x -3.6, clear valley, third lobe (-2.5,7.3,.8) with its own face. Slot (-3.4,6.6,-2.1): .4 or closed.
-6. Right ear's rim thins out to .10 to .15 near (-.2,6.5,7.9) (judge 6); the left is not measured, do so the same way. Both .35 at least, flat bevel, slanting notches kept, no steps inside.
-7. Strokes (crest, ears, fan, hairs (5.9,-.8,0)) one by one from the photo: uneven, running out, some raised, no slot under .4. No comb under the chin. Fewer oval dents, long burnished planes; neck edge (-17.2,2.4,-3.8) an irregular folded lip; pit (5.1,-6.0,-.7) smoothed; left neck fold a little deeper.
+Marks only after the lead's answer to the clay; no casting before that. Merge the lead's newest before the next casting. Done in clay: ruff both sides, cheeks, brows, V, eye rings with a flat disc, right crest lobes, slot by the left ear closed (`NARROW`), chin (seven uneven low locks), left neck fold. Open, mm:
+1. Ear rims (`rims.py`): .25 mm under the crest .43 (left), .49 (right) at least; .1 mm under it, where the edge is rolled, .27 and .31: under the .35 asked in 68 of 114 and 19 of 67 cuts.
+2. Neck edge, left: a sharp slit where the fold meets the end; open it or close it before metal. Pit in the knot (5.1,-6.0,-.7): not looked at again.
+3. Right ruff: small knob at the root of its third ridge. Chin locks and ear bowls' depth are set by eye.
+4. Strokes (crest, ears, fan, hairs (5.9,-.8,0)) one by one from the photo: uneven, running out, some raised, no slot under .4. Fewer oval dents, long burnished planes. The old cheek wires, eye hoops and brow cuts are out of `detail.py`; it has not been run since.
 Right already: masses, outline, beak, lips, bar, rear crest lobe. Later: a fitting, shrinkage, sprues. Method: `agent/skills/animal_heads.md`, points 10 to 14.

@@ -38,6 +38,7 @@ def crest(X):
     x, y, z = X[:, 0, 0, 0], X[0, :, 0, 1], X[0, 0, :, 2]; h = x[1]-x[0]; k = 4; q = h/k; fine = lambda a: a[0]+(np.arange(len(a)*k)-(k-1)/2)*q
     H, inside = height(fine(x), fine(z)); away = (nd.distance_transform_edt(~inside)-nd.distance_transform_edt(inside))*q; deep = SKULL(np.stack(np.meshgrid(fine(x), fine(z), indexing='ij'), -1))-1.3; even = lambda mm: nd.gaussian_filter(H, mm/q); u = fine(x)[:, None]; tip, tail = np.clip((H-9.2)/.5, 0, 1)*(u > -6.6), np.clip((-9.6-u)/1.5, 0, 1)*np.clip((8.2-H)/1.2, 0, 1)
     face = np.clip((u+3.6)/.6, 0, 1)*(1-tip)*np.clip((7.5-H)/.5, 0, 1)      # the front face: one slanting break, no ledges
-    H = even(ROUND)*(1-tip-tail-face)+even(.15)*tip+even(.35)*tail+even(.12)*face      # the front tip is round, the tail melts into the neck
+    v = fine(z)[None]; up = lambda q: np.clip(q, 0, 1)**2*(3-2*np.clip(q, 0, 1)); side = up((u+7.55)/.5)*up((-4.9-u)/.6)*up((v-.95)/.4)*up((9.-H)/.4)*(1-tip)      # the right side between the rear piece's edge and the second lobe: one plane that turns slowly, no facets of the mesh
+    H = H*(1-side)+even(.42)*side; H = even(ROUND)*(1-tip-tail-face)+even(.15)*tip+even(.35)*tail+even(.12)*face      # the front tip is round, the tail melts into the neck
     n = (len(x), k, len(z), k); s = np.sqrt(1+np.minimum(sum(a*a for a in np.gradient(H, q)), 60.))
     f = np.maximum(np.maximum((y[:, None, None]-H[None])/s[None], away[None]-.7), deep[None]-y[:, None, None]); return f.reshape((len(y),)+n).mean((2, 4)).transpose(1, 0, 2).astype(np.float32)
