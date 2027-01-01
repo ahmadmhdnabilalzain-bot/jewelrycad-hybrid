@@ -52,6 +52,22 @@ def test_a_hole_under_what_investment_keeps_open_is_noted():
     assert any('narrow gap' in n for n in rep['notes']), rep['notes']
 
 
+def test_the_closure_check_finds_the_meshes_without_their_tables():
+    """met451447, 4.3 million facets: closures.check takes 4.4 GB more, on top of 9.9 GB of tables that every mesh can make again."""
+    held, real = [], checklist.closures.check
+
+    def look(sent, *rest, **named):
+        held.append(sorted(k for k in sent._cache.cache if 'normals' not in k))
+        return real(sent, *rest, **named)
+    checklist.closures.check = look
+    try:
+        rep, _ = sheet(ring(1.2, width=3.0), checklist.Order('ring', inner_diameter_mm=17.35))
+    finally:
+        checklist.closures.check = real
+    assert held and not [k for k in held[0] if k in ('triangles_tree', 'face_adjacency', 'triangles_center', 'vertex_faces', 'edges_unique')], held
+    assert rep['notes']
+
+
 def test_what_the_export_changed_is_what_gets_graded():
     block = m3d.Manifold.cube([8, 8, 2], True)
     fin = seats.manifold_to_trimesh(block + m3d.Manifold.cube([0.08, 6, 6], True).translate([0, 0, 3.9]))
