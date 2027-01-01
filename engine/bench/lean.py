@@ -1,8 +1,14 @@
-"""How far the set gold reaches inside each stone's widest outline (a measurement: it refuses nothing). handover/night/lean.md."""
+"""How far the set gold reaches inside each stone's widest outline, and the limit on it in a drawn set state (refusal).
+Measured over the stored pieces: handover/night/lean.md."""
 import numpy as np, trimesh
 from scipy.spatial import cKDTree
+import export
 import seats
 from cad import quality as Q
+
+from . import held
+LEAN_SHARE = 0.02   # of the smaller width (ours: two judges' 0.12 to 0.15 on a 7.5 mm cabochon; knowledge/decisions setting.set_lean)
+CRUMB = 0.005       # a reach under this is a touch, not gold over the stone
 NEAR = 0.15      # gold this near the stone counts; a petal high above it does not
 
 def lean(mesh, stones):
@@ -23,7 +29,42 @@ def lean(mesh, stones):
         bins = np.zeros(72)
         idx = (np.degrees(np.arctan2(v[keep] / W, u[keep] / L)) % 360 // 5).astype(int)
         np.maximum.at(bins, idx, depth[keep])
-        on = bins[bins > 0.005]
+        on = bins[bins > CRUMB]
+        there = bins > CRUMB
+        start = int(np.argmin(there))                   # a claw or bead is one run of directions with gold over
+        places, last = [], False
+        for value, over in zip(np.roll(bins, -start), np.roll(there, -start)):
+            if over:
+                places[-1:] = [max(places[-1], float(value))] if last else places[-1:] + [float(value)]
+            last = bool(over)
         out.append({"k": k, "setting": se.setting, "shape": se.shape, "w": float(min(se.dims)), "round": len(on) / 72,
-                    "least": float(bins.min()), "median": float(np.median(bins)), "med_held": float(np.median(on)) if len(on) else 0.0})
+                    "least": float(bins.min()), "median": float(np.median(bins)), "med_held": float(np.median(on)) if len(on) else 0.0,
+                    "places": places})
     return out
+
+
+def asked(stone) -> float:
+    """How far (mm) the set gold has to reach inside the widest outline: LEAN_SHARE of the width, and for a faceted stone
+    BZ-002/003 (a tenth of the crown run, girdle to table edge) where that asks more."""
+    width = float(min(stone.dims))
+    if "cabochon" in stone.shape:
+        return LEAN_SHARE * width
+    table = export.CUTS.get(stone.shape, export.CUTS["round"])[0]
+    return max(LEAN_SHARE, 0.1 * (1.0 - table) / 2) * width
+
+
+def refusal(as_set, stones) -> list[str]:
+    """A drawn set state whose gold barely leans over lets the stone out with a little wear: not retained. A wall is read
+    all round (its least), claws and beads at each place that holds. Only for a drawn set state: a casting with its
+    bezel still open has not been pressed."""
+    stones = [Q._export_stone(s) for s in stones]
+    short = []
+    for row, se in zip(lean(as_set, stones) if stones else [], stones):
+        wall = held.walled(se)
+        got = row["least"] if wall else min(row["places"], default=0.0)
+        if got < asked(se) - 0.0005:
+            short.append(f"stone {row['k']} ({'x'.join(f'{v:g}' for v in se.size_mm)} mm {se.shape} {se.setting}) NOT retained: "
+                         f"the set gold reaches {got:.3f} mm inside its widest outline {'at the least' if wall else 'at one of its places'}, "
+                         f"{asked(se):.3f} asked")
+    more = len(short) - held.SHEET_STONES
+    return ["set picture: " + "; ".join(short[:held.SHEET_STONES]) + (f"; and {more} more" if more > 0 else "")] if short else []

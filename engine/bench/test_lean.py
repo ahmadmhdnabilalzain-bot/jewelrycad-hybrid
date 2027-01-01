@@ -6,7 +6,7 @@ import manifold3d as m3d
 
 import export
 import seats
-from bench.lean import lean
+from bench.lean import lean, refusal
 
 warnings.filterwarnings("ignore")
 STONE = export.Stone("cabochon", (7.0, 7.0), (0, 0, 0), (0, 0, 1), "bezel", (1, 0, 0), "agate")
@@ -21,4 +21,26 @@ petal = m3d.Manifold.cube((3, 3, 0.4), True).translate((3.0, 0, GEM.bounding_box
 for open_ in (plate + ring(3.55, 0.8), plate + ring(3.55, 0.8) + petal):
     got = read(open_)
     assert got["round"] == 0.0 and got["least"] == got["median"] == 0.0, got
+
+# the limit: 2 % of the stone's smaller width inside its widest outline, all round a wall
+CAB = export.Stone("cabochon", (7.16, 7.16), (0, 0, 0), (0, 0, 1), "bezel", (1, 0, 0), "agate")
+cab = seats.trimesh_to_manifold(export.gem_mesh(CAB))
+walled = lambda by: seats.manifold_to_trimesh(plate + ring(3.58 - by, 1.6) - cab)
+said, = refusal(walled(0.045), [CAB])
+assert "stone 0" in said and "NOT retained" in said and "0.045 mm" in said and "0.143" in said, said
+assert refusal(walled(0.15), [CAB]) == [], refusal(walled(0.15), [CAB])
+# all round: one side left at 0.045 is enough
+half = seats.manifold_to_trimesh(plate + (ring(3.43, 1.6) ^ m3d.Manifold.cube((9, 9, 9), True).translate((-4.5, 0, 0)))
+                                 + (ring(3.535, 1.6) ^ m3d.Manifold.cube((9, 9, 9), True).translate((4.5, 0, 0))) - cab)
+assert "0.045 mm" in refusal(half, [CAB])[0], refusal(half, [CAB])
+
+# claws and beads: at each place that holds, not on the average
+RND = export.Stone("round", (3.0,), (0, 0, 0), (0, 0, 1), "prong", x_axis=(1, 0, 0), material="diamond")
+rnd = seats.trimesh_to_manifold(export.gem_mesh(RND))
+def claws_(reaches):
+    tips = [m3d.Manifold.cube((0.6, 0.5, 0.5)).translate((1.5 - by, -0.25, 0.0)).rotate((0, 0, 90 * i)) for i, by in enumerate(reaches)]
+    return seats.manifold_to_trimesh(plate.translate((0, 0, -1.6)) + m3d.Manifold.batch_boolean(tips, m3d.OpType.Add) - rnd)
+assert refusal(claws_([0.15] * 4), [RND]) == [], refusal(claws_([0.15] * 4), [RND])
+said, = refusal(claws_([0.15, 0.15, 0.03, 0.15]), [RND])
+assert "stone 0" in said and "0.030 mm" in said and "0.066" in said, said      # faceted: 10 % of the crown run asks more
 print("test_lean: OK")
