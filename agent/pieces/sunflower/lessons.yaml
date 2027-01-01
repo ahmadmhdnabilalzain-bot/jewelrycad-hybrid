@@ -26,3 +26,17 @@
   proof: edge.feather passes on the whole piece
   element: motif.leaf
   piece: sunflower
+- what: sinking the grains in was not enough, 2 of 10 printers took the piece
+  seen: the printers' table, crevices of 0.03 to 0.05 mm between grains, ropes and petals
+  cause: wherever two round parts only just touch, a wedge runs out to nothing; there were thousands
+  cure: necks and seam wires where parts touch by design, slits of 0.2 where they do not, and what is left closed by a rolled ball (valleys.fillings) with round floors in the open grooves (valleys.floors)
+  proof: 9 of 10 printers take it, no gap under 0.15 mm; the slits of the photo's petals still show
+  element: granulation
+  piece: sunflower
+- what: a filler for crevices left crumbs in the cells of a lattice and threads between petals
+  seen: only in an enlarged render from the photo's camera, every check was green
+  cause: gaps drawn at 0.10 to 0.16 lie on the filler's limit, so it fills them in patches
+  cure: draw such gaps at 0.2 or closed, never between; look at every filled place enlarged
+  proof: crumbs and threads gone in the same view
+  element: shank.wire_bundle
+  piece: sunflower

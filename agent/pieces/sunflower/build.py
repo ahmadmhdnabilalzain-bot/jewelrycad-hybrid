@@ -755,6 +755,9 @@ def castings(light: bool = False):
     for _ in range(2):                                                               # and the open grooves too narrow for a printer
         # read as one body, or facets of two parts that lie alike are never joined
         man = seats.trimesh_to_manifold(seats.manifold_to_trimesh(valleys.floors(man, .14, .155))).simplify(DUST)
+    man = seats.trimesh_to_manifold(seats.manifold_to_trimesh(man - wires.finger_hole(BORE))).simplify(DUST)
+    man, left = valleys.mended(man)                                                  # the notches where three parts meet
+    print('notches left', [(c['mm'], c['at']) for c in left], flush=True)
     return seats.trimesh_to_manifold(seats.manifold_to_trimesh(man - wires.finger_hole(BORE))).simplify(DUST)     # no more: that joins a wire's facets into ones the printer resolves (turn 31 of 5 degrees)
 
 

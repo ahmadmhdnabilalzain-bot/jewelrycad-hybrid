@@ -5,7 +5,7 @@ size: not given
 writing: no
 elements:
   - {name: motif.flower, count: 1, technique: granulation, role: main, made_of: solid, relief: 1.0,
-     lies: 'a sunflower on the axis: 37 grains, 24 leaves in two heights, 24 pointed leaves on 24 posts, 24 rope petals with six grains each'}
+     lies: 'a sunflower on the axis: 33 grains, 24 leaves in two heights, 24 pointed leaves on 24 posts, 24 rope petals with six grains each'}
   - {name: motif.leaf, count: 4, technique: granulation, role: main, made_of: solid, relief: 0.4,
      lies: 'a drop-shaped cushion of grains between two wires, two on each long side'}
   - {name: filigree, count: 1, technique: filigree, role: main, made_of: wire, relief: 0.5,
