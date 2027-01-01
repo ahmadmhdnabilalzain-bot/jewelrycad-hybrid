@@ -116,3 +116,4 @@ places:
   rows: [mens_bezel_look]
   state: weak
 - {decision: trade and rare builds of bezel, axes: [detail], rows: [pearl_glue_life], state: weak}
+- {decision: opal doublet setting, axes: [shared row], rows: [opal_doublet_setting], state: weak, only: [shank.channel]}
