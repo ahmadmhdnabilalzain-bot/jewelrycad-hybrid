@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import detail_metrics
+import manifold3d as m3d
 import numpy as np
 import repair
 import trimesh
@@ -63,6 +64,29 @@ def test_a_curved_skin_takes_the_rows_without_pinches():
     leaves = [('enamel_green', q) for q in feathering.rows(REGION, size_px=(24, 36), pitch_px=(22, 24))]
     metal, _ = feathering.chase(ball, CAM, leaves, rim_mm=.12)
     assert not len(export.pinch_edges(metal))
+
+
+def test_a_flank_takes_its_own_leaves_and_a_fair_skin_does_not_wave():
+    """The parrot's neck: its sides stood bare, then carried ladders 0.03 mm deep that only a mirror finish showed."""
+    wall = m3d.Manifold.cylinder(8, 3.0, 2.6, 180, True).rotate([90, 0, 0])
+    wall = repair.from_manifold(wall)
+    front = [(None, q) for q in feathering.rows(REGION, size_px=(24, 36), pitch_px=(22, 24))]
+    middle = CAM.project(np.zeros((1, 3)))[0][0]
+    side = np.array([[-200, middle[1] - 200], [200, middle[1] - 200], [200, middle[1] + 200], [-200, middle[1] + 200]])
+    one = [side]                                                     # one broad leaf over the whole flank: all that is left to see is the wave
+    waves = {}
+    for fair in (1.0, 2.0):
+        metal, _ = feathering.chase(wall, CAM, front, flank=one, fair=fair, grid=.06)
+        bare, _ = feathering.chase(wall, CAM, front, grid=.06)
+        cut = metal.section((0, 0, 1), (0, 0, 0))
+        p = cut.vertices[(cut.vertices[:, 0] > 2) & (np.abs(cut.vertices[:, 1]) < 2)]
+        p = p[np.argsort(p[:, 1])]
+        y = np.arange(-1.9, 1.9, 0.01)
+        x = np.interp(y, p[:, 1], p[:, 0])
+        waves[fair] = np.ptp((x - np.convolve(x, np.ones(51) / 51, 'same'))[60:-60])         # what comes and goes within half a mm
+        assert metal.volume > bare.volume + 1, 'the flank got no leaf'
+    print('  wave on the flank', waves)
+    assert waves[2.0] < 0.008 < waves[1.0] and waves[2.0] < waves[1.0] / 1.5, waves
 
 
 def test_a_spared_face_just_under_the_skin_buries_no_cell():

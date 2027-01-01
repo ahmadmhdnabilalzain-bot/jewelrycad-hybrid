@@ -125,7 +125,7 @@ def tail_spare():
 def cut(metal: trimesh.Trimesh, cam, laid: tuple[list, list], spare=()) -> tuple[trimesh.Trimesh, list]:
     front, back = laid
     return feathering.chase(metal, cam, front, lift=LIFT_MM, rim_mm=RIM_MM, spare=[*spare, tail_spare()], back=back,
-                            depth=DEPTH_MM, barb_share=BARB_SHARE, grid=GRID_MM, engraved=ENGRAVED_MM, pointed=2, flank=flank(SHOWN))
+                            depth=DEPTH_MM, barb_share=BARB_SHARE, grid=GRID_MM, engraved=ENGRAVED_MM, pointed=2, flank=flank(SHOWN), fair=2.0)
 
 
 # two small cells on the back whose wall against the next one would be thinner than 0.25 mm: a point inside each

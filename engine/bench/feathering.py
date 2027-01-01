@@ -42,7 +42,8 @@ BARB_MM, BARB_SHARE = 0.32, 0.22                    # a gold leaf's chiselled li
 FLOOR_BARB_MM, FLOOR_CLOSE = 0.24, 0.1              # lines under clear enamel: apart at the root, and how much closer they lie at the tip
 FULL_FACING = 0.45      # cosine between skin and camera: from here to edge-on the relief fades out
 FLANK_FACING, FLANK_FADE = 0.70, 0.25      # from here to edge-on a flank's own leaves come up, over this much
-FLANK_LIFT, FLANK_BARB = 0.8, 0.07        # a flank is calm: lower leaves with a fine graver's line
+BARE_FACING = 0.20       # steeper than this the camera's pattern runs into ladders
+FLANK_LIFT, FLANK_BARB = 0.8, 0.0         # a flank is calm: lower, smooth leaves; fine lines broke into ladders on the steep skin
 LEAST_FACING = 0.35     # flatter than this a leaf is drawn out nearly three times: it takes no cell
 # a pointed leaf in its own box (x, y in -0.5..0.5; +y is the way it points); the first point is its root
 LEAF = ((0, -.5), (.28, -.28), (.47, -.06), (.50, .06), (.44, .20), (.25, .37), (0, .5), (-.25, .37), (-.44, .20),
@@ -248,7 +249,7 @@ def _meets(mesh: trimesh.Trimesh, others: list) -> bool:
 class _Skin:
     """The old skin as a distance field over the leaves, with which way each place near it faces."""
 
-    def __init__(self, metal: trimesh.Trimesh, cam: Camera, leaves, reach: float, grid: float = GRID_MM):
+    def __init__(self, metal: trimesh.Trimesh, cam: Camera, leaves, reach: float, grid: float = GRID_MM, fair: float = 1.0):
         every = np.vstack([q for _, q in leaves])
         pad = reach + 0.6
         lo, hi = metal.bounds[0] - pad, metal.bounds[1] + pad
@@ -259,7 +260,7 @@ class _Skin:
         window = prisms([every.min(0) + frame * np.ptp(every, 0)], cam, self.near, self.far).bounding_box()
         box = np.array([np.maximum(lo, np.array(window[:3]) - pad), np.minimum(hi, np.array(window[3:]) + pad)])
         self.clay = clays._from_mesh(metal, grid, box)
-        self.level = ndimage.gaussian_filter(self.clay.field, 1.0)
+        self.level = ndimage.gaussian_filter(self.clay.field, fair)
         self.close = np.nonzero(np.abs(self.level) < reach + 4 * grid)
         points = self.clay.lo + np.stack(self.close, 1) * self.clay.step
         self.points, self.px = points, cam.project(points)[0]
@@ -329,7 +330,7 @@ def flank_px(cam: Camera, points: np.ndarray) -> np.ndarray:
 
 def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth: float = 0.30, rim_mm: float = 0.18,
           spare=(), back=None, tip_share: float = 0.0, barb_share: float = BARB_SHARE, grid: float = GRID_MM,
-          engraved: float = 0.0, pointed: int = 0, flank=()) -> tuple[trimesh.Trimesh, list]:
+          engraved: float = 0.0, pointed: int = 0, flank=(), fair: float = 1.0) -> tuple[trimesh.Trimesh, list]:
     """(metal with the raised leaves and their cells, [(enamel material, fill mesh)]).
     leaves: (material or None, outline in photo pixels, its root first), upper ones first: where two overlap, the earlier
     lies on top. back: the leaves of the skin that faces away from the camera, when they are not the same ones.
@@ -337,12 +338,15 @@ def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth
     barb_share: depth of a gold leaf's chiselled lines, as a share of the lift. grid: mm; finer draws cleaner edges.
     pointed: cells keep their points (`layered`). engraved: mm; the lines cut in the cells' floors, below `depth`, which shine through clear enamel.
     flank: gold leaves for the skin that stands edge-on to the camera, where the others fade out: drawn in the side view,
-    (`flank_px` of the depth, photo row); they slip under the front's and the back's."""
+    (`flank_px` of the depth, photo row); they slip under the front's and the back's.
+    fair: smoothing of the skin the leaves follow, grid cells. 0.12 mm over the skin its field waves by 0.01 mm at 1, by 0.003 at 2;
+    on a steep mirror-bright side the wave shows as a ladder."""
     if not len(leaves):
         raise ValueError('feathering.chase: no leaves to lay')
     back = list(leaves if back is None else back)
-    skin = _Skin(metal, cam, [*leaves, *back], lift + depth + engraved, grid)
-    sharp = np.clip(np.abs(skin.facing) / FULL_FACING, 0, 1)
+    skin = _Skin(metal, cam, [*leaves, *back], lift + depth + engraved, grid, fair)
+    bare = BARE_FACING if len(flank) else 0.0           # a flank has its own leaves: the front's end before they break up on it
+    sharp = np.clip((np.abs(skin.facing) - bare) / (FULL_FACING - bare), 0, 1)
     high, lines = np.full(len(skin.facing), GROUND_MM), np.zeros(len(skin.facing))
     for side, laid in ((1, leaves), (-1, back)):
         if len(laid):

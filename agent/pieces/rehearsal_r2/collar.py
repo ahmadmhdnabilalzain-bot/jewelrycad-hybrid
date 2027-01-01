@@ -204,6 +204,7 @@ CUTS = [(264, 14), (332, 20), (398, 24), (501, 62), (745, 22), (788, 56), (869, 
 CUT_PX = 34                                              # half the width over which a cut runs out into the tongues beside it
 CALM_DEEP, CALM_TIPS = 0.20, 8                           # behind, where no photo shows it: low even tips, mm deep, so many in the half round
 RIM_AT = ((2.63, 0.64), (2.75, 3.02))                    # the collar's oval at its top: middle (x, z) and half width, half depth, mm
+CUP_FROM, CUP_UP, CUP_HIGH = 0.90, 0.9, 1.5              # from this share of the oval inwards, how steep, how much at most (mm): the peg never shows
 REACH, CELL = 5.0, 0.05                                  # the cut's half size and its grid, mm
 
 
@@ -221,7 +222,9 @@ def _height(x: np.ndarray, z: np.ndarray) -> np.ndarray:
     base = mm(*shown(0, 0))[1] - per_px * edge
     front, behind = per_px * torn, CALM_DEEP * np.sin(CALM_TIPS * turn) ** 2
     side = np.clip(0.5 + np.sin(turn) / 0.5, 0, 1)                                            # the two run into each other at the sides
-    return base - (side * front + (1 - side) * behind)
+    off = np.hypot((x - cx) / a, (z - cz) / b)
+    cup = CUP_UP * np.maximum(CUP_FROM - off, 0) * (a + b) / 2                                # inside the tips the cup rises to carry the pearl
+    return base - (side * front + (1 - side) * behind) + np.minimum(cup, CUP_HIGH)
 
 
 def above() -> m3d.Manifold:
