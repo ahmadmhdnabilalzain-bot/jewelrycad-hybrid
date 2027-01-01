@@ -18,23 +18,25 @@
 
 ## For the reader to look at
 
-| Place | What |
-|---|---|
-| 540, 744 | the thin line across the frame fades out just before the ring |
-| 1227, 318 | the end of the stroke lies under wax |
-| 1037, 382 | wax where the star's line meets the letter |
-| 1436, 527 | powder in the end of the stroke; it may touch the next one |
-| 814, 616 | three or four graver scratches side by side, drawn as the one stroke they make |
-| 395, 369 | a ridge thinner than 0.1 mm between two cuts: drawn as one cut |
-| 217, 1243 | the dot's point stands a hair beside the border line (left as gold) |
-| 200, 1113 | the dot's point stands a hair beside the letter (left as gold) |
-| 635, 749 | the dot stands a hair below the stroke (left as gold) |
-| 459, 1222 | the dot stands a hair beside the letter (left as gold) |
-| 703, 358 | a dot, or the end of the stroke it touches? |
-| 1518, 1158 | the dot's right point touches the border line |
-| 1488, 1205 | the dot's right point touches the border line |
-| 570, 742 | a thin line joins the frame and the letter: a slip of the graver, or meant? |
-| 1405, 973 | a small dark slit beside the letter's foot: a scratch? |
+`reader.jpg`: the photo and our build side by side, both flipped as the print reads; the numbers are its rings.
+
+| Ring | Place | What |
+|---|---|---|
+| 1 | 1227, 318 | the end of the stroke lies under wax |
+| 2 | 1038, 382 | wax where the star's line meets the letter |
+| 3 | 703, 358 | a dot, or the end of the stroke it touches? |
+| 4 | 396, 370 | a ridge thinner than 0.1 mm between two cuts: drawn as one cut |
+| 5 | 1436, 528 | powder in the end of the stroke; it may touch the next one |
+| 6 | 966, 738 | the small sign's upper point meets the inner ring by a hair, 0.07 mm: meant, or a slip? |
+| 7 | 814, 616 | three or four graver scratches side by side, drawn as the one stroke they make |
+| 8 | 635, 749 | the dot stands a hair below the stroke (left as gold) |
+| 9 | 555, 743 | the thin line across the frame fades out just before the ring; a thin line joins the frame and the letter: a slip of the graver, or meant? |
+| 10 | 1405, 973 | a small dark slit beside the letter's foot: a scratch? |
+| 11 | 1518, 1158 | the dot's right point touches the border line |
+| 12 | 1488, 1205 | the dot's right point touches the border line |
+| 13 | 460, 1222 | the dot stands a hair beside the letter (left as gold) |
+| 14 | 216, 1245 | the dot's point stands a hair beside the border line (left as gold) |
+| 15 | 200, 1113 | the dot's point stands a hair beside the letter (left as gold) |
 
 ## Followed by eye, sure
 

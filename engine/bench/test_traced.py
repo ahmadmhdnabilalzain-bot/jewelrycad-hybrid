@@ -89,6 +89,19 @@ def test_a_joined_gap_is_named_at_its_place():
     assert any(f.what == 'joined' and near(f, 264, 150) for f in got), [str(f) for f in got]
 
 
+def test_a_hair_of_a_join_between_a_letter_and_its_ring_is_named():
+    """The seal's small sign beside its ring: a bridge 3 px (0.07 mm) wide, the ground open beside it."""
+    sign = [(612, 232), (626, 262)]                                                 # stands clear of the ring's wall
+    photo = traced.read(photo_of(writing(more=[sign])), face(), K)
+    assert traced.tally(photo, K)['marks'] == 10 and traced.compare(photo, writing(more=[sign]), K) == []
+    shut = writing(more=[sign])
+    wall = 626 + int(np.flatnonzero(~shut[262, 626:])[0])
+    ring = wall + int(np.flatnonzero(shut[262, wall:])[0])
+    shut[261:264, wall:ring] = True
+    got = traced.compare(photo, shut, K)
+    assert ('joined', 'stroke') in [(f.what, f.of) for f in got] and all(near(f, (wall + ring) / 2, 262) for f in got), [str(f) for f in got]
+
+
 def test_an_extra_stroke_or_dot_is_named_at_its_place():
     got = faults(writing(more=[[(230, 250), (270, 300)]]))
     assert [(f.what, f.of) for f in got] == [('extra', 'stroke')] and near(got[0], 250, 275), [str(f) for f in got]

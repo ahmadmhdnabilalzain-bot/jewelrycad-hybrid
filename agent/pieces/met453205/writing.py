@@ -129,6 +129,7 @@ MENDS = tuple(Mend(tuple(map(tuple, SPOT + p)), True, 'a speck of wax or dust sh
 DOUBTS = (((703, 358), 'a dot, or the end of the stroke it touches?'), ((1518, 1158), 'the dot\'s right point touches the border line'),
           ((1488, 1205), 'the dot\'s right point touches the border line'),
           ((570, 742), 'a thin line joins the frame and the letter: a slip of the graver, or meant?'),
+          ((966, 738), 'the small sign\'s upper point meets the inner ring by a hair, 0.07 mm: meant, or a slip?'),
           ((1405, 973), 'a small dark slit beside the letter\'s foot: a scratch?'))
 
 

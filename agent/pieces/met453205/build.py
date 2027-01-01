@@ -293,13 +293,17 @@ def remarks(photo) -> tuple:
         f'the thinnest {thin:.2f} mm): the small names in the middle, the dots\' points and the strokes\' thin ends. The wide '
         f'lines and the border are cast, {DEEP:g} mm deep, and only cleaned',
         'the graver follows the cast line and adds nothing: every dot and every gap is on the picture',
-'two sprues: the main one on the ball, a second where the stem meets the plate (on the light one beside the stem, on the '
+        f'print it on one of these: {PRINTS}. The others measured cannot hold the finest cuts (0.11 mm)',
+        'the finest strokes may come out weak: recut them by hand after casting, never polish over them',
+        'two sprues: the main one on the ball, a second where the stem meets the plate (on the light one beside the stem, on the '
         'plate\'s back): both are heavy and the neck between them is thin. Never on the face or on the plate\'s rim',
         'cord or ring, not on the photo and not in the weight: up to 2.5 mm passes the hole',
         f'places on the photo hidden by wax, powder or shadow, followed by eye: {len(told)}; {sum("NOT SURE" in t or "look at" in t for t in told)} '
         'of them are for the reader to look at (NOTES.md lists them)')
 
 
+PRINTS = ('Asiga MAX X27, Formlabs Form 4, DWS DW 029MKIII HR, Solidscape S325, 3D Systems ProJet MJP 2500W, '
+          'Flashforge WaxJet WJ530')          # those that took this file in its sign-off, machines.printers
 POCKET = (f'the light one: an open pocket in the stem\'s back flat, {WALL:g} mm of gold left round it; the face, the outline and the other '
           'flat are the standard one\'s')
 

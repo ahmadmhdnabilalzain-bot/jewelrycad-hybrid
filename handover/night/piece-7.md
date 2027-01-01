@@ -1,16 +1,16 @@
 # piece-7: today's Turkish and Gulf gold (21k, 22k)
 
-State, 1 January, 01:45 UTC: **one piece built, Met 453205 (seal, 22k); edges recut, trial sign-off only. Waiting for the lead's look, then signed. A reader of Arabic still has to approve it.**
+State, 1 January, 02:40 UTC: **one piece built, Met 453205 (seal, 22k); signed in both weights. A reader of Arabic still has to approve it (`reader.jpg`) before it counts as finished.**
 
 | | Standard | Light |
 |---|---|---|
 | Weight, 22k | 27.9 g | 23.7 g, open pocket in the stem's back |
-| Trial sign-off | castable, nothing failing | castable, nothing missing in any judged view |
+| Sign-off | castable, nothing failing | castable, nothing missing in any judged view |
 | Writing against the photo | 0 faults | 0 faults |
 
 Look at, in `agent/pieces/met453205/`: `edges.jpg` (eight places, photo beside matt), `sheet.jpg` (flipped for the reader), `side.jpg`. Unsure places: NOTES.md.
 Copy for study: not for sale, not to be worn, not for advertising; sacred names. Original is silver.
-Told by the trial, not failing: ridges of gold from 0.46 mm, as the photo has them; two sprues (ball, and stem at the plate); 4 of 10 printers refuse the finest cuts.
+Told by the sign-off, not failing: ridges of gold from 0.46 mm, as the photo has them; two sprues (ball, and stem at the plate); 4 of 10 printers refuse the finest cuts.
 
 ## New tools
 `bench.graver`, test `test_graver.py`: a traced edge as few clean curves with sharp corners; waves on the finished metal 0.033 -> 0.009 mm (p90).

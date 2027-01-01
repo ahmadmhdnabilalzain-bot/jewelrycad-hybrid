@@ -27,6 +27,13 @@
 | Barrel bead, leans 0.4 to the right | 2.4 | 1 | yes |
 | Grains, 6, 3 and the last one | 0.65, 0.65, 1.0 | 10 | 6 seen |
 
+## Cast, and wire
+
+- **Drawn wire, not cast:** the hook only. Round, 1.0 mm, 21k, bent to the photo's line, end rounded, soldered into the tube's top. The ear takes 0.7 to 1.0; the photo's wire is 1.04 at this size, so ours is a hair thinner.
+- **Cast:** everything else. The twisted wires, the bands' ropes and the tube's winding are relief on solid gold; the grains and bosses are cast with their beads. Say on the sheet: cast, not hand filigree.
+- **One casting or parts:** the cages are open, so the middle drains and needs no hole of its own. Parts would meet at the two bands. `bench.split` decides on the finished file, not on this form.
+- **Pair:** one file, made twice, not mirrored: both hooks open the same way. Both earrings show wires twisted one way beside wires twisted the other, in the same bar; the left one has lost its lowest grains.
+
 ## Open before the ornament
 
 - The form weighs 14.0 g an ear in 21k with the beads solid and the fluted wall 0.68. Our row: 8 g or more is short wear only.
