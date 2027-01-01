@@ -1,0 +1,68 @@
+# Rare builds with no published method, found by the fourth count. Format: settings.yaml (top).
+decisions:
+
+  armour_ring_joint:
+    question: "How is the joint of an armour ring that covers the whole finger made?"
+    when: "full finger ring with knuckle joint, claw ring, articulated ring"
+    for: [every]
+    page: 'agent/skills/moving_parts.md'
+    answer: "Two or three short tubes, one per finger segment, joined at each side by a rivet or pin on the knuckle's axis, with overlapping plates on top so no gap opens when bent. Measure each segment and test printed copies bending before casting."
+    grade: C
+    basis: "our judgement; no published method found, ask a bench jeweller"
+    agrees: []
+    supersedes: []
+
+  ear_sweeper_balance:
+    question: "How is an ear pin or sweeper that hangs along the neck balanced?"
+    when: "ear climber, shoulder duster, long earring tipping forward"
+    for: [every]
+    page: 'agent/skills/hang.md'
+    answer: "Keep the drop hollow or open and its centre of weight under the piercing; hang it loose from the post so it swings, or add a support disc or ear wire behind. Weigh it, and wear a printed copy while turning the head."
+    grade: C
+    basis: "our judgement; no published method found, ask a bench jeweller"
+    agrees: []
+    supersedes: []
+
+  flip_pendant_build:
+    question: "How is a spinning or flip pendant that shows two faces built?"
+    when: "reversible, turning disc inside a frame"
+    for: [every]
+    page: 'agent/skills/moving_parts.md'
+    answer: "A two faced disc turns inside a fixed frame on two pins on one vertical axis, through the disc's centre of weight. Leave 0.3 to 0.4 mm each side, measure the printed fit, and rivet or solder one pin after casting and polishing."
+    grade: C
+    basis: "our judgement; no published method found, ask a bench jeweller"
+    agrees: []
+    supersedes: []
+
+  body_chain_break_safe:
+    question: "How is a body chain or back drop necklace made so it does not break when the wearer moves?"
+    when: "belly chain, harness chain, backdrop"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Use solid, soldered or welded links, never hollow or snake; let pieces swing on jump rings that are soldered shut; make waist or neck adjustable at the fastening. One weakest link that opens first protects the wearer. Fit it on the body."
+    grade: C
+    basis: "our judgement; no published method found, ask a bench jeweller"
+    agrees: []
+    supersedes: []
+
+  screw_barrel_clasp:
+    question: "How is a hidden screw barrel clasp made?"
+    when: "threaded clasp, looks like a bead or link"
+    for: [every]
+    page: 'agent/skills/clasps.md'
+    answer: "Two hollow halves shaped like the chain's beads, one with an inside thread, one with a matching post. Do not cast fine threads: solder in bought or tapped threaded parts, and test that it cannot unscrew by the chain's own twisting."
+    grade: C
+    basis: "skyjems.ca barrel clasp entry read as a search excerpt (two threaded halves); the rest is our judgement"
+    agrees: []
+    supersedes: []
+
+  lacy_pendant_loop:
+    question: "Where does the loop go on a thin lacy pendant so it does not tear off?"
+    when: "openwork, pierced or wire work pendant, jump ring position"
+    for: [every]
+    page: 'agent/skills/filigree.md'
+    answer: "On the outer frame, never the fine fill, above the centre of weight so it hangs level. Thicken the frame there, spread the loop's foot over two or more members, and close or solder the jump ring. Measure the wall against the floor."
+    grade: C
+    basis: "tr_telkari_bail (the Turkish telkari rule) and filigree.md, applied to any openwork: our judgement"
+    agrees: []
+    supersedes: []
