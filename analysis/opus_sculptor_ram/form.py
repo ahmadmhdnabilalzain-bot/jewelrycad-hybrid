@@ -103,20 +103,20 @@ def groove(c, view, px, wide, deep, soft=.15):
 VALLEY = {1: ('L', [(640, 752), (602, 758), (562, 771), (526, 785)], [(498, 800), (484, 830), (480, 858), (452, 888), (426, 912)], [(928, 782), (904, 815), (888, 842), (876, 868)], [(878, 900), (869, 942), (857, 990)]),
           -1: ('R', [(700, 748), (740, 757), (782, 763), (814, 772)], [(836, 790), (850, 815), (868, 838), (885, 855), (906, 872)], [(470, 785), (490, 815), (512, 842), (532, 880)], [(530, 910), (540, 947), (554, 990)])}
 FOLD = [(0, .1, .5, 1.4), (.12, .3, .6, 1.6), (.25, .4, 1., .7), (.36, .45, 1.9, .42), (.6, .4, 1.9, .42), (.75, .3, 1.8, .42), (.88, .14, 1.7, .6), (.96, .02, 1.7, 1.6), (1, 0, 1.7, 2.4)]      # share along it, mm deep where no second photo says, mm of skin that turns down into it, mm it takes to come up on the cheek
-# the eye, four lines read on each profile photo at six times its size: the trench round the ball (its upper edge is the lid's thin edge), the almond ball in it,
-# the one tear duct out of its front corner (upper edge down, lower edge back), and the lid, a narrow band between brow and trench
+# the eye, four lines read on each profile photo at six times its size: the cut round the ball (its upper edge is the brow's), the almond ball in it,
+# the one tear duct out of its front corner (upper edge down, lower edge back)
 TRENCH = {'L': [(611, 752), (590, 757), (570, 762), (550, 767), (530, 775), (512, 784), (498, 793), (490, 802), (484, 815), (481, 830), (484, 850), (499, 873), (513, 877), (523, 883), (537, 887), (553, 883), (573, 874), (590, 868), (610, 862), (627, 852), (638, 832), (642, 800), (640, 775), (629, 759)],
           'R': [(709, 757), (730, 762), (760, 767), (780, 770), (800, 773), (825, 774), (838, 780), (847, 790), (849, 804), (840, 825), (820, 843), (817, 851), (800, 855), (783, 859), (760, 856), (743, 849), (727, 842), (715, 833), (706, 816), (701, 795), (701, 773)]}
 BALL = {'L': [(511, 822), (514, 812), (523, 805), (543, 795), (563, 784), (587, 775), (607, 772), (621, 777), (628, 790), (631, 808), (626, 825), (612, 843), (594, 856), (572, 864), (547, 868), (525, 866), (514, 855), (511, 838)],
         'R': [(723, 786), (747, 784), (767, 783), (797, 783), (820, 787), (827, 796), (826, 808), (818, 820), (803, 830), (780, 834), (760, 832), (742, 825), (728, 813), (721, 799)]}
-DUCT = {'L': [(496, 812), (480, 838), (465, 861), (450, 872), (430, 884), (416, 897), (432, 905), (450, 903), (470, 892), (485, 883), (502, 870), (512, 845)],
-        'R': [(838, 792), (862, 808), (882, 826), (900, 850), (914, 874), (904, 885), (885, 880), (863, 869), (847, 861), (830, 853), (818, 840), (822, 815)]}
-EYE = {'L': (1, .62, .1), 'R': (-1, .62, .1)}                               # mm the trench goes under the bare cheek, mm the ball stands over it
+DUCT = {'L': [(496, 812), (480, 838), (465, 861), (450, 872), (430, 892), (414, 918), (430, 914), (450, 902), (470, 889), (485, 879), (502, 868), (512, 845)],
+        'R': [(838, 792), (862, 808), (882, 826), (900, 850), (914, 890), (904, 889), (885, 880), (863, 869), (847, 861), (830, 853), (818, 840), (822, 815)]}
+EYE = {'L': (1, .62, .18, 1.15), 'R': (-1, .62, .18, 1.15)}                  # side, mm the cut goes under the bare cheek, mm the ball's crown stands over it, mm the duct's floor lies under it (the fold beside it is .9 deep)
+DOME = .45                                                               # mm from the ball's edge to its crown
 # the brow's edge, crisp: over the eye from the profile, from the corner inward to the bridge from the front photo. From it one plane, a little hollow, falls to the valley
 BROW = {1: ([(640, 745), (600, 750), (566, 755), (536, 763)], [(951, 744), (930, 755), (910, 766), (893, 777), (882, 793), (876, 816), (872, 850), (867, 890), (861, 935), (855, 980)]),
         -1: ([(706, 737), (740, 750), (770, 755), (795, 759)], [(435, 747), (456, 753), (476, 760), (500, 768), (520, 780), (529, 800), (534, 838), (540, 885), (547, 935), (555, 980)])}
 BOSS = {'L': (548, 742), 'R': (792, 743)}                                 # the brow's corner stands out over the eye
-LID = .28                                                                 # mm wide
 
 
 def across(c, v, a, w, b, many=24):
@@ -144,10 +144,10 @@ def bare_cheek(c):
     return b.f
 
 
-def eye(c, bare, v, k, deep, proud, soft=1., near=None):
+def eye(c, bare, v, deep, proud, deeper, soft=1., near=None):
     """One eye, cut and set as heights over the `bare` cheek (the field before anything folds), every edge where the photo has it."""
     trench, ball, duct = (full(v, q[v]) for q in (TRENCH, BALL, DUCT))
-    ball = gaussian_filter1d(PchipInterpolator(np.arange(len(ball) + 1), np.vstack([ball, ball[:1]]))(np.linspace(0, len(ball), 120, endpoint=False)), 4, axis=0, mode='wrap')     # an almond, not the corners of its trace
+    ball = gaussian_filter1d(PchipInterpolator(np.arange(len(ball) + 1), np.vstack([ball, ball[:1]]))(np.linspace(0, len(ball), 120, endpoint=False)), 8, axis=0, mode='wrap')     # an almond, not the corners of its trace
     if near is None:
         now, c.f = c.f, bare
         near = c.hit(*CAM[v].ray(np.vstack([trench, ball])))[0]
@@ -163,20 +163,19 @@ def eye(c, bare, v, k, deep, proud, soft=1., near=None):
 
     one, b = mm.reshape(g.shape[:3]), bare[box]
     t, e, d = inside(trench), inside(ball), inside(duct)
-    low = (px[:, 1] - trench[:, 1].mean()).reshape(one.shape) * one
-    ahead = ((ball[:, 0].min() - px[:, 0]) if k > 0 else (px[:, 0] - ball[:, 0].max())).reshape(one.shape) * one        # mm before the ball's front corner
-    level = b + .04 + .35 * np.clip(ahead + 1, 0, 2.) ** 2 + .5 * np.clip(low + .9, 0, 2.) ** 2         # the lid: a thin band over the trench, sinking into the bridge before the front corner and into the cheek at half height, so that it ends in no step
-    c.add((box, np.clip(np.maximum.reduce([-t - LID, t - .1, level]), -BAND, BAND)), .12 * soft)
-    one, two = -b - np.minimum(2. * np.maximum(d, 0), 1.), -b - deep * np.clip(t / .3, 0, 1)
-    h = np.clip(.5 + .5 * (one - two) / .4, 0, 1)            # duct and trench are one cut: their floors run into each other, the edge round both is one sharp outline
-    c.cut((box, np.clip(np.maximum(-np.maximum(d, t), one * (1 - h) + two * h - .4 * h * (1 - h)), -BAND, BAND)), .1 * soft)
-    q = np.vstack([ball, ball[:1]])                          # the ball: full at its rim, one even dome, its level lines the rim drawn smaller towards the middle
-    q = gaussian_filter1d(PchipInterpolator(np.arange(len(q)), q)(np.linspace(0, len(ball), 800, endpoint=False)), 14, axis=0, mode='wrap') - ball.mean(0)
-    way = np.arctan2(q[:, 1], q[:, 0])
-    far = px - ball.mean(0)
-    u = np.hypot(*far.T) / np.interp(np.arctan2(far[:, 1], far[:, 0]), way[np.argsort(way)], np.hypot(*q.T)[np.argsort(way)], period=2 * np.pi)
-    dome = gaussian_filter(np.sqrt(1 - np.clip(u, 0, 1).reshape(one.shape) ** 2), .1 / c.step)
-    c.add((box, np.clip(np.maximum(-e, (b + deep - (deep + proud) * dome / dome.max()) * .7), -BAND, BAND)), .08 * soft)
+    both = lambda a, b, r: np.maximum(a, b) + np.maximum(r - np.abs(a - b), 0) ** 2 / (4 * r)
+    s = both(t, d, .6)                                       # one cut: round the ball and on out of the front corner to a point
+    own = gaussian_filter(np.clip(.5 + (d - t) / .9, 0, 1), .15 / c.step)
+    floor = (deep * (1 - own) + deeper * own) * np.sqrt(1 - (1 - np.clip(s / .5, 0, 1)) ** 2)                # its floor is round and runs on without a wall
+    c.cut((box, np.clip(np.maximum(-s, -b - floor), -BAND, BAND)), .1 * soft)
+    c0 = ball.mean(0) - (0, .1 * np.ptp(ball[:, 1]))         # the bead: fullest a little above its middle
+    q = np.vstack([ball, ball[:1]]) - c0
+    way = np.arctan2(q[:-1, 1], q[:-1, 0])
+    far = px - c0
+    u = np.hypot(*far.T) / np.interp(np.arctan2(far[:, 1], far[:, 0]), np.sort(way), np.hypot(*q[:-1].T)[np.argsort(way)], period=2 * np.pi)
+    dome = DOME * (1 - np.clip(u, 0, 1).reshape(one.shape) ** 2)                                             # from its edge to its crown
+    roll = (deep + proud - DOME) * np.sqrt(1 - (1 - np.clip(e / .42, 0, 1)) ** 2)                            # and its edge, rolling down into the cut
+    c.add((box, np.clip(np.maximum(-e, b + deep - gaussian_filter(dome + roll, .06 / c.step)), -BAND, BAND)), .1 * soft)
 
 
 def face(c):
@@ -217,8 +216,8 @@ def face(c):
 def eyes(c):
     """Both eyes, last in the face; `detail.py` cuts them once more on its own fine grid."""
     bare = bare_cheek(c)
-    for v, (k, deep, proud) in EYE.items():
-        eye(c, bare, v, k, deep, proud)
+    for v, (_, *deep) in EYE.items():
+        eye(c, bare, v, *deep)
 
 
 # from each nostril a channel runs down and in to a V: the pad between them stands proud, its flanks fall into the channels. Front photo, outer top to
