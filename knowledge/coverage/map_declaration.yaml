@@ -1,6 +1,6 @@
 # What the metal is, and what the customer is told; rows are in knowledge/decisions/.
 kind: declaration
-for: [ring, pendant, earring, bracelet, necklace, anklet, brooch, cufflinks, tie_bar]
+for: [ring, pendant, earring, bracelet, necklace, anklet, brooch, cufflinks, tie_bar, head_ornament]
 all_kinds: true
 asked: 'declared|filled with'
 places:
