@@ -32,9 +32,9 @@ STEP = 0.028                                    # mm, the grid of the skin
 # mm: where a crease runs out in a point no fillet reaches it (the middle curl's ball against its own neck, the mouth
 # between the middle curl and the back wire): x y z, how far round it the skin is softened, by how much
 FOLDS, FOLD_MM = np.array([[0.0, -2.05, 9.9, .45], [.43, -3.21, 9.93, .4]]), 0.05
-LIP_TOP, LIP_ROUND = 0.29, 0.1625               # mm, the cast lip over the middle of the stone's edge; the round outside it
+LIP_TOP, LIP_ROUND = 0.22, 0.1625               # mm, the cast lip over the middle of the stone's edge; the round outside it
 AIR, OVER = 0.02, 0.095                         # mm: round the stone on its way in; the gold over its edge once it is set
-SET_TOP, SET_ROUND = 0.25, 0.235                # the set lip over the same, a hair over the stone's table; its outer round
+SET_TOP, SET_ROUND = 0.20, 0.235                # the set lip over the same, 0.05 under the stone's table; its outer round
 SET_FACE = 0.10                                 # the set lip rolls over from its tip on the stone to its top within this width
 HOLE_ROUND = 0.08                               # the light hole's edge on the finger
 CREASE, FILLET = 0.19, 0.15                     # mm, where a wire meets a wire; where one meets the collet or the band
@@ -48,7 +48,7 @@ FINE = 0.50, 0.60                               # the brace
 FAR = 0.62, 0.60                                # the far curl's wire: even all along, a touch finer than the others, as on the photo
 # on the photo the stone shows 142 px across inside the set rim, 1.32 mm at 107.7 px/mm: a 1.50 mm stone under 0.1 mm of gold all round
 STONE, RIM, WALL = size('stone centre'), size('bezel lip'), size('thinnest wall')
-TUBE_R = STONE / 2 + RIM                        # 216 px across on the photo, at 106 px/mm: it stands nearer than the band
+TUBE_R = STONE / 2 + RIM                        # 2.05 on the photo (216 px at 106 px/mm); 0.05 more a side, so that a wax pattern fills at the lip
 TUBE_TOP = BORE / 2 + 2.125
 MEANT = size('target weight')                   # g, told beside the weight the build comes to
 LOW = BORE / 2 - 1.675                          # mm, under everything of the head
@@ -325,8 +325,8 @@ def seen_by(photo) -> camera.Camera:
     return replace(CAMERA, focal=CAMERA.focal * k, cx=CAMERA.cx * k, cy=CAMERA.cy * k, width=width, height=height)
 
 
-BENCH = ('setter: the opening is 1.54 mm for a 1.50 mm stone; rub the lip over the stone all round, 0.1 mm, and burnish it down to the '
-         "height of the stone's table: nothing else holds it",
+BENCH = ('setter: the opening is 1.54 mm for a 1.50 mm stone; rub the lip over the stone all round, 0.1 mm, and burnish it down tight: '
+         "nothing else holds it; the stone's table ends 0.05 mm above the gold",
          'the far curl on the shoulder runs into the band, all one casting: clear the investment from both corners there; polish by hand '
          'or tumble, no hard wheel',
          'polish the inside of the band first, then the underside of the far curl, 0.04 mm above the finger: do not grind it',
