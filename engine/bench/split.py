@@ -219,15 +219,23 @@ def _differs(cast: trimesh.Trimesh, body: trimesh.Trimesh, additions) -> tuple[f
         exact = [np.eye(4)]
         exact[0][:3, :3] = theirs[1].T @ mine[1]
         exact[0][:3, 3] = theirs[0] - exact[0][:3, :3] @ mine[0]
-    starts = sorted([*exact, *_turns(a, b)], key=lambda t: float(np.median(tree.query(trimesh.transform_points(pick, t))[0])))[:6]
+
+    def moves():
+        # as it lies first, then by the two own frames, both unfitted: a fit slides a casting along its own curve
+        yield np.eye(4)
+        yield from exact
+        starts = sorted([*exact, *_turns(a, b)],
+                        key=lambda t: float(np.median(tree.query(trimesh.transform_points(pick, t))[0])))[:6]
+        for start in starts:
+            move = trimesh.registration.icp(pick, b, initial=start, reflection=False, scale=False, max_iterations=40)[0]
+            for _ in range(2):          # then on the skin itself, not its points
+                near = trimesh.proximity.closest_point(body, trimesh.transform_points(pick, move))
+                keep = near[1] <= max(float(np.quantile(near[1], 0.8)), 1e-9)
+                move = trimesh.registration.procrustes(pick[keep], near[0][keep], reflection=False, scale=False)[0]
+            yield _settled(cast.vertices, body.vertices, move)
+
     best = (math.inf, None, None)
-    for start in starts:
-        move = trimesh.registration.icp(pick, b, initial=start, reflection=False, scale=False, max_iterations=40)[0]
-        for _ in range(2):          # then on the skin itself, not its points
-            near = trimesh.proximity.closest_point(body, trimesh.transform_points(pick, move))
-            keep = near[1] <= max(float(np.quantile(near[1], 0.8)), 1e-9)
-            move = trimesh.registration.procrustes(pick[keep], near[0][keep], reflection=False, scale=False)[0]
-        move = _settled(cast.vertices, body.vertices, move)
+    for move in moves():
         back = np.linalg.inv(move)
         worst = (0.0, None)
         # each skin's points against the other: (distance from, the same points on the body, and where the casting lies)

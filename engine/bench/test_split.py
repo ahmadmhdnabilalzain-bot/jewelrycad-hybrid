@@ -636,6 +636,18 @@ def test_a_parts_folder_is_read_as_the_whole_piece_never_as_one_of_its_parts():
         assert proof_score_check.one_file(out, '*.stl').name == 'x JOINED - NOT FOR CASTING.stl'
 
 
+def test_a_casting_that_lies_on_its_body_is_not_slid_along_its_own_curve_by_the_fit():
+    """The light bangle's lower half: 0.005 mm from its body as it lay, called 0.16 mm off after the fit slid it round."""
+    def half_ring(around, section):
+        return m3d.Manifold.revolve(m3d.CrossSection.circle(3.0, section).translate((30, 0)), around, 180.0)
+
+    body, cast = split._light(half_ring(360, 96)), split._light(half_ring(331, 64))
+    assert split._differs(cast, body, [])[0] <= split.SHAPE_MM, split._differs(cast, body, [])[:2]
+    boss = split._light(half_ring(331, 64) + m3d.Manifold.sphere(1.0, 48).translate((0, 33.0, 0)))
+    gone, at = split._differs(boss, body, [])[:2]
+    assert gone > 0.5 and at is not None, (gone, at)          # what really differs is still found
+
+
 def test_the_app_does_not_sell_a_piece_in_parts_as_its_joined_file():
     import handed_over
     with tempfile.TemporaryDirectory() as d:
