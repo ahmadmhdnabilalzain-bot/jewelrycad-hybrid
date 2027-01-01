@@ -1,0 +1,15 @@
+kind: bracelet.bangle.hinged
+worn: round the wrist
+metal: 18k yellow
+size: 70 x 70 x 10 mm over all (museum's record)
+writing: no
+elements:
+  - {name: openwork.pierced_sheet, count: 1, technique: openwork.pierced_sheet, role: main, made_of: sheet, relief: 0.0,
+     lies: 'the hollow round hoop: rows of cusped lozenges, 9 round the tube, standing in quincunx, 3.42 mm along it; the rows climb in a slow spiral'}
+  - {name: not in the vocabulary, words: chased animal head that ends the hoop, count: 2, technique: relief.repousse_style, role: main,
+     made_of: sheet, relief: 1.0, lies: 'at the top, muzzle to muzzle; each has a scalloped fan, a scaled crown, a lobe over the eye and folded cheeks'}
+  - {name: not in the vocabulary, words: raised oval roundel with one engraved line, count: 2, technique: engraving.hand, role: minor,
+     made_of: sheet, relief: 0.2, lies: 'on the hoop at lower left, split by the hinge, and at lower right'}
+  - {name: not in the vocabulary, words: hinge with a pin at the lower left roundel, count: 1, technique: plain, role: minor}
+  - {name: not in the vocabulary, words: clasp of knuckles with a removable pin between the muzzles, count: 1, technique: plain, role: minor}
+questions: ['how many openings go round the tube?', 'how deep are the heads across the wrist?']

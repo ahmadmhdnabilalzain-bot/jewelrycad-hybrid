@@ -216,22 +216,24 @@ decisions:
     when: "a nose piece or ankle chain is asked for with the set"
     for: [style.gulf_bridal]
     page: 'agent/skills/gulf_work.md#2. The set'
-    answer: "Older regional suites had them; shop sets mostly do not, so make them only when asked. Nose ring: ask pierced or clip, keep it under about 1 to 2 g, smooth post, no cast spring. Anklet: anklet_first, then anklet_build. No sacred word on an anklet. Wrong: adding them unasked to the gram budget. Measure the ankle"
+    answer: 'Older regional suites had them; shop sets mostly do not, so make them only when asked. Nose ring: ask pierced or clip, keep it under about 1 to 2 g, smooth post, no cast spring. Anklet: anklet_first, then anklet_build; museum Emirati ones (khalakheel) are hollow, rigid, worn in pairs, open at the front and lock with a gold pin. No sacred word on an anklet. Wrong: adding them unasked to the gram budget.'
     grade: C
-    basis: "our judgement; isl_sacred_placement; ask the customer"
+    basis: 'anklets: https://artsandculture.google.com/story/IAXRYJxU7vGaIw opened 2027-01-01 (Al Shindagha Museum); rest our judgement; isl_sacred_placement; ask the customer'
     agrees: []
     supersedes: []
+    short: 'Make only when asked. Nose ring: pierced or clip, under 1-2 g, no cast spring. Emirati anklets (museum): hollow, rigid, paired, front opening locked by a gold pin. No sacred word; never add unasked to the gram budget.'
 
   gulf_ring:
     question: "How is the wide ring of a Gulf set sized and kept comfortable?"
     when: "a broad dome or cluster ring with drops"
     for: [style.gulf_bridal]
     page: 'agent/skills/gulf_work.md#2. The set'
-    answer: "Ask the finger and size with a wide gauge: bands of 8 mm and more feel tighter, usually half to one size up. Hollow the head from inside, edges rounded, height that does not catch the veil; hanging drops on closed rings. Measure the finger. Wrong: a ring sized on a thin gauge that will not pass the knuckle"
+    answer: 'Ask the finger and size with a wide gauge: bands of 8 mm and more feel tighter, usually half to one size up. Emirati kinds: shahid, on the index finger, teardrop bezel; jibeer, a pair for the thumbs. Hollow the head from inside, edges rounded, height that does not catch the veil; hanging drops on closed rings. Wrong: a ring sized thin that will not pass the knuckle.'
     grade: C
-    basis: "agent/skills/weight.md wide bands (shops differ); our judgement; measure"
+    basis: 'agent/skills/weight.md wide bands (shops differ); shahid and jibeer: https://artsandculture.google.com/story/IAXRYJxU7vGaIw opened 2027-01-01 (Al Shindagha Museum); our judgement; measure'
     agrees: []
     supersedes: []
+    short: 'Size with a wide gauge (8 mm+: half to one size up). Shahid: index finger, teardrop bezel; jibeer: thumb pair. Hollow head, round edges, not catching the veil, drops on closed rings.'
 
   gulf_finish:
     question: "What surface does Gulf gold get?"

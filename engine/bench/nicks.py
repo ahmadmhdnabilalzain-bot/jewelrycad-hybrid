@@ -54,7 +54,7 @@ def find(metal: trimesh.Trimesh) -> list[dict]:
             centre, radius = (low + high) / 2, across / 2
             outer = np.array(tree.query_ball_point(centre, radius + RING_MM), int)
             far = np.linalg.norm(V[outer] - centre, axis=1)
-            inner, ring = outer[far <= radius], outer[far > radius + RING_MM / 3]
+            inner, ring = np.union1d(spot, outer[far <= radius]), outer[far > radius + RING_MM / 3]   # a lone edge's ends round off `radius`
             more = np.setdiff1d(ring[sharp[ring]], spot)
             if len(more):                  # one pit's rim can come in arcs further apart than GAP_EDGES: take them in
                 spot = np.r_[spot, more]
