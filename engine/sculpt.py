@@ -15,7 +15,7 @@ those rules into code on top of `engine/lighten.py` (PR #41) and `engine/castabi
    `engine/karat.py`), rails 1.0 / 1.4 on the side faces, and a solid bottom sizing segment of 100°.
 3. **Reverse hollowing with vents**: the cores the scoop cannot reach (heads, haunches and paws that overhang the
    channel) are hollowed under the same wall and opened by 2 vents of Ø 1.2 through the concealed side (designers'
-   hollow figures and links; resin drain and investment entry ≥ 0.8, CONVENTIONS §4). Nothing stays sealed.
+   hollow figures and links; resin drain and investment entry ≥ 0.8, CONVENTIONS §4, not confirmed for wax). Nothing stays sealed.
 4. **Castable transitions**: the cavity is shrunk by a ramp near the solid sizing segment so the section tapers
    from the solid bottom into the walls instead of stepping (castability flags ratio ≥ 3 on ≥ 1.5 mm).
 5. **Feed paths** (`castability.check_flow`): each candidate is analysed. A version may not add a castability
@@ -56,7 +56,7 @@ RULES = {
     "sizing_arc_deg": 100.0,    # mermaid ≈ 100°, panther ≈ 110° of solid bottom
     "ramp_mm": 2.0,             # cavity depth ramps up over this arc length from the sizing segment
     "min_depth": 0.6,           # thinner removable metal than this is left (saves nothing, traps investment)
-    "vent_d": 2.5,              # resin.cupping.drain (printed cavities); a core two of these cannot reach stays solid
+    "vent_d": 2.5,              # resin.cupping.drain (not confirmed for wax); a core two of these cannot reach stays solid
     "vent_edge": 0.6,           # metal left between a vent and any visible surface (the proven open-back wall)
     "vents_per_cavity": 2,
     "thin_feature_mm": 1.2,     # bore finding: features thinner than this (tails, wires) do not close a bore

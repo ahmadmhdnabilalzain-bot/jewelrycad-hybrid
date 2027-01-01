@@ -162,3 +162,55 @@ casting handed over as a part too (any name that is not a stand-in's).
 - A see-through is left out only where a row lists it (point and opens/closes) and it lies in that row's box.
 - 80 % of the mended element must lie in its boxes; differences under 10 px are taken for drawing edges.
 - Boxes are in the pixels of `photo.png`.
+
+## Patches only the photo or only the build has (`engine/bench/patches.py`): a note, refuses nothing
+
+`break_through.check` adds "look at the photo: look here at (x, y) px: only the photo has metal, ..". A patch is named
+when it is at least as thick as the piece's thinnest element in the photo, never thinner than 0.5 mm (camera error) nor
+asked to be thicker than 1.5 mm (a broad piece must not hide a closed gap). Both limits are our judgement. Openings and
+see-throughs are left to the checks that already ask about them. Planted in `test_patches.py`: a charm left out, a gap
+closed, a stone missing at the edge and one too many, a broad piece with a closed gap; a sound build with 0.2 mm or 1 %
+camera error is not named.
+
+### Table over the stored pieces (2027-01-01, each built by its own `build.py` against its real photo, not signed off)
+
+| piece | outline overlap | patches (photo / build only) | thickest, mm | false | would a person call it missing? | what they are |
+|---|---|---|---|---|---|---|
+| H5 | 0.59 | 53 (34 / 19) | 0.8 | 0 | no | the drawn chain runs beside the photo's, a fraction of a link off |
+| N5 | 0.53 | 6 (4 / 2) | 0.9 | 0 | no | chain offset beside the photo's; two claw feet 0.5 mm short |
+| N6 | 0.97 | 0 (0 / 0) | - | 0 | no | - |
+| N7 | 0.92 | 2 (0 / 2) | 2.2 | 0 | no | tube end thicker in the build |
+| glbr0031 | 0.97 | 1 (0 / 1) | 0.6 | 0 | no | clasp top 0.6 mm high |
+| met238030 | 0.98 | 3 (0 / 3) | 0.7 | 0 | no | rim of the build 0.5-0.7 mm outside the photo |
+| met446732 | 0.86 | 6 (6 / 0) | 2.6 | 4 | maybe: one | 1-4 shadow taken for metal; 5 collar edge; 6 the hinge knuckle that sticks out is not on the build's outline |
+| met447021 | 0.97 | 0 (0 / 0) | - | 0 | no | - |
+| met451447 | 0.94 | 10 (5 / 5) | 3.3 | 0 | no | disc domes and tube off by 0.6-3.3 mm |
+| neck10010 | 0.54 | 37 (14 / 23) | 1.1 | 0 | no | chain and jump ring offset |
+| panther | 0.95 | 0 (0 / 0) | - | 0 | no | - |
+| rehearsal_r1 | 0.80 | 16 (3 / 13) | 5.3 | 2 | no | 3 and 12 are black holder clips taken for metal; the rest: shank drawn wider (to 5.3 mm) |
+| rehearsal_r2 | 0.85 | 9 (6 / 3) | 1.0 | 0 | yes: one | chains and body offset; 9 is a 0.5 mm knob under the perch that the build lacks |
+| rg154 | 0.98 | 0 (0 / 0) | - | 0 | no | - |
+| rg158 | 0.93 | 0 (0 / 0) | - | 0 | no | - |
+| rg173 | 0.96 | 0 (0 / 0) | - | 0 | no | - |
+| rg193 | 0.93 | 0 (0 / 0) | - | 0 | no | - |
+| rg230 | 0.97 | 0 (0 / 0) | - | 0 | no | - |
+| ring008 | 0.92 | 0 (0 / 0) | - | 0 | no | - |
+| scrollband | 0.93 | 1 (0 / 1) | 0.7 | 0 | no | rim of the build outside the photo |
+| sunflower | 0.92 | 0 (0 / 0) | - | 0 | no | - |
+
+21 pieces, 144 patches, 11 pieces with any. By eye: 6 are not a difference in the piece (4 shadow, 2 holder clips), 138
+are real differences of outline; a person would call something missing for 1 (rehearsal_r2's knob) and maybe 1 more
+(met446732's knuckle). None of the 138 others is a missing part: they are a chain or rim lying beside the photo's.
+
+Not measured: met450957 (its photo's ground is not plain, so nothing is compared); rehearsal_r3 to r7 (no public photo
+is named in the repository, and one could be the founder's own, so none was opened).
+
+### Why it must not refuse yet
+- A chain that lies a link's width beside the photo's fills the note (H5 53, neck10010 37). Refusing needs the chain
+  compared as a chain (count, length), not pixel by pixel.
+- The cut-out takes soft shadow and holders for metal (met446732, rehearsal_r1).
+- A drawn build that is simply a little wide or narrow is named too: true, but not "missing".
+- The "thinnest element" reads 0.05 to 0.12 mm on the real photos looked at first (rim noise), so the 0.5 mm floor
+  decides in practice.
+- Inside the silhouette nothing is seen (a stone missing over metal), nor the side the photo does not show.
+- The planted photos are drawn, not photographed.

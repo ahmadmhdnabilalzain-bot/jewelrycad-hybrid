@@ -1,0 +1,42 @@
+- what: the claws read as faceted pyramids, not as the photo's smooth wedges
+  seen: judge's card 0 of 3; again on a sharp close-up at the photo's angle
+  cause: a hull drawn from the claw's corner points alone bridges its rolled edges with flat bevels
+  cure: a grid of points over the whole footprint on one smooth cushion, out to the edges, then the hull of balls on them
+  proof: bevels gone on the close-up; nicks.find on the drawn head went from 4 marks to 0
+  element: head.prong_4
+  piece: N5
+- what: the box was built 0.9 mm too shallow and tilted 1 degree wrong
+  seen: undersides of the posts 21 px deep in our picture, 26 px on the photo
+  cause: tilt and depth were guessed together from one number, the depth of the undersides
+  cure: tilt from the stone's height against its width, then depth from the back edge of the undersides
+  proof: outline of the head within 2 px (0.1 mm) all round
+  element: head.prong_4
+  piece: N5
+- what: a second, lower ledge squared all four claws, so the photo's rounded triangle was only a crease
+  seen: both judges, on the claws as the main fault
+  cause: the drawn claw stood on a square post whose inner corner still reached up over the stone's crown
+  cure: the post is cut away to the stone's own circle above the girdle before the claw is joined
+  proof: the stone is free right up to the claw's curve in the close-up beside the photo
+  element: head.prong_4
+  piece: N5
+- what: the chain was too light and its links round, where the photo's are planed flat
+  seen: two judges; 26 px a link against 27.5 measured near the head and far from it
+  cause: read as a plain cable chain; the diamond cut shows only when enlarged
+  cure: every link cut by a square bar turned half way between its own plane and its neighbour's (`planed`)
+  proof: links, gaps and the place where the chain turns flat lie side by side with the photo's
+  element: chain.cable
+  piece: N5
+- what: the feet were reported filleted, but 12 of 16 joints were sharp corners
+  seen: by a cut through the signed STL, after the report had gone out
+  cause: the fillet was built for one size of post and its rolled ends; in the wider posts it lay buried
+  cure: each foot widens towards its own post's face, along the circle that touches foot and post
+  proof: bench.fillets refuses all 16 joints of the old build and passes all 20 of the new one, in both weights
+  element: head.prong_4
+  piece: N5
+- what: chain 5 % short in the link and 13 % narrow, though the link had been set to the photo's 27.5 px
+  seen: by two judges; then on strips of both chains pulled straight and laid under each other
+  cause: the size typed in is not the pitch that comes out - the drape leaves play, and the cut takes width
+  cure: pitch and width measured on our picture with the same ruler as on the photo, then set
+  proof: pitch 27.75 against 27.69 px, width 15.75 against 15.75
+  element: chain.cable
+  piece: N5

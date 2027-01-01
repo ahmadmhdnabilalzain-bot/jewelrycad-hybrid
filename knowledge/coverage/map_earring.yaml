@@ -30,9 +30,9 @@ places:
 - {decision: hang and facing forward, axes: [centre of mass, length], rows: [ear_hang_face], state: weak}
 - {decision: pair mirrored or equal left and right, axes: [symmetry], rows: [ear_pair_mirror], state: weak}
 - {decision: matching tolerance of the pair, axes: [weight, stones], rows: [ear_pair_match], state: weak}
-- {decision: climber, axes: [length, ear], rows: [ear_climber], state: weak}
-- {decision: ear cuff, axes: [diameter], rows: [ear_cuff_gap], state: weak}
-- {decision: jacket, axes: [post, stud size], rows: [ear_jacket], state: weak}
+- {decision: climber, axes: [length, ear], rows: [ear_climber], state: weak, only: [earring.climber]}
+- {decision: ear cuff, axes: [diameter], rows: [ear_cuff_gap], state: weak, only: [earring.cuff]}
+- {decision: jacket, axes: [post, stud size], rows: [ear_jacket], state: weak, only: [earring.jacket]}
 - {decision: stone head of a stud, axes: [stone size], rows: [ear_stud_head, claw_diameter], state: weak}
 - {decision: pearl on peg and cup, axes: [pearl size], rows: [ear_pearl_drop], state: weak}
 - {decision: edges skin and hair, axes: [type], rows: [ear_skin_edges], state: weak}
@@ -53,3 +53,5 @@ places:
 - {decision: earring back for child, axes: [detail], rows: [earring_back_for_child], state: weak}
 - {decision: hollow chunky drop sizing, axes: [detail], rows: [hollow_chunky_drop_sizing], state: weak}
 - {decision: head wall, axes: [detail], rows: [head_wall], state: weak}
+- {decision: threader, axes: [detail], rows: [threader_earring_build], state: weak, only: [earring.threader]}
+- {decision: jhumka build, axes: [shared row], rows: [jhumka_build], state: weak, only: [earring.drop]}

@@ -138,6 +138,21 @@ def _strand(r0: float, w: float, t: float, y_row: float, y_stone: float):
     return SL._sweep(path, SL._flat_section(w, t - 2 * STRIP_INSET), "the second strip")
 
 
+def _edge_cuts(stones: list[dict], w: float) -> list:
+    """The bright cut carried out over both sides of the band, along each row stone. The round cut alone stopped 0.095
+    short of the edge and left the band's rounded corner standing as a fin that thin, which no casting holds. The beads
+    hold the stone; the band keeps its width, and a rim of (w - stone) / 2 less the seat's fit at the girdle."""
+    out = []
+    for s in stones:
+        d = max(s["size_mm"])
+        n = np.asarray(s["direction"], float) / np.linalg.norm(s["direction"])
+        y = np.array([0.0, 1.0, 0.0])
+        frame = np.c_[np.cross(y, n), y, n, np.asarray(s["position"], float)]      # position: the girdle's top
+        half = d / 2 + ROW_GAP / 2 + P.BRIGHT_PAST_MM                              # along the row, as the round cut
+        out.append(m3d.Manifold.cube([2 * half, w + 0.02, d]).translate([-half, -(w + 0.02) / 2, 0.0]).transform(frame))
+    return out
+
+
 def _leaf_polygon(profile: tuple, k: float) -> np.ndarray:
     """A rhombus outline from its (distance, half width) profile, along +x, counter-clockwise."""
     low = [(k * d, -k * h) for d, h in profile]
@@ -180,6 +195,9 @@ def build(d: dict, e: dict, karat: int) -> list[Part]:
         stones = P._stones_of(d, e["name"])
         cutters, _, placed = P.seat_stones(stones, e["name"], karat)
         cutters += P.bright_cuts(stones, ROW_GAP)
+        # off the band's own solid, not as a cutter: a cutter would shave the leaf leaning on the band to a feather
+        for cut in _edge_cuts(stones, float(p["w"])):
+            solid -= cut
         return [Part(e["name"], "shank", solid, placed, cutters=cutters, retainers=SL._row_beads(placed, karat=karat),
                      meta={"row_beads": True})]
     if e["template"] == "shank.star.strand":

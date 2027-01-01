@@ -24,6 +24,7 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 from detail_metrics import DELIVER_FACES
+import shells
 
 CM_MAX_EXTENT = 8.0  # CONVENTIONS §1: an STL under 8 may be in cm; engine/units.py decides (issue #89)
 EMPTY_MM3 = 1e-6     # a shell below this volume is a flap or sliver, not a part
@@ -133,7 +134,7 @@ def weld(mesh, tol=1e-5):
 
 def _components(mesh):
     """Connected components, as they are (trimesh's hole filling makes non-manifold fans on Tripo meshes)."""
-    return mesh.split(only_watertight=False, repair=False) if len(mesh.faces) else []
+    return shells.split(mesh, repair=False) if len(mesh.faces) else []
 
 
 # ---------- floor sheets ----------

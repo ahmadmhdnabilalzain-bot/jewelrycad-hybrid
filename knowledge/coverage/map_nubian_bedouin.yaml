@@ -1,0 +1,11 @@
+# Nubian, Bedouin and Yemeni work. Rows in knowledge/decisions/.
+kind: nubian_bedouin
+for: [style.yemeni, style.najdi, style.african]
+asked: 'nubian|bedouin|bedu|yemen|jakid|tamim|zimam|discs?\b|coin necklace'
+places:
+- {decision: Nubian pieces, axes: [discs, crescent, nose ring], rows: [nb_nubian_pieces], state: weak}
+- {decision: many hanging discs, axes: [loops, spacing, sound], rows: [nb_hanging_discs], state: weak}
+- {decision: Bedouin and Yemeni silver, axes: [fineness, technique], rows: [nb_bedouin_metal], state: weak}
+- {decision: coin necklaces, axes: [coins, wear], rows: [nb_coin_strings], state: weak}
+- {decision: Yemeni filigree and granules, axes: [sizes, CAD], rows: [ym_filigree_granulation], state: weak}
+- {decision: hollow twisted anklets and bangles, axes: [hollow or solid], rows: [nb_hollow_anklet], state: weak}

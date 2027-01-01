@@ -1,0 +1,61 @@
+id	cause	kind	cast	question
+N01	page	bangle	0	This wide bangle will be far too heavy solid. Where do I take metal out, and how thin can the wall be?
+N02	page	signet	0	The signet face is a huge dome. Should the back be scooped out, and what thickness stays under the face?
+N03	page	cuff	0	Can the thick cuff be made as a hollow tube with vent holes, and how big are the holes?
+N04	page	chand	0	Several little leaf pendants hang side by side on this piece. What spacing keeps them from catching each other?
+N05	page	chain	0	The bib necklace has a row of swinging beads. How much room between neighbours?
+N06	page	chain	0	The necklace in the photo looks like knitted gold mesh. Do I cast it or buy it in?
+N07	page	stacking	0	She wants her wedding date engraved inside. What letter height stays readable?
+N08	page	solitaire	1	Before I send the ring STL to the caster, what has to be checked in the file?
+N09	page	bangle	1	What checks should the bangle model pass before printing the wax?
+N10	page	pendant	0	The client's picture was clearly made by a computer and the bail passes through itself. What do I do?
+N11	page	chain	0	The image looks artificial and some chain links merge into each other. How do I handle that?
+N12	page	pendant	0	When can I promise the pendant will be ready?
+N13	page	hoop	0	The customer asks for the earrings before a wedding in ten days. What turnaround is realistic?
+N14	page	pendant	0	A woman brings her grandmother's broken bangles and wants them turned into the new pendant. Can we melt them in?
+N15	page	bangle	0	The family wants the centre flower of the bracelet to turn freely. What play does it need?
+N16	page	pendant	0	The medallion middle should spin inside its frame. How much clearance?
+N17	contraction	signet	0	The crest doesn't show clearly at this size. What can I change?
+N18	contraction	hoop	0	The hinged hoop won't stay shut. What holds it closed?
+N19	contraction	link	0	The bracelet links can't move after casting. What gap should I have left?
+N20	contraction	solitaire	0	The stone doesn't sit level in the four claws. What is wrong with the seat?
+N21	contraction	pendant	0	The pendant won't hang straight, it tips forward. How do I fix it?
+N22	contraction	drop	0	The earrings aren't comfortable and pull the lobe down. How heavy is too heavy?
+N23	contraction	eternity	0	The customer isn't sure of the size and the ring can't be resized later. What do I tell them?
+N24	contraction	brooch	0	The brooch doesn't stay upright on a light dress. Where should the pin go?
+N25	contraction	stacking	0	The thin rings mustn't bend in daily wear. How thick do they need to be?
+N26	contraction	pendant	0	I don't know the chain she owns. How big should the bail be?
+N27	words	halo	0	The client's budget can't take natural diamonds. What do I offer that looks the same?
+N28	words	pendant	0	They want the logo of a luxury house on a pendant. May I make it?
+N29	words	bangle	0	A customer asks for an exact replica of a well known designer bangle. What do I answer?
+N30	words	solitaire	0	How much do I credit the client for the scrap gold they hand in?
+N31	words	engband	0	Will shallow engraving on the outside of the band wear away, and how deep should I cut it?
+N32	words	pendant	0	The design is very lacy. Which bits are likely to snap off in wear?
+N33	words	brooch	0	How do I make the flower's petals quiver when she moves?
+N34	words	band	0	A fidget ring with a turning centre band: how is it held together?
+N35	words	bangle	0	The bride's father says the gold must be 21. Is the piece still strong enough?
+N36	words	signet	0	The gentleman won't wear gold for religious reasons. Which metal do I suggest?
+N37	words	solitaire	0	What should I write on the order so there is no argument later about what was agreed?
+N38	words	figpend	0	Which program should I use to model the lion's head?
+N39	words	pendant	0	The kid wants the superhero shield as a charm. Is that allowed?
+N40	words	drop	0	The long fringe keeps knotting. How do I change the design?
+N41	words	band	0	How does the two hands holding a heart ring from Ireland go together?
+N42	prose	bangle	0	The bracelet closes with magnets in the photo. Is that wise for a heavy gold one?
+N43	prose	chain	0	Can I use a magnet clasp on a necklace for an old lady with stiff hands?
+N44	prose	cuff	0	What measurement do I need for a band worn above the elbow?
+N45	prose	band	0	The photo shows interlocking rings that open into two and hide clasped hands. How is it built?
+N46	prose	band	0	The ring is shaped like a little belt with a buckle. What are its parts?
+N47	prose	anklet	0	How long should an anklet be and what keeps it from being trodden off?
+N48	prose	brooch	0	The photo is a jewelled belt buckle. What does it need behind to hold the belt?
+N49	prose	pendant	0	How do I join a hand chain that goes from the bracelet to a finger ring?
+N50	prose	band	0	A ring that covers two fingers: what do I measure?
+N51	prose	pendant	0	The photo shows a small box pendant that opens. How is the lid hinged and kept shut?
+N52	casting	pendant	1	What temperature do I pour 18k rose gold at?
+N53	casting	band	1	Pouring temperature for 18k palladium free white gold?
+N54	casting	band	1	How hot should the metal be for 22k yellow?
+N55	casting	band	1	What flask temperature for a thin 14k ring?
+N56	casting	band	1	What burnout schedule do I use for wax patterns?
+N57	casting	band	1	Which investment do I need for white gold with palladium?
+N58	casting	band	1	How much does 21k gold weigh per cubic centimetre?
+N59	casting	band	1	At what temperature does my 18k alloy start to melt?
+N60	casting	band	1	How long do I wait before quenching the flask?

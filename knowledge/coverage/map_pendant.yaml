@@ -37,3 +37,8 @@ places:
 - {decision: thin necks, axes: [shape], rows: [thinnest_arm_of_a_cross], state: weak}
 - {decision: pend stamp, axes: [detail], rows: [pend_stamp], state: weak}
 - {decision: pend print and cast, axes: [detail], rows: [pend_print_and_cast], state: weak}
+- {decision: trade and rare builds of pendant, axes: [detail], rows: [electroforming_earrings, filled_gold_disclosure, front_back_earring], state: weak, only: [pendant.drop, pendant.geometric]}
+- {decision: other rare builds of pendant, axes: [detail], rows: [ear_sweeper_balance], state: weak, only: [earring]}
+- {decision: other rare builds of pendant, axes: [detail], rows: [flip_pendant_build, lacy_pendant_loop], state: weak, only: [pendant]}
+- {decision: shell gold saving, axes: [shared row], rows: [shell_gold_saving], state: weak, only: [pendant.locket]}
+- {decision: honeycomb back, axes: [shared row], rows: [honeycomb_back], state: weak, only: [pendant.locket]}

@@ -1,5 +1,4 @@
 # reds: the red tests, then finished-piece sign-offs
-
 ## State
 - Five red files mended: categories `0c91125`, faceting `35748bd`, crevices `ad8cbe9` + `ca3ad92`.
 - Locket knuckle wall 0.55 `86cfe1ef`. A test file with no measured CI time is refused `be413831`.
@@ -13,14 +12,14 @@
 - Third round: step-cut claw tabs lie on the crown (side stones passed on one machine only) and `to_mesh` collapses a
   2.5 um pinch (C0045) `96b28d6f`; box clasp vent 2.0 mm, proved on the written STL files.
 - Box clasp seats: all cut at one level; the 0.008 mm was the check reading a hinge root beside the wall.
-- Box clasp 4.3-5 mm wide bent its spring 0.6-0.8 % (limit 0.42): `plan()` now lengthens the box (4.3 mm: 9.7 -> 11.3).
-  `joints.box_clasp.closure()` declares it to `bench.closures`; passes on the written box and tongue.
-
+- Box clasp 4.3-5 mm strain: one sizing, merge-b's `plan()` (wider box with a guide). My lengthening never fired; dropped.
+- A guided box (4.3 and up) unvented passes `hole.blind_deep` and `hollow.drain`: the gate does not read flat wells.
+  The vent is built at every width and proved by probe at 4.3; the gate itself is not changed.
+- `joints.box_clasp.closure()` declares the clasp to `bench.closures`; passes on the written box and tongue.
 ## Not done / found
 - Line bracelet: written laid out flat, so its clasp is never shut in the file and `Closure` cannot be measured there.
   It stays undeclared (a remark). The closure's strain uses the V's equivalent leaf from `flex_v`: calculated.
 - Lever back, omega: the fitting is bought and not in the file; no body of ours moves, so nothing to declare.
-- Waiting on castings in the light version: the light hinged bangle does not sign today.
 - A job must declare a bangle's halves (`Piece(castings=...)`), else `bench.split` refuses them: 0.11 mm.
 - `split._laid_out` names equal parts by volume only: a pressed left hinge is told as "hoop_l and arm_r".
 - Printer turn bar (5 deg) still fails: halo stud 7.5, chandelier 8.45, climber 5.64 (`test_earrings` CASES).
@@ -30,13 +29,28 @@
   passes and rg173 warns 0.43 under old and new rule alike.
 - web/: no cufflinks or tie bar in its list. `bench/start.py` `ASSUMED_MM` lacks both.
 - Crevices: 5 of 27 gap/rotation cases reach x 0.102 to 0.125 past the test's window.
-
 ## Traps
 - Do not put `engine/cad` on `sys.path` (numba takes `cad/coverage.py` for `coverage`).
 - Swept bracelet facets each carry their own `face_id`: without it the kernel merges and recuts them into nicks.
 - `too_fine` samples the skin: a sliver right under the limit is found on one mesh and missed on the next.
 - The bangle tests take 11 and 8 minutes, the box clasp 8.
 - Stud 7 of the omega pave field sits at 7.96 % sunk (limit 8): two beads crowd it.
+## Later findings (AVX off: `NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR" OPENBLAS_CORETYPE=Haswell
+NUMBA_CPU_NAME=haswell`)
+- Pendant job red on GitHub: two needles back to back, mended in `export.flip_needles`.
+- Shape, weight and verdicts of N6 and rg154 match with AVX-512 on and off. Warnings did not: `trimesh.split` ordered
+  faces by CPU. Now one order (`engine/shells.py`). N6's thin patches still vary with the sample seed (0-2 patches,
+  0.17-0.25): casting told.
+- rg154 drops a sliver under 1e-6 mm3 clear of pegs and stones (it touches the tongue face); shapes unchanged.
+- N6 fails `delivery`: it declares no castings (piece-1 adds that at the last re-sign).
+- `seats.cabochon_seat` cuts the 0.04 its record claims; `gem_fit` says why a record is refused. `rehearsal_r4`, `r5`
+  change shape (0.7 and 0.15 mm3 less), not re-signed.
+- The light hinged bangle signs. Two faults: `split._differs` slid a casting off the body it lay on; the scoop's mouth
+  was narrower than the scoop (`lighten._carried_out`). It saves only 0.2 % (4.5 mm3, about 0.07 g).
+- Flat wells: planted pair in `handover/night/flat_wells_box.py` for the checks session.
+- Line clasp: `joints.box_clasp.measured_apart(width, karat)` gives (failing, sheet line). Holds at 18k; at 14k, 21k,
+  22k the cast tongue is said not to hold (its spring must be cold worked sheet). The line bracelet casts it.
 
-## Next
-- Declare the closures once the fields land; then the light bangle.
+- rg154's auto band (`shank_star`): the bright cut left the band's corner as a 0.095 fin beside every row stone. Cut off
+  along the row (`_edge_cuts`, on the band's solid only); smallest rim 0.179, US 3-13. `cad/test_shank_star_lip`.
+  Not a fin, not mended: at US 4 a leaf edge leaves a 0.01 air slit against the band's side.

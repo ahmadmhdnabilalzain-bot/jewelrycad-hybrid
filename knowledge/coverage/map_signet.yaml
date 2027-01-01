@@ -91,3 +91,4 @@ places:
   axes: [karat]
   rows: [signet_alloy_wear]
   state: weak
+- {decision: trade and rare builds of signet, axes: [detail], rows: [niello_on_gold], state: weak}

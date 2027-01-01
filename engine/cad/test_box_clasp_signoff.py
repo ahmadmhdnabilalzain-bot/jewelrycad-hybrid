@@ -61,7 +61,10 @@ def test_the_box_without_its_core_vent_is_refused():
 
 
 def test_the_written_box_and_tongue_close_hold_release_and_drain():
-    """The founder's lead: a window in the wrist face, proved on the files a caster gets."""
+    """The founder's lead: a window in the wrist face, proved on the files a caster gets. At 4.3 the box is widened and
+    has a guide: its well is flat, and neither hole.blind_deep nor hollow.drain sees it shut, so the vent is proved
+    here by probe."""
+    assert BC.plan(4.3).guide
     joint = J.box_clasp(4.3)
     with tempfile.TemporaryDirectory() as tmp:
         back = {}
@@ -120,8 +123,8 @@ def test_the_declared_closure_holds_opens_and_springs_on_the_written_files():
 
 
 def test_no_width_of_box_clasp_takes_a_set():
-    """A narrow tongue's base leaf is thickened to fill the box, and stiffened it threw the bend into the catch leaf:
-    0.6 to 0.8 % between 4.3 and 5 mm wide, at the length the builder chose itself."""
+    """A base leaf thickened to fill a 4.3-5 mm box threw the bend into the catch leaf (0.6-0.8 %): such a box is
+    widened for a guide instead (joints.box_clasp.plan)."""
     for karat in (14, 18):
         for width in (4.0, 4.3, 4.6, 5.0, 5.5, 6.36, 10.5):
             p = BC.plan(width, karat)
