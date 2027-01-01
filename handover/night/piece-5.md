@@ -1,12 +1,13 @@
 # piece-5: met450957, met238030, N7 (r3 to r7 set aside)
 
 ## State
-- **met238030**: signed in both weights and delivered: 24.83 g, light 22.39 g (9.8 % less, all from the inside of the shell), nothing failing.
-  Bought pin back, proved on both written files to open, shut and hold. Pictures in `agent/pieces/met238030/judge/`. Not judged on this build.
-  The bare patch by the right eye is the photo's own (every rope there has its rope in the build).
-- **met450957**: new version signed in both weights and delivered: 25.90 g, light 24.70 g (4.6 % less), nothing failing. Drawn engraving, no
-  inner strips, D opening (size = largest circle, 21.60 mm), new faces. Pictures in `agent/pieces/met450957/judge/`. Not judged on this build.
-- N7: in work, not signed: 35.1 g, light 31.1 g; three openings do not yet show what the photo shows, stones' seats not read by the check.
+- **met238030**: rebuilt from judge 1's card, signed again in both weights: 24.33 g, light 21.86 g (10.2 % less, all from the inside), nothing
+  failing. No wall under 0.25 mm, no metal counted twice, pin proved on both written files. Pictures in `agent/pieces/met238030/judge/`. Not judged on this build.
+  Open: the beak is one severe mass (104 mm3), it needs its own feeder from inside; gaps down to 0.07 mm between ropes may fill.
+- **met450957**: in rebuild, not signed; the record and the pictures in its folder are of the old build. New: the plate is a relief from the traced lines
+  (`relief.py`, `plate_lines.json`), new faces, corner posts, hands, straighter lower band, `photo.yaml` with the outline.
+- **N7**: last. Its two spring arms (0.5 mm, cast in place, 0.12 mm beside them) are to become hard sheet fitted after casting. At 0.7 mm an arm
+  must be 10.1 mm long, not 8.55, to stay at 0.42 % strain.
 - Engine, own commit 5b261717: a band of an opaque banded agate in the ground's own colour is a note, no opening.
 - Engine, own commit b8bd372: gem `banded_agate`, plating `old_gold`.
 - rehearsal_r3 to r7: set aside by the lead. Their photos are nowhere (git, release file names); r3 is Cleveland Museum

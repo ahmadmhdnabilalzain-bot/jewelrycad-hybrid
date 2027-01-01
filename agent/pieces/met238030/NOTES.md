@@ -4,16 +4,21 @@
 New York, 2014.713.10. Credit line: **Gift of Judith H. Siegel, 2014**. https://www.metmuseum.org/art/collection/search/238030
 The record says `isPublicDomain: true` (read 2026-12-22). Photos used: DP-12990-011.jpg (front), SF2014_713_10_img2.jpg (back).
 
-- **Signed, both weights**, nothing failing: standard 24.83 g, light 22.39 g (2.44 g, 9.8 % less), 18k yellow, 41.32 x 35.15 x
+- **Signed, both weights**, nothing failing: standard 24.33 g, light 21.86 g (2.47 g, 10.2 % less), 18k yellow, 41.32 x 34.99 x
   11.07 mm; the museum's: 41.3 x 34.9 x 11.2 mm. The light one's shell is 0.55 mm for 0.68 mm, taken from the inside only; every
-  outer face is the same (`shown_loss` finds nothing). About 32 minutes and 7 GB for both.
+  outer face is the same (`shown_loss` finds nothing). About 28 minutes and 7 GB for both; nothing heavy beside it.
+- Both written files: one closed body, no metal counted twice, no wall with near parallel faces under 0.25 mm (the true-wall reader
+  finds none), pin trial without a failure.
 - 10 of 10 casting machines, 4 of 10 printers (six refuse details of 0.03 to 0.04 mm between the rope's strands).
-- Told by the check, not refused: patches from 0.19 mm, 30 blades from 0.19, bars from 0.26, tips from 0.34; a gap of 0.07 mm that
-  may fill; 11 masses that need a feeder (12, light 12 to 13, of at most 13); a stone goes in with 0.04 mm to spare.
-- **Pin**: a bought pin back, as on the photo of the back: joint, stem and safety catch soldered on two cast pads. To open, turn the
-  catch's ring, then swing the stem out. Tried on both written files: shut, the stem sits 0.05 mm from the catch and 1.05 mm off
-  the shell; with the ring shut a stem turned 3 degrees runs into the catch on either side; with the ring turned it swings 90
-  degrees and touches nothing. The same trial fails, as it must, with the pin 1 mm too deep or 1.5 mm off its pads.
+- Told by the check, not refused: blades and sheets from 0.30 mm, bars from 0.37, tips from 0.35; gaps down to 0.07 mm that may
+  fill; 11 feeders (limit 16); **one severe mass, the beak**: 104 mm3 behind the nostrils, 2.9 mm thick on a far thinner shell: the
+  caster must put a feeder on it, from inside. A stone goes in with 0.04 mm to spare.
+- **Pin**: a bought hinge and safety catch, soldered on two cast pads that stand on ledges at the rim, as on the photo of the back; the
+  pin lies outside the rim, so the cloth lies over the back. Order: cast, solder hinge and catch, rivet the stem through the hinge, set
+  the stones. To open, turn the catch's ring by its thumb-piece, then swing the stem out. Tried on both written files: it shuts, is
+  held, swings open and touches nothing.
+- The bowl behind is one smooth hollow with a dent behind the beak; the stones' rooms are blind, open to the front only.
+- The nostrils' wire is half sunk in the beak: standing free it was a wall of 0.42 mm beside the pocket, which the sign-off refuses.
 - The pictures in `judge/` are `bench.judging.pack` on the written STL, nothing painted. Eyes: `banded_agate`, two 8.0 mm cabochons.
   Recesses and sheets: `old_gold`; the inside of the shell stays plain.
 - The smooth patch outside the right eye **is the photo's own**: laid over the photo at full size, every rope there has its rope in
@@ -28,8 +33,8 @@ Against the photo, worst first:
 5. The ears' floor is lighter than the photo's near-black one.
 
 Decided, not seen: the depth of the dome and the side view of the beak (only the total height is known); how it flows into the
-head; shell thickness; the rise of a feather over the next (0.16 mm); nostrils as 1.2 mm pockets; six feathers of the last row by
-the beak, of which the photo shows only the tips; how uneven the ears' grains lie; the open holes under the stones.
+head; shell thickness; the rise of a feather over the next (0.16 mm); nostrils as 1.2 mm pockets, a little slimmer than the photo's black; six feathers of the last row by
+the beak, of which the photo shows only the tips; how uneven the ears' grains lie.
 
     .venv/bin/python agent/pieces/met238030/build.py DP-12990-011.jpg out/
 
