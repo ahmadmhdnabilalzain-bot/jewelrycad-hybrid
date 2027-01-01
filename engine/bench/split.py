@@ -1121,8 +1121,9 @@ def parts_list(order, plan: Plan) -> tuple[list[dict], dict]:
     return rows, {'castings_g': round(castings, 3), 'solder_g': round(solder, 3), 'finished_g': round(castings + solder, 3)}
 
 
-def sheet(order, plan: Plan, stones=(), bought_g: float = 0.0) -> list[str]:
-    """The spec sheet's lines: parts, weights, the finished whole, how they are joined."""
+def sheet(order, plan: Plan, stones=True, bought_g: float = 0.0) -> list[str]:
+    """The spec sheet's lines: parts, weights, the finished whole, how they are joined. `stones`: the piece's stones, or
+    False for a piece with none; `bought_g`: grams of gold in the bought parts fixed in it (bushes among them)."""
     rows, total = parts_list(order, plan)
     out = [f"part {r['name']}: {r['count']} x {r['grams']:.2f} g" + (f" (also {', '.join(r['also'])})" if r['also'] else '')
            for r in rows]
@@ -1142,14 +1143,15 @@ def sheet(order, plan: Plan, stones=(), bought_g: float = 0.0) -> list[str]:
         out.append(f'seam strength: {a} to {b}, contact {area:.1f} mm2 within {SOLDER_GAP_MM:g}, located: '
                    f'{"yes" if located else "no"}; {how}: about {float(f"{holds:.2g}"):.0f} N{weak}; dental standard, '
                    'estimate, not tested')
-    before = {s.extra.get('set_before') for s in stones} - {None}
+    before = {s.extra.get('set_before') for s in (() if isinstance(stones, bool) else stones)} - {None}
     if before & {n for a, b, *_ in met for n in (a, b, a.split('_', 1)[-1], b.split('_', 1)[-1])}:
         out.append('join: stones are set before this seam: laser weld it, or put a heat shield on the stones')
     bare = lambda n: n.split('_', 1)[-1]
     out += [f'polish: access at joint {bare(a)} to {bare(b)}: not measured' for a, b in plan.joints]
     if not plan.joints and len(plan.parts) > 1:
         out.append(f"polish: access at the joints of {', '.join(n for n, _ in plan.parts)}: not measured")
-    out += [f'join: {i}. {step}' for i, step in enumerate(plan.steps, 1)]
+    steps = [step for step in plan.steps if stones or not step.startswith(('set the stones', 'set the other stones'))]
+    out += [f'join: {i}. {step}' for i, step in enumerate(steps, 1)]
     out += [f'join: NOT SOLVED: {line}' for line in plan.unsolved]
     return out
 

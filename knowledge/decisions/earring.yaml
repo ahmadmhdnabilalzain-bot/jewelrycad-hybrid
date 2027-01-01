@@ -486,3 +486,16 @@ decisions:
     basis: ear_hollow_back, ear_weight_two_grades; our judgement
     agrees: []
     supersedes: []
+
+  threader_earring_build:
+    question: How long is a threader earring and how does it stay in the ear?
+    when: threader, ear thread or pull-through chain earring
+    for:
+    - earring.threader
+    page: agent/skills/findings.md#Ear wires, lever back, omega back, studs
+    answer: Bought chain 40-120 long, 0.8 to 1.2 gauge, one end stiffened as a post; about half hangs each side (60
+      gives near 29). Stop bead 3-4 so it cannot pull through; under 2.5 can slip. Ask and measure the wanted drop
+    grade: C
+    basis: https://holycome.com/blogs/news/threader-earrings-guide opened (seller page)
+    agrees: []
+    supersedes: []

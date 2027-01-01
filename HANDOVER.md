@@ -8,20 +8,54 @@ Read in this order: this page; [handover/CHAT.md](handover/CHAT.md) (every messa
 [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #120); [handover/sessions/](handover/sessions) (one page a session:
 hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.md). Older detail: [handover/HISTORY_2026-12-23.md](handover/HISTORY_2026-12-23.md).
 
-## Newest state: 31 December, 18:30 UTC (read this first; the 15:05 state below it holds where not replaced)
+## Newest state: 1 January, 00:45 UTC (read this first; the 23:00 state below it holds where not replaced)
 
-- **Pieces. Recorded as finished: 2.** The stud earrings N6 (1.697 / 1.653 g) and the flower ring rg154 (shape 069e16b3a1193885, 1.637 / 1.543 g):
-  3 of 3 judges yes in both weights, every remark closed. **Nothing cast yet.** Both still have to pass the coming check for stray rods (below).
-  Closest behind: rg173 (stronger band 199e26265705953d; judge-1 yes, judge-4 and its builder's last hash to come), rg230 (eae80f19: 3 yes, one small last
-  pass, then a look at that spot). With the judges: rg158 (d424dccd), rg193 (b8eecb53), kada met446732 (08e659f3), parrot rehearsal_r2 (76096149).
-  The owl met238030 (ba92d8f7): judge-1 same piece yes, luxury not yet; being rebuilt from the card. Panther and N5 frozen (founder).
+- **Tip c5b6ee22 + this page.** In it since 23:00: hoops proved to snap shut on a customer's order, sprung from 17.6 mm outside (21.8 in 22k), below that a bought
+  click catch (`test_hoop_job`); claw feet and swivel bushes; **the bezel hold check** (`engine/bench/held.py`: over 90 degrees bare in one stretch or under 60 % held is
+  refused; `open_bezel` declares the exception); no Python file may define a name twice. CI run 53060589026 is on 7d4cb77e, one package earlier.
+- **Next packages:** reds cad15972 (one box clasp sizing, `box_clasp.plan`), then casting's wall rule, weights of loose parts (claude/night-parts), kinds, wax items.
+- **Thin-wall ruling, final:** true walls (faces within 20 degrees of parallel, summed over patches) under 0.25 mm refused from 0.25 mm2 up; 0.20 at a stone's rim;
+  within 0.005 counts as reaching it; bought wire is not read; our own meshes too. Raised edges with thick gold behind them are not walls (griffin).
+- **Judging.** rg193 (eea0a932): judges 1, 2, 5 yes twice, judge-6 (never saw it) is the last. Signet r1 (6d9a8dbe): judges 4, 2 yes twice, judge-5 fresh is the
+  last; three lines of its papers to correct, then signed once. rg230: judge-4 (fresh) sends back one curl. Ram: judge-5 same piece yes, luxury not yet.
+  A piece is recorded only with a yes from a judge who never saw it. **Recorded as finished: 3** (N6, rg154, rg173).
+- **Hole still open:** a flat blind well (8.9 x 3.6 x 2.0) passes `hole.blind_deep` and `hollow.drain`; the checks session has it, reds leaves the planted case.
+- **Pool count, fourth set:** 74.3 % fit, 14.0 weak, 11.3 missing or hidden (limit 2 to 3); its gaps are being closed, then a fresh count.
+- **The platform limits how many sessions run at once:** a message may be "stored" and not start; ask again later with one short line.
+
+## Earlier state: 31 December, 23:00 UTC (the 21:30 state below it holds where not replaced)
+
+- **Tip ed605f8a**, CI run 53052108825 on it. In it since 21:30: thin claws are refused (`engine/bench/claw_size.py`), black reflections are no holes
+  (`break_through`), closures B with hinge steps of 0.25 degrees and the locket's sprung lid, the knowledge pool's two rounds after the third count
+  (saved by the founder's own word; PR 561). Run 53042166273 on ea470cae: 64 of 66 green, the one real red (`test_upright`) mended.
+- **Next package:** 603cf011 = the tip + reds fb1d25b3 (box clasp spring, `gem_fit` proofs, `export.flip_needles`) + checks 3877fdfd ("film or flap").
+- **Reds that came and went were the CPU:** with AVX-512 off (`NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR" OPENBLAS_CORETYPE=Haswell
+  NUMBA_CPU_NAME=haswell`) the same build has other faces. Whether `shape` in sign_off.json stays the same is being checked (reds).
+- **Real thin walls the sign-off passes today** (0.18 rims on ring008, 0.13 lip on glbr0031, 0.05 strips on r5, 0.12 floors on r6): draft rule under 0.25
+  refused, rims round a stone under 0.20, area from casting's table (`handover/night/casting-walls.md` on claude/night-casting), the lead rules after it.
+- **`seats.cabochon_seat` leaves no room for its stone** though its record says 0.04 (reds has it).
+- **With judges:** ram met547771 (0460a761; 5 and 3), rg230 (13ce87bd; 3, then 5), rg193 (eea0a932; 1, 5, then 4). A piece is recorded only with a yes from a
+  judge who never saw it before. ring008: judge-2 yes, judge-5 not yet, being rebuilt.
+- **Weight fix** (bought parts, other metals, seam strength; claude/night-parts 5cc058f2, unproven) and the bezels' hold are in their long runs.
+- **Pool count, fourth set:** a fresh session measures ed605f8a. Open with the founder: N5's files, the panther's origin, access to Wikimedia Commons, `main`.
+
+## Earlier state: 31 December, 21:30 UTC (the 15:05 state below it holds where not replaced)
+
+- **Pieces. Recorded as finished: 3.** The stud earrings N6 (1.697 / 1.653 g), the flower ring rg154 (shape 069e16b3a1193885, 1.637 / 1.543 g) and the
+  seven-stone ring rg173 (shape 199e26265705953d, 1.286 / 1.226 g): 3 of 3 judges yes in both weights, every remark closed. **Nothing cast yet.** All
+  three are signed again once the tools stand still (stray rods, hold of bezels, short thin necks: all three checks are being built).
+  Closest behind: rg193 (f3f39e01, signed; judges 1, 2 and 5 look at it), rg230 (last pass being signed), then rg158 (d424dccd).
+  Rebuilding from a judge's card: pendant met447021 (its nine flat stones had no gold over them: no check saw it), kada met446732 (muzzles approved by
+  the lead at 1ce9209e), signet rehearsal_r1, parrot rehearsal_r2, owl met238030, ring met450957. Panther and N5 frozen (founder).
 - **Stray rods:** `export.seal_pinches` lays a rod wherever two surfaces only just touch; the owl had 226, visible, one on a stone's seat. A check
   (`engine/bench/stray_rods.py`) is being built by the AI pictures session, with a table over all stored pieces. The cure is in the drawing: let parts
   sink into each other by 0.05 mm.
 - **Merged since:** splitting into parts (944861c1), closures A (what keeps it shut, how it opens, can the pins go in), the box clasp and one-wall
   rings, the shorter design brief, rg154's record, 64 shards. **Closures:** undeclared is a remark until builders declare; measured or declared and false refuses.
-- **Under test here:** merge-b 075ab98f (line, station and tennis bracelets sign in standard weight; no light version yet, and 21 and 23 stones
-  against 26 and 28 read off the photos: both open). **Ready to merge after it:** ce6a82da (Turkish, Gulf and Islamic rows on the pages of every kind).
+- **Merged since 18:30:** no false empty seats (night-seat-gate f5314938), wax lines on the sheet, stone count line, open grooves are no hollow and a
+  clipped corner is no wall (night-casting 18142dbc), light holes stop above a narrow band (night-merge-b c8ce63ab), the locket's two castings.
+- **Being built:** tennis and line bracelets at the photo's pitch and their light versions, then a clasp that carries stones (merge-b); the hold of every
+  bezel all round (seat gate); short thin necks, `castability.thin_patches` drops places under 0.25 mm2 (casting); snaps of hoops and lockets (closures).
 - **CI:** run 53005483844 on fd51d9e9: 56 of 60 shards green. Red, each owned: test_nonring_job_pendant and test_pendant_types (reds),
   test_bench_side_by_side (casting), test_reading_heads rg180 (merge-b).
 - **Knowledge pool:** the session's save was refused again. Its rows, the corrected Qatar source (our link is a cancelled Saudi regulation) and the
