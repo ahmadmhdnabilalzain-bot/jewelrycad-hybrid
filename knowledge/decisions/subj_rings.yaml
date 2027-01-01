@@ -57,14 +57,14 @@ decisions:
     - ring.fashion.motif
     - ring.cocktail
     page: agent/skills/shanks.md
-    answer: Inner band with a raised rim each side holds an outer band. Radial gap 0.15 to 0.3 mm, 0.2 each side, outer band
-      1.0 or more. Make one rim as a separate ring soldered or laser-closed after the spinner is on, or cast with 0.3 to 0.4
-      gaps all round; no stones on the turning edge; ask the caster
-    short: Inner band with rims holds the outer; gap 0.15 to 0.3 radial, 0.2 each side; outer 1.0 or more; rim added after
-      or cast with 0.3-0.4 gaps; no stones on the turning edge; ask the caster.
+    answer: 'Inner band with a raised rim each side holds an outer band. Radial gap 0.15 to 0.3 mm, 0.2 each side, outer 1.0
+      or more. Add one rim after (soldered or laser), or cast with 0.3 to 0.4 gaps; some casters (Cooksongold) refuse moving
+      parts in one: ask the caster first. No stones on the turning edge'
+    short: Inner band with rims holds the outer; gap 0.15 to 0.3 radial, 0.2 each side, outer 1.0+; rim added after, or cast
+      with 0.3-0.4 gaps, some casters refuse; no stones on turning edge; ask the caster.
     grade: C
-    basis: Working Silver and Orchid threads (base band with flared edges), search summaries, page not opened; gaps are our
-      judgement; ask the caster
+    basis: 'opened pages: cooksongold.com precious-metal casting design guidelines (no moving parts in one cast), shapeways.com/materials/gold
+      (0.3 clearance); radial gaps are our judgement'
     agrees: []
     supersedes: []
 
@@ -90,13 +90,14 @@ decisions:
     for:
     - ring
     page: agent/skills/shanks.md
-    answer: 'Measure the segment itself, never guess from the usual size: often about 1 to 2 US sizes under, inside about
-      13 to 15.5 mm. Band 1.0 to 2.0 wide, 1.0 deep, no high head; an open back (gap 2 to 4 mm) lets it ease over the knuckle.
-      Sizes swell by day: ask the wearer to measure'
+    answer: 'Measure the segment itself, never guess: often 13 to 15.5 mm inside (about 1 to 4 US sizes under). Band 1.0 to
+      2.0 wide, 1.0 deep, no high head; an open back (gap 2 to 4 mm) lets it ease over the knuckle. Sizes swell by day: ask
+      the wearer to measure'
     short: Measure the joint, never guess; often 1 to 2 US sizes under, inside about 13 to 15.5 mm. Band 1.0-2.0 wide, 1.0
       deep, no high head; open gap 2 to 4 mm; ask the wearer.
     grade: C
-    basis: our shop judgement; no midi size chart found; measure the wearer
+    basis: arithmetic on ring sizes (cooksongold.com ring sizing guide for method); range, band and gap are our judgement,
+      on no page opened; measure
     agrees: []
     supersedes: []
 
@@ -153,13 +154,11 @@ decisions:
     - relief.sigil
     - motif.lettering
     page: agent/skills/shanks.md
-    answer: 'Two or three levels: ground, main charge about 0.3-0.4 mm above it, fine detail 0.1-0.15 over the charge; total
-      about 0.4 to 0.5. Seals cut in reverse go 0.6 to 1.0 deep. No line under 0.15 wide; no undercut, or the wax tears. Keep
-      the face 1.5 mm or more under the levels; ask the engraver and measure'
-    short: 'Levels: ground, charge 0.3-0.4, detail 0.1-0.15 more, total 0.4 to 0.5; seals 0.6 to 1.0 deep; no line under 0.15,
-      no undercut; 1.5 face left under; ask the engraver.'
+    answer: 'Levels: ground, charge 0.3-0.4 above, detail 0.1-0.15 more; total 0.4 to 0.5. Cast lines 0.3 wide or more, 0.15
+      only if hand cut. Seals reversed 0.6 to 1.0. No undercut; keep 1.5 under the levels; ask the engraver and measure'
     grade: C
-    basis: signet_relief_and_border and signet_engraving_depth rows; level split is our judgement; ask the engraver
+    basis: 'opened pages: cooksongold.com precious-metal casting design guidelines (cast lines 0.3 minimum); level split,
+      seal depth and face are our judgement; ask the engraver'
     agrees: []
     supersedes: []
 
@@ -171,13 +170,12 @@ decisions:
     - relief.sigil
     - motif.lettering
     page: agent/skills/shanks.md
-    answer: 'Redraw as line art at ring size: drop strokes under 0.15 to 0.2 mm, join thin parts, three tones at most, test
-      print at 1:1. Arms and logos can belong to a person or firm: ask that the customer has the right, and never copy a brand''s
-      protected design; measure on the print'
-    short: 'Line art at ring size: drop strokes under 0.15 to 0.2, three tones at most, test 1:1; customer must have the right
-      to arms or logo; never copy a brand design; measure.'
+    answer: 'Redraw as line art at ring size: for casting thicken or drop strokes under 0.3 mm; 0.15 to 0.2 only if hand engraved.
+      Three tones at most, test print 1:1. The customer must have the right to arms or logo; never copy a brand''s protected
+      design; measure the print'
     grade: C
-    basis: our shop judgement; smallest detail from signet rows; ask the customer
+    basis: 'opened pages: cooksongold.com precious-metal casting design guidelines and shapeways.com/materials/gold (0.3-0.35
+      minimum detail); hand figures and tones are our judgement'
     agrees: []
     supersedes: []
 
@@ -205,11 +203,11 @@ decisions:
     for:
     - every
     page: agent/skills/shanks.md
-    answer: 'At least 0.3 mm deep and 0.25-0.3 wide when cast, since finishing takes about 0.1 mm and shallow grooves vanish;
-      hand or laser engraved after polish may be 0.15-0.25. Keep 0.9 mm metal under. Sharp floors fill: slope walls slightly;
-      ask the caster or engraver'
+    answer: 'Cast: at least 0.3 wide and deep (Shapeways gold 0.35), not over 0.5 deep, 0.3 between letters; finishing takes
+      about 0.1. Hand or laser after polish: 0.15-0.25 deep (ours). Keep 0.9 mm under; slope walls; ask the caster or engraver'
     grade: C
-    basis: casting_and_finishing (0.1 mm finishing) and inside_inscription_size; ask the caster
+    basis: 'opened pages: cooksongold.com precious-metal casting design guidelines, cooksongold.com casting design tips, shapeways.com
+      gold and silver; hand depth and 0.9 under are our judgement; ask the caster'
     agrees: []
     supersedes: []
 

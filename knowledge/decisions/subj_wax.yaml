@@ -21,13 +21,11 @@ decisions:
     for:
     - every
     page: knowledge/expert/gold_production/engine_defaults.yaml#export.mesh
-    answer: Chord (surface) deviation 0.005 mm, our export. Outside tables allow 0.005 to 0.02 mm with an angle near 15 degrees.
-      Above 0.02 facets can show on polished curves. Cut a huge file by decimating flat areas, never seats or claws; ask the
-      caster for his file limit
-    short: Surface deviation 0.005 mm (ours); outside tables 0.005 to 0.02 mm, angle about 15 degrees; above 0.02 facets can
-      show. Decimate flats, never seats or claws; ask the caster.
+    answer: 'Chord deviation 0.005 mm, our export. From 0.005 to 0.02 is ours as the usable range: coarser may facet polished
+      curves; that limit and the 15 degree angle are unverified. Decimate flats only, never seats or claws; ask the caster
+      for his file limit.'
     grade: C
-    basis: engine_defaults export.mesh; Alibre export table search summaries, page not opened; ask the caster for his limit
+    basis: 'our judgement: no page opened states the figures; ask the caster'
     agrees:
     - at: knowledge/expert/gold_production/engine_defaults.yaml#export.mesh.chord_tolerance_mm
       value: 0.005
@@ -35,7 +33,8 @@ decisions:
 
   file_names_and_part_list:
     question: How do I name the files and bodies, and what goes on the part list?
-    when: handing a job to a caster or setter, several parts or variants
+    when: handing a job to a caster or setter, several parts or variants, how to name the files for the factory so loose stones
+      and findings do not get mixed
     for:
     - every
     page: agent/skills/machines.md
@@ -55,13 +54,10 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: Split where metals change colour or karat, where a part blocks the setter or the polisher, at hinges and moving
-      joints, or to fit the printer and feed metal. Cut on a hidden flat face, add a peg and hole to locate, 0.08 to 0.13
-      mm clearance, and say on the sheet who solders or lasers; ask the caster
-    short: Split at a colour or karat change, where polisher or setter cannot reach, at joints, or for printer size. Hidden
-      flat face, locating peg, 0.08 to 0.13 mm clearance; say who solders; ask the caster.
+    answer: Split where metals change colour or karat, where a part blocks setter or polisher, at joints, or for printer size.
+      Hidden flat face, locating peg and hole, 0.08 to 0.13 mm clearance (ours, test fit); say who solders; ask the caster.
     grade: C
-    basis: our shop judgement; clearance from separate_part_gap; ask the caster which parts he wants loose
+    basis: 'our judgement: no page opened states the figures; ask the caster'
     agrees: []
     supersedes: []
 
@@ -71,13 +67,12 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: 'Two alcohol (IPA) baths: 5 min agitated, then 5 min in a clean second bath (Formlabs castable resins); flush
-      holes and seats with a soft brush or syringe. Over 5 % resin in the IPA leaves it tacky: change it. Dry fully, 30 min
-      or compressed air. Your resin maker''s sheet wins; ask the caster'
-    short: 'IPA 5 min, then 5 min in a clean second bath; flush holes and seats. Over 5 % resin in the IPA leaves tacky: change
-      it. Dry fully (30 min or air). Maker''s sheet wins; ask the caster.'
-    grade: C
-    basis: Formlabs Form Wash time settings and Castable Wax guides, search summaries, page not opened; ask the caster
+    answer: 'Castable Wax 40: IPA 5 min, then rinse in fresh IPA; flush holes and seats. IPA above 5-10 % resin can leave
+      parts tacky; replace by 10-12 %. Dry until all solvent is gone, compressed air in hollows. Maker''s sheet wins; ask
+      the caster.'
+    grade: B
+    basis: 'opened pages: s3.amazonaws.com20Wash%20Time%20Settings/FormWashSettings.pdf, formlabs.com/global/support/Form-Wash-Time-Settings/,
+      formlabs.com/support/Measuring-IPAs-Resin-Concentration/; figures not on them are marked ours; no code holds it'
     agrees: []
     supersedes: []
 
@@ -87,13 +82,12 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: 'Follow that resin''s sheet; makers differ. Formlabs Castable Wax 40: no post-cure needed, optional up to 30 min
-      with no heat for bulky parts. Some resins require heat and UV. Cure dry and only after full drying; under-cure leaves
-      soft, distorting patterns, over-cure can make them brittle; ask the caster'
-    short: 'Maker''s sheet decides. Castable Wax 40: no post-cure needed, optional up to 30 min, no heat; others may need
-      heat and UV. Dry before curing; ask the caster.'
-    grade: C
-    basis: Formlabs guides, search summaries, page not opened; effect of over and under cure is our judgement; ask the caster
+    answer: Maker's sheet decides. Formlabs lists no post-cure setting for Castable Wax 40; optional curing adds handling
+      strength only. Older Formlabs Castable Resin needs light and heat, 60 C for at least 4 hours. Dry fully first; ask the
+      caster.
+    grade: B
+    basis: 'opened pages: formlabs.com2nd-Generation-time-and-temperature-settings/, formlabs.comn-to-casting-for-3d-printed-jewelry-patterns/,
+      formlabs.com/uk/support/Using-Castable-Resin/; figures not on them are marked ours; no code holds it'
     agrees: []
     supersedes: []
 
@@ -119,13 +113,12 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: 'Missing claws or beads: an island without support. Split layers or a fallen part: weak supports, dirty tank film,
-      pauses. Bulge or hole in a hollow: cupping, add a drain or tilt. Steps: tilt 40 to 70 degrees or thinner layer. White
-      bloom: poor wash. Warped flat part: stand it at an angle; measure again'
-    short: 'Missing claws: unsupported island. Split layers: weak supports or dirty tank. Cupping: drain or tilt. Steps: tilt
-      40 to 70 degrees, thinner layer. White bloom: poor wash; measure again.'
-    grade: C
-    basis: resin print troubleshooting pages, search summaries, page not opened; measure the part and reprint a test
+    answer: 'Missing claws: unsupported island. Split layers or fallen part: weak supports, dirty tank film, pauses. Cupping:
+      drain or tilt. Steps or warping: tilt about 45 degrees (Formlabs; 30-45 for many jewelry models) or thinner layer. White
+      bloom: poor wash. Measure again.'
+    grade: B
+    basis: 'opened pages: formlabs.com/support/software/model-orientation/, formlabs.comn-to-casting-for-3d-printed-jewelry-patterns/;
+      figures not on them are marked ours; no code holds it'
     agrees: []
     supersedes: []
 
@@ -135,13 +128,11 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: Keep patterns dry, cool, out of sunlight and UV (a closed box), away from heat that sags thin parts, and invest
-      within a few days; old resin patterns turn brittle. Keep resin in its closed bottle, shaken before use, inside the maker's
-      date. No published shelf time for finished patterns
-    short: Dry, cool, dark, closed box; invest within a few days, old patterns turn brittle. Resin closed, shaken, inside
-      its date. No published shelf time for finished patterns.
-    grade: C
-    basis: our shop judgement; searched 1 January, nothing published for finished patterns; ask the caster
+    answer: Keep patterns dry, cool, dark, boxed, away from heat. Formlabs says True Cast Resin prints can be cast up to six
+      months after printing; for other resins ask the maker and invest soon. Resin closed, shaken, inside its date.
+    grade: B
+    basis: 'opened pages: formlabs.comIntroduction-to-casting-with-Formlabs-resins/; figures not on them are marked ours;
+      no code holds it'
     agrees: []
     supersedes: []
 
@@ -209,12 +200,12 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: 'Vulcanised rubber needs about 150 C and pressure: use it on metal masters or a resin the maker rates for it.
-      Fragile resin or wax masters: room-temperature (RTV) silicone, shrinking about 1-3 % to the casting. Best practice:
-      cast the print in silver, finish it, mould that; ask the caster'
+    answer: 'Vulcanised rubber needs pressure and about 154 C (natural; silicone 165-177 C): use metal masters or a resin
+      rated for it. Fragile resin or wax: RTV silicone, allow about 1-2 % to the casting (Orchid post). Best: cast in silver,
+      finish, mould that.'
     grade: C
-    basis: rubber maker pages and Orchid threads, search summaries, page not opened; vulcanising temperature from rubber_mould_from_master;
-      ask the caster
+    basis: 'opened pages: ganoksin.com/article/natural-rubber-silicone-rubber/, orchid.ganoksin.com/t/casting-shrinkage/48368;
+      figures not on them are marked ours; ask the caster'
     agrees: []
     supersedes: []
 
@@ -224,14 +215,14 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: 'Ship true size (1.000) unless asked. Asked: printed pattern cast direct x1.02 (1.015-1.02; one guide says 1.01
-      for gold and silver). Vulcanised rubber route x1.06 (1.05-1.07, some to 1.10). RTV route x1.02 (1.01-1.03). One factor
-      once; scale metal, never the stones; ask the caster'
-    short: 'Default 1.000. Asked: direct print x1.02 (1.015-1.02; one guide 1.01 gold, silver); vulcanised x1.06 (1.05-1.07,
-      to 1.10); RTV x1.02 (1.01-1.03). Once, metal not stones; ask the caster.'
+    answer: 'The file ships at 1.000 and the caster scales. Only if asked: printed cast direct x1.02 (1.015-1.02, ours; one
+      forum caster x1.03); vulcanised rubber x1.06 (1.05-1.07, some to 1.10); RTV x1.02 (1.01-1.03). Once, metal not stones;
+      ask the caster'
+    short: 'File ships 1.000, caster scales. If asked: direct x1.02 (1.015-1.02; one x1.03); vulcanised x1.06 (1.05-1.07,
+      to 1.10); RTV x1.02 (1.01-1.03); once, metal not stones; ask caster.'
     grade: C
-    basis: shrinkage_by_route and engine on_request 1.02 (range 1.015-1.02); Morris and Watson say 1.01 gold and silver; ask
-      the caster
+    basis: 'opened pages: orchid.ganoksin.com threads 12500, 48368, 42619 (forum only); 1.02 is the engine on_request figure;
+      ask the caster'
     agrees: []
     supersedes: []
 
@@ -241,13 +232,10 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: 'Plain band: one at the heaviest part of the band. Wide or heavy band: two, or one fan-shaped. Long thin wire
-      or chain parts: a gate every 15 to 20 mm along it. Large plate: two or three from one side so metal runs one way. Never
-      onto a seat or ornament; ask the caster'
-    short: 'Band: one at the heaviest part; wide band two or a fan; long thin: a gate every 15 to 20 mm; large plate two or
-      three from one side. Never onto seat or ornament.'
+    answer: 'Plain band: one at the heaviest part. Wide or heavy band: two, or one fan. Long thin wire or chain: a gate every
+      15 to 20 mm (ours, unverified). Large plate: two or three from one side. Never onto seat or ornament; ask the caster.'
     grade: C
-    basis: Orchid and Stuller sprueing notes, search summaries, page not opened; gate spacing is our judgement; ask the caster
+    basis: 'our judgement: no page opened states the figures; ask the caster'
     agrees: []
     supersedes: []
 
@@ -257,14 +245,12 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: 'Feeders at 45 degrees up the trunk, heavy pieces low, pieces 3-5 mm apart, none touching, at least 7 mm to the
-      flask wall (platinum figure, safe for all) and 10-15 mm under the top of the investment. Weigh the tree: wax grams x
-      metal density x 1.1 plus button; ask the caster'
-    short: Feeders 45 degrees, heavy low, pieces 3-5 mm apart, 7 mm or more to the flask wall, 10-15 mm cover on top; metal
-      = wax grams x density x 1.1 plus button; ask the caster.
+    answer: 'Heavy low, thin high, none touching. At least 6 mm wax to flask wall; tree top 13-19 mm below fill level (Ganoksin).
+      Feeders 45 degrees, pieces 3-5 mm apart (ours). Metal: wax grams x density, plus button (one Orchid post adds 25-50
+      %).'
     grade: C
-    basis: Rio Grande platinum sheet (7 mm), Stuller sprueing, search summaries, page not opened; top cover and piece spacing
-      are our judgement; ask the caster
+    basis: 'opened pages: ganoksin.com/article/five-steps-for-successful-investing/, orchid.ganoksin.com/t/wax-to-cast-gold-conversions/27807,
+      formlabs.comn-to-casting-for-3d-printed-jewelry-patterns/; figures not on them are marked ours; ask the caster'
     agrees: []
     supersedes: []
 
@@ -274,12 +260,12 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: 'Better not: each wants its own flask temperature (thin hotter, heavy cooler). If you must, thin pieces high,
-      heavy low, and use the middle temperature. Metal: pattern weight x specific gravity of the alloy (about 15.5 for 18k
-      yellow) plus the sprue button, about 10-20 % spare; weigh and ask the caster'
+    answer: 'Better not: separate flasks. If you must, thin high, heavy low, flask hot enough for the thin (Ganoksin). Metal:
+      wax weight x specific gravity (18k yellow about 15.6) plus sprue and button; one Orchid post adds 25-50 %. Weigh; ask
+      the caster.'
     grade: C
-    basis: Stuller casting tips (flask temperature by section), search summaries, page not opened; spare is our judgement;
-      ask the caster
+    basis: 'opened pages: ganoksin.com/article/sprue-system-design/, orchid.ganoksin.com/t/wax-to-cast-gold-conversions/27807;
+      figures not on them are marked ours; ask the caster'
     agrees: []
     supersedes: []
 
@@ -302,14 +288,12 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: 'Weigh both; add powder to water. Usual water:powder 38-40:100 by weight (R&R PlastiCast 38:100, Ultra-Vest MAXX
-      40:100), working time about 8-9 min: mix, vacuum about 1 min at a rolling boil, pour down the flask side, vacuum again,
-      then leave still. The maker''s sheet wins; ask the caster'
-    short: Powder into water, by weight 38-40:100 (maker sheets), working time about 8-9 min; vacuum about 1 min, pour down
-      the side, vacuum again, leave still. Maker's sheet wins; ask the caster.
-    grade: C
-    basis: R&R / Rio Grande instruction sheets and Ganoksin casting investment article, search summaries, page not opened;
-      ask the caster
+    answer: 'Weigh both; add powder to water. Water:powder about 38-40:100 by weight, working time about 8-9 min (Ultra-Vest
+      MAXX 40:100, 8 min): mix, vacuum 1-2 min to a boil, pour down the flask side, vacuum again, leave still. Maker''s sheet
+      wins; ask the caster.'
+    grade: B
+    basis: 'opened pages: stuller.com/articles/view/investing-and-burnout, ganoksin.com/article/testing-ultra-vest-maxx-investment/,
+      ganoksin.com/article/what-causes-casting-marks/; figures not on them are marked ours; no code holds it'
     agrees: []
     supersedes: []
 
@@ -337,11 +321,10 @@ decisions:
     answer: Diamonds, and most sapphires and rubies without fissures or filling; not emerald, opal, pearl, coral, amber, turquoise
       or treated stones. Use stone-casting investment with boric acid, lower flask temperature (about 482 C) and no water
       quench. Gold and silver only as a rule; ask the caster and the stone dealer
-    short: Diamond, sound sapphire and ruby; never emerald, opal, pearl, coral, amber, turquoise or filled stones. Boric-acid
+    short: Diamond, sound sapphire and ruby; not emerald, opal, pearl, coral, amber, turquoise or filled stones. Boric-acid
       investment, flask about 482 C, no water quench; ask the caster and dealer.
-    grade: C
-    basis: JCK stone-in-place article (482 C) and casting_rules, search summaries, page not opened; list of stones is our
-      judgement; ask the caster
+    grade: B
+    basis: 'opened pages: jckonline.com/?p=37802 (900 F ceiling); the stone list is our judgement; no code holds it'
     agrees: []
     supersedes: []
 
@@ -354,8 +337,8 @@ decisions:
     answer: 'Let it set undisturbed 1 to 2 hours (follow the sheet; some ask overnight), then load damp into the kiln; do
       not bump it. Resin patterns expand and can crack a mould: use an investment made for resin, with the resin maker''s
       schedule; ask the caster'
-    grade: C
-    basis: R&R instruction sheets and resin makers, search summaries, page not opened; ask the caster
+    grade: B
+    basis: 'opened pages: stuller.com/articles/view/investing-and-burnout; no code holds it'
     agrees: []
     supersedes: []
 
@@ -365,11 +348,12 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: Leave about 7-10 mm from wax to the wall and 10-15 mm above the highest piece. Perforated flasks with a paper
-      or tape wrap are for vacuum casting; solid flasks for centrifugal. Vacuum suits mixed gold and silver trees; centrifugal
-      or vacuum-pressure fills fine and platinum work; ask the caster
-    grade: C
-    basis: Rio Grande sheets and casting_rules, search summaries, page not opened; ask the caster
+    answer: Leave at least 6 mm wax to wall, and the tree top 13-19 mm below the fill level. Perforated flasks, paper or tape
+      wrapped, for vacuum; solid for centrifugal. Vacuum suits mixed gold and silver trees; centrifugal or vacuum-pressure
+      fills fine and platinum work; ask the caster.
+    grade: B
+    basis: 'opened pages: ganoksin.com/article/five-steps-for-successful-investing/; figures not on them are marked ours;
+      no code holds it'
     agrees: []
     supersedes: []
 
@@ -379,11 +363,12 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: 'Follow the investment maker''s chart. A published platinum ramp reaches 927 C in about 3.5 hours (Maerz), then
-      cools to flask temperature: 704-860 C heavy, 871-927 medium, 1010 light findings (Rio Grande). Never use a gold gypsum
-      schedule; ask the caster'
+    answer: 'Follow the investment maker''s chart. Published examples differ: one Orchid schedule peaks at 899 C, then casts
+      454 C heavy, 538-593 C thin; a Maerz article gives 454-1093 C flasks by investment and piece. Never use a gold gypsum
+      schedule.'
     grade: C
-    basis: Maerz paper and Rio Grande flask figures, search summaries, page not opened; ask the caster
+    basis: 'opened pages: orchid.ganoksin.comnum-casting-with-ney-centrifugal-machine/7255, ganoksin.comticle/understanding-process-platinum-casting/;
+      figures not on them are marked ours; ask the caster'
     agrees: []
     supersedes: []
 
@@ -393,11 +378,12 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: 'Incomplete: dark or grey sprue hole, black rough casting, short fill from blocked pores: hold longer at peak,
-      more air. Too hot or too fast: gypsum breaks down above about 732 C (brittle gassy metal), boiling wax roughens the
-      surface. Keep the maker''s ramp; ask the caster'
-    grade: C
-    basis: Stuller investing and burnout article (732 C), Ganoksin, search summaries, page not opened; ask the caster
+    answer: 'Incomplete: dark or grey sprue hole, black rough casting, short fill: hold longer at peak, more air. Too hot
+      or fast: gypsum investment need not exceed about 732 C and breaks down near 815 C (brittle gassy metal); boiling wax
+      roughens surfaces. Keep the maker''s ramp.'
+    grade: B
+    basis: 'opened pages: ganoksin.com/article/wax-casting-burnout-cycles; figures not on them are marked ours; no code holds
+      it'
     agrees: []
     supersedes: []
 
@@ -407,12 +393,11 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: At least half new metal (some shops use two thirds for white gold and fine work), scrap pickled clean of investment
-      and oxide, never mixed karats or colours. Add a little boric acid or borax flux; deoxidiser sparingly, halved when scrap
-      is reused again and again; ask your alloy maker or the caster
+    answer: At least half new metal (common practice; two thirds for white gold and fine work is ours), scrap pickled clean,
+      never mixed karats or colours. A little boric acid or borax flux; deoxidiser sparingly, per the alloy maker; ask him
+      or the caster.
     grade: C
-    basis: casting tree row (old at most 50 percent), Otto Frei deoxidiser note, search summaries, page not opened; two thirds
-      is our judgement; ask the caster
+    basis: 'opened pages: orchid.ganoksin.com/t/recycling-metals/7451; figures not on them are marked ours; ask the caster'
     agrees: []
     supersedes: []
 

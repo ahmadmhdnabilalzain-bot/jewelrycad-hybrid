@@ -57,13 +57,14 @@ decisions:
     for:
     - earring
     page: agent/skills/other_pieces.md
-    answer: 'Gauge sets the hole: 16 G = 1.2 mm, 14 G = 1.6 mm, 20 G = 0.8 mm; end balls 3-5 mm. Use internal threading or
-      press-fit so no thread passes the tissue, mirror polish, implant titanium (ASTM F136) or solid 14k+ nickel-free gold,
-      never plated; the piercer gives gauge and length; ask and measure'
-    short: 16 G 1.2 mm, 14 G 1.6 mm, 20 G 0.8 mm; balls 3-5 mm; internal thread or press-fit so no thread passes tissue, F136
-      titanium or nickel-free 14k+ gold, never plated; ask piercer.
+    answer: 'Body gauge: 16 G = 1.2 mm (a jeweller''s B&S 16 is 1.29: order in mm), 14 G = 1.6, 20 G = 0.8; end balls 3-5
+      mm. Internal thread or press-fit so no thread passes tissue, mirror polish, implant titanium (ASTM F136) or nickel-free
+      14k+ gold, never plated; the piercer gives gauge and length; measure'
+    short: 16 G 1.2 mm, 14 G 1.6, 20 G 0.8; balls 3-5 mm; internal thread or press-fit so no thread passes tissue, F136 titanium
+      or nickel-free 14k+ gold, never plated (B&S 16 is 1.29); ask piercer.
     grade: C
-    basis: gauge conversions and APP-style material advice, search summaries, page not opened; ask the piercer
+    basis: 'opened pages: orchid.ganoksin.com gauge conversion thread (14 G, 20 G); 16 G 1.2, balls and material advice on
+      no page opened; ask the piercer'
     agrees: []
     supersedes: []
 
@@ -180,13 +181,12 @@ decisions:
     for:
     - every
     page: agent/skills/wearing.md
-    answer: 'Ring inside about 12 to 14 mm for 3 to 6 years, 13.5 to 15.5 for 7 to 12; measure, fingers differ. Earrings:
-      6 to 10 mm huggies or studs with screw backs, small and light (under 1 g), nothing dangling under about 6; chains 330
-      to 400 mm with breakaway; ask the parent'
-    short: Ring inside about 12 to 14 mm (3-6 years), 13.5 to 15.5 (7-12); studs 6 to 10 mm huggies, screw backs, under 1
-      g; nothing dangling under 6; chains 330 to 400 mm; measure.
+    answer: 'Ring inside about 12 to 14 mm (3-6 years), 13.5 to 15.5 (7-12). Baby studs: 3 to 4 mm balls, secure backs; older
+      children small huggies or studs to about 6 to 10 mm, under 1 g; nothing dangling under about age 6; chains 330 to 400
+      mm; measure'
     grade: C
-    basis: child rows of the pool plus our judgement on ring and length sizes; measure the child
+    basis: 'opened pages: orchid.ganoksin.com newborn earrings thread (3-4 mm); other sizes, weight and age are our judgement;
+      measure'
     agrees: []
     supersedes: []
 
@@ -197,11 +197,12 @@ decisions:
     - pendant.charm
     - ring.figurative
     page: agent/skills/other_pieces.md
-    answer: Ball 2.5 to 4 mm in a socket cup with 0.3 mm gap all round when cast in place, neck 1.0 or more, cup mouth 0.2-0.3
-      under the ball diameter so it cannot come out; or cast apart and close the cup with a burnisher. Test print first; measure
-      the movement
+    answer: 'Ball 2.5 to 4 mm, neck 1.0 or more, cup mouth 0.2-0.3 under ball diameter. Gap all round: our shop minimum 0.3
+      cast in place, but Formlabs says resin prints may fuse under 0.4, so draw 0.4 for a printed pattern. Or cast apart and
+      burnish the cup closed; test print; measure'
     grade: C
-    basis: moving_clearance (0.3 cast) and our judgement; measure
+    basis: 'opened pages: formlabs.com Form 4 design specifications (0.4); moving_clearance (0.3 cast); ball, neck and mouth
+      are our judgement; measure'
     agrees: []
     supersedes: []
 
@@ -239,11 +240,12 @@ decisions:
     for:
     - every
     page: agent/skills/sculpting.md
-    answer: Thicken everything to the floor (wall 0.8, free wire 1.0), join loose parts, hollow masses over 3-4 mm with two
-      drain holes of 1 mm or more, fill tight cracks under 0.3, add a sprue spot on a hidden face. Print each piece rather
-      than mould deep undercuts; ask the caster
+    answer: 'Wall 0.8 to 1.0 (0.8 floor, 1.0 on larger pieces), free wire 1.0, join loose parts, hollow masses over 3 mm with
+      two drain holes of 1.0 or more (Formlabs casting guide: 2), fill cracks under 0.3, sprue on a hidden face. Print rather
+      than mould deep undercuts; ask the caster'
     grade: C
-    basis: wax_printed_minimums, hollow_or_solid and our judgement; ask the caster
+    basis: 'opened pages: formlabs.com casting white paper, hollowing guide, design specifications; orchid.ganoksin.com design
+      guidelines; free wire 1.0 is our judgement; ask the caster'
     agrees: []
     supersedes: []
 
@@ -268,10 +270,12 @@ decisions:
     for:
     - pendant.locket
     page: agent/skills/other_pieces.md
-    answer: Walls 0.8 to 1.0, lid with a lip overlapping 0.5 that snaps, a tube hinge of three or five knuckles (pin 0.8),
-      catch dimple opposite. Cast body and lid apart, fit on the bench; pills never touch solder or glue; measure the fit
+    answer: Cast walls 0.8 to 1.0 (fabricated silver lockets use 0.6 to 0.8 sheet), lid lip 0.5 that snaps, tube hinge of
+      three or five knuckles, pin 0.8 or more (sources 0.7 to 1.5), catch dimple opposite. Cast apart, fit on the bench; pills
+      never touch solder or glue; measure
     grade: C
-    basis: locket_make_method and hinge_wall_and_pin rows; ask the caster
+    basis: 'opened pages: ganoksin.com locket article, jckonline.com silver locket parts 1 and 2, orchid hinge pin thread;
+      locket analogues, the lip is ours; measure'
     agrees: []
     supersedes: []
 

@@ -4795,35 +4795,7 @@ questions:
   times: 0
   improvised: ''
   status: open
-- row: wash_printed_pattern
-  matters: breaks
-  kind: any
-  to_close: a source opened for the figure, or the caster's or maker's word
-  times: 0
-  improvised: ''
-  status: open
-- row: cure_printed_pattern
-  matters: breaks
-  kind: any
-  to_close: a source opened for the figure, or the caster's or maker's word
-  times: 0
-  improvised: ''
-  status: open
 - row: supports_off_before_or_after_cure
-  matters: not sorted
-  kind: any
-  to_close: a source opened for the figure, or the caster's or maker's word
-  times: 0
-  improvised: ''
-  status: open
-- row: print_failures
-  matters: breaks
-  kind: any
-  to_close: a source opened for the figure, or the caster's or maker's word
-  times: 0
-  improvised: ''
-  status: open
-- row: pattern_storage
   matters: not sorted
   kind: any
   to_close: a source opened for the figure, or the caster's or maker's word
@@ -4900,13 +4872,6 @@ questions:
   times: 0
   improvised: ''
   status: open
-- row: invest_gypsum_mix
-  matters: not sorted
-  kind: any
-  to_close: a source opened for the figure, or the caster's or maker's word
-  times: 0
-  improvised: ''
-  status: open
 - row: invest_platinum_palladium
   matters: breaks
   kind: any
@@ -4914,36 +4879,8 @@ questions:
   times: 0
   improvised: ''
   status: open
-- row: invest_stone_in_place
-  matters: stone lost
-  kind: any
-  to_close: a source opened for the figure, or the caster's or maker's word
-  times: 0
-  improvised: ''
-  status: open
-- row: invest_set_time_and_resin_investment
-  matters: breaks
-  kind: any
-  to_close: a source opened for the figure, or the caster's or maker's word
-  times: 0
-  improvised: ''
-  status: open
-- row: flask_type_and_size
-  matters: not sorted
-  kind: any
-  to_close: a source opened for the figure, or the caster's or maker's word
-  times: 0
-  improvised: ''
-  status: open
 - row: platinum_burnout_peak
   matters: breaks
-  kind: any
-  to_close: a source opened for the figure, or the caster's or maker's word
-  times: 0
-  improvised: ''
-  status: open
-- row: burnout_incomplete_or_too_hot
-  matters: not sorted
   kind: any
   to_close: a source opened for the figure, or the caster's or maker's word
   times: 0
@@ -5068,20 +5005,6 @@ questions:
   times: 0
   improvised: ''
   status: open
-- row: coral_beads
-  matters: stone lost
-  kind: any
-  to_close: a source opened for the figure, or the caster's or maker's word
-  times: 0
-  improvised: ''
-  status: open
-- row: amber_beads
-  matters: stone lost
-  kind: any
-  to_close: a source opened for the figure, or the caster's or maker's word
-  times: 0
-  improvised: ''
-  status: open
 - row: bead_cap_size
   matters: not sorted
   kind: any
@@ -5175,13 +5098,6 @@ questions:
   status: open
 - row: replace_stone_or_prong
   matters: stone lost
-  kind: any
-  to_close: a source opened for the figure, or the caster's or maker's word
-  times: 0
-  improvised: ''
-  status: open
-- row: carat_for_other_stones
-  matters: does not fit
   kind: any
   to_close: a source opened for the figure, or the caster's or maker's word
   times: 0
@@ -5287,13 +5203,6 @@ questions:
   status: open
 - row: chain_end_caps_and_cord_ends
   matters: stone lost
-  kind: any
-  to_close: a source opened for the figure, or the caster's or maker's word
-  times: 0
-  improvised: ''
-  status: open
-- row: closing_links_to_solder
-  matters: not sorted
   kind: any
   to_close: a source opened for the figure, or the caster's or maker's word
   times: 0

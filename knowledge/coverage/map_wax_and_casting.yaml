@@ -5,7 +5,7 @@ asked: 'wax(?:es|ed|ing)?|resin|mou?ld(?:s|ed|ing)?|rubber|silicone|vulcani|inje
 places:
 - {decision: printed milled hand or injected wax, axes: [run size, form], rows: [route_to_the_pattern], state: weak}
 - {decision: export names parts and splitting, axes: [file, parts], rows: [export_mesh_fineness, file_names_and_part_list, where_to_split_a_model], state: weak}
-- {decision: washing curing and storing the pattern, axes: [time, dry], rows: [wash_printed_pattern, cure_printed_pattern, pattern_storage], state: weak}
+- {decision: washing curing and storing the pattern, axes: [time, dry], rows: [wash_printed_pattern, cure_printed_pattern, pattern_storage], state: closed}
 - {decision: supports and print failures, axes: [support, fault], rows: [supports_off_before_or_after_cure, print_failures], state: weak}
 - {decision: injection wax and its faults, axes: [wax, fault], rows: [wax_kinds_for_injection_and_carving, wax_injection_faults, wax_handling], state: weak}
 - {decision: rubber and silicone moulds, axes: [cut, heat], rows: [mould_cut_and_keys, cold_mould_for_resin_master], state: weak}

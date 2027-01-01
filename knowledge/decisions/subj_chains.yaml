@@ -24,13 +24,14 @@ decisions:
     for:
     - chain
     page: agent/skills/clasps.md
-    answer: 'Start from cable, 18k: grams per cm about 0.047 x width x width (chain_grams). Solid curb about 1.2-1.5 times
-      that, byzantine and rope 1.5-2, box and wheat 1.2-1.5, hollow 0.3-0.5 of solid. Our estimate only: weigh a sample from
-      the supplier and multiply by the centimetres; measure'
-    short: '18k cable about 0.047 x W x W g per cm; curb 1.2-1.5x, byzantine or rope 1.5-2x, box or wheat 1.2-1.5x, hollow
-      0.3-0.5x. Estimate: weigh a sample and measure.'
+    answer: '18k fine cable about 0.035-0.045 x W x W grams per cm (listed weights); curb 0.8-2x that, rope 1.5-2.5x, wheat
+      1.4x; snake, box, byzantine, hollow: no reliable factor. Fine chains only: it overstates wide curb or Cuban, so no quoting
+      from it. Use the supplier''s listed or weighed g/cm; measure'
+    short: '18k fine cable 0.035-0.045 x W x W g/cm; curb 0.8-2x, rope 1.5-2.5x, wheat 1.4x; no factor for others. No quoting
+      of a wide curb or Cuban from it: use a listed or weighed g/cm; measure.'
     grade: C
-    basis: chain_grams calculation for cable; factors are our judgement; measure a sample
+    basis: 'opened pages: cooksongold.com finished chain listings (18ct and 9ct); per-cm figures and ratios are our arithmetic
+      on fine chains; measure a sample'
     agrees: []
     supersedes: []
 
@@ -42,13 +43,14 @@ decisions:
     - necklace
     - anklet
     page: agent/skills/clasps.md
-    answer: Bar length about 1.4 to 1.8 times the ring's inside diameter, never able to pass crosswise; ring inside just over
-      the bar's thickness plus the linking jump ring. Give the bar a short tail of 2 to 4 links so it can turn through. Wire
-      1.2 mm or more; ask the caster and try the fit
-    short: Bar 1.4 to 1.8 x ring inside, never passes crosswise; ring just over bar thickness plus jump ring; a tail of 2
-      to 4 links; wire 1.2 mm or more; ask the caster.
+    answer: 'Bar about 2 x ring inside diameter (bought ones are often shorter): pushed fully to one side it must still reach
+      past the ring''s outer edge. Ring opening just passes bar and jump ring. Add 2 to 4 links so the bar can turn through.
+      Wire 1.2 mm or more (ours); try the fit, ask the caster'
+    short: Bar about 2 x ring inside (bought often shorter); pushed to one side it still reaches past the outer edge; ring
+      just passes bar plus jump ring; 2 to 4 tail links; wire 1.2 mm; ask caster.
     grade: C
-    basis: our shop judgement; clasp_choice says the ring must barely pass the bar; ask the caster
+    basis: 'opened pages: orchid.ganoksin.com toggle clasp math and toggle catches threads (forum); wire and tail are our
+      judgement; ask the caster'
     agrees: []
     supersedes: []
 
@@ -157,7 +159,9 @@ decisions:
     page: agent/skills/machines.md
     answer: 'Sliding wire loops (wire bangle), a spring expansion band (bought links with internal springs) or elastic cord
       through beads. Cast only charms, ends and covers; springs and elastic are bought. Elastic wears: restring within a year
-      or two. Size range about 10 to 20 mm; ask the supplier and measure'
+      or two. It must open about 10 to 20 mm over its closed size; ask the supplier and measure'
+    short: Wire loops, bought spring band, or elastic cord; cast only charms, ends, covers; elastic restrung in a year or
+      two; opens 10 to 20 mm over closed size; ask supplier, measure.
     grade: C
     basis: expanding_bangle_size row and our judgement; ask the supplier
     agrees: []
@@ -246,10 +250,11 @@ decisions:
     - chain
     page: agent/skills/clasps.md
     answer: 'Cast half the links closed and the other half open, then thread and close the open ones: for n links about n/2
-      solder or laser joints (cast open links all closed: n). Add one joint for each jump ring of the clasp. Every joint is
-      soldered or lasered shut; ask the caster'
-    grade: C
-    basis: links_per_tree row and bench practice; ask the caster
+      solder or laser joints (n joints if every link is cast open). Add one joint for each jump ring of the clasp. Every joint
+      is soldered or lasered shut; ask the caster'
+    grade: B
+    basis: 'opened pages: ganoksin.com curb and cable chain project, orchid.ganoksin.com heavy cuban link thread; the count
+      is arithmetic; no code holds it'
     agrees: []
     supersedes: []
 
