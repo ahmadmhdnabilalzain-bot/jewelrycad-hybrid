@@ -84,10 +84,13 @@ def build(photo):
 """
 
 
+ORDERED_KARAT = {'karat': '18k'}      # every order names its gold: none is guessed
+
+
 def handed(root: Path, app: dict, size: dict | None, planted: tuple, kind_id: str, thick: float = 2.5,
            extra: str = '') -> tuple[dict, Path]:
     """(the hand-over's report, the job folder) of one planted piece."""
-    order = H.order_of({'karat': '18k', **app}, size)
+    order = H.order_of(ORDERED_KARAT | app, size)
     job = root / 'job'
     bench = job / 'bench'
     bench.mkdir(parents=True)
@@ -118,7 +121,7 @@ def goes_through(app: dict, size: dict | None, planted, kind_id: str, **more) ->
     with tempfile.TemporaryDirectory() as d:
         rep, job = handed(Path(d), app, size, planted, kind_id, **more)
         assert rep['accepted'], rep['reasons']
-        _, _, _, wanted, told = H.signed_off_files(job, app, size)
+        _, _, _, wanted, told = H.signed_off_files(job, ORDERED_KARAT | app, size)
         assert wanted['kind'] == json.loads((job / 'order.json').read_text())['kind']
         for version in H.VERSIONS:
             assert told[version]['files']['stl']
