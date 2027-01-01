@@ -10,6 +10,7 @@ import trimesh
 
 import castability
 import seats
+import shells
 
 
 def piece() -> trimesh.Trimesh:
@@ -42,6 +43,19 @@ def test_shuffled_faces_give_the_same_samples_and_patches():
     for seed in (1, 2):
         assert read(shuffled(mesh, seed)) == first, (seed, read(shuffled(mesh, seed)), first)
 
+
+
+def test_the_built_mesh_and_its_own_file_come_in_one_order():
+    """The quick check reads the mesh in memory, the sign-off the written STL."""
+    built = piece()
+    built.apply_transform(trimesh.transformations.rotation_matrix(0.3, (1, 2, 3)))      # coordinates float32 cannot hold
+    turn = trimesh.transformations.rotation_matrix(np.pi / 2, (0, 0, 1))                # and a side with many equal ones
+    for mesh in (built, piece().apply_transform(turn)):
+        written = trimesh.Trimesh(mesh.vertices.astype(np.float32), mesh.faces, process=False)
+        a, b = shells.split(mesh), shells.split(written)
+        assert len(a) == len(b) == 2
+        for p, q in zip(a, b):
+            assert np.array_equal(p.faces, q.faces) and np.abs(p.vertices - q.vertices).max() < 1e-5
 
 if __name__ == '__main__':
     for name, test in list(globals().items()):
