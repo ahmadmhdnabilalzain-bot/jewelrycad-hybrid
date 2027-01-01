@@ -1,7 +1,7 @@
 {
  "file": null,
  "units": "scaled \u00d71",
- "input_faces": 3340122,
+ "input_faces": 3341092,
  "degenerate_faces": 2,
  "repair": {
   "shells_in": 4,
@@ -13,7 +13,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 19.0
+  "seconds": 17.8
  },
  "kind": "pendant",
  "bbox_mm": [
@@ -21,25 +21,25 @@
   37.79,
   39.61
  ],
- "samples": 349943,
+ "samples": 350449,
  "checks": {
   "thickness": {
    "thickness_mm": {
-    "p1": 1.349,
+    "p1": 1.353,
     "p5": 1.81,
-    "p50": 3.501,
+    "p50": 3.507,
     "p95": 6.0,
     "max": 6.0
    },
    "class_area_mm2": {
-    "wire": 1499.6,
-    "plate": 976.9,
-    "structural": 2558.4
+    "wire": 1473.0,
+    "plate": 993.5,
+    "structural": 2575.7
    },
    "class_thickness_p5_p50": {
     "wire": [
-     1.625,
-     2.354
+     1.612,
+     2.357
     ],
     "plate": [
      1.774,
@@ -73,7 +73,7 @@
    "extremes": {
     "hot_feeders": 1
    },
-   "cells": 67849,
+   "cells": 67893,
    "cell_mm": 0.3,
    "parts": 1,
    "hot_spot_sprues_max_per_part": 1,
@@ -90,75 +90,118 @@
      1,
      1,
      1,
-     2
+     1
     ],
     "poses": [
      1
     ]
    },
-   "isolated_masses": [],
-   "n_isolated_masses": 0,
+   "isolated_masses": [
+    {
+     "centre": [
+      -0.75,
+      4.46,
+      -11.74
+     ],
+     "mass_thickness_mm": 3.57,
+     "mass_shape": "rod",
+     "modulus_mass_mm": 1.013,
+     "modulus_neck_mm": 0.775,
+     "mass_volume_mm3": 0.04,
+     "porosity_risk": false,
+     "severe": false
+    },
+    {
+     "centre": [
+      1.23,
+      15.18,
+      -8.33
+     ],
+     "mass_thickness_mm": 2.926,
+     "mass_shape": "rod",
+     "modulus_mass_mm": 0.875,
+     "modulus_neck_mm": 0.67,
+     "mass_volume_mm3": 0.03,
+     "porosity_risk": false,
+     "severe": false
+    },
+    {
+     "centre": [
+      4.48,
+      -1.21,
+      -4.78
+     ],
+     "mass_thickness_mm": 2.891,
+     "mass_shape": "rod",
+     "modulus_mass_mm": 0.872,
+     "modulus_neck_mm": 0.67,
+     "mass_volume_mm3": 0.18,
+     "porosity_risk": false,
+     "severe": false
+    }
+   ],
+   "n_isolated_masses": 3,
    "n_porosity_risk": 0,
    "n_severe": 0,
    "transitions": {
-    "ratio_p99": 1.4,
-    "ratio_max": 4.16,
-    "gradient_p99": 3.04,
+    "ratio_p99": 1.38,
+    "ratio_max": 3.63,
+    "gradient_p99": 2.87,
     "abrupt_count": 0,
     "abrupt_locations": []
    },
    "suggested_sprues": [
     {
      "point": [
-      13.786,
-      -3.874,
-      -7.481
+      13.076,
+      2.927,
+      -5.555
      ],
-     "thickness_mm": 4.225,
+     "thickness_mm": 3.509,
      "reason": "hot spot",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      -14.185,
-      -4.044,
-      -3.406
+      -14.183,
+      -4.01,
+      -3.467
      ],
-     "thickness_mm": 3.071,
+     "thickness_mm": 3.314,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      0.868,
-      9.384,
-      -7.671
+      -2.456,
+      9.108,
+      -7.648
      ],
-     "thickness_mm": 3.458,
+     "thickness_mm": 3.468,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      0.414,
-      -13.305,
-      4.712
+      -0.43,
+      -13.275,
+      4.941
      ],
-     "thickness_mm": 2.053,
+     "thickness_mm": 2.049,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      7.146,
-      -10.309,
-      3.457
+      7.02,
+      -11.494,
+      4.684
      ],
-     "thickness_mm": 3.139,
+     "thickness_mm": 2.99,
      "reason": "fill length",
      "concealed": false,
      "body": 0
@@ -202,46 +245,46 @@
   },
   "weight": {
    "verdict": "pass",
-   "volume_mm3": 6089.85,
-   "surface_mm2": 5034.9,
-   "summed_shell_volume_mm3": 6089.85,
+   "volume_mm3": 6102.04,
+   "surface_mm2": 5042.2,
+   "summed_shell_volume_mm3": 6102.04,
    "shell_overlap_pct": 0.0,
    "bodies": 1,
    "grams": {
-    "24k fine gold": 117.66,
-    "22k yellow gold": 108.4,
-    "18k yellow gold": 94.39,
-    "18k white gold (nickel)": 89.52,
-    "18k white gold (palladium)": 93.17,
-    "18k rose/red gold": 91.96,
-    "14k yellow gold": 79.17,
-    "14k white gold (nickel)": 76.73,
-    "14k white gold (palladium)": 87.69,
-    "14k rose/red gold": 79.17,
-    "10k yellow gold": 69.42,
-    "10k white gold (nickel)": 67.6,
-    "sterling silver 925": 63.09,
-    "platinum 950 ruthenium": 126.06,
-    "platinum 950 cobalt": 124.23,
-    "platinum 900 iridium": 131.3,
-    "palladium 950": 73.08,
-    "gold_22k_yellow": 108.4,
-    "gold_21k_yellow": 103.89,
-    "gold_18k_yellow": 94.39,
-    "gold_18k_rose": 92.44,
-    "gold_18k_white_pd": 97.44,
-    "gold_18k_white_ni": 89.16,
-    "gold_14k_yellow": 79.59,
-    "gold_14k_rose": 80.75,
-    "gold_14k_white_ni": 76.79,
-    "gold_14k_white_pd": 88.3
+    "24k fine gold": 117.89,
+    "22k yellow gold": 108.62,
+    "18k yellow gold": 94.58,
+    "18k white gold (nickel)": 89.7,
+    "18k white gold (palladium)": 93.36,
+    "18k rose/red gold": 92.14,
+    "14k yellow gold": 79.33,
+    "14k white gold (nickel)": 76.89,
+    "14k white gold (palladium)": 87.87,
+    "14k rose/red gold": 79.33,
+    "10k yellow gold": 69.56,
+    "10k white gold (nickel)": 67.73,
+    "sterling silver 925": 63.22,
+    "platinum 950 ruthenium": 126.31,
+    "platinum 950 cobalt": 124.48,
+    "platinum 900 iridium": 131.56,
+    "palladium 950": 73.22,
+    "gold_22k_yellow": 108.62,
+    "gold_21k_yellow": 104.1,
+    "gold_18k_yellow": 94.58,
+    "gold_18k_rose": 92.63,
+    "gold_18k_white_pd": 97.63,
+    "gold_18k_white_ni": 89.33,
+    "gold_14k_yellow": 79.75,
+    "gold_14k_rose": 80.91,
+    "gold_14k_white_ni": 76.95,
+    "gold_14k_white_pd": 88.48
    },
    "note": "union volume; sacrificial sprues/supports in the file are included"
   }
  },
  "verdict": "pass",
  "risky": [
-  "narrow gap: 3.6 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.29 mm: it may fill in the casting"
+  "narrow gap: 4.0 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.19 mm: it may fill in the casting"
  ],
  "thin_tapers": [],
  "extremes": {
@@ -249,5 +292,5 @@
  },
  "karat": 18,
  "karat_warnings": [],
- "seconds": 122.5
+ "seconds": 119.6
 }

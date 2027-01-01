@@ -1,7 +1,7 @@
 {
  "file": null,
  "units": "scaled \u00d71",
- "input_faces": 2683146,
+ "input_faces": 2680482,
  "degenerate_faces": 0,
  "repair": {
   "shells_in": 1,
@@ -13,7 +13,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 14.6
+  "seconds": 15.0
  },
  "kind": "pendant",
  "bbox_mm": [
@@ -21,28 +21,28 @@
   37.79,
   39.61
  ],
- "samples": 334420,
+ "samples": 333911,
  "checks": {
   "thickness": {
    "thickness_mm": {
-    "p1": 1.379,
-    "p5": 2.09,
+    "p1": 1.373,
+    "p5": 2.088,
     "p50": 5.189,
     "p95": 6.0,
     "max": 6.0
    },
    "class_area_mm2": {
-    "wire": 708.4,
-    "structural": 4103.9
+    "wire": 724.1,
+    "structural": 4080.7
    },
    "class_thickness_p5_p50": {
     "wire": [
-     1.514,
-     2.888
+     1.509,
+     2.918
     ],
     "structural": [
-     2.951,
-     5.38
+     3.022,
+     5.457
     ]
    },
    "thin_area_mm2": {
@@ -68,7 +68,7 @@
    "extremes": {
     "hot_feeders": 1
    },
-   "cells": 64468,
+   "cells": 64320,
    "cell_mm": 0.3,
    "parts": 1,
    "hot_spot_sprues_max_per_part": 1,
@@ -94,29 +94,29 @@
    "isolated_masses": [
     {
      "centre": [
-      -14.5,
-      -3.08,
-      -8.14
+      -0.46,
+      10.26,
+      -5.37
      ],
-     "mass_thickness_mm": 3.686,
+     "mass_thickness_mm": 3.596,
      "mass_shape": "rod",
-     "modulus_mass_mm": 1.023,
-     "modulus_neck_mm": 0.779,
-     "mass_volume_mm3": 0.25,
+     "modulus_mass_mm": 0.929,
+     "modulus_neck_mm": 0.695,
+     "mass_volume_mm3": 0.29,
      "porosity_risk": false,
      "severe": false
     },
     {
      "centre": [
-      2.74,
-      -12.16,
-      11.46
+      0.68,
+      13.47,
+      -9.04
      ],
-     "mass_thickness_mm": 6.0,
+     "mass_thickness_mm": 5.176,
      "mass_shape": "lump",
-     "modulus_mass_mm": 0.926,
-     "modulus_neck_mm": 0.707,
-     "mass_volume_mm3": 0.05,
+     "modulus_mass_mm": 0.863,
+     "modulus_neck_mm": 0.662,
+     "mass_volume_mm3": 0.09,
      "porosity_risk": false,
      "severe": false
     }
@@ -125,53 +125,53 @@
    "n_porosity_risk": 0,
    "n_severe": 0,
    "transitions": {
-    "ratio_p99": 1.56,
-    "ratio_max": 9.23,
-    "gradient_p99": 4.46,
+    "ratio_p99": 1.55,
+    "ratio_max": 9.0,
+    "gradient_p99": 4.4,
     "abrupt_count": 0,
     "abrupt_locations": []
    },
    "suggested_sprues": [
     {
      "point": [
-      2.225,
-      2.237,
-      -20.846
+      13.583,
+      -3.449,
+      -7.919
      ],
-     "thickness_mm": 6.0,
+     "thickness_mm": 3.959,
      "reason": "hot spot",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      -13.626,
-      -3.105,
-      -2.405
+      -13.68,
+      -3.077,
+      -2.414
      ],
-     "thickness_mm": 3.068,
+     "thickness_mm": 2.942,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      7.013,
-      -11.194,
-      4.59
+      1.05,
+      8.247,
+      -5.691
      ],
-     "thickness_mm": 2.952,
+     "thickness_mm": 5.195,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      0.822,
-      8.52,
-      -5.594
+      7.048,
+      -10.64,
+      4.094
      ],
-     "thickness_mm": 5.08,
+     "thickness_mm": 3.003,
      "reason": "fill length",
      "concealed": false,
      "body": 0
@@ -213,46 +213,46 @@
   },
   "weight": {
    "verdict": "pass",
-   "volume_mm3": 7836.62,
-   "surface_mm2": 4812.3,
-   "summed_shell_volume_mm3": 7836.62,
+   "volume_mm3": 7838.26,
+   "surface_mm2": 4804.9,
+   "summed_shell_volume_mm3": 7838.26,
    "shell_overlap_pct": 0.0,
    "bodies": 1,
    "grams": {
-    "24k fine gold": 151.4,
-    "22k yellow gold": 139.49,
-    "18k yellow gold": 121.47,
-    "18k white gold (nickel)": 115.2,
-    "18k white gold (palladium)": 119.9,
-    "18k rose/red gold": 118.33,
-    "14k yellow gold": 101.88,
-    "14k white gold (nickel)": 98.74,
-    "14k white gold (palladium)": 112.85,
-    "14k rose/red gold": 101.88,
-    "10k yellow gold": 89.34,
-    "10k white gold (nickel)": 86.99,
-    "sterling silver 925": 81.19,
-    "platinum 950 ruthenium": 162.22,
-    "platinum 950 cobalt": 159.87,
-    "platinum 900 iridium": 168.96,
-    "palladium 950": 94.04,
-    "gold_22k_yellow": 139.49,
-    "gold_21k_yellow": 133.69,
-    "gold_18k_yellow": 121.47,
-    "gold_18k_rose": 118.96,
-    "gold_18k_white_pd": 125.39,
-    "gold_18k_white_ni": 114.73,
-    "gold_14k_yellow": 102.42,
-    "gold_14k_rose": 103.91,
-    "gold_14k_white_ni": 98.82,
-    "gold_14k_white_pd": 113.63
+    "24k fine gold": 151.44,
+    "22k yellow gold": 139.52,
+    "18k yellow gold": 121.49,
+    "18k white gold (nickel)": 115.22,
+    "18k white gold (palladium)": 119.93,
+    "18k rose/red gold": 118.36,
+    "14k yellow gold": 101.9,
+    "14k white gold (nickel)": 98.76,
+    "14k white gold (palladium)": 112.87,
+    "14k rose/red gold": 101.9,
+    "10k yellow gold": 89.36,
+    "10k white gold (nickel)": 87.0,
+    "sterling silver 925": 81.2,
+    "platinum 950 ruthenium": 162.25,
+    "platinum 950 cobalt": 159.9,
+    "platinum 900 iridium": 168.99,
+    "palladium 950": 94.06,
+    "gold_22k_yellow": 139.52,
+    "gold_21k_yellow": 133.72,
+    "gold_18k_yellow": 121.49,
+    "gold_18k_rose": 118.98,
+    "gold_18k_white_pd": 125.41,
+    "gold_18k_white_ni": 114.75,
+    "gold_14k_yellow": 102.45,
+    "gold_14k_rose": 103.94,
+    "gold_14k_white_ni": 98.84,
+    "gold_14k_white_pd": 113.65
    },
    "note": "union volume; sacrificial sprues/supports in the file are included"
   }
  },
  "verdict": "pass",
  "risky": [
-  "narrow gap: 9.1 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.09 mm: it may fill in the casting"
+  "narrow gap: 9.6 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.10 mm: it may fill in the casting"
  ],
  "thin_tapers": [],
  "extremes": {
@@ -260,5 +260,5 @@
  },
  "karat": 18,
  "karat_warnings": [],
- "seconds": 121.1
+ "seconds": 120.4
 }
