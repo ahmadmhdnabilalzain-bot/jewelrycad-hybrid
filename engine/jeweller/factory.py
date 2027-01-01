@@ -12,11 +12,11 @@ from bench import finish, machines
 
 
 def _weights(versions: dict[str, dict]) -> list[str]:
-    rows = ['| | cast, gold only | after polishing (estimate) | gold to melt (estimate) | with stones |', '|---|---|---|---|---|']
+    rows = ['| | cast, gold only | bought parts, gold | after polishing (estimate) | gold to melt (estimate) | with stones |', '|---|---|---|---|---|---|']
     for name, rep in versions.items():
         w = rep['weight']
         low, high = w['polished_g_range']
-        rows.append(f'| {name} | **{w["cast_g"]:.2f} g** | {low:.2f} to {high:.2f} g | {w["melt_g"][0]:.1f} to '
+        rows.append(f'| {name} | **{w["cast_g"]:.2f} g** | {w.get("bought_g", 0.0):.2f} g | {low:.2f} to {high:.2f} g | {w["melt_g"][0]:.1f} to '
                     f'{w["melt_g"][1]:.1f} g | {w["total_g"]:.2f} g |')
     return rows
 
