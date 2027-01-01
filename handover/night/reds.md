@@ -53,3 +53,8 @@
   Dropping bodies under 1e-6 mm3 there lets both weights sign. Not changed.
 - N6 fails `delivery` on today's tip on any CPU: signed before the no-castings-declared rule (1cf2afa4).
 - The 987,540 / 996,558 faces of the pendant job: not traced.
+## Cabochon seat (piece-2)
+- `seats.cabochon_seat` now cuts with `flat_seat_cutter`, so FLAT_FIT of room is in the metal as in the record.
+- `gem_fit`'s open line names why a seat record was refused. `rehearsal_r4`, `r5` change shape (less metal, 0.7 and
+  0.15 mm3); not re-signed.
+
