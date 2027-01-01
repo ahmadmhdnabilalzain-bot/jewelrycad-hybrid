@@ -51,7 +51,7 @@ NUMBA_CPU_NAME=haswell`)
   along the row (`_edge_cuts`, on the band's solid only); smallest rim 0.179, US 3-13. `cad/test_shank_star_lip`.
   Not a fin, not mended: at US 4 a leaf edge leaves a 0.01 air slit against the band's side.
 - Plain 1.3 band light: 4.5 -> 1.8 deg. Light bangle's 0.23 "skin" was castings cut by removed metal (flaps). Widen a
-  mouth only where `_protect` allows (else core_scoop breaks). Pavé open backs under 0.3 apart are joined (`57fc107d`).
+  mouth: metal under `_protect`, air at the bare floor (both tests). Wrappers hide from grep. Pavé open backs under 0.3 apart are joined (`57fc107d`).
 - pave_dome "slits": closed, nothing changed. Seat session's meridional cuts at US 6 (0.404 x 0.007) reproduced; they lie
   on the joint of two liner pieces (a 0.007 width step, metal on one side only) and vanish 0.002 deg to either side.
 - `claws.press` on met447021 (tray drawing of night-piece-8): refused, 1.90 mm3 of gold lost over 16 stones. Cause
