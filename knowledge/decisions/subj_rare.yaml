@@ -25,11 +25,11 @@ decisions:
     - cufflinks.swivel
     - cufflinks.toggle
     page: agent/skills/other_pieces.md
-    answer: Bought swivel bar about 18 to 22 mm long, 5 to 6 deep closed, turns to pass a 12 to 16 mm buttonhole; post 12
-      to 18 mm from face back to bar clears two cuff layers of 4 to 8 mm together. Buy the finding first, then draw its ears;
-      measure the cuff
-    short: Bought bar about 18 to 22 mm, 5 to 6 deep, passes a 12 to 16 mm buttonhole; post 12 to 18 mm clears 4 to 8 mm of
-      cuff; buy first, draw its ears; measure.
+    answer: 'Bought swivel bar about 18 to 22 mm long, 5 to 6 deep closed, through a 12 to 16 mm buttonhole. Post: leave clear
+      the cuff thickness plus 2 mm (two layers 4 to 8 mm: 6 to 10), as cufflink_size. Buy the finding first, then draw its
+      ears; measure the cuff'
+    short: 'Bought bar about 18 to 22 mm, 5 to 6 deep, passes a 12 to 16 mm buttonhole; post clear = cuff + 2 mm (4 to 8 cuff:
+      6 to 10); buy first, draw its ears; measure.'
     grade: C
     basis: retail findings and cufflink_size; bar sizes are our judgement; measure the cuff
     agrees: []
