@@ -2,13 +2,15 @@
 
     python agent/pieces/met451447/build.py DT485.jpg out/      # the museum's primary picture
 
-Four castings, delivered closed: two halves and two removable pins. frame.py holds what hoop.py and clasp.py share.
+Four castings, each a file of its own, and the closed armlet, not for casting: two halves and two removable pins. frame.py holds what hoop.py and clasp.py share.
 """
 from __future__ import annotations
 
 import gc
 import json
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -17,10 +19,12 @@ sys.path[:0] = [str(HERE), str(HERE.parents[2] / 'engine')]
 import clasp
 import frame
 import hoop
+import joints as J
 import manifold3d as m3d
 import numpy as np
 import seats
-from bench import checklist, look, versions
+import trimesh
+from bench import checklist, closures, look, versions
 from bench.camera import Camera
 from bench.piece import Piece, own_photo
 from cad.bracelets import bangle, model
@@ -28,8 +32,7 @@ from scipy.spatial.transform import Rotation
 
 CLASP_STEP = 0.12                           # mm, sets the facets of the clasp's large round walls
 SIMPLIFY_MM = 0.002                         # a coarser clean-up joins facets that the detail check needs
-CLASP_TILT_DEG = -22.76                     # the clasp's face leans back from the hoop's plane, about the hoop's two ends
-# fitted to 13 points of DT485 (3811 x 3049): four disc middles, both finials, both collars, the hoop's outline; 9.8 px
+# camera and frame.CLASP_TILT_DEG: fitted to 13 points of DT485 (3811 x 3049): four disc middles, both finials, both collars, the hoop's outline; 9.8 px
 CAMERA_TURN = (0.7423, -0.0293, 0.0597)     # rotation vector, piece to camera
 CAMERA_MM, CAMERA_FOCAL_PX, CAMERA_CENTRE = 602.46, 12000.0, (1928.08, 1452.44)
 PHOTO_PX = (3811, 3049)
@@ -48,7 +51,7 @@ def photo_camera() -> Camera:
 def _tilted(solid: m3d.Manifold) -> m3d.Manifold:
     """A clasp solid turned about the X axis through both hoop ends, so those ends stay where the hoop meets them."""
     pivot = np.array([0.0, 0.0, frame.hoop_point(frame.CLASP_DEG)[2]])
-    turn = Rotation.from_euler('x', CLASP_TILT_DEG, degrees=True).as_matrix()
+    turn = Rotation.from_euler('x', frame.CLASP_TILT_DEG, degrees=True).as_matrix()
     return solid.transform(np.column_stack([turn, pivot - turn @ pivot]))
 
 
@@ -64,6 +67,14 @@ def _one_body(name: str, solid: m3d.Manifold) -> m3d.Manifold:
     return bodies[0]
 
 
+# where touching granules shut a pocket of .1 to .2 mm behind a pinhole, and its rim stood as a film of no thickness: each is filled
+# from inside (radius .15). The right half's was the tip of a cut granule, standing up as a sheet: one whole small granule takes its place. Found by castability.paper_skins on the written castings
+PLUGS = {'left': [(-25.71, -8.04, 31.89, .15), (-25.04, -7.11, 29.5, .15), (-24.79, -6.37, 28.41, .15), (-24.38, -3.22, 25.97, .15), (-24.51, -.73, 25.25, .15)],
+         'right': [(27.56, -7.36, 36.97, .244)]}
+
+CUTS = {'right': [(4.9, -21.29, 42.72, .09)]}            # a granule that the hem cut off but for 0.015 mm
+
+
 def castings() -> list[tuple[str, m3d.Manifold]]:
     """The four castings by name, each one closed body."""
     front = {name: _tilted(seats.trimesh_to_manifold(mesh)) for name, mesh in clasp.parts(CLASP_STEP).items()}
@@ -71,25 +82,86 @@ def castings() -> list[tuple[str, m3d.Manifold]]:
     out = []
     for name in ('left', 'right', 'pin_front', 'pin_rear'):
         solids = [made[name] for made in (front, back) if name in made]
-        out.append((name, _one_body(name, m3d.Manifold.batch_boolean(solids, m3d.OpType.Add))))
+        solids += [m3d.Manifold.sphere(r, 24).translate(at) for *at, r in PLUGS.get(name, ())]
+        whole = m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
+        for *at, r in CUTS.get(name, ()):
+            whole -= m3d.Manifold.sphere(r, 24).translate(at)
+        out.append((name, _one_body(name, whole)))
     return out
 
 
-def build(photo: Path) -> Piece:
+DRAWN_MM = 45.0                             # a pin is free of both halves after this
+OPENS, OPENS_WAY = 25.0, 1               # degrees, and the sign of the turn; then the clasp's rear knuckles meet. With both pins out the halves part
+THINNEST = .4                               # mm, the filigree over the hollow; the hoop's and the sleeves' own wall is .8, .72 in the light one
+def castings_apart(light: bool) -> list[tuple[str, m3d.Manifold]]:
+    """The castings, made in a process of their own: the unions leave 3 GB behind in the one that makes them, and the sign-off
+    of 4 million facets needs that room."""
+    with tempfile.TemporaryDirectory() as folder:
+        made = Path(folder) / 'castings.npz'
+        subprocess.run([sys.executable, __file__, '_castings', str(made), 'light' if light else 'standard'], check=True)
+        with np.load(made) as kept:
+            return [(str(name), seats.trimesh_to_manifold(trimesh.Trimesh(kept[f'{name}_v'], kept[f'{name}_f'], process=False)))
+                    for name in kept['names']]
+
+
+def write_castings(made: str, weight: str) -> int:
+    with frame.weight(weight == 'light'):
+        parts = [(name, seats.manifold_to_trimesh(solid)) for name, solid in castings()]
+    np.savez(made, names=[name for name, _ in parts], **{f'{name}_v': m.vertices for name, m in parts},
+             **{f'{name}_f': m.faces for name, m in parts})
+    return 0
+
+
+REMARKS = ('Cast the four parts apart: two halves and two pins.',                                             # printed on the spec sheet
+           'TO OPEN: turn the front pin a quarter turn and draw it out, then swing the halves apart. The rear pin comes out after half a turn.',
+           'Finishing: once the rear pin is in and turned to its place, tack its dome to the collar with one laser spot; it never has to come out in wear. '
+           'Lap the front pin in until its quarter turn is stiff: the turn alone keeps it from working loose.')
+
+
+def rear_pin() -> tuple[np.ndarray, np.ndarray]:
+    """Where the rear pin stands in the finished piece: a point of its axis and its direction."""
+    ends = [np.asarray(hoop._on_pin(m3d.Manifold.sphere(.01, 32).translate([0, y, 0])).bounding_box()) for y in (0, 10)]
+    a, b = ((e[:3] + e[3:]) / 2 for e in ends)
+    return a, (b - a) / np.linalg.norm(b - a)
+
+
+def opening() -> model.Hinge:
+    """With the front pin out the right half swings about the rear one; the front pin's place is the mouth."""
+    at, way = rear_pin()
+    return model.Hinge(J.Motion('rotate', tuple(OPENS_WAY * way), 0.0, OPENS, tuple(at)), ('right',), removed=('pin_front',),
+                       mouth_at=tuple(frame.hoop_point(frame.CLASP_DEG) * (0, 0, 1)))
+
+
+def bayonets() -> list[closures.Closure]:
+    """Both pins are held by lugs behind the knuckles: each turns to its keyways and only then draws out."""
+    ends = [np.asarray(_tilted(clasp.HINGE.place(m3d.Manifold.sphere(.01, 32).translate([0, 0, z]))).bounding_box()) for z in (0, 10)]
+    a, b = ((e[:3] + e[3:]) / 2 for e in ends)
+    lines = {'pin_front': ((a, (b - a) / np.linalg.norm(b - a)), 90.0, 1), 'pin_rear': (rear_pin(), 180.0, -1)}
+    return [closures.Closure(name.replace('_', ' '), (name,), holds='undercut',
+                             path=(J.Motion('rotate', tuple(way), 0.0, turn, tuple(at)), J.Motion('slide', tuple(out * way), 0.0, DRAWN_MM)))
+            for name, ((at, way), turn, out) in lines.items()]
+
+
+def build(photo: Path, light: bool = False) -> Piece:
+    """light: the same piece with thinner hidden walls (frame.LIGHT_WALL)."""
     own_photo(photo, '3811x3049:00000000000000000038041c080613'
                    '76526c437c407802700270016000280010000000000000000006403b80f0c8e488ad80bc80bc80f5803d800c0000000000')
-    parts = castings()
+    free_meshes_early()                 # here, for a sign-off calls build and never main
+    parts = castings_apart(light)
     inner = (2 * (frame.A - frame.TUBE_R), 2 * (frame.B - frame.TUBE_R))
     size = bangle.inner_axis([m for name, m in parts if not name.startswith('pin')], inner)
-    linked = model.Piece('bangle_hinged', parts, size, inner[0], links=LINKS)
+    linked = model.Piece('bangle_hinged', parts, size, inner[0], links=LINKS, hinges=[opening()], closures=bayonets())
     order = checklist.Order('bracelet', '18k', 'yellow', bodies=len(parts), design='met451447', bangle=True,
-                            length_mm=INSIDE_MM)
-    return Piece(seats.manifold_to_trimesh(linked.metal()), [], order, photo_camera(), [], assembly=linked)
+                            length_mm=INSIDE_MM, hollow='hoop, sleeves, domes and bosses; thinnest at the filigree', wall_mm=THINNEST)
+    return Piece(seats.manifold_to_trimesh(linked.metal()), [], order, photo_camera(), [], assembly=linked, remarks=REMARKS,
+                 castings=tuple((name, seats.manifold_to_trimesh(m)) for name, m in parts))
 
 
 def free_meshes_early() -> None:
     """A trimesh refers to itself, so only Python's full garbage collection frees it, and that waits for many objects. This
     piece has few and huge ones (4 million facets): without this the sign-off needs more than 16 GB."""
+    if gc.get_freeze_count():   # once: at the light weight's build it would keep the whole standard piece for good
+        return
     gc.collect()
     gc.freeze()                 # what is loaded by now stays; it need not be looked through each time
     gc.collect()                # and no longer counts in the share of new objects that a full collection waits for
@@ -99,14 +171,13 @@ def free_meshes_early() -> None:
 def main(photo: str, out: str) -> int:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    free_meshes_early()
     piece = build(Path(photo))
     sheet, _ = look.beside_photo(Path(photo), piece, out / 'views', size=1800)
     sheet.save(out / 'sheet.png')
-    made = versions.two_versions(piece, out / 'versions')
+    made = versions.two_versions(piece, out / 'versions', lighter=build(Path(photo), light=True))
     print(json.dumps(made, indent=1, default=str)[:4000], flush=True)
     return 0 if made['standard']['castable'] else 1
 
 
 if __name__ == '__main__':
-    raise SystemExit(main(*sys.argv[1:3]))
+    raise SystemExit(write_castings(*sys.argv[2:4]) if sys.argv[1] == '_castings' else main(*sys.argv[1:3]))

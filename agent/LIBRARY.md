@@ -51,6 +51,7 @@ plate at least 0.5 mm, rail at least the plate. Grain at places of its own (a ro
 metal, centres = granules.dome(across=12, rise=5, granule=.6)
 metal, centres = granules.field(mm, granule=.6, rail=.7)              # mm: the outline traced on the photo
 metal, centres = granules.field(mm, face=filigree.surface(mm, base, tip, cup=1.0))
+grain = granules.packed('grain', chart, places, plate, .5)            # places of your own: wires.solid(chart, [*grain], base, fillet=granules.neck(.5))
 ```
 
 ## Rope-wire petal, leaf and petal ring (`rope.petal`, `rope.ring`)

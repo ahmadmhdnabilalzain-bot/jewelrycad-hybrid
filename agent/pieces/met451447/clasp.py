@@ -17,40 +17,48 @@ from dataclasses import dataclass
 import manifold3d as m3d
 import numpy as np
 import trimesh
-from clasp_forms import (GRAIN, Bulb, Frame, Solid, along, axis_frame, circle_row, curl, cylinder, grains, loft,
-                         on_barrel, one_body, pear_outline, prism, ring_wire, rod, sides, union)
-from clasp_roundel import Roundel, gusset, knob, rim, roundel
-from frame import (CLASP_DEG, CLEAR, COLLAR_OVERLAP, END_WALL, FRONT_HINGE_Z, TUBE_R, WALL, hoop_point,
-                   hoop_tangent)
+from clasp_forms import (GRAIN, Bulb, Frame, Solid, along, axis_frame, circle_row, cylinder, grains, loft, loop,
+                         on_barrel, one_body, pear_outline, prism, ring_wire, rod, rope_ring, sides, union)
+from clasp_roundel import LIP, Roundel, gusset, knob, rim, roundel
+from frame import (CLASP_DEG, CLASP_TILT_DEG, CLEAR, COLLAR_OVERLAP, FRONT_HINGE_Z, INTO_COLLAR, TUBE_R, WALL, hoop_point,
+                   hoop_tangent, skin_wall)
 
-RIM_OFF, RIM_Y = 0.7, 8.7                          # the discs' rims stop this far from the hem, and at this height beside
+RIM_OFF, RIM_Y = 0.7, {1: 8.7, -1: 10.8}     # the discs' rims stop this far from the hem, and at this height beside
                                                    # the sleeve: cut along its round they would end in a blade
 STRAP_X, STRAP_HALF = -3.6, 1.5                     # the strap over the sleeve's back, on the panel, and half its width
 GROOVE_HALF = 0.9                                  # of the groove under it: a wider one leaves 0.33 mm at the strap's edges
 SIDES = {'right': 1, 'left': -1}
 PANEL_X, PANEL_Z, PANEL_DEG = 16.3, 30.5, 16.5     # middle of a half's face, and its turn away from the other half
-DISC_Y, SPLAY_DEG = 19.1, 8.5                      # the discs also lean apart, up and down
-SLEEVE_R = 8.0
-BOSS_SCALE, BOSS_H = 1.18, 4.3                     # the bosses' plan sizes below, and their height, as the front view asks
+DISC_Y, SPLAY_DEG = {1: 18.5, -1: 20.2}, {1: 8.5, -1: 4.0}        # the discs also lean apart, the upper and the lower
+SLEEVE_R = 7.0                                     # 6.6 on DT485, 7.3 on the front view
+BOSS_SCALE, BOSS_H = 1.06, 4.3                     # the bosses' plan sizes below, and their height, as the front view asks
 SLEEVE_IN = (3.9, 35.0)                            # x, z of the sleeve's middle at the hinge
 SLEEVE_AXIS = 2.8                                  # height of the sleeve's middle over the discs' front
-COLLAR_R, COLLAR_W = 8.6, 2.7
-CUP_R, CUP_DEEP, CUP_FULL = 3.2, 3.4, 2.6          # a bowl open to the viewer: radius and depth outside; 2 = half a ball,
-CUP_WALL, CUP_FOOT = 0.6, 0.6                      # more = steeper walls on a flatter floor. CUP_FOOT: its stem's radius
+COLLAR_R, COLLAR_W = 8.3, 2.7
+COLLAR_FLOOR, COLLAR_ROOM = 0.4 - COLLAR_W, 0.4        # where the hollow begins, and the least height it keeps under the hoop's end
+COLLAR_IN = 0.25                                   # the collar's hollow stays this far inside the hoop's skin: it is tilted to the
+                                                   # hoop, and past that skin it left a wedge of 0.02 to 0.1 mm between the two
+CUP_R, CUP_DEEP, CUP_FULL = 2.9, 3.4, 5.0          # a bowl open to the viewer: radius and depth outside; 2 = half a ball,
+CUP_WALL, CUP_FOOT = 0.48, 0.6                     # more = steeper walls on a flatter floor. CUP_FOOT: its stem's radius
 CUP_SIDES = 112
+CUP_LIP = 0.3                                      # the lip's outer edge is rounded by this, so that it looks as thin as sheet
 WIRE = 0.45                                        # filigree
+LOOPS = 5                                          # oval loops round a knuckle, two in sight from the front
+ROPE, ROPE_LEAD, ROPE_OUT = 0.6, 1.2, 0.05         # the twisted wires along a knuckle's edges, as on the hoop; their middle over it
 
 PITCH_Y, KNUCKLES = 5.83, 7                        # the odd knuckles, from the top, belong to the picture's left half
 KNUCKLE_R, BORE_R, KEY_R, KEY_W = 3.0, 1.45, 2.15, 1.7
-HEM_X, HEM_Y = 3.9, 19.6                           # the upright sheet along the hinge: its inner face, half its length
+HINGE_X = 0.6                                      # the hinge stands this far to the picture's right of the middle
+HEM_X, HEM_Y = 3.9, (-21.7, 20.0)                  # the upright sheet along the hinge: its inner face, its two ends
 NECK_R, FINIAL_R, FINIAL_H = 2.9, 3.4, 3.7
 LUG_H, LUG_W = 1.2, 1.1                             # height and width of the pin's lugs
 MIDDLE = 4                                         # the pin has lugs in the hollow of this knuckle of the right half too
 WEB = 1.7                                          # half the width of the box between a knuckle and the hem
-HINGE = Frame(np.array([0.0, 0.0, FRONT_HINGE_Z]), np.array([[0.0, 1, 0], [0, 0, 1], [1, 0, 0]]))   # x: to the viewer
+HINGE = Frame(np.array([HINGE_X, 0.0, FRONT_HINGE_Z]), np.array([[0.0, 1, 0], [0, 0, 1], [1, 0, 0]]))   # x: to the viewer
 # the three large granules on the first and last knuckle: (degrees round from the front, height)
 TRIO_D, TRIO_OUT, TRIO_BORE = 2.0, 0.5, 0.4         # their size, their middles' height over the barrel, and the hole that
                                                    # opens them to the knuckle's room, or they would set last
+BESIDE_WEB = -45                                 # degrees round the barrel: from here on a trio granule stands beside the web
 TRIOS = {1: ((-24, 1.4), (-47, -0.9), (5, -0.8)), 7: ((-52, 0.6), (-6, 0.9), (-28, -1.3))}
 
 
@@ -84,18 +92,18 @@ class Half:
 
 HALVES = {
     'left': Half(
-        (Boss(12.0, 10.6, 6.6, 7.0, 9.6, -58), Boss(2.0, 6.5, 8.6, 6.8, 6.9, 0), Boss(-2.0, 0.0, 10.2, 7.2, 9.8, 8),
-         Boss(10.0, 2.2, 10.2, 7.4, 9.2, 178), Boss(4.4, -4.8, 8.6, 6.6, 7.6, 88), Boss(11.7, -7.4, 6.6, 7.0, 9.6, 60)),
-        (Cup(-8.8, 10.6, 9.3, 38, 12), Cup(-7.9, -10.0, 8.2, 30, 12)),
-        (Roundel('upper left roundel', 12.8, -0.3, 78, (0.0, 0.0), 'right'),
-         Roundel('lower left roundel', 12.1, 0.6, 85, (3.5, 1.2), 'right'))),
+        (Boss(11.7, 12.0, 5.6, 7.0, 9.6, -58), Boss(2.0, 6.6, 7.6, 6.8, 6.9, 0), Boss(-2.0, 0.9, 10.4, 7.2, 9.8, 8),
+         Boss(11.2, 3.7, 9.2, 7.4, 9.2, 178), Boss(4.4, -3.0, 8.8, 6.6, 7.6, 88), Boss(11.8, -4.9, 6.8, 7.0, 9.6, 60)),
+        (Cup(-5.4, 9.9, 10.5, -6, 12), Cup(-6.9, -9.3, 6.4, -10, -4)),
+        (Roundel('upper left roundel', 12.8, -0.9, 78, (0.0, 0.0), 'right'),
+         Roundel('lower left roundel', 12.4, -0.1, 85, (3.5, 1.2), 'right'))),
     'right': Half(
-        (Boss(-11.9, 10.0, 6.6, 7.4, 9.4, -96), Boss(-3.0, 6.2, 8.6, 6.8, 6.9, 0), Boss(2.6, 0.0, 10.2, 7.2, 10.2, 175),
-         Boss(-10.4, 1.2, 10.2, 7.6, 9.4, 0), Boss(-3.3, -5.4, 8.6, 6.6, 7.7, 90),
-         Boss(-12.2, -8.4, 6.6, 7.2, 10.0, 118)),
-        (Cup(8.6, 11.4, 9.3, 34, -5), Cup(7.6, -10.8, 8.2, 30, -8)),
+        (Boss(-10.1, 10.9, 5.6, 7.4, 9.4, -96), Boss(-1.5, 6.7, 7.6, 6.8, 6.9, 0), Boss(3.4, 2.4, 10.4, 7.2, 10.2, 175),
+         Boss(-9.4, 2.1, 9.2, 7.6, 9.4, 0), Boss(-1.9, -3.0, 8.8, 6.6, 7.7, 90),
+         Boss(-10.8, -6.8, 6.8, 7.2, 10.0, 118)),
+        (Cup(8.9, 12.3, 7.0, 12, 24), Cup(7.8, -9.8, 6.4, 10, 6)),
         (Roundel('upper right roundel', 12.7, 0.2, 71, (0.0, 0.0), 'left'),
-         Roundel('lower right roundel', 12.1, -0.6, 75, (-2.0, 1.2), 'left')))}
+         Roundel('lower right roundel', 12.4, -0.4, 75, (-2.0, 1.2), 'left')))}
 
 
 def panel(side: int) -> Frame:
@@ -114,7 +122,7 @@ def collar_frame(side: int) -> Frame:
 
 def _sweep(side: int, radius: float, from_t: float, to_t: float, step: float, name: str) -> Solid:
     """A round bar along the sleeve's middle line, a cubic from the hinge (t = 0) to the hoop's end (t = 1)."""
-    a, b = np.array([SLEEVE_IN[0], 0, SLEEVE_IN[1]]), hoop_point(CLASP_DEG)
+    a, b = np.array([SLEEVE_IN[0] + side * HINGE_X, 0, SLEEVE_IN[1]]), hoop_point(CLASP_DEG)
     reach = np.linalg.norm(b - a)
     da, db = reach * np.array([1.0, 0, 0]), reach * hoop_tangent(CLASP_DEG)
     t = np.linspace(from_t, to_t, 32)[:, None]
@@ -126,6 +134,17 @@ def _sweep(side: int, radius: float, from_t: float, to_t: float, step: float, na
     out = np.cross(along_it, (0, 1.0, 0))[:, None]
     rings = line[:, None] + radius * (np.cos(turn) * out + np.sin(turn) * np.array([0, 1.0, 0]))
     return loft(rings * (side, 1, 1), name)
+
+
+def _under_hoop(collar: Frame) -> Solid:
+    """The side of the collar's hollow where the hoop's end stands COLLAR_ROOM or more over its floor. The clasp is tilted to the
+    hoop: on the other side floor and end met in a wedge that ran out to nothing."""
+    t = np.radians(CLASP_TILT_DEG)
+    turn = np.array([[1, 0, 0], [0, np.cos(t), -np.sin(t)], [0, np.sin(t), np.cos(t)]])
+    a, b, c = collar.axes[:, 2] @ turn @ collar.axes                 # height along the hoop of a point of the collar's frame
+    way, slope = np.degrees(np.arctan2(-b, -a)), np.hypot(a, b)
+    first = (INTO_COLLAR + (COLLAR_FLOOR + COLLAR_ROOM) * c) / slope
+    return Solid.cube((50, 50, 50), True).translate((first + 25, 0, 0)).rotate((0, 0, way))
 
 
 def _collar(side: int, step: float, name: str) -> tuple[list[Solid], list[Solid]]:
@@ -142,9 +161,10 @@ def _collar(side: int, step: float, name: str) -> tuple[list[Solid], list[Solid]
     count = round(rest / 1.9)
     for i in range(count):
         s = reach + (i + 0.5) * rest / count
-        metal += curl(barrel, s, middle, 1.8, WIRE, i % 2 == 0, f'{name} filigree {i + 1}')
-    air = [cylinder(TUBE_R - END_WALL, -0.2, COLLAR_OVERLAP + 1, step, name + ' bore'),
-           cylinder(COLLAR_R - WALL, 0.4 - COLLAR_W, -0.1, step, name + ' core')]
+        metal += loop(lambda a, b: barrel(a, b + middle), s, 1.8 - WIRE, 1.8, WIRE, i % 2 == 0, f'{name} filigree {i + 1}')
+    air = [cylinder(TUBE_R - skin_wall(), -INTO_COLLAR, COLLAR_OVERLAP + 1, step, name + ' bore'),
+           cylinder(TUBE_R - COLLAR_IN, COLLAR_FLOOR, -1.5, step, name + ' core') ^ _under_hoop(frame)]
+    # both end clear of the hoop's end (z = 0), which stands askew to the tilted collar: a floor 0.2 mm before it left a slit
     return [frame.place(m) for m in metal], [frame.place(a) for a in air]
 
 
@@ -158,7 +178,7 @@ def _boss(b: Boss, at: Frame, step: float, name: str) -> tuple[list[Solid], list
     ball, bore = knob(BOSS_H, step, name)
     metal = [body.body(name), *body.granulated(), ball]
     return ([m.translate(middle) for m in metal] + [rod(middle, sleeve, 2.2, step, name + ' stem')],
-            [body.inside(WALL, name).translate(middle), bore.translate(middle),
+            [body.inside(skin_wall(), name).translate(middle), bore.translate(middle),
              rod(middle, sleeve, 1.3, step, name + ' drain')])
 
 
@@ -167,18 +187,20 @@ def _cup(c: Cup, step: float, name: str) -> tuple[Solid, Solid]:
     lean = np.tan(np.radians([c.right_deg, c.up_deg]))
     mouth = axis_frame((c.x, c.y, c.z), (*lean, 1.0))
 
-    def bowl(less: float, rise: float) -> Solid:
+    def bowl(less: float, rise: float, lip: float) -> Solid:
         size = np.array([CUP_R - less, CUP_DEEP - less])
         a = np.linspace(0, np.pi / 2, CUP_SIDES // 4 + 1)               # the way the skin looks: rows of equal turn
         way = np.c_[np.cos(a), np.sin(a)] * size
         full = CUP_FULL / (CUP_FULL - 1)
         reach = (way ** full).sum(axis=1, keepdims=True) ** (1 / full)
         side = size * (1, -1) * (way / reach) ** (full - 1)
-        outline = np.r_[side[::-1], [[CUP_R - less, rise], [0, rise]]]
+        r = np.linspace(0, np.pi / 2, 16 if lip else 1)[:, None]           # the lip's round, then the flat top to the middle
+        top = [CUP_R - less - lip, rise - lip] + lip * np.c_[np.cos(r), np.sin(r)]
+        outline = np.r_[side[side[:, 1] < rise - lip][::-1], top, [[0, rise]]]
         return Solid.revolve(m3d.CrossSection([outline], m3d.FillRule.NonZero), CUP_SIDES)
     floor = mouth.points((0, 0, -CUP_DEEP + CUP_WALL / 2))
     stem = rod((0.85 * c.x, c.y + 2 * np.sign(c.y), -0.3), floor, CUP_FOOT, step, name + ' stem')
-    return mouth.place(bowl(0, 0)) + stem, mouth.place(bowl(CUP_WALL, 0.5))
+    return mouth.place(bowl(0, 0, CUP_LIP)) + stem, mouth.place(bowl(CUP_WALL, 0.5, 0))
 
 
 def _strap(side: int, step: float) -> tuple[Solid, Solid]:
@@ -192,7 +214,7 @@ def _strap(side: int, step: float) -> tuple[Solid, Solid]:
         arch = arch ^ prism(below, x0, x1)
         flat = prism([*foot, *((y, z - sheet - more) for y, z in reversed(foot))], x0, x1)
         out.append(union([arch, flat]))
-    groove = cylinder(SLEEVE_R + 0.4 - WALL, -GROOVE_HALF, GROOVE_HALF, step, 'strap groove').translate((0, SLEEVE_AXIS, 0))
+    groove = cylinder(SLEEVE_R + 0.4 - skin_wall(), -GROOVE_HALF, GROOVE_HALF, step, 'strap groove').translate((0, SLEEVE_AXIS, 0))
     groove = groove ^ prism(below, -GROOVE_HALF, GROOVE_HALF)
     upright = np.array([[0.0, 0, 1, STRAP_X * side], [1, 0, 0, 0], [0, 1, 0, 0]])
     return union(out).transform(upright), groove.transform(upright)
@@ -208,19 +230,17 @@ def _knuckle(number: int, side: int, step: float) -> list[Solid]:
     name, half = f'knuckle {number}', (PITCH_Y - CLEAR) / 2
     barrel, raised = on_barrel(KNUCKLE_R), on_barrel(KNUCKLE_R + 0.12)
     metal = [cylinder(KNUCKLE_R, -half, half, step, name)]
-    around = along([(0.0, 0.0), (2 * np.pi * KNUCKLE_R, 0.0)])[:-1, 0]
-    for z in (half - 0.27, half - 0.71, half - 1.15):
-        metal += grains(*barrel(around, np.full_like(around, z)), GRAIN)
-        metal += grains(*barrel(around, np.full_like(around, -z)), GRAIN)
+    for z, hand in ((half - 0.32, 1), (half - 0.87, -1)):
+        metal += [rope_ring(KNUCKLE_R + ROPE_OUT, way * z, ROPE, ROPE_LEAD, way * hand, f'{name} rope') for way in (1, -1)]
     trio = TRIOS.get(number, ())
-    for i in range(6):
-        turn = 60 * i + 30
+    for i in range(LOOPS):
+        turn = 360 / LOOPS * (i - 0.5)
         if all(abs((turn - t + 180) % 360 - 180) > 38 for t, _ in trio):
             s = np.radians(turn) * (KNUCKLE_R + 0.12)
-            metal += curl(raised, s, 0.0, 2.75, WIRE, i % 2 == 0, f'{name} filigree {i + 1}')
+            metal += loop(raised, s, 2 * np.pi * (KNUCKLE_R + 0.12) / LOOPS, 2.85, WIRE, i % 2 == 0, f'{name} filigree {i + 1}')
     for turn, z in trio:
         s = np.radians(turn) * KNUCKLE_R
-        metal += curl(barrel, s, z, 2.8, WIRE, True, f'{name} collet')
+        metal += loop(lambda a, b, z=z: barrel(a, b + z), s, 2.8 - WIRE, 2.8, WIRE, True, f'{name} collet')[:1]
         metal += grains(*barrel(np.array([s]), np.array([z])), TRIO_D, -TRIO_OUT)
     return [HINGE.place(m.translate((0, 0, _knuckle_y(number)))) for m in [*metal, _web(WEB, HEM_X + 0.4, half, side)]]
 
@@ -237,7 +257,11 @@ def _knuckle_room(number: int, side: int, step: float) -> Solid:
     out = on_barrel(KNUCKLE_R + TRIO_OUT + TRIO_BORE)
     for turn, z in TRIOS.get(number, ()):
         end = out(np.radians(turn) * (KNUCKLE_R + TRIO_OUT + TRIO_BORE), z)[0]
-        room += rod((0, 0, z), end, TRIO_BORE, step, f'knuckle {number} granule bore')
+        start = (0, 0, z)
+        if turn < BESIDE_WEB:                       # from deeper in the web's room, or the bore leaves its flat wall in a 38 degree blade
+            a = np.radians(turn - 30)
+            start = (1.2 * np.cos(a), 1.2 * np.sin(a), z)
+        room += rod(start, end, TRIO_BORE, step, f'knuckle {number} granule bore')
     return HINGE.place(room.translate((0, 0, _knuckle_y(number))))
 
 
@@ -262,19 +286,17 @@ def _finial(step: float, name: str) -> list[Solid]:
 ENDS = PITCH_Y * KNUCKLES / 2 - CLEAR / 2                       # the outer faces of the first and last knuckle
 LEDGE = 0.2                                                     # metal between the last knuckle and the lugs' chamber
 CHAMBER = (-ENDS - LEDGE, -ENDS - LEDGE - LUG_H - 2 * CLEAR)    # where the lugs turn, under the last knuckle
-FOOT_Y, HEAD_Y = -ENDS - 2.4, ENDS + 1.6                        # flat sides of the lower and the upper finial
+FOOT_Y, HEAD_Y = -ENDS - 3.4, ENDS + 2.8                        # flat sides of the lower and the upper finial
 
 
 def _pin_seat(step: float) -> tuple[list[Solid], list[Solid]]:
-    """The lower finial, fixed under the last knuckle, and the room in it for the pin's lugs, which goes on into the
-    finial's dome. The bore drains it."""
+    """The lower finial, fixed under the last knuckle, and the room in it for the pin's lugs. The bore
+    drains it; it ends close under the worn pin, or the pin would shut a hollow off."""
     over = np.column_stack([np.diag([1.0, -1, -1]), (0, 0, FOOT_Y)])
     cap = [m.transform(over) for m in _finial(step, 'lower finial')]
     neck = cylinder(NECK_R, FOOT_Y - 0.5, -ENDS + 0.3, step, 'lower neck')
     room = cylinder(KEY_R, FOOT_Y - WALL - 0.1, CHAMBER[0], step, 'lug chamber')
-    dome = _finial_dome().inside(WALL, 'lower finial') ^ cylinder(FINIAL_R, WALL, FINIAL_H, step, 'finial room')
-    dome += knob(FINIAL_H, step, 'lower finial')[1]
-    return [HINGE.place(m) for m in [neck, *cap]], [HINGE.place(room), HINGE.place(dome.transform(over))]
+    return [HINGE.place(m) for m in [neck, *cap]], [HINGE.place(room)]
 
 
 def _lugs(z: float, step: float) -> Solid:
@@ -287,7 +309,7 @@ def pin_front(step: float) -> trimesh.Trimesh:
     """Locked: its lugs lie across the keyways."""
     r, foot = BORE_R - CLEAR, CHAMBER[1] + CLEAR
     solids = [cylinder(r, foot, HEAD_Y, step, 'pin'), _lugs(foot, step), _lugs(_knuckle_y(MIDDLE) - LUG_H / 2, step),
-              cylinder(NECK_R, ENDS + CLEAR, HEAD_Y + 0.4, step, 'pin neck'),
+              cylinder(NECK_R, ENDS + CLEAR + 0.03, HEAD_Y + 0.4, step, 'pin neck'),       # 0.03: the knuckle's rope
               *(m.translate((0, 0, HEAD_Y)) for m in _finial(step, 'upper finial'))]
     return one_body(HINGE.place(union(solids)), 'pin_front')
 
@@ -296,32 +318,48 @@ def pin_front(step: float) -> trimesh.Trimesh:
 
 def _hem(side: int, step: float) -> tuple[list[Solid], list[Solid]]:
     """The upright sheet along the hinge, the beads on the sleeve's edge, and the drain behind the knuckles."""
-    sheet = Solid.cube((WALL, 2 * HEM_Y, 6.3)).translate((HEM_X, -HEM_Y, 30.4))
+    sheet = Solid.cube((WALL, HEM_Y[1] - HEM_Y[0], 6.3)).translate((HEM_X, HEM_Y[0], 30.4))
     end = axis_frame((SLEEVE_IN[0] + 0.3, 0, SLEEVE_IN[1]), (1, 0, 0))
     beads = [end.place(g) for g in circle_row(SLEEVE_R, 0, GRAIN)]
     drain = Solid.cube((3, 5.0, 1.2)).translate((HEM_X - 1, -2.5, 28.7))
-    turn = np.diag([side, 1.0, 1.0]) @ np.eye(3, 4)
+    turn = np.column_stack([np.diag([side, 1.0, 1.0]), (HINGE_X, 0, 0)])
     return [m.transform(turn) for m in [sheet, *beads]], [drain.transform(turn)]
 
 
 def _up_to(x: float, side: int) -> Solid:
     """All the room from the hinge to x on one half's side."""
     deep = 100.0
-    return Solid.cube((deep, deep, deep), True).translate((side * (x - deep / 2), 0, 0))
+    return Solid.cube((deep, deep, deep), True).translate((HINGE_X + side * (x - deep / 2), 0, 0))
+
+
+def _rim_arc(at: Frame, side: int, up: int, radius: float) -> Solid:
+    """Where a disc's rim stands, clear of the hem and the sleeve: a sector of its round, so that its ends are cut square.
+    Cut along the hem or the sleeve they tapered to a blade."""
+    t = np.linspace(0, 2 * np.pi, 720, endpoint=False)
+    free = np.ones(len(t), bool)
+    for r in (radius, radius - WALL):
+        for z in (0, -LIP):
+            p = at.points(np.stack([r * np.cos(t), r * np.sin(t), np.full_like(t, z)], 1))
+            height = (p - panel(side).origin) @ panel(side).axes[:, 1]
+            free &= (side * (p[:, 0] - HINGE_X) > HEM_X + WALL + RIM_OFF) & (up * height > RIM_Y[up])
+    turn = int(np.flatnonzero(~free)[0])
+    free, t = np.roll(free, -turn), np.roll(t, -turn)
+    edges = np.flatnonzero(np.diff(np.r_[False, free, False].astype(int))).reshape(-1, 2)
+    a, b = max(edges, key=lambda e: e[1] - e[0])
+    round_ = np.unwrap(t[a:b])[::8]
+    return prism([(0, 0), *(2 * radius * np.stack([np.cos(round_), np.sin(round_)], 1))], -LIP - 1, 1)
 
 
 def _roundel_on(side: int, up: int, r: Roundel, step: float) -> tuple[list[Solid], list[Solid]]:
     """Metal and air of one roundel in its place, with its gusset. Its disc ends in the hem's sheet, its rim stops before
     the hem and the sleeve, and the gusset makes way for the strap: where two sheets lay on each other the gold would set
     last."""
-    at = panel(side).turned(-up * SPLAY_DEG, (r.x, up * DISC_Y, 0))
+    at = panel(side).turned(-up * SPLAY_DEG[up], (r.x, up * DISC_Y[up], 0))
     metal, air = roundel(r, step)
     under_strap = Solid.cube((2 * STRAP_HALF - 0.2, 60, 60), True).translate((STRAP_X * side, 0, 0))
-    beside_sleeve = Solid.cube((60, 2 * RIM_Y, 60), True)
     return ([*(at.place(m) - _up_to(HEM_X + WALL / 2, side) for m in metal),
-             at.place(rim(r, step)) - _up_to(HEM_X + WALL + RIM_OFF, side)
-             - panel(side).place(beside_sleeve),
-             at.place(gusset(side, up)) - panel(side).place(under_strap)], [at.place(a) for a in air])
+             at.place(rim(r, step) ^ _rim_arc(at, side, up, r.radius)),
+             at.place(gusset(side, up)) - panel(side).place(under_strap) - _up_to(HEM_X + WALL / 2, side)], [at.place(a) for a in air])
 
 
 def half(which: str, step: float) -> trimesh.Trimesh:
@@ -332,7 +370,7 @@ def half(which: str, step: float) -> trimesh.Trimesh:
     carrier = sleeve + collar_frame(side).place(cylinder(COLLAR_R, -COLLAR_W, COLLAR_OVERLAP, step, f'{which} collar'))
     metal.append(sleeve)
     bosses = [_boss(b, face, step, f'{which} boss {i + 1}') for i, b in enumerate(plan.bosses)]
-    air.append(_sweep(side, SLEEVE_R - WALL, WALL / 28, 1.0, step, f'{which} sleeve inside'))
+    air.append(_sweep(side, SLEEVE_R - skin_wall(), WALL / 28, 1.0, step, f'{which} sleeve inside'))
     for made in (_hem(side, step), *bosses):
         metal += made[0]
         air += made[1]

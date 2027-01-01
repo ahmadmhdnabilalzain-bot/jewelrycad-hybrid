@@ -489,6 +489,39 @@ def test_a_bought_nut_reads_the_hand_off_the_post():
     refused(one(True), 'screw back', 'left')
 
 
+def test_two_mm_of_thread_on_a_long_pin_are_read_where_the_ball_sits():
+    """The kada met446732: a plain shaft 10 mm long and 2 thick outweighed its M1 end, and the pin read as unthreaded."""
+    def one(left):
+        end, hole = rods.threaded_post(1.0, .3, -2.0, plain=.5), rods.threaded_post(1.08, .3, -2.1, plain=.5)
+        for mesh in (end, hole) if left else ():
+            mesh.apply_scale([-1, 1, 1])
+        pin = seats.trimesh_to_manifold(end) + m3d.Manifold.cylinder(10, 1, 1, 64)
+        ball = box((-1.6, 1.6), (-1.6, 1.6), (-3, -.02)) - seats.trimesh_to_manifold(hole)
+        closure = C.Closure('clasp', ('ball',), holds='thread', thread=C.Thread('clasp pin', 'ball', .25, (0, 0, 0), (0, 0, -1)))
+        tube = box((-3, 3), (-3, 3), (1, 9)) - m3d.Manifold.cylinder(12, 1.1, 1.1, 64)
+        return run([('tube', tube)], [('clasp pin', pin)], [closure], [C.Pin('clasp pin', (0, 0, 1.0))], findings=[('ball', ball)])
+    assert not one(False), one(False)
+    refused(one(True), 'clasp', 'left')
+
+
+def test_a_cast_bayonet_pin_is_no_closed_loop():
+    """The armlet met451447: its pins, castings linked to both halves, go in turned as their closures say."""
+    def one(keyway):
+        knuckle = rod_x(0, 3, 1.9) - rod_x(-9, 9, .65)
+        if keyway:
+            knuckle -= box((-1, 4), (0, 1.25), (-.2, .2))
+        pin = rod_x(-.6, 3.6, .54) + rod_x(-1.2, -.05, 1.4) + box((3.1, 3.5), (-.15, .15), (0, 1.15))
+        parts = [('knuckle', knuckle), ('clasp_pin', pin)]
+        turn = Motion('rotate', (-1.0, 0, 0), 0.0, 90.0)
+        lock = C.Closure('clasp', ('clasp_pin',), (turn, Motion('slide', (-1.0, 0, 0), 0.0, 6.0)), holds='undercut')
+        assembly = model.Piece('bangle_hinged', parts, (60, 50), 60, links=[('knuckle', 'clasp_pin')], closures=[lock])
+        castings = [(n, seats.manifold_to_trimesh(m)) for n, m in parts]
+        metal = seats.manifold_to_trimesh(knuckle + pin)
+        return C.check(metal, checklist.Order('bracelet', bangle=True), assembly, (), castings)[0]
+    assert not one(True), one(True)
+    refused(one(False), 'cannot be opened')
+
+
 # ---- two loops threaded through each other ---------------------------------------------------------------------------
 
 def loops(together: bool, opens: bool = False):
