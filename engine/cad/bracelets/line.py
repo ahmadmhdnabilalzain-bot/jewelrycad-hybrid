@@ -22,8 +22,9 @@ import export as E
 import findings as F
 import joints as J
 import seats
+import weight
 from joints.base import box
-from joints.box_clasp import EMBED as CLASP_EMBED
+from joints.box_clasp import EMBED as CLASP_EMBED, delivered, measured_apart
 
 from . import ends, seat, sizing, taut
 from .model import BraceletError, Design, Piece
@@ -201,7 +202,10 @@ def _clasp(design: Design, baskets: list, axis_z: float):
     if "clasp.box" not in design.findings:
         return None
     width = max(b.stone.dims[1] for b in baskets) + 0.3  # as wide as the girdle frame; the spring may raise it
-    clasp = J.box_clasp(width, design.karat, safety=bool(design.findings & SAFETY_FINDINGS))
+    # the cast tongue holds at 18k only: below it the spring is made of cold worked sheet
+    clasp = J.box_clasp(width, design.karat, safety=bool(design.findings & SAFETY_FINDINGS),
+                        made=delivered(design.karat) == "cold worked")
+    clasp.dims["asked_width"] = width
     height = clasp.anchors["a"].thick
     z = axis_z - F.karat_value(ROOT_T, "flat", design.karat) / 2 + height / 2
     return clasp.placed(J.rotation_about((0, 0, 0), (0, 0, 1), -90)).placed(_shift(0.0, z))
@@ -339,24 +343,49 @@ def _build(design: Design, closed: float) -> Piece:
     hardware = [(n, pin.translate([x, 0, s.axis_z])) for n, x, s in zip(pins, layout.axes, layout.settings)]
     links = [*zip(names, names[1:]), *zip(names, pins)]
     if clasp:
-        levers = [(body.name, body.solid.translate([float(box_at), 0, 0])) for body in clasp.bodies if not body.cast]
-        links += [(names[-1], n) for n, _ in levers]
-        _latches(metals, levers, layout.run + closing)
-        fitted, bought = levers, clasp.bought
+        # each loose body rides on its own side: the box's (a) at the finish end, the tongue's (b) at the start
+        at = {"a": float(box_at), "b": float(CLASP_EMBED - clasp.anchors["b"].point[0])}
+        loose = {s: [(b.name, b.solid.translate([at[s], 0, 0])) for b in clasp.bodies if not b.cast and b.side == s]
+                 for s in "ab"}
+        links += [(names[-1], n) for n, _ in loose["a"]] + [(names[0], n) for n, _ in loose["b"]]
+        soldered = [(names[0], n) for n, _ in loose["b"]]
+        _latches(metals, loose, layout.run + closing)
+        fitted, bought = [*loose["b"], *loose["a"]], clasp.bought
     else:
         (ring_a, ring_b) = fittings
         links += [(names[0], ring_a[0]), (names[-1], ring_b[0])]
         fitted, bought = [ring_a, ring_b], ends.bought(karat, design.findings)
     stones = [seat.placed(s.basket, x)[1] for s, x in zip(layout.settings, layout.centres)]
+    said = _clasp_notes(clasp, karat) if clasp else []
     return Piece(design.kind, list(zip(names, metals)), layout.run + closing, target, stones, [*hardware, *fitted],
                  links, [*(dict(b, qty=b["qty"] * len(pins)) for b in joint.bought), *bought],
-                 _notes(design, layout, how) + (list(clasp.notes) if clasp else []))
+                 _notes(design, layout, how) + said, soldered=soldered if clasp else [])
 
 
-def _latches(metals: list, levers: list, length: float) -> None:
+@lru_cache(maxsize=8)
+def _measured(width: float, karat: int, made: bool) -> str:
+    """The sheet's line on the clasp shut on the joint itself: this bracelet is written with it apart."""
+    return measured_apart(width, karat, made)[1]
+
+
+def _clasp_notes(clasp, karat: int) -> list:
+    """What the sheet says of the box clasp: its own notes, whether it holds, and for a made tongue its own line and its
+    place in the order of work."""
+    made = bool(clasp.dims.get("made"))
+    out = [*clasp.notes, _measured(clasp.dims["asked_width"], karat, made)]
+    if made:
+        grams = clasp.body("tongue").solid.volume() * weight.density(f"{karat}k") / 1000
+        out += [f"made by hand, not cast: 1 x {clasp.body('tongue').bought['item']}, about {grams:.2f} g: "
+                f"{clasp.body('tongue').bought['spec']}",
+                "bench order, box tongue: pre-polish the slot, seat the sheet spring in its plate on the end link and "
+                "solder it there with the laser (no torch: heat softens the sheet), then polish; never bend it to fit"]
+    return out
+
+
+def _latches(metals: list, loose: dict, length: float) -> None:
     """The two end links are one closed length apart as built; brought together, the clasp must hold."""
-    box_side = J.base.union([metals[-1], *(m for _, m in levers)])
-    tongue_side = metals[0].translate([float(length), 0, 0])
+    box_side = J.base.union([metals[-1], *(m for _, m in loose["a"])])
+    tongue_side = J.base.union([metals[0], *(m for _, m in loose["b"])]).translate([float(length), 0, 0])
     free = J.escape_offset(box_side, tongue_side, tilts=False)
     if free is not None or J.check.overlap(metals[-1], tongue_side) > 1e-4:
         raise BraceletError(f"line: the box clasp does not latch (tongue free at offset {free})")

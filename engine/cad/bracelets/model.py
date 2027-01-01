@@ -95,6 +95,7 @@ class Piece:
     hinges: list = field(default_factory=list)  # bench.hinge.Hinge: a hinged piece declares how it opens
     closures: list = field(default_factory=list)  # bench.closures.Closure: what keeps it shut, how it opens
     pins: list = field(default_factory=list)      # bench.closures.Pin: the way each pin goes in
+    soldered: list = field(default_factory=list)  # (name, name) pairs soldered at the bench: they hold as one body
     castings: tuple = ()  # tuples of part names, one per casting file, where the parts are not cast in one
 
     def solid(self, name: str):
