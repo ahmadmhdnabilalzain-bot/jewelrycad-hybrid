@@ -247,7 +247,7 @@ def _tongue_bar() -> m3d.Manifold:
 
 def _stones() -> list:
     r = BOX.frame[:3, :3]
-    return [export.Stone('cabochon', (STONE_L, STONE_W), tuple(BOX.at(x, 0, SEAT_Z)), tuple(r @ (0.0, 0.0, 1.0)),
+    return [export.Stone('cabochon', (STONE_L, STONE_W), tuple(BOX.at(x, 0, SEAT_Z + .01)), tuple(r @ (0.0, 0.0, 1.0)),
                          'bezel', tuple(r @ (0.0, 1.0, 0.0)), material='ruby_cz', extra={'outline': 'cushion'}) for x in STONE_AT]
 
 

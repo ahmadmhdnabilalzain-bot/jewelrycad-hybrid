@@ -111,7 +111,7 @@ def end_bar(side: str) -> tuple[m3d.Manifold, m3d.Manifold, m3d.Manifold]:
     inward = 1 if side == 'left' else -1
     head = coil + (inward * FLOWER_IN, 0, COIL_D / 2 - 0.2)                          # its petals sunk into the rings
     boss = body.cylinder_z(*hub[:2], BOSS_R, BOSS_Z[0], BOSS_Z[1])
-    eye_ = _ball(back, 1.3).trim_by_plane((0, 0, 1), back[2] - EYE_FLAT).trim_by_plane((0, 0, -1), -back[2] - EYE_FLAT)     # a knife edge round its hole else
+    eye_ = _ball(back, 1.5).trim_by_plane((0, 0, 1), back[2] - EYE_FLAT).trim_by_plane((0, 0, -1), -back[2] - EYE_FLAT)     # a knife edge round its hole else
     parts = [boss, eye_, *_coil(coil, inward), *_flower(head),
             _bar(coil + (inward * FLOWER_IN, 0, 0), head, 1.4), _bar(mid - CROSS_HALF * u, mid + CROSS_HALF * u, 1.2)]
     ends = (mid + CROSS_HALF * u, mid - CROSS_HALF * u)
@@ -211,7 +211,7 @@ def build_chains() -> tuple[list, list, list[tuple[str, str]]]:
         bar, pin, _ = end_bar(side)
         cast.append((f'endbar_{side}', bar))
         bodies.append((f'barpin_{side}', pin))
-        links += [(f'barpin_{side}', f'arm_{side}'), (f'barpin_{side}', f'endbar_{side}')]
+        links += [(f'endbar_{side}', f'barpin_{side}'), (f'endbar_{side}', f'arm_{side}')]
         for i in range(4):
             name = f'chain_{side}_{i + 1}'
             bodies.append((name, strand(side, i)))

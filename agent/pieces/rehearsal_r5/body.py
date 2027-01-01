@@ -44,6 +44,8 @@ CROWN_RUBIES, CROWN_PITCH = 9, 5.98                      # a row; pitch along th
 ARM_RUBY = (3.4, 2.7)                       # photos _3 and _6: gold shows all round them, a thin line between the two
 ARM_RUBIES, ARM_PITCH = 2, 3.7                           # there the stones lie across the rail
 CROWN_LOZENGES, ARM_LOZENGES = (10, 5.34, 2.72, 2.6), (2, 4.3, 2.15, 2.1)     # count, pitch, half length, stone
+AIR = .01                                                # under a stone's flat base, as on the bench: face on face a picture draws it grey
+BLACK_UP = .7                                            # share of a cell's wall left dark; above it the edge is rubbed bright
 LOZENGE_W, LOZENGE_TOP, LOZENGE_LOW = 3.1, 3.7, 2.2
 LOZENGE_RIM, LOZENGE_FLOOR = .5, 3.4                        # its frame, drawn on the face, and the gold round the stone, 0.3 lower
 LIP_WALL = .25                                              # and is this thin there (settings: 0.45 at the base, 0.25 at the lip)
@@ -266,7 +268,7 @@ def cabochon(line: Line, s: float, w: float, size: tuple, material: str, top: fl
     """A cabochon in solid gold whose face, at `top`, lies over the stone's edge: no collet of its own."""
     hold = seats.CABOCHON_IN_BEZEL * export.CABOCHON_DOME * size[1]
     frame = frame_on(line, s, top - hold, w, along, mirror=s < 0)
-    return Seat(m3d.Manifold(), cabochon_cut(size, frame), _stone('cabochon', size, frame, 0., material, {'outline': 'cushion'}))
+    return Seat(m3d.Manifold(), cabochon_cut(size, frame), _stone('cabochon', size, frame, AIR, material, {'outline': 'cushion'}))
 
 
 def flat_stone(line: Line, s: float, w: float, outline: str, size: tuple, wall: float, top: float, turn: float = 0.0,
@@ -304,11 +306,16 @@ def ruby_cells(line: Line, mid: float, count: int, pitch: float, size: tuple, al
     return bars, seats_
 
 
+def lozenge_plan(half: float) -> tuple[m3d.CrossSection, m3d.CrossSection]:
+    """(a plate's outline, the sunk gold within its frame)."""
+    outline = m3d.CrossSection([[(half, 0), (0, LOZENGE_W), (-half, 0), (0, -LOZENGE_W)]]).offset(.12, m3d.JoinType.Round, 2., 32)
+    return outline, outline.offset(-LOZENGE_RIM, m3d.JoinType.Miter, 4.).offset(-.1, m3d.JoinType.Round, 2., 32).offset(.1, m3d.JoinType.Round, 2., 32)
+
+
 def lozenges(line: Line, mid: float, count: int, pitch: float, half: float, stone: float) -> tuple[list, list[Seat]]:
     """(plates that bridge the rails corner to corner, their seats)."""
     plates, seats_ = [], []
-    outline = m3d.CrossSection([[(half, 0), (0, LOZENGE_W), (-half, 0), (0, -LOZENGE_W)]]).offset(.12, m3d.JoinType.Round, 2., 32)
-    floor = outline.offset(-LOZENGE_RIM, m3d.JoinType.Miter, 4.).offset(-.1, m3d.JoinType.Round, 2., 32).offset(.1, m3d.JoinType.Round, 2., 32)
+    outline, floor = lozenge_plan(half)
     plate = m3d.Manifold.extrude(outline, LOZENGE_TOP - LOZENGE_LOW) - m3d.Manifold.extrude(floor, 1.).translate((0, 0, LOZENGE_FLOOR - LOZENGE_LOW))
     for s in outer_s(line, mid, (np.arange(count) - (count - 1) / 2) * pitch):
         frame = frame_on(line, s, LOZENGE_LOW, 0., mirror=s < 0)
@@ -407,9 +414,25 @@ def arc_casting(line: Line, walls: Walls) -> tuple[m3d.Manifold, list]:
     return closed(filled(metal), stones), stones
 
 
-def cell_trough() -> np.ndarray:
+def cell_trough(low: float = FIELD, high: float = TOP + 1, wider: float = 0.) -> np.ndarray:
     """Between the rims along a rail, down to the gold field the rubies lie in."""
-    return np.array([(TOP + 1, RAIL_IN + RIM), (TOP + 1, RAIL_OUT - RIM), (FIELD, RAIL_OUT - RIM), (FIELD, RAIL_IN + RIM)])
+    a, b = RAIL_IN + RIM - wider, RAIL_OUT - RIM + wider
+    return np.array([(high, a), (high, b), (low, b), (low, a)])
+
+
+def blackened(part: str) -> m3d.Manifold:
+    """Round the sunk gold beside the stones of 'arc', 'arm_left' or 'arm_right': the floors and the lower share of their
+    walls. The bars and frames between them are rubbed bright."""
+    line, high = Line(), BLACK_UP * (TOP - FIELD)
+    _, s0, s1 = plain_span(line)
+    crown = part == 'arc'
+    mid, (count, pitch), lozenge = (0., (CROWN_RUBIES, CROWN_PITCH), CROWN_LOZENGES) if crown else ((s0 + s1) / 2, (ARM_RUBIES, ARM_PITCH), ARM_LOZENGES)
+    start, end = outer_s(line, mid, np.array([-1, 1]) * count * pitch / 2)
+    row = both(loft(line, stations(0. if crown else start, end), cell_trough(FIELD - .02, FIELD + high, .01)))
+    plate = m3d.Manifold.extrude(lozenge_plan(lozenge[2])[1].offset(.01, m3d.JoinType.Round, 2., 32), .02 + high)
+    at = outer_s(line, mid, (np.arange(lozenge[0]) - (lozenge[0] - 1) / 2) * lozenge[1])
+    out = union([row, *([mirrored(row)] if crown else []), *(seats.place(plate, frame_on(line, s, LOZENGE_FLOOR - .02, 0., mirror=s < 0)) for s in at)])
+    return mirrored(out) if part == 'arm_left' else out
 
 
 def arm_casting(line: Line, walls: Walls, side: str) -> tuple[m3d.Manifold, list]:
@@ -486,7 +509,7 @@ def hinge_pin(line: Line, side: str) -> tuple[m3d.Manifold, m3d.Manifold, m3d.Ma
     x, y = hinge_at(line)[:2] * ((-1 if side == 'left' else 1), 1)
     face = KNUCKLE_Z + .34                                   # cast in one go with nothing touching: 0.3
     wire_ = cylinder_z(x, y, PIN_D / 2, -FLOWER_Z - .1, PIN_TOP)
-    front = union([cylinder_z(x, y, 1.45, face, FLOWER_Z), ball((x, y, FLOWER_Z + .35), 2.1), *petals((x, y, FLOWER_Z), 1.55)])
+    front = union([cylinder_z(x, y, 1.56, face, FLOWER_Z), ball((x, y, FLOWER_Z + .35), 2.1), *petals((x, y, FLOWER_Z), 1.55)])
     peened = m3d.Manifold.cylinder(PEENED[1], PEENED[0] / 2, PEENED[0] / 2 - .2, 72).mirror((0, 0, 1)).translate((x, y, -FLOWER_Z - .02))
     round_ = lambda r, k: (x + r * math.cos(k * math.pi / 4), y + r * math.sin(k * math.pi / 4))
     back = union([cylinder_z(x, y, 1.75, -FLOWER_Z, -face), *(cylinder_z(*round_(1.65, k), .6, -FLOWER_Z, -face) for k in range(8))])

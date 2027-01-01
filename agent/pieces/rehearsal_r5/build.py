@@ -45,7 +45,7 @@ WORK = (
     'Work 3, chains: hang the end rings of the four left strands on the left end bar and the clasp box, of the four right ones on the right end bar and the clasp tongue; solder every ring shut. This is the last soldering on the clasp.',
     'Work 4, harden the clasp box, with its chains on: NOT optional. Its spring is the front strip of its floor; as cast it stays bent at the first opening. Order an 18k yellow alloy that can be age hardened; heat and time from the alloy maker\'s sheet. No soldering and no heat on the box afterwards, repairs included.',
     'Work 5, polish. The box is cored from the wrist side through three openings, outer walls 1.0 mm; their edge at the skin is broken 0.2 mm: keep it smooth, no sharp edge on the wrist.',
-    'Work 6, blacken the recesses, as on the old bangle: the floors round the stones and the hollows of the heads; then polish the raised bars, rims and ridges bright again.',
+    'Work 6, blacken the recesses, as on the old bangle: the floors round the stones of the front and the arms, and the hollows of the heads, not the clasp; then polish the raised bars, rims and ridges bright again.',
     'Work 7, hinges: push each pin in from the front through the six knuckles, lay the cast back flower over its end and peen the end over it, cold; the arm must still fall by its own weight.',
     'Work 8, set the stones, after hardening and riveting: cubic zirconia. Ruby cabochons: rub the gold of the cell\'s floor over the edge all round. White stones: the same in the lozenges, the bezel\'s lip on the heads.',
     'Work 9, end bars: hold each over the end of its arm, push its screw in from behind and turn it into the coil.',
@@ -145,6 +145,7 @@ def build(photo: Path, light: bool = False) -> Piece:
                   *read_stones(stones[:-len(lock.stones)])],
                  findings=tuple((name, seats.manifold_to_trimesh(m)) for name, m in hardware),
                  assembly=assembly, castings=as_cast(parts),
+                 plated=tuple(('oxidised', seats.manifold_to_trimesh(m)) for m in map(body.blackened, ('arc', 'arm_left', 'arm_right'))),
                  remarks=(*WORK, FEEDERS['light' if light else 'standard']),
                  built=())
 
