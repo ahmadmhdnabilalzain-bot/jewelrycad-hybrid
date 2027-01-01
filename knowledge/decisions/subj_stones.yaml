@@ -119,7 +119,9 @@ decisions:
     page: knowledge/expert/gems_settings/cut_proportions.csv
     answer: 'Flat back, no pavilion; height varies: measure. A rose cut is nearly all dome: bezel up to about one third to
       one half of the stone''s height, not the faceted-stone crown rule; claws just over the edge. Closed or foiled back if
-      dull, else a ledge (our judgement)'
+      dull, else a ledge (our judgement). No source found; our working value.'
+    short: 'Flat back, no pavilion, height varies: measure. Nearly all dome: bezel one third to one half of height, not the
+      faceted crown rule; claws just over edge; closed or foiled if dull (our judgement). No source found; our working value.'
     grade: C
     basis: 'our judgement: no rose cut proportion or bezel-height figure on any page opened (orchid.ganoksin.com rose cut
       thread); measure the stone'
@@ -148,7 +150,9 @@ decisions:
     page: agent/skills/machines.md
     answer: 'Side-drilled through the tip: a wrapped wire of 0.4-0.5 mm through the hole, or a pinch bail in two 0.5 mm drill
       dimples. Top half-drilled: peg in a cap, epoxy. Keep the hole clear 0.1 mm around the wire so it swings; ask the stone
-      seller for hole size and measure'
+      seller for hole size and measure. No source found; our working value.'
+    short: 'Side-drilled: wrapped 0.4-0.5 mm wire, or pinch bail in two 0.5 mm dimples. Top half-drilled: peg in cap, epoxy.
+      0.1 mm round wire; ask hole size, measure. No source found; our working value.'
     grade: C
     basis: our shop judgement; measure the drill
     agrees: []
@@ -175,9 +179,9 @@ decisions:
     for:
     - stones
     page: agent/skills/machines.md
-    answer: 'Soft (Mohs 3-4): drill slowly under water, peg with epoxy or string with knots, bezel with thin soft gold burnished
-      lightly. No heat, no ultrasonic or steam, no acids or ammonia (they dull it). Never solder near it. Trade in some coral
-      is restricted: ask for legal origin'
+    answer: 'Soft (Mohs 3-4): drill with a diamond drill, wet never dry, slowly from both ends; peg with epoxy or knot on
+      string, or bezel in thin soft gold. No heat, ultrasonic, steam, acids or ammonia. Never solder near it. Trade is restricted
+      for some coral: ask for legal origin'
     grade: B
     basis: 'opened pages: 4cs.gia.edu coral article (hardness 3-4, trade regulation); mounting method is our judgement; no
       code holds it'
@@ -206,7 +210,9 @@ decisions:
     page: agent/skills/machines.md
     answer: Cap diameter a little under the bead (about 4 mm cup for a 6 mm bead, 6 for 8) unless it must hide a chipped hole.
       Cup it to the bead's curve so it sits flat. Hole 0.1 to 0.2 mm over the wire; beads' holes vary, so measure before ordering
-      caps
+      caps. No source found; our working value.
+    short: Cap a little under the bead (4 mm for 6, 6 for 8) unless hiding a chip; curve to sit flat. Hole 0.1 to 0.2 mm over
+      wire; measure before ordering. No source found; our working value.
     grade: C
     basis: Artbeads sizing and beading guides, search summaries, page not opened; measure the beads
     agrees: []
@@ -267,7 +273,9 @@ decisions:
     page: agent/skills/machines.md
     answer: 'Double: inner stones same or larger than the outer, 0.1 mm between rings, a rail under each. Hidden: pave on
       the bezel or gallery face, stones 0.9-1.3 mm, seen from the side, clear of the shank. Cushion round a round stone: corners
-      leave wider gaps, fill with graded stones or metal; measure, and ask the setter'
+      leave wider gaps, fill with graded stones or metal; measure, and ask the setter. No source found; our working value.'
+    short: 'Double: inner stones same or larger, 0.1 mm between rings, rail under each. Hidden: pave 0.9-1.3 on bezel or gallery,
+      clear of shank. Round in cushion: fill corners; measure. No source found; our working value.'
     grade: C
     basis: our shop judgement; ask the caster and setter
     agrees: []
@@ -310,7 +318,9 @@ decisions:
     page: agent/skills/machines.md
     answer: The stone sits in a hole in a metal plate cut into facets or mirror rays so the edge reads as more stone. Plate
       face about 1.5-2.5 times the stone, level with its table or a little below, claws or beads formed from the plate; leave
-      metal for the graver; measure, and ask the setter
+      metal for the graver; measure, and ask the setter. No source found; our working value.
+    short: Stone in a hole in a cut or mirror-faceted plate; plate face 1.5-2.5 times the stone, level with its table or below;
+      claws or beads from plate; leave graver metal; measure. No source found; our working value.
     grade: C
     basis: our shop judgement; ask the setter
     agrees: []
@@ -324,7 +334,9 @@ decisions:
     page: agent/skills/machines.md
     answer: Glue only pearls, half-drilled beads, some flat-backed and soft stones. Give a cup and a peg, matt or threaded,
       clearance 0.05 to 0.1 mm (a pearl peg 0.03), slow two-part epoxy, and never heat. A faceted diamond or sapphire is set
-      in metal, not glued. Say on the sheet which stones are glued; measure
+      in metal, not glued. Say on the sheet which stones are glued; measure. No source found; our working value.
+    short: Glue pearls, half-drilled beads, some flat or soft stones only; cup and peg, 0.05 to 0.1 mm (pearl peg 0.03), slow
+      epoxy, never heat; faceted diamond, sapphire not glued; measure. No source found; our working value.
     grade: C
     basis: pearl rows (pearl_on_a_ring, pearl_glue_life) and shop judgement; ask the setter
     agrees: []
@@ -412,5 +424,57 @@ decisions:
       Cut depth differs: measure'
     grade: B
     basis: 'opened pages: gia.edu gem pages for each density and diamond; ratios are arithmetic; no code holds it'
+    agrees: []
+    supersedes: []
+
+  channel_cover_over_edge:
+    question: How much do channel walls cover the edge of a stone?
+    when: 'baguettes or rounds in a channel: wall cover over the girdle'
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: 'Channel opening 90 to 95 % of stone width, so each wall covers about 2.5 to 5 % of the width: a 2 mm wide baguette
+      about 0.05 to 0.1 a side; measure the stones.'
+    grade: C
+    basis: channel_stone_placing; the split per side is arithmetic
+    agrees: []
+    supersedes: []
+
+  channel_stone_rocking:
+    question: 'A channel-set stone rocks on one end: what is the usual cause?'
+    when: channel set baguettes rocking, not sitting level
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: Usually the two ledges are not level or equally deep, or a casting bead or burr sits in the seat; next, the channel
+      is narrower or wider at one end. Lift the stone, clean and level the seat; measure, ask the setter.
+    grade: C
+    basis: our judgement, no source opened; after uneven_baguettes
+    agrees: []
+    supersedes: []
+
+  half_drilled_drop_cap:
+    question: 'Pear drop with no hole through: what cap, glue or pin?'
+    when: 'half-drilled pear drop with no hole through: what cap size, glue it or pin it'
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: Cap a little under the width at the top (about 4 mm for a 6 mm bead size), cupped to fit; peg to about two thirds
+      of the drill depth, slow two-part epoxy. A pin through needs a through hole. Measure the stone.
+    grade: C
+    basis: our judgement, no source opened; after pearl_on_a_ring and bead_cap_size
+    agrees: []
+    supersedes: []
+
+  room_for_the_setters_tools:
+    question: How much room does the setter need under a high gallery?
+    when: graver or pusher cannot get in under a gallery
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: 'Our tool sizes: graver tip 0.3 to 2.0 wide 8 mm up; pusher tip 0.5, 2.4 wide. Keep a straight path that wide
+      to every bead and claw; under a gallery ask the setter for the tool and measure.'
+    grade: C
+    basis: engine/bench/setter.py TOOLS
     agrees: []
     supersedes: []
