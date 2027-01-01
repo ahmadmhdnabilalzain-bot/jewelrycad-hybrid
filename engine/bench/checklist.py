@@ -34,7 +34,7 @@ import final_check
 import seats
 import weight
 from pieces import NOT_MADE, not_made
-from bench import check_cache, claw_size, claws, closures, facets, finish, flat_wells, gem_fit, held, hinge, joint, machines, nicks, razor_fins, ripple, setter, split, standard, stone_gap, stone_plan, stray_rods, swivel, under_stone
+from bench import check_cache, claw_size, claws, closures, facets, finish, flat_wells, gem_fit, held, hinge, joint, lean, machines, nicks, razor_fins, ripple, setter, split, standard, stone_gap, stone_plan, stray_rods, swivel, under_stone
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import detail
@@ -888,6 +888,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     claw_bad, claw_said = claw_size.judge(sent, stones, karat)
     failing += claw_bad
     failing += held.gold_refusal(metal, as_set, stones) if as_set is not None else []
+    failing += lean.refusal(as_set, stones) if as_set is not None else []
     failing += [f'stones: {problem}' for problem in plan['problems']]
     if photo_stones is None:
         failing.append('stones: nobody said how many the photo shows: give sign_off photo_stones=[] if none are seen, '
