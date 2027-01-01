@@ -10,9 +10,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import export  # noqa: E402
 import seats  # noqa: E402
-from bench import checklist, claws, nicks, stone_plan  # noqa: E402
+from bench import checklist, claws, nicks, quick_check, stone_plan  # noqa: E402
 from bench.piece import Piece  # noqa: E402
-from cad.bracelets import model  # noqa: E402
+from cad.bracelets import model, seat  # noqa: E402
 
 STONE = export.Stone('round', (6.0,), (0.0, 0.0, 0.0), (0.0, 0.0, 1.0), 'prong', (1.0, 0.0, 0.0))
 
@@ -69,6 +69,13 @@ def test_the_end_of_a_square_corner_claw_has_no_nick():
     foot = m3d.Manifold.extrude(section.offset(0.3, m3d.JoinType.Round, 2.0, 64), 0.6).translate([0, 0, -0.55])
     end = seats.manifold_to_trimesh(claws._claw_end(section, 1.7430) + foot)
     assert nicks.find(end) == [], nicks.find(end)
+
+
+def test_the_end_of_a_claw_with_a_hollow_side_has_no_nick():
+    """A heart's tip claw: its section has hollow sides and repeated outline points, which made slivers in the dome."""
+    basket = seat.basket('heart', 4.07, 4.07, 18)
+    cast, _ = claws.open_claws(seats.manifold_to_trimesh(basket.metal), [basket.stone])
+    assert nicks.find(quick_check._as_sent(cast)) == []
 
 
 def test_an_open_head_is_left_exactly_as_it_is():
