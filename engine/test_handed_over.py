@@ -85,7 +85,7 @@ def build(photo, light=False):
     made = m.build(photo)
     return replace(made, order=replace(made.order, opened_back=light), built=(('shank.plain', 1), ('head.bezel', 1)))
 """
-# the same build() on a smaller body, for the one hand-over that test_handed_over_folder.py takes its job from
+# the same build() on a smaller body, for the tests that hand a piece over (here and in test_handed_over_folder.py)
 SMALL_BUILD = BUILD.replace('def build(photo, light=False):', """# rg230's own head (its seat, its stone, its camera) on a plain band, without the curls: their skin on a fine grid made
 # one hand-over take over 20 minutes. Every step of it still runs, for one stone and both weights
 def small(shank=None):
@@ -466,11 +466,11 @@ class Scripted:
 
 def build_run(root: Path, name: str, model, **saved) -> tuple[LoopbackApp, dict]:
     server = LoopbackApp()
-    saved_zip = saved.pop('zip', None)
+    saved_zip, picture = saved.pop('zip', None), saved.pop('picture', None)
     if saved_zip:
         saved['saved_files'] = [{'name': 'work.zip', 'sha256': hashlib.sha256(saved_zip).hexdigest(), 'url': f'{server.url}/saved'}]
         server.public['saved'] = saved_zip
-    run = server.offer('build', photo(root / 'cut.png').read_bytes(), PARAMS, **saved)
+    run = server.offer('build', picture or photo(root / 'cut.png').read_bytes(), PARAMS, **saved)
     os.environ.update(ENGINE_APP_URL=server.url, ENGINE_CALLBACK_SECRET=server.secret, ENGINE_AGENT_BUILD='on')
     work = root / name
     work.mkdir()
@@ -706,7 +706,7 @@ def test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root: 
             found = {s.key: know.ask(s.question, limit=searches.ANSWERS) for s in searches.questions(reading.load(said))}
         places = {key: facts[0].where.rsplit(':', 1) for key, facts in found.items() if facts}    # the gate's searches
         applied = json.dumps({key: f'{path}:{line} the gauge this line gives' for key, (path, line) in places.items()})
-        write = [('write', {'path': 'build.py', 'text': BUILD.format(example=str(RG230 / 'build.py'))}),
+        write = [('write', {'path': 'build.py', 'text': SMALL_BUILD.format(example=str(RG230 / 'build.py'))}),
                  ('write', {'path': 'sizes.yaml', 'text': SIZES}),
                  ('write', {'path': 'reading.yaml', 'text': READING}),
                  ('brief', {}), *(('read', {'path': page}) for page in pages),
@@ -714,7 +714,8 @@ def test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root: 
                                   for path, line in places.values()),
                  ('write', {'path': 'applied.yaml', 'text': applied}),
                  ('form', {'picture': 'photo.png', 'path': 'form.glb'})]
-        first, out = build_run(root, 'first', Scripted(write, None))
+        picture = own_photo(root / 'small.png').read_bytes()
+        first, out = build_run(root, 'first', Scripted(write, None), picture=picture)
         assert out['report']['status'] == 'finalizing', (out, first.finished)
         assert len(bought) == 1 and first.booked, bought
         again = Scripted([('form', {'picture': 'photo.png', 'path': 'form.glb'}),
@@ -722,7 +723,7 @@ def test_the_agents_build_goes_on_after_a_lost_run_and_pays_nothing_twice(root: 
                           ('brief', {}),                                  # no hand-over without it and its pages
                           *(('read', {'path': f'agent/skills/{n}.md'}) for n in ('shanks', 'stones', 'heads')),
                           ('hand_over', {'notes': 'the worked example'})])
-        second, out = build_run(root, 'second', again, records=first.booked[-1], zip=first.files['work.zip'])
+        second, out = build_run(root, 'second', again, records=first.booked[-1], zip=first.files['work.zip'], picture=picture)
     finally:
         L.Forms, LoopbackApp.offer, L.Workshop, L.judge = real, offer, workshop, judge
     assert out['report']['status'] == 'done', (out, (root / 'second/engine.log').read_text()[-3000:])
