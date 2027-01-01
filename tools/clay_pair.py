@@ -4,7 +4,7 @@
     python tools/clay_pair.py scrollband photo.png out.png 1.9 -3.3 6.5 3.3 --flat  # mm along and across the band, both unrolled
 
 --flat needs the piece's own `FIELD` (trace.Finger); the picture then carries a grid of half a millimetre. --light draws the
-lighter version, --set the piece with its claws closed. A pair holds the photo: one without a licence is not committed."""
+lighter version, --set the piece with its claws closed, --raking a low lamp. A pair holds the photo: one without a licence is not committed."""
 from __future__ import annotations
 
 import argparse
@@ -23,6 +23,7 @@ from bench import trace
 
 FLAT_UP = 0.3               # mm over the field that both pictures are unrolled at: about the middle of a low relief
 LIGHT = np.array([0.5, 0.3, 0.2])
+RAKING = (2.2, 0.6, -0.2)   # --raking: the lamp low over the surface, every ridge and valley shows
 BANDS = np.array([0.5, 0.7, 0.5]), 7
 
 
@@ -96,9 +97,11 @@ def main() -> int:
     ask.add_argument('photo')
     ask.add_argument('out')
     ask.add_argument('box', nargs=4, type=float)
-    for flag in ('--flat', '--light', '--set'):
+    for flag in ('--flat', '--light', '--set', '--raking'):
         ask.add_argument(flag, action='store_true')
     a = ask.parse_args()
+    if a.raking:
+        LIGHT[:] = RAKING
     place = ROOT / 'agent/pieces' / a.piece / 'build.py'
     sys.path.insert(0, str(place.parent))
     spec = importlib.util.spec_from_file_location('build', place)

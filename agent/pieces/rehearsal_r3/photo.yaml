@@ -1,0 +1,6 @@
+# The museum's own view, CC0 (open access): Cleveland Museum of Art 1920.251. This is the web size (900 x 678), the file the
+# build knows; the 3255 px print of the same picture is refused by own_photo.
+kind: earring
+photo:
+  url: "https://openaccess-cdn.clevelandart.org/1920.251/1920.251_web.jpg"
+  sha256: "3b13dc3df64c6f277156468e93e18637238ec4e96f8e73b69315e0417f090d1a"

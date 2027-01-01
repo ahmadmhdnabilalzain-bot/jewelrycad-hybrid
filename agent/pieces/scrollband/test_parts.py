@@ -63,22 +63,55 @@ def test_the_band_is_the_ordered_size_with_a_comfort_fit():
 def test_the_lighter_one_takes_gold_from_the_finger_side_alone_and_keeps_the_floor_and_the_size():
     m = module()
     whole, light = m.castings()[0], m.castings(light=True)[0]
-    assert whole.volume - light.volume > 19, (whole.volume, light.volume)          # 0.3 g: half a gram showed in the photo's view
+    assert whole.volume - light.volume > 5, (whole.volume, light.volume)           # one soft hollow: what the judge asks for saves less
     outside = [x.vertices[np.linalg.norm((x.vertices @ m.turn()[:3, :3])[:, [0, 2]], axis=1) > m.R - 0.01] for x in (whole, light)]
     assert abs(len(outside[0]) - len(outside[1])) < 0.02 * len(outside[0])         # nothing of it is on the side that is seen
-    taken = np.asarray((m.finger_face(True) - m.finger_face()).to_mesh().vert_properties)[:, :3]
-    r, v = np.hypot(taken[:, 0], taken[:, 2]), abs(taken[:, 1])
-    rail = v > m.RAIL_FROM
-    assert m.R - r[~rail].max() > 0.82, m.R - r[~rail].max()                       # the engine's floor for a shank is 0.80
-    u = np.linspace(m.RAIL_FROM, m.WIDTH / 2, 400)
-    spared = np.interp(u, *zip(*m.SPARED))
-    assert (m.R + m.RAIL_UP - m.ORDERED / 2 - m.COMFORT * (2 * u / m.WIDTH) ** m.DOME - spared)[spared > 0].min() > 1.0
-    deep = ~rail & (r > m.ORDERED / 2 + m.COMFORT * (2 * v / m.WIDTH) ** m.DOME + 0.005)
-    assert deep.sum() > 1000
-    for k in range(m.REPEATS):                                                     # the pads under the stones stand as they were
-        a = np.arctan2(taken[:, 0], taken[:, 2]) * m.R - (k + .5) * m.PITCH
-        a = (a + np.pi * m.R) % (2 * np.pi * m.R) - np.pi * m.R
-        assert np.hypot(a, v)[deep].min() > m.DISH_S[0] - 0.1
+    v = np.linspace(-m.WIDTH / 2, m.WIDTH / 2, 401)
+    deep, rail = m.hollow(np.radians(np.arange(360)), v), abs(v) > m.RAIL_FROM
+    assert deep[:, rail].max() == 0                                                # the rails keep all their gold
+    left = m.FIELD_T - m.COMFORT * abs(2 * v / m.WIDTH) ** m.DOME - deep
+    assert left[:, ~rail].min() > 0.82, left[:, ~rail].min()                       # the engine's floor for a shank is 0.80
+
+
+def test_the_hollow_is_one_and_soft():
+    m = module()
+    assert len([x for x in (m.finger_face(True) - m.finger_face()).decompose() if x.volume() > 1e-3]) == 1
+    deg, v = np.linspace(-60, 60, 241), np.linspace(-m.RAIL_FROM, m.RAIL_FROM, 121)
+    deep = m.hollow(np.radians(deg), v)
+    along, across = np.gradient(deep, np.radians(.5) * m.R, v[1] - v[0])
+    assert np.degrees(np.arctan(np.hypot(along, across).max())) < 12              # a slope, no step
+    for line in (*deep, *deep.T):                                                  # it goes down once and comes up once: no island
+        turns = np.sign(np.diff(line))[abs(np.diff(line)) > 1e-9]
+        assert (np.diff(turns) != 0).sum() <= 1
+    assert deep[[0, -1]].max() == deep[:, [0, -1]].max() == 0                      # the metal behind each stone stands as it was
+
+
+def slits(solid, radius: float, wide: float, high: float, px=.01) -> np.ndarray:
+    """How deep a 0.15 disc is kept out of the metal on a field of this radius, per pixel, from level cuts of it unrolled."""
+    from PIL import Image, ImageChops, ImageDraw
+    from scipy import ndimage
+    flat = solid.trim_by_plane((0, 0, 1), .2).warp_batch(
+        lambda p: np.stack([np.arctan2(p[:, 0], p[:, 2]) * radius, p[:, 1], np.hypot(p[:, 0], p[:, 2]) - radius], 1))
+    y, x = np.mgrid[-7:8, -7:8]
+    size, deep = (round(2 * wide / px), round(2 * high / px)), 0
+    for z in np.arange(.03, .42, .02):
+        cut = Image.new('1', size)
+        for loop in flat.slice(z).to_polygons():
+            one = Image.new('1', size)
+            ImageDraw.Draw(one).polygon([tuple(q) for q in (np.asarray(loop) + [wide, high]) / px], fill=1)
+            cut = ImageChops.logical_xor(cut, one)
+        metal = np.asarray(cut)
+        deep = deep + (ndimage.binary_closing(metal, x * x + y * y <= 7.5 ** 2) & ~metal) * .02
+    return deep
+
+
+def test_no_slit_is_left_that_a_printer_or_a_polisher_cannot_reach():
+    from scipy import ndimage
+    m = module()
+    deep = slits(m.rail_band() + m.wings(m.carving.WING) + m.fleurs(m.carving.FLEUR), m.R, 11.4, 3.0)
+    marks, n = ndimage.label(deep > .17)
+    area = ndimage.sum(deep > .17, marks, range(1, n + 1)) * 1e-4
+    assert area.max(initial=0) < .004, sorted(area)[-5:]                           # mm2: specks where two outlines part
 
 
 def test_the_photo_does_not_see_that_the_lighter_one_lost_gold():
