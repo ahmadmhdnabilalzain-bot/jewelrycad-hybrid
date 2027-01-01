@@ -1,7 +1,7 @@
 # Met 451068: gold filigree earring, Saudi Arabia or Oman, 19-20th century (1 Jan 2027)
 
 - Photo: The Metropolitan Museum of Art, 52.4.3, the right-hand one of the pair. Public domain (isPublicDomain true): https://www.metmuseum.org/art/collection/search/451068
-- **State: signed in both weights on 1 January 2027, 20:18 UTC (shape 1ce4348b), castable, nothing failing.** `form.jpg`: photo, matt, gold, our outline on the photo. `details.jpg`: five places, photo beside matt, both from the signed file. `close2.jpg`: belly, bosses, cone's foot and collar, before the last changes to ball and tube. Parts in `shape.py`, order and remarks in `build.py`.
+- **State: signed in both weights on 1 January 2027, 20:18 UTC (shape 1ce4348b), castable, nothing failing.** `form.jpg`: photo, matt, gold, our outline on the photo. `details.jpg`: five places, photo beside matt, both from the signed file. `close2.jpg`: belly, bosses, cone's foot and collar, from a quick build WITHOUT the closing of slits and before the last changes: it does not show the signed metal. `crumbs.jpg`: as drawn beside as signed. Parts in `shape.py`, order and remarks in `build.py`.
 - The museum gives no size. 70 mm from the top of the hook to the lowest grain is ordered, not read. 21k yellow.
 - The camera looks down on it by about 17.5 degrees (the upper band's far rim shows behind the bars), 30.7 px per mm. Outline overlap 0.904.
 - The second picture (52.4.3-4.jpg, 910 x 1308, black and white) shows the pair from another side: used for the counts.
@@ -55,8 +55,16 @@
 
 - 70 mm stays. Bar wires and tube winding as relief on solid gold at the photo's size, 0.15 deep or more; band grains 0.50 at the photo's spacing of 0.8.
 
+## Open, from the third judge (6767a2e4: same piece yes, luxury not yet); causes found, nothing rebuilt
+
+- Crumbs round the grains (`crumbs.jpg`): `bench.crevices.close_solid` fills slits under 0.13 with facetted plugs. The shape as drawn has none. Upper border: grains stand 0.05 outside their wall, below 0.00, so only above there are slits to fill.
+- Tube's top 1.5 mm soft: the fuller valleys round the hook's foot (relief cut by 55 %), made for the wall of 0.5.
+- Lower rings of the ball read as cogs: one ring of 4 twists where there were two of 7 and 11, smooth on its inner side.
+- Smooth band under the upper rope: `BEDS`, a plain wire put there to fill the slit between rope and pleats.
+
 ## Lessons
 
+- Judge a close-up from the signed file only. A quick build leaves out the closing of slits, and with it the crumbs.
 - `split.seam` calls a round pin in a round hole "located". It is not: turn one casting against the other and look for metal in metal before saying "one way only".
 - A small hole takes its number of sides from its own tiny radius: 13 flats on holes about 0.5 mm across, and the sign-off refuses it. Give every round hole 64 sides or more by hand.
 - A wire laid a hair over the edge of its strip ends in metal of 0.005 mm, a whole bar long. Let the strip reach right under it. The same at a disc 0.01 mm under a rim: part the two faces by 0.05 mm. The quick check names one such place; look for all of them, casting by casting.
