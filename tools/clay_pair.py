@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'engine'), str(ROOT / 'tools')]
 import preprocess
 from bench import trace
+from bench.piece import as_photographed
 
 FLAT_UP = 0.3               # mm over the field that both pictures are unrolled at: about the middle of a low relief
 LIGHT = np.array([0.5, 0.3, 0.2])
@@ -109,7 +110,7 @@ def main() -> int:
     sys.modules['build'] = build
     spec.loader.exec_module(build)
     piece = build.build(a.photo, light=a.light)
-    metal = piece.as_set if a.set else piece.metal
+    metal = piece.as_set if a.set else as_photographed(piece).metal
     row = flat(a.photo, metal, piece.camera, build.FIELD, a.box) if a.flat else crop(a.photo, metal, piece.camera, a.box)
     w, h = row[0].size
     sheet = Image.new('RGB', (len(row) * (w + 8) - 8, h), 'red')
