@@ -19,7 +19,6 @@ ROUND = 128
 SEED = 451068
 WALL = dict(standard=size('wall'), light=size('thinnest wall'))         # the 21k floor for a wall is 0.62
 BAR, BASE = 1.58, .63                              # a bar's width, and its solid gold under the wires
-LEDGE = .06                                        # the wires stand this much over the edge of their strip
 DISC, PROUD = .64, .3                              # a disc's thickness, and how much of it stands on the bar
 WIRE = size('hook wire')                           # drawn
 
@@ -175,10 +174,10 @@ def top() -> M:
     for lat, rows in HIGH, DEEP:                                       # a second row in each half, each opening in its ring of wire
         out += add(ring(_on_ball(a, lat, q), _on_ball(a, lat, 1) - c, wide, .115, .56, hand) for a in (THREES if lat > 0 else EYES) for q, wide, hand in rows)
     out -= ball(c, BALL_R - .65, 96)
-    eyes = add(rod(_on_ball(a, 33, 2.5), _on_ball(a, 33, 1) - c, 3, .72, n=48) for a in EYES)
+    eyes = add(rod(_on_ball(a, 33, 2.5), _on_ball(a, 33, 1) - c, 3, .72, n=96) for a in EYES)
     holes = [_window(a, 19.5, .9, 1) - eyes for a in THREES] + [_window(a, -19.5, .95, -1) for a in THREES]       # a window stops at the rope
     for angles, lat, wide in ((EYES, 33, .285), (THREES, HIGH[0], .24), (EYES, DEEP[0], .3)):      # out to the wire: a ledge beside it is a slit
-        holes += [rod(_on_ball(a, lat, 2.3), _on_ball(a, lat, 1) - c, 2.0, wide) for a in angles]
+        holes += [rod(_on_ball(a, lat, 2.3), _on_ball(a, lat, 1) - c, 2.0, wide, n=96) for a in angles]
     out -= add(holes)
     out += grains(c, up, 2.56, 20, .25)
     out += rev([(0, 48.7), (1.3, 48.7), (1.12, 49.0), (1.02, 49.3), (1.0, 49.9), (.7, 49.9), (.7, 50), (0, 50)]) + tube()
@@ -211,10 +210,10 @@ def _bar(a0, r0, z0, a1, r1, z1, hands, pitch: float) -> tuple[M, np.ndarray, np
     wire = np.minimum((u / (2 * r) + 2).astype(int), 3)
     high = twist((u - (wire - 1.5) * 2 * r)[None], s[:, None] + wire * .11, r, pitch, np.array(hands)[wire][None])
     high[(s < .2) | (s > long - .2)] = r                                          # plain ends, so that the seats have no teeth
-    back = np.array([BAR / 2 - LEDGE, BAR / 2 - .22, .22 - BAR / 2, LEDGE - BAR / 2])
+    back = np.array([BAR / 2, BAR / 2 - .22, .22 - BAR / 2, -BAR / 2])                  # the strip reaches under the outer wires: over its edge they are knives
     rows = np.zeros((len(s), len(u) + 4, 3))
     rows[:, :, 0] = np.r_[u, back]
-    rows[:, :-4, 1], rows[:, -4:, 1] = high - r, -r - np.array([0, BASE, BASE, 0])
+    rows[:, :-4, 1], rows[:, -4:, 1] = high - r, -r - np.array([.05, BASE, BASE, .05])
     rows[:, :, 2] = s[:, None]
     m = _closed(rows, np.array([[0, -r - BASE / 2, 0], [0, -r - BASE / 2, long]]))
     return m.transform(np.c_[np.cross(n, d), n, d, p]), p, d, n
@@ -318,7 +317,7 @@ def cup(wall: float, rope_ends: tuple[M, M]) -> M:
     body = _closed(skin(outer)) - _closed(skin(inner))
     body -= rev([(0, 25), (4.3, 25), (4.3, 27), (0, 27)]) + rev([(0, 33), (4.95, 33), (4.95, 35), (0, 35)])
     up = (0, 0, 1)
-    body += rev([(4.85, 33.5), (5.84, 33.5), (5.6, 34.66), (4.85, 34.66)]) + rev([(4.2, 25.5), (4.98, 25.5), (5.285, 25.63), (5.56, 26.7), (4.2, 26.7)])
+    body += rev([(4.85, 33.5), (5.84, 33.5), (5.55, 34.66), (4.85, 34.66)]) + rev([(4.2, 25.5), (4.98, 25.5), (5.285, 25.63), (5.56, 26.7), (4.2, 26.7)])
     for (z0, r0), (z1, r1), count in (((33.73, 5.787), (34.53, 5.633), 45), ((25.69, 5.278), (26.49, 5.492), 42)):
         body += ring((0, 0, z0), up, r0, .18) + ring((0, 0, z1), up, r1, .18, hand=-1) - gaps
         body += grains(np.array([0, 0, (z0 + z1) / 2]), up, (r0 + r1) / 2 + .02, count, .27)             # the grains sink .05 into both ropes: less, and a slit stays
