@@ -585,9 +585,10 @@ def open_back_mask(f: Field, wall: float, rail: float, min_depth: float, region:
     reach = max(2, int(math.ceil(4 * RULES["smooth_vox"])))
     grow = ndimage.binary_dilation(cav, iterations=reach) & ~f.inside & _protect(f, wall, rail)
     # the straight columns end in a staircase of voxels at the mouth, which turned the surface of a plain band's channel
-    # 4.5 degrees: one voxel wider takes it to 1.8, into air and floor-clear metal only
-    carried = ndimage.binary_dilation(_carried_out(f, cav, reach)) & (~f.inside | _protect(f, wall, rail))
-    return cav | grow | carried
+    # 4.5 degrees: one voxel wider takes it to 1.8, only where the floors allow (air beside a visible face is not: widened
+    # there, the smoothing cut into the face and the head's core scoop was thrown away)
+    carried = _carried_out(f, cav, reach)
+    return cav | grow | carried | (ndimage.binary_dilation(carried) & _protect(f, wall, rail))
 
 
 def hollow_mask(f: Field, wall: float, min_depth: float, liner: float | None = None) -> np.ndarray:

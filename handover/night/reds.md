@@ -18,8 +18,7 @@
   It stays undeclared (a remark). The closure's strain uses the V's equivalent leaf from `flex_v`: calculated.
 - Lever back, omega: the fitting is bought and not in the file; no body of ours moves, so nothing to declare. - A job must declare a bangle's halves (`Piece(castings=...)`), else `bench.split` refuses them: 0.11 mm.
 - `split._laid_out` names equal parts by volume only: a pressed left hinge is told as "hoop_l and arm_r". - Printer turn bar (5 deg) still fails: halo stud 7.5, chandelier 8.45, climber 5.64 (`test_earrings` CASES).
-- Sculpted hoop closure (`earring.py`) has no sign-off test.
-- Hollow ram: handed to the ram session (saw teeth). **Export pegs:** `export.seal_pinches` fills every point where two skins only kiss with a peg; between twisted wires 0.02 mm into each other three stood 0.08 mm proud of the surface (met451068, its old shape) and the sign-off refused it. Not mended.
+- Sculpted hoop closure (`earring.py`) has no sign-off test. Hollow ram: handed to the ram session (saw teeth). **Export pegs:** `export.seal_pinches` fills every point where two skins only kiss with a peg; between twisted wires 0.02 mm into each other three stood 0.08 mm proud of the surface (met451068, its old shape) and the sign-off refused it. Not mended.
 - `wall.hollow` table: panther, neck10010, ring008, met446732 not measured (need the real photo). rg154 (cbab8f78)
   passes and rg173 warns 0.43 under old and new rule alike.
 - web/: no cufflinks or tie bar in its list. `bench/start.py` `ASSUMED_MM` lacks both.
@@ -51,7 +50,8 @@ NUMBA_CPU_NAME=haswell`)
 - rg154's auto band (`shank_star`): the bright cut left the band's corner as a 0.095 fin beside every row stone. Cut off
   along the row (`_edge_cuts`, on the band's solid only); smallest rim 0.179, US 3-13. `cad/test_shank_star_lip`.
   Not a fin, not mended: at US 4 a leaf edge leaves a 0.01 air slit against the band's side.
-- Plain 1.3 band light: 4.5 -> 1.8 deg. Light bangle's 0.23 "skin" was castings cut by removed metal (flaps).
+- Plain 1.3 band light: 4.5 -> 1.8 deg. Light bangle's 0.23 "skin" was castings cut by removed metal (flaps). Widen a
+  mouth only where `_protect` allows (else core_scoop breaks). Pavé open backs under 0.3 apart are joined (`57fc107d`).
 - pave_dome "slits": closed, nothing changed. Seat session's meridional cuts at US 6 (0.404 x 0.007) reproduced; they lie
   on the joint of two liner pieces (a 0.007 width step, metal on one side only) and vanish 0.002 deg to either side.
 - `claws.press` on met447021 (tray drawing of night-piece-8): refused, 1.90 mm3 of gold lost over 16 stones. Cause
