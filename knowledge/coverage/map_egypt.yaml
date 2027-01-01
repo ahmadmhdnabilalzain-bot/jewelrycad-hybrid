@@ -12,3 +12,4 @@ places:
 - {decision: Egyptian finishes, axes: [matt, two tone], rows: [eg_finishes], state: weak}
 - {decision: copies of antiquities, axes: [law], rows: [eg_antiquity_copies], state: weak}
 - {decision: kerdan, ghawayesh, khulkhal, axes: [build], rows: [eg_other_pieces], state: weak}
+- {decision: Nefertiti head pendant, axes: [direction, faults], rows: [eg_nefertiti_profile], state: weak}

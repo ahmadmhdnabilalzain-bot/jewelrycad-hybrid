@@ -28,7 +28,8 @@ decisions:
     supersedes: []
   enamel_cloisonne_wire:
     question: How thick and how high is cloisonne wire, and can it be cast?
-    when: cloisonne wire gauge, walls between colours, cloisonne against champleve on a cast piece
+    when: cloisonne wire gauge, walls between colours, cloisonne against champleve on a cast piece; wire outline style with
+      different colours in each little cell, which wire and what metal works best
     for: *id001
     page: agent/skills/colour_and_finish.md
     answer: 'Wire is flat strip set on edge, about 28 to 36 gauge (0.13 to 0.32 mm) thick, measure it, in fine silver or 22k
@@ -55,15 +56,20 @@ decisions:
     supersedes: []
   enamel_plique_cells:
     question: How big can plique-a-jour cells be and how many firings do they take?
-    when: see-through enamel with no back, window enamel, stained glass look
+    when: see-through enamel with no back, window enamel, stained glass look; old brooch colours with no backing, looks like
+      stained glass, how is it done and can it be repaired
     for: *id001
     page: agent/skills/colour_and_finish.md
-    answer: Cells cannot be much larger than 6 x 6 mm, or the glass does not hold; 4 to 10 firings by size and complexity.
-      Draw closed walls all round each cell, edges rounded for the glass to climb; no solder after. Ask the enameller.
+    answer: 'Cells cannot be much larger than 6 x 6 mm, or the glass does not hold; 4 to 10 firings by size and complexity.
+      Draw closed walls all round each cell, edges rounded for the glass to climb; no solder after. Repair: refill only the
+      broken cells and refire if nothing else forbids kiln heat; ask the enameller.'
     grade: B
-    basis: https://www.ganoksin.com/article/enameling-care-considerations opened; no code holds it
+    basis: https://www.ganoksin.com/article/enameling-care-considerations opened; the repair advice is our judgement; no code
+      holds it
     agrees: []
     supersedes: []
+    short: 'Cells not much over 6 x 6 mm; 4 to 10 firings. Closed walls, rounded edges, no solder after. Repair: refill broken
+      cells and refire if kiln heat is allowed; ask the enameller.'
   enamel_metal_thickness:
     question: How thick must the metal under enamel be?
     when: thickness of the base plate, disc, pendant panel, will it warp or craze
@@ -152,17 +158,21 @@ decisions:
     supersedes: []
   enamel_red_pink_and_foil:
     question: Why does red enamel turn orange on silver, and how are pinks got on yellow gold?
-    when: colour comes out wrong, red on silver, pink on gold, foil under enamel
+    when: colour comes out wrong, red on silver, pink on gold, foil under enamel; which colours give the most trouble, she
+      wants a bright red on yellow gold hoops or a ring
     for: *id001
     page: agent/skills/colour_and_finish.md
     answer: 'Reds and pinks go orange fired straight on silver: put a silver flux or clear coat first. Pink and purple do
-      not show on yellow gold: lay fine silver or 24k foil under those cells. Fire a sample on the same metal before promising
-      the shade.'
+      not show on yellow gold: lay fine silver or 24k foil under those cells. On yellow gold choose opaque red; see-through
+      red can look brownish. Fire a sample first.'
     grade: B
     basis: https://www.ganoksin.com/article/metals-suitable-for-enameling/ opened, https://www.ganoksin.com/article/enameling-on-sterling-silver
-      opened, https://www.ganoksin.com/article/enameling-care-considerations opened; no code holds it
+      opened, https://www.ganoksin.com/article/enameling-care-considerations opened; the yellow gold advice is our judgement;
+      no code holds it
     agrees: []
     supersedes: []
+    short: 'Reds go orange straight on silver: flux under. Pinks, purples do not show on yellow gold: fine silver or 24k foil.
+      Opaque red is safest on yellow gold. Fire a sample.'
   enamel_colour_depth:
     question: Why does transparent enamel go dark, pale or cloudy?
     when: colour sample differs, dull or muddy transparent, thin edge looks white
@@ -191,16 +201,20 @@ decisions:
     supersedes: []
   enamel_wearing_faces:
     question: Where should enamel not go on a piece that is knocked every day?
-    when: enamel ring shank, outer edge, bracelet, chipping at edges
+    when: enamel ring shank, outer edge, bracelet, chipping at edges; how will enamel hold up on a signet worn every day compared
+      with just leaving it engraved
     for: *id001
     page: agent/skills/colour_and_finish.md
     answer: Keep it below a metal rim, never out to a sharp edge, and off the palm side of a ring and the striking side of
-      a bangle. Rim about 0.5 to 0.8 mm wide, enamel recessed a little; measure the model and ask the enameller.
+      a bangle. Rim about 0.5 to 0.8 mm wide, enamel recessed a little; measure the model and ask the enameller. Engraving
+      only softens and can be recut; enamel can chip at one knock.
     grade: C
     basis: our judgement; glass chips at unprotected edges (https://www.ganoksin.com/article/enameling-applications-and-preparation/
       opened asks for walls)
     agrees: []
     supersedes: []
+    short: Keep below a metal rim, never to a sharp edge, palm side or striking side. Rim about 0.5 to 0.8 mm, recessed; measure,
+      ask. Engraving softens and recuts; enamel can chip.
   enamel_flush_level:
     question: Should enamel sit flush with the metal or below it?
     when: finishing the enamel surface, stoning, level of the fill
@@ -226,17 +240,20 @@ decisions:
     supersedes: []
   enamel_plating_after:
     question: Can an enamelled piece be gold or rhodium plated, or pickled?
-    when: order of plating and enamel, acid on enamel, two tone with enamel
+    when: order of plating and enamel, acid on enamel, two tone with enamel; black filling in the letters of a name pendant,
+      rhodium or polish first then fill or the other way round
     for: *id001
     page: agent/skills/colour_and_finish.md
-    answer: 'Enamel first, plate after; do not enamel over rhodium, which cannot take the firing. Acid pickle and etching
-      baths can dull or attack glass, lead-bearing most: keep pickling short and cool, and plate a test piece first. Ask the
-      plater and enameller.'
+    answer: 'Fired: enamel first, plate after. Cold filling (black letters): polish, plate, then fill. Do not enamel over
+      rhodium, which cannot take the firing. Acid pickle and etching baths can dull or attack glass, lead-bearing most: keep
+      pickling short and cool, and plate a test piece first. Ask the plater and enameller.'
     grade: C
     basis: search excerpt of https://orchid.ganoksin.com/t/enamelling-on-top-of-rhodium-plated-silver/49033; pickle caution
       is our judgement
     agrees: []
     supersedes: []
+    short: 'Fired: enamel first, plate after. Cold filling (black letters): polish, plate, then fill. Do not enamel over rhodium;
+      keep pickle short and cool; test with the plater.'
   enamel_stones_and_organics:
     question: Which stones can be near fired enamel, and when are they set?
     when: setting stones on an enamelled piece, kiln heat, CZ with enamel
@@ -330,12 +347,14 @@ decisions:
     for: *id001
     page: agent/skills/colour_and_finish.md
     answer: Polishing takes metal off the tops, so draw walls 0.5 to 0.6 mm and cells 0.6 to 0.8 mm deep, corners rounded,
-      floor flat, no undercut; you keep about 0.4 to 0.5 wall. Keep the same metal under the floor as before; measure the
-      casting.
+      floor flat, no undercut; after polish about 0.4 to 0.5 wall and the finished 0.5 to 0.7 depth of enamel_cell_form remain.
+      Keep the same metal under the floor as before; measure the casting.
     grade: C
     basis: our judgement over enamel_cell_form
     agrees: []
     supersedes: []
+    short: 'Polish takes metal: model walls 0.5 to 0.6 mm, cells 0.6 to 0.8 deep, rounded corners, flat floor, no undercut;
+      finished about 0.4 to 0.5 wall and 0.5 to 0.7 deep. Measure.'
   enamel_time_and_price:
     question: How much time and money does enamel add?
     when: quoting an enamelled piece, lead time
@@ -363,7 +382,8 @@ decisions:
     supersedes: []
   enamel_basse_taille_prep:
     question: How is the metal prepared for translucent enamel over an engraved pattern?
-    when: basse-taille, guilloche, bright cut under colour
+    when: basse-taille, guilloche, bright cut under colour; see-through enamel where you can see the engraved lines underneath,
+      how should the surface under it be finished, polished or matt floor
     for: *id001
     page: agent/skills/colour_and_finish.md
     answer: Cut the pattern bright, deepest places darkest in colour, relief about 0.2 to 0.5 mm below the rim, no sandblast
