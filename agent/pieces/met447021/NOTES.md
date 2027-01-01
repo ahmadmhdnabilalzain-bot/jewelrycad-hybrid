@@ -22,3 +22,4 @@
 - The thinnest gold is the rim beside the left leaf's stone (the sheet gives its number), in both weights. Behind the light one's pocket it is 0.75 mm, measured at every build.
 - Where the leaves, bud, bead and ring join, the gold is measured at every build too and refused under 0.6 mm.
 - The backs of flower, bud and leaves swell as a blown-up skin does (`Mound`): a height taken from the distance to the outline leaves a ridge wherever two sides are equally near.
+- The bulb behind the middle leaf is a round drop, as on the back view. The large stone is drawn in `sheet.jpg` and `close.jpg` in the photo's warm grey-yellow; the sign-off's own pictures draw every moonstone pale blue. Its colour is the buyer's choice.

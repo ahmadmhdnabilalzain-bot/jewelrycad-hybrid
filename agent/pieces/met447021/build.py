@@ -503,7 +503,7 @@ def body(lift: float = LIFT) -> tuple:
     # the bud and the waist under the bead: one body, the waist as deep as the bud's back and running into it
     x, neck, bead = mm((979, 0))[0], mm((0, 752))[1], mm((0, 680))[1]
     waist = Limb([(x, mm((0, y))[1], z) for y, z, *_ in WAIST], [(wide, deep) for *_, wide, deep in WAIST], (1.0, 0.0, 0.0), 2.4)
-    pod = (Stroke(Pod(Mound(bud), 0.2, -0.7, -2.65, round=0.5, power=3.0)), Stroke(waist, blend=0.8),
+    pod = (Stroke(Pod(Mound(bud), 0.2, -0.7, -2.7, round=0.5, power=2.1)), Stroke(waist, blend=0.8),
            Stroke(Tray(Plan(closed(BUD_TRAY, 0.02)), low['bud'], 0.2, 0.35, stone=beds['bud'], run=RUN_ABOVE, lift=lift), 'cut', 0.3))
     work.append(Stroke(pod, blend=BUD_NECK))
     foot = bud_stone.area(ROOM + 0.03).intersection(Point(0, mm((0, 950))[1] - 20).buffer(20, 1, cap_style=3))     # the flower's rim stands back from the bud's foot, for the pusher
