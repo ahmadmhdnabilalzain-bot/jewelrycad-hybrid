@@ -12,6 +12,8 @@
 # value?, unit?} (the figure is that pool row's), picture (what the drawing shows), sources_for_do (training texts the
 # actions were read against; the wording is ours, and an empty list means shop practice that no opened source backs).
 # safety_sources (pages read that speak of this hazard); safety_settled false = fewer than two independent ones.
+# Where safety_lines is filled, print those lines (each with src and settled). safety_say is the sentence for a step not settled.
+# shop_practice true: print "shop practice, to be confirmed by your foreman" and list the step for one experienced worker to sign.
 # `settled: false`: every source of that line is grade C: the page prints "check the maker's sheet" beside it.
 version: 2
 sources:
@@ -55,7 +57,7 @@ sources:
     grade: C, read: page opened}
   gano_safe: {name: 'Ganoksin, Important principles of casting safety', url: 'https://www.ganoksin.com/article/important-principles-casting-safety/',
     grade: C, read: page opened}
-  gano_solder: {name: 'Ganoksin, Carat gold solders for jewellery making', url: 'https://www.ganoksin.com/article/carat-gold-solders-jewellery-making/',
+  gano_solder: {name: 'Ganoksin, carat gold solders', url: 'https://www.ganoksin.com/article/carat-gold-solders-jewellery-making/',
     grade: C, read: page opened}
   ck_solder: {name: 'Cooksongold student flyer, solder table', url: 'https://www.cooksongold.com/downloads/files/student_flyer.pdf',
     grade: B, read: page opened}
@@ -121,6 +123,28 @@ sources:
     grade: A, read: page opened}
   hse_248: {name: 'HSE INDG248, solder fume and you', url: 'https://www.hse.gov.uk/pubns/indg248.pdf', grade: A, read: page
       opened}
+  ck_tips: {name: 'Cooksongold, top jewellery polishing tips', url: 'https://www.cooksongold.com/blog/learn/top-polishing-tips/',
+    grade: B, read: page opened}
+  gano_hazards: {name: 'Ganoksin, goldsmithing health hazards', url: 'https://www.ganoksin.com/article/goldsmithing-health-hazards/',
+    grade: C, read: page opened}
+  gano_report: {name: 'Ganoksin, jewelry workshop safety report', url: 'https://www.ganoksin.com/article/jewelry-workshop-safety-report/',
+    grade: C, read: page opened}
+  gano_gas: {name: 'Ganoksin, gas handling guidelines', url: 'https://www.ganoksin.com/article/gas-handling-guidelines/',
+    grade: C, read: page opened}
+  gano_pat: {name: 'Ganoksin, patination safety considerations', url: 'https://www.ganoksin.com/article/patination-safety-considerations/',
+    grade: C, read: page opened}
+  gano_pour: {name: 'Ganoksin forum thread, safety when pouring ingots', url: 'https://orchid.ganoksin.com/t/startling-video-for-caution-and-safety-measures-when-pouring-ingots/53721',
+    grade: C, read: page opened}
+  hse_indg297: {name: 'HSE INDG297, safety in gas welding, cutting and similar processes', url: 'https://www.hse.gov.uk/pubns/indg297.pdf',
+    grade: A, read: page opened}
+  hse_fd3: {name: 'HSE COSHH sheet FD3, pouring and casting', url: 'https://www.hse.gov.uk/pubns/guidance/fd3.pdf', grade: A,
+    read: page opened}
+  hse_water: {name: 'HSE, molten metal and water explosions', url: 'https://www.hse.gov.uk/moltenmetals/safety-topics.htm',
+    grade: A, read: page opened}
+  hse_eis2: {name: 'HSE EIS2, emery cloth on metal working lathes (rotating work)', url: 'https://www.hse.gov.uk/pubns/eis2.pdf',
+    grade: A, read: page opened}
+  hse_ppe: {name: 'HSE, using the right type of protective equipment', url: 'https://www.hse.gov.uk/ppe/using-the-right-type-of-ppe.htm',
+    grade: A, read: page opened}
 steps:
 - id: s01_check_file
   title: Open and check the file
@@ -166,12 +190,15 @@ steps:
   safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
   safety_sources: []
   safety_settled: true
+  safety_say: ''
+  safety_lines: []
   maker_sheet: []
   pool: [file_checks_before_sending, casting_file_format, file_names_and_part_list, cast_shrink_scale, min.bezel.18k.derived,
     min.prong.18k.derived, casting_size_tolerance]
   open: []
   sources_for_do: []
   picture: Screen view of the part with the measure tool on the ring inside diameter and on the thinnest wall.
+  shop_practice: true
 - id: s02_place_on_plate
   title: Place the parts on the printer plate
   applies:
@@ -203,6 +230,8 @@ steps:
   safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
   safety_sources: []
   safety_settled: true
+  safety_say: ''
+  safety_lines: []
   maker_sheet:
   - {sheet: printer user guide, read: 'which way up, spacing between parts, distance from the plate edge, build modes'}
   pool: [cast_print_setup, print_failures, where_to_split_a_model]
@@ -210,6 +239,7 @@ steps:
   sources_for_do: []
   picture: Top and side view of the plate with parts spaced, support in a second colour, polished faces pointing away from
     support.
+  shop_practice: true
 - id: s03_print
   title: Print
   applies:
@@ -239,6 +269,8 @@ steps:
       sheet says}
   safety_sources: []
   safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
   maker_sheet:
   - {sheet: printer user guide, read: 'plate preparation, cleaning cycle, material loading'}
   - {sheet: safety data sheet of the build and support wax, read: hazards and disposal}
@@ -246,6 +278,7 @@ steps:
   open: []
   sources_for_do: []
   picture: The printer with its cover closed and the screen showing the job name and time left.
+  shop_practice: true
 - id: s04_take_off_plate
   title: Take the parts off the plate
   applies:
@@ -281,12 +314,15 @@ steps:
       the plate, fumes: '', fire: '', waste: ''}
   safety_sources: [3ds_post]
   safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
   maker_sheet:
   - {sheet: printer user guide, read: 'how parts are released: temperature and time'}
   pool: [wax_handling]
   open: []
   sources_for_do: [3ds_post]
   picture: Hands holding a part by its support block over a padded tray; a cross on a blade prying under a claw.
+  shop_practice: false
 - id: s05_remove_support_wax
   title: Remove the support wax
   applies:
@@ -433,6 +469,8 @@ steps:
       oil and solvent go to a chemical waste contractor, not the drain'}
   safety_sources: [3ds_post, ff]
   safety_settled: true
+  safety_say: ''
+  safety_lines: []
   maker_sheet:
   - {sheet: 'printer user guide, post-processing page', read: 'support removal method, temperature, time'}
   - {sheet: safety data sheet of the liquid, read: 'flash point, gloves, disposal'}
@@ -440,6 +478,7 @@ steps:
   open: [support_wax_removal]
   sources_for_do: [3ds_post, ff]
   picture: Three covered baths in a row with thermometer, timer and basket, temperature shown on the first.
+  shop_practice: false
 - id: s06_inspect_repair_wax
   title: Inspect and repair the wax
   applies:
@@ -468,11 +507,14 @@ steps:
   safety: {gloves: '', eyes: safety glasses, fumes: '', fire: 'wax tool, not an open flame, near solvents', waste: ''}
   safety_sources: []
   safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
   maker_sheet: []
   pool: [wax_handling, check_casting_before_setting]
   open: []
   sources_for_do: []
   picture: Loupe view of a ring wax with arrows at claws, seat, thin wall and a pit.
+  shop_practice: true
 - id: s07_rubber_mould_and_wax
   title: 'Second route: rubber mould and injected wax'
   applies:
@@ -552,6 +594,8 @@ steps:
       not overheat the wax pot, waste: ''}
   safety_sources: []
   safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
   maker_sheet:
   - {sheet: rubber maker sheet, read: cure temperature and time}
   - {sheet: injection wax sheet, read: injection temperature and pressure}
@@ -559,6 +603,7 @@ steps:
   open: []
   sources_for_do: [mg_mold]
   picture: 'Row of five pictures: master in the frame, press, cut mould with keys, injector, finished wax.'
+  shop_practice: false
 - id: s08_sprues_and_tree
   title: Sprues, feeders and tree
   applies:
@@ -614,12 +659,15 @@ steps:
     waste: ''}
   safety_sources: []
   safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
   maker_sheet: []
   pool: [cast_sprue_size, sprue_on_a_ring, how_many_sprues, tree_layout, mixed_thick_and_thin_on_a_tree, lace_ring_sprues,
     links_per_tree, cast.sprue.angle]
   open: []
   sources_for_do: [mg_invest, mg_cast]
   picture: Side view of a tree with trunk, angle of the sprues marked, heavy pieces low, gap to the flask wall.
+  shop_practice: false
 - id: s09_weigh_wax_and_gold
   title: Weigh the wax and work out the gold
   applies:
@@ -683,11 +731,14 @@ steps:
   safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
   safety_sources: []
   safety_settled: true
+  safety_say: ''
+  safety_lines: []
   maker_sheet: []
   pool: [pattern_to_metal_weight, cast_tree_button, scrap_against_new_metal, workshop_casting_loss, karat_density_and_weight_factor]
   open: [pattern_to_metal_weight]
   sources_for_do: []
   picture: Scale with the marked pot, and the sum wax weight times factor plus button.
+  shop_practice: true
 - id: s10_base_and_flask
   title: Base and flask
   applies:
@@ -728,12 +779,15 @@ steps:
   safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
   safety_sources: []
   safety_settled: true
+  safety_say: ''
+  safety_lines: []
   maker_sheet:
   - {sheet: casting machine manual, read: flask sizes the machine takes}
   pool: [flask_type_and_size, rings_per_flask, tree_layout]
   open: []
   sources_for_do: [mg_invest]
   picture: Cut-away of flask, base and tree with wall gap and top gap arrows, wrapped holes.
+  shop_practice: false
 - id: s11_invest
   title: Mix, vacuum and pour the investment
   applies:
@@ -819,8 +873,31 @@ steps:
       you weigh and mix, a tight-sealing respirator of the class the safety data sheet names (a paper mask is not enough),
       wipe wet, never sweep dry', fire: '', waste: 'let set, bag and bin as the safety data sheet says; never pour slurry
       down the drain'}
-  safety_sources: [hse_mn1, gano_safe]
-  safety_settled: true
+  safety_sources: [hse_mn1, gano_safe, hse_ppe]
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines:
+  - line: 'Dry investment holds silica: weigh and mix it under extraction.'
+    src: [hse_mn1, gano_safe]
+    settled: true
+  - line: Wear a mask or respirator while the powder is dry.
+    src: [hse_mn1, gano_safe]
+    settled: true
+  - line: 'A paper mask is not enough: use the class the safety data sheet names, sealing on your face.'
+    src: [hse_mn1]
+    settled: false
+  - line: Clean with water or a proper vacuum. Never sweep or blow the dry powder.
+    src: [hse_mn1, gano_safe]
+    settled: true
+  - line: Wear gloves against skin contact.
+    src: [hse_mn1, gano_safe]
+    settled: true
+  - line: Wear safety glasses.
+    src: [gano_safe, hse_ppe]
+    settled: true
+  - line: Never pour investment slurry down the drain.
+    src: []
+    settled: false
   maker_sheet:
   - {sheet: investment maker sheet, read: 'water:powder ratio, water temperature, working time, set time'}
   - {sheet: investment safety data sheet, read: 'silica content, respirator class'}
@@ -829,6 +906,7 @@ steps:
   open: [investment_dust_safety]
   sources_for_do: [mg_invest, hse_mn1]
   picture: 'Four pictures: weigh under extraction, mix, vacuum bell with risen slurry, pour down the flask wall.'
+  shop_practice: false
 - id: s12_burnout
   title: Dewax and burnout
   applies:
@@ -921,8 +999,22 @@ steps:
   - {problem: Fins, cure: heated too fast}
   safety: {gloves: heat gloves, eyes: face shield when opening the kiln, fumes: 'burning wax gives smoke: kiln extraction
       to outdoors', fire: nothing that burns near the kiln, waste: ''}
-  safety_sources: [mg_cast, gano_safe]
-  safety_settled: true
+  safety_sources: [mg_cast, gano_hazards, gano_safe, hse_ppe]
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines:
+  - line: Take the kiln fumes out of the room.
+    src: [mg_cast, gano_hazards]
+    settled: true
+  - line: Handle hot flasks only with tongs and heat gloves.
+    src: [mg_cast, gano_safe]
+    settled: true
+  - line: Protect your eyes when you open or look into the hot kiln.
+    src: [gano_hazards, hse_ppe]
+    settled: true
+  - line: Keep everything that burns away from the kiln.
+    src: [gano_safe]
+    settled: false
   maker_sheet:
   - {sheet: investment maker burnout chart, read: each ramp and hold by flask size}
   - {sheet: wax maker sheet, read: any special burnout for the build wax}
@@ -930,6 +1022,7 @@ steps:
   open: []
   sources_for_do: [mg_cast]
   picture: Kiln plan from above with numbered flasks spaced, and the temperature curve by stage.
+  shop_practice: false
 - id: s13_melt_and_cast
   title: Melt and cast
   applies:
@@ -1098,8 +1191,34 @@ steps:
   - {problem: 'Rough surface, orange peel', cure: metal or flask too hot}
   safety: {gloves: 'heat-proof gloves, cotton clothing, leather apron', eyes: tinted face shield for molten metal, fumes: extraction
       over the machine, fire: clear floor; no water near molten metal; know where the gas shut-off is, waste: ''}
-  safety_sources: [mg_cast, gano_safe]
-  safety_settled: true
+  safety_sources: [mg_cast, hse_ppe, gano_safe, gano_report, hse_water, gano_pour, hse_fd3, gano_hazards, hse_indg297]
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines:
+  - line: Wear heat gloves and eye protection made for molten metal.
+    src: [mg_cast, hse_ppe, gano_safe]
+    settled: true
+  - line: Wear an apron and closed safety boots with leg cover.
+    src: [mg_cast, gano_safe, hse_ppe]
+    settled: true
+  - line: Wear cotton or leather, never synthetic clothing.
+    src: [gano_report]
+    settled: false
+  - line: 'Never let water or damp metal or tools touch molten gold: it can throw the metal at you.'
+    src: [hse_water, gano_pour]
+    settled: true
+  - line: Run extraction over the melt and the machine.
+    src: [hse_fd3, gano_safe]
+    settled: true
+  - line: Close the guard before the machine spins.
+    src: [mg_cast, gano_hazards]
+    settled: true
+  - line: Open it only when it has stopped completely.
+    src: [mg_cast]
+    settled: false
+  - line: Know where the gas shut-off is before you light.
+    src: [hse_indg297]
+    settled: false
   maker_sheet:
   - {sheet: alloy sheet, read: 'liquidus, pour and flask temperature, protective gas'}
   - {sheet: casting machine manual, read: 'gas type and pressure, program'}
@@ -1107,6 +1226,7 @@ steps:
   open: [cast_pour_rose_22k_21k]
   sources_for_do: [mg_cast]
   picture: Casting machine cut-away with crucible, flask and vacuum, and a worker with face shield and tongs.
+  shop_practice: false
 - id: s14_cool_and_quench
   title: Cool and quench
   applies:
@@ -1167,14 +1287,29 @@ steps:
   - {problem: Hard brittle 18k, cure: 'quenched too late: follow the sheet, anneal'}
   safety: {gloves: heat gloves, eyes: 'face shield: water boils and spits', fumes: 'steam carries silica dust: extraction',
     fire: '', waste: 'let the investment sludge settle; bin the solid, do not flush it'}
-  safety_sources: [mg_cast, gano_safe]
-  safety_settled: true
+  safety_sources: [mg_cast, gano_safe, hse_ppe, gano_hazards, gano_report]
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines:
+  - line: Use tongs and heat gloves on the hot flask.
+    src: [mg_cast, gano_safe]
+    settled: true
+  - line: 'Protect your face: the water boils and spits.'
+    src: [hse_ppe, gano_hazards]
+    settled: true
+  - line: 'Quench under extraction: the flask holds silica.'
+    src: [gano_report]
+    settled: false
+  - line: Never flush the investment sludge down the drain.
+    src: []
+    settled: false
   maker_sheet:
   - {sheet: alloy sheet, read: 'quench or air cool, wait time'}
   pool: [cast_quench_wait, fin_anneal_quench, investment_dust_safety]
   open: []
   sources_for_do: [mg_cast]
   picture: Tongs holding a flask fully under water, face turned away, timer beside.
+  shop_practice: false
 - id: s15_break_out
   title: Break out and remove the investment
   applies:
@@ -1202,13 +1337,28 @@ steps:
   - {problem: Investment stuck in a hole, cure: 'soak in water, jet again, then pickle'}
   safety: {gloves: waterproof gloves, eyes: goggles, fumes: 'keep it wet: dry dust holds crystalline silica', fire: '',
     waste: settling tank; solid waste bagged}
-  safety_sources: [hse_mn1, gano_safe]
-  safety_settled: true
+  safety_sources: [hse_mn1, gano_report, gano_safe, hse_ppe]
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines:
+  - line: 'The investment holds silica: keep it wet, never brush or blow it dry.'
+    src: [hse_mn1, gano_report]
+    settled: true
+  - line: Wear waterproof gloves.
+    src: [gano_safe, hse_ppe]
+    settled: true
+  - line: Wear goggles.
+    src: [gano_safe, hse_ppe]
+    settled: true
+  - line: Send the sludge to a settling tank and bag the solid; never flush it.
+    src: []
+    settled: false
   maker_sheet: []
   pool: [divest_and_pickle]
   open: []
   sources_for_do: [mg_cast]
   picture: Tree in a water bucket, jet cabinet, and the scale with the cleaned tree.
+  shop_practice: false
 - id: s16_pickle
   title: Pickle
   applies:
@@ -1273,14 +1423,38 @@ steps:
   - {problem: Pink copper film, cure: 'steel touched the pickle: new pickle, remove film as the supplier says'}
   safety: {gloves: chemical gloves, eyes: splash goggles, fumes: extraction; no hot quench into pickle, fire: '', waste: 'used
       pickle holds dissolved metal: collect for a waste contractor, do not pour away'}
-  safety_sources: [ck_pickle]
+  safety_sources: [gano_report, hse_ppe, ck_pickle, gano_pat, hse_eis31]
   safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines:
+  - line: Wear splash goggles, chemical gloves and an apron.
+    src: [gano_report, hse_ppe]
+    settled: true
+  - line: Keep the pickle off skin and eyes.
+    src: [ck_pickle, hse_ppe]
+    settled: true
+  - line: Add the pickle to the water, never water to acid.
+    src: [ck_pickle, gano_pat]
+    settled: true
+  - line: Never let the pickle boil.
+    src: [ck_pickle]
+    settled: false
+  - line: Never put a glowing piece into the pickle.
+    src: [gano_report]
+    settled: false
+  - line: 'Keep extraction on over the pickle: it gives off mist.'
+    src: [gano_report]
+    settled: false
+  - line: 'Do not pour used pickle away: it holds metal. Ask how the shop disposes of it.'
+    src: [ck_pickle, hse_eis31]
+    settled: true
   maker_sheet:
   - {sheet: pickle maker sheet and safety data sheet, read: 'grams per litre, working temperature, disposal'}
   pool: [pickle_bath, divest_and_pickle]
   open: []
   sources_for_do: []
   picture: 'Three pots in a row: pickle, rinse, neutral; plastic tongs; crossed-out steel tweezers.'
+  shop_practice: true
 - id: s17_cut_gates
   title: Cut off and grind the gates
   applies:
@@ -1315,11 +1489,14 @@ steps:
       by karat}
   safety_sources: []
   safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
   maker_sheet: []
   pool: [fin_cleanup_sequence]
   open: []
   sources_for_do: []
   picture: Saw cutting a sprue close to a shank; three marked pots for pieces, button and filings.
+  shop_practice: true
 - id: s18_inspect_casting
   title: Inspect the casting, porosity, repair
   applies:
@@ -1353,12 +1530,15 @@ steps:
   safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
   safety_sources: []
   safety_settled: true
+  safety_say: ''
+  safety_lines: []
   maker_sheet: []
   pool: [check_casting_before_setting, cast_porosity, porous_spot_repair, defect_inclusions, defect_rough_surface, defect_cracks_and_bending,
     casting_size_tolerance, min.prong.18k.derived, min.bezel.18k.derived]
   open: []
   sources_for_do: []
   picture: Loupe views of a good surface, shrink pits, round gas bubbles, a crack and a fin.
+  shop_practice: true
 - id: s19_fit_dry
   title: Fit dry
   applies:
@@ -1388,11 +1568,14 @@ steps:
   safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
   safety_sources: []
   safety_settled: true
+  safety_say: ''
+  safety_lines: []
   maker_sheet: []
   pool: [cast_apart_and_locate, separate_part_gap, moving_clearance]
   open: []
   sources_for_do: []
   picture: Exploded view of the piece with numbered parts and the light test through a joint.
+  shop_practice: true
 - id: s20_prepolish_hidden
   title: Pre-polish hidden faces
   applies:
@@ -1421,11 +1604,14 @@ steps:
       hair at a turning wheel or thread', waste: ''}
   safety_sources: [gano_basic, mg_polish]
   safety_settled: true
+  safety_say: ''
+  safety_lines: []
   maker_sheet: []
   pool: [openwork_inner_walls]
   open: []
   sources_for_do: [mg_polish]
   picture: Thread running through a gallery and a brush under a head; seats marked do not touch.
+  shop_practice: false
 - id: s21_solder_and_laser
   title: Solder and laser weld
   applies:
@@ -1563,8 +1749,34 @@ steps:
   safety: {gloves: '', eyes: 'safety glasses; laser: only the welder''s own protected window, never look past it', fumes: 'extract
       flux fumes; never use cadmium solder: its fume poisons', fire: 'clear bench, check gas hose for leaks, close the cylinder
       after work', waste: ''}
-  safety_sources: [hse_eis31, hse_248, mg_solder]
-  safety_settled: true
+  safety_sources: [hse_eis31, gano_solder, mg_solder, hse_indg297, gano_gas, gano_safe]
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines:
+  - line: 'Never use cadmium solder: its fume can kill.'
+    src: [hse_eis31, gano_solder]
+    settled: true
+  - line: Solder under extraction.
+    src: [hse_eis31, gano_solder]
+    settled: true
+  - line: Wear safety glasses and keep your hands covered from flame and hot metal.
+    src: [mg_solder, hse_indg297]
+    settled: true
+  - line: Never look for a gas leak with a flame.
+    src: [hse_indg297, gano_gas]
+    settled: true
+  - line: Keep oil and grease off oxygen fittings.
+    src: [hse_indg297, gano_gas]
+    settled: true
+  - line: Clear everything that burns from the bench.
+    src: [hse_indg297, gano_safe]
+    settled: true
+  - line: Never leave a lit torch on the bench; shut it off when you stop.
+    src: [hse_indg297]
+    settled: false
+  - line: 'Laser: look only through the welder''s own window and follow its manual.'
+    src: []
+    settled: false
   maker_sheet:
   - {sheet: solder supplier sheet, read: melting and flow range of each grade}
   - {sheet: laser welder manual, read: eye protection and settings}
@@ -1573,6 +1785,7 @@ steps:
   open: []
   sources_for_do: [mg_solder]
   picture: Joint with flux and solder chip, flame on the metal beside it; laser welder window.
+  shop_practice: false
 - id: s22_rivets_pins_hinges
   title: Rivets, pins and hinges
   applies:
@@ -1606,11 +1819,14 @@ steps:
   safety: {gloves: '', eyes: safety glasses, fumes: '', fire: '', waste: ''}
   safety_sources: []
   safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
   maker_sheet: []
   pool: [hinge_pin_rivet, rivet_cold_join, hinge_solder_without_seizing, hinge_wall_and_pin]
   open: []
   sources_for_do: []
   picture: Section of a hinge with knuckles, pin ends left long, then the riveted heads.
+  shop_practice: true
 - id: s23_harden_18k
   title: Harden 18k by heat, where the order asks
   applies:
@@ -1670,12 +1886,15 @@ steps:
   safety: {gloves: heat gloves, eyes: safety glasses, fumes: '', fire: kiln area clear, waste: ''}
   safety_sources: []
   safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
   maker_sheet:
   - {sheet: alloy sheet, read: age hardening temperature and time}
   pool: [gold_age_hardening]
   open: [gold_age_hardening]
   sources_for_do: []
   picture: Small kiln with thermocouple reading, piece on a tile, timer.
+  shop_practice: true
 - id: s24_file_emery_tumble
   title: File, emery and tumble
   applies:
@@ -1723,11 +1942,14 @@ steps:
   safety: {gloves: '', eyes: safety glasses, fumes: extract dust, fire: '', waste: keep gold filings and papers for refining}
   safety_sources: []
   safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
   maker_sheet: []
   pool: [fin_cleanup_sequence, polishing_allowance, flat_thin_plate_warping, cast.finish.stuller_removal]
   open: []
   sources_for_do: [mg_polish]
   picture: 'Strip of four close-ups: file marks, first grit, next grit, burnished; and the lined tray.'
+  shop_practice: false
 - id: s25_set_stones
   title: Set the stones
   applies:
@@ -1791,6 +2013,8 @@ steps:
   safety: {gloves: '', eyes: safety glasses, fumes: '', fire: '', waste: ''}
   safety_sources: []
   safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
   maker_sheet: []
   pool: [order_of_setting_work, check_the_stones_are_tight, stone_corners_and_brittle, setter_spec_sheet, metal_left_for_the_setter,
     pave_setting_access_and_order, claw_over_girdle_edge, claw_height, bezel_wall, pave_gap, channel_wall, flush_stone_seat,
@@ -1798,6 +2022,7 @@ steps:
   open: []
   sources_for_do: [mg_set]
   picture: 'One picture per type: top view and section showing seat, stone and where metal is pushed.'
+  shop_practice: false
 - id: s26_polish
   title: Polish by stage
   applies:
@@ -1850,14 +2075,38 @@ steps:
   - {problem: Drag lines or orange peel, cure: 'change wheel, lighter pressure; orange peel is a casting fault'}
   safety: {gloves: 'no gloves at a turning wheel: they can catch and pull the hand in', eyes: safety glasses, fumes: extraction
       and dust mask, fire: 'clean the dust hood; tie up long hair; no loose sleeves, rings or lanyards', waste: ''}
-  safety_sources: [gano_basic, mg_polish]
-  safety_settled: true
+  safety_sources: [ck_tips, hse_eis2, hse_ppe, gano_basic, mg_polish]
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines:
+  - line: 'No gloves at a turning wheel: they can catch and pull your hand in.'
+    src: [ck_tips, hse_eis2, hse_ppe]
+    settled: true
+  - line: Tie long hair back; no rings, chains or loose sleeves.
+    src: [gano_basic, hse_eis2]
+    settled: true
+  - line: Wear safety glasses or goggles.
+    src: [mg_polish, gano_basic]
+    settled: true
+  - line: Wear a dust mask and run the extraction.
+    src: [mg_polish, gano_basic]
+    settled: true
+  - line: Never put a ring piece on a finger or wrap your fingers through the work.
+    src: [gano_basic]
+    settled: false
+  - line: Keep the wheel guard or hood down.
+    src: [mg_polish]
+    settled: false
+  - line: Keep the dust hood clean.
+    src: []
+    settled: false
   maker_sheet:
   - {sheet: wheel and compound supplier chart, read: 'speed for the wheel diameter, compound use'}
   pool: [fin_cleanup_sequence, fin_surface_texture, cast_radius_edges, polishing_wheel_speed, wheel_and_torch_safety, cast.finish.cleanup_prong]
   open: [polishing_wheel_speed]
   sources_for_do: [mg_polish, gano_basic]
   picture: 'Worker at the motor: guard, hand position below the middle of the wheel, boxes for each wheel.'
+  shop_practice: false
 - id: s27_clean_ultrasonic_steam
   title: Ultrasonic and steam cleaning
   applies:
@@ -1912,6 +2161,8 @@ steps:
       never refill a hot steamer by opening it', waste: ''}
   safety_sources: [mg_polish]
   safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
   maker_sheet:
   - {sheet: cleaning solution sheet, read: 'dilution, temperature'}
   - {sheet: steam cleaner manual, read: filling and pressure relief}
@@ -1919,6 +2170,7 @@ steps:
   open: []
   sources_for_do: [mg_polish]
   picture: Two lists of stones, yes and no; piece hanging in the tank; tongs at the steam nozzle.
+  shop_practice: false
 - id: s28_blacken_enamel_plate
   title: Blacken, enamel or rhodium plate, where the order asks
   applies:
@@ -2071,6 +2323,8 @@ steps:
     waste: 'spent bath and rinse water hold metal and acid: licensed waste only'}
   safety_sources: [stu_plate, ck_rh]
   safety_settled: true
+  safety_say: ''
+  safety_lines: []
   maker_sheet:
   - {sheet: plating bath sheet and safety data sheet, read: 'temperature, voltage, time, metal content'}
   - {sheet: enamel maker sheet, read: firing temperature}
@@ -2079,6 +2333,7 @@ steps:
   open: []
   sources_for_do: []
   picture: 'Line of beakers in order: clean, rinse, activate, rinse, plate, rinse; rectifier with leads.'
+  shop_practice: true
 - id: s29_hallmark_and_weigh
   title: Hallmark and weigh
   applies:
@@ -2106,11 +2361,14 @@ steps:
   safety: {gloves: '', eyes: safety glasses, fumes: '', fire: '', waste: ''}
   safety_sources: []
   safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
   maker_sheet: []
   pool: [hallmark_order, weight_told_to_customer]
   open: []
   sources_for_do: []
   picture: Punch on a supported band, and the job sheet with the weight line.
+  shop_practice: true
 - id: s30_last_checks
   title: Last checks
   applies:
@@ -2140,8 +2398,11 @@ steps:
   safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
   safety_sources: []
   safety_settled: true
+  safety_say: ''
+  safety_lines: []
   maker_sheet: []
   pool: [fin_quality_check, clasp_safety, clasp_pull_force, check_the_stones_are_tight, finger_size_changes, casting_size_tolerance]
   open: []
   sources_for_do: []
   picture: Checklist beside the finished piece with tick boxes for stones, clasp, size, weight, mark, finish.
+  shop_practice: true

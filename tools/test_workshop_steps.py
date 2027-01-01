@@ -15,7 +15,7 @@ GUIDE = yaml.safe_load((ROOT / 'knowledge/expert/workshop_process/steps.yaml').r
 SOURCES, STEPS = GUIDE['sources'], GUIDE['steps']
 FIELDS = ['id', 'title', 'applies', 'before_you_start', 'do', 'variants', 'stop_if', 'tools', 'materials', 'chemicals',
           'figures', 'time', 'checks', 'good', 'wrong', 'safety',
-          'safety_sources', 'safety_settled', 'maker_sheet', 'pool', 'open', 'sources_for_do', 'picture']
+          'safety_sources', 'safety_settled', 'safety_say', 'safety_lines', 'maker_sheet', 'pool', 'open', 'sources_for_do', 'picture', 'shop_practice']
 ORDER = ['check_file', 'place_on_plate', 'print', 'take_off_plate', 'remove_support_wax', 'inspect_repair_wax',
          'rubber_mould_and_wax', 'sprues_and_tree', 'weigh_wax_and_gold', 'base_and_flask', 'invest', 'burnout',
          'melt_and_cast', 'cool_and_quench', 'break_out', 'pickle', 'cut_gates', 'inspect_casting', 'fit_dry',
@@ -120,11 +120,34 @@ def test_a_weak_line_is_marked_and_a_check_points_at_its_row():
                 assert c['unit'] and numbers(c['value']) <= numbers(rows[c['row']]), (s['id'], c)
 
 
-def test_a_hazard_has_two_sources_or_says_it_is_not_settled():
+def publisher(key):
+    parts = SOURCES[key]['url'].split('/')[2].split('.')
+    return '.'.join(parts[-3:] if parts[-2] == 'gov' else parts[-2:])
+
+
+def test_a_hazard_has_two_publishers_or_says_it_is_not_settled():
     for s in STEPS:
         assert set(s['safety_sources']) <= set(SOURCES), s['id']
-        hosts = {SOURCES[k]['url'].split('/')[2] for k in s['safety_sources']}
-        assert s['safety_settled'] is (len(hosts) >= 2 or not any(s['safety'].values())), s['id']
+        for line in s['safety_lines']:
+            assert set(line['src']) <= set(s['safety_sources']), (s['id'], line)
+            assert line['settled'] is (len({publisher(k) for k in line['src']}) >= 2), (s['id'], line)
+        if s['safety_lines']:
+            want = all(line['settled'] for line in s['safety_lines'])
+        else:
+            want = len({publisher(k) for k in s['safety_sources']}) >= 2 or not any(s['safety'].values())
+        assert s['safety_settled'] is want, s['id']
+        assert bool(s['safety_say']) is not want, s['id']
+
+
+def test_the_dangerous_steps_are_checked_line_by_line():
+    for s in STEPS:
+        if s['id'][4:] in ('invest', 'burnout', 'melt_and_cast', 'cool_and_quench', 'break_out', 'pickle', 'solder_and_laser', 'polish'):
+            assert s['safety_lines'], s['id']
+
+
+def test_wording_with_no_training_text_says_shop_practice():
+    for s in STEPS:
+        assert s['shop_practice'] is (not s['sources_for_do']), s['id']
 
 
 def test_a_cyanide_or_hydrofluoric_line_says_who_may():

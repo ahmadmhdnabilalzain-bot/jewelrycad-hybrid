@@ -6520,3 +6520,11 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: sprue_angle
+  matters: looks
+  kind: any
+  question: "At what angle are the sprues set on the tree: the 45 deg we use (Stuller) or the 10 to 20 deg of the Turkish MEGEP casting module?"
+  to_close: "the caster's own tree practice, or a test tree cast both ways"
+  times: 0
+  improvised: ''
+  status: open
