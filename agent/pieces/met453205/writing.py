@@ -127,12 +127,11 @@ APART = [
     ([(209, 1235), (212, 1234), (224, 1254), (221, 1256)], 'gold between the dot and the border line'),
     ([(197, 1109), (202, 1106), (205, 1116), (197, 1121)], 'gold between the dot and the letter'),
     ([(625, 747), (645, 747), (645, 751), (625, 751)], 'gold between the dot and the stroke'),
-    ([(454, 1209), (462, 1209), (466.5, 1235), (455.5, 1235)], 'gold between the dot and the letter'),
+    ([(454, 1209), (462, 1209), (463, 1219), (455, 1222)], 'gold between the dot and the letter'),
     ([(168, 1068), (178, 1070), (176, 1077), (168, 1075)], 'gold between the dot and the letter above it'),
     ([(957, 729), (967, 741), (976, 757), (986, 773), (979, 774), (969, 760), (960, 746), (952, 733)], 'gold between the small letter and the ring round it'),
     ([(1028, 376), (1046, 376), (1046, 389), (1037, 384), (1028, 379)], 'gold between the star\'s line and the letter'),
     ([(1212, 452), (1217, 455), (1210, 484), (1204, 482)], 'gold between the letter\'s corner and the star\'s line'),
-    ([(374, 1199), (400, 1191), (424, 1183), (424, 1199), (415, 1209), (408, 1208), (401, 1203), (388, 1206), (376, 1209)], 'gold between the letter\'s end and the star\'s line'),
     ([(1236, 1284), (1243, 1284), (1242, 1306), (1237, 1306)], 'gold between the two dots'),
     ([(934, 548), (941, 556), (945, 568), (948, 580), (944, 602), (934, 606), (930, 598), (936, 578), (939, 568), (933, 558)], 'gold between the small sign and the frame; a chip beside it'),
     ([(943, 509), (960, 512), (960, 522), (943, 518)], 'a scratch across the gold between the ring and the frame'),
@@ -160,7 +159,7 @@ DOUBTS = (((1518, 1158), 'the dot\'s right point touches the border line'),
           ((852, 742), 'a brown speck in the small letter\'s bowl: drawn as a stain, not cut; or the end of the stroke?'),
           ((862, 714), 'a faint upright line over the small letter: drawn as a scratch, not cut; or a light stroke?'),
           ((967, 970), 'the letter\'s end and the frame: drawn apart by a hair, as the photo shows; meant to touch?'),
-          ((412, 1199), 'the letter\'s hook, the star\'s line above and the dot beside it: drawn apart; meant to touch?'),
+          ((412, 1199), 'the letter\'s hook runs into the star\'s line above, and the dot\'s corner touches it, as the photo shows; or meant to be apart?'),
           ((793, 747), 'the start of the word: the soft shadow over it is drawn as shadow, not cut'))
 
 

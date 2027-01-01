@@ -3,7 +3,7 @@
 - Photo: The Metropolitan Museum of Art, 1983.135.11. Public domain (open access, isPublicDomain true): https://www.metmuseum.org/art/collection/search/453205
 - **A copy for study. Not for sale, not to be worn, not for advertising: the face carries sacred names.**
 - **Not finished until a person who reads Arabic has approved `reader.jpg` (15 numbered questions).** Nobody has yet. No word was typed or guessed: the photo's strokes are followed.
-- **Signed at 2a124b2f. Three strokes are redrawn since and not signed yet** (the third judge; window pixels): the stroke at 706, 360 in one piece, a round bend at 570, 306, a straight bar at 1467, 700. The one signing waits for judge 7 and the reader. The pictures here still show the signed shape.
+- **Signed at 2a124b2f. Four places are redrawn since and not signed yet** (the third judge; window pixels): the stroke at 706, 360 in one piece, a round bend at 570, 306, a straight bar at 1467, 700; judge 7: the hook at 400, 1195. The one signing waits for the reader. The pictures here still show the signed shape.
 - The writing is cut mirrored, as on the original. The print reads right; sheet.jpg has the flipped picture for the reader.
 - The original is silver (cast and engraved, 29 mm high, 27 mm across, 17 g). Ours is 22k gold. The same solid in silver would weigh 16.6 g with the thicker waist.
 - Front from DP299947.jpg, the rest from DP304313.jpg and sf1983-135-11b.jpg. Cut the first down with `python build.py cut DP299947.jpg front.png`.
@@ -13,7 +13,7 @@
 - Two sprues: the main one on the ball, a second where the stem meets the plate. Never on the face.
 - The three slits beside the ball's hole are left out as wear or casting tears: the museum's record says only "Silver; cast and engraved" (collection API, object 453205); its web page could not be read.
 - `mended.jpg`: the places three judges named, photo beside build.
-- The hook of number 14 (`hook.jpg`, 8 times): a bright ridge 0.05 to 0.1 mm wide runs between hook and line, darkened in two spots, so it is built apart. The side photos are too slanting or too coarse there to tell.
+- The hook of number 14 (`hook.jpg`, 8 times): dark metal runs from the hook's head into the line on both sides of a bright chip 0.2 mm wide, so they are one cut (judge 7 was right; it was built apart before). The chip is too small to cast and is left out. The dot's lower corner touches the hook.
 - Two kinds of dot, as on the photo: four-pointed stars and round punched pits. The pits are drawn to their rim, lit wall counted, read by eye at 8 times; the writing check takes those 16 outlines from us, so it does not prove them.
 - Depth of the cuts is ours, 0.32 mm: one light does not tell it.
 - The tool for the writing is `bench.traced`: it cuts a slice of the finished metal and compares it with the photo, stroke by stroke. A fault stops the build. Its limit: it compares area and counts strokes, so "0 faults" does not see a round bowl cut square (863, 745 was signed so once). `graver.pockets` lists such places; all small letters were then looked at by eye, photo beside cut.
@@ -44,7 +44,7 @@
 | 11 | 852, 742 | a brown speck in the small letter's bowl: drawn as a stain, not cut; or the end of the stroke? |
 | 12 | 862, 714 | a faint upright line over the small letter: drawn as a scratch, not cut; or a light stroke? |
 | 13 | 967, 970 | the letter's end and the frame: drawn apart by a hair, as the photo shows; meant to touch? |
-| 14 | 412, 1199 | the letter's hook, the star's line above and the dot beside it: drawn apart, 0.20 and 0.16 mm of gold measured on the metal; meant to touch? |
+| 14 | 412, 1199 | the letter's hook, the star's line above and the dot beside it: apart on `reader.jpg`, touching in the drawing since, as the photo shows; or meant to be apart? |
 | 15 | 793, 747 | the start of the word: the soft shadow over it is drawn as shadow, not cut |
 
 ## Settled by the second photo
