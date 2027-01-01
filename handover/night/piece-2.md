@@ -38,6 +38,7 @@
 30. `seats.manifold_to_trimesh` puts the seats' record in the mesh's metadata; a mesh made anew without it fails the sign-off with "not read off the seat" for all stones, and nothing says why (20 min lost). `trimesh.util.concatenate` drops the record too (r5: 55 stones); `seats.join` keeps it. `seats.cabochon_seat` cuts the stone's exact size but records a seat with 0.04 room: `gem_fit` then says "not read off the seat" for every stone (29 on r5) and not why; cut with `flat_seat_cutter`. The vocabulary has no word for a clasp, so a clasp's lesson cannot go to the pool.
 31. The delivery check refuses STL files of an EARLIER signing in the same folder (rightly), but `sign` does not clear them and does not say they are old: after the new file names came, `rg154_ring.stl` of the evening before failed the piece. Deleted by hand.
 32. The way into a seat was called free ("0.04 to spare") while the beads leaned 0.09 over the stones: the check reads the room round the stone, not the lean that the setter must cut. My notes repeated it. And `bar 0.17 at (-0.85, 2.58, 11.11)` in b273dfa8's light record lies inside a stone: a false alarm. And a part's own printer answers stand only in `part_machines`: rg154's ring part was refused by up to 5 of 10 while the sign-off said 10 of 10 and nothing failing. `test_bench_brief`: the brief of a band with four elements has 52 characters left under its 30,000 on 9f953ea2; each new piece of a kind adds about 250 to 500, so the next one breaks it (`brief_page.py` cannot shorten its pointers). Commit 4d5d9dfa's message lost the words `field.bed` to the shell. `final_check.check_wall`, once `Order.wall_mm` is set: a ray that crosses an open groove outside a rim counts as a hollow, so a true declaration is refused (rg173 NOTES 15).
+33. `sign_record.py`: a run killed for memory says only "exit -9" and an empty or short log. r5 alone needs over 9.4 GB: nothing heavy may run beside it (my fault, twice).
 
 ## Minutes (UTC)
 | step | from | to |
@@ -49,12 +50,11 @@
 | rg154: legs without feet, the ripple, the setter's room, two castings (7 builds, 3 sign-offs) | 21:39 | 22:17 |
 | rg173: beads, slope, link, arms; 6 of 7 stones bare 166 degrees on the new tip, limit 150, caught there (7 builds, 6 sign-offs) | 22:17 | 23:15 |
 | rg154: finishing round, two castings declared (11 builds, 9 sign-offs; about 25 min of it on fault 25) | 23:20 | 00:37 |
-| rg173: soft roll, rule for shanks; dish, webs, rolled edges (11 builds, 10 sign-offs) | 00:37 | 03:09 |
-| rg154: judge-3's points, needles, light version, bending, merge (9 builds, 7 sign-offs) | 03:09 | 04:31 |
-| rg173: the three cards: roll, dish, bridge, bezel, light wall, merge (7 builds, 4 sign-offs) | 05:11 | 06:05 |
+| rg173 (soft roll, rule for shanks, dish, webs, rolled edges; 11 builds), rg154 (judge-3, light version, bending; 9), rg173 (three cards; 7); 21 sign-offs | 00:37 | 06:05 |
 | rg154: the judges' last three remarks, then the lead's (black frame, nick): 13 builds, 6 row shapes measured, 7 sign-offs | 06:08 | 08:20 |
 | rg173: step inside the lip (3 sign-offs); rg154: last build (3 row shapes, 4 sign-offs); merges, both signed | 08:31 | 10:33 |
 | seat gate for the pictures; `scallop.carve` with tests; rg173 on top of it (about 14 builds, 7 sign-offs), rg154's text, both signed | 10:33 | 13:14 |
 | rg154: the seam (8 builds, 7 sign-offs); `scallop.carve`: 21k disc, 1.6 mm row, brief | 13:35 | 14:45 |
 | rg173: cards of judges 1 and 4: field, rim, bridge, sleeve (8 builds, 4 sign-offs); then rg154 bench line, scallop check back, stouter band, back, and in again (3 trials, 7 sign-offs; about 1 h lost because messages crossed) | 15:17 | 17:56 |
 | r5: heads (two looks), hinge, clasp, hollow, facets; trial sign-offs 20:18 and 21:44, both failed (standard); r4 read anew; from 22:22 mending what the second named (5 builds) | 18:32 | 23:35 |
+| r4 built anew (form, pair, hinge, clasp, walls); r5's sign-off beside it, killed twice for memory by my r4 builds: 45 min lost | 00:45 | 02:05 |

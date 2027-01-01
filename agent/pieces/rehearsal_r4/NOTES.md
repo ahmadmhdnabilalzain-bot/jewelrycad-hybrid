@@ -1,6 +1,6 @@
 # rehearsal_r4: hinged bangle with two beast heads and a chased ball (18k yellow, 80 x 78 x 22 mm)
 
-## Read anew on all four museum views (not built yet)
+## Read anew on all four museum views
 - The band is NOT scrollwork: it is the beast head of the front, repeated and shrinking to the back. Every unit has a hooked
   crest with two rolled flames, two rolled horns with a ringed knob on top, a ribbed leaf between them, a feathered collar
   behind; on each flank an almond eye with cross-hatching and a feathered lid, beads, a lobed leaf, a volute.
@@ -11,26 +11,16 @@
 - The back joint: two narrow collars with a row of punched dots each, and a small barrel on the outside.
 - Lost stones: view 0 shows three rubies and one empty collet; view 1 (black and white) shows the pair, collets empty.
 - Outline read on view 3 with the width set to 80 mm: depth 78.5 (museum: 78), so the view is square on. Opening 51.8 x 39.1,
-  NOT near round: the 78 holds the ball and its parasol, `layout.AY` 30.2 is wrong (about 25). Band, relief and all, from
+  NOT near round: the 78 holds the ball and its parasol. Band, relief and all, from
   the inner edge: 18 to 19 mm wide beside the ball, 17 at 40 deg, 14 to 15 at 90, 13 at 120, 11 to 12 at 150 to 170. Six heads a side.
-- `chase.py`: the unit as heights on the unrolled tube (the original is chased sheet); takes the place of `unit_rough.py`.
+- `chase.py`: the unit as heights on the unrolled tube (the original is chased sheet).
 - The skin was melted by smoothing (0.5 to 0.84 mm) made for the facet check. rehearsal_r5 passes that check with a 0.045 grid
   and facets of 0.001, without such smoothing: sculpt one unit as a volume (`r5/lions.Clay`), repeat it scaled.
-
-## Before that reading (the source as it stands)
-1. Judges' round 1 (first standard build, 221.5 g): 0 of 3. Worst first: the band relief read as small equal
-   spirals (the original has large high overlapping leaf scrolls, a lobed outline); the heads read as pleated
-   cones with loose parts; the stone curls as thin hooks (the original has thick stacked coils); front ball soft.
-   Extra: hinge pin head at the back, split line by one head, holes on the inner back.
-2. The source now holds the round-two shapes for points 1-4 (bigger rolled leaves with lobes, smooth hooked beak,
-   thicker coils, crisper rosette and dome lattice, narrow back collar). NOT built or checked yet.
-3. Build once, `python -m bench.quick_check`, fix what it names; sign off standard (1.6 mm) and light (1.45 mm)
-   one after the other (each needs about 12 GB); pack with `bench.judging.pack`; three new readers.
 
 ## Run
 From `engine/`: `build.build(photo)` / `build.build(photo, light=True)` of `agent/pieces/rehearsal_r4/build.py`.
 
-## The new form (not in the build yet)
+## The form
 `tube.py` (oval, tube, six heads a side), `chase.py` (the head: a swelling body, then the forms that grow out of it), `beak.py`,
 `rubies.py`, `ball.py` on `crisp.py`, `shells.py` (hollow). Own renders: `form_plain.jpg` (bodies alone), `form_carved.jpg`,
 `form_pair.jpg` (front head and the second, view 3's camera above, view 0's below).
@@ -50,5 +40,13 @@ Back hinge (`hinge.py`), read on view 3: collars 2.1 wide, sunk dots 1.05 apart,
 outside the collars, a slender curl each side 0.35 clear of it. Five knuckles, 9.2 long (length not seen: a guess), wire pin 1.3,
 peened both ends (the photo shows an open end). A plate 1.0 thick with a 3.2 hole shuts each tube behind the slit.
 Measured: each half one body, 0 mm3 shared, least gap 0.25, swings free to 40 degrees.
-Not there yet: clasp pin, seats for the rubies.
+Clasp (`clasp.py`): the parasol's button is the pin's head (view 1: the twin has lost it, an open hole is there). The post, 1.6,
+runs through the eye of the right half's tongue into a cap sunk in the ball's wrist side. Ball and left half are one casting.
+Decided, not seen: the cap, its two spanner holes, the tongue. Button and post are one casting, thread cut with a die afterwards.
+Tests (`test_bangle.py`, 6): one body each, nothing shared, swings free to 35 degrees, the pin stops it, the pin draws out.
+Ruby tubes: seat 2.1 over the horn, bezel wall 0.5. Over all 79.3 x 78.3 x 22.0 mm (museum: 80 x 78 x 22).
+Weight with everything in it: wall 0.9: 194.0 g; wall 0.65: 156.1 g (a fifth less).
+True walls under 0.25 mm: 1 place, 0.044 mm2, before the two core holes (refused from 0.25); not read again since.
+OPEN: the casting check counts 32 hot-spot feeders (limit 16), and thin edges of 0.09 to 0.18 mm where the heads' ends are cut round
+the ball (9, -27, -2), (-8, -31, 7), (-8.5, -21, 7) and at the ball's foot. To mend before any signing. Not signed, likeness not read.
 View 0's camera comes from the old build: for looking only.

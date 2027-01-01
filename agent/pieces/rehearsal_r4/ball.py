@@ -15,7 +15,7 @@ from scipy.ndimage import gaussian_filter
 from crisp import Sheet
 
 # (distance from the opening's middle, radius): from the parasol's top to the wrist side
-PROFILE = ((43.2, 1.5), (42.3, 1.9), (41.3, 2.9), (40.5, 4.0), (39.9, 5.2), (39.4, 6.45), (38.9, 6.5), (38.3, 6.0), (37.6, 6.15), (36.6, 7.0),
+PROFILE = ((43.2, 1.75), (42.3, 2.0), (41.3, 2.9), (40.5, 4.0), (39.9, 5.2), (39.4, 6.45), (38.9, 6.5), (38.3, 6.0), (37.6, 6.15), (36.6, 7.0),
            (34.8, 8.2), (32.5, 8.9), (30.0, 9.1), (27.0, 8.8), (24.5, 7.9), (22.6, 6.6), (21.4, 6.1), (20.2, 5.9), (19.9, 5.2))
 TALL = .97                           # with the masks on it the ball is 22 mm high (museum), 18.2 across
 MASK_R = 27.5                         # the mask's middle, between eyes and mouth

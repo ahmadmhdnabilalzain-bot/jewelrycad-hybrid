@@ -5,16 +5,26 @@ groove comes nearer to it than that, and stays smooth, so that no ornament is a 
 """
 from __future__ import annotations
 
+import os
+
 import manifold3d as m3d
 import numpy as np
-from scipy.ndimage import gaussian_filter, minimum_filter
+from scipy.ndimage import gaussian_filter, maximum_filter, minimum_filter
 
 import ball
+import beak
+import clasp
 import hinge
+import rubies
 import tube
 
-D_PHI, D_PSI = .09, .42                # degrees: about 0.05 mm each way on the outer face
-FIRST, LAST = 4., 180.                 # a half's ends before the cuts at the ball and the back joint
+COARSE = float(os.environ.get('R4_COARSE', 1))            # 2: a quick look at half the fineness, never for a file
+D_PHI, D_PSI = .12 * COARSE, .55 * COARSE      # degrees: about 0.07 mm each way on the outer face
+CELL = D_PHI * .61, D_PSI * .124                # the same in mm
+INSIDE = 4                                      # the hollow is smooth: every fourth point is enough
+FIRST, LAST = 11., 180.                 # a half's ends before the cuts at the ball and the back joint
+FOOT_R = 6.5                           # mm: the row of leaves round the ball's foot
+PLATE = 1.0                            # mm: what shuts a head's end towards the ball
 DEEPEST = 3.0                          # mm: the tallest relief the hollow climbs into
 
 
@@ -49,37 +59,87 @@ def _under(h: np.ndarray, wall: float, near: tuple, wrap: tuple) -> np.ndarray:
     return gaussian_filter(low, [wall * .5 / s for s in near], mode=wrap) - wall
 
 
-def half(wall: float | None, side: int = 1) -> m3d.Manifold:
-    """The half towards +X (side -1: the other, its heads a little different), hollow (wall None: solid)."""
+def ring_half(wall: float, side: int) -> tuple[m3d.Manifold, m3d.Manifold]:
+    """(full, hollow) of the half drawn towards +X; side -1: the other half's heads, a little different."""
     phi, psi = np.meshgrid(np.linspace(FIRST, LAST, int((LAST - FIRST) / D_PHI) + 1), np.arange(-180, 180, D_PSI), indexing='ij')
-    h = gaussian_filter(tube.heights(phi, psi, side=side), .7, mode=('nearest', 'wrap'))
+    h = gaussian_filter(tube.heights(phi, psi, side=side), [.035 / c for c in CELL], mode=('nearest', 'wrap'))
     h = hinge.collar(phi, psi, h)
-    out = tube.skin(phi, psi, h)
-    solid = full = _closed(out, None, 'half ring')
-    if wall is not None:
-        solid = _closed(out, tube.skin(phi, psi, _under(h, wall, (.055, .052), ('nearest', 'wrap'))), 'hollow half ring')
-    solid = hinge.join(solid, full, side)
-    return solid if side > 0 else solid.mirror([1, 0, 0])
+    return (_closed(tube.skin(phi, psi, h), None, 'half ring'),
+            _closed(tube.skin(phi, psi, _under(h, wall, CELL, ('nearest', 'wrap')))[::INSIDE, ::INSIDE], None, 'hollow of the half ring'))
 
 
-def orb(wall: float | None, grow: float = 0.) -> m3d.Manifold:
-    """The ball; grow: fatter by that much, plain heights kept, as the room it needs."""
+def _beaks(wall: float) -> tuple[m3d.Manifold, m3d.Manifold]:
+    """(full, hollow) of the beak: the hollow opens into the ring's and ends where the beak gets slender."""
+    full = _closed(beak.skin(True, int(300 / COARSE), int(300 / COARSE))[:, :-1], None, 'beak')
+    p = beak.skin(False, 160, 180)[:, :-1]
+    mid = p.mean(1, keepdims=True)
+    reach = np.linalg.norm(p - mid, axis=-1, keepdims=True)
+    keep = reach.min(1)[:, 0] > wall + .15 + .7                                # a core thinner than 1.4 mm would break
+    last = int(np.argmin(keep)) if not keep.all() else len(p)
+    q = mid + (p - mid) * np.clip(1 - (wall + .15) / reach, 0, 1)             # .15: the carving's depth below the plain form
+    return full, _closed(q[:last], None, 'hollow of the beak')
+
+
+def _spun(r, radius, name: str) -> m3d.Manifold:
+    """A plain solid turned round the ball's axis, as flat as the ball."""
+    a = np.radians(np.arange(0, 360, 2.))
+    return _closed(np.stack([radius[:, None] * np.cos(a), -np.repeat(r[:, None], len(a), 1), radius[:, None] * np.sin(a) * ball.TALL], -1), None, name)
+
+
+def ball_shells(wall: float) -> tuple[m3d.Manifold, m3d.Manifold]:
+    """(full, hollow). The hollow keeps `wall` from the ornament, and a full disc of it from the plain form: the parasol's
+    edge is sharper than the wall, and a skin moved along its normals folds there."""
+    _, r, radius, n = ball._line()
     p, h = ball.skin(.35)
-    if grow or wall is not None:
-        _, r, radius, n = ball._line()
-    def moved(lift):
-        az = np.radians(np.arange(0, 360, .35))
-        rr, rho = r[:, None] + lift * n[:, :1], np.maximum(radius[:, None] + lift * n[:, 1:], .05)
-        return np.stack([rho * np.cos(az), -rr, rho * np.sin(az) * ball.TALL], -1)
-    if grow:
-        return _closed(moved(h + grow), None, 'room round the ball')
-    return _closed(p, None if wall is None else moved(_under(h, wall, (.05, .05), ('nearest', 'wrap'))), 'ball')
+    hollow = _closed(_turned(r, radius, n, _under(h, wall, (.05, .05), ('nearest', 'wrap')))[10:-int(wall / .05)][::INSIDE, ::INSIDE], None, 'hollow of the ball')
+    high, d = np.arange(r.min() + wall, r.max() - wall, .1), np.linspace(-wall, wall, 41)
+    edge = (np.interp(high[:, None] + d, r[::-1], radius[::-1]) - np.sqrt(wall ** 2 - d ** 2)).min(1)
+    high, edge = high[edge > .3], edge[edge > .3]
+    return _closed(p, None, 'ball'), hollow ^ _spun(high, edge, 'deepest hollow of the ball')
 
 
-if __name__ == '__main__':
-    import sys
-    for wall in map(float, sys.argv[1:] or ('.9',)):
-        a, c, b = half(wall), half(wall, -1), orb(wall)
-        low, high = np.array([s.bounding_box() for s in (a, c, b)])[:, :3].min(0), np.array([s.bounding_box() for s in (a, c, b)])[:, 3:].max(0)
-        print(f'wall {wall}: halves {a.volume() * .01558:.1f} and {c.volume() * .01558:.1f} g, ball {b.volume() * .01558:.1f} g; '
-              f'over all {(high - low).round(2)} mm; {[s.status().name for s in (a, c, b)]}', flush=True)
+def _core_holes() -> m3d.Manifold:
+    """Two holes through the plate behind the ball, hidden by it: the core stands on them and comes out there."""
+    one = m3d.Manifold.cylinder(6, 1.5, 1.5, 64).rotate([0, 90, 0])
+    return one.translate([8.5, -25.2, 0]) + one.translate([8.5, -33.6, 0])
+
+
+def _turned(r, radius, n, lift):
+    az = np.radians(np.arange(0, 360, .35))
+    rr, rho = r[:, None] + lift * n[:, :1], np.maximum(radius[:, None] + lift * n[:, 1:], .05)
+    return np.stack([rho * np.cos(az), -rr, rho * np.sin(az) * ball.TALL], -1)
+
+
+def room(grow: float) -> m3d.Manifold:
+    """The ball fatter by `grow` over its tallest ornament near by: the space a head must leave it."""
+    _, r, radius, n = ball._line()
+    _, h = ball.skin(.35)
+    top = gaussian_filter(maximum_filter(h, (31, 61), mode=('nearest', 'wrap')), (8, 16), mode=('nearest', 'wrap'))
+    foot = np.array([12., r.min() + 1.5])                     # and under its foot: no flap of a head may reach below it
+    return (_closed(_turned(r, radius, n, top + grow)[::INSIDE, ::INSIDE], None, 'room round the ball')
+            + _spun(foot, np.full(2, FOOT_R + grow), 'room under the ball'))
+
+
+def castings(wall: float) -> tuple[dict, dict, list]:
+    """({'half_ball', 'half_head'}, {'hinge_pin', 'clasp_pin', 'clasp_cap'}, the rubies' seats)."""
+    free, plate = room(beak.PLAY), room(beak.PLAY + PLATE)
+    beak_full, beak_void = _beaks(wall)
+    parts, settings = {}, []
+    for side, name in ((1, 'half_head'), (-1, 'half_ball')):
+        full, void = ring_half(wall, side)
+        cups = [rubies.setting(up) for up in (1, -1)]
+        solid = m3d.Manifold.batch_boolean([full, beak_full, *(c.metal for c in cups)], m3d.OpType.Add)
+        void = (void + beak_void) - plate - m3d.Manifold.batch_boolean([c.keep for c in cups], m3d.OpType.Add)
+        out = hinge.join(solid, void, side) - free - _core_holes()
+        if side > 0:
+            out = out + clasp.tongue()
+        out = out - m3d.Manifold.batch_boolean([c.cut for c in cups], m3d.OpType.Add)
+        settings += [(side, c) for c in cups]
+        parts[name] = out if side > 0 else out.mirror([1, 0, 0])
+    full, void = ball_shells(wall)
+    void = void - clasp.sleeve()
+    hub, core = clasp.hub(), clasp.hub(-1.2)
+    orb = full - void - clasp.bores() - clasp.way()
+    parts['half_ball'] = (parts['half_ball'] + orb + (hub - void)) - core - (void ^ hub)
+    pin, cap = clasp.pin_and_cap()
+    return parts, {'hinge_pin': hinge.pin(), 'clasp_pin': pin, 'clasp_cap': cap}, settings

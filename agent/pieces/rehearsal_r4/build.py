@@ -1,12 +1,11 @@
-"""rehearsal_r4: a hinged bangle with two beast heads biting a chased ball, 18k yellow, 80 x 78 x 22 mm.
+"""rehearsal_r4: a hinged bangle of twelve chased beast heads, two of them biting at a ball, 18k yellow, 80 x 78 x 22 mm.
 
-build(photo) is the standard weight; build(photo, light=True) the lightweight one (thinner skin). Modules: layout (sizes),
-relief (profiles), body (hollow ring), heads, ball, closure (hinge and pin clasp).
+build(photo) is the standard weight; build(photo, light=True) the lightweight one (thinner skin). Modules: tube (oval and heads'
+places), chase (the heads' carving), beak, rubies, ball, shells (hollow castings), hinge (back), clasp (the pin through the ball).
 """
 from __future__ import annotations
 
 import sys
-from dataclasses import replace
 from pathlib import Path
 
 import manifold3d as m3d
@@ -14,78 +13,75 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+import export                               # noqa: E402
 import final_check                          # noqa: E402
 import joints as J                          # noqa: E402
 import seats                                # noqa: E402
-from bench import checklist, even_skin, solids  # noqa: E402
+from bench import checklist, closures, solids  # noqa: E402
 from bench.camera import Camera             # noqa: E402
 from bench.piece import Piece               # noqa: E402
 from cad.bracelets import model             # noqa: E402
 
-import ball                                 # noqa: E402
-import body                                 # noqa: E402
-import closure                              # noqa: E402
-import heads                                # noqa: E402
-import hollow_skin                          # noqa: E402
-import layout as L                          # noqa: E402
+import clasp                                # noqa: E402
+import hinge                                # noqa: E402
+import rubies                               # noqa: E402
+import shells                               # noqa: E402
 
-BALL_GAP = .55               # round the ball, where the right head's beak and eye dome meet it
-TUBE_REACH = 2.2              # the ring relief stands less than this over the plain tube
-RING_FACES, BALL_FACES = 2_100_000, 440_000     # unthinned, the sign-off of 5 M faces ran out of 15 GB
-SEAT_SOLID = 2.0             # mm round a stone seat that stays solid
-EMPTY_COLLETS = {+1: (0,), -1: ()}          # the photo's upper right collet has lost its stone
+WALL = {'standard': .9, 'light': .65}
+FLAT = .002                                 # mm: points closer than this to their neighbours' plane are left out
 
 CAMERA = dict(rot=[[0.992555, -0.121366, 0.01024], [0.024404, 0.280539, 0.959532], [-0.119327, -0.952139, 0.281413]],
               dist=494.492318, focal=11621.759206, cx=1191.381977, cy=737.890365, width=2358, height=1572)
 
 
-def _reaching() -> m3d.Manifold:
-    """The right head's beak and eye dome, which overhang the ball: kept clear of the ball and of the clasp."""
-    clasp = closure.stacks()[1]
-    other_tube = body.sleeve((6.0, L.CLASP_PHI + 2), TUBE_REACH) - closure.head_side()      # the ball half's own tube
-    clear = ball.ball(grow=BALL_GAP, widen_mm=BALL_GAP) + other_tube + clasp.clear['half_head'] + clasp.bore
-    return heads.eye_dome() + heads.beak_of(+1) - clear
+def _stones(cups: list) -> list:
+    out = []
+    for side, cup in cups:
+        at = cup.frame
+        turn = np.array([side, 1, 1])
+        out.append(export.Stone('cabochon', rubies.STONE, tuple(at[:3, 3] * turn), tuple(at[:3, 2] * turn), 'bezel',
+                                tuple(at[:3, 0] * turn), 'ruby'))
+    return out
 
 
-def _even(solid: m3d.Manifold, faces: int) -> m3d.Manifold:
-    """A skin thinned to about `faces` faces; bench.even_skin smooths it, so its turns still pass the gate."""
-    return seats.trimesh_to_manifold(even_skin.even(seats.manifold_to_trimesh(solid), faces))
+def declared() -> tuple[list, list, model.Hinge]:
+    """(closures, pins, how it opens)."""
+    swing = J.Motion('rotate', (0, 0, 1), 0., hinge.OPEN_DEG, (0., float(hinge.OUT), 0.))
+    thread = closures.Thread('clasp_pin', 'clasp_cap', clasp.PITCH, (0., -clasp.CAP_IN, 0.), (0., 1., 0.))
+    shut = [closures.Closure('clasp', ('half_head',), path=(swing,), holds='pin', pin=('clasp_pin', (0., -1., 0.))),
+            closures.Closure('screw of the clasp pin', ('clasp_cap',), holds='thread', thread=thread)]
+    pins = [closures.Pin('hinge_pin', (0., 0., 1.), formed='in'), closures.Pin('clasp_pin', (0., -1., 0.))]
+    return shut, pins, model.Hinge(swing, ('half_head',), removed=('clasp_pin', 'clasp_cap'))
 
 
-def _halves(wall: float) -> tuple[closure.Closure, list, list]:
-    right = heads.collets(+1, EMPTY_COLLETS[+1])
-    left = heads.collets(-1, EMPTY_COLLETS[-1])
-    curls = m3d.Manifold.batch_boolean(heads.curls(), m3d.OpType.Add)
-    ring = _even(body.ring(), RING_FACES)
-    solid = m3d.Manifold.batch_boolean([ring, _even(ball.ball(), BALL_FACES), heads.on_ring(-1), heads.beak_of(-1), curls,
-                                        left.bases, right.bases], m3d.OpType.Add)
-    drains = [*body.windows(), ball.drain()]
-    seats_solid = [m3d.Manifold.sphere(SEAT_SOLID, 48).translate(list(s.position)) for s in left.stones + right.stones]
-    void = hollow_skin.cavity(solid, wall, body.joint_blocks(closure.stacks()) + seats_solid, drains)
-    solid = solid - void - m3d.Manifold.batch_boolean(drains, m3d.OpType.Add) - left.cutters - right.cutters
-    shut = closure.split(solid)
-    halves = dict(shut.halves)
-    halves['half_head'] = halves['half_head'] + (_reaching() - void)    # or it leaves slivers across the hollow
-    parts = [(name, solids.only_body(solid, name)) for name, solid in halves.items()]
-    return shut, parts, left.stones + right.stones
+def assembled(wall: float) -> model.Piece:
+    halves, loose, cups = shells.castings(wall)
+    parts = [(name, solids.only_body(seats.as_one(m).simplify(FLAT), name)) for name, m in halves.items()]
+    parts.append(('clasp_pin', loose['clasp_pin']))
+    shut, pins, opens = declared()
+    return model.Piece(
+        'bangle_hinged', parts, 0., 0., stones=_stones(cups),
+        hardware=[('hinge_pin', loose['hinge_pin']), ('clasp_cap', loose['clasp_cap'])],
+        links=[('half_ball', 'hinge_pin'), ('half_ball', 'half_head'), ('half_ball', 'clasp_pin'), ('clasp_pin', 'clasp_cap')],
+        bought=[{'item': 'hinge pin', 'spec': f'wire {hinge.PIN:.1f} mm, hard 18k, {hinge.LONG + 2:.1f} mm long', 'karat': 18, 'qty': 1,
+                 'note': 'riveted at the bench: peen both ends'},
+                {'item': 'clasp cap', 'spec': f'turned, 18k yellow, {2 * clasp.CAP_R - .24:.2f} mm across, thread M{clasp.POST} x {clasp.PITCH}',
+                 'karat': 18, 'qty': 1, 'note': 'two 0.7 mm holes for a pin spanner'}],
+        hinges=[opens], closures=shut, pins=pins)
 
 
 def build(photo: Path, light: bool = False) -> Piece:
-    shut, parts, stones = _halves(L.WALL['light' if light else 'standard'])
-    broken = closure.failures(replace(shut, halves=parts))
-    if broken:
-        raise ValueError(f'closure: {broken}')
-    linked = model.Piece('bangle_hinged', parts, 0.0, 0.0, stones=stones, hardware=list(shut.pins),
-                         links=list(shut.links), bought=list(shut.bought),
-                         hinges=[model.Hinge(J.Motion('rotate', (0, 0, 1), 0.0, closure.OPEN_DEG,
-                                                      tuple(closure._axis(L.HINGE_PHI, closure.HINGE_OUT)[:, 3])),
-                                             (closure.HEAD,), removed=('clasp_pin',))])
+    linked = assembled(WALL['light' if light else 'standard'])
     metal = seats.manifold_to_trimesh(linked.metal())
     inside = final_check.inside_perimeter(metal)
     linked.size_mm = linked.target_mm = inside / np.pi
-    order = checklist.Order('bracelet', '18k', 'yellow', bodies=len(parts), design='rehearsal_r4', bangle=True,
-                            length_mm=round(inside, 1), stone='cz')
-    seen = [final_check.ReadStones('centre', 'cabochon', 1, 3.0), final_check.ReadStones('accent', 'cabochon', 2, 3.0)]
-    pins = tuple((name, seats.manifold_to_trimesh(pin)) for name, pin in shut.pins)
-    return Piece(metal, stones, order, Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])}), seen, findings=pins,
-                 assembly=linked, remarks=(*shut.notes, 'the upper right collet stays empty, as on the photo'))
+    order = checklist.Order('bracelet', '18k', 'yellow', bodies=len(linked.parts), design='rehearsal_r4', bangle=True,
+                            length_mm=round(inside, 1), stone='ruby')
+    seen = [final_check.ReadStones('accent', 'cabochon', 4, max(rubies.STONE))]
+    return Piece(metal, linked.stones, order, Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])}), seen,
+                 findings=tuple((name, seats.manifold_to_trimesh(m)) for name, m in linked.hardware), assembly=linked,
+                 remarks=('To open: turn the cap on the wrist side off with a pin spanner, draw the pin out by the parasol\'s button, swing the right half outwards.',
+                          'Clasp pin: button and post are one casting. Cut its thread with a die after casting; the cap is turned and tapped.',
+                          'Eyes of the heads: brush or hand polish only, no wheel.',
+                          'Fourth ruby: its setting is empty on the old bangle; here it is filled like its three sisters.',
+                          'The sixteen small rings round the parasol are empty, as on the old bangle; six of them are seen, the others are our guess.'))

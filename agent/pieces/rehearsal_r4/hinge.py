@@ -63,7 +63,7 @@ def pin():
 def _arm(r):
     """The slender curl at +X beside the barrel, from the collar's outer edge to 42 degrees past the axis, thinner at its end."""
     q = np.radians(np.linspace(-75, 42, 40))
-    grow = ARM * np.interp(np.degrees(q), (-75, -30, 10, 42), (1.5, 1.05, .95, .6))
+    grow = ARM * np.interp(np.degrees(q), (-75, -30, 10, 42), (1.5, 1.1, 1.05, .9))
     def leaf(cut):
         edge = np.concatenate([np.c_[(r + GAP) * np.cos(q), (r + GAP) * np.sin(q)], np.c_[(r + GAP + grow - cut) * np.cos(q), (r + GAP + grow - cut) * np.sin(q)][::-1]])
         return m3d.CrossSection([edge.tolist()], m3d.FillRule.NonZero)
@@ -78,15 +78,14 @@ def _necks(leaf, r):
                                        for b in spans], m3d.OpType.Add)
 
 
-def join(shell: m3d.Manifold, solid: m3d.Manifold, side: int) -> m3d.Manifold:
-    """shell: the hollow half towards +X; solid: the same not hollow. side +1 carries the three knuckles, -1 the two."""
+def join(solid: m3d.Manifold, void: m3d.Manifold, side: int) -> m3d.Manifold:
+    """solid less void, both towards +X, with the hinge on it. side +1 has the three knuckles, -1 the two."""
     a, b, d = knuckles()
     own, other = (a, b) if side > 0 else (b, a)
     r = d['od'] / 2
-    lo = solid.bounding_box()[1]
-    plate = (solid.trim_by_plane([-1, 0, 0], -(SLIT / 2 + PLATE)).trim_by_plane([0, 1, 0], 0)
-             - m3d.Manifold.cylinder(60, DRAIN, DRAIN, 96, True).rotate([0, 90, 0]).translate([0, tube.OPEN[1] + 4.6, 0]))
-    out = (shell + plate).trim_by_plane([1, 0, 0], SLIT / 2) if lo < 0 else shell
+    plate = m3d.Manifold.cube([PLATE, 20, 20]).translate([SLIT / 2, tube.OPEN[1] - 3, -10])
+    plate = plate - m3d.Manifold.cylinder(60, DRAIN, DRAIN, 96, True).rotate([0, 90, 0]).translate([0, tube.OPEN[1] + 4.6, 0])
+    out = (solid - (void - plate)).trim_by_plane([1, 0, 0], SLIT / 2)
     room = _round(r + GAP, LONG / 2, 20) + _round(r + GAP, -20, -LONG / 2)
     grown = m3d.Manifold()
     for k in other.decompose():
