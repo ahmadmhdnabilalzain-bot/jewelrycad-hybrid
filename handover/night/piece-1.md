@@ -32,6 +32,7 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 31. MENDED. `setter.room` took gold pressed onto a stone all round (`as_set`) for one claw and put the tool on the ribs; now every 15 degrees.
 33. MENDED. Two studs declared 'as built' were told to hang moving parts, solder and fit posts after the stones; a pair's two castings are not joined (`split`).
 32. Open: `flow` follows the skin only: the ring round a pocket reads as fed through the stone's lip (severe), though from outside it is fed.
+34. Open, for the seat session: `claws.press` (1c0d9bac) on the pendant gives one body, but `check_as_set` refuses it: 8.68 mm3 moved away from the stones (limit 0.05). Kept the drawn set state.
 ## (b) Minutes (one sign-off for both weights: N6 25, met447021 35 to 45)
 | UTC | Step | Minutes |
 |---|---|---|
@@ -46,14 +47,13 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 | 14:40 | met447021 second form: fault 26, stones and collar traced, five looks, trial passed, signed; refused on the newer tip, fault 29, signed again | 330 |
 | 06:30 | met447021 fourth form: two cards, stones, collar, backs, five looks, not signed | 75 |
 | 08:30 | met447021: joined list (openings, collar, leaves, setter's room), three Turkish candidates | 90 |
+| 11:20 | met447021: collar 0.15 deep, lip fuller, `claws.press` tried twice, signed (8 min standard, 50 light), pictures, 444653 read | 190 |
 | 22:10 | met447021 third form: hold, trays, ruby, setter's check, five looks, signed twice; N6's bench line, signed again | 230 |
 
 ## State
-met447021: FIFTH look of the fourth form, drawn to the joined list of 37cbb163, NOT SIGNED; `data/proof` still holds the third (10.339 / 9.225 g). About 9.81 / 8.71 g. Pictures and the table
-of 16 visible areas: `agent/pieces/met447021/before_signing.jpg`, `.._close.jpg`. Visible 95 to 106 % of each outline (was 72 to 96). Hold 100 % at all 16. Set state 1.2 mm3 under the
-casting (whole piece; round petals 2, 3 and 10 up to 0.13 over). Pusher's room least 0.06. Gold beside each stone 0.5 or more.
-Openings 117 / 111 % of the photo's (were 77 / 89), own opening check clean for both. Collar: 16 scoops; the smooth band at the stone is its mirror image (see the picture without stones). Light one severe mass, said on its sheet.
-The "70.88 mm3" of the light one: the STANDARD set model held against the light metal gives 70.2; the light one's own passes. No tool drops the pocket.
-N6 (1.697 / 1.653 g): three judges YES/YES, finished. Bench lines and `castings='as built'` (one file a stud, posts bought) added since; shape unchanged.
-N5 is STOPPED by the lead: no form rounds, pictures, example or proof use. Only general rules live on.
-Next: judges look at the fourth, then sign both weights; then three Turkish candidates. An undeclared pocket under a stone is told now (`bench.under_stone`, table in `piece-1-rooms.md`).
+met447021: SIGNED 1 Jan in both weights, 9.838 / 8.733 g (04d83f0e, rules 94644305d9e6; the tip merged since has d82505c5973b, so it reads as outdated). Written STLs: closed, one body,
+no open edge, no empty face, hold 100 % at 16. Pictures of the signed shape: `sheet.jpg` (with the table of visible areas), `close.jpg`. Visible 95 to 106 % of each area. Openings 117 / 111 %.
+Heavy masses: standard 5 mild, light 1 severe (gold between the large stone and the ruby at 8 o'clock), said on its sheet. Set state 3.7 mm3 under the casting, said on the sheet.
+The sign-off notes RISKY bars of 0.27 mm and up, mostly by the collar's crest: a factory that wants 0.5 may refuse them. Nobody new has judged the signed shape yet.
+met444653 (hinged bracelet, six plates): photo links and outline in its folder, read, NOT built; the lead's yes comes first. Its line in `image_sources.tsv` comes with its first picture.
+N6 (1.697 / 1.653 g): three judges YES/YES, finished. N5 is STOPPED by the lead: no form rounds, pictures, example or proof use.
