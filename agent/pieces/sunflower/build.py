@@ -408,8 +408,9 @@ def shank(strip) -> list:
         parts.append(flat(sg * (w + .21 + .50 * under), sg * (w - .34), 0 * t - .15, WALL + .09 * k * k * (3 - 2 * k), np.abs(t - np.pi) < np.radians(120)))
     for f in np.linspace(-1, 1, 9)[1:-1]:                     # photo: about nine rows, unbroken; the narrow bottom has room for every second bar, 0.2 apart
         y = f * (w - .36 - .26 * back(t) / SET_BACK)
+        half = .15 - .015 * back(t) / SET_BACK                  # rule: 0.25 at its softened flanks too
         for part in ([slice(None)] if round(f * 4) % 2 else [~bottom & (t < np.pi), ~bottom & (t > np.pi)]):
-            parts.append(flat(y - .135, y + .135, low, high, part))
+            parts.append(flat(y - half, y + half, low, high, part))
     for x in np.r_[START + .7, np.arange(60, 306, 6), 359.3 - START] * np.pi / 180:
         w1, e = shank_half_width(x) - .3, np.array([np.cos(x), 0, -np.sin(x)])
         c = np.array([np.sin(x), 0, np.cos(x)])
@@ -694,7 +695,8 @@ def ties(g: Gallery) -> list:
     parts = [tube(np.array([p, near(p)]), .17) for p in pts]
     parts.append(tube(np.array([U[0], np.array(CURVES['scroll1'])[5]]), .16))
     parts.append(tube(np.array([S[4], [7.35, -4.35, 8.75]]), .16))
-    parts.append(ball(np.array([5.71, -5.02, 9.57]), .17))             # the nick between petal and wire closes to a film there: a full drop of metal
+    # the nicks between an eyelet's petal and its wires close to a film: a full drop of metal in each
+    parts += [ball(np.array(p), .16) for p in ([5.71, -5.02, 9.57], [5.37, -5.17, 8.78], [6.80, -5.39, 7.57], [7.42, -5.0, 6.72])]
     return parts
 
 
