@@ -8,7 +8,7 @@ import sys
 
 import stone_policy
 from bench import cutout
-from bench.checklist import HEAD_SEEN_MM, ORDER_KINDS, Order
+from bench.checklist import HEAD_SEEN_MM, KIND_REMARKS, ORDER_KINDS, Order
 from pieces import NOT_MADE, not_made
 
 from .loop import Job, Limits, new_job
@@ -25,7 +25,8 @@ def _kind(said: str) -> str:
 def order_arguments(ap: argparse.ArgumentParser) -> None:
     """What a customer orders, and what a job may not read."""
     ap.add_argument('--kind', required=True, type=_kind, choices=ORDER_KINDS)
-    ap.add_argument('--piece-type', choices=tuple(HEAD_SEEN_MM), help='which head ornament --kind head_ornament is')
+    ap.add_argument('--piece-type', choices=(*HEAD_SEEN_MM, *KIND_REMARKS),
+                    help='which head ornament --kind head_ornament is, or which ring, bracelet or brooch (ring.toe ..)')
     ap.add_argument('--karat', help='14k, 18k, 21k or 22k: asked, never assumed')
     ap.add_argument('--colour', default='yellow', choices=('yellow', 'white', 'rose'))
     ap.add_argument('--diameter', type=float, help="a ring's inside diameter or a bangle's inside width, mm")
@@ -48,13 +49,15 @@ def order_of(a: argparse.Namespace) -> dict:
         raise SystemExit('a ring needs --diameter')
     if not a.karat:
         raise SystemExit('a piece needs --karat (14k, 18k, 21k or 22k): none is guessed')
+    if a.piece_type and a.piece_type.split('.')[0] != a.kind:
+        raise SystemExit(f'--piece-type {a.piece_type} is ordered with --kind {a.piece_type.split(".")[0]}')
     try:
         Order(a.kind, a.karat, a.colour, piece_type=a.piece_type)  # a gold nobody makes is refused when the order is taken
     except ValueError as refused:
         print(f'jeweller: error: {refused}', file=sys.stderr)
         raise SystemExit(2) from None
     return {'kind': a.kind, 'karat': a.karat, 'colour': a.colour, 'inner_diameter_mm': a.diameter, 'length_mm': a.length,
-            'bangle': a.bangle, 'stone': a.stone, 'wishes': a.wish,
+            'bangle': a.bangle or a.piece_type == 'bracelet.armlet', 'stone': a.stone, 'wishes': a.wish,
             'ordered_text': a.text, 'seal': a.seal, 'chain_bought_mm': a.chain, 'wall_mm': a.wall,
             'hollow': a.hollow, 'piece_type': a.piece_type}
 

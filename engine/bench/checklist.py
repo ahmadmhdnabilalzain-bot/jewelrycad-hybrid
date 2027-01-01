@@ -161,7 +161,7 @@ def _ripple(metal, order: Order, elements=None) -> tuple[list[str], list[str]]:
             return ['ripple: the reading names a plain band: give Order.plain_arc_deg, the arc each side of the bottom '
                     'that is plain and polished'], []
         return [], ['no face was declared plain (Order.plain_arc_deg): ripple not measured']
-    worst = ripple.measure(metal, order.plain_arc_deg, bore=not order.opened_back)
+    worst = ripple.measure(metal, order.plain_arc_deg, bore=not order.opened_back, open_behind=order.open_shank)
     opened = ['ripple: the band was opened from inside to save gold, so its inside was not judged'] if order.opened_back \
         else []
     if worst is None:
@@ -172,7 +172,7 @@ def _ripple(metal, order: Order, elements=None) -> tuple[list[str], list[str]]:
         return failing, opened + ['no section was declared (Order.plain_section): a wave longer than a third of the arc '
                                   'was not measured']
     off = ripple.off_section(metal, order.plain_arc_deg, order.plain_section,
-                             bore_mm=order.inner_diameter_mm if order.opened_back else None)
+                             bore_mm=order.inner_diameter_mm if order.opened_back else None, open_behind=order.open_shank)
     if off is None or off > ripple.LIMIT_MM:
         failing.append('ripple: the thickness is ' + ('not measurable' if off is None else f'{off:.3f} mm')
                        + f' off the declared section, {ripple.LIMIT_MM} mm allowed')

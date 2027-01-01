@@ -584,7 +584,10 @@ def open_back_mask(f: Field, wall: float, rail: float, min_depth: float, region:
     # left the rounded end of the cut inside the metal, a film of 0.001 to 0.16 mm over the channel along its mouth
     reach = max(2, int(math.ceil(4 * RULES["smooth_vox"])))
     grow = ndimage.binary_dilation(cav, iterations=reach) & ~f.inside & _protect(f, wall, rail)
-    return cav | grow | _carried_out(f, cav, reach)
+    # the straight columns end in a staircase of voxels at the mouth, which turned the surface of a plain band's channel
+    # 4.5 degrees: one voxel wider takes it to 1.8, into air and floor-clear metal only
+    carried = ndimage.binary_dilation(_carried_out(f, cav, reach)) & (~f.inside | _protect(f, wall, rail))
+    return cav | grow | carried
 
 
 def hollow_mask(f: Field, wall: float, min_depth: float, liner: float | None = None) -> np.ndarray:
