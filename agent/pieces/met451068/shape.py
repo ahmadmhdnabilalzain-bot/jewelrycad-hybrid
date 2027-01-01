@@ -168,13 +168,13 @@ def tube() -> M:
 def top() -> M:
     c, up = np.array([0, 0, BALL_Z]), np.array([0, 0, 1.])
     out = ball(c, BALL_R, ROUND) + rev([(2.3, BALL_Z - .4), (2.655, BALL_Z - .4), (2.655, BALL_Z + .4), (2.3, BALL_Z + .4)])
-    out += ring(c + up * .35, up, 2.6, .15, .6) + ring(c - up * .35, up, 2.6, .15, .6, -1)
+    out += ring(c + up * .35, up, 2.63, .15, .6) + ring(c - up * .35, up, 2.63, .15, .6, -1)
     out += add(ring(_on_ball(a, 33, q), _on_ball(a, 33, 1) - c, wide, .13, pitch, hand)
                for a in EYES for q, wide, pitch, hand in ((2.66, .4, .56, 1), (2.58, .62, .56, -1)))
     for lat, rows in HIGH, DEEP:                                       # a second row in each half, each opening in its ring of wire
         out += add(ring(_on_ball(a, lat, q), _on_ball(a, lat, 1) - c, wide, .115, .56, hand) for a in (THREES if lat > 0 else EYES) for q, wide, hand in rows)
     out -= ball(c, BALL_R - .65, 96)
-    eyes = add(rod(_on_ball(a, 33, 2.5), _on_ball(a, 33, 1) - c, 3, .64 + .15, n=48) for a in EYES)
+    eyes = add(rod(_on_ball(a, 33, 2.5), _on_ball(a, 33, 1) - c, 3, .72, n=48) for a in EYES)
     holes = [_window(a, 19.5, .9, 1) - eyes for a in THREES] + [_window(a, -19.5, .95, -1) for a in THREES]       # a window stops at the rope
     for angles, lat, wide in ((EYES, 33, .285), (THREES, HIGH[0], .24), (EYES, DEEP[0], .3)):      # out to the wire: a ledge beside it is a slit
         holes += [rod(_on_ball(a, lat, 2.3), _on_ball(a, lat, 1) - c, 2.0, wide) for a in angles]
@@ -255,8 +255,8 @@ TWISTS_LOW = [C, C, B, C, B, C, B, B]              # herringbone
 
 def upper_cage() -> tuple[M, tuple[M, M]]:
     out, places = _cage((5.335, 34.58), (2.2, 42.2), UP, .947, -.3, 1.68, TWISTS_UP, .64, np.random.default_rng(SEED))
-    out += rev([(1.5, 41.4), (2.25, 41.4), (2.2, 42.3), (2.1, 43.3), (2.0, 44.0), (1.35, 44.0), (1.35, 43.1), (1.05, 43.1), (1.05, 42.4), (1.5, 42.4)])
-    out += ring((0, 0, 43.75), (0, 0, 1), 1.98, .2, 1.0)
+    out += rev([(1.5, 41.4), (2.25, 41.4), (2.2, 42.3), (2.1, 43.3), (2.02, 43.75), (1.85, 44.0), (1.35, 44.0), (1.35, 43.1), (1.05, 43.1), (1.05, 42.4), (1.5, 42.4)])
+    out += ring((0, 0, 43.72), (0, 0, 1), 2.0, .2, 1.0)
     return out, places
 
 
@@ -270,6 +270,7 @@ WAIST = 30.35
 PROFILE = [(34.2, 5.55), (33.5, 6.0), (32.5, 6.85), (31.6, 7.6), (30.8, 7.98), (30.0, 8.05), (29.3, 7.85), (28.6, 7.3), (27.6, 6.5), (26.7, 5.6), (25.9, 5.1)]
 SEEN = [-77, -63, -52, -41, -31.8, -19.3, -7.5, 3.7, 14.9, 25.9, 34, 45.9, 55.5, 69.9]      # the folds at the waist, read on the photo
 
+BEDS = (33.54, 5.82), (26.67, 5.48)                 # height and radius of the smooth wire under the upper rope and over the lower one
 FURROW, SOFT, FLAT = (.62, .46), .15, 4.0           # its depth at the belly and by the ropes, how round its bottom is, mm, and how flat the ribs' backs are
 
 
@@ -319,6 +320,8 @@ def cup(wall: float, rope_ends: tuple[M, M]) -> M:
     for (z0, r0), (z1, r1), count in (((33.73, 5.787), (34.53, 5.633), 45), ((25.69, 5.278), (26.49, 5.492), 42)):
         body += ring((0, 0, z0), up, r0, .18) + ring((0, 0, z1), up, r1, .18, hand=-1) - gaps
         body += grains(np.array([0, 0, (z0 + z1) / 2]), up, (r0 + r1) / 2 + .02, count, .27)             # the grains sink .05 into both ropes: less, and a slit stays
+    for z0, r0 in BEDS:                                                          # a smooth wire fills the slit between rope and ribs
+        body += M.revolve(m3d.CrossSection.circle(.17, 32).translate((r0, z0)), 256)
     return body + knobs
 
 
