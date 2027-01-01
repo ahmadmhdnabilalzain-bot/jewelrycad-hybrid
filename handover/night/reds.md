@@ -3,8 +3,7 @@
 - Five red files mended: categories `0c91125`, faceting `35748bd`, crevices `ad8cbe9` + `ca3ad92`.
 - Locket knuckle wall 0.55 `86cfe1ef`. A test file with no measured CI time is refused `be413831`.
 - Hoops/huggies can be signed (stub and knuckle walls, ball and eye facets) `4ff78a8f`, `507516da`.
-- Default 18k hinged bangle signs, 32.08 g `ae502fc1`: five builder faults, no limit moved.
-- Sign-off tests: `cad/test_hoop_signoff`, `test_fitting_signoff` (lever back, omega), `test_bangle_signoff(+_faults)`,
+- Default 18k hinged bangle signs, 32.08 g `ae502fc1`: five builder faults, no limit moved. Sign-off tests: `cad/test_hoop_signoff`, `test_fitting_signoff` (lever back, omega), `test_bangle_signoff(+_faults)`,
   `test_box_clasp_signoff` (tennis bracelet: only the judge's "stones: open" line is left, never a pass).
 - Lead's second round: rg188 feather edge (open cluster wire over a 1 mm stone's girdle) `ced568dc`; `wall.hollow`
   counts a shallow blind hole as a bore `e99782e4`; omega stud, hoop, huggie pass the turn bar `da21bf4f`; box clasp
