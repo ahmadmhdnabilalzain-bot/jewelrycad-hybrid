@@ -738,7 +738,11 @@ def eye_petals(e: Eye) -> m3.Manifold:
 
 def eye_shade(e: Eye) -> m3.Manifold:
     """Patina: both sides of the rope, and the floor along the rings and arches."""
-    parts = [e.band(5.42, 5.56, .14, -.1), e.band(5.80, 5.95, .04, -.2), e.band(outer_ring(round_line(5.0)) - .36, outer_ring(round_line(5.0)) + .36, .10, -.2)]
+    a = round_line(5.0)
+    low = (e.ring(ROPE_RING, 0, a)[0] - e.at) @ e.axes[2]
+    up = (ROPE_LEVEL * (low.max() - low))[:, None] * e.axes[2]
+    groove = [e.ring(r, z, a)[0] + k * up for r, z, k in ((5.40, ROPE_STANDS + .03, 1), (5.60, ROPE_STANDS - .16, 1), (5.60, -.1, 0), (5.40, -.1, 0))]
+    parts = [skin(np.stack(groove, 1), True), e.band(5.84, 6.08, .13, -.2), e.band(outer_ring(a) - .52, outer_ring(a) + .50, .19, -.2)]       # the rings' solder too
     return union(parts + [shade(at, up, 0.23, 0.12) for at, up in scallops(e)])
 
 
@@ -998,9 +1002,9 @@ HEAD_ROPE = 0.41                                        # mm the rim's rope stan
 
 
 def ear_shade(pixels) -> m3.Manifold:
-    """Patina: the floor between the grains."""
+    """Patina: the floor between the grains and the solder that joins them, up to a third under the grains' tops. photo: dark there."""
     line, sheet = ear_outline(pixels)
-    return prism(sheet, EAR_Z[1] - .2, EAR_Z[1] + SEAM + .012)
+    return prism(sheet, EAR_Z[1] - .2, EAR_Z[1] + NECK_UP + NECK + .012)
 
 
 EDGE_SEAM = 0.24                                        # mm the seam reaches out from the rope's middle there: the rope hides it
