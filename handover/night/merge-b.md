@@ -33,18 +33,27 @@
 - A worktree needs `cp -al render/.venv`, never a symlink. Test files run from their own folder with `python -P`.
 - test_jeweller takes over 75 min under load; the runner scripts lived in the scratchpad only.
 
-## Bracelets (line GLBR-0013, station GLBR-0020, tennis GLBR-0031)
-- All three SIGN in standard weight (castable, 0 failing, 0 open): line 16.682 g, station 5.956 g, tennis 29.53 g.
-  Line and tennis on the clasp fix below; station on the lead merge before it (it has no box clasp).
-- Box clasp 4.3 to 5.4 mm wide: its thickened base leaf strained 1.0-1.1 % (limit 0.6) and only a note said so. Now
-  widened for the guide (line: 4.37 to 5.2). The sign-off still does not REFUSE an over-strained spring.
-- Line and tennis set 21 and 23 stones at 170 mm; the photo readings counted 26 and 28.
-- No light version of any: no hidden gold to take. Line bars 1.4 x 1.2 cannot hold two 0.8 walls; a trimmed underside
-  was seen by shown_loss. Row 122 ("always offered") is NOT met for these.
-- Hinged bangle: two casting files (model.Piece.castings); 0.3 inside each, 0.1 fit between (our judgement).
-- MIN_GAP = findings.MIN_CLEARANCE. setter way-in follows the cut outline: rehearsal_r6 1 pear and r7 38 wedges go
-  fail to pass; nothing goes pass to fail; glbr0031 unchanged.
-- parts.pave_link: a slanted link's bottom eye hung free from 3.2 mm wide; mended, planted 2.4 to 4.0.
-- Threaded links: split.py gives only mould-route remarks for these three ("one casting"; rubber mould shaded 22-32 %).
-- Checked on e9c60b58: 28 test files exit 0 (chain, line, station, bangle, job, split, seats, setter and the rest),
-  then the three sign-offs.
+## Bracelets (line GLBR-0013, station GLBR-0020, tennis GLBR-0031), 1 January
+- All three SIGN at 18k on 585a0db6: castable, 0 failing. Line 17.58 g, light saves 0.19 g (1.0 %). Tennis 29.43 g,
+  light saves 0.76 g (2.4 %). Station 5.955 g, no light version.
+- Merged lead tip (b43e2103): all six cast meshes and stones bit-identical, new held.gold_refusal [] on all six, so not
+  re-signed. There: test_claws, test_shown_loss, test_sign_record, test_bracelet_line and _station exit 0.
+- Thin under 0.25 mm: line standard one spot, 0.021 mm2 at (104.92, -1.02, -0.06); the other five files none.
+- Stones at 170 mm: tennis 28 at 5.30 mm (photo 28). Line 21 at 7.48 mm (photo read 26: unproven). Clasp: none, said
+  on the sheet.
+- Builder: hinge axis lowered 0.33 (tennis) / 0.40 (line), frame lip wider, blunt corner under a hinge, basket seats
+  at 0.023 (seat.py BASKET_FIT: at 0.02 they lay on claws' drop path, 17 pegs; at 0.025 facet turn 5.02 deg > 5).
+- Why so light versions save little: station, `Design.light` is read by line.py only. Line, the marquise and princess
+  links must stay whole (shown_loss sees the metal gone) and the rest gives 0.19 g.
+- Coring: at 0.8 mm walls nothing (0.00 g both). At 0.5 mm walls an upper bound of 0.63 g line, 0.16 g station, in
+  separate pockets of 7 mm3 at most, each needing an opening; not built.
+- NEXT: line box clasp per karat (18k cast; 14k, 21k, 22k tongue of 0.5 mm cold worked sheet, own strain limit, box
+  10 % over the smallest length; handover/night/reds.md on claude/night-reds, joints.box_clasp.measured_apart).
+
+## Thin bands on old builder outputs (scan, not looked at in a render)
+- Real skin, small (holes <= 0.04 mm3): rg173 end_a (0.00), rg188 culet (0.03-0.08), H2 culet (0.04-0.06).
+- Mostly covered by metal round it: rg173 end_b (size 4 partly bare), H6 seats (0.31-0.49), rg190 (0.36-0.45),
+  rg230 (size 12 an exposed speck of 0.22, hole 0.00 mm3).
+
+## Also
+- Hinged bangle: two casting files, 0.3 inside each, 0.1 fit (our judgement). parts.pave_link's loose bottom eye mended.

@@ -50,6 +50,7 @@ class Design:
     findings: frozenset = frozenset()  # the reading's finding ids
     decisions: tuple = ()  # (element, what, why) strings, for the report
     unbuilt: tuple = ()  # elements read in the photo that this builder does not make: never silently lost
+    light: bool = False  # the lighter version: gold out where no wearing view shows it (row 122); line and tennis only
 
     def __post_init__(self):
         if self.kind not in KINDS:

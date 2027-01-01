@@ -33,6 +33,7 @@ SECTION_MM = 0.0002         # the girdle section is smoothed by this: finer face
 INSET_MM = 0.005            # the riser stands this far inside the claw's own walls: no two faces on one plane
 DOME_MM, DOME_SHARE, DOME_STEPS = 0.4, 0.4, 48     # the claw's end: radius, its share of the section, smoothness
 EVEN_MM = 0.06              # longest side of the outline that is lofted into the end
+SAME_MM = 0.005             # outline points nearer than this are one: their slivers turn sharply in the written file
 SOFT_MM = 0.3               # radius that turns the section's facets into small arcs
 PRONG_MM, BEAD_MM = 0.45, 0.25    # casting floors (CHECKLIST, Metal): a thinner riser does not fill
 SEEN_MM3 = 1e-4             # as stone_plan._closed_over
@@ -84,8 +85,16 @@ def _reach_in(part: m3d.Manifold, outline: np.ndarray) -> float:
 
 
 def _even(points: np.ndarray, side: float) -> np.ndarray:
-    """The same closed outline with no side longer than `side`. A straight side drawn as one 1.3 mm edge beside the fine
-    arcs of the corners makes the dome long slivers: they look ragged, and bench.nicks reads them as dents."""
+    """The same closed outline with no side longer than `side` and no two corners nearer than SAME_MM. A straight side
+    drawn as one 1.3 mm edge beside the fine arcs of the corners makes the dome long slivers: they look ragged, and
+    bench.nicks reads them as dents. So do corners a few thousandths apart, which rounding a hollow side leaves."""
+    apart = [points[0]]
+    for p in points[1:]:
+        if np.linalg.norm(p - apart[-1]) >= SAME_MM:
+            apart.append(p)
+    if np.linalg.norm(apart[-1] - apart[0]) < SAME_MM:
+        apart.pop()
+    points = np.asarray(apart)
     out = []
     for a, b in zip(points, np.roll(points, -1, 0)):
         n = max(1, int(np.ceil(np.linalg.norm(b - a) / side)))
