@@ -378,14 +378,14 @@ def shank(strip) -> list:
     w, r = shank_half_width(t) - 0.25, shank_rail(t) - 0.05 - .08 * early   # its top at the wires' middles, under the grooves' floors
     J = np.linspace(-1, 1, 5)
     top = np.stack([r[:, None] * np.sin(t)[:, None] + 0 * J, w[:, None] * J, r[:, None] * np.cos(t)[:, None] + 0 * J], -1)
-    deep = WALL - .13 + .14 * np.clip((82 - np.degrees(np.minimum(t, 2 * np.pi - t))) / 8, 0, 1)                  # with the floors over it 0.5; by the shoulder it lies bare
+    deep = WALL - .11 + .12 * np.clip((82 - np.degrees(np.minimum(t, 2 * np.pi - t))) / 8, 0, 1)                  # with the floors over it 0.5; by the shoulder it lies bare
     parts.append(plate(top, -deep[:, None, None] * np.stack([np.sin(t), 0 * t, np.cos(t)], 1)[:, None]))
     # inside: a flat band along each rim, flat wires between, a cross bar at every oval's edge. On the sides they stand free; at the
     # bottom, where the ring is thin, they are raised bars on the sheet
     t = np.linspace(np.radians(START), 2 * np.pi - np.radians(START), 236)
-    for x in (132, 228):                                                  # a cross bar stands there: every second long wire ends under it
+    for x in (126, 234):                                                  # a cross bar stands there: every second long wire ends under it
         t[np.argmin(np.abs(t - np.radians(x)))] = np.radians(x)
-    bottom = np.abs(t - np.pi) < np.radians(48) - 1e-6
+    bottom = np.abs(t - np.pi) < np.radians(54) - 1e-6
     rad = np.stack([np.sin(t), 0 * t, np.cos(t)], 1)
 
     def back(x):
@@ -409,13 +409,13 @@ def shank(strip) -> list:
     for f in np.linspace(-1, 1, 9)[1:-1]:                     # photo: about nine rows, unbroken; the narrow bottom has room for every second bar, 0.2 apart
         y = f * (w - .36 - .26 * back(t) / SET_BACK)
         for part in ([slice(None)] if round(f * 4) % 2 else [~bottom & (t < np.pi), ~bottom & (t > np.pi)]):
-            parts.append(flat(y - .11, y + .11, low, high, part))
+            parts.append(flat(y - .125, y + .125, low, high, part))
     for x in np.r_[START + .7, np.arange(60, 306, 6), 359.3 - START] * np.pi / 180:
         w1, e = shank_half_width(x) - .3, np.array([np.cos(x), 0, -np.sin(x)])
         c = np.array([np.sin(x), 0, np.cos(x)])
         lo_, hi = back(x) + (-.15 if back(x) < .01 else .05), reach(x) - .07 * (reach(x) < WALL + .13)          # a step below the long wires: level crowns graze
         y = np.linspace(-w1, w1, 2)[:, None]
-        parts.append(flat_wire(c * (RB + (lo_ + hi) / 2) + y * [0, 1, 0], 0 * y + e * .11, 0 * y + c * (hi - lo_) / 2))
+        parts.append(flat_wire(c * (RB + (lo_ + hi) / 2) + y * [0, 1, 0], 0 * y + e * .125, 0 * y + c * (hi - lo_) / 2))
     # rule: the wires close the outside, so the band is 1.0 deep (final_check). Three webs join the two layers on the sides, and a
     # wall behind each rim does it at the bottom
     face = w - .34                                        # clear of the ovals' backs (a slit there is too fine to print), well inside the outermost wire
