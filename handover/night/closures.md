@@ -26,10 +26,9 @@ rose), scaled for 14k, 21k and 22k. A cold worked casting is refused. Hardening 
 after it. Over 0.25 % is noted as wear. A slit under 0.2 mm counts as cast shut.
 
 ## Stored pieces
-The check alone on each piece built from its own `build.py`, written to STL and read back (not a full sign-off). Runs
-of 2026-12-31 at 9c0bd15c to fec3518b; what changed after that only touches declared leaves, and no stored piece
-declares one. So bite, strain and state are "not declared" for every piece with a clasp. CB, rg and ring008 not run.
-Pieces needing a photo got a blank one.
+The check alone on each piece built from its own `build.py`, written to STL and read back (not a full sign-off). Run
+at a63f8198: no stored piece declares a `Closure` or a `Pin`, so bite, strain and state are "not declared" for every
+piece with a clasp. CB, rg and ring008 not run. Pieces needing a photo got a blank one.
 
 | piece | closure | bite, strain, state | verdict | is it true? |
 |---|---|---|---|---|
