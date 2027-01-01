@@ -11,7 +11,7 @@ Branch `claude/night-griffin`. Code and sources: `analysis/opus_sculptor_griffin
 | | grams | saved | wall / at the neck's end | sign-off |
 |---|---|---|---|---|
 | 18k | 17.66 | | .80 / .66 | running |
-| 18k light | 15.95 | 1.70 g, 9.7 % | .70 / .66 | running |
+| 18k light | 15.95 | 1.70 g, 9.6 % | .70 / .66 | running |
 | 22k, 22k light | 22.08, 20.18 | 1.90 g, 8.6 % | .90, .80 / .82 | not made from the last round, not signed: numbers of `e329fcd8` |
 
 - Told on the sheets, for the caster: raised edges under .5 mm (3 patches each, thinnest .27 and .31; eye rings, a neck tip .36); a gap of .25 to .28 mm may fill; a rubber mould needs cutting round.
@@ -38,11 +38,11 @@ Branch `claude/night-griffin`. Code and sources: `analysis/opus_sculptor_griffin
 The gold's strokes are more broken; its eye rings are hammered, ours even. The crest's left side is out of focus in the photo. Back outline; chin set by eye.
 
 ## Traps
-- **The work folder can be older than the code: it happened again on 1 January and cost a round of signing. Sign only files made by a fresh checkout.** Deliver only what a fresh checkout makes; delete old logs and stl first.
+- **The work folder can be older than the code: it happened again on 1 January and cost a round of signing. Sign only files made by a fresh checkout.** `ease.npz` had no key; now it and `parts_*.npz` carry one (all `.py` here, cameras, earlier files) and `sculpt.py W closed` refuses an old one. Deliver only what a fresh checkout makes; delete old logs and stl first.
 - **What rounds an edge is a later step**: fill valleys before cutting. Moves read off the outer skin must stop .35 mm from it, or the hollow gets ledges (161 saw teeth).
 - **Nothing heavy beside `cast.py sign`** (10.2 GB).
 - A feather edge is cured by cutting it back; a thin leaf is thickened as one body along a line.
-- After a change in `ears.py` or `tent.py` delete `parts_*.npz`; after one that carries an outline run `sculpt.py W ease`; after any form, `detail.py W` in full.
+- After any change of code run `sculpt.py W ease` before `closed` (it says so); after any form, `detail.py W` in full.
 
 ## Next
 1. Two fresh judges on the signed 18k pair. 22k only if the lead wants it: the commands are in the README.

@@ -14,15 +14,21 @@ from bodies import grow
 from dataclasses import replace
 from carve import carve, bead, inset
 import forms, panel
+def key(D):
+    """What a kept file was made from: the text of every .py of this folder, the cameras, and the files before it. parts_*.npz and ease.npz carry it: without it an old fit of the outlines was signed (1 January)."""
+    import glob; here = os.path.dirname(os.path.abspath(__file__)); own = sorted(glob.glob(f'{here}/*.py'))
+    import hashlib; d = hashlib.sha256()
+    for n in own+[f'{here}/cams.json']+[f'{D}/{n}.npz' for n in ('masks', 'relief', 'ground')]: d.update(os.path.basename(n).encode()+open(n, 'rb').read())
+    return d.hexdigest()
 def load(n): z = np.load(n); return Field(z['f'], float(z['step']), z['lo'])
 def keep(n, F): np.savez(n, f=F.f.astype(np.float32), step=F.step, lo=F.lo)
 def parts(D, h):
     """Ears and crest as plain bodies, once."""
-    n = f'{D}/parts_{h}.npz'
-    if not os.path.exists(n):
+    n = f'{D}/parts_{h}.npz'; now = key(D)
+    if not os.path.exists(n) or str(np.load(n).get('key', 'none')) != now:
         L = {n: p for n, (k, p) in lines([n for n in __import__('lines').S if n.startswith(('ear', 'ring', 'rim', 'crest'))]).items()}; out = {}
         for s in 'RL': l, g, r = compose.ear(s, h, L); out |= {f'e{s}': g, f'e{s}_lo': l, f'e{s}_root': r}
-        lo = LO+np.round((np.array([-14.5, 1.5, -6.5])-LO)/h)*h; out |= dict(crest=compose.crest_of(grid(h, lo, np.array([1., 11.8, 6.5]))), crest_lo=lo); np.savez(n, **out)
+        lo = LO+np.round((np.array([-14.5, 1.5, -6.5])-LO)/h)*h; out |= dict(crest=compose.crest_of(grid(h, lo, np.array([1., 11.8, 6.5]))), crest_lo=lo); np.savez(n, **out, key=now)
     return dict(np.load(n))
 def body(D, G):
     G = panel.ground(forms.beak(G)); F = lay_all(G, forms.FORMS); F = lay_all(panel.put(F, G, forms.CULMEN), forms.STEP)
@@ -55,8 +61,10 @@ if __name__ == '__main__':
     D = sys.argv[1]; name = sys.argv[2] if len(sys.argv) > 2 else 'try'; t = time.time(); G = load(f'{D}/ground.npz'); h = G.step
     Q = parts(D, h)
     n = f'{D}/ease.npz'; E = dict(np.load(n)) if os.path.exists(n) and name != 'ease' else {}
+    made, now = str(E.pop('key', 'none')), key(D)
+    if name != 'ease' and made != now: print('ease.npz is missing or was made from other code or files: run  sculpt.py', D, 'ease  first'); sys.exit(1) if name != 'try' else None
     if name == 'ease':      # the finished skin against the photos' outlines: the miss goes back into the ground (broadly), then into ears and crest, and every form is laid again.  Once after ground.py, or when a form that carries an outline has changed
-        true = lambda F, w: compose.true_to_outlines(F, D, 3, None, w, only=True).f; E['ground'] = true(whole(body(D, G), Q, h), 2.2); E['solids'] = true(whole(body(D, Field(eased(G.f, h, LO, E['ground']), h, LO)), Q, h), 2.2); np.savez(n, **E); print('eased, most', *(round(float(np.abs(a).max()), 2) for a in E.values()), round(time.time()-t, 1)); sys.exit()
+        true = lambda F, w: compose.true_to_outlines(F, D, 3, None, w, only=True).f; E['ground'] = true(whole(body(D, G), Q, h), 2.2); E['solids'] = true(whole(body(D, Field(eased(G.f, h, LO, E['ground']), h, LO)), Q, h), 2.2); np.savez(n, **E, key=key(D)); print('eased, most', *(round(float(np.abs(a).max()), 2) for a in E.values()), round(time.time()-t, 1)); sys.exit()
     F = whole(body(D, Field(eased(G.f, h, LO, E.get('ground')), h, LO)), Q, h, E.get('solids')); keep(f'{D}/{name}.npz', F); print('sculpted', round(time.time()-t, 1))
     if name != 'try':      # closed skin -> hollowed head and bar
         L = {n: p for n, (k, p) in lines([n for n in __import__('lines').S if n.startswith(('ear', 'ring', 'rim', 'crest'))]).items()}

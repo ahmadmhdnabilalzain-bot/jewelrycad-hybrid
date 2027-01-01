@@ -147,5 +147,5 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
 
 Cut edges, sculpt against the 18k file (`../night/griffin/section_18k.png`): a crest hair .113 mm high, .104 in the file, its edge turns 53 and 49 degrees within .1 mm; a brow ridge .287 and .261 mm, 28 and 31 degrees; the two lines lie .018 and .031 mm apart at most.
 
-After a change in `ears.py` or `tent.py` delete `$W/parts_*.npz`. Files: `forms.py` every form with its traced lines and heights, `drawn.py` relief between lines, `bodies.py` locks,
+`ease.npz` and `parts_*.npz` know the code they were made from; after a change `sculpt.py $W closed` asks for `ease` again. Files: `forms.py` every form with its traced lines and heights, `drawn.py` relief between lines, `bodies.py` locks,
 `panel.py` brows, valley, fan and beak, `carve.py` ear bowls, `tent.py` (crest) and `ears.py` the solids, `compose.py` joining and outlines, `ground.py` the ground. `beak.py`, `masses.py`, `lines.py`, `relief.py`: the older way; `sculpt.py` still uses parts of the first three.
