@@ -37,11 +37,16 @@ COMFORT, DOME = 0.55, 3.7       # mm the finger face falls away at the edges, an
 # the light version, (|v|, mm) taken from the finger side: too little to see (bench.shown_loss), and 1.0 mm stays everywhere
 SPARED = [(RAIL_FROM, 0.0), (3.15, 0.05), (3.88, 0.05), (4.05, 0.0)]
 CHAMFER, EASED = 0.18, 0.09     # mm on the rails' outer and inner corners
+# ... and a shallow dish in the finger face under the field: 0.84 mm is left there (the engine's floor is 0.80). The lands beside it
+# and a pad round each stone, whose point reaches 0.9 under the field, stay as they are: they hold the finger's size
+DISH, DISH_V, DISH_S = 0.16, (1.5, 2.3), (1.6, 2.6)         # mm deep; |v| and mm from a stone where it is full and where it ends
 FIELD = trace.Finger(R)
 REPEATS = 3                     # measured: three light holes in the far wall, 120 degrees apart
 PITCH = 2 * np.pi * R / REPEATS
 PHOTO_S0 = 4.03 * K             # mm, where the fleur's middle line stands in the photo's chart
 FLEUR_AT = 4.06                 # mm, the same line in the chart carving.WING was traced in
+CARVED_S = -0.07 * K            # mm the carving lies off the middle between two stones: both halves of it read on the photo
+WING_V = -0.04                  # mm the wings lie off the band's middle: upper and lower half read on the photo
 STONE = 2.2                     # mm, round sapphire: 2.0 to 2.2 measured, calibrated size
 PEG_D = 0.86 * K                # mm: flat-topped round pegs, as the photo shows
 PEG_AT = np.hypot(.866, .91) * K               # mm from the stone's middle to a peg's
@@ -71,7 +76,25 @@ def finger_face(light: bool = False):
     deeper under the two rails, the only metal here that is thicker than a shank needs."""
     v = np.linspace(-WIDTH / 2 - 0.3, WIDTH / 2 + 0.3, 193)
     fall = COMFORT * abs(2 * v / WIDTH) ** DOME + light * np.interp(abs(v), *zip(*SPARED))
-    return turned([(0.0, v[0])] + list(zip(ORDERED / 2 + fall, v)) + [(0.0, v[-1])])
+    if not light:
+        return turned([(0.0, v[0])] + list(zip(ORDERED / 2 + fall, v)) + [(0.0, v[-1])])
+    a = np.linspace(0, 2 * np.pi, BAND_SEGMENTS, endpoint=False)
+    s = (a * R + PITCH / 2) % PITCH - PITCH / 2                            # from the middle between two stones
+    away = np.hypot((PITCH / 2 - abs(s))[:, None], v)
+    dish = DISH * (1 - carving.smoothstep((abs(v) - DISH_V[0]) / (DISH_V[1] - DISH_V[0]))) \
+        * carving.smoothstep((away - DISH_S[0]) / (DISH_S[1] - DISH_S[0]))
+    r = ORDERED / 2 + fall + dish
+    face = np.stack([r * np.sin(a)[:, None], np.broadcast_to(v, r.shape), r * np.cos(a)[:, None]], -1)
+    n, m = r.shape
+    i, k = (x.ravel() for x in np.meshgrid(np.arange(n), np.arange(m - 1), indexing='ij'))
+    p, q = i * m + k, (i + 1) % n * m + k
+    ends = [(np.arange(n) * m + c, n * m + e) for e, c in enumerate((0, m - 1))]
+    faces = [np.c_[p, q, q + 1], np.c_[p, q + 1, p + 1]]
+    faces += [np.c_[ring, np.full(n, tip), np.roll(ring, -1)][:, ::1 if e == 0 else -1] for e, (ring, tip) in enumerate(ends)]
+    mesh = trimesh.Trimesh(np.vstack([face.reshape(-1, 3), [[0, v[0], 0], [0, v[-1], 0]]]), np.vstack(faces), process=False)
+    if mesh.volume < 0:
+        mesh.invert()
+    return seats.trimesh_to_manifold(mesh)
 
 
 def turn() -> np.ndarray:
@@ -123,11 +146,11 @@ def wings(blades: dict, cover: float = 0.0):
     """The upper right half of a wing, mirrored across the band and across the fleur, at every repeat."""
     one = carving.solid(blades, R, K, cover=cover).rotate((0, -np.degrees(FLEUR_AT * K / R), 0))
     both = one + one.mirror((0, 1, 0))
-    return _round(both + both.mirror((1, 0, 0)))
+    return _round((both + both.mirror((1, 0, 0))).rotate((0, np.degrees(CARVED_S / R), 0)).translate((0, WING_V, 0)))
 
 
 def fleurs(blades: dict, cover: float = 0.0):
-    return _round(carving.solid(blades, R, K, mirrored=True, cover=cover))
+    return _round(carving.solid(blades, R, K, mirrored=True, cover=cover).rotate((0, np.degrees(CARVED_S / R), 0)))
 
 
 def _placed(solid):

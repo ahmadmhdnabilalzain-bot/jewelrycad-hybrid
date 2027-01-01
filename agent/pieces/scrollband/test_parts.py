@@ -58,15 +58,25 @@ def test_the_band_is_the_ordered_size_with_a_comfort_fit():
     assert whole.volume < 640, whole.volume                                 # mm3: under 10 g of 18k
 
 
-def test_the_lighter_one_takes_gold_from_under_the_rails_alone_and_leaves_a_millimetre():
+def test_the_lighter_one_takes_gold_from_the_finger_side_alone_and_keeps_the_floor_and_the_size():
     m = module()
     whole, light = m.castings()[0], m.castings(light=True)[0]
-    assert whole.volume - light.volume > 4, (whole.volume, light.volume)
-    v = np.linspace(0, m.WIDTH / 2, 400)
-    taken = np.interp(v, *zip(*m.SPARED))
-    left = m.R + np.where(v < m.RAIL_FROM, 0, m.RAIL_UP) - m.ORDERED / 2 - m.COMFORT * (2 * v / m.WIDTH) ** m.DOME - taken
-    assert left[taken > 0].min() > 1.0, left[taken > 0].min()
-    assert v[taken > 0].min() >= m.RAIL_FROM
+    assert whole.volume - light.volume > 30, (whole.volume, light.volume)          # over half a gram
+    outside = [x.vertices[np.linalg.norm((x.vertices @ m.turn()[:3, :3])[:, [0, 2]], axis=1) > m.R - 0.01] for x in (whole, light)]
+    assert abs(len(outside[0]) - len(outside[1])) < 0.02 * len(outside[0])         # nothing of it is on the side that is seen
+    taken = np.asarray((m.finger_face(True) - m.finger_face()).to_mesh().vert_properties)[:, :3]
+    r, v = np.hypot(taken[:, 0], taken[:, 2]), abs(taken[:, 1])
+    rail = v > m.RAIL_FROM
+    assert m.R - r[~rail].max() > 0.82, m.R - r[~rail].max()                       # the engine's floor for a shank is 0.80
+    u = np.linspace(m.RAIL_FROM, m.WIDTH / 2, 400)
+    spared = np.interp(u, *zip(*m.SPARED))
+    assert (m.R + m.RAIL_UP - m.ORDERED / 2 - m.COMFORT * (2 * u / m.WIDTH) ** m.DOME - spared)[spared > 0].min() > 1.0
+    deep = ~rail & (r > m.ORDERED / 2 + m.COMFORT * (2 * v / m.WIDTH) ** m.DOME + 0.005)
+    assert deep.sum() > 1000
+    for k in range(m.REPEATS):                                                     # the pads under the stones stand as they were
+        a = np.arctan2(taken[:, 0], taken[:, 2]) * m.R - (k + .5) * m.PITCH
+        a = (a + np.pi * m.R) % (2 * np.pi * m.R) - np.pi * m.R
+        assert np.hypot(a, v)[deep].min() > m.DISH_S[0] - 0.1
 
 
 def test_no_two_sheets_meet_along_a_bare_edge():

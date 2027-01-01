@@ -23,58 +23,108 @@ class Blade:
     root: float = 0.85             # ... and at the first
 
 
+@dataclass(frozen=True)
+class Leaf:
+    """A broad leaf: one outline, and in its top the hollows that make it a dish. A rim stays all round."""
+    line: tuple                    # (s, v) mm round the leaf; with `half`, the right half from the root to the tip
+    hollows: tuple = ()            # ((s, v), ..) the line it lies along, half width, depth mm
+    height: float = 0.36           # mm over the field along the rim
+    half: bool = False
+    low: tuple = ()                # ((v, share of the height), ..): a tip that comes down
+    root: tuple = ()               # (s, v) where it grows out of its neighbour, and how far from there it is lower
+    reach: float = .4
+
+
+@dataclass(frozen=True)
+class Stroke:
+    """A scroll or curl of the same kind: a middle line with a half width, blunt round ends, and cuts along it."""
+    line: tuple                    # (s, v, half width) mm from root to tip
+    cuts: tuple = ()               # (where across, -1 .. 1, half width, depth mm) of a groove along it
+    height: float = 0.38
+    crown: float = 0.05            # mm the top falls from its middle to its edge
+    half: bool = False
+    low: tuple = ()
+    root: tuple = ()
+    reach: float = .4
+
+
 def B(*line, **k):
     return Blade(tuple(line), **k)
 
 
 WING = {
-    'scroll': B((9.34, 2.10, .16), (8.99, 2.22, .19), (8.53, 2.32, .20), (8.02, 2.33, .19), (7.51, 2.19, .17), (7.10, 1.91, .145),
-                (6.84, 1.54, .13), (6.75, 1.12, .125), (6.83, .73, .13), (7.05, .41, .14), (7.37, .24, .15), (7.69, .27, .15),
-                (7.96, .46, .14), (8.07, .76, .135), (8.00, 1.08, .15), (7.77, 1.26, .16), (7.54, 1.18, .125), (7.44, .97, .09),
-                section='roll', height=.50),
-    'stem': B((7.31, 1.15, .06), (7.43, 1.38, .095), (7.73, 1.53, .10), (8.12, 1.41, .10), (8.51, 1.08, .11), (8.88, .72, .13),
-              (9.24, .46, .14), (9.57, .34, .14), (9.85, .38, .15), (10.06, .56, .14), (10.09, .82, .12), (9.98, 1.0, .10),
-              (9.75, 1.06, .09), section='roll', height=.55),
-    'lip': B((9.3, .42, .04), (9.55, .27, .12), (9.76, .10, .02), n=1, height=.48, tip=.75, root=.7),
-    'lip2': B((9.80, .40, .04), (9.97, .35, .11), (10.18, .23, .02), n=1, height=.48, tip=.75, root=.7),
-    'tongue': B((8.52, 1.08, .06), (8.44, .75, .10), (8.50, .38, .02), n=1, height=.46),
-    'tongue2': B((8.65, .95, .08), (8.76, .60, .16), (8.90, .33, .13), (9.05, .05, .02), n=2, height=.50),
-    'throat': B((8.58, 2.2, .06), (8.99, 1.90, .13), (9.21, 1.55, .15), (9.17, 1.2, .12), (9.04, .87, .04), n=2, height=.49),
-    'burr': B((9.20, 2.02, .03), (9.38, 1.70, .10), (9.37, 1.35, .02), n=1, height=.46, root=.5),
-    'crest': B((8.6, 2.34, .03), (9.1, 2.27, .11), (9.65, 2.14, .15), (10.21, 2.01, .155), (10.72, 2.04, .15), (11.01, 2.22, .13), (11.05, 2.43, .10),
-               (10.93, 2.55, .09), n=2, height=.50, root=.6),
-    'hook': B((8.9, 2.12, .03), (9.45, 1.99, .10), (10.26, 1.80, .125), (10.82, 1.61, .14), (11.33, 1.58, .16), (11.79, 1.73, .17), (12.03, 2.0, .15),
-              (11.96, 2.28, .12), (11.73, 2.43, .09), n=2, height=.51, root=.6),
-    'hook tip': B((11.90, 1.84, .03), (12.02, 1.80, .11), (12.35, 1.70, .02), n=1, height=.49, tip=.75, root=.7),
-    'hook tip2': B((11.40, 1.62, .04), (11.72, 1.55, .11), (12.08, 1.45, .02), n=1, height=.48, tip=.75, root=.7),
-    'hook root': B((10.75, 1.60, .04), (11.25, 1.42, .10), (11.68, 1.23, .02), n=1, height=.46, tip=.75, root=.7),
-    'leaf': B((9.05, 2.02, .03), (9.4, 1.86, .13), (9.9, 1.62, .19), (10.47, 1.29, .22), (11.08, .99, .235), (11.69, .81, .24), (12.3, .76, .235),
-              (12.77, .82, .18), (13.15, 1.03, .02), n=2, height=.53, root=.6),
-    'frond': B((9.2, 1.88, .03), (9.6, 1.62, .09), (10.05, 1.30, .115), (10.52, .97, .13), (10.88, .70, .15), (11.01, .42, .16), (10.82, .18, .13),
-               (10.52, .07, .11), (10.34, .03, .10), n=2, height=.50, root=.6),
-    'frond tip': B((10.72, .88, .04), (11.03, .68, .11), (11.24, .42, .02), n=1, height=.48, tip=.75, root=.7),
-    'frond tip2': B((10.98, .48, .04), (11.09, .30, .10), (11.20, .10, .02), n=1, height=.47, tip=.75, root=.7),
+    'scroll': Stroke(((9.316, 2.102, 0.157), (8.923, 2.21, 0.167), (8.432, 2.279, 0.177), (7.94, 2.269, 0.177), (7.449, 2.112,
+        0.177), (7.056, 1.837, 0.177), (6.84, 1.474, 0.177), (6.771, 1.081, 0.172), (6.84, 0.707, 0.167), (7.037, 0.413, 0.162),
+        (7.312, 0.236, 0.157), (7.626, 0.216, 0.157), (7.911, 0.413, 0.152), (8.049, 0.737, 0.147), (7.97, 1.061, 0.147),
+        (7.744, 1.218, 0.147), (7.547, 1.12, 0.128), (7.493, 0.914, 0.098)), ((0.35, 0.05, 0.09),), height=0.38),
+    'stem': Stroke(((7.498, 1.336, 0.098), (7.803, 1.444, 0.128), (8.157, 1.336, 0.138), (8.53, 1.032, 0.147), (8.874, 0.727,
+        0.152), (9.218, 0.481, 0.157), (9.561, 0.363, 0.167), (9.856, 0.413, 0.167), (10.072, 0.609, 0.157), (10.082, 0.845,
+        0.147), (9.945, 1.012, 0.128), (9.787, 1.051, 0.108)), ((-0.35, 0.05, 0.08),), height=0.385, root=(7.498, 1.336),
+        reach=0.25),
+    'lip': Stroke(((9.365, 0.354, 0.118), (9.611, 0.196, 0.138), (9.748, 0.128, 0.108)), (), height=0.36, root=(9.365, 0.354),
+        reach=0.2),
+    'lip2': Stroke(((9.886, 0.432, 0.118), (10.062, 0.314, 0.128), (10.17, 0.246, 0.108)), (), height=0.36, root=(9.886, 0.432),
+        reach=0.2),
+    'tongue': Leaf(((8.432, 1.159), (8.392, 0.835), (8.383, 0.491), (8.491, 0.275), (8.628, 0.334), (8.766, 0.118), (8.972,
+        0.0), (9.168, 0.049), (9.208, 0.196), (9.06, 0.432), (8.903, 0.747), (8.677, 1.061)), ((((8.51, 0.904), (8.51, 0.511)),
+        0.05, 0.08), (((8.707, 0.865), (8.874, 0.491), (9.001, 0.216)), 0.06, 0.09)), root=(8.53, 1.1), reach=0.3),
+    'throat': Leaf(((8.432, 2.21), (8.825, 2.063), (9.021, 1.867), (9.109, 1.621), (9.06, 1.277), (8.942, 0.982), (8.962,
+        0.806), (9.119, 0.825), (9.267, 1.061), (9.335, 1.238), (9.493, 1.336), (9.483, 1.493), (9.414, 1.67), (9.473, 1.916),
+        (9.414, 2.112), (9.119, 2.26), (8.726, 2.318)), ((((8.874, 2.161), (9.168, 1.935), (9.257, 1.621), (9.188, 1.228)),
+        0.065, 0.1),), root=(8.432, 2.26), reach=0.4),
+    'crest': Stroke(((8.726, 2.279, 0.128), (9.119, 2.21, 0.147), (9.611, 2.073, 0.152), (10.102, 1.965, 0.157), (10.554, 1.945,
+        0.157), (10.858, 2.073, 0.157), (10.986, 2.279, 0.147), (10.947, 2.407, 0.128)), ((-0.35, 0.05, 0.09),), height=0.37,
+        root=(8.726, 2.279), reach=0.45),
+    'hook': Leaf(((9.218, 1.965), (10.102, 1.67), (10.691, 1.444), (11.084, 1.346), (11.477, 1.248), (11.693, 1.238), (11.762,
+        1.356), (11.919, 1.366), (12.076, 1.444), (12.086, 1.582), (12.263, 1.66), (12.351, 1.778), (12.234, 1.896), (12.175,
+        2.083), (12.086, 2.26), (11.929, 2.377), (11.772, 2.368), (11.782, 2.22), (11.811, 2.014), (11.732, 1.857), (11.526,
+        1.758), (11.182, 1.739), (10.789, 1.778), (10.2, 1.965), (9.512, 2.161), (9.218, 2.142)), ((((10.298, 1.808), (10.789,
+        1.611), (11.281, 1.552), (11.703, 1.631), (11.968, 1.886), (11.949, 2.161)), 0.075, 0.1),), root=(9.218, 2.063),
+        reach=0.5),
+    'leaf': Leaf(((9.267, 2.043), (9.296, 1.749), (9.611, 1.69), (10.102, 1.415), (10.691, 1.032), (11.084, 0.786), (11.575,
+        0.589), (12.116, 0.491), (12.607, 0.521), (12.951, 0.707), (13.127, 0.914), (13.206, 1.149), (13.049, 1.189), (12.656,
+        1.12), (12.066, 1.071), (11.526, 1.12), (10.986, 1.277), (10.396, 1.542), (9.807, 1.847)), ((((9.905, 1.67), (10.495,
+        1.356), (11.084, 1.1), (11.87, 0.933), (12.803, 0.982)), 0.05, 0.08), (((10.298, 1.356), (10.986, 0.973), (11.575,
+        0.766), (12.165, 0.678), (12.754, 0.756)), 0.065, 0.1)), height=0.385, root=(9.267, 1.867), reach=0.4),
+    'frond': Leaf(((9.365, 1.768), (9.414, 1.572), (9.856, 1.277), (10.298, 0.923), (10.593, 0.678), (10.73, 0.491), (10.691,
+        0.363), (10.534, 0.305), (10.347, 0.285), (10.269, 0.167), (10.367, 0.049), (10.593, 0.01), (10.839, -0.02), (11.084,
+        0.049), (11.212, 0.187), (11.173, 0.344), (11.222, 0.491), (11.104, 0.707), (10.956, 0.865), (10.691, 1.032), (10.102,
+        1.415)), ((((9.905, 1.405), (10.396, 1.041), (10.789, 0.727), (10.956, 0.442), (10.888, 0.216), (10.593, 0.157)), 0.075,
+        0.1),), root=(9.365, 1.67), reach=0.55),
 }
 FLEUR = {
-    'spear': B((0.00, 1.12, .04), (0.00, 1.55, .11), (0.00, 1.95, .14), (0.00, 2.22, .19), (0.00, 2.45, .24), (0.00, 2.7, .14), (0.00, 2.93, .03),
-               section='ridge', height=.60, tip=.6),
-    'body': B((0, 1.15, .05), (0, 1.5, .17), (0, 1.8, .30), (0, 2.0, .36), section='ridge', height=.44, tip=.9),
-    'lobe': B((.05, 1.17, .04), (.17, 1.5, .11), (.33, 1.87, .16), (.52, 2.12, .18), (.74, 2.15, .17), (.94, 2.03, .10),
-              (1.02, 1.95, .04), n=2, height=.50),
-    'petal': B((.10, .85, .09), (.22, 1.1, .15), (.45, 1.40, .19), (.78, 1.57, .225), (1.09, 1.58, .235), (1.33, 1.41, .20), (1.43, 1.17, .13),
-               (1.41, .95, .03), section='roll', height=.55),
-    'tie': B((-.43, .56, .17), (0, .59, .20), (.43, .56, .17), section='dome', height=.60, tip=1.0, root=1.0),
-    'volute': B((.08, .25, .05), (.2, .06, .12), (.42, -.17, .18), (.76, -.31, .20), (1.10, -.25, .20), (1.38, -.0, .20), (1.50, .34, .20),
-                (1.41, .66, .21), (1.16, .79, .20), (.94, .67, .14), (.84, .47, .105), (.86, .30, .09), section='roll', height=.55),
-    'drop': B((1.77, .30, .04), (1.84, .52, .09), (1.95, .80, .175), (2.02, .98, .19), section='dome', height=.50, tip=1.0, root=.7),
-    'curl': B((1.73, .06, .05), (1.96, .18, .12), (2.18, .08, .16), (2.27, -.17, .17), (2.16, -.42, .17), (1.97, -.46, .13),
-              (1.92, -.30, .08), n=1, height=.52),
-    'eye': B((1.99, -.20, .16), (2.03, -.23, .16), section='dome', height=.44, tip=1.0, root=1.0),
-    'fan': B((.06, -.25, .04), (.26, -.52, .10), (.58, -.78, .16), (.98, -.90, .21), (1.36, -.87, .245), (1.60, -.80, .23), n=2, height=.52, tip=.85),
-    'fan tip': B((1.15, -.74, .04), (1.52, -.62, .10), (1.76, -.43, .015), n=1, height=.48, root=.7),
-    'fan2': B((.05, -.40, .04), (.2, -.72, .09), (.45, -1.02, .15), (.78, -1.20, .19), (1.08, -1.27, .20), n=2, height=.47, tip=.85),
-    'dart': B((0.07, -.65, .04), (0.22, -1.05, .11), (0.41, -1.45, .16), (0.58, -1.80, .125), (0.71, -2.10, .03), section='ridge', height=.50),
-    'dart0': B((0.00, -.5, .04), (0.00, -1.1, .12), (0.00, -1.6, .19), (0.00, -2.0, .235), (0.00, -2.35, .16), (0.00, -2.72, .03), section='ridge', height=.55),
+    'palmette': Leaf(((0.0, 1.002), (0.069, 1.1), (0.196, 1.326), (0.354, 1.533), (0.521, 1.69), (0.707, 1.808), (0.884, 1.867),
+        (0.982, 1.916), (0.923, 2.034), (0.786, 2.142), (0.609, 2.21), (0.442, 2.21), (0.334, 2.161), (0.285, 2.26), (0.285,
+        2.377), (0.236, 2.535), (0.128, 2.721), (0.0, 2.967)), ((((0.0, 2.161), (0.0, 2.505), (0.0, 2.869)), 0.13, 0.12),
+        (((0.255, 1.965), (0.54, 2.024), (0.786, 1.975)), 0.11, 0.14), (((0.049, 1.257), (0.167, 1.474), (0.324, 1.66)), 0.045,
+        0.07)), half=True, height=0.37, low=((2.65, 1.0), (2.95, 0.65))),
+    'petal': Stroke(((0.138, 0.786, 0.079), (0.324, 1.081, 0.118), (0.54, 1.297, 0.152), (0.835, 1.464, 0.182), (1.13, 1.533,
+        0.211), (1.336, 1.434, 0.236), (1.424, 1.218, 0.226), (1.405, 1.11, 0.167)), ((-0.35, 0.055, 0.09),), height=0.38,
+        root=(0.138, 0.786), reach=0.25),
+    'volute': Stroke(((0.098, 0.196, 0.098), (0.246, -0.079, 0.128), (0.491, -0.305, 0.157), (0.835, -0.403, 0.167), (1.179,
+        -0.354, 0.172), (1.454, -0.147, 0.172), (1.572, 0.177, 0.172), (1.493, 0.491, 0.192), (1.238, 0.697, 0.216), (0.963,
+        0.639, 0.196), (0.786, 0.432, 0.152), (0.727, 0.236, 0.088)), ((-0.35, 0.055, 0.09),), height=0.38, root=(0.098, 0.196),
+        reach=0.25),
+    'tie': Stroke(((-0.255, 0.442, 0.211), (0.0, 0.452, 0.221), (0.255, 0.442, 0.211)), (), height=0.42, crown=0.16),
+    'drop': Stroke(((1.817, 0.147, 0.118), (1.955, 0.413, 0.118), (2.024, 0.648, 0.167), (2.063, 0.865, 0.201)), (),
+        height=0.37, crown=0.14, root=(1.847, 0.196), reach=0.25),
+    'curl': Stroke(((1.749, 0.0, 0.118), (1.984, 0.098, 0.147), (2.21, 0.029, 0.167), (2.338, -0.177, 0.177), (2.328, -0.462,
+        0.172), (2.151, -0.658, 0.157), (1.965, -0.609, 0.138), (1.925, -0.472, 0.118)), ((0.1, 0.05, 0.08),), height=0.36,
+        root=(1.749, 0.0), reach=0.25),
+    'eye': Stroke(((2.043, -0.295, 0.167), (2.092, -0.354, 0.167)), (), height=0.33, crown=0.12),
+    'shell': Leaf(((0.049, -0.118), (0.196, -0.393), (0.491, -0.688), (0.786, -0.815), (1.081, -0.894), (1.375, -0.884), (1.591,
+        -0.806), (1.739, -0.727), (1.827, -0.865), (1.847, -1.061), (1.778, -1.218), (1.621, -1.307), (1.454, -1.356), (1.356,
+        -1.483), (1.179, -1.591), (0.982, -1.572), (0.786, -1.444), (0.589, -1.248), (0.413, -1.002), (0.206, -0.806), (0.02,
+        -0.589), (-0.02, -0.373)), ((((0.54, -0.845), (0.884, -0.982), (1.228, -1.061), (1.591, -1.032)), 0.11, 0.14), (((0.54,
+        -1.061), (0.786, -1.277), (1.081, -1.395)), 0.08, 0.11), (((0.196, -0.589), (0.413, -0.756)), 0.04, 0.06)), height=0.37,
+        root=(0.059, -0.354), reach=0.3),
+    'dart': Leaf(((0.029, -0.786), (0.177, -0.825), (0.324, -1.081), (0.472, -1.424), (0.609, -1.768), (0.697, -2.063), (0.727,
+        -2.23), (0.648, -2.26), (0.511, -2.122), (0.354, -1.867), (0.216, -1.552), (0.098, -1.199), (0.01, -0.933)), ((((0.196,
+        -1.061), (0.354, -1.424), (0.511, -1.768), (0.648, -2.102)), 0.075, 0.075), (((0.118, -1.13), (0.265, -1.523), (0.413,
+        -1.827), (0.55, -2.063)), 0.06, 0.05)), height=0.35, root=(0.098, -0.835), reach=0.35),
+    'dart0': Leaf(((0.0, -0.766), (0.088, -0.933), (0.128, -1.277), (0.162, -1.67), (0.201, -2.014), (0.211, -2.26), (0.167,
+        -2.554), (0.079, -2.81), (0.0, -2.928)), ((((0.069, -1.179), (0.088, -1.67), (0.113, -2.161), (0.088, -2.554)), 0.075,
+        0.075),), half=True, height=0.37, root=(0.0, -0.786), reach=0.35),
 }
 
 SHOULDER = 0.055                # mm: radius of a blade's upper edges
@@ -88,6 +138,8 @@ LONG, TURN = 0.07, np.radians(2.5)               # a blade's sections stand no f
 ROLL_CUT = 0.27                 # where across a petal its cut line runs
 SLIT, WEB_H = 0.09, 0.10         # mm: a gap narrower than this is closed, up to this height over the field
 POINT, SLOPE = 0.62, 0.35        # a point's height at its end, as a share, and the mm over which it comes down
+NOTCH = 0.05                    # mm: radius in the notches of a broad leaf's outline
+DIVE = 0.10                     # mm a leaf is lower at its root
 SUNK = 0.15                     # mm a blade reaches into the field
 SIMPLIFY = 0.00004               # mm the carving may move when its facets are merged
 
@@ -114,8 +166,118 @@ def middle(b: Blade):
     return line, np.maximum(wide, TIP + (SLIM - TIP) * smoothstep(far / TAPER)), (at - a) / (z - a)
 
 
-def edges(b: Blade):
-    """Both upper edges, to draw them on the photo."""
+def spine(b: Stroke, n: int = 160):
+    """(points, half widths) along a stroke's middle line."""
+    p = np.asarray(b.line, float)
+    t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p[:, :2], axis=0), axis=1) ** .5)]
+    at = np.linspace(0, t[-1], n)
+    return CubicSpline(t, p[:, :2])(at), PchipInterpolator(t, p[:, 2])(at)
+
+
+def outline(b: Leaf | Stroke):
+    """The leaf's outline as a polygon: a smooth line through its points, no tip narrower than TIP, no notch sharper."""
+    from shapely import Point, unary_union
+    from shapely.geometry import Polygon
+    p = np.asarray(b.line, float)
+    if isinstance(b, Stroke):
+        q, w = spine(b)
+        rounds = [Point(c).buffer(r, 16) for c, r in zip(q, w)]
+        whole = unary_union([unary_union([x, y]).convex_hull for x, y in zip(rounds[:-1], rounds[1:])])
+        assert sum(Polygon(r).area for r in whole.interiors) < .03, (b, 'a stroke that shuts a ring: draw it as two')
+        return Polygon(whole.exterior).buffer(NOTCH, 24).buffer(-NOTCH, 24)
+    if b.half:
+        p = np.r_[p, p[-2:0:-1] * [-1, 1]]
+    ring = np.r_[p, p[:1]]
+    t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(ring, axis=0), axis=1) ** .5)]
+    q = CubicSpline(t, ring, bc_type='periodic')(np.linspace(0, t[-1], 1500)[:-1])
+    return Polygon(q).buffer(0).buffer(-TIP, 24).buffer(TIP + NOTCH, 24).buffer(-NOTCH, 24)
+
+
+def _groove(p, line, wide):
+    """0 .. 1: how deep in a groove along a smooth line each point lies. It runs out at both ends."""
+    from scipy.spatial import cKDTree
+    line = np.asarray(line, float)
+    t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1) ** .5)]
+    at = np.linspace(0, t[-1], 600)
+    fine = CubicSpline(t, line)(at) if len(line) > 2 else np.c_[np.interp(at, t, line[:, 0]), np.interp(at, t, line[:, 1])]
+    far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(fine, axis=0), axis=1))]
+    d, i = cKDTree(fine).query(p)
+    return np.exp(-(d / wide) ** 2) * (.25 + .75 * smoothstep(np.minimum(far[i], far[-1] - far[i]) / (min(3 * wide, far[-1] / 2.2))))
+
+
+def leaf_top(b: Leaf | Stroke, p, off):
+    """mm over the field at the points p, which lie `off` inside the outline."""
+    h = np.full(len(p), b.height)
+    hollows = () if isinstance(b, Stroke) else b.hollows
+    if isinstance(b, Stroke):
+        q, w = spine(b)
+        h = h - b.crown * np.clip(1 - off / w.mean(), 0, 1) ** 2
+        d = np.gradient(q, axis=0)
+        side = np.c_[-d[:, 1], d[:, 0]] / np.linalg.norm(d, axis=1)[:, None]
+        hollows = [((q + side * (w * u)[:, None])[8:-10:3], wide, deep) for u, wide, deep in b.cuts]
+    for line, wide, deep in hollows:
+        for side in ((1, -1) if b.half else (1,)):
+            h = h - deep * _groove(p, np.asarray(line) * [side, 1], wide)
+    if b.root:                                                          # dives under what it grows from
+        h = h - DIVE * np.exp(-(np.linalg.norm(p - b.root, axis=1) / b.reach) ** 2)
+    near = np.maximum(SHOULDER - off, 0)
+    h = h - (SHOULDER - np.sqrt(np.maximum(SHOULDER ** 2 - near ** 2, 0))) * .9
+    return h * np.interp(p[:, 1], *zip(*b.low)) if b.low else h
+
+
+def leaf_solid(b: Leaf | Stroke, radius: float, scale: float, cover: float = 0.0):
+    """The leaf as one closed body on the finger, sunk SUNK into the field; cover: its plain hood (see `swept`)."""
+    import manifold3d as m3d
+    from matplotlib.path import Path
+    from scipy.spatial import Delaunay
+    from shapely import contains_xy, distance, points
+    shape = outline(b)
+    if cover:
+        shape = shape.buffer(.04 + cover)
+    loops = []
+    for off in (0, .006, .016, .03, .045, .06):
+        inner = shape.buffer(-off, 24)
+        for g in getattr(inner, 'geoms', [inner]):
+            if g.is_empty or g.exterior.length < .05:
+                continue
+            n = int(np.ceil(g.exterior.length / (.014 if off < .05 else .028)))
+            loops.append((np.array([g.exterior.interpolate(x).coords[0] for x in np.linspace(0, g.exterior.length, n, endpoint=False)]), off))
+    (s0, v0, s1, v1), step = shape.bounds, .017                         # ... and inside them an even net
+    net = np.array([(x + (k % 2) * step / 2, y) for k, y in enumerate(np.arange(v0, v1, step * .866)) for x in np.arange(s0, s1, step)])
+    inside = net[contains_xy(shape.buffer(-.075), net)]
+    loops.append((inside, distance(shape.exterior, points(inside))))
+    p, off = np.concatenate([q for q, _ in loops]), np.concatenate([np.broadcast_to(o, len(q)) for q, o in loops])
+    rim = len(loops[0][0])
+    tri = Delaunay(p).simplices
+    a, c, d = p[tri[:, 0]], p[tri[:, 1]], p[tri[:, 2]]
+    turn = (c[:, 0] - a[:, 0]) * (d[:, 1] - a[:, 1]) - (c[:, 1] - a[:, 1]) * (d[:, 0] - a[:, 0])
+    tri = np.where((turn > 0)[:, None], tri, tri[:, ::-1])
+    tri = tri[Path(loops[0][0]).contains_points(p[tri].mean(1)) & (abs(turn) > 1e-9)]
+    top = np.full(len(p), b.height + cover) if cover else leaf_top(b, p, off)
+    way = np.roll(p[:rim], -1, 0) - np.roll(p[:rim], 1, 0)
+    if not shape.exterior.is_ccw:
+        way = -way
+    out = np.c_[way[:, 1], -way[:, 0]] / np.linalg.norm(way, axis=1)[:, None]
+    foot = p.copy()
+    if not cover:                                                       # the wall leans out: no undercut
+        foot[:rim] += out * (WALL * (top[:rim] + SUNK))[:, None]
+    low = np.full(len(p), .004 if cover else -SUNK)
+    n, i = len(p), np.arange(rim)
+    j = (i + 1) % rim
+    if not shape.exterior.is_ccw:
+        i, j = j, i
+    faces = np.r_[tri, tri[:, ::-1] + n, np.c_[i, i + n, j], np.c_[j, i + n, j + n]]
+    flat = np.r_[np.c_[p, top], np.c_[foot, low]] * scale
+    s, r = flat[:, 0] / radius, radius + flat[:, 2]
+    man = m3d.Manifold(m3d.Mesh(np.asarray(np.c_[r * np.sin(s), flat[:, 1], r * np.cos(s)], np.float32), np.asarray(faces, np.uint32)))
+    assert man.status() == m3d.Error.NoError, (b, man.status())
+    return man if man.volume() > 0 else m3d.Manifold(m3d.Mesh(man.to_mesh().vert_properties, man.to_mesh().tri_verts[:, ::-1]))
+
+
+def edges(b):
+    """The upper edge all round, to draw it on the photo."""
+    if isinstance(b, (Leaf, Stroke)):
+        return np.asarray(outline(b).exterior.coords)[:-1]
     q, w, _ = middle(b)
     d = np.gradient(q, axis=0)
     n = np.c_[-d[:, 1], d[:, 0]] / np.linalg.norm(d, axis=1)[:, None]
@@ -246,9 +408,9 @@ def solid(blades: dict, radius: float, scale: float, mirrored: bool = False, cov
     import manifold3d as m3d
     out = []
     for b in blades.values():
-        one = swept(b, radius, scale, cover)
+        one = (leaf_solid if isinstance(b, (Leaf, Stroke)) else swept)(b, radius, scale, cover)
         out.append(one)
-        if mirrored and abs(np.mean([x for x, _, _ in b.line])) > .01:
+        if mirrored and not getattr(b, 'half', False) and abs(np.mean([x[0] for x in b.line])) > .01:
             out.append(one.mirror((1, 0, 0)))
     if not cover:
         out.append(web(blades, radius, scale, mirrored))
