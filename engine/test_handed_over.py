@@ -96,12 +96,12 @@ def small(shank=None):
     setting, cut = m.seat()
     man = ((band + tube) - cut).refine_to_length(.08)      # flat cuts only: the gate asks for edges under 0.1 mm
     at = setting.stones[0][1]
-    gem = m.export.Stone('round', (m.STONE,), tuple(at[:3, 3] + at[:3, 2] * m.seats.girdle_height(m.STONE, 'collet')),
+    gem = m.export.Stone('round', (m.STONE,), tuple(at[:3, 3] + at[:3, 2] * m.seats.girdle_level('round', m.STONE)),
                          tuple(at[:3, 2]), 'bezel', tuple(at[:3, 0]))
     collet = m3d.Manifold.cylinder(6, m.TUBE_R + .01, circular_segments=180).translate((0, 0, m.LOW))
     own = [('shank.plain', m.seats.manifold_to_trimesh(man - collet)),
            ('head.bezel', m.seats.manifold_to_trimesh(man ^ collet))]
-    return m.seats.manifold_to_trimesh(man), [gem], own
+    return m.seats.manifold_to_trimesh(man), [gem], own, m.seats.manifold_to_trimesh(m.rubbed(man))
 
 
 m.solid, m.plain = small, lambda shank: {{'plain_arc_deg': 120}}      # the seat's hole opens the band under the stone
@@ -134,7 +134,7 @@ def own_photo(to: Path) -> Path:
     spec = importlib.util.spec_from_file_location('small_body', script)
     made = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(made)
-    metal, stones, _ = made.small()
+    metal, stones, *_ = made.small()
     px, seen = 1106, made.m.CAMERA
     k = px / seen.width
     cam = replace(seen, focal=seen.focal * k, cx=seen.cx * k, cy=seen.cy * k, width=px, height=px)
