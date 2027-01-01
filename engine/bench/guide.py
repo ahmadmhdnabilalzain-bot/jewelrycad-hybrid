@@ -34,6 +34,7 @@ WORDS = {
     'safety': 'Safety', 'shop': 'Shop practice, to be confirmed by your foreman.', 'sheet': "see the maker's sheet",
     'open': "Not confirmed, ask the maker's sheet", 'piece_facts': 'For this piece', 'drawing': 'Drawing at true size',
     'print_true': 'Print this page at 100 %. The bar below is 10 mm: measure it before you use the drawing.',
+    'join': 'Join', 'joins_of': 'The joins, one by one', 'before_join': 'before', 'after_join': 'after: the red faces meet',
     'end': 'Last check, tick and sign', 'shop_list': 'Shop practice steps, for one experienced worker to sign',
     'sources': 'Sources (grade A best, C weakest)', 'missing': 'Missing from this guide',
     'unconfirmed': '(not confirmed by two sources)',
@@ -59,7 +60,7 @@ def pick(steps: list, facts: dict) -> list:
 
 # ------------------------------------------------------------------------------------------------------- pictures
 
-def _draw(meshes, size, eye=(1.0, 0.8, 1.0), scale=None):
+def _draw(meshes, size, eye=(1.0, 0.8, 1.0), scale=None, middle=None):
     """(picture, point -> pixel) of [(mesh, colour)] on a white square of `size` px, flat shaded."""
     from PIL import Image, ImageDraw
 
@@ -73,7 +74,7 @@ def _draw(meshes, size, eye=(1.0, 0.8, 1.0), scale=None):
     colour = np.concatenate([np.tile(c, (len(m.faces), 1)) for m, c in meshes])
     flat = np.stack([tri @ right, -(tri @ up)], -1)
     lo, hi = flat.reshape(-1, 2).min(0), flat.reshape(-1, 2).max(0)
-    scale, centre = scale or 0.84 * size / max(hi - lo), (lo + hi) / 2
+    scale, centre = scale or 0.84 * size / max(hi - lo), (lo + hi) / 2 if middle is None else np.array((middle @ right, -(middle @ up)))
     img = Image.new('RGB', (size, size), (255, 255, 255))
     pen = ImageDraw.Draw(img)
     seen = normal @ eye > 0
@@ -161,6 +162,54 @@ def investment_picture():
     return img
 
 
+SEAM, TOUCH = (230, 40, 30), 0.25         # the colour of the faces that meet; mm within which two parts count as meeting
+
+
+def _seam_faces(mesh, other):
+    """(the mesh cut finer near `other`, which of its faces lie on it)."""
+    from scipy.spatial import cKDTree
+
+    cloud = cKDTree(np.asarray(trimesh.sample.sample_surface_even(other, 40000, seed=0)[0]))
+    reach = cloud.query(mesh.triangles_center)[0]
+    longest = np.linalg.norm(mesh.triangles - np.roll(mesh.triangles, 1, axis=1), axis=2).max(1)
+    near = reach < TOUCH + longest                  # a long triangle may touch with its middle far off
+    if near.any():
+        close = mesh.submesh([np.nonzero(near)[0]], append=True)
+        v, f = trimesh.remesh.subdivide_to_size(close.vertices, close.faces, 0.35, max_iter=12)
+        fine = trimesh.Trimesh(v, f, process=False)
+        rest = mesh.submesh([np.nonzero(~near)[0]], append=True) if (~near).any() else None
+        mesh = trimesh.util.concatenate([fine, rest]) if rest is not None else fine
+    return mesh, cloud.query(mesh.triangles_center)[0] < TOUCH
+
+
+def join_pictures(put, into, size=700):
+    """(before: the two parts apart with an arrow, after: together, whether they meet in the model)."""
+    from PIL import ImageDraw
+
+    way = put.bounds.mean(0) - into.bounds.mean(0)
+    way = way / np.linalg.norm(way) if np.linalg.norm(way) > 1e-6 else np.array((0.0, 0.0, 1.0))
+    side = np.cross(way, (0.3, 1.0, 0.2) if abs(way[1]) < 0.9 else (1.0, 0.0, 0.3))
+    side /= np.linalg.norm(side)
+    eye = side + 0.55 * way                          # from a little on the side the part comes from: the seat is seen
+    if eye[2] < 0 and abs(way[2]) < 0.7:
+        eye = -side + 0.55 * way
+    (a, on_a), (b, on_b) = _seam_faces(put, into), _seam_faces(into, put)
+    split_up = lambda m, on, shift: [(m.submesh([np.nonzero(pick)[0]], append=True).apply_translation(shift), colour)
+                                     for pick, colour in ((on, SEAM), (~on, GOLD)) if pick.any()]
+    gap = 0.4 * float(max(put.extents.max(), into.extents.max()))
+    before, to = _draw(split_up(a, on_a, way * gap) + split_up(b, on_b, (0, 0, 0)), size, eye)
+    tail, tip = to(put.bounds.mean(0) + way * gap), to(into.bounds.mean(0) + way * float(np.abs(way) @ into.extents) / 2)
+    off = np.array((0.28 * size if (tail[0] + tip[0]) / 2 < size / 2 else -0.28 * size, 0.0))
+    tail, tip = tail + off, tip + off
+    if np.linalg.norm(tip - tail) > 20:
+        pen, along = ImageDraw.Draw(before), (tip - tail) / np.linalg.norm(tip - tail)
+        across = np.array((-along[1], along[0]))
+        pen.line([tuple(tail), tuple(tip - along * 20)], fill=(0, 0, 0), width=7)
+        pen.polygon([tuple(tip), tuple(tip - along * 34 + across * 18), tuple(tip - along * 34 - across * 18)], fill=(0, 0, 0))
+    after, _ = _draw(split_up(a, on_a, (0, 0, 0)) + split_up(b, on_b, (0, 0, 0)), size, eye)
+    return before, after, bool(on_a.any() and on_b.any())
+
+
 def _view_picture(items):
     return _draw([(m, GOLD if cast else OTHER) for _, _, m, cast in items], 1200)[0]
 
@@ -179,13 +228,13 @@ def _facts(piece, making: dict) -> SimpleNamespace:
     names = making.get('names') or {}
     plain = lambda n: names.get(n) or how_made._words(n)
     gold = export.METALS[order.metal]['label']
-    plan = split.given_plan(order, tuple(cast))
     times = getattr(piece, 'times', None) or (1,) * len(cast)
     files = getattr(piece, 'files', None) or {}
     items, rows, missing = [], [], []
     for i, (name, mesh) in enumerate(cast, 1):
-        file = files.get(name) or (split.part_name(order, plan, i, name, mesh, times[i - 1]) if len(cast) > 1
-                                   else export.stl_name({'metal': order.metal}, order.design))
+        if not (file := files.get(name)):           # a sign-off gives the names; without one they are worked out
+            file = (split.part_name(order, split.given_plan(order, tuple(cast)), i, name, mesh, times[i - 1])
+                    if len(cast) > 1 else export.stl_name({'metal': order.metal}, order.design))
         grams = abs(mesh.volume) * weight.density(order.karat, order.colour) / 1000
         items.append((i, plain(name), mesh, True))
         rows.append([i, plain(name), times[i - 1], WORDS['cast'], gold, f'{grams:.2f}', file])
@@ -209,7 +258,7 @@ def _facts(piece, making: dict) -> SimpleNamespace:
     facts = {'karat': order.karat, 'cast': sum(times), 'joins': {j['how'] for j in joins},
              'hinges': getattr(piece.assembly, 'hinges', ()), 'stones': stones, 'finish': finish,
              'harden': any(getattr(c.spring, 'state', '') == 'hardened' for c in closing)}
-    return SimpleNamespace(items=items, rows=rows, missing=missing, facts=facts, joins=joins, plain=plain, stones=stones)
+    return SimpleNamespace(named=[*cast, *piece.findings], items=items, rows=rows, missing=missing, facts=facts, joins=joins, plain=plain, stones=stones)
 
 
 def _own_lines(step_id: str, got, making: dict) -> list[str]:
@@ -263,7 +312,15 @@ def write(piece, making: dict, path, steps_file=STEPS, lacking=()) -> dict:
     questions = {q.get('row'): q for q in yaml.safe_load(QUESTIONS.read_text(encoding='utf-8'))['questions']}
     got = _facts(piece, making)
     steps = pick(book['steps'], got.facts)
-    missing = [*lacking, *got.missing] + [f'step {n}, {s["title"]}: no picture yet' for n, s in enumerate(steps, 1) if s['id'] not in PICTURES]
+    meshes = {name: mesh for name, mesh in got.named}
+    joins = [(n, j, join_pictures(meshes[j['put']], meshes[j['into']])) for n, j in enumerate(got.joins, 1)
+             if j['put'] in meshes and j['into'] in meshes]
+    by_hand = ('solder', 'laser weld')
+    shown = {'s19_fit_dry': joins, 's21_solder_and_laser': [x for x in joins if x[1]['how'] in by_hand],
+             's22_rivets_pins_hinges': [x for x in joins if x[1]['how'] not in by_hand]}
+    missing = [*lacking, *got.missing]
+    missing += [f'join {n}: {got.plain(j["put"])} and {got.plain(j["into"])} do not meet in the model' for n, j, p in joins if not p[2]]
+    missing += [f'step {n}, {s["title"]}: no picture yet' for n, s in enumerate(steps, 1) if s['id'] not in PICTURES and not shown.get(s['id'])]
 
     body = ParagraphStyle('body', fontName='Helvetica', fontSize=11, leading=14)
     head = ParagraphStyle('head', parent=body, fontName='Helvetica-Bold', fontSize=16, leading=20, spaceAfter=6, keepWithNext=1)
@@ -345,7 +402,13 @@ def write(piece, making: dict, path, steps_file=STEPS, lacking=()) -> dict:
             story.append(framed([p(WORDS['shop'], sub)]))
         if s.get('safety_say'):
             story += [Spacer(1, 2 * MM), framed([p(s['safety_say'], sub)], 2.5)]
-        if own := _own_lines(s['id'], got, making):
+        for number, j, (first, last, _) in shown.get(s['id']) or ():
+            story += [CondPageBreak(105 * MM), p(f'{WORDS["join"]} {number}: {j["how"]} {got.plain(j["put"])} into {got.plain(j["into"])}', sub),
+                      grid([[[picture(first, 88 * MM, 80 * MM), p(WORDS['before_join'])],
+                             [picture(last, 88 * MM, 80 * MM), p(WORDS['after_join'])]]], [90, 90], frame=True),
+                      p(j['where'] + (f'; {j["grade"]} solder' if j.get('grade') else '')
+                        + (f'; set by eye: {j["set_by_eye"]}' if j.get('set_by_eye') else ''))]
+        if s['id'] != 's19_fit_dry' and (own := _own_lines(s['id'], got, making)) and not shown.get(s['id']):
             story += [p(WORDS['piece_facts'], sub), framed([p(line) for line in own])]
         story += [p(WORDS['before'], sub), *listed(s['before_you_start']), p(WORDS['do'], sub), *listed(s['do'], True)]
         for v in s.get('variants') or ():

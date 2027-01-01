@@ -93,6 +93,28 @@ def test_the_sign_off_writes_the_guide_beside_the_spec_sheet_which_points_to_it(
     assert [n for n in rep['notes'] if n.startswith('working guide:')], 'what the guide lacks is said in the notes'
 
 
+def colours(img) -> set:
+    return {c for _, c in img.getcolors(1 << 20)}
+
+
+def seam_shows(img) -> int:
+    """Pixels of the seam colour, at any shade."""
+    return sum(n for n, (r, g, b) in img.getcolors(1 << 20) if r > 60 and g < r // 2 and b < r // 2)
+
+
+def test_each_join_has_its_own_picture_of_the_two_parts_with_the_seam_coloured():
+    low = seats.manifold_to_trimesh(m3d.Manifold.cube([8, 8, 3], True))
+    high = seats.manifold_to_trimesh(m3d.Manifold.cube([5, 5, 2], True).translate([0, 0, 2.5]))
+    before, after, touching = guide.join_pictures(high, low)
+    assert touching and seam_shows(before) > 200 and seam_shows(after) > 50, (seam_shows(before), seam_shows(after))
+    far = seats.manifold_to_trimesh(m3d.Manifold.cube([2, 2, 2], True).translate([0, 0, 20]))
+    assert not guide.join_pictures(far, low)[2], 'parts that do not touch in the model are said, not coloured'
+    _, text = made()
+    assert 'Join 1: solder the crown into the seat' in text and 'before' in text and 'after' in text
+    got, _ = made()
+    assert not [m for m in got['missing'] if 'Solder and laser' in m or 'Fit dry' in m], got['missing']
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
