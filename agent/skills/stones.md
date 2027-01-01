@@ -23,6 +23,10 @@ checked by `engine/bench/stone_plan.py`, which `checklist.sign_off` runs from th
 | Pave, bead | setting bur of the stone size or slightly under (PV012, PV-036) | none |
 | Bezel | setting bur, then the lip is pushed over (BZ-023) | none |
 
+**Reading a bezel-set stone off a photo.** What shows inside the rim is the opening of the FINISHED rim, after the lip
+was pushed over: the stone is that opening plus the gold's cover on both sides (0.10 to 0.15 mm a side on the pieces we
+draw set; no source). Drawing the stone at the opening makes it too small: 1.48 shown is a stone of about 1.7, not 1.4.
+
 **A bezel or tray needs gold over the stone's edge** (`bench.held`, on the delivered file; the sign-off refuses). The lip
 stands over the top of the stone's upright side: 0.15 mm for a flat-backed stone; for a faceted one the lip
 `seats.collet_lip` draws (0.11 over the girdle at 1.3 mm, 0.16 at 2.5). At that height it is 0.12 mm thick or more.
