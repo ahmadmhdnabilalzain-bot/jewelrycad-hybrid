@@ -1052,8 +1052,20 @@ def check_stones(metal: trimesh.Trimesh, stones: list | None, reading: list[Read
                   f'the photo reading, +-{tol}', '', f'{off:+d} stones' if off else '')]
     out += _main_stone(stones, reading)
     if stones:
-        out += _seated(metal, stones)
+        out += _seated(metal, stones) + _held(metal, stones)
     return out
+
+
+def _held(metal, stones) -> list[Result]:
+    """Gold over the edge of every stone set in a wall, on the file as written (bench.held)."""
+    from bench import held
+    failing, remarks = held.problems(metal, stones)
+    source = 'bench.held (ours: bare over 90 degrees or held under 60 %)'
+    result = lambda status, why: Result('stones.held', 'stone_seats', status, None, None, '', source, '', why)
+    if not failing and not remarks:
+        walled = sum(held.walled(s) for s in stones)
+        return [Result('stones.held', 'stone_seats', PASS, walled, walled, 'stones', source)] if walled else []
+    return [result(FAIL, line) for line in failing] + [result(WARN, line) for line in remarks]
 
 
 def _main_stone(stones, reading) -> list[Result]:
@@ -1547,7 +1559,7 @@ def placements(manifest: dict | None) -> list | None:
         return None
     return [E.Stone(r['shape'], tuple(r['size_mm']), tuple(r['position']), tuple(r['direction']), r['setting'],
                     r['x_axis'] and tuple(r['x_axis']), r['material'],
-                    {k: r[k] for k in E.FLAT_BACK if k in r}) for r in rows]
+                    {k: r[k] for k in E.CARRIED if k in r}) for r in rows]
 
 
 def pdf_text(path) -> str:

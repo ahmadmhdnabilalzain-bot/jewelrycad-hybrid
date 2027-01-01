@@ -90,6 +90,30 @@ def test_every_python_file_reads_only_names_it_has():
     assert not found, 'read but never given:\n' + '\n'.join(found)
 
 
+def twice(source: str, name: str = '<source>') -> list[str]:
+    """Functions and classes that one body defines twice: the second silently replaces the first."""
+    tree = ast.parse(source, name)
+    found = []
+    for body in [tree] + [n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)]:
+        seen = set()
+        for n in body.body:
+            if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and not n.decorator_list:
+                if n.name in seen:
+                    found.append(f'{n.name} (again in line {n.lineno})')
+                seen.add(n.name)
+    return found
+
+
+def test_no_python_file_defines_a_name_twice():
+    # the fault that got in: a merge brought final_check a second `_lips`, and git saw no conflict
+    assert twice('def _lips(a, b):\n    return a\n\ndef _lips(a):\n    return a\n') == ['_lips (again in line 4)']
+    files = subprocess.run(['git', 'ls-files', '-z', '*.py'], cwd=ROOT, check=True, capture_output=True,
+                           text=True).stdout.split('\0')
+    found = [f'{f}: {line}' for f in filter(None, files) if (ROOT / f).is_file()
+             for line in twice((ROOT / f).read_text(encoding='utf-8'), f)]
+    assert not found, 'defined twice:\n' + '\n'.join(found)
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

@@ -1,0 +1,35 @@
+# Floors that still quote resin, against what the pool says for wax (a list; nothing changed)
+
+Wax rows: decisions `wax_printed_minimums` and `wax_injected_minimums`, both grade C. Printed: wall 0.8 to 1.0, free
+wire 1.0, supported 0.8, claw 0.5+, gap 0.3, long through hole about 1.0. Injected: wall 1.0 (0.8 small areas), wire
+0.6 to 0.8, nothing on claws or gaps. No printer maker publishes a minimum. Rule kept: a floor stays or gets
+stricter; grade C gives a remark at most.
+
+| floor (where) | now, mm | its source | speaks of | wax source gives | proposal |
+|---|---|---|---|---|---|
+| print min feature, fail / warn (`castability.THRESHOLDS`) | 0.15 / 0.20 | 3 px of a 50 µm layer (3alola .3mf) | resin print | wall 0.8, wire 0.8 to 1.0 | stays; reword "castable resin"; remark under 0.8 |
+| thin membrane (`castability.THIN_WALL_MM`) | 0.12 | printers.csv `heygears.pac10` | a casting resin's claim | wall 0.8 | stays; reword; same remark |
+| sealed cavity (`castability.check_print`, `final_check` voids) | any | physics | resin, wax alike | none needed | stays; say "investment", not resin |
+| hollow drain (`final_check.DRAIN_HOLE_MM`) | 2.0 | casting_rules `cast.hollow.escape` | metal casting, investment | hole 1.0 (through hole, not a drain) | stays; reword "resin stays trapped" |
+| minimum opening (`castability.MIN_OPENING_MM`) | 0.4 | `cast.hole.min_stuller` | the casting | gap 0.3 | stays (already stricter) |
+| crevice closing (`bench/crevices`, `machines.too_fine`) | 2 x the printer's pixel | printer profile | that printer, wax or resin | follows the chosen profile | stays; wax profile `mjp_2500w` has `pixel_rule: false`, so check what it closes |
+| hollow wall / vents (`lighten`, CONVENTIONS §4) | 0.4 / 0.8 | our convention, worded "for resin" | resin | wall 0.8 | stays; remark: 0.4 is under the wax figure |
+| vent (`lighten`, `sculpt` `vent_d`) | 2.5 | resin cupping drain over `cast.hollow.escape` 2.0 | resin print + casting | none | stays (the larger of the two) |
+| smallest cavity kept (`pave_dome.vent_d`) | 0.8 | CONVENTIONS §4 | resin | hole 1.0 | could go to 1.0 (stricter): your call; changes stored geometry |
+| halo gap (`seats.py`, CONVENTIONS §5) | 0.3 | "narrower resin gap fuses" | resin | gap 0.3 | stays |
+| linked parts' clearance (`castability.THRESHOLDS`) | 0.20 / 0.30 | CONVENTIONS §5 | cast in place | gap 0.3 | stays; remark 0.20 to 0.30 |
+| cast-in-place seat fit (`seats.RULES['cip_fit']`) | +0.03 on girdle | CD-070, CIP-035 | stone pressed into resin | nothing for wax | open question; wax is softer, no figure |
+| cast-in-place prong overhang (`cip_prong_overhang`) | 0.12 | ST-E06 | resin | claw 0.5+ (thickness, not overhang) | stays |
+| land beside an engraved edge (`texture.EDGE_LAND_MM`) | 0.15 | over the 0.12 a resin prints | resin | wall 0.8 (not a land) | stays; reword |
+
+Not floors of a wax or resin part (no change): service wall 0.5 (`SERVICE_WALL_MM`, casting services), the karat and
+wear floors (metal), `THRESHOLDS` wire / plate / prong / shank (designer files, metal), mesh tolerances in
+`complex_seats` and `needles`.
+
+## What would actually change a verdict
+Only `pave_dome.vent_d` could be raised on a source's figure. Refusing under 0.8 as the wax figure would refuse signed
+pieces (our collet lip is 0.25, claws from 0.33), and the source is grade C. The honest form is one remark on the sheet:
+"thinner than 0.8 mm in places: ask the caster, or cast a test coupon".
+
+## Not done
+No stored piece was re-read against these figures; that count comes before any remark is added.
