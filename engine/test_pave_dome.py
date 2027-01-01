@@ -66,6 +66,39 @@ def test_cavity_under_a_wax_hole_stays_solid():
         assert (new["hollow_tiles"], new["volume_mm3"]) == (old["hollow_tiles"], old["volume_mm3"]), (k, new, old)
 
 
+def _written_holes(p: "P.DomeParams") -> list[float]:
+    """The narrow side of each cavity cut through each tile's middle, read off the STL as written."""
+    man, rep = P.build(p, "18k")
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "dome.stl"
+        L.to_trimesh(man).export(path)
+        mesh = trimesh.load(path)
+    found = []
+    for tile in rep["tiles"]:
+        phi = np.radians((tile["phi0_deg"] + tile["phi1_deg"]) / 2)
+        v = np.asarray(mesh.vertices)
+        flat = np.column_stack([v @ [np.sin(phi), 0, np.cos(phi)], v[:, 1], v @ [np.cos(phi), 0, -np.sin(phi)]])
+        solid = m3d.Manifold(m3d.Mesh(flat.astype(np.float32), np.asarray(mesh.faces, np.uint32)))
+        if solid.volume() < 0:      # the frame is mirrored
+            solid = m3d.Manifold(m3d.Mesh(flat.astype(np.float32), np.asarray(mesh.faces[:, ::-1], np.uint32)))
+        for loop in solid.slice(0.0).to_polygons():
+            x, y = loop[:, 0], loop[:, 1]
+            area = (x * np.roll(y, -1) - y * np.roll(x, -1)).sum() / 2            # a hole runs the other way
+            # under 0.01 mm2 is no cavity: the liner's segments leave slits up to 0.4 x 0.007 mm, cavities opened or not
+            if area < -0.01 and x.mean() > 0:
+                found.append(float(min(np.ptp(x), np.ptp(y))))
+    return found
+
+
+def test_the_written_file_has_no_cavity_under_1_mm():
+    low = dict(height=2.1, shank_thickness=2.0)
+    before = _written_holes(P.params_for(ID, vent_d=0.8, **low))
+    assert before and min(before) < 1.0, before                    # what the old floor wrote: the planted fault
+    assert _written_holes(P.params_for(ID, **low)) == []
+    real = _written_holes(P.params_for(ID))
+    assert len(real) >= P.params_for(ID).n_tiles and min(real) >= 1.0, real
+
+
 def test_solid_envelope_is_heavier():
     """The same dome with no cavities (what Tripo delivers) is about 1.5× the metal."""
     p = P.params_for(ID)

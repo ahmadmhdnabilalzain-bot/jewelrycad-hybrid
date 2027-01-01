@@ -37,6 +37,7 @@ import trimesh
 from scipy import ndimage
 from scipy.spatial import cKDTree
 from scipy.signal import fftconvolve
+from scipy.optimize import linprog
 
 import castability
 import export
@@ -61,6 +62,10 @@ PEG_LONG_MM = 1.5
 SEAT_DEEPER_MM = 0.1            # room for solder under the peg's end: the faces around it touch
 SOLDER_MM = 0.1                 # solder film counted on a joint: the skill's "0.1 mm or less" [C]
 SEAM_LEAST_MM = 0.8             # a cut through anything narrower leaves no face to solder
+SEAM_MPA = 350   # casting_rules.csv cast.join.solder_strength and .laser_strength: a dental standard's floor
+LASER_DEPTH_MM = 0.3   # how deep a laser weld goes in from the edge it reaches: our figure, no row gives one
+SEAM_LOAD_N = 49       # a 5 kg snag: our load
+SOLDER_GAP_MM = 0.05            # faces this near are held by the solder (lead's rule)
 STEP_MM = 0.25                  # the planes tried
 PAIRS = ('earrings', 'cufflinks')
 NEAR_MM = 0.4                   # unsoldered bodies this near are taken to move until the builder says (lead's rule)
@@ -77,7 +82,9 @@ SHAPE_POINTS = 2000
 MOVED_MM = 0.05                 # a body this far from its place in the assembly is laid out for casting
 JOINED = 'JOINED - NOT FOR CASTING'
 AS_BUILT = 'as built'            # Piece.castings: the metal's own bodies are the castings, in place
-SPEAKS_OF_PARTS = re.compile(r'\b(parts|castings|join\w*|weld\w*)\b', re.I)      # 'a bought part' is not such talk
+# words that say CAST parts are joined. 'joint' alone does not: a hinge is one, and so is a bought post's solder;
+# nor does 'a bought part'
+SPEAKS_OF_PARTS = re.compile(r'\b(parts|castings|join(?:s|ed|ing)?|weld\w*)\b', re.I)
 NAMES_A_FILE = re.compile(r'[\w.-]+\.(?:stl|3dm|step|obj)\b', re.I)
 
 ORDER_OF_WORK = (               # agent/skills/assembly.md "Order of work"
@@ -99,7 +106,7 @@ class Reason:
 @dataclass(frozen=True)
 class Plan:
     parts: tuple                # ((name, trimesh), ..) each one closed casting, where it lies in the piece
-    joint: str | None           # 'soldered', 'assembled' (fitted, free to move), None: one casting
+    joint: str | None           # 'soldered', 'assembled' (fitted, free to move), None: one casting, or a pair's two
     steps: tuple
     seams: tuple                # (name, name, mm2) of each soldered face
     unsolved: tuple             # what no cut here solves: the builder's to change
@@ -799,6 +806,8 @@ def propose(piece, reasons: list | None = None) -> Plan:
         parts = tuple((n, m) for n, m, _ in declared)
         joint = piece.order.joint or 'assembled'
         times = tuple(t for *_, t in declared)
+        if piece.castings == AS_BUILT and piece.order.kind in PAIRS and len(parts) == 2 and not piece.order.joint:
+            return Plan(parts, None, (), (), (), times=times, whole=piece.metal)        # the left and the right one
         return Plan(parts, joint, _steps(joint) if sum(times) > 1 else (), (), (), times=times, whole=piece.metal)
     bodies = _files(piece)[0] if not given else []
     if given:
@@ -971,6 +980,149 @@ def lighter_castings(piece, light: trimesh.Trimesh):
     return tuple(out)
 
 
+def _contact(a: trimesh.Trimesh, b: trimesh.Trimesh):
+    """(points of a within the solder gap of b and facing it, a's outward normal at each, mm2 each stands for,
+    all the points sampled on a, their normals, which of them are in the contact)."""
+    n = int(np.clip(a.area / 0.1 ** 2, 2000, 60_000))
+    every, face = trimesh.sample.sample_surface(a, n, seed=0)
+    every, normal = np.asarray(every), a.face_normals[face]
+    skin = cKDTree(np.asarray(trimesh.sample.sample_surface(b, n, seed=1)[0]))
+    near = np.nonzero(np.isfinite(skin.query(every, distance_upper_bound=0.4)[0]))[0]
+    met = np.zeros(n, bool)
+    if len(near):
+        _, gap, hit = trimesh.proximity.closest_point(b, every[near])
+        met[near] = (gap <= SOLDER_GAP_MM) & (np.einsum('ij,ij->i', normal[near], b.face_normals[hit]) < -0.7)
+    return every[met], normal[met], float(a.area / n), every, normal, met
+
+
+def fused(a: trimesh.Trimesh, b: trimesh.Trimesh, joint: str) -> float:
+    """mm2 of the seam that is really joined. Solder runs through the whole contact. A laser only reaches in from the
+    mouth of the seam: the contact within LASER_DEPTH_MM of a point beside it that a straight beam gets to."""
+    on, _, each, every, normal, met = _contact(a, b)
+    if not len(on) or joint != 'laser welded':
+        return float(len(on) * each)
+    beside = np.nonzero(~met & (cKDTree(on).query(every, distance_upper_bound=LASER_DEPTH_MM)[0] < np.inf))[0]
+    if len(beside):
+        beside = beside[trimesh.proximity.closest_point(b, every[beside])[1] <= 2 * SOLDER_GAP_MM]
+    if not len(beside):
+        return 0.0
+    both = trimesh.util.concatenate([a, b])
+    seen = np.zeros(len(beside), bool)
+    for tilt in (None, 0, 1, 2):                        # square to the surface, else leaning toward each axis
+        aim = normal[beside].copy()
+        if tilt is not None:
+            for sign in (1.0, -1.0):
+                leant = aim + sign * np.eye(3)[tilt]
+                leant /= np.maximum(np.linalg.norm(leant, axis=1), 1e-9)[:, None]
+                left = np.nonzero(~seen & (np.einsum('ij,ij->i', leant, aim) > 0.5))[0]
+                if len(left):
+                    seen[left] = ~both.ray.intersects_any(every[beside[left]] + 1e-3 * aim[left], leant[left])
+        else:
+            seen = ~both.ray.intersects_any(every[beside] + 1e-3 * aim, aim)
+    mouth = every[beside[seen]]
+    if not len(mouth):
+        return 0.0
+    return float((cKDTree(mouth).query(on)[0] <= LASER_DEPTH_MM).sum() * each)
+
+
+def seam(a: trimesh.Trimesh, b: trimesh.Trimesh) -> tuple[float, bool]:
+    """(mm2 of a within the solder gap of b and facing it, whether the two locate each other). Located: at first order no
+    slide across the way they go in by, and no turn about it, keeps every touching face from running into the other."""
+    on, out, each, *_ = _contact(a, b)
+    if len(on) < 10:
+        return 0.0, False
+    area = float(len(on) * each)
+    way = out.mean(0)                                           # from a into b, over the whole contact
+    if np.linalg.norm(way) < 0.1:                               # wrapped round (a pin in a hole): along its axis
+        way = np.linalg.eigh(out.T @ out)[1][:, 0]
+    way /= np.linalg.norm(way)
+    across = _frame(way)[:2, :3]
+    r = on - on.mean(0)
+    reach = max(float(np.linalg.norm(r, axis=1).max()), 1e-6)
+    pick = np.random.default_rng(0).permutation(len(on))[:1500]
+    # a point of b moving by t + turn * (way x r) runs into a where that goes against a's outward face
+    into = np.c_[out[pick] @ across.T, np.einsum('ij,ij->i', out[pick], np.cross(way, r[pick])) / reach]
+    for k in range(3):
+        for sense in (1, -1):
+            found = linprog(-sense * np.eye(3)[k], A_ub=-into, b_ub=np.full(len(into), 0.02),
+                            bounds=[(-1, 1)] * 3, method='highs')
+            if found.status == 0 and -found.fun > 0.5:
+                return round(area, 2), False
+    return round(area, 2), True
+
+
+def seams_of(plan: Plan) -> list[tuple]:
+    """(a, b, mm2, located) of each pair of castings that are soldered or welded together."""
+    if plan.joint not in ('soldered', 'laser welded'):
+        return []
+    parts = dict(plan.parts)
+    pairs = [(a, b) for a, b, _ in plan.seams] or list(itertools.combinations(parts, 2))
+    found = [(a, b, *seam(parts[a], parts[b])) for a, b in pairs]
+    return [row for row in found if row[2] or plan.seams]
+
+
+# g/cm3 of a part that is not gold, beside export.METALS: carbon spring steel, the handbook value
+OTHER_DENSITY = {'steel': 7.85}
+
+
+def _solid_part(name, mesh) -> m3d.Manifold:
+    try:
+        return seats.trimesh_to_manifold(mesh)
+    except ValueError as why:
+        raise ValueError(f'weight: bought part {name} is not a closed solid, so it cannot be weighed ({why})')
+
+
+def _beyond(casting: m3d.Manifold, solids: list) -> float:
+    """mm3 of these solids, parts that overlap counted once, that the casting does not already hold."""
+    return abs(float((m3d.Manifold.batch_boolean(solids, m3d.OpType.Add) - casting).volume())) if solids else 0.0
+
+
+def bought_mm3(metal: trimesh.Trimesh, findings) -> float:
+    """mm3 of metal in the bought or hand-made parts (the findings: chains, jump rings, pins) that the casting does not
+    already hold. A zone of the casting listed there (a plating) adds none; parts that overlap count once."""
+    solids = [_solid_part(name, mesh) for name, mesh in findings]
+    return _beyond(seats.trimesh_to_manifold(metal), solids) if solids else 0.0
+
+
+def bought_parts(order, metal: trimesh.Trimesh, findings) -> tuple[float, list]:
+    """(grams of gold in the bought parts, [(name, metal, grams)] of those of another metal). A part is the order's gold
+    unless its mesh says another: mesh.metadata['metal'], a key of export.METALS or of OTHER_DENSITY."""
+    if not findings:
+        return 0.0, []
+    casting = seats.trimesh_to_manifold(metal)
+    gold, other = defaultdict(list), []
+    for name, mesh in findings:
+        said = mesh.metadata.get('metal')
+        solid = _solid_part(name, mesh)
+        if said is None:
+            gold[weight.density(order.karat, order.colour)].append(solid)
+            continue
+        dense = export.DENSITY.get(said, OTHER_DENSITY.get(said))
+        if dense is None:
+            raise ValueError(f'weight: bought part {name} says it is {said}, of no known density, so it cannot be weighed')
+        if said.startswith('gold_'):
+            gold[dense].append(solid)
+        else:
+            other.append((name, said, _beyond(casting, [solid]) * dense / 1000))
+    return sum(_beyond(casting, solids) * dense / 1000 for dense, solids in gold.items()), other
+
+
+def not_weighed(assembly, metal: trimesh.Trimesh, findings, fills) -> list[str]:
+    """Names of the worn assembly's loose parts that neither the casting, a finding nor a fill holds: in no weight. A part
+    is held where half of it lies in one of them; its size alone holds nothing, or a twin ring would hide a missing one."""
+    if assembly is None or not assembly.hardware:
+        return []
+    held = [seats.trimesh_to_manifold(metal), *(_solid_part(name, mesh) for name, mesh in findings),
+            *(seats.trimesh_to_manifold(mesh) for _, mesh in fills if mesh.is_watertight)]
+    whole = m3d.Manifold.batch_boolean(held, m3d.OpType.Add)
+    return [name for name, solid in assembly.hardware if (solid ^ whole).volume() <= 0.5 * solid.volume()]
+
+
+def gold_line(order, castings_g: float, bought_g: float) -> str:
+    return (f'gold of the finished piece {castings_g + bought_g:.2f} g: castings {castings_g:.2f} g + bought or hand-made '
+            f'parts {bought_g:.2f} g (taken as the same {order.karat} {order.colour} gold where no other metal is declared)')
+
+
 def parts_list(order, plan: Plan) -> tuple[list[dict], dict]:
     """(one row for each different part with its count and weight, the finished whole: castings, solder, total)."""
     gram = weight.density(order.karat, order.colour) / 1000
@@ -984,20 +1136,36 @@ def parts_list(order, plan: Plan) -> tuple[list[dict], dict]:
     return rows, {'castings_g': round(castings, 3), 'solder_g': round(solder, 3), 'finished_g': round(castings + solder, 3)}
 
 
-def sheet(order, plan: Plan, stones: bool = True, bushes_g: float = 0.0) -> list[str]:
-    """The spec sheet's lines: parts, weights, the finished whole, how they are joined. `stones`: False for a piece with none;
-    `bushes_g`: grams of the bought bushes fixed in it."""
+def sheet(order, plan: Plan, stones=True, bought_g: float = 0.0) -> list[str]:
+    """The spec sheet's lines: parts, weights, the finished whole, how they are joined. `stones`: the piece's stones, or
+    False for a piece with none; `bought_g`: grams of gold in the bought parts fixed in it (bushes among them)."""
     rows, total = parts_list(order, plan)
     out = [f"part {r['name']}: {r['count']} x {r['grams']:.2f} g" + (f" (also {', '.join(r['also'])})" if r['also'] else '')
            for r in rows]
-    out.append(f"finished whole {total['finished_g'] + bushes_g:.2f} g: castings {total['castings_g']:.2f} g + "
-               + (f'bushes {bushes_g:.2f} g + ' if bushes_g else '') + 'solder about '
-               f"{total['solder_g']:.2f} g (our estimate: seam area x {SOLDER_MM:g} mm), before polishing")
-    out += [f'seam: {a} to {b}, {area:.1f} mm2; peg and seat go together one way only; peg left at nominal size, the '
-            'workshop fits it' for a, b, area in plan.seams]
+    if apart := plan.joint is None and len(plan.parts) > 1:
+        out.append(f"{' and '.join(n for n, _ in plan.parts)}: the two of a pair, not joined to one another")
+    solder = '' if apart else f" + solder about {total['solder_g']:.2f} g (our estimate: seam area x {SOLDER_MM:g} mm)"
+    bought = f' + bought or hand-made parts {bought_g:.2f} g' if bought_g else ''
+    out.append(f"finished whole {total['finished_g'] + bought_g:.2f} g: castings {total['castings_g']:.2f} g{bought}{solder}, before polishing")
+    met, parts = seams_of(plan), dict(plan.parts)
+    for a, b, area, located in met:
+        out.append(f'seam: {a} to {b}, faces within {SOLDER_GAP_MM:g} mm: {area:.1f} mm2'
+                   + ('; located: goes together one way only; fitted faces left at nominal size, the workshop fits them'
+                      if located else f'; nothing shows where it belongs, give it a peg or a notch ({a} to {b})'))
+        joined = fused(parts[a], parts[b], plan.joint)
+        how = ('solder fills the whole face' if plan.joint == 'soldered' else
+               f'a laser reaches the edge only, {LASER_DEPTH_MM:g} mm deep (our figure): {joined:.2f} mm2 fuses')
+        holds = joined * SEAM_MPA
+        weak = f'; RISKY: under {SEAM_LOAD_N} N (a 5 kg snag, our load)' if holds < SEAM_LOAD_N else ''
+        out.append(f'seam strength: {a} to {b}, contact {area:.1f} mm2 within {SOLDER_GAP_MM:g}, located: '
+                   f'{"yes" if located else "no"}; {how}: about {float(f"{holds:.2g}"):.0f} N{weak}; dental standard, '
+                   'estimate, not tested')
+    before = {s.extra.get('set_before') for s in (() if isinstance(stones, bool) else stones)} - {None}
+    if before & {n for a, b, *_ in met for n in (a, b, a.split('_', 1)[-1], b.split('_', 1)[-1])}:
+        out.append('join: stones are set before this seam: laser weld it, or put a heat shield on the stones')
     bare = lambda n: n.split('_', 1)[-1]
     out += [f'polish: access at joint {bare(a)} to {bare(b)}: not measured' for a, b in plan.joints]
-    if not plan.joints and len(plan.parts) > 1:
+    if not plan.joints and len(plan.parts) > 1 and not apart:
         out.append(f"polish: access at the joints of {', '.join(n for n, _ in plan.parts)}: not measured")
     steps = [step for step in plan.steps if stones or not step.startswith(('set the stones', 'set the other stones'))]
     out += [f'join: {i}. {step}' for i, step in enumerate(steps, 1)]
