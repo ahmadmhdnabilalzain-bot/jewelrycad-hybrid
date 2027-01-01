@@ -39,8 +39,9 @@ def order_of(order: dict, size: dict | None) -> dict:
     """The app's order (every change applied, `size` as contract.size_of gives it) -> the agent's order.json fields."""
     import job
     import pieces
+    from bench import start
     piece = order.get('piece_type')
-    out = {'karat': order.get('karat') or '18k', 'stone': order.get('stone_type') or 'cz'}
+    out = {'stone': order.get('stone_type') or 'cz'}
     if order.get('gold_colour'):
         out['colour'] = order['gold_colour']
     if piece and piece != 'auto':
@@ -61,7 +62,20 @@ def order_of(order: dict, size: dict | None) -> dict:
             out['length_mm'] = size['length_mm']
     elif size:
         out['inner_diameter_mm'] = job.target_id_mm(size)
+    try:                        # never a guessed metal: the order is asked (after "that is not made", which comes first)
+        out['karat'] = f'{start.karat_of(order)}k'
+    except ValueError as e:
+        raise NotDeliverable(f'which gold? {e}') from e
     return out
+
+
+def sized(order: dict, size: dict | None) -> None:
+    """Refuses an order for a piece that is worn to a size and gives none."""
+    import pieces
+    name = order.get('piece_type')
+    if size is None and name and name != 'auto' and (piece := pieces.ordered(name)).size:
+        what = 'ring size' if piece.size == 'ring' else 'length'
+        raise NotDeliverable(f'what {what}? The order for a {piece.noun} gives none, and none is guessed')
 
 
 # an open camera line: the piece is not sold until a person has settled it (an angle not judged does not hold it)
@@ -246,6 +260,7 @@ def signed_off_files(job_dir: Path, order: dict, size: dict | None) -> tuple[Pat
     """The STL, 3DM and sheet of both versions are the ones signed off, for this order; no picture is needed to say so.
     -> (the accepted try, its handover.json, order.json, the order's fields, what each version was signed off with)."""
     attempt, rep = _signed_off(job_dir)
+    sized(order, size)
     worked, wanted = _read(job_dir / 'order.json'), order_of(order, size)
     wrong = [f'{k} {worked.get(k)!r}, ordered {v!r}' for k, v in wanted.items() if not _same(worked.get(k), v)]
     if wrong:

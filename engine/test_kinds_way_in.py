@@ -87,7 +87,7 @@ def build(photo):
 def handed(root: Path, app: dict, size: dict | None, planted: tuple, kind_id: str, thick: float = 2.5,
            extra: str = '') -> tuple[dict, Path]:
     """(the hand-over's report, the job folder) of one planted piece."""
-    order = H.order_of(app, size)
+    order = H.order_of({'karat': '18k', **app}, size)
     job = root / 'job'
     bench = job / 'bench'
     bench.mkdir(parents=True)
