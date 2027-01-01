@@ -285,3 +285,68 @@ decisions:
     basis: brc_chain_bracelet and cast_link_clearance; our judgement
     agrees: []
     supersedes: []
+
+  hook_and_eye_clasp:
+    question: What wire does a hook and eye clasp need so it does not open?
+    when: hook clasp, hook-and-eye or S clasp on a necklace or bracelet
+    for:
+    - bracelet
+    - necklace
+    - anklet
+    page: agent/skills/clasps.md#Catches and other worn parts
+    answer: Wire 14 to 18 gauge (about 1.6-1.0 mm), work-hardened by rawhide hammer or tumbling; finer is too soft.
+      The engine hook takes 1.2 to 2.2 and, as cast, only 2.2 passes the tug check; measure the chain ends
+    grade: C
+    basis: https://www.interweave.com/article/jewelry/wire-gauge-guide-make-your-own-wire-findings-and-finish-them-properly/
+      opened; engine limits from agent/skills/clasps.md (catches.hook_clasp); mm are the AWG conversion
+    agrees: []
+    supersedes: []
+
+  rope_chain_repair:
+    question: How is a broken gold rope chain repaired?
+    when: rope chain repair, broken or kinked rope chain, hollow rope
+    for:
+    - chain.rope
+    page: agent/skills/wear_repair.md#Chains and links
+    answer: 'Bench job, never a recast: cut out all broken links to two clean ends, mark them, weave back, tack and
+      solder both sides. Hollow rope is better laser welded; crushed sections may not be saved. Ask the workshop;
+      cuts shorten it, so measure'
+    grade: C
+    basis: https://www.ganoksin.com/article/repair-hollow-rope-chain opened (Chuck Kohler); laser welding from a jewelryrepair.com
+      search excerpt
+    agrees: []
+    supersedes: []
+
+  gold_bead_necklace_sizes:
+    question: What gold bead sizes and hole sizes are bought for a bead necklace?
+    when: gold bead necklace, plain or graduated beads, hole for the cord or wire
+    for:
+    - necklace
+    - chain.ball
+    page: agent/skills/necklaces.md
+    answer: 'Buy seamless beads, do not cast. Common 3-10 mm; holes about 1 to 2.5, rising with size (a 14k 4 mm bead:
+      1.5). Gold is usually hollow. Ask the supplier for hole and weight, measure the cord'
+    grade: C
+    basis: https://ottofrei.com/products/round-mirror-bead-with-two-holes opened (4 mm, 1.5 hole); size-to-hole run
+      from search excerpts only (creatingunkamen, namicharms)
+    agrees: []
+    supersedes: []
+
+  jump_ring_on_finished_chain_heat:
+    question: How do I solder a jump ring or end cap onto a finished chain without melting or stiffening it?
+    when: solder jump ring on chain, heat sink, shield the chain, snake chain, rope chain, chain crumples, solder
+      wicks up links
+    for:
+    - chain
+    - necklace
+    - bracelet
+    - anklet
+    page: agent/skills/necklaces.md
+    answer: 'Chain wire may hold low-melting solder, so even 14k chain can crumple: tiny chip, pointed flame, lowest-melting
+      solder of the karat. Hold the chain in steel tweezers as heat sink, a couple of mm exposed. Ochre or investment
+      shields often fail. Ask the maker for laser.'
+    grade: B
+    basis: https://ganoksin.com/article/special-repair-work opened (Brepohl); https://orchid.ganoksin.com/t/soldering-on-snake-chain/19639
+      opened (tweezers); no code holds it
+    agrees: []
+    supersedes: []

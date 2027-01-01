@@ -287,3 +287,123 @@ decisions:
     basis: gulf_hand_ornament; our judgement; measure
     agrees: []
     supersedes: []
+
+  legal_karats_gulf:
+    question: Which gold karats are legal to sell in the UAE, Saudi Arabia, Kuwait, Oman, Bahrain and Qatar?
+    when: legal fineness, hallmark standard, Gulf GCC Emirates Dubai Saudi Kuwait Oman Bahrain Qatar, can we sell
+      9k 14k 18k 21k
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    - style.gulf_bridal
+    page: agent/skills/gulf_work.md
+    answer: 'UAE: 999, 916, 875, 750, 666, 583, 500. Saudi: 999.9, 916, 875, 750. Kuwait: 24k, 916.6, 875, 750. Oman:
+      916, 875, 750. Bahrain: 24k, 22, 21, 18, 14 (585). Qatar: not opened; guides say 22, 21, 18. No 9k or 10k in
+      these lists.'
+    grade: B
+    basis: 'opened: https://uaelegislation.gov.ae/en/legislations/1055/download; https://qanoniah.com/en/File/R3BwpVm2vnpwrAP71AgM0bXra-Implementing-Regulation-of-the-Law-of-Precious-Metals-and-Gemstones
+      (2025 Saudi); https://alitqanlg.com/decree-law-no-23-of-1980-precious-metals; https://tejarah.gov.om/en/media/news/pqschjhv67ablbq8ujznu9zf;
+      https://sijilat.bh/temp/Doc/%D9%85%D8%B3%D8%AA%D9%86%D8%AF%204%20-%20%D8%A7%D9%84%D8%A3%D8%B3%D8%A6%D9%84%D8%A9%20%D8%A7%D9%84%D8%B4%D8%A7%D8%B3%D8%B9%D8%A9%20FAQ%20EN%20&%20AR.pdf
+      (Bahrain). Qatar is search excerpt only. no code holds it'
+    agrees: []
+    supersedes: []
+
+  solder_fineness_by_law:
+    question: What fineness must gold solder be so that a soldered piece still passes assay?
+    when: solder karat, assay fails, tolerance, 22k solder, 21k solder, Kuwait Saudi Turkey
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/assembly.md#Solder and laser joints
+    answer: 'Kuwait: 22k work takes solder of at least 840; 21k and 18k at least 750. Saudi: all parts, solder included,
+      not below the stamp. Turkey: at most 2 per thousand short on soldered work. US: 3 per thousand without solder,
+      7 with.'
+    grade: B
+    basis: 'opened: https://alitqanlg.com/decree-law-no-23-of-1980-precious-metals (art. 4); https://qanoniah.com/en/File/R3BwpVm2vnpwrAP71AgM0bXra-Implementing-Regulation-of-the-Law-of-Precious-Metals-and-Gemstones
+      (art. 5); https://resmigazete.gov.tr/eskiler/2018/04/20180418-7.htm (art. 12); https://www.law.cornell.edu/cfr/text/16/23.3
+      (footnote 32). no code holds it'
+    agrees: []
+    supersedes: []
+
+  coin_sovereign_size:
+    question: What diameter and weight is a British gold sovereign or half sovereign (lira englizi, ginee, ginni)
+      for a coin bezel or frame?
+    when: a sovereign, half sovereign or English gold pound coin is mounted as a pendant, ring or bracelet charm
+    for:
+    - pendant.medallion
+    - pendant.charm
+    - style.gulf_bridal
+    page: agent/skills/gulf_work.md#5. Coins, beads, pearls
+    answer: 'Royal Mint: sovereign 22.05 mm, 7.99 g; half sovereign 19.30 mm, 3.99 g; quarter 13.50 mm, 2.00 g; 916.67
+      gold. Older issues differ slightly in listed weight, and thickness was not found: measure the customer''s coin,
+      then frame it as pend_coin_frame. Never model the coin'
+    grade: B
+    basis: https://royalmint.com/sovereign/all/the-sovereign-2027-three-coin-gold-proof-set opened (Royal Mint product
+      specification, 2027 issue); no code holds it
+    agrees: []
+    supersedes: []
+
+  coin_maria_theresa_thaler_size:
+    question: What size and weight is a Maria Theresa thaler (taler, riyal nimsawi, fransi, Austrian silver coin)
+      for a frame?
+    when: a thaler is hung on a Najdi, Gulf, Yemeni or bedouin style necklace or pendant
+    for:
+    - pendant.medallion
+    - style.najdi
+    - style.gulf_bridal
+    page: agent/skills/gulf_work.md#5. Coins, beads, pearls
+    answer: 'Austrian Mint restrike: silver 833.3, 28.07 g, diameter 42 mm, dated 1780, raised lettered edge. Old
+      strikes and copies may differ and no official thickness was found: measure diameter and thickness of the coin
+      in hand before the frame. The frame lip must clear the edge lettering; never model the coin'
+    short: 'Austrian Mint: silver 833.3, 28.07 g, 42 mm, 1780, lettered edge. Old strikes may differ, no official
+      thickness: measure diameter and thickness first. Lip clears edge lettering; never model the coin.'
+    grade: B
+    basis: https://muenzeoesterreich.com/en/products/maria-theresa-taler-silver-uncirculated opened (Austrian Mint);
+      edge clearance is our judgement; measure; no code holds it
+    agrees: []
+    supersedes: []
+
+  gulf_falcon_state_emblem:
+    question: May I put the UAE falcon emblem (national emblem, state crest, shiar) on a jewellery piece?
+    when: a customer's photo or order shows the Emirati coat of arms falcon, or another state's falcon crest
+    for:
+    - style.gulf_bridal
+    - pendant.medallion
+    page: agent/skills/gulf_work.md#5. Coins, beads, pearls
+    answer: 'Not for sale without permission: UAE Federal Law 7 of 1972, Article 3, bars commercial use of the emblem
+      without the President''s permission; it was amended later. Draw a free falcon with no flag disc, stars or name
+      scroll, or ask the customer for written permission. Check other states'' emblems the same way: ask'
+    short: 'Not without permission: UAE Federal Law 7 of 1972 Article 3 bars commercial emblem use without the President''s
+      permission (amended later). Draw a free falcon, no flag disc, stars or scroll, or ask written permission.'
+    grade: C
+    basis: https://uaelegislation.gov.ae/en/legislations/1989/download opened (original 1972 text); the amendment
+      (Law 3 of 2010) seen only in a search excerpt; ask a local lawyer
+    agrees: []
+    supersedes: []
+
+  gulf_falcon_pendant:
+    question: How is a falcon pendant (saqr, shaheen) for a Gulf customer posed and built?
+    when: a falcon, hawk or falconry pendant is ordered
+    for:
+    - style.gulf_bridal
+    - pendant.medallion
+    page: agent/skills/animals.md#A whole bird or insect
+    answer: 'Ask which pose: head, standing on its perch (wakir), or wings spread; and hooded with the burqa (leather
+      hood) or bare-headed. Take proportions from the customer''s photo, keep beak, talons and wing tips joined and
+      thick enough to cast, hang so it sits level, and check the figure concern in isl_motifs_to_take_care. Size:
+      pend_size_by_type; measure'
+    short: 'Ask pose: head, on perch (wakir), or wings spread; hooded (burqa) or bare. Proportions from photo; beak,
+      talons, wing tips joined and castable; hang level; see isl_motifs_to_take_care, pend_size_by_type; measure.'
+    grade: C
+    basis: https://littlemajlis.com/products/leather-charm-falcon opened (hood and perch names); build points are
+      our judgement; ask the customer and measure
+    agrees: []
+    supersedes: []

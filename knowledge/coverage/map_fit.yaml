@@ -13,5 +13,5 @@ places:
   state: weak
 - decision: what is promised on size and weight
   axes: [grams, mm]
-  rows: [size_told_to_customer, weight_told_to_customer, casting_size_tolerance]
+  rows: [size_told_to_customer, weight_told_to_customer, casting_size_tolerance, quote_margin_and_range]
   state: weak

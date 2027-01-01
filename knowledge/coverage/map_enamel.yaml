@@ -30,4 +30,5 @@ places:
 - decision: enamel on a pendant
   axes: [depth]
   rows: [enamel_on_a_pendant]
+  only: [pendant, necklace]
   state: weak
