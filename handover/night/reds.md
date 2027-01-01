@@ -13,8 +13,10 @@
 - Third round: step-cut claw tabs lie on the crown (side stones passed on one machine only) and `to_mesh` collapses a
   2.5 um pinch (C0045) `96b28d6f`; box clasp vent 2.0 mm, proved on the written STL files.
 - Box clasp seats: all cut at one level; the 0.008 mm was the check reading a hinge root beside the wall.
-- Box clasp 4.3-5 mm wide bent its spring 0.6-0.8 % (limit 0.42): `plan()` now lengthens the box (4.3 mm: 9.7 -> 11.3).
-  `joints.box_clasp.closure()` declares it to `bench.closures`; passes on the written box and tongue.
+- Box clasp 4.3-5 mm strain: one sizing, merge-b's `plan()` (wider box with a guide). My lengthening never fired; dropped.
+- A guided box (4.3 and up) unvented passes `hole.blind_deep` and `hollow.drain`: the gate does not read flat wells.
+  The vent is built at every width and proved by probe at 4.3; the gate itself is not changed.
+- `joints.box_clasp.closure()` declares the clasp to `bench.closures`; passes on the written box and tongue.
 
 ## Not done / found
 - Line bracelet: written laid out flat, so its clasp is never shut in the file and `Closure` cannot be measured there.
