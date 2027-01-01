@@ -101,7 +101,7 @@ arm's turns too level, the right band's last turn short on its inner side. This 
 - Flow: standard 3 masses want their own feeder, light 1, none severe. Gates on the sheet.
 - Walls round the hollows: declared 0.8 mm (standard) and 0.65 mm (light), both held.
 - One place under 0.5 mm in both: 0.4 mm of gold between cartouche and border on the right, as in the photo. Named on the sheet.
-- Rubber mould: 18 % (standard) and 41 % (light, its hollow counted) of the skin is shaded from both halves; print it, or the mould maker cuts round it.
+- Rubber mould: 18 % (standard) and 41 % (light) of the skin is shaded from both halves; print it, or the mould maker cuts round it.
 - Shank and bezel are declared as the two castings (`Piece.castings`), in both weights.
 - Finishing: both castings are polished apart, before the pins; the hollow is not polished.
 - Nothing has been cast.
