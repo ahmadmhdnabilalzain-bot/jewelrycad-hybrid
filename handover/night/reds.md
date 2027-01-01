@@ -24,7 +24,7 @@
 - `split._laid_out` names equal parts by volume only: a pressed left hinge is told as "hoop_l and arm_r".
 - Printer turn bar (5 deg) still fails: halo stud 7.5, chandelier 8.45, climber 5.64 (`test_earrings` CASES).
 - Sculpted hoop closure (`earring.py`) has no sign-off test.
-- Hollow ram: handed to the ram session (saw teeth).
+- Hollow ram: handed to the ram session (saw teeth). **Export pegs:** `export.seal_pinches` fills every point where two skins only kiss with a peg; between twisted wires 0.02 mm into each other three stood 0.08 mm proud of the surface (met451068, its old shape) and the sign-off refused it. Not mended.
 - `wall.hollow` table: panther, neck10010, ring008, met446732 not measured (need the real photo). rg154 (cbab8f78)
   passes and rg173 warns 0.43 under old and new rule alike.
 - web/: no cufflinks or tie bar in its list. `bench/start.py` `ASSUMED_MM` lacks both.

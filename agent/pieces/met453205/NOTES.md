@@ -11,7 +11,9 @@
 - `photo.yaml` names the museum's whole picture with the seal's outline; the build takes that one or the cut-down one.
 - Two sprues: the main one on the ball, a second where the stem meets the plate. Never on the face.
 - The three slits beside the ball's hole are left out as wear or casting tears: the museum's record says only "Silver; cast and engraved" (collection API, object 453205); its web page could not be read.
-- `mended.jpg`: the places two judges named, photo beside build.
+- `mended.jpg`: the places three judges named, photo beside build.
+- The hook of number 14 (`hook.jpg`, 8 times): a bright ridge 0.05 to 0.1 mm wide runs between hook and line, darkened in two spots, so it is built apart. The side photos are too slanting or too coarse there to tell.
+- Two kinds of dot, as on the photo: four-pointed stars and round punched pits. The pits are drawn to their rim, lit wall counted, read by eye at 8 times; the writing check takes those 16 outlines from us, so it does not prove them.
 - Depth of the cuts is ours, 0.32 mm: one light does not tell it.
 - The tool for the writing is `bench.traced`: it cuts a slice of the finished metal and compares it with the photo, stroke by stroke. A fault stops the build. Its limit: it compares area and counts strokes, so "0 faults" does not see a round bowl cut square (863, 745 was signed so once). `graver.pockets` lists such places; all small letters were then looked at by eye, photo beside cut.
 - **Stem and ball are read on the museum's two other pictures** (DP304313 three-quarter, sf1983-135-11b narrow side). Each picture's camera was solved by laying our own cuts over its writing (correlation 0.73 and 0.72; the opposite tilt gives 0.57). The stem's edges then lie within 0.05 mm of both, the ball within 0.18. First version: 14 degrees off in its turn, and too thick.
