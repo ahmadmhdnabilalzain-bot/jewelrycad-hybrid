@@ -28,6 +28,7 @@ from scipy.spatial.transform import Rotation  # noqa: E402
 import detail  # noqa: E402
 import form  # noqa: E402
 import metal as rams  # noqa: E402
+import weight  # noqa: E402
 from bench import checklist, clay, locks, look, versions  # noqa: E402
 from bench.camera import Camera  # noqa: E402
 from bench.piece import Piece, own_photo  # noqa: E402
@@ -54,18 +55,19 @@ def camera() -> Camera:
     return Camera(TURN.T, float(-SEEN.t[2]), float(SEEN.f), *map(float, SEEN.c), 2000, 1852, overlap=OVERLAP)
 
 
-def gold(light: bool) -> trimesh.Trimesh:
-    """The finished casting in the sculptor's frame."""
+def gold(light: bool) -> tuple[trimesh.Trimesh, list]:
+    """The finished casting in the sculptor's frame, and the plugs that close a hollow one's drains, as fitted: [(name, mesh)]."""
     coarse = form.build(.1)
     fine = detail.lay(coarse)
     solid = clay.Clay(fine.f, fine.lo, fine.step)
+    closed = [(name, sits) for name, _, sits in rams.plugs(solid)] if light else []
     if light:
         plain = clay.Clay(rams.gaussian_filter(coarse.f, rams.BLUR / coarse.step).astype(np.float32), coarse.lo, coarse.step)
         solid = rams.taken_out(solid, rams.hollowed(plain)[0], plain.step)
     done = locks.finish(solid)[0]
     del coarse, fine, solid
     give_back()
-    return done
+    return done, closed
 
 
 def give_back() -> None:
@@ -78,7 +80,7 @@ def give_back() -> None:
 def build(photo: Path, light: bool = False) -> Piece:
     """`photo` only names what the numbers were read from. `light`: the skull hollow, the same skin."""
     own_photo(photo, MARK)
-    cast = gold(light)
+    cast, closed = gold(light)
     sprues = rams.fed(cast, 'hollow' if light else 'solid')[1]
     remarks = ['sprues, all on the back: ' + '; '.join(
         f"{s['where']} {s['mm_across']} mm at {hung(s['at_mm']).round(1).tolist()}" for s in sprues)]
@@ -97,13 +99,31 @@ def build(photo: Path, light: bool = False) -> Piece:
                             bail=checklist.Bail(tuple(hung([LOOP_X, *middle]).tolist()), 'X', CHAIN_MM))
     if light:
         order = replace(order, wall_mm=THINNEST, hollow='skull, two drains')
-    return Piece(cast, [], order, camera(), [], remarks=tuple(remarks))
+    closed = [(name, trimesh.Trimesh(hung(m.vertices), m.faces, process=False)) for name, m in closed]
+    if closed:
+        head, more = (sum(abs(m.volume) for m in some) * weight.density(order.karat, order.colour) / 1000 for some in ([cast], [m for _, m in closed]))
+        remarks.append(f'weight: the casting {head:.2f} g, its two plugs fitted and filed {more:.2f} g, together {head + more:.2f} g. The plugs are drawn in the 3DM; '
+                       'plugs/ holds each as it is turned, with a grip to saw off, and as it sits')
+    return Piece(cast, [], order, camera(), [], findings=closed, remarks=tuple(remarks))
+
+
+def write_plugs(closed, out: Path) -> None:
+    """Each plug as STL beside the castings, never among them: as it sits, and as it is turned."""
+    out.mkdir(parents=True, exist_ok=True)
+    for name, sits in closed:
+        a, d = rams.DRAINS[rams.PLUGS.index(name)]
+        long = float(((sits.vertices - hung(a)) @ (TURN @ (np.array(d) / np.linalg.norm(d)))).max())
+        raw = rams.rod(name, long)
+        sits.export(out / f'{name.replace(" ", "_")}_fitted.stl')
+        trimesh.Trimesh(hung(raw.vertices), raw.faces, process=False).export(out / f'{name.replace(" ", "_")}_as_turned.stl')
 
 
 def main(photo: str, out: str) -> int:
     out = Path(out)
     piece = build(Path(photo))
-    made = versions.two_versions(piece, out, lighter=build(Path(photo), light=True), photo=None)
+    lighter = build(Path(photo), light=True)
+    write_plugs(lighter.findings, out / 'plugs')
+    made = versions.two_versions(piece, out, lighter=lighter, photo=None)
     for name in ('standard', 'lightweight'):
         if rep := made[name]:
             print(name, '| castable', rep['castable'], '| grams', rep['grams'], '| size', rep['size_mm'], '| faces', rep['faces'])

@@ -24,7 +24,8 @@ BLUR = .07                     # mm, the same last smoothing as `Clay.mesh`: the
 WALL = 2.                      # mm. 1.5 left 4 to 8 masses that thin wall cannot feed, whatever the sprues; 2 none
 ROOTS, TAPER = 3., 1.          # the room reaches (ROOTS - WALL / TAPER) mm past the bare skull at most, and closes gently: TAPER mm of depth for each mm outwards
 # where loop, horns, cobra and ears meet the skull the wall is thinner inside, else lumps stay there that nothing feeds: middle, reach, mm less
-THINNER = [((-.4, 3.3, -3.7), (3.2, 2.4, 4.6), .6), ((4.2, -1.3, -4.4), (2.2, 2.4, 2.8), .5), ((-4.8, -1.6, -3.), (2.2, 2.4, 2.8), .5), ((-4.6, 3.2, -1.1), (1.7, 1.8, 1.8), .5)]
+THINNER = [((-.4, 3.3, -3.7), (3.2, 2.4, 4.6), .6), ((4.2, -1.3, -4.4), (2.2, 2.4, 2.8), .5), ((-4.8, -1.6, -3.), (2.2, 2.4, 2.8), .5), ((-4.6, 3.2, -1.1), (1.7, 1.8, 1.8), .5),
+           ((-5.6, .3, 2.1), (2.2, 2., 2.), .4)]           # and behind the left brow, whose lump the eye's cut parts from the wall
 DRAIN, WIDER = 2.2, .15        # mm at the room; the check asks for 2.0. The bore opens outwards, .15 mm of radius for each mm: 2.8 mm at the skin, so a turned plug wedges and cannot fall in
 AWAY = 0, -.755, -.656         # towards the chest when the amulet hangs from its loop (agent/pieces/met547771): the jaw lies flat on it
 # where the bore leaves the room, and which way out: high on the nape and under the jaw, 11 mm apart, with the core's own weight between them (4 and 15 mm
@@ -94,11 +95,21 @@ def turned(profile, place, way):
     return m
 
 
+PLUGS = ('nape plug', 'jaw plug')                             # in DRAINS' order
+
+
+def rod(name, long):
+    """A plug as it is turned: its taper from .4 to `long` mm along the drain, half a millimetre over, and a grip to hold it by."""
+    a, d = DRAINS[PLUGS.index(name)]
+    r = lambda t: DRAIN / 2 + WIDER * t - PLAY
+    return turned([(.4, r(.4)), (long + .5, r(long + .5)), (long + .5, GRIP[1] / 2), (long + .5 + GRIP[0], GRIP[1] / 2)], a, np.array(d) / np.linalg.norm(d))
+
+
 def plugs(solid):
     """[(name, as it is turned, as it sits with its grip gone and filed to the skin)]: the two taper plugs that close the drains. `solid`: the field
     whose skin they end in."""
     made = []
-    for name, (a, d) in zip(('nape plug', 'jaw plug'), DRAINS):
+    for name, (a, d) in zip(PLUGS, DRAINS):
         d = np.array(d) / np.linalg.norm(d)
         u = np.cross(d, (1, 0, 0))
         u /= np.linalg.norm(u)
@@ -114,7 +125,7 @@ def plugs(solid):
         tops = [(skin_at(q), q) for q in np.linspace(1, .05, 20)]
         long = float(max(h.max() for h, _ in tops))
         sits = turned([(.4, bore(.4))] + [(h, q * bore(h)) for h, q in tops], a, d)
-        made.append((name, turned([(.4, bore(.4)), (long + .5, bore(long + .5)), (long + .5, GRIP[1] / 2), (long + .5 + GRIP[0], GRIP[1] / 2)], a, d), sits))
+        made.append((name, rod(name, long), sits))
     return made
 
 
@@ -131,9 +142,10 @@ def taken_out(solid, room, step):
 # The feeding plan: round sprues on the back, which no photo shows and the wearer does not see; all run into one runner behind the piece.
 # Name, where it stands (mm, x and y; it runs straight back; the horns' two on their plain inner side, off the ribs: place, way out), how deep it goes in (mm), mm across: solid, hollow (0: not needed)
 FEEDERS = [('back of the sun disc', (-.8, 16.4), .9, 4.4, 4.4), ("back of the cobra's neck", (-.7, 12.6), 1., 5.2, 4.8), ('behind the hood, beside the loop', (1.2, 9.2), 1., 5.2, 0), ('back of the skull', (1.6, -5.2), .9, 5.5, 0),
-           ('foot of the loop', (-.7, 1.6), 2.5, 5.5, 5.2), ('inner side of the right horn, under the ear', (9.57, -4.24, -6.17), (-.72, 0, -.69), 1.2, 4.8, 4.8), ('inner side of the left horn', (-11.1, -2.6, -8.2), (.5, -.31, -.81), .9, 4.9, 4.9)]
+           ('inner side of the right horn, above the ear', (8.98, 3.04, -9.96), (-.71, 0, -.71), 1.2, 4.8, 0),
+           ('foot of the loop', (-.7, 1.6), 2.5, 6., 5.2), ('inner side of the right horn, under the ear', (9.57, -4.24, -6.17), (-.72, 0, -.69), 1.2, 5.3, 5.3), ('inner side of the left horn', (-11.1, -2.6, -8.2), (.5, -.31, -.81), .9, 4.9, 4.9)]
 LEG = 5.                                                   # mm: a sprue on a slanting place first stands off along its own way, then runs back
-RUNNER, THICK = -23., 6.                                    # mm behind the piece's middle, mm across
+RUNNER, THICK = -23., 6.6                                    # mm behind the piece's middle, mm across
 
 
 def fed(metal, name):
@@ -188,10 +200,10 @@ if __name__ == '__main__':
         if name == 'hollow':
             import seats
             whole = seats.trimesh_to_manifold(metal)
-            for what, rod, sits in plugs(solid):
-                rod.export(out / f'{what.replace(" ", "_")}.stl')
+            for what, raw, sits in plugs(solid):
+                raw.export(out / f'{what.replace(" ", "_")}.stl')
                 sits.export(out / f'{what.replace(" ", "_")}_fitted.stl')
-                print(what, 'closed', rod.is_watertight, sits.is_watertight, 'fitted mm3', round(sits.volume, 2), 'in the gold mm3', round((seats.trimesh_to_manifold(sits) ^ whole).volume(), 4))
+                print(what, 'closed', raw.is_watertight, sits.is_watertight, 'fitted mm3', round(sits.volume, 2), 'in the gold mm3', round((seats.trimesh_to_manifold(sits) ^ whole).volume(), 4))
         print(name, 'locks.finish', report, 'closed', metal.is_watertight, 'bodies', metal.body_count, metal.extents.round(2), flush=True)
         np.savez(out / f'{name}.npz', v=metal.vertices, f=metal.faces, n=metal.vertex_normals)
         metal.export(out / f'{name}.stl')
