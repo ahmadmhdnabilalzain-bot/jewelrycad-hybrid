@@ -55,6 +55,39 @@ def test_metal_along_an_axis_as_one_ray_at_a_time():
             assert (got != want).sum() == 0 and 200 < want.sum() < 3800, ((got != want).sum(), want.sum())
 
 
+def test_a_kept_solid_answers_as_a_new_one_and_never_for_a_changed_mesh():
+    built, calls = rays._built, []
+    rays._built = lambda mesh: calls.append(1) or built(mesh)
+    try:
+        mesh = trimesh.creation.torus(9.0, 1.3, major_sections=90, minor_sections=40)
+        points, face = trimesh.sample.sample_surface(mesh, 100, seed=2)
+        inward = -mesh.face_normals[face]
+        first, again = (rays.first_hit(mesh, points + 1e-4 * inward, inward) for _ in range(2))
+        assert len(calls) == 1 and all(np.array_equal(a, b) for a, b in zip(first, again)), calls
+        start, up = np.array([[9., 0, -40]]), np.array([[0, 0, 1.]])
+        before = rays.first_hit(mesh, start, up)[0][0]
+        mesh.vertices[:, 2] += 5                     # written into the same array
+        assert abs(rays.first_hit(mesh, start, up)[0][0] - before - 5) < 1e-4
+        mesh.apply_translation([0, 0, 2])
+        assert abs(rays.first_hit(mesh, start, up)[0][0] - before - 7) < 1e-4
+        mesh.update_faces(np.arange(len(mesh.faces)) > 0)       # no closed solid any more
+        assert rays._solid(mesh) is None
+    finally:
+        rays._built = built
+
+
+def test_few_solids_are_kept_and_none_outlives_its_mesh():
+    import gc
+    boxes = [trimesh.creation.box((2, 2, 2 + k)) for k in range(5)]
+    for box in boxes:
+        rays.first_hit(box, np.array([[0, 0, 0.]]), np.array([[0, 0, 1.]]))
+        assert len(rays._kept) <= rays.KEEP
+    assert [k[0]() is b for k, b in zip(rays._kept, boxes[-rays.KEEP:])] == [True] * rays.KEEP
+    del box, boxes
+    gc.collect()
+    assert not rays._kept
+
+
 def test_metal_along_with_nothing_to_ask():
     above, below = rays.metal_along(trimesh.creation.box((2, 2, 2)), np.zeros((0, 3)), [0, 0, 1.])
     assert len(above) == len(below) == 0
