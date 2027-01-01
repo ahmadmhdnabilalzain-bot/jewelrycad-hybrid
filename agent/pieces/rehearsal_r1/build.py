@@ -42,20 +42,19 @@ FOOT_PX = ((645, 779), (632, 946))     # the foot's bar at its thickest: upper a
 
 # the shank as the photo's outline shows it: (inner x, y, outer x, y) px, from the left knob round the foot to the right one.
 # On the arms each pair lies on one turn of wire: the turns are stacked nearly level, not square to the arm
-SHANK_PX = [(419, 434, 344, 411), (411, 470, 328, 450), (406, 505, 317, 495), (399, 556, 307, 556), (402, 606, 303, 622),
-            (423, 655, 307, 680), (453, 700, 313, 733), (476, 734, 330, 762), (502, 752, 372, 818), (540, 765, 436, 877),
-            (590, 773, 520, 924), (645, 779, 632, 946), (705, 774, 742, 926), (748, 765, 831, 885), (774, 752, 903, 811),
-            (770, 757, 940, 772), (807, 716, 947, 738), (853, 664, 961, 681), (874, 590, 966, 597), (876, 540, 964, 541),
-            (878, 495, 960, 491), (880, 450, 955, 434)]
+SHANK_PX = [(416, 448, 349, 398), (409, 485, 333, 437), (404, 517, 320, 484), (400, 565, 308, 547), (406, 616, 304, 612), (432, 668, 306, 667),
+            (462, 713, 311, 719), (487, 741, 330, 762), (517, 758, 386, 833), (550, 767, 455, 890), (585, 773, 536, 929), (619, 778, 625, 946),
+            (654, 779, 714, 933), (688, 777, 799, 904), (723, 771, 869, 850), (757, 761, 930, 782), (807, 716, 947, 738), (853, 664, 961, 681),
+            (874, 590, 966, 597), (876, 540, 964, 541), (878, 495, 960, 491), (880, 450, 955, 434)]
 WRAPPED_TO, WRAPPED_FROM = 7, 15      # rows of SHANK_PX that hold the last turn, left and right
 WIRE_PITCH_MM, WIRE_DEEP_MM = 0.62, 0.42
 WIRE_WIDE_MM = 0.485                   # each turn a round wire of its own; the gap beside it is as narrow as printers hold
 WIRE_WORN = 0.2                       # the old wire is flattened here and there: a crown stands up to this share lower or higher
 DARK_UNDER_MM = 0.18                 # the soot of the years sits this far under the crowns and deeper
 VALLEY_BALL_MM = 0.115                 # radius of the ball that reaches every valley's floor: nothing finer than printers hold
-WRAP_MEETS = 0.5, 0.5                  # where round the arm the winding runs into its level last turn under the knob, in turns from the finger's side
+WRAP_TURNS = 32.5, 31.5               # on each arm; the half lets the winding run into its level last turn under the knob opposite the finger's side
 WRAP_DIPS_MM = 0.5                    # the lower turns dip towards the viewer: their sag grows towards the foot
-CREASE_MM, CREASE_AT_DEG = 0.35, 290  # the foot's lengthwise groove
+CREASE_MM, CREASE_AT_DEG, CREASE_RUNS_IN_MM = 0.35, 290, 6.0  # the foot's lengthwise groove: it comes up out of nothing below the wire, slowly, or a polished foot shows a wave
 # knob ends from the wire up: (y, outer x, middle of the section x, half depth) px; the face towards the bezel cuts them
 KNOB_PX = [(441, 374, 386, 10), (438, 365, 388, 26), (431, 359, 391, 37), (420, 356, 396, 43), (408, 356, 403, 45), (397, 358, 411, 46),
            (385, 360, 416, 46), (365, 364, 423, 46), (345, 371, 429, 43), (326, 381, 434, 37), (312, 394, 438, 29), (304, 410, 440, 18),
@@ -63,6 +62,7 @@ KNOB_PX = [(441, 374, 386, 10), (438, 365, 388, 26), (431, 359, 391, 37), (420, 
 KNOB_RIGHT_PX = [(452, 924, 909, 10), (449, 933, 907, 26), (442, 939, 903, 37), (431, 942, 898, 43), (420, 942, 893, 45), (410, 941, 886, 46),
                  (398, 940, 882, 46), (378, 938, 875, 46), (358, 933, 869, 43), (339, 924, 864, 37), (325, 911, 860, 29), (317, 896, 858, 18),
                  (314, 882, 858, 7)]
+DIPS_IN_MM = 4.0                      # over this way the bare foot sinks in under the last turn
 FOOT_Z_MM = 13.0                      # below this the knob draws in to the arm's end
 FACE_ROUND_MM = 0.28                  # the knob's flat face rolls over into its dome, and its foot into the arm
 KNOB_PLAY_MM = 0.40                   # beside the bezel, as wide as the photo's dark gap
@@ -75,6 +75,7 @@ BUSH_FLOOR_MM, BUSH_VENT_MM = 0.5, 0.5  # the bezel bush's closed inner end, and
 PIN_PLAY_MM = 0.1                     # between a pin's tip and that floor
 ARM_WAY_MM = 2.06                     # from the knob's hole down into the arm
 SHELL_MM = 1.45                       # light shank: under the bar's plain skin
+KNEE_IN_MM = 0.35, 0.15                 # left, right: the way down bends this far in from the arm's middle, midway between the wire's valleys
 THIN_WALL_MM = 0.8, 0.65              # standard, light: the thinnest wall round a hollow, under a cut or a valley of the wire
 
 _E, _R = np.radians(LOOKS_DOWN_DEG), np.radians(ROLL_DEG)
@@ -590,7 +591,7 @@ class _Shank:
         for _ in range(3):                                                       # the bare foot is one even swell, and no smaller for it
             even += ndimage.gaussian_filter1d(f - even, 2.4 / SHANK_STEP_MM, axis=0, mode='nearest')
         f = ndimage.gaussian_filter1d(f, 0.5 / SHANK_STEP_MM, axis=0, mode='nearest')
-        on_foot = np.clip((np.minimum(self.arc - s[WRAPPED_TO], s[WRAPPED_FROM] - self.arc) + 2.0) / 3.5, 0, 1)[:, None]
+        on_foot = np.clip((np.minimum(self.arc - s[WRAPPED_TO], s[WRAPPED_FROM] - self.arc) + 5.0) / 3.5, 0, 1)[:, None]
         f += on_foot * on_foot * (3 - 2 * on_foot) * (even - f)
         self.mid, self.chord = f[:, :2], f[:, 2:]
         self.wire = None
@@ -606,18 +607,17 @@ class _Shank:
         hand = np.random.default_rng(SEED)
         out, there = np.full((len(self.arc), len(a)), -np.inf), np.zeros((len(self.arc), len(a)))
         bare = np.full(out.shape, np.inf)
-        for up, meets in ((self.arc[self.left] - self.arc, WRAP_MEETS[0]), (self.arc - self.arc[self.right], WRAP_MEETS[1])):
-            whole = up.max() / WIRE_PITCH_MM
-            up = up * (np.round(whole - meets) + meets) / whole
+        for up, turns in ((self.arc[self.left] - self.arc, WRAP_TURNS[0]), (self.arc - self.arc[self.right], WRAP_TURNS[1])):
+            up = up * turns * WIRE_PITCH_MM / up.max()
             uneven = ndimage.gaussian_filter1d(hand.standard_normal(len(up)), 0.9 / SHANK_STEP_MM)
             wave = sum(0.05 * np.sin(k * a + p) for k, p in ((1, hand.uniform(0, 6)), (2, hand.uniform(0, 6))))
-            level = up[:, None] + 0.07 * (uneven / uneven.std())[:, None] + wave
-            level = level + WRAP_DIPS_MM * np.clip(1 - up / 14, 0, 1)[:, None] * -np.sin(a)[None]
+            calm = up[:, None] + wave + WRAP_DIPS_MM * np.clip(1 - up / 14, 0, 1)[:, None] * -np.sin(a)[None]
+            level = calm + 0.07 * (uneven / uneven.std())[:, None]                 # the hand's unevenness is the wire's alone
             w = level - WIRE_PITCH_MM * a[None] / (2 * np.pi)
             tail = np.clip(a / np.radians(70), 0, 1)
             tail = np.where(w < WIRE_PITCH_MM, tail * tail * (3 - 2 * tail), 1)  # the cut end is burnished down into the foot
             out, there = np.maximum(out, w), np.maximum(there, np.where(w > 0, tail, 0))
-            bare = np.minimum(bare, np.clip(-level, 0, None))
+            bare = np.minimum(bare, np.clip(-calm, 0, None))
         return out, there, bare
 
     def rings(self, off: float = 0.0, wound: bool = True) -> np.ndarray:
@@ -633,9 +633,9 @@ class _Shank:
             u = np.where(w > 0, 2 * np.mod(w, WIRE_PITCH_MM) / WIRE_PITCH_MM - 1, -1)
             core = 0.02 - WIRE_DEEP_MM
             lift += np.where(w > 0, core + there * _wire_height(u) * self._worn(w, a), np.maximum(core, -0.22))
-            lift += 0.25 * (1 - np.exp(-(bare / 1.9) ** 2))                              # the foot goes in under the last turn without a kink; its crease runs on in under it
+            lift += 0.25 * (1 - np.exp(-(bare / DIPS_IN_MM) ** 2))                              # the foot goes in under the last turn without a kink; its crease runs on in under it
             e = np.angle(np.exp(1j * (a - np.radians(CREASE_AT_DEG))))
-            lift -= CREASE_MM * (1 - np.exp(-np.clip(-w, 0, 50) / 0.1)) * np.exp(-(e / 0.34) ** 2)[None]
+            lift -= CREASE_MM * (1 - np.exp(-(bare / CREASE_RUNS_IN_MM) ** 2)) * np.exp(-(e / 0.34) ** 2)[None]
             end = np.minimum(self.arc, self.arc[-1] - self.arc)[:, None]              # under each knob the last turn is round
             v = np.clip(2 * end / WIRE_PITCH_MM - 1, -1, 1)
             last = core + _wire_height(v)
@@ -737,7 +737,7 @@ def _way_out(bar: _Shank, side: int, tube_end: int) -> m3d.Manifold:
     face = BOX_X[0] - KNOB_PLAY_MM if side < 0 else BOX_X[1] + KNOB_PLAY_MM
     deep = face + side * (KNOB_BUSH_MM + 0.2)
     top, (x, z) = bar.mid[0 if side < 0 else -1], bar.mid[tube_end]
-    stops = [(face + side * 1.35, PIVOT_Z - 0.65), (top[0] - side * 0.35, top[1] - 0.05), (x, z)]       # low enough to leave the pin its outer seat
+    stops = [(face + side * 1.35, PIVOT_Z - 0.65), (top[0] - side * KNEE_IN_MM[side > 0], top[1] - 0.05), (x, z)]       # low enough to leave the pin its outer seat
     balls = [m3d.Manifold.sphere(ARM_WAY_MM / 2, 64).translate((float(a), 0, float(b))) for a, b in stops]
     return m3d.Manifold.batch_hull(balls[:2]) + m3d.Manifold.batch_hull(balls[1:]) + _cylinder_x(min(face - side, deep), max(face - side, deep), PIVOT_Z, KNOB_HOLE_MM)
 
@@ -827,7 +827,7 @@ def _bench(light: bool) -> tuple:
             f'Vent: the {BUSH_VENT_MM:g} mm hole in each bezel bush\'s floor stays open. Do not fill it: a sealed hollow can burst when heated.',
             'For a repairer: do not fill the vents in the bezel bushes; take the bezel off before any torch. Once the pins are welded the bezel comes out only by drilling the pins, from the outer side of each knob.',
             'Thin on purpose: turns of the wire about 0.5 mm across at their crowns, '
-            + ('with 0.65 to 0.7 mm of metal between a wire valley and the hollow under both knobs, at (12.70, -0.39, 10.60) and (-13.95, 0.02, 10.81)' if light else 'on a solid core')
+            + ('with 0.7 to 0.8 mm of metal round the hollow in both knobs, thinnest at (14.08, 1.50, 14.25) and (-14.19, 0.32, 10.13)' if light else 'on a solid core')
             + '; a 0.4 mm bar between two cuts by the right end of the name. Polish both lightly.',
             'The cuts of both engraved faces and the valleys of the wire keep a brown patina; the rest is bright. The photo does not show the other two '
             'long sides: they are plain here; ask the customer.')
