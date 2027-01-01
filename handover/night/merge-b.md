@@ -47,8 +47,13 @@
   links must stay whole (shown_loss sees the metal gone) and the rest gives 0.19 g.
 - Coring: at 0.8 mm walls nothing (0.00 g both). At 0.5 mm walls an upper bound of 0.63 g line, 0.16 g station, in
   separate pockets of 7 mm3 at most, each needing an opening; not built.
-- NEXT: line box clasp per karat (18k cast; 14k, 21k, 22k tongue of 0.5 mm cold worked sheet, own strain limit, box
-  10 % over the smallest length; handover/night/reds.md on claude/night-reds, joints.box_clasp.measured_apart).
+- Box clasp per karat DONE (50d17d50): 18k cast as before (cast meshes bit-identical); 14k/21k/22k the tongue spring
+  is made of 0.5 mm cold worked sheet in a slot of its cast plate, laser soldered, box 10 % over the shortest.
+  Nine test files exit 0. Line signed at 14k: 14.48 g cast + 1.49 g made or bought, tongue "holds"; ONE failing:
+  stones.count 20, needs 21 (photo 26 +-5). 21k, 22k not signed.
+- OPEN: the longer box costs links at 170 mm. Line 14k/18k/21k/22k: 20/21/19/19 stones (needs 21). Tennis
+  28/28/26/24 (photo 28, +-5). Stones on the clasp box would give room back; not built. Check not loosened.
+- The hinged bangle still casts its tongue at every karat (box_clasp made=False).
 
 ## Thin bands on old builder outputs (scan, not looked at in a render)
 - Real skin, small (holes <= 0.04 mm3): rg173 end_a (0.00), rg188 culet (0.03-0.08), H2 culet (0.04-0.06).
