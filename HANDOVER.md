@@ -8,7 +8,15 @@ Read in this order: this page; [handover/CHAT.md](handover/CHAT.md) (every messa
 [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #120); [handover/sessions/](handover/sessions) (one page a session:
 hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.md). Older detail: [handover/HISTORY_2026-12-23.md](handover/HISTORY_2026-12-23.md).
 
-## Newest state: 1 January, 10:25 UTC (read this first; the 09:10 state below it holds where not replaced)
+## Newest state: 1 January, 11:55 UTC (read this first; the blocks below hold where not replaced)
+
+- **Tip before this block: `2f164e6e`.** CI run 53124914836: four reds, all ours, each with a session: shard 19 `test_jeweller_c` (light plain band rougher since 9ebdee46; reds session), shards 20 and 21 `test_handed_over_folder*` (24 minutes per hand-over, and the halves are not independent; parts-2 session, which also looks for repeated work: the step "files" is half of a heavy piece's sign-off), shard 54 `test_knowledge_pages` (pool A session).
+- **Next package** (lead's worktree, nothing pushed yet): pool A and B, parts-2, checks (`closed_by`: a declared welded disc counts as metal), casting c0563037, seat baadfd8e (press raises on lost, gained or loose), merge-b 0d95b1c6 (line, tennis, station signed in 18k). Waits for: casting (ring008 head US 7, 0.236 mm under the 0.25 bar; `test_wall_seeds` under 600 s), pool A (one joined hash on pool B cc3da12, piece page and style page, each under 6,000 words), the two reds above. `cad/test_bangle_signoff` ran out of memory at 14 GB even alone: being traced.
+- **Judges.** Seal 670d689b: judge-3 yes/yes standard, light only the recess edge; judges 2 and 7 small form points; one mend, one signing, then a reader of Arabic. Pendant 76762641: judge-5 closed all old points, two new (the big stone's gold leans only 0.05 mm in: at least 0.12; a nub on a leaf tip); judge-7 (fresh) next. Ram cf93bdb9 signed: judges 3, 5, 7. rg158 7433d24c: judge-7 same piece yes, luxury no (the scallops round the stones). rg154 stays finished: the alarm of 1 January was a measuring error.
+- **Signed, not with judges yet:** r5 54a4b949 (one printer of ten takes it: cause first). Signing: signet e7b95b6e, Gulf earring.
+- **Limit:** the account nears its weekly limit (resets 6 January, 04:00 UTC): nothing new starts; the Ottoman bracelet met444653 is read, not built.
+
+## Newest state: 1 January, 10:25 UTC (older)
 
 - **Weekly limit of this account: near; it resets Wednesday 6 January, 04:00 UTC.** Order of work: save what is green, then the nearly finished pieces; nothing new is started.
 - **On this tip:** seat gate 1c0d9bac, pool subjects A ad80f07, faster shown_loss, the auto band's lip 031bfd46. 30 joint tests green here. Full CI dispatched on this push: all three reds of
