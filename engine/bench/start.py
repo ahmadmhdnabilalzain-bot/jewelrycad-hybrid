@@ -446,7 +446,7 @@ def oval(inner, tube_mm: float) -> trimesh.Trimesh:
     """A round tube on an oval (cad.bracelets.bangle_curves): inner axes along X and Z, the arm through +Y."""
     curve = bangle_curves.oval_curve(tuple(inner), tube_mm / 2)
     us = bangle_curves.stations(0.0, curve.length, 1.0, closed=True)
-    a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    a = np.linspace(0, 2 * np.pi, 96, endpoint=False)       # facets turn 3.75 degrees, under the quality bar of 5
     section = np.stack([tube_mm / 2 * np.cos(a), tube_mm / 2 * (1 + np.sin(a))], 1)
     return _mesh(bangle_curves.sweep(curve, us, np.tile(section, (len(us), 1, 1)), closed=True), 'oval band')
 
@@ -706,7 +706,8 @@ def _oval_camera(order: dict, element: dict, size) -> tuple[camera.Camera, dict,
     """(camera, the band's inner axes and tube, what was assumed, the question). The tube's middle line, marked on the
     photo, is an ellipse: its long axis gives the scale, how open it is gives the lean over the band."""
     seen = flat_camera.fit_outline(element['points'])[0]
-    if abs((seen.angle_deg + 90) % 180 - 90) > 8:
+    # a round outline has no long axis: its angle is noise
+    if seen.minor_px < 0.98 * seen.major_px and abs((seen.angle_deg + 90) % 180 - 90) > 8:
         raise ValueError(f'oval: the band lies {seen.angle_deg:.0f} degrees off level: straighten the photo first')
     given = element.get('inner_mm')
     major = float(given[0] if given else order.get('inner_diameter_mm') or BANGLE_MM)

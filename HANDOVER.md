@@ -8,7 +8,23 @@ Read in this order: this page; [handover/CHAT.md](handover/CHAT.md) (every messa
 [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #120); [handover/sessions/](handover/sessions) (one page a session:
 hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.md). Older detail: [handover/HISTORY_2026-12-23.md](handover/HISTORY_2026-12-23.md).
 
-## Newest state: 1 January, 17:35 UTC (read this first; the blocks below hold where not replaced)
+## Newest state: 1 January, 22:10 UTC (read this first; the blocks below hold where not replaced)
+
+- **This tip holds "package 3"**: seat backs without thin webs (57fc107d), light versions (5293b7a1, see the next lines), parts-2 (star petals, channel, fancy pave, `sized` in `contract.stage_build`), `valleys.py` and the `cuts.py` refactor,
+  the light link bracelet's memory fault (3e4ee4f0), rings ring008 and rg158 recorded. CI run 53173410912 (d93f8ea2) ended 61 green; 23, 75 and 76 ran into their time, pass here with the `wall_field` mend.
+- **Recorded as finished: 9** (N6, rg154, rg173, rg193, rehearsal_r1, rg230, met447021, ring008, rg158). Nothing cast yet.
+- **Still open on this tip:** `engine/test_jeweller_c` (the light 1.3 mm plain band is rough inside again since 5293b7a1; reds session: both it and `test_core_scoop` must hold at once); `engine/test_known_refused`'s sunflower (over 6 GB, stopped twice, not read yet);
+  `cad/test_bracelet_line` (over 40 minutes here, 602 s on record): merge-b session. `cad/test_box_clasp_signoff` is mended (ff24ff92: the end stones had no seat in the clasp's face).
+- **Package 4, in this order:** casting d5a290f12 (walls near a limit sampled again 8 times as close), workshop steps 8ad66ba6, piece-4, piece-7 (Gulf earring), griffin 8ac9de12 (kind `ornament`; then `test_kinds_way_in_b` to `_h`),
+  piece-5 (owl, `gem_fit` reads a from_behind cabochon), the working guide (claude/night-how-made), merge-b, then the bracelet glbr0031.
+- **The working guide (founder, rows 131 and 132):** every design gets its own illustrated PDF from the file to the polishing, good enough for a new worker, nothing guessed. Steps: `knowledge/expert/workshop_process/steps.yaml`; drawing:
+  `engine/bench/how_made.py`; the builder's facts: one `making.yaml` a piece. What has no source is printed as "see the maker's sheet"; an experienced worker signs the shop practice. No multi-part piece is done without it.
+- **Judges.** Gulf earring 6767a2e4: judge-3 same piece yes, luxury no (crumbs, washed-out sleeve, lower ring row); judges 5 and 7 read it fresh. Griffin 8ac9de12: judges 7 and 5 next. Ram eea3d341: eyes redone on clay.
+- **Shared fault found by a judge:** `bench/crevices.close_solid` fills narrow slits with faceted plugs that look like crumbs in polished gold (`bench/pave.py` uses it too): casting session, with a check that finds such facets on every piece.
+- **Before signing:** ruby bangle r5 (11 castings), scrollband, hoops r3, sunflower, ring met450957, kada, armlet. Signing: parrot r2, owl. The seal waits for a reader of Arabic.
+- **Rules learned today:** a signature counts only when a fresh checkout makes the same file (griffin: an unkeyed in-between file was older than the code); close-ups only from the signed file.
+
+## Earlier state: 1 January, 17:35 UTC (the blocks below hold where not replaced)
 
 - **This tip holds "package 2"** of the block below (ledge rule, lean.py, faster rays, kada dbd1f464, pool A) and a full CI run is dispatched on it. Run 53154773258 (4f70b23f) ended 65 green, 16 red, every red traced.
   Two of them were tests of the older resin rule or with a model ring of 0.18 mm walls (`test_thin_patch`, `test_final_check.solitaire`): mended here, rule unchanged.
@@ -375,6 +391,17 @@ volume and fine openwork is not at the level of a senior designer, and the check
 **Audit findings:** `analysis/audit_2026-12-23/findings_table.md`: 165 = 140 fixed, 13 partly, 8 open, 2 for the founder, 2 at the switch;
 all 11 of the worst kind fixed. Without an owner: PC-05, PC-06, JB-07. JB-11, SP-10 and TD-16 wait for the switch from the old pipeline
 (`engine/handed_over.py`, off behind `ENGINE_AGENT_BUILD`); nothing of the old path is deleted before designs are proven and the founder says yes.
+
+### Open holes and ideas of 1 January (before the final rebuild of all pieces where marked *)
+
+- *Necks: no check sees a thin neck or a seat's lip (ring008: lip 0.25, the sheet names 0.38). Wanted: the smallest section of each thin bridge, refused under the casting floor, and named on the sheet.
+- *The shape fingerprint (`cad/compare.build_digest`) is too coarse: metal changed and it stayed the same. Finer: section areas along three axes, with a tolerance.
+- *Loose bodies without declared castings (`castings='as built'`): H5, glbr0031, rehearsal_r2, r4, r5.
+- The feeder check turns on rounding near its limit (ram: 2 of 4 orders of the same rods). One shape needs one answer.
+- `quick_check` should run `final_check.check_mesh`; the sign-off names only the worst wall; "a hollow is shut" gives no place. (casting session)
+- A second sign-off run uses few of the steps it kept; `<out>.checks` folders (500 MB a piece) are never removed.
+- No check yet: a stem's bending, a closure pin that turns back, an earring's weight to the side of its post, a pair's joint; no yield figure for 22k. One common care card for the customer is missing.
+- `strands` refuses twisted wire under 0.46; `close_solid` is slow (10 minutes a build); old casting files stay when a size changes.
 
 ## 5. The plan, in order
 

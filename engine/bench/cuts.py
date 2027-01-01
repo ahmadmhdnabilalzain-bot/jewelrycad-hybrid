@@ -239,19 +239,24 @@ def _read(left: np.ndarray, right: np.ndarray) -> Sections:
     return Sections(np.linalg.norm(q - p, axis=1), surface, depth, angle, lips)
 
 
+def walls(m: Mesh, seeds: Seeds) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Each section's directions right and up (n, 3), and its left and right wall as `_walk` gives them."""
+    P, half, axis = seeds[:3]
+    up = m.N[half // 3] + m.N[m.across[half] // 3]
+    up -= axis * np.einsum('ij,ij->i', up, axis)[:, None]
+    up /= np.maximum(np.linalg.norm(up, axis=1), 1e-9)[:, None]
+    right = np.cross(up, axis)
+    inward = np.cross(m.N[half // 3], m.V[m.F[half // 3, (half % 3 + 1) % 3]] - m.V[m.F[half // 3, half % 3]])
+    flip = np.einsum('ij,ij->i', inward, right) < 0            # `half` belongs to the face on the left
+    other = m.across[half]
+    return (right, up, _walk(m, P, axis, np.where(flip, half, other), right, up),
+            _walk(m, P, axis, np.where(flip, other, half), right, up))
+
+
 def _sections(m: Mesh, seeds: Seeds) -> Sections:
     parts = []
     for start in range(0, len(seeds.P), CHUNK):
-        P, half, axis = (x[start:start + CHUNK] for x in seeds[:3])
-        up = m.N[half // 3] + m.N[m.across[half] // 3]
-        up -= axis * np.einsum('ij,ij->i', up, axis)[:, None]
-        up /= np.maximum(np.linalg.norm(up, axis=1), 1e-9)[:, None]
-        right = np.cross(up, axis)
-        inward = np.cross(m.N[half // 3], m.V[m.F[half // 3, (half % 3 + 1) % 3]] - m.V[m.F[half // 3, half % 3]])
-        flip = np.einsum('ij,ij->i', inward, right) < 0            # `half` belongs to the face on the left
-        other = m.across[half]
-        parts.append(_read(_walk(m, P, axis, np.where(flip, half, other), right, up),
-                           _walk(m, P, axis, np.where(flip, other, half), right, up)))
+        parts.append(_read(*walls(m, Seeds(*(x[start:start + CHUNK] for x in seeds)))[2:]))
     return Sections(*(np.concatenate(column) for column in zip(*parts)))
 
 
