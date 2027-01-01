@@ -421,6 +421,7 @@ def open_claws(metal: trimesh.Trimesh, stones, mesh: tuple = FINE_END) -> tuple[
     return seats.manifold_to_trimesh(cast), report
 
 
+DEEPEST_CUT_MM = 0.5        # a graver goes no deeper below a grain's middle to raise it (ours)
 ROOM = 1.01                 # what is cut out for a moved claw: its drawn solid this much wider
 ROOT_MM = 0.02              # a moved claw or rim keeps a foot in its stump, so the two weld and do not just touch
 CRUMB_MM3 = 0.01            # a body under this is a sliver the cut left (open_claws drops the same); dropping takes gold
@@ -527,6 +528,52 @@ def press(metal: trimesh.Trimesh, stones, claws: list = ()) -> trimesh.Trimesh:
         raise ClawError(f'setting left {len(kept)} bodies: a claw or a rim came loose')
     out = seats.manifold_to_trimesh(union(kept))
     made = held.gold_lines(metal, out, stones)
+    if made:
+        raise ClawError('; '.join(made))
+    return out
+
+
+def raise_grains(metal: trimesh.Trimesh, stones, grains: list) -> trimesh.Trimesh:
+    """The set state of grains, rolled over from cast posts or raised from the face by a graver: gold moves and what it
+    left shows. grains: the beads as drawn when set (manifolds). Whatever stands in a grain's place above its middle (a
+    post) goes into it; what is still wanting is cut from the face behind it, a groove running out from the stone, no
+    deeper than it has to be. Refused by name where there is no gold to take. press()'s companion for beads."""
+    man = seats.trimesh_to_manifold(metal)
+    stones = [quality._export_stone(s) for s in stones]
+    gems = m3d.Manifold.batch_boolean([seats.trimesh_to_manifold(export.gem_mesh(s)) for s in stones], m3d.OpType.Add)
+    shut = man
+    for n, grain in enumerate(grains):
+        centre = np.array(grain.bounding_box()).reshape(2, 3).mean(0)
+        stone = min(stones, key=lambda s: np.linalg.norm(centre - np.asarray(s.position, float)))
+        place = _placement(stone)
+        back = _inverse(place)
+        x0, y0, z0, x1, y1, z1 = grain.transform(back).bounding_box()
+        at, r = np.array([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]), max(x1 - x0, y1 - y0) / 2
+        out = at[:2] / max(np.linalg.norm(at[:2]), 1e-9)
+        turn = float(np.degrees(np.arctan2(out[1], out[0])))
+        head = m3d.Manifold.cylinder(6 * r, 1.15 * r, 1.15 * r, 64).translate((*at[:2], at[2])).transform(place)
+        bead = grain - gems
+        after = (shut - head) + bead
+        wanting = after.volume() - shut.volume()
+        if wanting > 0:
+            def groove(deep: float) -> m3d.Manifold:
+                """A graver's chip: as wide as the grain where it meets it, running to a point behind it."""
+                floor = [(0.9 * r, -r, -deep), (0.9 * r, r, -deep), (4.5 * r, 0.0, -deep)]
+                roof = [(x, y, 3 * r) for x, y, _ in floor]
+                return m3d.Manifold.hull_points(floor + roof).rotate((0, 0, turn)).translate(tuple(at)).transform(place)
+            low, high = -r, DEEPEST_CUT_MM
+            if (after ^ (groove(high) - bead)).volume() < wanting:
+                raise ClawError(f'grain {n}: no gold behind it to raise {wanting:.3f} mm3 from (no gold for it)')
+            for _ in range(20):
+                mid = (low + high) / 2
+                low, high = (mid, high) if (after ^ (groove(mid) - bead)).volume() < wanting else (low, mid)
+            after -= groove(high) - bead
+        shut = after
+    kept = [b for b in shut.decompose() if b.volume() > CRUMB_MM3]
+    if len(kept) > sum(b.volume() > CRUMB_MM3 for b in man.decompose()):
+        raise ClawError(f'raising the grains left {len(kept)} bodies: a grain or a chip came loose')
+    out = seats.manifold_to_trimesh(m3d.Manifold.batch_boolean(kept, m3d.OpType.Add))
+    made = held.gold_refusal(metal, out, stones)
     if made:
         raise ClawError('; '.join(made))
     return out
