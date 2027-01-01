@@ -225,11 +225,47 @@ assert held.gold_lines(S.manifold_to_trimesh(upright), S.manifold_to_trimesh(upr
     == [f"set picture: stone 0 shows {drawn['added_mm3']:.2f} mm3 of gold that is not in the casting "
         f"({drawn['removed_mm3']:.2f} mm3 taken away)"]
 
-# a builder's own set drawing is read at the sign-off: told, not refused
-with tempfile.TemporaryDirectory() as d:
-    rep = checklist.sign_off(S.manifold_to_trimesh(upright), [RUBY], checklist.Order("pendant", length_mm=9), d,
-                             photo_stones=[], as_set=S.manifold_to_trimesh(upright + ring_(1.25, 1.53, 0.5, 0.75)))
-    text = " ".join(final_check.pdf_text(rep["files"]["pdf"]).split())
-    assert "set picture: stone 0 shows" in text, text[-900:]
+# set gold that nobody cast is REFUSED, over the whole piece: more than 0.01 mm3 a stone set
+def signed(cast_man, shut_man, stones):
+    with tempfile.TemporaryDirectory() as d:
+        rep = checklist.sign_off(S.manifold_to_trimesh(cast_man) if isinstance(cast_man, m3d.Manifold) else cast_man, stones,
+                                 checklist.Order("pendant", length_mm=9), d, photo_stones=[],
+                                 as_set=None if shut_man is None else
+                                 S.manifold_to_trimesh(shut_man) if isinstance(shut_man, m3d.Manifold) else shut_man)
+        return rep, " ".join(final_check.pdf_text(rep["files"]["pdf"]).split())
+
+
+def set_refusals(rep):
+    return [line for line in rep["failing"] if line.startswith("set picture:")]
+
+
+MARQ = export.Stone("round", (3.0,), (0.0, 0.0, 1.0), (0, 0, 1), "prong", x_axis=(1.0, 0.0, 0.0), material="diamond")
+gem_ = S.trimesh_to_manifold(export.gem_mesh(MARQ))
+posts = [m3d.Manifold.cylinder(2.4, 0.45, 0.45, 64).translate((1.75 * np.cos(a), 1.75 * np.sin(a), -0.01))
+         for a in np.arange(4) * np.pi / 2]
+head_ = plate + m3d.Manifold.batch_boolean(posts, m3d.OpType.Add) - m3d.Manifold.cylinder(4, 1.56, 1.56, 180).translate((0, 0, 0.7))
+extra = m3d.Manifold.cylinder(0.9, 0.4, 0.4, 64).translate((1.2, 1.2, 1.0)) - gem_     # a claw out of nothing
+rep, _ = signed(head_, head_ + extra, [MARQ])
+line, = set_refusals(rep)
+assert not rep["castable"] and "stone 0" in line and "bend cast gold with claws.press" in line and "mm3" in line, line
+
+shut_ = claws.press(S.manifold_to_trimesh(head_), [MARQ], posts)
+assert S.trimesh_to_manifold(shut_).genus() == head_.genus(), "a bent claw is no tunnel"
+export.clean_for_stl(shut_, bodies=1)                               # and the set state writes as any metal does
+rep, _ = signed(head_, shut_, [MARQ])
+assert set_refusals(rep) == [], set_refusals(rep)
+
+rep, _ = signed(upright, claws.press(S.manifold_to_trimesh(upright), [RUBY]), [RUBY])
+assert set_refusals(rep) == [], set_refusals(rep)
+
+rep, text = signed(upright, None, [RUBY])
+assert set_refusals(rep) == [] and "set state not drawn: 1 stone" in text, text[-900:]
+
+# per stone is a remark only (neighbours share gold): the whole piece balances, one stone shows more
+two = [export.Stone("cabochon", (3.0, 3.0), (x, 0.0, 0.01), (0, 0, 1), "bezel", (1, 0, 0), "ruby") for x in (0.0, 6.0)]
+cast_ = plate + m3d.Manifold.cube((15.0, 9.0, 1.5), True).translate((3.0, 0, -0.75)) + upright + ring_(1.52, 2.12, -0.01, 0.8).translate((6.0, 0, 0))
+shut_ = cast_ + ring_(1.25, 1.53, 0.5, 0.75) - ring_(1.62, 2.02, 0.2, 0.9).translate((6.0, 0, 0))
+assert held.gold_refusal(S.manifold_to_trimesh(cast_), S.manifold_to_trimesh(shut_), two) == []
+assert held.gold_lines(S.manifold_to_trimesh(cast_), S.manifold_to_trimesh(shut_), two)
 
 print("test_stone_held: OK")

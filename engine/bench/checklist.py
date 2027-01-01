@@ -740,6 +740,9 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         remarks = (*remarks, *check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))(
             'bearings', (metal, as_set, stones, density), lambda: claws.bearing_remark(as_set, metal, stones, density)))
         remarks = (*remarks, *held.gold_lines(metal, as_set, stones))      # whoever drew the set state
+    if as_set is None and len(stones):
+        remarks = (*remarks, f"set state not drawn: {len(stones)} stone{'s' * (len(stones) != 1)} set, no picture of "
+                             'the setting made from the cast gold')
     remarks = (*remarks, *kind_remarks(order))
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
     print(seen_by)
@@ -859,6 +862,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += count_failures(order, stones)
     claw_bad, claw_said = claw_size.judge(sent, stones, karat)
     failing += claw_bad
+    failing += held.gold_refusal(metal, as_set, stones) if as_set is not None else []
     failing += [f'stones: {problem}' for problem in plan['problems']]
     if photo_stones is None:
         failing.append('stones: nobody said how many the photo shows: give sign_off photo_stones=[] if none are seen, '

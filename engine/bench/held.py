@@ -235,6 +235,19 @@ def gold_lines(cast: trimesh.Trimesh, shut: trimesh.Trimesh, stones) -> list[str
             f"({worst['removed_mm3']:.2f} mm3 taken away)"]
 
 
+def gold_refusal(cast: trimesh.Trimesh, shut: trimesh.Trimesh, stones) -> list[str]:
+    """A set picture with gold nobody cast is a false promise: over the whole piece, set gold less cast gold may not be
+    above GOLD_TOL_MM3 a stone set. Each stone's own sum is a remark only (gold_lines): neighbours share gold."""
+    stones = list(stones)
+    over = seats.trimesh_to_manifold(shut).volume() - seats.trimesh_to_manifold(cast).volume()
+    if not stones or over <= GOLD_TOL_MM3 * len(stones):
+        return []
+    worst = sorted(set_gold(cast, shut, stones), key=lambda r: r["removed_mm3"] - r["added_mm3"])[:SHEET_STONES]
+    names = ", ".join(f"stone {r['stone']} (+{r['added_mm3'] - r['removed_mm3']:.2f})" for r in worst)
+    return [f"set picture: {over:.2f} mm3 more gold than is cast, over {len(stones)} stones ({GOLD_TOL_MM3} mm3 a stone "
+            f"allowed); most at {names}: bend cast gold with claws.press / push the cast lip"]
+
+
 def _runs(on: np.ndarray) -> list[tuple[int, int]]:
     """(first index, length) of each run of True round the circle."""
     if on.all():
