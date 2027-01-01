@@ -205,6 +205,7 @@ def _raised(reading: Reading) -> tuple[set[str], set[str]]:
 
 
 DECIDED, UNMATCHED = 6, 4                               # rows a brief prints; the rank of a row that is not for the piece
+LISTED = 5500                                           # characters of keys listed before some are left to the pages
 SHEET_ONLY = {'sprues_and_supports'}                    # a sentence for the spec sheet, no choice of the designer
 SOFT_OR_POINTED = r'princess|emerald|pear|marquise|heart|baguette|trillion|opal|tanzanite|topaz|cornered'
 # rows the pool marks for every piece or every stone that only some readings raise: what the reading must name
@@ -263,10 +264,25 @@ def _decided(page: Page, reading: Reading) -> None:
             continue
         page.add(said)
     if raised[DECIDED:]:
+        # the line of keys grows with every new row and squeezes the quotes out, so past LISTED characters it drops,
+        # from the least urgent end, keys the Read first pages print or name anyway; a key on no page always stays, and so
+        # does a row filed for this very sub-kind of piece (`ring.eternity`)
+        paged = {k for n in maps_of(reading) for p in know.maps()[n]['places'] if p['state'] != 'open' for k in p['rows']}
+        rest = [(key, path.stem) for _, key, path, _ in raised[DECIDED:]]
+        own = {key for _, key, _, row in raised[DECIDED:]
+               if any('.' in item and covers(item, reading.kind) for item in row['for'])}
+        over = sum(len(key) + 2 for key, _ in rest) - LISTED
+        dropped = set()
+        for key, _ in reversed(rest):
+            if over > 0 and key in paged - own:
+                dropped.add(key)
+                over -= len(key) + 2
         by_file: dict[str, list[str]] = {}                  # a file is named once, each of its rows by #key
-        for _, key, path, _ in raised[DECIDED:]:
-            by_file.setdefault(path.stem, []).append(f'#{key}')
-        page.add('Also decided for this piece, read them before choosing, as file#key #key: '
+        for key, stem in rest:
+            if key not in dropped:
+                by_file.setdefault(stem, []).append(f'#{key}')
+        on_pages = f' ({len(dropped)} more are on the Read first pages)' if dropped else ''
+        page.add(f'Also decided for this piece{on_pages}, read them before choosing, as file#key #key: '
                  + ', '.join(f'{stem}{" ".join(keys)}' for stem, keys in by_file.items()))
     if not raised:
         page.gaps.append('no decided answer belongs to this piece')
@@ -293,16 +309,23 @@ def _maps(page: Page, reading: Reading) -> None:
     if not names:
         return
     page.head('## Read first', 'decided')
+    style = know.style_maps(names)
     page.add(f'The page of everything decided for {", ".join(names)}, in order: the `brief` tool gives it after this '
-             f'brief (else `python -m bench.know --page {" ".join(names)} --on {" ".join(sorted(_piece(reading)))}`). Search (`ask`) only for what is not on it.')
+             f'brief{f", the style ({chr(32).join(style)}) on a page of its own: read every page" if style else ""} (else `python -m bench.know --page {" ".join(names)} --on {" ".join(sorted(_piece(reading)))}`). Search (`ask`) only for what is not on it.')
 
 
-def reading_page(reading: Reading, without: tuple[str, ...] = ()) -> str:
-    """The page of decided answers for a piece; empty when no map belongs to it."""
+def reading_pages(reading: Reading, without: tuple[str, ...] = ()) -> list[str]:
+    """The pages of decided answers for a piece (know.reading_pages): the piece's, then the style's; none when no map
+    belongs to it."""
     names = maps_of(reading)
     hidden = '|'.join(rf'\b{re.escape(w)}\b' for w in without)
     page = Page(re.compile(hidden, re.IGNORECASE) if hidden else None, without)
-    return know.reading_page(names, lambda said: page.is_closed(Line(said, '', 'rule')), on=_piece(reading)) if names else ''
+    return know.reading_pages(names, lambda said: page.is_closed(Line(said, '', 'rule')), on=_piece(reading)) if names else []
+
+
+def reading_page(reading: Reading, without: tuple[str, ...] = ()) -> str:
+    """Every page of `reading_pages` as one text: what the `brief` tool hands over, all of it."""
+    return '\n\n'.join(reading_pages(reading, without))
 
 
 def _sizes(page: Page, book: dict) -> None:
