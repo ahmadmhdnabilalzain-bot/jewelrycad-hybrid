@@ -910,13 +910,14 @@ def bracelet(light: bool = False, cast: bool = False) -> model.Piece:
     return model.Piece('tennis', parts, pulled_length(), LENGTH, stones_part(), [('safety_pin', pin)], links,
                        [{'item': 'hinge pin wire', 'spec': f'{PIN_D} mm, pushed in flush, end laser welded', 'karat': 18, 'qty': 1},
                         {'item': 'joint bar wire', 'spec': f'{BAR} mm hard, laser welded', 'karat': 18, 'qty': 3}], joints=joints(),
-                       closures=[clasp_catch(light, cast, holds), holds], pins=[closures.Pin('safety_pin', way, with_open='clasp')])
+                       closures=[clasp_catch(light, cast, holds), holds], pins=[closures.Pin('safety_pin', way, with_open='clasp')],
+                       castings=(*[tuple(names[i:i + RUN_OF]) for i in range(0, LINKS, RUN_OF)], ('clasp_box',), ('clasp_tongue',), ('safety',)))
 
 
 def castings(made: model.Piece) -> tuple:
-    """The files as they are cast, (name, mesh[, times cast]): the links hang in each other, so a run of them is one
+    """The files as they are cast, (name, mesh[, times cast, what the bench adds]): the links hang in each other, so a run of them is one
     casting; every joint is curled CURL tighter than worn and 0.3 mm is between them. The bars that close the line are
-    wires laid in at the bench."""
+    wires laid in at the bench, each named with the casting whose groove it fills."""
     solids, about = dict(made.parts), {(a, b): p for a, b, p in made.joints}
     names = [f'link_{i + 1:02d}' for i in range(RUN_OF)]
     run, pose = [], np.eye(4)
@@ -925,18 +926,34 @@ def castings(made: model.Piece) -> tuple:
             pose = pose @ np.vstack([rotation_about(about[(before, name)], (0, 1, 0), CURL), [0, 0, 0, 1]])[:4]
         run.append((solids[name] if before else barless(solids[name], about[('clasp_tongue', name)])).transform(pose[:3]))
     mesh = seats.manifold_to_trimesh
-    return (('links', mesh(m3d.Manifold.compose(run)), LINKS // RUN_OF),
-            ('clasp_box', mesh(barless(solids['clasp_box'], about[(f'link_{LINKS}', 'clasp_box')]))),
+    def bench(part: str, at) -> tuple:
+        """What closes a joint after casting: the wire, and the weld that fills the rest of its groove (0.04 mm3)."""
+        wire = bar_wire(at)
+        return ('joint bar wire', mesh(wire)), ('its laser weld', mesh((solids[part] ^ groove(solids[part], at)) - wire))
+    first, last = about[('clasp_tongue', names[0])], about[(f'link_{LINKS}', 'clasp_box')]
+    return (('links', mesh(m3d.Manifold.compose(run)), LINKS // RUN_OF, bench(names[0], first)),
+            ('clasp_box', mesh(barless(solids['clasp_box'], last)), 1, bench('clasp_box', last)),
             ('clasp_tongue', mesh(solids['clasp_tongue'])), ('safety', mesh(solids['safety'])))
 
 
-def barless(solid: m3d.Manifold, at) -> m3d.Manifold:
-    """The part whose bar is a wire laid in after casting: a groove in its end face stands in the bar's place."""
+def bar_wire(at, grow: float = 0.0) -> m3d.Manifold:
+    """The straight wire of a joint at its place, long enough to end in the walls on both sides."""
+    r = BAR / 2 + grow
+    return m3d.Manifold.cylinder(2 * (EYE_HALF + SIDE_GAP + 0.30), r, r, 72, True).rotate([90, 0, 0]).translate(list(map(float, at)))
+
+
+def groove(solid: m3d.Manifold, at) -> m3d.Manifold:
+    """The open groove in the part's end face in which its bar is laid."""
     at, box = np.array(at), np.array(solid.bounding_box())
     along = np.array([at[2], 0.0, -at[0]]) / np.hypot(at[0], at[2])
     along *= np.sign(along @ (at - (box[:3] + box[3:]) / 2))                        # out of the part
-    rod = m3d.Manifold.cylinder(2 * (EYE_HALF + SIDE_GAP + 0.30), BAR / 2 + 0.01, BAR / 2 + 0.01, 72, True).rotate([90, 0, 0]).translate(at.tolist())
-    return one_body(solid - m3d.Manifold.batch_hull([rod, rod.translate((1.5 * along).tolist())]), 'part without its bar')
+    rod = bar_wire(at, 0.01)
+    return m3d.Manifold.batch_hull([rod, rod.translate((1.5 * along).tolist())])
+
+
+def barless(solid: m3d.Manifold, at) -> m3d.Manifold:
+    """The part as it is cast, when its bar is a wire laid in afterwards."""
+    return one_body(solid - groove(solid, at), 'part without its bar')
 
 
 def pulled_length() -> float:

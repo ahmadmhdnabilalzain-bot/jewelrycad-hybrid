@@ -379,6 +379,25 @@ def test_the_links_of_one_casting_stay_apart():
         assert gap >= 0.30
 
 
+def test_the_castings_with_their_wires_are_the_whole_bracelet():
+    """Each body of the bracelet is a casting, or a casting and the wire and weld it names; without the wire it is none."""
+    from types import SimpleNamespace
+
+    from bench import split
+    m = module()
+    for light in (False, True):
+        made = m.bracelet(light, cast=True)
+        files = m.castings(made)
+        found = []
+        assert not split._left_out(SimpleNamespace(metal=None, assembly=made, castings=files), found)
+        assert len(found) == len(made.parts) == 31
+        added = [dict(c[3]) for c in files if len(c) > 3]
+        assert [sorted(a) for a in added] == [['its laser weld', 'joint bar wire']] * 2
+        assert all(a['its laser weld'].volume < 0.05 < a['joint bar wire'].volume for a in added)
+    bare = tuple(c[:3] for c in files)
+    assert len(split._left_out(SimpleNamespace(metal=None, assembly=made, castings=bare))) == 3
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
