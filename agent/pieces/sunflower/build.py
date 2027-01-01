@@ -31,7 +31,7 @@ RB = BORE / 2
 OVAL = 0.20                        # photo: 0.14; rule: a wax pattern's wall is 0.40 (casting_machines.yaml); where wires run together they count as one
 TILT = 0.50                        # the grain plates of the shoulder fall this much per mm inwards
 RIM = 0.42                            # the rims' depth over the finger: no more, or they fill the windows from below
-SET_BACK = 0.22          # photo: the lattice lies back behind the two rims, which alone touch the finger
+SET_BACK = 0.20          # photo: the lattice lies back behind the two rims, which alone touch the finger
 ROW = 0.70                         # from one row of the lattice to the next: 0.30 open between them
 RAIL_LONG, RAIL_WIDE = 0.67, 0.30  # half sizes of the inner rail: deep along the photo's line of sight, slim across it (photo: 0.36)
 # thickness of the three sheets that carry grains and are seen from outside only: (standard, light). The light weight takes
