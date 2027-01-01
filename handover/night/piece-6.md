@@ -1,8 +1,8 @@
 # piece-6: rg158, sunflower, panther
 
 ## State
-- **rg158**: sixth round, after judge-4's last point (judge-7 had passed fca76ee6 in both weights). Signed in both weights, 1.531 g and 1.517 g, nothing failing. Printers 10 of 10, casting machines 10 of 10, both. This shape is NOT judged yet.
-  New: strut 0.36, at its foot 0.38 (was 0.38 to 0.56), the ribbon's tail 0.07 slimmer on its inner side: slim opening 0.74 of the photo's by overlap, 0.96 by area (was 0.28 and 0.30); big one 0.75 and 0.80, as before. The judge's own reading (0.38, 0.92) is another measure. Two end pins on a slope of 0.07: no judged cut under 0.17. The sheet names a beading tool of 0.35. Stones, beads as set, finger side and scallops untouched.
+- **rg158**: seventh round; both judges accept d2fec952 but for one neck at the foot of the ribbon's tail. Signed in both weights, 1.531 g and 1.517 g, nothing failing. Printers 10 of 10, casting machines 10 of 10, both. This shape is NOT judged yet.
+  New: tail's foot 0.36 x 0.51 (was 0.24 x 0.48); strut 0.36, at its foot 0.38 (was 0.38 to 0.56), the ribbon's tail 0.07 slimmer on its inner side: slim opening 0.71 of the photo's by overlap, 0.86 by area (was 0.28 and 0.30); big one 0.75 and 0.80, as before. The judge's own reading (0.38, 0.92) is another measure. Two end pins on a slope of 0.07: no judged cut under 0.17. The sheet names a beading tool of 0.35. Stones, beads as set, finger side and scallops untouched.
   Beads: cast 0.36 as open pins, 0.19 to 0.35 over the stones' edges (the earlier sheet's 0.27 to 0.32 was wrong); set, 0.38 wide at the foot with a top of 0.25 (photo 0.21), about 0.64 apart (photo 0.8).
   Walls under 0.25 mm (new rule, reader of claude/night-casting): none in either delivered file. Light weight saves 0.015 g, 1 %.
   Still differs or risky: 0.10 to 0.19 from stone to outline at the tightest place (judge-7 asked 0.30); ribbon up to 0.2 wider at its ends; strut round, not three-cornered; blades 0.25 to 0.34 under a casting service's 0.5; end stones open 141 and 143 degrees (limit 150); stone 0 has 0.01 to spare on its way in; ripple not measured.
