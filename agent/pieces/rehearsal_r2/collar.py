@@ -194,7 +194,7 @@ def front(flow) -> list:
 
 
 # the collar's upper edge as it shows, left to right: uneven, and scooped to a lip under the beak
-EDGE = [(150, 648), (236, 652), (300, 670), (392, 682), (482, 682), (532, 656), (590, 664), (648, 660), (692, 678), (742, 732), (800, 752),
+EDGE = [(150, 648), (236, 652), (300, 670), (392, 682), (482, 682), (532, 656), (590, 664), (648, 660), (692, 664), (742, 676), (800, 724),
         (880, 770), (968, 806), (1100, 850)]
 # the torn edge: broad folded tongues, round at the top, three deep cuts between them and the rest shallow: (where, how deep)
 CUTS = [(264, 56), (332, 20), (398, 24), (501, 62), (745, 22), (788, 56), (869, 20), (922, 26)]

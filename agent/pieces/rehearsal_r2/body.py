@@ -37,7 +37,7 @@ BOSS = ((863, 970, 2.95), (1.95, 1.95, 1.5))             # (u, v, z mm), half si
 BEAK = ((852, 998, 4.0), (1.18, 0.98, 1.05))
 GROWN = (0.55, 0.26)                                    # mm over which boss and beak run into the pearl: one grown form
 CHIN = [(853, 1030, 3.1, 0.60), (855, 1045, 3.6, 0.42), (857, 1064, 3.8, 0.16)]     # the small V of the collar's lip under the beak
-EYES_PX = [(786, 976, 5.0, 0.1, 1.0), (935, 1010, -6.0, 0.35, 1.3)]  # how far each leans, degrees, is turned to the viewer where it is let in, and is broader
+EYES_PX = [(786, 976, 5.0, 0.1, 1.0), (939, 1013, 20.0, 0.7, 1.45)]  # how far each leans, degrees, is turned to the viewer where it is let in, and is broader
 EYE_HALF, EYE_WALL, EYE_LIP = (0.58, 1.00), 0.27, 0.12                  # an almond, seen half from the side
 EYE_TIP = 0.13                                          # the almond's two ends are no sharper than this radius
 EYE_SINK, EYE_PROUD = 0.45, 0.02                        # mm the cup is let in, and how far its rim follows over the pearl's skin
@@ -267,6 +267,7 @@ def _no_slits(room, r: float, step: float = 0.06):
         for ring in rings:                                  # even and odd: a ring in a ring is a hole
             shapely.prepare(ring)
             air[..., k] ^= shapely.contains_xy(ring, X, Y)
+    air[..., 1:-1] |= air[..., :-2] & air[..., 2:]           # a slice that meets the mesh in an edge reads short: it left a fin of one layer, 0.04 mm
     reached = distance_transform_edt(air) * step > r
     field = (distance_transform_edt(~reached) - distance_transform_edt(reached)) * step - r
     return _as_manifold(skin(gaussian_filter(field, 1.2), lo, step))
@@ -353,7 +354,7 @@ def eye_parts() -> Parts:
             return lay(_as_manifold(skin(np.pad(field, 1, constant_values=1.0), np.array([x[0], y[0], z[0]]) - EYE_GRID, EYE_GRID)))
         cup = (lay(up(whole, root, 1.2)) - room(0.0, EYE_DEEP)) ^ rim
         cup = cup + lay(m3d.Manifold.cylinder(root - end + 0.05, r, r, ROUND).translate([0, 0, end]))
-        black = lay(up(oval((0.17 * broad, 0.40), 1.0), -0.4, 1.2).translate([np.sign(u - HEAD_CENTRE[0]) * 0.22 * broad, 0, 0])) ^ rim
+        black = lay(up(oval((0.17 * broad, 0.40), 1.0), -0.4, 1.2).translate([np.sign(u - HEAD_CENTRE[0]) * 0.17 * broad, 0, 0])) ^ rim
         bar = (lay(m3d.Manifold.cube([2.0, 0.55, 1.2]).translate([-1.0, -0.275, -0.4])) ^ room(-0.05, EYE_DEEP)) ^ glass
         cup = only_body(cup + (bar - black), 'eye cup')                           # gold between the red above and below, as in the photo
         bed = room(0.002, EYE_DEEP) ^ glass
