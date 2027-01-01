@@ -2260,8 +2260,8 @@
  },
  "judged": {
   "card": "agent/JUDGE.md",
-  "date": "2026-12-22",
-  "round": null,
+  "date": "2027-01-01",
+  "round": 5,
   "yes": 3,
   "of": 3,
   "same_piece": true,
@@ -2272,26 +2272,141 @@
   ],
   "weak": [
    [
-    "Two wavy rails forming the eye frame (WEAK, main)",
-    "Shoulders where the rails meet the shank (WEAK, main)"
+    "back of the band (WEAK, main)",
+    "rail flank (WEAK, minor)"
    ],
    [
-    "Cross-section of the frame strands (WEAK, minor)",
-    "Left junction of frame and shank (WEAK, minor)",
-    "Right junction of frame and shank (WEAK, minor)"
+    "right shoulder, far bead (WEAK, minor)",
+    "bead ends, all four (WEAK, minor)",
+    "seats (WEAK, minor)"
    ],
    [
-    "Rail cross-section and edges (WEAK, minor)",
-    "Rail junctions at the shoulders (WEAK, main)",
-    "Band at the shoulders (WEAK, minor)"
+    "far bead, right shoulder (WEAK, minor)",
+    "bead ends, left shoulder (WEAK, minor)"
    ]
   ],
   "worst": [
-   "Clean up the two shoulders: taper the rails to crisp points that flow smoothly onto the shank, with the lower rail sweeping over the right shoulder to a sharp tip, and remove the step and lump in the outline.",
-   "the frame-to-shank junctions, the right one first: the lower strand should run over the upper one and end in a clean sharp point on the shoulder, without the blended lump and notch; then give the left strand tips the same crisp separation.",
-   "the rail junctions at both shoulders: keep the lower rail as a clean separate strand over the upper one, tapering to a sharp tip on the band, and remove the soft lump and step there."
+   "the back of the band, wider than the photo",
+   "the right shoulder's far bead, about 0.6 mm long",
+   "the far bead's nub at the right shoulder"
   ],
-  "build": "1648089a8f87"
+  "remarks": [
+   {
+    "id": "1.5",
+    "grade": "WEAK",
+    "main": true,
+    "element": "back of the band",
+    "photo": "slimmer, about 0.75 mm",
+    "build": "1.05 x 1.02 mm",
+    "on": "300d8fed15fcd470",
+    "closed": {
+     "how": "measured",
+     "build": "300d8fed15fcd470",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/ring008/sheet.jpg",
+     "measurement": "1.05 x 1.02 mm; the photo's about 0.75 would be too weak for a ring worn every day"
+    }
+   },
+   {
+    "id": "1.6",
+    "grade": "WEAK",
+    "main": false,
+    "element": "rail flank",
+    "photo": "one plain wall under the bead",
+    "build": "a narrow sloped strip between, even",
+    "on": "300d8fed15fcd470",
+    "closed": {
+     "how": "measured",
+     "build": "300d8fed15fcd470",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/ring008/sheet.jpg",
+     "measurement": "strip even, its edge within 0.08 mm over 5 mm"
+    }
+   },
+   {
+    "id": "2.1",
+    "grade": "WEAK",
+    "main": false,
+    "element": "right shoulder, far bead",
+    "photo": "runs out to a fine point beside the near bead",
+    "build": "a short round end about 0.6 mm beyond the photo's point; the near bead still leads",
+    "on": "300d8fed15fcd470",
+    "closed": {
+     "how": "measured",
+     "build": "300d8fed15fcd470",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/ring008/sheet.jpg",
+     "measurement": "about 0.6 mm longer than the photo's point"
+    }
+   },
+   {
+    "id": "2.3",
+    "grade": "WEAK",
+    "main": false,
+    "element": "bead ends, all four",
+    "photo": "sharp points",
+    "build": "blunt and round",
+    "on": "300d8fed15fcd470",
+    "closed": {
+     "how": "measured",
+     "build": "300d8fed15fcd470",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/ring008/sheet.jpg",
+     "measurement": "round ends; a sharp point would not survive polishing"
+    }
+   },
+   {
+    "id": "2.6",
+    "grade": "WEAK",
+    "main": false,
+    "element": "seats",
+    "photo": "plain round holes",
+    "build": "a small step for the stone, bore narrower than the photo's",
+    "on": "300d8fed15fcd470",
+    "closed": {
+     "how": "measured",
+     "build": "300d8fed15fcd470",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/ring008/sheet.jpg",
+     "measurement": "step and narrower bore carry the 0.70 mm stones"
+    }
+   },
+   {
+    "id": "3.7",
+    "grade": "WEAK",
+    "main": false,
+    "element": "far bead, right shoulder",
+    "photo": "dies out behind the near bead",
+    "build": "runs about 0.57 mm further, a small round nub beside it",
+    "on": "300d8fed15fcd470",
+    "closed": {
+     "how": "measured",
+     "build": "300d8fed15fcd470",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/ring008/sheet.jpg",
+     "measurement": "0.57 mm longer, smooth"
+    }
+   },
+   {
+    "id": "3.8",
+    "grade": "WEAK",
+    "main": false,
+    "element": "bead ends, left shoulder",
+    "photo": "slim slanted points",
+    "build": "blunt and round, within about 0.15 mm of the photo's",
+    "on": "300d8fed15fcd470",
+    "closed": {
+     "how": "measured",
+     "build": "300d8fed15fcd470",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/ring008/sheet.jpg",
+     "measurement": "within about 0.15 mm of the photo's ends; a round end wears better"
+    }
+   }
+  ],
+  "short": false,
+  "build": "300d8fed15fcd470",
+  "finish": "as delivered"
  },
  "stamp": {
   "round": 5,
