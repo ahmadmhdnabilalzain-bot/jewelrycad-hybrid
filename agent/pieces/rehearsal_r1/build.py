@@ -43,10 +43,10 @@ FOOT_PX = ((645, 779), (632, 946))     # the foot's bar at its thickest: upper a
 # the shank as the photo's outline shows it: (inner x, y, outer x, y) px, from the left knob round the foot to the right one.
 # On the arms each pair lies on one turn of wire: the turns are stacked nearly level, not square to the arm
 SHANK_PX = [(416, 448, 349, 398), (409, 485, 333, 437), (404, 517, 320, 484), (400, 565, 308, 547), (406, 616, 304, 612), (432, 668, 306, 667),
-            (462, 713, 311, 719), (487, 741, 330, 762), (517, 758, 386, 833), (550, 767, 455, 890), (585, 773, 536, 929), (619, 778, 625, 946),
-            (654, 779, 714, 933), (688, 777, 799, 904), (723, 771, 869, 850), (757, 761, 930, 782), (807, 716, 947, 738), (853, 664, 961, 681),
+            (462, 713, 311, 719), (487, 741, 330, 762), (518, 760, 368, 819), (571, 772, 480, 906), (574, 772, 487, 910), (614, 776, 629, 944),
+            (644, 778, 740, 927), (703, 777, 868, 854), (756, 761, 930, 783), (757, 761, 930, 782), (807, 716, 947, 738), (853, 664, 961, 681),
             (874, 590, 966, 597), (876, 540, 964, 541), (878, 495, 960, 491), (880, 450, 955, 434)]
-WRAPPED_TO, WRAPPED_FROM = 7, 15      # rows of SHANK_PX that hold the last turn, left and right
+WRAPPED_TO, WRAPPED_FROM = 7, 15      # rows of SHANK_PX that hold the last turn, left and right; right it stands twice, so that the foot leaves the wire at its own slope
 WIRE_PITCH_MM, WIRE_DEEP_MM = 0.62, 0.42
 WIRE_WIDE_MM = 0.485                   # each turn a round wire of its own; the gap beside it is as narrow as printers hold
 WIRE_WORN = 0.2                       # the old wire is flattened here and there: a crown stands up to this share lower or higher
@@ -827,7 +827,7 @@ def _bench(light: bool) -> tuple:
             f'Vent: the {BUSH_VENT_MM:g} mm hole in each bezel bush\'s floor stays open. Do not fill it: a sealed hollow can burst when heated.',
             'For a repairer: do not fill the vents in the bezel bushes; take the bezel off before any torch. Once the pins are welded the bezel comes out only by drilling the pins, from the outer side of each knob.',
             'Thin on purpose: turns of the wire about 0.5 mm across at their crowns, '
-            + ('with 0.7 to 0.8 mm of metal round the hollow in both knobs, thinnest at (14.08, 1.50, 14.25) and (-14.19, 0.32, 10.13)' if light else 'on a solid core')
+            + ('with 0.68 to 0.8 mm of metal round the hollow in both knobs, thinnest at (14.12, 1.50, 14.27) and (-13.47, 0.49, 9.89)' if light else 'on a solid core')
             + '; a 0.4 mm bar between two cuts by the right end of the name. Polish both lightly.',
             'The cuts of both engraved faces and the valleys of the wire keep a brown patina; the rest is bright. The photo does not show the other two '
             'long sides: they are plain here; ask the customer.')

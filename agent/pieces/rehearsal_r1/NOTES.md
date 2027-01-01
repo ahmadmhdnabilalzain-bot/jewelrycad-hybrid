@@ -51,8 +51,8 @@ Two castings and bought parts (pins, bushes, washers), all in `build.py` (one bu
 
 | | signed, 6d9a8dbe | now, not signed |
 |---|---|---|
-| standard, 18k cast | 79.86 g | 80.17 g |
-| light, 18k cast | 50.67 g | 50.33 g |
+| standard, 18k cast | 79.86 g | 80.49 g |
+| light, 18k cast | 50.67 g | 50.25 g |
 | size | 36.95 x 13.36 x 37.67 mm | the signing will say |
 
 Castings only; the bought parts add 0.8 g (standard) and 1.2 g (light).

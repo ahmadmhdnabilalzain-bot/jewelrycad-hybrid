@@ -98,11 +98,16 @@ Same piece yes in both weights, luxury not yet.
 
 - Waves on the foot's front came from us, twice. The arm's detailed outline was blended into the foot's calm one over 1.5 mm of bare foot: the blend now
   ends under the wire. The lengthwise groove began at full depth within 0.3 mm of the last turn: it now comes up over 6 mm, and the foot sinks under
-  the turn over 4 mm (was 1.9). Nothing is filtered. Kink of the surface along the foot, worst line: front 1.24 and 2.06 degrees to 0.27 and 0.30
+  the turn over 4 mm (was 1.9). Nothing is filtered. Kink of the surface along the foot, worst line: front 1.24 and 2.06 degrees to 0.26 and 0.29
   (left, right), back 0.52 and 2.77 to 0.21 and 0.09.
 - The foot's stations were bunched beside the wire after the turns were leaned: spread evenly, or the spline waves.
 - Left arm: the pairs of `SHANK_PX` slid along the outlines already read. Lean at the arm's middle, knob to foot: photo 43 29 25 13 5 -2 -5 -5 -10 -12,
-  old 16 11 7 1 -4 -11 -18 -19 -20 -20, new 37 34 29 20 12 4 0 -2 -4 -8 degrees. Right arm at most 3 degrees off the old one.
+  old 16 11 7 1 -4 -11 -18 -19 -20 -20, first try 37 34 29 20 12 4 0 -2 -4 -8,
+  now 37 30 26 16 8 1 -4 -5 -6 -9 degrees. The hand's slow wave in the winding is redrawn when the foot's length changes and moves a reading by up to 5.
 - The number of turns is now written down (WRAP_TURNS, 32.5 and 31.5, as before), not worked out from the arm's length.
 - Leaning the top turns brought a valley to 0.63 mm from the light right knob's way down, under the 0.65 declared; the gate read 0.90 and passed.
-  The way down bends 0.2 mm further out there (KNEE_IN_MM): thinnest 0.70 mm.
+  The way down bends 0.2 mm further out there (KNEE_IN_MM): thinnest 0.68 mm.
+- A soft hump stayed right, 3 to 6 mm below the wire, front and back: neither groove nor blend but our traced points; the bar's bend went 3.5, 3.1, 4.4,
+  3.1 degrees per mm there. The foot's seven rows are now the calmest run that keeps to the traced outline (least third difference of width, depth and
+  middle): bend 3.9 to 3.1 to 3.5. Price: the bare foot's built edge lies 0.08 and 0.10 mm off the traced one on the average, 0.31 at most (was 0.04, 0.21).
+- The right band's last turn stands twice in `SHANK_PX`. With it once the foot takes the arm's slope and the hump is back.
