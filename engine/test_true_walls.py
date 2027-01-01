@@ -106,6 +106,17 @@ def test_a_true_wall_under_a_quarter_is_said_with_its_place_and_an_edge_is_not()
     assert not [line for line in read(knife)[2] if 'walls under' in line]
 
 
+def test_a_step_that_stands_out_less_than_it_is_thick_is_no_wall_and_a_longer_lip_is():
+    def lip(out, t):        # a lip t thick, 10 mm long, standing `out` from a block: the top of a channel's groove
+        return cube(10, 2, 1) + cube(10, out + .5, t, (0, 1 + out / 2 - .25, .5 - t / 2))
+    for out in (.06, .16):
+        refused, why, said = read(lip(out, .18))
+        assert not refused and not said, (out, why, said)
+    for out in (.20, .40):
+        refused, why, _ = read(lip(out, .18))
+        assert refused and '0.18 mm' in why[0], (out, why)
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

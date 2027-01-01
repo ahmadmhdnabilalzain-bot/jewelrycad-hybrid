@@ -1070,6 +1070,7 @@ def _shank_grade(t):
 SERVICE_WALL_MM = 0.5
 TRUE_WALL_MM, TRUE_WALL_DEG, TRUE_JOIN_MM = 0.25, 20.0, 0.15                            # true_walls
 RIM_WALL_MM, WALL_SUM_MM2, WALL_TOL_MM = 0.20, 0.25, 0.005                             # judge_true_walls
+LEDGE_PLACES = 400          # _ledge looks from this many places, evenly over the samples
 TRUE_STEP_MM, TRUE_MAX_POINTS, _BIN_DEG = 0.05, 2_000_000, 28.0                          # wall_field
 
 
@@ -1758,6 +1759,7 @@ def read_walls(bodies, thr):
     facing = np.zeros(len(W['P']))
     across = through(bodies, W, thr, facing=facing, chunk=500)   # a finely meshed file has 1000 faces in reach
     W['T'] = np.minimum(across, thr)        # what `patch_place` reads
+    W['bodies'] = bodies
     return W, across, facing
 
 
@@ -1785,8 +1787,26 @@ def true_walls(F, across, facing, thr=TRUE_WALL_MM):
     area = np.bincount(label, weights=F['A'][idx])
     order = np.argsort(label, kind='stable')
     groups = np.split(idx[order], np.cumsum(np.bincount(label))[:-1])
-    return sorted(((float(area[c]), float(np.median(across[sel])), sel) for c, sel in enumerate(groups)
-                   if area[c] >= THIN_WALL_MM2), key=lambda w: -w[0])
+    found = [(float(area[c]), float(np.median(across[sel])), sel) for c, sel in enumerate(groups) if area[c] >= THIN_WALL_MM2]
+    return sorted((w for w in found if not _ledge(F, w[2], w[1])), key=lambda w: -w[0])
+
+
+def _ledge(F, sel, mm) -> bool:
+    """Is this place a step that stands out from thicker metal by less than its own thickness, such as the lip over a
+    channel's groove (.06 out, .18 thick)? It is no wall: the metal it stands on fills it. Read from the middle of the
+    metal, in the plane between its two faces: every place on a step has its free end that near, and
+    metal at least twice as far the other way. A bridge, a ribbon or a longer lip has places that do not."""
+    body = F['bodies'][F['L'][sel[0]]]
+    turn = np.arange(24) * (2 * math.pi / 24)
+    for i in sel[np.linspace(0, len(sel) - 1, min(len(sel), LEDGE_PLACES)).astype(int)]:
+        n = F['N'][i]
+        u = np.cross(n, np.eye(3)[np.abs(n).argmin()])
+        u /= np.linalg.norm(u)
+        o = F['P'][i] - n * mm / 2
+        ways = [math.cos(a) * u + math.sin(a) * np.cross(n, u) for a in turn]
+        if not any(body.ray_cast(o, o + mm * w) and not body.ray_cast(o, o - 2 * mm * w) for w in ways):
+            return False
+    return True
 
 
 def thinnest_across(tris, limit, stones=()) -> tuple | None:
