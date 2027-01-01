@@ -133,7 +133,7 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
     $P metal.py $W 22k       .90 .75 .68 17.8; $P cast.py skin $W 22k       22k $O
     $P metal.py $W 22k_light .80 .75 .68 17.8; $P cast.py skin $W 22k_light 22k $O
     sha256sum $O/*.stl
-    for n in 18k 18k_light 22k 22k_light; do $P cast.py sign $W $n ${n%_light} $O; done      # 10 to 11 min, 10.0 GB each
+    for n in 18k 18k_light 22k 22k_light; do $P cast.py sign $W $n ${n%_light} $O; done      # 10 to 11 min, 10.2 GB each
 
     bd718b18e63b74a3d9ab76c71c3d304834990b81137e10aecab0b226dd5f386f  18k.stl
     09a47236d1f0429da73ef62560801bd47ff106009c088e8987bef2cb1be1db65  18k_light.stl

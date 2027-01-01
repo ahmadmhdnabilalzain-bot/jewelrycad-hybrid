@@ -5,7 +5,7 @@ Branch `claude/night-griffin`. Code and sources: `analysis/opus_sculptor_griffin
 ## State
 - Judge 4 on `78b577e7`: same animal yes, same hand and luxury **not yet**: right forms, but edges like warm wax. **The surface has been recut since; nobody but me has judged it.**
 - Recut, forms kept: crest hair stroke by stroke, tuft planes, facets on both ear rims, chevrons on the left ear, eye rings and cheek creases as wires, brow edges, irregular blows below, torn neck end. The left cheek's extra lobe is gone.
-- All four castings "castable", nothing failing, 10 of 10 printers (was 9) and 10 of 10 casting machines.
+- All four castings "castable", nothing failing, 10 of 10 printers (was 9) and 10 of 10 casting machines, signed on merge `d2a4ce8f` (lead's `b91329ae`). Later tips change `castability.py`: sign again after merging.
 - For the judges: `sheet_{front,right,left,back}.jpg` (photo beside the 18k metal, same camera), near: `handwork_crest_ears.jpg`, `handwork_face.jpg`, `ruff_back_right.jpg`; what the recut changed: `cut_before_after.jpg`; do the edges survive into the file: `section_18k.png`.
 
 ## Metal (25.96 x 18.62 x 19.97 mm; museum 25.4 x 19.1 x 20.6)
@@ -43,7 +43,7 @@ Ear facets and chevrons are more regular than the gold's; its strokes are more b
 ## Traps
 - **The work folder can be older than the code.** Deliver only what a fresh checkout makes; delete old logs and stl first.
 - **What rounds an edge is a later step**: fill valleys before cutting. Moves read off the outer skin must stop .35 mm from it, or the hollow gets ledges (161 saw teeth).
-- **Nothing heavy beside `cast.py sign`** (10 GB).
+- **Nothing heavy beside `cast.py sign`** (10.2 GB).
 - A nick may show in one alloy only: run the nick test on all four before signing.
 - A feather edge is cured by cutting it back; a thin leaf is thickened as one body along a line.
 - After a change in `ears.py` or `tent.py` delete `parts_*.npz`; after one that carries an outline run `sculpt.py W ease`; after any form, `detail.py W` in full.
