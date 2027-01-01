@@ -120,6 +120,10 @@ BROW = {1: ([(640, 745), (600, 750), (566, 755), (536, 763)], [(951, 744), (930,
 BOSS = {'L': (548, 742), 'R': (792, 743)}                                 # the brow's corner stands out over the eye
 
 
+CALM = {'L': ([(452, 690), (448, 720), (440, 750), (425, 790), (408, 832)], [(500, 738), (525, 732), (550, 728), (575, 722), (600, 716), (620, 712)]),         # where stripes of light broke: the brow's front corner, its ridge over the eye
+        'R': ([(862, 700), (870, 725), (880, 755), (888, 790)], [(700, 722), (720, 726), (745, 732), (770, 738), (795, 742), (820, 746)])}
+
+
 def across(c, v, a, w, b, many=24):
     """Places where a line drawn in view v and the same line drawn in view w meet: their real depth, whatever the clay does there."""
     def dense(q):
@@ -233,6 +237,10 @@ def face(c):
         c.iron(rim[56::3], 1.5, .3)
         c.iron(floor[-1], 1.5, .4)
         c.iron((floor[stop] + 2 * floor[-1]) / 3, 1.1, .25)
+        before = np.searchsorted(e, t[len(a)])               # in front of the eye there is one soft step: fold, rim and the flat between them melt into the cheek
+        corner, end = CALM[v]
+        c.iron(np.vstack([floor[before:], rim[44:], at(c, v, corner)[0]]), 3., .75)
+        c.iron(at(c, v, end)[0], 1.9, .45)                   # and the brow over the eye out to its far end: the cut below it is the line there
 
 
 def eyes(c):
@@ -271,6 +279,7 @@ def muzzle(c):
     c.f = (c.f + w * (gaussian_filter(rise, .8 / c.step) - rise)).astype(np.float32)
     lip = run(*at(c, 'F', [(778, 1344), (745, 1353), (705, 1356), (668, 1353), (640, 1344)]))
     c.add(c.strip((lip[0] - lip[1] * .5)[::6], lip[1][::6], [.3, .5, .65, .7, .7, .7, .7, .65, .5, .3], [.3, .5, .6, .62, .62, .62, .62, .6, .5, .3]), .5)     # a full lower lip
+    c.iron(at(c, 'R', [(1190, 1160), (1200, 1174), (1210, 1188), (1216, 1202)])[0], 1.5, .45)          # between left nostril and mouth the lip's end leaves small facets
     for k, px in CHANNEL.items():
         p, n, t = run(*at(c, 'F', px))
         out = np.cross(np.gradient(p, axis=0), n)
@@ -282,11 +291,11 @@ def muzzle(c):
         c.cut(c.strip(p[::4], n[::4], np.interp(t[::4], [0, .1, .32, .7, 1], [.4, .52, .23, .15, .07]), np.interp(t[::4], [0, .1, .32, .7, 1], [.65, .85, .45, .3, .1])), .14)
     for k, px in ((1, (833, 1232)), (-1, (588, 1238))):      # the wings outside the nostrils stand full
         (p,), (n,) = at(c, 'F', [px])
-        c.swell(p, (1.1, .55), (-.4 * k, -1, 0), n, .13)
+        c.swell(p, (1.4, .95), (-.4 * k, -1, 0), n, .11)
     c.iron(at(c, 'F', [(706, 1303), (715, 1303), (724, 1303)])[0], .7, .16)             # the two slots all but meet in a V; the short line under it is cut on the fine grid
     for v, px in (('L', (106, 1100)), ('R', (1186, 1088))):  # a small swelling over each nostril: the bridge steps into the pad there
         (p,), (n,) = at(c, v, [px])
-        c.swell(p, (1., .6), (0, -.5, .86), n, .22)
+        c.swell(p, (1.5, 1.), (0, -.5, .86), n, .17)
     for k, px in ((-1, (636, 1186)), (1, (786, 1190))):      # and the pad's own shoulders beside them
         (p,), (n,) = at(c, 'F', [px])
         c.swell(p, (1., .5), (-.35 * k, -1, 0), n, .09)
