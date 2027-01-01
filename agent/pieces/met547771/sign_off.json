@@ -3,23 +3,25 @@
  "failing": [],
  "notes": [
   "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
-  "casting: flow: 2 masses need their own feeder (0 severe)",
+  "casting: flow: 3 masses need their own feeder (0 severe)",
   "no stones seen in the photo",
-  "rubber mould: 10% of the skin is shaded from both halves pulled along z: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
+  "rubber mould: 11% of the skin is shaded from both halves pulled along z: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
   "holes through the outside were not checked against a photo"
  ],
- "grams": 66.065,
+ "grams": 66.054,
  "bought_g": 0.0,
  "findings": [],
  "remarks": [
-  "sprues, all on the back: back of the sun disc 4.4 mm at [0.6, 21.0, 5.1]; back of the cobra's neck 5.2 mm at [1.5, 17.1, 4.5]; behind the hood, beside the loop 5.2 mm at [2.1, 11.8, 3.5]; back of the skull 5.5 mm at [2.1, 3.2, -8.1]; inner side of the right horn, above the ear 4.8 mm at [9.8, 9.8, -3.3]; foot of the loop 6.0 mm at [0.3, 13.5, -7.9]; inner side of the right horn, under the ear 5.3 mm at [10.0, 2.2, -6.3]; inner side of the left horn 4.9 mm at [-10.5, 5.9, -6.4]",
+  "sprues, all on the back: back of the sun disc 4.4 mm at [0.6, 21.0, 5.1]; behind the hood, beside the loop 5.2 mm at [2.1, 11.8, 3.5]; back of the skull 5.5 mm at [2.1, 3.2, -8.1]; inner side of the right horn, above the ear 4.8 mm at [9.8, 9.8, -3.3]; under the jaw 7.0 mm at [-0.8, -12.4, -5.9]; foot of the loop 6.0 mm at [0.3, 13.5, -7.9]; inner side of the right horn, under the ear 5.3 mm at [10.0, 2.2, -6.3]; inner side of the left horn 4.9 mm at [-10.5, 5.9, -6.4]",
+  "feeding: the head is 12 mm thick at its core, so give it a thick feed at the underside, the side to the chest: the one under the jaw, 7 mm, is the least. The tip of the nose lies behind two deep nostrils and up to 0.8 mm3 there may shrink even so: look at it after casting",
+  "the sun ball stands behind a neck under 2.4 mm, which freezes first: without the feed of its own named above it may shrink",
   "no photo shows the back of the ears, the back ribs of the horns or the throat: these are our reading",
-  "nicks not judged by measuring on: left (60%), right (66%), front (28%), back (18%), bottom (25%), top (44%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
+  "nicks not judged by measuring on: left (61%), right (66%), front (28%), back (18%), bottom (25%), top (45%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting"
  ],
- "faces": 2863852,
+ "faces": 2875704,
  "size_mm": [
   36.12,
-  41.25,
+  41.24,
   19.56
  ],
  "stone_plan": {
@@ -40,63 +42,75 @@
  "machines": {
   "measures": {
    "wall": {
-    "mm": 1.261,
+    "mm": 1.174,
     "at": [
-     -14.64,
-     1.15,
-     -3.83
+     -14.73,
+     1.09,
+     -3.78
     ]
    },
    "wire": {
-    "mm": 1.082,
+    "mm": 1.016,
     "at": [
-     -16.23,
-     1.5,
-     -3.07
+     -15.92,
+     1.35,
+     -3.23
     ]
    },
    "gap": {
-    "mm": 0.312,
+    "mm": 0.358,
     "at": [
-     -6.19,
-     -1.14,
-     1.72
+     -2.66,
+     -17.01,
+     -1.29
     ]
    },
    "detail": {
-    "mm": 0.18,
+    "mm": 0.248,
     "at": [
-     5.49,
-     -5.1,
-     0.91
+     5.69,
+     -4.29,
+     0.81
     ]
    },
    "spot": {
-    "mm": 0.95,
+    "mm": 0.97,
     "at": [
-     -16.24,
-     1.37,
-     -3.06
+     -15.54,
+     1.09,
+     -3.42
     ]
    },
    "size_mm": [
     36.12,
-    41.25,
+    41.24,
     19.56
    ],
    "cut": {
-    "mm": 0.184,
+    "mm": 0.163,
     "at": [
-     8.29,
-     3.32,
-     1.63
+     1.9,
+     3.12,
+     5.29
     ],
-    "open_deg": 120,
-    "surface_mm": 0.365,
-    "depth_mm": 0.107
+    "open_deg": 113,
+    "surface_mm": 0.312,
+    "depth_mm": 0.108
    },
    "short_cuts": [],
-   "unmeasured_cuts": []
+   "unmeasured_cuts": [
+    {
+     "mm": 0.155,
+     "at": [
+      -2.22,
+      3.84,
+      4.95
+     ],
+     "open_deg": 121,
+     "surface_mm": 0.314,
+     "depth_mm": 0.088
+    }
+   ]
   },
   "printers": {
    "asiga_max_x27": {
@@ -128,7 +142,8 @@
     "why": [],
     "risks": [],
     "unknown": [
-     "engraved lines with a round floor, open wider than 60 degrees, are not measured"
+     "engraved lines with a round floor, open wider than 60 degrees, are not measured",
+     "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.15 mm wide at half its depth (0.31 mm at the surface, 121 degrees open) at [-2.22, 3.84, 4.95]"
     ]
    },
    "dws_029mkiii_hr": {
@@ -311,36 +326,56 @@
  },
  "setter": [],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "d82505c5973b",
+ "rules": "55d499c4030a",
+ "weight": {
+  "cast_g": 66.054,
+  "bought_g": 0.0,
+  "gold_g": 66.054,
+  "stones_g": 0.0,
+  "total_g": 66.054,
+  "polished_g": 64.568,
+  "polished_g_range": [
+   64.072,
+   65.063
+  ],
+  "melt_g": [
+   132.108,
+   145.319
+  ]
+ },
  "lightweight": {
   "castable": true,
   "failing": [],
   "notes": [
    "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
-   "casting: flow: 3 masses need their own feeder (0 severe)",
+   "casting: flow: 2 masses need their own feeder (0 severe)",
    "no stones seen in the photo",
    "rubber mould: 26% of the skin is shaded from both halves pulled along z: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
    "holes through the outside were not checked against a photo"
   ],
-  "grams": 51.485,
-  "bought_g": 0.305,
+  "grams": 51.591,
+  "bought_g": 0.304,
   "findings": [
    "nape plug",
    "jaw plug"
   ],
   "remarks": [
-   "sprues, all on the back: back of the sun disc 4.4 mm at [0.6, 21.0, 5.1]; back of the cobra's neck 5.2 mm at [1.5, 17.1, 4.5]; foot of the loop 5.2 mm at [0.3, 13.5, -7.9]; inner side of the right horn, under the ear 5.3 mm at [10.0, 2.2, -6.3]; inner side of the left horn 4.9 mm at [-10.5, 5.9, -6.4]",
+   "sprues, all on the back: back of the sun disc 4.4 mm at [0.6, 21.0, 5.1]; back of the cobra's neck 4.2 mm at [1.2, 19.0, 5.2]; foot of the loop 5.2 mm at [0.3, 13.5, -7.9]; inner side of the right horn, under the ear 5.3 mm at [10.0, 2.2, -6.3]; inner side of the left horn 4.9 mm at [-10.5, 5.9, -6.4]",
+   "feeding: each horn (up to 4.9 mm thick) and the cobra needs a feed of its own, as named",
+   "the sun ball stands behind a neck under 2.4 mm, which freezes first: without the feed of its own named above it may shrink",
    "wall of the skull: 1.4 mm at the least, at the roots of loop, horns and ears, 1.9 mm elsewhere (measured)",
    "two drains, at the nape and under the jaw, near [[-0.2, -1.4, -6.7], [0.4, -9.3, -5.7]]: tapered, 2.2 mm at the room and 2.8 mm at the skin. The head is one casting and nothing else is cast: the two plugs are turned from rod of the same gold and taper, so they wedge and cannot fall in. Wash the investment out through both. Solder the nape plug first, while the jaw hole is open; pickle, rinse and dry the room. Close the jaw plug last, by laser only: from then on no torch, the air shut in would burst the wall or blow the seam. File flush, polish",
+   "core pin near the nose: optional. Our decision, no caster was asked: the core stands on two necks of investment 8 mm apart, and what lies free beyond the jaw neck is a stub 6 mm long and 3 to 5 mm thick. Who wants one sets it from the underside and solders its hole before the plugs",
+   "the customer's card (lightweight/customer_card.txt) says it too: hollow, closed for good, laser only. Hand it over with the piece",
    "no photo shows the back of the ears, the back ribs of the horns or the throat: these are our reading",
-   "weight: the casting 51.48 g, its two plugs fitted and filed 0.30 g, together 51.79 g. The plugs are drawn in the 3DM; plugs/ holds each as it is turned, with a grip to saw off, and as it sits, its seam full and filed",
-   "nicks not judged by measuring on: left (57%), right (63%), front (29%), back (22%), bottom (32%), top (45%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting",
-   "gold of the finished piece 51.79 g: castings 51.48 g + bought or hand-made parts 0.30 g (taken as the same 18k yellow gold where no other metal is declared)"
+   "weight: the casting 51.59 g, its two plugs fitted and filed 0.30 g, together 51.90 g. The plugs are drawn in the 3DM, layer Findings; lightweight/plugs/ holds four STL: each as it is turned, with a grip to saw off, and as it sits, its seam full and filed",
+   "nicks not judged by measuring on: left (59%), right (63%), front (30%), back (22%), bottom (32%), top (47%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting",
+   "gold of the finished piece 51.90 g: castings 51.59 g + bought or hand-made parts 0.30 g (taken as the same 18k yellow gold where no other metal is declared)"
   ],
-  "faces": 3445354,
+  "faces": 3460260,
   "size_mm": [
    36.12,
-   41.25,
+   41.24,
    19.56
   ],
   "stone_plan": {
@@ -361,15 +396,15 @@
   "machines": {
    "measures": {
     "wall": {
-     "mm": 1.183,
+     "mm": 1.238,
      "at": [
-      -14.71,
+      -14.74,
       1.13,
-      -3.8
+      -3.78
      ]
     },
     "wire": {
-     "mm": 1.075,
+     "mm": 1.08,
      "at": [
       -16.22,
       1.5,
@@ -377,44 +412,44 @@
      ]
     },
     "gap": {
-     "mm": 0.318,
+     "mm": 0.392,
      "at": [
-      -6.13,
-      -1.06,
-      1.64
+      -2.58,
+      -17.0,
+      -1.32
      ]
     },
     "detail": {
-     "mm": 0.21,
+     "mm": 0.222,
      "at": [
-      5.69,
-      -4.25,
-      0.82
+      -0.36,
+      3.59,
+      5.55
      ]
     },
     "spot": {
-     "mm": 0.955,
+     "mm": 0.95,
      "at": [
-      -16.22,
-      1.34,
+      -16.24,
+      1.37,
       -3.06
      ]
     },
     "size_mm": [
      36.12,
-     41.25,
+     41.24,
      19.56
     ],
     "cut": {
-     "mm": 0.184,
+     "mm": 0.163,
      "at": [
-      8.29,
-      3.32,
-      1.63
+      1.9,
+      3.12,
+      5.29
      ],
-     "open_deg": 120,
-     "surface_mm": 0.365,
-     "depth_mm": 0.107
+     "open_deg": 113,
+     "surface_mm": 0.312,
+     "depth_mm": 0.108
     },
     "short_cuts": [],
     "unmeasured_cuts": [
@@ -428,6 +463,17 @@
       "open_deg": 153,
       "surface_mm": 0.202,
       "depth_mm": 0.023
+     },
+     {
+      "mm": 0.155,
+      "at": [
+       -2.22,
+       3.84,
+       4.95
+      ],
+      "open_deg": 121,
+      "surface_mm": 0.314,
+      "depth_mm": 0.088
      }
     ]
    },
@@ -463,7 +509,7 @@
      "risks": [],
      "unknown": [
       "engraved lines with a round floor, open wider than 60 degrees, are not measured",
-      "1 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.09 mm wide at half its depth (0.20 mm at the surface, 153 degrees open) at [4.9, 5.11, 0.89]"
+      "2 narrow mark(s) too open or too round for a V cut, not judged: the narrowest 0.09 mm wide at half its depth (0.20 mm at the surface, 153 degrees open) at [4.9, 5.11, 0.89]"
      ]
     },
     "dws_029mkiii_hr": {
@@ -648,44 +694,28 @@
   },
   "setter": [],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "d82505c5973b",
+  "rules": "55d499c4030a",
   "weight": {
-   "cast_g": 51.485,
-   "bought_g": 0.305,
-   "gold_g": 51.79,
+   "cast_g": 51.591,
+   "bought_g": 0.304,
+   "gold_g": 51.895,
    "stones_g": 0.0,
-   "total_g": 51.79,
-   "polished_g": 50.632,
+   "total_g": 51.895,
+   "polished_g": 50.734,
    "polished_g_range": [
-    50.245,
-    51.018
+    50.347,
+    51.121
    ],
    "melt_g": [
-    102.97,
-    113.267
+    103.182,
+    113.5
    ]
   },
   "lightening": {
    "strategy": "built lighter",
-   "saved_pct": 22.1,
-   "saved_g": 14.28,
-   "says": "the light version saves 14.28 g of gold (21.6 %)"
+   "saved_pct": 21.4,
+   "saved_g": 14.16,
+   "says": "the light version saves 14.16 g of gold (21.4 %)"
   }
- },
- "weight": {
-  "cast_g": 66.065,
-  "bought_g": 0.0,
-  "gold_g": 66.065,
-  "stones_g": 0.0,
-  "total_g": 66.065,
-  "polished_g": 64.579,
-  "polished_g_range": [
-   64.083,
-   65.074
-  ],
-  "melt_g": [
-   132.13,
-   145.343
-  ]
  }
 }
