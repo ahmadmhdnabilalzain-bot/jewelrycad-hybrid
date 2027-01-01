@@ -56,4 +56,5 @@ NUMBA_CPU_NAME=haswell`)
 - rg154's auto band (`shank_star`): the bright cut left the band's corner as a 0.095 fin beside every row stone. Cut off
   along the row (`_edge_cuts`, on the band's solid only); smallest rim 0.179, US 3-13. `cad/test_shank_star_lip`.
   Not a fin, not mended: at US 4 a leaf edge leaves a 0.01 air slit against the band's side.
-- pave_dome slits (lead's order): not reproduced in sections of the unwrapped ring; nothing changed. Asked for the method.
+- pave_dome "slits": closed, nothing changed. Seat session's meridional cuts at US 6 (0.404 x 0.007) reproduced; they lie
+  on the joint of two liner pieces (a 0.007 width step, metal on one side only) and vanish 0.002 deg to either side.
