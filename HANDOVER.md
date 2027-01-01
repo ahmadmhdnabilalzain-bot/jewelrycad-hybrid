@@ -13,7 +13,7 @@ hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.
 - **This tip holds "package 3"**: seat backs without thin webs (57fc107d), light versions (5293b7a1), parts-2 (star petals, channel, fancy pave, `sized` in `contract.stage_build`), `valleys.py` and the `cuts.py` refactor,
   the light link bracelet's memory fault (3e4ee4f0), rings ring008 and rg158 recorded. CI run 53173410912 (d93f8ea2) ended 61 green; 23, 75 and 76 ran into their time, pass here with the `wall_field` mend.
 - **Recorded as finished: 9** (N6, rg154, rg173, rg193, rehearsal_r1, rg230, met447021, ring008, rg158). Nothing cast yet.
-- **Still red on this tip:** `cad/test_box_clasp_signoff` (two end stones 1.6 % in metal, no casting schedule) and `cad/test_bracelet_line` (over 40 minutes here, 602 s on record): merge-b session.
+- **Still open on this tip:** `cad/test_bracelet_line` (over 40 minutes here, 602 s on record): merge-b session. `cad/test_box_clasp_signoff` is mended (ff24ff92: the end stones had no seat in the clasp's face).
 - **Package 4, in this order:** casting d5a290f12 (walls near a limit sampled again 8 times as close), workshop steps 8ad66ba6, piece-4, piece-7 (Gulf earring), griffin 8ac9de12 (kind `ornament`; then `test_kinds_way_in_b` to `_h`),
   piece-5 (owl, `gem_fit` reads a from_behind cabochon), the working guide (claude/night-how-made), merge-b, then the bracelet glbr0031.
 - **The working guide (founder, rows 131 and 132):** every design gets its own illustrated PDF from the file to the polishing, good enough for a new worker, nothing guessed. Steps: `knowledge/expert/workshop_process/steps.yaml`; drawing:
