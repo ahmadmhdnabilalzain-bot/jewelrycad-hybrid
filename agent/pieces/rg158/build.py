@@ -99,6 +99,8 @@ RIBBON_TAIL_LEFT = [(0.0, 0.62), (0.26, 0.78), (0.36, 0.50), (0.52, 0.27), (0.78
 LIMBS, LIMB_T = ((4.0, 4.7), (-1.9, -2.5)), 0.50  # arc mm: past its end stones it thins to this, its side wall's 22 px
 BRACE = [(1663, 1296, 0.18), (1666, 1345, 0.18), (1674, 1420, 0.19)]            # photo px, radius: round, so that it looks no wider
                                                 # than it is; 0.36 is the finest this casting has, the photo's is 0.2 at its top
+FOOT = [(4.08, -0.42, 8.08, 0.14), (4.08, -0.58, 8.08, 0.185), (4.07, -0.90, 8.08, 0.20)]     # mm x, y, z, radius: a bar inside the foot of
+                                                # the ribbon's tail, on the finger's side: without it the foot is 0.24 thin on a slant
 BRACE_LIFT = -0.58                              # lower, its end came out through the ribbon's underside
 
 # ---- the loop: a flat wire with rounded edges, px of its two outlines from the joint over the peak's back to the right arm
@@ -786,7 +788,7 @@ def finger_hole() -> m3d.Manifold:
 def castings(cam, step: float = STEP, light: bool = False):
     face = arch()
     arms = band(cam)
-    body = Body((arms, ribbon(cam, face), brace(cam), loop(cam)))
+    body = Body((arms, ribbon(cam, face), brace(cam), loop(cam), Strut(np.array(FOOT)[:, :3], np.array(FOOT)[:, 3])))
     metal = wires.solid(HEAD, [], body, step=step)
     metal = facets.even(metal, wires._Skin(partial(shared, body.distance), step), rounds=3)     # the grid's zigzag shows on polished gold
     plain, hole = facets.thin(metal, 0.0002), finger_hole()
