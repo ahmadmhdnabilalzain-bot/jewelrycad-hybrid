@@ -864,7 +864,7 @@ decisions:
     - openwork
     page: agent/skills/openwork.md
     answer: 'Shapeways gold: wire held at two sides at least 0.8, held at one side 1.0, walls 0.8. No maximum span
-      length is published: tie a free run longer than about 6 bar widths (5-6 mm on a 0.8-1.0 wire) and ask the caster.'
+      length is published: tie a free run longer than about 6 bar widths (5-6 mm on a 0.8-1.0 wire) and ask the caster. Twisted telkari work copied in a mould loses crisp twist and spring; strands under 0.8 may not fill.'
     grade: C
     basis: https://www.shapeways.com/materials/gold opened (diameters); 6 bar widths is our rule from openwork_max_opening
     agrees: []

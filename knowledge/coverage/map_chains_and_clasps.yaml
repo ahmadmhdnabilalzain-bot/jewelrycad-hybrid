@@ -7,4 +7,4 @@ places:
 - {decision: clasps hooks sliders and ends, axes: [size, wire], rows: [toggle_clasp_bar_and_ring, hook_s_and_adjustable_clasps, slider_and_bolo_adjustable, hidden_clasp_in_a_link, figure_eight_catch_size, chain_end_caps_and_cord_ends], state: weak}
 - {decision: curves expanding and wrap-around, axes: [segment, joint], rows: [rigid_segments_round_a_curve, rigid_segment_joins, expanding_bracelet_types, wrap_around_build], state: weak}
 - {decision: body waist support and eyeglass chains, axes: [measure, length], rows: [body_chain_measurements, waist_chain_and_support_chain, eyeglass_chain], state: weak}
-- {decision: closing links ties and wire work, axes: [joint], rows: [closing_links_to_solder, lariat_build, length_allowance_by_width, temporary_ties_and_cut_points, lost_in_casting_wire], state: weak}
+- {decision: closing links ties and wire work, axes: [joint], rows: [closing_links_to_solder, lariat_build, length_allowance_by_width, temporary_ties_and_cut_points], state: weak}

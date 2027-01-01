@@ -68,16 +68,17 @@ decisions:
     supersedes: []
 
   nose_stud_and_ring:
-    question: 'Nose stud or nose ring: what sizes and ends?'
-    when: nostril jewellery, nose screw, nose hoop
+    question: 'Nostril jewellery: which ends, what hoop size, what stone?'
+    when: nostril screw, nose hoop, nath
     for:
     - earring
     page: agent/skills/other_pieces.md
-    answer: Nostril wire usually 18 to 20 G (1.0-0.8 mm); stud post 6 to 8 mm with an L bend, corkscrew or ball end; hoop
-      inside 7 to 10 mm, ends meeting or a hinged segment. Stone 1.5 to 3 mm bezel or claw set low. Nath or large hoops add
-      a chain to the hair; ask the wearer and measure
+    answer: 'Ends: an L bend, corkscrew or small ball behind the nostril. Hoop inside 7 to 10 mm, ends meeting or a hinged
+      segment. Stone 1.5 to 3 mm in a bezel or low claws. The piercer chooses the wire: ask, do not assume. A nath or large
+      hoop adds a chain to the hair; measure'
     grade: C
-    basis: retail gauge guides, search summaries, page not opened; lengths are our judgement; measure
+    basis: retail guides, search summaries, page not opened; sizes are our judgement; no wire figure is stated on purpose;
+      ask the piercer and measure
     agrees: []
     supersedes: []
 

@@ -32,8 +32,8 @@ decisions:
     supersedes: []
 
   plaited_shank_build:
-    question: 'Plaited or braided shank: how many strands, how thick, and cast or woven?'
-    when: braid or plait as a ring shank
+    question: 'Plaited or braided ring: how many strands, what wire, cast or woven?'
+    when: braid or plait round a finger
     for:
     - motif.plait
     - shank.wire_bundle
@@ -58,8 +58,8 @@ decisions:
     - ring.cocktail
     page: agent/skills/shanks.md
     answer: Inner band with a raised rim each side holds an outer band. Radial gap 0.15 to 0.3 mm, 0.2 each side, outer band
-      1.0 thick or more. Make one rim as a separate ring soldered or laser-closed after the spinner is on, or cast with 0.3
-      to 0.4 gaps all round; no stones on the turning edge; ask the caster
+      1.0 or more. Make one rim as a separate ring soldered or laser-closed after the spinner is on, or cast with 0.3 to 0.4
+      gaps all round; no stones on the turning edge; ask the caster
     short: Inner band with rims holds the outer; gap 0.15 to 0.3 radial, 0.2 each side; outer 1.0 or more; rim added after
       or cast with 0.3-0.4 gaps; no stones on the turning edge; ask the caster.
     grade: C
@@ -85,16 +85,16 @@ decisions:
     supersedes: []
 
   midi_ring_size:
-    question: 'Midi (knuckle) ring: what size and thickness?'
+    question: 'Midi (knuckle) ring: what size and band?'
     when: ring worn on the middle joint of a finger
     for:
     - ring
     page: agent/skills/shanks.md
     answer: 'Measure the segment itself, never guess from the usual size: often about 1 to 2 US sizes under, inside about
-      13 to 15.5 mm. Band 1.0 to 2.0 wide, 1.0 thick, no high head; an open back (gap 2 to 4 mm) lets it ease over the knuckle.
+      13 to 15.5 mm. Band 1.0 to 2.0 wide, 1.0 deep, no high head; an open back (gap 2 to 4 mm) lets it ease over the knuckle.
       Sizes swell by day: ask the wearer to measure'
     short: Measure the joint, never guess; often 1 to 2 US sizes under, inside about 13 to 15.5 mm. Band 1.0-2.0 wide, 1.0
-      thick, no high head; open gap 2 to 4 mm; ask the wearer.
+      deep, no high head; open gap 2 to 4 mm; ask the wearer.
     grade: C
     basis: our shop judgement; no midi size chart found; measure the wearer
     agrees: []
@@ -132,13 +132,13 @@ decisions:
     supersedes: []
 
   heavy_ring_measures:
-    question: What measures make a ring look and weigh heavy?
-    when: customer asks for a solid heavy ring
+    question: What measures give a solid, heavy look and feel?
+    when: customer asks for something solid and heavy on the finger
     for:
-    - ring
+    - every
     page: agent/skills/shanks.md
-    answer: 'Depth does most: shank 2.0-2.5 thick and 5-8 wide at the top, tapering to 3-4 at the back, no open gallery. 18k
-      heavy men''s ring roughly 8 to 20 g. Watch comfort (inside rounded) and casting: thick parts porous, so hollow over
+    answer: 'Depth does most: band 2.0-2.5 deep and 5-8 wide at the top, tapering to 3-4 at the back, no open gallery. 18k
+      heavy men''s pieces roughly 8 to 20 g. Watch comfort (inside rounded) and casting: thick parts porous, so hollow over
       3 mm solid depth; weigh the model and measure'
     grade: C
     basis: signet weight rows and our judgement; measure the model
@@ -276,15 +276,15 @@ decisions:
     supersedes: []
 
   hinged_shank_for_big_knuckle:
-    question: 'A large knuckle and a small finger: what is a hinged shank?'
+    question: 'A large knuckle and a small finger: what opens?'
     when: arthritic or large knuckle, ring must open
     for:
     - ring
     page: agent/skills/shanks.md
-    answer: The shank splits at the back with a strong hinge on one side and a snap catch on the other, made from bought assemblies
-      (size and width listed) soldered in; shank 3 to 4 mm or wider and 1.8 thick. Measure both knuckle and finger base; fit
+    answer: The band splits at the back with a strong hinge on one side and a snap catch on the other, made from bought assemblies
+      (size and width listed) soldered in; 3 to 4 mm wide or more and 1.8 deep. Measure both knuckle and finger base; fit
       it in person, and say no for rings with stones all round; measure
-    short: 'Shank splits: strong hinge one side, snap catch the other (bought assemblies), 3 to 4 mm or wider, 1.8 thick;
+    short: 'Band splits: strong hinge one side, snap catch the other (bought assemblies), 3 to 4 mm wide or more, 1.8 deep;
       measure knuckle and base; no all-round stones; ask the finding supplier.'
     grade: C
     basis: bought-finding practice; ask the finding supplier and measure

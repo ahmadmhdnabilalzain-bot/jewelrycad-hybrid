@@ -5320,13 +5320,6 @@ questions:
   times: 0
   improvised: ''
   status: open
-- row: lost_in_casting_wire
-  matters: looks
-  kind: any
-  to_close: a source opened for the figure, or the caster's or maker's word
-  times: 0
-  improvised: ''
-  status: open
 - row: shank_profile_choice
   matters: looks
   kind: any

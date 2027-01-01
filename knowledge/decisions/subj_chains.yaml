@@ -20,13 +20,13 @@ decisions:
 
   chain_weight_per_cm_other_styles:
     question: How many grams per cm does a curb, rope, box, snake or byzantine chain weigh?
-    when: quoting or checking weight by width and length for a style other than cable
+    when: quoting or checking weight by width for a style other than cable
     for:
     - chain
     page: agent/skills/clasps.md
     answer: 'Start from cable, 18k: grams per cm about 0.047 x width x width (chain_grams). Solid curb about 1.2-1.5 times
       that, byzantine and rope 1.5-2, box and wheat 1.2-1.5, hollow 0.3-0.5 of solid. Our estimate only: weigh a sample from
-      the supplier and multiply by length; measure'
+      the supplier and multiply by the centimetres; measure'
     short: '18k cable about 0.047 x W x W g per cm; curb 1.2-1.5x, byzantine or rope 1.5-2x, box or wheat 1.2-1.5x, hollow
       0.3-0.5x. Estimate: weigh a sample and measure.'
     grade: C
@@ -179,7 +179,7 @@ decisions:
     supersedes: []
 
   body_chain_measurements:
-    question: Which body measurements and lengths does a body chain need?
+    question: Which body measurements does a body chain or harness need?
     when: body chain, harness, waist chain, belly chain
     for:
     - necklace
@@ -212,16 +212,16 @@ decisions:
     supersedes: []
 
   eyeglass_chain:
-    question: What length and ends does an eyeglass (spectacle) chain need?
+    question: What size and ends does an eyeglass (spectacle) chain need?
     when: eyeglass or sunglasses chain
     for:
     - chain
     page: agent/skills/clasps.md
-    answer: Total about 600 to 750 mm, light smooth cable or curb 1.5 to 2.5 mm; ends are rubber or silicone loops over the
-      temple arms (bought), linked by soldered jump rings. Keep the whole under about 10 g and nothing sharp near the neck;
-      measure on the wearer
+    answer: Overall about 600 to 750 mm, light smooth cable or curb 1.5 to 2.5 mm; ends are rubber or silicone loops over
+      the temple arms (bought), linked by soldered jump rings. Keep the whole under about 10 g and nothing sharp near the
+      throat; measure on the wearer
     grade: C
-    basis: retail lengths and our judgement; measure
+    basis: retail listings and our judgement; measure
     agrees: []
     supersedes: []
 
@@ -254,14 +254,13 @@ decisions:
     supersedes: []
 
   lariat_build:
-    question: How is a lariat or Y-necklace put together?
-    when: open-ended necklace with drops, no clasp
+    question: How is a lariat or Y-drop put together?
+    when: open-ended piece with drops, no clasp
     for:
-    - necklace.lariat
-    - necklace.y_drop
+    - every
     page: agent/skills/clasps.md
-    answer: 'Lariat: one chain of 760 to 1270 mm with a drop at each end, or a slide loop one end passes through (inside 2
-      mm over the drop). Y: a ring or station at the front joins both sides and the drop chain of 40 to 100 mm. All rings
+    answer: 'Lariat: one strand of 760 to 1270 mm with a drop at each end, or a slide loop one end passes through (inside
+      2 mm over the drop). Y: a ring or station at the front joins both sides and the drop strand of 40 to 100 mm. All rings
       soldered shut; drops weighted to hang straight'
     grade: C
     basis: lariat_and_y_drop lengths and our build; ask the caster
@@ -295,20 +294,5 @@ decisions:
       after casting; never across seat, claw or stamp; ask the caster.'
     grade: C
     basis: sprues_and_supports row and our judgement; ask the caster
-    agrees: []
-    supersedes: []
-
-  lost_in_casting_wire:
-    question: What is lost when a filigree or wire design is cast instead of fabricated?
-    when: telkari, filigree or wire work from a mould
-    for:
-    - filigree
-    - twisted_wire
-    page: agent/skills/clasps.md
-    answer: 'Crisp twist lines, round wire section and spring: cast wire is rounded off, porous-prone and soft, and wire under
-      0.8 mm may not fill. Fine twisted filler is lost first. Thicken to 0.8-1.0 mm, or make it by hand from drawn wire and
-      solder; ask the caster'
-    grade: C
-    basis: tr_telkari_make and wax_injected_minimums rows; ask the caster
     agrees: []
     supersedes: []

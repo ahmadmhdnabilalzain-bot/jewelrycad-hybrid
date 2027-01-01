@@ -236,16 +236,16 @@ decisions:
     supersedes: []
 
   how_many_sprues:
-    question: How many sprues, and where, for rings, wide bands, long thin parts and large plates?
+    question: How many sprues does a casting need, and where?
     when: treeing; a casting came out short or porous
     for:
     - every
     page: agent/skills/machines.md
-    answer: 'Plain ring: one at the thickest part of the shank. Wide or heavy band: two, or one fan-shaped. Long thin wire
+    answer: 'Plain band: one at the heaviest part of the band. Wide or heavy band: two, or one fan-shaped. Long thin wire
       or chain parts: a gate every 15 to 20 mm along it. Large plate: two or three from one side so metal runs one way. Never
       onto a seat or ornament; ask the caster'
-    short: 'Ring: one at the thickest shank; wide band two or a fan; long thin: a gate every 15 to 20 mm; large plate two
-      or three from one side. Never onto seat or ornament.'
+    short: 'Band: one at the heaviest part; wide band two or a fan; long thin: a gate every 15 to 20 mm; large plate two or
+      three from one side. Never onto seat or ornament.'
     grade: C
     basis: Orchid and Stuller sprueing notes, search summaries, page not opened; gate spacing is our judgement; ask the caster
     agrees: []
@@ -460,13 +460,13 @@ decisions:
 
   defect_cracks_and_bending:
     question: 'Cracked or bent castings: what causes them and can they be saved?'
-    when: crack at a thick-thin joint, ring out of round
+    when: crack where sections change, piece out of shape
     for:
     - every
     page: agent/skills/machines.md
-    answer: 'Cracks: quenched too hot (some white golds), sharp inside corners, thick meeting thin, or dirty metal. Bent:
-      pattern sagged or warped in the flask or pulled at divesting. Round a ring on a mandrel after annealing; never bend
-      past a set seat. A crack through a shank or claw is recast, not filled'
+    answer: 'Cracks: quenched too hot (some white golds), sharp inside corners, a heavy part meeting a fine one, or dirty
+      metal. Bent: pattern sagged or warped in the flask or pulled at divesting. Round a band on a mandrel after annealing;
+      never bend past a set seat. A crack through a band or claw is recast, not filled'
     grade: C
     basis: quench and section rows; repair choice is our judgement; ask the caster
     agrees: []
