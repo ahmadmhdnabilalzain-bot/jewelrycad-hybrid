@@ -1,0 +1,203 @@
+id	mark	rows
+W01	T	wax_or_resin_pattern,rubber_mould_worth
+W02	S	wax_or_resin_pattern
+W03	S	casting_file_format
+W04	M	
+W05	S	casting_file_format,file_checks_before_sending
+W06	M	
+W07	T	cast_apart_and_locate
+W08	S	separate_part_gap
+W09	S	printed_pattern_minimums,thinnest_wire_and_wall
+W10	S	hollow_or_solid
+W11	T	cast_shrink_scale,shrinkage_by_route
+W12	T	cast_shrink_scale,shrinkage_by_route
+W13	T	shrinkage_by_route
+W14	T	shrinkage_by_route
+W15	S	cast_print_setup
+W16	S	cast_print_setup
+W17	S	cast_print_setup
+W18	M	
+W19	M	
+W20	M	
+W21	H	data:resin_printing.csv
+W22	M	
+W23	T	wax_injected_minimums
+W24	T	wax_injection_temperature_pressure
+W25	M	
+W26	S	rubber_mould_from_master
+W27	S	rubber_mould_from_master
+W28	M	
+W29	T	shrinkage_by_route
+W30	S	mould_undercuts
+W31	S	cast_sprue_size,sprue_on_a_ring
+W32	T	lace_ring_sprues
+W33	S	cast_sprue_size
+W34	T	cast_tree_button
+W35	T	cast_tree_button,pattern_to_metal_weight
+W36	M	
+W37	M	
+W38	T	platinum_casting,palladium_white_gold_investment
+W39	T	cast_stones_in_place
+W40	M	
+W41	T	cast_tree_button
+W42	S	cast_burnout,cast_burnout_resin_castable_wax_40
+W43	M	
+W44	M	
+W45	S	cast_pour_and_flask
+W46	T	cast_pour_and_flask,cast_pour_silver_platinum
+W47	S	vacuum_or_centrifugal_thin_work
+W48	T	cast_tree_button,old_gold_reused
+W49	S	cast_quench_wait
+W50	M	
+W51	S	cast_porosity
+W52	M	
+W53	M	
+W54	S	casting_fins
+W55	S	cast_porosity
+W56	T	rose_gold_cracked,flat_thin_plate_warping
+W57	S	porous_spot_repair
+W58	S	fin_cleanup_sequence
+W59	S	polishing_allowance
+W60	S	solder_fineness_by_law
+S01	H	data:cuts_mm_carat.csv
+S02	H	data:cuts_mm_carat.csv
+S03	H	data:cuts_mm_carat.csv
+S04	H	data:cuts_mm_carat.csv
+S05	H	data:cuts_mm_carat.csv
+S06	T	baguette_bar_and_invisible
+S07	M	
+S08	H	data:cuts_mm_carat.csv
+S09	T	tr_rose_cut
+S10	M	
+S11	S	bezel_cabochon
+S12	T	pear_point_up_cap
+S13	S	pearl_on_a_ring,ear_pearl_drop
+S14	M	
+S15	M	
+S16	M	
+S17	M	
+S18	M	
+S19	M	
+S20	T	halo_distance_snag
+S21	M	
+S22	H	agent skill (pack)
+S23	S	pave_gap,pave_bead,metal_under_pave
+S24	S	micro_pave_and_matching
+S25	S	channel_wall,channel_stone_placing
+S26	T	baguette_bar_and_invisible
+S27	S	claw_diameter
+S28	S	solitaire_v_claw
+S29	S	bezel_wall,bezel_height
+S30	S	flush_stone_seat,flush_setting_metal
+S31	S	tension_set_thickness
+S32	S	invisible_cluster_build
+S33	M	
+S34	T	pearl_glue_life
+S35	S	azure_behind_stone,gallery_and_culet
+S36	S	soft_stone_setting_warning,stone_takes_no_heat_or_bath
+S37	S	customer_stones_measured
+S38	M	
+S39	M	
+S40	T	fin_solder_order,stone_takes_no_heat_or_bath
+S41	M	
+S42	M	
+S43	T	carat_estimate_from_mm
+S44	S	claw_colour_under_coloured_stones
+C01	T	chain_type_from_photo,chain_strength
+C02	T	chain_grams,necklace_length_names
+C03	S	cast_link_clearance
+C04	S	cast_chain_against_machine
+C05	S	chain_width_for_pendant
+C06	S	jump_ring_closing
+C07	S	jump_ring_on_finished_chain_heat
+C08	S	clasp_size_by_chain
+C09	S	clasp_size_by_chain
+C10	S	box_clasp_sheet,brc_box_clasp_build
+C11	T	clasp_choice
+C12	S	magnetic_clasp_use
+C13	S	screw_barrel_clasp
+C14	T	hook_and_eye_clasp
+C15	M	
+C16	M	
+C17	S	clasp_safety
+C18	S	bracelet_anklet_length
+C19	S	brc_line_links
+C20	S	brc_width_by_type
+C21	T	brc_drape,collar_unit_gap
+C22	T	link_joint
+C23	S	bangle_inside
+C24	S	brc_bangle_section
+C25	S	brc_hinged_bangle
+C26	S	brc_cuff_gap
+C27	T	expanding_bangle_size
+C28	M	
+C29	T	body_chain_break_safe
+C30	S	anklet_build
+C31	T	gulf_belt
+C32	S	gulf_hand_ornament,armlet_fit
+C33	S	extender_and_ends
+C34	T	leather_or_cord_end_cap
+C35	S	milanese_mesh_strap
+C36	S	chain_strength,rope_chain_repair
+C37	S	brc_id_and_charm
+R01	S	ring_size_how_to_measure
+R02	S	shank_thickness
+R03	T	comfort_fit_dome
+R04	S	solitaire_shank_taper
+R05	T	
+R06	T	strand_spacing_in_a_plait
+R07	S	split_shank_proportions
+R08	M	
+R09	T	puzzle_ring_build
+R10	M	
+R11	T	armour_ring_joint
+R12	H	related lines only
+R13	H	related lines only
+R14	M	
+R15	S	signet_face_size_and_shape
+R16	S	signet_engraving_depth,signet_seal_mirrored
+R17	T	signet_relief_and_border
+R18	T	
+R19	T	inside_inscription_size
+R20	S	raised_and_engraved_letters
+R21	S	comfort_fit_extra_gold
+R22	T	toe_ring_open
+R23	S	stack_ring_gap
+R24	S	resize_stones_all_round
+R25	S	resize_pattern_all_round
+R26	M	
+R27	M	
+R28	M	
+R29	S	sizing_beads_insert,head_balance
+R30	M	
+M01	T	trembler_spring,swivel_and_trembler_gap
+M02	T	cufflink_back_choice
+M03	S	cufflink_back_choice,cufflink_face_mirror
+M04	S	tie_bar_size,shirt_studs_matching
+M05	M	
+M06	S	tiara_size
+M07	S	hair_comb_build,hairpin_build
+M08	M	
+M09	M	
+M10	M	
+M11	M	
+M12	S	pend_locket_case
+M13	M	
+M14	M	
+M15	T	flip_pendant_build
+M16	T	belt_buckle_build
+M17	T	gulf_belt,tr_bridal_belt
+M18	T	child_ring_or_not
+M19	S	brooch_pin_place
+M20	S	brooch_as_pendant
+M21	S	hinge_wall_and_pin
+M22	S	rivet_cold_join
+M23	M	
+M24	S	sharp_points_blunted
+M25	M	
+M26	M	
+M27	M	
+M28	T	
+M29	M	
+M30	M	
+M31	M	

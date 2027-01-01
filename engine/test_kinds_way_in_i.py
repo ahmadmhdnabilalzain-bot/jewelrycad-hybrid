@@ -37,7 +37,7 @@ def planted():
 def asked(*words: str) -> dict:
     ap = argparse.ArgumentParser()
     order_arguments(ap)
-    return order_of(ap.parse_args(list(words)))
+    return order_of(ap.parse_args([*words, '--karat', '18k']))
 
 
 def test_the_command_line_can_order_a_toe_ring():

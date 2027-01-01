@@ -1,4 +1,4 @@
-"""python -m jeweller --photo ring.png --kind ring --diameter 17.35 --out jobs/a1        (from engine/)
+"""python -m jeweller --photo ring.png --kind ring --karat 18k --diameter 17.35 --out jobs/a1        (from engine/)
 
 Exit 0 when a piece was handed over, 3 when a customer must send something else, 1 when it was not finished (standard_only: one of the two weights is).
 """
@@ -27,7 +27,7 @@ def order_arguments(ap: argparse.ArgumentParser) -> None:
     ap.add_argument('--kind', required=True, type=_kind, choices=ORDER_KINDS)
     ap.add_argument('--piece-type', choices=(*HEAD_SEEN_MM, *KIND_REMARKS),
                     help='which head ornament --kind head_ornament is, or which ring, bracelet or brooch (ring.toe ..)')
-    ap.add_argument('--karat', default='18k')
+    ap.add_argument('--karat', help='14k, 18k, 21k or 22k: asked, never assumed')
     ap.add_argument('--colour', default='yellow', choices=('yellow', 'white', 'rose'))
     ap.add_argument('--diameter', type=float, help="a ring's inside diameter or a bangle's inside width, mm")
     ap.add_argument('--length', type=float, help="a bracelet's or necklace's length, a pendant's or earring's size, mm")
@@ -47,6 +47,8 @@ def order_arguments(ap: argparse.ArgumentParser) -> None:
 def order_of(a: argparse.Namespace) -> dict:
     if a.kind == 'ring' and not a.diameter:
         raise SystemExit('a ring needs --diameter')
+    if not a.karat:
+        raise SystemExit('a piece needs --karat (14k, 18k, 21k or 22k): none is guessed')
     if a.piece_type and a.piece_type.split('.')[0] != a.kind:
         raise SystemExit(f'--piece-type {a.piece_type} is ordered with --kind {a.piece_type.split(".")[0]}')
     try:

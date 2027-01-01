@@ -77,9 +77,10 @@ stones:                        # when an element or the piece carries stones
 # under_stone is run by the sign-off itself: a remark where a flat stone has an undeclared empty room under it.
 # neck and fillets are named by the pages that use them (prongs_and_studs.md, findings.md): as lines here they pushed pages out.
 # flat_wells is run by the sign-off itself: a remark on a flat blind well deeper than twice its narrow side.
+# razor_fins is run by the sign-off itself: a remark where two faces meet on one bare edge with no metal behind it.
 # patches is run by break_through, which names what it finds in its notes.
 # corrections serves the reading, not an element: METHOD.md step 1 names its page (agent/skills/impossible_details.md). chain_mend is its links row.
-left_out: [brief, brief_page, check_cache, coarse_look, must, finished, judging, know, lessons, live, piece, reading, refs, safe_yaml, searches, side_by_side, vocabulary, fault_bank, in_solid, grade, gem_fit, stones_rim, several_cameras, ripple, corrections, chain_mend, neck, fillets, held, stray_rods, under_stone, patches, flat_wells]
+left_out: [brief, brief_page, check_cache, coarse_look, must, finished, judging, know, lessons, live, piece, reading, refs, safe_yaml, searches, side_by_side, vocabulary, fault_bank, in_solid, grade, gem_fit, stones_rim, several_cameras, ripple, corrections, chain_mend, neck, fillets, held, stray_rods, under_stone, patches, flat_wells, razor_fins]
 
 machines:                      # when an element has detail that a printer or caster may not hold
   rules: ['agent/skills/machines.md#Reading an answer']
@@ -236,7 +237,7 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
       - 'agent/skills/wearing.md#How many grams can an earring weigh (heavy earrings, the ear lobe)?One earring'
     floors: ['knowledge/expert/gold_production/engine_defaults.yaml#minimums_mm.ear_post_diameter.by_karat.{karat}']
     skills: [agent/skills/suites.md, agent/skills/prongs_and_studs.md, agent/skills/findings.md, agent/skills/wearing.md, agent/skills/finish_plan.md, agent/skills/weight.md, agent/skills/assembly.md]
-    tools: ['engine/bench/closures.py#check', 'engine/cad/earring_post.py', 'engine/cad/earring_build.py', 'engine/bench/hanging.py', 'engine/joints/worn.py#clip_back']
+    tools: ['engine/bench/closures.py#check', 'engine/cad/earring_post.py', 'engine/cad/earring_build.py', 'engine/bench/hanging.py', 'engine/bench/lobe.py#worst', 'engine/joints/worn.py#clip_back']
     hangs: ['agent/skills/necklaces.md#Does it hang right']
   earring.stud:
     sizes: ['knowledge/expert/sizing_findings/earring_findings.csv#post_dia_standard_0p76']

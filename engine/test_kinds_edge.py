@@ -41,7 +41,7 @@ def test_every_list_kept_by_hand_knows_every_order_kind():
         assert kind in start.ASSUMED_MM, kind
         assert H.RENDER_KIND[kind] in render.VIEWS, kind
         piece = 'tiara' if kind == 'head_ornament' else kind        # a head ornament is ordered by which one it is
-        assert H.order_of({'piece_type': piece}, None)['kind'] == kind, kind
+        assert H.order_of({'piece_type': piece, 'karat': '18k'}, None)['kind'] == kind, kind
         assert pieces.ordered(piece).name == piece
 
 
@@ -58,7 +58,7 @@ def test_a_piece_may_name_itself_by_every_kind_the_other_lists_know():
 def test_a_head_ornament_says_which_one_it_is():
     for piece_type in checklist.HEAD_SEEN_MM:
         name = piece_type.split('.')[1]
-        asked = H.order_of({'piece_type': name}, None)
+        asked = H.order_of({'piece_type': name, 'karat': '18k'}, None)
         assert (asked['kind'], asked['piece_type']) == ('head_ornament', piece_type), asked
         assert piece_type in vocabulary.kinds(), piece_type
     for said in (None, 'head_ornament.helmet', 'ring'):
@@ -92,7 +92,7 @@ MAPPED = {'armlet': ('bracelet', 'bracelet.armlet', True), 'hand_chain': ('brace
 def test_a_piece_held_to_another_kinds_rules_is_ordered_under_its_own_name():
     for name, (kind, piece_type, rigid) in MAPPED.items():
         length = {'kind': 'length', 'length_mm': 270.0}
-        asked = H.order_of({'piece_type': name}, None if kind == 'ring' else length)
+        asked = H.order_of({'piece_type': name, 'karat': '18k'}, None if kind == 'ring' else length)
         assert (asked['kind'], asked['piece_type'], asked.get('bangle', False)) == (kind, piece_type, rigid), asked
         assert piece_type in vocabulary.kinds(), piece_type
         assert piece_type.split('.')[0] in reading.ORDER_FAMILIES[kind]

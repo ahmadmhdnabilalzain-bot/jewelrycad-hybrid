@@ -110,7 +110,7 @@ decisions:
 
   gulf_hand_ornament:
     question: How is a hand ornament (finger rings joined to a bracelet) built?
-    when: chains run from rings over the back of the hand to a wrist band
+    when: chains run from rings over the back of the hand to a wrist band, kaff, kaf
     for: [style.gulf_bridal]
     page: 'agent/skills/gulf_work.md#6. Bangles, hand and head pieces'
     answer: "Ring or rings, a central plaque on the back of the hand, chains to a wrist bracelet with an adjustable clasp. Measure finger sizes, wrist, and knuckle-to-wrist with the hand flat and closed; chains take 10 to 15 mm slack or a slider. Wrong: taut chains tear when the hand closes; a size that fits no one"
@@ -122,7 +122,7 @@ decisions:
 
   gulf_head_piece:
     question: How is a forehead or head ornament sized and held on?
-    when: a forehead plaque, hair ornament or headdress chain
+    when: a forehead plaque, hair ornament or headdress chain, tasa, taasa
     for: [style.gulf_bridal, style.najdi]
     page: 'agent/skills/gulf_work.md#6. Bangles, hand and head pieces'
     answer: "Central plaque about 100 to 130 mm high and wide on the one Saudi museum piece (12 x 9.8 x 1.5 cm), flat or curved to the brow, chains back to hooks that catch hair or a scarf. Keep it light: hollow or pierced; no sharp edge on the skin side. Wrong: solid gold at that size weighs hundreds of grams and slides; measure the head"
@@ -202,7 +202,7 @@ decisions:
 
   gulf_belt:
     question: "How is a belt for a Gulf bride built?"
-    when: "a gold waist piece belongs to the suite"
+    when: "a gold waist piece belongs to the suite, hizam, hiqb"
     for: [style.gulf_bridal]
     page: 'agent/skills/gulf_work.md#6. Bangles, hand and head pieces'
     answer: "Repeated units on rings or hinges with the large unit or clasp at the front, as tr_bridal_belt shows for museum belts 35 wide and 775 long. Weight runs high: hollow every unit, ask grams first, measure the waist over the dress and leave two or three spare rings. Wrong: a rigid band; a belt that sags under solid units"

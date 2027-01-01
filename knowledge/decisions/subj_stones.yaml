@@ -1,0 +1,480 @@
+# Stone sizes and weights by cut, odd stones, beads, kundan and polki, halos, mixed pave and the setter's work.
+decisions:
+
+  depth_and_weight_round:
+    question: How deep is a round brilliant and what does it weigh by its diameter?
+    when: seat depth, gallery height or carat from millimetres for a round stone
+    for:
+    - stones
+    page: knowledge/expert/gems_settings/cut_proportions.csv
+    answer: 'Total depth about 59-62 % of diameter (crown about 15 %, pavilion about 43 %). Carat = diameter x diameter x
+      depth x 0.0061 (mm): 5.0 mm about 0.45-0.5 ct, 6.5 mm about 1.0 ct; measure the real stone'
+    grade: C
+    basis: 'opened pages: GIA cut-grade booklet, Stuller and Rio Grande size charts (depth and examples agree); the factor
+      0.0061 is on no page opened; measure'
+    agrees: []
+    supersedes: []
+
+  depth_and_weight_oval_pear_marquise:
+    question: How deep are oval, pear and marquise stones and how do I get carats from mm?
+    when: seat depth or weight of an elongated brilliant
+    for:
+    - stones
+    page: knowledge/expert/gems_settings/cut_proportions.csv
+    answer: 'Depth about 58-62 % of width (ovals run 55-65): leave room for 64. Carat in mm: oval ((L+W)/2) squared x depth
+      x 0.0062; pear and marquise L x W x depth x about 0.006 and 0.0058. Factors unverified: measure the stone'
+    grade: C
+    basis: 'opened pages: usajewels.com oval, pear, marquise; briangavindiamonds.com oval guide; factors from cuts_mm_carat.csv,
+      no page opened'
+    agrees: []
+    supersedes: []
+
+  depth_and_weight_cushion_radiant_asscher:
+    question: How deep are cushion, radiant and asscher stones, and their weight?
+    when: seat depth or weight of a cushion, radiant or asscher
+    for:
+    - stones
+    page: knowledge/expert/gems_settings/cut_proportions.csv
+    answer: 'Depth of width: cushion 61-68 %, radiant 61-67, asscher 61-68; others reach 70, leave that room. Carat = L x
+      W x depth x factor (mm): cushion 0.0082, asscher 0.0080, radiant 0.008 square to 0.0106 at 2.5:1. Factors unverified:
+      measure'
+    grade: C
+    basis: 'opened pages: usajewels.com cushion, radiant, asscher; factors from cuts_mm_carat.csv, no page opened'
+    agrees: []
+    supersedes: []
+
+  depth_and_weight_princess:
+    question: How deep is a princess stone, and what does it weigh?
+    when: seat depth or weight of a princess
+    for:
+    - stones
+    page: knowledge/expert/gems_settings/cut_proportions.csv
+    answer: 'Total depth about 65-75 % of side. Carat = side x side x depth x 0.0083 (mm): 5.5 mm about 0.9-1.0 ct. Corners
+      are thin: V prongs over all four; measure the depth before cutting the gallery'
+    grade: C
+    basis: 'opened pages: usajewels.com princess; factor from cuts_mm_carat.csv, no page opened'
+    agrees: []
+    supersedes: []
+
+  depth_and_weight_emerald_cut:
+    question: How deep is an emerald step cut, and what does it weigh?
+    when: seat depth or weight of an emerald-cut or step-cut stone
+    for:
+    - stones
+    page: knowledge/expert/gems_settings/cut_proportions.csv
+    answer: 'Depth about 60-67 % of width. Carat = L x W x depth x 0.008 near square to 0.0106 at 2.5:1 (mm): 7 x 5 mm about
+      1.0 ct. Seat the long girdle on straight walls or four or six claws; measure the stone'
+    grade: C
+    basis: 'opened pages: usajewels.com and briangavindiamonds.com emerald guides, Stuller size chart (7 x 5 = 1 ct); factors
+      unverified'
+    agrees: []
+    supersedes: []
+
+  depth_and_weight_trillion_heart_kite:
+    question: How deep are trillion, heart, kite, shield and half-moon stones?
+    when: 'odd shapes: seat depth and weight'
+    for:
+    - stones
+    page: knowledge/expert/gems_settings/cut_proportions.csv
+    answer: 'Depth of width: trillion 32-48 % (unverified), heart 56-62, kite 55-65 (unverified). Carat = L x W x depth x
+      factor (mm): trillion 0.0057, heart 0.0059. Shield and half-moon: no factor found. Weigh or measure, and seat from the
+      real outline'
+    grade: C
+    basis: 'opened pages: usajewels.com heart, Stuller size chart; trillion and kite depth and both factors on no page opened'
+    agrees: []
+    supersedes: []
+
+  depth_and_weight_baguette:
+    question: What does a baguette or tapered baguette weigh, and how deep is it?
+    when: baguette sizes, weight from mm
+    for:
+    - stones
+    page: knowledge/expert/gems_settings/cut_proportions.csv
+    answer: 'Carat = L x W x depth x 0.0092-0.0096 (mm, unverified): 3 x 1.5 about 0.06 ct; 4 x 2 about 0.11 by formula, 0.14
+      on a supplier chart, so weigh or use the parcel figure. Tapered: average the ends; measure every seat'
+    grade: C
+    basis: 'opened pages: Rio Grande diamond conversion chart; factor on no page opened'
+    agrees: []
+    supersedes: []
+
+  uneven_baguettes:
+    question: 'The baguettes are uneven (different widths or depths): how do I set them?'
+    when: hand-cut or mixed baguettes in a channel or bar setting
+    for:
+    - stones
+    page: knowledge/expert/gems_settings/cut_proportions.csv
+    answer: Measure every stone (length, both ends, depth) and number it. Draw each seat to its own stone, sort so neighbours
+      differ least, set tables level by cutting each seat, and let bars or channel wall take the difference, 0.05 to 0.2 mm
+      between stones. Never force one; measure
+    grade: C
+    basis: baguette_bar_and_invisible (gaps) and our shop judgement; measure the stones
+    agrees: []
+    supersedes: []
+
+  rose_cut_seat:
+    question: 'How is a rose cut seated: height, back and setting?'
+    when: rose cut stone, flat back, domed facets
+    for:
+    - stones
+    page: knowledge/expert/gems_settings/cut_proportions.csv
+    answer: 'Flat back, no pavilion; height varies: measure. A rose cut is nearly all dome: bezel up to about one third to
+      one half of the stone''s height, not the faceted-stone crown rule; claws just over the edge. Closed or foiled back if
+      dull, else a ledge (our judgement). No source found; our working value.'
+    short: 'Flat back, no pavilion, height varies: measure. Nearly all dome: bezel one third to one half of height, not the
+      faceted crown rule; claws just over edge; closed or foiled if dull (our judgement). No source found; our working value.'
+    grade: C
+    basis: 'our judgement: no rose cut proportion or bezel-height figure on any page opened (orchid.ganoksin.com rose cut
+      thread); measure the stone'
+    agrees: []
+    supersedes: []
+
+  old_cut_seat:
+    question: 'Old mine or old European cut: how deep is the seat?'
+    when: antique stones in a new or repaired setting
+    for:
+    - stones
+    page: knowledge/expert/gems_settings/cut_proportions.csv
+    answer: 'Deeper, with a higher crown and small table, than a modern round, and often not round. Do not take depth from
+      the modern rule: measure every stone (length, width, depth), draw the gallery to clear the deeper pavilion and claws
+      over the real girdle, and have the setter fit each; measure'
+    grade: C
+    basis: GIA and dealer guides say deeper without figures, search summaries, page not opened; measure the stone
+    agrees: []
+    supersedes: []
+
+  briolette_and_drop_mounting:
+    question: 'How is a briolette or drop hung: drill, cap or bail?'
+    when: faceted drop, pear briolette, hanging stone
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: 'Side-drilled through the tip: a wrapped wire of 0.4-0.5 mm through the hole, or a pinch bail in two 0.5 mm drill
+      dimples. Top half-drilled: peg in a cap, epoxy. Keep the hole clear 0.1 mm around the wire so it swings; ask the stone
+      seller for hole size and measure. No source found; our working value.'
+    short: 'Side-drilled: wrapped 0.4-0.5 mm wire, or pinch bail in two 0.5 mm dimples. Top half-drilled: peg in cap, epoxy.
+      0.1 mm round wire; ask hole size, measure. No source found; our working value.'
+    grade: C
+    basis: our shop judgement; measure the drill
+    agrees: []
+    supersedes: []
+
+  turquoise_beads:
+    question: 'Turquoise beads or cabochons: how are they mounted and what harms them?'
+    when: turquoise, drilled or half-drilled
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: 'Soft (Mohs 5-6) and porous: half-drill about 1 mm for a peg with two-part epoxy, or a bezel pushed gently. Take
+      heat off before setting: no torch, ultrasonic or steam; keep from oils, perfume and chemicals. Stabilised stones exist;
+      ask the stone seller'
+    grade: C
+    basis: 'opened pages: gia.edu turquoise care (hardness, heat, chemicals, no steam or ultrasonic); half-drill depth on
+      no page opened; measure the drill'
+    agrees: []
+    supersedes: []
+
+  coral_beads:
+    question: 'Coral beads and branches: mounting and limits?'
+    when: coral set, strung or pegged
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: 'Soft (Mohs 3-4): drill with a diamond drill, wet never dry, slowly from both ends; peg with epoxy or knot on
+      string, or bezel in thin soft gold. No heat, ultrasonic, steam, acids or ammonia. Never solder near it. Trade is restricted
+      for some coral: ask for legal origin'
+    grade: B
+    basis: 'opened pages: 4cs.gia.edu coral article (hardness 3-4, trade regulation); mounting method is our judgement; no
+      code holds it'
+    agrees: []
+    supersedes: []
+
+  amber_beads:
+    question: 'Amber beads or cabochons: mounting and limits?'
+    when: amber in a bezel, on a peg or strung
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: 'Very soft (Mohs 2-2.5), brittle, softens and burns with little heat: no torch, no hot water, no solvents or ultrasonic.
+      Set cold in a wide bezel or on a peg with room-temperature glue; drill gently; leave space so a knock does not press
+      it. Wipe with warm soapy water only; measure the bead'
+    grade: B
+    basis: 'opened pages: gia.edu amber care (hardness, low burning point); mounting is our judgement; no code holds it'
+    agrees: []
+    supersedes: []
+
+  bead_cap_size:
+    question: What size and depth should a bead cap be, and what hole and wire?
+    when: caps over beads of turquoise, coral, amber, pearl or metal
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: Cap diameter a little under the bead (about 4 mm cup for a 6 mm bead, 6 for 8) unless it must hide a chipped hole.
+      Cup it to the bead's curve so it sits flat. Hole 0.1 to 0.2 mm over the wire; beads' holes vary, so measure before ordering
+      caps. No source found; our working value.
+    short: Cap a little under the bead (4 mm for 6, 6 for 8) unless hiding a chip; curve to sit flat. Hole 0.1 to 0.2 mm over
+      wire; measure before ordering. No source found; our working value.
+    grade: C
+    basis: Artbeads sizing and beading guides, search summaries, page not opened; measure the beads
+    agrees: []
+    supersedes: []
+
+  kundan_build:
+    question: How is kundan work built, and what do I model in CAD?
+    when: kundan or jadau setting, foil and gold strip, no claws
+    for:
+    - style.kundan_meenakari
+    page: agent/skills/machines.md
+    answer: A hollow gold shell (often 22k) is filled with lac, a pure silver or gold foil goes under each stone, and 24k
+      strip is burnished cold round the girdle; no claws, no solder at the stones. In CAD model the shell with a cup per stone
+      plus about 0.2-0.4 mm wall and room for lac; measure, and ask the kundan setter
+    short: 'Hollow gold shell (often 22k) filled with lac, foil under each stone, 24k strip burnished cold; no claws, no solder.
+      CAD: shell, a cup per stone plus 0.2-0.4 mm wall, lac room; measure, ask setter.'
+    grade: C
+    basis: 'opened pages: gia.edu Gems and Gemology Jaipur report and jckonline.com kundan article (22k, 24k strip, foil,
+      lac, no solder); the CAD wall 0.2-0.4 mm is our judgement; ask the setter'
+    agrees: []
+    supersedes: []
+
+  polki_seat:
+    question: How is a polki (uncut flat diamond) set?
+    when: polki, flat uncut or slab diamonds
+    for:
+    - style.kundan_meenakari
+    page: agent/skills/machines.md
+    answer: 'Each stone is irregular, so trace or measure every one and make its own cup; foil behind, closed back, gold bezel
+      or kundan strip pressed over the edge. Depth follows the stone plus foil and lac. Keep dry: water spoils foil. No standard
+      sizes exist; measure each stone'
+    grade: C
+    basis: Skyjems and V&A, search summaries, page not opened; measure each stone
+    agrees: []
+    supersedes: []
+
+  halo_stone_size_by_centre:
+    question: What size are halo stones against the centre stone?
+    when: 'halo ring or pendant: choose the small stones and their count'
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: 'Centre 5 to 7 mm: halo stones about 1.0-1.5 mm (6.5 mm usually 1.3); 7 to 9 mm: 1.3-1.8 (our bands). Count =
+      halo centre-line length / (stone + gap). Gap as pave_gap: 0.05 least, 0.10 to 0.15 where room (0.15 for pinpoint claws,
+      Stuller); measure'
+    grade: C
+    basis: 'opened pages: ganoksin.com melee layouts, briangavindiamonds.com halo, Stuller CAD guide (1.3-1.5 examples); size
+      bands are our judgement; measure'
+    agrees: []
+    supersedes: []
+
+  double_and_hidden_halo:
+    question: How are double, hidden and cushion halos built?
+    when: two rings of stones, a halo under the centre, or a cushion halo round a round stone
+    for:
+    - head.halo
+    - gallery.hidden_halo
+    page: agent/skills/machines.md
+    answer: 'Double: inner stones same or larger than the outer, 0.1 mm between rings, a rail under each. Hidden: pave on
+      the bezel or gallery face, stones 0.9-1.3 mm, seen from the side, clear of the shank. Cushion round a round stone: corners
+      leave wider gaps, fill with graded stones or metal; measure, and ask the setter. No source found; our working value.'
+    short: 'Double: inner stones same or larger, 0.1 mm between rings, rail under each. Hidden: pave 0.9-1.3 on bezel or gallery,
+      clear of shank. Round in cushion: fill corners; measure. No source found; our working value.'
+    grade: C
+    basis: our shop judgement; ask the caster and setter
+    agrees: []
+    supersedes: []
+
+  mixed_size_pave_layout:
+    question: 'Mixed-size pave: how do I lay stones of different sizes?'
+    when: cluster or organic pave with several diameters
+    for:
+    - pave
+    page: agent/skills/pendants.md
+    answer: 'Place the largest and photo-visible stones first, then fill each hole with the largest that fits. Girdle gap
+      as pave_gap: 0.05 least, 0.10 to 0.15 where the plan has room (Stuller: 0.15 for pinpoint claws). No bare patch; beads
+      shared. Sizes in 0.1 steps, not under 0.8. Count per size; measure'
+    grade: C
+    basis: 'opened pages: Stuller CAD guide, ganoksin.com melee layouts, Stuller diamond tolerances; the 0.8 floor is our
+      judgement; measure'
+    agrees: []
+    supersedes: []
+
+  bar_setting_bars:
+    question: How wide and high are the bars of a bar setting?
+    when: stones held between two bars, round or baguette
+    for:
+    - stones
+    page: knowledge/expert/gems_settings/settings_pave_channel.csv
+    answer: Bar about 0.8 to 1.0 mm wide (never under 0.8), top just over the girdle, about 0.1-0.2 mm between stones; seat
+      cut into both bars to the stone's depth so the girdle bites. Leave the sides open; check each bar cannot bend outward;
+      measure, and ask the setter
+    grade: C
+    basis: settings_pave_channel.csv BR rows (CAD guides); ask the setter
+    agrees: []
+    supersedes: []
+
+  illusion_setting:
+    question: What is an illusion or plate setting and how is it modelled?
+    when: small stone made to look larger in a bright-cut metal plate
+    for:
+    - head.illusion
+    page: agent/skills/machines.md
+    answer: The stone sits in a hole in a metal plate cut into facets or mirror rays so the edge reads as more stone. Plate
+      face about 1.5-2.5 times the stone, level with its table or a little below, claws or beads formed from the plate; leave
+      metal for the graver; measure, and ask the setter. No source found; our working value.
+    short: Stone in a hole in a cut or mirror-faceted plate; plate face 1.5-2.5 times the stone, level with its table or below;
+      claws or beads from plate; leave graver metal; measure. No source found; our working value.
+    grade: C
+    basis: our shop judgement; ask the setter
+    agrees: []
+    supersedes: []
+
+  glued_settings:
+    question: When is a stone glued, and how is a glued seat made?
+    when: pearls, flat backs, cabochons that cannot be pushed over
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: Glue only pearls, half-drilled beads, some flat-backed and soft stones. Give a cup and a peg, matt or threaded,
+      clearance 0.05 to 0.1 mm (a pearl peg 0.03), slow two-part epoxy, and never heat. A faceted diamond or sapphire is set
+      in metal, not glued. Say on the sheet which stones are glued; measure. No source found; our working value.
+    short: Glue pearls, half-drilled beads, some flat or soft stones only; cup and peg, 0.05 to 0.1 mm (pearl peg 0.03), slow
+      epoxy, never heat; faceted diamond, sapphire not glued; measure. No source found; our working value.
+    grade: C
+    basis: pearl rows (pearl_on_a_ring, pearl_glue_life) and shop judgement; ask the setter
+    agrees: []
+    supersedes: []
+
+  setters_room:
+    question: What does a stone setter's bench and room need?
+    when: planning where stones are set
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: A solid bench at elbow height with a leather apron or drawer under to catch stones, a tray, good even daylight-type
+      light (not hot halogen, which warms stones and eyes), magnifier or microscope, dust and fume extraction, a clean floor
+      without gaps where a stone can vanish, labelled stone papers
+    grade: C
+    basis: Ganoksin tool list and JCK bench article, search summaries, page not opened; room layout is our judgement; ask
+      the setter
+    agrees: []
+    supersedes: []
+
+  setters_tools:
+    question: Which tools does a setter use?
+    when: listing bench tools for setting
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: Flex shaft or micromotor, drills, setting, bearing, ball, cup and bud burs, gravers and sharpening stone, pushers,
+      bezel rocker or roller, beading tools with block, millgrain wheel, ring clamp or engraver's block, shellac or setter's
+      pitch, loupe; prong lifter and tweezers
+    grade: C
+    basis: Ganoksin suggested gem-setting tools and Stuller top ten, search summaries, page not opened; ask the setter
+    agrees: []
+    supersedes: []
+
+  order_of_setting_work:
+    question: In what order does a setter work, and what is not done after setting?
+    when: finishing stages around the stones
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: 'Clean and pre-polish, check the casting and seats, cut seats, place stones level, push or close, bead or bright-cut,
+      check tight, final light polish, clean. After setting: no torch heat near heat-sensitive stones, no ultrasonic or steam
+      for emerald, opal, pearl, turquoise, coral, amber, treated stones'
+    grade: C
+    basis: Ganoksin setting pages and GIA care, search summaries, page not opened; ask the setter
+    agrees: []
+    supersedes: []
+
+  check_the_stones_are_tight:
+    question: How do I check that stones are tight and level?
+    when: after setting, before delivery
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: 'Under a loupe: no light or gap under the girdle, claws touching, beads round; tables level and aligned. Touch
+      each stone with a soft pusher and listen or feel for a click or movement; tap the piece by the ear. Any movement goes
+      back to the setter; check again after the last polish'
+    grade: C
+    basis: bench practice; our judgement
+    agrees: []
+    supersedes: []
+
+  replace_stone_or_prong:
+    question: 'Replacing a lost stone or a broken claw: how?'
+    when: repair of a set piece
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: Remove heat-sensitive stones first. Measure the empty seat and order a stone to it; recut or build up the seat
+      by laser, retip or replace the claw by laser or solder of the same alloy and karat, then push and check every neighbour.
+      Porous or thin claws are replaced whole; ask the jeweller
+    grade: C
+    basis: porous_spot_repair row and bench practice; ask the jeweller
+    agrees: []
+    supersedes: []
+
+  carat_for_other_stones:
+    question: 'My stone is not a diamond: how do carats turn into millimetres?'
+    when: coloured stones ordered by weight, sizing the seat
+    for:
+    - stones
+    page: knowledge/expert/gems_settings/cut_proportions.csv
+    answer: 'Size, not weight, sets the seat. Same mm weigh more in a denser stone: multiply diamond weight by specific gravity
+      over 3.52: sapphire, ruby 4.00 (1.14x), emerald 2.72 (0.77x), spinel 3.60, topaz 3.53, amethyst, citrine 2.66 (0.76x).
+      Cut depth differs: measure'
+    grade: B
+    basis: 'opened pages: gia.edu gem pages for each density and diamond; ratios are arithmetic; no code holds it'
+    agrees: []
+    supersedes: []
+
+  channel_cover_over_edge:
+    question: How much do channel walls cover the edge of a stone?
+    when: 'baguettes or rounds in a channel: wall cover over the girdle'
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: 'Channel opening 90 to 95 % of stone width, so each wall covers about 2.5 to 5 % of the width: a 2 mm wide baguette
+      about 0.05 to 0.1 a side; measure the stones.'
+    grade: C
+    basis: channel_stone_placing; the split per side is arithmetic
+    agrees: []
+    supersedes: []
+
+  channel_stone_rocking:
+    question: 'A channel-set stone rocks on one end: what is the usual cause?'
+    when: channel set baguettes rocking, not sitting level
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: Usually the two ledges are not level or equally deep, or a casting bead or burr sits in the seat; next, the channel
+      is narrower or wider at one end. Lift the stone, clean and level the seat; measure, ask the setter.
+    grade: C
+    basis: our judgement, no source opened; after uneven_baguettes
+    agrees: []
+    supersedes: []
+
+  half_drilled_drop_cap:
+    question: 'Pear drop with no hole through: what cap, glue or pin?'
+    when: 'half-drilled pear drop with no hole through: what cap size, glue it or pin it'
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: Cap a little under the width at the top (about 4 mm for a 6 mm bead size), cupped to fit; peg to about two thirds
+      of the drill depth, slow two-part epoxy. A pin through needs a through hole. Measure the stone.
+    grade: C
+    basis: our judgement, no source opened; after pearl_on_a_ring and bead_cap_size
+    agrees: []
+    supersedes: []
+
+  room_for_the_setters_tools:
+    question: How much room does the setter need under a high gallery?
+    when: graver or pusher cannot get in under a gallery
+    for:
+    - stones
+    page: agent/skills/machines.md
+    answer: 'Our tool sizes: graver tip 0.3 to 2.0 wide 8 mm up; pusher tip 0.5, 2.4 wide. Keep a straight path that wide
+      to every bead and claw; under a gallery ask the setter for the tool and measure.'
+    grade: C
+    basis: engine/bench/setter.py TOOLS
+    agrees: []
+    supersedes: []

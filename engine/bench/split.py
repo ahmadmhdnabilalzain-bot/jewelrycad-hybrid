@@ -207,12 +207,6 @@ def _turns(a: np.ndarray, b: np.ndarray):
             yield move(spin @ fb.T @ (fa * np.sign(np.linalg.det(fa) * np.linalg.det(fb))))
 
 
-def _closest(mesh: trimesh.Trimesh, points) -> tuple:
-    """trimesh.proximity.closest_point, 250 points a call: one call for all of them runs the machine out of memory."""
-    got = [trimesh.proximity.closest_point(mesh, points[i:i + 250]) for i in range(0, len(points), 250)]
-    return tuple(np.concatenate(each) for each in zip(*got))
-
-
 def _differs(cast: trimesh.Trimesh, body: trimesh.Trimesh, additions) -> tuple[float, tuple | None, np.ndarray]:
     """(mm, where on the body) of the largest difference between the casting laid on the body and the body, the places
     the declaration names as added or left out at the bench apart. additions: solids in the casting's own place."""
@@ -235,7 +229,7 @@ def _differs(cast: trimesh.Trimesh, body: trimesh.Trimesh, additions) -> tuple[f
         for start in starts:
             move = trimesh.registration.icp(pick, b, initial=start, reflection=False, scale=False, max_iterations=40)[0]
             for _ in range(2):          # then on the skin itself, not its points
-                near = _closest(body, trimesh.transform_points(pick, move))
+                near = trimesh.proximity.closest_point(body, trimesh.transform_points(pick, move))
                 keep = near[1] <= max(float(np.quantile(near[1], 0.8)), 1e-9)
                 move = trimesh.registration.procrustes(pick[keep], near[0][keep], reflection=False, scale=False)[0]
             yield _settled(cast.vertices, body.vertices, move)
@@ -247,7 +241,9 @@ def _differs(cast: trimesh.Trimesh, body: trimesh.Trimesh, additions) -> tuple[f
         # each skin's points against the other: (distance from, the same points on the body, and where the casting lies)
         for other, asked, on_body, in_cast in ((body, trimesh.transform_points(a, move), trimesh.transform_points(a, move), a),
                                                (cast, trimesh.transform_points(b, back), b, trimesh.transform_points(b, back))):
-            gone = _closest(other, asked)[1]
+            # a few points at a time: laid wrongly, each point has thousands of triangles to ask, gigabytes at once
+            gone = np.concatenate([trimesh.proximity.closest_point(other, asked[k:k + 250])[1]
+                                   for k in range(0, len(asked), 250)])
             over = np.flatnonzero(gone > SHAPE_MM)
             if len(over) and additions:
                 named = np.zeros(len(over), bool)

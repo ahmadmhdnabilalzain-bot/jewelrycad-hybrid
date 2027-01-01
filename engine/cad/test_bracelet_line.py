@@ -3,6 +3,7 @@ readings at the assumed and at ordered lengths, small and wide stones, heavy kar
 
     python cad/test_bracelet_line.py          every size; the slow stone check on short bracelets of the same links
     python cad/test_bracelet_line.py --full   cad.bracelets.verify, stones included, on every reading and length"""
+import itertools
 import json
 import sys
 import time
@@ -16,7 +17,7 @@ import numpy as np
 ENGINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE))
 import detail_metrics  # noqa: E402
-from bench import closures  # noqa: E402
+from bench import closures, split  # noqa: E402
 import export  # noqa: E402
 import joints as J  # noqa: E402
 import design_spec as D  # noqa: E402
@@ -197,6 +198,68 @@ def finds_the_metal_within_reach():
         assert np.array_equal(near, nearest <= reach) and 0 < near.sum() < len(points), (reach, near.sum())
 
 
+def the_light_version_takes_gold_only_from_the_wrist_side():
+    """Row 122: every design is offered lighter. What no wearing view shows of a link is the middle of the lower ring's
+    end walls and of their backing, under its stone on the wrist side: it goes, the sides stay, every link is one body."""
+    from bench import checklist, shown_loss
+    from bench.piece import Piece
+    design = read("readings.json", "glbr0031", 170.0)
+    standard, light = build(design), build(replace(design, light=True))
+    assert [s.position for s in light.stones] == [s.position for s in standard.stones]
+    full, left = standard.metal(), light.metal()
+    taken = full - left
+    assert taken.volume() > 0.02 * full.volume(), f"{taken.volume():.1f} mm3 of {full.volume():.0f} taken: not a saving"
+    assert (left - full).volume() < 0.01, "the light version has metal the standard one has not"
+    for name, link in light.parts:
+        bodies = [c for c in link.decompose() if c.volume() > 0.01]
+        assert len(bodies) == 1, f"{name} of the light version is {len(bodies)} bodies"
+    top = max(c.bounding_box()[5] for c in taken.decompose() if c.volume() > 0.01)  # boolean crumbs aside
+    frame_bottom = -seat.FRAME_T - 0.05
+    assert top < frame_bottom - 1.0, f"metal is taken up to z {top:.2f}, near the girdle frame at {frame_bottom:.2f}"
+    def piece(linked):
+        return Piece(seats.manifold_to_trimesh(linked.metal()), list(linked.stones),
+                     checklist.Order(kind="bracelet", length_mm=170.0, design="tennis", bodies=len(linked.parts)), None, [],
+                     findings=tuple((n, seats.manifold_to_trimesh(m)) for n, m in linked.hardware), assembly=linked)
+    seen = shown_loss.find(piece(standard), piece(light))
+    assert not seen, shown_loss.words(seen)
+
+
+def no_sharp_corner_under_a_hinge():
+    """A root that reaches the basket's bottom under the hinge clearance ended there in a 36-53 degree corner, under
+    0.15 mm across at its tip: the sign-off's hair check failed on it or not as its sample points happened to fall."""
+    along_y = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0]], float)  # x-z drawn as x-y, at y = 0
+    for key in ("glbr0031", "glbr0013"):
+        design = read("readings.json", key, 170.0)
+        sharp = []
+        for (name, link), stone, gem in zip(build(design).parts, build(design).stones, itertools.cycle(design.gems)):
+            low = seat.basket(gem.shape, gem.length, gem.width, design.karat, within=True).bottom
+            y = 0.45 * stone.dims[1]  # through the root and the basket's rings, beside the light hole
+            for q in link.translate([0, -y, 0]).transform(along_y).slice(0.0).simplify(0.005).to_polygons():
+                for a, p, b in zip(np.roll(q, 1, 0), q, np.roll(q, -1, 0)):
+                    if abs(p[1] - low) < 0.01:
+                        u, v = a - p, b - p
+                        angle = np.degrees(np.arccos(np.clip(u @ v / np.linalg.norm(u) / np.linalg.norm(v), -1, 1)))
+                        if angle < 75:
+                            sharp.append((name, round(float(p[0]), 2), round(float(angle))))
+        assert not sharp, f"{key}: {len(sharp)} sharp corners at a basket's bottom, e.g. {sharp[:4]}"
+
+
+def neighbours_stones_nearly_touch():
+    """GLBR-0031: 5.5 mm stones 5.76 mm apart (x1.05). Claws stand within the stone's end, so links sit at x1.04-1.08 of
+    the stone and two links' claws still stand a casting gap apart. Under 4.75 mm the riveted hinge between two links
+    sets the pitch, 4.99 mm, whatever the claws do."""
+    for shape, size in (("princess", 5.0), ("round", 5.0), ("princess", 6.0), ("round", 4.0)):
+        design = tennis(shape, size, size)
+        piece = build(design)
+        xs = sorted(float(s.position[0]) for s in piece.stones)
+        pitch = (xs[-1] - xs[0]) / (len(xs) - 1)
+        low, high = (1.04 * size, 1.08 * size) if size >= 4.75 else (4.98, 5.0)
+        assert low <= pitch <= high, f"{shape} {size}: pitch {pitch:.2f} is x{pitch / size:.3f}"
+        for i in range(len(piece.parts) - 1):
+            gap = piece.parts[i][1].min_gap(piece.parts[i + 1][1], 1.0)
+            assert gap >= J.CLEARANCE - 0.01, f"{shape} {size}: links {i} and {i + 1} stand {gap:.3f} apart"
+
+
 def refuses_what_it_cannot_build():
     good = tennis("round", 4, 4)
     for design, word in ((replace(good, gems=()), "at least one stone"), (replace(good, kind="curb"), "curb"),
@@ -209,12 +272,46 @@ def refuses_what_it_cannot_build():
             raise AssertionError(f"built a bracelet that cannot be made: {word}")
 
 
+def the_tongue_below_18k_is_made_of_sheet():
+    """The cast tongue holds at 18k only. At 14k, 21k and 22k it is a body of its own, of cold worked sheet, soldered to
+    its cast plate: in the piece's bought list and on the sheet with its own line and its place in the order of work."""
+    for karat in (14, 18, 21, 22):
+        design = replace(read("readings.json", "glbr0013", karat=karat), order=K.Order(length_mm=SHORT_MM))
+        piece = build(design)
+        made = [b for b in piece.bought if b["item"].startswith("tongue spring")]
+        names = [n for n, _ in piece.hardware]
+        said = " | ".join(piece.notes)
+        assert "clasp measured apart: holds" in said, (karat, said)
+        if karat == 18:
+            assert not made and "tongue" not in names and not piece.soldered, (karat, made, names)
+        else:
+            assert len(made) == 1 and f"{karat}k sheet" in made[0]["spec"] and "tongue" in names, (karat, made, names)
+            assert piece.soldered == [(names_of(piece)[0], "tongue")], piece.soldered
+            own = [n for n in piece.notes if n.startswith("made by hand")]
+            order = [n for n in piece.notes if n.startswith("bench order")]
+            assert len(own) == 1 and f"{karat}k" in own[0] and " g" in own[0], (karat, own)
+            assert len(order) == 1 and "solder" in order[0] and "laser" in order[0], (karat, order)
+        assert not [n for n in piece.notes if split.SPEAKS_OF_PARTS.search(n)], "the delivery check would refuse the folder"
+        assert metal_failures(piece) == [] and check.connection_failures(piece) == [], (karat, metal_failures(piece))
+        away = replace(piece, hardware=[(n, m.translate([0, 0, 6.0]) if n == "tongue" else m) for n, m in piece.hardware])
+        if karat != 18:                                   # planted: a sheet that sits nowhere near its plate
+            assert any("tongue" in f for f in check.link_failures(away)), check.link_failures(away)
+
+
+def names_of(piece: K.Piece) -> list:
+    return [n for n, _ in piece.parts]
+
+
 def main():
     finds_the_metal_within_reach()
     refuses_what_it_cannot_build()
     needs_its_joint()
+    neighbours_stones_nearly_touch()
+    no_sharp_corner_under_a_hinge()
     a_pin_kept_by_two_loose_ends()
     box_clasp_is_built_when_read()
+    the_tongue_below_18k_is_made_of_sheet()
+    the_light_version_takes_gold_only_from_the_wrist_side()
     links_curl()
     prints_fine()
     checks_the_readings("--full" in sys.argv)

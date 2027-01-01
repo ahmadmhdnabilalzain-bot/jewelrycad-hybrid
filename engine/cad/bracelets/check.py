@@ -10,6 +10,7 @@ import findings as F
 import joints as J
 import seats as S
 from cad import quality as Q
+from joints.check import SOLDER_GAP
 
 from .model import BraceletError, Design, Piece
 
@@ -94,6 +95,12 @@ def link_failures(piece: Piece) -> list[str]:
             out.append(f"holds: {a} / {b}: no such part")
             continue
         if (a, b) in fixed:
+            continue
+        if (a, b) in piece.soldered:  # solder holds them, where it can bridge what is between
+            gap = solids[a].min_gap(solids[b], 1.0)
+            if gap > SOLDER_GAP:
+                out.append(f"holds: {b} is soldered to {a} and they are {gap:.3f} mm apart, solder cannot bridge more "
+                           f"than {SOLDER_GAP}")
             continue
         kept = ends.get(b, [])
         holder = J.base.union([solids[n] for n in _holder(piece, a, b, hardware) if n not in kept])

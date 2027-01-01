@@ -146,6 +146,12 @@ def test_every_decision_says_which_pieces_it_is_for():
             assert item in words or any(n == item or n.startswith((item + '.', item + '_')) for n in names), (path, key, item)
 
 
+def test_no_page_still_gives_a_ten_karat_floor():
+    """The pool's answer (16 CFR 23.3 today): state the karat, there is no 10k floor. The older line and row go."""
+    assert '10k minimum' not in read('knowledge/expert/metals_casting/README.md')
+    assert 'reg.us.gold.min_karat' in know.superseded(), 'the row of the old floor is still answered with'
+
+
 def test_a_retired_id_hides_only_its_own_row():
     retired = yaml.safe_load((ROOT / 'knowledge/retired.yaml').read_text(encoding='utf-8'))
     where: dict[str, list[str]] = {}

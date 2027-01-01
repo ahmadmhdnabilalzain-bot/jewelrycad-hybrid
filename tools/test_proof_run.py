@@ -347,6 +347,9 @@ def test_archive_gives_photos_only(tmp):
     got = P.extract_photos(tmp / 'a.zip', tmp / 'out')
     assert set(got) == {hashlib.sha256(b).hexdigest() for b in (b'deep', b'flat')}
     assert sorted(p.suffix for p in (tmp / 'out').iterdir()) == ['.jpg', '.png'] and not (tmp.parent / 'deep.JPG').exists()
+    want = hashlib.sha256(b'deep').hexdigest()
+    assert set(P.extract_photos(tmp / 'a.zip', tmp / 'one', want)) == {want}
+    assert [p.name for p in (tmp / 'one').iterdir()] == [f'{want}.jpg'], 'one photo asked for: no other is written'
 
 
 def test_a_declined_photo_says_why_and_render_pending_is_the_render(tmp):
