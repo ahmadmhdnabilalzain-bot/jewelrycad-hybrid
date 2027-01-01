@@ -300,3 +300,24 @@ for stones_, n in (([RUBY], 1), ([RUBY, MARQ], 2)):
                      for v in (0.009, 0.011))
     assert under_ == [] and len(over_) == 1, (n, under_, over_)
 print("refusal limit, both sides: OK")
+
+# a thick wall (a tray, a collar): only a lip beside the stone is pushed, the rest of the wall stays where it was cast
+thick_ = plate + ring_(1.52, 3.4, -0.01, 0.8)
+cast_, shut_, row, over_ = pushed_over(thick_, RUBY)
+assert over_["share"] == 1.0 and over_["by_mm"] >= 0.08, over_
+a_, b_ = S.trimesh_to_manifold(cast_), S.trimesh_to_manifold(shut_)
+far_ = ring_(1.5 + claws.LIP_BAND_MM + 0.05, 4.4, -1.0, 2.0)
+assert ((a_ ^ far_) - (b_ ^ far_)).volume() + ((b_ ^ far_) - (a_ ^ far_)).volume() < 2e-3, "metal moved far from the girdle"
+assert b_.genus() == a_.genus() and len(b_.decompose()) == 1, (a_.genus(), b_.genus())
+print("thick wall, only the lip: OK")
+
+# a drawn set state whose gold barely leans over: refused by the sign-off itself, in words with both figures
+CAB = export.Stone("cabochon", (7.16, 7.16), (0.0, 0.0, 0.0), (0.0, 0.0, 1.0), "bezel", x_axis=(1.0, 0.0, 0.0), material="ruby")
+cab_ = S.trimesh_to_manifold(export.gem_mesh(CAB))
+wide_ = m3d.Manifold.cube((12.0, 12.0, 1.5), True).translate((0, 0, -0.75))
+for by, n in ((0.045, 1), (0.15, 0)):
+    shut_ = wide_ + ring_(3.58 - by, 4.4, -0.01, 1.6) - cab_
+    rep, _ = signed(shut_, shut_, [CAB])
+    got = [line for line in rep["failing"] if "NOT retained" in line]
+    assert len(got) == n and (not n or ("0.045 mm" in got[0] and "0.143" in got[0] and not rep["castable"])), (by, rep["failing"])
+print("lean limit in the sign-off: OK")

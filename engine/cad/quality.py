@@ -224,6 +224,7 @@ def inside_convex(body: trimesh.Trimesh, pts, tol: float = 1e-6) -> np.ndarray:
 
 
 SLIVER_MM3 = 1e-6  # a shell of metal inside a stone smaller than this is the boolean's dust
+ON_EDGE_MM = 0.0002 # metal ending at the girdle's upper edge is over nothing; rounding puts it a hair above (ours)
 SQUARE_CUTS = ("princess", "emerald", "asscher", "radiant", "baguette", "square", "trillion")
 
 
@@ -261,7 +262,7 @@ def holding_points(body: trimesh.Trimesh, stone, points: np.ndarray, rules: dict
     girdle outline."""
     x, y, d = export_frame(stone)
     rel = points - np.asarray(stone.position, float)
-    over = (rel @ d > 0.5 * GIRDLE * min(stone.dims)) & (
+    over = (rel @ d > 0.5 * GIRDLE * min(stone.dims) + ON_EDGE_MM) & (
         girdle_depth(body, stone.position, x, y, rel @ x, rel @ y) > rules["contact_mm"])
     return points[over]
 
