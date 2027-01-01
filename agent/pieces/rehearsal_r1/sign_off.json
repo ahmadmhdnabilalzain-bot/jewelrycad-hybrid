@@ -1941,5 +1941,48 @@
   "signed": "2027-01-01T12:08:07+00:00",
   "minutes": 1912.9,
   "sign_minutes": 21.7
+ },
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": "2027-01-01",
+  "round": 8,
+  "yes": 2,
+  "of": 2,
+  "same_piece": true,
+  "wrong": [
+   [],
+   []
+  ],
+  "weak": [
+   [],
+   [
+    "knobs (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "nothing",
+   "left knob, its gap opens a little less evenly than in the photo"
+  ],
+  "remarks": [
+   {
+    "id": "2.9",
+    "grade": "WEAK",
+    "main": false,
+    "element": "knobs",
+    "photo": "rounded caps, the gap beside the left one opens evenly all the way down",
+    "build": "round on top, gap opens 0.41 to 1.07 mm, face stays flat where washer and bush sit",
+    "on": "9cee2d9a1152609e",
+    "closed": {
+     "how": "measured",
+     "build": "9cee2d9a1152609e",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/rehearsal_r1/knobs_photo_old_new.jpg",
+     "measurement": "gap beside the left knob 0.41 mm at the top, 1.07 at the foot, 1.48 one mm lower; the face stays flat where the 0.3 mm washer and the pin bush sit"
+    }
+   }
+  ],
+  "short": false,
+  "build": "9cee2d9a1152609e",
+  "finish": "as delivered"
  }
 }
