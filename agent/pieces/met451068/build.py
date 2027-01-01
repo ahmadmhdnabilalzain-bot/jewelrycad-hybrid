@@ -45,11 +45,12 @@ def remarks(grams: float) -> tuple:
         f'size: the museum gives none; {size("length"):g} mm from the top of the hook to the lowest grain is the order\'s',
         f'hook: drawn 21k wire, round, {size("hook wire"):g} mm, hard; bent to the picture, its end rounded and polished. Never cast',
         'five castings, soldered from below: drop, lower cage, cup, upper cage, then ball with tube; the hook last, its foot '
-        f'{shape.SEATED:g} mm deep in the top of the tube. Each part has its seat cut in the next',
+        f'filed to {2 * shape.FOOT_R * shape.SCALE:.1f} mm and {shape.SEATED:g} mm deep in the top of the tube. Each part has its seat cut in the next',
         'cast, not hand filigree: the twisted wires are relief on solid gold. Say so when it is sold',
         'no polishing wheel on the twisted wires and the grains: burnish and brush them, polish only the discs, the cup and the bosses',
+        'the hook has no catch, as on the photo',
         'clean the investment out of the nine ringed beads through the bore at the top of the drop before soldering; the ball empties '
-        'through its windows',
+        'through its windows: the caster confirms that it washes out',
         'the back was never seen: it repeats the rhythm of the front, hand-uneven as the front is')
 
 

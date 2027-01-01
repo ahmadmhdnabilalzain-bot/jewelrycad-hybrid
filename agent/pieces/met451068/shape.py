@@ -116,7 +116,7 @@ def _solid(points, faces) -> M:
 
 
 # ---- hook: drawn wire
-TUBE_TOP, SEATED, FOOT_R = 55.65, 2.0, .36                       # how deep the hook sits in the tube
+TUBE_TOP, SEATED, FOOT_R = 55.65, 2.0, .345                       # how deep the hook sits in the tube
 LINE = [(0, 53.4), (0, 54.3), (0, 55.16), (0, 55.8), (.2, 56.4), (.83, 56.93), (2.42, 57.43), (3.7, 57.99), (4.97, 59.1), (5.77, 60.76), (6.06, 63.09),
         (5.61, 65.42), (4.33, 67.65), (2.42, 69.31), (-.06, 70.23), (-2.68, 69.58), (-4.75, 67.91), (-6.02, 65.72), (-6.47, 63.54),
         (-6.34, 61.22), (-5.39, 59.37), (-3.31, 57.79)]
@@ -128,7 +128,7 @@ def hook() -> M:
     p = np.array(splev(np.linspace(0, 1, 140), t)).T
     p = np.c_[p[:, 0], 0 * p[:, 0], p[:, 1]]
     out = add(M.hull(ball(a, WIRE / SCALE / 2) + ball(b, WIRE / SCALE / 2)) for a, b in zip(p[:-1], p[1:]))
-    foot = M.cylinder(SEATED + .01, FOOT_R, FOOT_R, 64).translate([0, 0, TUBE_TOP - SEATED])           # filed thin: a wall of .3 stays round it
+    foot = M.cylinder(SEATED + .01, FOOT_R, FOOT_R, 64).translate([0, 0, TUBE_TOP - SEATED])           # filed thin: a wall of .4 stays round it
     return out.trim_by_plane((0, 0, 1), TUBE_TOP) + foot
 
 
@@ -161,7 +161,7 @@ def tube() -> M:
     z, th = np.linspace(49.3, 55.35, 330), np.linspace(0, 2 * np.pi, 300, endpoint=False)
     half = TURNS / 2
     u = (z[:, None] - th[None] / (2 * np.pi) * TURNS + half) % TURNS - half
-    q = .7 + twist(u, th[None] * .8, half, 2 * np.pi * .8 / 9, 1)
+    q = .74 + twist(u, th[None] * .8, half, 2 * np.pi * .8 / 9, 1)
     body = _closed(np.stack([q * np.sin(th), -q * np.cos(th), np.broadcast_to(z[:, None], q.shape)], -1))
     return body + rev([(0, 55.2), (.9, 55.2), (.96, 55.3), (.96, 55.55), (.9, 55.65), (0, 55.65)])
 
@@ -183,7 +183,7 @@ def top() -> M:
     out += grains(c, up, 2.56, 20, .25)
     out += rev([(0, 48.7), (1.3, 48.7), (1.12, 49.0), (1.02, 49.3), (1.0, 49.9), (.7, 49.9), (.7, 50), (0, 50)]) + tube()
     out += rev([(.6, 43.1), (1.3, 43.1), (1.3, 44.6), (.6, 44.6)]) + key(42.3, 43.4, 1.3) - rod((0, 0, 43.5), up, 3.4, .66)
-    return out - rod((0, 0, TUBE_TOP), up, 2 * SEATED, FOOT_R + .03)                       # room for the solder
+    return out - rod((0, 0, TUBE_TOP), up, 2 * SEATED, FOOT_R + .02)                       # room for the solder
 
 
 def key(z0: float, z1: float, r: float) -> M:
@@ -259,7 +259,7 @@ def upper_cage() -> tuple[M, tuple[M, M]]:
     out += rev([(1.5, 41.4), (2.25, 41.4), (2.2, 42.3), (2.1, 43.3), (2.02, 43.75), (1.85, 44.0), (1.35, 44.0), (1.35, 43.1), (1.05, 43.1), (1.05, 42.4), (1.5, 42.4)])
     turn = 2 * np.pi / 15
     bead = lambda a: np.array([2.0 * np.sin(a), -2.0 * np.cos(a), 43.72])
-    out += add(M.hull(ball(bead(k * turn), .2) + ball(bead((k + .55) * turn), .2)) for k in range(15))                 # long beads, as on the photo
+    out += add(M.hull(ball(bead(k * turn), .2) + ball(bead((k + .64) * turn), .2)) for k in range(15))                 # long beads, as on the photo
     return out, places
 
 
@@ -348,9 +348,9 @@ def _closed(p: np.ndarray, ends=None) -> M:
 
 
 # ---- drop: 6, 3 and 3 beads pressed together round a bored stem, a barrel bead, grains
-ROW6 = dict(at=(-40, 21, 80, 141, 200, 260), R=2.65, z=14.2, r=1.95, ring=1.685, boss=1.25, down=24, cave=1.12, deep=.72, room=1.5, grains=20, grain=.265)
+ROW6 = dict(at=(-40, 21, 80, 141, 200, 260), R=2.65, z=14.2, r=1.95, ring=1.685, boss=1.25, down=24, cave=1.12, deep=.72, room=1.5, wide=2.9, grains=20, grain=.265)
 THREE_BALLS = (-52, 68, 188)
-ROW3 = dict(at=(-3, 102, -130), R=1.2, z=10.35, r=1.85, ring=1.625, boss=1.2, down=28, cave=1.04, deep=.6, room=1.25, grains=18, grain=.275)
+ROW3 = dict(at=(-3, 102, -130), R=1.2, z=10.35, r=1.85, ring=1.625, boss=1.2, down=28, cave=1.04, deep=.6, room=1.25, wide=1.25, grains=18, grain=.275)
 
 
 def first(a: float) -> float:
@@ -371,14 +371,15 @@ def _bossed(row: dict, light: bool) -> tuple[M, M]:
                   *(ring(c + n * k, n, (row['r'] ** 2 - k * k) ** .5, .17, hand=h) for k, h in ((.78, 1), (.36, -1)))]
         cave = row['r'] - .67 if light else row['cave']
         hollow += [ball(c, cave), ball(c + n * row['deep'], min(cave - .06, 1.1)), ball(face + n * .25, row['boss'] - .65), rod(c * [.5, .5, 1], [*c[:2], 0], row['R'], min(.5, row['cave']))]
-    return add(solid), add(hollow) + M.cylinder(1.4, row['room'], row['room'], 64, True).translate([0, 0, row['z']])
+    room = row['wide'] if light else row['room']                                 # wide: no thin web is left between two hollows
+    return add(solid), add(hollow) + M.cylinder(1.4, room, room, 64, True).translate([0, 0, row['z']])
 
 
 def drop(light: bool = False) -> M:
     (six, six_in), (three, three_in) = _bossed(ROW6, light), _bossed(ROW3, light)
     out = six + three + rev([(0, 5.3), (1.1, 5.3), (1.17, 6), (1.17, 9), (1.3, 10), (1.75, 12), (1.9, 16.9), (0, 16.9)])
     out += add(ball(at(a) * 1.4 + [.25, 0, 6.75], 1.24) for a in THREE_BALLS)
-    out += rod(at(-10) * 3.5 + [0, 0, 16.1], at(-10) + [0, 0, .12], .5, 1.1) + rod(at(-10) * 2.6 + [0, 0, 16.0], at(-10), 1.8, .5)
+    out += rod(at(-10) * 3.72 + [0, 0, 16.1], at(-10) + [0, 0, .12], .5, 1.1) + rod(at(-10) * 2.8 + [0, 0, 16.0], at(-10), 1.8, .5)
     out += rod(at(4) * 2.45 + [0, 0, 7.75], at(4) + [0, 0, .1], .5, .74) + rod(at(4) * 1.7 + [0, 0, 7.6], at(4), 1.5, .4)
     out += ball(at(-10) * 2.0 + [0, 0, 12.1], .75)                     # the small grain under the two front beads
     lean = np.array([.42, 0, 0])
