@@ -1,0 +1,50 @@
+# How this piece is made, as data for the guide. One ear; the order is for two, the same files made twice.
+# Figures: the signed files of 1 January 2027 (sign_off.json, shape 1ce4348b), mm and g. Shape: shape.py.
+make: 2
+mirrored: no
+karat: 21k yellow
+castings:                                          # numbered as the files are; file: what its name begins with after "met451068 "
+  - {id: top, file: PART 1 OF 5 top, say: the ball with its tube, g: 0.96, g_light: 0.96}
+  - {id: upper cage, file: PART 2 OF 5 upper cage, say: 'the upper cage: eight bars, discs, the collar with long beads', g: 1.65, g_light: 1.65}
+  - {id: cup, file: PART 3 OF 5 cup, say: the pleated cup, g: 6.08, g_light: 5.90}
+  - {id: lower cage, file: PART 4 OF 5 lower cage, say: 'the lower cage: eight bars and discs', g: 1.66, g_light: 1.66}
+  - {id: drop, file: PART 5 OF 5 drop, say: 'the drop: nine ringed beads, three plain beads, the barrel and its grains', g: 4.26, g_light: 3.88}
+not_cast:
+  - id: hook
+    say: the ear hook
+    made_of: drawn round wire, 21k yellow, 1.0 thick, hard
+    g: 0.51
+    wire_length: 39.5                              # along its middle, foot and rounded end included; cut a little longer
+    ring_across: 13.5                              # outside
+    foot: {filed_to: 0.68, long: 1.4}
+    shape_from: the 3DM and the pictures; it is in no casting file
+washing_out:                                       # before any seam is closed
+  - {casting: top, where: the ball, way_out: 'a bore 1.5 wide down through its neck, and the windows', rule: 2.0, ask: the caster confirms that it washes out}
+  - {casting: drop, where: behind the nine ringed beads, way_out: a bore 1.7 wide at its top, rule: 2.0, ask: the caster confirms that it washes out}
+seams:                                             # in the order they are soldered, from below
+  # mm2: the faces that meet. one_way: turned by hand in the computer, every other turn runs metal into metal.
+  # solder: our proposal after the pool's rule fin_solder_order (hardest first, easy last); the goldsmith decides.
+  # 21k solder, same colour, no cadmium: it melts between 751 and 897 C by grade; 20 C or more under the gold. Ask the supplier.
+  - {n: 1, put: drop, into: lower cage, where: 'the foot of the lower cage, in the middle', mm2: 11.6, one_way: yes, solder: hard}
+  - {n: 2, put: lower cage, into: cup, where: 'eight bar ends in the cup''s lower rim', mm2: 11.5, one_way: yes, solder: hard}
+  - {n: 3, put: upper cage, into: cup, where: 'eight bar ends in the cup''s upper rim', mm2: 11.5, one_way: yes, solder: medium}
+  - {n: 4, put: top, into: upper cage, where: 'the ball''s neck in the collar; the peg inside finds its notch', mm2: 9.3, one_way: yes, solder: medium}
+  - n: 5
+    put: hook
+    into: top
+    where: the hole in the top of the tube, 0.72 wide and 1.4 deep
+    mm2: 3.8
+    one_way: no                                    # a round foot in a round hole: it turns freely
+    set_by_eye: 'the side with the small disc between the two upper front beads is the front; the ring lies flat across the front, its open end to the left'
+    solder: easy
+solder_g: 0.07                                     # seams 1 to 4, estimate: seam area times 0.1 mm
+closing:
+  catch: none                                      # none on the photo either
+  how: the hook stays open and hangs by its weight
+  opening: 2.8                                     # from the wire's end to the wire across
+  end: rounded and polished, it goes through the ear
+finish:
+  polish: [discs, cup, the nine bosses, plain beads]
+  burnish_and_brush: [twisted wires, grains]       # no wheel: it takes the twist away
+  before_soldering: pre-polish what a seam will hide
+tell_the_customer: ['heavy, 15.1 g an ear: short wear only', a support chain over the ear or a hair hook, 'cast, not hand filigree']

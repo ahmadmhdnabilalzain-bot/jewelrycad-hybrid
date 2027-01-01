@@ -48,7 +48,8 @@ def remarks(grams: float) -> tuple:
         f'filed to {2 * shape.FOOT_R * shape.SCALE:.1f} mm and {shape.SEATED * shape.SCALE:.1f} mm deep in the top of the tube. Each part has its seat cut in the next',
         'cast, not hand filigree: the twisted wires are relief on solid gold. Say so when it is sold',
         'no polishing wheel on the twisted wires and the grains: burnish and brush them, polish only the discs, the cup and the bosses',
-        'the hook has no catch, as on the photo',
+        'the hook has no catch, as on the photo; its round foot turns in the hole: before soldering set the ring flat across the front '
+        '(the side with the disc between two beads), its open end to the left',
         'clean the investment out of the nine ringed beads through the bore at the top of the drop before soldering; the ball empties '
         'through its neck (1.5 mm) and its windows: the caster confirms that it washes out',
         'the back was never seen: it repeats the rhythm of the front, hand-uneven as the front is')

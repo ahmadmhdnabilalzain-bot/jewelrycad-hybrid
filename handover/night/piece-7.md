@@ -18,7 +18,7 @@ a joined gap, an extra stroke, a broken stroke, a filled eye, a turned copy; tri
 itself (wax, dust): those places are listed for a person.
 
 ## Second piece: signed in both weights (`agent/pieces/met451068/`)
-Met 451068, gold earring of twisted wire, "Saudi Arabia or Oman", 19-20th century, public domain by the Met's API. 70 mm ordered, 21k, a pair, five castings and a drawn hook. 15.1 g an ear with its hook, 14.6 light (0.56 g, 3.7 % less): short wear only, told before paying. 5 of 10 printers (light 4), 10 of 10 casting machines. All five seams fit one way only. The caster confirms that the ball washes out (1.5 mm way out, the rule asks for 2). Look at `form.jpg` and `details.jpg`.
+Met 451068, gold earring of twisted wire, "Saudi Arabia or Oman", 19-20th century, public domain by the Met's API. 70 mm ordered, 21k, a pair, five castings and a drawn hook. 15.1 g an ear with its hook, 14.6 light (0.56 g, 3.7 % less): short wear only, told before paying. 5 of 10 printers (light 4), 10 of 10 casting machines. The four seams between castings fit one way only; the hook's round foot turns in its hole and is set by eye. How it is made, as data: `making.yaml`. The caster confirms that the ball washes out (1.5 mm way out, the rule asks for 2). Look at `form.jpg` and `details.jpg`.
 Dropped: 444653 (4000 px, but coral, glass, six links), 881755 to 881765 (pictures under 900 px). Commons and V&A pages are blocked here and were not gone round.
 
 ## What the pool and the engine lacked
