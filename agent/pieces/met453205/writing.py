@@ -99,9 +99,8 @@ CUT = [
     ([(1430, 607), (1440, 607), (1440, 620), (1430, 618)], WAX)]
 CUT_UNSURE = [
     ([(534, 743), (546, 742), (546, 747), (534, 747)], 'the thin line across the frame fades out just before the ring'),
-    ([(1210, 303), (1215, 297), (1222, 312), (1235, 315), (1239, 303), (1242, 325), (1238, 340), (1227, 340), (1215, 328)],
+    ([(1210, 303), (1215, 297), (1224, 312), (1234, 316), (1238, 326), (1234, 338), (1227, 340), (1215, 328)],
      'the end of the stroke lies under wax'),
-    ([(1030, 375), (1042, 375), (1043, 392), (1035, 388)], 'wax where the star\'s line meets the letter'),
     ([(1432, 518), (1448, 515), (1443, 532), (1430, 542), (1428, 532)], 'powder in the end of the stroke; it may touch the next one'),
     ([(775, 616), (805, 602), (855, 612), (852, 618), (822, 619), (775, 631)],
      'three or four graver scratches side by side, drawn as the one stroke they make'),
@@ -118,19 +117,41 @@ BARE = [
     ([(868, 766), (888, 766), (894, 778), (896, 787), (875, 792)], 'rust'),
     ([(1162, 1383), (1169, 1383), (1169, 1402), (1162, 1402)], 'a scratch'), ([(691, 732), (702, 732), (700, 742), (693, 743)], 'a hair'),
     ([(968, 727), (970, 727), (975, 758), (972, 758)], 'the bright edge between the stroke\'s end and the ring')]
-BARE_UNSURE = [([(209, 1235), (212, 1234), (224, 1254), (221, 1256)], 'the dot\'s point stands a hair beside the border line'),
-               ([(197, 1109), (202, 1106), (205, 1116), (197, 1121)], 'the dot\'s point stands a hair beside the letter'),
-               ([(625, 747), (645, 747), (645, 751), (625, 751)], 'the dot stands a hair below the stroke'),
-               ([(457, 1212), (461, 1212), (463, 1233), (458, 1233)], 'the dot stands a hair beside the letter')]
+# Settled by the museum's second photo (DP304313), lit from the other side and laid over this one: gold between two cuts is bright there
+APART = [
+    ([(209, 1235), (212, 1234), (224, 1254), (221, 1256)], 'gold between the dot and the border line'),
+    ([(197, 1109), (202, 1106), (205, 1116), (197, 1121)], 'gold between the dot and the letter'),
+    ([(625, 747), (645, 747), (645, 751), (625, 751)], 'gold between the dot and the stroke'),
+    ([(457, 1212), (461, 1212), (463, 1233), (458, 1233)], 'gold between the dot and the letter'),
+    ([(168, 1068), (178, 1070), (176, 1077), (168, 1075)], 'gold between the dot and the letter above it'),
+    ([(957, 729), (967, 741), (976, 757), (986, 773), (979, 774), (969, 760), (960, 746), (952, 733)], 'gold between the small letter and the ring round it'),
+    ([(684, 342), (697, 343), (712, 349), (718, 354), (716, 358), (706, 352), (694, 348), (684, 347)], 'gold between the dot and the stroke above it'),
+    ([(1028, 376), (1046, 376), (1046, 389), (1037, 384), (1028, 379)], 'gold between the star\'s line and the letter'),
+    ([(1212, 452), (1217, 455), (1210, 484), (1204, 482)], 'gold between the letter\'s corner and the star\'s line'),
+    ([(374, 1199), (400, 1191), (424, 1183), (424, 1198), (415, 1207), (407, 1205), (400, 1197), (376, 1204)], 'gold between the letter\'s end and the star\'s line'),
+    ([(1236, 1284), (1243, 1284), (1242, 1306), (1237, 1306)], 'gold between the two dots'),
+    ([(934, 548), (941, 556), (945, 568), (948, 580), (944, 602), (934, 606), (930, 598), (936, 578), (939, 568), (933, 558)], 'gold between the small sign and the frame; a chip beside it'),
+    ([(943, 509), (960, 512), (960, 522), (943, 518)], 'a scratch across the gold between the ring and the frame'),
+    ([(474, 236), (474, 244), (500, 241), (520, 239), (546, 238), (549, 222), (556, 210), (566, 203), (578, 199), (578, 190), (538, 200), (510, 218)], 'bare gold in shadow above the stroke, and a chip'),
+    ([(232, 1117), (240, 1115), (257, 1138), (250, 1142), (236, 1128)], 'the letter\'s eye'),
+    ([(679, 767), (692, 764), (690, 786), (676, 786)], 'a scratch at the letter\'s corner'),
+    ([(1229, 294), (1243, 294), (1243, 324), (1239, 324), (1234, 315), (1229, 312)], 'a nick beside the stroke\'s end')]
+JOINED = [
+    ([(935, 700), (946, 713), (957, 728), (967, 740), (976, 756), (986, 772), (992, 772), (985, 745), (975, 725), (950, 700)], 'the ring\'s own edge, where the letter comes near'),
+    ([(884, 427), (897, 427), (897, 440), (884, 436)], 'the dot stands on the star\'s line'),
+    ([(678, 732), (687, 734), (694, 743), (694, 760), (684, 760), (679, 745)], 'a glint in the letter\'s corner'),
+    ([(1114, 1460), (1128, 1458), (1142, 1458), (1135, 1472), (1122, 1473), (1114, 1470)], 'a glint in the letter\'s blunt end'),
+    ([(1000, 1531), (1031, 1526), (1019, 1551)], 'the dot\'s own lower wall, lit')]
 EDGES = [(p, True, 'wax or glare hides the edge of the cut') for p in edges.CUT] + [(p, False, 'a stain or shadow looks cut') for p in edges.BARE]
 SPOT = np.array([(-11, -8), (11, -8), (11, 8), (-11, 8)])
-MENDS = tuple(Mend(tuple(map(tuple, SPOT + p)), True, 'a speck of wax or dust shines in the cut') for p in SPECKS) + tuple(Mend(tuple(p), add, why, sure) for rows, add, sure in ((CUT, True, True), (CUT_UNSURE, True, False), (BARE, False, True),
-                                                                      (BARE_UNSURE, False, False)) for p, why in rows) + tuple(Mend(tuple(p), add, why) for p, add, why in EDGES)
-DOUBTS = (((703, 358), 'a dot, or the end of the stroke it touches?'), ((1518, 1158), 'the dot\'s right point touches the border line'),
+MENDS = tuple(Mend(tuple(map(tuple, SPOT + p)), True, 'a speck of wax or dust shines in the cut') for p in SPECKS) + tuple(Mend(tuple(p), add, why, sure) for rows, add, sure in ((CUT, True, True), (CUT_UNSURE, True, False), (BARE, False, True)) for p, why in rows) + tuple(Mend(tuple(p), add, why) for p, add, why in EDGES) + tuple(
+    Mend(tuple(p), add, why) for rows, add in ((JOINED, True), (APART, False)) for p, why in rows)
+DOUBTS = (((1518, 1158), 'the dot\'s right point touches the border line'),
           ((1488, 1205), 'the dot\'s right point touches the border line'),
           ((570, 742), 'a thin line joins the frame and the letter: a slip of the graver, or meant?'),
-          ((966, 738), 'the small sign\'s upper point meets the inner ring by a hair, 0.07 mm: meant, or a slip?'),
-          ((1405, 973), 'a small dark slit beside the letter\'s foot: a scratch?'))
+          ((1405, 973), 'a small dark slit beside the letter\'s foot: a scratch?'),
+          ((962, 738), 'the small sign and the ring round it: drawn apart by a hair, as the second photo shows; meant to touch?'),
+          ((703, 358), 'a dot under the stroke: drawn apart, as the second photo shows; or the stroke\'s own end?'))
 
 
 BORDER = 'the border line runs all round: wax fills it on the right, at the top and at the lower left'

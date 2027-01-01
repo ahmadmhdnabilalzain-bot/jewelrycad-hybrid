@@ -1,7 +1,9 @@
 - {name: plate, mm: 1.65, source: photo}
-- {name: stem thick, mm: 3.9, source: photo}
-- {name: neck thick, mm: 2.8, source: photo}
-- {name: ball, mm: 7.5, source: photo}
-- {name: hole, mm: 3.2, source: photo}
-- {name: light wall, mm: 1.0, source: own, why: 'the light one: gold left round the pocket in the stem''s back'}
+- {name: stem thick, mm: 4.8, source: photo}
+- {name: neck thick, mm: 2.0, source: own, why: 'the photo''s is 1.25; in cast 22k that bends under 8 N sideways on the ball''s end, 2.0 holds 20 N (2 kg)'}
+- {name: ball through the hole, mm: 5.5, source: photo}
+- {name: ball across, mm: 7.5, source: photo}
+- {name: ball along, mm: 8.7, source: photo}
+- {name: hole, mm: 3.3, source: photo}
+- {name: light wall, mm: 1.0, source: own, why: 'the light one: what stays behind the recess in the stem''s unseen flat; over the floor for a wall in cast 22k'}
 - {name: cut deep, mm: 0.32, source: own, why: "no depth can be read from one light; 0.3 to 0.5 is a seal engraver's usual cut, and 0.5 the casting limit"}

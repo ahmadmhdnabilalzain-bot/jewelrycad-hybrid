@@ -4,15 +4,18 @@
 - **A copy for study. Not for sale, not to be worn, not for advertising: the face carries sacred names.**
 - **Not finished until a person who reads Arabic has approved sheet.jpg.** Nobody has yet. No word was typed or guessed: the photo's strokes are followed.
 - The writing is cut mirrored, as on the original. The print reads right; sheet.jpg has the flipped picture for the reader.
-- The original is silver (cast and engraved, 29 mm high, 27 mm across, 17 g). Ours is 22k gold. The same solid in silver would weigh 16.7 g: the hidden sides are read about right.
-- Front from DP299947.jpg, thickness, stem and ball from DP304313.jpg. Cut the first down with `python build.py cut DP299947.jpg front.png`.
+- The original is silver (cast and engraved, 29 mm high, 27 mm across, 17 g). Ours is 22k gold. The same solid in silver would weigh 16.6 g with the thicker waist.
+- Front from DP299947.jpg, the rest from DP304313.jpg and sf1983-135-11b.jpg. Cut the first down with `python build.py cut DP299947.jpg front.png`.
 - Cast: the whole face with its wide lines, border and star. Recut by hand after casting: every line under 0.3 mm (small names in the middle, points of dots, thin ends).
 - The edges are cut as a graver cuts them (`bench.graver`): long clean curves between sharp corners. The photo's edge is followed to 0.034 mm on 99 % of the plain walls. Further off: corners run out sharp where the photo rounds them, and wax (up to 0.155 mm, at 405, 716); one plain place, 0.077 mm at 671, 484. The hand list is edges.py.
 - `photo.yaml` names the museum's whole picture with the seal's outline; the build takes that one or the cut-down one.
 - Two sprues: the main one on the ball, a second where the stem meets the plate. Never on the face.
 - Depth of the cuts is ours, 0.32 mm: one light does not tell it.
 - The tool for the writing is `bench.traced`: it cuts a slice of the finished metal and compares it with the photo, stroke by stroke. A fault stops the build.
-- The light one keeps every outline. Its gold comes out of the stem from the back flat, the one side neither photo shows: an open pocket, 1 mm of gold round it. A first light one with a thinner stem was refused: it showed.
+- **Stem and ball are read on the museum's two other pictures** (DP304313 three-quarter, sf1983-135-11b narrow side). Each picture's camera was solved by laying our own cuts over its writing (correlation 0.73 and 0.72; the opposite tilt gives 0.57). The stem's edges then lie within 0.05 mm of both, the ball within 0.18. First version: 14 degrees off in its turn, and too thick.
+- **Chosen difference: the waist is 2.0 mm thick, the original's 1.25.** Cast 22k is soft: hardness 60 HV, taken as 100 MPa (our own estimate, no source gives the yield). Pushed sideways on the end of the ball the original's waist would bend at 8 N, ours at 20.5 N. Pressing straight down with 100 N gives 14 MPa.
+- The light one: 26.5 g against 28.7, 7.5 %. A finished recess in the stem's other flat, which no picture shows and which lies on the body; 1 mm of gold round and behind it. Three others were refused by the check: the plate's back and a longer recess (both seen from above), and a thinner stem.
+- Black in the cuts: sf1983-135-11a shows them black with the face bright. It goes on after the last polish.
 - Lines thinner than 0.12 mm on the photo are cut 0.12 mm wide.
 - Wax, powder and rust hide parts of the cuts. Each place below was followed by eye. Places are px in the cut-out picture, from the upper left.
 
@@ -22,21 +25,20 @@
 
 | Ring | Place | What |
 |---|---|---|
-| 1 | 1227, 318 | the end of the stroke lies under wax |
-| 2 | 1038, 382 | wax where the star's line meets the letter |
-| 3 | 703, 358 | a dot, or the end of the stroke it touches? |
-| 4 | 396, 370 | a ridge thinner than 0.1 mm between two cuts: drawn as one cut |
-| 5 | 1436, 528 | powder in the end of the stroke; it may touch the next one |
-| 6 | 966, 738 | the small sign's upper point meets the inner ring by a hair, 0.07 mm: meant, or a slip? |
-| 7 | 814, 616 | three or four graver scratches side by side, drawn as the one stroke they make |
-| 8 | 635, 749 | the dot stands a hair below the stroke (left as gold) |
-| 9 | 555, 743 | the thin line across the frame fades out just before the ring; a thin line joins the frame and the letter: a slip of the graver, or meant? |
-| 10 | 1405, 973 | a small dark slit beside the letter's foot: a scratch? |
-| 11 | 1518, 1158 | the dot's right point touches the border line |
-| 12 | 1488, 1205 | the dot's right point touches the border line |
-| 13 | 460, 1222 | the dot stands a hair beside the letter (left as gold) |
-| 14 | 216, 1245 | the dot's point stands a hair beside the border line (left as gold) |
-| 15 | 200, 1113 | the dot's point stands a hair beside the letter (left as gold) |
+| 1 | 1225, 320 | the end of the stroke lies under wax |
+| 2 | 703, 358 | a dot under the stroke, drawn apart as the second photo shows; or the stroke's own end? |
+| 3 | 396, 370 | a ridge thinner than 0.1 mm between two cuts: drawn as one cut |
+| 4 | 1436, 528 | powder in the end of the stroke; it may touch the next one |
+| 5 | 962, 738 | the small sign and the ring round it, drawn apart by a hair as the second photo shows; meant to touch? |
+| 6 | 814, 616 | three or four graver scratches side by side, drawn as the one stroke they make |
+| 7 | 555, 743 | the thin line across the frame fades out just before the ring; a thin line joins the frame and the letter: a slip of the graver, or meant? |
+| 8 | 1405, 973 | a small dark slit beside the letter's foot: a scratch? |
+| 9 | 1518, 1158 | the dot's right point touches the border line |
+| 10 | 1488, 1205 | the dot's right point touches the border line |
+
+## Settled by the second photo
+
+DP304313 is lit from the other side. Gold between two cuts is bright there, and `edges.jpg` shows both photos beside the build. Gold: 216, 1245; 200, 1113; 635, 749; 460, 1222; 172, 1072; 1038, 382; 1214, 471; 400, 1195; 1239, 1295; 950, 515; 1236, 310; 245, 1130; 684, 776. A chip, not a stroke: 940, 575; 530, 222. Cut: 890, 433; 686, 745; 1127, 1468; 1017, 1535.
 
 ## Followed by eye, sure
 

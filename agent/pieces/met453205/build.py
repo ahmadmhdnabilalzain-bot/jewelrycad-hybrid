@@ -44,11 +44,19 @@ LOOKS_UP = 10.0                          # degrees: the photo sees the plate's l
 MARGIN = 0.32                            # mm from the border line to the plate's edge
 PLATE = size('plate')
 EDGE = 0.18                              # the plate's edges are eased by this
-WIDE = [(0, 5.0), (8.6, 5.0), (8.9, 4.86), (10.5, 3.92), (12.5, 3.15), (14.5, 2.55), (17.0, 2.0), (20.0, 1.66), (24.0, 1.6)]     # half, at mm under the face
-THICK, NECK, WALL = size('stem thick') / 2, size('neck thick') / 2, size('light wall')
-BACK = 1                                 # the stem's back flat looks this way along the hole: -Z of the hanging piece
-BALL, BALL_AT, HOLE = size('ball'), 24.7, size('hole')
-HOLE_TURN = -48.0                        # degrees on the face's plane: the way the hole runs, square to the stem's wide sides
+# The handle, read on both of the museum's other pictures (DP304313, sf1983-135-11b), each solved from the writing on the face:
+# the edges of the stem's narrow side stand on both, so they are placed by crossing the two views. mm under the face.
+WIDE = [(0, 4.5), (6.3, 4.6), (7.2, 4.95), (8.75, 5.85), (9.15, 5.78), (11, 4.87), (13, 3.84), (15.5, 2.78), (18, 2.06), (20.5, 1.7), (24, 1.75)]      # from the middle to the narrow side both pictures show
+OTHER = [(0, 4.7), (6.3, 4.75), (7.2, 4.85), (8.75, 5.1), (9.15, 5.05), (11, 4.59), (13, 3.8), (15.5, 2.91), (18, 2.18), (20.5, 1.85), (24, 1.9)]    # ... and to the other one
+THICK, NECK = size('stem thick') / 2, size('neck thick') / 2
+DEEPS = [(0, THICK), (7.0, THICK), (8.0, 2.24), (9, 1.98), (11, 1.5), (13, 1.14), (14.2, NECK), (20.2, NECK), (24, NECK + .1)]                        # half the thickness
+FOOT, LEAN = np.array([.23, .31]), np.array([-.46, -.34]) / 20           # the stem's middle at the plate, and how it leans, by hand
+BALL, BALL_AT, HOLE = (size('ball through the hole') / 2, size('ball across') / 2, size('ball along') / 2), 25.05, size('hole')
+BALL_MID = np.array([-.11, -.48])
+EGG, FULL = -.08, .65                    # the ball is a little slimmer towards its end, and fuller than an ellipsoid beside the hole
+HOLE_TURN = -62.0                        # degrees on the face's plane: the way the hole runs, square to the stem's wide sides
+MELT = 0.9                               # mm: how far the neck and the ball run into each other
+LEFT, RIM = size('light wall'), 1.0       # the light one: the stem's other flat let in until this is left behind it, with this much all round
 DEEP, STEEP = size('cut deep'), np.tan(np.radians(62))                   # the graver's floor, and its walls
 FINE = .025                             # mm: the cuts' own mesh
 SMOOTH = 0.0006                          # mm: what the mesh may be simplified by
@@ -62,7 +70,7 @@ RECUT = 0.3                              # mm: a line narrower than this is recu
 def turned() -> np.ndarray:
     """Rows: the hanging piece's X, Y and Z on the face's frame."""
     a = np.radians(HOLE_TURN)
-    hole = -np.array([np.cos(a), np.sin(a), 0])      # +Z: the flat that the museum's side photo shows
+    hole = np.array([np.cos(a), np.sin(a), 0])       # +Z: the flat that both of the museum's side photos show; -Z lies on the body
     up = np.array([0, 0, -1.0])
     return np.stack([np.cross(up, hole), up, hole])
 
@@ -194,57 +202,103 @@ def plate(thick: float) -> m3d.Manifold:
     return body ^ wave
 
 
-def stem(thick: float, plate_mm: float) -> m3d.Manifold:
-    """A flat bar as wide as a finger's breadth that sweeps in to the neck, its long edges eased, a small fillet at the plate."""
-    d = np.r_[np.linspace(plate_mm - .3, plate_mm + .5, 9), np.linspace(plate_mm + .6, 8.0, 12), np.linspace(8.05, 23.5, 200)]
-    x, y = np.array(WIDE).T
-    x = x.copy()
-    wide, a = PchipInterpolator(x, y)(d), np.radians(HOLE_TURN)
-    deep = PchipInterpolator([0, 8.5, 20, 24], [thick, thick, NECK, NECK])(d)
-    foot = np.clip(plate_mm + .5 - d, 0, .5)
-    flare = .5 - np.sqrt(np.maximum(.25 - foot ** 2, 0))
-    neck = np.clip(d - 20.2, 0, None) * .16                                   # it opens a little where it runs into the ball
-    along, over = np.array([np.sin(-a), np.cos(a)]), np.array([np.cos(a), np.sin(a)])
+def _egg(p: np.ndarray) -> np.ndarray:
+    """How far outside the ball each point is, mm, near enough close to its skin; the egg is flattened where the hole goes through."""
+    a = np.radians(HOLE_TURN)
+    off = p - np.r_[BALL_MID, -BALL_AT]
+    x, y, z = off[..., 0] * np.cos(a) + off[..., 1] * np.sin(a), -off[..., 0] * np.sin(a) + off[..., 1] * np.cos(a), -off[..., 2]
+    through, across, along = BALL
+    norm = lambda x, y, z: ((np.abs(x / through) ** (2 / FULL) + ((y / (across * (1 + EGG * z / along))) ** 2 + (z / along) ** 2) ** (1 / FULL))
+                            + 1e-12) ** (FULL / 2)
+    f, h = norm(x, y, z), 1e-4
+    steep = np.sqrt(sum((q - f) ** 2 for q in (norm(x + h, y, z), norm(x, y + h, z), norm(x, y, z + h)))) / h
+    return (f - 1) / np.maximum(steep, .05)
+
+
+def handle() -> m3d.Manifold:
+    """Stem and ball in one skin: a flat bar that widens to a crest, sweeps in, thins to a waist and flows into the ball.
+    Ring by ring down the stem: from the middle out, to where bar and ball, melted together over MELT, end."""
+    a, tip = np.radians(HOLE_TURN), BALL_AT + BALL[2] - 1e-3
     turn = np.linspace(0, np.pi / 2, 25)
-    sections = []
-    for z, w, t, f in zip(d, wide, deep, flare + neck):
-        w, t, r = w + f, t + f, .22
-        q = np.concatenate([np.c_[sx * (w - r) + r * np.cos(turn + k), sy * (t - r) + r * np.sin(turn + k)]
-                            for k, (sx, sy) in zip(np.arange(4) * np.pi / 2, ((1, 1), (-1, 1), (-1, -1), (1, -1)))])
-        sections.append(np.c_[q[:, :1] * along + q[:, 1:] * over, np.full(len(q), -z)])
-    return m3d.Manifold.batch_boolean([m3d.Manifold.hull_points(np.vstack(p)) for p in zip(sections, sections[1:])], m3d.OpType.Add)
+    d = np.unique(np.r_[np.linspace(PLATE - .3, PLATE + .5, 9), np.linspace(PLATE + .6, 7.0, 12), np.linspace(7.05, 23, 320),
+                        tip - (tip - 23) * np.cos(np.linspace(0, np.pi / 2, 110))])
+    even = np.arange(0, 30, .01)
+    smooth = lambda rows, by: np.interp(d, even, nd.gaussian_filter1d(PchipInterpolator(*np.array(rows, float).T)(np.minimum(even, 24)), by / .01, mode='nearest'))
+    sweep = np.clip((d - 9.4) / 1.5, 0, 1)                                     # the crest stays crisp, the sweep after it is one long curve
+    one, other = ((1 - sweep) * smooth(k, .15) + sweep * smooth(k, .8) for k in (WIDE, OTHER))
+    deep = (1 - sweep) * smooth(DEEPS, .25) + sweep * smooth(DEEPS, .7)
+    flare = .5 - np.sqrt(np.maximum(.25 - np.clip(PLATE + .5 - d, 0, .5) ** 2, 0))
+    ease = np.interp(d, (19.0, 23.0), (.2, .9))
+    to_ball = np.clip((d - 18) / 6, 0, 1)
+    to_ball = to_ball ** 2 * (3 - 2 * to_ball)
+    along, over = np.array([-np.sin(a), np.cos(a)]), np.array([np.cos(a), np.sin(a)])
+    rings = []
+    for z, w, v, t, f, r, k in zip(d, one, other, deep, flare, ease, to_ball):
+        mid = (1 - k) * (FOOT + LEAN * (z - 1.5)) + k * BALL_MID
+        corners = [np.c_[sx * ((w if sx > 0 else v) + f - r) + r * np.cos(turn + q), sy * (t + f - r) + r * np.sin(turn + q)]
+                   for q, (sx, sy) in zip(np.arange(4) * np.pi / 2, ((1, 1), (-1, 1), (-1, -1), (1, -1)))]
+        line = np.vstack([np.r_[c, c[-1] + (n[0] - c[-1]) * np.linspace(0, 1, 42)[1:-1, None]] for c, n in zip(corners, corners[1:] + corners[:1])])
+        reach = np.linalg.norm(line, axis=1)
+        way = line / reach[:, None]
+        half, middle = np.array([(w + v) / 2 + f - r, t + f - r]), np.array([(w - v) / 2, 0])
+        out3 = np.c_[way[:, :1] * along + way[:, 1:] * over, np.zeros(len(way))]
+
+        def outside(far):
+            q = np.abs(way * far[:, None] - middle) - half
+            bar = np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(q.max(1), 0) - r
+            egg = _egg(np.r_[mid, -z] + out3 * far[:, None])
+            near = np.maximum(MELT - np.abs(bar - egg), 0) / MELT
+            return np.minimum(bar, egg) - near ** 2 * MELT / 4
+
+        if z > 23.5:                                                          # past the neck the bar is inside the ball, then ends
+            outside = lambda far: _egg(np.r_[mid, -z] + out3 * far[:, None])
+        low, high = np.zeros(len(way)), np.full(len(way), 9.0)
+        for _ in range(40):
+            half_way = (low + high) / 2
+            inside = outside(half_way) < 0
+            low, high = np.where(inside, half_way, low), np.where(inside, high, half_way)
+        rings.append(np.r_[mid, -z] + out3 * low[:, None])
+    n, m = len(rings[0]), len(rings)
+    points = np.vstack([*rings, rings[0].mean(0), rings[-1].mean(0)])
+    i = np.arange(n)
+    nxt = np.roll(i, -1)
+    faces = [np.r_[np.c_[i, nxt, nxt + n], np.c_[i, nxt + n, i + n]] + k * n for k in range(m - 1)]
+    faces += [np.c_[nxt, i, np.full(n, m * n)], np.c_[i + (m - 1) * n, nxt + (m - 1) * n, np.full(n, m * n + 1)]]
+    faces = np.vstack(faces)
+    made = m3d.Manifold(m3d.Mesh(points.astype(np.float32), faces.astype(np.uint32)))
+    if made.status() != m3d.Error.NoError or made.volume() <= 0:
+        raise ValueError(f'the handle is not a solid: {made.status()}, {made.volume():.1f} mm3')
+    return made.simplify(SMOOTH)
 
 
-def pocket() -> m3d.Manifold:
-    """The light one's: gold taken out of the stem from its back flat (-Z, the side the photos do not show), open there,
-    WALL of gold left on every other side and round the rim, all its corners rounded."""
-    first, last, r, a = PLATE + .35, 14.5, .5, np.radians(HOLE_TURN)
-    turn = np.linspace(0, np.pi / 2, 19)
-    d = np.r_[first + r * (1 - np.cos(turn)), np.linspace(first + r, last - r, 90)[1:-1], last - r + r * np.sin(turn)]
-    ease = r * np.r_[1 - np.sin(turn), np.zeros(88), 1 - np.cos(turn)]       # both ends are round, not square
-    wide = PchipInterpolator(*np.array(WIDE).T)(d) - WALL - ease
-    deep = PchipInterpolator([0, 8.5, 20, 24], [THICK, THICK, NECK, NECK])(d) - WALL - ease
-    along, over = np.array([np.sin(-a), np.cos(a)]), BACK * np.array([np.cos(a), np.sin(a)])
-    sections = []
-    for z, w, t in zip(d, wide, deep):
-        arc = np.c_[w - r + r * np.sin(turn), -t + r - r * np.cos(turn)]
-        lean = np.array([[w + .12, THICK + .3]])                               # it opens a little outwards: the mould lets go
-        half = np.r_[arc, lean]
-        q = np.r_[half, half * (-1, 1)]
-        sections.append(np.c_[q[:, :1] * along + q[:, 1:] * over, np.full(len(q), -z)])
-    return m3d.Manifold.batch_boolean([m3d.Manifold.hull_points(np.vstack(p)) for p in zip(sections, sections[1:])], m3d.OpType.Add)
+def recess(body: m3d.Manifold) -> m3d.Manifold:
+    """The light one's: the stem's flat that no picture shows and that lies on the body let in evenly, its floor following the
+    other flat; a round foot all along the walls, round corners."""
+    a, round_mm = np.radians(HOLE_TURN), .6
+    d = np.linspace(PLATE + 1.0, 7.2, 60)
+    one, other = (PchipInterpolator(*np.array(k, float).T)(d) - RIM for k in (WIDE, OTHER))
+    mid = (FOOT + LEAN * (d[:, None] - 1.5)) @ np.array([-np.sin(a), np.cos(a)])
+    field = shapely.Polygon(np.r_[np.c_[mid + one, d], np.c_[mid - other, d][::-1]]).buffer(-1).buffer(1, quad_segs=32)
+    back = np.array([-np.cos(a), -np.sin(a), 0])
+    stand = np.eye(3, 4)                                                      # the field's (along, d, up) to (along, -z, back)
+    stand[:, 0], stand[:, 1], stand[:, 2] = (-np.sin(a), np.cos(a), 0), (0, 0, -1), back
+    steps = []
+    for t in np.linspace(0, np.pi / 2, 13):
+        flat = field.buffer(-round_mm * (1 - np.sin(t)), quad_segs=32).simplify(.002)
+        wall = m3d.CrossSection([np.asarray(flat.exterior.coords)[:-1]], m3d.FillRule.EvenOdd).extrude(8).translate((0, 0, -4)).transform(stand)
+        steps.append(wall ^ body.translate(back * (LEFT + round_mm * (1 - np.cos(t)))))
+    return m3d.Manifold.batch_boolean(steps, m3d.OpType.Add)
 
 
-def ball() -> tuple[m3d.Manifold, m3d.Manifold]:
-    """The ball at the stem's end and the hole through it, its mouths eased for the cord."""
-    at, r = (0, 0, -BALL_AT), HOLE / 2
-    half = np.sqrt((BALL / 2) ** 2 - r ** 2)
-    turn = np.linspace(0, np.pi / 2, 25)
-    lip = [(r + .4 * (1 - np.cos(t)), half - .4 + .4 * np.sin(t)) for t in turn]
-    side = [(0, -6), (r + .4, -6), *[(x, -z) for x, z in lip[::-1]], *lip, (r + .4, 6), (0, 6)]
-    hole = m3d.CrossSection([side]).revolve(160)
-    return (m3d.Manifold.sphere(BALL / 2, 160).translate(at),
-            hole.rotate((0, 90, 0)).rotate((0, 0, HOLE_TURN)).translate(at))
+def hole() -> m3d.Manifold:
+    """The hole through the ball, its mouths eased for the cord."""
+    through, across, _ = BALL
+    r, lip, turn = HOLE / 2, .25, np.linspace(0, np.pi / 2, 25)
+    lat = np.linspace(0, np.pi / 2, 400)
+    half = float(np.interp(r + lip, across * np.sin(lat) ** FULL, through * np.cos(lat) ** FULL))
+    edge = [(r + lip * (1 - np.cos(t)), half - lip + lip * np.sin(t)) for t in turn]
+    side = [(0, -6), (r + lip, -6), *[(q, -w) for q, w in edge[::-1]], *edge, (r + lip, 6), (0, 6)]
+    return m3d.CrossSection([side]).revolve(160).rotate((0, 90, 0)).rotate((0, 0, HOLE_TURN)).translate((*BALL_MID, -BALL_AT))
 
 
 def blackened(photo) -> trimesh.Trimesh:
@@ -268,9 +322,10 @@ def fine_share(photo) -> tuple[float, float]:
 
 
 def solid(photo, light: bool) -> m3d.Manifold:
-    knob, hole = ball()
-    whole = plate(PLATE) + stem(THICK, PLATE) + knob - hole - cuts(photo)
-    return whole - pocket() if light else whole
+    body = handle()
+    if light:
+        body -= recess(body)
+    return plate(PLATE) + body - hole() - cuts(photo)
 
 
 def check_writing(photo, man: m3d.Manifold) -> list:
@@ -295,8 +350,12 @@ def remarks(photo) -> tuple:
         'the graver follows the cast line and adds nothing: every dot and every gap is on the picture',
         f'print it on one of these: {PRINTS}. The others measured cannot hold the finest cuts (0.11 mm)',
         'the finest strokes may come out weak: recut them by hand after casting, never polish over them',
-        'two sprues: the main one on the ball, a second where the stem meets the plate (on the light one beside the stem, on the '
-        'plate\'s back): both are heavy and the neck between them is thin. Never on the face or on the plate\'s rim',
+        'two sprues: the main one on the ball, a second where the stem meets the plate: both are heavy and the neck between them '
+        'is thin. Never on the face or on the plate\'s rim',
+        f'the stem\'s waist is {2 * NECK:g} mm thick where the original\'s is 1.25, a chosen difference: cast 22k is soft (about 60 HV, taken as '
+        '100 MPa), the thin waist would bend under 8 N sideways on the end of the ball and this one holds 20 N, a push of 2 kg. A fall on a hard floor '
+        'may still bend it; it can be bent back',
+        'black in the cuts: after the last polish blacken the cuts and rub the face bright, as the original is today. Left bright is the customer\'s choice',
         'cord or ring, not on the photo and not in the weight: up to 2.5 mm passes the hole',
         f'places on the photo hidden by wax, powder or shadow, followed by eye: {len(told)}; {sum("NOT SURE" in t or "look at" in t for t in told)} '
         'of them are for the reader to look at (NOTES.md lists them)')
@@ -304,8 +363,9 @@ def remarks(photo) -> tuple:
 
 PRINTS = ('Asiga MAX X27, Formlabs Form 4, DWS DW 029MKIII HR, Solidscape S325, 3D Systems ProJet MJP 2500W, '
           'Flashforge WaxJet WJ530')          # those that took this file in its sign-off, machines.printers
-POCKET = (f'the light one: an open pocket in the stem\'s back flat, {WALL:g} mm of gold left round it; the face, the outline and the other '
-          'flat are the standard one\'s')
+LET_IN = (f'the light one: the flat of the stem that lies on the body is let in, with a round foot and {RIM:g} mm left all round; {LEFT:g} mm of gold '
+          'stays behind it. Finish the recess like the flat round it. The face, the plate, the outline, the ball and the flat the museum '
+          'photographed are the standard one\'s. A third sprue stands on the crest just above the recess')
 
 
 def build(photo, light: bool = False) -> Piece:
@@ -319,13 +379,13 @@ def build(photo, light: bool = False) -> Piece:
     metal, black, face = seats.manifold_to_trimesh(man), blackened(photo), brushed(photo)
     for mesh in (metal, black, face):
         mesh.apply_transform(pose)
-    order = Order('pendant', '22k', 'yellow', design='met453205', seal=True, bail=Bail((0, BALL_AT, 0), 'Z', CHAIN),
+    order = Order('pendant', '22k', 'yellow', design='met453205', seal=True, bail=Bail(tuple(turned() @ np.r_[BALL_MID, -BALL_AT]), 'Z', CHAIN),
                   length_mm=round(float(np.ptp(metal.bounds[:, 1])), 1))
     cam = camera()
     if size != writing.WINDOW:                                                # the museum's whole picture: the same view, moved
         cam = replace(cam, cx=cam.cx + writing.AT[0], cy=cam.cy + writing.AT[1], width=size[0], height=size[1])
     cam = replace(cam, overlap=look.outline(photo, cam, metal)['overlap'])
-    return Piece(metal, [], order, cam, [], plated=(('oxidised', black), ('satin_yellow', face)), remarks=remarks(photo) + ((POCKET,) if light else ()),
+    return Piece(metal, [], order, cam, [], plated=(('oxidised', black), ('satin_yellow', face)), remarks=remarks(photo) + ((LET_IN,) if light else ()),
                  built=(('seal plate', 1), ('stem', 1), ('drilled ball', 1)))
 
 

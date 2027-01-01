@@ -1,16 +1,15 @@
 # piece-7: today's Turkish and Gulf gold (21k, 22k)
 
-State, 1 January, 02:40 UTC: **one piece built, Met 453205 (seal, 22k); signed in both weights. A reader of Arabic still has to approve it (`reader.jpg`) before it counts as finished.**
+State, 1 January, 08:15 UTC: **seal Met 453205 (22k) mended after two judges: handle, ball, light version, eight places in the writing. Trial sign-off clean in both weights; the signed record is still the OLD seal. Waits for the lead's yes, then a reader of Arabic (`reader.jpg`, 10 numbers).**
 
 | | Standard | Light |
 |---|---|---|
-| Weight, 22k | 27.9 g | 23.7 g, open pocket in the stem's back |
-| Sign-off | castable, nothing failing | castable, nothing missing in any judged view |
+| Weight, 22k | 28.7 g | 26.5 g, finished recess in the stem's unseen flat |
+| Trial sign-off | castable, nothing failing | castable, nothing missing in any judged view |
 | Writing against the photo | 0 faults | 0 faults |
 
-Look at, in `agent/pieces/met453205/`: `edges.jpg` (eight places, photo beside matt), `sheet.jpg` (flipped for the reader), `side.jpg`. Unsure places: NOTES.md.
+Look at, in `agent/pieces/met453205/`: `side.jpg` (both museum cameras), `edges.jpg` (the judges' eight places), `sheet.jpg`. The waist is 2.0 mm, not 1.25: soft gold would bend.
 Copy for study: not for sale, not to be worn, not for advertising; sacred names. Original is silver.
-Told by the sign-off, not failing: ridges of gold from 0.46 mm, as the photo has them; two sprues (ball, and stem at the plate); 4 of 10 printers refuse the finest cuts.
 
 ## New tools
 `bench.graver`, test `test_graver.py`: a traced edge as few clean curves with sharp corners; waves on the finished metal 0.033 -> 0.009 mm (p90).
@@ -28,7 +27,8 @@ Dropped: 444653 (4000 px, but coral, glass, six links), 881755 to 881765 (pictur
 3. No kind for a hand seal: it is ordered as a pendant, so the stem's back counts as unseen. No vocabulary for seal plate, stem, drilled ball.
 4. A brief cannot say a relief is below the face: it refuses a negative figure.
 5. A light version thinner in a visible place is only refused at the sign-off, after ten minutes; `shown_loss.find` alone says it in one.
-6. `ring.cluster` has no shank row, and nothing for a small pointed finial.
+6. Nothing checks a handle or a stem for bending, and no source in the pool gives the yield of 22k. No tool solves a second photo's camera from a flat engraved face.
+7. `ring.cluster` has no shank row, and nothing for a small pointed finial.
 
 ## Traps
 - A hollow wall offset sideways is too thin on a slope or in a fold (0.28 for 0.68): offset it square to the skin.

@@ -6,8 +6,8 @@ elements:
   - {name: not in the vocabulary, words: seal plate, count: 1, technique: engraving.relief_cast, role: main, made_of: solid, relief: 0,
      lies: 'at the foot, flat; its whole face cut with a border line 0.3 deep, a star of lines round two rings, and writing in every field'}
   - {name: not in the vocabulary, words: stem, count: 1, technique: plain, role: main, made_of: solid, relief: 1,
-     lies: 'on the back of the plate: a flat bar about 10 wide and 4 thick with sharp long edges, sweeping in to a narrow neck'}
+     lies: 'on the back of the plate: a flat bar about 10 wide and 4.7 thick at the plate, widest (11) at a crest 9 under the face, sweeping in and thinning to 1.25 under the ball; its wide sides stand 62 degrees off the face''s own level'}
   - {name: not in the vocabulary, words: drilled ball, count: 1, technique: plain, role: minor, made_of: solid, relief: 1,
-     lies: 'at the end of the stem; its hole runs square to the stem''s wide sides'}
+     lies: 'at the end of the stem, egg-shaped: 5.5 through the hole, 7.5 across, 8.7 along the stem; the neck flows into it; its hole runs square to the stem''s wide sides'}
 writing: yes
 questions: ['who reads the Arabic and approves the picture?', 'how deep are the cuts?', 'is the thin line across the inner frame meant?']
