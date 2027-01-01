@@ -260,10 +260,13 @@ def shank_half_width(t):           # photo: traced rims at both sides
     return 2.19 + 0.156 * np.cos(t) - 0.53 * np.cos(2 * t)
 
 
-def shank_rail(t):                 # photo; there it closes to 0.3 over the finger at the bottom: the last 60 degrees gain 0.66
+LOW = 0.76                         # least height of the outer rail's middle over the inner one's: an open window of 0.3 stays between 0.40 wires
+
+
+def shank_rail(t):                 # photo; there it closes to 0.3 over the finger at the bottom: it never comes lower than LOW
     c = np.cos(t)
-    k = np.clip((-c - .5) / .5, 0, 1)
-    return 9.793 + 0.681 * c - 0.133 * np.cos(2 * t) + 0.66 * k ** 2 * (3 - 2 * k)
+    photo, least = 9.793 + 0.681 * c - 0.133 * np.cos(2 * t), RB + RAIL + LOW
+    return (photo + least + np.sqrt((photo - least) ** 2 + .08 ** 2)) / 2          # one even line, without a dip or a corner
 
 
 class Gallery:
@@ -309,13 +312,12 @@ def oval(g: Gallery, s: float, half: float) -> m3.Manifold:
 
 
 def side_wall(g: Gallery) -> list:
-    """photo: 21 ovals over the head (here 19), 20 more on each side down to the bottom; adjoining ones touch."""
+    """photo: 21 ovals over the head, 20 more on each side down to the bottom; adjoining ones touch."""
     head = g.s[11]
     p2 = (g.L - head) / 20
-    row = np.interp(np.arange(10) * 11 / 10, np.arange(12), g.s[:12])                     # two fewer than the photo's 21: as tall and slim as they are, in a wire that casts
-    at = [(np.sign(k) * row[abs(k)], np.diff(np.r_[row, head])[max(abs(k) - 1, 0):abs(k) + 1].mean()) for k in range(-9, 10)]
+    at = [(np.sign(k) * g.s[abs(k)], np.diff(g.s)[max(abs(k) - 1, 0):abs(k) + 1].mean()) for k in range(-10, 11)]
     at += [(sg * (head + (k + .5) * p2), p2) for k in range(20) for sg in (1, -1)]
-    parts = [oval(g, s, p / 2 - 0.07) for s, p in at]
+    parts = [oval(g, s, p / 2) for s, p in at]         # two neighbours share one wire: a window of 0.4 stays in each
     parts.append(tube(g.loop(g.O, 1000), RAIL, 0, True, even=False))
     # rule: the rail of an openwork band is at least 0.6 deep and wide (CONVENTIONS 2); the photo's wire is 0.36. The rest lies
     # on the photo's line of sight, out and away from the middle: the picture keeps its slim wire and open ovals
@@ -378,7 +380,7 @@ def shank(strip) -> list:
         parts.append(skin(np.stack([R * np.sin(t)[:, None], Y, R * np.cos(t)[:, None]], -1)))
     t = np.linspace(np.radians(60), 2 * np.pi - np.radians(60), 232)
     early = np.clip((68 - np.degrees(np.minimum(t, 2 * np.pi - t))) / 6, 0, 1)                # there it stays below the strips' points
-    w, r = shank_half_width(t) - 0.25 - .30 * (1 - early), shank_rail(t) - 0.05 - .08 * early   # its top at the wires' middles, under the grooves' floors
+    w, r = shank_half_width(t) - 0.25 - .22 * (1 - early), shank_rail(t) - 0.05 - .08 * early   # its top at the wires' middles, under the grooves' floors
     J = np.linspace(-1, 1, 5)
     top = np.stack([r[:, None] * np.sin(t)[:, None] + 0 * J, w[:, None] * J, r[:, None] * np.cos(t)[:, None] + 0 * J], -1)
     deep = WALL - .11 + .12 * np.clip((82 - np.degrees(np.minimum(t, 2 * np.pi - t))) / 8, 0, 1)                  # with the floors over it 0.5; by the shoulder it lies bare
@@ -671,6 +673,9 @@ def leaf(light: bool = False) -> list:
     return parts + beads(c, r)
 
 
+SPOKES = 10
+
+
 def rosette() -> list:
     """photo: a ring, a big grain on its hub, spokes with a small grain each and a larger one on every second."""
     c = np.array([7.99, -4.32, 8.17])
@@ -680,17 +685,14 @@ def rosette() -> list:
     b = np.cross(n, a)
     at = lambda r, w, h: c + r * (np.cos(w)[..., None] * a + np.sin(w)[..., None] * b) + np.asarray(h)[..., None] * n
     t = np.linspace(0, 2 * np.pi, 120, endpoint=False)
-    parts = [tube(np.array([at(1.09, w, d) for w in t]), .20, 0, True, even=False) for d in (0, -.20)]
-    parts += [ball(c + .60 * n, .33), ball(c + .20 * n, .30), skin(np.stack([at(.44, t, np.full(120, h)) for h in (-.24, .02)]))]        # the last one between the spokes' roots, where no daylight fits
-    for k in range(8):                                   # photo: about 14, finer than any caster's wire; eight of 0.40 leave a window between every two
-        w = 2 * np.pi * (k + .3) / 8
-        x = np.linspace(0, 1, 30)[:, None]                 # on edge: 0.40 by 0.44, rule: as OVAL; so that daylight stays between them
-        side = np.cos(w) * b - np.sin(w) * a
-        mid, e = at(.1, w, .05) * (1 - x) + at(1.04, w, -.07) * x, np.linspace(0, 2 * np.pi, 32, endpoint=False)[:, None]
-        parts.append(skin(mid[:, None] + .20 * np.cos(e) * side + .22 * np.sin(e) * n))          # its top round: where two meet, a furrow stays to see
-        parts.append(ball(at(.56, w, .24), .17))                          # photo about 0.2; rule: as OVAL
+    parts = [tube(np.array([at(1.10, w, d) for w in t]), .20, 0, True, even=False) for d in (0, -.20)]
+    parts += [ball(c + .58 * n, .31), ball(c + .20 * n, .28), skin(np.stack([at(.44, t, np.full(120, h)) for h in (-.34, .08)]))]        # the last one between the spokes' roots, where no daylight fits
+    for k in range(SPOKES):                               # photo: about 14; ten leave a window between every two
+        w = 2 * np.pi * (k + .3) / SPOKES
+        parts.append(tube(np.stack([at(.1, w, .06), at(1.08, w, -.06)]), .152))          # a round wire, free between hub and ring: a wax pattern takes that at 0.30, a flat one not under 0.40
+        parts.append(ball(at(.54, w, .18), .17))                          # photo about 0.2; rule: as OVAL
         if k % 2 == 0:
-            parts.append(ball(at(.86, w, .22), .19))
+            parts.append(ball(at(.88, w, .21), .18))
             parts.append(tube(np.stack([at(.87, w, .12), at(.99, w, .02)]), .20))          # its foot on the ring: else the nick there closes to a spur
     return parts
 
