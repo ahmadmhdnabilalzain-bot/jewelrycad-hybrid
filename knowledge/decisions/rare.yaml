@@ -66,3 +66,58 @@ decisions:
     basis: "tr_telkari_bail (the Turkish telkari rule) and filigree.md, applied to any openwork: our judgement"
     agrees: []
     supersedes: []
+
+  diamond_look_stones:
+    question: "Fake, imitation or man-made stones instead of a mined diamond: what can be set?"
+    when: "cubic zirconia, CZ, moissanite, lab grown, same sparkle, cheaper, cannot afford a natural stone"
+    for: [every]
+    page: 'engine/stone_policy.py'
+    answer: "CZ, moissanite or lab diamond, in the same millimetre sizes. Lab diamond is as hard as natural; moissanite nearly (9.25) with more fire; CZ (8 to 8.5) scratches and dulls over years. Weights differ, so measure and order in millimetres. Say which stone it is."
+    grade: C
+    basis: "engine/stone_policy.py STONE_TYPES (its CIP and ST rows); not checked against a gem lab's page"
+    agrees: []
+    supersedes: []
+
+  belt_buckle_build:
+    question: "How is a belt buckle or a jewelled waist clasp built, and what holds the strap?"
+    when: "buckle for a leather or fabric belt, prong, tongue, keeper, clasp set with stones"
+    for: [every]
+    page: 'agent/skills/other_pieces.md'
+    answer: "A frame, a bar that holds the strap, a tongue on its own pin or a hook, and a keeper. Measure the strap's width and thickness first. Museum buckles run 27 x 28 to 173 x 67 mm, 3 to 19 deep. Bar solid; keep it light."
+    grade: C
+    basis: "agent/skills/other_pieces.md (V and A O382427, O90621); the light and solid advice is our judgement"
+    agrees: []
+    supersedes: []
+
+  buckle_ring:
+    question: "How is a buckle ring, the strap and buckle band, built?"
+    when: "ring shaped like a belt, garter ring, strap end through a buckle"
+    for: [every]
+    page: 'knowledge/expert/design_vocabulary/techniques.yaml'
+    answer: "A flat band drawn as a strap: a buckle frame, its tongue, and the strap end passing through and lying on the shank. Cast it all fused, nothing moving; holes are shallow dimples. Keep gaps wide enough to polish. It resizes poorly: size first."
+    grade: C
+    basis: "the motif is V and A O118780 (read as a snippet); the build is our judgement"
+    agrees: []
+    supersedes: []
+
+  palladium_white_gold_investment:
+    question: "What investment is used to cast palladium white gold?"
+    when: "gypsum or phosphate, high temperature white gold, flask"
+    for: [every]
+    page: 'knowledge/expert/metals_casting/alloys.csv'
+    answer: "Ask the alloy maker. Cooksongold 18ct NF palladium white allows gypsum at 1250 to 1370 C, flask 600 to 650 C. Gypsum breaks down near 1200 C and above, so many use phosphate investment instead. Measure; ask the caster."
+    grade: C
+    basis: "casting alloys.csv (Cooksongold 18ct NF properties sheet) against search excerpts on gypsum breakdown (US patent, orchid.ganoksin.com); the sources do not agree"
+    agrees: []
+    supersedes: []
+
+  solidus_before_soldering:
+    question: "At what temperature does the gold start to melt (solidus), before soldering or heating?"
+    when: "solidus, melting point, how hot is too hot, 18k 22k 14k"
+    for: [every]
+    page: 'knowledge/expert/metals_casting/alloys.csv'
+    answer: "Your sheet's solidus, or ask the alloy maker. For these named alloys: 18k yellow Legor 845 C, 18k rose Cooksongold 885, 22k Cooksongold 965, 14k yellow Umicore 870, 18k nickel white Umicore 916. Other alloys differ; no 21k sheet is held."
+    grade: C
+    basis: "knowledge/expert/metals_casting/alloys.csv (maker sheets read as excerpts)"
+    agrees: []
+    supersedes: []

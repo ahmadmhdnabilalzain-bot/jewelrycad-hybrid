@@ -1,7 +1,7 @@
 # Brooch: pins, joints, catches, plates; rows are in knowledge/decisions/.
 kind: brooch
 for: [brooch]
-asked: 'brooch'
+asked: 'brooch|buckle|belt\b|scarf ring|hat (?:pin|ornament)'
 places:
 - decision: pin, joint and catch
   axes: [pin]
@@ -48,3 +48,4 @@ places:
   rows: [brooch_safety_chain]
   state: weak
 - {decision: order of assembly, axes: [detail], rows: [brooch_back_assembly_order], state: weak}
+- {decision: belt buckle and waist clasp, axes: [strap], rows: [belt_buckle_build, gulf_belt, tr_bridal_belt], state: weak, only: [brooch]}

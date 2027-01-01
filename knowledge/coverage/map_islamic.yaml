@@ -2,7 +2,7 @@
 # `only`: the place is printed on the read-first page only of a piece it covers; else its rows are named by key.
 kind: islamic
 for: [motif.star_strap, style.arabian_amulet]
-asked: 'islamic|arabesque|arabic|quran|koran|calligraphy|hamsa|khamsa|fatima|crescent|tasbih|misbaha|tesbih|prayer beads|strapwork|geometric pattern|muslim'
+asked: 'islamic|arabesque|arabic|quran|koran|calligraphy|hamsa|khamsa|fatima|crescent|tasbih|misbaha|tesbih|prayer beads|strapwork|geometric pattern|muslim|religio\w*|faith|observant|halal|haram|forbid\w* (?:him |men )?gold|gold is not allowed'
 places:
 - {decision: whose sacred text, axes: [source, proof], rows: [isl_text_source, sacred_sign_unchanged, sign_must_not_change], state: weak}
 - {decision: where it may sit, axes: [placement], rows: [isl_sacred_placement, isl_motifs_to_take_care], state: weak, only: [ring, bracelet, pendant, necklace, motif.lettering]}

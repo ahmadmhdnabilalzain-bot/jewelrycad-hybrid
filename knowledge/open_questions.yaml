@@ -4556,3 +4556,52 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: ring_size_japan
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: ring_size_china
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: diamond_look_stones
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: belt_buckle_build
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: buckle_ring
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: palladium_white_gold_investment
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: solidus_before_soldering
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open

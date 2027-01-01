@@ -16,7 +16,7 @@ decisions:
 
   raised_and_engraved_letters:
     question: How wide, how high or deep, and how far apart are raised or engraved letters?
-    when: a word on a ring, plate, signet or back
+    when: "a word on a ring, plate, signet or back; names, a verse or a pattern hand cut on the outside of a band, bangle, cuff or disc; will it wear off"
     for: [motif.lettering, ring.signet, relief.sigil, head.signet_table]
     page: 'agent/skills/lettering.md#3. Sizes that cast (the tool''s floors; it widens or refuses)'
     answer: "Strokes 0.4-0.5 mm (bureau floor 0.35), openings inside a letter 0.25-0.3, between letters 0.35-0.4 (bureau floor 0.3); raised up to 0.45 (never over 0.6), engraved up to 0.5 and no deeper than twice the width, 0.9 mm of metal left under (bureau floor 0.6); round the edges of the letters"
