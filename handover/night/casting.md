@@ -17,28 +17,30 @@
 | rg158 | feather | 1.00, 0.01 | (-1.82, 1.71, 9.23) |
 
 `cad/test_shank_designs.py` is red: rg188's swirl has a real 0.08 skin over a cavity at (-1.28, -0.48, 8.74).
-
-## Since the lead's wall ruling (2026-12-31)
+## Since the lead's wall ruling (2026-12-31, mended 2027-01-01)
 - REFUSED: metal under 0.25 mm straight across (faces within 20 deg), 0.25 mm2 or more added up; 0.20 at a stone's
   rim (from 0.1 under the girdle up). Designer files: told. Under 0.25 mm2: said. `test_true_walls.py`.
-  Table over stored pieces (computed before face pairs were joined): `casting-walls.md`.
+- One answer for any seed: its own samples, no random number (`wall_field`). `test_wall_seeds.py` (rib, N6).
+  Costs on a 990k-face file: +50 s and +1.5 GB in `analyse` (4.8 GB peak).
+- Table, 34 stored builds: `casting-walls.md`. Designer practice files: 14 of 35 would be refused if judged as ours.
+- Mended: the default hinged bangle had 0.17 mm between the knuckles' clearance and the wrist (`bangle_hinge.py`,
+  now 0.5). Its light version is refused (0.23 walls, pegs, split). Its sign-off test takes 95 min here.
 - Round wire under 0.245 is a wall by this measure; the 0.18 wire floor no longer lets it through.
 - `verify.py`'s rerun path passes no stones, so it holds a rim to 0.25: stricter.
 - `wall.declared` adds the thinnest straight across when 0.05 under its finger reading. `test_wall_said.py`.
-- OPEN with the lead: `test_castability.py` line 205 wants a 0.14 web to WARN (EE1 has 0.131); the ruling refuses it.
 - OPEN: necks under 0.5 are on no sheet. Wanted: one line, the three thinnest carrying a stone, loop or bridge.
 - OPEN (asked before): one reading for the wall line, the 6 mm reach cap, the flow check's mass cap.
+- NEXT (lead, 2027-01-01): r1 signet light, claude/night-r1 01f6357d: hollow-wall gate reads 0.90 over 0.63.
+- Reds asks: merge 56b76def (one shell order); not merged, left to the lead.
 ## Traps
 - `wall.hollow` on a designer ring refuses many (0.02 to 0.40 at bores). Never point it at one.
-- A surface sample rarely lands on a hole's axis or a thin fin: re-centre, and sample fins at 0.05.
-- A test hollow must be drained, or `voids` does the refusing. `manifold.ray_cast`: long rays in 0.5 mm steps.
+- A surface sample rarely lands on a hole's axis or a thin fin: re-centre, and sample fins at 0.05. A test hollow must be drained, or `voids` does the refusing. `manifold.ray_cast`: long rays in 0.5 mm steps.
 - Manifold's `batch_hull` differs run to run; Qhull for posts that must come out the same (rg154).
 
 ## Not covered (thin walls)
 - Tapered blades 0.015 to 0.12 mm thick whose faces meet at 13 to 25 degrees and are under 1 mm long (over 1 mm
   and under 0.1 thick, `edge.feather` catches them). Only the sampled reading sees them, and it depends on where the
-  samples fall: an ideal 14 degree wedge was found under 1 seed in 10, a 20.7 degree one under none.
-- Walls found under every seed: two faces within 13 degrees (planted 0.055 membrane and 11.8 degree blade).
+  samples fall (14 degree wedge: 1 seed in 10). Found under every seed: faces within 13 degrees.
 ### Those tapers on 28 stored meshes (measured only, nothing refuses them; patches are per face, 0.04 mm2 and up)
 | piece | under 1 mm, not caught | walls refused / feather now | thinnest patch: mm, angle, long, x,y,z |
 |---|---|---|---|
@@ -50,10 +52,9 @@
 | met451447 | 8 | 1 / pass | 0.052, 24, 0.69, (5.45, 21.35, 23.13) |
 | rehearsal_r4 | 2 | 3 / pass | 0.103, 24, 0.61, (9.30, -31.56, 8.92) |
 | met446732 | 2 | 29 / fail | 0.038, 18, 0.32, (-22.92, -24.42, -2.46) |
-panther: 2, both 1 mm or longer (feather refuses it). The other 19 meshes have none. Designer files: not measured.
+panther: 2 (feather refuses it). The other 19 meshes have none. Designer files: not measured.
 
 ## Not done
 - One drain rule with the checks session's cases (`claude/night-checks` `bench/test_drain_as_cast.py`).
-- Walls at settings: warning 0.24 to 0.5 under a seat; judge declared walls by patch, not median.
-- Lead's piece-3 tool faults, items 2 to 5.
+- Walls at settings: warning 0.24 to 0.5 under a seat; judge declared walls by patch. Lead's piece-3 faults 2 to 5.
 - `test_nonring_job_earring` peaks near 6.8 GB: run it alone. `test_known_refused` fetches photos.

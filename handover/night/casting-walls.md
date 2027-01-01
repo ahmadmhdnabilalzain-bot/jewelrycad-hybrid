@@ -9,6 +9,50 @@ claw tips), from the stones the build lists. Its bounds are my judgement. It dro
 
 All pieces read.
 
+## The rule as it is now, every stored build (2027-01-01)
+
+mm2 of faces the rule adds up (0.20 at a stone's rim), on the same casting files as below. "Sampled" is the reading
+before: it moved with the seed. "Fixed" is the one in force, one answer for any seed. Refused from 0.25 mm2: 15 of 34; the same builds under both readings.
+
+| build | sampled, seed 0 | sampled, seed 1 | fixed | refused |
+|---|---|---|---|---|
+| sunflower_std | 80.36 | 79.95 | 81.19 | yes |
+| rehearsal_r2_std | 48.77 | 47.82 | 49.17 | yes |
+| rehearsal_r5_std | 17.34 | 16.35 | 17.95 | yes |
+| rehearsal_r6_std | 14.77 | 14.87 | 15.09 | yes |
+| rehearsal_r5_light | 13.24 | 13.11 | 14.18 | yes |
+| glbr0031_std | 13.88 | 13.94 | 13.77 | yes |
+| met450957_std | 10.15 | 9.72 | 10.14 | yes |
+| met238030_light | 9.01 | 8.8 | 9.93 | yes |
+| met238030_std | 8.8 | 8.81 | 9.81 | yes |
+| panther_std | 6.78 | 6.56 | 6.74 | yes |
+| ring008_new | 6.61 | 6.59 | 6.57 | yes |
+| rehearsal_r4_std | 2.07 | 2.25 | 2.17 | yes |
+| rehearsal_r1_light | 1.04 | 0.95 | 0.94 | yes |
+| rg158_std | 0.45 | 0.42 | 0.42 | yes |
+| rehearsal_r1_std | 0.34 | 0.41 | 0.27 | yes |
+| met451447_std | 0.13 | 0.15 | 0.19 | no |
+| H5_std | 0 | 0 | 0 | no |
+| N5_std | 0 | 0 | 0 | no |
+| N6_light | 0 | 0 | 0 | no |
+| N6_std | 0 | 0 | 0 | no |
+| N7_std | 0 | 0 | 0 | no |
+| met446732_light | 0 | 0 | 0 | no |
+| met446732_new | 0 | 0 | 0 | no |
+| met446732_std | 0 | 0 | 0 | no |
+| neck10010_std | 0 | 0 | 0 | no |
+| rehearsal_r3_light | 0 | 0 | 0 | no |
+| rehearsal_r3_std | 0 | 0 | 0 | no |
+| rehearsal_r7_std | 0 | 0 | 0 | no |
+| rg154_std | 0 | 0 | 0 | no |
+| rg173_std | 0 | 0 | 0 | no |
+| rg193_std | 0 | 0 | 0 | no |
+| rg230_std | 0 | 0 | 0 | no |
+| ring008_std | 0 | 0 | 0 | no |
+| scrollband_std | 0 | 0 | 0 | no |
+
+## The older measurement (no face pairs joined, nothing refused then)
+
 ## All metal
 
 | build | commit | <0.10 | <0.15 | <0.20 | <0.25 |
