@@ -4,7 +4,7 @@
   its own plane. Enlarged five times, its round wire end shows between its two strands. G is drawn in finer wire.
 - Measured on the photo at 102 px/mm, then built: wire 0.63 wide by 0.71 high (G 0.50 by 0.60,
   drawn 0.62 by 0.60 to be as strong as its neighbours), its last half turn a little
-  thinner, then swelling by a seventh into a round ball; collet 2.05 outside; stone 1.4; band 0.84 wide at the head, 1.24 at the back,
+  thinner, then swelling by a seventh into a round ball; collet 2.05 outside; stone 1.50 (it shows 1.32 inside the set rim); band 0.84 wide at the head, 1.24 at the back,
   0.95 to 1.03 thick, its outer edges rolled 0.28, the finger's side 0.18.
 - The wires are fitted together to the outline AND to every opening one sees through, then drawn as smooth strokes. The camera looks
   down 42 degrees: a ball that hides the wire behind it on the photo still has 0.4 mm of air round it here.
@@ -26,13 +26,16 @@
   the front curl, unseen from above: 0.62 by 0.66 mm there. G's ball lies free, 0.37 mm from the band and 0.3 from its own arm.
 - On the spec sheet (build.py, BENCH and LIGHTER): the setter's rub-over, the far curl at the caster and the polisher (the band's
   inside is polished before the curl's underside), the light weight's wear.
-  The rim stands 0.14 mm above the stone's edge.
-- Declared to the checker (`wall_mm`): 0.42 mm for 0.25 mm of height just under the stone, 0.50 below that. The lip is 0.325 from the stone's edge
-  outward, 0.285 of it metal (0.27 at its broken edge) after 0.04 mm of room; the source asks 0.25 or thicker at 18k.
+  The cast lip stands 0.27 mm over the stone's edge.
+- The stone is 1.50: what the photo shows, 142 px across, is the part the set rim leaves open. The collet's outside did not change, so
+  the cast lip is 0.255 thick (the source asks 0.25 or thicker at 18k), upright, the opening 1.54.
+- The set state is drawn (`rubbed`, Piece.as_set: the pictures; the files are the cast metal): the lip rolled 0.095 over the stone, its
+  top 0.04 lower, level with the stone's table. Its gold is the cast lip's own: the set metal is 0.004 mm3 under the cast.
+  A flat bevel was tried and refused: from above it mirrors the stone as a brown ring that reads as a gap.
 - Setter: from the collet's lip outward all other metal lies at least 8.6 degrees below level; the pusher is free all round.
-- The seat is the bench's own down to 0.27 of the stone under the girdle, so that the checker can prove the stone's height; below it the
-  light hole narrows to 1.05 mm and the tube keeps 0.50. The opening is 0.04 mm a side wider than the stone, its edge just broken.
-- Light version: saves 4.7 %. The same head; the band 0.03 thinner and up to 0.03 slimmer a side, which no view shows as gone. The
+- The bearing is the stone's own body (`seats.fancy_seat_cutter`), so the stone lies on its whole slope from 1.50 in to 1.05 mm and the
+  tube keeps 0.50 right under it; the library's collet cutter left 0.37 there for this stone. The light hole is round at the finger, 0.08.
+- Light version: saves 4.8 %. The same head; the band 0.03 thinner and up to 0.03 slimmer a side, which no view shows as gone. The
   band hides no metal to take; a first light band (15 % less) was refused, for one saw it from the photo's own side.
 - Grid: laid along the band (angle, width, height) in two welded zones, so that the band's edges are grid rows.
 - Source: every size comes from the photo. A search also showed a page of sizes measured on the designer's own file

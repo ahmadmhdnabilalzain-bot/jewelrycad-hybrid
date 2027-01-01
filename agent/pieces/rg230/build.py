@@ -32,7 +32,11 @@ STEP = 0.028                                    # mm, the grid of the skin
 # mm: where a crease runs out in a point no fillet reaches it (the middle curl's ball against its own neck, the mouth
 # between the middle curl and the back wire): x y z, how far round it the skin is softened, by how much
 FOLDS, FOLD_MM = np.array([[0.0, -2.05, 9.9, .45], [.43, -3.21, 9.93, .4]]), 0.05
-SEAT_WALL = 0.42                                # mm, the tube's wall just under the stone, over 0.25 mm of height; 0.50 below
+LIP_TOP, LIP_ROUND = 0.29, 0.1625               # mm, the cast lip over the middle of the stone's edge; the round outside it
+AIR, OVER = 0.02, 0.095                         # mm: round the stone on its way in; the gold over its edge once it is set
+SET_TOP, SET_ROUND = 0.25, 0.235                # the set lip over the same, a hair over the stone's table; its outer round
+SET_FACE = 0.10                                 # the set lip rolls over from its tip on the stone to its top within this width
+HOLE_ROUND = 0.08                               # the light hole's edge on the finger
 CREASE, FILLET = 0.19, 0.15                     # mm, where a wire meets a wire; where one meets the collet or the band
 # read off the band's outline on the photo, 1660 places, 0.9 px rms (0.009 mm)
 CAMERA = camera.Camera(np.array([[-0.76615818, 0.64238633, 0.01847828], [-0.41821742, -0.52021673, 0.74462658],
@@ -42,7 +46,8 @@ SCROLL = trace.Finger(BORE / 2 + 1.285)         # the wires' middle: they lie on
 W, H = 0.63, 0.71                               # mm, a curl's wire across and in height
 FINE = 0.50, 0.60                               # the brace
 FAR = 0.62, 0.60                                # the far curl's wire: even all along, a touch finer than the others, as on the photo
-STONE, RIM, WALL = size('stone centre'), size('bezel lip'), size('thinnest wall')      # 144 and 36 px at 102 px/mm
+# on the photo the stone shows 142 px across inside the set rim, 1.32 mm at 107.7 px/mm: a 1.50 mm stone under 0.1 mm of gold all round
+STONE, RIM, WALL = size('stone centre'), size('bezel lip'), size('thinnest wall')
 TUBE_R = STONE / 2 + RIM                        # 216 px across on the photo, at 106 px/mm: it stands nearer than the band
 TUBE_TOP = BORE / 2 + 2.125
 MEANT = size('target weight')                   # g, told beside the weight the build comes to
@@ -164,8 +169,8 @@ class Shank:
         w, t = self.size(head)
         body = _rounded(y - w / 2, r - BORE / 2 - t, self.corner)
         if self.collet:
-            # a straight tube along Z; its lip is round on the outside too, half as wide as the wall
-            tube = _rounded(np.hypot(p[..., 0], p[..., 1]) - self.tube, p[..., 2] - TUBE_TOP, RIM / 2)
+            # a straight tube along Z; its lip is round on the outside too
+            tube = _rounded(np.hypot(p[..., 0], p[..., 1]) - self.tube, p[..., 2] - TUBE_TOP, LIP_ROUND)
             tube = np.maximum(tube, LOW - 3 - p[..., 2])
             body = wires.blend(body, tube, self.joint)
         return _rounded(body, inner - r, self.inside)
@@ -176,24 +181,49 @@ def _rounded(a: np.ndarray, b: np.ndarray, c: float) -> np.ndarray:
     return np.hypot(np.maximum(a + c, 0), np.maximum(b + c, 0)) + np.minimum(np.maximum(a, b) + c, 0) - c
 
 
-def seat() -> tuple[seats.Setting, m3d.Manifold]:
-    """The setting (for its stone's place) and what is cut for it: the bench's seat, the lip's inner edge just broken so
-    that the stone fills the opening, and under the seat a light hole that leaves the tube its full wall."""
-    frame = seats.frame_at(np.array([0, 0, BORE / 2 - 0.12]), np.array([0, 0, 1.0]))
-    setting = seats.collet_setting(STONE, frame, height=TUBE_TOP - BORE / 2 + 0.12, sink=0.0, host_depth=1.0, base_wall=0.52,
-                                   lip_wall=RIM)
-    r, a, inner = 0.035, np.linspace(0, np.pi / 2, 12), STONE / 2 + 0.04        # air for the stone on its way in
-    arc = np.c_[inner + r - r * np.cos(a), TUBE_TOP - r + r * np.sin(a)]
-    girdle = TUBE_TOP - seats.RULES['collet_seat_below_lip'] + 0.005
-    under = TUBE_TOP - seats.RULES['collet_seat_below_lip'] - 0.27 * STONE        # the seat is read down to 0.25 x the stone
-    bench, hole = STONE / 2 - 0.1, TUBE_R - WALL
-    cut = m3d.CrossSection([np.vstack([[0, girdle], [STONE / 2, girdle], [inner, girdle + .04], arc, [inner + r, TUBE_TOP + 1], [0, TUBE_TOP + 1]])]).revolve(180)
-    cut += m3d.CrossSection([[(0, LOW - 1), (hole, LOW - 1), (hole, under - .1), (bench, under), (bench, under + .02),
-                              (0, under + .02)]]).revolve(180)
-    keep = m3d.Manifold.cylinder(9, 5, 5).translate((0, 0, under))
-    for c in setting.cutters:
-        cut += c ^ keep
-    return setting, cut
+def _arc(x: float, z: float, r: float, start: float, end: float, n: int = 16) -> np.ndarray:
+    a = np.radians(np.linspace(start, end, n))
+    return np.c_[x + r * np.cos(a), z + r * np.sin(a)]
+
+
+def _turned(outline) -> m3d.Manifold:
+    return m3d.CrossSection([np.asarray(outline)], m3d.FillRule.NonZero).revolve(180)
+
+
+def seat() -> m3d.Manifold:
+    """What is cut for the stone: a bearing that follows the stone's own underside, the lip upright round it with its inner
+    edge just broken, and a light hole round at the finger. The tube keeps its full wall right up to the bearing."""
+    mid, inner, r, hole = TUBE_TOP - LIP_TOP, STONE / 2 + AIR, 0.035, TUBE_R - WALL
+    frame = seats.frame_at(np.array([0, 0, mid - seats.girdle_level('round', STONE)]), np.array([0, 0, 1.0]))
+    cut = seats.place(seats.fancy_seat_cutter('round', STONE, STONE, 1.0, None), frame)
+    cut += _turned([(0, mid + .005), (STONE / 2, mid + .005), (inner, mid + .005 + AIR), *_arc(inner + r, TUBE_TOP - r, r, 180, 90),
+                    (inner + r, TUBE_TOP + 1), (0, TUBE_TOP + 1)])
+    cut += m3d.Manifold.cylinder(mid - .2 - LOW + 1, hole, circular_segments=180).translate((0, 0, LOW - 1))
+    round_ = _arc(hole + HOLE_ROUND, HOLE_ROUND, HOLE_ROUND, 250, 180)                # not tangent to the finger: that leaves slivers
+    flare = _turned([(0, -1), (round_[0, 0], -1), *round_, (0, HOLE_ROUND)])
+    return cut + flare.refine_to_length(.05).warp_batch(_on_finger)
+
+
+def _on_finger(p: np.ndarray) -> np.ndarray:
+    """Heights over the finger's top line to heights over the finger itself."""
+    p = np.array(p)
+    p[:, 2] += np.sqrt((BORE / 2) ** 2 - p[:, 0] ** 2)
+    return p
+
+
+def rubbed(man: m3d.Manifold) -> m3d.Manifold:
+    """The piece with its stone set: the cast lip laid over the stone's edge all round and burnished down to the table. Its
+    gold is the cast lip's own: what comes in over the stone is missing outside and on top."""
+    mid, edge, slope = TUBE_TOP - LIP_TOP, seats.girdle_half('round', STONE), np.tan(np.radians(seats.GEM['crown_deg']))
+    top, out, tip = mid + SET_TOP, TUBE_R - SET_ROUND, STONE / 2 - OVER
+    crown = mid + edge + OVER * slope + .002                                     # where the lip's tip lies on the stone
+    a, foot = np.linspace(np.pi / 2, 0, 24), crown + .012
+    roll = np.c_[tip + SET_FACE - SET_FACE * np.cos(a), foot + (top - foot) * np.sin(a)][::-1]
+    on = _turned([(tip - .01, crown + .01 * slope), (STONE / 2 + .001, mid + edge + .002), (STONE / 2 + .001, mid), (STONE / 2 + AIR + .06, mid),
+                  (STONE / 2 + AIR + .06, TUBE_TOP), (tip - .01, TUBE_TOP)])
+    off = _turned([(0, foot - .05), (tip, foot - .05), *roll, *_arc(out, top - SET_ROUND, SET_ROUND, 90, 0),        # the whole rim in one cut
+                   (TUBE_R + .001, top - SET_ROUND), (TUBE_R + .001, TUBE_TOP + .1), (0, TUBE_TOP + .1)])
+    return solids.only_body(man + on - off, 'rg230 as set')
 
 
 def rows(lo: float, hi: float, step: float, edges, reach: float) -> np.ndarray:
@@ -243,16 +273,13 @@ def skin(shank: Shank, paths, step: float):
 
 
 def solid(shank: Shank, step: float = STEP):
-    """(metal, stones, each element's own metal)."""
+    """(metal, stones, each element's own metal, the metal once the stone is set)."""
     man = facets.thin(skin(shank, [p for w in curves() for p in w.paths(SCROLL)], step), THIN)
-    setting, cut = seat()
-    man = solids.only_body(man - cut, 'rg230')            # the finger's side is in the skin: cutting it again leaves slivers
-    at = setting.stones[0][1]
-    gem = export.Stone('round', (STONE,), tuple(at[:3, 3] + at[:3, 2] * seats.girdle_height(STONE, 'collet')),
-                       tuple(at[:3, 2]), 'bezel', tuple(at[:3, 0]))
+    man = solids.only_body(man - seat(), 'rg230')            # the finger's side is in the skin: cutting it again leaves slivers
+    gem = export.Stone('round', (STONE,), (0.0, 0.0, TUBE_TOP - LIP_TOP), (0.0, 0.0, 1.0), 'bezel', (1.0, 0.0, 0.0))
     collet = m3d.Manifold.cylinder(6, TUBE_R + .01, circular_segments=180).translate((0, 0, LOW))
     own = [('shank.plain', seats.manifold_to_trimesh(man - collet)), ('head.bezel', seats.manifold_to_trimesh(man ^ collet))]
-    return seats.manifold_to_trimesh(man), [gem], own
+    return seats.manifold_to_trimesh(man), [gem], own, seats.manifold_to_trimesh(rubbed(man))
 
 
 def _near(p: np.ndarray, paths, shank: Shank, step: float) -> np.ndarray:
@@ -294,11 +321,14 @@ def seen_by(photo) -> camera.Camera:
     return replace(CAMERA, focal=CAMERA.focal * k, cx=CAMERA.cx * k, cy=CAMERA.cy * k, width=width, height=height)
 
 
-BENCH = ('setter: rub the rim over the stone all round, nothing else holds it (opening 1.48 mm for a 1.40 mm stone)',
+BENCH = ('setter: the opening is 1.54 mm for a 1.50 mm stone; rub the lip over the stone all round, 0.1 mm, and burnish it down to the '
+         "height of the stone's table: nothing else holds it",
          'the far curl on the shoulder runs into the band, all one casting: clear the investment from both corners there; polish by hand '
          'or tumble, no hard wheel',
-         'polish the inside of the band first, then the underside of the far curl, 0.04 mm above the finger: do not grind it')
-LIGHTER = ('for the customer: this light version has a slimmer band and saves 0.05 g of gold (4.7 %); for daily wear the '
+         'polish the inside of the band first, then the underside of the far curl, 0.04 mm above the finger: do not grind it',
+         "file the band's front face flat below the far curl, before polishing",
+         "where the front curl comes back to the collet, and under the far curl's stem: brush or thread, no wheel")
+LIGHTER = ('for the customer: this light version has a slimmer band and saves 0.05 g of gold (4.8 %); for daily wear the '
            'standard weight is advised',)
 
 
@@ -306,13 +336,13 @@ def build(photo, light: bool = False) -> Piece:
     """`light`: the same head; the band 0.03 mm thinner and up to 0.03 slimmer a side, under what a view shows as gone. The
     band hides no metal to take: slimming it by 0.15 saved 15 % and was seen from the photo's own side."""
     shank = Shank(.84, 1.18, .92, 1.0) if light else Shank(.84, 1.24, .95, 1.03)
-    metal, gems, own = solid(shank)
+    metal, gems, own, held = solid(shank)
     order = checklist.Order('ring', '18k', 'rose', inner_diameter_mm=BORE, design='rg230', **plain(shank),
-                            wall_mm=SEAT_WALL, hollow='tube wall beside the stone, 0.25 mm high')
+                            wall_mm=WALL, hollow='tube wall round the light hole')
     cam = seen_by(photo)
     cam = replace(cam, overlap=look.outline(photo, cam, metal)['overlap'])        # measured on this very metal
     return Piece(metal, gems, order, cam, [ReadStones('centre', 'round', 1, STONE)],   # one stone on the photo
-                 built=(('shank.plain', 1), ('head.bezel', 1)), element_metal=tuple(own),
+                 built=(('shank.plain', 1), ('head.bezel', 1)), element_metal=tuple(own), as_set=held,
                  remarks=(*BENCH, *(LIGHTER if light else ())))
 
 
@@ -322,7 +352,8 @@ def main(photo: str, out: str) -> int:
     piece = build(photo)
     over = look.outline(photo, piece.camera, piece.metal)
     over['image'].save(out / 'outline.png')
-    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones, remarks=piece.remarks)
+    rep = checklist.sign_off(piece.metal, piece.stones, piece.order, out, photo_stones=piece.photo_stones, remarks=piece.remarks,
+                             as_set=piece.as_set)
     print('grams', rep['grams'], 'meant', MEANT)
     print('outline', over['overlap'], '| castable', rep['castable'], '| failing', rep['failing'], '| notes', rep['notes'])
     look.beside_photo(photo, piece, out / 'views')[0].save(out / 'sheet.png')
