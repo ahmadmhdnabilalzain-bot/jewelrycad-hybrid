@@ -46,12 +46,27 @@ KARATS = (14, 18, 21, 22)
 # Annealed hardness (HV), yellow-gold pour range and liquidus (°C). How much a softer alloy thickens prongs and
 # bezel walls is karat.py's rule (gold_production karat_multipliers).
 GOLD = {
-    14: {"hv": 140, "pour_c": (905, 960), "liquidus_c": 850, "src": ["CIP-048", "alloy.au14y.hv_cast.upmr"]},
-    18: {"hv": 135, "pour_c": (930, 1000), "liquidus_c": 870, "src": ["CIP-043", "CIP-042", "alloy.au18y.hv_annealed"]},
+    14: {"hv": 140, "pour_c": (905, 960), "liquidus_c": 850,
+         "alloy": "14k yellow as Argen, Heraeus and United PMR publish it",
+         "src": ["CIP-048", "alloy.au14y.hv_cast.upmr"]},
+    18: {"hv": 135, "pour_c": (930, 1000), "liquidus_c": 870,
+         "alloy": "18k yellow as Legor, Argen and Rio Grande publish it; "
+                  "other 18k yellows pour hotter",
+         "src": ["CIP-043", "CIP-042", "alloy.au18y.hv_annealed"]},
     # 21k: no supplier sheet found; pour and hardness interpolated by fineness (CIP-047, ST-E02).
-    21: {"hv": 90, "pour_c": (990, 1040), "liquidus_c": 960, "src": ["CIP-047", "ST-E02"]},
-    22: {"hv": 75, "pour_c": (1030, 1080), "liquidus_c": 1000, "src": ["CIP-045", "CIP-046", "alloy.au22y.hv_annealed"]},
+    21: {"hv": 90, "pour_c": (990, 1040), "liquidus_c": 960,
+         "alloy": "21k yellow, an estimate between 18k and 22k: no 21k sheet is held",
+         "src": ["CIP-047", "ST-E02"]},
+    22: {"hv": 75, "pour_c": (1030, 1080), "liquidus_c": 1000,
+         "alloy": "22k yellow as Heraeus and United PMR publish it",
+         "src": ["CIP-045", "CIP-046", "alloy.au22y.hv_annealed"]},
 }
+
+
+def pour_alloy(karat: int, gold_colour: str) -> str:
+    """Whose figures the pour range and liquidus are, as printed on the factory's sheet."""
+    other = f"; not for {gold_colour} gold" if gold_colour != "yellow" else ""
+    return f"{GOLD[karat]['alloy']}{other}. Your alloy maker's sheet wins"
 
 
 def karat_scale(karat: int) -> float:
@@ -494,7 +509,7 @@ def construction_rules(stone_type: str, cut: str, size: float, karat: int, setti
 
     # 6. Casting schedule for the factory.
     casting = {"process": "stone-in-place" if cip else "standard", "pour_c": GOLD[karat]["pour_c"],
-               "liquidus_c": GOLD[karat]["liquidus_c"]}
+               "liquidus_c": GOLD[karat]["liquidus_c"], "pour_alloy": pour_alloy(karat, gold_colour)}
     if cip:
         casting.update({
             "investment": "stone-in-place gypsum investment (R&R Solitaire, Gold Star Gem Set or SRS Stone Cast)"
@@ -510,8 +525,9 @@ def construction_rules(stone_type: str, cut: str, size: float, karat: int, setti
                     "CIP-015", "CIP-016", "CIP-017", "CIP-023", "CIP-024", "ST-E07"],
         })
         if karat >= 21:
-            notes.append(f"{karat}k pours at {GOLD[karat]['pour_c'][0]}–{GOLD[karat]['pour_c'][1]} °C, ≈ 100 °C "
-                         "hotter than 18k: more heat into the stones; keep the flask at the low end (CIP-049)")
+            notes.append(f"{karat}k pours at {GOLD[karat]['pour_c'][0]}–{GOLD[karat]['pour_c'][1]} °C (yellow gold; your "
+                         "alloy maker's sheet wins), ≈ 100 °C hotter than 18k: more heat into the stones; keep the "
+                         "flask at the low end (CIP-049)")
         if gold_colour == "rose":
             notes.append("rose gold wants an early quench that cracks stones: cast in place in rose gold is "
                          "high risk (CIP-050)")

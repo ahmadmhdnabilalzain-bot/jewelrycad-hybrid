@@ -7,7 +7,9 @@ elements:
   - {name: head.flower_cluster, count: 1, technique: plain, role: main, stones: 7, made_of: stone, relief: 1.0,
      lies: 'one round stone and six round it on one scalloped cup, 18 round claws; the middle stone stands higher'}
   - {name: openwork.pierced_sheet, count: 1, technique: plain, role: main, made_of: sheet, relief: 0.6,
-     lies: 'under the cluster and round it: a pointed leaf, pointed fore and aft, wavy, with a round raised rim'}
+     lies: 'under the cluster and round it: a pointed leaf, pointed fore and aft, wavy, with a round raised rim',
+     openings: [[[1322, 612], [1359, 612], [1384, 644], [1346, 654], [1300, 647], [1265, 644], [1264, 632], [1284, 633], [1298, 639], [1310, 636], [1319, 626]],
+                [[1401, 600], [1488, 549], [1495, 551], [1476, 647], [1424, 643], [1401, 609]]]}
   - {name: not in the vocabulary, words: round post that carries the head on the band, count: 1, technique: plain, role: minor,
      made_of: solid, relief: 0.4, lies: 'under the middle of the sheet'}
   - {name: shank.tapered, count: 1, technique: plain, role: main, made_of: solid, relief: 0.2,

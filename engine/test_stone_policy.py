@@ -127,6 +127,21 @@ def check_construction_changes():
     assert cz["export_stone"]["extra"]["density"] > 5.0
 
 
+def check_pour_says_its_alloy():
+    """The pour range is printed on the factory's sheet: it names the alloy it is for, and the maker's sheet wins."""
+    for kt in P.KARATS:
+        for colour in ("yellow", "white", "rose"):
+            for stone in ("cz", "emerald"):      # cast in place, and set after casting
+                r = P.construction_rules(stone, "round", 2.5, kt, "prong", gold_colour=colour)
+                said = r["casting"]["pour_alloy"]
+                assert isinstance(said, str)     # a list is left off the sheet (jeweller/factory.py)
+                assert f"{kt}k yellow" in said and "alloy maker's sheet wins" in said, said
+                assert (f"not for {colour}" in said) == (colour != "yellow"), said
+                assert ("no 21k sheet" in said) == (kt == 21), said
+                hot = [n for n in r["notes"] if "pours at" in n]
+                assert all("yellow" in n and "sheet wins" in n for n in hot), hot
+
+
 def check_karat():
     assert P.karat_scale(18) == 1.0 and P.karat_scale(14) == 1.0
     assert 1.1 < P.karat_scale(21) < P.karat_scale(22) < 1.3
@@ -248,6 +263,7 @@ def main():
     check_flask_temperatures()
     check_construction_changes()
     check_karat()
+    check_pour_says_its_alloy()
     check_options()
     check_seats_api()
     check_seats_modes()
