@@ -1,7 +1,7 @@
 # The right-hand earring of the pair, public domain (open access): The Metropolitan Museum of Art 52.4.3,
 # https://www.metmuseum.org/art/collection/search/451068. No picture in git.
 # The museum gives no size: 70 mm from the top of the hook to the lowest grain is ORDERED, not read.
-kind: earring
+kind: earrings
 photo:
   url: "https://images.metmuseum.org/CRDImages/is/original/LC-52_4_3.jpg"
   sha256: "811f8d6cb89da8b11dc8c65bfad079483cf7656c096e0bc44b6c75db5f669fc3"

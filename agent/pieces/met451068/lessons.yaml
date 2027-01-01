@@ -1,0 +1,35 @@
+- what: the sign-off ran for twenty minutes in one step and did not end
+  seen: trial sign-off of the first ornament, read with a stack dump of the running step
+  cause: the finished castings, each with its seats cut, were put together again face to face; faces that only touch make pinches, the export lays a peg on each, and every peg is measured against the whole mesh
+  cure: join the parts as they are drawn, sunk into each other, and cut the seats only for the separate castings
+  proof: export.seal_pinches finds 1 pinch left in the whole piece, and the sign-off runs to its end
+  element: earring.drop
+  piece: met451068
+- what: seventeen feeders wanted on one piece, where sixteen is the most
+  seen: flow check in the trial sign-off
+  cause: the hollows sat in the middle of the beads and left 1.6 mm of gold under each boss; the three lowest beads were solid, 2.4 mm
+  cure: a second hollow ball under each boss, and the plain beads opened into the bore
+  proof: ten feeders; the drop went from 4.41 to 4.18 g
+  element: granulation
+  piece: met451068
+- what: twisted ropes read as two loose wires 0.10 mm thick, and looked like pixels when twisted one way
+  seen: thickness check; matt picture at three times the photo's size
+  cause: a rope built of two thin tubes is thin wherever one tube lies off the gold; every mesh square was split the same way, so one hand of twist is sawn across
+  cure: one solid wire with a groove, and each square split along its shorter diagonal
+  proof: no wall under 0.12 in any casting; both hands of twist read the same at 3 times the size of the photo
+  element: twisted_wire.rope
+  piece: met451068
+- what: '"turn p95 25 deg" though every surface was fine when drawn'
+  seen: detail check in the trial sign-off
+  cause: thinning the mesh by 0.0025 mm flattened the grains to twelve sides; relief clipped at zero left small flat floors
+  cure: thin by 0.0006 at most, round forms by detail_metrics.segments, and let the groove run out instead of clipping it
+  proof: 4.89 standard, 4.91 light, the limit is 5
+  element: granulation
+  piece: met451068
+- what: each cut that trimmed a rope round a disc left a new speck 0.02 to 0.08 mm thick
+  seen: thickness check of the cup alone, four times at four places
+  cause: two curved parts that just graze each other leave a sliver whatever shape the cut has
+  cure: remove the graze. Let the parts sink in by 0.1 or more, or stand clear; end a rope square beside the disc
+  proof: no wall under 0.12 in the cup or the whole, both weights
+  element: twisted_wire.rope
+  piece: met451068

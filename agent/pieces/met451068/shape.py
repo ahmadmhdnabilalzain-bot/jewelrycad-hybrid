@@ -7,16 +7,19 @@ from __future__ import annotations
 
 import manifold3d as m3d
 import numpy as np
+from bench.sizes import size
+from detail_metrics import segments
 from scipy.interpolate import PchipInterpolator, splev, splprep
 
 M = m3d.Manifold
 TURN = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0]], float)
 ROUND = 128
 SEED = 451068
-WALL = dict(standard=.68, light=.62)               # the 21k floor for a wall is 0.62
-BAR, DEEP = 1.58, .7                              # a bar's width and depth
+WALL = dict(standard=size('wall'), light=size('thinnest wall'))         # the 21k floor for a wall is 0.62
+BAR, BASE = 1.58, .63                              # a bar's width, and its solid gold under the wires
+LEDGE = .06                                        # the wires stand this much over the edge of their strip
 DISC, PROUD = .64, .3                              # a disc's thickness, and how much of it stands on the bar
-WIRE = 1.0                                         # the hook, drawn
+WIRE = size('hook wire')                           # drawn
 
 
 def add(parts) -> M:
@@ -32,57 +35,143 @@ def at(deg: float) -> np.ndarray:
     return np.array([np.sin(a), -np.cos(a), 0.])
 
 
-def ball(c, r: float, n: int = 64) -> M:
-    return M.sphere(r, n).translate([float(v) for v in c])
+def ball(c, r: float, n: int | None = None) -> M:
+    return M.sphere(r, n or segments(r, multiple=4)).translate([float(v) for v in c])
 
 
-def rod(c, d, h: float, r: float, r1: float | None = None, n: int = 64) -> M:
+def rod(c, d, h: float, r: float, r1: float | None = None, n: int | None = None) -> M:
     """A cylinder of height h round `c`, its axis along `d`."""
     d = np.asarray(d, float) / np.linalg.norm(d)
     u = np.cross(d, [0, 0, 1.] if abs(d[2]) < .9 else [1., 0, 0])
     u /= np.linalg.norm(u)
-    return M.cylinder(h, r, r if r1 is None else r1, n, True).transform(np.c_[u, np.cross(d, u), d, np.asarray(c, float)])
+    return M.cylinder(h, r, r if r1 is None else r1, n or segments(max(r, r1 or 0), multiple=4), True).transform(
+        np.c_[u, np.cross(d, u), d, np.asarray(c, float)])
+
+
+# ---- twisted wire, as relief on solid gold or laid as a ring
+CUT = .16                                          # how deep the groove between the two strands runs
+
+
+def twist(u: np.ndarray, s: np.ndarray, r: float, pitch: float, hand) -> np.ndarray:
+    """Height over its bed, at u across and s along, of a wire twisted from two strands; r is half the wire. hand 1: the
+    strands rise to the right when the wire stands upright."""
+    round_ = np.arcsin(np.clip(u / r, -1, 1))
+    groove = 1 - np.abs(np.cos(2 * np.pi * s / pitch + hand * round_))
+    return np.sqrt(np.maximum(r * r - u * u, 0)) * (1 - CUT / r * groove)          # it runs out towards the sides, without a flat floor
+
+
+def ring(c, n, wide: float, r: float, pitch: float = .5, hand: int = 1) -> M:
+    """A ring of twisted wire round `c`, square to n; `wide` is the ring's radius on the wire's middle."""
+    n = np.asarray(n, float) / np.linalg.norm(n)
+    x = np.cross(n, [0, 0, 1.] if abs(n[2]) < .9 else [1., 0, 0])
+    x /= np.linalg.norm(x)
+    y = np.cross(n, x)
+    turns = max(3, round(2 * np.pi * wide / pitch))
+    t = np.linspace(0, 2 * np.pi, turns * max(10, round(pitch / .045)), endpoint=False)
+    b = np.linspace(0, 2 * np.pi, 20, endpoint=False)
+    out = np.cos(t)[:, None] * x + np.sin(t)[:, None] * y
+    # one wire with the groove of the twist, no two loose strands: it stays solid where it lies on the gold
+    q = r * (1 - .45 * (1 - np.abs(np.cos(turns * t[:, None] + hand * b[None]))))
+    mid = np.asarray(c, float) + wide * out
+    p = mid[:, None] + q[..., None] * (np.cos(b)[None, :, None] * out[:, None] + np.sin(b)[None, :, None] * n)
+    return _solid(p.reshape(-1, 3), _grid(np.concatenate([p, p[:1]]), len(t)))
+
+
+def grains(c, n, wide: float, count: int, r: float, start: float = 0) -> M:
+    n = np.asarray(n, float) / np.linalg.norm(n)
+    x = np.cross(n, [0, 0, 1.] if abs(n[2]) < .9 else [1., 0, 0])
+    x /= np.linalg.norm(x)
+    y = np.cross(n, x)
+    return add(ball(c + wide * (np.cos(a) * x + np.sin(a) * y), r) for a in start + np.arange(count) * 2 * np.pi / count)
+
+
+def _grid(p: np.ndarray, rows: int) -> np.ndarray:
+    """The triangles between the rows of points p, each row closed, the row after `rows` the first again. A square is split along its
+    shorter diagonal: that one follows the groove of a twist, the other saws across it."""
+    n, m, _ = p.shape
+    k, i = np.meshgrid(np.arange(n - 1), np.arange(m), indexing='ij')
+    j, k1 = (i + 1) % m, (k + 1) % rows
+    a, b, c, d = k * m + i, k * m + j, k1 * m + j, k1 * m + i
+    short = (np.linalg.norm(p[k, i] - p[k + 1, j], axis=2) <= np.linalg.norm(p[k, j] - p[k + 1, i], axis=2))[..., None]
+    one = np.where(short, np.stack([a, b, c], -1), np.stack([a, b, d], -1))
+    two = np.where(short, np.stack([a, c, d], -1), np.stack([b, c, d], -1))
+    return np.concatenate([one.reshape(-1, 3), two.reshape(-1, 3)])
+
+
+def _solid(points, faces) -> M:
+    """A closed mesh, turned right side out."""
+    out = M(m3d.Mesh(np.asarray(points, 'f4'), np.asarray(faces, 'u4')))
+    if out.volume() < 0:
+        out = M(m3d.Mesh(np.asarray(points, 'f4'), np.asarray(faces, 'u4')[:, ::-1]))
+    assert out.status() == m3d.Error.NoError, out.status()
+    return out
 
 
 # ---- hook: drawn wire
-LINE = [(-.19, 54.9), (-.19, 55.75), (.1, 56.4), (.83, 56.93), (2.42, 57.43), (3.7, 57.99), (4.97, 59.1), (5.77, 60.76), (6.06, 63.09),
+TUBE_TOP, SEATED = 55.65, .5                       # how deep the hook sits in the tube
+LINE = [(0, 55.16), (0, 55.8), (.2, 56.4), (.83, 56.93), (2.42, 57.43), (3.7, 57.99), (4.97, 59.1), (5.77, 60.76), (6.06, 63.09),
         (5.61, 65.42), (4.33, 67.65), (2.42, 69.31), (-.06, 70.23), (-2.68, 69.58), (-4.75, 67.91), (-6.02, 65.72), (-6.47, 63.54),
         (-6.34, 61.22), (-5.39, 59.37), (-3.31, 57.79)]
-SCALE = .988                                       # the readings above and below were taken at 70.85 mm; the order is 70
+SCALE = size('length') / 70.85                     # the readings above and below were taken at 70.85 mm
 
 
 def hook() -> M:
     t, _ = splprep(np.array(LINE).T, s=.03)
     p = np.array(splev(np.linspace(0, 1, 140), t)).T
     p = np.c_[p[:, 0], 0 * p[:, 0], p[:, 1]]
-    return add(M.hull(ball(a, WIRE / SCALE / 2, 32) + ball(b, WIRE / SCALE / 2, 32)) for a, b in zip(p[:-1], p[1:]))
+    out = add(M.hull(ball(a, WIRE / SCALE / 2) + ball(b, WIRE / SCALE / 2)) for a, b in zip(p[:-1], p[1:]))
+    return out.trim_by_plane((0, 0, 1), TUBE_TOP - SEATED)                 # sawn flat: it stands on the floor of its hole
 
 
 # ---- top: tube, pierced ball, neck
 BALL_Z, BALL_R = 46.6, 2.66
 
 
+TURNS = .37                                        # the tube's winding, one turn every
+THREES = [-57, -19, 23, 61, 101, 141.5, 182, 222, 262.5]                           # the windows by the band: four read, the rest even
+EYES = [2, 42, 81, 121, 162, 202, 242, 283, 322]                                    # the round eyes between them
+
+
+def _on_ball(lon: float, lat: float, r: float) -> np.ndarray:
+    la, lo = np.radians(lat), np.radians(lon)
+    return r * np.array([np.cos(la) * np.sin(lo), -np.cos(la) * np.cos(lo), np.sin(la)]) + [0, 0, BALL_Z]
+
+
 def _window(lon: float, lat: float, size: float, up: int) -> M:
     """A three-cornered window through the ball's wall, its point towards the pole `up`."""
-    def far(dx, dy, r):
-        la, lo = np.radians(lat) + dy / BALL_R, np.radians(lon) + dx / (BALL_R * np.cos(np.radians(lat)))
-        return r * np.array([np.cos(la) * np.sin(lo), -np.cos(la) * np.cos(lo), np.sin(la)]) + [0, 0, BALL_Z]
     tri = [(-size / 2, -up * size * .32), (size / 2, -up * size * .32), (0, up * size * .5)]
-    return M.hull_points(np.array([far(x, y, r) for r in (1.2, 3.4) for x, y in tri]))
+    return M.hull_points(np.array([_on_ball(lon + np.degrees(x / (BALL_R * np.cos(np.radians(lat)))), lat + np.degrees(y / BALL_R), r)
+                                   for r in (1.2, 3.4) for x, y in tri]))
+
+
+def tube() -> M:
+    """The tube with its winding of twisted wire, as relief."""
+    z, th = np.linspace(49.3, 55.35, 190), np.linspace(0, 2 * np.pi, 200, endpoint=False)
+    half = TURNS / 2
+    u = (z[:, None] - th[None] / (2 * np.pi) * TURNS + half) % TURNS - half
+    q = .7 + twist(u, th[None] * .8, half, 2 * np.pi * .8 / 10, 1)
+    body = _closed(np.stack([q * np.sin(th), -q * np.cos(th), np.broadcast_to(z[:, None], q.shape)], -1))
+    return body + rev([(0, 55.2), (.9, 55.2), (.96, 55.3), (.96, 55.55), (.9, 55.65), (0, 55.65)])
 
 
 def top() -> M:
-    out = ball((0, 0, BALL_Z), BALL_R, ROUND) + rev([(2.3, BALL_Z - .44), (2.72, BALL_Z - .44), (2.72, BALL_Z + .44), (2.3, BALL_Z + .44)])
-    out -= ball((0, 0, BALL_Z), BALL_R - .65, 96)
-    holes = []
-    for i in range(10):
-        a = -18 + 36 * i                                                  # the row the photo shows at -52, -18, 20 and 55 degrees
-        for up in (1, -1):
-            holes += [_window(a, up * 24, .85, up), _window(a + 18, up * 46, .42, up)]    # 0.49 of gold or more between them inside
+    c, up = np.array([0, 0, BALL_Z]), np.array([0, 0, 1.])
+    out = ball(c, BALL_R, ROUND) + rev([(2.3, BALL_Z - .4), (2.655, BALL_Z - .4), (2.655, BALL_Z + .4), (2.3, BALL_Z + .4)])
+    out += ring(c + up * .42, up, 2.6, .15, .42) + ring(c - up * .42, up, 2.6, .15, .42, -1)
+    out += add(ring(_on_ball(a, 33, q), _on_ball(a, 33, 1) - c, wide, .13, pitch, hand)
+               for a in EYES for q, wide, pitch, hand in ((2.66, .4, .36, 1), (2.58, .64, .4, -1)))
+    out -= ball(c, BALL_R - .65, 96)
+    eyes = add(rod(_on_ball(a, 33, 2.5), _on_ball(a, 33, 1) - c, 3, .64 + .15, n=48) for a in EYES)
+    holes = [_window(a, 19.5, .9, 1) - eyes for a in THREES] + [_window(a, -19.5, .95, -1) for a in THREES]       # a window stops at the rope
+    holes += [_window(a, 53, .38, 1) - eyes for a in EYES]
+    for a in EYES:
+        for lat, wide in ((33, .23), (-35, .27)):
+            holes.append(rod(_on_ball(a, lat, 2.3), _on_ball(a, lat, 1) - c, 2.0, wide))
     out -= add(holes)
-    out += add(ball(at(i * 360 / 22) * 2.68 + [0, 0, BALL_Z], .25, 24) for i in range(22))
-    out += rev([(0, 48.9), (1.0, 48.9), (1.0, 49.9), (.88, 49.9), (.88, 55.6), (0, 55.6)])
-    return out + rev([(.75, 42.6), (1.3, 42.6), (1.3, 44.6), (.75, 44.6)]) - rod((0, 0, 43.5), (0, 0, 1), 3.4, .75)
+    out += grains(c, up, 2.56, 20, .25)
+    out += rev([(0, 48.7), (1.45, 48.7), (1.15, 49.0), (1.02, 49.3), (1.0, 49.9), (.7, 49.9), (.7, 50), (0, 50)]) + tube()
+    out += rev([(.6, 43.1), (1.3, 43.1), (1.3, 44.6), (.6, 44.6)]) - rod((0, 0, 43.5), up, 3.4, .66)
+    return out - rod((0, 0, TUBE_TOP), up, 2 * SEATED, WIRE / SCALE / 2 + .05)                       # room for the solder
 
 
 # ---- cages
@@ -90,46 +179,76 @@ UP = dict(low=[0, 33, 72, 126, 180, -129, -78, -38], top=[1, 46, 88, 134, 180, -
 LOW = dict(top=[4, 43, 88, 133, 180, -137, -90, -42], low=[3, 46, 90, 135, 180, -135, -90, -44], wide=[2.25, 2.15, 2.3, 2.2, 2.3, 2.2, 2.25, 2.3])
 
 
-def _bar(a0, r0, z0, a1, r1, z1) -> tuple[M, np.ndarray, np.ndarray, np.ndarray]:
-    """A bar from (angle, radius, height) to another on its outer face: (metal, start, way along, way out)."""
+def _bar(a0, r0, z0, a1, r1, z1, hands, pitch: float) -> tuple[M, np.ndarray, np.ndarray, np.ndarray]:
+    """A bar from (angle, radius, height) to another on its outer face, four twisted wires side by side on a solid back:
+    (metal, start, way along, way out)."""
     p, q = at(a0) * r0 + [0, 0, z0], at(a1) * r1 + [0, 0, z1]
-    d = (q - p) / np.linalg.norm(q - p)
+    long = float(np.linalg.norm(q - p))
+    d = (q - p) / long
     n = at(a0) + at(a1)
     n -= d * (n @ d)
     n /= np.linalg.norm(n)
-    block = M.cube([BAR, DEEP, float(np.linalg.norm(q - p))], True)
-    return block.transform(np.c_[np.cross(n, d), n, d, (p + q) / 2 - n * DEEP / 2]), p, d, n
+    r = BAR / 8
+    s = np.linspace(0, long, int(long / .035))
+    u = np.unique(np.round([(k - 1.5) * 2 * r + r * np.sin(np.linspace(-np.pi / 2, np.pi / 2, 17)) for k in range(4)], 6))
+    wire = np.minimum((u / (2 * r) + 2).astype(int), 3)
+    high = twist((u - (wire - 1.5) * 2 * r)[None], s[:, None] + wire * .11, r, pitch, np.array(hands)[wire][None])
+    high[(s < .2) | (s > long - .2)] = r                                          # plain ends, so that the seats have no teeth
+    back = np.array([BAR / 2 - LEDGE, BAR / 2 - .22, .22 - BAR / 2, LEDGE - BAR / 2])
+    rows = np.zeros((len(s), len(u) + 4, 3))
+    rows[:, :, 0] = np.r_[u, back]
+    rows[:, :-4, 1], rows[:, -4:, 1] = high - r, -r - np.array([0, BASE, BASE, 0])
+    rows[:, :, 2] = s[:, None]
+    m = _closed(rows, np.array([[0, -r - BASE / 2, 0], [0, -r - BASE / 2, long]]))
+    return m.transform(np.c_[np.cross(n, d), n, d, p]), p, d, n
 
 
 def _disc(p, n, wide: float, lean) -> M:
     """A thin round disc flat on the bar's outer face at p, leaning as a hand lays it."""
-    return rod(p + n * (PROUD - DISC / 2), n + lean, DISC, wide / 2, n=72)
+    low = rod(p + n * (PROUD - .22 - .21), n + lean, .42, wide / 2 - .3, wide / 2)      # its back tapers: the rim looks thin
+    return low + rod(p + n * (PROUD - .11), n + lean, .23, wide / 2)
 
 
-def _cage(foot, head, rows, near_foot, near_head, small, rng) -> M:
-    bars, discs = [], []
-    for a0, a1, wide in zip(rows['low' if head[1] > foot[1] else 'top'], rows['top' if head[1] > foot[1] else 'low'], rows['wide']):
-        b, p, d, n = _bar(a0, *foot, a1, *head)
+ROPE_TOP = 34.78                                   # of the cup's upper rope
+
+
+def _cage(foot, head, rows, near_foot, near_head, small, hands, pitch, rng) -> tuple[M, M]:
+    """(the bars with their discs, the gaps in the rope of the cup beside the large discs: it ends square, clear of the disc)"""
+    bars, discs, places = [], [], []
+    for a0, a1, wide, hand in zip(rows['low' if head[1] > foot[1] else 'top'], rows['top' if head[1] > foot[1] else 'low'], rows['wide'], hands):
+        b, p, d, n = _bar(a0, *foot, a1, *head, hand, pitch)
         long = np.linalg.norm(at(a1) * head[0] + [0, 0, head[1]] - p)
         bars.append(b)
         for along, w in ((near_foot, wide), (long - near_head, small + rng.uniform(-.06, .06))):
             discs.append(_disc(p + d * along, n, w, rng.normal(0, .035, 3)))
-    return add(bars + discs)
+            if along == near_foot:
+                q = p + d * along
+                half = np.sqrt(max((w / 2) ** 2 - ((q[2] - ROPE_TOP) / d[2]) ** 2, 0)) + .06
+                side = at(np.degrees(np.arctan2(q[0], -q[1])))
+                places.append(M.cube((2 * half, 2, 1), True).transform(np.c_[[-side[1], side[0], 0], side, [0, 0, 1], side * 5.8 + [0, 0, ROPE_TOP]]))
+    return add(bars + discs), add(places)
 
 
-def upper_cage() -> M:
-    out = _cage((5.45, 34.3), (2.5, 42.2), UP, 1.1, -.1, 1.6, np.random.default_rng(SEED))
-    return out + rev([(1.75, 41.4), (2.5, 41.4), (2.45, 42.3), (2.2, 43.3), (2.0, 44.0), (1.35, 44.0), (1.35, 43.1), (1.05, 43.1), (1.05, 42.4), (1.75, 42.4)])
+A, B, C = (1, 1, 1, 1), (-1, 1, -1, 1), (1, -1, 1, -1)
+TWISTS_UP = [A, B, A, C, A, B, A, A]               # front bar all one way, the one right of it mixed; the unseen ones as the seen
+TWISTS_LOW = [C, C, B, C, B, C, B, B]              # herringbone
+
+
+def upper_cage() -> tuple[M, M]:
+    out, places = _cage((5.335, 34.58), (2.2, 42.2), UP, .947, -.3, 1.68, TWISTS_UP, .64, np.random.default_rng(SEED))
+    out += rev([(1.5, 41.4), (2.25, 41.4), (2.2, 42.3), (2.1, 43.3), (2.0, 44.0), (1.35, 44.0), (1.35, 43.1), (1.05, 43.1), (1.05, 42.4), (1.5, 42.4)])
+    out += ring((0, 0, 43.75), (0, 0, 1), 1.98, .2, 1.0)
+    return out, places
 
 
 def lower_cage() -> M:
-    out = _cage((4.85, 25.6), (2.4, 17.4), LOW, 1.05, .35, 1.6, np.random.default_rng(SEED + 1))
+    out, _ = _cage((4.85, 25.6), (2.4, 17.4), LOW, 1.3, .35, 1.95, TWISTS_LOW, .5, np.random.default_rng(SEED + 1))
     return out + rev([(1.0, 16.9), (2.25, 16.9), (2.4, 17.3), (2.5, 18.3), (1.75, 18.3), (1.7, 17.7), (1.0, 17.7)])
 
 
 # ---- cup: uneven pinched folds, as cloth is gathered
 WAIST = 30.35
-PROFILE = [(34.2, 5.55), (33.5, 6.0), (32.5, 6.85), (31.6, 7.6), (30.8, 7.98), (30.0, 8.05), (29.3, 7.85), (28.6, 7.3), (27.6, 6.55), (26.5, 5.65), (25.9, 5.2)]
+PROFILE = [(34.2, 5.55), (33.5, 6.0), (32.5, 6.85), (31.6, 7.6), (30.8, 7.98), (30.0, 8.05), (29.3, 7.85), (28.6, 7.3), (27.6, 6.5), (26.7, 5.6), (25.9, 5.1)]
 SEEN = [-77, -63, -52, -41, -31.8, -19.3, -7.5, 3.7, 14.9, 25.9, 34, 45.9, 55.5, 69.9]      # the folds at the waist, read on the photo
 
 
@@ -143,27 +262,32 @@ def folds() -> np.ndarray:
     return np.c_[a, rng.uniform(.3, .42, len(a)), rng.uniform(.38, .5, len(a)), rng.normal(0, 1.3, len(a)), rng.normal(0, 1.0, len(a))]
 
 
-def cup(wall: float) -> M:
-    z = np.linspace(25.9, 34.2, 110)
+def cup(wall: float, gaps: M) -> M:
+    z = np.linspace(25.9, 34.2, 150)
     r = PchipInterpolator(*np.array(PROFILE[::-1]).T)(z)
     th = np.linspace(0, 2 * np.pi, 1440, endpoint=False)
     over, under = np.clip((z - WAIST) / (34.2 - WAIST), 0, 1), np.clip((WAIST - z) / (WAIST - 25.9), 0, 1)
     dent = np.zeros((len(z), len(th)))
-    for a, half, deep, drift_up, drift_down in folds():
+    for n, (a, half, deep, drift_up, drift_down) in enumerate(folds()):
         mid = np.radians(a + drift_up * over + drift_down * under)[:, None]
-        off = ((th[None] - mid + np.pi) % (2 * np.pi) - np.pi) * r[:, None]
-        w = half * np.where(z > WAIST, 1 + .25 * over, 1 - .55 * under)[:, None]
-        d = deep * np.where(z > WAIST, 1 - .5 * over, 1 - .1 * under)[:, None]
-        s = np.abs(off) / w
-        dent = np.maximum(dent, np.where(s < 1, d * (1 - s ** 1.7), 0))
-        dent = np.maximum(dent, .07 * np.exp(-np.maximum(np.abs(off) - w, 0) / .25))        # the panels round off towards a fold
+        off = np.abs((th[None] - mid + np.pi) % (2 * np.pi) - np.pi) * r[:, None]
+        nip = np.exp(-((z - 29.75 - .12 * (n % 3 - 1)) / .42) ** 2)                  # the pinch where a fold turns under
+        w = 1.25 * half * np.where(z > WAIST, 1 + .15 * over, 1 - .6 * under) * (1 + .45 * nip)
+        d = deep * np.where(z > WAIST, 1 - .5 * over, 1 - .1 * under) + .24 * nip
+        dent = np.maximum(dent, d[:, None] * np.maximum(1 - (off / w[:, None]) ** 2, 0) ** 1.4)
+        dent = np.maximum(dent, .07 * np.exp(-(off / (w[:, None] + .2)) ** 2))             # the panels round off towards a fold
     outer = r[:, None] - dent
     inner = _inside(outer, z, 2 * np.pi / len(th), wall)
     def skin(q):
         return np.stack([q * np.sin(th), -q * np.cos(th), np.broadcast_to(z[:, None], q.shape)], -1)
     body = _closed(skin(outer)) - _closed(skin(inner))
     body -= rev([(0, 25), (4.3, 25), (4.3, 27), (0, 27)]) + rev([(0, 33), (4.95, 33), (4.95, 35), (0, 35)])
-    return body + rev([(4.85, 33.6), (5.9, 33.6), (5.7, 34.75), (4.85, 34.75)]) + rev([(4.2, 25.4), (4.9, 25.4), (5.35, 26.6), (4.2, 26.6)])
+    up = (0, 0, 1)
+    body += rev([(4.85, 33.5), (5.84, 33.5), (5.6, 34.66), (4.85, 34.66)]) + rev([(4.2, 25.5), (5.26, 25.5), (5.56, 26.7), (4.2, 26.7)])
+    for (z0, r0), (z1, r1), count in (((33.66, 5.8), (34.6, 5.62), 45), ((25.66, 5.27), (26.52, 5.5), 42)):
+        body += ring((0, 0, z0), up, r0, .18, .5) + ring((0, 0, z1), up, r1, .18, .5, -1) - gaps
+        body += grains(np.array([0, 0, (z0 + z1) / 2]), up, (r0 + r1) / 2 + .02, count, .255)
+    return body
 
 
 def _inside(q: np.ndarray, z: np.ndarray, step: float, wall: float) -> np.ndarray:
@@ -177,20 +301,24 @@ def _inside(q: np.ndarray, z: np.ndarray, step: float, wall: float) -> np.ndarra
     return out
 
 
-def _closed(p: np.ndarray) -> M:
+def _closed(p: np.ndarray, ends=None) -> M:
     n, m, _ = p.shape
-    v = np.r_[p.reshape(-1, 3), [[0, 0, p[0, 0, 2]], [0, 0, p[-1, 0, 2]]]]
+    v = np.r_[p.reshape(-1, 3), [[0, 0, p[0, 0, 2]], [0, 0, p[-1, 0, 2]]] if ends is None else ends]
     i = np.arange(m)
-    j, f = (i + 1) % m, []
-    for k in range(n - 1):
-        f += [np.c_[k * m + i, k * m + j, (k + 1) * m + j], np.c_[k * m + i, (k + 1) * m + j, (k + 1) * m + i]]
-    f += [np.c_[j, i, 0 * i + n * m], np.c_[(n - 1) * m + i, (n - 1) * m + j, 0 * i + n * m + 1]]
-    return M(m3d.Mesh(v.astype('f4'), np.concatenate(f).astype('u4')))
+    j = (i + 1) % m
+    f = [_grid(p, n), np.c_[j, i, 0 * i + n * m], np.c_[(n - 1) * m + i, (n - 1) * m + j, 0 * i + n * m + 1]]
+    return _solid(v, np.concatenate(f))
 
 
 # ---- drop: 6, 3 and 3 beads pressed together round a bored stem, a barrel bead, grains
-ROW6 = dict(at=(-40, 21, 80, 141, 200, 260), R=2.5, z=14.2, r=1.9, ring=1.62, boss=1.05, down=24, cave=.94, room=1.5)
-ROW3 = dict(at=(-3, 102, -130), R=1.2, z=10.35, r=1.8, ring=1.5, boss=.95, down=28, cave=1.0, room=1.25)
+ROW6 = dict(at=(-40, 21, 80, 141, 200, 260), R=2.5, z=14.2, r=1.95, ring=1.72, boss=1.05, down=24, cave=.94, deep=.72, room=1.5, grains=20)
+THREE_BALLS = (-52, 68, 188)
+ROW3 = dict(at=(-3, 102, -130), R=1.2, z=10.35, r=1.85, ring=1.62, boss=.98, down=28, cave=.94, deep=.6, room=1.25, grains=18)
+
+
+def first(a: float) -> float:
+    """Where a ring of grains starts: another place on every bead."""
+    return float(np.radians(a * 7.3 % 23))
 
 
 def _bossed(row: dict) -> tuple[M, M]:
@@ -201,31 +329,55 @@ def _bossed(row: dict) -> tuple[M, M]:
         n = at(a) * np.cos(t) - [0, 0, np.sin(t)]
         c = at(a) * row['R'] + [0, 0, row['z']]
         face = c + n * row['r'] * .66
-        solid += [M.hull(ball(c, row['r']) + rod(face, n, .1, row['ring'] - .12)), rod(face + n * .1, n, .4, row['ring'], row['ring'] - .12),
-                  ball(face + n * .25, row['boss'])]
-        hollow += [ball(c, row['cave'], 40), rod(c * [.5, .5, 1], [*c[:2], 0], row['R'], min(.5, row['cave']), n=32)]
+        solid += [M.hull(ball(c, row['r']) + rod(face, n, .1, row['ring'] - .12)), rod(face + n * .1, n, .4, row['ring'] - .18, row['ring'] - .13),
+                  ball(face + n * .25, row['boss']), grains(face + n * .27, n, row['ring'] - .2, row['grains'], .25, first(a)),
+                  *(ring(c + n * k, n, (row['r'] ** 2 - k * k) ** .5, .17, .5, h) for k, h in ((.78, 1), (.36, -1)))]
+        hollow += [ball(c, row['cave']), ball(c + n * row['deep'], row['cave'] - .06), rod(c * [.5, .5, 1], [*c[:2], 0], row['R'], min(.5, row['cave']))]
     return add(solid), add(hollow) + M.cylinder(1.4, row['room'], row['room'], 64, True).translate([0, 0, row['z']])
 
 
 def drop() -> M:
     (six, six_in), (three, three_in) = _bossed(ROW6), _bossed(ROW3)
-    out = six + three + rev([(0, 5.3), (.9, 5.3), (1.0, 9), (1.3, 10), (1.75, 12), (1.9, 17.4), (0, 17.4)])
-    out += add(ball(at(a) * 1.4 + [.25, 0, 6.75], 1.24) for a in (-52, 68, 188))
+    out = six + three + rev([(0, 5.3), (1.1, 5.3), (1.17, 6), (1.17, 9), (1.3, 10), (1.75, 12), (1.9, 16.9), (0, 16.9)])
+    out += add(ball(at(a) * 1.4 + [.25, 0, 6.75], 1.24) for a in THREE_BALLS)
     out += rod(at(-10) * 3.5 + [0, 0, 16.1], at(-10) + [0, 0, .12], .5, 1.1) + rod(at(-10) * 2.6 + [0, 0, 16.0], at(-10), 1.8, .5)
     out += rod(at(4) * 2.45 + [0, 0, 7.75], at(4) + [0, 0, .1], .5, .74) + rod(at(4) * 1.7 + [0, 0, 7.6], at(4), 1.5, .4)
-    out += ball(at(-10) * 2.0 + [0, 0, 12.1], .75, 48)                     # the small grain under the two front beads
+    out += ball(at(-10) * 2.0 + [0, 0, 12.1], .75)                     # the small grain under the two front beads
     lean = np.array([.42, 0, 0])
-    out += rev([(0, 3.0), (.95, 3.0), (1.18, 3.6), (1.22, 4.2), (1.15, 4.8), (.85, 5.5), (0, 5.5)]).translate(lean)
-    out += rev([(0, 1.9), (.8, 1.9), (1.0, 2.5), (1.0, 3.1), (0, 3.1)]).translate(lean)
-    out += rev([(0, .5), (.45, .5), (.8, 2.1), (0, 2.1)]).translate(lean) + ball(lean + [0, 0, .5], .5, 40)
-    out += add(ball(at(60 * k + 30) * 1.0 + lean + [0, 0, 1.95], .33, 32) for k in range(6))
-    out += add(ball(at(120 * k - 60) * .55 + lean + [0, 0, 1.25], .33, 32) for k in range(3))
+    z = np.linspace(2.95, 5.5, 40)
+    out += rev([(0, 2.95), *np.c_[PchipInterpolator([2.95, 3.6, 4.25, 4.9, 5.5], [.92, 1.17, 1.23, 1.13, .8])(z), z], (0, 5.5)]).translate(lean)
+    out += rev([(0, .5), (.45, .5), (.75, 2.0), (.95, 2.5), (1.0, 3.05), (0, 3.05)]).translate(lean) + ball(lean + [0, 0, .54], .54)
+    out += add(ball(at(51.4 * k + 12) * .93 + lean + [0, 0, 2.05], .4) for k in range(7))
+    out += add(ball(at(90 * k + 40) * .6 + lean + [0, 0, 1.35], .38) for k in range(4))
     out = add(p for p in out.decompose() if p.volume() > 0)                # pockets shut in between the beads are gold, not air
-    return out - six_in - three_in - rod((0, 0, 13.2), (0, 0, 1), 9.2, .85)
+    out -= six_in + three_in + rod((0, 0, 13.2), (0, 0, 1), 9.2, .85) + M.cylinder(3, .5, .5, 48).translate([0, 0, 6.2])
+    return out - add(ball(at(a) * 1.4 + [.25, 0, 6.75], .58) + rod(at(a) * .7 + [.12, 0, 6.75], at(a) + [.18, 0, 0], 1.4, .5) for a in THREE_BALLS)
 
 
-def castings(light: bool = False) -> dict[str, M]:
-    """Each part in its place, from the top; only the hook is not cast."""
-    wall = WALL['light' if light else 'standard'] / SCALE
-    parts = dict(hook=hook(), top=top(), upper_cage=upper_cage(), cup=cup(wall), lower_cage=lower_cage(), drop=drop())
-    return {k: m.scale([SCALE] * 3).transform(TURN) for k, m in parts.items()}
+def _drawn(light: bool) -> dict[str, M]:
+    """Each part as it is drawn, in its place, from the top; they sink into each other where they are soldered."""
+    high, gaps = upper_cage()
+    parts = dict(hook=hook(), top=top(), upper_cage=high, cup=cup(WALL['light' if light else 'standard'] / SCALE, gaps),
+                 lower_cage=lower_cage(), drop=drop())
+    return {k: m.simplify(.0006) for k, m in parts.items()}                # coarser tears the cup's highlights and flattens the grains
+
+
+def castings(light: bool = False) -> tuple[dict[str, M], M]:
+    """(each part with the seats of its neighbours cut, the hook too, which is not cast; the soldered piece without the hook)."""
+    parts = _drawn(light)
+    joined = add(m for k, m in parts.items() if k != 'hook').decompose()
+    if sum(-q.volume() for q in joined if q.volume() < 0) > .05:
+        raise ValueError('a hollow is shut between two castings')
+    parts['lower_cage'] -= parts['drop']
+    parts['cup'] -= parts['lower_cage'] + parts['upper_cage']
+    parts['upper_cage'] -= parts['top']
+    place = lambda m: m.scale([SCALE] * 3).transform(TURN)
+    return {k: place(_whole(k, m)) for k, m in parts.items()}, place(_whole('earring', add(q for q in joined if q.volume() > 0)))
+
+
+def _whole(name: str, m: M) -> M:
+    """The one body of a part; what a seat's cut left loose beside it may only be crumbs."""
+    main, *loose = sorted(m.decompose(), key=lambda q: -abs(q.volume()))
+    if sum(abs(q.volume()) for q in loose) > .05:
+        raise ValueError(f'{name}: {len(loose)} loose bodies of {[round(q.volume(), 3) for q in loose]} mm3')
+    return main

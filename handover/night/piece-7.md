@@ -18,8 +18,8 @@ Told by the sign-off, not failing: ridges of gold from 0.46 mm, as the photo has
 a joined gap, an extra stroke, a broken stroke, a filled eye, a turned copy; tried on this seal too. It cannot judge a wrong reading of the photo
 itself (wax, dust): those places are listed for a person.
 
-## Second piece: the form is ready, no ornament yet (`agent/pieces/met451068/`)
-Met 451068, gold filigree earring, "Saudi Arabia or Oman", 19-20th century, public domain by the Met's API, 2744 px. Ordered 70 mm, 21k, a pair. The form weighs 14.7 g an ear, 14.4 light, hollowed: short wear only, with a support chain (the lead agreed 70 mm). Next: the ornament.
+## Second piece: built, trial sign-off clean in both weights, not signed yet (`agent/pieces/met451068/`)
+Met 451068, gold earring of twisted wire, "Saudi Arabia or Oman", 19-20th century, public domain by the Met's API. 70 mm ordered, 21k, a pair, five castings and a drawn hook. 14.8 g an ear with its hook, 14.5 light: short wear only, told before paying. Look at `form.jpg` and `details.jpg`. Waits for the lead's word on the picture.
 Dropped: 444653 (4000 px, but coral, glass, six links), 881755 to 881765 (pictures under 900 px). Commons and V&A pages are blocked here and were not gone round.
 
 ## What the pool and the engine lacked

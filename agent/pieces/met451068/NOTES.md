@@ -1,9 +1,9 @@
-# Met 451068: gold filigree earring, Saudi Arabia or Oman, 19-20th century (form only, 1 Jan 2027)
+# Met 451068: gold filigree earring, Saudi Arabia or Oman, 19-20th century (1 Jan 2027)
 
 - Photo: The Metropolitan Museum of Art, 52.4.3, the right-hand one of the pair. Public domain (isPublicDomain true): https://www.metmuseum.org/art/collection/search/451068
-- **State: the form and its parts list. No ornament, no castable file, nothing signed.** `form.jpg`: photo, form matt, form gold, form's outline on the photo; the parts are in `shape.py`.
+- **State: form and ornament built, not signed yet.** `form.jpg`: photo, matt, gold, our outline on the photo. `details.jpg`: five places, photo beside matt. Parts in `shape.py`, order and remarks in `build.py`.
 - The museum gives no size. 70 mm from the top of the hook to the lowest grain is ordered, not read. 21k yellow.
-- The camera looks down on it by about 17.5 degrees (the upper band's far rim shows behind the bars), 30.7 px per mm. Outline overlap 0.903.
+- The camera looks down on it by about 17.5 degrees (the upper band's far rim shows behind the bars), 30.7 px per mm. Outline overlap 0.904.
 - The second picture (52.4.3-4.jpg, 910 x 1308, black and white) shows the pair from another side: used for the counts.
 
 ## Parts, from the top (mm at 70 tall)
@@ -31,16 +31,22 @@
 
 - **Drawn wire, not cast:** the hook only. Round, 1.0 mm, 21k, bent to the photo's line, end rounded, soldered into the tube's top. The ear takes 0.7 to 1.0; the photo's wire is 1.04 at this size, so ours is a hair thinner.
 - **Cast:** everything else. The twisted wires, the bands' ropes and the tube's winding are relief on solid gold; the grains and bosses are cast with their beads. Say on the sheet: cast, not hand filigree.
-- **Five castings, soldered from the bottom up:** drop into the lower cage's foot, lower cage into the cup, upper cage onto the cup, the ball's neck into the upper collar, last the hook into the tube. Not yet tried in `bench.split`.
-- **Hollows:** the nine ringed beads open into one chamber behind them, out through a 1.7 bore at the top of the drop; the ball empties through its windows; the cup is open at both ends. No shut hollow in any part. Plain beads, barrel and grains are solid.
+- **Five castings, soldered from the bottom up:** drop into the lower cage's foot, lower cage into the cup, upper cage onto the cup, the ball's neck into the upper collar, last the hook into the tube.
+- **Hollows:** the nine ringed beads open into one chamber behind them, out through a 1.7 bore at the top of the drop; the ball empties through its windows; the cup is open at both ends. No shut hollow in any part. The three plain beads open into the same bore by a 1.0 channel. Barrel and grains are solid.
 - **Pair:** one file, made twice, not mirrored: both hooks open the same way. Both earrings show wires twisted one way beside wires twisted the other, in the same bar; the left one has lost its lowest grains.
 
-## Weight and walls of the form (21k, one ear, hook in)
+## Weight and walls (21k, one ear, hook in)
 
-- Standard 14.7 g, light 14.4 g. By part, standard: cup 5.8, drop 4.1, upper cage 1.9, lower cage 1.7, top 1.0, hook 0.5. Only the cup is thinner in the light one.
+- Standard 14.8 g, light 14.5 g; without the hook 14.3 and 14.0. By part, standard: cup 5.8, drop 4.2, upper cage 1.7, lower cage 1.7, top 1.0, hook 0.5. Only the cup is thinner in the light one.
 - Hollowing does not bring it under 8 g: it stays short wear. Support chain or hair hook with its own ring, told before paying.
-- The first form's 14.0 g was too low: its cup was thinner than it said on the slopes (0.28 where 0.68 was meant). Now square to the skin: 0.67 standard, 0.61 light at the thinnest twentieth.
-- Measured by 4000 rays a part. Left to clear on the finished file: about 1 in 100 rays in the top and 2 in 100 in the drop read under 0.45, at sharp edges and at the webs between the beads' hollows.
+- The cup's wall is square to its skin: 0.67 standard, 0.61 light at the thinnest twentieth.
+
+## Where it differs from the photo
+
+- The photo's ball has more and finer holes; ours has those that stay open in casting (0.45 to 0.95).
+- The upper rope of the cup ends beside each large disc, where the photo lays the disc over it: a rope squeezed under the disc leaves slivers.
+- The lower cage's large discs sit 0.25 lower than read, clear of the rope.
+- Grooves of the twist 0.14 to 0.16 deep on bars and tube, shallower on the fine ropes of ball and beads.
 
 ## Decided by the lead
 
