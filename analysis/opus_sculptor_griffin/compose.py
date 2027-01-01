@@ -8,7 +8,6 @@ from places import C, lines
 from solid import field
 from base import edge_px, over_px
 from cams import meet
-from marks import MARKS
 from hulls import *
 from scipy.spatial import cKDTree
 from matplotlib.path import Path
@@ -88,7 +87,7 @@ def join(D, h):
     return f, L
 def finish(f, L, h, t=None, eyes=True, walls=None):
     """The closed skin f hollowed, eyes and mouth cut, neck torn open, bar set in.
-    walls: (wall, at the neck's edge) in mm for the casting: the hollow then keeps that TRUE distance from the outer skin everywhere, and the slit in the rim is left closed (it would fill)."""
+    walls: (wall, at the neck's edge) in mm for the casting: the hollow then keeps that TRUE distance from the outer skin everywhere."""
     t = t or time.time(); say = lambda w: print(w, round(time.time()-t, 1), flush=True); at = (LO, h); F = Field(f.copy(), h, LO)
     # hollow: the inside follows the outside, calmer (seen from behind)
     G = grid(h); x = G[..., 0]; wall = WALL_FRONT+(WALL_BACK-WALL_FRONT)*np.clip((-x-9)/5, 0, 1)+.35*np.clip(x, 0, 1)*np.clip(-5-G[..., 1], 0, 1)
@@ -114,9 +113,6 @@ def finish(f, L, h, t=None, eyes=True, walls=None):
     rim = np.concatenate([L['rim L'], L['rim R']]); mid = np.array([rim[:, 1].mean(), rim[:, 2].mean()]); a = np.arctan2(rim[:, 2]-mid[1], rim[:, 1]-mid[0]); o = np.argsort(a); ang = np.linspace(-np.pi, np.pi, 361)
     xr = np.interp(ang, a[o], rim[o, 0], period=2*np.pi); xr = nd.gaussian_filter1d(xr, 1.5, mode='wrap'); th = np.arctan2(G[..., 2]-mid[1], G[..., 1]-mid[0]); behind = np.interp(th.ravel(), ang, xr).reshape(th.shape)-x
     f = smax(smax(f, -cut, .06), behind, .06)
-    # the tear in the rim on the left: a slit from the edge forward
-    p0 = np.array(meet(C, MARKS['rim tear L'])[0]); T = np.clip((x-(p0[0]-1))/2.1, 0, 1); r0 = p0[1:]-mid; r0 /= np.linalg.norm(r0); u, w = G[..., 1]-p0[1], G[..., 2]-p0[2]; d = np.abs(u*r0[1]-w*r0[0]+.4*T)-.24*(1-T)+.02
-    f = f if walls else np.where(np.hypot(u, w) < 1.3, smax(f, -np.maximum(d, x-p0[0]-1.1), .05), f)
     say('hollow')
     # the bar, bent up toward the head's right side; how far behind the rim it sits is a guess
     bx = -16.6; way = []

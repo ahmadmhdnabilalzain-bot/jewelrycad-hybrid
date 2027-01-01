@@ -27,6 +27,9 @@ def carve(F, view, hollows, k=2):
     g = np.gradient(D, k/mm); lean = np.sqrt(1+np.minimum(g[0]**2+g[1]**2, 16)); x = F.lo+np.stack(np.meshgrid(*[np.arange(m) for m in F.f.shape], indexing='ij'), -1)*F.step; near = (F.f < .4) & (F.f > -4); x = x[near]; q, _ = cam.project(x); c = [(q[:, 1]-at[1])/k-.5, (q[:, 0]-at[0])/k-.5]
     m = lambda a, out: nd.map_coordinates(a, c, order=1, cval=out); z = np.linalg.norm(x-cam.eye, axis=1)-m(T, 1e3); hole = (z-m(D, 0.))/m(lean, 1.); hole = np.maximum(hole, -m(s, -1.)); f = F.f.copy(); f[near] = np.maximum(f[near], -hole); calm = np.zeros(f.shape, np.float32); calm[near] = np.clip((m(s, -1.)-.12)/.25, 0, 1); f = f*(1-calm)+nd.gaussian_filter(f, .14/F.step)*calm; return Field(f, F.step, F.lo)
 
+def inset(px, mm, cam):
+    """A closed outline drawn `mm` inward."""
+    q = np.array(px, float); t = np.roll(q, -1, 0)-np.roll(q, 1, 0); n = np.stack([-t[:, 1], t[:, 0]], 1); n /= np.linalg.norm(n, axis=1, keepdims=True); area = (q[:, 0]*np.roll(q[:, 1], -1)-np.roll(q[:, 0], -1)*q[:, 1]).sum(); return [tuple(p) for p in q+n*np.sign(area)*mm*cam.px_mm]
 def bead(F, view, px, r=.27, sink=.14):
     """A firm rim: an even bead along a traced closed line on the solid's skin, `sink` mm of its half thickness `r` let in."""
     from scipy.spatial import cKDTree

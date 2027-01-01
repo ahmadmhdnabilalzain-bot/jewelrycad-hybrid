@@ -3,7 +3,7 @@ Bodies: the head's mass, the crest, two ears; each is a ground of its own (parts
 import sys, time, os, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from core import *
-from places import lines
+from places import C, lines
 from hulls import smin
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
@@ -11,7 +11,8 @@ import mouth, compose
 from ground import true
 from drawn import lay_all
 from bodies import grow
-from carve import carve, bead
+from dataclasses import replace
+from carve import carve, bead, inset
 import forms, panel
 def load(n): z = np.load(n); return Field(z['f'], float(z['step']), z['lo'])
 def keep(n, F): np.savez(n, f=F.f.astype(np.float32), step=F.step, lo=F.lo)
@@ -42,7 +43,7 @@ def whole(F, Q, h, e=None):
     soft = (.35-.17*np.clip((lo[0]+np.arange(cr.f.shape[0])*h+3.)/1., 0, 1)+1.*np.clip((-6.-(lo[0]+np.arange(cr.f.shape[0])*h))/3, 0, 1))[:, None, None]; X_, Z_ = (lo[i]+np.arange(cr.f.shape[i])*h for i in (0, 2)); up = lambda q: np.clip(q, 0, 1)**2*(3-2*np.clip(q, 0, 1)); w = (up((X_-X_[0]-.1)/1.9)[:, None]*up((Z_-Z_[0]-.1)/1.6)*up((Z_[-1]-Z_-.1)/1.6))[:, None]      # the crest dies away before its own box ends
     compose.put(f, at, cr.f, lo, lambda a, b: a+w*(smin(a, b, soft)-a))
     for s in 'RL':
-        l = Q[f'e{s}_lo']; g = Field(eased(Q[f'e{s}'], h, l, e), h, l); rim = bead(g, forms.EARS[s][0], forms.EARS[s][1][0].px); g = Field(smin(g.f, rim, .1), h, l); g = carve(g, *forms.EARS[s])      # the bead first, then the bevel cut flat across it
+        l = Q[f'e{s}_lo']; g = Field(eased(Q[f'e{s}'], h, l, e), h, l); view, (bevel, bowl) = forms.EARS[s]; cam = C[view]; rim = np.minimum(bead(g, view, bevel.px), bead(g, view, inset(bevel.px, .16, cam))); g = Field(smin(g.f, rim, .1), h, l); g = carve(g, view, [replace(bevel, px=inset(bevel.px, .16, cam)), replace(bowl, px=inset(bowl.px, .05, cam))])      # the bead first, doubled inward so that the rim is stout with its outline unmoved, then the bevel cut flat across it
         soft = (.12+2.1*np.clip((-5.4-(l[0]+np.arange(g.f.shape[0])*h))/3.4, 0, 1))[:, None, None]
         compose.put(f, at, Q[f'e{s}_root'], l, lambda a, b: smin(a, b, .7)); compose.put(f, at, g.f, l, lambda a, b: smin(a, b, soft[:a.shape[0]]))
     for p, r, soft in [([p], r, .4) for p, r in ROOTS]+EVEN:      # the pinch where an ear's rim meets the neck, evened there and nowhere else

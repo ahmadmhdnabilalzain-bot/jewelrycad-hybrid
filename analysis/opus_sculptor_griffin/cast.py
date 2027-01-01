@@ -10,7 +10,7 @@ from scipy.spatial import cKDTree
 AGAIN = .08       # mm: the same once more after the hand work, away from every stroke
 PINCH = [(-15.3, -3.05, -4., .5, .2)]      # x, y, z, reach, evening (mm): behind the left ruff the valley's floor closes to a sharp stretch .6 mm long, no stroke near; refused as a nick in one alloy, a hair from it in the others
 VALLEY = .1      # mm: knife valleys between locks hold investment and leave saw teeth (66, 13 allowed)
-KEEP = [(4.8, -.3, -.7, 2.9)]      # place and radius, mm: the fan's rays, wide enough to cast, and (from marks.npz) the eyes and their brows; not filled there, or every edge in them goes round. Everything else is filled, and the hand work is cut after it
+KEEP = [(4.8, -.3, -.7, 2.9), (.9, 1.92, 3.49, 2.), (.79, 1.9, -4.17, 2.)]      # place and radius, mm: the fan's rays, wide enough to cast, and the two eyes; not filled there, or every edge in them goes round. Everything else is filled, and the hand work is cut after it
 STEP = .044       # mm: under locks.HAND_OVER_STEP (.045)
 SCALE = .982      # size.py, metal.py
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:] = [os.path.join(HERE, '../../engine')]+[p for p in sys.path if os.path.abspath(p or '.') != HERE]      # this folder has a sculpt.py of its own that would hide the engine's

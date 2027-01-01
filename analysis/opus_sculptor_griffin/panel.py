@@ -43,7 +43,7 @@ def surface(F, G, culmen, y, z, sharp=.25):
     faces = np.where(faces > body, body+(faces-body)*np.exp(-(under/.3)**2), faces)      # past the break the brows' planes land on the fan: carried on, they stood beside it as a thin wall
     q = cam.project(np.stack([body, Y, Z], -1).reshape(-1, 3))[0]; cutaway = np.zeros(len(q))
     for line, w, deep in PITS:
-        l = bend(line, 300); d, i = cKDTree(l).query(q, distance_upper_bound=w); hit = np.isfinite(d); t = i[hit]/299; run = ease((t+.03)/.5); half = w*(.3+.7*ease((t+.05)/.7))*np.sqrt(np.clip((1.001-t)/.42, 0, 1)); cutaway[hit] = np.maximum(cutaway[hit], 1.1*deep*run*np.minimum(1, (1.001-t)/.12)**.5*np.clip(1-(d[hit]/half)**2, 0, 1)**.6)
+        l = bend(line, 300); d, i = cKDTree(l).query(q, distance_upper_bound=w); hit = np.isfinite(d); t = i[hit]/299; run = ease((t+.03)/.5); half = w*(.3+.7*ease((t+.05)/.7))*np.sqrt(np.clip((1.001-t)/.42, 0, 1)); cutaway[hit] = np.maximum(cutaway[hit], 1.1*deep*run*ease((1.001-t)/.4)**.7*np.clip(1-(d[hit]/half)**2, 0, 1)**.6)
     soft = lambda a, b, w=.9: (a+b+np.sqrt((a-b)**2+w**2))/2-.12*w      # the fan rises out of the hollow in a round, no ledge
     fan = np.where(under > 0, soft(body, faces), body)-cutaway.reshape(Y.shape)*np.minimum(np.sqrt(1+sum(g**2 for g in np.gradient(body, y[1]-y[0]))), 2.2); return np.where(under > 0, fan, soft(faces, fan))
 SOFT = [(2236,1325),(2246,1350),(2258,1392),(2260,1430)]      # here the panel stands before the socket: a narrow border hung over it and left a crack
