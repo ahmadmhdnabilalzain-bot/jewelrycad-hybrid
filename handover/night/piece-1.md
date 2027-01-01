@@ -21,7 +21,7 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 22. MENDED (17e14b0a). Flat-backed stones (polki, table cut, flat pears) had no mesh, no seat record, no try in the setter and no
    label of their own; now `Stone('cabochon', extra={'outline','table','dome_mm'})` and `seats.flat_seat_cutter`. Moonstone has a density.
 24. Mended: `sign_record.py` ends with 1 when a light weight was made and refused, whatever refused it.
-25. Mended: `wall.hollow` sees a declared pocket under its stone; a stone rim is not held to the pocket's number. Open: an undeclared pocket
+25. Mended: `wall.hollow` sees a declared pocket under its stone; a stone rim is not held to the pocket's number. An undeclared one is a remark now (`bench.under_stone`)
    (its samples read no bore there). Did: the piece measures its own pocket (`gold_behind`) and joints (`bench/neck.py`) at every build.
 26. MENDED. No uneven stone could be said: a flat-backed one took a named cut only. Now `extra['outline']` may be its own points and
    `extra['facets']` its slanting faces; seat, record, setter, 3DM, sheet and pictures all read the same points.
@@ -56,4 +56,4 @@ all against the collar, where the photo has them touching (the graver has 0.11, 
 gold pressed over, the flat stones show smaller than in the photo, most at 9 o'clock and in the bud.
 N6 (1.697 / 1.653 g): three judges YES/YES, finished. Bench lines added since; the shape is unchanged.
 N5 is STOPPED by the lead: no form rounds, pictures, example or proof use. Only general rules live on.
-Next: the judges look at the third form; then an undeclared pocket under a stone as a remark, with a table over the stored pieces.
+Next: the judges look at the third form. An undeclared pocket under a stone is told now (`bench.under_stone`, table in `piece-1-rooms.md`).
