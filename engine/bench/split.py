@@ -98,7 +98,7 @@ class Reason:
 @dataclass(frozen=True)
 class Plan:
     parts: tuple                # ((name, trimesh), ..) each one closed casting, where it lies in the piece
-    joint: str | None           # 'soldered', 'assembled' (fitted, free to move), None: one casting
+    joint: str | None           # 'soldered', 'assembled' (fitted, free to move), None: one casting, or a pair's two
     steps: tuple
     seams: tuple                # (name, name, mm2) of each soldered face
     unsolved: tuple             # what no cut here solves: the builder's to change
@@ -788,6 +788,8 @@ def propose(piece, reasons: list | None = None) -> Plan:
         parts = tuple((n, m) for n, m, _ in declared)
         joint = piece.order.joint or 'assembled'
         times = tuple(t for *_, t in declared)
+        if piece.castings == AS_BUILT and piece.order.kind in PAIRS and len(parts) == 2 and not piece.order.joint:
+            return Plan(parts, None, (), (), (), times=times, whole=piece.metal)        # the left and the right one
         return Plan(parts, joint, _steps(joint) if sum(times) > 1 else (), (), (), times=times, whole=piece.metal)
     bodies = _files(piece)[0] if not given else []
     if given:
@@ -979,14 +981,16 @@ def sheet(order, plan: Plan, stones: bool = True, bushes_g: float = 0.0) -> list
     rows, total = parts_list(order, plan)
     out = [f"part {r['name']}: {r['count']} x {r['grams']:.2f} g" + (f" (also {', '.join(r['also'])})" if r['also'] else '')
            for r in rows]
-    out.append(f"finished whole {total['finished_g'] + bushes_g:.2f} g: castings {total['castings_g']:.2f} g + "
-               + (f'bushes {bushes_g:.2f} g + ' if bushes_g else '') + 'solder about '
-               f"{total['solder_g']:.2f} g (our estimate: seam area x {SOLDER_MM:g} mm), before polishing")
+    if apart := plan.joint is None and len(plan.parts) > 1:
+        out.append(f"{' and '.join(n for n, _ in plan.parts)}: the two of a pair, not joined to one another")
+    solder = '' if apart else f" + solder about {total['solder_g']:.2f} g (our estimate: seam area x {SOLDER_MM:g} mm)"
+    out.append(f"finished whole {total['finished_g'] + bushes_g:.2f} g: castings {total['castings_g']:.2f} g"
+               + (f' + bushes {bushes_g:.2f} g' if bushes_g else '') + solder + ', before polishing')
     out += [f'seam: {a} to {b}, {area:.1f} mm2; peg and seat go together one way only; peg left at nominal size, the '
             'workshop fits it' for a, b, area in plan.seams]
     bare = lambda n: n.split('_', 1)[-1]
     out += [f'polish: access at joint {bare(a)} to {bare(b)}: not measured' for a, b in plan.joints]
-    if not plan.joints and len(plan.parts) > 1:
+    if not plan.joints and len(plan.parts) > 1 and not apart:
         out.append(f"polish: access at the joints of {', '.join(n for n, _ in plan.parts)}: not measured")
     steps = [step for step in plan.steps if stones or not step.startswith(('set the stones', 'set the other stones'))]
     out += [f'join: {i}. {step}' for i, step in enumerate(steps, 1)]
