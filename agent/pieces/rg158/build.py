@@ -130,6 +130,8 @@ BEAD_HIGH = 0.42                                # over the seat (seats.RULES bea
 END_TURN, END_BITE = (30.0, 31.0), 0.115                         # degrees: the photo's end beads leave 177 of their stone bare, it could slide out
 OPEN_BITE, END_OPEN, OPEN_HIGH, DROP = 0.04, 0.08, 0.464, 0.02   # as cast the beads stand up beside the stones: 0.26 of each is left when the
                                                 # way in for the stones (this wider than the girdle) is cut, 0.25 is the floor
+PIN_FOOT, PIN_FOOT_IN = 0.07, 0.08                # the two end pins stand on a slope this wide, this far inside the ribbon's edge: a square
+                                                # corner between pin and border reads as a cut of 0.13 to 0.16, a printer's pixel is 0.17
 BEAD_BITE = 0.105                               # a bead's foot reaches this far over a girdle
 END_BEADS_PX = [(1080, 1200), (1740, 1313)]
 SEAT_ROOM = 0.015                                # mm the seat stands off the girdle's middle
@@ -720,6 +722,26 @@ def pressed() -> np.ndarray:
     return np.vstack([[(0, low), (out, low)], skirt, grain[1:]])
 
 
+def pin_foot(on: Arch, line, at) -> m3d.Manifold:
+    """The slope from the border up to a cast pin that stands at `at` (s, v)."""
+    t = np.linspace(0, 2 * np.pi, 96, endpoint=False)
+    way, r = np.stack([np.cos(t), np.sin(t)], 1), CAST_D / 2
+    area, edge = shapely.Polygon(line), shapely.points(at + r * way)
+    room = np.where(shapely.contains(area, edge), shapely.distance(area.exterior, edge), 0) - PIN_FOOT_IN
+    leg = gaussian_filter1d(np.clip(room, .002, PIN_FOOT), 2, mode='wrap')[:, None]
+    rings = [(.05 + 0 * leg, LIP - .04), (r + leg, LIP - .04), (r + leg, LIP), (r - .01 + 0 * leg, LIP + leg + .01), (.05 + 0 * leg, LIP + leg + .01)]
+    q = [np.hstack([at + a * way, np.broadcast_to(h, (96, 1))]) for a, h in rings]
+    p = np.vstack([on.place(*k.T) for k in q])
+    i, j, n = np.arange(96), (np.arange(96) + 1) % 96, len(q)
+    f = np.vstack([np.vstack([np.column_stack([a * 96 + i, a * 96 + j, b * 96 + j]), np.column_stack([a * 96 + i, b * 96 + j, b * 96 + i])])
+                   for a, b in zip(range(n), np.r_[1:n, 0])])           # a ring: its own middle lies inside the pin
+    for g in (f, f[:, ::-1]):
+        man = m3d.Manifold(m3d.Mesh(np.asarray(p, np.float32), np.asarray(g, np.uint32)))
+        if man.status() == m3d.Error.NoError and man.volume() > 0:
+            return man
+    raise ValueError(f'the foot of a pin is no solid: {man.status()}')
+
+
 def settings(cam, face: Arch, cast: bool):
     """Seats and beads: pushed over the stones as in the photo, or standing up beside them, as it is cast."""
     on, sets, line, under = seat_face(face), [], ribbon_lines(cam, face), ribbon(cam, face).low
@@ -742,6 +764,7 @@ def settings(cam, face: Arch, cast: bool):
         pin = m3d.Manifold.revolve(m3d.CrossSection([pressed().tolist()]), 96)
     beads = [seats.place(pin, standing(f)) for f in bead_frames(cam, face, girdles, cast)]
     if cast:                                                          # the way in for the stones, this wider than the girdle, is cut from the pins alone
+        beads[-2:] = [b + pin_foot(on, line, on.read(f[:3, 3])[:2]) for b, f in zip(beads[-2:], bead_frames(cam, face, girdles, cast)[-2:])]
         ways = m3d.Manifold.batch_boolean([seats.place(m3d.Manifold.cylinder(2.0, d / 2 + DROP, circular_segments=128), seats.frame_at(
             standing(f)[:3, 3] + standing(f)[:3, 2] * seats.girdle_height(d), standing(f)[:3, 2])) for d, f in zip(STONE_D, girdles)], m3d.OpType.Add)
         beads = [b - ways for b in beads]
