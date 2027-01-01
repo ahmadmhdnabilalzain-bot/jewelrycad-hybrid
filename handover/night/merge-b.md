@@ -56,5 +56,4 @@
   rg230 (size 12 an exposed speck of 0.22, hole 0.00 mm3).
 
 ## Also
-- Hinged bangle: two casting files; 0.3 inside each, 0.1 fit between (our judgement). MIN_GAP = findings.MIN_CLEARANCE.
-- parts.pave_link: a slanted link's bottom eye hung free from 3.2 mm wide; mended.
+- Hinged bangle: two casting files, 0.3 inside each, 0.1 fit (our judgement). parts.pave_link's loose bottom eye mended.
