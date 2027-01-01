@@ -1,6 +1,7 @@
 # Closures: does what opens, closes or moves really do so?
 
-`engine/bench/closures.py`, called by `checklist.sign_off`. Planted cases: `engine/bench/test_closures.py` (102).
+`engine/bench/closures.py`, called by `checklist.sign_off`, and by the CAD earring builder for hoops (the job's `closures`
+step). Planted cases: `engine/bench/test_closures.py`.
 
 ## What it asks
 1. Keeps shut: undercut measured, thread, friction, pin, bought spring. 2. Opens: the path is free over its travel,
@@ -9,7 +10,8 @@ straight stock; a bayonet's turn counts), a pin drawn bent is refused. Two linke
 when a loop passes through an opening and there is no way out with the catch pressed (`joints.check._threaded`); held
 with no loop is asked about. A pin may be declared put in with a closure open (`Pin.with_open`, proved in that state) or
 set in wet cement into a bought part (`Pin.cement`, never a pin that carries a clasp). A shut ring opens by naming a
-linked pair of links left free (`Closure.free`). A screwed part goes on by its declared thread, not by a straight way. A
+linked pair of links left free (`Closure.free`). A hinge pin may be kept by two loose ends (`Pin.ends`: riveted over, or a nut each end; `cad/bracelets/check`
+refuses one with nothing at an end). A screwed part goes on by its declared thread, not by a straight way. A
 short thread on a long pin is read where it is. Before two parts are called threaded, a declared latch is also turned open
 and the way out searched at 0.1 mm. A thread is read inside
 the hole it screws into. A body written away from where it sits shut (a flat line) is given `Closure.pose` (name, rigid
@@ -24,10 +26,9 @@ rose), scaled for 14k, 21k and 22k. A cold worked casting is refused. Hardening 
 after it. Over 0.25 % is noted as wear. A slit under 0.2 mm counts as cast shut.
 
 ## Stored pieces
-The check alone on each piece built from its own `build.py`, written to STL and read back (not a full sign-off). Runs
-of 2026-12-31 at 9c0bd15c to fec3518b; what changed after that only touches declared leaves, and no stored piece
-declares one. So bite, strain and state are "not declared" for every piece with a clasp. CB, rg and ring008 not run.
-Pieces needing a photo got a blank one.
+The check alone on each piece built from its own `build.py`, written to STL and read back (not a full sign-off). Run
+at a63f8198: no stored piece declares a `Closure` or a `Pin`, so bite, strain and state are "not declared" for every
+piece with a clasp. CB, rg and ring008 not run. Pieces needing a photo got a blank one.
 
 | piece | closure | bite, strain, state | verdict | is it true? |
 |---|---|---|---|---|
@@ -63,8 +64,11 @@ rehearsal_r5.
 - The two spring limits rest on a 90 MPa yield for cast gold graded L and unverified; two maker sheets give 370
   (Cooksongold 18ct KK yellow, annealed) and 390 MPa (Argen clasp wire, 62 % gold, soft). Limits not changed.
 - Brooch pin and catch (left to `bench.pin_catch`). Bought clasps and tie clip: noted "not measured".
-- Locket and hoop snaps: the two `cad` builders do not declare a `Closure` yet, so nothing measures them (next job).
-- Huggie, omega, cufflink toggle: only through a declaration, no planted case of their own.
+- The `cad` locket and hoop declare and are measured. Earrings: only `earring.hoop` is measured; other CAD findings
+  (lever back, omega, screw post) are not.
+- The bought click catch of a huggie or hoop under 17.6 mm (14k, 18k): sizes declared, not measured
+  (`knowledge/open_questions.yaml` hoop_click_fitting). Its spring is the maker's.
+- Omega and cufflink toggle: only through a declaration, no planted case of their own.
 - The leaf-free cut needs a declared root and tip; a `Spring(size=...)` without them is noted, not measured.
 - A bayonet's lock at the delivered turn is not measured.
 - Pieces from the old `cad` pipeline that do not go through `bench.sign_off`.

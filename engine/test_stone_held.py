@@ -4,8 +4,10 @@ beside the same ruby with a lip over it. Run: python -P test_stone_held.py"""
 import warnings
 
 import manifold3d as m3d
+import numpy as np
 
 import export
+import final_check
 import seats as S
 import test_seat_record_library as T
 from bench import held
@@ -75,4 +77,53 @@ for name in ("bezel_round", "bezel_oval", "flush", "collet"):     # the library'
 
 claw = export.Stone("round", (3.0, 3.0), (0.0, 0.0, 0.6), (0, 0, 1), "prong", (1, 0, 0), "diamond", {})
 assert held.lips(healthy, [claw]) == [], "claws are not a lip: stones.seated asks them"
+
+
+# ---- what is refused (the lead's figures, ours): bare over 90 degrees in one stretch, or held under 60 % in all
+def arcs(*spans, high=0.5):
+    """The plate with collar only over the given (from, to) degrees, counted from the stone's x axis."""
+    plate = m3d.Manifold.cube((9.0, 9.0, 1.5), True).translate((0, 0, -0.75))
+    collar = tube(2.12, -0.01, high) - tube(1.52, -0.02, high + 0.1)
+    keep = m3d.Manifold()
+    for a, b in spans:
+        t = np.radians(np.linspace(a, b, 40))
+        wedge = [(0.0, 0.0)] + [(3.5 * np.cos(v), 3.5 * np.sin(v)) for v in t]
+        keep += m3d.Manifold.extrude(m3d.CrossSection([wedge]), high + 1.0).translate((0, 0, -0.5))
+    return S.manifold_to_trimesh(plate + (collar ^ keep))
+
+
+def judged(metal, **extra):
+    stone = export.Stone(RUBY.shape, RUBY.size_mm, RUBY.position, RUBY.direction, RUBY.setting, RUBY.x_axis,
+                         RUBY.material, {**RUBY.extra, **extra})
+    return held.problems(metal, [stone])
+
+
+bad, told = judged(level)
+assert len(bad) == 1 and "stone 0" in bad[0] and "360 degrees" in bad[0] and "0.12 mm" not in bad[0], (bad, told)
+assert told and "o'clock" in told[0] and "mm of height missing" in told[0], told
+assert judged(healthy) == ([], []), judged(healthy)
+assert held.problems(pocket(top + 0.4), [round_gem]) == ([], []), "a healthy tube"
+
+half = arcs((-50, 50), (130, 230))                 # two ends, 200 of 360 degrees: 56 % held, bare 80 twice
+assert judged(half)[0], "an undeclared half bezel is refused"
+bad, told = judged(half, open_bezel=True)
+assert not bad and len(told) == 3, (bad, told)     # declared: passes, and says so beside its two bare stretches
+assert "open bezel" in " ".join(told), told
+assert judged(arcs((-100, 100)), open_bezel=True)[0], "200 degrees on one side are not two ends"
+assert judged(arcs((-40, 40), (140, 220)), open_bezel=True)[0], "two ends of 160 degrees do not hold half the round"
+assert judged(arcs((0, 50), (90, 140), (180, 230), (270, 320)))[0], "held in four short bits: 55 %"
+bad, told = judged(arcs((30, 330)))                # one stretch of 60 bare: held, remarked
+assert not bad and len(told) == 1 and "3 o'clock" in told[0], (bad, told)
+assert judged(arcs((50, 310)))[0], "one stretch of 100 bare"
+
+# the delivered check, and the declaration through the manifest and back
+statuses = [r.status for r in final_check.check_stones(level, [RUBY], [final_check.ReadStones("centre", "cabochon", 1, 3.0)])
+            if r.name == "stones.held"]
+assert statuses == [final_check.FAIL, final_check.WARN], statuses
+results = [r for r in final_check.check_stones(healthy, [RUBY], [final_check.ReadStones("centre", "cabochon", 1, 3.0)])
+           if r.name == "stones.held"]
+assert [r.status for r in results] == [final_check.PASS], results
+row = {"shape": "cabochon", "size_mm": [3, 3], "position": [0, 0, 0], "direction": [0, 0, 1], "setting": "bezel",
+       "x_axis": None, "material": "ruby", "open_bezel": True}
+assert final_check.placements({"stone_placements": [row]})[0].extra.get("open_bezel") is True
 print("test_stone_held: OK")

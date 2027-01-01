@@ -1,4 +1,4 @@
-# held: is there gold over a walled stone's edge? (measures only, refuses nothing; the lead decides)
+# held: is there gold over a walled stone's edge? (the delivery check refuses; the lead's figures)
 
 `engine/bench/held.py` `lips(metal, stones)`, test `engine/test_stone_held.py`. Every 4 degrees round each stone set in
 a bezel, collet, tray, tube or flush: metal over the stone's edge (top of its upright side), and the lip's thickness.
@@ -18,8 +18,13 @@ met447021 (`claude/night-piece-1` 85e89a7b, both weights alike; today all 16 "he
 The other 7 stones, rg173, rg230, neck10010 and the library's collet, round and oval bezel and flush: 100 %, 0 deg.
 Not measured: CB04/05/07/17/21/22 (no `build.py` here), rehearsal_r5 (no photo row).
 
-## To decide before it refuses
-Widest bare arc over 150 (the existing hold limit): 7 of the 9 stones. Over 90 (ours, stricter): all 9. Advice: 90.
+## The rule (`final_check` `stones.held`, on the written STL; all figures ours, no source)
+Refused: more than 90 degrees bare in one stretch, or under 60 % held. Remarked (sign-off notes): every bare stretch
+over 30 degrees, with stone, clock place, height missing. `extra['open_bezel']` (half bezel, bar; it travels in the
+manifest): judged by its two longest held stretches, opposite and together over half the round.
+met447021, both weights: 9 stones refused (the judge's nine), 13 remarks. No other new refusal: rg173, rg230,
+neck10010, rehearsal_r4 (3 flat bezels) 100 % held; rg193, rg158, N7, H5, rehearsal_r1 have no walled stone;
+rehearsal_r2 builds with no stones.
 
 ## Claws and beads today (no second check built)
 `stones.seated`: metal over the girdle, bare arc at most 150 (pave: 3 places), on the set form. `gem_fit`: seat size,
