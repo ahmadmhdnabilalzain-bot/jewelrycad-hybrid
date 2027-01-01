@@ -5470,7 +5470,7 @@ questions:
 - row: gulf_tola_mithqal
   matters: not sorted
   kind: any
-  to_close: a source opened for the figure, or the caster's or maker's word
+  to_close: "an opened Gulf or Iraqi shop or official page for the 5 g mithqal"
   times: 0
   improvised: ''
   status: open
@@ -6455,6 +6455,13 @@ questions:
   matters: breaks
   kind: any
   to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
+- row: mg_libyan_bracelets
+  matters: does not fit
+  kind: any
+  to_close: "a second source or a Libyan goldsmith for widths, fineness and how the cuff is closed"
   times: 0
   improvised: ''
   status: open
