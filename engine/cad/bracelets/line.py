@@ -38,6 +38,7 @@ FRAME_TOP = -0.05  # top of the basket's girdle frame (seat.basket)
 LIGHT = 0.8  # open width left under the culet between the two roots
 SLIVER = 5e-4  # where walls cross almost edge to edge: edges shorter than this collapse, or the STL has needle faces
 PAVILION_GAP = 0.2  # roots stay this far off the stone: only the basket touches it
+WEB = 0.43  # metal between a hinge's clearance and a stone's seat: over the 0.4 a wax-pattern casting fills
 BAR_GAP = 1.7  # the visible bar: gives the GLBR-0013 pitch (6.5-7.3 for 4 mm stones)
 BAR_W = 1.4  # its width; the designer's 0.70 x 0.65 bar carries an eye, this one carries a hinge leaf
 TAB_W = 2.2  # end tab: wider than the eye wire it carries
@@ -88,11 +89,30 @@ def _leaf_start(joint: J.Joint) -> float:
 # --- one link ------------------------------------------------------------------------------------------------
 
 def _axis_height(baskets: list, karat: int) -> float:
-    """One height for every hinge axis of the bracelet: knuckles level with the lowest basket's underside, and low
-    enough to turn under the girdle frame."""
+    """One height for every hinge axis of the bracelet: knuckles level with the lowest basket's underside, low enough to
+    turn under the girdle frame, and low enough that a WEB of metal stays between their clearance and every stone's
+    seat (close links put a hinge under its stone's end)."""
     joint = link_joint(karat)
     under_frame = FRAME_TOP - seat.FRAME_T - _leaf_start(joint)
-    return min(min(b.bottom for b in baskets) + joint.dims["od"] / 2, under_frame)
+    z = min(min(b.bottom for b in baskets) + joint.dims["od"] / 2, under_frame)
+    clear = joint.dims["od"] / 2 + J.CLEARANCE + WEB
+    for b in baskets:
+        z = min(z, _under_seat(b, _setting(b, z, karat).reach, z, clear))
+    return z
+
+
+def _under_seat(b: seat.Basket, reach: float, z: float, clear: float) -> float:
+    """The highest z, not over `z`, at which an axis `reach` from the stone centre is `clear` from its seat."""
+    along_z = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0]], float)  # x-z drawn as x-y, at y = 0
+    polys = seat.gem_solid(b.stone, PAVILION_GAP).transform(along_z).slice(0.0).to_polygons()
+    a = np.vstack(polys)
+    ab = np.vstack([np.roll(q, -1, 0) - q for q in polys])
+    def gap(at: np.ndarray) -> float:
+        t = np.clip(((at - a) * ab).sum(1) / np.maximum((ab * ab).sum(1), 1e-12), 0.0, 1.0)
+        return float(np.linalg.norm(a + ab * t[:, None] - at, axis=1).min())
+    while min(gap(np.array([reach, z])), gap(np.array([-reach, z]))) < clear:
+        z -= 0.01
+    return z
 
 
 def _setting(b: seat.Basket, axis_z: float, karat: int) -> Setting:
