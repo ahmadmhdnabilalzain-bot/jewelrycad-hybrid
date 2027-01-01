@@ -81,6 +81,7 @@ BUSH_FLOOR_MM, BUSH_VENT_MM = 0.5, 0.5  # the bezel bush's closed inner end, and
 PIN_PLAY_MM = 0.1                     # between a pin's tip and that floor
 FOOT_HOLE_MM, FOOT_DISC_MM, FOOT_HOLE_AT_DEG = 3.0, 1.2, 21.0  # light shank: the third way out, in the foot's finger side, and the disc that closes it: across, thick; so
                                       # far left of the foot's middle that the line where the finger presses runs beside it, not over its seam
+FOOT_DISC = f'foot disc, 18k yellow sheet {FOOT_HOLE_MM:g} x {FOOT_DISC_MM:g} mm'
 ARM_WAY_MM = (1.75, 2.2), (1.67, 2.1)  # left, right: from the knob's hole down into the arm: an oval, narrow between the wire and the knob's underside, wide front to back
 SHELL_MM = 1.45                       # light shank: under the bar's plain skin
 KNEE_IN_MM = -0.18, -0.15               # left, right: the way down bends this far in from the arm's middle, midway between the wire's valleys
@@ -858,7 +859,7 @@ def pins(light: bool) -> tuple:
                          tube(face, face + side * KNOB_BUSH_MM, KNOB_HOLE_MM - 0.02) - _under_chin(side, face)))
         out += [(what, seats.manifold_to_trimesh(m)) for what, m in said]
     if light:
-        out.append((f'foot disc, 18k yellow sheet {FOOT_HOLE_MM:g} x {FOOT_DISC_MM:g} mm', seats.manifold_to_trimesh(foot_disc())))
+        out.append((FOOT_DISC, seats.manifold_to_trimesh(foot_disc())))
     return tuple(out)
 
 
@@ -925,6 +926,7 @@ def build(photo: Path, light: bool = False) -> Piece:
     castings = sorted([head, body], key=lambda m: tuple(m.bounds.mean(0).round(3)))
     poses = tuple(_about_pivot(TURN_DEG) if m is head else np.eye(4) for m in castings)
     order = Order('ring', karat='18k', colour='yellow', inner_diameter_mm=BORE_MM, bodies=2, swivel=True, bushes=bushes(), design='rehearsal_r1',
+                  closed_by=((FOOT_DISC, 'lasered'),) if light else (),
                   wall_mm=THIN_WALL_MM[light], hollow='hollow shank, three ways out; hollow bezel, two' if light else 'hollow bezel, two ways out')
     return Piece(metal=trimesh.util.concatenate(castings), stones=[], order=order, camera=_camera(), photo_stones=[], findings=bought,
                  plated=tuple(plated), poses=poses, castings=(('shank', body), ('bezel', head)),
