@@ -45,7 +45,7 @@ BORE_MM = 21.6                       # US 12 1/4: the largest round finger that 
 TABLE_Z = (10.8, 12.65)              # under and top face of the table
 STEP_MM = 0.045
 ALONG_FINGER = .955                    # the whole ring drawn in along the finger to the catalogue's depth; the hole stays round
-SIMPLIFY_MM = .0008                    # the facets may leave the field by this; the file stays under DELIVER_FACES
+SIMPLIFY_MM = .0012                    # the facets may leave the field by this; the file stays under DELIVER_FACES
 HEX = [(12.4, 0), (7.0, 10.9), (-6.2, 10.9), (-12.4, -.1), (-6.5, -10.5), (6.8, -10.5)]     # the plate's corners, uneven as the photo's
 
 # the photo's camera (sf48-154-10b.jpg): bench.views, then camera.refine on the build's outline (lens distance too)
@@ -109,7 +109,7 @@ def table_edges():
 
 
 def dome(x, y):
-    """A corner's smooth knob: a rounded cap on the corner, wrapping down over the side face, two nicks on that face.
+    """A corner's smooth knob: a round ball, a little pear-shaped, on its post.
     The two side-corner knobs are also the knobs of the capped heads below them."""
     z0, z1 = TABLE_Z
     if abs(y) < 1:                                                        # a plump knob standing on the cap, its foot in the plate
@@ -118,27 +118,21 @@ def dome(x, y):
         return [Stroke(Ball((s * x, -.1, 12.95), (1.3, 1.3, 1.12)), blend=.08),
                 Stroke(rod([(s * (x - .8), -.1, z1 - .7), (s * x, -.1, z1 - .1)], [.9, 1.1]), blend=.2)]
     d = np.array([x, y, 0.0]) / np.hypot(x, y)
-    t = np.array([-d[1], d[0], 0.0])
     c = np.array([x, y, 0.0]) - .55 * d            # seated on the plate's corner
 
-    def at(out_, side, z):
-        return tuple(c + out_ * d + side * t + (0, 0, z))
+    def at(out_, z):
+        return tuple(c + out_ * d + (0, 0, z))
 
-    # one block over the plate's whole height, its outer face flat, its corners round, its top a low swelling that laps over the plate
-    foot, top, half, turn = z0 + .04, z1 + .72, np.array([1.2, 1.08]), .62
+    def post(p):                                                       # round, as high as the plate, over its whole corner
+        q = p - c - .2 * d
+        out_ = np.c_[np.hypot(q[:, 0], q[:, 1]) - 1.14, np.maximum(p[:, 2] - z1, z0 + .04 - p[:, 2])] + .3
+        return np.hypot(*np.maximum(out_, 0).T) + np.minimum(out_.max(1), 0) - .3
 
-    def block(p):
-        q = p - c
-        plan = np.abs(np.c_[q @ t, q @ d]) - (half - turn)
-        side = np.hypot(*np.maximum(plan, 0).T) + np.minimum(plan.max(1), 0) - turn
-        swell = (np.linalg.norm((p - (*c[:2], top - 2.1)) / (1, 1, 1), axis=1) - 2.1)                # the top is part of a ball
-        out_, r = np.c_[side, np.maximum(swell, foot - p[:, 2])] + .3, .3                          # edges rounded by .3
-        return np.hypot(*np.maximum(out_, 0).T) + np.minimum(out_.max(1), 0) - r
-
-    reach = np.array([1.8, 1.8])
-    out = [Stroke(Shape(block, np.array([[*(c[:2] - reach), foot - .1], [*(c[:2] + reach), top + .1]])), blend=.05)]
-    out.append(Stroke(rod([at(1.2, -.5, z0 + 1.4), at(1.2, .05, z0 + .95), at(1.2, .45, z0 + .45)], [.14, .27, .14]), 'cut', .04))
-    return out
+    reach = np.array([1.7, 1.7])
+    nick = lambda side, z: tuple(c + 1.34 * d + side * np.array([-d[1], d[0], 0]) + (0, 0, z))
+    return [Stroke(Shape(post, np.array([[*(c[:2] - reach), z0], [*(c[:2] + reach), z1 + .1]])), blend=.06),
+            Stroke(rod([at(-.5, z1 + .02), at(.02, z1 - .02), at(.28, z1 - .1)], [.84, 1.1, 1.22]), blend=.12),       # the ball, its heavy end outside
+            Stroke(rod([nick(-.4, z0 + 1.0), nick(0, z0 + .66), nick(.4, z0 + .4)], [.07, .15, .07]), 'cut', .04)]
 
 
 # ---------------------------------------------------------------- what the shoulder's photo gives
@@ -175,7 +169,7 @@ R_OUT = [13.3, 13.25, 13.05, 13.1, 13.25, 13.5, 13.65, 13.7, 13.5]      # on its
 CROWN = .85                                           # the edges lie this much lower: sf48-154-10c shows them thin
 HALF_WIDTH = [2.65, 2.8, 3.3, 3.8, 4.2, 5.0, 6.7, 7.9, 7.9]
 TOP_Y = [0, 2.0, 3.3, 5.0, 7.6, 9.0]                  # the shield's upper edge: its height over |y|
-TOP_Z = [6.9, 6.0, 4.6, 4.45, 5.1, 5.1]
+TOP_Z = [6.7, 5.9, 4.7, 4.55, 5.15, 4.9]                # the outer corners rounded down: no point towards the finger
 
 
 def along(table, phi):
@@ -189,12 +183,15 @@ def band_distance(p):
     phi = np.degrees(np.arctan2(np.abs(x), -z))
     r_in, r_out, hw = (along(t, phi) for t in (R_IN, R_OUT, HALF_WIDTH))
     r_out = r_out - CROWN * np.minimum(np.abs(y) / hw, 1) ** 2
+    top = z - PchipInterpolator(TOP_Y, TOP_Z)(np.minimum(np.abs(y), TOP_Y[-1]))        # one flowing edge, no corners
+    near = np.maximum(np.clip(1 + top / 1.3, 0, 1), np.clip((np.abs(y) - hw + .9) / .9, 0, 1) * np.clip((phi - 78) / 14, 0, 1))
+    r_in = np.minimum(r_in + .5 * near ** 2, np.maximum(r_out - .7, r_in))         # the edge rolls back from the finger, .7 of it left
+    r_out = np.maximum(r_out, r_in + .25)
     half = (r_out - r_in) / 2
     u, w = np.abs(r - (r_out + r_in) / 2) / half, np.abs(y) / hw
     n = np.where(r < (r_out + r_in) / 2, 7.0, 3.2)                       # flat inside, as the photo's, with softened edges
     d = ((u ** n + w ** n) ** (1 / n) - 1) * np.minimum(half, hw)
-    top = z - PchipInterpolator(TOP_Y, TOP_Z)(np.minimum(np.abs(y), TOP_Y[-1]))        # one flowing edge, no corners
-    k = .35
+    k = .7 + .5 * np.clip((np.abs(y) - 5) / 2.5, 0, 1)                        # the outer corners in a wider round; the elbows rest on them
     return np.maximum(d, top) + np.maximum(k - np.abs(d - top), 0) ** 2 / (4 * k)
 
 
@@ -367,7 +364,7 @@ CAP_LIFT = .32                        # the cap stands this much proud of the fa
 
 def jaw(z):
     """The share of the egg's width left at height z over its middle: it draws in from the cheeks to a round chin."""
-    return 1 - .39 * np.clip(-np.asarray(z, float) / HEAD_HALF[2], 0, 1) ** 1.35
+    return 1 - .32 * np.clip(-np.asarray(z, float) / HEAD_HALF[2], 0, 1) ** 2
 
 
 def lean(sx, x, y, z):
@@ -418,9 +415,8 @@ def head_distance(p):
 
 
 def face(sx):
-    """A long narrow face drawn with few cuts, as sf48-154-10a and 48.154.10 show it: smooth flat cheeks, a straight wedge of a
-    nose that comes down from the brim, a slot over each flat eye and a line under it, a drilled pupil, a short mouth between two
-    upright ticks; round it all the coif's rim."""
+    """A broad, calm face, as sf48-154-10a and 48.154.10 show it: round cheeks and chin, a low heavy brow right under the cap, full
+    lids over the eyes, a drilled pupil, a short straight nose, the mouth one short cut; round it all the coif's rim."""
     out = []
     turn = np.radians(np.linspace(-14, 194, 31))
     b, c = HEAD_HALF[1] * .85, HEAD_HALF[2] * .86
@@ -428,18 +424,20 @@ def face(sx):
            for t in turn]
     out.append(drawn(sx, rim, .2, .03, blend=.1))
     out.append(drawn(sx, [(a, 11.03 + .1 * a) for a in np.linspace(-3.2, 3.2, 9)], .17, .08, blend=.08))         # under the brim
-    for side in (1, -1):                                                       # the eye lies a little back
-        out.append(Stroke(Ball(spot(sx, side * 1.4, 9.15, .2), (.38, 1.0, .75)), 'cut', .3))
-    out.append(drawn(sx, [(0, 10.6), (0, 9.9), (0, 9.2), (0, 8.5), (0, 7.85)], [(.14, .34), (.22, .3), (.3, .34), (.36, .44), (.4, .6)], -.12, 'add', .34))
+    for side in (1, -1):                                                       # the eye lies a little back, the cheek swells under it
+        out.append(Stroke(Ball(spot(sx, side * 1.35, 9.2, .2), (.34, .95, .62)), 'cut', .3))
+        out.append(Stroke(Ball(spot(sx, side * 1.5, 7.75, -.72), (.95, 1.1, 1.0)), blend=.5))
+    out.append(Stroke(Ball(spot(sx, 0, 6.1, -.62), (.8, .9, .62)), blend=.4))                              # the chin
+    out.append(drawn(sx, [(0, 9.9), (0, 9.2), (0, 8.6), (0, 8.05)], [(.2, .3), (.24, .26), (.34, .32), (.48, .4)], -.14, 'add', .3))
     for side in (1, -1):
         def at(*q, k=side):
             return [(k * a, z) for a, z in q]
-        out.append(Stroke(Ball(spot(sx, side * 1.38, 9.06, -.36), (.4, .84, .42)), blend=.05))                # the flat eye
-        out.append(drawn(sx, at((.7, 9.72), (1.05, 9.92), (1.5, 9.96), (2.15, 9.74)), [.1, .22, .22, .1], -.1, blend=.06))
-        out.append(drawn(sx, at((.66, 8.6), (1.1, 8.4), (1.6, 8.4), (2.2, 8.64)), [.09, .17, .17, .09], -.1, blend=.06))
-        out.append(Stroke(Ball(spot(sx, side * 1.38, 9.06, .06), (.2, .22, .16)), 'cut', .04))                # the pupil
-        out.append(drawn(sx, at((.82, 7.9), (.86, 7.3), (.8, 6.7)), [.08, .12, .07], .01, blend=.04))        # the tick beside the mouth
-    out.append(drawn(sx, [(-.5, 7.1), (0, 7.04), (.5, 7.1)], [.09, .15, .09], .02, blend=.04))
+        out.append(drawn(sx, at((.3, 9.95), (.95, 10.12), (1.7, 10.1), (2.4, 9.8)), [.2, .27, .27, .18], -.06, 'add', .2))        # the brow
+        out.append(Stroke(Ball(spot(sx, side * 1.35, 9.12, -.34), (.42, .8, .44)), blend=.05))                # the eye
+        out.append(drawn(sx, at((.56, 9.14), (.9, 9.42), (1.4, 9.5), (1.85, 9.38), (2.2, 9.1)), [.1, .15, .17, .15, .1], -.06, 'add', .06))     # its lid
+        out.append(drawn(sx, at((.66, 8.72), (1.1, 8.55), (1.6, 8.55), (2.1, 8.74)), [.07, .12, .12, .07], -.08, blend=.06))
+        out.append(Stroke(Ball(spot(sx, side * 1.35, 9.06, .08), (.2, .2, .15)), 'cut', .04))                # the pupil
+    out.append(drawn(sx, [(-.66, 7.12), (0, 7.04), (.66, 7.12)], [.1, .17, .1], .1, blend=.04))
     return out
 
 
@@ -475,7 +473,7 @@ def figure(sx):
     egg[1 if sx < 0 else 0, 0] = -9.2 if sx < 0 else 9.2
     out = [
         Stroke(Shape(head_distance, egg), blend=.2),
-        Stroke(rod([(sx * 11.95, -.1, 7.2), (sx * 12.3, 0, 4.4)], [1.6, 1.15]), blend=.5),            # neck, into the band
+        Stroke(rod([(sx * 12.1, -.1, 7.2), (sx * 12.8, 0, 4.7)], [1.5, .85]), blend=.5),            # neck, into the band
         # the collar's point under the chin
         Stroke(Limb([(sx * 12.75, -.1, 5.9), (sx * 13.1, 0, 4.9), (sx * 13.45, 0, 3.7)], [(2.6, .9), (1.6, .75), (.3, .4)],
                     (0, 1, 0), 2.4), blend=.2)]
@@ -488,7 +486,7 @@ def figure(sx):
 # (pixel of sf48-154-10a, distance from the axis); sy 1 is the photo's right
 WING = {1: [((500, 556), 12.0), ((540, 592), 12.75), ((585, 632), 13.1), ((628, 668), 13.15), ((662, 692), 12.85)],
         -1: [((290, 534), 12.0), ((250, 553), 12.55), ((212, 575), 12.9), ((178, 600), 12.85), ((158, 622), 12.6)]}
-WING_HALF = {1: [1.2, 1.24, 1.2, 1.05, .75], -1: [1.42, 1.32, 1.22, 1.05, .72]}
+WING_HALF = {1: [1.2, 1.24, 1.2, 1.0, .5], -1: [1.42, 1.32, 1.22, 1.0, .5]}
 
 
 def wing(sx, sy):
@@ -503,7 +501,8 @@ def wing(sx, sy):
     normal = np.cross(run, across)
     normal *= np.sign(normal[:, :1] * sx)
     half = np.array(WING_HALF[sy])
-    out = [Stroke(Limb([tuple(q) for q in p], [(h, .62) for h in half], [tuple(a) for a in across], 4.0), blend=.3)]
+    out = [Stroke(Limb([tuple(q) for q in p], [(h, .62) for h in half], [tuple(a) for a in across], 4.0), blend=.3),
+           Stroke(Ball(tuple(p[-1] - normal[-1] * .12), (.86, .86, .86)), blend=.25)]                          # the elbow, round
 
     def at(t, w, lift):
         """t along the strap 0..1, w across it -1..1, on its outer face."""

@@ -23,8 +23,10 @@ LAND = .25                                  # mm of metal between two cuts, at t
 SHIFT = .2                                  # mm a cut may lie off the photo's, to keep LAND
 HAIR = .022                                 # half the finest cut
 BORDER = .62                                # the quatrefoil's band, its width
-GROUND_DEEP, LONG_DEEP, FINE_DEEP, LACE_DEEP, SPIRAL_DEEP = .30, .22, .12, .17, .24
-LOBES_FALL = -.55, -1.1                     # the lobes' own metal: next to the bands, and at the rim
+GROUND_DEEP, FINE_DEEP, LACE_DEEP, SPIRAL_DEEP = .30, .12, .17, .24
+LEAF = -.30, -.42                           # the lobes' rolled leaves: on their middle, and where they meet the plate's rim
+PIT_DEEP, PIT_LIP = -1.25, .34              # the small pits' floor; mm their wall takes to get there
+LOOP_UP = .34                               # the loops and crossings lie this much higher than first read: in both photos level with the leaves
 OPEN = -9.0
 # the plate's outline, on the photo's own edges: its right half is the wider one
 SLAB = [(12.75, -.05), (7.25, 11.2), (-6.35, 11.2), (-12.4, -.1), (-6.6, -10.85), (7.2, -10.85)]
@@ -111,23 +113,6 @@ def runs(ok):
     return [r for r in np.split(np.arange(len(ok)), np.where(np.diff(ok.astype(int)) != 0)[0] + 1) if ok[r[0]]]
 
 
-def long_stroke(q, w, ground, others):
-    """One unbroken edge line of a stem. Beside a cut-back patch it keeps LAND of metal or runs into the patch's own edge, which
-    then draws the stem; it ends only where another long line leaves no room."""
-    q = evenly(q)
-    d, i = cKDTree(ground).query(q)
-    need, away = LAND + w * 1.5 - d, (q - ground[i]) / np.maximum(d, 1e-6)[:, None]
-    joins = median_filter((need > SHIFT * .75).astype(int), 61, mode='nearest') > 0        # a short touch is no run-in
-    off = np.where(joins[:, None], -d[:, None] * away, np.clip(need, 0, SHIFT)[:, None] * away)
-    q = eased(q + gaussian_filter(off, (13, 0), mode='nearest'), .2)
-    g = graver(q, w)
-    o = np.vstack(others)
-    d, i = cKDTree(o[:, :2]).query(q)
-    left = runs(d - o[i, 2] - g[:, 2] >= LAND)
-    best = max(left, key=len, default=())
-    return graver(q[best], w) if len(best) * STEP > .5 else None
-
-
 def kept(strokes, taken):
     """The strokes: one too near one before it moves over (at most SHIFT), then runs finer, and ends where even a hair line
     would leave less than LAND."""
@@ -179,26 +164,71 @@ def ticks(ring, outward, pitch, near, out_):
     return [np.c_[np.linspace(ring[i] + near * n[i], ring[i] + out_ * n[i], 24), np.full(24, .04)] for i in at]
 
 
+def lights():
+    """Where light comes through: small rounded holes, each at its place in one of the two museum views."""
+    out = np.full(X.shape, -9.0)
+    for _, x, y, a, b, deg in LINES['light']:
+        c, s = np.cos(np.radians(deg)), np.sin(np.radians(deg))
+        u, v = (X - x) * c + (Y - y) * s, (Y - y) * c - (X - x) * s
+        out = np.maximum(out, b - np.hypot(np.maximum(np.abs(u) - (a - b), 0), v))
+    return out
+
+
 def openwork(inside):
-    """The centre's metal without its cuts: bands over the lobes' ground, thirteen windows with walls that lean in."""
-    hole, rings = np.zeros(X.shape, bool), [curve(ring, True) for ring in LINES['holes']]
+    """The centre's metal without its cuts: one sheet of rolled leaves from the bands to the rim, pits sunk in it, a small hole in
+    the floor of those that show light, the loops and crossings standing in them."""
+    pit, rings = np.zeros(X.shape, bool), [curve(ring, True) for ring in LINES['holes']]
     for ring in rings:
-        hole |= mask(ring)
-    deep = signed(rings, hole) - .05
-    hole = deep > 0
-    high = LOBES_FALL[1] + (LOBES_FALL[0] - LOBES_FALL[1]) * np.sin(np.clip(far(inside) / 1.6, 0, 1) * np.pi / 2)
-    high -= .12 * np.exp(-np.clip(-deep, 0, None) / .12)
-    high = np.where(hole, np.where(deep > .42, OPEN, -.95 - 1.6 * np.clip(deep / .42, 0, 1)), high)
+        pit |= mask(ring)
+    deep = signed(rings, pit)
+    roll = np.sin(np.clip(far(inside) / .9, 0, 1) * np.pi / 2)
+    leaf = LEAF[1] + (LEAF[0] - LEAF[1]) * roll
+    t = np.clip((deep + .1) / (PIT_LIP + .1), 0, 1)                              # a rounded lip, a slanting wall, a flat floor
+    high = leaf + (PIT_DEEP - leaf) * t * t * (3 - 2 * t)
+    through = lights()
     for name, band in LINES['bands'].items():
         c = curve(band)
+        if name[0] in 'ux':
+            c[:, 3] += LOOP_UP
+        if name.startswith('lobe'):
+            c[:, 3] = np.maximum(c[:, 3] + .1, LEAF[1] - .05)
+        if name.startswith('strap'):
+            c[:, 3] = np.maximum(c[:, 3], LEAF[1])
         d, i = cKDTree(c[:, :2]).query(np.c_[X.ravel(), Y.ravel()], distance_upper_bound=1.5)
         ok = np.isfinite(d)
         u, stout = d[ok] / c[i[ok], 2], name[0] in 'ux'
-        top, side = np.full(X.size, OPEN), 8.0                                # the band's sides fall steeply, all alike
-        top[ok] = np.where(u < 1, c[i[ok], 3] - (.42 if stout else .2) * (1 - np.sqrt(np.clip(1 - u ** (3.4 if stout else 2.6), 0, 1))),
+        top, side = np.full(X.size, OPEN), 6.0                                # the band's sides fall steeply, all alike
+        top[ok] = np.where(u < 1, c[i[ok], 3] - (.42 if stout else .2) * (1 - np.sqrt(np.clip(1 - u ** (2.6 if stout else 2.6), 0, 1))),
                            c[i[ok], 3] - (.42 if stout else .2) - side * (d[ok] - c[i[ok], 2]))
         high = np.maximum(high, top.reshape(X.shape))
-    return high
+    return np.where((through > 0) & (high < PIT_DEEP + .35), OPEN, high)
+
+
+def stems(room):
+    """(height over the plate's face, the lines along them): the six fields' stems as raised, rounded bands on a lowered ground.
+    room: mm inside the field."""
+    high, lines = np.full(X.shape, -GROUND_DEEP), []
+    every = [s for field in LINES['stems'].values() for s in field] + [[[x - .01, y, r], [x + .01, y, r]] for x, y, r in LINES['eyes']]
+    for stem in every:
+        c = curve(stem)
+        if len(stem) > 2:
+            c = np.c_[eased(c[:, :2], .12), np.interp(np.linspace(0, 1, len(eased(c[:, :2], .12))), np.linspace(0, 1, len(c)), c[:, 2])]
+        d, i = cKDTree(c[:, :2]).query(np.c_[X.ravel(), Y.ravel()], distance_upper_bound=.6)
+        ok = np.isfinite(d)
+        u = d[ok] / c[i[ok], 2]
+        top = np.full(X.size, -GROUND_DEEP)
+        fall = np.clip((.17 - c[:, 2]) / .05, 0, 1) * .25
+        sink = np.maximum(fall, gaussian_filter(fall, 15, mode='nearest'))[i[ok]]        # the pointed ends run down into the ground
+        top[ok] = -GROUND_DEEP + (GROUND_DEEP - sink) * np.clip(1 - u ** 3, 0, 1) ** (1 / 2.2)
+        high = np.maximum(high, top.reshape(X.shape))
+        broad = runs(c[:, 2] >= LAND + .03)
+        best = max(broad, key=len, default=())
+        if len(best) * STEP > 1.2:
+            t = np.gradient(c[:, :2], axis=0)
+            n = np.c_[t[:, 1], -t[:, 0]] / np.linalg.norm(t, axis=1)[:, None]
+            off = gaussian_filter(np.clip(c[:, 2] - LAND - .04, 0, None), 20)
+            lines.append(graver((c[:, :2] + off[:, None] * n)[best], .036))
+    return np.where(room > 0, np.where(room < .05, high * np.clip(room / .05, 0, 1), high), 0), lines
 
 
 @lru_cache(maxsize=1)
@@ -236,30 +266,16 @@ def drawing():
     outline = evenly(np.vstack([SLAB, SLAB[:1]]))
     high = engraved(high, ticks(outline, -1, .5, -.05, RIM - .1), .13, slab & (edge < RIM), .04)
 
-    # the cut-back ground: crisp edges, pointed tails, an even punched floor
-    room = ~q & (out_ > BORDER + .07 + LAND) & (edge > RIM + .07 + LAND)
-    g = np.zeros(X.shape, bool)
-    for patch in LINES['ground']:
-        one = mask(patch) & room
-        g |= one & (far(~g) > LAND + .01) if g.any() else one
-    g = ~(far(~(far(g) > .05)) > .055)                              # no sliver finer than a tool
-    edges = [(c + .5) * MAP - HALF for c in find_contours(gaussian_filter(g.astype(float), 1.6), .5)]
-    depth = signed(edges, g)
-    high = np.where(depth > 0, -GROUND_DEEP * np.clip(depth / .09, 0, 1), high)
-    punch = np.cos(2 * np.pi * (X + .5 * Y) / .16) * np.cos(2 * np.pi * Y * .866 / .16)
-    high += np.where(depth > 0, .022 * punch * np.clip((depth - .05) / .05, 0, 1), 0)
-    rims = [np.c_[(c + .5) * MAP - HALF, np.full(len(c), .07)] for part, at in ((out_ * ~q, BORDER), (edge, RIM))
-            for c in find_contours(part, at) if len(c) > 400]
-    lines = list(rims)
-    border = np.vstack(edges)
-    for stroke, w in LINES['long']:
-        one = long_stroke(stroke, w, border, lines)
-        lines += [] if one is None else [one]
-    fine = kept([(s, w * .85) for s, w in LINES['short']], [np.c_[e, np.zeros(len(e))] for e in edges] + lines)
-    field = ~q & (out_ > BORDER - .1) & (edge > RIM - .1)
-    for cuts_, deep, half in ((lines[len(rims):], LONG_DEEP, .05), (fine, FINE_DEEP, .038)):
-        high = np.where(field, np.minimum(high, -deep * np.clip(-beside(cuts_) / half, 0, 1)), high)
-    return high, g, whole, lines[len(rims):] + fine + cuts + spirals
+    # the fields: raised stems on a lowered, punched ground
+    room = np.where(~q, np.minimum(out_ - BORDER - .07 - LAND, edge - RIM - .07 - LAND), -1)
+    field, lines = stems(room)
+    punch = np.cos(2 * np.pi * (X + .5 * Y) / .26) * np.cos(2 * np.pi * Y * .866 / .26)
+    field += np.where(room > .05, .035 * punch * np.clip((-GROUND_DEEP + .05 - field) / .03, 0, 1), 0)
+    high = np.where(room > 0, field, high)
+    high = engraved(high, lines, FINE_DEEP, room > 0, .036)
+    g = (room > 0) & (field < -GROUND_DEEP * .6)
+    return high, g, whole, lines + cuts + spirals
+
 
 
 def above(face, under, spared, lift=.05):
@@ -290,7 +306,7 @@ def above(face, under, spared, lift=.05):
     body = m3.Manifold(m3.Mesh64(points, faces.astype(np.uint64)))
     if body.status() != m3.Error.NoError or body.volume() <= 0:
         raise ValueError(f'the relief is not closed: {body.status()}, {body.volume():.3f}')
-    return body.simplify(.0012)
+    return body.simplify(.0018)
 
 
 def dark(under, band=.08):
