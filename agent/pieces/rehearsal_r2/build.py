@@ -69,6 +69,7 @@ def build(photo: Path, light: bool = False) -> Piece:
     beside = body.chain_room(hanging.link_rooms(hanging.LINK_ROOM + FEATHERS_OFF))
     bird, enamel = feathers.cut(bird, cam, feathers.leaves(photo), spare=[*body.cell_spares(), beside])
     bird, enamel = feathers.left_gold(bird, enamel)
+    bird, enamel = body.floored(bird, enamel, collar.above())
     bird = body.seat_pearls(_cast([bird], [seats.manifold_to_trimesh(collar.above()), *low.cuts, seats.manifold_to_trimesh(room)], 'bird with perch cells'))
     if light:
         bird = seats.manifold_to_trimesh(solids.only_body(seats.trimesh_to_manifold(body.hollow(bird)) - perch.light_bore(), 'light bird'))

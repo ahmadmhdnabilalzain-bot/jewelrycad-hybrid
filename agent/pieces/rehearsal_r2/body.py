@@ -126,6 +126,27 @@ def _ring(centre: np.ndarray) -> list:
     return [forms.Stroke(loop, blend=0.05), _rod(centre + inward * r, centre + inward * (r + 1.0) - [0, 0, 0.3], 1.1)]
 
 
+def floored(metal: trimesh.Trimesh, enamel: list, edge) -> tuple[trimesh.Trimesh, list]:
+    """No cell of the collar comes nearer to the head pearl's bed than its gold floor: what lies deeper is gold again. The
+    back's feathers also fell on the bed's own wall, where the pearl hides them: those cells are not cut at all, nor
+    are the back's cells within a wall of `edge`, what is cut off over the collar's upper edge."""
+    near, more = (bed('head', 0.05, SEAT_GAP + CELL_FLOOR + over) for over in (0, 0.002))
+    solid, out = _as_manifold(metal), []
+    for name, mesh in enamel:
+        cell = _as_manifold(mesh)
+        deep = cell ^ near
+        behind = np.array(cell.bounding_box()).reshape(2, 3).mean(0)[2] < 0
+        if deep.volume() > 1e-4 or (behind and cell.min_gap(edge, 1.0) < CELL_FLOOR):
+            left = cell - near
+            if left.volume() < CELL_LEFT * cell.volume() or behind:
+                middle = np.array(cell.bounding_box()).reshape(2, 3).mean(0)
+                solid = solid + cell + cell.translate(-middle).scale([1.03] * 3).translate(middle)
+                continue
+            solid, cell = solid + (cell ^ more), left
+        out.append((name, _as_mesh(cell)))
+    return _as_mesh(solid), out
+
+
 def mount_work(cut: bool = True) -> list:
     """The one gold form of the body, before any enamel cell. cut: with the rooms of its two pearls."""
     gold = forms.Stroke(Pillow(GOLD_OUTLINE, -4.6, -0.9, 1.5, roll=3.5, edge=0.12))
@@ -360,6 +381,7 @@ def mount() -> tuple[trimesh.Trimesh, object]:
 
 
 CREASE, CREASE_R = (1.25, -16.52, 0.81), 0.7           # between belly and leg: a cell there left a film of 0.017 mm behind it
+CELL_FLOOR, CELL_LEFT = 0.27, 0.6                       # gold under a cell over the head pearl, and the least share of a cell that may be left
 CELL_CLEAR = 0.26                                       # from a pearl to the first cell: a wall of 0.20 mm beside its bed
 
 

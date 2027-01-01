@@ -116,9 +116,8 @@ def cut(metal: trimesh.Trimesh, cam, laid: tuple[list, list], spare=()) -> tuple
                             depth=DEPTH_MM, barb_share=BARB_SHARE, grid=GRID_MM, engraved=ENGRAVED_MM, pointed=2)
 
 
-# a small cell beside each of these places would leave a film of 0.02 to 0.08 mm against its neighbour, the chain's room or
-# the thigh's edge: beside the two chain rings, under the collar, on the left thigh
-GOLD_AT = [(-6.60, -3.25, -0.47), (6.90, -1.42, 0.66), (-3.30, -1.13, 1.02), (-2.87, -13.63, 1.93)]
+# two small cells on the back whose wall against the next one would be thinner than 0.25 mm: a point inside each
+GOLD_AT = [(8.15, -4.30, -3.74), (2.55, -16.00, -3.50)]
 
 OVER = 1.03
 
