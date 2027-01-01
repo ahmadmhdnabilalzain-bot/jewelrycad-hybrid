@@ -12,14 +12,9 @@
   underside (metal alone, named so). Source lines for audit-10's and gaps-b's pictures (own renders, looked at).
 
 ## Tests and numbers
-- Merge 1: 191 of 191 run; reds fixed and rerun. audit-10 b9cc6092: 12 of 12 green (test_jeweller, test_render).
-- On e3266ea9: test_pieces, bench/test_crevices, cad/test_bracelet_line, cad/test_bracelet_station green with
-  render/.venv set up.
-- Red: tools/test_ci_shards, "a shard needs 1500 s", same on the lead's tip (test_nonring_job_earring alone).
-- Red: test_handed_over, identical on the lead's tip 811cedf2 alone: "OPEN: camera not proven ... 1.3% ... 1.3% allowed",
-  so the report is finalizing, not done.
-- Not run here: the rest of the ~356 files that reach a file both sides changed. The lead's full run covers them.
-- test_v_claw volumes renewed since 4d781fa8 (claws, places, diameter, height same; arc within sampling noise).
+- Merges: 191 of 191 run, reds fixed; audit-10 b9cc6092 12 of 12. On e3266ea9 pieces, crevices, both bracelet tests
+  green. Red then also on the lead's tip: test_ci_shards (1500 s shard), test_handed_over (camera 1.3 %).
+- test_v_claw volumes renewed since 4d781fa8 (arc within sampling noise).
 
 ## Open
 - V claw: from the side a solid folded plate over the whole head; a goldsmith's is a slim wedge narrowing downward.
@@ -47,8 +42,13 @@
   links must stay whole (shown_loss sees the metal gone) and the rest gives 0.19 g.
 - Coring: at 0.8 mm walls nothing (0.00 g both). At 0.5 mm walls an upper bound of 0.63 g line, 0.16 g station, in
   separate pockets of 7 mm3 at most, each needing an opening; not built.
-- NEXT: line box clasp per karat (18k cast; 14k, 21k, 22k tongue of 0.5 mm cold worked sheet, own strain limit, box
-  10 % over the smallest length; handover/night/reds.md on claude/night-reds, joints.box_clasp.measured_apart).
+- Box clasp per karat DONE (50d17d50): 18k cast as before (cast meshes bit-identical); 14k/21k/22k the tongue spring
+  is made of 0.5 mm cold worked sheet in a slot of its cast plate, laser soldered, box 10 % over the shortest.
+  Nine test files exit 0. Line signed at 14k: 14.48 g cast + 1.49 g made or bought, tongue "holds"; ONE failing:
+  stones.count 20, needs 21 (photo 26 +-5). 21k, 22k not signed.
+- OPEN: the longer box costs links at 170 mm. Line 14k/18k/21k/22k: 20/21/19/19 stones (needs 21). Tennis
+  28/28/26/24 (photo 28, +-5). Stones on the clasp box would give room back; not built. Check not loosened.
+- The hinged bangle still casts its tongue at every karat (box_clasp made=False).
 
 ## Thin bands on old builder outputs (scan, not looked at in a render)
 - Real skin, small (holes <= 0.04 mm3): rg173 end_a (0.00), rg188 culet (0.03-0.08), H2 culet (0.04-0.06).
