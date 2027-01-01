@@ -142,6 +142,7 @@ def sign(piece_id: str, photo: Path | None = None, trial: bool = False) -> dict:
             (out / f'{name}.log').write_text(run.stdout + run.stderr, encoding='utf-8')
             raise RuntimeError(f'{piece_id}: the {name} sign-off stopped with exit {run.returncode}; '
                                f'see {out / f"{name}.log"}')
+        print(f'{piece_id}: {name} done after {(time.monotonic() - started) / 60:.0f} min', file=sys.stderr, flush=True)
     signed = json.loads((out / 'standard.json').read_text(encoding='utf-8'))
     light = json.loads((out / 'lightweight.json').read_text(encoding='utf-8'))
     path = PIECES / piece_id / 'sign_off.json'

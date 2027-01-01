@@ -33,7 +33,7 @@ import export
 import lighten
 import seats
 
-from . import break_through, checklist, corrections as declared, shown_loss, split
+from . import break_through, checklist, corrections as declared, shown_loss, shut_opening, split
 from .piece import Piece
 
 CARAT_G = 0.2
@@ -116,6 +116,9 @@ def _signed(piece: Piece, out_dir: Path, photo, elements=None, corrections: tupl
             corrections = tuple(replace(c, excuses=False) for c in corrections)
             shown = None
     holes = None if photo is None else break_through.check(piece, photo, widened, corrections)
+    if holes is not None:
+        shut = shut_opening.check(piece, shut_opening.traced(elements), photo, corrections)
+        holes = holes | {k: [*holes[k], *shut[k]] for k in ('problems', 'notes')}
     if corrections:
         piece = replace(piece, remarks=(*piece.remarks, *(line for line in declared.for_customer(corrections)
                                                           if line not in piece.remarks)))
