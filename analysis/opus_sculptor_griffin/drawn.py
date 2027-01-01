@@ -33,7 +33,8 @@ def fold(px, h, full, back, high=1, **k):
 def folded(H, L, q, h, mm, k):
     """One fold added to the heights H on the photo's cells; q: its edge in cells, h: its height along it."""
     t = np.gradient(nd.gaussian_filter1d(q, 6, axis=0, mode='nearest'), axis=0); v, u = np.indices(H.shape); d, i = cKDTree(q).query(np.stack([u.ravel(), v.ravel()], 1), workers=-1); w = np.stack([u.ravel(), v.ravel()], 1)-q[i]; side = np.sign(t[i, 0]*w[:, 1]-t[i, 1]*w[:, 0])*L.ends[1]; d = d*k/mm*side
-    x = np.clip((d+.02)/L.wide, 0, 1); up = (1-(1-x)**2.3)**(1/2.3); b = np.clip((d-L.wide*.8)/L.ends[0], 0, 1); far = (h[i]*up*(1-b*b*(3-2*b))*(d > -.02)).reshape(H.shape); soft = nd.gaussian_filter(far, .12*mm/k); g = np.clip((d.reshape(H.shape)-.3)/.3, 0, 1); return H+far*(1-g)+soft*g      # away from its edge laid smooth: where the nearest place on a bent edge jumps it left a seam
+    along = lambda a: a if np.isscalar(a) else np.interp(i/max(len(q)-1, 1), np.linspace(0, 1, len(a)), a)      # a width may change along the edge
+    wide, back = along(L.wide), along(L.ends[0]); x = np.clip((d+.02)/wide, 0, 1); up = (1-(1-x)**2.3)**(1/2.3); b = np.clip((d-wide*.8)/back, 0, 1); far = (h[i]*up*(1-b*b*(3-2*b))*(d > -.02)).reshape(H.shape); soft = nd.gaussian_filter(far, .12*mm/k); g = np.clip((d.reshape(H.shape)-.3)/.3, 0, 1); return H+far*(1-g)+soft*g      # away from its edge laid smooth: where the nearest place on a bent edge jumps it left a seam
 @dataclass
 class Patch:
     view: str; outline: list; lines: list; fade: float = .3; bend: float = .35; hold: float = .03; near: float = .9; name: str = ''; cells: int = 4
