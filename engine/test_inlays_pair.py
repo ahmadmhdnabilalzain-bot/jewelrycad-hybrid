@@ -24,6 +24,7 @@ import photo_map
 from test_inlays import SPEC, build_piece, synthetic_photo
 
 GAP = 30.0  # mm between the two copies' centres along x (the dome is 25 mm across)
+VIEW = (15.0, 30.0, 10.0)  # where the synthetic photo is taken from
 
 
 def pair():
@@ -119,6 +120,33 @@ def lend(mesh, mask, rgb, spec, records):
     assert len(recs[1][2].stones) == 1 and "does not register" in recs[1][2].notes[-1]
 
 
+def pose_in_any_order(mesh, eyes, rgb, mask, spec):
+    """The pose must not be luck of the sample points, which follow the order of the faces: six shuffles of each body,
+    and the order as split, each within 5 degrees of the view the photo was taken from, its eyes within 0.3 mm."""
+    parts, masks = inlays.split_copies(mesh, mask, 2)
+    planted = J.view_rotation(*VIEW)
+    across = [float((p.bounds.mean(0) @ planted.T)[0]) for p in parts]  # which photo object each body made
+    masks = sorted(masks, key=lambda m: np.nonzero(m)[1].mean())
+    masks = [masks[int(x > min(across))] for x in across]
+    spec1 = inlays.per_copy(spec, 2)
+    wrong = []
+    for k, (part, m) in enumerate(zip(parts, masks)):
+        for seed in (None, 0, 1, 2, 3, 4, 5):
+            body = part
+            if seed is not None:
+                order = np.random.default_rng(seed).permutation(len(part.faces))
+                body = trimesh.Trimesh(part.vertices.copy(), part.faces[order], process=False)
+            pose = photo_map.fit_pose(body, rgb, None, mask=m)
+            off = photo_map._rot_angle(pose.R, planted)
+            plan = inlays.place(body, pose, inlays.detect(rgb, pose.mask, spec1), spec1, None, rgb)
+            cs = np.array([s.centre for s in plan.stones])
+            seat = [round(float(min(np.linalg.norm(cs - e, axis=1))), 3) for e in eyes[k]] if len(cs) == 2 else len(cs)
+            print(f"body {k} order {seed}: {off:.1f} degrees off, eye seats {seat}, edge {pose.edge}", flush=True)
+            if off > 5.0 or len(cs) != 2 or max(seat) > 0.3:
+                wrong.append((k, seed, round(off, 1), seat))
+    assert not wrong, wrong
+
+
 def main():
     link_rim()
     one_plaque()
@@ -136,8 +164,9 @@ def main():
 
     mesh, eyes = pair()
     assert len(mesh.split(only_watertight=False)) == 2
-    rgb = synthetic_photo(mesh, np.vstack(eyes), view=(15.0, 30.0, 10.0), size=900)
+    rgb = synthetic_photo(mesh, np.vstack(eyes), view=VIEW, size=900)
     mask = photo_map.photo_mask(rgb, None)
+    pose_in_any_order(mesh, eyes, rgb, mask, {**SPEC, "view": {"angle": "three_quarter", "copies": 2}})
     split = inlays.split_copies(mesh, mask, 2)
     assert split is not None and len(split[0]) == 2 and len(split[1]) == 2
 

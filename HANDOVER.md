@@ -8,7 +8,39 @@ Read in this order: this page; [handover/CHAT.md](handover/CHAT.md) (every messa
 [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #120); [handover/sessions/](handover/sessions) (one page a session:
 hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.md). Older detail: [handover/HISTORY_2026-12-23.md](handover/HISTORY_2026-12-23.md).
 
-## Newest state: 1 January, 05:50 UTC (read this first; the 04:55 state below it holds where not replaced)
+## Newest state: 1 January, 09:10 UTC (read this first; the 07:30 state below it holds where not replaced)
+
+- **Merged and tested here:** parts 2, piece-3, the pool (count 4's and count 5's answers, subjects A), checks, reds' light hinged bangle and the clasp's spring by karat, parts 2's pose of an earring pair.
+  In the next package (being tested): seat gate 1c0d9bac (set gold over cast gold is refused), pool subjects A ad80f07, shown_loss eleven times faster, the auto band's lip 031bfd46.
+  With these, all three reds of CI run 53094888943 are mended; dispatch CI when both packages are in. 76 shards.
+- **r1 signet** signed at 24c28898, judged by judge-5 (A, B, C closed) and judge-7 (fresh): same piece yes, luxury not yet: lower ends of the windings, knobs, ripple in the engraved walls; the oval on the
+  finger side is mended (50f8fd16). The lead asked for a third core opening in the light foot. Pictures to the lead, then one signing, then both judges close their own.
+- **Yes to signing given:** pendant met447021 c560d779 (collar facets 0.15), seal met453205, Gulf earring met451068 8b4fcec4, ram met547771, scrollband 85df00ae (arms under the collar),
+  ring008 85df00ae after two touches. Next new piece: Ottoman hinged bracelet, Met 444653 (piece-1), its reading comes to the lead before it is built.
+- **Studs and hoops in a soft lobe** (`engine/bench/lobe.py`, piece-8): N6, a finished piece, leans 10 to 18 degrees with a 5 mm back and 6 to 11 with a 10 mm one, limit 10. Table ordered; the sheet must name
+  the support back and the lean. N6 stays in the record with this open.
+- **Box clasp tongue:** 18k cast as drawn; 14k, 21k and 22k made from rolled sheet and soldered on, own line in the parts list (reds and merge-b build it).
+- **glbr0031:** each link its own casting (28), strap closed by 29 caps with two laser welds, slit 0.36, lies flat. Two of its tests still describe the old way (`test_the_links_of_one_casting_stay_apart`,
+  `test_the_castings_with_their_wires_are_the_whole_bracelet`): they change only with the founder's yes. The questions of 07:30 about 0.1 mm gaps are withdrawn, solved by drawing.
+- **Pool subjects A:** on 40 new questions written by another session's helper, missing or hidden 14 before, 4 after (10 %); region weakest, being worked kind by kind. Wrong 0.
+- **Waiting for the founder:** the two bracelet tests, the griffin's clay rebuild, an Arabic reader for the seal, N5's files in public, the panther's origin, Wikimedia Commons.
+
+## Earlier state: 1 January, 07:30 UTC (the 05:50 state below it holds where not replaced)
+
+- **Merged: parts 5382e2de, piece-1 1a340ed0, seat gate 24c96a8a**; joint tests green here. CI run 53094888943 (c14819d7, before this merge) has three reds, all real and all shown by the one
+  order of faces in `engine/shells.py`: `test_reading_heads` (auto band of rg154 leaves a 0.09 mm lip beside a pave seat; reds session), `test_inlays_pair` (pose of an earring pair: the right view
+  is not among six outline picks; parts 2), `bench/test_crevices` (split kept its edge tables in memory; mended on this tip, 252 to 72 bytes a face). Dispatch CI again when the first two are in.
+- **Judged tonight:** ring008 aa04faf9 (judge-4, judge-5): only both shoulders left. Pendant met447021 37cbb163 (judge-5, judge-6): openings beside the stem (sign-off refuses at 0.74) and the
+  collar's 16 to 20 facets left; it needs a judge who never saw it (judges 1, 3, 5, 6 have). Owl b8b48091: cups round the eyes still small washers, back with piece-5, not signed.
+- **rg230** 74747181 signed, stone set right; collet to grow to 2.11 mm so that wax printers take the lip (0.285), then judges.
+- **glbr0031:** every link its own casting (28 of one file), slit near 0.22 (photo 0.09 to 0.16). Two of its tests may change only with the founder's yes: 0.2 to 0.1 mm between links in wear and "fully flat";
+  0.3 to 0.1 mm between safety strap and clasp box.
+- **Set gold:** `claws.press` (claude/night-seat-gate f1d52bf7) bends cast claws and adds nothing. Ruled: the sign-off refuses set gold over cast gold by more than 0.01 mm3 a stone; "set state not drawn" is a remark.
+  rg154, rg173 and rg193 (finished) never drew it: being measured.
+- **Knowledge pool, fresh count 5 (d392df45):** 20 of 300 missing (6.7 %; 1.2 % on questions asked before, 39.5 % on 43 new ones). Two sessions work by whole subjects (subjects a and b); then a fresh count.
+- **Next package:** reds e72bcf61 with parts 2 79f4506e (one `split._differs`, theirs), pool 5015ccaf and d392df45, piece-3 1b9a2ccb, checks bfd998fb, casting, seat gate.
+
+## Earlier state: 1 January, 05:50 UTC (the 04:55 state below it holds where not replaced)
 
 - **Tip c14819d7 + this page**; CI run 53094888943 is on c14819d7 (72 shards). New in it: notes on AI-made details, flat blind wells and thin wax walls told at the sign-off,
   `engine/shells.py`; the quick check measures the file that the caster gets. Joint tests green here. 25 stale test times replaced; four files stay over a shard's 900 s until

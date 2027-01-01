@@ -2,8 +2,7 @@
 bought pin, the sprung clasp), signed off as a finished piece. Planted faults: test_bangle_signoff_faults.py
 and test_bangle_signoff_undeclared.py.
 
-No light version yet, and the report says why: the scoop leaves a 0.08 mm V cut and a 0.20 mm wire in bangle_top, and
-the split check finds the lightened top half 0.12 mm off its lightened casting (bench.split.lighter_castings)."""
+The light version is signed too. It takes little (one shallow scoop in the bore, 0.2 % of the gold)."""
 from __future__ import annotations
 
 import sys
@@ -47,12 +46,10 @@ def pin_axis() -> tuple[float, float]:
     return (box[0] + box[3]) / 2, (box[2] + box[5]) / 2
 
 
-def test_the_default_hinged_bangle_passes_the_sign_off_and_says_why_there_is_no_lighter_one():
+def test_the_default_hinged_bangle_passes_the_sign_off_in_both_weights():
     rep = versions.two_versions(finished(), tempfile.mkdtemp())
     assert rep["standard"]["castable"], rep["standard"]["failing"]
-    # the light version: signed like the standard one, or refused with the reason said
-    assert rep["lightweight"]["castable"] if rep["lightweight"] else rep["lightweight_reason"], rep
-    print("light:", "signed" if rep["lightweight"] else rep["lightweight_reason"])
+    assert rep["lightweight"] and rep["lightweight"]["castable"], rep["lightweight_reason"]
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 # Names, initials, words and engraving on any piece; rows are in knowledge/decisions/.
 kind: lettering
 for: [motif.lettering, engraving, relief.sigil]
-asked: 'letters?\b|lettering|monogram|initials?\b|inscription|engrav(?:e|ing)|calligraph'
+asked: 'letters?\b|lettering|monogram|initials?\b|inscription|engrav(?:e|ing)|calligraph|verse|handwriting|hand[- ]?cut|(?:cut|engraved|scratched) (?:on|into|round)'
 places:
 - decision: strokes, joins and floors
   axes: [stroke width]
