@@ -194,10 +194,11 @@ def pockets(edge) -> list[tuple[np.ndarray, float]]:
     return found
 
 
-def dot(loop, at=None, sides=(4,)) -> tuple[np.ndarray, float] | None:
+def dot(loop, at=None, sides=(4,), hollow=HOLLOW) -> tuple[np.ndarray, float] | None:
     """(edge, off): a dot as the graver sets it, four (or three) corners with a slight hollow or swell between them, and
     how near nine tenths of the loop lie to it, mm; None when no such figure is within
-    DOT_OFF_MM. at: its corners read on the photo by eye, where wax or a shadow spoilt the loop; then it is always given."""
+    DOT_OFF_MM. at: its corners read on the photo by eye, where wax or a shadow spoilt the loop; then it is always given.
+    hollow: how far a side between corners read by eye may bend, as a part of its length; a star struck deep bends more."""
     p0 = even(loop, .01)
     n, best = len(p0), None
     tree = cKDTree(p0)
@@ -212,7 +213,7 @@ def dot(loop, at=None, sides=(4,)) -> tuple[np.ndarray, float] | None:
             if best is None or big > best[0]:
                 best = (big, pick)
         if at is not None:
-            return _drawn(p0, np.asarray(at, float))
+            return _drawn(p0, np.asarray(at, float), hollow)
         curves = []
         for a, b in zip(best[1], np.r_[best[1][1:], best[1][0] + n]):
             i = np.arange(a, b + 1)
@@ -239,15 +240,15 @@ def dot(loop, at=None, sides=(4,)) -> tuple[np.ndarray, float] | None:
     return None
 
 
-def _drawn(p0: np.ndarray, at: np.ndarray) -> tuple[np.ndarray, float]:
-    """A dot between corners read by eye: each side bends as the middle of the loop's own side does, by HOLLOW at most."""
+def _drawn(p0: np.ndarray, at: np.ndarray, hollow: float) -> tuple[np.ndarray, float]:
+    """A dot between corners read by eye: each side bends as the middle of the loop's own side does, by hollow at most."""
     o, sides = at.mean(0), []
     for a, b in zip(at, np.roll(at, -1, 0)):
         u = (b - a) / np.linalg.norm(b - a)
         v = np.array([-u[1], u[0]])
         x, y = (p0 - a) @ u / np.linalg.norm(b - a), (p0 - a) @ v
         mid = (abs(x - .5) < .22) & (y * np.sign((o - a) @ v) < .5 * abs((o - a) @ v))
-        most = HOLLOW * np.linalg.norm(b - a)
+        most = hollow * np.linalg.norm(b - a)
         bend = float(np.clip(np.median(y[mid]), -most, most)) if mid.sum() > 3 else 0.0
         t = np.linspace(0, 1, 25)[:-1]
         sides.append(a + t[:, None] * (b - a) + (4 * t * (1 - t) * bend)[:, None] * v)

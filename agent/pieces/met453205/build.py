@@ -23,6 +23,7 @@ import trimesh
 from PIL import Image
 from scipy import ndimage as nd
 from scipy.interpolate import PchipInterpolator
+from scipy.spatial import cKDTree
 from skimage import measure
 from skimage.morphology import disk, skeletonize
 
@@ -43,6 +44,7 @@ K, MIDDLE = writing.PX_PER_MM, (860.0, 832.0)
 LOOKS_UP = 10.0                          # degrees: the photo sees the plate's lower side, and the ring 1.5 % flat
 MARGIN = 0.32                            # mm from the border line to the plate's edge
 PLATE = size('plate')
+STAR = 0.24                              # how hollow a struck star's side is on the photo, part of its length
 EDGE = 0.18                              # the plate's edges are eased by this
 # The handle, read on both of the museum's other pictures (DP304313, sf1983-135-11b), each solved from the writing on the face:
 # the edges of the stem's narrow side stand on both, so they are placed by crossing the two views. mm under the face.
@@ -54,6 +56,7 @@ FOOT, LEAN = np.array([.23, .31]), np.array([-.46, -.34]) / 20           # the s
 BALL, BALL_AT, HOLE = (size('ball through the hole') / 2, size('ball across') / 2, size('ball along') / 2), 25.05, size('hole')
 BALL_MID = np.array([-.11, -.48])
 EGG, FULL = -.08, .65                    # the ball is a little slimmer towards its end, and fuller than an ellipsoid beside the hole
+LIP = .25                                # mm: the round on the hole's mouths
 HOLE_TURN = -62.0                        # degrees on the face's plane: the way the hole runs, square to the stem's wide sides
 MELT = 1.5                               # mm: how far the neck and the ball run into each other
 LEFT, RIM = size('light wall'), 1.2       # the light one: a panel in the stem's other flat, this left behind it, this border round it
@@ -125,10 +128,16 @@ def graved(photo) -> tuple:
     sharp = [tuple(p) for p in to_mm(np.array(edges.SHARP, float))]
     bowls = [(*to_mm(np.array([[x, y]]))[0], r / K) for x, y, r in edges.BOWLS]
     dots, out = [to_mm(np.array(q, float)) for q in edges.DOTS], []
+    pits = [np.r_[to_mm(np.array([p[:2]]))[0], np.array(p[2:]) / K] for p in edges.PITS]
     for q in traced_loops(photo):
         size_mm, middle = np.ptp(q, axis=0).max(), q.mean(0)
         mine = [d for d in dots if np.linalg.norm(d.mean(0) - middle) < .3] if size_mm < 1.2 else []
-        got = graver.dot(q, mine[0]) if mine else graver.dot(q) if size_mm < 1 and graver.area(q) > 0 else None
+        got = graver.dot(q, mine[0], hollow=STAR) if mine else graver.dot(q) if size_mm < 1 and graver.area(q) > 0 else None
+        pit = [p for p in pits if np.linalg.norm(p[:2] - middle) < .25] if size_mm < 1.2 else []
+        if pit:
+            t = np.linspace(0, 2 * np.pi, 97)[:-1]
+            p = pit[0][:2] + pit[0][2:] * np.c_[np.cos(t), np.sin(t)]
+            got = p, float(np.percentile(cKDTree(graver.even(p, .01)).query(q)[0], 90))
         if got is None:
             on = lambda p, r: np.linalg.norm(q - p[:2], axis=1).min() < r
             edge, moved = graver.fair(q, free=[p for p in smooth if on(p, p[2])], sharp=[p for p in sharp if on(p, .12)],
@@ -226,7 +235,7 @@ def handle() -> m3d.Manifold:
     Ring by ring down the stem: from the middle out, to where bar and ball, melted together over MELT, end."""
     a, tip = np.radians(HOLE_TURN), BALL_AT + BALL[2] - 1e-3
     turn = np.linspace(0, np.pi / 2, 25)
-    d = np.unique(np.r_[np.linspace(PLATE - .3, PLATE + .5, 9), np.linspace(PLATE + .6, 7.0, 12), np.linspace(7.05, 23, 320),
+    d = np.unique(np.r_[PLATE - .3, PLATE + .5 - .5 * np.sin(np.linspace(0, np.pi / 2, 48)), np.linspace(PLATE + .6, 7.0, 12), np.linspace(7.05, 23, 320),
                         tip - (tip - 23) * np.cos(np.linspace(0, np.pi / 2, 110))])
     even = np.arange(0, 30, .01)
     smooth = lambda rows, by: np.interp(d, even, nd.gaussian_filter1d(PchipInterpolator(*np.array(rows, float).T)(np.minimum(even, 24)), by / .01, mode='nearest'))
@@ -321,14 +330,30 @@ def _loft(rings: np.ndarray) -> trimesh.Trimesh:
 
 
 def hole() -> m3d.Manifold:
-    """The hole through the ball, its mouths eased for the cord."""
-    through, across, _ = BALL
-    r, lip, turn = HOLE / 2, .25, np.linspace(0, np.pi / 2, 25)
-    lat = np.linspace(0, np.pi / 2, 400)
-    half = float(np.interp(r + lip, across * np.sin(lat) ** FULL, through * np.cos(lat) ** FULL))
-    edge = [(r + lip * (1 - np.cos(t)), half - lip + lip * np.sin(t)) for t in turn]
-    side = [(0, -6), (r + lip, -6), *[(q, -w) for q, w in edge[::-1]], *edge, (r + lip, 6), (0, 6)]
-    return m3d.CrossSection([side]).revolve(160).rotate((0, 90, 0)).rotate((0, 0, HOLE_TURN)).translate((*BALL_MID, -BALL_AT))
+    """The hole through the ball. Each mouth's round runs from the wall into the ball's own skin, all the way round: the skin is an egg's,
+    so one lathe profile would stand off it by 0.05 on two sides."""
+    a, r = np.radians(HOLE_TURN), HOLE / 2
+    axis, side, up = np.array([np.cos(a), np.sin(a), 0]), np.array([-np.sin(a), np.cos(a), 0]), np.array([0, 0, 1.])
+    turn = np.linspace(0, 2 * np.pi, 361)[:-1]
+    ring, t = np.cos(turn)[:, None] * side + np.sin(turn)[:, None] * up, np.linspace(0, 1, 25)
+
+    def skin(far, way):
+        low, high = np.zeros(len(turn)), np.full(len(turn), 6.0)
+        for _ in range(45):
+            mid = (low + high) / 2
+            inside = _egg(np.r_[BALL_MID, -BALL_AT] + ring * far + way * mid[:, None] * axis) < 0
+            low, high = np.where(inside, mid, low), np.where(inside, high, mid)
+        return low
+
+    halves = []
+    for way in (1, -1):
+        at, slope = skin(r + LIP, way), (skin(r + LIP - .01, way) - skin(r + LIP + .01, way)) / .02
+        top = at + slope * LIP                                                # where the skin's own line meets the wall's
+        foot = top - np.hypot(LIP, slope * LIP)
+        bend = [((r + LIP * q * q), (1 - q) ** 2 * foot + 2 * q * (1 - q) * top + q * q * at) for q in t]
+        halves.append(bend + [(r + LIP + .5, at - slope * .5 + .02), (r + LIP + .5, np.full(len(turn), 8.0))])
+    rows = [(far, -high) for far, high in halves[1][::-1]] + halves[0]
+    return seats.trimesh_to_manifold(_loft(np.array([np.r_[BALL_MID, -BALL_AT] + ring * far + high[:, None] * axis for far, high in rows])))
 
 
 def blackened(photo) -> trimesh.Trimesh:

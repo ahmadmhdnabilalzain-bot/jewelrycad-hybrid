@@ -10,6 +10,7 @@ places where a person who reads the script must look.
 """
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -146,6 +147,8 @@ JOINED = [
     ([(1114, 1460), (1128, 1458), (1142, 1458), (1135, 1472), (1122, 1473), (1114, 1470)], 'a glint in the letter\'s blunt end'),
     ([(1000, 1531), (1031, 1526), (1019, 1551)], 'the dot\'s own lower wall, lit')]
 EDGES = [(p, True, 'wax or glare hides the edge of the cut') for p in edges.CUT] + [(p, False, 'a stain or shadow looks cut') for p in edges.BARE]
+EDGES += [([(x + a * math.cos(math.pi * k / 24), y + b * math.sin(math.pi * k / 24)) for k in range(48)], True, 'the pit\'s lit wall is part of the cut')
+          for x, y, a, b in edges.PITS]
 SPOT = np.array([(-11, -8), (11, -8), (11, 8), (-11, 8)])
 MENDS = tuple(Mend(tuple(map(tuple, SPOT + p)), True, 'a speck of wax or dust shines in the cut') for p in SPECKS) + tuple(Mend(tuple(p), add, why, sure) for rows, add, sure in ((CUT, True, True), (CUT_UNSURE, True, False), (BARE, False, True)) for p, why in rows) + tuple(Mend(tuple(p), add, why) for p, add, why in EDGES) + tuple(
     Mend(tuple(p), add, why) for rows, add in ((JOINED, True), (APART, False)) for p, why in rows)
