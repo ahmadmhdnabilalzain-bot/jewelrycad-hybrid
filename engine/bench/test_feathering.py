@@ -153,6 +153,24 @@ def test_a_bare_tip_stays_gold_and_the_cell_stays_pointed():
     assert feathering.layered(one, 4)[1]['enamel_green'].area() > cells['enamel_green'].area()
 
 
+def test_engraved_floors_carry_fine_lines_and_nothing_else_changes():
+    """The barbs go down from the floor: the rims, the cells' outlines and the top of the enamel stay as they are."""
+    leaves = [('enamel_green', feathering.leaf((200, 200), (60, 100)))]
+    plain, [(_, a)] = feathering.chase(block(), CAM, leaves, depth=.4, back=[])
+    cut, [(_, b)] = feathering.chase(block(), CAM, leaves, depth=.4, back=[], engraved=.08)
+    assert cut.is_watertight and not len(export.pinch_edges(cut))
+    assert abs(a.bounds[1] - b.bounds[1]).max() < .02 and abs(a.bounds[0][:2] - b.bounds[0][:2]).max() < .02
+    assert .04 < a.bounds[0][2] - b.bounds[0][2] < .10                          # as deep as asked, a little rounded by the grid
+    along = np.array([[0, y, 5.0] for y in np.arange(-1.6, 1.0, .03)])
+    lines = []
+    for metal in (plain, cut):
+        hit, ray, _ = metal.ray.intersects_location(along, np.tile([0, 0, -1.0], (len(along), 1)), multiple_hits=False)
+        z = hit[np.argsort(ray), 2]
+        off = z - np.polyval(np.polyfit(along[:, 1], z, 1), along[:, 1])
+        deep = np.sign(off[np.abs(off) > .01])                                 # 0.02 mm from crest to groove, or it is no line
+        lines.append(int((np.diff(deep) > 0).sum()))
+    assert lines[0] == 0 and lines[1] >= 5, lines
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

@@ -10,7 +10,7 @@ camera's rays; a cell's walls stand square to the skin, so on a flank they are a
 faces away takes `back`, or the same leaves mirrored. A leaf rises from its root to `lift` mm
 at its tip and drops there onto the next one; its rim stands proud of the enamel. A cell is `depth` mm deep and no wall
 between two cells is under `rim_mm`. A leaf of material None is chased gold. Skin seen edge-on and metal too thin for a
-cell take the leaf but no cell. Fish scales, petals on a calyx and fur locks are the same job with another outline.
+cell take the leaf but no cell. `engraved`: fine barbs cut that deep in the cells' floors, as under clear enamel. Fish scales, petals on a calyx and fur locks are the same job with another outline.
 """
 from __future__ import annotations
 
@@ -36,6 +36,7 @@ STEP_CLEAR_MM = 0.03    # a cell stays that far off the leaf above it, whose ste
 GROUND_MM = -0.08       # the relief dives under the old skin where no leaf lies, so the two never share a surface
 ROOT_SHARE, RIM_PROUD, KEEL = 0.10, 0.20, 0.15      # shares of the lift: height at the root, rim over enamel, middle ridge
 BARB_MM, BARB_SHARE = 0.32, 0.22                    # a gold leaf's chiselled lines: apart, and deep as a share of the lift
+FLOOR_BARB_MM, FLOOR_SLANT = 0.24, 0.8               # barbs under clear enamel: apart, and how far they run towards the tip
 FULL_FACING = 0.45      # cosine between skin and camera: from here to edge-on the relief fades out
 LEAST_FACING = 0.35     # flatter than this a leaf is drawn out nearly three times: it takes no cell
 # a pointed leaf in its own box (x, y in -0.5..0.5; +y is the way it points); the first point is its root
@@ -162,6 +163,7 @@ class _Relief:
         self.lo = np.floor(every.min(0) - pad)
         n = np.ceil(every.max(0) + pad - self.lo).astype(int) + 1
         height = np.full((n[1], n[0]), GROUND_MM)
+        self.lines = np.zeros_like(height)                          # 0..1: how deep the barbs of the cells' floors are cut
         for name, outline in reversed(leaves):
             a = np.floor(outline.min(0) - self.lo).astype(int) - 1
             b = np.ceil(outline.max(0) - self.lo).astype(int) + 2
@@ -183,12 +185,18 @@ class _Relief:
             h = lift * (ROOT_SHARE + (1 - ROOT_SHARE - KEEL) * along + KEEL * keel - sunk)
             window = (slice(a[1], b[1]), slice(a[0], b[0]))
             height[window] = np.where(on, h, height[window])
+            slant = (rel @ axis - FLOOR_SLANT * aside) / np.hypot(1, FLOOR_SLANT)      # barbs leave the middle towards the tip
+            self.lines[window] = np.where(on, 0.5 - 0.5 * np.cos(2 * np.pi * slant / (FLOOR_BARB_MM * px_per_mm)), self.lines[window])
         self.height = ndimage.gaussian_filter(height, SOFT_MM * px_per_mm)
 
     def at(self, px: np.ndarray, sharp: np.ndarray) -> np.ndarray:
         """The height at photo pixels; sharp 0..1: how much of it shows (0 on skin seen edge-on, which stays bare)."""
         high = ndimage.map_coordinates(self.height, (px - self.lo)[:, ::-1].T, order=1, mode='constant', cval=GROUND_MM)
         return GROUND_MM + sharp * (high - GROUND_MM)
+
+    def barbs(self, px: np.ndarray) -> np.ndarray:
+        """0..1: how deep a floor's barbs are cut at photo pixels."""
+        return ndimage.map_coordinates(self.lines, (px - self.lo)[:, ::-1].T, order=1, mode='constant')
 
 
 def _clear_of(pockets: m3d.Manifold, spared: list) -> m3d.Manifold:
@@ -291,29 +299,32 @@ def _pockets(skin: _Skin, cam: Camera, leaves, side: int, band: m3d.Manifold, ri
 
 
 def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth: float = 0.30, rim_mm: float = 0.18,
-          spare=(), back=None, tip_share: float = 0.0, barb_share: float = BARB_SHARE, grid: float = GRID_MM) -> tuple[trimesh.Trimesh, list]:
+          spare=(), back=None, tip_share: float = 0.0, barb_share: float = BARB_SHARE, grid: float = GRID_MM,
+          engraved: float = 0.0) -> tuple[trimesh.Trimesh, list]:
     """(metal with the raised leaves and their cells, [(enamel material, fill mesh)]).
     leaves: (material or None, outline in photo pixels, its root first), upper ones first: where two overlap, the earlier
     lies on top. back: the leaves of the skin that faces away from the camera, when they are not the same ones.
     spare: manifolds where the skin is not touched at all. tip_share: how much of each leaf stays bare gold at its tip.
-    barb_share: depth of a gold leaf's chiselled lines, as a share of the lift. grid: mm; finer draws cleaner edges."""
+    barb_share: depth of a gold leaf's chiselled lines, as a share of the lift. grid: mm; finer draws cleaner edges.
+    engraved: mm; the barbs cut in the cells' floors, below `depth`, which shine through clear enamel."""
     if not len(leaves):
         raise ValueError('feathering.chase: no leaves to lay')
     back = list(leaves if back is None else back)
-    skin = _Skin(metal, cam, [*leaves, *back], lift + depth, grid)
+    skin = _Skin(metal, cam, [*leaves, *back], lift + depth + engraved, grid)
     sharp = np.clip(np.abs(skin.facing) / FULL_FACING, 0, 1)
-    high = np.full(len(skin.facing), GROUND_MM)
+    high, lines = np.full(len(skin.facing), GROUND_MM), np.zeros(len(skin.facing))
     for side, laid in ((1, leaves), (-1, back)):
         if len(laid):
             here = skin.facing * side > 0
             relief = _Relief(laid, lift, rim_mm * cam.px_per_mm, cam.px_per_mm, tip_share, barb_share)
             high[here] = relief.at(skin.px[here], sharp[here])
+            lines[here] = relief.barbs(skin.px[here])
     raised = skin.raised(high)
     for s in spare:
         raised = raised - s
     full = repair.to_manifold(metal) + raised       # never (raised - body): its inner wall pinches on the old skin
 
-    band = (skin.raised(high + 0.1) - skin.raised(high - depth)) ^ skin.deep_enough(depth + KEEP_MM, lift)
+    band = (skin.raised(high + 0.1) - skin.raised(high - depth - engraved * lines)) ^ skin.deep_enough(depth + engraved + KEEP_MM, lift)
     fills, cut = [], full
     for side, laid in ((1, leaves), (-1, back)):
         for name, pockets in _pockets(skin, cam, laid, side, band, rim_mm, list(spare), tip_share):
