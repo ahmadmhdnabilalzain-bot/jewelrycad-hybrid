@@ -3,6 +3,7 @@
  "seconds": {
   "engine/bench/test_second_look.py": 185,
   "engine/test_wall_seeds.py": 17,
+  "engine/bench/test_banded_agate.py": 7,
   "engine/test_wall_seeds_n6.py": 483,
   "engine/test_wall_seeds_n6_rib.py": 529,
   "engine/test_paper_flow.py": 23,
@@ -386,7 +387,6 @@
   "engine/test_upright.py": 3,
   "engine/test_stone_count_line.py": 31,
   "engine/test_stone_held.py": 42,
-  "engine/test_wall_seeds.py": 887,
   "engine/test_stone_grains.py": 3,
   "engine/test_wax.py": 108,
   "engine/test_variations.py": 1,
