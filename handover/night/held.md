@@ -42,9 +42,14 @@ A faceted stone's collet at or above its lip floor with open air outside is no h
 the open line (test_planted_faults expects it).
 
 ## Do the three finished pieces hold their stones (measured, folders untouched; gold over the stone 10 % of the crown run)
-rg193 7 of 7 as cast. rg173 8 of 8: seven as cast, the bezel after its push (0.10 in). rg154 12 of 14:
-stones 6 and 8 (ends of the row) have gold over them on one side only, about 250 degrees bare (others about 96).
-The sign-off passes them: its pave rule counts 3 places, not the arc.
+rg193 7 of 7, rg173 8 of 8 (the bezel after its push), rg154 14 of 14 (row 90-96 deg bare, engine 96-103).
+CORRECTED: rg154 stones 6 and 8 were first told as not held. The ray started 4 mm up and dropped samples under
+the petal. Start a ray just over the beads, and check it against `hold_gap_deg`.
+
+## Bare arc (the lead's ruling: 180 deg or more is not held)
+Already refused: a claw, bead or pave stone over 150 deg is "not retained" (`cad/test_bare_arc.py` plants the row
+end without its outer beads). Metal ending at the girdle's upper edge counted as holding by rounding: now 0.0002 mm
+above it is asked. Sweep of 27 stored pieces, cast and set: no stone changes. Not built: rehearsal_r2, r5 (photo).
 
 ## The low walls against BZ-001 (rim at least half the crown over the girdle; a faceted rule) and BZ-007 (wall 0.45)
 rg173 0.59, rg230 0.61, neck10010 0.52: height within the rule; thin at the lip (0.12, 0.20, 0.36).
