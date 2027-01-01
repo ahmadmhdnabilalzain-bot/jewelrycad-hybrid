@@ -209,28 +209,66 @@ def test_a_flat_backed_pear_goes_down_its_own_well_and_not_down_a_smaller_one():
     assert setter.room(tight, [stone])[0]['stone_spare_mm'] < -setter.TIP_MM
 
 
-def _framed(plug: bool = False):
-    """A plate with a channel right through, its front edge cast over the edge of a flat-backed stone."""
+def _framed(plug: bool = False, lip: str = 'standing'):
+    """A plate with a channel right through for a flat-backed stone of 8 mm, its front edge cast over the stone's edge; behind
+    it a lip that stands in the plate's relief ('standing'), is turned in over the stone's back ('shut') or is not there."""
+    def turned(line):
+        return m3d.Manifold.revolve(m3d.CrossSection([line]), 180)
     plate = m3d.Manifold.cylinder(3.0, 7.0, 7.0, 180).translate((0, 0, -2.0))
-    way = m3d.Manifold.cylinder(4.5, 4.04, 4.04, 180).translate((0, 0, -4.0)) + m3d.Manifold.cylinder(3, 3.8, 3.8, 180)
-    plate -= way
+    plate -= m3d.Manifold.cylinder(4.5, 4.04, 4.04, 180).translate((0, 0, -4.0)) + m3d.Manifold.cylinder(3, 3.8, 3.8, 180)
+    plate -= m3d.Manifold.cylinder(2.2, 5.0, 5.0, 180).translate((0, 0, -2.1))
+    if lip == 'standing':
+        plate += turned([(4.04, -.6), (4.42, -.6), (4.42, .15), (4.04, .15)])
+    elif lip == 'shut':
+        plate += turned([(4.04, -.02), (3.6, -.3), (3.8, -.6), (4.42, -.1), (4.42, .15), (4.04, .15)])
     if plug:
         plate += m3d.Manifold.cylinder(.5, 7.0, 7.0, 180).translate((0, 0, -2.0))
     return seats.manifold_to_trimesh(plate)
 
 
+def _eight(**extra):
+    return export.Stone('cabochon', (8.0, 8.0), (0., 0., 0.), (0., 0., 1.), 'bezel', (1., 0., 0.), extra=extra)
+
+
 def test_a_stone_that_goes_in_from_behind_is_read_from_behind():
-    behind = export.Stone('cabochon', (8.0, 8.0), (0., 0., 0.), (0., 0., 1.), 'bezel', (1., 0., 0.), extra={'from_behind': True})
-    assert setter.problems(_framed(), [behind])[0] == []
-    assert 0 < setter.room(_framed(), [behind])[0]['stone_spare_mm'] < .05
-    assert setter.problems(_framed(plug=True), [behind])[0]            # shut behind: it does not go in
+    cast, shut, stone = _framed(), _framed(lip='shut'), _eight(from_behind=True)
+    assert setter.problems(cast, [stone], shut)[0] == []
+    row = setter.room(cast, [stone], shut)[0]
+    assert 0 < row['stone_spare_mm'] < .05 and row['touches'], row     # the burnisher at the lip behind is tried too
+    assert setter.problems(_framed(plug=True), [stone], shut)[0]       # shut behind before it is in: it does not go in
     cut = export.Stone('round', (8.0, 8.0), (0., 0., 0.), (0., 0., 1.), 'bezel', (1., 0., 0.), extra={'from_behind': True})
     try:
-        setter.room(_framed(), [cut])
+        setter.room(cast, [cut])
     except ValueError as said:
         assert 'flat-backed' in str(said)
     else:
         raise AssertionError('a faceted stone was read from behind')
+
+
+def test_gold_in_front_and_none_behind_is_refused():
+    stone = _eight(from_behind=True)
+    bare = _framed(lip='none')
+    for cast, shut in ((bare, None), (bare, bare), (_framed(), None), (_framed(), _framed())):     # a lip left standing holds nothing
+        said = setter.problems(cast, [stone], shut)[0]
+        assert len(said) == 1 and 'nothing closes over its back' in said[0], said
+
+
+def test_the_seat_of_a_stone_from_behind_is_read_from_behind():
+    from bench import stone_plan
+
+    def said(cast, stone):
+        return stone_plan._after_problems(seats.trimesh_to_manifold(cast), [stone])
+    stone = _eight(from_behind=True)
+    assert said(_framed(), stone) == []
+    assert 'no wall stands behind' in said(_framed(lip='none'), stone)[0]
+    assert 'stand behind its back' in said(_framed(lip='shut'), stone)[0]
+    assert 'no gold in front' in said(_framed(), _replaced(stone, (0., 0., -1.5)))[0]
+    assert said(_framed(), _eight())                                   # not marked: read from the front as before, and refused
+
+
+def _replaced(stone, at):
+    import dataclasses
+    return dataclasses.replace(stone, position=at)
 
 
 if __name__ == '__main__':

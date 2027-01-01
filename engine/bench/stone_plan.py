@@ -44,6 +44,7 @@ BENCH_TOOL = {      # what the setter cuts the seat with, bur diameter against t
     'cluster': '90 degree bearing bur, about 0.4 x stone (SPB-015, SPB-017), a third into each shared prong (SPB-002)',
     'bezel': 'setting bur of the stone size, then the lip is pushed over (BZ-023)',
 }
+TURNED_MM = 0.6             # a lip behind a stone stands this close to its outline; gold further off is not turned in over it (ours)
 FLAT_TOOL = {       # a flat-backed stone lies on a flat floor: a round bur would cut a pointed or hollow seat under it, and it cracks
     'bezel': 'flat-ended bur or flat graver to level the seat, no round setting bur; the stone flat side down, then the lip is '
              'pushed over its edge all round (decisions/bezel.yaml bezel_cabochon, decisions/turkish.yaml tr_rose_cut)',
@@ -243,6 +244,34 @@ def _seat_fault(man, stone) -> str | None:
     return None
 
 
+def _behind_fault(man, stone) -> str | None:
+    """`_seat_fault` for a flat-backed stone put in from the back of the piece (extra['from_behind']), as cast: gold in
+    front bears it all round, nothing stands in its way behind, and a wall stands there to be turned in over its back."""
+    if stone.shape != 'cabochon':
+        return 'only a flat-backed stone is set from behind'
+    x, y, axis = export._frame(stone)
+    at = np.asarray(stone.position, float)
+    body = _body(stone)
+    buried = (man ^ body).volume() / body.volume()
+    if buried > quality.STONE['sunk']:
+        return f'{100 * buried:.1f} % of it is inside metal (limit {100 * quality.STONE["sunk"]:g} %)'
+    drop = quality.STONE['contact_mm']
+    if _spread(man ^ body.translate(tuple(drop * axis)), stone) > quality.STONE['max_gap_deg']:
+        return f'set from behind, but no gold in front stops it all round within {drop:g} mm'
+    outline = m3d.CrossSection([export.girdle_outline(stone, 96).tolist()])
+    back = np.column_stack([x, -y, -axis, at])
+    deep = 0.5 * min(stone.dims)
+    mirrored = outline.scale((1, -1))
+    way = m3d.Manifold.extrude(mirrored.offset(-SEAT_CLEAR_MM, m3d.JoinType.Miter, 2.0), deep).transform(back)
+    if (shut := (man ^ way).volume()) > 1e-4 * body.volume():
+        return f'set from behind, but {shut:.2f} mm3 of gold stand behind its back; a setter cannot put the stone in'
+    beside = mirrored.offset(TURNED_MM, m3d.JoinType.Round, 2.0, 96) - mirrored
+    wall = m3d.Manifold.extrude(beside, deep).translate((0, 0, quality.STONE['wall_rise_mm'])).transform(back)
+    if _spread(man ^ wall, stone) > quality.STONE['max_gap_deg']:
+        return 'set from behind, but no wall stands behind its back for the setter to turn in over it'
+    return None
+
+
 def holder_rise(stone) -> float:
     """mm the metal beside a stone must still stand over its girdle. A claw stone has no other bound on how high it is
     drawn (the setter cuts its bearing in the claws), so its claws must reach the set position of rule PR-004
@@ -265,7 +294,9 @@ def _after_problems(man, stones) -> list[str]:
     for i, s in enumerate(stones):
         body = _body(s)
         tag = f'stone {i} ({s.shape} {min(s.dims):g} mm)'
-        if (man ^ body).volume() / body.volume() <= 1e-4 and _closed_over(man, s):
+        if s.extra.get('from_behind'):
+            out += [f'{tag}: {fault}'] if (fault := _behind_fault(man, s)) else []
+        elif (man ^ body).volume() / body.volume() <= 1e-4 and _closed_over(man, s):
             out.append(f'{tag}: the seat is cut for casting in place (snug body, tips closed over); a setter cannot '
                        'put the stone in')
         elif fault := _seat_fault(man, s):
@@ -275,6 +306,9 @@ def _after_problems(man, stones) -> list[str]:
 
 def _tool(stone) -> str:
     """What the setter cuts this stone's seat with, by its back and its setting."""
+    if stone.extra.get('from_behind'):
+        return ('no bur: the stone goes in from the back of the piece, flat side last, against the gold cast in front of it; '
+                'the lip behind it is then turned in over its back with a burnisher')
     if stone.shape == 'cabochon':
         return FLAT_TOOL.get(stone.setting, FLAT_TOOL[None])
     return BENCH_TOOL.get(stone.setting, 'setting bur of the stone size (PV012)')

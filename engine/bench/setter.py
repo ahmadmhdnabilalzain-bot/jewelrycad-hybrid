@@ -286,6 +286,8 @@ def room(metal: trimesh.Trimesh, stones, as_set: trimesh.Trimesh | None = None) 
                'set_before': getattr(s, 'extra', {}).get('set_before'), 'beads': []}
         row['stone_spare_mm'] = round(float(_disc_room(cast - pos, dirs, way, x, y, h0, L / 2, W / 2, CAP_MM,
                                                        _outline_field(_outline(se), L, W))), 3)
+        if behind:
+            row['behind'] = held.behind(closed, s)
         formed = around(closed, centres)
         if as_set is not None and held.walled(se):              # pressed onto the stone all round: no claw with a middle
             tight = {}
@@ -348,6 +350,10 @@ def problems(metal: trimesh.Trimesh, stones, as_set: trimesh.Trimesh | None = No
     failing, notes = [], []
     for row in room(metal, stones, as_set) if rows is None else rows:
         said = []
+        if back := row.get('behind'):
+            if back['share'] < held.HELD_MIN or back['bare_deg'] > held.BARE_REFUSE_DEG:
+                said.append(f"goes in from behind, and there nothing closes over its back: {back['share']:.0%} of the way round "
+                            f"(at least {held.HELD_MIN:.0%}), {back['bare_deg']} degrees bare in one stretch")
         if row['stone_spare_mm'] < -TIP_MM:
             said.append(f"cannot be got into its seat from any side ({-row['stone_spare_mm']:.2f} mm short)")
         missed = [b for b in row.get('touches', ()) if b[REFUSE_BY] < 0]

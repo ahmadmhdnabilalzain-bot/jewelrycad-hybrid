@@ -42,6 +42,7 @@ REACH_MM = 0.15          # metal that starts further off the outline cannot be p
 FAR_MM = 1.0             # no lip is followed further than this past the outline
 GRAIN_MM = 0.02
 LIP_MM = 0.12
+BACK_MM, BACK_SLOPE = 0.06, 2.0    # a lip turned in over a flat back starts this close to it (quality.STONE contact_mm) and may rise this steeply (ours)
 NEAR_MM = 1.0             # gold this far outside a stone's outline is that stone's (ours)
 GOLD_TOL_MM3 = 0.01       # set and cast closer than this round a stone are the same metal (ours)
 SHEET_STONES = 6          # entries on the sheet's one line; the rest are counted (ours: the sheet is one page)
@@ -246,6 +247,25 @@ def gold_refusal(cast: trimesh.Trimesh, shut: trimesh.Trimesh, stones) -> list[s
     names = ", ".join(f"stone {r['stone']} (+{r['added_mm3'] - r['removed_mm3']:.2f})" for r in worst)
     return [f"set picture: {over:.2f} mm3 more gold than is cast, over {len(stones)} stones ({GOLD_TOL_MM3} mm3 a stone "
             f"allowed); most at {names}: bend cast gold with claws.press / push the cast lip"]
+
+
+def behind(metal: trimesh.Trimesh, stone) -> dict:
+    """How the gold as SET closes over the flat back of a stone put in from behind: share of the way round where gold
+    stands over the back, inside its outline, within BACK_MM of it; bare_deg: the widest stretch without; by_mm: how far
+    in, the least and the median where it does."""
+    stone = quality._export_stone(stone)
+    x, y, axis = export._frame(stone)
+    pos = np.asarray(stone.position, float)
+    points, normals = _round_it(stone)
+    inset = np.round(np.arange(DRAWN_MM + GRAIN_MM, FAR_MM, GRAIN_MM), 3)
+    flat = points[:, None, :] - inset[None, :, None] * normals[:, None, :]
+    start = (pos + flat[..., :1] * x + flat[..., 1:] * y - 1e-3 * axis).reshape(-1, 3)
+    gap = rays.first_hit(metal, start, np.tile(-axis, (len(start), 1)))[0].reshape(flat.shape[:2])
+    over = np.cumprod(gap < BACK_MM + inset[None, :] * BACK_SLOPE, axis=1).sum(1) * GRAIN_MM
+    on = over > 0
+    bare = max([n * STEP_DEG for _, n in _runs(~on)], default=0)
+    return {"share": round(float(on.mean()), 3), "bare_deg": bare,
+            "by_mm": (round(float(over[on].min()), 2), round(float(np.median(over[on])), 2)) if on.any() else (0.0, 0.0)}
 
 
 def _runs(on: np.ndarray) -> list[tuple[int, int]]:
