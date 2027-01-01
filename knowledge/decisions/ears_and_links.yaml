@@ -121,3 +121,31 @@ decisions:
     basis: "jewellers' replies in https://orchid.ganoksin.com/t/matching-pearls-to-pearl-pegs/53806 opened; the headed wire is our judgement"
     agrees: []
     supersedes: []
+
+  cufflink_post_thickness:
+    question: How thick is a cufflink post so it does not bend?
+    when: cufflink post, stem or swivel back thickness; solid fixed back
+    for:
+    - cufflinks
+    page: agent/skills/findings.md#Cufflinks (cuff links, sleeve buttons)
+    answer: 'No page gives a number: ask the caster. Buy a hard swivel back and rivet it; soldering softens a post
+      so it bends. For scale only, a 14k shirt-stud post measures 1.95 thick by 4.65 long; faces run 10-19'
+    grade: C
+    basis: https://orchid.ganoksin.com/t/annealed-sterling-silver-findings/7237 opened (softening, rivet cure); https://nanabijou.com/products/14k-gold-thick-round-button-shape-tuxedo-shirt-stud-set
+      opened; faces from findings.md (V&A)
+    agrees: []
+    supersedes: []
+
+  shirt_studs_matching:
+    question: What size are shirt studs that match a pair of cufflinks?
+    when: matching tuxedo or dress shirt studs ordered with cufflinks
+    for:
+    - cufflinks
+    page: agent/skills/findings.md#Cufflinks (cuff links, sleeve buttons)
+    answer: 'Face about 10 mm, like a shirt button; one 14k set: face 10.75 by 2.75 thick, back 8.65, post 1.95 by
+      4.65 long. Usually 4-5 to a set; some shirts take 3. The back must pass the buttonhole; measure the shirt'
+    grade: C
+    basis: https://orchid.ganoksin.com/t/tux-shirt-studs/22343 and https://nanabijou.com/products/14k-gold-thick-round-button-shape-tuxedo-shirt-stud-set
+      opened; set of 3 from a mengrip.com search excerpt
+    agrees: []
+    supersedes: []

@@ -1,0 +1,7 @@
+# Cord ends, chain repair and small springs; rows are in knowledge/decisions/.
+kind: ends_repair
+for: [necklace.lariat]
+asked: 'leather|cord|end cap|rope chain|coil spring'
+places:
+- {decision: necklace chain from the order, axes: [detail], rows: [leather_or_cord_end_cap, rope_chain_repair], state: weak}
+- {decision: casting finishing from the order, axes: [detail], rows: [coil_spring_making], state: weak}

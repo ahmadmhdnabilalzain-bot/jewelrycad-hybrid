@@ -275,6 +275,18 @@ assert topo['degenerate'] == 1 and topo['watertight'] and X.stl_ok(topo), topo  
 fixed, flips = X.flip_needles(needle)
 assert flips == 1 and X.stl_topology(fixed)['degenerate'] == 0 and abs(fixed.volume - 1.0) < 1e-9
 assert X.stl_topology(fixed)['watertight'] and not X.stl_ok(X.stl_topology(fixed))
+# two needles back to back, four corners on one straight edge (a pendant's wall after the weld, on a machine without
+# AVX-512): flipping their shared long edge must not give up
+P1, P2, P3, P4, Q, R = range(6)
+pair = trimesh.Trimesh(np.array([(0, 0, 0), (.00625, 0, 0), (.08125, 0, 0), (.0875, 0, 0), (.04, .05, 0), (.04, 0, .05)]),
+                       np.array([(P4, P2, Q), (P2, P1, Q), (P1, P3, R), (P3, P4, R), (Q, P1, R), (R, P4, Q),
+                                 (P4, P3, P1), (P2, P4, P1)]), process=False)
+topo = X.stl_topology(pair)
+assert topo['degenerate'] == 2 and topo['watertight'], topo
+fixed, flips = X.flip_needles(pair)
+after = X.stl_topology(fixed)
+assert after['degenerate'] == 0 and after['watertight'] and after['nonmanifold'] == 0, (flips, after)
+assert abs(fixed.volume - pair.volume) < 1e-12 and abs(fixed.area - pair.area) < 1e-12
 near = trimesh.Trimesh(np.r_[box.vertices, [box.vertices[f0[1]] + 3e-6]], np.r_[box.faces[1:], [[f0[0], n, f0[2]],
                        [f0[0], f0[1], n]]], process=False)
 assert X.collapsed_faces(near).sum() == 0  # float32 keeps the two corners apart ...

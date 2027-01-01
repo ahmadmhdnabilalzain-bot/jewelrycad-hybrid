@@ -19,3 +19,6 @@ places:
   axes: [stone species]
   rows: [soft_stone_setting_warning]
   state: weak
+- {decision: carat from mm size, axes: [detail], rows: [carat_estimate_from_mm], state: weak}
+- {decision: claws in high karat, axes: [detail], rows: [claw_bead_floor_21k_22k], state: weak}
+- {decision: invisible set cluster, axes: [detail], rows: [invisible_cluster_build], state: weak}
