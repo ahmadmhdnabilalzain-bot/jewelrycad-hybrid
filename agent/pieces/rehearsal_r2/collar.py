@@ -79,6 +79,7 @@ AT = (0.0, 0.18, 0.42, 0.72, 1.0)                        # where along a feather
 ROOM = 0.50                                              # so much wider than its trace a cell may grow where nothing is beside it
 ASIDE_MM = 0.12                                          # so far at most a cell moves from where it is traced
 TONGUE_MM = 0.55                                         # the gold of a feather runs on past its enamel and laps the row below
+FAIR_MM = 0.10                                           # no spur narrower than twice this stays where a tongue is cut by its neighbours
 BROAD_PX, BROAD_PITCH_PX = (34, 130), (28, 70)           # the plain gold under all of it: few edges, long lines
 
 
@@ -184,6 +185,8 @@ def front(flow) -> list:
         line = np.array(max(feathering._grown(cell, RIM_MM * PX_PER_MM).to_polygons(), key=len))
         out.append((colour, _rooted(flow, line)))
         tongue = feathering._shape(feather.line(more + 0.6 * RIM_MM * PX_PER_MM, TONGUE_MM * PX_PER_MM)) - (off - feathering._grown(cell, LAP_MM * PX_PER_MM))
+        fair = FAIR_MM * PX_PER_MM
+        tongue = feathering._grown(feathering._grown(tongue, -fair), fair)
         out.append((None, _rooted(flow, np.array(max(max(tongue.decompose(), key=lambda c: c.area()).to_polygons(), key=len)))))
     box = np.array([shown(*p) for p in ((-60, 600), (1180, 600), (1180, 1560), (-60, 1560))])
     out += [(None, q) for q in feathering.rows(box, BROAD_PX, BROAD_PITCH_PX, (), flow)]
@@ -193,15 +196,17 @@ def front(flow) -> list:
 # the collar's upper edge as it shows, left to right: uneven, and scooped to a lip under the beak
 EDGE = [(150, 648), (236, 652), (300, 670), (392, 682), (482, 682), (532, 656), (590, 664), (648, 660), (692, 678), (742, 732), (800, 752),
         (880, 770), (968, 806), (1100, 850)]
-# the torn edge: cuts between its teeth, each (where, how deep, half its width at the top)
-CUTS = [(264, 44, 13), (299, 30, 12), (332, 52, 14), (398, 40, 13), (440, 30, 12), (501, 46, 14), (752, 34, 12), (788, 48, 14), (869, 36, 13), (918, 40, 13)]
+# the torn edge: broad folded tongues, round at the top, three deep cuts between them and the rest shallow: (where, how deep)
+CUTS = [(264, 56), (332, 20), (398, 24), (501, 62), (745, 22), (788, 56), (869, 20), (922, 26)]
+CUT_PX = 34                                              # half the width over which a cut runs out into the tongues beside it
 
 
 def above() -> m3d.Manifold:
     """All that would stand over the collar's upper edge, right through the neck: cut off before the pearl's bed."""
     at, high = np.array(EDGE, float).T
-    torn = [*EDGE, *(p for x, deep, wide in CUTS for p in ((x - wide, np.interp(x - wide, at, high)), (x, np.interp(x, at, high) + deep), (x + wide, np.interp(x + wide, at, high))))]
-    line = [mm(*shown(*p))[:2] for p in sorted(torn)]
+    x = np.union1d(np.linspace(at[0], at[-1], 240), [c for c, _ in CUTS])
+    y = np.interp(x, at, high) + np.max([deep * np.clip(1 - np.abs(x - c) / CUT_PX, 0, 1) ** 2 for c, deep in CUTS], axis=0)
+    line = [mm(*shown(*p))[:2] for p in zip(x, y)]
     top = line[0][1] + 6
     ring = [[line[0][0], top], *[p.tolist() for p in line], [line[-1][0], top]]
     return m3d.CrossSection([ring], m3d.FillRule.NonZero).extrude(24).translate([0, 0, -12])
