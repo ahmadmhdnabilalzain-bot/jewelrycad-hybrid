@@ -81,7 +81,9 @@ SHAPE_POINTS = 2000
 MOVED_MM = 0.05                 # a body this far from its place in the assembly is laid out for casting
 JOINED = 'JOINED - NOT FOR CASTING'
 AS_BUILT = 'as built'            # Piece.castings: the metal's own bodies are the castings, in place
-SPEAKS_OF_PARTS = re.compile(r'\b(parts|castings|join\w*|weld\w*)\b', re.I)      # 'a bought part' is not such talk
+# words that say CAST parts are joined. 'joint' alone does not: a hinge is one, and so is a bought post's solder;
+# nor does 'a bought part'
+SPEAKS_OF_PARTS = re.compile(r'\b(parts|castings|join(?:s|ed|ing)?|weld\w*)\b', re.I)
 NAMES_A_FILE = re.compile(r'[\w.-]+\.(?:stl|3dm|step|obj)\b', re.I)
 
 ORDER_OF_WORK = (               # agent/skills/assembly.md "Order of work"

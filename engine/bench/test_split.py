@@ -303,6 +303,10 @@ def test_what_speaks_of_parts_or_joining_or_ships_two_files_must_declare_casting
     with tempfile.TemporaryDirectory() as d:
         out = _parcel(d, 'x_ring_mm.stl')
         assert not split.parcel_problems(out, ('Set the stones after casting; the wire is a bought part.',), RING, False)
+        for remark in ('test every joint by turning and by pull: a dry joint is what would fail',     # N6: a bought post's solder
+                       'polish round the pin\'s joint and catch after casting',                          # met238030: a hinge
+                       'pin joint for a 0.80 rivet, soldered to its pad'):
+            assert not split.parcel_problems(out, (remark,), RING, False), remark
         for remark in ('Cast it in two parts.', 'Join the flower, straight down.', 'Laser welded at three faces.',
                        'Two castings: shank and bezel.'):
             assert split.parcel_problems(out, (remark,), RING, False), remark
