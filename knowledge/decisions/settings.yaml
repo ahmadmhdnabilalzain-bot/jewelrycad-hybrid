@@ -128,7 +128,8 @@ decisions:
     when: laying out pave or a stone row
     for: [pave, shank.pave, head.dome_pave, head.halo, ring.eternity, bracelet.tennis]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.layout'
-    answer: "0.05 mm in a field (up to 0.15 on a curve). A single row with beads between the stones: 0.35 up to 1.1 mm stones, 0.45 up to 1.8, 0.5 above"
+    answer: "0.05 mm is the least the sign-off check allows (tight field); the check notes under 0.10, which the engine lays; 0.15 is Stuller's CAD guide with pinpoint claws and what the designer draws where the stone plan has room. Row with beads between: 0.35 to 1.1 mm stones, 0.45 to 1.8, 0.5 above"
+    short: "Check fails under 0.05, notes under 0.10; engine lays 0.10; 0.15 with pinpoint claws (Stuller) and where the plan has room. Beaded row: 0.35 to 1.1 mm stones, 0.45 to 1.8, 0.5 above."
     grade: A
     basis: designer files (pitch = stone + 0.05-0.15; Five-Stone 0.4 at 1.5)
     agrees:
@@ -207,7 +208,7 @@ decisions:
     when: a hinge, a link or two rings that move
     for: [bracelet.bangle.hinged, pendant.locket, bracelet.link, bracelet.line, bail.hinged, finding.omega, finding.lever_back, earring.huggie]
     page: 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles'
-    answer: "At least 0.3 mm when cast in place; a soldered pair sits within 0.05"
+    answer: "0.3 mm least cast-in-place wax; 0.4 if room (resin may fuse); soldered pair 0.05"
     grade: A
     basis: designer files (CONVENTIONS §5; one file at 0.038 would fuse)
     agrees:

@@ -197,9 +197,9 @@ decisions:
     - pendant.charm
     - ring.figurative
     page: agent/skills/other_pieces.md
-    answer: 'Ball 2.5 to 4 mm, neck 1.0 or more, cup mouth 0.2-0.3 under ball diameter. Gap all round: our shop minimum 0.3
-      cast in place, but Formlabs says resin prints may fuse under 0.4, so draw 0.4 for a printed pattern. Or cast apart and
-      burnish the cup closed; test print; measure'
+    answer: 'Ball 2.5 to 4 mm, neck 1.0 or more, cup mouth 0.2-0.3 under ball diameter. Gap all round: 0.3 least cast in place
+      in wax; 0.4 where there is room (Formlabs: resin prints fuse under 0.4; resin, not wax). Or cast apart and burnish the
+      cup closed; test print; measure'
     grade: C
     basis: 'opened pages: formlabs.com Form 4 design specifications (0.4); moving_clearance (0.3 cast); ball, neck and mouth
       are our judgement; measure'

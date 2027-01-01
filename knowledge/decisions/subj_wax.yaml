@@ -215,11 +215,11 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: 'The file ships at 1.000 and the caster scales. Only if asked: printed cast direct x1.02 (1.015-1.02, ours; one
-      forum caster x1.03); vulcanised rubber x1.06 (1.05-1.07, some to 1.10); RTV x1.02 (1.01-1.03). Once, metal not stones;
-      ask the caster'
-    short: 'File ships 1.000, caster scales. If asked: direct x1.02 (1.015-1.02; one x1.03); vulcanised x1.06 (1.05-1.07,
-      to 1.10); RTV x1.02 (1.01-1.03); once, metal not stones; ask caster.'
+    answer: 'The file ships at 1.000 and the caster scales. Direct printed wax x1.02 (1.015-1.02) is unconfirmed (one caster
+      says 3 %): the order sheet asks the caster''s own figure. If asked: vulcanised rubber x1.06 (1.05-1.07, some to 1.10);
+      RTV x1.02 (1.01-1.03). Once, metal not stones; ask the caster'
+    short: 'File ships 1.000, caster scales. Direct 1.015-1.02 unconfirmed (one says 3 %): ask the caster''s figure. If asked:
+      vulcanised x1.06 (1.05-1.07, to 1.10); RTV x1.02 (1.01-1.03); once, metal not stones.'
     grade: C
     basis: 'opened pages: orchid.ganoksin.com threads 12500, 48368, 42619 (forum only); 1.02 is the engine on_request figure;
       ask the caster'
