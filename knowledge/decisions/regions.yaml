@@ -1,0 +1,412 @@
+# Regional work. The row's format is in settings.yaml.
+decisions:
+  eg_karat_and_stamp:
+    question: Which karat is sold in Egypt and how is it marked?
+    when: Egypt karat, assay office, 21k or 18k
+    for: &id001
+    - style.egyptian
+    page: agent/skills/styles_eastern.md
+    answer: Egypt sells mostly 21k, with 18k for lighter and set work; an older legal list adds grades such as 12, 15 and
+      23.5 to 24. A state assay authority is the only stamper, by laser on new work from about 2023. Before export ask the
+      caster or maker for the current rule.
+    grade: C
+    basis: search excerpts (price and jeweller sites); no official page opened
+    agrees: []
+    supersedes: []
+    short: Mostly 21k, 18k for lighter and set work; older list also 12, 15, 23.5 to 24. A state assay authority is the only
+      stamper, by laser from about 2023. Before export ask the caster or maker.
+  eg_bridal_set:
+    question: What is in an Egyptian wedding gold set (shabka) and what does it weigh?
+    when: shabka pieces, bride's gold, how many grams, budget tiers
+    for: *id001
+    page: agent/skills/styles_eastern.md
+    answer: Usually a dibla wedding ring, an engagement ring, bangles (ghweesha), a chain with pendant and earrings. One 2026
+      buying guide gives about 30 to 60 g modest, 80 to 150 middle, 200 to 300 upper-middle, 400 to 1000 upper, in 21k. Ask
+      the family's gram budget.
+    grade: C
+    basis: search excerpts (Middle East Insider guide, Middle East Monitor); commercial, not checked
+    agrees: []
+    supersedes: []
+  eg_gold_pound:
+    question: What size and weight is the Egyptian gold pound used in pendants and bracelets?
+    when: coin bezel, gineh, mounting a sovereign-like coin
+    for: *id001
+    page: agent/skills/styles_eastern.md
+    answer: The Egyptian pound coin is about 8 g (8 to 8.5 g by issue) at 875 fine; the 1916 100 piastres is about 8.5 g and
+      22 mm across. First measure the customer's coin, thickness too, and hold it by its edge without solder or heat.
+    grade: C
+    basis: search excerpts (APMEX); hold method is our judgement
+    agrees: []
+    supersedes: []
+  eg_cartouche_build:
+    question: How is a cartouche name pendant laid out?
+    when: cartouche shape, which way hieroglyphs read, vertical or horizontal
+    for: *id001
+    page: agent/skills/styles_eastern.md
+    answer: A long oval rope with a flat tie bar at one end; signs in one column read top to bottom, or a row read towards
+      the faces of the birds and animals. Make it about 2.2 to 4 times as long as wide; first measure the name's signs and
+      fit the oval.
+    grade: C
+    basis: search excerpts for reading direction; proportion is our judgement
+    agrees: []
+    supersedes: []
+    short: Long oval rope with a tie bar at one end; signs in a column read top to bottom, a row towards the animals' faces.
+      About 2.2 to 4 times as long as wide; measure the signs and fit the oval.
+  eg_hieroglyph_name:
+    question: How are the hieroglyphs of a customer's name made?
+    when: transliteration of a modern name, vowel sounds, alphabet chart
+    for: *id001
+    page: agent/skills/styles_eastern.md
+    answer: 'Use the one-sound signs and spell by sound, not letter by letter: Egyptian writing gave consonants, and vowels
+      are added only by modern convention. Send the customer the sign chart and their spelled name to approve; never invent
+      a sign, and say it is a modern spelling.'
+    grade: C
+    basis: search excerpts; general Egyptology
+    agrees: []
+    supersedes: []
+  eg_eye_and_scarab:
+    question: How are the eye of Horus and the scarab proportioned for casting?
+    when: wedjat, scarab wings, ankh, pharaonic motif size
+    for: *id001
+    page: agent/skills/styles_eastern.md
+    answer: 'Wedjat: about 1.3 to 1.5 wide to 1 high, brow, eye, drop below and curled tail; keep every line 0.6 mm or thicker.
+      Scarab: oval body about 1.4 long to 1 wide, wings far thinner, so ribbed and joined along the back. Trace a museum example
+      and measure.'
+    grade: C
+    basis: our judgement; no proportion source found
+    agrees: []
+    supersedes: []
+  eg_finishes:
+    question: Which finishes do Egyptian customers expect?
+    when: Egyptian gold look, shine, diamond cut, rhodium two tone
+    for: *id001
+    page: agent/skills/styles_eastern.md
+    answer: 'Commonly high polish with diamond-cut facets, matt or sandblast against bright, and white rhodium accents on
+      yellow 21k. This is shop habit we have not sourced: show the customer two samples and write the choice on the order.'
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  eg_antiquity_copies:
+    question: May I copy a museum or pharaonic piece for a customer?
+    when: replica of Tutankhamun, antiquity reproduction, legal
+    for: *id001
+    page: agent/skills/styles_eastern.md
+    answer: Motifs such as the scarab, ankh or eye are free to use; an exact replica of a recorded antiquity may fall under
+      Egypt's antiquities law (117 of 1983, amended 2010), which reserves rights in certified replicas. Make your own design
+      and ask a lawyer for exact copies.
+    grade: C
+    basis: search excerpts; licence detail for jewelry not found
+    agrees: []
+    supersedes: []
+  gulf_hayar_piece:
+    question: What is a hayar and how is it built?
+    when: Gulf head medallion, crescent or triangle pendant
+    for: &id002
+    - style.gulf_bridal
+    page: agent/skills/styles_eastern.md
+    answer: A crescent or triangle gold medallion worn at the forehead or on a long necklace, sometimes with chain layers
+      over the crown. Build a light front sheet with a rim and drops on closed rings, loops at both upper ends; measure on
+      the head and weigh one drop.
+    grade: C
+    basis: search excerpt of https://thezay.org/dictionary/hyar/; build is our judgement
+    agrees: []
+    supersedes: []
+  gulf_murtaisha_piece:
+    question: What is a murtaʿasha or murtaisha and how is it built?
+    when: Emirati chest necklace with trembling drops
+    for: *id002
+    page: agent/skills/styles_eastern.md
+    answer: Squares side by side with circles hanging on short chains below, up to about 15 cm wide. Each square is its own
+      unit joined to the next so it follows the chest; the hanging circles must move freely. Confirm the local form with the
+      customer's photo.
+    grade: B
+    basis: https://moc.gov.ae/en/%D8%A7%D9%84%D8%B3%D8%AC%D9%84-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A/al-murtaisha/ as recorded
+      in styles_eastern; joints are our judgement; no code holds it
+    agrees: []
+    supersedes: []
+  in_hallmark:
+    question: What marking must gold sold in India carry?
+    when: BIS, HUID code, karat marking
+    for: &id003
+    - style.kundan_meenakari
+    - style.indian_temple
+    - style.mughal
+    page: agent/skills/styles_eastern.md
+    answer: Since 1 July 2021 the hallmark is the BIS logo, caratage and fineness, and a 6-digit HUID code; only a registered
+      jeweller sends pieces for it. In kundan and polki work the lowest caratage in the piece may count for all of it. Check
+      the current notification for exemptions.
+    grade: C
+    basis: search excerpts (a jeweller blog and BIS summaries); official page not opened
+    agrees: []
+    supersedes: []
+    short: 'Since 1 July 2021: BIS logo, caratage and fineness, 6-digit HUID; only a registered jeweller sends pieces. Kundan
+      and polki: the lowest caratage may count for the whole. Check the current exemptions.'
+  in_kundan_weight:
+    question: How is the weight of a kundan or polki piece quoted?
+    when: gross and net gold, stones, lac, enamel back
+    for: *id003
+    page: agent/skills/styles_eastern.md
+    answer: State gross weight, then stones, filling (lac or wax) and net gold separately, and price labour on its own line.
+      Agree before making which weight the gold rate applies to; weigh the empty mount before setting and again after.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  in_kundan_build:
+    question: How is the cup drawn for kundan or polki stones?
+    when: jadau, foil back, lac filling, enamel back
+    for: *id003
+    page: agent/skills/styles_eastern.md
+    answer: A closed cup deeper than the stone, about stone height plus 0.8 to 1.2 mm for filling and foil, walls 0.4 to 0.5
+      mm, rim level for the pressed 24k strip. Casting gives the shell; the setter does the foil and strip. First measure
+      the stones.
+    grade: C
+    basis: our judgement; see the skill page
+    agrees: []
+    supersedes: []
+  lv_map_pendant:
+    question: How is a Palestinian or Levant map pendant made correctly and legibly?
+    when: map necklace, country outline, Palestine, Lebanon, Syria, Jordan map
+    for: &id004
+    - style.levantine
+    page: agent/skills/styles_eastern.md
+    answer: Ask which borders they mean and trace from the reference they approve; never redraw from memory. Keep the outline
+      25 to 40 mm tall, narrowest neck of land 1 mm or more, bail on the top at the balance point, and city names only if
+      strokes keep 0.6 mm. Print and measure.
+    grade: C
+    basis: our judgement; shop listings show 27 to 53 mm sizes
+    agrees: []
+    supersedes: []
+    short: Ask which borders they mean; trace their approved reference, never from memory. Outline 25 to 40 mm tall, narrowest
+      land 1 mm or more, top bail at balance, names only with 0.6 mm strokes. Print and measure.
+  lv_flag_pendant:
+    question: How do I make a flag pendant with the right colours?
+    when: Palestinian flag enamel, Lebanese cedar, Syrian, Jordanian, Iraqi flag
+    for: *id004
+    page: agent/skills/styles_eastern.md
+    answer: Check the current official flag, proportions and colour order on a government or reference page on the day, since
+      some changed recently; draw each colour as its own cell with a wall, use cold or fired enamel, and have the customer
+      approve the drawing.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  lv_arabic_place_name:
+    question: How is an Arabic place-name or family-name pendant kept legible and strong?
+    when: name of a city in Arabic, connected letters, dots
+    for: *id004
+    page: agent/skills/styles_eastern.md
+    answer: Get the spelling typed by the customer, keep letters joined as written, connect every dot by a bridge or baseline,
+      strokes 0.8 to 1.2 mm, letter height 5 mm or more, two bails for a long name. Have a reader approve the drawing; measure
+      a wax print.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  lv_bridal_gold:
+    question: What do Syrian, Lebanese or Jordanian brides usually get in gold?
+    when: Levant wedding set, mabroum, shabka pieces and weight
+    for: *id004
+    page: agent/skills/styles_eastern.md
+    answer: 'The shabka is the bride''s gold: rings, twisted mabroum bracelets and other bangles, necklace and earrings. No
+      source gives a usual set weight by country; ask for the gram budget and split it across the pieces, writing each weight
+      on the quote.'
+    grade: C
+    basis: search excerpts (jeweller blogs)
+    agrees: []
+    supersedes: []
+  lv_karats_and_stamps:
+    question: Which karats are usual in Syria, Lebanon, Jordan, Palestine and Iraq?
+    when: 21k or 18k, official assay office
+    for: *id004
+    page: agent/skills/styles_eastern.md
+    answer: Mostly 21k for traditional pieces and bangles, 18k for set and modern work. Jordan's standards body marks all
+      gold; the lists for Lebanon, Syria, Iraq and Palestine were not found. Ask the selling shop which mark is required there.
+    grade: C
+    basis: search excerpts
+    agrees: []
+    supersedes: []
+  mg_head_and_neck:
+    question: How are the Algerian khit errouh and the Moroccan lebba built?
+    when: forehead rosette chain, bridal breast necklace with pendants
+    for: &id005
+    - style.maghreb
+    page: agent/skills/styles_eastern.md
+    answer: 'Khit errouh: a band of linked rosettes across the forehead with hanging drops, each unit hinged on two rings.
+      Lebba: a wide bridal necklace with about seven pendants. Model one unit, cast repeats, use ring links, and weigh one
+      unit before quoting. Measure on the head.'
+    grade: C
+    basis: search excerpts; build is our judgement
+    agrees: []
+    supersedes: []
+  mg_belt_weight:
+    question: How is a Moroccan mdamma belt built and what does it weigh?
+    when: gold bridal belt, plaques, hinges
+    for: *id005
+    page: agent/skills/styles_eastern.md
+    answer: A belt of hinged plaques or a woven band with a large front buckle, sized to the waist. No gram figure found;
+      quote by casting one plaque, weighing it and multiplying, with clasp and hinges added. Plate thickness 0.8 to 1.2 mm;
+      measure the sample.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  mg_karats_marks:
+    question: Which karats and marks apply in Morocco, Tunisia, Algeria and Libya?
+    when: 18k, poinçon, export to North Africa
+    for: *id005
+    page: agent/skills/styles_eastern.md
+    answer: 'Morocco: 18k (750) under a state punch per a price site; Tunisia: a state stamp with 9k, 18k and higher marks
+      reported; Algeria and Libya: no rule found. Ask the customs or assay office of the destination before selling there.'
+    grade: C
+    basis: search excerpts (commercial sites)
+    agrees: []
+    supersedes: []
+  nb_nubian_pieces:
+    question: What are the typical Nubian gold pieces?
+    when: jakid necklace, crescent earrings, nose ring, beiah collar
+    for: &id006
+    - style.yemeni
+    - style.najdi
+    - style.african
+    page: agent/skills/styles_eastern.md
+    answer: 'Jakid necklace: six flat round gold plates and a similar central pendant; tamim and zimam kabir crescent earrings;
+      zumam small nose ring, sometimes chained to an earring; beiah collar of six pear drops round a medallion. Ask for a
+      photo of the family''s own.'
+    grade: C
+    basis: search excerpt (scoopempire article)
+    agrees: []
+    supersedes: []
+  nb_hanging_discs:
+    question: How are Bedouin or Nubian pieces with many hanging discs built?
+    when: tinkling fringe, coin-like discs, rows of drops
+    for: *id006
+    page: agent/skills/styles_eastern.md
+    answer: Cast or punch one disc with a loop, 0.5 to 0.8 mm thick, hung on closed jump rings of wire 0.8 to 1.0 mm, spaced
+      so neighbours just touch without overlapping twice. Solder every ring, measure and weigh one unit, multiply, and hang
+      one row to test before casting all.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+    short: One disc with a loop, 0.5 to 0.8 mm thick, on closed jump rings of 0.8 to 1.0 mm wire, neighbours just touching.
+      Solder every ring, measure and weigh one, multiply, test one row.
+  nb_bedouin_metal:
+    question: What metal and technique do old Bedouin and Yemeni pieces use, and what do I use today?
+    when: old silver fineness, Yemeni filigree and granulation, reproduction
+    for: *id006
+    page: agent/skills/styles_eastern.md
+    answer: Old pieces vary widely in fineness, often coin silver, with applied wire, granules and glass or coral. Test an
+      old piece before solder or heat; for new work use 925, cast the grid with fine wire added, and never sell new as old.
+    grade: C
+    basis: our judgement; see the skill page
+    agrees: []
+    supersedes: []
+  nb_coin_strings:
+    question: How do I hang coins on a traditional necklace without harming them?
+    when: mounting real coins, coin mounts, replica coins
+    for: *id006
+    page: agent/skills/styles_eastern.md
+    answer: Hold each coin in a frame or a two-claw clip round the rim; never drill or solder a collectible coin. Make replica
+      coins only with your own motif or a clear copy mark, and do not copy current money. Measure diameter and thickness of
+      each.
+    grade: C
+    basis: our judgement; legal side not checked
+    agrees: []
+    supersedes: []
+  tr_wheat_ear_build:
+    question: How is the Turkish wheat-ear (başak) piece built?
+    when: başak bileklik, wheat chain, grain-shaped links
+    for: &id007
+    - style.ottoman
+    page: agent/skills/turkish_work.md
+    answer: One grain-shaped unit, cast or stamped, set in facing pairs along a centre chain or wire so they overlap like
+      an ear; each unit has its own ring. Make one unit 6 to 10 mm, cast a string, and test the drape on a wrist; measure
+      and weigh ten units for the quote.
+    grade: C
+    basis: our judgement; machine spiga chain is a different, woven link
+    agrees: []
+    supersedes: []
+    short: One grain unit, cast or stamped, in facing pairs along a centre chain or wire, overlapping like an ear, each on
+      its own ring. Unit 6 to 10 mm; cast a string, test drape, measure and weigh ten.
+  eg_other_pieces:
+    question: What are the kerdan, ghawayesh and khulkhal and how are they built?
+    when: Egyptian necklace, bangles set, anklet
+    for: *id001
+    page: agent/skills/styles_eastern.md
+    answer: 'Kerdan: a wide collar or bib of linked units. Ghawayesh: plain or patterned bangles bought by weight, often several
+      alike. Khulkhal: an anklet, often heavy with drops. Build repeats as one unit, size on the body, and measure a sample
+      if the family has one.'
+    grade: C
+    basis: our judgement; no source opened
+    agrees: []
+    supersedes: []
+  in_pieces:
+    question: What are the common Indian bridal pieces and what must be measured for each?
+    when: nose ring, forehead piece, hand piece, waist belt, toe ring
+    for: *id003
+    page: agent/skills/styles_eastern.md
+    answer: 'Nath: nose ring with support chain to the hair, keep light. Maang tikka: drop on a parting chain. Haath phool:
+      rings joined to a wrist bracelet. Kamarbandh: waist belt. Bichiya: toe rings, often silver. Mangalsutra: black-bead
+      chain with pendant. Measure each on the body.'
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  lv_national_symbols:
+    question: Can I make a cedar, olive branch, key or Handala pendant, and how?
+    when: Lebanese cedar, Palestinian key, national symbol charm
+    for: *id004
+    page: agent/skills/styles_eastern.md
+    answer: 'Cedar, olive and key are free motifs: keep stems 0.8 to 1 mm or more and join leaves to each other. Handala is
+      a named artist''s drawing (Naji al-Ali): ask for permission before copying it. Draw your own version and measure a print.'
+    grade: C
+    basis: our judgement; artist attribution as commonly stated
+    agrees: []
+    supersedes: []
+  lv_gold_coins:
+    question: What do the Ottoman lira, sovereign and other coins weigh for mounting?
+    when: lira rashadi, English lira, coin pendant and bracelet
+    for: *id004
+    page: agent/skills/styles_eastern.md
+    answer: 'Ottoman 100 kurush lira: 7.216 g, 22 mm, .917; a British sovereign is about 8 g, 22 mm (see coin_sovereign_size).
+      Syrian lira weight not found. Weigh and measure the customer''s coin to within 0.1 to 0.2 mm before making the frame.'
+    grade: C
+    basis: search excerpt of Numista for the lira
+    agrees: []
+    supersedes: []
+  mg_signs_and_fibula:
+    question: How are the Maghreb khamsa, fibula (tizerzai) and Berber signs made?
+    when: Amazigh brooch pair with chain, hand of Fatma
+    for: *id005
+    page: agent/skills/styles_eastern.md
+    answer: Fibulae come as a pair of triangular pins joined by a chain, with a ring and tongue pin; khamsa as a flat hand,
+      often engraved or enamelled. Keep pin tongues in drawn hard wire, not cast, and ask which region's signs; measure an
+      original.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  ym_filigree_granulation:
+    question: How is Yemeni style applied-thread and grain decoration made today?
+    when: silver granules, fused grains, amulet case, Sanaa style
+    for: *id006
+    page: agent/skills/styles_eastern.md
+    answer: Hand work fuses or solders tiny grains and threads. In a copy from a mould draw grains 0.6 to 0.8 mm, threads
+      0.4 to 0.6 mm half sunk into a backing; finer detail is hand work, quote it as such. Print a test tile and measure.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  ott_granule_size:
+    question: What size are the grains when granulation is cast instead of hand made?
+    when: granule diameter, balls in CAD, traditional dots
+    for: *id007
+    page: agent/skills/turkish_work.md
+    answer: Draw grains 0.6 to 0.8 mm across, sunk about 0.1, spaced 0.1 or more apart or touching by a solid bridge; 0.4
+      is the floor and may fill as a ridge. True fused 0.2 to 0.3 mm grains are hand work; before casting measure a test print.
+    grade: C
+    basis: our judgement; sizes as in patterns_exact
+    agrees: []
+    supersedes: []

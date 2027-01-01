@@ -7,3 +7,6 @@ places:
 - {decision: trade and rare builds of quoting, axes: [detail], rows: [stone_breaks_in_setting, order_approval_and_deposit, warranty_offer, insurance_valuation, old_gold_valuation], state: weak, only: [ring.band, ring.solitaire, ring.cocktail, ring.stacking, ring.three_stone, ring.halo]}
 - {decision: bench labour prices, axes: [shared row], rows: [bench_labour_prices], state: weak, only: [ring.solitaire]}
 - {decision: customer stones tracking, axes: [shared row], rows: [customer_stones_tracking], state: weak, only: [ring.solitaire]}
+- {decision: model weight to delivered weight, axes: [sprue, stones, findings], rows: [wt_delivered_against_model], state: weak, only: [tie_bar, cufflinks, brooch]}
+- {decision: what findings add, axes: [clasps, posts], rows: [wt_findings_grams], state: weak, only: [tie_bar, cufflinks, brooch]}
+- {decision: heavy earrings limit, axes: [grams per ear], rows: [wt_heavy_earrings], state: weak, only: [tie_bar, cufflinks, brooch]}
