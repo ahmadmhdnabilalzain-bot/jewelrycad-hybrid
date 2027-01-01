@@ -274,3 +274,26 @@ decisions:
     basis: ring size table; error is our judgement
     agrees: []
     supersedes: []
+  photo_chain_solid_or_hollow:
+    question: Can I tell from a photo of a gold chain whether the links are solid or hollow?
+    when: same look and same weight, hollow rope or curb, thick chain that is light
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: 'Not reliably. Weigh the original and measure it: far below the solid grams per cm for that width means hollow.
+      Dents, flattened links or a seam hint at it. Quote hollow or solid by name and grams.'
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  photo_relief_from_rubbing:
+    question: Can a medal's relief be recovered from a pencil rubbing and a crooked snapshot?
+    when: dad's old medal, only a rubbing and a tilted picture, get it back or not
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: Partly. A rubbing gives true-size outline and line layout but no height; a straightened snapshot gives light and
+      shade. Heights are re-sculpted by eye, so it is a likeness, not a copy. Get approval on a render, and measure the medal
+      if found.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []

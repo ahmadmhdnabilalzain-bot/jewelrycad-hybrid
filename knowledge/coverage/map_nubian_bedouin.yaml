@@ -8,3 +8,4 @@ places:
 - {decision: Bedouin and Yemeni silver, axes: [fineness, technique], rows: [nb_bedouin_metal], state: weak}
 - {decision: coin necklaces, axes: [coins, wear], rows: [nb_coin_strings], state: weak}
 - {decision: Yemeni filigree and granules, axes: [sizes, CAD], rows: [ym_filigree_granulation], state: weak}
+- {decision: hollow twisted anklets and bangles, axes: [hollow or solid], rows: [nb_hollow_anklet], state: weak}
