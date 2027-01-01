@@ -29,6 +29,7 @@ from .check import MOTION_STEPS, OVERLAP_MM3, escape_offset, overlap
 ENGAGE = 0.4  # catch step behind the lip (audit SURFACE-02: notch 0.4; ≥ MIN_ENGAGE)
 PRESS_CLEAR = 0.1  # gap under the lip when pressed (audit SURFACE-02: slides free with ≥ 0.1)
 PRESS = ENGAGE + PRESS_CLEAR
+MADE_LONGER = 1.1  # a made tongue's box over the shortest: its strain is calculated and sits right at the limit
 LEAF_T = 0.5  # spring leaf: fabricated tongues 0.4-0.7 (FCW-067/068/069). Not karat-scaled: a thicker leaf bends worse
 SLOT = 0.3  # narrowest slot of the V, the split of the cast tongue in findings before SURFACE-02
 LIP_T = 0.8  # lip along the pull: the designers' box wall (GLBR-0031); karat-scaled
@@ -165,11 +166,13 @@ def spring_length(karat: int = 18) -> float:
     return L
 
 
-def plan(width: float, karat: int = 18, length: float | None = None, height: float | None = None) -> Plan:
+def plan(width: float, karat: int = 18, length: float | None = None, height: float | None = None,
+         made: bool = False) -> Plan:
     """Sizes for a clasp `width` across. Designer ratios (findings.RULES) unless given; width and height grow, with a
     note, when the spring does not fit; the default length is at least spring_length()."""
     wall, lip = F.karat_value(F.RULES["box_wall"], "flat", karat), F.karat_value(LIP_T, "flat", karat)
-    L = float(length) if length else max(F.RULES["box_len_ratio"] * width, spring_length(karat))
+    least = math.ceil(MADE_LONGER * spring_length(karat) * 10 - 1e-6) / 10 if made else spring_length(karat)
+    L = float(length) if length else max(F.RULES["box_len_ratio"] * width, least)
     grown = []
     h_min = 2 * wall + 3 * CLEARANCE + NECK_Z + LAND_Z
     H = height or F.RULES["box_height_ratio"] * width
@@ -195,9 +198,11 @@ def plan(width: float, karat: int = 18, length: float | None = None, height: flo
             t_base = W / 2 - wall - stack(flex) - low
             flex = _flex_for(L, wall, lip, t_base)
         leaf = _flex_for(L, wall, lip)
-        if flex.strain > strain_limit(karat) >= leaf.strain:  # that thick a leaf takes a set: widen for the guide instead
+        # that thick a leaf takes a set, and a made one is the sheet's thickness: widen for the guide instead
+        if made or flex.strain > strain_limit(karat) >= leaf.strain:
+            why = f"both leaves are {LEAF_T:g} mm sheet" if made else "the leaf that would fill it stays bent"
             grown.append(f"box width {W:.2f} raised by {SLOT + GUIDE_MIN - extra:.2f} for a guide beside the spring: "
-                         "the leaf that would fill it stays bent")
+                         f"{why}")
             W, t_base, flex = W + SLOT + GUIDE_MIN - extra, LEAF_T, leaf
             low = -W / 2 + wall + CLEARANCE  # the wall moved out: left behind, the tongue slid sideways off its catch
             guide = (low, low + GUIDE_MIN)
@@ -241,7 +246,8 @@ def _button(p: Plan, pressed: bool) -> m3d.Manifold:
     return out.transform(turn).translate([0, -PRESS, 0])
 
 
-def _tongue_solid(p: Plan, pressed: bool) -> m3d.Manifold:
+def _tongue_solids(p: Plan, pressed: bool) -> tuple[list, list, m3d.Manifold]:
+    """(the leaves with their fold, the rigid guide and the cover plate, the root and button on the leaves)."""
     fx, slot, tip = p.flex, p.slot_end(), p.tip()
     s = np.unique(np.concatenate([np.linspace(0, slot, 60), [p.arm, slot, tip]]))
     base, catch = np.interp(s, fx.s, fx.base), np.interp(s, fx.s, fx.catch)
@@ -252,12 +258,24 @@ def _tongue_solid(p: Plan, pressed: bool) -> m3d.Manifold:
               _strip(p, s[on_catch], (outer - LEAF_T)[on_catch], outer[on_catch]),
               _strip(p, s[on_fold], (p.y_base[1] - 0.01 + move)[on_fold], outer[on_fold])]
     z0, z1 = p.z_blade
-    parts = [c.extrude(z1 - z0).translate([0, 0, z0]) for c in strips]
-    if p.guide:
-        parts.append(box((p.x_cover - tip, p.x_cover + 0.1), p.guide, (z0, z1)))
-    parts.append(box((p.x_cover, p.x_back), (-p.W / 2, p.W / 2), (0, p.H)))
+    leaves = [c.extrude(z1 - z0).translate([0, 0, z0]) for c in strips]
+    rigid = [box((p.x_cover - tip, p.x_cover + 0.1), p.guide, (z0, z1))] if p.guide else []
+    rigid.append(box((p.x_cover, p.x_back), (-p.W / 2, p.W / 2), (0, p.H)))
     root = box((p.x_cover - 0.01, p.x_cover + 0.2), p.y_base, (z0, z1))
-    return union([*parts, root, _button(p, pressed)])
+    return leaves, rigid, union([root, _button(p, pressed)])
+
+
+def _tongue_solid(p: Plan, pressed: bool) -> m3d.Manifold:
+    """The tongue in one casting."""
+    leaves, rigid, rest = _tongue_solids(p, pressed)
+    return union([*leaves, *rigid, rest])
+
+
+def _made_tongue(p: Plan, pressed: bool) -> tuple[m3d.Manifold, m3d.Manifold]:
+    """(the spring of sheet, its cast plate): the sheet's root sits in a slot of the plate, where it is soldered."""
+    leaves, rigid, rest = _tongue_solids(p, pressed)
+    sheet = union([*leaves, rest])
+    return sheet, union(rigid) - sheet
 
 
 @dataclass(frozen=True)
@@ -269,12 +287,13 @@ class ClaspSolids:
     tongue: m3d.Manifold
     pressed: m3d.Manifold
     notes: tuple = field(default=())
+    plate: m3d.Manifold | None = None  # a made tongue's cast plate; then `tongue` is the sheet alone
 
 
-def clasp_solids(width: float, karat: int = 18, length: float | None = None, height: float | None = None
-                 ) -> ClaspSolids:
+def clasp_solids(width: float, karat: int = 18, length: float | None = None, height: float | None = None,
+                 made: bool = False) -> ClaspSolids:
     """The one clasp geometry: joints.box_clasp and findings.box_clasp are both made from it."""
-    p = plan(width, karat, length, height)
+    p = plan(width, karat, length, height, made)
     shell, inside = _box_solid(p)
     notes = list(p.grown)
     limit = strain_limit(karat)
@@ -283,6 +302,9 @@ def clasp_solids(width: float, karat: int = 18, length: float | None = None, hei
                      f"(limit {100 * limit:.2f} %), it will stay bent; make the box ≥ {spring_length(karat)} mm")
     notes.append(STATE_NOTE[delivered(karat)])
     notes.append(f"clasp tongue spring in {karat}k: {F.spring_note(karat)}")
+    if made:
+        sheet, plate = _made_tongue(p, False)
+        return ClaspSolids(p, shell, inside, sheet, _made_tongue(p, True)[0], tuple(notes), plate)
     return ClaspSolids(p, shell, inside, _tongue_solid(p, False), _tongue_solid(p, True), tuple(notes))
 
 
@@ -373,12 +395,13 @@ def _keepouts(p: Plan, inside: m3d.Manifold, curved) -> dict:
 
 
 def box_clasp(width: float, karat: int = 18, length: float | None = None, height: float | None = None,
-              safety: bool = True, swing_radius: float | None = None) -> Joint:
+              safety: bool = True, swing_radius: float | None = None, made: bool = False) -> Joint:
     """Box clasp `width` across (length along the pull and height by the designer ratios). Side a is the box, b the
     tongue; the origin is the middle of the mouth. The button is on the -X side, the safety lever on the +X side.
     `swing_radius`: the clasp follows a circle of this radius (hinge axis to the clasp's wrist face), so that it opens
-    by turning about the hinge of a bangle instead of sliding straight."""
-    s = clasp_solids(width, karat, length, height)
+    by turning about the hinge of a bangle instead of sliding straight.
+    `made`: the tongue's spring is a body of its own, not cast: bent from sheet and soldered to its cast plate."""
+    s = clasp_solids(width, karat, length, height, made)
     p, curve = s.plan, _bend(s.plan, swing_radius)
 
     def curved(m):
@@ -393,6 +416,13 @@ def box_clasp(width: float, karat: int = 18, length: float | None = None, height
             "press": PRESS, "leaf": LEAF_T, "cover": round(p.x_back - p.x_cover, 3),
             "strain": round(p.flex.strain, 5), "strain_limit": strain_limit(karat)}
     bodies, shapes, notes = [Body("box", shell, "a"), Body("tongue", tongue, "b")], {"tongue": pressed}, list(s.notes)
+    if made:
+        spring = Body("tongue", tongue, "b", cast=False, bought={
+            "item": "tongue spring, made by hand (box)", "karat": karat, "qty": 1,
+            "spec": f"bent from {LEAF_T:g} mm rolled, cold worked {karat}k sheet, both leaves; spring {p.flex.s[-1]:.1f} mm "
+                    f"× {p.z_blade[1] - p.z_blade[0]:.2f} mm, button soldered on; its root sits in the slot of its plate"})
+        bodies = [Body("box", shell, "a"), Body("tongue_plate", curved(s.plate), "b"), spring]
+        dims.update(made=True)
     how = "press the side button"
     if safety:
         sf = _safety(p, karat, curve)
@@ -400,8 +430,10 @@ def box_clasp(width: float, karat: int = 18, length: float | None = None, height
             "item": "safety catch (figure-8 or hook)", "karat": karat, "qty": 1,
             "spec": f"{sf.dims['length']} × {2 * (sf.dims['post_d'] / 2 + CLEARANCE + RING_W):.1f} mm, hard {karat}k, "
                     f"{LEVER_T} thick, posts Ø{sf.dims['post_d']:.2f} at {sf.dims['centres']:.2f} centres"})
-        bodies = [Body("box", shell + sf.post, "a"), Body("tongue", tongue + sf.peg, "b"), lever]
-        shapes = {"tongue": pressed + sf.peg,
+        host = "tongue_plate" if made else "tongue"          # the peg is cast with the cover
+        bodies = [replace(b, solid=b.solid + sf.post) if b.name == "box" else
+                  replace(b, solid=b.solid + sf.peg) if b.name == host else b for b in bodies] + [lever]
+        shapes = {"tongue": pressed if made else pressed + sf.peg,
                   "safety": sf.lever_sprung.transform(sf.motion.matrix(sf.motion.hi))}
         dims.update(safety=sf.dims, safety_motion=sf.motion, safety_sprung=sf.lever_sprung)
         notes.append("safety: close the lever's eye round the headed post on the box at the bench")
@@ -411,7 +443,8 @@ def box_clasp(width: float, karat: int = 18, length: float | None = None, height
     dirs = (ends - aim) / np.linalg.norm(ends - aim, axis=1, keepdims=True)
     anchors = {k: Anchor(tuple(ends[i]), tuple(dirs[i]), p.W, p.H) for i, k in enumerate("ab")}
     joint = Joint("box clasp", tuple(bodies), anchors, CLEARANCE, release=Release(how, shapes, out),
-                  keepout=_keepouts(p, s.inside, curved), dims=dims, notes=tuple(notes))
+                  keepout=_keepouts(p, s.inside, curved), dims=dims, notes=tuple(notes),
+                  soldered=(("tongue_plate", "tongue"),) if made else ())
     # clasp frame → joint frame: x → +Y, y → -X, mouth centre → origin
     to_joint = np.array([[0, -1, 0, 0], [1, 0, 0, -x0], [0, 0, 1, -p.H / 2]], float)
     placed = joint.placed(to_joint)
@@ -423,13 +456,13 @@ def box_clasp(width: float, karat: int = 18, length: float | None = None, height
     return placed
 
 
-def closure(width: float, karat: int = 18):
+def closure(width: float, karat: int = 18, made: bool = False):
     """What keeps box_clasp(width, karat) shut, said in bench.closures' words, in the joint's frame (shut: box and
     tongue mated). Declared for a piece that is written with the two mated; a bracelet written laid out flat is not."""
     from bench.closures import Closure, Spring
 
-    p = plan(width, karat)
-    joint = box_clasp(width, karat, safety=False)
+    p = plan(width, karat, made=made)
+    joint = box_clasp(width, karat, safety=False, made=made)
     x0 = p.L + CLEARANCE / 2
 
     def at(x, y, z):  # clasp frame → joint frame, as box_clasp turns it
@@ -444,24 +477,26 @@ def closure(width: float, karat: int = 18):
     # says the V does at the free end's travel. That figure is calculated, not measured; freedom, bite and way are
     size = (math.sqrt(1.5 * LEAF_T * PRESS / p.flex.strain), LEAF_T)
     spring = Spring("tongue", root=at(p.x_cover - root, leaf_y(root), z), tip=at(p.x_cover - tip, leaf_y(tip), z),
-                    bend=(1.0, 0.0, 0.0), state=delivered(karat), steps=("solder", "harden", "polish"), size=size)
-    return Closure("box clasp", ("tongue",), path=(joint.release.motion,),
+                    bend=(1.0, 0.0, 0.0), state=delivered(karat),
+                    steps=("solder", "polish") if made else ("solder", "harden", "polish"), size=size)
+    return Closure("box clasp", ("tongue", "tongue_plate") if made else ("tongue",), path=(joint.release.motion,),
                    pressed=(("tongue", joint.release.shapes["tongue"]),), holds="undercut", spring=spring,
                    touch=(at(p.x_free - PAD[0] / 2, p.W / 2 + PRESS + 1.5 * PRESS_CLEAR + PAD[1], p.H / 2),
                           (-1.0, 0.0, 0.0)))
 
 
-def measured_apart(width: float, karat: int = 18) -> tuple[list[str], str]:
+def measured_apart(width: float, karat: int = 18, made: bool = False) -> tuple[list[str], str]:
     """(what fails, the sheet's line) for box_clasp(width, karat) shut on the joint itself: box and tongue mated and read
     by bench.closures. For a piece written with its clasp apart (a line laid flat), where no file holds it shut."""
     import seats
     from bench import checklist, closures
     from cad.bracelets import model
 
-    joint = box_clasp(width, karat, safety=False)
-    pair = model.Piece('tennis', [(n, joint.body(n).solid) for n in ('box', 'tongue')], 60.0, 60.0,
-                       closures=[closure(width, karat)])
-    order = checklist.Order('bracelet', f'{karat}k', bodies=2, bangle=True)
+    joint = box_clasp(width, karat, safety=False, made=made)
+    pair = model.Piece('tennis', [(b.name, b.solid) for b in joint.bodies if b.cast], 60.0, 60.0,
+                       hardware=[(b.name, b.solid) for b in joint.bodies if not b.cast],
+                       closures=[closure(width, karat, made) if made else closure(width, karat)])
+    order = checklist.Order('bracelet', f'{karat}k', bodies=len(joint.bodies), bangle=True)
     failing, said = closures.check(seats.manifold_to_trimesh(pair.metal()), order, pair, [])
     if failing:
         return failing, f'clasp measured apart: does not hold: {"; ".join(failing)}'
@@ -473,10 +508,12 @@ def safety_failures(joint: Joint, steps: int = MOTION_STEPS) -> list[str]:
     it swings open past the closed clasp. (Joint as built: dims['safety_motion'] is not moved by placed().)"""
     if "safety_motion" not in joint.dims:
         return ["safety: this clasp has none"]
-    shell, tongue, lever = (joint.body(n).solid for n in ("box", "tongue", "safety"))
+    shell, lever = (joint.body(n).solid for n in ("box", "safety"))
+    tongue = union(b.solid for b in joint.bodies if b.side == "b")
+    held = union(joint.release.shapes.get(b.name, b.solid) for b in joint.bodies if b.side == "b")
     mo, sprung = joint.dims["safety_motion"], joint.dims["safety_sprung"]
     around, out = shell + tongue, []
-    off = escape_offset(shell + lever, joint.release.shapes["tongue"])
+    off = escape_offset(shell + lever, held)
     if off is not None:
         out.append(f"safety: closed, the pressed tongue still comes out at offset {off} mm")
     angles = np.linspace(mo.lo, mo.hi, steps)

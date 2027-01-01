@@ -63,9 +63,9 @@ decisions:
     when: before modelling any claw head
     for: [head.prong, head.double_claw, head.v_prong, head.basket, head.compass, head.crown, head.trellis, head.tulip, head.peg]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head'
-    answer: "The claw stands on the girdle outline and overlaps it by 0.5 x its own diameter. No seat notch in the STL: the setter cuts it"
+    answer: "Claw reach over the girdle, which is the seat depth cut in it: a third of its diameter (our engine, safe side), never over half (0.5 x, centre on the outline: designer files). No seat notch in the STL; the setter cuts it"
     grade: A
-    basis: designer files (GROUP_nonring)
+    basis: "designer files (GROUP_nonring: centre on the girdle, 0.5); engine/seats.py prong_girdle_overlap 1/3 (measured, B C10)"
     agrees:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#prong_head.prong_overlap_into_girdle.value', value: 0.5}
     supersedes: [PR-031, PR-042]
@@ -95,6 +95,19 @@ decisions:
     agrees:
       - {at: 'knowledge/expert/bench_setting/engine_defaults.yaml#bezel_tube_flush.wall_above_girdle.min_for_melee', value: 0.15}
     supersedes: [SPB-075, SPB-083, SPB-090, SPB-092]
+
+  set_lean:
+    question: How far must the set gold lean in over a stone's widest line?
+    when: a set state is drawn (bezel walls pushed over, claws and beads bent on the stone)
+    for: [head.bezel, setting.bezel_tube, head.prong]
+    page: 'handover/night/lean.md#Lean'
+    answer: "At least 2 % of the stone's smaller width inside its widest outline (0.14 mm on a 7.16 cabochon): all round for a wall, at each claw or bead that holds; a faceted stone also not under a tenth of its crown run. Under it a little wear lets the stone out. The two judges asked 0.12 to 0.15 mm: measure it on a real setting"
+    short: "At least 2 % of the stone's smaller width (judges asked 0.12 to 0.15 mm; 0.14 on a 7.16 cabochon): all round for a wall, at each claw that holds; faceted: not under a tenth of its crown run. Under it wear lets the stone out"
+    grade: C
+    basis: "a tenth of the crown: BZ-002/003; the 2 %: ours, from two judges' 0.12 to 0.15 on a 7.5 mm cabochon; no source for cabochons in the pool; to be proven by a real setting"
+    agrees:
+      - {at: 'bench.lean:LEAN_SHARE', value: 0.02}
+    supersedes: []
 
   channel_wall:
     question: How thick is a channel wall (rail)?
@@ -128,7 +141,8 @@ decisions:
     when: laying out pave or a stone row
     for: [pave, shank.pave, head.dome_pave, head.halo, ring.eternity, bracelet.tennis]
     page: 'knowledge/expert/bench_setting/engine_defaults.yaml#pave.layout'
-    answer: "0.05 mm in a field (up to 0.15 on a curve). A single row with beads between the stones: 0.35 up to 1.1 mm stones, 0.45 up to 1.8, 0.5 above"
+    answer: "0.05 mm is the least the sign-off check allows (tight field); the check notes under 0.10, which the engine lays; 0.15 is Stuller's CAD guide with pinpoint claws and what the designer draws where the stone plan has room. Row with beads between: 0.35 to 1.1 mm stones, 0.45 to 1.8, 0.5 above"
+    short: "Check fails under 0.05, notes under 0.10; engine lays 0.10; 0.15 with pinpoint claws (Stuller) and where the plan has room. Beaded row: 0.35 to 1.1 mm stones, 0.45 to 1.8, 0.5 above."
     grade: A
     basis: designer files (pitch = stone + 0.05-0.15; Five-Stone 0.4 at 1.5)
     agrees:
@@ -207,7 +221,7 @@ decisions:
     when: a hinge, a link or two rings that move
     for: [bracelet.bangle.hinged, pendant.locket, bracelet.link, bracelet.line, bail.hinged, finding.omega, finding.lever_back, earring.huggie]
     page: 'analysis/CONVENTIONS.md#5. Bracelets, pendants, earrings, bangles'
-    answer: "At least 0.3 mm when cast in place; a soldered pair sits within 0.05"
+    answer: "0.3 mm least cast-in-place wax; 0.4 if room (resin may fuse); soldered pair 0.05"
     grade: A
     basis: designer files (CONVENTIONS §5; one file at 0.038 would fuse)
     agrees:

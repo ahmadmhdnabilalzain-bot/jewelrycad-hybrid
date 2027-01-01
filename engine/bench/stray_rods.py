@@ -103,8 +103,11 @@ def measure(before: trimesh.Trimesh, written: trimesh.Trimesh, placed) -> list[d
     new = _mesh(added)
     v, f = trimesh.remesh.subdivide_to_size(new.vertices, new.faces, 0.06, max_iter=20)
     points = np.unique(np.round(np.vstack([v, v[f].mean(1)]), 5), axis=0)
-    owner = np.argmin([_segment(points, np.asarray(p['a'], float), np.asarray(p['b'], float)) - p['r']
-                       for p in fill], axis=0)
+    owner, nearest = np.zeros(len(points), int), np.full(len(points), np.inf)
+    for i, p in enumerate(fill):                                            # one rod at a time: all at once took gigabytes
+        away = _segment(points, np.asarray(p['a'], float), np.asarray(p['b'], float)) - p['r']
+        closer = away < nearest
+        owner[closer], nearest[closer] = i, away[closer]
     tris = np.asarray(before.triangles)
     low, high = tris.min(1), tris.max(1)
     for i, p in enumerate(fill):

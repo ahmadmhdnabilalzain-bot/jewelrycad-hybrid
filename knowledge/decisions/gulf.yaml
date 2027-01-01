@@ -110,7 +110,7 @@ decisions:
 
   gulf_hand_ornament:
     question: How is a hand ornament (finger rings joined to a bracelet) built?
-    when: chains run from rings over the back of the hand to a wrist band
+    when: chains run from rings over the back of the hand to a wrist band, kaff, kaf
     for: [style.gulf_bridal]
     page: 'agent/skills/gulf_work.md#6. Bangles, hand and head pieces'
     answer: "Ring or rings, a central plaque on the back of the hand, chains to a wrist bracelet with an adjustable clasp. Measure finger sizes, wrist, and knuckle-to-wrist with the hand flat and closed; chains take 10 to 15 mm slack or a slider. Wrong: taut chains tear when the hand closes; a size that fits no one"
@@ -122,7 +122,7 @@ decisions:
 
   gulf_head_piece:
     question: How is a forehead or head ornament sized and held on?
-    when: a forehead plaque, hair ornament or headdress chain
+    when: a forehead plaque, hair ornament or headdress chain, tasa, taasa
     for: [style.gulf_bridal, style.najdi]
     page: 'agent/skills/gulf_work.md#6. Bangles, hand and head pieces'
     answer: "Central plaque about 100 to 130 mm high and wide on the one Saudi museum piece (12 x 9.8 x 1.5 cm), flat or curved to the brow, chains back to hooks that catch hair or a scarf. Keep it light: hollow or pierced; no sharp edge on the skin side. Wrong: solid gold at that size weighs hundreds of grams and slides; measure the head"
@@ -202,7 +202,7 @@ decisions:
 
   gulf_belt:
     question: "How is a belt for a Gulf bride built?"
-    when: "a gold waist piece belongs to the suite"
+    when: "a gold waist piece belongs to the suite, hizam, hiqb"
     for: [style.gulf_bridal]
     page: 'agent/skills/gulf_work.md#6. Bangles, hand and head pieces'
     answer: "Repeated units on rings or hinges with the large unit or clasp at the front, as tr_bridal_belt shows for museum belts 35 wide and 775 long. Weight runs high: hollow every unit, ask grams first, measure the waist over the dress and leave two or three spare rings. Wrong: a rigid band; a belt that sags under solid units"
@@ -216,22 +216,24 @@ decisions:
     when: "a nose piece or ankle chain is asked for with the set"
     for: [style.gulf_bridal]
     page: 'agent/skills/gulf_work.md#2. The set'
-    answer: "Older regional suites had them; shop sets mostly do not, so make them only when asked. Nose ring: ask pierced or clip, keep it under about 1 to 2 g, smooth post, no cast spring. Anklet: anklet_first, then anklet_build. No sacred word on an anklet. Wrong: adding them unasked to the gram budget. Measure the ankle"
+    answer: 'Older regional suites had them; shop sets mostly do not, so make them only when asked. Nose ring: ask pierced or clip, keep it under about 1 to 2 g, smooth post, no cast spring. Anklet: anklet_first, then anklet_build; museum Emirati ones (khalakheel) are hollow, rigid, worn in pairs, open at the front and lock with a gold pin. No sacred word on an anklet. Wrong: adding them unasked to the gram budget.'
     grade: C
-    basis: "our judgement; isl_sacred_placement; ask the customer"
+    basis: 'anklets: https://artsandculture.google.com/story/IAXRYJxU7vGaIw opened 2027-01-01 (Al Shindagha Museum); rest our judgement; isl_sacred_placement; ask the customer'
     agrees: []
     supersedes: []
+    short: 'Make only when asked. Nose ring: pierced or clip, under 1-2 g, no cast spring. Emirati anklets (museum): hollow, rigid, paired, front opening locked by a gold pin. No sacred word; never add unasked to the gram budget.'
 
   gulf_ring:
     question: "How is the wide ring of a Gulf set sized and kept comfortable?"
     when: "a broad dome or cluster ring with drops"
     for: [style.gulf_bridal]
     page: 'agent/skills/gulf_work.md#2. The set'
-    answer: "Ask the finger and size with a wide gauge: bands of 8 mm and more feel tighter, usually half to one size up. Hollow the head from inside, edges rounded, height that does not catch the veil; hanging drops on closed rings. Measure the finger. Wrong: a ring sized on a thin gauge that will not pass the knuckle"
+    answer: 'Ask the finger and size with a wide gauge: bands of 8 mm and more feel tighter, usually half to one size up. Emirati kinds: shahid, on the index finger, teardrop bezel; jibeer, a pair for the thumbs. Hollow the head from inside, edges rounded, height that does not catch the veil; hanging drops on closed rings. Wrong: a ring sized thin that will not pass the knuckle.'
     grade: C
-    basis: "agent/skills/weight.md wide bands (shops differ); our judgement; measure"
+    basis: 'agent/skills/weight.md wide bands (shops differ); shahid and jibeer: https://artsandculture.google.com/story/IAXRYJxU7vGaIw opened 2027-01-01 (Al Shindagha Museum); our judgement; measure'
     agrees: []
     supersedes: []
+    short: 'Size with a wide gauge (8 mm+: half to one size up). Shahid: index finger, teardrop bezel; jibeer: thumb pair. Hollow head, round edges, not catching the veil, drops on closed rings.'
 
   gulf_finish:
     question: "What surface does Gulf gold get?"

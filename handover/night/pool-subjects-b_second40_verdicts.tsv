@@ -1,0 +1,41 @@
+id	verdict	answering_rows	note
+N01	W	cast_shrink_scale,shrinkage_by_route	Gives 1.015-1.02 direct and 5-7% mould, but no way to diagnose a larger undershoot (STL bore, units, slicer or resin scale, other causes)
+N02	F	cast_burnout_resin_castable_wax_40,cast_burnout	Resin needs its own schedule and investment; figures given
+N03	W	casting_fins,cast_pour_and_flask	Flask temps and a side note that cooling past the cristobalite point then reheating cracks it; no plain pour-or-return answer, no temperature limit
+N04	F	cast_sprue_size,cast_section_changes,signet_hollow_back	Sprue into the heavy head, size, angle, twin gates; hollow the head
+N05	F	wash_printed_pattern	Fresh IPA, flush holes, dry with air
+N06	F	pattern_to_metal_weight,cast_tree_button	Resin to 18k 13.2-14.4 plus button; the wax factor 15.6 in the guess row must not be used on resin
+N07	F	invest_platinum_palladium,platinum_burnout_peak,platinum_casting,cast_sprue_size	Phosphate investment and why; walls, sprue, shrink
+N08	F	invest_stone_in_place,cast_stones_in_place	Sapphire yes (unfractured, unfilled), emerald no; temps given
+N09	F	stone_takes_no_heat_or_bath,stones_not_for_channel_or_flush	No torch, no ultrasonic; set last and cold. Laser retip not mentioned
+N10	F	bezel_cabochon,bezel_wall,bezel_lip_shape	Wall 0.45-0.8 base, 0.3 lip, 0.5-1.0 above base edge
+N11	X	pave_gap,pave_field_count_and_layout,mixed_size_pave_layout,pave_inside_and_finish	Shown gaps contradict: 0.05 mm (pave_gap, field layout d+0.05) against 0.1-0.15, with 0.15 where claws are separate (mixed_size_pave_layout)
+N12	F	solitaire_v_claw	Point sits in a relief hole so it cannot chip; V lip sizes. Thin but answers seat vs claw
+N13	F	old_cut_seat,customer_stones_measured	Measure each stone, draw head to it, do not use modern depth
+N14	W	uneven_baguettes	Measure both ends and level each seat; the usual cause of rocking is not stated
+N15	F	invisible_cluster_build,baguette_bar_and_invisible,knowledge/expert/gems_settings/README.md:243	Grooved stones, rail 0.2-0.4, pitch D+0.1
+N16	F	opal_doublet_setting,soft_stone_setting_warning	Bad idea: no flush, protective bezel
+N17	W	clasp_choice,chain_style_strength,clasp_safety	Box clasp with safety, but clasp_safety bans any spring in 21k/22k while a box tongue is a spring; not resolved, nothing for a 60 g 22k chain
+N18	F	brc_hinge_catch_place,brc_hinged_bangle,hinge_wall_and_pin,moving_clearance	Hinge position, pin and hole, 0.3 cast-in-place gap
+N19	W	body_chain_break_safe	Says one weakest link opens first; not where it goes or how weak
+N20	F	link_must_not_turn,brc_line_links,link_joint	Low weight, hinge joints, clearances
+N21	F	oval_bangle_inside,bangle_over_stiff_thumb	Measure folded hand for slip-on, wrist plus 10-20 for hinged
+N22	W	rope_chain_repair,jump_ring_on_finished_chain_heat	Repair method given; whether a stiff spot can be avoided and how to stop solder flooding is not
+N23	F	cast_link_clearance,brc_chain_bracelet	0.30-0.36 gap, wire 0.8+, ask caster
+N24	W	box_clasp_sheet,clasp_tongue_and_end_ring,brc_box_clasp_build	Tongue sizes only; no bend-or-remake judgement (box_tongue_spring, hidden, adds that lost spring does not return)
+N25	F	resize_stones_all_round	Whole stones in or out, laser or unset; half vs full
+N26	F	shank_thickness,solitaire_stability,solitaire_shank_taper	1.7 or more for a solitaire, 1.8-2.2 under a large stone; the 1.0 floor rows are generic
+N27	M		Nothing on getting a tungsten ring off a swollen finger (cracking with locking pliers, not a ring saw; medical help)
+N28	F	wide_band_size,gulf_ring,band_widths_man_and_woman	About half a size up at 8 mm, measure with same width
+N29	W	solitaire_band_fit,chevron_band_fit,halo_distance_snag	Follow the outline or curve the band; nothing halo-specific on contouring or clearance
+N30	F	solitaire_stability,sizing_beads_insert	Sizing beads or spring insert; euro base
+N31	F	rolling_ring_band_size	1.5-2.5 sizes up by section; grade C
+N32	W	spinner_ring_build,swivel_and_trembler_gap	Clearance and assembly given; polish before or after assembly not answered
+N33	F	piercing_post_gauge_and_thread	Never plated; implant titanium or nickel-free 14k+, thread type
+N34	W	child_small_parts,brc_id_and_charm,charm_and_dangle_rings,child_chain_length	Choking and breakaway given, but no plain no-dangling-charms for a baby; the adult charm row asks a strong 2 mm chain, against breakaway
+N35	F	repair_a_sculpted_mesh,decimate_without_losing_detail	Repair steps and voxel size rule
+N36	F	brooch_pin_place,brooch_pin_fit	Joint and catch in top third, two pins if very heavy
+N37	X	cufflink_swivel_bar_size,cufflink_size	Contradiction on post length: 12-18 mm to clear 4-8 mm of cuff against stem = cuff plus 2 mm (6-10 mm)
+N38	F	moving_clearance,pend_locket_hinge_catch	0.3 cast in place, 0.05 soldered, snap and pin sizes
+N39	F	tiara_fit_and_fixing	Sprung wire base 1.5-2.0, rounded ends, padding
+N40	H	agent/skills/other_pieces.md:56	File gives strap slot = width + 1 (39 mm); shown row only says measure the strap. Prong rest is not stated clearly anywhere

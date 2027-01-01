@@ -5,7 +5,9 @@ traced on the photo, flat or on the cupped face of `filigree.surface`.
     metal, centres = field(mm, face=filigree.surface(mm, base, tip, cup=1.0), granule=0.5)
 
 The part packs the grain itself (granules centre to centre 1.05 x their size), so only the size and the outline are read
-off the photo. Where granules stand at places of their own (a row, a flower of seven), give them to `strands.granules`.
+off the photo. Where granules stand at places of their own (a row, a flower of seven), give them to `packed`: neighbours
+that touch or nearly touch are fused by a soft neck. Without it they leave pits and gaps of 0.03 to 0.1 mm that fill in the
+wax, and half the printers refuse the piece; overlapping them alone makes it worse (test_granules.py).
 """
 from __future__ import annotations
 
@@ -14,12 +16,16 @@ from dataclasses import dataclass
 import numpy as np
 import shapely
 import trimesh
+from scipy.spatial import cKDTree
 from shapely.geometry import Point, Polygon
 
 from .. import patterns, strands, wires
 from .chart import Face
 
-PITCH = 1.05             # x granule, centre to centre (knowledge/expert granulation)
+PITCH = 1.05             # x granule, centre to centre (knowledge/expert granulation), between the granules' own middles
+SUNK = 0.4               # x granule, how deep it sits: 60 % of the ball shows. Shallower, its underside hides a pit
+NECK, NECK_FROM = 0.2, 0.14   # x granule, and mm at least: the soft neck between neighbours. The smallest that all printers of
+                         # machines.pattern_machines take, tried from 0.4 to 1.0 mm grain at 0.9 to 1.05 pitch
 ACROSS = (4.0, 30.0)     # mm, a dome
 RISE_FROM = 0.5          # mm, up to a hemisphere; flatter than this is a `field`
 PLATE_FROM = 0.5         # mm, the carrier under the grain
@@ -80,10 +86,32 @@ def _hexagonal(area: Polygon, pitch: float) -> np.ndarray:
     return places[shapely.contains_xy(area, places[:, 0], places[:, 1])]
 
 
+def _sets(middles: np.ndarray, reach: float) -> np.ndarray:
+    """A number for each granule, no two within `reach` alike: `wires.solid` fuses one set to the next, never within a set."""
+    near, out = cKDTree(middles), np.full(len(middles), -1)
+    for i, beside in enumerate(near.query_ball_point(middles, reach)):
+        taken = set(out[beside])
+        out[i] = next(k for k in range(len(middles)) if k not in taken)
+    return out
+
+
+def packed(name: str, chart, places, on: float, granule: float) -> list[strands.Dots]:
+    """Granules at places (s, v) on metal of height `on` centred on the chart, for `wires.solid(.., fillet=neck(granule))`:
+    SUNK into it, and fused where they stand close."""
+    places = np.asarray(places, float).reshape(-1, 2)
+    lift = strands.granules(name, places, on, granule, SUNK * granule).lift
+    sets = _sets(chart.place(places[:, 0], places[:, 1], lift), granule + neck(granule))
+    return [strands.Dots(name, places[sets == k], granule, lift, neck(granule)) for k in range(sets.max() + 1)]
+
+
+def neck(granule: float) -> float:
+    return max(NECK * granule, NECK_FROM)
+
+
 def _build(chart, places, granule, plate, area, rails, step):
-    grain = strands.granules('grain', places, plate, granule)
-    metal = wires.solid(chart, [*rails, grain], base=_Plate(chart, area, plate), step=step)
-    return metal, chart.place(places[:, 0], places[:, 1], grain.lift)
+    grain = packed('grain', chart, places, plate, granule)
+    metal = wires.solid(chart, [*rails, *grain], base=_Plate(chart, area, plate), fillet=neck(granule), step=step)
+    return metal, chart.place(places[:, 0], places[:, 1], grain[0].lift)
 
 
 def dome(across: float, rise: float, *, granule: float = 0.6, wall: float = 0.6, step: float = 0.05
@@ -98,11 +126,11 @@ def dome(across: float, rise: float, *, granule: float = 0.6, wall: float = 0.6,
     if granule > across / 6:
         raise ValueError(f'granules of {granule:g} mm are too large for a dome {across:g} mm across, at most {across / 6:.1f} mm')
     outer = ((across / 2) ** 2 + rise ** 2) / (2 * rise)            # radius over the grain
-    proud = wall / 2 + granule - strands.SINK                        # and how far that is off the shell's middle
+    proud = wall / 2 + (1 - SUNK) * granule                          # and how far that is off the shell's middle
     r = outer - proud
     chart = patterns.Dome(r, rise - proud)
     arc = r * float(np.arccos(1 - rise / outer))          # from the top to the rim, along the shell's middle
-    pitch, places = PITCH * granule, [(0.0, 0.0)]
+    pitch, places = PITCH * granule * r / (outer - granule / 2), [(0.0, 0.0)]      # the middles stand further out than the chart
     # rings round the top: the arc-length chart crowds towards the rim, so a flat packing would run granules together
     for a in np.arange(pitch, arc - granule / 4, pitch):
         n = int(2 * np.pi * r * np.sin(a / r) / pitch)

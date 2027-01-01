@@ -417,7 +417,8 @@ def size_of(params: dict):
 
 
 def karat_of(params: dict) -> str:
-    k = params.get('karat') or '18k'
+    # with none given, bench.start refuses with the question to ask: a guessed 18k would be built and cast
+    k = params.get('karat') or f"{_module('bench.start').karat_of(params)}k"
     if k not in KARATS:
         raise ValueError(f'karat {k!r}: one of {KARATS}')
     return k
@@ -686,7 +687,7 @@ def stage_analyze(photo: Path, params: dict, progress: Progress, work: Path, *, 
                 'result': {'needs_attention': {'photo': True, 'reasons': g.requests}}}
     progress.step(STEP_PLAIN['understand'], 0.4)
     spec, how = bought_reading(photo, params, work, provider)
-    karat = karat_of(params)
+    karat = karat_of({'karat': params.get('karat') or '18k'})     # prices the stone options only; a build asks for it
     size = size_of(params)
     progress.step(STEP_PLAIN['stone_options'], 0.7)
     options = []
@@ -962,6 +963,7 @@ def lay_job(job_dir: Path, params: dict, photo: Path, saved: Path) -> dict:
     build folder). -> the order as written. cutout.NotPlain when the photo cannot be used."""
     H, L = _module('handed_over'), _module('jeweller.loop')
     applied, wishes, _ = plan_changes(params)
+    H.sized(applied, size_of(applied))
     asked = H.order_of(applied, size_of(applied))
     if wishes:
         asked['wishes'] = [w['text'] for w in wishes]

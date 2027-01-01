@@ -1,7 +1,7 @@
 """A session plays the agent: the same job, pages, tools, checker and handed-over folder, with no key and no paid call.
 Each tool is one command; a reader the workshop needs is a folder that a separate session answers.
 
-    python -m jeweller.play start <job> --photo ring.png --kind ring --diameter 17.35       (from engine/)
+    python -m jeweller.play start <job> --photo ring.png --kind ring --karat 18k --diameter 17.35       (from engine/)
     python -m jeweller.play <job> <tool> '<json>'                                          (or - to read it from stdin)
     python -m jeweller.play ask-pack <job>/readers/ask_001 <new folder>                    (for a reader elsewhere)
     python -m jeweller.play answer <job>/readers/ask_001 <file or ->

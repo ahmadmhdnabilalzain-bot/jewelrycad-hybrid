@@ -89,6 +89,7 @@ class _Scene:
     castings: list
     covers: list
     glass: list                 # (cut stone, refractive index, girdle point, table normal) of every transparent stone
+    closing: list = ()          # (casting it is part of, mesh): the declared closing plates, seen as that casting's metal
 
 
 @dataclass(frozen=True)
@@ -139,7 +140,21 @@ def _covers(piece: Piece) -> list[trimesh.Trimesh]:
     """What is no casting and lets no light through."""
     from .look import gems
     stones = gems([s for s in piece.stones if _opaque(s.material)])
-    return [*stones, *(m for name, m in piece.fills if _opaque(name)), *(m for _, m in piece.findings)]
+    return [*stones, *(m for name, m in piece.fills if _opaque(name)),
+            *(m for name, m in piece.findings if not _closes(piece.order, name, m))]
+
+
+def _closes(order, name: str, mesh: trimesh.Trimesh) -> bool:
+    """A bought part that is the casting's skin: declared welded in and dressed flush (Order.closed_by), and of the casting's
+    own karat and colour, which a part that names no metal is (split.bought_parts). On two colours of gold it is not known
+    which casting it closes, so none counts."""
+    said = mesh.metadata.get('metal')
+    return (name in dict(order.closed_by) and not order.second_colour
+            and (said is None or said.startswith(f'gold_{order.karat}_{order.colour}')))
+
+
+def _closing(piece: Piece) -> list[trimesh.Trimesh]:
+    return [m for name, m in piece.findings if _closes(piece.order, name, m)]
 
 
 def _glass(piece: Piece) -> list[tuple]:
@@ -349,8 +364,9 @@ def _seen(cam: Camera, scene: _Scene, window, floor: float) -> _Seen:
     shape = window[3], window[2]
     near, casting = np.full(shape, 1 / (cam.dist - floor)), np.full(shape, -1)
     right, down = np.zeros(shape), np.zeros(shape)
-    for i, mesh in enumerate([*scene.castings, *scene.covers]):
-        metal = i < len(scene.castings)
+    meshes = [*((i, m) for i, m in enumerate(scene.castings)), *scene.closing, *((-1, m) for m in scene.covers)]
+    for i, mesh in meshes:
+        metal = i >= 0
         x, y, w, h = _overlap(window, _window(cam, [mesh]))
         if w <= 0 or h <= 0:
             continue
@@ -359,7 +375,7 @@ def _seen(cam: Camera, scene: _Scene, window, floor: float) -> _Seen:
         here = np.s_[y - window[1]:y - window[1] + h, x - window[0]:x - window[0] + w]
         new, face = nearest_face(uvn, faces, x, y, w, h)
         first = new > near[here] + (0 if metal else TIE_MM) * near[here] ** 2
-        near[here][first], casting[here][first] = new[first], i if metal else -1
+        near[here][first], casting[here][first] = new[first], i
         right[here][first], down[here][first] = _slopes(uvn, faces)[face[first]].T
     for mesh, n, girdle, up in scene.glass:
         x, y, w, h = _overlap(window, _window(cam, [mesh]))
@@ -448,7 +464,8 @@ def _laid(piece: Piece) -> _Scene:
     if piece.poses:
         castings = [c.copy().apply_transform(p) for c, p in zip(_castings(piece.metal), piece.poses, strict=True)]
     moved = as_photographed(piece)
-    return _Scene(castings, _covers(moved), _glass(moved))
+    closing = [(nearest_casting(castings, m.vertices), m) for m in _closing(moved)]
+    return _Scene(castings, _covers(moved), _glass(moved), closing)
 
 
 def _worn_together(castings: list, piece: Piece) -> np.ndarray:
@@ -468,10 +485,10 @@ def _worn(standard: Piece, lighter: Piece) -> list[tuple[_Scene, _Scene]]:
 
     def mine(things, group, mesh=lambda x: x) -> list:
         return [x for x in things if together[nearest_casting(castings, mesh(x).vertices)] == group]
-    return [tuple(_Scene(mine(metal, g), [*mine(covers, g), *finger], mine(glass, g, lambda x: x[0]))
-                  for metal, covers, glass in ((castings, _covers(standard), _glass(standard)),
-                                               (_castings(lighter.metal), _covers(lighter), _glass(lighter))))
-            for g in np.unique(together)]
+    def scene(metal, piece, g) -> _Scene:
+        return _Scene(mine(metal, g), [*mine(_covers(piece), g), *finger], mine(_glass(piece), g, lambda x: x[0]),
+                      [(0, m) for m in mine(_closing(piece), g)])     # worn: no poses, so any casting of the group will do
+    return [(scene(castings, standard, g), scene(_castings(lighter.metal), lighter, g)) for g in np.unique(together)]
 
 
 def _compare(name: str, cam: Camera, standard: _Scene, lighter: _Scene, poses=(), band=None) -> Loss | None:

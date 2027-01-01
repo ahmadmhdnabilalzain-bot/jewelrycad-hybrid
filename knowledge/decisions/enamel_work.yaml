@@ -175,15 +175,16 @@ decisions:
       Opaque red is safest on yellow gold. Fire a sample.'
   enamel_colour_depth:
     question: Why does transparent enamel go dark, pale or cloudy?
-    when: colour sample differs, dull or muddy transparent, thin edge looks white
+    when: colour sample differs, dull or muddy transparent, thin edge looks white; transparent green came out of the kiln
+      milky and cloudy, why
     for: *id001
     page: agent/skills/colour_and_finish.md
-    answer: Transparent colour deepens with thickness, so thin edges look pale; long or hot firing browns or clouds it, as
-      does metal dissolving into the glass (copper-rich gold gives muddy tones); too fine or unwashed powder clouds. Even
-      layers, washed powder, a fired sample.
+    answer: 'Milky: underfired (orange-peel skin), unwashed fines or too thick. Transparent deepens with thickness, thin edges
+      pale; long or hot firing browns or clouds; copper-rich gold muddies. Wash, thin even layers, fire a sample.'
     grade: B
     basis: https://www.ganoksin.com/article/enameling-care-considerations opened, https://www.ganoksin.com/article/metals-suitable-for-enameling/
-      opened, https://www.ganoksin.com/article/enameling-applications-and-preparation/ opened; no code holds it
+      opened, https://www.ganoksin.com/article/enameling-applications-and-preparation/ opened, https://www.ganoksin.com/article/enameling-tips-cause-effect/
+      opened; no code holds it
     agrees: []
     supersedes: []
   enamel_cracks_and_crawl:
@@ -282,15 +283,19 @@ decisions:
     supersedes: []
   enamel_repair_cold:
     question: How is damaged cold enamel redone?
-    when: resin chipped, yellowed or lost from a cell
+    when: resin chipped, yellowed or lost from a cell; cold enamel gone yellow and lifting at the edges after two months,
+      what went wrong
     for: *id001
     page: agent/skills/colour_and_finish.md
-    answer: Dig or soften out the whole cell, clean to bare metal, mix to a colour chip from the piece and pour fresh; a patch
-      in part of a cell shows. Do not promise an exact shade after ageing; ask the finisher.
+    answer: 'Lifting: greasy or polished floor, bad mix, shallow or proud fill. Yellow: sunlight, heat, cheap epoxy. Redo:
+      dig or soften out the whole cell, clean to bare metal, mix to a colour chip from the piece and pour fresh; a patch in
+      part of a cell shows. Do not promise an exact shade after ageing; ask the finisher.'
     grade: C
     basis: our judgement
     agrees: []
     supersedes: []
+    short: 'Lifting: greasy floor, bad mix, shallow or proud fill. Yellow: sun, heat, cheap epoxy. Dig out the whole cell,
+      clean to bare metal, pour fresh to a colour chip; no exact shade promised.'
   enamel_cleaning_care:
     question: How does a customer clean and wear an enamelled piece?
     when: care card for enamel, ultrasonic, steam
@@ -304,18 +309,20 @@ decisions:
     supersedes: []
   enamel_painted_miniature:
     question: How is a painted enamel miniature made and set into a piece?
-    when: a portrait or picture in enamel on a pendant or ring
+    when: a portrait or picture in enamel on a pendant or ring; paint her children's faces in enamel inside a pendant, fire
+      it ourselves or send out, does it need glass over it
     for: *id001
     page: agent/skills/colour_and_finish.md
     answer: A specialist paints fine enamel in many firings on a domed copper or gold plate, counter enamelled. The model
-      gives a bezel cup with 0.2 to 0.3 mm play all round and a lip burnished over, gently, cold; a crystal cover needs an
-      air gap. First measure the finished plate.
+      gives a bezel cup with 0.2 to 0.3 mm play all round and a lip burnished over, gently, cold; send it out. Fired enamel
+      needs no glass; in a locket or daily wear add a crystal with an air gap. Printed or cold pictures always need one. First
+      measure the finished plate.
     grade: C
     basis: our judgement
     agrees: []
     supersedes: []
-    short: Specialist paints fine enamel in firings on a domed, counter-enamelled plate. Bezel cup with 0.2 to 0.3 mm play,
-      lip burnished over cold; crystal cover needs an air gap. First measure the plate.
+    short: 'Send out to a specialist. Bezel cup with 0.2 to 0.3 mm play, burnished cold. Fired enamel needs no glass; daily
+      wear: crystal with air gap; printed or cold pictures always. First measure the plate.'
   enamel_sample_and_colour_promise:
     question: What may I promise a customer about the enamel colour?
     when: approving a colour from a screen or picture, matching a pair
@@ -383,16 +390,19 @@ decisions:
   enamel_basse_taille_prep:
     question: How is the metal prepared for translucent enamel over an engraved pattern?
     when: basse-taille, guilloche, bright cut under colour; see-through enamel where you can see the engraved lines underneath,
-      how should the surface under it be finished, polished or matt floor
+      how should the surface under it be finished, polished or matt floor; the wavy engine pattern shining under old enamel,
+      can a CAD model give that look, guilloche, engine turning
     for: *id001
     page: agent/skills/colour_and_finish.md
-    answer: Cut the pattern bright, deepest places darkest in colour, relief about 0.2 to 0.5 mm below the rim, no sandblast
-      or polish compound left. Cast patterns need re-cutting to shine. Clean, then fire a thin flux or colour; ask the enameller
-      and measure a sample.
+    answer: That wavy pattern is guilloché (engine turning). Cut the pattern bright, deepest places darkest in colour, relief
+      about 0.2 to 0.5 mm below the rim, no sandblast or polish compound left. Cast patterns need re-cutting to shine. Clean,
+      then fire a thin flux or colour; ask the enameller and measure a sample.
     grade: C
     basis: our judgement
     agrees: []
     supersedes: []
+    short: 'Guilloché (engine turning): cut bright, deepest places darkest, relief about 0.2 to 0.5 mm below rim, no sandblast.
+      Cast patterns need re-cutting to shine. Clean, thin flux or colour; test and measure.'
   enamel_pooling_and_edges:
     question: How do I shape cells and edges so enamel does not pool or chip?
     when: runs, thick corners, chipped edge, drain
@@ -403,5 +413,29 @@ decisions:
       measure depth across the cells.'
     grade: C
     basis: our judgement
+    agrees: []
+    supersedes: []
+  enamel_match_old_colour:
+    question: How do I match the blue of the old enamel when remaking one earring?
+    when: remaking a damaged enamel earring, same colour as the other one
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'Say first whether it is fired or cold. Fired: make test tiles on the same metal, thickness and base with 3 to
+      5 blues, fire as the job, compare wet and dry in daylight. Cold: mix to a chip. If none match, remake both.'
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  enamel_cracked_on_cooling:
+    question: 'White enamel on a curved half band cracked on cooling, twice: what do I change in the model?'
+    when: enamel cracking as it cools, curved surface
+    for: *id001
+    page: agent/skills/colour_and_finish.md
+    answer: 'In order: 0.8 to 1 mm of metal under the enamel, even everywhere; break the long run into 6 to 8 mm panels with
+      metal bridges; cell depth 0.5 not more; round every corner and step. Then fire thin coats, cool slowly; measure and
+      test one.'
+    grade: C
+    basis: our judgement; cracks from heavy coats and wrong or no counter enamel per https://www.ganoksin.com/article/enameling-tips-cause-effect/
+      opened
     agrees: []
     supersedes: []

@@ -1,5 +1,5 @@
 """A thin patch that would not cast is refused, however small: a membrane between two pockets, down to 0.23 mm
-across. What tapers to an edge, and a wall a casting resin prints, is not one. Run: uv run python test_thin_patch.py
+across. What tapers to an edge, and a wall of 0.25 mm or more, is not one. Run: uv run python test_thin_patch.py
 (from engine/, offline)."""
 from __future__ import annotations
 
@@ -33,11 +33,16 @@ def test_a_planted_membrane_is_refused_at_every_depth_and_size():
             assert abs(found[0]['thickness_mm'] - t) < .005 and found[0]['level'] == 'fail', (t, d, found[0])
 
 
-def test_a_floor_a_resin_prints_is_not_refused_as_a_wall():
-    for t in (.14, .2, .3):
-        for d in (.4, 1.0):
-            got = thickness(pocket_floor(t, d))
-            assert not walls(got), (t, d, got['reasons'])
+def test_a_thin_floor_is_refused_once_it_is_large_enough_and_a_sound_one_never():
+    """Under 0.25 mm a wall does not cast (the wax route): refused from 0.25 mm2 of faces on. 0.3 mm is sound."""
+    for t in (.14, .2):
+        got = thickness(pocket_floor(t, 1.0))
+        assert got['verdict'] == 'fail' and walls(got), (t, got['verdict'], got['reasons'])
+        assert abs(walls(got)[0]['thickness_mm'] - t) < .005, (t, walls(got)[0])
+        assert not walls(thickness(pocket_floor(t, .3))), t
+    for d in (.4, 1.0):
+        got = thickness(pocket_floor(.3, d))
+        assert not walls(got), (d, got['reasons'])
 
 
 def test_a_knife_edge_of_a_wide_angle_and_a_pointed_tip_are_no_wall():
