@@ -1,0 +1,266 @@
+# Trade, order and rare construction questions found by the fourth count. Format: settings.yaml (top).
+decisions:
+
+  finger_size_changes:
+    question: "How does a finger's size change with heat, pregnancy or time of day, and when is it measured?"
+    when: "swelling, cold, morning or evening, pregnant"
+    for: [every]
+    page: 'knowledge/expert/sizing_findings/ring_sizes.csv'
+    answer: "Fingers swell with heat and in pregnancy and shrink with cold. Measure in the evening at a comfortable temperature, more than once; after pregnancy wait until swelling has passed. Write the diameter and the conditions on the order."
+    grade: C
+    basis: "jewellers' guides read as search excerpts (bluenile.com ring size changes, minterandrichterdesigns.com); no medical source"
+    agrees: []
+    supersedes: []
+
+  surprise_ring_size:
+    question: "The ring is a surprise and the size is not known: how is it found and made safe?"
+    when: "proposal, secret, partner does not know the size"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Borrow a ring already worn on that same finger and measure its inside diameter, or ask a close friend. Choose a design that can be resized (not a full eternity), agree one resize after the proposal, and write that the size is an estimate."
+    grade: C
+    basis: "jewellers' guides read as search excerpts (brilliantearth.com, bluenile.com); the resize term is our judgement"
+    agrees: []
+    supersedes: []
+
+  stone_breaks_in_setting:
+    question: "Who is responsible if a stone breaks during setting, and how is it written down?"
+    when: "customer's own stone, chipped or cracked by the setter, liability, waiver"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Without a signed paper the shop likely bears it. Before work: photograph the stone, note inclusions, chips and treatments, its declared value, that setting carries a risk, and who pays; both sign. No waiver excuses carelessness. Have a lawyer check the form."
+    grade: C
+    basis: "trade sources read as search excerpts (jckonline.com take-in procedures, orchid.ganoksin.com liability threads); not legal advice"
+    agrees: []
+    supersedes: []
+
+  order_approval_and_deposit:
+    question: "What deposit and approval steps come before casting?"
+    when: "advance payment, CAD or render approval, changes after approval"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Written order first: size, karat, colour, weight range, stones, price, date. The customer approves renders from several angles in writing; changes after approval are priced anew. Deposits differ by shop (often 50 percent); decide yours and state whether it is refunded."
+    grade: C
+    basis: "shop policies read as search excerpts (whiteflash.com, miadonna.com); the founder's order flow is FOUNDER_INSTRUCTIONS #118"
+    agrees: []
+    supersedes: []
+
+  warranty_offer:
+    question: "What warranty on stones and resizing is reasonable to offer?"
+    when: "guarantee, free resize, loose stone, repair after delivery"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Our suggestion: state in writing a period for casting and setting faults (stone tightening free), one free resize where the design allows, and what is excluded: knocks, wear, others' repairs, customer's stones. Offer only what your setter will stand behind; check local consumer law."
+    grade: C
+    basis: "our judgement; no published standard found"
+    agrees: []
+    supersedes: []
+
+  insurance_valuation:
+    question: "How is a finished piece valued for the customer's insurance?"
+    when: "appraisal, replacement value, certificate for the insurer"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Give a dated, signed document: description, metal, karat and weighed grams, each stone's measures, weight and quality or certificate, photographs, and the retail replacement value (not resale). Ask the insurer what it requires; renew about every two years."
+    grade: C
+    basis: "jewelersmutual.com and chubb.com appraisal pages read as search excerpts"
+    agrees: []
+    supersedes: []
+
+  old_gold_valuation:
+    question: "The customer gives old gold to be remade: how is it valued, and is it used directly?"
+    when: "scrap gold credit, grandmother's gold, part exchange"
+    for: [every]
+    page: 'knowledge/expert/metals_casting/casting_rules.csv'
+    answer: "Weigh it in front of the customer without stones, test its karat (stamp alone is not proof), value fine gold content at the day's price less the refiner's charge, and write it on the order. Best refined or traded for known alloy, not melted straight in."
+    grade: C
+    basis: "old_gold_reused (casting.yaml) for the melting; the valuing steps are our judgement"
+    agrees: []
+    supersedes: []
+
+  wedding_band_thickness:
+    question: "How thick is a plain half round wedding band in 18k so it lasts?"
+    when: "plain band 3 to 6 mm wide, everyday wear, comfort fit"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "About 1.6 to 2.0 mm thick at the crown for a 4 mm half round in 18k; comfort fit 1.9 to 2.0. Under 1.5 wears thin over years. Never below its karat floor; measure, weigh and tell the grams."
+    grade: C
+    basis: "maker listings read as search excerpts (justmensrings.com 1.6 and 1.9 to 2.0, ottofrei.com 1.25 to 1.58, 14k)"
+    agrees: []
+    supersedes: []
+
+  solid_bangle_thickness:
+    question: "How thick is a solid bangle so it keeps its shape?"
+    when: "solid round or flat wire bangle, out of round"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Sold solid 18k bangles use about 2 to 3.6 mm round wire; take 2.5 mm or more for daily wear, or a flat or oval section at least 2 mm in the direction it is squeezed. Planish or tumble to harden; measure and weigh before promising."
+    grade: C
+    basis: "shop listings read as search excerpts (ocarat.com, luckyonebijoux.com); the 2.5 is our judgement"
+    agrees: []
+    supersedes: []
+
+  chain_style_strength:
+    question: "Which chain style is strongest for a heavy pendant every day?"
+    when: "wheat, curb, box, rope, snake, strongest chain"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Solid wheat (spiga), curb or box, about 3 mm or more for a heavy pendant; thickness and solidity count more than style. Avoid hollow and snake chains. The clasp must be as strong: a lobster or box clasp with safety. Weigh the pendant first."
+    grade: C
+    basis: "sellers disagree on the winner (borsheims.com wheat, gld.com curb, applesofgold.com box; search excerpts); chain_strength for solid against hollow"
+    agrees: []
+    supersedes: []
+
+  necklace_front_curve:
+    question: "How does a rigid front section of a necklace follow the neck and collarbone?"
+    when: "rigid front, centre plate, collar curve"
+    for: [every]
+    page: 'agent/skills/hang.md'
+    answer: "Draw the neck curve first (circumference about 343 to 420 mm, measure the wearer), bend the flat design along it, tilt it to lie on the chest, and cut any long run into hinged sections. Test a printed copy on the body before casting."
+    grade: C
+    basis: "collar_unit_gap for the circumference; rigid_collar_stays; the method is our judgement"
+    agrees: []
+    supersedes: []
+
+  toi_et_moi_heads:
+    question: "How are the two heads of a toi et moi ring supported so they do not snag or bend?"
+    when: "two stones side by side or on crossing arms"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Each head stands on its own base fused to the shank and the two bases are joined by a bar under the girdles, so neither cantilevers. Stones do not touch; no claw stands above a table; shank under the heads at least as thick as elsewhere."
+    grade: C
+    basis: "our judgement; bypass_keeps_shape and line_snag_check for the arms and claw tips"
+    agrees: []
+    supersedes: []
+
+  link_bracelet_last_join:
+    question: "How are the last links of a cast link bracelet joined without spoiling the finish?"
+    when: "assembling separate links, closing the last joint"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Polish every link and the insides of the eyes before assembly. Close the last joints with rivet pins or hinge pins, their ends dressed and polished locally; if a ring must be shut, laser weld it. No torch soldering over finished links or stones."
+    grade: C
+    basis: "our judgement from laser_or_solder and link_joint"
+    agrees: []
+    supersedes: []
+
+  pearl_glue_life:
+    question: "How long does a glued half drilled pearl stay on its peg?"
+    when: "pearl glue, epoxy, pearl came off"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "No published life. It lasts when the peg fits closely, is roughened or threaded and the hole is filled with a slow two part epoxy. Tell the customer to have it checked yearly; old glue comes off with acetone and it is reset."
+    grade: C
+    basis: "orchid.ganoksin.com forum threads read as search excerpts; no maker's figure"
+    agrees: []
+    supersedes: []
+
+  platinum_insert_in_gold:
+    question: "Can gold be cast around a platinum or steel part set in the tree?"
+    when: "cast on insert, two metals in one casting"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Only the lower melting metal is poured: gold round platinum can work, never platinum round gold. The insert needs mechanical locks and pins that hold it in the investment; make the wax a little larger. Steel is our doubt: ask the caster first."
+    grade: C
+    basis: "orchid.ganoksin.com 'casting platinum inserts in 18ky' read as a search excerpt"
+    agrees: []
+    supersedes: []
+
+  rose_gold_cracked:
+    question: "Why did a rose gold casting crack?"
+    when: "red or pink gold broke after casting or quenching"
+    for: [every]
+    page: 'knowledge/expert/stone_types/rules.csv'
+    answer: "Likely causes: rose gold cooled slowly below about 410 C turns hard and brittle (ordering), or a shrinkage defect at a thick to thin step. Quench on the alloy sheet's timing, never leave it to cool in the flask, and feed thick places."
+    grade: C
+    basis: "stone_types/rules.csv CIP-050 (Santa Fe 2015, United PMR; search excerpt)"
+    agrees: []
+    supersedes: []
+
+  electroforming_earrings:
+    question: "Is electroforming a good way to make big light earrings, and what are its downsides?"
+    when: "electroformed hollow gold, large but light"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Yes for big light forms: walls about 0.2 to 0.6 mm (ask the caster or supplier). Downsides: dents and cracks, hard to solder or repair, little gold for the size, it needs a specialist supplier. Fit posts and hinges on solid inserts, and tell the customer it is hollow."
+    grade: C
+    basis: "makersrow.com guide and ganoksin.com electroforming articles read as search excerpts"
+    agrees: []
+    supersedes: []
+
+  filled_gold_disclosure:
+    question: "What is wax or resin filled gold jewellery, and is it honest to sell?"
+    when: "filled electroform, core left inside, weight includes filler"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "A thin gold shell with the wax or resin core left in. Honest only if said: state filled, and give the gold weight without the filler. GIA reported such a bangle sold as solid 14k to deceive. Check local marking law."
+    grade: C
+    basis: "gia.edu lab note, Gems and Gemology spring 2024, read as a search excerpt"
+    agrees: []
+    supersedes: []
+
+  claddagh_proportions:
+    question: "What are the proportions of a Claddagh ring, and can it be cast in one?"
+    when: "two hands, crowned heart, Irish ring"
+    for: [every]
+    page: 'agent/skills/old_types.md'
+    answer: "Two hands hold a crowned heart on a plain band. A Galway gold one (V and A O118499, 1750-1800) is about 24 x 23 x 13 mm. It casts in one piece if fingers and crown stay above the wall floor and undercuts are reachable."
+    grade: C
+    basis: "V&A O118499 record and a museum listing read as search excerpts; the casting note is our judgement"
+    agrees: []
+    supersedes: []
+
+  niello_on_gold:
+    question: "How is niello or a champleve look done on a signet?"
+    when: "black inlay, niello, enamel look in engraved cells"
+    for: [every]
+    page: 'knowledge/expert/design_vocabulary/techniques.yaml'
+    answer: "Niello is a silver, copper, lead and sulphur powder fused into engraved or cast recesses, then filed flush; most on silver, also on gold. It is soft and heat can spoil it, so size the ring first. Champleve depth: ask the enameller."
+    grade: C
+    basis: "en.wikipedia.org/wiki/Niello and ganoksin.com niello mixture read as search excerpts; sizing-first is our judgement"
+    agrees: []
+    supersedes: []
+
+  portrait_likeness:
+    question: "Can a portrait pendant of a real person be made to look like them?"
+    when: "real face, likeness, memorial portrait"
+    for: [every]
+    page: 'agent/skills/medals.md'
+    answer: "Only as good as the pictures: ask for a sharp front and both profiles. A profile in relief holds likeness best and at small size. Show the render for written approval, allow revisions, and promise a likeness in style, not a photograph."
+    grade: C
+    basis: "medals.md (one profile, planes first); the order terms are our judgement"
+    agrees: []
+    supersedes: []
+
+  front_back_earring:
+    question: "How is a double sided front and back earring built?"
+    when: "small ball in front, big ball behind the lobe"
+    for: [every]
+    page: 'agent/skills/findings.md'
+    answer: "A small stud in front on the post; the larger ball or jacket slides on the post behind and hangs below the lobe, acting as its back. Keep it light (hollow), give the lobe a wide seat, and check the post length through lobe and both parts."
+    grade: C
+    basis: "shop descriptions read as search excerpts (brilliantearth.com earring types); build points are our judgement"
+    agrees: []
+    supersedes: []
+
+  double_clip_brooch:
+    question: "How do two clip brooches join into one double clip?"
+    when: "dress clips, convertible brooch frame"
+    for: [every]
+    page: 'agent/skills/moving_parts.md'
+    answer: "Each clip keeps its own sprung prong; a separate frame with a brooch pin and safety catch takes both and holds them by grooves or screws so they cannot slide. Measure the old clips for the frame; ask a mounter."
+    grade: C
+    basis: "the-cartiers.com glossary and dealer listings read as search excerpts; the holding detail is our judgement"
+    agrees: []
+    supersedes: []
+
+  convertible_diadem:
+    question: "How is a diadem that converts into a necklace designed?"
+    when: "convertible tiara, removable frame, screws"
+    for: [every]
+    page: 'agent/skills/other_pieces.md'
+    answer: "Build the ornament as a hinged or sectioned necklace that screws onto a separate rigid head frame; both curves must fit (head and neck), sections hinge enough to lie on the neck, and screws are keyed and hidden. Ship a screwdriver."
+    grade: C
+    basis: "V and A records of convertible tiara fittings (gold and silver frame, screws) read as search excerpts; layout is our judgement"
+    agrees: []
+    supersedes: []

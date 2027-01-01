@@ -8,7 +8,32 @@ Read in this order: this page; [handover/CHAT.md](handover/CHAT.md) (every messa
 [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #120); [handover/sessions/](handover/sessions) (one page a session:
 hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.md). Older detail: [handover/HISTORY_2026-12-23.md](handover/HISTORY_2026-12-23.md).
 
-## Newest state: 31 December, 23:00 UTC (read this first; the 21:30 state below it holds where not replaced)
+## Newest state: 1 January, 02:50 UTC (read this first; the 00:45 state below it holds where not replaced)
+
+- **Tip d061eb21 + this page.** In it since 00:45: one box clasp sizing (`box_clasp.plan`), the pool's gaps after the fourth count (31 to 7 of 60 questions unanswered, read by
+  its own builder, so not yet proof; a fresh session counts set 5), a cabochon's seat cut with the room its record says. CI run 53069379538 is on f635a717.
+- **Next packages:** weights of loose parts and seam strength (claude/night-parts), casting's wall rule (claude/night-casting), wax items (night-seat-gate), 68 shards (night-kinds),
+  the memory fix in `checklist.sign_off` (piece-3), stable `trimesh.split` and rg154's crumb (night-reds), flat blind wells (night-checks).
+- **With judges:** rg193 fd72034e (shape 306d666f0ba165ab; the redrawn rim unties every earlier yes: judge-6 and judge-1); seal met453205 2f50012b (judges 2 and 3; an Arabic reader
+  has to confirm the writing: `reader.jpg` is with the founder). **Waiting to be signed:** signet r1 (after the weight fix; judge-5 then closes A, B, C), rg230.
+- **Found by a judge, by no check:** waves of 0.12 mm in a polished flank (signet's foot). A hollow-wall gate read 0.90 where the wall was 0.63 (casting has it).
+
+## Earlier state: 1 January, 00:45 UTC (the 23:00 state below it holds where not replaced)
+
+- **Tip c5b6ee22 + this page.** In it since 23:00: hoops proved to snap shut on a customer's order, sprung from 17.6 mm outside (21.8 in 22k), below that a bought
+  click catch (`test_hoop_job`); claw feet and swivel bushes; **the bezel hold check** (`engine/bench/held.py`: over 90 degrees bare in one stretch or under 60 % held is
+  refused; `open_bezel` declares the exception); no Python file may define a name twice. CI run 53060589026 is on 7d4cb77e, one package earlier.
+- **Next packages:** reds cad15972 (one box clasp sizing, `box_clasp.plan`), then casting's wall rule, weights of loose parts (claude/night-parts), kinds, wax items.
+- **Thin-wall ruling, final:** true walls (faces within 20 degrees of parallel, summed over patches) under 0.25 mm refused from 0.25 mm2 up; 0.20 at a stone's rim;
+  within 0.005 counts as reaching it; bought wire is not read; our own meshes too. Raised edges with thick gold behind them are not walls (griffin).
+- **Judging.** rg193 (eea0a932): judges 1, 2, 5 yes twice, judge-6 (never saw it) is the last. Signet r1 (6d9a8dbe): judges 4, 2 yes twice, judge-5 fresh is the
+  last; three lines of its papers to correct, then signed once. rg230: judge-4 (fresh) sends back one curl. Ram: judge-5 same piece yes, luxury not yet.
+  A piece is recorded only with a yes from a judge who never saw it. **Recorded as finished: 3** (N6, rg154, rg173).
+- **Hole still open:** a flat blind well (8.9 x 3.6 x 2.0) passes `hole.blind_deep` and `hollow.drain`; the checks session has it, reds leaves the planted case.
+- **Pool count, fourth set:** 74.3 % fit, 14.0 weak, 11.3 missing or hidden (limit 2 to 3); its gaps are being closed, then a fresh count.
+- **The platform limits how many sessions run at once:** a message may be "stored" and not start; ask again later with one short line.
+
+## Earlier state: 31 December, 23:00 UTC (the 21:30 state below it holds where not replaced)
 
 - **Tip ed605f8a**, CI run 53052108825 on it. In it since 21:30: thin claws are refused (`engine/bench/claw_size.py`), black reflections are no holes
   (`break_through`), closures B with hinge steps of 0.25 degrees and the locket's sprung lid, the knowledge pool's two rounds after the third count

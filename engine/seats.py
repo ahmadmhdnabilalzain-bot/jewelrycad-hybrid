@@ -1140,7 +1140,7 @@ def cabochon_seat(L: float, W: float, seat_frame: np.ndarray, hole_ratio: float 
                   stone_type: str = "diamond") -> Setting:
     """A flat ledge for a cabochon's back, open over the whole outline, with a light hole through the ledge."""
     cs = _stone_section("cabochon", L, W)
-    cut = m3d.Manifold.extrude(cs, table_level("cabochon", W) + 1.0)
+    cut = flat_seat_cutter("oval", L, W, table_level("cabochon", W) + 1.0)   # FLAT_FIT of room, as the record says
     if hole_ratio is not None:
         cut = cut + m3d.Manifold.extrude(cs.scale((hole_ratio, hole_ratio)), RIM_BELOW + 0.1).translate(
             (0, 0, -RIM_BELOW))
