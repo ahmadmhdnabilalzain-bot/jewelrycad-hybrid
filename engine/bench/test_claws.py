@@ -257,7 +257,7 @@ def test_a_claw_drawn_set_is_the_cast_claw_moved_and_adds_no_gold():
     """Four cast posts with the stone's way bitten out of their inner faces, as a seat bur leaves them."""
     gem = seats.trimesh_to_manifold(export.gem_mesh(STONE))
     crown = gem.bounding_box()[5]
-    posts = [box((2.75, 3.65), (-0.45, 0.45), (-3.1, crown)).rotate([0, 0, turn]) for turn in (0, 90, 180, 270)]
+    posts = [box((2.75, 3.65), (-0.45, 0.45), (-3.1, 0.35)).rotate([0, 0, turn]) for turn in (0, 90, 180, 270)]
     way_in = m3d.Manifold.cylinder(8, 3.05, 3.05, 256).translate([0, 0, -0.6])
     cast = box((-4, 4), (-4, 4), (-4, -3)) + m3d.Manifold.batch_boolean(posts, m3d.OpType.Add) - way_in
     mesh = seats.manifold_to_trimesh(cast)

@@ -514,10 +514,18 @@ def press(metal: trimesh.Trimesh, stones, claws: list = ()) -> trimesh.Trimesh:
         top = cast.bounding_box()[5]
         shift = max(tip_in(cast) - tip_in(drawn), 0.0)
 
-        def bend(v, out=out, z0=z0, top=top, shift=shift):
+        face = tip_in(cast)
+        gem = gems[k].transform(back)
+        heights = np.linspace(z0, top, 64)
+        stands = np.array([max((float((np.asarray(q) @ out).max()) for q in gem.slice(float(z)).to_polygons()), default=0.0)
+                           for z in heights])                         # how far out the stone stands, towards this claw
+
+        def bend(v, out=out, z0=z0, top=top, shift=shift, face=face, heights=heights, stands=stands):
             up = np.clip((v[:, 2] - z0) / (top - z0), 0.0, 1.0)
             v = v.copy()
-            v[:, :2] -= (shift * up ** 2)[:, None] * out
+            # never into the stone, as a rim: gold driven into it would be trimmed off and lost
+            pull = np.minimum(shift * up ** 2, np.maximum(face - np.interp(v[:, 2], heights, stands), 0.0))
+            v[:, :2] -= pull[:, None] * out
             return v
         x0, y0, _, x1, y1, _ = claw.transform(back).bounding_box()
         mid = np.array([(x0 + x1) / 2, (y0 + y1) / 2, 0.0])
