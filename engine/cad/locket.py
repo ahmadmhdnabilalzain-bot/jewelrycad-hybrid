@@ -169,8 +169,16 @@ def shut(mesh: trimesh.Trimesh, dz: float) -> trimesh.Trimesh:
     if len(bodies) != 2:
         raise ValueError(f"locket.shut: {len(bodies)} bodies, expected the case and the lid")
     case, lid = bodies
+    record = mesh.metadata.get('seats') or []
+    if record:                                    # a seat goes home with the half it is cut in
+        at = [pose[:, 3] for _, pose in record]
+        on_lid = trimesh.proximity.closest_point(lid, at)[1] < trimesh.proximity.closest_point(case, at)[1]
+        record = [(spec, pose - np.outer([0, 0, dz], [0, 0, 0, 1]) if moves else pose)
+                  for (spec, pose), moves in zip(record, on_lid)]
     lid.apply_translation([0.0, 0.0, -dz])
-    return trimesh.util.concatenate([case, lid])
+    shut_ = trimesh.util.concatenate([case, lid])
+    shut_.metadata['seats'] = record
+    return shut_
 
 
 def closing_failures(mesh: trimesh.Trimesh, dz: float) -> list[str]:

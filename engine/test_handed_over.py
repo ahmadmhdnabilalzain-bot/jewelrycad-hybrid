@@ -172,6 +172,10 @@ def test_a_handed_over_folder_is_a_delivery_the_app_sells(job: Path, root: Path)
     used = {f.stem: json.loads(f.read_text())['preset'] for f in (drawn / 'with_stones').glob('*.json')
             if f.name != 'render_report.json'}
     assert used.pop('hero') == 'final' and used and set(used.values()) == {'catalogue'}, used
+    for folder in ('standard', 'lightweight'):                # both keep their seats, and the pictures asked them
+        assert json.loads((job / 'handover/try_1' / folder / 'seats.json').read_text()), folder
+    seats = json.loads((drawn / 'render_report.json').read_text())['seats']
+    assert seats['stones_placed'] == 1 and not seats['empty_seats'] and 'record_line' not in seats, seats
     server, report = deliver(job, PARAMS, root / 'work')
     assert report['status'] == 'done', report
     result, files = report['result'], report['files']

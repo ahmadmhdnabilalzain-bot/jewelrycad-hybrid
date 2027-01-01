@@ -208,11 +208,11 @@ def test_every_word_of_the_vocabulary_has_a_builder():
         piece = pieces.of_spec(NS(piece=NS(category=category, type=kind)))
         assert category in builders, f'{kind}: no CAD builder for {category}'
         assert (piece.name == 'anklet') == ('anklet' in kind), (kind, piece.name)
-        worked = H.order_of({'piece_type': piece.name}, None)['kind']
+        worked = H.order_of({'piece_type': piece.name, 'karat': '18k'}, None)['kind']
         family = kind.split('.')[0]                                   # what the jeweller agent reads it as
         assert family in BR.ORDER_FAMILIES[worked], f'{kind}: the bench refuses a {family} reading for a {worked} order'
     for name in pieces.PIECES:
-        worked = H.order_of({'piece_type': name}, None)['kind']
+        worked = H.order_of({'piece_type': name, 'karat': '18k'}, None)['kind']
         assert worked in H.RENDER_KIND and worked in start.ASSUMED_MM and worked in BR.ORDER_FAMILIES, (name, worked)
     for family in BV.families():
         assert any(family in taken for taken in BR.ORDER_FAMILIES.values()), f'{family}: no order takes it'
@@ -222,7 +222,7 @@ def test_every_word_of_the_vocabulary_has_a_builder():
 def test_an_anklet_is_one_thing_whichever_word_names_it():
     spec = U.parse_spec(reading('glbr0020', type='anklet.chain'))
     assert spec.piece.type == 'bracelet.anklet' and pieces.of_spec(spec).name == 'anklet'
-    assert H.order_of({'piece_type': 'anklet'}, {'length_mm': 250.0}) == {
+    assert H.order_of({'piece_type': 'anklet', 'karat': '18k'}, {'length_mm': 250.0}) == {
         'karat': '18k', 'stone': 'cz', 'kind': 'bracelet', 'length_mm': 250.0}
 
 

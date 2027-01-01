@@ -460,6 +460,8 @@
   "engine/test_jeweller_d.py": 691,
   "engine/test_jeweller_e.py": 427,
   "engine/test_handed_over.py": 900,
+  "engine/test_handed_over_seats.py": 4,
+  "engine/test_no_guessed_order.py": 7,
   "engine/test_handed_over_folder_2.py": 700,
   "engine/test_handed_over_folder.py": 700,
   "tools/test_round_trip_record.py": 684,
