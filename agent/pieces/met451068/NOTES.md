@@ -17,7 +17,7 @@
 | Upper cage: bars of 4 twisted wires side by side | bar 1.6 wide, each wire 0.4, 8 long | 8 | 5 seen, 1 through the gap |
 | Discs at the bars' tops and feet | 1.55 and 2.05 to 2.35 | 8 + 8 | hand-uneven, as read |
 | Band: rope, row of grains, rope | 1.0 high, 11.5 across; grain 0.42 every 0.8 | 1 | yes |
-| Fluted middle | 15.9 across, 8.1 high | 14 folds read in front, 32 in all | uneven as read; behind, the same unevenness |
+| Fluted middle | 15.9 across, 8.1 high | 14 furrows read in front, 32 in all | full ribs from rope to rope, as wide as read; behind, the same unevenness; furrows 0.6 deep at the belly, 0.45 by the ropes (own choice) |
 | Lower band, as the upper | 1.0 high, 10 across | 1 | yes |
 | Lower cage and discs | bar 1.6 wide, 7.3 long; discs 2.25 and 1.5 | 8 and 8 + 8 | as the upper |
 | Beads with a boss in a ring of grains | bead 3.8, ring 3.2, boss 2.1 | 6 | 4 seen; 6 is what fits when each touches the next |
@@ -37,13 +37,13 @@
 
 ## Weight and walls (21k, one ear, hook in)
 
-- Standard 14.8 g, light 14.5 g; without the hook 14.3 and 14.0. By part, standard: cup 5.8, drop 4.2, upper cage 1.7, lower cage 1.7, top 1.0, hook 0.5. Only the cup is thinner in the light one.
+- Standard 14.8 g, light 14.5 g; without the hook 14.3 and 14.0. By part, standard: cup 5.6, drop 4.2, upper cage 1.7, lower cage 1.7, top 1.0, hook 0.5. Only the cup is thinner in the light one.
 - Hollowing does not bring it under 8 g: it stays short wear. Support chain or hair hook with its own ring, told before paying.
-- The cup's wall is square to its skin: 0.67 standard, 0.61 light at the thinnest twentieth.
+- The cup's wall is square to its skin: 0.68 standard, 0.63 light at its thinnest (the floor for 21k is 0.62).
 
 ## Where it differs from the photo
 
-- The photo's ball has more and finer holes; ours has those that stay open in casting (0.45 to 0.95).
+- The ball: two staggered rows of round openings in each half and three-cornered windows by the band, larger and fewer than on the photo: those stay open in casting (0.42 to 0.95). Accepted by the lead.
 - The upper rope of the cup ends beside each large disc, where the photo lays the disc over it: a rope squeezed under the disc leaves slivers.
 - The lower cage's large discs sit 0.25 lower than read, clear of the rope.
 - Grooves of the twist 0.14 to 0.16 deep on bars and tube, shallower on the fine ropes of ball and beads.

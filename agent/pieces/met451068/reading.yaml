@@ -12,7 +12,7 @@ elements:
   - {name: not in the vocabulary, words: cage of eight bars, count: 2, technique: twisted_wire.rope, role: main, made_of: wire, relief: 0.5,
      lies: 'over and under the cup; each bar is four twisted wires side by side, a thin disc on each end'}
   - {name: not in the vocabulary, words: gathered cup, count: 1, technique: plain, role: main, made_of: sheet, relief: 0.5,
-     lies: 'between the cages, open at both ends; uneven pinched folds'}
+     lies: 'between the cages, open at both ends; full round ribs of uneven width, a soft even furrow between them'}
   - {name: granulation, count: 2, technique: granulation, role: main, made_of: grain, relief: 0.5,
      lies: 'a row of grains between two twisted wires round each rim of the cup'}
   - {name: not in the vocabulary, words: bead with a boss in a ring of grains, count: 9, technique: granulation, role: main, made_of: solid, relief: 1,

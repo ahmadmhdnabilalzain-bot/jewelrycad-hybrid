@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import manifold3d as m3d
 import numpy as np
+from scipy import ndimage as nd
 from bench.sizes import size
 from detail_metrics import segments
 from scipy.interpolate import PchipInterpolator, splev, splprep
@@ -131,6 +132,9 @@ TURNS = .37                                        # the tube's winding, one tur
 THREES = [-57, -19, 23, 61, 101, 141.5, 182, 222, 262.5]                           # the windows by the band: four read, the rest even
 EYES = [2, 42, 81, 121, 162, 202, 242, 283, 322]                                    # the round eyes between them
 
+HIGH = 54, ((2.66, .34, 1),)                        # latitude and wire rings of the second row above, and of the one below
+DEEP = -37, ((2.66, .38, 1), (2.6, .58, -1))
+
 
 def _on_ball(lon: float, lat: float, r: float) -> np.ndarray:
     la, lo = np.radians(lat), np.radians(lon)
@@ -160,13 +164,13 @@ def top() -> M:
     out += ring(c + up * .42, up, 2.6, .15, .42) + ring(c - up * .42, up, 2.6, .15, .42, -1)
     out += add(ring(_on_ball(a, 33, q), _on_ball(a, 33, 1) - c, wide, .13, pitch, hand)
                for a in EYES for q, wide, pitch, hand in ((2.66, .4, .36, 1), (2.58, .64, .4, -1)))
+    for lat, rows in HIGH, DEEP:                                       # a second row in each half, each opening in its ring of wire
+        out += add(ring(_on_ball(a, lat, q), _on_ball(a, lat, 1) - c, wide, .115, .33, hand) for a in (THREES if lat > 0 else EYES) for q, wide, hand in rows)
     out -= ball(c, BALL_R - .65, 96)
     eyes = add(rod(_on_ball(a, 33, 2.5), _on_ball(a, 33, 1) - c, 3, .64 + .15, n=48) for a in EYES)
     holes = [_window(a, 19.5, .9, 1) - eyes for a in THREES] + [_window(a, -19.5, .95, -1) for a in THREES]       # a window stops at the rope
-    holes += [_window(a, 53, .38, 1) - eyes for a in EYES]
-    for a in EYES:
-        for lat, wide in ((33, .23), (-35, .27)):
-            holes.append(rod(_on_ball(a, lat, 2.3), _on_ball(a, lat, 1) - c, 2.0, wide))
+    for angles, lat, wide in ((EYES, 33, .23), (THREES, HIGH[0], .21), (EYES, DEEP[0], .25)):
+        holes += [rod(_on_ball(a, lat, 2.3), _on_ball(a, lat, 1) - c, 2.0, wide) for a in angles]
     out -= add(holes)
     out += grains(c, up, 2.56, 20, .25)
     out += rev([(0, 48.7), (1.45, 48.7), (1.15, 49.0), (1.02, 49.3), (1.0, 49.9), (.7, 49.9), (.7, 50), (0, 50)]) + tube()
@@ -251,31 +255,41 @@ WAIST = 30.35
 PROFILE = [(34.2, 5.55), (33.5, 6.0), (32.5, 6.85), (31.6, 7.6), (30.8, 7.98), (30.0, 8.05), (29.3, 7.85), (28.6, 7.3), (27.6, 6.5), (26.7, 5.6), (25.9, 5.1)]
 SEEN = [-77, -63, -52, -41, -31.8, -19.3, -7.5, 3.7, 14.9, 25.9, 34, 45.9, 55.5, 69.9]      # the folds at the waist, read on the photo
 
+FURROW, SOFT = (.62, .46), .13                     # its depth at the belly and by the ropes, and how round its bottom is, mm
+
 
 def folds() -> np.ndarray:
-    """(angle, half width mm at the waist, depth mm, drift in degrees above and below) of each fold; behind, the same unevenness."""
+    """(angle, drift in degrees above and below) of each furrow, in order round the cup; behind, the same unevenness."""
     rng = np.random.default_rng(SEED)
     gap = np.diff(SEEN)
     unseen = rng.choice(gap, 19)
     unseen *= (360 - SEEN[-1] + SEEN[0]) / unseen.sum()
     a = np.r_[SEEN, SEEN[-1] + np.cumsum(unseen)[:-1]]
-    return np.c_[a, rng.uniform(.3, .42, len(a)), rng.uniform(.38, .5, len(a)), rng.normal(0, 1.3, len(a)), rng.normal(0, 1.0, len(a))]
+    return np.c_[a, rng.normal(0, .9, len(a)), rng.normal(0, .7, len(a))]
 
 
 def cup(wall: float, gaps: M) -> M:
-    z = np.linspace(25.9, 34.2, 150)
-    r = PchipInterpolator(*np.array(PROFILE[::-1]).T)(z)
-    th = np.linspace(0, 2 * np.pi, 1440, endpoint=False)
+    """Full round ribs side by side from rope to rope; the furrow between two is as soft and as deep all the way, a little deeper at the belly."""
+    z = np.linspace(25.9, 34.2, 260)
+    far = np.arange(25.9 - 2, 34.2 + 2, .01)                                     # its bend runs on evenly: a mirror shows every jump in it
+    read_ = PchipInterpolator(*np.array(PROFILE[::-1]).T)
+    ends = np.where(far < 25.9, read_(25.9) + (far - 25.9) * read_(25.9, 1), np.where(far > 34.2, read_(34.2) + (far - 34.2) * read_(34.2, 1), read_(np.clip(far, 25.9, 34.2))))
+    r = np.interp(z, far, nd.gaussian_filter1d(ends, 42))
+    r += (8.05 - r.max()) * np.exp(-((z - 30.0) / 1.6) ** 2)
+    m = 2160
+    th = np.linspace(0, 2 * np.pi, m, endpoint=False)
     over, under = np.clip((z - WAIST) / (34.2 - WAIST), 0, 1), np.clip((WAIST - z) / (WAIST - 25.9), 0, 1)
-    dent = np.zeros((len(z), len(th)))
-    for n, (a, half, deep, drift_up, drift_down) in enumerate(folds()):
-        mid = np.radians(a + drift_up * over + drift_down * under)[:, None]
-        off = np.abs((th[None] - mid + np.pi) % (2 * np.pi) - np.pi) * r[:, None]
-        nip = np.exp(-((z - 29.75 - .12 * (n % 3 - 1)) / .42) ** 2)                  # the pinch where a fold turns under
-        w = 1.25 * half * np.where(z > WAIST, 1 + .15 * over, 1 - .6 * under) * (1 + .45 * nip)
-        d = deep * np.where(z > WAIST, 1 - .5 * over, 1 - .1 * under) + .24 * nip
-        dent = np.maximum(dent, d[:, None] * np.maximum(1 - (off / w[:, None]) ** 2, 0) ** 1.4)
-        dent = np.maximum(dent, .07 * np.exp(-(off / (w[:, None] + .2)) ** 2))             # the panels round off towards a fold
+    swing = lambda x: x * x * (3 - 2 * x)                                        # no corner where a furrow passes the belly
+    a, up_, down = folds().T
+    dent = np.zeros((len(z), m))
+    for k in range(len(z)):
+        mid = np.radians(a + up_ * swing(over[k]) + down * swing(under[k]))
+        mid = np.r_[mid, mid[0] + 2 * np.pi]
+        at_ = (th - mid[0]) % (2 * np.pi) + mid[0]
+        n = np.clip(np.searchsorted(mid, at_, side='right') - 1, 0, len(a) - 1)
+        x = np.abs(2 * (at_ - mid[n]) / (mid[n + 1] - mid[n]) - 1)               # 0 on a rib's back, 1 in the furrow
+        deep = FURROW[1] + (FURROW[0] - FURROW[1]) * np.exp(-((z[k] - 29.9) / 1.3) ** 2)
+        dent[k] = nd.gaussian_filter1d(deep * x ** 2.6, SOFT / (r[k] * 2 * np.pi / m), mode='wrap')
     outer = r[:, None] - dent
     inner = _inside(outer, z, 2 * np.pi / len(th), wall)
     def skin(q):
@@ -359,7 +373,7 @@ def _drawn(light: bool) -> dict[str, M]:
     high, gaps = upper_cage()
     parts = dict(hook=hook(), top=top(), upper_cage=high, cup=cup(WALL['light' if light else 'standard'] / SCALE, gaps),
                  lower_cage=lower_cage(), drop=drop())
-    return {k: m.simplify(.0006) for k, m in parts.items()}                # coarser tears the cup's highlights and flattens the grains
+    return {k: m.simplify(.0003 if k == 'cup' else .0006) for k, m in parts.items()}                # coarser tears the cup's highlights and flattens the grains
 
 
 def castings(light: bool = False) -> tuple[dict[str, M], M]:
