@@ -93,3 +93,16 @@ Same piece yes in both weights, luxury not yet.
 - Bezel bushes closed at the inner end, with a vent. Open, they let a loose pin slide into the hollow box and free the bezel.
 - The light sheet said the wire lies on a solid core: one sentence served both weights. It now gives the 0.65 to 0.7 mm between wire valley and hollow.
 - Ream the holes to the tube (castings shrink); how a repairer opens the ring; only the finger keeps a face up.
+
+## Fifth build, 1 January 2027: judge 5 on 6d9a8dbe
+
+- Waves on the foot's front came from us, twice. The arm's detailed outline was blended into the foot's calm one over 1.5 mm of bare foot: the blend now
+  ends under the wire. The lengthwise groove began at full depth within 0.3 mm of the last turn: it now comes up over 6 mm, and the foot sinks under
+  the turn over 4 mm (was 1.9). Nothing is filtered. Kink of the surface along the foot, worst line: front 1.24 and 2.06 degrees to 0.27 and 0.30
+  (left, right), back 0.52 and 2.77 to 0.21 and 0.09.
+- The foot's stations were bunched beside the wire after the turns were leaned: spread evenly, or the spline waves.
+- Left arm: the pairs of `SHANK_PX` slid along the outlines already read. Lean at the arm's middle, knob to foot: photo 43 29 25 13 5 -2 -5 -5 -10 -12,
+  old 16 11 7 1 -4 -11 -18 -19 -20 -20, new 37 34 29 20 12 4 0 -2 -4 -8 degrees. Right arm at most 3 degrees off the old one.
+- The number of turns is now written down (WRAP_TURNS, 32.5 and 31.5, as before), not worked out from the arm's length.
+- Leaning the top turns brought a valley to 0.63 mm from the light right knob's way down, under the 0.65 declared; the gate read 0.90 and passed.
+  The way down bends 0.2 mm further out there (KNEE_IN_MM): thinnest 0.70 mm.

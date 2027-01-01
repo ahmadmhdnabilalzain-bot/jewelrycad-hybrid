@@ -1,10 +1,10 @@
 # rehearsal_r1: swivel signet ring
 
-**Both weights signed (31 December 2026); the papers and the bezel bushes changed after that and wait for the next signing. The castings are the signed ones.** Judges 4 and 2 said yes to the signed build, both weights. Four cards on earlier builds: see Judging. Pictures: `own_render.png`,
-`knob_before_after.png`.
+**Both weights signed (31 December 2026); the shank, the papers and the bezel bushes changed after that and wait for the next signing.** Judges 4 and 2 said yes to the signed build, both weights. Four cards on earlier builds: see Judging. Pictures: `own_render.png`,
+`knob_before_after.png`, `foot_photo_old_new.jpg`, `arms_photo_old_new.jpg`.
 
 Photo (CC0, by Shonagon): [ring of Horemheb, Louvre](https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Bague_d%27Horemheb_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_%C3%A9gyptiennes_N_747_%3B_LP_631.jpg/1280px-Bague_d%27Horemheb_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_%C3%A9gyptiennes_N_747_%3B_LP_631.jpg),
-sha256 `8112d3bb53531dded129cfcab13b3e6e1175ba57a434ce0b531bc8f45fb31203`. It stays out of git.
+sha256 `8112d3bb53531dded129cfcab13b3e6e1175ba57a434ce0b531bc8f45fb31203`. The file stays out of git; two comparison pictures hold crops of it.
 
 ## What is built
 
@@ -15,7 +15,7 @@ Two castings and bought parts (pins, bushes, washers), all in `build.py` (one bu
   ends in a point or in another cut. Depth, floors and tail plates vary slightly (seed 747, the same at every build).
   Upper cuts keep a pale brown patina, the front a dark one, as the photo shows them.
 - **Shank**: stirrup hoop, plain crescent foot with its crease, each arm wound with one round wire (0.62 mm pitch, grooves 0.20 to 0.23 mm
-  in the middle, up to 0.28; turns nearly level, dipping towards the foot, end burnished down) right up to the bent knob at its top.
+  in the middle, up to 0.28; turns falling to the right on the left arm as in the photo, end burnished down) right up to the bent knob at its top.
 - **Knobs**: one blended body; the foot draws in to the arm's end and the turns of wire run on to its inner edge, all round.
 - **Pins**: 1.2 mm hard 18k wire, left 6.7 mm, right 6.3 mm, 1.3 mm bores, fixed at the outer end only by laser.
 - **Bushes**: 18k tube, 3.4 x 1.3 x 2.5 mm in each end of the bezel; light also 3.0 x 1.3 x 2.0 mm in each knob. They close the ways out of
@@ -49,11 +49,11 @@ Two castings and bought parts (pins, bushes, washers), all in `build.py` (one bu
 
 ## Measured on the build
 
-| | judged, 5d1d948f | now |
+| | signed, 6d9a8dbe | now, not signed |
 |---|---|---|
-| standard, 18k cast | 92.14 g | 79.86 g, **signed** |
-| light, 18k cast | 51.29 g | 50.67 g, **signed** |
-| size | 36.95 x 13.36 x 37.67 mm | 36.95 x 13.36 x 37.67 mm |
+| standard, 18k cast | 79.86 g | 80.17 g |
+| light, 18k cast | 50.67 g | 50.33 g |
+| size | 36.95 x 13.36 x 37.67 mm | the signing will say |
 
 Castings only; the bought parts add 0.8 g (standard) and 1.2 g (light).
 
@@ -92,7 +92,8 @@ Are the other two long sides engraved? The photo does not show them; they are pl
 ## Judging
 
 Three judges on 699397aa: same piece 3 of 3 for both weights; luxury 2 of 3 for the standard, 0 of 3 for the light one. Judge 4 on 5d1d948f: same
-piece yes, luxury not yet (tongue under each knob, holes in sight, box edges too sharp). This build answers that card and has not been judged.
+piece yes, luxury not yet (tongue under each knob, holes in sight, box edges too sharp). Judges 4 and 2 said yes to 6d9a8dbe. Judge 5 on it: same piece yes, luxury not yet: waves on the foot's front under the wire, the left
+arm's turns too level, the right band's last turn short on its inner side. This build answers that card and has not been judged.
 
 ## What the sign-off says
 
@@ -104,4 +105,4 @@ piece yes, luxury not yet (tongue under each knob, holes in sight, box edges too
 - Shank and bezel are declared as the two castings (`Piece.castings`), in both weights.
 - Finishing: both castings are polished apart, before the pins; the hollow is not polished.
 - Nothing has been cast.
-- Not signed yet: the sheet's finished weight must count every bought part: 80.83 g standard, 51.97 g light (`bench.split` on claude/night-parts). In `sign_off.json` it still counts only the bezel bushes.
+- Not signed yet: the sheet's finished weight must count every bought part: about 1.0 g above the standard casting, 1.3 g above the light one (`bench.split` on claude/night-parts). In `sign_off.json` it still counts only the bezel bushes.
