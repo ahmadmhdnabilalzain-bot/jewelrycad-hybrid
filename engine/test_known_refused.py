@@ -22,7 +22,6 @@ import final_check as F                                                         
 FEATHER = F.check_feather_edges
 # piece: (check, its measure in mm of feather, where)
 KNOWN = {
-    'sunflower': (FEATHER, 2.08, (-5.17, -4.84, 10.47)),       # 0.03 thick
     'panther': (FEATHER, 2.08, (-4.24, -0.35, 7.61)),          # 0.05 thick
     'rehearsal_r2': (FEATHER, 4.23, (-1.40, -23.14, -0.48)),   # 0.06 thick
 }
