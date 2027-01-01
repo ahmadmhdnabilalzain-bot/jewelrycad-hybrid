@@ -23,7 +23,12 @@ def canonical(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
 
 def split(mesh: trimesh.Trimesh, only_watertight: bool = False, repair: bool = True, adjacency=None) -> list:
     """trimesh.graph.split, its shells made canonical. only_watertight and repair mean what they mean there."""
-    parts = [canonical(p) for p in trimesh.graph.split(mesh, only_watertight=only_watertight, repair=repair,
-                                                         adjacency=adjacency)]
+    parts = []
+    for loose in trimesh.graph.split(mesh, only_watertight=only_watertight, repair=repair, adjacency=adjacency):
+        parts.append(canonical(loose))
+        # a mesh refers to itself: its tables would stay in memory until Python next clears such cycles
+        if loose is not mesh:
+            loose._cache.clear()
+            loose._data.clear()
     return sorted(parts, key=lambda p: (np.float32(p.vertices[0]).tolist(),
                                        np.float32(p.vertices[p.faces[0]]).tolist(), len(p.faces)))
