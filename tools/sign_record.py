@@ -6,7 +6,8 @@
 
 `sign` builds the piece from its own build.py and its photo (analysis/proof_plan/sets/known.yaml, or ID=PHOTO) and signs
 the two weights in two processes, so a large mesh does not hold both in memory. A build.py that takes `light=True` builds
-its own lightweight; else bench.versions lightens the standard one. Its files stay under data/proof/signed/<id>/.
+its own lightweight; else bench.versions lightens the standard one. Its files stay under data/proof/signed/<id>/,
+with <weight>.log: what that weight's sign-off printed, the seconds of each of its steps among it.
 A record that was "withdrawn" stays withdrawn until a new sign-off passes. A passing record is never written over by a
 run that fails (the standard is not castable, or a lightweight that passed now fails): that run goes to
 sign_off.failed.json beside it. `sign --trial` writes sign_off.trial.json and leaves the record alone. A card verdict is tied to the signed metal and
@@ -19,6 +20,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import subprocess
 import sys
 import time
@@ -135,13 +137,17 @@ def sign(piece_id: str, photo: Path | None = None, trial: bool = False) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     for name in STEPS:
         (out / f'{name}.json').unlink(missing_ok=True)
-        run = subprocess.run([sys.executable, __file__, '_step', piece_id, name, *([str(photo.resolve())] if photo else [])],
-                             cwd=ROOT, check=False,
-                             capture_output=True, text=True)
+        # written as the step runs, not after it: what a killed step had done, and how long each part took, is there
+        log, began = out / f'{name}.log', time.monotonic()
+        with log.open('w', encoding='utf-8') as told:
+            run = subprocess.run([sys.executable, __file__, '_step', piece_id, name,
+                                  *([str(photo.resolve())] if photo else [])],
+                                 cwd=ROOT, check=False, stdout=told, stderr=subprocess.STDOUT,
+                                 env=os.environ | {'PYTHONUNBUFFERED': '1'})
+        with log.open('a', encoding='utf-8') as told:
+            told.write(f'sign_record: {name} {time.monotonic() - began:.0f} s, exit {run.returncode}\n')
         if run.returncode:
-            (out / f'{name}.log').write_text(run.stdout + run.stderr, encoding='utf-8')
-            raise RuntimeError(f'{piece_id}: the {name} sign-off stopped with exit {run.returncode}; '
-                               f'see {out / f"{name}.log"}')
+            raise RuntimeError(f'{piece_id}: the {name} sign-off stopped with exit {run.returncode}; see {log}')
         print(f'{piece_id}: {name} done after {(time.monotonic() - started) / 60:.0f} min', file=sys.stderr, flush=True)
     signed = json.loads((out / 'standard.json').read_text(encoding='utf-8'))
     light = json.loads((out / 'lightweight.json').read_text(encoding='utf-8'))

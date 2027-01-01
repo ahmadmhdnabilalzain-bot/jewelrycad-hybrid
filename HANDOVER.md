@@ -8,7 +8,53 @@ Read in this order: this page; [handover/CHAT.md](handover/CHAT.md) (every messa
 [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #120); [handover/sessions/](handover/sessions) (one page a session:
 hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.md). Older detail: [handover/HISTORY_2026-12-23.md](handover/HISTORY_2026-12-23.md).
 
-## Newest state: 1 January, 07:30 UTC (read this first; the 05:50 state below it holds where not replaced)
+## Newest state: 1 January, 11:55 UTC (read this first; the blocks below hold where not replaced)
+
+- **Tip before this block: `2f164e6e`.** CI run 53124914836: four reds, all ours, each with a session: shard 19 `test_jeweller_c` (light plain band rougher since 9ebdee46; reds session), shards 20 and 21 `test_handed_over_folder*` (24 minutes per hand-over, and the halves are not independent; parts-2 session, which also looks for repeated work: the step "files" is half of a heavy piece's sign-off), shard 54 `test_knowledge_pages` (pool A session).
+- **Next package** (lead's worktree, nothing pushed yet): pool A and B, parts-2, checks (`closed_by`: a declared welded disc counts as metal), casting c0563037, seat baadfd8e (press raises on lost, gained or loose), merge-b 0d95b1c6 (line, tennis, station signed in 18k). Waits for: casting (ring008 head US 7, 0.236 mm under the 0.25 bar; `test_wall_seeds` under 600 s), pool A (one joined hash on pool B cc3da12, piece page and style page, each under 6,000 words), the two reds above. `cad/test_bangle_signoff` ran out of memory at 14 GB even alone: being traced.
+- **Judges.** Seal 670d689b: judge-3 yes/yes standard, light only the recess edge; judges 2 and 7 small form points; one mend, one signing, then a reader of Arabic. Pendant 76762641: judge-5 closed all old points, two new (the big stone's gold leans only 0.05 mm in: at least 0.12; a nub on a leaf tip); judge-7 (fresh) next. Ram cf93bdb9 signed: judges 3, 5, 7. rg158 7433d24c: judge-7 same piece yes, luxury no (the scallops round the stones). rg154 stays finished: the alarm of 1 January was a measuring error.
+- **Signed, not with judges yet:** r5 54a4b949 (one printer of ten takes it: cause first). Signing: signet e7b95b6e, Gulf earring.
+- **Limit:** the account nears its weekly limit (resets 6 January, 04:00 UTC): nothing new starts; the Ottoman bracelet met444653 is read, not built.
+
+## Newest state: 1 January, 10:25 UTC (older)
+
+- **Weekly limit of this account: near; it resets Wednesday 6 January, 04:00 UTC.** Order of work: save what is green, then the nearly finished pieces; nothing new is started.
+- **On this tip:** seat gate 1c0d9bac, pool subjects A ad80f07, faster shown_loss, the auto band's lip 031bfd46. 30 joint tests green here. Full CI dispatched on this push: all three reds of
+  run 53094888943 should be gone.
+- **Next packages, joined and not pushed** (worktrees die with the container; join them again from these hashes): (1) this tip + pool B 6cd1b7a, pool A 1497d32, parts 2 013e485, checks edddbc2f,
+  casting c0563037a, seat 3c958404, and measured seconds for engine/test_paper_flow 23, test_true_walls 44, test_wall_said 54, test_wall_seeds 887; (2) + checks 4ab2499c, pool B 0909775, reds 0d95c48e,
+  pool A 4b9d086. `cad/test_bangle_signoff` must run alone: with two others it was killed at 10 GB.
+- **Seal met453205** signed 670d689b. judge-2: standard same piece and luxury yes; light: the recess's arch ends in a blunt corner at (0, 7.3, -2.3). Also a forked stroke end (-5.2, 0, -3.7), a step at a
+  crossing (5.8, 0, -5.6), a 0.10 mm cut, and the builder's own find: a small letter in the centre ring is a hook where the photo has a round bowl. Waiting for judge-7 (fresh) and judge-3, then one mend and one
+  signing. Reader's questions 11 and 12 are being added to reader.jpg.
+- **rg230** signed 40017b9e. judge-5 (fresh): same piece yes, luxury no: the joint right of the stone (hump, knot) and the stem behind the collet (melted into the rail). The stone is praised. Judge-6 still has
+  to close the loose stone on the next form.
+- **r1 signet** 00910c4e: the lead said yes to signing; it waits for shown_loss to see a flush welded disc of the same gold as metal (checks session).
+- **rg154:** the seat session read stones 6 and 8 as held on one side only (bare arc 246 and 252 degrees); the rg230 session measured 96 to 103 on every stone by two ways. Not settled; the record stands. A refusal
+  from a bare arc of 180 degrees waits until both methods agree on it.
+- **Pendant met447021** signs with its own drawn set state: `claws.press` moves whole walls there. **r5** light refused at 17 feeders (limit 16; the count itself reads 9 to 20 with the grid: casting makes it steady);
+  the clasp box is cored now, signing again. **glbr0031**: 0.06 mm beside the clasp window found in a section, 0.38 now; castability let it pass (casting). **Parrot neck**: smooth pointed leaves ordered.
+- **Kinds** (reds): toe ring, armlet, hand chain, belt, bodice ornament, head chain: from order to folder, one by one.
+- **Waiting for the founder, new:** the nose-stud line in `engine/test_know.py:80`; access to museum and reference sites (handover/night/region-pages.md).
+
+## Earlier state: 1 January, 09:10 UTC (the 07:30 state below it holds where not replaced)
+
+- **Merged and tested here:** parts 2, piece-3, the pool (count 4's and count 5's answers, subjects A), checks, reds' light hinged bangle and the clasp's spring by karat, parts 2's pose of an earring pair.
+  In the next package (being tested): seat gate 1c0d9bac (set gold over cast gold is refused), pool subjects A ad80f07, shown_loss eleven times faster, the auto band's lip 031bfd46.
+  With these, all three reds of CI run 53094888943 are mended; dispatch CI when both packages are in. 76 shards.
+- **r1 signet** signed at 24c28898, judged by judge-5 (A, B, C closed) and judge-7 (fresh): same piece yes, luxury not yet: lower ends of the windings, knobs, ripple in the engraved walls; the oval on the
+  finger side is mended (50f8fd16). The lead asked for a third core opening in the light foot. Pictures to the lead, then one signing, then both judges close their own.
+- **Yes to signing given:** pendant met447021 c560d779 (collar facets 0.15), seal met453205, Gulf earring met451068 8b4fcec4, ram met547771, scrollband 85df00ae (arms under the collar),
+  ring008 85df00ae after two touches. Next new piece: Ottoman hinged bracelet, Met 444653 (piece-1), its reading comes to the lead before it is built.
+- **Studs and hoops in a soft lobe** (`engine/bench/lobe.py`, piece-8): N6, a finished piece, leans 10 to 18 degrees with a 5 mm back and 6 to 11 with a 10 mm one, limit 10. Table ordered; the sheet must name
+  the support back and the lean. N6 stays in the record with this open.
+- **Box clasp tongue:** 18k cast as drawn; 14k, 21k and 22k made from rolled sheet and soldered on, own line in the parts list (reds and merge-b build it).
+- **glbr0031:** each link its own casting (28), strap closed by 29 caps with two laser welds, slit 0.36, lies flat. Two of its tests still describe the old way (`test_the_links_of_one_casting_stay_apart`,
+  `test_the_castings_with_their_wires_are_the_whole_bracelet`): they change only with the founder's yes. The questions of 07:30 about 0.1 mm gaps are withdrawn, solved by drawing.
+- **Pool subjects A:** on 40 new questions written by another session's helper, missing or hidden 14 before, 4 after (10 %); region weakest, being worked kind by kind. Wrong 0.
+- **Waiting for the founder:** the two bracelet tests, the griffin's clay rebuild, an Arabic reader for the seal, N5's files in public, the panther's origin, Wikimedia Commons.
+
+## Earlier state: 1 January, 07:30 UTC (the 05:50 state below it holds where not replaced)
 
 - **Merged: parts 5382e2de, piece-1 1a340ed0, seat gate 24c96a8a**; joint tests green here. CI run 53094888943 (c14819d7, before this merge) has three reds, all real and all shown by the one
   order of faces in `engine/shells.py`: `test_reading_heads` (auto band of rg154 leaves a 0.09 mm lip beside a pave seat; reds session), `test_inlays_pair` (pose of an earring pair: the right view

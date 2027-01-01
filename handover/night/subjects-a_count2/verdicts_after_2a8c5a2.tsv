@@ -1,0 +1,41 @@
+id	verdict	answering_rows	note
+Q001	W	pend_name_letters,isl_letter_order	Spelling and dots only; photo_mirrored_or_retouched (selfie may be mirrored) not shown.
+Q002	F	solitaire_head_height,photo_depth_from_one_view	Height calculation and daily-wear limit; say depth is chosen.
+Q003	W	bangle_first,bangle_inside,bangle_over_stiff_thumb	Forms and sizes; no way to read hinge from photo (photo_seams_show_build not shown).
+Q004	F	eternity_wear_and_choice,unseen_side_told	Default half/three-quarter unless shown all round; ask back photo.
+Q005	F	karat_colour_from_photo	Photo cannot settle; ask karat and colour.
+Q006	F	necklace_length_names	Measure the customer.
+Q007	W	earring_drops_free,ear_drop_link,earring_first	No rule for judging from a still which parts move.
+Q008	F	photo_illusion_and_cluster	Straight cut mirrors or seams of several girdles give it away.
+Q009	F	brand_design_copy,back_of_one_photo_animal	Need permission; offer original without signature motif.
+Q010	F	isl_seal_mirror,signet_seal_mirrored	Cut mirrored for printing; ask.
+Q011	F	enamel_silver_alloys	Fine silver safest; 925 disputed, test first.
+Q012	F	enamel_on_a_pendant,enamel_cell_form	Walls 0.4 or more; as-drawn allowance (enamel_model_allowance) not shown.
+Q013	W	enamel_repair_cold,enamel_cold_cells,cold_enamel_life	Redo given; cause of lifting not explained.
+Q014	F	enamel_cleaning_care	No ultrasonic, no steam.
+Q015	F	enamel_plating_after	Enamel fired first, plate after; pickle risk, test piece.
+Q016	W	enamel_firing_and_backing	Only thick fills; enamel_colour_depth (unwashed powder, overfiring) not shown.
+Q017	W	enamel_cracks_and_crawl,enamel_firing_and_backing	Thin metal, counter enamel named; no thickness figure.
+Q018	W	enamel_painted_miniature	Specialist work and crystal air gap; never says whether glass is needed.
+Q019	W	enamel_repair_cold,enamel_repair_fired,enamel_or_resin_how_told	Colour chip for cold only; no fired test tiles on same metal.
+Q020	W	enamel_basse_taille_prep	CAD answer given (recut); pattern never named guilloche or engine turning.
+Q021	W	in_pieces	Black beads plus pendant; no community variation (not in pool).
+Q022	M		No tola or mithqal grams anywhere.
+Q023	F	in_hallmark,brc_stamp	BIS logo, caratage/fineness, HUID; 916 only via gulf_24k.
+Q024	F	eg_hieroglyph_name,eg_cartouche_build	By sound; read toward faces or top down.
+Q025	W	lv_bridal_gold	Twisted bracelets only; construction not described.
+Q026	F	tr_hasir_build,tr_bangle_types	Hand woven; cast imitation or end caps only.
+Q027	H	mg_head_and_neck,brooch_first	mg_signs_and_fibula (paired triangular pins with chain) not shown.
+Q028	W	pend_no_flip,link_must_not_turn,isl_sacred_placement	Flipping solved; toilet advice truncated off shown row.
+Q029	H	pend_bail_choice	signs_meaning.md: ask family's navaratna gem order.
+Q030	M	eg_bridal_set	Neither kirdan nor kholkhal named.
+Q031	F	karat_density_and_weight_factor,wt_density_by_karat	1.10 times.
+Q032	F	melee_sizes,carat_estimate_from_mm	Table and formula.
+Q033	F	wt_quote_both_versions,render_to_piece_tolerance,wt_making_per_gram_or_piece	Depends on whether quote said price follows weight; 5-10% range.
+Q034	F	old_gold_valuation	Weigh without stones, test, fine gold less refining.
+Q035	F	wt_making_per_gram_or_piece	Per piece or minimum charge.
+Q036	F	ear_hoop_tube,ear_hollow_back,chunky_hoop_hollow_fill	Wall floor and weight comparison; example wall 0.3 below floor.
+Q037	W	chain_strength,brc_weight_two_grades,wt_necklace_grams	No minimum cuban weight or gauge.
+Q038	W	weight_price_per_ring_size,eternity_resize_coverage	Added metal derivable; no resize charge.
+Q039	F	gulf_gram_split	Shop-judgement split.
+Q040	F	wt_density_by_karat,wt_platinum_silver_factor	Densities given.
