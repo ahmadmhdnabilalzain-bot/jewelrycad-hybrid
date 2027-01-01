@@ -82,6 +82,18 @@ sources:
     grade: C, read: search excerpt}
   osha: {name: 'OSHA, crystalline silica, general industry (read as search excerpt, page not opened)', url: 'https://www.osha.gov/silica-crystalline/general-industry-info',
     grade: C, read: search excerpt}
+  ck18nf2: {name: Cooksongold 18ct NF properties sheet, url: 'https://www.cooksongold.com/downloads/files/bullion/18ctNF_properties_sheet.pdf',
+    grade: B, read: page opened for the pool rows}
+  upmr385: {name: 'UPMR alloy 385 sheet (read as search excerpt, page not opened)', url: 'https://www.unitedpmr.com/wp-content/uploads/2021/10/385.pdf',
+    grade: C, read: search excerpt}
+  schuster: {name: 'Santa Fe Symposium 1999, Schuster, stone casting process', url: 'https://www.santafesymposium.org/s/1999-Schuster-Hubert-Stone-Casting-Process-with-Invisble-Setting.pdf',
+    grade: A, read: page opened for the pool rows}
+  castaldo: {name: 'Castaldo, natural rubber (Gold Label) instructions', url: 'https://castaldo.com/wp-content/uploads/2022/01/Natural-Rubber-Gold-Label-Instructions-Datasheet-2022-SECURE.pdf',
+    grade: C, read: page opened for the pool rows}
+  freeman: {name: 'Freeman, injection wax operating sheet', url: 'https://freemanwax.com/datasheets/Injection/injectionoperating.pdf',
+    grade: C, read: page opened for the pool rows}
+  gano_mold: {name: 'Ganoksin, Creating a rubber mold', url: 'https://ganoksin.com/article/creating-rubber-mold', grade: C,
+    read: page opened for the pool rows}
 steps:
 - id: s01_check_file
   title: Open and check the file
@@ -292,12 +304,53 @@ steps:
     setting: all
     finish: all
   do: ['Use this only for a series: one finished metal master, one rubber mould, injected waxes.', Keep deep undercuts and
-      lace on the printed route., Cut the mould with keys and vents., 'Warm the wax pot, stir, measure the wax itself, inject
-      at the lowest pressure that fills.', Inspect each wax as in the step before.]
+      lace on the printed route., 'Polish and rhodium plate the metal master first, with its sprue (figures).', Cut the
+      mould with keys and vents., 'Warm the wax pot, stir, measure the wax itself, inject at the lowest pressure that fills.',
+    Inspect each wax as in the step before.]
   tools: [vulcaniser, wax injector, mould knife]
   materials: [natural or silicone rubber, injection wax]
   chemicals: []
-  figures: []
+  figures:
+  - for: vulcanising temperature, Castaldo natural rubber
+    value: '152'
+    unit: C
+    src: [castaldo]
+    pool: rubber_mould_from_master
+  - for: time for each 3.2 mm layer of rubber
+    value: '7.5'
+    unit: min
+    src: [castaldo]
+    pool: rubber_mould_from_master
+  - for: time in all, at least
+    value: '30'
+    unit: min
+    src: [castaldo]
+    pool: rubber_mould_from_master
+  - for: time in all, at most
+    value: '75'
+    unit: min
+    src: [castaldo]
+    pool: rubber_mould_from_master
+  - for: rubber round the master, about, each side
+    value: '8'
+    unit: mm
+    src: [gano_mold]
+    pool: rubber_mould_from_master
+  - for: sprue on the metal master
+    value: '3'
+    unit: mm
+    src: [gano_mold]
+    pool: rubber_mould_from_master
+  - for: injection pressure, as low as fills
+    value: 2-10
+    unit: psi
+    src: [freeman]
+    pool: wax_injection_temperature_pressure
+  - for: wax temperature, one all-purpose flake wax
+    value: 66-71
+    unit: C
+    src: [freeman]
+    pool: wax_injection_temperature_pressure
   good: ['Every wax is full, without flash or sink marks.']
   wrong:
   - {problem: Short fill, cure: 'add vents, or raise wax temperature or pressure a little'}
@@ -593,10 +646,11 @@ steps:
     colour: all
     setting: all
     finish: all
-  do: ['Read the alloy sheet: pour and flask temperature for this alloy and this section.', Check the crucible is clean
-      and used only for this colour., Melt under the cover gas the machine and the alloy maker give; use flux only if they
-      say so., 'Take the flask from the kiln with tongs, seat it, and pour at once.', '21k: no maker sheet was found. Get
-      the sheet from your alloy maker and cast a small test tree first.']
+  do: ['Read the alloy sheet: pour and flask temperature for this alloy and this section.', 'Sheets differ for the same
+      karat and colour: use the one of the alloy in the crucible.', Check the crucible is clean and used only for this colour.,
+    Melt under the cover gas the machine and the alloy maker give; use flux only if they say so., 'Take the flask from the
+      kiln with tongs, seat it, and pour at once.', '21k: no maker sheet was found. Get the sheet from your alloy maker
+      and cast a small test tree first.']
   tools: [vacuum or centrifugal casting machine, crucible, flask tongs, thermocouple]
   materials: [weighed gold charge, cover gas as the machine manual says]
   chemicals: []
@@ -676,6 +730,63 @@ steps:
     unit: C
     src: [stu_karat]
     pool: cast.melt.superheat_vac
+  - for: 18k yellow (Legor), pour, thin under 0.5 mm
+    value: 970-1000
+    unit: C
+    src: [legor18]
+    pool: alloy.au18y.cast_temp.legor
+    when: 18k yellow, Legor, thin
+  - for: 18k yellow (Legor), flask, thin under 0.5 mm
+    value: 650-720
+    unit: C
+    src: [legor18]
+    when: 18k yellow, Legor, thin
+  - for: 18k yellow (Legor), flask, medium 0.5 to 1.2 mm
+    value: 580-650
+    unit: C
+    src: [legor18]
+    when: 18k yellow, Legor, medium
+  - for: 18k yellow (Legor), flask, thick above 1.2 mm
+    value: 460-580
+    unit: C
+    src: [legor18]
+    when: 18k yellow, Legor, thick
+  - for: 18k palladium white (Cooksongold NF), flask
+    value: 600-650
+    unit: C
+    src: [ck18nf2]
+    pool: alloy.au18wpd.cast_temp
+    when: 18k white, palladium
+  - for: white gold flask, thin under 0.5 mm (Legor white alloy)
+    value: '690'
+    unit: C
+    src: [legorw]
+    pool: cast.flask.wg_thin
+    when: white, Legor, thin
+  - for: white gold flask, medium (Legor white alloy)
+    value: '615'
+    unit: C
+    src: [legorw]
+    pool: cast.flask.wg_medium
+    when: white, Legor, medium
+  - for: white gold flask, thick (Legor white alloy)
+    value: '530'
+    unit: C
+    src: [legorw]
+    pool: cast.flask.wg_thick
+    when: white, Legor, thick
+  - for: 22k yellow (UPMR 385), flask, by flask size and detail
+    value: 510-675
+    unit: C
+    src: [upmr385]
+    pool: au22y.flask_temp.upmr385
+    when: 22k yellow
+  - for: flask with diamonds or emerald cast in place
+    value: 480-530
+    unit: C
+    src: [schuster]
+    pool: cast.sip.schuster_diam
+    when: stones cast in place
   good: [Metal flows in one pour; button and sprues are full.]
   wrong:
   - {problem: Parts not filled, cure: metal or flask too cold}
