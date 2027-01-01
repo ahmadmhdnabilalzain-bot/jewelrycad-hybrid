@@ -34,13 +34,10 @@ K = R / camera_fit.FIELD_R      # everything traced is scaled by this: the outsi
 WIDTH, RAIL_FROM = camera_fit.WIDTH * K, camera_fit.RAIL_FROM * K
 RAIL_UP = (camera_fit.RAIL_R - camera_fit.FIELD_R) * K      # mm the rails stand over the field: straight walls, no groove
 COMFORT, DOME = 0.55, 3.7       # mm the finger face falls away at the edges, and how late: a side face as slim as the photo's
-# the light version, (|v|, mm) taken from the finger side: too little to see (bench.shown_loss), and 1.0 mm stays everywhere
-SPARED = [(RAIL_FROM, 0.0), (3.15, 0.05), (3.88, 0.05), (4.05, 0.0)]
 CHAMFER, EASED = 0.18, 0.09     # mm on the rails' outer and inner corners
-# ... and a shallow dish in the finger face under the field: 0.84 mm is left there (the engine's floor is 0.80). The lands beside it
-# and a pad round each stone, whose point reaches 0.9 under the field, stay as they are: they hold the finger's size
-DISH, DISH_V, DISH_S = 0.16, (1.5, 2.3), (1.6, 2.6)         # mm deep; |v| and mm from a stone where it is full and where it ends
-UNSEEN = (-85, -70, 95, 110)    # degrees round the finger: the photo looks onto the inside of the rest, which keeps its full wall
+# the light version: one shallow hollow in the finger face with soft ends, between the two stones on the side the photo does not look
+# onto. 0.84 mm of the field is left there (the engine's floor is 0.80)
+DISH, DISH_V, DISH_DEG = 0.16, (1.1, 2.4), (20, 43)         # mm deep; |v| and degrees from its middle where it is full and where it ends
 FIELD = trace.Finger(R)
 REPEATS = 3                     # measured: three light holes in the far wall, 120 degrees apart
 PITCH = 2 * np.pi * R / REPEATS
@@ -73,21 +70,22 @@ def rail_band():
     return turned([(r, v) for v, r in right + [(-v, r) for v, r in right[::-1]]][::-1])
 
 
+def hollow(a: np.ndarray, v: np.ndarray) -> np.ndarray:
+    """How deep the light version's hollow is, angle by v."""
+    def ends(x, full, end):
+        return 1 - carving.smoothstep(np.clip((x - full) / (end - full), 0, 1))
+    return DISH * ends(abs((np.degrees(a) + 180) % 360 - 180), *DISH_DEG)[:, None] * ends(abs(v), *DISH_V)
+
+
 def finger_face(light: bool = False):
-    """The hole, cut last, with a comfort fit: the finger face falls away towards the band's edges. light: a little
-    deeper under the two rails, and dished between the stones where the photo does not look."""
+    """The hole, cut last, with a comfort fit: the finger face falls away towards the band's edges. light: with one
+    shallow hollow where the photo does not look."""
     v = np.linspace(-WIDTH / 2 - 0.3, WIDTH / 2 + 0.3, 193)
-    fall = COMFORT * abs(2 * v / WIDTH) ** DOME + light * np.interp(abs(v), *zip(*SPARED))
+    fall = COMFORT * abs(2 * v / WIDTH) ** DOME
     if not light:
         return turned([(0.0, v[0])] + list(zip(ORDERED / 2 + fall, v)) + [(0.0, v[-1])])
     a = np.linspace(0, 2 * np.pi, BAND_SEGMENTS, endpoint=False)
-    s = (a * R + PITCH / 2) % PITCH - PITCH / 2                            # from the middle between two stones
-    away = np.hypot((PITCH / 2 - abs(s))[:, None], v)
-    dish = DISH * (1 - carving.smoothstep((abs(v) - DISH_V[0]) / (DISH_V[1] - DISH_V[0]))) \
-        * carving.smoothstep((away - DISH_S[0]) / (DISH_S[1] - DISH_S[0]))
-    deg = (np.degrees(a) + 180) % 360 - 180
-    dish *= carving.smoothstep(np.interp(deg, UNSEEN, (0, 1, 1, 0)))[:, None]
-    r = ORDERED / 2 + fall + dish
+    r = ORDERED / 2 + fall + hollow(a, v)
     face = np.stack([r * np.sin(a)[:, None], np.broadcast_to(v, r.shape), r * np.cos(a)[:, None]], -1)
     n, m = r.shape
     i, k = (x.ravel() for x in np.meshgrid(np.arange(n), np.arange(m - 1), indexing='ij'))
@@ -146,15 +144,27 @@ def _round(one):
                                              manifold3d.OpType.Add)
 
 
-def wings(blades: dict, cover: float = 0.0):
-    """The upper right half of a wing, mirrored across the band and across the fleur, at every repeat."""
+def wings(blades: dict, cover: float = 0.0, beside: dict = carving.FLEUR):
+    """The upper right half of a wing, mirrored across the band and across the fleur, at every repeat; with the
+    filling of every narrow gap of the carving, the fleur's (beside) too: filled twice, two skins would lie on each other."""
     one = carving.solid(blades, R, K, cover=cover).rotate((0, -np.degrees(FLEUR_AT * K / R), 0))
     both = one + one.mirror((0, 1, 0))
-    return _round((both + both.mirror((1, 0, 0))).rotate((0, np.degrees(CARVED_S / R), 0)).translate((0, WING_V, 0)))
+    every = (both + both.mirror((1, 0, 0))).translate((0, WING_V, 0))
+    if not cover:
+        mine = carving.plan(blades)
+        wing = [x for side in (1, -1) for up in (1, -1) for x in carving.moved(mine, (side, up), (-side * FLEUR_AT, WING_V / K))]
+        every += carving.web(wing + fleur_plan(beside), R, K)
+    return _round(every.rotate((0, np.degrees(CARVED_S / R), 0)))
+
+
+def fleur_plan(blades: dict) -> list:
+    half = carving.plan(blades)
+    return half + carving.moved([x for b, x in zip(blades.values(), half) if not getattr(b, 'half', False)], (-1, 1))
 
 
 def fleurs(blades: dict, cover: float = 0.0):
-    return _round(carving.solid(blades, R, K, mirrored=True, cover=cover).rotate((0, np.degrees(CARVED_S / R), 0)))
+    one = carving.solid(blades, R, K, mirrored=True, cover=cover)
+    return _round(one.rotate((0, np.degrees(CARVED_S / R), 0)))
 
 
 def _placed(solid):
@@ -167,7 +177,10 @@ def castings(light: bool = False) -> tuple[trimesh.Trimesh, list[export.Stone]]:
     settings = stations()
     man = seats.apply_settings(rail_band() + wings(carving.WING) + fleurs(carving.FLEUR), settings, max_faces=None)
     man = solids.only_body(man - finger_face(light), 'scrollband').simplify(carving.SIMPLIFY)
-    return seats.manifold_to_trimesh(_placed(man)), stones(settings)
+    metal = seats.manifold_to_trimesh(_placed(man))
+    for _ in range(2):                                          # no needles where a filling meets a leaf: read back as one skin
+        metal = seats.manifold_to_trimesh(seats.trimesh_to_manifold(metal).simplify(2e-4))
+    return metal, stones(settings)
 
 
 def pressed(cast: trimesh.Trimesh, gems) -> trimesh.Trimesh:
