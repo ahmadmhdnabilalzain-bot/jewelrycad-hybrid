@@ -35,6 +35,16 @@ def test_the_earrings_droop_on_their_posts():
     assert report.crosses == ()
 
 
+def test_a_wide_back_does_not_lift_the_earrings():
+    """In a real lobe they droop as far as on the post alone: they turn on the leaning post itself, and no back holds that."""
+    sys.modules.pop('build', None)
+    worn = piece_module('rehearsal_r3', 'worn')
+    made = sys.modules.pop('build').build(None)
+    for nut, disc in zip(worn.in_the_ear(made, worn.NUT), worn.in_the_ear(made, worn.DISC)):
+        assert 10 < nut.nod_deg < 13 and abs(nut.nod_deg - disc.nod_deg) < .2, (nut, disc)
+        assert nut.about_post_deg > 9, nut
+
+
 def test_the_heavy_heads_of_the_kada_turn_to_the_bottom():
     """The piece that must fail: its two heads sit on top in the photo and weigh more than the hoop under them."""
     report = run('met446732')

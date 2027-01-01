@@ -1,4 +1,4 @@
-# piece-8: ring008, scrollband, rehearsal_r3 (all three signed in both weights)
+# piece-8: ring008, scrollband, rehearsal_r3 (ring008 and r3 signed in both weights)
 Times UTC, 31 Dec 2026, 4 cores. r6 and r7 left: their photos are lost.
 ## (a) Where tools, checks or the pool stopped me or were wrong
 1. MENDED. `bench/break_through.py::read` took every pure black pixel for an opening, because some cut-outs (rg230) paint theirs
@@ -12,11 +12,11 @@ Times UTC, 31 Dec 2026, 4 cores. r6 and r7 left: their photos are lost.
 5. Razor fins passed the sign-off. Done: `bench/razor_fins.py` tells each bare edge over 0.1 mm high (two faces meeting with no metal
    behind them). On scrollband's draft of 31 December it names six of 0.40 mm, on today's none; fins with a width are refused
    already (`thin_walls`, under 0.12). Flat needle triangles weld into bare edges too and are left out. Told, never refused.
-6. OPEN, r3 hangs 11.4 degrees down (light 12.3; limit 10); with the ear against the hoop's back 13.9 / 15.1. None of the three
-   ways works: (a) post 1.63 mm higher gives 9.5 / 10.3, but 96 % or more of it shows, 1.15 over the hoop; 0.1 mm higher is all
-   that stays hidden. (b) needs 0.55 g out of the front; the domes hold 0.09. (c) bent up behind: 4 mm up for 9.4 / 10.0, all
-   in sight. A cast peg inside the hoop, hidden, reads 7.0 / 7.9 and passes `worn.py`, but only if the ear goes 1 mm into the
-   hoop; against its back 16.6 / 18.2. Not kept, not signed. `worn.py` turns about the post's root and can be fooled so.
+6. r3 droops, and no back lifts it. `worn.py` turned it about the post's root and knew no ear. `bench/lobe.py` has a 4 mm lobe, both
+   turning points, the back (lobe thickness, give and play are our choices; no measured source found): 10.8 degrees standard, 12.1
+   light, the same with a 5 mm nut and a 10 mm support back. 10.2 / 11.8 of it is the hoop turning on its own leaning post, as on
+   an axle. Limit 10: the photo's look is kept, the customer is told. New: the 11 mm post is 2 mm short for a 3 mm thick back.
+   N6, a signed stud: 10.5 to 18 with a 5 mm back, 6 to 11 with a 10 mm one, all by how soft the lobe is taken: no verdict.
 7. `tools/sign_record.py`: an old `data/proof/signed/<id>` of the same builder refuses a new signature as stale. Did: deleted it first.
 8. scrollband's own camera let the ring turn about the finger (8 px): four circles do not hold that. Found by a test on the girdle.
 9. rehearsal_r3: the museum's API refuses (403), its picture host does not; the 3255 px photo is CC0.
@@ -27,8 +27,8 @@ Times UTC, 31 Dec 2026, 4 cores. r6 and r7 left: their photos are lost.
 ## (b) Pieces
 | Piece | Standard | Light | State |
 |---|---|---|---|
-| ring008 | 2.042 g | 1.990 g (-0.05 g, 2.5 %) | redrawn on two judges' cards, both signed; new shape not judged |
-| scrollband | 9.775 g | 9.692 g (-0.08 g, 0.8 %) | both signed; not judged; printers 5/10 |
-| rehearsal_r3, the pair | 12.07 g | 10.51 g (-1.56 g, 13 %) | both signed; not judged; printers 3/10; hangs 11 degrees down |
+| ring008 | 2.035 g | 1.984 g (-0.05 g, 2.5 %) | shoulders redrawn on the joined list, both signed; new shape not judged; printers 9/10 |
+| scrollband | 9.669 g | 9.111 g (-0.56 g, 5.8 %) | redrawn, NOT signed yet: claws and seat still to do |
+| rehearsal_r3, the pair | 12.07 g | 10.51 g (-1.56 g, 13 %) | both signed; not judged; printers 3/10; droops 11 / 12 degrees |
 
 No protected brand's design was seen in the three photos.
