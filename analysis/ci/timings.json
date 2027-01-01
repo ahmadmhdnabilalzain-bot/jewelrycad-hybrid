@@ -332,6 +332,7 @@
   "engine/test_seat_record.py": 885,
   "engine/test_seat_record_pieces.py": 350,
   "engine/test_shells.py": 82,
+  "agent/pieces/rg154/test_seam.py": 3,
   "engine/test_seat_stones.py": 394,
   "engine/test_seats.py": 70,
   "engine/test_seats_policy.py": 5,
