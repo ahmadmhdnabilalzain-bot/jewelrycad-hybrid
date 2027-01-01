@@ -28,10 +28,11 @@ from read_photo import CAMERA, CURVES, GALLERY, LEAF_GRAINS, SHIFT
 
 BORE = 17.35                       # US 7, the order
 RB = BORE / 2
-OVAL = 0.15                        # photo: 0.14; rule: a wax pattern's wire is 0.30 (casting_machines.yaml)
+OVAL = 0.20                        # photo: 0.14; rule: a wax pattern's wall is 0.40 (casting_machines.yaml); where wires run together they count as one
 TILT = 0.50                        # the grain plates of the shoulder fall this much per mm inwards
-SET_BACK, SET_DEG = 0.22, 40          # photo: the lattice lies back behind the two rims, which alone touch the finger
-ROW = 0.54                         # from one row of the lattice to the next: 0.24 open between them
+RIM = 0.42                            # the rims' depth over the finger: no more, or they fill the windows from below
+SET_BACK = 0.22          # photo: the lattice lies back behind the two rims, which alone touch the finger
+ROW = 0.70                         # from one row of the lattice to the next: 0.30 open between them
 RAIL_LONG, RAIL_WIDE = 0.67, 0.30  # half sizes of the inner rail: deep along the photo's line of sight, slim across it (photo: 0.36)
 # thickness of the three sheets that carry grains and are seen from outside only: (standard, light). The light weight takes
 # its gold from their undersides, over the finger
@@ -45,7 +46,7 @@ WALL = 0.50                        # rule: a worn wall (casting_rules.csv cast.w
 ROWS = SET_BACK + WALL + .04           # how far out the rows reach where they stand free: 0.5 through, as every worn wall
 START = 51                         # degrees from the head where the lattice begins: the shoulder strips end at 54 to 60
 FACET = 0.060                      # widest facet across a wire or grain
-RAIL = 0.18                        # radius. photo: 0.15; rule: filigree at least 0.25 mm thick (CONVENTIONS 4)
+RAIL = 0.20                        # radius. photo: 0.15; rule: filigree at least 0.25 mm thick (CONVENTIONS 4)
 ROPE = dict(rs=0.13, off=0.135, lead=0.78)          # photo: rope 0.47-0.50 across, a strand every 0.40
 ONE = np.ones(3)
 MIRRORS = [ONE, np.array([-1, 1, 1.]), np.array([1, -1, 1.]), np.array([-1, -1, 1.])]
@@ -308,10 +309,11 @@ def oval(g: Gallery, s: float, half: float) -> m3.Manifold:
 
 
 def side_wall(g: Gallery) -> list:
-    """photo: 21 ovals over the head, 20 more on each side down to the bottom; adjoining ones touch."""
+    """photo: 21 ovals over the head (here 19), 20 more on each side down to the bottom; adjoining ones touch."""
     head = g.s[11]
     p2 = (g.L - head) / 20
-    at = [(np.sign(k) * g.s[abs(k)], np.diff(g.s)[max(abs(k) - 1, 0):abs(k) + 1].mean()) for k in range(-10, 11)]
+    row = np.interp(np.arange(10) * 11 / 10, np.arange(12), g.s[:12])                     # two fewer than the photo's 21: as tall and slim as they are, in a wire that casts
+    at = [(np.sign(k) * row[abs(k)], np.diff(np.r_[row, head])[max(abs(k) - 1, 0):abs(k) + 1].mean()) for k in range(-9, 10)]
     at += [(sg * (head + (k + .5) * p2), p2) for k in range(20) for sg in (1, -1)]
     parts = [oval(g, s, p / 2 - 0.07) for s, p in at]
     parts.append(tube(g.loop(g.O, 1000), RAIL, 0, True, even=False))
@@ -331,7 +333,7 @@ def side_wall(g: Gallery) -> list:
     mid, half, thin = I + .16 * deep * long, (RAIL + deep * (RAIL_LONG - RAIL))[:, None], (RAIL + k * (RAIL_WIDE - RAIL))[:, None]
     parts.append(skin(mid[:, None] + half * p[:, None] * long[:, None] + thin * q[:, None] * wide[:, None], True))
     lie = rope_line(g, g.loop(lambda u: u, 900))
-    parts.append(tube(lie - .20 * unit(lie * [1, 0, 1]), .17, 0, True, even=False))              # hidden: the rope lies on a wire
+    parts.append(tube(lie - .17 * unit(lie * [1, 0, 1]), .20, 0, True, even=False))              # hidden: the rope lies on a wire
     return parts + [cord(lie, core=.14, floor=.095, closed=True, **ROPE)]
 
 
@@ -349,7 +351,7 @@ def shank(strip) -> list:
     ys, ts = -strip[:, 1], np.radians(deg(strip))
     start = lambda f, w: np.interp(abs(f) * w, ys[::-1][:40], ts[::-1][:40]) - 0.02
     fr = np.linspace(-1, 1, 11)
-    thick = lambda w: np.maximum(w / 10 + .02, .17)         # photo: the wires touch, all the way up to the wide shoulder
+    thick = lambda w: np.maximum(w / 10 + .02, .20)         # photo: the wires touch, all the way up to the wide shoulder
     for k, f in enumerate(fr):
         a = start(f, 2.2)
         t = np.linspace(a, 2 * np.pi - a, int((2 * np.pi - 2 * a) * 9.8 / .06))
@@ -376,7 +378,7 @@ def shank(strip) -> list:
         parts.append(skin(np.stack([R * np.sin(t)[:, None], Y, R * np.cos(t)[:, None]], -1)))
     t = np.linspace(np.radians(60), 2 * np.pi - np.radians(60), 232)
     early = np.clip((68 - np.degrees(np.minimum(t, 2 * np.pi - t))) / 6, 0, 1)                # there it stays below the strips' points
-    w, r = shank_half_width(t) - 0.25, shank_rail(t) - 0.05 - .08 * early   # its top at the wires' middles, under the grooves' floors
+    w, r = shank_half_width(t) - 0.25 - .30 * (1 - early), shank_rail(t) - 0.05 - .08 * early   # its top at the wires' middles, under the grooves' floors
     J = np.linspace(-1, 1, 5)
     top = np.stack([r[:, None] * np.sin(t)[:, None] + 0 * J, w[:, None] * J, r[:, None] * np.cos(t)[:, None] + 0 * J], -1)
     deep = WALL - .11 + .12 * np.clip((82 - np.degrees(np.minimum(t, 2 * np.pi - t))) / 8, 0, 1)                  # with the floors over it 0.5; by the shoulder it lies bare
@@ -399,22 +401,20 @@ def shank(strip) -> list:
     under = under_head(rad) + .25 * np.clip((78 - np.abs(deg(rad))) / 8, 0, 1)                               # there the rail grows wide: the rim stays round it
     k = np.clip((95 - np.abs(deg(rad))) / 10, 0, 1)                    # rule: 0.5 at its rounded edge too, where the sheet stands clear of it
     for sg in (1, -1):
-        parts.append(flat(sg * (w + .21 + .50 * under), sg * (w - .34), 0 * t - .15, WALL + .09 * k * k * (3 - 2 * k), np.abs(t - np.pi) < np.radians(120)))
-    for y in np.arange(-4, 5) * ROW:                     # photo: one even grid all the way round. Straight rows; where the ring narrows the outer ones run in under the rims
+        parts.append(flat(sg * (w + .21 + .50 * under), sg * (w - .34), 0 * t - .15, RIM + (WALL + .09 - RIM) * k * k * (3 - 2 * k), np.abs(t - np.pi) < np.radians(120)))
+    for y in np.arange(-3, 4) * ROW:                     # photo: one even grid all the way round. Straight rows; where the ring narrows the outer ones run in under the rims
         on = np.abs(y) < w - .10
         for side_ in ((t < np.pi), (t > np.pi)) if not on.all() else (slice(None),):
-            parts.append(flat(0 * t + y - .15, 0 * t + y + .15, low, high, side_ & on if not on.all() else side_))
-    for x in np.linspace(START + .7, 359.3 - START, 43) * np.pi / 180:
+            parts.append(flat(0 * t + y - .20, 0 * t + y + .20, low, high, side_ & on if not on.all() else side_))
+    for x in np.linspace(START + .7, 359.3 - START, 37) * np.pi / 180:
         w1, e = shank_half_width(x) - .3, np.array([np.cos(x), 0, -np.sin(x)])
         c = np.array([np.sin(x), 0, np.cos(x)])
         lo_, hi = SET_BACK - .08, reach(x) - .07 * (reach(x) < ROWS + .01)          # photo: the cross bars stand a little over the rows
         y = np.linspace(-w1, w1, 2)[:, None]
-        parts.append(flat_wire(c * (RB + (lo_ + hi) / 2) + y * [0, 1, 0], 0 * y + e * .15, 0 * y + c * (hi - lo_) / 2))
+        parts.append(flat_wire(c * (RB + (lo_ + hi) / 2) + y * [0, 1, 0], 0 * y + e * .20, 0 * y + c * (hi - lo_) / 2))
     # rule: the wires close the outside, so the band is 1.0 deep (final_check). Three webs join the two layers on the sides, and a
     # wall behind each rim does it at the bottom
-    face = w - .34                                        # clear of the ovals' backs (a slit there is too fine to print), well inside the outermost wire
-    webs = [(0 * t + y, .15 + 0 * t, side, .45) for y in (-2 * ROW, 0, 2 * ROW) for side in ((gap(t) > .46) & (np.cos(t) > -.5) & (t < np.pi), (gap(t) > .46) & (np.cos(t) > -.5) & (t > np.pi))]       # behind every second row, as thick as it: not seen
-    webs += [(sg * (face + .08), .24 + 0 * t, np.abs(t - np.pi) < np.radians(SET_DEG + 16), .29) for sg in (1, -1)]          # over the rim, where nobody sees it; beside it shows no more than one lattice bar's width
+    webs = [(0 * t + y, .20 + 0 * t, side, .45) for y in (-2 * ROW, 0, 2 * ROW) for side in ((gap(t) > .46) & (np.cos(t) > -.5) & (t < np.pi), (gap(t) > .46) & (np.cos(t) > -.5) & (t > np.pi))]       # behind every second row, as thick as it: not seen
     for y, half, on, foot in webs:
         out = shank_rail(t) - .06
         top = np.stack([rad * out[:, None] + [0, 1, 0] * (y + e * half)[:, None] for e in (-1, 1)], 1)
@@ -446,17 +446,16 @@ def outer_petal(az) -> list:
     """photo: a loop of rope round a row of six grains that grow outwards; a small grain at its tip."""
     prof = CubicSpline([3.95, 4.3, 4.66, 5.02, 5.45, 5.87, 6.29, 6.62], np.array([12.42, 12.50, 12.56, 12.60, 12.50, 12.32, 12.03, 11.82]) - .07)          # .07: so the row of grains stands over the rope, as it shows in the photo
     R = np.array([4.0, 4.6, 5.2, 5.75, 6.2, 6.5, 6.62])
-    S = np.array([.26, .325, .405, .48, .52, .39, 0.])        # 0.2 clear between two loops: nothing fills there
+    S = np.array([.26, .30, .36, .46, .58, .46, 0.])        # photo: two loops touch where they are widest; so daylight stays beside the grains
     R, S = np.r_[R, R[-2::-1]], np.r_[S, -S[-2::-1]]
     line = polar(R, az, prof(R), S)
-    parts = [cord(line, rs=.105, off=.10, core=.13, lead=.62, floor=.095), tube(line - [0, 0, .22], .15),
-             tube(line - [0, 0, .11], .13)]                   # the seam between rope and wire, run full
+    parts = [cord(line, rs=.105, off=.10, core=.13, lead=.62, floor=.095), tube(line - [0, 0, .15], .20)]                 # hidden: the rope lies on a wire of 0.40
     parts += beads([polar(np.float64(r), az, np.float64(h)) for r, h, _ in GRAIN_ROW], [q for *_, q in GRAIN_ROW])
     x = np.linspace(3.95, 6.6, 60)                        # the strip that carries the grains
-    a = np.linspace(0, 2 * np.pi, 40, endpoint=False)     # a flat wire on its edge, 0.3 by 0.5, with round sides
-    side, up = .15 * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .8, WALL / 2 * np.sin(a)
+    a = np.linspace(0, 2 * np.pi, 40, endpoint=False)     # a flat wire on its edge, 0.4 by 0.5, with round sides
+    side, up = .20 * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .8, WALL / 2 * np.sin(a)
     parts.append(skin(np.stack([polar(x, az, prof(x) + .08 - WALL / 2 + u, np.full(60, q)) for q, u in zip(side, up)], 1)))
-    parts.append(ball(polar(np.float64(6.80), az, np.float64(11.66)), .16))
+    parts.append(ball(polar(np.float64(6.80), az, np.float64(11.66)), .20))
     x = np.linspace(3.95, 5.30, 24)                       # towards the crown no daylight fits between rope and grains: a sheet there, not a tangle of fillings
     bed = np.stack([polar(x, az, prof(x) + .02, j * np.interp(x, R[:7], S[:7])) for j in (-1, 0, 1)], 1)
     parts.append(plate(bed, np.array([0, 0, -WALL]), rows=True))
@@ -516,12 +515,11 @@ def flat_ring(r0: float, r1: float, z0: float, z1: float) -> m3.Manifold:
 
 
 # photo: 1 + 6 + 12 + 18 grains of 0.5, touching. Three that touch hide a pit no printer opens, and what fills it drowns them to a third:
-# so every grain is a little smaller than the photo's and stands FREE from the next, more than half of it out of its sheet; a neck (see `beads`) fills what stays too fine
-SEED = 0.26
+# so every grain is a little smaller than the photo's and touches the next, more than half of it out of its sheet; a neck (see `beads`) fills what stays too fine
+SEED = 0.285
 STAND = 0.04
 LEAF_STAND = 0.01                                         # the leaf's are smaller: higher up, the necks between them hang in the air like a net
-LEAF_COUNT = 44                                           # photo: 52, 0.02 apart; so many stay round and apart
-FREE = 0.06                                               # between two grains of a leaf
+LEAF_COUNT = 42                                           # photo: 52, 0.02 apart; so many stay round and apart
 SEED_RINGS = [(0, 1, 0), (.53, 6, 0), (1.07, 12, 0), (1.43, 14, 12.7)]          # photo: fitted to 1 px to the grains' middles; any other number is 1.5 to 6 px off
 
 
@@ -641,9 +639,9 @@ def leaf(light: bool = False) -> list:
     # out to a knife edge where its side is steep
     under = np.maximum(H - LEAF_T[light], 0) - .14 - H
     parts = [plate(top[6:], (under[..., None] * n[:, None])[6:])]
-    for q, r in ((np.vstack([U[:-1], S[:1]]), .15), (np.vstack([Lw[:-1], S[-1:]]), .185)):            # photo: no wire shows round the blunt end; the lower one is the thicker, no slit stays under the lowest grains
-        parts += [tube(q + (r - .15) * radial(q), r), tube(q - .20 * radial(q), .15)]
-    parts.append(tube(S - .12 * radial(S), .15))
+    for q, r in ((np.vstack([U[:-1], S[:1]]), .20), (np.vstack([Lw[:-1], S[-1:]]), .20)):            # photo: no wire shows round the blunt end; the lower one is the thicker, no slit stays under the lowest grains
+        parts += [tube(q + (r - .15) * radial(q), r), tube(q - .17 * radial(q), .20)]
+    parts.append(tube(S - .12 * radial(S), .20))
     # photo: every grain it shows, each where it stands and as large; what faces away is packed the same way
     m = unit(np.cross(np.gradient(top, axis=0), np.gradient(top, axis=1)))
     m *= np.sign((m * n[:, None]).sum(-1))[..., None]
@@ -667,8 +665,8 @@ def leaf(light: bool = False) -> list:
         d, near = fine.query(np.array([even[own == k].mean(0) for k in range(len(c))]), k=4)
         c = (under_[near] / (d + .01)[..., None]).sum(1) / (1 / (d + .01)).sum(1)[:, None]
     clear = np.linalg.norm(c[:, None] - c[None], axis=-1) + 9 * np.eye(len(c))
-    r = np.clip((clear.min(1) - FREE) / 2, .15, .215)
-    c, r = packed(c, r, under_[edge > .10], (.20, .18, .16))           # and one wherever a whole one still fits
+    r = np.clip(.515 * clear.min(1), .17, .225)                     # they touch, as the photo's do: a soft waist between two, no thread
+    c, r = packed(c, r, under_[edge > .10], (.20, .17))           # and one wherever a whole one still fits
     print(f'leaf: {len(c)} grains, the photo shows {len(grains)}; apart {np.percentile(clear.min(1), [0, 50, 100]).round(2)}, radius {np.percentile(r, [0, 50, 100]).round(3)}', flush=True)
     return parts + beads(c, r)
 
@@ -682,26 +680,26 @@ def rosette() -> list:
     b = np.cross(n, a)
     at = lambda r, w, h: c + r * (np.cos(w)[..., None] * a + np.sin(w)[..., None] * b) + np.asarray(h)[..., None] * n
     t = np.linspace(0, 2 * np.pi, 120, endpoint=False)
-    parts = [tube(np.array([at(1.04, w, d) for w in t]), .15, 0, True, even=False) for d in (0, -.20)]
-    parts += [ball(c + .60 * n, .33), ball(c + .20 * n, .30), skin(np.stack([at(.50, t, np.full(120, h)) for h in (-.24, .02)]))]        # the last one between the spokes' roots, where no daylight fits
-    for k in range(10):                                  # photo: about 14, finer than a caster's 0.30; ten leave a window of 0.25 between every two
-        w = 2 * np.pi * (k + .3) / 10
-        x = np.linspace(0, 1, 30)[:, None]                 # on edge: 0.30 by 0.44, rule: as OVAL; so that daylight stays between them
+    parts = [tube(np.array([at(1.09, w, d) for w in t]), .20, 0, True, even=False) for d in (0, -.20)]
+    parts += [ball(c + .60 * n, .33), ball(c + .20 * n, .30), skin(np.stack([at(.44, t, np.full(120, h)) for h in (-.24, .02)]))]        # the last one between the spokes' roots, where no daylight fits
+    for k in range(8):                                   # photo: about 14, finer than any caster's wire; eight of 0.40 leave a window between every two
+        w = 2 * np.pi * (k + .3) / 8
+        x = np.linspace(0, 1, 30)[:, None]                 # on edge: 0.40 by 0.44, rule: as OVAL; so that daylight stays between them
         side = np.cos(w) * b - np.sin(w) * a
         mid, e = at(.1, w, .05) * (1 - x) + at(1.04, w, -.07) * x, np.linspace(0, 2 * np.pi, 32, endpoint=False)[:, None]
-        parts.append(skin(mid[:, None] + .15 * np.cos(e) * side + .22 * np.sin(e) * n))          # its top round: where two meet, a furrow stays to see
-        parts.append(ball(at(.56, w, .24), .15))                          # photo about 0.2; rule: as OVAL
+        parts.append(skin(mid[:, None] + .20 * np.cos(e) * side + .22 * np.sin(e) * n))          # its top round: where two meet, a furrow stays to see
+        parts.append(ball(at(.56, w, .24), .17))                          # photo about 0.2; rule: as OVAL
         if k % 2 == 0:
-            parts.append(ball(at(.84, w, .22), .18))
-            parts.append(tube(np.stack([at(.87, w, .12), at(.99, w, .02)]), .15))          # its foot on the ring: else the nick there closes to a spur
+            parts.append(ball(at(.86, w, .22), .19))
+            parts.append(tube(np.stack([at(.87, w, .12), at(.99, w, .02)]), .20))          # its foot on the ring: else the nick there closes to a spur
     return parts
 
 
 def scrolls() -> list:
     s1, s2, s3 = (np.array(CURVES[k]) for k in ('scroll1', 'scroll2', 'scroll3'))
-    parts = [tube(s1, np.interp(np.arange(len(s1)), [0, 7, 10], [.17, .16, .155]), step=.04), ball(s1[-1], .21)]
-    parts += [tube(s2, np.interp(np.arange(len(s2)), [0, 3, 6, 12], [.155, .155, .16, .16]), step=.04), ball(s2[0], .18)]
-    parts += [tube(s3 - d * radial(s3), .155, step=.04) for d in (0, .22)] + [ball(s3[0], .18)]
+    parts = [tube(s1, np.interp(np.arange(len(s1)), [0, 7, 10], [.20, .20, .20]), step=.04), ball(s1[-1], .24)]
+    parts += [tube(s2, np.interp(np.arange(len(s2)), [0, 3, 6, 12], [.20, .20, .20, .20]), step=.04), ball(s2[0], .22)]
+    parts += [tube(s3 - d * radial(s3), .20, step=.04) for d in (0, .22)] + [ball(s3[0], .22)]
     return parts
 
 
@@ -711,11 +709,11 @@ def ties(g: Gallery) -> list:
     U, Lw, S = (np.array(CURVES[k]) for k in ('leafU', 'leafL', 'leafSide'))
     near = lambda p: r(min(np.linspace(0, g.s[11] * 1.15, 300), key=lambda s: np.linalg.norm(r(s) - p)))
     pts = [polar(np.float64(6.62), np.radians(7.5), np.float64(11.6)), Lw[6], np.array([7.7, -4.95, 7.6]), np.array(CURVES['scroll2'])[7]]
-    parts = [tube(np.array([p, near(p)]), .17) for p in pts]
-    parts.append(tube(np.array([U[0], np.array(CURVES['scroll1'])[5]]), .16))
-    parts.append(tube(np.array([S[4], [7.35, -4.35, 8.75]]), .16))
+    parts = [tube(np.array([p, near(p)]), .20) for p in pts]
+    parts.append(tube(np.array([U[0], np.array(CURVES['scroll1'])[5]]), .20))
+    parts.append(tube(np.array([S[4], [7.35, -4.35, 8.75]]), .20))
     # the nicks between an eyelet's petal and its wires close to a film: a full drop of metal in each
-    parts += [ball(np.array(p), .16) for p in ([5.71, -5.02, 9.57], [5.37, -5.17, 8.78], [6.80, -5.39, 7.57], [7.42, -5.0, 6.72])]
+    parts += [ball(np.array(p), .20) for p in ([5.71, -5.02, 9.57], [5.37, -5.17, 8.78], [6.80, -5.39, 7.57], [7.42, -5.0, 6.72])]
     return parts
 
 
