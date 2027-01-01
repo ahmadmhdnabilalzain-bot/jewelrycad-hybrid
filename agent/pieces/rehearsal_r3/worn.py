@@ -19,7 +19,7 @@ from seats import trimesh_to_manifold
 
 import build as hoops
 
-WEAR = hanging.Wear(up=(0, 0, 1), front=(0, -1, 0))     # the frame of build.py
+WEAR = hanging.Wear(up=(0, 1, 0), front=(0, 0, 1))     # the frame of build.py
 
 
 def post_root(post: trimesh.Trimesh, casting: trimesh.Trimesh) -> tuple:

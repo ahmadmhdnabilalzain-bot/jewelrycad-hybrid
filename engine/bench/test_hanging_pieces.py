@@ -29,7 +29,7 @@ def test_the_earrings_droop_on_their_posts():
     report = run('rehearsal_r3')
     left, right = report.parts
     assert (left.faces, right.faces) == ('forward', 'forward')
-    assert 12 < left.nod_deg < 15 and abs(left.nod_deg - right.nod_deg) < .2, (left.nod_deg, right.nod_deg)
+    assert 10 < left.nod_deg < 13 and abs(left.nod_deg - right.nod_deg) < .2, (left.nod_deg, right.nod_deg)
     assert abs(left.roll_deg) < 5, left.roll_deg
     assert [f.split(':')[0] for f in report.failures] == ['hanging.nod', 'hanging.nod'], report.failures
     assert report.crosses == ()
