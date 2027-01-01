@@ -18,6 +18,7 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 from scipy.interpolate import CubicSpline
+from scipy.ndimage import gaussian_filter1d
 from scipy.spatial.transform import Rotation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
@@ -64,19 +65,23 @@ OUTER = [(7.3, 0.83), (7.9, 0.675), (8.6, 0.57), (9.4, 0.52), (10.4, 0.51)]   # 
 RAIL_IN = [(0, 8.90), (5.4, 8.90), (7.3, 8.40), (11.0, 8.40)]       # radius of the underside; under 8.675 the bore cuts it
 RAIL_OUT = [(0, 10.58), (1.4, 10.50), (7.4, 10.46), (8.5, 10.32), (9.2, 10.10), (9.7, 9.99)]   # radius of the crown, off the outline of
 #                                                 both shoulders; at 0 it passes over the end prongs' outer edge
-CROWN_IN = [(0, 0.10), (0.5, 0.11), (1.6, 0.24), (7.0, 0.24)]   # the crown falls this far to its inner edge (on the photo gold turns to
-CROWN_OUT, LEAN_DROP, HEEL = 0.20, 0.25, 0.15   # flat wall at 10.20 to 10.35) and to its outer one; there the flat wall leans out while it
-#                                                 falls LEAN_DROP more: 2.5 px of it show past the far rail's crown. HEEL: inner corners
-VALLEY = 0.08                                   # half the floor between the two crowns where they meet
-LEAN = [(0, 0.19), (5.0, 0.22)]                 # share of the width that this leaning wall takes
-# At three of the four ends the leaning wall sweeps up over the crown, which ends as a point on its inner edge; from there on it
-# is the shoulder's top. |s| where that starts and is done: the near rail's left end, and the far rail's two behind it.
-SWEEP_NEAR, SWEEP_FAR = (2.8, 6.8), (5.7, 7.9)
-# The fourth: the near rail's right end runs over the far rail as a tongue on the band: |s| against its crown's two edges and its
-# height over the band; the tip at 9.5.
-TONGUE_IN = [(7.1, -0.20), (7.7, -0.27), (8.3, -0.24), (8.9, -0.08), (9.2, 0.0), (9.5, 0.0)]
-TONGUE_OUT = [(8.0, 0.57), (8.5, 0.41), (9.0, 0.24), (9.5, 0.03)]
-TONGUE_UP = [(8.0, 0.36), (8.5, 0.29), (9.0, 0.16), (9.3, 0.06), (9.5, 0.0)]
+BEAD_FALL = [(0, 0.10), (0.5, 0.12), (1.6, 0.27), (7.0, 0.27)]   # the round bead falls this far to its edges (on the photo gold
+#                                                 turns to flat wall at 10.20 to 10.35), and passes over the end prongs at 0
+BEVEL_W, BEVEL_DROP, HEEL = 0.29, 0.19, 0.15    # outside the bead a plain slope of 33 degrees to the wall: it shows past the far
+#                                                 rail's crown as a strip of 0.2 all along. HEEL: inner corners
+INNER = [(4.5, 1.17), (5.1, 0.62), (5.45, 0.36), (5.75, 0.18), (6.0, 0.05), (6.3, 0.0)]   # |v| of the eye's wall near the fork
+# The four ends of the beads, |s| and |v| of their inner and outer edge where they leave the rail's own, read on the photo at the
+# radius of the shoulder they run out on. Each narrows to a point that lies flush in the satin shoulder. s > 0 is the photo's left.
+ENDS = {('near', 1): ([(5.5, 0.30), (5.9, 0.12), (6.45, 0.10)], [(5.23, 1.41), (5.85, 0.80), (6.2, 0.38), (6.45, 0.13)]),
+        ('far', 1): ([(5.5, 0.30), (5.8, 0.14), (6.3, 0.18), (6.95, 0.25)], [(5.92, 1.12), (6.55, 0.68), (6.95, 0.28)]),
+        ('far', -1): ([(5.6, 0.24), (6.0, 0.07), (6.5, 0.07), (7.0, 0.12), (7.6, 0.20)],
+                      [(5.4, 1.52), (6.0, 1.13), (6.5, 0.81), (7.0, 0.52), (7.6, 0.23)]),
+        # this one runs over the far rail and on along the band
+        ('near', -1): ([(5.5, 0.34), (5.83, 0.13), (6.4, -0.05), (7.0, -0.20), (7.5, -0.26), (7.9, -0.26), (8.5, -0.22), (9.1, -0.11),
+                        (9.5, 0.0)], [(5.4, 1.38), (5.98, 0.94), (6.45, 0.62), (7.0, 0.38), (7.5, 0.26), (8.05, 0.21), (8.6, 0.14),
+                                      (9.1, 0.05), (9.5, 0.02)])}
+TAIL = [(7.3, 0.38), (8.0, 0.29), (8.5, 0.20), (9.0, 0.10), (9.3, 0.04), (9.5, 0.0)]   # how high that one stands over the band
+EASE, LINES_AT = 0.25, np.linspace(0, 32, 3201)   # mm: how far a kink in a table is spread
 SWEEP_STEP = 0.05, 0.12                              # between sections, mm: on the rails and shoulders, and on the band
 
 # --- the cluster
@@ -92,12 +97,14 @@ STONE = 0.70                                    # a decision (the photo shows th
 HOLE = 0.50                                     # light hole under the stone; leaves a ledge of 0.10 all round to bear on
 TIP_OVER = 0.27                                 # prong tops over the girdle's top, seats.RULES bead_protrusion_ratio x stone:
 #                                                 what the setter raises over the stone; its table lies 0.06 under the cup's top
-PATH = 0.02                                     # the stone's way down is this much wider than the girdle, per side
+PATH = 0.03                                     # the stone's way down is this much wider than the girdle, per side: at 0.02 it only
+#                                                 touched the posts beside it and left slivers of 0.1 there
 BEAD_R, BEAD_OUT, BEAD_UP = 0.13, 0.335, 0.12   # the raised bead: radius, from the stone's axis, over the girdle's top
+CUT_R, CUT_OUT = 0.26, 0.69                      # the graver's cut in the post behind each grain: the grain's metal comes from there
 ROUND = 128                                     # sides of a round prong or cup: 2.8 degrees each
 PIECE_PX = 89001                                # of the photo that are metal
 STONES_SEEN = 13                                # empty seats counted on the photo: 1, 3, 5, 3, 1 across the square
-TIE_W, TIE_LOW, TIE_HIGH = 0.70, 9.25, 10.20    # the tie from each end prong into its rail: width, radii
+TIE_W, TIE_LOW, TIE_HIGH = 0.66, 9.25, 10.20    # the tie from each end prong into its rail: width, radii
 TIE_ROUND = 0.35                                # the fillet between tie and rail: the field twists on these two joints
 END_TIP = 10.46                                 # the two end prongs' tops, a hair lower: the rail's crown cuts across them, as in the photo
 
@@ -157,28 +164,28 @@ def blunt(v: float) -> float:
     return v * float(np.sqrt(np.clip((v - 0.08) / 0.05, 0, 1))) if v > 0 else v
 
 
-def profile(inner: float, crown: float, outer: float, low: float, edge_in: float, high: float, edge_out: float, shelf: float,
-            round_out: float, valley: float = 1.0) -> np.ndarray:
-    """(v, radius) of one half of the shank, cut square to the finger's turn: up at `inner`, over a dome from inner to crown,
-    down or along to the outer wall's rounded top at `shelf`, and round the underside. Always the same number of corners."""
+def profile(inner: float, bead: tuple, bevel: float, outer: float, low: float, top: float, high: float, wall: float,
+            round_out: float, sunk: float = 0.0) -> np.ndarray:
+    """(v, radius) of one half of the shank, cut square to the finger's turn: up at `inner`, along the plain top, over the round
+    bead between its two edges, along to where the bevel starts, down it to the outer wall at `wall`, and round the underside.
+    Always the same number of corners."""
     a = np.radians(np.linspace(180, 0, 65))
-    side = np.where(a > np.pi / 2, edge_in, edge_out)
-    up = np.sin(a) ** 0.8                                        # a little fuller than an ellipse
-    dome = np.stack([(inner + crown) / 2 + (crown - inner) / 2 * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** 0.8,
-                     side + (high - side) * up], -1)
-    if inner > -VALLEY:                                          # where the two crowns meet: a valley with a floor, no crack
-        floor = np.interp(inner + VALLEY, dome[:, 0], dome[:, 1])
-        share = smooth(-abs(inner), -(VALLEY if inner < 0 else 0.5), 0) * valley
-        dome[:, 1] += share * np.maximum(0, floor - dome[:, 1]) * (dome[:, 0] < inner + VALLEY)
+    v0, v1 = bead
+    dome = np.stack([(v0 + v1) / 2 + (v1 - v0) / 2 * np.cos(a), top + (high - top) * np.sin(a)], -1)
+    dome[:20, 1] -= sunk * np.linspace(1, 0, 20)                 # an edge that lies in the other half's top
+    line = lambda p, q, n: np.linspace(p, q, n + 2)[1:-1]
     c, h = round_out, HEEL
-    slope = np.linspace(dome[-1], (outer - c, shelf), 9)[1:-1]
-    top = arc((outer - c, shelf - c), (c, c), 90, 0, 19)
-    down = np.stack([np.full(7, outer), np.linspace(shelf - c, low + h, 9)[1:-1]], -1)
+    shelf = line(dome[-1], (bevel, top), 7)
+    slope = line((bevel, top), (outer - c, wall), 9)
+    rim = arc((outer - c, wall - c), (c, c), 90, 0, 19)
+    down = np.stack([np.full(7, outer), np.linspace(wall - c, low + h, 9)[1:-1]], -1)
     k = float(np.clip(inner / h, 0, 1))                          # no round heel where the two halves meet
-    wall = np.stack([np.full(21, inner), np.linspace(low, low + h, 21)], -1)
-    heel = k * arc((inner + h, low + h), (h, h), 270, 180, 21) + (1 - k) * wall
-    up_in = np.stack([np.full(7, inner), np.linspace(low + h, edge_in, 9)[1:-1]], -1)
-    return np.vstack([dome, slope, top, down, arc((outer - h, low + h), (h, h), 0, -90, 21), heel, up_in])
+    foot = np.stack([np.full(21, inner), np.linspace(low, low + h, 21)], -1)
+    heel = k * arc((inner + h, low + h), (h, h), 270, 180, 21) + (1 - k) * foot
+    up_in = np.stack([np.full(7, inner), np.linspace(low + h, top - sunk, 9)[1:-1]], -1)
+    plain = line((inner, top - sunk), dome[0], 7)
+    return np.vstack([dome, shelf, [(bevel, top)], slope, rim, down, arc((outer - h, low + h), (h, h), 0, -90, 21), heel, up_in,
+                      [(inner, top - sunk)], plain])
 
 
 @dataclass(frozen=True)
@@ -209,47 +216,52 @@ class SplitShank:
         middle = CubicSpline(line[:, 0], line[:, 1])
         slant = lambda d: float(np.hypot(1, middle(d, 1)))       # the section stands aslant on a rail that runs aslant
         rows = [(d, float(middle(d)) + RAIL_W / 2 * slant(d)) for d in np.arange(0, 6.7, 0.3)]
-        walls = rows + OUTER
-        rail = np.arange(0, 7.3, 0.2)                            # the tongue's three tables run on from the rail's own lines
-        over = lambda d: BORE / 2 + self.thick(d / CHART.r)
-        tongue_in = [(d, float(middle(d)) - RAIL_W / 2 * slant(d)) for d in rail if d < 6.3] + TONGUE_IN
-        width = lambda d: float(along(d, walls)) - float(along(d, tongue_in))
-        tongue_out = [(d, float(along(d, walls)) - float(along(d, LEAN)) * width(d) * (1 - smooth(d, 5.0, 7.3))
-                       - 0.06 * smooth(d, 5.0, 7.3)) for d in rail] + TONGUE_OUT
-        tongue_up = [(d, float(along(d, RAIL_OUT)) - over(d)) for d in rail] + TONGUE_UP
+        walls, eye = rows + OUTER, [(d, float(middle(d)) - RAIL_W / 2 * slant(d)) for d in np.arange(0, 4.3, 0.3)] + INNER
+        edges = {}
+        for side in (1, -1):
+            within, beyond = ENDS['near' if near else 'far', side]
+            plain = np.arange(0, 4.6, 0.3)
+            edges[side] = ([(d, float(along(d, eye))) for d in np.arange(0, within[0][0] - 0.2, 0.3)] + within,
+                           [(d, float(along(d, walls)) - BEVEL_W * slant(d)) for d in plain if d < 4.3] + beyond)
         end = np.pi * CHART.r
         half = np.r_[np.arange(0, 10.8, SWEEP_STEP[0]), np.linspace(10.8, end, int((end - 10.8) / SWEEP_STEP[1]))]
         rings = []
-        for s in np.r_[-half[:0:-1], half[:-1]]:
-            d = abs(s)
-            band = BORE / 2 + self.thick(d / CHART.r) + (float(along(d, SHOULDER)) if s > 0 else 0.0)
-            outer, low, edge = float(along(d, walls)), float(along(d, RAIL_IN)), float(along(d, EDGE))
-            flat = profile(0.0, 0.03, outer, low, band, band, band, band, edge)
-            q = flat
-            if d < 9.7:
-                v, wide, high = float(middle(d)), slant(d), float(along(d, RAIL_OUT))
-                inner = blunt(max(0.0, v - RAIL_W / 2 * wide))
-                lean, fall = float(along(d, LEAN)), float(along(d, CROWN_IN))
-                if near and s < 0:
-                    k = smooth(d, 5.0, 7.3)                      # the leaning wall becomes the shelf that the tongue lies on
-                    left, right = blunt(float(along(d, tongue_in))), float(along(d, tongue_out))
-                    sunk = 0.03 * float(np.clip(-left / 0.05, 0, 1))   # its inner edge lies in the far half's top
-                    high = band + float(along(d, tongue_up))
-                    q = profile(left, right, outer, low, (1 - k) * (high - fall) + k * (band - sunk), high,
-                                (1 - k) * (high - CROWN_OUT) + k * band, (1 - k) * (high - CROWN_OUT - LEAN_DROP) + k * band, edge, 1 - smooth(d, 8.2, 8.9))
-                    k = float(d > 9.49)
-                else:
-                    a, b = SWEEP_NEAR if near else SWEEP_FAR
-                    lean += (0.96 - lean) * smooth(d, a, b)
-                    thin = min(1.0, 1.6 * (1 - lean))            # a narrow crown is a low one
-                    shelf = high - CROWN_OUT * thin - LEAN_DROP
-                    q = profile(inner, outer - lean * (outer - inner), outer, low, high - fall * thin, high,
-                                high - CROWN_OUT * thin, shelf, edge)
-                    k = smooth(d, b - 1.6, b + 0.4)
-                q = (1 - k) * q + k * flat if k < 1 else flat
-            a = s / CHART.r
-            rings.append(np.stack([q[:, 1] * np.sin(a), q[:, 0] * (1 if near else -1), q[:, 1] * np.cos(a)], -1))
+        for side in (-1, 1):
+            lines = self.lines(near, side, eye, walls, edges[side], slant)
+            for d in half[:0:-1] if side < 0 else half[:-1]:
+                inner, left, right, bevel, top, high, wall, sunk = (float(np.interp(d, LINES_AT, x)) for x in lines)
+                q = profile(inner, (left, right), bevel, float(along(d, walls)), float(along(d, RAIL_IN)), top, high, wall,
+                            float(along(d, EDGE)), sunk)
+                a = side * d / CHART.r
+                rings.append(np.stack([q[:, 1] * np.sin(a), q[:, 0] * (1 if near else -1), q[:, 1] * np.cos(a)], -1))
         return looped(np.array(rings))
+
+    def lines(self, near: bool, side: int, eye: list, walls: list, edges: tuple, slant) -> tuple:
+        """What `profile` takes, along the whole shank at LINES_AT, each as one smooth line: no kink where one table ends."""
+        d = LINES_AT
+        slants = np.array([slant(x) for x in np.minimum(d, 9.7)])
+        ease = lambda y: gaussian_filter1d(y, EASE / (d[1] - d[0]), mode='nearest')
+        k5 = lambda a, b: np.array([smooth(x, a, b) for x in d])
+        outer, last = along(d, walls), edges[1][-1][0]
+        band = BORE / 2 + np.array([self.thick(x / CHART.r) for x in d]) + (along(d, SHOULDER) if side > 0 else 0.0)
+        # the plain top that both halves share: at the beads' edges on the rails, the shoulder's own where the rails have joined
+        k, crown = k5(5.0, 6.9 if side > 0 else 7.3), along(d, RAIL_OUT)
+        top = (1 - k) * (crown - along(d, BEAD_FALL)) + k * band
+        inner = np.array([blunt(max(0.0, x)) for x in ease(along(d, eye))])
+        fade = k5(5.2, 8.0)
+        bevel = (1 - fade) * (outer - BEVEL_W * slants) + fade * (outer - along(d, EDGE) - 0.01)
+        left, right = ease(along(d, edges[0])), np.minimum(ease(along(d, edges[1])), bevel)
+        rise = np.maximum(crown - top, 0.0)
+        if near and side < 0:                                    # this one stands over the far rail and on over the band
+            rise = np.where(d > 7.3, along(d, TAIL), rise)
+        wide = np.maximum(right - left, 0.0)
+        rise = ease(np.minimum(rise, 0.55 * wide / slants)) * np.sin(np.pi / 2 * np.clip((last - d) / 1.6, 0, 1))
+        sunk = 0.03 * np.clip(-left / 0.05, 0, 1)
+        past = d > last
+        over = (left < 0) & ~past
+        inner = np.where(over, left, inner)
+        left, right = np.where(over, left, np.maximum(left, inner + 0.001)), np.maximum(right, left + 0.01)
+        return inner, left, right, bevel, top, top + rise, top - BEVEL_DROP * (1 - fade), np.where(past, 0.0, sunk)
 
     def solid(self) -> m3d.Manifold:
         return self.half(True) + self.half(False) - wires.finger_hole(BORE)
@@ -273,7 +285,7 @@ def stone_places() -> list[tuple[float, float]]:
     return [(STEP[0] * (i + j), STEP[1] * (i - j)) for i in k for j in k if (i + j) % 2 == 0]
 
 
-def cluster() -> tuple[seats.Setting, list[export.Stone], list[m3d.Manifold]]:
+def cluster() -> tuple[seats.Setting, list[export.Stone], list[m3d.Manifold], list[np.ndarray]]:
     """Exact cups, seats and prongs as cast, the stones, and the beads that the setter raises from the prongs over them.
     The cups end 0.1 under the prongs' tops, as in the photo, so each stone is sunk into its cup, table and all, and
     goes straight down past the four prongs; then a bead is pushed over it from the inner edge of each."""
@@ -282,7 +294,7 @@ def cluster() -> tuple[seats.Setting, list[export.Stone], list[m3d.Manifold]]:
     cup = m3d.Manifold.cylinder(TIPS - RIM_UNDER - foot - seats.RULES['prong_embed'], CUP / 2, CUP / 2, ROUND)
     cup = cup.translate((0, 0, foot + seats.RULES['prong_embed'] - plane))   # they end above the prongs' feet, as in the photo
     cut = seats.cq_to_manifold(seats.round_seat_cutter(STONE, plane - foot + 0.2, HOLE / STONE), *seats.MELEE_TESS)
-    way = m3d.Manifold.cylinder(1.0, STONE / 2 + PATH, STONE / 2 + PATH, ROUND).translate((0, 0, seats.girdle_height(STONE)))
+    way = m3d.Manifold.cylinder(1.0, STONE / 2 + PATH, STONE / 2 + PATH, ROUND)
     pin = m3d.Manifold.cylinder(PRONG_LONG, PRONG / 2, PRONG / 2, ROUND).translate((0, 0, foot - plane))
     bead = m3d.Manifold.sphere(BEAD_R, ROUND).translate((0, 0, seats.girdle_top(STONE) + BEAD_UP))
     setting = seats.Setting('cluster', STONE, meta={'rim': plane, 'tip': TIPS - plane})
@@ -290,7 +302,7 @@ def cluster() -> tuple[seats.Setting, list[export.Stone], list[m3d.Manifold]]:
     prongs = [(np.array(at), seats.place(end if abs(at[1]) > 4.9 * STEP[1] else pin, radial(*at, plane)))
               for at in prong_places()]
     setting.bases = [p for _, p in prongs]
-    gems, raised = [], []
+    gems, raised, behind = [], [], []
     up = seats.girdle_height(STONE) + seats.GEM['girdle'] * STONE / 2       # export places a stone by its girdle's middle
     for at in stone_places():
         f = radial(*at, plane)
@@ -303,7 +315,24 @@ def cluster() -> tuple[seats.Setting, list[export.Stone], list[m3d.Manifold]]:
             if np.linalg.norm(side) < 1.2 * STEP[0]:             # its own four
                 x, y = BEAD_OUT * side / np.linalg.norm(side)    # f's x runs along s, its y along the finger
                 raised.append(seats.place(bead.translate((x, y, 0)), f))
-    return setting, gems, raised
+                behind.append(f[:3, :3] @ np.array([x, y, 0]) / BEAD_OUT * CUT_OUT + f[:3, 3] + (TIPS - plane) * f[:3, 2])
+    return setting, gems, raised, behind
+
+
+def grains(cast: m3d.Manifold, raised: list, behind: list) -> m3d.Manifold:
+    """The setter's work: a grain over the stone from each post, and behind it the cut it was raised out of. Nothing is added:
+    the cuts are as deep as it takes for the set ring to weigh what the cast one does."""
+    full = cast + m3d.Manifold.batch_boolean(raised, m3d.OpType.Add)
+    ball, out = m3d.Manifold.sphere(CUT_R, 96), [p / np.linalg.norm(p * [1, 0, 1]) * [1, 0, 1] for p in behind]
+    low, high = 0.0, CUT_R
+    for _ in range(12):
+        deep = (low + high) / 2
+        cuts = [ball.translate(tuple(p + (CUT_R - deep) * n)) for p, n in zip(behind, out)]
+        held = full - m3d.Manifold.batch_boolean(cuts, m3d.OpType.Add)
+        low, high = (deep, high) if held.volume() > cast.volume() else (low, deep)
+    if abs(held.volume() - cast.volume()) > 0.001 * len(raised):
+        raise ValueError('the grains need more metal than the cuts behind them give')
+    return held
 
 
 def ties() -> list[m3d.Manifold]:
@@ -311,7 +340,8 @@ def ties() -> list[m3d.Manifold]:
     v_prong, v_rail = 5 * STEP[1], RAIL[0][1]
     block = m3d.CrossSection.circle(TIE_W / 2, 96)
     long = (block + block.translate((0.0, v_rail - v_prong))).hull()
-    rail = m3d.CrossSection.square((3.0, 0.5), True).translate((0.0, v_rail - v_prong - RAIL_W / 2 + 0.35))   # inside the rail's wall
+    rail = m3d.CrossSection.square((3.0, 0.5), True).translate((0.0, v_rail - v_prong - RAIL_W / 2 + 0.27))   # 0.02 inside the rail's wall: the
+    #                                                                    fillets run out nearly flat on it
     long = (long + rail).offset(TIE_ROUND, m3d.JoinType.Round, 2.0, 96).offset(-TIE_ROUND, m3d.JoinType.Round, 2.0, 96)
     long = long ^ m3d.CrossSection.square((2.0, 2.0), True).translate((0.0, v_rail - v_prong - 0.8))
     one = m3d.Manifold.extrude(long, TIE_HIGH - TIE_LOW).translate((0.0, v_prong, TIE_LOW))
@@ -324,11 +354,11 @@ def order(light: bool = False) -> checklist.Order:
 
 def metal_and_stones(light: bool = False) -> tuple:
     """(as cast, with the stones held, stones, its two elements' own metal)"""
-    setting, gems, raised = cluster()
+    setting, gems, raised, behind = cluster()
     man = seats.apply_settings(SplitShank(light).solid() + ties()[0] + ties()[1], [setting], max_faces=None)
     # crossings a hair apart would weld shut when the STL is read, and the exporter then rods them: closed here first
     cast = wires.one_body(seats.manifold_to_trimesh(man))
-    held = seats.trimesh_to_manifold(cast) + m3d.Manifold.batch_boolean(raised, m3d.OpType.Add)
+    held = grains(seats.trimesh_to_manifold(cast), raised, behind)
     # the plain band is what of it lies past the rails; the rest of the ring is the eye with its cluster
     whole = seats.trimesh_to_manifold(cast)
     low = whole.trim_by_plane((0, 0, -1), -CHART.r * float(np.cos(SLIM[0][0] / CHART.r)))
@@ -336,8 +366,10 @@ def metal_and_stones(light: bool = False) -> tuple:
     return cast, seats.manifold_to_trimesh(held), gems, parts
 
 
-BENCH = ('Grains raised by the setter, four a stone, out of the posts; in the casting nothing holds the stones yet.',
-         'The slots between the outer posts are about 0.25 mm wide: clean them by hand, so that none stays filled by chance.')
+BENCH = ('Grains raised by the setter with graver and beading tool, four a stone, out of the posts; no pusher. In the casting nothing '
+         'holds the stones yet. Tight stones: 2 and 10, at the two ends; in the standard version also 5, in the light one 7.',
+         'The slots between the outer posts are about 0.25 mm wide: clean them by hand, so that none stays filled by chance.',
+         'The band is 1.05 thick at the back and 1.02 wide, a little heavier than the photo shows: under 1.0 a worn ring bends.')
 
 
 def build(photo, light: bool = False) -> Piece:
