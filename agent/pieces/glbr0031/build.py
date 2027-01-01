@@ -117,6 +117,7 @@ GUIDE = -2.24                            # the lower arm's guide: less play than
 SHELL = 0.45                              # the floor of the short half's pocket: flat as in the photo, its thickness
 FLOOR = CULET - 0.14 - SHELL - BACK       # and its depth: 0.14 is free before the stone's point
 SUNK, STEM, SILL = 0.80, (1.45, 0.80), 0.45     # the thumb piece's recess, half the stem that fills it, the wall left under it
+VALLEY = 0.13                            # the grooves of its shell are rounded by this: 0.05 mm wide no caster or polisher can do
 SLIT, BUTTON_UP = 0.12, 0.08                         # round what is cast apart; how high the thumb piece's foot stands
 STRAP_S = (-4.91, -1.75)                 # safety strap
 NEAR, HINGE = 0.35, 0.35                 # between parts that are cast apart: strap over the box; the joints of the hinge (0.30 when
@@ -453,7 +454,8 @@ def clasp_box(light: bool = False) -> m3d.Manifold:
                                           for s, y, r in ((TAB[0] + 0.16, TAB_LOW + 0.16, 0.16), (TAB[1] - 0.6, TAB_LOW + 0.6, 0.6),
                                                           (TAB[0] + 0.36, 2.9, 0.16), (TAB[1] - 0.16, 2.9, 0.16))])
                  for e in (0.06,) for h in (1.05 - 2 * e,)]).minkowski_sum(puck(0.06)) - button_recess(SLIT)
-    return one_body(flow(union([body, tab, *knuckles(), *bar_blocks(BOX_S)]) - nib(NEAR), 0.0) - pin_bores(), 'clasp box') + bar(-joint_angle(BOX_S))
+    back = softbox((STRAP_S[0] + 0.15, STRAP_S[1] - 0.15), (-BOX_WIN_Y - 0.2, -BOX_WIN_Y + 0.35), (27.4, 28.8 * K + 0.2))      # behind the nib's groove
+    return one_body(flow(union([body, tab, back, *knuckles(), *bar_blocks(BOX_S)]), 0.0) - flow(nib(NEAR), 0.0) - pin_bores(), 'clasp box') + bar(-joint_angle(BOX_S))
 
 
 def flared(solid: m3d.Manifold) -> m3d.Manifold:
@@ -588,7 +590,9 @@ def button() -> m3d.Manifold:
     low = travel_of_button() - SUNK + 0.17 - BUTTON_UP         # over the floor of its recess when pressed
     stem = m3d.CrossSection.square([2 * STEM[0] - 0.8, 2 * STEM[1] - 0.8], True).offset(0.4 - e, m3d.JoinType.Round, 2.0, 72).extrude(
         0.40 - low - 2 * e).minkowski_sum(ball(e)).rotate([-90, 0, 0]).translate([0, low + e, 0])
-    return union([*foot, *shell, *[lobe(p, 1.0) for p in rows], stem]).translate([BUTTON_S, y, z])
+    whole = union([*foot, *shell, *[lobe(p, 1.0) for p in rows], stem])
+    whole = whole.minkowski_sum(ball(VALLEY, 30)).minkowski_difference(ball(VALLEY, 30))         # soft grooves between the lobes and under them
+    return whole.translate([BUTTON_S, y, z])
 
 
 def travel_of_button() -> float:
@@ -708,6 +712,7 @@ def pin_span() -> tuple:
     return KNUCKLES[1][1] - HEAD_T - 0.12, KNUCKLES[0][0] + 0.45
 
 
+@functools.cache
 def nib(more: float = 0.0) -> m3d.Manifold:
     """The catch of the safety: a round nib across the inside of its hook, `more` larger all round for its groove. Its
     tip travels on a circle round the hinge; SNAP is by how much that circle cuts the groove's rim."""
@@ -716,7 +721,8 @@ def nib(more: float = 0.0) -> m3d.Manifold:
     tip = AXIS[0] - math.sqrt(out - NIB_UP ** 2)
     e = 0.15                                                             # its ends are rounded too
     core = m3d.Manifold.cylinder(2 * (NIB_HALF - e), NIB_R - e, NIB_R - e, 72, True).rotate([0, 90, 0])
-    core = m3d.Manifold.batch_hull([core, core.translate([0, -0.6, 0])]).minkowski_sum(ball(e + more))
+    at, round_ = (k.to_mesh().vert_properties[:, :3] for k in (m3d.Manifold.batch_hull([core, core.translate([0, -0.6, 0])]), ball(e + more)))
+    core = m3d.Manifold.hull_points((at[:, None] + round_[None]).reshape(-1, 3))       # both convex: minkowski_sum left a folded triangle here
     return core.translate([(STRAP_S[0] + STRAP_S[1]) / 2, tip - NIB_R, AXIS[1] + NIB_UP])
 
 
