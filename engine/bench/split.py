@@ -973,12 +973,14 @@ def parts_list(order, plan: Plan) -> tuple[list[dict], dict]:
     return rows, {'castings_g': round(castings, 3), 'solder_g': round(solder, 3), 'finished_g': round(castings + solder, 3)}
 
 
-def sheet(order, plan: Plan) -> list[str]:
-    """The spec sheet's lines: parts, weights, the finished whole, how they are joined."""
+def sheet(order, plan: Plan, stones: bool = True, bushes_g: float = 0.0) -> list[str]:
+    """The spec sheet's lines: parts, weights, the finished whole, how they are joined. `stones`: False for a piece with none;
+    `bushes_g`: grams of the bought bushes fixed in it."""
     rows, total = parts_list(order, plan)
     out = [f"part {r['name']}: {r['count']} x {r['grams']:.2f} g" + (f" (also {', '.join(r['also'])})" if r['also'] else '')
            for r in rows]
-    out.append(f"finished whole {total['finished_g']:.2f} g: castings {total['castings_g']:.2f} g + solder about "
+    out.append(f"finished whole {total['finished_g'] + bushes_g:.2f} g: castings {total['castings_g']:.2f} g + "
+               + (f'bushes {bushes_g:.2f} g + ' if bushes_g else '') + 'solder about '
                f"{total['solder_g']:.2f} g (our estimate: seam area x {SOLDER_MM:g} mm), before polishing")
     out += [f'seam: {a} to {b}, {area:.1f} mm2; peg and seat go together one way only; peg left at nominal size, the '
             'workshop fits it' for a, b, area in plan.seams]
@@ -986,7 +988,8 @@ def sheet(order, plan: Plan) -> list[str]:
     out += [f'polish: access at joint {bare(a)} to {bare(b)}: not measured' for a, b in plan.joints]
     if not plan.joints and len(plan.parts) > 1:
         out.append(f"polish: access at the joints of {', '.join(n for n, _ in plan.parts)}: not measured")
-    out += [f'join: {i}. {step}' for i, step in enumerate(plan.steps, 1)]
+    steps = [step for step in plan.steps if stones or not step.startswith(('set the stones', 'set the other stones'))]
+    out += [f'join: {i}. {step}' for i, step in enumerate(steps, 1)]
     out += [f'join: NOT SOLVED: {line}' for line in plan.unsolved]
     return out
 
