@@ -1,0 +1,104 @@
+# The workshop's own steps between the printed wax and the finished piece, where no other file answers: support wax,
+# burnout curve, pickle, cleaning by machine, rhodium, polishing speed, and what keeps the worker safe. The guide that
+# walks through them in order: knowledge/expert/workshop_process/steps.yaml (its sources carry the links).
+# Format and rules: knowledge/decisions/settings.yaml (top).
+decisions:
+
+  support_wax_removal:
+    question: "How do I remove the support wax from a wax-jet print?"
+    when: "support wax, oven or oil bath, solvent, temperature and time, printed wax post-processing"
+    for: [every]
+    page: 'knowledge/expert/workshop_process/steps.yaml'
+    answer: "By the printer maker only. 3D Systems MJP 2500: oven 65 to 70 C about 30 min, then light mineral oil or EZ Rinse-C 2-5 min. Flashforge white support: solvent at 40, never over 43 C. Ask the caster or maker; let dry."
+    grade: C
+    basis: "3D Systems support article and PJ2500 manual, Flashforge blog, all read as search excerpts (their hosts were not reachable): ask the caster which printer prints, and take that maker's sheet"
+    agrees: []
+    supersedes: []
+
+  burnout_curve_for_wax:
+    question: "What burnout curve for a wax pattern in gypsum investment, stage by stage?"
+    when: "dewax and burnout schedule by stage, bench set time, ramp, top temperature, casting temperature hold"
+    for: [every]
+    page: 'knowledge/expert/workshop_process/steps.yaml'
+    answer: "Set 1 h (large flask 2 h). Hold 121-149 C 1.5-3 h, ramp about 2.2 C/min, dwell 371 C, top 732 C 3-5 h, never 815 C. Then at casting temperature 1 h or more. The investment maker's chart wins."
+    grade: B
+    basis: "Stuller, Investing and Burnout (opened), Ganoksin wax burnout cycles and Ultra-Vest MAXX test (opened); no code holds it"
+    agrees: []
+    supersedes: []
+
+  pickle_bath:
+    question: "What pickle, how strong, how warm, and how do I get rid of it?"
+    when: "pickling after casting or soldering, safety pickle, sodium bisulfate, citric, neutralise, dispose"
+    for: [every]
+    page: 'knowledge/expert/workshop_process/steps.yaml'
+    answer: "Safety pickle (sodium bisulfate) as its label says, warm, never boiling; Legor's RADIAL: 50 g/l, 60 C, 2 min. Powder into water. No iron or steel. Rinse; neutralise used pickle with bicarbonate and follow local waste rules."
+    grade: B
+    basis: "Legor C182N1 18k sheet and Cooksongold, A guide to pickling (both opened); no code holds it"
+    agrees: []
+    supersedes: []
+
+  ultrasonic_and_steam_by_stone:
+    question: "Which stones may go in the ultrasonic tank or under steam?"
+    when: "ultrasonic cleaning, steam cleaner, which stones may not go in, after polishing or setting"
+    for: [stones]
+    page: 'knowledge/expert/workshop_process/steps.yaml'
+    answer: "Safe: diamond, CZ, jade, onyx. Never either: emerald, opal, pearl, moonstone, tanzanite, topaz, turquoise, malachite, coral. Never steam: garnet, lapis, peridot. Never oiled, filled or coated stones. Others: Stuller's chart; unsure, clean by hand."
+    grade: B
+    basis: "Stuller, To steam or not to steam (opened), and GIA, Gemstone Durability: Design to Display (opened); no code holds it"
+    agrees: []
+    supersedes: []
+
+  rhodium_plating_steps:
+    question: "How do I electroclean and rhodium plate, with what voltage, temperature and time?"
+    when: "rhodium or black rhodium plating steps, electroclean, activator, volts, seconds, bath temperature"
+    for: [every]
+    page: 'knowledge/expert/workshop_process/steps.yaml'
+    answer: "Follow your bath's sheet; makers differ. Stuller: electroclean 2-6 V 15-30 s, activate 60 s, rhodium 37 C 2 V 30-60 s, never over 3 V. Cooksongold: degrease 4-5 V 30 s, rhodium 1.7-2.2 V 2-3 min. Rinse in distilled water between."
+    grade: B
+    basis: "Stuller, Plating: a step by step tutorial, and Cooksongold, rhodium plating jewellery (both opened); no code holds it"
+    agrees: []
+    supersedes: []
+
+  polishing_wheel_speed:
+    question: "How fast should the polishing wheel run for each compound?"
+    when: "polishing speed, surface speed, rpm, wheel diameter, tripoli, rouge"
+    for: [every]
+    page: 'knowledge/expert/workshop_process/steps.yaml'
+    answer: "No figure is held: stay under the wheel and motor maker's maximum, run rouge slower than tripoli, and measure the result on scrap. A larger wheel at the same rpm runs faster at its edge; ask the wheel supplier."
+    grade: C
+    basis: "Foredom guidance and trade posts read as search excerpts disagree and give no figure by compound; ask the caster or the wheel supplier"
+    agrees: []
+    supersedes: []
+
+  investment_dust_safety:
+    question: "What protects me from investment dust, burnout fumes and the quench?"
+    when: "silica, cristobalite, respirator, investing, devesting, burnout smoke, quench steam, safety"
+    for: [every]
+    page: 'knowledge/expert/workshop_process/steps.yaml'
+    answer: "Investment can be up to 60 percent cristobalite (silicosis). Extract where you weigh and mix, wear a tight-sealing respirator (no paper mask), wipe wet, never sweep dry. Quench the flask fully under water. Vent the burnout kiln outdoors."
+    grade: C
+    basis: "Ganoksin, Important Principles of Casting Safety and Five Steps for Successful Investing (opened); the investment's safety data sheet decides the respirator class: ask the caster or supplier"
+    agrees: []
+    supersedes: []
+
+  wheel_and_torch_safety:
+    question: "What are the safety rules at the polishing wheel, the torch and the soldering bench?"
+    when: "gloves at a rotating wheel, long hair, rings, cadmium solder, flux fumes, torch safety"
+    for: [every]
+    page: 'knowledge/expert/workshop_process/steps.yaml'
+    answer: "No gloves, rings, loose sleeves or hair at a turning wheel; eye protection and extraction. Never cadmium solder: its fume poisons. Extract flux fumes. Check the gas hose; close the cylinder after work."
+    grade: B
+    basis: "Carat gold solders (Ganoksin, opened) for cadmium; HSE Northern Ireland and a university polishing procedure read as excerpts for gloves; the gas lines are common bench practice; no code holds it"
+    agrees: []
+    supersedes: []
+
+  gold_solder_maker_ranges:
+    question: "What do a solder maker's own melting ranges say for 14k, 18k and 22k yellow?"
+    when: "Cooksongold gold solder easy medium hard melting range, which flux"
+    for: [every]
+    page: 'knowledge/expert/workshop_process/steps.yaml'
+    answer: "Cooksongold yellow solders, C: 14k easy 710-730, hard 750-785; 18k easy 700-715, medium 730-765, hard 790-830; 22k 865-880. Other makers differ (the karat solder row): read the sheet of the solder in your hand."
+    grade: B
+    basis: "Cooksongold student flyer, solder table (opened); no code holds it"
+    agrees: []
+    supersedes: []

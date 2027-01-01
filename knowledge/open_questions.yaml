@@ -6472,3 +6472,51 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: support_wax_removal
+  matters: breaks
+  kind: any
+  question: "What bath, temperature and time take the support wax off the print of our printer?"
+  to_close: "the printer maker page for the printer in use, opened: bath, temperature, time, drying (Solidscape not found at all)"
+  times: 0
+  improvised: ''
+  status: open
+- row: polishing_wheel_speed
+  matters: does not fit
+  kind: any
+  question: "What surface speed for tripoli and for rouge on gold?"
+  to_close: "a wheel or compound maker table of surface speed by compound"
+  times: 0
+  improvised: ''
+  status: open
+- row: investment_dust_safety
+  matters: breaks
+  kind: any
+  question: "Which respirator class for the investment we use?"
+  to_close: "the safety data sheet of the investment in use: respirator class and exposure limit"
+  times: 0
+  improvised: ''
+  status: open
+- row: gold_age_hardening
+  matters: breaks
+  kind: any
+  question: "At what temperature and time is 18k yellow hardened?"
+  to_close: "the alloy sheet of the 18k yellow casting alloy: ageing temperature and time"
+  times: 0
+  improvised: ''
+  status: open
+- row: cast_pour_rose_22k_21k
+  matters: breaks
+  kind: any
+  question: "What pouring and flask temperature for 21k?"
+  to_close: "a 21k casting alloy sheet: pour and flask temperature"
+  times: 0
+  improvised: ''
+  status: open
+- row: pattern_to_metal_weight
+  matters: does not fit
+  kind: any
+  question: "How many grams of 21k gold for one gram of our build wax?"
+  to_close: "the density of the build wax in use and a weighed wax and casting pair, 21k too"
+  times: 0
+  improvised: ''
+  status: open
