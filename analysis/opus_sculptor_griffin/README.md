@@ -139,6 +139,8 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
     sha256sum $O/*.stl
     for n in 18k 18k_light 22k 22k_light; do $P cast.py sign $W $n ${n%_light} $O; done      # 10 to 12 min, 10.2 GB each
 
+(The sha256 below are those of the older head, `145fde24`; the head as recut on 1 January is not delivered yet.)
+
     0871ab57134601004be16e72b257ab27a3bed6c3d78b995155bc7549877a7dd5  18k.stl
     35a591f9b55228cec16213576c759c1fd99db5f990ca009ae38f366fc6bbf1c5  18k_light.stl
     26d807ff2cea6b0bf9017798be22011b5355e638b06ef5473465f152453ef399  22k.stl
