@@ -1585,12 +1585,11 @@ def wall_field(bodies, thr, step=None):
         # a face turned within TRUE_WALL_DEG of k's back lies within both of the direction's back. It takes too many,
         # never too few; `through` then says which have metal behind them.
         big = float(rad.max())
-        dots = fn @ ways.T
-        own = dots.argmax(1)
+        own = np.concatenate([(fn[a:a + 100_000] @ ways.T).argmax(1) for a in range(0, len(fn), 100_000)])   # not all at once
         near = np.zeros(len(tri), bool)
         for w in np.unique(own):
             mine = np.flatnonzero(own == w)
-            back = np.flatnonzero(dots[:, w] <= -np.cos(np.radians(TRUE_WALL_DEG + _BIN_DEG)))
+            back = np.flatnonzero(fn @ ways[w] <= -np.cos(np.radians(TRUE_WALL_DEG + _BIN_DEG)))
             if not len(back):
                 continue
             far = cKDTree(centre[back]).query(centre[mine], distance_upper_bound=thr + float(rad[mine].max()) + big,
@@ -1637,7 +1636,7 @@ def read_walls(bodies, thr):
     if W is None:
         return None
     facing = np.zeros(len(W['P']))
-    across = through(bodies, W, thr, facing=facing)
+    across = through(bodies, W, thr, facing=facing, chunk=500)   # a finely meshed file has 1000 faces in reach
     W['T'] = np.minimum(across, thr)        # what `patch_place` reads
     return W, across, facing
 
