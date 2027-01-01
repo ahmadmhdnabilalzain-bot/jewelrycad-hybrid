@@ -25,6 +25,8 @@ CURL = .08                # the tip turns up, as a share of the radius
 CUP = .12                 # a petal's sides stand up, as a share of the radius
 GRAIN = (.5, 1.0)         # mm, the beads round the centre
 EDGE = .25                # mm, the radius of a tip's rounded edge
+FLAT = .7                 # mm of half width under which a petal has no grooves: its three ridges would be blades
+DEPTH = .8                # mm a ridge may stand over its groove, for each mm of half width past FLAT
 TAPER = .9                # mm short of the tip where the petal starts to run into it
 
 
@@ -55,6 +57,10 @@ def rosette(across: float, petals: int = 10) -> trimesh.Trimesh:
         r = radius * (ROOT + (1 - ROOT) * t)
         cup = CUP * radius * (side / half) ** 2 * np.sin(np.pi * min(.1 + .8 * t, 1))
         relief = lift * (1 - .75 * t ** 4) if lift > 0 else lift     # the midrib dies out: a tall one at the narrow tip
+        if lift > 0:                                     # the face: no ridge taller than the narrowed petal can carry
+            floor = (wrapped_leaf.FOOT_MM + float(wrapped_leaf._height(np.array(t), shape)) * shape.groove) * (1 - .75 * t ** 4)
+            wide = float(wrapped_leaf._width(np.array(t), half)) * (1 - POINT * t ** 3)
+            relief = min(relief, floor + DEPTH * max(wide - FLAT, 0))
         if lift < 0:                                     # the underside: thinner towards the tip
             relief = lift * (1 - (1 - RIM / SINK) * t ** 2)
         return np.array([r, side * (1 - POINT * t ** 3),           # is a thin fin; the whole petal rises to its tip
