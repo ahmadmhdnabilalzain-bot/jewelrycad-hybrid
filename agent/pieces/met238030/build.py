@@ -641,7 +641,7 @@ def nostrils() -> m3.Manifold:
     return union([d.extrude(7).translate((0, 0, 5)) for d in drills]) - beak_field().solid().translate((0, 0, -NOSTRIL))
 
 
-RIDGE_WIRE, NOSTRIL_WIRE = 0.46, 0.42                   # photo: 14-17 px; the nostrils' a little finer
+RIDGE_WIRE, NOSTRIL_WIRE = 0.46, 0.51                   # photo: 14-17 px; the nostrils' is a pocket's wall: half a millimetre, no less
 STRAP_END, STRAP_CROWN, VALLEY = 0.25, 0.03, 0.12         # mm its end is rounded; how round its top is; the solder in the groove. decided
 STRAP_FROM, STRAP_FILL = 1955, 3.6                      # photo: the row from which the two wires lie side by side; mm to one flat band
 
