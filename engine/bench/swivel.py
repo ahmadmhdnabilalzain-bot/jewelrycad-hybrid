@@ -98,10 +98,35 @@ def slides_in(pin: trimesh.Trimesh, others, far: float = 10.0) -> float:
     `far` when nothing does."""
     body, rest = (seats.trimesh_to_manifold(m) for m in (pin, trimesh.util.concatenate(list(others))))
     way = -float(np.sign(pin.bounds[:, 0].mean()))
+    at_rest = (body ^ rest).volume()                     # a pin may be modelled a hair into its seat (LAID_IN)
     for mm in np.arange(STEP_IN_MM, far, STEP_IN_MM):
-        if (body.translate((way * mm, 0, 0)) ^ rest).volume() > STOPPED_MM3:
+        if (body.translate((way * mm, 0, 0)) ^ rest).volume() > at_rest + STOPPED_MM3:
             return float(mm - STEP_IN_MM)
     return far
+
+
+def remarks(metal: trimesh.Trimesh, findings, order, far: float = 10.0) -> list[str]:
+    """How far each pivot pin goes inward should its weld fail. Said, never refused: no table of stored pieces yet."""
+    castings = final_check.swivel_castings(metal)
+    if order.kind != 'ring' or len(castings) != 2:
+        return []                                               # `problems` says it
+    try:
+        solids = {name: seats.trimesh_to_manifold(m) for name, m in findings}
+    except ValueError:
+        return []
+    band, bezel = castings
+    seats_in = [bezel, *(solids[name] for name, _ in order.bushes if name in solids)]
+    said = []
+    for name, pin in findings:
+        own = solids[name]
+        if not touch(own, band) or not any(touch(own, s) for s in seats_in):
+            continue
+        if any((own.hull() ^ m).volume() > STOPPED_MM3 for n, m in solids.items() if n != name):
+            continue                                            # a washer or bush: a pin goes through it
+        mm = slides_in(pin, [metal, *(m for n, m in findings if n != name)], far)
+        said.append(f'swivel: should its weld fail, {name} goes {mm:.2f} mm inward and is stopped' if mm < far else
+                    f'swivel: RISKY: should its weld fail, nothing stops {name} within {far:g} mm inward: it can free the bezel')
+    return said
 
 
 def bush_grams(order, findings) -> float:
