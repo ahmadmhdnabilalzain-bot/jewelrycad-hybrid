@@ -33,12 +33,22 @@
   {
    "where": "inner side of the right horn, above the ear",
    "at_mm": [
-    8.99,
+    8.98,
     3.04,
     -9.94
    ],
    "mm_across": 4.8,
    "mm_long": 11.2
+  },
+  {
+   "where": "under the jaw",
+   "at_mm": [
+    -0.47,
+    -13.91,
+    5.52
+   ],
+   "mm_across": 7.0,
+   "mm_long": 26.9
   },
   {
    "where": "foot of the loop",
@@ -75,6 +85,6 @@
  "flow": "pass",
  "reasons": [],
  "risky": [
-  "narrow gap: 8.7 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.09 mm: it may fill in the casting"
+  "narrow gap: 9.2 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.11 mm: it may fill in the casting"
  ]
 }

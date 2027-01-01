@@ -84,6 +84,10 @@ def build(photo: Path, light: bool = False) -> Piece:
     sprues = rams.fed(cast, 'hollow' if light else 'solid')[1]
     remarks = ['sprues, all on the back: ' + '; '.join(
         f"{s['where']} {s['mm_across']} mm at {hung(s['at_mm']).round(1).tolist()}" for s in sprues)]
+    remarks.append('feeding: each horn (up to 4.9 mm thick) and the cobra needs a feed of its own, as named' if light else
+                   'feeding: the head is 12 mm thick at its core, so give it a thick feed at the underside, the side to the chest: the one under the jaw, 7 mm, is the least. The tip of the nose lies behind two deep nostrils '
+                   'and up to 0.8 mm3 there may shrink even so: look at it after casting')
+    remarks.append('the sun ball stands behind a neck under 2.4 mm, which freezes first: without the feed of its own named above it may shrink')
     if light:
         holes = [hung(np.add(a, 2. * np.array(d) / np.linalg.norm(d))).round(1).tolist() for a, d in rams.DRAINS]
         remarks.append(f'wall of the skull: {THINNEST:g} mm at the least, at the roots of loop, horns and ears, 1.9 mm elsewhere (measured)')
@@ -92,6 +96,9 @@ def build(photo: Path, light: bool = False) -> Piece:
                        'and cannot fall in. Wash the investment out through both. '
                        'Solder the nape plug first, while the jaw hole is open; pickle, rinse and dry the room. Close the jaw plug last, by laser only: '
                        'from then on no torch, the air shut in would burst the wall or blow the seam. File flush, polish')
+        remarks.append('core pin near the nose: optional. Our decision, no caster was asked: the core stands on two necks of investment 8 mm apart, and what lies free '
+                       'beyond the jaw neck is a stub 6 mm long and 3 to 5 mm thick. Who wants one sets it from the underside and solders its hole before the plugs')
+        remarks.append("the customer's card (lightweight/customer_card.txt) says it too: hollow, closed for good, laser only. Hand it over with the piece")
     remarks.append('no photo shows the back of the ears, the back ribs of the horns or the throat: these are our reading')
     cast = trimesh.Trimesh(hung(cast.vertices), cast.faces, process=False)
     middle = np.add(*form.HOLE[:2]) / 2
@@ -118,12 +125,28 @@ def write_plugs(closed, out: Path) -> None:
         trimesh.Trimesh(hung(raw.vertices), raw.faces, process=False).export(out / f'{name.replace(" ", "_")}_as_turned.stl')
 
 
+CARD = '''Ram's head amulet, 18k yellow gold, hollow.
+
+Please keep this card with the piece and show it to any jeweller who works on it.
+
+FOR THE JEWELLER
+This head is hollow and closed for good: two gold plugs, one at the nape and one under the jaw.
+No torch, anywhere on the piece: the air shut in would burst the wall or blow a seam.
+Repair by laser only. The wall is {wall:g} mm at its thinnest: go easy when filing and polishing.
+No steam or vacuum on an opened or cracked seam: water would stay inside.
+
+FOR YOU
+Wipe it with a soft dry cloth. Do not squeeze the head or let it drop: a hollow piece can dent.
+'''
+
+
 def main(photo: str, out: str) -> int:
     out = Path(out)
     piece = build(Path(photo))
     lighter = build(Path(photo), light=True)
     made = versions.two_versions(piece, out, lighter=lighter, photo=None)
     write_plugs(lighter.findings, out / 'lightweight' / 'plugs')         # in the light piece's own folder: whoever gets that folder gets them
+    (out / 'lightweight' / 'customer_card.txt').write_text(CARD.format(wall=THINNEST))
     for name in ('standard', 'lightweight'):
         if rep := made[name]:
             print(name, '| castable', rep['castable'], '| grams', rep['grams'], '| size', rep['size_mm'], '| faces', rep['faces'])

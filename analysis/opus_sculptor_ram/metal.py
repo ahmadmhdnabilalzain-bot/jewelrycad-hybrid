@@ -153,8 +153,11 @@ def taken_out(solid, room, step):
 # Name, where it stands (mm, x and y; it runs straight back; the horns' two on their plain inner side, off the ribs: place, way out), how deep it goes in (mm), mm across: solid, hollow (0: not needed)
 FEEDERS = [('back of the sun disc', (-.8, 16.4), .9, 4.4, 4.4), ("back of the cobra's neck", (-.1, 15.1), 1., 0, 4.2), ('behind the hood, beside the loop', (1.2, 9.2), 1., 5.2, 0), ('back of the skull', (1.6, -5.2), .9, 5.5, 0),
            ('inner side of the right horn, above the ear', (8.98, 3.04, -9.96), (-.71, 0, -.71), 1.2, 4.8, 0),
+           ('under the jaw', (.3, -12.6, 7.), (0, -.755, -.656), 1.5, 7., 0),
            ('foot of the loop', (-.7, 1.6), 2.5, 6., 5.2), ('inner side of the right horn, under the ear', (9.57, -4.24, -6.17), (-.72, 0, -.69), 1.2, 5.3, 5.3), ('inner side of the left horn', (-11.1, -2.6, -8.2), (.5, -.31, -.81), .9, 4.9, 4.9)]
 # the cobra's neck one stands on the lump beside its head, no thicker than the neck: a thick one's own blunt end read as a lump. The solid does without it.
+# The one under the jaw feeds the nose: two deep nostrils leave its tip on a neck. Six were tried. The check's verdict
+# on sprues hangs on rounding: the same rods united in four orders gave the solid pass, pass, .76 mm3 at the nose and .63 behind the hood (limit .5)
 # Every lump here is near the check's limit and any change of form or plan moves all of them a little: of three hollows this plan passed on two, the newest
 # among them, and no plan of twelve passed on all three. Run the check again after any change
 LEG = 5.                                                   # mm: a sprue on a slanting place first stands off along its own way, then runs back

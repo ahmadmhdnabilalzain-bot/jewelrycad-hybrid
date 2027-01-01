@@ -310,21 +310,33 @@ def ladder(c, coarse, skin):
 
 
 # the band of hair under the cobra's foot, front photo: one row of fine low beads from horn to horn
-BAND, STROKE = [(488, 547), (560, 549), (620, 550), (690, 550), (750, 550), (800, 549), (850, 547)], .34
+BAND, STROKE = [(488, 552), (560, 554), (620, 555), (690, 555), (750, 555), (800, 554), (850, 552)], .34      # the step's foot in the front photo; the photo's own strokes stand .17 apart, which does not cast
+HAIR, STEP_UP = 19, .15                                          # pixels the strokes rise in the front photo; mm the band stands over the forehead
 
 
 def hair_band(c, coarse, skin):
-    p = form.at(coarse, 'F', dense(np.array(BAND, float), step=2)[0])[0]
-    p = gaussian_filter1d(p, 5, axis=0, mode='nearest')
-    p, t = dense(p)
-    n = int(t[-1] / STROKE)
-    k = np.arange(n) + .5
-    beads = coarse.onto(np.stack([np.interp((k + hand(k, 12, .06)) * STROKE, t, q) for q in p.T], 1))[0]
-    print('hair band', round(t[-1], 2), 'mm,', n, 'beads')
-    high = .085 * (1 + hand(k, 13, .15)) * np.clip(np.minimum(k, n - k) / 2, .3, 1)
-    for q, h in zip(beads, high):                                            # round on the skin itself, so they stay round where it turns away
-        box, g = c.region(q - .4, q + .4)
-        c.f[box] -= h * np.cos(np.clip(np.linalg.norm(g - q, axis=-1) / .21, 0, 1) * np.pi / 2) ** 2
+    """Short upright strokes that stand on one thin rim; under the rim a straight step down to the forehead. Laid out in the front photo's own pixels."""
+    px = dense(np.array(BAND, float), step=2)[0]
+    p = form.at(coarse, 'F', px)[0]
+    box, g = c.region(p.min(0) - 1.3, p.max(0) + 1.3)
+    k = np.argwhere((np.abs(skin[box]) < .4))
+    q = g[tuple(k.T)]
+    k, q = (a[np.isfinite(cKDTree(p).query(q, distance_upper_bound=1.25, workers=-1)[0])] for a in (k, q))
+    u, v = (form.CAM['F'].project(q)[0] - np.array(_AT['F'][:2])).T
+    mm = -(q @ form.CAM['F'].R.T + form.CAM['F'].t)[:, 2] / form.CAM['F'].f
+    up = np.interp(u, *px.T) - v                             # pixels above the rim's foot
+    s = (u - px[0, 0]) * mm / STROKE
+    n = int((px[-1, 0] - px[0, 0]) * mm.mean() / STROKE)
+    soft = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
+    i = np.clip(np.floor(s), 0, n).astype(int)
+    lean, tall = hand(np.arange(n + 1), 12, .05), hand(np.arange(n + 1), 13, .12)
+    stroke = 1 - .85 * np.cos(np.pi * (s % 1 + lean[i] * np.sin(np.pi * (s % 1)))) ** 2
+    top = soft((HAIR * (1 + tall[i]) - up) / 9)
+    rim = soft((7.5 - up) / 3.5)
+    ends = soft(np.minimum(u - px[0, 0], px[-1, 0] - u) / 34)
+    high = STEP_UP * np.maximum(stroke * top, rim) * soft((up + 1.5) / 4) * ends          # the step turns over two cells of the grid: steeper, it came out as saw teeth
+    c.f[box][tuple(k.T)] -= (high * np.clip((.4 - np.abs(skin[box][tuple(k.T)])) / .15, 0, 1)).astype(np.float32)
+    print('hair band', n, 'strokes,', STROKE, 'mm from one to the next')
 
 
 # where two parts of the piece meet, one thin line (front photo): under each ear on the horn

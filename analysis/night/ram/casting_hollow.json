@@ -1,7 +1,7 @@
 {
  "file": null,
  "units": "scaled \u00d71",
- "input_faces": 3447020,
+ "input_faces": 3460260,
  "degenerate_faces": 0,
  "repair": {
   "shells_in": 1,
@@ -13,7 +13,7 @@
   "inverted_placeholders": 0,
   "enclosed_inverted_shells": 0,
   "bodies": 1,
-  "seconds": 20.2
+  "seconds": 20.5
  },
  "kind": "pendant",
  "bbox_mm": [
@@ -21,33 +21,33 @@
   36.76,
   30.37
  ],
- "samples": 231855,
+ "samples": 232231,
  "checks": {
   "thickness": {
    "thickness_mm": {
-    "p1": 1.25,
-    "p5": 1.741,
-    "p50": 2.277,
+    "p1": 1.246,
+    "p5": 1.735,
+    "p50": 2.291,
     "p95": 4.521,
     "max": 4.874
    },
    "class_area_mm2": {
-    "wire": 1653.0,
-    "plate": 976.8,
-    "structural": 704.8
+    "wire": 1653.9,
+    "plate": 972.1,
+    "structural": 713.8
    },
    "class_thickness_p5_p50": {
     "wire": [
-     1.655,
-     2.464
+     1.66,
+     2.476
     ],
     "plate": [
-     1.776,
-     2.01
+     1.773,
+     2.009
     ],
     "structural": [
-     2.471,
-     4.06
+     2.495,
+     4.034
     ]
    },
    "thin_area_mm2": {
@@ -69,99 +69,99 @@
   "flow": {
    "verdict": "warn",
    "reasons": [
-    "1 masses need their own feeder (0 severe)"
+    "3 masses need their own feeder (0 severe)"
    ],
    "hot_feeder_limit": 16,
    "extremes": {
-    "hot_feeders": 3
+    "hot_feeders": 4
    },
-   "cells": 45295,
+   "cells": 45334,
    "cell_mm": 0.3,
    "parts": 1,
-   "hot_spot_sprues_max_per_part": 3,
+   "hot_spot_sprues_max_per_part": 4,
    "hot_spot_grid": {
-    "median": 3.0,
+    "median": 4.0,
     "min": 2,
-    "max": 4,
+    "max": 5,
     "counts": [
-     2,
-     3,
-     3,
-     3,
-     2,
-     3,
-     3,
      4,
+     2,
+     5,
+     2,
+     4,
+     4,
+     4,
+     2,
      4
     ],
     "poses": [
-     3
+     4
     ]
    },
    "isolated_masses": [
     {
      "centre": [
-      0.63,
-      8.0,
-      -7.35
+      -2.34,
+      7.96,
+      -7.4
      ],
-     "mass_thickness_mm": 3.121,
+     "mass_thickness_mm": 3.123,
      "mass_shape": "rod",
-     "modulus_mass_mm": 0.971,
-     "modulus_neck_mm": 0.744,
-     "mass_volume_mm3": 0.35,
-     "porosity_risk": false,
-     "severe": false
-    },
-    {
-     "centre": [
-      -13.33,
-      -2.3,
-      -9.04
-     ],
-     "mass_thickness_mm": 3.656,
-     "mass_shape": "rod",
-     "modulus_mass_mm": 0.926,
-     "modulus_neck_mm": 0.708,
-     "mass_volume_mm3": 1.08,
+     "modulus_mass_mm": 0.967,
+     "modulus_neck_mm": 0.726,
+     "mass_volume_mm3": 4.19,
      "porosity_risk": true,
      "severe": false
     },
     {
      "centre": [
-      4.49,
-      -1.24,
-      -4.77
+      -13.55,
+      -2.44,
+      -9.02
      ],
-     "mass_thickness_mm": 2.886,
+     "mass_thickness_mm": 3.658,
      "mass_shape": "rod",
-     "modulus_mass_mm": 0.884,
-     "modulus_neck_mm": 0.675,
-     "mass_volume_mm3": 0.11,
-     "porosity_risk": false,
+     "modulus_mass_mm": 0.923,
+     "modulus_neck_mm": 0.692,
+     "mass_volume_mm3": 16.47,
+     "porosity_risk": true,
      "severe": false
     },
     {
      "centre": [
-      2.32,
-      10.05,
-      -6.14
+      0.84,
+      15.14,
+      -9.17
      ],
-     "mass_thickness_mm": 0.557,
-     "mass_shape": "lump",
-     "modulus_mass_mm": 0.128,
-     "modulus_neck_mm": 0.0,
-     "mass_volume_mm3": 0.01,
+     "mass_thickness_mm": 3.119,
+     "mass_shape": "rod",
+     "modulus_mass_mm": 0.921,
+     "modulus_neck_mm": 0.692,
+     "mass_volume_mm3": 1.32,
+     "porosity_risk": true,
+     "severe": false
+    },
+    {
+     "centre": [
+      4.52,
+      -1.35,
+      -4.89
+     ],
+     "mass_thickness_mm": 2.893,
+     "mass_shape": "rod",
+     "modulus_mass_mm": 0.865,
+     "modulus_neck_mm": 0.659,
+     "mass_volume_mm3": 0.33,
      "porosity_risk": false,
      "severe": false
     }
    ],
    "n_isolated_masses": 4,
-   "n_porosity_risk": 1,
+   "n_porosity_risk": 3,
    "n_severe": 0,
    "transitions": {
     "ratio_p99": 1.37,
-    "ratio_max": 3.08,
+    "ratio_max": 3.14,
     "gradient_p99": 2.34,
     "abrupt_count": 0,
     "abrupt_locations": []
@@ -169,61 +169,72 @@
    "suggested_sprues": [
     {
      "point": [
-      12.666,
-      3.074,
-      -7.319
+      12.276,
+      3.28,
+      -7.716
      ],
-     "thickness_mm": 3.156,
+     "thickness_mm": 3.189,
      "reason": "hot spot",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      -13.332,
-      -2.303,
-      -9.042
+      -2.344,
+      7.963,
+      -7.405
      ],
-     "thickness_mm": 3.656,
+     "thickness_mm": 3.123,
      "reason": "hot spot",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      -3.063,
-      10.486,
-      -8.843
+      -13.549,
+      -2.445,
+      -9.02
      ],
-     "thickness_mm": 3.735,
+     "thickness_mm": 3.658,
+     "reason": "hot spot",
+     "concealed": false,
+     "body": 0
+    },
+    {
+     "point": [
+      0.836,
+      15.145,
+      -9.175
+     ],
+     "thickness_mm": 3.119,
+     "reason": "hot spot",
+     "concealed": false,
+     "body": 0
+    },
+    {
+     "point": [
+      8.814,
+      -9.427,
+      4.346
+     ],
+     "thickness_mm": 3.009,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     },
     {
      "point": [
-      0.553,
-      -13.051,
-      4.471
+      0.16,
+      -12.386,
+      4.401
      ],
-     "thickness_mm": 2.054,
-     "reason": "fill length",
-     "concealed": false,
-     "body": 0
-    },
-    {
-     "point": [
-      7.023,
-      -10.99,
-      4.374
-     ],
-     "thickness_mm": 2.979,
+     "thickness_mm": 2.05,
      "reason": "fill length",
      "concealed": false,
      "body": 0
     }
    ],
-   "n_suggested_sprues": 5
+   "n_suggested_sprues": 6
   },
   "print": {
    "verdict": "pass",
@@ -259,39 +270,39 @@
   },
   "weight": {
    "verdict": "pass",
-   "volume_mm3": 3324.03,
-   "surface_mm2": 3334.6,
-   "summed_shell_volume_mm3": 3324.03,
+   "volume_mm3": 3328.47,
+   "surface_mm2": 3339.8,
+   "summed_shell_volume_mm3": 3328.47,
    "shell_overlap_pct": 0.0,
    "bodies": 1,
    "grams": {
-    "24k fine gold": 64.22,
-    "22k yellow gold": 59.17,
-    "18k yellow gold": 51.52,
-    "18k white gold (nickel)": 48.86,
-    "18k white gold (palladium)": 50.86,
-    "18k rose/red gold": 50.19,
-    "14k yellow gold": 43.21,
-    "14k white gold (nickel)": 41.88,
-    "14k white gold (palladium)": 47.87,
-    "14k rose/red gold": 43.21,
-    "10k yellow gold": 37.89,
-    "10k white gold (nickel)": 36.9,
-    "sterling silver 925": 34.44,
-    "platinum 950 ruthenium": 68.81,
-    "platinum 950 cobalt": 67.81,
-    "platinum 900 iridium": 71.67,
-    "palladium 950": 39.89,
-    "gold_22k_yellow": 59.17,
-    "gold_21k_yellow": 56.71,
-    "gold_18k_yellow": 51.52,
-    "gold_18k_rose": 50.46,
-    "gold_18k_white_pd": 53.18,
-    "gold_18k_white_ni": 48.66,
-    "gold_14k_yellow": 43.45,
-    "gold_14k_rose": 44.08,
-    "gold_14k_white_ni": 41.92,
-    "gold_14k_white_pd": 48.2
+    "24k fine gold": 64.31,
+    "22k yellow gold": 59.25,
+    "18k yellow gold": 51.59,
+    "18k white gold (nickel)": 48.93,
+    "18k white gold (palladium)": 50.93,
+    "18k rose/red gold": 50.26,
+    "14k yellow gold": 43.27,
+    "14k white gold (nickel)": 41.94,
+    "14k white gold (palladium)": 47.93,
+    "14k rose/red gold": 43.27,
+    "10k yellow gold": 37.94,
+    "10k white gold (nickel)": 36.95,
+    "sterling silver 925": 34.48,
+    "platinum 950 ruthenium": 68.9,
+    "platinum 950 cobalt": 67.9,
+    "platinum 900 iridium": 71.76,
+    "palladium 950": 39.94,
+    "gold_22k_yellow": 59.25,
+    "gold_21k_yellow": 56.78,
+    "gold_18k_yellow": 51.59,
+    "gold_18k_rose": 50.53,
+    "gold_18k_white_pd": 53.26,
+    "gold_18k_white_ni": 48.73,
+    "gold_14k_yellow": 43.5,
+    "gold_14k_rose": 44.14,
+    "gold_14k_white_ni": 41.97,
+    "gold_14k_white_pd": 48.26
    },
    "note": "union volume; sacrificial sprues/supports in the file are included"
   }
@@ -300,9 +311,9 @@
  "risky": [],
  "thin_tapers": [],
  "extremes": {
-  "flow.hot_feeders": 3
+  "flow.hot_feeders": 4
  },
  "karat": 18,
  "karat_warnings": [],
- "seconds": 89.8
+ "seconds": 99.3
 }

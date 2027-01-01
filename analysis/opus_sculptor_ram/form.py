@@ -114,6 +114,7 @@ DUCT = {'L': ([(510, 815), (497, 838), (482, 860), (460, 879), (438, 896), (418,
         'R': ([(820, 796), (837, 812), (856, 835), (874, 853), (892, 867), (907, 880)], [32, 34, 24, 17, 12, 3])}
 EYE = {'L': (1, .6, .45, .5), 'R': (-1, .2, .35, .5)}                    # side, mm the cut goes under the bare cheek, mm the ball's crown stands over it, mm the duct goes into the skin
 SEAT = {'L': 0., 'R': .68}                                              # mm the whole eye is set back into the head at its top, nothing at its lower edge: in this photo it lies on the skull's own ledge, and a ball measured from there stood .3 mm outside the brow
+BED, MOAT = .24, .24                                                      # mm the cheek's side of the cut lies under the cheek, and its width beside the ball: it must cast and outlive the polish
 HOLLOW, LID = .3, .12                                                     # mm: how deep the brow's fold lies at most; how high the lid stands on the ball
 # the brow's edge, crisp: over the eye from the profile, from the corner inward to the bridge from the front photo. From it one plane, a little hollow, falls to the valley
 BROW = {1: ([(640, 745), (600, 750), (566, 755), (536, 763)], [(951, 744), (930, 755), (910, 766), (893, 777), (882, 793), (876, 816), (872, 850), (867, 890), (861, 935), (855, 980)]),
@@ -158,7 +159,7 @@ def duct(v):
     p, wide = PchipInterpolator(k, p)(e), PchipInterpolator(k, wide)(e) / 2
     way = np.gradient(p, axis=0)
     out = np.stack([-way[:, 1], way[:, 0]], 1) / np.linalg.norm(way, axis=1, keepdims=True)
-    hand = lambda a, b: (1 + .1 * np.sin(a * e + b) + .07 * np.sin(2.3 * a * e + 2 * b))[:, None] * wide[:, None] * out
+    hand = lambda a, b: (1 + .04 * np.sin(a * e + b) + .03 * np.sin(2.3 * a * e + 2 * b))[:, None] * wide[:, None] * out
     return np.vstack([p + hand(13, .4), (p - hand(17, 1.9))[::-1]])
 
 
@@ -193,16 +194,16 @@ def eye(c, bare, v, deep, proud, deeper, soft=1., near=None):
     open_ = open_ * open_ * (3 - 2 * open_)
     round_ = lambda s, r: np.sqrt(1 - (1 - np.clip(s / r, 0, 1)) ** 2)
     now = gaussian_filter(c.f[box], .12 / c.step)
-    bed = .12 / deep * np.clip(SEAT[v] / .2, 0, 1)            # an eye set back is freed all round: else the cheek swallows its lower half
-    a, n = round_(t, .4) * np.maximum(open_, bed), deeper * round_(d, .3)
+    bed = BED / deep * round_(np.maximum(t, e + MOAT), .16)    # on the cheek's side a narrow cut with a crisp rim, corner to corner: the almond lies free all round
+    a, n = np.maximum(round_(t, .4) * open_, bed), deeper * round_(d, .3)
     a, n = (np.where(q > .02, s, -BAND) for q, s in ((a, b + deep * a), (n, now + n)))                       # the duct goes into the skin as it now is; both are one cut, its floors run into each other
     c.cut((box, np.clip(-np.maximum(a, n) - np.maximum(.5 - np.abs(a - n), 0) ** 2 / 2, -BAND, BAND)), .1 * soft)
     q = np.vstack([ball, ball[:1]]) - c0
     way = np.arctan2(q[:-1, 1], q[:-1, 0])
     off = px - c0
     u = np.hypot(*off.T) / np.interp(np.arctan2(off[:, 1], off[:, 0]), np.sort(way), np.hypot(*q[:-1].T)[np.argsort(way)], period=2 * np.pi)
-    sunk = .12 + (deep - .12) * open_                                                                        # the ball: one dome, from the cut's floor or from just under the cheek
-    dome = (sunk + proud) * (1 - np.clip(u, 0, 1).reshape(one.shape) ** 2) ** .75 - sunk
+    sunk = BED + max(deep - BED, 0) * open_                                                                        # the ball: one dome, from the cut's floor or from just under the cheek
+    dome = (sunk + proud) * (1 - np.clip(u, 0, 1).reshape(one.shape) ** 2) ** .62 - sunk
     lid = LID * np.cos(np.clip((e - .17) / .17, -1, 1) * np.pi / 2) ** 2 * np.clip(-far[..., 1] * 1.6 - .1, 0, 1)    # its upper lid: a soft fold along the top
     c.add((box, np.clip(np.maximum(-e, b - gaussian_filter(dome + lid, .05 / c.step)), -BAND, BAND)), .26 * soft)
 
@@ -292,10 +293,13 @@ def muzzle(c):
         c.crease(p, out, deep, np.interp(t, [0, 1], [1., .8]), np.interp(t, [0, 1], [2.6, 1.6]) * (1 if k > 0 else .7))
         a, b = at(c, 'F', px[1:]), at(c, PIT[k][0], [PIT[k][1]])          # one comma: a round head, a narrow tail with round walls
         p, n, t = run(np.vstack([b[0], a[0]]), np.vstack([b[1], a[1]]), 60, 3)
-        c.cut(c.strip(p[::4], n[::4], np.interp(t[::4], [0, .1, .32, .7, 1], [.4, .52, .23, .15, .07]), np.interp(t[::4], [0, .1, .32, .7, 1], [.65, .85, .45, .3, .1])), .14)
+        c.cut(c.strip(p[::4], n[::4], np.interp(t[::4], [0, .1, .32, .7, 1], [.44, .54, .25, .15, .07]), np.interp(t[::4], [0, .1, .32, .7, 1], [.8, 1.08, .52, .3, .1])), .14)
     for k, px in ((1, (833, 1232)), (-1, (588, 1238))):      # the wings outside the nostrils stand full
         (p,), (n,) = at(c, 'F', [px])
-        c.swell(p, (1.4, .95), (-.4 * k, -1, 0), n, .11)
+        c.swell(p, (1.4, .95), (-.4 * k, -1, 0), n, .2)
+    for v, px in (('L', (124, 1146)), ('R', (1157, 1126))):  # and the edge round the comma's head, behind and above it
+        (p,), (n,) = at(c, v, [px])
+        c.swell(p, (1.2, .6), (0, 1, .25), n, .24)
     c.iron(at(c, 'F', [(706, 1303), (715, 1303), (724, 1303)])[0], .7, .16)             # the two slots all but meet in a V; the short line under it is cut on the fine grid
     for v, px in (('L', (106, 1100)), ('R', (1186, 1088))):  # a small swelling over each nostril: the bridge steps into the pad there
         (p,), (n,) = at(c, v, [px])
@@ -305,7 +309,7 @@ def muzzle(c):
         c.swell(p, (1., .5), (-.35 * k, -1, 0), n, .09)
     p, n, t = run(*map(np.vstack, zip(*(at(c, v, px) for v, px in MOUTH))), 90, 5)
     share = [0, .08, .2, .8, .92, 1]                         # the lip line: one cut from corner to corner, deepest at the corners
-    c.cut(c.strip(p[::4], n[::4], np.interp(t[::4], share, [.07, .15, .09, .09, .15, .07]), np.interp(t[::4], share, [.08, .2, .08, .08, .2, .08])), .1)
+    c.cut(c.strip(p[::4], n[::4], np.interp(t[::4], share, [.07, .15, .13, .13, .15, .07]), np.interp(t[::4], share, [.08, .2, .13, .13, .2, .08])), .1)
     # the tab under the chin: a flat plate slanting down and back, wider where it grows out of the chin
     side = place.on('L', [(140, 1318), (160, 1350), (186, 1375), (208, 1387), (236, 1389), (262, 1376), (284, 1356), (302, 1332), (300, 1290), (220, 1275), (150, 1290)], 0, .7)[:, 1:]
     x = place.on('F', [(662, 1386), (756, 1386)], 2, side[3, 1])[:, 0]
@@ -426,6 +430,8 @@ def ears(c):
         if k == '+':                                        # the roll is the ear's own edge, no cord laid on it: the groove behind it is evened out
             c.iron(run(*at(c, 'Q', [(1270, 1180), (1340, 1174), (1405, 1172), (1475, 1184), (1555, 1218), (1600, 1244)]), 60, 3)[0], 1.5, .5)
         c.iron(ends[3:], .75, .17)                           # the bowl's inner corner is a rounded edge, no blade
+        if k == '+':
+            c.iron(ends[6:], 1.3, .3)                        # and here it runs out into the stem
         for px, z, n in FACETS[k]:
             c.facet(place.on('F', [px], 2, line[-1][2] + z)[0], n, -.02, soft=.25)
 
