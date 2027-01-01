@@ -8,7 +8,7 @@ from scipy.spatial import cKDTree
 from scipy.interpolate import CubicSpline
 EVEN = .04      # mm: the coarser cells' steps show as ripples once the skin is worked on finer cells
 PLACES = 49      # along each stroke
-TILT, OUT = np.radians(12), .03      # of an eye's ring: how far its top leans outward; mm its middle lies outside the line read, so the cup keeps its opening
+TILT = np.radians(12)      # of an eye's ring: how far its top leans outward
 SEED = 324171; SPREAD = .72; FACE = .45, 1.4; BLOW = .012, .042; LIGHT = .06; HAMMER = 5.      # hammer: mm between blows, least and widest half length, least and deepest blow, a small blow is a light one: its depth over its lesser half width (small and deep reads as a nick, and is refused as one), its own round (mm)
 RAISE = .25      # of a bar's depth stands over the old skin, the rest is cut beside it: raised by all of it a bar was nothing but two steep flanks and read as a dark slot
 GROOVE = .16      # mm: the cut beside a bar, bar's flank to outer lip
@@ -30,8 +30,8 @@ MARKS = [
  ('L', [((1600,1080),(1690,1160)), ((1715,1180),(1795,1240)), ((1822,1262),(1912,1318)), ((1938,1330),(2040,1385))], .5, .06, .5, .5, 'facet'),      # its lower rim
  ('L', [((2160,1395),(2242,1348)), ((2200,1222),(2212,1292))], .32, .14, .2, .2, 'vee'),
  ('-L', mid(UP_ROW), .22, .1, .3, .3, 'vee'), ('-L', mid(LOW_ROW), .22, .1, .3, .3, 'vee'),      # back of the left ear: two rows leaning against each other
- ('F', [((1755,1286),(1794,1304),(1807,1343),(1801,1379),(1782,1403),(1755,1420),(1725,1427),(1703,1412),(1690,1390),(1689,1348),(1703,1314),(1728,1294),(1755,1286))], .33, .07, .5, 1, 'hoop'),      # the eyes' rings: flat bands with a crisp edge, .32 to .36 mm in the metal. The gold's are .07 to .31 (front photo), too thin to cast and polish; stoutest at the bottom here, at the top in the other eye, as the gold's (that place along the line, 0 to 1, stands before the last 1)
- ('F', [((2410,1276),(2441,1288),(2461,1320),(2469,1360),(2462,1405),(2438,1434),(2408,1444),(2368,1428),(2347,1406),(2340,1368),(2343,1328),(2362,1294),(2384,1281),(2410,1276))], .33, .07, 0, 1, 'hoop'),
+ ('F', [((1755,1286),(1794,1304),(1807,1343),(1801,1379),(1782,1403),(1755,1420),(1725,1427),(1703,1412),(1690,1390),(1689,1348),(1703,1314),(1728,1294),(1755,1286))], .285, .07, .5, -.06, 'hoop'),      # the eyes' rings: flat bands with a crisp edge, .28 to .29 mm in the metal. The gold's are .07 to .31 (front photo), too thin in places to cast and polish; the added width goes inward, the outside keeps the gold's size (-.06: mm the line read is drawn in sideways for that); stoutest at the bottom here, at the top in the other eye, as the gold's (that place along the line, 0 to 1, stands before the last 1)
+ ('F', [((2410,1276),(2441,1288),(2461,1320),(2469,1360),(2462,1405),(2438,1434),(2408,1444),(2368,1428),(2347,1406),(2340,1368),(2343,1328),(2362,1294),(2384,1281),(2410,1276))], .285, .07, 0, -.06, 'hoop'),
  ('F', [((1546,1214),(1585,1162),(1630,1110),(1682,1070),(1741,1052),(1800,1056),(1852,1078),(1897,1130),(1936,1188))], .3, .1, .2, .2, 'edge'),      # the brows' inner edge, cut down to the lid
  ('F', [((1930,1286),(1917,1240),(1884,1175),(1852,1130),(1800,1097),(1741,1087),(1695,1100),(1650,1142),(1610,1190))], .22, .07, .2, .2, 'edge'),      # the lid's own ridge from outside
  ('F', [((2262,1106),(2330,1088),(2395,1087),(2460,1097),(2525,1142),(2573,1214),(2602,1292),(2606,1383),(2588,1458))], .3, .1, .2, .2, 'edge'),
@@ -54,11 +54,11 @@ EARS = [(v, [(a, b)], w, d, s0, s1, kind) for v, kind, s0, s1, row in (
  ('R', 'vee', .6, .5, [((1944,1241),(1994,1201),.18,.06), ((1972,1243),(2038,1187),.22,.085), ((2054,1227),(2108,1168),.34,.12), ((2118,1210),(2161,1156),.33,.13), ((2161,1205),(2203,1150),.3,.11), ((2223,1202),(2262,1138),.31,.13), ((2292,1170),(2322,1125),.2,.08), ((2361,1170),(2385,1108),.28,.09), ((2419,1165),(2434,1096),.34,.11), ((2482,1146),(2482,1085),.35,.12), ((2532,1125),(2530,1079),.32,.09)]),      # back of the right ear: blunt ovals
  ('F', 'facet', .8, .1, [((1138,1012),(1143,1046),.3,.1), ((1147,982),(1161,1030),.36,.15), ((1163,957),(1180,1019),.36,.16), ((1201,960),(1210,999),.38,.13), ((1241,935),(1230,990),.42,.17), ((1275,915),(1260,977),.43,.16), ((1319,899),(1310,944),.32,.13), ((1350,878),(1337,941),.36,.17), ((1428,858),(1380,892),.44,.14)]),      # its rim
  ) for a, b, w, d in row]
-def hoop(p, u, n, w, deep, stout):
+def hoop(p, u, n, w, deep, stout, out):
     """A ring round an eye: a flat band with crisp edges, standing `deep` over the line read off the photo, its top leaning a little outward. Tried and left: a round wire (looked like a tyre at a width that can be cast), a broad slope outward (a quarter larger than the gold's), a roof with one crest (a tube again; sharper it is too thin to cast)."""
     A = lambda u: np.stack([np.ones_like(u)]+[f(2*np.pi*k*u) for k in (1, 2) for f in (np.cos, np.sin)], 1); c = p.copy(); keep = np.ones(len(p), bool)
     for _ in range(4): k = np.linalg.lstsq(A(u[keep]), p[keep], rcond=None)[0]; e = np.linalg.norm(p-A(u)@k, axis=1); keep = e < max(.05, 2*np.median(e))
-    n = n.mean(0); n /= np.linalg.norm(n); v = np.linspace(0, 1, PLACES); half = w/2*(1+.1*np.maximum(np.cos(2*np.pi*(v-stout)), 0)); c = A(v)@k; o = c-c[:-1].mean(0); o -= (o@n)[:, None]*n; o /= np.linalg.norm(o, axis=1, keepdims=True); m = np.cos(TILT)*n+np.sin(TILT)*o; s = c+o*OUT+n*(deep-.89*half*(np.cos(TILT)+np.sin(TILT)))[:, None]; q = np.c_[s, m, half, np.full(PLACES, deep)]; q[-1] = q[0]; return 'band', q
+    n = n.mean(0); n /= np.linalg.norm(n); v = np.linspace(0, 1, PLACES); half = w/2*(1+.05*np.maximum(np.cos(2*np.pi*(v-stout)), 0)); c = A(v)@k; o = c-c[:-1].mean(0); o -= (o@n)[:, None]*n; o /= np.linalg.norm(o, axis=1, keepdims=True); m = np.cos(TILT)*n+np.sin(TILT)*o; s = c+o*(out*(1-o[:, 1:2]**2))+n*(deep-.89*half*(np.cos(TILT)+np.sin(TILT)))[:, None]; q = np.c_[s, m, half, np.full(PLACES, deep)]; q[-1] = q[0]; return 'band', q
 def strokes(F):
     """The marks in space, 25 places each: (place on the skin, way out, half width, depth or height); for a facet the ball's middle and radius."""
     from places import C
@@ -76,7 +76,7 @@ def strokes(F):
             p = np.array([hit(v, x) for x in q]); ok = np.isfinite(p[:, 0]); j = np.r_[0, np.linalg.norm(np.diff(p, axis=0), axis=1)]
             if ok.sum() < .8*len(u) or np.nanmax(j) > .5: missed.append((v, a.round().tolist(), int(ok.sum()), round(float(np.nanmax(j)), 2)))
             if ok.sum() < 12: continue
-            if kind == 'hoop': out.append(hoop(p[ok], u[ok], np.stack([F(p[ok]+.12*np.eye(3)[i])-F(p[ok]-.12*np.eye(3)[i]) for i in range(3)], 1), w, deep, s0)); continue
+            if kind == 'hoop': out.append(hoop(p[ok], u[ok], np.stack([F(p[ok]+.12*np.eye(3)[i])-F(p[ok]-.12*np.eye(3)[i]) for i in range(3)], 1), w, deep, s0, s1)); continue
             cutoff = np.flatnonzero(~ok | (j > .5)); k = slice(0, cutoff[0]) if len(cutoff) and cutoff[0] >= 12 else ok; p, t = p[k], u[k]; t = (t-t[0])/(t[-1]-t[0])      # a line of sight that jumps to another form ends the stroke there
             p = nd.gaussian_filter1d(p, 1.5, axis=0, mode='nearest'); e = .12; n = np.stack([F(p+e*np.eye(3)[i])-F(p-e*np.eye(3)[i]) for i in range(3)], 1); n = nd.gaussian_filter1d(n, 3, axis=0, mode='nearest'); n /= np.linalg.norm(n, axis=1, keepdims=True)
             full = np.minimum(np.clip(s0+(1-s0)*t/.3, 0, 1), np.clip(s1+(1-s1)*(1-t)/.3, 0, 1)); half = w/2*rng.uniform(.9, 1.12)*(.55+.45*full); s = p-F(p)[:, None]*n; d = deep*rng.uniform(.85, 1.15)*full
