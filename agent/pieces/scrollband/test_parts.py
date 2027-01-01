@@ -86,6 +86,7 @@ def test_the_setter_adds_no_gold_and_every_stone_is_held():
     cast, gems = m.castings()
     shut = m.pressed(cast, gems)
     assert abs(shut.volume - cast.volume) < 0.05, shut.volume - cast.volume
+    assert len(seats.trimesh_to_manifold(shut).decompose()) == 1, 'crumbs beside the set ring'
     rows = quality.stone_checks(seats.trimesh_to_manifold(shut), gems)['rows']
     assert len(rows) == m.REPEATS and all(r['retained'] and r['hold_gap_deg'] < 90 for r in rows), rows
     rows = quality.stone_checks(seats.trimesh_to_manifold(cast), gems)['rows']

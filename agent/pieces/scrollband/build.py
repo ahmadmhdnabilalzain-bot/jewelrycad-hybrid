@@ -188,7 +188,8 @@ def pressed(cast: trimesh.Trimesh, gems) -> trimesh.Trimesh:
     head = plan.extrude(top + band, 60).translate((0, 0, -band)).warp_batch(squeeze)
     head = head.trim_by_plane((0, 0, -1), -(top - PEG_EDGE)) + (
         head.trim_by_plane((0, 0, 1), top - PEG_EDGE) ^ full.translate((PEG_AT - WAY_IN - LAP, 0, -1)))
-    gone = manifold3d.Manifold.cylinder(2, PEG_D / 2 + .02, PEG_D / 2 + .02, 96).translate((PEG_AT, 0, -band))
+    # .01 into the head: cut on its very underside the two would meet on one plane and leave crumbs
+    gone = manifold3d.Manifold.cylinder(2, PEG_D / 2 + .02, PEG_D / 2 + .02, 96).translate((PEG_AT, 0, .01 - band))
     taken, put = [], []
     for st, gem in zip(stations(), gems):
         middle = np.array(gem.position)
@@ -203,7 +204,7 @@ def pressed(cast: trimesh.Trimesh, gems) -> trimesh.Trimesh:
             put.append(head.transform(there))
     union = lambda solids: manifold3d.Manifold.batch_boolean(solids, manifold3d.OpType.Add)
     stones_in = union([seats.trimesh_to_manifold(export.gem_mesh(g)) for g in gems])
-    out = seats.manifold_to_trimesh((man - union(taken)) + (union(put) - stones_in))
+    out = seats.manifold_to_trimesh(solids.only_body((man - union(taken)) + (union(put) - stones_in), 'the set ring'))
     if made := held.gold_lines(cast, out, gems):
         raise ValueError('; '.join(made))
     return out
