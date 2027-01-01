@@ -114,6 +114,8 @@ DUCT = {'L': ([(510, 815), (497, 838), (482, 860), (460, 879), (438, 896), (418,
         'R': ([(820, 796), (837, 812), (858, 830), (876, 848), (893, 864), (907, 880)], [32, 36, 36, 28, 16, 3])}
 EYE = {'L': (1, .6, .45, .5), 'R': (-1, .2, .35, .5)}                    # side, mm the cut goes under the bare cheek, mm the ball's crown stands over it, mm the duct goes into the skin
 SEAT = {'L': 0., 'R': .15}                                              # mm the whole eye is set back into the head at its top, nothing at its lower edge: in this photo it lies on the skull's own ledge, and a ball measured from there stood .3 mm outside the brow
+FLAT = .5                                                                # the dome's power: .62 was an egg, the almond in both profiles is flatter on top
+DENT, DENT_SIZE = {'L': (565, 804), 'R': (785, 799)}, (24, 13, .14)       # a soft dent in the ball's upper middle, same place and size in both profiles (px: middle; half length, half height); mm deep: our reading, no photo says
 BED, MOAT = .24, .24                                                      # mm the cheek's side of the cut lies under the cheek, and its width beside the ball: it must cast and outlive the polish
 HOLLOW, LID = .3, .12                                                     # mm: how deep the brow's fold lies at most; how high the lid stands on the ball
 # the brow's edge, crisp: over the eye from the profile, from the corner inward to the bridge from the front photo. From it one plane, a little hollow, falls to the valley
@@ -204,8 +206,12 @@ def eye(c, bare, v, deep, proud, deeper, soft=1., near=None, high=None):
     way = np.arctan2(q[:-1, 1], q[:-1, 0])
     off = px - c0
     u = np.hypot(*off.T) / np.interp(np.arctan2(off[:, 1], off[:, 0]), np.sort(way), np.hypot(*q[:-1].T)[np.argsort(way)], period=2 * np.pi)
+    along = (ball[np.hypot(*(ball - c0).T).argmax()] - c0) / np.hypot(*(ball - c0).T).max()                          # the almond's own length
+    at_ = off - (np.array(full(v, [DENT[v]]))[0] - c0)
+    r2 = ((at_ @ along) / DENT_SIZE[0]) ** 2 + ((at_ @ (-along[1], along[0])) / DENT_SIZE[1]) ** 2
+    dent = DENT_SIZE[2] * np.clip(1 - r2, 0, 1).reshape(one.shape) ** 1.5
     sunk = BED + max(deep - BED, 0) * open_                                                                        # the ball: one dome, from the cut's floor or from just under the cheek
-    dome = (sunk + proud) * (1 - np.clip(u, 0, 1).reshape(one.shape) ** 2) ** .62 - sunk
+    dome = (sunk + proud) * (1 - np.clip(u, 0, 1).reshape(one.shape) ** 2) ** FLAT - sunk - dent
     lid = LID * np.cos(np.clip((e - .17) / .17, -1, 1) * np.pi / 2) ** 2 * np.clip(-far[..., 1] * 1.6 - .1, 0, 1)    # its upper lid: a soft fold along the top
     c.add((box, np.clip(np.maximum(-e, top - gaussian_filter(dome + lid, .05 / c.step)), -BAND, BAND)), .26 * soft)
 
@@ -250,9 +256,10 @@ def face(c):
         c.iron(at(c, v, end)[0], 1.9, .45)                   # and the brow over the eye out to its far end: the cut below it is the line there
 
 
-# the side of the face before and under each eye, three lines drawn in the profile and in the front photo: the lid's lower edge, the duct's far edge, its lower
+# the side of the face before and under each eye, three lines drawn in the profile and in the front photo: the brow's outline down to the lid's corner (R only: a mount hides
+# the other; the photo runs 432, 429, 426, 424, 423 px: drawn past it, because neighbours pull each other back) with the lid's lower edge, the duct's far edge, its lower
 # rim. Where the two sight lines meet is the real depth; our skin stood .4 to .8 mm outside it, so the face turned sideways where it should look forward
-SIDE = {'R': [([(740, 757), (770, 765), (800, 770), (820, 772), (838, 779), (846, 792), (849, 803)], [(422, 715), (424, 744), (440, 757), (460, 772), (480, 788), (497, 801), (501, 806)]),
+SIDE = {'R': [([(768, 727), (755, 738), (783, 750), (740, 757), (770, 765), (800, 770), (820, 772), (838, 779), (846, 792), (849, 803)], [(436, 690), (434, 706), (430, 718), (422, 730), (418, 737), (420, 744), (437, 757), (460, 772), (480, 788), (497, 801), (501, 806)]),
               ([(893, 802), (890, 825), (888, 842), (896, 860), (906, 876)], [(522, 806), (525, 825), (528, 842), (531, 862), (533, 885)]),
               ([(822, 848), (840, 857), (860, 867), (885, 882)], [(480, 824), (492, 838), (505, 850), (517, 862), (522, 872), (528, 890)])],
         'L': [([(520, 781), (500, 792), (490, 803), (484, 818), (482, 835)], [(950, 750), (940, 768), (932, 784), (924, 797), (915, 808), (906, 818)]),
