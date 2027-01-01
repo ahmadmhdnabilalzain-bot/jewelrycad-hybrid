@@ -40,6 +40,9 @@ ENAMEL = {'black': (.006, .006, .007), 'white': (.80, .79, .76), 'red': (.36, .0
           'navy': (.030, .065, .21), 'midnight': (.007, .012, .035), 'forest_green': (.009, .035, .013), 'moss_green': (.045, .075, .040),
           'clear_flux': (.26, .23, .11),                                  # clear over gold: the metal shows through
           'painted': (.16, .33, .66)}                                     # tones that run: the mesh carries its own vertex colours
+# clear coloured enamel: what is left of white light that goes down to the gold and back. The engraved floor shines through
+CLEAR_ENAMEL = {'clear_green': (.06, .42, .10), 'clear_red': (.55, .02, .02), 'clear_yellow': (.95, .62, .07), 'clear_blue': (.05, .14, .55)}
+CLEAR_WAY_MM = 0.6                            # the way of that light: a cell 0.3 deep, down and back
 SEEN_THROUGH = library.GEM_COLOUR_MM          # mm of stone behind a facet's colour: its own depth, matched by eye
 LAID_IN = 0.02                                # a fill may share this much of its volume with the metal (facets)
 TOUCH_MM = 0.2                                # a fill this far or farther from the metal and every finding is loose
@@ -58,10 +61,12 @@ def material(name: str) -> dict:
     metal = GOLD.get(key) or PLATING.get(key)
     if metal:
         return {'Base Color': (*metal, 1), 'Metallic': 1, 'Roughness': ROUGH.get(key, POLISHED)}
+    if key[7:] in CLEAR_ENAMEL and key.startswith('enamel_'):
+        return clear_enamel(key[7:])
     if key.startswith('enamel_'):
         colour = ENAMEL.get(key[7:])
         if colour is None:
-            raise ValueError(f'no enamel {key[7:]!r}; known: {sorted(ENAMEL)}')
+            raise ValueError(f'no enamel {key[7:]!r}; known: {sorted(ENAMEL | CLEAR_ENAMEL)}')
         return {'Base Color': (*colour, 1), 'Roughness': .04, 'IOR': 1.52, 'Coat Weight': .5}
     if key.endswith('_cz') and key not in library.GEMS:            # zirconia in another stone's colour
         cz, colour = library.gem('cubic_zirconia'), library.gem(key[:-3])
@@ -72,6 +77,17 @@ def material(name: str) -> dict:
         return {'Base Color': (*stone['body'], 1), 'Roughness': stone['roughness'], 'IOR': stone['n']}
     through = tuple(round(a ** (stone['density'] * SEEN_THROUGH), 4) for a in stone['absorb'])
     return {'Base Color': (*through, 1), 'Roughness': 0, 'IOR': stone['n'], 'Transmission Weight': 1}
+
+
+def clear_enamel(colour: str) -> dict:
+    """Shader inputs for clear coloured enamel: glass that the gold under it is seen through, in the enamel's colour."""
+    left = CLEAR_ENAMEL[colour]
+    return {'Base Color': (*left, 1), 'Roughness': 0, 'IOR': 1.52, 'Transmission Weight': 1}
+
+
+def clear_absorb(colour: str) -> tuple:
+    """What one mm of clear enamel lets through (r, g, b), for the renderer that colours by depth."""
+    return tuple(c ** (1 / CLEAR_WAY_MM) for c in CLEAR_ENAMEL[colour])
 
 
 def areas(metal: trimesh.Trimesh, plated) -> tuple[trimesh.Trimesh, list[tuple[str, trimesh.Trimesh]]]:

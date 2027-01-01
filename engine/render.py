@@ -972,6 +972,8 @@ def inlay_config(key: str) -> dict:
     """The scene.py material of the fills of one `inlay_key`."""
     from bench import finish
     m = finish.material(key)
+    if key.startswith("enamel_") and "Transmission Weight" in m:
+        return {"type": "gem", "ior": [m["IOR"]] * 3, "fire": 0.0, "absorb": list(finish.clear_absorb(key[7:])), "density": 1.0}
     if "Transmission Weight" in m:
         return gem_config(LIB.gem_key(key), LIB.GEM_COLOUR_MM)
     return {"type": "opaque_gem", "body": list(m["Base Color"][:3]), "roughness": m["Roughness"], "n": m["IOR"],

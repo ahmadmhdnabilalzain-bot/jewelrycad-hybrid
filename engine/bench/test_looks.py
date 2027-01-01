@@ -59,6 +59,18 @@ def test_enamel_runs_from_pale_to_dark_and_old_gold_is_brown():
     assert finish.material('satin_yellow')['Roughness'] > finish.POLISHED and 'satin' in finish.AFTER['satin_yellow']
 
 
+def test_clear_enamel_shows_the_gold_under_it():
+    import render
+    from bench import shown_loss
+    for colour in finish.CLEAR_ENAMEL:
+        name = f'enamel_{colour}'
+        look, own = finish.material(name), render.inlay_config(name)
+        assert look['Transmission Weight'] == 1 and own['type'] == 'gem' and not shown_loss._opaque(name)
+        back = np.array(own['absorb']) ** finish.CLEAR_WAY_MM                # both renderers give the same colour
+        assert np.allclose(back, look['Base Color'][:3])
+    assert 'Transmission Weight' not in finish.material('enamel_green') and shown_loss._opaque('enamel_green')
+
+
 def test_a_plated_area_is_cut_out_exactly():
     p = plaque()
     plain, plated = finish.areas(p.metal, p.plated)
