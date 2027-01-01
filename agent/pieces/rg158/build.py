@@ -94,11 +94,11 @@ RIBBON_LOW_PX = [(1652, 1315), (1632, 1307), (1600, 1300),
              (1086, 1243), (1070, 1208), (1056, 1170)]
 # mm from the outline's last point at each end to the rest of that end: its two corners lie inside the arms. The photo's tails
 # taper to 0.2 there, too thin to cast; these keep 0.3
-RIBBON_TAIL_RIGHT = [(0.0, -0.40), (-0.29, -0.40), (-0.29, 0.0), (-0.38, 0.28)]
+RIBBON_TAIL_RIGHT = [(0.0, -0.40), (-0.22, -0.40), (-0.22, 0.0), (-0.30, 0.28)]        # its inner side is the slim opening's edge
 RIBBON_TAIL_LEFT = [(0.0, 0.62), (0.26, 0.78), (0.36, 0.50), (0.52, 0.27), (0.78, 0.14)]
 LIMBS, LIMB_T = ((4.0, 4.7), (-1.9, -2.5)), 0.50  # arc mm: past its end stones it thins to this, its side wall's 22 px
-BRACE = [(1668, 1296, 0.19), (1669, 1345, 0.20), (1670, 1420, 0.28)]            # photo px, radius: round, so that it looks no wider
-                                                # than it is; 0.38 at its top, wider at the foot
+BRACE = [(1663, 1296, 0.18), (1666, 1345, 0.18), (1674, 1420, 0.19)]            # photo px, radius: round, so that it looks no wider
+                                                # than it is; 0.36 is the finest this casting has, the photo's is 0.2 at its top
 BRACE_LIFT = -0.58                              # lower, its end came out through the ribbon's underside
 
 # ---- the loop: a flat wire with rounded edges, px of its two outlines from the joint over the peak's back to the right arm
@@ -781,7 +781,8 @@ def castings(cam, step: float = STEP, light: bool = False):
 
 
 SETTER = ('The twelve beads are NOT closed: they are cast as short open pins, 0.36 mm across, their tops 0.18 to 0.35 mm over the stones\' edges. Put '
-          'each stone in, press its pins over its edge, then round each with a beading tool of 0.25 mm. Cut the seat into a pin no deeper than '
+          'each stone in, press its pins over its edge, then round each with a beading tool of 0.35 mm (no. 2 where no. 0 is 0.25). '
+          'The bead it leaves is drawn 0.38 mm wide at its foot with a rounded top of 0.25. Cut the seat into a pin no deeper than '
           '0.1 mm. The pictures named "as set" show the ring after this work, those named "as cast" the file you get.',
           'Start with the 1.30 and the 1.20 stone: their pins stand lowest, about 0.2 mm over the stone.',
           'The two 0.90 stones at the ends are held by three beads each, open on one side (about 143 degrees between the pressed metal, 150 is '
