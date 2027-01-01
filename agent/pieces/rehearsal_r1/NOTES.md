@@ -43,7 +43,7 @@ Two castings and bought parts (pins, bushes, washers), all in `build.py` (one bu
   was thinner than casters take.
 - **Standard**: a hidden core in the bezel, walls 2.5 mm, ends 3.4 mm: a solid 48 g block feeds badly. Shank solid.
 - **Light**: bezel walls 1.0 to 1.75 mm, ends 1.7 mm; shank hollow, 1.45 mm shell under the plain bar.
-- **Ways out**: on the pins' own axis, facing each other: 3.4 mm in the bezel, 3.0 mm in the light knobs (an oval of 1.75 x 2.2 mm from there into the arm).
+- **Ways out**: on the pins' own axis, facing each other: 3.4 mm in the bezel, 3.0 mm in the light knobs (an oval from there into the arm, left 1.75 x 2.2, right 1.67 x 2.1 mm).
   Light shank also 3.0 mm in the foot's finger side, 21 degrees left of the middle, closed by an 18k disc 3 x 1.2 mm, lasered and filed flush.
   The rule asks for two of 2 mm. At 0, 90, 180 and 270 degrees the knob covers a disc of 4.1 mm round the pin, and only there; a bush fills each.
 - The light shank's core is held at three points, the bezel's hangs on its two ways out: the caster must agree first.
@@ -52,15 +52,15 @@ Two castings and bought parts (pins, bushes, washers), all in `build.py` (one bu
 
 | | 6d9a8dbe | **signed, 24c28898** | now, not signed |
 |---|---|---|---|
-| standard, 18k cast | 79.86 g | 80.49 g | 80.53 g |
-| light, 18k cast | 50.67 g | 50.25 g | 50.28 g |
+| standard, 18k cast | 79.86 g | 80.49 g | 80.54 g |
+| light, 18k cast | 50.67 g | 50.25 g | 50.31 g |
 | size | 36.95 x 13.36 x 37.67 mm | 36.92 x 13.36 x 37.56 mm | 36.92 x 13.36 x 37.57 mm |
 
 Castings only; the bought parts add 0.96 g (standard) and 1.30 g (light, signed), 1.39 g with the foot disc.
 
-- Lower edge of the last turn against the photo's: left up to 0.63 mm too high, right up to 0.89, now within 0.10 and 0.20 mm.
-- Light foot at the new hole: section modulus 37.5 mm3 with the hole open, 47.8 with the disc welded in, 59.5 in the middle of the foot beside it (standard 70.1).
-- Thinnest metal round the light shank's hollow 0.65 mm, straight through, inside the right knob's foot.
+- Lower edge of the last turn against the photo's: left up to 0.63 mm too high, right up to 0.89, now within 0.10 and 0.21 mm.
+- Light foot at the new hole: section modulus 37.5 mm3 with the hole open, 47.8 with the disc welded in all through, 59.5 in the middle of the foot beside it (standard 70.1).
+- Thinnest metal round the light shank's hollow 0.68 mm, straight through, beside the right knob's bush.
 
 - Foot's finger side (after the signing): up to 0.25 mm lower, faded over 13.7 mm each way, so the bore cuts nothing; largest circle 18.14 -> 18.16 mm, still US 8. Light wall there 0.80 mm at its least (signed 0.82), beside the right winding; 1.14 in the middle (signed 1.08).
 - Finger size 18.14 mm. Outline against the photo's: overlap 0.94 (the rest: shadowed inner edges, museum clips).

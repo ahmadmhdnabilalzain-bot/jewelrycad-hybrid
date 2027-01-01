@@ -125,4 +125,6 @@ Same piece yes in both weights, luxury not yet.
 - A flat disc of 1.2 mm showed 0.10 mm2 of the light knob's bush; 1.5 mm (the bush's own radius) shows none.
 - Engraving: unevenness 0.006 mm over 1.1 mm, and walls drawn along their length; outlines overlap 99.7 % with the old ones, no sign moved over 0.014 mm.
 - Foot disc: in the very middle it stood 0.01 to 0.05 mm into the largest circle, for the finger presses there. 21 degrees to the left it does not.
-- The way down behind the chin: 2.06 mm round left 0.16 mm of wall. An oval of 1.75 x 2.2 mm on a shifted knee leaves 0.65.
+- The way down behind the chin: 2.06 mm round left 0.16 mm of wall. Ovals of 1.75 x 2.2 and 1.67 x 2.1 mm on a shifted knee leave 0.71 and 0.68.
+- Right arm, finger side: the last row came out 51 degrees steep, photo 45; the dip turned 36 degrees (was 24) brings it to 48, the next two to 48 and 46 (photo 48, 46).
+

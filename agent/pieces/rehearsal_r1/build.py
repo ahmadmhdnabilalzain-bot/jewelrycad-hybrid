@@ -83,7 +83,7 @@ FOOT_HOLE_MM, FOOT_DISC_MM, FOOT_HOLE_AT_DEG = 3.0, 1.2, 21.0  # light shank: th
                                       # far left of the foot's middle that the line where the finger presses runs beside it, not over its seam
 ARM_WAY_MM = (1.75, 2.2), (1.67, 2.1)  # left, right: from the knob's hole down into the arm: an oval, narrow between the wire and the knob's underside, wide front to back
 SHELL_MM = 1.45                       # light shank: under the bar's plain skin
-KNEE_IN_MM = -0.18, -0.12               # left, right: the way down bends this far in from the arm's middle, midway between the wire's valleys
+KNEE_IN_MM = -0.18, -0.15               # left, right: the way down bends this far in from the arm's middle, midway between the wire's valleys
 THIN_WALL_MM = 0.8, 0.65              # standard, light: the thinnest wall round a hollow, under a cut or a valley of the wire
 
 _E, _R = np.radians(LOOKS_DOWN_DEG), np.radians(ROLL_DEG)
@@ -894,7 +894,7 @@ def _bench(light: bool) -> tuple:
             f'Vent: the {BUSH_VENT_MM:g} mm hole in each bezel bush\'s floor stays open. Do not fill it: a sealed hollow can burst when heated.',
             'For a repairer: do not fill the vents in the bezel bushes; take the bezel off before any torch. Once the pins are welded the bezel comes out only by drilling the pins, from the outer side of each knob.',
             'Thin on purpose: turns of the wire about 0.5 mm across at their crowns, '
-            + ('with 0.65 to 0.8 mm of metal round the hollow in both knobs, thinnest at (13.4, 0.0, 11.8) and (-14.1, -0.1, 11.6)' if light else 'on a solid core')
+            + ('with 0.68 to 0.8 mm of metal round the hollow in both knobs, thinnest at (14.1, -1.5, 14.3) and (-14.1, 0.2, 11.5)' if light else 'on a solid core')
             + '; a 0.4 mm bar between two cuts by the right end of the name. Polish both lightly.',
             'The cuts of both engraved faces and the valleys of the wire keep a brown patina; the rest is bright. The photo does not show the other two '
             'long sides: they are plain here; ask the customer.')
