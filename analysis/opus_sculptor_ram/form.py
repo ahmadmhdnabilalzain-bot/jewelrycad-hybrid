@@ -105,14 +105,15 @@ VALLEY = {1: ('L', [(640, 752), (602, 758), (562, 771), (526, 785)], [(498, 800)
 FOLD = [(0, .1, .5, 1.4), (.12, .3, .6, 1.6), (.25, .4, 1., .7), (.36, .45, 1.9, .42), (.6, .4, 1.9, .42), (.75, .3, 1.8, .42), (.88, .14, 1.7, .6), (.96, .02, 1.7, 1.6), (1, 0, 1.7, 2.4)]      # share along it, mm deep where no second photo says, mm of skin that turns down into it, mm it takes to come up on the cheek
 # the eye, four lines read on each profile photo at six times its size: the cut round the ball (its upper edge is the brow's), the almond ball in it,
 # the one tear duct out of its front corner (upper edge down, lower edge back)
-TRENCH = {'L': [(611, 752), (590, 757), (570, 762), (550, 767), (530, 775), (512, 784), (498, 793), (490, 802), (484, 815), (481, 830), (484, 850), (499, 873), (513, 877), (523, 883), (537, 887), (553, 883), (573, 874), (590, 868), (610, 862), (627, 852), (638, 832), (642, 800), (640, 775), (629, 759)],
-          'R': [(716, 771), (732, 771), (760, 772), (780, 773), (800, 774), (825, 776), (838, 781), (847, 790), (849, 804), (840, 825), (820, 843), (817, 851), (800, 853), (783, 851), (760, 848), (743, 842), (729, 833), (718, 822), (711, 810), (708, 796), (709, 781)]}
+TRENCH = {'L': [(611, 752), (590, 757), (570, 762), (550, 767), (530, 775), (512, 784), (498, 793), (490, 802), (484, 815), (484, 830), (492, 846), (503, 857), (513, 866), (525, 871), (545, 872), (570, 868), (592, 860), (611, 847), (626, 830), (633, 812), (635, 793), (633, 775), (625, 761)],
+          'R': [(716, 771), (732, 771), (760, 772), (780, 773), (800, 774), (825, 776), (838, 781), (847, 790), (849, 804), (840, 825), (828, 838), (817, 840), (800, 841), (780, 840), (760, 837), (743, 831), (729, 820), (719, 808), (715, 797), (713, 784)]}
 BALL = {'L': [(511, 822), (514, 812), (523, 805), (543, 795), (563, 784), (587, 775), (607, 772), (621, 777), (628, 790), (631, 808), (626, 825), (612, 843), (594, 856), (572, 864), (547, 868), (525, 866), (514, 855), (511, 838)],
         'R': [(723, 786), (747, 784), (767, 783), (797, 783), (820, 787), (827, 796), (826, 808), (818, 820), (803, 830), (780, 834), (760, 832), (742, 825), (728, 813), (721, 799)]}
-DUCT = {'L': [(496, 812), (480, 838), (465, 861), (450, 872), (430, 892), (414, 918), (430, 914), (450, 902), (470, 889), (485, 879), (502, 868), (512, 845)],
-        'R': [(838, 792), (862, 808), (882, 826), (900, 850), (914, 890), (904, 889), (885, 880), (863, 869), (847, 861), (830, 853), (818, 840), (822, 815)]}
-EYE = {'L': (1, .62, .18, 1.15), 'R': (-1, .62, .18, 1.15)}                  # side, mm the cut goes under the bare cheek, mm the ball's crown stands over it, mm the duct's floor lies under it (the fold beside it is .9 deep)
-DOME = .45                                                               # mm from the ball's edge to its crown
+# the duct's middle line from the eye down and forward, and its width in the photo's pixels: a narrow line by hand, not two parallel edges
+DUCT = {'L': ([(510, 815), (497, 838), (482, 860), (460, 879), (438, 896), (418, 915)], [24, 21, 15, 12, 9, 3]),
+        'R': ([(820, 796), (837, 812), (856, 835), (874, 853), (892, 867), (907, 880)], [32, 34, 24, 17, 12, 3])}
+EYE = {'L': (1, .6, .45, .5), 'R': (-1, .6, .45, .5)}                    # side, mm the cut goes under the bare cheek, mm the ball's crown stands over it, mm the duct goes into the skin
+HOLLOW, LID = .3, .12                                                     # mm: how deep the brow's fold lies at most; how high the lid stands on the ball
 # the brow's edge, crisp: over the eye from the profile, from the corner inward to the bridge from the front photo. From it one plane, a little hollow, falls to the valley
 BROW = {1: ([(640, 745), (600, 750), (566, 755), (536, 763)], [(951, 744), (930, 755), (910, 766), (893, 777), (882, 793), (876, 816), (872, 850), (867, 890), (861, 935), (855, 980)]),
         -1: ([(706, 737), (740, 750), (770, 755), (795, 759)], [(435, 747), (456, 753), (476, 760), (500, 768), (520, 780), (529, 800), (534, 838), (540, 885), (547, 935), (555, 980)])}
@@ -144,10 +145,24 @@ def bare_cheek(c):
     return b.f
 
 
+def duct(v):
+    """The duct as an outline: round its middle line, its two edges a little uneven."""
+    p, wide = (np.array(q, float) for q in DUCT[v])
+    e = np.linspace(0, 1, 60)
+    k = np.linspace(0, 1, len(p))
+    p, wide = PchipInterpolator(k, p)(e), PchipInterpolator(k, wide)(e) / 2
+    way = np.gradient(p, axis=0)
+    out = np.stack([-way[:, 1], way[:, 0]], 1) / np.linalg.norm(way, axis=1, keepdims=True)
+    hand = lambda a, b: (1 + .1 * np.sin(a * e + b) + .07 * np.sin(2.3 * a * e + 2 * b))[:, None] * wide[:, None] * out
+    return np.vstack([p + hand(13, .4), (p - hand(17, 1.9))[::-1]])
+
+
 def eye(c, bare, v, deep, proud, deeper, soft=1., near=None):
-    """One eye, cut and set as heights over the `bare` cheek (the field before anything folds), every edge where the photo has it."""
-    trench, ball, duct = (full(v, q[v]) for q in (TRENCH, BALL, DUCT))
-    ball = gaussian_filter1d(PchipInterpolator(np.arange(len(ball) + 1), np.vstack([ball, ball[:1]]))(np.linspace(0, len(ball), 120, endpoint=False)), 8, axis=0, mode='wrap')     # an almond, not the corners of its trace
+    """One eye as heights over the `bare` cheek (the field before anything folds): a ball that stands out of it, the cut only over it, under the brow,
+    and in front of it, from there the duct. Behind and below the ball meets the cheek softly."""
+    trench, ball = (full(v, q[v]) for q in (TRENCH, BALL))
+    tear = full(v, duct(v))
+    ball = gaussian_filter1d(PchipInterpolator(np.arange(len(ball) + 1), np.vstack([ball, ball[:1]]))(np.linspace(0, len(ball), 120, endpoint=False)), 8, axis=0, mode='wrap')     # an almond, not the corner
     if near is None:
         now, c.f = c.f, bare
         near = c.hit(*CAM[v].ray(np.vstack([trench, ball])))[0]
@@ -162,21 +177,26 @@ def eye(c, bare, v, deep, proud, deeper, soft=1., near=None):
         return (cKDTree(o).query(px, workers=-1)[0] * mm * np.where(Shape(o).contains_points(px), 1, -1)).reshape(g.shape[:3])
 
     one, b = mm.reshape(g.shape[:3]), bare[box]
-    t, e, d = inside(trench), inside(ball), inside(duct)
-    both = lambda a, b, r: np.maximum(a, b) + np.maximum(r - np.abs(a - b), 0) ** 2 / (4 * r)
-    s = both(t, d, .6)                                       # one cut: round the ball and on out of the front corner to a point
-    own = gaussian_filter(np.clip(.5 + (d - t) / .9, 0, 1), .15 / c.step)
-    crisp = gaussian_filter(1 - np.clip((px[:, 1].reshape(one.shape) - ball[:, 1].mean()) / np.ptp(ball[:, 1]) * 1.6, 0, 1) * (1 - own), .35 / c.step)
-    floor = (deep * (1 - own) + deeper * own) * (crisp * np.sqrt(1 - (1 - np.clip(s / .5, 0, 1)) ** 2) + (1 - crisp) * np.sin(np.clip(s / .75, 0, 1) * np.pi / 2) ** 2)     # its floor is round; under the ball it runs out into the cheek
-    c.cut((box, np.clip(np.maximum(-s, -b - floor), -BAND, BAND)), .1 * soft)
-    c0 = ball.mean(0) - (0, .1 * np.ptp(ball[:, 1]))         # the bead: fullest a little above its middle
+    t, e, d = inside(trench), inside(ball), inside(tear)
+    c0 = ball.mean(0)
+    ahead = np.sign(tear[30, 0] - c0[0])
+    long, up = np.ptp(ball, axis=0) / 2
+    far = ((px - c0) / (long, up)).reshape(*one.shape, 2)
+    open_ = np.clip(.42 - far[..., 1] + .8 * ahead * far[..., 0], 0, 1)                                 # 1 over the ball and before it, 0 behind and below
+    open_ = open_ * open_ * (3 - 2 * open_)
+    round_ = lambda s, r: np.sqrt(1 - (1 - np.clip(s / r, 0, 1)) ** 2)
+    now = gaussian_filter(c.f[box], .12 / c.step)
+    a, n = round_(t, .4) * open_, deeper * round_(d, .3)
+    a, n = (np.where(q > .02, s, -BAND) for q, s in ((a, b + deep * a), (n, now + n)))                       # the duct goes into the skin as it now is; both are one cut, its floors run into each other
+    c.cut((box, np.clip(-np.maximum(a, n) - np.maximum(.5 - np.abs(a - n), 0) ** 2 / 2, -BAND, BAND)), .1 * soft)
     q = np.vstack([ball, ball[:1]]) - c0
     way = np.arctan2(q[:-1, 1], q[:-1, 0])
-    far = px - c0
-    u = np.hypot(*far.T) / np.interp(np.arctan2(far[:, 1], far[:, 0]), np.sort(way), np.hypot(*q[:-1].T)[np.argsort(way)], period=2 * np.pi)
-    dome = DOME * (1 - np.clip(u, 0, 1).reshape(one.shape) ** 2)                                             # from its edge to its crown
-    roll = (deep + proud - DOME) * np.sqrt(1 - (1 - np.clip(e / .42, 0, 1)) ** 2)                            # and its edge, rolling down into the cut
-    c.add((box, np.clip(np.maximum(-e, b + deep - gaussian_filter(dome + roll, .06 / c.step)), -BAND, BAND)), .1 * soft)
+    off = px - c0
+    u = np.hypot(*off.T) / np.interp(np.arctan2(off[:, 1], off[:, 0]), np.sort(way), np.hypot(*q[:-1].T)[np.argsort(way)], period=2 * np.pi)
+    sunk = .12 + (deep - .12) * open_                                                                        # the ball: one dome, from the cut's floor or from just under the cheek
+    dome = (sunk + proud) * (1 - np.clip(u, 0, 1).reshape(one.shape) ** 2) ** .75 - sunk
+    lid = LID * np.cos(np.clip((e - .17) / .17, -1, 1) * np.pi / 2) ** 2 * np.clip(-far[..., 1] * 1.6 - .1, 0, 1)    # its upper lid: a soft fold along the top
+    c.add((box, np.clip(np.maximum(-e, b - gaussian_filter(dome + lid, .05 / c.step)), -BAND, BAND)), .26 * soft)
 
 
 def face(c):
@@ -193,6 +213,7 @@ def face(c):
         e = np.linspace(0, t[-1], 70)
         said = np.interp(t / t[-1], [q[0] for q in FOLD], [q[1] for q in FOLD])
         said[len(a) + 3:-len(b)] = np.maximum(deep, .3)[3:]
+        said = HOLLOW * np.tanh(said / HOLLOW)               # a gentle hollow: the dark in the photo is the duct's, not the fold's
         p = gaussian_filter1d(np.stack([np.interp(e, t, q) for q in p.T], 1), 2, axis=0, mode='nearest')
         p, n = c.onto(p)
         n = gaussian_filter1d(n, 4, axis=0, mode='nearest')
@@ -547,7 +568,6 @@ DISC = (-.79, 17.11, -10.42), (1.86, 1.98, 2.54), (0, -.52, .85)
 CORDS = [[(630, 296), (637, 340), (646, 390), (655, 440), (659, 468), (661, 486), (663, 503), (665, 517)], [(712, 296), (717, 340), (723, 390), (728, 440), (730, 466), (731, 484), (732, 502), (733, 517)]]
 
 
-DISC_PLANES = [(.3, .25, .9), (-.65, .1, .75), (.85, .2, .35), (-.2, .85, .5), (-.95, .15, -.1), (.75, .5, -.4)]
 
 
 def cobra(c):
@@ -566,10 +586,6 @@ def cobra(c):
     c.add(c.egg((-.79, 17.13, -10.12), (1.8, 1.98, 1.98), (1, 0, 0), up), .03)       # both profiles hold it fuller towards the head than one egg is
     c.add(c.egg(m, half, (1, 0, 0), up), .4)
     c.weld((-.76, 14.7, -9.4), (2.2, 1.1, 1.5), .9)
-    for n in DISC_PLANES:                                    # hammered, not turned: a few planes one just feels
-        n = np.array(n, float) / np.linalg.norm(n)
-        (p,), (n,) = c.onto((m + n * np.mean(half))[None])
-        c.facet(p, n, .05, r=1.3, soft=.1, within=.75)
     for v, px, x in (('L', (1140, 212), .9), ('R', (247, 250), -2.4)):       # no box under the disc: the head's corners run into the stem
         c.iron(place.on(v, [px], 0, x)[0], 1.9, .5)
     # eyes: a flat almond set into the side of the head, a ring cut in it, a bead in the ring

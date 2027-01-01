@@ -355,7 +355,7 @@ def eyes(c, coarse, skin):
         form.eye(cut, bare, v, *deep)
     for v, (_, *deep) in form.EYE.items():
         now, plain.f = plain.f, bare
-        at = form.at(plain, v, np.vstack([form.TRENCH[v], form.DUCT[v]]))[0]
+        at = form.at(plain, v, np.vstack([form.TRENCH[v], form.duct(v)]))[0]
         plain.f = now
         box = c.region(at.min(0) - 2., at.max(0) + 2.)[0]
         low = c.lo + np.array([b.start for b in box]) * c.step
