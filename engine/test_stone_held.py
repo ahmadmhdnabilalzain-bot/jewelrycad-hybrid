@@ -300,3 +300,13 @@ for stones_, n in (([RUBY], 1), ([RUBY, MARQ], 2)):
                      for v in (0.009, 0.011))
     assert under_ == [] and len(over_) == 1, (n, under_, over_)
 print("refusal limit, both sides: OK")
+
+# a thick wall (a tray, a collar): only a lip beside the stone is pushed, the rest of the wall stays where it was cast
+thick_ = plate + ring_(1.52, 3.4, -0.01, 0.8)
+cast_, shut_, row, over_ = pushed_over(thick_, RUBY)
+assert over_["share"] == 1.0 and over_["by_mm"] >= 0.08, over_
+a_, b_ = S.trimesh_to_manifold(cast_), S.trimesh_to_manifold(shut_)
+far_ = ring_(1.5 + claws.LIP_BAND_MM + 0.05, 4.4, -1.0, 2.0)
+assert ((a_ ^ far_) - (b_ ^ far_)).volume() + ((b_ ^ far_) - (a_ ^ far_)).volume() < 2e-3, "metal moved far from the girdle"
+assert b_.genus() == a_.genus() and len(b_.decompose()) == 1, (a_.genus(), b_.genus())
+print("thick wall, only the lip: OK")
