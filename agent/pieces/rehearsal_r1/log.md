@@ -88,3 +88,8 @@ Same piece yes in both weights, luxury not yet.
 - Box edges 0.28 to 0.68 mm. Corners shaped apart from the edges kept a small flat; one ball for both has none. The border's groove loses under 0.1 mm at its outer lip.
 - Sheet: both walls declared, so no open line; `split.sheet` leaves out the stone steps when a piece has no stones.
 - The spec sheet's wall line read 0.61 mm at the light box's sharp solid lower edge; with the edge rolled over it reads 1.0 mm.
+
+## After the judges' yes: papers only (castings unchanged to the last vertex)
+- Bezel bushes closed at the inner end, with a vent. Open, they let a loose pin slide into the hollow box and free the bezel.
+- The light sheet said the wire lies on a solid core: one sentence served both weights. It now gives the 0.65 to 0.7 mm between wire valley and hollow.
+- Ream the holes to the tube (castings shrink); how a repairer opens the ring; only the finger keeps a face up.

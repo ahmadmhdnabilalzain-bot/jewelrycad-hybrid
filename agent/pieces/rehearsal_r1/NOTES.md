@@ -1,6 +1,6 @@
 # rehearsal_r1: swivel signet ring
 
-**Both weights signed (31 December 2026).** Four judges saw earlier builds, none this one: see Judging. Pictures: `own_render.png`,
+**Both weights signed (31 December 2026); the papers and the bezel bushes changed after that and wait for the next signing. The castings are the signed ones.** Judges 4 and 2 said yes to the signed build, both weights. Four cards on earlier builds: see Judging. Pictures: `own_render.png`,
 `knob_before_after.png`.
 
 Photo (CC0, by Shonagon): [ring of Horemheb, Louvre](https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Bague_d%27Horemheb_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_%C3%A9gyptiennes_N_747_%3B_LP_631.jpg/1280px-Bague_d%27Horemheb_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_%C3%A9gyptiennes_N_747_%3B_LP_631.jpg),
@@ -19,7 +19,8 @@ Two castings and bought parts (pins, bushes, washers), all in `build.py` (one bu
 - **Knobs**: one blended body; the foot draws in to the arm's end and the turns of wire run on to its inner edge, all round.
 - **Pins**: 1.2 mm hard 18k wire, left 6.7 mm, right 6.3 mm, 1.3 mm bores, fixed at the outer end only by laser.
 - **Bushes**: 18k tube, 3.4 x 1.3 x 2.5 mm in each end of the bezel; light also 3.0 x 1.3 x 2.0 mm in each knob. They close the ways out of
-  the hollows and carry the pins; those of the bezel are lasered in and declared (`Order.bushes`).
+  the hollows and carry the pins; those of the bezel are lasered in and declared (`Order.bushes`). A bezel bush is
+  closed at its inner end (0.5 mm floor, 0.5 mm vent so that the hollow is not sealed): a pin whose weld fails goes 0.10 mm inward, not into the box; `build` refuses more.
 - **Washers**: 2.4 x 1.3 x 0.3 mm between bezel and knobs: 0.10 mm of play a side instead of 0.40.
 
 ## How the photo is read
@@ -103,3 +104,4 @@ piece yes, luxury not yet (tongue under each knob, holes in sight, box edges too
 - Shank and bezel are declared as the two castings (`Piece.castings`), in both weights.
 - Finishing: both castings are polished apart, before the pins; the hollow is not polished.
 - Nothing has been cast.
+- Not signed yet: the sheet's finished weight must count every bought part: 80.83 g standard, 51.97 g light (`bench.split` on claude/night-parts). In `sign_off.json` it still counts only the bezel bushes.

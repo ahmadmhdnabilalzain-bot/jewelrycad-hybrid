@@ -23,7 +23,7 @@ from scipy.optimize import fsolve
 from skimage import measure
 
 import seats
-from bench import camera, rectify, relief
+from bench import camera, rectify, relief, swivel
 from bench.checklist import Order
 from bench.coil import loft
 from bench.piece import Piece, own_photo
@@ -70,7 +70,9 @@ KNOB_PLAY_MM = 0.40                   # beside the bezel, as wide as the photo's
 PIN_MM, PIN_BORE_MM = 1.2, 1.3
 WASHER_MM = (2.4, 0.30)               # wide, thick: one on each pin takes up the gap but 0.10 mm, the play designers leave round a hinge pin
 BOX_HOLE_MM, KNOB_HOLE_MM = 3.4, 3.0  # a hollow's ways out, on the pin's own axis: the knob covers a disc of 4.1 mm there however the bezel is turned
-BUSH_MM, KNOB_BUSH_MM = 2.5, 2.0      # length of the bush that closes each of them and carries the pin
+BUSH_MM, KNOB_BUSH_MM = 2.5, 2.0      # length of bore in the bush that closes each of them and carries the pin
+BUSH_FLOOR_MM, BUSH_VENT_MM = 0.5, 0.5  # the bezel bush's closed inner end, and its vent: a pin whose weld fails stays, the hollow still breathes
+PIN_PLAY_MM = 0.1                     # between a pin's tip and that floor
 ARM_WAY_MM = 2.06                     # from the knob's hole down into the arm
 SHELL_MM = 1.45                       # light shank: under the bar's plain skin
 THIN_WALL_MM = 0.8, 0.65              # standard, light: the thinnest wall round a hollow, under a cut or a valley of the wire
@@ -768,7 +770,7 @@ def shank(light: bool) -> tuple[m3d.Manifold, m3d.Manifold]:
 
 def bushes() -> tuple:
     """(name, how it is fixed) of the two in the bezel."""
-    return tuple((f'bezel bush {side}, 18k yellow tube {BOX_HOLE_MM:g} x {PIN_BORE_MM:g} x {BUSH_MM:g} mm', 'lasered') for side in ('left', 'right'))
+    return tuple((f'bezel bush {side}, 18k yellow tube {BOX_HOLE_MM:g} x {PIN_BORE_MM:g} x {BUSH_MM + BUSH_FLOOR_MM:g} mm, inner end closed by a {BUSH_FLOOR_MM:g} mm floor with a {BUSH_VENT_MM:g} mm vent', 'lasered') for side in ('left', 'right'))
 
 
 def pins(light: bool) -> tuple:
@@ -781,9 +783,11 @@ def pins(light: bool) -> tuple:
     def tube(x0, x1, d):
         return _cylinder_x(min(x0, x1), max(x0, x1), PIVOT_Z, d) - _cylinder_x(min(x0, x1) - 1, max(x0, x1) + 1, PIVOT_Z, PIN_BORE_MM)
     for name, side, outer, end in (('left', -1, left + 0.30, BOX_X[0]), ('right', 1, right - 0.30, BOX_X[1])):
-        tip, face, gap = end - side * (BUSH_MM - 0.1), end + side * KNOB_PLAY_MM, end + side * KNOB_PLAY_MM / 2
+        tip, face, gap = end - side * (BUSH_MM - PIN_PLAY_MM), end + side * KNOB_PLAY_MM, end + side * KNOB_PLAY_MM / 2
         pin = _cylinder_x(min(outer, tip), max(outer, tip), PIVOT_Z, PIN_MM)
         bush = tube(end, end - side * BUSH_MM, BOX_HOLE_MM - 0.06)
+        floor = sorted((end - side * BUSH_MM, end - side * (BUSH_MM + BUSH_FLOOR_MM)))
+        bush += _cylinder_x(*floor, PIVOT_Z, BOX_HOLE_MM - 0.06) - _cylinder_x(floor[0] - 1, floor[1] + 1, PIVOT_Z, BUSH_VENT_MM)
         said = [(f'pivot pin {name}, 18k yellow wire {PIN_MM:g} x {abs(outer - tip):.1f} mm', pin),
                 (bushes()[side > 0][0], bush),
                 (f'washer {name}, 18k yellow sheet {wide:g} x {PIN_BORE_MM:g} x {thick:g} mm', tube(gap - thick / 2, gap + thick / 2, wide))]
@@ -809,18 +813,21 @@ def _bench(light: bool) -> tuple:
             f'The bezel is hollow, {"walls 1.0 to 1.75 mm" if light else "walls 2.5 mm, ends 3.4 mm"} before engraving. Its way out is one {BOX_HOLE_MM:g} mm hole in each end, on the '
             f"pin's own axis, facing each other (the rule: two of 2 mm or more). Wash and blow the investment out straight through; go on only when light "
             'passes and the weight is right.',
-            f'Closing: press a bush into each {BOX_HOLE_MM:g} mm hole, flush with the end, and laser it all round from outside. No plug is needed: the bush fills the '
-            'hole, carries the pin, and the knob covers it however the bezel is turned.',
-            'Join: 1. Bushes in, lasered, filed flush and cleaned; pass a 1.3 mm drill through them. '
+            f'Closing: the castings shrink, so ream each hole to its tube ({BOX_HOLE_MM:g} mm in the bezel{f", {KNOB_HOLE_MM:g} mm in the knobs" if light else ""}), then press the bush in, flush, and laser it '
+            'all round from outside. In the bezel the closed end goes inward: if a weld ever fails the pin cannot slide into the box. Leave its vent open, or the hollow is '
+            'sealed and can burst when heated. The knob covers the bush however the bezel is turned.',
+            'Join: 1. Bushes in, lasered, filed flush and cleaned; clear the bores with a 1.3 mm drill, in the bezel only down to the floor. '
             '2. Washers on the bezel, bezel between the knobs, pins in from outside to 0.3 mm under the skin. 3. Fix each pin at its OUTER end only: laser, '
             'filling the hole flush with 18k; no torch. If it must be soldered, stop-off on pin, washers and bezel: solder that runs inward freezes the bezel. '
             '4. File and polish the filled ends. 5. Turn the bezel a full round.',
             f'End play: the gap beside the bezel is {KNOB_PLAY_MM:g} mm as in the original; the {thick:g} mm washer leaves {KNOB_PLAY_MM - thick:.2f} mm a side, '
             'the play our hinge pins have (2.0 in 2.21). After polishing choose washers of 0.25 to 0.35 mm that bring it back to that.',
-            'For the wearer: the bezel turns freely, it does not click or lock. Take the ring off to turn it: its edges pass 15.0 mm above the foot. '
+            'For the wearer: the bezel turns freely, it does not click or lock: only the finger keeps a face up. Take the ring off to turn it: its edges pass 15.0 mm above the foot. '
             'With the name on top the opening is 18.1 mm high, with the crocodile on top 16.5 mm, so it sits tighter.',
-            'Thin on purpose: turns of the wire about 0.5 mm across at their crowns, on a solid core; a 0.4 mm bar between two cuts by the right end of '
-            'the name. Polish both lightly.',
+            'For a repairer: once the pins are welded the bezel comes out only by drilling the pins, from the outer side of each knob.',
+            'Thin on purpose: turns of the wire about 0.5 mm across at their crowns, '
+            + ('with 0.65 to 0.7 mm of metal between a wire valley and the hollow under both knobs, at (12.70, -0.39, 10.60) and (-13.95, 0.02, 10.81)' if light else 'on a solid core')
+            + '; a 0.4 mm bar between two cuts by the right end of the name. Polish both lightly.',
             'The cuts of both engraved faces and the valleys of the wire keep a brown patina; the rest is bright. The photo does not show the other two '
             'long sides: they are plain here; ask the customer.')
     if light:
@@ -829,7 +836,7 @@ def _bench(light: bool) -> tuple:
             f'same way; the way from there into the arm is {ARM_WAY_MM:g} mm. Tilt the pattern to drain it. The cores hang on their two ways out alone: ask the caster first.',
             'Feeders: bezel, two 3 mm gates on the plain underside, 10 mm either side of the middle; shank, 3 mm on each knob face above the hole and one on the foot.')
     return said + (
-        'WEIGHT: the hidden core takes about 12 g out of the bezel (48 g solid, 36 g now); ring about 80 g instead of 92. Nothing outside changes. A solid box is possible '
+        'WEIGHT: the hidden core takes about 12 g out of the bezel (48 g solid, 36 g now); castings about 80 g instead of 92. Nothing outside changes. A solid box is possible '
         'on request, with feeders the caster works out.',
         'Feeders: bezel, two 4 mm gates on the plain underside, 7 mm either side of the middle, never on an engraved face; shank, one 8 mm gate on the foot, finger side. '
         'The core hangs on its two ways out alone: ask the caster first.')
@@ -843,10 +850,14 @@ def build(photo: Path, light: bool = False) -> Piece:
     head, body = seats.manifold_to_trimesh(head.translate((0, 0, PIVOT_Z))), seats.manifold_to_trimesh(body)
     if len(body.split(only_watertight=False)) != 1:
         raise ValueError('a knob has come away from its arm')
+    bought = pins(light)
+    for name, pin in bought:
+        if name.startswith('pivot pin') and (far := swivel.slides_in(pin, [head, *(m for n, m in bought if n.startswith('bezel bush'))])) > PIN_PLAY_MM + 0.001:
+            raise ValueError(f'{name}: {far:.2f} mm inward before it is stopped, {PIN_PLAY_MM:g} mm is its play')
     castings = sorted([head, body], key=lambda m: tuple(m.bounds.mean(0).round(3)))
     poses = tuple(_about_pivot(TURN_DEG) if m is head else np.eye(4) for m in castings)
     order = Order('ring', karat='18k', colour='yellow', inner_diameter_mm=BORE_MM, bodies=2, swivel=True, bushes=bushes(), design='rehearsal_r1',
                   wall_mm=THIN_WALL_MM[light], hollow='hollow shank and bezel, two ways out each' if light else 'hollow bezel, two ways out')
-    return Piece(metal=trimesh.util.concatenate(castings), stones=[], order=order, camera=_camera(), photo_stones=[], findings=pins(light),
+    return Piece(metal=trimesh.util.concatenate(castings), stones=[], order=order, camera=_camera(), photo_stones=[], findings=bought,
                  plated=tuple(plated), poses=poses, castings=(('shank', body), ('bezel', head)),
                  remarks=_bench(light))
