@@ -4538,3 +4538,21 @@ questions:
   times: 0
   improvised: ''
   status: open
+- question: "A claw cast upright over the stone's edge has a foot in the seat. How deep may the setter's bur follow it, how much wider than the stone does it cut, and how thin may the claw be left before it counts as cut through?"
+  proposal: as deep as the finished seat touches the stone and at most half the pavilion; 0.1 mm wider; under 0.1 mm is cut through; our judgement, no source (engine/bench/claws.py)
+  matters: stone lost
+  kind: claw-set stones
+  to_close: a setter's word, or a test claw cut at the bench
+  times: 1
+  improvised: glbr0031, 124 claws
+  status: open
+- row: hoop_click_fitting
+  question: Which bought gold click catch goes into a huggie or small hoop, and what are its length, height, width and post size?
+  proposal: a catch 1.4 x 1.4 x 2.0 mm for a 0.8 mm post in a seat open toward the ear (engine/cad/earring_hoop.py FIT_SIZE),
+    declared, not measured. Rio Grande's joint, catch and post set 695699GP is silver and publishes no joint or catch size.
+  matters: does not fit
+  kind: earring
+  to_close: a findings maker's drawing of a gold hoop catch, or one bought and measured
+  times: 0
+  improvised: ''
+  status: open
