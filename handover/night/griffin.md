@@ -5,7 +5,7 @@ Branch `claude/night-griffin`. Code and sources: `analysis/opus_sculptor_griffin
 ## State
 - Judge 4 on `78b577e7`: same animal yes, same hand and luxury **not yet**: right forms, but edges like warm wax. **The surface has been recut since; the lead finds it the best of the project, no judge has seen it.** After the lead's look: ears traced tooth by tooth, eye rings flat bands.
 - Recut, forms kept: crest hair stroke by stroke, tuft planes, facets on both ear rims, chevrons on the left ear, cheek creases as wires, brow edges, irregular blows below, torn neck end. The left cheek's extra lobe is gone.
-- All four castings "castable", nothing failing, 10 of 10 printers and 10 of 10 casting machines, signed on `84e7aaa5` (lead's `7d4cb77e`); signing again on merge `f030ab06` (lead's `11c1dd7b`, sheet names both ears): 18k passed, the others still running. Pictures not redrawn yet.
+- All four castings "castable", nothing failing, 10 of 10 printers and 10 of 10 casting machines, signed on merge `f030ab06` (lead's `11c1dd7b`). Later tips change `checklist.py`: not signed on those.
 - For the judges: `sheet_{front,right,left,back}.jpg` (photo beside the 18k metal, same camera), near: `handwork_crest_ears.jpg`, `handwork_face.jpg`, `ruff_back_right.jpg`; what the recut changed: `cut_before_after.jpg`; do the edges survive into the file: `section_18k.png`.
 
 ## Metal (25.96 x 18.62 x 19.97 mm; museum 25.4 x 19.1 x 20.6)

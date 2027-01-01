@@ -143,7 +143,7 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
     35a591f9b55228cec16213576c759c1fd99db5f990ca009ae38f366fc6bbf1c5  18k_light.stl
     26d807ff2cea6b0bf9017798be22011b5355e638b06ef5473465f152453ef399  22k.stl
     50e254f43139c6a093f156d46317f92873a243289745fbab50aa9dff32ff174e  22k_light.stl
-Each made once from zero in a fresh checkout; a second 18k from zero, to compare, is running.
+18k was made twice from zero in a fresh checkout, the same to the last bit; the other three once.
 
     $P way_out.py $W/cast_18k.npz       # the widest ball that passes the neck
     $P sheets.py $W photos metal_18k    # the four sheets from the metal itself
