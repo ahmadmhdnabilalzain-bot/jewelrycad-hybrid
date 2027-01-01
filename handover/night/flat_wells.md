@@ -1,4 +1,4 @@
-# Flat blind wells: the tool's table (`flat_wells.py`, `test_flat_wells.py`). Nothing refuses; the lead's call.
+# Flat blind wells: the tool's table (`flat_wells.py`, `flat_wells_plants.py`). Nothing refuses; the lead's call.
 
 `check_blind_wells` reads round floors only. Depth rule used: at most twice the NARROW side (workshop.yaml: "depth at
 most twice the width"; no pool row speaks of 4 x area / perimeter). The two rules differ on one stored piece (r5).

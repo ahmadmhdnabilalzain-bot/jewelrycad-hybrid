@@ -1,4 +1,4 @@
-"""Planted pairs for `flat_wells.py`: PYTHONPATH=engine uv run --no-sync python handover/night/test_flat_wells.py"""
+"""Planted pairs for `flat_wells.py`: PYTHONPATH=engine uv run --no-sync python handover/night/flat_wells_plants.py"""
 import final_check as F
 import flat_wells as W
 
