@@ -9,6 +9,7 @@ import json
 import sys
 
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, label, map_coordinates, spline_filter
 from scipy.spatial import cKDTree
 
@@ -119,8 +120,8 @@ def dense(p, *more, step=.02):
     return [np.stack([np.interp(e, t, k) for k in p.T], 1), *(np.interp(e, t, np.broadcast_to(m, len(t))) for m in more), e]
 
 
-UNDER = {'+': 884, '-': 878}     # front photo, row of the first cut under each ear
-RIB = .17                       # mm deep on the faces where the pitch is .6 or more, half of it on the outer curve; the worn original keeps .03 to .1 on its outline
+UNDER = {'+': 876, '-': 870}     # front photo, row of the first cut under each ear
+RIB = .19                       # mm deep where the pitch is .6 or more, never under three quarters of it; the original, worn, keeps .03 to .1 on its outline
 
 
 def lines(c, sign):
@@ -153,7 +154,7 @@ def lines(c, sign):
     bend = gaussian_filter1d(np.gradient(gaussian_filter1d(d, 30, axis=0), f, axis=0), 60, axis=0)
     outer = -(way * (bend / np.maximum(np.linalg.norm(bend, axis=1, keepdims=True), .05))[k]).sum(-1)
     under = np.clip(-way[..., 1] * 1.5 - .5, 0, 1) * np.clip((s - f[-1] + 20) / 4, 0, 1)
-    on = on * (1 - .7 * np.maximum(np.clip(outer * 1.6 - .6, 0, 1), under)) * (1 + hand(n * 1.3 + u / 60, 25, .16))        # crisp on the faces, shallow on the outer curve: there they are the outline, in the photo nearly smooth
+    on = on * (1 - .1 * np.maximum(np.clip(outer * 1.6 - .6, 0, 1), under)) * (1 + hand(n * 1.3 + u / 60, 25, .1))        # one height all round: the worn original is flatter on its outer curve, a new piece is not
     own = c.swept(line, n1, n2, reach)                       # the horn alone: where solder, ear or skull lie over it there is no groove
     own = map_coordinates(own[1], ((p - c.lo) / c.step - [k.start for k in own[0]]).reshape(-1, 3).T, order=1, mode='nearest').reshape(s.shape)
     ridge, inner = (np.stack([((e - line) * n).sum(1) for n in (n1, n2)], 1) for e in edge)        # the plain face: grooves end at its ridge, the edge stays whole
@@ -168,9 +169,9 @@ def lines(c, sign):
     face = np.clip((-near - .1) / .24, 0, 1)
     face = np.where(top & (near < wide + .6) | ~top, np.where(top, face, 1), np.clip((near - wide - .6) / .5, 0, 1))
     y = (form.CAM['F'].project(p.reshape(-1, 3))[0][:, 1] - _AT['F'][1]).reshape(s.shape)
-    below = np.clip((y - UNDER[sign]) / 6, 0, 1)             # under the ears the cuts go on over the solder, up to close under the rim
+    below = np.clip((y - UNDER[sign]) / 4, 0, 1)             # under the ears the cuts go on over the solder, up to close under the rim
     on = on * face * np.clip((.4 + 2.2 * below - own) / .4, 0, 1)
-    fade = np.clip((y - UNDER[sign]) / 16, 0, 1)             # in front they grow out of the solder: thin and shallow first, no blunt heads
+    fade = np.clip((y - UNDER[sign]) / 7, 0, 1)             # in front they grow out of the solder: thin and shallow first, no blunt heads
     on = on * (1 - np.clip(way[..., 2] * 4 + .5, 0, 1) * np.clip((s - f[-1] + 24) / 3, 0, 1) * (1 - fade * fade * (3 - 2 * fade)))
     for groove in on:                                        # no stubs: a piece under 35 degrees long is left out
         part, many = label(groove > .15)
@@ -207,13 +208,34 @@ def off_ears(p):
     return np.clip(-np.minimum(np.minimum(np.abs(p[:, 0]) - 8.5, np.minimum(.5 * p[:, 1] + 2.2, .6 - p[:, 1])), p[:, 2] + back) / .3, 0, 1)
 
 
+# under each ear the horn's own grooves fan out steeply; the front photo has them nearly level, close under the solder. Groove: the place where it comes round on to the front
+# (degrees on the horn, as in ribs.json), then its way across the front face, photo pixels
+BENT = {'+': {34: (188, [(1186, 957), (1150, 938), (1118, 927), (1082, 917)]), 35: (192, [(1176, 972), (1145, 954), (1110, 939), (1078, 929), (1054, 926)])},
+        '-': {33: (126, [(209, 937), (228, 922), (250, 911)]), 34: (128, [(219, 951), (240, 934), (268, 920), (292, 914), (316, 913)])}}
+
+
+def bent(coarse, sign, j, p, on, apart):
+    """Groove j from its side on to the front face by the photo's line: one line, its depth and its room. It runs out at its end."""
+    (at, px), k = BENT[sign][j], 1 if sign == '+' else -1
+    side = slice(0, at) if k > 0 else slice(at, None)
+    q, a, b = (np.asarray(e[side])[::k] for e in (p, on, apart))
+    front = np.array(px, float)
+    way = PchipInterpolator(front[:, 0] * -k, front[:, 1])
+    e = np.linspace(front[0, 0] * -k, front[-1, 0] * -k, 60)
+    f = form.at(coarse, 'F', np.stack([e * -k, way(e)], 1))[0]
+    q, n = np.vstack([q, f]), len(q)
+    q, b, far = dense(q, np.r_[b, np.full(len(f), .48)])
+    a = np.interp(far, np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.vstack([p[side][::k], f]), axis=0), axis=1))], np.r_[a, np.ones(len(f))])
+    return coarse_onto(coarse, gaussian_filter1d(q, 9, axis=0, mode='nearest')), a * np.clip((far[-1] - far) / .6, 0, 1), b
+
+
 def horn_ribs(c, coarse, skin):
     for sign in '+-':
         p, on, apart, brim, much = lines(coarse, sign)
         places, high, wide = [], [], []
-        for q, a, b in zip(p, on, apart):
-            q, a, b, _ = dense(q, a, b)
-            places.append(q), high.append(-RIB * a * np.clip(b / .6, .5, 1)), wide.append(np.clip(.52 * b, .2, .42))          # each cut opens as far as the crest of the next rib: round cords, not flat bands
+        for j, (q, a, b) in enumerate(zip(p, on, apart)):
+            q, a, b = bent(coarse, sign, j, q, a, b) if j in BENT[sign] else dense(q, a, b)[:3]
+            places.append(q), high.append(-RIB * a * np.clip(b / .6, .8, 1)), wide.append(np.clip(.52 * b, .2, .42))          # each cut opens as far as the crest of the next rib: round cords, not flat bands
         relief(c, skin, places, high, wide, where=off_ears, shape=cord)
         for e, high in zip(brim, (.11, .08)):               # the plain face is a channel between two raised edges
             q, h, _ = dense(e, much)
