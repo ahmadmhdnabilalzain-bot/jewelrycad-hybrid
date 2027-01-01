@@ -571,6 +571,7 @@ def tongue(pressed: float = 0.0) -> m3d.Manifold:
 BUTTON_S, BUTTON_R = (SEAM[0] + SEAM[1]) / 2, SPRING + THICK / 2 + 0.15
 
 
+@functools.cache
 def button() -> m3d.Manifold:
     """The thumb piece over the seam: a ribbed shell on a bowed foot, and the stem that fills its slot in the box."""
     z, y = BUTTON_R, BOX_Y + BUTTON_UP

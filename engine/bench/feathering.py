@@ -177,7 +177,8 @@ def layered(leaves, rim_px: float, clear_px: float = 0.0, tip_share: float = 0.0
 class _Relief:
     """mm over the old skin for each photo pixel: `leaves` lapped like shingles, the first on top."""
 
-    def __init__(self, leaves, lift: float, rim_px: float, px_per_mm: float, tip_share: float = 0.0, barb_share: float = BARB_SHARE):
+    def __init__(self, leaves, lift: float, rim_px: float, px_per_mm: float, tip_share: float = 0.0, barb_share: float = BARB_SHARE,
+                 chased: bool = False):
         every = np.vstack([q for _, q in leaves])
         pad = 1.0 * px_per_mm
         self.lo = np.floor(every.min(0) - pad)
@@ -201,7 +202,7 @@ class _Relief:
                 at.reshape(-1, 2)).reshape(u.shape)
             edge = ndimage.distance_transform_edt(bed)
             barbs = barb_share * (0.5 - 0.5 * np.cos(2 * np.pi * aside / (BARB_MM * px_per_mm)))
-            sunk = barbs if name is None else RIM_PROUD * (edge > rim_px)
+            sunk = barbs if name is None else np.where(edge > rim_px, RIM_PROUD, barbs * chased)        # chased: the graver runs over the rims too
             h = lift * (ROOT_SHARE + (1 - ROOT_SHARE - KEEL) * along + KEEL * keel - sunk)
             window = (slice(a[1], b[1]), slice(a[0], b[0]))
             height[window] = np.where(on, h, height[window])
@@ -336,7 +337,7 @@ def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth
     for side, laid in ((1, leaves), (-1, back)):
         if len(laid):
             here = skin.facing * side > 0
-            relief = _Relief(laid, lift, rim_mm * cam.px_per_mm, cam.px_per_mm, tip_share, barb_share)
+            relief = _Relief(laid, lift, rim_mm * cam.px_per_mm, cam.px_per_mm, tip_share, barb_share, pointed == 2)
             high[here] = relief.at(skin.px[here], sharp[here])
             lines[here] = relief.barbs(skin.px[here])
     raised = skin.raised(high)

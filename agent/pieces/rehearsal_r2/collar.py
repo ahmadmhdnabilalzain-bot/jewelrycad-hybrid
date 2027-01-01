@@ -37,9 +37,9 @@ CELLS = [
     (G, (902, 1056), (930, 1084), (950, 1120), (956, 1170), (968, 1220), (962, 1258), (947, 1282), (930, 1240), (910, 1190), (890, 1140), (878, 1096)),
     (G, (152, 1166), (160, 1195), (156, 1240), (135, 1272), (100, 1310), (46, 1342), (50, 1305), (80, 1265), (100, 1226)),
     (B, (246, 1168), (290, 1182), (292, 1225), (284, 1260), (236, 1280), (202, 1272), (176, 1256), (210, 1215)),
-    (G, (236, 1296), (226, 1320), (198, 1350), (164, 1398), (154, 1380), (153, 1345), (166, 1302), (190, 1298)),
-    (G, (398, 1212), (440, 1234), (446, 1266), (426, 1300), (400, 1332), (365, 1352), (344, 1366), (326, 1340), (318, 1310), (336, 1275), (360, 1236)),
-    (G, (528, 1186), (546, 1214), (556, 1260), (536, 1300), (510, 1340), (490, 1375), (466, 1400), (458, 1345), (450, 1310), (460, 1260), (480, 1220)),
+    (G, (236, 1296), (226, 1320), (200, 1346), (172, 1374), (156, 1364), (153, 1338), (166, 1302), (190, 1298)),
+    (G, (398, 1212), (440, 1234), (446, 1266), (426, 1300), (402, 1322), (366, 1338), (344, 1346), (328, 1332), (318, 1310), (336, 1275), (360, 1236)),
+    (G, (528, 1186), (546, 1214), (556, 1260), (536, 1300), (516, 1322), (492, 1340), (470, 1350), (460, 1328), (450, 1310), (460, 1260), (480, 1220)),
     (G, (634, 1232), (664, 1242), (680, 1275), (684, 1300), (648, 1322), (612, 1308), (602, 1272), (610, 1242)),
     (G, (764, 1236), (792, 1246), (812, 1275), (808, 1320), (795, 1355), (772, 1398), (752, 1376), (738, 1330), (728, 1285), (742, 1246)),
     (G, (872, 1220), (906, 1236), (930, 1275), (938, 1320), (926, 1370), (896, 1420), (878, 1410), (862, 1380), (855, 1320), (850, 1265)),
@@ -86,7 +86,9 @@ FRINGE = [
 FLAPS = [((560, 628), (604, 640), (634, 690), (628, 768), (606, 838), (580, 772), (556, 700)),
          ((700, 640), (652, 640), (626, 690), (624, 768), (614, 838), (656, 782), (690, 710))]
 RIM_MM = 0.245                                           # gold round a cell; drawn 0.22 left 0.236 standing, 0.25 is asked between two
-LAP_MM = 0.06                                            # the chased gold stays this far off the enamel: there the rim shows
+PART_MM = 0.14                                           # the cut between two teeth of bare gold
+LAP_MM = 0.035                                           # the chased gold stays this far off the enamel
+FULL_MM = 0.07                                           # a cell is cut so much larger all round than it is traced: the relief's soft edges take that again
 
 
 def shown(x, y) -> np.ndarray:
@@ -101,7 +103,7 @@ def _rooted(flow, line: np.ndarray) -> np.ndarray:
 
 def _cells() -> list[tuple[str, m3d.CrossSection]]:
     """(colour, cell) in shown px. Two nearer than the rim give way by halves along the line they share."""
-    drawn = [(c[0], feathering._shape(np.array([shown(*p) for p in c[1:]]))) for c in CELLS]
+    drawn = [(c[0], feathering._shape(np.array([shown(*p) for p in c[1:]])).offset(FULL_MM * PX_PER_MM, m3d.JoinType.Miter, 2.0)) for c in CELLS]
     need, out = (RIM_MM + feathering.STEP_CLEAR_MM) * PX_PER_MM, []
     for i, (colour, mine) in enumerate(drawn):
         for k, (_, other) in enumerate(drawn):
@@ -124,7 +126,8 @@ def front(flow) -> list:
     off = feathering._grown(enamel, LAP_MM * PX_PER_MM)
     out = [(None, np.array([shown(*p) for p in flap])) for flap in FLAPS]
     for line in (*TEETH, *TONGUES, *FRINGE):
-        left = [c for c in (feathering._shape(np.array([shown(*p) for p in line])) - off).decompose() if c.area() > (0.15 * PX_PER_MM) ** 2]
+        bare = feathering._shape(np.array([shown(*p) for p in line])).offset(-(PART_MM / 2 if line in TEETH else 0.0) * PX_PER_MM, m3d.JoinType.Miter, 4.0)
+        left = [c for c in (bare - off).decompose() if c.area() > (0.15 * PX_PER_MM) ** 2]
         out += [(None, _rooted(flow, np.array(max(c.to_polygons(), key=len)))) for c in left]
     for colour, cell in cells:
         line = np.array(max(feathering._grown(cell, RIM_MM * PX_PER_MM).to_polygons(), key=len))
