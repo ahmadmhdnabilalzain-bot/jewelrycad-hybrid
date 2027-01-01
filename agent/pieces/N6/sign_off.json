@@ -32,16 +32,8 @@
   "nicks not judged by measuring on: left (64%), right (65%), front (58%), back (58%), bottom (95%), top (70%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting",
   "cast as 2 files (casting_01, casting_02)",
   "part casting_01: 2 x 0.85 g (also casting_02)",
-  "finished whole 1.70 g: castings 1.70 g + solder about 0.00 g (our estimate: seam area x 0.1 mm), before polishing",
-  "polish: access at the joints of casting_01, casting_02: not measured",
-  "join: 1. cast each part",
-  "join: 2. clean the sprues and fit the parts dry",
-  "join: 3. pre-polish every face the joint will hide",
-  "join: 4. set the stones marked to be set before a part goes over them",
-  "join: 5. join: hang the moving parts on their pins and rings; a moving joint is never soldered (a jump ring is soldered at its own opening only)",
-  "join: 6. polish",
-  "join: 7. set the other stones",
-  "join: 8. finish: fit bought pins, springs and posts last"
+  "casting_01 and casting_02: the two of a pair, not joined to one another",
+  "finished whole 1.70 g: castings 1.70 g, before polishing"
  ],
  "faces": 852940,
  "size_mm": [
@@ -973,7 +965,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "2aac5f5fb485",
+ "rules": "4367a1c96e3b",
  "weight": {
   "cast_g": 1.697,
   "stones_g": 0.675,
@@ -1020,16 +1012,8 @@
    "nicks not judged by measuring on: left (70%), right (71%), front (64%), back (64%), bottom (94%), top (70%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting",
    "cast as 2 files (casting_01, casting_02)",
    "part casting_01: 2 x 0.83 g (also casting_02)",
-   "finished whole 1.65 g: castings 1.65 g + solder about 0.00 g (our estimate: seam area x 0.1 mm), before polishing",
-   "polish: access at the joints of casting_01, casting_02: not measured",
-   "join: 1. cast each part",
-   "join: 2. clean the sprues and fit the parts dry",
-   "join: 3. pre-polish every face the joint will hide",
-   "join: 4. set the stones marked to be set before a part goes over them",
-   "join: 5. join: hang the moving parts on their pins and rings; a moving joint is never soldered (a jump ring is soldered at its own opening only)",
-   "join: 6. polish",
-   "join: 7. set the other stones",
-   "join: 8. finish: fit bought pins, springs and posts last"
+   "casting_01 and casting_02: the two of a pair, not joined to one another",
+   "finished whole 1.65 g: castings 1.65 g, before polishing"
   ],
   "faces": 859268,
   "size_mm": [
@@ -1952,7 +1936,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "2aac5f5fb485",
+  "rules": "4367a1c96e3b",
   "weight": {
    "cast_g": 1.653,
    "stones_g": 0.675,
@@ -2065,8 +2049,8 @@
  "stamp": {
   "round": 4,
   "first_signed": "2026-12-30T19:19:38+00:00",
-  "signed": "2027-01-01T04:18:10+00:00",
-  "minutes": 1978.5,
-  "sign_minutes": 31.4
+  "signed": "2027-01-01T05:05:09+00:00",
+  "minutes": 2025.5,
+  "sign_minutes": 30.9
  }
 }
