@@ -76,10 +76,11 @@ class Walls:
     under: float                     # below the cells' floor
     head: float                      # a head's flanks and top, under its relief
     lip: float = .9                  # the flanks at the channel's mouth, which is seen from the wrist
+    floor: float = .7                # under a head, at the wrist; 1.0 at the slot's rim
     crown: float = .75               # below the cells' floor of the crown: one looks straight onto it between the arms
 
 
-WALLS = {'standard': Walls(.9, .75, 1.2), 'light': Walls(.65, .6, .95)}        # the light one is thinner only where no view sees it (bench.shown_loss)
+WALLS = {'standard': Walls(.9, .75, 1.2), 'light': Walls(.65, .6, .95, floor=.55)}        # the light one is thinner only where no view sees it (bench.shown_loss)
 
 
 def segments(diameter: float) -> int:
@@ -215,12 +216,12 @@ def both(m: m3d.Manifold) -> m3d.Manifold:
     return m + m.mirror((0, 0, 1))
 
 
-def heads(line: Line, neck: float, way: int, wall: float) -> tuple[m3d.Manifold, m3d.Manifold]:
+def heads(line: Line, neck: float, way: int, wall: float, floor: float) -> tuple[m3d.Manifold, m3d.Manifold]:
     """(the pair of lion heads from the neck ring at s = neck, snouts `way` along the line; the hollow in them). A head is one
     stiff piece, set square to the line just behind its ears."""
     p, t, n = line.frame(neck + way * SET_AT)
     out = []
-    hollow = lions.cavity(HEAD_WALL, wall)
+    hollow = lions.cavity(HEAD_WALL, wall, floor)
     for m in (union([lions.head(), lions.web()]), hollow):
         out.append(union([m.transform(np.column_stack([way * t, n, (0, 0, side), p - way * SET_AT * t + (0, 0, side * lions.HALF_W)]))
                           for side in (1, -1)]))
@@ -404,7 +405,7 @@ def arc_casting(line: Line, walls: Walls) -> tuple[m3d.Manifold, list]:
     neck, _, _ = plain_span(line)
     ss = stations(0, neck + .3)
     rails = both(loft(line, ss, rail_section()) - loft(line, stations(-.0, neck + .5), cell_trough()) - dots(line, DOT_PITCH / 2, neck))
-    lions_, caves = heads(line, neck, 1, HEAD_WALL)            # full in both versions: one looks into them past the hinge
+    lions_, caves = heads(line, neck, 1, HEAD_WALL, walls.floor)            # full in both versions: one looks into them past the hinge
     hollow = union([channel(line, 0, neck + .3, walls, walls.crown, (0, neck - FULL_BY)), caves - hinge_room(line, walls, 0)])
     half = hinged(line, union([rails, lions_]), -1, 0) - hollow
     metal, hollow = union([half, mirrored(half)]), hollow + mirrored(hollow)
@@ -462,8 +463,8 @@ def _arm(walls: Walls) -> tuple[m3d.Manifold, list]:
     _, s0, s1 = plain_span(line)
     rails = both(loft(line, stations(s0 - .3, s1 + .3), rail_section()) - loft(line, stations(s0 - .5, s1 + .5), cell_trough())
                  - dots(line, s0 + .2, s1))
-    first, cave = heads(line, s0, -1, walls.head)
-    last, cave_2 = heads(line, s1, 1, walls.head)
+    first, cave = heads(line, s0, -1, walls.head, walls.floor)
+    last, cave_2 = heads(line, s1, 1, walls.head, walls.floor)
     hollow = union([channel(line, s0 - .3, s1 + .3, walls, walls.under, (s0 + FULL_BY, s1 - FULL_BY)), cave - hinge_room(line, walls, 1), cave_2])
     metal = hinged(line, union([rails, first, last]), 1, 1) - hollow
     mid = (s0 + s1) / 2

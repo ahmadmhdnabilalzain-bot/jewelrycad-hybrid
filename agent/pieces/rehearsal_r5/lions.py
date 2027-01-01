@@ -33,8 +33,9 @@ BLUR = .02                   # over the grid at the end: .036 rolled the ridges 
 VALLEY = .07                 # radius of every valley's floor: unseen, and wide enough for a printer (0.17 at half depth, before 0.11)
 THIN_FROM = (1.6, -1.6)       # along, up: where a light head's wall begins to thin, over 1.2 mm
 PLEATS = 12                  # round an ear; 0.5 mm apart where it is widest
-SLOT = (1.36, 1.05, 5.1, 1.0, .45)      # the one opening at the wrist: its middle (the rail's own slot), half width, where its round end lies, the floor beside it, how far its rim is rounded
-WRIST = -4.2                 # where a head ends at the wrist
+SLOT = (1.36, 1.05, 5.1, .45)           # the one opening at the wrist: its middle (the rail's own slot), half width, where its round end lies, how far its rim is rounded
+SLOT_LIP = (1.0, .9)         # the floor is this thick at the slot's rim and thins out over so much
+WRIST, ARCH = -4.2, (3.3, -6.7, 2.75)     # where a head ends at the wrist, and the round arch in it: along, up, radius
 FACETS_MM = .0005           # facets that leave the skin by less are merged
 
 
@@ -210,7 +211,7 @@ def _masses(c: Clay) -> None:
     waist = 1.0 * np.clip(1 - ((u + 1.7) / 1.9) ** 2, 0, 1) + .9 * (u > -1.7) * np.clip((u + 1.7) / 1.9, 0, 1) ** 2
     foot = _smax(_smax(np.abs(a - 2.95) - (3.6 - .8 * waist), np.abs(q) - (3.85 - .8 * waist), .4), np.abs(u + 2.1) - 2.1, .3)
     c.add(foot, .9)
-    c.cut(np.hypot(a - 3.3, u + 6.7) - 2.75, .25)                                        # its arch at the wrist
+    c.cut(np.hypot(a - ARCH[0], u - ARCH[1]) - ARCH[2], .25)                                        # its arch at the wrist
 
 
 def _rod(c: Clay, points, radii, k):
@@ -335,7 +336,7 @@ def sill() -> m3d.Manifold:
 
 
 @lru_cache(4)
-def cavity(full: float, thin: float) -> m3d.Manifold:
+def cavity(full: float, thin: float, floor: float = .7) -> m3d.Manifold:
     """The hollow of a head: its skin `full` further in, running out to `thin` past THIN_FROM, open behind to the rail and below to the wrist, and open to its
     twin's hollow: two walls back to back would be one lump."""
     c = clay(plain=True)
@@ -354,11 +355,13 @@ def cavity(full: float, thin: float) -> m3d.Manifold:
     f = wall - deep[pad - ring:, pad:, pad:]
     # at the wrist a floor, and in it the rail's own slot carried on to a round end: one opening with one clean, rounded border
     a, u, q = np.moveaxis(c.p, -1, 0)
-    mid, half, end, floor, rim = SLOT
+    mid, half, end, rim = SLOT
     slot = np.where(a > end - half, np.hypot(a - end + half, q - mid), np.abs(q - mid)) - half
-    low_by = np.clip((WRIST + rim - u) / rim, 0, 1)
+    skin = np.maximum(WRIST, ARCH[1] + np.sqrt(np.maximum(ARCH[2] ** 2 - (a - ARCH[0]) ** 2, 0)))
+    low_by = np.clip((skin + rim - u) / rim, 0, 1)
+    low = skin + floor + np.maximum(SLOT_LIP[0] - floor, 0) * np.clip(1 - slot / SLOT_LIP[1], 0, 1)
     slot = slot - rim * (1 - np.sqrt(1 - low_by ** 2))
-    f = np.where(u > WRIST + floor + .5, f, np.minimum(_smax(np.maximum(f, WRIST + floor - u), -50 + 0 * u, .1), np.maximum(slot, f - 50 * (u < WRIST + floor))))
+    f = np.minimum(np.maximum(f, low - u), np.where(u < low + .1, slot, 5.))                 # the hollow over the floor, and the slot through it
     f, on = gaussian_filter(f, .12 / STEP), 9
     m = _solid(np.concatenate([np.repeat(f[2:3], on, 0), f[2:]]))         # on through the head's back: ending at it leaves a film
     return m.translate(((2 - on) * STEP, 0, 0)) - sill()
