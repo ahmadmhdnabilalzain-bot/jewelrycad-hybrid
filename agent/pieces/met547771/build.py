@@ -103,7 +103,7 @@ def build(photo: Path, light: bool = False) -> Piece:
     if closed:
         head, more = (sum(abs(m.volume) for m in some) * weight.density(order.karat, order.colour) / 1000 for some in ([cast], [m for _, m in closed]))
         remarks.append(f'weight: the casting {head:.2f} g, its two plugs fitted and filed {more:.2f} g, together {head + more:.2f} g. The plugs are drawn in the 3DM; '
-                       'plugs/ holds each as it is turned, with a grip to saw off, and as it sits')
+                       'plugs/ holds each as it is turned, with a grip to saw off, and as it sits, its seam full and filed')
     return Piece(cast, [], order, camera(), [], findings=closed, remarks=tuple(remarks))
 
 

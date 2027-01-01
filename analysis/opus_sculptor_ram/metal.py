@@ -12,6 +12,7 @@ import numpy as np
 import trimesh
 from scipy import ndimage
 from scipy.ndimage import gaussian_filter
+from scipy.optimize import brentq
 
 import castability
 import detail
@@ -28,10 +29,10 @@ THINNER = [((-.4, 3.3, -3.7), (3.2, 2.4, 4.6), .6), ((4.2, -1.3, -4.4), (2.2, 2.
            ((-5.6, .3, 2.1), (2.2, 2., 2.), .4)]           # and behind the left brow, whose lump the eye's cut parts from the wall
 DRAIN, WIDER = 2.2, .15        # mm at the room; the check asks for 2.0. The bore opens outwards, .15 mm of radius for each mm: 2.8 mm at the skin, so a turned plug wedges and cannot fall in
 AWAY = 0, -.755, -.656         # towards the chest when the amulet hangs from its loop (agent/pieces/met547771): the jaw lies flat on it
-# where the bore leaves the room, and which way out: high on the nape and under the jaw, 11 mm apart, with the core's own weight between them (4 and 15 mm
-# along the skull, the middle of the room at 6.2): the two necks hold the core of 25 mm, which on two necks 4.5 mm apart could tip. Nothing stands within
-# 4 mm of either mouth, so file and wheel reach both; the horns and the jaw hide them from every side but the chest
-DRAINS = (((.02, -3.77, -6.21), AWAY), ((.5, -10.15, 4.58), AWAY))
+# where the bore leaves the room, and which way out: low on the nape and under the jaw, 8 mm apart; on two necks 4.5 mm apart the core of 25 mm could tip.
+# 11 mm apart the nape's plug showed from below and above (bench.shown_loss): higher up the nape turns out from behind the jaw. Here no ray of the
+# photo, the front or the four sides meets either plug, only the chest's side does
+DRAINS = (((-.45, -5.76, -2.04), AWAY), ((.5, -10.15, 4.58), AWAY))
 PLAY = .02                     # mm all round between plug and bore as drawn: the taper closes it
 GRIP = 6., 3.                  # mm long, mm across: what the turned plug is held by, sawn off after the seam
 SLIT = .5                      # mm: no room lower than twice this, the investment would not wash out of it
@@ -95,6 +96,7 @@ def turned(profile, place, way):
     return m
 
 
+LIP = .125                     # mm: where the round edge of `joined` runs at half a right angle, as deep as it is wide
 PLUGS = ('nape plug', 'jaw plug')                             # in DRAINS' order
 
 
@@ -106,7 +108,7 @@ def rod(name, long):
 
 
 def plugs(solid):
-    """[(name, as it is turned, as it sits with its grip gone and filed to the skin)]: the two taper plugs that close the drains. `solid`: the field
+    """[(name, as it is turned, as it sits with its grip gone, its seam full and filed to the skin)]: the two taper plugs that close the drains. `solid`: the field
     whose skin they end in."""
     made = []
     for name, (a, d) in zip(PLUGS, DRAINS):
@@ -118,13 +120,19 @@ def plugs(solid):
         bore = lambda t: DRAIN / 2 + WIDER * t - PLAY
         t = np.arange(.5, 3.01, .01)
 
-        def skin_at(q):                                      # mm along the bore where its skin lies, q of the way from the middle to the edge
-            at = np.array(a) + t[:, None, None] * d + (q * bore(t))[:, None, None] * round_
+        def under(r, deep=0.):                               # mm along the bore, at the 96 places round, where the piece's skin lies `deep` mm over a place r(t) mm from its middle
+            at = np.array(a) + t[:, None, None] * d + r[:, None, None] * round_
             v = ndimage.map_coordinates(solid.field, ((at - solid.lo) / solid.step).reshape(-1, 3).T, order=1).reshape(len(t), 96)
-            return t[np.argmax(v > 0, axis=0)]
-        tops = [(skin_at(q), q) for q in np.linspace(1, .05, 20)]
+            return t[np.argmax(v > -deep, axis=0)]
+        # the seam is run full and filed: the plug as it sits follows the round edge that `joined` gives the bore, (deep, out) mm, out to where less than .02 is open
+        out = np.array([.34, .29, .25, .21, .18, .15, LIP])
+        near = np.array([brentq(lambda y: joined(-y, -x), 0, x) for x in out])
+        edge = [(.5, 0.), *zip(out, near), *zip(np.maximum(near[-2::-1] - PLAY, .004), out[-2::-1])]
+        seam = [(under(bore(t) + o, deep), o) for deep, o in edge]
+        seam.append((under(bore(t) + out[0]), out[0]))
+        tops = [(under(q * bore(t)), q) for q in np.linspace(1, .05, 20)]
         long = float(max(h.max() for h, _ in tops))
-        sits = turned([(.4, bore(.4))] + [(h, q * bore(h)) for h, q in tops], a, d)
+        sits = turned([(.4, bore(.4))] + [(h, bore(h) + o) for h, o in seam] + [(h, q * bore(h)) for h, q in tops], a, d)
         made.append((name, rod(name, long), sits))
     return made
 
