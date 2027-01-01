@@ -213,6 +213,31 @@ def edge_score(pose: PhotoPose, rgb: np.ndarray, pts: np.ndarray, nrm: np.ndarra
     return float((a @ b) / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-12))
 
 
+EDGE_STEPS = (2.0, 1.0)  # degrees: how far round a candidate its interior edges are looked for
+
+
+def _edges_near(pose: PhotoPose, rgb: np.ndarray, pts: np.ndarray, dense: tuple) -> float:
+    """`edge_score` at its best within a few degrees of the pose. Interior edges blur out a few degrees off, and the
+    outline leaves a pose that far off: scored where it lies, the right pose can lose to a wrong one. The pose itself
+    stays where its outline put it."""
+    import copy
+    dense = tuple(a[::2] for a in dense)        # every second point: half the time, and the right pose still leads
+    best, view = edge_score(pose, rgb, *dense), pose.view
+    for step in EDGE_STEPS:
+        improved = True
+        while improved:
+            improved = False
+            for axis, sign in [(a, s) for a in range(3) for s in (1, -1)]:
+                near = copy.copy(pose)
+                near.view = tuple(v + sign * step * (k == axis) for k, v in enumerate(view))
+                near._box = _box(near.camera(pts), near.mask)
+                score = edge_score(near, rgb, *dense)
+                if score > best + 1e-3:
+                    best, view, improved = score, near.view, True
+                    break
+    return best
+
+
 POSE_ROLLS = list(range(-90, 91, 15))  # wider than judge.SIL_ROLLS: customer photos are not always upright
 
 
@@ -237,11 +262,27 @@ def _bank(pc: np.ndarray, res: int = 64) -> tuple[np.ndarray, list]:
     return np.stack(descs), params
 
 
+def _partners(view: tuple):
+    """The views whose outline may pass for this one's, on a piece near its own image: turned half round about one of
+    its axes, or mirrored in one of its planes and seen from behind (without perspective the depth does not show)."""
+    R = J.view_rotation(*view)
+    behind = np.diag((1.0, 1.0, -1.0))
+    for axis in range(3):
+        mirror = np.eye(3)
+        mirror[axis, axis] = -1.0
+        for M in (R @ -mirror, behind @ R @ mirror):
+            az = math.degrees(math.atan2(M[2, 0], M[2, 2]))
+            el = max(-89.0, min(89.0, math.degrees(math.asin(max(-1.0, min(1.0, M[2, 1]))))))
+            flat = M @ J.view_rotation(az, el).T
+            yield az, el, math.degrees(math.atan2(flat[1, 0], flat[0, 0]))
+
+
 def fit_pose(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha: np.ndarray | None = None,
              mask: np.ndarray | None = None, refine: bool = True, seed: int = 0, candidates: int = 6) -> PhotoPose:
     """The judge's photo-matched pose (judge.silhouette_match over judge.canonical_frame), refined by a local
     search over (az, el, roll) and, among the distinct silhouette matches that fit about as well, the one whose
-    interior edges agree best with the photo's (`edge_score`)."""
+    interior edges agree best with the photo's (`_edges_near`). The partners of the good ones (`_partners`) are tried
+    too: which of a pose and its mirror the outline picks is luck of the sample points."""
     pts, nrm = J.sample_surface(mesh, 60_000, seed)
     feats_ring = J.find_bore(pts)
     bore = feats_ring if J.classify_bore(pts, feats_ring).startswith("ring") else None
@@ -260,25 +301,43 @@ def fit_pose(mesh: trimesh.Trimesh, rgb: np.ndarray, alpha: np.ndarray | None = 
         Rv = J.view_rotation(*params[i])
         if all(_rot_angle(Rv, J.view_rotation(*params[j])) > 25 for j in picks):
             picks.append(i)
-    poses = []
-    dense = None
-    for i in picks:
-        view, iou = tuple(params[i]), float(ious[i])
+    fine = J._mask_desc(mask, REFINE_RES)
+
+    def settle(view: tuple, iou: float) -> PhotoPose:
         if refine:
-            view, iou = _refine_coarse(pc, view, J._mask_desc(mask, REFINE_RES))
+            view, iou = _refine_coarse(pc, view, fine)
         pose = PhotoPose(frame=F, centre=c, view=tuple(float(v) for v in view), iou=round(float(iou), 4),
                          mask=mask, is_ring=bore is not None, bore=bore)
         pose._box = _box(pose.camera(pts), mask)
         if refine:
             _refine_fine(pose, pts)
-        poses.append(pose)
+        return pose
+
+    poses = [settle(tuple(params[i]), float(ious[i])) for i in picks]
+    if refine:
+        top = max(p.photo_iou for p in poses)
+        for p in [p for p in poses if p.photo_iou >= top - 0.03]:
+            for view in _partners(p.view):
+                Rv = J.view_rotation(*view)
+                if any(_rot_angle(Rv, J.view_rotation(*q.view)) <= 25 for q in poses):
+                    continue
+                iou = _sil_iou(pc[:: max(1, len(pc) // 30000)], view, fine, REFINE_RES)
+                if iou >= ious[order[0]] - 0.08:
+                    poses.append(settle(view, iou))
+    dense = None
     if len(poses) == 1:
         return poses[0]
     best_iou = max(p.photo_iou for p in poses)
     if dense is None:
         dense = J.sample_surface(mesh, 300_000, seed + 1)
+    scored = {}
     for p in poses:
-        p.edge = edge_score(p, rgb, *dense) if p.photo_iou >= best_iou - 0.03 else -1.0
+        if p.photo_iou >= best_iou - 0.03:
+            if p.view not in scored:        # two picks often settle on one view
+                scored[p.view] = _edges_near(p, rgb, pts, dense)
+            p.edge = scored[p.view]
+        else:
+            p.edge = -1.0
     best = max(poses, key=lambda p: (p.edge, p.photo_iou))
     best.alternatives = [{"view": p.view, "photo_iou": p.photo_iou, "edge": round(p.edge, 4)} for p in poses]
     return best
