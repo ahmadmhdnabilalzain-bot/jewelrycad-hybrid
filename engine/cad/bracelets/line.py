@@ -196,7 +196,8 @@ def _tabbed(metal: m3d.Manifold, s: Setting, sign: int, distance: float, karat: 
     return metal + _bar(s, sign, distance, TAB_W, karat) + fitting.eye, fitting
 
 
-def _clasp(design: Design, baskets: list, axis_z: float):
+def _clasp(design: Design, baskets: list, axis_z: float, length: float | None = None, deck: float | None = None,
+           top: float | None = None):
     """The box clasp as read, along the bracelet: box (side "a") to -X, tongue to +X, origin at the mouth, wrist face
     level with the links' underside. None when no box clasp was read."""
     if "clasp.box" not in design.findings:
@@ -204,11 +205,69 @@ def _clasp(design: Design, baskets: list, axis_z: float):
     width = max(b.stone.dims[1] for b in baskets) + 0.3  # as wide as the girdle frame; the spring may raise it
     # the cast tongue holds at 18k only: below it the spring is made of cold worked sheet
     clasp = J.box_clasp(width, design.karat, safety=bool(design.findings & SAFETY_FINDINGS),
-                        made=delivered(design.karat) == "cold worked")
+                        made=delivered(design.karat) == "cold worked", length=length, deck=deck)
     clasp.dims["asked_width"] = width
     height = clasp.anchors["a"].thick
     z = axis_z - F.karat_value(ROOT_T, "flat", design.karat) / 2 + height / 2
+    if top is not None:  # a box with stones on it: its deck is level with the row, and it is deeper than the links
+        z = top - height / 2
     return clasp.placed(J.rotation_about((0, 0, 0), (0, 0, 1), -90)).placed(_shift(0.0, z))
+
+
+@lru_cache(maxsize=8)
+def _order_count(design: Design) -> int:
+    """The stones the order has: as many as its 18k bracelet, whose box carries none, sets."""
+    return len(build(replace(design, karat=18, light=False)).stones)
+
+
+def _deck(baskets: list, karat: int) -> tuple:
+    """(the deck's thickness, its top): a casting wall of floor under the deepest culet, up to just under the girdles."""
+    culet = min(seat.cutter(b.stone).bounding_box()[2] for b in baskets)
+    top = -0.05
+    return top - (culet - F.karat_value(F.RULES["box_wall"], "flat", karat)) + 0.05, top
+
+
+def _stones_on_box(design: Design, baskets: list, settings: tuple, bar: float, target: float, axis_z: float) -> tuple:
+    """(clasp, stones on its box, layout of the links): the box carries as many stones of the row as its length holds
+    at the links' pitch, longer where the links cannot take the rest of the order's count. Where the links stand too
+    far apart for that count at this length (heavy karats' knuckles), the most stones that fit, on the shortest box."""
+    total = _order_count(design)
+    deck, top = _deck(baskets, design.karat)
+    shortest_box = _clasp(design, baskets, axis_z, deck=deck, top=top).dims["box"][0]
+    pitch = 2 * sum(s.reach for s in settings) / len(settings) + bar
+    ends_ = 2 * max(b.half_length for b in baskets) + 0.2
+    fill = max(int((shortest_box - ends_) // pitch) + 1, 1)
+    best = None  # (stones, stones on the box, clasp, layout)
+    for k in range(fill, fill + 5):
+        clasp = _clasp(design, baskets, axis_z, length=max(shortest_box, (k - 1) * pitch + ends_), deck=deck, top=top)
+        run = target - _clasp_length(clasp)
+        room = _clasp_room(clasp, baskets, run)
+        links = len(_layout(settings, bar, run, room).settings)
+        if min(links + k, total) > (best[0] if best else 0):
+            layout = _layout(settings, bar, run, room, count=min(links, total - k))
+            best = (min(links + k, total), k, clasp, layout)
+        if best[0] == total:
+            break
+    return best[2], best[1], best[3]
+
+
+def _on_box(link: m3d.Manifold, clasp, box_at: float, baskets: list, layout: Layout, k: int) -> tuple:
+    """(the end link with its box's settings, their stones): the row's next k baskets on the box's deck, at its pitch."""
+    bb = clasp.body("box").solid.translate([float(box_at), 0, 0]).bounding_box()
+    middle, n = (bb[0] + bb[3]) / 2, len(layout.settings)
+    pitch = min((layout.centres[-1] - layout.centres[0]) / (n - 1),
+                (bb[3] - bb[0] - 2 * max(b.half_length for b in baskets) - 0.2) / max(k - 1, 1))
+    metal, seats_, stones = link, [], []
+    for i in range(k):
+        basket = baskets[(n + i) % len(baskets)]
+        x = middle + (i - (k - 1) / 2) * pitch
+        setting, stone = seat.placed(basket, x)
+        # the basket's gallery may not reach under the deck's floor, where the tongue runs
+        metal += setting.trim_by_plane((0, 0, 1), float(seat.cutter(basket.stone).bounding_box()[2]) - 0.3)
+        seats_.append(seat.cutter(basket.stone).translate([float(x), 0, 0]))
+        stones.append(stone)
+    metal -= J.base.union(seats_)
+    return seats.as_one(metal).simplify(SLIVER), stones
 
 
 def _clasp_length(clasp) -> float:
@@ -243,7 +302,7 @@ def _clasp_room(clasp, baskets: list, run: float) -> tuple:
     return tuple(reach)
 
 
-def _layout(settings: tuple, bar: float, run: float, room: tuple = (0.0, 0.0)) -> Layout:
+def _layout(settings: tuple, bar: float, run: float, room: tuple = (0.0, 0.0), count: int | None = None) -> Layout:
     """As many links as fit in `run`, cycling through `settings`; the rest is shared by the two end tabs.
     room: (lead, tail) kept clear of claws at the two ends."""
     def margins(chain) -> tuple:
@@ -255,8 +314,10 @@ def _layout(settings: tuple, bar: float, run: float, room: tuple = (0.0, 0.0)) -
         return sum(margins(chain)) + sum(a.reach + bar + b.reach for a, b in zip(chain, chain[1:]))
 
     n = 0
-    while shortest(n + 1) <= run:
+    while shortest(n + 1) <= run and n != count:
         n += 1
+    if count is not None and n < count:
+        raise BraceletError(f"line: a run of {run:.1f} mm holds {n} links, not {count}")
     if n < 2:
         raise BraceletError(f"line: a run of {run:.1f} mm holds {n} links, needs at least 2 "
                             f"(two links take {shortest(2):.1f} mm)")
@@ -326,15 +387,22 @@ def _build(design: Design, closed: float) -> Piece:
         settings = tuple(replace(s, light=not (design.kind == "line" and s.basket.stone.shape in SHOWS_ON_LINE))
                          for s in settings)
     clasp = _clasp(design, baskets, axis_z)
+    on_box, layout = 0, None
+    if clasp and clasp.dims.get("made"):  # the sheet tongue's longer box takes links: it carries their stones
+        clasp, on_box, layout = _stones_on_box(design, baskets, settings, bar, target, axis_z)
     closing = _clasp_length(clasp) if clasp else ends.closing_length(karat)
     run = target - closing
-    layout = _layout(settings, bar, run, _clasp_room(clasp, baskets, run) if clasp else (0.0, 0.0))
+    if layout is None:
+        layout = _layout(settings, bar, run, _clasp_room(clasp, baskets, run) if clasp else (0.0, 0.0))
     metals, *fittings = _links(layout, bar, karat, clasp)
     if clasp:  # the box closes the finish end, the tongue starts the run: one closed length apart
         a, b = (clasp.anchors[side].point[0] for side in "ab")
         for i, side, mouth in ((-1, "a", layout.run - CLASP_EMBED - a), (0, "b", CLASP_EMBED - b)):
             metals[i] = seats.as_one(clasp.placed(_shift(mouth, 0.0)).fuse(metals[i], side)).simplify(SLIVER)
         box_at = layout.run - CLASP_EMBED - a
+    crown = []
+    if on_box:
+        metals[-1], crown = _on_box(metals[-1], clasp, box_at, baskets, layout, on_box)
 
     names = [f"link_{i:02d}" for i in range(len(metals))]
     pins = [f"pin_{i:02d}" for i in range(len(layout.axes))]
@@ -355,11 +423,19 @@ def _build(design: Design, closed: float) -> Piece:
         (ring_a, ring_b) = fittings
         links += [(names[0], ring_a[0]), (names[-1], ring_b[0])]
         fitted, bought = [ring_a, ring_b], ends.bought(karat, design.findings)
-    stones = [seat.placed(s.basket, x)[1] for s, x in zip(layout.settings, layout.centres)]
+    stones = [seat.placed(s.basket, x)[1] for s, x in zip(layout.settings, layout.centres)] + crown
     said = _clasp_notes(clasp, karat) if clasp else []
+    if on_box:
+        below = layout.settings[0].basket.bottom - metals[-1].bounding_box()[2]
+        if len(stones) < _order_count(design):
+            said.append(f"the order's 18k count is {_order_count(design)} stones: at {design.karat}k the links stand "
+                        f"too far apart for it at this length, {len(stones)} fit")
+        said.append(f"the box carries {on_box} stones of the row on a solid deck over the tongue's room, {below:.1f} mm "
+                    "deeper than the links on the wrist side; set them with the tongue out, its laser soldering done "
+                    "first at the other end link")
     return Piece(design.kind, list(zip(names, metals)), layout.run + closing, target, stones, [*hardware, *fitted],
                  links, [*(dict(b, qty=b["qty"] * len(pins)) for b in joint.bought), *bought],
-                 _notes(design, layout, how) + said, soldered=soldered if clasp else [])
+                 _notes(design, layout, how, len(stones), on_box) + said, soldered=soldered if clasp else [])
 
 
 @lru_cache(maxsize=8)
@@ -391,15 +467,15 @@ def _latches(metals: list, loose: dict, length: float) -> None:
         raise BraceletError(f"line: the box clasp does not latch (tongue free at offset {free})")
 
 
-def _notes(design: Design, layout: Layout, how: str) -> list:
+def _notes(design: Design, layout: Layout, how: str, set_stones: int, on_box: int = 0) -> list:
     read = sum(g.count for g in design.gems)
     n = len(layout.settings)
     pitch = (layout.centres[-1] - layout.centres[0]) / (n - 1)
     unknown = sorted({g.shape for g in design.gems} - set(E.CUTS))
     square = [f"{', '.join(unknown)}: export.py has no such cut and models it with a square outline"] if unknown else []
     return [f"closed length: {how}",
-            f"{n} stones at a mean pitch of {pitch:.2f} mm; the photo reading counted {read}",
-            *(["the clasp carries no stone"] if "clasp.box" in design.findings else []), *square]
+            f"{set_stones} stones at a mean pitch of {pitch:.2f} mm; the photo reading counted {read}",
+            *(["the clasp carries no stone"] if "clasp.box" in design.findings and not on_box else []), *square]
 
 
 __all__ = ["build", "link_joint"]

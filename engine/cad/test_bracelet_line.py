@@ -19,6 +19,7 @@ sys.path.insert(0, str(ENGINE))
 import detail_metrics  # noqa: E402
 from bench import closures, split  # noqa: E402
 import export  # noqa: E402
+import findings as F  # noqa: E402
 import joints as J  # noqa: E402
 import design_spec as D  # noqa: E402
 import seats  # noqa: E402
@@ -298,6 +299,34 @@ def the_tongue_below_18k_is_made_of_sheet():
             assert any("tongue" in f for f in check.link_failures(away)), check.link_failures(away)
 
 
+def the_row_runs_on_over_the_box_below_18k():
+    """The longer box of a sheet tongue takes links: the box carries their stones, so the count is the 18k order's. No
+    seat reaches the tongue's room (a casting wall of floor under every culet) and the box stays one body."""
+    for key in ("glbr0013", "glbr0031"):
+        at18 = build(read("readings.json", key, 170.0))
+        assert not [n for n in at18.notes if "the box carries" in n], "18k stays as it was signed"
+        for karat in (14, 21, 22):
+            design = read("readings.json", key, 170.0, karat)
+            piece = build(design)
+            said = [n for n in piece.notes if n.startswith("the box carries")]
+            on_box = int(said[0].split()[3]) if said else 0
+            assert on_box >= 1 and "tongue out" in said[0], (key, karat, said)
+            # 22k's knuckles set the tennis links 5.9 mm apart: 28 do not fit 170 mm, and the sheet says how many do
+            wanted = 27 if (key, karat) == ("glbr0031", 22) else len(at18.stones)
+            assert len(piece.stones) == wanted, (key, karat, len(piece.stones), wanted)
+            assert bool([n for n in piece.notes if n.startswith("the order's 18k count")]) == (wanted < len(at18.stones))
+            assert len(piece.parts) == len(piece.stones) - on_box, (key, karat)
+            assert "the clasp carries no stone" not in piece.notes
+            wall = F.karat_value(F.RULES["box_wall"], "flat", karat)
+            box_link = piece.parts[-1][1]
+            for stone in piece.stones[-on_box:]:       # solid under the culet, as deep as a casting wall
+                x, y, _ = stone.position
+                culet = seat.gem_solid(stone).bounding_box()[2]
+                floor = m3d.Manifold.cylinder(wall - 0.05, 0.25, 0.25, 24).translate([x, y, culet - wall])
+                assert (floor ^ box_link).volume() > 0.999 * floor.volume(), (key, karat, x, "no floor under the culet")
+            assert metal_failures(piece) == [], (key, karat, metal_failures(piece))
+
+
 def names_of(piece: K.Piece) -> list:
     return [n for n, _ in piece.parts]
 
@@ -311,6 +340,7 @@ def main():
     a_pin_kept_by_two_loose_ends()
     box_clasp_is_built_when_read()
     the_tongue_below_18k_is_made_of_sheet()
+    the_row_runs_on_over_the_box_below_18k()
     the_light_version_takes_gold_only_from_the_wrist_side()
     links_curl()
     prints_fine()
