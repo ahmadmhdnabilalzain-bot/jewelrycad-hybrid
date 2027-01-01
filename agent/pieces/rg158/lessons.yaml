@@ -68,3 +68,17 @@
   proof: smooth outline in the enlarged crop
   element: motif.scroll
   piece: rg158
+- what: judge saw broken crescents, pits and torn little edges round the stones
+  seen: edges that break off and start again above every stone, as cast and as set
+  cause: several round cutters grazed one soft face at nearly the same height, so every cut ran out in a fringe
+  cure: one exact cutter per stone, its outer line one closed curve, a single arc above and below the stone, and a steep wall at the border
+  proof: no wall under 0.25 in the delivered files, narrowest cut 0.16 mm, calm in the enlarged crop
+  element: setting.bead
+  piece: rg158
+- what: the lighter weight alone failed the detail gate
+  seen: turn p95 5.66 degrees over 5.0, all along a channel 0.7 mm wide
+  cause: a channel this small drawn by the grid turns 90 degrees in two or three facets
+  cure: cut it exactly after the grid, in steps under 0.05 mm across
+  proof: turn 4.35, both weights signed
+  element: motif.scroll
+  piece: rg158

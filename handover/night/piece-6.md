@@ -1,13 +1,13 @@
 # piece-6: rg158, sunflower, panther
 
 ## State
-- **rg158**: fourth build, the judges' one round. Signed in both weights, 1.528 g and 1.488 g, nothing failing. Casting machines 10 of 10; printers 9 of 10: Formlabs Form 3 refuses, a corner behind the left end pin is 0.14 wide and its pixel asks 0.17. NOT judged by a reader; the judged cards belong to older shapes.
-  New: flat border cut down in a scallop round every stone, arms to all twelve beads, both end beads inside the outline; undersides of the arms rise into the ribbon (no stubs at the finger); front edges 0.15 (were 0.30); strut 0.38 at the top, 0.56 at the foot, openings 0.97 and 0.87 of the photo's (were 0.78 and 0.59).
-  Beads: cast 0.36 as open pins, 0.27 to 0.32 over the stones' edges; set, a grain of 0.25 (photo 0.21) on a foot pressed over the stone, same gold within 0.0001 mm3. The setter's sheet says: not closed, press each one.
-  Walls under 0.25 mm (new rule, reader of claude/night-casting): none in either delivered file. Film at (-1.91, 1.78, 9.53): gone. Light weight saves 0.04 g, 2.6 %.
-  Still differs or risky: grain 0.25 against 0.21; ribbon up to 0.2 wider at its ends; strut round, not three-cornered; border tips 0.22 to 0.32 under a casting service's 0.5; end stones open 148 degrees (limit 150); stone 0 has 0.02 to spare; ripple not measured.
-  Pictures: `piece-6_rg158_{standard,lightweight}_as_{cast,set}_{B,C}.jpg`; spec sheets `piece-6_rg158_spec.pdf`, `piece-6_rg158_light_spec.pdf`. The photo has no licence line: picture A is not in git; `agent/pieces/rg158/sheet.jpg` shows the FIRST build (kept by tools/kept_photos.tsv).
-  Build and sign: `python tools/sign_record.py sign rg158=<photo>` (11 min).
+- **rg158**: fifth build, after judge-7's card. Signed in both weights, 1.532 g and 1.517 g, nothing failing. Casting machines 10 of 10; printers 9 of 10: Formlabs Form 3 refuses, a corner beside the left end bead is 0.16 wide and its pixel asks 0.17. NOT judged by a reader; the judged cards belong to older shapes.
+  New: one single arc with a soft edge above and below every stone, tongues to the beads; no fringe on the right band; arms rise in one bend into the ribbon; hole rims chamfered 0.06; left corner of the tail window sharp; shoulders whole in the light weight.
+  Beads: cast 0.36 as open pins, 0.19 to 0.35 over the stones' edges (the earlier sheet's 0.27 to 0.32 was wrong); set, a grain of 0.25 (photo 0.21), about 0.64 apart (photo 0.8).
+  Walls under 0.25 mm (new rule, reader of claude/night-casting): none in either delivered file. Light weight saves 0.015 g, 1 %.
+  Still differs or risky: 0.10 to 0.19 from stone to outline at the tightest place (judge-7 asked 0.30); ribbon up to 0.2 wider at its ends; strut round, not three-cornered; openings 0.96 and 0.81 of the photo's; blades and tips 0.27 to 0.34 under a casting service's 0.5; end stones open 141 and 143 degrees (limit 150); stone 0 has 0.01 to spare on its way in; ripple not measured.
+  Pictures: `piece-6_rg158_row_as_{cast,set}.jpg`, `piece-6_rg158_{standard,lightweight}_as_{cast,set}_{B,C}.jpg`; spec sheets `piece-6_rg158_spec.pdf`, `piece-6_rg158_light_spec.pdf`. The photo has no licence line: picture A is not in git; `agent/pieces/rg158/sheet.jpg` shows the FIRST build (kept by tools/kept_photos.tsv).
+  Build and sign: `python tools/sign_record.py sign rg158=<photo>` (20 min).
 - **sunflower**: built anew, signed in both weights, 5.158 g and 5.091 g, nothing failing. The light weight saves 0.07 g (1.3 %): little, almost everything on it is seen or at its floor. Knife edge at (-5.17, -4.84, 10.47) and its three mirrored twins gone; `edge.feather` passes on both delivered STLs. Likeness NOT judged by a reader.
   Printers: 2 of 10 (standard), 1 of 10 (light): crevices between touching grains are 0.05 and 0.03 mm. Casting machines 10 of 10, both.
   The order declares a wall of 0.20 mm (`Order.wall_mm`): the sheet behind the shank's touching wires. Undeclared, the sign-off refuses it. Under a casting service's 0.5 mm: marked RISKY.
