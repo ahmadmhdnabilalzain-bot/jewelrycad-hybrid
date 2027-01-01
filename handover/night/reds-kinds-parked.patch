@@ -1,0 +1,116 @@
+diff --git a/engine/test_kinds_way_in_j.py b/engine/test_kinds_way_in_j.py
+new file mode 100644
+index 00000000..5c7c9116
+--- /dev/null
++++ b/engine/test_kinds_way_in_j.py
+@@ -0,0 +1,39 @@
++"""The way from the order to the hand-over: armlet (test_kinds_way_in.py holds the harness).
++
++    cd engine && PYTHONPATH=$PWD ../.venv/bin/python -P test_kinds_way_in_j.py [name ..]
++"""
++import math
++import sys
++from pathlib import Path
++
++import yaml
++
++sys.path.insert(0, str(Path(__file__).parent))
++from test_kinds_way_in import GOLD, circle, goes_through, run, size  # noqa: E402
++from test_kinds_way_in_i import asked  # noqa: E402
++
++ID_MM, TUBE = 65.0, 4.0                              # round an upper arm
++PX_PER_MM = 7.0
++R_MID, HALF = (ID_MM + TUBE) / 2 * PX_PER_MM, TUBE / 2 * PX_PER_MM
++
++
++def planted():
++    """A plain rigid band seen through its opening, drawn as the agent draws a bangle: the middle line and its width."""
++    def draw(d) -> None:
++        d.polygon([tuple(p) for p in circle(400, 400, R_MID + HALF)], fill=GOLD)
++        d.polygon([tuple(p) for p in circle(400, 400, R_MID - HALF)], fill=(0, 0, 0, 0))
++    return draw, yaml.safe_dump({'elements': [{'name': 'band', 'shape': 'oval', 'points': circle(400, 400, R_MID, n=72),
++                                               'width_px': 2 * HALF, 'inner_mm': [ID_MM, ID_MM]}]})
++
++
++def test_the_command_line_can_order_an_armlet():
++    order = asked('--kind', 'bracelet', '--piece-type', 'bracelet.armlet', '--diameter', str(ID_MM))
++    assert order['piece_type'] == 'bracelet.armlet' and order['bangle'], order
++
++
++def test_armlet():
++    goes_through({'piece_type': 'armlet'}, size(round(ID_MM * math.pi, 1)), planted(), 'bracelet.armlet', thick=TUBE)
++
++
++if __name__ == '__main__':
++    run(globals())
+diff --git a/engine/test_kinds_way_in_k.py b/engine/test_kinds_way_in_k.py
+new file mode 100644
+index 00000000..18261b9d
+--- /dev/null
++++ b/engine/test_kinds_way_in_k.py
+@@ -0,0 +1,65 @@
++"""The way from the order to the hand-over: hand chain (test_kinds_way_in.py holds the harness).
++
++    cd engine && PYTHONPATH=$PWD ../.venv/bin/python -P test_kinds_way_in_k.py [name ..]
++"""
++import sys
++from pathlib import Path
++
++import numpy as np
++import yaml
++
++sys.path.insert(0, str(Path(__file__).parent))
++from test_kinds_way_in import GOLD, goes_through, run, size  # noqa: E402
++from test_kinds_way_in_i import asked  # noqa: E402
++
++LENGTH_MM = 170.0
++PX_PER_MM = 4.5
++# what the agent writes over bench.start's draft: the repo's own chain, declared as the linked piece it is
++CHAIN = f"""    import seats
++    from cad.bracelets import chain, model
++    worn = chain.build(model.Design('curb', model.Order(length_mm={LENGTH_MM})))
++    box = worn.metal().bounding_box()                         # the camera looks at the origin: lay it there
++    shift = [-(box[0] + box[3]) / 2, -(box[1] + box[4]) / 2, 0]
++    worn = replace(worn, parts=[(n, m.translate(shift)) for n, m in worn.parts],
++                   hardware=[(n, m.translate(shift)) for n, m in worn.hardware])
++    metal = seats.manifold_to_trimesh(worn.metal())
++    made = replace(made, metal=metal, assembly=worn, element_metal=(('shank.plain', metal),),
++                   order=replace(made.order, bodies=len(worn.parts)))"""
++
++
++def planted():
++    """The photo of that chain lying flat, and the outline the agent marks."""
++    import manifold3d as m3d
++    from cad.bracelets import chain, model
++    loops = chain.build(model.Design('curb', model.Order(length_mm=LENGTH_MM))).metal().project().offset(1 / PX_PER_MM, m3d.JoinType.Round).to_polygons()
++    low = np.min([q.min(0) for q in loops], 0)
++    high = np.max([q.max(0) for q in loops], 0)
++    mid = (low + high) / 2
++    seen = [np.round((q - mid) * [PX_PER_MM, -PX_PER_MM] + 400, 2) for q in loops]
++    turns = [float(np.sum(q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1])) for q in loops]
++    outer = [q for q, turn in zip(seen, turns) if turn > 0]
++    holes = [q for q, turn in zip(seen, turns) if turn < 0]
++
++    def draw(d) -> None:
++        for q in outer:
++            d.polygon([tuple(p) for p in q], fill=GOLD)
++        for q in holes:
++            d.polygon([tuple(p) for p in q], fill=(0, 0, 0, 0))
++    left, right = (seen_x for seen_x in ((low[0] - mid[0]) * PX_PER_MM + 400, (high[0] - mid[0]) * PX_PER_MM + 400))
++    said = {'elements': [{'name': f'body_{i}', 'shape': 'plate', 'points': q.tolist(), 'thick_mm': 2.8}
++                         for i, q in enumerate(outer)],
++            'scale': {'from': [float(left), 400], 'to': [float(right), 400], 'mm': float(high[0] - low[0])}}
++    return draw, yaml.safe_dump(said)
++
++
++def test_the_command_line_can_order_a_hand_chain():
++    order = asked('--kind', 'bracelet', '--piece-type', 'bracelet.hand_chain', '--length', str(LENGTH_MM))
++    assert order['piece_type'] == 'bracelet.hand_chain' and not order['bangle'], order
++
++
++def test_hand_chain():
++    goes_through({'piece_type': 'hand_chain'}, size(LENGTH_MM), planted(), 'bracelet.hand_chain', thick=0.8, extra=CHAIN)
++
++
++if __name__ == '__main__':
++    run(globals())
