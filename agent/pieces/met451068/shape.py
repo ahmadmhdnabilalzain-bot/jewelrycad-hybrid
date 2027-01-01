@@ -216,9 +216,9 @@ def _disc(p, n, wide: float, lean) -> M:
 ROPE_TOP = 34.78                                   # of the cup's upper rope
 
 
-def _cage(foot, head, rows, near_foot, near_head, small, hands, pitch, rng) -> tuple[M, M]:
-    """(the bars with their discs, the gaps in the rope of the cup beside the large discs: it ends square, clear of the disc)"""
-    bars, discs, places = [], [], []
+def _cage(foot, head, rows, near_foot, near_head, small, hands, pitch, rng) -> tuple[M, tuple[M, M]]:
+    """(the bars with their discs, the gaps in the rope of the cup beside the large discs, and the small bead each rope end is melted to)"""
+    bars, discs, places, knobs = [], [], [], []
     for a0, a1, wide, hand in zip(rows['low' if head[1] > foot[1] else 'top'], rows['top' if head[1] > foot[1] else 'low'], rows['wide'], hands):
         b, p, d, n = _bar(a0, *foot, a1, *head, hand, pitch)
         long = np.linalg.norm(at(a1) * head[0] + [0, 0, head[1]] - p)
@@ -230,7 +230,10 @@ def _cage(foot, head, rows, near_foot, near_head, small, hands, pitch, rng) -> t
                 half = np.sqrt(max((w / 2) ** 2 - ((q[2] - ROPE_TOP) / d[2]) ** 2, 0)) + .06
                 side = at(np.degrees(np.arctan2(q[0], -q[1])))
                 places.append(M.cube((2 * half, 2, 1), True).transform(np.c_[[-side[1], side[0], 0], side, [0, 0, 1], side * 5.8 + [0, 0, ROPE_TOP]]))
-    return add(bars + discs), add(places)
+                turn = np.degrees(np.arctan2(half + .15, 5.62))
+                where = np.degrees(np.arctan2(q[0], -q[1]))
+                knobs += [ball(at(where + e * turn) * 5.62 + [0, 0, 34.6], .2, 48) for e in (-1, 1)]
+    return add(bars + discs), (add(places), add(knobs))
 
 
 A, B, C = (1, 1, 1, 1), (-1, 1, -1, 1), (1, -1, 1, -1)
@@ -238,7 +241,7 @@ TWISTS_UP = [A, B, A, C, A, B, A, A]               # front bar all one way, the 
 TWISTS_LOW = [C, C, B, C, B, C, B, B]              # herringbone
 
 
-def upper_cage() -> tuple[M, M]:
+def upper_cage() -> tuple[M, tuple[M, M]]:
     out, places = _cage((5.335, 34.58), (2.2, 42.2), UP, .947, -.3, 1.68, TWISTS_UP, .64, np.random.default_rng(SEED))
     out += rev([(1.5, 41.4), (2.25, 41.4), (2.2, 42.3), (2.1, 43.3), (2.0, 44.0), (1.35, 44.0), (1.35, 43.1), (1.05, 43.1), (1.05, 42.4), (1.5, 42.4)])
     out += ring((0, 0, 43.75), (0, 0, 1), 1.98, .2, 1.0)
@@ -255,7 +258,7 @@ WAIST = 30.35
 PROFILE = [(34.2, 5.55), (33.5, 6.0), (32.5, 6.85), (31.6, 7.6), (30.8, 7.98), (30.0, 8.05), (29.3, 7.85), (28.6, 7.3), (27.6, 6.5), (26.7, 5.6), (25.9, 5.1)]
 SEEN = [-77, -63, -52, -41, -31.8, -19.3, -7.5, 3.7, 14.9, 25.9, 34, 45.9, 55.5, 69.9]      # the folds at the waist, read on the photo
 
-FURROW, SOFT = (.62, .46), .13                     # its depth at the belly and by the ropes, and how round its bottom is, mm
+FURROW, SOFT, FLAT = (.62, .46), .15, 4.0           # its depth at the belly and by the ropes, how round its bottom is, mm, and how flat the ribs' backs are
 
 
 def folds() -> np.ndarray:
@@ -268,14 +271,17 @@ def folds() -> np.ndarray:
     return np.c_[a, rng.normal(0, .9, len(a)), rng.normal(0, .7, len(a))]
 
 
-def cup(wall: float, gaps: M) -> M:
+def cup(wall: float, rope_ends: tuple[M, M]) -> M:
     """Full round ribs side by side from rope to rope; the furrow between two is as soft and as deep all the way, a little deeper at the belly."""
+    gaps, knobs = rope_ends
     z = np.linspace(25.9, 34.2, 260)
     far = np.arange(25.9 - 2, 34.2 + 2, .01)                                     # its bend runs on evenly: a mirror shows every jump in it
     read_ = PchipInterpolator(*np.array(PROFILE[::-1]).T)
     ends = np.where(far < 25.9, read_(25.9) + (far - 25.9) * read_(25.9, 1), np.where(far > 34.2, read_(34.2) + (far - 34.2) * read_(34.2, 1), read_(np.clip(far, 25.9, 34.2))))
     r = np.interp(z, far, nd.gaussian_filter1d(ends, 42))
     r += (8.05 - r.max()) * np.exp(-((z - 30.0) / 1.6) ** 2)
+    dive = np.clip((z - 33.2) / .6, 0, 1)
+    r -= .2 * dive * dive * (3 - 2 * dive)                                       # the ribs end under the rope, not through the band
     m = 2160
     th = np.linspace(0, 2 * np.pi, m, endpoint=False)
     over, under = np.clip((z - WAIST) / (34.2 - WAIST), 0, 1), np.clip((WAIST - z) / (WAIST - 25.9), 0, 1)
@@ -289,7 +295,7 @@ def cup(wall: float, gaps: M) -> M:
         n = np.clip(np.searchsorted(mid, at_, side='right') - 1, 0, len(a) - 1)
         x = np.abs(2 * (at_ - mid[n]) / (mid[n + 1] - mid[n]) - 1)               # 0 on a rib's back, 1 in the furrow
         deep = FURROW[1] + (FURROW[0] - FURROW[1]) * np.exp(-((z[k] - 29.9) / 1.3) ** 2)
-        dent[k] = nd.gaussian_filter1d(deep * x ** 2.6, SOFT / (r[k] * 2 * np.pi / m), mode='wrap')
+        dent[k] = nd.gaussian_filter1d(deep * x ** FLAT, SOFT / (r[k] * 2 * np.pi / m), mode='wrap')
     outer = r[:, None] - dent
     inner = _inside(outer, z, 2 * np.pi / len(th), wall)
     def skin(q):
@@ -297,11 +303,11 @@ def cup(wall: float, gaps: M) -> M:
     body = _closed(skin(outer)) - _closed(skin(inner))
     body -= rev([(0, 25), (4.3, 25), (4.3, 27), (0, 27)]) + rev([(0, 33), (4.95, 33), (4.95, 35), (0, 35)])
     up = (0, 0, 1)
-    body += rev([(4.85, 33.5), (5.84, 33.5), (5.6, 34.66), (4.85, 34.66)]) + rev([(4.2, 25.5), (5.26, 25.5), (5.56, 26.7), (4.2, 26.7)])
+    body += rev([(4.85, 33.5), (5.84, 33.5), (5.6, 34.66), (4.85, 34.66)]) + rev([(4.2, 25.5), (4.98, 25.5), (5.285, 25.63), (5.56, 26.7), (4.2, 26.7)])
     for (z0, r0), (z1, r1), count in (((33.66, 5.8), (34.6, 5.62), 45), ((25.66, 5.27), (26.52, 5.5), 42)):
         body += ring((0, 0, z0), up, r0, .18, .5) + ring((0, 0, z1), up, r1, .18, .5, -1) - gaps
         body += grains(np.array([0, 0, (z0 + z1) / 2]), up, (r0 + r1) / 2 + .02, count, .255)
-    return body
+    return body + knobs
 
 
 def _inside(q: np.ndarray, z: np.ndarray, step: float, wall: float) -> np.ndarray:
@@ -373,7 +379,7 @@ def _drawn(light: bool) -> dict[str, M]:
     high, gaps = upper_cage()
     parts = dict(hook=hook(), top=top(), upper_cage=high, cup=cup(WALL['light' if light else 'standard'] / SCALE, gaps),
                  lower_cage=lower_cage(), drop=drop())
-    return {k: m.simplify(.0003 if k == 'cup' else .0006) for k, m in parts.items()}                # coarser tears the cup's highlights and flattens the grains
+    return {k: m.simplify(.0002 if k == 'cup' else .0006) for k, m in parts.items()}                # coarser tears the cup's highlights and flattens the grains
 
 
 def castings(light: bool = False) -> tuple[dict[str, M], M]:
