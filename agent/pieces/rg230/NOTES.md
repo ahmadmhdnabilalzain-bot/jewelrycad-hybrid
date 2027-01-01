@@ -2,7 +2,8 @@
 - Counted on the photo: one plain band, five scrolls (A, B, C, E, G) and a short saddle (F), flared to both ends, to one side of it, one tube bezel,
   one round stone. **There is no leaf**: what was read as one is the fifth scroll G, lying on the far shoulder and seen along
   its own plane. Enlarged five times, its round wire end shows between its two strands. G is drawn in finer wire.
-- Measured on the photo at 102 px/mm, then built: wire 0.63 wide by 0.71 high (G 0.50 by 0.60), its last half turn a little
+- Measured on the photo at 102 px/mm, then built: wire 0.63 wide by 0.71 high (G 0.50 by 0.60,
+  drawn 0.62 by 0.60 to be as strong as its neighbours), its last half turn a little
   thinner, then swelling by a seventh into a round ball; collet 2.05 outside; stone 1.4; band 0.84 wide at the head, 1.24 at the back,
   0.95 to 1.03 thick, its outer edges rolled 0.28, the finger's side 0.18.
 - The wires are fitted together to the outline AND to every opening one sees through, then drawn as smooth strokes. The camera looks
@@ -16,20 +17,22 @@
   heights of the wires, which are the ones that keep 0.4 mm of air round each ball.
 - The middle curl thins to 0.50 before its end, so that its ball (0.63) is set off and it reads as a curl from above.
 - The band's outer edges stay rolled 0.28. 0.34 and 0.32 were tried on judges' wishes: the outline went from 3 to 5 and 4 px off the photo.
-- The far curl's turn runs out low and thin along the band, as on the photo: 0.50 high by 0.47 wide there.
-- The same curl's root and long arm are thicker only behind the wire as the photo sees it (`behind`): 0.73 by 0.59 mm at the root, 0.65 by 0.72
-  on the arm (0.63 by 0.55 and 0.60 by 0.50 before). No line of the picture moves by a pixel; 2.6 N at its tip starts to bend it, 1.9 before.
+- The far curl is a round spiral like its neighbours, its wire even: 0.62 wide by 0.60 high, 0.595 by 0.576 at the thinnest, its ball 1.14 of
+  that. Its outer line is the photo's: each height was solved from the photo's own edge, except at the turn, where the finger stops it at
+  0.04 mm and it stands up to 0.05 mm over the photo's line.
+- Its tail runs beside the band, as on the photo, and is one metal with it over about 1.3 mm; both ends of that open outward, no pocket.
 - Where a crease runs out in a point (the middle curl's fold, its mouth on wire B) the skin is softened by 0.05 mm: FOLDS.
 - On purpose for the caster: the middle curl's back is soldered to wire B, and a brace (K) lies under the touch of the middle and
-  the front curl, unseen from above: 0.62 by 0.66 mm there. G's ball lies free, 0.40 mm from the band and from its own strand.
-- On the spec sheet (build.py, BENCH and LIGHTER): the setter's rub-over, the far curl at the caster and the polisher, the light weight's wear.
+  the front curl, unseen from above: 0.62 by 0.66 mm there. G's ball lies free, 0.37 mm from the band and 0.3 from its own arm.
+- On the spec sheet (build.py, BENCH and LIGHTER): the setter's rub-over, the far curl at the caster and the polisher (the band's
+  inside is polished before the curl's underside), the light weight's wear.
   The rim stands 0.14 mm above the stone's edge.
 - Declared to the checker (`wall_mm`): 0.42 mm for 0.25 mm of height just under the stone, 0.50 below that. The lip is 0.325 from the stone's edge
   outward, 0.285 of it metal (0.27 at its broken edge) after 0.04 mm of room; the source asks 0.25 or thicker at 18k.
 - Setter: from the collet's lip outward all other metal lies at least 8.6 degrees below level; the pusher is free all round.
 - The seat is the bench's own down to 0.27 of the stone under the girdle, so that the checker can prove the stone's height; below it the
   light hole narrows to 1.05 mm and the tube keeps 0.50. The opening is 0.04 mm a side wider than the stone, its edge just broken.
-- Light version: saves 4.8 %. The same head; the band 0.03 thinner and up to 0.03 slimmer a side, which no view shows as gone. The
+- Light version: saves 4.7 %. The same head; the band 0.03 thinner and up to 0.03 slimmer a side, which no view shows as gone. The
   band hides no metal to take; a first light band (15 % less) was refused, for one saw it from the photo's own side.
 - Grid: laid along the band (angle, width, height) in two welded zones, so that the band's edges are grid rows.
 - Source: every size comes from the photo. A search also showed a page of sizes measured on the designer's own file

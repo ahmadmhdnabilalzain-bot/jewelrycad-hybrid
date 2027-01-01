@@ -295,8 +295,9 @@ def seen_by(photo) -> camera.Camera:
 
 
 BENCH = ('setter: rub the rim over the stone all round, nothing else holds it (opening 1.48 mm for a 1.40 mm stone)',
-         'the far curl on the shoulder is joined to the band: clear the investment from both mouths of the join; polish by hand or '
-         'tumble, no hard wheel')
+         'the far curl on the shoulder runs into the band, all one casting: clear the investment from both corners there; polish by hand '
+         'or tumble, no hard wheel',
+         'polish the inside of the band first, then the underside of the far curl, 0.04 mm above the finger: do not grind it')
 LIGHTER = ('for the customer: this light version has a slimmer band and saves 0.05 g of gold (4.7 %); for daily wear the '
            'standard weight is advised',)
 
