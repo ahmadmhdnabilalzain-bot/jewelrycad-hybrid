@@ -62,12 +62,22 @@ def stones_grams(stones, material: str) -> float:
     return round(sum(export.carat(s) for s in said) * CARAT_G, 3)
 
 
-def weights(cast_g: float, stones_g: float) -> dict:
+def weights(cast_g: float, stones_g: float, bought_g: float = 0.0) -> dict:
+    """cast_g: the castings; bought_g: chains, rings and pins, gold that is neither melted nor lost in polishing."""
     low, typical, high = POLISH_LOSS
-    return {'cast_g': cast_g, 'stones_g': stones_g, 'total_g': round(cast_g + stones_g, 3),
-            'polished_g': round(cast_g * (1 - typical), 3),
-            'polished_g_range': [round(cast_g * (1 - high), 3), round(cast_g * (1 - low), 3)],
+    gold = cast_g + bought_g
+    return {'cast_g': cast_g, 'bought_g': bought_g, 'gold_g': round(gold, 3), 'stones_g': stones_g,
+            'total_g': round(gold + stones_g, 3), 'polished_g': round(cast_g * (1 - typical) + bought_g, 3),
+            'polished_g_range': [round(cast_g * (1 - high) + bought_g, 3), round(cast_g * (1 - low) + bought_g, 3)],
             'melt_g': [round(cast_g * (1 + f), 3) for f in FEEDERS]}
+
+
+def saving(light_cast_g: float, light_bought_g: float, share_of_casting: float, standard_bought_g: float) -> tuple[float, float]:
+    """(grams of gold the light version saves, their share of the standard's finished gold). share_of_casting: of the
+    standard's casting."""
+    cast_saved = light_cast_g * share_of_casting / (1 - share_of_casting)
+    grams = cast_saved + standard_bought_g - light_bought_g
+    return grams, grams / (light_cast_g + cast_saved + standard_bought_g)
 
 
 def enamel_grams(fills) -> list[float]:
@@ -133,7 +143,7 @@ def _signed(piece: Piece, out_dir: Path, photo, elements=None, corrections: tupl
                              plated=piece.plated, remarks=piece.remarks, as_set=piece.as_set, holes=holes,
                              camera=piece.camera, words=piece.words, elements=elements, parts=piece.parts,
                              castings=piece.castings, builders=piece.builder_remarks)
-    rep['weight'] = weights(rep['grams'], stones_grams(piece.stones, piece.order.stone))
+    rep['weight'] = weights(rep['grams'], stones_grams(piece.stones, piece.order.stone), rep.get('bought_g', 0.0))
     if enamel := enamel_grams(piece.fills):                  # never cast, never in cast_g or total_g
         rep['weight'] |= {'enamel_g_estimate': enamel}
     return rep
@@ -257,6 +267,7 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
                           f'({shown_loss.words(seen)})')
         how = {'strategy': 'built lighter', 'saved_pct': round(100 * saved, 1)}
     whole = piece.metal.volume
+    standard_bought = split.bought_parts(piece.order, piece.metal, piece.findings)[0]
     del piece                               # two weights of 4 million facets do not fit beside one sign-off (16 GB)
     gc.collect()
     rep = _signed(lighter, folder, photo, elements, corrections)
@@ -264,8 +275,8 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
         _clear(folder)  # files that fail the sign-off are not left looking deliverable
         return None, f"the lighter metal ({how['strategy']}) fails the sign-off: {'; '.join(rep['failing'])}"
     saved = 1 - lighter.metal.volume / whole
-    grams = rep['grams'] * saved / (1 - saved)
-    says = f'the light version saves {grams:.2f} g of gold ({100 * saved:.1f} %)' + (': very little' if saved < MIN_SAVING else '')
+    grams, share = saving(rep['grams'], rep.get('bought_g', 0.0), saved, standard_bought)
+    says = f'the light version saves {grams:.2f} g of gold ({100 * share:.1f} %)' + (': very little' if saved < MIN_SAVING else '')
     return rep | {'lightening': how | {'saved_g': round(grams, 2), 'says': says}}, None
 
 

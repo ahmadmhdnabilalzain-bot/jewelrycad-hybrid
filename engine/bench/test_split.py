@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import csv
 import sys
 import tempfile
 from dataclasses import replace
@@ -16,10 +17,13 @@ from PIL import Image
 import trimesh
 
 import export
+import handed_over
 import seats
 import weight
-from bench import checklist, joint, split, versions
+from bench import checklist, joint, machines, split, versions
 from bench import piece as bench_piece
+from cad.bracelets import model
+from joints import check as gate
 
 
 def _mesh(m):
@@ -299,6 +303,10 @@ def test_what_speaks_of_parts_or_joining_or_ships_two_files_must_declare_casting
     with tempfile.TemporaryDirectory() as d:
         out = _parcel(d, 'x_ring_mm.stl')
         assert not split.parcel_problems(out, ('Set the stones after casting; the wire is a bought part.',), RING, False)
+        for remark in ('test every joint by turning and by pull: a dry joint is what would fail',     # N6: a bought post's solder
+                       'polish round the pin\'s joint and catch after casting',                          # met238030: a hinge
+                       'pin joint for a 0.80 rivet, soldered to its pad'):
+            assert not split.parcel_problems(out, (remark,), RING, False), remark
         for remark in ('Cast it in two parts.', 'Join the flower, straight down.', 'Laser welded at three faces.',
                        'Two castings: shank and bezel.'):
             assert split.parcel_problems(out, (remark,), RING, False), remark
@@ -332,10 +340,10 @@ def test_the_sign_off_of_declared_castings_delivers_only_parts_and_a_named_joine
         assert Path(rep['files']['stl']).is_file() and 'JOINED - NOT FOR CASTING' in Path(rep['files']['stl']).name
         assert Path(rep['files']['parts_picture']).is_file()
         told = checklist._sheet_text(rep['files']['pdf'])
-    # the sheet says which machines take each part's own file, never what the file not for casting would get (glbr0031)
-    assert 'part band: machines:' in told and 'part top: machines:' in told and told.count('machines:') == 2, told
+    # the sheet says which machines take each part's own file and all of them, never what the file not for casting would get
+    assert 'part band: machines:' in told and 'part top: machines:' in told and told.count('machines:') == 3, told
     assert sum(n.startswith(('part band: machines:', 'part top: machines:')) for n in rep['notes']) == 2, rep['notes']
-    assert not any(n.startswith('machines:') for n in rep['notes']), rep['notes']
+    assert all('every one of the 2 parts' in n for n in rep['notes'] if n.startswith('machines:')), rep['notes']
     with tempfile.TemporaryDirectory() as out:
         one = checklist.sign_off(_mesh(band), [], order, out, photo_stones=[])
         told = checklist._sheet_text(one['files']['pdf'])
@@ -702,6 +710,233 @@ def test_a_line_the_engine_adds_is_not_the_builder_speaking_of_parts():
     assert said((stock,), ()) == []
     assert said(('Cast it in two parts.', stock), ('Cast it in two parts.',))
     assert said(('Cast it in two parts.',), None)                  # a piece that never says whose: all are the builder's
+
+
+def test_the_printers_count_for_a_piece_in_parts_is_of_the_parts_not_of_the_joined_body():
+    """A thin plate lying on a thick block is hidden in the joined body and refused on its own: nobody casts the joined
+    one, so the counts in the report, the notes and the sheet are of the parts, and name the one at fault."""
+    hole = m3d.Manifold.cylinder(6, 8.65, 8.65, 128, True).rotate((90, 0, 0))
+    band = m3d.Manifold.cylinder(3.0, 10.15, 10.15, 128, True).rotate((90, 0, 0)) - hole + _box(4, 3, 1.5, (0, 0, 10.8))
+    plate = _box(3, 3, 0.3, (0, 0, 11.7))
+    order = checklist.Order('ring', inner_diameter_mm=17.3, design='two')
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(_mesh(band + plate), [], order, out, photo_stones=[],
+                                 castings=(('ring', _mesh(band)), ('plate', _mesh(plate))))
+        sheet = checklist._sheet_text(rep['files']['pdf'])
+    each = [set(machines.usable_printers(t)) for t in rep['part_machines'].values()]
+    worst = each[0] & each[1]
+    total = len(rep['machines']['printers'])
+    assert len(set(machines.usable_printers(rep['part_machines']['plate']))) < total      # the plant holds
+    assert set(machines.usable_printers(rep['machines'])) == worst
+    refused = [w for a in rep['machines']['printers'].values() for w in a['why']]
+    assert refused and all(w.startswith(('part plate: ', 'part ring: ')) for w in refused), refused[:3]
+    counted = f'{len(worst)} of {total} printers'
+    assert rep['notes'][0].startswith(f'machines: {counted}') and 'every one of the 2 parts' in rep['notes'][0], rep['notes'][0]
+    assert counted in sheet and 'every one of the 2 parts' in sheet
+    named = f'Worst alone: part ring, {len(each[0])} of {total} printers'       # and it may be printed apart from the other
+    assert len(each[0]) < len(each[1]) and named in rep['notes'][0] and 'Worst alone: part ring' in sheet, rep['notes'][0]
+    # the other casting warnings too: the joined body has no second mass to feed, the ring cast alone has
+    assert any(n.startswith('part ring: casting: flow') for n in rep['notes']), rep['notes']
+    assert any(n.startswith('part plate: RISKY') for n in rep['notes'])
+    assert not [n for n in rep['notes'] if n.startswith(('casting: ', 'RISKY', 'narrow gap'))], rep['notes']
+
+
+NOWHERE = 'nothing shows where it belongs'
+
+
+def _seam_lines(a, b, stones=()):
+    order = checklist.Order('pendant', length_mm=10.0, joint='soldered')
+    plan = split.given_plan(order, (('low', _mesh(a)), ('high', _mesh(b))))
+    return split.sheet(order, plan, stones)
+
+
+def test_a_flat_butt_seam_says_its_contact_and_that_nothing_locates_it():
+    lines = _seam_lines(_box(4, 3, 2), _box(4, 3, 2, (0, 0, 2)))
+    assert any(l.startswith('seam: low to high') and 'faces within 0.05 mm: 12.0 mm2' in l for l in lines), lines
+    assert any(NOWHERE in l and 'give it a peg or a notch' in l for l in lines), lines
+    near = _seam_lines(_box(4, 3, 2), _box(4, 3, 2, (0, 0, 2.04)))           # within the solder gap
+    assert any('12.0 mm2' in l for l in near), near
+
+
+def test_solder_fills_the_whole_face_and_a_laser_only_the_edge_it_reaches():
+    low, high = _mesh(_box(4, 3, 2)), _mesh(_box(4, 3, 2, (0, 0, 2)))
+    whole, edge = split.fused(low, high, 'soldered'), split.fused(low, high, 'laser welded')
+    assert abs(whole - 12.0) < 0.6, whole
+    assert abs(edge - (12.0 - 3.4 * 2.4)) < 0.6, edge           # a band 0.3 wide round the 4 x 3 face
+    pin = m3d.Manifold.cylinder(2.0, 0.8, 0.8, 64).translate((0, 0, -0.5))     # a peg 1.5 deep in a blind bore
+    bored, pegged = _box(6, 6, 3) - pin, _box(6, 6, 3, (0, 0, -3)) + pin
+    deep = split.fused(_mesh(pegged), _mesh(bored), 'laser welded')
+    assert abs(deep - (36 - 5.4 * 5.4)) < 1.2, deep             # nothing of the peg's wall: no beam gets there
+
+
+def test_every_soldered_or_welded_seam_has_its_line_and_a_weak_one_says_risky():
+    said = lambda lines: [l for l in lines if l.startswith('seam strength: low to high')]
+    line, = said(_seam_lines(_box(4, 3, 2), _box(4, 3, 2, (0, 0, 2))))
+    assert 'contact 12.0 mm2 within 0.05' in line and 'located: no' in line and 'solder fills the whole face' in line, line
+    assert 'about 4200 N' in line and 'RISKY' not in line and line.endswith('dental standard, estimate, not tested'), line
+    small = _box(0.3, 0.3, 1, (0, 0, 1.5))                       # 0.09 mm2: 32 N
+    line, = said(_seam_lines(_box(4, 3, 2), small))
+    assert 'RISKY' in line and '49 N' in line and line.endswith('dental standard, estimate, not tested'), line
+
+
+def test_the_seam_figure_is_the_sourced_row():
+    table = Path(__file__).resolve().parents[2] / 'knowledge/expert/metals_casting/casting_rules.csv'
+    with open(table, newline='', encoding='utf-8') as f:
+        rows = {r['id']: r for r in csv.DictReader(f)}
+    for row in ('cast.join.solder_strength', 'cast.join.laser_strength'):
+        assert float(rows[row]['value']) == split.SEAM_MPA and rows[row]['source_url'].startswith('https://'), rows[row]
+
+
+def _pegged(flat: bool):
+    low, high = _box(6, 6, 3), _box(6, 6, 3, (0, 0, 3))
+    if flat:
+        return split._peg(low, high, np.zeros(2), 3.0, (0.0, 0.0, 1.0), 1.5)
+    bar = lambda h: m3d.Manifold.cylinder(h, 0.8, 0.8, 48).translate((0, 0, 1.5 - h))
+    return low - bar(1.6), high + bar(1.5)
+
+
+def test_a_keyed_peg_locates_and_a_round_peg_still_turns():
+    keyed = _seam_lines(*_pegged(True))
+    assert any(l.startswith('seam:') for l in keyed) and not any(NOWHERE in l for l in keyed), keyed
+    round_ = _seam_lines(*_pegged(False))
+    assert any(NOWHERE in l for l in round_), round_
+
+
+def test_a_stone_set_before_a_seam_asks_for_laser_or_a_heat_shield():
+    stone = export.Stone('round', (1.0,), (0, 0, 3.0), (0, 0, 1), 'bezel', extra={'set_before': 'high'})
+    lines = _seam_lines(*_pegged(True), stones=[stone])
+    assert any('laser' in l and 'heat shield' in l for l in lines), lines
+    assert not any('heat shield' in l for l in _seam_lines(*_pegged(True)))
+
+
+def test_the_sign_off_holds_bodies_by_the_slide_not_by_an_opening_passed_through():
+    """split.threaded (the sign-off's) asks: can the two be slid apart? joints.check._threaded asks: does one pass
+    through an opening of the other? (it only sets how far that gate's escape search goes). A rod through an eye differs."""
+    ring = _box(6, 6, 1) - _box(4, 4, 2)
+    cap = lambda z: _box(5, 5, 1, (0, 0, z))
+    pairs = {'two links': (ring, ring.rotate((90, 0, 0)).translate((3.5, 0, 0)), True, True),
+             'a rod through an eye': (ring, _box(1, 1, 8), False, True),
+             'a headed pin through an eye': (ring, _box(1, 1, 5) + cap(3) + cap(-3), True, True),
+             'side by side': (ring, ring.translate((8, 0, 0)), False, False)}
+    for what, (a, b, held, through) in pairs.items():
+        assert split.threaded(a, b) is held, (what, 'split')
+        assert bool(max(gate._threaded(a, b), gate._threaded(b, a))) is through, (what, 'joints')
+
+
+def _gold_g(mm3, karat='18k', colour='yellow'):
+    return mm3 * weight.density(karat, colour) / 1000
+
+
+def test_bought_parts_weigh_once_and_a_zone_of_the_casting_not_again():
+    metal = _two(1.0)                                          # two bodies, one file
+    link = _ring(2.0, 0.8).translate((0, 8, 0))                # loose, beside the casting
+    zone = _box(1, 1, 0.5)                                     # wholly inside the first body: a plated zone, no new gold
+    pin = _box(0.5, 0.5, 2, (0, 0, 0.5))                       # half in the first body: only what stands out is new
+    got = split.bought_mm3(_mesh(metal), [('link_1', _mesh(link)), ('zone', _mesh(zone)), ('pin', _mesh(pin))])
+    assert abs(got - (link.volume() + 0.25)) < 1e-3, (got, link.volume() + 0.25)
+    assert split.bought_mm3(_mesh(metal), []) == 0
+    open_box = _mesh(link)
+    open_box.update_faces(np.arange(len(open_box.faces)) > 3)
+    try:
+        split.bought_mm3(_mesh(metal), [('broken', open_box)])
+    except ValueError as e:
+        assert 'broken' in str(e)
+    else:
+        raise AssertionError('a part that is no closed solid was weighed')
+
+
+def test_the_sign_off_weighs_the_loose_links_and_says_the_three_weights():
+    hole = m3d.Manifold.cylinder(6, 8.65, 8.65, 256, True).rotate((90, 0, 0))
+    band = m3d.Manifold.cylinder(3.0, 10.15, 10.15, 256, True).rotate((90, 0, 0)) - hole
+    top = _box(3, 3, 1.5, (0, 0, 11.05))
+    links = [('jump_ring', _mesh(_ring(2.0, 0.8).translate((0, 0, 15)))),
+             ('chain_1', _mesh(_ring(2.0, 0.8).translate((0, 0, 20))))]
+    order = checklist.Order('ring', inner_diameter_mm=17.3, design='two')
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(_mesh(band + top), [], order, out, photo_stones=[], findings=links,
+                                 castings=(('band', _mesh(band)), ('top', _mesh(top))))
+        told = checklist._sheet_text(rep['files']['pdf'])
+    cast, bought = _gold_g((band + top).volume()), _gold_g(2 * _ring(2.0, 0.8).volume())
+    assert abs(rep['grams'] - cast) < 0.01 and abs(rep['bought_g'] - bought) < 0.01, (rep['grams'], rep['bought_g'])
+    line = f'gold of the finished piece {cast + bought:.2f} g: castings {cast:.2f} g + bought or hand-made parts {bought:.2f} g'
+    assert line in told and any(line in r for r in rep['remarks']), told
+    whole = [r for r in rep['remarks'] if r.startswith('finished whole')]
+    assert whole and f'bought or hand-made parts {bought:.2f} g' in whole[0], whole
+    solder = float(whole[0].split('solder about ')[1].split()[0])
+    assert abs(float(whole[0].split()[2]) - (cast + bought + solder)) < 0.02, whole
+
+
+def test_every_weight_and_the_saving_count_the_bought_parts():
+    w = versions.weights(10.0, 0.5, 2.0)
+    assert (w['cast_g'], w['bought_g'], w['gold_g'], w['total_g']) == (10.0, 2.0, 12.0, 12.5), w
+    assert w['polished_g'] == round(10.0 * (1 - versions.POLISH_LOSS[1]) + 2.0, 3), w
+    assert w['melt_g'] == versions.weights(10.0, 0.5)['melt_g'], 'only the castings are melted'
+    # the light version's casting is 2 g lighter, its chain 0.5 g lighter: 2.5 g saved of the 13 g of the standard
+    assert versions.saving(light_cast_g=8.0, light_bought_g=2.5, share_of_casting=0.2, standard_bought_g=3.0) == (2.5, 2.5 / 13.0)
+
+
+def test_the_price_is_quoted_on_castings_and_bought_parts():
+    with tempfile.TemporaryDirectory() as tmp:
+        folder, out = Path(tmp) / 'standard', Path(tmp) / 'out'
+        folder.mkdir(), out.mkdir()
+        box = _mesh(_box(5, 5, 5))
+        box.export(folder / 'a.stl')
+        for name in ('a.3dm', 'a.pdf', 'a.json'):
+            (folder / name).write_text('x')
+        (folder / 'sign_off.json').write_text('{"castable": true}')
+        cast = weight.exact(box, colour='yellow')
+        told = {'files': {'stl': 'a.stl', '3dm': 'a.3dm', 'pdf': 'a.pdf', 'manifest': 'a.json'},
+                'weight': {'cast_g': cast['18k']['recommended'], 'bought_g': 2.0}}
+        got = handed_over._version(folder, told, {'karat': '18k', 'colour': 'yellow'}, out, '')['grams']
+    ratio = weight.density('14k', 'yellow') / weight.density('18k', 'yellow')
+    assert abs(got['18k'] - cast['18k']['recommended'] - 2.0) < 0.01, got
+    assert abs(got['14k'] - cast['14k']['recommended'] - 2.0 * ratio) < 0.01, got
+
+
+def test_a_loose_part_in_no_findings_is_named_as_not_in_the_weight():
+    metal = _mesh(_box(3, 3, 1))
+    told, missed = _ring(2.0, 0.8).translate((0, 8, 0)), _ring(2.0, 0.8).translate((0, 16, 0))
+    twin = told.translate((0, 16, 0))                          # the told ring's size, and in no finding
+    worn = SimpleNamespace(hardware=[('ring_told', told), ('ring_missed', missed), ('ring_twin', twin),
+                                     ('pearl', _box(1, 1, 1, (9, 0, 0)))])
+    got = split.not_weighed(worn, metal, findings=[('jump_ring', _mesh(told))],
+                            fills=[('pearl', _mesh(_box(1, 1, 1, (9, 0, 0))))])
+    assert got == ['ring_missed', 'ring_twin'], got
+    assert split.not_weighed(None, metal, [], []) == []
+
+
+def test_a_declared_steel_part_is_not_weighed_as_gold():
+    metal = _mesh(_box(3, 3, 1))
+    ring, spring = _ring(2.0, 0.8).translate((0, 8, 0)), _ring(2.0, 0.8).translate((0, 16, 0))
+    steel = _mesh(spring)
+    steel.metadata['metal'] = 'steel'
+    rose = _mesh(ring)
+    rose.metadata['metal'] = 'gold_18k_rose'
+    order = checklist.Order('pendant', '18k', 'yellow', length_mm=10.0)
+    gold_g, other = split.bought_parts(order, metal, [('jump_ring', rose), ('spring', steel)])
+    assert abs(gold_g - ring.volume() * 15.18 / 1000) < 1e-4, gold_g          # its own colour's density
+    assert [(n, m) for n, m, _ in other] == [('spring', 'steel')] and abs(other[0][2] - spring.volume() * 7.85 / 1000) < 1e-4, other
+    steel.metadata['metal'] = 'unobtainium'
+    try:
+        split.bought_parts(order, metal, [('spring', steel)])
+    except ValueError as e:
+        assert 'unobtainium' in str(e) and 'spring' in str(e), e
+    else:
+        raise AssertionError('a metal with no known density was weighed')
+
+
+def test_the_sheet_names_the_other_metal_and_the_part_in_no_weight():
+    hole = m3d.Manifold.cylinder(6, 8.65, 8.65, 256, True).rotate((90, 0, 0))
+    band = m3d.Manifold.cylinder(3.0, 10.15, 10.15, 256, True).rotate((90, 0, 0)) - hole
+    spring = _mesh(_ring(2.0, 0.8).translate((0, 0, 15)))
+    spring.metadata['metal'] = 'steel'
+    worn = model.Piece('ring', [('band', band)], 17.3, 17.3, hardware=[('lost_link', _ring(2.0, 0.8).translate((0, 0, 25)))])
+    order = checklist.Order('ring', inner_diameter_mm=17.3, design='one')
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(_mesh(band), [], order, out, photo_stones=[], findings=[('spring', spring)], assembly=worn)
+    assert rep['bought_g'] == 0, rep['bought_g']
+    assert any('spring' in r and 'steel' in r and 'not gold' in r for r in rep['remarks']), rep['remarks']
+    assert any('not in the weight' in r and 'lost_link' in r for r in rep['remarks']), rep['remarks']
 
 
 if __name__ == '__main__':
