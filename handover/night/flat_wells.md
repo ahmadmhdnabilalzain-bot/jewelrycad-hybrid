@@ -13,4 +13,9 @@ Stored pieces (27 ids in `agent/pieces`, rebuilt files): every one read, each un
 | rehearsal_r6 | 0.75 wide, 2.28 deep (3.0x) at [6.4, 11.9, 5.6] | a crevice between two round forms, shut: for a judge |
 | the other 25 | nothing | r1's pin bores and N7's stud gaps, read falsely before, are silent |
 
-Lost by the size limit: r6's two 0.49 to 0.50 mm crevices (read with floors from 0.1 mm2, in 74 s).
+Lost by the size limit, for r6's builder (read with floors from 0.1 mm2, in 74 s; told by no check now):
+
+| r6 crevice | wide, deep | at |
+|---|---|---|
+| 1 | 0.49 wide, 2.49 deep (5x) | [-5.6, 11.9, 5.8] |
+| 2 | 0.50 wide, 1.28 deep (2.6x) | [-5.0, 15.0, 4.7] |

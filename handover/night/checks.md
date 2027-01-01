@@ -56,4 +56,5 @@ Per claw on the written file: shaft (clear of the stone, under the tip; 0.45 CD-
 ## rg173 0.17 mm "inside a stone": mended. The metal is real (0.15 wall between seats); the printed place was the middle of a ring-shaped patch
 ## Wax floors: tool `handover/night/wax_floors.py`, table beside it; not wired (lead). Flat blind wells: told at sign-off, no refusal (`bench/flat_wells.py`, `flat_wells.md`): r5, r6; floors from 0.6 mm2.
 Open, not begun: enamel backing; `machines.py` lines 62/128; 13 vs 20 deg walls; free arms. Done since: wax count (b25180d7). `wall.declared` at a corner (rg193 f3f39e01): already mended here, the same STL reads
-0.33 with that branch's check and 0.56 with ours. Item 20: short engraved cuts (half the area) are now told, not refused.
+0.33 with that branch's check and 0.56 with ours. Item 20: short engraved cuts (half the area) are now told, not refused. CI: 3 slow files halved, 72 to 76 shards (limit 900 s kept).
+Still slow, one test each: bangle sign-off 878 s here, cuff job 950 s on GitHub. Folder halves not measured (no Blender).
