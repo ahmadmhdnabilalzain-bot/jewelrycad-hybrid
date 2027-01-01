@@ -71,6 +71,21 @@ def test_the_drawn_skin_stays():
     assert man.is_watertight and man.volume > drawn.volume()
 
 
+def test_a_notch_with_no_run_is_closed_and_nothing_else_is_touched():
+    block = m3d.Manifold.cube((3, 3, 1.5), True)
+    # three short V cuts that cross, as where three parts meet: 90 degrees open, .2 wide at the skin
+    v = m3d.CrossSection([[(-.1, .001), (0, -.099), (.1, .001)]]).extrude(.7, n_divisions=12).translate((0, 0, -.35)).rotate((90, 0, 0))
+    v = m3d.Manifold.batch_boolean([v.rotate((0, 0, a)) for a in (0, 60, 120)], m3d.OpType.Add).translate((.3, 0, .75))
+    notched = block - v
+    found = cuts.find(seats.manifold_to_trimesh(notched))[0]
+    assert found and found[0]['mm'] < .12, found
+    whole, left = valleys.mended(notched)
+    assert not left and not [c for c in cuts.find(seats.manifold_to_trimesh(whole))[0] if c['mm'] < .126]
+    assert 0 < whole.volume() - notched.volume() < 1.2 * v.volume()
+    same, none = valleys.mended(block)
+    assert not none and abs(same.volume() - block.volume()) < 1e-9
+
+
 if __name__ == '__main__':
     for name, f in list(globals().items()):
         if name.startswith('test_'):

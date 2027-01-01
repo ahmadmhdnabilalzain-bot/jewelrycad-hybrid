@@ -149,6 +149,7 @@ def _offset_back(f, r, lo, h):
 SOFT = 0.9                 # cells: takes the grid's steps out of the valley floors
 ACUTE = 0.62               # the distance's slope on the middle of a corner of 76 degrees: wider ones stay as they are drawn
 CORE, RAMP = 2.0, 3.0      # cells round a crevice in which the filling stands whole, and those in which it runs out
+AT = 5                     # cells round a given point in which its corner counts as a crevice
 CHUNK = 110                # planes of the grid worked on at a time
 
 
@@ -189,9 +190,10 @@ def _thin(solid, r):
     return solid & (distance_transform_edt(~core) > r)
 
 
-def fillings(mesh, valley, h=0.03, under=0.004, crust=0.05, least=0.012, thin=0.13):
+def fillings(mesh, valley, h=0.03, under=0.004, crust=0.05, least=0.012, thin=0.13, at=None):
     """The metal a ball of that diameter leaves out of the gaps, with a crust into the solid so that it joins: what is drawn keeps its
     own skin when this is added. under: how deep it lies where nothing is to fill; least: shallower fillings are left out;
+    at: points whose corner is filled however open it is;
     thin: a bridge thinner than this is laid with a ball of twice the size, as far as the gap is narrower than that, for a thread of metal prints and casts worse than the gap."""
     reach = valley + BAND*h
     lo = mesh.bounds[0] - reach - 3*h + np.array([.0137, .0071, .0113])*h
@@ -209,6 +211,9 @@ def fillings(mesh, valley, h=0.03, under=0.004, crust=0.05, least=0.012, thin=0.
         c = gaussian_filter(c, SOFT)
         acute = (f > least) & (_steep(f, h) < ACUTE)
         seed = acute & (c < -.3*least)
+        for spot in () if at is None else (np.atleast_2d(at) - base)/h:
+            n = [np.arange(k) - x for k, x in zip(f.shape, spot)]
+            seed |= (n[0][:, None, None]**2 + n[1][:, None]**2 + n[2]**2 < AT**2) & (f > 0) & (c < 0)
         weak = seed & _thin(np.minimum(f, c) < 0, thin/2/h + .5)
         if weak.any():
             wide = _offset_back(f, valley, base, h)
@@ -227,6 +232,31 @@ def fillings(mesh, valley, h=0.03, under=0.004, crust=0.05, least=0.012, thin=0.
         return m3d.Manifold()
     v, t = _skin(out, 0.0, lo, h)
     return seats.trimesh_to_manifold(facets.even(trimesh.Trimesh(v, t, process=False), Form(out, lo, h), rounds=EVEN))
+
+
+BOX, KEEP = 0.7, 0.45       # mm round a notch that are looked at, and that are filled
+
+
+def mended(solid: m3d.Manifold, limit: float = 0.13, valley: float = 0.2, rounds: int = 4) -> tuple[m3d.Manifold, list[dict]]:
+    """solid without the short notches that bench.cuts still finds narrower than limit, and those that stayed. They lie where three
+    parts meet, so no floor runs along them: each is closed by a ball rolled there alone, on a finer grid, a larger one each round."""
+    for turn in range(rounds + 1):
+        left = [c for c in cuts.find(seats.manifold_to_trimesh(solid))[0] if c['mm'] < limit - .004]
+        if not left or turn == rounds:
+            break
+        laid = []
+        for c in left:
+            p = np.array(c['at'], float)
+            near = solid ^ m3d.Manifold.cube((2*BOX,)*3, True).translate(tuple(p))
+            mesh = seats.manifold_to_trimesh(near)
+            m = cuts._connected(mesh)
+            seeds = cuts._seeds(m)
+            every = seeds.P[_narrow(cuts._sections(m, seeds), limit)]                       # all arms of it, not its middle alone
+            every = np.vstack([trimesh.proximity.closest_point(mesh, p[None])[0], every[np.linalg.norm(every - p, axis=1) < KEEP]])
+            laid.append(fillings(mesh, valley + .04*turn, h=.02, least=.004, at=every) ^ m3d.Manifold.sphere(KEEP, 48).translate(tuple(p)))
+        solid = m3d.Manifold.batch_boolean([solid, *laid], m3d.OpType.Add)
+        solid = seats.trimesh_to_manifold(seats.manifold_to_trimesh(solid))
+    return solid, left
 
 
 # ---------------------------------------------------------------------------------------------------- open grooves
@@ -249,11 +279,16 @@ def floors(solid: m3d.Manifold, limit: float = 0.13, ball: float = 0.14) -> m3d.
     return solid
 
 
+def _narrow(s: cuts.Sections, limit: float) -> np.ndarray:
+    """The sections of an open V that is narrower than limit, or nearly so."""
+    return np.flatnonzero(s.lips & (s.depth >= .9 * cuts.MIN_DEPTH_MM) & (s.mm < 1.15 * limit) & (s.mm <= 1.03 * cuts.V_SHAPE * s.surface)
+                          & (s.open_deg > cuts.OPEN_DEG[0] - 3) & (s.open_deg < cuts.OPEN_DEG[1] + 3))
+
+
 def _floors(mesh, limit: float, ball: float) -> list[m3d.Manifold]:
     seeds = cuts._seeds(mesh)
     s = cuts._sections(mesh, seeds)
-    row = np.flatnonzero(s.lips & (s.depth >= .9 * cuts.MIN_DEPTH_MM) & (s.mm < 1.15 * limit) & (s.mm <= 1.03 * cuts.V_SHAPE * s.surface)
-                         & (s.open_deg > cuts.OPEN_DEG[0] - 3) & (s.open_deg < cuts.OPEN_DEG[1] + 3))
+    row = _narrow(s, limit)
     if not len(cuts._joined(seeds.P, seeds.length, s, np.isin(np.arange(len(s.mm)), row), cuts.castability.MIN_PATCH_AREA)):
         return []
     every = seeds.P
