@@ -1,0 +1,895 @@
+# The working guide, step by step, from the file to the finished piece. Read by the session that draws the PDF;
+# `ask` does not index it (the same figures are pool rows). Route: printed wax (build wax + support wax), lost wax
+# casting; second route: rubber mould and injected wax (applies.route says which steps belong to which).
+# Fields of a step: id (sNN_name, in order), title, applies {route, karat, colour, setting, finish}, do (numbered actions),
+# tools, materials, chemicals {name, strength, temperature, time, use, src, pool?}, figures {for, value, unit, src, pool?,
+# when?}, good, wrong {problem, cure}, safety {gloves, eyes, fumes, fire, waste}, maker_sheet {sheet, read}, pool (rows of
+# knowledge/ that hold the reasons), open (rows of knowledge/open_questions.yaml: what no source settles).
+# src: keys of `sources` (name, link, grade A/B/C). `pool`: the pool row that holds the same figure; the test
+# tools/test_workshop_steps.py holds the two equal. Every number in the text of a step is in its figures or chemicals.
+version: 1
+sources:
+  stu_karat: {name: 'Stuller, General casting tips for karat golds', url: 'https://www.stuller.com/benchjeweler/resources/bencharticles/view/general-casting-tips-for-karat-golds',
+    grade: B}
+  stu_sprue: {name: 'Stuller Bench Jeweler, Sprueing tips', url: 'https://stuller.com/benchjeweler/resources/bencharticles/view/sprueing-tips',
+    grade: B}
+  stu_cad: {name: Stuller CAD/CAM production standards, url: 'https://cdn.hackaday.io/files/1657037089437152/CADCAMProductionStandards.pdf',
+    grade: B}
+  gano_sprue: {name: 'Ganoksin, The sprue system design', url: 'https://www.ganoksin.com/article/sprue-system-design/',
+    grade: C}
+  gano_len: {name: 'Ganoksin Orchid, casting temperatures chart thread', url: 'https://orchid.ganoksin.com/t/casting-temps-metal-flask-praise-and-criticism-of-my-chart/59068',
+    grade: C}
+  ck14: {name: Cooksongold 14ct AY properties sheet, url: 'https://www.cooksongold.com/downloads/files/bullion/14ctAY_properties_sheet.pdf',
+    grade: B}
+  ck18kk: {name: Cooksongold 18ct KK properties sheet, url: 'https://www.cooksongold.com/downloads/files/bullion/18ctKK_properties_sheet.pdf',
+    grade: B}
+  ck18rp: {name: Cooksongold 18ct RP properties sheet, url: 'https://www.cooksongold.com/downloads/files/bullion/18ctRP_properties_sheet.pdf',
+    grade: B}
+  ck18wnc: {name: Cooksongold 18ct WNC properties sheet, url: 'https://www.cooksongold.com/downloads/files/bullion/18ctWNC_properties_sheet.pdf',
+    grade: B}
+  ck18nf: {name: Cooksongold 18ct NF (palladium white) properties sheet, url: 'https://www.cooksongold.com/downloads/files/bullion/18ctNF_properties_sheet.pdf',
+    grade: B}
+  ck22: {name: Cooksongold 22ct DS properties sheet, url: 'https://www.cooksongold.com/downloads/files/bullion/22ctDS_properties_sheet.pdf',
+    grade: B}
+  legor18: {name: Legor 18k yellow material sheet (hosted by Shapeways), url: 'https://www.shapeways.com/wp-content/uploads/2020/12/Material-Data-Sheet-Yellow-18k.pdf',
+    grade: B}
+  legorw: {name: Legor white gold master alloy sheet, url: 'https://cdn.shopify.com/s/files/1/0251/1947/files/white_alloy_tech.pdf',
+    grade: C}
+  romanoff_sol: {name: Romanoff Solitaire investment instructions, url: 'https://romanoff.com/cdn/shop/files/solitaire_pm.pdf',
+    grade: B}
+  morris: {name: Morris and Watson CAD design guidelines, url: 'https://www.morrisandwatson.com/casting/cad-design-guidelines',
+    grade: B}
+steps:
+- id: s01_check_file
+  title: Open and check the file
+  applies:
+    route: &id002 [printed_wax, rubber_mould]
+    karat: &id001 [14k, 18k, 21k, 22k]
+    colour: all
+    setting: all
+    finish: all
+  do: [Open the STL or 3DM file. Set the units to mm., 'Check the scale is 1.000. Never add a shrink scale yourself: the
+      caster does it.', 'Count the parts against the parts list: one part in each file.', 'Check each part is closed: no
+      open edge, no loose shell inside.', Measure one size you know (ring inside diameter) and compare with the order.,
+    'If a check fails, stop and send the file back.']
+  tools: [CAD or slicer software with a measure tool]
+  materials: [order sheet and parts list]
+  chemicals: []
+  figures:
+  - for: scale of the delivered file
+    value: '1.000'
+    unit: factor
+    src: [morris]
+    pool: cast_shrink_scale
+  - for: scale for a directly printed pattern, if the caster asks for a scaled file
+    value: '1.01'
+    unit: factor
+    src: [morris]
+    pool: cast_shrink_scale
+  good: [Every part opens in mm at true size and is one closed body.]
+  wrong:
+  - {problem: Ring is tiny or huge, cure: 'wrong unit on import: import again as mm'}
+  - {problem: Open edge or hidden shell, cure: return to the designer; do not auto-repair seats or claws}
+  safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  maker_sheet: []
+  pool: [file_checks_before_sending, casting_file_format, file_names_and_part_list, cast_shrink_scale]
+  open: []
+- id: s02_place_on_plate
+  title: Place the parts on the printer plate
+  applies:
+    route: [printed_wax]
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: [Load the file in the wax printer maker's software and choose the wax material., 'Place each part so no polished face
+      and no seat needs support on it, as far as the machine allows.', 'Keep parts apart from each other and from the edge
+      of the plate, as the software asks.', Let the software make the support wax. Check no part is left in the air., Save
+      the job with the design name and revision.]
+  tools: [printer maker's slicing software]
+  materials: []
+  chemicals: []
+  figures: []
+  good: [Software reports no error; every part is fully on the plate.]
+  wrong:
+  - {problem: Steps show on curves, cure: turn the part or use the finer layer mode}
+  - {problem: Warped flat part, cure: stand it at an angle}
+  safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  maker_sheet:
+  - {sheet: printer user guide, read: 'which way up, spacing between parts, distance from the plate edge, build modes'}
+  pool: [cast_print_setup, print_failures, where_to_split_a_model]
+  open: []
+- id: s03_print
+  title: Print
+  applies:
+    route: [printed_wax]
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: [Check the plate is clean and level as the user guide says., Check there is enough build wax and support wax for the
+      job., Start the job. Do not open the cover while it prints., Stay out of reach of the moving print head and hot parts.]
+  tools: [wax-jet printer]
+  materials: [build wax cartridge, support wax cartridge]
+  chemicals: []
+  figures: []
+  good: [The job ends with no error; parts are whole.]
+  wrong:
+  - {problem: Job stops or layers shift, cure: restart; run the head cleaning the user guide gives}
+  safety: {gloves: '', eyes: '', fumes: run the printer in a ventilated room, fire: no flame near the wax, waste: ''}
+  maker_sheet:
+  - {sheet: printer user guide, read: 'plate preparation, cleaning cycle, material loading'}
+  - {sheet: safety data sheet of the build and support wax, read: hazards and disposal}
+  pool: []
+  open: []
+- id: s04_take_off_plate
+  title: Take the parts off the plate
+  applies:
+    route: [printed_wax]
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: [Take the plate out when the printer says it is ready., Release the parts the way the maker's guide gives for this
+      plate., 'Lift by the support block, never by a claw or a thin shank.', Do not pry under a thin part with a blade.]
+  tools: [plate tool the maker supplies]
+  materials: []
+  chemicals: []
+  figures: []
+  good: ['No part is bent, cracked or scratched.']
+  wrong:
+  - {problem: Part cracks, cure: let the plate release as the guide says; print again}
+  safety: {gloves: heat-proof or cold-proof gloves if the guide releases by heat or cold, eyes: safety glasses, fumes: '',
+    fire: '', waste: ''}
+  maker_sheet:
+  - {sheet: printer user guide, read: 'how parts are released: temperature and time'}
+  pool: [wax_handling]
+  open: []
+- id: s05_remove_support_wax
+  title: Remove the support wax
+  applies:
+    route: [printed_wax]
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: [Use only the bath or solvent and the temperature the wax maker names for the support wax., Put the parts in a basket.
+      Do not let them knock each other., 'Heat no higher than the sheet says: the build wax softens above it.', 'Take out,
+      rinse as the sheet says, and let dry fully before the next step.', 'Look into holes, seats and under galleries: no
+      white or soft wax may remain.']
+  tools: [thermostat oven or bath with its own thermometer, basket]
+  materials: []
+  chemicals: []
+  figures: []
+  good: [Surfaces are clean; no support wax in holes; shape unchanged.]
+  wrong:
+  - {problem: Part droops or loses detail, cure: 'bath or oven too hot: lower to the sheet figure and print again'}
+  - {problem: Film left on the wax, cure: 'one more rinse in fresh liquid, then dry'}
+  safety: {gloves: gloves the safety data sheet names for the solvent or oil, eyes: splash goggles, fumes: local exhaust,
+    fire: never heat a solvent or oil on an open flame or hot plate, waste: 'used oil and solvent go to a chemical waste
+      contractor, not the drain'}
+  maker_sheet:
+  - {sheet: 'printer user guide, post-processing page', read: 'support removal method, temperature, time'}
+  - {sheet: safety data sheet of the liquid, read: 'flash point, gloves, disposal'}
+  pool: []
+  open: []
+- id: s06_inspect_repair_wax
+  title: Inspect and repair the wax
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: ['Look at every part under a loupe, against a render of the design.', 'Check claws, beads, seats, holes and thin walls.',
+    Check a ring for roundness on a mandrel without forcing it., Fill small pits with a wax pen. Scrape off small bumps.,
+    Print a part again if a claw or seat is broken; do not rebuild it by hand.]
+  tools: [loupe 10x, wax pen or low-heat wax tool, fine scraper, soft brush]
+  materials: []
+  chemicals: []
+  figures: []
+  good: ['No pit, crack, bump or leftover support wax.']
+  wrong:
+  - {problem: Bent wax, cure: print again; do not bend it back if seats moved}
+  safety: {gloves: '', eyes: safety glasses, fumes: '', fire: 'wax tool, not an open flame, near solvents', waste: ''}
+  maker_sheet: []
+  pool: [wax_handling, check_casting_before_setting]
+  open: []
+- id: s07_rubber_mould_and_wax
+  title: 'Second route: rubber mould and injected wax'
+  applies:
+    route: [rubber_mould]
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: ['Use this only for a series: one finished metal master, one rubber mould, injected waxes.', Keep deep undercuts and
+      lace on the printed route., Cut the mould with keys and vents., 'Warm the wax pot, stir, measure the wax itself, inject
+      at the lowest pressure that fills.', Inspect each wax as in the step before.]
+  tools: [vulcaniser, wax injector, mould knife]
+  materials: [natural or silicone rubber, injection wax]
+  chemicals: []
+  figures: []
+  good: ['Every wax is full, without flash or sink marks.']
+  wrong:
+  - {problem: Short fill, cure: 'add vents, or raise wax temperature or pressure a little'}
+  - {problem: Flash, cure: less pressure; check the mould closes flat}
+  safety: {gloves: heat gloves at the vulcaniser, eyes: safety glasses, fumes: extract the vulcaniser and wax pot, fire: do
+      not overheat the wax pot, waste: ''}
+  maker_sheet:
+  - {sheet: rubber maker sheet, read: cure temperature and time}
+  - {sheet: injection wax sheet, read: injection temperature and pressure}
+  pool: [rubber_mould_from_master, wax_injection_temperature_pressure, mould_cut_and_keys, wax_injection_faults, mould_undercuts]
+  open: []
+- id: s08_sprues_and_tree
+  title: Sprues, feeders and tree
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: ['Join a sprue to the thickest part of each piece, never on a seat, claw or ornament.', Make no neck where the sprue
+      meets the piece; round that joint., Feed a heavy part with two sprues or a reservoir ball., 'Set the sprues on a trunk
+      thicker than they are, on a rubber base.', Put heavy pieces low and thin pieces high. No piece may touch another or
+      the wall., Weigh the empty rubber base first (next step).]
+  tools: [wax pen, rubber sprue base]
+  materials: [sprue wax wire]
+  chemicals: []
+  figures:
+  - for: sprue cross-section against the section it feeds
+    value: '110'
+    unit: '% (70 to 150)'
+    src: [gano_sprue]
+    pool: cast.sprue.feed_area_ratio
+  - for: angle of sprue to trunk
+    value: '45'
+    unit: deg
+    src: [stu_sprue]
+    pool: cast.sprue.angle
+  - for: sprue length, least
+    value: '12.7'
+    unit: mm
+    src: [gano_len]
+    pool: cast.sprue.min_length
+  - for: reservoir ball against sprue diameter
+    value: '2'
+    unit: times
+    src: [gano_len]
+    pool: cast.sprue.reservoir_ball
+  good: [Every joint is smooth; all pieces point up and out like branches.]
+  wrong:
+  - {problem: Porosity at a heavy spot, cure: 'sprue too thin or on the wrong place: widen or add one'}
+  - {problem: Thin part not filled, cure: add a gate to it}
+  safety: {gloves: '', eyes: safety glasses, fumes: '', fire: 'heat wax with a wax pen, not near solvents', waste: ''}
+  maker_sheet: []
+  pool: [cast_sprue_size, sprue_on_a_ring, how_many_sprues, tree_layout, mixed_thick_and_thin_on_a_tree, lace_ring_sprues,
+    links_per_tree]
+  open: []
+- id: s09_weigh_wax_and_gold
+  title: Weigh the wax and work out the gold
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: ['Weigh the rubber base alone, then the base with the tree. The difference is the wax.', 'Multiply the wax weight
+      by the factor for the alloy (see figures), then add the button.', 'Use at least half new metal. Old metal must be
+      pickled clean, same karat and colour.', Write the weights on the job sheet.]
+  tools: [scale reading 0.01 g]
+  materials: []
+  chemicals: []
+  figures:
+  - for: remelted metal in the charge, most
+    value: '50'
+    unit: '%'
+    src: [stu_karat]
+    pool: cast.por.scrap_max
+  good: [Charge weighed and written down before melting.]
+  wrong:
+  - {problem: 'Button too small, short pour', cure: weigh again and add metal}
+  - {problem: Brittle or porous casting, cure: 'too much old metal: use more new'}
+  safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  maker_sheet: []
+  pool: [pattern_to_metal_weight, cast_tree_button, scrap_against_new_metal, workshop_casting_loss, karat_density_and_weight_factor]
+  open: []
+- id: s10_base_and_flask
+  title: Base and flask
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: [Choose a flask that leaves the clearances in the figures round the tree and above it., For vacuum casting use a perforated
+      flask wrapped with paper or tape; for centrifugal a solid one., Seal the base to the flask so the investment cannot
+      leak., Mark the flask with the job number.]
+  tools: [steel flask, rubber base, tape or paper wrap]
+  materials: []
+  chemicals: []
+  figures: []
+  good: [Flask sits square and sealed; tree is clear of the wall.]
+  wrong:
+  - {problem: Fin or breakout of metal at the wall, cure: 'flask too small: use a wider one'}
+  safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  maker_sheet:
+  - {sheet: casting machine manual, read: flask sizes the machine takes}
+  pool: [flask_type_and_size, rings_per_flask, tree_layout]
+  open: []
+- id: s11_invest
+  title: Mix, vacuum and pour the investment
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: [Put on the dust mask before opening the investment bag., Weigh powder and water as the maker's sheet says. Add powder
+      to water., 'Mix, vacuum until it boils up and falls, pour down the inside of the flask, vacuum again.', Finish within
+      the working time on the sheet., Leave the flask still until set. Then take off the base and wrap.]
+  tools: [bowl and mixer or investing machine, vacuum table and bell, scale, timer, thermometer]
+  materials: [gypsum-bonded investment, water at the sheet temperature]
+  chemicals: []
+  figures: []
+  good: ['Smooth surface, no lumps, set undisturbed.']
+  wrong:
+  - {problem: Bumps or beads on the casting, cure: 'bubbles: vacuum better'}
+  - {problem: Fins on the casting, cure: 'wrong water ratio, flask knocked, or fired too soon'}
+  safety: {gloves: gloves, eyes: safety glasses, fumes: 'investment powder holds crystalline silica: dust mask or respirator,
+      mix under extraction, wipe wet, never sweep dry', fire: '', waste: 'let set, bag and bin as the safety data sheet
+      says; never pour slurry down the drain'}
+  maker_sheet:
+  - {sheet: investment maker sheet, read: 'water:powder ratio, water temperature, working time, set time'}
+  - {sheet: investment safety data sheet, read: 'silica content, respirator class'}
+  pool: [invest_gypsum_mix, invest_set_time_and_resin_investment, debubblizer_on_waxes, casting_fins, invest_stone_in_place]
+  open: []
+- id: s12_burnout
+  title: Dewax and burnout
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: ['Put the flask in the kiln with the sprue hole down, on a ridged tray.', Run the programme of the investment maker
+      for your flask size; do not speed it up., Hold at each stage for the time on the sheet., Cool to the casting temperature
+      of the alloy and hold there before casting., 'Stones cast in place need their own, lower programme.']
+  tools: [programmable kiln with extraction, long tongs]
+  materials: []
+  chemicals: []
+  figures:
+  - for: hold at casting temperature before the first flask
+    value: '60'
+    unit: min
+    src: [stu_karat]
+    pool: cast.flask.au_hold
+  - for: burnout top with stones in place, most
+    value: '630'
+    unit: C
+    src: [romanoff_sol]
+    pool: cast.sip.romanoff
+    when: stones cast in place
+  good: ['Sprue hole is clean white inside, no black.']
+  wrong:
+  - {problem: 'Dark sprue hole, rough black casting', cure: 'burnout not complete: longer at top heat, more air'}
+  - {problem: Gassy brittle casting, cure: kiln too hot}
+  - {problem: Fins, cure: heated too fast}
+  safety: {gloves: heat gloves, eyes: face shield when opening the kiln, fumes: 'burning wax gives smoke: kiln extraction
+      to outdoors', fire: nothing that burns near the kiln, waste: ''}
+  maker_sheet:
+  - {sheet: investment maker burnout chart, read: each ramp and hold by flask size}
+  - {sheet: wax maker sheet, read: any special burnout for the build wax}
+  pool: [cast_burnout, burnout_incomplete_or_too_hot, flask_left_too_long, cast_stones_in_place]
+  open: []
+- id: s13_melt_and_cast
+  title: Melt and cast
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: ['Read the alloy sheet: pour and flask temperature for this alloy and this section.', Check the crucible is clean
+      and used only for this colour., Melt under the cover gas the machine and the alloy maker give; use flux only if they
+      say so., 'Take the flask from the kiln with tongs, seat it, and pour at once.', '21k: no maker sheet was found. Get
+      the sheet from your alloy maker and cast a small test tree first.']
+  tools: [vacuum or centrifugal casting machine, crucible, flask tongs, thermocouple]
+  materials: [weighed gold charge, cover gas as the machine manual says]
+  chemicals: []
+  figures:
+  - for: 14k yellow, pour
+    value: 930-1020
+    unit: C
+    src: [ck14]
+    pool: alloy.au14y.cast_temp
+    when: 14k yellow
+  - for: 14k yellow, flask
+    value: 600-650
+    unit: C
+    src: [ck14]
+    pool: alloy.au14y.flask
+    when: 14k yellow
+  - for: 14k nickel white, pour
+    value: 990-1050
+    unit: C
+    src: [legorw]
+    pool: alloy.au14wni.cast_temp.legor
+    when: 14k white, nickel
+  - for: 18k yellow (Legor), pour
+    value: 930-1000
+    unit: C
+    src: [legor18]
+    pool: alloy.au18y.cast_temp.legor
+    when: 18k yellow, Legor
+  - for: 18k yellow (Cooksongold KK), pour
+    value: 970-1055
+    unit: C
+    src: [ck18kk]
+    pool: alloy.au18y.cast_temp.cookson
+    when: 18k yellow, KK
+  - for: 18k yellow (Cooksongold KK), flask
+    value: 600-650
+    unit: C
+    src: [ck18kk]
+    pool: alloy.au18y.flask
+    when: 18k yellow, KK
+  - for: 18k rose, pour
+    value: 985-1065
+    unit: C
+    src: [ck18rp]
+    pool: alloy.au18r.cast_temp
+    when: 18k rose
+  - for: 18k nickel white, pour
+    value: 1030-1110
+    unit: C
+    src: [ck18wnc]
+    pool: alloy.au18wni.cast_temp
+    when: 18k white, nickel
+  - for: 18k palladium white, pour
+    value: 1250-1370
+    unit: C
+    src: [ck18nf]
+    pool: alloy.au18wpd.cast_temp
+    when: 18k white, palladium
+  - for: 22k yellow, pour
+    value: 1030-1100
+    unit: C
+    src: [ck22]
+    pool: alloy.au22y.cast_temp
+    when: 22k yellow
+  - for: flask, small or filigree gold pieces
+    value: 593-704
+    unit: C
+    src: [stu_karat]
+    pool: cast.flask.au_fine
+  - for: flask, heavy simple gold pieces
+    value: 427-538
+    unit: C
+    src: [stu_karat]
+    pool: cast.flask.au_heavy
+  - for: superheat over melting point, vacuum casting
+    value: 56-111
+    unit: C
+    src: [stu_karat]
+    pool: cast.melt.superheat_vac
+  good: [Metal flows in one pour; button and sprues are full.]
+  wrong:
+  - {problem: Parts not filled, cure: metal or flask too cold}
+  - {problem: 'Rough surface, orange peel', cure: metal or flask too hot}
+  safety: {gloves: 'heat-proof gloves, cotton clothing, leather apron', eyes: tinted face shield for molten metal, fumes: extraction
+      over the machine, fire: clear floor; no water near molten metal; know where the gas shut-off is, waste: ''}
+  maker_sheet:
+  - {sheet: alloy sheet, read: 'liquidus, pour and flask temperature, protective gas'}
+  - {sheet: casting machine manual, read: 'gas type and pressure, program'}
+  pool: [cast_pour_and_flask, cast_pour_rose_22k_21k, cast_pour_14k_white, cast_alloy_choice]
+  open: [cast_pour_rose_22k_21k]
+- id: s14_cool_and_quench
+  title: Cool and quench
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: [Stand the flask on a fire brick and wait until the button no longer glows., 'Read the alloy sheet: some alloys are
+      quenched, some air-cooled.', Never quench a flask with stones cast in place., 'Quench with tongs into a deep bucket
+      of water, face turned away.']
+  tools: [tongs, bucket of water, timer]
+  materials: []
+  chemicals: []
+  figures:
+  - for: wait before opening a flask with stones in place, least
+    value: '60'
+    unit: min
+    src: [legorw]
+    pool: cast.sip.cool
+    when: stones cast in place
+  good: [No cracks; investment breaks away in the water.]
+  wrong:
+  - {problem: Cracked casting (often white gold), cure: wait longer before quenching}
+  - {problem: Hard brittle 18k, cure: 'quenched too late: follow the sheet, anneal'}
+  safety: {gloves: heat gloves, eyes: 'face shield: water boils and spits', fumes: 'steam carries silica dust: extraction',
+    fire: '', waste: 'let the investment sludge settle; bin the solid, do not flush it'}
+  maker_sheet:
+  - {sheet: alloy sheet, read: 'quench or air cool, wait time'}
+  pool: [cast_quench_wait, fin_anneal_quench]
+  open: []
+- id: s15_break_out
+  title: Break out and remove the investment
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: ['Push the mould out over the water bucket; break it wet, never dry.', Brush and water-jet the tree inside an enclosed
+      sink or cabinet., Dig holes and galleries with a wooden or brass pick., 'Hydrofluoric acid is not used here: it is
+      for a trained person only and this shop does not need it for gypsum investment.']
+  tools: [water-jet cleaner, stiff brush, picks]
+  materials: []
+  chemicals: []
+  figures: []
+  good: [No white investment left anywhere.]
+  wrong:
+  - {problem: Investment stuck in a hole, cure: 'soak in water, jet again, then pickle'}
+  safety: {gloves: waterproof gloves, eyes: goggles, fumes: 'keep it wet: dry dust holds crystalline silica', fire: '',
+    waste: settling tank; solid waste bagged}
+  maker_sheet: []
+  pool: [divest_and_pickle]
+  open: []
+- id: s16_pickle
+  title: Pickle
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: ['Use a sodium bisulfate (safety pickle) or citric pickle, not sulfuric or nitric acid.', 'Add the powder to water,
+      never water to powder. Keep the pot lidded and labelled.', Warm it; do not boil it., 'Lift parts with copper, plastic
+      or wooden tongs; steel in the pot plates copper onto the gold.', 'Rinse, neutralise, rinse, dry.', Never put stones
+      that stand no acid into the pickle.]
+  tools: [pickle pot with thermostat, copper or plastic tongs]
+  materials: []
+  chemicals: []
+  figures: []
+  good: ['Bright, even colour; no oxide or flux glass.']
+  wrong:
+  - {problem: Pink copper film, cure: 'steel touched the pickle: new pickle, remove film as the supplier says'}
+  safety: {gloves: chemical gloves, eyes: splash goggles, fumes: extraction; no hot quench into pickle, fire: '', waste: 'used
+      pickle holds dissolved metal: collect for a waste contractor, do not pour away'}
+  maker_sheet:
+  - {sheet: pickle maker sheet and safety data sheet, read: 'grams per litre, working temperature, disposal'}
+  pool: [divest_and_pickle]
+  open: []
+- id: s17_cut_gates
+  title: Cut off and grind the gates
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: ['Cut each piece from the tree with sprue cutters or a saw, close to the piece but not into it.', File the stub down
+      to the form of the piece., Keep all sprues and filings by karat and colour for refining.]
+  tools: [sprue cutter, jeweller saw, needle files, bench motor with extraction]
+  materials: []
+  chemicals: []
+  figures:
+  - for: metal removed in all finishing, plan for
+    value: '0.2'
+    unit: mm
+    src: [stu_cad]
+    pool: cast.finish.stuller_removal
+  good: ['No stub, no dent.']
+  wrong:
+  - {problem: Piece bent while cutting, cure: saw instead of cutters on thin shanks}
+  safety: {gloves: '', eyes: 'safety glasses: cut sprues fly', fumes: extract grinding dust, fire: '', waste: collect gold
+      by karat}
+  maker_sheet: []
+  pool: [fin_cleanup_sequence]
+  open: []
+- id: s18_inspect_casting
+  title: Inspect the casting, porosity, repair
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: ['Look at every face under a loupe for pits, cracks, fins and unfilled parts.', Weigh it against the expected weight;
+      check size and seats with gauges., Check the karat colour and that no claw is porous., 'Small pits: fill by laser
+      with wire of the same alloy.', 'A porous claw, a crack through a band or a large spongy spot: recast.']
+  tools: [loupe 10x, gauges, mandrel, scale, laser welder]
+  materials: []
+  chemicals: []
+  figures: []
+  good: ['Dense surface, full detail, size within tolerance.']
+  wrong:
+  - {problem: Shrink pits at a heavy spot, cure: 'feed problem: change sprue and recast'}
+  - {problem: Round bubbles all over, cure: 'gas: check melt and burnout'}
+  safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  maker_sheet: []
+  pool: [check_casting_before_setting, cast_porosity, porous_spot_repair, defect_inclusions, defect_rough_surface, defect_cracks_and_bending,
+    casting_size_tolerance]
+  open: []
+- id: s19_fit_dry
+  title: Fit dry
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: ['Put the parts together without solder: heads, settings, joints, clasp.', 'Check every part locates and sits flat,
+      and moving parts have room.', Try each stone in its seat without pushing., Mark which part goes where.]
+  tools: [pliers with smooth jaws, binding wire]
+  materials: []
+  chemicals: []
+  figures: []
+  good: [Parts meet with no gap to fill.]
+  wrong:
+  - {problem: A gap at a joint, cure: file or adjust the part; do not fill a wide gap with solder}
+  safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  maker_sheet: []
+  pool: [cast_apart_and_locate, separate_part_gap, moving_clearance]
+  open: []
+- id: s20_prepolish_hidden
+  title: Pre-polish hidden faces
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: ['Polish inside faces and under galleries now: after joining or setting they cannot be reached.', 'Use thread, small
+      brushes and rubber points.', Clean off the compound.]
+  tools: [pendant motor, rubber points, small brushes, polishing thread]
+  materials: []
+  chemicals: []
+  figures: []
+  good: [Hidden faces are as bright as the order asks.]
+  wrong:
+  - {problem: Rounded seat or edge, cure: 'too long on one spot: lighter touch'}
+  safety: {gloves: '', eyes: safety glasses, fumes: dust mask and extraction, fire: 'no gloves, rings, sleeves or loose
+      hair at a turning wheel or thread', waste: ''}
+  maker_sheet: []
+  pool: [openwork_inner_walls]
+  open: []
+- id: s21_solder_and_laser
+  title: Solder and laser weld
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: ['Solder in order: hard first, then medium, easy last.', Use cadmium-free gold solder of the same colour and karat.,
+    'Clean and flux the joint; heat the piece, not the solder; let solder flow into the joint.', 'Use the laser near stones,
+      springs, pearls and finished joints.', Pickle and rinse between steps (as the pickle step).]
+  tools: [bench torch, charcoal or ceramic block, tweezers, laser welder]
+  materials: [gold solder by karat and grade, flux]
+  chemicals: []
+  figures: []
+  good: ['Joint full, no pit, no lump.']
+  wrong:
+  - {problem: Solder does not flow, cure: 'dirty or cold joint: pickle, flux again'}
+  - {problem: Gap in joint, cure: fit it better first}
+  safety: {gloves: '', eyes: 'safety glasses; laser: only the welder''s own protected window, never look past it', fumes: 'flux
+      fumes: extraction', fire: 'clear bench, check gas hose for leaks, close the cylinder after work', waste: ''}
+  maker_sheet:
+  - {sheet: solder supplier sheet, read: melting and flow range of each grade}
+  - {sheet: laser welder manual, read: eye protection and settings}
+  pool: [fin_solder_karat, fin_solder_order, laser_or_solder, stone_takes_no_heat_or_bath, solder_fineness_by_law]
+  open: []
+- id: s22_rivets_pins_hinges
+  title: Rivets, pins and hinges
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: [Finish all soldering on the hinge tubes first; keep solder out of the knuckles., 'Thread the pin, cut it a little
+      long at each end, then rivet and dress it.', A rivet hole fits the wire with no slack., 'Work the joint many times:
+      it must swing freely and not rattle.']
+  tools: [riveting hammer, steel block, graphite pencil]
+  materials: ['pin wire of the same alloy, annealed']
+  chemicals: []
+  figures: []
+  good: [Pin heads flush and round; joint free.]
+  wrong:
+  - {problem: Seized hinge, cure: 'solder ran into it: heat and clean or recut'}
+  safety: {gloves: '', eyes: safety glasses, fumes: '', fire: '', waste: ''}
+  maker_sheet: []
+  pool: [hinge_pin_rivet, rivet_cold_join, hinge_solder_without_seizing, hinge_wall_and_pin]
+  open: []
+- id: s23_harden_18k
+  title: Harden 18k by heat, where the order asks
+  applies:
+    route: *id002
+    karat: [18k, 14k]
+    colour: all
+    setting: all
+    finish: all
+  do: [Only for an alloy whose sheet says it age hardens., 'Finish all soldering first: reheating loses the hardness.',
+    'Put the clean piece in the kiln at the sheet temperature for the sheet time, then cool as the sheet says.', No stones
+      that stand no heat may be set before this.]
+  tools: [kiln with thermocouple]
+  materials: []
+  chemicals: []
+  figures: []
+  good: [Springs and shanks are stiffer; colour unchanged after pickling.]
+  wrong:
+  - {problem: No change, cure: 'wrong alloy or no prior anneal: ask the alloy maker'}
+  safety: {gloves: heat gloves, eyes: safety glasses, fumes: '', fire: kiln area clear, waste: ''}
+  maker_sheet:
+  - {sheet: alloy sheet, read: age hardening temperature and time}
+  pool: [gold_age_hardening]
+  open: []
+- id: s24_file_emery_tumble
+  title: File, emery and tumble
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: ['File from coarser to finer, then emery in rising grit, each grit across the marks of the last.', Keep edges and
+      claws crisp., Tumble to burnish; a tumbler does not remove file marks., Wash off all grit before polishing.]
+  tools: [needle files, emery sticks and papers, tumbler]
+  materials: []
+  chemicals: []
+  figures: []
+  good: [No file mark under the loupe.]
+  wrong:
+  - {problem: Scratches show after polish, cure: go back one grit}
+  safety: {gloves: '', eyes: safety glasses, fumes: extract dust, fire: '', waste: keep gold filings and papers for refining}
+  maker_sheet: []
+  pool: [fin_cleanup_sequence, polishing_allowance, flat_thin_plate_warping]
+  open: []
+- id: s25_set_stones
+  title: Set the stones
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: [Check each stone and seat against the setter sheet before setting., 'Cut seats, place stones level, then close: claws
+      pushed in opposite pairs; bezel worked round; beads raised and rounded; channel walls closed evenly.', 'Check every
+      stone with a probe: none may move.', After setting use no torch heat near heat-sensitive stones.]
+  tools: [setting burs, pushers, gravers, bead tools, probe, loupe]
+  materials: []
+  chemicals: []
+  figures: []
+  good: ['Stones level, tight, girdles not touching where the design keeps them apart.']
+  wrong:
+  - {problem: Chipped stone, cure: 'seat too tight or uneven: cut the seat again'}
+  - {problem: Loose stone, cure: close again; do not glue}
+  safety: {gloves: '', eyes: safety glasses, fumes: '', fire: '', waste: ''}
+  maker_sheet: []
+  pool: [order_of_setting_work, check_the_stones_are_tight, stone_corners_and_brittle, setter_spec_sheet, metal_left_for_the_setter,
+    pave_setting_access_and_order]
+  open: []
+- id: s26_polish
+  title: Polish by stage
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: ['Cut with tripoli first, then bring to colour with rouge; platinum uses its own compounds.', One wheel for one compound;
+      keep them in separate boxes., Wash the piece between compounds., Hold chains and thin parts on a wood block; never
+      wrap them round your fingers., 'Go light on edges, claws and stamps.']
+  tools: [polishing motor with guard and extraction, felt and cotton wheels, brushes]
+  materials: [tripoli, red or yellow rouge]
+  chemicals: []
+  figures: []
+  good: ['Mirror finish, edges sharp, no drag lines.']
+  wrong:
+  - {problem: Drag lines or orange peel, cure: 'change wheel, lighter pressure; orange peel is a casting fault'}
+  safety: {gloves: no gloves at a turning wheel; finger guards only if they tear free, eyes: safety glasses, fumes: extraction
+      and dust mask, fire: 'clean the dust hood; no long hair, sleeves, rings or lanyards', waste: ''}
+  maker_sheet:
+  - {sheet: wheel and compound supplier chart, read: 'speed for the wheel diameter, compound use'}
+  pool: [fin_cleanup_sequence, fin_surface_texture, cast_radius_edges]
+  open: []
+- id: s27_clean_ultrasonic_steam
+  title: Ultrasonic and steam cleaning
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: [Check every stone against the list of stones that may not go in (figures and pool row) before cleaning., Hang the
+      piece; do not let it touch the tank floor., Rinse and dry. Steam only pieces that stand heat., Check the stones again
+      with a probe after cleaning.]
+  tools: [ultrasonic tank with basket, steam cleaner]
+  materials: [jewellery cleaning solution]
+  chemicals: []
+  figures: []
+  good: [No compound in any corner.]
+  wrong:
+  - {problem: A stone clouds or cracks, cure: 'it did not belong in the bath: check the list first'}
+  safety: {gloves: gloves with solution, eyes: goggles, fumes: lid on the tank, fire: 'steam burns: point the nozzle away;
+      never refill a hot steamer by opening it', waste: ''}
+  maker_sheet:
+  - {sheet: cleaning solution sheet, read: 'dilution, temperature'}
+  - {sheet: steam cleaner manual, read: filling and pressure relief}
+  pool: [stone_takes_no_heat_or_bath, enamel_cleaning_care]
+  open: []
+- id: s28_blacken_enamel_plate
+  title: Blacken, enamel or rhodium plate, where the order asks
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: [rhodium, black, enamel, plated]
+  do: [Only after soldering and polishing; plate before setting stones that stand no bath., 'Clean and degrease; electroclean,
+      rinse, then plate by the bath maker''s sheet.', 'Gold does not oxidise: darken recesses with black rhodium or ruthenium.',
+    Fired enamel goes before stones; cold enamel after all heat., 'Plating baths are run by a trained person only. Cyanide
+      baths are not used by a new worker: use cyanide-free baths or send the piece to a plating house.']
+  tools: ['plating rectifier, beakers, thermometer', enamel kiln]
+  materials: [rhodium bath, black rhodium bath, enamel]
+  chemicals: []
+  figures: []
+  good: ['Even colour, no peeling, no burn marks.']
+  wrong:
+  - {problem: Dull or burnt plate, cure: 'voltage or time too high, or bath spent'}
+  - {problem: Plate peels, cure: surface not clean}
+  safety: {gloves: chemical gloves, eyes: splash goggles, fumes: fume extraction; rhodium baths hold sulfuric acid, fire: '',
+    waste: 'spent bath and rinse water hold metal and acid: licensed waste only'}
+  maker_sheet:
+  - {sheet: plating bath sheet and safety data sheet, read: 'temperature, voltage, time, metal content'}
+  - {sheet: enamel maker sheet, read: firing temperature}
+  pool: [fin_gold_plating, rhodium_white_gold, blackened_recess_wear, two_tone_masking, enamel_cold_cells, enamel_firing_temperatures]
+  open: []
+- id: s29_hallmark_and_weigh
+  title: Hallmark and weigh
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: ['Send for or strike the mark as the law of the place of sale asks; a struck mark goes on before the final polish,
+      a laser mark on the finished piece.', Never put an official mark into the file yourself., Weigh the finished piece
+      and write the weight and karat on the job sheet.]
+  tools: [punches or laser marker, scale]
+  materials: []
+  chemicals: []
+  figures: []
+  good: ['Mark clear, on a flat place with metal behind it.']
+  wrong:
+  - {problem: Mark dents the back, cure: support it on a shaped block}
+  safety: {gloves: '', eyes: safety glasses, fumes: '', fire: '', waste: ''}
+  maker_sheet: []
+  pool: [hallmark_order, weight_told_to_customer]
+  open: []
+- id: s30_last_checks
+  title: Last checks
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  do: ['Loupe: no pits, cracks or sharp burrs.', 'Probe every stone: tight.', Work every moving part and clasp several times;
+      pull the clasp., 'Check size, weight, karat mark and finish against the order.', Wrap each piece so it cannot scratch
+      another.]
+  tools: [loupe 10x, probe, ring mandrel, scale, pull gauge]
+  materials: []
+  chemicals: []
+  figures: []
+  good: [All checks signed on the job sheet.]
+  wrong:
+  - {problem: A failed check, cure: 'send back to the step that made the fault, then check all again'}
+  safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  maker_sheet: []
+  pool: [fin_quality_check, clasp_safety, clasp_pull_force, check_the_stones_are_tight, finger_size_changes]
+  open: []
