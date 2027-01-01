@@ -221,7 +221,6 @@ def _edges_near(pose: PhotoPose, rgb: np.ndarray, pts: np.ndarray, dense: tuple)
     outline leaves a pose that far off: scored where it lies, the right pose can lose to a wrong one. The pose itself
     stays where its outline put it."""
     import copy
-    dense = tuple(a[::2] for a in dense)        # every second point: half the time, and the right pose still leads
     best, view = edge_score(pose, rgb, *dense), pose.view
     for step in EDGE_STEPS:
         improved = True
