@@ -16,6 +16,7 @@ import numpy as np
 ENGINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENGINE))
 import detail_metrics  # noqa: E402
+from bench import closures  # noqa: E402
 import export  # noqa: E402
 import joints as J  # noqa: E402
 import design_spec as D  # noqa: E402
@@ -142,6 +143,32 @@ def needs_its_joint():
     assert sum(b.startswith("holds: pin_") for b in bad) == joints, f"pins with no heads were accepted: {bad}"
 
 
+def a_pin_kept_by_two_loose_ends():
+    """A hinge pin riveted over, or with a nut at each end, is held by its ends and not by a head of its own: declared as
+    Pin.ends it holds; with nothing at one end it stays refused."""
+    def rod(r, x0, x1):
+        return m3d.Manifold.cylinder(x1 - x0, r, r, 64).rotate([0, 90, 0]).translate([x0, 0, 0])
+
+    knuckle = m3d.Manifold.cube([4.0, 3.0, 3.0], True) - rod(0.45, -3, 3)
+    nut = lambda x0: rod(0.8, x0, x0 + 0.6) - rod(0.4, x0 - 1, x0 + 2)  # noqa: E731
+
+    def refused(ends: dict, declare: tuple) -> list:
+        piece = K.Piece("tennis", [("knuckle", knuckle)], 180.0, 180.0, hardware=[("pin", rod(0.4, -2.9, 2.9)), *ends.items()],
+                        links=[("knuckle", "pin"), *(("pin", n) for n in ends)],
+                        pins=[closures.Pin("pin", (1.0, 0.0, 0.0), ends=declare)] if declare else [])
+        return check.link_failures(piece)
+
+    both = {"nut_a": nut(-2.7), "nut_b": nut(2.1)}
+    assert refused(both, ("nut_a", "nut_b")) == []
+    assert refused(both, ()), "two loose nuts held the pin with nothing declared"
+    bad = refused({"nut_a": both["nut_a"]}, ("nut_a",))
+    assert any(b.startswith("holds: pin") for b in bad), f"a pin with nothing at one end passed: {bad}"
+    bad = refused({**both, "nut_b": nut(4.0)}, ("nut_a", "nut_b"))
+    assert any("nut_b" in b and "not on" in b for b in bad), bad
+    bad = refused(both, ("nut_a", "nut_c"))
+    assert any("nut_c" in b for b in bad), bad
+
+
 def box_clasp_is_built_when_read():
     """WN-03: a box clasp and safety catch read in the photo are cast and latch; no lobster stands in for them."""
     design = read("readings.json", "glbr0031")
@@ -186,6 +213,7 @@ def main():
     finds_the_metal_within_reach()
     refuses_what_it_cannot_build()
     needs_its_joint()
+    a_pin_kept_by_two_loose_ends()
     box_clasp_is_built_when_read()
     links_curl()
     prints_fine()
