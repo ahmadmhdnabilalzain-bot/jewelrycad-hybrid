@@ -109,7 +109,7 @@ def jump_ring(centre, inner: float, gauge: float, turn_deg: float) -> m3d.Manifo
 
 def upper_ring(eye: str, turn: float) -> tuple[np.ndarray, m3d.Manifold]:
     """The ring hanging in a side eye, and the point of its lowest wire."""
-    c, _, hole = EYES[eye]
+    c, hole = EYES[eye]
     inner, wire = UPPER_JR
     radius = (inner + wire) / 2
     top = mm(*c) + [0, -length(hole) + wire / 2 + RING_RISE, 0]     # rests in the eye, clear of its two faces

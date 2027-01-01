@@ -593,7 +593,7 @@ def button() -> m3d.Manifold:
         0.40 - low - 2 * e).minkowski_sum(ball(e)).rotate([-90, 0, 0]).translate([0, low + e, 0])
     whole = union([*foot, *shell, *[lobe(p, 1.0) for p in rows], stem])
     whole = whole.minkowski_sum(ball(VALLEY, 30)).minkowski_difference(ball(VALLEY, 30))         # soft grooves between the lobes and under them
-    return whole.translate([BUTTON_S, y, z])
+    return whole.simplify(0.001).translate([BUTTON_S, y, z])                                      # rounded so, it met itself along 256 bare edges
 
 
 def travel_of_button() -> float:
