@@ -2098,5 +2098,48 @@
   "signed": "2027-01-01T17:59:55+00:00",
   "minutes": 2039.1,
   "sign_minutes": 27.8
+ },
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": "2027-01-01",
+  "round": 7,
+  "yes": 2,
+  "of": 2,
+  "same_piece": true,
+  "wrong": [
+   [],
+   []
+  ],
+  "weak": [
+   [],
+   [
+    "rim of the large stone's collar (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "nothing",
+   "rim steps of the large stone's collar, 0.04 mm"
+  ],
+  "remarks": [
+   {
+    "id": "2.8",
+    "grade": "WEAK",
+    "main": false,
+    "element": "rim of the large stone's collar",
+    "photo": "worn smooth",
+    "build": "small steps about 0.04 mm between facets",
+    "on": "1bc47e5d3c9a17d8",
+    "closed": {
+     "how": "measured",
+     "build": "1bc47e5d3c9a17d8",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/met447021/sheet.jpg",
+     "measurement": "steps about 0.04 mm between the facets of the collar's rim; the sheet asks for one light pass of fine paper"
+    }
+   }
+  ],
+  "short": false,
+  "build": "1bc47e5d3c9a17d8",
+  "finish": "as delivered"
  }
 }
