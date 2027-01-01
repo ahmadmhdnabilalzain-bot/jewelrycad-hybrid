@@ -1034,7 +1034,7 @@ def cluster_head(stones_spec: list[dict], *, karat: int, material: str = "diamon
             if all(np.linalg.norm(q - cp) > 1.2 * pd for cp, *_ in claw_pts):
                 claw_pts.append((q, 1, top))
     cs = m3d.CrossSection.batch_hull([m3d.CrossSection([o[3].tolist()]) for o in outlines]).offset(
-        -0.1, m3d.JoinType.Round, 2.0, 48).simplify(0.01)
+        -0.02, m3d.JoinType.Round, 2.0, 48).simplify(0.01)
     plate = HEAD_RULES["plate"]
     pieces = [K.slab(K.contour(np.asarray(cs.to_polygons()[0], float)), -plate, 0.0, round_bottom=0.15)]
     # a claw leans over the girdle(s) it holds; the seats notch it to the stones

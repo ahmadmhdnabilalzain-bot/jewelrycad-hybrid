@@ -30,8 +30,8 @@
 - `wall.declared` adds the thinnest straight across when 0.05 under its finger reading. `test_wall_said.py`.
 - OPEN: necks under 0.5 are on no sheet. Wanted: one line, the three thinnest carrying a stone, loop or bridge.
 - OPEN (asked before): one reading for the wall line, the 6 mm reach cap, the flow check's mass cap.
-- NEXT (lead, 2027-01-01): r1 signet light, claude/night-r1 01f6357d: hollow-wall gate reads 0.90 over 0.63.
-- Reds asks: merge 56b76def (one shell order); not merged, left to the lead.
+- r1 signet light (done): the sheet's 0.86 was the largest covering ball over 0.63 straight across (a spot of 0.05
+  mm2). The sheet now adds the straight-across figure (`across_lines`, told only; +36 s, 3 GB on 2 M faces).
 ## Traps
 - `wall.hollow` on a designer ring refuses many (0.02 to 0.40 at bores). Never point it at one.
 - A surface sample rarely lands on a hole's axis or a thin fin: re-centre, and sample fins at 0.05. A test hollow must be drained, or `voids` does the refusing. `manifold.ray_cast`: long rays in 0.5 mm steps.
