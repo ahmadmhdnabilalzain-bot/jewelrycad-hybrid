@@ -4,7 +4,7 @@ twelve stones round a large cabochon, a bud and two leaves above it, a facetted 
     python agent/pieces/met447021/build.py front.png out/           # from the repository's root, engine environment
 
 Read on the museum's front view (1989 px); the back view gave the closed domed back, the bead's four sides and the leaves'
-backs. Scale: the museum's 2 cm across. Frame: mm, the flower's middle at the origin, +Y up, +Z to the viewer, the rim's top at 0.
+backs; an older black-and-white front view gave the collar's folds. Scale: the museum's 2 cm across. Frame: mm, the flower's middle at the origin, +Y up, +Z to the viewer, the rim's top at 0.
 """
 from __future__ import annotations
 
@@ -65,13 +65,13 @@ OVAL = ((987, 1333), (287, 275))       # the large stone: middle and size, px
 # (name, material, which way its length runs in degrees, height mm, corners rounded by mm, outline,
 #  its slanting facets: (towards which side of the photo in degrees, how steep, where the ridge runs: mm from the middle))
 STONES = [
-    ('petal 1', RUBY, 90, .8, .12, [(947, 1054), (960, 1048), (1000, 1047), (1015, 1052), (1018, 1075), (1018, 1110), (1012, 1140), (998, 1149),
-        (975, 1147), (958, 1138), (951, 1110), (947, 1080)], ((90, 18, .75), (-90, 14, .5), (0, 22, .5))),
+    ('petal 1', RUBY, 90, .8, .12, [(947, 1054), (960, 1048), (1000, 1047), (1015, 1052), (1018, 1075), (1018, 1110), (1012, 1137), (998, 1145),
+        (975, 1144), (958, 1136), (951, 1110), (947, 1080)], ((90, 18, .75), (-90, 14, .5), (0, 22, .5))),
     ('petal 2', FLAT, -80, .7, .1, [(1062, 1066), (1078, 1056), (1100, 1051), (1130, 1056), (1150, 1072), (1160, 1092), (1152, 1116), (1138, 1140),
         (1130, 1162), (1118, 1173), (1106, 1168), (1085, 1152), (1066, 1138), (1057, 1122), (1058, 1095)],
         ((38, 20, .3), (-125, 14, .55), (150, 16, .8))),
-    ('petal 3', RUBY, 60, 1.3, 0, [(1238, 1120), (1262, 1122), (1284, 1142), (1296, 1165), (1301, 1190), (1290, 1220), (1268, 1238), (1248, 1252),
-        (1225, 1254), (1205, 1246), (1182, 1232), (1170, 1212), (1174, 1190), (1184, 1160), (1202, 1136)], ()),
+    ('petal 3', RUBY, 60, 1.3, 0, [(1238, 1120), (1262, 1122), (1284, 1142), (1296, 1165), (1301, 1190), (1290, 1220), (1266, 1234), (1247, 1247),
+        (1225, 1249), (1205, 1243), (1182, 1232), (1170, 1212), (1174, 1190), (1184, 1160), (1202, 1136)], ()),
     ('petal 4', FLAT, 3, .8, .1, [(1200, 1318), (1206, 1300), (1228, 1285), (1262, 1277), (1300, 1273), (1322, 1281), (1334, 1296), (1330, 1322),
         (1326, 1344), (1314, 1356), (1300, 1360), (1270, 1357), (1236, 1351), (1210, 1346), (1201, 1336)],
         ((28, 20, .5), (-30, 15, .45), (172, 12, .9))),
@@ -89,50 +89,56 @@ STONES = [
         (702, 1500), (687, 1478), (682, 1450), (688, 1427), (706, 1413)], ()),
     ('petal 10', FLAT, -4, .8, .1, [(632, 1318), (638, 1298), (650, 1289), (680, 1290), (720, 1297), (758, 1308), (776, 1320), (774, 1342), (762, 1355),
         (735, 1365), (708, 1375), (680, 1373), (660, 1367), (644, 1355), (632, 1338)], ((70, 17, .5), (-48, 20, .75), (180, 12, .9))),
-    ('petal 11', RUBY, -25, 1.3, 0, [(702, 1160), (720, 1155), (745, 1160), (770, 1176), (788, 1195), (797, 1210), (792, 1232), (780, 1252), (762, 1265),
-        (740, 1267), (715, 1259), (692, 1247), (675, 1231), (670, 1210), (678, 1186)], ()),
+    ('petal 11', RUBY, -25, 1.3, 0, [(671, 1205), (674, 1230), (690, 1250), (713, 1261), (732, 1267), (750, 1270), (768, 1270), (781, 1261),
+        (791, 1245), (796, 1218), (791, 1195), (772, 1174), (747, 1161), (722, 1156), (702, 1161), (685, 1177)], ()),
     ('petal 12', FLAT, 105, .7, .1, [(800, 1082), (802, 1066), (814, 1058), (845, 1054), (872, 1059), (880, 1068), (882, 1090), (890, 1112), (895, 1138),
         (891, 1156), (880, 1167), (862, 1170), (845, 1166), (832, 1150), (820, 1138), (806, 1122), (800, 1100)],
         ((100, 20, .55), (8, 15, .5), (-165, 17, .7))),
     ('bud', FLAT, -88, .8, .1, [(960, 807), (972, 810), (990, 807), (1005, 818), (1017, 835), (1020, 855), (1015, 885), (1008, 920), (1000, 955),
         (992, 980), (984, 989), (966, 987), (957, 965), (938, 932), (922, 905), (915, 875), (917, 845), (928, 825), (945, 812)],
         ((165, 16, .65), (12, 14, .6), (-88, 9, 1.0), (92, 18, 1.75))),
-    ('left leaf', RUBY, 34, 1.15, 0, [(706, 927), (731, 913), (760, 905), (790, 908), (801, 918), (799, 938), (788, 959), (770, 980), (750, 1002),
-        (725, 1019), (700, 1024), (675, 1018), (663, 1002), (665, 975), (674, 956), (687, 940)], ()),
-    ('right leaf', RUBY, -28, 1.2, 0, [(1160, 906), (1185, 900), (1215, 900), (1248, 908), (1270, 924), (1284, 950), (1287, 975), (1281, 998), (1266, 1012),
-        (1245, 1018), (1220, 1011), (1195, 994), (1172, 975), (1154, 955), (1145, 935), (1150, 916)], ())]
+    ('left leaf', RUBY, 34, 1.15, 0, [(706, 932), (724, 918), (746, 909), (772, 907), (793, 911), (804, 925), (806, 943), (800, 958), (785, 975),
+        (767, 996), (745, 1013), (722, 1024), (699, 1026), (677, 1018), (664, 1003), (662, 985), (668, 966), (682, 946)], ()),
+    ('right leaf', RUBY, -28, 1.2, 0, [(1142, 942), (1150, 918), (1161, 906), (1180, 898), (1200, 895), (1220, 899), (1244, 906), (1264, 915), (1281, 931),
+        (1291, 950), (1290, 975), (1281, 996), (1265, 1014), (1248, 1021), (1229, 1019), (1211, 1011), (1191, 996), (1171, 974), (1153, 954)], ())]
 # the collar round the large stone, read round it (degrees from the right, against the clock): how far from the stone's middle its
-# pressed edge runs, px, and its hand-made folds: where each lies, how deep it is pressed, mm
-CREST = [(0, 185), (12, 187), (22, 178), (30, 180), (40, 178), (50, 173), (60, 171), (72, 165), (82, 169), (100, 169), (110, 168), (120, 170), (130, 173),
+# pressed edge runs, px
+CREST = [(0, 185), (12, 187), (22, 178), (30, 180), (40, 178), (50, 173), (60, 171), (72, 165), (82, 168), (100, 168), (110, 168), (120, 170), (130, 173),
          (140, 173), (150, 180), (157, 185), (164, 180), (172, 183), (185, 189), (192, 181), (200, 183), (208, 190), (215, 183), (222, 190), (231, 196),
          (240, 181), (250, 172), (260, 166), (270, 164), (280, 168), (300, 168), (310, 177), (320, 185), (326, 181), (334, 190), (345, 190), (352, 186)]
-FOLDS = [(10, .26), (32, .24), (45, .16), (77, .35), (108, .19), (124, .13), (146, .16), (164, .32), (188, .16), (209, .32), (228, .22), (257, .13), (276, .22),
-         (299, .16), (322, .35), (351, .21)]
+# its creases, one between every two flat facets as the black-and-white view shows them: where each lies, and how far it stands
+# over (+) or under the even slope at the crest, mm
+CREASES = [(8, -.1), (24, .08), (42, -.09), (57, .07), (72, -.1), (90, .08), (108, -.1), (124, .07), (142, -.08), (162, .09), (182, -.1), (196, .06),
+           (214, -.1), (233, .09), (250, -.09), (268, .07), (286, -.1), (304, .08), (324, -.1), (342, .07)]
 # the raised rounded rims over the three upper petals and round the bud, px along their crests
 ARCHES = {'petal 12': [(784, 1125), (782, 1085), (800, 1048), (842, 1033), (880, 1036), (905, 1052)],
           'petal 1': [(936, 1150), (924, 1095), (914, 1045), (927, 1020), (957, 1010), (987, 1008), (1020, 1012), (1040, 1034), (1043, 1085), (1044, 1145)],
           'petal 2': [(1058, 1048), (1080, 1034), (1112, 1030), (1150, 1043), (1184, 1075), (1192, 1110)]}
+# the waist from the bead down into the bud: px down the photo, height of its middle, half its width, half its depth, mm
+WAIST = [(700, -1.35, 1.36, 1.25), (745, -1.35, 1.34, 1.2), (790, -1.35, 1.4, 1.05), (840, -1.3, 1.3, 0.7), (880, -1.3, 1.0, 0.4)]
 BUD_TRAY = [(926, 1012), (916, 965), (905, 920), (901, 880), (907, 845), (930, 814), (960, 797), (985, 794), (1012, 803), (1036, 828), (1049, 860), (1054, 900),
             (1044, 950), (1032, 1012)]                             # inside the bud's rim, open at its foot
 
 # ---------------------------------------------------------------- heights, mm: the photo is flat, the museum's 3 mm holds them
 SEAT, SEAT_ABOVE = -1.10, -0.90         # the flat the petals' stones lie on; that of the three under arches, the bud's and the leaves'
 EDGE, RIM_STEEP = 0.3, 48              # a flat stone's upright side, and the sloping rim cut all round above it, degrees
-OVER = size('gold over a stone\'s edge')     # the tray runs down to the stone and ends this far over its edge, to be pushed onto the rim
-CABOCHON_HELD = 0.55                   # the gold's height round a domed stone, over its back
-PRESSED = 0.14                         # how far over the stone the gold lies then
+HIDDEN = size('gold over a stone\'s edge')     # every stone is this much larger all round than the photo shows it: the gold covers that
+OVER = 0.15                            # the tray's floor ends this far over a flat stone's upright side
+CABOCHON_HELD = 0.42                   # and this far over a domed stone's back
+LIFT, LIFT_WIDE = size('raised lip'), 0.3              # the lip cast round every stone on that floor: the setter pushes it over the edge
+PUSHED = -0.01                         # what is left of it when it is pushed over: a shallow burnished hollow
 RUN, RUN_ABOVE = 0.3, 0.3              # a tray's floor rises this much a mm away from the stone: the petals', the bud's and the leaves'
 RIM, RIB = 0.45, 0.28                  # the flower's edge, and the ribs' tops
 LEAN = 0.5                            # the trays' sides slant: mm out for a mm up
 BACK, BELLY = -size('back at its deepest'), -0.7             # the deepest place of the domed back, and where the flower is widest
-COLLET_TOP, COLLET_SEAT = 0.66, -0.18
-COLLET_LOW = 0.08                      # the collar's height at the stone
-COLLET_SIDE = 0.18                     # its outside is nearly upright, as its shade on the photo shows: mm out for a mm down
-COLLET_FOOT = 0.14                     # how much wider than its crest it stands on the trays' floor
-LIP, LIP_CENTRE = size('setting lip'), 0.65          # the large stone's own wall inside the collar: thick, and over its ledge
+COLLET_TOP, COLLET_SEAT = 0.66, -0.33
+COLLET_LOW = COLLET_SEAT + CABOCHON_HELD           # the collar's height at the stone: one slope from there to its crest
+COLLET_SIDE = 0.08                     # its outside is nearly upright, as its shade on the photo shows: mm out for a mm down
+COLLET_FOOT = 0.07                     # how much wider than its crest it stands on the trays' floor
 ROOM = 0.32                            # a tray's rim stands at least this far off its stone, for the pusher
 ARCH_R, ARCH_TOP = 0.31, 0.16
 STEM_Z = -1.35
+LEAF_NECK = 0.5                        # how round a leaf runs into the bud and the flower
 EYE_R, EYE_WIRE = 1.52, size('cast ring wire')           # the ring cast on the bead: middle line's radius, wire
 EYE_AT = mm((980, 541))
 HANG_R, HANG_WIRE = 3.03, size('loose ring wire')          # the loose ring: middle line's radius, wire
@@ -157,6 +163,13 @@ def closed(px, smooth: float = 0.0, n: int = 700) -> Polygon:
     return Polygon(np.stack(splev(np.linspace(0, 1, n, endpoint=False), t), 1))
 
 
+def pointed(px, smooth: float = 0.0, n: int = 700) -> Polygon:
+    """The same with a sharp corner at its first point: a leaf's tip."""
+    p = mm(px)
+    t, _ = splprep(np.vstack([p, p[:1]]).T, s=smooth)
+    return Polygon(np.stack(splev(np.linspace(0, 1, n), t), 1)[:-1])
+
+
 class Plan:
     """Signed distance to a flat outline, read off a fine grid (negative inside)."""
 
@@ -175,6 +188,42 @@ class Plan:
         return map_coordinates(self.grid, ((p[:, :2] - self.lo) / GRID).T, order=1, mode='nearest')
 
 
+@dataclass(frozen=True)
+class Mound(Plan):
+    """A flat outline that also knows a smooth swelling over itself: 1 at its highest place, 0 along the outline, with no ridge
+    anywhere (the height a stretched skin takes when it is blown up; on an ellipse it gives the ellipsoid)."""
+
+    def __init__(self, area: Polygon):
+        object.__setattr__(self, '__dict__', vars(Plan(area)))
+        rim = np.array(area.exterior.segmentize(0.03).coords)[:-1]
+        line = area.buffer(0.7).exterior
+        poles = np.array([line.interpolate(t, normalized=True).coords[0] for t in np.linspace(0, 1, 240, endpoint=False)])
+        middle = np.array(area.centroid.coords[0])
+
+        def skin(p):
+            return np.log(np.linalg.norm(p[:, None] - poles[None], axis=-1))
+        weights, *_ = np.linalg.lstsq(skin(rim), ((rim - middle) ** 2).sum(1), rcond=1e-10)
+        left = np.abs(skin(rim) @ weights - ((rim - middle) ** 2).sum(1)).max()
+        x, y = (self.lo[k] + GRID * np.arange(n) for k, n in enumerate(self.grid.shape))
+        p = np.stack(np.meshgrid(x, y, indexing='ij'), -1).reshape(-1, 2)
+        near = self.grid.ravel() < 0.3
+        high = np.full(len(p), -1.0)
+        high[near] = np.concatenate([skin(q) @ weights - ((q - middle) ** 2).sum(1) for q in np.array_split(p[near], 1 + near.sum() // 20000)])
+        top = float(high.max())
+        if left > 0.02 * top:
+            raise ValueError(f'the swelling misses its outline by {left / top:.0%} of its height')
+        high = high.reshape(self.grid.shape) / top
+        steep = np.hypot(*np.gradient(high, GRID))
+        vars(self).update(high=high, steep=np.where(self.grid < 0.25, steep, 0.0))
+
+    def swell(self, p: np.ndarray) -> tuple:
+        """(how far out, 0 at the top and 1 on the outline, its steepness) over each point."""
+        at, d = ((p[:, :2] - self.lo) / GRID).T, self(p)
+        high, steep = (map_coordinates(g, at, order=1, mode='nearest') for g in (self.high, self.steep))
+        out = np.sqrt(np.maximum(1 - high, 0))
+        return np.where(d < 0.2, out, 1 + d / self.reach), np.where(d < 0.2, steep / (2 * np.maximum(out, 0.02)), 1 / self.reach)
+
+
 def smooth_max(a, b, k: float):
     return np.maximum(a, b) + np.maximum(k - np.abs(a - b), 0) ** 2 / (4 * k)
 
@@ -182,7 +231,7 @@ def smooth_max(a, b, k: float):
 @dataclass(frozen=True)
 class Pod:
     """A body with this outline at `belly`, domed behind down to `back`, its face flat at `top`."""
-    plan: Plan
+    plan: Mound
     top: float
     belly: float
     back: float
@@ -197,12 +246,17 @@ class Pod:
 
     def distance(self, p: np.ndarray) -> np.ndarray:
         d, deep = self.plan(p), self.belly - self.back
-        u = np.maximum(1 + d / self.plan.reach, 0)
+        u, rise = self.plan.swell(p)
         w = np.maximum(self.belly - p[:, 2], 0) / deep
         g = np.maximum((u ** self.power + w ** self.power) ** (1 / self.power), 1e-6)
-        slope = np.hypot((u / g) ** (self.power - 1) / self.plan.reach, (w / g) ** (self.power - 1) / deep)
+        slope = np.hypot((u / g) ** (self.power - 1) * rise, (w / g) ** (self.power - 1) / deep)
         dome = np.where(w > 0, (g - 1) / np.maximum(slope, 0.08), d)
         return smooth_max(dome, p[:, 2] - self.top - self.swell * (1 - np.clip(u, 0, 1) ** 2), self.round)
+
+
+def lip(out: np.ndarray) -> np.ndarray:
+    """The raised lip round a stone, 1 high, by the distance from the stone's edge: a flat top, then a round fall."""
+    return 0.5 + 0.5 * np.cos(np.pi * np.clip((out - 0.5 * LIFT_WIDE) / (0.75 * LIFT_WIDE), 0, 1))
 
 
 @dataclass(frozen=True)
@@ -215,6 +269,7 @@ class Tray:
     round: float = 0.3
     stone: Plan | None = None          # its floor is lowest at this outline and rises away from it by `run`
     run: float = 0.0
+    lift: float = 0.0                  # the lip that stands on the floor round the stone
 
     @cached_property
     def box(self) -> np.ndarray:
@@ -225,7 +280,8 @@ class Tray:
         side = (self.plan(p) + self.lean * (self.top - p[:, 2])) / np.hypot(1, self.lean)
         if self.stone is None:
             return smooth_max(side, self.floor - p[:, 2], self.round)
-        floor = self.floor + self.run * np.maximum(self.stone(p), 0)
+        out = self.stone(p)
+        floor = self.floor + self.run * np.maximum(out, 0) + self.lift * lip(out)
         return smooth_max(side, (floor - p[:, 2]) / np.hypot(1, self.run), self.round)
 
 
@@ -245,48 +301,48 @@ def crest() -> Polygon:
 
 @dataclass(frozen=True)
 class Collet:
-    """The collar round the large stone, pressed by hand: a shallow funnel with uneven folds, its wavy crest outside."""
+    """The collar round the large stone, pressed by hand: one slope from the stone up to its wavy crest, in flat facets."""
     inner: Plan                        # the stone's own outline
     outer: Plan                        # the crest
     middle: tuple
     foot: float
+    lift: float = 0.0                  # the setting lip, at the stone
 
     @cached_property
     def box(self) -> np.ndarray:
         x0, y0, x1, y1 = self.outer.area.bounds
-        return np.array([[x0 - .8, y0 - .8, self.foot], [x1 + .8, y1 + .8, COLLET_TOP + 0.1]])
+        return np.array([[x0 - .8, y0 - .8, self.foot], [x1 + .8, y1 + .8, COLLET_TOP + 0.2]])
 
     @cached_property
-    def _folds(self) -> PchipInterpolator:
-        at = sorted(a for a, _ in FOLDS)
-        between = [((a + b) / 2 % 360, 0.0) for a, b in zip(at, at[1:] + [at[0] + 360])]
-        return round_the_stone(FOLDS + between)
+    def _corners(self) -> tuple:
+        """(angle, how far out the stone's edge is, how far out the crest is, height of the crease) at every crease, closed."""
+        at = np.radians([a for a, _ in CREASES])
+        rays = [LineString([self.middle, np.array(self.middle) + 9 * np.array([np.cos(a), np.sin(a)])]) for a in at]
+        far = [[r.intersection(p.area).length for r in rays] for p in (self.inner, self.outer)]
+        near, out, up = (np.r_[v[-1], v, v[0]] for v in (*far, [h for _, h in CREASES]))
+        return np.r_[at[-1] - 2 * np.pi, at, at[0] + 2 * np.pi], near, out, up
+
+    def _face(self, turn: np.ndarray, far: np.ndarray) -> np.ndarray:
+        """Height of the facets: each is the flat piece between two creases."""
+        at, near, out, up = self._corners
+        k = np.clip(np.searchsorted(at, turn) - 1, 0, len(at) - 2)
+        a, b = turn - at[k], at[k + 1] - turn
+
+        def chord(r):
+            return r[k] * r[k + 1] * np.sin(a + b) / (r[k] * np.sin(a) + r[k + 1] * np.sin(b))
+        inside = chord(near)
+        share = np.clip((far - inside) / (chord(out) - inside), -0.2, 1.3)
+        side = np.sin(a) * far / (np.sin(a) * far + np.sin(b) * far + 1e-9)
+        return COLLET_LOW + (COLLET_TOP - COLLET_LOW) * share + ((1 - side) * up[k] + side * up[k + 1]) * np.clip(0.55 + 0.45 * share, 0.5, 1.05)
 
     def distance(self, p: np.ndarray) -> np.ndarray:
         d, out, z = self.inner(p), self.outer(p), p[:, 2]
-        share = np.clip(d / np.maximum(d - out, 0.3), 0, 1.2)       # 0 at the stone, 1 at the crest, however wide it is there
-        fold = self._folds(np.arctan2(p[:, 1] - self.middle[1], p[:, 0] - self.middle[0])) * np.clip(0.55 + 0.6 * share, 0.55, 1.15)
-        rise = COLLET_TOP - COLLET_LOW
-        face = (z - COLLET_LOW - rise * share ** 1.25 + fold) / np.hypot(1, 0.5)
+        x, y = p[:, 0] - self.middle[0], p[:, 1] - self.middle[1]
+        turn, far = np.arctan2(y, x) % (2 * np.pi), np.hypot(x, y)
+        soft = 0.05 / np.maximum(far, 1.0)                       # the creases are 0.1 mm wide
+        top = np.mean([self._face((turn + s * soft) % (2 * np.pi), far) for s in (-1, 0, 1)], axis=0) + self.lift * lip(d)
         wall = (out - COLLET_SIDE * (COLLET_TOP - z)) / np.hypot(1, COLLET_SIDE)
-        return smooth_max(smooth_max(face, wall, 0.18), self.foot - z, 0.05)
-
-
-@dataclass(frozen=True)
-class Lip:
-    """The thin wall round one stone that the setter pushes over its edge."""
-    plan: Plan
-    foot: float
-    top: float
-
-    @cached_property
-    def box(self) -> np.ndarray:
-        x0, y0, x1, y1 = self.plan.area.bounds
-        return np.array([[x0 - LIP, y0 - LIP, self.foot], [x1 + LIP, y1 + LIP, self.top]])
-
-    def distance(self, p: np.ndarray) -> np.ndarray:
-        d = self.plan(p)
-        return smooth_max(smooth_max(d - LIP - seats.FLAT_FIT, -d - 0.1, 0.02), smooth_max(p[:, 2] - self.top, self.foot - p[:, 2], 0.02), 0.16)
+        return smooth_max(smooth_max((z - top) / np.hypot(1, 0.5), wall, 0.14), self.foot - z, 0.05)
 
 
 @dataclass(frozen=True)
@@ -354,8 +410,9 @@ def rim(outline) -> tuple:
 
 def own_outline(px, deg: float, soft: float) -> tuple[np.ndarray, tuple, tuple]:
     """(middle, length and width, points with the length along x) of a stone read off the photo: a facetted one with its
-    corners rounded by `soft`, a cabochon (soft 0) as one smooth line."""
-    area = rotate(Polygon(mm(px)).buffer(-soft).buffer(2 * soft).buffer(-soft) if soft else closed(px, 0.03, 90), -deg, origin=(0, 0))
+    corners rounded by `soft`, a cabochon (soft 0) as one smooth line; each larger by what the gold will cover."""
+    area = Polygon(mm(px)).buffer(-soft).buffer(2 * soft).buffer(-soft) if soft else closed(px, 0.01, 90)
+    area = rotate(area.buffer(HIDDEN), -deg, origin=(0, 0))
     x0, y0, x1, y1 = area.bounds
     at = np.array(rotate(Point((x0 + x1) / 2, (y0 + y1) / 2), deg, origin=(0, 0)).coords[0])
     line = translate(area, -(x0 + x1) / 2, -(y0 + y1) / 2).simplify(0.01 if soft else 0.0).exterior
@@ -364,7 +421,7 @@ def own_outline(px, deg: float, soft: float) -> tuple[np.ndarray, tuple, tuple]:
 
 @lru_cache(maxsize=1)
 def placed() -> tuple:
-    out = [Placed('centre', 'moonstone', 'oval', mm(OVAL[0]), tuple(round(v / PX_PER_MM, 1) for v in OVAL[1]), 0, 1.9, (), COLLET_SEAT)]
+    out = [Placed('centre', 'moonstone', 'oval', mm(OVAL[0]), tuple(round(v / PX_PER_MM + 2 * HIDDEN, 2) for v in OVAL[1]), 0, 1.9, (), COLLET_SEAT)]
     for name, material, deg, dome, soft, px, facets in STONES:
         at, long_wide, outline = own_outline(px, deg, soft)
         facets = tuple((float(to - deg), float(steep), round(dome + ridge * float(np.tan(np.radians(steep))), 3)) for to, steep, ridge in facets if steep)
@@ -394,9 +451,10 @@ def trays() -> tuple:
     return tuple(cells)
 
 
-def body() -> tuple:
-    flower, bud = Plan(closed(FLOWER)), closed(BUD, 0.02)
-    leaves = [closed(LEAF_L, 0.02), closed(LEAF_R, 0.02)]
+def body(lift: float = LIFT) -> tuple:
+    """The metal before the seats are cut. lift: how high the lips round the stones stand; 0 once they are pushed over."""
+    flower, bud = Mound(closed(FLOWER)), closed(BUD, 0.02)
+    leaves = [closed(LEAF_L, 0.02), pointed(LEAF_R, 0.02)]
     stones = {s.name: s for s in placed()}
     work = [Stroke(Pod(flower, 0.0, BELLY, BACK, power=2.2))]
     low = {s.name: s.seat + (0.01 + EDGE + OVER if s.facets else CABOCHON_HELD) for s in placed()}
@@ -404,22 +462,21 @@ def body() -> tuple:
     for c in trays():
         s = next(s for s in placed()[1:] if c.contains(Point(s.at)))
         c, name = c.union(s.area(ROOM)), s.name
-        work.append(Stroke(Tray(Plan(c), low[name], round=0.42, stone=beds[name], run=RUN), 'cut', 0.24))
+        work.append(Stroke(Tray(Plan(c), low[name], round=0.42, stone=beds[name], run=RUN, lift=lift), 'cut', 0.24))
     centre = stones['centre']
-    work.append(Stroke(Collet(Plan(centre.area(), 2.6), Plan(crest(), 2.6), tuple(centre.at), -1.2), blend=0.1))
+    work.append(Stroke(Collet(Plan(centre.area(), 2.6), Plan(crest(), 2.6), tuple(centre.at), -1.2, lift), blend=0.1))
     for px in ARCHES.values():
         work.append(Stroke(Limb([(*at, ARCH_TOP - ARCH_R) for at in mm(px)], ARCH_R), blend=0.25))
     for area, name in zip(leaves, ('left leaf', 'right leaf')):
-        pod = (Stroke(Pod(Plan(area), 0.0, -0.7, -2.2)), Stroke(Tray(Plan(area.buffer(-0.3)), low[name], stone=beds[name], run=RUN_ABOVE), 'cut', 0.12))
-        work.append(Stroke(pod, blend=0.22))
-    pod = (Stroke(Pod(Plan(bud), 0.2, -0.7, -2.5, round=0.5)), Stroke(Tray(Plan(closed(BUD_TRAY, 0.02)), low['bud'], 0.2, 0.35, stone=beds['bud'], run=RUN_ABOVE), 'cut', 0.3))
+        pod = (Stroke(Pod(Mound(area), 0.0, -0.7, -2.2, power=3.0)), Stroke(Tray(Plan(area.buffer(-0.3)), low[name], stone=beds[name], run=RUN_ABOVE, lift=lift), 'cut', 0.12))
+        work.append(Stroke(pod, blend=LEAF_NECK))
+    # the bud and the waist under the bead: one body, the waist as deep as the bud's back and running into it
+    x, neck, bead = mm((979, 0))[0], mm((0, 752))[1], mm((0, 680))[1]
+    waist = Limb([(x, mm((0, y))[1], z) for y, z, *_ in WAIST], [(wide, deep) for *_, wide, deep in WAIST], (1.0, 0.0, 0.0), 2.4)
+    pod = (Stroke(Pod(Mound(bud), 0.2, -0.7, -2.5, round=0.5, power=3.5)), Stroke(waist, blend=0.8),
+           Stroke(Tray(Plan(closed(BUD_TRAY, 0.02)), low['bud'], 0.2, 0.35, stone=beds['bud'], run=RUN_ABOVE, lift=lift), 'cut', 0.3))
     work.append(Stroke(pod, blend=0.3))
-    work.append(Stroke(Lip(Plan(centre.area(), 1.0), centre.seat - 0.3, COLLET_SEAT + LIP_CENTRE), blend=0.12))
-    # neck and bead: a worn block, a narrow upright diamond on each face, a short waist nearly as wide
-    x = mm((979, 0))[0]
-    neck, bead = mm((0, 752))[1], mm((0, 680))[1]
-    work.append(Stroke(Ball((x, mm((0, 778))[1], STEM_Z), (1.36, 1.0, 1.25), power=5), blend=0.25))
-    work.append(Stroke(Ball((x, neck, STEM_Z), (1.42, 0.5, 1.36), power=3), blend=0.2))
+    # the bead: a worn block, a narrow upright diamond on each face
     a, b, c = 1.62, 1.55, 1.5                     # half: across, up, deep
     wide, tall = 1.2, 1.5                         # half the diamond in front
     lean = 0.62
@@ -459,9 +516,10 @@ def seats_cut(man: m3d.Manifold) -> m3d.Manifold:
 
 
 def pressed(man: m3d.Manifold) -> m3d.Manifold:
-    """The same gold with every stone in and the edge round it pushed onto its slope, for the pictures."""
+    """The same gold with every stone in and the edge round it pushed onto its slope, for the pictures. man: the
+    gold without its raised lips, which are what is pushed over: no more gold is shown than is cast."""
     for s in placed():
-        inside = m3d.CrossSection([list(p) for p in [np.array(orient(s.area(-PRESSED)).exterior.coords)[:-1].tolist()]])
+        inside = m3d.CrossSection([list(p) for p in [np.array(orient(s.area(-HIDDEN)).exterior.coords)[:-1].tolist()]])
         man -= m3d.Manifold.extrude(inside, 4).translate((0, 0, s.seat + 0.01))
         gem = seats.trimesh_to_manifold(export.gem_mesh(s.stone(), 160))
         grow = 1 + 0.03 / min(s.size)                  # a hair of air, as a real stone has: gold on its very faces draws it black
@@ -486,7 +544,7 @@ def hanging_ring() -> trimesh.Trimesh:
 def leaf_wall() -> float:
     """The thinnest gold between a leaf's stone and the leaf's own edge, seen from the front, mm."""
     at = {s.name: s.area(seats.FLAT_FIT) for s in placed()}
-    return min(closed(px, 0.02).exterior.distance(at[name]) for name, px in (('left leaf', LEAF_L), ('right leaf', LEAF_R)))
+    return min(edge.exterior.distance(at[name]) for name, edge in (('left leaf', closed(LEAF_L, 0.02)), ('right leaf', pointed(LEAF_R, 0.02))))
 
 
 def hold(metal: trimesh.Trimesh) -> tuple:
@@ -513,20 +571,22 @@ def remarks(light: bool, held_by: tuple) -> tuple:
         kinds[f'{name}, {cut}'] = kinds.get(f'{name}, {cut}', 0) + 1
     stones = '; '.join(f'{n} x {what}' for what, n in kinds.items())
     ring = 2 * HANG_R + HANG_WIRE
-    under = COLLET_SEAT - BACK
+    under, wide = COLLET_SEAT - BACK, placed()[0].size[0]
     return (
         f'bought, not cast: 1 round jump ring 18k yellow, wire {HANG_WIRE:g} mm, {ring:.2f} mm outside; thread it through the '
-        'cast ring and solder it shut',
+        'cast ring and solder it shut before any stone is set: no flame comes near the stones',
         f'stones, {len(placed())} in all: {stones}',
         f'"own outline": no two alike. Cut each stone to its body in the 3DM; the seats leave {seats.FLAT_FIT:g} mm all round. '
         'If stones are bought first, send their outlines and the seats are cut to them',
         'under every clear stone: a bright polished floor or silver foil, or it looks grey',
         'setting: lay each flat back in its seat, push the edge of the gold all round down onto the stone\'s slope, then burnish it '
-        'smooth into the tray; no second line stays beside the stone. The large stone has a wall of its own inside the collar, '
-        f'{LIP:g} mm thick',
+        'smooth into the tray; no second line stays beside the stone. '
+        f'A lip {LIFT:g} mm high and {LIFT_WIDE:g} mm wide is cast round every stone for it, {HIDDEN:g} mm of it ends over the stone',
         'hold, measured on the gold as cast every 4 degrees: gold stands over the edge of every stone all the way round. '
         'Least height over the edge, mm: ' + ', '.join(held_by),
-        ('light one: wash and dry the pocket behind the large stone, then close its opening with gold plate or foil before setting' if light else
+        (f'light one: before the large stone closes the pocket behind it, wash the pocket out, dry it warm and look inside. Print the wax: '
+         f'a rubber mould cannot leave a pocket {wide + 2 * POCKET_WIDER:.1f} mm wide through its {wide - 2 * LEDGE:.1f} mm mouth. The caster feeds '
+         'the gold between the large stone and the ruby at 8 o\'clock on its own, from the back: thin gold all round cuts it off' if light else
          f'solid: up to {under:.1f} mm of gold under the large stone. The caster names where it is fed'),
         f'the gold beside the leaves\' stones is {leaf_wall():.2f} mm at its thinnest: ask the caster before pouring',
         'chain, not on the photo and not in the weights: a bought 18k chain passes the loose ring '
@@ -541,7 +601,7 @@ def camera():
 def build(photo, light: bool = False) -> Piece:
     own_photo(photo, PHOTO_MARK)
     drawn = seats.trimesh_to_manifold(forms.solid(body(), STEP))
-    man, shut = seats_cut(drawn), pressed(drawn)
+    man, shut = seats_cut(drawn), pressed(seats.trimesh_to_manifold(forms.solid(body(PUSHED), STEP)))
     if light:
         room = seats.trimesh_to_manifold(pocket())
         behind = gold_behind(man, room)
@@ -550,6 +610,8 @@ def build(photo, light: bool = False) -> Piece:
         man, shut = man - room, shut - room
     # the seats' cuts leave edges of under a millionth of a mm, which close up when the file is written: they go first
     man, shut = (seats.as_one(m).simplify(1e-4) for m in (man, shut))
+    if shut.volume() > man.volume():
+        raise ValueError(f'set, it shows {shut.volume() - man.volume():.2f} mm3 more gold than is cast')
     metal = seats.manifold_to_trimesh(man)
     stones = [s.stone() for s in placed()]
     order = checklist.Order('pendant', '18k', 'yellow', design='met447021', stone='diamond_natural',
