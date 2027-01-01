@@ -29,6 +29,9 @@ BOX_HALF = (6.4, 2.8)
 FLOOR_Z, FACE_Z, LIP_Z, SEAT_Z = -2.1, 1.4, 2.5, 1.8      # a deep frame: rim and dividers 1 mm over the face
 SLOT_HALF_X, SLOT_Z = 2.4, (-1.5, 0.15)        # the tongue's cavity
 DRAIN_Y = (0.6, 2.1)                          # its way out through the floor, past the tongue's end (0.05 when shut)
+# The box is a shell, cored from the wrist side: as a block it counted 16 feeders on one reading and 17 on the next.
+WALL, GUIDE, ROOF_Z = 1.0, 0.7, 0.4            # its outer walls, the two ribs that guide the tongue, the cores' depth
+ROOT_X = -5.2                                 # the spring's root stays solid up to here
 LEAF, LEAF_Z = 0.5, (-1.4, -0.5)              # the folded tongue: two leaves, 0.4 apart
 TONGUE_TIP, SHUT_Y = -3.4, -3.35              # the tongue's end; how far off the box's origin the tongue lies when shut
 # The catch, hidden under the box: the front strip of its floor is the spring. It is joined at its left end, carries a step
@@ -143,6 +146,11 @@ def _ruby_box() -> m3d.Manifold:
         cuts.append(cabochon_cut((STONE_L, STONE_W), _stone_frame(x)))
     x0, x1 = SPRING_X
     cuts.append(_box((x0, hx + .1), (-hy - 1, SPRING_Y[1] + .3), (SPRING_Z[0] - 1, SPRING_Z[1] + .3)))      # the leaf's room
+    rib = SLOT_HALF_X + GUIDE
+    for left, right, root in ((rib, hx - WALL, rib), (-hx + WALL, -rib, ROOT_X)):
+        cuts.append(_box((left, right), (SPRING_Y[1] + .3, hy - WALL), (FLOOR_Z - 1, ROOF_Z)))
+        cuts.append(_box((root, right), (-hy + WALL, SPRING_Y[1] + .4), (SPRING_Z[1], ROOF_Z)))           # over the leaf
+    cuts.append(_box((-SLOT_HALF_X + GUIDE, SLOT_HALF_X - GUIDE), (-hy + 1.2, hy - .7), (SLOT_Z[0] + 1, ROOF_Z)))
     for c in cuts:
         solid -= c
     return solid

@@ -33,7 +33,7 @@ INNER_MM = 55.0
 
 
 # counted on each casting by itself (castability, worst of four grid poses; no more than 16 are allowed)
-FEEDERS = {name: f'Feeders, each casting by itself: crown {crown}, left arm {left}, right arm {right}, clasp box 16 (most in this piece, and the limit; '
+FEEDERS = {name: f'Feeders, each casting by itself: crown {crown}, left arm {left}, right arm {right}, clasp box 13 (most in this piece; the limit is 16; '
                  f'our advice, not measured: feed the box at its floor), clasp tongue 4, each flower 1.'
            for name, crown, left, right in (('standard', 12, 6, 6), ('light', 12, 10, 9))}
 
