@@ -30,31 +30,23 @@ rehearsal_r2 builds with no stones.
 `stones.seated`: metal over the girdle, bare arc at most 150 (pave: 3 places), on the set form. `gem_fit`: seat size,
 height, tilt. `bench.setter`: whether a tool gets there. None asks a claw's height before it is bent.
 
-## Gold in the set picture that is not in the casting (remarks only; `held.set_gold`, tolerance 0.01 mm3 ours)
-Per stone, added / removed near it. Pieces with their own set drawing:
-N5 1.58 / 7.44, clean. N6 3.48 / 6.36, clean (both weights). met447021 9.08 / 0.00, 16 of 16 from nothing (+1.17 worst).
-ring008 0.65 / 0.00, 13 of 13 (+0.065). scrollband on 8bc7c48: 0.358 a stone / 0.00; with `claws.press` 0.147 / 0.147.
-All others, rg154, rg173, rg193 and rg230 among them: set state not drawn. Not read: met238030, rehearsal_r2, r5
-(the build needs a photo this machine could not give).
+## Set gold that was never cast is REFUSED (`held.gold_refusal`: over the piece, 0.01 mm3 a stone)
+Would refuse by the table: met447021, ring008, scrollband's old `pressed`. No set drawing: told with the stone
+count; rg154, rg173, rg193, rg230 have none.
+Cure: `claws.press(metal, stones, claws)` (claws, rims); `claws.raise_grains(metal, stones, grains)` (beads).
+press raises unless its result gains no gold, loses none (0.01 mm3 a stone) and every stone is retained. A rim level
+now stops where it meets the stone (it used to be driven in and trimmed: 0.12 mm3 off a plain collet).
+Real pieces: rg173, rg230 pass. Refused: ring008 and scrollband (not retained), met447021 (1.85 mm3), owl (0.22).
+Open: small gaps where shared walls split (seen on met447021 and scrollband before they were refused).
+A faceted stone's collet at or above its lip floor with open air outside is no hollow wall any more; flat backs keep
+the open line (test_planted_faults expects it).
 
-## Walls: lip over the edge, its thickness, crown (`held.cover`)
-| piece | walled | edge covered as set | lip / crown height | lip / thickness | thinner than 0.45 |
-|---|---|---|---|---|---|
-| met447021 | 16 | 100 %, 0.10-0.14 in | 0.32-1.77 | 0.52-0.87 | 0 |
-| neck10010 | 1 | not drawn | 0.52 | 0.43 | 1 |
-| rehearsal_r4 | 3 | not drawn | 0.38-0.47 | 0.65-0.82 | 0 |
-| rehearsal_r7 | 40 | not drawn | 0.35-1.27 | 0.50-0.88 | 6 |
-| rg173 | 1 | not drawn | 0.59 | 0.95 | 1 |
-| rg230 | 1 | not drawn | 0.61 | 0.63 | 1 |
+## Do the three finished pieces hold their stones (measured, folders untouched; gold over the stone 10 % of the crown run)
+rg193 7 of 7 as cast. rg173 8 of 8: seven as cast, the bezel after its push (0.10 in). rg154 12 of 14:
+stones 6 and 8 (ends of the row) have gold over them on one side only, about 250 degrees bare (others about 96).
+The sign-off passes them: its pave rule counts 3 places, not the arc.
 
-What a setter needs, from the pool: rim at least half the crown height over the girdle (BZ-001); metal on the crown at
-least 10 % of the crown distance (BZ-002, BZ-003); cast wall at least 0.45 mm (BZ-007; our rows go to 0.25 at the lip).
-No source for lip height against thickness. Public designer files were not read (closed to this session).
-Rule for builders: a photo shows the finished rim's opening, not the stone (`agent/skills/stones.md`, `bezel_height`).
-
-## The one set state: `bench.claws.press(metal, stones, claws=())`
-The casting's own claws (sheared) and rims (closed until 0.12 mm over the edge) are moved, then the stones take some
-away; it raises ClawError if any stone ends with gold nobody cast. A builder may still draw his own: the sign-off reads
-it (`held.gold_lines`, told, not refused). Near a stone now takes in its whole cast rim (1.0 mm was short of 0.98 thick
-walls). Tried: rg230 rim 0 to 100 % covered (+0.057 / -0.067 mm3); rg173 0 to 100 % (+0.048 / -0.054); met447021 16
-rims 97-100 % (+24.3 / -34.1, volume -0.55 %); scrollband claws +0.147 / -0.147. Not tried: ring008, owl.
+## The low walls against BZ-001 (rim at least half the crown over the girdle; a faceted rule) and BZ-007 (wall 0.45)
+rg173 0.59, rg230 0.61, neck10010 0.52: height within the rule; thin at the lip (0.12, 0.20, 0.36).
+rehearsal_r4 0.38-0.47: cabochons, the rule does not speak of them; no pool figure. rehearsal_r7: 4 of 40 under half
+(6.7 round 0.35, 6.0 pear 0.43): a real shortfall on faceted stones.
