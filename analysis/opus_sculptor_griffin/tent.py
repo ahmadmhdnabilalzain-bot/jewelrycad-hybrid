@@ -8,7 +8,7 @@ from cams import meet
 from places import C
 SKULL = RegularGridInterpolator((np.arange(-13., 0), np.arange(-4., 6)), np.array([[4.5,5.,5.4,5.7,6.,6.2,6.2,6.2,6.1,5.9],[4.7,5.2,5.6,5.9,6.2,6.3,6.3,6.2,6.1,5.8],[5.,5.5,5.9,6.2,6.3,6.4,6.4,6.3,6.1,5.8],[5.3,5.8,6.1,6.3,6.4,6.5,6.5,6.4,6.2,5.9],[5.5,5.9,6.2,6.3,6.4,6.4,6.5,6.4,6.2,5.9],[5.7,6.,6.2,6.3,6.4,6.4,6.4,6.4,6.2,5.9],[5.7,6.,6.2,6.3,6.4,6.4,6.4,6.3,6.2,5.9],[5.7,6.,6.1,6.2,6.3,6.3,6.3,6.3,6.1,5.7],[5.6,5.8,6.,6.1,6.2,6.2,6.2,6.1,5.9,5.5],[5.3,5.7,5.8,5.9,6.,6.,6.,5.9,5.6,5.1],[5.1,5.4,5.6,5.7,5.8,5.8,5.8,5.6,5.3,4.6],[4.8,5.2,5.4,5.5,5.6,5.6,5.6,5.4,4.9,4.1],[4.9,5.2,5.3,5.3,5.3,5.4,5.4,5.2,4.7,3.4]]), bounds_error=False, fill_value=None)
 at = lambda **s: tuple(meet(C, s)[0])
-TL, TR, NL, NR = (-5.85,9.93,.56), (-5.95,9.97,-.06), (-3.85,9.0,.76), (-3.8,8.95,-.42)
+TL, TR, NL, NR = (-5.75,10.0,.56), (-5.8,10.03,-.06), (-3.85,9.0,.76), (-3.8,8.95,-.42)
 LINES = dict(
  ridge=[(-7.3,10.06,.62),(-8.2,10.06,.45),(-9.1,9.88,.42),(-9.9,9.42,.5),(-10.45,8.88,.65),(-10.95,8.2,.95),(-11.35,7.65,1.2),(-12.2,7.1,1.6),(-13.2,6.45,1.7),(-14.2,5.6,1.7)],
  edge=[(-7.3,9.88,.95),(-7.6,9.12,1.88),(-7.85,8.5,2.6),(-8.1,7.92,3.2),(-8.1,7.38,3.9),(-8.12,6.85,4.45),(-8.25,6.1,5.05)],      # the rear piece's one sharp edge
@@ -18,7 +18,7 @@ LINES = dict(
  left=[(-9.1,8.6,.02),(-9.6,7.6,-.15),(-9.9,6.75,-.4)],
  notch=[(-7.0,8.9,1.1),(-6.98,9.3,.75),(-6.97,9.38,.3),(-7.0,9.1,-.1),(-7.05,8.3,-.45),(-7.15,7.3,-.8),(-7.3,6.3,-1.15)], notch2=[(-6.6,8.8,1.05),(-6.55,9.26,.74),(-6.52,9.34,.3),(-6.55,9.05,-.15),(-6.65,8.2,-.6),(-6.75,7.2,-1.),(-6.9,6.2,-1.35)],
  groove=[(-6.8,8.85,1.07),(-6.55,8.0,1.35),(-6.2,7.2,1.55),(-5.7,6.5,1.7),(-5.,6.1,1.75),(-4.,5.9,1.65),(-3.,5.7,1.55)],
- crown=[(-6.18,9.8,.48),TL,TR,(-6.22,9.78,-.06),(-6.18,9.8,.48)], front_r=[TL,(-4.9,9.85,.74),(-4.25,9.42,.78),NL], front_l=[TR,(-5.,9.92,-.24),(-4.35,9.45,-.34),NR], nose=[NL,(-3.68,9.08,.2),NR],
+ crown=[(-6.3,10.0,.48),TL,TR,(-6.32,10.0,-.08),(-6.3,10.0,.48)], bevel=[(-6.28,9.6,-.36),(-5.75,9.6,-.44),(-5.2,9.5,-.52)], front_r=[TL,(-4.9,9.85,.74),(-4.25,9.42,.78),NL], front_l=[TR,(-5.,9.92,-.24),(-4.35,9.45,-.34),NR], nose=[NL,(-3.68,9.08,.2),NR],
  under=[(-3.6,8.15,1.02),(-3.45,8.0,.75),(-3.38,7.95,.1),(-3.45,7.95,-.55),(-3.6,7.75,-1.05),(-3.85,7.45,-1.6)],      # the rounded valley under the nose
  lobe=[(-3.1,7.72,.98),(-2.85,7.98,.74),(-2.62,8.04,.1),(-2.72,7.86,-.75),(-3.05,7.6,-1.4),(-3.5,7.3,-1.85)],
  lip=[(-1.95,7.14,.82),(-1.53,7.0,.55),(-1.36,6.68,-.1),(-1.36,6.44,-.8),(-1.52,6.14,-1.65),(-1.95,5.86,-2.45)],      # the slanting break at the foot
@@ -39,6 +39,6 @@ def crest(X):
     H, inside = height(fine(x), fine(z)); away = (nd.distance_transform_edt(~inside)-nd.distance_transform_edt(inside))*q; deep = SKULL(np.stack(np.meshgrid(fine(x), fine(z), indexing='ij'), -1))-1.3; even = lambda mm: nd.gaussian_filter(H, mm/q); u = fine(x)[:, None]; tip, tail = np.clip((H-9.2)/.5, 0, 1)*(u > -6.6), np.clip((-9.6-u)/1.5, 0, 1)*np.clip((8.2-H)/1.2, 0, 1)
     face = np.clip((u+3.6)/.6, 0, 1)*(1-tip)*np.clip((7.5-H)/.5, 0, 1)      # the front face: one slanting break, no ledges
     v = fine(z)[None]; up = lambda q: np.clip(q, 0, 1)**2*(3-2*np.clip(q, 0, 1)); side = up((u+7.55)/.5)*up((-4.9-u)/.6)*up((v-.95)/.4)*up((9.-H)/.4)*(1-tip)      # the right side between the rear piece's edge and the second lobe: one plane that turns slowly, no facets of the mesh
-    H = H*(1-side)+even(.42)*side; H = even(ROUND)*(1-tip-tail-face)+even(.15)*tip+even(.35)*tail+even(.12)*face      # the front tip is round, the tail melts into the neck
+    H = H*(1-side)+even(.42)*side; H = even(ROUND)*(1-tip-tail-face)+even(.085)*tip+even(.35)*tail+even(.12)*face      # the front tip is a squared tuft, its edges only broken, the tail melts into the neck
     n = (len(x), k, len(z), k); s = np.sqrt(1+np.minimum(sum(a*a for a in np.gradient(H, q)), 60.))
     f = np.maximum(np.maximum((y[:, None, None]-H[None])/s[None], away[None]-.7), deep[None]-y[:, None, None]); return f.reshape((len(y),)+n).mean((2, 4)).transpose(1, 0, 2).astype(np.float32)

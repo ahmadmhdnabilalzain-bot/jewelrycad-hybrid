@@ -7,6 +7,8 @@ Branch `claude/night-griffin`. Code and sources: `analysis/opus_sculptor_griffin
 - **1 January: head recut as planes, folds and steps; the lead said yes to the clay (`f8380558`) with four mends. Mends, hand marks and four castings are made, measured, NOT signed; sent to the lead for the word before the sign-off.** `gold_sides.jpg`, `gold_front_back.jpg`, `gold_marks.jpg`, `gold_near.jpg`: photo beside the 18k metal, same camera (`GOLD=1`, a simple gold light in `see.py`, not a render).
 - The sheets `sheet_*.jpg`, `handwork_*.jpg`, `section_18k.png` and README's sha256 belong to the older head, signed on `f030ab06`.
 
+- Under way after that: one short round the lead asked for (ears' cuts, ruffs, crest's front tuft, no wall under .25 at a notch, cheek smoothed). The code holds it; no metal is made from it yet, so the table and the pictures below are of `e329fcd8`.
+
 ## Metal of the new head (25.97 x 18.65 x 20.11 mm; museum 25.4 x 19.1 x 20.6)
 | | grams | saved | wall / at the neck's end | casting check | masses wanting a feeder |
 |---|---|---|---|---|---|
