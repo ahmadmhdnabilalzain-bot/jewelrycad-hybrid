@@ -22,3 +22,4 @@ places:
 - {decision: necklace grams by length and width, axes: [both versions], rows: [wt_necklace_grams], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
 - {decision: eternity, halo and cluster ring grams, axes: [both versions], rows: [wt_eternity_cluster_grams], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
 - {decision: rush, season and cancellation, axes: [time, deposit], rows: [wt_rush_season_cancel], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: making a design bigger, axes: [weight by scale], rows: [wt_bigger_design_weight], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
