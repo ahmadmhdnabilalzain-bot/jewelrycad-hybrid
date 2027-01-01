@@ -26,6 +26,14 @@ def swept(px, h, across, **k):
     return Line(px, h, 'swept', across=tuple(across), **k)
 def through(p, kind='crease', **k): return Line(p, 0., kind+' 3d', **k)      # places known from two photos: the line's height is whatever carries the ground there
 def cut(px, deep, wide=.12, ends=(.2, .2), **k): return Line(px, deep, 'cut', wide=wide, ends=ends, **k)      # a groove (deep > 0) or a bead (deep < 0) added last: full on the line, gone `wide` mm beside it; ends: over which part of its length it runs in and out
+def fold(px, h, full, back, high=1, **k):
+    """A fold that lies over its neighbour: px its leading edge, h how high it stands there (mm; 0 at both ends, so it dies away). It plunges at the edge, swells round over `full` mm and sinks back into what is there within `back` mm more. high: 1 if it lies to the right hand of travel as seen in the photo, -1 to the left.
+    Lines with a taut skin between them (crease, swept) give facets; for folds they gave double hairlines."""
+    return Line(px, h, 'fold', wide=full, ends=(back, high), **k)
+def folded(H, L, q, h, mm, k):
+    """One fold added to the heights H on the photo's cells; q: its edge in cells, h: its height along it."""
+    t = np.gradient(nd.gaussian_filter1d(q, 6, axis=0, mode='nearest'), axis=0); v, u = np.indices(H.shape); d, i = cKDTree(q).query(np.stack([u.ravel(), v.ravel()], 1), workers=-1); w = np.stack([u.ravel(), v.ravel()], 1)-q[i]; side = np.sign(t[i, 0]*w[:, 1]-t[i, 1]*w[:, 0])*L.ends[1]; d = d*k/mm*side
+    x = np.clip((d+.02)/L.wide, 0, 1); up = (1-(1-x)**2.3)**(1/2.3); b = np.clip((d-L.wide*.8)/L.ends[0], 0, 1); far = (h[i]*up*(1-b*b*(3-2*b))*(d > -.02)).reshape(H.shape); soft = nd.gaussian_filter(far, .12*mm/k); g = np.clip((d.reshape(H.shape)-.3)/.3, 0, 1); return H+far*(1-g)+soft*g      # away from its edge laid smooth: where the nearest place on a bent edge jumps it left a seam
 @dataclass
 class Patch:
     view: str; outline: list; lines: list; fade: float = .3; bend: float = .35; hold: float = .03; near: float = .9; name: str = ''; cells: int = 4
@@ -41,7 +49,7 @@ def solve(P, at, lx, ly, inside, feet):
     """Heights on the photo's cells; lx, ly: how many mm of skin one cell spans."""
     k = P.cells; n = inside.shape; N = inside.size; idx = np.arange(N).reshape(n); lost = np.full(n, 9.); A, r = [], []
     for L, (q, h) in feet:
-        if L.kind == 'cut' or not len(q): continue
+        if L.kind in ('cut', 'fold') or not len(q): continue
         g = np.stack([(q[:, 1]-at[1])/k-.5, (q[:, 0]-at[0])/k-.5]); ok = (g[0] > 1) & (g[0] < n[0]-2) & (g[1] > 1) & (g[1] < n[1]-2); g, h = g[:, ok], h[ok]
         if not g.size: continue
         i, j = np.floor(g).astype(int); a, b = g[0]-i, g[1]-j; s = np.arange(len(h)); W = 30*L.firm
@@ -82,7 +90,10 @@ def lay(F, G, P):
             if L.closed: r = nd.gaussian_filter1d(r, 3, axis=0, mode='wrap')
             m = Line([], 0, 'crease' if kind == 'c' else 'soft', firm=L.firm); out.append((m, (onto(r, L.closed), h*share if np.isscalar(share) else h*0+share[0]*np.clip(np.abs(h)/max(np.abs(h).max(), 1e-6)*1.5, 0, 1))))
         return out
-    legs = [m for L in P.lines for m in legs_of(L)]; tall = np.concatenate([h for _, (q, h) in legs if _.kind != 'cut']); H = nd.gaussian_filter(np.clip(solve(P, at, lx, ly, inside, legs), tall.min()-.08, tall.max()+.08), .035*mm/k); far = nd.distance_transform_edt(inside)*k/mm; w = np.clip(far/P.fade, 0, 1); w = w*w*(3-2*w)
+    legs = [m for L in P.lines for m in legs_of(L)]; tall = np.concatenate([h for _, (q, h) in legs if _.kind not in ('cut', 'fold')]); H = np.clip(solve(P, at, lx, ly, inside, legs), tall.min()-.08, tall.max()+.08)
+    for L, (q, e) in legs:
+        if L.kind == 'fold': H = folded(H, L, (q-(x0, y0))/k-.5, e, mm, k)
+    H = nd.gaussian_filter(H, .035*mm/k); far = nd.distance_transform_edt(inside)*k/mm; w = np.clip(far/P.fade, 0, 1); w = w*w*(3-2*w)
     x = lo+np.stack(np.meshgrid(*[np.arange(s) for s in g.shape], indexing='ij'), -1)*F.step; near = np.abs(g) < 1.6; x = x[near]; e = g[near]; foot = x-G.normal(x, .15)*e[:, None]; foot = foot-G.normal(foot, .15)*G(foot)[:, None]; q, _ = cam.project(foot); c = [(q[:, 1]-y0)/k-.5, (q[:, 0]-x0)/k-.5]; t = np.linalg.norm(foot-cam.eye, axis=1)
     W = nd.map_coordinates(w, c, order=1, cval=0.)*np.clip((P.near-np.abs(t-nd.map_coordinates(T, c, order=1, mode='nearest')))/.3, 0, 1)*np.clip((1.6-np.abs(e))/.5, 0, 1); h = nd.map_coordinates(H, c, order=1, mode='nearest')
     N = G.normal(foot, .15); to = cam.eye-foot; to /= np.linalg.norm(to, axis=1, keepdims=True); W = W*np.clip(((N*to).sum(1)-.04)/.2, 0, 1)
