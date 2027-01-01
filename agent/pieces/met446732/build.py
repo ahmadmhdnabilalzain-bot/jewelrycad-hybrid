@@ -242,7 +242,8 @@ def ease(v):
 
 def hammered(form: clay.Clay) -> clay.Clay:
     """The skin's small flats from the hammer: waves about a millimetre and a half long, `HAMMER` high."""
-    return replace(form, field=form.field + hammer(form.field.shape, form.step))
+    even = gaussian_filter(form.field, .7)                                    # .04 mm: a steep wall keeps the grid's own ripple otherwise
+    return replace(form, field=even + hammer(form.field.shape, form.step))
 
 
 def hammer(shape: tuple, step: float) -> np.ndarray:
