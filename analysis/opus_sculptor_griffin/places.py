@@ -1,10 +1,12 @@
 """Everything seen, as places in space: traced lines met from two photos, and the outlines' pixels, each named for the body it bounds."""
 import numpy as np
 from skimage.measure import find_contours
-from cams import load
+from cams import Cam, load
 from lines import S
 from solve import line3, dense
 C = load()
+BELOW = Cam([[0,0,-1],[1,0,0],[0,-1,0]], [0,5.5,-118], 90*110, (1000,1000))      # no photo: a camera straight below the chin, 90 px a mm, for forms no photo shows; px (1000, 1000) is x -5.5, z 0
+views = lambda v: BELOW if v == 'U' else C.get(v)
 BOX = dict(F=(1100, 550, 2980, 2280), R=(930, 630, 3240, 2320), L=(655, 620, 3065, 2450), B=(1000, 505, 3010, 2355))
 EAR_L, EAR_R = 'ear L', 'ear R'
 def lines(names=None, body=None):

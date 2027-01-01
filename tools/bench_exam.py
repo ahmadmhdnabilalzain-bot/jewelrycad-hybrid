@@ -54,7 +54,8 @@ def child_env() -> dict:
 # and every family of the taxonomy (test_kinds_edge keeps them in step); a bangle is a bracelet with order.bangle
 ORDER_KIND = {'ring': 'ring', 'bracelet': 'bracelet', 'bangle': 'bracelet', 'anklet': 'bracelet', 'necklace': 'necklace',
               'pendant': 'pendant', 'earrings': 'earrings', 'earring': 'earrings', 'brooch': 'brooch',
-              'cufflinks': 'cufflinks', 'tie_bar': 'tie_bar', 'head_ornament': 'head_ornament'}
+              'cufflinks': 'cufflinks', 'tie_bar': 'tie_bar', 'head_ornament': 'head_ornament',
+              'ornament': 'ornament'}      # an object, not worn: a folder may say so, no customer's order can
 DESIGN_SUFFIXES = ('.3dm', '.3dmz', '.stl', '.obj', '.step', '.stp', '.iges', '.igs', '.brep', '.glb', '.gltf', '.ply',
                    '.3mf', '.fbx', '.jcd', '.zip', '.rar', '.7z')
 # calls and names that have no place in a build from a photo

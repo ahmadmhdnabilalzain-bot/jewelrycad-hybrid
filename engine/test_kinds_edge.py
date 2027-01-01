@@ -47,9 +47,9 @@ def test_every_list_kept_by_hand_knows_every_order_kind():
 
 def test_a_piece_may_name_itself_by_every_kind_the_other_lists_know():
     """photo.yaml's `kind` (tools/bench_exam.ORDER_KIND): `sign` refused a brooch, which the taxonomy and orders know."""
-    known = {*checklist.ORDER_KINDS, *vocabulary.families(), 'bangle'}
+    known = {*checklist.ORDER_KINDS, *checklist.OBJECT_KINDS, *vocabulary.families(), 'bangle'}
     assert set(bench_exam.ORDER_KIND) == known, set(bench_exam.ORDER_KIND) ^ known
-    assert set(bench_exam.ORDER_KIND.values()) == set(checklist.ORDER_KINDS)
+    assert set(bench_exam.ORDER_KIND.values()) == {*checklist.ORDER_KINDS, *checklist.OBJECT_KINDS}
     for kind, order_kind in bench_exam.ORDER_KIND.items():
         family = 'bracelet' if kind == 'bangle' else kind
         assert family in reading.ORDER_FAMILIES.get(order_kind, ()) or family == order_kind, (kind, order_kind)
