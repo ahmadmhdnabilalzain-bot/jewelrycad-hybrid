@@ -6465,3 +6465,10 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: set_lean
+  matters: stone lost
+  kind: any stone setting
+  to_close: "a setter's measure of a closed bezel and a bent claw on a real cabochon and a real brilliant"
+  times: 0
+  improvised: ''
+  status: open

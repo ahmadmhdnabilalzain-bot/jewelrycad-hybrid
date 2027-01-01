@@ -1071,6 +1071,7 @@ SERVICE_WALL_MM = 0.5
 TRUE_WALL_MM, TRUE_WALL_DEG, TRUE_JOIN_MM = 0.25, 20.0, 0.15                            # true_walls
 RIM_WALL_MM, WALL_SUM_MM2, WALL_TOL_MM = 0.20, 0.25, 0.005                             # judge_true_walls
 LEDGE_PLACES = 400          # _ledge looks from this many places, evenly over the samples
+LEDGE_SHARE = 0.95           # ... and a step as high as it is thick is a wall already (test_wall_seeds: .20 high, .20 thick)
 TRUE_STEP_MM, TRUE_MAX_POINTS, _BIN_DEG = 0.05, 2_000_000, 28.0                          # wall_field
 
 
@@ -1792,8 +1793,8 @@ def true_walls(F, across, facing, thr=TRUE_WALL_MM):
 
 
 def _ledge(F, sel, mm) -> bool:
-    """Is this place a step that stands out from thicker metal by less than its own thickness, such as the lip over a
-    channel's groove (.06 out, .18 thick)? It is no wall: the metal it stands on fills it. Read from the middle of the
+    """Is this place a step that stands out from thicker metal by less than `LEDGE_SHARE` of its own thickness, such as
+    the lip over a channel's groove (.06 out, .18 thick)? It is no wall: the metal it stands on fills it. Read from the middle of the
     metal, in the plane between its two faces: every place on a step has its free end that near, and
     metal at least twice as far the other way. A bridge, a ribbon or a longer lip has places that do not."""
     body = F['bodies'][F['L'][sel[0]]]
@@ -1804,7 +1805,7 @@ def _ledge(F, sel, mm) -> bool:
         u /= np.linalg.norm(u)
         o = F['P'][i] - n * mm / 2
         ways = [math.cos(a) * u + math.sin(a) * np.cross(n, u) for a in turn]
-        if not any(body.ray_cast(o, o + mm * w) and not body.ray_cast(o, o - 2 * mm * w) for w in ways):
+        if not any(body.ray_cast(o, o + LEDGE_SHARE * mm * w) and not body.ray_cast(o, o - 2 * mm * w) for w in ways):
             return False
     return True
 
