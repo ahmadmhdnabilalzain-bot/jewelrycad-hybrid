@@ -1046,11 +1046,11 @@ def check_stones(metal: trimesh.Trimesh, stones: list | None, reading: list[Read
                   f'the photo reading, +-{tol}', '', f'{off:+d} stones' if off else '')]
     out += _main_stone(stones, reading)
     if stones:
-        out += _seated(metal, stones) + _lips(metal, stones)
+        out += _seated(metal, stones) + _bare_lips(metal, stones)
     return out
 
 
-def _lips(metal, stones) -> list[Result]:
+def _bare_lips(metal, stones) -> list[Result]:
     """Gold over the edge of every stone set in a wall, on the file as written (bench.held)."""
     from bench import held
     failing, remarks = held.problems(metal, stones)
