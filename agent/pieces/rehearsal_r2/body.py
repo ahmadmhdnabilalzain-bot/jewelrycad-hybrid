@@ -321,7 +321,8 @@ def pearls(metal: trimesh.Trimesh, sockets=()) -> list:
 
 LIGHT_WALL, LIGHT_WALL_Z = 0.4, -1.2                    # round the front of the bed, down to where it curves in: the pearl's shelf
 LIGHT_TOOL = 0.3                                        # smallest inner radius of the light hollow
-LIGHT_SHELL, LIGHT_TOP_V = 1.05, 1095                   # what stays round the light version's hollow; under the head's floor
+LIGHT_SHELL, CORE_SHELL, LIGHT_TOP_V = 1.05, 1.5, 1095  # what stays round the hollow, light and standard (solid, the neck was a 5 mm lump
+#                                                         of gold with up to 23 hot spots: it shrinks porous); under the head's floor
 # the ways from the neck's hollow into the pearl's bed, side by side, mm wide: an oval that ends 1.05 in front of the middle,
 # for further forward it shows past the pearl (bench.shown_loss)
 THROAT = [((u, 1150, 0.25), (u, 1215, 0.25), 1.6) for u in (825, 850, 875)]
@@ -348,12 +349,12 @@ def _no_slits(room, r: float, step: float = 0.06):
     return _as_manifold(skin(gaussian_filter(field, 1.2), lo, step))
 
 
-def hollow(metal: trimesh.Trimesh) -> trimesh.Trimesh:
-    """The light version: the neck and shoulders emptied from the big pearl's bed, which stays wide open for the
+def hollow(metal: trimesh.Trimesh, shell: float = LIGHT_SHELL) -> trimesh.Trimesh:
+    """The neck and shoulders emptied from the big pearl's bed, which stays wide open for the
     investment and is closed by the pearl. Nothing that shows is changed."""
     work = mount_work(cut=False)
     top = mm(0, LIGHT_TOP_V)[1]
-    inside = forms.Shape(lambda p: np.maximum(forms.distance(work, p) + LIGHT_SHELL, p[:, 1] - top), forms.bounds(work))
+    inside = forms.Shape(lambda p: np.maximum(forms.distance(work, p) + shell, p[:, 1] - top), forms.bounds(work))
     # beside the front of the bed a wall stays, not the lip of 0.14 mm that hung there: hollow and bed meet behind it
     wall = bed('body', 0.1, SEAT_GAP + LIGHT_WALL).trim_by_plane((0, 0, 1), LIGHT_WALL_Z)
     room = (_as_manifold(forms.mesh([forms.Stroke(inside)], STEP)) - wall) + _as_manifold(forms.mesh([_rod(mm(*a), mm(*b), wide) for a, b, wide in THROAT], STEP))

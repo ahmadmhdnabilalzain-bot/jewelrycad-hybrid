@@ -56,6 +56,7 @@ TOE_D = [1.15, 1.02, .90, .86]                        # the foot to the claw's r
 CLAW_D = [.86, .66, .40]                            # a step narrower than the toe; only the tip is under 0.5
 TOE_SUNK = .80                                      # share of a toe's radius that stands out of the perch's middle
 CLAW_ARCH, CLAW_TIP = .34, .04                       # mm the claw's middle and tip stand off the perch's skin
+PALMS, PALM_Z, PALM_R = [(681, 1706, 15), (850, 1710, 18)], 1.35, .70       # (u, v, half width px) behind the toes, depth and radius mm
 HIND_TOES = [(676, 1688), (846, 1692)]
 HIND_D = [1.2, 1.04, .9, .6]
 
@@ -251,7 +252,9 @@ def tail_fields(g: Grid):
 
 
 def legs_field(g: Grid):
-    return np.minimum(*(g.field(leg(points)) for points in LEGS))
+    """Legs and, behind the front toes, each foot's palm: in the photo the gold between them is closed down to the perch."""
+    palms = [Limb([mm(u - w, v, PALM_Z), mm(u, v, PALM_Z), mm(u + w, v, PALM_Z)], [PALM_R] * 3, side=(0, 0, 1)) for u, v, w in PALMS]
+    return np.minimum.reduce([*(g.field(leg(points)) for points in LEGS), *(g.field(p) for p in palms)])
 
 
 def mount_shadow(g: Grid) -> np.ndarray:

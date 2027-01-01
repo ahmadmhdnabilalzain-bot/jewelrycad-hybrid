@@ -36,8 +36,9 @@ LIP = [(552, 1352, 1.75, .125), (500, 1290, 2.12, .13), (474, 1226, 2.36, .14), 
        (550, 1068, 2.85, .14), (632, 1046, 2.92, .13), (708, 1062, 2.82, .13), (765, 1104, 2.74, .14), (801, 1172, 2.55, .14),
        (805, 1240, 2.38, .13), (792, 1302, 2.10, .13), (752, 1356, 1.72, .125)]
 PETAL = [(0.50, 1.30), (0.72, 0.84), (0.86, 0.48), (0.95, 0.18), (1.02, 0.00)]      # from wall to lip: size against the lip, mm behind it: it flares
+PETAL_ROOT, BACK_MORE = 0.18, 0.10                        # mm more half thickness behind the lip (the lip itself stays as the photo shows it), and all over the hidden back petal
 PETAL_AT, PETAL_ROOM = (640, 1222), ((642, 1225, 1.95), (0.90, 1.04, 1.16))         # its middle; the hollow that runs back to the wall
-BUD = [(645, 1150, 1.10, .12), (646, 1200, 2.05, .24), (648, 1250, 2.58, .33), (651, 1305, 2.84, .37), (652, 1350, 2.95, .30)]
+BUD = [(645, 1168, 1.10, .28), (646, 1204, 2.05, .29), (648, 1250, 2.58, .33), (651, 1305, 2.84, .37), (652, 1350, 2.95, .30)]
 # leaves, root to tip: place, half width across (crop px), how far the middle stands out (mm); then how much more its left and
 # right rims stand out. Traced on the photo: short, close to the petal, blunt; the outer two are cupped and turn in at the tip
 LEAVES = [
@@ -162,7 +163,7 @@ def petal(side: int) -> Sheet:
         row = []
         for x, y, z, r in lip:
             p = at(*(c + share * (np.array([x, y]) - c)), side * (z - back * (z - 1.0)))
-            row.append([*p, r + 0.05 * (1 - k / (len(PETAL) - 1))])
+            row.append([*p, r + PETAL_ROOT * min(1, 2 * (1 - k / (len(PETAL) - 1))) + (BACK_MORE if side < 0 else 0)])
         rows.append(row)
     return Sheet(rows)
 

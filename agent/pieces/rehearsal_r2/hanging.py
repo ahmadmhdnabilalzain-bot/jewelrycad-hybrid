@@ -35,7 +35,8 @@ UPPER_JR = (2.0, 0.6)                                     # inner d, wire: photo
 RING_RISE = 0.25                                          # mm the ring's wire rides over the lowest point of its eye, clear of the ear's faces
 JR_TURN = 70.0                                            # deg out of the front plane: seen 1.1 mm wide
 BAND = (0.26, 0.64)                                      # chain links are rolled from flat band: thick, wide, mm
-HOOK = (0.78, 0.82)                                       # tip of the first and last link past the ring wire it hangs on, mm
+HOOK = (0.78, 0.74)                                       # tip of the first and last link past the ring wire it hangs on, mm
+LAST_DROP = 0.03                                          # mm
 BAND_LINK = (1.80, 2.05)                                  # a link over all, across and along the run: nearly round
 CHAIN_LEFT = [(728, 500), (720, 550), (715, 625), (702, 680), (690, 750), (682, 825), (677, 900), (670, 975),
               (660, 1050), (652, 1125)]
@@ -46,7 +47,7 @@ LINK_U = 812
 # loops hang below, one behind the other. Each row: top bend, widest place, bottom bend (middle of the wire, shown v), half
 # width of the loop and half the room between front and back strands at the top, mm
 LINK_WIRE, STRANDS, LOOPS = 0.42, 0.24, 0.235             # half the two strands' spacing, and half the two loops' spacing, mm
-LINKS = [(409.0, 508, 529.5, 0.80, 0.92), (512.5, 598, 625.5, 0.87, 0.76)]
+LINKS = [(413.2, 508, 529.5, 0.80, 0.92), (512.5, 598, 625.5, 0.87, 0.76)]
 PIN_EYE_V, PIN_EYE_R, PIN_WIRE = 609, 0.80, 0.5           # top wire of the pin's eye
 PEARL_C, PEARL_HALF_W, PEARL_V = (815, 743), 63, (672, 815)
 PEARL_HALF_Z = 2.2
@@ -152,7 +153,7 @@ def belcher(start: np.ndarray, middle, end: np.ndarray, turn: float, grow: float
         x = np.cross(run, z)
         x, z = (x, z) if i % 2 == 0 else (-z, x)
         out.append(link.transform(np.column_stack([x, run, z, c])))
-    return out
+    return [*out[:-1], out[-1].translate((-LAST_DROP * run).tolist())]            # the last hangs free of the ring, and the one above it too
 
 
 def chain_links(eye: str, ring_px, middle, turn: float) -> list[m3d.Manifold]:

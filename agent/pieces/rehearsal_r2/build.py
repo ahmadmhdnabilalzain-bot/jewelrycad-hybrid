@@ -72,8 +72,9 @@ def build(photo: Path, light: bool = False) -> Piece:
     bird, enamel = feathers.left_gold(bird, enamel)
     bird, enamel = body.floored(bird, enamel, collar.above())
     bird = body.seat_pearls(_cast([bird], [seats.manifold_to_trimesh(collar.above()), *low.cuts, seats.manifold_to_trimesh(room)], 'bird with perch cells'))
+    bird = body.hollow(bird, body.LIGHT_SHELL if light else body.CORE_SHELL)
     if light:
-        bird = seats.manifold_to_trimesh(solids.only_body(seats.trimesh_to_manifold(body.hollow(bird)) - perch.light_bore(), 'light bird'))
+        bird = seats.manifold_to_trimesh(solids.only_body(seats.trimesh_to_manifold(bird) - perch.light_bore(), 'light bird'))
     cartouche = _cast(top.metal, top.cuts, 'cartouche')
 
     # the parts by name, each peg and drilling with its cement groove
@@ -94,8 +95,8 @@ def build(photo: Path, light: bool = False) -> Piece:
     held = holding.assembly(parts, cast, hanging.chains(), keyed, frame.HEIGHT_MM)
     order = checklist.Order('pendant', '18k', 'yellow', bodies=len(castings), design='rehearsal_r2',
                             length_mm=GOLD_MM,
-                            wall_mm=body.LIGHT_WALL if light else None,
-                            hollow='neck and thighs behind the big pearl, and the perch a tube' if light else None,
+                            wall_mm=body.LIGHT_WALL,
+                            hollow='neck and thighs behind the big pearl' + (', and the perch a tube' if light else ''),
                             bail=checklist.Bail(tuple(float(q) for q in frame.mm(*hanging.LOOP_C)), 'Z', CHAIN_MM))
     return Piece(metal=trimesh.util.concatenate(castings), stones=[], order=order, camera=cam, photo_stones=[],
                  findings=tuple(findings), fills=tuple(fills), assembly=held, castings=tuple(zip(cast, castings)),
