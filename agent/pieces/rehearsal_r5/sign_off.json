@@ -2,8 +2,8 @@
  "castable": true,
  "failing": [],
  "notes": [
-  "machines: 1 of 10 printers and 10 of 10 casting machines accept this piece. Most refuse for one reason (5 of the 9 that refuse): detail 0.06 mm at [25.04, 30.97, -5.08], too fine for them.",
-  "casting: flow: 41 masses need their own feeder (0 severe); 89 abrupt thick-to-thin steps; hot-spot feeders 12 to 14 over 4 grid poses; the worst counts",
+  "machines: 1 of 10 printers and 10 of 10 casting machines accept this piece. Most refuse for one reason (5 of the 9 that refuse): detail 0.06 mm at [25.67, 19.52, 1.39], too fine for them.",
+  "casting: flow: 38 masses need their own feeder (0 severe); 96 abrupt thick-to-thin steps; hot-spot feeders 14 to 16 over 4 grid poses; the worst counts",
   "casting: clearance: 2 gaps, min 0.1731 mm: the parts fuse into one casting, as in the proven file 20 0.0369; open to >= 0.3 if they must move",
   "stray pegs: 7 rods or balls of the cleaning are inside the metal or under 0.03 mm proud",
   "bangle.inside:: the order has no length: check the size at the bench",
@@ -12,21 +12,55 @@
   "hinge: arm_right and clasp_tongue and endbar_right and barpin_right and chain_right_1 and chain_right_2 and chain_right_3 and chain_right_4 turns free to 15 degrees",
   "hinge: arm_left and clasp_box and endbar_left and barpin_left and chain_left_1 and chain_left_2 and chain_left_3 and chain_left_4 turns free to 15 degrees",
   "holes through the outside: checked from 0.20 mm where the photo looks through them, nowhere else",
+  "look at the photo: look here at (1278, 1987) px: only the photo has metal, 3.3 mm thick, 20.9 mm2",
+  "look at the photo: look here at (2533, 1341) px: only the build has metal, 3.0 mm thick, 15.0 mm2",
+  "look at the photo: look here at (1239, 191) px: only the build has metal, 2.9 mm thick, 123.0 mm2",
+  "look at the photo: look here at (1116, 701) px: only the photo has metal, 2.5 mm thick, 62.0 mm2",
+  "look at the photo: look here at (2006, 2034) px: only the photo has metal, 2.1 mm thick, 17.9 mm2",
+  "look at the photo: look here at (889, 1269) px: only the photo has metal, 2.1 mm thick, 7.7 mm2",
+  "look at the photo: look here at (1063, 1478) px: only the photo has metal, 2.0 mm thick, 15.7 mm2",
+  "look at the photo: look here at (2481, 1499) px: only the photo has metal, 2.0 mm thick, 7.4 mm2",
+  "look at the photo: look here at (2588, 1252) px: only the photo has metal, 2.0 mm thick, 5.9 mm2",
+  "look at the photo: look here at (2593, 493) px: only the photo has metal, 1.9 mm thick, 5.9 mm2",
+  "look at the photo: look here at (877, 565) px: only the photo has metal, 1.8 mm thick, 5.5 mm2",
+  "look at the photo: look here at (2378, 1126) px: only the photo has metal, 1.8 mm thick, 13.3 mm2",
+  "look at the photo: look here at (753, 952) px: only the build has metal, 1.8 mm thick, 31.0 mm2",
+  "look at the photo: look here at (2633, 565) px: only the photo has metal, 1.7 mm thick, 5.8 mm2",
+  "look at the photo: look here at (2021, 1790) px: only the photo has metal, 1.6 mm thick, 8.6 mm2",
+  "look at the photo: look here at (2712, 1089) px: only the build has metal, 1.5 mm thick, 23.2 mm2",
+  "look at the photo: look here at (2371, 730) px: only the photo has metal, 1.5 mm thick, 10.2 mm2",
+  "look at the photo: look here at (838, 2170) px: only the photo has metal, 1.3 mm thick, 5.5 mm2",
+  "look at the photo: look here at (2332, 1302) px: only the photo has metal, 1.1 mm thick, 5.1 mm2",
+  "look at the photo: look here at (1818, 340) px: only the build has metal, 1.1 mm thick, 14.0 mm2",
+  "look at the photo: look here at (2133, 1598) px: only the build has metal, 1.0 mm thick, 3.8 mm2",
+  "look at the photo: look here at (2240, 2143) px: only the build has metal, 1.0 mm thick, 1.7 mm2",
+  "look at the photo: look here at (2402, 1959) px: only the photo has metal, 0.9 mm thick, 3.6 mm2",
+  "look at the photo: look here at (1109, 1345) px: only the build has metal, 0.8 mm thick, 1.7 mm2",
+  "look at the photo: look here at (2341, 1239) px: only the build has metal, 0.8 mm thick, 1.5 mm2",
+  "look at the photo: look here at (2272, 2113) px: only the photo has metal, 0.7 mm thick, 0.9 mm2",
+  "look at the photo: look here at (921, 2279) px: only the build has metal, 0.7 mm thick, 0.8 mm2",
+  "look at the photo: look here at (1237, 2153) px: only the build has metal, 0.7 mm thick, 4.7 mm2",
+  "look at the photo: look here at (1084, 1283) px: only the build has metal, 0.6 mm thick, 0.7 mm2",
+  "look at the photo: look here at (2427, 846) px: only the build has metal, 0.6 mm thick, 0.6 mm2",
+  "look at the photo: look here at (843, 2092) px: only the build has metal, 0.6 mm thick, 0.8 mm2",
+  "look at the photo: look here at (840, 2023) px: only the build has metal, 0.6 mm thick, 0.7 mm2",
+  "look at the photo: look here at (844, 1493) px: only the photo has metal, 0.5 mm thick, 1.9 mm2",
   "look at the photo: hole or reflection? The build sees through at: hole of 0.73 mm at (2138, 1963) px, 36.5 mm from stone 55 (cabochon 4.10x3.30 mm); hole of 0.64 mm at (1105, 2021) px, 3.8 mm from stone 55 (cabochon 4.10x3.30 mm); hole of 0.60 mm at (1026, 2053) px, 3.7 mm from stone 54 (cabochon 4.10x3.30 mm); hole of 0.60 mm at (946, 2085) px, 3.9 mm from stone 53 (cabochon 4.10x3.30 mm); hole of 0.49 mm at (1165, 1996) px, 4.2 mm from stone 55 (cabochon 4.10x3.30 mm); hole of 0.39 mm at (887, 2109) px, 3.9 mm from stone 53 (cabochon 4.10x3.30 mm)",
-  "RISKY: 104 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.29 mm: the designer gauges allow it, the factory may refuse it",
-  "RISKY: 7 blades, thinnest first: 0.41 mm at [14.68, -25.06, -0.46], 0.41 mm at [17.17, -30.51, 0.54], 0.41 mm at [-22.99, -30.27, 0.22], 0.41 mm at [-25.88, -31.37, 0.2], 0.41 mm at [16.27, -27.25, -0.64], 0.41 mm at [-29.16, -32.6, -0.38], 0.46 mm at [-23.14, -36.46, -1.88]",
-  "RISKY: 54 bars, thinnest first: 0.29 mm at [9.84, 38.65, -0.27], 0.29 mm at [-19.65, 35.13, -0.52], 0.29 mm at [-12.19, 38.06, -1.16], 0.30 mm at [-23.63, 32.41, 1.05], 0.30 mm at [17.15, 36.36, -1.05], 0.30 mm at [14.23, 37.48, 1.08], 0.30 mm at [6.35, 39.28, -0.53], 0.31 mm at [24.0, 32.11, -0.57], 0.31 mm at [-9.01, 38.8, -1.13], 0.31 mm at [34.67, 11.59, -0.89], 0.31 mm at [-34.86, 9.6, -0.34], 0.31 mm at [-0.97, 39.84, 0.47], and 42 thicker ones",
-  "RISKY: 43 tips, thinnest first: 0.30 mm at [-19.19, -34.44, 2.15], 0.30 mm at [-25.24, -36.89, 2.15], 0.30 mm at [-22.73, -32.41, 2.16], 0.31 mm at [-20.41, -31.47, 2.16], 0.31 mm at [-21.51, -35.39, 2.16], 0.31 mm at [-26.62, -37.41, 2.16], 0.31 mm at [-28.94, -38.38, 2.16], 0.31 mm at [-30.15, -35.4, 2.16], 0.31 mm at [-26.44, -33.93, 2.16], 0.31 mm at [-24.1, -32.96, 2.14], 0.31 mm at [-22.9, -35.92, 2.16], 0.31 mm at [-27.81, -34.47, 2.16], and 31 thicker ones",
-  "narrow gap: 457.5 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.16 mm: it may fill in the casting",
+  "RISKY: 107 patches under the 0.5 mm a casting service takes (cast.wall.abs_min), thinnest 0.29 mm: the designer gauges allow it, the factory may refuse it",
+  "RISKY: 7 blades, thinnest first: 0.41 mm at [-29.25, -32.39, 0.81], 0.41 mm at [17.66, -30.11, -1.01], 0.41 mm at [-23.07, -30.07, 0.29], 0.41 mm at [16.41, -27.14, 0.42], 0.41 mm at [14.23, -25.43, 0.82], 0.41 mm at [-26.23, -31.59, -0.2], 0.46 mm at [-23.15, -36.47, -1.88]",
+  "RISKY: 53 bars, thinnest first: 0.29 mm at [-23.66, 32.39, 1.01], 0.30 mm at [-19.68, 35.12, 0.49], 0.30 mm at [9.57, 38.66, -0.55], 0.30 mm at [1.46, 39.81, 0.97], 0.30 mm at [-16.63, 36.6, 0.48], 0.30 mm at [17.15, 36.37, 1.04], 0.30 mm at [34.86, 9.62, 0.32], 0.30 mm at [-9.07, 38.79, 1.05], 0.31 mm at [24.07, 32.07, -0.5], 0.31 mm at [-1.53, 39.8, -1.04], 0.31 mm at [21.31, 34.1, -0.44], 0.31 mm at [-12.09, 38.08, -1.05], and 41 thicker ones",
+  "RISKY: 47 tips, thinnest first: 0.30 mm at [-22.9, -35.94, 2.14], 0.31 mm at [-19.19, -34.45, 2.15], 0.31 mm at [-26.61, -37.45, 2.16], 0.31 mm at [-24.11, -32.97, 2.16], 0.31 mm at [-30.14, -35.41, 2.16], 0.31 mm at [-26.44, -33.92, 2.16], 0.31 mm at [-28.94, -38.38, 2.16], 0.31 mm at [-22.72, -32.42, 2.16], 0.31 mm at [-20.4, -31.48, 2.16], 0.31 mm at [-25.23, -36.88, 2.17], 0.32 mm at [-27.82, -34.46, 2.15], 0.32 mm at [-21.54, -35.39, 2.15], and 35 thicker ones",
+  "narrow gap: 453.3 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.16 mm: it may fill in the casting",
   "barpin_left: has a straight way in",
   "barpin_right: has a straight way in",
   "pin_left: put in, then its 2.84 mm head is peened at the bench",
   "pin_right: put in, then its 2.84 mm head is peened at the bench",
   "screw of endbar_left: right-hand thread 0.25 mm, 0.021 mm play a side, held against a straight pull",
   "screw of endbar_right: right-hand thread 0.25 mm, 0.021 mm play a side, held against a straight pull",
-  "standard: BELOW  crispness 0.044 (designers 0.145 reserved-08 to 1 Ring021.stl): edge crispness, 1 = a knife edge. Do: keep a crisp edge where one form lies over another"
+  "standard: BELOW  crispness 0.053 (designers 0.145 reserved-08 to 1 Ring021.stl): edge crispness, 1 = a knife edge. Do: keep a crisp edge where one form lies over another"
  ],
  "grams": 88.202,
+ "bought_g": 18.83,
  "findings": [
   "pin_left",
   "pin_right",
@@ -52,6 +86,7 @@
   "Cubic zirconia cabochons, bezel set after casting.",
   "Feeders, each casting by itself: crown 12, left arm 6, right arm 6, clasp box 16 (most in this piece, and the limit; our advice, not measured: feed the box at its floor), clasp tongue 4, each flower 1.",
   "nicks not judged by measuring on: left (60%), right (59%), front (35%), back (39%), bottom (70%), top (66%); and nowhere when wider than 0.6 mm. Look at them on the metal at 1000 px or more before casting",
+  "gold of the finished piece 107.03 g: castings 88.20 g + bought or hand-made parts 18.83 g (taken as the same 18k yellow gold where no other metal is declared)",
   "stray pegs: 10 left by the cleaning where two surfaces only just touch, standing out of the metal (0.24 mm proud at [24.88, 22.8, 0.1], 0.12 mm proud at [-24.77, 22.74, -0.02], 0.12 mm proud at [-24.78, 22.69, 0.07], 0.12 mm proud at [-24.78, 22.71, 0.03], 0.12 mm proud at [-24.78, 22.71, 0.03] and 5 more); let the two parts sink into each other by 0.05 mm"
  ],
  "faces": 2553314,
@@ -179,48 +214,48 @@
  "machines": {
   "measures": {
    "wall": {
-    "mm": 0.329,
+    "mm": 0.33,
     "at": [
-     2.15,
-     39.69,
-     5.57
+     -19.07,
+     35.32,
+     5.78
     ]
    },
    "wire": {
-    "mm": 0.337,
+    "mm": 0.406,
     "at": [
-     -8.12,
-     38.88,
-     5.42
+     -23.67,
+     -29.63,
+     -1.08
     ]
    },
    "gap": {
-    "mm": 0.116,
+    "mm": 0.124,
     "at": [
-     -22.98,
-     -32.78,
-     1.83
+     -22.57,
+     -35.58,
+     1.8
     ]
    },
    "detail": {
-    "mm": 0.061,
+    "mm": 0.056,
     "at": [
-     25.04,
-     30.97,
-     -5.08
+     25.67,
+     19.52,
+     1.39
     ]
    },
    "spot": {
-    "mm": 0.307,
+    "mm": 0.309,
     "at": [
-     -26.72,
-     -37.32,
-     2.18
+     -30.06,
+     -35.6,
+     2.17
     ]
    },
    "size_mm": [
-    70.61,
-    79.8,
+    70.6,
+    79.81,
     17.49
    ],
    "cut": {
@@ -725,10 +760,10 @@
    "asiga_max_x27": {
     "answer": "no",
     "why": [
-     "size [70.61, 79.8, 17.49] mm does not fit the build volume [51.8, 29.2, 75] mm"
+     "size [70.6, 79.81, 17.49] mm does not fit the build volume [51.8, 29.2, 75] mm"
     ],
     "risks": [
-     "casting: wall 0.33 mm at [2.15, 39.69, 5.57]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+     "casting: wall 0.33 mm at [-19.07, 35.32, 5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -737,11 +772,10 @@
    "asiga_pro4k": {
     "answer": "no",
     "why": [
-     "gap 0.12 mm at [-22.98, -32.78, 1.83] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
-     "detail 0.06 mm at [25.04, 30.97, -5.08] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     "detail 0.06 mm at [25.67, 19.52, 1.39] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
     ],
     "risks": [
-     "casting: wall 0.33 mm at [2.15, 39.69, 5.57]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+     "casting: wall 0.33 mm at [-19.07, 35.32, 5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -750,10 +784,10 @@
    "formlabs_form4": {
     "answer": "no",
     "why": [
-     "detail 0.06 mm at [25.04, 30.97, -5.08] is under 0.1 mm (2 x the 50 \u00b5m pixel)"
+     "detail 0.06 mm at [25.67, 19.52, 1.39] is under 0.1 mm (2 x the 50 \u00b5m pixel)"
     ],
     "risks": [
-     "casting: wall 0.33 mm at [2.15, 39.69, 5.57]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+     "casting: wall 0.33 mm at [-19.07, 35.32, 5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -762,12 +796,12 @@
    "formlabs_form3": {
     "answer": "no",
     "why": [
-     "gap 0.12 mm at [-22.98, -32.78, 1.83] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
-     "detail 0.06 mm at [25.04, 30.97, -5.08] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+     "gap 0.12 mm at [-22.57, -35.58, 1.8] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
+     "detail 0.06 mm at [25.67, 19.52, 1.39] is under 0.17 mm (2 x the 85 \u00b5m pixel)",
      "V cut 0.14 mm wide at half its depth (0.29 mm at the surface, 106 degrees open) at [-26.0, 25.44, -8.0] is under 0.17 mm (2 x the 85 \u00b5m pixel)"
     ],
     "risks": [
-     "casting: wall 0.33 mm at [2.15, 39.69, 5.57]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+     "casting: wall 0.33 mm at [-19.07, 35.32, 5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured",
@@ -778,7 +812,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.33 mm at [2.15, 39.69, 5.57]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+     "casting: wall 0.33 mm at [-19.07, 35.32, 5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -788,8 +822,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.33 mm at [2.15, 39.69, 5.57] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: wire 0.34 mm at [-8.12, 38.88, 5.42]: inside the 0.3-0.4 mm range where the fill depends on the thin area"
+     "casting: wall 0.33 mm at [-19.07, 35.32, 5.78] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
     ],
     "unknown": [
      "no maker figure for the smallest wall",
@@ -803,8 +836,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.33 mm at [2.15, 39.69, 5.57] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: wire 0.34 mm at [-8.12, 38.88, 5.42]: inside the 0.3-0.4 mm range where the fill depends on the thin area"
+     "casting: wall 0.33 mm at [-19.07, 35.32, 5.78] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
     ],
     "unknown": [
      "no maker figure for the smallest wall",
@@ -817,10 +849,10 @@
    "asiga_max2_62": {
     "answer": "no",
     "why": [
-     "detail 0.06 mm at [25.04, 30.97, -5.08] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
+     "detail 0.06 mm at [25.67, 19.52, 1.39] is under 0.124 mm (2 x the 62 \u00b5m pixel)"
     ],
     "risks": [
-     "casting: wall 0.33 mm at [2.15, 39.69, 5.57]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+     "casting: wall 0.33 mm at [-19.07, 35.32, 5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -829,11 +861,10 @@
    "b9_core_xl": {
     "answer": "no",
     "why": [
-     "gap 0.12 mm at [-22.98, -32.78, 1.83] is under 0.13 mm (2 x the 65 \u00b5m pixel)",
-     "detail 0.06 mm at [25.04, 30.97, -5.08] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
+     "detail 0.06 mm at [25.67, 19.52, 1.39] is under 0.13 mm (2 x the 65 \u00b5m pixel)"
     ],
     "risks": [
-     "casting: wall 0.33 mm at [2.15, 39.69, 5.57]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+     "casting: wall 0.33 mm at [-19.07, 35.32, 5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "engraved lines with a round floor, open wider than 60 degrees, are not measured"
@@ -843,8 +874,7 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "casting: wall 0.33 mm at [2.15, 39.69, 5.57] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))",
-     "casting: wire 0.34 mm at [-8.12, 38.88, 5.42]: inside the 0.3-0.4 mm range where the fill depends on the thin area"
+     "casting: wall 0.33 mm at [-19.07, 35.32, 5.78] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
     ],
     "unknown": [
      "no maker figure for the smallest wall",
@@ -860,17 +890,15 @@
     "answer": "yes",
     "why": [],
     "risks": [
-     "wall 0.33 mm at [2.15, 39.69, 5.57]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+     "wall 0.33 mm at [-19.07, 35.32, 5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ]
    },
    "wax": {
     "answer": "no",
     "why": [
-     "wall 0.33 mm at [2.15, 39.69, 5.57] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
+     "wall 0.33 mm at [-19.07, 35.32, 5.78] is under 0.4 mm (Progold, Santa Fe Symposium 2017 table 6, traditional investment casting (used for wax-jet patterns))"
     ],
-    "risks": [
-     "wire 0.34 mm at [-8.12, 38.88, 5.42]: inside the 0.3-0.4 mm range where the fill depends on the thin area"
-    ]
+    "risks": []
    }
   },
   "casters": {
@@ -879,7 +907,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.33 mm at [2.15, 39.69, 5.57]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [-19.07, 35.32, 5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -892,7 +920,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.33 mm at [2.15, 39.69, 5.57]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [-19.07, 35.32, 5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -905,7 +933,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.33 mm at [2.15, 39.69, 5.57]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [-19.07, 35.32, 5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -918,7 +946,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.33 mm at [2.15, 39.69, 5.57]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [-19.07, 35.32, 5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "flask size not fully published",
@@ -932,7 +960,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.33 mm at [2.15, 39.69, 5.57]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [-19.07, 35.32, 5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -945,7 +973,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.33 mm at [2.15, 39.69, 5.57]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [-19.07, 35.32, 5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "flask size not fully published",
@@ -959,7 +987,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.33 mm at [2.15, 39.69, 5.57]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [-19.07, 35.32, 5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -972,7 +1000,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.33 mm at [2.15, 39.69, 5.57]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [-19.07, 35.32, 5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -985,7 +1013,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.33 mm at [2.15, 39.69, 5.57]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [-19.07, 35.32, 5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -998,7 +1026,7 @@
     "why": [],
     "risks": [
      "fills only from resin patterns",
-     "resin pattern: wall 0.33 mm at [2.15, 39.69, 5.57]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
+     "resin pattern: wall 0.33 mm at [-19.07, 35.32, 5.78]: inside the 0.2-0.4 mm range where the fill depends on the thin area"
     ],
     "unknown": [
      "no maker figure for the thinnest section it fills"
@@ -1726,15 +1754,17 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "844b52439719",
+ "rules": "e220886cf0c6",
  "weight": {
   "cast_g": 88.202,
+  "bought_g": 18.83,
+  "gold_g": 107.032,
   "stones_g": 1.973,
-  "total_g": 90.175,
-  "polished_g": 86.217,
+  "total_g": 109.005,
+  "polished_g": 105.047,
   "polished_g_range": [
-   85.556,
-   86.879
+   104.386,
+   105.709
   ],
   "melt_g": [
    176.404,
@@ -1742,12 +1772,12 @@
   ]
  },
  "shape": "eb18f32f237a90ab",
- "lightweight_reason": "the lighter metal (built lighter) fails the sign-off: quality gate: escalate (detail: less detail: turn p95 5.14 deg > 5.0 (38 turned facet pairs in one 2 mm cell, median 11.2 deg) 5.14 vs bar 5.0 at (-33.75, 17.43, 0.52) mm)",
+ "lightweight_reason": "the lighter metal (built lighter) fails the sign-off: casting: flow: 50 masses need their own feeder (0 severe); 127 abrupt thick-to-thin steps; hot-spot feeders 13 to 17 over 4 grid poses; the worst counts; one part needs 17 hot-spot feeders, more than any proven file (most proven: dragon 13); quality gate: escalate (gauges: flow: 50 masses need their own feeder (0 severe) 17 vs bar not fail on the whole piece); split: 50 masses need their own feeder (0 severe); 127 abrupt thick-to-thin steps; hot-spot feeders 13 to 17 over 4 grid poses; the worst counts; one part needs 17 hot-spot feeders, more than any proven file (most proven: dragon 13)",
  "stamp": {
   "round": 2,
   "first_signed": "2027-01-01T03:08:35+00:00",
-  "signed": "2027-01-01T07:24:08+00:00",
-  "minutes": 255.6,
-  "sign_minutes": 111.5
+  "signed": "2027-01-01T09:34:17+00:00",
+  "minutes": 385.7,
+  "sign_minutes": 123.3
  }
 }
