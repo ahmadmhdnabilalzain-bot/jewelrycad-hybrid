@@ -76,6 +76,8 @@ SHADED_TOLD = 0.01
 SLIVER_MM3 = 1e-3               # what a cut leaves along coincident faces
 GRID = 200                      # lattice points along the two widths together, at most (threaded)
 VOLUME_OFF = 0.15               # only castings this near a body's volume are laid on it
+LOT = 200                       # points measured against a skin in one go: a far point has every triangle as a candidate, and all
+                                # points in one array took over 11 GB (glbr0031's clasp)
 SHAPE_MM = 0.05                 # our judgement: farther than this from its body, a casting is another part, unless the
                                 # declaration names what was added or left out there
 SHAPE_POINTS = 2000
@@ -241,16 +243,21 @@ def _differs(cast: trimesh.Trimesh, body: trimesh.Trimesh, additions) -> tuple[f
         # each skin's points against the other: (distance from, the same points on the body, and where the casting lies)
         for other, asked, on_body, in_cast in ((body, trimesh.transform_points(a, move), trimesh.transform_points(a, move), a),
                                                (cast, trimesh.transform_points(b, back), b, trimesh.transform_points(b, back))):
-            gone = trimesh.proximity.closest_point(other, asked)[1]
-            over = np.flatnonzero(gone > SHAPE_MM)
-            if len(over) and additions:
-                named = np.zeros(len(over), bool)
-                for solid in additions:
-                    named |= trimesh.proximity.signed_distance(solid, in_cast[over]) > -SHAPE_MM
-                over = over[~named]
-            if len(over) and gone[over].max() > worst[0]:
-                i = over[np.argmax(gone[over])]
-                worst = (float(gone[i]), tuple(np.round(on_body[i], 2).tolist()))
+            for k in range(0, len(asked), LOT):         # by lots, and no further once this lay is worse than the best
+                gone = trimesh.proximity.closest_point(other, asked[k:k + LOT])[1]
+                over = np.flatnonzero(gone > SHAPE_MM)
+                if len(over) and additions:
+                    named = np.zeros(len(over), bool)
+                    for solid in additions:
+                        named |= trimesh.proximity.signed_distance(solid, in_cast[k + over]) > -SHAPE_MM
+                    over = over[~named]
+                if len(over) and gone[over].max() > worst[0]:
+                    i = over[np.argmax(gone[over])]
+                    worst = (float(gone[i]), tuple(np.round(on_body[k + i], 2).tolist()))
+                if worst[0] >= best[0]:
+                    break
+            if worst[0] >= best[0]:
+                break
         if worst[0] < best[0]:
             best = (*worst, move)
         if best[0] <= SHAPE_MM:
