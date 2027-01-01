@@ -1356,14 +1356,14 @@ def step_castfix(mesh, grams, karat, colour, seat_settings=(), kind='ring'):
     return (out, grams), rep
 
 
-def step_castability(mesh, kind='ring', karat=None, stone_rows=(), stone_type=None):
+def step_castability(mesh, kind='ring', karat=None, stone_rows=(), stone_type=None, gems=()):
     """kind None for non-ring pieces: no shank rule (verify.check_castability does the same). karat and the stone rows
     add the soft-gold warnings of the order (karat_warnings, printed on the spec sheet)."""
     C = _need('castability', 'PR #36')
     # the job's own valid solid: repair-lite's 10 µm weld breaks dense paved manifolds (#185, CB02: 153 seats with
     # through-holes read as 'no closed solid')
     rep, _ = C.analyse(np.asarray(mesh.triangles, np.float64), kind=kind, scale=1.0,  # engine mesh: mm (#89)
-                       solid=_manifold(mesh) if solid_ok(mesh) else None, karat=karat,
+                       solid=_manifold(mesh) if solid_ok(mesh) else None, karat=karat, stones=gems,
                        parts=[{'setting': 'claw' if r['setting'] == 'prong' else r['setting'], 'stone': stone_type}
                               for r in stone_rows])
     return rep, rep
@@ -2452,7 +2452,7 @@ def run_job(photo, ring_size, karat=18, weight_version='recommended', stone_type
             mesh, grams = fixed
             keep('castfix', mesh)
         cast = steps.run('castability', step_castability, mesh, None if non_ring else 'ring', int(karat.rstrip('k')),
-                         stone_rows, stone_type, module_name='castability')
+                         stone_rows, stone_type, gems, module_name='castability')
         if cad:  # track G: lumpy or soft surfaces, floating or missing stones, sub-floor gauges -> escalate, never deliver
             steps.run('quality', step_quality, pictured(steps, mesh), gems, karat,
                       {**cad_info, 'cad_mesh': pictured(steps, cad_info['cad_mesh'])}, cast, required=False,

@@ -671,9 +671,9 @@ def _forget(*meshes) -> None:
     gc.collect()
 
 
-def _alone(casting: trimesh.Trimesh, order: Order, karat: int) -> tuple:
+def _alone(casting: trimesh.Trimesh, order: Order, karat: int, stones=()) -> tuple:
     """(castability, machine table) of one casting's written file."""
-    cast, thick = castability.analyse(casting.triangles, kind=order.kind, karat=karat, scale=1.0)
+    cast, thick = castability.analyse(casting.triangles, kind=order.kind, karat=karat, scale=1.0, stones=list(stones))
     return cast, machines.table(casting, order, thick)
 
 
@@ -768,12 +768,13 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         poured_mm3 = (sum(abs(m.volume) * t for (_, m), t in zip(cast_as.parts, cast_as.times or (1,) * len(cast_as.parts)))
                       if castings else abs(metal.volume))
         remarks = (*remarks, split.gold_line(order, poured_mm3 * weight.density(order.karat, order.colour) / 1000, bought_g))
-    analyse = functools.partial(castability.analyse, metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
+    analyse = functools.partial(castability.analyse, metal.triangles, kind=order.kind, karat=karat, scale=1.0,   # mm
+                                stones=list(stones))
     kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
     # first, while nothing else is held: it analyses the built mesh once more, and killed a run of 4 million facets at its end
     beside_designers = kept('standard', (metal, elements), lambda: standard.sign_off_lines(metal, elements)) if elements else []
     _forget(metal)
-    early = kept('early', (metal, order.kind, karat), analyse) if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
+    early = kept('early', (metal, stones, order.kind, karat), analyse) if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
     soft = [w['text'] for w in early[0].get('karat_warnings') or []] if early else []
     remarks = (*remarks, *closures.sheet(order, assembly))
     told = [*remarks, *finish.plating_lines(plated), *soft, *([seen_by] if unsure else [])]
@@ -811,15 +812,15 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                 clean, laid = export.clean_for_stl(part, named=[(name, *part.bounds)])
                 export.export_stl(clean, path)
                 mesh = trimesh.load(path)
-                out.append((name, mesh, *kept(f'casting{i}', (mesh, order, karat), lambda: _alone(mesh, order, karat)),
+                out.append((name, mesh, *kept(f'casting{i}', (mesh, stones, order.kind, karat), lambda: _alone(mesh, order, karat, stones)),
                             pegs(part, mesh, laid.get('placed', []))[:2]))
                 _forget(part, mesh)
         return out
 
     def measured(sent) -> tuple:
         """(castability, its field, the machine table) of the written file."""
-        cast, field = kept('analysis', (sent, order.kind, karat),
-                           lambda: castability.analyse(sent.triangles, kind=order.kind, karat=karat, scale=1.0))   # mm
+        cast, field = kept('analysis', (sent, stones, order.kind, karat), lambda: castability.analyse(
+            sent.triangles, kind=order.kind, karat=karat, scale=1.0, stones=list(stones)))   # mm
         return cast, field, kept('machines', (sent, order), lambda: machines.table(sent, order, field))
 
     own_files()                     # before the delivery, which holds the whole piece three times over

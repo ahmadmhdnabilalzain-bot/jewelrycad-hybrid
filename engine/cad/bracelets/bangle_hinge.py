@@ -23,6 +23,7 @@ OPEN_DEG = 40.0
 HINGE_MARGIN = 1.4  # band width less hinge length: the rivet heads and the soft edges
 HINGE_OVER = 0.05  # metal of the band over the knuckles
 HINGE_BLOCK = 4.5  # solid metal either side of the hinge
+HINGE_WEB = 0.5  # metal between the knuckles' clearance and the wrist (min.wall.18k.stuller)
 LEAF = 2.0
 BOX_WALL, SIDE_WALL = 0.6, 0.8  # over and under the slot; beside it
 SLOT_H = 1.5
@@ -69,7 +70,8 @@ def end_band(band: Band, karat: int) -> tuple[Band, J.Joint]:
     width = max(band.width, 8.0 if karat > 18 else 7.0)
     joint = J.hinge(width - HINGE_MARGIN, karat, scale="rivet", leaf_len=LEAF)
     slot = 2 * F.karat_value(BOX_WALL, "flat", karat) + SLOT_H
-    depth = max(band.depth, joint.dims["od"] + 2 * HINGE_OVER + 0.2, slot + 0.1)
+    over_web = joint.dims["od"] + HINGE_OVER + J.CLEARANCE + F.karat_value(HINGE_WEB, "flat", karat)
+    depth = max(band.depth, over_web, slot + 0.1)
     return Band("plain", width, round(depth, 2), 5.0), joint
 
 
