@@ -12,7 +12,7 @@ import manifold3d as m3d
 import numpy as np
 import seats
 from bench import closures
-from body import cabochon_cut, corners
+from body import cabochon_cut
 from bench.solids import joined as _union
 from joints.base import Motion
 
@@ -26,7 +26,8 @@ POST_AT = 6.3                                 # mm along a rail: the posts that 
 STONE_L, STONE_W = 4.1, 3.3                   # photo: the three cabochons, long axis across the box
 STONE_AT = (-4.0, 0.0, 4.0)
 BOX_HALF = (6.4, 2.8)
-FLOOR_Z, FACE_Z, LIP_Z, SEAT_Z = -2.1, 1.4, 2.5, 1.8      # a deep frame: rim and dividers 1 mm over the face
+FLOOR_Z, FACE_Z, LIP_Z = -2.1, 1.4, 2.5                # the box; where its frame begins; the frame's top
+FIELD_Z, SEAT_Z = 2.35, 1.91                           # the gold that fills a cell round its ruby, over the stone's edge; its bed
 SLOT_HALF_X, SLOT_Z = 2.4, (-1.5, 0.15)        # the tongue's cavity
 DRAIN_Y = (0.6, 1.8)                          # its way out through the floor, past the tongue's end (0.05 when shut)
 # The box is a shell, cored from the wrist side: as a block it counted 16 feeders on one reading and 17 on the next.
@@ -145,9 +146,7 @@ def _ruby_box() -> m3d.Manifold:
     body = [_box((-hx, hx), (-hy, hy), (FLOOR_Z, FACE_Z))]
     frame = _box((-hx, hx), (-hy, hy), (FACE_Z - 0.01, LIP_Z))
     for x in STONE_AT:
-        frame -= _box((x - 1.7, x + 1.7), (-2.1, 2.1), (FACE_Z - 0.1, LIP_Z + 0.1))
-        body += seats.stone_rim('cabochon', STONE_L, STONE_W, _stone_frame(x), (.34, .34)).bases        # its bezel, standing in the frame
-    body += [corners((3.4, 4.2), (STONE_W, STONE_L), .34, LIP_Z - FACE_Z + .1).translate((x, 0, LIP_Z - .02)) for x in STONE_AT]
+        frame -= _box((x - 1.7, x + 1.7), (-2.1, 2.1), (FIELD_Z, LIP_Z + 0.1))
     body += [frame, *_rail(BOX.rail_y, hy - 0.4)]
     body += _knob(-7.2, 0.6, 1.0) + _knob(7.2, 0.6, 1.0)
     solid = _union(body)

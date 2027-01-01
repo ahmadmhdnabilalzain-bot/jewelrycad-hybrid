@@ -32,13 +32,12 @@ SET_AT = 1.5                         # where along a head its frame touches the 
 HINGE_IN = .8                        # the pin lies this far inside the centre line: photo _1 says .7, the side view _4 about 1.3
 KNUCKLE_ROOT = 3.0                   # from the hinge axis into each head
 RAIL_IN, RAIL_OUT = 2.9, 7.9         # the two rails, along the wrist: 5 wide, 5.8 apart (photo _1: 170, 210, 170 px)
-TOP, FLOOR, BOTTOM = 3.75, 3.45, -3.75   # u of the cells' rims, of their floor, and of the edge at the wrist
+TOP, FIELD, FLOOR = 3.75, 3.6, 3.35    # a rail's rims; the gold that fills a cell round its ruby (photo _5: no slit round a collet); what the walls below are counted from
 RIDGE = ((3.75, 0.), (1.05, 0.), (.72, .3), (.4, .3), (.05, 0.), (-2.9, -.2), (-3.75, -.75))   # flank: (u, out)
 DOT_D, DOT_PITCH, DOT_DEEP = .42, .66, .16               # the punched dots beside the ridge and at the wrist edge
 DOTS_U = ((-.12, -.01), (-2.5, -.17))                    # (u, the flank's own out there)
-RIM, BAR = .46, .5                                       # rims along the cells; bars between them
+RIM = .5                                                 # rims along the cells and bars between them
 FINEST = .175                                            # twice the pixel of the coarsest printer, and a little
-CLEAR = .2                                               # no slot or corner beside a collet is narrower: printers, investment and polish need it
 RUBY = (4.0, 3.0)
 CROWN_RUBIES, CROWN_PITCH = 9, 5.98                      # a row; pitch along the outer face
 ARM_RUBIES, ARM_PITCH = 2, 3.7                           # there the stones lie across the rail
@@ -58,7 +57,7 @@ LUG_R, LUG_Z, LUG_HOLE = 1.75, 3.0, 1.5
 MERGE_MM = 0.001                        # facets that leave the skin by less are merged: a lighter, faster file
 
 
-HEAD_WALL, HEAD_DEEP = 1.2, (2.6, -1.0)   # a head's wall; the light version's is thinner only past this (along, up): not at its openings
+HEAD_WALL, HEAD_DEEP = 1.2, (2.0, -1.0)   # a head's wall; the light version's is thinner only past this (along, up): not at its openings
 STEP_MM = .02                           # half the length over which a flank steps from full to thin
 FULL_BY = 2.5                           # mm before a head where the light version's flanks are full again
 
@@ -290,14 +289,6 @@ def flat_stone(line: Line, s: float, w: float, outline: str, size: tuple, wall: 
                                                             'bezel', tuple(map(float, frame[:3, 0])), 'cz', extra))
 
 
-def corners(cell: tuple, size: tuple, wall: float, deep: float) -> m3d.Manifold:
-    """What fills a cell round an oval collet where a ball of CLEAR cannot enter, `deep` down from z = 0."""
-    joint = (m3d.JoinType.Round, 2., 64)
-    free = m3d.CrossSection.square(cell, True) - m3d.CrossSection([export._outline('oval', *size, 160).tolist()]).offset(wall, *joint)
-    narrow = free - free.offset(-CLEAR / 2, *joint).offset(CLEAR / 2 + .002, *joint)
-    return m3d.Manifold.extrude(narrow.offset(-.004, *joint).offset(.05, *joint), deep).translate((0, 0, -deep))
-
-
 def ruby_cells(line: Line, mid: float, count: int, pitch: float, along: bool) -> tuple[list, list[Seat]]:
     """(bars between the cells, seats) of both rows."""
     at = outer_s(line, mid, (np.arange(count) - (count - 1) / 2) * pitch)
@@ -305,14 +296,10 @@ def ruby_cells(line: Line, mid: float, count: int, pitch: float, along: bool) ->
     ends = (np.arange(count + 1) - count / 2) * pitch
     ends = np.r_[ends[0] - .35, ends, ends[-1] + .35]                  # the end bars run on into the neck rings: no slit there
     for s in outer_s(line, mid, ends):
-        bar = m3d.Manifold.cube((BAR, RAIL_OUT - RAIL_IN - .1, 1.0), center=True)
+        bar = m3d.Manifold.cube((RIM, RAIL_OUT - RAIL_IN - .1, 1.0), center=True)
         bars.append(both(seats.place(bar, frame_on(line, s, TOP - .5, (RAIL_IN + RAIL_OUT) / 2, mirror=s < 0))))
     for w in ((RAIL_IN + RAIL_OUT) / 2, -(RAIL_IN + RAIL_OUT) / 2):
-        seats_ += [cabochon(line, s, w, RUBY, COLLET, 'ruby_cz', along=along) for s in at]
-        cell = (pitch - BAR, RAIL_OUT - RAIL_IN - 2 * RIM)[::1 if along else -1]
-        fill = corners(cell, RUBY, COLLET, TOP - FLOOR + .1)
-        if not fill.is_empty():
-            bars += [seats.place(fill, frame_on(line, s, TOP - .04, w, along, mirror=s < 0)) for s in at]
+        seats_ += [cabochon(line, s, w, RUBY, COLLET, 'ruby_cz', FIELD, along=along) for s in at]
     return bars, seats_
 
 
@@ -418,8 +405,8 @@ def arc_casting(line: Line, walls: Walls) -> tuple[m3d.Manifold, list]:
 
 
 def cell_trough() -> np.ndarray:
-    """Between the rims along a rail, down to the cells' floor."""
-    return np.array([(TOP + 1, RAIL_IN + RIM), (TOP + 1, RAIL_OUT - RIM), (FLOOR, RAIL_OUT - RIM), (FLOOR, RAIL_IN + RIM)])
+    """Between the rims along a rail, down to the gold field the rubies lie in."""
+    return np.array([(TOP + 1, RAIL_IN + RIM), (TOP + 1, RAIL_OUT - RIM), (FIELD, RAIL_OUT - RIM), (FIELD, RAIL_IN + RIM)])
 
 
 def arm_casting(line: Line, walls: Walls, side: str) -> tuple[m3d.Manifold, list]:
@@ -446,7 +433,7 @@ def _arm(walls: Walls) -> tuple[m3d.Manifold, list]:
     plates, diamonds = lozenges(line, mid, *ARM_LOZENGES)
     count, pitch, half, _ = ARM_LOZENGES                 # the outer tips come so near the heads that a slit was left: a root under them
     for s, way in zip(outer_s(line, mid, np.array([-1, 1]) * ((count - 1) / 2 * pitch + half)), (-1, 1)):
-        root = m3d.Manifold.cube((.9, 1.5, .8)).translate((-.2 if way > 0 else -.7, -.75, 0))
+        root = m3d.Manifold.cube((.9, 2.4, .8)).translate((-.2 if way > 0 else -.7, -1.2, 0))
         plates.append(seats.place(root, frame_on(line, s, LOZENGE_LOW, 0.)))
     metal = union([metal, union([*bars, *plates]) - hollow])
     metal, stones = set_in(metal, hollow, [*rubies, *diamonds, *brow_stones(line, s0, -1), *brow_stones(line, s1, 1)])
@@ -466,7 +453,7 @@ def lug(line: Line, side: str) -> m3d.Manifold:
     if side == 'left':
         p, n = (v * np.array([-1.0, 1, 1]) for v in (p, n))
     eye = cylinder_z(x, y, LUG_R, -LUG_Z, LUG_Z)
-    foot = union([cylinder_z(*(p + u * n)[:2], .8, -LUG_Z, LUG_Z) for u in (-3.4, 1.2)])          # over the foot of the last head too: no crevice between
+    foot = union([cylinder_z(*(p + u * n)[:2], .8, -LUG_Z, LUG_Z) for u in (-3.4, .75)])          # over the foot of the last head too, and clear of the beads under its chin
     return m3d.Manifold.batch_hull([eye, foot]) - cylinder_z(x, y, LUG_HOLE / 2, -10, 10)
 
 
