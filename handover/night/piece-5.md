@@ -4,6 +4,7 @@
 - **met238030**: rebuilt from judge 1's card, signed again in both weights: 24.33 g, light 21.86 g (10.2 % less, all from the inside), nothing
   failing. No wall under 0.25 mm, no metal counted twice, pin proved on both written files. Pictures in `agent/pieces/met238030/judge/`. Not judged on this build.
   Open: the beak is one severe mass (104 mm3), it needs its own feeder from inside; gaps down to 0.07 mm between ropes may fill.
+- **met238030, after judge-2's card**: all nine points changed, shown to the lead, **not signed again**; close-ups in judge/close_*.jpg. 23.76 g, light 21.29 g.
 - **met450957**: rebuilt whole, shown to the lead, **not signed**; sign_off.json, sheet and judge/A, B, C are of the old build, judge/ring_*.jpg of the new one.
   26.50 g, light 25.32 g (4.5 % less). Walls under 0.25: 0.04 mm2 (was 8.2), light none. 1.1 mm behind the open loop (was 0.44). To do before signing: two
   pegs of 0.12 mm where a hand meets the plate's edge; the size by girth on the sheet; NOTES, ELEMENTS.

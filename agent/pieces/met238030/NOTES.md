@@ -4,6 +4,9 @@
 New York, 2014.713.10. Credit line: **Gift of Judith H. Siegel, 2014**. https://www.metmuseum.org/art/collection/search/238030
 The record says `isPublicDomain: true` (read 2026-12-22). Photos used: DP-12990-011.jpg (front), SF2014_713_10_img2.jpg (back).
 
+- **Changed after judge-2's card; not signed again yet.** sign_off.json, sheet.jpg and judge/A, B, B_light, C and the spec PDFs are of the signed build of
+  7062eb67; judge/close_*.jpg (photo left, ours right; stripes: before left, now right) are of this one: 23.76 g, light 21.29 g (10.4 % less),
+  no wall under 0.25 mm, no stray peg, both stones held, the pin works. What follows is the signed build.
 - **Signed, both weights**, nothing failing: standard 24.33 g, light 21.86 g (2.47 g, 10.2 % less), 18k yellow, 41.32 x 34.99 x
   11.07 mm; the museum's: 41.3 x 34.9 x 11.2 mm. The light one's shell is 0.55 mm for 0.68 mm, taken from the inside only; every
   outer face is the same (`shown_loss` finds nothing). About 16 to 28 minutes and 7 GB for both; nothing heavy beside it. No stray peg, both stones held.
@@ -28,7 +31,7 @@ The record says `isPublicDomain: true` (read 2026-12-22). Photos used: DP-12990-
 Against the photo, worst first:
 1. Colour: the photo's patina is richer, near black in places and iridescent blue-grey on the beak; the build's is one even tone.
 2. The sheets are smooth; the original's are grainy and pitted.
-3. The setting's petals are even round dishes; the original's are crumpled folds with black gaps between them.
+3. The setting's cups stand 0.25 mm apart, so that each can be pushed over alone; the original's touch and are crumpled.
 4. The two middle ropes end square on the beak; the photo's run out flat and worn.
 5. The ears' floor is lighter than the photo's near-black one.
 
