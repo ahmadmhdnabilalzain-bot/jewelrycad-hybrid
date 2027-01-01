@@ -32,3 +32,4 @@
 | 185 | bench/repeats.py built and run on rounds 1-3 | names the missing neck row on every build; round 3 is flagged at the neck only. Its limits were set on these builds, so it is not proven on another piece |
 | 225 | round 4: hoop closed, ear post, neck row placed from rows.json, no slit filling | castable both weights first time (under 9 minutes, both in parallel); three readers 2 of 3 on the delivered files |
 | 300 | bench.repeats measures the visible bump; checked on met238030's ear grains | delivered build flagged at the neck row (0.73); met238030 grains 1.2x, borderline at the 1.25 limit |
+| (31 Dec) | round 5: refit on the museum's 3255 px photo, signed in both weights | 12.07 g / 10.51 g the pair; lost time: a stale delivery folder refuses a new signature, the delivered frame had its free side wrong, 1.2 mm vents do not drain (2 mm asked), a post hole in a dome leaves paper walls; see NOTES |

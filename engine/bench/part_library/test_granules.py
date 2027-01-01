@@ -6,12 +6,14 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import castability
 
+from bench import machines, strands
 from bench.part_library import filigree, granules
 
 LEAF = ([(0, 0), (2.6, 2), (3.4, 5), (2.4, 8), (0, 11), (-2.4, 8), (-3.4, 5), (-2.6, 2)], (0, 0), (0, 11))
@@ -33,10 +35,35 @@ def cast(mesh) -> None:
     assert not [k for k, v in rep['checks'].items() if v['verdict'] == 'fail'], rep['checks']
 
 
+def takes(metal) -> tuple[int, int]:
+    """How many of the printers and of the casting machines refuse it."""
+    answers = machines.table(metal, SimpleNamespace(kind='pendant', karat='18k'))
+    return (len(answers['printers']) - len(machines.usable_printers(answers)),
+            sum(a['answer'] != 'yes' for a in answers['casters'].values()))
+
+
+def test_every_machine_takes_packed_grain_and_half_refuse_it_unfused():
+    """Grain that touches, nearly touches or overlaps a little: fused it goes through every machine, and only fused."""
+    real = granules.packed
+    for granule, pitch in ((.4, .9), (.5, .95), (.6, 1.0), (1.0, .95), (1.0, 1.05)):
+        granules.PITCH, was = pitch, granules.PITCH
+        try:
+            assert takes(granules.dome(8, 3, granule=granule)[0]) == (0, 0), (granule, pitch)
+        finally:
+            granules.PITCH = was
+    try:
+        granules.packed = lambda name, chart, places, on, granule: [strands.granules(name, places, on, granule)]
+        refuse, _ = takes(granules.dome(8, 3, granule=.5)[0])
+    finally:
+        granules.packed = real
+    assert refuse >= 3, f'unfused grain is refused by {refuse} printers only: does the measure still see the pits?'
+
+
 def test_domes_are_full_of_grain_and_cast():
     for kw in DOMES:
         metal, places = granules.dome(**kw)
         cast(metal)
+        assert takes(metal)[1] == 0, kw
         d = kw.get('granule', .6)
         assert abs(np.ptp(metal.vertices[:, 0]) - kw['across']) < 2.2 * d
         assert abs(metal.vertices[:, 2].max() - kw['rise']) < .3 * d, metal.vertices[:, 2].max()
@@ -50,6 +77,7 @@ def test_fields_fill_a_traced_leaf_flat_and_cupped():
     for face in (None, filigree.surface(*LEAF, cup=1.0, curl=1.5)):
         metal, places = granules.field(LEAF[0], face=face, rail=.7)
         cast(metal)
+        assert takes(metal) == (0, 0), face
         assert len(places) > 60, len(places)
 
 

@@ -241,8 +241,9 @@ def set_refusals(rep):
 
 MARQ = export.Stone("round", (3.0,), (0.0, 0.0, 1.0), (0, 0, 1), "prong", x_axis=(1.0, 0.0, 0.0), material="diamond")
 gem_ = S.trimesh_to_manifold(export.gem_mesh(MARQ))
-posts = [m3d.Manifold.cylinder(2.4, 0.45, 0.45, 64).translate((1.75 * np.cos(a), 1.75 * np.sin(a), -0.01))
-         for a in np.arange(4) * np.pi / 2]
+claws_to = lambda h: [m3d.Manifold.cylinder(h, 0.45, 0.45, 64).translate((1.75 * np.cos(a), 1.75 * np.sin(a), -0.01))
+                      for a in np.arange(4) * np.pi / 2]
+posts = claws_to(1.22)                                              # to 0.2 over the girdle, where the crown is under the bent tip
 head_ = plate + m3d.Manifold.batch_boolean(posts, m3d.OpType.Add) - m3d.Manifold.cylinder(4, 1.56, 1.56, 180).translate((0, 0, 0.7))
 extra = m3d.Manifold.cylinder(0.9, 0.4, 0.4, 64).translate((1.2, 1.2, 1.0)) - gem_     # a claw out of nothing
 rep, _ = signed(head_, head_ + extra, [MARQ])
@@ -269,3 +270,54 @@ assert held.gold_refusal(S.manifold_to_trimesh(cast_), S.manifold_to_trimesh(shu
 assert held.gold_lines(S.manifold_to_trimesh(cast_), S.manifold_to_trimesh(shut_), two)
 
 print("test_stone_held: OK")
+
+# ---- press proves what it hands back: every stone retained, and no gold lost on the way
+def refused_by_press(cast_man, stones, *words, claws_=()):
+    try:
+        claws.press(S.manifold_to_trimesh(cast_man), stones, list(claws_))
+    except claws.ClawError as e:
+        assert all(w in str(e) for w in words), str(e)
+        return str(e)
+    raise AssertionError(f"press handed back what it should refuse: {words}")
+
+
+BEAD = export.Stone("round", (1.3,), (0.0, 0.0, 0.0), (0.0, 0.0, 1.0), "bead", x_axis=(1.0, 0.0, 0.0), material="diamond")
+face = m3d.Manifold.cube((5.0, 5.0, 1.2), True).translate((0, 0, -0.54)) - S.trimesh_to_manifold(export.gem_mesh(BEAD))
+refused_by_press(face, [BEAD], "stone 0", "not retained", "press bends claws and rims", "raise_grains")
+
+# cups standing off a stone inside its wall's reach: the push drives them into the stone and their gold is gone (the owl)
+cups = m3d.Manifold.batch_boolean([m3d.Manifold.sphere(0.25, 48).translate((1.78 * np.cos(a), 1.78 * np.sin(a), 0.2))
+                                   for a in np.arange(12) * np.pi / 6], m3d.OpType.Add) - S.trimesh_to_manifold(export.gem_mesh(RUBY))
+refused_by_press(plate + ring_(2.0, 2.6, -0.01, 0.8) + cups, [RUBY], "lost", "mm3")
+tall_ = plate + m3d.Manifold.batch_boolean(claws_to(2.4), m3d.OpType.Add) - m3d.Manifold.cylinder(4, 1.56, 1.56, 180).translate((0, 0, 0.7))
+refused_by_press(tall_, [MARQ], "stone 0", "not retained", claws_=claws_to(2.4))      # bent in high over the crown: holds nothing
+print("press refusals: OK")
+
+# the limit itself, from both sides: 0.01 mm3 a stone set over the whole piece
+speck = lambda v: upright + m3d.Manifold.cube((v, 1.0, 1.0)).translate((-4.5, -0.5, -0.0001))
+for stones_, n in (([RUBY], 1), ([RUBY, MARQ], 2)):
+    under_, over_ = (held.gold_refusal(S.manifold_to_trimesh(upright), S.manifold_to_trimesh(speck(n * v)), stones_)
+                     for v in (0.009, 0.011))
+    assert under_ == [] and len(over_) == 1, (n, under_, over_)
+print("refusal limit, both sides: OK")
+
+# a thick wall (a tray, a collar): only a lip beside the stone is pushed, the rest of the wall stays where it was cast
+thick_ = plate + ring_(1.52, 3.4, -0.01, 0.8)
+cast_, shut_, row, over_ = pushed_over(thick_, RUBY)
+assert over_["share"] == 1.0 and over_["by_mm"] >= 0.08, over_
+a_, b_ = S.trimesh_to_manifold(cast_), S.trimesh_to_manifold(shut_)
+far_ = ring_(1.5 + claws.LIP_BAND_MM + 0.05, 4.4, -1.0, 2.0)
+assert ((a_ ^ far_) - (b_ ^ far_)).volume() + ((b_ ^ far_) - (a_ ^ far_)).volume() < 2e-3, "metal moved far from the girdle"
+assert b_.genus() == a_.genus() and len(b_.decompose()) == 1, (a_.genus(), b_.genus())
+print("thick wall, only the lip: OK")
+
+# a drawn set state whose gold barely leans over: refused by the sign-off itself, in words with both figures
+CAB = export.Stone("cabochon", (7.16, 7.16), (0.0, 0.0, 0.0), (0.0, 0.0, 1.0), "bezel", x_axis=(1.0, 0.0, 0.0), material="ruby")
+cab_ = S.trimesh_to_manifold(export.gem_mesh(CAB))
+wide_ = m3d.Manifold.cube((12.0, 12.0, 1.5), True).translate((0, 0, -0.75))
+for by, n in ((0.045, 1), (0.15, 0)):
+    shut_ = wide_ + ring_(3.58 - by, 4.4, -0.01, 1.6) - cab_
+    rep, _ = signed(shut_, shut_, [CAB])
+    got = [line for line in rep["failing"] if "NOT retained" in line]
+    assert len(got) == n and (not n or ("0.045 mm" in got[0] and "0.143" in got[0] and not rep["castable"])), (by, rep["failing"])
+print("lean limit in the sign-off: OK")

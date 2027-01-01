@@ -419,14 +419,26 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
             continue
         if closed and closed.search(f'{fact.where} {fact.title} {fact.text} {fact.about}'):
             continue
-        if per_file[source] >= (1 if source == MEASURED else max(3, limit // 2)):   # one long page must not push the others out;
-            # the measured bar repeats one line a kind of work, so it gets one
+        # a written page or a tool stands once, with its best line, so one long one cannot push the others out (the
+        # measured bar is such a page); a table or a file of rows holds many separate answers and may give several
+        if per_file[source] >= (1 if source.endswith(('.md', '.py')) else max(3, limit // 2)):
             continue
         per_file[source] += 1
         out.append(fact)
         if len(out) == limit:
             break
+    # a skill page with a section headed by the words of the question keeps a place, however many rows outscore it
+    headed = min((facts[i] for _, i in ranked if _headed(facts[i], asked)),      # its own words before a longer heading
+                 key=lambda f: set(words(f.title.split(' > ')[-1])) != asked, default=None)
+    if headed and out and not any(f.where.startswith(headed.where.rsplit(':', 1)[0] + ':') for f in out):
+        if not (closed and closed.search(f'{headed.where} {headed.title} {headed.text} {headed.about}')):
+            out[len(out) - (len(out) == limit):] = [headed]
     return sorted(out, key=lambda f: (elsewhere(f), list(KINDS).index(f.kind)))
+
+
+def _headed(fact: Fact, asked: set[str]) -> bool:
+    """Every word the question is searched by (two or more) is in the fact's own section heading, in a skill page."""
+    return len(asked) >= 2 and fact.where.startswith('agent/skills/') and asked <= set(words(fact.title.split(' > ')[-1]))
 
 
 # a question's size words, the pieces a second word narrows ("nose stud"), and words that say nothing of the subject
@@ -549,13 +561,14 @@ def under(prefix: str, name: str) -> bool:
     return name == prefix or name.startswith((prefix + '.', prefix + '_'))
 
 
-def reading_page(names: list[str], closed=lambda said: False, limit: int = PAGE_WORDS, on: frozenset = frozenset()) -> str:
+def reading_page(names: list[str], closed=lambda said: False, limit: int = PAGE_WORDS, on: frozenset = frozenset(),
+                 printed: frozenset = frozenset(), held: dict | None = None) -> str:
     """Every decided place of those maps, in full and in the order it is taken: the page a designer reads before any
     search. Over `limit` words the answers lose their later sentences, never below SHORTEST words; a page still over
     then drops the question lines. `on` is what the piece is (its kind, its parts, `child`): a place whose map entry is for
     `only` other things is not printed, its rows are named by key in one line at the end. With no `on`, every place is
     printed. No row is ever left off."""
-    held, filed = decisions(), maps()
+    held, filed = held or decisions(), maps()
 
     def said(cap, bare=False):
         seen, out, elsewhere = set(), [], {}
@@ -576,7 +589,7 @@ def reading_page(names: list[str], closed=lambda said: False, limit: int = PAGE_
                     elif not shut(key, path, row):
                         out.append(_row(key, row, cap, bare))
                     seen.add(key)
-        if other := [k for k in elsewhere if k not in seen]:
+        if other := [k for k in elsewhere if k not in seen and k not in printed]:
             out.append(f'## other kinds of piece\nNot printed; `rows` by name if this order has such a part: {", ".join(other)}')
         return '\n'.join(out)
 
@@ -600,6 +613,39 @@ def reading_page(names: list[str], closed=lambda said: False, limit: int = PAGE_
     head = heading(cap)
     page = f'{head}\n{body}'
     return f'{page}\n({len(page.split()) + 3} words)'
+
+
+def style_maps(names: list[str]) -> list[str]:
+    """The maps of a style or motif among those names: filed for nothing else (`enamel` also serves kinds, so it is not one)."""
+    return [n for n in names if all(item.startswith(('style.', 'motif.')) for item in maps()[n]['for'])]
+
+
+def reading_pages(names: list[str], closed=lambda said: False, limit: int = PAGE_WORDS,
+                  on: frozenset = frozenset()) -> list[str]:
+    """`reading_page` in as many pages as it takes to shorten nothing: the piece's maps first, then the style's on pages
+    of their own. A map is never divided; one too long by itself is cut as `reading_page` cuts it."""
+    style, held = style_maps(names), decisions()
+    printed = frozenset(k for n in names for p in maps()[n]['places']
+                        if not (on and p.get('only') and not any(under(i, o) for i in p['only'] for o in on))
+                        for k in p['rows'])
+    packed = []                                              # (is the style's, the maps of one page)
+    for of_style, group in ((False, [n for n in names if n not in style]), (True, style)):
+        page = []
+        for name in group:
+            whole = reading_page([*page, name], closed, 10 ** 9, on, printed, held)
+            if page and len(whole.split()) > limit - 40:      # room for the line that counts the pages
+                packed.append((of_style, page))
+                page = []
+            page.append(name)
+        if page:
+            packed.append((of_style, page))
+    pages = [reading_page(part, closed, limit - 40, on, printed, held) for _, part in packed]
+    if len(pages) < 2:
+        return pages
+    titles = ', '.join(f'{i}: {"the style, " if of_style else ""}{" ".join(part)}'
+                       for i, (of_style, part) in enumerate(packed, 1))
+    return [f'# Page {i} of {len(pages)} of this order; all are to be read ({titles}).\n{page.rsplit(chr(10), 1)[0]}\n'
+            f'({len(page.split()) + len(titles.split()) + 13} words)' for i, page in enumerate(pages, 1)]
 
 
 def nearest(question: str, names: list[str], limit: int = NEAREST) -> list[str]:
@@ -655,7 +701,7 @@ def main(argv=None) -> int:
     p.add_argument('--hide', action='append', default=[], help='a design id whose own measurements stay closed')
     a = p.parse_args(argv)
     if a.page:
-        print(reading_page(a.page, on=frozenset(a.on)))
+        print('\n\n'.join(reading_pages(a.page, on=frozenset(a.on))))
         return 0
     if a.map or a.rows:
         print('\n\n'.join(filter(None, (map_text(a.map) if a.map else '', rows_text(a.rows) if a.rows else ''))))

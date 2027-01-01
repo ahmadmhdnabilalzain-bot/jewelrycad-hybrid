@@ -1,101 +1,17 @@
-# Armlet, The Metropolitan Museum of Art, object 451447 (accession 57.88a-c)
+# Granulated armlet, met451447
 
-Iran, first half of the 11th century. Gold; filigree and granulation. Harris Brisbane Dick Fund, 1957. Public domain (Open
-Access). Pictures: `primaryImage` and `additionalImages` of
-https://collectionapi.metmuseum.org/public/collection/v1/objects/451447
-
-**Done, 2026-12-22: standard version castable, judged the same piece (round 3, 3 of 3). No lightweight version.**
-
-- Four castings: two halves and two removable pins.
-- Coarser than the original (estimates from the photos): granules 0.49 for about 0.42 mm (0.45 for 0.36 on the rear pin),
-  sheet 0.8 for 0.2 to 0.4 (discs 0.7), filigree wire 0.45 for 0.25, cup walls 0.6 for 0.2, groove ropes 0.6 on a solid core.
-- The museum's two figures (clasp 64 mm high, 105 mm across at most) do not agree with the proportions on its pictures.
-  The clasp is kept at 64 mm and the hoop follows the picture, so the armlet is wider than 105 mm.
-
-## Run it
-
-    mkdir -p /tmp/met && curl -s https://collectionapi.metmuseum.org/public/collection/v1/objects/451447   # primaryImage -> DT485.jpg
-    python agent/pieces/met451447/build.py /tmp/met/DT485.jpg /tmp/met/run
-
-Judge pictures: `bench.judging.pack(photo, build.build(photo), folder)`; rules in `agent/JUDGE.md`.
-
-## Next
-
-**Standard sign-off PASSED, 2026-12-22 21:51 UTC (sign_off.json): castable, no failing line.** 304.5 g in 18k, 4.26 M faces,
-40 minutes, peak 13.9 GB. Printers: Solidscape S300, MJP 2500W, FlashForge WJ530 (wax; no resin printer). Casters: 7 of 10.
-Notes on the sheet: 15 thin patches under the engine floor, 22 masses need their own feeder, smallest gap 0.28 mm (rule
-0.3). Judge round 3 (3 of 3) is recorded in sign_off.json. Run on the castings saved from these scripts. sheet.jpg is the
-judged picture A.
-
-**Lightweight, 2026-12-22 21:57 UTC: none.** The tool's reason: "no lighter safe option than recommended". The halves are
-already hollow with 0.8 mm walls; the front pin is solid. 6 minutes, peak 7.6 GB.
-
-**How it was run.** Both steps used the castings saved from these scripts, each in its own process. The one command under
-"Run it" has not been run from start to end on this shape; it would need at least the sign-off's 13.9 GB.
-
-**Judge round 3, 2026-12-22: 3 of 3 "same piece" (passes), on the shape with the rear collar overlap fixed.** It replaces
-round 2 for this shape. No element WRONG, MISSING or EXTRA. WEAK in several readings: dome ribs are flat dotted bands
-without raised wire edges, dome rims fine and faint, groove wires smooth, cups read as rings, pin ornament shallow.
-
-**Judge round 2, 2026-12-22: 2 of 3 "same piece" (passes; `agent/JUDGE.md`).** Readers: fresh agent sessions by hand, same
-camera and card as round 1. The one "no" graded the domes' openwork ribs WRONG (flat cross-hatched strips, not separate
-beaded and twisted wires round clean teardrop openings). WEAK in several readings: dome rims narrow and faint, ornament on
-the pin shallow, groove wires faint, corner cups read as thick rings. These readings hold only for this shape: a geometry
-change after them needs a new judging.
-
-**Sign-off of the round 1 shape: failed.** One failing line: `bangle.inside` 250.42 mm against an order of 256.397 (the bare hoop's
-ellipse). The order now says 250.4, read off the metal (`INSIDE_MM`), so that line only guards against later changes. 3 wax
-printers and 7 casters said yes; 303.4 g in 18k; 13.5 GB, 32 minutes.
-
-**Judge round 1, 2026-12-22: 1 of 3 (2 needed). No main element WRONG, MISSING or EXTRA.** Readers named:
-
-- four corner cups read as flat rings or eyelets, not open hollow cups on short stems (WRONG, 3 of 3; their first fix)
-- second small granulated knob at the back right joint, inside the oval (MISSING, 2 of 3)
-- two thin flat strips beside the hinge pin that the photo does not have (EXTRA, 3 of 3)
-- apex bosses on the domes are tall pointed cones; the photo has low round buttons with a small ball tip
-- weak: domes about 15 % small, thin plain beaded rims, flat ribs, buds too alike (all pointed drops, grid-like grains),
-  shallow ornament on the pin, narrow finials, groove wires that do not read as twisted
-
-**Round 1 fixes, in the code:**
-
-- cups: round bowls 6.4 mm wide and 3.4 deep on 1.2 mm stems, mouths turned to the photo's lens, clear of the collar
-- rear pin: granulated dome 5.6 mm wide, off the pin's middle (57.88e), under a flat lid with two drains; the
-  pin leans 14 degrees so that it shows inside the oval; the lean is a guess, no picture measures it
-- the two strips (`HEM_Y`) end behind the discs: 39 mm tall, were 53
-- apex bosses, buds and finials without a point, one 1.6 mm ball on top
-- domes 4 % larger (radius 9.9, was 9.5), rim beads closer (1.2 mm at 1.3), groove ropes 0.6 mm (were 0.52)
-
-Quick checks on this shape (all but the rear pin's lid, added after them): walls 0.40 and wires 0.41 mm at the thinnest that
-count, no patch too thin for the wax printers; hot spots 11 feeders in the median of nine grids (limit 16); chord p95 7.33 of
-10 um, edge p95 0.0986 of 0.10 mm, turn p95 4.90 of 5 degrees; 4.26 M faces. With the lid: parts hold.
-
-**Judge round 2, 2026-12-22: 2 of 3, passed.** Still weak for the readers: dome size and seating (the left two), narrow beaded
-rims, flat ribs on the domes, the band's ribbing, the pin's ornament.
-
-**Sign-off of the round 2 shape: failed on one line**, `overlap: 0.06 mm3 (limit 0.02)` in the left half: the ridges round the
-rear collar are loops whose ends overlap, and leaning the pin had moved the ball that covers them. 304.5 g, 3 wax printers and
-7 casters yes, 37 minutes, 13.9 GB. Fixed after the judging: the loops now start under the ball. The judge pictures made
-before and after differ in 2, 16 and 31 pixels (A, B, C; more than 24 of 255), so the look is the one judged, but the
-scripts are not the same bytes: round 2 does not carry over (judged digest d8c9a4aac2c9). Round 3 judged the fixed shape
-(digest 33aaabdbcaad).
-
-**Judge round 3, 2026-12-22: 3 of 3, passed.** No geometry changes from here, or the verdict lapses.
-
-**Tried, and what it showed**
-
-- hinge clearance 0.15: the knuckle bores read the pin's thickness, 28 feeders on one part (limit 16). 0.3: 8 or 9.
-- pins held by one half only came free along -Y; each half now holds each pin (second pair of lugs on the front pin).
-- order `length_mm` as the inner diameter: the check wants the way round the inside.
-- thin walls were mostly the rope strands: they now stand on a solid core.
-- finest mesh everywhere: 4.3 M faces, killed for lack of memory. A clean-up coarser than `SIMPLIFY_MM` 0.002 failed the
-  detail check (facet edge and turn).
-- `camera.refine` doubles the lens distance for 0.8 points of overlap, inside the noise of the photo mask: the 13-point
-  camera in build.py is kept.
-- the first cut of the round 1 fixes needed 22 feeders: solid 1.6 mm balls on the bosses, 1.6 mm cup stems and a film in the
-  rear joint. The balls are now bored from inside, the stems 1.2 mm, the bore's cut higher than the arm it cuts.
-- a disc's rim cut along the sleeve's round ends in a blade (0.268 mm, 0.29 needed); it now stops straight at `RIM_Y`.
-- cups with flat floors read as trays, and turned less than about 30 degrees up they read as rings: the lens looks 43
-  degrees down on the panel.
-
-**Not proven.** A real print or cast; `inside` against a museum figure (none is given); `met451447` is not in
-`analysis/proof_plan/sets/known.yaml` (not this brief's file).
+1. The Metropolitan Museum of Art, "Armlet, one of a pair", Iran, first half of the 11th century, 57.88a-c. Gold, filigree and granulation. Harris Brisbane Dick Fund, 1957. Public domain. https://www.metmuseum.org/art/collection/search/451447
+2. Signed on 2027-01-01 (12:00 UTC) on the written STL and 3DM, both weights, nothing failing: standard 310.12 g (left half 192.79, right 109.89, front pin 5.35, rear pin 2.10), light 295.84 g (left 182.32, right 106.07), 18k yellow, 131.3 x 59.3 x 98.4 mm.
+3. Rebuilt on 2026-12-30 from the photos. The build judged before (3 of 3 readers, 2026-12-22) could not open: see 6. That verdict does not hold for this shape; fresh readers have to grade it.
+4. Counted on the photo (DT485): 4 domed roundels, 12 granulated bosses (6 a side), 4 open cups, 7 knuckles, 2 granulated caps on the front pin, 1 granulated dome on the rear pin; five starts of flutes, a wire in every groove. No stones. The coins' script on the back is not made.
+5. Granules are laid one by one: 0.488 mm, the nearest two 0.515 mm apart; the photo's stand 0.50 to 0.54 mm apart (peaks of the highlights on four bosses). In the middle of the four large round bosses the photo shows 37, 42, 39 and 41 highlights, the build has 39, 46, 39 and 45 granules facing the lens. 13,458 beads and granules in all, counted as they are laid: 5,912 on the bosses, 1,788 and 2,667 on the discs' domes and rows, 760 round the collars, 789 on the pins' caps, 1,542 in rows and large beads. The museum gives no count.
+6. It works in wear. The front pin leans 23 degrees with the clasp. The rear pin stood upright before, so the front knuckles ran into each other after one degree (2.5 mm3), and nobody had tried. Now both pins are parallel (`frame.pin_axis`), the hoop's end reaches 1.6 mm in under the front collars (they tilt with the clasp and on one side stopped just short of the hoop), the rear collar's lip slants with its pin and there is air round the tube, as the museum's photos 57.88e and f show. `opens.py`: worn, each pin is stopped when it is pulled; turned 90 (front) or 180 degrees (rear) it comes out without touching; the hoop opens 25 degrees, a mouth of 23.4 mm, and with the rear pin out the halves part. The pins are held by their turn alone (`build.bayonets`, which the sign-off tries): the workshop laser-tacks the rear one once it is in and laps the front one stiff, both on the spec sheet.
+7. Light version: `build(photo, light=True)` thins hidden walls only (0.8 to 0.72 mm: hoop, sleeves, bosses). The old notes said none was possible. Not thinner: at 0.64 and 0.68 mm the skin freezes before the thick joints at the collars are fed, and the left half needs 17 to 18 hot-spot feeders where 16 is the limit. Domes, the rear tube, hinges, pins, cups and sheets seen from both sides keep their walls. Harder to cast.
+8. Decisions, not seen: the hollow inside and all walls, how the pins lock (two pairs of lugs in front, one behind), the knuckles inside the rear collar, where the drains are.
+9. Coarser than the original so that it casts: granules 0.488 for about 0.42 mm, sheet 0.8 for 0.2 to 0.4, filigree wire thicker. The museum's two sizes (clasp 64 mm high, 105 mm across at most) do not agree with its own photos: the clasp is 64 mm, the hoop follows the photo and is wider than 105. The outlines of photo and build overlap 0.94 (`pictures.py`).
+10. Commands, from the repository's root. Both weights and the sheet: `python agent/pieces/met451447/build.py DT485.jpg out/`. The record: `python tools/sign_record.py sign met451447=DT485.jpg` (ALONE on a 16 GB machine: 163 minutes, 78 standard and 85 light; 11 GB). Pictures: `python agent/pieces/met451447/pictures.py DT485.jpg out/standard/*.stl out/pictures`. Photo addresses: `primaryImage` and `additionalImages` of https://collectionapi.metmuseum.org/public/collection/v1/objects/451447; fetch with `curl -L`.
+11. Traps: any solid that moves on the panel moves its own cuts too (a rim's stop left a 0.17 mm blade). The drain check reads the closed piece, so a worn pin plugs a room that is open in casting. Finer mesh along the tube (`TUBE_STEP`), not round it, is what the detail check wants. Granules that overlap make slivers.
+12. Still differs from the photo: the original's flutes begin right behind the rear lip, ours start after a smooth collar; the right collar stands 1.5 mm off its place; inside some openings hidden inner points stay sharp (near (8.15, -3.54, 40.38) and (-5.07, 7.75, 37.32)): break them by hand.
+13. What the record still warns of. Machines: granules that just touch leave gaps of 0.03 to 0.04 mm between them, so 4 of 10 printers take the left half, the right half and the rear pin (light: 3 of 10 for the halves), 9 of 10 the front pin; casting machines 7 of 10 for the left half, 10 of 10 for the rest. The "blades, bars, tips" of 0.05 to 0.1 mm are sharp corners between granules, cut at 17 places and looked at: polishing takes them off. The light left half stands at the limit for feeders (16 of 16 in one of four readings).
+14. Places measured and accepted: the "films": one at (-24.67, 0.7, 25.07) is a closed pinhole 0.15 mm high and 0.07 wide where granules meet on the left sleeve, and one at (-24.46, -4.5, 26.58) in both weights is its like; the "peg" at (-24.32, -3.25, 25.72) is a fillet between two granules, 0.11 mm proud, on the inner side; the 2.7 mm3 "room with no 2 mm way out" at (6.99, 8.27, 30.26) is an open corner behind a disc, open to the back through a gap of 2 mm.
+15. Pictures: `sheet.jpg` (the photo beside the build), `whole.jpg` (three sides), `closure.jpg` (front hinge and the four castings).

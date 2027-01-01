@@ -281,7 +281,8 @@ decisions:
       https://hallmarkingconvention.org/en/about-how-is-the-convention-working; https://www.law.cornell.edu/cfr/text/16/23.3.
       no code holds it'
     agrees: []
-    supersedes: []
+    supersedes:
+    - reg.us.gold.min_karat
 
   tr_coin_resat_ata_which:
     question: 'A customer says Reşat altını, Ata altını, Ata lira or Cumhuriyet altını: which coin is it?'
