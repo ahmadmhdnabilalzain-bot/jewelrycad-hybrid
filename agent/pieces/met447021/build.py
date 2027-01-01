@@ -428,7 +428,7 @@ def body() -> tuple:
     corner = [((x + i * wide, bead, STEM_Z + k * c), (i / wide, j / tall, k * lean)) for i in (1, -1) for j in (1, -1) for k in (1, -1)]
     box = np.array([[x - a, bead - b, STEM_Z - c], [x + a, bead + b, STEM_Z + c]])
     work.append(Stroke(Facets(square + corner, 0.4, box), blend=0.3))
-    work.append(Stroke(Hoop((*EYE_AT, STEM_Z), EYE_R, EYE_WIRE), blend=0.15))
+    work.append(Stroke(Hoop((*EYE_AT, STEM_Z), EYE_R, EYE_WIRE), blend=0.4))
     work.append(Stroke(Ball((*mm((978, 1664)), -1.0), (0.66, 0.55, 0.5), power=3.2), blend=0.08))       # the peg at the flower's foot
     return tuple(work)
 
