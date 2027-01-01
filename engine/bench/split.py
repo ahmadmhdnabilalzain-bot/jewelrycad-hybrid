@@ -83,8 +83,9 @@ MOVED_MM = 0.05                 # a body this far from its place in the assembly
 JOINED = 'JOINED - NOT FOR CASTING'
 AS_BUILT = 'as built'            # Piece.castings: the metal's own bodies are the castings, in place
 # words that say CAST parts are joined. 'joint' alone does not: a hinge is one, and so is a bought post's solder;
-# nor does 'a bought part'
+# nor does 'a bought part'. There the piece decides (JOINT_WORD, _faces_to_join)
 SPEAKS_OF_PARTS = re.compile(r'\b(parts|castings|join(?:s|ed|ing)?|weld\w*)\b', re.I)
+JOINT_WORD = re.compile(r'\bjoints?\b', re.I)
 NAMES_A_FILE = re.compile(r'[\w.-]+\.(?:stl|3dm|step|obj)\b', re.I)
 
 ORDER_OF_WORK = (               # agent/skills/assembly.md "Order of work"
@@ -1217,10 +1218,24 @@ def whole_file(folder: Path, pattern: str) -> Path | None:
     return named[0] if len(named) == 1 else None
 
 
-def parcel_problems(out_dir, remarks, order, declared: bool, builders=None, refused=()) -> list[str]:
+def _faces_to_join(piece) -> tuple[str, str] | None:
+    """Two cast bodies with faces within the solder gap that nothing declares as moving on each other: no link between
+    them, and no hinge or closure that moves the one and not the other."""
+    assembly = getattr(piece, 'assembly', None)
+    bodies = list(assembly.parts) if assembly is not None else _bodies(piece.metal)
+    links = [set(pair) for pair in getattr(assembly, 'links', ())]
+    turning = [set(t.moves) for t in (*getattr(assembly, 'hinges', ()), *getattr(assembly, 'closures', ()))]
+    for _, a, b, _ in close_pairs(bodies, SOLDER_GAP_MM + 2 * GAP_TOL):
+        if {a, b} not in links and not any((a in t) != (b in t) for t in turning):
+            return a, b
+    return None
+
+
+def parcel_problems(out_dir, remarks, order, declared: bool, builders=None, refused=(), piece=None) -> list[str]:
     """What in a handed-over folder could send the caster wrong. remarks: every line on the sheet; builders: those the
     builder wrote (None: all), which alone are read for a talk of parts. declared: castings, or a joint with its parts.
-    refused: files the caller has already refused by name (checklist.stale_castings), not counted again."""
+    refused: files the caller has already refused by name (checklist.stale_castings), not counted again.
+    piece: metal and assembly, read only when a builder's remark says 'joint' and no other word of parts."""
     files = sorted(p for p in Path(out_dir).rglob('*') if p.suffix.lower() in ('.stl', '.3dm', '.step', '.obj'))
     stls = [p for p in files if p.suffix.lower() == '.stl' and p.resolve() not in {Path(r).resolve() for r in refused}]
     out = []
@@ -1228,7 +1243,10 @@ def parcel_problems(out_dir, remarks, order, declared: bool, builders=None, refu
         out += [f'{p.name}: a file beside the parts that a caster can take for one; only PART n OF m files are cast, the whole '
                 f'piece is named {JOINED}' for p in files if not re.search(rf' PART \d+ OF \d+ |{JOINED}', p.name)]
     else:
-        said = next((r for r in (remarks if builders is None else builders) if SPEAKS_OF_PARTS.search(r)), None)
+        theirs = remarks if builders is None else builders
+        said = next((r for r in theirs if SPEAKS_OF_PARTS.search(r)), None)
+        if not said and piece is not None and (joint_said := next((r for r in theirs if JOINT_WORD.search(r)), None)):
+            said = joint_said if _faces_to_join(piece) else None
         if order.joint or said:
             what = f'Order.joint {order.joint!r}' if order.joint else f'a remark ("{said[:60]}")'
             out.append(f'{what} speaks of parts or joining and no castings are declared (Piece.castings, or Order.joint '

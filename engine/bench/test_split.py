@@ -316,6 +316,35 @@ def test_what_speaks_of_parts_or_joining_or_ships_two_files_must_declare_casting
         assert said and '2 STL' in said[0], said
 
 
+def _halves(gap):
+    return _box(3, 3, 1) + _box(3, 3, 1, (3 + gap, 0, 0))
+
+
+def _declared_pair(a, b, **kw):
+    """The two as an assembly's parts, with what it says moves."""
+    return model.Piece('bangle_hinged', [('a', a), ('b', b)], 60.0, 60.0, **kw)
+
+
+def test_a_joint_between_two_cast_halves_is_talk_of_parts_and_a_moving_joint_is_not():
+    """'joint' is a hinge's word too, so the piece decides: cast faces within the solder gap that nothing declares moving."""
+    remark = ('polish round the joint after casting',)
+    left, right = _box(3, 3, 1), _box(3, 3, 1, (3.02, 0, 0))
+    turns = SimpleNamespace(motion=None, moves=('b',))          # model.Hinge: the names that turn
+    with tempfile.TemporaryDirectory() as d:
+        out = _parcel(d, 'x_ring_mm.stl')
+        said = lambda piece: split.parcel_problems(out, remark, RING, False, piece=piece)
+        for halves in (_piece(_halves(0.02)), _piece(_halves(0.02), assembly=_declared_pair(left, right))):
+            assert said(halves) and 'joint' in said(halves)[0], said(halves)
+        hinge = _piece(left + right, assembly=_declared_pair(left, right, hinges=[turns]))
+        clasp = _piece(left + right, assembly=_declared_pair(left, right, closures=[turns]))
+        resting = _piece(left + right, assembly=_declared_pair(left, right, links=[('a', 'b')]))  # chain links that touch
+        for moving in (hinge, clasp, resting, _piece(_chain()), _piece(_halves(0.35)), _piece(_box(3, 3, 1))):
+            assert not said(moving), said(moving)
+        halves = _piece(_halves(0.02))
+        assert not split.parcel_problems(out, ('Set the stones after casting.',), RING, False, piece=halves)
+        assert not split.parcel_problems(out, remark, RING, False, piece=halves, builders=())   # the engine's own line
+
+
 def test_the_sign_off_takes_parts_as_built_on_a_read_piece():
     """The gate is given each body to drain, not the letters of 'as built'; the parts picture is drawn after the read
     elements were measured against the designers' files."""
