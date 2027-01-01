@@ -425,6 +425,7 @@ DEEPEST_CUT_MM = 0.5        # a graver goes no deeper below a grain's middle to 
 ROOM = 1.01                 # what is cut out for a moved claw: its drawn solid this much wider
 ROOT_MM = 0.02              # a moved claw or rim keeps a foot in its stump, so the two weld and do not just touch
 CRUMB_MM3 = 0.01            # a body under this is a sliver the cut left (open_claws drops the same); dropping takes gold
+LIP_BAND_MM = 0.8           # of a wall thicker than this only this much beside the stone is pushed: a lip's own height (ours)
 PUSH_MM = 0.4               # a rim standing further than this outside the stone is not pushed over it (ours)
 
 
@@ -439,7 +440,10 @@ def _pushed_rim(man: m3d.Manifold, stone, read: tuple, spoken: list, others: lis
         return None                                          # over the stone already, or too far out to be laid on it
     place = _placement(stone)
     half = np.abs(np.asarray(_outline(stone))).max(0)
-    outer = m3d.Manifold.cylinder(top + 0.05, 1.0, 1.0, 180).scale((*(half + max(gap, 0.0) + thick + 0.1), 1.0))
+    deep = thick > LIP_BAND_MM                               # a tray or a collar: its far side stays where it was cast
+    still = 1.0 + (max(gap, 0.0) + LIP_BAND_MM) / half.min()            # in the outline's unit circle: nothing beyond moves
+    reach = half * still if deep else half + max(gap, 0.0) + thick + 0.1
+    outer = m3d.Manifold.cylinder(top + 0.05, 1.0, 1.0, 180).scale((*reach, 1.0))
     room = outer.transform(place)                            # from the girdle's level to the rim's top
     here, mine = np.asarray(stone.position, float), float(max(stone.dims)) / 2
     for other in others:                                     # a neighbour's rim is the neighbour's: split halfway
@@ -470,11 +474,23 @@ def _pushed_rim(man: m3d.Manifold, stone, read: tuple, spoken: list, others: lis
         r = np.maximum(unit(p), 1e-9)
         up = np.clip(p[:, 2] / full, 0.0, 1.0)
         p = p.copy()
+        if deep:                                            # the band sinks first: the pull is read where the gold ends up
+            p[:, 2] = np.where(p[:, 2] > 0.0, np.interp(p[:, 2], *sunk), p[:, 2])
+            up = np.clip(p[:, 2] / full, 0.0, 1.0)
         # never into the stone: a level stops where it meets it, and so keeps all its gold
         pull = np.minimum(c * up ** 2, np.maximum(mouth ** 2 - np.interp(p[:, 2], heights, stands) ** 2, 0.0))
+        if deep:    # the push dies out across the band, and the band sinks by what it gains in width: the same gold
+            pull = pull * np.clip((still ** 2 - r ** 2) / (still ** 2 - mouth ** 2), 0.0, 1.0)
         p[:, :2] *= (np.sqrt(np.maximum(r ** 2 - pull, 0.0)) / r)[:, None]
         return p
-    return wall.transform(place), (wall + foot).simplify(0.002).refine_to_length(0.15).warp_batch(bend).transform(place), room
+    if deep:
+        level = np.linspace(0.0, 2 * (top + 0.05), 256)
+        wider = 1.0 + np.minimum(c * np.clip(level / full, 0.0, 1.0) ** 2,
+                                 np.maximum(mouth ** 2 - np.interp(level, heights, stands) ** 2, 0.0)) / (still ** 2 - mouth ** 2)
+        was = np.r_[0.0, np.cumsum((wider[1:] + wider[:-1]) / 2 * np.diff(level))]      # the height that gold stood at
+        sunk = (was, level)
+    body = wall + foot if deep else (wall + foot).simplify(0.002)      # simplifying would move the faces the band shares
+    return wall.transform(place), body.refine_to_length(0.15).warp_batch(bend).transform(place), room
 
 
 def press(metal: trimesh.Trimesh, stones, claws: list = ()) -> trimesh.Trimesh:
