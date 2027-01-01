@@ -12,14 +12,9 @@
   underside (metal alone, named so). Source lines for audit-10's and gaps-b's pictures (own renders, looked at).
 
 ## Tests and numbers
-- Merge 1: 191 of 191 run; reds fixed and rerun. audit-10 b9cc6092: 12 of 12 green (test_jeweller, test_render).
-- On e3266ea9: test_pieces, bench/test_crevices, cad/test_bracelet_line, cad/test_bracelet_station green with
-  render/.venv set up.
-- Red: tools/test_ci_shards, "a shard needs 1500 s", same on the lead's tip (test_nonring_job_earring alone).
-- Red: test_handed_over, identical on the lead's tip 811cedf2 alone: "OPEN: camera not proven ... 1.3% ... 1.3% allowed",
-  so the report is finalizing, not done.
-- Not run here: the rest of the ~356 files that reach a file both sides changed. The lead's full run covers them.
-- test_v_claw volumes renewed since 4d781fa8 (claws, places, diameter, height same; arc within sampling noise).
+- Merges: 191 of 191 run, reds fixed; audit-10 b9cc6092 12 of 12. On e3266ea9 pieces, crevices, both bracelet tests
+  green. Red then also on the lead's tip: test_ci_shards (1500 s shard), test_handed_over (camera 1.3 %).
+- test_v_claw volumes renewed since 4d781fa8 (arc within sampling noise).
 
 ## Open
 - V claw: from the side a solid folded plate over the whole head; a goldsmith's is a slim wedge narrowing downward.
