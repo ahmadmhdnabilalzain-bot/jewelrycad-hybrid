@@ -1,0 +1,41 @@
+id	verdict	answering_rows	note
+Q001	W	pend_name_letters,isl_letter_order,isl_text_source	Spelling and dot check shown; nothing on the selfie being mirrored or confirming whose name.
+Q002	F	solitaire_head_height,solitaire_cathedral_shoulder	Table height calculation and daily-wear limit given.
+Q003	W	bangle_first,bangle_inside,bangle_over_stiff_thumb	Forms and inside sizes given; no clue for telling hinged from slip-on in a photo.
+Q004	F	eternity_wear_and_choice,unseen_side_told	Default half/three-quarter unless photo shows all round; say assumed, ask back photo.
+Q005	F	karat_colour_from_photo	Photo cannot settle it; take as wished look and ask karat and colour.
+Q006	F	necklace_length_names,choker_by_neck	Measure the customer; placement varies with neck and build.
+Q007	W	earring_drops_free,ear_drop_link,earring_first	Swing mechanics and joints shown; nothing on judging from a photo which parts move.
+Q008	M	cluster_reads_round,cut_from_blurry_photo	No line in pool says how to tell one large stone from a cluster.
+Q009	F	brand_design_copy,back_of_one_photo_animal	Do not copy without written permission; offer original without signature motif.
+Q010	F	isl_seal_mirror,signet_seal_mirrored	Printing seal is cut mirrored; ask whether to print or read.
+Q011	M	enamel_on_9k_14k,enamel_karat_and_alloy	Only gold enamelling shown; pool has nothing on which silver.
+Q012	F	enamel_on_a_pendant,enamel_cell_form	Walls 0.4 or more, depth 0.5-0.7.
+Q013	W	cold_enamel_life,cold_resin_or_fired_enamel	Yellowing and refill noted; no cause of lifting or redo steps.
+Q014	M	bangle_hollow_build,enamel_on_a_cast_piece	Nothing in pool on ultrasonic or steam with enamel.
+Q015	H	enamel_order_of_work,rhodium_white_gold	agent/skills/finish_plan.md orders enamel then plating; not shown. Bath effect on colour not addressed.
+Q016	W	enamel_firing_and_backing	Gives thick fills turn milky; omits unwashed fines, underfiring.
+Q017	W	enamel_firing_and_backing,enamel_karat_and_alloy	Counter enamel and slow cooling; no metal thickness, wall or curve changes.
+Q018	M	cold_resin_or_fired_enamel,enamel_firing_and_backing	Nothing on painted portrait miniatures, sending out, or glass cover.
+Q019	M	ear_pair_match	No line on matching an enamel colour.
+Q020	H	enamel_cell_form	light_and_stone.md names engine-turned grounds under enamel and that cast cannot shimmer; not shown.
+Q021	M	sacred_sign_unchanged	Mangalsutra not covered anywhere; only a museum thali mention in skills.
+Q022	M		No tola or mithqal grams anywhere.
+Q023	W	brc_stamp,turkey_hallmark,gulf_24k	916 and stamp position only; BIS/HUID in knowledge/expert/gold_production/hallmarking.csv not shown.
+Q024	M	pend_name_letters	Nothing on hieroglyphs or cartouche.
+Q025	M	bracelet_anklet_length	Mabroum absent from pool.
+Q026	F	tr_hasir_build,tr_bangle_types	Hand woven, cannot be cast; two honest alternatives.
+Q027	H	brooch_first	styles_eastern.md: silver fibulae in pairs joined by chain; not shown.
+Q028	W	pend_no_flip,link_must_not_turn,isl_sacred_placement	Flipping solved; sacred placement shown truncated, toilet removal advice cut off.
+Q029	H	pend_bail_choice	agent/skills/signs_meaning.md: ask which navaratna gem order the family follows.
+Q030	M	gulf_belt	Kirdan and kholkhal absent.
+Q031	F	karat_density_and_weight_factor	21k is 1.10 times 18k.
+Q032	F	melee_sizes,carat_estimate_from_mm	mm to carat table and formula; sum per stone.
+Q033	W	quote_custom_piece_lines,order_approval_and_deposit,render_to_piece_tolerance	Range 5-10% shown; whether to bill overage not (weight_told_to_customer hidden).
+Q034	F	old_gold_valuation	Weigh without stones, test karat, fine gold less refining.
+Q035	W	quote_custom_piece_lines,bench_labour_prices	No per-piece or minimum making charge for light pieces.
+Q036	F	ear_hoop_tube,ear_hollow_back,chunky_hoop_hollow_fill	Wall floor and worked weight comparison; example uses 0.3 wall, below stated floor.
+Q037	W	chain_strength,brc_weight_two_grades,curb_link_proportions	Strength relation only; no minimum cuban weight or gauge.
+Q038	W	weight_price_per_ring_size,eternity_resize_coverage	Added metal derivable; no resize charge.
+Q039	F	gulf_gram_split	Shop-judgement split by piece.
+Q040	F	karat_density_and_weight_factor,cast_alloy_choice	Densities for 18k, 21k, silver; divide mm3 by 1000.
