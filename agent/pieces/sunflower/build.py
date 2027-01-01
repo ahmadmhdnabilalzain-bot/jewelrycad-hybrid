@@ -399,7 +399,7 @@ def shank(strip) -> list:
     gap = lambda x: shank_rail(x) + .08 - WALL - RB                       # the sheet's underside over the finger
 
     def reach(x):                                                          # where a slot under 0.24 would stay between bar and sheet, it rises into the sheet
-        k = np.clip((WALL + .42 - gap(x)) / .16, 0, 1)
+        k = np.clip((WALL + .40 - gap(x)) / .03, 0, 1)                     # at once: a slow rise runs through every slot that is too fine
         return WALL + .12 + k * k * (3 - 2 * k) * np.maximum(gap(x) - WALL + .04, 0)          # so deep that its straight flank meets the sheet, not its soft corner
     low, high = back(t) - .15 * (back(t) < .01), reach(t)
     under = under_head(rad) + .25 * np.clip((78 - np.abs(deg(rad))) / 8, 0, 1)                               # there the rail grows wide: the rim stays round it
@@ -452,10 +452,11 @@ def outer_petal(az) -> list:
     """photo: a loop of rope round a row of six grains that grow outwards; three small grains at its tip."""
     prof = CubicSpline([3.95, 4.3, 4.66, 5.02, 5.45, 5.87, 6.29, 6.62], [12.42, 12.50, 12.56, 12.60, 12.50, 12.32, 12.03, 11.82])
     R = np.array([4.0, 4.6, 5.2, 5.75, 6.2, 6.5, 6.62])
-    S = np.array([.28, .345, .43, .52, .545, .39, 0.])
+    S = np.array([.24, .305, .385, .46, .50, .37, 0.])        # 0.2 clear between two loops: nothing fills there
     R, S = np.r_[R, R[-2::-1]], np.r_[S, -S[-2::-1]]
     line = polar(R, az, prof(R), S)
-    parts = [cord(line, rs=.09, off=.10, core=.115, lead=.74), tube(line - [0, 0, .24], .16)] 
+    parts = [cord(line, rs=.09, off=.10, core=.115, lead=.74), tube(line - [0, 0, .24], .16),
+             tube(line - [0, 0, .12], .14)]                   # the seam between rope and wire, run full
     parts += beads([polar(np.float64(r), az, np.float64(h)) for r, h, _ in GRAIN_ROW], [q for *_, q in GRAIN_ROW])
     x = np.linspace(3.95, 6.6, 60)                        # the strip that carries the grains
     a = np.linspace(0, 2 * np.pi, 40, endpoint=False)     # a flat wire on its edge, 0.3 by 0.5, with round sides
@@ -725,6 +726,16 @@ def bud(light: bool = False) -> list:
 
 
 # ---------------------------------------------------------------- together
+def closed(man) -> m3.Manifold:
+    """The fillings, without the specks in the square corners of the lattice's cells: no crevice is there, and on the bare sheet
+    each one shines as a wart."""
+    def speck(q):
+        lo, hi = np.array(q.bounding_box()).reshape(2, 3)
+        c = (lo + hi) / 2
+        return q.volume() < .005 and np.hypot(c[0], c[2]) < RB + .6 and abs(deg(c)) > 100
+    return m3.Manifold.compose([q for q in valleys.fillings(seats.manifold_to_trimesh(man), VALLEY, thin=GAP).decompose() if not speck(q)])
+
+
 def castings(light: bool = False):
     g, P = Gallery(), strip_curve()
     groups = {
@@ -740,10 +751,10 @@ def castings(light: bool = False):
         parts[k] = m3.Manifold.batch_boolean(q, m3.OpType.Add)
         print(f'{k}: {len(q)} parts, {parts[k].num_tri():,} faces', flush=True)
     man = m3.Manifold.batch_boolean(list(parts.values()), m3.OpType.Add)
-    man += valleys.fillings(seats.manifold_to_trimesh(man), VALLEY, thin=GAP)        # the crevices that no neck or groove above has closed
+    man += closed(man)        # the crevices that no neck or groove above has closed
     for _ in range(2):                                                               # and the open grooves too narrow for a printer
         # read as one body, or facets of two parts that lie alike are never joined
-        man = seats.trimesh_to_manifold(seats.manifold_to_trimesh(valleys.floors(man))).simplify(DUST)
+        man = seats.trimesh_to_manifold(seats.manifold_to_trimesh(valleys.floors(man, .14, .155))).simplify(DUST)
     return seats.trimesh_to_manifold(seats.manifold_to_trimesh(man - wires.finger_hole(BORE))).simplify(DUST)     # no more: that joins a wire's facets into ones the printer resolves (turn 31 of 5 degrees)
 
 
