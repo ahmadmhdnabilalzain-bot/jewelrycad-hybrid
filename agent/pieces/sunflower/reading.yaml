@@ -1,0 +1,19 @@
+kind: ring
+worn: on the ring finger
+metal: 18k yellow
+size: not given
+writing: no
+elements:
+  - {name: motif.flower, count: 1, technique: granulation, role: main, made_of: solid, relief: 1.0,
+     lies: 'a sunflower on the axis: 33 grains, 24 leaves in two heights, 24 pointed leaves on 24 posts, 24 rope petals with six grains each'}
+  - {name: motif.leaf, count: 4, technique: granulation, role: main, made_of: solid, relief: 0.4,
+     lies: 'a drop-shaped cushion of grains between two wires, two on each long side'}
+  - {name: filigree, count: 1, technique: filigree, role: main, made_of: wire, relief: 0.5,
+     lies: 'both side walls: ovals side by side between two rails, a rope on the outer rail, all the way round'}
+  - {name: motif.scroll, count: 12, technique: filigree, role: minor, made_of: wire, relief: 0.5,
+     lies: 'three small scrolls beside each leaf; next to it a wheel with 12 spokes and a grain on its hub'}
+  - {name: granulation, count: 2, technique: granulation, role: main, made_of: solid, relief: 0.6,
+     lies: 'each shoulder: a round bud of grains and six drops between two bright-edged strips with two rows of grains and ribs'}
+  - {name: shank.wire_bundle, count: 1, technique: filigree, role: main, made_of: wire, relief: 0.3,
+     lies: '11 wires side by side outside, every second one a row of grains towards the bottom; a lattice of flat wires inside'}
+questions: []
