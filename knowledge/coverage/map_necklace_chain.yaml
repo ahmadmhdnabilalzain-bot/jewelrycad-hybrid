@@ -51,3 +51,7 @@ places:
 - {decision: mesh strap, axes: [detail], rows: [milanese_mesh_strap], state: weak}
 - {decision: trade and rare builds of necklace chain, axes: [detail], rows: [chain_style_strength, necklace_front_curve], state: weak}
 - {decision: other rare builds of necklace chain, axes: [detail], rows: [body_chain_break_safe, screw_barrel_clasp], state: weak, only: [necklace]}
+- {decision: torque collar size, axes: [shared row], rows: [torque_collar_size], state: weak, only: [chain.byzantine]}
+- {decision: byzantine against curb gold, axes: [shared row], rows: [byzantine_against_curb_gold], state: weak, only: [chain.byzantine]}
+- {decision: snake segments, axes: [shared row], rows: [snake_segments], state: weak, only: [chain.byzantine]}
+- {decision: clasp for weak hands, axes: [shared row], rows: [clasp_for_weak_hands], state: weak, only: [chain.byzantine]}
