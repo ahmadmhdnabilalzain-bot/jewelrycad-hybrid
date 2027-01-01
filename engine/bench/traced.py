@@ -27,6 +27,7 @@ from skimage import measure, morphology
 from skimage.filters import rank
 
 import seats
+from preprocess import open_photo
 
 LUMA = (.299, .587, .114)
 SURE, FAINT = .62, .78      # share of the light of the bare metal round it: darker is a cut; as faint as this only beside one
@@ -68,7 +69,7 @@ class Mend:
 
 def read(photo, area: np.ndarray, px_per_mm: float, sure: float = SURE, faint: float = FAINT) -> np.ndarray:
     """Dark cuts in lighter metal as a mask. area: mask of the written face alone, without its bevel, edge and shadow."""
-    im = photo if isinstance(photo, np.ndarray) else np.asarray(Image.open(photo).convert('RGB'))
+    im = photo if isinstance(photo, np.ndarray) else np.asarray(open_photo(photo).convert('RGB'))
     light = nd.gaussian_filter((im[..., :3] @ np.array(LUMA)).astype(float), max(.02 * px_per_mm, .5))
     area = np.asarray(area, bool)
     if area.shape != light.shape or not area.any():
@@ -214,7 +215,7 @@ def tally(mask: np.ndarray, px_per_mm: float, dot_mm: float = 1.0) -> dict:
 
 def picture(photo, seen: np.ndarray, built: np.ndarray, faults=(), mends=()) -> Image.Image:
     """The photo with the strokes read on it (blue), the metal's (yellow), each fault (red) and mend (green) ringed."""
-    im = photo if isinstance(photo, np.ndarray) else np.asarray(Image.open(photo).convert('RGB'))
+    im = photo if isinstance(photo, np.ndarray) else np.asarray(open_photo(photo).convert('RGB'))
     im = im[..., :3].copy()
     for mask, colour in ((seen, (40, 150, 255)), (built, (255, 210, 0))):
         im[mask ^ nd.binary_erosion(mask)] = colour
