@@ -50,22 +50,33 @@ BAND_T, BACK_T = 1.42, 1.05                     # off the outline: 1.36 where th
 SHANK_LEAST = 1.0                               # the solid shank floor
 SLIM = [(9.9, 0.0), (17.0, 0.095)]              # the light version, |s| and share off the band's thickness: under the tenth
 #                                                 an eye sees, growing evenly from where the rails have ended
-BAND_EDGE = [(7.3, 0.04), (8.6, 0.06), (10.5, 0.18)]   # |s|, radius of its outer edges: no light runs along them on the photo
-FLARE = [(7.3, 0.30), (8.0, 0.10), (8.6, 0.03), (9.4, 0.0)]   # |s|, wider per side: its sides open into the rails' outer walls
-BAND_FROM = 7.3                                 # |s| where the band starts, buried in the joined rails
+SHOULDER = [(6.0, 0.42), (7.0, 0.40), (8.0, 0.385), (9.0, 0.315), (10.0, 0.19), (11.0, 0.075), (12.5, 0.0)]   # |s|, the left
+#                                                 shoulder's top over the band's: fuller, by its outline on the photo
+PLAIN_FROM = 12.7                               # |s| past which nothing but the plain band is left
+EDGE = [(0, 0.04), (7.0, 0.05), (8.6, 0.06), (10.5, 0.18)]   # radius of the outer edges: no light runs along them on the photo
 
 # --- the rails (s, v of the middle line for a quarter; the photo shows both mirror symmetries within 0.1 mm)
 RAIL = [(0.0, 4.21), (1.0, 4.17), (2.0, 3.92), (3.0, 3.36), (4.0, 2.46), (5.0, 1.55), (6.0, 0.80), (7.0, 0.36),
         (8.0, 0.14), (9.1, 0.02), (11.0, 0.0)]   # the highlights end at |s| = 9.1, in the band
 RAIL_W = 1.08                                   # 1.11 across the finger at the middle, 1.05 square to the slope
-RAIL_WIDE = [(0, RAIL_W), (6.6, RAIL_W), (7.6, 0.98), (8.4, 0.72), (9.2, 0.36), (11.0, 0.32)]   # ending in a pointed tongue
+OUTER = [(7.3, 0.83), (7.9, 0.675), (8.6, 0.57), (9.4, 0.52), (10.4, 0.51)]   # |v| of the outer wall once the rails have joined: one
+#                                                 smooth wall from rail to band
 RAIL_IN = [(0, 8.90), (5.4, 8.90), (7.3, 8.40), (11.0, 8.40)]       # radius of the underside; under 8.675 the bore cuts it
-RAIL_OUT = [(0, 10.50), (7.4, 10.46), (8.5, 10.32), (9.2, 10.10), (9.8, 9.85), (11.0, 9.40)]  # radius of the crown, off the outline of
-#                                                 both shoulders; level with the prongs' tops, a step down at |s| = 9
-DOME, HEEL = 0.42, 0.15                         # the dome: gold turns to flat side wall 0.4 below the crown; inner corners
-DIP = [(6.0, 0), (7.0, 0.08), (8.0, 0.40), (9.0, 0.70), (11.0, 0.70)]   # how far the rail that goes under sinks at its shoulder (the right one
-#                                                 shows the near rail over the far; the left is taken the other way about)
-RAIL_STEP = 0.05                                # between sections, mm
+RAIL_OUT = [(0, 10.58), (1.4, 10.50), (7.4, 10.46), (8.5, 10.32), (9.2, 10.10), (9.7, 9.99)]   # radius of the crown, off the outline of
+#                                                 both shoulders; at 0 it passes over the end prongs' outer edge
+CROWN_IN = [(0, 0.10), (0.5, 0.11), (1.6, 0.24), (7.0, 0.24)]   # the crown falls this far to its inner edge (on the photo gold turns to
+CROWN_OUT, LEAN_DROP, HEEL = 0.20, 0.25, 0.15   # flat wall at 10.20 to 10.35) and to its outer one; there the flat wall leans out while it
+#                                                 falls LEAN_DROP more: 2.5 px of it show past the far rail's crown. HEEL: inner corners
+LEAN = [(0, 0.19), (5.0, 0.22)]                 # share of the width that this leaning wall takes
+# At three of the four ends the leaning wall sweeps up over the crown, which ends as a point on its inner edge; from there on it
+# is the shoulder's top. |s| where that starts and is done: the near rail's left end, and the far rail's two behind it.
+SWEEP_NEAR, SWEEP_FAR = (2.8, 6.8), (5.7, 7.9)
+# The fourth: the near rail's right end runs over the far rail as a tongue on the band: |s| against its crown's two edges and its
+# height over the band; the tip at 9.5.
+TONGUE_IN = [(7.1, -0.20), (7.7, -0.27), (8.3, -0.24), (8.9, -0.08), (9.2, 0.0), (9.5, 0.0)]
+TONGUE_OUT = [(8.0, 0.57), (8.5, 0.41), (9.0, 0.24), (9.5, 0.03)]
+TONGUE_UP = [(8.0, 0.36), (8.5, 0.29), (9.0, 0.16), (9.3, 0.06), (9.5, 0.0)]
+SWEEP_STEP = 0.05, 0.12                              # between sections, mm: on the rails and shoulders, and on the band
 
 # --- the cluster
 TIPS = 10.50                                    # radius of the prongs' flat tops (their square is centred at this one)
@@ -73,19 +84,21 @@ STEP = (0.71, 0.69)                             # half the diagonal of a cell ro
 #                                                 square's corners read 3.55 and 3.46, five steps out
 PRONG = 0.68                                    # 21.5 px across at 31.7 px/mm
 PRONG_LONG = 1.25                               # five front prongs, top to foot, all standing radially (1.16-1.28)
-CUP = 1.20                                      # the cups' outside: gold runs 18 px out from a seat's middle, hole 10 px
+CUP = 1.26                                      # the cups' outside (photo 1.14): 0.26 of wall round the stone's way in
 RIM_UNDER = 0.10                                # the cups' flat tops lie this far under the prongs': a line of 2 to 3 px
-STONE = 0.80                                    # a decision (the photo shows the mount empty, its holes drilled 0.62): the
-#                                                 smallest melee stocked (seats.MELEE_MM), and the nearest to that hole
-HOLE = 0.50                                     # light hole under the stone; leaves a ledge of 0.15 all round to bear on
-TIP_OVER = 0.31                                 # prong tops over the girdle's top, seats.RULES bead_protrusion_ratio x stone:
+STONE = 0.70                                    # a decision (the photo shows the mount empty, its holes plain 0.62): between that and the
+#                                                 smallest round melee a big house lists, 0.60 (calibrated_sizes.csv MEL-163)
+HOLE = 0.50                                     # light hole under the stone; leaves a ledge of 0.10 all round to bear on
+TIP_OVER = 0.27                                 # prong tops over the girdle's top, seats.RULES bead_protrusion_ratio x stone:
 #                                                 what the setter raises over the stone; its table lies 0.06 under the cup's top
 PATH = 0.02                                     # the stone's way down is this much wider than the girdle, per side
-BEAD_R, BEAD_OUT, BEAD_UP = 0.13, 0.385, 0.13   # the raised bead: radius, from the stone's axis, over the girdle's top
+BEAD_R, BEAD_OUT, BEAD_UP = 0.13, 0.335, 0.12   # the raised bead: radius, from the stone's axis, over the girdle's top
 ROUND = 128                                     # sides of a round prong or cup: 2.8 degrees each
 PIECE_PX = 89001                                # of the photo that are metal
 STONES_SEEN = 13                                # empty seats counted on the photo: 1, 3, 5, 3, 1 across the square
-TIE_W, TIE_LOW, TIE_HIGH = 0.70, 9.30, 9.95     # the tie from each end prong into its rail: width, radii
+TIE_W, TIE_LOW, TIE_HIGH = 0.70, 9.25, 10.20    # the tie from each end prong into its rail: width, radii
+TIE_ROUND = 0.35                                # the fillet between tie and rail: the field twists on these two joints
+END_TIP = 10.46                                 # the two end prongs' tops, a hair lower: the rail's crown cuts across them, as in the photo
 
 
 def photo_camera() -> camera.Camera:
@@ -109,21 +122,19 @@ def rail_wires() -> list[wires.Wire]:
 def along(s: np.ndarray, table: list) -> np.ndarray:
     """A table of (|s|, value) as one smooth line that never overshoots; flat past its ends."""
     from scipy.interpolate import PchipInterpolator
-    x, y = np.array(table).T
+    x, y = np.array(table, float).T
+    if x[0] == 0:                                                # the same on both sides of the middle: no kink there
+        x, y = np.r_[-x[:0:-1], x], np.r_[y[:0:-1], y]
     return PchipInterpolator(x, y)(np.clip(s, x[0], x[-1]))
 
 
-def swept(rings: np.ndarray) -> m3d.Manifold:
-    """The solid through sections of the same corners, (n, m, 3), capped flat at both ends."""
+def looped(rings: np.ndarray) -> m3d.Manifold:
+    """The solid through sections of the same corners that come back to the first one."""
     n, m = rings.shape[:2]
-    i, j = np.meshgrid(np.arange(n - 1), np.arange(m), indexing='ij')
-    q = [(i + di) * m + (j + dj) % m for di, dj in ((0, 0), (1, 0), (1, 1), (0, 1))]
-    faces = [np.stack([q[0], q[1], q[2]], -1).reshape(-1, 3), np.stack([q[0], q[2], q[3]], -1).reshape(-1, 3)]
-    verts = np.vstack([rings.reshape(-1, 3), rings[0].mean(0), rings[-1].mean(0)])
-    k = np.arange(m)
-    faces += [np.stack([np.full(m, n * m), k, (k + 1) % m], -1),
-              np.stack([np.full(m, n * m + 1), (n - 1) * m + (k + 1) % m, (n - 1) * m + k], -1)]
-    mesh = trimesh.Trimesh(verts, np.vstack(faces), process=False)
+    i, j = np.meshgrid(np.arange(n), np.arange(m), indexing='ij')
+    q = [((i + di) % n) * m + (j + dj) % m for di, dj in ((0, 0), (1, 0), (1, 1), (0, 1))]
+    mesh = trimesh.Trimesh(rings.reshape(-1, 3), np.vstack([np.stack([q[0], q[1], q[2]], -1).reshape(-1, 3),
+                                                            np.stack([q[0], q[2], q[3]], -1).reshape(-1, 3)]), process=False)
     if mesh.volume < 0:
         mesh.invert()
     return seats.trimesh_to_manifold(mesh)
@@ -134,32 +145,34 @@ def arc(middle, radii, start: float, stop: float, n: int) -> np.ndarray:
     return np.stack([middle[0] + radii[0] * np.cos(a), middle[1] + radii[1] * np.sin(a)], -1)
 
 
-def rail_section(width: float, low: float, high: float) -> np.ndarray:
-    """(across, radius): flat side walls under one dome."""
-    w, c = width / 2, HEEL
-    dome = min(DOME, width)
-    wall = np.linspace(high - dome, low + c, 9)[1:-1]            # rows down the walls keep their shading apart from the dome's
-    return np.vstack([arc((0, high - dome), (w, dome), 0, 180, 65), np.stack([np.full(7, -w), wall], -1),
-                      arc((-w + c, low + c), (c, c), 180, 270, 10), arc((w - c, low + c), (c, c), 270, 360, 10),
-                      np.stack([np.full(7, w), wall[::-1]], -1)])
+def smooth(s: float, a: float, b: float) -> float:
+    k = float(np.clip((s - a) / (b - a), 0, 1))
+    return k * k * k * (k * (6 * k - 15) + 10)
 
 
-def rail(side: int) -> m3d.Manifold:
-    """The near (1) or far (-1) rail. At one shoulder it runs on over the other rail and ends in the photo's pointed
-    tongue on the band; at the other it dips under."""
-    line = next(w for w in rail_wires() if (w.name == 'near') == (side > 0)).curve()[:, :2]
-    far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
-    at = np.linspace(0, far[-1], int(far[-1] / RAIL_STEP) + 1)
-    s, v = (CubicSpline(far, c) for c in line.T)
-    t = np.stack([s(at, 1), v(at, 1)], -1)
-    t /= np.linalg.norm(t, axis=1)[:, None]
-    under = np.where(s(at) * side > 0, along(np.abs(s(at)), DIP), 0.0)
-    low, high, width = (along(np.abs(s(at)), q) for q in (RAIL_IN, RAIL_OUT, RAIL_WIDE))
-    rings = []
-    for k in range(len(at)):
-        q = rail_section(width[k], low[k], high[k] - under[k])
-        rings.append(CHART.place(s(at[k]) - q[:, 0] * t[k, 1], v(at[k]) + q[:, 0] * t[k, 0], q[:, 1] - CHART.r))
-    return swept(np.array(rings))
+def blunt(v: float) -> float:
+    """The inner wall's |v|, closed where the fork of the rails is narrower than some 0.2: a slit would fill by chance."""
+    return v * smooth(v, 0.06, 0.16) if v > 0 else v
+
+
+def profile(inner: float, crown: float, outer: float, low: float, edge_in: float, high: float, edge_out: float, shelf: float,
+            round_out: float) -> np.ndarray:
+    """(v, radius) of one half of the shank, cut square to the finger's turn: up at `inner`, over a dome from inner to crown,
+    down or along to the outer wall's rounded top at `shelf`, and round the underside. Always the same number of corners."""
+    a = np.radians(np.linspace(180, 0, 65))
+    side = np.where(a > np.pi / 2, edge_in, edge_out)
+    up = np.sin(a) ** 0.8                                        # a little fuller than an ellipse
+    dome = np.stack([(inner + crown) / 2 + (crown - inner) / 2 * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** 0.8,
+                     side + (high - side) * up], -1)
+    c, h = round_out, HEEL
+    slope = np.linspace(dome[-1], (outer - c, shelf), 9)[1:-1]
+    top = arc((outer - c, shelf - c), (c, c), 90, 0, 19)
+    down = np.stack([np.full(7, outer), np.linspace(shelf - c, low + h, 9)[1:-1]], -1)
+    k = float(np.clip(inner / h, 0, 1))                          # no round heel where the two halves meet
+    wall = np.stack([np.full(21, inner), np.linspace(low, low + h, 21)], -1)
+    heel = k * arc((inner + h, low + h), (h, h), 270, 180, 21) + (1 - k) * wall
+    up_in = np.stack([np.full(7, inner), np.linspace(low + h, edge_in, 9)[1:-1]], -1)
+    return np.vstack([dome, slope, top, down, arc((outer - h, low + h), (h, h), 0, -90, 21), heel, up_in])
 
 
 @dataclass(frozen=True)
@@ -179,23 +192,61 @@ class SplitShank:
 
     def plain(self) -> dict:
         """Order's plain_arc_deg and plain_section: the band alone, from the bottom to where the rails end on it."""
-        arc_deg = 180.0 - np.degrees((RAIL[-1][0] + 0.2) / CHART.r)
+        arc_deg = 180.0 - np.degrees(PLAIN_FROM / CHART.r)
         return {'plain_arc_deg': round(float(arc_deg), 1),
                 'plain_section': tuple((float(d), round(float(self.thick(np.pi - np.radians(d))), 4)) for d in range(0, 181, 5))}
 
-    def band(self) -> m3d.Manifold:
-        r_in, rings = BORE / 2, []
-        first = BAND_FROM / CHART.r
-        for a in np.linspace(first, 2 * np.pi - first, 480):
-            r, far = r_in + self.thick(a), self.far(a)
-            w, c = BAND_W / 2 + along(far, FLARE), along(far, BAND_EDGE)
-            q = np.vstack([arc((w - c, r - c), (c, c), 0, 90, 12), arc((-w + c, r - c), (c, c), 90, 180, 12),
-                           [(-w, r_in - 0.3), (w, r_in - 0.3)]])
-            rings.append(np.stack([q[:, 1] * np.sin(a), q[:, 0], q[:, 1] * np.cos(a)], -1))
-        return swept(np.array(rings))
+    def half(self, near: bool) -> m3d.Manifold:
+        """The near rail with the near half of the band, or the far ones: one sweep right round the finger with no seam. The two
+        meet on the middle plane with the same corners. s > 0 is the photo's left."""
+        line = next(w for w in rail_wires() if w.name == 'near').curve()[:, :2]
+        middle = CubicSpline(line[:, 0], line[:, 1])
+        slant = lambda d: float(np.hypot(1, middle(d, 1)))       # the section stands aslant on a rail that runs aslant
+        rows = [(d, float(middle(d)) + RAIL_W / 2 * slant(d)) for d in np.arange(0, 6.7, 0.3)]
+        walls = rows + OUTER
+        rail = np.arange(0, 7.3, 0.2)                            # the tongue's three tables run on from the rail's own lines
+        over = lambda d: BORE / 2 + self.thick(d / CHART.r)
+        tongue_in = [(d, float(middle(d)) - RAIL_W / 2 * slant(d)) for d in rail if d < 6.3] + TONGUE_IN
+        width = lambda d: float(along(d, walls)) - float(along(d, tongue_in))
+        tongue_out = [(d, float(along(d, walls)) - float(along(d, LEAN)) * width(d) * (1 - smooth(d, 5.0, 7.3))
+                       - 0.06 * smooth(d, 5.0, 7.3)) for d in rail] + TONGUE_OUT
+        tongue_up = [(d, float(along(d, RAIL_OUT)) - over(d)) for d in rail] + TONGUE_UP
+        end = np.pi * CHART.r
+        half = np.r_[np.arange(0, 10.8, SWEEP_STEP[0]), np.linspace(10.8, end, int((end - 10.8) / SWEEP_STEP[1]))]
+        rings = []
+        for s in np.r_[-half[:0:-1], half[:-1]]:
+            d = abs(s)
+            band = BORE / 2 + self.thick(d / CHART.r) + (float(along(d, SHOULDER)) if s > 0 else 0.0)
+            outer, low, edge = float(along(d, walls)), float(along(d, RAIL_IN)), float(along(d, EDGE))
+            flat = profile(0.0, 0.03, outer, low, band, band, band, band, edge)
+            q = flat
+            if d < 9.7:
+                v, wide, high = float(middle(d)), slant(d), float(along(d, RAIL_OUT))
+                inner = blunt(max(0.0, v - RAIL_W / 2 * wide))
+                lean, fall = float(along(d, LEAN)), float(along(d, CROWN_IN))
+                if near and s < 0:
+                    k = smooth(d, 5.0, 7.3)                      # the leaning wall becomes the shelf that the tongue lies on
+                    left, right = blunt(float(along(d, tongue_in))), float(along(d, tongue_out))
+                    sunk = 0.03 * float(np.clip(-left / 0.05, 0, 1))   # its inner edge lies in the far half's top
+                    high = band + float(along(d, tongue_up))
+                    q = profile(left, right, outer, low, (1 - k) * (high - fall) + k * (band - sunk), high,
+                                (1 - k) * (high - CROWN_OUT) + k * band, (1 - k) * (high - CROWN_OUT - LEAN_DROP) + k * band, edge)
+                    k = float(d > 9.49)
+                else:
+                    a, b = SWEEP_NEAR if near else SWEEP_FAR
+                    lean += (0.96 - lean) * smooth(d, a, b)
+                    thin = min(1.0, 1.6 * (1 - lean))            # a narrow crown is a low one
+                    shelf = high - CROWN_OUT * thin - LEAN_DROP
+                    q = profile(inner, outer - lean * (outer - inner), outer, low, high - fall * thin, high,
+                                high - CROWN_OUT * thin, shelf, edge)
+                    k = smooth(d, b - 1.6, b + 0.4)
+                q = (1 - k) * q + k * flat if k < 1 else flat
+            a = s / CHART.r
+            rings.append(np.stack([q[:, 1] * np.sin(a), q[:, 0] * (1 if near else -1), q[:, 1] * np.cos(a)], -1))
+        return looped(np.array(rings))
 
     def solid(self) -> m3d.Manifold:
-        return self.band() + rail(1) + rail(-1) - wires.finger_hole(BORE)
+        return self.half(True) + self.half(False) - wires.finger_hole(BORE)
 
 
 def radial(s: float, v: float, r: float) -> np.ndarray:
@@ -229,7 +280,9 @@ def cluster() -> tuple[seats.Setting, list[export.Stone], list[m3d.Manifold]]:
     pin = m3d.Manifold.cylinder(PRONG_LONG, PRONG / 2, PRONG / 2, ROUND).translate((0, 0, foot - plane))
     bead = m3d.Manifold.sphere(BEAD_R, ROUND).translate((0, 0, seats.girdle_top(STONE) + BEAD_UP))
     setting = seats.Setting('cluster', STONE, meta={'rim': plane, 'tip': TIPS - plane})
-    prongs = [(np.array(at), seats.place(pin, radial(*at, plane))) for at in prong_places()]
+    end = pin.trim_by_plane((0, 0, -1), plane - END_TIP)
+    prongs = [(np.array(at), seats.place(end if abs(at[1]) > 4.9 * STEP[1] else pin, radial(*at, plane)))
+              for at in prong_places()]
     setting.bases = [p for _, p in prongs]
     gems, raised = [], []
     up = seats.girdle_height(STONE) + seats.GEM['girdle'] * STONE / 2       # export places a stone by its girdle's middle
@@ -252,6 +305,9 @@ def ties() -> list[m3d.Manifold]:
     v_prong, v_rail = 5 * STEP[1], RAIL[0][1]
     block = m3d.CrossSection.circle(TIE_W / 2, 96)
     long = (block + block.translate((0.0, v_rail - v_prong))).hull()
+    rail = m3d.CrossSection.square((3.0, 0.5), True).translate((0.0, v_rail - v_prong - RAIL_W / 2 + 0.35))   # inside the rail's wall
+    long = (long + rail).offset(TIE_ROUND, m3d.JoinType.Round, 2.0, 96).offset(-TIE_ROUND, m3d.JoinType.Round, 2.0, 96)
+    long = long ^ m3d.CrossSection.square((2.0, 2.0), True).translate((0.0, v_rail - v_prong - 0.8))
     one = m3d.Manifold.extrude(long, TIE_HIGH - TIE_LOW).translate((0.0, v_prong, TIE_LOW))
     return [one, one.mirror((0.0, 1.0, 0.0))]
 
