@@ -128,3 +128,8 @@ Same piece yes in both weights, luxury not yet.
 - The way down behind the chin: 2.06 mm round left 0.16 mm of wall. Ovals of 1.75 x 2.2 and 1.67 x 2.1 mm on a shifted knee leave 0.71 and 0.68.
 - Right arm, finger side: the last row came out 51 degrees steep, photo 45; the dip turned 36 degrees (was 24) brings it to 48, the next two to 48 and 46 (photo 48, 46).
 
+- First signing of this form refused, rightly: finger size 18.222 mm, ordered 18.14 +-0.05. The blend for D lowered the foot more on the left than the bore asks, and the
+  largest circle moved there. Measured before with the nearest point only (18.16), which is not the largest circle: use `final_check.measure_band`.
+  The foot's finger line is now the calmest line from wire to wire that stays outside the circle: 18.165 mm, no S-bend in the stripes.
+- The same signing: one printer refused a groove of 0.15 mm at the left winding's end. The valley ball works on the unrolled winding; inside the bend the turns lie closer.
+  A ball of 0.14 mm there (LAST_BALL_MM): narrowest groove 0.178 mm, all ten printers.

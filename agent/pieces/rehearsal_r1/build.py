@@ -20,7 +20,7 @@ import shapely
 import trimesh
 from scipy import ndimage
 from scipy.interpolate import PchipInterpolator
-from scipy.optimize import fsolve
+from scipy.optimize import fsolve, lsq_linear
 from skimage import measure
 
 import seats
@@ -53,6 +53,7 @@ WIRE_WIDE_MM = 0.485                   # each turn a round wire of its own; the 
 WIRE_WORN = 0.2                       # the old wire is flattened here and there: a crown stands up to this share lower or higher
 DARK_UNDER_MM = 0.18                 # the soot of the years sits this far under the crowns and deeper
 VALLEY_BALL_MM = 0.115                 # radius of the ball that reaches every valley's floor: nothing finer than printers hold
+LAST_BALL_MM, LAST_BALL_OVER_MM = 0.14, 7.0   # and on the finger side of the last turns, where the bend crowds them closer than they lie unrolled
 WRAP_TURNS = 32.5, 31.5               # on each arm; the half lets the winding run into its level last turn under the knob opposite the finger's side
 WRAP_DIPS_MM = 0.5                    # the lower turns dip towards the viewer: their sag grows towards the foot
 LAST_DIP_MM, LAST_DIP_TURN_DEG, LAST_DIP_OVER_MM = (0.68, 1.10), (24, 36), 9.0    # left, right: the last turns hang this much lower still towards the viewer and a little to the outer side, fading out up the arm
@@ -65,7 +66,8 @@ KNOB_PX = [(441, 374, 386, 10), (438, 365, 388, 26), (431, 359, 391, 37), (420, 
 KNOB_RIGHT_PX = [(452, 924, 909, 10), (449, 933, 907, 26), (442, 939, 903, 37), (431, 942, 898, 43), (420, 942, 893, 45), (410, 941, 886, 46),
                  (398, 940, 882, 46), (378, 938, 875, 46), (358, 933, 869, 45), (339, 924, 864, 42), (326, 911, 860, 35), (319, 896, 858, 24),
                  (316, 882, 858, 10)]
-EASE_MM, EASE_AT_MM, EASE_LONG_MM, EASE_ROUND_DEG = 0.25, 34.2, 13.7, 70  # the foot's finger side lies this much lower here along the arc, fading out over so far each way: the finger bore passes over it and cuts no oval
+EASE_CLEAR_MM, EASE_CALM, EASE_ROUND_DEG = 0.040, 200.0, 70  # the foot's finger side is the calmest line from wire to wire that stays so far outside the finger's circle (the bore passes over it and cuts no oval);
+                                      # how much calm weighs against the traced line; and how far round the foot the change reaches
 DIPS_IN_MM = 4.0                      # over this way the bare foot sinks in under the last turn
 FOOT_Z_MM = 13.0                      # below this the knob draws in to the arm's end
 FACE_ROUND_MM = 0.28                  # the knob's flat face rolls over into its dome, and its foot into the arm
@@ -608,7 +610,7 @@ class _Shank:
         on_foot = np.clip((np.minimum(self.arc - s[WRAPPED_TO], s[WRAPPED_FROM] - self.arc) + 5.0) / 3.5, 0, 1)[:, None]
         f += on_foot * on_foot * (3 - 2 * on_foot) * (even - f)
         self.mid, self.chord = f[:, :2], f[:, 2:]
-        self.wire = None
+        self.wire = self.ease = None
         way = np.gradient(self.mid, axis=0)
         way /= np.linalg.norm(way, axis=1)[:, None]
         across = np.abs(self.chord[:, 0] * way[:, 1] - self.chord[:, 1] * way[:, 0])
@@ -646,8 +648,18 @@ class _Shank:
 
     def _ease(self, a: np.ndarray) -> np.ndarray:
         """mm the foot gives way to the finger, per station and angle; the light shank's hollow goes down with it."""
-        long, round_ = (np.cos(np.pi / 2 * np.clip(d, -1, 1)) ** 2 for d in ((self.arc - EASE_AT_MM) / EASE_LONG_MM, np.angle(np.exp(1j * a)) / np.radians(EASE_ROUND_DEG)))
-        return EASE_MM * long[:, None] * round_[None]
+        if self.ease is None:
+            line = self._skin(self._wire(a), a)[:, 0]
+            over = np.hypot(line[:, 0], line[:, 2]) - BORE_MM / 2                      # mm the finger line lies outside the bore
+            at = np.linspace(self.arc[self.left] + 1.5, self.arc[self.right] - 1.5, 80)
+            was, step = np.interp(at, self.arc, ndimage.gaussian_filter1d(over, 0.3 / SHANK_STEP_MM)), at[1] - at[0]
+            calm = np.diff(np.eye(len(at)), 3, axis=0) * EASE_CALM / step ** 2.5
+            least = np.full(len(at), EASE_CLEAR_MM)
+            least[[0, 1, 2, -3, -2, -1]] = was[[0, 1, 2, -3, -2, -1]] - 1e-6        # both ends run on as they lie
+            most = np.where(least == EASE_CLEAR_MM, np.inf, least + 2e-6)
+            line = lsq_linear(np.vstack([calm, np.eye(len(at)) * step ** 0.5]), np.r_[np.zeros(len(calm)), was * step ** 0.5], (least, most)).x
+            self.ease = ndimage.gaussian_filter1d(np.interp(self.arc, at, line - was, 0, 0), 0.25 / SHANK_STEP_MM)
+        return self.ease[:, None] * np.cos(np.pi / 2 * np.clip(np.angle(np.exp(1j * a)) / np.radians(EASE_ROUND_DEG), -1, 1))[None] ** 2
 
     def _wire(self, a: np.ndarray) -> np.ndarray:
         """mm the wound arms stand over the plain bar, per station and angle; the bare foot too."""
@@ -668,7 +680,10 @@ class _Shank:
             lift = np.where(end < WIRE_PITCH_MM / 2, last, np.maximum(lift, last))
             around = 2 * np.pi * float(self.half.mean()) / SHANK_AROUND
             pad = SHANK_AROUND // 8
-            lift = _no_crevice(np.pad(lift, ((0, 0), (pad, pad)), 'wrap'), (SHANK_STEP_MM, around), VALLEY_BALL_MM)[:, pad:-pad]
+            wide = np.pad(lift, ((0, 0), (pad, pad)), 'wrap')
+            lift, more = (_no_crevice(wide, (SHANK_STEP_MM, around), r)[:, pad:-pad] for r in (VALLEY_BALL_MM, LAST_BALL_MM))
+            up = np.maximum(self.arc[self.left] - self.arc, self.arc - self.arc[self.right])
+            lift += (more - lift) * (np.clip(1.5 - np.clip(up, 0, None) / LAST_BALL_OVER_MM * 1.5, 0, 1)[:, None] * np.clip(np.cos(a) + 0.6, 0, 1)[None])
             self.wire = self._along(lift)
         return self.wire
 
@@ -881,8 +896,8 @@ def _bench(light: bool) -> tuple:
             f'Closing: the castings shrink, so ream each hole to its tube ({BOX_HOLE_MM:g} mm in the bezel{f", {KNOB_HOLE_MM:g} mm in the knobs" if light else ""}), then press the bush in, flush, and laser it '
             'all round from outside. In the bezel the closed end goes inward: if a weld ever fails the pin cannot slide into the box. '
             'The knob covers the bush however the bezel is turned.'
-            + ('' if not light else f' The foot: press the {FOOT_HOLE_MM:g} mm gold disc in from the finger side, its top a hair proud, laser it all round, file it flush to the foot\'s own curve and polish: no seam may show or be felt. ' 'It lies left of the middle, beside the line where the finger presses. Weld it through its whole depth: the foot\'s strength there (section modulus 47.8 mm3, '
-               '37.5 with the hole open) assumes a full weld.'),
+            + ('' if not light else f' The foot: press the {FOOT_HOLE_MM:g} mm gold disc in from the finger side, its top a hair proud, laser it all round, file it flush to the foot\'s own curve and polish: no seam may show or be felt. ' 'It lies left of the middle, beside the line where the finger presses. Weld it through its whole depth: the foot\'s strength there (section modulus 48.2 mm3, '
+               '38.0 with the hole open) assumes a full weld.'),
             f'The gap between knob and box stays {KNOB_PLAY_MM:g} mm at the pin, for washer and bush sit there, and opens only below it; on the photo it opens from top to bottom.',
             'Join: 1. Bushes in, lasered, filed flush and cleaned; clear the bores with a 1.3 mm drill, in the bezel only down to the floor. '
             '2. Washers on the bezel, bezel between the knobs, pins in from outside to 0.3 mm under the skin. 3. Fix each pin at its OUTER end only: laser, '
@@ -895,7 +910,7 @@ def _bench(light: bool) -> tuple:
             f'Vent: the {BUSH_VENT_MM:g} mm hole in each bezel bush\'s floor stays open. Do not fill it: a sealed hollow can burst when heated.',
             'For a repairer: do not fill the vents in the bezel bushes; take the bezel off before any torch. Once the pins are welded the bezel comes out only by drilling the pins, from the outer side of each knob.',
             'Thin on purpose: turns of the wire about 0.5 mm across at their crowns, '
-            + ('with 0.68 to 0.8 mm of metal round the hollow in both knobs, thinnest at (14.1, -1.5, 14.3) and (-14.1, 0.2, 11.5)' if light else 'on a solid core')
+            + ('with 0.70 to 0.8 mm of metal round the hollow in both knobs, thinnest at (14.1, -1.5, 14.3) and (-14.1, 0.2, 11.5)' if light else 'on a solid core')
             + '; a 0.4 mm bar between two cuts by the right end of the name. Polish both lightly.',
             'The cuts of both engraved faces and the valleys of the wire keep a brown patina; the rest is bright. The photo does not show the other two '
             'long sides: they are plain here; ask the customer.')

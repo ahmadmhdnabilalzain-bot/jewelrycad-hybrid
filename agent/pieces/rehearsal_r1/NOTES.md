@@ -52,17 +52,17 @@ Two castings and bought parts (pins, bushes, washers), all in `build.py` (one bu
 
 | | 6d9a8dbe | **signed, 24c28898** | now, not signed |
 |---|---|---|---|
-| standard, 18k cast | 79.86 g | 80.49 g | 80.54 g |
-| light, 18k cast | 50.67 g | 50.25 g | 50.31 g |
+| standard, 18k cast | 79.86 g | 80.49 g | 80.61 g |
+| light, 18k cast | 50.67 g | 50.25 g | 50.33 g |
 | size | 36.95 x 13.36 x 37.67 mm | 36.92 x 13.36 x 37.56 mm | 36.92 x 13.36 x 37.57 mm |
 
 Castings only; the bought parts add 0.96 g (standard) and 1.30 g (light, signed), 1.39 g with the foot disc.
 
 - Lower edge of the last turn against the photo's: left up to 0.63 mm too high, right up to 0.89, now within 0.10 and 0.21 mm.
-- Light foot at the new hole: section modulus 37.5 mm3 with the hole open, 47.8 with the disc welded in all through, 59.5 in the middle of the foot beside it (standard 70.1).
-- Thinnest metal round the light shank's hollow 0.68 mm, straight through, beside the right knob's bush.
+- Light foot at the new hole: section modulus 38.0 mm3 with the hole open, 48.2 with the disc welded in all through, 59.4 in the middle of the foot beside it (standard 71.8).
+- Thinnest metal round the light shank's hollow 0.70 mm, straight through, beside the right knob's bush.
 
-- Foot's finger side (after the signing): up to 0.25 mm lower, faded over 13.7 mm each way, so the bore cuts nothing; largest circle 18.14 -> 18.16 mm, still US 8. Light wall there 0.80 mm at its least (signed 0.82), beside the right winding; 1.14 in the middle (signed 1.08).
+- Foot's finger side (after the signing): up to 0.19 mm lower, the calmest line from wire to wire that stays outside the finger's circle, so the bore cuts nothing; largest circle 18.165 mm (ordered 18.14, +-0.05). Light wall there 0.80 mm at its least (signed 0.82), beside the right winding; 1.14 in the middle (signed 1.08).
 - Finger size 18.14 mm. Outline against the photo's: overlap 0.94 (the rest: shadowed inner edges, museum clips).
 - Signs against their traces: each separate sign 0.77 to 0.99 overlap, no edge more than 0.04 mm off, nothing cut that is not traced.
   Cuts that run together in the photo (tie and ring, the beetle's parts, the hooked sign and a scratch) run together here.
@@ -74,8 +74,8 @@ Castings only; the bought parts add 0.96 g (standard) and 1.30 g (light, signed)
 - Bezel holes, bush left out: none of the hole shows past the knob up to 40 degrees off the pin's axis, at all four quarter turns (before: 45 %
   straight on at 90 and 270). What shows straight on is the pin's bore, and the pin fills it.
 - Pin's seat in the light knob: bush over 2 mm, then 0.6 mm of whole wall round the outer 1 mm.
-- Light against standard: the signed form shows no loss. The form of now is refused by `bench.shown_loss`: it counts the foot disc, a bought part, as
-  "not metal", at a depth of 0.00 mm. With the disc counted as gold of the shank it finds nothing; with the hole left open it finds it. The lead decides.
+- Light against standard: the signed form shows no loss. The form of now too, with the foot disc declared as lasered in
+  (`Order.closed_by`); with the hole left open the check finds it.
 
 ## Rebuild
 
