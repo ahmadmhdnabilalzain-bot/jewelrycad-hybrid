@@ -55,7 +55,7 @@ DARK_UNDER_MM = 0.18                 # the soot of the years sits this far under
 VALLEY_BALL_MM = 0.115                 # radius of the ball that reaches every valley's floor: nothing finer than printers hold
 WRAP_TURNS = 32.5, 31.5               # on each arm; the half lets the winding run into its level last turn under the knob opposite the finger's side
 WRAP_DIPS_MM = 0.5                    # the lower turns dip towards the viewer: their sag grows towards the foot
-LAST_DIP_MM, LAST_DIP_TURN_DEG, LAST_DIP_OVER_MM = (0.68, 1.00), (24, 24), 9.0    # left, right: the last turns hang this much lower still towards the viewer and a little to the outer side, fading out up the arm
+LAST_DIP_MM, LAST_DIP_TURN_DEG, LAST_DIP_OVER_MM = (0.68, 1.10), (24, 36), 9.0    # left, right: the last turns hang this much lower still towards the viewer and a little to the outer side, fading out up the arm
 LAST_PROUD_MM, LAST_PROUD_OVER_MM = (0.40, 0.58), 4.0  # and stand this much further out on the outer side, over the last turns
 CREASE_MM, CREASE_AT_DEG, CREASE_RUNS_IN_MM = 0.35, 290, 6.0  # the foot's lengthwise groove: it comes up out of nothing below the wire, slowly, or a polished foot shows a wave
 # knob ends from the wire up: (y, outer x, middle of the section x, half depth) px; the face towards the bezel cuts them
@@ -81,9 +81,9 @@ BUSH_FLOOR_MM, BUSH_VENT_MM = 0.5, 0.5  # the bezel bush's closed inner end, and
 PIN_PLAY_MM = 0.1                     # between a pin's tip and that floor
 FOOT_HOLE_MM, FOOT_DISC_MM, FOOT_HOLE_AT_DEG = 3.0, 1.2, 21.0  # light shank: the third way out, in the foot's finger side, and the disc that closes it: across, thick; so
                                       # far left of the foot's middle that the line where the finger presses runs beside it, not over its seam
-ARM_WAY_MM = 1.75, 2.2                # from the knob's hole down into the arm: an oval, narrow between the wire and the knob's underside, wide front to back
+ARM_WAY_MM = (1.75, 2.2), (1.67, 2.1)  # left, right: from the knob's hole down into the arm: an oval, narrow between the wire and the knob's underside, wide front to back
 SHELL_MM = 1.45                       # light shank: under the bar's plain skin
-KNEE_IN_MM = -0.18, -0.105              # left, right: the way down bends this far in from the arm's middle, midway between the wire's valleys
+KNEE_IN_MM = -0.18, -0.12               # left, right: the way down bends this far in from the arm's middle, midway between the wire's valleys
 THIN_WALL_MM = 0.8, 0.65              # standard, light: the thinnest wall round a hollow, under a cut or a valley of the wire
 
 _E, _R = np.radians(LOOKS_DOWN_DEG), np.radians(ROLL_DEG)
@@ -785,7 +785,8 @@ def _way_out(bar: _Shank, side: int, tube_end: int) -> m3d.Manifold:
     deep = face + side * (KNOB_BUSH_MM + 0.2)
     top, (x, z) = bar.mid[0 if side < 0 else -1], bar.mid[tube_end]
     stops = [(face + side * 1.35, PIVOT_Z - 0.65), (top[0] - side * KNEE_IN_MM[side > 0], top[1] - 0.05), (x, z)]       # low enough to leave the pin its outer seat
-    ball = m3d.Manifold.sphere(0.5, 64).scale((ARM_WAY_MM[0], ARM_WAY_MM[1], ARM_WAY_MM[0]))
+    wide, long = ARM_WAY_MM[side > 0]
+    ball = m3d.Manifold.sphere(0.5, 64).scale((wide, long, wide))
     balls = [ball.translate((float(a), 0, float(b))) for a, b in stops]
     return m3d.Manifold.batch_hull(balls[:2]) + m3d.Manifold.batch_hull(balls[1:]) + _cylinder_x(min(face - side, deep), max(face - side, deep), PIVOT_Z, KNOB_HOLE_MM)
 
@@ -879,7 +880,9 @@ def _bench(light: bool) -> tuple:
             f'Closing: the castings shrink, so ream each hole to its tube ({BOX_HOLE_MM:g} mm in the bezel{f", {KNOB_HOLE_MM:g} mm in the knobs" if light else ""}), then press the bush in, flush, and laser it '
             'all round from outside. In the bezel the closed end goes inward: if a weld ever fails the pin cannot slide into the box. '
             'The knob covers the bush however the bezel is turned.'
-            + ('' if not light else f' The foot: press the {FOOT_HOLE_MM:g} mm gold disc in from the finger side, its top a hair proud, laser it all round, file it flush to the foot\'s own curve and polish: no seam may show or be felt. ' 'It lies left of the middle, beside the line where the finger presses.'),
+            + ('' if not light else f' The foot: press the {FOOT_HOLE_MM:g} mm gold disc in from the finger side, its top a hair proud, laser it all round, file it flush to the foot\'s own curve and polish: no seam may show or be felt. ' 'It lies left of the middle, beside the line where the finger presses. Weld it through its whole depth: the foot\'s strength there (section modulus 47.8 mm3, '
+               '37.5 with the hole open) assumes a full weld.'),
+            f'The gap between knob and box stays {KNOB_PLAY_MM:g} mm at the pin, for washer and bush sit there, and opens only below it; on the photo it opens from top to bottom.',
             'Join: 1. Bushes in, lasered, filed flush and cleaned; clear the bores with a 1.3 mm drill, in the bezel only down to the floor. '
             '2. Washers on the bezel, bezel between the knobs, pins in from outside to 0.3 mm under the skin. 3. Fix each pin at its OUTER end only: laser, '
             'filling the hole flush with 18k; no torch. If it must be soldered, stop-off on pin, washers and bezel: solder that runs inward freezes the bezel. '
@@ -898,7 +901,7 @@ def _bench(light: bool) -> tuple:
     if light:
         return said + (
             f'The shank is hollow under the wire and in the foot. Three ways out: one {KNOB_HOLE_MM:g} mm hole in each knob face, on the pin axis, closed by the knob bushes in the '
-            f'same way, and one of {FOOT_HOLE_MM:g} mm in the foot, finger side, closed by the foot disc; the way from each knob into its arm is an oval of {ARM_WAY_MM[0]:g} x {ARM_WAY_MM[1]:g} mm. Wash and drain it through the foot. The shank\'s core is held at three points, the bezel\'s hangs on its two ways out: ask the caster first.',
+            f'same way, and one of {FOOT_HOLE_MM:g} mm in the foot, finger side, closed by the foot disc; the way from each knob into its arm is an oval, left {ARM_WAY_MM[0][0]:g} x {ARM_WAY_MM[0][1]:g} mm, right {ARM_WAY_MM[1][0]:g} x {ARM_WAY_MM[1][1]:g} mm. Wash and drain it through the foot. The shank\'s core is held at three points, the bezel\'s hangs on its two ways out: ask the caster first.',
             'Feeders: bezel, two 3 mm gates on the plain underside, 10 mm either side of the middle; shank, 3 mm on each knob face above the hole and one on the foot, not on the finger side.')
     return said + (
         'WEIGHT: the hidden core takes about 12 g out of the bezel (48 g solid, 36 g now); castings about 80 g instead of 92. Nothing outside changes. A solid box is possible '
