@@ -551,7 +551,7 @@ def round_line(radius: float, step: float = ROPE_STEP) -> np.ndarray:
 
 SHELLS, FIRST = 17, 92.0                                # photo: shells of the setting, one of them at 92 degrees on both eyes
 SHELL_IN, SHELL_CUSP, SHELL_BACK = 3.90, 4.66, 4.93    # photo: mm from the middle to a lip's front, to the point between two, to the back
-LIP = 0.120                                             # half its top, mm: a narrow light line; it widens to .30 and more below. decided
+LIP = 0.135                                             # half its top, mm: a narrow light line, over the 0.25 a wall casts at; it widens to .30 and more below. decided
 LIP_DRAFT, LIP_HIGH, LIP_LEAN = 0.20, 0.95, 0.10        # mm a side per mm down; its middle over the stone's edge; its fall to the rope. decided
 SHELL_DEEP, SHELL_ROUND = 0.50, 0.26                    # mm of the hollow, and of the round at its floor. decided
 SHELL_GRID = 0.03                                       # mm
@@ -798,6 +798,7 @@ def nostrils() -> m3.Manifold:
     return union([d.extrude(7).translate((0, 0, 5)) for d in drills]) - beak_field().solid().translate((0, 0, -NOSTRIL))
 
 
+NOSTRIL_SEAM = [(-.24, -.02), (-.24, -.22), (.24, -.22), (.24, -.02), (.09, .085), (-.09, .085)]     # its solder, mm across and up: no nick beside it
 RIDGE_WIRE, NOSTRIL_WIRE = 0.46, 0.30                   # photo: 14-17 px; the nostrils' a little finer
 STRAP_END, STRAP_CROWN, VALLEY = 0.25, 0.03, 0.12         # mm its end is rounded; how round its top is; the solder in the groove. decided
 STRAP_FROM, STRAP_FILL = 1955, 3.6                      # photo: the row from which the two wires lie side by side; mm to one flat band
@@ -890,7 +891,8 @@ def beak() -> m3.Manifold:
         tip = int(np.argmin(line[:, 1]))
         line, up = np.roll(line, -tip, 0), np.roll(up, -tip, 0)
         line, up, top = np.vstack([line, line[:1]]), np.vstack([up, up[:1]]), int(np.argmax(line[:, 1]))
-        parts += [wire(line[half], up[half], NOSTRIL_WIRE) for half in (slice(None, top + 2), slice(top - 1, None))]
+        for half in (slice(None, top + 2), slice(top - 1, None)):
+            parts += [wire(line[half], up[half], NOSTRIL_WIRE), ribbon(line[half], up[half], [(x, z + .03 + ROPE_LIFT) for x, z in NOSTRIL_SEAM])]
         parts.append(ball(line[0], NOSTRIL_WIRE / 2))
     parts += [ball(laid(Face(), mm([px]), 0.42)[0][0], 0.48) for px in traced.BEAK_GRAINS]
     return union(parts)
@@ -1055,6 +1057,9 @@ def seated(whole: m3.Manifold) -> m3.Manifold:
 LEDGE, LEDGE_WIDE = 1.2, 4.0                            # mm: how thick, and wider than a pad. decided
 
 
+CUPS = 0.27                                             # mm: the thinnest wall of the shells' cups, as drawn. measured
+
+
 # ---------------------------------------------------------------- the casting
 
 DROPS = [(-16.26, -10.36, 1.97, .24), (-15.96, -1.62, 6.50, .15)]                   # x, y, z, radius: solder run into nooks 0.2 mm wide where two ropes meet
@@ -1137,7 +1142,8 @@ def build(photo: Path, light: bool = False) -> piece.Piece:
     head = pin.fit(shell)
     eyes = [Eye.on(px) for px in traced.EYES]
     metal, as_set = (seats.manifold_to_trimesh(outer_shell(union([head, *(back_lip(e, angle) for e in eyes)]))) for angle in (0.0, LIP_ANGLE))
-    order = checklist.Order('brooch', '18k', 'yellow', design='met238030', stone='cz',
+    order = checklist.Order('brooch', '18k', 'yellow', design='met238030', stone='cz', wall_mm=CUPS,
+                            hollow='the cups of the shells round the stones; the bowl of the head is 0.55 mm and more away from the stones',
                             pin=replace(pin.record, at=tuple(round(v, 6) for v in pin.record.at)))
     return piece.Piece(metal, stones(), order, the_camera(), [final_check.ReadStones('centre', 'cabochon', 2, STONE)],
                        findings=pin.findings(), remarks=REMARKS, as_set=as_set,
@@ -1157,7 +1163,7 @@ REMARKS = (
     'the stones go in. Turn it in over the back with a burnisher, a little at a time and from opposite sides, until it lies 0.23 mm over the stone all round, no further: the bend then stretches the gold by about 19 % (by formula, not tried). '
     'No torch, no laser, no solder once the stones are in. Do a trial on a spare stone. To take a stone out, lift the lip from behind with a thin blade; '
     'bent back and forth it hardens and may crack: anneal it while the stone is out',
-    'the thinnest gold, 0.24 mm, is at the tops of a few shells round the stones (under 0.15 mm2 in all): no polishing there, only a light hand burnish',
+    'the thinnest gold, 0.27 mm, is at the tops of the shells round the stones: no polishing there, only a light hand burnish',
     'finish, in this order: etch or fine blast the sheets matt first, then brush or hand-burnish only the tops of ropes, wires, lips and '
     'grains; no polishing wheel and no long tumbling, they round the ropes off; no granulation on the sheets',
     'the pin stem is bent at the bench to its spring, so that it presses into the catch',
