@@ -51,9 +51,9 @@ NUMBA_CPU_NAME=haswell`)
 - Flat wells: planted pair in `handover/night/flat_wells_box.py` for the checks session.
 - Line clasp: `joints.box_clasp.measured_apart(width, karat)` gives (failing, sheet line). Holds at 18k; at 14k, 21k,
   22k the cast tongue is said not to hold (its spring must be cold worked sheet). The line bracelet casts it.
-
 - rg154's auto band (`shank_star`): the bright cut left the band's corner as a 0.095 fin beside every row stone. Cut off
   along the row (`_edge_cuts`, on the band's solid only); smallest rim 0.179, US 3-13. `cad/test_shank_star_lip`.
   Not a fin, not mended: at US 4 a leaf edge leaves a 0.01 air slit against the band's side.
+- Plain 1.3 band light turned 4.5 deg (my carry-out): air widened one voxel, 1.8 deg, same 6.8 % saved.
 - pave_dome "slits": closed, nothing changed. Seat session's meridional cuts at US 6 (0.404 x 0.007) reproduced; they lie
   on the joint of two liner pieces (a 0.007 width step, metal on one side only) and vanish 0.002 deg to either side.
