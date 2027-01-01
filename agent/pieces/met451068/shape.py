@@ -116,8 +116,8 @@ def _solid(points, faces) -> M:
 
 
 # ---- hook: drawn wire
-TUBE_TOP, SEATED = 55.65, .5                       # how deep the hook sits in the tube
-LINE = [(0, 55.16), (0, 55.8), (.2, 56.4), (.83, 56.93), (2.42, 57.43), (3.7, 57.99), (4.97, 59.1), (5.77, 60.76), (6.06, 63.09),
+TUBE_TOP, SEATED, FOOT_R = 55.65, 2.0, .36                       # how deep the hook sits in the tube
+LINE = [(0, 53.4), (0, 54.3), (0, 55.16), (0, 55.8), (.2, 56.4), (.83, 56.93), (2.42, 57.43), (3.7, 57.99), (4.97, 59.1), (5.77, 60.76), (6.06, 63.09),
         (5.61, 65.42), (4.33, 67.65), (2.42, 69.31), (-.06, 70.23), (-2.68, 69.58), (-4.75, 67.91), (-6.02, 65.72), (-6.47, 63.54),
         (-6.34, 61.22), (-5.39, 59.37), (-3.31, 57.79)]
 SCALE = size('length') / 70.85                     # the readings above and below were taken at 70.85 mm
@@ -128,7 +128,8 @@ def hook() -> M:
     p = np.array(splev(np.linspace(0, 1, 140), t)).T
     p = np.c_[p[:, 0], 0 * p[:, 0], p[:, 1]]
     out = add(M.hull(ball(a, WIRE / SCALE / 2) + ball(b, WIRE / SCALE / 2)) for a, b in zip(p[:-1], p[1:]))
-    return out.trim_by_plane((0, 0, 1), TUBE_TOP - SEATED)                 # sawn flat: it stands on the floor of its hole
+    foot = M.cylinder(SEATED + .01, FOOT_R, FOOT_R, 64).translate([0, 0, TUBE_TOP - SEATED])           # filed thin: a wall of .3 stays round it
+    return out.trim_by_plane((0, 0, 1), TUBE_TOP) + foot
 
 
 # ---- top: tube, pierced ball, neck
@@ -182,7 +183,7 @@ def top() -> M:
     out += grains(c, up, 2.56, 20, .25)
     out += rev([(0, 48.7), (1.3, 48.7), (1.12, 49.0), (1.02, 49.3), (1.0, 49.9), (.7, 49.9), (.7, 50), (0, 50)]) + tube()
     out += rev([(.6, 43.1), (1.3, 43.1), (1.3, 44.6), (.6, 44.6)]) + key(42.3, 43.4, 1.3) - rod((0, 0, 43.5), up, 3.4, .66)
-    return out - rod((0, 0, TUBE_TOP), up, 2 * SEATED, WIRE / SCALE / 2 + .05)                       # room for the solder
+    return out - rod((0, 0, TUBE_TOP), up, 2 * SEATED, FOOT_R + .03)                       # room for the solder
 
 
 def key(z0: float, z1: float, r: float) -> M:
@@ -256,22 +257,24 @@ TWISTS_LOW = [C, C, B, C, B, C, B, B]              # herringbone
 def upper_cage() -> tuple[M, tuple[M, M]]:
     out, places = _cage((5.335, 34.58), (2.2, 42.2), UP, .947, -.3, 1.68, TWISTS_UP, .64, np.random.default_rng(SEED))
     out += rev([(1.5, 41.4), (2.25, 41.4), (2.2, 42.3), (2.1, 43.3), (2.02, 43.75), (1.85, 44.0), (1.35, 44.0), (1.35, 43.1), (1.05, 43.1), (1.05, 42.4), (1.5, 42.4)])
-    out += ring((0, 0, 43.72), (0, 0, 1), 2.0, .2, 1.0)
+    turn = 2 * np.pi / 15
+    bead = lambda a: np.array([2.0 * np.sin(a), -2.0 * np.cos(a), 43.72])
+    out += add(M.hull(ball(bead(k * turn), .2) + ball(bead((k + .55) * turn), .2)) for k in range(15))                 # long beads, as on the photo
     return out, places
 
 
 def lower_cage() -> M:
-    out, _ = _cage((4.85, 25.6), (2.4, 17.4), LOW, 1.3, .35, 1.95, TWISTS_LOW, .5, np.random.default_rng(SEED + 1))
+    out, _ = _cage((4.85, 25.6), (2.4, 17.4), LOW, 1.3, .35, 2.25, TWISTS_LOW, .5, np.random.default_rng(SEED + 1))
     return out + rev([(1.0, 16.9), (2.25, 16.9), (2.4, 17.3), (2.5, 18.3), (1.75, 18.3), (1.7, 17.7), (1.0, 17.7)])
 
 
 # ---- cup: uneven pinched folds, as cloth is gathered
 WAIST = 30.35
-PROFILE = [(34.2, 5.55), (33.5, 6.0), (32.5, 6.85), (31.6, 7.6), (30.8, 7.98), (30.0, 8.05), (29.3, 7.85), (28.6, 7.3), (27.6, 6.5), (26.7, 5.6), (25.9, 5.1)]
+PROFILE = [(34.2, 5.55), (33.5, 6.0), (32.5, 6.85), (31.6, 7.5), (30.8, 7.95), (30.25, 8.17), (29.3, 7.72), (28.6, 7.2), (27.6, 6.5), (26.7, 5.6), (25.9, 5.1)]
 SEEN = [-77, -63, -52, -41, -31.8, -19.3, -7.5, 3.7, 14.9, 25.9, 34, 45.9, 55.5, 69.9]      # the folds at the waist, read on the photo
 
 BEDS = (33.54, 5.82), (26.67, 5.48)                 # height and radius of the smooth wire under the upper rope and over the lower one
-FURROW, SOFT, FLAT = (.62, .46), .15, 4.0           # its depth at the belly and by the ropes, how round its bottom is, mm, and how flat the ribs' backs are
+FURROW, SOFT, BACK, FOLD = (.62, .46), .05, .5, .14   # a pleat's depth at the belly and by the ropes, how round its edges are, mm, its flat back as part of its width, and how round the fold at the widest line
 
 
 def folds() -> np.ndarray:
@@ -285,14 +288,13 @@ def folds() -> np.ndarray:
 
 
 def cup(wall: float, rope_ends: tuple[M, M]) -> M:
-    """Full round ribs side by side from rope to rope; the furrow between two is as soft and as deep all the way, a little deeper at the belly."""
+    """Pleats of folded sheet from rope to rope: flat backs with crisp edges, a V between two, all broken in one fold at the widest line."""
     gaps, knobs = rope_ends
     z = np.linspace(25.9, 34.2, 260)
     far = np.arange(25.9 - 2, 34.2 + 2, .01)                                     # its bend runs on evenly: a mirror shows every jump in it
     read_ = PchipInterpolator(*np.array(PROFILE[::-1]).T)
     ends = np.where(far < 25.9, read_(25.9) + (far - 25.9) * read_(25.9, 1), np.where(far > 34.2, read_(34.2) + (far - 34.2) * read_(34.2, 1), read_(np.clip(far, 25.9, 34.2))))
-    r = np.interp(z, far, nd.gaussian_filter1d(ends, 42))
-    r += (8.05 - r.max()) * np.exp(-((z - 30.0) / 1.6) ** 2)
+    r = np.interp(z, far, nd.gaussian_filter1d(ends, FOLD / .01))
     dive = np.clip((z - 33.2) / .6, 0, 1)
     r -= .2 * dive * dive * (3 - 2 * dive)                                       # the ribs end under the rope, not through the band
     m = 2160
@@ -308,7 +310,7 @@ def cup(wall: float, rope_ends: tuple[M, M]) -> M:
         n = np.clip(np.searchsorted(mid, at_, side='right') - 1, 0, len(a) - 1)
         x = np.abs(2 * (at_ - mid[n]) / (mid[n + 1] - mid[n]) - 1)               # 0 on a rib's back, 1 in the furrow
         deep = FURROW[1] + (FURROW[0] - FURROW[1]) * np.exp(-((z[k] - 29.9) / 1.3) ** 2)
-        dent[k] = nd.gaussian_filter1d(deep * x ** FLAT, SOFT / (r[k] * 2 * np.pi / m), mode='wrap')
+        dent[k] = nd.gaussian_filter1d(deep * np.clip((x - BACK) / (1 - BACK), 0, 1), SOFT / (r[k] * 2 * np.pi / m), mode='wrap')
     outer = r[:, None] - dent
     inner = _inside(outer, z, 2 * np.pi / len(th), wall)
     def skin(q):
@@ -346,9 +348,9 @@ def _closed(p: np.ndarray, ends=None) -> M:
 
 
 # ---- drop: 6, 3 and 3 beads pressed together round a bored stem, a barrel bead, grains
-ROW6 = dict(at=(-40, 21, 80, 141, 200, 260), R=2.5, z=14.2, r=1.95, ring=1.72, boss=1.05, down=24, cave=.94, deep=.72, room=1.5, grains=20, grain=.265)
+ROW6 = dict(at=(-40, 21, 80, 141, 200, 260), R=2.65, z=14.2, r=1.95, ring=1.685, boss=1.25, down=24, cave=1.12, deep=.72, room=1.5, grains=20, grain=.265)
 THREE_BALLS = (-52, 68, 188)
-ROW3 = dict(at=(-3, 102, -130), R=1.2, z=10.35, r=1.85, ring=1.62, boss=.98, down=28, cave=.94, deep=.6, room=1.25, grains=18, grain=.275)
+ROW3 = dict(at=(-3, 102, -130), R=1.2, z=10.35, r=1.85, ring=1.625, boss=1.2, down=28, cave=1.04, deep=.6, room=1.25, grains=18, grain=.275)
 
 
 def first(a: float) -> float:
@@ -356,7 +358,7 @@ def first(a: float) -> float:
     return float(np.radians(a * 7.3 % 23))
 
 
-def _bossed(row: dict) -> tuple[M, M]:
+def _bossed(row: dict, light: bool) -> tuple[M, M]:
     """The row's beads, each a drum with a boss in a raised ring, and the hollows that open into the stem's bore."""
     solid, hollow = [], []
     for a in row['at']:
@@ -367,12 +369,13 @@ def _bossed(row: dict) -> tuple[M, M]:
         solid += [M.hull(ball(c, row['r']) + rod(face, n, .1, row['ring'] - .12)), rod(face + n * .1, n, .4, row['ring'] - .18, row['ring'] - .13),
                   ball(face + n * .25, row['boss']), grains(face + n * .27, n, row['ring'] - .2, row['grains'], row['grain'], first(a)),
                   *(ring(c + n * k, n, (row['r'] ** 2 - k * k) ** .5, .17, hand=h) for k, h in ((.78, 1), (.36, -1)))]
-        hollow += [ball(c, row['cave']), ball(c + n * row['deep'], row['cave'] - .06), rod(c * [.5, .5, 1], [*c[:2], 0], row['R'], min(.5, row['cave']))]
+        cave = row['r'] - .67 if light else row['cave']
+        hollow += [ball(c, cave), ball(c + n * row['deep'], min(cave - .06, 1.1)), ball(face + n * .25, row['boss'] - .65), rod(c * [.5, .5, 1], [*c[:2], 0], row['R'], min(.5, row['cave']))]
     return add(solid), add(hollow) + M.cylinder(1.4, row['room'], row['room'], 64, True).translate([0, 0, row['z']])
 
 
-def drop() -> M:
-    (six, six_in), (three, three_in) = _bossed(ROW6), _bossed(ROW3)
+def drop(light: bool = False) -> M:
+    (six, six_in), (three, three_in) = _bossed(ROW6, light), _bossed(ROW3, light)
     out = six + three + rev([(0, 5.3), (1.1, 5.3), (1.17, 6), (1.17, 9), (1.3, 10), (1.75, 12), (1.9, 16.9), (0, 16.9)])
     out += add(ball(at(a) * 1.4 + [.25, 0, 6.75], 1.24) for a in THREE_BALLS)
     out += rod(at(-10) * 3.5 + [0, 0, 16.1], at(-10) + [0, 0, .12], .5, 1.1) + rod(at(-10) * 2.6 + [0, 0, 16.0], at(-10), 1.8, .5)
@@ -384,9 +387,9 @@ def drop() -> M:
     out += rev([(0, .5), (.45, .5), (.75, 2.0), (.95, 2.5), (1.0, 3.05), (0, 3.05)]).translate(lean) + ball(lean + [0, 0, .54], .54)
     out += add(ball(at(51.4 * k + 12) * .93 + lean + [0, 0, 2.05], .4) for k in range(7))
     out += add(ball(at(90 * k + 40) * .6 + lean + [0, 0, 1.35], .38) for k in range(4))
-    out += key(16.4, 17.8, 1.6)
+    out += M.cylinder(1.1, 1.5, 1.5, 96).translate([0, 0, 16.7]) + key(16.4, 17.8, 1.7)          # the lower cage slips over this collar
     out = add(p for p in out.decompose() if p.volume() > 0)                # pockets shut in between the beads are gold, not air
-    out -= six_in + three_in + rod((0, 0, 13.2), (0, 0, 1), 9.2, .85) + M.cylinder(3, .5, .5, 48).translate([0, 0, 6.2])
+    out -= six_in + three_in + rod((0, 0, 13.5), (0, 0, 1), 9.8, .85) + M.cylinder(3, .5, .5, 48).translate([0, 0, 6.2])
     return out - add(ball(at(a) * 1.4 + [.25, 0, 6.75], .58) + rod(at(a) * .7 + [.12, 0, 6.75], at(a) + [.18, 0, 0], 1.4, .5) for a in THREE_BALLS)
 
 
@@ -402,7 +405,7 @@ def _drawn(light: bool) -> dict[str, M]:
     """Each part as it is drawn, in its place, from the top; they sink into each other where they are soldered."""
     high, gaps = upper_cage()
     parts = dict(hook=hook(), top=top(), upper_cage=high, cup=cup(WALL['light' if light else 'standard'] / SCALE, gaps),
-                 lower_cage=lower_cage(), drop=drop())
+                 lower_cage=lower_cage(), drop=drop(light))
     return {k: m if k == 'hook' else _closed_up(m.simplify(.0002 if k == 'cup' else .0006)) for k, m in parts.items()}                # coarser tears the cup's highlights and flattens the grains
 
 
