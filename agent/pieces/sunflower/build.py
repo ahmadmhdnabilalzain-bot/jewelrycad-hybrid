@@ -421,11 +421,13 @@ def shank(strip) -> list:
     # rule: the wires close the outside, so the band is 1.0 deep (final_check). Three webs join the two layers on the sides, and a
     # wall behind each rim does it at the bottom
     face = w - .34                                        # clear of the ovals' backs (a slit there is too fine to print), well inside the outermost wire
-    webs = [(f * (w - .36 - .26 * back(t) / SET_BACK), .21, side, .30) for f in (-.5, 0, .5) for side in ((gap(t) > .46) & (np.cos(t) > -.5) & (t < np.pi), (gap(t) > .46) & (np.cos(t) > -.5) & (t > np.pi))]       # not where the sheet lies on the bars anyway
-    webs += [(sg * (face + .08), .24, np.abs(t - np.pi) < np.radians(SET_DEG + 16), .29) for sg in (1, -1)]          # over the rim, where nobody sees it; beside it shows no more than one lattice bar's width
+    row = (w - .36 - .26 * back(t) / SET_BACK) / 4            # from one long wire to the next
+    thick_web = np.minimum(.21, row - .15 - .21)               # 0.42 where there is room: 0.21 stays open beside it, or the slot is too fine to print
+    webs = [(f * (w - .36 - .26 * back(t) / SET_BACK), thick_web, side, .30) for f in (-.5, 0, .5) for side in ((gap(t) > .46) & (np.cos(t) > -.5) & (t < np.pi), (gap(t) > .46) & (np.cos(t) > -.5) & (t > np.pi))]       # not where the sheet lies on the bars anyway
+    webs += [(sg * (face + .08), .24 + 0 * t, np.abs(t - np.pi) < np.radians(SET_DEG + 16), .29) for sg in (1, -1)]          # over the rim, where nobody sees it; beside it shows no more than one lattice bar's width
     for y, half, on, foot in webs:
         out = shank_rail(t) - .06
-        top = np.stack([rad * out[:, None] + [0, 1, 0] * (y + e)[:, None] for e in (-half, half)], 1)
+        top = np.stack([rad * out[:, None] + [0, 1, 0] * (y + e * half)[:, None] for e in (-1, 1)], 1)
         parts.append(plate(top[on], (-(out - RB - foot)[:, None, None] * rad[:, None])[on]))
     # photo: one solid bar across the bottom; it is also where the ring is sized
     w1 = shank_half_width(np.pi)
