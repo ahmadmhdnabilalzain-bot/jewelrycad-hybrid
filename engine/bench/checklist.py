@@ -956,7 +956,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         notes.append('no stones seen in the photo')
     if counted:
         notes.append(f'stones: {counted}')
-    notes += split.said(sent, reasons)
+    notes += split.said(sent, reasons) + (swivel.remarks(metal, findings, order) if order.swivel else [])
     notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes + turned
     notes += holes['notes'] + near + soft + [f'{who}{line}' for who, report in poured for line in report['risky']]
     # a piece cast in parts has no measures of the whole: each casting's short cuts are its own
