@@ -14,7 +14,7 @@ figure left out the cut, style or process it holds for.
 
 ## Pairs found in this hunt
 
-`tools/test_knowledge_one_number.py` sweeps every decision row for the first nine; it was red on all nine (c363e3c).
+`tools/test_knowledge_one_number.py` sweeps every decision row for the first nine; it was red on all nine (c363e3c), and on two added for the claw and the skill line.
 
 | pair or row | figures | holds, why | state |
 |---|---|---|---|
@@ -31,8 +31,8 @@ figure left out the cut, style or process it holds for.
 | `spinner_ring_build` / `moving_clearance` | gap 0.15 / 0.3 least | both: 0.15 is assembled, 0.3 cast in place | mended: says "assembled" |
 | `ear_hoop_tube` / `hollow_or_solid` | wall 0.3 / 0.6-0.8 least | 0.3 is drawn tube, not cast | mended: says so |
 | `seat_size_against_the_stone` / `claw_over_girdle_edge` | claw over the girdle 0.15 mm / 0.5 x claw | 0.5 (designer files) with no notch; 0.15 is Stuller's notched model | mended: each case named |
-| `claw_over_girdle_edge` / `engine/seats.py` `prong_girdle_overlap` | 0.5 x claw / code places claws at 1/3 | not settled; designer files say 0.5 | **asked**: no code changed |
-| `agent/skills/weight.md` / `wide_band_size` | half a size from 5-6 mm / quarter from 6 | the row; the skill line quotes shops | **asked**: the other session's file |
+| `claw_over_girdle_edge` / `engine/seats.py` `prong_girdle_overlap` | 0.5 x claw / code places claws at 1/3 | one measure (reach over the girdle = seat depth): a third, never over half | mended on the lead's word; no code changed |
+| `agent/skills/weight.md` / `wide_band_size` | half a size from 5-6 mm / quarter from 6 | equal grade: quarter from 6, half from 8, as advice | mended: the skill line points to the row |
 | `wax_printed_minimums`, `printed_pattern_minimums`, `casting_and_finishing`, `platinum_casting` | claw 0.45 / 0.5 / 0.55-0.70 / 0.7-0.8 | all: bureau pattern, our print, by karat, platinum | left: condition stated |
 | `resin.cupping.drain` (csv) / `hollow_or_solid` | drain 2.5 / 2.0 | both: resin cup while printing, hole for investment | left |
 
