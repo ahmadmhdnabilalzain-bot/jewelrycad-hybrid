@@ -2,9 +2,11 @@
 
     PYTHONPATH=engine uv run --no-sync python handover/night/wax_floors.py piece.stl
 
+"held" is the number of ends that run on into more metal, or of thicker pieces beside the stretch where that is more
+(thickness alone read 0 for a strut between two thin knots).
+
 A tool, not a check: nothing in sign_off calls it, and it refuses nothing (1 to 30 minutes a piece). Its table of the
-stored pieces and the source rows are in wax_floors.md beside it. "held 0" means only that no sample of floor thickness
-lies within 0.3 mm of the patch: it is NOT proof that the stretch is loose.
+stored pieces and the source rows are in wax_floors.md beside it. Neither count is proof: look at the place.
 """
 from __future__ import annotations
 
@@ -21,8 +23,12 @@ import castability as C
 C.through.__defaults__ = (-0.9, 2_000, None)          # smaller batches: the large pieces ran out of 15 GB
 
 
+KNOT_X = 1.2          # a piece this much thicker than the stretch holds it
+RUN_MM = 1.5          # past a stretch's end, plus its thickness: further than any tip reaches, so the metal runs on
+
+
 def holders(F, idx, floor):
-    """The thicker metal the patch runs into: groups of samples at least `floor` thick beside it."""
+    """The thicker metal beside the patch: groups of samples at least `floor` thick within 0.3 of it."""
     P=F['P']; some=idx[::max(1,len(idx)//3000)]
     hit=np.zeros(len(P),bool)
     for a in range(0,len(some),500):
@@ -35,7 +41,53 @@ def holders(F, idx, floor):
     lab=connected_components(coo_matrix((np.ones(len(pairs)),(pairs[:,0],pairs[:,1])),shape=(len(n),len(n))),directed=False)[1]
     return [P[n[lab==k]] for k in range(lab.max()+1) if (lab==k).sum()>=4]
 
-def places(bodies, F, floor):
+def runs_on(mesh, beside, F, idx):
+    """How many of the patch's two ends run on into more metal, thick or thin: a joint of an open frame is no thicker
+    than its bars. Walked face to face over the casting's own surface, forward of the end only, so that a hair of air
+    is never jumped; a free tip gives out before RUN_MM plus a thickness."""
+    mid=F['P'][idx]-F['N'][idx]*F['T'][idx,None]/2
+    u=mid-mid.mean(0)
+    axis=np.linalg.svd(u,full_matrices=False)[2][0]
+    along=u@axis
+    long=float(np.ptp(along))
+    if long<=0: return 0
+    far=RUN_MM+float(np.median(F['T'][idx]))
+    corners=mesh.vertices[mesh.faces]
+    held=0
+    for s, ahead in ((along, axis), (-along, -axis)):
+        end=s>=s.max()-0.15*long
+        behind=(s<s.max()-0.25*long)&(s>=s.max()-0.5*long)
+        tip=mid[end].mean(0)
+        if behind.any():
+            ahead=tip-mid[behind].mean(0)
+            ahead=ahead/np.linalg.norm(ahead)
+        tip=tip+ahead*(s.max()-s[end].mean())
+        some=idx[end][::max(1,int(end.sum())//40)]
+        front=list(set(mesh.nearest.on_surface(F['P'][some])[2].tolist()))
+        seen=set(front)
+        while front:
+            away=corners[front]-tip
+            forward=away@ahead > -0.3
+            if (forward & (np.linalg.norm(away,axis=2)>far)).any():
+                held+=1
+                break
+            near_end=(away@ahead > -0.3 - 0.15*long).any(1)     # long faces: step about within the end band to set off
+            front=[n for f, on in zip(front, near_end) if on for n in beside[f] if n not in seen]
+            front=list(set(front))
+            seen.update(front)
+    return held
+
+
+def neighbours(mesh):
+    """For each face, the faces that share an edge with it."""
+    out=[[] for _ in range(len(mesh.faces))]
+    for a, b in mesh.face_adjacency.tolist():
+        out[a].append(b); out[b].append(a)
+    return out
+
+
+def places(bodies, F, mesh, floor):
+    beside=neighbours(mesh)
     out=[]
     for p in C._face_patches(bodies, F, floor, 0.5, [(0.0, 20.0)])[0]:
         idx=p['idx']; Q=F['P'][idx]; u=Q-Q.mean(0)
@@ -48,7 +100,7 @@ def places(bodies, F, floor):
             span=float(cKDTree(held[0]).query(Q)[0].max())
         else: span=ext[0]
         kind='wire' if ext[1] < 2.5*p['mm'] else 'wall'
-        out.append({'mm':round(p['mm'],2),'len':round(span,1),'held':len(held),'kind':kind,'width':round(ext[1],1),'at':np.round(C.patch_place({'P':F['P'],'T':F['T']},idx,p['mm']),1).tolist()})
+        out.append({'mm':round(p['mm'],2),'len':round(span,1),'held':max(len(holders(F, idx, min(floor, KNOT_X * p['mm']))), runs_on(mesh, beside, F, idx)),'kind':kind,'width':round(ext[1],1),'at':np.round(C.patch_place({'P':F['P'],'T':F['T']},idx,p['mm']),1).tolist()})
     one=[]                                  # a wall's two faces are one place
     for r in sorted(out, key=lambda r: -r['len']):
         if not any(np.linalg.norm(np.subtract(r['at'],o['at'])) <= r['mm']+0.3 and abs(r['len']-o['len'])<=0.25*o['len']+0.3 for o in one):
@@ -68,7 +120,7 @@ def read(path) -> list[dict]:
     m = trimesh.load(path)
     _, bodies, _ = C._read_solid(np.asarray(m.triangles), 1.0, None, False, False)
     F = C.thickness_field(bodies)
-    rows = places(bodies, F, 1.0)
+    rows = places(bodies, F, m, 1.0)
     for r in rows:
         r.update(breaks(r))
     rows = [r for r in rows if r['len'] >= 2 * r['mm'] and (r['printed'] or r['injected'])]
