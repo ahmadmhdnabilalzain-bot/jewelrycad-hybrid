@@ -42,3 +42,6 @@ The number tests read `knowledge/decisions` only; the csv, md and skill files we
 size-up, flask wall, gypsum, claw overlap and wire gauge, not for every quantity. Pairs that differ in words only
 ("touching" against "0.1") are found by reading, not by the test: walls, gaps, claws, beads, prongs, bezels and weights
 were read once, by me, one grader.
+
+Second pass (chain, extender and anklet lengths, hinge pins, flask temperatures, decision rows only): the figures differ
+by piece or alloy and each row says which. Nothing mended.
