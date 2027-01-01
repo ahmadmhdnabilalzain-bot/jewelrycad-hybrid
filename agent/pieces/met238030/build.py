@@ -1143,7 +1143,7 @@ def build(photo: Path, light: bool = False) -> piece.Piece:
     eyes = [Eye.on(px) for px in traced.EYES]
     metal, as_set = (seats.manifold_to_trimesh(outer_shell(union([head, *(back_lip(e, angle) for e in eyes)]))) for angle in (0.0, LIP_ANGLE))
     order = checklist.Order('brooch', '18k', 'yellow', design='met238030', stone='cz', wall_mm=CUPS,
-                            hollow='the cups of the shells round the stones; the bowl of the head is 0.55 mm and more away from the stones',
+                            hollow='the cups of the shells round the stones; not the bowl of the head, 0.52 mm and more',
                             pin=replace(pin.record, at=tuple(round(v, 6) for v in pin.record.at)))
     return piece.Piece(metal, stones(), order, the_camera(), [final_check.ReadStones('centre', 'cabochon', 2, STONE)],
                        findings=pin.findings(), remarks=REMARKS, as_set=as_set,
@@ -1163,7 +1163,9 @@ REMARKS = (
     'the stones go in. Turn it in over the back with a burnisher, a little at a time and from opposite sides, until it lies 0.23 mm over the stone all round, no further: the bend then stretches the gold by about 19 % (by formula, not tried). '
     'No torch, no laser, no solder once the stones are in. Do a trial on a spare stone. To take a stone out, lift the lip from behind with a thin blade; '
     'bent back and forth it hardens and may crack: anneal it while the stone is out',
-    'the thinnest gold, 0.27 mm, is at the tops of the shells round the stones: no polishing there, only a light hand burnish',
+    'the thinnest gold, 0.27 mm, is at the tops of the shells round the stones: no polishing there, only a light hand burnish. '
+    'The bowl of the head itself is 0.68 mm thick in the standard weight and 0.55 mm in the light one; its thinnest place is behind one nostril, '
+    '0.53 and 0.52 mm; beside the stones it is cut back for the lips',
     'finish, in this order: etch or fine blast the sheets matt first, then brush or hand-burnish only the tops of ropes, wires, lips and '
     'grains; no polishing wheel and no long tumbling, they round the ropes off; no granulation on the sheets',
     'the pin stem is bent at the bench to its spring, so that it presses into the catch',
