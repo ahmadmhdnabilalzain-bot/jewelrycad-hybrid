@@ -202,17 +202,7 @@ def plan(width: float, karat: int = 18, length: float | None = None, height: flo
             low = -W / 2 + wall + CLEARANCE  # the wall moved out: left behind, the tongue slid sideways off its catch
             guide = (low, low + GUIDE_MIN)
     top = W / 2 - wall - stack(flex)
-    if not length and flex.strain > strain_limit(karat):  # spring_length() reckons with a base leaf of LEAF_T; one
-        return _lengthened(width, karat, height, L)       # thickened to fill the box asks for a longer box
     return Plan(W, H, L, wall, lip, flex, W / 2 - wall - CLEARANCE - PRESS, (top - t_base, top), guide, tuple(grown))
-
-
-def _lengthened(width: float, karat: int, height: float | None, short: float) -> Plan:
-    """The shortest box, 0.1 by 0.1 from `short`, whose spring as built stays under strain_limit()."""
-    L = round(short + 0.1, 1)
-    while plan(width, karat, L, height).flex.strain > strain_limit(karat):
-        L = round(L + 0.1, 1)
-    return plan(width, karat, L, height)
 
 
 def _box_solid(p: Plan) -> tuple[m3d.Manifold, m3d.Manifold]:
