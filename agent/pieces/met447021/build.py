@@ -129,15 +129,18 @@ SEAT, SEAT_ABOVE = -1.10, -0.90         # the flat the petals' stones lie on; th
 EDGE, RIM_STEEP = 0.3, 48              # a flat stone's upright side, and the sloping rim cut all round above it, degrees
 HIDDEN = size('gold over a stone\'s edge')     # every stone is this much larger all round than the photo shows it: the gold covers that
 OVER = 0.15                            # the tray's floor ends this far over a flat stone's upright side
+OVER_AT = {'petal 6': 0.18, 'petal 12': 0.18, 'bud': 0.2}     # and here, where a dent in the outline takes the upright side higher
+HELD_AT = {'petal 7': 0.45}            # as CABOCHON_HELD
 CABOCHON_HELD = 0.42                   # and this far over a domed stone's back
-LIFT, LIFT_WIDE = size('raised lip'), 0.34             # the lip cast round every stone on that floor: the setter pushes it over the edge
+LIFT, LIFT_WIDE = size('raised lip'), 0.36             # the lip cast round every stone on that floor: the setter pushes it over the edge
 PUSHED = -0.01                         # what is left of it when it is pushed over: a shallow burnished hollow
 RUN, RUN_ABOVE = 0.3, 0.3              # a tray's floor rises this much a mm away from the stone: the petals', the bud's and the leaves'
 RIM, RIB = 0.45, 0.28                  # the flower's edge, and the ribs' tops
 LEAN = 0.5                            # the trays' sides slant: mm out for a mm up
 BACK, BELLY = -size('back at its deepest'), -0.7             # the deepest place of the domed back, and where the flower is widest
 COLLET_TOP, COLLET_SEAT = 0.66, -0.33
-COLLET_LOW = COLLET_SEAT + CABOCHON_HELD           # the collar's height at the stone: one slope from there to its crest
+COLLET_LOW = 0.4                       # the collar's height at the stone, where a scoop's middle still touches well above its widest line: one slope from there to its crest
+CENTRE_HIDDEN = 0.16                   # the large stone draws in slowly: the gold goes this far over its widest line
 COLLET_SIDE = 0.08                     # its outside is nearly upright, as its shade on the photo shows: mm out for a mm down
 COLLET_FOOT = 0.07                     # how much wider than its crest it stands on the trays' floor
 ROOM = 0.32                            # a tray's rim stands at least this far off its stone, for the pusher
@@ -243,6 +246,7 @@ class Pod:
     round: float = 0.25                # of the front edge
     power: float = 2.0
     swell: float = 0.0                 # the face rises this much towards its middle
+    kept: bool = False                 # nothing stands outside the outline: a sharp tip's dome runs past it else
 
     @cached_property
     def box(self) -> np.ndarray:
@@ -256,6 +260,8 @@ class Pod:
         g = np.maximum((u ** self.power + w ** self.power) ** (1 / self.power), 1e-6)
         slope = np.hypot((u / g) ** (self.power - 1) * rise, (w / g) ** (self.power - 1) / deep)
         dome = np.where(w > 0, (g - 1) / np.maximum(slope, 0.08), d)
+        if self.kept:
+            dome = np.maximum(dome, d)
         return smooth_max(dome, p[:, 2] - self.top - self.swell * (1 - np.clip(u, 0, 1) ** 2), self.round)
 
 
@@ -467,7 +473,7 @@ def body(lift: float = LIFT) -> tuple:
     leaves = [closed(LEAF_L, 0.02), pointed(LEAF_R, 0.02)]
     stones = {s.name: s for s in placed()}
     work = [Stroke(Pod(flower, 0.0, BELLY, BACK, power=2.2))]
-    low = {s.name: s.seat + (0.01 + EDGE + OVER if s.facets else CABOCHON_HELD) for s in placed()}
+    low = {s.name: s.seat + (0.01 + EDGE + OVER_AT.get(s.name, OVER) if s.facets else HELD_AT.get(s.name, CABOCHON_HELD)) for s in placed()}
     beds = {s.name: Plan(s.area()) for s in placed()[1:]}
     bud_stone = next(s for s in placed() if s.name == 'bud')
     for c in trays():
@@ -480,7 +486,7 @@ def body(lift: float = LIFT) -> tuple:
         work.append(Stroke(Limb([(*at, ARCH_TOP - ARCH_R) for at in mm(px)], ARCH_R), blend=0.25))
     pillows = [closed(PILLOW_L, 0.02), pointed(PILLOW_R, 0.02)]
     for area, pillow, name in zip(leaves, pillows, ('left leaf', 'right leaf')):
-        pod = (Stroke(Pod(Mound(area), 0.0, -0.7, BAR, power=4.0)), Stroke(Pod(Mound(pillow), -0.3, -0.7, -2.2, power=2.4), blend=0.3),
+        pod = (Stroke(Pod(Mound(area), 0.0, -0.7, BAR, power=4.0, kept=name == 'right leaf')), Stroke(Pod(Mound(pillow), -0.3, -0.7, -2.2, power=2.4, kept=name == 'right leaf'), blend=0.3),
                Stroke(Tray(Plan(area.buffer(-0.3)), low[name], stone=beds[name], run=RUN_ABOVE, lift=lift), 'cut', 0.12))
         work.append(Stroke(pod, blend=LEAF_NECK))
     # the bud and the waist under the bead: one body, the waist as deep as the bud's back and running into it
@@ -534,7 +540,7 @@ def pressed(man: m3d.Manifold) -> m3d.Manifold:
     """The same gold with every stone in and the edge round it pushed onto its slope, for the pictures. man: the
     gold without its raised lips, which are what is pushed over: no more gold is shown than is cast."""
     for s in placed():
-        inside = m3d.CrossSection([list(p) for p in [np.array(orient(s.area(-HIDDEN)).exterior.coords)[:-1].tolist()]])
+        inside = m3d.CrossSection([list(p) for p in [np.array(orient(s.area(-CENTRE_HIDDEN if s.name == 'centre' else -HIDDEN)).exterior.coords)[:-1].tolist()]])
         man -= m3d.Manifold.extrude(inside, 4).translate((0, 0, s.seat + 0.01))
         gem = seats.trimesh_to_manifold(export.gem_mesh(s.stone(), 160))
         grow = 1 + 0.03 / min(s.size)                  # a hair of air, as a real stone has: gold on its very faces draws it black
