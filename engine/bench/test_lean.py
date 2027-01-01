@@ -43,4 +43,21 @@ def claws_(reaches):
 assert refusal(claws_([0.15] * 4), [RND]) == [], refusal(claws_([0.15] * 4), [RND])
 said, = refusal(claws_([0.15, 0.15, 0.03, 0.15]), [RND])
 assert "stone 0" in said and "0.030 mm" in said and "0.066" in said, said      # faceted: 10 % of the crown run asks more
+
+# a stone put in from behind: its cast edge in front as any wall, and the lip turned in over its flat back
+BACK = export.Stone("cabochon", (8.0, 8.0), (0, 0, 0), (0, 0, 1), "bezel", (1, 0, 0), "agate", extra={"from_behind": True})
+FRONT = export.Stone("cabochon", (8.0, 8.0), (0, 0, 0), (0, 0, 1), "bezel", (1, 0, 0), "agate")
+gem8 = seats.trimesh_to_manifold(export.gem_mesh(BACK))
+def framed(front, behind):
+    tube = lambda r, z0, z1: (m3d.Manifold.cylinder(z1 - z0, 5.0, 5.0, 360) - m3d.Manifold.cylinder(z1 - z0, r, r, 360)).translate((0, 0, z0))
+    return seats.manifold_to_trimesh(tube(4.0 - front, 0.0, 1.6) + tube(4.02, -0.1, 0.1) + tube(4.0 - behind, -0.5, -0.03) - gem8)     # .03 clear of the back
+assert refusal(framed(0.25, 0.22), [BACK]) == [], refusal(framed(0.25, 0.22), [BACK])
+said, = refusal(framed(0.25, 0.02), [BACK])
+assert "over its back" in said and "0.160 asked" in said, said            # under the hold's grain: read as none
+said, = refusal(framed(0.25, 0.10), [BACK])
+by = float(said.split("its back reaches ")[1].split()[0])
+assert abs(by - 0.10) < 0.021, said
+assert refusal(framed(0.25, 0.02), [FRONT]) == []                         # set from the front: nothing is asked behind it
+said, = refusal(framed(0.05, 0.22), [BACK])
+assert "over its back" not in said and "0.050 mm" in said, said            # a good lip behind does not excuse the edge in front
 print("test_lean: OK")
