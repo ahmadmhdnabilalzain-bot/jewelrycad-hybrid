@@ -57,3 +57,11 @@ NUMBA_CPU_NAME=haswell`)
 - `claws.press` on met447021 (tray drawing of night-piece-8): refused, 1.90 mm3 of gold lost over 16 stones. Cause
   not found (a rim stops at the stone now, and a thick wall moves only 0.8 mm beside it). piece-1 is redrawing the
   collar, so not chased. Also open: press leaves small gaps where two stones' rims share a wall (genus 3 to 32).
+
+## Open, left on purpose (parts-2, 1 January)
+- Pressed claws (`as_set`) in the catalogue pictures: open, not built.
+- The lone candidate view search is left out: 4 to 6 s, no wrong fit known from it; to be added the day a real photo
+  shows one.
+- A ring with no size: `job.run_job` reads the photo at US 7 (`job.py` photo detail) and then refuses before anything
+  is built; `recommend`'s 17.32 is reached only by non-rings, which do not use it. The app asks for the size at
+  confirm. An order whose piece is `auto` is not checked by `contract.stage_build` (older pipeline).
