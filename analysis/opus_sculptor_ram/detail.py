@@ -361,10 +361,12 @@ def eyes(c, coarse, skin):
     form.skull(plain)
     bare = plain.f.copy()
     form.face(plain)
+    side = form.turn(plain)
+    plain.f, high, bare = form.turned(plain, plain.f, side), bare, form.turned(plain, bare, side)
     cut = form.block(coarse.step)
     cut.f = plain.f.copy()
     for v, (_, *deep) in form.EYE.items():
-        form.eye(cut, bare, v, *deep)
+        form.eye(cut, bare, v, *deep, high=high)
     for v, (_, *deep) in form.EYE.items():
         now, plain.f = plain.f, bare
         at = form.at(plain, v, np.vstack([form.TRENCH[v], form.duct(v)]))[0]
@@ -379,7 +381,7 @@ def eyes(c, coarse, skin):
         fine = lambda f: map_coordinates(gaussian_filter(f[less], BLUR / coarse.step), places, order=3).astype(np.float32)
         was = fine(cut.f)
         small.f = fine(plain.f)
-        form.eye(small, fine(bare), v, *deep, .6, at)
+        form.eye(small, fine(bare), v, *deep, .6, at, fine(high))
         even = gaussian_filter(small.f, .08 / c.step)          # the graver's own radius: slits at the foot of the trench fill, blades too thin to stand go; no other edge dulls
         small.f = np.clip(small.f, even - .03, even + .015)
         own = np.clip((.3 - np.abs(skin[box] - was)) / .15, 0, 1)

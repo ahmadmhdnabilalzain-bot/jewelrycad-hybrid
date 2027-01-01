@@ -111,9 +111,9 @@ BALL = {'L': [(511, 822), (514, 812), (523, 805), (543, 795), (563, 784), (587, 
         'R': [(723, 786), (747, 784), (767, 783), (797, 783), (820, 787), (827, 796), (826, 808), (818, 820), (803, 830), (780, 834), (760, 832), (742, 825), (728, 813), (721, 799)]}
 # the duct's middle line from the eye down and forward, and its width in the photo's pixels: a narrow line by hand, not two parallel edges
 DUCT = {'L': ([(510, 815), (497, 838), (482, 860), (460, 879), (438, 896), (418, 915)], [24, 21, 15, 12, 9, 3]),
-        'R': ([(820, 796), (837, 812), (856, 835), (874, 853), (892, 867), (907, 880)], [32, 34, 24, 17, 12, 3])}
+        'R': ([(820, 796), (837, 812), (858, 830), (876, 848), (893, 864), (907, 880)], [32, 36, 36, 28, 16, 3])}
 EYE = {'L': (1, .6, .45, .5), 'R': (-1, .2, .35, .5)}                    # side, mm the cut goes under the bare cheek, mm the ball's crown stands over it, mm the duct goes into the skin
-SEAT = {'L': 0., 'R': .68}                                              # mm the whole eye is set back into the head at its top, nothing at its lower edge: in this photo it lies on the skull's own ledge, and a ball measured from there stood .3 mm outside the brow
+SEAT = {'L': 0., 'R': .15}                                              # mm the whole eye is set back into the head at its top, nothing at its lower edge: in this photo it lies on the skull's own ledge, and a ball measured from there stood .3 mm outside the brow
 BED, MOAT = .24, .24                                                      # mm the cheek's side of the cut lies under the cheek, and its width beside the ball: it must cast and outlive the polish
 HOLLOW, LID = .3, .12                                                     # mm: how deep the brow's fold lies at most; how high the lid stands on the ball
 # the brow's edge, crisp: over the eye from the profile, from the corner inward to the bridge from the front photo. From it one plane, a little hollow, falls to the valley
@@ -163,7 +163,7 @@ def duct(v):
     return np.vstack([p + hand(13, .4), (p - hand(17, 1.9))[::-1]])
 
 
-def eye(c, bare, v, deep, proud, deeper, soft=1., near=None):
+def eye(c, bare, v, deep, proud, deeper, soft=1., near=None, high=None):
     """One eye as heights over the `bare` cheek (the field before anything folds): a ball that stands out of it, the cut only over it, under the brow,
     and in front of it, from there the duct. Behind and below the ball meets the cheek softly."""
     trench, ball = (full(v, q[v]) for q in (TRENCH, BALL))
@@ -183,20 +183,22 @@ def eye(c, bare, v, deep, proud, deeper, soft=1., near=None):
         return (cKDTree(o).query(px, workers=-1)[0] * mm * np.where(Shape(o).contains_points(px), 1, -1)).reshape(g.shape[:3])
 
     one, b = mm.reshape(g.shape[:3]), bare[box]
+    top = b if high is None else high[box]                   # the ball stands where the head was before its side turned: there the front photo shows its tip
     t, e, d = inside(trench), inside(ball), inside(tear)
     c0 = ball.mean(0)
     ahead = np.sign(tear[30, 0] - c0[0])
     long, up = np.ptp(ball, axis=0) / 2
     far = ((px - c0) / (long, up)).reshape(*one.shape, 2)
     back = np.clip((1.1 - far[..., 1]) / 2., 0, 1)
-    b = b + SEAT[v] * back * back * (3 - 2 * back)
+    top = gaussian_filter(top, .9 / c.step)                  # an even bed under the ball: the skull's ledge drew a facet on it
+    b, top = (q + SEAT[v] * back * back * (3 - 2 * back) for q in (b, top))
     open_ = np.clip(.42 - far[..., 1] + .8 * ahead * far[..., 0], 0, 1)                                 # 1 over the ball and before it, 0 behind and below
     open_ = open_ * open_ * (3 - 2 * open_)
     round_ = lambda s, r: np.sqrt(1 - (1 - np.clip(s / r, 0, 1)) ** 2)
     now = gaussian_filter(c.f[box], .12 / c.step)
     bed = BED / deep * round_(np.maximum(t, e + MOAT), .16)    # on the cheek's side a narrow cut with a crisp rim, corner to corner: the almond lies free all round
     a, n = np.maximum(round_(t, .4) * open_, bed), deeper * round_(d, .3)
-    a, n = (np.where(q > .02, s, -BAND) for q, s in ((a, b + deep * a), (n, now + n)))                       # the duct goes into the skin as it now is; both are one cut, its floors run into each other
+    a, n = (np.minimum(s, q - .02) for q, s in ((np.maximum(t, e + MOAT), b + deep * a), (d, now + n)))                       # the duct goes into the skin as it now is; both are one cut, its floors run into each other
     c.cut((box, np.clip(-np.maximum(a, n) - np.maximum(.5 - np.abs(a - n), 0) ** 2 / 2, -BAND, BAND)), .1 * soft)
     q = np.vstack([ball, ball[:1]]) - c0
     way = np.arctan2(q[:-1, 1], q[:-1, 0])
@@ -205,7 +207,7 @@ def eye(c, bare, v, deep, proud, deeper, soft=1., near=None):
     sunk = BED + max(deep - BED, 0) * open_                                                                        # the ball: one dome, from the cut's floor or from just under the cheek
     dome = (sunk + proud) * (1 - np.clip(u, 0, 1).reshape(one.shape) ** 2) ** .62 - sunk
     lid = LID * np.cos(np.clip((e - .17) / .17, -1, 1) * np.pi / 2) ** 2 * np.clip(-far[..., 1] * 1.6 - .1, 0, 1)    # its upper lid: a soft fold along the top
-    c.add((box, np.clip(np.maximum(-e, b - gaussian_filter(dome + lid, .05 / c.step)), -BAND, BAND)), .26 * soft)
+    c.add((box, np.clip(np.maximum(-e, top - gaussian_filter(dome + lid, .05 / c.step)), -BAND, BAND)), .26 * soft)
 
 
 def face(c):
@@ -248,11 +250,69 @@ def face(c):
         c.iron(at(c, v, end)[0], 1.9, .45)                   # and the brow over the eye out to its far end: the cut below it is the line there
 
 
+# the side of the face before and under each eye, three lines drawn in the profile and in the front photo: the lid's lower edge, the duct's far edge, its lower
+# rim. Where the two sight lines meet is the real depth; our skin stood .4 to .8 mm outside it, so the face turned sideways where it should look forward
+SIDE = {'R': [([(740, 757), (770, 765), (800, 770), (820, 772), (838, 779), (846, 792), (849, 803)], [(422, 715), (424, 744), (440, 757), (460, 772), (480, 788), (497, 801), (501, 806)]),
+              ([(893, 802), (890, 825), (888, 842), (896, 860), (906, 876)], [(522, 806), (525, 825), (528, 842), (531, 862), (533, 885)]),
+              ([(822, 848), (840, 857), (860, 867), (885, 882)], [(480, 824), (492, 838), (505, 850), (517, 862), (522, 872), (528, 890)])],
+        'L': [([(520, 781), (500, 792), (490, 803), (484, 818), (482, 835)], [(950, 750), (940, 768), (932, 784), (924, 797), (915, 808), (906, 818)]),
+              ([(480, 850), (465, 860), (450, 872), (435, 890)], [(903, 822), (899, 832), (890, 842), (883, 858), (877, 872), (873, 888)]),
+              ([(499, 868), (480, 884), (460, 897)], [(912, 836), (902, 848), (893, 860), (885, 872), (880, 882)])]}
+NEAR = 1.5                                                               # mm: how far round these lines the skin goes with them
+
+
+def turn(c):
+    """How far the skin moves across the head to lie on SIDE: mm along x for every (y, z) of the grid, one sheet per side. Nothing moves in the profiles."""
+    sheets = {}
+    y, z = (c.lo[i] + c.step * np.arange(c.f.shape[i]) for i in (1, 2))
+    for v, lines in SIDE.items():
+        where, move = [], []
+        for a, b in lines:
+            b = np.array(b, float)
+            skin = at(c, v, a)[0]
+            e, r = CAM[v].ray(full(v, np.array(a, float)))
+            for p, d in zip(skin, r):
+                w = p + d * np.linspace(-2, 2, 801)[:, None]
+                u = CAM['F'].project(w)[0]
+                line = full('F', b)
+                k = np.argmin(np.abs(u[:, 0] - np.interp(u[:, 1], line[:, 1], line[:, 0])))
+                where.append(p[1:]), move.append(w[k, 0] - p[0])
+        where, move = np.array(where), np.array(move)
+        print('side', v, 'moves mm', np.round(move, 2).tolist())
+        Y, Z = np.meshgrid(y, z, indexing='ij')
+        d = np.linalg.norm(np.stack([Y, Z], -1)[:, :, None] - where, axis=-1)
+        near = 1 / (d * d + .2) ** 2                                      # a long tail: with a short one the sheet broke off 2 mm away, a step across the cheek
+        m = (near * move).sum(-1) / near.sum(-1)
+        fade = np.clip(1 - (d.min(-1) - .2) / (2 * NEAR), 0, 1)
+        sheets[v] = gaussian_filter(m * fade * fade * (3 - 2 * fade), .25 / c.step).astype(np.float32)
+    return sheets
+
+
+def turned(c, f, sheets):
+    """The field `f` with each side's skin moved across by its sheet; the middle of the head stays."""
+    out = f.copy()
+    for v, m in sheets.items():
+        k = EYE[v][0]
+        rows = np.flatnonzero(np.abs(m).max(1) > 1e-3)
+        cols = np.flatnonzero(np.abs(m).max(0) > 1e-3)
+        r, s = slice(rows[0], rows[-1] + 1), slice(cols[0], cols[-1] + 1)
+        x = c.lo[0] + c.step * np.arange(f.shape[0])
+        part = np.flatnonzero(k * x > 1.)
+        w = np.clip((k * x[part] - 2.) / 2., 0, 1)
+        w = (w * w * (3 - 2 * w))[:, None, None]
+        i, j, l = np.meshgrid(part.astype(np.float32), np.arange(r.start, r.stop), np.arange(s.start, s.stop), indexing='ij')
+        steep = np.hypot(1, np.hypot(*np.gradient(m[r, s], c.step)))      # leaning skin: the field counts mm square to it
+        out[part[0]:part[-1] + 1, r, s] = map_coordinates(f, (i - w * m[r, s] / c.step, j, l), order=3, mode='nearest') / steep ** w
+    return np.clip(out, -BAND, BAND).astype(np.float32)
+
+
 def eyes(c):
     """Both eyes, last in the face; `detail.py` cuts them once more on its own fine grid."""
     bare = bare_cheek(c)
+    side = turn(c)
+    c.f = turned(c, c.f, side)
     for v, (_, *deep) in EYE.items():
-        eye(c, bare, v, *deep)
+        eye(c, turned(c, bare, side), v, *deep, high=bare)
 
 
 # from each nostril a channel runs down and in to a V: the pad between them stands proud, its flanks fall into the channels. Front photo, outer top to

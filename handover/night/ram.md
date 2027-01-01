@@ -32,7 +32,7 @@ Found in gold before signing and mended: a kink between right brow and horn, a h
 | g in 18k yellow | 66.1 | 51.9 with plugs |
 | `locks.finish` | closed, 1 body, 1 tooth (14 allowed) | closed, 1 body, 1 tooth (14 allowed) |
 | thinnest wall / spot / gap, mm | 1.17 / .97 / .36 | 1.24 / .95 / .39 |
-| casting check on its sprues | PASS as drawn, 2 of 4 orders (8 sprues) | PASS, 4 of 4 (5 sprues) |
+| casting check on its sprues | PASS as drawn, 2 of 4 orders (8 sprues) | PASS from the kept file 4 of 4; from the signed STL WARN 2 of 2 |
 | bare piece | flow WARN: 3 masses want a feeder | flow WARN: 2 |
 
 sha256 and the build line: NOTES.md there, point 10; run in this repository, not in a fresh clone.
@@ -45,8 +45,9 @@ sha256 and the build line: NOTES.md there, point 10; run in this repository, not
 
 ## Wrong or weak
 - Hair band more even than the photo's. Cobra's head softer. A short run of ribs fades under the right ear in the front view.
-- Near its limit the casting check on sprues turns on rounding: the same rods united in four orders gave light 4 passes, solid 2 (.76 mm3 at the nose tip, .63 behind the hood, limit .5). The form before, without these nostrils, failed 1 of 2. One PASS there proves little.
-- From the front the brow hides part of the viewer's-left eye; the photo shows the whole almond. Needs another side of the face.
+- Near its limit the casting check on sprues turns on rounding: the same rods united in four orders gave light 4 passes, solid 2 (.76 mm3 at the nose tip, .63 behind the hood, limit .5). CORRECTION: the light one's signed STL, same shape, volume and sprues, gives WARN in 2 of 2 (1.85 mm3 at the right horn, 1.0 at the loop): the noise is larger than the limit, for both weights. The form before, without these nostrils, failed 1 of 2. One PASS there proves little.
+- NEW, CLAY ONLY, not in the signed files (they are feb7d9ab): the side of the face before both eyes turned to the front (`SIDE`, `turn`), `round3_eyes.jpg`. Lid, duct's far edge and rim now .03 to .15 mm off the two photos in the mean (were .13 to .63); skin moved 2.6 %, at most .65, outlines as before. Rest: the ball's front tip lies .3 (viewer's left) and .5 (right) too deep; lifted there it became a snout outside the outline, taken back. Next: room back behind the eye, metal, one signing from a fresh checkout.
+- `analysis/night/ram/sprue_orders.py` runs the sprue check in several orders. `agent/pieces/met547771/making.yaml`: for the guide.
 - Horns' back ribs, inner back of the ears, throat: guesses. Three-quarter worst 3.46 is a pinhole our traced outline lacks.
 - Sprues are 4.4 to 6 mm thick and leave large places to file. No casting has been made.
 
