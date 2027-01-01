@@ -89,7 +89,7 @@ drawings:
   chain_right_4:
     bought: "rolo chain: 18k yellow gold, 1.0 mm wire, links 3.1 mm outside, 24 links, 34.6 mm from rail to rail; with an end ring 4.2 mm outside at each end, same wire, left open"
 wash_out:
-  - {casting: arc, where: the hollow rails behind the rubies, way_out: "the open back of each rail, and the holes under the stones"}
+  - {casting: arc, where: the hollow rails behind the rubies, way_out: the long slot on the wrist side, 2.1 mm wide, from head to head}
   - {casting: clasp_box, where: the space for the tongue and its spring, way_out: three openings on the wrist side}
 finish:
   polish: ["the bars, frames and rims, bright again after the blackening", "the clasp all over, its floors too", "the wrist side; the edges of the clasp's three openings smooth, nothing sharp"]
@@ -102,7 +102,7 @@ warnings:
   - "Harden the clasp box after the last soldering and before the polish: its spring is part of the casting and stays bent if it is soft. Order an 18k yellow alloy that can be age hardened; heat and time from the alloy maker's sheet."
   - "No heat on the clasp box after that, repairs included."
   - "No heat at all once the stones are in. They go in after the riveting, before the end bars are screwed on."
-  - "Blacken only the floors round the stones of the front and the arms and the hollows of the heads, not the clasp."
+  - "Black rhodium by brush only on the floors round the stones of the front and the arms and in the hollows of the heads, not the clasp; white rhodium only on the beds of the white stones. Liver of sulphur hardly takes on 18k gold."
 tell_customer:
   - "The clasp's spring wears with use: have it looked at every time the bangle is serviced."
-  - "The blackened floors grow lighter with cleaning dips: a soft damp cloth only."
+  - "The black floors are a thin plating: a soft damp cloth only, no dip and no ultrasonic bath."

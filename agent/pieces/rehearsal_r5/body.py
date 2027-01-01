@@ -43,7 +43,10 @@ BAR = .4                                                    # the bars between t
 CROWN_RUBIES, CROWN_PITCH = 9, 5.98                      # a row; pitch along the outer face
 ARM_RUBY = (3.4, 2.7)                       # photos _3 and _6: gold shows all round them, a thin line between the two
 ARM_RUBIES, ARM_PITCH = 2, 3.7                           # there the stones lie across the rail
-CROWN_LOZENGES, ARM_LOZENGES = (10, 5.34, 2.72, 2.6), (2, 4.3, 2.15, 2.1)     # count, pitch, half length, stone
+CROWN_LOZENGES, ARM_LOZENGES = (10, 5.34, 2.72, 3.1), (2, 4.3, 2.15, 2.5)     # count, pitch, half length, stone
+RUBY_OUTLINE = tuple((round(math.copysign(abs(math.cos(a)) ** .72, math.cos(a)), 5), round(math.copysign(abs(math.sin(a)) ** .72, math.sin(a)), 5))
+                     for a in np.linspace(0, 2 * math.pi, 96, endpoint=False))    # photo _5: between a cushion and an oval
+DIAMOND_TABLE = .8                                       # a flat top this share of the stone
 AIR = .01                                                # under a stone's flat base, as on the bench: face on face a picture draws it grey
 BLACK_UP = .7                                            # share of a cell's wall left dark; above it the edge is rubbed bright
 LOZENGE_W, LOZENGE_TOP, LOZENGE_LOW = 3.1, 3.7, 2.2
@@ -258,23 +261,22 @@ def _stone(shape: str, size: tuple, frame: np.ndarray, level: float, material: s
 
 
 def cabochon_cut(size: tuple, frame: np.ndarray) -> m3d.Manifold:
-    """A cushion's flat seat with room all round it (seats.FLAT_FIT; seats.cabochon_seat cuts none) and a light hole."""
-    plan = m3d.CrossSection([export._outline('cushion', *size, 160).tolist()])
-    light = m3d.Manifold.extrude(plan.scale((seats.RULES['hole_ratio'],) * 2), seats.RIM_BELOW + .1).translate((0, 0, -seats.RIM_BELOW))
-    return union([seats.place(light, frame), seats.place(seats.flat_seat_cutter('cushion', *size, 3.), frame)])
+    """The flat seat with room all round it (seats.FLAT_FIT), its bed closed and even as on the original: a clear stone shows
+    every step under it."""
+    return seats.place(seats.flat_seat_cutter(RUBY_OUTLINE, *size, 3.), frame)
 
 
 def cabochon(line: Line, s: float, w: float, size: tuple, material: str, top: float, along: bool = True) -> Seat:
     """A cabochon in solid gold whose face, at `top`, lies over the stone's edge: no collet of its own."""
     hold = seats.CABOCHON_IN_BEZEL * export.CABOCHON_DOME * size[1]
     frame = frame_on(line, s, top - hold, w, along, mirror=s < 0)
-    return Seat(m3d.Manifold(), cabochon_cut(size, frame), _stone('cabochon', size, frame, AIR, material, {'outline': 'cushion'}))
+    return Seat(m3d.Manifold(), cabochon_cut(size, frame), _stone('cabochon', size, frame, AIR, material, {'outline': RUBY_OUTLINE}))
 
 
 def flat_stone(line: Line, s: float, w: float, outline: str, size: tuple, wall: float, top: float, turn: float = 0.0,
-               dome: float = .9, way: int = 1) -> Seat:
+               dome: float = .9, way: int = 1, table: float = .62, closed_bed: bool = False) -> Seat:
     """An old flat diamond (polki: flat top, slanting sides) in a closed-looking collet whose lip lies over its edge; the
-    collet is open behind, for light and cleaning."""
+    collet is open behind, for light and cleaning, or its bed is closed, where a white plating stands for the old foil."""
     p, t, n = line.frame(abs(s))
     if s < 0:
         p, t, n = (v * np.array([-1.0, 1, 1]) for v in (p, t, n))
@@ -286,8 +288,8 @@ def flat_stone(line: Line, s: float, w: float, outline: str, size: tuple, wall: 
              for w, z, h in ((wall, -seats.RIM_BELOW, seats.RIM_BELOW + LIP - .32), (wall - .06, LIP - .2, .05), (LIP_WALL, LIP - .02, .02))]
     boss = seats.place(m3d.Manifold.batch_hull(rings), frame) if wall else m3d.Manifold()       # none: the plate's own gold holds it
     light = m3d.Manifold.extrude(plan.scale((.5, .5)), 3.0).translate((0, 0, -2.9))
-    cut = union([seats.place(m, frame) for m in (light,)] + [seats.place(seats.flat_seat_cutter(outline, *size, 3.0), frame)])
-    extra = {'dome_mm': dome, 'outline': outline, 'table': .62}
+    cut = union([seats.place(m, frame) for m in (() if closed_bed else (light,))] + [seats.place(seats.flat_seat_cutter(outline, *size, 3.0), frame)])
+    extra = {'dome_mm': dome, 'outline': outline, 'table': table}
     return Seat(boss, cut, export.Stone('cabochon', size, tuple(map(float, frame[:3, 3] + .01 * n)), tuple(map(float, n)),
                                                             'bezel', tuple(map(float, frame[:3, 0])), 'cz', extra))
 
@@ -302,7 +304,7 @@ def ruby_cells(line: Line, mid: float, count: int, pitch: float, size: tuple, al
         bar = m3d.Manifold.cube((BAR, RAIL_OUT - RAIL_IN - .1, 1.0), center=True)
         bars.append(both(seats.place(bar, frame_on(line, s, TOP - .5, (RAIL_IN + RAIL_OUT) / 2, mirror=s < 0))))
     for w in ((RAIL_IN + RAIL_OUT) / 2, -(RAIL_IN + RAIL_OUT) / 2):
-        seats_ += [cabochon(line, s, w, size, 'ruby_cz', FIELD, along=along) for s in at]
+        seats_ += [cabochon(line, s, w, size, 'ruby', FIELD, along=along) for s in at]
     return bars, seats_
 
 
@@ -320,14 +322,14 @@ def lozenges(line: Line, mid: float, count: int, pitch: float, half: float, ston
     for s in outer_s(line, mid, (np.arange(count) - (count - 1) / 2) * pitch):
         frame = frame_on(line, s, LOZENGE_LOW, 0., mirror=s < 0)
         plates.append(seats.place(plate, frame))
-        seats_.append(flat_stone(line, s, 0., 'princess', (stone, stone), 0., LOZENGE_FLOOR, math.pi / 4, .75))
+        seats_.append(flat_stone(line, s, 0., 'cushion', (stone, stone), 0., LOZENGE_FLOOR, math.pi / 4, .75, table=DIAMOND_TABLE, closed_bed=True))
     return plates, seats_
 
 
 def brow_stones(line: Line, neck: float, way: int, mirror: bool = False) -> list[Seat]:
     """The pear on each of a pair's foreheads, its point towards the rail."""
     s = neck + way * lions.PEAR_A
-    return [flat_stone(line, -s if mirror else s, w, 'pear', lions.PEAR, PEAR_WALL, PEAR_TOP, way=-way)
+    return [flat_stone(line, -s if mirror else s, w, 'pear', lions.PEAR, PEAR_WALL, PEAR_TOP, way=-way, table=.72, closed_bed=True)
             for w in (lions.HALF_W, -lions.HALF_W)]
 
 
@@ -435,6 +437,16 @@ def blackened(part: str) -> m3d.Manifold:
     return mirrored(out) if part == 'arm_left' else out
 
 
+def bright(stones: list) -> m3d.Manifold:
+    """Round the beds of the white stones, plated white as the old ones lie on silver foil."""
+    out = []
+    for s in stones:
+        up = np.array(s.direction)
+        plan = m3d.CrossSection([export.girdle_outline(s, 160).tolist()]).offset(seats.FLAT_FIT + .02, m3d.JoinType.Round, 2., 96)
+        out.append(seats.place(m3d.Manifold.extrude(plan, .06).translate((0, 0, -.03)), seats.frame_at(np.array(s.position) - AIR * up, up, np.array(s.x_axis))))
+    return union(out)
+
+
 def arm_casting(line: Line, walls: Walls, side: str) -> tuple[m3d.Manifold, list]:
     """One arm from its hinge to the lug of the chains: (casting, stones). side: 'right' | 'left'."""
     metal, stones = _arm(walls)
@@ -478,9 +490,19 @@ def lug(line: Line, side: str) -> m3d.Manifold:
     p, _, n = line.frame(line.length - 2.8)
     if side == 'left':
         p, n = (v * np.array([-1.0, 1, 1]) for v in (p, n))
-    eye = cylinder_z(x, y, LUG_R, -LUG_Z, LUG_Z)
-    foot = union([cylinder_z(*(p + u * n)[:2], .8, -LUG_Z, LUG_Z) for u in (-3.4, .75)])          # over the foot of the last head too, and clear of the beads under its chin
+    eye = union([cylinder_z(x, y, LUG_R, -LUG_Z + .4, LUG_Z - .4), cylinder_z(x, y, LUG_R - .4, -LUG_Z, LUG_Z)])
+    foot = union([m for u in (-3.4, .75) for m in (cylinder_z(*(p + u * n)[:2], .8, -LUG_Z + .4, LUG_Z - .4), cylinder_z(*(p + u * n)[:2], .4, -LUG_Z, LUG_Z))])          # over the foot of the last head too, and clear of the beads under its chin
     return m3d.Manifold.batch_hull([eye, foot]) - cylinder_z(x, y, LUG_HOLE / 2, -10, 10)
+
+
+def bud(centre, radius: float, count: int = 8) -> list[m3d.Manifold]:
+    """A flower seen from above, a fluted bud from the side (photo _5): ribs that fall from a small bead to the rim."""
+    c, out = np.array(centre, float), []
+    for k in range(count):
+        a = 2 * math.pi * k / count
+        rib = [ball(c + (radius * f * math.cos(a), radius * f * math.sin(a), z), w) for f, z, w in ((.22, .85, .9), (.62, .55, 1.05), (.92, .0, 1.1))]
+        out += [m3d.Manifold.batch_hull(rib[:2]), m3d.Manifold.batch_hull(rib[1:])]
+    return [*out, ball(c + (0, 0, 1.25), .95)]
 
 
 def petals(centre, radius: float, count: int = 8) -> list[m3d.Manifold]:
@@ -509,7 +531,7 @@ def hinge_pin(line: Line, side: str) -> tuple[m3d.Manifold, m3d.Manifold, m3d.Ma
     x, y = hinge_at(line)[:2] * ((-1 if side == 'left' else 1), 1)
     face = KNUCKLE_Z + .34                                   # cast in one go with nothing touching: 0.3
     wire_ = cylinder_z(x, y, PIN_D / 2, -FLOWER_Z - .1, PIN_TOP)
-    front = union([cylinder_z(x, y, 1.56, face, FLOWER_Z), ball((x, y, FLOWER_Z + .35), 2.1), *petals((x, y, FLOWER_Z), 1.55)])
+    front = union([cylinder_z(x, y, 1.56, face, FLOWER_Z), *bud((x, y, FLOWER_Z), 1.6)])
     peened = m3d.Manifold.cylinder(PEENED[1], PEENED[0] / 2, PEENED[0] / 2 - .2, 72).mirror((0, 0, 1)).translate((x, y, -FLOWER_Z - .02))
     round_ = lambda r, k: (x + r * math.cos(k * math.pi / 4), y + r * math.sin(k * math.pi / 4))
     back = union([cylinder_z(x, y, 1.75, -FLOWER_Z, -face), *(cylinder_z(*round_(1.65, k), .6, -FLOWER_Z, -face) for k in range(8))])

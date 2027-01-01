@@ -12,12 +12,12 @@ import manifold3d as m3d
 import numpy as np
 import seats
 from bench import closures
-from body import cabochon_cut
+from body import RUBY_OUTLINE, cabochon_cut
 from bench.solids import joined as _union
 from joints.base import Motion
 
 PX_PER_MM, CENTRE_PX = 27.2, (1733.0, 1190.0)
-BALL_SEG = 72
+BALL_SEG = 120
 RAIL_D = 1.0
 COLLAR_D, COLLAR_T = 2.6, 0.4                  # wider than a ring is open: a strand cannot run along its rail
 COLLAR_AT = (-6.2, -3.1, 0.0, 3.1, 6.2)       # mm along a rail, between the strands
@@ -161,9 +161,6 @@ def _ruby_box() -> m3d.Manifold:
     cuts = [cavity, _opening((-SLOT_HALF_X, SLOT_HALF_X), DRAIN_Y, SLOT_Z[0] + .1)]
     for x in STONE_AT:
         cuts.append(cabochon_cut((STONE_L, STONE_W), _stone_frame(x)))
-        through = m3d.CrossSection([export._outline('cushion', STONE_L, STONE_W, 160).tolist()]).scale((seats.RULES['hole_ratio'],) * 2)
-        deep = SEAT_Z - ROOF_Z + .1                 # its light hole goes through into the core: blind, it left a 0.4 skin there
-        cuts.append(seats.place(m3d.Manifold.extrude(through, deep).translate((0, 0, -deep)), _stone_frame(x)))
     x0, x1 = SPRING_X
     cuts.append(_box((x0, hx + .1), (-hy - 1, SPRING_Y[1] + .3), (SPRING_Z[0] - 1, SPRING_Z[1] + .3)))      # the leaf's room
     rib = SLOT_HALF_X + GUIDE
@@ -248,7 +245,7 @@ def _tongue_bar() -> m3d.Manifold:
 def _stones() -> list:
     r = BOX.frame[:3, :3]
     return [export.Stone('cabochon', (STONE_L, STONE_W), tuple(BOX.at(x, 0, SEAT_Z + .01)), tuple(r @ (0.0, 0.0, 1.0)),
-                         'bezel', tuple(r @ (0.0, 1.0, 0.0)), material='ruby_cz', extra={'outline': 'cushion'}) for x in STONE_AT]
+                         'bezel', tuple(r @ (0.0, 1.0, 0.0)), material='ruby', extra={'outline': RUBY_OUTLINE}) for x in STONE_AT]
 
 
 def build_clasp() -> Clasp:

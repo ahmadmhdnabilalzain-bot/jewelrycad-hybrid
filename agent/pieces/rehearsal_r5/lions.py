@@ -32,6 +32,9 @@ SILL_UP = .45                 # how much higher than the feet touch: the bar bet
 BLUR = .02                   # over the grid at the end: .036 rolled the ridges too
 VALLEY = .07                 # radius of every valley's floor: unseen, and wide enough for a printer (0.17 at half depth, before 0.11)
 THIN_FROM = (1.6, -1.6)       # along, up: where a light head's wall begins to thin, over 1.2 mm
+PLEATS = 12                  # round an ear; 0.5 mm apart where it is widest
+SLOT = (1.36, 1.05, 5.1, 1.0, .45)      # the one opening at the wrist: its middle (the rail's own slot), half width, where its round end lies, the floor beside it, how far its rim is rounded
+WRIST = -4.2                 # where a head ends at the wrist
 FACETS_MM = .0005           # facets that leave the skin by less are merged
 
 
@@ -242,16 +245,23 @@ def _folds(c: Clay) -> None:
 
 
 def _ear(c: Clay, s: int) -> None:
-    """A cup round the head's corner: hollow to the front, ribbed behind, its front rim running down as a strand."""
-    tilt = _turn((1, 0, 0), s * 12)
-    cup = c.ellipsoid((1.85, 2.3, s * 3.3), (1.25, 2.3, 1.2), tilt)
-    c.add(cup, .15)
-    for f in np.linspace(-1, 1, 5) if s > 0 else ():                                     # a shell: five flutes fanning from the foot to a
-        _rod(c, [(1.85 + .2 * f, 1.5, 4.05), (1.8 + .62 * f, 3.1, 4.45), (1.85 + 1.08 * f, 4.55 - .3 * f * f, 4.3)], (.22, .3, .34), .09)     # scalloped rim
-    if s < 0:
-        _rod(c, [(2.1, 3.6, s * 3.55), (2.25, 4.75, s * 3.85)], (.75, .22), .35)         # the one against its twin: drawn out to a tip
-    hollow = np.linspace((3.0, 3.35, s * 3.0), (2.85, 4.3, s * 3.55), 30)
-    c.cut(c.balls(hollow, np.interp(np.linspace(0, 1, 30), (0, .4, 1), (.45, .6, .2))), .15)
+    """A pleated bud, closed, leaning back on the head's corner and drawn out to a blunt tip (photos _1, _4, _5). The pleats
+    are shallow valleys in one body: nothing stands free."""
+    line = [(1.95, .9, 3.75), (1.9, 2.2, 4.1), (1.8, 3.3, 4.2), (1.62, 4.25, 4.15), (1.45, 4.85, 4.05)] if s > 0 else \
+        [(1.95, 1.6, -3.3), (1.9, 2.6, -3.45), (1.8, 3.5, -3.5), (1.65, 4.3, -3.5), (1.5, 4.8, -3.5)]
+    t = np.linspace(0, 1, 60)
+    at = CubicSpline(np.linspace(0, 1, 5), np.array(line, float))(t)
+    width = PchipInterpolator((0, .25, .55, .82, 1), (.45, .82, 1.1, .85, .3))(t) * (1. if s > 0 else .8)
+    near, i = cKDTree(at).query(c.p.reshape(-1, 3), workers=-1)
+    way = np.gradient(at, axis=0)
+    way /= np.linalg.norm(way, axis=1)[:, None]
+    side = np.cross(way, (0., 0., 1.))
+    side /= np.linalg.norm(side, axis=1)[:, None]
+    off = c.p.reshape(-1, 3) - at[i]
+    turn = np.arctan2((off * np.cross(way, side)[i]).sum(1), (off * side[i]).sum(1))
+    share = np.clip((width[i] - .3) / .5, 0, 1)                                         # they run out at the tip and the foot
+    pleat = .13 * share * (.5 - .5 * np.cos(PLEATS * turn))
+    c.add((near - width[i] + pleat).reshape(c.f.shape), .12)
 
 
 def _flank(c: Clay) -> None:
@@ -341,6 +351,14 @@ def cavity(full: float, thin: float) -> m3d.Manifold:
     deep = distance_transform_edt(np.pad(inside, ((0, 0), (pad, 0), (pad, 0)), 'edge')) * STEP
     run = [np.clip((c.p[..., k] - THIN_FROM[k]) / 1.2, 0, 1) for k in (0, 1)]              # no step: it left notches where it met the rail's hollow
     wall = full + (thin - full) * np.prod([t * t * (3 - 2 * t) for t in run], 0)
-    f, on = gaussian_filter(wall - deep[pad - ring:, pad:, pad:], .12 / STEP), 9
+    f = wall - deep[pad - ring:, pad:, pad:]
+    # at the wrist a floor, and in it the rail's own slot carried on to a round end: one opening with one clean, rounded border
+    a, u, q = np.moveaxis(c.p, -1, 0)
+    mid, half, end, floor, rim = SLOT
+    slot = np.where(a > end - half, np.hypot(a - end + half, q - mid), np.abs(q - mid)) - half
+    low_by = np.clip((WRIST + rim - u) / rim, 0, 1)
+    slot = slot - rim * (1 - np.sqrt(1 - low_by ** 2))
+    f = np.where(u > WRIST + floor + .5, f, np.minimum(_smax(np.maximum(f, WRIST + floor - u), -50 + 0 * u, .1), np.maximum(slot, f - 50 * (u < WRIST + floor))))
+    f, on = gaussian_filter(f, .12 / STEP), 9
     m = _solid(np.concatenate([np.repeat(f[2:3], on, 0), f[2:]]))         # on through the head's back: ending at it leaves a film
     return m.translate(((2 - on) * STEP, 0, 0)) - sill()

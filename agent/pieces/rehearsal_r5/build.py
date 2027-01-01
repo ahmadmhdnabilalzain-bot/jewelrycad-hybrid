@@ -45,9 +45,9 @@ WORK = (
     'Work 3, chains: hang the end rings of the four left strands on the left end bar and the clasp box, of the four right ones on the right end bar and the clasp tongue; solder every ring shut. This is the last soldering on the clasp.',
     'Work 4, harden the clasp box, with its chains on: NOT optional. Its spring is the front strip of its floor; as cast it stays bent at the first opening. Order an 18k yellow alloy that can be age hardened; heat and time from the alloy maker\'s sheet. No soldering and no heat on the box afterwards, repairs included.',
     'Work 5, polish. The box is cored from the wrist side through three openings, outer walls 1.0 mm; their edge at the skin is broken 0.2 mm: keep it smooth, no sharp edge on the wrist.',
-    'Work 6, blacken the recesses, as on the old bangle: the floors round the stones of the front and the arms, and the hollows of the heads, not the clasp; then polish the raised bars, rims and ridges bright again.',
+    'Work 6, two platings by hand, with a brush or pen, after the polish. Black, as the old bangle\'s recesses: black rhodium on the floors round the stones of the front and the arms and in the hollows of the heads, not on the clasp; rub the raised bars, rims and ridges bright again. White: rhodium on the flat beds under the white stones, in place of the silver foil under old ones. Mask the ruby beds: they stay gold. Liver of sulphur hardly takes on 18k gold.',
     'Work 7, hinges: push each pin in from the front through the six knuckles, lay the cast back flower over its end and peen the end over it, cold; the arm must still fall by its own weight.',
-    'Work 8, set the stones, after hardening and riveting: cubic zirconia. Ruby cabochons: rub the gold of the cell\'s floor over the edge all round. White stones: the same in the lozenges, the bezel\'s lip on the heads.',
+    'Work 8, set the stones, after hardening and riveting: 29 lab-grown ruby cabochons, flat back, high dome, outline between cushion and oval as in the 3DM: cut to order; 26 white stones of cubic zirconia, flat cut with a large table. Wipe every bed dry and clean first: the beds are closed, nothing gets out behind. Rubies: rub the gold of the cell\'s floor over the edge all round. White stones: the same in the lozenges, the bezel\'s lip on the heads.',
     'Work 9, end bars: hold each over the end of its arm, push its screw in from behind and turn it into the coil.',
     'To open: press the tab beside the box towards the wrist and draw the bar out. The spring wears with use: look at it at every service.')
 
@@ -132,6 +132,10 @@ def build(photo: Path, light: bool = False) -> Piece:
     parts, hardware, links, stones = castings('light' if light else 'standard')
     lock = clasp.build_clasp()
     threads, pins = screws()
+    white = {'arc': [], 'arm_left': [], 'arm_right': []}
+    for s in stones:
+        if s.material == 'cz':
+            white['arc' if s.position[1] > body.hinge_at(body.Line())[1] else 'arm_left' if s.position[0] < 0 else 'arm_right'].append(s)
     assembly = model.Piece('bangle_hinged', parts, size_mm=INNER_MM, target_mm=INNER_MM, stones=stones,
                            hardware=hardware, links=links, hinges=hinges(parts, hardware), closures=threads, pins=pins, bought=bought(),
                            castings=tuple((name,) for name, _ in parts))
@@ -145,7 +149,8 @@ def build(photo: Path, light: bool = False) -> Piece:
                   *read_stones(stones[:-len(lock.stones)])],
                  findings=tuple((name, seats.manifold_to_trimesh(m)) for name, m in hardware),
                  assembly=assembly, castings=as_cast(parts),
-                 plated=tuple(('oxidised', seats.manifold_to_trimesh(m)) for m in map(body.blackened, ('arc', 'arm_left', 'arm_right'))),
+                 plated=tuple(('oxidised', seats.manifold_to_trimesh(m)) for m in map(body.blackened, white))
+                 + tuple(('rhodium', seats.manifold_to_trimesh(body.bright(some))) for some in white.values()),
                  remarks=(*WORK, FEEDERS['light' if light else 'standard']),
                  built=())
 

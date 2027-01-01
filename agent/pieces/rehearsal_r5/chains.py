@@ -30,7 +30,7 @@ CROSS_DROP = 3.8                                       # mm from the pin to the 
 CROSS_TURN = np.radians(50)                            # the cross rail turns out of the photo plane by this
 CROSS_HALF = 7.6
 LEAD = 4.0                                             # mm a strand runs straight before its clasp rail
-LINK_SEG, WIRE_SEG = 72, 16
+LINK_SEG, WIRE_SEG = 96, 40
 COIL_D, COIL_RIDGE = 4.0, 0.55                         # photo: the chunky coil beside the flower head
 COIL_AT = (1.5, 2.45, 3.4, 4.35)                       # mm along X from the pin, inwards
 FLOWER_IN = 0.7
@@ -83,7 +83,7 @@ def cross_rail(side: str) -> tuple[np.ndarray, np.ndarray]:
 
 
 def _flower(centre) -> list[m3d.Manifold]:
-    return [*body.petals(centre, 1.8), _ball(centre + (0, 0, 0.55), 0.75)]
+    return body.bud(centre, 1.75)
 
 
 def _rope(a, b, r: float) -> list[m3d.Manifold]:
