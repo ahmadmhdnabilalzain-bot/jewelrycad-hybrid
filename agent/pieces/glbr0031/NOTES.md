@@ -18,7 +18,8 @@
 17. Link sides are ladders, read on the links at the far left and right of the photo: two uprights, and between them, from the front, a deep step, a flat rung 1.15 mm behind the claw faces and 0.20 mm lower than the uprights, the window from upright to upright with 0.32 mm round corners, and the back bar.
 18. The clasp's outer ends lean out by 0.10 mm in front: the gaps beside it are 0.24 mm like all others.
 
-19. Claws: as cast they start over the stone's edge and the setter cuts the bearing into them (the lead's decision). On the links 0.87 mm thick as cast, 0.43 mm behind the bearing, about 0.35 after polishing; on the clasp 1.15 and 0.72. More on the links needs a wider link than the photo's or a smaller stone.
-20. The closure check is told of the safety (`safety_catch`). It cannot be told of the clasp: it moves one stiff group, and in a shut line the tongue only comes out while the links beside it bend. test_parts.py draws it out.
+19. Claws: as cast they start over the stone's edge and the setter cuts the bearing into them (the lead's decision). Narrowest as cast 0.66 mm on the links and 0.95 on the clasp (shaft by `claw_size`: 0.84 and 1.14); behind the bearing 0.43 and 0.73, about 0.35 and 0.65 after polishing. The foot stands 0.27 mm in the seat, a bur follows 0.30. More on the links needs a wider link than the photo's or a smaller stone.
+20. The closure check is told of the clasp, the safety and the hinge pin (`clasp_catch`, `safety_catch`): catch 0.34 mm, spring strain 0.27 % of 0.42 aged, the pin goes in with the clasp open. The clasp is read with the safety open: it holds alone. In the light version the button's recess was full of metal until 31 December, so that clasp did not open; `test_parts.py` now presses both.
+21. No wall under 0.25 mm between parallel faces (`castability.true_walls`); the thinnest are 0.34 mm, under the tongue's way in the clasp box and beside the hinge.
 
 SIGNED_LINE

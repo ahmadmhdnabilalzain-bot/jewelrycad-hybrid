@@ -74,26 +74,27 @@ def test_pulled_straight_the_line_is_as_long_as_ordered():
 def test_the_clasp_holds_shut_opens_when_pressed_and_the_safety_swings_free():
     from cad.bracelets import seat
     m = module()
-    box, short, strap, pin = m.clasp_halves()
-    gems = [seat.gem_solid(m.stone_at(s, 0.0), -0.01) for s in m.GEMS[:2]]
-    fixed = box + gems[0] + gems[1]
-    out = lambda solid, s: (fixed ^ solid.rotate([0, np.degrees(s / m.JOINT), 0])).volume()
-    assert out(short, 0.8) > 0.05, 'unpressed, the tongue slides past the tab'
-    aside = lambda y, z: max((fixed ^ short.translate([0, y, z]).rotate([0, np.degrees(s / m.JOINT), 0])).volume() for s in (0.0, 0.3, 0.6, 0.9))
-    loose = [(y, z) for y in (-0.4, -0.3, -0.2, 0.2, 0.3) for z in (-0.2, 0.0, 0.2) if aside(y, z) < 0.01]
-    assert not loose, f'pushed aside by {loose} mm the tongue slips past the tab'
-    pressed = m.flow(m.tongue(m.PRESS + 0.03), 0.0)
-    freed = m.seated(m.clasp_short() + pressed, [m.stone_at(m.GEMS[2], 0.0)], 'pressed')
-    way = {round(s, 2): round(out(freed, s), 4) for s in np.arange(0, 11.5, 0.25)}
-    assert max(way.values()) < 1e-3, f'pressed, it strikes on the way out: {way}'
-    arm = lambda t: free_arm(m, m.flow(m.tongue(t), 0.0))
-    struck = {t: round((arm(t) ^ m.clasp_short()).volume() + (arm(t) ^ box).volume(), 4) for t in np.linspace(0, m.PRESS * (1 + 0.15 / m.travel_of_button()), 6)}      # and 0.15 mm further
-    assert max(struck.values()) < 1e-3, f'the pressed arm strikes metal before it frees the tongue: {struck}'
-    assert m.spring_strain() <= SPRING_LIMIT, f'{100 * m.spring_strain():.3f} % strain'
-    shut = strap ^ short.rotate([0, np.degrees(2.5 / m.JOINT), 0])
-    assert shut.volume() > 0.05, 'the peg does not stop a tongue whose spring has let go'
-    swing = {d: (hinged(m, strap, d) ^ (box + short)).volume() for d in range(15, 121, 5)}
-    assert max(swing.values()) < 1e-3, f'the safety strikes as it opens: {swing}'
+    for light in (False, True):                             # the light box once kept metal in the button's recess
+        box, short, strap, pin = m.clasp_halves(light)
+        gems = [seat.gem_solid(m.stone_at(s, 0.0), -0.01) for s in m.GEMS[:2]]
+        fixed = box + gems[0] + gems[1]
+        out = lambda solid, s: (fixed ^ solid.rotate([0, np.degrees(s / m.JOINT), 0])).volume()
+        assert out(short, 0.8) > 0.05, 'unpressed, the tongue slides past the tab'
+        aside = lambda y, z: max((fixed ^ short.translate([0, y, z]).rotate([0, np.degrees(s / m.JOINT), 0])).volume() for s in (0.0, 0.3, 0.6, 0.9))
+        loose = [(y, z) for y in (-0.4, -0.3, -0.2, 0.2, 0.3) for z in (-0.2, 0.0, 0.2) if aside(y, z) < 0.01]
+        assert not loose, f'pushed aside by {loose} mm the tongue slips past the tab'
+        pressed = m.flow(m.tongue(m.PRESS + 0.03), 0.0)
+        freed = m.seated(m.clasp_short(light) + pressed, [m.stone_at(m.GEMS[2], 0.0)], 'pressed')
+        way = {round(s, 2): round(out(freed, s), 4) for s in np.arange(0, 11.5, 0.25)}
+        assert max(way.values()) < 1e-3, f'pressed, it strikes on the way out: {way}'
+        arm = lambda t: free_arm(m, m.flow(m.tongue(t), 0.0))
+        struck = {t: round((arm(t) ^ m.clasp_short(light)).volume() + (arm(t) ^ box).volume(), 4) for t in np.linspace(0, m.PRESS * (1 + 0.15 / m.travel_of_button()), 6)}      # and 0.15 mm further
+        assert max(struck.values()) < 1e-3, f'the pressed arm strikes metal before it frees the tongue: {struck}'
+        assert m.spring_strain() <= SPRING_LIMIT, f'{100 * m.spring_strain():.3f} % strain'
+        shut = strap ^ short.rotate([0, np.degrees(2.5 / m.JOINT), 0])
+        assert shut.volume() > 0.05, 'the peg does not stop a tongue whose spring has let go'
+        swing = {d: (hinged(m, strap, d) ^ (box + short)).volume() for d in range(15, 121, 5)}
+        assert max(swing.values()) < 1e-3, f'the safety strikes as it opens: {swing}'
 
 
 def free_arm(m, solid):

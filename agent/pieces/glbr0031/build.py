@@ -156,6 +156,8 @@ def remarks() -> tuple:
         'flush with a laser; its other end stands in a blind bore.',
         f'Clasp: press the thumb piece {PRESS + 0.2:.1f} mm to open. The tongue is one casting with the short half; {APART:.2f} mm is free round its '
         'spring everywhere but at its root, so nothing has to be sawn free.',
+        f'Tell the customer: the clasp spring gives {100 * spring_strain():.2f} % at every opening. That is inside what aged gold bears, but it '
+        'wears: have the clasp looked at once a year, and keep the safety shut.',
         f'Safety: fold the strap over the back. The round nib inside its hook snaps into the groove in the lower side of the box. '
         f'It works as cast; do not file it. Polishing takes the strap to {PLATE_DONE:.2f} mm and the bite from {SNAP:.2f} to about {BITE:.2f} mm: leave no less '
         f'than 0.10. The hook then springs at {100 * catch_spring()[0]:.2f} % strain and lets go at about {catch_spring()[1]:.0f} N; push the lip away from the box to open it.',
@@ -435,14 +437,14 @@ def clasp_box(light: bool = False) -> m3d.Manifold:
               gap((BOX_WIN[1] - 0.40, 6), (GUIDE, BOX_WIN_Y), (BACK + BORDER, SPRING + THICK + 0.3)),
               gap((KEY_BAR[0] - SLIT, 6), (0, 9), (SPRING - SLIT, SPRING + THICK + SLIT))]          # above, no wider than the button's neck
     cuts = [window(BOX_WIN, (-BOX_WIN_Y, BOX_WIN_Y), (BACK - 2, 28.8 * K), 'r', 0.25, ((BACK, -1),)), *stone_rooms((a, b)),
-            slot(BOX_S), along(STRAP_S[0] - NEAR, STRAP_S[1] + NEAR, lap), button_recess(SLIT)]
+            slot(BOX_S), along(STRAP_S[0] - NEAR, STRAP_S[1] + NEAR, lap)]
     if light:
-        cuts.append(window((BOX_WIN[0], BUTTON_S - 2.45 - 0.5), (-BOX_WIN_Y, BOX_WIN_Y + wall), (SPRING + 0.1, 28.8 * K), 'r', 0.2))    # over the tab's foot
+        cuts.insert(0, window((BOX_WIN[0], BUTTON_S - 2.45 - 0.5), (-BOX_WIN_Y, BOX_WIN_Y + wall), (SPRING + 0.1, 28.8 * K), 'r', 0.2))    # over the tab's foot
     body = soften(block((s0, s1), (-BOX_Y, BOX_Y), (BACK, FRONT)) - union(square))
-    sill = m3d.Manifold.cube([s1 - BUTTON_S + STEM[0] + 0.6, 1.0, THICK + 0.6]).translate(
-        [BUTTON_S - STEM[0] - 0.6, BOX_Y - SUNK - SILL, SPRING - 0.15])                      # the wall under the thumb piece
+    sill = m3d.Manifold.cube([s1 - BUTTON_S + STEM[0] + 0.6, 1.0, THICK + 0.95]).translate(
+        [BUTTON_S - STEM[0] - 0.6, BOX_Y - SUNK - SILL, SPRING - 0.15])                      # the wall under the thumb piece, up into the metal over it
     slide = gap((KEY_BAR[0] - SLIT, 6), (0, 9), (SPRING - SLIT, SPRING + THICK + SLIT))
-    body = flared(body - union(cuts[:-1]) + (sill ^ body) - cuts[-1] - slide)
+    body = flared(body - union(cuts) + (sill ^ body) - button_recess(SLIT) - slide)
     tab = union([m3d.Manifold.batch_hull([m3d.Manifold.cylinder(h, r - e, r - e, 72).translate([s, y, SPRING - 0.05 + e])
                                           for s, y, r in ((TAB[0] + 0.16, TAB_LOW + 0.16, 0.16), (TAB[1] - 0.6, TAB_LOW + 0.6, 0.6),
                                                           (TAB[0] + 0.36, 2.9, 0.16), (TAB[1] - 0.16, 2.9, 0.16))])
@@ -856,9 +858,8 @@ def joints() -> list:
 
 
 def safety_catch(strap: m3d.Manifold) -> closures.Closure:
-    """How the safety holds and opens, for the sign-off. The clasp itself cannot be declared there: a Closure moves one stiff
-    group, and in a shut line the tongue only comes out while the links beside it bend (test_parts.py draws it out). The leaf
-    is a hook on a plate: `size` is the straight leaf that strains as catch_spring has it."""
+    """How the safety holds and opens, for the sign-off. The leaf is a hook on a plate: `size` is the straight leaf that
+    strains as catch_spring has it."""
     at, way = hinge_line()
     turn = lambda v: tuple(np.asarray(rotation_about((0, 0, 0), (0, 1, 0), math.degrees(clasp_angle())))[:3, :3] @ np.array(v))
     box = np.reshape(strap.bounding_box(), (2, 3))
@@ -867,6 +868,27 @@ def safety_catch(strap: m3d.Manifold) -> closures.Closure:
         'safety', ('safety',), path=(Motion('rotate', turn(way), 0.0, 15.0, turn(at)),), holds='undercut',
         catch=(tuple(box[0] - 0.1), (box[1][0] + 0.1, 0.0, box[1][2] + 0.1)), filed=SNAP - BITE,
         spring=closures.Spring('safety', bend=(0, -1.0, 0), size=(round(long, 2), PLATE_DONE), state='hardened',
+                               steps=('solder', 'harden', 'polish')))
+
+
+def clasp_catch(light: bool, cast: bool, safety: closures.Closure) -> closures.Closure:
+    """How the clasp holds and opens, for the sign-off: the thumb piece pressed, the tongue drawn out on the line's own
+    circle with the two links that hang on it, while the four beside them bend aside. Read with the safety swung open: its
+    peg is a second lock, and the catch has to hold without it. `size` is the straight leaf that strains as spring_bend
+    has it."""
+    third, back = [stone_at(GEMS[2], 0.0)], clasp_angle()
+    pressed = seated(clasp_short(light) + flow(tongue(PRESS + 0.03), 0.0, 0.6), third, 'pressed tongue')
+    up = opened(pressed, third)
+    pressed = turned(up if cast else pushed(up, pressed, third), back)
+    a = BUTTON_S / R0 + back
+    open_ = [*np.asarray(safety.path[0].matrix(100.0))[:3].tolist(), [0.0, 0.0, 0.0, 1.0]]
+    long = math.sqrt(1.5 * ARM * PRESS / spring_strain())
+    return closures.Closure(
+        'clasp', ('clasp_tongue', 'link_01', 'link_02'), path=(Motion('rotate', (0, 1, 0), 0.0, math.degrees(11.5 / JOINT)),),
+        pressed=(('clasp_tongue', pressed),), holds='undercut', pose=(('safety', open_),),
+        touch=((BUTTON_R * math.sin(a), float(button().bounding_box()[4]), BUTTON_R * math.cos(a)), (0.0, 1.0, 0.0)),
+        free=(('link_03', 'link_04'), ('link_05', 'link_06')),
+        spring=closures.Spring('clasp_tongue', bend=(0, -1.0, 0), size=(round(long, 2), ARM), state='hardened',
                                steps=('solder', 'harden', 'polish')))
 
 
@@ -881,11 +903,14 @@ def bracelet(light: bool = False, cast: bool = False) -> model.Piece:
     box, short, strap, pin = (turned(m, back) for m in (box, short, strap, pin))
     parts = [(f'link_{i + 1:02d}', turned(one, link_angle(i))) for i in range(LINKS)]
     parts += [('clasp_box', box), ('clasp_tongue', short), ('safety', strap)]
+    holds = safety_catch(strap)
+    way = holds.path[0].axis                            # the pin goes in and out along the hinge, the clasp open
     names = [n for n, _ in parts[:LINKS + 2]]
     links = [*zip(names, names[1:]), (names[-1], names[0]), ('clasp_box', 'safety_pin'), ('clasp_box', 'safety')]
     return model.Piece('tennis', parts, pulled_length(), LENGTH, stones_part(), [('safety_pin', pin)], links,
                        [{'item': 'hinge pin wire', 'spec': f'{PIN_D} mm, pushed in flush, end laser welded', 'karat': 18, 'qty': 1},
-                        {'item': 'joint bar wire', 'spec': f'{BAR} mm hard, laser welded', 'karat': 18, 'qty': 3}], joints=joints(), closures=[safety_catch(strap)])
+                        {'item': 'joint bar wire', 'spec': f'{BAR} mm hard, laser welded', 'karat': 18, 'qty': 3}], joints=joints(),
+                       closures=[clasp_catch(light, cast, holds), holds], pins=[closures.Pin('safety_pin', way, with_open='clasp')])
 
 
 def castings(made: model.Piece) -> tuple:
