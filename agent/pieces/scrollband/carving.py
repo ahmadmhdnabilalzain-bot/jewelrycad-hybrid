@@ -33,6 +33,7 @@ class Leaf:
     low: tuple = ()                # ((v, share of the height), ..): a tip that comes down
     root: tuple = ()               # (s, v) where it grows out of its neighbour, and how far from there it is lower
     reach: float = .4
+    folds: tuple = ()              # valleys like the hollows, where two meet no deeper than one; they run out over the far edge
 
 
 @dataclass(frozen=True)
@@ -56,74 +57,76 @@ WING = {
     'scroll': Stroke(((9.316, 2.102, 0.157), (8.923, 2.21, 0.167), (8.432, 2.279, 0.177), (7.94, 2.269, 0.177), (7.449, 2.112,
         0.177), (7.056, 1.837, 0.177), (6.84, 1.474, 0.177), (6.771, 1.081, 0.172), (6.84, 0.707, 0.167), (7.037, 0.413, 0.162),
         (7.312, 0.236, 0.157), (7.626, 0.216, 0.157), (7.911, 0.413, 0.152), (8.049, 0.737, 0.147), (7.97, 1.061, 0.147),
-        (7.744, 1.218, 0.147), (7.547, 1.12, 0.128), (7.493, 0.914, 0.098)), ((0.35, 0.05, 0.09),), height=0.38),
+        (7.744, 1.218, 0.147), (7.547, 1.12, 0.128), (7.493, 0.914, 0.098)), ((0.35, 0.066, 0.09),), height=0.38),
     'stem': Stroke(((7.498, 1.336, 0.098), (7.803, 1.444, 0.128), (8.157, 1.336, 0.138), (8.53, 1.032, 0.147), (8.874, 0.727,
         0.152), (9.218, 0.481, 0.157), (9.561, 0.363, 0.167), (9.856, 0.413, 0.167), (10.072, 0.609, 0.157), (10.082, 0.845,
-        0.147), (9.945, 1.012, 0.128), (9.787, 1.051, 0.108)), ((-0.35, 0.05, 0.08),), height=0.385, root=(7.498, 1.336),
+        0.147), (9.945, 1.012, 0.128), (9.787, 1.051, 0.108)), ((-0.35, 0.066, 0.08),), height=0.385, root=(7.498, 1.336),
         reach=0.25),
-    'lip': Stroke(((9.365, 0.354, 0.118), (9.611, 0.196, 0.138), (9.748, 0.128, 0.108)), (), height=0.36, root=(9.365, 0.354),
-        reach=0.2),
     'lip2': Stroke(((9.886, 0.432, 0.118), (10.062, 0.314, 0.128), (10.17, 0.246, 0.108)), (), height=0.36, root=(9.886, 0.432),
         reach=0.2),
     'tongue': Leaf(((8.432, 1.159), (8.392, 0.835), (8.383, 0.491), (8.491, 0.275), (8.628, 0.334), (8.766, 0.118), (8.972,
         0.0), (9.168, 0.049), (9.208, 0.196), (9.06, 0.432), (8.903, 0.747), (8.677, 1.061)), ((((8.51, 0.904), (8.51, 0.511)),
-        0.05, 0.08), (((8.707, 0.865), (8.874, 0.491), (9.001, 0.216)), 0.06, 0.09)), root=(8.53, 1.1), reach=0.3),
+        0.066, 0.08), (((8.707, 0.865), (8.874, 0.491), (9.001, 0.216)), 0.066, 0.09)), root=(8.53, 1.1), reach=0.3),
     'throat': Leaf(((8.432, 2.21), (8.825, 2.063), (9.021, 1.867), (9.109, 1.621), (9.06, 1.277), (8.942, 0.982), (8.962,
         0.806), (9.119, 0.825), (9.267, 1.061), (9.335, 1.238), (9.493, 1.336), (9.483, 1.493), (9.414, 1.67), (9.473, 1.916),
         (9.414, 2.112), (9.119, 2.26), (8.726, 2.318)), ((((8.874, 2.161), (9.168, 1.935), (9.257, 1.621), (9.188, 1.228)),
-        0.065, 0.1),), root=(8.432, 2.26), reach=0.4),
+        0.066, 0.1),), root=(8.432, 2.26), reach=0.4),
     'crest': Stroke(((8.726, 2.279, 0.128), (9.119, 2.21, 0.147), (9.611, 2.073, 0.152), (10.102, 1.965, 0.157), (10.554, 1.945,
-        0.157), (10.858, 2.073, 0.157), (10.986, 2.279, 0.147), (10.947, 2.407, 0.128)), ((-0.35, 0.05, 0.09),), height=0.37,
+        0.157), (10.858, 2.073, 0.157), (10.986, 2.279, 0.147), (10.947, 2.407, 0.128)), ((-0.35, 0.066, 0.09),), height=0.37,
         root=(8.726, 2.279), reach=0.45),
     'hook': Leaf(((9.218, 1.965), (10.102, 1.67), (10.691, 1.444), (11.084, 1.346), (11.477, 1.248), (11.693, 1.238), (11.762,
         1.356), (11.919, 1.366), (12.076, 1.444), (12.086, 1.582), (12.263, 1.66), (12.351, 1.778), (12.234, 1.896), (12.175,
         2.083), (12.086, 2.26), (11.929, 2.377), (11.772, 2.368), (11.782, 2.22), (11.811, 2.014), (11.732, 1.857), (11.526,
         1.758), (11.182, 1.739), (10.789, 1.778), (10.2, 1.965), (9.512, 2.161), (9.218, 2.142)), ((((10.298, 1.808), (10.789,
-        1.611), (11.281, 1.552), (11.703, 1.631), (11.968, 1.886), (11.949, 2.161)), 0.075, 0.1),), root=(9.218, 2.063),
+        1.611), (11.281, 1.552), (11.703, 1.631), (11.968, 1.886), (11.949, 2.161)), 0.066, 0.1),), root=(9.218, 2.063),
         reach=0.5),
     'leaf': Leaf(((9.267, 2.043), (9.296, 1.749), (9.611, 1.69), (10.102, 1.415), (10.691, 1.032), (11.084, 0.786), (11.575,
         0.589), (12.116, 0.491), (12.607, 0.521), (12.951, 0.707), (13.127, 0.914), (13.206, 1.149), (13.049, 1.189), (12.656,
         1.12), (12.066, 1.071), (11.526, 1.12), (10.986, 1.277), (10.396, 1.542), (9.807, 1.847)), ((((9.905, 1.67), (10.495,
-        1.356), (11.084, 1.1), (11.87, 0.933), (12.803, 0.982)), 0.05, 0.08), (((10.298, 1.356), (10.986, 0.973), (11.575,
-        0.766), (12.165, 0.678), (12.754, 0.756)), 0.065, 0.1)), height=0.385, root=(9.267, 1.867), reach=0.4),
+        1.356), (11.084, 1.1), (11.87, 0.933), (12.803, 0.982)), 0.066, 0.08), (((10.298, 1.356), (10.986, 0.973), (11.575,
+        0.766), (12.165, 0.678), (12.754, 0.756)), 0.066, 0.1)), height=0.385, root=(9.267, 1.867), reach=0.4),
     'frond': Leaf(((9.365, 1.768), (9.414, 1.572), (9.856, 1.277), (10.298, 0.923), (10.593, 0.678), (10.73, 0.491), (10.691,
         0.363), (10.534, 0.305), (10.347, 0.285), (10.269, 0.167), (10.367, 0.049), (10.593, 0.01), (10.839, -0.02), (11.084,
         0.049), (11.212, 0.187), (11.173, 0.344), (11.222, 0.491), (11.104, 0.707), (10.956, 0.865), (10.691, 1.032), (10.102,
-        1.415)), ((((9.905, 1.405), (10.396, 1.041), (10.789, 0.727), (10.956, 0.442), (10.888, 0.216), (10.593, 0.157)), 0.075,
+        1.415)), ((((9.905, 1.405), (10.396, 1.041), (10.789, 0.727), (10.956, 0.442), (10.888, 0.216), (10.593, 0.157)), 0.066,
         0.1),), root=(9.365, 1.67), reach=0.55),
 }
 FLEUR = {
     'palmette': Leaf(((0.0, 1.002), (0.069, 1.1), (0.196, 1.326), (0.354, 1.533), (0.521, 1.69), (0.707, 1.808), (0.884, 1.867),
         (0.982, 1.916), (0.923, 2.034), (0.786, 2.142), (0.609, 2.21), (0.442, 2.21), (0.334, 2.161), (0.285, 2.26), (0.285,
-        2.377), (0.236, 2.535), (0.128, 2.721), (0.0, 2.967)), ((((0.0, 2.161), (0.0, 2.505), (0.0, 2.869)), 0.13, 0.12),
-        (((0.255, 1.965), (0.54, 2.024), (0.786, 1.975)), 0.11, 0.14), (((0.049, 1.257), (0.167, 1.474), (0.324, 1.66)), 0.045,
-        0.07)), half=True, height=0.37, low=((2.65, 1.0), (2.95, 0.65))),
+        2.377), (0.236, 2.535), (0.128, 2.721), (0.0, 2.967)), half=True, height=0.37, low=((2.65, 1.0), (2.95, 0.65)), folds=(
+        (((.09, 1.42), (.11, 1.65), (.135, 1.95), (.155, 2.3), (.13, 2.55), (.05, 2.84)), .072, .16),
+        (((.22, 1.53), (.36, 1.70), (.55, 1.85), (.80, 1.935)), .062, .12),
+        (((.25, 1.69), (.36, 1.85), (.57, 1.98), (.88, 1.99)), .062, .12),
+        (((.27, 1.88), (.37, 2.02), (.52, 2.105), (.74, 2.085)), .060, .12))),
     'petal': Stroke(((0.069, 0.57, 0.13), (0.138, 0.786, 0.13), (0.324, 1.081, 0.135), (0.54, 1.297, 0.152), (0.835, 1.464,
-        0.182), (1.13, 1.533, 0.211), (1.336, 1.434, 0.236), (1.424, 1.218, 0.226), (1.405, 1.11, 0.167)), ((-0.35, 0.055,
+        0.182), (1.13, 1.533, 0.211), (1.336, 1.434, 0.236), (1.424, 1.218, 0.226), (1.405, 1.11, 0.167)), ((-0.35, 0.066,
         0.09),), height=0.38, root=(0.069, 0.57), reach=0.25),
     'volute': Stroke(((0.098, 0.196, 0.098), (0.246, -0.079, 0.128), (0.491, -0.305, 0.157), (0.835, -0.403, 0.167), (1.179,
         -0.354, 0.172), (1.454, -0.147, 0.172), (1.572, 0.177, 0.172), (1.493, 0.491, 0.192), (1.238, 0.697, 0.216), (0.963,
-        0.639, 0.196), (0.786, 0.432, 0.152), (0.727, 0.236, 0.088)), ((-0.35, 0.055, 0.09),), height=0.38, root=(0.098, 0.196),
+        0.639, 0.196), (0.786, 0.432, 0.152), (0.727, 0.236, 0.066)), ((-0.35, 0.066, 0.09),), height=0.38, root=(0.098, 0.196),
         reach=0.25),
     'tie': Stroke(((-0.255, 0.442, 0.211), (0.0, 0.452, 0.221), (0.255, 0.442, 0.211)), (), height=0.42, crown=0.16),
     'drop': Stroke(((1.817, 0.147, 0.118), (1.955, 0.413, 0.118), (2.024, 0.648, 0.167), (2.063, 0.865, 0.201)), (),
         height=0.37, crown=0.14, root=(1.847, 0.196), reach=0.25),
     'curl': Stroke(((1.749, 0.0, 0.118), (1.984, 0.098, 0.147), (2.21, 0.029, 0.167), (2.338, -0.177, 0.177), (2.328, -0.462,
-        0.172), (2.151, -0.658, 0.157), (1.965, -0.609, 0.138), (1.925, -0.472, 0.118)), ((0.1, 0.05, 0.08),), height=0.36,
+        0.172), (2.151, -0.658, 0.157), (1.965, -0.609, 0.138), (1.925, -0.472, 0.118)), ((0.1, 0.066, 0.08),), height=0.36,
         root=(1.749, 0.0), reach=0.25),
     'eye': Stroke(((2.043, -0.295, 0.167), (2.092, -0.354, 0.167)), (), height=0.33, crown=0.12),
     'shell': Leaf(((0.049, -0.118), (0.196, -0.393), (0.491, -0.688), (0.786, -0.815), (1.081, -0.894), (1.375, -0.884), (1.591,
         -0.806), (1.739, -0.727), (1.827, -0.865), (1.847, -1.061), (1.778, -1.218), (1.621, -1.307), (1.454, -1.356), (1.356,
         -1.483), (1.179, -1.591), (0.982, -1.572), (0.786, -1.444), (0.589, -1.248), (0.413, -1.002), (0.206, -0.806), (0.02,
-        -0.589), (-0.02, -0.373)), ((((0.54, -0.845), (0.884, -0.982), (1.228, -1.061), (1.591, -1.032)), 0.11, 0.14), (((0.54,
-        -1.061), (0.786, -1.277), (1.081, -1.395)), 0.08, 0.11), (((0.196, -0.589), (0.413, -0.756)), 0.04, 0.06)), height=0.37,
-        root=(0.059, -0.354), reach=0.3),
+        -0.589), (-0.02, -0.373)), height=0.37,
+        root=(0.059, -0.354), reach=0.3, folds=(
+        (((.28, -.60), (.55, -.86), (.95, -1.01), (1.4, -1.02), (1.84, -.95)), .078, .16),
+        (((.33, -.76), (.6, -1.05), (.95, -1.205), (1.35, -1.23), (1.80, -1.17)), .078, .16),
+        (((.52, -1.04), (.75, -1.27), (1.0, -1.39), (1.2, -1.405), (1.33, -1.385)), .07, .15))),
     'dart': Leaf(((0.029, -0.786), (0.177, -0.825), (0.324, -1.081), (0.472, -1.424), (0.609, -1.768), (0.697, -2.063), (0.727,
         -2.23), (0.648, -2.26), (0.511, -2.122), (0.354, -1.867), (0.216, -1.552), (0.098, -1.199), (0.01, -0.933)), ((((0.196,
         -1.061), (0.354, -1.424), (0.511, -1.768), (0.648, -2.102)), 0.075, 0.075), (((0.118, -1.13), (0.265, -1.523), (0.413,
-        -1.827), (0.55, -2.063)), 0.06, 0.05)), height=0.35, root=(0.098, -0.835), reach=0.35),
-    'dart0': Leaf(((0.0, -0.766), (0.088, -0.933), (0.128, -1.277), (0.162, -1.67), (0.201, -2.014), (0.211, -2.26), (0.167,
-        -2.554), (0.079, -2.81), (0.0, -2.928)), ((((0.069, -1.179), (0.088, -1.67), (0.113, -2.161), (0.088, -2.554)), 0.075,
+        -1.827), (0.55, -2.063)), 0.075, 0.05)), height=0.35, root=(0.098, -0.835), reach=0.35),
+    'dart0': Leaf(((0.0, -0.766), (0.066, -0.933), (0.128, -1.277), (0.162, -1.67), (0.201, -2.014), (0.211, -2.26), (0.167,
+        -2.554), (0.079, -2.81), (0.0, -2.928)), ((((0.069, -1.179), (0.066, -1.67), (0.113, -2.161), (0.066, -2.554)), 0.075,
         0.075),), half=True, height=0.37, root=(0.0, -0.786), reach=0.35),
 }
 
@@ -137,7 +140,9 @@ WALL = np.tan(np.radians(8))    # a wall leans outwards by this going down: no u
 ALONG = 0.002                   # mm between the points of a middle line
 LONG, TURN = 0.07, np.radians(2.5)               # a blade's sections stand no farther apart than this
 ROLL_CUT = 0.27                 # where across a petal its cut line runs
-SLIT, WEB_H = 0.09, 0.10         # mm: a gap narrower than this is closed, up to this height over the field
+OPEN, ROUND = 0.62, 0.11           # mm: by this width the filled floor has sunk to the ground; how far the floor is evened out
+SLIT, UNDER = 0.25, 0.11         # mm: a gap narrower than this between two tops (0.15 at the foot: the walls lean) is closed, to
+#                                 this far below the rims beside it
 POINT, SLOPE = 0.62, 0.35        # a point's height at its end, as a share, and the mm over which it comes down
 NOTCH = 0.05                    # mm: radius in the notches of a broad leaf's outline
 DIVE = 0.10                     # mm a leaf is lower at its root
@@ -194,8 +199,8 @@ def outline(b: Leaf | Stroke):
     return Polygon(q).buffer(0).buffer(-TIP, 24).buffer(TIP + NOTCH, 24).buffer(-NOTCH, 24)
 
 
-def _groove(p, line, wide):
-    """0 .. 1: how deep in a groove along a smooth line each point lies. It runs out at both ends."""
+def _groove(p, line, wide, out=False):
+    """0 .. 1: how deep in a groove along a smooth line each point lies. It runs out at both ends; out: over the far edge."""
     from scipy.spatial import cKDTree
     line = np.asarray(line, float)
     t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1) ** .5)]
@@ -203,7 +208,7 @@ def _groove(p, line, wide):
     fine = CubicSpline(t, line)(at) if len(line) > 2 else np.c_[np.interp(at, t, line[:, 0]), np.interp(at, t, line[:, 1])]
     far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(fine, axis=0), axis=1))]
     d, i = cKDTree(fine).query(p)
-    return np.exp(-(d / wide) ** 2) * (.25 + .75 * smoothstep(np.minimum(far[i], far[-1] - far[i]) / (min(3 * wide, far[-1] / 2.2))))
+    return np.exp(-(d / wide) ** 2) * (.25 + .75 * smoothstep(np.minimum(far[i], far[-1] - far[i]) / (min(3 * wide, far[-1] / 2.2))) + out * .25 * (far[i] > far[-1] / 2) * (1 - smoothstep((far[-1] - far[i]) / (3 * wide))))
 
 
 def leaf_top(b: Leaf | Stroke, p, off):
@@ -219,6 +224,9 @@ def leaf_top(b: Leaf | Stroke, p, off):
     for line, wide, deep in hollows:
         for side in ((1, -1) if b.half else (1,)):
             h = h - deep * _groove(p, np.asarray(line) * [side, 1], wide)
+    if folds := getattr(b, 'folds', ()):
+        h = h - np.max([deep * _groove(p, np.asarray(line) * [side, 1], wide, not b.half)
+                        for line, wide, deep in folds for side in ((1, -1) if b.half else (1,))], axis=0)
     if b.root:                                                          # dives under what it grows from
         h = h - DIVE * np.exp(-(np.linalg.norm(p - b.root, axis=1) / b.reach) ** 2)
     near = np.maximum(SHOULDER - off, 0)
@@ -243,7 +251,7 @@ def leaf_solid(b: Leaf | Stroke, radius: float, scale: float, cover: float = 0.0
                 continue
             n = int(np.ceil(g.exterior.length / (.014 if off < .05 else .028)))
             loops.append((np.array([g.exterior.interpolate(x).coords[0] for x in np.linspace(0, g.exterior.length, n, endpoint=False)]), off))
-    (s0, v0, s1, v1), step = shape.bounds, .017                         # ... and inside them an even net
+    (s0, v0, s1, v1), step = shape.bounds, .010 if getattr(b, 'folds', ()) else .017                         # ... and inside them an even net
     net = np.array([(x + (k % 2) * step / 2, y) for k, y in enumerate(np.arange(v0, v1, step * .866)) for x in np.arange(s0, s1, step)])
     inside = net[contains_xy(shape.buffer(-.075), net)]
     loops.append((inside, distance(shape.exterior, points(inside))))
@@ -417,26 +425,63 @@ def solid(blades: dict, radius: float, scale: float, mirrored: bool = False, cov
         out.append(one)
         if mirrored and not getattr(b, 'half', False) and abs(np.mean([x[0] for x in b.line])) > .01:
             out.append(one.mirror((1, 0, 0)))
-    if not cover:
-        out.append(web(blades, radius, scale, mirrored))
     return m3d.Manifold.batch_boolean(out, m3d.OpType.Add).simplify(SIMPLIFY)
 
 
-def web(blades: dict, radius: float, scale: float, mirrored: bool):
-    """Slits between neighbours that would fill in the casting anyway, closed on purpose up to WEB_H: a carver's crease."""
-    import manifold3d as m3d
+def plan(blades: dict) -> list[tuple]:
+    """(outline, points just inside it, their height) of every blade: what `web` has to lie between."""
     from shapely.geometry import Polygon
+    out = []
+    for b in blades.values():
+        shape = outline(b) if isinstance(b, (Leaf, Stroke)) else Polygon(np.r_[edges(b)]).buffer(0)
+        rim = shape.buffer(-SHOULDER).exterior
+        at = np.array([rim.interpolate(x).coords[0] for x in np.arange(0, rim.length, .02)])
+        high = leaf_top(b, at, np.full(len(at), SHOULDER)) if isinstance(b, (Leaf, Stroke)) else np.full(len(at), b.height)
+        out.append((shape, at, high))
+    return out
+
+
+def moved(shapes: list, flip=(1, 1), by=(0.0, 0.0)) -> list[tuple]:
+    """The same plan mirrored and then moved."""
+    from shapely import transform
+    way = lambda q: q * np.array(flip) + np.array(by)
+    return [(transform(s, way), way(at), high) for s, at, high in shapes]
+
+
+def web(shapes: list, radius: float, scale: float):
+    """Slits between neighbours that no printer and no polish reaches, filled on purpose to UNDER below the rims beside them: an
+    open crease, as a carver cuts it, in place of a slot. Where the gap opens (SLIT to OPEN) the floor sinks to the ground in one
+    round slope: the fill has no end that shows."""
+    import manifold3d as m3d
+    from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
+    from scipy.spatial import cKDTree
+    from shapely import contains_xy, prepare
     from shapely.ops import unary_union
-    plan = [Polygon(np.r_[edges(b)]).buffer(0) for b in blades.values()]
-    if mirrored:
-        plan += [Polygon(np.asarray(p.exterior.coords) * [-1, 1]) for q in plan for p in getattr(q, 'geoms', [q])]
-    whole = unary_union([p.buffer(.01) for p in plan])
-    slits = whole.buffer(SLIT / 2, 12).buffer(-SLIT / 2, 12).difference(whole).buffer(-.012).buffer(.012)
-    closed = slits.buffer(.05, 6).intersection(whole.union(slits)).simplify(.002)          # keyed into the blades beside it
+    whole = unary_union([s.buffer(.01) for s, _, _ in shapes])
+    filled = whole.buffer(OPEN / 2, 12).buffer(-OPEN / 2, 12).difference(whole).buffer(-.004).buffer(.004)
+    closed = filled.buffer(.03, 6).intersection(whole.union(filled)).buffer(-.03).buffer(.03).simplify(.002)        # keyed into the blades beside it
     loops = [np.asarray(o.coords)[:-1] * scale for p in getattr(closed, 'geoms', [closed]) for o in (p.exterior, *p.interiors)]
-    slab = m3d.CrossSection(loops, m3d.FillRule.EvenOdd).extrude((WEB_H + SUNK) * scale).refine_to_length(.25)
+    slab = m3d.CrossSection(loops, m3d.FillRule.EvenOdd).extrude(1).refine_to_length(.03)
+    cell, lo, hi = .01, np.array(whole.bounds[:2]) - OPEN, np.array(whole.bounds[2:]) + OPEN
+    xs, ys = np.arange(lo[0], hi[0], cell), np.arange(lo[1], hi[1], cell)
+    at = np.stack(np.meshgrid(xs, ys, indexing='ij'), -1)
+    prepare(whole)
+    solid = contains_xy(whole, at[..., 0], at[..., 1])
+    far, gap = distance_transform_edt(~solid) * cell, np.full(solid.shape, OPEN + .05)
+    for wide in np.linspace(OPEN + .04, SLIT, 20):                                  # how wide the gap is round each place
+        gap[distance_transform_edt(far <= wide / 2) * cell > wide / 2] = wide
+    near = ~solid & (far < OPEN)
+    tree, high = cKDTree(np.vstack([a for _, a, _ in shapes])), np.concatenate([h for _, _, h in shapes])
+    away, i = tree.query(at[near], 160)
+    share = np.exp(-(away ** 2 - away[:, :1] ** 2) / (2 * .07 ** 2))                # the rims close by, smoothed along them
+    up = np.zeros(solid.shape)
+    full = (share * high[i]).sum(1) / share.sum(1) - UNDER
+    up[near] = full - (full + .03) * smoothstep((gap[near] - SLIT) / (.68 * (OPEN - SLIT)))
+    weight = gaussian_filter(near.astype(float), ROUND / cell)
+    up = gaussian_filter(up, ROUND / cell) / np.maximum(weight, 1e-6)
 
     def wrap(p):
-        s, r = p[:, 0] / radius, radius - SUNK * scale + p[:, 2]
+        top = map_coordinates(up, ((p[:, :2] / scale - lo) / cell).T, order=1, mode='nearest') * scale
+        s, r = p[:, 0] / radius, radius + np.where(p[:, 2] > .5, top, -SUNK * scale)
         return np.stack([r * np.sin(s), p[:, 1], r * np.cos(s)], 1)
     return slab.warp_batch(wrap)

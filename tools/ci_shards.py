@@ -26,7 +26,7 @@ ENV = os.environ | {'PYTHONPATH': os.pathsep.join(filter(None, [str(ROOT / 'engi
 # these need Blender (test_render skips its render without)
 BLENDER_TESTS = ('engine/test_render.py', 'engine/bench/test_blender.py', 'engine/bench/test_lens.py',
                  'engine/bench/test_judge_cases.py', 'engine/test_jeweller_handover.py', 'tools/test_head_to_head_sheets.py',
-                 'engine/bench/test_live.py', 'engine/test_handed_over.py', 'engine/test_handed_over_folder.py', 'engine/test_handed_over_folder_2.py',
+                 'engine/bench/test_live.py', 'engine/test_handed_over.py', 'engine/test_handed_over_folder.py',
                  'engine/test_render_library.py', 'engine/test_render_inlays.py', 'tools/test_round_trip_record.py')
 
 

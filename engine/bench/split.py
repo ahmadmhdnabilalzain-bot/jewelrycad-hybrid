@@ -947,17 +947,32 @@ def _settled(points: np.ndarray, on: np.ndarray, move: np.ndarray) -> np.ndarray
     return best[1]
 
 
-def _without(shell: m3d.Manifold, removed: m3d.Manifold, body: m3d.Manifold, move: np.ndarray) -> m3d.Manifold:
-    """`shell` less `removed`, cut where the shell lies on its body and laid back. The two are one shape there, so the fit
-    is settled on their corners and these are made one: a hair's error would leave a skin over every pocket."""
+def _without(shell: m3d.Manifold, whole: m3d.Manifold, light: m3d.Manifold, body: m3d.Manifold,
+             move: np.ndarray) -> m3d.Manifold:
+    """`shell` less what `whole` lost to become `light`, cut where the shell lies on its body and laid back. The two are
+    one shape there, so the fit is settled on their corners and these are made one: a hair's error would leave a skin over
+    every pocket. The cut is written as (kept by the light metal) + (never in the whole): subtracting the lost metal
+    instead ran along faces the two share and left flaps over the mouths, up to 0.9 mm out on the light bangle."""
     mesh, on = seats.manifold_to_trimesh(shell), seats.manifold_to_trimesh(body).vertices
     move = _settled(mesh.vertices, on, move)
     laid = trimesh.transform_points(mesh.vertices, move)
     gap, i = cKDTree(on).query(laid)
     laid[gap < 1e-3] = on[i[gap < 1e-3]]
-    cut = seats.trimesh_to_manifold(trimesh.Trimesh(laid, mesh.faces, process=False)) - removed
+    on_body = seats.trimesh_to_manifold(trimesh.Trimesh(laid, mesh.faces, process=False))
+    cut = (on_body ^ light) + (on_body - whole)
     cut = m3d.Manifold.compose([p for p in cut.simplify(1e-4).decompose() if p.volume() > SLIVER_MM3])
     return cut.transform(np.linalg.inv(move)[:3])
+
+
+def _without_films(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
+    """`mesh` without bodies of no volume. A cut can hold flat double faces in the one body it returns, which come apart
+    only once it is a mesh, past `_without`'s own sliver filter: the walls, peg and split checks read them as metal."""
+    while True:                                                # a mesh written again can part with more
+        bodies = seats.trimesh_to_manifold(mesh).decompose()
+        solid = [b for b in bodies if abs(b.volume()) > SLIVER_MM3]
+        if len(solid) == len(bodies):
+            return mesh
+        mesh = seats.manifold_to_trimesh(m3d.Manifold.compose(solid))
 
 
 def lighter_castings(piece, light: trimesh.Trimesh):
@@ -965,7 +980,7 @@ def lighter_castings(piece, light: trimesh.Trimesh):
     casting matched to no body is left as it is, and the split check then refuses it."""
     if not (entries := _entries(piece)):
         return getattr(piece, 'castings', ())
-    removed = seats.trimesh_to_manifold(piece.metal) - seats.trimesh_to_manifold(light)
+    whole, kept = seats.trimesh_to_manifold(piece.metal), seats.trimesh_to_manifold(light)
     laid: list = []
     _left_out(piece, laid=laid)
     out = []
@@ -975,9 +990,9 @@ def lighter_castings(piece, light: trimesh.Trimesh):
             move, body = next(((m, on) for casting, m, on in laid if abs(casting.volume() - shell.volume()) < 1e-6
                          and np.allclose(casting.bounding_box(), shell.bounding_box(), atol=1e-6)), (None, None))
             if move is not None:
-                shell = _without(shell, removed, body, move)
+                shell = _without(shell, whole, kept, body, move)
             cut.append(shell)
-        out.append((name, seats.manifold_to_trimesh(m3d.Manifold.compose(cut)), *more))
+        out.append((name, _without_films(seats.manifold_to_trimesh(m3d.Manifold.compose(cut))), *more))
     return tuple(out)
 
 

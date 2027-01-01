@@ -137,6 +137,23 @@ def test_build_gets_the_size_of_every_piece():
         assert asked['understand_provider'].read().piece.category == pieces.PIECES[name].category
 
 
+def test_build_asks_for_the_size_it_was_not_given():
+    """An order that reaches the build naming a piece worn to a size, and no size: asked, never built at a default."""
+    photo, _ = T.setup(TMP)
+    for name, what in (('ring', 'ring size'), ('bracelet', 'length'), ('bangle', 'length'), ('necklace', 'length')):
+        built = []
+        try:
+            C.stage_build(photo, {'piece_type': name, 'spec': ORDERS[name][0], 'size': {'kind': 'none'}, 'karat': '18k'},
+                          NS(step=lambda *a: None, watch=lambda *a: None, poll=lambda: None),
+                          Path(tempfile.mkdtemp(dir=TMP)), guard=lambda *a, **kw: built.append(a) or
+                          {'status': 'escalated', 'attempts': [{}]}, vision=object())
+        except H.NotDeliverable as e:
+            assert f'what {what}?' in str(e), (name, str(e))
+        else:
+            raise AssertionError(f'{name}: built with no {what}')
+        assert not built, name
+
+
 @contextlib.contextmanager
 def fake_modules(**more):
     """run_job without the photo models; None for a module takes its step away."""

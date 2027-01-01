@@ -126,9 +126,10 @@ try:
 except cutout.NotPlain as e:
     assert 'own colour' in str(e), e
 
-# the same on a real photo (Met 451447, CC0, out of the committed sheet): the bright ground beside its lower right boss
-sheet = Image.open(Path(__file__).resolve().parents[2] / 'agent/pieces/met451447/sheet.jpg').crop((0, 0, 793, 635))
-res = cutout.cut(sheet.resize((1586, 1270), Image.LANCZOS))
+# the same on a real photo (Met 451447, CC0; its own file, since the piece's sheet is drawn anew with every signing): the
+# bright ground beside its lower right boss
+photo = Image.open(Path(__file__).with_name('test_cutout_armlet.jpg'))
+res = cutout.cut(photo.resize((1586, 1270), Image.LANCZOS))
 patch, boss = res.mask[915:1030, 1060:1165], res.mask[940:1000, 940:1000]
 assert boss.all() and patch.mean() < .02, ('armlet', float(boss.mean()), float(patch.mean()))
 print('armlet: patch', round(float(patch.mean()), 3))

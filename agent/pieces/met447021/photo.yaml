@@ -1,5 +1,10 @@
 # The museum's own front view, public domain (open access): The Metropolitan Museum of Art 17.191.31, "Gift of J. Pierpont
 # Morgan, 1917", https://www.metmuseum.org/art/collection/search/447021. No picture in git.
+# Two more views, read for the form, never fetched by the sign-off; same record, public domain:
+#   the back, colour: https://images.metmuseum.org/CRDImages/is/original/LC-17_191_31-view2.jpg
+#     sha256 068a2757b950b83bc9c1d30bc361798985e63908508ef907b234e3e34a36d12d
+#   the front, older, black and white, shows the collar's facets best: https://images.metmuseum.org/CRDImages/is/original/42374.jpg
+#     sha256 91699c6260d6ddef3025635c469817fd659317a8c0a039b6018e8162bdb9408c
 kind: pendant
 photo:
   url: "https://images.metmuseum.org/CRDImages/is/original/LC-17_191_31.jpg"
