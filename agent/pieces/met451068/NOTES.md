@@ -29,7 +29,7 @@
 
 ## Cast, and wire
 
-- **Drawn wire, not cast:** the hook only. Round, 1.0 mm, 21k, bent to the photo's line, end rounded, its last 2 mm filed to 0.69 and soldered into the tube's top. No catch, as on the photo. The ear takes 0.7 to 1.0; the photo's wire is 1.04 at this size, so ours is a hair thinner.
+- **Drawn wire, not cast:** the hook only. Round, 1.0 mm, 21k, bent to the photo's line, end rounded, its last 1.4 mm filed to 0.68 and soldered into the tube's top. No catch, as on the photo. The ear takes 0.7 to 1.0; the photo's wire is 1.04 at this size, so ours is a hair thinner.
 - **Cast:** everything else. The twisted wires, the bands' ropes and the tube's winding are relief on solid gold; burnish them, do not polish the twist away; the grains and bosses are cast with their beads. Say on the sheet: cast, not hand filigree.
 - **Five castings, soldered from the bottom up:** drop into the lower cage's foot, lower cage into the cup, upper cage onto the cup, the ball's neck into the upper collar, last the hook into the tube.
 - **Hollows:** the nine ringed beads open into one chamber behind them, out through a 1.7 bore at the top of the drop; the ball empties through its windows (the caster confirms that it washes out); the cup is open at both ends. No shut hollow in any part. The three plain beads open into the same bore by a 1.0 channel. Barrel and grains are solid.
@@ -57,3 +57,5 @@
 
 - A small hole takes its number of sides from its own tiny radius: 13 flats on holes about 0.5 mm across, and the sign-off refuses it. Give every round hole 64 sides or more by hand.
 - A wire laid a hair over the edge of its strip ends in metal of 0.005 mm, a whole bar long. Let the strip reach right under it. The same at a disc 0.01 mm under a rim: part the two faces by 0.05 mm. The quick check names one such place; look for all of them, casting by casting.
+- A blind hole may be twice as deep as it is wide, no more, and its wall is measured in the valleys of a wound tube, not on the turns. The 2 mm deep hook foot was refused for both; 1.4 mm in a hole of 0.72, with fuller valleys round it, passes.
+- The sign-off names only the thinnest wall. Behind it stood nine webs of 0.43 between eye and window: list every place before the hour of signing.

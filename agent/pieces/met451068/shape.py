@@ -115,7 +115,7 @@ def _solid(points, faces) -> M:
 
 
 # ---- hook: drawn wire
-TUBE_TOP, SEATED, FOOT_R = 55.65, 2.0, .345                       # how deep the hook sits in the tube
+TUBE_TOP, SEATED, FOOT_R = 55.65, 1.43, .345                      # the hook sits in the tube as deep as casting lets so narrow a hole be: twice its width
 LINE = [(0, 53.4), (0, 54.3), (0, 55.16), (0, 55.8), (.2, 56.4), (.83, 56.93), (2.42, 57.43), (3.7, 57.99), (4.97, 59.1), (5.77, 60.76), (6.06, 63.09),
         (5.61, 65.42), (4.33, 67.65), (2.42, 69.31), (-.06, 70.23), (-2.68, 69.58), (-4.75, 67.91), (-6.02, 65.72), (-6.47, 63.54),
         (-6.34, 61.22), (-5.39, 59.37), (-3.31, 57.79)]
@@ -127,7 +127,7 @@ def hook() -> M:
     p = np.array(splev(np.linspace(0, 1, 140), t)).T
     p = np.c_[p[:, 0], 0 * p[:, 0], p[:, 1]]
     out = add(M.hull(ball(a, WIRE / SCALE / 2) + ball(b, WIRE / SCALE / 2)) for a, b in zip(p[:-1], p[1:]))
-    foot = M.cylinder(SEATED + .01, FOOT_R, FOOT_R, 64).translate([0, 0, TUBE_TOP - SEATED])           # filed thin: a wall of .4 stays round it
+    foot = M.cylinder(SEATED + .01, FOOT_R, FOOT_R, 64).translate([0, 0, TUBE_TOP - SEATED])           # filed thin: a wall of .5 stays round it
     return out.trim_by_plane((0, 0, 1), TUBE_TOP) + foot
 
 
@@ -160,9 +160,11 @@ def tube() -> M:
     z, th = np.linspace(49.3, 55.35, 330), np.linspace(0, 2 * np.pi, 300, endpoint=False)
     half = TURNS / 2
     u = (z[:, None] - th[None] / (2 * np.pi) * TURNS + half) % TURNS - half
-    q = .74 + twist(u, th[None] * .8, half, 2 * np.pi * .8 / 9, 1)
+    near = np.clip((z[:, None] - 53.5) / .6, 0, 1)
+    near = near * near * (3 - 2 * near)                                # round the hook's foot the valleys are fuller: its wall; the photo's outline is smooth too
+    q = .74 + .145 * near + (1 - .55 * near) * twist(u, th[None] * .8, half, 2 * np.pi * .8 / 9, 1)
     body = _closed(np.stack([q * np.sin(th), -q * np.cos(th), np.broadcast_to(z[:, None], q.shape)], -1))
-    return body + rev([(0, 55.2), (.9, 55.2), (.96, 55.3), (.96, 55.55), (.9, 55.65), (0, 55.65)])
+    return body + rev([(0, 55.3), (.89, 55.3), (.95, 55.38), (.95, 55.57), (.89, 55.65), (0, 55.65)])
 
 
 def top() -> M:
@@ -174,7 +176,7 @@ def top() -> M:
     for lat, rows in HIGH, DEEP:                                       # a second row in each half, each opening in its ring of wire
         out += add(ring(_on_ball(a, lat, q), _on_ball(a, lat, 1) - c, wide, .115, .56, hand) for a in (THREES if lat > 0 else EYES) for q, wide, hand in rows)
     out -= ball(c, BALL_R - .65, 96)
-    eyes = add(rod(_on_ball(a, 33, 2.5), _on_ball(a, 33, 1) - c, 3, .72, n=96) for a in EYES)
+    eyes = add(rod(_on_ball(a, 33, 2.5), _on_ball(a, 33, 1) - c, 3, .8, n=96) for a in EYES)                # a web of .5 stays between eye and window
     holes = [_window(a, 19.5, .9, 1) - eyes for a in THREES] + [_window(a, -19.5, .95, -1) for a in THREES]       # a window stops at the rope
     for angles, lat, wide in ((EYES, 33, .285), (THREES, HIGH[0], .24), (EYES, DEEP[0], .3)):      # out to the wire: a ledge beside it is a slit
         holes += [rod(_on_ball(a, lat, 2.3), _on_ball(a, lat, 1) - c, 2.0, wide, n=96) for a in angles]
