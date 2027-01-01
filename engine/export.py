@@ -304,12 +304,61 @@ def pinch_edges(mesh):
 
 
 def _pinch_clusters(bad, gap=0.5):
-    """Pinch edges grouped by midpoints closer than gap mm: one crevice is one cluster."""
-    from scipy.sparse.csgraph import connected_components
+    """Pinch edges grouped by midpoints closer than gap mm: one crevice is one cluster. No list of near pairs is held
+    (8,000 edges within a millimetre are 30 million pairs): the midpoints are filed in cells so small that two in one
+    cell are near each other, and two cells are joined by the first near pair found between them."""
     from scipy.spatial import cKDTree
-    t = cKDTree(bad.mean(axis=1))
-    _, lab = connected_components(t.sparse_distance_matrix(t, gap), directed=False)
-    return [bad[lab == k] for k in range(lab.max() + 1)]
+    mids = bad.mean(axis=1)
+    side = gap / 1.7321                                      # a cell's diagonal is under gap
+    cells, of = np.unique(np.floor(mids / side).astype(np.int64), axis=0, return_inverse=True)
+    of = of.reshape(-1)
+    held = np.split(np.argsort(of, kind='stable'), np.cumsum(np.bincount(of))[:-1])
+    number = {tuple(c): i for i, c in enumerate(cells.tolist())}
+    root = list(range(len(cells)))
+
+    def top(i):
+        while root[i] != i:
+            root[i] = root[root[i]]
+            i = root[i]
+        return i
+
+    reach = range(-2, 3)                                     # gap is under two cells
+    offsets = [(x, y, z) for x in reach for y in reach for z in reach if (x, y, z) > (0, 0, 0)]
+    trees: dict = {}
+    for i, (x, y, z) in enumerate(cells.tolist()):
+        for dx, dy, dz in offsets:
+            j = number.get((x + dx, y + dy, z + dz))
+            if j is None or top(i) == top(j):
+                continue
+            if j not in trees:
+                trees[j] = cKDTree(mids[held[j]])
+            near = trees[j].query(mids[held[i]], distance_upper_bound=gap * (1 + 1e-9))[0]
+            if (near <= gap).any():
+                root[top(j)] = top(i)
+    group = np.array([top(i) for i in range(len(cells))])[of]
+    _, first = np.unique(group, return_index=True)           # clusters in the order of their first edge
+    return [bad[group == group[i]] for i in np.sort(first)]
+
+
+PINCH_MOST = 2000   # bare edges; the stored pieces that close have 226 at most (the owl brooch), the gate's CB14 135
+
+
+class PinchedError(RuntimeError):
+    """A build whose metal touches itself along more edges than the export closes."""
+
+
+def _refuse_pinched(bad, named):
+    """Say where the metal only touches itself. named: (part, low corner, high corner) of the parts that have names."""
+    places = []
+    for c in sorted(_pinch_clusters(bad), key=len, reverse=True)[:5]:
+        at = c.reshape(-1, 3).mean(0)
+        parts = [n for n, low, high in named
+                 if np.all(at >= np.asarray(low, float) - 0.1) and np.all(at <= np.asarray(high, float) + 0.1)]
+        where = [round(float(v), 2) + 0.0 for v in at]
+        places.append(f"{len(c)} edges round {where}" + (f" ({' and '.join(parts)})" if parts else ''))
+    raise PinchedError(f'export: {len(bad)} bare edges where the metal only touches itself (the export closes at most '
+                       f'{PINCH_MOST}): {"; ".join(places)}. Let the surfaces that touch there sink 0.05 mm into each '
+                       'other.')
 
 
 BORE_BAND_MM = 0.3  # a pinch this close to the finger hole's wall is on the wall
@@ -339,7 +388,7 @@ def _on_bore(pts, hole):
     return np.linalg.norm(q - np.outer(q @ a, a), axis=1) <= float(hole['id_mm']) / 2 + BORE_BAND_MM
 
 
-def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None):
+def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None, placed=None):
     """The delivered STL must read back as one closed solid (verify.check_watertight). The first round gives every
     pinch edge a Ø 2·PINCH_ROD_R rod of metal along it, fused with manifold3d. A crevice where sheets touch at many
     points exposes the next pinch under each rod, and more rods can go on doing so: the gate's CB14 still had 10
@@ -349,6 +398,7 @@ def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None):
     meets the bore on a bare edge) is opened instead: the rod or ball is cut out of the metal, a groove ≤ 0.5 mm in
     the wall, so nothing is added inside the hole (added metal there put CB08 0.87 mm under the ordered ID); metal
     added anywhere else is clipped to stay outside the hole (a ball on a side face can reach over the bore's rim).
+    placed: a list that is given each rod and ball, {'a', 'b', 'r', 'cut'} (a ball: a = b), for bench.stray_rods.
     Returns (mesh, rods + balls)."""
     rods = 0
     hole_cyl = _bore_cylinder(bore)
@@ -364,7 +414,10 @@ def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None):
             o = (pts.min(0) + pts.max(0)) / 2
             r = float(np.linalg.norm(pts - o, axis=1).max()) + PINCH_ROD_R * (1 + k)
             if k >= rod_rounds and r <= SEAL_BALL_MAX_R:
-                (cut_out if _on_bore(o[None], bore)[0] else fill).append(manifold3d.Manifold.sphere(r, 24).translate(o))
+                cut = bool(_on_bore(o[None], bore)[0])
+                (cut_out if cut else fill).append(manifold3d.Manifold.sphere(r, 24).translate(o))
+                if placed is not None:
+                    placed.append({'a': o.tolist(), 'b': o.tolist(), 'r': r, 'cut': cut})
                 continue
             for (a, b), cut in zip(c, _on_bore(c.mean(axis=1), bore)):
                 d = b - a
@@ -376,6 +429,9 @@ def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None):
                 x /= np.linalg.norm(x)
                 R = np.c_[x, np.cross(z, x), z]
                 (cut_out if cut else fill).append(rod.transform(np.c_[R, a]))
+                if placed is not None:
+                    placed.append({'a': np.asarray(a, float).tolist(), 'b': np.asarray(b, float).tolist(), 'r': w,
+                                   'cut': bool(cut)})
         rods += len(fill) + len(cut_out)
         man = _manifold(mesh)
         if fill:
@@ -788,11 +844,12 @@ def stl_ok(topo: dict, rules: dict = STL_INTEGRITY) -> list:
     return why
 
 
-def clean_for_stl(mesh, bore=None, rounds=4, bodies=1):
+def clean_for_stl(mesh, bore=None, rounds=4, bodies=1, named=()):
     """The delivered mesh made clean as a reader welds it. Each round snap-welds and flips the needles; when the
     welded mesh still pinches, the unwelded one (index-manifold, as manifold3d needs it) is sealed (seal_pinches)
-    and the round repeats. Returns (mesh, report); the volume changes only by the seal's rods."""
-    rep = {'rounds': 0, 'flips': 0, 'rods': 0}
+    and the round repeats. Returns (mesh, report); the volume changes only by the seal's rods.
+    PinchedError where more than PINCH_MOST edges are bare: named: _refuse_pinched's."""
+    rep = {'rounds': 0, 'flips': 0, 'rods': 0, 'placed': []}
     out, built = mesh, abs(float(mesh.volume))
     for _ in range(rounds):
         rep['rounds'] += 1
@@ -803,11 +860,15 @@ def clean_for_stl(mesh, bore=None, rounds=4, bodies=1):
         if not stl_ok(rep['topology'], STL_INTEGRITY | {'bodies': bodies}) or not len(pinch_edges(mesh)) or \
                 _manifold(mesh).status() != manifold3d.Error.NoError:
             break
-        sealed, rods = seal_pinches(mesh, bore=bore)
+        if len(bare := pinch_edges(mesh)) > PINCH_MOST:
+            _refuse_pinched(bare, named)
+        here = []
+        sealed, rods = seal_pinches(mesh, bore=bore, placed=here)
         if not len(sealed.faces):
             break
         mesh = sealed
         rep['rods'] += rods
+        rep['placed'] += here
     rep['volume_change_mm3'] = round(abs(float(out.volume)) - built, 4)
     if abs(rep['volume_change_mm3']) > SEAL_MAX_REL * built:
         raise RuntimeError(f"export: closing the STL's pinches changed the metal from {built:.2f} by "
@@ -1157,9 +1218,12 @@ def inlay_lines(meta):
             "(3DM layer Inlays)" for r in meta.get('inlays') or ()]
 
 
-def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(), stem=None, inlays=(), late=None):
+def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(), stem=None, inlays=(), late=None,
+            named=()):
     """Write the full factory package into job_dir; returns {'stl', '3dm', 'pdf', 'previews', 'manifest'}.
-    late(stl_path) -> lines: what can only be measured on the written STL; added to the warnings before the spec sheet."""
+    late(stl_path, placed) -> lines: what can only be measured on the written STL (placed: the rods and balls the
+    cleaning laid); added to the warnings before the spec sheet.
+    named: the parts that have names, for clean_for_stl's refusal."""
     meta = dict(meta or {})
     if inlays:
         meta['inlays'] = inlay_table(inlays)
@@ -1177,7 +1241,8 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     # opened. Then the mesh is cleaned as a reader will weld it (needles flipped, near-coincident corners welded),
     # so the STL reads back as the closed solid the job reports (Phase 0 step 0.4, EXPORT_INTEGRITY.md)
     given = metal_mesh
-    metal_mesh, cleaning = clean_for_stl(metal_mesh, bore=meta.get('finger_hole'), bodies=meta.get('cast_bodies', 1))
+    metal_mesh, cleaning = clean_for_stl(metal_mesh, bore=meta.get('finger_hole'), bodies=meta.get('cast_bodies', 1),
+                                        named=named)
     if cleaning['rods']:
         meta['pinch_rods'] = cleaning['rods']
     report = metal_report(metal_mesh, meta)
@@ -1203,7 +1268,7 @@ def deliver(job_dir, metal_mesh, stones=(), meta=None, findings=(), brep_parts=(
     if late is not None:
         for mesh in {id(m): m for m in (given, metal_mesh, cast)}.values():
             mesh._cache.clear(exclude={'face_normals', 'vertex_normals'})     # tables made again when asked: 1.7 GB for 4 million facets
-        meta['warnings'] = [*(meta.get('warnings') or ()), *late(out['stl'])]
+        meta['warnings'] = [*(meta.get('warnings') or ()), *late(out['stl'], cleaning.get('placed', []))]
     if note := mould_note(metal_mesh):
         meta['mould_note'] = note
     out |= {'pdf': spec_sheet(meta, metal_mesh, stones, job_dir / f'{stem}_spec.pdf', previews, report, parts, crops),
