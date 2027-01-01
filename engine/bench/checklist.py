@@ -11,6 +11,7 @@ piece is the one in the photo is a separate question, answered by someone who di
 from __future__ import annotations
 
 import functools
+import gc
 import hashlib
 import json
 import math
@@ -596,6 +597,19 @@ def _no_solid(metal: trimesh.Trimesh, order: Order, out_dir: Path, remarks, why:
     return rep
 
 
+def _forget(*meshes) -> None:
+    """Drops the tables that a mesh makes again when it is asked: 1.7 GB for 4 million facets."""
+    for mesh in meshes:
+        mesh._cache.clear(exclude={'face_normals', 'vertex_normals'})
+    gc.collect()
+
+
+def _alone(casting: trimesh.Trimesh, order: Order, karat: int) -> tuple:
+    """(castability, machine table) of one casting's written file."""
+    cast, thick = castability.analyse(casting.triangles, kind=order.kind, karat=karat, scale=1.0)
+    return cast, machines.table(casting, order, thick)
+
+
 def taper_lines(cast: dict) -> list[str]:
     """The three thinnest tapering edges of castability.analyse's report, as the sheet says them."""
     return ['thin taper: may not fill, or breaks off as the wax is handled; check this spot on the wax '
@@ -672,6 +686,9 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                    *split.sheet(order, cast_as, bool(len(stones)), swivel.bush_grams(order, findings)), *swivel.sheet(order))
     analyse = functools.partial(castability.analyse, metal.triangles, kind=order.kind, karat=karat, scale=1.0)   # mm
     kept = check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))
+    # first, while nothing else is held: it analyses the built mesh once more, and killed a run of 4 million facets at its end
+    beside_designers = kept('standard', (metal, elements), lambda: standard.sign_off_lines(metal, elements)) if elements else []
+    _forget(metal)
     early = kept('early', (metal, order.kind, karat), analyse) if karat > 18 else None    # soft gold: its warnings go on the spec sheet, which is written first
     soft = [w['text'] for w in early[0].get('karat_warnings') or []] if early else []
     remarks = (*remarks, *closures.sheet(order, assembly))
@@ -701,7 +718,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
 
     @functools.cache
     def own_files() -> list:
-        """(name, the part as its file is written, its thickness, its machine table, the rods' (failing, remarks)) of each
+        """(name, the part as its file is written, its castability, its machine table, the rods' (failing, remarks)) of each
         casting file, where the piece is in parts."""
         out = []
         with tempfile.TemporaryDirectory() as tmp:
@@ -710,8 +727,9 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                 clean, laid = export.clean_for_stl(part, named=[(name, *part.bounds)])
                 export.export_stl(clean, path)
                 mesh = trimesh.load(path)
-                thick = castability.analyse(mesh.triangles, kind=order.kind, karat=karat, scale=1.0)
-                out.append((name, mesh, thick[0], machines.table(mesh, order, thick[1]), pegs(part, mesh, laid.get('placed', []))[:2]))
+                out.append((name, mesh, *kept(f'casting{i}', (mesh, order, karat), lambda: _alone(mesh, order, karat)),
+                            pegs(part, mesh, laid.get('placed', []))[:2]))
+                _forget(part, mesh)
         return out
 
     def measured(sent) -> tuple:
@@ -720,13 +738,18 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                            lambda: castability.analyse(sent.triangles, kind=order.kind, karat=karat, scale=1.0))   # mm
         return cast, field, kept('machines', (sent, order), lambda: machines.table(sent, order, field))
 
+    own_files()                     # before the delivery, which holds the whole piece three times over
+
     def late(stl, placed) -> list[str]:
         """What the sheet says that only the written file can tell."""
+        if cut:             # by the castings: the whole is never poured, and measuring it here takes 16 GB at 4 million facets
+            return [f'part {name}: {line}' for name, _, cast, table, (refused, told) in own_files()
+                    for line in (machines.said(table), *taper_lines(cast), *refused, *told)]
         written = trimesh.load(stl)
         cast, _, made = measured(written)
-        who = [f'part {name}: {machines.said(table)}' for name, _, _, table, _ in own_files()] if cut else [machines.said(made)]
         refused, told, _ = pegs(metal, written, placed)
-        return [*who, *taper_lines(cast), *refused, *told]
+        return [machines.said(made), *taper_lines(cast), *refused, *told]
+
 
     named = ([(n, *np.reshape(m.bounding_box(), (2, 3))) for n, m in assembly.parts] if assembly is not None
              else [(n, *m.bounds) for n, m in parts])         # for a refusal to say which part
@@ -778,6 +801,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         failing += [f'part {name}: {line}' for line in machines.no_route(table)]
         failing += [f'part {name}: {line}' for line in casting_failures(alone)]
         failing += [f"part {name}: nick: {n['depth_mm']:.3f} mm deep at {n['at']}" for n in nicks.find(mesh)[:3]]
+        _forget(mesh)
     if order.joint:
         shut, places = joint.setter_room(sent, stones, written)
         failing += shut
@@ -792,6 +816,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                            drain=next((r for r in gate.results if r.name == 'hollow.drain'), None))
     failing += [f'split: {r.why}' for r in reasons if r.forces and r.route == 'both']
     failing += sorted({p for s in stones for p in s.extra.get('photo_problems', ())})     # bench.pave: clicks not kept
+    _forget(metal, sent, *(m for c in (*castings, *written) for m in c[1:2]))     # closures.check takes 4.4 GB more at 4 million facets
     failing += assembly_failures(order, assembly, turned) + finish.fill_problems(metal, fills, findings)
     failing += finish.bought_problems(metal, fills, findings)
     rippled, unmeasured = _ripple(sent, order, elements)
@@ -844,10 +869,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
             at = {name: [point] for (name, _), point in zip(parts, split.joins_at([part for _, part in parts]))}
         files['parts_picture'] = out_dir / f'{order.design} PARTS APART.png'
         split.apart(sent, plan_cut.parts, at, plan_cut.times or (1,) * len(plan_cut.parts), files['parts_picture'])
-    if elements:
-        del sent                                                     # the notes measure the built mesh once more
-        metal._cache.clear(exclude={'face_normals', 'vertex_normals'})
-        notes += standard.sign_off_lines(metal, elements)
+    notes += beside_designers
     written = [v for v in files.values() if isinstance(v, (str, Path))]
     ours = {Path(v).resolve() for v in written}
     old = [f for f in out_dir.iterdir() if f.is_file() and f.resolve() not in ours]     # stale_castings names these

@@ -67,7 +67,9 @@ def step(piece_id: str, name: str, given: Path | None = None) -> None:
         result = {'shape': shape_of(piece), 'report': report}
     else:
         signed = json.loads((out / 'standard.json').read_text(encoding='utf-8'))['report']
-        report, reason = versions.lightweight(piece, signed, out, own_lighter(build, photo), photo, elements=elements)
+        given = [piece]
+        del piece                           # handed over, not held: `lightweight` lets it go once the two are compared
+        report, reason = versions.lightweight(given.pop(), signed, out, own_lighter(build, photo), photo, elements=elements)
         if report:
             report['notes'] += unread
         result = {'report': report, 'reason': reason}
