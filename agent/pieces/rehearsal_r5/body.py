@@ -40,7 +40,7 @@ RIM = .5                                                 # rims along the cells 
 FINEST = .175                                            # twice the pixel of the coarsest printer, and a little
 RUBY = (4.0, 3.0)
 CROWN_RUBIES, CROWN_PITCH = 9, 5.98                      # a row; pitch along the outer face
-ARM_RUBY, ARM_BAR = (3.5, 2.8), .4                       # photos _3 and _6: gold shows all round them, a thin line between the two
+ARM_RUBY, ARM_BAR = (3.4, 2.7), .4                       # photos _3 and _6: gold shows all round them, a thin line between the two
 ARM_RUBIES, ARM_PITCH = 2, 3.7                           # there the stones lie across the rail
 CROWN_LOZENGES, ARM_LOZENGES = (10, 5.34, 2.72, 3.0), (2, 4.3, 2.15, 2.5)     # count, pitch, half length, stone
 LOZENGE_W, LOZENGE_TOP, LOZENGE_LOW = 3.1, 3.7, 2.2
@@ -187,8 +187,9 @@ def rail_section(lift: float = 0.0) -> np.ndarray:
 
 def rail_hollow(walls: Walls, under: float) -> np.ndarray:
     top, lo, hi, lip_lo, lip_hi = FLOOR - under, RAIL_IN + walls.side, RAIL_OUT - walls.side, RAIL_IN + walls.lip, RAIL_OUT - walls.lip
-    return np.array([(top, lip_lo + .3), (top, lip_hi - .3), (top - .3, lip_hi), (top - .6, hi), (-1.8, hi), (-2.9, lip_hi - .2), (-3.3, lip_hi - .55),
-                     (-8, lip_hi - .55), (-8, lip_lo + .55), (-3.3, lip_lo + .55), (-2.9, lip_lo + .2), (-1.8, lo), (top - .6, lo), (top - .3, lip_lo)])
+    foot = top - .3 - max(hi - lip_hi, .1)                            # one 45 degree chamfer: in two strokes it had a kink of 5 degrees
+    return np.array([(top, lip_lo + .3), (top, lip_hi - .3), (top - .3, lip_hi), (foot, hi), (-1.8, hi), (-2.9, lip_hi - .2), (-3.3, lip_hi - .55),
+                     (-8, lip_hi - .55), (-8, lip_lo + .55), (-3.3, lip_lo + .55), (-2.9, lip_lo + .2), (-1.8, lo), (foot, lo), (top - .3, lip_lo)])
 
 
 def channel(line: Line, s0: float, s1: float, walls: Walls, under: float, full: tuple) -> m3d.Manifold:

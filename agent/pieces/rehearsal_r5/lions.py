@@ -330,6 +330,6 @@ def cavity(full: float, thin: float) -> m3d.Manifold:
     deep = distance_transform_edt(np.pad(inside, ((0, 0), (pad, 0), (pad, 0)), 'edge')) * STEP
     run = [np.clip((c.p[..., k] - THIN_FROM[k]) / 1.2, 0, 1) for k in (0, 1)]              # no step: it left notches where it met the rail's hollow
     wall = full + (thin - full) * np.prod([t * t * (3 - 2 * t) for t in run], 0)
-    f, on = gaussian_filter(wall - deep[pad - ring:, pad:, pad:], .12 / STEP), 9
+    f, on = gaussian_filter(wall - deep[pad - ring:, pad:, pad:], .16 / STEP), 9
     m = _solid(np.concatenate([np.repeat(f[2:3], on, 0), f[2:]]))         # on through the head's back: ending at it leaves a film
     return m.translate(((2 - on) * STEP, 0, 0)) - sill()
