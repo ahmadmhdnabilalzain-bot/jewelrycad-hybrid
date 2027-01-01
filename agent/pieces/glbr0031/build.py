@@ -83,13 +83,10 @@ CROWN_R = 2.6                    # the claw tops are cushions, 0.07 mm higher in
 FINE = 1e-5                      # mm: what a clean-up may move; at 3e-5 three of them lost a strip of a rounding here and there
 
 BACK_S, BACK_Y, FRONT_Y = 2.465, 2.95 * K, 3.295 * K       # half a link: its back frame, and the claw faces
-FLAT_X, FLAT_FROM = 2.90, 30.65 * K       # half a link's front in mm, and where the end faces turn: the line its lower half keeps
+FLAT_X, FLAT_FROM = 2.90, 30.65 * K       # half a link's front in mm, and where the end faces turn
 WIDEST = FLAT_X * R0 / FLAT_FROM
-# The photo's fronts stand 0.09 to 0.16 mm apart, too near to be laid flat. Each link is its own casting, so they may: the end
-# walls stand WORN_GAP apart as worn and meet first when the line is pulled straight; the claws stay CLAW_BACK behind them
-WORN_GAP, CLAW_BACK = 0.13, 0.02
-WALL_R = END_TOP - 0.05
-WALL_X = (WALL_R * math.sin(STEP / 2) - WORN_GAP / 2) / math.cos(STEP / 2)
+# The photo's fronts stand 0.09 to 0.16 mm apart. Laid flat a link has chord + play = 5.805 mm of the ordered length, whatever
+# the play, so 5.80 is the widest front that lies flat at 180 mm. Each link is its own casting, closed by a strap cap.
 WIN_S, WIN_Y = 1.785, 2.01 * K   # half the window of the back frame
 PAD_S, PAD_IN = 1.09, 2.395 * K  # claw pads: their length, and how near the middle they reach over the stone
 EYE_HALF, SIDE_GAP = 0.49, 0.33  # link strap, 0.98 wide; beside it in the slot
@@ -122,8 +119,8 @@ FLOOR = CULET - 0.14 - SHELL - BACK       # and its depth: 0.14 is free before t
 SUNK, STEM, SILL = 0.80, (1.45, 0.80), 0.45     # the thumb piece's recess, half the stem that fills it, the wall left under it
 SLIT, BUTTON_UP = 0.12, 0.08                         # round what is cast apart; how high the thumb piece's foot stands
 STRAP_S = (-4.91, -1.75)                 # safety strap
-NEAR, HINGE = 0.23, 0.125                # between parts that are cast apart: strap over the box; the joints of the hinge, as in the
-#                                          photo a line and no pin to be seen (0.11 when bent round the wrist, 0.10 is the least)
+NEAR, HINGE = 0.35, 0.35                 # between parts that are cast apart: strap over the box; the joints of the hinge (0.30 when
+#                                          bent round the wrist; the photo shows a finer line there)
 KNUCKLES = ((-6.26, STRAP_S[0] - HINGE), (STRAP_S[1] + HINGE, -0.40))
 PIN_D, PIN_HOLE, KNUCKLE_R = 0.8, 0.86, 0.95    # a 0.8 mm pin, close in its bore: play there would let the catch go
 HEAD_ROOM = 0.44                                # round its welded end: 0.51 of metal stays beside it
@@ -133,7 +130,7 @@ NIB_UP, NIB_R, NIB_HALF = 3.02, 0.25, 0.75       # the nib on its hook: height o
 #                                          the hook is a long spring, and the groove lies in the solid metal under the stones
 GROOVE = 0.12                            # room round the nib in its groove
 GOLD_E = 85000.0                         # N/mm2, as joints/box_clasp.py has it
-SNAP, BITE = 0.27, 0.15                  # what the nib stands behind the groove's rim as cast, and after polishing: it needs no file
+SNAP, BITE = 0.31, 0.15                  # what the nib stands behind the groove's rim as cast, and after polishing: it needs no file
 HOOK_END = 1.8                           # width of the hook at its end: narrower where it bends less
 
 
@@ -156,11 +153,9 @@ def remarks() -> tuple:
         'of the next, put the cap on, laser weld both seams, the one at the back first, and file flush. No wire goes in and nothing is bent. '
         'Order: the short half to link 1, then link to link, the clasp box last. The front seam at the clasp box has the least room for the '
         'beam: come in about 70 degrees off square, 20 degrees are free all round that line. Try every joint: it must fall by its own weight.',
-        'The links do not lie quite straight: pulled out flat, each joint stops about 1 degree short, where the end walls of two links '
-        'meet. That is meant, for the links stand as close as in the photo. Do not file the walls or force the line flat; tell the customer.',
         'Order of work on the short clasp half and the safety strap: cast, laser weld and solder all that is near, then AGE HARDEN both, '
         'then polish. No heat afterwards. They are the springs of the clasp: left as cast they would stay bent.',
-        f'Hinge of the safety strap: {PIN_D} mm straight hard wire in {PIN_HOLE} mm straight bores, joints 0.11 mm. Put it in with the clasp '
+        f'Hinge of the safety strap: {PIN_D} mm straight hard wire in {PIN_HOLE} mm straight bores, joints 0.30 mm. Put it in with the clasp '
         'OPEN, from the side of the seam. Stone the strap to fit between the knuckles, do not open them. Weld the head of the pin '
         'flush with a laser; its other end stands in a blind bore.',
         f'Clasp: press the thumb piece {PRESS + 0.2:.1f} mm to open. The tongue is one casting with the short half; {APART:.2f} mm is free round its '
@@ -168,7 +163,7 @@ def remarks() -> tuple:
         f'Tell the customer: the clasp spring gives {100 * spring_strain():.2f} % at every opening. That is inside what aged gold bears, but it '
         'wears: have the clasp looked at once a year, and keep the safety shut.',
         f'Safety: fold the strap over the back. The round nib inside its hook snaps into the groove in the lower side of the box. '
-        f'It works as cast; do not file it. Polishing takes the strap to {PLATE_DONE:.2f} mm and the bite from {SNAP:.2f} to about {BITE:.2f} mm: leave no less '
+        f'It works as cast; do not file it. Polishing takes the strap to {PLATE_DONE:.2f} mm and the bite from about 0.25 to {BITE:.2f} mm: leave no less '
         f'than 0.10. The hook then springs at {100 * catch_spring()[0]:.2f} % strain and lets go at about {catch_spring()[1]:.0f} N; push the lip away from the box to open it.',
     )
 
@@ -286,22 +281,14 @@ def seat_cut(stone: export.Stone) -> m3d.Manifold:
 
 # --- the joint -----------------------------------------------------------------------------------------------------
 
-def _lower_half(r) -> np.ndarray:
-    """Half a link's length at radius r, as an arc at R0, as far as its back and its window want it."""
+def half_link(r: float) -> float:
+    """Half a link's length at radius r, as an arc at R0: it widens to the front, then keeps FLAT_X."""
     rise = (WIDEST - BACK_S) / (FLAT_FROM - BACK - 0.5)     # it starts square to the back face, over the first mm
     x = np.clip(r - BACK, 0, None)
     fall = -FLAT_X * R0 / FLAT_FROM ** 2
     a = np.clip(r - FLAT_FROM + 1.0, 0, 2.0)               # the turn is spread over 2 mm: no crease across the end face
     bent = WIDEST - rise + rise * a + (fall - rise) * a * a / 4
     return np.where(r < FLAT_FROM - 1.0, BACK_S + rise * np.where(x < 1, x * x / 2, x - 0.5), np.minimum(bent, FLAT_X * R0 / r))
-
-
-def half_link(r: float) -> float:
-    """The same with the top of the end wall brought near its neighbour over 1.5 mm, and the claws over it held back."""
-    ease = lambda v: (lambda u: u * u * (3 - 2 * u))(np.clip(v, 0, 1))
-    r, wall = np.asarray(r, float), WALL_X * R0 / WALL_R
-    low = _lower_half(r) * (1 + (wall / float(_lower_half(np.array(WALL_R))) - 1) * ease((r - WALL_R + 1.5) / 1.5))
-    return np.where(r < WALL_R, low, (WALL_X - CLAW_BACK * ease((r - WALL_R) / 0.3)) * R0 / np.maximum(r, WALL_R))
 
 
 def link_taper(r) -> tuple:

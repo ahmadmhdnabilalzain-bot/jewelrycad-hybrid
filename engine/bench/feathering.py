@@ -154,21 +154,22 @@ def _lancets(shape: m3d.CrossSection, outline: np.ndarray) -> m3d.CrossSection:
     return out
 
 
-def layered(leaves, rim_px: float, clear_px: float = 0.0, tip_share: float = 0.0, pointed: bool = False) -> tuple[m3d.CrossSection, dict]:
+def layered(leaves, rim_px: float, clear_px: float = 0.0, tip_share: float = 0.0, pointed: int = 0) -> tuple[m3d.CrossSection, dict]:
     """(the ground all leaves cover, {material: its cells}). An earlier leaf lies over a later one: a cell is its own
     leaf less a rim all round, less what the leaves above it cover and `clear_px` more. Two cells are thus never
     nearer than the rim. Tails too narrow for enamel are rounded off. tip_share: how much of a leaf's length stays bare
-    gold at its tip. pointed: a cell keeps its point, where round would cut it short."""
+    gold at its tip. pointed: 1, a cell keeps its point, where round would cut it short, and has a round head; 2, both ends stay sharp."""
     covered, cells = m3d.CrossSection(), {}
-    least = 0.6 * rim_px
+    least, small = (0.45 * rim_px, 1.3 * rim_px) if pointed == 2 else (0.6 * rim_px, 2 * rim_px)     # a slim leaf keeps its enamel
     for name, outline in leaves:
         whole = _shape(outline)
         if name is not None:
             cell = _shape(_bed_of(outline, tip_share)).offset(-rim_px, m3d.JoinType.Miter) - _grown(covered, clear_px)
             cell = cell.offset(-least, m3d.JoinType.Miter)
-            cell = _lancets(cell.offset(least, m3d.JoinType.Miter, POINT_LONG), outline) if pointed else _grown(cell, least)
+            sharp = cell.offset(least, m3d.JoinType.Miter, POINT_LONG)
+            cell = sharp if pointed == 2 else _lancets(sharp, outline) if pointed else _grown(cell, least)
             cells[name] = cells.get(name, m3d.CrossSection()) + m3d.CrossSection.compose(
-                [c for c in cell.decompose() if c.area() >= (2 * rim_px) ** 2])
+                [c for c in cell.decompose() if c.area() >= small ** 2])
         covered = covered + whole
     return covered, cells
 
@@ -305,7 +306,7 @@ def _outside_mm(cells: m3d.CrossSection, px: np.ndarray, px_per_mm: float) -> np
 
 
 def _pockets(skin: _Skin, cam: Camera, leaves, side: int, band: m3d.Manifold, rim_mm: float, spare: list,
-             tip_share: float = 0.0, pointed: bool = False) -> list:
+             tip_share: float = 0.0, pointed: int = 0) -> list:
     """(material, pockets) of the leaves on the skin that faces the camera (side 1) or away from it (-1)."""
     _, cells = layered(leaves, rim_mm * cam.px_per_mm, STEP_CLEAR_MM * cam.px_per_mm, tip_share, pointed)
     out = []
@@ -319,7 +320,7 @@ def _pockets(skin: _Skin, cam: Camera, leaves, side: int, band: m3d.Manifold, ri
 
 def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth: float = 0.30, rim_mm: float = 0.18,
           spare=(), back=None, tip_share: float = 0.0, barb_share: float = BARB_SHARE, grid: float = GRID_MM,
-          engraved: float = 0.0, pointed: bool = False) -> tuple[trimesh.Trimesh, list]:
+          engraved: float = 0.0, pointed: int = 0) -> tuple[trimesh.Trimesh, list]:
     """(metal with the raised leaves and their cells, [(enamel material, fill mesh)]).
     leaves: (material or None, outline in photo pixels, its root first), upper ones first: where two overlap, the earlier
     lies on top. back: the leaves of the skin that faces away from the camera, when they are not the same ones.
