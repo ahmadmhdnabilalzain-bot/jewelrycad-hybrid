@@ -80,3 +80,5 @@ places:
 - {decision: moving joint from the order, axes: [detail], rows: [hinge_solder_without_seizing], state: weak}
 - {decision: thin edges and points, axes: [detail], rows: [tapered_edge_thinnest], state: weak}
 - {decision: stiffness, axes: [detail], rows: [gold_stiffness_18k], state: weak}
+- {decision: cast pour for other alloys, axes: [detail], rows: [cast_pour_rose_22k_21k, cast_pour_14k_white, cast_pour_silver_platinum], state: weak}
+- {decision: trade and rare builds of casting finishing, axes: [detail], rows: [platinum_insert_in_gold, rose_gold_cracked], state: weak}
