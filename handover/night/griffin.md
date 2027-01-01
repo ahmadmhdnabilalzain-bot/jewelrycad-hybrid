@@ -55,6 +55,6 @@ Order: a crisp form pass, no marks, on the LEFT side; show the lead grey clay be
 3. Brows: flat planes, a real V at (1.5,3.4,.1), outer hook wider and square at (-.9,1.3,-5.2).
 4. Eye rings uneven as in the photo, running into the socket, .45 thick at least (ours .28, .5 free).
 5. Crest, right: second lobe (-4.7,8.6,.9) one flat plane, upright front near x -3.6, clear valley, third lobe (-2.5,7.3,.8) with its own face. Slot (-3.4,6.6,-2.1): .4 or closed.
-6. Ear rims thin out to .10 to .15, say the judges: .35 at least, flat bevel, slanting notches kept, no steps inside.
+6. Right ear's rim thins out to .10 to .15 near (-.2,6.5,7.9) (judge 6); the left is not measured, do so the same way. Both .35 at least, flat bevel, slanting notches kept, no steps inside.
 7. Strokes (crest, ears, fan, hairs (5.9,-.8,0)) one by one from the photo: uneven, running out, some raised, no slot under .4. No comb under the chin. Fewer oval dents, long burnished planes; neck edge (-17.2,2.4,-3.8) an irregular folded lip; pit (5.1,-6.0,-.7) smoothed; left neck fold a little deeper.
 Right already: masses, outline, beak, lips, bar, rear crest lobe. Later: a fitting, shrinkage, sprues. Method: `agent/skills/animal_heads.md`, points 10 to 14.
