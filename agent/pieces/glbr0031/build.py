@@ -131,6 +131,7 @@ NIB_UP, NIB_R, NIB_HALF = 3.02, 0.25, 0.75       # the nib on its hook: height o
 #                                          the hook is a long spring, and the groove lies in the solid metal under the stones
 GROOVE = 0.12                            # room round the nib in its groove
 GOLD_E = 85000.0                         # N/mm2, as joints/box_clasp.py has it
+POLISHED = 0.10                          # what polishing takes off the bite: 0.05 mm of the nib and as much of the groove's rim
 SNAP, BITE = 0.31, 0.15                  # what the nib stands behind the groove's rim as cast, and after polishing: it needs no file
 HOOK_END = 1.8                           # width of the hook at its end: narrower where it bends less
 
@@ -869,7 +870,7 @@ def safety_catch(strap: m3d.Manifold) -> closures.Closure:
     long = math.sqrt(1.5 * PLATE_DONE * BITE / catch_spring()[0])
     return closures.Closure(
         'safety', ('safety',), path=(Motion('rotate', turn(way), 0.0, 15.0, turn(at)),), holds='undercut',
-        catch=(tuple(box[0] - 0.1), (box[1][0] + 0.1, 0.0, box[1][2] + 0.1)), filed=SNAP - BITE,
+        catch=(tuple(box[0] - 0.1), (box[1][0] + 0.1, 0.0, box[1][2] + 0.1)), filed=POLISHED,
         spring=closures.Spring('safety', bend=(0, -1.0, 0), size=(round(long, 2), PLATE_DONE), state='hardened',
                                steps=('solder', 'harden', 'polish')))
 
