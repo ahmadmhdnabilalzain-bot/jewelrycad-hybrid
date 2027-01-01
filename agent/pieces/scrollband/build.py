@@ -178,8 +178,8 @@ def castings(light: bool = False) -> tuple[trimesh.Trimesh, list[export.Stone]]:
     man = seats.apply_settings(rail_band() + wings(carving.WING) + fleurs(carving.FLEUR), settings, max_faces=None)
     man = solids.only_body(man - finger_face(light), 'scrollband').simplify(carving.SIMPLIFY)
     metal = seats.manifold_to_trimesh(_placed(man))
-    for _ in range(2):                                          # no needles where a filling meets a leaf: read back as one skin
-        metal = seats.manifold_to_trimesh(seats.trimesh_to_manifold(metal).simplify(2e-4))
+    for near in (2e-4, 2e-4, 5e-4, 5e-4, 5e-4):                                      # no needles where a filling meets a leaf: read back as one skin
+        metal = seats.manifold_to_trimesh(seats.trimesh_to_manifold(metal).simplify(near))
     return metal, stones(settings)
 
 
@@ -285,7 +285,9 @@ def plating() -> tuple:
 
 BENCH = (f'Stones: lay each sapphire in from above, {WAY_IN:g} mm free all round, then squeeze the heads of its four pegs in by '
          f'{WAY_IN + LAP:.2f} mm until they lie {LAP:g} on the crown, two opposite ones first. Only the cast gold moves, none is added. Stout pegs: anneal, try one stone first.',
-         'The white of the carving is rhodium on yellow gold: a thin skin that wears, and has to be renewed after some years.')
+         'The white of the carving is rhodium on yellow gold: a thin skin that wears, and has to be renewed after some years.',
+         'Printers: 6 of the 10 we measure against hold every line; the other four blur the fine line along the scrolls, which is kept as crisp as the photo.',
+         'The lightweight version saves 0.09 g (0.9 %): one shallow hollow on the finger side. The carving needs the rest.')
 
 
 def build(photo, light: bool = False) -> Piece:

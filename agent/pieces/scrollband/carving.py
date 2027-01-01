@@ -140,6 +140,7 @@ WALL = np.tan(np.radians(8))    # a wall leans outwards by this going down: no u
 ALONG = 0.002                   # mm between the points of a middle line
 LONG, TURN = 0.07, np.radians(2.5)               # a blade's sections stand no farther apart than this
 ROLL_CUT = 0.27                 # where across a petal its cut line runs
+OPEN, ROUND = 0.62, 0.11           # mm: by this width the filled floor has sunk to the ground; how far the floor is evened out
 SLIT, UNDER = 0.25, 0.11         # mm: a gap narrower than this between two tops (0.15 at the foot: the walls lean) is closed, to
 #                                 this far below the rims beside it
 POINT, SLOPE = 0.62, 0.35        # a point's height at its end, as a share, and the mm over which it comes down
@@ -448,22 +449,39 @@ def moved(shapes: list, flip=(1, 1), by=(0.0, 0.0)) -> list[tuple]:
 
 
 def web(shapes: list, radius: float, scale: float):
-    """Slits between neighbours that no printer and no polish reaches, closed on purpose to UNDER below the rims beside them: an
-    open crease, as a carver cuts it, in place of a slot."""
+    """Slits between neighbours that no printer and no polish reaches, filled on purpose to UNDER below the rims beside them: an
+    open crease, as a carver cuts it, in place of a slot. Where the gap opens (SLIT to OPEN) the floor sinks to the ground in one
+    round slope: the fill has no end that shows."""
     import manifold3d as m3d
+    from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
     from scipy.spatial import cKDTree
+    from shapely import contains_xy, prepare
     from shapely.ops import unary_union
     whole = unary_union([s.buffer(.01) for s, _, _ in shapes])
-    slits = whole.buffer(SLIT / 2, 12).buffer(-SLIT / 2, 12).difference(whole).buffer(-.004).buffer(.004)
-    closed = slits.buffer(.03, 6).intersection(whole.union(slits)).buffer(-.03).buffer(.03).simplify(.002)          # keyed into the blades beside it
+    filled = whole.buffer(OPEN / 2, 12).buffer(-OPEN / 2, 12).difference(whole).buffer(-.004).buffer(.004)
+    closed = filled.buffer(.03, 6).intersection(whole.union(filled)).buffer(-.03).buffer(.03).simplify(.002)        # keyed into the blades beside it
     loops = [np.asarray(o.coords)[:-1] * scale for p in getattr(closed, 'geoms', [closed]) for o in (p.exterior, *p.interiors)]
-    slab = m3d.CrossSection(loops, m3d.FillRule.EvenOdd).extrude(1).refine_to_length(.05)
-    tree, high = cKDTree(np.vstack([at for _, at, _ in shapes])), np.concatenate([h for _, _, h in shapes])
+    slab = m3d.CrossSection(loops, m3d.FillRule.EvenOdd).extrude(1).refine_to_length(.03)
+    cell, lo, hi = .01, np.array(whole.bounds[:2]) - OPEN, np.array(whole.bounds[2:]) + OPEN
+    xs, ys = np.arange(lo[0], hi[0], cell), np.arange(lo[1], hi[1], cell)
+    at = np.stack(np.meshgrid(xs, ys, indexing='ij'), -1)
+    prepare(whole)
+    solid = contains_xy(whole, at[..., 0], at[..., 1])
+    far, gap = distance_transform_edt(~solid) * cell, np.full(solid.shape, OPEN + .05)
+    for wide in np.linspace(OPEN + .04, SLIT, 20):                                  # how wide the gap is round each place
+        gap[distance_transform_edt(far <= wide / 2) * cell > wide / 2] = wide
+    near = ~solid & (far < OPEN)
+    tree, high = cKDTree(np.vstack([a for _, a, _ in shapes])), np.concatenate([h for _, _, h in shapes])
+    away, i = tree.query(at[near], 160)
+    share = np.exp(-(away ** 2 - away[:, :1] ** 2) / (2 * .07 ** 2))                # the rims close by, smoothed along them
+    up = np.zeros(solid.shape)
+    full = (share * high[i]).sum(1) / share.sum(1) - UNDER
+    up[near] = full - (full + .03) * smoothstep((gap[near] - SLIT) / (.68 * (OPEN - SLIT)))
+    weight = gaussian_filter(near.astype(float), ROUND / cell)
+    up = gaussian_filter(up, ROUND / cell) / np.maximum(weight, 1e-6)
 
     def wrap(p):
-        far, i = tree.query(p[:, :2] / scale, 160)
-        share = np.exp(-(far ** 2 - far[:, :1] ** 2) / (2 * .07 ** 2))              # the rims close by, smoothed along them
-        up = np.clip((share * high[i]).sum(1) / share.sum(1) - UNDER, .06, None) * scale
-        s, r = p[:, 0] / radius, radius + np.where(p[:, 2] > .5, up, -SUNK * scale)
+        top = map_coordinates(up, ((p[:, :2] / scale - lo) / cell).T, order=1, mode='nearest') * scale
+        s, r = p[:, 0] / radius, radius + np.where(p[:, 2] > .5, top, -SUNK * scale)
         return np.stack([r * np.sin(s), p[:, 1], r * np.cos(s)], 1)
     return slab.warp_batch(wrap)

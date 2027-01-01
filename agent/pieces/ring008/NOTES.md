@@ -9,4 +9,4 @@
 - Notes of the sign-off: three masses want their own feeder; the 0.5 mm pusher has only 0.03 mm to spare at an end seat, so a setter should look; the photo is pure black on both rails (2.8 and 6.0 mm), taken for a reflection: ask the customer. No two facing walls stand closer than 0.24 mm (measured straight across); the "0.1 mm" of its gap note is a ball pressed into a corner, not two walls.
 - `change.jpg` is this build (no photo in it); `sheet.jpg` still shows the earlier one, as the photo has no licence on record.
 
-**Scoreboard:** castable yes (2.037 g standard, 1.985 g lightweight, 0.052 g or 2.6 % less; printers 10/10, casters 10/10); same piece: this shape not judged yet (the shape before it: same piece yes, luxury no by one judge, yes/yes by another).
+**Scoreboard:** castable yes (2.036 g standard, 1.984 g lightweight, 0.052 g or 2.6 % less; printers 10/10, casters 10/10); same piece: this shape not judged yet (the shape before it: same piece yes, luxury no by one judge, yes/yes by another).
