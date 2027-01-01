@@ -14,7 +14,7 @@ from pathlib import Path
 
 import manifold3d as m3
 import numpy as np
-from scipy.interpolate import CubicSpline, PchipInterpolator
+from scipy.interpolate import CubicSpline
 from scipy.spatial import cKDTree
 from shapely.geometry import Point
 
@@ -42,7 +42,7 @@ VALLEY = 0.16                      # rule: every printer but one resolves a gap 
 WALL = 0.50                        # rule: a worn wall (casting_rules.csv cast.wall.abs_min). Every sheet that nobody sees is at least this
 START = 51                         # degrees from the head where the lattice begins: the shoulder strips end at 54 to 60
 FACET = 0.060                      # widest facet across a wire or grain
-WIRE, RAIL = 0.13, 0.18            # radii. photo: 0.11 and 0.15; rule: filigree at least 0.25 mm thick (CONVENTIONS 4)
+RAIL = 0.18                        # radius. photo: 0.15; rule: filigree at least 0.25 mm thick (CONVENTIONS 4)
 ROPE = dict(rs=0.14, off=0.115, lead=0.80)          # photo: rope 0.47-0.50 across, a strand every 0.40
 ONE = np.ones(3)
 MIRRORS = [ONE, np.array([-1, 1, 1.]), np.array([1, -1, 1.]), np.array([-1, -1, 1.])]
@@ -459,10 +459,6 @@ def outer_petal(az) -> list:
     line = polar(R, az, prof(R), S)
     parts = [cord(line, rs=.08, off=.09, core=.105, lead=.70), tube(line - [0, 0, .22], .15),
              tube(line - [0, 0, .11], .13)]                   # the seam between rope and wire, run full
-    # hidden: the loop is closed below the grains, or its wire, 0.3 wide and 0.6 high, is a wall too thin for a wax pattern (0.4)
-    u = np.linspace(4.0, 6.5, 60)
-    half = PchipInterpolator(R[:7], S[:7])(u) - .02
-    parts.append(plate(np.stack([polar(u, az, prof(u) - .16, j * half) for j in np.linspace(-1, 1, 5)], 1), np.array([0, 0, -.42]), rows=True))
     parts += beads([polar(np.float64(r), az, np.float64(h)) for r, h, _ in GRAIN_ROW], [q for *_, q in GRAIN_ROW])
     x = np.linspace(3.95, 6.6, 60)                        # the strip that carries the grains
     a = np.linspace(0, 2 * np.pi, 40, endpoint=False)     # a flat wire on its edge, 0.3 by 0.5, with round sides
@@ -671,15 +667,17 @@ def rosette() -> list:
     at = lambda r, w, h: c + r * (np.cos(w)[..., None] * a + np.sin(w)[..., None] * b) + np.asarray(h)[..., None] * n
     t = np.linspace(0, 2 * np.pi, 120, endpoint=False)
     parts = [tube(np.array([at(1.04, w, d) for w in t]), .15, 0, True, even=False) for d in (0, -.20)]
-    parts += [ball(c + .60 * n, .33), ball(c + .20 * n, .30), skin(np.stack([at(.78, t, np.full(120, h)) for h in (-.24, .16)]))]        # the last one between the spokes' roots, where no daylight fits
+    parts += [ball(c + .60 * n, .33), ball(c + .20 * n, .30), skin(np.stack([at(.78, t, np.full(120, h)) for h in (-.24, .02)]))]        # the last one between the spokes' roots, where no daylight fits
     for k in range(12):
         w = 2 * np.pi * (k + .3) / 12
-        x = np.linspace(0, 1, 30)[:, None]                 # on edge: 0.30 by 0.40, rule: as OVAL; so that daylight stays between them
+        x = np.linspace(0, 1, 30)[:, None]                 # on edge: 0.30 by 0.44, rule: as OVAL; so that daylight stays between them
         side = np.cos(w) * b - np.sin(w) * a
-        parts.append(flat_wire(at(.1, w, .05) * (1 - x) + at(1.04, w, -.07) * x, 0 * x + .15 * side, 0 * x + .20 * n))
+        mid, e = at(.1, w, .05) * (1 - x) + at(1.04, w, -.07) * x, np.linspace(0, 2 * np.pi, 32, endpoint=False)[:, None]
+        parts.append(skin(mid[:, None] + .15 * np.cos(e) * side + .22 * np.sin(e) * n))          # its top round: where two meet, a furrow stays to see
         parts.append(ball(at(.64, w, .22), .15))                          # photo about 0.2; rule: as OVAL
         if k % 2 == 0:
             parts.append(ball(at(.87, w, .18), .165))
+            parts.append(tube(np.stack([at(.87, w, .12), at(.99, w, .02)]), .15))          # its foot on the ring: else the nick there closes to a spur
     return parts
 
 
