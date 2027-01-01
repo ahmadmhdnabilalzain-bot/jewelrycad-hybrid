@@ -47,3 +47,10 @@
   proof: no peg is laid on the part after the change
   element: motif.granulation
   piece: met451068
+- what: twisted wires with grooves of 0.03 to 0.09 mm that only 4 of 10 printers hold, and torn edges on them in the matt picture
+  seen: the sign-off's machine table, then bench.cuts.find and machines.too_fine part by part
+  cause: my wires were twisted finer than the photo's, each groove a sharp V, its mesh too coarse; holes ended 0.03 mm short of their wire ring; grains stood 0.02 to 0.04 mm off the ropes
+  cure: count the strands on the photo; a round groove floor half the spacing wide; 14 or more mesh rows to a strand; cut a hole out to its wire; sink grains 0.05 mm into ropes and into each other; bed a rope on a smooth wire over ribs; only then crevices.close_solid
+  proof: machines.table on each casting; the narrowest V went from 0.036 to 0.084 mm
+  element: motif.granulation
+  piece: met451068

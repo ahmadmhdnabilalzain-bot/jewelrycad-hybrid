@@ -322,7 +322,7 @@ def cup(wall: float, rope_ends: tuple[M, M]) -> M:
         body += grains(np.array([0, 0, (z0 + z1) / 2]), up, (r0 + r1) / 2 + .02, count, .27)             # the grains sink .05 into both ropes: less, and a slit stays
     for z0, r0 in BEDS:                                                          # a smooth wire fills the slit between rope and ribs
         body += M.revolve(m3d.CrossSection.circle(.17, 32).translate((r0, z0)), 256)
-    return body + knobs
+    return body + knobs + M.revolve(m3d.CrossSection.circle(.14, 32).translate((4.97, 33.5)), 256)           # out of sight, in the corner under the rim
 
 
 def _inside(q: np.ndarray, z: np.ndarray, step: float, wall: float) -> np.ndarray:
