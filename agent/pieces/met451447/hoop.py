@@ -469,8 +469,19 @@ def _on_rim(back: float) -> tuple[np.ndarray, np.ndarray]:
 
 def _lip_roll() -> m3d.Manifold:
     """The rolled lip, over the whole thickness of the collar's wall."""
-    points, out = _on_rim(ROLL / 2)
-    return _wire('rolled lip', points + (CAVITY_R + ROLL / 2 - COLLAR_R) * out, out, ROLL)
+    points, out = (a[:-1] for a in _on_rim(ROLL / 2))
+    middle = points + (CAVITY_R + ROLL / 2 - COLLAR_R) * out
+    along = np.roll(middle, -1, 0) - np.roll(middle, 1, 0)
+    along /= np.linalg.norm(along, axis=1, keepdims=True)
+    up = out - (out * along).sum(1, keepdims=True) * along
+    up /= np.linalg.norm(up, axis=1, keepdims=True)
+    n, m = len(middle), F.wire_facets(ROLL / 2)
+    a = np.arange(m)[None, :, None] * 2 * np.pi / m
+    rings = middle[:, None] + ROLL / 2 * (np.cos(a) * up[:, None] + np.sin(a) * np.cross(along, up)[:, None])
+    i, j = np.meshgrid(np.arange(n), np.arange(m), indexing='ij')       # one ring without ends: two butt ends left a slit in the metal
+    a, b, c, d = (((i + k) % n * m + (j + q) % m) for k, q in ((0, 0), (0, 1), (1, 1), (1, 0)))
+    faces = np.concatenate([np.stack([a, b, d], -1), np.stack([b, c, d], -1)]).reshape(-1, 3)
+    return _manifold('rolled lip', rings.reshape(-1, 3), _outward(rings.reshape(-1, 3), faces))
 
 
 def _lip_rope() -> m3d.Manifold:

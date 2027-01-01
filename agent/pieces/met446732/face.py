@@ -152,20 +152,17 @@ FRILL_BEAD = (7.25, 0)
 CROWN = twin([(7.55, 0), (7.75, .8), (8.3, 1.7), (9.3, 2.5), (11, 2.6), (12.4, 2.3), (13.2, 1.7), (13.45, .9), (13.5, 0)])
 CURL = (8.12, 1.22)                    # the ball beside the fan, end of the horn's tendril
 TENDRIL = [(6.9, 2.35), (7.2, 1.75), (7.42, 1.2), (7.75, .72), (8.2, .52), (8.65, .7), (8.86, 1.15), (8.75, 1.65)]
-HORN = [(13.95, 1.95), (13.95, 1.95), (13.2, 2.2), (12.98, 2.6), (13.08, 3.2), (13.1, 4.0), (12.9, 4.75), (12.35, 5.25), (11.3, 5.45), (10.1, 5.22), (9.1, 4.85), (8.0, 4.5),
+HORN = [(13.45, 3.3), (13.3, 4.0), (12.95, 4.75), (12.35, 5.25), (11.3, 5.45), (10.1, 5.22), (9.1, 4.85), (8.0, 4.5),
         (6.8, 4.32), (5.6, 4.35), (4.7, 4.52), (4.1, 4.42), (3.5, 4.2), (2.9, 4.28), (2.5, 4.7), (2.35, 5.2), (2.12, 5.0), (2.12, 4.4), (2.45, 3.8), (3.2, 3.25), (4.4, 2.8),
-        (5.8, 2.4), (7.1, 2.08), (8.1, 2.2), (9.1, 2.28), (10.1, 2.08), (11.1, 1.76), (12.1, 1.5), (13.1, 1.5)]          # its tip curls free of the body
-# the graver's clean cuts at its end, and the line that sets off its rim: (line, widths, depths)
-LEAF_CUTS = [([(11.0, 4.1), (11.55, 3.65), (12.0, 3.32), (12.62, 3.0)], [.16, .24, .24, .2], [.05, .24, .3, .26]),
-             ([(11.75, 4.75), (12.2, 4.35), (12.6, 4.1)], [.14, .2, .16], [.03, .13, .05]),
-             ([(12.15, 4.95), (12.5, 4.6), (12.8, 4.4)], [.14, .2, .16], [.03, .12, .04]),
-             ([(6.6, 2.75), (8.4, 2.8), (10.0, 2.62), (11.4, 2.25), (12.1, 2.15)], [.2, .3, .3, .3, .24], [.02, .09, .1, .1, .02])]
-# its lower edge hangs over the forehead from the tendril to the tip, where the leaf splits in two: both heads alike in view 2
-EDGE = [(7.2, 1.9), (7.7, 2.07), (8.4, 2.22), (9.15, 2.24), (9.9, 2.08), (10.7, 1.83), (11.4, 1.62), (11.9, 1.52), (12.35, 1.48), (12.8, 1.53), (13.15, 1.7), (13.4, 2.05)]
-EDGE_TOP, EDGE_FOOT = .42, -.32        # mm: the rim, and the gutter under it
-SPLIT_LEAF = [(11.4, 1.72), (11.78, 1.95), (12.0, 2.3), (12.15, 2.62), (12.62, 2.97)]
-LEAF_NOTCH = [(12.1, 3.3), (12.6, 2.85), (13.15, 2.35), (13.8, 1.85)]
-HORN_BEAD = (13.42, 3.45)
+        (5.8, 2.4), (6.8, 2.0), (7.25, 1.78), (7.25, 1.78), (7.7, 2.07), (8.4, 2.24), (9.15, 2.26), (9.9, 2.1), (10.7, 1.84), (11.4, 1.62), (12.05, 1.48), (12.7, 1.47),
+        (13.25, 1.66), (13.6, 2.05), (13.62, 2.5)]                # one full roll in an S; its tip is round, its tail hooks over into the curl
+# the graver's V at its end, its point to the muzzle: the roll ends in it, and lies on the round tongue that runs on. (line, widths, depths)
+LEAF_CUTS = [([(12.72, 3.0), (12.25, 3.2), (11.75, 3.6), (11.2, 4.12)], [.2, .22, .2, .12], [.3, .3, .2, .04]),
+             ([(12.72, 3.0), (12.4, 2.55), (12.1, 2.1), (11.75, 1.83), (11.35, 1.72)], [.2, .24, .26, .26, .2], [.3, .34, .36, .34, .2])]
+# its lower edge hangs over the forehead from the tail to the tip: both heads alike in view 2
+EDGE = [(7.2, 1.76), (7.7, 2.07), (8.4, 2.24), (9.15, 2.26), (9.9, 2.1), (10.7, 1.84), (11.4, 1.62), (12.05, 1.48), (12.7, 1.47), (13.25, 1.66), (13.6, 2.05), (13.66, 2.35)]
+EDGE_FOOT = -.34                       # mm: the gutter under it
+HORN_BEAD = {-1: (13.66, 3.2), 1: (13.25, 3.82)}
 HOOK_BALL = [(2.55, 5.3), (2.85, 4.75), (3.4, 4.5), (4.0, 4.7), (4.25, 5.1), (3.9, 5.7), (3.2, 6.15), (2.65, 5.95)]
 EYE_CELL = [(4.35, 5.55), (5.2, 4.98), (6.5, 4.78), (7.9, 5.0), (8.9, 5.45), (9.75, 6.0), (9.75, 6.0), (8.6, 6.6), (7.4, 7.15), (6.4, 7.75),
             (5.6, 8.4), (4.8, 8.75), (3.9, 8.55), (3.2, 7.9), (3.0, 7.2), (3.5, 6.35)]
@@ -185,29 +182,25 @@ LIP = [(11.75, 18), (11.75, 15.5), (11.4, 12.6), (11.4, 11.3), (11.7, 10.4), (12
 JAW = [(14.55, 18), (14.55, 15.5), (14.6, 12.2), (15.4, 11.1), (16.9, 10.65), (18.3, 9.9), (19.6, 8.5), (20.7, 7.0), (21.3, 6.0), (21.3, 6.0), (21.3, 18), (21.3, 18)]
 MOUTH = [(14.95, 11.9), (15.6, 11.2), (16.9, 11.0), (18.45, 10.6), (18.45, 10.6), (18.35, 11.6), (17.7, 12.4), (16.6, 12.85), (15.5, 12.6)]
 THROAT = [(2.6, 18), (2.6, 15.5), (2.45, 11), (2.4, 9), (2.5, 7.6), (3.1, 8.35), (3.9, 8.95), (4.95, 9.1), (4.65, 10.2), (4.55, 12), (4.6, 15.5), (4.75, 18)]
-# The snout from the front, read in view 2's pixels for either head (-1 left, 1 right) and laid on the map through its camera: one flat plate
-# with a crisp edge, a beak with one deep notch, its tip slit into two leaves. h < 0 lies on view 1's flank
-PLATES = {-1: [[(15.81, 2.66), (15.81, 2.66), (16.35, 2.34), (16.76, 1.96), (17.29, 1.64), (18.04, 1.41), (18.56, 1.26), (18.95, .68), (19.11, .1), (19.01, -.41),
-                (18.78, -.77), (18.38, -1.11), (17.98, -1.4), (17.65, -1.71), (17.65, -1.71), (17.26, -1.3), (17.09, -1.01), (17.09, -1.01), (17.49, -.83), (17.68, -.6),
-                (17.62, -.3), (17.28, -.15), (16.36, -.15), (15.84, -.07), (15.32, .06), (15.01, .29), (15.01, .29), (15.4, .52), (15.84, .66), (16.5, .72),
-                (17.03, .68), (17.43, .72), (17.63, .93), (17.43, 1.18), (17.1, 1.28), (16.63, 1.28), (16.09, 1.24), (16.09, 1.24), (15.93, 1.5), (15.82, 1.95)],
-               [(17.8, -1.95), (17.8, -1.95), (18.3, -1.55), (18.75, -1.18), (19.1, -.95), (19.1, -.95), (19.2, -1.6), (18.95, -2.3), (18.35, -2.45)]],
-          1: [[(17.97, .97), (17.97, .97), (17.74, .75), (17.69, .36), (17.57, -.03), (17.44, .27), (17.23, .5), (17.0, .59), (16.81, .5), (16.6, .29), (16.33, .16), (15.97, .1), (15.07, -.13),
-               (14.61, -.33), (14.61, -.33), (15.1, -.48), (15.75, -.45), (16.19, -.52), (16.46, -.75), (16.5, -1.11), (16.61, -1.72), (16.81, -2.23), (17.18, -2.7),
-               (17.6, -3.15), (18.1, -3.3), (18.55, -3.0), (18.8, -2.4), (18.85, -1.72), (18.72, -1.19), (18.49, -.59), (18.35, -.01), (18.22, .51)]]}
-NOSTRIL = {-1: [(17.72, -1.8), (18.1, -1.52), (18.5, -1.22), (18.95, -.88)], 1: [(18.85, -1.62), (18.25, -1.41), (17.85, -1.55), (17.72, -2.0), (17.85, -2.6)]}
-# the end of the forehead's roll on view 2's flank: a smooth comma, bent over; a J-shaped line parts its round tongue from its stem. No bead, no ring
-CURLED = {-1: [(15.74, 3.5), (15.8, 3.87), (16.12, 4.17), (16.64, 4.31), (17.22, 4.22), (17.83, 3.98), (18.29, 3.61), (18.54, 3.08), (18.64, 2.61), (18.41, 2.22), (17.94, 2.08),
-               (17.45, 2.16), (17.11, 2.4), (16.96, 2.71), (16.77, 2.88), (16.52, 3.08), (16.22, 3.22), (15.87, 3.29)],
-          1: [(17.94, 2.08), (17.85, 2.69), (17.68, 3.24), (17.34, 3.74), (16.78, 4.03), (16.2, 4.08), (15.66, 3.89), (15.31, 3.43), (15.33, 2.84), (15.55, 2.2),
-              (15.95, 1.55), (16.45, 1.35), (16.9, 1.5), (17.35, 1.68), (17.75, 1.8)]}
-CURL_LINE = {-1: [(17.4, 3.64), (17.06, 3.39), (16.92, 2.97), (17.03, 2.59), (17.36, 2.28), (17.85, 2.14), (18.3, 2.25), (18.52, 2.56)],          # wound round the tongue's end
-             1: [(16.78, 2.87), (16.46, 2.88), (16.24, 2.72), (16.28, 2.38), (16.57, 2.03), (17.03, 1.82), (17.5, 1.77), (17.91, 1.93)]}
+# The snout from the front, traced line by line in view 2's pixels for either head (-1 left, 1 right) and laid on the map through its
+# camera: ONE smooth body. Its foot is the nose plate, with a hooked notch in its cheek side and a slit at the tip; its stem goes up
+# and rolls over into a round boss, whose end lies in it as a comma's head. h < 0 lies on view 1's flank
+PLATE = {-1: [(15.0, -.1), (15.0, -.1), (15.4, .3), (15.6, 1.0), (15.58, 2.1), (15.53, 3.17), (15.75, 3.93), (16.43, 4.44), (17.38, 4.55), (18.2, 4.2), (18.72, 3.5), (18.95, 2.72),
+              (19.02, 1.6), (19.15, .3), (19.2, -.9), (19.12, -1.8), (18.75, -2.3), (18.2, -2.3), (17.6, -1.8), (17.1, -1.32), (17.1, -1.32), (17.6, -1.08), (17.87, -.8), (17.65, -.42),
+              (17.0, -.28), (15.9, -.24)],
+         1: [(14.55, -.5), (14.55, -.5), (15.3, -.15), (15.85, .25), (16.05, .8), (15.85, 1.6), (15.3, 2.45), (15.18, 3.4), (15.73, 4.03), (16.53, 4.29), (17.3, 4.13), (17.82, 3.44),
+             (18.07, 2.29), (18.38, 1.2), (18.68, .02), (18.95, -1.3), (19.0, -2.4), (18.6, -3.1), (18.0, -3.3), (17.55, -3.05), (17.2, -2.5), (16.8, -1.6), (16.4, -1.05),
+             (15.86, -.8), (15.13, -.84)]}
+BOSS = {-1: [(15.58, 2.3), (15.53, 3.17), (15.75, 3.93), (16.43, 4.44), (17.38, 4.55), (18.2, 4.2), (18.72, 3.5), (18.95, 2.72), (18.8, 2.05), (18.2, 1.7), (17.06, 1.55), (16.0, 1.68)],
+        1: [(15.55, 1.95), (15.3, 2.45), (15.18, 3.4), (15.73, 4.03), (16.53, 4.29), (17.3, 4.13), (17.82, 3.44), (18.08, 2.29), (18.05, 1.6), (17.4, 1.25), (16.4, 1.35)]}
+CURL_LINE = {-1: [(17.0, 3.45), (16.98, 3.0), (17.12, 2.55), (17.5, 2.24), (18.1, 2.1), (18.65, 2.24), (19.0, 2.6)],
+             1: [(18.2, 2.0), (17.69, 1.75), (17.05, 1.83), (16.45, 2.16), (16.1, 2.76), (16.15, 3.4)]}
+NOSTRIL = {-1: [(18.05, -1.84), (18.5, -1.74), (19.0, -1.72), (19.3, -1.74)], 1: [(19.0, -1.62), (18.5, -1.54), (18.08, -1.75), (17.95, -2.3), (18.0, -2.9)]}
 CURLED_1 = [(15.55, 3.7), (15.7, 2.95), (16.2, 2.4), (17.0, 2.15), (17.9, 2.1), (18.55, 2.35), (18.9, 2.95), (18.75, 3.8), (18.2, 4.6), (17.3, 5.0), (16.4, 4.95), (15.8, 4.45)]
 CURL_LINE_1 = [(18.75, 3.3), (18.45, 2.72), (17.8, 2.5), (17.15, 2.75), (16.95, 3.3), (17.15, 3.85), (17.6, 4.1)]
-BED, PLATE = -.2, .26                   # mm, the ground of the pockets round the plate, and its top
-CROWN_EYE = (14.2, 0)
-BROW_CORD = [(13.35, .75), (13.75, 1.05), (14.3, 1.2), (14.9, 1.14), (15.45, .85)]
+BED, PLATE_TOP, BOSS_TOP = -.22, .3, .74   # mm, the ground of the pockets round the snout's body, its plate's top, and its boss's
+CROWN_EYE = {-1: (13.84, -.3), 1: (13.72, -.25)}                              # the ringed disc on the brow lies a little across
+BROW_CORD = [(13.3, .55), (13.6, .9), (14.1, 1.08), (14.77, .98), (15.45, 1.0)]
 
 
 SADDLE = np.array(twin([(13.0, 0), (13.0, 5.6), (14.5, 5.6), (16.6, 4.6), (18.9, 3), (18.9, 0)]))
@@ -240,21 +233,18 @@ def halves(long: float, side: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, 
     m.lay(grown(LIP, .08), .28, .8)
     for line, top, full in WAVES:
         m.lay(grown(line, .1), top, full)
-    m.lay(grown(HORN, .32), -.45, 2.0)                                          # the ledge the horn lies on
     m.lay(grown(EYE_CELL, .08), .3, .75)
     m.lay(grown(HOOK_BALL, .15), .4, .95)
     m.ball(CURL, (.95, .95), .0)
-    rope(m, TENDRIL, [.42, .36, .3, .26, .2], .16)
-    m.lay(grown(HORN, .03), .12 + .5 * ease((m.H - 1.9) / 2.4), 1.3)       # it leans against the crown, which stands over it in view 1
     rise = np.clip((m.H - 9.5) / 3.5, 0, 1)                                       # the folds run out shallow towards the wrist
     m.z = np.maximum(m.z, GROUND + .4 * rise * rise * (3 - 2 * rise))
     m.soften(VALLEY)
     m.hollow(curve(MOUTH), .55)
-    hang(m)
+    under(m)
     m.z = m.z - .45 * np.exp(-(np.hypot(m.X - CURL[0], m.H - CURL[1]) / .88) ** 6)        # room round the curl
     m.ball(CURL, (.62, .62), .5)
     rope(m, TENDRIL, [.42, .36, .3, .26, .2], .42)
-    m.ball(HORN_BEAD, (.36, .7), .2)
+    roll(m)
     # the eye on the flank: a drop cut free round its ball
     m.hollow(curve(LID), .3, 1.2)
     m.ball(EYE, (.74, .72), .34)
@@ -262,24 +252,10 @@ def halves(long: float, side: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, 
     r = np.hypot(m.X - FRILL_BEAD[0], m.H)
     m.z = m.z - .18 * np.exp(-(r / 1.0) ** 4)
     m.ball(FRILL_BEAD, (.62, .74), .16)
-    # the small ringed eye on the brow
-    r = np.hypot(m.X - CROWN_EYE[0], m.H)
-    m.z = np.where(r < .76, np.minimum(m.z, -.36 + 3 * np.maximum(r - .6, 0)), m.z)
-    m.z = np.maximum(m.z, np.where(r < .52, np.minimum(.03, -.36 + 3 * (.52 - r)) - .2 * np.exp(-(r / .2) ** 8), -9))
-    rope(m, BROW_CORD, [.12, .24, .27, .24, .12], -.12)
     m.soften(.045)
     for line, width, depth in LEAF_CUTS:
         m.cut(line, width, depth)
-    m.cut(SPLIT_LEAF, [.2, .26, .28, .26, .2], [.3, .34, .34, .3, .22])
-    rng = np.random.default_rng(7)
-    for a in np.linspace(104, 176, 7):
-        w = np.radians(a + rng.uniform(-2, 2))
-        for sign in (1, -1):
-            way = np.array([np.cos(w), sign * np.sin(w)])
-            m.cut([np.array(FRILL_BEAD) + .75 * way, np.array(FRILL_BEAD) + rng.uniform(1.5, 2.2) * way], [.18, .15, .1], [.12, .1, .02])
     flanks = muzzle(m, side, 1), muzzle(m, side, -1)
-    flanks[1].cut(LEAF_NOTCH, [.25, .42, .5, .4], [.05, .4, .55, .4])             # on view 1's flank the leaf's tip is notched deep
-    flanks[1].soften(.04)
     for f in flanks:
         crisp, front = gaussian_filter(sloped(f.z, 1.5), .05 / GRID), ease((f.X - 14.4) / .8)
         f.z = gaussian_filter(sloped(f.z), .05 / GRID)
@@ -287,17 +263,25 @@ def halves(long: float, side: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, 
     two, one = (f.folded() for f in flanks)
     h = np.arange(two.shape[1]) * GRID
     X, H = np.meshgrid(m.x, h, indexing='ij')
-    return m.x, h, two - scales(X, H), one - scales(X, H) * ease((1.9 - H) / .5)
+    return m.x, h, two - scales(X, H, 1, side), one - scales(X, H, -1, side)
 
 
-def hang(m: Map) -> None:
-    """The leaf's lower edge: a rim that stands over a gutter along its whole length; the forehead dips to it."""
-    near, share = m.from_line(curve(EDGE, closed=False))
-    over = m.H > np.interp(m.X, *np.array(EDGE).T)                              # the leaf's side of the line
-    ends = np.clip(np.minimum(share / .06, (1 - share) / .05), 0, 1)
-    dip = EDGE_FOOT + 1.3 * near ** 1.2 + 1.2 * (1 - ends)
-    rim = EDGE_TOP - 1.1 * np.clip(near - .3, 0, None) - .35 * np.clip(1 - near / .16, 0, 1) ** 2 - .9 * (1 - ends)
-    m.z = np.where(over, np.maximum(m.z, np.where(near < .8, rim, -9)), np.minimum(m.z, np.where(near < 1.3, dip, 9)))
+def under(m: Map) -> None:
+    """The gutter all round the roll: the head dips to its foot, deepest along the forehead, so the roll is undercut for the eye."""
+    line = curve(HORN)
+    out = m.swell(line) == 0
+    near, _ = m.from_line(np.vstack([line, line[:1]]))
+    low = EDGE_FOOT
+    dip = low + 1.5 * np.clip(near - .12, 0, None) ** 1.15 + .25 * ease((m.H - 3.0) / 1.0)
+    m.z = np.where(out & (near < 1.2), np.minimum(m.z, dip), m.z)
+
+
+def roll(m: Map) -> None:
+    """The long roll over the brow: a full round body in an S, steep at both edges, highest along its middle."""
+    top = .55 + .25 * ease((m.X - 3.0) / 4.0)
+    t = m.swell(grown(HORN, .02))
+    high = top - EDGE_FOOT
+    m.z = np.maximum(m.z, np.where(t > 0, EDGE_FOOT + high * np.tanh(1.3 * t / high), -9))
 
 
 def sloped(z: np.ndarray, steep: float = 1.7, reach: float = .45) -> np.ndarray:
@@ -315,41 +299,78 @@ def on_flank(points, flank: int) -> list:
 
 
 def muzzle(base: Map, side: int, flank: int) -> Map:
-    """The head's map with its snout, as one flank has it."""
+    """The head's map with its snout, its ringed disc and its graver's work, as one flank has it."""
     m = copy(base)
-    if flank > 0:
-        m.lay(grown(CURLED[side], .2), .66, 2.2)
-    else:
+    if flank < 0:
         m.lay(curve(CURLED_1), .2, 1.5)
         m.z = m.z - .08 * np.exp(-(np.hypot(m.X - 17.75, m.H - 3.3) / .7) ** 4)     # the tongue lies lower than the band round it
         m.cut(CURL_LINE_1, [.24, .28, .3, .3, .28, .24, .2], [.1, .24, .28, .28, .24, .14, .03])
     front = ease((m.X - 14.6) / .8)                                              # the muzzle's grooves are worn round: no teeth where forms meet
     m.z = m.z + front * (gaussian_filter(m.z, .09 / GRID) - m.z)
-    bed = ease((m.X - 15.0) / .5) * ease((19.25 - m.X) / .4) * ease((2.7 - np.abs(m.H)) / .5)
-    m.z = m.z + bed * (np.minimum(m.z, BED) - m.z) * (m.swell(curve(CURLED[side] if flank > 0 else CURLED_1)) == 0)
+    body = curve(on_flank(PLATE[side], flank))
+    bed = ease((m.X - 14.9) / .5) * ease((19.3 - m.X) / .4) * ease((3.3 - np.abs(m.H)) / .6)
+    if flank > 0:                                                                # and a groove round the boss, where the lip lies close
+        near, _ = m.from_line(np.vstack([body, body[:1]]))
+        bed = np.maximum(bed, np.exp(-(near / .4) ** 4) * (m.H > 0))
+    m.z = m.z + bed * (np.minimum(m.z, BED) - m.z) * (m.swell(curve(CURLED_1)) == 0 if flank < 0 else 1)
+    q = np.hypot((m.X - HORN_BEAD[side][0]) / .42, (m.H - HORN_BEAD[side][1]) / .84)
+    m.z = np.where(q < 1.55, np.minimum(m.z, -.15 + 1.6 * np.maximum(q - 1.2, 0)), m.z)     # the oval bead beside the roll's end, free all round
+    m.ball(HORN_BEAD[side], (.42, .84), .5)
     m.soften(.05)
-    for line in PLATES[side]:
-        m.lay(grown(on_flank(line, flank), .07), PLATE, 3.0, foot=BED)
+    m.lay(grown(on_flank(PLATE[side], flank), .05), PLATE_TOP, 1.5, foot=BED)
     if flank > 0:
-        m.cut(CURL_LINE[side], [.2, .27, .32, .34, .34, .33, .3, .22], [.04, .22, .38, .44, .46, .44, .32, .08])         # last, or the wear above fills it
-    m.cut(on_flank(NOSTRIL[side], flank), [.2, .28, .3, .26], [.2, .45, .45, .25])
-    m.soften(.045)
+        t = m.swell(grown(BOSS[side], .02))                                      # the boss swells out of the same body: no step to its stem
+        m.z = np.where(t > 0, np.maximum(m.z, PLATE_TOP - .5 + (BOSS_TOP - PLATE_TOP + .5) * np.tanh(1.15 * t)), m.z)
+    disc(m, np.array(on_flank([CROWN_EYE[side]], flank)[0]), side < 0 < flank)
+    m.soften(.06)
+    if flank > 0:
+        m.cut(CURL_LINE[side], [.16, .24, .28, .3, .3, .28, .2], [.05, .24, .36, .4, .4, .36, .2])
+    m.cut(on_flank(NOSTRIL[side], flank), [.2, .28, .3, .26], [.2, .4, .42, .25])
+    rays(m, flank)
+    m.soften(.03)
     return m
 
 
-SCALE = .125                           # mm, how deep a scale's edge is chased: polishing takes about .03
+def disc(m: Map, at: np.ndarray, cord: bool) -> None:
+    """The ringed disc beside the forehead: raised in its socket, a ring with a hole."""
+    r = np.hypot((m.X - at[0]) / .92, m.H - at[1])
+    m.z = np.where(r < .98, np.minimum(m.z, -.34 + 2.2 * np.maximum(r - .8, 0)), m.z)
+    m.z = np.maximum(m.z, np.where(r < .72, np.minimum(.2, -.34 + 3.2 * (.72 - r)) - .3 * np.exp(-(r / .25) ** 6), -9))
+    if cord:                                                                     # the brow's fold runs from it to the snout: on the left head only
+        rope(m, BROW_CORD, [.12, .24, .27, .24, .12], -.05)
 
 
-def scales(X: np.ndarray, H: np.ndarray) -> np.ndarray:
-    """The forehead's fine overlapping scales: mm to take away."""
+RAYS = np.linspace(100, 258, 13)       # degrees round the fan's bead: the graver's lines between it and the fan's scalloped edge
+
+
+def rays(m: Map, flank: int) -> None:
+    rng = np.random.default_rng(7)
+    for a in RAYS:
+        w, near, far = np.radians(a + rng.uniform(-3, 3)), rng.uniform(.72, .8), rng.uniform(1.35, 2.1)
+        way = np.array([np.cos(w), flank * np.sin(w)])
+        m.cut([np.array(FRILL_BEAD) + r * way for r in (near, .5 * (near + far), far)], [.17, .14, .08], [.17, .15, .03])
+
+
+SCALE, SCALE_WIDE, SCALE_ROW = .085, .56, .3     # mm: how deep a scale's edge is cut (polishing takes about .03), and their places
+# single punch marks low on the forehead, h below the face's middle: the place on the map in view 2
+MARKS = {-1: [(10.1, -1.4), (10.65, -1.2), (11.2, -1.3), (11.6, -1.22), (12.0, -1.45), (12.35, -1.2), (13.0, -1.25)],
+         1: [(9.0, -1.15), (9.8, -1.62), (10.3, -1.47), (9.98, -1.05), (10.48, -.95), (11.0, -1.05), (11.42, -1.4), (11.85, -1.2), (12.25, -1.2), (10.1, -.48), (10.75, -.45), (9.7, -.15)]}
+
+
+def scales(X: np.ndarray, H: np.ndarray, flank: int, side: int) -> np.ndarray:
+    """The forehead's fine flat scales, cut only in the hollow under the roll, and the punch marks below: mm to take away."""
     rng, out = np.random.default_rng(33), np.zeros(X.shape)
-    for row, h in enumerate(np.arange(.15, 2.1, .33)):
-        for x in np.arange(8.7, 13.2, .56) + (.28 if row % 2 else 0):
-            u, v = X - x - rng.normal(0, .04), H - h - rng.normal(0, .03)
-            r, a = np.hypot(u, v), np.arctan2(v, u)
-            arc = np.exp(-((r - .29) / .075) ** 2) * ease((np.cos(a) + .35) / .4)
-            out = np.maximum(out, SCALE * arc * np.clip((13.1 - X) / .5, 0, 1) * np.clip((X - 8.6) / .5, 0, 1))
-    return out * ease((np.interp(X, *np.array(EDGE).T) - .3 - H) / .3)              # none on the leaf's rim, nor in the gutter under it
+    if flank > 0:
+        for row, h in enumerate(np.arange(.1, 2.1, SCALE_ROW)):
+            for x in np.arange(8.9, 13.2, SCALE_WIDE) + (SCALE_WIDE / 2 if row % 2 else 0):
+                u, v = X - x - rng.normal(0, .03), (H - h - rng.normal(0, .025)) * .9
+                r, a = np.hypot(u, v), np.arctan2(v, u)
+                out = np.maximum(out, SCALE * np.exp(-((r - .27) / .055) ** 2) * ease((np.cos(a) + .3) / .4))
+        out *= np.clip((13.0 - X) / .5, 0, 1) * np.clip((X - 8.7) / .5, 0, 1) * ease((H - .0) / .5)
+        out *= ease((np.interp(X, *np.array(EDGE).T) - .2 - H) / .25)
+    for x, h in on_flank(MARKS[side], flank):
+        out = np.maximum(out, .11 * ease((.2 - np.abs(X - x) * .8 - np.abs(H - h)) / .1))
+    return out
 
 
 # Where a head has the places of the map, mm nearer the muzzle: (places on the map, shifts). The two heads were chased by hand and neither
