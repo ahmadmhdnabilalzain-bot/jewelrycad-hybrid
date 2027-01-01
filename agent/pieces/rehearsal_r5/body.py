@@ -56,6 +56,7 @@ MERGE_MM = 0.001                        # facets that leave the skin by less are
 
 
 HEAD_WALL, HEAD_DEEP = 1.2, (2.0, -1.0)   # a head's wall; the light version's is thinner only past this (along, up): not at its openings
+STEP_MM = .02                           # half the length over which a flank steps from full to thin
 FULL_BY = 2.5                           # mm before a head where the light version's flanks are full again
 
 
@@ -191,10 +192,11 @@ def rail_hollow(walls: Walls, under: float) -> np.ndarray:
 def channel(line: Line, s0: float, s1: float, walls: Walls, under: float, full: tuple) -> m3d.Manifold:
     """The hollow under both rails from s0 to s1. Its flanks are as thin as `walls.side` only between the two places of `full`:
     nearer to a head one looks in past the lip."""
-    whole = loft(line, stations(s0, s1), rail_hollow(replace(walls, side=walls.lip), under))
-    if walls.side < walls.lip:
-        whole += loft(line, stations(*full), rail_hollow(walls, under))
-    return both(whole)
+    steps = [s for s in full if s0 < s < s1 and walls.side < walls.lip]
+    at = np.unique(np.concatenate([stations(s0, s1), *([s - STEP_MM, s + STEP_MM] for s in steps)]))
+    thin, thick = (rail_hollow(w, under) for w in (walls, replace(walls, side=walls.lip)))
+    # one loft: two laid over each other share a ceiling, and the union leaves slivers all along it
+    return both(loft(line, at, lambda s: thin if full[0] <= s <= full[1] else thick))
 
 
 def both(m: m3d.Manifold) -> m3d.Manifold:
