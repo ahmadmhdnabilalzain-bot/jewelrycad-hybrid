@@ -128,8 +128,9 @@ def test_a_thin_blade_is_told_as_the_sign_off_tells_it_by_kind():
     quick = quick_check.quick_check(piece)
     blades = [line for line in quick.thin if 'blade' in line]
     bars = [line for line in quick.thin if ' bar' in line]
-    assert len(blades) == 1 and '0.16 mm at [-3' in blades[0], quick.thin
-    assert len(bars) == 1 and '0.42 mm at [3' in bars[0] and quick.thin.index(blades[0]) < quick.thin.index(bars[0]), quick.thin
+    assert len(blades) == len(bars) == 1 and quick.thin.index(blades[0]) < quick.thin.index(bars[0]), quick.thin
+    for line, size, x in ((blades[0], '0.16', -3), (bars[0], '0.42', 3)):      # the place as a number: -2.99 is the fin's too
+        assert f'{size} mm at [' in line and abs(float(quick_check.PLACE.search(line)[1]) - x) < .05, line
     notes = _signed(piece)['notes']
     for line in blades + bars:
         assert NAMED.sub('', line) in notes, (line, notes)

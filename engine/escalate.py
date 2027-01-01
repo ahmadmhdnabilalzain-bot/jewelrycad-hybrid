@@ -29,6 +29,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+import shells
 
 ENGINE = Path(__file__).resolve().parent
 ROOT = ENGINE.parent
@@ -734,7 +735,7 @@ def apply_recipe(spec, name: str):
 def split_parts(mesh, slabs: int = 2, overlap_mm: float = 0.6, min_volume_mm3: float = 0.3):
     """The raw mesh in parts: its own shells when it has several real ones, else `slabs` overlapping slabs along
     its longest extent. Returns a list of trimesh parts."""
-    comps = [c for c in mesh.split(only_watertight=False) if abs(c.volume) >= min_volume_mm3 or c.area > 1.0]
+    comps = [c for c in shells.split(mesh) if abs(c.volume) >= min_volume_mm3 or c.area > 1.0]
     if len(comps) >= 2:
         return sorted(comps, key=lambda c: -c.area)
     axis = int(np.argmax(mesh.extents))

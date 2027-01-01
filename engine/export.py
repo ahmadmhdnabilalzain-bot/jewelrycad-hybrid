@@ -35,6 +35,7 @@ import gem_weight
 import needles
 import printers
 import rays
+import shells
 
 # Gold metals, the default metal and export/hallmark policy come from the gold-production knowledge base
 # (founder rule #38: always gold, mostly 18/21/22k, rarely 14k).
@@ -441,7 +442,7 @@ def seal_pinches(mesh, rounds=8, rod_rounds=1, bore=None, placed=None):
         out = man.to_mesh()
         mesh = trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
     if rods:  # zero-volume shells left by the booleans are debris, not metal (the mermaid kept a 28-face one)
-        parts = mesh.split(only_watertight=False)
+        parts = shells.split(mesh)
         keep = [p for p in parts if abs(p.volume) > 1e-3]
         if 0 < len(keep) < len(parts):
             mesh = trimesh.util.concatenate(keep)

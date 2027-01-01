@@ -680,6 +680,23 @@ def gems(settings) -> list[export.Stone]:
     return out
 
 
+CRUMB_MM3, CRUMB_CLEAR = 1e-6, 0.05            # a boolean's sliver: less metal than this, and this far off every peg and stone
+
+
+def drop_crumbs(man: m3d.Manifold, pegs: m3d.Manifold, stones: list) -> tuple[m3d.Manifold, int]:
+    """(man without the crumbs a cut left beside it, how many). Without AVX-512 the seam leaves 4 triangles of 3e-21 mm3
+    against the tongue's face, and the ring read as two bodies. `stones`: (centre, reach) of each."""
+    main, *rest = sorted(man.decompose(), key=lambda m: -m.volume())
+
+    def crumb(m):
+        box = np.asarray(m.bounding_box()).reshape(2, 3)
+        return (abs(m.volume()) < CRUMB_MM3 and m.min_gap(pegs, 1.0) > CRUMB_CLEAR
+                and all(np.linalg.norm(np.clip(at, *box) - at) > reach + CRUMB_CLEAR for at, reach in stones))
+
+    kept = [m for m in rest if not crumb(m)]
+    return m3d.Manifold.compose([main, *kept]) if kept else main, len(rest) - len(kept)
+
+
 def solid(cam, width: float, light: bool = False) -> tuple:
     """(the finished ring as one body, its stones, its two castings: the ring and the flower, both in place).
     The flower is cast on its own: with it on, a setter's pusher has 0.02 mm of room at two beads of the row. It is joined when
@@ -714,6 +731,12 @@ def solid(cam, width: float, light: bool = False) -> tuple:
     hub = flower ^ m3d.Manifold.cube((1.0, 1.2, 1.4)).translate((-1.2, TONGUE_FOOT[0][0] - 0.36, 10.4))
     ring = pieces[0] - hub.project().extrude(2.0).translate((-0.005, 0.0, 10.4)) + gets
     flower -= loses
+    stones = gems([middle, row])
+    pegs = m3d.Manifold.batch_boolean([gets ^ m3d.Manifold.cylinder(9.0, PEG_R + PEG_ROOM, PEG_R + PEG_ROOM, 64).translate(
+        (R_OUT * np.sin(x / R_OUT), LEG_TOP[1] - PEG_OFF, under - 1.0)) for x in LEG_AT], m3d.OpType.Add)
+    ring, dropped = drop_crumbs(ring, pegs, [(np.asarray(g.position), g.dims[0] / 2) for g in stones])
+    if dropped:
+        print(f'seam: dropped {dropped} crumb(s) under {CRUMB_MM3:g} mm3 beside the ring')
     if len(ring.decompose()) != 1:
         raise ValueError('the seam: the way down cuts something off the ring')
     return joined, gems([middle, row]), (_clean(ring, head), _clean(flower, head))
