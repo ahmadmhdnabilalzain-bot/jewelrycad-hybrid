@@ -419,14 +419,26 @@ def ask(question: str, limit: int = 8, kinds: tuple[str, ...] = (), hide: tuple[
             continue
         if closed and closed.search(f'{fact.where} {fact.title} {fact.text} {fact.about}'):
             continue
-        if per_file[source] >= (1 if source == MEASURED else max(3, limit // 2)):   # one long page must not push the others out;
-            # the measured bar repeats one line a kind of work, so it gets one
+        # a written page or a tool stands once, with its best line, so one long one cannot push the others out (the
+        # measured bar is such a page); a table or a file of rows holds many separate answers and may give several
+        if per_file[source] >= (1 if source.endswith(('.md', '.py')) else max(3, limit // 2)):
             continue
         per_file[source] += 1
         out.append(fact)
         if len(out) == limit:
             break
+    # a skill page with a section headed by the words of the question keeps a place, however many rows outscore it
+    headed = min((facts[i] for _, i in ranked if _headed(facts[i], asked)),      # its own words before a longer heading
+                 key=lambda f: set(words(f.title.split(' > ')[-1])) != asked, default=None)
+    if headed and out and not any(f.where.startswith(headed.where.rsplit(':', 1)[0] + ':') for f in out):
+        if not (closed and closed.search(f'{headed.where} {headed.title} {headed.text} {headed.about}')):
+            out[len(out) - (len(out) == limit):] = [headed]
     return sorted(out, key=lambda f: (elsewhere(f), list(KINDS).index(f.kind)))
+
+
+def _headed(fact: Fact, asked: set[str]) -> bool:
+    """Every word the question is searched by (two or more) is in the fact's own section heading, in a skill page."""
+    return len(asked) >= 2 and fact.where.startswith('agent/skills/') and asked <= set(words(fact.title.split(' > ')[-1]))
 
 
 # a question's size words, the pieces a second word narrows ("nose stud"), and words that say nothing of the subject

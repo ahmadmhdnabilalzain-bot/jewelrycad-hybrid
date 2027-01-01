@@ -53,8 +53,8 @@ decisions:
     when: quoting two weights for earrings, standard and light
     for: [earring]
     page: 'agent/skills/weight.md'
-    answer: "Per earring: studs 0.5 to 2.5 g, drops 2 to 5, statement pieces 5 to 8; jewellers name 7 to 10 g as the most an everyday design should weigh. Light version: same outline, hollow back and thinner sections, 60 to 70 % of standard. Grams = volume (mm3) x density / 1000; measure the model"
-    short: "Per earring: studs 0.5-2.5 g, drops 2-5, statement 5-8; everyday most 7-10 g. Light: same outline, hollow back, thinner, 60-70 % of standard. Grams = mm3 x density/1000."
+    answer: "Per earring: studs 0.5 to 2.5 g, drops 2 to 5, statement pieces 5 to 8. For all-day wear keep 1 to 4 g (earring_weight); some jewellers allow 7 to 10 g, which we do not use. Light version: same outline, hollow back and thinner sections, 60 to 70 % of standard. Grams = volume (mm3) x density / 1000; measure the model"
+    short: "Per earring: studs 0.5-2.5 g, drops 2-5, statement 5-8. All day 1-4 g; 7-10 g we do not use. Light: same outline, hollow back, thinner, 60-70 % of standard. Grams = mm3 x density/1000."
     grade: C
     basis: "Orchid thread 'Earrings, how heavy is too heavy' (7 to 10 g, one jeweller up to 28 g), search figures already in earring_weight; the split into two grades is our judgement"
     agrees: []
