@@ -5,5 +5,6 @@ asked: 'maghreb|morocc|algeri|tunisi|libya|khit|lebba|mdamma|hand of fatma'
 places:
 - {decision: khit errouh and lebba, axes: [build], rows: [mg_head_and_neck], state: weak}
 - {decision: mdamma belt, axes: [weight, joints], rows: [mg_belt_weight], state: weak}
+- {decision: Libyan bracelets, axes: [build], rows: [mg_libyan_bracelets], state: weak}
 - {decision: Maghreb karats and stamps, axes: [fineness], rows: [mg_karats_marks], state: weak}
 - {decision: khamsa, fibula, Berber signs, axes: [build], rows: [mg_signs_and_fibula], state: weak}
