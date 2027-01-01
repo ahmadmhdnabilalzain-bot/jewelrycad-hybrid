@@ -16,6 +16,8 @@ from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import distance_transform_edt, gaussian_filter, gaussian_filter1d, map_coordinates
 from scipy.spatial import cKDTree
 
+from bench import checklist, crevices
+
 LENGTH = 7.2                 # neck ring to snout (photo _1)
 HALF_W = 4.04                # the head's middle from the bangle's
 STEP = .045                  # the grid: under the finest printer pixel rule that counts here (0.1 mm)
@@ -25,7 +27,8 @@ PEAR_A = 1.75                # its middle, from the neck ring
 BEAD, PITCH, PROUD = .40, .40, .21     # face beads: polishing takes about 0.1 of the top, the printers' detail is 0.10 to 0.13
 WEB = .3                     # from the middle between two heads to where their skins stand free (the printers' finest gap is 0.17)
 SILL_UP = .45                 # how much higher than the feet touch: the bar between two heads at the wrist is over 0.65 everywhere
-BLUR = .02                   # over the grid at the end: .036 rolled every edge (crispness .07 on a head, now .21; designers .145)
+BLUR = .02                   # over the grid at the end: .036 rolled the ridges too
+VALLEY = .07                 # radius of every valley's floor: unseen, and wide enough for a printer (0.17 at half depth, before 0.11)
 FACETS_MM = .001            # facets that leave the skin by less are merged
 
 
@@ -125,6 +128,22 @@ class Clay:
     def beads(self, guide, size=BEAD, pitch=PITCH, proud=PROUD):
         c, n = self.path(guide, pitch)
         self.add(self.balls(c + (proud - size / 2) * n, size / 2), .04)
+
+    def round_valleys(self, radius: float) -> None:
+        """Every valley filled up to where a ball of `radius` rests; ridges stay as they are. Polish and investment get no
+        further in, and a printer needs a floor as wide as two of its pixels."""
+        from skimage.measure import marching_cubes
+        reach = radius + 2 * STEP
+        skin = marching_cubes(self.f, 0.)[0] * STEP + LOW
+        near = np.argwhere((self.f > 0) & (self.f < 1.5 * reach))
+        out, _ = cKDTree(skin).query(near * STEP + LOW, distance_upper_bound=2 * reach, workers=-1)
+        away = np.where(self.f > 0, np.maximum(self.f, reach), -reach)
+        away[tuple(near.T)] = np.minimum(out, 2 * reach)
+        rests = marching_cubes(away, radius)[0] * STEP + LOW                # where the ball's middle can be, at the nearest
+        band = near[out < radius]
+        far, _ = cKDTree(rests).query(band * STEP + LOW, workers=-1)
+        at = tuple(band.T)
+        self.f[at] = np.minimum(self.f[at], radius - far)
 
     def solid(self) -> m3d.Manifold:
         return _solid(gaussian_filter(self.f, BLUR / STEP))
@@ -262,8 +281,15 @@ def clay(plain: bool = False) -> Clay:
 
 @lru_cache(2)
 def head(plain: bool = False) -> m3d.Manifold:
-    """One head in its own frame; the other side of the bangle takes it mirrored in q."""
-    return clay(plain).solid()
+    """One head in its own frame; the other side of the bangle takes it mirrored in q. Its chance crevices, between a bead
+    and the next form, are closed here once (0.03 mm3) and not in each of the eight on the bangle."""
+    c = clay(plain)
+    if plain:
+        return c.solid()
+    c.round_valleys(VALLEY)
+    solid = c.solid()
+    order = checklist.Order('bracelet', '18k', 'yellow', bodies=1, bangle=True)
+    return crevices.close_solid(solid, [], order, .19)[0]
 
 
 def web() -> m3d.Manifold:

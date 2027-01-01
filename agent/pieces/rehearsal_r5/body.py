@@ -388,11 +388,7 @@ def closed(metal: m3d.Manifold, stones: list) -> m3d.Manifold:
     a casting. What shows is set apart by drawing (CLEAR); these are the seams between twin heads and corners in the hollow."""
     order = checklist.Order('bracelet', '18k', 'yellow', bodies=1, bangle=True)
     rooms = [crevices._room(s) for s in stones]
-    for _ in range(2):                                  # one reading misses a crevice that the next one finds
-        metal, _, left = crevices.close_solid(metal, rooms, order, FINEST)
-        if not left:
-            break
-    return metal
+    return crevices.close_solid(metal, rooms, order, FINEST)[0]
 
 
 def mirrored(m: m3d.Manifold) -> m3d.Manifold:
@@ -448,6 +444,10 @@ def _arm(walls: Walls) -> tuple[m3d.Manifold, list]:
     mid = (s0 + s1) / 2
     bars, rubies = ruby_cells(line, mid, ARM_RUBIES, ARM_PITCH, False)
     plates, diamonds = lozenges(line, mid, *ARM_LOZENGES)
+    count, pitch, half, _ = ARM_LOZENGES                 # the outer tips come so near the heads that a slit was left: a root under them
+    for s, way in zip(outer_s(line, mid, np.array([-1, 1]) * ((count - 1) / 2 * pitch + half)), (-1, 1)):
+        root = m3d.Manifold.cube((.9, .9, .6)).translate((-.2 if way > 0 else -.7, -.45, 0))
+        plates.append(seats.place(root, frame_on(line, s, LOZENGE_LOW, 0.)))
     metal = union([metal, union([*bars, *plates]) - hollow])
     metal, stones = set_in(metal, hollow, [*rubies, *diamonds, *brow_stones(line, s0, -1), *brow_stones(line, s1, 1)])
     return filled(metal), stones
