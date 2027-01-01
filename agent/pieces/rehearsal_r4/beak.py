@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 
-PLAY = .35                            # between a head and the ball
+PLAY = .45                            # between a head and the ball: the left ones are one casting, under 0.4 it may fill
 # mm from the middle plane and from the opening's middle: the crest, the under edge; then half the width
 CREST = ((19.5, 29.6), (17.9, 31.8), (16.9, 33.6), (15.5, 36.1), (13.4, 38.0), (10.9, 38.9), (8.8, 39.0), (7.6, 38.55), (7.25, 38.3))
 UNDER = ((12.5, 26.5), (11.2, 28.5), (10.3, 31.0), (9.9, 33.4), (10.3, 35.5), (9.9, 36.7), (8.6, 37.35), (7.6, 37.75), (7.25, 38.1))

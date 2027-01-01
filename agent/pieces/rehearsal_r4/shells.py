@@ -25,7 +25,8 @@ INSIDE = 4                                      # the hollow is smooth: every fo
 FIRST, LAST = 11., 180.                 # a half's ends before the cuts at the ball and the back joint
 FOOT_R = 6.5                           # mm: the row of leaves round the ball's foot
 PLATE = 1.0                            # mm: what shuts a head's end towards the ball
-DEEPEST = 3.0                          # mm: the tallest relief the hollow climbs into
+DEEPEST = 6.0                          # mm: the tallest relief the hollow climbs into: at 3.0 every turban stayed a solid lump
+MOUTH = 7.4                            # mm from the middle: a head ends here at the latest; closer, its cut round the ball is a feather
 
 
 def _closed(out: np.ndarray, inn: np.ndarray | None, name: str) -> m3d.Manifold:
@@ -130,7 +131,7 @@ def castings(wall: float) -> tuple[dict, dict, list]:
         cups = [rubies.setting(up) for up in (1, -1)]
         solid = m3d.Manifold.batch_boolean([full, beak_full, *(c.metal for c in cups)], m3d.OpType.Add)
         void = (void + beak_void) - plate - m3d.Manifold.batch_boolean([c.keep for c in cups], m3d.OpType.Add)
-        out = hinge.join(solid, void, side) - free - _core_holes()
+        out = hinge.join(solid, void, side) - free - _core_holes() - m3d.Manifold.cube([MOUTH + 5, 26, 40]).translate([-5, -36, -20])
         if side > 0:
             out = out + clasp.tongue()
         out = out - m3d.Manifold.batch_boolean([c.cut for c in cups], m3d.OpType.Add)
