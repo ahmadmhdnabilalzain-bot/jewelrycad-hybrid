@@ -37,6 +37,7 @@ import judge as J
 import rays
 import seats as S
 from export import Stone
+import shells
 
 PX_MM = 0.06  # height-field cell: a 0.8 mm melee seat is 13 cells across (judge PIT_PX_MM is 0.08)
 DETREND_MM = 1.0  # judge PIT_DETREND_MM
@@ -1266,7 +1267,7 @@ def in_a_link(mesh: trimesh.Trimesh, seats: list[Seat]) -> list[bool]:
     is not clear of it, and a cup by itself has nothing in it: both stay seats."""
     if not seats:
         return []
-    bodies = [b for b in mesh.split(only_watertight=False) if len(b.faces) >= 8]
+    bodies = [b for b in shells.split(mesh) if len(b.faces) >= 8]
     if len(bodies) < 2:
         return [False] * len(seats)
     solids, known = {}, {}
