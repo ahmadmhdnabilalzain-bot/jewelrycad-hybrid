@@ -1,0 +1,12 @@
+# The museum's own four views, public domain (open access): The Metropolitan Museum of Art 51.125.7, "Ornament in the
+# shape of a griffin head", "Gift of Alastair Bradley Martin, 1951", https://www.metmuseum.org/art/collection/search/324171.
+# The same files, to the last bit, lie in photos/ (checked 1 January 2027).
+kind: ornament      # not among the kinds the tools take yet (tools/bench_exam.ORDER_KIND): asked of the lead
+photo:
+  url: "https://images.metmuseum.org/CRDImages/an/original/DP-31087-001.jpg"      # front.jpg
+  sha256: "d8ccb09bef4dc08d8c1a6f58dbe8e47fe9b29278d44410bfdc8bc20e225c1844"
+more:
+  right: {url: "https://images.metmuseum.org/CRDImages/an/original/DP-31087-002.jpg", sha256: "0bac0b9c8b2b1ed58b4b96caec59883132c90376bf69fb60978dde9aee6d07fe"}
+  left: {url: "https://images.metmuseum.org/CRDImages/an/original/DP-31087-003.jpg", sha256: "1921c0e3b81b1e7b45065c2c656abb72120ca2202aecc580a600093feb427948"}
+  back: {url: "https://images.metmuseum.org/CRDImages/an/original/DP-31087-004.jpg", sha256: "672b54f182705e3194a01a952f190f4fc98a2f041899b5b2c216021e6b8d8385"}
+size_mm: [25.4, 19.1, 20.6]      # the museum's: front to back, high, wide
