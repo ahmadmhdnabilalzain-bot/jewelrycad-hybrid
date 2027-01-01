@@ -12,7 +12,7 @@ import numpy as np
 from scipy.interpolate import PchipInterpolator, RegularGridInterpolator
 from scipy.ndimage import gaussian_filter
 
-from chase import Sheet
+from crisp import Sheet
 
 # (distance from the opening's middle, radius): from the parasol's top to the wrist side
 PROFILE = ((43.2, 1.5), (42.3, 1.9), (41.3, 2.9), (40.5, 4.0), (39.9, 5.2), (39.4, 6.45), (38.9, 6.5), (38.3, 6.0), (37.6, 6.15), (36.6, 7.0),
@@ -32,6 +32,10 @@ def mask() -> Sheet:
     s.bead((3.75, 6.5), .45, .5)
     s.cord([(1.9, 5.2), (1.9, 7.0), (.3, 7.9), (-1.0, 7.0), (-.4, 6.1)], (.5, .8, .8, .65, .5), .2, .8, hollow=.3)
     s.cord([(-1.4, 5.4), (-2.3, 6.8), (-3.8, 6.9), (-4.5, 5.6), (-3.6, 4.9)], (.5, .8, .8, .65, .5), .2, .8, hollow=.3)
+    # the cheeks' outer scrolls, to the face's edge
+    s.cord([(5.6, 6.6), (5.0, 7.9), (3.4, 8.5), (1.9, 8.2), (1.6, 7.6)], (.35, .6, .65, .5, .35), .1, .65, hollow=.3)
+    s.cord([(.9, 8.5), (-.9, 8.5), (-2.6, 8.3), (-3.6, 7.8), (-3.3, 7.3)], (.35, .6, .65, .5, .35), .1, .65, hollow=.3)
+    s.cord([(-4.9, 6.4), (-5.9, 6.9), (-6.4, 6.0), (-5.8, 5.3)], (.5, .6, .5, .35), .1, .6, hollow=.3)
     for at, r in (((.3, 6.6), .5), ((-3.4, 5.9), .5), ((5.9, 5.4), .5), ((-5.3, 3.9), .6), ((-5.6, 2.3), .6)):
         s.bead(at, r, .25)
     s.oval((-.3, 0), (5.3, 4.9), 0, .1, .7, .35)
@@ -58,8 +62,9 @@ def mask() -> Sheet:
     # the open mouth: dark between the lips, the two teeth-wide tongue hanging out
     deep = np.minimum(.42 - np.abs(s.X + 2.38), 2.5 - np.abs(s.Y))
     s.h = np.where(deep > 0, np.minimum(s.h, .55), s.h)
-    s.lay(np.minimum(1.5 - np.abs(s.Y), np.minimum(s.X + 4.75, -2.25 - s.X)), 1.25 + .45 * np.clip(np.minimum(1.5 - np.abs(s.Y), np.minimum(s.X + 4.75, -2.25 - s.X)) / .4, 0, 1) ** .5, .16, .2)
-    s.groove([(-2.6, 0), (-4.5, 0)], .1, .1)
+    tongue = np.minimum(1.55 - np.abs(s.Y) - .12 * np.clip(-4.6 - s.X, 0, None) ** 2, np.minimum(s.X + 5.9, -2.25 - s.X))      # it hangs out over the beard
+    s.lay(tongue, 1.2 + .55 * np.clip(tongue / .45, 0, 1) ** .5 + .12 * np.clip(-2.6 - s.X, 0, 2), .16, .2)
+    s.groove([(-2.6, 0), (-5.3, 0)], .1, .1)
     return s
 
 

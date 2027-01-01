@@ -44,8 +44,8 @@ def half_round(phi):
     return np.pi * (3 * (a + b) - np.sqrt((3 * a + b) * (a + 3 * b))) / 2
 
 
-def heights(phi, psi):
-    """Relief (mm) at the points (phi, psi) in degrees, -180 to 180."""
+def heights(phi, psi, plain=False):
+    """Relief (mm) at the points (phi, psi) in degrees, -180 to 180; plain: the swelling bodies alone, not carved."""
     along, round_ = _along(np.abs(phi)), np.abs(psi) / 180 * chase.HALF
     h = np.full(along.shape, -9.)
     for k in range(6):
@@ -53,7 +53,7 @@ def heights(phi, psi):
         x = (k + 1 - along) * chase.PITCH
         on = (x > s.x[0]) & (x < s.x[-1])
         if on.any():
-            f = RegularGridInterpolator((s.x, s.y), s.h, bounds_error=False, fill_value=0.)
+            f = RegularGridInterpolator((s.x, s.y), s.body if plain else s.h, bounds_error=False, fill_value=0.)
             h[on] = np.maximum(h[on], f(np.stack([x[on], round_[on]], -1)))
     h[h < -8] = 0
     return h * RELIEF * half_round(phi) / half_round(25.)

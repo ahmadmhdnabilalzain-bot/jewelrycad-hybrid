@@ -31,7 +31,12 @@
 From `engine/`: `build.build(photo)` / `build.build(photo, light=True)` of `agent/pieces/rehearsal_r4/build.py`.
 
 ## The new form (not in the build yet)
-`tube.py` (oval, tube, six heads a side), `chase.py` (the head), `beak.py`, `ball.py`, `shells.py` (hollow). `form_plain.jpg`
-and `form_carved.jpg`: own renders from view 3's and view 0's cameras. Outlines on view 3 overlap 85 % plain, 91 % carved;
-carved 80.5 mm wide (museum 80), ball 22.0 high (22). Without hinge, clasp and stones. Known: the front eyes stand lower and
-wider than on the photo; view 0's camera comes from the old build, so that view is for looking only.
+`tube.py` (oval, tube, six heads a side), `chase.py` (the head: a swelling body, then the forms that grow out of it), `beak.py`,
+`rubies.py`, `ball.py` on `crisp.py`, `shells.py` (hollow). Own renders: `form_plain.jpg` (bodies alone), `form_carved.jpg`,
+`form_pair.jpg` (front head and the second, view 3's camera above, view 0's below).
+Read on view 3: the outline has valleys at 27, 58, 86, 107, 130 and 154 degrees from the ball, 2 to 3 mm deep, between the snout
+of each head and its horns; the wrist's edge is smooth (0.3). The eyes stand nearly across the band (26 to 30 degrees off the
+radius on heads 2 and 3), not along it. The ball sits 0.75 mm off the middle. The rubies of one head are 7.2 mm apart (view 0).
+Ours against the mean of the photo's two sides: outline +0.2 mm, scatter 0.75; the photo's sides differ by 0.56 themselves.
+Known: too high at 42 to 46 degrees (+1.8), too low at 54 (-1.8); both halves still mirror twins; no hinge, no dotted collars.
+View 0's camera comes from the old build: for looking only.
