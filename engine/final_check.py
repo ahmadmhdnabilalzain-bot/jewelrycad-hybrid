@@ -955,9 +955,10 @@ def check_pendant_size(metal: trimesh.Trimesh, expected: Expected) -> list[Resul
     if expected.length_mm is None:  # the job path has no ordered size; bench.checklist.sign_off refuses that
         return []
     got = float(max(np.ptp(metal.bounds, 0)[:2]))
-    over = max(got - expected.length_mm - PENDANT_BAIL_MM, 0.0) - max(expected.length_mm - got, 0.0)
-    return [Result('pendant.size', 'ring_id', PASS if abs(over) <= EARRING_TOL_MM else FAIL, got, expected.length_mm,
-                   'mm', f'the order, +-{EARRING_TOL_MM} mm and up to {PENDANT_BAIL_MM:.1f} mm of cast bail', '',
+    bail = 0.0 if expected.category in ('brooch', 'head_ornament') else PENDANT_BAIL_MM      # these cast none
+    over = max(got - expected.length_mm - bail, 0.0) - max(expected.length_mm - got, 0.0)
+    return [Result(f'{expected.category}.size', 'ring_id', PASS if abs(over) <= EARRING_TOL_MM else FAIL, got, expected.length_mm,
+                   'mm', f'the order, +-{EARRING_TOL_MM} mm' + (f' and up to {bail:.1f} mm of cast bail' if bail else ''), '',
                    f'{got - expected.length_mm:+.2f} mm off')]
 
 
@@ -1535,7 +1536,7 @@ def check_mesh(metal: trimesh.Trimesh, expected: Expected, stones: list | None) 
         out += check_bracelet_size(metal, expected)
     elif expected.category == 'earring':
         out += check_earring_length(metal, expected)
-    elif expected.category == 'pendant':
+    elif expected.category in ('pendant', 'brooch', 'head_ornament'):
         out += check_pendant_size(metal, expected)
     out += check_weight(float(Shells.of(metal).volume.sum()), expected)
     surface = _surface(metal)
