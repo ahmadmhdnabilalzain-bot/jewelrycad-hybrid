@@ -26,7 +26,7 @@ FRAME_T = 0.8  # frame thickness
 FIT = 0.02  # seat fit on the stone (per side)
 # a basket's seat. Not FIT: that is also the clearance of the drop path the claws are opened along (bench.claws.FIT_MM),
 # the seat's wall and the path's cut then lay on each other, and the written file had edges where the metal only touched
-BASKET_FIT = 0.025
+BASKET_FIT = 0.023
 CLAW_BITE = 0.12  # a claw overlaps the girdle outline by this much
 CORNER_BITE = 0.25  # over a sharp corner the same reach covers less of the stone, so the claw goes further in
 CLAW_OVER = 0.45  # claw tip over the girdle plane
