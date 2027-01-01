@@ -2511,6 +2511,10 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
         found = [_loc(VF, sel, {'level': 'fail', 'class': CLASS_NAMES[np.bincount(VF['cls'][sel], minlength=5).argmax()],
                                'kind': 'wall', 'thickness_mm': round(mm, 3), 'floor_mm': floor, 'below': 'wall floor'})
                  for sel, mm, floor in walled['places']]
+        # a wall another reading has failed already is one place, not two: the gate's line has room for four
+        failed = [np.array(x['centre']) for x in thick['locations'] if x['level'] == 'fail']
+        found = [d for d in found if not any(((c >= np.array(d['bbox_min']) - .2) & (c <= np.array(d['bbox_max']) + .2)).all()
+                                             for c in failed)]
         thick['locations'] = sorted(thick['locations'] + found, key=lambda d: d['level'] != 'fail')     # stable
         walled = None
     thick['caster_walls'] = caster_walls(bodies, F)
