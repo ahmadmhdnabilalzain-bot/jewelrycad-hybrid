@@ -199,7 +199,7 @@ def thin_metal(piece: Piece) -> tuple[list[str], list[str]]:
     refused = _gauges(piece, metal, cast, karat)
     if skin is None:                                  # no closed solid: refused above, and there is no skin to measure
         return refused, []
-    refused += machines.no_route(_machine_answers(machines.measure(skin)))
+    refused += machines.no_route(_machine_answers(machines.measure(skin, metal)))
     return refused, [line for line in cast['risky'] if line.startswith('RISKY:')]     # the sign-off's own lines
 
 
