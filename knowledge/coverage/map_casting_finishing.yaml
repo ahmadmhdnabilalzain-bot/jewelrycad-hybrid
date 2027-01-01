@@ -30,7 +30,7 @@ places:
 - {decision: cast pour and flask, axes: [detail], rows: [cast_pour_and_flask], state: weak}
 - {decision: cast tree button, axes: [detail], rows: [cast_tree_button], state: weak}
 - {decision: cast print setup, axes: [detail], rows: [cast_print_setup], state: weak}
-- {decision: cast burnout, axes: [detail], rows: [cast_burnout], state: weak}
+- {decision: cast burnout, axes: [detail], rows: [cast_burnout, cast_burnout_resin_castable_wax_40], state: weak}
 - {decision: cast quench wait, axes: [detail], rows: [cast_quench_wait], state: weak}
 - {decision: fin cleanup sequence, axes: [detail], rows: [fin_cleanup_sequence], state: weak}
 - {decision: fin caster order, axes: [detail], rows: [fin_caster_order, job_sheet_photo_assumptions], state: weak}
@@ -82,3 +82,5 @@ places:
 - {decision: stiffness, axes: [detail], rows: [gold_stiffness_18k], state: weak}
 - {decision: cast pour for other alloys, axes: [detail], rows: [cast_pour_rose_22k_21k, cast_pour_14k_white, cast_pour_silver_platinum], state: weak}
 - {decision: trade and rare builds of casting finishing, axes: [detail], rows: [platinum_insert_in_gold, rose_gold_cracked], state: weak}
+- {decision: palladium white and solidus, axes: [alloy], rows: [palladium_white_gold_investment, solidus_before_soldering], state: weak, only: [ring]}
+- {decision: rubber mould worth, axes: [shared row], rows: [rubber_mould_worth], state: weak, only: [ring.band]}

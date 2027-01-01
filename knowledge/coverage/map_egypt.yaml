@@ -1,0 +1,15 @@
+# Egyptian work, from karat and stamp to pharaonic signs. Rows in knowledge/decisions/.
+kind: egypt
+for: [style.egyptian]
+asked: 'egypt|misr|pharaon|cartouche|hierogl|horus|scarab|ankh|nefert|shabka|sabka|ghwe|dibla'
+places:
+- {decision: Egyptian karat and stamp, axes: [fineness, mark], rows: [eg_karat_and_stamp], state: weak}
+- {decision: Egyptian wedding gold set, axes: [pieces, weights], rows: [eg_bridal_set], state: weak}
+- {decision: Egyptian gold pound in jewelry, axes: [coin size], rows: [eg_gold_pound], state: weak}
+- {decision: cartouche pendant, axes: [oval, reading direction], rows: [eg_cartouche_build], state: weak}
+- {decision: spelling a name in hieroglyphs, axes: [letters, vowels], rows: [eg_hieroglyph_name], state: weak}
+- {decision: eye of Horus and scarab, axes: [proportions, casting], rows: [eg_eye_and_scarab], state: weak}
+- {decision: Egyptian finishes, axes: [matt, two tone], rows: [eg_finishes], state: weak}
+- {decision: copies of antiquities, axes: [law], rows: [eg_antiquity_copies], state: weak}
+- {decision: kerdan, ghawayesh, khulkhal, axes: [build], rows: [eg_other_pieces], state: weak}
+- {decision: Nefertiti head pendant, axes: [direction, faults], rows: [eg_nefertiti_profile], state: weak}

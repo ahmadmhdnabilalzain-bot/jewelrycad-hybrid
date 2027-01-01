@@ -41,3 +41,81 @@ lines (20 of r7's 66, 1 of r6's 129). None of the three was refused for split, d
 - How well a seam can be JOINED (contact area, locating, strength) is not yet judged: the lead's seam rule is next.
 - The shape rule's 0.05 mm is our judgement (`split.SHAPE_MM`), as is the 0.4 mm "taken to move" distance (the lead's rule).
 - The parts picture is a flat-shaded drawing, not a render, and has no dimensions (none asked for).
+
+## Seams (lead's rule, 12:03Z)
+
+- Done: each soldered or welded seam says its contact within 0.05 mm; a remark where the two can still slide or turn on
+  each other (first order, at the contact); stones marked set before a part ask for laser or a heat shield. Planted:
+  flat butt (remark), keyed peg (none), round peg (remark).
+- Not done: the strength figure (needs a sourced solder or weld strength of gold and a load; table first).
+- Weak: located is read from small motions only, so a shallow chamfer or a loose fit over 0.05 mm is not judged; declared
+  castings that are laid apart for casting have no contact to measure; the rule has not been run over the stored pieces.
+- Threaded: the sign-off follows `split.threaded` (can the two be slid apart). `joints.check._threaded` asks only whether
+  one passes through an opening, to set how far that gate searches. They differ for a rod that slides out of an eye.
+
+## Parts 2 (branch `claude/night-parts-2`)
+
+- A remark's 'joint' counts only where two cast bodies lie within 0.05 mm and no link, hinge or closure moves one of the
+  two (`split._faces_to_join`). Closest distance only: two bodies touching at one point count. Stored pieces not rebuilt.
+- The light hinged bangle's `split` refusal was false: the fit slid `bangle_bottom` along its own curve (0.005 mm off as
+  it lay, called 0.16). `_differs` now judges the pose as it lies first. The standard castings against the light bodies
+  are still refused for `bangle_top`.
+- The light bangle is still refused: nick 0.028 mm deep in `bangle_top` at [29.8, 1.3, 6.0]. Not examined.
+
+## Weights count the bought parts (judge's find on rehearsal_r2)
+
+The sign-off weighed the STL alone. Chains, jump rings and pins are declared as `findings` (3DM only), so they were in
+no weight and no quoted price. Now: `split.bought_mm3` (what the casting does not already hold); `sign_off.json`
+`bought_g`; `weight.bought_g/gold_g/total_g`; the sheet says castings, parts and total apart; the light version's saving
+and `handed_over`'s grams include them. `grams`/`cast_g`/`melt_g` stay the castings.
+
+Recomputed 18k grams (old = the committed sign_off on claude/night-piece-4 at 7dde29ee; new = old + parts weighed from
+today's builder with a blank photo). Not re-signed: the committed files still say the old numbers.
+
+| piece | old g | new g |
+|---|---|---|
+| H5 | 2.693 | 4.332 |
+| N5 | 0.909 | 1.008 |
+| N6 | 1.697 | 1.902 |
+| N7 | 44.528 | 44.604 (its signed file lists no parts: sign again) |
+| glbr0031 | 28.214 | 28.251 (builder has changed since it was signed) |
+| met446732 | 53.399 | 53.852 |
+| met447021 | 10.353 | 10.734 |
+| rehearsal_r1 | 92.395 | 92.602 |
+| rehearsal_r2 | 17.667 | 18.577 |
+| rehearsal_r3 | 14.626 | 14.829 |
+| rehearsal_r5 | 71.57 | 89.97 |
+
+Not recomputed: neck10010 (its chain is read off the photo); CB05, CB17, CB23 (parts in the signed file, no builder in git).
+
+A part is the order's gold unless its mesh says otherwise (`mesh.metadata['metal']`: a key of export.METALS, or `steel`
+at 7.85, the handbook value); another metal gets its own line and stays out of the gold weight and the price.
+A loose part of `assembly.hardware` that the casting, `findings` and fills do not hold is a remark by name, "not in the
+weight" (`split.not_weighed`, by place only: by size a twin ring would hide a missing one). Run on rehearsal_r2, r5, N7,
+met446732, glbr0031: only the parrot's six cement fills are named. met238030 has no committed weight; its pin stem is 0.41 g.
+
+The declared metal crosses `jeweller/handover.py` pack/unpack (`metals`); an unknown metal is refused there.
+
+Weak: no builder declares a metal yet. A part worn somewhere else than its finding lies would be named wrongly.
+
+## Seam strength: the numbers, before any rule (lead's (c))
+
+Floor used: 350 MPa for a soldered joint (EN ISO 9333) and the same for a laser weld (DIN 13972-2), both as cited by
+Knosp, Holliday and Corti, Gold Bulletin 36/3, 2003, "Gold in Dentistry" (link.springer.com/content/pdf/10.1007/bf03215496.pdf).
+Dental standards: taking them for jewellery is our judgement. Load compared with: 49 N (a 5 kg snag), our judgement.
+
+| piece | joint | seam | contact mm2 | located | N if the whole face is fused |
+|---|---|---|---|---|---|
+| rg154 | laser welded | ring to flower | 1.85 | yes | about 650 |
+
+The only stored soldered or welded seam (N7, rehearsal_r6, rehearsal_r7 name no such joint). Read with care: a laser
+weld fuses spots round the edge, not the whole face, so 650 N is a ceiling, not the weld's strength; a fused area under
+0.14 mm2 would fall below 49 N. Built with a stand-in photo. The judge measured three faces of 0.9 mm2 in all on an
+earlier rg154; this measure (faces within 0.05) gives 1.85. The sheet says for every soldered or welded seam: contact within 0.05, located yes/no, what fuses (solder: the whole
+face; laser: within 0.3 mm, our figure, of the mouth a straight beam reaches) and about how many N, RISKY under 49 N,
+"dental standard, estimate, not tested". No refusal.
+
+rg154 checked on both written STLs built from its own photo (gate-meshes rg154.input.png): within 0.05 = 1.87 mm2 from
+the ring (2.15 from the flower; plane slicing 1.6 to 1.9); on flat facets 0.6; truly touching (<= 0.002) 0.30. 1.14 of
+the 1.87 sits at a gap of 0.02 to 0.03: the peg walls and the keyed face, which solder fills and a laser does not reach.
+Laser estimate: 1.23 mm2 from the ring (about 430 N), 1.7 from the flower. The table's 1.85 was on a stand-in photo.

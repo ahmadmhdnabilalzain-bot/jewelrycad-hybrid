@@ -21,6 +21,7 @@ thickness at that height, is OURS, no source: the thinnest lip on a signed piece
 """
 from __future__ import annotations
 
+import manifold3d
 import numpy as np
 import trimesh
 
@@ -41,6 +42,9 @@ REACH_MM = 0.15          # metal that starts further off the outline cannot be p
 FAR_MM = 1.0             # no lip is followed further than this past the outline
 GRAIN_MM = 0.02
 LIP_MM = 0.12
+NEAR_MM = 1.0             # gold this far outside a stone's outline is that stone's (ours)
+GOLD_TOL_MM3 = 0.01       # set and cast closer than this round a stone are the same metal (ours)
+SHEET_STONES = 6          # entries on the sheet's one line; the rest are counted (ours: the sheet is one page)
 CLAWS = ("prong", "claw", "pave", "bead", "channel", "tension")
 
 
@@ -93,8 +97,10 @@ def _widest(free: np.ndarray) -> int:
     return best * STEP_DEG
 
 
-def lips(metal: trimesh.Trimesh, stones) -> list[dict]:
-    out = []
+def _round_stones(metal: trimesh.Trimesh, stones):
+    """For each walled stone: (its place in the list, the stone, its outline's points, the offsets from the outline, the
+    height of its edge, how high its crown stands over that edge, and the metal's height over the edge at each point and
+    offset)."""
     offsets = np.round(np.arange(-0.3, FAR_MM + GRAIN_MM / 2, GRAIN_MM), 3)
     for k, placed in enumerate(stones):
         stone = quality._export_stone(placed)
@@ -106,7 +112,8 @@ def lips(metal: trimesh.Trimesh, stones) -> list[dict]:
         world = lambda p: pos + p[..., :1] * x + p[..., 1:2] * y
         inner = world(points - DRAWN_MM * normals)
         body = export.gem_mesh(stone, 720)
-        top = float(((np.asarray(body.vertices) - pos) @ axis).max()) + 3.0
+        crown = float(((np.asarray(body.vertices) - pos) @ axis).max())
+        top = crown + 3.0
         down = np.tile(-axis, (len(inner), 1))
         edge = top - rays.first_hit(body, inner + top * axis, down)[0]
 
@@ -114,7 +121,35 @@ def lips(metal: trimesh.Trimesh, stones) -> list[dict]:
         dist = rays.first_hit(metal, samples.reshape(-1, 3), np.tile(-axis, (samples[..., 0].size, 1)))[0]
         over = (top - dist).reshape(len(points), len(offsets)) - edge[:, None]     # metal's height over the edge
         over[~np.isfinite(over)] = -np.inf
+        yield k, stone, points, offsets, edge, crown - float(np.median(edge)), over
 
+
+def rims(metal: trimesh.Trimesh, stones) -> dict[int, tuple[float, float, float]]:
+    """Each walled stone's own rim on this metal, by its place in the list: (how far its inner face stands outside the
+    outline, the height of its top in the stone's frame, its thickness), the middles round it. A stone with no wall round
+    half of it has none."""
+    out = {}
+    for k, _, _, offsets, edge, _, over in _round_stones(metal, stones):
+        on = over > 0.05
+        some = on.any(1)
+        if some.mean() < 0.5:
+            continue
+        inner, height, thick = [], [], []
+        for row, i in zip(over[some], np.argmax(on[some], axis=1)):
+            end = i
+            while end < len(offsets) and row[end] > 0.05:
+                end += 1
+            inner.append(offsets[i])
+            height.append(row[i:end].max())
+            thick.append((end - i) * GRAIN_MM)
+        out[k] = float(np.median(inner)), float(np.median(edge) + np.median(height)), float(np.median(thick)), float(np.median(edge))
+    return out
+
+
+def lips(metal: trimesh.Trimesh, stones) -> list[dict]:
+    out = []
+    for k, stone, points, offsets, edge, _, over in _round_stones(metal, stones):
+        pos = np.asarray(stone.position, float)
         need = need_mm(stone) - ROUNDING_MM
         high, thick, closed = np.zeros(len(points)), np.zeros(len(points)), np.zeros(len(points), bool)
         for i, row in enumerate(over):
@@ -143,6 +178,74 @@ def lips(metal: trimesh.Trimesh, stones) -> list[dict]:
                     "need_mm": round(need_mm(stone), 3), "lip_need_mm": LIP_MM,
                     "holds": holds, "high": high, "points": points, "open": bool(stone.extra.get("open_bezel"))})
     return out
+
+
+def cover(metal: trimesh.Trimesh, stones) -> list[dict]:
+    """For each walled stone on the metal as SET: share: how much of the way round gold stands over the stone, inside its
+    edge; by_mm: how far in (the median where it does, 0.3 the most that is looked for); lip_mm, thick_mm: the wall's
+    height over the edge and its thickness there; table_over_rim_mm: the crown's top over the wall's."""
+    stones = list(stones)
+    rows = {r["stone"]: r for r in lips(metal, stones)}
+    out = []
+    for k, stone, _, offsets, _, crown, over in _round_stones(metal, stones):
+        inside = offsets < -DRAWN_MM
+        covered = (over[:, inside] > 0.0)
+        reach = np.where(covered, -offsets[inside], 0.0).max(1)
+        share = float((reach > 0).mean())
+        row = rows[k]
+        out.append({"stone": k, "shape": row["shape"], "size_mm": row["size_mm"], "share": round(share, 3),
+                    "by_mm": round(float(np.median(reach[reach > 0])), 3) if share else 0.0,
+                    "lip_mm": row["high_mm"], "thick_mm": row["thick_mm"],
+                    "table_over_rim_mm": round(crown - row["high_mm"], 3)})
+    return out
+
+
+def set_gold(cast: trimesh.Trimesh, shut: trimesh.Trimesh, stones) -> list[dict]:
+    """For every stone, the gold near it that the set picture has and the casting has not (added_mm3) and the other way
+    (removed_mm3). Pushed metal comes from somewhere: from_nothing where more appears than goes. not_drawn: the set
+    state there is the cast one."""
+    a, b = seats.trimesh_to_manifold(cast), seats.trimesh_to_manifold(shut)
+    added, removed = b - a, a - b
+    stones = list(stones)
+    read = rims(cast, stones)                   # near a walled stone takes in the whole of its cast rim
+    out = []
+    for k, placed in enumerate(stones):
+        stone = quality._export_stone(placed)
+        x, y, axis = export._frame(stone)
+        wide, deep = float(max(stone.dims)), float(min(stone.dims))
+        pose = np.column_stack([x, y, axis, np.asarray(stone.position, float)])
+        reach = max(NEAR_MM, max(read[k][0], 0.0) + read[k][2] + 0.15) if k in read and walled(stone) else NEAR_MM
+        near = manifold3d.Manifold.cylinder(1.5 * deep + 1.0, wide / 2 + reach, wide / 2 + reach, 96)
+        near = near.translate((0, 0, -0.5 * deep)).transform(pose)
+        more, less = (added ^ near).volume(), (removed ^ near).volume()
+        out.append({"stone": k, "shape": stone.shape, "setting": stone.setting, "size_mm": deep,
+                    "added_mm3": round(more, 4), "removed_mm3": round(less, 4),
+                    "from_nothing": more > less + GOLD_TOL_MM3, "not_drawn": more + less <= GOLD_TOL_MM3})
+    return out
+
+
+def gold_lines(cast: trimesh.Trimesh, shut: trimesh.Trimesh, stones) -> list[str]:
+    """One line for the stones round which the set picture shows gold nobody casts, whoever drew it."""
+    bad = [r for r in set_gold(cast, shut, stones) if r["from_nothing"]]
+    if not bad:
+        return []
+    worst = max(bad, key=lambda r: r["added_mm3"] - r["removed_mm3"])
+    names = ", ".join(str(r["stone"]) for r in bad[:SHEET_STONES]) + (f" and {len(bad) - SHEET_STONES} more" if len(bad) > SHEET_STONES else "")
+    return [f"set picture: stone {names} shows {worst['added_mm3']:.2f} mm3 of gold that is not in the casting "
+            f"({worst['removed_mm3']:.2f} mm3 taken away)"]
+
+
+def gold_refusal(cast: trimesh.Trimesh, shut: trimesh.Trimesh, stones) -> list[str]:
+    """A set picture with gold nobody cast is a false promise: over the whole piece, set gold less cast gold may not be
+    above GOLD_TOL_MM3 a stone set. Each stone's own sum is a remark only (gold_lines): neighbours share gold."""
+    stones = list(stones)
+    over = seats.trimesh_to_manifold(shut).volume() - seats.trimesh_to_manifold(cast).volume()
+    if not stones or over <= GOLD_TOL_MM3 * len(stones):
+        return []
+    worst = sorted(set_gold(cast, shut, stones), key=lambda r: r["removed_mm3"] - r["added_mm3"])[:SHEET_STONES]
+    names = ", ".join(f"stone {r['stone']} (+{r['added_mm3'] - r['removed_mm3']:.2f})" for r in worst)
+    return [f"set picture: {over:.2f} mm3 more gold than is cast, over {len(stones)} stones ({GOLD_TOL_MM3} mm3 a stone "
+            f"allowed); most at {names}: bend cast gold with claws.press / push the cast lip"]
 
 
 def _runs(on: np.ndarray) -> list[tuple[int, int]]:
@@ -180,6 +283,46 @@ def _two_ends(holds: np.ndarray) -> bool:
     return min(apart, 360 - apart) >= ENDS_APART_DEG
 
 
+def _bare(stone, row: dict) -> list[tuple[int, int, float]]:
+    """(degrees, clock place, mm of height missing) of each bare stretch over BARE_SAID_DEG; 0 mm where the lip stands
+    high enough and is too thin."""
+    holds, out = row["holds"], []
+    for first, n in _runs(~holds):
+        if n * STEP_DEG <= BARE_SAID_DEG:
+            continue
+        at = np.arange(first, first + n) % len(holds)
+        short = need_mm(stone) - float(np.median(row["high"][at]))
+        out.append((n * STEP_DEG, _clock(stone, row["points"][at[n // 2]]), short if short > ROUNDING_MM else 0.0))
+    return out
+
+
+def sheet_lines(metal: trimesh.Trimesh, stones) -> list[str]:
+    """What the setter is told on the spec sheet: each stone's widest bare stretch, all on one line; the open bezels once."""
+    stones = list(stones)
+    said, opened = [], []
+    for row in lips(metal, stones):
+        if row["open"]:
+            opened.append(str(row["stone"]))
+            continue
+        bare = _bare(quality._export_stone(stones[row["stone"]]), row)
+        if not bare:
+            continue
+        deg, place, short = max(bare)
+        how = f"{short:.2f} mm low" if short else "thin"
+        more = f" (+{len(bare) - 1} more)" if len(bare) > 1 else ""
+        said.append(f'stone {row["stone"]}, {place} o\'clock: {how} over {deg} degrees{more}')
+    out = []
+    if said:
+        rest = len(said) - SHEET_STONES
+        tail = f"; and {rest} more stones, see the sign-off" if rest > 0 else ""
+        out.append(f'rim: {"; ".join(said[:SHEET_STONES])}{tail}; push from the sides first')
+    if opened:
+        many = "s" if len(opened) > 1 else ""
+        out.append(f'open bezel by design: stone{many} {", ".join(opened)}; set by their two ends' if many
+                   else f'open bezel by design: stone {opened[0]}; set by its two ends')
+    return out
+
+
 def problems(metal: trimesh.Trimesh, stones) -> tuple[list[str], list[str]]:
     """(why a stone cannot be held, what a setter is told) on the metal as written."""
     stones = list(stones)
@@ -188,14 +331,9 @@ def problems(metal: trimesh.Trimesh, stones) -> tuple[list[str], list[str]]:
         stone = quality._export_stone(stones[row["stone"]])
         holds = row["holds"]
         said = f'stone {row["stone"]} ({row["shape"]} {row["size_mm"]:g} mm) at {row["at"]}'
-        for first, n in _runs(~holds):
-            if n * STEP_DEG <= BARE_SAID_DEG:
-                continue
-            at = np.arange(first, first + n) % len(holds)
-            short = need_mm(stone) - float(np.median(row["high"][at]))
-            what = f"{short:.2f} mm of height missing" if short > ROUNDING_MM else f"the lip under {LIP_MM:g} mm thick"
-            place = _clock(stone, row["points"][at[n // 2]])
-            remarks.append(f"warning: {said}: no lip to push over {n * STEP_DEG} degrees round {place} o'clock, {what}")
+        for deg, place, short in _bare(stone, row):
+            what = f"{short:.2f} mm of height missing" if short else f"the lip under {LIP_MM:g} mm thick"
+            remarks.append(f"warning: {said}: no lip to push over {deg} degrees round {place} o'clock, {what}")
         if row["open"]:
             remarks.append(f"warning: {said}: an open bezel by its design, judged by its two ends")
             if not _two_ends(holds):

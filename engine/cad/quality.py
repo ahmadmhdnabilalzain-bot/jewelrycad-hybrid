@@ -323,7 +323,7 @@ def max_angular_gap(angles_rad) -> float:
 
 
 def _xyz(p) -> list:
-    return [round(float(v), 2) for v in p]
+    return [round(float(v), 2) + 0.0 for v in p]           # + 0.0: a place just under zero reads 0, not -0
 
 
 def reject(check: str, what: str, where, value, bar, unit: str = "") -> dict:

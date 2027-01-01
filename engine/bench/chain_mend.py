@@ -19,6 +19,7 @@ import math
 import manifold3d as m3d
 import numpy as np
 import trimesh
+import shells
 
 FIELDS = ('kind', 'links', 'wire_mm', 'length_mm', 'width_mm', 'pitch_mm')
 GAP = 0.30            # between two cast links (findings.MIN_CLEARANCE)
@@ -73,7 +74,7 @@ def _sizes(body: trimesh.Trimesh) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 def links_of(metal: trimesh.Trimesh) -> list:
     """The chain's links: the largest set of like ring-shaped bodies (a clasp's rings are of other sizes)."""
     rings = []
-    for body in metal.split(only_watertight=False):
+    for body in shells.split(metal):
         solid = m3d.Manifold(m3d.Mesh(np.asarray(body.vertices, np.float32), np.asarray(body.faces, np.uint32)))
         if solid.status() == m3d.Error.NoError and solid.genus() == 1:
             rings.append(_sizes(body))

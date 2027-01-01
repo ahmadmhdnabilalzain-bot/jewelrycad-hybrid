@@ -126,4 +126,146 @@ assert [r.status for r in results] == [final_check.PASS], results
 row = {"shape": "cabochon", "size_mm": [3, 3], "position": [0, 0, 0], "direction": [0, 0, 1], "setting": "bezel",
        "x_axis": None, "material": "ruby", "open_bezel": True}
 assert final_check.placements({"stone_placements": [row]})[0].extra.get("open_bezel") is True
+# the spec sheet, in a setter's words: one entry a stone, all stones on one line, an open bezel said once
+assert held.sheet_lines(healthy, [RUBY]) == []
+assert held.sheet_lines(arcs((30, 330)), [RUBY]) == [
+    "rim: stone 0, 3 o'clock: 0.15 mm low over 60 degrees; push from the sides first"], held.sheet_lines(arcs((30, 330)), [RUBY])
+two = held.sheet_lines(arcs((30, 330)), [RUBY, RUBY])
+assert len(two) == 1 and "stone 0, 3 o'clock" in two[0] and "; stone 1, 3 o'clock" in two[0], two
+assert two[0].count("push from the sides first") == 1, two
+many = held.sheet_lines(level, [RUBY] * 9)
+assert len(many) == 1 and "stone 5" in many[0] and "stone 6" not in many[0] and "3 more stones" in many[0], many
+opened = export.Stone(RUBY.shape, RUBY.size_mm, RUBY.position, RUBY.direction, RUBY.setting, RUBY.x_axis, RUBY.material,
+                      {**RUBY.extra, "open_bezel": True})
+assert held.sheet_lines(half, [opened, opened]) == ["open bezel by design: stones 0, 1; set by their two ends"]
+
+import tempfile
+from bench import checklist, claws
+
+with tempfile.TemporaryDirectory() as d:
+    rep = checklist.sign_off(arcs((30, 330)), [RUBY], checklist.Order("pendant", length_mm=9), d, photo_stones=[])
+    text = " ".join(final_check.pdf_text(rep["files"]["pdf"]).split())
+    assert "0.15 mm low over 60 degrees" in text, text[-900:]
+
+# ---- set metal that was never cast: gold added near a stone may not exceed gold taken away there
+def ring_(r0, r1, z0, z1):
+    return (m3d.Manifold.cylinder(z1 - z0, r1, r1, 180) - m3d.Manifold.cylinder(z1 - z0, r0, r0, 180)).translate((0, 0, z0))
+
+
+def gold(cast, shut, stone=RUBY):
+    row, = held.set_gold(S.manifold_to_trimesh(cast), S.manifold_to_trimesh(shut), [stone])
+    return row
+
+
+plate = m3d.Manifold.cube((9.0, 9.0, 1.5), True).translate((0, 0, -0.75))
+upright = plate + ring_(1.52, 2.12, -0.01, 0.8)
+drawn = gold(upright, upright + ring_(1.25, 1.53, 0.5, 0.75))          # a lip drawn from nothing
+assert drawn["from_nothing"] and drawn["added_mm3"] > 0.5 and drawn["removed_mm3"] < 0.01, drawn
+top = 0.5 + 0.3 * (2.12 ** 2 - 1.52 ** 2) / (2.12 ** 2 - 1.3 ** 2)     # the top 0.3 of the wall, laid inward: same gold
+pushed = gold(upright, plate + ring_(1.52, 2.12, -0.01, 0.5) + ring_(1.3, 2.12, 0.4995, top))
+assert not pushed["from_nothing"] and pushed["added_mm3"] > 0.2, pushed
+post = lambda at, z0, z1, d=0.7: m3d.Manifold.cylinder(z1 - z0, d / 2, d / 2, 64).translate((at, 0, z0))
+claw = plate + post(1.75, -0.01, 1.2)
+bent = gold(claw, plate + post(1.75, -0.01, 0.6) + post(1.5, 0.55, 0.85, 0.6))      # bent over and filed: less metal
+assert not bent["from_nothing"] and bent["removed_mm3"] > bent["added_mm3"] > 0.01, bent
+same = gold(claw, claw)
+assert same["added_mm3"] == 0.0 and same["removed_mm3"] == 0.0 and not same["from_nothing"] and same["not_drawn"], same
+far = gold(claw, claw + post(4.0, -0.01, 1.0))
+assert not far["from_nothing"], "gold far from the stone is not the stone's"
+
+# does the gold cover the edge in the set state, how far in, and does the table stand over the rim
+shut, = held.cover(pocket(0.6, over=0.25), [RUBY])
+assert shut["share"] == 1.0 and 0.2 <= shut["by_mm"] <= 0.27, shut
+loose, = held.cover(pocket(0.9), [RUBY])
+assert loose["share"] == 0.0 and loose["by_mm"] == 0.0 and loose["lip_mm"] > 0.5, loose
+assert "table_over_rim_mm" in loose and "thick_mm" in loose, loose
+
+# ---- one shared set state: the cast rim pushed over, never more gold than was cast, the sum proved inside
+def pushed_over(cast_man, stone):
+    cast_ = S.manifold_to_trimesh(cast_man)
+    shut_ = claws.press(cast_, [stone])
+    row, = held.set_gold(cast_, shut_, [stone])
+    over_, = held.cover(shut_, [stone])
+    return cast_, shut_, row, over_
+
+
+cast_, shut_, row, over_ = pushed_over(upright, RUBY)
+assert over_["share"] == 1.0 and over_["by_mm"] >= 0.08, over_
+assert not row["from_nothing"] and row["added_mm3"] > 0.1, row
+assert 0.97 * cast_.volume <= shut_.volume <= cast_.volume + held.GOLD_TOL_MM3, (cast_.volume, shut_.volume)
+assert len(S.trimesh_to_manifold(shut_).decompose()) == 1
+OVAL = export.Stone("cabochon", (4.0, 3.0), (0.0, 0.0, 0.0), (0.0, 0.0, 1.0), "bezel", x_axis=(1.0, 0.0, 0.0), material="ruby")
+rim = (m3d.Manifold.cylinder(0.81, 1.0, 1.0, 180).scale((2.62, 2.12, 1))
+       - m3d.Manifold.cylinder(0.81, 1.0, 1.0, 180).scale((2.02, 1.52, 1))).translate((0, 0, -0.01))
+cast_, shut_, row, over_ = pushed_over(plate + rim, OVAL)
+assert over_["share"] == 1.0 and not row["from_nothing"] and shut_.volume <= cast_.volume + held.GOLD_TOL_MM3, (over_, row)
+
+tall = m3d.Manifold.cylinder(2.01, 0.35, 0.35, 64).translate((2.45, 0, -0.01))      # a neighbour, higher than the rim
+cast_, shut_, row, over_ = pushed_over(upright + tall, RUBY)
+assert over_["share"] == 1.0 and not row["from_nothing"] and shut_.volume <= cast_.volume + held.GOLD_TOL_MM3, (over_, row)
+
+# a low rim with a rounded top on a faceted melee: its inner face is low, and that is what has to travel
+MELEE = export.Stone("round", (1.3,), (0.0, 0.0, 0.0), (0.0, 0.0, 1.0), "bezel", x_axis=(1.0, 0.0, 0.0), material="diamond")
+low = m3d.Manifold.revolve(m3d.CrossSection([[(0.66, -0.3), (0.94, -0.3), (0.94, 0.07), (0.86, 0.13), (0.78, 0.14),
+                                              (0.72, 0.11), (0.68, 0.05), (0.66, 0.0)]]), 180)
+cast_, shut_, row, over_ = pushed_over(m3d.Manifold.cube((5.0, 5.0, 1.0), True).translate((0, 0, -0.79)) + low, MELEE)
+assert over_["share"] == 1.0 and not row["from_nothing"] and shut_.volume <= cast_.volume + held.GOLD_TOL_MM3, (over_, row)
+
+# two stones whose walls touch: each closes its own side, neither drags the other's rim into its neighbour
+pair = [export.Stone("cabochon", (3.0, 3.0), (x, 0.0, 0.01), (0, 0, 1), "bezel", (1, 0, 0), "ruby") for x in (0.0, 3.6)]
+cast_ = S.manifold_to_trimesh(plate + m3d.Manifold.cube((14.0, 9.0, 1.5), True).translate((1.95, 0, -0.75))
+                              + upright + ring_(1.52, 2.12, -0.01, 0.8).translate((3.6, 0, 0)))
+shut_ = claws.press(cast_, pair)                                    # it raises where it cannot keep the sum
+assert [o["share"] >= 0.95 for o in held.cover(shut_, pair)] == [True, True], held.cover(shut_, pair)
+assert held.gold_lines(cast_, shut_, pair) == [] and shut_.volume <= cast_.volume + held.GOLD_TOL_MM3
+
+# and one check that reads whoever drew it
+assert held.gold_lines(cast_, shut_, [OVAL]) == []
+assert held.gold_lines(S.manifold_to_trimesh(upright), S.manifold_to_trimesh(upright + ring_(1.25, 1.53, 0.5, 0.75)), [RUBY]) \
+    == [f"set picture: stone 0 shows {drawn['added_mm3']:.2f} mm3 of gold that is not in the casting "
+        f"({drawn['removed_mm3']:.2f} mm3 taken away)"]
+
+# set gold that nobody cast is REFUSED, over the whole piece: more than 0.01 mm3 a stone set
+def signed(cast_man, shut_man, stones):
+    with tempfile.TemporaryDirectory() as d:
+        rep = checklist.sign_off(S.manifold_to_trimesh(cast_man) if isinstance(cast_man, m3d.Manifold) else cast_man, stones,
+                                 checklist.Order("pendant", length_mm=9), d, photo_stones=[],
+                                 as_set=None if shut_man is None else
+                                 S.manifold_to_trimesh(shut_man) if isinstance(shut_man, m3d.Manifold) else shut_man)
+        return rep, " ".join(final_check.pdf_text(rep["files"]["pdf"]).split())
+
+
+def set_refusals(rep):
+    return [line for line in rep["failing"] if line.startswith("set picture:")]
+
+
+MARQ = export.Stone("round", (3.0,), (0.0, 0.0, 1.0), (0, 0, 1), "prong", x_axis=(1.0, 0.0, 0.0), material="diamond")
+gem_ = S.trimesh_to_manifold(export.gem_mesh(MARQ))
+posts = [m3d.Manifold.cylinder(2.4, 0.45, 0.45, 64).translate((1.75 * np.cos(a), 1.75 * np.sin(a), -0.01))
+         for a in np.arange(4) * np.pi / 2]
+head_ = plate + m3d.Manifold.batch_boolean(posts, m3d.OpType.Add) - m3d.Manifold.cylinder(4, 1.56, 1.56, 180).translate((0, 0, 0.7))
+extra = m3d.Manifold.cylinder(0.9, 0.4, 0.4, 64).translate((1.2, 1.2, 1.0)) - gem_     # a claw out of nothing
+rep, _ = signed(head_, head_ + extra, [MARQ])
+line, = set_refusals(rep)
+assert not rep["castable"] and "stone 0" in line and "bend cast gold with claws.press" in line and "mm3" in line, line
+
+shut_ = claws.press(S.manifold_to_trimesh(head_), [MARQ], posts)
+assert S.trimesh_to_manifold(shut_).genus() == head_.genus(), "a bent claw is no tunnel"
+export.clean_for_stl(shut_, bodies=1)                               # and the set state writes as any metal does
+rep, _ = signed(head_, shut_, [MARQ])
+assert set_refusals(rep) == [], set_refusals(rep)
+
+rep, _ = signed(upright, claws.press(S.manifold_to_trimesh(upright), [RUBY]), [RUBY])
+assert set_refusals(rep) == [], set_refusals(rep)
+
+rep, text = signed(upright, None, [RUBY])
+assert set_refusals(rep) == [] and "set state not drawn: 1 stone" in text, text[-900:]
+
+# per stone is a remark only (neighbours share gold): the whole piece balances, one stone shows more
+two = [export.Stone("cabochon", (3.0, 3.0), (x, 0.0, 0.01), (0, 0, 1), "bezel", (1, 0, 0), "ruby") for x in (0.0, 6.0)]
+cast_ = plate + m3d.Manifold.cube((15.0, 9.0, 1.5), True).translate((3.0, 0, -0.75)) + upright + ring_(1.52, 2.12, -0.01, 0.8).translate((6.0, 0, 0))
+shut_ = cast_ + ring_(1.25, 1.53, 0.5, 0.75) - ring_(1.62, 2.02, 0.2, 0.9).translate((6.0, 0, 0))
+assert held.gold_refusal(S.manifold_to_trimesh(cast_), S.manifold_to_trimesh(shut_), two) == []
+assert held.gold_lines(S.manifold_to_trimesh(cast_), S.manifold_to_trimesh(shut_), two)
+
 print("test_stone_held: OK")

@@ -235,6 +235,27 @@ def test_a_font_or_chart_from_outside_is_refused():
             raise AssertionError(bad)
 
 
+def test_a_declared_metal_crosses_and_a_steel_spring_is_not_gold_on_the_far_side():
+    steel = "findings=(('f', metal), ('spring', metal.copy())),"
+    build = BUILD.replace("findings=(('f', metal),),", steel)
+    build = build.replace("    return Piece(metal, [gem]", "    sprung = metal.copy()\n    sprung.metadata['metal'] = 'steel'\n"
+                          "    return Piece(metal, [gem]").replace("('spring', metal.copy())", "('spring', sprung)")
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        piece = _crossed(d, build)
+        said = {name: mesh.metadata.get('metal') for name, mesh in piece.findings}
+        assert said == {'f': None, 'spring': 'steel'}, said
+        packed = json.loads((d / 'piece.json').read_text())
+        for wrong in ({'findings_1': 'unobtainium'}, {'findings_1': 7}, {'findings_9': 'steel'}, 'steel'):
+            (d / 'piece.json').write_text(json.dumps(packed | {'metals': wrong}))
+            try:
+                handover.unpack(d, (100, 100))
+            except ValueError as e:
+                assert 'metal' in str(e), e
+            else:
+                raise AssertionError(f'{wrong!r} was read as a declared metal')
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

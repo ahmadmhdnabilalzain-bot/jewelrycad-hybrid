@@ -16,7 +16,7 @@ Methods used (nothing else, so the visible design never changes):
   - GROUP_nonring: pendant heads with an open back.
 - **hollow, vented** (`hollow_vented`): a sealed-profile core cavity with vent/drain holes on the concealed
   side. Used only where designers do it: hollow links (91: 0.25 wall + vents; 20: 0.31–0.40 wall, genus 18).
-  CONVENTIONS §4 floors for resin: wall ≥ 0.4, vents ≥ 0.8.
+  CONVENTIONS §4 floors for resin (not confirmed for wax): wall ≥ 0.4, vents ≥ 0.8.
 - **openwork back** (`openwork_back`): the cavity keeps a liner on the concealed side, and windows are pierced
   only through that concealed liner. Pavedome-style boxes on a 0.6 liner, vented by holes (GROUP_figurative §4.5);
   "open window under each stone" (ADCAD-323). Visible faces are never pierced. Used ONLY when the design already
@@ -97,7 +97,7 @@ RULES = {
     "max_back_depth": 6.0,       # deepest existing open back looked for (panther haunch 5.1)
     "back_dot": 0.5,             # non-rings: faces whose normal points this much toward the body are concealed
     "side_dot": 0.7,             # side faces (rings: |n·axis|; flat: |n·back| < 1 − side_dot) get the rail floor
-    "vent_d": 2.5,               # printed cavities: resin.cupping.drain 2.5, over cast.hollow.escape two of 2.0
+    "vent_d": 2.5,               # resin figure, not confirmed for wax: resin.cupping.drain 2.5, over cast.hollow.escape two of 2.0
     "vents_per_cavity": 2,
     "liner": 0.6,                # openwork back: pavedome liner 0.6
     "window_d": 1.6,             # openwork back windows (concealed liner only)
@@ -480,6 +480,30 @@ def _protect(f: Field, wall: float, rail: float) -> np.ndarray:
     return (f.d_top > wall + m) & (f.d_side > rail + m) & f.allowed
 
 
+def _sight(f: Field, pts: np.ndarray) -> np.ndarray:
+    """From each point, the way to the concealed side: radially inward on a ring, toward the body on a flat piece."""
+    if f.frame.kind == "ring":
+        q = pts - f.frame.center
+        rad = q - np.outer(q @ f.frame.axis, f.frame.axis)
+        return -rad / np.maximum(np.linalg.norm(rad, axis=1), 1e-9)[:, None]
+    return np.broadcast_to(f.frame.axis, pts.shape)
+
+
+def _carried_out(f: Field, cav: np.ndarray, reach: int) -> np.ndarray:
+    """The air `reach` voxels straight beyond each mouth of the cavity, whatever floors pass near: there is no metal there
+    to keep, and a floor held in the air left the mouth narrower than the scoop, its lips a knife edge."""
+    out = np.zeros_like(cav)
+    mouth = np.argwhere(cav & ndimage.binary_dilation(~f.inside))
+    if not len(mouth):
+        return out
+    pts = f.origin + mouth * f.pitch
+    dirs = _sight(f, pts)
+    for step in np.arange(0.5, reach + 0.25, 0.5):
+        at = np.clip(np.rint((pts + step * f.pitch * dirs - f.origin) / f.pitch).astype(int), 0, np.array(cav.shape) - 1)
+        out[tuple(at.T)] = True
+    return out & ~f.inside
+
+
 def _line_of_sight(f: Field, cav: np.ndarray, region: np.ndarray | None = None) -> np.ndarray:
     """Cavity voxels with a straight, metal-free line to the concealed side (radially inward on a ring, toward the
     body on a flat piece): a U-channel without undercuts, which investment fills and a polisher reaches. With a
@@ -490,12 +514,7 @@ def _line_of_sight(f: Field, cav: np.ndarray, region: np.ndarray | None = None) 
     if not len(idx):
         return cav
     pts = f.origin + idx * f.pitch
-    if f.frame.kind == "ring":
-        q = pts - f.frame.center
-        rad = q - np.outer(q @ f.frame.axis, f.frame.axis)
-        dirs = -rad / np.maximum(np.linalg.norm(rad, axis=1), 1e-9)[:, None]
-    else:
-        dirs = np.broadcast_to(f.frame.axis, pts.shape)
+    dirs = _sight(f, pts)
     nxt = np.rint((pts + 1.5 * f.pitch * dirs - f.origin) / f.pitch).astype(int)
     nxt = np.clip(nxt, 0, np.array(cav.shape) - 1)
     flat_next = np.ravel_multi_index(nxt.T, cav.shape)
@@ -565,7 +584,7 @@ def open_back_mask(f: Field, wall: float, rail: float, min_depth: float, region:
     # left the rounded end of the cut inside the metal, a film of 0.001 to 0.16 mm over the channel along its mouth
     reach = max(2, int(math.ceil(4 * RULES["smooth_vox"])))
     grow = ndimage.binary_dilation(cav, iterations=reach) & ~f.inside & _protect(f, wall, rail)
-    return cav | grow
+    return cav | grow | _carried_out(f, cav, reach)
 
 
 def hollow_mask(f: Field, wall: float, min_depth: float, liner: float | None = None) -> np.ndarray:

@@ -75,7 +75,7 @@ WIRE_MIN = 0.6        # a non-ring piece's wire / wall behind a cut: the designe
 SHANK_MIN = float(SD._CAST["engine_floors"]["shank_thickness"])
 CLEAN_CAP = 0.10      # how far the base clean may move a vertex: after #197's polish only fine noise is left (0.3 bulged N8)
 FADE_MM = 0.06        # the texture's border: crisp, one or two mesh edges wide
-EDGE_LAND_MM = 0.15   # uncut beside a sharp edge, so its corner stays as drawn (over the 0.12 a resin prints)
+EDGE_LAND_MM = 0.15   # uncut beside a sharp edge, so its corner stays as drawn (over the 0.12 a resin prints; not confirmed for wax)
 EDGE_RAMP_MM = 0.3    # then the cut comes to its full depth over this much (edge_ramp)
 BORE_CLEAR = 0.25     # never touch the bore, or anything within this of it
 FRONT_MIN = 0.5       # a flat piece's textures must cover this share of its visible front (SURFACE-16)
@@ -1034,7 +1034,7 @@ def apply_layers(mesh: trimesh.Trimesh, layers: list[dict], *, ring: bool = True
 def edge_ramp(mesh: trimesh.Trimesh) -> np.ndarray:
     """What a cut is multiplied by on a band: 0 within EDGE_LAND_MM of a sharp edge, 1 from EDGE_RAMP_MM further in.
     The mean normal of an edge vertex leans 45°, so a cut along it dragged the edge past its neighbours and left a
-    folded lip of 0.08 mm on the flank, which no resin prints; a cut right up to the edge also sharpens its corner."""
+    folded lip of 0.08 mm on the flank, which no resin prints (not confirmed for wax); a cut right up to the edge also sharpens its corner."""
     V = np.asarray(mesh.vertices, float)
     sharp = np.unique(mesh.face_adjacency_edges[mesh.face_adjacency_angles > np.radians(40)])
     if not len(sharp):
