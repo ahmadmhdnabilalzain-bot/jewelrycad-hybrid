@@ -21,7 +21,8 @@ TUBE_R = 7.6                    # hoop tube radius over the flutes
 FACET = 0.096                   # widest facet across a bead or wire: over 0.1 a printer shows it and the detail check fails
 WALL = 0.8                      # one wall everywhere, under granules too: the original is hollow sheet gold. A thinner
                                 # one is a neck that freezes before the knobs and joints behind it are fed
-LIGHT_WALL = 0.64               # the same in the lightweight version: hidden faces alone move, .04 over the floor of 18k (.6)
+LIGHT_WALL = 0.72               # the same in the lightweight version: hidden faces alone move. Thinner, the skin freezes before the thick
+                                # joints at the collars are fed: the left half then wants 17 to 18 feeders (.64, .68), here 15 of 16
 CLASP_DEG = 28.9                # the hoop ends and the clasp's beaded collar sits here, both sides
 HINGE_DEG = 113.0               # rear hinge: on the back right, its axis parallel to the front pin's
 CLASP_TILT_DEG = -22.76         # the clasp's face, and with it the front pin, leans back from the hoop's plane; fitted (build.py)

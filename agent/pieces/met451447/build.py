@@ -92,7 +92,7 @@ def castings() -> list[tuple[str, m3d.Manifold]]:
 
 DRAWN_MM = 45.0                             # a pin is free of both halves after this
 OPENS, OPENS_WAY = 25.0, 1               # degrees, and the sign of the turn; then the clasp's rear knuckles meet. With both pins out the halves part
-THINNEST = .4                               # mm, the filigree over the hollow; the hoop's and the sleeves' own wall is .8, .64 in the light one
+THINNEST = .4                               # mm, the filigree over the hollow; the hoop's and the sleeves' own wall is .8, .72 in the light one
 def castings_apart(light: bool) -> list[tuple[str, m3d.Manifold]]:
     """The castings, made in a process of their own: the unions leave 3 GB behind in the one that makes them, and the sign-off
     of 4 million facets needs that room."""
