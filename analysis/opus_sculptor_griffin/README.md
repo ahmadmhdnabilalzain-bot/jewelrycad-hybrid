@@ -128,24 +128,18 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
     $P seen.py $W/clay.npz out.jpg F:1450,980,2700,2150:.8      # one place enlarged, photo beside clay
     $P cams.py                   # only when marks.py changes: fits the cameras anew into cams.json
 
-**The four delivered castings from a fresh checkout** (`uv sync --locked` first; run nothing heavy beside `sign`; minutes and most memory as measured on 4 cores, 15 GB):
+**The two delivered 18k castings from a fresh checkout** (`uv sync --locked` first; run nothing heavy beside `sign`; minutes and most memory as measured on 4 cores, 15 GB):
 
     cd analysis/opus_sculptor_griffin; P=../../.venv/bin/python; W=/tmp/griffin; O=$W/out; mkdir -p $O
-    $P masks.py photos $W; $P head.py $W; $P ground.py $W .07; $P sculpt.py $W ease; $P sculpt.py $W closed; $P detail.py $W      # 14 min, 8.3 GB, once for all four
-    $P metal.py $W 18k       .80 .60 .50 15.5; $P cast.py skin $W 18k       18k $O      # each line 4 to 5 min, 8.0 GB; then 9 to 10 min, 5.2 GB
-    $P metal.py $W 18k_light .70 .60 .50 15.5; $P cast.py skin $W 18k_light 18k $O
-    $P metal.py $W 22k       .90 .75 .68 17.8; $P cast.py skin $W 22k       22k $O
-    $P metal.py $W 22k_light .80 .75 .68 17.8; $P cast.py skin $W 22k_light 22k $O
+    $P masks.py photos $W; $P head.py $W; $P ground.py $W .07; $P sculpt.py $W ease; $P sculpt.py $W closed; $P detail.py $W      # 14 min, 8.3 GB, once for both
+    $P metal.py $W 18k       .80 .60 .50 15.5; $P cast.py skin $W 18k       18k $O      # 4 min, 8.0 GB; then 8 to 10 min, 5.2 GB
+    $P metal.py $W 18k_light .70 .60 .50 15.5; $P cast.py skin $W 18k_light 18k $O      # the same again
     sha256sum $O/*.stl
-    for n in 18k 18k_light 22k 22k_light; do $P cast.py sign $W $n ${n%_light} $O; done      # 10 to 12 min, 10.2 GB each
+    for n in 18k 18k_light; do $P cast.py sign $W $n 18k $O; done      # 12 min, 8.9 GB each
 
-(The sha256 below are those of the older head, `145fde24`; the head as recut on 1 January is not delivered yet.)
+(SHA256: being made from a fresh checkout, not in yet.)
 
-    0871ab57134601004be16e72b257ab27a3bed6c3d78b995155bc7549877a7dd5  18k.stl
-    35a591f9b55228cec16213576c759c1fd99db5f990ca009ae38f366fc6bbf1c5  18k_light.stl
-    26d807ff2cea6b0bf9017798be22011b5355e638b06ef5473465f152453ef399  22k.stl
-    50e254f43139c6a093f156d46317f92873a243289745fbab50aa9dff32ff174e  22k_light.stl
-18k was made twice from zero in a fresh checkout, the same to the last bit; the other three once.
+22k, not made from this form and not signed: `metal.py $W 22k .90 .75 .68 17.8`, `metal.py $W 22k_light .80 .75 .68 17.8`, then `cast.py skin` and `sign` with 22k.
 
     $P way_out.py $W/cast_18k.npz       # the widest ball that passes the neck
     $P sheets.py $W photos metal_18k    # the four sheets from the metal itself
