@@ -10,10 +10,11 @@ import numpy as np
 from scipy.ndimage import gaussian_filter, minimum_filter
 
 import ball
+import hinge
 import tube
 
 D_PHI, D_PSI = .09, .42                # degrees: about 0.05 mm each way on the outer face
-FIRST, LAST = 4., 177.5                # a half's ends before the cuts at the ball and the back joint
+FIRST, LAST = 4., 180.                 # a half's ends before the cuts at the ball and the back joint
 DEEPEST = 3.0                          # mm: the tallest relief the hollow climbs into
 
 
@@ -50,10 +51,14 @@ def _under(h: np.ndarray, wall: float, near: tuple, wrap: tuple) -> np.ndarray:
 
 def half(wall: float | None, side: int = 1) -> m3d.Manifold:
     """The half towards +X (side -1: the other, its heads a little different), hollow (wall None: solid)."""
-    phi, psi = np.meshgrid(np.arange(FIRST, LAST, D_PHI), np.arange(-180, 180, D_PSI), indexing='ij')
+    phi, psi = np.meshgrid(np.linspace(FIRST, LAST, int((LAST - FIRST) / D_PHI) + 1), np.arange(-180, 180, D_PSI), indexing='ij')
     h = gaussian_filter(tube.heights(phi, psi, side=side), .7, mode=('nearest', 'wrap'))
-    inn = None if wall is None else tube.skin(phi, psi, _under(h, wall, (.055, .052), ('nearest', 'wrap')))
-    solid = _closed(tube.skin(phi, psi, h), inn, 'half ring')
+    h = hinge.collar(phi, psi, h)
+    out = tube.skin(phi, psi, h)
+    solid = full = _closed(out, None, 'half ring')
+    if wall is not None:
+        solid = _closed(out, tube.skin(phi, psi, _under(h, wall, (.055, .052), ('nearest', 'wrap'))), 'hollow half ring')
+    solid = hinge.join(solid, full, side)
     return solid if side > 0 else solid.mirror([1, 0, 0])
 
 

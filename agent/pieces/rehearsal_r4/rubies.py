@@ -7,8 +7,8 @@ import tube
 
 STONE = (3.3, 2.8)                     # an oval cabochon, mm
 PHI, PSI = 34.2, 27.                   # where the tube stands on the horn's knob
-# along its axis from the horn: height, outer radius of the turned collar
-COLLAR = ((-1.8, 1.35), (-.1, 1.3), (.25, 1.3), (.45, 1.7), (.8, 1.9), (1.2, 1.88), (1.5, 1.72), (1.7, 1.66))
+# along its axis from the horn: height, outer radius of the turned collar: a short tall tube, about as high as it is wide
+COLLAR = ((-1.8, 1.5), (-.1, 1.45), (1.75, 1.4), (1.95, 1.7), (2.3, 1.92), (2.9, 1.9), (3.2, 1.78), (3.4, 1.7))
 
 
 def frame(side: int, up: int):

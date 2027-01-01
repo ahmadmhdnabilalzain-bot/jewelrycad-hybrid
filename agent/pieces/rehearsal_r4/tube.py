@@ -13,7 +13,7 @@ import chase
 
 OPEN = (25.9, 19.55)                              # half the opening: 51.8 x 39.1
 _PHI = (0., 15., 25., 40., 60., 90., 120., 150., 170., 180.)
-_A = (7.3, 7.5, 7.75, 7.85, 7.2, 6.32, 5.61, 5.3, 4.95, 4.6)          # half the tube across the ring, relief left out: fitted to the outline, but
+_A = (7.3, 7.5, 7.75, 7.5, 6.95, 5.95, 5.6, 5.3, 4.95, 4.6)          # half the tube across the ring, relief left out: fitted to the outline, but
 # beside the ball, where the beak makes the outline
 _B = (7.6, 7.9, 8.2, 7.7, 6.9, 6.2, 5.8, 5.3, 5.1, 5.1)          # and up: read on views 0 and 1, less sure
 TIP, EYES, END = 16.5, (25.4, 58.4, 81.9, 103.9, 124.2, 147.3), 168.

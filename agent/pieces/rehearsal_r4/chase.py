@@ -21,6 +21,7 @@ STEP = .05
 BACK, FRONT = -2.5, 2.5           # room beyond the unit: collar and snout pass under and over the neighbours
 STEEP = 3.                        # how fast a form's side falls to the ground
 FINE, DEEP = .55, .2              # mm on the finished piece
+NET = .42                         # the eyes' net as drawn; 0.30 to 0.35 is left once the surface is smoothed
 
 
 def smax(a, b, k):
@@ -36,7 +37,7 @@ def _run(x, at, v):
 class Sheet:
     def __init__(self, step=STEP, x=(BACK, PITCH + FRONT), y=(-1.5, HALF), mm=1., up=1.):
         """mm, up: how long and how high one unit of the sheet is on the piece, for the floors."""
-        self.fine, self.deep = FINE / mm, DEEP / up
+        self.fine, self.deep, self.up = FINE / mm, DEEP / up, up
         self.step, self.x, self.y = step, np.arange(*x, step), np.arange(*y, step)
         self.X, self.Y = np.meshgrid(self.x, self.y, indexing='ij')
         self.pts = np.stack([self.X, self.Y], -1).reshape(-1, 2)
@@ -162,7 +163,7 @@ def _eye(s: Sheet, at, radii, turn, front):
     s.h -= 1.1 * s.deep * np.clip(1 - (q / .15) ** 2, 0, 1)
     wire = lambda d: np.clip((np.abs(d / s.fine - np.round(d / s.fine)) * 2 - .42) / .58, 0, 1)
     c, d = np.cos(np.radians(40)), np.sin(np.radians(40))                                  # the net lies askew to the almond
-    s.h -= 1.1 * s.deep * np.maximum(wire(u * c + v * d + .04 * v ** 2), wire(v * c - u * d + .03 * u ** 2)) * np.clip((q - .2) / .1, 0, 1)
+    s.h -= NET / s.up * np.maximum(wire(u * c + v * d + .04 * v ** 2), wire(v * c - u * d + .03 * u ** 2)) * np.clip((q - .2) / .1, 0, 1)
 
 
 def _horn(s: Sheet, at, front):
@@ -170,7 +171,8 @@ def _horn(s: Sheet, at, front):
     x, y = at
     size = .9 if front else 1.
     rings = [((x + dx * size, y + dy), (a * size, b * size), deg) for dx, dy, a, b, deg in
-             ((-.05, .35, 3.95, 3.5, 4), (.85, .0, 3.0, 2.7, -6), (1.45, -.25, 2.25, 2.1, -12), (2.45, -.45, 1.35, 1.3, 0))]
+             (((-.05, .35, 3.95, 3.5, 4), (.8, -.35, 3.0, 2.75, -14), (1.3, .25, 2.3, 1.95, 18), (2.45, -.45, 1.35, 1.3, 0)) if front else
+              ((-.05, .35, 3.95, 3.5, 4), (.85, .0, 3.0, 2.7, -6), (1.45, -.25, 2.25, 2.1, -12), (2.45, -.45, 1.35, 1.3, 0)))]
     q = []
     for c, (a, b), deg in rings:
         u, v = s.turned(c, deg)
