@@ -25,7 +25,7 @@ the build covers with a bought part or an inlay counts as covered: the judge see
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -35,7 +35,7 @@ from scipy import ndimage
 import castability
 import preprocess
 
-from . import chain_mend, corrections as declared, cutout, look, openings
+from . import chain_mend, corrections as declared, cutout, look, openings, patches
 from .camera import photo_mask
 from .piece import Piece, as_photographed
 
@@ -145,6 +145,17 @@ def check(piece: Piece, photo, widened: bool = False, corrections: tuple = ()) -
     drawn = (metal[::fine, ::fine] | cover[::fine, ::fine]) if fine > 1 else metal | cover
     wrong_links += declared.chain_apart(chains, ~seen.clear, drawn, im.size, scale)
     problems = wrong_links + _windows(seen, metal, cover, fine, scale, widened, wider, asked)
+    high = min(len(seen.clear), len(drawn))
+    want, have = ~seen.clear[:high], drawn[:high].copy()
+    declared_ = declared.excused(corrections, want.shape, im.size)     # a mend is meant to differ there
+    for c, _ in chains:                                               # and longer links: chain_apart judges their box
+        box = declared.excused((replace(c, excuses=True),), want.shape, im.size)
+        declared_ = box if declared_ is None else declared_ | box
+    if declared_ is not None:
+        have[declared_] = want[declared_]
+    for window in openings.openings(want, max(WINDOW_SHARE * want.sum(), WINDOW_PX)):     # _windows compares each
+        have[window['where']] = False
+    differing = patches.lines(want, have, scale)
     for hole in _holes(metal, cover, fine, scale):
         if told(hole.ys, hole.xs, 'opens'):
             continue
@@ -159,6 +170,7 @@ def check(piece: Piece, photo, widened: bool = False, corrections: tuple = ()) -
     if on_stone:
         notes.append("look at the photo: the ground's colour lies wholly on an opaque stone, taken for its band and not for "
                      'an opening, at: ' + '; '.join(on_stone))
+    notes += differing
     if seen.mirrored:
         notes.append('look at the photo: pure black that fades into the metal round it is taken for a reflection, not an '
                      'opening: ' + ', '.join(f'({x}, {y}) px' for x, y in seen.mirrored))

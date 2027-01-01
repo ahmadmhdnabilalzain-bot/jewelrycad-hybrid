@@ -46,6 +46,18 @@ def test_a_brooch_too_heavy_for_cloth_fails():
     assert said(rep, 'brooch weight'), (rep['grams'], rep['failing'])
 
 
+def test_an_ordered_brooch_size_is_held():
+    """A brooch ordered at a size is measured, as a pendant is: it was signed off at any size."""
+    c = closure(shell())
+    made = seats.manifold_to_trimesh(c.fit(shell()))
+    across = float(max(made.extents[:2]))
+    for ordered, fails in ((across, False), (across * 1.4, True), (across * 0.7, True)):
+        order = checklist.Order('brooch', design='brooch', pin=c.record, length_mm=ordered)
+        with tempfile.TemporaryDirectory() as out:
+            rep = checklist.sign_off(made, [], order, out, photo_stones=[], findings=c.findings())
+        assert bool(said(rep, 'brooch.size')) is fails, (ordered, across, rep['failing'])
+
+
 def test_a_brooch_has_its_own_pictures():
     import handed_over
     import render

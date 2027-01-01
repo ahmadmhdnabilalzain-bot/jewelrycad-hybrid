@@ -38,7 +38,7 @@ US_SIZE = re.compile(r'\bUS\s*(\d+(?:\.\d+)?)\b', re.IGNORECASE)
 DEFAULT_KARAT = '18'                        # engine_defaults default_metal
 SOFT_KARATS = ('21', '22')
 NEEDED = {'ring': ('shank', 'weight'), 'bracelet': ('weight',), 'necklace': (), 'pendant': (), 'earring': (),
-          'brooch': (), 'cufflinks': (), 'tie_bar': ()}                     # what a family's brief says it lacks when no row is for this kind
+          'brooch': (), 'cufflinks': (), 'tie_bar': (), 'head_ornament': ()}                     # what a family's brief says it lacks when no row is for this kind
 
 
 def _table_size(us: str) -> str | None:
@@ -218,7 +218,8 @@ NAMED = {
 ALL_ROUND = r'eternity|all (?:the way )?(?:a)?round'  # what a reading says when stones go round the whole band
 LOOKS = {'figures', 'masters', 'world'}                 # TODO: by file, coarse; a field on the row would say it exactly
 LATER = {'heads', 'openwork', 'chains', 'pave', 'solitaire', 'bezel', 'signet', 'earring', 'pendant', 'casting',
-         'bracelet', 'founder', 'gulf', 'turkish', 'islamic'}         # wide maps of one kind: they follow the older rows, never crowd them out
+         'bracelet', 'founder', 'gulf', 'turkish', 'islamic',
+         'enamel_work', 'photos', 'regions', 'weights'}         # wide maps of one kind: they follow the older rows, never crowd them out
 
 
 def _matched(item: str, reading: Reading, names: set[str], plain: set[str]) -> int:

@@ -29,3 +29,24 @@ rehearsal_r2 builds with no stones.
 ## Claws and beads today (no second check built)
 `stones.seated`: metal over the girdle, bare arc at most 150 (pave: 3 places), on the set form. `gem_fit`: seat size,
 height, tilt. `bench.setter`: whether a tool gets there. None asks a claw's height before it is bent.
+
+## Set gold that was never cast is REFUSED (`held.gold_refusal`: over the piece, 0.01 mm3 a stone)
+Would refuse by the table: met447021, ring008, scrollband's old `pressed`. No set drawing: told with the stone
+count; rg154, rg173, rg193, rg230 have none.
+Cure: `claws.press(metal, stones, claws)` (claws, rims); `claws.raise_grains(metal, stones, grains)` (beads).
+press raises unless its result gains no gold, loses none (0.01 mm3 a stone) and every stone is retained. A rim level
+now stops where it meets the stone (it used to be driven in and trimmed: 0.12 mm3 off a plain collet).
+Real pieces: rg173, rg230 pass. Refused: ring008 and scrollband (not retained), met447021 (1.85 mm3), owl (0.22).
+Open: small gaps where shared walls split (seen on met447021 and scrollband before they were refused).
+A faceted stone's collet at or above its lip floor with open air outside is no hollow wall any more; flat backs keep
+the open line (test_planted_faults expects it).
+
+## Do the three finished pieces hold their stones (measured, folders untouched; gold over the stone 10 % of the crown run)
+rg193 7 of 7 as cast. rg173 8 of 8: seven as cast, the bezel after its push (0.10 in). rg154 12 of 14:
+stones 6 and 8 (ends of the row) have gold over them on one side only, about 250 degrees bare (others about 96).
+The sign-off passes them: its pave rule counts 3 places, not the arc.
+
+## The low walls against BZ-001 (rim at least half the crown over the girdle; a faceted rule) and BZ-007 (wall 0.45)
+rg173 0.59, rg230 0.61, neck10010 0.52: height within the rule; thin at the lip (0.12, 0.20, 0.36).
+rehearsal_r4 0.38-0.47: cabochons, the rule does not speak of them; no pool figure. rehearsal_r7: 4 of 40 under half
+(6.7 round 0.35, 6.0 pear 0.43): a real shortfall on faceted stones.

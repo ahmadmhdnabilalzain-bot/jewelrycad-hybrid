@@ -50,6 +50,16 @@ def test_each_kind_of_stone_gets_its_way_tool_allowance_and_limits() -> None:
     assert after['why'] and '1 %' in after['shrinkage'], after
 
 
+def test_a_flat_backed_stone_gets_a_flat_seat_and_no_round_bur() -> None:
+    """A round bur cuts a pointed seat, and a flat back rocks and cracks on it: the plan sent the setter to one."""
+    def tool(shape, setting):
+        known = [(export.Stone(shape, (3.0, 3.0), (0, 0, 0), (0, 0, 1), setting), 'cz')]
+        return stone_plan.rows(known, [stone_plan.rules_for(known[0][0], 'cz', 18, 'yellow', False)])[0]['tool']
+    assert 'no round setting bur' in tool('cabochon', 'bezel') and 'lip' in tool('cabochon', 'bezel')
+    assert 'no round setting bur' in tool('cabochon', 'prong') and 'lip' not in tool('cabochon', 'prong')
+    assert tool('round', 'bezel').startswith('setting bur of the stone size'), tool('round', 'bezel')
+
+
 def test_bench_set_seats_are_refused_for_casting_in_place() -> None:
     wrong = _plan(False, True)
     assert wrong['problems'] and wrong['casting'] is None, wrong

@@ -9,6 +9,7 @@ The way in: the girdle's disc (the ellipse of a round or oval, else the cut outl
 and beads are no hindrance (they are pushed over afterwards). The tool: a rounded tip touching the claw or bead on the
 side it comes from, widening behind. Read on points sampled on the metal. A number is how much wider per side the disc or
 the tool could be in its best direction; under 0 nothing gets in. Other stones are not in the way here.
+A wall that `as_set` shows pressed onto its stone is tried all the way round, and its tightest place is the number.
 
 A stone that is set before a separate part is soldered on says so, export.Stone.extra['set_before'] = 'the flower': it
 becomes a note with its place, not a refusal. Stones cast in place need no setter.
@@ -34,6 +35,8 @@ from matplotlib.path import Path
 from scipy.spatial import cKDTree
 
 import export
+import rays
+from bench import held
 from cad import quality
 
 TOOLS = {'pusher': (0.5, 2.4), 'graver': (0.3, 2.0)}       # (tip across, across LONG_MM further up)
@@ -61,6 +64,8 @@ CLAW_MM = 0.7               # a claw over the stone reaches this far from where 
 BEADS = ('pave', 'bead')
 MIN_POINTS = 6              # fewer is a crumb, not a claw
 ON_MM = 0.07                # a metal point this close to a claw's or bead's own points is part of it
+WALL_STEP_DEG = 15          # a wall is pushed over all the way round: tried at this many degrees
+WALL_PUSHED_MM = 0.35       # and what lies this close to the tool's tip is the gold it pushes (our setting lips, sizes.yaml)
 SAME_MM = 0.2               # two stones' beads this close are one shared bead
 
 
@@ -223,6 +228,18 @@ def _in_body(points, pos, axis, girdle, cap, middle, body_r) -> np.ndarray:
     return (h > girdle) & (h < cap) & (np.linalg.norm(flat, axis=1) < body_r)
 
 
+def _wall_places(stone, metal, pos, x, y, axis) -> np.ndarray:
+    """The top of the gold just outside a stone set in a wall, every WALL_STEP_DEG degrees round it."""
+    ring = export.girdle_outline(stone, 720)
+    turn = np.degrees(np.arctan2(ring[:, 1], ring[:, 0])) % 360
+    ring = ring[[int(np.argmin(np.abs((turn - a + 180) % 360 - 180))) for a in range(0, 360, WALL_STEP_DEG)]]
+    ring = ring * (1 + 0.1 / np.linalg.norm(ring, axis=1))[:, None]
+    high = float(max(stone.dims)) + 5.0
+    start = pos + ring[:, :1] * x + ring[:, 1:] * y + high * axis
+    down = rays.first_hit(metal, start, np.tile(-axis, (len(start), 1)))[0]
+    return (start - down[:, None] * axis)[np.isfinite(down) & (down < high + 1.0)]
+
+
 def _others(points, whole, body) -> np.ndarray:
     """The points that are not this claw or bead: off its sampled metal, and outside its body. The body is told by place,
     so a point of the bead that falls between two samples is not left standing in its tool's way."""
@@ -270,6 +287,19 @@ def room(metal: trimesh.Trimesh, stones, as_set: trimesh.Trimesh | None = None) 
         row['stone_spare_mm'] = round(float(_disc_room(cast - pos, dirs, way, x, y, h0, L / 2, W / 2, CAP_MM,
                                                        _outline_field(_outline(se), L, W))), 3)
         formed = around(closed, centres)
+        if as_set is not None and held.walled(se):              # pressed onto the stone all round: no claw with a middle
+            tight = {}
+            for at in _wall_places(se, closed, pos, x, y, way):
+                far = np.linalg.norm(formed - at, axis=1)
+                rest = formed[far > WALL_PUSHED_MM][np.argsort(far[far > WALL_PUSHED_MM])]
+                for name, (tip, wide) in TOOLS.items():
+                    spare = round(float(_tool_room(rest, at[None], dirs, tip / 2, (wide - tip) / 2 / LONG_MM, REACH_MM, CAP_MM)), 3)
+                    if spare < tight.get(name, (np.inf,))[0]:
+                        tight[name] = spare, at.round(2).tolist()
+            if tight:
+                row['beads'] = row['touches'] = [{'at': tight[REFUSE_BY][1]} | {k: v[0] for k, v in tight.items()}]
+            out.append(row)
+            continue
         for whole, top, its in [] if behind else _holders(closed, centres, se, body, x, y, axis):
             middle = top.mean(0)
             shared = next((b for at, b in seen if np.linalg.norm(at - middle) < SAME_MM), None)

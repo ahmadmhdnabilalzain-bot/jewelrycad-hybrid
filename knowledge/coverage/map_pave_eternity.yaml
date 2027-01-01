@@ -31,3 +31,4 @@ places:
 - {decision: finish and the metal it takes, axes: [metal], rows: [polishing_allowance], state: weak}
 - {decision: checks before the file leaves, axes: [every], rows: [file_checks_before_sending], state: weak}
 - {decision: pave beads cast or raised, axes: [detail], rows: [pave_beads_cast_or_raised], state: weak}
+- {decision: shared french fishtail, axes: [shared row], rows: [shared_french_fishtail], state: weak, only: [shank.pave]}

@@ -165,6 +165,26 @@ def test_the_way_in_is_the_cut_outline_not_an_ellipse():
     assert spare(-0.3) < -setter.TIP_MM, spare(-0.3)           # planted: over the stone
 
 
+def test_a_wall_pressed_onto_its_stone_is_tried_all_the_way_round():
+    """A flat stone in a shallow tray, its gold pressed onto it. In an open tray the tool gets everywhere; a wall that leans over one side
+    of the edge is in its way there, and that place is named."""
+    stone = export.Stone('cabochon', (3.0, 3.0), (0, 0, .01), (0, 0, 1), 'bezel', extra={'dome_mm': .8, 'table': .6})
+    gem = seats.trimesh_to_manifold(export.gem_mesh(stone, 160))
+    def judged(*more):
+        block = m3d.Manifold.cube((9, 9, 2.4), True).translate((0, 0, -.8))             # its face 0.4 over the seat
+        for m in more:
+            block += m
+        cast = block - m3d.Manifold.cylinder(4, 1.55, 1.55, 160)
+        shut = block - m3d.Manifold.cylinder(4, 1.36, 1.36, 160).translate((0, 0, .01)) - gem.scale((1.01, 1.01, 1.01))
+        rows = setter.room(_mesh(cast), [stone], _mesh(shut))
+        return rows[0]['beads'], setter.problems(None, None, None, rows)[0]
+    beads, failing = judged()
+    assert len(beads) == 1 and beads[0]['pusher'] > .1 and not failing, (beads, failing)
+    hood = m3d.Manifold.cube((1.2, 4, .5), True).translate((2.05, 0, .95)) + m3d.Manifold.cube((.5, 4, 1.), True).translate((2.7, 0, .6))
+    beads, failing = judged(hood)
+    assert len(failing) == 1 and beads[0]['at'][0] > 1 and beads[0]['pusher'] < 0, (beads, failing)
+
+
 def test_the_librarys_own_settings_pass():
     """The claw head, the collet and the pave seat as the part library cuts them, small to large."""
     from bench import test_gem_fit

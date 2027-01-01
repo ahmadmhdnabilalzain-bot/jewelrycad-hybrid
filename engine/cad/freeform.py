@@ -40,6 +40,7 @@ from cad import freeform_walls as W
 from cad.freeform_types import Back, FingerHole, FreeformError, Pad, Request, Seat  # noqa: F401 - the public API
 from cad.freeform_types import MAX_ADDED_SHARE
 from cad.types import Part, StonePlacement
+import shells
 
 SNAP_TOL_MM = 0.12         # a face, tube or edge the sketch holds within this is meant as one (Tripo noise ±0.05)
 DISTANCE_SAMPLES = 200_000
@@ -137,7 +138,7 @@ DRAFT_PITCH_MM = 0.09
 def _surface(volume: trimesh.Trimesh, request: Request) -> tuple[trimesh.Trimesh, list[dict]]:
     """Every body of the clean volume as its own subdivision surface."""
     cage_mm, final_edge = SF.edges_for(volume.area, finest_mm=DRAFT_EDGE_MM if request.draft else 0.0)
-    bodies = volume.split(only_watertight=False) if request.bodies > 1 else [volume]
+    bodies = shells.split(volume) if request.bodies > 1 else [volume]
     fitted, infos = [], []
     for i, body in enumerate(bodies):
         out, info = SF.fit_surface(body, cage_mm, final_edge, f"{request.part}#{i}")

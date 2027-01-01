@@ -337,9 +337,11 @@ def table(metal, order, field=None) -> dict:
                 'casters': {n: dict(refused) for n in casters}}
     measures = measure(field)
     measures['detail'] = next(iter(_all_grooves(metal, field)), None)
-    found, unmeasured = cuts.find(metal)
+    short: list = []
+    found, unmeasured = cuts.find(metal, short=short)
     coarsest = max(limit['detail'][0] for p in machines.values() if 'detail' in (limit := printer_limits(p)))
     measures['cut'] = next(iter(found), None)
+    measures['short_cuts'] = [c for c in short if c['mm'] < min(coarsest, (measures['cut'] or {'mm': coarsest})['mm'])]
     measures['unmeasured_cuts'] = [c for c in unmeasured if c['mm'] < coarsest]
     sections = {p: judge_section(measures, p, data) for p in data['process_floor']}
     return {'measures': measures,
@@ -348,12 +350,43 @@ def table(metal, order, field=None) -> dict:
             'casters': {n: judge_caster(measures, m, sections) for n, m in casters.items()}}
 
 
+def of_parts(tables: dict[str, dict]) -> dict:
+    """The answers for a piece cast in parts, {part: `table`}: a machine takes the piece only if it takes every part,
+    and each reason names the part it is about. The joined body is cast by nobody, so none of its answers is here."""
+    out: dict = {'measures': None, 'parts': {part: {'printers': len(usable_printers(t)),
+                                                 'casters': sum(a['answer'] == 'yes' for a in t['casters'].values())}
+                                          for part, t in tables.items()}}
+    for group in ('printers', 'casting_process', 'casters'):
+        out[group] = {}
+        for key, first in next(iter(tables.values()))[group].items():
+            every = [(part, t[group][key]) for part, t in tables.items()]
+            worst = dict(first, answer='no' if any(a['answer'] != 'yes' for _, a in every) else 'yes')
+            for told in ('why', 'risks', 'unknown'):
+                if told in first:
+                    worst[told] = list(dict.fromkeys(x if told == 'unknown' else f'part {part}: {x}'
+                                                     for part, a in every for x in a[told]))
+            out[group][key] = worst
+    return out
+
+
 def usable_printers(answers: dict) -> list[str]:
     """The printers whose pattern casting can also fill. A printer's own `yes` says only that it can print the piece: a wax
     printer is no use to a piece that fills from resin alone. answers: `table`."""
     patterns = pattern_machines()
     return [n for n, a in ((printers.current_name(n), a) for n, a in answers['printers'].items())
             if a['answer'] == 'yes' and answers['casting_process'][patterns[n]['pattern']]['answer'] == 'yes']
+
+
+def short_line(measures: dict) -> list[str]:
+    """The engraved cuts too short to be judged, narrower than any that is: told, as the same nook beside a bead was read
+    as 0.11 mm, 0.2 mm or not at all when a pocket moved 0.03 mm."""
+    short = measures.get('short_cuts') or []
+    if not short:
+        return []
+    narrow = min(short, key=lambda c: c['mm'])
+    return [f'{len(short)} engraved cut{"s" if len(short) > 1 else ""} too short to be judged (walls under '
+            f'{castability.MIN_PATCH_AREA} mm2), the narrowest {narrow["mm"]:.2f} mm at {narrow["at"]}: a small change '
+            'elsewhere can bring one over, and the machine answers move with it']
 
 
 def said(answers: dict) -> str:
@@ -365,11 +398,21 @@ def said(answers: dict) -> str:
     refused = [a['why'] or answers['casting_process'][patterns[name]['pattern']]['why']
                for name, a in ((printers.current_name(n), a) for n, a in answers['printers'].items()) if name not in usable]
     refused += [a['why'] for a in answers['casters'].values() if a['answer'] != 'yes']
+    what = f"every one of the {len(answers['parts'])} parts" if answers.get('parts') else 'this piece'
     line = (f"machines: {len(usable)} of {len(answers['printers'])} printers and {len(takes)} of {len(answers['casters'])} "
-            'casting machines accept this piece.')
+            f'casting machines accept {what}.')
     # one reason per place and value: each machine adds its own limit behind it
     reasons = collections.Counter(r for why in refused for r in dict.fromkeys(
         w.split(' is under ')[0].split(' does not fit')[0].split(': every way')[0] for w in why))
+    if parts := answers.get('parts'):      # the parts may go to different machines: say which one holds the count down
+        worst, has = min(parts.items(), key=lambda p: (p[1]['printers'], p[1]['casters']))
+        line += (f" Worst alone: part {worst}, {has['printers']} of {len(answers['printers'])} printers and "
+                 f"{has['casters']} of {len(answers['casters'])} casting machines.")
+        mine = [[w for w in why if w.startswith(f'part {worst}: ')] for why in refused]
+        if any(mine):
+            refused = [why for why in mine if why]
+            reasons = collections.Counter(r for why in refused for r in dict.fromkeys(
+                w.split(' is under ')[0].split(' does not fit')[0].split(': every way')[0] for w in why))
     if not reasons:
         return line
     reason, machines = reasons.most_common(1)[0]

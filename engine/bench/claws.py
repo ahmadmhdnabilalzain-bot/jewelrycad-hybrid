@@ -20,6 +20,9 @@ import trimesh
 
 import export
 import seats
+from cad import quality
+
+from . import held
 
 from .stone_plan import OVER_SHARE
 
@@ -416,6 +419,200 @@ def open_claws(metal: trimesh.Trimesh, stones, mesh: tuple = FINE_END) -> tuple[
         raise ClawError(f'opening the claws left {len(bodies) - len(crumbs)} bodies where there were {before}')
     cast = union([b for b in bodies if b.volume() >= 0.01])
     return seats.manifold_to_trimesh(cast), report
+
+
+DEEPEST_CUT_MM = 0.5        # a graver goes no deeper below a grain's middle to raise it (ours)
+ROOM = 1.01                 # what is cut out for a moved claw: its drawn solid this much wider
+ROOT_MM = 0.02              # a moved claw or rim keeps a foot in its stump, so the two weld and do not just touch
+CRUMB_MM3 = 0.01            # a body under this is a sliver the cut left (open_claws drops the same); dropping takes gold
+PUSH_MM = 0.4               # a rim standing further than this outside the stone is not pushed over it (ours)
+
+
+def _pushed_rim(man: m3d.Manifold, stone, read: tuple, spoken: list, others: list = ()) -> tuple[m3d.Manifold, m3d.Manifold, m3d.Manifold] | None:
+    """(the cast wall round a stone, the same gold pushed over its edge, the
+    room it was taken from), or None where no wall is in reach. In the
+    stone's outline as unit circle, every point goes to r'^2 = r^2 - c*up^2: a ring keeps its area, so each level keeps
+    its gold and the wall thickens as it closes, as a pushed lip does."""
+    gap, top, thick, edge = read
+    full = max(edge + 0.05, 0.05)                           # from here up the wall goes the whole way
+    if not -held.LIP_MM < gap <= PUSH_MM or top <= 0.05:
+        return None                                          # over the stone already, or too far out to be laid on it
+    place = _placement(stone)
+    half = np.abs(np.asarray(_outline(stone))).max(0)
+    outer = m3d.Manifold.cylinder(top + 0.05, 1.0, 1.0, 180).scale((*(half + max(gap, 0.0) + thick + 0.1), 1.0))
+    room = outer.transform(place)                            # from the girdle's level to the rim's top
+    here, mine = np.asarray(stone.position, float), float(max(stone.dims)) / 2
+    for other in others:                                     # a neighbour's rim is the neighbour's: split halfway
+        apart = np.asarray(other.position, float) - here
+        d, theirs = float(np.linalg.norm(apart)), float(max(other.dims)) / 2
+        if 1e-6 < d < mine + theirs + 2 * held.NEAR_MM:
+            n = apart / d
+            room = room.trim_by_plane(tuple(-n), -(float(n @ here) + d * mine / (mine + theirs)))
+    wall = man ^ room
+    if spoken:                                               # gold between two stones is moved once
+        wall -= m3d.Manifold.batch_boolean(spoken, m3d.OpType.Add)
+    wall = wall.transform(_inverse(place))
+    foot = (man ^ outer.translate((0, 0, -ROOT_MM)).transform(place)).transform(_inverse(place))
+    foot = foot.trim_by_plane((0.0, 0.0, -1.0), -ROOT_MM) ^ outer.translate((0, 0, -ROOT_MM))
+    if wall.is_empty():
+        return None
+    mouth = 1.0 + gap / half.min()
+    c = mouth ** 2 - (1.0 - held.LIP_MM / half.min()) ** 2
+    gem = seats.trimesh_to_manifold(export.gem_mesh(stone)).transform(_inverse(place))
+    heights = np.linspace(0.0, top + 0.05, 64)
+    stands = np.array([max((float(np.hypot(*(np.asarray(q) / half).T).max()) for q in gem.slice(float(z)).to_polygons()), default=0.0)
+                       for z in np.maximum(heights, 1e-3)])      # how far out the stone itself stands at each height
+
+    def unit(v):
+        return np.hypot(v[:, 0] / half[0], v[:, 1] / half[1])
+
+    def bend(p, c=c, full=full):
+        r = np.maximum(unit(p), 1e-9)
+        up = np.clip(p[:, 2] / full, 0.0, 1.0)
+        p = p.copy()
+        # never into the stone: a level stops where it meets it, and so keeps all its gold
+        pull = np.minimum(c * up ** 2, np.maximum(mouth ** 2 - np.interp(p[:, 2], heights, stands) ** 2, 0.0))
+        p[:, :2] *= (np.sqrt(np.maximum(r ** 2 - pull, 0.0)) / r)[:, None]
+        return p
+    return wall.transform(place), (wall + foot).simplify(0.002).refine_to_length(0.15).warp_batch(bend).transform(place), room
+
+
+def press(metal: trimesh.Trimesh, stones, claws: list = ()) -> trimesh.Trimesh:
+    """THE set state of a casting: its own claws and rims pushed over the stones, never gold drawn again.
+    claws: the solids the claws are drawn as when set, which say only how far in each tip goes; the cast claw is sheared
+    there. Every walled stone (held.walled) has its cast rim closed until it stands held.LIP_MM over the edge. Both keep
+    their gold.
+
+    A piece calls it once, with its stones and the claws it draws as set (its placed pegs), and hands the result over as
+    the set state; claws=() where only rims are pushed:
+        as_set = claws.press(metal, stones, [peg.translate(at) for at in places])
+
+    Proved before the result is returned, else ClawError: no more gold than is cast and none lost (held.GOLD_TOL_MM3 a
+    stone), no body loose, every stone retained. It bends claws and rims; for grains use raise_grains."""
+    man = seats.trimesh_to_manifold(metal)
+    stones = [quality._export_stone(s) for s in stones]
+    bent, taken = [], []
+    gems = [seats.trimesh_to_manifold(export.gem_mesh(s)) for s in stones]
+    for claw in claws:
+        centre = np.array(claw.bounding_box()).reshape(2, 3).mean(0)
+        k = min(range(len(stones)), key=lambda i: np.linalg.norm(centre - np.asarray(stones[i].position, float)))
+        place = _placement(stones[k])
+        back = _inverse(place)
+        z0 = -0.05 * float(min(stones[k].dims))                     # the bearing: nothing under it moves
+        high = (0.0, 0.0, 1.0), z0
+        drawn = claw.transform(back).trim_by_plane(*high)
+        rooted = (man ^ claw).transform(back).trim_by_plane((0.0, 0.0, 1.0), z0 - ROOT_MM)    # what moves, with a foot
+        cast = rooted.trim_by_plane(*high)
+        if drawn.is_empty() or cast.is_empty():
+            continue
+        out = np.array(cast.bounding_box()).reshape(2, 3).mean(0)[:2]
+        out /= np.linalg.norm(out)
+
+        def tip_in(solid) -> float:
+            v = np.asarray(solid.to_mesh().vert_properties)[:, :3]
+            return float((v[v[:, 2] > v[:, 2].max() - 0.05, :2] @ out).min())
+        top = cast.bounding_box()[5]
+        shift = max(tip_in(cast) - tip_in(drawn), 0.0)
+
+        face = tip_in(cast)
+        gem = gems[k].transform(back)
+        heights = np.linspace(z0, top, 64)
+        stands = np.array([max((float((np.asarray(q) @ out).max()) for q in gem.slice(float(z)).to_polygons()), default=0.0)
+                           for z in heights])                         # how far out the stone stands, towards this claw
+
+        def bend(v, out=out, z0=z0, top=top, shift=shift, face=face, heights=heights, stands=stands):
+            up = np.clip((v[:, 2] - z0) / (top - z0), 0.0, 1.0)
+            v = v.copy()
+            # never into the stone, as a rim: gold driven into it would be trimmed off and lost
+            pull = np.minimum(shift * up ** 2, np.maximum(face - np.interp(v[:, 2], heights, stands), 0.0))
+            v[:, :2] -= pull[:, None] * out
+            return v
+        x0, y0, _, x1, y1, _ = claw.transform(back).bounding_box()
+        mid = np.array([(x0 + x1) / 2, (y0 + y1) / 2, 0.0])
+        room = claw.transform(back).translate(tuple(-mid)).scale((ROOM, ROOM, 1.0)).translate(tuple(mid))
+        taken.append(room.trim_by_plane(*high).transform(place))      # no face shared with the casting: no slivers
+        bent.append(rooted.refine_to_length(0.1).warp_batch(bend).transform(place))   # the foot is the stump's own gold
+    read = held.rims(metal, stones)   # where each rim stands on the casting
+    rooms = []
+    for k, stone in enumerate(stones):
+        pushed = _pushed_rim(man, stone, read[k], rooms, stones[:k] + stones[k + 1:]) if k in read and held.walled(stone) else None
+        if pushed:
+            taken.append(pushed[2])          # the room, not the wall in it: no face shared with what stays
+            bent.append(pushed[1])
+            rooms.append(pushed[2])
+    if not bent:
+        _proved(man, man, stones)
+        return metal
+    union = lambda solids: m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
+    shut = (man - union(taken)) + (union(bent) - union(gems))
+    kept = [b for b in shut.decompose() if b.volume() > CRUMB_MM3]      # faces shared with the casting leave empty shells
+    if len(kept) > sum(b.volume() > CRUMB_MM3 for b in man.decompose()):
+        raise ClawError(f'setting left {len(kept)} bodies: a claw or a rim came loose')
+    out = seats.manifold_to_trimesh(union(kept))
+    made = held.gold_lines(metal, out, stones)
+    if made:
+        raise ClawError('; '.join(made))
+    _proved(man, seats.trimesh_to_manifold(out), stones)
+    return out
+
+
+def _proved(cast: m3d.Manifold, shut: m3d.Manifold, stones) -> None:
+    """What press promises of its result. Bending never loses gold, and a set stone is retained (cad.quality)."""
+    lost = cast.volume() - shut.volume()
+    if lost > held.GOLD_TOL_MM3 * len(stones):
+        raise ClawError(f'press: {lost:.2f} mm3 of gold lost over {len(stones)} stones ({held.GOLD_TOL_MM3} mm3 a stone allowed): '
+                        'more stands within reach than the claw or rim to be bent, and it would be squeezed into the stone')
+    loose = [f'stone {r["stone"]} ({r["setting"]}): {w}' for r in quality.stone_checks(shut, stones)['rows'] if not r['retained']
+             for w in r['problems'] if w.startswith('not retained')]
+    if loose:
+        raise ClawError('press: ' + '; '.join(loose[:held.SHEET_STONES]) + (f' and {len(loose) - held.SHEET_STONES} more' if len(loose) > held.SHEET_STONES else '')
+                        + '. press bends claws and rims; for a grain cut the post as deep as its grain takes (claws.raise_grains)')
+
+
+def raise_grains(metal: trimesh.Trimesh, stones, grains: list) -> trimesh.Trimesh:
+    """The set state of grains, rolled over from cast posts or raised from the face by a graver: gold moves and what it
+    left shows. grains: the beads as drawn when set (manifolds). Whatever stands in a grain's place above its middle (a
+    post) goes into it; what is still wanting is cut from the face behind it, a groove running out from the stone, no
+    deeper than it has to be. Refused by name where there is no gold to take. press()'s companion for beads."""
+    man = seats.trimesh_to_manifold(metal)
+    stones = [quality._export_stone(s) for s in stones]
+    gems = m3d.Manifold.batch_boolean([seats.trimesh_to_manifold(export.gem_mesh(s)) for s in stones], m3d.OpType.Add)
+    shut = man
+    for n, grain in enumerate(grains):
+        centre = np.array(grain.bounding_box()).reshape(2, 3).mean(0)
+        stone = min(stones, key=lambda s: np.linalg.norm(centre - np.asarray(s.position, float)))
+        place = _placement(stone)
+        back = _inverse(place)
+        x0, y0, z0, x1, y1, z1 = grain.transform(back).bounding_box()
+        at, r = np.array([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]), max(x1 - x0, y1 - y0) / 2
+        out = at[:2] / max(np.linalg.norm(at[:2]), 1e-9)
+        turn = float(np.degrees(np.arctan2(out[1], out[0])))
+        head = m3d.Manifold.cylinder(6 * r, 1.15 * r, 1.15 * r, 64).translate((*at[:2], at[2])).transform(place)
+        bead = grain - gems
+        after = (shut - head) + bead
+        wanting = after.volume() - shut.volume()
+        if wanting > 0:
+            def groove(deep: float) -> m3d.Manifold:
+                """A graver's chip: as wide as the grain where it meets it, running to a point behind it."""
+                floor = [(0.9 * r, -r, -deep), (0.9 * r, r, -deep), (4.5 * r, 0.0, -deep)]
+                roof = [(x, y, 3 * r) for x, y, _ in floor]
+                return m3d.Manifold.hull_points(floor + roof).rotate((0, 0, turn)).translate(tuple(at)).transform(place)
+            low, high = -r, DEEPEST_CUT_MM
+            if (after ^ (groove(high) - bead)).volume() < wanting:
+                raise ClawError(f'grain {n}: no gold behind it to raise {wanting:.3f} mm3 from (no gold for it)')
+            for _ in range(20):
+                mid = (low + high) / 2
+                low, high = (mid, high) if (after ^ (groove(mid) - bead)).volume() < wanting else (low, mid)
+            after -= groove(high) - bead
+        shut = after
+    kept = [b for b in shut.decompose() if b.volume() > CRUMB_MM3]
+    if len(kept) > sum(b.volume() > CRUMB_MM3 for b in man.decompose()):
+        raise ClawError(f'raising the grains left {len(kept)} bodies: a grain or a chip came loose')
+    out = seats.manifold_to_trimesh(m3d.Manifold.batch_boolean(kept, m3d.OpType.Add))
+    made = held.gold_refusal(metal, out, stones)
+    if made:
+        raise ClawError('; '.join(made))
+    return out
 
 
 def open_piece(piece):

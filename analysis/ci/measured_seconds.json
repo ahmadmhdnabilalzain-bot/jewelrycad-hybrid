@@ -1,4 +1,7 @@
 {
+"engine/cad/test_bangle_signoff_undeclared.py": 224,
+"engine/cad/test_bangle_signoff.py": 878,
+"engine/test_parts_rules.py": 624,
 "agent/pieces/glbr0031/test_parts.py": 12,
 "agent/pieces/met446732/test_parts.py": 6,
 "agent/pieces/rehearsal_r4/test_closure.py": 36,
@@ -175,7 +178,7 @@
 "engine/test_mesh_rays.py": 1,
 "engine/test_needles.py": 1,
 "engine/test_open_shank.py": 169,
-"engine/test_parts.py": 762,
+"engine/test_parts.py": 744,
 "engine/test_pave_args.py": 12,
 "engine/test_pave_dome.py": 239,
 "engine/test_pave_extent.py": 93,
