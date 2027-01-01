@@ -211,6 +211,17 @@ def test_the_place_named_for_a_ring_shaped_thin_patch_is_on_the_metal():
         assert 1.99 <= np.hypot(place[0], place[1]) <= 3.0 and abs(place[2]) <= 0.13, (place, said)
 
 
+def test_a_drawn_wire_that_is_bought_is_not_held_to_the_cast_wall():
+    """Filigree wire and bought posts are soldered on, not poured: they are `findings`, and the wall rule reads what is
+    cast. The same wire drawn in the metal is refused."""
+    metal, at = _sound()
+    wire = m3d.Manifold.cylinder(8.0, .1, .1, 48).rotate((0, 90, 0)).translate((4.8, 0, 0))     # .2 across, 7 mm out
+    bought = _piece(mesh(metal), at, findings=[('filigree wire', mesh(wire))])
+    assert not [line for line in quick_check.thin_metal(bought)[0] if 'walls under' in line]
+    cast = _piece(mesh(metal + wire), at)
+    assert [line for line in quick_check.thin_metal(cast)[0] if 'walls under' in line]
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
