@@ -14,7 +14,7 @@ import manifold3d as m3d
 import numpy as np
 import trimesh
 from PIL import Image
-from scipy.interpolate import CubicSpline, PchipInterpolator, splev, splprep
+from scipy.interpolate import CubicSpline, splev, splprep
 from scipy.spatial import cKDTree
 from skimage.measure import marching_cubes
 
@@ -32,9 +32,6 @@ STEP = 0.028                                    # mm, the grid of the skin
 # mm: where a crease runs out in a point no fillet reaches it (the middle curl's ball against its own neck, the mouth
 # between the middle curl and the back wire): x y z, how far round it the skin is softened, by how much
 FOLDS, FOLD_MM = np.array([[0.0, -2.05, 9.9, .45], [.43, -3.21, 9.93, .4]]), 0.05
-THINNED = .13                                   # the far curl's turn, as a share of its height; the photo's line alone asks .18
-BEHIND, COPIES = ((0, 2.2, 3.9, 5.1, 6.6, 7.4, 8.0, 9.1), (0, 0, .55, .36, .06, .04, 0, 0)), 6    # mm along the far curl; mm moved
-SHADOWS = {}                                     # the far curl's copies, made once for each wire
 SEAT_WALL = 0.42                                # mm, the tube's wall just under the stone, over 0.25 mm of height; 0.50 below
 CREASE, FILLET = 0.19, 0.15                     # mm, where a wire meets a wire; where one meets the collet or the band
 # read off the band's outline on the photo, 1660 places, 0.9 px rms (0.009 mm)
@@ -43,7 +40,8 @@ CAMERA = camera.Camera(np.array([[-0.76615818, 0.64238633, 0.01847828], [-0.4182
                        1207.4407747484, 2212, 2212)
 SCROLL = trace.Finger(BORE / 2 + 1.285)         # the wires' middle: they lie on the band and are soldered into it
 W, H = 0.63, 0.71                               # mm, a curl's wire across and in height
-FINE_W, FINE_H = 0.50, 0.60                     # the fifth curl, finer on the photo as well
+FINE = 0.50, 0.60                               # the brace
+FAR = 0.62, 0.60                                # the far curl's wire: even all along, a touch finer than the others, as on the photo
 STONE, RIM, WALL = size('stone centre'), size('bezel lip'), size('thinnest wall')      # 144 and 36 px at 102 px/mm
 TUBE_R = STONE / 2 + RIM                        # 216 px across on the photo, at 106 px/mm: it stands nearer than the band
 TUBE_TOP = BORE / 2 + 2.125
@@ -70,9 +68,9 @@ PLAN = {
             '-.18,-2.27,-.02 -.25,-1.98,-.03 -.14,-1.78,-.05 .08,-1.8,-.07'),
     'E': px('-.27,-2.95,-.05 .09,-3.47,-.01 .15,-3.76,.01 -.1,-4.2,-.09 -.72,-4.47,-.33 -1.32,-4.44,-.5 '
             '-1.82,-4.14,-.57 -1.99,-3.7,-.52 -1.86,-3.3,-.45 -1.52,-3.15,-.4'),
-    'G': px('-4.72,.08,-.94 -4.38,.1,-.92 -3.79,.11,-.57 -3.27,.03,-.205 -2.82,-.18,-.035 -2.53,-.56,-.02 '
-            '-2.45,-1.05,-.08 -2.62,-1.48,-.14 -2.95,-1.75,-.24 -3.45,-1.9,-.4 -4,-2.01,-.56 -4.5,-2.02,-.7 '
-            '-5.2,-1.95,-.83 -5.93,-1.62,-.95 -5.83,-1.2,-.93 -5,-1.08,-.71 -4.3,-1.08,-.5'),
+    'G': px('-4.72,.08,-.94 -4.38,.1,-.92 -3.79,.11,-.57 -3.27,.03,-.205 -2.82,-.18,-.035 -2.53,-.56,-.02 -2.45,-1.05,-.08 -2.62,-1.48,-0.07 '
+            '-3,-1.79,-0.305 -3.5,-1.98,-0.493 -4.05,-2.08,-0.66 -4.6,-2.1,-0.795 -5.15,-2.03,-0.9 -5.64,-1.86,-0.935 -6.03,-1.58,-0.935 -6.23,-1.2,-0.935 '
+            '-6.09,-0.82,-0.91 -5.7,-0.61,-0.84 -5.25,-0.58,-0.74 -4.83,-0.66,-0.655 -4.52,-0.87,-0.59 -4.46,-1.15,-0.575'),
     'F': px('-.6,-.6,0 -1.05,-1.08,-.02 -1.35,-1.42,-.045 -1.52,-1.62,-.06'),
     'K': px('1.54,-2.5,-.05 1.62,-2.76,-.12 1.71,-3.02,-.12 1.8,-3.28,-.03')}         # a brace under the touch of C and B, unseen from above
 
@@ -85,17 +83,10 @@ def gauge(name: str, along: np.ndarray, size: float, flare: float = .65) -> np.n
         flare = flare if flare != .1 else -.02   # wider there, not higher: it would swell the back wire from below
         return size * (.92 + flare * np.abs(2 * along / along[-1] - 1) ** 2.5)
     if name != 'K':
-        ball = {'C': 1.0, 'G': 1.06}.get(name, SWELL)   # G's lies between its strands, C's is set off by its neck: no more fits
-        thin, start, run = (NECK, .85, .55) if name == 'C' else (TAPER, 1.0, .75)          # C: a neck, its ball set off
-        if name == 'G' and flare == .1:          # the far turn runs out low and thin along the band, as on the photo
-            size *= 1 - THINNED * _turn(left)
+        ball = 1.0 if name == 'C' else SWELL     # C's is set off by its neck: no more fits
+        thin, start, run = (NECK, .85, .55) if name == 'C' else (.96 if name == 'G' else TAPER, 1.0, .75)   # C: a neck, its ball set off
         size *= 1 - (1 - thin) * _ease((2.4 - left) / 1.4) + (ball - thin) * _ease((start - left) / run)
     return size * (ROOT + (1 - ROOT) * _ease((along - .15) / .95)) if name in 'BCE' else size
-
-
-def _turn(left: np.ndarray) -> np.ndarray:
-    """1 at the far curl's turn, 0 away from it; `left` is the mm of wire to its end."""
-    return np.exp(-((left - 1.75) / .75) ** 2)
 
 
 def _ease(x: np.ndarray) -> np.ndarray:
@@ -121,25 +112,11 @@ class Stroke(wires.Wire):
         return [path]
 
 
-def behind(path: wires.Path) -> tuple[list[wires.Path], cKDTree]:
-    """The far curl's strength, unseen on the photo: the same wire moved away from the camera along its own rays, up to
-    BEHIND mm, in stops that `_swept` joins. What it adds lies in the wire's shadow, so no line of the picture moves."""
-    along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path.xyz, axis=0), axis=1))]
-    away = path.xyz - np.array([0, 0, CAMERA.dist]) @ CAMERA.rot
-    away *= (PchipInterpolator(*BEHIND)(along) / np.linalg.norm(away, axis=1))[:, None]
-    out = [replace(path, xyz=path.xyz + away * k / COPIES) for k in range(1, COPIES + 1)]
-    ends = [*[a for a, _ in path.arms][1:], len(along) - 1]
-    for copy in out:                             # read in the same stretches as the wire itself (see Stroke)
-        object.__setattr__(copy, 'arms', tuple((a, cKDTree(copy.xyz[a:e + 1])) for (a, _), e in zip(path.arms, ends)))
-    moved = np.abs(away).max(1) > 0
-    return out, cKDTree(np.concatenate([q.xyz[moved] for q in (path, *out)]))
-
-
 def curves() -> list[wires.Wire]:
     """One smooth stroke each: place, height and width all run through splines, so no light breaks on a point."""
     out = []
     for name, p in PLAN.items():
-        w, h = (FINE_W, FINE_H) if name in 'GK' else (W, H)
+        w, h = {'G': FAR, 'K': FINE}.get(name, (W, H))
         line = splprep(p.T, s=0.004, k=3)[0]
         p = np.stack(splev(np.linspace(0, 1, 40 * len(p)), line), 1)
         along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
@@ -147,8 +124,6 @@ def curves() -> list[wires.Wire]:
         along = np.linspace(0, along[-1], 60)
         fine = np.linspace(0, along[-1], int(along[-1] / 0.003))
         at = CubicSpline(along, p)(fine)
-        if name == 'G':                          # the turn's metal over what the photo's line asks (0.18) is on its underside
-            at[:, 2] -= (.18 - THINNED) * h / 2 * _turn(fine[-1] - fine)
         out.append(Stroke(name, at[:, :2], width=gauge(name, fine, w), height=gauge(name, fine, h, .1), lift=at[:, 2],
                               smooth=None, fillet=.14 if name == 'K' else CREASE))
     return out
@@ -293,29 +268,6 @@ def _near(p: np.ndarray, paths, shank: Shank, step: float) -> np.ndarray:
 
 
 def _plain(p: np.ndarray, paths, shank: Shank, step: float) -> np.ndarray:
-    out = _once(p, paths, shank, step)
-    far = list(PLAN).index('G')
-    if id(paths[far]) not in SHADOWS:            # kept with its wire, so that the id stays its own
-        SHADOWS[id(paths[far])] = paths[far], *behind(paths[far])
-    _, copies, middle = SHADOWS[id(paths[far])]
-    here = np.isfinite(middle.query(p, distance_upper_bound=paths[far].radius + CREASE + 2 * step)[0])
-    if here.any():
-        out[here] = _swept(np.stack([out[here], *(_once(p[here], [*paths[:far], path, *paths[far + 1:]], shank, step)
-                                                  for path in copies)]))        # everywhere else not one number changes
-    return out
-
-
-def _swept(d: np.ndarray) -> np.ndarray:
-    """The least distance over a wire on its way, from its distances at the stops (one row each): the lowest place of the
-    parabola through the three stops round the least. The least stop alone leaves a ridge between two, seen in the polish."""
-    at, col = np.clip(d.argmin(0), 1, len(d) - 2), np.arange(d.shape[1])
-    a, b, c = d[at - 1, col], d[at, col], d[at + 1, col]
-    bend, slope = (a + c) / 2 - b, (c - a) / 2
-    s = np.clip(-slope / np.maximum(2 * bend, 1e-9), -1, 1)
-    return np.minimum(d.min(0), b + slope * s + bend * s * s)
-
-
-def _once(p: np.ndarray, paths, shank: Shank, step: float) -> np.ndarray:
     out = np.empty(len(p), np.float32)
     head = p[:, 2] > LOW
     if head.any():
@@ -343,8 +295,9 @@ def seen_by(photo) -> camera.Camera:
 
 
 BENCH = ('setter: rub the rim over the stone all round, nothing else holds it (opening 1.48 mm for a 1.40 mm stone)',
-         'the free curl on the shoulder: put a feeder on its turn when casting; polish by hand or tumble, no hard wheel')
-LIGHTER = ('for the customer: this light version has a slimmer band and saves 0.05 g of gold (4.8 %); for daily wear the '
+         'the far curl on the shoulder is joined to the band: clear the investment from both mouths of the join; polish by hand or '
+         'tumble, no hard wheel')
+LIGHTER = ('for the customer: this light version has a slimmer band and saves 0.05 g of gold (4.7 %); for daily wear the '
            'standard weight is advised',)
 
 
