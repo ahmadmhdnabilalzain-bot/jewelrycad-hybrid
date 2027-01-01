@@ -274,70 +274,6 @@ def refuses_what_it_cannot_build():
             raise AssertionError(f"built a bracelet that cannot be made: {word}")
 
 
-def the_tongue_below_18k_is_made_of_sheet():
-    """The cast tongue holds at 18k only. At 14k, 21k and 22k it is a body of its own, of cold worked sheet, soldered to
-    its cast plate: in the piece's bought list and on the sheet with its own line and its place in the order of work."""
-    for karat in (14, 18, 21, 22):
-        design = replace(read("readings.json", "glbr0013", karat=karat), order=K.Order(length_mm=SHORT_MM))
-        piece = build(design)
-        made = [b for b in piece.bought if b["item"].startswith("tongue spring")]
-        names = [n for n, _ in piece.hardware]
-        said = " | ".join(piece.notes)
-        assert "clasp measured apart: holds" in said, (karat, said)
-        if karat == 18:
-            assert not made and "tongue" not in names and not piece.soldered, (karat, made, names)
-        else:
-            assert len(made) == 1 and f"{karat}k sheet" in made[0]["spec"] and "tongue" in names, (karat, made, names)
-            assert piece.soldered == [(names_of(piece)[0], "tongue")], piece.soldered
-            own = [n for n in piece.notes if n.startswith("made by hand")]
-            order = [n for n in piece.notes if n.startswith("bench order")]
-            assert len(own) == 1 and f"{karat}k" in own[0] and " g" in own[0], (karat, own)
-            assert len(order) == 1 and "solder" in order[0] and "laser" in order[0], (karat, order)
-        assert not [n for n in piece.notes if split.SPEAKS_OF_PARTS.search(n)], "the delivery check would refuse the folder"
-        assert metal_failures(piece) == [] and check.connection_failures(piece) == [], (karat, metal_failures(piece))
-        away = replace(piece, hardware=[(n, m.translate([0, 0, 6.0]) if n == "tongue" else m) for n, m in piece.hardware])
-        if karat != 18:                                   # planted: a sheet that sits nowhere near its plate
-            assert any("tongue" in f for f in check.link_failures(away)), check.link_failures(away)
-
-
-def the_row_runs_on_over_the_box_below_18k():
-    """The longer box of a sheet tongue takes links: the box carries their stones, so the count is the 18k order's. No
-    seat reaches the tongue's room (a casting wall of floor under every culet) and the box stays one body."""
-    for key in ("glbr0013", "glbr0031"):
-        at18 = build(read("readings.json", key, 170.0))
-        assert not [n for n in at18.notes if "the box carries" in n], "18k stays as it was signed"
-        for karat in (14, 21, 22):
-            design = read("readings.json", key, 170.0, karat)
-            piece = build(design)
-            said = [n for n in piece.notes if n.startswith("the box carries")]
-            on_box = int(said[0].split()[3]) if said else 0
-            assert on_box >= 1 and "tongue out" in said[0], (key, karat, said)
-            # 22k's knuckles set the tennis links 5.9 mm apart: 28 do not fit 170 mm, and the sheet says how many do
-            wanted = 27 if (key, karat) == ("glbr0031", 22) else len(at18.stones)
-            assert len(piece.stones) == wanted, (key, karat, len(piece.stones), wanted)
-            assert bool([n for n in piece.notes if n.startswith("the order's 18k count")]) == (wanted < len(at18.stones))
-            assert len(piece.parts) == len(piece.stones) - on_box, (key, karat)
-            assert "the clasp carries no stone" not in piece.notes
-            wall = F.karat_value(F.RULES["box_wall"], "flat", karat)
-            box_link = piece.parts[-1][1]
-            for stone in piece.stones[-on_box:]:       # solid under the culet, as deep as a casting wall
-                x, y, _ = stone.position
-                culet = seat.gem_solid(stone).bounding_box()[2]
-                floor = m3d.Manifold.cylinder(wall - 0.05, 0.25, 0.25, 24).translate([x, y, culet - line.CULET_RELIEF - wall])
-                assert (floor ^ box_link).volume() > 0.999 * floor.volume(), (key, karat, x, "no floor under the culet")
-            last = piece.stones[-1]                     # a casting wall of box beyond the outermost box stone
-            past = box_link.bounding_box()[3] - (last.position[0] + last.dims[0] / 2)
-            assert past >= wall - 0.01, (key, karat, "box end wall", round(float(past), 3), wall)
-            whole = m3d.Manifold.batch_boolean([m for _n, m in piece.parts], m3d.OpType.Add)
-            buried = [r["what"] for r in final_check._buried_culets(whole, piece.stones)]
-            assert buried == [], (key, karat, buried)
-            assert metal_failures(piece) == [], (key, karat, metal_failures(piece))
-
-
-def names_of(piece: K.Piece) -> list:
-    return [n for n, _ in piece.parts]
-
-
 def main():
     finds_the_metal_within_reach()
     refuses_what_it_cannot_build()
@@ -346,8 +282,6 @@ def main():
     no_sharp_corner_under_a_hinge()
     a_pin_kept_by_two_loose_ends()
     box_clasp_is_built_when_read()
-    the_tongue_below_18k_is_made_of_sheet()
-    the_row_runs_on_over_the_box_below_18k()
     the_light_version_takes_gold_only_from_the_wrist_side()
     links_curl()
     prints_fine()

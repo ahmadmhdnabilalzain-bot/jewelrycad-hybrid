@@ -441,6 +441,8 @@
   "tools/test_head_to_head.py": 737,
   "engine/bench/test_pair.py": 391,
   "engine/cad/test_bracelet_line.py": 602,
+  "engine/cad/test_bracelet_line_tongue.py": 273,
+  "engine/cad/test_bracelet_line_box.py": 806,
   "engine/bench/test_camera_jitter.py": 802,
   "engine/test_searches.py": 9,
   "engine/bench/test_lobe.py": 4,
@@ -510,7 +512,7 @@
   "engine/cad/test_hoop_job.py": 62,
   "engine/cad/test_hoop_signoff.py": 190,
   "engine/cad/test_fitting_signoff.py": 130,
-  "engine/cad/test_box_clasp_signoff.py": 630,
+  "engine/cad/test_box_clasp_signoff.py": 768,
   "engine/cad/test_bangle_signoff_undeclared.py": 224,
   "engine/cad/test_bangle_signoff.py": 878,
   "engine/cad/test_bangle_signoff_faults.py": 460
