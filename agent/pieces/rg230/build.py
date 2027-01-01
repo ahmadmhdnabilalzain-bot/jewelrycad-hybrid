@@ -334,7 +334,7 @@ BENCH = ('setter: the opening is 1.54 mm for a 1.50 mm stone; rub the lip over t
          'polish the inside of the band first, then the underside of the far curl, 0.04 mm above the finger: do not grind it',
          "file the band's front face flat below the far curl, before polishing",
          "where the front curl comes back to the collet, and under the far curl's stem: brush or thread, no wheel")
-LIGHTER = ('for the customer: this light version has a slimmer band and saves 0.05 g of gold (4.8 %); for daily wear the '
+LIGHTER = ('for the customer: this light version has a slimmer band and saves 0.05 g of gold (4.7 %); for daily wear the '
            'standard weight is advised',)
 
 
