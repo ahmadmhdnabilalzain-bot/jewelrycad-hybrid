@@ -92,6 +92,8 @@
   "engine/bench/test_sign_off_written.py": 143,
   "engine/bench/test_sizes.py": 0,
   "engine/bench/test_snap.py": 5,
+  "engine/bench/test_shut_opening.py": 170,
+  "engine/bench/test_under_stone.py": 102,
   "engine/bench/test_split.py": 329,
   "engine/bench/test_solids.py": 4,
   "engine/bench/test_start.py": 371,
