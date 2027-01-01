@@ -13,6 +13,8 @@ VALLEY = .1      # mm: knife valleys between locks hold investment and leave saw
 KEEP = [(4.8, -.3, -.7, 2.9), (.9, 1.92, 3.49, 2.), (.79, 1.9, -4.17, 2.)]      # place and radius, mm: the fan's rays, wide enough to cast, and the two eyes; not filled there, or every edge in them goes round. Everything else is filled, and the hand work is cut after it
 STEP = .044       # mm: under locks.HAND_OVER_STEP (.045)
 SCALE = .982      # size.py, metal.py
+LONG = 26.0      # mm, the ordered longest side: README "Size"; the museum's record says 25.4
+BAR = (-16.3, -1.94, -3.19), (-16.3, .67, 7.01), 2.       # the bar in the neck as delivered (compose.py's line x SCALE), and a cord: 2 mm is our choice, the museum names none
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:] = [os.path.join(HERE, '../../engine')]+[p for p in sys.path if os.path.abspath(p or '.') != HERE]      # this folder has a sculpt.py of its own that would hide the engine's
 import castability
 from bench import checklist, clay, locks
@@ -63,4 +65,4 @@ if __name__ == '__main__':
         r, _ = castability.analyse(metal.triangles, kind='ornament', karat=int(karat[:-1]), scale=1.); json.dump(r, open(f'{out}/{name}_casting.json', 'w'), indent=1, default=str); say('casting', r['verdict'])
         for k, v in r['checks'].items(): print(' ', k, v['verdict'], *(v.get('reasons') or [])[:4], sep=' | ')
         for w in r.get('karat_warnings') or []: print('  soft gold:', w['text'])
-    if what == 'sign': r = checklist.sign_off(metal, [], checklist.Order(kind='ornament', karat=karat, design=f'griffin head {name}'), f'{out}/{name}', photo_stones=[], remarks=(f'Patches under 0.5 mm are raised edges (eye rings, brow edges, crest point, ear edges): no wall behind them is thin. Polisher: spare the eye rings, they are 0.28 mm wide. The skin over the hollow is at least {HOLD[int(karat[:-1])]:.1f} mm everywhere.',)); say('castable', r['castable'], 'grams', r['grams']); print('failing', *r['failing'], 'notes', *r['notes'], sep='\n  ')
+    if what == 'sign': r = checklist.sign_off(metal, [], checklist.Order(kind='ornament', karat=karat, design=f'griffin head {name}', length_mm=LONG, crossbar=checklist.Crossbar(*BAR)), f'{out}/{name}', photo_stones=[], remarks=(f'Patches under 0.5 mm are raised edges (eye rings, brow edges, crest point, ear edges): no wall behind them is thin. Polisher: spare the eye rings, they are about 0.3 mm wide. The skin over the hollow is at least {HOLD[int(karat[:-1])]:.1f} mm everywhere.', f'Ordered at {LONG} mm, our size from the proportions in the photos: the museum gives 25.4 mm for this side.',)); say('castable', r['castable'], 'grams', r['grams']); print('failing', *r['failing'], 'notes', *r['notes'], sep='\n  ')
