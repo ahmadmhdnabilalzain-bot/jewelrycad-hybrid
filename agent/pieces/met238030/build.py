@@ -636,12 +636,12 @@ def stones() -> list[export.Stone]:
 def nostrils() -> m3.Manifold:
     """Pockets, not holes: the photo sees black in them, and the back photo no light. Their depth is decided."""
     smooth = m3.JoinType.Round                           # its edge under the wire's, half a millimetre of cheek outside it
-    drills = [m3.CrossSection([spline(mm(px), .06, True)], m3.FillRule.NonZero).offset(-.34, smooth).offset(.08, smooth)
+    drills = [m3.CrossSection([spline(mm(px), .06, True)], m3.FillRule.NonZero).offset(-.365, smooth).offset(.08, smooth)
               for px in traced.NOSTRILS]
     return union([d.extrude(7).translate((0, 0, 5)) for d in drills]) - beak_field().solid().translate((0, 0, -NOSTRIL))
 
 
-RIDGE_WIRE, NOSTRIL_WIRE = 0.46, 0.51                   # photo: 14-17 px; the nostrils' is a pocket's wall: half a millimetre, no less
+RIDGE_WIRE, NOSTRIL_WIRE = 0.46, 0.43                   # photo: 14-17 px; the nostrils' a little finer
 STRAP_END, STRAP_CROWN, VALLEY = 0.25, 0.03, 0.12         # mm its end is rounded; how round its top is; the solder in the groove. decided
 STRAP_FROM, STRAP_FILL = 1955, 3.6                      # photo: the row from which the two wires lie side by side; mm to one flat band
 
@@ -722,7 +722,7 @@ def beak() -> m3.Manifold:
     parts = [beak_field().solid(), *(wire(*line, RIDGE_WIRE) for line in apart)]
     parts += [ball(line[0], RIDGE_WIRE / 2) for line, _ in ridge_lines()] + [ridge_seam()]
     for px in traced.NOSTRILS:                     # in two halves that meet in its point: one skin round it would cross itself there
-        line, up = laid(Face(), spline(mm(px), .06, True), 0.10)
+        line, up = laid(Face(), spline(mm(px), .06, True), -.03)      # half sunk: standing free it was a pocket's wall of .42
         tip = int(np.argmin(line[:, 1]))
         line, up = np.roll(line, -tip, 0), np.roll(up, -tip, 0)
         line, up, top = np.vstack([line, line[:1]]), np.vstack([up, up[:1]]), int(np.argmax(line[:, 1]))
