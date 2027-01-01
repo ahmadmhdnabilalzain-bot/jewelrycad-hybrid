@@ -142,6 +142,18 @@ def test_a_bush_is_held_to_what_a_pin_is_held_to():
     assert nothing in alone, 'a pin without its bush: ' + alone
 
 
+def test_a_bush_closed_at_its_inner_end_stops_the_pin():
+    hollow = bushed() - block(-9.8, 9.8, 4, UNDER + 1, 8.2)            # as a cored box is: nothing behind the bush
+    pin, far = mesh(PINS[0][1]), 5.0
+    vent, floor = along_x(.25, -11, -9), along_x(1.67, -10.35, -9.85)
+    def goes(tube):
+        return swivel.slides_in(pin, [mesh(hollow), mesh(tube)], far)
+    assert goes(bush(-1)) == far, 'an open bush lets it into the box'
+    assert goes(bush(-1) + floor) <= .1 + 1e-9
+    assert goes(bush(-1) + floor - vent) <= .1 + 1e-9, 'a vent narrower than the pin still stops it'
+    assert goes(bush(-1) + floor - along_x(.65, -11, -9)) == far, 'a hole as wide as the bore does not'
+
+
 def test_the_bush_declaration_names_a_part_and_a_way():
     assert 'no bought part' in bush_said(bushes=(*FIXED, ('ghost', 'lasered')))
     assert 'fixed how' in bush_said(bushes=(FIXED[0], (BUSH[1], 'glued')))
