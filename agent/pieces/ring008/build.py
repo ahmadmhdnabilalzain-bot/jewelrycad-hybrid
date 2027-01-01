@@ -258,7 +258,8 @@ class SplitShank:
         if near and side < 0:                                    # this one stands over the far rail and on over the band
             rise = np.where(d > 7.3, along(d, TAIL), rise)
         wide = np.maximum(right - left, 0.0)
-        rise = ease(np.minimum(rise, 0.55 * wide / slants)) * np.sin(np.pi / 2 * np.clip((last - d) / 1.6, 0, 1))
+        full = 0.55 - (0.0 if near or side > 0 else 0.37) * k5(6.6, 7.6)     # low beside the tail: its foot must stay open for a printer
+        rise = ease(np.minimum(rise, full * wide / slants)) * np.sin(np.pi / 2 * np.clip((last - d) / 1.6, 0, 1))
         sunk = 0.03 * np.clip(-left / 0.05, 0, 1)
         past = d > last
         over = (left < 0) & ~past
@@ -383,7 +384,7 @@ def metal_and_stones(light: bool = False) -> tuple:
 
 
 BENCH = ('Grains raised by the setter with graver and beading tool, four a stone, out of the posts; no pusher. In the casting nothing '
-         'holds the stones yet. Tight stones: 2 and 10, at the two ends; in the standard version also 5, in the light one 7.',
+         'holds the stones yet. Tightest: stones 2 and 10, at the two ends of the field; the setter lines of the sheet name any other.',
          'The slots between the outer posts are about 0.25 mm wide: clean them by hand, so that none stays filled by chance.',
          'Finish: satin shoulders and rail walls, the two beads and the tops of the posts polished bright.',
          'The band is 1.05 thick at the back and 1.02 wide, a little heavier than the photo shows: under 1.0 a worn ring bends.')

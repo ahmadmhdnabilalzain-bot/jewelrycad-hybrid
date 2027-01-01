@@ -15,8 +15,8 @@ Times UTC, 31 Dec 2026, 4 cores. r6 and r7 left: their photos are lost.
 6. r3 droops, and no back lifts it. `worn.py` turned it about the post's root and knew no ear. `bench/lobe.py` has a 4 mm lobe, both
    turning points, the back (lobe thickness, give and play are our choices; no measured source found): 10.8 degrees standard, 12.1
    light, the same with a 5 mm nut and a 10 mm support back. 10.2 / 11.8 of it is the hoop turning on its own leaning post, as on
-   an axle. Limit 10: the photo's look is kept, the customer is told. New: the 11 mm post is 2 mm short for a 3 mm thick back.
-   N6, a signed stud: 10.5 to 18 with a 5 mm back, 6 to 11 with a 10 mm one, all by how soft the lobe is taken: no verdict.
+   an axle. Limit 10: the photo's look is kept, the order tells the customer. The post is 13 mm now: 11 was 2 mm short, and 13 is
+   unseen in both cameras. N6, a pair of signed studs: 6 to 19 by how soft the lobe is taken, no verdict, table in `n6-lean.md`.
 7. `tools/sign_record.py`: an old `data/proof/signed/<id>` of the same builder refuses a new signature as stale. Did: deleted it first.
 8. scrollband's own camera let the ring turn about the finger (8 px): four circles do not hold that. Found by a test on the girdle.
 9. rehearsal_r3: the museum's API refuses (403), its picture host does not; the 3255 px photo is CC0.
@@ -27,7 +27,7 @@ Times UTC, 31 Dec 2026, 4 cores. r6 and r7 left: their photos are lost.
 ## (b) Pieces
 | Piece | Standard | Light | State |
 |---|---|---|---|
-| ring008 | 2.035 g | 1.984 g (-0.05 g, 2.5 %) | shoulders redrawn on the joined list, both signed; new shape not judged; printers 9/10 |
+| ring008 | 2.037 g | 1.985 g (-0.05 g, 2.6 %) | shoulders redrawn on the joined list, both signed; new shape not judged; printers 10/10 |
 | scrollband | 9.669 g | 9.111 g (-0.56 g, 5.8 %) | redrawn, NOT signed yet: claws and seat still to do |
 | rehearsal_r3, the pair | 12.07 g | 10.51 g (-1.56 g, 13 %) | both signed; not judged; printers 3/10; droops 11 / 12 degrees |
 
