@@ -272,6 +272,10 @@ kinds:                         # keyed by a family or an id of taxonomy piece_ty
   anklet:
     design: ['agent/skills/judgement.md#The master''s check, one line a kind?Cufflinks, tie bar']
     skills: [agent/skills/clasps.md, agent/skills/necklaces.md, agent/skills/other_pieces.md, agent/skills/hang.md]
+  head_ornament:
+    design: ['agent/skills/other_pieces.md#Head: tiara, diadem, crown', 'agent/skills/other_pieces.md#Hair: comb and hairpin',
+             'agent/skills/other_pieces.md#Forehead ornament (tikka, mang tikka, head chain)']
+    skills: [agent/skills/other_pieces.md, agent/skills/wearing.md, agent/skills/weight.md, agent/skills/assembly.md]
   brooch:
     design: ['agent/skills/judgement.md#The master''s check, one line a kind?Brooch, master']
     closes:
