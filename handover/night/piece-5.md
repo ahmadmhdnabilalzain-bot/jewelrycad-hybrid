@@ -5,9 +5,9 @@
   failing. No wall under 0.25 mm, no metal counted twice, pin proved on both written files. Pictures in `agent/pieces/met238030/judge/`. Not judged on this build.
   Open: the beak is one severe mass (104 mm3), it needs its own feeder from inside; gaps down to 0.07 mm between ropes may fill.
 - **met238030, after judge-2's card**: all nine points changed, shown to the lead, **not signed again**; then the cups round the eyes drawn again as the lead asked; close-ups in judge/close_*.jpg. 23.83 g, light 21.36 g.
-- **met450957**: rebuilt whole, shown to the lead, **not signed**; sign_off.json, sheet and judge/A, B, C are of the old build, judge/ring_*.jpg of the new one.
-  26.50 g, light 25.32 g (4.5 % less). Walls under 0.25: 0.04 mm2 (was 8.2), light none. 1.1 mm behind the open loop (was 0.44). To do before signing: two
-  pegs of 0.12 mm where a hand meets the plate's edge; the size by girth on the sheet; NOTES, ELEMENTS.
+- **met450957**: rebuilt whole, the lead's seven points done, shown again, **not signed**; sign_off.json, sheet and judge/A, B, C are of the old build,
+  judge/ring_*.jpg and ring_stripes.png of the new one. 26.63 g, light 25.46 g (4.4 % less). Walls under 0.25: 0.15 mm2, light 0.12 (limit 0.25). No stray peg.
+  Hole table in its NOTES.md. To do before signing: the sign-off itself and the tests.
 - **N7**: last. Its two spring arms (0.5 mm, cast in place, 0.12 mm beside them) are to become hard sheet fitted after casting. At 0.7 mm an arm
   must be 10.1 mm long, not 8.55, to stay at 0.42 % strain.
 - Engine, own commit 5b261717: a band of an opaque banded agate in the ground's own colour is a note, no opening.

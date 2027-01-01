@@ -184,8 +184,8 @@ def band_distance(p):
     r_in, r_out, hw = (along(t, phi) for t in (R_IN, R_OUT, HALF_WIDTH))
     r_out = r_out - CROWN * np.minimum(np.abs(y) / hw, 1) ** 2
     top = z - PchipInterpolator(TOP_Y, TOP_Z)(np.minimum(np.abs(y), TOP_Y[-1]))        # one flowing edge, no corners
-    near = np.maximum(np.clip(1 + top / 1.3, 0, 1), np.clip((np.abs(y) - hw + .9) / .9, 0, 1) * np.clip((phi - 78) / 14, 0, 1))
-    r_in = np.minimum(r_in + .5 * near ** 2, np.maximum(r_out - .7, r_in))         # the edge rolls back from the finger, .7 of it left
+    near = np.maximum(np.clip(1 + top / 2.6, 0, 1), np.clip((np.abs(y) - hw + 1.6) / 1.6, 0, 1) * np.clip((phi - 78) / 14, 0, 1))
+    r_in = np.minimum(r_in + .75 * near ** 2, np.maximum(r_out - .6, r_in))         # the edge rolls back from the finger, .6 of it left
     r_out = np.maximum(r_out, r_in + .25)
     half = (r_out - r_in) / 2
     u, w = np.abs(r - (r_out + r_in) / 2) / half, np.abs(y) / hw
@@ -354,17 +354,17 @@ def band():
 
 # ---------------------------------------------------------------- the figures on the shoulders
 
-HEAD = np.array([11.75, -.15, 9.75])
+HEAD = np.array([11.6, -.15, 9.75])
 HEAD_HALF = np.array([2.1, 3.8, 4.8])
 CROWN_HALF = 3.15                     # the egg's half height above its middle: the cap ends under the table's dome
-TILT = 0.24                           # the face looks a little upwards: the chin stands out, the brow draws back
+TILT = 0.44                           # the face looks a little upwards: the chin stands out, the brow draws back
 HEAD_BACK = 10.1                      # mm from the finger's axis: the head's flat back
 CAP_LIFT = .32                        # the cap stands this much proud of the face under its brim
 
 
 def jaw(z):
     """The share of the egg's width left at height z over its middle: it draws in from the cheeks to a round chin."""
-    return 1 - .32 * np.clip(-np.asarray(z, float) / HEAD_HALF[2], 0, 1) ** 2
+    return 1 - .27 * np.clip(-np.asarray(z, float) / HEAD_HALF[2], 0, 1) ** 2
 
 
 def lean(sx, x, y, z):
@@ -427,8 +427,8 @@ def face(sx):
     for side in (1, -1):                                                       # the eye lies a little back, the cheek swells under it
         out.append(Stroke(Ball(spot(sx, side * 1.35, 9.2, .2), (.34, .95, .62)), 'cut', .3))
         out.append(Stroke(Ball(spot(sx, side * 1.5, 7.75, -.72), (.95, 1.1, 1.0)), blend=.5))
-    out.append(Stroke(Ball(spot(sx, 0, 6.1, -.62), (.8, .9, .62)), blend=.4))                              # the chin
-    out.append(drawn(sx, [(0, 9.9), (0, 9.2), (0, 8.6), (0, 8.05)], [(.2, .3), (.24, .26), (.34, .32), (.48, .4)], -.14, 'add', .3))
+    out.append(Stroke(Ball(spot(sx, 0, 6.25, -.6), (.8, 1.1, .8)), blend=.5))                              # the chin, round and broad
+    out.append(drawn(sx, [(0, 9.9), (0, 9.2), (0, 8.6), (0, 8.05)], [(.2, .3), (.24, .26), (.34, .32), (.46, .36)], -.14, 'add', .3))
     for side in (1, -1):
         def at(*q, k=side):
             return [(k * a, z) for a, z in q]
@@ -437,7 +437,7 @@ def face(sx):
         out.append(drawn(sx, at((.56, 9.14), (.9, 9.42), (1.4, 9.5), (1.85, 9.38), (2.2, 9.1)), [.1, .15, .17, .15, .1], -.06, 'add', .06))     # its lid
         out.append(drawn(sx, at((.66, 8.72), (1.1, 8.55), (1.6, 8.55), (2.1, 8.74)), [.07, .12, .12, .07], -.08, blend=.06))
         out.append(Stroke(Ball(spot(sx, side * 1.35, 9.06, .08), (.2, .2, .15)), 'cut', .04))                # the pupil
-    out.append(drawn(sx, [(-.66, 7.12), (0, 7.04), (.66, 7.12)], [.1, .17, .1], .1, blend=.04))
+    out.append(drawn(sx, [(-.66, 7.12), (0, 7.04), (.66, 7.12)], [.1, .17, .1], .06, blend=.04))
     return out
 
 
@@ -759,6 +759,10 @@ def patina() -> trimesh.Trimesh:
     return repair.from_manifold(man.scale((1, ALONG_FINGER, 1)).simplify(.0012))
 
 
+SIZE_LINES = ("size: a round ring mandrel reads 21.6 mm, US 12.3; the band is a D, as the museum's: 77.0 mm round on the inside, 23.6 mm "
+              'wide, so it has room at the sides and can turn on a round finger. Order by the mandrel',)
+
+
 def order(light: bool = False) -> Order:
     return Order('ring', karat='18k', colour='yellow', inner_diameter_mm=BORE_MM, design='met450957', opened_back=light)
 
@@ -768,7 +772,7 @@ def build(photo: Path, light: bool = False) -> Piece:
                    '0e250ea54e270fd5138c29d0c1b4800000000000024da249a233b0dbe054f1b4f14af15ab0c8e028c451c227124b20000')
     camera = Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])})
     metal = cast_solid(STEP_MM)
-    return Piece(lightened(metal) if light else metal, [], order(light), camera, [], plated=(('old_gold', patina()),))
+    return Piece(lightened(metal) if light else metal, [], order(light), camera, [], plated=(('old_gold', patina()),), remarks=SIZE_LINES)
 
 
 # ---------------------------------------------------------------- pictures and the sign-off

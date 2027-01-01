@@ -1,7 +1,7 @@
 """The ring's plate as one relief: how deep the metal lies under the flat face at every place of it.
 
-plate_lines.json holds the curves, each traced on the museum's photo laid flat (mm, x across the finger, y along it): the edges
-of the cut-back ground, the stems' long edge lines, the short accents, the openwork's bands, windows and cuts. Here they become
+plate_lines.json holds the curves, each traced on the museum's photo laid flat (mm, x across the finger, y along it): the
+fields' stems and round eyes, the openwork's bands, pits, light holes and cuts. Here they become
 depths, under the rules a caster and a graver need: LAND of metal stays between any two cuts."""
 from __future__ import annotations
 
@@ -174,9 +174,11 @@ def lights():
     return out
 
 
-def openwork(inside):
+@lru_cache(maxsize=1)
+def openwork():
     """The centre's metal without its cuts: one sheet of rolled leaves from the bands to the rim, pits sunk in it, a small hole in
-    the floor of those that show light, the loops and crossings standing in them."""
+    the floor of those that show light, the loops and crossings standing in them; and how far each place lies inside a hole."""
+    inside = mask(curve(LINES['quatrefoil'], True))
     pit, rings = np.zeros(X.shape, bool), [curve(ring, True) for ring in LINES['holes']]
     for ring in rings:
         pit |= mask(ring)
@@ -201,7 +203,8 @@ def openwork(inside):
         top[ok] = np.where(u < 1, c[i[ok], 3] - (.42 if stout else .2) * (1 - np.sqrt(np.clip(1 - u ** (2.6 if stout else 2.6), 0, 1))),
                            c[i[ok], 3] - (.42 if stout else .2) - side * (d[ok] - c[i[ok], 2]))
         high = np.maximum(high, top.reshape(X.shape))
-    return np.where((through > 0) & (high < PIT_DEEP + .35), OPEN, high)
+    way = np.minimum(through, (PIT_DEEP + .35 - high) * .6)                      # > 0 in a hole, and clear of the loops over it
+    return np.where(way > 0, OPEN, high), way
 
 
 def stems(room):
@@ -237,7 +240,7 @@ def drawing():
     ring = curve(LINES['quatrefoil'], True)
     q = mask(ring)
     out_ = far(~q)
-    lace = openwork(q)
+    lace, _ = openwork()
     spirals = []
     for m, r, n, hand, start in LINES['spirals']:
         t = np.linspace(0, 1, 260)
@@ -283,7 +286,7 @@ def above(face, under, spared, lift=.05):
     down through `under` in the windows. spared: places (x, y mask) other metal stands on, left whole."""
     import manifold3d as m3
     high, *_ = drawing()
-    high = gaussian_filter(np.maximum(high, under - face - .6), .7)
+    high = gaussian_filter(np.where(high < PIT_DEEP - .3, PIT_DEEP, high), .7)        # the holes are cut by themselves, with smooth walls
     use = (mask(np.asarray(SLAB) * 1.004) & ~spared)
     use = use[:-1, :-1] & use[1:, :-1] & use[1:, 1:] & use[:-1, 1:]                      # whole squares of the map
     use[1:-1, 1:-1] &= ~(use[1:-1, 1:-1] & ~(use[:-2, 1:-1] & use[2:, 1:-1] | use[1:-1, :-2] & use[1:-1, 2:]))
@@ -306,7 +309,9 @@ def above(face, under, spared, lift=.05):
     body = m3.Manifold(m3.Mesh64(points, faces.astype(np.uint64)))
     if body.status() != m3.Error.NoError or body.volume() <= 0:
         raise ValueError(f'the relief is not closed: {body.status()}, {body.volume():.3f}')
-    return body.simplify(.0018)
+    holes = [(c - 1 + .5) * MAP - HALF for c in find_contours(np.pad(openwork()[1], 1, constant_values=-1), 0) if len(c) > 8]
+    way = m3.CrossSection([eased(np.vstack([c, c[:1]]), .03) for c in holes], m3.FillRule.EvenOdd)
+    return body.simplify(.0018) + way.extrude(PIT_DEEP + .36 + face - under + .5).translate((0, 0, under - .5))
 
 
 def dark(under, band=.08):

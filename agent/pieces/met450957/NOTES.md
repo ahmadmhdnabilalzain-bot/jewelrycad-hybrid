@@ -2,11 +2,11 @@
 2. What the photos show: ELEMENTS.md. No stones. Ordinary Islamic goldwork, nobody's protected design. `photo.yaml` names the main view.
 3. Shoulders: each mark is read on view A, its depth on view W (`place`: a pixel and a distance from the axis). The lower hands
    lie 1.3 mm further in than the upper ones: only then do A and the main view agree.
-4. Plate: every leaf, ribbon, strand and line is drawn as a stroke in plate.py, lines 0.17 mm wide and 0.24 mm deep, no ridge under
-   0.25 mm; the photo gives only their course. The version before took the photo's dark places as one cut: judges read it as noise.
-   The sunk ground keeps its old gold (`patina`), else a mirror polish hides the scrolls. X bars and U hooks are flat sawn strips.
-5. The two near holes and the pair at (-5.1, 2.3), (5.1, 3.4) lean away from the camera: the photo sees gold in them (red over blue 4 to 9,
-   as inside the hoop; the cloth 1.4). All thirteen openings go through; that pair shows 0.42 mm2 each straight down.
+4. Plate (relief.py, plate_lines.json): the fields' stems are traced as raised, rounded bands on a punched ground 0.30 lower (ground 49 % of the
+   fields), one fine line on each broad stem, 11 round eyes; every field from its own photo. No ridge under 0.25 mm. The ground keeps its old
+   gold (`patina`). In the quatrefoil one sheet of rolled leaves runs 0.3 to 0.4 under the face out to the rim; pits 1.25 deep stand in it.
+5. Light comes through 18 small holes, each placed from a photo; table below. Wells that are dark in both views stay blind (upper left, left
+   lobe above, lower almond at both sides, lower right).
 6. The sign-off's hole check needs a plain background and the museum's cloth is none: `cut_photo.py` cuts it away by colour alone.
    Sign with that picture: `cut_photo.py sf48-154-10b.jpg cut.png`, then `tools/sign_record.py sign met450957=cut.png`.
 7. **Size of a D.** The size is the largest round circle that passes straight through, from the band's foot to the plate's underside:
@@ -23,12 +23,37 @@
    the plate (0.7 mm stays under the sunk ground). `shown_loss` finds nothing. No more is hidden: deeper beds show through the lace, a
    hollow behind the heads shows past the hands (1 mm2) and weakens what carries the plate.
 10. Decided, not seen: the second shoulder equals the photographed one; the hoop's lower chasing is mirrored; the inside is plain.
-11. Still differs, worst first: the original is worn and hand-uneven all over, the build crisp; its knobs are flatter and nicked, the
-   build's round; the walls of its openings look deeper; its nose is longer and the left half of its cap more worn away.
+11. Still differs, worst first: the original is worn and hand-uneven all over, the build crisp; its faces are nicked and their left eye lower;
+   the photo's mouth has a scratch at each corner (drawn, it read as a fang: left out); the holes' walls are straight, the original's ragged.
 12. Judged before: SAME PIECE yes, luxury not yet, on the version before this one. **This build is not judged yet.**
 13. The inner corner behind each head shows from below, inside the ring, as a plain block; no photo shows that place.
 
-**Signed**, both weights, nothing failing: standard 25.90 g, light 24.70 g (1.20 g, 4.6 % less), 18k, 29.14 x 22.03 x 27.73 mm, one casting, no
-moving part. 9 of 10 printers (one refuses 0.13 mm details), 10 of 10 casting machines. Told, not refused: 12 mm2 of slits from
-0.15 mm that may fill, 6 masses that need their own feeder (light 7 to 8), one tip of 0.23 mm in the light one's reading.
-Pictures of the written STL in `judge/`: A photo and gold, B free sides, C matt; B_light the light version; the spec sheets.
+**Not signed in this state.** sign_off.json, sheet.jpg, judge/A, B, B_light, C and the spec PDFs are of the signed build before; judge/ring_*.jpg and
+judge/ring_stripes.png are of this one: standard 26.63 g, light 25.46 g (1.17 g, 4.4 % less), 30.1 x 22.3 x 27.4 mm; walls under 0.25 mm: standard 0.15 mm2 on
+three places, light 0.12 on two (limit 0.25), thinnest 0.15 mm where the band's end meets an elbow; no stray peg; finger hole 21.6 mm; `shown_loss` finds nothing. The chin stands 0.5 mm further out than in the signed build, as
+48.154.10 shows it from above; no museum width is on file here to hold 30.1 mm against.
+
+Holes: photo = open area in sf48-154-10b laid flat (seen at a slant, so smaller than straight down); ours = straight down; off = between the middles, mm.
+
+| Hole | photo x, y | photo mm2 | ours x, y | ours mm2 | ours narrowest | off |
+|---|---|---|---|---|---|---|
+| top lobe, left | -2.76, 6.60 | 0.56 | -2.76, 6.48 | 0.98 | 0.84 | 0.10 |
+| top lobe, right | 2.69, 6.81 | 0.51 | 2.75, 6.78 | 0.90 | 1.06 | 0.05 |
+| top crescent | by eye | - | 0.59, 8.52 | 0.66 | 0.74 | - |
+| upper almond, top | -0.04, 6.51 | 0.51 | -0.04, 6.43 | 0.92 | 1.00 | 0.06 |
+| upper almond, left | -1.25, 5.02 | 0.09 | -1.19, 4.65 | 0.49 | 0.56 | 0.44 |
+| upper almond, right | 0.96, 4.84 | 0.67 | 1.07, 4.71 | 0.74 | 0.66 | 0.17 |
+| upper almond, foot | -0.27, 3.49 | 0.37 | -0.15, 3.29 | 0.65 | 0.86 | 0.22 |
+| right lobe, upper | 3.56, 1.58 | 0.22 | 3.60, 1.44 | 0.59 | 0.74 | 0.10 |
+| right lobe, slot | 2.71, 0.17 | 0.28 | 2.83, -0.13 | 0.73 | 0.71 | 0.33 |
+| right lobe, under the loop | 2.16, -1.25 | 0.17 | 2.31, -1.56 | 0.57 | 0.67 | 0.27 |
+| right lobe, far | 6.69, 1.11 | 0.95 | 6.78, 1.10 | 1.26 | 0.81 | 0.05 |
+| left lobe, slot | -3.45, -0.61 | 0.15 | -3.16, -0.75 | 0.77 | 0.67 | 0.28 |
+| left lobe, under the loop | -2.88, -2.05 | 0.05 | -2.81, -2.41 | 0.63 | 0.75 | 0.37 |
+| left lobe, far | -7.15, -0.28 | 0.26 | -6.97, -0.46 | 0.54 | 0.50 | 0.22 |
+| lower almond, top | -0.33, -1.28 | 0.26 | -0.05, -1.50 | 0.64 | 0.86 | 0.36 |
+| lower almond, foot | by eye | - | -0.01, -4.44 | 0.55 | 0.77 | - |
+| lower lobe, left | by eye | - | -2.21, -5.81 | 0.56 | 0.84 | - |
+| upper right | by eye | - | 5.17, 3.89 | 0.58 | 0.69 | - |
+
+The signed build before this one: standard 25.90 g, light 24.70 g.
