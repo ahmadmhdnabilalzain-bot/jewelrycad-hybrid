@@ -550,10 +550,11 @@ def round_line(radius: float, step: float = ROPE_STEP) -> np.ndarray:
 
 
 SHELLS, FIRST = 17, 92.0                                # photo: shells of the setting, one of them at 92 degrees on both eyes
-SHELL_IN, SHELL_CUSP, SHELL_BACK = 3.90, 4.66, 4.93    # photo: mm from the middle to a lip's front, to the point between two, to the back
-LIP = 0.135                                             # half its top, mm: a narrow light line, over the 0.25 a wall casts at; it widens to .30 and more below. decided
+SHELL_IN, SHELL_CUSP, SHELL_BACK = 3.90, 4.66, 4.88    # photo: mm from the middle to a lip's front, to the point between two, to the back
+LIP = 0.215                                             # half its top, mm: wax casting asks 0.40 (0.43 leaves room for how the samples fall); it widens below. photo: broad lips
 LIP_DRAFT, LIP_HIGH, LIP_LEAN = 0.20, 0.95, 0.10        # mm a side per mm down; its middle over the stone's edge; its fall to the rope. decided
 SHELL_DEEP, SHELL_ROUND = 0.50, 0.26                    # mm of the hollow, and of the round at its floor. decided
+SHELL_OUT = 5.10                                        # mm: where the frill ends behind, against the rope: its back wall is 0.40 thick
 SHELL_GRID = 0.03                                       # mm
 
 
@@ -596,9 +597,9 @@ def frill(eye_: int) -> m3.Manifold:
         wall = np.where(z < high, lip, np.hypot(lip, z - high)) - half
         floor = np.maximum(z - high + SHELL_DEEP, ahead - half)
         d = np.minimum(wall, floor) - np.maximum(SHELL_ROUND - np.abs(wall - floor), 0) ** 2 / (4 * SHELL_ROUND)
-        return np.maximum.reduce([d, BASE - z, r - 5.05])
+        return np.maximum.reduce([d, BASE - z, r - SHELL_OUT])
 
-    box = [[-5.1, -5.1, SEAT + BASE - .05], [5.1, 5.1, SEAT + 1.3]]
+    box = [[-5.15, -5.15, SEAT + BASE - .05], [5.15, 5.15, SEAT + 1.3]]
     return seats.trimesh_to_manifold(forms.solid((forms.Stroke(forms.Shape(metal, box)),), SHELL_GRID))
 
 
@@ -1064,7 +1065,7 @@ def seated(whole: m3.Manifold) -> m3.Manifold:
 LEDGE, LEDGE_WIDE = 1.2, 4.0                            # mm: how thick, and wider than a pad. decided
 
 
-CUPS = 0.27                                             # mm: the thinnest wall of the shells' cups, as drawn. measured
+CUPS = 0.32                                             # mm: the thinnest of the shells' cups, where a lip runs out over the stone; elsewhere 0.40. measured
 
 
 # ---------------------------------------------------------------- the casting
@@ -1162,7 +1163,7 @@ LEAN = {'MALLOC_ARENA_MAX': '2', 'MALLOC_TRIM_THRESHOLD_': '65536', 'MALLOC_MMAP
 REMARKS = (
     'made in this order: 1 print the pattern in wax and cast it in one piece; 2 solder the hinge and the catch to their pads; 3 anneal and quench, for the two lips behind '
     'the stones; 4 matt the sheets, burnish the wires; 5 rivet the hard pin stem; 6 set the two stones from behind; 7 bend each lip over its stone; '
-    '8 blacken the recesses with a cold blackening for gold, dabbed on and kept off the agate, which is porous, and rub the raised parts bright',
+    '8 blacken the recesses with a cold blackening for gold, dabbed on and kept off the agate, which is porous, and rub the raised places bright',
     'pattern: in wax only, on a Solidscape of the S300 series, a ProJet MJP 2500W or a Flashforge WaxJet WJ530. Resin printers do not take this piece: between the strands where ropes '
     'meet there are slits down to 0.03 mm that close in resin',
     'stones: two banded agate cabochons 8.0 mm, flat back, high dome of 4.0 mm (decided: the photo gives no height), dark middle, ordered to size. Hinge and catch are soldered first; swing the pin open. The stones go in from the back of the head, through an 8.08 mm channel, '
@@ -1172,7 +1173,8 @@ REMARKS = (
     'bending, about 24 % stretch, and quench; do it before the stones go in. Turn it in over the back with a burnisher, a little at a time and from opposite sides, until it lies 0.23 mm over the stone all round, no further (the stretch is by formula, not tried). '
     'No torch, no laser, no solder once the stones are in. Do a trial on a spare stone. To take a stone out, lift the lip from behind with a thin blade; '
     'bent back and forth it hardens and may crack: anneal it while the stone is out',
-    'the thinnest gold, 0.27 mm, is at the tops of the shells round the stones: no polishing there, only a light hand burnish. '
+    'thinnest gold: the walls of the shells round the stones are 0.40 mm and run out to 0.32 at small places where their lips lie over the stone; the wire round a nostril '
+    'is 0.29 to 0.31 at one place. No polishing there, only a light hand burnish. '
     'The bowl of the head itself is 0.68 mm thick in the standard weight and 0.55 mm in the light one; its thinnest place is behind one nostril, '
     '0.53 and 0.52 mm; beside the stones it is cut back for the lips',
     'finish, in this order: etch or fine blast the sheets matt first, then brush or hand-burnish only the tops of ropes, wires, lips and '
