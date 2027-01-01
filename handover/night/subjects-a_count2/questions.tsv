@@ -1,0 +1,41 @@
+id	subject	level	kind	castg	question
+N01	photo	C	name	0	she sent a mirror selfie wearing her friend's arabic name necklace and wants the same. anything i should check before i trace the letters off it?
+N02	photo	C	solitaire	0	all her pictures are straight from the top. how do i decide how high the stone should sit?
+N03	photo	C	bangle	0	the pic shows a closed bangle and i can't see any hinge or clasp. how do i work out if it opens or just slides over the hand?
+N04	photo	C	eternity	0	photo only shows the front of the ring. how can i tell if the stones go all the way round or only half?
+N05	photo	U	toi	0	in the shop's picture the metal looks kind of peachy. how do i know if it's rose gold or just yellow gold under warm lights?
+N06	photo	U	chain	0	can i work out the necklace length from a photo of a model wearing it, or do i measure something on the customer instead?
+N07	photo	U	chand	0	from one still picture of these big chandelier earrings, how do i decide which parts should swing and which are fixed?
+N08	photo	U	halo	0	the middle looks like one big diamond in her picture but might be lots of small ones packed together. what gives it away?
+N09	photo	U	figring	1	customer brought a photo of a famous brand's animal ring and wants it exactly. can we copy it or what should i change?
+N10	photo	R	signet	0	he sent a photo of a wax seal on an old letter and wants the ring that made it. do i carve it as it looks or reversed?
+N11	enamel	C	enamelr	0	which silver should i use if the piece is getting hot enamel, is normal 925 ok?
+N12	enamel	C	pendant	1	how thick do the little walls between the colours need to be on a cast piece so they don't disappear in polishing?
+N13	enamel	C	enamelr	0	the cold enamel on a ring we delivered two months ago has gone yellow and is lifting at the edges. what went wrong and how do i redo it?
+N14	enamel	C	bangle	0	can i put an enamel bangle in the ultrasonic and steamer like everything else?
+N15	enamel	U	charm	0	can we gold plate or rhodium a piece after it's been enamelled, or will the bath wreck the colour?
+N16	enamel	U	pendant	0	the transparent green came out of the kiln milky and cloudy. why?
+N17	enamel	U	enamelr	1	customer wants half a ring in white enamel and it cracked when it cooled, twice. what in the model should i change?
+N18	enamel	U	solpend	0	she wants her kids' faces painted in enamel inside a pendant. is that something we fire or send out, and does it need glass over it?
+N19	enamel	U	stud	0	one enamel earring got damaged and we're remaking it, how do i get the blue to match the old one?
+N20	enamel	R	cuff	0	what's the wavy engine pattern you see shining under old enamel, and can we get that look from a CAD model?
+N21	region	C	pendant	0	indian family ordering a mangalsutra, what has to be on it and does the design change by community?
+N22	region	C	gulfn	0	customer from the gulf asks for the weight in tola and another in mithqal. how many grams is each?
+N23	region	C	bangle	0	what stamp should i expect on 22k indian bangles, and what do the numbers and that code mean?
+N24	region	U	pendant	0	tourist wants her name in a pharaoh cartouche. do hieroglyphs spell it letter by letter and which way do they read?
+N25	region	U	bangle	0	lebanese lady asks for mabroumeh bracelets. what are they and how are they made?
+N26	region	U	turkb	0	what's the trabzon hasir bracelet, can we do it in CAD and cast it or not?
+N27	region	U	brooch	0	algerian or moroccan customer wants the pair of triangle silver pins with a chain between. what are they and how are they worn?
+N28	region	U	islamicp	0	she's worried about wearing an Allah pendant in the bathroom and about it flipping on the chain. is there a design way round that?
+N29	region	C	pendant	0	client wants a navratna pendant. is there a fixed order for the nine stones or can i arrange them by colour?
+N30	region	R	gulfn	0	egyptian bride's mum asks for a kirdan. what is it and how is it different from a kholkhal?
+N31	weight	C	band	1	same ring file, how much more will it weigh in 21k than in 18k?
+N32	weight	C	pavering	0	i have the mm sizes of all the little round stones, how do i get the total carats for the quote?
+N33	weight	C	bangle	0	final piece came out 1.4 grams over what we quoted. do we charge her for it?
+N34	weight	C	band	0	she's trading in old gold against the new ring. what do i take off before giving her a value?
+N35	weight	C	stud	0	for tiny light pieces per gram making charge barely covers the work. how should i price them?
+N36	weight	U	hoop	1	how much lighter will chunky hoops be if we make them hollow, and what wall is safe?
+N37	weight	U	link	0	wants a light cuban chain look on a budget. how low can the weight go before it kinks or breaks?
+N38	weight	U	engband	0	ring needs to go up three sizes, how much gold gets added and what do i charge for it?
+N39	weight	U	gulfn	0	her budget is fixed at a certain gold weight for the whole set. how do i split it between necklace, earrings, ring and bracelet?
+N40	weight	R	figpend	1	the software gives volume in cubic mm. what do i multiply by to get grams in 18k, 21k and silver?
