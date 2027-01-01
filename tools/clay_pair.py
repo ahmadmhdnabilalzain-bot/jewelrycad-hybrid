@@ -18,6 +18,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'engine'), str(ROOT / 'tools')]
+import preprocess
 from bench import trace
 
 FLAT_UP = 0.3               # mm over the field that both pictures are unrolled at: about the middle of a low relief
@@ -72,7 +73,7 @@ def crop(photo, metal, cam, box, scale: int = 6) -> list[Image.Image]:
     x0, y0, x1, y1 = box
     size = int((x1 - x0) * scale), int((y1 - y0) * scale)
     to = lambda uv: (uv - [x0, y0] + 0.5) * scale - 0.5
-    return [Image.open(photo).convert('RGB').crop(tuple(int(b) for b in box)).resize(size, Image.Resampling.BICUBIC),
+    return [preprocess.open_photo(photo).convert('RGB').crop(tuple(int(b) for b in box)).resize(size, Image.Resampling.BICUBIC),
             *drawn(metal, cam, to, size[::-1])]
 
 
