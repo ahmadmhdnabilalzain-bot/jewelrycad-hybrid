@@ -3,10 +3,10 @@ make: 1
 mirrored: no
 karat: 18k yellow
 castings:                                          # numbered as the files are; file: what its name begins with after "met446732 "
-  - {id: short half, file: PART 1 OF 4 short half with the left head, say: 'the short half: pierced tube with the left head', g: 23.6, g_light: 20.7}
-  - {id: long half, file: PART 2 OF 4 long half with the right head, say: 'the long half: pierced tube with the right head', g: 33.4, g_light: 30.0}
+  - {id: short half, file: PART 1 OF 4 short half with the left head, say: 'the short half: pierced tube with the left head', g: 23.5, g_light: 20.6}
+  - {id: long half, file: PART 2 OF 4 long half with the right head, say: 'the long half: pierced tube with the right head', g: 33.2, g_light: 29.8}
   - {id: clasp pin, file: PART 3 OF 4 clasp pin, say: 'the clasp pin: a button, a square under it, a shaft; its thread is cut at the bench', g: 0.32, g_light: 0.32}
-  - {id: clasp ball, file: PART 4 OF 4 clasp ball, say: 'the ball that screws on the pin; centre mark for the drill', g: 0.40, g_light: 0.40}
+  - {id: clasp ball, file: PART 4 OF 4 clasp ball, say: 'the ball that screws on the pin; centre mark for the drill', g: 0.39, g_light: 0.39}
 not_cast:
   - id: hinge pin
     say: the hinge's pin

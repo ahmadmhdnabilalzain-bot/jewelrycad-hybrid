@@ -3,10 +3,10 @@ make: 1
 mirrored: no
 karat: 18k yellow
 castings:                                          # numbered as the files are; file: what its name begins with after "met451447 "
-  - {id: left, file: PART 1 OF 4 left, say: 'the long left half: hollow hoop, its front knuckles and granulated clasp plate', g: G_LEFT, g_light: L_LEFT}
-  - {id: right, file: PART 2 OF 4 right, say: 'the right half: the other clasp plate with its bosses, and the collar for the rear pin', g: G_RIGHT, g_light: L_RIGHT}
-  - {id: front pin, file: PART 3 OF 4 pin_front, say: 'the front pin: slit foot with a springing leaf, lugs, a granulated cap at either end', g: G_FRONT, g_light: G_FRONT}
-  - {id: rear pin, file: PART 4 OF 4 pin_rear, say: 'the rear pin: one lug, a granulated dome', g: G_REAR, g_light: G_REAR}
+  - {id: left, file: PART 1 OF 4 left, say: 'the long left half: hollow hoop, its front knuckles and granulated clasp plate', g: 197.3, g_light: 186.7}
+  - {id: right, file: PART 2 OF 4 right, say: 'the right half: the other clasp plate with its bosses, and the collar for the rear pin', g: 111.1, g_light: 107.2}
+  - {id: front pin, file: PART 3 OF 4 pin_front, say: 'the front pin: slit foot with a springing leaf, lugs, a granulated cap at either end', g: 6.1, g_light: 6.1}
+  - {id: rear pin, file: PART 4 OF 4 pin_rear, say: 'the rear pin: one lug, a granulated dome', g: 2.0, g_light: 2.0}
 not_cast: []                                       # no bought part, no wire, no stone: every wire, bead and granule is part of a casting
 washing_out:                                       # the investment has to leave every hollow before anything is put together
   - {casting: left, where: 'the hoop and the sleeves, the domes, the four knuckles', way_out: 'the open end of the hoop, the pins'' bores, a drain behind every boss and two in each dome', ask: the caster confirms that it washes out}
@@ -23,7 +23,7 @@ before_it:
 closing:
   catch: a pin with a quarter turn and a click
   how: 'to open: turn the front pin a quarter turn past its click and draw it out upwards; the halves swing 45 degrees about the rear pin. To close: the pin in, turn it back until it clicks'
-  opening: MOUTH                                   # the way in for the arm
+  opening: 45                                      # the way in for the arm
 finish:
   brush_or_magnetic: everything                    # no wheel: it takes the granules off
   by_hand: 'the plain collars and the rims of the cups: a felt point'
