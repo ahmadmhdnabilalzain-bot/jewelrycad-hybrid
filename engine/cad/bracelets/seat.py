@@ -190,14 +190,21 @@ def basket(shape: str, L: float, W: float, karat: int = 18, material: str = "dia
         foot, knee, top = ((*foot, z_low - FRAME_T + claw / 2), (*centre, -0.4), (*centre, CLAW_OVER))
         parts.append(_claw(foot, knee, top, claw / 2))
     # the library's seat, not a copy of the gem: it leaves the seat record bench.gem_fit holds the stone against
-    girdle = H.girdle_z(shape, W) + H.proportions(shape, W)["girdle"] / 2
-    cut = H.seat_cutter(shape, L, W, depth + 1.0, fit=BASKET_FIT, hole_ratio=None)
-    metal = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add) - cut.translate([0, 0, -girdle])
+    metal = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add) - cutter(stone)
     bodies = [b for b in metal.decompose() if b.volume() > 0.05]
     if len(bodies) != 1:
         raise BraceletError(f"seat: the basket for {stone.name} is {len(bodies)} bodies")
     bb = metal.bounding_box()
     return Basket(bodies[0], stone, max(-bb[0], bb[3]), max(-bb[1], bb[4]), bb[2], bb[5])
+
+
+def cutter(stone: E.Stone) -> m3d.Manifold:
+    """The seat a basket cuts for `stone`, at the origin."""
+    L, W = stone.dims
+    girdle = H.girdle_z(stone.shape, W) + H.proportions(stone.shape, W)["girdle"] / 2
+    depth = E.CUTS.get(stone.shape, E.CUTS["round"])[3] * W
+    cut = H.seat_cutter(stone.shape, L, W, depth + 1.0, fit=BASKET_FIT, hole_ratio=None)
+    return cut.translate([0, 0, -girdle])
 
 
 def placed(b: Basket, x: float, y: float = 0.0, z: float = 0.0, turn_deg: float = 0.0) -> tuple:

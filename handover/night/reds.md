@@ -57,3 +57,6 @@ NUMBA_CPU_NAME=haswell`)
 - Plain 1.3 band light: 4.5 -> 1.8 deg. Light bangle's 0.23 "skin" was castings cut by removed metal (flaps).
 - pave_dome "slits": closed, nothing changed. Seat session's meridional cuts at US 6 (0.404 x 0.007) reproduced; they lie
   on the joint of two liner pieces (a 0.007 width step, metal on one side only) and vanish 0.002 deg to either side.
+- Hinged bangle (1 January, not mended, lead's word "no change now"): it casts its box clasp tongue at every karat
+  (`box_clasp(made=False)`). `measured_apart` says the cast tongue does not hold at 14k, 21k and 22k; the line and
+  tennis bracelets there now get the sheet tongue, the bangle does not.
