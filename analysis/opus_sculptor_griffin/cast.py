@@ -24,16 +24,20 @@ def pinch(f, lo):
         h = reach+.5+4*even; a = np.maximum(np.round((np.array(c)-h-lo)/STEP).astype(int), 0); s = tuple(slice(i, i+int(2*h/STEP)) for i in a); g = f[s]; y = np.stack(np.meshgrid(*[l+(i+np.arange(n))*STEP for l, i, n in zip(lo, a, g.shape)], indexing='ij'), -1)
         w = np.clip((reach+.5-np.linalg.norm(y-c, axis=-1))/.5, 0, 1); w = w*w*(3-2*w); add = np.maximum(g-nd.gaussian_filter(g, even/STEP), 0)*w; skin = np.abs(g) < .04; print('pinch filled, most at the skin %.3f mm' % add[skin].max()); f[s] = g-add
 HOLD = {18: .5, 22: .6}      # mm, by karat: the hollow stays this far from the finished, cut outside, whatever was cut there
-def hold(f, lo, work, least):
+# place, reach, mm: here the light version keeps the standard one's wall, .1 mm more, inside only; the sign-off refused the hollow's pocket in the right ear's root as too deep for its width (2.08, 2 allowed) and a nick at its narrow end in the beak's tip
+STOUTER = {'18k_light': [((-1., 6.5, 5.4), 1.7, .1), ((6.2, -2.8, -.3), .9, .1)]}
+def hold(f, lo, work, least, stouter=()):
     """Metal only inside: where the hollow comes nearer than `least` to the outside as it is after the last cut, it gives way. On every second cell, blended; not in the neck's mouth nor between the lips, where the hollow opens, and not in the outer .3 mm."""
     z = np.load(os.path.join(work, 'closed.npz')); c, cs, cl = z['f'], float(z['step'])*SCALE, z['lo']*SCALE; c = nd.distance_transform_edt(c < 0, sampling=cs).astype(np.float32); g = f[::2, ::2, ::2]; h = 2*STEP; x = [lo[d]+np.arange(g.shape[d])*h for d in range(3)]
     deep = np.stack([nd.map_coordinates(c, np.stack(np.broadcast_arrays((q-cl[0])/cs, ((x[1]-cl[1])/cs)[:, None], ((x[2]-cl[2])/cs)[None])), order=1, mode='nearest') for q in x[0]]).astype(np.float32); del c
     near = nd.distance_transform_edt(~((g > 0) & (deep < .25)), sampling=h).astype(np.float32)-h/2      # from the outside's air
     w = np.clip((deep-.3)/.1, 0, 1)*np.clip((x[0]+14.2)/.8, 0, 1)[:, None, None]; lips = np.clip((x[0]+2.5)/.8, 0, 1)[:, None]*np.clip((-1.2-x[1])/.8, 0, 1)[None]; w *= 1-lips[..., None]
     add = nd.gaussian_filter(np.maximum(g-(near-least), 0)*w*(near < least+.1), .7).astype(np.float32); inner = (np.abs(g) < h/2) & (deep > .3); print('inside held %.2f mm from the cut outside: moved at most %.3f mm' % (least, add[inner].max()), flush=True)
+    for c, reach, more in stouter:
+        far = np.sqrt((x[0]-c[0])[:, None, None]**2+(x[1]-c[1])[None, :, None]**2+(x[2]-c[2])[None, None]**2); k = np.clip((reach+.8-far)/.8, 0, 1)*np.clip((deep-.3)/.1, 0, 1); add += (more*k*k*(3-2*k)).astype(np.float32); print('stouter inside at', c, 'moved %.3f mm' % add[inner & (far < reach)].max(), flush=True)
     for i in range(0, len(f), 24):
         k = np.arange(i, min(i+24, len(f)))/2; a = nd.map_coordinates(add, np.stack(np.broadcast_arrays(k[:, None, None], (np.arange(f.shape[1])/2)[None, :, None], (np.arange(f.shape[2])/2)[None, None])), order=1, mode='nearest'); f[i:i+24] -= a
-def form(n_, karat=18):
+def form(n_, karat=18, stouter=()):
     """The cast field as the bench's clay, at the final size, cut to its box. Capped at .6 mm: locks.finish resamples it by a cubic, which rings at the jump beside the bar and left a loose body in the empty neck."""
     z = np.load(n_); g, step, lo = z['f'], float(z['step']), z['lo']; a, b = (q(np.argwhere(g < .3), 0) for q in (np.min, np.max)); a = np.maximum(a-3, 0); b = np.minimum(b+4, g.shape)
     f = (np.clip(g[tuple(slice(i, j) for i, j in zip(a, b))], -.6, .6)*SCALE).astype(np.float32); g = nd.gaussian_filter(f, VALLEY/(step*SCALE)); k = np.argwhere(np.abs(f) < .3); y = (np.array(lo)+(a+k)*step)*SCALE; z = np.load(os.path.join(os.path.dirname(n_), 'marks.npz')); eyes = [(*(q[:, :3].mean(0)*SCALE), 2.) for q in z['ways'][z['hoops']]]; w = np.zeros(f.shape, np.float32); w[tuple(k.T)] = np.min([np.clip((np.linalg.norm(y-q[:3], axis=1)-q[3])/.4, 0, 1) for q in KEEP+eyes], 0); g = f+(g-f)*w; d = f-np.minimum(f, g); skin = np.abs(f) < .04; print('valleys filled, mm at the skin: 99 %% %.3f, most %.3f' % (np.percentile(d[skin], 99), d[skin].max()), flush=True); f = np.minimum(f, g)      # metal is added where the evened skin lies outside, at the bottom of valleys; ridges and planes stay
@@ -50,7 +54,7 @@ def form(n_, karat=18):
             if not len(k): continue
             y = np.array(lo)+(k+[i, 0, 0])*STEP; w = np.min([np.clip((tree.query(y, distance_upper_bound=.7, workers=-1)[0]-.35)/.3, 0, 1)]+[np.clip((np.linalg.norm(y-q[:3], axis=1)-q[3])/.4, 0, 1) for q in KEEP+eyes], 0); old = g[tuple(k.T)]; g[tuple(k.T)] = (old+(soft[i:i+24][tuple(k.T)]-old)*w).astype(np.float32)
     pinch(out, np.array(lo))
-    hold(out, np.array(lo), os.path.dirname(n_), HOLD[karat])
+    hold(out, np.array(lo), os.path.dirname(n_), HOLD[karat], stouter)
     return clay.Clay(out, lo, STEP)
 if __name__ == '__main__':
     what, work, name, karat, out = sys.argv[1:6]; os.makedirs(out, exist_ok=True); t = time.time(); stl = f'{out}/{name}.stl'
@@ -59,7 +63,7 @@ if __name__ == '__main__':
         def sweep():      # each round of facets.even leaves a whole mesh in a reference cycle, and Python's collector does not know how big it is: 14 GB and killed without this
             while True: time.sleep(3); gc.collect()
         threading.Thread(target=sweep, daemon=True).start()
-        f = form(f'{work}/cast_{name}.npz', int(karat[:-1])); np.savez(f'{work}/metal_{name}.npz', f=f.field, step=f.step/SCALE, lo=np.array(f.lo)/SCALE); say('grid', f.field.shape, 'step', f.step); metal, report = locks.finish(f); say('locks.finish', report, 'closed', metal.is_watertight, 'size', metal.extents.round(2)); metal.export(stl); sys.exit()
+        f = form(f'{work}/cast_{name}.npz', int(karat[:-1]), STOUTER.get(name, ())); np.savez(f'{work}/metal_{name}.npz', f=f.field, step=f.step/SCALE, lo=np.array(f.lo)/SCALE); say('grid', f.field.shape, 'step', f.step); metal, report = locks.finish(f); say('locks.finish', report, 'closed', metal.is_watertight, 'size', metal.extents.round(2)); metal.export(stl); sys.exit()
     metal = trimesh.load(stl)
     if what == 'check':
         r, _ = castability.analyse(metal.triangles, kind='ornament', karat=int(karat[:-1]), scale=1.); json.dump(r, open(f'{out}/{name}_casting.json', 'w'), indent=1, default=str); say('casting', r['verdict'])
