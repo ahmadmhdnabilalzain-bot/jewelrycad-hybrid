@@ -31,8 +31,8 @@ SLOT_HALF_X, SLOT_Z = 2.4, (-1.5, 0.15)        # the tongue's cavity
 DRAIN_Y = (0.6, 1.8)                          # its way out through the floor, past the tongue's end (0.05 when shut)
 # The box is a shell, cored from the wrist side: as a block it counted 16 feeders on one reading and 17 on the next.
 WALL, GUIDE, ROOF_Z = 1.0, 0.7, 0.4            # its outer walls, the two ribs that guide the tongue, the cores' depth
+SHELF = 0.7                                   # of metal left between that core and the spring's room
 ROUND, BREAK = 0.5, 0.2                      # the openings' corners; their edge at the wrist is broken
-ROOT_X = -5.2                                 # the spring's root stays solid up to here
 LEAF, LEAF_Z = 0.5, (-1.4, -0.5)              # the folded tongue: two leaves, 0.4 apart
 TONGUE_TIP, SHUT_Y = -3.4, -3.35              # the tongue's end; how far off the box's origin the tongue lies when shut
 # The catch, hidden under the box: the front strip of its floor is the spring. It is joined at its left end, carries a step
@@ -155,12 +155,15 @@ def _ruby_box() -> m3d.Manifold:
     cuts = [cavity, _opening((-SLOT_HALF_X, SLOT_HALF_X), DRAIN_Y, SLOT_Z[0] + .1)]
     for x in STONE_AT:
         cuts.append(cabochon_cut((STONE_L, STONE_W), _stone_frame(x)))
+        through = m3d.CrossSection([export._outline('oval', STONE_L, STONE_W, 160).tolist()]).scale((seats.RULES['hole_ratio'],) * 2)
+        deep = SEAT_Z - ROOF_Z + .1                 # its light hole goes through into the core: blind, it left a 0.4 skin there
+        cuts.append(seats.place(m3d.Manifold.extrude(through, deep).translate((0, 0, -deep)), _stone_frame(x)))
     x0, x1 = SPRING_X
     cuts.append(_box((x0, hx + .1), (-hy - 1, SPRING_Y[1] + .3), (SPRING_Z[0] - 1, SPRING_Z[1] + .3)))      # the leaf's room
     rib = SLOT_HALF_X + GUIDE
-    for left, right, root in ((rib, hx - WALL, rib), (-hx + WALL, -rib, ROOT_X)):
+    for left, right in ((rib, hx - WALL), (-hx + WALL, -rib)):
         cuts.append(_opening((left, right), (DRAIN_Y[0] - .7, hy - WALL), ROOF_Z))
-        cuts.append(_box((root, right), (-hy + WALL, 0.0), (SPRING_Z[1] + .2, ROOF_Z)))           # over the leaf
+        cuts.append(_box((left, right), (-hy + WALL, .5), (SPRING_Z[1] + .3 + SHELF, ROOF_Z)))      # sideways from it, over the spring
     cuts.append(_box((-SLOT_HALF_X + GUIDE, SLOT_HALF_X - GUIDE), (-hy + 1.2, hy - WALL), (SLOT_Z[0] + 1, ROOF_Z)))
     for c in cuts:
         solid -= c
