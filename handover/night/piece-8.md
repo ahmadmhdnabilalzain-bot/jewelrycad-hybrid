@@ -9,9 +9,9 @@ Times UTC, 31 Dec 2026, 4 cores. r6 and r7 left: their photos are lost.
 2. `camera.fit_ring` on ring008: rails 4 px off (outline 0.75). Did: own camera from rims and prong tops (0.86; the rest is the wider band).
 3. `bench/wires.solid` (distance grid) leaves ragged rail edges at 0.04 mm. Did: the rails are swept exactly; 1.7 s in place of 30 s.
 4. `CLAUDE.md` is named in the order and is not in the repository.
-5. Razor fins passed the sign-off. scrollband had one at every blunt leaf end; `export.pinch_edges` found them (0.26 to 1.6 mm of
-   bare edge, now 0.02). The new `stray_rods` check tells the pegs laid over such edges, not the fins: a told line with the length
-   of bare edge in the built metal is still missing.
+5. Razor fins passed the sign-off. Done: `bench/razor_fins.py` tells each bare edge over 0.1 mm high (two faces meeting with no metal
+   behind them). On scrollband's draft of 31 December it names six of 0.40 mm, on today's none; fins with a width are refused
+   already (`thin_walls`, under 0.12). Flat needle triangles weld into bare edges too and are left out. Told, never refused.
 6. OPEN, r3 hangs 11.4 degrees down (light 12.3; limit 10); with the ear against the hoop's back 13.9 / 15.1. None of the three
    ways works: (a) post 1.63 mm higher gives 9.5 / 10.3, but 96 % or more of it shows, 1.15 over the hoop; 0.1 mm higher is all
    that stays hidden. (b) needs 0.55 g out of the front; the domes hold 0.09. (c) bent up behind: 4 mm up for 9.4 / 10.0, all
