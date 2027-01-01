@@ -9,9 +9,9 @@ decisions:
     when: "support wax, oven or oil bath, solvent, temperature and time, printed wax post-processing"
     for: [every]
     page: 'knowledge/expert/workshop_process/steps.yaml'
-    answer: "By the printer maker only. 3D Systems MJP 2500: oven 65 to 70 C about 30 min, then light mineral oil or EZ Rinse-C 2-5 min. Flashforge white support: solvent at 40, never over 43 C. Ask the caster or maker; let dry."
+    answer: "By the printer maker only. 3D Systems MJP 2500: oven 65 to 70 C about 30 min or more, then light mineral oil or EZ Rinse-C 2-5 min. Flashforge white support: solvent at 40, never over 43 C. Ask the caster or maker; let dry."
     grade: C
-    basis: "3D Systems support article and PJ2500 manual, the last two read as search excerpts; the Flashforge page opened: ask the caster which printer prints, and take that maker's sheet"
+    basis: "3D Systems support article and Flashforge page, both opened (oven 65 C; the top of 65 to 70 is the PJ2500 manual read as a search excerpt): ask the caster which printer prints, and take that maker's sheet"
     agrees: []
     supersedes: []
 

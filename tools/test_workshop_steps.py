@@ -14,7 +14,8 @@ from bench import grade, know  # noqa: E402
 GUIDE = yaml.safe_load((ROOT / 'knowledge/expert/workshop_process/steps.yaml').read_text(encoding='utf-8'))
 SOURCES, STEPS = GUIDE['sources'], GUIDE['steps']
 FIELDS = ['id', 'title', 'applies', 'before_you_start', 'do', 'variants', 'stop_if', 'tools', 'materials', 'chemicals',
-          'figures', 'time', 'checks', 'good', 'wrong', 'safety', 'maker_sheet', 'pool', 'open', 'sources_for_do', 'picture']
+          'figures', 'time', 'checks', 'good', 'wrong', 'safety',
+          'safety_sources', 'safety_settled', 'maker_sheet', 'pool', 'open', 'sources_for_do', 'picture']
 ORDER = ['check_file', 'place_on_plate', 'print', 'take_off_plate', 'remove_support_wax', 'inspect_repair_wax',
          'rubber_mould_and_wax', 'sprues_and_tree', 'weigh_wax_and_gold', 'base_and_flask', 'invest', 'burnout',
          'melt_and_cast', 'cool_and_quench', 'break_out', 'pickle', 'cut_gates', 'inspect_casting', 'fit_dry',
@@ -23,7 +24,7 @@ ORDER = ['check_file', 'place_on_plate', 'print', 'take_off_plate', 'remove_supp
 
 
 def numbers(text) -> set[str]:
-    return set(re.findall(r'\d+(?:\.\d+)?', re.sub(r'\b(?:14|18|21|22)k\b|\b3DM\b', '', str(text))))
+    return set(re.findall(r'\d+(?:\.\d+)?', re.sub(r'\b(?:14|18|21|22)k\b|\b3DM?\b', '', str(text))))
 
 
 def pool_rows() -> dict[str, str]:
@@ -117,6 +118,13 @@ def test_a_weak_line_is_marked_and_a_check_points_at_its_row():
             assert c['row'] in rows, (s['id'], c)
             if 'value' in c:
                 assert c['unit'] and numbers(c['value']) <= numbers(rows[c['row']]), (s['id'], c)
+
+
+def test_a_hazard_has_two_sources_or_says_it_is_not_settled():
+    for s in STEPS:
+        assert set(s['safety_sources']) <= set(SOURCES), s['id']
+        hosts = {SOURCES[k]['url'].split('/')[2] for k in s['safety_sources']}
+        assert s['safety_settled'] is (len(hosts) >= 2 or not any(s['safety'].values())), s['id']
 
 
 def test_a_cyanide_or_hydrofluoric_line_says_who_may():

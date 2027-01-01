@@ -11,6 +11,7 @@
 # the master), time {what, value, unit, src} (only where a source gives one; empty = none found), checks {check, row,
 # value?, unit?} (the figure is that pool row's), picture (what the drawing shows), sources_for_do (training texts the
 # actions were read against; the wording is ours, and an empty list means shop practice that no opened source backs).
+# safety_sources (pages read that speak of this hazard); safety_settled false = fewer than two independent ones.
 # `settled: false`: every source of that line is grade C: the page prints "check the maker's sheet" beside it.
 version: 2
 sources:
@@ -78,9 +79,8 @@ sources:
     grade: B, read: page opened}
   gano_dawson: {name: 'Ganoksin, Dawson, Perfect finishing tools and techniques', url: 'https://www.ganoksin.com/article/perfect-finishing-tools-techniques/',
     grade: C, read: page opened}
-  3ds_post: {name: '3D Systems support, ProJet MJP 2500 post processing a part (read as search excerpt, page not opened)',
-    url: 'https://support.3dsystems.com/s/article/projet-mjp-2500-post-processing-a-part?language=en_US', grade: C, read: search
-      excerpt}
+  3ds_post: {name: '3D Systems support, ProJet MJP 2500 post processing a part', url: 'https://support.3dsystems.com/s/article/projet-mjp-2500-post-processing-a-part?language=en_US',
+    grade: B, read: page opened}
   3ds_manual: {name: '3D Systems PJ2500 user manual (copy) (read as search excerpt, page not opened)', url: 'https://usermanual.wiki/3D-Systems/PJ2500/html',
     grade: C, read: search excerpt}
   osha: {name: 'OSHA, crystalline silica, general industry (read as search excerpt, page not opened)', url: 'https://www.osha.gov/silica-crystalline/general-industry-info',
@@ -110,13 +110,17 @@ sources:
   mg_polish: {name: 'MEGEP module, Cilalama (polishing and washing)', url: 'https://megep.meb.gov.tr/mte_program_modul/moduller_pdf/Cilalama.pdf',
     grade: C, read: page opened}
   hse_mn1: {name: 'HSE COSHH sheet MN1, weighing mineral powders containing silica', url: 'https://www.hse.gov.uk/pubns/guidance/mn1.pdf',
-    grade: C, read: page opened}
+    grade: A, read: page opened}
   ff: {name: 'Flashforge, wax support removal: solvent recipe and temperature', url: 'https://enterprise.flashforge.com/blogs/blog-1/how-to-remove-wax-support-material-solvent-recipe',
-    grade: C, read: page opened}
+    grade: B, read: page opened}
   gano_basic: {name: 'Ganoksin (Bench Magazine), Basic polishing technique', url: 'https://www.ganoksin.com/article/back-basics-polishing-technique/',
     grade: C, read: page opened}
   weike: {name: 'Weike Abrasives, polishing wheel rpm guide', url: 'https://www.weikeabrasives.com/polishing-wheel-rpm-guide-what-speed-should-you-run-buffing-wheels-compounds-and-non-woven-discs/',
     grade: C, read: search excerpt}
+  hse_eis31: {name: 'HSE EIS31, cadmium in silver soldering or brazing', url: 'https://www.hse.gov.uk/pubns/eis31.pdf',
+    grade: A, read: page opened}
+  hse_248: {name: 'HSE INDG248, solder fume and you', url: 'https://www.hse.gov.uk/pubns/indg248.pdf', grade: A, read: page
+      opened}
 steps:
 - id: s01_check_file
   title: Open and check the file
@@ -160,6 +164,8 @@ steps:
   - {problem: Ring is tiny or huge, cure: 'wrong unit on import: import again as mm'}
   - {problem: Open edge or hidden shell, cure: return to the designer; do not auto-repair seats or claws}
   safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: true
   maker_sheet: []
   pool: [file_checks_before_sending, casting_file_format, file_names_and_part_list, cast_shrink_scale, min.bezel.18k.derived,
     min.prong.18k.derived, casting_size_tolerance]
@@ -195,6 +201,8 @@ steps:
   - {problem: Steps show on curves, cure: turn the part or use the finer layer mode}
   - {problem: Warped flat part, cure: stand it at an angle}
   safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: true
   maker_sheet:
   - {sheet: printer user guide, read: 'which way up, spacing between parts, distance from the plate edge, build modes'}
   pool: [cast_print_setup, print_failures, where_to_split_a_model]
@@ -229,6 +237,8 @@ steps:
   safety: {gloves: 'gloves when handling cartridges and support wax, as the safety data sheet says', eyes: '', fumes: run
       the printer in a ventilated room, fire: no flame near the wax, waste: waste wax and cartridges as the safety data
       sheet says}
+  safety_sources: []
+  safety_settled: false
   maker_sheet:
   - {sheet: printer user guide, read: 'plate preparation, cleaning cycle, material loading'}
   - {sheet: safety data sheet of the build and support wax, read: hazards and disposal}
@@ -245,28 +255,37 @@ steps:
     setting: all
     finish: all
   before_you_start: [The printer says the job is finished., 'A clean, labelled tray is ready.']
-  do: [Put on safety glasses and the gloves the guide names., Open the cover when the printer allows it., Lift the plate
-      out level with both hands., 'Release the parts the way the guide gives (cooling or warming the plate), with no force.',
-    'Lift each part by its support block, never by a claw or a thin shank.', Count the parts against the job list., Put
-      each part in the tray with its job number., Clean the plate as the guide says and return it.]
+  do: [Put on safety glasses and gloves., Open the cover when the printer allows it., Lift the whole plate out level with
+      both hands., 'Release as your maker says. 3D Systems: put the plate in a freezer on a metal tray until the parts come
+      free.', Most parts fall off with almost no force; lift them without prying., 'If one sticks, hold a putty knife flat,
+      under the figure angle, and tap lightly with a wooden block.', Never put a blade under a claw or a thin shank., Count
+      the parts against the job list., Let the parts reach room temperature before any warm bath or oven., Put each part
+      in a tray with its job number., Clean the plate as the guide says and return it.]
   variants: []
   stop_if: [A part does not come free without prying., A part is cracked or missing.]
   tools: [plate tool the maker supplies]
   materials: []
   chemicals: []
-  figures: []
+  figures:
+  - for: putty knife angle to the plate, below
+    value: '30'
+    unit: deg
+    src: [3ds_post]
+    when: 3D Systems MultiJet
   time: []
   checks: []
   good: ['No part is bent, cracked or scratched.']
   wrong:
   - {problem: Part cracks, cure: let the plate release as the guide says; print again}
-  safety: {gloves: heat-proof or cold-proof gloves if the guide releases by heat or cold, eyes: safety glasses, fumes: '',
-    fire: '', waste: ''}
+  safety: {gloves: nitrile gloves; insulating gloves for the cold plate, eyes: safety glasses while parts are knocked off
+      the plate, fumes: '', fire: '', waste: ''}
+  safety_sources: [3ds_post]
+  safety_settled: false
   maker_sheet:
   - {sheet: printer user guide, read: 'how parts are released: temperature and time'}
   pool: [wax_handling]
   open: []
-  sources_for_do: []
+  sources_for_do: [3ds_post]
   picture: Hands holding a part by its support block over a padded tray; a cross on a blade prying under a claw.
 - id: s05_remove_support_wax
   title: Remove the support wax
@@ -285,7 +304,20 @@ steps:
     Give the last short rinse in the cleanest liquid., Let the parts dry by themselves; no wiping and no compressed air.,
     'Look into every hole, seat and gallery under a loupe until no white wax remains.', Cover the baths and write how much
       support they have taken.]
-  variants: []
+  variants:
+  - name: 3D Systems MultiJet
+    do: [Set the finisher oven to the figure and wait until it is there., 'Stand the parts on a drip tray, not stacked.',
+      Take them out as soon as the bulk wax has melted off; do not let them soak in molten wax., Wipe off what is left with
+        a paper towel; the parts are hot., 'Put them in warm light mineral oil or EZ Rinse-C, in the EasyClean unit or a
+        heated ultrasonic bath.', Keep them in only as long as the figure; longer only for trapped support., 'Wash in fresh
+        warm soapy water, with a soft brush; more soap after oil.', Wipe dry or let air dry; light clean dry air is allowed
+        for this maker.]
+  - name: Flashforge white support
+    do: [Mix the three baths in the ratios of the figures and shake each before use., Bring the basin to the working temperature
+        and never above the ceiling., Pull off by tweezers any support that comes away by itself., Lower the basket into
+        bath I and check every minute until visible support is gone., Move to bath II for the detail wash., Dip in rinse
+        III for the figure time., 'Let dry by itself: no wiping and no compressed air.', Keep baths covered; replace bath
+        I first when it slows.]
   stop_if: [The thermometer passes the never-over figure., 'A part softens, bends or turns dull.', You do not know which
       printer made the wax.]
   tools: [thermostat oven or bath with its own thermometer, basket]
@@ -297,110 +329,99 @@ steps:
     time: 2-5 min
     use: last film of support wax, 3D Systems wax only
     src: [3ds_post, 3ds_manual]
-    settled: false
   - name: Flashforge support solvent
     strength: the mix the maker gives
     temperature: 40 C, never over 43 C
     time: until the support is gone, as the maker says
     use: Flashforge white support wax only
     src: [ff]
-    settled: false
   - name: 'Flashforge three baths: PPG400, ethanol and isopropanol'
     strength: bath I and II 1:2:2, rinse III 1:3:3 (flammable)
     temperature: 40 C, never over 43 C
     time: I until gone, II 2-10 min, III 20 s
     use: dissolve white support wax, Flashforge only
     src: [ff]
-    settled: false
   figures:
   - for: oven to melt the bulk support wax
-    value: 65-70
+    value: '65'
     unit: C
     src: [3ds_post, 3ds_manual]
     pool: support_wax_removal
     when: 3D Systems ProJet MJP 2500 series
-    settled: false
-  - for: time in that oven, about (longer for big parts)
+  - for: time in that oven, or longer for some parts
     value: '30'
     unit: min
     src: [3ds_post, 3ds_manual]
     pool: support_wax_removal
     when: 3D Systems ProJet MJP 2500 series
-    settled: false
-  - for: time in the oil or rinse for the last film
+  - for: time in the oil or rinse, as short as possible
     value: 2-5
     unit: min
     src: [3ds_post]
     pool: support_wax_removal
     when: 3D Systems ProJet MJP 2500 series
-    settled: false
   - for: solvent working temperature
     value: '40'
     unit: C
     src: [ff]
     pool: support_wax_removal
     when: Flashforge white support wax
-    settled: false
   - for: solvent temperature, never over
     value: '43'
     unit: C
     src: [ff]
     pool: support_wax_removal
     when: Flashforge white support wax
-    settled: false
   - for: PPG400 to ethanol to isopropanol, baths I and II
     value: '1:2:2'
     unit: parts
     src: [ff]
     when: Flashforge white support wax
-    settled: false
   - for: PPG400 to ethanol to isopropanol, rinse III
     value: '1:3:3'
     unit: parts
     src: [ff]
     when: Flashforge white support wax
-    settled: false
   - for: time in the second Flashforge bath
     value: 2-10
     unit: min
     src: [ff]
     when: Flashforge white support wax
-    settled: false
   - for: time in the last Flashforge rinse
     value: '20'
     unit: s
     src: [ff]
     when: Flashforge white support wax
-    settled: false
   - for: support wax one litre of solvent takes, at most
     value: 100-120
     unit: g/l
     src: [ff]
     when: Flashforge white support wax
-    settled: false
   - for: white support wax melts at
     value: '55'
     unit: C
     src: [ff]
     when: Flashforge wax
-    settled: false
   - for: red build wax softens at
     value: '63'
     unit: C
     src: [ff]
     when: Flashforge wax
-    settled: false
+  - for: oil or EZ Rinse-C temperature, about
+    value: '65'
+    unit: C
+    src: [3ds_post]
+    pool: support_wax_removal
+    when: 3D Systems MultiJet
   time:
   - what: second Flashforge bath
     value: 2-10
     unit: min
     src: [ff]
-    settled: false
   - what: last Flashforge rinse
     value: '20'
     unit: s
     src: [ff]
-    settled: false
   checks: []
   good: [Surfaces are clean; no support wax in holes; shape unchanged., 'The maker of another printer (Solidscape and others)
       gives its own solvent: take that sheet.']
@@ -410,12 +431,14 @@ steps:
   safety: {gloves: gloves the safety data sheet names for the solvent or oil, eyes: splash goggles, fumes: local exhaust,
     fire: 'heat oil or solvent only in a thermostat oven or bath made for it; no open flame, no hot plate', waste: 'used
       oil and solvent go to a chemical waste contractor, not the drain'}
+  safety_sources: [3ds_post, ff]
+  safety_settled: true
   maker_sheet:
   - {sheet: 'printer user guide, post-processing page', read: 'support removal method, temperature, time'}
   - {sheet: safety data sheet of the liquid, read: 'flash point, gloves, disposal'}
   pool: [support_wax_removal]
   open: [support_wax_removal]
-  sources_for_do: [ff, 3ds_post]
+  sources_for_do: [3ds_post, ff]
   picture: Three covered baths in a row with thermometer, timer and basket, temperature shown on the first.
 - id: s06_inspect_repair_wax
   title: Inspect and repair the wax
@@ -443,6 +466,8 @@ steps:
   wrong:
   - {problem: Bent wax, cure: print again; do not bend it back if seats moved}
   safety: {gloves: '', eyes: safety glasses, fumes: '', fire: 'wax tool, not an open flame, near solvents', waste: ''}
+  safety_sources: []
+  safety_settled: false
   maker_sheet: []
   pool: [wax_handling, check_casting_before_setting]
   open: []
@@ -525,6 +550,8 @@ steps:
   - {problem: Flash, cure: less pressure; check the mould closes flat}
   safety: {gloves: heat gloves at the vulcaniser, eyes: safety glasses, fumes: extract the vulcaniser and wax pot, fire: do
       not overheat the wax pot, waste: ''}
+  safety_sources: []
+  safety_settled: false
   maker_sheet:
   - {sheet: rubber maker sheet, read: cure temperature and time}
   - {sheet: injection wax sheet, read: injection temperature and pressure}
@@ -585,6 +612,8 @@ steps:
   - {problem: Thin part not filled, cure: add a gate to it}
   safety: {gloves: '', eyes: safety glasses, fumes: extract wax smoke, fire: 'heat wax with a wax pen, not near solvents',
     waste: ''}
+  safety_sources: []
+  safety_settled: false
   maker_sheet: []
   pool: [cast_sprue_size, sprue_on_a_ring, how_many_sprues, tree_layout, mixed_thick_and_thin_on_a_tree, lace_ring_sprues,
     links_per_tree, cast.sprue.angle]
@@ -652,6 +681,8 @@ steps:
   - {problem: 'Button too small, short pour', cure: weigh again and add metal}
   - {problem: Brittle or porous casting, cure: 'too much old metal: use more new'}
   safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: true
   maker_sheet: []
   pool: [pattern_to_metal_weight, cast_tree_button, scrap_against_new_metal, workshop_casting_loss, karat_density_and_weight_factor]
   open: [pattern_to_metal_weight]
@@ -695,6 +726,8 @@ steps:
   wrong:
   - {problem: Fin or breakout of metal at the wall, cure: 'flask too small: use a wider one'}
   safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: true
   maker_sheet:
   - {sheet: casting machine manual, read: flask sizes the machine takes}
   pool: [flask_type_and_size, rings_per_flask, tree_layout]
@@ -767,7 +800,6 @@ steps:
     value: '40'
     unit: APF
     src: [hse_mn1]
-    settled: false
   time:
   - what: working time
     value: '8'
@@ -787,6 +819,8 @@ steps:
       you weigh and mix, a tight-sealing respirator of the class the safety data sheet names (a paper mask is not enough),
       wipe wet, never sweep dry', fire: '', waste: 'let set, bag and bin as the safety data sheet says; never pour slurry
       down the drain'}
+  safety_sources: [hse_mn1, gano_safe]
+  safety_settled: true
   maker_sheet:
   - {sheet: investment maker sheet, read: 'water:powder ratio, water temperature, working time, set time'}
   - {sheet: investment safety data sheet, read: 'silica content, respirator class'}
@@ -887,6 +921,8 @@ steps:
   - {problem: Fins, cure: heated too fast}
   safety: {gloves: heat gloves, eyes: face shield when opening the kiln, fumes: 'burning wax gives smoke: kiln extraction
       to outdoors', fire: nothing that burns near the kiln, waste: ''}
+  safety_sources: [mg_cast, gano_safe]
+  safety_settled: true
   maker_sheet:
   - {sheet: investment maker burnout chart, read: each ramp and hold by flask size}
   - {sheet: wax maker sheet, read: any special burnout for the build wax}
@@ -1062,6 +1098,8 @@ steps:
   - {problem: 'Rough surface, orange peel', cure: metal or flask too hot}
   safety: {gloves: 'heat-proof gloves, cotton clothing, leather apron', eyes: tinted face shield for molten metal, fumes: extraction
       over the machine, fire: clear floor; no water near molten metal; know where the gas shut-off is, waste: ''}
+  safety_sources: [mg_cast, gano_safe]
+  safety_settled: true
   maker_sheet:
   - {sheet: alloy sheet, read: 'liquidus, pour and flask temperature, protective gas'}
   - {sheet: casting machine manual, read: 'gas type and pressure, program'}
@@ -1129,6 +1167,8 @@ steps:
   - {problem: Hard brittle 18k, cure: 'quenched too late: follow the sheet, anneal'}
   safety: {gloves: heat gloves, eyes: 'face shield: water boils and spits', fumes: 'steam carries silica dust: extraction',
     fire: '', waste: 'let the investment sludge settle; bin the solid, do not flush it'}
+  safety_sources: [mg_cast, gano_safe]
+  safety_settled: true
   maker_sheet:
   - {sheet: alloy sheet, read: 'quench or air cool, wait time'}
   pool: [cast_quench_wait, fin_anneal_quench, investment_dust_safety]
@@ -1162,6 +1202,8 @@ steps:
   - {problem: Investment stuck in a hole, cure: 'soak in water, jet again, then pickle'}
   safety: {gloves: waterproof gloves, eyes: goggles, fumes: 'keep it wet: dry dust holds crystalline silica', fire: '',
     waste: settling tank; solid waste bagged}
+  safety_sources: [hse_mn1, gano_safe]
+  safety_settled: true
   maker_sheet: []
   pool: [divest_and_pickle]
   open: []
@@ -1231,6 +1273,8 @@ steps:
   - {problem: Pink copper film, cure: 'steel touched the pickle: new pickle, remove film as the supplier says'}
   safety: {gloves: chemical gloves, eyes: splash goggles, fumes: extraction; no hot quench into pickle, fire: '', waste: 'used
       pickle holds dissolved metal: collect for a waste contractor, do not pour away'}
+  safety_sources: [ck_pickle]
+  safety_settled: false
   maker_sheet:
   - {sheet: pickle maker sheet and safety data sheet, read: 'grams per litre, working temperature, disposal'}
   pool: [pickle_bath, divest_and_pickle]
@@ -1269,6 +1313,8 @@ steps:
   - {problem: Piece bent while cutting, cure: saw instead of cutters on thin shanks}
   safety: {gloves: '', eyes: 'safety glasses: cut sprues fly', fumes: extract grinding dust, fire: '', waste: collect gold
       by karat}
+  safety_sources: []
+  safety_settled: false
   maker_sheet: []
   pool: [fin_cleanup_sequence]
   open: []
@@ -1305,6 +1351,8 @@ steps:
   - {problem: Shrink pits at a heavy spot, cure: 'feed problem: change sprue and recast'}
   - {problem: Round bubbles all over, cure: 'gas: check melt and burnout'}
   safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: true
   maker_sheet: []
   pool: [check_casting_before_setting, cast_porosity, porous_spot_repair, defect_inclusions, defect_rough_surface, defect_cracks_and_bending,
     casting_size_tolerance, min.prong.18k.derived, min.bezel.18k.derived]
@@ -1338,6 +1386,8 @@ steps:
   wrong:
   - {problem: A gap at a joint, cure: file or adjust the part; do not fill a wide gap with solder}
   safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: true
   maker_sheet: []
   pool: [cast_apart_and_locate, separate_part_gap, moving_clearance]
   open: []
@@ -1369,6 +1419,8 @@ steps:
   - {problem: Rounded seat or edge, cure: 'too long on one spot: lighter touch'}
   safety: {gloves: '', eyes: safety glasses, fumes: dust mask and extraction, fire: 'no gloves, rings, sleeves or loose
       hair at a turning wheel or thread', waste: ''}
+  safety_sources: [gano_basic, mg_polish]
+  safety_settled: true
   maker_sheet: []
   pool: [openwork_inner_walls]
   open: []
@@ -1511,6 +1563,8 @@ steps:
   safety: {gloves: '', eyes: 'safety glasses; laser: only the welder''s own protected window, never look past it', fumes: 'extract
       flux fumes; never use cadmium solder: its fume poisons', fire: 'clear bench, check gas hose for leaks, close the cylinder
       after work', waste: ''}
+  safety_sources: [hse_eis31, hse_248, mg_solder]
+  safety_settled: true
   maker_sheet:
   - {sheet: solder supplier sheet, read: melting and flow range of each grade}
   - {sheet: laser welder manual, read: eye protection and settings}
@@ -1550,6 +1604,8 @@ steps:
   wrong:
   - {problem: Seized hinge, cure: 'solder ran into it: heat and clean or recut'}
   safety: {gloves: '', eyes: safety glasses, fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: false
   maker_sheet: []
   pool: [hinge_pin_rivet, rivet_cold_join, hinge_solder_without_seizing, hinge_wall_and_pin]
   open: []
@@ -1612,6 +1668,8 @@ steps:
   wrong:
   - {problem: No change, cure: 'wrong alloy or no prior anneal: ask the alloy maker'}
   safety: {gloves: heat gloves, eyes: safety glasses, fumes: '', fire: kiln area clear, waste: ''}
+  safety_sources: []
+  safety_settled: false
   maker_sheet:
   - {sheet: alloy sheet, read: age hardening temperature and time}
   pool: [gold_age_hardening]
@@ -1663,6 +1721,8 @@ steps:
   wrong:
   - {problem: Scratches show after polish, cure: go back one grit}
   safety: {gloves: '', eyes: safety glasses, fumes: extract dust, fire: '', waste: keep gold filings and papers for refining}
+  safety_sources: []
+  safety_settled: false
   maker_sheet: []
   pool: [fin_cleanup_sequence, polishing_allowance, flat_thin_plate_warping, cast.finish.stuller_removal]
   open: []
@@ -1729,6 +1789,8 @@ steps:
   - {problem: Chipped stone, cure: 'seat too tight or uneven: cut the seat again'}
   - {problem: Loose stone, cure: close again; do not glue}
   safety: {gloves: '', eyes: safety glasses, fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: false
   maker_sheet: []
   pool: [order_of_setting_work, check_the_stones_are_tight, stone_corners_and_brittle, setter_spec_sheet, metal_left_for_the_setter,
     pave_setting_access_and_order, claw_over_girdle_edge, claw_height, bezel_wall, pave_gap, channel_wall, flush_stone_seat,
@@ -1788,6 +1850,8 @@ steps:
   - {problem: Drag lines or orange peel, cure: 'change wheel, lighter pressure; orange peel is a casting fault'}
   safety: {gloves: 'no gloves at a turning wheel: they can catch and pull the hand in', eyes: safety glasses, fumes: extraction
       and dust mask, fire: 'clean the dust hood; tie up long hair; no loose sleeves, rings or lanyards', waste: ''}
+  safety_sources: [gano_basic, mg_polish]
+  safety_settled: true
   maker_sheet:
   - {sheet: wheel and compound supplier chart, read: 'speed for the wheel diameter, compound use'}
   pool: [fin_cleanup_sequence, fin_surface_texture, cast_radius_edges, polishing_wheel_speed, wheel_and_torch_safety, cast.finish.cleanup_prong]
@@ -1846,6 +1910,8 @@ steps:
   - {problem: A stone clouds or cracks, cure: 'it did not belong in the bath: check the list first'}
   safety: {gloves: gloves with solution, eyes: goggles, fumes: lid on the tank, fire: 'steam burns: point the nozzle away;
       never refill a hot steamer by opening it', waste: ''}
+  safety_sources: [mg_polish]
+  safety_settled: false
   maker_sheet:
   - {sheet: cleaning solution sheet, read: 'dilution, temperature'}
   - {sheet: steam cleaner manual, read: filling and pressure relief}
@@ -2003,6 +2069,8 @@ steps:
   - {problem: Plate peels, cure: surface not clean}
   safety: {gloves: chemical gloves, eyes: splash goggles, fumes: fume extraction; rhodium baths hold sulfuric acid, fire: '',
     waste: 'spent bath and rinse water hold metal and acid: licensed waste only'}
+  safety_sources: [stu_plate, ck_rh]
+  safety_settled: true
   maker_sheet:
   - {sheet: plating bath sheet and safety data sheet, read: 'temperature, voltage, time, metal content'}
   - {sheet: enamel maker sheet, read: firing temperature}
@@ -2036,6 +2104,8 @@ steps:
   wrong:
   - {problem: Mark dents the back, cure: support it on a shaped block}
   safety: {gloves: '', eyes: safety glasses, fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: false
   maker_sheet: []
   pool: [hallmark_order, weight_told_to_customer]
   open: []
@@ -2068,6 +2138,8 @@ steps:
   wrong:
   - {problem: A failed check, cure: 'send back to the step that made the fault, then check all again'}
   safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: true
   maker_sheet: []
   pool: [fin_quality_check, clasp_safety, clasp_pull_force, check_the_stones_are_tight, finger_size_changes, casting_size_tolerance]
   open: []
