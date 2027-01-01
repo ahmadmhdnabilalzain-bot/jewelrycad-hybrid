@@ -346,6 +346,7 @@
   "engine/test_shells.py": 82,
   "engine/test_mouth.py": 5,
   "engine/test_clasp_apart.py": 40,
+  "engine/cad/test_shank_star_lip.py": 150,
   "engine/bench/test_split_rest.py": 6,
   "agent/pieces/rg154/test_seam.py": 3,
   "engine/test_seat_stones.py": 394,
