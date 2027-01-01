@@ -12,7 +12,7 @@ import manifold3d as m3d
 import numpy as np
 import seats
 from bench import closures
-from body import cabochon_cut
+from body import cabochon_cut, corners
 from bench.solids import joined as _union
 from joints.base import Motion
 
@@ -147,6 +147,7 @@ def _ruby_box() -> m3d.Manifold:
     for x in STONE_AT:
         frame -= _box((x - 1.7, x + 1.7), (-2.1, 2.1), (FACE_Z - 0.1, LIP_Z + 0.1))
         body += seats.stone_rim('cabochon', STONE_L, STONE_W, _stone_frame(x), (.34, .34)).bases        # its bezel, standing in the frame
+    body += [corners((3.4, 4.2), (STONE_W, STONE_L), .34, LIP_Z - FACE_Z + .1).translate((x, 0, LIP_Z - .02)) for x in STONE_AT]
     body += [frame, *_rail(BOX.rail_y, hy - 0.4)]
     body += _knob(-7.2, 0.6, 1.0) + _knob(7.2, 0.6, 1.0)
     solid = _union(body)

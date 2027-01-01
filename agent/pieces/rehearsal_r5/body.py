@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, replace
+from functools import lru_cache
 
 import export
 import lions
 import manifold3d as m3d
 import numpy as np
 import seats
-from bench import rods
+from bench import checklist, crevices, rods
 from scipy.interpolate import CubicSpline
 from bench.solids import CRUMB_MM3
 from bench.solids import joined as union
@@ -35,11 +36,13 @@ TOP, FLOOR, BOTTOM = 3.75, 3.45, -3.75   # u of the cells' rims, of their floor,
 RIDGE = ((3.75, 0.), (1.05, 0.), (.72, .3), (.4, .3), (.05, 0.), (-2.9, -.2), (-3.75, -.75))   # flank: (u, out)
 DOT_D, DOT_PITCH, DOT_DEEP = .42, .66, .16               # the punched dots beside the ridge and at the wrist edge
 DOTS_U = ((-.12, -.01), (-2.5, -.17))                    # (u, the flank's own out there)
-RIM = .5                                                 # rims along the cells and bars between them
+RIM, BAR = .46, .5                                       # rims along the cells; bars between them
+FINEST = .175                                            # twice the pixel of the coarsest printer, and a little
+CLEAR = .2                                               # no slot or corner beside a collet is narrower: printers, investment and polish need it
 RUBY = (4.0, 3.0)
 CROWN_RUBIES, CROWN_PITCH = 9, 5.98                      # a row; pitch along the outer face
 ARM_RUBIES, ARM_PITCH = 2, 3.7                           # there the stones lie across the rail
-COLLET = .36                                             # a ruby's wall, inside its cell
+COLLET = .34                                             # a ruby's wall, inside its cell
 CROWN_LOZENGES, ARM_LOZENGES = (10, 5.34, 2.72, 3.0), (2, 4.4, 2.2, 2.5)     # count, pitch, half length, stone
 LOZENGE_W, LOZENGE_TOP, LOZENGE_LOW = 3.1, 3.7, 2.2
 LIP_WALL = .25                                              # and is this thin there (settings: 0.45 at the base, 0.25 at the lip)
@@ -47,7 +50,7 @@ LIP = .45                                                  # a flat stone's coll
 PEAR_WALL, PEAR_TOP = .45, 4.3                           # the brow stone's wall and the u of its lip
 KNUCKLE_R, PIN_D, PIN_HOLE = 2.0, 2.0, 2.21              # knowledge/decisions/settings#hinge_wall_and_pin
 BAR_PIN_D, BAR_PITCH, THREAD_PLAY = 1.2, .25, .04               # M1.2 coarse; room round the thread, a side
-SLOT_WEB = .42                                             # the metal beside a slot, between it and the hollow behind a knuckle
+SLOT_WEB = .5                                             # the metal beside a slot, between it and the hollow behind a knuckle
 KNUCKLE_Z, KNUCKLES, KNUCKLE_GAP = 7.8, 6, .3            # photo _5: six knuckles across the width
 FLOWER_Z, FLOWER_REACH = 8.9, 2.7                       # 20 mm over both flower heads; the hollow they stand in
 PEENED = (2.8, .5)                                          # the pin's head made at the bench (joints.base: hole + 0.6, 0.5 high)
@@ -287,18 +290,29 @@ def flat_stone(line: Line, s: float, w: float, outline: str, size: tuple, wall: 
                                                             'bezel', tuple(map(float, frame[:3, 0])), 'cz', extra))
 
 
+def corners(cell: tuple, size: tuple, wall: float, deep: float) -> m3d.Manifold:
+    """What fills a cell round an oval collet where a ball of CLEAR cannot enter, `deep` down from z = 0."""
+    joint = (m3d.JoinType.Round, 2., 64)
+    free = m3d.CrossSection.square(cell, True) - m3d.CrossSection([export._outline('oval', *size, 160).tolist()]).offset(wall, *joint)
+    narrow = free - free.offset(-CLEAR / 2, *joint).offset(CLEAR / 2 + .002, *joint)
+    return m3d.Manifold.extrude(narrow.offset(-.004, *joint).offset(.05, *joint), deep).translate((0, 0, -deep))
+
+
 def ruby_cells(line: Line, mid: float, count: int, pitch: float, along: bool) -> tuple[list, list[Seat]]:
     """(bars between the cells, seats) of both rows."""
     at = outer_s(line, mid, (np.arange(count) - (count - 1) / 2) * pitch)
     bars, seats_ = [], []
     ends = (np.arange(count + 1) - count / 2) * pitch
-    if not along:                                                      # an arm's end bars run on into the neck rings: no slit there
-        ends = np.r_[ends[0] - .35, ends, ends[-1] + .35]
+    ends = np.r_[ends[0] - .35, ends, ends[-1] + .35]                  # the end bars run on into the neck rings: no slit there
     for s in outer_s(line, mid, ends):
-        bar = m3d.Manifold.cube((RIM, RAIL_OUT - RAIL_IN - .1, 1.0), center=True)
+        bar = m3d.Manifold.cube((BAR, RAIL_OUT - RAIL_IN - .1, 1.0), center=True)
         bars.append(both(seats.place(bar, frame_on(line, s, TOP - .5, (RAIL_IN + RAIL_OUT) / 2, mirror=s < 0))))
     for w in ((RAIL_IN + RAIL_OUT) / 2, -(RAIL_IN + RAIL_OUT) / 2):
         seats_ += [cabochon(line, s, w, RUBY, COLLET, 'ruby_cz', along=along) for s in at]
+        cell = (pitch - BAR, RAIL_OUT - RAIL_IN - 2 * RIM)[::1 if along else -1]
+        fill = corners(cell, RUBY, COLLET, TOP - FLOOR + .1)
+        if not fill.is_empty():
+            bars += [seats.place(fill, frame_on(line, s, TOP - .04, w, along, mirror=s < 0)) for s in at]
     return bars, seats_
 
 
@@ -355,7 +369,7 @@ def hinged(line: Line, metal: m3d.Manifold, towards: float, first: int) -> m3d.M
     metal = metal - union([cylinder_z(x, y, KNUCKLE_R + .3, z0 - KNUCKLE_GAP, z1 + KNUCKLE_GAP) for z0, z1 in knuckle_spans(1 - first)])
     metal = metal - union([cylinder_z(x, y, FLOWER_REACH, KNUCKLE_Z + .02, 14), cylinder_z(x, y, FLOWER_REACH, -14, -KNUCKLE_Z - .02)])
     for z0, z1 in knuckle_spans(first):
-        foot = [cylinder_z(*(p + u * n)[:2], .6, z0, z1) for u in (-2.4, -.2)]        # the row stays under the jaws; pin and wall stop it from being lower
+        foot = [cylinder_z(*(p + u * n)[:2], .6, z0, z1) for u in (-2.85, -.2)]       # past the inner edge of the head: short of it, a wedge stayed open. The row stays under the jaws; pin and wall stop it from being lower
         metal = metal + m3d.Manifold.batch_hull([cylinder_z(x, y, KNUCKLE_R, z0, z1), *foot])
     return metal - cylinder_z(x, y, PIN_HOLE / 2, -14, 14)
 
@@ -367,6 +381,18 @@ def filled(m: m3d.Manifold) -> m3d.Manifold:
     if len(keep) != 1:
         raise ValueError(f'a casting is {len(keep)} bodies: {[round(float(p.volume), 2) for p in keep]} mm3')
     return seats.trimesh_to_manifold(keep[0])
+
+
+def closed(metal: m3d.Manifold, stones: list) -> m3d.Manifold:
+    """The crevices where two sculpted forms meet, filled as far as no printer, investment or polish gets into them: 0.1 mm3
+    a casting. What shows is set apart by drawing (CLEAR); these are the seams between twin heads and corners in the hollow."""
+    order = checklist.Order('bracelet', '18k', 'yellow', bodies=1, bangle=True)
+    rooms = [crevices._room(s) for s in stones]
+    for _ in range(2):                                  # one reading misses a crevice that the next one finds
+        metal, _, left = crevices.close_solid(metal, rooms, order, FINEST)
+        if not left:
+            break
+    return metal
 
 
 def mirrored(m: m3d.Manifold) -> m3d.Manifold:
@@ -392,7 +418,7 @@ def arc_casting(line: Line, walls: Walls) -> tuple[m3d.Manifold, list]:
     metal = union([metal, union([*bars, *plates]) - hollow])
     brows = [*brow_stones(line, neck, 1), *brow_stones(line, neck, 1, mirror=True)]
     metal, stones = set_in(metal, hollow, [*rubies, *diamonds, *brows])
-    return filled(metal), stones
+    return closed(filled(metal), stones), stones
 
 
 def cell_trough() -> np.ndarray:
@@ -402,6 +428,16 @@ def cell_trough() -> np.ndarray:
 
 def arm_casting(line: Line, walls: Walls, side: str) -> tuple[m3d.Manifold, list]:
     """One arm from its hinge to the lug of the chains: (casting, stones). side: 'right' | 'left'."""
+    metal, stones = _arm(walls)
+    if side == 'left':
+        metal, stones = mirrored(metal), [_mirror_stone(s) for s in stones]
+    return closed(filled(metal + lug(line, side)), stones), stones            # the lug's own crevices too
+
+
+@lru_cache(2)
+def _arm(walls: Walls) -> tuple[m3d.Manifold, list]:
+    """The right arm without its lug."""
+    line = Line()
     _, s0, s1 = plain_span(line)
     rails = both(loft(line, stations(s0 - .3, s1 + .3), rail_section()) - loft(line, stations(s0 - .5, s1 + .5), cell_trough())
                  - dots(line, s0 + .2, s1))
@@ -414,10 +450,7 @@ def arm_casting(line: Line, walls: Walls, side: str) -> tuple[m3d.Manifold, list
     plates, diamonds = lozenges(line, mid, *ARM_LOZENGES)
     metal = union([metal, union([*bars, *plates]) - hollow])
     metal, stones = set_in(metal, hollow, [*rubies, *diamonds, *brow_stones(line, s0, -1), *brow_stones(line, s1, 1)])
-    if side == 'left':
-        metal = mirrored(metal)
-        stones = [_mirror_stone(s) for s in stones]
-    return filled(metal + lug(line, side)), stones
+    return filled(metal), stones
 
 
 def _mirror_stone(s: export.Stone) -> export.Stone:

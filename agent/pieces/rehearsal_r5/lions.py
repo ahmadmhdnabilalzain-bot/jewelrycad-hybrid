@@ -25,6 +25,7 @@ PEAR_A = 1.75                # its middle, from the neck ring
 BEAD, PITCH, PROUD = .40, .40, .21     # face beads: polishing takes about 0.1 of the top, the printers' detail is 0.10 to 0.13
 WEB = .3                     # from the middle between two heads to where their skins stand free (the printers' finest gap is 0.17)
 SILL_UP = .45                 # how much higher than the feet touch: the bar between two heads at the wrist is over 0.65 everywhere
+BLUR = .02                   # over the grid at the end: .036 rolled every edge (crispness .07 on a head, now .21; designers .145)
 FACETS_MM = .001            # facets that leave the skin by less are merged
 
 
@@ -126,10 +127,10 @@ class Clay:
         self.add(self.balls(c + (proud - size / 2) * n, size / 2), .04)
 
     def solid(self) -> m3d.Manifold:
-        return _solid(gaussian_filter(self.f, .036 / STEP))
+        return _solid(gaussian_filter(self.f, BLUR / STEP))
 
 
-def _combed(v: np.ndarray, tri: np.ndarray, rounds: int = 12) -> np.ndarray:
+def _combed(v: np.ndarray, tri: np.ndarray, rounds: int = 6) -> np.ndarray:
     """The grid's fine steps taken out of the mesh: each point towards the middle of its neighbours and nearly as far back
     (Taubin), so that the volume stays and only what is as fine as the grid goes."""
     from scipy.sparse import coo_matrix, diags
@@ -282,7 +283,7 @@ def sill() -> m3d.Manifold:
     for up in np.linspace(.1, SILL_UP, 6):                    # the skins part only 0.35 above the foot: higher, in the crevice
         bar += foot.translate((0, up))
     block = m3d.CrossSection([[(3.9, -3.3), (6.1, -3.3), (6.1, -2.9), (5.2, -2.5), (3.9, -2.5)]])
-    return (m3d.Manifold.extrude(bar, WEB + .4) + m3d.Manifold.extrude(block, WEB + .7)).translate((0, 0, -HALF_W - .1))
+    return (m3d.Manifold.extrude(bar, WEB + .4) + m3d.Manifold.extrude(block, WEB + 1.3)).translate((0, 0, -HALF_W - .1))
 
 
 @lru_cache(4)
