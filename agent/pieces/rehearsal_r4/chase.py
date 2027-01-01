@@ -8,7 +8,7 @@ from __future__ import annotations
 from functools import lru_cache
 
 import numpy as np
-from scipy.interpolate import CubicSpline
+from scipy.interpolate import CubicSpline, PchipInterpolator
 from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
 
@@ -62,8 +62,8 @@ class Sheet:
     def cord(self, guide, width, base=0., rise=.6, line=.14, deep=.12, hollow=0.):
         """A band along a line: width (half) given at even places along it; hollow: a channel along its middle."""
         pts = self.line(guide)
-        w = np.interp(np.linspace(0, 1, len(pts)), np.linspace(0, 1, len(np.atleast_1d(width))), np.atleast_1d(width))
-        b = np.interp(np.linspace(0, 1, len(pts)), np.linspace(0, 1, len(np.atleast_1d(base))), np.atleast_1d(base))
+        k = np.linspace(0, 1, len(pts))
+        w, b = (_run(k, np.linspace(0, 1, len(v)), v) if len(v) > 1 else np.full(len(k), v[0]) for v in (np.atleast_1d(width), np.atleast_1d(base)))
         d, i = self.near(pts)
         r = np.clip(d / w[i], 0, 1)
         top = b[i] + rise * (w[i] / w.max()) ** .5 * (np.sqrt(1 - r ** 2) - hollow * np.clip(1 - (r / .6) ** 2, 0, 1))
@@ -89,6 +89,10 @@ class Sheet:
         rr, *_ = self.oval(at, (r, r), 0, base, r * .95, .5)
         for q in rings:
             self.h -= .09 * np.clip(1 - ((rr * r - q) / .08) ** 2, 0, 1)
+
+
+def _run(x, at, v):
+    return PchipInterpolator(at, v)(np.clip(x, at[0], at[-1]))
 
 
 def _arc(at, r, a, b, n=7, flat=1.):
@@ -133,7 +137,7 @@ def unit(horn_stone: bool = False, step: float = STEP) -> Sheet:
     net = np.maximum(np.clip(1 - (np.abs(d1 - np.round(d1)) * .62 / .1) ** 2, 0, 1), np.clip(1 - (np.abs(d2 - np.round(d2)) * .55 / .1) ** 2, 0, 1))
     s.h -= .13 * net * np.clip((q - .12) / .1, 0, 1)
     # ribbed leaf between the horns: wide and pointed behind, narrow in front
-    w = np.interp(s.X, (.0, 1.4, 3.5, 6.2, 7.4), (0, 1.75, 1.5, .85, .45))
+    w = _run(s.X, (-.2, 1.4, 3.5, 6.2, 7.6), (-.4, 1.75, 1.5, .8, -.4))
     s.lay(w - np.abs(s.Y), .75 + .55 * np.clip((w - np.abs(s.Y)) / .5, 0, 1) ** .6 + .05 * s.X)
     part = s.Y / np.maximum(w, .3) * 5
     s.h -= .12 * ((w - np.abs(s.Y)) > .28) * np.clip(1 - (np.abs(part - np.round(part)) / .28) ** 2, 0, 1)
@@ -147,9 +151,9 @@ def unit(horn_stone: bool = False, step: float = STEP) -> Sheet:
         for q in (.35, .75):
             s.h -= .1 * np.clip(1 - ((rr - q) / .09) ** 2, 0, 1)
     # the crest: a hooked beak, a flame each side that rolls up over the brow
-    w = np.interp(s.X, (7.0, 8.2, 9.6, 11.0, 12.2, 13.2, 13.6), (0, 1.9, 2.3, 1.8, 1.0, .45, 0))
+    w = _run(s.X, (6.6, 8.2, 9.6, 11.0, 12.2, 13.1, 13.7), (-.5, 2.1, 2.5, 2.0, 1.2, .6, -.4))
     r = np.clip(np.abs(s.Y) / np.maximum(w, .05), 0, 1)
-    top = np.interp(s.X, (7., 8.2, 9.8, 11.5, 13.6), (.8, 1.8, 2.7, 2.9, 2.2))
+    top = _run(s.X, (6.6, 8.2, 9.8, 11.5, 13.7), (.5, 1.8, 2.8, 3.0, 1.9))
     s.lay(w - np.abs(s.Y), .5 + (top - .5) * np.sqrt(1 - r ** 2))
     flame = lambda pts, wd, b, rise: s.cord(pts, wd, b, rise, hollow=.25)
     flame([(13.0, .55), (11.7, 1.9), (10.2, 2.9), (8.9, 3.9), (8.5, 4.9), (9.2, 5.35), (9.75, 4.9)], (.3, .55, .8, .85, .7, .6, .6), (2.0, 1.7, 1.2, 1.3, 1.5), 1.0)
@@ -162,20 +166,3 @@ def whole(s: Sheet):
     keep = s.y >= -1e-9
     h = s.h[:, keep]
     return s.x, np.r_[-s.y[keep][:0:-1], s.y[keep]], np.concatenate([h[:, :0:-1], h], 1)
-
-
-if __name__ == '__main__':
-    import sys
-    from PIL import Image
-    s = unit()
-    x, y, h = whole(s)
-    h = gaussian_filter(h, .04 / s.step)
-    gx, gy = np.gradient(h, s.step)
-    n = np.stack([-gx, -gy, np.ones_like(h)], -1)
-    n /= np.linalg.norm(n, axis=-1, keepdims=True)
-    l = np.array([.45, -.5, .75]); l /= np.linalg.norm(l)
-    half = l + (0, 0, 1); half /= np.linalg.norm(half)
-    shade = .12 + .6 * np.clip(n @ l, 0, 1) + .5 * np.clip(n @ half, 0, 1) ** 30
-    im = np.clip(shade[..., None] * np.array([255, 190, 80]), 0, 255).astype(np.uint8)
-    Image.fromarray(im[::-1]).resize((im.shape[1] * 2, im.shape[0] * 2), 3).save(sys.argv[1])
-    print('heights', h.min().round(2), h.max().round(2), im.shape)
