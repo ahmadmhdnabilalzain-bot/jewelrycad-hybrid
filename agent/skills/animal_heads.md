@@ -91,6 +91,12 @@ patched, and the head made this way. Code to copy from: `analysis/opus_sculptor_
 14. **What rounds an edge again is a later step.** Valley filling before the metal softened every ring and crease: fill first, cut after, and fill once more only away from strokes.
    Moves read off the outer skin must not reach the hollow's inside: there they left ledges 0.1 mm high (161 saw teeth; 15 once a move ends 0.35 mm from its own skin).
    Prove it with one section across a stroke, sculpt against the STL: here 92 % of a hair's relief and 91 % of a brow's stayed.
+15. **Look at the metal in gold light, not only in clay** (`GOLD=1`, `seen.py`; photo, before, after: `analysis/night/griffin/rolls_and_cuts.jpg`). Gold shows what matt clay hides:
+   - *A roll* is its own round body: crest line, two valley lines, a round tip that ends by itself. Valleys as lines cut into one sheet stay flat there.
+     Higher crests need wider feet: too steep, the edge tears and fins stand up.
+   - *Rows of cuts* are one relief: each groove as wide as the distance to the next, long and slanting, two rows meeting at a middle line. Short drops side by side read as stamped leaves.
+   - *Small single marks read as faults.* A hard-rimmed facet or a heavy blow crossing a smooth cheek is a scratch to a caster: soften or leave out.
+   - *Keep blows and edge-crisping off thin rims.* They took a rim from .41 to .16 mm; without them, and made stouter from inside, .26. Measure the rim after every mark.
 
 ## Before you judge it
 - Mesh with `forms.solid(work, step)` at 0.09 mm at most (0.05 to 0.06 for the last build: locks and scales show teeth
