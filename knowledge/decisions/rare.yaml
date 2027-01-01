@@ -105,7 +105,7 @@ decisions:
     when: "gypsum or phosphate, high temperature white gold, flask"
     for: [every]
     page: 'knowledge/expert/metals_casting/alloys.csv'
-    answer: "Ask the alloy maker. Cooksongold 18ct NF palladium white allows gypsum at 1250 to 1370 C, flask 600 to 650 C. Gypsum breaks down near 1200 C and above, so many use phosphate investment instead. Measure; ask the caster."
+    answer: "Ask the alloy maker. Cooksongold 18ct NF palladium white allows gypsum at 1250 to 1370 C, flask 600 to 650 C. Under the metal poured, gypsum breaks down near 1200 C and above, so many use phosphate investment instead. Measure; ask the caster."
     grade: C
     basis: "casting alloys.csv (Cooksongold 18ct NF properties sheet) against search excerpts on gypsum breakdown (US patent, orchid.ganoksin.com); the sources do not agree"
     agrees: []

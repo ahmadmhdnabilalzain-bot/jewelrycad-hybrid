@@ -245,9 +245,9 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: 'Heavy low, thin high, none touching. At least 6 mm wax to flask wall; tree top 13-19 mm below fill level (Ganoksin).
-      Feeders 45 degrees, pieces 3-5 mm apart (ours). Metal: wax grams x density, plus button (one Orchid post adds 25-50
-      %).'
+    answer: 'Heavy low, thin high, none touching. At least 6 mm wax to flask wall (platinum 7); tree top 13-19 mm below fill
+      level (Ganoksin). Feeders 45 degrees, pieces 3-5 mm apart (ours). Metal: wax grams x density, plus button (one Orchid
+      post adds 25-50 %).'
     grade: C
     basis: 'opened pages: ganoksin.com/article/five-steps-for-successful-investing/, orchid.ganoksin.com/t/wax-to-cast-gold-conversions/27807,
       formlabs.comn-to-casting-for-3d-printed-jewelry-patterns/; figures not on them are marked ours; ask the caster'
@@ -319,10 +319,10 @@ decisions:
     - every
     page: agent/skills/machines.md
     answer: Diamonds, and most sapphires and rubies without fissures or filling; not emerald, opal, pearl, coral, amber, turquoise
-      or treated stones. Use stone-casting investment with boric acid, lower flask temperature (about 482 C) and no water
-      quench. Gold and silver only as a rule; ask the caster and the stone dealer
-    short: Diamond, sound sapphire and ruby; not emerald, opal, pearl, coral, amber, turquoise or filled stones. Boric-acid
-      investment, flask about 482 C, no water quench; ask the caster and dealer.
+      or treated stones. Use stone-casting investment with boric acid, lower flask temperature (about 482 C), burnout 630
+      C at most and no water quench. Gold and silver only as a rule; ask the caster and the stone dealer
+    short: Diamond, sound sapphire, ruby; not emerald, opal, pearl, coral, amber, turquoise or filled. Boric-acid investment,
+      flask about 482 C, burnout 630 C at most, no water quench; ask the caster and dealer.
     grade: B
     basis: 'opened pages: jckonline.com/?p=37802 (900 F ceiling); the stone list is our judgement; no code holds it'
     agrees: []
@@ -348,8 +348,8 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: Leave at least 6 mm wax to wall, and the tree top 13-19 mm below the fill level. Perforated flasks, paper or tape
-      wrapped, for vacuum; solid for centrifugal. Vacuum suits mixed gold and silver trees; centrifugal or vacuum-pressure
+    answer: Leave at least 6 mm wax to wall (platinum 7), and the tree top 13-19 mm below the fill level. Perforated flasks,
+      paper or tape wrapped, for vacuum; solid for centrifugal. Vacuum suits mixed gold and silver trees; centrifugal or vacuum-pressure
       fills fine and platinum work; ask the caster.
     grade: B
     basis: 'opened pages: ganoksin.com/article/five-steps-for-successful-investing/; figures not on them are marked ours;
@@ -379,8 +379,8 @@ decisions:
     - every
     page: agent/skills/machines.md
     answer: 'Incomplete: dark or grey sprue hole, black rough casting, short fill: hold longer at peak, more air. Too hot
-      or fast: gypsum investment need not exceed about 732 C and breaks down near 815 C (brittle gassy metal); boiling wax
-      roughens surfaces. Keep the maker''s ramp.'
+      or fast: gypsum investment need not exceed about 732 C and breaks down near 815 C with carbon left in the mould (brittle
+      gassy metal); boiling wax roughens surfaces. Keep the maker''s ramp.'
     grade: B
     basis: 'opened pages: ganoksin.com/article/wax-casting-burnout-cycles; figures not on them are marked ours; no code holds
       it'

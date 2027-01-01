@@ -491,6 +491,7 @@
   "engine/bench/test_thin_taper.py": 13,
   "engine/test_thin_patch.py": 50,
   "tools/test_knowledge_maps.py": 209,
+  "tools/test_knowledge_one_number.py": 2,
   "engine/cad/test_v_claw.py": 236,
   "engine/cad/test_hoop_job.py": 62,
   "engine/cad/test_hoop_signoff.py": 190,

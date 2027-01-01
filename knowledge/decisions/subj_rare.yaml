@@ -183,7 +183,9 @@ decisions:
     page: agent/skills/wearing.md
     answer: 'Ring inside about 12 to 14 mm (3-6 years), 13.5 to 15.5 (7-12). Baby studs: 3 to 4 mm balls, secure backs; older
       children small huggies or studs to about 6 to 10 mm, under 1 g; nothing dangling under about age 6; chains 330 to 400
-      mm; measure'
+      mm, never under three; measure'
+    short: Ring inside 12-14 mm (3-6 years), 13.5-15.5 (7-12); baby studs 3-4, huggies 6-10 mm, under 1 g; no dangles under
+      6; chains 330-400 mm, never under three; measure.
     grade: C
     basis: 'opened pages: orchid.ganoksin.com newborn earrings thread (3-4 mm); other sizes, weight and age are our judgement;
       measure'
@@ -240,9 +242,9 @@ decisions:
     for:
     - every
     page: agent/skills/sculpting.md
-    answer: 'Wall 0.8 to 1.0 (0.8 floor, 1.0 on larger pieces), free wire 1.0, join loose parts, hollow masses over 3 mm with
-      two drain holes of 1.0 or more (Formlabs casting guide: 2), fill cracks under 0.3, sprue on a hidden face. Print rather
-      than mould deep undercuts; ask the caster'
+    answer: Wall 0.8 to 1.0 (0.8 floor, 1.0 on larger pieces), free wire 1.0, join loose parts, hollow masses over 3 mm with
+      two drain holes of 2.0 or more, fill cracks under 0.3, sprue on a hidden face. Print rather than mould deep undercuts;
+      ask the caster
     grade: C
     basis: 'opened pages: formlabs.com casting white paper, hollowing guide, design specifications; orchid.ganoksin.com design
       guidelines; free wire 1.0 is our judgement; ask the caster'
