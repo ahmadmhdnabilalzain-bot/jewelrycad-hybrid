@@ -1,67 +1,148 @@
-"""The clasp ball between the two beaks: fan medallion with an eight petalled flower, curls above, scallops behind."""
+"""The ball between the two beaks, read on the museum's view 3 (0.028 mm a pixel of the crop): a demon's mask on each flank,
+a skirt of leaves and curls round the shoulder, a fluted parasol over it. Its button is the clasp pin's head (closure.py).
+
+A surface of revolution about the ring's own -Y line, r mm from the opening's middle, with the mask's and the leaves' heights
+laid on; az: round that line, 0 = +X (towards the right beak), 90 = up (+Z), where the mask is.
+"""
 from __future__ import annotations
 
-import manifold3d as m3d
+from functools import lru_cache
+
 import numpy as np
+from scipy.interpolate import PchipInterpolator, RegularGridInterpolator
+from scipy.ndimage import gaussian_filter
 
-import layout as L
-import relief as R
-from orb import orb
+from chase import Sheet
 
-AXIS = (0.0, -1.0, -0.06)          # the medallion looks out of the ring, a little down
-SIZE = float(np.mean((L.BALL_HALF[0], L.BALL_HALF[2], L.BALL_HALF[1])))
-
-
-def _ring(r, width, height, sink=False) -> R.Stroke:
-    return R.line(R.spiral((0, 0), r, r, 1.0, 0, n=40), width, height, sink)
-
-
-def _polar(r, deg):
-    a = np.radians(deg)
-    return np.array([r * np.cos(a), r * np.sin(a)])
+# (distance from the opening's middle, radius): from the parasol's top to the wrist side
+PROFILE = ((43.2, 1.5), (42.3, 1.9), (41.3, 2.9), (40.5, 4.0), (39.9, 5.2), (39.4, 6.45), (38.9, 6.5), (38.3, 6.0), (37.6, 6.15), (36.6, 7.0),
+           (34.8, 8.2), (32.5, 8.9), (30.0, 9.1), (27.0, 8.8), (24.5, 7.9), (22.6, 6.6), (21.4, 6.1), (20.2, 5.9), (19.9, 5.2))
+TALL = .97                            # with the masks on it the ball is 22 mm high (museum), 18.2 across
+MASK_R = 27.9                         # the mask's middle, between eyes and mouth
+RIM = 38.9                            # the parasol's edge
+RIBS, LEAVES = 40, 12
 
 
-def _shift(stroke: R.Stroke, by) -> R.Stroke:
-    return R.Stroke(stroke.points + by, stroke.width, stroke.height, stroke.sink)
-
-
-def medallion() -> list:
-    s = [R.dot((0, 0), 8.6, 1.0)]
-    for k in range(8):
-        s.append(R.dot(_polar(3.0, 45 * k + 22.5), 2.7, 2.2))
-    s += [R.dot((0, 0), 4.6, 1.9), _ring(1.55, .9, 2.2), R.dot((0, 0), 2.0, 2.3)]        # the stepped button
-    for k in range(28):
-        s.append(R.line([_polar(4.4, 360 / 28 * k), _polar(6.6, 360 / 28 * k)], (.5, .8, .95), (.8, 1.2, 1.0)))
-    s += [_ring(7.0, .7, 1.05), _ring(7.7, .5, .7)]
+@lru_cache(1)
+def mask() -> Sheet:
+    """x outwards (to the parasol), y across the face, mirrored; 0 at the nose's tip. A raised face, its features on it."""
+    s = Sheet(x=(-7.5, 7.5), y=(-1.5, 9.))
+    # scrolls that frame the face
+    s.cord([(4.6, 4.9), (5.3, 6.4), (4.0, 7.5), (2.6, 6.9), (3.1, 5.9)], (.5, .75, .75, .6, .5), .2, .8, hollow=.3)
+    s.bead((3.75, 6.5), .45, .5)
+    s.cord([(1.9, 5.2), (1.9, 7.0), (.3, 7.9), (-1.0, 7.0), (-.4, 6.1)], (.5, .8, .8, .65, .5), .2, .8, hollow=.3)
+    s.cord([(-1.4, 5.4), (-2.3, 6.8), (-3.8, 6.9), (-4.5, 5.6), (-3.6, 4.9)], (.5, .8, .8, .65, .5), .2, .8, hollow=.3)
+    for at, r in (((.3, 6.6), .5), ((-3.4, 5.9), .5), ((5.9, 5.4), .5), ((-5.3, 3.9), .6), ((-5.6, 2.3), .6)):
+        s.bead(at, r, .25)
+    s.oval((-.3, 0), (5.3, 4.9), 0, .1, .7, .35)
+    # beard under the tongue, chin
+    s.oval((-4.9, 0), (1.9, 3.3), 0, .5, .6, .5)
+    for y in np.linspace(0, 2.7, 8):
+        s.groove([(-4.6, y * .8), (-5.6, y * .95), (-6.5, y)], .1, .12)
+    # ears: a small curled leaf
+    s.cord([(1.1, 4.0), (2.1, 4.9), (3.0, 4.7), (3.2, 4.2)], (.45, .8, .7, .4), .5, .7, hollow=.3)
+    # eyes: round, flat in front, under a hooked lid; brows combed upwards
+    s.oval((2.5, 2.2), (1.55, 1.75), 0, .8, .45, .5)
+    s.lay(1.12 - np.hypot(s.X - 2.35, s.Y - 2.15), 1.1 + .5 * np.clip((1.12 - np.hypot(s.X - 2.35, s.Y - 2.15)) / .35, 0, 1) ** .5, .18, .2)
+    s.cord([(3.0, .95), (3.75, 1.5), (3.9, 2.6), (3.2, 3.6), (2.5, 3.9)], (.3, .42, .45, .4, .25), 1.0, .6)
+    s.plumes([(4.1, .9), (4.4, 2.0), (4.2, 3.2), (3.6, 4.1)], [(4.9, .9), (5.5, 2.1), (5.2, 3.6), (4.4, 4.7)], .3, .75, .4, .05)
+    # the nose's bridge, a three-sided plate on the brow, the nose
+    s.lay(np.minimum(.62 - np.abs(s.Y), np.minimum(s.X - .9, 4.9 - s.X)), 1.35 + .3 * np.clip((.62 - np.abs(s.Y)) / .3, 0, 1))
+    s.oval((.1, 0), (1.25, 1.35), 0, 1.3, 1.1, .5, egg=.5)
+    for y in (.95,):
+        s.oval((-.25, y), (.6, .62), 0, 1.3, .7, .5)
+    # the muzzle: two swelling lips that run out into rolled corners
+    s.cord([(-1.3, -.6), (-1.15, .8), (-.75, 2.2), (-.5, 3.5), (-1.3, 4.3), (-2.1, 3.9), (-1.9, 3.2)], (.9, 1.0, .9, .75, .65, .5, .4), (1.2, 1.1, .8, .7), 1.15)
+    s.groove([(-.6, 1.3), (-.9, 1.9), (-1.5, 2.1), (-2.0, 1.8)], .14, .25)
+    s.cord([(-3.1, -.6), (-3.05, 1.2), (-2.75, 2.7), (-2.3, 3.5)], (.42, .42, .38, .3), .9, .7)
+    # the open mouth: dark between the lips, the two teeth-wide tongue hanging out
+    deep = np.minimum(.42 - np.abs(s.X + 2.38), 2.5 - np.abs(s.Y))
+    s.h = np.where(deep > 0, np.minimum(s.h, .55), s.h)
+    s.lay(np.minimum(1.5 - np.abs(s.Y), np.minimum(s.X + 4.75, -2.25 - s.X)), 1.25 + .45 * np.clip(np.minimum(1.5 - np.abs(s.Y), np.minimum(s.X + 4.75, -2.25 - s.X)) / .4, 0, 1) ** .5, .16, .2)
+    s.groove([(-2.6, 0), (-4.5, 0)], .1, .1)
     return s
 
 
-def crown() -> list:
-    """Round the medallion: pierced curls over its upper half, leaves below, rows of scallops behind."""
-    s = []
-    for deg in (15, 45, 75, 105, 135, 165):
-        c = _polar(9.1, deg)
-        s += [_shift(_ring(1.15, .9, 1.0), c), R.dot(c, .8, .6)]
-    for deg in (200, 228, 255, 285, 312, 340):
-        s.append(R.line([_polar(7.7, deg), _polar(9.3, deg + 6), _polar(10.6, deg - 4)], (.5, 1.6, .5), (.6, 1.1, .5)))
-    for ring, radius in enumerate((11.6, 14.0, 16.6, 19.4, 22.4)):
-        count = max(int(2 * np.pi * SIZE * np.sin(radius / SIZE) / 2.6), 5)
-        for k in range(count):
-            deg = 360 * (k + .5 * (ring % 2)) / count
-            s += [R.dot(_polar(radius, deg), 2.7, 1.1), R.dot(_polar(radius - .25, deg), 1.0, .5, sink=True)]
+@lru_cache(1)
+def leaf() -> Sheet:
+    """One of the shoulder's pointed leaves with the curl over a round eye: x outwards along the skirt, y across from its middle."""
+    s = Sheet(x=(-3.5, 3.5), y=(-.5, 3.))
+    w = np.interp(s.X, (-2.9, -1.9, -.4, 1.6, 3.2), (-.1, .95, 1.5, 1.35, 1.1))
+    s.lay(w - np.abs(s.Y), .35 + .35 * np.clip((w - np.abs(s.Y)) / .35, 0, 1) ** .6)
+    for y in (0, .42, .84):
+        s.groove([(2.9, y * .8), (.5, y), (-1.8, y * .55)], .1, .1)
     return s
 
 
-CELL_MM = .085                     # under the sign-off's 0.1 mm facet bar
-SMOOTH_MM = .66                    # at 0.4 the rosette and the ringed cells fail the turn bar
+@lru_cache(1)
+def curl() -> Sheet:
+    s = Sheet(x=(-3.5, 3.5), y=(-.5, 3.))
+    s.oval((.1, 0), (1.9, 1.15), 0, .45, .75, .5)
+    s.cord([(1.9, .15), (1.6, .8), (.7, .95), (.3, .5)], (.28, .42, .42, .3), .8, .6)
+    r = np.hypot(s.X + .35, s.Y)
+    s.lay(.8 - r, 1.0 + .35 * np.clip((.8 - r) / .25, 0, 1) ** .5)
+    s.h -= .75 * np.clip((.48 - r) / .12, 0, 1)          # a round eye: pierced in the old one, sunk here so that the wall stays whole
+    return s
 
 
-def ball(grow: float = 0.0, widen_mm: float = 0.0) -> m3d.Manifold:
-    a, out, up = L.BALL_HALF
-    return orb(L.centre(0), AXIS, (0, 0, 1), (a, up, out), medallion() + crown(), 'ball', cell_mm=CELL_MM, grow=grow, widen_mm=widen_mm,
-               smooth_mm=SMOOTH_MM)
+def _on(s: Sheet, x, y):
+    return RegularGridInterpolator((s.x, s.y), s.h, bounds_error=False, fill_value=0.)(np.stack([x, np.abs(y)], -1))
 
 
-def drain() -> m3d.Manifold:
-    """The ball's window towards the wrist."""
-    return m3d.Manifold.cylinder(12.0, 2.2, 2.2, 96).rotate([-90, 0, 0]).translate(L.centre(0).tolist())
+@lru_cache(1)
+def _line():
+    """The profile at even steps: (place along it, r, radius, its normal)."""
+    p = np.array(PROFILE)
+    at = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+    f = PchipInterpolator(at, p)
+    s = np.arange(0, at[-1], .05)
+    q = f(s)
+    d = np.gradient(q, axis=0)
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    return s, q[:, 0], q[:, 1], np.stack([d[:, 1], -d[:, 0]], -1)
+
+
+def heights(r, az, radius):
+    """r, az in degrees, radius at r: same shapes."""
+    h = np.zeros(r.shape)
+    # parasol: flutes, each a little roof, ending in a scalloped edge
+    roof = r > RIM
+    part = az / 360 * RIBS
+    d = np.abs(part - np.round(part)) * 2                                   # 0 on a rib, 1 between
+    size_ = np.clip(radius / 6.4, .22, 1)
+    h += roof * (.42 * size_ * (1 - d ** 2) ** 1. - .10)
+    fringe = np.clip(1 - np.abs(r - 38.1) / .85, 0, 1)
+    drop = az / 360 * RIBS * .6
+    h += fringe ** .5 * .55 * np.sqrt(np.clip(1 - (2 * np.abs(drop - np.round(drop)) / .92) ** 2, 0, 1))
+    # the skirt: leaves and curls in turn
+    for sheet, off in ((leaf(), 0.), (curl(), .5)):
+        turn = az / 360 * LEAVES - off
+        y = (turn - np.round(turn)) * 2 * np.pi * radius / LEAVES
+        on = (r > 32.2) & (r < 37.9)
+        h = np.where(on, np.maximum(h, _on(sheet, (r - 35.0) * 1.25, y)), h)
+    # the foot: a row of round-ended leaves and a beaded line
+    foot = np.round(az / 360 * 22)
+    y = (az / 360 * 22 - foot) * 2 * np.pi * radius / 22
+    q = 1 - np.hypot((r - 21.9) / 1.25, y / .92)
+    h = np.maximum(h, (q > 0) * (.25 + .7 * np.sqrt(np.clip(1 - (1 - q) ** 2, 0, 1))))
+    # the masks
+    for side in (90., 270.):
+        across = ((az - side + 180) % 360 - 180) * np.pi / 180 * radius * 1.05
+        x = (r - MASK_R) * 1.04
+        m = _on(mask(), x, across)
+        on = (np.abs(across) < 8.8) & (r < 33.6) & (r > 20.9)
+        h = np.where(on, np.maximum(np.where(np.hypot(x / 5.3, across / 4.9) < 1, 0, h), m), h)
+    return h
+
+
+def skin(d_az=.5):
+    """points[n, m, 3] from the parasol's top to the wrist side, and the heights there."""
+    _, r, radius, n = _line()
+    az = np.arange(0, 360, d_az)
+    R, A = np.meshgrid(r, az, indexing='ij')
+    q = np.broadcast_to(radius[:, None], R.shape)
+    h = gaussian_filter(heights(R, A, q), (.8, .8), mode=('nearest', 'wrap'))
+    rr, rho = R + h * n[:, :1] * -1, q + h * np.abs(n[:, 1:])
+    rr = R - h * n[:, :1]
+    t = np.radians(A)
+    return np.stack([rho * np.cos(t), -rr, rho * np.sin(t) * TALL], -1), h

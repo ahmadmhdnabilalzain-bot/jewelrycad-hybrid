@@ -18,10 +18,10 @@ BACK, FRONT = -2.5, 1.5           # room beyond the unit: its collar and lashes 
 
 
 class Sheet:
-    def __init__(self, step=STEP):
+    def __init__(self, step=STEP, x=(BACK, PITCH + FRONT), y=(-1.5, HALF)):
         self.step = step
-        self.x = np.arange(BACK, PITCH + FRONT, step)
-        self.y = np.arange(-1.5, HALF, step)
+        self.x = np.arange(*x, step)
+        self.y = np.arange(*y, step)
         self.X, self.Y = np.meshgrid(self.x, self.y, indexing='ij')
         self.h = np.zeros(self.X.shape)
 
