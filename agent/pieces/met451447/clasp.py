@@ -20,7 +20,7 @@ import trimesh
 from clasp_forms import (GRAIN, Bulb, Frame, Solid, along, axis_frame, circle_row, cylinder, grains, loft, loop,
                          on_barrel, one_body, pear_outline, prism, ring_wire, rod, rope_ring, sides, union)
 from clasp_roundel import LIP, Roundel, gusset, knob, rim, roundel
-from frame import (CLASP_DEG, CLEAR, COLLAR_OVERLAP, FRONT_HINGE_Z, INTO_COLLAR, TUBE_R, WALL, hoop_point,
+from frame import (CLASP_DEG, CLASP_TILT_DEG, CLEAR, COLLAR_OVERLAP, FRONT_HINGE_Z, INTO_COLLAR, TUBE_R, WALL, hoop_point,
                    hoop_tangent, skin_wall)
 
 RIM_OFF, RIM_Y = 0.7, {1: 8.7, -1: 10.8}     # the discs' rims stop this far from the hem, and at this height beside
@@ -35,6 +35,7 @@ BOSS_SCALE, BOSS_H = 1.06, 4.3                     # the bosses' plan sizes belo
 SLEEVE_IN = (3.9, 35.0)                            # x, z of the sleeve's middle at the hinge
 SLEEVE_AXIS = 2.8                                  # height of the sleeve's middle over the discs' front
 COLLAR_R, COLLAR_W = 8.3, 2.7
+COLLAR_FLOOR, COLLAR_ROOM = 0.4 - COLLAR_W, 0.4        # where the hollow begins, and the least height it keeps under the hoop's end
 COLLAR_IN = 0.25                                   # the collar's hollow stays this far inside the hoop's skin: it is tilted to the
                                                    # hoop, and past that skin it left a wedge of 0.02 to 0.1 mm between the two
 CUP_R, CUP_DEEP, CUP_FULL = 2.9, 3.4, 5.0          # a bowl open to the viewer: radius and depth outside; 2 = half a ball,
@@ -135,6 +136,17 @@ def _sweep(side: int, radius: float, from_t: float, to_t: float, step: float, na
     return loft(rings * (side, 1, 1), name)
 
 
+def _under_hoop(collar: Frame) -> Solid:
+    """The side of the collar's hollow where the hoop's end stands COLLAR_ROOM or more over its floor. The clasp is tilted to the
+    hoop: on the other side floor and end met in a wedge that ran out to nothing."""
+    t = np.radians(CLASP_TILT_DEG)
+    turn = np.array([[1, 0, 0], [0, np.cos(t), -np.sin(t)], [0, np.sin(t), np.cos(t)]])
+    a, b, c = collar.axes[:, 2] @ turn @ collar.axes                 # height along the hoop of a point of the collar's frame
+    way, slope = np.degrees(np.arctan2(-b, -a)), np.hypot(a, b)
+    first = (INTO_COLLAR + (COLLAR_FLOOR + COLLAR_ROOM) * c) / slope
+    return Solid.cube((50, 50, 50), True).translate((first + 25, 0, 0)).rotate((0, 0, way))
+
+
 def _collar(side: int, step: float, name: str) -> tuple[list[Solid], list[Solid]]:
     frame, wide = collar_frame(side), COLLAR_W + COLLAR_OVERLAP
     barrel = on_barrel(COLLAR_R)
@@ -151,7 +163,7 @@ def _collar(side: int, step: float, name: str) -> tuple[list[Solid], list[Solid]
         s = reach + (i + 0.5) * rest / count
         metal += loop(lambda a, b: barrel(a, b + middle), s, 1.8 - WIRE, 1.8, WIRE, i % 2 == 0, f'{name} filigree {i + 1}')
     air = [cylinder(TUBE_R - skin_wall(), -INTO_COLLAR, COLLAR_OVERLAP + 1, step, name + ' bore'),
-           cylinder(TUBE_R - COLLAR_IN, 0.4 - COLLAR_W, -1.5, step, name + ' core')]
+           cylinder(TUBE_R - COLLAR_IN, COLLAR_FLOOR, -1.5, step, name + ' core') ^ _under_hoop(frame)]
     # both end clear of the hoop's end (z = 0), which stands askew to the tilted collar: a floor 0.2 mm before it left a slit
     return [frame.place(m) for m in metal], [frame.place(a) for a in air]
 
