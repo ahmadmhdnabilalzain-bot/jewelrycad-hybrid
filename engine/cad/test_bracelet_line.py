@@ -170,6 +170,31 @@ def a_pin_kept_by_two_loose_ends():
     assert any("nut_c" in b for b in bad), bad
 
 
+def a_pin_kept_by_ends_cast_in_their_own_files():
+    """A flower head cast by itself and soldered on a hinge wire keeps it as a bought nut does; one that shares its file with
+    another part is no loose end, and one that is not on the pin keeps nothing."""
+    def rod(r, x0, x1):
+        return m3d.Manifold.cylinder(x1 - x0, r, r, 64).rotate([0, 90, 0]).translate([x0, 0, 0])
+
+    knuckle = m3d.Manifold.cube([4.0, 3.0, 3.0], True) - rod(0.45, -3, 3)
+    flower = lambda x0: rod(0.8, x0, x0 + 0.6) - rod(0.4, x0 - 1, x0 + 2)  # noqa: E731
+
+    def refused(castings: tuple, second: float = 2.1) -> list:
+        parts = [("knuckle", knuckle), ("flower_a", flower(-2.7)), ("flower_b", flower(second))]
+        piece = K.Piece("tennis", parts, 180.0, 180.0, hardware=[("pin", rod(0.4, -2.9, 2.9))], castings=castings,
+                        links=[("knuckle", "pin"), ("pin", "flower_a"), ("pin", "flower_b")],
+                        pins=[closures.Pin("pin", (1.0, 0.0, 0.0), ends=("flower_a", "flower_b"))])
+        return check.link_failures(piece)
+
+    apart = (("knuckle",), ("flower_a",), ("flower_b",))
+    assert refused(apart) == []
+    for shared in ((("knuckle", "flower_b"), ("flower_a",)), (("knuckle",), ("flower_a", "flower_b")), ()):
+        bad = refused(shared)
+        assert any("flower_b" in b and "bought, or cast in a file of its own" in b for b in bad), (shared, bad)
+    bad = refused(apart, second=4.0)
+    assert any("flower_b" in b and "not on" in b for b in bad), bad
+
+
 def box_clasp_is_built_when_read():
     """WN-03: a box clasp and safety catch read in the photo are cast and latch; no lobster stands in for them."""
     design = read("readings.json", "glbr0031")
@@ -309,6 +334,7 @@ def main():
     neighbours_stones_nearly_touch()
     no_sharp_corner_under_a_hinge()
     a_pin_kept_by_two_loose_ends()
+    a_pin_kept_by_ends_cast_in_their_own_files()
     box_clasp_is_built_when_read()
     the_tongue_below_18k_is_made_of_sheet()
     the_light_version_takes_gold_only_from_the_wrist_side()
