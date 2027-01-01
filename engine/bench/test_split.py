@@ -534,6 +534,20 @@ def test_the_joining_plan_never_both_forbids_and_asks_for_solder_at_one_joint():
     assert 'moving joint is never soldered' in step and 'jump ring' in step and 'own opening' in step, step
 
 
+def test_a_pair_of_studs_is_not_told_to_join_its_two_castings():
+    """N6: two studs, each one casting, were told to hang their moving parts and to fit the soldered posts after the stones."""
+    def lines(solid, **order):
+        piece = _piece(solid, castings='as built')
+        piece.order = replace(checklist.Order('earrings', bodies=2, length_mm=20.0), **order)
+        return split.sheet(piece.order, split.propose(piece, reasons=[]))
+    pair = lines(_two(6.0))
+    assert not any(line.startswith(('join: ', 'polish: access at the joints')) or 'solder' in line for line in pair), pair
+    assert any('not joined to one another' in line for line in pair) and sum(line.startswith('part ') for line in pair) >= 1, pair
+    drops = lines(_two(6.0) + _two(6.0).translate((0, 30, 0)), bodies=4)        # a stud and its drop do hang together
+    assert any(line.startswith('join: ') for line in drops), drops
+    assert any(line.startswith('join: ') for line in lines(_two(6.0), joint='assembled'))
+
+
 def test_a_piece_without_stones_is_not_told_to_set_any():
     plan = split.Plan((('band', _mesh(_box(4, 4, 2))),), 'assembled', split._steps('assembled'), (), ())
     order = checklist.Order('ring', inner_diameter_mm=17.3)

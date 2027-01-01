@@ -249,7 +249,8 @@ def build(photo, light: bool = False) -> Piece:
                f'stone on its seat, measured on the model: the longest stretch round the stone without metal under it is {bare:.1f} degrees of the 360',
                f'claws, measured on the model as set: the widest open stretch between two claws is {free:.1f} degrees of the 360 (safe up to {quality.STONE["hold_gap_deg"]:g})')
     return Piece(metal, stones, order, cam, [ReadStones('centre', 'round', 2, STONE)], posts, poses=poses(),
-                 as_set=drawn, remarks=remarks, built=(('head.basket', 2), ('gallery.rail', 4), ('finding.screw_back', 2)))
+                 as_set=drawn, remarks=remarks, built=(('head.basket', 2), ('gallery.rail', 4), ('finding.screw_back', 2)),
+                 castings='as built')         # each stud is one casting; post and screw back are bought, so they are `findings`
 
 
 def main(photo: str, out: str) -> int:

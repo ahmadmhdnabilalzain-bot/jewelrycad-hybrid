@@ -34,7 +34,7 @@ import final_check
 import seats
 import weight
 from pieces import NOT_MADE, not_made
-from bench import check_cache, claw_size, claws, closures, facets, finish, flat_wells, gem_fit, hinge, joint, machines, nicks, ripple, setter, split, standard, stone_gap, stone_plan, stray_rods, swivel, under_stone
+from bench import check_cache, claw_size, claws, closures, facets, finish, flat_wells, gem_fit, held, hinge, joint, machines, nicks, ripple, setter, split, standard, stone_gap, stone_plan, stray_rods, swivel, under_stone
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import detail
@@ -822,15 +822,16 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     def late(stl, placed) -> list[str]:
         """What the sheet says that only the written file can tell."""
         if cut:             # by the castings: the whole is never poured, and measuring it here takes 16 GB at 4 million facets
-            worst = machines.of_parts({name: table for name, _, _, table, _ in own_files()})
-            return [machines.said(worst),                   # the sheet leads with the worst part, then each
-                    *(f'part {name}: {line}' for name, _, cast, table, (refused, told) in own_files()
-                      for line in (machines.said(table), *tooth_remarks(order, table), *taper_lines(cast),
-                                   *castability.caster_lines(cast), *refused, *told))]
+            tables = {name: table for name, _, _, table, _ in own_files()}             # the sheet leads with the worst part
+            return [machines.said(machines.of_parts(tables))] + [
+                f'part {name}: {line}' for name, _, cast, table, (refused, told) in own_files()
+                for line in (machines.said(table), *tooth_remarks(order, table), *taper_lines(cast),
+                             *castability.caster_lines(cast), *refused, *told)] + held.sheet_lines(metal, stones)
         written = trimesh.load(stl)
         cast, _, made = measured(written)
         refused, told, _ = pegs(metal, written, placed)
-        return [machines.said(made), *tooth_remarks(order, made), *taper_lines(cast), *castability.caster_lines(cast), *refused, *told]
+        return [machines.said(made), *tooth_remarks(order, made), *taper_lines(cast), *castability.caster_lines(cast), *refused,
+                *told, *held.sheet_lines(written, stones)]
 
     named = ([(n, *np.reshape(m.bounding_box(), (2, 3))) for n, m in assembly.parts] if assembly is not None
              else [(n, *m.bounds) for n, m in parts])         # for a refusal to say which part
