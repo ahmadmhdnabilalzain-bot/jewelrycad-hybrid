@@ -112,7 +112,8 @@ BALL = {'L': [(511, 822), (514, 812), (523, 805), (543, 795), (563, 784), (587, 
 # the duct's middle line from the eye down and forward, and its width in the photo's pixels: a narrow line by hand, not two parallel edges
 DUCT = {'L': ([(510, 815), (497, 838), (482, 860), (460, 879), (438, 896), (418, 915)], [24, 21, 15, 12, 9, 3]),
         'R': ([(820, 796), (837, 812), (856, 835), (874, 853), (892, 867), (907, 880)], [32, 34, 24, 17, 12, 3])}
-EYE = {'L': (1, .6, .45, .5), 'R': (-1, .6, .45, .5)}                    # side, mm the cut goes under the bare cheek, mm the ball's crown stands over it, mm the duct goes into the skin
+EYE = {'L': (1, .6, .45, .5), 'R': (-1, .2, .35, .5)}                    # side, mm the cut goes under the bare cheek, mm the ball's crown stands over it, mm the duct goes into the skin
+SEAT = {'L': 0., 'R': .68}                                              # mm the whole eye is set back into the head at its top, nothing at its lower edge: in this photo it lies on the skull's own ledge, and a ball measured from there stood .3 mm outside the brow
 HOLLOW, LID = .3, .12                                                     # mm: how deep the brow's fold lies at most; how high the lid stands on the ball
 # the brow's edge, crisp: over the eye from the profile, from the corner inward to the bridge from the front photo. From it one plane, a little hollow, falls to the valley
 BROW = {1: ([(640, 745), (600, 750), (566, 755), (536, 763)], [(951, 744), (930, 755), (910, 766), (893, 777), (882, 793), (876, 816), (872, 850), (867, 890), (861, 935), (855, 980)]),
@@ -186,11 +187,14 @@ def eye(c, bare, v, deep, proud, deeper, soft=1., near=None):
     ahead = np.sign(tear[30, 0] - c0[0])
     long, up = np.ptp(ball, axis=0) / 2
     far = ((px - c0) / (long, up)).reshape(*one.shape, 2)
+    back = np.clip((1.1 - far[..., 1]) / 2., 0, 1)
+    b = b + SEAT[v] * back * back * (3 - 2 * back)
     open_ = np.clip(.42 - far[..., 1] + .8 * ahead * far[..., 0], 0, 1)                                 # 1 over the ball and before it, 0 behind and below
     open_ = open_ * open_ * (3 - 2 * open_)
     round_ = lambda s, r: np.sqrt(1 - (1 - np.clip(s / r, 0, 1)) ** 2)
     now = gaussian_filter(c.f[box], .12 / c.step)
-    a, n = round_(t, .4) * open_, deeper * round_(d, .3)
+    bed = .12 / deep * np.clip(SEAT[v] / .2, 0, 1)            # an eye set back is freed all round: else the cheek swallows its lower half
+    a, n = round_(t, .4) * np.maximum(open_, bed), deeper * round_(d, .3)
     a, n = (np.where(q > .02, s, -BAND) for q, s in ((a, b + deep * a), (n, now + n)))                       # the duct goes into the skin as it now is; both are one cut, its floors run into each other
     c.cut((box, np.clip(-np.maximum(a, n) - np.maximum(.5 - np.abs(a - n), 0) ** 2 / 2, -BAND, BAND)), .1 * soft)
     q = np.vstack([ball, ball[:1]]) - c0

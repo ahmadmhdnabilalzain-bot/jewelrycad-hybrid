@@ -123,7 +123,9 @@ def plugs(solid):
         def under(r, deep=0.):                               # mm along the bore, at the 96 places round, where the piece's skin lies `deep` mm over a place r(t) mm from its middle
             at = np.array(a) + t[:, None, None] * d + r[:, None, None] * round_
             v = ndimage.map_coordinates(solid.field, ((at - solid.lo) / solid.step).reshape(-1, 3).T, order=1).reshape(len(t), 96)
-            return t[np.argmax(v > -deep, axis=0)]
+            i = np.maximum(np.argmax(v > -deep, axis=0), 1)
+            low, high = (np.take_along_axis(v, (i - k)[None], 0)[0] + deep for k in (1, 0))
+            return t[i] - (t[1] - t[0]) * np.clip(high / np.maximum(high - low, 1e-9), 0, 1)     # between the steps: on whole steps two rings can fall on each other, and the STL is open
         # the seam is run full and filed: the plug as it sits follows the round edge that `joined` gives the bore, (deep, out) mm, out to where less than .02 is open
         out = np.array([.34, .29, .25, .21, .18, .15, LIP])
         near = np.array([brentq(lambda y: joined(-y, -x), 0, x) for x in out])
@@ -149,10 +151,12 @@ def taken_out(solid, room, step):
 
 # The feeding plan: round sprues on the back, which no photo shows and the wearer does not see; all run into one runner behind the piece.
 # Name, where it stands (mm, x and y; it runs straight back; the horns' two on their plain inner side, off the ribs: place, way out), how deep it goes in (mm), mm across: solid, hollow (0: not needed)
-FEEDERS = [('back of the sun disc', (-.8, 16.4), .9, 4.4, 4.4), ("back of the cobra's neck", (.3, 13.4), 1., 5.2, 5.2), ('behind the hood, beside the loop', (1.2, 9.2), 1., 5.2, 0), ('back of the skull', (1.6, -5.2), .9, 5.5, 0),
+FEEDERS = [('back of the sun disc', (-.8, 16.4), .9, 4.4, 4.4), ("back of the cobra's neck", (-.1, 15.1), 1., 0, 4.2), ('behind the hood, beside the loop', (1.2, 9.2), 1., 5.2, 0), ('back of the skull', (1.6, -5.2), .9, 5.5, 0),
            ('inner side of the right horn, above the ear', (8.98, 3.04, -9.96), (-.71, 0, -.71), 1.2, 4.8, 0),
            ('foot of the loop', (-.7, 1.6), 2.5, 6., 5.2), ('inner side of the right horn, under the ear', (9.57, -4.24, -6.17), (-.72, 0, -.69), 1.2, 5.3, 5.3), ('inner side of the left horn', (-11.1, -2.6, -8.2), (.5, -.31, -.81), .9, 4.9, 4.9)]
-# the cobra's neck one stands 1 mm towards the lump at the right of its head, which nothing else fed: of five plans run on two forms in both weights, the only one that passed all four
+# the cobra's neck one stands on the lump beside its head, no thicker than the neck: a thick one's own blunt end read as a lump. The solid does without it.
+# Every lump here is near the check's limit and any change of form or plan moves all of them a little: of three hollows this plan passed on two, the newest
+# among them, and no plan of twelve passed on all three. Run the check again after any change
 LEG = 5.                                                   # mm: a sprue on a slanting place first stands off along its own way, then runs back
 RUNNER, THICK = -23., 6.6                                    # mm behind the piece's middle, mm across
 
