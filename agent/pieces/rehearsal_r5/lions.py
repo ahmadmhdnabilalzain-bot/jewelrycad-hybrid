@@ -24,6 +24,7 @@ PEAR = (3.6, 2.9)            # the diamond on the forehead
 PEAR_A = 1.75                # its middle, from the neck ring
 BEAD, PITCH, PROUD = .40, .40, .21     # face beads: polishing takes about 0.1 of the top, the printers' detail is 0.10 to 0.13
 WEB = .3                     # from the middle between two heads to where their skins stand free (the printers' finest gap is 0.17)
+SILL_UP = .45                 # how much higher than the feet touch: the bar between two heads at the wrist is over 0.65 everywhere
 FACETS_MM = .001            # facets that leave the skin by less are merged
 
 
@@ -268,12 +269,20 @@ def web() -> m3d.Manifold:
     """What fills the crevice where two heads lean on each other: the outline there, a little smaller, laid across."""
     side = head(True).transform(np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, HALF_W]], float)).slice(WEB)
     side = side.offset(-.06, m3d.JoinType.Round, 2., 32)
-    # at the wrist a full sill between the two feet, no lower than they are, and a block where it would leave a crevice under a
-    # knuckle; both reach into the feet: ending on their skins they left feathers of 0.04
-    sill = side ^ m3d.CrossSection.square((7.6, 1.3)).translate((-.6, -4.3))
+    return m3d.Manifold.extrude(side, WEB + .1).translate((0, 0, -HALF_W - .1)) + sill()
+
+
+@lru_cache(1)
+def sill() -> m3d.Manifold:
+    """At the wrist a bar between the two feet, no lower than they are, and a block where it would leave a crevice under a
+    knuckle. Both reach into the feet: ending on their skins they left feathers of 0.04. The hollow leaves it standing."""
+    side = head(True).transform(np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, HALF_W]], float)).slice(WEB)
+    foot = side.offset(-.06, m3d.JoinType.Round, 2., 32) ^ m3d.CrossSection.square((7.6, 1.3)).translate((-.6, -4.3))
+    bar = foot
+    for up in np.linspace(.1, SILL_UP, 6):                    # the skins part only 0.35 above the foot: higher, in the crevice
+        bar += foot.translate((0, up))
     block = m3d.CrossSection([[(3.9, -3.3), (6.1, -3.3), (6.1, -2.9), (5.2, -2.5), (3.9, -2.5)]])
-    laid = [m3d.Manifold.extrude(s, WEB + deep) for s, deep in ((side, .1), (sill, .4), (block, .7))]
-    return m3d.Manifold.batch_boolean(laid, m3d.OpType.Add).translate((0, 0, -HALF_W - .1))
+    return (m3d.Manifold.extrude(bar, WEB + .4) + m3d.Manifold.extrude(block, WEB + .7)).translate((0, 0, -HALF_W - .1))
 
 
 @lru_cache(4)
@@ -293,4 +302,4 @@ def cavity(wall: float) -> m3d.Manifold:
     deep = distance_transform_edt(np.pad(inside, ((0, 0), (pad, 0), (pad, 0)), 'edge')) * STEP
     f, on = gaussian_filter(wall - deep[pad - ring:, pad:, pad:], .12 / STEP), 9
     m = _solid(np.concatenate([np.repeat(f[2:3], on, 0), f[2:]]))         # on through the head's back: ending at it leaves a film
-    return m.translate(((2 - on) * STEP, 0, 0))
+    return m.translate(((2 - on) * STEP, 0, 0)) - sill()
