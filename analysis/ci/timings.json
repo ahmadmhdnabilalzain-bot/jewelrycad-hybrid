@@ -411,6 +411,7 @@
   "engine/test_preflight.py": 6,
   "engine/cad/test_bracelet_station.py": 224,
   "engine/test_lettering_scripts.py": 192,
+  "engine/bench/test_short_cuts.py": 5,
   "engine/bench/test_flat_wells.py": 19,
   "engine/bench/test_gem_fit.py": 144,
   "tools/test_final_run.py": 0,

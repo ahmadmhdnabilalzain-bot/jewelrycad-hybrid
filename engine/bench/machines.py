@@ -337,9 +337,11 @@ def table(metal, order, field=None) -> dict:
                 'casters': {n: dict(refused) for n in casters}}
     measures = measure(field)
     measures['detail'] = next(iter(_all_grooves(metal, field)), None)
-    found, unmeasured = cuts.find(metal)
+    short: list = []
+    found, unmeasured = cuts.find(metal, short=short)
     coarsest = max(limit['detail'][0] for p in machines.values() if 'detail' in (limit := printer_limits(p)))
     measures['cut'] = next(iter(found), None)
+    measures['short_cuts'] = [c for c in short if c['mm'] < min(coarsest, (measures['cut'] or {'mm': coarsest})['mm'])]
     measures['unmeasured_cuts'] = [c for c in unmeasured if c['mm'] < coarsest]
     sections = {p: judge_section(measures, p, data) for p in data['process_floor']}
     return {'measures': measures,
@@ -354,6 +356,18 @@ def usable_printers(answers: dict) -> list[str]:
     patterns = pattern_machines()
     return [n for n, a in ((printers.current_name(n), a) for n, a in answers['printers'].items())
             if a['answer'] == 'yes' and answers['casting_process'][patterns[n]['pattern']]['answer'] == 'yes']
+
+
+def short_line(measures: dict) -> list[str]:
+    """The engraved cuts too short to be judged, narrower than any that is: told, as the same nook beside a bead was read
+    as 0.11 mm, 0.2 mm or not at all when a pocket moved 0.03 mm."""
+    short = measures.get('short_cuts') or []
+    if not short:
+        return []
+    narrow = min(short, key=lambda c: c['mm'])
+    return [f'{len(short)} engraved cut{"s" if len(short) > 1 else ""} too short to be judged (walls under '
+            f'{castability.MIN_PATCH_AREA} mm2), the narrowest {narrow["mm"]:.2f} mm at {narrow["at"]}: a small change '
+            'elsewhere can bring one over, and the machine answers move with it']
 
 
 def said(answers: dict) -> str:

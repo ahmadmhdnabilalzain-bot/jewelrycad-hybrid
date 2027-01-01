@@ -829,7 +829,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         notes.append(f'stones: {counted}')
     notes += split.said(sent, reasons)
     notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes + turned
-    notes += holes['notes'] + near + soft + cast['risky'] + claw_said + flat_wells.notes(sent, stones) + worn_said + differs + ([seen_by] if unsure else []) + unmeasured
+    notes += holes['notes'] + near + soft + cast['risky'] + claw_said + flat_wells.notes(sent, stones) + machines.short_line(made_by.get('measures') or {})
+    notes += worn_said + differs + ([seen_by] if unsure else []) + unmeasured
     notes += moving
     if cut:     # the casters' files are the parts; the whole piece stays for looking at, under a name that says so
         plain = split.write(plan_cut, order, out_dir, joined=False)
