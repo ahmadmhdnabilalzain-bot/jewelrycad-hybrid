@@ -673,7 +673,20 @@ def _forget(*meshes) -> None:
 def _alone(casting: trimesh.Trimesh, order: Order, karat: int, stones=()) -> tuple:
     """(castability, machine table) of one casting's written file."""
     cast, thick = castability.analyse(casting.triangles, kind=order.kind, karat=karat, scale=1.0, stones=list(stones))
-    return cast, machines.table(casting, order, thick)
+    table = machines.table(casting, order, thick)
+    cast['across_lines'] = across_lines(casting, (table['measures'] or {}).get('wall'), stones)
+    return cast, table
+
+
+def across_lines(metal: trimesh.Trimesh, wall: dict | None, stones) -> list[str]:
+    """What the sheet adds to its wall figure when less metal stands straight across. That figure is the largest ball
+    that covers a point (`bench.machines`), and a ball beside a narrow place covers it: r1's light signet read 0.86
+    where a wire's valley left 0.63 mm to a drain's way. Told, not judged."""
+    other = wall and castability.thinnest_across(metal.triangles, wall['mm'] - final_check.ACROSS_SAYS_MM, stones)
+    if not other:
+        return []
+    return [f'thinnest metal straight across {other[0]:.2f} mm at {np.round(other[1], 1).tolist()}: the wall figure is the '
+            'ball that fits, which reads a narrow place thick']
 
 
 def taper_lines(cast: dict) -> list[str]:
@@ -826,12 +839,13 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
             tables = {name: table for name, _, _, table, _ in own_files()}             # the sheet leads with the worst part
             return [machines.said(machines.of_parts(tables))] + [
                 f'part {name}: {line}' for name, _, cast, table, (refused, told) in own_files()
-                for line in (machines.said(table), *tooth_remarks(order, table), *taper_lines(cast),
+                for line in (machines.said(table), *cast['across_lines'], *tooth_remarks(order, table), *taper_lines(cast),
                              *castability.caster_lines(cast), *refused, *told)] + held.sheet_lines(metal, stones)
         written = trimesh.load(stl)
         cast, _, made = measured(written)
         refused, told, _ = pegs(metal, written, placed)
-        return [machines.said(made), *tooth_remarks(order, made), *taper_lines(cast), *castability.caster_lines(cast), *refused,
+        across = kept('across', (written, stones, order), lambda: across_lines(written, (made['measures'] or {}).get('wall'), stones))
+        return [machines.said(made), *across, *tooth_remarks(order, made), *taper_lines(cast), *castability.caster_lines(cast), *refused,
                 *told, *held.sheet_lines(written, stones)]
 
     named = ([(n, *np.reshape(m.bounding_box(), (2, 3))) for n, m in assembly.parts] if assembly is not None
