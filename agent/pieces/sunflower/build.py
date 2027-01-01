@@ -776,6 +776,10 @@ def one_body(man):
     return q[0], len(loose)
 
 
+LIGHTER = ('This lighter weight saves little: about 0.07 g of gold, about 1 % of the standard weight, under the seed head, the two buds and the '
+           'leaves, where nobody sees it. Nearly everything else on this ring is seen, or already as thin as it may be cast.',)
+
+
 def build(photo, light: bool = False) -> Piece:
     """The exam's contract: CAMERA was fitted to the photo, with the ring SHIFTed to where it stands there."""
     man, loose = one_body(castings(light))
@@ -784,7 +788,7 @@ def build(photo, light: bool = False) -> Piece:
     pose = np.eye(4)
     pose[:3, 3] = SHIFT
     order = checklist.Order('ring', '18k', 'yellow', inner_diameter_mm=BORE, design='sunflower')
-    return Piece(seats.manifold_to_trimesh(man), [], order, CAMERA, [], poses=(pose,))
+    return Piece(seats.manifold_to_trimesh(man), [], order, CAMERA, [], poses=(pose,), remarks=LIGHTER if light else ())
 
 def main(photo: str, out: str) -> int:
     out = Path(out)
