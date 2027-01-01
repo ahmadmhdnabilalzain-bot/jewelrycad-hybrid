@@ -640,17 +640,17 @@ def remarks(light: bool, held_by: tuple, not_drawn: float, lean: dict) -> tuple:
         'setting: lay each flat back in its seat, push the edge of the gold all round down onto the stone\'s slope, then burnish it '
         'smooth into the tray; no second line stays beside the stone. '
         f'A lip {LIFT:g} mm high and {LIFT_WIDE:g} mm wide ({CENTRE_LIFT_WIDE:g} round the large stone) is cast round every stone for it',
-        'AS CAST NO STONE IS HELD: every lip stands open and the setter closes it. Measured on the piece as set, every 4 degrees, the gold '
+        'AS CAST NO STONE IS HELD: every lip stands open and the setter closes it. Measured on the piece as set, at 90 places round each stone, the gold '
         f'leans in over the widest line by at least {lean["centre"]:.2f} mm at the large stone and {min(v for k, v in lean.items() if k != "centre"):.2f} mm at the small ones, all the way round',
         f'the pictures with the stones set show {not_drawn:.1f} mm3 less gold than is cast, about {not_drawn / len(placed()):.2f} a stone: the part of each lip that the '
         'burnisher spreads thin into the tray is not drawn. No gold is taken away, the weight is the casting\'s',
-        'room is tight beside the stones: a pusher 0.5 mm across the tip has 0.06 to 0.1 mm to spare at the fifteen small ones, so take one of '
+        'room is tight beside the stones: a pusher 0.5 mm across the tip has 0.05 to 0.1 mm to spare at the fifteen small ones, so take one of '
         '0.3 mm there. Set the small stones first and the large one last',
         'gold for it, measured on the piece as cast every 4 degrees: it stands higher than the edge of every stone all the way round. '
         'Least height over the edge, mm: ' + ', '.join(held_by),
         (f'light one: before the large stone closes the pocket behind it, wash the pocket out, dry it warm and look inside. Print the wax: '
          f'a rubber mould cannot leave a pocket {wide + 2 * POCKET_WIDER:.1f} mm wide through its {wide - 2 * LEDGE:.1f} mm mouth. The caster feeds '
-         'the gold between the large stone and the ruby at 8 o\'clock on its own, from the back: thin gold all round cuts it off' if light else
+         'the ring of gold round the pocket on its own, from the back, in two places: between the large stone and the rubies at 8 and at 10 o\'clock. Thin gold all round cuts it off' if light else
          f'solid: up to {under:.1f} mm of gold under the large stone, the thickest place: feed it from behind, a sprue on the middle of the dome, and polish the dome after'),
         f'the gold beside the leaves\' stones is {leaf_wall():.2f} mm at its thinnest: ask the caster before pouring',
         'chain, not on the photo and not in the weights: a bought 18k chain passes the loose ring '

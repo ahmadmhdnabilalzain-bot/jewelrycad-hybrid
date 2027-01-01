@@ -51,9 +51,9 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 | 22:10 | met447021 third form: hold, trays, ruby, setter's check, five looks, signed twice; N6's bench line, signed again | 230 |
 
 ## State
-met447021: SIGNED 1 Jan in both weights, 9.838 / 8.733 g (04d83f0e, rules 94644305d9e6; the tip merged since has d82505c5973b, so it reads as outdated). Written STLs: closed, one body,
-no open edge, no empty face, hold 100 % at 16. Pictures of the signed shape: `sheet.jpg` (with the table of visible areas), `close.jpg`. Visible 95 to 106 % of each area. Openings 117 / 111 %.
-Heavy masses: standard 5 mild, light 1 severe (gold between the large stone and the ruby at 8 o'clock), said on its sheet. Set state 3.7 mm3 under the casting, said on the sheet.
-The sign-off notes RISKY bars of 0.27 mm and up, mostly by the collar's crest: a factory that wants 0.5 may refuse them. Nobody new has judged the signed shape yet.
+met447021: NOT SIGNED. One build for the two judges' cards stands in build.py; `before_signing.jpg` shows it beside the photo and the signed shape. The signature in `data/proof/signed` is of the shape before (9.838 / 8.733 g).
+Trial numbers at a 0.05 mm step, 9.92 / 8.81 g: set, the gold leans 0.153 mm or more over the large stone, 0.060 or more over the small ones; height over each edge, 100 %; pusher 0.050 mm spare or more.
+One bar under 0.5 mm is left: 0.38 at the tray edge beside the stone at 4 o'clock (7.5, -2.9); the light one has none. Visible 95 to 106 % of each area, openings 117 / 111 %.
+Next: the lead looks at the picture, then sign both weights once, `sheet.jpg` and `close.jpg` anew, drop `before_signing.jpg`.
 met444653 (hinged bracelet, six plates): photo links and outline in its folder, read, NOT built; the lead's yes comes first. Its line in `image_sources.tsv` comes with its first picture.
 N6 (1.697 / 1.653 g): three judges YES/YES, finished. N5 is STOPPED by the lead: no form rounds, pictures, example or proof use.
