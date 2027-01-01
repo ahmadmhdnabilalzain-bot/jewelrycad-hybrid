@@ -9,6 +9,8 @@ cone of a claw stone's cup as the library places it): others are NOT checked, an
 cad.quality's clash and sinking. 3 % small is told from 0.5 mm up (bezel, claw, cup) and 0.9 mm up (pave); under
 that it is inside the seat's own slack. Tilt (5 degrees) needs a seat round at four depths; a stone's height is read only against the
 record of the seat cut for it (seats.tag_seat): without one it is an open line, though a group still names its odd one.
+A flat-backed stone put in from behind (extra['from_behind']) has no bed in the casting: it stops against the gold in front of
+it, and its size, height and tilt are read there (_from_behind).
 """
 from __future__ import annotations
 
@@ -19,6 +21,7 @@ import numpy as np
 import trimesh
 
 import export
+import rays
 import seats
 from cad import quality
 from cad.heads import HEAD_RULES
@@ -44,6 +47,7 @@ RESTS_THIN = .02                         # or that share of (what of the seat sh
 #                                          under .001 of its cutter. True seats 0.044 and more, a record 0.1 mm too high 0.001
 SEAT_DEPTHS = tuple(np.arange(.04, .40, .012))   # x size under the girdle's middle: where a seat's axis is read
 ROUND = .012                             # x size a seat may be off round and still give its axis
+CHANNEL_AT, FRONT_IN = (.05, -.40), .85     # mm in front of a flat back where its channel is read; share of the outline to which gold in front may reach in
 TILT_DEG = 2.5                           # true seats read under 0.1 degree; 5 planted reads 4.9 and more
 ALIKE_MM = .008                          # true gems of one size read the same seat within 0.001
 
@@ -308,6 +312,48 @@ def _recorded(surface: trimesh.Trimesh, metal: m3d.Manifold, stones, record, why
     return out, spare
 
 
+def _from_behind(surface: trimesh.Trimesh, stones) -> dict[int, list[str]]:
+    """Stone index -> faults of each cabochon put in from behind, read off the casting. Size: how far its channel stands off
+    its upright side, just in front of its back. Height: how far it still goes forward before its dome meets gold, the mean
+    round it. Tilt: the channel's own axis, from its middles in front of and behind the flat back (a dome turns nearly free in
+    a cup of its own shape: the gold in front says nothing of a lean). A stone whose channel or whose stop does not go all the
+    way round is left out: nothing was read, so it stays an open line."""
+    out = {}
+    for k, s in enumerate(stones):
+        if s.shape != 'cabochon' or not s.extra.get('from_behind'):
+            continue
+        x, y, axis = export._frame(s)
+        at, body = np.asarray(s.position, float), export.gem_mesh(s, 720)
+        v = (np.asarray(body.vertices) - at) @ np.stack([x, y, axis], 1)
+        ring = export.girdle_outline(s, 360)[::360 // AZIMUTHS]
+        ways = ring / np.linalg.norm(ring, axis=1)[:, None]
+        flat = ways[:, :1] * x + ways[:, 1:] * y
+        side = at + ring[:, :1] * x + ring[:, 1:] * y - REACH * flat                    # from inside the stone outwards
+        walls = [rays.first_hit(surface, side + z * axis, flat)[0] - REACH for z in CHANNEL_AT]
+        wall = walls[0]
+        # forwards from the stone's own skin, over the band of its dome where the gold in front can stand
+        shares = np.arange(.999, FRONT_IN, -.005)
+        inner = np.concatenate([ring * f for f in shares])
+        start, high = at + inner[:, :1] * x + inner[:, 1:] * y, float(v[:, 2].max()) + 1.0
+        skin = high - rays.first_hit(body, start + high * axis, np.tile(-axis, (len(start), 1)))[0]
+        ahead = rays.first_hit(surface, start + (skin - ON_MM)[:, None] * axis, np.tile(axis, (len(start), 1)))[0] - ON_MM
+        ahead = ahead.reshape(len(shares), -1).min(0)
+        if np.max(walls) > REACH or (ahead > REACH).any():
+            continue
+        name, faults = f'stone {k} ({s.name})', []
+        gap = float(np.median(wall))
+        if gap > seats.FLAT_FIT + .005:
+            faults.append(f'{name} is too small for its seat: the seat stands {gap:.3f} mm off it, {seats.FLAT_FIT + .005:.3f} is allowed')
+        if ahead.mean() > HIGH_MM:
+            faults.append(f'{name} sits {ahead.mean():.2f} mm below the gold that stops it in front')
+        middles = [2 * ((w[:, None] * ways).mean(0)) for w in walls]                    # how far a round channel's middle lies off
+        lean = math.degrees(math.atan(float(np.linalg.norm(middles[0] - middles[1])) / (CHANNEL_AT[0] - CHANNEL_AT[1])))
+        if lean > TILT_DEG:
+            faults.append(f'{name} sits tilted {lean:.1f} degrees to the channel it went in by')
+        out[k] = faults
+    return out
+
+
 def _read(metal, stones) -> list[tuple[int, object, float | None, float]]:
     """(index, stone, how far its seat stands off it in mm or None when no seat is seen, how far it may) per round gem.
     A seat is seen as a wall round the girdle: a third of the circle or more at one radius, at or past the gem's edge
@@ -370,7 +416,7 @@ def check(metal, stones, as_set=None, notes: list | None = None) -> tuple[list[s
     why: dict[int, str] = {}
     record, spare = _recorded(surface, metal, stones, cuts, why)
     worn = _read_as_worn(surface, stones, record, as_set)
-    record |= worn
+    record |= worn | {k: faults for k, faults in _from_behind(surface, stones).items() if k not in record}
     if worn and notes is not None:
         notes.append(f'size, height and tilt read on the metal as worn, for stones {", ".join(str(k + 1) for k in sorted(worn))}'
                      ': in the casting the foot of a claw fills the seat until the setter cuts it')

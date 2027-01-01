@@ -115,6 +115,39 @@ def test_a_stone_of_its_own_outline_is_held_to_that_outline():
         raise AssertionError(f'{wrong} went through')
 
 
+def _from_behind(grow=0.0, back=0.0, lean=0.0, front=True, half=False):
+    """A plate with a round channel from its back, closed in front by gold in the dome's own shape, and the stone in it: cut
+    for a stone `grow` mm wider, the stone `back` mm short of the gold in front, leaning `lean` degrees."""
+    stone = export.Stone('cabochon', (6.0, 6.0), (0., 0., 0.), (0., 0., 1.), 'bezel', (1., 0., 0.),
+                         extra={'dome_mm': 2.4, 'from_behind': True})
+    wide = (6.0 + grow) / 6.0 + .08 / 6.0
+    body = seats.trimesh_to_manifold(export.gem_mesh(replace(stone, size_mm=(6.0 + grow, 6.0 + grow)), 720)).scale((1 + .005, 1 + .005, 1)).translate((0, 0, .01))
+    way = m3d.Manifold.cylinder(3 + .25, 3 * wide, 3 * wide, 360).translate((0, 0, -3))
+    plate = m3d.Manifold.cylinder(4.0, 5, 5, 200).translate((0, 0, -3)) - body - way
+    if not front:
+        plate -= m3d.Manifold.cylinder(9, 3 * wide, 3 * wide, 360, True)
+    if half:
+        plate -= m3d.Manifold.cube((9, 9, 9)).translate((0, -4.5, -4.5))
+    a = np.radians(lean)
+    return seats.manifold_to_trimesh(plate), replace(stone, position=(0., 0., -back), direction=(0., float(np.sin(a)), float(np.cos(a))))
+
+
+def test_a_stone_put_in_from_behind_is_read_against_the_gold_in_front_of_it():
+    metal, stone = _from_behind()
+    assert gem_fit.check(metal, [stone]) == ([], []), gem_fit.check(metal, [stone])
+    for wrong, said in ((dict(grow=.1), 'too small'), (dict(back=.12), 'below the gold'), (dict(lean=4.0, back=.25), 'tilted')):
+        faults, still = gem_fit.check(*(lambda m, s: (m, [s]))(*_from_behind(**wrong)))
+        assert any(said in f for f in faults) and not still, (wrong, faults, still)
+
+
+def test_a_stone_from_behind_with_no_gold_all_round_in_front_stays_open():
+    for wrong in (dict(front=False), dict(half=True)):
+        metal, stone = _from_behind(**wrong)
+        assert gem_fit.check(metal, [stone])[1], wrong
+    metal, stone = _from_behind()                      # nobody says it goes in from behind: nothing is read for it
+    assert gem_fit.check(metal, [replace(stone, extra={'dome_mm': 2.4})])[1]
+
+
 def test_a_flat_seat_record_that_was_never_cut_says_nothing():
     metal, stone = _flat()
     solid = seats.manifold_to_trimesh(m3d.Manifold.cube((12, 12, 2), True).translate((0, 0, -1)))
