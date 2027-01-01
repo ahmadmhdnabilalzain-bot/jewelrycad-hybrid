@@ -7,9 +7,10 @@ The record says `isPublicDomain: true` (read 2026-12-22). Photos used: DP-12990-
 - **Changed after judge-2's card and the lead's order on the eyes; not signed again yet.** sign_off.json, sheet.jpg and judge/A, B, B_light, C and the
   spec PDFs are of the signed build of 7062eb67; judge/close_*.jpg are of this one (eyes: photo, as cast without stones, set; close_face: photo, ours;
   close_back and close_lip_behind: as cast, set; close_beak, close_ear, close_feathers, close_stripes, close_free: an earlier build, those places are unchanged):
-  22.39 g, light 20.24 g (9.6 % less, `shown_loss` finds nothing), one casting; walls under 0.25 mm: 0.18 mm2, light 0.20 (limit 0.25), thinnest 0.24.
+  22.82 g, light 20.65 g (9.5 % less, `shown_loss` finds nothing), one casting; walls under 0.25 mm: 0.14 mm2, light 0.06 (limit 0.25), thinnest 0.24.
   **Setting: the stones are held from behind, cold.** The frill of 17 shells is one piece with the head, cast in its final place, each pair sharing one
-  wall: lip .24 at its top, hollow 0.5 deep; it stands over the stone's edge all the way round. The stone goes in from the open bowl (0.04 mm to
+  wall: lip .24 at its top, hollow 0.5 deep; under the shells a plain low edge runs all the way round and reaches 0.16 mm inside the stone's outline (bench.lean asks 0.16; the shells
+  alone, before the stone sat 0.5 mm deeper, reached 0.04 to 0.155). The stone is 8.0 mm with a dome of 4.0. The stone goes in from the open bowl (0.04 mm to
   spare). Behind it a cast lip, 0.33 thick, bevelled to 0.24, 0.51 high, stands in a relief of the bowl and is turned in over the flat back: 0.22 mm
   over it all round, a 0.5 mm pusher has 0.16 mm to spare there. `as_set` is that lip bent, the same gold. By formula the outside of the bend stretches about 19 %
   (thickness x angle / 2 / length) and its edge is pressed together about 7 %: annealed first, and **not tried on metal**: trial on a spare stone.

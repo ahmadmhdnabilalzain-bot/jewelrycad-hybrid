@@ -53,7 +53,7 @@ ROPE_STEP = 0.046                                       # mm, facets along a wir
 LEGS = 0.38                                             # photo: rad the wire runs on past the half round, between its neighbours
 STEP_UP = 0.16                                          # a feather's tip over the one it covers; its rope stands 0.4 higher still. decided
 DISH = 0.10                                             # photo: its sheet lies a little hollow between its wires, as hammered. decided
-STONE_HIGH = 3.5                                        # mm of its dome: the photo shows it well rounded, its height is not given. decided
+STONE_HIGH = 4.0                                        # mm of its dome, 3.5 of it over the frill's foot: the photo shows it well rounded, its height is not given. decided
 STONE = 8.0                                             # photo: 7.9-8.05; a calibrated cabochon
 BEZEL_WALL, BEZEL_FIT = 0.80, 0.04                      # rule: seat_rules.bezel_walls(8, 18) asks 0.8 at the base
 NOSTRIL = 1.2                                           # mm deep. decided
@@ -533,7 +533,9 @@ class Eye:
         return skin(np.stack([self.ring(r, z, a)[0] for r, z in ((inner, high), (outer, high), (outer, low), (inner, low))], 1), True)
 
 
-SEAT = 0.55                                             # mm the stone's flat back stands over the dome's top
+SEAT = 0.55                                             # mm the frill's foot stands over the dome's top
+SUNK = 0.50                                             # mm the stone's flat back lies under that, so that gold reaches high enough over its edge. decided
+EDGE_HIGH = 1.16                                        # mm over the stone's back: the plain edge all round it under the shells; there it is .17 over the stone. decided
 EYE_UP = 0.8                                            # photo: the bands lie 0.3 mm off the stone's middle, so it leans less than the dome
 
 
@@ -548,7 +550,7 @@ def round_line(radius: float, step: float = ROPE_STEP) -> np.ndarray:
 
 
 SHELLS, FIRST = 17, 92.0                                # photo: shells of the setting, one of them at 92 degrees on both eyes
-SHELL_IN, SHELL_CUSP, SHELL_BACK = 3.965, 4.66, 4.93    # photo: mm from the middle to a lip's front, to the point between two, to the back
+SHELL_IN, SHELL_CUSP, SHELL_BACK = 3.90, 4.66, 4.93    # photo: mm from the middle to a lip's front, to the point between two, to the back
 LIP = 0.120                                             # half its top, mm: a narrow light line; it widens to .30 and more below. decided
 LIP_DRAFT, LIP_HIGH, LIP_LEAN = 0.20, 0.95, 0.10        # mm a side per mm down; its middle over the stone's edge; its fall to the rope. decided
 SHELL_DEEP, SHELL_ROUND = 0.50, 0.26                    # mm of the hollow, and of the round at its floor. decided
@@ -602,10 +604,10 @@ def frill(eye_: int) -> m3.Manifold:
 
 def way_in(e: Eye) -> m3.Manifold:
     """The stone's way, from behind: a round channel through the head, and the stone's own shape where the frill stops it."""
-    z = np.r_[.05, np.linspace(.3, 1.6, 40)]
+    z = np.r_[.05, np.linspace(.3, 2.1, 50)]
     r = np.r_[STONE / 2 + BEZEL_FIT, stone_radius(z[1:] - .01) + TOUCH]
-    line = np.vstack([[0, -4], [STONE / 2 + BEZEL_FIT, -4], np.c_[r, z], [0, 1.6]])
-    return e.place(m3.Manifold.revolve(m3.CrossSection([line]), 360).translate((0, 0, SEAT)))
+    line = np.vstack([[0, -4], [STONE / 2 + BEZEL_FIT, -4], np.c_[r, z], [0, 2.1]])
+    return e.place(m3.Manifold.revolve(m3.CrossSection([line]), 360).translate((0, 0, SEAT - SUNK)))
 
 
 def turned(line) -> m3.Manifold:
@@ -642,7 +644,7 @@ def lip_body(angle: float) -> m3.Manifold:
 
 
 def back_lip(e: Eye, angle: float = 0.0) -> m3.Manifold:
-    return e.place(lip_body(angle).translate((0, 0, SEAT)))
+    return e.place(lip_body(angle).translate((0, 0, SEAT - SUNK)))
 
 
 @lru_cache(maxsize=1)
@@ -698,7 +700,9 @@ def eye(e: Eye) -> m3.Manifold:
                                 corner(5.50, ROPE_STANDS - .16, 1), corner(5.70, .12, 0), corner(5.66, -.4, 0), corner(4.6, -.4, 0)], 1), True))          # solder between frill, rope and ring: no slit a printer would close
     parts += [wire(*line, LOOP_WIRE) for line in scallops(e)]
     wall = m3.Manifold.cylinder(2.3 + SEAT + BASE + .1, 4.84, 4.90, 200).translate((0, 0, -2.3))           # the channel's wall, down into the head
-    return union([*parts, e.place(union([wall, frill(e.side)]))])
+    top = EDGE_HIGH + SEAT - SUNK                                                                         # the plain edge that holds the stone in front
+    edge = turned([[3.5, -.4], [4.75, -.4], [4.75, top - .62], [4.24, top - .09], [4.15, top], [3.5, top]])
+    return union([*parts, e.place(union([wall, edge, frill(e.side)]))])
 
 
 def scallops(e: Eye) -> list[tuple[np.ndarray, np.ndarray]]:
@@ -714,7 +718,7 @@ def scallops(e: Eye) -> list[tuple[np.ndarray, np.ndarray]]:
 def eye_notch(e: Eye) -> m3.Manifold:
     """Patina: the gap between the frill and the stone, and the shells' fronts down in it."""
     front = m3.CrossSection([ordered(shell_lines(e.side)[0])]).offset(-.06, m3.JoinType.Round)
-    return e.place((m3.Manifold.extrude(front, .56) - m3.Manifold.cylinder(.56, 3.99, 3.99, 160)).translate((0, 0, SEAT + RELIEF_TOP + .03)))
+    return e.place((m3.Manifold.extrude(front, .56) - m3.Manifold.cylinder(.56, 3.99, 3.99, 160)).translate((0, 0, SEAT - SUNK + EDGE_HIGH + .01)))
 
 
 def ordered(ring: np.ndarray) -> np.ndarray:
@@ -770,7 +774,7 @@ def stones() -> list[export.Stone]:
     out = []
     for px in traced.EYES:
         e = Eye.on(px)
-        out.append(export.Stone('cabochon', (STONE, STONE), tuple(e.at + (SEAT + .01) * e.axes[2]), tuple(e.axes[2]), 'bezel',
+        out.append(export.Stone('cabochon', (STONE, STONE), tuple(e.at + (SEAT - SUNK + .01) * e.axes[2]), tuple(e.axes[2]), 'bezel',
                                 tuple(e.axes[0]), material='banded_agate', extra={'from_behind': True, 'dome_mm': STONE_HIGH}))
     return out
 
@@ -1069,7 +1073,7 @@ def cast(wall: float) -> m3.Manifold:
     whole = union([shell, rim(), within(safety_loop()), *drops])
     whole = outer_shell(seated(whole)).set_tolerance(WELD).simplify(FACET)
     # joined last and finer: within WELD the strap's small rounds would be flattened to 11 degrees a facet
-    return outer_shell((whole.set_tolerance(WELD / 10) + strap()) - union([part for e in eyes for part in (e.place(relief().translate((0, 0, SEAT))), way_in(e))]))
+    return outer_shell((whole.set_tolerance(WELD / 10) + strap()) - union([part for e in eyes for part in (e.place(relief().translate((0, 0, SEAT - SUNK))), way_in(e))]))
 
 
 def patina() -> tuple[m3.Manifold, m3.Manifold]:
@@ -1146,14 +1150,14 @@ LEAN = {'MALLOC_ARENA_MAX': '2', 'MALLOC_TRIM_THRESHOLD_': '65536', 'MALLOC_MMAP
 
 
 REMARKS = (
-    'stones: two banded agate cabochons 8.0 mm, dark middle, ordered to size. Hinge and catch are soldered first; swing the pin open. The stones go in from the back of the head, through an 8.08 mm channel, '
+    'stones: two banded agate cabochons 8.0 mm, flat back, high dome of 4.0 mm (decided: the photo gives no height), dark middle, ordered to size. Hinge and catch are soldered first; swing the pin open. The stones go in from the back of the head, through an 8.08 mm channel, '
     'against the inside of the frill, which is cast in its final place and is never bent: its lips stand over the edge of the stone. Try both first; '
     'if a lip touches early, ease it from behind',
     'behind each stone a lip stands in a relief of the bowl: 0.33 mm thick, bevelled to 0.24 at its edge, 0.51 high over the flat back. Anneal and quench before '
     'the stones go in. Turn it in over the back with a burnisher, a little at a time and from opposite sides, until it lies 0.23 mm over the stone all round, no further: the bend then stretches the gold by about 19 % (by formula, not tried). '
     'No torch, no laser, no solder once the stones are in. Do a trial on a spare stone. To take a stone out, lift the lip from behind with a thin blade; '
     'bent back and forth it hardens and may crack: anneal it while the stone is out',
-    'the thinnest gold, 0.24 mm, is at the tops of a few shells round the stones (under 0.3 mm2 in all): no polishing there, only a light hand burnish',
+    'the thinnest gold, 0.24 mm, is at the tops of a few shells round the stones (under 0.15 mm2 in all): no polishing there, only a light hand burnish',
     'finish, in this order: etch or fine blast the sheets matt first, then brush or hand-burnish only the tops of ropes, wires, lips and '
     'grains; no polishing wheel and no long tumbling, they round the ropes off; no granulation on the sheets',
     'the pin stem is bent at the bench to its spring, so that it presses into the catch',
