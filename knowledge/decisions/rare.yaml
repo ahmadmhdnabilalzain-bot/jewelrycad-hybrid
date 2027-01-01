@@ -222,7 +222,7 @@ decisions:
     supersedes: []
 
   opal_doublet_setting:
-    question: "How is an opal doublet or triplet set safely?"
+    question: "How is an opal doublet or triplet set without damage?"
     when: "layered opal, glued stone, doublet"
     for: [every]
     page: 'agent/README.md'
@@ -321,11 +321,11 @@ decisions:
     supersedes: []
 
   turkey_hallmark:
-    question: "What hallmark and purity rules apply to gold sold in Turkey?"
-    when: "Turkish stamp, ayar, selling in Turkey"
+    question: "What purity marking rules apply to gold sold in Turkey?"
+    when: "Turkish hallmarking, ayar, selling in Turkey"
     for: [every]
     page: 'agent/README.md'
-    answer: "Turkish gold is commonly stamped with fineness (916, 750, 585) and a maker's mark, and licensed assay houses (ayar evi) exist. The legal text was not found: ask the Turkish jewellers' association or a lawyer. Gulf karats: see legal_karats_gulf."
+    answer: "Turkish gold commonly carries its fineness (916, 750, 585) and a maker's mark, and licensed assay houses (ayar evi) exist. The legal text was not found: ask the Turkish jewellers' association or a lawyer. Gulf karats: see legal_karats_gulf."
     grade: C
     basis: "trade.gov.tr and hmb.gov.tr assay house list seen in search results only; no law text opened"
     agrees: []
