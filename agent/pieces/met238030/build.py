@@ -696,8 +696,13 @@ def eye(e: Eye) -> m3.Manifold:
     low = (e.ring(ROPE_RING, 0, a)[0] - e.at) @ e.axes[2]
     up = (ROPE_LEVEL * (low.max() - low))[:, None] * e.axes[2]
     corner = lambda r, z, k: e.ring(r, z, a)[0] + k * up
-    parts.append(skin(np.stack([corner(4.6, ROPE_STANDS - .06, 1), corner(4.95, ROPE_STANDS - .06, 1), corner(5.19, ROPE_STANDS - .2, 1),
-                                corner(5.50, ROPE_STANDS - .16, 1), corner(5.70, .12, 0), corner(5.66, -.4, 0), corner(4.6, -.4, 0)], 1), True))          # solder between frill, rope and ring: no slit a printer would close
+    parts.append(skin(np.stack([corner(4.6, ROPE_STANDS + .06, 1), corner(4.97, ROPE_STANDS + .06, 1), corner(5.19, ROPE_STANDS - .05, 1),
+                                corner(5.50, ROPE_STANDS - .02, 1), corner(5.70, .12, 0), corner(5.66, -.4, 0), corner(4.6, -.4, 0)], 1), True))          # solder between frill, rope and ring: no slit a printer would close
+    # solder in the feet of the two plain rings: else creases of 0.03 that no printer resolves
+    foot = lambda r, z: e.ring(outer_ring(a) + r, z, a, True)[0]
+    parts.append(skin(np.stack([foot(-.20, .20), foot(.20, .20), foot(.48, .03), foot(.48, -.3), foot(-.50, -.3), foot(-.50, .03)][::-1], 1), True))
+    low = lambda r, z: e.ring(INNER_RING + r, z, a)[0]
+    parts.append(skin(np.stack([low(-.1, .14), low(.15, .14), low(.36, .02), low(.36, -.3), low(-.1, -.3)][::-1], 1), True))
     parts += [wire(*line, LOOP_WIRE) for line in scallops(e)]
     wall = m3.Manifold.cylinder(2.3 + SEAT + BASE + .1, 4.84, 4.90, 200).translate((0, 0, -2.3))           # the channel's wall, down into the head
     top = EDGE_HIGH + SEAT - SUNK                                                                         # the plain edge that holds the stone in front
@@ -934,7 +939,10 @@ def inside(outline: np.ndarray, points: np.ndarray) -> np.ndarray:
 
 EAR_WIRE = 0.56                                         # photo
 GRAIN = 0.300                                           # photo: a grain is 17-21 px and touches its neighbours
-GRAIN_UP, SEAM = 0.19, 0.02                             # its middle over the sheet, and the solder it stands in: no slit under a grain
+GRAIN_UP, SEAM = 0.19, 0.06                             # its middle over the sheet, and the solder it stands in: no slit under a grain
+NECK, NECK_UP, NECK_GAP = 0.17, 0.12, 0.10              # mm: the solder between two grains that touch or nearly do: its half thickness, its middle over the sheet,
+#                                                         and how far apart they may stand. decided: else slits of 0.02 that no printer resolves
+BALL = np.asarray(m3.Manifold.sphere(1, 16).to_mesh().vert_properties)[:, :3]
 GRAIN_IN = 0.02                                         # how far from the head's oval they start: half under its rope
 UNEVEN = 0.030                                          # mm that places and sizes differ, as hand-laid grains do. decided
 
@@ -954,8 +962,14 @@ def ear(pixels) -> m3.Manifold:
     dice = np.random.default_rng(238030)
     places = places + dice.uniform(-UNEVEN, UNEVEN, places.shape)
     grains = [ball((*at, EAR_Z[1] + GRAIN_UP), r) for at, r in zip(places, GRAIN + dice.uniform(-UNEVEN, UNEVEN, len(places)))]
+    near = cKDTree(places).query_pairs(2 * GRAIN + NECK_GAP, output_type='ndarray')
+    low = np.c_[places, np.full(len(places), EAR_Z[1] + NECK_UP)]
+    necks = [m3.Manifold.hull_points(np.vstack([NECK * BALL + low[i], NECK * BALL + low[j]])) for i, j in near]
+    off, at = cKDTree(line).query(places)                                                   # and to the edge's wire
+    edge = np.c_[line, np.full(len(line), EAR_Z[1] + NECK_UP)]
+    necks += [m3.Manifold.hull_points(np.vstack([NECK * BALL + low[i], NECK * BALL + edge[at[i]]])) for i in np.flatnonzero(off < GRAIN + EAR_WIRE / 2 + NECK_GAP)]
     field = prism(sheet, EAR_Z[0], EAR_Z[1] + SEAM)
-    return union([field, *grains, wire(*laid(Flat(EAR_Z[1]), line, 0.10), EAR_WIRE)])
+    return union([field, *grains, *necks, wire(*laid(Flat(EAR_Z[1]), line, 0.10), EAR_WIRE)])
 
 
 def ear_grains(line: np.ndarray, sheet: np.ndarray) -> np.ndarray:
