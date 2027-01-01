@@ -6,7 +6,10 @@
 - The back view gave the closed domed back, the leaves' backs and the bead's sides. No side view: heights are ours, held by the museum's 3 mm.
 - The metal alone is a little deeper than 3 mm and the large stone stands above it: the old stones and gold are worn.
 - Collar: a shallow funnel pressed by hand. Its crest is read round the photo at 37 places (0.6 to 1.4 mm outside the stone), its 16 folds each at its own place and depth (`CREST`, `FOLDS`). Worn teeth and dirt are not copied.
-- Setting: flat-backed stones on a ledge, each in its own outline traced off the photo, with a 0.35 mm lip to push over. Where a tray wall stands beside a stone, that wall is the lip. The original is kundan work: foil and pressed pure gold, no cast seats. Ours is a translation of it for casting.
+- Setting: each stone lies on a flat seat cut to its own traced outline. The flat ones have an upright side of only 0.3 mm and a rim sloping 48 degrees all round, as old flat cuts do; the tray runs down to the stone and ends 0.27 mm over that side, to be pressed onto the slope (`EDGE`, `RIM_STEEP`, `OVER`). `hold()` measures it every 4 degrees at every build and refuses under 0.15 mm or a gap.
+- The pictures show the gold pressed on (`as_set`); the files are as cast. The original is kundan work: foil and pressed pure gold, no cast seats. Ours is a translation of it for casting.
+- The ruby at 4 o'clock is a slanting oval with a flat top; the dark place at its upper right is a gap in the original, no stone.
+- The light one's "severe" thick mass is the ring of gold round its pocket, read from inside: the skin leaves the pocket only over the large stone's thin lip. From outside the same gold is fed through 0.55. A wider web beside the pocket did not change the number.
 - The original is probably hollow or filled; ours is solid, and the light one has a pocket behind the large stone, open only under that stone.
 - The loose ring is a bought finding, drawn as the photo shows it lying. The chain is our addition: the photo shows none.
 - Stones are as the photo shows them, not named by the museum: the red ones read as ruby or spinel, the flat grey ones as flat-cut diamond, the middle one as a milky cabochon.

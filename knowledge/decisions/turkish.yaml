@@ -119,14 +119,14 @@ decisions:
     supersedes: []
 
   tr_coins:
-    question: What are the Turkish gold coin sizes and weights a mount must hold?
-    when: a ceyrek, yarim, tam (Cumhuriyet or ziynet) coin is mounted
+    question: What diameter and weight is a Turkish gold coin (quarter/ceyrek, half/yarim, full/tam) for a bezel frame?
+    when: a ceyrek, yarim, tam, Cumhuriyet, Ata, sikke or ziynet coin is mounted in a bezel or claw frame
     for: [style.ottoman]
     page: 'agent/skills/turkish_work.md#6. Tughra and coins'
-    answer: "Weights, 22k: sikke 1.804 (ceyrek), 3.608 (yarim), 7.216 (tam) g; ziynet 1.754, 3.508, 7.016 g; a ziynet gremse (2.5) is about 17.5 g without its loop, 18.15 with. Diameters differ between sources (about 18 to 22 mm, ziynet to 30): measure the customer's coin and build the frame 0.1 to 0.2 larger. Never model the coin. Wrong: a frame from a catalogue diameter lets the coin rattle or not go in"
-    short: "22k g: sikke 1.804/3.608/7.216 (ceyrek/yarim/tam); ziynet 1.754/3.508/7.016; gremse (2.5) 17.5 bare, 18.15 looped. Diameters vary (18-22, ziynet to 30): measure customer's coin, frame 0.1-0.2 larger. Never model it, or it may not go in."
-    grade: C
-    basis: "Treasury and Finance Ministry Cumhuriyet coin FAQ (ms.hmb.gov.tr, weights) and numista/kettner diameters, search results not opened; measure the coin"
+    answer: "Turkish Mint, 22k. Ziynet quarter/half/full/2.5/5: diameter 18/22/30/40/45 mm, 1.754/3.508/7.016/17.54/35.08 g. Sikke: 15/18/22/27/35 mm, 1.804/3.608/7.216/18.04/36.08 g. Ask which series and measure the coin; frame 0.1 to 0.2 larger. Never model the coin"
+    short: "Mint, quarter/half/full/2.5/5. Ziynet: 18/22/30/40/45 mm, 1.754/3.508/7.016/17.54/35.08 g. Sikke: 15/18/22/27/35 mm, 1.804/3.608/7.216/18.04/36.08 g. Ask which; measure coin; frame +0.1-0.2. Never model it."
+    grade: B
+    basis: "https://darphane.gov.tr/cumhuriyet-altini-uretimi opened 31 December (Turkish Mint table of diameters and nominal weights); frame clearance as pend_coin_frame (our judgement); no code holds it"
     agrees: []
     supersedes: []
 
@@ -259,5 +259,142 @@ decisions:
     answer: 'Model it as real relief: domes and hollows 0.3 to 0.8 high with soft edges for repousse, dimples 0.1 to 0.3 deep and 1 to 3 across for hammering, irregular; a cast copy is heavier than sheet work, so hollow the back; polish lightly or it flattens. Ask and measure a sample'
     grade: C
     basis: fin_surface_texture depth rule and our judgement; surface.md
+    agrees: []
+    supersedes: []
+
+  legal_karats_other_markets:
+    question: Which gold karats are legal in Turkey, India, the United States and Hallmarking Convention countries?
+    when: legal fineness, Turkish ayar, Indian hallmark BIS, US karat minimum, Europe CCM, 8k 9k 10k 14k allowed
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/metal_choice.md
+    answer: 'Turkey: 333, 375, 416, 583, 750, 875, 916 (8 to 22 ayar). India: 375, 585, 750, 833, 916, 958, 995. Convention
+      mark: 999, 916, 750, 585, 375. US FTC 23.3: state the karat (9k is an example); no 10k floor there. UK: not
+      opened.'
+    grade: B
+    basis: 'opened: https://resmigazete.gov.tr/eskiler/2018/04/20180418-7.htm; https://bis.gov.in/wp-content/uploads/2020/12/brief-on-Hallmarking.pdf;
+      https://hallmarkingconvention.org/en/about-how-is-the-convention-working; https://www.law.cornell.edu/cfr/text/16/23.3.
+      no code holds it'
+    agrees: []
+    supersedes: []
+
+  tr_coin_resat_ata_which:
+    question: 'A customer says Reşat altını, Ata altını, Ata lira or Cumhuriyet altını: which coin is it?'
+    when: a Reşat, Resat, Ata or Cumhuriyet tam altın is to be framed or priced from a photo
+    for:
+    - style.ottoman
+    - pendant.medallion
+    page: agent/skills/turkish_work.md#6. Tughra and coins
+    answer: 'Ata carries Atatürk''s portrait; Reşat carries the tughra of Mehmed V Reşad and is also sold newly struck.
+      A shop page gives both full coins as 7.216 g, 22 ayar, against 7.016 g for the ziynet full; shop talk uses Cumhuriyet
+      for either, so ask. Reşat diameter was not found: weigh and measure the coin. Diameters of Mint series: tr_coins.
+      Full coins run 7.016 to 7.216 g'
+    short: 'Ata: Atatürk portrait; Reşat: tughra of Mehmed V Reşad, also newly struck. Both full 7.216 g, 22 ayar
+      (shop page), ziynet full 7.016 g. Cumhuriyet means either: ask. Reşat diameter not found: weigh, measure (tr_coins).'
+    grade: C
+    basis: https://sarrafaltintop.com/blog/ata-altin-resat-altin-farki opened (a dealer's page); Cumhuriyet naming
+      also from other shop search excerpts; ask the customer and measure
+    agrees: []
+    supersedes: []
+
+  tr_akarsu_necklace:
+    question: What is an akarsu gerdanlik (akarsu gerdanlık, akarsu kolye, akarsu bileklik)?
+    when: a customer orders akarsu, or the photo shows one unbroken row of stones
+    for:
+    - necklace
+    - bracelet.line
+    - style.ottoman
+    page: agent/skills/hang.md
+    answer: 'One row of diamonds set side by side with no visible gap, named for flowing water; what is elsewhere
+      called a riviera or tennis line. Ask for graduated or equal stones, stone size and length. Build as linked units
+      that each move, never one rigid piece: collar_unit_gap, collar_graduation, line_link_pitch; measure the stones'
+    short: 'Diamond row, no visible gap, like a riviera or tennis line. Ask graduated or equal, stone size, length.
+      Linked moving units, never rigid: collar_unit_gap, collar_graduation, line_link_pitch; measure the stones.'
+    grade: C
+    basis: https://antikalar.com/osmanlida-mucevher-gelenegi opened; TDK wording and ruby or emerald versions only
+      in search excerpts; ask the customer
+    agrees: []
+    supersedes: []
+
+  tr_hurrem_ring:
+    question: What is a Hürrem ring (Hürrem Sultan yüzüğü, khatim Hurrem)?
+    when: a customer asks for the Hurrem Sultan ring or the ring from the Muhteşem Yüzyıl (Magnificent Century, Harim
+      al Sultan) series
+    for:
+    - ring.cocktail
+    - style.ottoman
+    page: agent/skills/turkish_work.md#5. Ottoman revival
+    answer: 'A shop name, not one defined design: usually a large oval or drop stone, often green, in an Ottoman-motif
+      surround, after the TV series. Ask for the exact photo, stone size and colour, and measure any stone supplied.
+      Do not present it as a historical ring of Hürrem, and do not copy a named maker''s piece'
+    short: 'Shop name, not one design: large oval or drop stone, often green, Ottoman surround, after TV series. Ask
+      exact photo, stone size, colour; measure supplied stone. Do not present as historical; do not copy a maker''s
+      piece.'
+    grade: C
+    basis: https://hurriyet.com.tr/aile/muhtesem-yuzyil-dizisinin-mucevherleri-401642 opened (series jewels and a
+      Hürrem collection by Boybeyi); stone shape and colour from shop search excerpts; ask the customer
+    agrees: []
+    supersedes: []
+
+  tr_ajda_bangle_size:
+    question: How wide and heavy is an Ajda bangle (Ajda bilezik)?
+    when: an Ajda bilezik or set of thin Turkish bangles is ordered
+    for:
+    - bracelet.bangle
+    - style.ottoman
+    page: agent/skills/turkish_work.md#2. Bangles by name
+    answer: 'Usually a thin round or slightly oval loop, mostly 3 to 8 mm wide, surface worked (lines, lozenges, diamond
+      cut), often 22 ayar and worn several together; shops also sell hinged, hollow and wider ones. The name fixes
+      no ayar, grams or technique: ask width, grams each, count and wrist size. Extends tr_bangle_types'
+    short: 'Thin round/oval loop, mostly 3-8 mm, worked surface, often 22 ayar, worn in several; hinged, hollow, wider
+      exist. Name fixes no ayar, grams or technique: ask width, grams each, count, wrist. See tr_bangle_types.'
+    grade: C
+    basis: https://piercing34.com/ajda-bilezik-nedir and https://bilezikci.com/sayfa/ajda-bilezik-nedir-14-ve-22-ayar-farklari
+      opened (shop blogs); ask the customer
+    agrees: []
+    supersedes: []
+
+  tr_mega_bangle:
+    question: What is a mega bangle (mega bilezik)?
+    when: a mega bilezik, or a very wide heavy-looking Turkish gold bangle, is ordered
+    for:
+    - bracelet.bangle
+    - style.ottoman
+    page: agent/skills/turkish_work.md#2. Bangles by name
+    answer: 'A trade name for a wide, large-looking bangle with no standard size or definition; it may be hinged,
+      22 or 14 ayar, solid or hollow. Ask width, wall or grams, ayar and wrist size. A hollow thin wall can dent:
+      see bangle_hollow_build and weigh the model with bangle_weight_calc before promising grams; measure'
+    short: 'Trade name for a wide bangle, no standard size or definition; may be hinged, 22 or 14 ayar, solid or hollow.
+      Ask width, grams, ayar, wrist. Thin hollow wall dents: bangle_hollow_build, bangle_weight_calc; measure.'
+    grade: C
+    basis: https://hesaplialtin.com/rehber/mega-bilezik opened; gram ranges in other shop excerpts disagree and are
+      not used; ask the customer
+    agrees: []
+    supersedes: []
+
+  tr_mardin_midyat_telkari:
+    question: How does Mardin filigree (Midyat telkari, telkâri) differ from other filigree and telkari?
+    when: a customer asks for Mardin or Midyat filigree, or for it to be stamped as such
+    for:
+    - filigree
+    - style.ethnic_filigree
+    - style.ottoman
+    page: agent/skills/turkish_work.md#4. Telkari
+    answer: 'Midyat Telkârisi is a registered geographical indication (no. 837, 2021): handmade in Midyat; silver
+      950 stamped MT-950, gold stamped MT-(ayar). A study of one Midyat master''s notebook finds zigzag (tırtır) wire
+      edging typical of large pieces. A cast CAD piece must not be called or stamped Midyat work. Wire sizes: tr_telkari_make;
+      ask'
+    short: 'Midyat Telkârisi: registered indication no. 837 (2021), handmade there; silver MT-950, gold MT-(ayar).
+      Zigzag tırtır edging typical of large pieces. Cast CAD work must not be called or stamped Midyat. Sizes: tr_telkari_make;
+      ask.'
+    grade: C
+    basis: https://mardin.ktb.gov.tr/TR-321381/midyat-telkarisi.html opened (ayar and marks); https://dergipark.org.tr/en/download/article-file/6618304
+      opened (edging); registry number and place-of-production rule from TURKPATENT search excerpts (PDF returned
+      404); ask the customer
     agrees: []
     supersedes: []

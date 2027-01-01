@@ -52,7 +52,7 @@ SAME = [
     'bezel rubbed-over rub-over', 'signet seal-ring crest-ring', 'men gent gents mens', 'women woman lady ladies womens', 'little-finger pinky',
     'tablet slab', 'recess pocket', 'porosity pinhole pinholes', 'mirrored backwards mirror', 'taper slanted slant',
     'straight vertical', 'height tall', 'overlap interpenetrate', 'monogram initials', 'hollow scoop cavity', 'head setting mount', 'casting cast castable', 'resin print printer printing',
-    'spin spinning top-heavy', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm', 'row rows lines', 'cutout cut-out notch',
+    'spin spinning top-heavy', 'spinner fidget', 'negative-space empty-space breathing-space', 'hierarchy focal', 'graduation rhythm', 'row rows lines', 'cutout cut-out notch',
     'repousse repoussé chased chasing hammered hammering', 'hidden-bail concealed-bail convertible', 'filigree telkari',
     'amulet talisman taweez hirz', 'nazar evil-eye', 'bangle bilezik kada', 'karat ayar fineness', 'rhodium plating plated',
     'matte matt satin brushed frosted', 'oxidised oxidized blackened antiqued patina', 'resize resizing sizing',
@@ -64,7 +64,7 @@ SAME = [
     'swivel rotate rotating revolve revolving pivot pivoted', 'hinge hinged articulated articulation',
     'invisible floating', 'twist twisted wrap wraps coil coils', 'filler fill filled', 'declare declared disclose disclosed',
     'protect protects protection guard', 'knock knocks bump impact', 'infant newborn baby', 'cross crucifix',
-    'angle angled tilted foreshortened', 'unknown assume assumed', 'emblem logo trademark', 'engraver hand-engraving',
+    'angle angled tilted foreshortened', 'unknown assume assumed', 'emblem logo trademark brand branded', 'replica copy copies copied', 'remade remake remodel recast reused reuse', 'lacy lace', 'quiver quivering tremble trembling trembler', 'knot knots knotting tangle tangles tangling', 'magnet magnets magnetic', 'engraver hand-engraving',
     'secure secured fasten hold holds', 'sharp prick pointed', 'repair mend fix', 'shrink shrinks shrinkage',
     'centre center central', 'side flanking', 'front forward', 'legible legibility readable',
     'tarnish tarnishes discolour discolor', 'scratch scratches scuff', 'thumb knuckle',
@@ -102,7 +102,9 @@ def loose(found: list[str]) -> set[str]:
 
 def words(text: str, keep: frozenset[str] = frozenset()) -> list[str]:
     """The search words of a text. `keep`: words to leave in although a question's framing drops them."""
-    raw = re.findall(r'[a-zé]+|\d+(?:\.\d+)?', _compound(re.sub(r"[’']s\b", '', text.lower()).replace('_', ' ').replace('-', ' ')))
+    said = re.sub(r"\b\w+n[’']t\b", ' ', text.lower())        # "doesn't" is a "not", not the words "doesn" and "t"
+    said = re.sub(r"[’'](?:s|re|ve|ll|d|m)\b", '', said)
+    raw = re.findall(r'[a-zé]+|\d+(?:\.\d+)?', _compound(said.replace('_', ' ').replace('-', ' ')))
     return [_CANON.get(_stem(w), _stem(w)) for w in raw if w not in STOP or w in keep]
 
 
@@ -439,6 +441,7 @@ FRAMING = frozenset(loose(words('put see sit fill happen better next fully tiny 
                           'about model draw drawn give pick choose want keep stay end up whole good best right together '
                           'go goes may two lowest without later change into simple picture carat ct '
                           'still just also really only other same some any more less has have after before against who far different kind '
+        'enough offer client customer she her he his want wants '
                           'treat leave carry possible client take rather if once around above')))
 MOST = .6                                    # ... or this much of it, whichever word it lacks
 SHARE = .5                                   # of the question's words, by rarity, that one line must carry
@@ -471,7 +474,7 @@ def answers(question: str, found: list[Fact]) -> list[Fact]:
         share = sum(idf[w] for w in here) / (sum(idf.values()) or 1)
         # the rarest word is only a guess at the subject: a line that carries most of the question needs no such guess
         if (((subject is None or subject in here) and share >= SHARE or share >= MOST)
-                and all(p in plain for p in phrases) and (not sized or NUMBER.search(fact.text))):
+                and all(p in plain or p.endswith(' ring') and re.search(rf'\b{p.split()[0]}s\b', plain) for p in phrases) and (not sized or NUMBER.search(fact.text))):
             out.append(fact)
     return out
 

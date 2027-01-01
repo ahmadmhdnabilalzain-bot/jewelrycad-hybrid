@@ -49,11 +49,11 @@ and `tools/test_shown_calls.py` (pages' calls and `.py` callers against signatur
 Item 13: a turn failure is placed where the facets turn (`bench.facets`), not at the coarsest chord. `cad/test_detail_place`.
 ## Items 18, 19: `pave_field(mill=False)` opens each sunk stone's pocket, no channel (`test_pave_mill`; default unchanged).
 19 not reproduced: `gem_fit._on_metal` now asks only within ON_MM (same answers, 1-4x faster; old worst 0.38 s on rg154).
-## Also done: a delivery folder holding stale casting files is refused (`test_delivery_folder`). N7, r4, r5 declare their hinges. `sign_record sign` exits 1
-on a refusal. Closures: handed to their session as `closure-from-checks.patch`. Drain change and stray-metal note: taken out again.
-## Claws: `bench/claw_size.py` in `sign_off`, remarks only (`test_claw_size`); refuses nothing until the lead has read the second table
-Per claw on the written file: shaft (clear of the stone, under the tip; 0.45 CD-033, 0.50 CD-034) and what the notch leaves (0.60, SPB-002). A claw first
-showing over a high rim is read at its widest; a claw-set stone with under two claws read is said. glbr0031 at 535b58aa: shaft 0.41, 112 of 124.
-## Paper skins (under SEAM_MM 0.015): told by `castability.paper_skins` (`test_paper_skin`); rg193 at e6afcef1: 7 places. 9 of 28 pieces have one
+## Also done: a delivery folder holding stale casting files is refused (`test_delivery_folder`). N7, r4, r5 declare their hinges. `sign_record sign` exits 1 on a refusal. Closures: handed to their session as `closure-from-checks.patch`. Drain change and stray-metal note: taken out again.
+## Claws: a shaft under 0.45 (14/18k), 0.52 (21k), 0.55 (22k, both derived rows) refuses (`test_claw_size`); notch and 0.45-0.50 remarks. All 28 stored pieces pass
+Per claw on the written file: shaft (clear of the stone, under the tip; 0.45 CD-033, 0.50 CD-034) and what the notch leaves (0.60, SPB-002). A claw first showing over a high rim is read at its widest; a claw-set stone with under two claws read is said. glbr0031 at 535b58aa: shaft 0.41, 112 of 124.
+## Paper skins: faces within 14 deg = "film or flap" remark, settle before recording; steeper = "drawn edge" (`test_paper_skin`, `paper_skins.md`). Filmed-hollow flow: `film_case.py`, casting's
 ## rg173 0.17 mm "inside a stone": mended. The metal is real (0.15 wall between seats); the printed place was the middle of a ring-shaped patch
-## Open: wax floor patches (walls within 20 deg; casting's dense wall reading is merged now); 20 of item 5 (nicks); piece-3's others (1, 21, 24, 28, 31, 33); `bench/machines.py` names places by the same average
+## Wax floors: tool `handover/night/wax_floors.py`, table beside it; not wired (lead). Flat blind wells: tool, plants and table `handover/night/flat_wells.*`; nothing refuses. r5 and r6 real, r1 and N7 false.
+Open, not begun: enamel backing; `machines.py` lines 62/128; 13 vs 20 deg walls; free arms; item 20 (nicks); wax count
+("held 0" wrong on rg154's struts: plant a strut held both ends). Also noted: `wall.declared` ray reads a corner (rg193 f3f39e01).

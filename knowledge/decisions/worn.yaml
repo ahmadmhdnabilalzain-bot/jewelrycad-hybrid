@@ -296,15 +296,23 @@ decisions:
     supersedes: []
 
   nickel_against_skin:
-    question: "Which alloy is safe against sensitive skin or in water?"
-    when: "sensitive ears, nickel allergy, a piece that irritates the skin or is worn all the time"
-    for: [earring, anklet, bracelet]
-    page: 'agent/skills/findings.md#Ear wires, lever back, omega back, studs'
-    answer: "No nickel where metal meets skin for long, above all posts in a new piercing: choose palladium white gold, yellow or rose gold, or platinum, and ask the alloy supplier for its nickel release figure. The European limit is tested by EN 1811"
-    grade: C
-    basis: "REACH Annex XVII entry 27 read as search excerpts, the legal text not opened; ask the caster for the alloy"
+    question: Which alloy is safe against sensitive skin or in water?
+    when: sensitive ears, nickel allergy, a piece that irritates the skin or is worn all the time
+    for:
+    - earring
+    - anklet
+    - bracelet
+    page: agent/skills/findings.md#Ear wires, lever back, omega back, studs
+    answer: 'UK and EU law: nickel release under 0.2 µg/cm2/week for posts in pierced parts, under 0.5 for parts in
+      long skin contact (tested by EN 1811). Choose palladium white, yellow or rose gold, or platinum, and ask the
+      alloy supplier for the release figure'
+    grade: B
+    basis: https://www.legislation.gov.uk/eur/2006/1907/annex/XVII and https://eur-lex.europa.eu/eli/reg/2006/1907/2025-09-01/eng
+      opened (entry 27); no code holds it
     agrees: []
     supersedes: []
+    short: 'UK/EU: nickel release under 0.2 µg/cm2/week for pierced posts, under 0.5 for skin contact (EN 1811). Use
+      palladium white, yellow, rose gold or platinum; ask the supplier for the release figure.'
 
   cufflink_first:
     question: "What is settled first for cufflinks ordered from a photo?"
@@ -706,5 +714,110 @@ decisions:
     answer: Offer a hinged bangle with safety, sized to the wrist plus 1 to 2 cm, instead of a closed one; else measure the folded hand circumference with soap or a tape and add 0.5; ask and measure
     grade: C
     basis: "bangle_size_chart and our judgement; retail size guides: a closed bangle is measured round the hand with the thumb tucked in, a hinged one round the wrist (search excerpt, page not opened)"
+    agrees: []
+    supersedes: []
+
+  hair_comb_build:
+    question: What size and teeth does a jewelled hair comb need?
+    when: hair comb or bridal comb with a floral or openwork head
+    for:
+    - style.gulf_bridal
+    page: 'agent/skills/other_pieces.md#Hair: comb and hairpin'
+    answer: Museum combs 92-121 wide, 45 to 117 high. Cast the head; solder or screw on bought work-hardened teeth,
+      never soft cast gold; teeth 1.5-2.5 apart, tips round. Ask for and measure the hair lock
+    grade: C
+    basis: https://collections.vam.ac.uk/item/O77769/ , /O77572/ , /O156667/ (sizes, A); teeth spacing is our judgement
+      in other_pieces.md
+    agrees: []
+    supersedes: []
+
+  hairpin_build:
+    question: How long and thick is a jewelled hairpin?
+    when: hairpin, hair stick or bun pin with a jewel head
+    for:
+    - style.gulf_bridal
+    page: 'agent/skills/other_pieces.md#Hair: comb and hairpin'
+    answer: Museum hairpins 70-165 long. Stem 1.2 to 2 mm, work-hardened wire, not cast; tip rounded to half its width.
+      Head weight close to the stem; a heavy head gets two tines or waved stem. Also measure the hair
+    grade: C
+    basis: https://collections.vam.ac.uk/item/O1484420/ , /O1360678/ , /O41066/ (lengths, A); stem and tip are our
+      judgement in other_pieces.md
+    agrees: []
+    supersedes: []
+
+  lapel_stick_pin_clutch:
+    question: How long and thick is the post of a lapel pin, tie tack or stick pin with a clutch?
+    when: lapel pin, tie tack, tie pin or stick pin with butterfly clutch back
+    for:
+    - brooch.pin
+    - tie_bar
+    page: agent/skills/findings.md#Tie bar (tie clip, tie slide)
+    answer: 'Tie tack: bought stem 1.10 mm diameter, filed 11-12.7 long, shorter for a lapel; clutch bought. Fix it
+      above the centre of gravity so the face does not twist. A long antique stick pin is about 68; ask which is meant
+      and measure the lapel'
+    grade: C
+    basis: https://orchid.ganoksin.com/t/industry-standard-for-tie-tack/47785 opened; centre of gravity (orchid.ganoksin.com/t/beginners-corner-gold-tie-tac/10233)
+      and 68 mm (dealer listings) from search excerpts only
+    agrees: []
+    supersedes: []
+
+  brooch_back_assembly_order:
+    question: In what order is a brooch back assembled?
+    when: assembling brooch joint, catch and pin stem onto a cast back
+    for:
+    - brooch
+    page: agent/skills/pendants.md#The pin of a brooch (`bench.pin_catch`)
+    answer: Cast only two pads. Solder joint and catch in line with the stem off, polish, rivet the stem into the
+      joint last, away from heat (heat softens it). Bought pin backs run 25.4-50.8 long; measure the piece
+    grade: C
+    basis: 'agent/skills/pendants.md; heat softening: https://orchid.ganoksin.com/t/annealed-sterling-silver-findings/7237
+      opened; polish placement is our judgement'
+    agrees: []
+    supersedes: []
+
+  snake_coil_ring_build:
+    question: How do I coil a snake ring without weak spots?
+    when: snake or serpent ring or bangle wound round the finger
+    for:
+    - ring.signet
+    page: agent/skills/living_form.md
+    answer: 'Keep the body section 1.5 to 2 mm or more through the whole coil, join neighbouring turns where they
+      touch so they act as one band, support head and tail on the turn beside them, and thin only the last of the
+      tail. A coil cannot be resized much: measure the finger'
+    grade: C
+    basis: our judgement; nothing published found
+    agrees: []
+    supersedes: []
+
+  fede_ring_build:
+    question: "How is a clasped hands ring (fede, claddagh, gimmel) built?"
+    when: "two hands holding or clasping, a heart between hands, hoops that open into two or three"
+    for: [every]
+    page: 'agent/skills/old_types.md'
+    answer: "Band, then cuffs, then the two hands as one relief mass with the finger partings cut (thumbs over, fingers wrapping the other hand); a heart or crown sits between or above them; count the fingers the photo shows; no fingers as separate free wires. A gimmel comes apart into two or three interlocked hoops: ask whether it must open"
+    grade: C
+    basis: "old_types.md (V and A museum fede rings for the form; the build order is our judgement, not yet built on a piece)"
+    agrees: []
+    supersedes: []
+
+  armlet_fit:
+    question: "How is an upper arm armlet sized and kept from sliding down?"
+    when: "band worn above the elbow, armlet, bajuband"
+    for: [every]
+    page: 'agent/skills/other_pieces.md'
+    answer: "Measure the arm where it sits, never the wrist; an oval, open cuff with sprung ends or a hinge, so the gap passes the arm and then grips it; smooth inside; spring ends in hardened gold, thickest at the back that bends. A soft thin open cuff stays open and slides: thicken the back or hinge it"
+    grade: C
+    basis: "other_pieces.md (V and A armlet sizes 84 to 124 high, 61 to 117 wide; the grip is our judgement)"
+    agrees: []
+    supersedes: []
+
+  magnetic_clasp_use:
+    question: "Is a magnetic clasp safe on a gold bracelet or necklace?"
+    when: "magnet fastener, stiff or weak hands, easy to close"
+    for: [every]
+    page: 'knowledge/expert/design_vocabulary/design_craft.yaml'
+    answer: "Only for a light piece that may be lost without harm, or with a safety chain or catch; a heavy gold bracelet or necklace takes a box clasp with safety instead. Magnets are bought and set in caps, never cast, fitted after all casting and soldering heat. Ask about a pacemaker or implanted device (ask the doctor)"
+    grade: C
+    basis: "design_craft.yaml magnetic_clasp_limit (trade opinion); the pacemaker caution is our judgement"
     agrees: []
     supersedes: []
