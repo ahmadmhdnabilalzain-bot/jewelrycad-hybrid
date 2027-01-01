@@ -32,10 +32,10 @@ PX_PER_MM, CENTRE_PX, LENS_MM = 27.2, (1733, 1190), 160.0
 INNER_MM = 55.0
 
 
-# counted on each casting by itself (castability, worst of four grid poses; no more than 16 are allowed)
-FEEDERS = {name: f'Feeders, each casting by itself: crown {crown}, left arm {left}, right arm {right}, clasp box 12 (the limit is 16; '
+# castability, the worst count on each casting over every grid pose; no more than 16 are allowed. Arms of the standard weight: under 8
+FEEDERS = {name: f'Feeders, at most, for each casting: crown {crown}, left arm {left}, right arm {right}, clasp box 12 (the limit is 16; '
                  f'our advice, not measured: feed the box at its floor), clasp tongue 4, each flower 1.'
-           for name, crown, left, right in (('standard', 12, 6, 6), ('light', 12, 10, 9))}
+           for name, crown, left, right in (('standard', 11, 7, 7), ('light', 12, 14, 15))}
 
 
 def castings(version: str) -> tuple[list, list, list, list]:
@@ -108,7 +108,7 @@ def build(photo: Path, light: bool = False) -> Piece:
                           'To open: press the tab beside the box towards the wrist and draw the bar out. The spring wears with use: look at it at every service.',
                           'End bars: hold the stirrup over the end of the arm, push its pin in from behind and screw it into the coil.',
                           'Chains and end bars are bought; assemble after casting.',
-                          'Cubic zirconia cabochons, bezel set after casting.', FEEDERS['light' if light else 'standard']),
+                          'Cubic zirconia, set after casting: the ruby cabochons in flat gold, rub the gold of the cell over each edge; the white stones in their bezels.', FEEDERS['light' if light else 'standard']),
                  built=())
 
 

@@ -28,6 +28,11 @@ underside of the clasp, the thickness of any wall. The stones' depth is not visi
   would stay bent: the hardening is not optional, and no soldering near the box after it. It will wear; say so to the customer.
 - Delivered as photographed, clasp open. Chains and end bars are bought.
 - Stones: cubic zirconia; rubies as red cabochons, the diamonds as flat old cuts in collets open behind (light, cleaning).
+  Close crops of _1, _3, _5, _6: every ruby lies in flat sunk gold that shows all round it, thin raised bars between the cells, no
+  collet. Crown 4 x 3, arms 3.4 x 2.7, clasp 4 x 3, read off the crops against the cell's width.
+- Printers: 9 of 10 take the whole bangle, both weights; for the tenth it is too large. What was too fine (0.06 to 0.07) were slits
+  between forms that only kissed and steps in the hollows, not ornament: sunk into each other or smoothed, pegs of the cleaning 0.
+  Floors of the head's valleys are round, 0.07; its ridges are as they were. Small facets are merged at 0.0005 mm: at 0.001 they turned too far.
 
 ## Build and sign
 `uv run python tools/sign_record.py sign rehearsal_r5`; one weight alone:
