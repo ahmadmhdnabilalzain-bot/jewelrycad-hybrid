@@ -9,7 +9,7 @@ Photo: Cleveland Museum of Art 1920.251, CC0. `change.jpg`: photo and build, lef
    sizes, no longer in ruled rows. The disc has a wire and 54 teeth.
 3. Weights: 12.07 g standard, 10.51 g lightweight the pair (1.56 g or 13 % less). Light: the granulated end is hollow,
    0.70 mm wall, one 2.05 mm way out on the side against the neck. It shows from no free side.
-4. Closure: an 11 mm soldered ear post with a wide friction back, hidden behind the hoop in the photo's view. It stands on a
+4. Closure: a 13 mm soldered ear post with a wide friction back, hidden behind the hoop in the photo's view. It stands on a
    flat on a dome of the far row; a hole there left walls of 0.03 mm. **Not tried on an ear.**
 5. **Fails the hanging check** (`worn.py`, not part of the sign-off), limit 10 degrees: 11 standard, 12 light, on the post alone and in a
    real lobe (`bench/lobe.py`) alike, with a 5 mm nut or a 10 mm support back. Ten of them are the hoop turning on its own leaning
