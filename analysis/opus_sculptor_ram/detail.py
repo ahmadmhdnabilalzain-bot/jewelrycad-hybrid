@@ -354,6 +354,8 @@ def eyes(c, coarse, skin):
         was = fine(cut.f)
         small.f = fine(plain.f)
         form.eye(small, fine(bare), v, k, deep, proud, .35, at)
+        even = gaussian_filter(small.f, .08 / c.step)          # the graver's own radius: slits at the foot of the trench fill, blades too thin to stand go; no other edge dulls
+        small.f = np.clip(small.f, even - .03, even + .015)
         own = np.clip((.3 - np.abs(skin[box] - was)) / .15, 0, 1)
         side = np.min([np.minimum(i, n - 1 - i) for i, n in zip(np.indices(own.shape), own.shape)], axis=0) * c.step
         c.f[box] += (gaussian_filter(small.f, .03 / c.step) - was) * own * np.clip(side / .4, 0, 1)

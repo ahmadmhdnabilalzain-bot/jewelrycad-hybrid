@@ -27,9 +27,12 @@ ROOTS, TAPER = 3., 1.          # the room reaches (ROOTS - WALL / TAPER) mm past
 THINNER = [((-.4, 3.3, -3.7), (3.2, 2.4, 4.6), .6), ((4.2, -1.3, -4.4), (2.2, 2.4, 2.8), .5), ((-4.8, -1.6, -3.), (2.2, 2.4, 2.8), .5), ((-4.6, 3.2, -1.1), (1.7, 1.8, 1.8), .5)]
 DRAIN, WIDER = 2.2, .15        # mm at the room; the check asks for 2.0. The bore opens outwards, .15 mm of radius for each mm: 2.8 mm at the skin, so a turned plug wedges and cannot fall in
 AWAY = 0, -.755, -.656         # towards the chest when the amulet hangs from its loop (agent/pieces/met547771): the jaw lies flat on it
-# where the bore leaves the room, and which way out: nape, back of the jaw. 4.5 mm apart, where the horns and the jaw hide them from every side but the
-# chest. The nape's sits 1.5 mm lower than it did: file and polish did not reach it under the loop; the jaw's 2.5 mm lower would leave a flank of 1.2 mm
-DRAINS = (((.19, -6.55, -1.31), AWAY), ((.51, -8.92, 2.57), AWAY))
+# where the bore leaves the room, and which way out: high on the nape and under the jaw, 11 mm apart, with the core's own weight between them (4 and 15 mm
+# along the skull, the middle of the room at 6.2): the two necks hold the core of 25 mm, which on two necks 4.5 mm apart could tip. Nothing stands within
+# 4 mm of either mouth, so file and wheel reach both; the horns and the jaw hide them from every side but the chest
+DRAINS = (((.02, -3.77, -6.21), AWAY), ((.5, -10.15, 4.58), AWAY))
+PLAY = .02                     # mm all round between plug and bore as drawn: the taper closes it
+GRIP = 6., 3.                  # mm long, mm across: what the turned plug is held by, sawn off after the seam
 SLIT = .5                      # mm: no room lower than twice this, the investment would not wash out of it
 
 
@@ -69,6 +72,50 @@ def hollowed(solid, wall=WALL, roots=ROOTS, taper=TAPER):
         hole = DRAIN / 2 + WIDER * np.clip(t, 0, 3) - np.linalg.norm(q - np.maximum(t, 0)[..., None] * d, axis=-1)
         field = joined(field, hole)
     return field.astype(np.float32), room.sum() * solid.step ** 3
+
+
+def turned(profile, place, way):
+    """A turned body: (mm along `way`, radius) from end to end, each radius one number or one for each of the 96 places round."""
+    way = np.array(way) / np.linalg.norm(way)
+    u = np.cross(way, (1, 0, 0))
+    u /= np.linalg.norm(u)
+    a = np.arange(96) * np.pi / 48
+    round_ = np.cos(a)[:, None] * u + np.sin(a)[:, None] * np.cross(way, u)
+    rings = [np.array(place) + np.broadcast_to(t, 96)[:, None] * way + np.broadcast_to(r, 96)[:, None] * round_ for t, r in profile]
+    v = np.concatenate([rings[0].mean(0)[None], *rings, rings[-1].mean(0)[None]])
+    k, n = np.arange(96), (np.arange(96) + 1) % 96
+    f = [np.c_[0 * k, 1 + n, 1 + k], np.c_[0 * k + len(v) - 1, len(v) - 97 + k, len(v) - 97 + n]]
+    for i in range(len(rings) - 1):
+        a, b = 1 + 96 * i, 97 + 96 * i
+        f += [np.c_[a + k, a + n, b + n], np.c_[a + k, b + n, b + k]]
+    m = trimesh.Trimesh(v, np.concatenate(f), process=False)
+    if m.volume < 0:
+        m.invert()
+    return m
+
+
+def plugs(solid):
+    """[(name, as it is turned, as it sits with its grip gone and filed to the skin)]: the two taper plugs that close the drains. `solid`: the field
+    whose skin they end in."""
+    made = []
+    for name, (a, d) in zip(('nape plug', 'jaw plug'), DRAINS):
+        d = np.array(d) / np.linalg.norm(d)
+        u = np.cross(d, (1, 0, 0))
+        u /= np.linalg.norm(u)
+        ang = np.arange(96) * np.pi / 48
+        round_ = np.cos(ang)[:, None] * u + np.sin(ang)[:, None] * np.cross(d, u)
+        bore = lambda t: DRAIN / 2 + WIDER * t - PLAY
+        t = np.arange(.5, 3.01, .01)
+
+        def skin_at(q):                                      # mm along the bore where its skin lies, q of the way from the middle to the edge
+            at = np.array(a) + t[:, None, None] * d + (q * bore(t))[:, None, None] * round_
+            v = ndimage.map_coordinates(solid.field, ((at - solid.lo) / solid.step).reshape(-1, 3).T, order=1).reshape(len(t), 96)
+            return t[np.argmax(v > 0, axis=0)]
+        tops = [(skin_at(q), q) for q in np.linspace(1, .05, 20)]
+        long = float(max(h.max() for h, _ in tops))
+        sits = turned([(.4, bore(.4))] + [(h, q * bore(h)) for h, q in tops], a, d)
+        made.append((name, turned([(.4, bore(.4)), (long + .5, bore(long + .5)), (long + .5, GRIP[1] / 2), (long + .5 + GRIP[0], GRIP[1] / 2)], a, d), sits))
+    return made
 
 
 def taken_out(solid, room, step):
@@ -138,6 +185,13 @@ if __name__ == '__main__':
         solid = plain
     for name in ('solid', 'hollow'):
         metal, report = locks.finish(solid if name == 'solid' else taken_out(solid, room, plain.step))
+        if name == 'hollow':
+            import seats
+            whole = seats.trimesh_to_manifold(metal)
+            for what, rod, sits in plugs(solid):
+                rod.export(out / f'{what.replace(" ", "_")}.stl')
+                sits.export(out / f'{what.replace(" ", "_")}_fitted.stl')
+                print(what, 'closed', rod.is_watertight, sits.is_watertight, 'fitted mm3', round(sits.volume, 2), 'in the gold mm3', round((seats.trimesh_to_manifold(sits) ^ whole).volume(), 4))
         print(name, 'locks.finish', report, 'closed', metal.is_watertight, 'bodies', metal.body_count, metal.extents.round(2), flush=True)
         np.savez(out / f'{name}.npz', v=metal.vertices, f=metal.faces, n=metal.vertex_normals)
         metal.export(out / f'{name}.stl')

@@ -111,7 +111,7 @@ BALL = {'L': [(511, 822), (514, 812), (523, 805), (543, 795), (563, 784), (587, 
         'R': [(723, 786), (747, 784), (767, 783), (797, 783), (820, 787), (827, 796), (826, 808), (818, 820), (803, 830), (780, 834), (760, 832), (742, 825), (728, 813), (721, 799)]}
 DUCT = {'L': [(496, 812), (480, 838), (465, 861), (450, 872), (430, 884), (416, 897), (432, 905), (450, 903), (470, 892), (485, 883), (502, 870), (512, 845)],
         'R': [(838, 792), (862, 808), (882, 826), (900, 850), (914, 874), (904, 885), (885, 880), (863, 869), (847, 861), (830, 853), (818, 840), (822, 815)]}
-EYE = {'L': (1, .62, .06), 'R': (-1, .62, .06)}                               # mm the trench goes under the bare cheek, mm the ball stands over it
+EYE = {'L': (1, .62, .1), 'R': (-1, .62, .1)}                               # mm the trench goes under the bare cheek, mm the ball stands over it
 # the brow's edge, crisp: over the eye from the profile, from the corner inward to the bridge from the front photo. From it one plane, a little hollow, falls to the valley
 BROW = {1: ([(640, 745), (600, 750), (566, 755), (536, 763)], [(951, 744), (930, 755), (910, 766), (893, 777), (882, 793), (876, 816), (872, 850), (867, 890), (861, 935), (855, 980)]),
         -1: ([(706, 737), (740, 750), (770, 755), (795, 759)], [(435, 747), (456, 753), (476, 760), (500, 768), (520, 780), (529, 800), (534, 838), (540, 885), (547, 935), (555, 980)])}
@@ -147,6 +147,7 @@ def bare_cheek(c):
 def eye(c, bare, v, k, deep, proud, soft=1., near=None):
     """One eye, cut and set as heights over the `bare` cheek (the field before anything folds), every edge where the photo has it."""
     trench, ball, duct = (full(v, q[v]) for q in (TRENCH, BALL, DUCT))
+    ball = gaussian_filter1d(PchipInterpolator(np.arange(len(ball) + 1), np.vstack([ball, ball[:1]]))(np.linspace(0, len(ball), 120, endpoint=False)), 4, axis=0, mode='wrap')     # an almond, not the corners of its trace
     if near is None:
         now, c.f = c.f, bare
         near = c.hit(*CAM[v].ray(np.vstack([trench, ball])))[0]
@@ -164,13 +165,17 @@ def eye(c, bare, v, k, deep, proud, soft=1., near=None):
     t, e, d = inside(trench), inside(ball), inside(duct)
     low = (px[:, 1] - trench[:, 1].mean()).reshape(one.shape) * one
     ahead = ((ball[:, 0].min() - px[:, 0]) if k > 0 else (px[:, 0] - ball[:, 0].max())).reshape(one.shape) * one        # mm before the ball's front corner
-    level = b + .04 + .35 * np.clip(ahead + 1, 0, 2.) ** 2         # the lid: a thin band over the trench, sinking into the bridge before the front corner
-    c.add((box, np.clip(np.maximum.reduce([-t - LID, t - .1, level, low - .1]), -BAND, BAND)), .12 * soft)
-    one, two = np.maximum(-d, -b - np.minimum(2. * np.maximum(d, 0), 1.)), np.maximum(-t, -b - deep * np.clip(t / .3, 0, 1))
-    h = np.clip(.5 + .5 * (one - two) / .3, 0, 1)            # duct and trench are one cut: their floors run into each other, the edge round both stays sharp
-    c.cut((box, np.clip(one * (1 - h) + two * h - .3 * h * (1 - h), -BAND, BAND)), .1 * soft)
-    u = 1 - np.clip(e / e.max(), 0, 1)                       # the ball: full at its rim, one even dome
-    dome = gaussian_filter(np.sqrt(1 - u * u), .22 / c.step)
+    level = b + .04 + .35 * np.clip(ahead + 1, 0, 2.) ** 2 + .5 * np.clip(low + .9, 0, 2.) ** 2         # the lid: a thin band over the trench, sinking into the bridge before the front corner and into the cheek at half height, so that it ends in no step
+    c.add((box, np.clip(np.maximum.reduce([-t - LID, t - .1, level]), -BAND, BAND)), .12 * soft)
+    one, two = -b - np.minimum(2. * np.maximum(d, 0), 1.), -b - deep * np.clip(t / .3, 0, 1)
+    h = np.clip(.5 + .5 * (one - two) / .4, 0, 1)            # duct and trench are one cut: their floors run into each other, the edge round both is one sharp outline
+    c.cut((box, np.clip(np.maximum(-np.maximum(d, t), one * (1 - h) + two * h - .4 * h * (1 - h)), -BAND, BAND)), .1 * soft)
+    q = np.vstack([ball, ball[:1]])                          # the ball: full at its rim, one even dome, its level lines the rim drawn smaller towards the middle
+    q = gaussian_filter1d(PchipInterpolator(np.arange(len(q)), q)(np.linspace(0, len(ball), 800, endpoint=False)), 14, axis=0, mode='wrap') - ball.mean(0)
+    way = np.arctan2(q[:, 1], q[:, 0])
+    far = px - ball.mean(0)
+    u = np.hypot(*far.T) / np.interp(np.arctan2(far[:, 1], far[:, 0]), way[np.argsort(way)], np.hypot(*q.T)[np.argsort(way)], period=2 * np.pi)
+    dome = gaussian_filter(np.sqrt(1 - np.clip(u, 0, 1).reshape(one.shape) ** 2), .1 / c.step)
     c.add((box, np.clip(np.maximum(-e, (b + deep - (deep + proud) * dome / dome.max()) * .7), -BAND, BAND)), .08 * soft)
 
 
