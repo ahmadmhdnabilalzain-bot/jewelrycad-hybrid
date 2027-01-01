@@ -1,0 +1,406 @@
+"""How to make this piece: the working guide for a new worker, a PDF of its own beside the spec sheet. The general steps,
+their figures and safety come from knowledge/expert/workshop_process/steps.yaml; the piece's own facts from the code and
+from its making.yaml (agent/MAKING_YAML.md). Nothing is filled in: what is not given is said to be missing, and a guide
+with anything missing is headed NOT COMPLETE."""
+from __future__ import annotations
+
+import io
+import re
+from pathlib import Path
+from types import SimpleNamespace
+from xml.sax.saxutils import escape
+
+import numpy as np
+import trimesh
+import yaml
+
+import export
+import weight
+from bench import how_made, split
+
+ROOT = Path(__file__).resolve().parents[2]
+STEPS = ROOT / 'knowledge' / 'expert' / 'workshop_process' / 'steps.yaml'
+QUESTIONS = ROOT / 'knowledge' / 'open_questions.yaml'
+GOLD, CAST, OTHER, LINE = (235, 190, 90), (170, 170, 185), (150, 190, 230), (60, 90, 200)
+
+# every word the guide prints of its own, in one place, for the other languages later
+WORDS = {
+    'title': 'How to make this piece', 'incomplete': 'NOT COMPLETE: read the list of what is missing before you start.',
+    'waxes': 'Wax parts to print', 'bought': 'Parts not cast (bought or made by hand)', 'order': 'The steps, in order',
+    'parts': 'The parts', 'head': ['No.', 'Part', 'Quantity', 'Made how', 'Metal', 'Grams each', 'File to print'],
+    'cast': 'cast from wax', 'hand': 'made by hand', 'ready': 'bought ready made', 'before': 'Before you start',
+    'do': 'What you do', 'tools': 'Tools', 'materials': 'Materials', 'chemicals': 'Chemicals', 'figures': 'Figures', 'time': 'Time',
+    'check': 'Stop and check', 'stop': 'Stop and call the master if', 'wrong': 'What goes wrong, and the cure',
+    'safety': 'Safety', 'shop': 'Shop practice, to be confirmed by your foreman.', 'sheet': "see the maker's sheet",
+    'open': "Not confirmed, ask the maker's sheet", 'piece_facts': 'For this piece', 'drawing': 'Drawing at true size',
+    'print_true': 'Print this page at 100 %. The bar below is 10 mm: measure it before you use the drawing.',
+    'end': 'Last check, tick and sign', 'shop_list': 'Shop practice steps, for one experienced worker to sign',
+    'sources': 'Sources (grade A best, C weakest)', 'missing': 'Missing from this guide',
+    'unconfirmed': '(not confirmed by two sources)',
+}
+
+
+def pick(steps: list, facts: dict) -> list:
+    """The steps this piece needs. facts: karat, colour, cast (how many waxes), joins (set of `how`), hinges, stones,
+    finish (set), harden."""
+    needed = {
+        's07_rubber_mould_and_wax': False,                  # the printed wax route; rubber only where an order asks
+        's19_fit_dry': facts['cast'] > 1,
+        's20_prepolish_hidden': bool(facts['joins']),
+        's21_solder_and_laser': bool(facts['joins'] & {'solder', 'laser weld'}),
+        's22_rivets_pins_hinges': bool(facts['hinges'] or facts['joins'] & {'rivet', 'press', 'screw'}),
+        's23_harden_18k': facts['harden'],
+        's25_set_stones': bool(facts['stones']),
+        's28_blacken_enamel_plate': bool(facts['finish']),
+    }
+    return [s for s in steps if needed.get(s['id'], True) and 'printed_wax' in s['applies']['route']
+            and facts['karat'] in s['applies']['karat']]
+
+
+# ------------------------------------------------------------------------------------------------------- pictures
+
+def _draw(meshes, size, eye=(1.0, 0.8, 1.0), scale=None):
+    """(picture, point -> pixel) of [(mesh, colour)] on a white square of `size` px, flat shaded."""
+    from PIL import Image, ImageDraw
+
+    eye = np.asarray(eye, float) / np.linalg.norm(eye)
+    right = np.cross((0.0, 1.0, 0.0), eye)
+    right /= np.linalg.norm(right)
+    up = np.cross(eye, right)
+    light = (eye + 0.6 * up + 0.3 * right) / np.linalg.norm(eye + 0.6 * up + 0.3 * right)
+    tri = np.concatenate([m.triangles for m, _ in meshes])
+    normal = np.concatenate([m.face_normals for m, _ in meshes])
+    colour = np.concatenate([np.tile(c, (len(m.faces), 1)) for m, c in meshes])
+    flat = np.stack([tri @ right, -(tri @ up)], -1)
+    lo, hi = flat.reshape(-1, 2).min(0), flat.reshape(-1, 2).max(0)
+    scale, centre = scale or 0.84 * size / max(hi - lo), (lo + hi) / 2
+    img = Image.new('RGB', (size, size), (255, 255, 255))
+    pen = ImageDraw.Draw(img)
+    seen = normal @ eye > 0
+    tone = 0.25 + 0.75 * np.maximum(normal @ light, 0.0)
+    for k in np.argsort((tri @ eye).mean(1)):
+        if seen[k]:
+            pen.polygon([tuple(q) for q in (flat[k] - centre) * scale + size / 2],
+                        fill=tuple(int(v) for v in colour[k] * tone[k]))
+    return img, lambda p: (np.array((p @ right, -(p @ up))) - centre) * scale + size / 2
+
+
+def _number(pen, at, n, font):
+    x, y = float(at[0]), float(at[1])
+    pen.ellipse([x - 24, y - 24, x + 24, y + 24], fill=(255, 255, 255), outline=(0, 0, 0), width=3)
+    pen.text((x, y), str(n), fill=(0, 0, 0), font=font, anchor='mm')
+
+
+def parts_picture(items: list):
+    """The whole piece above with each part's number in a circle where it sits, and every part below by itself, cast or
+    not, as large as its cell. items: (number, plain name, mesh, cast)."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    width, cell, across = 1500, 500, 3
+    font = ImageFont.load_default(size=34)
+    whole, to = _draw([(m, GOLD if cast else OTHER) for _, _, m, cast in items], width)
+    img = Image.new('RGB', (width, width + -(-len(items) // across) * (cell + 50)), (255, 255, 255))
+    img.paste(whole, (0, 0))
+    pen = ImageDraw.Draw(img)
+    placed = []
+    for i, (n, name, mesh, cast) in enumerate(items):
+        corner = np.array((i % across * cell, width + i // across * (cell + 50)))
+        one, _ = _draw([(mesh, CAST if cast else OTHER)], cell)
+        img.paste(one, (int(corner[0]), int(corner[1]) + 50))
+        target = to(mesh.bounds.mean(0))
+        # the circle stands beside the part, clear of the circles before it
+        at = target + (90 if target[0] > width / 2 else -90, 0)
+        while any(np.linalg.norm(at - other) < 56 for other in placed):
+            at = at + (0, 56)
+        at = np.clip(at, 30, width - 30)
+        placed.append(at)
+        pen.line([tuple(at), tuple(target)], fill=LINE, width=3)
+        pen.ellipse([tuple(target - 6), tuple(target + 6)], fill=LINE)
+        _number(pen, at, n, font)
+        _number(pen, corner + (32, 32), n, font)
+        pen.text(tuple(corner + (68, 32)), name, fill=(0, 0, 0), font=font, anchor='lm')
+    return img
+
+
+def investment_picture():
+    """Our own line drawing: weigh the powder under extraction, mix, vacuum, pour down the flask wall."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    img = Image.new('RGB', (1600, 440), (255, 255, 255))
+    d = ImageDraw.Draw(img)
+    font, k = ImageFont.load_default(size=30), (0, 0, 0)
+    for i, words in enumerate(('1 weigh, extraction on', '2 mix', '3 vacuum', '4 pour down the wall')):
+        x = i * 400
+        d.text((x + 200, 400), words, fill=k, font=font, anchor='mm')
+    d.polygon([(90, 40), (310, 40), (250, 100), (150, 100)], outline=k, width=5)             # hood
+    d.line([(200, 40), (200, 8)], fill=k, width=5)
+    for x in (160, 200, 240):
+        d.line([(x, 190), (x, 130)], fill=k, width=3)
+        d.polygon([(x - 8, 140), (x + 8, 140), (x, 120)], fill=k)
+    d.chord([130, 170, 270, 280], 0, 180, outline=k, width=5)                                # bowl
+    d.rectangle([100, 290, 300, 350], outline=k, width=5)                                    # scale
+    d.text((200, 320), 'scale', fill=k, font=font, anchor='mm')
+    d.chord([500, 120, 700, 340], 0, 180, outline=k, width=5)                                # mixing bowl
+    d.line([(600, 60), (600, 290)], fill=k, width=7)
+    d.ellipse([565, 270, 635, 310], outline=k, width=5)
+    d.arc([540, 60, 660, 130], 200, 340, fill=k, width=4)
+    d.arc([900, 60, 1100, 260], 180, 360, fill=k, width=5)                                   # bell
+    d.line([(900, 160), (900, 320)], fill=k, width=5)
+    d.line([(1100, 160), (1100, 320)], fill=k, width=5)
+    d.line([(870, 320), (1130, 320)], fill=k, width=8)
+    d.chord([945, 210, 1055, 310], 0, 180, outline=k, width=5)
+    for x, y in ((975, 245), (1000, 220), (1030, 238), (995, 190)):
+        d.ellipse([x - 7, y - 7, x + 7, y + 7], outline=k, width=3)                          # bubbles
+    d.rectangle([1360, 150, 1500, 330], outline=k, width=5)                                  # flask
+    d.line([(1430, 330), (1430, 210)], fill=k, width=6)                                      # tree
+    for y, way in ((230, -1), (230, 1), (275, -1), (275, 1)):
+        d.line([(1430, y + 20), (1430 + 35 * way, y)], fill=k, width=5)
+    d.line([(1250, 60), (1330, 100), (1370, 140)], fill=k, width=5)                          # jug and stream
+    d.polygon([(1225, 30), (1310, 70), (1280, 120), (1215, 80)], outline=k, width=5)
+    d.line([(1370, 140), (1372, 300)], fill=k, width=8)
+    return img
+
+
+def _view_picture(items):
+    return _draw([(m, GOLD if cast else OTHER) for _, _, m, cast in items], 1200)[0]
+
+
+PICTURES = {'s11_invest': lambda items: investment_picture()}      # step id -> picture; the others are still to be drawn
+
+
+# ------------------------------------------------------------------------------------------------------- the guide
+
+def _facts(piece, making: dict) -> SimpleNamespace:
+    order = piece.order
+    cast = list(getattr(piece, 'parts', ()) or ())
+    if not cast and not isinstance(getattr(piece, 'castings', ()), str):
+        cast = [(c[0], c[1]) for c in getattr(piece, 'castings', ())]
+    cast = cast or [('piece', piece.metal)]
+    names = making.get('names') or {}
+    plain = lambda n: names.get(n) or how_made._words(n)
+    gold = export.METALS[order.metal]['label']
+    plan = split.given_plan(order, tuple(cast))
+    items, rows, missing = [], [], []
+    for i, (name, mesh) in enumerate(cast, 1):
+        file = split.part_name(order, plan, i, name, mesh, 1) if len(cast) > 1 else export.stl_name({'metal': order.metal}, order.design)
+        grams = abs(mesh.volume) * weight.density(order.karat, order.colour) / 1000
+        items.append((i, plain(name), mesh, True))
+        rows.append([i, plain(name), 1, WORDS['cast'], gold, f'{grams:.2f}', file])
+    drawings = making.get('drawings') or {}
+    for j, (name, mesh) in enumerate(piece.findings, len(cast) + 1):
+        drawing = drawings.get(name)
+        if not drawing:
+            missing.append(f'{plain(name)}: it is not cast and has no drawing')
+        ready = bool(drawing and drawing.get('bought'))
+        metal = ((drawing or {}).get('stock') or {}).get('metal', gold)
+        grams = abs(mesh.volume) * weight.density(order.karat, order.colour) / 1000
+        items.append((j, plain(name), mesh, False))
+        rows.append([j, plain(name), 1, WORDS['ready'] if ready else WORDS['hand'], metal, f'{grams:.2f}', '-'])
+    missing += [f'plain name of {n}' for n, _ in (*cast, *piece.findings) if n not in names]
+    joins = making.get('joins') or []
+    stones = list(piece.stones)
+    closing = getattr(piece.assembly, 'closures', ())
+    finish = {name for name, _ in piece.fills} if getattr(piece, 'fills', ()) else set()
+    if order.colour == 'white' or getattr(piece, 'plated', ()):
+        finish.add('plating')
+    facts = {'karat': order.karat, 'cast': len(cast), 'joins': {j['how'] for j in joins},
+             'hinges': getattr(piece.assembly, 'hinges', ()), 'stones': stones, 'finish': finish,
+             'harden': any(getattr(c.spring, 'state', '') == 'hardened' for c in closing)}
+    return SimpleNamespace(items=items, rows=rows, missing=missing, facts=facts, joins=joins, plain=plain, stones=stones)
+
+
+def _own_lines(step_id: str, got, making: dict) -> list[str]:
+    """What this piece itself says at one step."""
+    plain = got.plain
+    if step_id in ('s01_check_file', 's02_place_on_plate', 's03_print'):
+        return [f'{row[2]} x part {row[0]}, {row[1]}: file {row[6]}' for row in got.rows if row[6] != '-']
+    if step_id in ('s05_remove_support_wax', 's15_break_out', 's20_prepolish_hidden'):
+        lines = [f'Wash out {plain(w["casting"])}: {w["where"]}, through {w["way_out"]}.' for w in making.get('wash_out') or ()]
+        if step_id == 's20_prepolish_hidden':
+            lines = [str(v) for v in (making.get('finish') or {}).get('before_joining', ())]
+        return lines
+    if step_id in ('s19_fit_dry', 's21_solder_and_laser', 's22_rivets_pins_hinges'):
+        wanted = ('rivet', 'press', 'screw') if step_id == 's22_rivets_pins_hinges' else ('solder', 'laser weld')
+        return [f'{n}. {j["how"]} {plain(j["put"])} into {plain(j["into"])}: {j["where"]}'
+                + (f'; {j["grade"]} solder' if j.get('grade') else '') + (f'; set by eye: {j["set_by_eye"]}' if j.get('set_by_eye') else '')
+                for n, j in enumerate((j for j in got.joins if j['how'] in wanted), 1)]
+    if step_id == 's26_polish':
+        finish = making.get('finish') or {}
+        return [f'{k.replace("_", " ")}: {", ".join(map(str, v))}' for k, v in finish.items() if k != 'before_joining']
+    if step_id == 's25_set_stones':
+        return [f'{s.shape} {s.size_label} mm {s.material.replace("_", " ")}, {s.setting}' for s in got.stones]
+    if step_id == 's30_last_checks':
+        return ([f'{(making.get("close") or {}).get("how")}'] if making.get('close') else []) + list(making.get('warnings') or ())
+    return []
+
+
+def _figure(f: dict) -> str:
+    value = WORDS['sheet'] if f.get('settled') is False else f'{f.get("value", "")} {f.get("unit", "")}'.strip()
+    return f'{f.get("for", f.get("what", f.get("name", "")))}: {value} [{", ".join(f.get("src", ()))}]'
+
+
+def _chemical(c: dict, doubted=()) -> str:
+    """doubted: "value unit" the step marks unsettled; a chemical line that repeats one does not state it as a fact."""
+    if c.get('settled') is False:
+        return f'{c["name"]}: {WORDS["sheet"]} [{", ".join(c.get("src", ()))}]'
+    said = (str(c[k]) for k in ('strength', 'temperature', 'time', 'use') if c.get(k))
+    said = '; '.join(WORDS['sheet'] if any(d in t for d in doubted) else t for t in said)
+    return f'{c["name"]}: {said} [{", ".join(c.get("src", ()))}]'
+
+
+def write(piece, making: dict, path, steps_file=STEPS) -> dict:
+    """The guide at `path`; {'path', 'steps': ids, 'missing': lines}."""
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.lib.units import mm as MM
+    from reportlab.platypus import CondPageBreak, Flowable, Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+    book = yaml.safe_load(Path(steps_file).read_text(encoding='utf-8'))
+    questions = {q.get('row'): q for q in yaml.safe_load(QUESTIONS.read_text(encoding='utf-8'))['questions']}
+    got = _facts(piece, making)
+    steps = pick(book['steps'], got.facts)
+    missing = got.missing + [f'step {n}, {s["title"]}: no picture yet' for n, s in enumerate(steps, 1) if s['id'] not in PICTURES]
+
+    body = ParagraphStyle('body', fontName='Helvetica', fontSize=11, leading=14)
+    head = ParagraphStyle('head', parent=body, fontName='Helvetica-Bold', fontSize=16, leading=20, spaceAfter=6, keepWithNext=1)
+    sub = ParagraphStyle('sub', parent=body, fontName='Helvetica-Bold', fontSize=12, leading=15, spaceBefore=6, keepWithNext=1)
+    title = ParagraphStyle('title', parent=head, fontSize=24, leading=30)
+    wide = 180 * MM
+
+    def p(text, style=body):
+        return Paragraph(escape(str(text)), style)
+
+    def listed(lines, numbered=False):
+        return [p(f'{f"{i}." if numbered else "•"} {line}') for i, line in enumerate(lines, 1)]
+
+    def grid(rows, widths, frame=False):
+        t = Table([[v if isinstance(v, list) else p(v) for v in r] for r in rows], colWidths=[w * MM for w in widths],
+                  splitByRow=1, repeatRows=0 if frame else 1)
+        t.setStyle(TableStyle([('GRID', (0, 0), (-1, -1), 0.6, colors.black), ('VALIGN', (0, 0), (-1, -1), 'TOP')]))
+        return t
+
+    def framed(lines, thick=1.5):
+        t = Table([[line] for line in lines], colWidths=[wide], splitByRow=1)
+        t.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), thick, colors.black)]))
+        return t
+
+    def picture(img, most_wide=wide, most_high=200 * MM):
+        buffer = io.BytesIO()
+        img.save(buffer, 'PNG')
+        buffer.seek(0)
+        scale = min(most_wide / img.width, most_high / img.height)
+        return Image(buffer, width=img.width * scale, height=img.height * scale)
+
+    class TrueSize(Flowable):
+        """A part's wire or sheet drawing at 1:1, with a 10 mm bar."""
+        def __init__(self, points, closed):
+            super().__init__()
+            self.points = np.asarray(points, float) - np.min(points, 0)
+            self.closed = closed
+            self.width, self.height = (self.points.max(0) + (2, 14)) * MM
+
+        def draw(self):
+            c = self.canv
+            line = c.beginPath()
+            at = (self.points + (1, 12)) * MM
+            line.moveTo(*at[0])
+            for q in at[1:]:
+                line.lineTo(*q)
+            if self.closed:
+                line.close()
+            c.setLineWidth(0.8)
+            c.drawPath(line)
+            c.line(1 * MM, 4 * MM, 11 * MM, 4 * MM)
+            for x in (1, 11):
+                c.line(x * MM, 3 * MM, x * MM, 5 * MM)
+            c.setFont('Helvetica', 11)
+            c.drawString(13 * MM, 3 * MM, '10 mm')
+
+    not_cast = len(piece.findings)
+    story = [p(f'{WORDS["title"]}: {piece.order.design}', title)]
+    if missing:
+        story.append(framed([p(WORDS['incomplete'], sub)], 2.5))
+    story += [Spacer(1, 3 * MM), picture(_view_picture(got.items), 110 * MM, 100 * MM),
+              p(f'{WORDS["waxes"]}: {got.facts["cast"]}. {WORDS["bought"]}: {not_cast}.'
+                + (f' Make {making["make"]} of this piece.' if making.get('make', 1) > 1 else ''), sub),
+              p(WORDS['order'], sub)]
+    glance = [f'{n}. {s["title"]}' + ''.join(f' ({t["what"]}: {t["value"]} {t["unit"]})' for t in s['time']
+                                               if t.get('settled') is not False) for n, s in enumerate(steps, 1)]
+    half = (len(glance) + 1) // 2
+    story += [grid([[[p(line) for line in glance[:half]], [p(line) for line in glance[half:]]]], [90, 90], frame=True),
+              PageBreak(), p(WORDS['parts'], head), picture(parts_picture(got.items), wide, 250 * MM),
+              PageBreak(), p(WORDS['parts'], head),
+              grid([WORDS['head'], *got.rows], [12, 34, 20, 28, 26, 18, 42]), PageBreak()]
+
+    used = set()
+    for n, s in enumerate(steps, 1):
+        story += [CondPageBreak(90 * MM), p(f'Step {n}. {s["title"]}', head)]
+        if s['id'] in PICTURES:
+            story += [picture(PICTURES[s['id']](got.items), wide, 70 * MM)]
+        if s.get('shop_practice'):
+            story.append(framed([p(WORDS['shop'], sub)]))
+        if s.get('safety_say'):
+            story += [Spacer(1, 2 * MM), framed([p(s['safety_say'], sub)], 2.5)]
+        if own := _own_lines(s['id'], got, making):
+            story += [p(WORDS['piece_facts'], sub), framed([p(line) for line in own])]
+        story += [p(WORDS['before'], sub), *listed(s['before_you_start']), p(WORDS['do'], sub), *listed(s['do'], True)]
+        for v in s.get('variants') or ():
+            story += [p(v['name'], sub), *listed(v['do'], True)]
+        doubted = [f'{f["value"]} {f["unit"]}' for f in (*s['figures'], *s['time']) if f.get('settled') is False]
+        given = {(f.get('value'), f.get('unit')) for f in s['figures']}
+        box = [(WORDS['tools'], s['tools']), (WORDS['materials'], s['materials']),
+               (WORDS['chemicals'], [_chemical(c, doubted) for c in s['chemicals']]),
+               (WORDS['figures'], [_figure(f) for f in s['figures']]),
+               (WORDS['time'], [_figure(f) for f in s['time'] if (f.get('value'), f.get('unit')) not in given])]
+        if rows := [[k, [p(x) for x in v]] for k, v in box if v]:
+            story += [Spacer(1, 2 * MM), grid(rows, [30, 150], frame=True)]
+        story += [p(WORDS['check'], sub), framed([p(f'[ ] {x}') for x in s['good']] + [p(WORDS['stop'], sub)]
+                                                 + [p(f'• {x}') for x in s['stop_if']])]
+        story += [p(WORDS['wrong'], sub), *listed(f'{w["problem"]}: {w["cure"]}' for w in s['wrong'])]
+        safety = [line['line'] + (f' [{", ".join(line["src"])}]' if line.get('src') else '') + ('' if line.get('settled') else f' {WORDS["unconfirmed"]}')
+                  for line in s.get('safety_lines') or ()]
+        safety = safety or [f'{k}: {v}' for k, v in s['safety'].items() if v]
+        story += [p(WORDS['safety'], sub), *listed(safety)] if safety else []
+        if opened := [questions.get(row, {}) for row in s.get('open') or ()]:
+            story += [p(WORDS['open'], sub), *listed(q.get('question') or q.get('to_close') or q.get('row', '') for q in opened)]
+        if not s.get('sources_for_do') and not s.get('shop_practice'):
+            story.append(p(WORDS['shop']))
+        used |= set(re.findall(r"'src': \[([^\]]*)\]", str(s)))
+        story.append(Spacer(1, 6 * MM))
+
+    for name, mesh in piece.findings:
+        d = (making.get('drawings') or {}).get(name)
+        if not d:
+            continue
+        story += [PageBreak(), p(f'{got.plain(name)}: {WORDS["drawing"] if not d.get("bought") else WORDS["ready"]}', head)]
+        if d.get('bought'):
+            story.append(p(d['bought']))
+            continue
+        stock = d['stock']
+        story += [p(f'{stock["form"]}, {stock["metal"]}, {stock["size_mm"]} mm, {stock["temper"]}'
+                    + (f', cut {d["cut_mm"]} mm' if d.get('cut_mm') else '')),
+                  *listed([f'{b["say"]}: radius {b["radius_mm"]} mm' for b in d.get('bends', ())]),
+                  *listed(d['how'], True), p(WORDS['print_true']), Spacer(1, 4 * MM),
+                  TrueSize(d.get('outline') or d['path'], 'outline' in d)]
+
+    keys = sorted({k for found in used for k in re.findall(r"'(\w+)'", found)})
+    story += [PageBreak(), p(WORDS['end'], head),
+              *[p(f'[ ] {x}') for x in steps[-1]['good']], *[p(f'[ ] {x}') for x in _own_lines('s30_last_checks', got, making)],
+              Spacer(1, 6 * MM), p('Name: ______________________   Date: ______________   Signed: ______________________'),
+              p(WORDS['shop_list'], sub),
+              *[p(f'[ ] Step {n}. {s["title"]}') for n, s in enumerate(steps, 1) if s.get('shop_practice')],
+              p('Name: ______________________   Signed: ______________________')]
+    if missing:
+        story += [p(WORDS['missing'], sub), *listed(missing)]
+    story += [p(WORDS['sources'], sub),
+              *[p(f'{k}: {book["sources"][k]["name"]}, grade {book["sources"][k]["grade"]}') for k in keys if k in book['sources']]]
+
+    def page(canvas, doc):
+        canvas.setFont('Helvetica', 11)
+        canvas.drawString(15 * MM, 8 * MM, f'{piece.order.design}: {WORDS["title"].lower()}')
+        canvas.drawRightString(A4[0] - 15 * MM, 8 * MM, f'page {doc.page}')
+
+    SimpleDocTemplate(str(path), pagesize=A4, leftMargin=15 * MM, rightMargin=15 * MM, topMargin=12 * MM,
+                      bottomMargin=16 * MM, title=f'{WORDS["title"]}: {piece.order.design}').build(story, onFirstPage=page, onLaterPages=page)
+    return {'path': Path(path), 'steps': [s['id'] for s in steps], 'missing': missing}
