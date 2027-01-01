@@ -54,3 +54,11 @@ NUMBA_CPU_NAME=haswell`)
 - rg154's auto band (`shank_star`): the bright cut left the band's corner as a 0.095 fin beside every row stone. Cut off
   along the row (`_edge_cuts`, on the band's solid only); smallest rim 0.179, US 3-13. `cad/test_shank_star_lip`.
   Not a fin, not mended: at US 4 a leaf edge leaves a 0.01 air slit against the band's side.
+
+## Open, left on purpose (parts-2, 1 January)
+- Pressed claws (`as_set`) in the catalogue pictures: open, not built.
+- The lone candidate view search is left out: 4 to 6 s, no wrong fit known from it; to be added the day a real photo
+  shows one.
+- A ring with no size: `job.run_job` reads the photo at US 7 (`job.py` photo detail) and then refuses before anything
+  is built; `recommend`'s 17.32 is reached only by non-rings, which do not use it. The app asks for the size at
+  confirm. An order whose piece is `auto` is not checked by `contract.stage_build` (older pipeline).

@@ -904,6 +904,7 @@ def stage_build(photo: Path, params: dict, progress: Progress, work: Path, *, de
 
     Rt = _module('retry')
     karat = karat_of(order)
+    _module('handed_over').sized(order, size_of(order))   # a piece worn to a size: asked, never built at a default
     variation = params.get('variation') or {}
     kw = {'design': 'design', 'deadline': deadline or Deadline.start(), 'gold_colour': order.get('gold_colour'),
           'max_seconds': min(float(params.get('max_seconds') or NEW_ATTEMPT_SECONDS), NEW_ATTEMPT_SECONDS)}
