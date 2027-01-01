@@ -16,7 +16,7 @@ Methods used (nothing else, so the visible design never changes):
   - GROUP_nonring: pendant heads with an open back.
 - **hollow, vented** (`hollow_vented`): a sealed-profile core cavity with vent/drain holes on the concealed
   side. Used only where designers do it: hollow links (91: 0.25 wall + vents; 20: 0.31–0.40 wall, genus 18).
-  CONVENTIONS §4 floors for resin: wall ≥ 0.4, vents ≥ 0.8.
+  CONVENTIONS §4 floors for resin (not confirmed for wax): wall ≥ 0.4, vents ≥ 0.8.
 - **openwork back** (`openwork_back`): the cavity keeps a liner on the concealed side, and windows are pierced
   only through that concealed liner. Pavedome-style boxes on a 0.6 liner, vented by holes (GROUP_figurative §4.5);
   "open window under each stone" (ADCAD-323). Visible faces are never pierced. Used ONLY when the design already
@@ -97,7 +97,7 @@ RULES = {
     "max_back_depth": 6.0,       # deepest existing open back looked for (panther haunch 5.1)
     "back_dot": 0.5,             # non-rings: faces whose normal points this much toward the body are concealed
     "side_dot": 0.7,             # side faces (rings: |n·axis|; flat: |n·back| < 1 − side_dot) get the rail floor
-    "vent_d": 2.5,               # printed cavities: resin.cupping.drain 2.5, over cast.hollow.escape two of 2.0
+    "vent_d": 2.5,               # resin figure, not confirmed for wax: resin.cupping.drain 2.5, over cast.hollow.escape two of 2.0
     "vents_per_cavity": 2,
     "liner": 0.6,                # openwork back: pavedome liner 0.6
     "window_d": 1.6,             # openwork back windows (concealed liner only)
