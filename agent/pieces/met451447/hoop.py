@@ -516,8 +516,9 @@ def _right(arc: Arc) -> m3d.Manifold:
     pad = _on_pin(_post(PAD_R[0], -20, -5) + _post(PAD_R[1], 5, 20)) ^ _in_place(_ball(PAD_TOP))
     skin = _join([_tube('right outside', arc, half, inner=False), *_groove_wires('right', arc, half), pad]) ^ here
     within = F.TUBE_R - GROOVE - F.WALL + 0.1                               # a groove is full of its wire, the wall is one wall there
+    # the two rooms overlap: where they only touched, a skin without thickness stood across the ball
     hollow = _tube('right inside', arc, replace(half, ball=False), inner=True) ^ _in_place(
-        _box((-200, 0), (-100, 100), (-100, 100)) + (_ball(within) ^ _box((0, BALL_END + 1), (-20, 20), (-20, 20))))
+        _box((-200, 0.05), (-100, 100), (-100, 100)) + (_ball(within) ^ _box((0, BALL_END + 1), (-20, 20), (-20, 20))))
     low = _post(KNUCKLE_R, -20, -KNUCKLE_Y - F.CLEAR)
     high = _post(KNUCKLE_R, KNUCKLE_Y + LUG_HEIGHT + 2 * F.CLEAR, 20)
     knuckles = (low + high) ^ _ball(F.TUBE_R - GROOVE - 0.1)

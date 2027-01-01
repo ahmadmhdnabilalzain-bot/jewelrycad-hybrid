@@ -153,17 +153,17 @@ CROWN = twin([(7.55, 0), (7.75, .8), (8.3, 1.7), (9.3, 2.5), (11, 2.6), (12.4, 2
 CURL = (8.12, 1.22)                    # the ball beside the fan, end of the horn's tendril
 TENDRIL = [(6.9, 2.35), (7.2, 1.75), (7.42, 1.2), (7.75, .72), (8.2, .52), (8.65, .7), (8.86, 1.15), (8.75, 1.65)]
 HORN = [(13.45, 3.3), (13.3, 4.0), (12.95, 4.75), (12.35, 5.25), (11.3, 5.45), (10.1, 5.22), (9.1, 4.85), (8.0, 4.5),
-        (6.8, 4.32), (5.6, 4.35), (4.7, 4.52), (4.1, 4.42), (3.5, 4.2), (2.9, 4.28), (2.5, 4.7), (2.35, 5.2), (2.12, 5.0), (2.12, 4.4), (2.45, 3.8), (3.2, 3.25), (4.4, 2.8),
+        (6.8, 4.32), (5.6, 4.35), (4.75, 4.62), (4.25, 5.0), (3.85, 5.6), (3.2, 6.1), (2.55, 6.0), (2.15, 5.45), (2.02, 4.75), (2.15, 4.15), (2.5, 3.7), (3.2, 3.22), (4.4, 2.8),
         (5.8, 2.4), (6.8, 2.0), (7.25, 1.78), (7.25, 1.78), (7.7, 2.07), (8.4, 2.24), (9.15, 2.26), (9.9, 2.1), (10.7, 1.84), (11.4, 1.62), (12.05, 1.48), (12.7, 1.47),
         (13.25, 1.66), (13.6, 2.05), (13.62, 2.5)]                # one full roll in an S; its tip is round, its tail hooks over into the curl
 # the graver's V at its end, its point to the muzzle: the roll ends in it, and lies on the round tongue that runs on. (line, widths, depths)
 LEAF_CUTS = [([(12.72, 3.0), (12.25, 3.2), (11.75, 3.6), (11.2, 4.12)], [.2, .22, .2, .12], [.3, .3, .2, .04]),
-             ([(12.72, 3.0), (12.4, 2.55), (12.1, 2.1), (11.75, 1.83), (11.35, 1.72)], [.2, .24, .26, .26, .2], [.3, .34, .36, .34, .2])]
+             ([(12.72, 3.0), (12.4, 2.55), (12.1, 2.1), (11.75, 1.83), (11.35, 1.72)], [.2, .24, .26, .26, .2], [.3, .34, .36, .34, .2]),
+             ([(2.3, 5.1), (2.85, 4.88), (3.45, 4.95), (3.8, 5.3)], [.14, .2, .2, .14], [.05, .2, .2, .05])]      # and the small curl its tail ends in
 # its lower edge hangs over the forehead from the tail to the tip: both heads alike in view 2
 EDGE = [(7.2, 1.76), (7.7, 2.07), (8.4, 2.24), (9.15, 2.26), (9.9, 2.1), (10.7, 1.84), (11.4, 1.62), (12.05, 1.48), (12.7, 1.47), (13.25, 1.66), (13.6, 2.05), (13.66, 2.35)]
 EDGE_FOOT = -.34                       # mm: the gutter under it
 HORN_BEAD = {-1: (13.66, 3.2), 1: (13.25, 3.82)}
-HOOK_BALL = [(2.55, 5.3), (2.85, 4.75), (3.4, 4.5), (4.0, 4.7), (4.25, 5.1), (3.9, 5.7), (3.2, 6.15), (2.65, 5.95)]
 EYE_CELL = [(4.35, 5.55), (5.2, 4.98), (6.5, 4.78), (7.9, 5.0), (8.9, 5.45), (9.75, 6.0), (9.75, 6.0), (8.6, 6.6), (7.4, 7.15), (6.4, 7.75),
             (5.6, 8.4), (4.8, 8.75), (3.9, 8.55), (3.2, 7.9), (3.0, 7.2), (3.5, 6.35)]
 EYE = (6.12, 6.42)
@@ -234,7 +234,6 @@ def halves(long: float, side: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, 
     for line, top, full in WAVES:
         m.lay(grown(line, .1), top, full)
     m.lay(grown(EYE_CELL, .08), .3, .75)
-    m.lay(grown(HOOK_BALL, .15), .4, .95)
     m.ball(CURL, (.95, .95), .0)
     rise = np.clip((m.H - 9.5) / 3.5, 0, 1)                                       # the folds run out shallow towards the wrist
     m.z = np.maximum(m.z, GROUND + .4 * rise * rise * (3 - 2 * rise))
@@ -253,8 +252,8 @@ def halves(long: float, side: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, 
     m.z = m.z - .18 * np.exp(-(r / 1.0) ** 4)
     m.ball(FRILL_BEAD, (.62, .74), .16)
     m.soften(.045)
-    for line, width, depth in LEAF_CUTS:
-        m.cut(line, width, depth)
+    for n, (line, width, depth) in enumerate(LEAF_CUTS):
+        m.cut(np.array(line) - ((.5, 0) if side > 0 and n < 2 else (0, 0)), width, depth)     # the right head's V stands 0.5 back, clear of its bead
     flanks = muzzle(m, side, 1), muzzle(m, side, -1)
     for f in flanks:
         crisp, front = gaussian_filter(sloped(f.z, 1.5), .05 / GRID), ease((f.X - 14.4) / .8)
@@ -315,7 +314,7 @@ def muzzle(base: Map, side: int, flank: int) -> Map:
     m.z = m.z + bed * (np.minimum(m.z, BED) - m.z) * (m.swell(curve(CURLED_1)) == 0 if flank < 0 else 1)
     q = np.hypot((m.X - HORN_BEAD[side][0]) / .42, (m.H - HORN_BEAD[side][1]) / .84)
     m.z = np.where(q < 1.55, np.minimum(m.z, -.15 + 1.6 * np.maximum(q - 1.2, 0)), m.z)     # the oval bead beside the roll's end, free all round
-    m.ball(HORN_BEAD[side], (.42, .84), .5)
+    m.ball(HORN_BEAD[side], (.42, .84), .5 if flank > 0 else .25)
     m.soften(.05)
     m.lay(grown(on_flank(PLATE[side], flank), .05), PLATE_TOP, 1.5, foot=BED)
     if flank > 0:
@@ -324,7 +323,7 @@ def muzzle(base: Map, side: int, flank: int) -> Map:
     disc(m, np.array(on_flank([CROWN_EYE[side]], flank)[0]), side < 0 < flank)
     m.soften(.06)
     if flank > 0:
-        m.cut(CURL_LINE[side], [.16, .24, .28, .3, .3, .28, .2], [.05, .24, .36, .4, .4, .36, .2])
+        m.cut(CURL_LINE[side], [.16, .26, .32, .34, .34, .32, .24], [.04, .18, .28, .32, .32, .28, .16])
     m.cut(on_flank(NOSTRIL[side], flank), [.2, .28, .3, .26], [.2, .4, .42, .25])
     rays(m, flank)
     m.soften(.03)

@@ -325,7 +325,7 @@ def _lugs(z: float, step: float) -> Solid:
     flat = shapely.box(-LUG_W / 2, -KEY_R, LUG_W / 2, KEY_R) & shapely.Point(0, 0).buffer(LUG_R, sides(LUG_R, step) // 4)
     less = flat.buffer(-LUG_BREAK)
     return Solid.batch_hull([prism(less.exterior.coords[:-1], z, z + LUG_H),
-                             prism(less.buffer(LUG_BREAK, 8).exterior.coords[:-1], z + LUG_BREAK, z + LUG_H - LUG_BREAK)])
+                             prism(less.buffer(LUG_BREAK, 24).exterior.coords[:-1], z + LUG_BREAK, z + LUG_H - LUG_BREAK)])
 
 
 PIN_R = BORE_R - PIN_PLAY
