@@ -23,6 +23,7 @@ LENGTH = (4.0, 30.0)     # mm from base to tip
 RAIL = (patterns.FRAME_MIN, 1.4)  # mm, the outline wire and the ribs (CONVENTIONS §4 outline)
 WIRE_FROM = 0.25         # mm, the fill (CONVENTIONS §4 infill), up to the rail
 OVER = 0.2               # x the wire: how far the wires of one direction lie over those of the next
+GRID_TAKES = 0.01        # mm the grid takes off a thin wire (0.25 came out 0.243 to 0.248): the fill is drawn over by it
 CROSSING = 4             # wire ends that meet where a grain goes (where two wires cross, or a star's middle)
 CORD_CORE = 0.35         # x the cord: the plain wire under the twisted second rail, or it leaves slivers in casting
 CUP_PER_HALF = 0.5       # the edges stand at most this x half the width above the middle (45 degrees there)
@@ -118,8 +119,8 @@ def petal(outline, base, tip, *, cup: float = 0.0, curl: float = 0.0, cell: floa
         panel = patterns.Panel('petal', face, np.array(inner.exterior.coords)[:-1], frame=cord)
         for i, ring in enumerate(panel.rings):
             metal_wires += [strands.Twisted(f'cord {i}', ring, cord, smooth=None),
-                            wires.Wire(f'cord core {i}', ring, cord, max(CORD_CORE * cord, WIRE_FROM), smooth=None)]
-    fill = _woven(patterns.lattice(panel, cell, pattern, wire, ribs=ribs, merge=True), wire)
+                            wires.Wire(f'cord core {i}', ring, cord, max(CORD_CORE * cord, WIRE_FROM + GRID_TAKES), smooth=None)]
+    fill = _woven(patterns.lattice(panel, cell, pattern, wire + GRID_TAKES, ribs=ribs, merge=True), wire)
     metal_wires += fill
     metal_wires += _end_balls(outline, base, tip, rail)
     if grain:
