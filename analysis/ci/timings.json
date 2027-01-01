@@ -344,6 +344,7 @@
   "engine/test_seat_record_pieces.py": 350,
   "engine/test_shells.py": 82,
   "engine/test_mouth.py": 5,
+  "engine/test_clasp_apart.py": 40,
   "engine/bench/test_split_rest.py": 6,
   "agent/pieces/rg154/test_seam.py": 3,
   "engine/test_seat_stones.py": 394,

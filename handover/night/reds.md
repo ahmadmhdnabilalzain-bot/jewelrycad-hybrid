@@ -48,3 +48,6 @@ NUMBA_CPU_NAME=haswell`)
 - The light hinged bangle signs. Two faults: `split._differs` slid a casting off the body it lay on; the scoop's mouth
   was narrower than the scoop (`lighten._carried_out`). It saves only 0.2 % (4.5 mm3, about 0.07 g).
 - Flat wells: planted pair in `handover/night/flat_wells_box.py` for the checks session.
+- Line clasp: `joints.box_clasp.measured_apart(width, karat)` gives (failing, sheet line). Holds at 18k; at 14k, 21k,
+  22k the cast tongue is said not to hold (its spring must be cold worked sheet). The line bracelet casts it.
+
