@@ -307,8 +307,8 @@ def ladder(c, coarse, skin):
     painted(c, coarse, skin, (620, LADDER[0] - 8, 742, LADDER[1] + 8), height)
 
 
-# the band of hair under the cobra's foot, front photo: short upright strokes side by side from horn to horn, a thin line along their lower edge
-BAND, STROKE = [(488, 556), (560, 558), (620, 559), (690, 559), (750, 559), (800, 558), (850, 556)], .36
+# the band of hair under the cobra's foot, front photo: one row of fine low dots from horn to horn over a hair line
+BAND, STROKE = [(488, 556), (560, 558), (620, 559), (690, 559), (750, 559), (800, 558), (850, 556)], .34
 
 
 def hair_band(c, coarse, skin):
@@ -316,17 +316,16 @@ def hair_band(c, coarse, skin):
     e = np.linspace(x[0], x[-1], 200)
     p = gaussian_filter1d(form.at(coarse, 'F', np.stack([e, np.interp(e, x, y)], 1))[0], 3, axis=0, mode='nearest')
     t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
-    print('hair band', round(t[-1], 2), 'mm,', int(t[-1] / STROKE), 'strokes')
+    print('hair band', round(t[-1], 2), 'mm,', int(t[-1] / STROKE), 'dots')
 
     def height(u, v):
         up = np.interp(u, x, y) - v                          # pixels above the line
         k = np.interp(u + .12 * up, e, t) / STROKE
         ends = np.clip(np.minimum(u - x[0], x[-1] - u) / 14, 0, 1)
         k = k + hand(k, 11, .14)
-        beside = np.clip((np.abs(u - 681) - 86) / 16, 0, 1)                              # beside the foot they climb round it
-        tall = 13 + 14 * beside + hand(k, 12, 3.5) * (1 + beside)
-        strokes = -.09 * (1 - wave(k)) * (1 + hand(k, 13, .3)) * np.clip((up - 1.5) / 2.5, 0, 1) * np.clip((tall - up) / 4, 0, 1)
-        return ends * (strokes + .08 * np.cos(np.clip(np.abs(up) / 3.4, 0, 1) * np.pi / 2) ** 2)
+        k = k + hand(k, 12, .05)
+        dots = .075 * wave(k) * np.cos(np.clip(np.abs(up - 9 - hand(k, 15, .8)) / 6.5, 0, 1) * np.pi / 2) ** 2 * (1 + hand(k, 13, .2))
+        return ends * (dots + .03 * np.cos(np.clip(np.abs(up) / 3.4, 0, 1) * np.pi / 2) ** 2)
     painted(c, coarse, skin, (480, 515, 858, 570), height, 4)
 
 

@@ -17,6 +17,7 @@ import cams
 import horns
 import place
 from clay import BAND, Clay
+from marks import _AT
 from traces import full
 
 HERE = Path(__file__).parent
@@ -253,13 +254,19 @@ def muzzle(c):
         a, b = at(c, 'F', px[1:]), at(c, PIT[k][0], [PIT[k][1]])          # one comma: a round head, a narrow tail with round walls
         p, n, t = run(np.vstack([b[0], a[0]]), np.vstack([b[1], a[1]]), 60, 3)
         c.cut(c.strip(p[::4], n[::4], np.interp(t[::4], [0, .1, .32, .7, 1], [.4, .52, .23, .13, .03]), np.interp(t[::4], [0, .1, .32, .7, 1], [.65, .85, .45, .26, .03])), .14)
-    p, n, t = run(*map(np.vstack, zip(*(at(c, v, px) for v, px in MOUTH))), 90, 7)
-    place_, d = c.strip(p[::5], n[::5], np.interp(t[::5], [0, .08, .25, .75, .92, 1], [.09, .17, .17, .17, .18, .08]), np.interp(t[::5], [0, .08, .25, .75, .92, 1], [.1, .24, .05, .04, .28, .09]))         # two cuts at the sides, all but gone in the middle
-    c.cut((place_, gaussian_filter(d, .09 / c.step)), .1)
     for k, px in ((1, (833, 1232)), (-1, (588, 1238))):      # the wings outside the nostrils stand full
         (p,), (n,) = at(c, 'F', [px])
         c.swell(p, (1.1, .55), (-.4 * k, -1, 0), n, .13)
     c.iron(at(c, 'F', [(713, 1296)])[0][0], 1.5, .35)            # the two slots run out before the nose's outline
+    for v, px in (('L', (106, 1100)), ('R', (1186, 1088))):  # a small swelling over each nostril: the bridge steps into the pad there
+        (p,), (n,) = at(c, v, [px])
+        c.swell(p, (1., .6), (0, -.5, .86), n, .22)
+    for k, px in ((-1, (636, 1186)), (1, (786, 1190))):      # and the pad's own shoulders beside them
+        (p,), (n,) = at(c, 'F', [px])
+        c.swell(p, (1., .5), (-.35 * k, -1, 0), n, .09)
+    p, n, t = run(*map(np.vstack, zip(*(at(c, v, px) for v, px in MOUTH))), 90, 5)
+    share = [0, .08, .2, .8, .92, 1]                         # the lip line: one cut from corner to corner, deepest at the corners
+    c.cut(c.strip(p[::4], n[::4], np.interp(t[::4], share, [.07, .15, .09, .09, .15, .07]), np.interp(t[::4], share, [.08, .2, .08, .08, .2, .08])), .1)
     # the tab under the chin: a flat plate slanting down and back, wider where it grows out of the chin
     side = place.on('L', [(140, 1318), (160, 1350), (186, 1375), (208, 1387), (236, 1389), (262, 1376), (284, 1356), (302, 1332), (300, 1290), (220, 1275), (150, 1290)], 0, .7)[:, 1:]
     x = place.on('F', [(662, 1386), (756, 1386)], 2, side[3, 1])[:, 0]
@@ -587,6 +594,26 @@ def cobra_face(c):
         c.cut(c.strip(p, n, wide, deep), .06)
 
 
+FOOT = [(629, 498), (629, 514), (632, 525), (642, 528), (668, 530), (700, 531), (730, 529), (746, 526), (753, 519), (754, 498)]
+
+
+def foot(c):
+    """The cobra's lower end is cut off thick and lies over the brow: a clear end face, a dark line under it."""
+    o = full('F', FOOT)
+    p = c.hit(*CAM['F'].ray(o), some=True)[0]
+    box, g = c.region(p.min(0) - 1.2, p.max(0) + 1.2)
+    px, z = CAM['F'].project(g.reshape(-1, 3))
+    mm = -np.asarray(z).ravel() / CAM['F'].f
+    inside = (cKDTree(np.array(run(np.c_[o, o[:, 0] * 0], np.ones((len(o), 3)), 400, .1)[0])[:, :2]).query(px)[0] * mm * np.where(Shape(o).contains_points(px), 1, -1)).reshape(g.shape[:3])
+    row = (px[:, 1] - _AT['F'][1]).reshape(g.shape[:3])
+    a = c.f[box]
+    o = np.argsort(p[:, 1])
+    near = np.interp(g[..., 1], p[o, 1], p[o, 2]) - .3 - g[..., 2]         # only the front skin
+    c.add((box, np.clip(np.maximum.reduce([-inside, a - .4 * np.clip((row - 484) / 24, 0, 1) + .02, near]), -BAND, BAND)), .1)
+    q, n = at(c, 'F', [(x, y + 5) for x, y in FOOT[2:7]])
+    c.cut(c.strip(q, n, .16, .16), .1)
+
+
 def edges(c):
     """The hood's edge climbs as a cord to the eye; its foot is a thick round lip on the forehead."""
     for v, px in (('L', [(1058, 280), (1050, 250), (1040, 215), (1030, 182), (1030, 150)]), ('R', [(312, 320), (322, 285), (333, 245), (334, 215), (328, 190)])):
@@ -599,7 +626,7 @@ def edges(c):
     c.add(c.strip((p - n * .22)[::3], n[::3], .4, np.interp(t[::3], [0, .15, .85, 1], [.26, .42, .42, .26])), .3)
     # the forehead ends at a cross edge from horn to horn, a narrow band behind it runs up to the foot
     p, n, t = run(*at(c, 'F', [(566, 549), (610, 551), (685, 553), (760, 551), (812, 547)]), 40, 3)
-    c.fall(p, np.tile([0, .5, -.85], (len(p), 1)), n, .13 * np.clip(5 * np.minimum(t, 1 - t), 0, 1), .5, .12)
+    c.fall(p, np.tile([0, .5, -.85], (len(p), 1)), n, .04 * np.clip(5 * np.minimum(t, 1 - t), 0, 1), .5, .12)
     y = np.arange(5.4, 12, .25)
     middle, half = (np.interp(y, [h[0] for h in HOOD], [h[k] for h in HOOD]) for k in (1, 2))
     z = np.interp(y, *zip(*FRONT)) - np.interp(y, [5.8, 7, 9, 11, 12.5, 14], [.12, .3, .55, .55, .35, .3]) - .15
@@ -613,7 +640,7 @@ def block(step=.1):
     return Clay((-19.2, -18.8, -18.4), (19.2, 21., 14.2), step)
 
 
-STAGES = [('skull', skull), ('face', face), ('eyes', eyes), ('muzzle', muzzle), ('ring', ring), ('cobra', cobra), ('edges', edges), ('horn+', partial(horn, sign='+')), ('horn-', partial(horn, sign='-')),
+STAGES = [('skull', skull), ('face', face), ('eyes', eyes), ('muzzle', muzzle), ('ring', ring), ('cobra', cobra), ('foot', foot), ('edges', edges), ('horn+', partial(horn, sign='+')), ('horn-', partial(horn, sign='-')),
           ('ears', ears), ('solder', solder), ('openings', openings), ('calm', calm), ('hole', hole)]
 
 
