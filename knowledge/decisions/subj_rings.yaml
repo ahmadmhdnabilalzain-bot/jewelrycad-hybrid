@@ -57,9 +57,9 @@ decisions:
     - ring.fashion.motif
     - ring.cocktail
     page: agent/skills/shanks.md
-    answer: 'Inner band with a raised rim each side holds an outer band. Radial gap 0.15 to 0.3 mm, 0.2 each side, outer 1.0
-      or more. Add one rim after (soldered or laser), or cast with 0.3 to 0.4 gaps; some casters (Cooksongold) refuse moving
-      parts in one: ask the caster first. No stones on the turning edge'
+    answer: 'Inner band with a raised rim each side holds an outer band. Assembled: radial gap 0.15 to 0.3 mm, 0.2 each side,
+      outer 1.0 or more. Add one rim after (soldered or laser), or cast with 0.3 to 0.4 gaps; some casters (Cooksongold) refuse
+      moving parts in one: ask the caster first. No stones on the turning edge'
     short: Inner band with rims holds the outer; gap 0.15 to 0.3 radial, 0.2 each side, outer 1.0+; rim added after, or cast
       with 0.3-0.4 gaps, some casters refuse; no stones on turning edge; ask the caster.
     grade: C
@@ -125,8 +125,10 @@ decisions:
     - ring.eternity
     page: agent/skills/shanks.md
     answer: 'Men usually 4 to 7 mm, 6 typical, up to 8; women 2 to 4 mm, 2 to 3 popular. Thickness about 1.5-2.0 men, 1.2-1.8
-      women, never under the shank floor. A wide band feels tighter: add about a quarter size from 4 to 6 mm, half over 6;
-      measure on the finger'
+      women, never under the shank floor. A wide band feels tighter: add about a quarter size from 6 mm wide, half from 8
+      to 10; measure on the finger'
+    short: 'Men 4-7 mm (6 typical), women 2-4 (2-3 popular); thickness men 1.5-2.0, women 1.2-1.8, never under the shank floor.
+      Wide feels tight: quarter size from 6, half from 8 to 10.'
     grade: C
     basis: Brilliant Earth and jeweller guides, search summaries, page not opened; thickness is our judgement; measure
     agrees: []
@@ -155,7 +157,8 @@ decisions:
     - motif.lettering
     page: agent/skills/shanks.md
     answer: 'Levels: ground, charge 0.3-0.4 above, detail 0.1-0.15 more; total 0.4 to 0.5. Cast lines 0.3 wide or more, 0.15
-      only if hand cut. Seals reversed 0.6 to 1.0. No undercut; keep 1.5 under the levels; ask the engraver and measure'
+      only if hand cut. Seals reversed 0.6 to 1.0. No undercut; keep 0.9 under a shallow design, 1.5 under a seal; ask the
+      engraver and measure'
     grade: C
     basis: 'opened pages: cooksongold.com precious-metal casting design guidelines (cast lines 0.3 minimum); level split,
       seal depth and face are our judgement; ask the engraver'
@@ -204,7 +207,7 @@ decisions:
     - every
     page: agent/skills/shanks.md
     answer: 'Cast: at least 0.3 wide and deep (Shapeways gold 0.35), not over 0.5 deep, 0.3 between letters; finishing takes
-      about 0.1. Hand or laser after polish: 0.15-0.25 deep (ours). Keep 0.9 mm under; slope walls; ask the caster or engraver'
+      about 0.1. Hand or laser after polish: 0.2-0.3 deep (ours). Keep 0.9 mm under; slope walls; ask the caster or engraver'
     grade: C
     basis: 'opened pages: cooksongold.com precious-metal casting design guidelines, cooksongold.com casting design tips, shapeways.com
       gold and silver; hand depth and 0.9 under are our judgement; ask the caster'

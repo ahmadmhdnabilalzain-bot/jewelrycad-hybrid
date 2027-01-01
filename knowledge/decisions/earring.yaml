@@ -181,7 +181,7 @@ decisions:
     when: section of a hoop or huggie, solid or hollow
     for: [earring.hoop, earring.huggie]
     page: 'knowledge/expert/sizing_findings/earring_findings.csv'
-    answer: "Section 1.3 to 2.25 mm on bought hoops of 10 to 40; a cast hoop with stones takes the stone width + 0.6 or more. Grams = 3.14 x mean diameter x section area x density / 1000: an inside 20 hoop of 2 mm solid round 18k is 3.4 g, with a 0.3 wall 1.7 g. Over 5 to 7 g, hollow it; measure"
+    answer: "Section 1.3 to 2.25 mm on bought hoops of 10 to 40; a cast hoop with stones takes the stone width + 0.6 or more. Grams = 3.14 x mean diameter x section area x density / 1000: an inside 20 hoop of 2 mm solid round 18k is 3.4 g, as drawn tube with a 0.3 wall (not cast) 1.7 g. Over 5 to 7 g, hollow it; measure"
     short: "Section 1.3-2.25 on hoops 10-40; with stones: stone + 0.6 or more. Grams = 3.14 x mean diameter x area x density/1000: inside 20, 2 solid 18k 3.4 g, 0.3 wall 1.7 g. Over 5-7 g hollow it."
     grade: C
     basis: maker hoop tube sizes (Halstead, Stuller 20004); the grams are a calculation at 15.5 g/cm3

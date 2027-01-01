@@ -323,8 +323,8 @@ decisions:
     - stones
     page: agent/skills/machines.md
     answer: Glue only pearls, half-drilled beads, some flat-backed and soft stones. Give a cup and a peg, matt or threaded,
-      clearance 0.05 to 0.1 mm, slow two-part epoxy, and never heat. A faceted diamond or sapphire is set in metal, not glued.
-      Say on the sheet which stones are glued; measure
+      clearance 0.05 to 0.1 mm (a pearl peg 0.03), slow two-part epoxy, and never heat. A faceted diamond or sapphire is set
+      in metal, not glued. Say on the sheet which stones are glued; measure
     grade: C
     basis: pearl rows (pearl_on_a_ring, pearl_glue_life) and shop judgement; ask the setter
     agrees: []
