@@ -72,6 +72,8 @@ def _one_body(name: str, solid: m3d.Manifold) -> m3d.Manifold:
 PLUGS = {'left': [(-25.71, -8.04, 31.89, .15), (-25.04, -7.11, 29.5, .15), (-24.79, -6.37, 28.41, .15), (-24.38, -3.22, 25.97, .15), (-24.51, -.73, 25.25, .15)],
          'right': [(27.56, -7.36, 36.97, .244)]}
 
+CUTS = {'right': [(4.9, -21.29, 42.72, .09)]}            # a granule that the hem cut off but for 0.015 mm
+
 
 def castings() -> list[tuple[str, m3d.Manifold]]:
     """The four castings by name, each one closed body."""
@@ -81,7 +83,10 @@ def castings() -> list[tuple[str, m3d.Manifold]]:
     for name in ('left', 'right', 'pin_front', 'pin_rear'):
         solids = [made[name] for made in (front, back) if name in made]
         solids += [m3d.Manifold.sphere(r, 24).translate(at) for *at, r in PLUGS.get(name, ())]
-        out.append((name, _one_body(name, m3d.Manifold.batch_boolean(solids, m3d.OpType.Add))))
+        whole = m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
+        for *at, r in CUTS.get(name, ()):
+            whole -= m3d.Manifold.sphere(r, 24).translate(at)
+        out.append((name, _one_body(name, whole)))
     return out
 
 

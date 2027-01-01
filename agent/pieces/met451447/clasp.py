@@ -35,6 +35,8 @@ BOSS_SCALE, BOSS_H = 1.06, 4.3                     # the bosses' plan sizes belo
 SLEEVE_IN = (3.9, 35.0)                            # x, z of the sleeve's middle at the hinge
 SLEEVE_AXIS = 2.8                                  # height of the sleeve's middle over the discs' front
 COLLAR_R, COLLAR_W = 8.3, 2.7
+COLLAR_IN = 0.25                                   # the collar's hollow stays this far inside the hoop's skin: it is tilted to the
+                                                   # hoop, and past that skin it left a wedge of 0.02 to 0.1 mm between the two
 CUP_R, CUP_DEEP, CUP_FULL = 2.9, 3.4, 5.0          # a bowl open to the viewer: radius and depth outside; 2 = half a ball,
 CUP_WALL, CUP_FOOT = 0.48, 0.6                     # more = steeper walls on a flatter floor. CUP_FOOT: its stem's radius
 CUP_SIDES = 112
@@ -149,7 +151,7 @@ def _collar(side: int, step: float, name: str) -> tuple[list[Solid], list[Solid]
         s = reach + (i + 0.5) * rest / count
         metal += loop(lambda a, b: barrel(a, b + middle), s, 1.8 - WIRE, 1.8, WIRE, i % 2 == 0, f'{name} filigree {i + 1}')
     air = [cylinder(TUBE_R - skin_wall(), -INTO_COLLAR, COLLAR_OVERLAP + 1, step, name + ' bore'),
-           cylinder(COLLAR_R - skin_wall(), 0.4 - COLLAR_W, -1.5, step, name + ' core')]
+           cylinder(TUBE_R - COLLAR_IN, 0.4 - COLLAR_W, -1.5, step, name + ' core')]
     # both end clear of the hoop's end (z = 0), which stands askew to the tilted collar: a floor 0.2 mm before it left a slit
     return [frame.place(m) for m in metal], [frame.place(a) for a in air]
 
