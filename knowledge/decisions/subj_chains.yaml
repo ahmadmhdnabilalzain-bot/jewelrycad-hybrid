@@ -1,0 +1,303 @@
+# Chains, clasps, rigid segments, expanding and wrap-around pieces, body chains and closing links.
+decisions:
+
+  chain_wire_against_width_by_style:
+    question: What wire thickness does each chain style need for its width?
+    when: drawing or ordering a cable, curb, figaro, rope, box, wheat, snake, ball, byzantine or mariner chain
+    for:
+    - chain
+    page: agent/skills/clasps.md
+    answer: 'Wire as a share of width: cable and curb about 0.22-0.3 x width, figaro and mariner the same, byzantine and rope
+      use finer wire in many links, box about 0.25 walls, snake and wheat are plaited fine wire. Stretch: solid curb, cable,
+      wheat best; snake and hollow worst. Ask the chain maker and measure'
+    short: Wire about 0.22-0.3 x width (cable, curb, figaro, mariner); byzantine, rope finer wire, box about 0.25; solid curb,
+      cable, wheat resist stretch, snake and hollow worst; measure.
+    grade: C
+    basis: chain_grams proportion (wire 0.31 x width) and chain_strength tests; style shares are our judgement; ask the caster
+      or chain maker
+    agrees: []
+    supersedes: []
+
+  chain_weight_per_cm_other_styles:
+    question: How many grams per cm does a curb, rope, box, snake or byzantine chain weigh?
+    when: quoting or checking weight by width for a style other than cable
+    for:
+    - chain
+    page: agent/skills/clasps.md
+    answer: '18k fine cable about 0.035-0.045 x W x W grams per cm (listed weights); curb 0.8-2x that, rope 1.5-2.5x, wheat
+      1.4x; snake, box, byzantine, hollow: no reliable factor. Fine chains only: it overstates wide curb or Cuban, so no quoting
+      from it. Use the supplier''s listed or weighed g/cm; measure'
+    short: '18k fine cable 0.035-0.045 x W x W g/cm; curb 0.8-2x, rope 1.5-2.5x, wheat 1.4x; no factor for others. No quoting
+      of a wide curb or Cuban from it: use a listed or weighed g/cm; measure.'
+    grade: C
+    basis: 'opened pages: cooksongold.com finished chain listings (18ct and 9ct); per-cm figures and ratios are our arithmetic
+      on fine chains; measure a sample'
+    agrees: []
+    supersedes: []
+
+  toggle_clasp_bar_and_ring:
+    question: How long is a toggle bar against its ring?
+    when: toggle (T-bar) clasp
+    for:
+    - bracelet
+    - necklace
+    - anklet
+    page: agent/skills/clasps.md
+    answer: 'Bar about 2 x ring inside diameter (bought ones are often shorter): pushed fully to one side it must still reach
+      past the ring''s outer edge. Ring opening just passes bar and jump ring. Add 2 to 4 links so the bar can turn through.
+      Wire 1.2 mm or more (ours); try the fit, ask the caster'
+    short: Bar about 2 x ring inside (bought often shorter); pushed to one side it still reaches past the outer edge; ring
+      just passes bar plus jump ring; 2 to 4 tail links; wire 1.2 mm; ask caster.
+    grade: C
+    basis: 'opened pages: orchid.ganoksin.com toggle clasp math and toggle catches threads (forum); wire and tail are our
+      judgement; ask the caster'
+    agrees: []
+    supersedes: []
+
+  hook_s_and_adjustable_clasps:
+    question: How do I build a hook, S-hook or adjustable (Turkish, Arab) clasp?
+    when: hook and eye, S hook, extender chain with many rings
+    for:
+    - bracelet
+    - necklace
+    - anklet
+    page: agent/skills/clasps.md
+    answer: 'Hook of hard wrought wire 1.0 to 1.4 mm, mouth narrower than the eye wire so it must be pressed on; S hook closed
+      on one side. Adjustable: a tail of 30 to 80 mm with rings the hook catches, with a small drop at the end. Cast hooks
+      are soft: use drawn wire; measure the fit'
+    grade: C
+    basis: our shop judgement and regional habit; ask the caster
+    agrees: []
+    supersedes: []
+
+  slider_and_bolo_adjustable:
+    question: How does a sliding (bolo) clasp adjust and stay put?
+    when: adjustable bracelet or necklace with a sliding bead
+    for:
+    - bracelet.bolo
+    page: agent/skills/clasps.md
+    answer: A bead or tube with a silicone insert (bought) grips a smooth round chain; bore matched to the chain width, insert
+      never soldered or heated. Each end has a stopper bead so it cannot slip off. Slider range about 30 to 60 mm; use snake
+      or box chain, not curb; ask the supplier and measure
+    grade: C
+    basis: bought-finding practice; ranges are our judgement; ask the supplier
+    agrees: []
+    supersedes: []
+
+  hidden_clasp_in_a_link:
+    question: How do I hide the clasp inside a design link?
+    when: bracelet or necklace whose clasp must not show
+    for:
+    - bracelet
+    - necklace
+    - anklet
+    page: agent/skills/clasps.md
+    answer: 'Make one link the box: a cavity for a sprung tongue (box clasp build) with the same outline and stone layout
+      as its neighbours, release button underneath or on the side, and a safety catch. The link grows about 1 to 3 mm longer;
+      count it in the length, and print a test first; measure'
+    grade: C
+    basis: brc_box_clasp_build and our judgement; measure the test print
+    agrees: []
+    supersedes: []
+
+  figure_eight_catch_size:
+    question: What size and wire is a figure-eight safety catch?
+    when: second catch on a box clasp
+    for:
+    - bracelet
+    - necklace
+    - anklet
+    page: agent/skills/clasps.md
+    answer: 'Sprung wire about 0.8 to 1.0 mm, loops snapping over a small ball of 2 to 3 mm on the other half; length covers
+      the box joint plus about 1 mm. Bought catches come in sizes: choose by the clasp width. Never cast it; it must click
+      shut under a fingernail; measure'
+    grade: C
+    basis: clasp_safety row (form); sizes are our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  rigid_segments_round_a_curve:
+    question: How long are rigid segments and how do they follow the wrist curve?
+    when: bracelet or collar of rigid curved pieces
+    for:
+    - bracelet.line
+    - bracelet.link
+    - necklace
+    page: agent/skills/machines.md
+    answer: 'Each segment curves to the wrist oval (inside about 55-65 x 40-50 mm for a woman) and stays 10 to 20 mm long:
+      longer ones lift off. Leave 0.3 to 0.5 mm at the joint face, chamfer the underside so it bends inward, and check on
+      the model by folding to the wrist shape; measure the wrist'
+    short: Segments curve to the wrist (inside about 55-65 x 40-50 mm, woman), 10 to 20 mm long; 0.3 to 0.5 mm at joint faces,
+      chamfer underneath, fold the model to check; measure.
+    grade: C
+    basis: brc_drape joint angle and our judgement; measure the wearer
+    agrees: []
+    supersedes: []
+
+  rigid_segment_joins:
+    question: How does each rigid segment join the next?
+    when: hinge, loop or pin between segments
+    for:
+    - bracelet.line
+    - bracelet.link
+    - necklace
+    - bracelet.belt
+    page: agent/skills/machines.md
+    answer: One-axis hinge (three knuckles, pin 0.8 mm) keeps faces up; two jump rings let pieces twist and roll; a rivet
+      pivot suits stations. Free play 0.3 to 0.5 mm cast in place, 0.05 soldered. Cast knuckles solid, drill or ream after,
+      close pins last with a laser; measure
+    grade: C
+    basis: hinge_wall_and_pin and link_must_not_turn rows plus moving_clearance; ask the caster
+    agrees: []
+    supersedes: []
+
+  expanding_bracelet_types:
+    question: What makes a bracelet expand, and how is each type built?
+    when: expanding, stretch or elastic bracelet
+    for:
+    - bracelet
+    page: agent/skills/machines.md
+    answer: 'Sliding wire loops (wire bangle), a spring expansion band (bought links with internal springs) or elastic cord
+      through beads. Cast only charms, ends and covers; springs and elastic are bought. Elastic wears: restring within a year
+      or two. It must open about 10 to 20 mm over its closed size; ask the supplier and measure'
+    short: Wire loops, bought spring band, or elastic cord; cast only charms, ends, covers; elastic restrung in a year or
+      two; opens 10 to 20 mm over closed size; ask supplier, measure.
+    grade: C
+    basis: expanding_bangle_size row and our judgement; ask the supplier
+    agrees: []
+    supersedes: []
+
+  wrap_around_build:
+    question: How is a wrap-around bracelet or ring built so it grips?
+    when: spiral that wraps several turns, open ends
+    for:
+    - bracelet
+    - ring.bypass
+    page: agent/skills/machines.md
+    answer: 'Spring-hard drawn or forged wire, not cast: 1.5 to 2.5 mm for a bracelet, 1.2 to 1.8 for a ring. Inside diameter
+      2 to 4 mm under the wrist so it grips, ends rounded or capped, turns 2 to 4 spaced 0.5 mm or joined by bars. A cast
+      one stays soft and opens; work-harden it; measure'
+    grade: C
+    basis: our shop judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  body_chain_measurements:
+    question: Which body measurements does a body chain or harness need?
+    when: body chain, harness, waist chain, belly chain
+    for:
+    - necklace
+    - bracelet.belt
+    page: agent/skills/clasps.md
+    answer: Measure chest, underbust, waist at the chosen height, hip and the neck-to-navel drop, over the clothes worn. Chain
+      = measure plus 25 to 50 mm, with an extender of 50 to 100 mm at each fastening. Clasps at back or side; belly chain
+      about 25 mm under the waist; fit on the wearer and measure
+    grade: C
+    basis: our shop judgement; ask the wearer and measure
+    agrees: []
+    supersedes: []
+
+  waist_chain_and_support_chain:
+    question: How is a support chain or waist chain built so the drops hang right?
+    when: heavy earring or head piece with a support chain, waist or belly chain with drops
+    for:
+    - earring
+    - head_ornament
+    - bracelet.belt
+    page: agent/skills/clasps.md
+    answer: 'A support chain takes the weight off the hole: hook or loop into the hair or over the ear top, cable 1.0 to 1.5
+      mm, joined by closed jump rings at both ends, adjustable by a short tail. Length measured from the fitting point on
+      the wearer, about 100 to 150 mm; measure'
+    short: 'Support chain takes weight off the hole: hooks into hair or over the ear, cable 1.0 to 1.5 mm, closed jump rings,
+      short adjusting tail, about 100 to 150 mm; measure on wearer.'
+    grade: C
+    basis: our shop judgement; gulf_earring_weight and maang_tikka_size give weights and sizes; ask the wearer
+    agrees: []
+    supersedes: []
+
+  eyeglass_chain:
+    question: What size and ends does an eyeglass (spectacle) chain need?
+    when: eyeglass or sunglasses chain
+    for:
+    - chain
+    page: agent/skills/clasps.md
+    answer: Overall about 600 to 750 mm, light smooth cable or curb 1.5 to 2.5 mm; ends are rubber or silicone loops over
+      the temple arms (bought), linked by soldered jump rings. Keep the whole under about 10 g and nothing sharp near the
+      throat; measure on the wearer
+    grade: C
+    basis: retail listings and our judgement; measure
+    agrees: []
+    supersedes: []
+
+  chain_end_caps_and_cord_ends:
+    question: How are end caps and cord ends fixed to mesh, rope or cord?
+    when: end caps, crimp ends, glue ends
+    for:
+    - chain
+    page: agent/skills/clasps.md
+    answer: Cap bore 0.1 to 0.2 mm over the chain or cord, depth at least 3 times its diameter or 4 mm, with a hole or slot
+      to show fill. Solder or laser metal chain; glue cord or leather with two-part epoxy, no heat near it; crimp as well
+      where it can; measure the chain
+    grade: C
+    basis: our shop judgement; clearance as bead_cap_size; ask the caster and measure
+    agrees: []
+    supersedes: []
+
+  closing_links_to_solder:
+    question: How many links are left to close by hand on a cast link chain?
+    when: links cast in one tree, quoting bench time
+    for:
+    - chain
+    page: agent/skills/clasps.md
+    answer: 'Cast half the links closed and the other half open, then thread and close the open ones: for n links about n/2
+      solder or laser joints (n joints if every link is cast open). Add one joint for each jump ring of the clasp. Every joint
+      is soldered or lasered shut; ask the caster'
+    grade: B
+    basis: 'opened pages: ganoksin.com curb and cable chain project, orchid.ganoksin.com heavy cuban link thread; the count
+      is arithmetic; no code holds it'
+    agrees: []
+    supersedes: []
+
+  lariat_build:
+    question: How is a lariat or Y-drop put together?
+    when: open-ended piece with drops, no clasp
+    for:
+    - every
+    page: agent/skills/clasps.md
+    answer: 'Lariat: one strand of 760 to 1270 mm with a drop at each end, or a slide loop one end passes through (inside
+      2 mm over the drop). Y: a ring or station at the front joins both sides and the drop strand of 40 to 100 mm. All rings
+      soldered shut; drops weighted to hang straight'
+    grade: C
+    basis: lariat_and_y_drop lengths and our build; ask the caster
+    agrees: []
+    supersedes: []
+
+  length_allowance_by_width:
+    question: How much longer must a wide bracelet or bangle be than the wrist?
+    when: wide cuffs, wide link bracelets and collars
+    for:
+    - bracelet
+    page: agent/skills/clasps.md
+    answer: Add wrist plus about 10-15 mm for up to 10 mm wide, 15-20 for 10 to 20 mm, 20-25 over 20 mm; heavy thick links
+      add about half their thickness times 6. A necklace collar takes the neck plus 10 mm. Try a paper strip of the same width
+      on the wrist; measure
+    grade: C
+    basis: bracelet_allowance_by_width and our judgement; measure the wearer
+    agrees: []
+    supersedes: []
+
+  temporary_ties_and_cut_points:
+    question: Do I add temporary ties to a casting, and where are they cut?
+    when: thin or springy parts that bend in casting or finishing
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Yes where two free ends or a long thin arc would sag: a temporary bar 0.8 to 1.0 mm between them on a face that
+      finishing removes, mark it red or name it on the sheet; cut after casting and cleaning, file flush. Never across a seat,
+      claw or hallmark spot; ask the caster'
+    short: 'Yes for long thin arcs or free ends: a bar 0.8 to 1.0 mm on a face finishing removes, named on the sheet, cut
+      after casting; never across seat, claw or stamp; ask the caster.'
+    grade: C
+    basis: sprues_and_supports row and our judgement; ask the caster
+    agrees: []
+    supersedes: []
