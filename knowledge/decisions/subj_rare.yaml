@@ -10,9 +10,9 @@ decisions:
     page: agent/skills/other_pieces.md
     answer: Hard-drawn gold or steel spring wire about 0.3 to 0.5 mm, coil 2 to 3 mm wide with 3 to 6 turns, ends pegged or
       soldered with laser into blind sockets; room to move 1 to 2 mm all round, stiffer for heavier heads. Try with the finished
-      head and adjust turns; measure
+      head and adjust turns; measure. No source found; our working value.
     short: Spring wire about 0.3 to 0.5 mm hard-drawn, coil 2 to 3 mm, 3 to 6 turns, laser-fixed in blind sockets; 1 to 2
-      mm room to move; tune with the finished head; measure.
+      mm room to move; tune with the finished head; measure. No source found; our working value.
     grade: C
     basis: trembler_spring row and coil_spring_making; wire figures are our judgement, no trembler source found; measure
     agrees: []
@@ -27,9 +27,9 @@ decisions:
     page: agent/skills/other_pieces.md
     answer: 'Bought swivel bar about 18 to 22 mm long, 5 to 6 deep closed, through a 12 to 16 mm buttonhole. Post: leave clear
       the cuff thickness plus 2 mm (two layers 4 to 8 mm: 6 to 10), as cufflink_size. Buy the finding first, then draw its
-      ears; measure the cuff'
+      ears; measure the cuff. No source found; our working value.'
     short: 'Bought bar about 18 to 22 mm, 5 to 6 deep, passes a 12 to 16 mm buttonhole; post clear = cuff + 2 mm (4 to 8 cuff:
-      6 to 10); buy first, draw its ears; measure.'
+      6 to 10); buy first, draw its ears; measure. No source found; our working value.'
     grade: C
     basis: retail findings and cufflink_size; bar sizes are our judgement; measure the cuff
     agrees: []
@@ -44,7 +44,9 @@ decisions:
     page: agent/skills/other_pieces.md
     answer: 'A front plate about 60 to 120 mm wide and 80 to 150 tall (museum pieces from 10 x 8 to 18 x 38 cm), often hinged
       panels; behind the top a short tube holds a plume and loops or a stem tie into the cloth. Keep light: hollow back, under
-      about 60 g; measure the turban'
+      about 60 g; measure the turban. No source found; our working value.'
+    short: Front plate 60 to 120 wide, 80 to 150 mm tall (museum 10 x 8 to 18 x 38 cm), often hinged panels; tube behind for
+      plume; loops or tie; hollow, under 60 g; measure. No source found; our working value.
     grade: C
     basis: V&A, Khalili, Cleveland and Qatar museum notes, search summaries, page not opened; modern size and weight are our
       judgement; ask the wearer
@@ -107,9 +109,9 @@ decisions:
     page: agent/skills/other_pieces.md
     answer: Made to the stretched hole's diameter in mm (1.6, 2, 2.5, 3, 4, 5, 6, 8, 10, 12 and up); stretch in steps of about
       1 mm or less. Body 6 to 12 long, flare 0.5-1 mm each end or one flare with an O ring; tunnel wall 0.8 or more, wearing
-      surface mirror polished; implant metal; measure the hole
+      surface mirror polished; implant metal; measure the hole. No source found; our working value.
     short: Bore = hole mm (1.6, 2, 2.5, 3, 4, 5, 6, 8, 10, 12 up), steps about 1 mm or less; body 6 to 12, flare 0.5-1 each
-      end or O ring; tunnel wall 0.8+, mirror; measure.
+      end or O ring; tunnel wall 0.8+, mirror; measure. No source found; our working value.
     grade: C
     basis: common plug size practice and our judgement; ask the piercer and measure
     agrees: []
@@ -137,9 +139,9 @@ decisions:
     page: agent/skills/other_pieces.md
     answer: Two discs on a single pin or rivet near the edge; a small pin in a slot 60 to 90 degrees long stops the turn;
       0.1 to 0.2 mm between faces so it glides, a detent dimple holds it shut. Rivet cold after finishing; no stones where
-      faces slide; measure the print
+      faces slide; measure the print. No source found; our working value.
     short: Two discs on one pin near the edge, stop pin in a 60 to 90 degree slot, 0.1 to 0.2 between faces, detent dimple;
-      rivet cold after finishing; no stones where faces slide; measure.
+      rivet cold after finishing; no stones where faces slide; measure. No source found; our working value.
     grade: C
     basis: our shop judgement; ask the caster
     agrees: []
@@ -153,7 +155,9 @@ decisions:
     page: agent/skills/other_pieces.md
     answer: One plate or two shells back to back, 1.2 to 1.6 mm at thinnest, relief on both, stones set through-open or back
       to back with 0.5 mm between pavilions. Bail on the top edge, turning in a ring so either face can lie forward; weigh
-      the model; measure
+      the model; measure. No source found; our working value.
+    short: Plate or two shells, 1.2 to 1.6 mm thinnest, relief both faces; stones through or back to back, 0.5 between pavilions;
+      bail on top, turning ring; weigh and measure. No source found; our working value.
     grade: C
     basis: our shop judgement; ask the caster
     agrees: []
@@ -167,9 +171,9 @@ decisions:
     page: agent/skills/other_pieces.md
     answer: Plaques 30 to 60 mm wide hinged side by side (pin 1.0 to 1.2) or linked by rings, each one curved to the waist;
       clasp a box or hook with a chain tail of 100 to 150 mm to fit over dresses. Hollow or thin sheet, 0.6 to 1.0 walls,
-      or weight gets heavy; measure the waist over the dress
+      or weight gets heavy; measure the waist over the dress. No source found; our working value.
     short: Plaques 30 to 60 wide, hinged (pin 1.0 to 1.2) or ringed, curved to the waist; box or hook with 100 to 150 chain
-      tail; walls 0.6 to 1.0; measure over the dress.
+      tail; walls 0.6 to 1.0; measure over the dress. No source found; our working value.
     grade: C
     basis: belt_buckle_build, gulf_belt and tr_bridal_belt rows; build is our judgement; ask the customer
     agrees: []
@@ -216,7 +220,9 @@ decisions:
     page: agent/skills/sculpting.md
     answer: Delete floating shells, fill holes, remove duplicate and non-manifold edges, flip inverted normals, union overlapping
       bodies, then check volume and wall. Blender 3D-Print Toolbox or Meshmixer; voxel remesh if the surface is shredded (choose
-      a voxel under half the finest detail) and measure again
+      a voxel under half the finest detail) and measure again. No source found; our working value.
+    short: Delete floating shells, fill holes, fix non-manifold and flipped normals, union bodies, check volume and wall (Blender
+      3D-Print Toolbox or Meshmixer); voxel remesh under half the finest detail; measure. No source found; our working value.
     grade: C
     basis: mesh-repair pages, search summaries, page not opened; voxel rule is our judgement; measure
     agrees: []
@@ -230,7 +236,9 @@ decisions:
     page: agent/skills/sculpting.md
     answer: 'Keep the chord error at or under 0.005 mm where it is seen: decimate flat and hidden areas hard, protect seats,
       claws, letters and thin walls, then compare volume (within about 0.5 to 1 %) and view at polish scale. Target under
-      a few million triangles; measure the deviation'
+      a few million triangles; measure the deviation. No source found; our working value.'
+    short: Chord error 0.005 mm at most where seen; decimate flat, hidden areas, protect seats, claws, letters, thin walls;
+      volume within 0.5 to 1 %; few million triangles; measure. No source found; our working value.
     grade: C
     basis: export.mesh 0.005 mm and our judgement; measure
     agrees: []
@@ -260,7 +268,9 @@ decisions:
     page: agent/skills/other_pieces.md
     answer: Set the loop so the image stands upright when hung on its chain; the back reads upright when flipped sideways,
       not end over end. Loop inside 3 to 5 mm to take the chain end. Check religious images and words with the customer before
-      modelling; measure the chain
+      modelling; measure the chain. No source found; our working value.
+    short: Image upright when hung; back upright flipped sideways, not end over end. Loop inside 3 to 5 mm. Check religious
+      images and words with the customer; measure the chain. No source found; our working value.
     grade: C
     basis: our shop judgement; ask the customer
     agrees: []
@@ -289,7 +299,9 @@ decisions:
     page: agent/skills/other_pieces.md
     answer: 'Split ring or swivel hook of hard steel or hardened silver or gold, never cast; charm loop 1.5 to 2.0 thick or
       more with inside 3 or more, soldered closed; keys pull and knock hard: avoid thin claws and enamel on edges; 14k over
-      22k for wear; test a pull and measure'
+      22k for wear; test a pull and measure. No source found; our working value.'
+    short: Bought hard split ring or swivel, never cast; loop 1.5 to 2.0 thick, inside 3+, soldered; avoid thin claws and
+      edge enamel; 14k over 22k; test and measure. No source found; our working value.
     grade: C
     basis: our shop judgement; measure a pull
     agrees: []
@@ -304,7 +316,9 @@ decisions:
     page: agent/skills/other_pieces.md
     answer: Flat parts that flex (bookmark, collar stay) from sheet 0.6 to 1.0 mm, not cast; cast only heads and charms. Edges
       rounded, no sharp points; bought mechanisms for pens and glasses. Ask what it must survive and measure the thing it
-      fits
+      fits. No source found; our working value.
+    short: 'Flexing flat parts (bookmark, collar stay): sheet 0.6 to 1.0 mm, not cast; cast only heads and charms. Round edges,
+      no points, bought mechanisms; measure the fit. No source found; our working value.'
     grade: C
     basis: our shop judgement; ask the customer
     agrees: []
@@ -334,5 +348,96 @@ decisions:
       0.2 for metal weight (net) and state both on the quote; measure on the scale
     grade: A
     basis: the metric carat definition (200 mg); no code holds it
+    agrees: []
+    supersedes: []
+
+  swivel_rivet_tightness:
+    question: How tight is a cufflink swivel rivet, and how is it set?
+    when: cufflink swivel back flops about
+    for:
+    - cufflinks
+    page: agent/skills/machines.md
+    answer: Hole the size of the annealed wire, each end proud half the wire thickness; peen both ends in turn until the back
+      holds where put yet moves by finger. Test and measure.
+    grade: C
+    basis: rivet_cold_join; the feel test is our judgement
+    agrees: []
+    supersedes: []
+
+  tikka_flipping:
+    question: 'A maang tikka keeps flipping on the forehead: what to change?'
+    when: forehead drop or tikka turns over
+    for:
+    - head_ornament
+    page: agent/skills/machines.md
+    answer: Put the weight low and behind the hang point, make the drop 1.5 to 3 times wider than thick, hang it from two
+      points or a fixed tube, not one jump ring. Hang a print; measure.
+    grade: C
+    basis: pend_no_flip
+    agrees: []
+    supersedes: []
+
+  flip_pendant_stop:
+    question: How does a flip pendant stop flat on each face?
+    when: two-faced turning pendant must rest flat
+    for:
+    - pendant.locket
+    page: agent/skills/machines.md
+    answer: 'Give a stop: a shallow detent dimple for each face, or flats where the pivot meets the frame, so it clicks or
+      rests flat; keep both faces equal in weight. Test a print and measure.'
+    grade: C
+    basis: our judgement, no source opened; after flip_pendant_build
+    agrees: []
+    supersedes: []
+
+  buckle_prong_size:
+    question: 'Belt buckle for a 35 to 38 mm strap: slot and prong?'
+    when: buckle inside width, prong thickness and rest
+    for:
+    - bracelet.belt
+    page: agent/skills/machines.md
+    answer: Slot = strap width + 1 (36 to 39). Prong about 2.5 to 3.5 thick, drawn or forged, its tip resting on the far frame
+      bar in a shallow notch; frame bar 3 or more; measure the strap. No source found for the prong; our working value.
+    grade: C
+    basis: agent/skills/other_pieces.md#Belt and belt buckle; prong figure our judgement
+    agrees: []
+    supersedes: []
+
+  turban_jewel_upright:
+    question: 'Turban ornament with a plume: how does it stay upright?'
+    when: fixing a sarpech so it does not tip forward
+    for:
+    - head_ornament
+    page: agent/skills/machines.md
+    answer: 'Two fixings far apart, one above the other: a stiff stem or U pin 30 to 60 mm into the folds and a tie or loop
+      low behind; weight low, back hollow. Test on the turban; measure. No source found; our working value.'
+    grade: C
+    basis: 'our judgement, no source opened; '
+    agrees: []
+    supersedes: []
+
+  baby_bracelet_charms:
+    question: 'A charm bracelet for a 9 month old: what to avoid?'
+    when: baby bracelet with charms
+    for:
+    - bracelet
+    page: agent/skills/machines.md
+    answer: No charms or anything dangling, no stones, nothing small that detaches, never a strong chain that will not break
+      away. Make a smooth closed ID bracelet, about 114 mm; measure.
+    grade: C
+    basis: child_small_parts, child_chain_length
+    agrees: []
+    supersedes: []
+
+  sterling_cuff_temper:
+    question: 'Sterling open cuff squeezed on and off: anneal or work harden?'
+    when: open cuff may crack or lose shape
+    for:
+    - bracelet
+    page: agent/skills/machines.md
+    answer: 'Anneal while forming only; leave it work hardened (planish or tumble after soldering). Annealed bends and stays
+      bent; cast can crack: use wrought stock.'
+    grade: C
+    basis: 'our judgement, no source opened; '
     agrees: []
     supersedes: []

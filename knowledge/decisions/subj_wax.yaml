@@ -23,7 +23,9 @@ decisions:
     page: knowledge/expert/gold_production/engine_defaults.yaml#export.mesh
     answer: 'Chord deviation 0.005 mm, our export. From 0.005 to 0.02 is ours as the usable range: coarser may facet polished
       curves; that limit and the 15 degree angle are unverified. Decimate flats only, never seats or claws; ask the caster
-      for his file limit.'
+      for his file limit. No source found; our working value.'
+    short: Chord 0.005 mm, our export; usable 0.005 to 0.02, coarser may facet; 15 degree angle unverified. Decimate flats
+      only, never seats or claws; ask the caster. No source found; our working value.
     grade: C
     basis: 'our judgement: no page opened states the figures; ask the caster'
     agrees:
@@ -50,12 +52,16 @@ decisions:
 
   where_to_split_a_model:
     question: Where do I split a model into separate parts?
-    when: two metal colours, stones hidden under a part, polish access, model larger than the printer
+    when: where to split a bangle or piece too big for the build plate and line up the join; two metal colours, stones hidden
+      under a part, polish access
     for:
     - every
     page: agent/skills/machines.md
     answer: Split where metals change colour or karat, where a part blocks setter or polisher, at joints, or for printer size.
       Hidden flat face, locating peg and hole, 0.08 to 0.13 mm clearance (ours, test fit); say who solders; ask the caster.
+      No source found; our working value.
+    short: Split at colour or karat changes, blocked access, joints or printer size. Hidden flat face, peg and hole, 0.08
+      to 0.13 mm clearance (test fit); say who solders; ask the caster. No source found; our working value.
     grade: C
     basis: 'our judgement: no page opened states the figures; ask the caster'
     agrees: []
@@ -233,7 +239,10 @@ decisions:
     - every
     page: agent/skills/machines.md
     answer: 'Plain band: one at the heaviest part. Wide or heavy band: two, or one fan. Long thin wire or chain: a gate every
-      15 to 20 mm (ours, unverified). Large plate: two or three from one side. Never onto seat or ornament; ask the caster.'
+      15 to 20 mm (ours, unverified). Large plate: two or three from one side. Never onto seat or ornament; ask the caster.
+      No source found; our working value.'
+    short: Plain band one, wide or heavy two or a fan; long wire or chain a gate every 15 to 20 mm; large plate two or three,
+      one side. Never on seat or ornament; ask the caster. No source found; our working value.
     grade: C
     basis: 'our judgement: no page opened states the figures; ask the caster'
     agrees: []
@@ -454,5 +463,58 @@ decisions:
       never bend past a set seat. A crack through a band or claw is recast, not filled'
     grade: C
     basis: quench and section rows; repair choice is our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  pd950_pour_and_flask:
+    question: 'Palladium 950: how hot, and can a gas torch melt it?'
+    when: casting palladium 950, flask and pour temperature, torch
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: Melt 1570 to 1590 C, pour 1550 to 1600 C, phosphate investment, argon cover. A propane and air torch like silver
+      will not do it; ask the caster for the flask figure, which we could not find.
+    grade: C
+    basis: knowledge/expert/metals_casting/alloys.csv (alloy.pd950, United PMR sheet); the torch line is our judgement
+    agrees: []
+    supersedes: []
+
+  rings_per_flask:
+    question: How many rings on one tree for a 4 inch (100 mm) flask?
+    when: 'planning a tree: number of rings, distance from wall and top'
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'No source gives a count: fill by spacing. Rings 3 to 5 mm apart, at least 6 from the wall (platinum 7), tree
+      top 13 to 19 below the fill level, button melt by weight; ask the caster.'
+    grade: C
+    basis: tree_layout and flask_type_and_size
+    agrees: []
+    supersedes: []
+
+  casting_came_out_small:
+    question: 'The casting came out under size: is it shrink or something else?'
+    when: ring or shank undersize after casting, scaled the wrong way
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Check in order: bore in the STL, mm units at export, printer or resin scale, shrink applied down instead of up.
+      Direct cast loses about 1.5 to 2 %, a rubber mould route 5 to 7; more points to file or print. Find it: measure each
+      stage.'
+    grade: C
+    basis: shrinkage_by_route; the order of checking is our judgement
+    agrees: []
+    supersedes: []
+
+  flask_left_too_long:
+    question: 'The flask sat too long after burnout: pour it or put it back?'
+    when: flask cooled out of the kiln, metal ready now
+    for:
+    - every
+    page: agent/skills/machines.md
+    answer: 'Still hot: back in the kiln, soak at casting temperature, then pour. Cooled below about 250 to 300 C: do not
+      reheat, the investment cracks; invest again. Ask the investment maker. No source found; our working value.'
+    grade: C
+    basis: our judgement, no source opened; casting_fins names the cristobalite crack
     agrees: []
     supersedes: []

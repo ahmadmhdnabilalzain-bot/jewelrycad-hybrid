@@ -9,7 +9,9 @@ decisions:
     page: agent/skills/shanks.md
     answer: D (flat inside, round top) is the usual plain ring; court or comfort (rounded both sides) slides easiest on wide
       bands; flat suits stones and engraving; knife edge looks slim but its ridge wears and needs about 0.2 to 0.3 more height.
-      Match the photo first; ask the customer and measure
+      Match the photo first; ask the customer and measure. No source found; our working value.
+    short: D usual; court slides easiest on wide; flat suits stones, engraving; knife edge slim, ridge wears, needs 0.2 to
+      0.3 more height. Match photo, ask, measure. No source found; our working value.
     grade: C
     basis: our shop judgement; ask the customer
     agrees: []
@@ -76,9 +78,9 @@ decisions:
     page: agent/skills/shanks.md
     answer: 'Four bands is the classic, six or seven exist. Bend each from hard wire about 1.3 to 1.5 mm on a proven jig pattern;
       bands lie against each other (0.1 to 0.15 mm), a small wire or solder at the back holds the order if wanted. Cast bands
-      need grinding to fit: buy or copy a tested pattern; ask the caster'
+      need grinding to fit: buy or copy a tested pattern; ask the caster. No source found; our working value.'
     short: Four bands classic (six, seven exist); wire about 1.3 to 1.5 mm on a proven jig; 0.1 to 0.15 mm between, back wire
-      holds order; copy a tested pattern; ask the caster.
+      holds order; copy a tested pattern; ask the caster. No source found; our working value.
     grade: C
     basis: seller pages on band counts, search summaries, page not opened; wire and gap are our judgement; ask the caster
     agrees: []
@@ -241,7 +243,9 @@ decisions:
     page: agent/skills/shanks.md
     answer: Take the real ring's head outline and heights (or scan); draw the guard's contour 0.1 to 0.2 mm off it, same inside
       size, match widths; two bands joined by a bridge under the head hold better. Never let it rub the other ring's claws;
-      ask for the ring in hand and measure
+      ask for the ring in hand and measure. No source found; our working value.
+    short: Trace or scan the real ring head; guard contour 0.1 to 0.2 mm off it, same inside size and width; two bands bridged
+      under the head; never rubs claws; measure. No source found; our working value.
     grade: C
     basis: our shop judgement; measure the real ring
     agrees: []
@@ -255,7 +259,9 @@ decisions:
     page: agent/skills/shanks.md
     answer: 'Thumb: measure the thumb itself (often 3 to 4 sizes over the ring finger), band wider (3 to 6) with comfort inside
       and low head. Pinky: sizes about US 2 to 5, small head, signets lower; knuckle and base differ, so measure each and
-      check the ring stays on'
+      check the ring stays on. No source found; our working value.'
+    short: 'Thumb: measure it (often 3 to 4 sizes up), band 3 to 6, comfort inside, low head. Pinky: US 2 to 5, small head;
+      measure knuckle and base; check it stays. No source found; our working value.'
     grade: C
     basis: our shop judgement; measure the wearer
     agrees: []
@@ -270,7 +276,9 @@ decisions:
     page: agent/skills/shanks.md
     answer: 'Cast each colour apart with a groove or peg so they locate, clearance 0.05 to 0.1 mm, solder or laser with the
       higher-melting part first, finish, then set stones; plate only the part that needs it, masked. Different karats expand
-      differently: keep one karat; ask the caster'
+      differently: keep one karat; ask the caster. No source found; our working value.'
+    short: Cast colours apart with groove or peg, 0.05 to 0.1 mm clearance; higher-melting solder or laser first, finish,
+      then stones; plate only masked parts; one karat; ask the caster. No source found; our working value.
     grade: C
     basis: cast_apart_and_locate, two_tone_masking and our judgement; ask the caster
     agrees: []
@@ -284,10 +292,76 @@ decisions:
     page: agent/skills/shanks.md
     answer: The band splits at the back with a strong hinge on one side and a snap catch on the other, made from bought assemblies
       (size and width listed) soldered in; 3 to 4 mm wide or more and 1.8 deep. Measure both knuckle and finger base; fit
-      it in person, and say no for rings with stones all round; measure
+      it in person, and say no for rings with stones all round; measure. No source found; our working value.
     short: 'Band splits: strong hinge one side, snap catch the other (bought assemblies), 3 to 4 mm wide or more, 1.8 deep;
-      measure knuckle and base; no all-round stones; ask the finding supplier.'
+      measure knuckle and base; no all-round stones; ask the finding supplier. No source found; our working value.'
     grade: C
     basis: bought-finding practice; ask the finding supplier and measure
+    agrees: []
+    supersedes: []
+
+  twisted_shank_blank_length:
+    question: 'Twisted two-wire band: how is the size kept right?'
+    when: 'twisted wire band in a given size: cutting length'
+    for:
+    - ring
+    page: agent/skills/machines.md
+    answer: 'Twist first, then measure and cut: length = (inside diameter + the outside of the twisted wires) x 3.1416, add
+      0.5 if over 4 mm wide; US 6 to 7 is 16.5 to 17.3 inside. Solder, round on a mandrel, measure.'
+    grade: C
+    basis: knowledge/expert/sizing_findings/ring_sizes.csv RS040, RS041
+    agrees: []
+    supersedes: []
+
+  puzzle_ring_resize:
+    question: 'A puzzle ring came out a size small: can it be stretched?'
+    when: 'puzzle ring of four bands came out one size small or too tight: can I stretch or resize it'
+    for:
+    - ring
+    page: agent/skills/machines.md
+    answer: 'Never stretch it, even one size (2.5 to 2.6 mm of length): the bands stop locking together. Remake all bands,
+      or have a bench cut and lengthen every band by the same amount and refit the weave; measure, ask the maker.'
+    grade: C
+    basis: our judgement, no source opened; after puzzle_ring_build
+    agrees: []
+    supersedes: []
+
+  ring_stuck_tungsten:
+    question: 'A tungsten ring will not come off a swollen finger: how?'
+    when: 'someone has a swollen finger and the tungsten ring wont come off: how we get it off without hurting them'
+    for:
+    - ring
+    page: agent/skills/machines.md
+    answer: 'White, blue or numb finger: emergency department now. Otherwise cool, raise, soap. A ring saw will not cut tungsten
+      carbide: medical staff crack it with locking pliers in small steps, eyes covered.'
+    grade: B
+    basis: 'ALiEM "Trick of trade: removing a tungsten ring" (https://www.aliem.com/trick-of-trade-removing-tungsten-ring/)
+      and MSD Manual ring cutter page, search summaries; no code holds it'
+    agrees: []
+    supersedes: []
+
+  band_against_halo:
+    question: How does a wedding band sit flush against a halo ring?
+    when: fitted band beside a halo engagement ring without a gap
+    for:
+    - ring
+    page: agent/skills/machines.md
+    answer: Take the halo ring outline at band height (scan or CAD) and curve the band round it with 0.1 to 0.2 clearance,
+      or raise the head so a straight band passes under. Check both together and measure. No source found; our working value.
+    grade: C
+    basis: our judgement, no source opened; after ring_guard_and_enhancer
+    agrees: []
+    supersedes: []
+
+  spinner_polish_order:
+    question: 'Spinner ring: polish before or after assembly?'
+    when: order of work for a spinner ring
+    for:
+    - ring
+    page: agent/skills/machines.md
+    answer: Polish inner band and spinner apart, then assemble; close the loose rim by solder or laser, dress only that joint,
+      and clear all compound so it spins; ask the workshop.
+    grade: C
+    basis: 'our judgement, no source opened; '
     agrees: []
     supersedes: []

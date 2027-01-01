@@ -89,6 +89,20 @@ def test_metal_kept_under_cut_lettering_is_one_figure():
              if m[1] != '0.9' and not re.search(r'seal', s)])
 
 
+def test_a_claw_over_the_girdle_is_one_range():
+    """A third of the claw, as seats.RULES['prong_girdle_overlap'] draws it; never over half, the designer files."""
+    none_of([(k, f, t) for k, f, t in texts()
+             if re.search(r'claw[^.]*(overlap|reach)[^.]*(0\.5 x|half)', t) and 'third' not in t])
+
+
+def test_a_skill_file_gives_the_rows_size_up_for_a_wide_band():
+    """`wide_band_size`: a quarter from 6 mm, a half from 8."""
+    first = {'quarter': '6', 'half': '8'}
+    none_of([(p.name, m[0]) for p in sorted((ROOT / 'agent' / 'skills').glob('*.md'))
+             for m in re.finditer(r'(quarter|half)(?: a)? size (?:up )?from (\d+)[^,;.)]*', p.read_text(encoding='utf-8'))
+             if m[2] != first[m[1]]])
+
+
 if __name__ == '__main__':
     failed = []
     for name, fn in list(globals().items()):

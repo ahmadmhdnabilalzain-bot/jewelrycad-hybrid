@@ -32,7 +32,7 @@ The 40 are harder on critical questions than the 60. **The pool does not meet a 
 ## Changed after each score (not re-measured by a new set)
 - After the 60: rose-cut bezel and wide-curb weight (both WRONG) with the number corrections.
 - After the 40: pave and halo gap now follows `pave_gap` (N11); cufflink post now follows `cufflink_size` (N37).
-- Still open: tungsten ring removal (N27, missing), buckle strap slot not shown (N40), the other WEAK and HIDDEN rows of both sets.
+- Then open: tungsten ring removal (N27), buckle strap slot (N40) and the other WEAK and HIDDEN rows; see below.
 
 ## The lead's four decisions
 1. Nose stud wire (0.8 to 1.0 mm, 20 to 18 gauge): **not applied.** It needs a question swapped in `engine/test_know.py` ABSENT, and
@@ -42,3 +42,10 @@ The 40 are harder on critical questions than the 60. **The pool does not meet a 
 4. Shrink: applied, 2 % said to be unconfirmed (one caster 3 %), ask the caster's figure.
 
 The held-back and 40-question scores above were taken before these four changes.
+
+## After those counts: wrong hunt, unsourced numbers, gaps
+1. Disagreeing rows: `pool-contradictions.md`, test `tools/test_knowledge_one_number.py` (red 9 of 9, then green).
+2. 37 numbers with no source now say so; those deciding a casting: `pool-unfound.md`.
+3. The weak, hidden and missing answers: gap rows added. 28 of 28 now reach the intended row by the agent's road.
+   **Not a score**: the rows were written after seeing the questions, and no answer was re-judged. Most new rows are
+   our judgement (grade C). New questions are needed to measure.
