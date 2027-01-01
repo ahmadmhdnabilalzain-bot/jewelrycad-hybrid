@@ -39,7 +39,7 @@ decisions:
     when: "belly chain, harness chain, backdrop"
     for: [every]
     page: 'agent/README.md'
-    answer: "Use solid, soldered or welded links, never hollow or snake; let pieces swing on jump rings that are soldered shut; add length adjustment at waist or neck. One weakest link that opens first protects the wearer. Fit it on the body."
+    answer: "Use solid, soldered or welded links, never hollow or snake; let pieces swing on jump rings that are soldered shut; make waist or neck adjustable at the fastening. One weakest link that opens first protects the wearer. Fit it on the body."
     grade: C
     basis: "our judgement; no published method found, ask a bench jeweller"
     agrees: []
