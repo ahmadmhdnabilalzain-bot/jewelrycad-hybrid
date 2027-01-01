@@ -64,10 +64,15 @@ MIN_PATCH_AREA = 0.25   # mm2: a thin spot must cover at least this connected ar
 THIN_WALL_MM = 0.12
 THIN_WALL_MM2 = 0.04        # one face of a 0.23 mm round membrane
 SEAM_MM = 0.015             # two surfaces closer than the finest laser spot's radius (17 um) are a seam, not metal
+FILM_DEG = 14.0             # faces nearer parallel than this make a film, not an edge (48 stored places read by eye)
+PAPER_MM2 = 0.03            # both faces of a skin together: under this it is a crumb where two surfaces cross
 WALL_EVEN_MM = 0.02         # the thickness may change this much within WALL_NEAR: a wedge's taper changes more
+WALL_SLOPE = 0.23           # or the two faces are this near parallel (13 degrees)
 WALL_NEAR = 0.1
 CASTER_WALL_MM = 0.8        # wax_printed_minimums, wax_injected_minimums (grade C): a remark, never a refusal (ruled)
 CASTER_JOIN_MM = 0.5        # wall patches this close are one place on the sheet (ours)
+TAPER_DEG, TAPER_LONG_MM = 25.0, 0.2       # thin_tapers: our judgement, no source
+WALL_REACH, WALL_SPACING = 0.2, 0.025      # thin_walls' own samples: how far round a thin place, how close
 FEED_RATIO = 1.3        # a section may be fed through a neck down to 1/1.3 of its own thickness
 LARGE_WEB_MM2 = 2.0     # a thin patch this large fails even if nothing depends on it
 SHAPE_K = np.array([0.25, 0.5, 1 / 6])   # modulus/thickness for rod, plate, lump
@@ -1019,6 +1024,17 @@ def place_kind(F, sel, t: float) -> str:
     return 'blade' if sheet and np.mean(sheet) > 0.5 else 'bar'
 
 
+def patch_place(F, sel, t: float) -> np.ndarray:
+    """Where to send a reader of a thin patch: the middle of its faces, if that lies in the wall. For a patch that goes
+    round something (a rim about a seat) the middle is in the air: then its thin face nearest that middle."""
+    P = F['P'][sel]
+    middle = P.mean(0)
+    if ((P - middle) ** 2).sum(1).min() <= t ** 2:
+        return middle
+    P = P[F['T'][sel] <= t + 1e-9] if (F['T'][sel] <= t + 1e-9).any() else P
+    return P[np.argmin(((P - middle) ** 2).sum(1))]
+
+
 def risky_walls(F, g) -> list[str]:
     """The places under the thinnest wall a casting service takes: how many and the thinnest, then each kind with its
     places, blades first, thinnest first."""
@@ -1028,7 +1044,7 @@ def risky_walls(F, g) -> list[str]:
     said = [f'RISKY: {len(patches)} patches under the {SERVICE_WALL_MM} mm a casting service takes '
             f'(cast.wall.abs_min), thinnest {min(t for _, t in patches):.2f} mm: the designer gauges allow it, '
             'the factory may refuse it']
-    places = sorted((t, np.round(F['P'][sel].mean(0), 2).tolist(), place_kind(F, sel, t)) for sel, t in patches)
+    places = sorted((t, np.round(patch_place(F, sel, t), 2).tolist(), place_kind(F, sel, t)) for sel, t in patches)
     for kind in ('blade', 'bar', 'tip'):
         of = [f'{t:.2f} mm at {at}' for t, at, k in places if k == kind]
         if of:
@@ -1176,9 +1192,10 @@ def free_hair(F, limit):
     return out
 
 
-def through(bodies, F, limit, cos=-0.9, chunk=50_000):
+def through(bodies, F, limit, cos=-0.9, chunk=50_000, facing=None):
     """The metal straight behind each sample: the distance along its inward normal to a face turned the other way;
-    inf where none is within `limit`. Exact on the triangles, so it does not depend on how densely they were sampled."""
+    inf where none is within `limit`. Exact on the triangles, so it does not depend on how densely they were sampled.
+    `facing`: an array to fill with the cosine between the sample's normal and that of the face found."""
     from scipy.spatial import cKDTree
     P, N, L = F['P'], F['N'], F['L']
     out = np.full(len(P), np.inf)
@@ -1221,10 +1238,13 @@ def through(bodies, F, limit, cos=-0.9, chunk=50_000):
                 best = out[s]
                 np.minimum.at(best, k[hit], dist[hit])
                 out[s] = best
+                if facing is not None:
+                    won = np.flatnonzero(hit)[dist[hit] == best[k[hit]]]
+                    facing[s[k[won]]] = np.einsum('ij,ij->i', fn[f[won]], N[s][k[won]])
     return out
 
 
-def thin_walls(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2, t=None):
+def _even_walls(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2, t=None):
     """[(samples, mm)]: places where the metal is a wall of even thickness under `limit` over at least `min_area`.
     Even: within WALL_EVEN_MM over WALL_NEAR, so the taper of a knife edge or a pointed tip is not one (those are
     graded as tips)."""
@@ -1264,7 +1284,9 @@ def caster_walls(bodies, F):
     """{'places': n, 'thinnest': up to three (mm, [x, y, z])}: the walls under CASTER_WALL_MM, thinnest first. A place is
     a run of wall patches that touch (both faces, and the pieces a face was split into), not one patch."""
     from scipy import ndimage
-    found = thin_walls(bodies, F, limit=CASTER_WALL_MM, min_area=MIN_PATCH_AREA)
+    # the reading on F's own samples only: `thin_walls` resamples every thin place 0.025 mm apart, which at this limit took
+    # 92 s and more than the machine's memory on a ring. A remark can do without it
+    found = _even_walls(bodies, F, CASTER_WALL_MM, MIN_PATCH_AREA)
     if not found:
         return {'places': 0, 'thinnest': []}
     cells = [np.floor(F['P'][samples] / CASTER_JOIN_MM).astype(int) for samples, _ in found]
@@ -1295,6 +1317,141 @@ def caster_lines(rep):
     more = walls['places'] - len(walls['thinnest'])
     return [f'walls under {CASTER_WALL_MM:g} mm, ask the caster or cast a test coupon (printed or injected wax; a remark, '
             f'not a refusal): {said}' + (f'; and {more} more places' if more else '')]
+def paper_skins(bodies, F) -> list[str]:
+    """Places where the metal behind a face is thinner than a seam (SEAM_MM). `thin_walls` leaves those out, as two
+    surfaces that only meet, and the feather check wants a wedge 1 mm long: a ring of paper 0.5 mm across round the foot
+    of a dome passed both. Told, not failed, by how the two faces stand: within FILM_DEG of parallel a film or a flap,
+    to be mended or accepted by a judge; steeper, the last of an edge that was drawn."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    facing = np.zeros(len(F['P']))
+    t = through(bodies, F, SEAM_MM, facing=facing)
+    thin = np.flatnonzero(t < SEAM_MM)
+    if not len(thin):
+        return []
+    P = F['P'][thin]
+    pairs = cKDTree(P).query_pairs(3 * WALL_NEAR, output_type='ndarray')
+    joined = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(P), len(P)))
+    label = connected_components(joined, directed=False)[1]
+    area = np.bincount(label, weights=F['A'][thin])
+    places = sorted(((area[c], thin[label == c]) for c in np.flatnonzero(area >= PAPER_MM2)), key=lambda p: -p[0])
+    angle = np.degrees(np.arccos(np.clip(-facing, -1.0, 1.0)))
+    film = [p for p in places if np.median(angle[p[1]]) <= FILM_DEG]
+    edge = [p for p in places if np.median(angle[p[1]]) > FILM_DEG]
+
+    def where(found) -> str:
+        first = found[0][1]
+        return (f'under {SEAM_MM} mm at {len(found)} place{"s" if len(found) > 1 else ""}, the largest '
+                f'{found[0][0]:.2f} mm2 of faces, {float(np.median(t[first])):.3f} mm thick, at '
+                f'{np.round(patch_place(F, first, SEAM_MM), 2).tolist()}')
+
+    said = []
+    if film:
+        said.append(f'RISKY: film or flap, metal {where(film)} (faces within {FILM_DEG:.0f} degrees of parallel): mend '
+                    'it, or a judge measures and accepts it before the piece is recorded')
+    if edge:
+        said.append(f'drawn edge: metal {where(edge)}')
+    return said
+
+
+def _facing_walls(bodies, F, limit, min_area):
+    """[(samples of F, mm)]: `_face_patches` whose two faces are within WALL_SLOPE of parallel: a wall."""
+    return [(p['idx'], p['mm']) for p in _face_patches(bodies, F, limit, min_area, [(0.0, _wall_deg())])[0]]
+
+
+def _wall_deg():
+    return float(np.degrees(np.arctan(WALL_SLOPE)))
+
+
+def _face_patches(bodies, F, limit, min_area, bands):
+    """For each (from_deg, to_deg) of `bands`, the patches under `limit` whose face and the face behind meet at that
+    angle (25 degrees at most: `through`), read off the two faces themselves: {idx: the samples of F there, at, mm:
+    typical thickness, deg: typical angle, long: longest extent}. The area is measured on samples of its own,
+    WALL_SPACING apart wherever F saw something thin: F's are too far apart on a large piece, and the same solid was
+    refused or passed as they happened to fall. Sampled and measured once, whatever the number of bands."""
+    import trimesh
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    nothing = [[] for _ in bands]
+    near = np.flatnonzero(through(bodies, F, limit + 0.05) < limit + 0.05)
+    if not len(near):
+        return nothing
+    parts, total = [], 0.0
+    for b, body in enumerate(bodies):
+        mine = near[F['L'][near] == b]
+        if not len(mine):
+            continue
+        m = _to_trimesh(body).subdivide_to_size(SAMPLE_FACE_MM, max_iter=20)
+        centre = np.asarray(m.triangles).mean(1)
+        rad = np.linalg.norm(np.asarray(m.triangles) - centre[:, None], axis=2).max(1)
+        keep = np.flatnonzero(cKDTree(F['P'][mine]).query(centre, workers=-1)[0] <= WALL_REACH + rad)
+        part = m.submesh([keep], append=True)
+        parts.append((b, part))
+        total += float(part.area)
+    if not parts:
+        return nothing
+    each = max(WALL_SPACING ** 2, total / 600_000)
+    P, N, L = [], [], []
+    for b, part in parts:
+        points, face = trimesh.sample.sample_surface(part, max(1, int(part.area / each)), seed=0)
+        P.append(np.asarray(points))
+        N.append(np.asarray(part.face_normals)[face])
+        L.append(np.full(len(face), b))
+    P, N, L = np.concatenate(P), np.concatenate(N), np.concatenate(L)
+    facing = np.zeros(len(P))
+    t = through(bodies, {'P': P, 'N': N, 'L': L}, limit + 0.05, facing=facing)
+    angle = np.degrees(np.arccos(np.clip(-facing, -1.0, 1.0)))
+    found = []
+    for from_deg, to_deg in bands:
+        found.append([])
+        sel = np.flatnonzero((t < limit) & (t >= SEAM_MM) & (angle >= from_deg) & (angle <= to_deg))
+        if not len(sel):
+            continue
+        pairs = cKDTree(P[sel]).query_pairs(2.5 * np.sqrt(each), output_type='ndarray')
+        i, j = sel[pairs[:, 0]], sel[pairs[:, 1]]
+        pairs = pairs[(L[i] == L[j]) & (np.einsum('ij,ij->i', N[i], N[j]) > 0.7)]   # one face, not across the wall
+        joined = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(sel), len(sel)))
+        _, label = connected_components(joined, directed=False)
+        area = np.bincount(label) * total / len(P)
+        for c in np.flatnonzero(area >= min_area):
+            patch = sel[label == c]
+            u = P[patch] - P[patch].mean(0)
+            along = np.linalg.svd(u, full_matrices=False)[2][0]
+            found[-1].append({'idx': np.unique(F['tree'].query(P[patch], workers=-1)[1]), 'at': P[patch].mean(0),
+                              'mm': float(np.median(t[patch])), 'deg': float(np.median(angle[patch])),
+                              'long': float(np.ptp(u @ along))})
+    return found
+
+
+def thin_walls(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2):
+    """[(samples of F, mm)]: places where the metal is a wall under `limit` over at least `min_area`."""
+    return walls_and_tapers(bodies, F, limit, min_area)[0]
+
+
+def walls_and_tapers(bodies, F, limit=THIN_WALL_MM, min_area=THIN_WALL_MM2):
+    """(walls, tapers), read in one pass over one field.
+    walls: [(samples of F, mm)]. Two readings, and either refuses: the thickness holding still over F's own samples
+    (`_even_walls`: reaches blades that taper up to about 15 degrees, but hangs on where the samples fell), and the two
+    faces themselves on samples of their own (`_face_patches`: a true wall is found however the solid was meshed).
+    tapers: [{at, mm, deg, long}], thinnest first: edges tapering between a wall's angle and TAPER_DEG that run under
+    `limit` for more than TAPER_LONG_MM and are no wall. Told, never refused. `limit` for a taper and TAPER_DEG are our
+    judgement, no source (knowledge/open_questions.yaml: the thinnest tapered edge that fills)."""
+    walls = _even_walls(bodies, F, limit, min_area)
+    seen = set(np.concatenate([sel for sel, _ in walls]).tolist()) if walls else set()
+    flat, sloped = _face_patches(bodies, F, limit, min_area, [(0.0, _wall_deg()), (_wall_deg(), TAPER_DEG)])
+    walls = walls + [(p['idx'], p['mm']) for p in flat if seen.isdisjoint(p['idx'].tolist())]
+    refused = set(np.concatenate([sel for sel, _ in walls]).tolist()) if walls else set()
+    tapers = [{'at': [round(float(v), 3) for v in p['at']], 'mm': p['mm'], 'deg': p['deg'], 'long': p['long']}
+              for p in sloped if p['long'] > TAPER_LONG_MM and refused.isdisjoint(p['idx'].tolist())]
+    return walls, sorted(tapers, key=lambda p: p['mm'])
+
+
+def thin_tapers(tris):
+    """`walls_and_tapers`' tapers of bare triangles. A sign-off takes them from `analyse`'s report instead."""
+    prep, bodies, _ = _read_solid(np.asarray(tris), 1.0, None, False, False)
+    return walls_and_tapers(bodies, thickness_field(bodies))[1] if prep['ok'] else []
 
 
 def check_thickness(F, g, cls, prongs, shank, walls=(), designer_file=False):
@@ -2070,7 +2227,8 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     cls, prongs, shank = classify_regions(F, g, ring)
     F['cls'] = cls
     F['cells'] = cell_graph(F, g)
-    thick = check_thickness(F, g, cls, prongs, shank, thin_walls(bodies, F), designer_file)
+    walls, tapers = walls_and_tapers(bodies, F)
+    thick = check_thickness(F, g, cls, prongs, shank, walls, designer_file)
     thick['caster_walls'] = caster_walls(bodies, F)
     if kind == 'ring' and ring is None:
         thick['verdict'] = _verdict(thick['verdict'], 'warn')
@@ -2085,7 +2243,8 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
     rep['samples'] = int(len(F['T']))
     rep['checks'] = {k: {kk: vv for kk, vv in v.items() if not kk.startswith('_')} for k, v in checks.items()}
     rep['verdict'] = _verdict(*(v['verdict'] for v in checks.values()))
-    rep['risky'] = risky_walls(F, g) + narrow_gaps(F, U)
+    rep['risky'] = risky_walls(F, g) + narrow_gaps(F, U) + paper_skins(bodies, F)
+    rep['thin_tapers'] = tapers
     # the extreme value of every graded feature, independent of the floors: analysis/castability/proven_floors.py
     # turns the designer files' extremes into PROVEN
     rep['extremes'] = {f'{k}.{kk}': vv for k, v in checks.items() for kk, vv in v.get('extremes', {}).items()

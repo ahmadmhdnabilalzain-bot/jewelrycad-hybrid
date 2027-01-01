@@ -40,6 +40,7 @@ import time
 
 import numpy as np
 
+import export
 import seats
 from shank import PROFILE as S_PROFILE
 
@@ -72,6 +73,7 @@ FORK_INSET_MM = 0.06       # where a split band's arms overlap the band, each en
 BEAD_REACH_MM = 0.9        # stones closer than this girdle to girdle share beads
 BEAD_LIFT = 0.18            # a bead's centre over the girdle, x the stone: it closes over the crown's edge
 BEAD_STEM_MM = 0.6          # a bead's stem into the metal under it (1.2 hung out under W1's thinner flower blades)
+OPEN_BEAD_N = 48             # segments round a bead on an open face (cad.heads.PAVE_BEAD_N: 7.5 deg a facet)
 BEAD_SHARE_MM = 0.35        # two beads closer than this are one shared bead
 BEAD_SLACK_MM = 0.04       # ... and this much further is still a bite, not a bead in the stone
 BEAD_BITE_MM = 0.1          # a bead overlaps the stone's girdle outline by this much (it closes over the crown)
@@ -1177,6 +1179,49 @@ def rise_shoulders(d: dict, asm: Assembly, bands: list, heads: list, report: lis
     return d2
 
 
+def hole_beyond_stones(cutter, stones: list):
+    """What a cutter takes beyond the room its stones need: the light hole, which may stop; the stone's seat may not."""
+    import manifold3d as m3d
+    from cad import heads as H
+    if not stones:
+        return cutter
+    return cutter - m3d.Manifold.batch_boolean([_gem(s, H.HEAD_RULES["fit"]) for s in stones], m3d.OpType.Add)
+
+
+def wall_beside(cutter, bands: list) -> float | None:
+    """The least band left to the two sides (y) of what `cutter` takes out of any one band; None where it takes nothing."""
+    import manifold3d as m3d
+    walls = []
+    for band in bands:
+        bite = cutter ^ band
+        if bite.volume() < 1e-4:
+            continue
+        x0, y0, z0, x1, y1, _ = bite.bounding_box()
+        _, lo, _, _, hi, _ = (band ^ m3d.Manifold.cube([x1 - x0, 100.0, 100.0]).translate([x0, -50.0, z0])).bounding_box()
+        walls.append(min(y0 - lo, hi - y1))
+    return min(walls, default=None)
+
+
+def spare_band(parts: list, asm: Assembly, report: list) -> None:
+    """A head's light hole keeps BAND_WALL_MM of band each side of it, or stops above the band: rg180 US 12 cast a
+    0.09 skin each side of the hole under its centre stone. The seat records stay on the trimmed cutter's faces."""
+    import manifold3d as m3d
+    from cad import heads as H
+    bands = [robust_manifold(p.shape, 0.005, 5.0) for p in asm.parts if p.role == "shank"]
+    for p in parts:
+        cuts = [(robust_manifold(c, 0.005, 5.0), c) for c in p.cutters]
+        walls = [wall_beside(hole_beyond_stones(m, p.stones), bands) for m, _ in cuts]
+        stop = [w is not None and w < H.BAND_WALL_MM for w in walls]
+        if not any(stop):
+            continue
+        # the hole stops; the room each stone itself needs does not (rg154: its centre's culet stands in the band)
+        band = hole_beyond_stones(m3d.Manifold.batch_boolean(bands, m3d.OpType.Add), p.stones)
+        p.cutters = [m - band if s else c for (m, c), s in zip(cuts, stop)]
+        least = max(min(w for w, s in zip(walls, stop) if s), 0)
+        report.append({"element": p.name, "built": f"{sum(stop)} light holes stop above the band: cut into it they would "
+                       f"leave {least:.2f} mm beside them, under {H.BAND_WALL_MM:g}"})
+
+
 def culet_pockets(d: dict, asm: Assembly, heads: list, report: list):
     """The band bridges on under every head: the head's own cutters (a claw head's deep seat cutter slotted W3's band
     even with no notch asked for) no longer cut the band; each head stone whose pavilion dips into the band gets a
@@ -1475,10 +1520,12 @@ def _loose_placement(s: dict, name: str) -> StonePlacement:
 
 
 def seat_stones(stones: list[dict], name: str, karat: int = 18, field: bool = False,
-                close_ends: bool = False, standing: list = ()) -> tuple[list, list, list[StonePlacement]]:
+                close_ends: bool = False, standing: list = (),
+                open_face: bool = False) -> tuple[list, list, list[StonePlacement]]:
     """Cutters (seat + light hole) and retainers (shared beads) for stones set into metal that no head library
     seats: pavé on a band, flower and outline stones. Each stone's seat is the library's (cad.heads.seat_cutter) in a
-    frame on its placement; beads sit at the midpoints between neighbours (shared) and outside the row's ends."""
+    frame on its placement; beads sit at the midpoints between neighbours (shared) and outside the row's ends.
+    open_face: the beads stand on a flat face that is looked at, and are turned fine enough for the printer's bar."""
     import seats
     from cad import heads as H
     if not stones:
@@ -1497,7 +1544,7 @@ def seat_stones(stones: list[dict], name: str, karat: int = 18, field: bool = Fa
         bd = seats.pave_bead(dm, karat)
         key = (round(bd, 6), round(BEAD_LIFT * dm, 6))
         if key not in made:
-            made[key] = _bead(bd, key[1])
+            made[key] = _bead(bd, key[1], open_face=open_face)
         retainers.append(seats.place(made[key], stone_frame(b, n)))
     return cutters, retainers, placed
 
@@ -1521,13 +1568,17 @@ def bright_cuts(stones: list[dict], gap: float) -> list:
     return out
 
 
-def _bead(bd: float, lift: float, fine: bool = False):
+def _bead(bd: float, lift: float, fine: bool = False, open_face: bool = False):
     """A domed bead on a stem into the metal, raised `lift` over the girdle, as a setter raises it over the crown's
     edge (at the girdle it sank under the band's surface: H6's pavé read as drilled holes)."""
     import manifold3d as m3d
 
     stem = m3d.Manifold.cylinder(BEAD_STEM_MM, 0.3 * bd, 0.3 * bd, K.segments(0.3 * bd, strict=False))
-    return (K.ball(bd / 2, strict=fine) + stem.translate([0.0, 0.0, -BEAD_STEM_MM])).translate([0.0, 0.0, lift])
+    ball = K.ball(bd / 2, strict=fine)
+    if open_face:  # turned finer, holding the same metal: a bigger bead would bury more of a crowded stone
+        fit = (ball.volume() / m3d.Manifold.sphere(bd / 2, OPEN_BEAD_N).volume()) ** (1 / 3)
+        ball = m3d.Manifold.sphere(bd / 2 * fit, OPEN_BEAD_N)
+    return (ball + stem.translate([0.0, 0.0, -BEAD_STEM_MM])).translate([0.0, 0.0, lift])
 
 
 def _shared_beads(placed: list[StonePlacement], field: bool = False,
@@ -1774,10 +1825,12 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     return asm, {"report": asm.meta["report"], "parts": [p.name for p in asm.parts], "stones": len(asm.stones()),
                  "notes": ([ROW_BEAD_NOTE] if any(p.meta.get("row_beads") for p in asm.parts) else [])
                  + [f"{p.name}: claw stock, {p.meta['stock_mm']:.2f} mm over the table, cut after setting."
-                    for p in asm.parts if p.meta.get("stock_mm", 0) > 0],
+                    for p in asm.parts if p.meta.get("stock_mm", 0) > 0]
+                 + list((asm.meta.get("closures") or {}).get("sheet", [])),
                  "claims": built_claims(d["elements"], asm.parts), "category": category,
                  "bought": asm.meta.get("bought", []),
                  **({"shut_mm": asm.meta["shut_mm"]} if "shut_mm" in asm.meta else {}),
+                 **({"closures": asm.meta["closures"]} if "closures" in asm.meta else {}),
                  "cast_bodies": asm.meta["cast_bodies"], "seconds": asm.meta["seconds"]}
 
 
@@ -1799,11 +1852,13 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
             log.info("%s (%s)", e["name"], e["template"])
             asm.add(*SD.builder_for(e["template"]).build(d, e, karat))
             report.append({"element": e["name"], "built": e["template"]})
+        spare_band([p for p in asm.parts if p.role == "head"], asm, report)
         return asm
     log.info("the bands")
     bands = [build_dome(d, dome, karat, report)] if dome else build_bands(d, report)
     asm.add(*bands)
     frames, seated = {}, {"dome"} if dome else set()
+    named = []  # the parts of the heads with their own builder (cad.reading_heads)
     for e in d["elements"]:
         tp = e["template"]
         log.info("%s (%s)", e["name"], tp)
@@ -1889,7 +1944,9 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
         elif tp == "head.dome_pave":
             continue  # built with its band (build_dome)
         elif reading_heads.builder_of(tp):  # a head with its own designer and builder (cad.reading_heads)
-            asm.add(*reading_heads.builder_of(tp)(d, e, karat))
+            own = reading_heads.builder_of(tp)(d, e, karat)
+            named += [p for p in own if p.role == "head"]
+            asm.add(*own)
             seated.add(e["name"])
             report.append({"element": e["name"], "built": tp})
         elif tp in ("head.halo.gallery", "head.cluster.gallery"):
@@ -1906,6 +1963,7 @@ def build_ring(d: dict, ref, karat: int) -> Assembly:
                            report)
         culet_pockets(d, asm, [p for p in asm.parts if p.role in ("head", "setting", "gallery") and p.role != "shank"],
                       report)
+    spare_band(named, asm, report)
     carried = _head_seated(asm, list(heads_built.values())) if heads_built else 0.0
     if carried:  # the risen shoulders already carry the head: posts would only show as stubs beside it
         report.append({"element": "head", "built": f"no posts: the head sits {carried:.1f} mm3 deep in the shoulders"})
@@ -2057,6 +2115,9 @@ def check_not_a_claw(piece, asm: Assembly) -> None:
             raise PlanGap(f"{part.name}: a claw or bead of its stones touches no metal ({_where(piece)})")
 
 
+PINCH_SLIVER_MM = 5e-4
+
+
 def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
     """The delivered metal: the assembly's union at production tessellation (#57), slivers dropped, one solid per
     designed body. PlanGap when a stone's own claw or bead came loose, or the solids are not the design's number."""
@@ -2065,6 +2126,10 @@ def to_mesh(asm: Assembly, chord: float = 0.005, angle_deg: float = 5.0):
     man = union(asm, chord, angle_deg)
     if man.status().name != "NoError" or man.is_empty():
         raise PlanGap(f"the assembly is not a solid: {man.status()}")
+    if len(export.pinch_edges(seats.manifold_to_trimesh(man))):  # an edge of micrometres the boolean left (a 144-gon
+        # seat over a 72-gon light hole, C0045): the STL clean would tie it with a rod. Under PINCH_SLIVER_MM there is no
+        # metal to lose. Before the edges are split: after it, simplify collapsed the splits again
+        man = seats.as_one(man).simplify(PINCH_SLIVER_MM)
     # long thin triangles (a swept band's flat side, up to 2 mm) take their smooth-shading normal from the edge round
     # they end on: the render streaked every flat side like a comb (H2, H1). Splitting edges keeps the shape exact
     man = man.refine_to_length(float(asm.meta.get("max_edge_mm") or MAX_EDGE_MM))

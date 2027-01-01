@@ -119,9 +119,10 @@ def _notch(near: np.ndarray, d: float) -> float:
     return float(np.linalg.norm(points[None] - centres[:, None], axis=2).min(1).max())
 
 
-def _rings(metal, stones) -> list[list[tuple[float, np.ndarray, float] | None]]:
-    """Per stone and SEAT_DEPTHS depth: (mm under the girdle's middle, centre, radius) of the circle the seat makes there,
-    or None where the metal does not surround the gem in one circle."""
+def _rings(metal, stones) -> list[list[tuple[float, np.ndarray, float, bool] | None]]:
+    """Per stone and SEAT_DEPTHS depth: (mm under the girdle's middle, centre, radius) of the circle the seat makes there
+    and whether it is one wall (every radius within 2 x SAME_MM), or None where the metal does not surround the gem in
+    one circle."""
     out: list[list] = [[] for _ in stones]
     turn = (np.arange(AZIMUTHS) + .5) * 2 * np.pi / AZIMUTHS
     for depth in SEAT_DEPTHS:
@@ -134,7 +135,7 @@ def _rings(metal, stones) -> list[list[tuple[float, np.ndarray, float] | None]]:
                 centre = np.linalg.lstsq(a, (points ** 2).sum(1), rcond=None)[0][:2]
                 rad = np.linalg.norm(points - centre, axis=1)
                 if np.ptp(rad) < max(2 * SAME_MM, ROUND * s.size_mm[0]):     # a tilted gem cuts its seat oval
-                    ring = (depth * s.size_mm[0], centre, float(rad.mean()))
+                    ring = (depth * s.size_mm[0], centre, float(rad.mean()), bool(np.ptp(rad) <= 2 * SAME_MM))
             out[i].append(ring)
     return out
 
@@ -159,7 +160,9 @@ def _seating(metal, rounds) -> tuple[list[str], set[int]]:
     for members in groups.values():
         off = np.zeros(len(members))
         for j in range(len(SEAT_DEPTHS)):
-            here = [(n, rings[i][j][2]) for n, i in enumerate(members) if rings[i][j]]
+            # radii of one wall only: a ring that mixes the seat with what stands beside it (a hinge root) has a mean
+            # that says which walls it met, not how deep the seat is
+            here = [(n, rings[i][j][2]) for n, i in enumerate(members) if rings[i][j] and rings[i][j][3]]
             if len(here) >= 3:                           # two cannot say which of them is out
                 middle = np.median([r for _, r in here])
                 for n, r in here:
@@ -259,7 +262,7 @@ def _recorded(surface: trimesh.Trimesh, metal: m3d.Manifold, stones, record) -> 
     """(stone index -> faults against the seat cut for it) for each gem whose seat record the metal bears out, and a
     fault for every seat borne out that no stone was handed over for. The rest is left to the readings off the metal."""
     out, shown = {}, {}
-    spare = [f'a seat for a {spec[1]} {spec[3]:g} mm stone is cut at '
+    spare = [f'a seat for a {export.outline_name(spec[1])} {spec[3]:g} mm stone is cut at '
              f'{"(" + ", ".join(f"{v:.2f}" for v in seat_middle(spec, pose)) + ")"} and no stone is handed over for it'
              for spec, pose in bare_seats(surface, stones, record)]
     for n, (spec, pose) in enumerate(record):
@@ -269,7 +272,7 @@ def _recorded(surface: trimesh.Trimesh, metal: m3d.Manifold, stones, record) -> 
         for far, k in _near(stones, spec, pose):
             s = stones[k]
             flat = s.shape == 'cabochon'
-            if (kind == 'flat') == flat and shape == (s.extra.get('outline', 'oval') if flat else s.shape) and .9 < s.dims[1] / cut_w < 1.1:
+            if (kind == 'flat') == flat and shape == (export.flat_outline(s) if flat else s.shape) and .9 < s.dims[1] / cut_w < 1.1:
                 shown.setdefault(k, []).append((far, n, axis, middle, cut_l, cut_w, spec, pose))
     for k, found in shown.items():
         s = stones[k]
@@ -328,11 +331,27 @@ def _read(metal, stones) -> list[tuple[int, object, float | None, float]]:
     return out
 
 
-def check(metal, stones, as_set=None) -> tuple[list[str], list[str]]:
+def _read_as_worn(surface: trimesh.Trimesh, stones, record: dict, as_set: trimesh.Trimesh | None) -> dict[int, list[str]]:
+    """Stone index -> faults, read on the metal as worn, for the claw stones whose seat the casting does not bear out: a
+    claw cast upright has its foot in the seat until the setter cuts it. A seat the casting does show is never asked for
+    here, right or wrong, and claws.speaks_for says for which stones the worn metal may answer."""
+    left = [k for k, s in enumerate(stones) if s.setting == 'prong' and k not in record]
+    if not left or as_set is None or not as_set.metadata.get('seats'):
+        return {}
+    from .claws import speaks_for                       # claws imports stone_plan, which imports this package
+    may = speaks_for(as_set, surface, stones)
+    if not may & set(left):
+        return {}
+    worn = _recorded(as_set, seats.trimesh_to_manifold(as_set), stones, as_set.metadata['seats'])[0]
+    return {k: worn[k] for k in left if k in may and k in worn}
+
+
+def check(metal, stones, as_set=None, notes: list | None = None) -> tuple[list[str], list[str]]:
     """(faults, open lines) of the gems against their own seats. A fault is a gem smaller than its seat, tilted in it, or
     sitting unlike its group. An open line names the gems whose size, height or tilt could not be read: not passed, to be
     settled by a judge. metal: a Manifold or a closed trimesh. as_set: the same piece drawn with its claws closed,
-    whose seat record stands in when opening the claws has rebuilt the metal."""
+    whose seat record stands in when opening the claws has rebuilt the metal, and whose seat is read where a cast claw's
+    foot fills it (_read_as_worn); `notes` is given a line that names those stones."""
     stones = [quality._export_stone(s) for s in stones]
     if isinstance(metal, m3d.Manifold):
         surface = seats.manifold_to_trimesh(metal)
@@ -340,6 +359,11 @@ def check(metal, stones, as_set=None) -> tuple[list[str], list[str]]:
         surface, metal = metal, seats.trimesh_to_manifold(metal)
     cuts = surface.metadata.get('seats') or (as_set.metadata.get('seats', ()) if as_set is not None else ())
     record, spare = _recorded(surface, metal, stones, cuts)
+    worn = _read_as_worn(surface, stones, record, as_set)
+    record |= worn
+    if worn and notes is not None:
+        notes.append(f'size, height and tilt read on the metal as worn, for stones {", ".join(str(k + 1) for k in sorted(worn))}'
+                     ': in the casting the foot of a claw fills the seat until the setter cuts it')
     seating, tilt = _seating(metal, [(k, s) for k, s in enumerate(stones) if s.shape == 'round'])
     read = _read(metal, stones)
     faults = seating + [f'stone {k} (round {s.size_mm[0]:g} mm) is too small for its seat: the seat stands {gap:.3f} mm '

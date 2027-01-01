@@ -50,7 +50,7 @@ The founder's order is chat, then payment, then the build, and there are no refu
 - A picture made from the engine's own chain can prove the road only (question, answer, mend, sign-off), **not** that a
   customer's picture is matched. It is not to be counted as a solved picture. The real case stays open.
 
-## Proposal, approved by the lead, not built: links that run into each other
+## Links that run into each other: built as proposed (`engine/bench/chain_mend.py`)
 
 The customer wants "the same chain"; a picture whose links interpenetrate cannot be matched opening by opening.
 
@@ -67,9 +67,8 @@ The customer wants "the same chain"; a picture whose links interpenetrate cannot
 - **Planted wrong cases, each must be refused**: (1) curb or paperclip links for a cable chain; (2) 27 or 31 links where
   the picture has 29; (3) 1.2 mm wire for 1.5; (4) link a fifth longer; (5) the right chain with no yes from the customer;
   (6) the same declaration on a chain whose links do not run into each other.
-- **Before building**: the engine must prove long links hold (it did not for 7.4 mm; the cause in
-  `cad/bracelets/check.py` is not yet found). This replaces one photo check by another for one asked case: the lead's and
-  the founder's call.
+- Long links had first to be proven to hold: step 4 below. This replaces one photo check by another for one asked case:
+  the lead's and the founder's call.
 
 The lead's conditions (start after the suite's hash is merged):
 
@@ -81,11 +80,71 @@ The lead's conditions (start after the suite's hash is merged):
    changed on `claude/night-piece-3` (94d874db) before that. A wrong check is mended with a planted link that does fall
    off; wrong links: the builder learns the limit.
 
-Finding for step 4 (measured, nothing changed yet). `cad/bracelets/check.py` calls a link out once it is 2.5 mm from
-where it started (`joints.check.REACH`). A long link has more free travel than that: wire 1.5, half length 3.7, pitch 5.6
-may slide 4.1 mm. The same pair is **held at reach 8 mm**; a link cut open by more than its wire **still comes away at
-8 mm**. So the check is wrong for long links, not the links. To mend: a reach that grows with the link (at least its
-longest side), with that cut link planted in the test. piece-3's 94d874db only narrows where large bodies are searched.
+### Built
+
+- The reading gives a `link` row, `asked: yes`, with `chain: {kind, links, wire_mm, length_mm, width_mm, pitch_mm}`. A
+  chain whose links already thread each other, or would need more than a tenth longer, is refused at reading.
+- The question is the engine's and names the change in mm and that it looks the same. The yes is stored on the order,
+  `order['agreed'] = [{'element', 'length_mm'}]`; a script cannot set it. Without it the hand-over returns the question
+  before anything is built.
+- With it, the links are read off the delivered metal (count, length, width, wire, pitch, crosswise), in every version.
+  Only then, a see-through inside the row's box, among the links and no larger than one link's opening, is not compared.
+  The outline is compared as before. No other limit changed.
+- Planted and refused: curb-like (flat) and paperclip links, 7 and 11 links for 9, wire 1.2 for 1.5, a link a fifth
+  longer, wrong pitch, the chain as pictured (fused), no yes, a yes for another element, links that need no mend, a
+  see-through wider than a link's opening, a small one away from the links.
+
+Weak and not done:
+
+- **Nothing writes `order['agreed']` yet**: the order chat (`web/`, not touched) has to store the yes.
+- **The sentence is English only.** The engine holds no customer language; the chat must translate, keeping the mm.
+- No whole hand-over of a chain with longer links has been run: the pieces are tested on straight 4 to 11 link chains.
+- Cable only. The largest opening allowed is that of a link lying flat, so a tilted link's allowance is generous.
+- A clasp ring of the links' own size (within 0.2 mm) would be counted as a link and refused.
+- All limits (0.1 mm wire, 0.15 mm sizes and pitch, a tenth longer) are our judgement, not measured.
+- The lead's cases 7 (a 4 mm charm left out) and 8 (a 1.6 mm gap closed up) passed the standing outline and openings
+  checks, with or without a chain row (the outline floor is 82 % covered). For an agreed chain only, its box now holds no
+  patch a wire thick or more that just the picture or just the build has (`chain_apart`). **On a real photo this may
+  refuse a right chain** whose links lie a wire's width off the picture's: it has only seen drawn pictures. The same gap
+  in the plain outline floor, for pieces without a chain row, is left as it is.
+
+### Step 4 done: the holds check is mended (`engine/joints/check.py`)
+
+`link_failures` called a link out once it was 2.5 mm from where it started. A long link has more free travel than that.
+Now "out" means farther than the joint's own slack: the longest opening either body has where the other passes through
+it, plus 1 mm, never under 2.5. It is read from the metal (`reach_for`), and only for a body that got 2.5 mm away: held
+at 2.5 is held at any longer reach, so a held link costs what it did before.
+
+Planted, in `test_joints_links.py`: whole links 5, 7.4 and 12 mm long are held; the same links sawn 0.2 mm wider than
+the wire come apart; sawn 0.2 mm narrower than the wire they hold; a hinge pin half out escapes.
+
+Stored linked pieces (`agent/pieces/*/build.py`), `link_failures` before and after, no verdict changed:
+
+| piece | pairs | reach, mm | failures before / after | seconds before / after |
+|---|---|---|---|---|
+| N7 | 2 | 2.50–3.01 | 0 / 0 | 0.5 / 0.4 |
+| glbr0031 | 32 | 2.50–6.91 | 0 / 0 | 14.2 / 13.3 |
+| met446732 | 3 | 2.50 | 0 / 0 | 1.5 / 1.4 |
+| met451447 | 4 | 2.50–3.43 | 0 / 0 | 60.8 / 61.5 |
+| rehearsal_r4 | 3 | 3.20 | 0 / 0 | 4.5 / 5.0 |
+| rehearsal_r5 | 22 | 2.50–12.56 | 0 / 0 | 16.6 / 16.7 |
+
+H5, N5 and neck10010 give no linked assembly, so nothing is searched. The photos are not in git: the photo check was
+switched off, and r5 was given a blank picture (it uses only its size, for the camera).
+
+Weak:
+
+- An opening is found flat on, along the body's thinnest axis. One that shows only from another side is missed, and
+  that joint is judged at 2.5 mm as before (the error is a false "comes apart", not a false "holds").
+- The search steps 0.15 mm, so "a hair wider than the wire" is planted as 0.2 mm wider.
+- A body that does get out costs more now: reading the reach is 4 to 10 s on a finished piece of millions of triangles,
+  and the longer search of a 12 mm link 8 to 9 s.
+
+## For whoever builds a piece with a replaced part (from night-parts)
+
+`Piece.parts` must cover the whole piece, not only the replaced lock: the parts may not overlap, must add up to
+`Piece.metal`, and with `Order.joint` 'soldered' each must meet another. So any `own` corrections row needs the main
+casting handed over as a part too (any name that is not a stand-in's).
 
 ## Seen while building the proof (not from this branch's changes)
 

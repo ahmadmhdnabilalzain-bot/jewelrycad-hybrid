@@ -146,6 +146,16 @@ def _webs(pitch: float, d: float, prong_d: float) -> list:
             for k, q in enumerate(places)]
 
 
+def _fills(pitch: float, d: float) -> list:
+    """Solid metal under each shared inner claw, up to the cups' rim, out to the tips of the gap the three cups leave
+    there: the claw stopped short of them and a 0.02 pinhole stood at each tip, nothing the pour can fill."""
+    cup = d / 2 + (PITCH_GAP + CUP_FUSE) / 2
+    tip = pitch / (2 * math.sqrt(3)) - math.sqrt(cup ** 2 - (pitch / 2) ** 2)  # from the triple point
+    r = tip + STEM_OVER
+    fill = m3d.Manifold.cylinder(RIM + CUP_SINK, r, r, K.segments(r)).translate([0.0, 0.0, -CUP_SINK])
+    return [fill.translate([float(u), float(v), 0.0]) for u, v in _prong_places(pitch, d)[:PETALS]]
+
+
 def _bore_wedges(pitch: float, d: float, top: float) -> list:
     """What no outer claw may hold, up to `top`: the point it would leave between its two seats, thinner than WEB_MM."""
     from_centre = pitch * math.sqrt(3) / 2 + math.sqrt((d / 2 + WEB_MM / 2) ** 2 - (pitch / 2) ** 2)
@@ -207,7 +217,7 @@ def build_flower(d: dict, e: dict, karat: int) -> list[Part]:
     core = m3d.Manifold.cylinder(under + 0.05 + CUP_SINK, stem, stem, K.segments(stem)).translate([0.0, 0.0, -CUP_SINK])
     prongs[:PETALS] = [b - (slit.translate([float(u), float(v), 0.0]) - core.translate([float(u), float(v), 0.0])).translate(up)
                        for b, (u, v) in zip(prongs[:PETALS], places)]
-    head = Part(e["name"], "head", K.union([metal, *prongs, *(w.translate(up) for w in _webs(pitch, dia, pd))]), stones, cutters=cuts,
+    head = Part(e["name"], "head", K.union([metal, *prongs, *(w.translate(up) for w in [*_webs(pitch, dia, pd), *_fills(pitch, dia)])]), stones, cutters=cuts,
                 meta={"kind": "flower_cluster", "stones": len(stones), "prongs": len(prongs), "prong_d": pd,
                       "stock_mm": round(stock, 2)})
     parts = [head]

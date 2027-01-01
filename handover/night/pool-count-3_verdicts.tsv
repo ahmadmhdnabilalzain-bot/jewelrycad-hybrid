@@ -1,0 +1,301 @@
+id	verdict	group	priority	kind	search	row_or_place	note
+Q001	FIT	rings	critical	band	strong	proportions.yaml	2.0 wide, floor 1.5-1.75
+Q002	FIT	rings	critical	signet	none	signet_shank_section	
+Q003	FIT	rings	critical	signet	none	signet_face_size_and_shape	
+Q004	FIT	rings	critical	signet	strong	signet_engraving_depth	
+Q005	FIT	rings	useful	signet	none	signet_hollow_back	
+Q006	FIT	rings	critical	band	strong	weight.md:92	
+Q007	FIT	rings	useful	band	strong	comfort_fit_dome	
+Q008	FIT	rings	critical	eternity	strong	resize_stones_all_round	
+Q009	FIT	rings	useful	band	strong	stacking_band_floor	
+Q010	WEAK	rings	useful	band	none	shank_thickness	shank floors only; no branch section or fork
+Q011	FIT	rings	useful	bypass	none	bypass_keeps_shape	
+Q012	MISSING	rings	useful	band	strong		three band rolling ring: only brand notes
+Q013	FIT	rings	rare	band	none	moving_parts.md:13	
+Q014	WEAK	rings	rare	band	none	other_pieces.md:112	box lid construction, not a ring compartment, no wall
+Q015	WEAK	rings	useful	band	none	other_pieces.md:81	open toe ring mentioned, no section or gap
+Q016	FIT	rings	critical	solitaire	strong	solitaire_band_fit	
+Q017	FIT	rings	critical	solitaire	strong	solitaire_stability	
+Q018	FIT	rings	useful	solitaire	strong	head_balance	
+Q019	FIT	rings	critical	band	none	us_size_to_bore	
+Q020	MISSING	rings	useful	band	none		no Turkish or EU size conversion shown
+Q021	FIT	rings	useful	bezelring	none	signet_inlaid_stone	
+Q022	WEAK	rings	useful	band	none	stack_ring_gap	how close two rings sit; no chevron proportions
+Q023	HIDDEN	rings	rare	band	none	other_pieces.md:98	two-finger ring section with figures in pool; not shown
+Q024	MISSING	rings	rare	band	strong		puzzle ring: nothing
+Q025	FIT	earrings	critical	stud	strong	ear_post	
+Q026	FIT	earrings	critical	earring	weak	earring_weight	
+Q027	FIT	earrings	critical	earring	strong	taxonomy.yaml:436	
+Q028	FIT	earrings	critical	hoop	strong	ear_hoop_hinge	
+Q029	FIT	earrings	useful	hoop	strong	chunky_hoop_hollow_fill	
+Q030	FIT	earrings	useful	earring	none	ear_lever_fit	
+Q031	FIT	earrings	useful	earring	strong	ear_clip_unpierced	
+Q032	FIT	earrings	critical	drop	none	ear_post_position	
+Q033	FIT	earrings	useful	drop	weak	ear_drop_link	
+Q034	FIT	earrings	useful	drop	strong	earring_drops_free	
+Q035	FIT	earrings	rare	earring	strong	ear_cuff_gap	
+Q036	MISSING	earrings	rare	drop	strong		threader: definition only
+Q037	FIT	earrings	useful	earring	none	ear_pair_mirror	
+Q038	FIT	earrings	critical	stud	strong	earring_back_for_child	
+Q039	FIT	earrings	useful	stud	weak	ear_stud_size	
+Q040	FIT	earrings	rare	stud	strong	ear_climber	
+Q041	FIT	pendants	critical	pendant	strong	bail_and_jump_ring	
+Q042	FIT	pendants	critical	pendant	strong	pend_hang_level	
+Q043	FIT	pendants	critical	name	strong	name_cast_or_cut	
+Q044	FIT	pendants	useful	locket	none	pend_locket_hinge_catch	
+Q045	FIT	pendants	useful	pendant	strong	pend_tube_bail	
+Q046	FIT	pendants	useful	pendant	strong	pend_back_face	
+Q047	FIT	pendants	critical	pendant	strong	pend_size_by_type	
+Q048	FIT	pendants	useful	pendant	none	brooch_as_pendant	
+Q049	FIT	pendants	rare	pendant	strong	swivel_and_trembler_gap	
+Q050	FIT	pendants	useful	pendant	strong	pend_tube_bail	
+Q051	FIT	pendants	rare	pendant	strong	uncut_stones.md:19	
+Q052	FIT	pendants	useful	pendant	strong	pend_thickness	
+Q053	FIT	necklaces and chains	critical	chain	strong	necklace_length_names	
+Q054	FIT	necklaces and chains	critical	chain	none	chain_width_for_pendant	
+Q055	FIT	necklaces and chains	critical	chain	strong	cast_chain_against_machine	
+Q056	FIT	necklaces and chains	critical	chain	strong	cast_link_clearance	
+Q057	FIT	necklaces and chains	useful	chain	strong	chain_grams	
+Q058	FIT	necklaces and chains	useful	chain	strong	curb_link_proportions	
+Q059	FIT	necklaces and chains	useful	chain	strong	curb_link_proportions	
+Q060	WEAK	necklaces and chains	useful	chain	strong	taxonomy.yaml:401	what a rope chain is; nothing on repair
+Q061	FIT	necklaces and chains	useful	chain	strong	collar_graduation	
+Q062	FIT	necklaces and chains	critical	chain	none	findings.md:54	
+Q063	FIT	necklaces and chains	useful	chain	none	gulf_bib_panels	
+Q064	WEAK	necklaces and chains	useful	chain	none	pearl_knotting	knotting of pearls only; no bead size or hole for gold beads
+Q065	FIT	necklaces and chains	rare	chain	strong	lariat_and_y_drop	
+Q066	FIT	necklaces and chains	critical	chain	strong	hang.md:65	
+Q067	FIT	necklaces and chains	rare	chain	none	extender_and_ends	
+Q068	FIT	bracelets and bangles	critical	bangle	strong	taxonomy.yaml:156	
+Q069	FIT	bracelets and bangles	critical	link	strong	bracelet_anklet_length	
+Q070	FIT	bracelets and bangles	critical	bangle	strong	hinged_bangle_keeps_shape	
+Q071	FIT	bracelets and bangles	critical	hinged	strong	brc_hinged_bangle	
+Q072	FIT	bracelets and bangles	useful	cuff	strong	brc_cuff_gap	
+Q073	FIT	bracelets and bangles	critical	tennis	strong	brc_line_links	
+Q074	FIT	bracelets and bangles	useful	cuff	none	bangle_width_small_wrist	
+Q075	FIT	bracelets and bangles	useful	link	strong	hinge_wall_and_pin	
+Q076	FIT	bracelets and bangles	useful	bangle	none	hang.md:67	
+Q077	FIT	bracelets and bangles	useful	link	strong	brc_id_and_charm	
+Q078	FIT	bracelets and bangles	critical	bangle	strong	bangle_weight_calc	
+Q079	FIT	bracelets and bangles	useful	bangle	none	expanding_bangle_size	
+Q080	FIT	bracelets and bangles	rare	link	none	gulf_hand_ornament	
+Q081	HIDDEN	bracelets and bangles	rare	link	none	old_work_casting_cannot_copy	mesh or Milanese strap: nothing shown says buy it, do not cast
+Q082	FIT	bracelets and bangles	useful	link	strong	brc_id_and_charm	
+Q083	FIT	bracelets and bangles	useful	bangle	weak	baby_bangle_that_grows	
+Q084	FIT	brooches	critical	brooch	strong	brooch_pin_parts	
+Q085	FIT	brooches	critical	brooch	weak	brooch_pin_place	
+Q086	FIT	brooches	useful	brooch	none	brooch_pin_point	
+Q087	FIT	brooches	useful	brooch	weak	brooch_pin_fit	
+Q088	FIT	brooches	useful	brooch	none	brooch_as_pendant	
+Q089	FIT	brooches	rare	brooch	strong	swivel_and_trembler_gap	
+Q090	WEAK	brooches	rare	brooch	none	brooch_pin_point	pin stem and point only; no stick pin or clutch
+Q091	FIT	cufflinks	critical	cuff_l	weak	cufflink_size	
+Q092	FIT	cufflinks	critical	cuff_l	none	cufflink_back_choice	
+Q093	MISSING	cufflinks	useful	cuff_l	strong		no cufflink post thickness anywhere
+Q094	FIT	cufflinks	useful	cuff_l	strong	cufflink_heavy	
+Q095	FIT	cufflinks	useful	cuff_l	weak	cufflink_monogram_wear	
+Q096	MISSING	cufflinks	rare	cuff_l	none		matching shirt studs: nothing
+Q097	FIT	head ornaments	critical	headorn	none	tiara_fit_and_fixing	
+Q098	HIDDEN	head ornaments	critical	headorn	weak	tiara_fit_and_fixing	the 150 g limit is in the pool; search gave earring and eternity rows
+Q099	HIDDEN	head ornaments	useful	headorn	strong	other_pieces.md:30	drop size and weight for a tikka in pool; not shown
+Q100	FIT	head ornaments	useful	headorn	none	other_pieces.md:23	
+Q101	HIDDEN	head ornaments	rare	headorn	none	other_pieces.md:23	hairpin stem rule (wrought, not cast) not shown
+Q102	HIDDEN	head ornaments	useful	headorn	strong	gulf_bib_panels	joining plaques: only tiara size came back
+Q103	MISSING	head ornaments	rare	headorn	none		circlet in sections for resizing: nothing
+Q104	FIT	turkish gulf islamic	critical	gulfn	strong	gulf_gold_colour	
+Q105	FIT	turkish gulf islamic	critical	gulfb	none	gulf_fineness_mark	
+Q106	FIT	turkish gulf islamic	critical	gulfn	strong	gulf_set_weight	
+Q107	FIT	turkish gulf islamic	critical	islamicp	weak	calligraphy_circle_holds	
+Q108	FIT	turkish gulf islamic	critical	islamicp	strong	isl_letter_order	
+Q109	FIT	turkish gulf islamic	critical	islamicp	none	isl_dots_held	
+Q110	FIT	turkish gulf islamic	critical	islamicp	strong	lettering.md:68	
+Q111	FIT	turkish gulf islamic	critical	islamicp	none	isl_text_source	
+Q112	FIT	turkish gulf islamic	critical	islamicp	none	lettering.md:105	
+Q113	WEAK	turkish gulf islamic	useful	islamicp	strong	isl_long_text	size only as several cm; no circular layout
+Q114	FIT	turkish gulf islamic	useful	engr	none	isl_script_choice	
+Q115	FIT	turkish gulf islamic	critical	filig	strong	filigree_wire_gauges	
+Q116	FIT	turkish gulf islamic	critical	filig	strong	tr_telkari_make	
+Q117	MISSING	turkish gulf islamic	useful	filig	strong		nothing says how Mardin work differs
+Q118	FIT	turkish gulf islamic	critical	filig	strong	filigree_wire_gauges	
+Q119	MISSING	turkish gulf islamic	critical	gulfn	none		Akarsu: word not in pool
+Q120	FIT	turkish gulf islamic	critical	turkb	strong	tr_hasir_build	
+Q121	FIT	turkish gulf islamic	critical	turkb	strong	tr_hasir_build	
+Q122	FIT	turkish gulf islamic	critical	turkb	strong	tr_bangle_types	
+Q123	WEAK	turkish gulf islamic	useful	turkb	none	tr_bangle_types	ask only; no section or grams for Ajda or mega
+Q124	FIT	turkish gulf islamic	critical	turkp	weak	tr_coins	
+Q125	WRONG	turkish gulf islamic	critical	turkp	strong	tr_coins	says diameters 'about 18 to 22 mm' and differ by source; Mint fixes sikke quarter 15, ziynet quarter 18: https://darphane.gov.tr/cumhuriyet-altini-uretimi
+Q126	FIT	turkish gulf islamic	critical	turkp	none	pend_coin_frame	
+Q127	MISSING	turkish gulf islamic	useful	turkp	none		sovereign weight and size not in pool
+Q128	WEAK	turkish gulf islamic	useful	turkp	none	tr_coins	weights only; no diameter per type, Resat absent
+Q129	MISSING	turkish gulf islamic	rare	turkp	none		Maria Theresa thaler not in pool
+Q130	FIT	turkish gulf islamic	critical	gulfn	strong	gulf_unit_choker	
+Q131	FIT	turkish gulf islamic	useful	gulfn	weak	styles_eastern.md:8	
+Q132	FIT	turkish gulf islamic	useful	gulfn	none	gulf_belt	
+Q133	FIT	turkish gulf islamic	useful	gulfn	none	gulf_hand_ornament	
+Q134	FIT	turkish gulf islamic	critical	bangle	strong	bangle_size_chart	
+Q135	FIT	turkish gulf islamic	critical	bangle	strong	bangle_hollow_build	
+Q136	FIT	turkish gulf islamic	useful	bangle	none	tr_kelepce	
+Q137	FIT	turkish gulf islamic	critical	islamicp	strong	isl_hamsa_size	
+Q138	WEAK	turkish gulf islamic	useful	islamicp	strong	isl_crescent	horn thickness given; no tab or bridge size to hold the star
+Q139	FIT	turkish gulf islamic	useful	islamicp	strong	evil_eye_drawing	
+Q140	WEAK	turkish gulf islamic	critical	islamicp	none	isl_arabesque	figures and gold-for-men only; nothing on sacred placement
+Q141	FIT	turkish gulf islamic	critical	signet	weak	isl_mens_ring_metal	
+Q142	FIT	turkish gulf islamic	useful	signet	none	isl_ring_stone	
+Q143	FIT	turkish gulf islamic	useful	engr	strong	tr_tughra	
+Q144	FIT	turkish gulf islamic	rare	islamicp	none	isl_amulet_case	
+Q145	FIT	turkish gulf islamic	critical	turkb	strong	tr_kelepce_size	
+Q146	FIT	turkish gulf islamic	critical	gulfn	strong	gulf_stones_and_daily	
+Q147	FIT	turkish gulf islamic	useful	gulfn	strong	styles_eastern.md:101	
+Q148	FIT	turkish gulf islamic	useful	gulfb	none	gulf_finish	
+Q149	MISSING	turkish gulf islamic	rare	halo	none		Hurrem ring not in pool
+Q150	FIT	turkish gulf islamic	rare	turkp	none	openwork_outer_frame	
+Q151	MISSING	turkish gulf islamic	useful	gulfn	none		gram plus making charge pricing not in pool
+Q152	FIT	openwork	critical	open	none	openwork_bar_width	
+Q153	FIT	openwork	critical	open	strong	openwork_inner_walls	
+Q154	FIT	openwork	useful	open	none	openwork_inner_walls	
+Q155	FIT	openwork	useful	open	none	openwork_crush_strength	
+Q156	FIT	openwork	useful	open	strong	filigree_support	
+Q157	FIT	openwork	critical	open	strong	cast_radius_edges	
+Q158	FIT	openwork	rare	open	none	openwork_bar_width	
+Q159	FIT	animals	critical	bangle	strong	head_hollowing	
+Q160	FIT	animals	critical	figring	strong	ear_tip_floor	
+Q161	HIDDEN	animals	useful	figring	strong	old_types.md:53	coil turns must fuse or clear; only a brand entry shown
+Q162	FIT	animals	useful	figring	weak	motif_depth_and_wall	
+Q163	FIT	animals	critical	figring	strong	stone_eyes	
+Q164	WEAK	animals	useful	pendant	none		general pendant rows only; nothing on a falcon or its feathers
+Q165	FIT	animals	rare	pendant	none	moving_clearance	
+Q166	FIT	animals	rare	figring	strong	cast_apart_and_locate	
+Q167	FIT	links and closures	critical	pendant	strong	jump_ring_closing	
+Q168	FIT	links and closures	critical	chain	strong	clasp_size_by_chain	
+Q169	FIT	links and closures	critical	link	strong	brc_box_clasp_build	
+Q170	FIT	links and closures	critical	link	strong	hinge_wall_and_pin	
+Q171	WEAK	links and closures	critical	link	none	hinge_wall_and_pin	hinge sizes only; nothing on keeping solder out of knuckles
+Q172	FIT	links and closures	useful	chain	none	design_craft.yaml:117	
+Q173	FIT	links and closures	useful	chain	none	design_craft.yaml:120	
+Q174	FIT	links and closures	useful	bangle	none	unscrewing_parts	
+Q175	WEAK	links and closures	useful	link	strong	masters.md:74	says a clasp is hidden in the pattern, not how to build it
+Q176	MISSING	links and closures	critical	chain	none		fixing cord or leather into gold caps not in pool
+Q177	WEAK	links and closures	rare	chain	strong	clasp_choice	when a hook holds, no wire size or shape
+Q178	FIT	links and closures	useful	chain	none	bail_and_jump_ring	
+Q179	FIT	links and closures	useful	link	strong	clasp_safety	
+Q180	FIT	links and closures	useful	link	strong	hollow_halves_joined	
+Q181	FIT	stones and setting	critical	solitaire	strong	claw_diameter	
+Q182	FIT	stones and setting	critical	solitaire	weak	claw_height	
+Q183	FIT	stones and setting	critical	solitaire	none	proportions.yaml:68	
+Q184	FIT	stones and setting	critical	eternity	strong	pave_gap	
+Q185	FIT	stones and setting	critical	bezelring	strong	bezel_cabochon	
+Q186	FIT	stones and setting	critical	solitaire	none	cast_stones_in_place	
+Q187	FIT	stones and setting	critical	eternity	strong	seat_size_against_the_stone	
+Q188	FIT	stones and setting	useful	solitaire	strong	stone_corners_and_brittle	
+Q189	FIT	stones and setting	critical	solitaire	strong	flush_stone_seat	
+Q190	FIT	stones and setting	useful	stud	none	ear_pearl_drop	
+Q191	FIT	stones and setting	critical	solitaire	strong	stone_takes_no_heat_or_bath	
+Q192	FIT	stones and setting	useful	bezelring	strong	flush_setting_metal	
+Q193	FIT	stones and setting	useful	solitaire	weak	bezel_on_pointed_stone	
+Q194	FIT	stones and setting	useful	solitaire	strong	stone_corners_and_brittle	
+Q195	HIDDEN	stones and setting	useful	solitaire	strong	cuts_mm_carat.csv	mm to carat table and formula not shown; only melee to 2 mm
+Q196	FIT	stones and setting	useful	halo	strong	halo_distance_snag	
+Q197	FIT	stones and setting	useful	eternity	strong	engine_defaults.yaml:183	
+Q198	HIDDEN	stones and setting	rare	band	strong	baguette_bar_and_invisible	invisible setting rule in pool; other rows shown
+Q199	FIT	stones and setting	rare	tension	strong	tension_set_thickness	
+Q200	FIT	stones and setting	critical	solitaire	strong	stone_takes_no_heat_or_bath	
+Q201	WEAK	karats and alloys	critical	band	strong	pattern_to_metal_weight	14k 18k 22k given; 9k density nowhere
+Q202	FIT	karats and alloys	critical	band	none	design_craft.yaml:177	
+Q203	FIT	karats and alloys	critical	band	strong	rules.csv:43	
+Q204	FIT	karats and alloys	critical	band	none	gulf_stones_and_daily	
+Q205	FIT	karats and alloys	useful	band	strong	nickel_against_skin	
+Q206	FIT	karats and alloys	useful	band	strong	stones.md:17	
+Q207	HIDDEN	karats and alloys	critical	band	none	regulations.csv:28	US and hallmark minimums in pool; only Gulf and Turkey shown
+Q208	MISSING	karats and alloys	useful	band	strong		no alloying-down calculation
+Q209	FIT	karats and alloys	useful	band	none	cast_tree_button	
+Q210	MISSING	karats and alloys	useful	band	strong		green gold not in pool
+Q211	MISSING	karats and alloys	critical	band	weak		no 9k density or comparison
+Q212	FIT	karats and alloys	rare	band	strong	metal_choice.md:20	
+Q213	FIT	casting	critical	band	weak	printed_pattern_minimums	
+Q214	FIT	casting	critical	band	strong	cast_shrink_scale	
+Q215	FIT	casting	critical	band	strong	sprue_on_a_ring	
+Q216	FIT	casting	critical	band	none	cast_sprue_size	
+Q217	FIT	casting	critical	band	strong	cast_section_changes	
+Q218	FIT	casting	critical	band	strong	head_hollowing	
+Q219	FIT	casting	critical	band	weak	cast_burnout	
+Q220	WEAK	casting	critical	band	weak	NOTES.md:2	one machine survey note; no trade-off between wax and resin
+Q221	FIT	casting	critical	band	strong	cast_print_setup	
+Q222	FIT	casting	critical	band	strong	cast_print_setup	
+Q223	WEAK	casting	useful	band	strong	cast_shrink_scale	shrink figures only; no master material or mould steps
+Q224	MISSING	casting	useful	band	none		wax injection temperature and pressure not in pool
+Q225	FIT	casting	useful	band	none	cast_tree_button	
+Q226	FIT	casting	useful	band	strong	links_per_tree	
+Q227	WEAK	casting	critical	band	strong	casting_rules.csv:26	temperatures only; no choice between vacuum and centrifugal
+Q228	FIT	casting	useful	band	strong	cast_pour_and_flask	
+Q229	FIT	casting	useful	band	strong	cast_quench_wait	
+Q230	FIT	casting	critical	band	none	casting_fins	
+Q231	FIT	casting	useful	band	strong	cast_tree_button	
+Q232	FIT	casting	critical	band	strong	signet_relief_and_border	
+Q233	WEAK	casting	useful	band	none	sprue_long_thin_piece	no span length for thin wire
+Q234	FIT	casting	useful	band	none	cast_porosity	
+Q235	FIT	casting	useful	band	strong	cast_section_changes	
+Q236	FIT	casting	rare	band	strong	head_alloy_on_two_colour	
+Q237	FIT	splitting and joining	critical	band	strong	brooch_split_into_parts	
+Q238	FIT	splitting and joining	critical	band	none	separate_part_gap	
+Q239	FIT	splitting and joining	useful	band	strong	separate_part_gap	
+Q240	FIT	splitting and joining	useful	band	strong	laser_or_solder	
+Q241	FIT	splitting and joining	useful	band	strong	head_alloy_on_two_colour	
+Q242	HIDDEN	splitting and joining	rare	band	none	hinge_pin_rivet	rivet rule in pool; not shown
+Q243	FIT	springs and hardening	critical	band	strong	ear_post_joint	
+Q244	FIT	springs and hardening	critical	band	strong	box_tongue_spring	
+Q245	MISSING	springs and hardening	useful	band	strong		no age hardening temperature or time
+Q246	FIT	springs and hardening	useful	band	strong	cast_alloy_choice	
+Q247	FIT	springs and hardening	useful	band	weak	box_tongue_spring	
+Q248	WEAK	springs and hardening	rare	band	strong	moving_parts.md:14	buy or draw, never cast; no wire size or winding
+Q249	FIT	soldering order	critical	band	strong	fin_solder_order	
+Q250	FIT	soldering order	critical	band	strong	fin_solder_karat	
+Q251	FIT	soldering order	critical	band	strong	fin_solder_order	
+Q252	FIT	soldering order	useful	band	none	laser_or_solder	
+Q253	WEAK	soldering order	useful	band	strong	clasp_solder_heat	springs only; no way to shield the chain
+Q254	FIT	soldering order	useful	band	strong	sealed_keepsake_heat	
+Q255	HIDDEN	soldering order	useful	band	strong	brooch_joint_plate	solder with pin off is in pool; not shown
+Q256	FIT	soldering order	useful	band	strong	firescale_on_a_casting	
+Q257	FIT	finishing plating enamel	critical	band	strong	fin_cleanup_sequence	
+Q258	FIT	finishing plating enamel	critical	band	weak	polishing_allowance	
+Q259	FIT	finishing plating enamel	critical	band	strong	fin_gold_plating	
+Q260	WEAK	finishing plating enamel	critical	band	strong	fin_gold_plating	thickness only; no vermeil minimum or life
+Q261	FIT	finishing plating enamel	useful	band	strong	fin_surface_texture	
+Q262	FIT	finishing plating enamel	useful	band	strong	fin_surface_texture	
+Q263	FIT	finishing plating enamel	critical	enamelr	strong	enamel_cell_form	
+Q264	HIDDEN	finishing plating enamel	critical	enamelr	strong	enamel_karat_and_alloy	which karat takes enamel is in pool; not shown
+Q265	MISSING	finishing plating enamel	useful	enamelr	weak		cold resin against fired enamel not in pool
+Q266	FIT	finishing plating enamel	useful	enamelr	strong	techniques.yaml:161	
+Q267	FIT	finishing plating enamel	useful	band	strong	blackened_recess_wear	
+Q268	FIT	finishing plating enamel	useful	band	strong	openwork_finish	
+Q269	FIT	finishing plating enamel	useful	band	strong	fin_cleanup_sequence	
+Q270	FIT	finishing plating enamel	critical	band	strong	hallmark_place_and_resizing	
+Q271	FIT	finishing plating enamel	rare	band	strong	fin_gold_plating	
+Q272	FIT	photo reading	critical	band	strong	ring_size_from_a_photo	
+Q273	FIT	photo reading	critical	band	strong	unseen_side_told	
+Q274	FIT	photo reading	critical	band	weak	pend_back_face	
+Q275	MISSING	photo reading	critical	band	none		no list of impossible details in AI pictures
+Q276	MISSING	photo reading	critical	band	none		fixing floating stones from an AI picture not in pool
+Q277	WEAK	photo reading	critical	band	strong	design_craft.yaml:10	balance theory; no rule for copying or mirroring a photo's asymmetry
+Q278	WEAK	photo reading	critical	band	none	photo_scale_and_stone_shape	says correct for tilt, not how
+Q279	FIT	photo reading	useful	band	strong	design_craft.yaml:192	
+Q280	WEAK	photo reading	useful	band	strong	tie_bar_weight	weights of solid bars; no way to tell hollow from a photo
+Q281	WEAK	photo reading	useful	band	strong	gulf_work.md:9	karats listed; nothing says a photo cannot tell
+Q282	HIDDEN	photo reading	useful	band	strong	design_craft.yaml:196	carry pitch round and count: in pool, not shown
+Q283	FIT	photo reading	critical	band	none	necklaces.md:22	
+Q284	FIT	photo reading	useful	band	none	head_profile_thickness	
+Q285	FIT	photo reading	critical	band	strong	bracelet_first	
+Q286	HIDDEN	photo reading	useful	band	strong	shape_map.md:22	photo comparison step in pool; casting checks shown
+Q287	FIT	size weight quoting	critical	band	strong	wearing.md:63	
+Q288	FIT	size weight quoting	critical	band	strong	pend_weight_two_grades	
+Q289	FIT	size weight quoting	critical	band	none	casting_size_tolerance	
+Q290	FIT	size weight quoting	critical	band	strong	polishing_allowance	
+Q291	WEAK	size weight quoting	critical	band	weak	weight_told_to_customer	weight range only; no labour, stones, margin
+Q292	WEAK	size weight quoting	critical	band	none	casting_rules.csv:54	factory loss only; not what a workshop charges
+Q293	FIT	size weight quoting	useful	band	weak	weight_told_to_customer	
+Q294	WEAK	size weight quoting	useful	band	none	signet_resizing	cube of scale for signets; no figure per size
+Q295	FIT	size weight quoting	useful	band	strong	pend_weight_two_grades	
+Q296	FIT	size weight quoting	useful	band	strong	signet_resizing	
+Q297	FIT	size weight quoting	useful	band	weak	delivery_time_custom	
+Q298	HIDDEN	size weight quoting	useful	band	strong	factory_file_requirements.csv:40	spec sheet fields in pool; not shown
+Q299	MISSING	size weight quoting	rare	band	strong		CAD and print pricing not in pool
+Q300	FIT	size weight quoting	critical	band	strong	file_checks_before_sending	

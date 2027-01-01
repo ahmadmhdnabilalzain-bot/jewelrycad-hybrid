@@ -339,10 +339,11 @@ def seat_body(spec: tuple) -> m3d.Manifold:
         W, W, **({} if kind == "collet" else {"hole_ratio": None})))
 
 
-def flat_seat_cutter(outline: str, L: float, W: float, height: float) -> m3d.Manifold:
-    """The seat of a flat-backed stone of any outline, tagged: a flat bed at z = 0, open upwards over the whole stone."""
+def flat_seat_cutter(outline: str | tuple, L: float, W: float, height: float) -> m3d.Manifold:
+    """The seat of a flat-backed stone of any outline (a name, or the stone's own points), tagged: a flat bed at z = 0, open
+    upwards over the whole stone."""
     import export
-    if outline not in FLAT_OUTLINES:
+    if isinstance(outline, str) and outline not in FLAT_OUTLINES:
         raise ValueError(f"no seat for a flat-backed stone of outline {outline!r}; known: {', '.join(FLAT_OUTLINES)}")
     cs = m3d.CrossSection([export._outline(outline, L, W, 160).tolist()]).offset(FLAT_FIT, m3d.JoinType.Round, 2.0, 96)
     return tag_seat(m3d.Manifold.extrude(cs, height), "flat", outline, L, W)
@@ -357,7 +358,12 @@ def seats_from_data(rows: list) -> list[tuple[tuple, np.ndarray]]:
             L, W, extra = float(L), float(W), tuple(float(v) for v in extra)
             pose = np.asarray(pose, float)
             turn = pose[:, :3]
-            sound = (kind in SEAT_KINDS and shape in (*FANCY_SHAPES, "cabochon", *CALIBRATED_CUTS) and 0 < W <= L <= 40
+            own = kind == "flat" and not isinstance(shape, str)                              # a hand-cut stone's own points
+            if own:
+                shape = tuple((float(x), float(y)) for x, y in shape)
+            known = 3 <= len(shape) <= 400 and all(abs(v) <= 40 for p in shape for v in p) if own else (
+                shape in (*FANCY_SHAPES, "cabochon", *CALIBRATED_CUTS))
+            sound = (kind in SEAT_KINDS and known and 0 < W <= L <= 40
                      and len(extra) == {"fancy": 1, "head": len(extra) and 3}.get(kind, 0)
                      and all(math.isfinite(v) and 0 <= v <= 90 for v in extra)
                      and pose.shape == (3, 4) and np.isfinite(pose).all()
@@ -368,6 +374,16 @@ def seats_from_data(rows: list) -> list[tuple[tuple, np.ndarray]]:
             raise ValueError(f"seat record refused, not a kind, size and pose: {str(row)[:120]}")
         out.append(((kind, shape, L, W, extra), pose))
     return out
+
+
+def as_one(man: m3d.Manifold) -> m3d.Manifold:
+    """man.as_original(), so that a simplify may collapse edges between the solids it was joined from, with the seat
+    record it would wipe out."""
+    record = read_seats(man)
+    man = man.as_original()
+    if record:
+        CARRIED[man.original_id()] = record
+    return man
 
 
 def join(bodies: list) -> trimesh.Trimesh:
@@ -1273,7 +1289,7 @@ def open_gallery(shape: str, L: float, W: float, seat_frame: np.ndarray, floor_d
                  windows: bool = True, window_ratio: float = GALLERY["window_ratio"],
                  ledge: float = GALLERY["seat_ledge"], metal=None) -> Setting:
     """Open the basket under a centre seat. Two cutters, both below the seat plane (z ≤ 0) and above
-    z = −floor_depth (the shank top, which stays whole):
+    z = −floor_depth (the shank top, which stays whole; the core also runs up to the girdle, inside the stone's seat):
     - the core: the girdle outline inset by `wall` (the karat's wall minimum), so the metal left around the
       stone is the AI's head wall plus `wall` under the girdle; given the piece (`metal`, a trimesh or
       Manifold), the core also keeps `wall` inside the head's own outline at every level (_following_core),
@@ -1296,6 +1312,8 @@ def open_gallery(shape: str, L: float, W: float, seat_frame: np.ndarray, floor_d
         meta["following"] = True
     else:
         core = m3d.Manifold.extrude(core_cs, floor_depth).translate((0, 0, -floor_depth))
+    # up through the seat plane to the girdle: ending on the plane left a knife edge where the seat's cone runs into it
+    core += m3d.Manifold.extrude(core.slice(-0.01), fancy_girdle_height(shape, W) + 0.02).translate((0, 0, -0.02))
     cutters = [place(core, seat_frame)]
     h = floor_depth - ledge
     if windows and h >= GALLERY["window_min_h"]:

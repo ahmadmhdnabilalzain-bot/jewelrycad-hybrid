@@ -1,4 +1,6 @@
 """A cabochon is drawn as it is built. Run: uv run --no-sync python engine/test_render_cabochon.py"""
+from dataclasses import replace
+
 import numpy as np
 
 import export
@@ -33,10 +35,32 @@ def test_a_flat_backed_stone_keeps_its_own_outline_and_flat_top():
 
 def test_what_a_flat_stone_says_of_its_form_comes_back_from_the_manifest():
     import final_check
-    said = {'dome_mm': 0.7, 'outline': 'pear', 'table': 0.7}
+    said = {'dome_mm': 0.7, 'outline': 'pear', 'table': 0.7, 'facets': [[90, 20, 0.8]]}
     row = {'shape': 'cabochon', 'size_mm': [4.6, 2.8], 'position': [0, 0, 0], 'direction': [0, 0, 1], 'setting': 'bezel',
            'x_axis': None, 'material': 'diamond', **{k: said[k] for k in export.FLAT_BACK}}
     assert final_check.placements({'stone_placements': [row]})[0].extra == said
+
+
+def test_an_old_stone_keeps_its_own_outline_and_slanting_facets():
+    """A hand-cut stone is no named cut: an uneven outline and a facet towards one side only."""
+    points = ((-2.0, -.6), (-1.2, -1.1), (.9, -1.0), (1.8, -.5), (2.1, .3), (1.2, 1.1), (-.7, 1.2), (-1.8, .5))
+    said = {'dome_mm': .7, 'outline': points, 'facets': ((0, 20, .9),)}
+    stone = export.Stone('cabochon', (4.1, 2.3), (1, 2, 3), (0, 0, 1), 'bezel', (0, 1, 0), 'diamond', said)
+    body = export.gem_mesh(stone)
+    assert body.is_watertight and body.volume > 0
+    np.testing.assert_allclose(body.extents, [2.3, 4.1, .7], atol=1e-3)                    # its length lies along y
+    lean = np.degrees(np.arccos(body.face_normals[:, 2].clip(-1, 1)))
+    slant = (lean > 19) & (lean < 21)
+    assert slant.any() and (body.face_normals[slant][:, 1] > .3).all(), 'the facet looks to the stone\'s own +x'
+    assert export.stone_table([stone])[0]['cut'] == 'flat own outline'
+    as_read = replace(stone, extra=said | {'outline': [list(p) for p in points], 'facets': [[0, 20, .9]]})
+    np.testing.assert_allclose(export.gem_mesh(as_read).bounds, body.bounds)
+    try:
+        export.gem_mesh(replace(stone, extra=said | {'facets': ((0, 30, .7),)}))
+    except ValueError as e:
+        assert 'edge' in str(e)
+    else:
+        raise AssertionError('a facet that leaves no edge for the gold was taken')
 
 
 def test_a_table_as_wide_as_the_stone_is_refused():
