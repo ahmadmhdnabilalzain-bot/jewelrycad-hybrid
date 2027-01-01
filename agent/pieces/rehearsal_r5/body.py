@@ -58,7 +58,7 @@ LUG_R, LUG_Z, LUG_HOLE = 1.75, 3.0, 1.5
 MERGE_MM = 0.001                        # facets that leave the skin by less are merged: a lighter, faster file
 
 
-HEAD_WALL, HEAD_DEEP = 1.2, (2.0, -1.0)   # a head's wall; the light version's is thinner only past this (along, up): not at its openings
+HEAD_WALL, HEAD_DEEP = 1.2, (2.6, -1.0)   # a head's wall; the light version's is thinner only past this (along, up): not at its openings
 STEP_MM = .02                           # half the length over which a flank steps from full to thin
 FULL_BY = 2.5                           # mm before a head where the light version's flanks are full again
 
@@ -446,7 +446,7 @@ def _arm(walls: Walls) -> tuple[m3d.Manifold, list]:
     plates, diamonds = lozenges(line, mid, *ARM_LOZENGES)
     count, pitch, half, _ = ARM_LOZENGES                 # the outer tips come so near the heads that a slit was left: a root under them
     for s, way in zip(outer_s(line, mid, np.array([-1, 1]) * ((count - 1) / 2 * pitch + half)), (-1, 1)):
-        root = m3d.Manifold.cube((.9, .9, .6)).translate((-.2 if way > 0 else -.7, -.45, 0))
+        root = m3d.Manifold.cube((.9, 1.5, .8)).translate((-.2 if way > 0 else -.7, -.75, 0))
         plates.append(seats.place(root, frame_on(line, s, LOZENGE_LOW, 0.)))
     metal = union([metal, union([*bars, *plates]) - hollow])
     metal, stones = set_in(metal, hollow, [*rubies, *diamonds, *brow_stones(line, s0, -1), *brow_stones(line, s1, 1)])
