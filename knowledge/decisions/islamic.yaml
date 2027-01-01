@@ -266,7 +266,7 @@ decisions:
 
   isl_amulet_case:
     question: "How is an amulet box pendant (a case that holds a written text) built?"
-    when: "a taʿwiz case, prayer box or cylinder pendant"
+    when: "a taʿwiz case, prayer box or cylinder pendant, muska, cevsen, hirz"
     for: [motif.star_strap, style.arabian_amulet]
     page: 'agent/skills/islamic_work.md#1. Sacred words'
     answer: "A hollow cylinder or box with a fitted lid and two or three loops along the top; wall 0.7 to 0.9 mm, inside sized on the customer's folded paper plus about 1: measure it. The paper is the customer's; we write nothing for it. No solder or heat once the paper is in. Wrong: a lid that falls off; a case sealed shut"

@@ -533,11 +533,11 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
             "clashes": clashes, "rejects": rejects}
 
 
-def gauge_check(mesh: trimesh.Trimesh, kind=None, karat=None, report=None, solid=None) -> dict:
+def gauge_check(mesh: trimesh.Trimesh, kind=None, karat=None, report=None, solid=None, stones=()) -> dict:
     """castability's verdict: FAIL is not castable; WARN passes (flow warnings, as in every engine step)."""
     if report is None:
         import castability as CA
-        report, _ = CA.analyse(np.asarray(mesh.triangles), kind=kind, karat=karat, solid=solid, scale=1.0)
+        report, _ = CA.analyse(np.asarray(mesh.triangles), kind=kind, karat=karat, solid=solid, scale=1.0, stones=stones)
     checks = report.get("checks") or {}
     fails = [k for k, c in checks.items() if (c or {}).get("verdict") == "fail"]
     if report.get("verdict") == "fail" and not fails:
@@ -749,7 +749,7 @@ def gate(mesh: trimesh.Trimesh, stones=(), *, metal=None, kind=None, karat=None,
     if "stones" in checks:
         timed("stones", stone_checks, metal, stones, expected=expected_stones)
     if "gauges" in checks:
-        timed("gauges", gauge_check, mesh, kind, karat, castability, solid=solid)
+        timed("gauges", gauge_check, mesh, kind, karat, castability, solid=solid, stones=cut_by or stones)
     if "surface" in checks or "edges" in checks:
         import finish_metrics as FM
         t = time.time()

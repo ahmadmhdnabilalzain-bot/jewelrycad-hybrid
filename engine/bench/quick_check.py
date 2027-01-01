@@ -195,7 +195,7 @@ def thin_metal(piece: Piece) -> tuple[list[str], list[str]]:
     sign-off's notes tell it."""
     karat = int(piece.order.karat.rstrip('k'))
     metal = _as_sent(piece.metal)
-    cast, skin = castability.analyse(metal.triangles, kind=piece.order.kind, karat=karat, scale=1.0)   # mm
+    cast, skin = castability.analyse(metal.triangles, kind=piece.order.kind, karat=karat, scale=1.0, stones=list(piece.stones))   # mm
     refused = _gauges(piece, metal, cast, karat)
     if skin is None:                                  # no closed solid: refused above, and there is no skin to measure
         return refused, []

@@ -1,0 +1,61 @@
+id	verdict	answering_rows	note
+H01	F	invest_platinum_palladium,platinum_burnout_peak	Never plain gypsum; phosphate-bonded investment with maker's burnout.
+H02	H	knowledge/expert/metals_casting/alloys.csv	Pd950 melt 1570-1590, pour 1550-1600, phosphate, argon are in the pool, not shown. No Pd950 flask figure or plain torch yes/no anywhere. Shown palladium-white-gold figures are a different alloy.
+H03	F	casting_fins,cast_burnout_resin_castable_wax_40,invest_set_time_and_resin_investment	Slow ramp, resin-rated investment, set time, no early reheating; schedule is Formlabs only.
+H04	F	wash_printed_pattern,cure_printed_pattern	Tacky means dirty IPA: rewash, dry, cure only if the resin sheet says.
+H05	F	sprue_on_a_ring,cast_sprue_size,cast_section_changes	Feed the heaviest section, 70-150 percent, or hollow the head.
+H06	F	pattern_storage	Dark, dry, cool; within a few days. No sharper figure exists.
+H07	W	tree_layout,cast_tree_button,flask_type_and_size	Wall 7-10 mm and top 10-15 mm given; no number of rings for a 4 inch flask.
+H08	W	cast_apart_and_locate,separate_part_gap,hollow_halves_joined	Peg and seat and 0.1 gap shown; where to split for the build plate is in where_to_split_a_model, not shown.
+H09	F	export_mesh_fineness	Chord 0.005 (0.005-0.02), angle about 15 degrees.
+H10	F	pattern_to_metal_weight,cast_tree_button,mixed_thick_and_thin_on_a_tree	Wax g x 13.1-13.8 plus button. Button allowance is worded unevenly (10-20 percent spare vs about pattern weight).
+H11	F	defect_inclusions	Covers investment, crucible and old scrap causes with fixes.
+H12	H	file_names_and_part_list	Naming scheme and part list row not shown; shown rows only give one-STL-per-part.
+H13	F	depth_and_weight_round,solitaire_head_height,gallery_and_culet,solitaire_head_to_shank	Depth 59-62 percent (about 3.9); raise head, culet 0.5+ off the finger.
+H14	W	baguette_bar_and_invisible,uneven_baguettes	Gap 0.05-0.2 given; wall cover over the edge not given (channel_stone_placing: channel 90-95 percent of stone width, not shown).
+H15	F	turquoise_beads,stone_takes_no_heat_or_bath	No ultrasonic or steam.
+H16	X	bezel_height,bezel_cabochon,rose_cut_seat	For a rose cut (all crown): never under half crown height vs only up to a third of stone height; contradictory, and no rose-cut figure.
+H17	F	seat_size_against_the_stone	100 percent of girdle for claw seats, cutter ratios, cast-in-place +0.03 to 0.1.
+H18	F	halo_stone_size_by_centre	6.5 centre usually 1.3; 1.3-1.8 for 7-9.
+H19	F	mixed_size_pave_layout	0.1-0.15 between girdles, shared beads.
+H20	W	briolette_and_drop_mounting,pear_point_up_cap,ear_pearl_drop	Peg in cap with epoxy answered; no cap size for a half-drilled stone pear drop (only pearl cup or V cap).
+H21	W	coral_beads	Wet and slow given; no drill type or bit.
+H22	F	knowledge/expert/gems_settings/calibrated_sizes.csv,carat_for_other_stones	About 1.55 ct, heavier than diamond; formula rows give nearer 1.3-1.4.
+H23	W	solitaire_setting_access,metal_left_for_the_setter	Clearances above girdle and beside claws only; no room under a gallery (graver 0.3 tip, 2.0 wide is in engine/bench/setter.py, not shown).
+H24	F	polki_seat,kundan_build	Lac, foil, stone, strip or bezel pressed over; closed back.
+H25	F	clasp_size_by_chain,chain_style_strength	Lobster by chain width, 13x6.5 to 16x9 for 4 mm up, safety advised.
+H26	F	jump_ring_closing	Solder or laser every load-carrying ring.
+H27	F	oval_bangle_inside,bangle_inside	Wrist plus 10-20 circumference, oval proportion given.
+H28	F	expanding_bangle_size,wrap_around_build	Drawn wire 1.6-2.0, never cast.
+H29	F	clasp_safety,figure_eight_catch_size,agent/skills/hang.md	Figure-8 or chain across the opening, clasp under wrist.
+H30	F	body_chain_measurements	Full measurement list and allowance.
+H31	F	collar_unit_gap,rigid_segments_round_a_curve	0.4-0.6 play at back face.
+H32	F	cast_link_clearance	0.30-0.36.
+H33	F	jump_ring_on_finished_chain_heat,rope_chain_repair	Tiny chip, pointed flame, heat sink, laser if hollow.
+H34	X	chain_weight_per_cm_other_styles,curb_for_target_weight	The shown formula gives about 95-120 g for 6 mm 22 in 14k; from my trade knowledge (not in repo) solid Cuban is nearer 55-75 g. Labelled an estimate, but unsafe for a budget quote.
+H35	F	wrap_around_build,old_work_casting_cannot_copy	Do not cast; spring-hard wire, a cast one stays soft and opens.
+H36	W	cuff_fit,open_cuff_wall_vs_closed,solid_bangle_thickness	Cracking from squeezing answered; anneal versus work harden for sterling not plainly said.
+H37	F	band_widths_man_and_woman,gulf_ring,wide_band_size	About half a size up at 8 mm, try a same-width gauge.
+H38	H	knowledge/expert/sizing_findings/ring_sizes.csv	Blank length (ID + t) x pi is in the pool, not shown; shown shank rows say nothing on holding size.
+H39	F	signet_engraving_depth,signet_seal_mirrored,signet_relief_depth_levels	About 1 mm, mirrored.
+H40	F	spinner_ring_build	0.2 radial assembled, 0.3-0.4 cast in place (generic swivel row says 0.3-0.4).
+H41	F	recessed_letter_least_depth,inside_inscription_size	0.3 deep cast, 1.5-2.5 tall. Neighbour rows vary (0.2-0.3 engraved, 0.4-0.5 outer relief).
+H42	F	resize_pattern_all_round,plaited_shank_build	Quarter to half size only unless plain stretch left.
+H43	F	midi_ring_size	1-2 US sizes under, open back 2-4, measure.
+H44	F	armour_ring_joints,armour_ring_joint	Side hinges on the knuckle axis.
+H45	F	band_widths_man_and_woman	Widths and thickness for both; woman's low end 1.2 sits under the 1.5 wear advice in wedding_band_thickness.
+H46	F	signet_relief_depth_levels,crest_drawing_from_customer	No line under 0.15 (0.15-0.2).
+H47	W	puzzle_ring_build,resize_plain_band_stretch_or_cut	Never says outright not to stretch a puzzle ring; 'every band resizes' without the method.
+H48	F	resize_stones_all_round,eternity_resize_coverage	Full circle hardly sizes, whole stones only; stones.md says not at all for shared prong.
+H49	F	trembler_spring_wire_and_mount	Hard-drawn 0.3-0.5, coil 3-6 turns; older trembler_spring row says no figure found.
+H50	F	ear_post,piercing_post_gauge_and_thread,nickel_against_skin	0.8 post, implant titanium or nickel-free 14k+ gold.
+H51	F	plugs_and_tunnels	Wall 0.8+, flare 0.5-1.
+H52	F	brooch_pin_place,agent/skills/findings.md	Top third of height.
+H53	F	repair_a_sculpted_mesh	Fill, flip normals, union, check.
+H54	H	rivet_cold_join	Rivet hole, proud length and test are in the pool, not shown; shown rows only say buy and rivet.
+H55	H	pend_no_flip,agent/skills/hang.md	Anti-flip rules (mass low and behind, wide, two points) not shown; shown rows give size only.
+H56	W	flip_pendant_build,pend_no_flip	Turning answered; nothing to make it stop flat on a face.
+H57	W	belt_buckle_build,agent/skills/other_pieces.md	Slot = strap +1 and frame bar 3 mm; no prong (tongue) thickness.
+H58	F	bangle_size_chart,baby_bangle_that_grows	47 mm at 2 years; open cuff or extender, no spring.
+H59	W	turban_jewel_sarpech	Loops or stem tie only; nothing on keeping it upright.
+H60	F	magnetic_locket_build	No: fit after all soldering, lost above about 80 C.

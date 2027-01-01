@@ -1,9 +1,11 @@
 """Engraved cuts just under the area a reading needs are told, not lost. Run: PYTHONPATH=engine python engine/bench/test_short_cuts.py"""
+import tempfile
+
 import manifold3d as m3d
 import numpy as np
 
 import seats
-from bench import cuts, machines
+from bench import checklist, cuts, machines
 
 
 def engraved(long: float):
@@ -27,6 +29,17 @@ def test_the_line_says_how_many_and_how_narrow():
     assert machines.short_line({'short_cuts': []}) == []
     line = machines.short_line({'short_cuts': [{'mm': 0.104, 'at': [1.0, 2.0, 3.0]}, {'mm': 0.2, 'at': [0, 0, 0]}]})
     assert len(line) == 1 and '2 engraved cuts' in line[0] and '0.10 mm' in line[0] and '[1.0, 2.0, 3.0]' in line[0], line
+
+
+def test_a_piece_cast_in_parts_says_the_short_cuts_of_each_part():
+    a = seats.trimesh_to_manifold(engraved(0.55))
+    b = a.translate((3.2, 0, 0))
+    order = checklist.Order('pendant', length_mm=6.2)
+    with tempfile.TemporaryDirectory() as out:
+        rep = checklist.sign_off(seats.manifold_to_trimesh(a + b), [], order, out, photo_stones=[],
+                                 castings=(('left', seats.manifold_to_trimesh(a)), ('right', seats.manifold_to_trimesh(b))))
+    told = [n for n in rep['notes'] if 'too short to be judged' in n]
+    assert [n.split(':')[0] for n in told] == ['part left', 'part right'], (told, rep['failing'])
 
 
 if __name__ == '__main__':

@@ -403,7 +403,7 @@ decisions:
     when: sizing a wide, heavy or thick ring
     for: [ring]
     page: agent/skills/resize.md
-    answer: 'Yes: add about a quarter size from 6 mm wide, half a size from 8 to 10 mm, more over 10; a comfort fit dome needs a little less added. Measure the finger with a band of the same width, ask the customer'
+    answer: 'Yes, as advice: a quarter size from 6 mm wide, half a size from 8 to 10 mm, more over 10; comfort fit dome a little less. The finger''s own size decides: measure with a band that wide, ask the customer'
     grade: C
     basis: common trade advice, no table opened; our judgement; measure
     agrees: []

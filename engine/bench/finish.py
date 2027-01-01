@@ -6,7 +6,8 @@
     problems += bought_problems(metal, fills, findings)          # a pearl or a bought part that the gold cuts into
 
 A plated area is given as a closed mesh round the skin that is plated, one per casting: the pavé field of a butterfly, a
-panther's coat. 'oxidised' is the soft black in a relief's recesses, 'antiqued' the brown of old gold: `relief.recess` or
+panther's coat. 'oxidised' is the soft black in a relief's recesses, 'antiqued' the brown of old gold, 'old_gold' a paler one that lets
+the form inside a cut be seen: `relief.recess` or
 `heightmap.tiles` gives the mesh, bright edges left out.
 Fills (enamel, onyx, mother-of-pearl) are laid in after casting: they go on the 3DM's Inlays layer, never into the STL.
 Their cells are cut into `metal` by build.py.
@@ -25,12 +26,12 @@ import library  # noqa: E402
 GOLD = {'yellow': (1.0, .72, .33), 'rose': (.93, .62, .48), 'white': (.88, .88, .87)}       # as the pictures draw it
 PLATING = {'rhodium': GOLD['white'], 'black_rhodium': (.075, .075, .08), 'yellow_gold': GOLD['yellow'],
            'rose_gold': GOLD['rose'], 'oxidised': (.022, .021, .020), 'antiqued': (.095, .055, .030),
-           'satin_yellow': GOLD['yellow'], 'old_gold': (.52, .29, .085)}
+           'satin_yellow': GOLD['yellow'], 'old_gold': (.46, .27, .115)}
 ROUGH = {'oxidised': .42, 'antiqued': .40, 'satin_yellow': .30, 'old_gold': .42}   # soft, never a mirror; every other metal is polished
 POLISHED = .08
 AFTER = {'oxidised': 'blackened in the recesses, the raised parts rubbed bright again',
          'satin_yellow': 'brushed to a satin, not mirror polished',
-         'old_gold': 'a light antique wash left in the recesses, the raised parts rubbed bright again',
+         'old_gold': 'a light brown patina, as gold darkens in the ground, left in the recesses; the raised parts rubbed bright again',
          'antiqued': 'brown patina left in the recesses, the raised parts rubbed bright again'}   # what the workshop does, where it
 #                                                                                           is not a plating
 ENAMEL = {'black': (.006, .006, .007), 'white': (.80, .79, .76), 'red': (.36, .012, .012), 'green': (.01, .12, .045),

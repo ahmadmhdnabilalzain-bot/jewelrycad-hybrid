@@ -39,3 +39,4 @@ places:
 - {decision: isl arabic digits, axes: [detail], rows: [isl_arabic_digits], state: weak, only: [ring, bracelet, pendant, necklace, motif.lettering]}
 - {decision: quran pendant size, axes: [detail], rows: [quran_pendant_size], state: weak, only: [pendant, necklace]}
 - {decision: evil eye drawing, axes: [detail], rows: [evil_eye_drawing], state: weak, only: [pendant, necklace, earring, bracelet]}
+- {decision: Islamic gold armlet proportions, axes: [filigree and granules], rows: [isl_museum_armlet_size], state: closed, only: [bracelet]}

@@ -109,7 +109,10 @@ def test_painted_black_is_an_opening_and_a_black_reflection_is_metal_and_is_said
         d.ellipse([330 - k, 250 - k, 390 + k, 310 + k], fill=tuple(int(c * k / 20) for c in GOLD))
     kept = break_through.check(piece(), mirror)
     assert not kept['problems'] and len(looks(kept)) == 1 and '(360, 280) px' in looks(kept)[0], kept
+    asked = [n for n in kept['notes'] if n.startswith('ask the customer')]                   # 6.1 mm of black on metal
+    assert len(asked) == 1 and '(360, 280) px' in asked[0], kept
     drilled = break_through.check(piece(drill(3, 1, 3)), mirror)       # a hole there is still asked about
+    assert not any(n.startswith('ask the customer') for n in drilled['notes']), drilled
     assert drilled['problems'] or any('The build sees through' in n for n in looks(drilled)), drilled
 
 

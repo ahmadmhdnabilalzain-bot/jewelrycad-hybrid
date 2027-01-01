@@ -1,0 +1,367 @@
+# Ring builds: sections, twisted and plaited shanks, moving rings, widths, signet crests and inside text.
+decisions:
+
+  shank_profile_choice:
+    question: 'Which shank cross-section do I choose: flat, D, comfort (court) or knife edge?'
+    when: a ring whose profile the order does not state
+    for:
+    - ring
+    page: agent/skills/shanks.md
+    answer: D (flat inside, round top) is the usual plain ring; court or comfort (rounded both sides) slides easiest on wide
+      bands; flat suits stones and engraving; knife edge looks slim but its ridge wears and needs about 0.2 to 0.3 more height.
+      Match the photo first; ask the customer and measure. No source found; our working value.
+    short: D usual; court slides easiest on wide; flat suits stones, engraving; knife edge slim, ridge wears, needs 0.2 to
+      0.3 more height. Match photo, ask, measure. No source found; our working value.
+    grade: C
+    basis: our shop judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  twisted_shank_build:
+    question: 'Twisted shank: how thick is each strand, what pitch, and can it be polished?'
+    when: two or three strands twisted into a shank
+    for:
+    - shank.twisted
+    page: agent/skills/shanks.md
+    answer: 'Each strand 1.0 to 1.2 mm, so the band is at least 1.8 across; pitch one turn per 3 to 4 strand diameters. Strands
+      either overlap 0.1 mm or more (solid) or stay 0.4 mm apart, never touching by a hair. Polish before assembly is not
+      possible once cast: keep grooves open 0.4; resize poorly; ask the caster'
+    short: Strands 1.0-1.2 mm each, band 1.8 or more; one turn per 3 to 4 diameters; overlap 0.1 or more or 0.4 apart, never
+      touching by a hair; grooves 0.4 for polishing; ask the caster.
+    grade: C
+    basis: strand_spacing_in_a_plait (A/B numbers) and shop judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  plaited_shank_build:
+    question: 'Plaited or braided ring: how many strands, what wire, cast or woven?'
+    when: braid or plait round a finger
+    for:
+    - motif.plait
+    - shank.wire_bundle
+    page: agent/skills/shanks.md
+    answer: Three strands is the usual plait, 0.9 to 1.2 mm wire each, cast from a model with strands fused where they cross
+      (overlap 0.15 mm); a woven wire one is made by hand and springs. Keep a plain stretch of 5 to 8 mm at the back for size
+      and stamp; measure the print
+    short: Three strands of 0.9 to 1.2 mm, fused where they cross (overlap 0.15), or woven by hand; a plain 5 to 8 mm at the
+      back for size and stamp; measure.
+    grade: C
+    basis: gap_that_stays_open and our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  spinner_ring_build:
+    question: How is a spinner (fidget) ring built so the band turns but stays on?
+    when: ring with an outer band that rotates
+    for:
+    - ring.band
+    - ring.fashion.wire
+    - ring.fashion.motif
+    - ring.cocktail
+    page: agent/skills/shanks.md
+    answer: 'Inner band with a raised rim each side holds an outer band. Assembled: radial gap 0.15 to 0.3 mm, 0.2 each side,
+      outer 1.0 or more. Add one rim after (soldered or laser), or cast with 0.3 to 0.4 gaps; some casters (Cooksongold) refuse
+      moving parts in one: ask the caster first. No stones on the turning edge'
+    short: Inner band with rims holds the outer; gap 0.15 to 0.3 radial, 0.2 each side, outer 1.0+; rim added after, or cast
+      with 0.3-0.4 gaps, some casters refuse; no stones on turning edge; ask the caster.
+    grade: C
+    basis: 'opened pages: cooksongold.com precious-metal casting design guidelines (no moving parts in one cast), shapeways.com/materials/gold
+      (0.3 clearance); radial gaps are our judgement'
+    agrees: []
+    supersedes: []
+
+  puzzle_ring_gaps_and_wire:
+    question: 'Puzzle ring: how many bands, what wire, what gap?'
+    when: interlocking bands that assemble into one ring
+    for:
+    - ring
+    page: agent/skills/shanks.md
+    answer: 'Four bands is the classic, six or seven exist. Bend each from hard wire about 1.3 to 1.5 mm on a proven jig pattern;
+      bands lie against each other (0.1 to 0.15 mm), a small wire or solder at the back holds the order if wanted. Cast bands
+      need grinding to fit: buy or copy a tested pattern; ask the caster. No source found; our working value.'
+    short: Four bands classic (six, seven exist); wire about 1.3 to 1.5 mm on a proven jig; 0.1 to 0.15 mm between, back wire
+      holds order; copy a tested pattern; ask the caster. No source found; our working value.
+    grade: C
+    basis: seller pages on band counts, search summaries, page not opened; wire and gap are our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  midi_ring_size:
+    question: 'Midi (knuckle) ring: what size and band?'
+    when: ring worn on the middle joint of a finger
+    for:
+    - ring
+    page: agent/skills/shanks.md
+    answer: 'Measure the segment itself, never guess: often 13 to 15.5 mm inside (about 1 to 4 US sizes under). Band 1.0 to
+      2.0 wide, 1.0 deep, no high head; an open back (gap 2 to 4 mm) lets it ease over the knuckle. Sizes swell by day: ask
+      the wearer to measure'
+    short: Measure the joint, never guess; often 1 to 2 US sizes under, inside about 13 to 15.5 mm. Band 1.0-2.0 wide, 1.0
+      deep, no high head; open gap 2 to 4 mm; ask the wearer.
+    grade: C
+    basis: arithmetic on ring sizes (cooksongold.com ring sizing guide for method); range, band and gap are our judgement,
+      on no page opened; measure
+    agrees: []
+    supersedes: []
+
+  armour_ring_joints:
+    question: 'Armour or full-finger ring: how are the segments hinged and sized?'
+    when: jointed ring covering two or three finger joints
+    for:
+    - ring.fashion.motif
+    - ring.figurative
+    - ring.cocktail
+    page: agent/skills/shanks.md
+    answer: One ring per phalanx, each sized to that segment (measure three girths), joined by small hinges on the sides at
+      the knuckle axis, with 0.3 mm play and room to bend 90 degrees. Top open or scale-shaped so it folds; walls 1.0 to 1.2
+      or more; print a fitting copy first and measure
+    grade: C
+    basis: our shop judgement; measure the wearer
+    agrees: []
+    supersedes: []
+
+  band_widths_man_and_woman:
+    question: How wide and thick is a man's band against a woman's?
+    when: wedding bands or a matching set, width not given
+    for:
+    - ring.band
+    - ring.eternity
+    page: agent/skills/shanks.md
+    answer: 'Men usually 4 to 7 mm, 6 typical, up to 8; women 2 to 4 mm, 2 to 3 popular. Thickness about 1.5-2.0 men, 1.2-1.8
+      women, never under the shank floor. A wide band feels tighter: add about a quarter size from 6 mm wide, half from 8
+      to 10; measure on the finger'
+    short: 'Men 4-7 mm (6 typical), women 2-4 (2-3 popular); thickness men 1.5-2.0, women 1.2-1.8, never under the shank floor.
+      Wide feels tight: quarter size from 6, half from 8 to 10.'
+    grade: C
+    basis: Brilliant Earth and jeweller guides, search summaries, page not opened; thickness is our judgement; measure
+    agrees: []
+    supersedes: []
+
+  heavy_ring_measures:
+    question: What measures give a solid, heavy look and feel?
+    when: customer asks for something solid and heavy on the finger
+    for:
+    - every
+    page: agent/skills/shanks.md
+    answer: 'Depth does most: band 2.0-2.5 deep and 5-8 wide at the top, tapering to 3-4 at the back, no open gallery. 18k
+      heavy men''s pieces roughly 8 to 20 g. Watch comfort (inside rounded) and casting: thick parts porous, so hollow over
+      3 mm solid depth; weigh the model and measure'
+    grade: C
+    basis: signet weight rows and our judgement; measure the model
+    agrees: []
+    supersedes: []
+
+  signet_relief_depth_levels:
+    question: How deep are the levels of a crest relief on a signet?
+    when: heraldic crest or monogram in relief on a ring face
+    for:
+    - head.signet_table
+    - relief.sigil
+    - motif.lettering
+    page: agent/skills/shanks.md
+    answer: 'Levels: ground, charge 0.3-0.4 above, detail 0.1-0.15 more; total 0.4 to 0.5. Cast lines 0.3 wide or more, 0.15
+      only if hand cut. Seals reversed 0.6 to 1.0. No undercut; keep 0.9 under a shallow design, 1.5 under a seal; ask the
+      engraver and measure'
+    grade: C
+    basis: 'opened pages: cooksongold.com precious-metal casting design guidelines (cast lines 0.3 minimum); level split,
+      seal depth and face are our judgement; ask the engraver'
+    agrees: []
+    supersedes: []
+
+  crest_drawing_from_customer:
+    question: 'A customer sends a family crest or logo: what do I simplify, and may I copy it?'
+    when: arms, emblem or logo for a signet or pendant
+    for:
+    - head.signet_table
+    - relief.sigil
+    - motif.lettering
+    page: agent/skills/shanks.md
+    answer: 'Redraw as line art at ring size: for casting thicken or drop strokes under 0.3 mm; 0.15 to 0.2 only if hand engraved.
+      Three tones at most, test print 1:1. The customer must have the right to arms or logo; never copy a brand''s protected
+      design; measure the print'
+    grade: C
+    basis: 'opened pages: cooksongold.com precious-metal casting design guidelines and shapeways.com/materials/gold (0.3-0.35
+      minimum detail); hand figures and tones are our judgement'
+    agrees: []
+    supersedes: []
+
+  inside_text_length_by_size:
+    question: How much text fits inside a ring?
+    when: 'inscription: names, date, phrase inside the band'
+    for:
+    - ring
+    - motif.lettering
+    - engraving
+    page: agent/skills/shanks.md
+    answer: 'Inside length = inside diameter x 3.14 (17 mm: about 53 to 54 mm). Usable about 60-70 % of it at 1.5-2 mm capitals,
+      each letter with space about 1.2-1.6 mm: roughly 20 to 30 letters on a 17 mm ring. Longer: smaller font (not under 1.0)
+      or two lines on a band 5 or wider; ask the engraver and measure'
+    short: 'Inside length = diameter x 3.14 (17 mm about 53 to 54); 60-70 % usable, 1.5-2 mm capitals 1.2-1.6 each: 20 to
+      30 letters; not under 1.0, two lines on 5+ bands; ask the engraver.'
+    grade: C
+    basis: arithmetic plus letter sizes of inside_inscription_size; ask the engraver
+    agrees: []
+    supersedes: []
+
+  recessed_letter_least_depth:
+    question: How deep must recessed (engraved or cast-in) letters be to survive polishing?
+    when: sunk letters on a ring, tag or pendant
+    for:
+    - every
+    page: agent/skills/shanks.md
+    answer: 'Cast: at least 0.3 wide and deep (Shapeways gold 0.35), not over 0.5 deep, 0.3 between letters; finishing takes
+      about 0.1. Hand or laser after polish: 0.2-0.3 deep (ours). Keep 0.9 mm under; slope walls; ask the caster or engraver'
+    grade: C
+    basis: 'opened pages: cooksongold.com precious-metal casting design guidelines, cooksongold.com casting design tips, shapeways.com
+      gold and silver; hand depth and 0.9 under are our judgement; ask the caster'
+    agrees: []
+    supersedes: []
+
+  open_ring_gap_and_spring:
+    question: 'Open or adjustable ring: how wide is the gap, and what temper?'
+    when: open-ended or adjustable ring
+    for:
+    - ring.bypass
+    - ring.toi_et_moi
+    - ring.fashion.wire
+    - ring.toe
+    page: agent/skills/shanks.md
+    answer: 'Gap 2 to 5 mm at the back or side; ends rounded, no sharp point. Make it in hard metal (drawn or forged, or hardened
+      after casting), 1.2 mm or more thick: a soft cast open ring opens and stays open. Adjusting range about one size each
+      way, not many times; ask the caster'
+    grade: C
+    basis: our shop judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  ring_guard_and_enhancer:
+    question: How is a ring guard or enhancer built to fit round another ring?
+    when: band or wrap that sits against an engagement ring
+    for:
+    - ring.band.chevron
+    - ring.stacking
+    - ring.band
+    page: agent/skills/shanks.md
+    answer: Take the real ring's head outline and heights (or scan); draw the guard's contour 0.1 to 0.2 mm off it, same inside
+      size, match widths; two bands joined by a bridge under the head hold better. Never let it rub the other ring's claws;
+      ask for the ring in hand and measure. No source found; our working value.
+    short: Trace or scan the real ring head; guard contour 0.1 to 0.2 mm off it, same inside size and width; two bands bridged
+      under the head; never rubs claws; measure. No source found; our working value.
+    grade: C
+    basis: our shop judgement; measure the real ring
+    agrees: []
+    supersedes: []
+
+  thumb_and_pinky_ring:
+    question: 'Thumb and pinky rings: what differs?'
+    when: ring for the thumb or little finger
+    for:
+    - ring
+    page: agent/skills/shanks.md
+    answer: 'Thumb: measure the thumb itself (often 3 to 4 sizes over the ring finger), band wider (3 to 6) with comfort inside
+      and low head. Pinky: sizes about US 2 to 5, small head, signets lower; knuckle and base differ, so measure each and
+      check the ring stays on. No source found; our working value.'
+    short: 'Thumb: measure it (often 3 to 4 sizes up), band 3 to 6, comfort inside, low head. Pinky: US 2 to 5, small head;
+      measure knuckle and base; check it stays. No source found; our working value.'
+    grade: C
+    basis: our shop judgement; measure the wearer
+    agrees: []
+    supersedes: []
+
+  two_tone_two_part_ring_join:
+    question: 'Two-tone or two-part ring: how are the parts joined and in what order?'
+    when: two metal colours or a separate insert
+    for:
+    - ring
+    - shank.plain
+    page: agent/skills/shanks.md
+    answer: 'Cast each colour apart with a groove or peg so they locate, clearance 0.05 to 0.1 mm, solder or laser with the
+      higher-melting part first, finish, then set stones; plate only the part that needs it, masked. Different karats expand
+      differently: keep one karat; ask the caster. No source found; our working value.'
+    short: Cast colours apart with groove or peg, 0.05 to 0.1 mm clearance; higher-melting solder or laser first, finish,
+      then stones; plate only masked parts; one karat; ask the caster. No source found; our working value.
+    grade: C
+    basis: cast_apart_and_locate, two_tone_masking and our judgement; ask the caster
+    agrees: []
+    supersedes: []
+
+  hinged_shank_for_big_knuckle:
+    question: 'A large knuckle and a small finger: what opens?'
+    when: arthritic or large knuckle, ring must open
+    for:
+    - ring
+    page: agent/skills/shanks.md
+    answer: The band splits at the back with a strong hinge on one side and a snap catch on the other, made from bought assemblies
+      (size and width listed) soldered in; 3 to 4 mm wide or more and 1.8 deep. Measure both knuckle and finger base; fit
+      it in person, and say no for rings with stones all round; measure. No source found; our working value.
+    short: 'Band splits: strong hinge one side, snap catch the other (bought assemblies), 3 to 4 mm wide or more, 1.8 deep;
+      measure knuckle and base; no all-round stones; ask the finding supplier. No source found; our working value.'
+    grade: C
+    basis: bought-finding practice; ask the finding supplier and measure
+    agrees: []
+    supersedes: []
+
+  twisted_shank_blank_length:
+    question: 'Twisted two-wire band: how is the size kept right?'
+    when: 'twisted wire band in a given size: cutting length'
+    for:
+    - ring
+    page: agent/skills/machines.md
+    answer: 'Twist first, then measure and cut: length = (inside diameter + the outside of the twisted wires) x 3.1416, add
+      0.5 if over 4 mm wide; US 6 to 7 is 16.5 to 17.3 inside. Solder, round on a mandrel, measure.'
+    grade: C
+    basis: knowledge/expert/sizing_findings/ring_sizes.csv RS040, RS041
+    agrees: []
+    supersedes: []
+
+  puzzle_ring_resize:
+    question: 'A puzzle ring came out a size small: can it be stretched?'
+    when: 'puzzle ring of four bands came out one size small or too tight: can I stretch or resize it'
+    for:
+    - ring
+    page: agent/skills/machines.md
+    answer: 'Never stretch it, even one size (2.5 to 2.6 mm of length): the bands stop locking together. Remake all bands,
+      or have a bench cut and lengthen every band by the same amount and refit the weave; measure, ask the maker.'
+    grade: C
+    basis: our judgement, no source opened; after puzzle_ring_build
+    agrees: []
+    supersedes: []
+
+  ring_stuck_tungsten:
+    question: 'A tungsten ring will not come off a swollen finger: how?'
+    when: 'someone has a swollen finger and the tungsten ring wont come off: how we get it off without hurting them'
+    for:
+    - ring
+    page: agent/skills/machines.md
+    answer: 'White, blue or numb finger: emergency department now. Otherwise cool, raise, soap. A ring saw will not cut tungsten
+      carbide: medical staff crack it with locking pliers in small steps, eyes covered.'
+    grade: B
+    basis: 'ALiEM "Trick of trade: removing a tungsten ring" (https://www.aliem.com/trick-of-trade-removing-tungsten-ring/)
+      and MSD Manual ring cutter page, search summaries; no code holds it'
+    agrees: []
+    supersedes: []
+
+  band_against_halo:
+    question: How does a wedding band sit flush against a halo ring?
+    when: fitted band beside a halo engagement ring without a gap
+    for:
+    - ring
+    page: agent/skills/machines.md
+    answer: Take the halo ring outline at band height (scan or CAD) and curve the band round it with 0.1 to 0.2 clearance,
+      or raise the head so a straight band passes under. Check both together and measure. No source found; our working value.
+    grade: C
+    basis: our judgement, no source opened; after ring_guard_and_enhancer
+    agrees: []
+    supersedes: []
+
+  spinner_polish_order:
+    question: 'Spinner ring: polish before or after assembly?'
+    when: order of work for a spinner ring
+    for:
+    - ring
+    page: agent/skills/machines.md
+    answer: Polish inner band and spinner apart, then assemble; close the loose rim by solder or laser, dress only that joint,
+      and clear all compound so it spins; ask the workshop.
+    grade: C
+    basis: 'our judgement, no source opened; '
+    agrees: []
+    supersedes: []

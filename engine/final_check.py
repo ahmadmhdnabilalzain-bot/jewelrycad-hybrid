@@ -747,6 +747,11 @@ def check_wall(metal: trimesh.Trimesh, expected: Expected, stones: list | None =
     values = values if len(values) else skin[read]
     thinnest, typical = (float(np.percentile(values, q)) for q in (1, 50))
     said = f'thinnest {thinnest:.2f} mm, typically {typical:.2f} mm over {cell_mm2[read].sum():.0f} mm2'
+    # read from the finger and at its 1st percentile: a wall that faces sideways (round a passage) is not in it
+    other = CA.thinnest_across(metal.triangles, thinnest - ACROSS_SAYS_MM, stones or ())
+    if other:
+        said = (f'thinnest {thinnest:.2f} mm from the finger ({other[0]:.2f} mm straight across at '
+                f'{np.round(other[1], 1).tolist()}), typically {typical:.2f} mm over {cell_mm2[read].sum():.0f} mm2')
     under = f'; a worn wall under {WORN_WALL_MM} mm' if thinnest < WORN_WALL_MM - WALL_TOL_MM else ''
     if want is None:
         if not thin.any():
@@ -784,6 +789,7 @@ def check_band(metal: trimesh.Trimesh, expected: Expected, stones: list | None =
     return [_ring_size(band, expected), *_band_section(band, expected), check_wall(metal, expected, stones)]
 
 
+ACROSS_SAYS_MM = 0.05       # check_wall says the reading straight across where it is this much thinner
 SEAM_DEG = 3.0              # a rounded end seen from the finger runs out to nothing over its last degrees
 
 

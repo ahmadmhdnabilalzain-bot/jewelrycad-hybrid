@@ -349,7 +349,7 @@ def test_the_command_line_hides_a_finished_design_from_its_own_job():
     try:
         with tempfile.TemporaryDirectory() as d:
             a_photo(Path(d) / 'p.png')
-            assert cli.main(['--photo', str(Path(d) / 'p.png'), '--out', str(Path(d) / 'j'), '--kind', 'ring',
+            assert cli.main(['--photo', str(Path(d) / 'p.png'), '--out', str(Path(d) / 'j'), '--kind', 'ring', '--karat', '18k',
                              '--diameter', '17.35', '--hide', 'rg230']) == 0
         assert seen == ['refused'], 'the finished build.py of the design could be read'
     finally:
