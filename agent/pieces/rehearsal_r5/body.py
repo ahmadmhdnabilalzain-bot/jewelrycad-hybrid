@@ -32,18 +32,20 @@ SET_AT = 1.5                         # where along a head its frame touches the 
 HINGE_IN = .8                        # the pin lies this far inside the centre line: photo _1 says .7, the side view _4 about 1.3
 KNUCKLE_ROOT = 3.0                   # from the hinge axis into each head
 RAIL_IN, RAIL_OUT = 2.9, 7.9         # the two rails, along the wrist: 5 wide, 5.8 apart (photo _1: 170, 210, 170 px)
-TOP, FIELD, FLOOR = 3.75, 3.6, 3.35    # a rail's rims; the gold that fills a cell round its ruby (photo _5: no slit round a collet); what the walls below are counted from
+TOP, FIELD, FLOOR = 3.75, 3.45, 3.35   # a rail's rims; the sunk gold round a ruby, 0.3 lower (photo _5: dark floor, bright bars); what the walls below are counted from
 RIDGE = ((3.75, 0.), (1.05, 0.), (.72, .3), (.4, .3), (.05, 0.), (-2.9, -.2), (-3.75, -.75))   # flank: (u, out)
 DOT_D, DOT_PITCH, DOT_DEEP = .42, .66, .16               # the punched dots beside the ridge and at the wrist edge
 DOTS_U = ((-.12, -.01), (-2.5, -.17))                    # (u, the flank's own out there)
 RIM = .5                                                 # rims along the cells and bars between them
 FINEST = .175                                            # twice the pixel of the coarsest printer, and a little
-RUBY = (4.0, 3.0)
+RUBY = (4.5, 3.3)                                           # photo _5, six stones: 4.45 x 3.3, cushions; .75 of a cell's pitch, .8 of its width
+BAR = .4                                                    # the bars between the cells
 CROWN_RUBIES, CROWN_PITCH = 9, 5.98                      # a row; pitch along the outer face
-ARM_RUBY, ARM_BAR = (3.4, 2.7), .4                       # photos _3 and _6: gold shows all round them, a thin line between the two
+ARM_RUBY = (3.4, 2.7)                       # photos _3 and _6: gold shows all round them, a thin line between the two
 ARM_RUBIES, ARM_PITCH = 2, 3.7                           # there the stones lie across the rail
-CROWN_LOZENGES, ARM_LOZENGES = (10, 5.34, 2.72, 3.0), (2, 4.3, 2.15, 2.5)     # count, pitch, half length, stone
+CROWN_LOZENGES, ARM_LOZENGES = (10, 5.34, 2.72, 2.6), (2, 4.3, 2.15, 2.1)     # count, pitch, half length, stone
 LOZENGE_W, LOZENGE_TOP, LOZENGE_LOW = 3.1, 3.7, 2.2
+LOZENGE_RIM, LOZENGE_FLOOR = .5, 3.4                        # its frame, drawn on the face, and the gold round the stone, 0.3 lower
 LIP_WALL = .25                                              # and is this thin there (settings: 0.45 at the base, 0.25 at the lip)
 LIP = .45                                                  # a flat stone's collet rises this far over its bed
 PEAR_WALL, PEAR_TOP = .45, 4.3                           # the brow stone's wall and the u of its lip
@@ -53,6 +55,7 @@ SLOT_WEB = .5                                             # the metal beside a s
 KNUCKLE_Z, KNUCKLES, KNUCKLE_GAP = 7.8, 6, .3            # photo _5: six knuckles across the width
 FLOWER_Z, FLOWER_REACH = 8.9, 2.7                       # 20 mm over both flower heads; the hollow they stand in
 PEENED = (2.8, .5)                                          # the pin's head made at the bench (joints.base: hole + 0.6, 0.5 high)
+PIN_TOP, SOLDER_MM = FLOWER_Z - .1, .05                      # where the wire ends in its front flower; room round it for solder
 LUG_R, LUG_Z, LUG_HOLE = 1.75, 3.0, 1.5
 MERGE_MM = 0.0005                       # facets that leave the skin by less are merged: a lighter file. At .001 the merged ones turned 5 degrees instead of 4
 
@@ -246,24 +249,24 @@ def frame_on(line: Line, s: float, u: float, w: float, along: bool = True, mirro
     return seats.frame_at(p + u * n + np.array([0, 0, w]), n, t if along else (0., 0., 1.))
 
 
-def _stone(shape: str, size: tuple, frame: np.ndarray, level: float, material: str) -> export.Stone:
+def _stone(shape: str, size: tuple, frame: np.ndarray, level: float, material: str, extra: dict) -> export.Stone:
     at = frame[:3, 3] + frame[:3, 2] * level
     return export.Stone(shape, size, tuple(map(float, at)), tuple(map(float, frame[:3, 2])), 'bezel',
-                        tuple(map(float, frame[:3, 0])), material=material)
+                        tuple(map(float, frame[:3, 0])), material, extra)
 
 
 def cabochon_cut(size: tuple, frame: np.ndarray) -> m3d.Manifold:
-    """An oval stone's flat seat with room all round it (seats.FLAT_FIT; seats.cabochon_seat cuts none) and a light hole."""
-    plan = m3d.CrossSection([export._outline('oval', *size, 160).tolist()])
+    """A cushion's flat seat with room all round it (seats.FLAT_FIT; seats.cabochon_seat cuts none) and a light hole."""
+    plan = m3d.CrossSection([export._outline('cushion', *size, 160).tolist()])
     light = m3d.Manifold.extrude(plan.scale((seats.RULES['hole_ratio'],) * 2), seats.RIM_BELOW + .1).translate((0, 0, -seats.RIM_BELOW))
-    return union([seats.place(light, frame), seats.place(seats.flat_seat_cutter('oval', *size, 3.), frame)])
+    return union([seats.place(light, frame), seats.place(seats.flat_seat_cutter('cushion', *size, 3.), frame)])
 
 
 def cabochon(line: Line, s: float, w: float, size: tuple, material: str, top: float, along: bool = True) -> Seat:
     """A cabochon in solid gold whose face, at `top`, lies over the stone's edge: no collet of its own."""
     hold = seats.CABOCHON_IN_BEZEL * export.CABOCHON_DOME * size[1]
     frame = frame_on(line, s, top - hold, w, along, mirror=s < 0)
-    return Seat(m3d.Manifold(), cabochon_cut(size, frame), _stone('cabochon', size, frame, 0., material))
+    return Seat(m3d.Manifold(), cabochon_cut(size, frame), _stone('cabochon', size, frame, 0., material, {'outline': 'cushion'}))
 
 
 def flat_stone(line: Line, s: float, w: float, outline: str, size: tuple, wall: float, top: float, turn: float = 0.0,
@@ -279,11 +282,11 @@ def flat_stone(line: Line, s: float, w: float, outline: str, size: tuple, wall: 
     # full wall round the stone's edge, then rounded in to a thin lip
     rings = [m3d.Manifold.extrude(plan.offset(w, m3d.JoinType.Round, 2., 64), h).translate((0, 0, z))
              for w, z, h in ((wall, -seats.RIM_BELOW, seats.RIM_BELOW + LIP - .32), (wall - .06, LIP - .2, .05), (LIP_WALL, LIP - .02, .02))]
-    boss = m3d.Manifold.batch_hull(rings)
+    boss = seats.place(m3d.Manifold.batch_hull(rings), frame) if wall else m3d.Manifold()       # none: the plate's own gold holds it
     light = m3d.Manifold.extrude(plan.scale((.5, .5)), 3.0).translate((0, 0, -2.9))
     cut = union([seats.place(m, frame) for m in (light,)] + [seats.place(seats.flat_seat_cutter(outline, *size, 3.0), frame)])
     extra = {'dome_mm': dome, 'outline': outline, 'table': .62}
-    return Seat(seats.place(boss, frame), cut, export.Stone('cabochon', size, tuple(map(float, frame[:3, 3] + .01 * n)), tuple(map(float, n)),
+    return Seat(boss, cut, export.Stone('cabochon', size, tuple(map(float, frame[:3, 3] + .01 * n)), tuple(map(float, n)),
                                                             'bezel', tuple(map(float, frame[:3, 0])), 'cz', extra))
 
 
@@ -294,7 +297,7 @@ def ruby_cells(line: Line, mid: float, count: int, pitch: float, size: tuple, al
     ends = (np.arange(count + 1) - count / 2) * pitch
     ends = np.r_[ends[0] - .35, ends, ends[-1] + .35]                  # the end bars run on into the neck rings: no slit there
     for s in outer_s(line, mid, ends):
-        bar = m3d.Manifold.cube((RIM if along else ARM_BAR, RAIL_OUT - RAIL_IN - .1, 1.0), center=True)
+        bar = m3d.Manifold.cube((BAR, RAIL_OUT - RAIL_IN - .1, 1.0), center=True)
         bars.append(both(seats.place(bar, frame_on(line, s, TOP - .5, (RAIL_IN + RAIL_OUT) / 2, mirror=s < 0))))
     for w in ((RAIL_IN + RAIL_OUT) / 2, -(RAIL_IN + RAIL_OUT) / 2):
         seats_ += [cabochon(line, s, w, size, 'ruby_cz', FIELD, along=along) for s in at]
@@ -305,10 +308,12 @@ def lozenges(line: Line, mid: float, count: int, pitch: float, half: float, ston
     """(plates that bridge the rails corner to corner, their seats)."""
     plates, seats_ = [], []
     outline = m3d.CrossSection([[(half, 0), (0, LOZENGE_W), (-half, 0), (0, -LOZENGE_W)]]).offset(.12, m3d.JoinType.Round, 2., 32)
+    floor = outline.offset(-LOZENGE_RIM, m3d.JoinType.Miter, 4.).offset(-.1, m3d.JoinType.Round, 2., 32).offset(.1, m3d.JoinType.Round, 2., 32)
+    plate = m3d.Manifold.extrude(outline, LOZENGE_TOP - LOZENGE_LOW) - m3d.Manifold.extrude(floor, 1.).translate((0, 0, LOZENGE_FLOOR - LOZENGE_LOW))
     for s in outer_s(line, mid, (np.arange(count) - (count - 1) / 2) * pitch):
         frame = frame_on(line, s, LOZENGE_LOW, 0., mirror=s < 0)
-        plates.append(seats.place(m3d.Manifold.extrude(outline, LOZENGE_TOP - LOZENGE_LOW), frame))
-        seats_.append(flat_stone(line, s, 0., 'princess', (stone, stone), .4, LOZENGE_TOP + .12, math.pi / 4, .75))
+        plates.append(seats.place(plate, frame))
+        seats_.append(flat_stone(line, s, 0., 'princess', (stone, stone), 0., LOZENGE_FLOOR, math.pi / 4, .75))
     return plates, seats_
 
 
@@ -474,14 +479,16 @@ def screw(x: float, y: float, start: float, end: float, plain: float, d: float, 
     return tuple(seats.trimesh_to_manifold(m).translate((float(x), float(y), 0)) for m in (pin, hole))
 
 
-def hinge_pin(line: Line, side: str) -> tuple[m3d.Manifold, m3d.Manifold]:
-    """(pin with its front flower, back flower): the pin goes in from the front, the back flower, flat, goes over its end, and the
-    end is peened on it as the flower's middle. A riveted hinge: nothing to work loose, and the pin still turns."""
+def hinge_pin(line: Line, side: str) -> tuple[m3d.Manifold, m3d.Manifold, m3d.Manifold]:
+    """(wire, front flower, back flower). The front flower is cast with a blind hole and soldered on the wire; the two go in from
+    the front; the back flower, flat, goes over the wire's end, which is peened on it as the flower's middle. A riveted hinge:
+    nothing to work loose, and the pin still turns."""
     x, y = hinge_at(line)[:2] * ((-1 if side == 'left' else 1), 1)
     face = KNUCKLE_Z + .34                                   # cast in one go with nothing touching: 0.3
-    front = union([cylinder_z(x, y, PIN_D / 2, -FLOWER_Z - .1, face + .1), cylinder_z(x, y, 1.45, face, FLOWER_Z),
-                   ball((x, y, FLOWER_Z + .35), 2.1), *petals((x, y, FLOWER_Z), 1.55)])
+    wire_ = cylinder_z(x, y, PIN_D / 2, -FLOWER_Z - .1, PIN_TOP)
+    front = union([cylinder_z(x, y, 1.45, face, FLOWER_Z), ball((x, y, FLOWER_Z + .35), 2.1), *petals((x, y, FLOWER_Z), 1.55)])
     peened = m3d.Manifold.cylinder(PEENED[1], PEENED[0] / 2, PEENED[0] / 2 - .2, 72).mirror((0, 0, 1)).translate((x, y, -FLOWER_Z - .02))
     round_ = lambda r, k: (x + r * math.cos(k * math.pi / 4), y + r * math.sin(k * math.pi / 4))
     back = union([cylinder_z(x, y, 1.75, -FLOWER_Z, -face), *(cylinder_z(*round_(1.65, k), .6, -FLOWER_Z, -face) for k in range(8))])
-    return union([front, peened]), back - cylinder_z(x, y, PIN_HOLE / 2, -14, 0)
+    return (union([wire_, peened]), front - cylinder_z(x, y, PIN_D / 2 + SOLDER_MM, face - 1, PIN_TOP + SOLDER_MM),
+            back - cylinder_z(x, y, PIN_HOLE / 2, -14, 0))

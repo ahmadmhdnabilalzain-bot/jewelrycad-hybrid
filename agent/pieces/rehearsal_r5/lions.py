@@ -16,7 +16,9 @@ from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import distance_transform_edt, gaussian_filter, gaussian_filter1d, map_coordinates
 from scipy.spatial import cKDTree
 
+import seats
 from bench import checklist, crevices
+from bench import clay as mesh_clay
 
 LENGTH = 7.2                 # neck ring to snout (photo _1)
 HALF_W = 4.04                # the head's middle from the bangle's
@@ -30,7 +32,7 @@ SILL_UP = .45                 # how much higher than the feet touch: the bar bet
 BLUR = .02                   # over the grid at the end: .036 rolled the ridges too
 VALLEY = .07                 # radius of every valley's floor: unseen, and wide enough for a printer (0.17 at half depth, before 0.11)
 THIN_FROM = (1.6, -1.6)       # along, up: where a light head's wall begins to thin, over 1.2 mm
-FACETS_MM = .001            # facets that leave the skin by less are merged
+FACETS_MM = .0005           # facets that leave the skin by less are merged
 
 
 def _smin(x, y, k):
@@ -131,23 +133,35 @@ class Clay:
         self.add(self.balls(c + (proud - size / 2) * n, size / 2), .04)
 
     def round_valleys(self, radius: float) -> None:
-        """Every valley filled up to where a ball of `radius` rests; ridges stay as they are. Polish and investment get no
-        further in, and a printer needs a floor as wide as two of its pixels."""
-        from skimage.measure import marching_cubes
-        reach = radius + 2 * STEP
-        skin = marching_cubes(self.f, 0.)[0] * STEP + LOW
-        near = np.argwhere((self.f > 0) & (self.f < 1.5 * reach))
-        out, _ = cKDTree(skin).query(near * STEP + LOW, distance_upper_bound=2 * reach, workers=-1)
-        away = np.where(self.f > 0, np.maximum(self.f, reach), -reach)
-        away[tuple(near.T)] = np.minimum(out, 2 * reach)
-        rests = marching_cubes(away, radius)[0] * STEP + LOW                # where the ball's middle can be, at the nearest
-        band = near[out < radius]
-        far, _ = cKDTree(rests).query(band * STEP + LOW, workers=-1)
-        at = tuple(band.T)
-        self.f[at] = np.minimum(self.f[at], radius - far)
+        _round_valleys(self.f, LOW, radius)
 
     def solid(self) -> m3d.Manifold:
         return _solid(gaussian_filter(self.f, BLUR / STEP))
+
+
+def _round_valleys(f: np.ndarray, low, radius: float) -> None:
+    """Every valley filled up to where a ball of `radius` rests; ridges stay as they are. Polish and investment get no
+    further in, and a printer needs a floor as wide as two of its pixels."""
+    from skimage.measure import marching_cubes
+    reach = radius + 2 * STEP
+    skin = marching_cubes(f, 0.)[0] * STEP + low
+    near = np.argwhere((f > 0) & (f < 1.5 * reach))
+    out, _ = cKDTree(skin).query(near * STEP + low, distance_upper_bound=2 * reach, workers=-1)
+    away = np.where(f > 0, np.maximum(f, reach), -reach)
+    away[tuple(near.T)] = np.minimum(out, 2 * reach)
+    rests = marching_cubes(away, radius)[0] * STEP + low                    # where the ball's middle can be, at the nearest
+    band = near[out < radius]
+    far, _ = cKDTree(rests).query(band * STEP + low, workers=-1)
+    at = tuple(band.T)
+    f[at] = np.minimum(f[at], radius - far)
+
+
+def rounded(solid: m3d.Manifold, radius: float) -> m3d.Manifold:
+    """Forms laid against each other, run together as solder does: each valley's floor round, the ridges as they are."""
+    here = mesh_clay._from_mesh(seats.manifold_to_trimesh(solid), STEP, None)
+    f, low = np.pad(np.asarray(here.field, float), 8, mode='edge'), np.asarray(here.lo, float) - 8 * STEP
+    _round_valleys(f, low, radius)
+    return _solid(gaussian_filter(f, BLUR / STEP), low)
 
 
 def _combed(v: np.ndarray, tri: np.ndarray, rounds: int = 6) -> np.ndarray:
@@ -164,17 +178,17 @@ def _combed(v: np.ndarray, tri: np.ndarray, rounds: int = 6) -> np.ndarray:
     return v
 
 
-def _solid(f: np.ndarray) -> m3d.Manifold:
+def _solid(f: np.ndarray, low=LOW) -> m3d.Manifold:
     from skimage.measure import marching_cubes
     f[[0, -1]] = f[:, [0, -1]] = f[:, :, [0, -1]] = 1.0
     v, tri, _, _ = marching_cubes(f, 0.0, spacing=(STEP,) * 3, gradient_direction='ascent')
     v = _combed(v, tri)
-    out = m3d.Manifold(m3d.Mesh(np.asarray(v + LOW, np.float32), np.ascontiguousarray(tri[:, ::-1], np.uint32)))
+    out = m3d.Manifold(m3d.Mesh(np.asarray(v + low, np.float32), np.ascontiguousarray(tri[:, ::-1], np.uint32)))
     if out.status() != m3d.Error.NoError:
-        raise ValueError(f'the lion head does not close: {out.status()}')
+        raise ValueError(f'the form does not close: {out.status()}')
     whole = max(out.decompose(), key=lambda m: m.volume()) if out.volume() > 0 else None
     if whole is None:
-        raise ValueError('the lion head is inside out')
+        raise ValueError('the form is inside out')
     return whole.simplify(FACETS_MM)
 
 
@@ -232,15 +246,12 @@ def _ear(c: Clay, s: int) -> None:
     tilt = _turn((1, 0, 0), s * 12)
     cup = c.ellipsoid((1.85, 2.3, s * 3.3), (1.25, 2.3, 1.2), tilt)
     c.add(cup, .15)
-    _rod(c, [(2.1, 3.6, s * 3.55), (2.25, 4.75, s * 3.85)], (.75, .22), .35)             # drawn out to a tip
+    for f in np.linspace(-1, 1, 5) if s > 0 else ():                                     # a shell: five flutes fanning from the foot to a
+        _rod(c, [(1.85 + .2 * f, 1.5, 4.05), (1.8 + .62 * f, 3.1, 4.45), (1.85 + 1.08 * f, 4.55 - .3 * f * f, 4.3)], (.22, .3, .34), .09)     # scalloped rim
+    if s < 0:
+        _rod(c, [(2.1, 3.6, s * 3.55), (2.25, 4.75, s * 3.85)], (.75, .22), .35)         # the one against its twin: drawn out to a tip
     hollow = np.linspace((3.0, 3.35, s * 3.0), (2.85, 4.3, s * 3.55), 30)
     c.cut(c.balls(hollow, np.interp(np.linspace(0, 1, 30), (0, .4, 1), (.45, .6, .2))), .15)
-    if s < 0:
-        return
-    for k in range(5):                                                                   # ribs, fanning from the foot
-        f = (k - 2) / 2
-        c.roll([(1.75 + .42 * f, 1.25 + .1 * abs(f), 4.4), (1.65 + .68 * f, 2.7, 4.5), (1.75 + .55 * f, 4.15 - .3 * abs(f), 4.2)],
-               .13, .05, .05, dig=True, ends=(.7, .7))
 
 
 def _flank(c: Clay) -> None:

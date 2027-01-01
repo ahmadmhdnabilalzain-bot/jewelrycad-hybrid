@@ -34,8 +34,22 @@ INNER_MM = 55.0
 
 # castability, the worst count on each casting over every grid pose; no more than 16 are allowed. Arms of the standard weight: under 8
 FEEDERS = {name: f'Feeders, at most, for each casting: crown {crown}, left arm {left}, right arm {right}, clasp box 12 (the limit is 16; '
-                 f'our advice, not measured: feed the box at its floor), clasp tongue 4, each flower 1.'
+                 f'our advice, not measured: feed the box at its floor), clasp tongue 4, each flower 1, each end bar 4, one of them at the thick ball behind, where the rope meets the cross rail.'
            for name, crown, left, right in (('standard', 11, 7, 7), ('light', 12, 14, 15))}
+
+
+# the bench's order of work, for this piece
+WORK = (
+    'Work 1, clean: cut the feeders off, clean every casting, lay all parts together dry. Tap M1.2 x 0.25 in the plain 0.95 mm hole of each end bar: the thread is not cast.',
+    'Work 2, hinge pins: 2.0 mm hard 18k wire; solder a cast front flower on one end of each.',
+    'Work 3, chains: hang the end rings of the four left strands on the left end bar and the clasp box, of the four right ones on the right end bar and the clasp tongue; solder every ring shut. This is the last soldering on the clasp.',
+    'Work 4, harden the clasp box, with its chains on: NOT optional. Its spring is the front strip of its floor; as cast it stays bent at the first opening. Order an 18k yellow alloy that can be age hardened; heat and time from the alloy maker\'s sheet. No soldering and no heat on the box afterwards, repairs included.',
+    'Work 5, polish. The box is cored from the wrist side through three openings, outer walls 1.0 mm; their edge at the skin is broken 0.2 mm: keep it smooth, no sharp edge on the wrist.',
+    'Work 6, blacken the recesses, as on the old bangle: the floors round the stones and the hollows of the heads; then polish the raised bars, rims and ridges bright again.',
+    'Work 7, hinges: push each pin in from the front through the six knuckles, lay the cast back flower over its end and peen the end over it, cold; the arm must still fall by its own weight.',
+    'Work 8, set the stones, after hardening and riveting: cubic zirconia. Ruby cabochons: rub the gold of the cell\'s floor over the edge all round. White stones: the same in the lozenges, the bezel\'s lip on the heads.',
+    'Work 9, end bars: hold each over the end of its arm, push its screw in from behind and turn it into the coil.',
+    'To open: press the tab beside the box towards the wrist and draw the bar out. The spring wears with use: look at it at every service.')
 
 
 def castings(version: str) -> tuple[list, list, list, list]:
@@ -45,15 +59,16 @@ def castings(version: str) -> tuple[list, list, list, list]:
     right, right_stones = body.arm_casting(line, walls, 'right')
     left, left_stones = body.arm_casting(line, walls, 'left')
     lock = clasp.build_clasp()
-    strands, strand_links = chains.build_chains()
-    parts = [('arc', arc), ('arm_left', left), ('arm_right', right), *lock.parts]
+    bars, strands, strand_links = chains.build_chains()
+    parts = [('arc', arc), ('arm_left', left), ('arm_right', right), *lock.parts, *bars]
     pins = []
     for side in ('left', 'right'):
-        pin, flower = body.hinge_pin(line, side)
+        pin, front, back = body.hinge_pin(line, side)
         pins.append((f'pin_{side}', pin))
-        parts.append((f'flower_{side}', flower))             # cast; the pin is wire with the same flower soldered on its front
+        parts += [(f'flower_front_{side}', front), (f'flower_back_{side}', back)]
     # the riveted pin and the arm's knuckles between the crown's keep all of a hinge together
-    links = [('arc', f'{what}_{side}') for side in ('left', 'right') for what in ('pin', 'flower', 'arm')]
+    links = [link for side in ('left', 'right') for link in (('arc', f'arm_{side}'), ('arc', f'pin_{side}'),
+             (f'pin_{side}', f'flower_front_{side}'), (f'pin_{side}', f'flower_back_{side}'))]
     hardware = [*pins, *strands, *lock.hardware]
     return parts, hardware, [*links, *strand_links, *lock.links], [*arc_stones, *left_stones, *right_stones, *lock.stones]
 
@@ -70,14 +85,41 @@ def hinges(parts: list, hardware: list) -> list:
 
 
 def screws() -> tuple[list, list]:
-    """(closures.Closure of each thread, closures.Pin of each pin: the way it comes out)."""
-    threads, pins = [], []
+    """(closures.Closure of the clasp and of each thread, closures.Pin of each pin: the way it comes out)."""
+    threads, pins = [clasp.declared()], []
     for side in ('left', 'right'):
         pin, nut = f'barpin_{side}', f'endbar_{side}'
         threads.append(closures.Closure(f'screw of {nut}', (nut,), holds='thread', thread=closures.Thread(
             pin, nut, body.BAR_PITCH, tuple(float(v) for v in chains.ARM_END[side]), (0., 0., 1.))))
-        pins += [closures.Pin(pin, (0., 0., -1.)), closures.Pin(f'pin_{side}', (0., 0., 1.), formed='in')]
+        pins += [closures.Pin(pin, (0., 0., -1.)), closures.Pin(f'pin_{side}', (0., 0., 1.), formed='in', ends=(f'flower_front_{side}', f'flower_back_{side}'))]
     return threads, pins
+
+
+def bought() -> list[dict]:
+    """What is not cast, so that it can be ordered: wire, screws and chain."""
+    gold = {'karat': 18}
+    sizes = [(side, i + 1, *chains.strand_size(side, i)) for side in ('left', 'right') for i in range(4)]
+    wire = body.PIN_TOP + body.FLOWER_Z + .1
+    screw = chains.BOSS_Z[1] - .45 - chains.PIN_BACK
+    return [{'item': 'hinge pin wire', 'spec': f'18k yellow, hard, {body.PIN_D:.1f} mm round, {wire + 1.5:.1f} mm long', 'qty': 2, **gold,
+             'note': f'{wire:.1f} mm stay, 1.5 mm are for the rivet head'},
+            {'item': 'end bar screw', 'spec': f'18k yellow, M{body.BAR_PIN_D} x {body.BAR_PITCH}, {screw:.1f} mm long, round head 1.9 mm', 'qty': 2, **gold,
+             'note': 'turned to measure'},
+            *({'item': 'rolo chain', 'spec': f'18k yellow, {chains.WIRE:.1f} mm wire, links {chains.LINK_OD:.1f} mm outside, {n} links, {long:.1f} mm from rail to rail',
+               'qty': 1, **gold, 'note': f'{side} strand {i}; an end ring {chains.END_OD:.1f} mm outside at each end, same wire'} for side, i, n, long in sizes)]
+
+
+def as_cast(parts: list) -> tuple:
+    """Every part as it is poured: where it lies; the end bars' screw holes plain, for the bench to tap."""
+    out = []
+    for name, m in parts:
+        if name.startswith('endbar_'):
+            side = name.removeprefix('endbar_')
+            thread = (f'thread M{body.BAR_PIN_D} x {body.BAR_PITCH}, tapped at the bench', seats.manifold_to_trimesh(chains.tapped(side)))
+            out.append((name, seats.manifold_to_trimesh(chains.end_bar(side)[2]), 1, (thread,)))
+        else:
+            out.append((name, seats.manifold_to_trimesh(m)))
+    return tuple(out)
 
 
 def read_stones(stones: list) -> list:
@@ -91,7 +133,8 @@ def build(photo: Path, light: bool = False) -> Piece:
     lock = clasp.build_clasp()
     threads, pins = screws()
     assembly = model.Piece('bangle_hinged', parts, size_mm=INNER_MM, target_mm=INNER_MM, stones=stones,
-                           hardware=hardware, links=links, hinges=hinges(parts, hardware), closures=threads, pins=pins)
+                           hardware=hardware, links=links, hinges=hinges(parts, hardware), closures=threads, pins=pins, bought=bought(),
+                           castings=tuple((name,) for name, _ in parts))
     metal = seats.join([(seats.manifold_to_trimesh(m), (0., 0., 0.)) for _, m in parts])
     order = checklist.Order('bracelet', '18k', 'yellow', bodies=len(parts), bangle=True, design='rehearsal_r5',
                             stone='cz')
@@ -101,14 +144,8 @@ def build(photo: Path, light: bool = False) -> Piece:
                  [final_check.ReadStones('centre', 'cabochon', len(lock.stones), max(lock.stones[0].dims)),
                   *read_stones(stones[:-len(lock.stones)])],
                  findings=tuple((name, seats.manifold_to_trimesh(m)) for name, m in hardware),
-                 assembly=assembly,
-                 remarks=('Hinge pins: 2.0 mm hard 18k wire with a second cast flower soldered on its front end. Push each in from the front through the six knuckles, lay the cast back flower over its end and peen the end; the arm must still fall by its own weight.',
-                          'Clasp box: age hardening is NOT optional. Its spring is the front strip of its floor; as cast it stays bent at the first opening. Order an 18k yellow alloy that can be age hardened; heat and time from the alloy maker\'s sheet. All soldering first, then harden, then polish; no soldering and no heat on the box afterwards, repairs included. Set the stones after hardening.',
-                          'The box is cored from the wrist side through three openings, outer walls 1.0 mm. Their edge at the skin is broken 0.2 mm in the model: keep it smooth when polishing, no sharp edge on the wrist.',
-                          'To open: press the tab beside the box towards the wrist and draw the bar out. The spring wears with use: look at it at every service.',
-                          'End bars: hold the stirrup over the end of the arm, push its pin in from behind and screw it into the coil.',
-                          'Chains and end bars are bought; assemble after casting.',
-                          'Cubic zirconia, set after casting: the ruby cabochons in flat gold, rub the gold of the cell over each edge; the white stones in their bezels.', FEEDERS['light' if light else 'standard']),
+                 assembly=assembly, castings=as_cast(parts),
+                 remarks=(*WORK, FEEDERS['light' if light else 'standard']),
                  built=())
 
 
