@@ -18,8 +18,8 @@ from pathlib import Path
 import manifold3d as m3d
 import numpy as np
 import shapely
-from scipy.interpolate import CubicHermiteSpline, LinearNDInterpolator, PchipInterpolator, splev, splprep
-from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates, maximum_filter1d
+from scipy.interpolate import CubicHermiteSpline, PchipInterpolator, splev, splprep
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, grey_closing, map_coordinates, maximum_filter1d
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
@@ -72,10 +72,11 @@ STONE_GAP = 0.05                                # this between two girdles
 RIM = 0.10                                      # the ribbon's rim over the girdles: tables stand just proud of it
 RIBBON_T = 0.95                                 # its outline's height to its underside, which is hidden
 LIP = 0.23                                      # the border over the seats' face, one height all round: 0.06 to 0.11 over the girdles
-SCALLOP, SCALLOP_LOW, SCALLOP_WALL = 0.09, 0.06, 0.07            # photo: round every stone the border is cut down this wide, to this far
-                                                # under the girdle's upper edge, with a steep wall and a crisp edge
+SCALLOP, SCALLOP_LOW, SCALLOP_WALL = 0.09, 0.02, 0.07            # photo: round every stone the border is cut down this wide, to this far
+                                                # under the girdle (its seat runs out on that floor without a ledge), with a steep wall and a crisp edge
 SCALLOP_ROOM = (0.15, 0.24)                     # girdle to outline: under the first no scallop, from the second on the whole one
 ARM_HALF, ARM_SIDE = 0.09, 0.06                 # between two scallops the border reaches in to the bead: half this arm's flat, its sides
+CARVE_BALL = 0.10                               # no corner of the carving is tighter than this: smaller ones print as pits
 RIM_ROUND = 0.10                                # the border's outer edge
 BESIDE = (0.15,) * 6, (0.15, 0.15, 0.15, 0.11, 0.09, 0.15)      # metal above and below every girdle, less where the photo looks past it
 BEAD_LIP, CALMLY = 0.0, 1.20                    # metal beside every pin: none, it stands flush. On the photo the end stones reach the
@@ -125,12 +126,13 @@ BEAD_D, FOOT_D, FOOT_HIGH = 0.25, 0.34, 0.24     # after setting: the beading to
                                                 # holds the stone; its edge stands this high
 BEAD_HIGH = 0.42                                # over the seat (seats.RULES bead_height_min 0.40)
 END_TURN, END_BITE = (30.0, 31.0), 0.115                         # degrees: the photo's end beads leave 177 of their stone bare, it could slide out
-OPEN_BITE, END_OPEN, OPEN_HIGH, DROP = 0.03, 0.08, 0.46, 0.02   # as cast the beads stand up beside the stones: 0.26 of each is left when the
+OPEN_BITE, END_OPEN, OPEN_HIGH, DROP = 0.03, 0.08, 0.442, 0.02   # as cast the beads stand up beside the stones: 0.26 of each is left when the
                                                 # way in for the stones (this wider than the girdle) is cut, 0.25 is the floor
 BEAD_BITE = 0.10                                # a bead's foot reaches this far over a girdle
 END_BEADS_PX = [(1080, 1200), (1740, 1313)]
 SEAT_ROOM = 0.015                                # mm the seat stands off the girdle's middle
 FILLET = 0.12
+PIN_FOOT = 0.05                                 # the same round a pin's foot
 STEP = 0.026                                    # the grid
 SOFT = 2.1                                      # 2 = a circle
 CALM = 0.012                                    # an outline may leave its read points by this much, about 1.4 px
@@ -548,7 +550,7 @@ def carved(cam, face: Arch, line) -> Relief:
     on, girdles = seat_face(face), stone_frames(face)
     stones = np.array([(*on.read(f[:3, 3])[:2], d) for f, d in zip(girdles, STONE_D)])
     beads = np.array([on.read(f[:3, 3])[:2] for f in bead_frames(cam, face, girdles)])
-    upper = np.array([seats.girdle_top(d) for d in STONE_D])
+    girdle = np.array([seats.girdle_height(d) for d in STONE_D])
     low, step = line.min(0) - 0.1, 0.01
     s, v = (np.arange(a, b, step) for a, b in zip(low, line.max(0) + 0.1))
     q = np.stack(np.meshgrid(s, v, indexing='ij'), -1).reshape(-1, 2)
@@ -558,7 +560,7 @@ def carved(cam, face: Arch, line) -> Relief:
     off = np.array([np.hypot(q[:, 0] - a, q[:, 1] - b) - d / 2 for a, b, d in stones])
     room = np.maximum(off.min(0), 0) + deep                            # the border's width here, girdle to outline
     wide = ease((room - SCALLOP_ROOM[0]) / (SCALLOP_ROOM[1] - SCALLOP_ROOM[0]))
-    cut = np.array([(1 - ease((o - SCALLOP * wide) / SCALLOP_WALL)) * np.where(o > 0, wide, 1) * (LIP - u + SCALLOP_LOW) for o, u in zip(off, upper)]).max(0)
+    cut = np.array([(1 - ease((o - SCALLOP * wide) / SCALLOP_WALL)) * np.where(o > 0, wide, 1) * (LIP - g + SCALLOP_LOW) for o, g in zip(off, girdle)]).max(0)
     for k, at in enumerate(beads):
         if k < 10:
             pair = stones[k // 2:k // 2 + 2, :2]
@@ -572,7 +574,12 @@ def carved(cam, face: Arch, line) -> Relief:
         cut *= ease((side - ARM_HALF) / ARM_SIDE)
     high = LIP - cut
     near = np.sort(off, axis=0)[:2].sum(0)                            # a thin web between two stones would stand up as a blade
-    web = min(seats.girdle_height(d) for d in STONE_D) - np.clip(scallop.WEB - near, 0, scallop.WEB) / 2
+    web = girdle.min() - np.clip(scallop.WEB - near, 0, scallop.WEB) / 2
+    high = np.where(near < scallop.WEB, np.minimum(high, web), high)
+    k = np.arange(-round(CARVE_BALL / step), round(CARVE_BALL / step) + 1) * step
+    far = k[:, None] ** 2 + k[None] ** 2
+    ball = np.where(far <= CARVE_BALL ** 2, np.sqrt(np.maximum(CARVE_BALL ** 2 - far, 0)) - CARVE_BALL, 0)
+    high = grey_closing(high.reshape(len(s), len(v)), footprint=far <= CARVE_BALL ** 2, structure=ball).ravel()
     high = np.where(near < scallop.WEB, np.minimum(high, web), high)
     drop = np.maximum(RIM_ROUND - deep, 0)
     high -= RIM_ROUND - np.sqrt(np.maximum(RIM_ROUND ** 2 - drop ** 2, 0))
@@ -692,6 +699,12 @@ def settings(cam, face: Arch, cast: bool):
     else:
         pin = m3d.Manifold.revolve(m3d.CrossSection([pressed().tolist()]), 96)
     sets[0].retainers += [seats.place(pin, standing(f)) for f in bead_frames(cam, face, girdles, cast)]
+    if cast:                                                          # a pin's foot runs out into the border: a sharp corner round it neither prints nor polishes
+        a, r = np.linspace(0, np.pi / 2, 9), CAST_D / 2
+        side = np.stack([r + PIN_FOOT * (1 - np.sin(a)), LIP + PIN_FOOT * (1 - np.cos(a))], 1)
+        foot = m3d.Manifold.revolve(m3d.CrossSection([np.vstack([[(0, 0), (r + PIN_FOOT, 0)], side, [(0, LIP + PIN_FOOT)]]).tolist()]), 96)
+        rooms = m3d.Manifold.batch_boolean([c for one in sets for c in one.cutters], m3d.OpType.Add)
+        sets[0].retainers += [seats.place(foot, standing(f)) - rooms for f in bead_frames(cam, face, girdles, True)]
     return sets
 
 
@@ -727,7 +740,7 @@ def castings(cam, step: float = STEP, light: bool = False):
     return finished(True), gems, finished(False)
 
 
-SETTER = ('The twelve beads are NOT closed: they are cast as short open pins, 0.36 mm across and 0.29 to 0.34 mm over the stones\' edges. Put each stone '
+SETTER = ('The twelve beads are NOT closed: they are cast as short open pins, 0.36 mm across and 0.27 to 0.32 mm over the stones\' edges. Put each stone '
           'in, press its pins over its edge, then round each with a beading tool of 0.25 mm. Cut the seat into a pin no deeper than 0.1 mm. '
           'The pictures named "as set" show the ring after this work, those named "as cast" the file you get.',
           'Start with the 1.30 stone: its pins stand lowest over the stone.',

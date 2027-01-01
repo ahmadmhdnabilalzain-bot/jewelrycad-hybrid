@@ -671,9 +671,9 @@ def rosette() -> list:
         x = np.linspace(0, 1, 30)[:, None]                 # on edge: 0.26 by 0.40, rule: no wall under 0.25; so that daylight stays between them
         side = np.cos(w) * b - np.sin(w) * a
         parts.append(flat_wire(at(.1, w, .05) * (1 - x) + at(1.04, w, -.07) * x, 0 * x + .13 * side, 0 * x + .20 * n))
-        parts.append(ball(at(.58, w, .24), .10))
+        parts.append(ball(at(.64, w, .22), .127))                         # photo about 0.2; rule: 0.25
         if k % 2 == 0:
-            parts.append(ball(at(.84, w, .18), .165))
+            parts.append(ball(at(.87, w, .18), .165))
     return parts
 
 
@@ -694,6 +694,7 @@ def ties(g: Gallery) -> list:
     parts = [tube(np.array([p, near(p)]), .17) for p in pts]
     parts.append(tube(np.array([U[0], np.array(CURVES['scroll1'])[5]]), .16))
     parts.append(tube(np.array([S[4], [7.35, -4.35, 8.75]]), .16))
+    parts.append(ball(np.array([5.71, -5.02, 9.57]), .17))             # the nick between petal and wire closes to a film there: a full drop of metal
     return parts
 
 
