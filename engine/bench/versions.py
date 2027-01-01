@@ -46,6 +46,9 @@ SCOOP_POINTS = 20000         # on the lighter mesh, about half of them on the sc
 FACE_UP = ('brooch', 'cufflinks', 'tie_bar', 'head_ornament')      # built face +Z, the back behind (cad.dress)
 MIN_SAVING = 0.01          # under 1 % the offer says the light version saves very little; it is still made (founder, row 122)
 LEAST_SAVED_MM3 = 0.65     # about 0.01 g of 18k: less than a sheet can name is no saving at all
+# what the order says where no lighter version can be made: an answer, not a fault
+NOTHING_LIGHTER = 'nothing to take out without it being seen or too thin'
+NOTHING = 'nothing to take out'
 # Estimates, never measurements. Both sources are confidence L in knowledge/expert/metals_casting.
 POLISH_LOSS = (0.015, 0.0225, 0.03)  # low, typical, high share of the cast weight (casting_rules cast.finish.loss_polish)
 FEEDERS = (1.0, 1.2)       # sprue and button beside the piece, x its weight (vs_designer_files vs.tree_volume)
@@ -224,6 +227,15 @@ def _clear(folder: Path) -> None:
         shutil.rmtree(folder)
 
 
+def _as_standard(standard_rep: dict, out_dir: Path) -> dict:
+    """The light version where nothing can be taken out: the signed standard's own files, saying so."""
+    shutil.copytree(out_dir / 'standard', out_dir / 'lightweight')
+    files = {k: str(out_dir / 'lightweight' / Path(f).relative_to(out_dir / 'standard'))
+             for k, f in standard_rep['files'].items()}
+    return standard_rep | {'files': files, 'lightening': {'strategy': NOTHING, 'saved_g': 0.0, 'saved_pct': 0.0,
+                                                         'says': NOTHING_LIGHTER}}
+
+
 def stones_changed(standard, lighter) -> str | None:
     """What differs between the stones of the two versions, or None. Lighter means less gold behind the same design: a
     pave laid again on a thinner wall comes out with other stones, and is then another piece."""
@@ -260,6 +272,9 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
         if changed := stones_changed(piece.stones, lighter.stones):
             raise ValueError(f'versions.lightweight: {changed}. Lay the stones once and reuse the layout')
         saved = 1 - lighter.metal.volume / piece.metal.volume
+        # the builder handed the piece back unchanged: believed only where the checker's own hollowing finds nothing too
+        if abs(saved * piece.metal.volume) < 1e-3 and lighter_metal(piece)[0] is None:
+            return _as_standard(standard_rep, Path(out_dir)), None
         if saved * piece.metal.volume < LEAST_SAVED_MM3:
             return None, f"the builder's lighter piece saves {100 * saved:.1f} % of the gold"
         if seen := shown_loss.find(piece, lighter):

@@ -15,6 +15,7 @@ from bench import versions  # noqa: E402
 from bench.camera import facing  # noqa: E402
 from bench.checklist import Order  # noqa: E402
 from bench.piece import Piece  # noqa: E402
+from jeweller import factory  # noqa: E402
 
 
 def band(r_out: float, width: float) -> Piece:
@@ -90,6 +91,29 @@ def test_a_small_saving_is_offered_and_said_and_a_bigger_piece_is_not(tmp):
     for worse in (heavy, band(10.55, 4.0)):                            # nothing comes out, or gold goes in
         rep, reason = versions.lightweight(heavy, {'castable': True}, tmp, lighter=worse)
         assert rep is None and 'saves' in reason, (rep, reason)
+
+
+def test_a_builder_that_can_take_nothing_out_ends_in_words_not_in_an_error(tmp):
+    """A station bracelet has no lighter build: the builder hands back the same piece. Where the checker's own hollowing
+    finds nothing either, the light version is the signed standard's own files and says so in words. Where it does find
+    gold, an unchanged piece is still refused."""
+    thin, heavy = band(9.9, 2.5), band(10.5, 4.0)
+    rep = versions.two_versions(thin, tmp, lighter=thin)
+    light, std = rep['lightweight'], rep['standard']
+    assert std['castable'] and light and rep['lightweight_reason'] is None, rep['lightweight_reason']
+    assert light['castable'] and light['grams'] == std['grams']
+    how = light['lightening']
+    assert how['says'] == versions.NOTHING_LIGHTER == 'nothing to take out without it being seen or too thin', how
+    assert how['saved_g'] == 0 and set(light['files']) == set(std['files'])
+    for key, path in light['files'].items():
+        assert Path(path).is_relative_to(tmp / 'lightweight') and Path(path).exists(), (key, path)
+        if Path(path).is_file():
+            assert Path(path).read_bytes() == Path(std['files'][key]).read_bytes(), key
+    page = factory.page(thin, std, light, None, '')
+    assert versions.NOTHING_LIGHTER in page and 'No lightweight version' not in page, page[:600]
+    assert versions.NOTHING_LIGHTER not in factory.page(thin, std, light | {'lightening': {'strategy': 'built lighter', 'says': 'saves 0.10 g'}}, None, '')
+    refused, reason = versions.lightweight(heavy, {'castable': True}, tmp / 'lazy', lighter=heavy)
+    assert refused is None and '0.0 %' in reason, ('a lazy build passed', reason)
 
 
 def test_the_reading_brings_the_designers_notes_and_changes_nothing_else(tmp):
