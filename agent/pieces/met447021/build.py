@@ -78,10 +78,10 @@ STONES = [
     ('petal 5', RUBY, -52, .95, .2, [(1203, 1402), (1220, 1400), (1238, 1403), (1250, 1414), (1266, 1432), (1282, 1449), (1298, 1466), (1299, 1484),
         (1294, 1506), (1278, 1520), (1256, 1523), (1236, 1520), (1222, 1508), (1208, 1492), (1194, 1472), (1184, 1454), (1182, 1436), (1186, 1418)],
         ((50, 0, 0), (-140, 0, 0))),                             # an oval table; the dark place at its upper right is a gap, no stone
-    ('petal 6', FLAT, -55, .8, .1, [(1088, 1506), (1100, 1488), (1118, 1481), (1138, 1484), (1154, 1500), (1170, 1530), (1188, 1554), (1198, 1567),
+    ('petal 6', FLAT, -55, .8, .1, [(1088, 1506), (1101, 1491), (1118, 1484), (1137, 1487), (1154, 1500), (1170, 1530), (1188, 1554), (1198, 1567),
         (1190, 1580), (1172, 1592), (1150, 1599), (1122, 1598), (1104, 1588), (1096, 1560), (1088, 1532)],
         ((35, 17, .55), (-65, 20, .55), (-160, 14, .75))),
-    ('petal 7', RUBY, -10, 1.3, 0, [(960, 1522), (985, 1517), (1008, 1520), (1030, 1533), (1042, 1555), (1046, 1580), (1038, 1603), (1022, 1616),
+    ('petal 7', RUBY, -10, 1.3, 0, [(960, 1524), (985, 1519), (1008, 1522), (1030, 1533), (1042, 1555), (1046, 1580), (1038, 1603), (1022, 1616),
         (1005, 1623), (980, 1619), (950, 1612), (932, 1599), (924, 1578), (927, 1550), (940, 1533)], ()),
     ('petal 8', FLAT, 65, .8, .1, [(838, 1505), (850, 1501), (862, 1513), (868, 1545), (858, 1570), (842, 1589), (826, 1602), (812, 1598), (800, 1585),
         (797, 1560), (802, 1535), (815, 1518)], ((-25, 24, .1), (158, 14, .5))),
@@ -108,8 +108,10 @@ CREST = [(0, 185), (12, 187), (22, 178), (30, 180), (40, 178), (50, 173), (60, 1
          (240, 181), (250, 172), (260, 166), (270, 164), (280, 168), (300, 168), (310, 177), (320, 185), (326, 181), (334, 190), (345, 190), (352, 186)]
 # its creases, one between every two flat facets as the black-and-white view shows them: where each lies, and how far it stands
 # over (+) or under the even slope at the crest, mm
-CREASES = [(8, -.1), (24, .08), (42, -.09), (57, .07), (72, -.1), (90, .08), (108, -.1), (124, .07), (142, -.08), (162, .09), (182, -.1), (196, .06),
-           (214, -.1), (233, .09), (250, -.09), (268, .07), (286, -.1), (304, .08), (324, -.1), (342, .07)]
+CREASES = [(8, -.04), (24, .04), (42, -.05), (57, .04), (72, -.05), (90, .05), (108, -.05), (124, .04), (142, -.04), (162, .05), (182, -.05), (196, .03),
+           (214, -.05), (233, .05), (250, -.05), (268, .04), (286, -.05), (304, .05), (324, -.05), (342, .04)]
+PRESSED_IN, PRESSED_WIDE = 0.1, 0.4     # each crease is a narrow fold this deep and this wide, and the edge draws in there
+DRAWN_IN = 0.16
 # the raised rounded rims over the three upper petals and round the bud, px along their crests
 ARCHES = {'petal 12': [(784, 1125), (782, 1085), (800, 1048), (842, 1033), (880, 1036), (905, 1052)],
           'petal 1': [(936, 1150), (924, 1095), (914, 1045), (927, 1020), (957, 1010), (987, 1008), (1020, 1012), (1040, 1034), (1043, 1085), (1044, 1145)],
@@ -138,7 +140,7 @@ COLLET_FOOT = 0.07                     # how much wider than its crest it stands
 ROOM = 0.32                            # a tray's rim stands at least this far off its stone, for the pusher
 ARCH_R, ARCH_TOP = 0.31, 0.16
 STEM_Z = -1.35
-LEAF_NECK = 0.5                        # how round a leaf runs into the bud and the flower
+LEAF_NECK, BUD_NECK = 0.5, 0.5         # how round a leaf runs into the flower, and the bud into the leaves and the flower
 EYE_R, EYE_WIRE = 1.52, size('cast ring wire')           # the ring cast on the bead: middle line's radius, wire
 EYE_AT = mm((980, 541))
 HANG_R, HANG_WIRE = 3.03, size('loose ring wire')          # the loose ring: middle line's radius, wire
@@ -296,6 +298,11 @@ def crest() -> Polygon:
     """The collar's pressed edge, seen from the front."""
     turn = np.linspace(0, 2 * np.pi, 720, endpoint=False)
     far = gaussian_filter(round_the_stone(CREST)(turn), 5, mode='wrap') / PX_PER_MM + 0.1             # its rounding takes about that much off again
+    at = np.radians(sorted(a for a, _ in CREASES))
+    at = np.r_[at[-1] - 2 * np.pi, at, at[0] + 2 * np.pi]
+    k = np.clip(np.searchsorted(at, turn) - 1, 0, len(at) - 2)
+    middle = 2 * (turn - at[k]) / (at[k + 1] - at[k]) - 1         # -1 and 1 at the creases: between them the edge bows out
+    far = far - DRAWN_IN * np.abs(middle) ** 2.5
     return Polygon(mm(OVAL[0]) + far[:, None] * np.stack([np.cos(turn), np.sin(turn)], 1))
 
 
@@ -333,13 +340,15 @@ class Collet:
         inside = chord(near)
         share = np.clip((far - inside) / (chord(out) - inside), -0.2, 1.3)
         side = np.sin(a) * far / (np.sin(a) * far + np.sin(b) * far + 1e-9)
-        return COLLET_LOW + (COLLET_TOP - COLLET_LOW) * share + ((1 - side) * up[k] + side * up[k + 1]) * np.clip(0.55 + 0.45 * share, 0.5, 1.05)
+        beside = far * np.sin(np.minimum(a, b))
+        fold = PRESSED_IN * np.maximum(1 - 2 * beside / PRESSED_WIDE, 0) * np.clip(0.5 + 0.5 * share, 0.5, 1)
+        return COLLET_LOW - fold + (COLLET_TOP - COLLET_LOW) * share + ((1 - side) * up[k] + side * up[k + 1]) * np.clip(0.55 + 0.45 * share, 0.5, 1.05)
 
     def distance(self, p: np.ndarray) -> np.ndarray:
         d, out, z = self.inner(p), self.outer(p), p[:, 2]
         x, y = p[:, 0] - self.middle[0], p[:, 1] - self.middle[1]
         turn, far = np.arctan2(y, x) % (2 * np.pi), np.hypot(x, y)
-        soft = 0.05 / np.maximum(far, 1.0)                       # the creases are 0.1 mm wide
+        soft = 0.03 / np.maximum(far, 1.0)                       # no crease is sharper than a tool leaves it
         top = np.mean([self._face((turn + s * soft) % (2 * np.pi), far) for s in (-1, 0, 1)], axis=0) + self.lift * lip(d)
         wall = (out - COLLET_SIDE * (COLLET_TOP - z)) / np.hypot(1, COLLET_SIDE)
         return smooth_max(smooth_max((z - top) / np.hypot(1, 0.5), wall, 0.14), self.foot - z, 0.05)
@@ -475,7 +484,7 @@ def body(lift: float = LIFT) -> tuple:
     waist = Limb([(x, mm((0, y))[1], z) for y, z, *_ in WAIST], [(wide, deep) for *_, wide, deep in WAIST], (1.0, 0.0, 0.0), 2.4)
     pod = (Stroke(Pod(Mound(bud), 0.2, -0.7, -2.5, round=0.5, power=3.5)), Stroke(waist, blend=0.8),
            Stroke(Tray(Plan(closed(BUD_TRAY, 0.02)), low['bud'], 0.2, 0.35, stone=beds['bud'], run=RUN_ABOVE, lift=lift), 'cut', 0.3))
-    work.append(Stroke(pod, blend=0.3))
+    work.append(Stroke(pod, blend=BUD_NECK))
     # the bead: a worn block, a narrow upright diamond on each face
     a, b, c = 1.62, 1.55, 1.5                     # half: across, up, deep
     wide, tall = 1.2, 1.5                         # half the diamond in front

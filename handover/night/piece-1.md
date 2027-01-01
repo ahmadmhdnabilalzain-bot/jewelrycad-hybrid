@@ -49,10 +49,10 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 
 One sign-off for both weights: N6 25 minutes, met447021 35 to 45 beside other work.
 ## State
-met447021: FOURTH form drawn to both judges' cards, NOT SIGNED; `data/proof` still holds the third (10.339 / 9.225 g). About 9.94 / 8.83 g. Pictures and the table
-of 16 visible areas: `agent/pieces/met447021/before_signing.jpg`. Visible 95 to 103 % of each outline (was 72 to 96). Hold 100 % at all 16. Set state 0.7 mm3 under the
-casting (whole piece; round petals 2, 3 and 10 up to 0.13 over). Pusher's room least 0.02 (petal 6). Gold beside each stone 0.5 or more.
-Still there: the left leaf's neck turns 22 degrees in 0.25 mm in the notch (was 59); light one severe mass, said on its sheet.
+met447021: FOURTH form drawn to both judges' cards, NOT SIGNED; `data/proof` still holds the third (10.339 / 9.225 g). About 9.96 / 8.85 g. Pictures and the table
+of 16 visible areas: `agent/pieces/met447021/before_signing.jpg`, `.._close.jpg`. Visible 95 to 103 % of each outline (was 72 to 96). Hold 100 % at all 16. Set state 1.0 mm3 under the
+casting (whole piece; round petals 2, 3 and 10 up to 0.13 over). Pusher's room least 0.035. Gold beside each stone 0.5 or more.
+Left leaf's neck: 22 degrees in 0.25 mm (was 59), no crease: the thin leaf's own round edge. Light one severe mass, said on its sheet.
 The "70.88 mm3" of the light one: the STANDARD set model held against the light metal gives 70.2; the light one's own passes. No tool drops the pocket.
 N6 (1.697 / 1.653 g): three judges YES/YES, finished. Bench lines and `castings='as built'` (one file a stud, posts bought) added since; shape unchanged.
 N5 is STOPPED by the lead: no form rounds, pictures, example or proof use. Only general rules live on.
