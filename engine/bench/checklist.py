@@ -25,6 +25,7 @@ from types import SimpleNamespace
 import manifold3d as m3d
 import numpy as np
 import trimesh
+import yaml
 from scipy.spatial.transform import Rotation
 
 import castability
@@ -34,7 +35,7 @@ import final_check
 import seats
 import weight
 from pieces import NOT_MADE, not_made
-from bench import check_cache, claw_size, claws, closures, facets, finish, flat_wells, gem_fit, held, hinge, how_made, joint, lean, machines, nicks, razor_fins, ripple, setter, split, standard, stone_gap, stone_plan, stray_rods, swivel, under_stone
+from bench import check_cache, claw_size, claws, closures, facets, finish, flat_wells, gem_fit, held, hinge, guide, how_made, joint, lean, machines, making as making_file, nicks, razor_fins, ripple, setter, split, standard, stone_gap, stone_plan, stray_rods, swivel, under_stone
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import detail
@@ -705,7 +706,7 @@ def taper_lines(cast: dict) -> list[str]:
 def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones=None, findings=(),
              assembly=None, fills=(), remarks=(), plated=(), as_set=None, holes: dict | None = None,
              camera: Camera | None = None, words: tuple = (), elements=None, parts: tuple = (),
-             castings: tuple = (), builders: tuple | None = None) -> dict:
+             castings: tuple = (), builders: tuple | None = None, making: dict | None = None) -> dict:
     """Export the piece, read it back, run every check. photo_stones: final_check.ReadStones counted ON THE PHOTO, [] for
     a piece with none (None: nobody counted, and the piece is not signed off). findings: bought parts in
     place, (name, trimesh): on their own layer of the 3DM, never in the STL. assembly: the separate bodies of a bracelet
@@ -721,7 +722,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     judged alone. With parts or castings only they are castable: the whole piece's files are named NOT FOR CASTING.
 
     Each finished stage is kept in <out_dir>.checks (bench.check_cache): a run that was stopped goes on where it was.
-    elements: the reading's; with them bench.standard's notes are added (never a failure)."""
+    elements: the reading's; with them bench.standard's notes are added (never a failure).
+    making: agent/MAKING_YAML.md, for the working guide (bench.guide); None: the file of agent/pieces/<design>/."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     builders = tuple(remarks if builders is None else builders)    # as the builder wrote them: the engine adds its own lines
@@ -824,6 +826,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                   zip(parts or shown.parts, split.joins_at([part for _, part in parts or shown.parts]))}
         split.apart(metal, shown.parts, at, shown.times or (1,) * len(shown.parts), picture)
         how['picture'] = picture.name
+    how['guide'] = f'{order.design}_how_to_make.pdf'      # named on the sheet, written when the files have their names
     meta['how'] = how
     remarks = (*remarks, *how['remarks'])
     given = (metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set, assembly,
@@ -1004,6 +1007,20 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         files['parts_picture'] = picture
     if apart:
         files['parts_picture'] = picture
+    if making is None:
+        held_at = guide.ROOT / 'agent' / 'pieces' / order.design / 'making.yaml'
+        making = yaml.safe_load(held_at.read_text(encoding='utf-8')) if held_at.is_file() else {}
+    worn_parts = [(name, seats.manifold_to_trimesh(m)) for name, m in getattr(assembly, 'hardware', None) or ()]
+    casts = tuple(plan_cut.parts) if cut else ()
+    names = {name: Path(files.get(f'stl_{name}', files['stl'])).name for name, _ in casts or (('piece', None),)}
+    record = {'files': files, 'findings': [name for name, _ in (*findings, *worn_parts)], 'remarks': list(remarks)}
+    wrong = [f'making.yaml: {line}' for line in (making_file.problems(making, record) if making else ['there is none'])]
+    written_guide = guide.write(
+        SimpleNamespace(order=order, metal=metal, parts=casts, times=plan_cut.times if cut else None, files=names,
+                        findings=(*findings, *worn_parts), stones=stones, assembly=assembly, fills=fills, plated=plated),
+        making, out_dir / how['guide'], lacking=[*how['missing'], *wrong])
+    files['how_to_make'] = written_guide['path']
+    notes += [f'working guide: {line}' for line in written_guide['missing']]
     notes += beside_designers + [f'how made: {line}: {how_made.MISSING}' for line in how['missing']]
     written = [v for v in files.values() if isinstance(v, (str, Path))]
     ours = {Path(v).resolve() for v in written}

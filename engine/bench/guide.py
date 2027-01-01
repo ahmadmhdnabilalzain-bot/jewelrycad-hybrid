@@ -180,12 +180,15 @@ def _facts(piece, making: dict) -> SimpleNamespace:
     plain = lambda n: names.get(n) or how_made._words(n)
     gold = export.METALS[order.metal]['label']
     plan = split.given_plan(order, tuple(cast))
+    times = getattr(piece, 'times', None) or (1,) * len(cast)
+    files = getattr(piece, 'files', None) or {}
     items, rows, missing = [], [], []
     for i, (name, mesh) in enumerate(cast, 1):
-        file = split.part_name(order, plan, i, name, mesh, 1) if len(cast) > 1 else export.stl_name({'metal': order.metal}, order.design)
+        file = files.get(name) or (split.part_name(order, plan, i, name, mesh, times[i - 1]) if len(cast) > 1
+                                   else export.stl_name({'metal': order.metal}, order.design))
         grams = abs(mesh.volume) * weight.density(order.karat, order.colour) / 1000
         items.append((i, plain(name), mesh, True))
-        rows.append([i, plain(name), 1, WORDS['cast'], gold, f'{grams:.2f}', file])
+        rows.append([i, plain(name), times[i - 1], WORDS['cast'], gold, f'{grams:.2f}', file])
     drawings = making.get('drawings') or {}
     for j, (name, mesh) in enumerate(piece.findings, len(cast) + 1):
         drawing = drawings.get(name)
@@ -203,7 +206,7 @@ def _facts(piece, making: dict) -> SimpleNamespace:
     finish = {name for name, _ in piece.fills} if getattr(piece, 'fills', ()) else set()
     if order.colour == 'white' or getattr(piece, 'plated', ()):
         finish.add('plating')
-    facts = {'karat': order.karat, 'cast': len(cast), 'joins': {j['how'] for j in joins},
+    facts = {'karat': order.karat, 'cast': sum(times), 'joins': {j['how'] for j in joins},
              'hinges': getattr(piece.assembly, 'hinges', ()), 'stones': stones, 'finish': finish,
              'harden': any(getattr(c.spring, 'state', '') == 'hardened' for c in closing)}
     return SimpleNamespace(items=items, rows=rows, missing=missing, facts=facts, joins=joins, plain=plain, stones=stones)
@@ -248,8 +251,8 @@ def _chemical(c: dict, doubted=()) -> str:
     return f'{c["name"]}: {said} [{", ".join(c.get("src", ()))}]'
 
 
-def write(piece, making: dict, path, steps_file=STEPS) -> dict:
-    """The guide at `path`; {'path', 'steps': ids, 'missing': lines}."""
+def write(piece, making: dict, path, steps_file=STEPS, lacking=()) -> dict:
+    """The guide at `path`; {'path', 'steps': ids, 'missing': lines}. lacking: what the sign-off already knows is missing."""
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle
@@ -260,7 +263,7 @@ def write(piece, making: dict, path, steps_file=STEPS) -> dict:
     questions = {q.get('row'): q for q in yaml.safe_load(QUESTIONS.read_text(encoding='utf-8'))['questions']}
     got = _facts(piece, making)
     steps = pick(book['steps'], got.facts)
-    missing = got.missing + [f'step {n}, {s["title"]}: no picture yet' for n, s in enumerate(steps, 1) if s['id'] not in PICTURES]
+    missing = [*lacking, *got.missing] + [f'step {n}, {s["title"]}: no picture yet' for n, s in enumerate(steps, 1) if s['id'] not in PICTURES]
 
     body = ParagraphStyle('body', fontName='Helvetica', fontSize=11, leading=14)
     head = ParagraphStyle('head', parent=body, fontName='Helvetica-Bold', fontSize=16, leading=20, spaceAfter=6, keepWithNext=1)

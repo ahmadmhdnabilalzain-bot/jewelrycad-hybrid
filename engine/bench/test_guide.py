@@ -75,6 +75,24 @@ def test_unsettled_figures_are_never_printed_as_facts_and_safety_is_printed_as_g
     assert not re.search(r'Safety (?:trial: how to make this piece page \d+ )?(?:Step \d|Not confirmed)', text), 'empty heading'
 
 
+def test_the_sign_off_writes_the_guide_beside_the_spec_sheet_which_points_to_it():
+    low = m3d.Manifold.cube([8, 8, 3], True)
+    high = m3d.Manifold.cube([5, 5, 2], True).translate([0, 0, 2.5])
+    order = checklist.Order('pendant', design='trial', joint='soldered')
+    parts = (('seat', seats.manifold_to_trimesh(low)), ('crown', seats.manifold_to_trimesh(high)))
+    with tempfile.TemporaryDirectory() as d:
+        rep = checklist.sign_off(seats.manifold_to_trimesh(low + high), [], order, d, photo_stones=[], parts=parts)
+        read = lambda f: ' '.join(subprocess.run(['pdftotext', f, '-'], capture_output=True, text=True, check=True).stdout.split())
+        path = Path(rep['files']['how_to_make'])
+        assert path == Path(d) / 'trial_how_to_make.pdf' and path.is_file()
+        sheet, text = read(rep['files']['pdf']), read(path)
+        assert path.name in ''.join(sheet.split()), 'the spec sheet names the guide'
+        for name in ('stl_seat', 'stl_crown'):
+            assert ''.join(Path(rep['files'][name]).name.split()) in ''.join(text.split()), name
+    assert not [x for x in rep['failing'] if 'how_to_make' in x], rep['failing']
+    assert [n for n in rep['notes'] if n.startswith('working guide:')], 'what the guide lacks is said in the notes'
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

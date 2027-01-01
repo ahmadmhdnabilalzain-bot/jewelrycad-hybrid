@@ -296,6 +296,8 @@ def story(found: dict, folder, report: dict, metal: str, paragraph, table) -> li
     from reportlab.platypus import Image, Spacer
 
     out = [paragraph(TITLE, 'Heading1'), paragraph(found['headline'], 'Heading3')]
+    if found.get('guide'):
+        out.append(paragraph(f'Step by step for the workshop: {found["guide"]}', 'Normal'))
     if found['why']:
         out.append(paragraph(found['why'], 'Normal'))
     if found['picture']:
