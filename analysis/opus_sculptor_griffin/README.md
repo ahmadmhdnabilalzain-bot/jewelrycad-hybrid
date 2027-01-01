@@ -131,13 +131,15 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
 **The two delivered 18k castings from a fresh checkout** (`uv sync --locked` first; run nothing heavy beside `sign`; minutes and most memory as measured on 4 cores, 15 GB):
 
     cd analysis/opus_sculptor_griffin; P=../../.venv/bin/python; W=/tmp/griffin; O=$W/out; mkdir -p $O
-    $P masks.py photos $W; $P head.py $W; $P ground.py $W .07; $P sculpt.py $W ease; $P sculpt.py $W closed; $P detail.py $W      # 14 min, 8.3 GB, once for both
-    $P metal.py $W 18k       .80 .60 .50 15.5; $P cast.py skin $W 18k       18k $O      # 4 min, 8.0 GB; then 8 to 10 min, 5.2 GB
+    $P masks.py photos $W; $P head.py $W; $P ground.py $W .07; $P sculpt.py $W ease; $P sculpt.py $W closed; $P detail.py $W      # 12 min, 8.3 GB, once for both
+    $P metal.py $W 18k       .80 .60 .50 15.5; $P cast.py skin $W 18k       18k $O      # 3 min, 8.0 GB; then 7 min, 5.2 GB
     $P metal.py $W 18k_light .70 .60 .50 15.5; $P cast.py skin $W 18k_light 18k $O      # the same again
     sha256sum $O/*.stl
-    for n in 18k 18k_light; do $P cast.py sign $W $n 18k $O; done      # 12 min, 8.9 GB each
+    for n in 18k 18k_light; do $P cast.py sign $W $n 18k $O; done      # 12 min, 9.0 GB each
 
-(SHA256: being made from a fresh checkout, not in yet.)
+    f99d44d6eb2d5d26d01623f6c5f9ff7aae7e702dcc3dd430a8ef6914512c603e  18k.stl
+    5482e3d450a6b3abb604956206c67499cc6b6c2d5e0721100b7cf759a4809bfb  18k_light.stl
+Made twice from zero, each time in a new checkout (`bac406f4`, `ca8b3749`), the same to the last bit; signed in the first of them. `sign` writes its own folder beside each.
 
 22k, not made from this form and not signed: `metal.py $W 22k .90 .75 .68 17.8`, `metal.py $W 22k_light .80 .75 .68 17.8`, then `cast.py skin` and `sign` with 22k.
 

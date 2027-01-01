@@ -3,18 +3,18 @@
 Branch `claude/night-griffin`. Code and sources: `analysis/opus_sculptor_griffin/` (README: run lines, measures, guesses). Pictures: `analysis/night/griffin/`.
 
 ## State
-- **1 January: the two 18k files signed first were NOT what a fresh checkout makes (`ease.npz` older than the crest and ruffs; up to .23 mm apart): withdrawn. The fresh checkout's own two are being signed; pictures and measures below are of these.** The lead's five points (`e329fcd8`) are in the metal. Before: judges 5 and 6 on the older head, `145fde24`: same piece yes, luxury NOT YET.
+- **1 January: both 18k castings of the recut head are signed (castable, nothing failing), in a fresh checkout, on the files it makes; a second one made them again to the last bit. Fresh judges have not seen them.** The lead's five points (`e329fcd8`) are in the metal. Two files signed before were withdrawn: an old `ease.npz`. Before: judges 5 and 6 on the older head, `145fde24`: same piece yes, luxury NOT YET.
 - Pictures, photo beside the 18k metal, same camera: `sheet_*.jpg` (one view each), `gold_sides.jpg`, `gold_front_back.jpg`, near: `gold_marks.jpg`, `gold_near.jpg`, before and after: `rolls_and_cuts.jpg`. A simple gold light (`GOLD=1`, `see.py`), not a render.
 - `handwork_*.jpg`, `section_18k.png` belong to the older head.
 
 ## Metal (25.99 x 18.58 x 20.16 mm; museum 25.4 x 19.1 x 20.6)
 | | grams | saved | wall / at the neck's end | sign-off |
 |---|---|---|---|---|
-| 18k | 17.66 | | .80 / .66 | running |
-| 18k light | 15.95 | 1.70 g, 9.6 % | .70 / .66 | running |
+| 18k | 17.66 | | .80 / .66 | castable; 8 masses want a feeder, none severe |
+| 18k light | 15.95 | 1.70 g, 9.6 % | .70 / .66 | castable; 10 masses, none severe |
 | 22k, 22k light | 22.08, 20.18 | 1.90 g, 8.6 % | .90, .80 / .82 | not made from the last round, not signed: numbers of `e329fcd8` |
 
-- Told on the sheets, for the caster: raised edges under .5 mm (3 patches each, thinnest .27 and .31; eye rings, a neck tip .36); a gap of .25 to .28 mm may fill; a rubber mould needs cutting round.
+- Told on the sheets, for the caster: raised edges under .5 mm (2 and 3 patches, thinnest .26 and .32: eye rings, in the light one also a tip of .32); a gap of .27 mm may fill; a rubber mould needs cutting round.
 - The light one was refused first: the hollow's pocket in the right ear's root 2.08 times as deep as wide (2 allowed), a nick of .022 mm in the beak's tip inside. Cured by .1 mm more wall there (`cast.STOUTER`); the outer skin did not move (0.0 mm at 917 000 points).
 - Ear rims with their marks: .1 mm under the crest .29 mm at the thinnest (left), .26 (right), under .35 in 16 of 114 and 4 of 67 cuts; .25 mm down .45 or more.
 - Bar 1.91 mm thick at the thinnest, a cord up to 2.95 mm goes round it. Way out: a ball of 5.5 mm passes the neck beside the bar; the mouth is a 1.2 mm slot.
@@ -32,7 +32,7 @@ Branch `claude/night-griffin`. Code and sources: `analysis/opus_sculptor_griffin
 ## Not done, not checked
 - Shrinkage, sprues, how head and bar are joined (one casting now), any wearable fitting; how it hangs.
 - Holes through the outside were not checked against a photo. Sign-off had no camera.
-- The castings are not in git (150 MB each); README's commands write them in 70 minutes, signing takes 44 more.
+- The castings are not in git (150 MB each); README's commands write both in 32 minutes, signing takes 24 more.
 
 ## Weak
 The gold's strokes are more broken; its eye rings are hammered, ours even. The crest's left side is out of focus in the photo. Back outline; chin set by eye.
