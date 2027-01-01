@@ -63,7 +63,9 @@ WIRE_D = 0.38                          # the plain wire inside it
 DISC_T = 0.80                          # thickness of the disc
 
 # --- hidden side and weight (decisions) ------------------------------------------------------------------------------
-POST_D, POST_LONG = 0.90, 11.0         # ear post, drawn wire (earring_findings.csv posts 0.76-0.90), soldered on
+POST_D, POST_LONG = 0.90, 13.0         # ear post, drawn wire (earring_findings.csv posts 0.76-0.90), soldered on. Long: the lobe sits 5.3
+#                                        from its root, then 4 of lobe and 3.5 of back (bench.lobe); the longest stock post is 12.7 (28350)
+WORN_LEAN = {False: 11, True: 12}           # degrees the pair looks down on the ear, worn.py: the customer is told
 POST_ON = 8                            # it stands on this dome of the far row, at the top of the back
 WALL = 0.70                            # lightweight: wall of the hollow
 HOLLOW = (0.15, 0.70)                  # share of the granulated end that is hollow; its round ends reach on
@@ -357,8 +359,11 @@ def build(photo, light: bool = False) -> Piece:
     name = 'rehearsal_r3_light' if light else 'rehearsal_r3'
     order = checklist.Order('earrings', '18k', 'yellow', bodies=2, design=name, piece_type='earring.hoop', length_mm=SIZE_Z)
     fit = (f'Solder after casting: 18k ear post, wire {POST_D} mm, {POST_LONG} mm, on the back face; it leans 50 degrees '
-           'from the face so that it stays out of the front view. Wear with a wide friction back.')
-    remarks = (fit, 'The two earrings are identical, not a mirrored pair: so the photo shows them.')
+           'from the face so that it stays out of the front view. Cut it to the wearer\'s lobe once the back is on.')
+    worn = (f'Tell the customer BEFORE PAYING: worn, these hoops lean about {WORN_LEAN[light]} degrees forward (they look down), because their '
+            'weight hangs in front of a hidden post, as the photo\'s look asks. Supply 2 large support backs, plain discs of about 10 mm, 18k '
+            'yellow, bought: they spread the pull on the lobe, they do not take the lean away.')
+    remarks = (fit, worn, 'The two earrings are identical, not a mirrored pair: so the photo shows them.')
     return Piece(pair, [], order, cams['L'], [], posts, poses=poses(cams, shift), remarks=remarks)
 
 

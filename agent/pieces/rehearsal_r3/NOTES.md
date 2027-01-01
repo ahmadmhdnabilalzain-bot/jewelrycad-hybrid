@@ -11,9 +11,9 @@ Photo: Cleveland Museum of Art 1920.251, CC0. `change.jpg`: photo and build, lef
    0.70 mm wall, one 2.05 mm way out on the side against the neck. It shows from no free side.
 4. Closure: an 11 mm soldered ear post with a wide friction back, hidden behind the hoop in the photo's view. It stands on a
    flat on a dome of the far row; a hole there left walls of 0.03 mm. **Not tried on an ear.**
-5. **Fails the hanging check** (`worn.py`, not part of the sign-off): both earrings look 11 to 12 degrees down, limit 10.
-   Sinking the post deeper made the number pass, but only because the check turns the earring about the buried end: undone.
-   An upright hang needs a post that leaves the photo's line of sight, or a hinged back.
+5. **Fails the hanging check** (`worn.py`, not part of the sign-off), limit 10 degrees: 11 standard, 12 light, on the post alone and in a
+   real lobe (`bench/lobe.py`) alike, with a 5 mm nut or a 10 mm support back. Ten of them are the hoop turning on its own leaning
+   post. The photo's look is kept; the order tells the customer before paying. The post is 13 mm now, not seen in either camera.
 6. Delivered now facing +Z and hanging along +Y, as the check of the lightweight reads it; before, its unseen side was wrong.
 7. Still differs, worst first: our gold is mirror bright, the photo's is worn and pitted; the photo's granules are a little
    finer and more crowded; its domes are dented, one has a hole; its disc teeth are less even.
