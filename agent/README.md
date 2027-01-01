@@ -34,7 +34,7 @@ Score of the hard set, from the sign-offs (never typed by hand): `python -m benc
 
 ## One job
 
-    python -m jeweller --photo ring.png --kind ring --diameter 17.35 --out jobs/a1        (from engine/)
+    python -m jeweller --photo ring.png --kind ring --karat 18k --diameter 17.35 --out jobs/a1        (from engine/)
 
 Photo and order in; `jobs/a1/handover/try_N/` holds the STL, 3DM, spec sheet, pictures and report of each hand-over, and
 `result.json` says how it ended: delivered (both weights), standard only, needs a better photo, cannot be made, or not
@@ -55,7 +55,7 @@ key `GEMINI_API_KEY` on the runner). It sends the customer's photo to Google: th
 
 No key, no paid call; the same pages, tools, checker and handed-over folder. From `engine/`:
 
-    python -m jeweller.play start jobs/a1 --photo ring.png --kind ring --diameter 17.35    # then read jobs/a1/pages.md
+    python -m jeweller.play start jobs/a1 --photo ring.png --kind ring --karat 18k --diameter 17.35    # then read jobs/a1/pages.md
     python -m jeweller.play jobs/a1 read '{"path": "reading.yaml"}'                        # any tool of pages.md
     python -m jeweller.play jobs/a1 write - < call.json                                    # long input: from stdin
     python -m jeweller.play jobs/a1 hand_over '{"notes": "..."}'                           # run it in the background

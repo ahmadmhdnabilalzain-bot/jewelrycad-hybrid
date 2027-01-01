@@ -1342,6 +1342,7 @@ def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str
         if abs(len(stones) - photo_stones) > count_tolerance(photo_stones):
             faults.append(f"{len(stones)} stones handed over where the photo shows {photo_stones}")
         said = count_line(len(stones), photo_stones)
+    detect_ran = bool(seats) or (seats is None and detect)       # seats given, or searched for
     if seats is None:
         seats = detect_seats(mesh) if detect else []
     if len(fills):
@@ -1380,4 +1381,6 @@ def fill(mesh: trimesh.Trimesh, stones: list[Stone] | None = None, material: str
            "kinds": {k: sum(s.kind == k for s in seats) for k in ("cut", "claw")},
            "sizes_mm": sorted({round(s.d, 2) for s in seats})[:40], "faults": faults,
            **({"count_line": said} if said else {})}
+    if not detect_ran and source == "placements" and not mesh.metadata.get("seats"):
+        rep["record_line"] = "the piece records no seat: no seat was checked for its stone"
     return stones, rep

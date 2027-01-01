@@ -62,10 +62,10 @@ decisions:
     when: "shrinkage allowance, scale factor, rubber mould copies"
     for: [every]
     page: 'knowledge/expert/metals_casting/alloys.csv'
-    answer: "Direct print and cast: scale 1.01 for gold and silver, 1.02 for platinum only if the caster asks (we model true size and say so). Through a rubber mould the master shrinks 5 to 8 percent in all; calibrate with a printed 10 mm gauge and measure. Ring sizes of production models go up 0.25 to 0.5 size"
-    short: "Direct print scale: 1.01 gold and silver, 1.02 platinum only if caster asks (we model true size, say so). Rubber mould shrinks 5-8 percent; calibrate a 10 mm gauge and measure. Production ring sizes up 0.25-0.5."
+    answer: "The file ships at 1.000 and the caster scales; say so. If the caster asks for a scaled file: direct printed pattern 1.02 (1.015-1.02; Morris and Watson give 1.01 for gold and silver), unconfirmed (one says 3 %): order sheet asks the caster's. Through a rubber mould 5 to 7 percent in all, some to 10; one factor once. Calibrate with a printed 10 mm gauge and measure. Ring sizes of production models go up 0.25 to 0.5 size"
+    short: "The file ships at 1.000, caster scales. Direct 1.02 (1.015-1.02; one 1.01), unconfirmed (one 3 %): ask. Rubber 5-7 percent, to 10; once. Calibrate 10 mm gauge, measure. Production ring sizes up 0.25-0.5."
     grade: B
-    basis: "Morris and Watson CAD guideline, alloy.shrink rows and CD-059 to CD-065; our default is casting_and_finishing (masters.yaml); no code holds it"
+    basis: "Morris and Watson CAD guideline, alloy.shrink rows and CD-059 to CD-065; agreed with shrinkage_by_route; our default is casting_and_finishing (masters.yaml); no code holds it"
     agrees: []
     supersedes: []
 
@@ -323,11 +323,11 @@ decisions:
     for:
     - every
     page: agent/skills/machines.md
-    answer: 'Ship true size and say so; one side scales, never both. Printed wax or resin cast directly: about 1.5-2 %
-      (wax-jet wax 0.5-0.7 plus metal 1-1.5; plan 2). Through a rubber mould: vulcanised about 5-7 % master to casting
+    answer: 'The file ships at 1.000 and the caster scales; say so, one side only, never both. Printed wax or resin cast directly: about 1.5-2 %
+      (wax-jet wax 0.5-0.7 plus metal 1-1.5; plan 2, unconfirmed, one says 3: ask the caster). Through a rubber mould: vulcanised about 5-7 % master to casting
       (some up to 10), RTV about 1-3 %, rubber makers claim 0-2.3 for the rubber alone. Ask the caster for one total factor,
       or cast a test ring and measure'
-    short: "Ship true size, say so; one side scales, never both. Direct cast about 1.5-2 % (wax-jet 0.5-0.7 + metal 1-1.5; plan 2). Rubber mould: vulcanised 5-7 % (to 10), RTV 1-3 %; rubber alone 0-2.3. Ask total factor."
+    short: "The file ships at 1.000, caster scales; never both. Direct 1.5-2 % (wax-jet 0.5-0.7 + metal 1-1.5; 2 unconfirmed, one 3). Vulcanised 5-7 % (to 10), RTV 1-3 %; rubber alone 0-2.3. Ask total."
     grade: C
     basis: Shapeways gold page, Ganoksin articles (natural or silicone rubber, avoiding meltdown) and Orchid threads 12500,
       48368, 33207, opened 31 December; maker figures as search summaries; figures disagree; no code holds it
@@ -864,7 +864,7 @@ decisions:
     - openwork
     page: agent/skills/openwork.md
     answer: 'Shapeways gold: wire held at two sides at least 0.8, held at one side 1.0, walls 0.8. No maximum span
-      length is published: tie a free run longer than about 6 bar widths (5-6 mm on a 0.8-1.0 wire) and ask the caster.'
+      length is published: tie a free run longer than about 6 bar widths (5-6 mm on a 0.8-1.0 wire) and ask the caster. Twisted telkari work copied in a mould loses crisp twist and spring; strands under 0.8 may not fill.'
     grade: C
     basis: https://www.shapeways.com/materials/gold opened (diameters); 6 bar widths is our rule from openwork_max_opening
     agrees: []

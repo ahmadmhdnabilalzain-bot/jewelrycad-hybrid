@@ -13,3 +13,43 @@
   proof: the shank alone read detail edge p95 0.14 mm; with a finer mesh 0.098 mm, and the whole ring passed
   element: shank.tapered
   piece: rehearsal_r1
+
+- what: the finger hole came out 0.33 mm too wide though its edge was read on the photo
+  seen: the sign-off's ring.size, 18.47 mm for 18.14 mm
+  cause: the camera looks down on the ring, and the visible edge of a round bar was taken for a point in the ring's own plane
+  cure: place the middle of the bar in the ring's plane and add half its seen thickness
+  proof: 18.14 mm measured after it, with the same outline against the photo (0.94)
+  element: shank.tapered
+  piece: rehearsal_r1
+
+- what: the bare foot of the hoop was lumpy underneath, and no view beside the photo showed it
+  seen: the picture from below
+  cause: few traced points joined by a curve that passes through each of them
+  cure: smooth the bare part along its line and give back what the smoothing takes off; look at the piece from below and behind before signing
+  proof: the picture from below shows one even swell, and the outline against the photo stayed at 0.94
+  element: shank.tapered
+  piece: rehearsal_r1
+
+- what: the light shank's hollow broke into the pin's bore, and every check passed
+  seen: two judges cut the ring open; the wall checks see a thin wall, not a wall that is missing
+  cause: the hollow was led out through the bore's own room to save a hole
+  cure: measure a full collar round each bore over its whole seat (volume of the ring that is metal, in percent)
+  proof: about 54 % of the collar was metal before; now 100 % at 0.6 mm in both knobs and both ends of the bezel
+  element: shank.tapered
+  piece: rehearsal_r1
+
+- what: grooves between turns of wire came out toothed
+  seen: a close-up of the valleys
+  cause: a height grid steps from row to row along a winding that is nearly level
+  cure: smooth the heights along the turn, never across it
+  proof: the teeth are gone in the close-up and the grooves are 0.05 mm deeper than before the smoothing
+  element: shank.tapered
+  piece: rehearsal_r1
+
+- what: the drain holes of a turning bezel showed as soon as it was turned
+  seen: a judge turned the bezel by 90 degrees; every picture showed it at rest
+  cause: the holes sat beside the pin, where the knob covers them in one position only
+  cure: put a turning part's ways out on its own axis and close them with the bush that carries the pin; look at every quarter turn
+  proof: none of the hole seen past the knob up to 40 degrees off the axis at 0, 90, 180 and 270 degrees; before 45 % straight on
+  element: shank.tapered
+  piece: rehearsal_r1

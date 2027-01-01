@@ -1,0 +1,9 @@
+# Rare kinds and moving parts, body jewellery, sculpted meshes and the file to the caster.
+kind: rare_pieces
+for: [brooch, cufflinks, tie_bar, pendant.locket, head_ornament, bracelet.belt]
+asked: 'trembl|cufflinks?|turban|sarpech|pierc|nose|navel|belly|lip|tongue|eyebrow|plugs?|tunnel|gauge|magnet|locket|reversible|two[- ]sided|belt|child|ball joint|mesh|watertight|manifold|decimat|sculpt|medal|pill box|compact|key ?ring|bag charm|bookmark|stones in the stl|carats?\b'
+places:
+- {decision: tremblers swivels lockets and joints, axes: [gap, fit], rows: [trembler_spring_wire_and_mount, cufflink_swivel_bar_size, magnetic_locket_build, twist_open_locket, two_faced_fixed_pendant, ball_joint_articulated, compact_or_pill_box, swivel_rivet_tightness, flip_pendant_stop], state: weak}
+- {decision: turban belts children medals and charms, axes: [size, weight], rows: [turban_jewel_sarpech, belt_of_gold_links_build, children_ring_and_earring_sizes, medals_watch_charms_orientation, key_ring_and_bag_charm, spectacle_and_small_objects, tikka_flipping, buckle_prong_size, turban_jewel_upright, baby_bracelet_charms, sterling_cuff_temper], state: weak}
+- {decision: body jewellery, axes: [gauge, length], rows: [piercing_post_gauge_and_thread, nose_stud_and_ring, belly_lip_tongue_eyebrow_bars, plugs_and_tunnels], state: weak}
+- {decision: sculpted meshes files and weights, axes: [repair, file], rows: [repair_a_sculpted_mesh, decimate_without_losing_detail, make_a_sculpt_castable, stones_in_the_stl, carats_to_grams], state: weak}

@@ -1223,7 +1223,7 @@ def main(argv=None):
     g.add_argument('--us', type=float)
     g.add_argument('--eu', type=float)
     g.add_argument('--id-mm', type=float)
-    ap.add_argument('--karat', default='18')
+    ap.add_argument('--karat', required=True)
     ap.add_argument('--weight', default='recommended', choices=('recommended', 'lightest'))
     ap.add_argument('--stone', default='cz')
     ap.add_argument('--glb', help='reuse a Tripo GLB (no Tripo call for attempt 0)')
