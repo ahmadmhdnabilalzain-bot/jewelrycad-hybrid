@@ -3,6 +3,7 @@ readings at the assumed and at ordered lengths, small and wide stones, heavy kar
 
     python cad/test_bracelet_line.py          every size; the slow stone check on short bracelets of the same links
     python cad/test_bracelet_line.py --full   cad.bracelets.verify, stones included, on every reading and length"""
+import itertools
 import json
 import sys
 import time
@@ -196,6 +197,26 @@ def the_light_version_takes_gold_only_from_the_wrist_side():
     assert not seen, shown_loss.words(seen)
 
 
+def no_sharp_corner_under_a_hinge():
+    """A root that reaches the basket's bottom under the hinge clearance ended there in a 36-53 degree corner, under
+    0.15 mm across at its tip: the sign-off's hair check failed on it or not as its sample points happened to fall."""
+    along_y = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0]], float)  # x-z drawn as x-y, at y = 0
+    for key in ("glbr0031", "glbr0013"):
+        design = read("readings.json", key, 170.0)
+        sharp = []
+        for (name, link), stone, gem in zip(build(design).parts, build(design).stones, itertools.cycle(design.gems)):
+            low = seat.basket(gem.shape, gem.length, gem.width, design.karat, within=True).bottom
+            y = 0.45 * stone.dims[1]  # through the root and the basket's rings, beside the light hole
+            for q in link.translate([0, -y, 0]).transform(along_y).slice(0.0).simplify(0.005).to_polygons():
+                for a, p, b in zip(np.roll(q, 1, 0), q, np.roll(q, -1, 0)):
+                    if abs(p[1] - low) < 0.01:
+                        u, v = a - p, b - p
+                        angle = np.degrees(np.arccos(np.clip(u @ v / np.linalg.norm(u) / np.linalg.norm(v), -1, 1)))
+                        if angle < 75:
+                            sharp.append((name, round(float(p[0]), 2), round(float(angle))))
+        assert not sharp, f"{key}: {len(sharp)} sharp corners at a basket's bottom, e.g. {sharp[:4]}"
+
+
 def neighbours_stones_nearly_touch():
     """GLBR-0031: 5.5 mm stones 5.76 mm apart (x1.05). Claws stand within the stone's end, so links sit at x1.04-1.08 of
     the stone and two links' claws still stand a casting gap apart. Under 4.75 mm the riveted hinge between two links
@@ -229,6 +250,7 @@ def main():
     refuses_what_it_cannot_build()
     needs_its_joint()
     neighbours_stones_nearly_touch()
+    no_sharp_corner_under_a_hinge()
     box_clasp_is_built_when_read()
     the_light_version_takes_gold_only_from_the_wrist_side()
     links_curl()

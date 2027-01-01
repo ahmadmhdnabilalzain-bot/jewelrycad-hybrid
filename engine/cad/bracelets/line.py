@@ -37,6 +37,7 @@ HOOD = 0.5  # metal of a root over the turning knuckles (min.wall.18k.stuller)
 FRAME_TOP = -0.05  # top of the basket's girdle frame (seat.basket)
 LIGHT = 0.8  # open width left under the culet between the two roots
 SLIVER = 5e-4  # where walls cross almost edge to edge: edges shorter than this collapse, or the STL has needle faces
+TIP = 0.3  # least depth of a link's end under a hinge's clearance: less is a sharp corner, thinner than prints
 PAVILION_GAP = 0.2  # roots stay this far off the stone: only the basket touches it
 WEB = 0.43  # metal between a hinge's clearance and a stone's seat: over the 0.4 a wax-pattern casting fills
 BAR_GAP = 1.7  # the visible bar: gives the GLBR-0013 pitch (6.5-7.3 for 4 mm stones)
@@ -133,6 +134,19 @@ def _ring_end(s: Setting, sign: int) -> m3d.Manifold:
     return box(sorted((0.0, sign * L)), (-half, half), (s.basket.bottom - 1.0, ring_top + 0.01))
 
 
+def _blunt(s: Setting, sign: int, karat: int) -> m3d.Manifold:
+    """What the hinge's clearance would leave as a sharp corner at the basket's bottom on the side `sign`: everything
+    under TIP high between the clearance and a face TIP deep. Empty where the clearance does not cross the bottom."""
+    r = link_joint(karat).dims["od"] / 2 + J.CLEARANCE
+    down = s.axis_z - s.basket.bottom
+    if abs(down) >= r:
+        return m3d.Manifold()
+    up = down - TIP
+    back = math.sqrt(r * r - up * up) if abs(up) < r else r
+    return box(sorted((sign * (s.reach - back), sign * (s.reach + r))), (-s.basket.half_width - 1, s.basket.half_width + 1),
+               (s.basket.bottom - 1.0, s.basket.bottom + TIP))
+
+
 def _root(s: Setting, sign: int, karat: int) -> m3d.Manifold:
     """The solid wall between the stone and a hinge at `reach`, as wide as the girdle frame: it carries the leaf and
     rises over the knuckles, so a claw leg the hinge clearance cuts into is backed by metal, never cut off."""
@@ -167,6 +181,8 @@ def _hinged(metal: m3d.Manifold, s: Setting, side: str, distance: float, karat: 
         arm = _bar(s, sign, distance - _leaf_start(joint), BAR_W, karat)
     else:
         arm = _root(s, sign, karat)
+        blunt = _blunt(s, sign, karat)
+        metal, arm = metal - blunt, arm - blunt
         if s.light:  # the middle only: at the sides the root and the ring stay, or one sees through from beside the line
             end = _ring_end(s, sign)
             metal, arm = metal - end, arm - end
