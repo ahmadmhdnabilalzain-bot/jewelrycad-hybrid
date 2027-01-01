@@ -49,11 +49,11 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 | 08:30 | met447021: joined list (openings, collar, leaves, setter's room), three Turkish candidates | 90 |
 | 11:20 | met447021: collar 0.15 deep, lip fuller, `claws.press` tried twice, signed (8 min standard, 50 light), pictures, 444653 read | 190 |
 | 15:05 | met447021: both cards in one build (collar, hold, ribs, loop, plates, bulb), lead's look, signed once (30 min both weights) | 185 |
+| 18:10 | met447021: neck straight to the leaf's rim (4 tries, the back's transition), 3 stones up, signed (28 min both weights) | 95 |
 | 22:10 | met447021 third form: hold, trays, ruby, setter's check, five looks, signed twice; N6's bench line, signed again | 230 |
 
 ## State
-met447021: SIGNED 1 Jan 14:50 in both weights, 9.844 / 8.738 g (shape 0ada5a7af17ef9fa, rules d82505c5973b), with both judges' points. Written STLs: closed, one body, no bad edge, no empty face,
-gold higher than every stone's edge all round, nothing under 0.5 mm (a coarse trial read 0.41 at the bud's rim, light one). Set: 0.15 mm over the large stone, 0.06 over the small. Pusher 0.05 mm spare or more.
-Visible 95 to 106 % of each area, openings 117 / 111 %. Heavy masses: standard 5 mild, light 1 severe, both said on the sheets. `sheet.jpg`, `close.jpg` show this shape. Not judged yet.
+met447021: SIGNED 1 Jan 18:00 in both weights, 9.842 / 8.736 g (shape 1bc47e5d3c9a17d8, rules d82505c5973b). Judges 5, 6, 7: same piece, luxury, both weights; judge-7's last point (neck) is done here, not judged yet.
+Neck 2.7 mm wide straight down, clear corner; nothing outside it moved over 0.08 mm. Written STLs: closed, one body, no bad edge or empty face, nothing under 0.5 mm, gold higher than every stone's edge. Set: 0.15 mm over the large stone, 0.06 over the small; passes the lean limit of 07d7e842. Visible 95 to 106 %. Heavy masses: standard 6 mild, light 1 severe, on the sheets. `sheet.jpg`, `close.jpg` show this shape.
 met444653 (hinged bracelet, six plates): photo links and outline in its folder, read, NOT built; the lead's yes comes first. Its line in `image_sources.tsv` comes with its first picture.
 N6 (1.697 / 1.653 g): three judges YES/YES, finished. N5 is STOPPED by the lead: no form rounds, pictures, example or proof use.
