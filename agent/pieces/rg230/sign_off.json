@@ -861,5 +861,65 @@
   "signed": "2027-01-01T13:37:47+00:00",
   "minutes": 12699.6,
   "sign_minutes": 23.5
+ },
+ "judged": {
+  "card": "agent/JUDGE.md",
+  "date": "2027-01-01",
+  "round": 18,
+  "yes": 2,
+  "of": 2,
+  "same_piece": true,
+  "wrong": [
+   [],
+   []
+  ],
+  "weak": [
+   [],
+   [
+    "stone against collet (WEAK, minor)",
+    "crispness of the edges (WEAK, minor)"
+   ]
+  ],
+  "worst": [
+   "nothing",
+   "crispness of the edges, a little softer than in the photo"
+  ],
+  "remarks": [
+   {
+    "id": "2.5",
+    "grade": "WEAK",
+    "main": false,
+    "element": "stone against collet",
+    "photo": "visible stone about 0.67 of the collet's width",
+    "build": "0.62 (1.31 of 2.11 mm), 0.1 mm of stone less to see; the price of a real hold",
+    "on": "754cc104b543b9f9",
+    "closed": {
+     "how": "measured",
+     "build": "754cc104b543b9f9",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/rg230/sheet.jpg",
+     "measurement": "1.31 of 2.11 mm shows, 0.62 against 0.67 in the photo; 0.093 mm of gold lies over the stone all round and holds it"
+    }
+   },
+   {
+    "id": "2.6",
+    "grade": "WEAK",
+    "main": false,
+    "element": "crispness of the edges",
+    "photo": "fine crisp lines along scrolls and band",
+    "build": "a little softer; tool 0.042 and 0.052, designers from 0.145",
+    "on": "754cc104b543b9f9",
+    "closed": {
+     "how": "measured",
+     "build": "754cc104b543b9f9",
+     "answer": "ACCEPT: the judge who raised it lets it pass",
+     "shown": "agent/pieces/rg230/sheet.jpg",
+     "measurement": "crispness 0.042, light 0.052; the designers' files from 0.145"
+    }
+   }
+  ],
+  "short": false,
+  "build": "754cc104b543b9f9",
+  "finish": "as delivered"
  }
 }
