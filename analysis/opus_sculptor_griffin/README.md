@@ -69,8 +69,12 @@ Pictures, photo beside ours and photo / before / after: `analysis/night/griffin/
 
 **The surface is cut, not modelled** (judge 4 on `78b577e7`: right forms, but like wax that got warm; photo, before, after: `../night/griffin/cut_before_after.jpg`).
 Forms kept; order of the work, each on the .044 mm cells of the finished metal: `arris.py` brings planes to an edge (moves of .1 mm at most, never on rims, rings, ruff, nor on the hollow's inside);
-`detail.py` then hammers (overlapping flats), cuts hair and facets stroke by stroke as traced off the photos, lays eye rings and cheek creases as wires sunk into the skin, and works the neck's end (`torn`: uneven bevels, the photo's tears).
+`detail.py` then hammers (overlapping flats), cuts hair and facets stroke by stroke as traced off the photos, lays the eye rings as flat bands and the cheek creases as wires, sunk into the skin, and works the neck's end (`torn`: uneven bevels, the photo's tears).
 `cast.py` fills knife valleys BEFORE the cutting and once more after it away from every stroke; filling after the cutting had softened the rings. `PINCH` fills one short sharp valley floor behind the left ruff.
+`hold` keeps the hollow .50 mm (18k) or .60 mm (22k) from the cut outside, at the openings excepted; it moved nothing in these four, a guard only.
+Least skin over the hollow, sheet to sheet at the three thinnest places of a map of the whole: 18k .68, 18k light .58, 22k .78, 22k light .68 mm (neck end and lips left out: they have their own rules).
+**Eye rings** (front photo): the gold's are .07 to .31 mm wide, 131 x 167 and 146 x 187 px outside. Ours .28 to .29, 136 x 164 and 150 x 190 px: the gold's outside within 5 %, the width taken from the inside, so the cups are narrower than the gold's.
+**Ears**: each chevron and rim facet traced on its own, with its own width and depth. In the casting a ball of .40 mm reaches every part of both, but for the last .2 mm of a crisp rim.
 The left cheek's lobe is one form now: its rear edge had stood .34 mm outside the front photo's outline and read as a second lobe.
 
 **The older way (up to `eba9245`): why the first clay looked draped:** the chain rounded its own edges. A known square ledge of .3 mm and a known edge of 120 degrees sent through each step (clay cells .1 mm):
@@ -127,19 +131,19 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
 **The four delivered castings from a fresh checkout** (`uv sync --locked` first; run nothing heavy beside `sign`; minutes and most memory as measured on 4 cores, 15 GB):
 
     cd analysis/opus_sculptor_griffin; P=../../.venv/bin/python; W=/tmp/griffin; O=$W/out; mkdir -p $O
-    $P masks.py photos $W; $P head.py $W; $P ground.py $W .07; $P sculpt.py $W ease; $P sculpt.py $W closed; $P detail.py $W      # 16 min, 8.3 GB, once for all four
+    $P masks.py photos $W; $P head.py $W; $P ground.py $W .07; $P sculpt.py $W ease; $P sculpt.py $W closed; $P detail.py $W      # 14 min, 8.3 GB, once for all four
     $P metal.py $W 18k       .80 .60 .50 15.5; $P cast.py skin $W 18k       18k $O      # each line 4 to 5 min, 8.0 GB; then 9 to 10 min, 5.2 GB
     $P metal.py $W 18k_light .70 .60 .50 15.5; $P cast.py skin $W 18k_light 18k $O
     $P metal.py $W 22k       .90 .75 .68 17.8; $P cast.py skin $W 22k       22k $O
     $P metal.py $W 22k_light .80 .75 .68 17.8; $P cast.py skin $W 22k_light 22k $O
     sha256sum $O/*.stl
-    for n in 18k 18k_light 22k 22k_light; do $P cast.py sign $W $n ${n%_light} $O; done      # 10 to 11 min, 10.2 GB each
+    for n in 18k 18k_light 22k 22k_light; do $P cast.py sign $W $n ${n%_light} $O; done      # 10 to 12 min, 10.2 GB each
 
-    bd718b18e63b74a3d9ab76c71c3d304834990b81137e10aecab0b226dd5f386f  18k.stl
-    09a47236d1f0429da73ef62560801bd47ff106009c088e8987bef2cb1be1db65  18k_light.stl
-    899db0abdb61c32c5f6dc0e7a48cea04eaa8d8a51f3eaae93eb66a32e82628d7  22k.stl
-    3c9d0f974d34ad94fab94bf56555b2c95f2bef9c03e4bcbf6f4de38c974f8927  22k_light.stl
-18k was made twice, from zero in two fresh checkouts, the same to the last bit; the other three once.
+    0871ab57134601004be16e72b257ab27a3bed6c3d78b995155bc7549877a7dd5  18k.stl
+    35a591f9b55228cec16213576c759c1fd99db5f990ca009ae38f366fc6bbf1c5  18k_light.stl
+    26d807ff2cea6b0bf9017798be22011b5355e638b06ef5473465f152453ef399  22k.stl
+    50e254f43139c6a093f156d46317f92873a243289745fbab50aa9dff32ff174e  22k_light.stl
+Each made once from zero in a fresh checkout; a second 18k from zero, to compare, is running.
 
     $P way_out.py $W/cast_18k.npz       # the widest ball that passes the neck
     $P sheets.py $W photos metal_18k    # the four sheets from the metal itself
