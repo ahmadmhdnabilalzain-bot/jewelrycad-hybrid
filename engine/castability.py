@@ -28,6 +28,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import shells as _canon
 
 # Each value cites where it comes from. "warn" = below the engine floor but inside what designers ship and cast;
 # "fail" = below anything seen in a production-proven file.
@@ -237,7 +238,7 @@ def _split(V, F):
     whole = trimesh.Trimesh(V, F, process=False)
     adjacency = whole.face_adjacency
     whole._cache.clear()
-    shells = whole.split(only_watertight=False, adjacency=adjacency)
+    shells = _canon.split(whole, adjacency=adjacency)
     for mesh in (whole, *shells):
         mesh._cache.clear()
     return shells
@@ -330,7 +331,7 @@ def _prepare(tris, scale, weld_digits, designer_file=False):
             for c in capped:
                 # last resort: closed sub-shells inside a component with stray open parts
                 sub_area = 0.0
-                for sub in c.split(only_watertight=True):
+                for sub in _canon.split(c, only_watertight=True):
                     if _classify_closed(sub, solids, inverted):
                         sub_area += float(sub.area)
                 area = float(c.area) - sub_area
@@ -484,7 +485,7 @@ def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.
     and the whole area; start is the radius that each sample's medial ball may start from (`thickness_field`)."""
     from scipy.spatial import cKDTree
     rng = np.random.default_rng(seed)
-    meshes = [_to_trimesh(b) for b in bodies]
+    meshes = [_canon.canonical(_to_trimesh(b)) for b in bodies]     # the samples follow the face order
     area = sum(float(m.area) for m in meshes)
     coarse = max(coarse, math.sqrt(area / (max_points / 3)))
     Pc, Nc = [], []

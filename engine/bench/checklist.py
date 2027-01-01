@@ -41,6 +41,7 @@ from bench.pin_catch import PinBack, brooch_failures
 from cad import quality
 from cad.bracelets import chain, ends, taut, check as bracelet_check
 from cad.bracelets.model import BraceletError
+import shells
 
 
 @dataclass(frozen=True)
@@ -168,7 +169,7 @@ def worn_earrings(order: Order, assembly, sent: trimesh.Trimesh) -> tuple:
     if len(set(group.values())) != 2:
         return ()
     built = {n: np.array(m.bounding_box()).reshape(2, 3) for n, m in assembly.parts}
-    cast = [c.bounds for c in sent.split(only_watertight=False)]
+    cast = [c.bounds for c in shells.split(sent)]
     free = dict(built)          # one casting, one part: a part delivered twice must not stand for a missing one
     for c in cast:
         name = next((n for n, b in free.items() if np.abs(c - b).max() <= WORN_MATCH_MM), None)
@@ -283,7 +284,7 @@ def straight_length(assembly, sent: trimesh.Trimesh | None = None) -> tuple[floa
     overhang = 0.0                  # how far the bought end fittings reach past the cast links
     if sent is not None:
         overhang = float(np.ptp(box[:, [0, 3]]) - np.ptp(np.array([m.bounding_box() for m in cast])[:, [0, 3]]))
-        cast = [seats.trimesh_to_manifold(b) for b in sent.split(only_watertight=False)]
+        cast = [seats.trimesh_to_manifold(b) for b in shells.split(sent)]
     links = sorted(cast, key=lambda m: m.bounding_box()[0])
     plays: dict = {}
     for a, b in zip(links, links[1:]):
@@ -334,7 +335,7 @@ def run_length(assembly, sent: trimesh.Trimesh | None = None) -> tuple[float, fl
     if np.ptp(mid[:, 1:], axis=0).max() > 0.05 * np.ptp(mid[:, 0]):
         return None
     if sent is not None:
-        bodies = [seats.trimesh_to_manifold(b) for b in sent.split(only_watertight=False)]
+        bodies = [seats.trimesh_to_manifold(b) for b in shells.split(sent)]
         boxes = np.array([m.bounding_box() for m in bodies])
         if len(bodies) != len(assembly.parts):
             return None
@@ -509,7 +510,7 @@ def dress_failures(order: Order, sent: trimesh.Trimesh) -> list[str]:
         return ['size: not measured: the order has no size (Order.length_mm)']
     if not low <= order.length_mm <= high:
         return [f'size: {order.length_mm:.0f} mm ordered, a {order.kind} is worn at {low:.0f} to {high:.0f} mm']
-    parts = sent.split(only_watertight=False) if order.kind == 'cufflinks' else [sent]
+    parts = shells.split(sent) if order.kind == 'cufflinks' else [sent]
     largest = max(abs(p.volume) for p in parts)
     parts = [p for p in parts if abs(p.volume) > largest / 2]     # a chain link's rings are not faces
     got = [float(np.ptp(p.bounds, 0)[:2].max()) for p in parts]

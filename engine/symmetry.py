@@ -26,6 +26,7 @@ from scipy import ndimage, optimize
 from scipy.spatial import cKDTree
 
 from detail_metrics import DELIVER_FACES
+import shells
 
 THRESHOLD = 0.80        # Plane.match above which a `mirror` reading is applied (analysis/SYMMETRY.md)
 THRESHOLD_NO_SPEC = 0.90  # with no photo reading, only a mesh that is already nearly symmetric
@@ -283,7 +284,7 @@ def mirror_average(mesh, plane, pitch=None, max_faces=None):
 
 def _largest_parts(m, min_frac=1e-4):
     """Drop marching-cubes specks (< 0.01 % of the volume); keep every real part."""
-    parts = m.split(only_watertight=False)
+    parts = shells.split(m)
     if len(parts) <= 1:
         return m
     vols = np.array([abs(p.volume) for p in parts])
