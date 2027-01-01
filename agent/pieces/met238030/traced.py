@@ -96,7 +96,7 @@ EARS = [                       # the middle of the plain wire round each ear, fr
     [(2285, 890), (2330, 878), (2400, 853), (2450, 836), (2500, 823), (2540, 820), (2576, 832), (2612, 860), (2635, 902), (2647, 960),
      (2660, 1030), (2676, 1100), (2695, 1170), (2698, 1235)],
 ]
-EAR_GRAIN_PITCH = 22.3         # px between the ear's grains: they touch
+EAR_GRAIN_PITCH = 21.0         # px between the ear's grains: they touch
 
 EYES = [(1591, 1544), (2334, 1547)]            # the agates' middles
 

@@ -5,8 +5,12 @@ New York, 2014.713.10. Credit line: **Gift of Judith H. Siegel, 2014**. https://
 The record says `isPublicDomain: true` (read 2026-12-22). Photos used: DP-12990-011.jpg (front), SF2014_713_10_img2.jpg (back).
 
 - **Changed after judge-2's card; not signed again yet.** sign_off.json, sheet.jpg and judge/A, B, B_light, C and the spec PDFs are of the signed build of
-  7062eb67; judge/close_*.jpg (photo left, ours right; stripes: before left, now right) are of this one: 23.76 g, light 21.29 g (10.4 % less),
-  no wall under 0.25 mm, no stray peg, both stones held, the pin works. What follows is the signed build.
+  7062eb67; judge/close_*.jpg are of this one (photo left, ours right; the eyes: photo, as cast, set; stripes: before left, now right):
+  23.83 g, light 21.36 g (10.4 % less), no wall under 0.25 mm, no stray peg, both stones held (63 % of the way round), the pin works.
+  Setting: 17 cups on tongues 0.35 thick that start 0.5 under the stone's edge and are free over 0.7; 0.25 apart as cast. Bent 8.7 degrees
+  the lip stands 0.15 over the stone; 3.8 % stretch in the gold by formula (thickness x angle / 2 / length), not tried on metal. Anneal and
+  quench: knowledge/decisions/casting.yaml, fin_anneal_quench. `as_set` is the cast cup bent, same gold; the 0.03 mm that a tongue moves
+  under the stone's edge is not drawn. What follows is the signed build.
 - **Signed, both weights**, nothing failing: standard 24.33 g, light 21.86 g (2.47 g, 10.2 % less), 18k yellow, 41.32 x 34.99 x
   11.07 mm; the museum's: 41.3 x 34.9 x 11.2 mm. The light one's shell is 0.55 mm for 0.68 mm, taken from the inside only; every
   outer face is the same (`shown_loss` finds nothing). About 16 to 28 minutes and 7 GB for both; nothing heavy beside it. No stray peg, both stones held.
@@ -31,7 +35,7 @@ The record says `isPublicDomain: true` (read 2026-12-22). Photos used: DP-12990-
 Against the photo, worst first:
 1. Colour: the photo's patina is richer, near black in places and iridescent blue-grey on the beak; the build's is one even tone.
 2. The sheets are smooth; the original's are grainy and pitted.
-3. The setting's cups stand 0.25 mm apart, so that each can be pushed over alone; the original's touch and are crumpled.
+3. The setting's cups stand 0.25 mm apart, so that each can be pushed over alone, and are 1.45 wide; the original's touch, are 1.6 wide and crumpled.
 4. The two middle ropes end square on the beak; the photo's run out flat and worn.
 5. The ears' floor is lighter than the photo's near-black one.
 
