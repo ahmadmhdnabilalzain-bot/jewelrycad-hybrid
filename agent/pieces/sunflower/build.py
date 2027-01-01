@@ -331,7 +331,7 @@ def side_wall(g: Gallery) -> list:
     parts += mirrored([tube(flank[flank[:, 0] > .4], .24)], [ONE, np.array([-1, 1, 1.])])
     lie = rope_line(g, g.loop(lambda u: u, 900))
     parts.append(tube(lie - .20 * unit(lie * [1, 0, 1]), .17, 0, True, even=False))              # hidden: the rope lies on a wire
-    return parts + [cord(lie, core=.10, floor=.09, closed=True, **ROPE)]
+    return parts + [cord(lie, core=.13, floor=.09, closed=True, **ROPE)]
 
 
 def rope_line(g: Gallery, u):
@@ -409,13 +409,13 @@ def shank(strip) -> list:
     for f in np.linspace(-1, 1, 9)[1:-1]:                     # photo: about nine rows, unbroken; the narrow bottom has room for every second bar, 0.2 apart
         y = f * (w - .36 - .26 * back(t) / SET_BACK)
         for part in ([slice(None)] if round(f * 4) % 2 else [~bottom & (t < np.pi), ~bottom & (t > np.pi)]):
-            parts.append(flat(y - .125, y + .125, low, high, part))
+            parts.append(flat(y - .135, y + .135, low, high, part))
     for x in np.r_[START + .7, np.arange(60, 306, 6), 359.3 - START] * np.pi / 180:
         w1, e = shank_half_width(x) - .3, np.array([np.cos(x), 0, -np.sin(x)])
         c = np.array([np.sin(x), 0, np.cos(x)])
         lo_, hi = back(x) + (-.15 if back(x) < .01 else .05), reach(x) - .07 * (reach(x) < WALL + .13)          # a step below the long wires: level crowns graze
         y = np.linspace(-w1, w1, 2)[:, None]
-        parts.append(flat_wire(c * (RB + (lo_ + hi) / 2) + y * [0, 1, 0], 0 * y + e * .125, 0 * y + c * (hi - lo_) / 2))
+        parts.append(flat_wire(c * (RB + (lo_ + hi) / 2) + y * [0, 1, 0], 0 * y + e * .15, 0 * y + c * (hi - lo_) / 2))
     # rule: the wires close the outside, so the band is 1.0 deep (final_check). Three webs join the two layers on the sides, and a
     # wall behind each rim does it at the bottom
     face = w - .34                                        # clear of the ovals' backs (a slit there is too fine to print), well inside the outermost wire
@@ -665,12 +665,12 @@ def rosette() -> list:
     at = lambda r, w, h: c + r * (np.cos(w)[..., None] * a + np.sin(w)[..., None] * b) + np.asarray(h)[..., None] * n
     t = np.linspace(0, 2 * np.pi, 120, endpoint=False)
     parts = [tube(np.array([at(1.04, w, d) for w in t]), .15, 0, True, even=False) for d in (0, -.20)]
-    parts += [ball(c + .60 * n, .33), ball(c + .20 * n, .30), skin(np.stack([at(.70, t, np.full(120, h)) for h in (-.24, .16)]))]        # the last one between the spokes' roots, where no daylight fits
+    parts += [ball(c + .60 * n, .33), ball(c + .20 * n, .30), skin(np.stack([at(.78, t, np.full(120, h)) for h in (-.24, .16)]))]        # the last one between the spokes' roots, where no daylight fits
     for k in range(12):
         w = 2 * np.pi * (k + .3) / 12
-        x = np.linspace(0, 1, 30)[:, None]                 # on edge: 0.22 by 0.40, so that daylight stays between them
+        x = np.linspace(0, 1, 30)[:, None]                 # on edge: 0.26 by 0.40, rule: no wall under 0.25; so that daylight stays between them
         side = np.cos(w) * b - np.sin(w) * a
-        parts.append(flat_wire(at(.1, w, .05) * (1 - x) + at(1.04, w, -.07) * x, 0 * x + .11 * side, 0 * x + .20 * n))
+        parts.append(flat_wire(at(.1, w, .05) * (1 - x) + at(1.04, w, -.07) * x, 0 * x + .13 * side, 0 * x + .20 * n))
         parts.append(ball(at(.58, w, .24), .10))
         if k % 2 == 0:
             parts.append(ball(at(.84, w, .18), .165))
