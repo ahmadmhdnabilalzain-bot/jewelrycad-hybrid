@@ -10,3 +10,4 @@ places:
 - {decision: Yemeni filigree and granules, axes: [sizes, CAD], rows: [ym_filigree_granulation], state: weak}
 - {decision: hollow twisted anklets and bangles, axes: [hollow or solid], rows: [nb_hollow_anklet], state: weak}
 - {decision: Allah pendant in daily life, axes: [toilet, flipping], rows: [isl_name_of_god_daily], state: weak}
+- {decision: Islamic gold armlet proportions, axes: [filigree and granules], rows: [isl_museum_armlet_size], state: closed}

@@ -497,3 +497,61 @@ decisions:
     basis: our judgement; flipping as in pend_no_flip
     agrees: []
     supersedes: []
+  in_museum_kada_size:
+    question: How big and heavy is a real gold kada with animal heads?
+    when: kada size, indian head bangle, lion or elephant ends
+    for: *id003
+    page: agent/skills/styles_eastern.md
+    answer: 'Met 446732, 19th century: 70 x 70 x 10 mm. Our hollow copy in 18k: 53.4 g standard, 42.5 g light, walls 0.8 to
+      1.0 mm on the hoop and heads (light 0.62 to 0.7). Measure the wrist and set the gram budget first.'
+    grade: B
+    basis: agent/pieces/met446732/NOTES.md, https://www.metmuseum.org/art/collection/search/446732; no code holds it
+    agrees: []
+    supersedes: []
+  in_museum_flower_pendant:
+    question: What size is an old North Indian gold flower pendant with stones?
+    when: indian flower pendant, kundan style size
+    for: *id003
+    page: agent/skills/styles_eastern.md
+    answer: 'Met 447021, 18th to 19th century: 38 x 20 x 3 mm, closed domed back; stones in a lip pushed over flat backs.
+      Use it as a proportion check, ask the customer the size, and measure the stones.'
+    grade: B
+    basis: agent/pieces/met447021/NOTES.md, https://www.metmuseum.org/art/collection/search/447021; no code holds it
+    agrees: []
+    supersedes: []
+  isl_museum_armlet_size:
+    question: What sizes does an old Islamic gold filigree and granulation armlet have?
+    when: medieval persian armlet, museum proportions, granule size
+    for: *id006
+    page: agent/skills/styles_eastern.md
+    answer: 'Met 451447, Iran, early 11th century: clasp 64 mm high, about 105 mm across at most; grains about 0.42 mm, 0.36
+      on the rear pin (our reading of its photos). Our cast copy: hollow hoop halves, 0.8 mm walls.'
+    grade: B
+    basis: agent/pieces/met451447/NOTES.md, Met collection record https://www.metmuseum.org/art/collection/search/451447;
+      no code holds it
+    agrees: []
+    supersedes: []
+  tr_telkari_hand_wire:
+    question: What does a telkari craftsman draw by hand for the frame and the filling?
+    when: hand-drawn telkari gauges, telkari teli
+    for: *id007
+    page: agent/skills/turkish_work.md
+    answer: 'Frame: about 1.0 mm square, or round wire rolled flat. Filler: two 0.4 mm strands twisted tight, annealed, rolled
+      about 0.25 to 0.3 mm thick and 1.0 to 1.15 mm wide. Frame polished, filling left matte. A mould copy is another job:
+      tr_telkari_make.'
+    grade: B
+    basis: 'opened: https://www.ganoksin.com/borisat/nenam/filigree1.htm and https://www.ganoksin.com/article/victoria-lansford-art-filigree;
+      no code holds it'
+    agrees: []
+    supersedes: []
+  tr_ajda_weight:
+    question: How many grams is one Ajda bangle usually?
+    when: ajda weight, ajda bilezik gram, how heavy
+    for: *id007
+    page: agent/skills/turkish_work.md
+    answer: Shop listings in 22 ayar run about 8 to 25 g each, 10 g the most seen. Take the customer's grams first, then size
+      width and wall to them; measure the model.
+    grade: C
+    basis: 'seen in search excerpts, pages not opened: https://www.akakce.com/bilezik/ajda.html and https://www.cimri.com/bilezikler/22-ayar-ajda'
+    agrees: []
+    supersedes: []
