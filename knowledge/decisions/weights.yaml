@@ -101,18 +101,20 @@ decisions:
   wt_chain_per_cm:
     question: How many grams per cm does a gold chain weigh?
     when: chain weight for a quote, price per cm; how much will a 50cm rope chain weigh in 18k, 2.5mm thick, solid or hollow
-      rope
+      rope; cuban link chain look on a budget, how low can the weight go before it kinks or breaks
     for: *id001
     page: agent/skills/weight.md
-    answer: 'It depends on the link: a light 2 mm 18k chain is about 0.16 to 0.2 g per cm (45 cm = 7 to 9 g), solid heavy
-      links several times that, hollow much less. Rope 2.5 mm, 50 cm, 18k: solid about 9 to 12 g, hollow about 4 to 6. Weigh
-      the exact chain and measure.'
+    answer: 'Cuban 5 mm solid 14k about 0.8 g per cm; save by narrowing (3 mm about 0.3), not by thin hollow walls, which
+      dent and kink. It depends on the link: a light 2 mm 18k chain is about 0.16 to 0.2 g per cm (45 cm = 7 to 9 g), solid
+      heavy links several times that, hollow much less. Rope 2.5 mm, 50 cm, 18k: solid about 9 to 12 g, hollow about 4 to
+      6. Weigh the exact chain and measure.'
     grade: C
-    basis: derived from the chain weight table; not a sourced rate; rope figures from search excerpts of shop listings
+    basis: derived from the chain weight table; not a sourced rate; rope figures from search excerpts of shop listings; cuban
+      5 mm from a seller listing (search excerpt), 3 mm scaled by width squared
     agrees: []
     supersedes: []
-    short: 'Light 2 mm 18k about 0.16 to 0.2 g per cm (45 cm = 7 to 9 g). Rope 2.5 mm, 50 cm, 18k: solid 9 to 12 g, hollow
-      4 to 6. Weigh the exact chain, do not estimate.'
+    short: 'Light 2 mm 18k 0.16 to 0.2 g/cm (45 cm = 7 to 9 g). Rope 2.5 mm 50 cm: solid 9 to 12 g, hollow 4 to 6. Cuban 5
+      mm solid 14k 0.8, 3 mm 0.3; not thin hollow.'
   wt_making_per_gram_or_piece:
     question: Are making charges priced per gram or per piece?
     when: labour price in the gold trade, quote structure
@@ -269,5 +271,16 @@ decisions:
       14 g, not 8. Face bigger, same thickness: about 1.8 times, 10 to 11 g. Always measure the new model volume and re-quote.'
     grade: C
     basis: arithmetic on volume; ask for approval again
+    agrees: []
+    supersedes: []
+  wt_resize_up_charge:
+    question: 'A ring must go up three sizes: how much gold is added and what do I charge?'
+    when: resize charge, sizing up 2 3 sizes, stock added
+    for: *id001
+    page: agent/skills/weight.md
+    answer: 'A US size is 2.55 mm of band, so three add 7.7 mm: at 2 x 1.6 mm in 18k about 0.3 to 0.4 g. Charge gold at the
+      day rate plus labour, more near stones; past two or three sizes quote a new shank; measure.'
+    grade: C
+    basis: arithmetic; charging practice is our judgement
     agrees: []
     supersedes: []

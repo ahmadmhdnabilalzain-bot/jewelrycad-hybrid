@@ -66,11 +66,13 @@ decisions:
     supersedes: []
   photo_mirrored_or_retouched:
     question: 'Can I trust a social-media picture: flipped, filtered or retouched?'
-    when: mirror selfie, edited shop picture, colour and lettering reversed
+    when: mirror selfie, edited shop picture, colour and lettering reversed; mirror selfie wearing a friend's arabic name
+      necklace, check before tracing the letters
     for: *id001
     page: agent/skills/impossible_details.md
     answer: Check lettering and hallmarks read the right way (a selfie may be mirrored), and do not take colour, stone brightness
-      or thinness from a filtered or retouched shot. Ask for the original file or a plain daylight photo before quoting.
+      or thinness from a filtered or retouched shot. Flip a selfie back before tracing; have the name typed to check dots
+      and joins.
     grade: C
     basis: our judgement
     agrees: []
@@ -293,6 +295,30 @@ decisions:
     answer: Partly. A rubbing gives true-size outline and line layout but no height; a straightened snapshot gives light and
       shade. Heights are re-sculpted by eye, so it is a likeness, not a copy. Get approval on a render, and measure the medal
       if found.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  photo_hinge_or_slip_on:
+    question: 'The photo shows a closed bangle with no hinge or clasp: does it open, or slide over the hand?'
+    when: bangle picture, no catch visible, opens or slips on
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: 'Look for a hairline across the band, a knuckle barrel, a pin or a break in the pattern. None seen proves nothing:
+      the side may be hidden. Ask, or ask for the inside and back. If unknown, compare inside width with the hand: under it,
+      it must open.'
+    grade: C
+    basis: our judgement; inside sizes as bangle_inside
+    agrees: []
+    supersedes: []
+  photo_moving_or_fixed_parts:
+    question: From one still picture of chandelier earrings, which parts swing and which are fixed?
+    when: dangling drops, moving pieces, joined rigid
+    for: *id001
+    page: agent/skills/impossible_details.md
+    answer: 'Moving: a visible ring or link, a gap between parts, drops all hanging plumb while the top is tilted. Fixed:
+      parts sharing metal or following a curve. Unsure: ask for a short video or a second angle, and state your choice on
+      the drawing.'
     grade: C
     basis: our judgement
     agrees: []

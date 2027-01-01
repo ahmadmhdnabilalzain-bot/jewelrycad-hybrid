@@ -7,3 +7,5 @@ places:
 - {decision: kundan and polki weight, axes: [gross, net], rows: [in_kundan_weight], state: weak}
 - {decision: kundan setting build, axes: [cup, foil, depth], rows: [in_kundan_build], state: weak}
 - {decision: nath, maang tikka, haath phool, kamarbandh, bichiya, mangalsutra, axes: [build, fit], rows: [in_pieces], state: weak}
+- {decision: mangalsutra by community, axes: [what must be on it], rows: [in_mangalsutra], state: weak}
+- {decision: navratna nine stones, axes: [order], rows: [in_navratna_order], state: weak}
