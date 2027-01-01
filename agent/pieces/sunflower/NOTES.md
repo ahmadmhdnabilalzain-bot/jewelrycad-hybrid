@@ -11,3 +11,4 @@
 9. The shank is a bundle of 11 touching wires (seen at the photo's lower right) on a sheet, one body: 0.50 or more straight through at every groove, about 0.63 in the middle; no wall is declared thinner. Ripple along the crests of the four bare wires 0.005 to 0.008 mm (limit 0.03). Lattice bars are 0.25 wide: RISKY at a casting service that asks 0.5.
 10. Printing: 9 of 10 printers take it. Formlabs Form 3 does not: its maker asks 0.30 for a filigree wire, this ring's finest are 0.25 to 0.28, already thicker than the photo's.
 11. Not judged by anyone but the builder. Rebuild with `build.py photo_cutout.png out/`; STL and 3DM stay out of git.
+12. One casting, not a head soldered on its posts: the head hangs on 24 posts and fine wires, and solder on those joints would run into the very openings the piece lives from.
