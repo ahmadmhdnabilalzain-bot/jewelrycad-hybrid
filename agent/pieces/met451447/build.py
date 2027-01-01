@@ -57,7 +57,8 @@ def _tilted(solid: m3d.Manifold) -> m3d.Manifold:
 
 def _one_body(name: str, solid: m3d.Manifold) -> m3d.Manifold:
     """The casting itself, without the specks and closed pores of no volume that the unions leave between granules."""
-    shells = solid.simplify(SIMPLIFY_MM).decompose()
+    # any clean-up joins facets of the front pin's rounded lugs: turns of 9 degrees where 5 is the limit
+    shells = (solid if name == 'pin_front' else solid.simplify(SIMPLIFY_MM)).decompose()
     bodies = [s for s in shells if s.volume() > SPECK_MM3]
     if len(bodies) != 1:
         raise ValueError(f'{name}: {len(bodies)} bodies, must be one (mm3: {[round(b.volume(), 2) for b in bodies]})')

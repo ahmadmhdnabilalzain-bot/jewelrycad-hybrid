@@ -1,0 +1,30 @@
+# How this piece is made, as data for the guide. One armlet. Figures: mm and g; the weights are those of the files named. Shape: frame.py, hoop.py, clasp.py.
+make: 1
+mirrored: no
+karat: 18k yellow
+castings:                                          # numbered as the files are; file: what its name begins with after "met451447 "
+  - {id: left, file: PART 1 OF 4 left, say: 'the long left half: hollow hoop, its front knuckles and granulated clasp plate', g: G_LEFT, g_light: L_LEFT}
+  - {id: right, file: PART 2 OF 4 right, say: 'the right half: the other clasp plate with its bosses, and the collar for the rear pin', g: G_RIGHT, g_light: L_RIGHT}
+  - {id: front pin, file: PART 3 OF 4 pin_front, say: 'the front pin: slit foot with a springing leaf, lugs, a granulated cap at either end', g: G_FRONT, g_light: G_FRONT}
+  - {id: rear pin, file: PART 4 OF 4 pin_rear, say: 'the rear pin: one lug, a granulated dome', g: G_REAR, g_light: G_REAR}
+not_cast: []                                       # no bought part, no wire, no stone: every wire, bead and granule is part of a casting
+washing_out:                                       # the investment has to leave every hollow before anything is put together
+  - {casting: left, where: 'the hoop and the sleeves, the domes, the four knuckles', way_out: 'the open end of the hoop, the pins'' bores, a drain behind every boss and two in each dome', ask: the caster confirms that it washes out}
+  - {casting: right, where: 'the hoop''s short end, the bosses and the domes', way_out: 'the pins'' bores, the room for the rear ball, a drain behind every boss', ask: the caster confirms that it washes out}
+seams: []                                          # nothing is soldered: heat would run the granules
+putting_together:                                  # in this order, after the castings are cleaned and the front pin is age hardened
+  - {n: 1, put: right, into: left, how: 'the right half''s ball into the left half''s rear collar; the front knuckles go between each other', check: they move freely with both pins out}
+  - {n: 2, put: rear pin, into: left and right, how: 'in from below, the dome last, then half a turn (180 degrees) to its place: its one lug passes under a ledge', holds: 'the lug; then one laser spot from the dome to the collar', again: it need not come out in wear}
+  - {n: 3, put: front pin, into: left and right, how: 'in from above, then a quarter turn (90 degrees) until it clicks and stops', holds: 'two pairs of lugs under ledges; the springing leaf snaps behind a rib in the lowest knuckle', again: 'this one the wearer takes out'}
+solder_g: 0
+before_it:
+  - age harden the front pin (18k yellow, by the alloy maker's sheet) before polishing, or its leaf stays bent
+  - 'ease the lug with a stone if the click is too hard; do not lap the pin, it would only get loose'
+closing:
+  catch: a pin with a quarter turn and a click
+  how: 'to open: turn the front pin a quarter turn past its click and draw it out upwards; the halves swing 45 degrees about the rear pin. To close: the pin in, turn it back until it clicks'
+  opening: MOUTH                                   # the way in for the arm
+finish:
+  brush_or_magnetic: everything                    # no wheel: it takes the granules off
+  by_hand: 'the plain collars and the rims of the cups: a felt point'
+tell_the_customer: ['very heavy, more than 300 g: for show and short wear', 'the front pin comes out whole: keep it in the hand, not on the table''s edge', 'cast, not laid granule by granule as the old one']

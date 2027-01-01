@@ -865,7 +865,7 @@ def halves_of_hoop() -> tuple[m3d.Manifold, m3d.Manifold]:
     tube -= on_hoop(hollow, TUBE_R - WALL - .3, TUBE_R - WALL + PLATE_HIGH - .05)          # behind the plates: one even wall
     solid = across(KNUCKLE + SEAT + SEAT_WALL, -9, 9).transform(hinge_frame()) ^ rod(TUBE_R, s - 4, s + 4)          # gold behind the seats
     # the corners between that gold's inside and the split, broken
-    groove = m3d.Manifold.cube([18, .78, .78], True).rotate([45, 0, 0]).translate([0, .48, -KNUCKLE - SEAT - SEAT_WALL])
+    groove = m3d.Manifold.cube([18, .6, .6], True).rotate([45, 0, 0]).translate([0, .48, -KNUCKLE - SEAT - SEAT_WALL])
     solid -= groove.transform(hinge_frame()) ^ rod(TUBE_R - WALL, s - 4, s + 4)
     body = tube + solid + roundel(s, APART) - split_edges() + roundel(plate_at)
     made = hinge_sides()
@@ -933,7 +933,7 @@ def clasp_knuckles() -> tuple[m3d.Manifold, m3d.Manifold, m3d.Manifold, m3d.Mani
 def square(across_flats: float, z0: float, z1: float) -> m3d.Manifold:
     """A square body on the clasp's axis, its corners rounded; its sides lie along the hoop and across it."""
     x, y = on_plane(CLASP_AT)
-    flat = box(-across_flats / 2, -across_flats / 2, across_flats / 2, across_flats / 2).buffer(-.15).buffer(.15, quad_segs=ARC)
+    flat = box(-across_flats / 2, -across_flats / 2, across_flats / 2, across_flats / 2).buffer(-.15).buffer(.15, quad_segs=24)
     return m3d.Manifold.extrude(m3d.CrossSection([np.asarray(flat.exterior.coords)[:0:-1]]), z1 - z0).translate([x, y, z0 + CLASP_LOW])
 
 
@@ -954,7 +954,7 @@ def clasp_pin() -> m3d.Manifold:
     x, y = on_plane(CLASP_AT)
     z = CLASP_HALF - BUTTON[1]
     top = z + .05 + BUTTON[1] - .82
-    foot = m3d.Manifold.cylinder(.5, 1.16, .92, 120).translate([x, y, z + .05 + CLASP_LOW])
+    foot = m3d.Manifold.cylinder(.3, 1.22, .92, 120).translate([x, y, z + .05 + CLASP_LOW])
     button = upright(.92, z + .05, top) + foot + square(KEY, z + .05 - KEY_DEEP, z + .1) + (m3d.Manifold.sphere(.92, 96).scale([1, 1, .7]).translate([x, y, top + CLASP_LOW]) ^ upright(2, top, 9))
     return upright(CLASP_PIN, SHOULDER, z + .2) + button + post()
 
@@ -978,7 +978,7 @@ def post(play: float = 0.0) -> m3d.Manifold:
 def clasp_ball(tapped: bool = True) -> m3d.Manifold:
     """The ball of view 2 under the clasp, screwed on the pin. Not `tapped`: as it is cast, with a centre mark for the drill."""
     x, y = on_plane(CLASP_AT)
-    ball = m3d.Manifold.sphere(1.6, 96).scale([1.31, 1.31, 1]).translate([x, y, -CLASP_HALF - .98 + CLASP_LOW]) ^ upright(3, -20, SHOULDER - .02)
+    ball = m3d.Manifold.sphere(1.6, 160).scale([1.31, 1.31, 1]).translate([x, y, -CLASP_HALF - .98 + CLASP_LOW]) ^ upright(3, -20, SHOULDER - .02)
     mark = m3d.Manifold.cylinder(.35, .05, .4, 48).translate([x, y, SHOULDER - .36 + CLASP_LOW])
     return ball - (post(.04) if tapped else mark)
 
