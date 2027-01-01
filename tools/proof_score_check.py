@@ -21,6 +21,7 @@ import numpy as np  # noqa: E402
 import bench_exam  # noqa: E402
 import export  # noqa: E402
 import final_check  # noqa: E402
+import proof_run  # noqa: E402
 import proof_score_piece  # noqa: E402
 import seats  # noqa: E402
 import weight  # noqa: E402
@@ -98,7 +99,7 @@ def same_metal(built, delivered) -> None:
 def held_to_order(piece, order: dict):
     """The piece's order with the run's kind, karat and size: the customer's order, not the builder's. The colour of the gold
     stays the build's: it is read on the photo, as an order (tools/proof_run.py) names none."""
-    kind = bench_exam.ORDER_KIND.get(order['kind'])
+    kind = bench_exam.ORDER_KIND[order['kind']] if order['kind'] in proof_run.KINDS else None   # the proof's own six
     if kind is None:
         raise Refused(f"a {order['kind']} is not one of the proof's kinds")
     if piece.order.kind != kind or piece.order.bangle != (order['kind'] == 'bangle'):

@@ -214,3 +214,25 @@ decisions:
     basis: our safe side, from the charts cited in the ring_size rows; ask the customer and measure
     agrees: []
     supersedes: []
+
+  ring_size_japan:
+    question: "What bore is a Japanese ring size?"
+    when: "Japan size, JP, go number"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Size 1 is 13.0 mm inside diameter and each size adds a third of a millimetre: so 7 to 13 is 15.0 to 17.0. Converter sites differ by 0.1, so confirm with the customer's chart or measure a ring that fits."
+    grade: C
+    basis: "niwaka.com and ecrette.jp size pages read as search excerpts; other converter charts disagree slightly"
+    agrees: []
+    supersedes: []
+
+  ring_size_china:
+    question: "What bore is a Chinese or Hong Kong ring size?"
+    when: "China size, CN, HK size, mainland"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Mainland China (GB/T 11888): inside circumference about the size plus 40 mm, so 12 to 16 is a bore of 16.6 to 17.8. Hong Kong shops use their own charts (Chow Sang Sang HK 12 is about 16.2). Ask which, or measure the diameter."
+    grade: C
+    basis: "search excerpts of chart pages citing GB/T 11888-2021 and of Chow Sang Sang's guide; the standard itself not read"
+    agrees: []
+    supersedes: []
