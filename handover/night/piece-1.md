@@ -54,6 +54,6 @@ flat stone's edge, on the sheet stone by stone. No second line in the trays; rub
 Not done or not proven: likeness is for the judges; heights are ours. Pusher's room 0.02 (light 0.01) at the ruby at 12, 0.04 and 0.05 at petals 6 and 7,
 all against the collar, where the photo has them touching (the graver has 0.11, light 0.10); the judge asked for 0.15. The light one still reads 1 severe mass (32). With the
 gold pressed over, the flat stones show smaller than in the photo, most at 9 o'clock and in the bud.
-N6 (1.697 / 1.653 g): three judges YES/YES, finished. Bench lines added since; the shape is unchanged.
+N6 (1.697 / 1.653 g): three judges YES/YES, finished. Bench lines and `castings='as built'` (one file a stud, posts bought) added since; shape unchanged.
 N5 is STOPPED by the lead: no form rounds, pictures, example or proof use. Only general rules live on.
 Next: the judges look at the third form. An undeclared pocket under a stone is told now (`bench.under_stone`, table in `piece-1-rooms.md`).
