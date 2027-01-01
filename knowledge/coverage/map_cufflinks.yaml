@@ -3,6 +3,7 @@ kind: cufflinks
 for: [cufflinks]
 asked: 'cuff ?links?'
 places:
-- {decision: 'size, back and what is refused', axes: [face size], rows: [cufflink_first, cufflink_size, cufflink_back_choice, cufflink_refuse], state: weak}
+- {decision: 'size, back and what is refused', axes: [face size], rows: [cufflink_first, cufflink_size, cufflink_back_choice, cufflink_refuse, cufflink_post_thickness], state: weak}
 - {decision: weight of each, axes: [face size], rows: [cufflink_heavy], state: weak}
 - {decision: cufflink face mirror, axes: [detail], rows: [cufflink_face_mirror], state: weak}
+- {decision: matching shirt studs, axes: [detail], rows: [shirt_studs_matching], state: weak}

@@ -635,6 +635,10 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
                              'them on the metal at 1000 px or more before casting')
     if order.seal:
         remarks = (*remarks, *lettered.remarks(words))        # the factory is told the face is mirrored
+    if as_set is not None and len(stones):          # what the setter cuts away by hand, and what it leaves of each claw
+        density = weight.density(order.karat, order.colour)
+        remarks = (*remarks, *check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))(
+            'bearings', (metal, as_set, stones, density), lambda: claws.bearing_remark(as_set, metal, stones, density)))
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
     print(seen_by)
     # the early check, on the built mesh: the written file is judged below
@@ -708,13 +712,16 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     failing += [r.line() for r in gate.results if r.status == 'fail']
     failing += size_failures(order, gate)
     failing += count_failures(order, stones)
+    claw_bad, claw_said = claw_size.judge(sent, stones, karat)
+    failing += claw_bad
     failing += [f'stones: {problem}' for problem in plan['problems']]
     if photo_stones is None:
         failing.append('stones: nobody said how many the photo shows: give sign_off photo_stones=[] if none are seen, '
                        "else photo_stones=[final_check.ReadStones('centre', 'round', 1, size), ...]")
     crowded, near = stone_gap.problems(stones)
     failing += crowded
-    faults, still_open = gem_fit.check(metal, stones, as_set)
+    worn_said: list[str] = []
+    faults, still_open = gem_fit.check(metal, stones, as_set, worn_said)
     failing += [f'stones: {line}' for line in (*faults, *still_open)]
     joint_notes, before_solder, turned = [], [], []                # can a setter get in, on the last mesh
     written, part_machines = [], {}
@@ -781,7 +788,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         notes.append(f'stones: {counted}')
     notes += split.said(sent, reasons)
     notes += [f'setter: {line}' for line in (*before_solder, *setter.close_calls(places), setter.tightest(places)) if line] + joint_notes + turned
-    notes += holes['notes'] + near + soft + cast['risky'] + claw_size.notes(sent, stones) + differs + ([seen_by] if unsure else []) + unmeasured
+    notes += holes['notes'] + near + soft + cast['risky'] + claw_said + worn_said + differs + ([seen_by] if unsure else []) + unmeasured
     notes += moving
     if cut:     # the casters' files are the parts; the whole piece stays for looking at, under a name that says so
         plain = split.write(plan_cut, order, out_dir, joined=False)
