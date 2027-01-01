@@ -173,3 +173,49 @@ decisions:
     basis: our judgement; the vocabulary records that gauges per chain type were not found
     agrees: []
     supersedes: []
+
+  photo_asymmetry_keep_or_mirror:
+    question: 'The piece in the photo looks asymmetrical or uneven: do I copy the asymmetry or make it symmetrical?'
+    when: left and right side of the photo do not match, one petal, shoulder, scroll or earring differs; copy or mirror
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/composition.md#Read it on the photo before building
+    answer: 'First rule out tilt, lens and drape. A difference seen on both a shoulder and its outline, or meant by
+      the design (spray, animal, bypass, hand-made unit), is kept. A small wobble in a piece plainly meant to mirror
+      is made symmetrical and said so. Mirror what cannot be seen. Unsure: ask the customer'
+    short: 'Rule out tilt, lens, drape first. Meant difference (spray, animal, bypass, hand-made unit): keep. Small
+      wobble in plainly mirrored design: make symmetrical, say so. Mirror only what cannot be seen; never assume two
+      sides alike. Unsure: ask.'
+    grade: C
+    basis: knowledge/expert/design_vocabulary/design_craft.yaml reading_a_photo_honestly and balance_symmetry_asymmetry
+      (trade opinion, no source); our judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  changed_design_told_customer:
+    question: How do I tell the customer that the picture cannot be made as shown, without putting them off?
+    when: 'the photo or AI design has to change: floating stone, too thin, impossible part; what to write to the customer'
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/back.md#Decide it in this order
+    answer: 'Say first what you keep and like, then each change in one line: what, why (would break, lose a stone
+      or not cast) and how it will look; offer a way to the same effect. Show a render beside their picture and ask
+      for approval before casting. Never present a changed piece as an exact copy'
+    short: 'Say what you keep, then each change: what, why (breaks, loses stone, will not cast), look; offer same
+      effect. Show render beside picture, approval before casting. Never present changed piece as exact copy.'
+    grade: C
+    basis: https://cadjewelleryskills.com/cad-jewellery-skills-how-to/what-to-do-when-ai-jewellery-image-cannot-be-made
+      opened (keep the idea, ask priorities, offer alternatives, say final differs); wording our judgement; ask the
+      customer
+    agrees: []
+    supersedes: []

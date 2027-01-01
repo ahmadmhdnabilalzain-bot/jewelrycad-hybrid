@@ -66,3 +66,93 @@ decisions:
     basis: "our judgement; no page read gives a wire size or a weight limit"
     agrees: []
     supersedes: []
+
+  tiara_weight_all_day:
+    question: How heavy may a tiara or bridal headpiece be to wear all day?
+    when: tiara, crown, diadem or headpiece weight in grams; bride wears it all day, headache
+    for:
+    - style.gulf_bridal
+    - style.najdi
+    page: 'agent/skills/other_pieces.md#Head: tiara, diadem, crown'
+    answer: 'Aim 40-65 g; heavier needs more hairpins or a hairdresser to anchor it (seller claims, silver, none tested).
+      Cast silver fronts run 6.2 to 23.7 g. Gold weighs more: compute from volume, hollow and pierce, measure the
+      model'
+    grade: C
+    basis: https://marisstella.app/writing/choosing-a-wedding-tiara/ opened (AI-written catalogue page, modelled silver
+      weights); 40-65 g from a hometosight.com search excerpt only
+    agrees: []
+    supersedes: []
+
+  maang_tikka_size:
+    question: What size is a maang tikka or forehead chain, and how is it fixed in the hair?
+    when: maang tikka, mang tikka, forehead ornament, head chain, matha patti from a photo
+    for:
+    - style.indian_temple
+    page: agent/skills/other_pieces.md#Forehead ornament (tikka, mang tikka, head chain)
+    answer: Measure hairline to between brows for the chain; hook or comb at its end. Centre drop about 26 by 43 mm;
+      brow bands 180-280 wide, 40 to 90 high. Aim the drop under 15 g, hollow, smooth domed back, no edge on skin;
+      ask the wearer
+    grade: C
+    basis: 'V&A records read at api.vam.ac.uk: https://collections.vam.ac.uk/item/O120557/ , /O79567/ , /O120560/
+      (sizes, grade A); 15 g and back are our judgement (other_pieces.md; design_craft.yaml#tikka_and_head_ornaments)'
+    agrees: []
+    supersedes: []
+
+  headpiece_joined_plaques:
+    question: How is a forehead headpiece or diadem of joined plaques built?
+    when: headpiece, diadem or head chain made of several plaques in a row, hinged or linked
+    for:
+    - style.gulf_bridal
+    - style.najdi
+    page: 'agent/skills/other_pieces.md#Head: tiara, diadem, crown'
+    choices:
+    - hinged plaques
+    - plaques linked by rings
+    answer: 'Cast each plaque apart and hinge them so the row bends round the head; end loops for ribbon or chain.
+      Museum diadems: 11 to 13 plaques, 320-346 long, one 44 high. Measure the forehead arc and divide it into plaques'
+    grade: A
+    basis: https://collections.vam.ac.uk/item/O147016/ (13 hinged plaques, 346 x 44 mm) and https://collections.vam.ac.uk/item/O79569/
+      (11 hinged plaques, 320 wide), records read at api.vam.ac.uk; no code holds it
+    agrees: []
+    supersedes: []
+
+  circlet_crown_sections:
+    question: How is a closed circlet or full crown sized and split into sections for casting?
+    when: circlet or crown goes all round the head and is too big for one flask
+    for:
+    - style.gulf_bridal
+    - style.najdi
+    page: 'agent/skills/other_pieces.md#Head: tiara, diadem, crown'
+    answer: Measure the head where it sits. Museum closed diadems are 175-178 mm across. Divide into equal arcs that
+      fit the flask, joint each at a motif edge by hinge or solder seat, continuous base rail on one smooth curve;
+      ask the caster for the largest section
+    grade: C
+    basis: diameters https://collections.vam.ac.uk/item/O375890/ and /O123114/ (read at api.vam.ac.uk, A); sectioning
+      is our judgement (other_pieces.md, assembly.md)
+    agrees: []
+    supersedes: []
+
+  hidden_repeats_count:
+    question: How many stones, links or motifs are there when some are hidden from the camera?
+    when: counting stones, links or motifs round the back of a bracelet, necklace, bangle, ring band or cluster that
+      the photo does not show
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/measuring.md#4. Stones
+    answer: Take the pitch in mm from the clearest stretch facing the camera (turned units are foreshortened, not
+      smaller), then count = length that the motifs cover / pitch, rounded to a whole number, pitch adjusted slightly
+      to fit; put an odd unit at the clasp or back. Never count only what is visible. Write the count as inferred
+      and ask; measure
+    short: Pitch in mm from clearest facing stretch (turned units foreshortened, not smaller); count = covered length
+      / pitch, whole number, adjust pitch; odd unit at clasp/back. Never count only visible ones. Mark inferred, ask,
+      measure.
+    grade: C
+    basis: knowledge/expert/design_vocabulary/design_craft.yaml stones_hidden_by_perspective and rhythm_and_graduation
+      (trade opinion, no source); full eternity has its own row; ask the customer for the length
+    agrees: []
+    supersedes: []

@@ -242,3 +242,226 @@ decisions:
     basis: lettering.md section 6 (an etiquette page it cites, and design_craft monogram_composition); the gap is our judgement; ask the customer
     agrees: []
     supersedes: []
+
+  split_shank_proportions:
+    question: How wide and how far down does a split shank part?
+    when: split shank or double band ring that divides towards the stone
+    for:
+    - shank.split
+    page: knowledge/design_grammar/grammar.yaml
+    answer: 'Gentle curve; widest gap at most 60% of the stone''s girdle diameter. Split starts 8-14 below the head
+      base, arms 1.4 to 1.8. Keep a plain section at the bottom: split nearly to the bottom, resizing over half a
+      size means rebuilding; measure the photo'
+    grade: C
+    basis: https://www.bezambar.com/blog/split-shank-engagement-ring opened; 8-14 and 1.4-1.8 from a holycome.com
+      search excerpt; grammar.yaml gives fork 40-75 degrees
+    agrees: []
+    supersedes: []
+
+  rolling_ring_band_size:
+    question: How big are the loops of a rolling trinity?
+    when: Russian wedding, three interlocked hoops
+    for:
+    - ring.stacking
+    page: agent/skills/other_pieces.md#Stiffness of any large thin piece
+    answer: 'Larger than the finger size: inner diameter about wanted size plus metal section, 1.5-2.5 sizes up: 1.5
+      for 1.5 mm half-round, nearly 2.5 for 8 gauge. Three separate closed rings, assembled interlinked; ask the caster,
+      trial and measure'
+    grade: C
+    basis: https://orchid.ganoksin.com/t/making-rolling-ring/41323 opened; https://orchid.ganoksin.com/t/sizing-triple-russian-wedding-rings/44896
+      search excerpt
+    agrees: []
+    supersedes: []
+
+  puzzle_ring_build:
+    question: Can a puzzle ring be cast, and how is it made?
+    when: puzzle ring or Turkish wedding ring of 4 or more woven bands
+    for:
+    - ring.stacking
+    page: 'agent/skills/assembly.md#Ask before modelling: one casting or parts?'
+    answer: 'Not one fused casting. Bench: bend 4 wires on a jig, assemble the knot, then solder the shanks at the
+      back; fitting the pattern is the hard part. Casters also cast open bands, loop, then solder. Every band resizes;
+      ask the caster for a proven pattern'
+    grade: C
+    basis: https://orchid.ganoksin.com/t/puzzle-ring-fabricating-process/34381 opened; cast-then-looped from https://orchid.ganoksin.com/t/interlocking-rings/7229
+      search excerpt
+    agrees: []
+    supersedes: []
+
+  chevron_band_fit:
+    question: How is a chevron or wishbone band made to fit against another ring?
+    when: chevron, V band, wishbone or contour wedding band beside an engagement ring
+    for:
+    - ring.band.chevron
+    page: agent/skills/measuring.md#1. Camera of a ring
+    answer: The V follows the outline of the other ring's setting, meeting along its length, not at one point, and
+      passing below it. Ask for the ring, or measure top and side photos; same ring size. Soften the point; resizing
+      can change the angle
+    grade: C
+    basis: https://aviediamonds.com/blogs/wedding-bands/chevron-and-v-shaped-wedding-bands opened (seller page); same
+      size from a diamondstudio.com search excerpt
+    agrees: []
+    supersedes: []
+
+  two_finger_ring_bores:
+    question: How is a two-finger or bar ring made comfortable?
+    when: two finger ring, bar ring, double ring or knuckle ring, comfort between the fingers
+    for:
+    - ring.signet
+    page: agent/skills/other_pieces.md#Two-finger (double) ring, knuckle ring
+    answer: Measure each finger with the two side by side. Two separate comfort-fit bores, centres about 18-22 mm
+      apart, inner wall 1.2 or more, bridge only above, edges between fingers rounded. It cannot be resized; measure
+    grade: C
+    basis: agent/skills/other_pieces.md (our judgement) and knowledge/expert/design_vocabulary/design_craft.yaml#comfort_between_fingers;
+      no web page opened
+    agrees: []
+    supersedes: []
+
+  poison_ring_lid:
+    question: How is the box lid of a poison ring or locket ring hinged and shut?
+    when: poison ring, compartment ring, ring with an opening box lid
+    for:
+    - ring.signet
+    - ring.cocktail
+    page: 'agent/skills/other_pieces.md#Objects: box, case, thimble, small vessel'
+    answer: Box and lid cast apart; hinge of 3 or more knuckles on a bought pin, catch opposite, lip so the lid seats
+      flush, gap 0.1 to 0.2; snap or catch is fitted at the bench, not trusted as cast; ask the caster
+    grade: C
+    basis: agent/skills/other_pieces.md box section; nobbier.com and hallmarksociety.com search excerpts only (hinge
+      one side, catch other, flush lid)
+    agrees: []
+    supersedes: []
+
+  toe_ring_open:
+    question: What size is a toe ring, and should it be open?
+    when: toe ring, open ring for a toe
+    for:
+    - anklet
+    page: 'agent/skills/other_pieces.md#Ankle: anklet, ankle bangle; toe ring'
+    answer: 'Take the toe measure in the evening. Sizes run about US 1-7, inside 12.4 to 17.3 mm. Unsure: open band
+      with a small gap, eased closed, seldom bent. Rounded edges, low profile. Ceremonial Indian toe rings reach 45
+      by 32'
+    grade: C
+    basis: https://peelerie.com/blogs/news/solid-gold-toe-ring-facts opened (seller page); https://collections.vam.ac.uk/item/O1345989/
+    agrees: []
+    supersedes: []
+
+  ai_picture_impossible_details:
+    question: Is this an AI-generated jewellery picture, and which details in it cannot be made in gold?
+    when: AI image or render with floating stones, claws that hold nothing, paper-thin metal, parts in mid air, front
+      and side that do not match
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/judgement.md#Settle in this order
+    answer: 'Check each: stone with no claw, bezel or seat; claws not over the girdle; metal under the karat floor;
+      parts joined to nothing; a pattern that dissolves or changes between repeats; stone cuts that do not exist;
+      impossible scale against the finger. Keep the silhouette and what the customer values, redraw the construction,
+      say what changed'
+    short: 'Check: no claw/bezel/seat; claws not over girdle; metal under karat floor; parts joined to nothing; dissolving
+      repeats; cuts that do not exist; impossible scale. Keep silhouette and what customer values, redraw construction,
+      say what changed.'
+    grade: C
+    basis: https://cadjewelleryskills.com/cad-jewellery-skills-how-to/what-to-do-when-ai-jewellery-image-cannot-be-made
+      opened (thin metal, claws not holding, unreal stone shapes, floating metal, proportion); the list of checks
+      is our judgement; ask the customer which parts matter
+    agrees: []
+    supersedes: []
+
+  floating_stone_or_unsupported_part:
+    question: 'A stone or part in the photo floats with nothing holding it: how do I support it in the model?'
+    when: floating stone, hovering diamond, unsupported petal, ball or drop, part joined to nothing, invisible setting
+      look
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/back.md#Decide it in this order
+    answer: 'Nothing floats: every stone gets claws, bezel, bar or channel and every metal part joins the body by
+      a real section at or over the floors. Hide the support behind or under: a peg head, bridge, rail or back plate,
+      out of the front view. Never model a tension hold in soft gold to fake it; render front and side and show the
+      customer'
+    short: 'Nothing floats: every stone claws, bezel, bar or channel; each part joined at or over floors. Hide support
+      behind/under (peg head, bridge, rail, back plate). Never fake tension in soft gold; show customer front and
+      side renders.'
+    grade: C
+    basis: agent/CHECKLIST.md (every stone held), cadjewelleryskills.com article above (supporting structure underneath
+      for a floating look, opened); heads.yaml tension row for why soft gold does not hold by tension; our judgement;
+      ask the setter
+    agrees: []
+    supersedes: []
+
+  karat_colour_from_photo:
+    question: Can the gold karat and colour be read from a photo?
+    when: what karat is this, is it 18k, 21k or 22k, yellow, white or rose, real or plated, from a picture only
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: knowledge/expert/gold_production/hallmarking.csv
+    answer: 'No for karat: a photo shows surface light, not the metal; a readable stamp is only a claim. Colour seen
+      may be lighting, plating or rhodium, so take it as the wished look, not the alloy (white gold, silver and platinum
+      look alike). Ask karat and colour; to know an old piece''s metal, a jeweller tests it (XRF, acid)'
+    short: 'Karat: no, photo shows surface, not metal; a stamp is only a claim. Seen colour may be light, plating
+      or rhodium: take as wished look, not alloy (white gold, silver, platinum alike). Ask karat and colour; old piece:
+      jeweller tests (XRF, acid).'
+    grade: C
+    basis: https://jewelryidentifier.io/can-an-app-tell-if-jewelry-is-real-gold opened (photo cannot prove purity,
+      stamp is a claim, XRF and acid limits); the white-metal and lighting line is our judgement; ask the customer
+    agrees: []
+    supersedes: []
+
+  solid_or_hollow_from_photo:
+    question: Can I tell from a photo whether the piece is solid or hollow?
+    when: thick dome, bangle, hoop, bead or chunky chain in a picture; how heavy is it, solid or hollow
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: 'agent/skills/weight.md#A large hollow piece: walls, outlets'
+    answer: 'Not from the front. Hints only: a seam, vent hole, open back, dent, or a large form sold as light. Ask
+      for a back photo and the weight in grams; weight far under volume x density means hollow or stamped. With no
+      answer choose by the gram budget, state solid or hollow and the grams on the order'
+    short: 'Not from the front; seam, vent, open back, dent are hints. Ask back photo and grams (far under volume
+      x density: hollow or stamped). No answer: choose by gram budget, state solid/hollow and grams.'
+    grade: C
+    basis: our judgement and the gulf_light rows; https://jewelryidentifier.io/can-an-app-tell-if-jewelry-is-real-gold
+      opened (hollow parts distort a density test, so weigh and ask); ask the customer
+    agrees: []
+    supersedes: []
+
+  model_checked_against_photo:
+    question: How do I check that the finished model matches the photo?
+    when: compare render with the picture, overlay, what is missing or wrong before sign-off
+    for:
+    - earring
+    - bracelet
+    - necklace
+    - cufflinks
+    - tie_bar
+    - anklet
+    page: agent/skills/measuring.md#5. What the build still misses
+    answer: 'Render through the photo''s fitted camera and run edges.compare: red is in the photo not the build, blue
+      in the build not the photo. Zoom on every line; check outline, openings, stone count and place, depth from the
+      side. No red does not prove nothing is missing: also look at the render beside the photo'
+    short: 'Render through fitted camera, edges.compare: red = photo not build, blue = build not photo. Zoom each
+      line; outline, openings, stone count/place, side depth. No red does not prove nothing missing: also view render
+      beside photo.'
+    grade: B
+    basis: agent/skills/measuring.md section 5 and agent/skills/reading_the_card.md (our own judged runs); no code
+      holds the list; no code holds it
+    agrees: []
+    supersedes: []

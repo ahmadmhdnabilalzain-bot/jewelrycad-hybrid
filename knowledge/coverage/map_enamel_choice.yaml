@@ -1,0 +1,6 @@
+# Which enamel and which metal; rows are in knowledge/decisions/.
+kind: enamel_choice
+for: [enamel]
+asked: 'enamel'
+places:
+- {decision: enamel from the order, axes: [detail], rows: [enamel_on_9k_14k, enamel_proof_solder, cold_resin_or_fired_enamel], state: weak}
