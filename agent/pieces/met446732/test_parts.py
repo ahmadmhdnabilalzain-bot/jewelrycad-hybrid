@@ -36,7 +36,7 @@ def test_a_change_of_the_chasing_rebuilds_the_heads_alone():
 
 
 def test_a_change_of_the_openings_rebuilds_the_hoop_alone():
-    assert rebuilt(lambda m: setattr(m, 'NARROWS', m.NARROWS + .01)) == ['hoop']
+    assert rebuilt(lambda m: setattr(m, 'WORN', m.WORN + .01)) == ['hoop']
 
 
 if __name__ == '__main__':

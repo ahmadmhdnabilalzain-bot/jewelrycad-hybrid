@@ -200,9 +200,9 @@ class InputProblem(Exception):
 PHOTO_SUFFIXES = ('.jpg', '.jpeg', '.png', '.webp')
 
 
-def extract_photos(archive: Path, dest: Path) -> dict[str, str]:
+def extract_photos(archive: Path, dest: Path, only: str | None = None) -> dict[str, str]:
     """{sha256: path} of the photos in a zip and in its nested zips. Only photos are written, under their own hash, so
-    no member name is trusted and no designer file of the archive reaches the disk."""
+    no member name is trusted and no designer file of the archive reaches the disk. only: the one sha256 to write."""
     dest.mkdir(parents=True, exist_ok=True)
     found: dict[str, str] = {}
 
@@ -215,6 +215,8 @@ def extract_photos(archive: Path, dest: Path) -> dict[str, str]:
                 elif suffix in PHOTO_SUFFIXES:
                     data = z.read(name)
                     sha = hashlib.sha256(data).hexdigest()
+                    if only not in (None, sha):
+                        continue
                     f = dest / f'{sha}{suffix}'
                     f.write_bytes(data)
                     found[sha] = str(f)
@@ -223,13 +225,12 @@ def extract_photos(archive: Path, dest: Path) -> dict[str, str]:
     return found
 
 
-def _zip_index(release: str, name: str) -> dict[str, Path]:
-    """extract_photos of a release archive, downloaded once."""
+def _zip_photo(release: str, name: str, want: str) -> Path | None:
+    """The one photo of a release archive with this sha256, and no other: the archive is downloaded once."""
     work = DATA / 'archives' / Path(name).stem
-    index = work / 'index.json'
-    if not index.exists():
-        GR.write_json(index, extract_photos(GL.download(release, name, work), work / 'photos'))
-    return {k: Path(v) for k, v in json.loads(index.read_text()).items()}
+    kept = [f for f in (work / 'photos').glob(f'{want}.*') if GR.file_sha256(f) == want]
+    found = kept or list(extract_photos(GL.download(release, name, work), work / 'photos', want).values())
+    return Path(found[0]) if found else None
 
 
 def cut_out(photo: Path, rings: list) -> Path:
@@ -261,7 +262,7 @@ def fetch_file(source: dict, dest: Path) -> Path:
                 with urllib.request.urlopen(request, timeout=60) as answer:
                     f.write_bytes(answer.read())
         elif 'zip' in source:
-            f = _zip_index(source['release'], source['zip']).get(want)
+            f = _zip_photo(source['release'], source['zip'], want)
             if f is None:
                 raise InputProblem(f"no file with sha256 {want[:12]} in {source['zip']}")
         else:

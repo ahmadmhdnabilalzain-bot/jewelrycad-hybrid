@@ -24,7 +24,7 @@
 - `split._laid_out` names equal parts by volume only: a pressed left hinge is told as "hoop_l and arm_r".
 - Printer turn bar (5 deg) still fails: halo stud 7.5, chandelier 8.45, climber 5.64 (`test_earrings` CASES).
 - Sculpted hoop closure (`earring.py`) has no sign-off test.
-- Hollow ram: handed to the ram session (saw teeth).
+- Hollow ram: handed to the ram session (saw teeth). **Export pegs:** `export.seal_pinches` fills every point where two skins only kiss with a peg; between twisted wires 0.02 mm into each other three stood 0.08 mm proud of the surface (met451068, its old shape) and the sign-off refused it. Not mended.
 - `wall.hollow` table: panther, neck10010, ring008, met446732 not measured (need the real photo). rg154 (cbab8f78)
   passes and rg173 warns 0.43 under old and new rule alike.
 - web/: no cufflinks or tie bar in its list. `bench/start.py` `ASSUMED_MM` lacks both.
@@ -33,6 +33,10 @@
 - Do not put `engine/cad` on `sys.path` (numba takes `cad/coverage.py` for `coverage`).
 - Swept bracelet facets each carry their own `face_id`: without it the kernel merges and recuts them into nicks.
 - `too_fine` samples the skin: a sliver right under the limit is found on one mesh and missed on the next.
+- The wall rule too: a thin patch near 0.25 mm2 passes or fails with the sampling. rg230, signed with a cast lip 0.20 high and
+  0.285 thick: the same lip on the next form read 0.09 to 0.29 mm2 over shuffled face orders (light), 3 printers refusing in 2 of 6,
+  for `medial_class` calls the lip wire here and wall there. At 0.18 high it is rarer, not gone: 1 of 22 samplings (0.295 mm2).
+  Shuffle the faces before you sign; the cure is the class, not the lip.
 - The bangle tests take 11 and 8 minutes, the box clasp 8.
 - Stud 7 of the omega pave field sits at 7.96 % sunk (limit 8): two beads crowd it.
 ## Later findings (AVX off: `NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR" OPENBLAS_CORETYPE=Haswell
@@ -57,3 +61,8 @@ NUMBA_CPU_NAME=haswell`)
 - Hinged bangle (1 January, not mended, lead's word "no change now"): it casts its box clasp tongue at every karat
   (`box_clasp(made=False)`). `measured_apart` says the cast tongue does not hold at 14k, 21k and 22k; the line and
   tennis bracelets there now get the sheet tongue, the bangle does not.
+
+
+- `claws.press` on met447021 (tray drawing of night-piece-8): refused, 1.90 mm3 of gold lost over 16 stones. Cause
+  not found (a rim stops at the stone now, and a thick wall moves only 0.8 mm beside it). piece-1 is redrawing the
+  collar, so not chased. Also open: press leaves small gaps where two stones' rims share a wall (genus 3 to 32).

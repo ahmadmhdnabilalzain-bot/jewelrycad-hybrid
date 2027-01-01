@@ -241,7 +241,9 @@ def _differs(cast: trimesh.Trimesh, body: trimesh.Trimesh, additions) -> tuple[f
         # each skin's points against the other: (distance from, the same points on the body, and where the casting lies)
         for other, asked, on_body, in_cast in ((body, trimesh.transform_points(a, move), trimesh.transform_points(a, move), a),
                                                (cast, trimesh.transform_points(b, back), b, trimesh.transform_points(b, back))):
-            gone = trimesh.proximity.closest_point(other, asked)[1]
+            # a few points at a time: laid wrongly, each point has thousands of triangles to ask, gigabytes at once
+            gone = np.concatenate([trimesh.proximity.closest_point(other, asked[k:k + 250])[1]
+                                   for k in range(0, len(asked), 250)])
             over = np.flatnonzero(gone > SHAPE_MM)
             if len(over) and additions:
                 named = np.zeros(len(over), bool)

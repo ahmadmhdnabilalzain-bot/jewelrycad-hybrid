@@ -131,7 +131,8 @@ decisions:
     when: "making a box clasp with a sprung tongue"
     for: [bracelet, necklace]
     page: 'agent/skills/findings.md#Bracelet and necklace clasp with safety; links that move'
-    answer: "Textbook small clasp: the sprung tongue about 10 mm long and 6 mm wide from sheet 0.4 mm (24 gauge), the box from sheet about 0.5 mm. A bench jeweller's larger example: housing 10 x 15 mm from 0.7 mm sheet; on a heavy curb bracelet it is built into a link and a half"
+    answer: "Textbook small clasp: the sprung tongue about 10 mm long and 6 mm wide from sheet 0.4 mm (the source says 24 gauge, which is 0.5: draw by mm), the box from sheet about 0.5 mm. A bench jeweller's larger example: housing 10 x 15 mm from 0.7 mm sheet; on a heavy curb bracelet it is built into a link and a half"
+    short: "Small clasp: tongue 10 x 6 mm from 0.4 mm sheet (source says 24 gauge, which is 0.5: draw by mm), box sheet 0.5. Bench example: housing 10 x 15 from 0.7 sheet; on heavy curb, a link and a half."
     grade: A
     basis: "Brepohl (chain and bracelet catches) and Alan Revere (box clasp fabrication), both on Ganoksin, opened; no code holds it"
     agrees: []

@@ -85,7 +85,7 @@ elements:
 def karat_of(order: dict) -> int:
     """The order's karat as a number. Asked here, once: a soft gold built as 18k comes out too thin."""
     said = order.get('metal', order.get('karat'))
-    if said is None:
+    if not said:
         raise ValueError('order.json: give "karat" ("18k", "21k" or "22k")')
     return int(str(said).lower().rstrip('k'))
 

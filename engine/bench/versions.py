@@ -291,8 +291,9 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
         return None, f"the lighter metal ({how['strategy']}) fails the sign-off: {'; '.join(rep['failing'])}"
     saved = 1 - lighter.metal.volume / whole
     grams, share = saving(rep['grams'], rep.get('bought_g', 0.0), saved, standard_bought)
-    says = f'the light version saves {grams:.2f} g of gold ({100 * share:.1f} %)' + (': very little' if saved < MIN_SAVING else '')
-    return rep | {'lightening': how | {'saved_g': round(grams, 2), 'says': says}}, None
+    says = f'the light version saves {grams:.2f} g of gold ({100 * share:.1f} %)' + (': very little' if share < MIN_SAVING else '')
+    # one share, of the finished piece's grams, in the number and in the words beside it
+    return rep | {'lightening': how | {'saved_pct': round(100 * float(share), 1), 'saved_g': round(float(grams), 2), 'says': says}}, None
 
 
 # Plain flat-section bands measured through `lightweight` with its whole sign-off (handover/night/light.md): every size in

@@ -44,3 +44,4 @@ places:
 - {decision: gulf ring chain sizing, axes: [detail], rows: [gulf_ring_chain_sizing], state: weak, only: [ring, bracelet]}
 - {decision: hayar, axes: [shape, wear], rows: [gulf_hayar_piece], state: weak, only: [necklace, bracelet, head_ornament]}
 - {decision: murtaʿisha, axes: [shape, size], rows: [gulf_murtaisha_piece], state: closed, only: [necklace, bracelet, head_ornament]}
+- {decision: tola and mithqal, axes: [grams], rows: [gulf_tola_mithqal], state: weak, only: [necklace, bracelet, head_ornament]}

@@ -1,0 +1,61 @@
+id	level	subject	question
+H01	C	1	for casting platinum can i use same gypsum investment like for gold or it must be different one
+H02	C	1	palladium 950, how hot the flask when i pour, and can i melt it with gas torch like silver
+H03	C	1	castable resin gives me thin fins and cracked investment every time, what to change in burnout
+H04	C	1	printed ring still bit tacky after washing, can i invest it now or must cure first
+H05	C	1	heavy top thin shank ring, where i put sprue so head dont get porosity
+H06	U	1	how long can castable resin prints sit before i invest them, its weekend
+H07	U	1	how many rings on one tree for 4 inch flask, how far from the wall and top
+H08	U	1	bangle too big for build plate, where to split the file and how make the join line up
+H09	U	1	exporting stl, what tolerance so round bezel not come out with flat sides
+H10	U	1	how i work out how much 14k to melt if i only know weight of the wax tree
+H11	R	1	hard grey spots in 18k casting that drag a line when polishing, is it investment or my reused metal
+H12	R	1	factory ask file names and part list for 5 piece set with loose stones and findings, how to name so nothing get mixed
+H13	C	2	6.5mm round stone, how deep is it normally, my seat keeps poking out the bottom of the band
+H14	C	2	baguettes in channel, how much gap between them and how much the walls must cover the edge
+H15	C	2	turquoise cab ring, can i put it in ultrasonic after setting or it will spoil
+H16	C	2	rose cut stone is very shallow, how high the bezel so it dont fall out or look sunk
+H17	C	2	in cad for a cast setting, how much smaller than the stone do i cut the seat
+H18	U	2	halo around a 1ct round, what size small stones look right, 1.3 or 1.8
+H19	U	2	pave with mixed sizes 0.9 to 1.5, how much metal to leave between stones
+H20	U	2	pear drop with no hole through, what cap size and do i glue or pin it
+H21	U	2	drilling coral beads, they keep cracking at the hole, what drill and wet or dry
+H22	U	2	oval 8x6 sapphire how many carat roughly, same weight as diamond that size?
+H23	R	2	setter says he cant get graver in under my high gallery, how much room he need
+H24	R	2	kundan setting flat polki stone, what goes behind it and in what order
+H25	C	3	lobster clasp what size for a heavy 40 gram chain so it dont open
+H26	C	3	how to close jump ring on a bracelet properly, solder or just push together is ok
+H27	C	3	hinged bangle, how big inside for a wrist of 16cm
+H28	C	3	expanding wire bracelet with sliding ends, what wire thickness so it springs back and not stay bent
+H29	C	3	safety for a heavy gold bracelet, figure eight or safety chain, where it goes
+H30	U	3	body chain that go around waist and neck, how do i measure the customer
+H31	U	3	solid curved bar segments linked for a collar, how much gap between so it follow the neck
+H32	U	3	tennis bracelet printed already linked, what clearance so links not fuse
+H33	U	3	soldering links on a rope chain without solder running all in and make it stiff
+H34	U	3	cuban chain 6mm 22 inch in 14k, roughly what weight, customer has a budget
+H35	R	3	wrap around snake bracelet 3 turns, can i cast it one piece or it will not flex
+H36	R	3	open cuff in sterling that customer squeeze on and off, will it crack, anneal or work harden
+H37	C	4	wide 8mm band, do i need to go up a ring size and how much
+H38	C	4	two wire twisted shank size 6, how do i keep the size correct after twisting
+H39	C	4	signet for wax seal, how deep the engraving and must it be mirrored
+H40	C	4	spinner ring, what gap between inner band and spinning ring so it turn after casting and polish
+H41	C	4	text inside the ring in cad, how deep and tall the letters so it survive casting and polishing
+H42	U	4	plaited three strand band, can it be resized later
+H43	U	4	midi ring above the knuckle, what size usually and should back be open
+H44	U	4	armour ring that covers whole finger, where the hinges go so it can bend
+H45	U	4	normal band width and thickness for man vs lady wedding ring
+H46	U	4	family crest on signet, what smallest line width will still show
+H47	R	4	puzzle ring 4 bands came out one size small, can i stretch it
+H48	R	4	ring with stones all the way round, can it be resized at all
+H49	C	5	trembling flower brooch, what wire for the spring so it shake but dont droop
+H50	C	5	first ear piercing stud, what metal and post gauge is safe
+H51	C	5	stretched ears 10mm tunnel, what wall thickness and flare so it not fall out or hurt
+H52	C	5	brooch pin, where on the back it should go so it dont tip forward
+H53	C	5	sculpted dragon mesh has holes and inside out faces, slicer shows missing parts, how to repair before print
+H54	U	5	cufflink swivel back keeps flopping, how tight the rivet and how to set it
+H55	U	5	maang tikka keeps flipping over on forehead, what to change
+H56	U	5	flip pendant with two faces, how to make it turn and stop flat
+H57	U	5	belt buckle for 35mm strap, what inside width and how thick the prong
+H58	U	5	kids bangle size for 2 year old and should it be adjustable
+H59	R	5	turban ornament with plume holder, how to fix on the cloth so it stay upright
+H60	R	5	magnet clasp inside a locket, will magnet survive if i solder near it

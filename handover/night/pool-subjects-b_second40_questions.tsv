@@ -1,0 +1,41 @@
+id	level	subject	question
+N01	C	1	my ring STL came out of the slicer fine but after casting the shank is way under size, did i scale for shrinkage the wrong way round or is it something else
+N02	C	1	burnout for the castable resin tree, can i just run it on the same schedule as my injection wax or will it leave ash in the moulds
+N03	C	1	the flask has been sitting out since burnout and i got pulled away, metal is ready now, ok to pour or do i put it back in the kiln
+N04	U	1	where should the sprue go on a signet with a heavy head and thin back shank so i dont get a sucked in spot on top
+N05	U	1	printed patterns have green tacky patches in the little under gallery holes after washing, what do i do before investing
+N06	U	1	how do i work out how much 18k to melt if i only know the weight of the resin tree
+N07	R	1	casting platinum 950 from printed resin, why does normal gypsum investment not work and what do i change in the file or setup
+N08	R	1	can i cast with the emeralds or sapphires already sitting in the wax, which stones survive the flask and which dont
+N09	C	2	customer wants her tanzanite cleaned in the ultrasonic and prongs retipped while its in there, can i torch near it
+N10	C	2	modelling a bezel for a 6.5mm round cab, how much wall and how much higher than the girdle do i leave so i can actually push it over
+N11	C	2	pave with 1.3mm stones, what hole size and spacing do i put in the CAD so the drills dont break into each other after casting shrink
+N12	U	2	the marquise keeps cracking at the points when we set it, is it the seat or the prong shape
+N13	U	2	can you reuse the old stones from grandmas ring if they are old european cut, will a modern head fit them
+N14	U	2	channel set baguettes are rocking a bit on one end, whats the usual cause
+N15	R	2	how do you design an invisible setting for princess cuts so the stones can still be grooved and seated, what rail sizes
+N16	R	2	client brought an opal doublet and wants it in a flush setting, is that a bad idea
+N17	C	3	which clasp for a heavy 22k curb chain around 60g, i dont want it opening and she loses it
+N18	C	3	making a hinged bangle, where does the hinge go and how loose should the knuckles be in the print so it still swings after casting
+N19	C	3	body chain for a festival customer, should any link be made to break if it snags, and where
+N20	U	3	tennis bracelet links keep twisting so the stones face sideways on the wrist, what do i change in the link design
+N21	U	3	how do i measure wrist for an oval bangle that has to go over a big hand
+N22	U	3	rope chain snapped in the middle, can it be soldered so you dont see a stiff spot
+N23	R	3	can i print a whole cable chain already interlinked as one job, what gap between links
+N24	R	3	box clasp tongue wont click anymore on a vintage bracelet, do i bend the tongue or remake it
+N25	C	4	ring has a channel of stones all the way round and now he wants it two sizes bigger, what are the options
+N26	C	4	what minimum thickness for the back of an 18k shank on a daily wear solitaire with a 2 carat stone
+N27	C	4	someone has a swollen finger and the tungsten ring wont come off, how do we get it off without hurting them
+N28	U	4	wide 8mm band, should i size it up from their normal size and by how much
+N29	U	4	her engagement ring has a halo, how do i model the wedding band to sit flush against it without a gap
+N30	U	4	top heavy cocktail ring keeps spinning on the finger, what can be done without remaking the whole thing
+N31	R	4	building a three band russian wedding ring, what size do i make each one so it fits like her size 7
+N32	R	4	spinner ring with a loose centre band, how much clearance and do i assemble before or after polishing
+N33	C	5	new nose piercing, is 14k gold plated ok or what material and thread type should the stud be
+N34	C	5	mum wants a bracelet for a 9 month old with little charms, what do i need to avoid
+N35	C	5	the downloaded mesh of a sculpted lion head has holes and flipped normals, how do i fix it without losing the mane detail before printing
+N36	U	5	pin stem position on a large brooch so it doesnt tip forward on a thin blouse
+N37	U	5	cufflinks with swivel bar, how long the post so it goes through a french cuff
+N38	U	5	locket for two photos, hinge and catch are tight after casting, how much clearance should i have drawn
+N39	R	5	designing a tiara base, what wire gauge and how do i keep it from digging behind the ears
+N40	R	5	making a belt buckle in bronze for a 38mm strap, what inside width and where does the prong rest

@@ -9,16 +9,22 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 import manifold3d as m3d
+import networkx as nx
 import numpy as np
 import shapely
 import trimesh
 from bench import solids
 from frame import ball_facets, wire_facets
 from bench.solids import joined as union
+from bench.strands import STRAND, STRAND_OFF
+from scipy.ndimage import gaussian_filter1d
+from scipy.spatial import cKDTree
 
 GRAIN = 0.488                  # granule diameter; about 0.42 on the original
 PITCH = 0.55                    # granule spacing along a row
-ROW = 0.48                      # spacing of the rows of a granulated field
+LAID = 0.515                    # and the nearest two of a field stand: a hair apart, so that no two run together
+EVEN = 0.545                    # the spacing that the whole field has, were it laid in perfect rows
+ROPE_CORE, ROPE_STEP = 0.41, 0.08 # a rope's solid heart, and its mesh along it, both as in hoop.py
 SUNK = 0.025                    # a granule's widest line lies this deep in its carrier. Higher, its skirt shows and the
                                 # union cuts every granule into a third more facets
 SKIRT = 0.2                     # a small granule's sides go straight down this far, into its carrier
@@ -116,14 +122,14 @@ def loft(rings: np.ndarray, name: str, closed: bool = False) -> Solid:
     return solid(v, faces, name)
 
 
-def ring_wire(path: np.ndarray, normals: np.ndarray, diameter: float, name: str) -> Solid:
+def ring_wire(path: np.ndarray, normals: np.ndarray, diameter: float, name: str, facets: int = 0) -> Solid:
     """A round wire along a closed path; `normals` point away from the carrier."""
     t = np.roll(path, -1, 0) - np.roll(path, 1, 0)
     across = np.cross(t, normals)
     across /= np.linalg.norm(across, axis=1, keepdims=True)
     up = np.cross(across, t)
     up /= np.linalg.norm(up, axis=1, keepdims=True)
-    a = np.linspace(0, 2 * np.pi, wire_facets(diameter / 2), endpoint=False)[None, :, None]
+    a = np.linspace(0, 2 * np.pi, facets or wire_facets(diameter / 2), endpoint=False)[None, :, None]
     return loft(path[:, None] + diameter / 2 * (np.cos(a) * across[:, None] + np.sin(a) * up[:, None]), name, True)
 
 
@@ -176,6 +182,39 @@ def circle_row(radius: float, z: float, diameter: float, pitch: float = PITCH) -
     return grains(p, np.tile((0.0, 0.0, 1.0), (len(p), 1)), diameter)
 
 
+BLUNT = 0.45                    # where two hollows break into each other the wall between them runs out to a feather: a round channel of
+                                # this radius along that line leaves an edge over 0.3 thick
+
+
+def blunt(a: Solid, b: Solid) -> list[Solid]:
+    """Air along the closed lines where the skins of two hollows cross."""
+    a, b = a.as_original(), b.as_original()
+    both = a ^ b
+    if both.is_empty() or both.volume() < 1e-3:
+        return []
+    mesh = both.to_mesh()
+    points, faces = np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts)
+    merged = np.arange(len(points))
+    merged[np.asarray(mesh.merge_from_vert, int)] = np.asarray(mesh.merge_to_vert, int)
+    faces = merged[faces]
+    source = np.repeat(np.asarray(mesh.run_original_id), np.diff(np.asarray(mesh.run_index)) // 3)
+    edges = {}
+    for tri, own in zip(faces, source):
+        for i, k in ((0, 1), (1, 2), (2, 0)):
+            edges.setdefault((min(tri[i], tri[k]), max(tri[i], tri[k])), set()).add(own)
+    line = nx.Graph([e for e, own in edges.items() if len(own) == 2])
+    out = []
+    for ring in nx.connected_components(line):
+        ring = nx.cycle_basis(line.subgraph(ring))
+        path = points[max(ring, key=len)] if ring else []
+        if len(path) < 8:
+            continue
+        path = along(path, 0.12, closed=True)
+        path = gaussian_filter1d(path, 2, axis=0, mode='wrap')
+        out.append(ring_wire(path, path - path.mean(0), 2 * BLUNT, 'blunted edge', 80))
+    return out
+
+
 def pear_outline(width: float, length: float, towards_deg: float, tip_r: float = 1.9) -> np.ndarray:
     """A pear seen from above, round end about the origin, as 96 points at even angles. length = width: a circle."""
     a = np.linspace(0, 2 * np.pi, 96, endpoint=False)
@@ -216,22 +255,46 @@ class Bulb:
             raise ValueError(f'{name}: too small to be hollow with a {wall} mm wall')
         return Bulb(self.outline * (1 - wall / r), self.height - wall, self.below_deg).body(name)
 
-    def granulated(self, start: float = 0.75, end_deg: float = 102.0) -> list[Solid]:
-        """Granules in rings round the top, `start` mm from it, each ring turned half a pitch against the last."""
-        t = np.linspace(0, np.radians(end_deg), 400)
-        mid = self.at(np.full(400, 0.25), t)
-        s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(mid, axis=0), axis=1))]
-        out: list[Solid] = []
-        for i, turn in enumerate(np.interp(np.arange(start, s[-1], ROW), s, t)):
-            u = np.linspace(0, 1, 193)
-            length = np.r_[0, np.cumsum(np.linalg.norm(np.diff(self.at(u, np.full(193, turn)), axis=0), axis=1))]
-            count = max(round(length[-1] / PITCH), 3)
-            u = np.interp((np.arange(count) + i % 2 / 2) * length[-1] / count, length, u)
-            lower, e = np.full(count, turn), 1e-3
-            p = self.at(u, lower)
-            normal = np.cross(self.at(u, lower + e) - p, self.at((u + e) % 1, lower) - p)
-            out += grains(p, normal, GRAIN)
-        return out
+    def field(self, start: float = 0.5, end_deg: float = 102.0) -> tuple[np.ndarray, np.ndarray]:
+        """Middles and outward ways of granules spread over the boss from the ball on its top down: every one in the middle of its own share of the skin, and no
+        two nearer than LAID. So the field is as even as laid rows, without a hole anywhere, whatever the boss's outline."""
+        t, u = np.linspace(1e-3, np.radians(end_deg), 520), np.linspace(0, 1, 1081)[:-1]
+        uu, tt = (v.ravel() for v in np.meshgrid(u, t, indexing='ij'))
+        skin = self.at(uu, tt)
+        e = 1e-3
+        out = np.cross(self.at(uu, tt + e) - skin, self.at((uu + e) % 1, tt) - skin)
+        area = np.linalg.norm(out, axis=1)
+        down = np.linalg.norm(skin - (0, 0, self.height), axis=1)
+        keep = down >= start
+        skin, out, area = skin[keep], out[keep], area[keep]
+        dice = np.random.default_rng(1)
+        patch = skin[dice.choice(len(skin), 40000, p=area / area.sum())]
+        size = area.sum() * (u[1] - u[0]) * (t[1] - t[0]) / e ** 2
+        count = int(size / (EVEN ** 2 * np.sqrt(3) / 2))
+        at = patch[dice.choice(len(patch), count, replace=False)]
+        for _ in range(150):                                # each to the middle of what lies nearest to it
+            near = cKDTree(at).query(patch)[1]
+            share = np.maximum(np.bincount(near, minlength=count), 1)
+            at = np.stack([np.bincount(near, patch[:, k], count) for k in range(3)], 1) / share[:, None]
+        tree = cKDTree(skin)
+        out /= area[:, None]
+        for _ in range(400):                                # and the last close pairs apart, along the skin
+            on = tree.query(at)[1]
+            at -= ((at - skin[on]) * out[on]).sum(1, keepdims=True) * out[on]
+            pairs = cKDTree(at).query_pairs(LAID, output_type='ndarray')
+            if not len(pairs):
+                break
+            way = at[pairs[:, 0]] - at[pairs[:, 1]]
+            far = np.linalg.norm(way, axis=1, keepdims=True)
+            push = way / np.maximum(far, 1e-6) * (LAID + 0.005 - far) / 2
+            for side, sign in ((0, 1), (1, -1)):
+                np.add.at(at, pairs[:, side], sign * push)
+        found = tree.query(at)[1]
+        found = found[apart(skin[found], LAID - 0.012)]
+        return skin[found], out[found]
+
+    def granulated(self, start: float = 0.5, end_deg: float = 102.0) -> list[Solid]:
+        return grains(*self.field(start, end_deg), GRAIN)
 
 
 Place = Callable[[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]
@@ -246,13 +309,29 @@ def on_barrel(radius: float) -> Place:
     return place
 
 
-def curl(place: Place, s: float, z: float, size: float, wire: float, up: bool, name: str) -> list[Solid]:
-    """One filigree ring with the small curl inside it, bent onto a carrier."""
+def loop(place: Place, s: float, long: float, size: float, wire: float, up: bool, name: str) -> list[Solid]:
+    """One oval filigree loop on a carrier, its middle line `long` round and its outside `size` across, with a small eye at one
+    end. Loops that stand `long` apart share the wire where they touch, a figure of eight, as on the original."""
+    eye = 0.44 * size
     out = []
-    small = 0.46 * size
-    for k, (d, dz) in enumerate(((size, 0.0), (small, (1 if up else -1) * (size - small) / 2))):
-        r = (d - wire) / 2
-        a = np.linspace(0, 2 * np.pi, wire_facets(d / 2), endpoint=False)
-        p, n = place(s + r * np.cos(a), z + dz + r * np.sin(a))
+    for k, (a, b, at) in enumerate(((long / 2, (size - wire) / 2, 0.0),
+                                    ((eye - wire) / 2, (eye - wire) / 2, (1 if up else -1) * (long - eye) / 2))):
+        turn = np.linspace(0, 2 * np.pi, wire_facets(max(a, b) + wire / 2), endpoint=False)
+        t = np.arctan2(b * np.sin(turn), a * np.cos(turn))                  # equal turn from point to point
+        p, n = place(s + at + a * np.cos(t), b * np.sin(t))
         out.append(ring_wire(p, n, wire, f'{name}, ring {k + 1}'))
     return out
+
+
+def rope_ring(radius: float, z: float, diameter: float, lead: float, hand: int, name: str) -> Solid:
+    """Two strands turned round each other on a solid heart, once round the z axis. Two such rings side by side, turned
+    against each other, read as a plait."""
+    n = 2 * int(np.ceil(wire_facets(diameter / 2) / 2))
+    a = np.arange(n) * 2 * np.pi / n
+    off, r = STRAND_OFF * diameter, STRAND * diameter / 2
+    section = np.maximum(off * np.abs(np.cos(a)) + np.sqrt(np.clip(r ** 2 - (off * np.sin(a)) ** 2, 0, None)), ROPE_CORE / 2)
+    turns = round(2 * np.pi * radius / lead)
+    t = np.linspace(0, 2 * np.pi, int(np.ceil(2 * np.pi * radius / ROPE_STEP)), endpoint=False)[:, None]
+    at = a[None] + hand * turns * t
+    out = radius + section * np.cos(at)
+    return loft(np.stack([out * np.cos(t), out * np.sin(t), z + section * np.sin(at)], -1), name, True)

@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import export  # noqa: E402
 import lighten  # noqa: E402
 import seats  # noqa: E402
-from bench import shown_loss, versions  # noqa: E402
+from bench import checklist, shown_loss, versions  # noqa: E402
 from bench.camera import facing  # noqa: E402
 from bench.look import gems  # noqa: E402
 from bench.checklist import Order  # noqa: E402
@@ -436,6 +436,46 @@ def test_a_slimmer_band_hides_no_fault_and_a_head_is_not_a_band():
     with_head = Piece(crowned(piece.metal, head), [], RING, photo((.4, 0)), [],
                       element_metal=(('shank.plain', piece.metal), ('head.signet', head)))
     assert seen_by(with_head, crowned(piece.metal, box((5.7, 4, 3), (0, 0, 11.6)))), 'a slimmer head'
+
+
+def _closed(sunk: float = 0.0, metal: str | None = None, colour: str = 'yellow', declared: bool = True):
+    """A solid block, and the same block hollow with its way out in the face closed by a disc of its own gold."""
+    block = box((8, 6, 8), (0, 0, 0))
+    hollow = cut(block, box((5, 3, 5), (0, 0, 0)), rod((0, 0, 0), (0, 0, 5), 1.5))
+    disc = rod((0, 0, 2.5), (0, 0, 4 - sunk), 1.495)
+    if metal:
+        disc.metadata['metal'] = metal
+    order = Order('pendant', '18k', colour, closed_by=(('disc', 'lasered'),) if declared else ())
+    standard = Piece(block, [], Order('pendant', '18k', colour), photo(), [])
+    return standard, replace(standard, metal=hollow, order=order, findings=(('disc', disc),))
+
+
+def test_a_declared_disc_of_the_same_gold_dressed_flush_is_metal():
+    assert shown_loss.find(*_closed()) == []
+
+
+def test_a_closing_disc_left_low_shows():
+    assert '+Z' in {x.view for x in shown_loss.find(*_closed(sunk=0.1))}
+
+
+def test_the_way_out_left_open_shows():
+    standard, lighter = _closed()
+    assert '+Z' in {x.view for x in shown_loss.find(standard, replace(lighter, findings=()))}
+
+
+def test_steel_or_another_gold_or_an_undeclared_disc_is_not_metal():
+    for made in (dict(metal='steel'), dict(metal='gold_18k_yellow', colour='white'), dict(declared=False)):
+        assert '+Z' in {x.view for x in shown_loss.find(*_closed(**made))}, made
+    assert shown_loss.find(*_closed(metal='gold_18k_yellow')) == []
+
+
+def test_the_sheet_names_the_joint_and_a_name_that_is_no_bought_part_fails():
+    _, closed = _closed()
+    for findings, missing in ((closed.findings, False), ((), True)):
+        with tempfile.TemporaryDirectory() as out:
+            rep = checklist.sign_off(closed.metal, [], closed.order, out, photo_stones=[], findings=findings)
+        assert any(r.startswith('closing plate: disc: lasered in') for r in rep['remarks']), rep['remarks']
+        assert ('closed_by: disc is no bought part' in rep['failing']) == missing, rep['failing']
 
 
 if __name__ == '__main__':
