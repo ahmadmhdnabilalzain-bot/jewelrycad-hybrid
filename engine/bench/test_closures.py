@@ -1016,6 +1016,75 @@ def test_a_tie_bar_says_its_bought_clip_is_not_measured():
     assert any('clip' in line and 'not measured' in line for line in said), said
 
 
+
+def rod_y(y0, y1, r) -> m3d.Manifold:
+    return m3d.Manifold.cylinder(y1 - y0, r, r, 64).rotate([-90, 0, 0]).translate([0, y0, 0])
+
+
+# ---- a bought click catch soldered into a cast seat: the maker's spring, the seat ours ------------------------------
+
+def seated_catch(size=(2.0, 2.0, 2.0), metal_of='18k yellow gold', kind_of='hoop click catch', cast=False, seat=1.0,
+                 lid=False, lip=False, catch_wide=1.0, thin=.2):
+    """A post that lifts out of a bought catch, which sits in a seat open at the top of a cast block."""
+    body = box((-3, 3), (-3, 3), (0, 3)) - box((-seat, seat), (-seat, seat), (1, 3.01)) - box((-.5, .5), (-4, 4), (1.5, 3.01))
+    if lid:
+        body += box((-1.2, 1.2), (.7, 1.2), (3.0, 3.4))                            # over the seat: nothing goes in
+    if lip:
+        body += box((-1.2, 1.2), (1.4, 1.8), (3.2, 3.6))                           # over the post: it cannot lift
+    pocket = rod_y(-4, 4, .41).translate([0, 0, 2.2]) + box((-.25, .25), (-4, 4), (2.2, 3.5))
+    w = catch_wide
+    catch = box((-w, w), (-w, w), (1, 3)) - pocket
+    post = rod_y(-2.5, 3.6, .4).translate([0, 0, 2.2])
+    shut = C.Closure('catch', ('post',), path=(Motion('slide', (0, 0, 1.0), 0.0, 4.0),), holds='bought',
+                     pressed=(('post', rod_y(-2.5, 3.6, thin).translate([0, 0, 2.2])),),
+                     fitting=C.Fitting('click', kind_of, size, metal_of, (0, 0, 1.0)),
+                     touch=((0, 3.6, 2.2), (0, 1.0, 0)))
+    parts, hard = [('body', body)], [('post', post)]
+    (parts if cast else hard).append(('click', catch))
+    return both(parts, hard, [shut])
+
+
+def test_a_bought_catch_in_its_seat_passes_on_its_makers_word():
+    bad, said = seated_catch()
+    assert not bad, bad
+    assert any('maker\'s word, not measured by us' in line for line in said), said
+    assert any('buy the fitting first' in line for line in said), said
+
+
+def test_a_cast_part_called_bought_is_refused():
+    refused(seated_catch(cast=True)[0], 'catch', 'cast')
+
+
+def test_a_silver_catch_on_a_gold_piece_is_refused():
+    refused(seated_catch(metal_of='sterling silver')[0], 'catch', 'silver')
+    refused(seated_catch(metal_of='14k yellow gold')[0], 'catch', '18k')
+
+
+def test_a_bought_catch_with_no_kind_or_a_size_that_is_not_its_own_is_refused():
+    refused(seated_catch(kind_of='')[0], 'catch', 'kind and size')
+    refused(seated_catch(size=(3.0, 2.0, 2.0))[0], 'catch', 'size')
+
+
+def test_a_seat_that_does_not_fit_hold_or_let_the_catch_in_is_refused():
+    refused(seated_catch(catch_wide=1.1, size=(2.2, 2.2, 2.0))[0], 'catch', 'does not fit')
+    refused(seated_catch(seat=1.5)[0], 'catch', 'holds it')
+    refused(seated_catch(lid=True)[0], 'catch', 'put into its seat')
+
+
+def test_a_post_that_cannot_walk_its_path_past_the_cast_metal_is_refused():
+    refused(seated_catch(lip=True)[0], 'catch', 'cannot be opened')
+
+
+def test_a_post_that_never_meets_the_bought_catch_is_refused():
+    keep = rod_y(-2.5, 2.5, .2).translate([0, 0, 2.2])
+    body = box((-3, 3), (-3, 3), (0, 1))
+    catch = box((-1, 1), (-1, 1), (1, 1.5))                                        # under the post, never round it
+    shut = C.Closure('catch', ('post',), path=(Motion('slide', (0, 0, 1.0), 0.0, 4.0),), holds='bought',
+                     fitting=C.Fitting('click', 'hoop click catch', (2.0, 2.0, .5), '18k yellow gold', (0, 0, 1.0)))
+    well = body - box((-1, 1), (-1, 1), (.5, 1.01))
+    bad, _ = both([('body', well)], [('click', catch.translate([0, 0, -.5])), ('post', keep)], [shut])
+    refused(bad, 'catch', 'never meets')
+
 if __name__ == '__main__':
     failed = 0
     for name, test in list(globals().items()):

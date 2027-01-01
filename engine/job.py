@@ -1399,7 +1399,7 @@ def attempt_failed(records) -> str | None:
     else None. In-session Cycles at the final
     preset costs about 17 min a view (#361), so a doomed attempt never renders."""
     for r in records:
-        if r.get('step') in ('castability', 'quality', 'photo_match') and r.get('verdict') == 'fail':
+        if r.get('step') in ('castability', 'quality', 'photo_match', 'closures') and r.get('verdict') == 'fail':
             return f"{r['step']} failed this attempt"
     return None
 
@@ -2110,6 +2110,14 @@ def step_cad_build(d, karat, stones):
         'verdict': 'pass' if solid and bodies == rep['cast_bodies'] else 'warn'}
 
 
+def step_closures(found):
+    """What opens, measured on the build (bench/closures, run by the builder on its own bodies): a closure that does not
+    work fails the attempt."""
+    if found['failing']:
+        raise RuntimeError('a closure of this piece does not work: ' + '; '.join(found['failing']))
+    return found, {**found, 'verdict': 'pass'}
+
+
 COMPARE_VIEWS = ('hero', 'front', 'top')
 UPRIGHT_COMPARE_VIEWS = ('hero', 'front', 'high')  # a pendant or an earring stands up: render.VIEWS has no top there
 
@@ -2230,6 +2238,10 @@ def cad_geometry(steps, keep, mesh, spec, stones, karat, floor, target_id, photo
     if plan is not None and said is None:  # not measured: nobody may say that it was made
         said = module('changes').answers(plan, None, None)
     m, gems, rows, claims = built
+    found = None if general else next((r['report'].get('closures') for r in reversed(steps.records)
+                                       if r['step'].startswith('cad_build') and isinstance(r.get('report'), dict)), None)
+    if found:
+        steps.run('closures', step_closures, found, required=False, module_name='bench.closures')
     # the exact build and the intent's stone count, for the quality gate (engine/cad/quality.py, track G)
     # and the reading and the sketch, for its design-content check (cad.content: is everything the reading asks for
     # built, and as much head as the sketch shows?)

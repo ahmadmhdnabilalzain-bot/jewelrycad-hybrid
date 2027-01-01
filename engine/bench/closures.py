@@ -94,6 +94,18 @@ class Thread:
 
 
 @dataclass(frozen=True)
+class Fitting:
+    """A bought catch in a seat of the piece. It holds by its maker's spring, which is not ours to measure; what is ours
+    is the seat. body: the fitting's name among the bought bodies; kind: what is bought; size: the trade's (mm), which the
+    body as modelled must have; metal: as ordered ('18k yellow gold'); way: the way it comes out of its seat."""
+    body: str
+    kind: str
+    size: tuple
+    metal: str
+    way: tuple
+
+
+@dataclass(frozen=True)
 class Closure:
     name: str                   # 'clasp', 'hinge', 'lever back': the word a refusal uses
     moves: tuple                # names of the bodies that move to open
@@ -109,6 +121,7 @@ class Closure:
     free: tuple = ()            # pairs of linked links left free, (name, name): a shut ring opens only while they bend
     pose: tuple = ()            # (name, 4x4 rigid) for a body written elsewhere than it sits shut (a flat line): put there
                                 # while this closure is read, never written. Everything else here is said in that shut shape
+    fitting: Fitting | None = None  # holds='bought' with a catch of its own that is seated in the piece
 
 
 @dataclass(frozen=True)
@@ -180,11 +193,15 @@ def closure_from(row: dict, pressed: list) -> Closure:
                         _numbers(thread['origin']), _numbers(thread['axis']))
     path = tuple(Motion(str(m['kind']), _numbers(m['axis']), float(m['lo']), float(m['hi']), _numbers(m['origin']))
                  for m in row['path'])
+    fitting = row.get('fitting')
+    if fitting is not None:
+        fitting = Fitting(str(fitting['body']), str(fitting['kind']), _numbers(fitting['size']), str(fitting['metal']),
+                          _numbers(fitting['way']))
     return Closure(str(row['name']), tuple(map(str, row['moves'])), path, tuple(zip(map(str, row['pressed']), pressed)),
                    str(row['holds']), spring, thread, _numbers(row['touch']), _numbers(row['catch']), float(row['filed']),
                    (str(pin[0]), _numbers(pin[1])) if pin else (),
                    tuple((str(a), str(b)) for a, b in row.get('free', ())),
-                   tuple((str(n), _numbers(m)) for n, m in row.get('pose', ())))
+                   tuple((str(n), _numbers(m)) for n, m in row.get('pose', ())), fitting)
 
 
 def _bodies(metal, assembly, findings) -> tuple[dict, dict]:
@@ -581,6 +598,9 @@ def sheet(order, assembly=None) -> list[str]:
     """What the workshop's sheet has to say of the closures; known before anything is measured."""
     lines = []
     for c in getattr(assembly, 'closures', ()):
+        if c.fitting is not None:
+            lines.append(f'{c.name}: bought fitting: sizes declared, not measured; buy the fitting first and check it '
+                         'against the casting')
         if c.spring is None:
             continue
         state = c.spring.state or 'cast'
@@ -758,6 +778,58 @@ def _open_failures(c: Closure, bodies: dict):
     return None
 
 
+def _goes_in(part: m3d.Manifold, way: np.ndarray, metal: m3d.Manifold) -> bool:
+    """A straight way out of the seat, and from somewhere along it a straight way off the piece: a catch is brought into
+    a hoop from inside its ring and set down into its seat, not pushed through the far side."""
+    box = np.reshape(metal.bounding_box(), (2, 3))
+    for k, d in enumerate(np.arange(0.0, float(np.linalg.norm(box[1] - box[0])), STEP)):
+        moved = part.translate((way * d).tolist())
+        if _meet(metal, moved) > TOUCH_MM3:
+            return False
+        if k % 4 == 0 and d > 0.5 and any(_slides_out(moved, a * sign, metal) is None
+                                          for a in (way, *np.eye(3)) for sign in (1, -1)):
+            return True
+    return True
+
+
+def _fitting_failures(c: Closure, bodies: dict, cast: dict, karat: int):
+    f, name = c.fitting, c.name
+    if f.body in cast:
+        return [f'{name}: nothing keeps it shut: {f.body} is cast metal called bought, and a casting has no maker\'s '
+                'spring'], []
+    if f.body not in bodies:
+        return [f'{name}: nothing keeps it shut: there is no bought body {f.body}'], []
+    if not f.kind.strip() or len(f.size) != 3 or min(f.size) <= 0:
+        return [f'{name}: the bought fitting is not named by kind and size'], []
+    fitting = bodies[f.body]
+    box = np.reshape(fitting.bounding_box(), (2, 3))
+    if not np.allclose(sorted(box[1] - box[0]), sorted(f.size), atol=0.1):
+        got = ' x '.join(f'{v:.1f}' for v in box[1] - box[0])
+        return [f'{name}: the bought fitting is drawn {got} mm and its size is said to be another'], []
+    metal = f.metal.lower()
+    if 'gold' not in metal or f'{karat}k' not in metal:
+        return [f'{name}: a fitting of {f.metal} is not put on a {karat}k gold piece'], []
+    metalwork = _sum(cast.values())
+    if (met := _meet(fitting, metalwork)) > TOUCH_MM3:
+        return [f'{name}: the bought fitting does not fit its seat ({met:.3f} mm3 shared)'], []
+    stopped = sum(_meet(metalwork, fitting.translate((np.array(way) * sign * 0.2).tolist())) > TOUCH_MM3
+                  for way in np.eye(3) for sign in (1, -1))
+    if fitting.min_gap(metalwork, 0.2) > 0.06 or stopped < 4:
+        return [f'{name}: nothing holds it in its seat: the fitting can move {6 - stopped} of 6 ways, and it takes four '
+                'walls to solder or weld it to'], []
+    if not _goes_in(fitting, _unit(f.way), metalwork):
+        return [f'{name}: the bought fitting cannot be put into its seat: there is metal in the way'], []
+    moving = _sum(bodies[n] for n in c.moves)
+    if not c.path or _first_hit(moving, c.path, fitting) is None:
+        return [f'{name}: nothing keeps it shut: what opens never meets the catch'], []
+    if opens := _open_failures(c, bodies):
+        return opens
+    size = ' x '.join(f'{v:g}' for v in f.size)
+    return [], [f'{name}: bought {f.kind} {size} mm, {f.metal}: it holds by its maker\'s word, not measured by us',
+                f'{name}: bought fitting: sizes declared, not measured; buy the fitting first and check it against the '
+                'casting']
+
+
 def _closure_failures(c: Closure, cast: dict, bought: dict, shells: list, others: tuple, karat: int, colour: str):
     bodies = {**cast, **bought}
     name = c.name
@@ -790,6 +862,8 @@ def _closure_failures(c: Closure, cast: dict, bought: dict, shells: list, others
         return [f'{name}: no answer to how it opens: declare the path (Closure.path)'], []
     if c.pin:
         return _pin_closure(c, bodies)
+    if c.fitting is not None:
+        return _fitting_failures(c, bodies, cast, karat)
     if c.holds == 'undercut' and c.catch:
         return _snap(c, bodies, cast, karat, colour)
     opens = _open_failures(c, bodies)

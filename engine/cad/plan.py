@@ -1825,10 +1825,12 @@ def build(intent, ref=None, karat: int | None = None) -> tuple[Assembly, dict]:
     return asm, {"report": asm.meta["report"], "parts": [p.name for p in asm.parts], "stones": len(asm.stones()),
                  "notes": ([ROW_BEAD_NOTE] if any(p.meta.get("row_beads") for p in asm.parts) else [])
                  + [f"{p.name}: claw stock, {p.meta['stock_mm']:.2f} mm over the table, cut after setting."
-                    for p in asm.parts if p.meta.get("stock_mm", 0) > 0],
+                    for p in asm.parts if p.meta.get("stock_mm", 0) > 0]
+                 + list((asm.meta.get("closures") or {}).get("sheet", [])),
                  "claims": built_claims(d["elements"], asm.parts), "category": category,
                  "bought": asm.meta.get("bought", []),
                  **({"shut_mm": asm.meta["shut_mm"]} if "shut_mm" in asm.meta else {}),
+                 **({"closures": asm.meta["closures"]} if "closures" in asm.meta else {}),
                  "cast_bodies": asm.meta["cast_bodies"], "seconds": asm.meta["seconds"]}
 
 
