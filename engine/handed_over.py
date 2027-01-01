@@ -125,6 +125,18 @@ def _signed_off(job_dir: Path) -> tuple[Path, dict]:
     return attempt, rep
 
 
+def _recorded(folder: Path, scale: float) -> list:
+    """The seats this version records (jeweller.handover.keep_seats); none for an earlier hand-over."""
+    import seats
+    from jeweller.handover import SEATS
+    rows = _read(folder / SEATS) if (folder / SEATS).is_file() else []
+    found = seats.seats_from_data(rows)
+    for i, ((kind, shape, L, W, extra), pose) in enumerate(found):
+        pose[:, 3] *= scale
+        found[i] = (kind, shape, L * scale, W * scale, extra), pose
+    return found
+
+
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -148,9 +160,12 @@ def render(job_dir: Path, version: str = 'recommended', by: float | None = None)
         raise NotDeliverable(f'{rhino.name} holds {len(fills)} inlay fills, the manifest lists {cells}')
     kind = RENDER_KIND['bangle' if worked.get('bangle') else worked['kind']]
     out = attempt / 'catalogue' / version
-    # seats=[]: only the piece's own stones, as for the older pipeline's CAD (job.py); a search finds false seats
+    scale = _read(manifest).get('scale_applied', 1.0)      # a shrink allowance is in the STL alone
+
+    # seats=[]: no search by shape (it finds false seats on a signed piece); the seats the piece records are asked
     def draw():
         mesh = trimesh.load(stl, force='mesh')
+        mesh.metadata['seats'] = _recorded(folder, scale)
         if rep.get('shut_mm'):      # a locket is cast with its lid laid clear of the case, and pictured shut
             from cad import locket
             mesh = locket.shut(mesh, rep['shut_mm'])
