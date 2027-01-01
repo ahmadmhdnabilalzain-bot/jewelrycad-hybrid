@@ -6,6 +6,8 @@ and only those that met nothing go further.
 """
 from __future__ import annotations
 
+import weakref
+
 import manifold3d
 import numba as nb
 import numpy as np
@@ -14,9 +16,27 @@ import trimesh
 STEPS_MM = (0.5, 2.0, 8.0)      # then to the far side of the piece
 PER_CELL = 4                    # points to a cell of the grid that parallel rays are sorted into
 MAX_CELLS = 2000                # along one side of that grid
+KEEP = 2                        # solids kept for the next call: one of 4.5 million faces takes 2.4 s to build and up to 1 GB
+_kept: list[tuple] = []         # (weak reference to the mesh, hash of its points and faces, its solid), the newest last
 
 
 def _solid(mesh: trimesh.Trimesh) -> manifold3d.Manifold | None:
+    """The mesh's solid, kept while the mesh lives and is unchanged, for the last KEEP meshes: bench.stray_rods asks ten times for
+    every peg, and built it 4,000 times over for one ring (3 hours)."""
+    state = hash(mesh.vertices), hash(mesh.faces)
+    for of, was, solid in _kept:
+        if of() is mesh and was == state:
+            return solid
+    solid = _built(mesh)
+    _kept[:] = [k for k in _kept if k[0]() not in (None, mesh)][1 - KEEP:] + [(weakref.ref(mesh, _drop), state, solid)]
+    return solid
+
+
+def _drop(gone: weakref.ref) -> None:
+    _kept[:] = [k for k in _kept if k[0] is not gone]
+
+
+def _built(mesh: trimesh.Trimesh) -> manifold3d.Manifold | None:
     solid = manifold3d.Manifold(manifold3d.Mesh(vert_properties=np.asarray(mesh.vertices, np.float32),
                                                 tri_verts=np.asarray(mesh.faces, np.uint32)))
     return solid if solid.status() == manifold3d.Error.NoError and not solid.is_empty() else None
