@@ -12,8 +12,8 @@
   underside (metal alone, named so). Source lines for audit-10's and gaps-b's pictures (own renders, looked at).
 
 ## Tests and numbers
-- Merges: 191 of 191 run, reds fixed; audit-10 b9cc6092 12 of 12. On e3266ea9 pieces, crevices, both bracelet tests
-  green. Red then also on the lead's tip: test_ci_shards (1500 s shard), test_handed_over (camera 1.3 %).
+- Merges: 191 of 191, reds fixed; audit-10 b9cc6092 12 of 12. Red then also on the lead's tip: test_ci_shards,
+  test_handed_over (camera 1.3 %).
 - test_v_claw volumes renewed since 4d781fa8 (arc within sampling noise).
 
 ## Open
@@ -42,18 +42,18 @@
 - Station: no lighter build. An unchanged piece, where the checker's hollowing finds nothing either, now gives the
   standard's own files in lightweight/ with "nothing to take out without it being seen or too thin" (54872cb8).
   Station order run: castable, 0 failing. test_bench_versions, sign_record, judge_pack, handed_over, jeweller_handover 0.
-- Box clasp per karat DONE (50d17d50): 18k cast as before (cast meshes bit-identical); 14k/21k/22k the tongue spring
-  is made of 0.5 mm cold worked sheet in a slot of its cast plate, laser soldered, box 10 % over the shortest.
-  Nine test files exit 0. Line signed at 14k: 14.48 g cast + 1.49 g made or bought, tongue "holds"; ONE failing:
-  stones.count 20, needs 21 (photo 26 +-5). 21k, 22k not signed.
-- OPEN: the longer box costs links at 170 mm. Line 14k/18k/21k/22k: 20/21/19/19 stones (needs 21). Tennis
-  28/28/26/24 (photo 28, +-5). Stones on the clasp box would give room back; not built. Check not loosened.
+- Box clasp per karat (50d17d50): 18k cast as before; 14k/21k/22k the tongue spring is made of 0.5 mm cold worked
+  sheet in a slot of its cast plate, laser soldered, box 10 % over the shortest.
+- The box carries stones of the row below 18k, on a solid deck, drilled under each culet, a casting wall past the end
+  stones. Line 21 stones at 14k, 21k, 22k (the order's). Tennis 28 at 14k, 21k; 27 at 22k (links too far apart at
+  170 mm; said on the sheet). 18k cast meshes and stones bit-identical to the signed ones.
+- Signed: line 14k castable, 0 failing, 16.86 g, light saves 0.16 g. Tennis 22k castable, 0 failing, 54.51 g, light saves 0.22 g.
+- Rest by test only: 21k both, 22k line, 14k tennis.
+- Both signed before the last lead merge (6ddcea03), whose judge changed; tests rerun after it, not the sign-offs.
 - The hinged bangle still casts its tongue at every karat (box_clasp made=False).
 
 ## Thin bands on old builder outputs (scan, not looked at in a render)
 - Real skin, small (holes <= 0.04 mm3): rg173 end_a (0.00), rg188 culet (0.03-0.08), H2 culet (0.04-0.06).
 - Mostly covered by metal round it: rg173 end_b (size 4 partly bare), H6 seats (0.31-0.49), rg190 (0.36-0.45),
   rg230 (size 12 an exposed speck of 0.22, hole 0.00 mm3).
-
-## Also
-- Hinged bangle: two casting files, 0.3 inside each, 0.1 fit (our judgement). parts.pave_link's loose bottom eye mended.
+- Also: hinged bangle is two casting files, 0.3 inside each, 0.1 fit (our judgement).
