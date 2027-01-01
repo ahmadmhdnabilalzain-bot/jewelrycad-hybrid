@@ -45,7 +45,8 @@ PITCH = LENGTH / UNITS           # as an arc at R0, like every s
 STEP = 2 * math.pi / UNITS
 CLASP = LENGTH - LINKS * PITCH
 
-RUN_OF, CURL = 14, 2.0           # links in one casting (28 would meet their own tail), each joint degrees tighter than worn
+RUN_OF, CURL = 1, 2.0            # links in one casting: each is its own, for worn they stand nearer than one casting allows;
+#                                  a longer run would be curled so many degrees a joint
 STRAP, RUN, BAR = 0.48, 0.32, 0.65   # joint: strap metal, running gap (findings.MIN_CLEARANCE is 0.3), the bar it goes round
 EYE_R = STRAP + RUN + BAR / 2        # the strap's outer radius round the bar
 DEEP = 0.87                          # metal between that and the back face, where the strap lies flush. The nearer the joints
@@ -82,14 +83,18 @@ CROWN_R = 2.6                    # the claw tops are cushions, 0.07 mm higher in
 FINE = 1e-5                      # mm: what a clean-up may move; at 3e-5 three of them lost a strip of a rounding here and there
 
 BACK_S, BACK_Y, FRONT_Y = 2.465, 2.95 * K, 3.295 * K       # half a link: its back frame, and the claw faces
-FLAT_X = 2.90                    # half a link's front in mm: at 5.80 the links lie side by side when the line is straight
-FLAT_FROM = 30.65 * K            # where the end faces turn: at 30.15 two links as worn came within 0.23 mm, 1 mm behind the claw
-#                                  faces; now 0.31. The front edge itself moved 0.01 mm
+FLAT_X, FLAT_FROM = 2.90, 30.65 * K       # half a link's front in mm, and where the end faces turn: the line its lower half keeps
 WIDEST = FLAT_X * R0 / FLAT_FROM
+# The photo's fronts stand 0.09 to 0.16 mm apart, too near to be laid flat. Each link is its own casting, so they may: the end
+# walls stand WORN_GAP apart as worn and meet first when the line is pulled straight; the claws stay CLAW_BACK behind them
+WORN_GAP, CLAW_BACK = 0.13, 0.02
+WALL_R = END_TOP - 0.05
+WALL_X = (WALL_R * math.sin(STEP / 2) - WORN_GAP / 2) / math.cos(STEP / 2)
 WIN_S, WIN_Y = 1.785, 2.01 * K   # half the window of the back frame
 PAD_S, PAD_IN = 1.09, 2.395 * K  # claw pads: their length, and how near the middle they reach over the stone
 EYE_HALF, SIDE_GAP = 0.49, 0.33  # link strap, 0.98 wide; beside it in the slot
 BAR_IN = 0.35                    # the bar's middle from the end face
+CUT, KERF = 0.40, 0.02           # the strap is cast open this far beyond the bar's middle; the joint its cap is welded in
 THIN = 0.05                      # what the light version takes off every inner wall: they show through the windows, and an
 #                                  eye sees 0.06 (bench.shown_loss). 0.14 showed in four views
 UNSEEN = 0.5                     # and under the stones' ledge its end walls stay whole for this far
@@ -112,8 +117,8 @@ APART = 0.24                             # between two places of one casting: un
 ARM_END = 3.0                            # the spring's free arm ends this far before the short half's wall at 3.30
 PRESS = 0.38                             # travel of the button that frees it
 GUIDE = -2.24                            # the lower arm's guide: less play than the tab's hold
-POCKET, SHELL = 0.60, 0.45                # the short half's pocket: its depth before the stone's point, and the thickness of the shell
-#                                          that follows the stone from there, so that the pocket is 2 to 3 mm deep at its walls
+SHELL = 0.45                              # the floor of the short half's pocket: flat as in the photo, its thickness
+FLOOR = CULET - 0.14 - SHELL - BACK       # and its depth: 0.14 is free before the stone's point
 SUNK, STEM, SILL = 0.80, (1.45, 0.80), 0.45     # the thumb piece's recess, half the stem that fills it, the wall left under it
 SLIT, BUTTON_UP = 0.12, 0.08                         # round what is cast apart; how high the thumb piece's foot stands
 STRAP_S = (-4.91, -1.75)                 # safety strap
@@ -142,14 +147,17 @@ def remarks() -> tuple:
         'corners, then file them flat and square as in the pictures.',
         'Do not cast the stones in place: rose gold needs an early quench that cracks them.',
         f'Length: {PULLED} mm pulled straight with the clasp shut, measured along the joints; each of the 29 joints gives 0.32 mm.',
-        'Castings: two equal runs of 14 links, each cast in one, curled a little tighter than worn so that 0.3 mm is between its '
-        'links; clasp box, short half with its tongue, and safety strap, one each. The links of a run are 14 separate bodies in the '
-        'tree: give each link its own sprue.',
+        f'Castings: every link by itself, {LINKS} times the same file; clasp box, short half with its tongue, and safety strap, one each; '
+        f'strap cap, {LINKS + 1} times. Links and short half are cast with the strap open at its tip.',
         'Before the stones are set, flush the investment out of the room behind each: on the links by the side windows, on the short clasp '
         'half from above, through the seat, for its pocket is closed as in the photo.',
         "Polish the casting seams out of the claws' outer faces: they are what the customer sees first.",
-        f'Three joints are put together after casting: the bar in the clasp box and in the first link of each run is {BAR} mm hard '
-        'wire, 2.2 mm long: put it through the eye of the neighbour, lay it into its groove in the end face, laser weld both ends and file flush.',
+        f'{LINKS + 1} joints are closed after casting and BEFORE any stone is set. Slide the open strap of one part straight over the bar '
+        'of the next, put the cap on, laser weld both seams, the one at the back first, and file flush. No wire goes in and nothing is bent. '
+        'Order: the short half to link 1, then link to link, the clasp box last. The front seam at the clasp box has the least room for the '
+        'beam: come in about 70 degrees off square, 20 degrees are free all round that line. Try every joint: it must fall by its own weight.',
+        'The links do not lie quite straight: pulled out flat, each joint stops about 1 degree short, where the end walls of two links '
+        'meet. That is meant, for the links stand as close as in the photo. Do not file the walls or force the line flat; tell the customer.',
         'Order of work on the short clasp half and the safety strap: cast, laser weld and solder all that is near, then AGE HARDEN both, '
         'then polish. No heat afterwards. They are the springs of the clasp: left as cast they would stay bent.',
         f'Hinge of the safety strap: {PIN_D} mm straight hard wire in {PIN_HOLE} mm straight bores, joints 0.11 mm. Put it in with the clasp '
@@ -278,14 +286,22 @@ def seat_cut(stone: export.Stone) -> m3d.Manifold:
 
 # --- the joint -----------------------------------------------------------------------------------------------------
 
-def half_link(r: float) -> float:
-    """Half a link's length at radius r, as an arc at R0: it widens to the front, then keeps FLAT_X."""
+def _lower_half(r) -> np.ndarray:
+    """Half a link's length at radius r, as an arc at R0, as far as its back and its window want it."""
     rise = (WIDEST - BACK_S) / (FLAT_FROM - BACK - 0.5)     # it starts square to the back face, over the first mm
     x = np.clip(r - BACK, 0, None)
     fall = -FLAT_X * R0 / FLAT_FROM ** 2
     a = np.clip(r - FLAT_FROM + 1.0, 0, 2.0)               # the turn is spread over 2 mm: no crease across the end face
     bent = WIDEST - rise + rise * a + (fall - rise) * a * a / 4
     return np.where(r < FLAT_FROM - 1.0, BACK_S + rise * np.where(x < 1, x * x / 2, x - 0.5), np.minimum(bent, FLAT_X * R0 / r))
+
+
+def half_link(r: float) -> float:
+    """The same with the top of the end wall brought near its neighbour over 1.5 mm, and the claws over it held back."""
+    ease = lambda v: (lambda u: u * u * (3 - 2 * u))(np.clip(v, 0, 1))
+    r, wall = np.asarray(r, float), WALL_X * R0 / WALL_R
+    low = _lower_half(r) * (1 + (wall / float(_lower_half(np.array(WALL_R))) - 1) * ease((r - WALL_R + 1.5) / 1.5))
+    return np.where(r < WALL_R, low, (WALL_X - CLAW_BACK * ease((r - WALL_R) / 0.3)) * R0 / np.maximum(r, WALL_R))
 
 
 def link_taper(r) -> tuple:
@@ -599,19 +615,11 @@ def button_recess(free: float) -> m3d.Manifold:
                   'y', 0.4 + free, ((BOX_Y, 1),))
 
 
-def pocket_shell(c: float) -> m3d.Manifold:
-    """The pocket's floor: a thin hipped shell that follows the stone's point, flat where the point stands nearest."""
-    slope = heads.CUTS['princess'][3] * STONE / (STONE / 2)              # the pavilion's rise per mm from the middle
-    lean = math.hypot(1, slope)
-    e, free, near = 0.30, 0.30, 0.14                                     # the shell's edges; from it to the stone's sides, and its point
-
-    def hip(tip: float, flat: float) -> m3d.Manifold:
-        """What lies above four planes through `tip` and above `flat`."""
-        rows = [(max(flat, tip), (max(flat, tip) - tip) / slope), (LEDGE + 0.4, (LEDGE + 0.4 - tip) / slope)]
-        return m3d.Manifold.hull_points([(c + i * w, j * w, z) for z, w in rows for i in (-1, 1) for j in (-1, 1)])
-    out = hip(CULET - (free + SHELL) * lean + e * lean, BACK + POCKET + e).minkowski_sum(ball(e))
-    keep = m3d.Manifold.cube([SHORT_WIN[1] - SHORT_WIN[0] + 0.3, 2 * BOX_WIN_Y + 0.4, 9]).translate([SHORT_WIN[0] - 0.15, -BOX_WIN_Y - 0.2, BACK])
-    return (out ^ keep) - hip(CULET - free * lean, CULET - near)
+def pocket_floor(c: float) -> m3d.Manifold:
+    """The pocket's floor: flat as in the photo, as deep as the stone's point allows; behind it the room of the point."""
+    slab = m3d.Manifold.cube([SHORT_WIN[1] - SHORT_WIN[0] + 0.3, 2 * BOX_WIN_Y + 0.4, SHELL]).translate(
+        [SHORT_WIN[0] - 0.15, -BOX_WIN_Y - 0.2, BACK + FLOOR])
+    return slab
 
 
 def clasp_short(light: bool = False) -> m3d.Manifold:
@@ -622,12 +630,12 @@ def clasp_short(light: bool = False) -> m3d.Manifold:
     cuts = [bore(c, BORE, BORE), button_recess(APART),
             window((s0 - 1, SHORT_WIN[0] + 0.2), (KEY_BAR[2] - travel_of_button() - 0.3, KEY_BAR[3] + APART),
                    (KEY_BAR[4] - APART, KEY_BAR[5] + APART), 's', 0.1, ((s0, -1),)),
-            m3d.Manifold.cube([0.8, KEY_HEAD[3] - KEY_HEAD[2] + 2 * APART + travel_of_button(), KEY_BAR[5] - KEY_BAR[4] + 2 * APART]).translate(
+            m3d.Manifold.cube([KEY_HEAD[1] + APART - WALL_IN, KEY_HEAD[3] - KEY_HEAD[2] + 2 * APART + travel_of_button(), KEY_BAR[5] - KEY_BAR[4] + 2 * APART]).translate(
                 [WALL_IN, KEY_HEAD[2] - APART - travel_of_button(), KEY_BAR[4] - APART])]                       # the key's room behind the wall
     body = soften(block((s0, s1), (-BOX_Y, BOX_Y), (BACK, FRONT)) - union(notches((s0, s1), PAD_IN)))
     sill = m3d.Manifold.cube([BUTTON_S + STEM[0] + 0.7 - s0, 1.0, THICK + 0.9]).translate([s0, BOX_Y - SUNK - SILL, SPRING - 0.45])
-    body = flared(union([body - hollow, sill ^ body, pocket_shell(c)]) - union(cuts))
-    block_ = softbox((s0 + 0.2, 4.98), (-2.02, -1.02), (SPRING, SPRING + 1.3))                 # the end of the spring, in the pocket's corner
+    body = flared(union([body - hollow, sill ^ body, pocket_floor(c)]) - union(cuts))
+    block_ = softbox((s0 + 0.2, 4.98), (-2.02, -1.02), (BACK + FLOOR - 0.33, SPRING + 1.3))    # the small post in the pocket's corner
     tab = softbox((SHORT_WIN[1] - 0.35, SHORT_WIN[1] + 0.4), (-EYE_HALF, EYE_HALF), (BACK, BACK + 0.62))     # the strap laps over the frame
     ahead = CLASP / R0 / 2 + (PITCH / 2 / R0 - joint_angle(half_link(JOINT)))      # the bar in the first link
     face = (ahead - BOX_S / R0) * JOINT
@@ -910,51 +918,30 @@ def bracelet(light: bool = False, cast: bool = False) -> model.Piece:
     links = [*zip(names, names[1:]), (names[-1], names[0]), ('clasp_box', 'safety_pin'), ('clasp_box', 'safety')]
     return model.Piece('tennis', parts, pulled_length(), LENGTH, stones_part(), [('safety_pin', pin)], links,
                        [{'item': 'hinge pin wire', 'spec': f'{PIN_D} mm, pushed in flush, end laser welded', 'karat': 18, 'qty': 1},
-                        {'item': 'joint bar wire', 'spec': f'{BAR} mm hard, laser welded', 'karat': 18, 'qty': 3}], joints=joints(),
+                        {'item': 'strap cap', 'spec': 'cast with the links, laser welded at both seams', 'karat': KARAT, 'qty': LINKS + 1}], joints=joints(),
                        closures=[clasp_catch(light, cast, holds), holds], pins=[closures.Pin('safety_pin', way, with_open='clasp')],
                        castings=(*[tuple(names[i:i + RUN_OF]) for i in range(0, LINKS, RUN_OF)], ('clasp_box',), ('clasp_tongue',), ('safety',)))
 
 
 def castings(made: model.Piece) -> tuple:
-    """The files as they are cast, (name, mesh[, times cast, what the bench adds]): the links hang in each other, so a run of them is one
-    casting; every joint is curled CURL tighter than worn and 0.3 mm is between them. The bars that close the line are
-    wires laid in at the bench, each named with the casting whose groove it fills."""
+    """The files as they are cast, (name, mesh[, times cast, what the bench adds]). Each link is its own file, its strap open
+    at the tip: two prongs that slide round the neighbour's bar. The cap, cast apart, closes them: 29 joints, no wire, no bend."""
     solids, about = dict(made.parts), {(a, b): p for a, b, p in made.joints}
-    names = [f'link_{i + 1:02d}' for i in range(RUN_OF)]
-    run, pose = [], np.eye(4)
-    for before, name in zip([None, *names], names):
-        if before:
-            pose = pose @ np.vstack([rotation_about(about[(before, name)], (0, 1, 0), CURL), [0, 0, 0, 1]])[:4]
-        run.append((solids[name] if before else barless(solids[name], about[('clasp_tongue', name)])).transform(pose[:3]))
-    mesh = seats.manifold_to_trimesh
-    def bench(part: str, at) -> tuple:
-        """What closes a joint after casting: the wire, and the weld that fills the rest of its groove (0.04 mm3)."""
-        wire = bar_wire(at)
-        return ('joint bar wire', mesh(wire)), ('its laser weld', mesh((solids[part] ^ groove(solids[part], at)) - wire))
-    first, last = about[('clasp_tongue', names[0])], about[(f'link_{LINKS}', 'clasp_box')]
-    return (('links', mesh(m3d.Manifold.compose(run)), LINKS // RUN_OF, bench(names[0], first)),
-            ('clasp_box', mesh(barless(solids['clasp_box'], last)), 1, bench('clasp_box', last)),
-            ('clasp_tongue', mesh(solids['clasp_tongue'])), ('safety', mesh(solids['safety'])))
+    mesh, next_ = seats.manifold_to_trimesh, ('link_01', f'link_{2:02d}')
+    open_ = {n: strap_open(solids[n], about[key]) for n, key in (('link_01', next_), ('clasp_tongue', ('clasp_tongue', 'link_01')))}
+    adds = {n: (('strap cap', mesh(cap)), ('its two laser welds', mesh(weld))) for n, (_, weld, cap) in open_.items()}
+    return (('links', mesh(open_['link_01'][0]), LINKS, adds['link_01']), ('clasp_box', mesh(solids['clasp_box'])),
+            ('clasp_tongue', mesh(open_['clasp_tongue'][0]), 1, adds['clasp_tongue']), ('safety', mesh(solids['safety'])),
+            ('strap_cap', mesh(open_['link_01'][2]), LINKS + 1))
 
 
-def bar_wire(at, grow: float = 0.0) -> m3d.Manifold:
-    """The straight wire of a joint at its place, long enough to end in the walls on both sides."""
-    r = BAR / 2 + grow
-    return m3d.Manifold.cylinder(2 * (EYE_HALF + SIDE_GAP + 0.30), r, r, 72, True).rotate([90, 0, 0]).translate(list(map(float, at)))
-
-
-def groove(solid: m3d.Manifold, at) -> m3d.Manifold:
-    """The open groove in the part's end face in which its bar is laid."""
-    at, box = np.array(at), np.array(solid.bounding_box())
+def strap_open(solid: m3d.Manifold, at) -> tuple:
+    """(the part as cast, the welds, the cap): its strap round the bar at `at` cut across CUT beyond the bar's middle."""
+    at = np.array(at)
     along = np.array([at[2], 0.0, -at[0]]) / np.hypot(at[0], at[2])
-    along *= np.sign(along @ (at - (box[:3] + box[3:]) / 2))                        # out of the part
-    rod = bar_wire(at, 0.01)
-    return m3d.Manifold.batch_hull([rod, rod.translate((1.5 * along).tolist())])
-
-
-def barless(solid: m3d.Manifold, at) -> m3d.Manifold:
-    """The part as it is cast, when its bar is a wire laid in afterwards."""
-    return one_body(solid - groove(solid, at), 'part without its bar')
+    beyond, body = solid.split_by_plane(along.tolist(), float(along @ at) + CUT)
+    cap, weld = beyond.split_by_plane(along.tolist(), float(along @ at) + CUT + KERF)
+    return one_body(body, 'part with its strap open'), weld, one_body(cap, 'strap cap')
 
 
 def pulled_length() -> float:
