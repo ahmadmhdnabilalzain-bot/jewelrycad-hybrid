@@ -17,8 +17,8 @@ decisions:
     when: heavy shank and head, chunky engagement ring
     for: *id001
     page: agent/skills/weight.md
-    answer: About a 2.5 x 2.0 mm shank against 1.8 x 1.6 light, claws 1.1 to 1.2 mm, a deeper basket and gallery rail; roughly
-      5 to 7 g in 18k against 2 to 2.5 light. Confirm from model volume and measure the casting.
+    answer: About a 2.5 x 2.0 mm shank against 1.8 x 1.6 light, claws about 1.0 to 1.1 mm (see claw_diameter), a deeper basket
+      and gallery rail; roughly 5 to 7 g in 18k against 2 to 2.5 light. Confirm from model volume and measure the casting.
     grade: C
     basis: our judgement; see solitaire_weight for standard
     agrees: []
@@ -209,8 +209,8 @@ decisions:
     when: ear stretching, big drops, weight per ear
     for: *id002
     page: agent/skills/weight.md
-    answer: Keep studs under about 3 g and drops under 8 to 10 g per ear for daily wear; above that add a support chain or
-      wide back and tell the wearer. Measure and weigh the finished pair.
+    answer: For all-day wear keep each earring about 1 to 4 g; 5 to 7 g suits a few hours, 8 g or more only briefly (earring_weight).
+      Add a support chain or wide back and tell the wearer. Measure and weigh the finished pair.
     grade: C
     basis: our judgement
     agrees: []
