@@ -1,9 +1,9 @@
 # Met 451068: gold filigree earring, Saudi Arabia or Oman, 19-20th century (form only, 1 Jan 2027)
 
 - Photo: The Metropolitan Museum of Art, 52.4.3, the right-hand one of the pair. Public domain (isPublicDomain true): https://www.metmuseum.org/art/collection/search/451068
-- **State: the form and its parts list. No ornament, no castable file, nothing signed.** `form.jpg`: photo, form, form's outline on the photo.
+- **State: the form and its parts list. No ornament, no castable file, nothing signed.** `form.jpg`: photo, form matt, form gold, form's outline on the photo; the parts are in `shape.py`.
 - The museum gives no size. 70 mm from the top of the hook to the lowest grain is ordered, not read. 21k yellow.
-- The camera looks down on it by about 17.5 degrees (the upper band's far rim shows behind the bars), 30.7 px per mm. Outline overlap 0.906.
+- The camera looks down on it by about 17.5 degrees (the upper band's far rim shows behind the bars), 30.7 px per mm. Outline overlap 0.903.
 - The second picture (52.4.3-4.jpg, 910 x 1308, black and white) shows the pair from another side: used for the counts.
 
 ## Parts, from the top (mm at 70 tall)
@@ -17,11 +17,11 @@
 | Upper cage: bars of 4 twisted wires side by side | bar 1.6 wide, each wire 0.4, 8 long | 8 | 5 seen, 1 through the gap |
 | Discs at the bars' tops and feet | 1.55 and 2.05 to 2.35 | 8 + 8 | hand-uneven, as read |
 | Band: rope, row of grains, rope | 1.0 high, 11.5 across; grain 0.42 every 0.8 | 1 | yes |
-| Fluted middle | 15.9 across, 8.1 high | 32 flutes | from their spacing in front |
+| Fluted middle | 15.9 across, 8.1 high | 14 folds read in front, 32 in all | uneven as read; behind, the same unevenness |
 | Lower band, as the upper | 1.0 high, 10 across | 1 | yes |
 | Lower cage and discs | bar 1.6 wide, 7.3 long; discs 2.25 and 1.5 | 8 and 8 + 8 | as the upper |
-| Beads with a boss in a ring of grains | bead 3.5, ring 3.3, boss 2.1 | 5 | 3 seen; 5 from the angles |
-| The same, smaller | bead 2.8, ring 2.9, boss 1.9 | 4 | 2 seen; could be 3 |
+| Beads with a boss in a ring of grains | bead 3.8, ring 3.2, boss 2.1 | 6 | 4 seen; 6 is what fits when each touches the next |
+| The same, smaller | bead 3.6, ring 3.0, boss 1.9 | 3 | 2 seen; 3 fit touching |
 | Plain beads | 2.4 | 3 | 2 seen |
 | Discs in the forks | 2.2 and 1.45 | 1 + 1 seen | back unseen |
 | Barrel bead, leans 0.4 to the right | 2.4 | 1 | yes |
@@ -31,10 +31,17 @@
 
 - **Drawn wire, not cast:** the hook only. Round, 1.0 mm, 21k, bent to the photo's line, end rounded, soldered into the tube's top. The ear takes 0.7 to 1.0; the photo's wire is 1.04 at this size, so ours is a hair thinner.
 - **Cast:** everything else. The twisted wires, the bands' ropes and the tube's winding are relief on solid gold; the grains and bosses are cast with their beads. Say on the sheet: cast, not hand filigree.
-- **One casting or parts:** the cages are open, so the middle drains and needs no hole of its own. Parts would meet at the two bands. `bench.split` decides on the finished file, not on this form.
+- **Five castings, soldered from the bottom up:** drop into the lower cage's foot, lower cage into the cup, upper cage onto the cup, the ball's neck into the upper collar, last the hook into the tube. Not yet tried in `bench.split`.
+- **Hollows:** the nine ringed beads open into one chamber behind them, out through a 1.7 bore at the top of the drop; the ball empties through its windows; the cup is open at both ends. No shut hollow in any part. Plain beads, barrel and grains are solid.
 - **Pair:** one file, made twice, not mirrored: both hooks open the same way. Both earrings show wires twisted one way beside wires twisted the other, in the same bar; the left one has lost its lowest grains.
 
-## Open before the ornament
+## Weight and walls of the form (21k, one ear, hook in)
 
-- The form weighs 14.0 g an ear in 21k with the beads solid and the fluted wall 0.68. Our row: 8 g or more is short wear only.
-- Under the floors as read: twisted wire 0.4 (rope 0.46), grains of the bands 0.42 (bead 0.50), the tube's winding 0.37.
+- Standard 14.7 g, light 14.4 g. By part, standard: cup 5.8, drop 4.1, upper cage 1.9, lower cage 1.7, top 1.0, hook 0.5. Only the cup is thinner in the light one.
+- Hollowing does not bring it under 8 g: it stays short wear. Support chain or hair hook with its own ring, told before paying.
+- The first form's 14.0 g was too low: its cup was thinner than it said on the slopes (0.28 where 0.68 was meant). Now square to the skin: 0.67 standard, 0.61 light at the thinnest twentieth.
+- Measured by 4000 rays a part. Left to clear on the finished file: about 1 in 100 rays in the top and 2 in 100 in the drop read under 0.45, at sharp edges and at the webs between the beads' hollows.
+
+## Decided by the lead
+
+- 70 mm stays. Bar wires and tube winding as relief on solid gold at the photo's size, 0.15 deep or more; band grains 0.50 at the photo's spacing of 0.8.

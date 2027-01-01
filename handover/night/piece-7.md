@@ -19,7 +19,7 @@ a joined gap, an extra stroke, a broken stroke, a filled eye, a turned copy; tri
 itself (wax, dust): those places are listed for a person.
 
 ## Second piece: the form is ready, no ornament yet (`agent/pieces/met451068/`)
-Met 451068, gold filigree earring, "Saudi Arabia or Oman", 19-20th century, public domain by the Met's API, 2744 px. Ordered 70 mm, 21k, a pair. The form weighs 14.0 g an ear: too heavy for daily wear, the lead decides.
+Met 451068, gold filigree earring, "Saudi Arabia or Oman", 19-20th century, public domain by the Met's API, 2744 px. Ordered 70 mm, 21k, a pair. The form weighs 14.7 g an ear, 14.4 light, hollowed: short wear only, with a support chain (the lead agreed 70 mm). Next: the ornament.
 Dropped: 444653 (4000 px, but coral, glass, six links), 881755 to 881765 (pictures under 900 px). Commons and V&A pages are blocked here and were not gone round.
 
 ## What the pool and the engine lacked
@@ -31,6 +31,7 @@ Dropped: 444653 (4000 px, but coral, glass, six links), 881755 to 881765 (pictur
 6. `ring.cluster` has no shank row, and nothing for a small pointed finial.
 
 ## Traps
+- A hollow wall offset sideways is too thin on a slope or in a fold (0.28 for 0.68): offset it square to the skin.
 - The Met's `v1/search` is closed (410); use `v1.1/search`. Its `web-large` can be an enlargement: read the size of `original`.
 - A cut that starts exactly on a face leaves slivers and fails the mesh check: start it a hair above.
 - Bending a flat triangulated outline down makes ridges 0.001 mm thick: use an even grid, each cell folded along the cut, and trim it with the outline.
