@@ -24,7 +24,7 @@ import signal
 import sys
 import time
 import traceback
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import asdict, dataclass, field, fields, replace
 from pathlib import Path
 
@@ -520,6 +520,8 @@ class Handover:
             self._own = beside.submit(self._rebuilt, out, True)
             with self._timed('matt'):
                 pictures |= look.matt(drawn, out / 'pictures')      # a mirror polish hides how deep the relief is
+            with self._timed('lighter_build'):                  # what is left of it: it takes longer than the pictures
+                wait([self._own])                               # whatever it raised is _lighter's to read
         flagged, answers = self._flagged(), {}
         if still := [k for k, said in flagged.items() if self.workshop.said(k) == said]:
             raise Refused(*(_open(k) for k in still), **more)

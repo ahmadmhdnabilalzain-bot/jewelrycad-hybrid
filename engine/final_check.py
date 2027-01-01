@@ -312,6 +312,13 @@ class Shells:
 
     @classmethod
     def of(cls, m: trimesh.Trimesh) -> 'Shells':
+        """Found once per mesh, and again when it changes: trimesh empties its cache then. Four checks ask."""
+        if (found := m._cache['shells']) is None:
+            m._cache['shells'] = found = cls._found(m)
+        return found
+
+    @classmethod
+    def _found(cls, m: trimesh.Trimesh) -> 'Shells':
         f, k = np.asarray(m.faces), _shell_of_face(m)
         t = np.asarray(m.triangles)
         t0 = t - np.asarray(m.vertices).mean(0)     # volumes about the middle: no cancellation of large terms
