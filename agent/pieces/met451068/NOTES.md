@@ -13,15 +13,15 @@
 | Hook, round wire, open ring | wire 1.04, ring 14.0 across | 1 | yes |
 | Tube wound with twisted wire | 1.75 across, 5.6 long, a turn every 0.37 | about 15 turns | turns: nearly |
 | Pierced ball, band round its middle | 5.5 across, band 0.9 high | 1 | holes of the back unseen |
-| Flared collar, neck stands free in it | 3.7 to 4.9 across | 1 | yes |
+| Flared collar with a ring of long beads, neck stands free in it | 3.7 to 4.9 across | 1 | long beads: read in front, count by their length |
 | Upper cage: bars of 4 twisted wires side by side | bar 1.6 wide, each wire 0.4, 8 long | 8 | 5 seen, 1 through the gap |
 | Discs at the bars' tops and feet | 1.55 and 2.05 to 2.35 | 8 + 8 | hand-uneven, as read |
 | Band: rope, row of grains, rope | 1.0 high, 11.5 across; grain 0.42 every 0.8 | 1 | yes |
-| Fluted middle | 15.9 across, 8.1 high | 14 furrows read in front, 32 in all | broad ribs with narrow furrows from rope to rope, as wide as read; behind, the same unevenness; furrows 0.6 deep at the belly, 0.45 by the ropes (own choice) |
+| Fluted middle | 15.9 across, 8.1 high | 14 furrows read in front, 32 in all | crisp pleats with sharp ridges, folded over at the widest line; as wide as read; behind, the same unevenness; furrows 0.62 deep at the belly, 0.46 by the ropes (own choice) |
 | Lower band, as the upper | 1.0 high, 10 across | 1 | yes |
-| Lower cage and discs | bar 1.6 wide, 7.3 long; discs 2.25 and 1.5 | 8 and 8 + 8 | as the upper |
-| Beads with a boss in a ring of grains | bead 3.8, ring 3.2, boss 2.1 | 6 | 4 seen; 6 is what fits when each touches the next |
-| The same, smaller | bead 3.6, ring 3.0, boss 1.9 | 3 | 2 seen; 3 fit touching |
+| Lower cage and discs | bar 1.6 wide, 7.3 long; discs 2.25 at both ends, the lower ones overlapping into one collar | 8 and 8 + 8 | as the upper |
+| Beads with a boss in a ring of grains | bead 3.8, ring 3.4, boss 2.5 | 6 | 4 seen; 6 is what fits when each touches the next |
+| The same, smaller | bead 3.6, ring 3.25, boss 2.4 | 3 | 2 seen; 3 fit touching |
 | Plain beads | 2.4 | 3 | 2 seen |
 | Discs in the forks | 2.2 and 1.45 | 1 + 1 seen | back unseen |
 | Barrel bead, leans 0.4 to the right | 2.4 | 1 | yes |
@@ -29,10 +29,10 @@
 
 ## Cast, and wire
 
-- **Drawn wire, not cast:** the hook only. Round, 1.0 mm, 21k, bent to the photo's line, end rounded, soldered into the tube's top. The ear takes 0.7 to 1.0; the photo's wire is 1.04 at this size, so ours is a hair thinner.
-- **Cast:** everything else. The twisted wires, the bands' ropes and the tube's winding are relief on solid gold; the grains and bosses are cast with their beads. Say on the sheet: cast, not hand filigree.
+- **Drawn wire, not cast:** the hook only. Round, 1.0 mm, 21k, bent to the photo's line, end rounded, its last 2 mm filed to 0.69 and soldered into the tube's top. No catch, as on the photo. The ear takes 0.7 to 1.0; the photo's wire is 1.04 at this size, so ours is a hair thinner.
+- **Cast:** everything else. The twisted wires, the bands' ropes and the tube's winding are relief on solid gold; burnish them, do not polish the twist away; the grains and bosses are cast with their beads. Say on the sheet: cast, not hand filigree.
 - **Five castings, soldered from the bottom up:** drop into the lower cage's foot, lower cage into the cup, upper cage onto the cup, the ball's neck into the upper collar, last the hook into the tube.
-- **Hollows:** the nine ringed beads open into one chamber behind them, out through a 1.7 bore at the top of the drop; the ball empties through its windows; the cup is open at both ends. No shut hollow in any part. The three plain beads open into the same bore by a 1.0 channel. Barrel and grains are solid.
+- **Hollows:** the nine ringed beads open into one chamber behind them, out through a 1.7 bore at the top of the drop; the ball empties through its windows (the caster confirms that it washes out); the cup is open at both ends. No shut hollow in any part. The three plain beads open into the same bore by a 1.0 channel. Barrel and grains are solid.
 - **Pair:** one file, made twice, not mirrored: both hooks open the same way. Both earrings show wires twisted one way beside wires twisted the other, in the same bar; the left one has lost its lowest grains.
 
 ## Weight and walls (21k, one ear, hook in)
@@ -44,8 +44,9 @@
 ## Where it differs from the photo
 
 - The ball: two staggered rows of round openings in each half and three-cornered windows by the band, larger and fewer than on the photo: those stay open in casting (0.42 to 0.95). Accepted by the lead.
-- The upper rope of the cup ends beside each large disc, where the photo lays the disc over it: a rope squeezed under the disc leaves slivers Each end is melted to a small bead.
+- The upper rope of the cup ends beside each large disc, where the photo lays the disc over it: a rope squeezed under the disc leaves slivers. Each end is melted to a small bead.
 - The lower cage's large discs sit 0.25 lower than read, clear of the rope.
+- The ball carries tidy rings of twisted wire round its holes, where the photo has scrolls: at 70 mm scrolls with open eyes do not cast.
 - Grooves of the twist 0.14 to 0.16 deep on bars and tube, shallower on the fine ropes of ball and beads.
 
 ## Decided by the lead
