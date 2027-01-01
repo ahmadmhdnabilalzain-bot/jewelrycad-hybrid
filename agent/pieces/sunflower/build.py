@@ -383,9 +383,9 @@ def shank(strip) -> list:
     # inside: a flat band along each rim, flat wires between, a cross bar at every oval's edge. On the sides they stand free; at the
     # bottom, where the ring is thin, they are raised bars on the sheet
     t = np.linspace(np.radians(START), 2 * np.pi - np.radians(START), 236)
-    for x in (138, 222):                                                  # a cross bar stands there: every second long wire ends under it
+    for x in (132, 228):                                                  # a cross bar stands there: every second long wire ends under it
         t[np.argmin(np.abs(t - np.radians(x)))] = np.radians(x)
-    bottom = np.abs(t - np.pi) < np.radians(42) - 1e-6
+    bottom = np.abs(t - np.pi) < np.radians(48) - 1e-6
     rad = np.stack([np.sin(t), 0 * t, np.cos(t)], 1)
 
     def back(x):
@@ -399,7 +399,7 @@ def shank(strip) -> list:
     gap = lambda x: shank_rail(x) + .08 - WALL - RB                       # the sheet's underside over the finger
 
     def reach(x):                                                          # where a slot under 0.24 would stay between bar and sheet, it rises into the sheet
-        k = np.clip((WALL + .40 - gap(x)) / .03, 0, 1)                     # at once: a slow rise runs through every slot that is too fine
+        k = np.clip((WALL + .42 - gap(x)) / .16, 0, 1)
         return WALL + .12 + k * k * (3 - 2 * k) * np.maximum(gap(x) - WALL + .04, 0)          # so deep that its straight flank meets the sheet, not its soft corner
     low, high = back(t) - .15 * (back(t) < .01), reach(t)
     under = under_head(rad) + .25 * np.clip((78 - np.abs(deg(rad))) / 8, 0, 1)                               # there the rail grows wide: the rim stays round it
@@ -445,18 +445,18 @@ def petal_frame(az):
     return np.array([[np.sin(az), -np.cos(az), 0], [np.cos(az), np.sin(az), 0], [0, 0, 1.]])
 
 
-GRAIN_ROW = [(4.30, 12.63, .14), (4.66, 12.72, .16), (5.02, 12.80, .17), (5.45, 12.72, .19), (5.87, 12.51, .21), (6.29, 12.18, .23)]
+GRAIN_ROW = [(4.30, 12.63, .14), (4.66, 12.72, .155), (5.02, 12.80, .165), (5.45, 12.72, .18), (5.87, 12.51, .195), (6.29, 12.18, .215)]
 
 
 def outer_petal(az) -> list:
     """photo: a loop of rope round a row of six grains that grow outwards; three small grains at its tip."""
     prof = CubicSpline([3.95, 4.3, 4.66, 5.02, 5.45, 5.87, 6.29, 6.62], [12.42, 12.50, 12.56, 12.60, 12.50, 12.32, 12.03, 11.82])
     R = np.array([4.0, 4.6, 5.2, 5.75, 6.2, 6.5, 6.62])
-    S = np.array([.24, .305, .385, .46, .50, .37, 0.])        # 0.2 clear between two loops: nothing fills there
+    S = np.array([.26, .325, .405, .48, .52, .39, 0.])        # 0.2 clear between two loops: nothing fills there
     R, S = np.r_[R, R[-2::-1]], np.r_[S, -S[-2::-1]]
     line = polar(R, az, prof(R), S)
-    parts = [cord(line, rs=.09, off=.10, core=.115, lead=.74), tube(line - [0, 0, .24], .16),
-             tube(line - [0, 0, .12], .14)]                   # the seam between rope and wire, run full
+    parts = [cord(line, rs=.08, off=.09, core=.105, lead=.70), tube(line - [0, 0, .22], .15),
+             tube(line - [0, 0, .11], .13)]                   # the seam between rope and wire, run full
     parts += beads([polar(np.float64(r), az, np.float64(h)) for r, h, _ in GRAIN_ROW], [q for *_, q in GRAIN_ROW])
     x = np.linspace(3.95, 6.6, 60)                        # the strip that carries the grains
     a = np.linspace(0, 2 * np.pi, 40, endpoint=False)     # a flat wire on its edge, 0.3 by 0.5, with round sides
