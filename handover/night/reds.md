@@ -9,9 +9,8 @@
 - Lead's second round: rg188 feather edge (open cluster wire over a 1 mm stone's girdle) `ced568dc`; `wall.hollow`
   counts a shallow blind hole as a bore `e99782e4`; omega stud, hoop, huggie pass the turn bar `da21bf4f`; box clasp
   core vent, and `gem_fit` compares seat heights on one-wall rings only `e6fda41a`.
-- Third round: step-cut claw tabs lie on the crown (side stones passed on one machine only) and `to_mesh` collapses a
-  2.5 um pinch (C0045) `96b28d6f`; box clasp vent 2.0 mm, proved on the written STL files.
-- Box clasp seats: all cut at one level; the 0.008 mm was the check reading a hinge root beside the wall.
+- Third round: step-cut claw tabs lie on the crown, a 2.5 um pinch collapsed (C0045) `96b28d6f`; box clasp vent 2.0 mm;
+  its seats all cut at one level (the 0.008 mm was the check reading a hinge root).
 - Box clasp 4.3-5 mm strain: one sizing, merge-b's `plan()` (wider box with a guide). My lengthening never fired; dropped.
 - A guided box (4.3 and up) unvented passes `hole.blind_deep` and `hollow.drain`: the gate does not read flat wells.
   The vent is built at every width and proved by probe at 4.3; the gate itself is not changed.
@@ -28,7 +27,10 @@
 - `wall.hollow` table: panther, neck10010, ring008, met446732 not measured (need the real photo). rg154 (cbab8f78)
   passes and rg173 warns 0.43 under old and new rule alike.
 - web/: no cufflinks or tie bar in its list. `bench/start.py` `ASSUMED_MM` lacks both.
-- Crevices: 5 of 27 gap/rotation cases reach x 0.102 to 0.125 past the test's window.
+## Made tongue (lead's ruling: 14k, 21k, 22k; merge-b builds it). Calculated, not measured
+- Sheet 0.5 mm, both leaves, at every karat and width 3 to 8. The box length carries it: min length, strain / limit:
+  14k 10.3, 0.351 / 0.353 %; 21k 12.5, 0.226 / 0.229; 22k 13.6, 0.187 / 0.190. So 0.35 % is the limit at 14k only.
+- `measured_apart` refuses until the tongue is declared made (a body of its own), not part of the casting.
 ## Traps
 - Do not put `engine/cad` on `sys.path` (numba takes `cad/coverage.py` for `coverage`).
 - Swept bracelet facets each carry their own `face_id`: without it the kernel merges and recuts them into nicks.
