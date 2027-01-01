@@ -30,6 +30,7 @@
   "tools/test_undefined_names.py": 12,
   "engine/test_pave_mill.py": 2,
   "engine/bench/test_delivery_folder.py": 21,
+  "engine/bench/test_valleys.py": 25,
   "engine/bench/test_nothing_to_do.py": 5,
   "engine/bench/part_library/test_scallop.py": 55,
   "engine/bench/test_way_in.py": 4,
