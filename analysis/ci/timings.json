@@ -90,7 +90,7 @@
   "engine/bench/test_looks.py": 9,
   "engine/bench/test_measure.py": 3,
   "engine/bench/test_neck.py": 6,
-  "engine/bench/test_nicks.py": 95,
+  "engine/bench/test_nicks.py": 177,
   "engine/bench/test_openings.py": 2,
   "engine/bench/test_pave.py": 486,
   "engine/bench/test_pearls.py": 4,
