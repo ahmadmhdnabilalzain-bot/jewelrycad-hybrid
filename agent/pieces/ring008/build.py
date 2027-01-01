@@ -391,6 +391,7 @@ BENCH = ('Grains raised by the setter with graver and beading tool, four a stone
          'rim of the post beside the stone: leave the middle of every post flat and polish it; no pusher. In the casting nothing '
          'holds the stones yet. Tightest: stones 2 and 10, at the two ends of the field; the setter lines of the sheet name any other.',
          'The slots between the outer posts are about 0.25 mm wide: clean them by hand, so that none stays filled by chance.',
+         'The lip round each seat is 0.25 mm thick between the posts and about 0.25 high, with 0.38 below it and the posts behind it: go easy there.',
          'Finish: satin shoulders and rail walls, the two beads and the tops of the posts polished bright.',
          'The band is 1.05 thick at the back and 1.02 wide, a little heavier than the photo shows: under 1.0 a worn ring bends.')
 

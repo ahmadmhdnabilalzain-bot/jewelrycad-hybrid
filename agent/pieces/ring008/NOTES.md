@@ -7,6 +7,6 @@
 - Light version: the plain band only, up to 9.5 % slimmer where the rails have ended, never under 1.0 mm. Nothing shows from the photo's camera or a free side.
 - Still differs, worst first: the seats open 0.70 wide with a ledge inside, the photo's are plain 0.62 holes; the cups are 1.26 wide (photo 1.14); the band is 0.2 wider and its back some 40 % heavier (1.0 is our floor); the photo's shoulders are satin and its beads polished, our picture is polished all over; the outer prongs stand up to 0.13 further from their stone.
 - Notes of the sign-off: three masses want their own feeder; the 0.5 mm pusher has only 0.03 mm to spare at an end seat, so a setter should look; the photo is pure black on both rails (2.8 and 6.0 mm), taken for a reflection: ask the customer. No two facing walls stand closer than 0.24 mm (measured straight across); the "0.1 mm" of its gap note is a ball pressed into a corner, not two walls.
-- `change.jpg` is this build (no photo in it); `sheet.jpg` still shows the earlier one, as the photo has no licence on record.
+- `change.jpg` and `sheet.jpg` are this build, with no photo in them: the photo has no licence on record.
 
-**Scoreboard:** castable yes (2.036 g standard, 1.984 g lightweight, 0.052 g or 2.6 % less; printers 10/10, casters 10/10); same piece: this shape not judged yet (the shape before it: same piece yes, luxury no by one judge, yes/yes by another).
+**Scoreboard:** castable yes (2.036 g standard, 1.984 g lightweight, 0.052 g or 2.6 % less; printers 10/10, casters 10/10); judged in this shape: finished, 3 of 3, told by the lead.
