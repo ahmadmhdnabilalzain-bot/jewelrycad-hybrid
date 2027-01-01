@@ -108,22 +108,24 @@ class Beaded(_RoundLine):
 
 @dataclass(frozen=True)
 class Dots:
-    """Round metal of `diameter` at each place (s, v), `lift` mm above the chart. Dense places make a plate."""
+    """Round metal of `diameter` at each place (s, v), `lift` mm above the chart. Dense places make a plate. `fillet` rounds
+    the corner to the wires and dots before it, never between its own: `part_library.granules.packed` does that."""
     name: str
     places: object
     diameter: float
     lift: float = 0.0
+    fillet: float = GROOVE_FILLET
 
     def paths(self, chart) -> list[Path]:
         s, v = np.asarray(self.places, float).reshape(-1, 2).T
         half = np.full(len(s), self.diameter / 2)
-        return [Path(chart.place(s, v, self.lift), chart.normal(s, v), half, half, 2.0, GROOVE_FILLET)]
+        return [Path(chart.place(s, v, self.lift), chart.normal(s, v), half, half, 2.0, self.fillet)]
 
 
-def granules(name: str, places, on: float, diameter: float = GAUGES['milgrain']) -> Dots:
-    """Granules standing on metal of height `on` centred on the chart, sunk into it by SINK."""
+def granules(name: str, places, on: float, diameter: float = GAUGES['milgrain'], sink: float = SINK) -> Dots:
+    """Granules standing on metal of height `on` centred on the chart, sunk into it by `sink`. Packed ones: `part_library.granules.packed`."""
     if diameter < GRANULE_MIN:
         raise ValueError(f'{name}: granules of {diameter} mm do not cast, at least {GRANULE_MIN} mm')
     if on < WIRE_MIN:
         raise ValueError(f'{name}: the metal under the granules is {on} mm high, at least {WIRE_MIN} mm')
-    return Dots(name, places, diameter, on / 2 + diameter / 2 - SINK)
+    return Dots(name, places, diameter, on / 2 + diameter / 2 - sink)

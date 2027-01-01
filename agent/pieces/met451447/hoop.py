@@ -11,7 +11,8 @@ Read from the photographs (DT485 unwrapped onto the hoop, wb-57.88d, e, f, i):
 Decided here, because no photograph shows it:
 - the right half ends in a ball inside the collar, whose lip is cut back outside: the hinge opens 30 degrees;
 - three knuckles inside (right, left, right) between the collar's two walls;
-- the pin leans, as the dome's place in DT485 asks: no other picture shows how far;
+- the pin is parallel to the front one (frame.pin_axis), or the front knuckles jam as the hoop opens. So it leans 14 degrees to
+  the wrist, as the dome's place in DT485 asks too, and 19 along the tube; the collar's lip slants with it;
 - the ball on top is a blind socket of the left half. The pin goes in from below with its lug along the keyway (towards
   the left half, hinge closed), then half a turn: the lug lies on the left knuckle and the pin cannot drop out.
   The right half holds it too: the lug has one knuckle of the right half close above it and one close below the left's.
@@ -58,12 +59,12 @@ WIRE_SUNK = 0.25                # deeper by this at the clasp end, inside the wa
 WIRE_FROM = 0.6                 # mm from the clasp end
 # between mesh lines across the grooves; the last one inside, under a groove
 OUTER_STEP, INNER_STEP, BEND_STEP = 0.12, 0.12, 0.075
-WIRE_STEP, TUBE_STEP = 0.5, 0.21     # mesh length along a plain wire, and along the tube, whose grid follows the grooves
+WIRE_STEP, TUBE_STEP = 0.5, 0.185     # mesh length along a plain wire, and along the tube, whose grid follows the grooves
 
 # The rear joint, in its own axes: u along the hoop towards the left half, y up, z outwards; the pin is u = z = 0
 BALL_R, BALL_FROM = F.TUBE_R - 0.07, -0.5   # the right half's end, a ball round the hinge from this u on
 BALL_END = 3.0                  # it is cut open here
-CAVITY_R = F.TUBE_R + 0.6       # inside of the collar: the bent tube comes 0.3 nearer to it at the lip
+CAVITY_R = F.TUBE_R + 0.8       # inside of the collar: 57.88e and f show air all round the tube in it; the swing needs it
 COLLAR_R = CAVITY_R + F.WALL
 SHOULDER = 2.0                  # beyond this u the collar closes, as a ball, onto the left tube
 LIP, LIP_SLOPE = -3.3, 0.91     # the lip's u at the wrist side, and how it falls back towards the outside
@@ -71,6 +72,7 @@ LIP_BEND = 0.6                  # 1/mm: how soon it goes from one to the other
 RIDGE = 0.5                     # wire diameter of the ridges along the lip
 RIDGES = (0.3, 0.8, 1.3)        # from the lip; the rope lies behind them
 ROPE_AT = 1.85
+ROPE_BACK = 2.1                 # under the dome the rope ends this far from the pin's axis
 KNUCKLE_R, KNUCKLE_Y = 2.1, 0.85            # one wall round the bore; the left knuckle is |y| < KNUCKLE_Y, so low
                                             # that the lug above it also meets the right knuckle under it
 WEB_Z = 1.65                                # half width of the arm that carries it, as high as the knuckle
@@ -79,10 +81,13 @@ BRIDGE_U, BRIDGE_Y = (6.6, 7.6), 0.6        # the cross plate the arm stands on,
 # The pin
 PIN_R = 1.0
 LUG_REACH, LUG_WIDTH, LUG_HEIGHT = 1.75, 1.1, 1.0
-SOCKET_R, SOCKET_Y = 2.2, COLLAR_R + 1.3
+SKEW = float(np.arcsin(F.pin_axis() @ F.hoop_tangent(F.HINGE_DEG)))      # radians: how far the pin's top goes along the tube
+LEAN = float(np.arctan2(F.pin_axis() @ np.cross(F.hoop_tangent(F.HINGE_DEG), (0, 1, 0)), F.pin_axis()[1]))    # and outwards
+OUT_AT = COLLAR_R / np.cos(SKEW)            # where the pin comes through the collar
+SOCKET_R, SOCKET_Y = 2.2, OUT_AT + 1.2
+SOCKET_WALL = 0.6                       # mm round the bore under the socket's ball
 SOCKET_END = SOCKET_Y + SOCKET_R - 1.0      # the pin's hole runs up to one wall under the socket's top
-PIN_LEAN = 14.0                 # degrees: the pin's lower end leans to the wrist, so that its dome shows inside the hoop
-SHANK_SHOWN = 0.8               # bare pin between collar and dome
+SHANK_SHOWN = 1.8               # bare pin between collar and dome (57.88e): the dome's flat side stands 19 degrees askew to it
 DOME_OFF = 1.3                  # the dome's middle beside the pin's, towards the wrist: 57.88e shows it off centre
 DOME_R, DOME_RIM = 2.8, 0.5     # the dome is hollow under a flat lid, with two drains of this radius and place
 DRAIN_R, DRAIN_AT = 0.5, ((-1.3, -0.3), (1.3, -0.3))
@@ -90,6 +95,8 @@ GRAIN = 0.45                    # the original's are about 0.36, too small to ca
 
 ROUND = 96                      # facets of the hinge's round surfaces
 POCKET = 0.01                   # mm3: a film or closed void this small between a wire and its groove is no part
+SEEN_IN, SEEN_FADE = 26.0, 5.0  # one looks this far into the tube at the open rear joint: there the light version's wall
+                                # is the standard one, and gets thin over the next SEEN_FADE mm
 KEYS = ('right', 'left', 'pin_rear')
 
 
@@ -144,12 +151,12 @@ class Half:
     def full(self, s) -> np.ndarray:
         """0 where the tube is plain for a collar, 1 where the flutes have their depth."""
         length = FADE[1] - FADE[0]
-        x = np.clip(np.minimum(np.abs(s - self.clasp) - FADE[0], self.plain_from - s) / length, 0, 1)
+        x = np.clip(np.minimum((s - self.clasp) * np.sign(self.rear - self.clasp) - FADE[0], self.plain_from - s) / length, 0, 1)
         return x * x * (3 - 2 * x)
 
-    def end_wall(self, s) -> np.ndarray:
-        """Wall of the plain tube: thinner inside the clasp's collar, whole again where the collar stops."""
-        return np.interp(np.abs(s - self.clasp), (0, F.COLLAR_OVERLAP), (F.END_WALL, F.WALL))
+    def spans(self, under_collar: float) -> tuple[float, float]:
+        """The half's two ends in order, its clasp end moved out by that much."""
+        return tuple(sorted((self.clasp + np.sign(self.clasp - self.rear) * under_collar, self.rear)))
 
 
 def _groove(k: int) -> float:
@@ -172,10 +179,10 @@ def _sheet_rib(x: np.ndarray) -> np.ndarray:
     return F.TUBE_R - FLUTE * (1 - np.abs(np.sin(np.pi * x)))
 
 
-def _inner_rib(x: np.ndarray) -> np.ndarray:
-    """Radius of the inside: the sheet moved in by WALL square to the surface, not merely along the radius."""
-    d = np.linspace(-F.WALL, F.WALL, 161)
-    return np.min(_sheet_rib(x[..., None] + d / RIB) - np.sqrt(F.WALL ** 2 - d ** 2), axis=-1)
+def _inner_rib(x: np.ndarray, wall: float) -> np.ndarray:
+    """Radius of the inside: the sheet moved in by its wall square to the surface, not merely along the radius."""
+    d = np.linspace(-wall, wall, 161)
+    return np.min(_sheet_rib(x[..., None] + d / RIB) - np.sqrt(wall ** 2 - d ** 2), axis=-1)
 
 
 def _rib_grid(inner: bool) -> np.ndarray:
@@ -183,7 +190,7 @@ def _rib_grid(inner: bool) -> np.ndarray:
     round it on a radius of one WALL: there the lines stand closer."""
     if not inner:
         return np.arange(round(PITCH / OUTER_STEP)) / round(PITCH / OUTER_STEP)
-    bend = F.WALL * np.sin(np.arctan(np.pi * FLUTE / RIB)) / RIB     # half the bend's width, in pitches
+    bend = F.skin_wall() * np.sin(np.arctan(np.pi * FLUTE / RIB)) / RIB     # half the bend's width, in pitches
     n = int(np.ceil(bend * PITCH / BEND_STEP))
     near = np.linspace(-bend, bend, 2 * n + 1)
     far = np.linspace(bend, 1 - bend, round((1 - 2 * bend) * PITCH / INNER_STEP) + 1)[1:-1]
@@ -242,7 +249,7 @@ def _beyond(arc: Arc, s: float, way: int) -> m3d.Manifold:
 def _tube(name: str, arc: Arc, half: Half, inner: bool) -> m3d.Manifold:
     """The solid inside the hoop's outer or inner skin. Its net runs along the grooves, so that each stays one sharp line,
     and square to them, where its facets turn least against each other."""
-    lo, hi = sorted((half.clasp, half.rear))
+    lo, hi = half.spans(F.INTO_COLLAR)
     if inner:
         lo, hi = lo - TUBE_STEP, hi + TUBE_STEP
     x = np.concatenate([k + _rib_grid(inner) for k in range(STARTS)])
@@ -252,8 +259,11 @@ def _tube(name: str, arc: Arc, half: Half, inner: bool) -> m3d.Manifold:
     ss = s[:, None] - shift * TUBE_STEP * x / STARTS
     phi = np.broadcast_to(2 * np.pi * x / STARTS, ss.shape)
     full = half.full(ss) * _depth(ss, phi)
-    plain = F.TUBE_R - (half.end_wall(ss) if inner else 0)
-    radius = plain + full * ((_inner_rib(x % 1) if inner else _outer_rib(x)) - plain)
+    radius = F.TUBE_R + full * (_outer_rib(x) - F.TUBE_R)
+    if inner:
+        deep, thin = (F.TUBE_R - w + full * (_inner_rib(x % 1, w) - F.TUBE_R + w) for w in (F.WALL, F.skin_wall()))
+        seen = np.clip(1 + (SEEN_IN - np.abs(ss - half.rear)) / SEEN_FADE, 0, 1)
+        radius = thin + seen * (deep - thin)
     ends = np.array([ss[0].mean(), ss[-1].mean()])
     skin = arc.place(ss, arc.twist(ss, phi), radius).reshape(-1, 3)
     points = np.concatenate([skin, arc.place(ends, np.zeros(2), np.zeros(2))])
@@ -339,9 +349,18 @@ def _in_place(solid: m3d.Manifold) -> m3d.Manifold:
     return solid.transform(np.column_stack([u, y, np.cross(u, y), F.hoop_point(F.HINGE_DEG)]))
 
 
+def _pin_axes() -> np.ndarray:
+    """The pin's own axes, as columns in the joint's; the middle one runs up the pin."""
+    c, k = np.cos(SKEW), np.sin(SKEW)
+    y = np.array([k, c * np.cos(LEAN), c * np.sin(LEAN)])
+    u = np.array([1.0, 0, 0]) - k * y
+    u /= np.linalg.norm(u)
+    return np.column_stack([u, y, np.cross(u, y)])
+
+
 def _on_pin(solid: m3d.Manifold) -> m3d.Manifold:
-    """In place, for what follows the pin: it leans about u, the axis of the round ball and collar, which therefore fit."""
-    return _in_place(solid.rotate((PIN_LEAN, 0, 0)))
+    """In place, for what follows the pin: turned about the middle of the round ball and collar, which therefore fit."""
+    return _in_place(solid.transform(np.column_stack([_pin_axes(), np.zeros(3)])))
 
 
 def _post(r: float, y0: float, y1: float) -> m3d.Manifold:
@@ -358,13 +377,14 @@ def _ball(r: float, at: tuple = (0, 0, 0)) -> m3d.Manifold:
 
 
 def _lip(z) -> np.ndarray:
-    """u of the collar's edge: straight on the wrist side, falling back outside so that the right half can swing."""
+    """u of the collar's edge at y = 0: straight on the wrist side, falling back outside so that the right half can swing."""
     return LIP + LIP_SLOPE * np.logaddexp(0, LIP_BEND * np.asarray(z, float)) / LIP_BEND
 
 
 def _capsule(r: float) -> m3d.Manifold:
     """The round inside or outside of the collar: a cylinder along u that a ball closes beyond SHOULDER."""
-    barrel = m3d.Manifold.cylinder(SHOULDER - LIP + 1, r, r, ROUND).rotate((0, 90, 0)).translate((LIP - 1, 0, 0))
+    start = LIP - 1 - COLLAR_R * np.tan(SKEW)                               # past the slanting lip
+    barrel = m3d.Manifold.cylinder(SHOULDER - start, r, r, ROUND).rotate((0, 90, 0)).translate((start, 0, 0))
     return barrel + _ball(r, (SHOULDER, 0, 0))
 
 
@@ -372,20 +392,27 @@ def _before_lip() -> m3d.Manifold:
     z = np.linspace(-10, 10, 81)
     outline = np.r_[np.c_[_lip(z), -z], [[-20, -10], [-20, 10]]]     # (u, -z): extruded, then turned about u
     shape = m3d.CrossSection([outline], m3d.FillRule.NonZero)
-    return m3d.Manifold.extrude(shape, 30).rotate((-90, 0, 0)).translate((0, -15, 0))
+    upright = m3d.Manifold.extrude(shape, 50).rotate((-90, 0, 0)).translate((0, -25, 0))
+    return upright.rotate((0, 0, -np.degrees(SKEW)))                        # the lip slants with the pin
 
 
 def _lip_trim() -> list[m3d.Manifold]:
     """Three ridges and a rope along the lip, on the collar's outside."""
     def line(back: float) -> tuple[np.ndarray, np.ndarray]:
-        top = np.pi / 2 - np.radians(PIN_LEAN)                          # the ends overlap, under the ball on top
+        top = np.pi / 2 - LEAN                          # the ends overlap, under the ball on top
         psi = top + np.linspace(0, 2 * np.pi + 0.02, 241)
         y, z = np.sin(psi), np.cos(psi)
-        u = _lip(COLLAR_R * z) + back
+        u = (_lip(COLLAR_R * z) + back + COLLAR_R * y * np.sin(SKEW)) / np.cos(SKEW)
         r = np.sqrt(COLLAR_R ** 2 - np.clip(u - SHOULDER, 0, None) ** 2)
         return np.stack([u, r * y, r * z], -1), np.stack([np.clip(u - SHOULDER, 0, None), r * y, r * z], -1) / COLLAR_R
     ridges = [_wire(f'collar ridge {i}', *line(back), RIDGE) for i, back in enumerate(RIDGES)]
-    return [*ridges, _rope('collar rope', *line(ROPE_AT))]
+    # the rope passes the pin's hole at a tangent: cut with the hole, a strand of it stood there as a 0.07 mm blade
+    middle, up = (a[:-1] for a in line(ROPE_AT))
+    along = middle @ _pin_axes()[:, 1]
+    free = (along > 0) | (np.sqrt((middle ** 2).sum(axis=1) - along ** 2) > ROPE_BACK)
+    first = int(np.flatnonzero(free & ~np.roll(free, 1))[0])
+    middle, up, free = (np.roll(a, -first, axis=0) for a in (middle, up, free))
+    return [*ridges, _rope('collar rope', middle[free], up[free])]
 
 
 def _bore() -> m3d.Manifold:
@@ -427,7 +454,9 @@ def _left(arc: Arc) -> m3d.Manifold:
     arm = _box((0, BRIDGE_U[1]), (-KNUCKLE_Y, KNUCKLE_Y), (-WEB_Z, WEB_Z))
     bridge = _box(BRIDGE_U, (-BRIDGE_Y, BRIDGE_Y), (-20, 20))
     knuckle = _on_pin(_post(KNUCKLE_R, -KNUCKLE_Y, KNUCKLE_Y) + arm + bridge) ^ (tube + collar)
-    socket = _on_pin(_ball(SOCKET_R, (0, SOCKET_Y, 0)) - _capsule(CAVITY_R))
+    # under its middle the ball draws in faster than the pin's bore: a foot one wall round the bore, or it ends in a blade
+    foot = _post(PIN_R + F.CLEAR + SOCKET_WALL, CAVITY_R - 1, SOCKET_Y)
+    socket = _on_pin(_ball(SOCKET_R, (0, SOCKET_Y, 0)) + foot) - _in_place(_capsule(CAVITY_R))
     return skin - hollow + knuckle + socket - _on_pin(_bore())
 
 
@@ -449,7 +478,7 @@ def _dome_grains(name: str, y: float) -> list[m3d.Manifold]:
 
 def _pin() -> m3d.Manifold:
     """The pin as worn: its lug turned away from the keyway."""
-    head = -COLLAR_R - SHANK_SHOWN
+    head = -OUT_AT - SHANK_SHOWN
     lug = (_post(LUG_REACH, KNUCKLE_Y + F.CLEAR, KNUCKLE_Y + F.CLEAR + LUG_HEIGHT)
            ^ _box((-LUG_REACH, 0), (-20, 20), (-LUG_WIDTH / 2, LUG_WIDTH / 2)))
     rim = _post(DOME_R + GRAIN - SINK, head - DOME_RIM, head)

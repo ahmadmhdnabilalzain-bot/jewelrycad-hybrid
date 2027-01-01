@@ -1,0 +1,30 @@
+- what: a signed armlet with two hinges could not open; its front knuckles jammed after one degree
+  seen: turned about the rear pin step by step with both pins drawn; no sign-off line and no reader had said it
+  cause: the front pin leans 23 degrees with the clasp and the rear pin was set upright, so the knuckles moved sideways into each other
+  cure: >-
+    give both pins one direction (frame.pin_axis); slant the rear collar's lip with the pin and leave air round the tube, as the
+    museum's photos of the joint show
+  proof: 2.5 mm3 of metal met at 1 degree before; nothing meets up to 25 degrees after, and the mouth is 23 mm
+  element: bracelet.bangle.hinged
+  piece: met451447
+- what: granules laid in a grid of rows read as knitted cloth, not as granulation
+  seen: beside the photo at one size; the photo's grains stand in no rows on a boss
+  cause: rows of one pitch round a form that tapers; where rows meet, grains were dropped or ran together
+  cure: lay each granule by itself, nearest free place first, and keep any two apart by a hair more than a diameter
+  proof: the photo's grains stand 0.50 to 0.54 mm apart, ours 0.515, grain 0.488
+  element: granulation
+  piece: met451447
+- what: small cups beside the discs read as flat rings, then as trays
+  seen: readers in two rounds; the lens looks 43 degrees down on the panel
+  cause: a shallow bowl turned to the lens hides its own wall
+  cure: a deep cup with an upright wall, a flat floor and a fine lip, leaning only a few degrees, so that the outside is seen below its mouth
+  proof: wall 0.48 mm, 3.4 mm deep at 6.4 mm wide, each turned by itself, 4 to 24 degrees sideways, as in the photo
+  element: bracelet.bangle.hinged
+  piece: met451447
+- what: moving the discs to the photo's places left a blade of 0.17 mm in the sheet behind them
+  seen: quick_check, wall 0.27 mm on both halves at one height; a section showed the ring cut at the top of its inner round
+  cause: the height where a disc's rim stops beside the sleeve was a number of its own and stayed when the disc moved
+  cure: stop the rim well down its round, at least 2 mm below the inner edge's top, for each disc by itself
+  proof: cut 0.1 mm below the inner top left the blade; 2.2 mm below cuts the wall at 35 degrees
+  element: openwork.pierced_sheet
+  piece: met451447
