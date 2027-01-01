@@ -217,22 +217,29 @@ def _seat_left(surface, metal: m3d.Manifold, spec, pose) -> bool:
     return _shown(surface, body, spec[3], pose)[0] >= GATE_SHOWN and _pressed(metal, body, pose) <= GATE_FILLED
 
 
-def _seat_cut(surface, metal: m3d.Manifold, spec, pose) -> bool:
-    """Whether this record's seat really is cut in the metal, there and to that height: its surface lies on the metal,
-    nothing fills it, and pushed SEATED_MM further in it would meet metal (a record set too high would not)."""
+def _seat_wrong(surface, metal: m3d.Manifold, spec, pose) -> str | None:
+    """None where this record's seat really is cut in the metal, there and to that height: its surface lies on the metal,
+    nothing fills it, and pushed SEATED_MM further in it would meet metal (a record set too high would not). Else what
+    does not bear the record out."""
     kind, _, _, W, _ = spec
     low, top = -.25 * W, 0.0 if kind in ('round', 'pave', 'collet') else 20.0        # not the light hole; not the beads
     body = seats.seat_body(spec)
     shown, area = _shown(surface, body, W, pose)
     if shown < SHOWN:
-        return False
+        return f'only {shown:.0%} of the seat its record says is cut lies on the metal'
     part = body ^ m3d.Manifold.cube((100, 100, top - low), True).translate((0, 0, (top + low) / 2))
     deeper = pose.copy()
     deeper[:, 3] -= SEATED_MM * pose[:, 2]
-    if _pressed(metal, part, pose) > FILLED:
-        return False
+    if (full := _pressed(metal, part, pose)) > FILLED:
+        return f'metal fills {full:.1%} of the seat its record says is cut'
     rests = _pressed(metal, part, deeper)
-    return rests > RESTS or rests * part.volume() > RESTS_THIN * shown * area * SEATED_MM
+    if rests > RESTS or rests * part.volume() > RESTS_THIN * shown * area * SEATED_MM:
+        return None
+    return f'nothing stands under the seat its record says is cut, {SEATED_MM:g} mm further in'
+
+
+def _seat_cut(surface, metal: m3d.Manifold, spec, pose) -> bool:
+    return _seat_wrong(surface, metal, spec, pose) is None
 
 
 def seat_middle(spec, pose) -> np.ndarray:
@@ -258,9 +265,10 @@ def bare_seats(surface: trimesh.Trimesh, stones, record, pictures: bool = False)
             if _seat_cut(surface, metal, spec, pose) or pictures and _seat_left(surface, metal, spec, pose)]
 
 
-def _recorded(surface: trimesh.Trimesh, metal: m3d.Manifold, stones, record) -> tuple[dict, list[str]]:
+def _recorded(surface: trimesh.Trimesh, metal: m3d.Manifold, stones, record, why: dict) -> tuple[dict, list[str]]:
     """(stone index -> faults against the seat cut for it) for each gem whose seat record the metal bears out, and a
-    fault for every seat borne out that no stone was handed over for. The rest is left to the readings off the metal."""
+    fault for every seat borne out that no stone was handed over for. The rest is left to the readings off the metal,
+    and `why` is filled with what refused such a gem's record."""
     out, shown = {}, {}
     spare = [f'a seat for a {export.outline_name(spec[1])} {spec[3]:g} mm stone is cut at '
              f'{"(" + ", ".join(f"{v:.2f}" for v in seat_middle(spec, pose)) + ")"} and no stone is handed over for it'
@@ -279,7 +287,8 @@ def _recorded(surface: trimesh.Trimesh, metal: m3d.Manifold, stones, record) -> 
         L, W = s.dims
         direction = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
         for _, _, axis, middle, cut_l, cut_w, spec, pose in sorted(found, key=lambda f: f[:2]):
-            if not _seat_cut(surface, metal, spec, pose):
+            if wrong := _seat_wrong(surface, metal, spec, pose):
+                why[k] = wrong
                 continue
             off = np.asarray(s.position, float) - middle
             high = float(off @ axis)
@@ -342,7 +351,7 @@ def _read_as_worn(surface: trimesh.Trimesh, stones, record: dict, as_set: trimes
     may = speaks_for(as_set, surface, stones)
     if not may & set(left):
         return {}
-    worn = _recorded(as_set, seats.trimesh_to_manifold(as_set), stones, as_set.metadata['seats'])[0]
+    worn = _recorded(as_set, seats.trimesh_to_manifold(as_set), stones, as_set.metadata['seats'], {})[0]
     return {k: worn[k] for k in left if k in may and k in worn}
 
 
@@ -358,7 +367,8 @@ def check(metal, stones, as_set=None, notes: list | None = None) -> tuple[list[s
     else:
         surface, metal = metal, seats.trimesh_to_manifold(metal)
     cuts = surface.metadata.get('seats') or (as_set.metadata.get('seats', ()) if as_set is not None else ())
-    record, spare = _recorded(surface, metal, stones, cuts)
+    why: dict[int, str] = {}
+    record, spare = _recorded(surface, metal, stones, cuts, why)
     worn = _read_as_worn(surface, stones, record, as_set)
     record |= worn
     if worn and notes is not None:
@@ -377,14 +387,14 @@ def check(metal, stones, as_set=None, notes: list | None = None) -> tuple[list[s
     for k, s in enumerate(stones):
         missing = tuple(what for what, done in (('size', sized), ('height', high), ('tilt', tilt)) if k not in done)
         if missing:
-            unread.setdefault((s.name, missing), []).append(k)
+            unread.setdefault((s.name, missing, why.get(k) if k not in record else None), []).append(k)
     still_open = []
-    for (name, missing), who in unread.items():
+    for (name, missing, wrong), who in unread.items():
         what = ' and '.join(filter(None, (', '.join(missing[:-1]), missing[-1])))
         lost = '' if cuts else ("; the mesh carries no seat record (a mesh made anew loses it: trimesh keeps it only in "
                                 "metadata['seats'], so carry that over)")
         still_open.append(f'open: stone{"s" if len(who) > 1 else ""} {", ".join(map(str, who))} ({name}): {what} not read '
-                          f'off the seat; a judge settles it from a section picture of 1000 px or more{lost}')
+                          f'off the seat{f" ({wrong})" if wrong else ""}; a judge settles it from a section picture of 1000 px or more{lost}')
     return faults, still_open
 
 
