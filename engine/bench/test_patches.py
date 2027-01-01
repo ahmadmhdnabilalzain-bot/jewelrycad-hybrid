@@ -110,6 +110,8 @@ def test_a_broad_piece_does_not_hide_a_closed_gap():
 def test_it_is_a_note_and_refuses_nothing():
     found = break_through.check(build(charm=False), photo())
     assert found['problems'] == [] and not found.get('remarks'), found
+    line, = said(build(charm=False), photo())
+    assert line.startswith('look at the photo: look here at (') and 'missing' not in line, line
 
 
 if __name__ == '__main__':

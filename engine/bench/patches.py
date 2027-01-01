@@ -62,5 +62,5 @@ def apart(seen: np.ndarray, built: np.ndarray, px_per_mm: float) -> list[dict]:
 def lines(seen: np.ndarray, built: np.ndarray, px_per_mm: float) -> list[str]:
     """One line for every patch, for the builder to look at: nothing is refused on it."""
     said = {'photo': 'only the photo has metal', 'build': 'only the build has metal'}
-    return [f"look at the photo: {said[p['side']]} at ({p['at'][0]}, {p['at'][1]}) px, {p['wide_mm']:.1f} mm thick, "
+    return [f"look at the photo: look here at ({p['at'][0]}, {p['at'][1]}) px: {said[p['side']]}, {p['wide_mm']:.1f} mm thick, "
             f"{p['area_mm2']:.1f} mm2" for p in apart(seen, built, px_per_mm)]
