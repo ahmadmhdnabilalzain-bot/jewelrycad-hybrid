@@ -1,6 +1,7 @@
 {
  "about": "Seconds of each test file, GitHub run 52865843620 (4 cores). Not from GitHub: the files split for the shards (a busy session machine, two or three files side by side; the test_jeweller parts among them) and the two test_handed_over files (estimates). tools/ci_shards.py balances the CI jobs with them; tools/test_ci_shards.py refuses a test file without a number. ESTIMATES, not measured (to be set from a CI run): engine/test_handed_over_folder.py and engine/test_handed_over_folder_2.py, 700 each.",
  "seconds": {
+  "engine/bench/test_second_look.py": 185,
   "engine/test_wall_seeds.py": 17,
   "engine/test_wall_seeds_n6.py": 483,
   "engine/test_wall_seeds_n6_rib.py": 529,
@@ -97,7 +98,7 @@
   "engine/bench/test_looks.py": 9,
   "engine/bench/test_measure.py": 3,
   "engine/bench/test_neck.py": 6,
-  "engine/bench/test_nicks.py": 165,
+  "engine/bench/test_nicks.py": 245,
   "engine/bench/test_openings.py": 2,
   "engine/bench/test_pave.py": 486,
   "engine/bench/test_pearls.py": 4,

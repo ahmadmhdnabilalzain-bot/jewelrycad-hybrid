@@ -457,6 +457,7 @@ def prepare_solid(tris, solid, scale=None, designer_file=False):
 # ---------------------------------------------------------------------------------------------------------------
 # 2. surface samples, medial balls, local thickness
 
+NEAR_MM, NEAR_TIMES = 0.8, 8      # a second look round a thin place: faces this near it, this many times the samples
 R2 = np.array([0.7548776662466927, 0.5698402909980532])   # the plastic-number (R2) low-discrepancy steps
 
 
@@ -546,11 +547,12 @@ def _sliced(end, foot, top):
             np.concatenate([parent, parent[upper]]))
 
 
-def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.0, seed=0):
+def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.0, seed=0, near=None):
     """Two-pass adaptive sampling: a coarse pass finds where the piece is thin, the fine pass samples at
     spacing ≈ thickness / 7 (0.035-0.12 mm) so a 0.2 mm wire gets ~18 samples round its circumference.
     Returns (field, start): the field holds points P, normals N, body label L, spacing S, area per sample A, their tree
-    and the whole area; start is the radius that each sample's medial ball may start from (`thickness_field`)."""
+    and the whole area; start is the radius that each sample's medial ball may start from (`thickness_field`).
+    near: points; the faces within NEAR_MM of one are sampled NEAR_TIMES as closely."""
     from scipy.spatial import cKDTree
     rng = np.random.default_rng(seed)
     meshes = [_canon.canonical(_to_trimesh(b)) for b in bodies]     # the samples follow the face order
@@ -571,6 +573,9 @@ def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.
     for m in meshes:
         _, j = tc.query(m.triangles_center, workers=-1)
         budget.append(np.clip(Tc[j] / 7, fine, max(0.12, coarse)))
+        if near is not None:
+            d = cKDTree(near).query(m.triangles_center, distance_upper_bound=NEAR_MM, workers=-1)[0]
+            budget[-1] = np.where(np.isfinite(d), budget[-1] / math.sqrt(NEAR_TIMES), budget[-1])
     tot = sum(float((m.area_faces / sp ** 2).sum()) for m, sp in zip(meshes, budget))
     k = math.sqrt(max(1.0, tot / max_points))
     for i, (m, sp) in enumerate(zip(meshes, budget)):
@@ -627,10 +632,10 @@ def _goes_round(C, N, limit, chunk=20_000):
     return out
 
 
-def thickness_field(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.0, seed=0):
+def thickness_field(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.0, seed=0, near=None):
     """`skin_samples` with the metal behind each of them: thickness T, medial radius R / centre C, and the sample whose
     ball sets the thickness (owner)."""
-    F, start = skin_samples(bodies, fine, coarse, max_points, r_cap, seed)
+    F, start = skin_samples(bodies, fine, coarse, max_points, r_cap, seed, near)
     R, C = shrinking_ball(F['P'], F['N'], F['tree'], start)
     T, owner = local_thickness(F['P'], C, R, F['S'], F['tree'], return_owner=True)
     F = {**F, 'T': T, 'R': R, 'C': C, 'owner': owner}
