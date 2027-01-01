@@ -12,8 +12,11 @@ Times UTC, 31 Dec 2026, 4 cores. r6 and r7 left: their photos are lost.
 5. Razor fins passed the sign-off. scrollband had one at every blunt leaf end; `export.pinch_edges` found them (0.26 to 1.6 mm of
    bare edge, now 0.02). The new `stray_rods` check tells the pegs laid over such edges, not the fins: a told line with the length
    of bare edge in the built metal is still missing.
-6. OPEN, `worn.py` of rehearsal_r3 turns the earring about the post's buried end, not where it leaves the gold: a deeper hole
-   then "hangs better". I first believed it, then undid it. The piece looks 11 degrees down, limit 10, and is said to.
+6. OPEN, r3 hangs 11.4 degrees down (light 12.3; limit 10); with the ear against the hoop's back 13.9 / 15.1. None of the three
+   ways works: (a) post 1.63 mm higher gives 9.5 / 10.3, but 96 % or more of it shows, 1.15 over the hoop; 0.1 mm higher is all
+   that stays hidden. (b) needs 0.55 g out of the front; the domes hold 0.09. (c) bent up behind: 4 mm up for 9.4 / 10.0, all
+   in sight. A cast peg inside the hoop, hidden, reads 7.0 / 7.9 and passes `worn.py`, but only if the ear goes 1 mm into the
+   hoop; against its back 16.6 / 18.2. Not kept, not signed. `worn.py` turns about the post's root and can be fooled so.
 7. `tools/sign_record.py`: an old `data/proof/signed/<id>` of the same builder refuses a new signature as stale. Did: deleted it first.
 8. scrollband's own camera let the ring turn about the finger (8 px): four circles do not hold that. Found by a test on the girdle.
 9. rehearsal_r3: the museum's API refuses (403), its picture host does not; the 3255 px photo is CC0.

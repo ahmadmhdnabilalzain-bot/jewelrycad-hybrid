@@ -3,7 +3,7 @@
  "failing": [],
  "notes": [
   "machines: 10 of 10 printers and 10 of 10 casting machines accept this piece.",
-  "casting: flow: 2 masses need their own feeder (0 severe)",
+  "casting: flow: 1 masses need their own feeder (0 severe)",
   "rubber mould: 17% of the skin is shaded from both halves pulled along z: the mould maker cuts round it, or it is cast apart or printed (no sourced limit)",
   "setter: warning: stone 10: under 0.1 mm to spare for the 0.5 mm pusher at [-0.04, 3.0, 10.44] (0.03): a setter should look",
   "setter: warning: stone 11: under 0.1 mm to spare for the 0.5 mm pusher at [1.15, 1.39, 10.37] (0.07): a setter should look",
@@ -12,7 +12,7 @@
   "look at the photo: pure black that fades into the metal round it is taken for a reflection, not an opening: (147, 288) px, (323, 382) px",
   "ask the customer: closed metal or an opening? The photo is pure black there and the build has metal: (147, 288) px, 2.8 mm long; (323, 382) px, 6.0 mm long",
   "look at the photo: hole or reflection? The build sees through at: hole of 0.24 mm at (301, 269) px, 0.9 mm from stone 6 (round 0.70 mm); hole of 0.24 mm at (340, 288) px, 0.9 mm from stone 6 (round 0.70 mm); hole of 0.22 mm at (320, 232) px, 0.9 mm from stone 4 (round 0.70 mm); hole of 0.21 mm at (245, 289) px, 0.8 mm from stone 11 (round 0.70 mm); hole of 0.20 mm at (263, 253) px, 0.8 mm from stone 9 (round 0.70 mm)",
-  "narrow gap: 8.4 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.09 mm: it may fill in the casting"
+  "narrow gap: 8.1 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.09 mm: it may fill in the casting"
  ],
  "grams": 2.042,
  "findings": [],
@@ -78,40 +78,40 @@
     "mm": 1.023,
     "at": [
      -2.55,
-     0.01,
-     -8.73
+     0.02,
+     -8.77
     ]
    },
    "wire": {
     "mm": 0.678,
     "at": [
-     1.24,
-     1.99,
-     9.28
+     -0.02,
+     -0.71,
+     9.35
     ]
    },
    "gap": {
-    "mm": 0.283,
+    "mm": 0.287,
     "at": [
-     0.9,
-     -2.54,
-     9.65
+     -2.21,
+     1.15,
+     9.6
     ]
    },
    "detail": {
-    "mm": 0.226,
+    "mm": 0.227,
     "at": [
-     5.59,
-     0.11,
-     8.12
+     5.52,
+     -0.18,
+     8.06
     ]
    },
    "spot": {
-    "mm": 0.649,
+    "mm": 0.655,
     "at": [
-     -1.13,
-     -2.3,
-     9.21
+     -2.22,
+     -0.61,
+     9.02
     ]
    },
    "size_mm": [
@@ -996,7 +996,7 @@
   }
  ],
  "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
- "rules": "c67b47d35548",
+ "rules": "9db30bd9b3d7",
  "weight": {
   "cast_g": 2.042,
   "stones_g": 0.005,
@@ -1026,7 +1026,7 @@
    "look at the photo: pure black that fades into the metal round it is taken for a reflection, not an opening: (147, 288) px, (323, 382) px",
    "ask the customer: closed metal or an opening? The photo is pure black there and the build has metal: (147, 288) px, 2.8 mm long; (323, 382) px, 6.0 mm long",
    "look at the photo: hole or reflection? The build sees through at: hole of 0.24 mm at (301, 269) px, 0.9 mm from stone 6 (round 0.70 mm); hole of 0.24 mm at (340, 288) px, 0.9 mm from stone 6 (round 0.70 mm); hole of 0.22 mm at (320, 232) px, 0.9 mm from stone 4 (round 0.70 mm); hole of 0.21 mm at (245, 289) px, 0.8 mm from stone 11 (round 0.70 mm); hole of 0.20 mm at (263, 253) px, 0.8 mm from stone 9 (round 0.70 mm)",
-   "narrow gap: 8.0 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.10 mm: it may fill in the casting"
+   "narrow gap: 8.3 mm2 of faces stand under 0.4 mm apart (cast.hole.min_stuller), narrowest 0.09 mm: it may fill in the casting"
   ],
   "grams": 1.99,
   "findings": [],
@@ -1089,43 +1089,43 @@
   "machines": {
    "measures": {
     "wall": {
-     "mm": 1.002,
+     "mm": 0.652,
      "at": [
-      1.66,
-      -0.01,
-      -9.0
+      0.58,
+      -2.76,
+      9.36
      ]
     },
     "wire": {
-     "mm": 0.679,
+     "mm": 0.646,
      "at": [
-      1.25,
-      2.01,
-      9.27
+      1.22,
+      0.67,
+      9.21
      ]
     },
     "gap": {
-     "mm": 0.272,
+     "mm": 0.283,
      "at": [
-      2.35,
-      -0.93,
-      9.33
+      -1.09,
+      -2.32,
+      9.61
      ]
     },
     "detail": {
-     "mm": 0.226,
+     "mm": 0.248,
      "at": [
       5.53,
       0.13,
-      8.08
+      8.09
      ]
     },
     "spot": {
-     "mm": 0.654,
+     "mm": 0.641,
      "at": [
-      0.98,
-      -0.78,
-      9.23
+      -1.57,
+      -2.11,
+      9.16
      ]
     },
     "size_mm": [
@@ -2010,7 +2010,7 @@
    }
   ],
   "camera": "camera: scale error not stated (only camera_from_stone, camera_from_length and link_cameras state one)",
-  "rules": "c67b47d35548",
+  "rules": "9db30bd9b3d7",
   "weight": {
    "cast_g": 1.99,
    "stones_g": 0.005,
@@ -2081,8 +2081,8 @@
  "stamp": {
   "round": 2,
   "first_signed": "2026-12-31T21:52:19+00:00",
-  "signed": "2027-01-01T04:49:01+00:00",
-  "minutes": 416.7,
-  "sign_minutes": 6.0
+  "signed": "2027-01-01T05:50:07+00:00",
+  "minutes": 477.8,
+  "sign_minutes": 5.6
  }
 }
