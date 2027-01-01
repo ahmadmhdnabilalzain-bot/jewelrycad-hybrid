@@ -80,7 +80,7 @@ def test_facts_read_in_the_notes():
     assert found['rg158'].castable is True
     assert found['rg158'].family == 'ring' and 'shank.split' in found['rg158'].elements
     sunflower = found['sunflower']
-    assert sunflower.castable is False
+    assert sunflower.judged == 'not the same piece' and found['CB17'].castable is False     # signed castable since 31 December, and not the same piece
     assert {'filigree', 'twisted_wire.rope', 'granulation'} <= sunflower.elements
     assert {'bench.wires', 'seats'} <= set(sunflower.tools)
     assert found['H5'].family == 'necklace' and 'cad.heads' in found['H5'].tools
