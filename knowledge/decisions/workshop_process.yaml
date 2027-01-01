@@ -11,7 +11,7 @@ decisions:
     page: 'knowledge/expert/workshop_process/steps.yaml'
     answer: "By the printer maker only. 3D Systems MJP 2500: oven 65 to 70 C about 30 min, then light mineral oil or EZ Rinse-C 2-5 min. Flashforge white support: solvent at 40, never over 43 C. Ask the caster or maker; let dry."
     grade: C
-    basis: "3D Systems support article and PJ2500 manual, Flashforge blog, all read as search excerpts (their hosts were not reachable): ask the caster which printer prints, and take that maker's sheet"
+    basis: "3D Systems support article and PJ2500 manual, the last two read as search excerpts; the Flashforge page opened: ask the caster which printer prints, and take that maker's sheet"
     agrees: []
     supersedes: []
 
@@ -64,9 +64,9 @@ decisions:
     when: "polishing speed, surface speed, rpm, wheel diameter, tripoli, rouge"
     for: [every]
     page: 'knowledge/expert/workshop_process/steps.yaml'
-    answer: "No figure is held: stay under the wheel and motor maker's maximum, run rouge slower than tripoli, and measure the result on scrap. A larger wheel at the same rpm runs faster at its edge; ask the wheel supplier."
+    answer: "Not settled: bench motors commonly run 3450 rpm; one abrasive maker gives 15 to 25 m/s for cotton jewellery buffs. None by compound. Stay under the wheel and motor maximum, run rouge slower than tripoli; ask the wheel supplier."
     grade: C
-    basis: "Foredom guidance and trade posts read as search excerpts disagree and give no figure by compound; ask the caster or the wheel supplier"
+    basis: "Ganoksin, Basic polishing technique (opened, motor speed); Weike Abrasives and Foredom read as search excerpts, no figure by compound; ask the caster or the wheel supplier"
     agrees: []
     supersedes: []
 
@@ -75,9 +75,9 @@ decisions:
     when: "silica, cristobalite, respirator, investing, devesting, burnout smoke, quench steam, safety"
     for: [every]
     page: 'knowledge/expert/workshop_process/steps.yaml'
-    answer: "Investment can be up to 60 percent cristobalite (silicosis). Extract where you weigh and mix, wear a tight-sealing respirator (no paper mask), wipe wet, never sweep dry. Quench the flask fully under water. Vent the burnout kiln outdoors."
+    answer: "Investment can be up to 60 percent cristobalite (silicosis). Extract where you weigh and mix, wear a fit-tested respirator of protection factor 40 or more for weighing, wipe wet, never sweep dry. Quench the flask fully under water. Vent the burnout kiln outdoors."
     grade: C
-    basis: "Ganoksin, Important Principles of Casting Safety and Five Steps for Successful Investing (opened); the investment's safety data sheet decides the respirator class: ask the caster or supplier"
+    basis: "HSE COSHH sheet MN1 (factor 40 for weighing silica powder unless air sampling shows lower is enough) and Ganoksin casting safety articles, all opened; ask the caster or supplier for the investment's safety data sheet"
     agrees: []
     supersedes: []
 

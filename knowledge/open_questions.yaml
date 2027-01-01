@@ -6495,7 +6495,7 @@ questions:
   to_close: "the safety data sheet of the investment in use: respirator class and exposure limit"
   times: 0
   improvised: ''
-  status: open
+  status: answered
 - row: gold_age_hardening
   matters: breaks
   kind: any
