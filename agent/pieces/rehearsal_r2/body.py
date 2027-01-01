@@ -165,6 +165,8 @@ def floored(metal: trimesh.Trimesh, enamel: list, edge) -> tuple[trimesh.Trimesh
     back's feathers also fell on the bed's own wall, where the pearl hides them: those cells are not cut at all, nor
     are the back's cells within a wall of `edge`, what is cut off over the collar's upper edge."""
     near, more = (bed('head', 0.05, SEAT_GAP + CELL_FLOOR + over) for over in (0, 0.002))
+    lip, lips = (bed('body', 0.05, CELL_CLEAR + CELL_FLOOR + over).trim_by_plane((0, 1, 0), -1.0) for over in (0, 0.002))       # the collar's tips over the big pearl
+    near, more = near + lip, more + lips
     solid, out = _as_manifold(metal), []
     for name, mesh in enamel:
         cell = _as_manifold(mesh)
@@ -426,4 +428,9 @@ def cell_spares() -> list:
 
     hole = m3d.Manifold.cylinder(1.9, RING_OUTER / 2 - RING_WIRE, circular_segments=ROUND, center=True)
     crease = m3d.Manifold.sphere(CREASE_R, ROUND).translate(CREASE)
-    return [bed('body', 0.1, CELL_CLEAR), crease, *(hole.translate(mm(*at, RING_Z).tolist()) for at in RINGS_PX)]
+    rings = []                                          # the rings themselves stay plain wire, as in the photo
+    for at in RINGS_PX:
+        x, y, z = mm(*at, RING_Z).tolist()
+        out = 1.0 if at[0] > HEAD_CENTRE[0] else -1.0
+        rings.append(m3d.Manifold.cylinder(2.2, RING_OUTER / 2 + 0.5, circular_segments=ROUND, center=True).translate([x, y, z]).trim_by_plane((out, 0, 0), out * x - 0.1))
+    return [bed('body', 0.1, CELL_CLEAR), crease, *rings, *(hole.translate(mm(*at, RING_Z).tolist()) for at in RINGS_PX)]

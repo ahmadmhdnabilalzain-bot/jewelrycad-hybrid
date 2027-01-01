@@ -38,6 +38,7 @@ SHARES = {'enamel_green': 0.72, 'enamel_red': 0.14, 'enamel_blue': 0.07, 'enamel
 FRINGE_V = 1042                 # the feathers under the head are chased gold without enamel
 MOUNT_LEAF_PX, MOUNT_PITCH_PX = (24, 68), (23, 41)      # shoulders, thighs and back; at (21, 56) most leaves are too small for a cell
 COLLAR_ROWS_UP = 40              # the first row starts this far above the collar's edge: its tips then lie as in the photo
+BACK_ENDS_V = 1645              # a feather of the back that reaches lower hangs over the tail like a drip
 BELOW_THIGHS = [(500, 1606), (1100, 1606), (1100, 1700), (500, 1700)]      # legs and tail begin here
 # how the feathers lie, root to tip
 COLLAR_FLOW = [[(784, 1024), (764, 1095), (738, 1145), (700, 1195)], [(812, 1036), (796, 1110), (774, 1192)],
@@ -96,7 +97,7 @@ def leaves(photo: Path) -> tuple[list, list]:
     for at, name in BY_EYE.items():
         nearest = int(np.linalg.norm(seen - at, axis=1).argmin())
         front[nearest] = (name, front[nearest][1])
-    behind = laid(body.GOLD_OUTLINE, back_flow, (body.NECK_OUTLINE,))
+    behind = [q for q in laid(body.GOLD_OUTLINE, back_flow, (body.NECK_OUTLINE,)) if q[:, 1].max() < BACK_ENDS_V]
     back = [(None if q[:, 1].mean() < FRINGE_V else mixed(), q / SHOWN) for q in [*collar, *behind]]
     return front, back
 
@@ -106,7 +107,9 @@ def flank(photo_scale: float) -> list:
     hand, k = np.random.default_rng(7), PX_PER_MM
     out = []
     for q in feathering.rows([(-5.6 * k, 990), (5.2 * k, 990), (5.2 * k, 1606), (-5.6 * k, 1606)], MOUNT_LEAF_PX, MOUNT_PITCH_PX):
-        out.append((q + UNEVEN[0] * np.clip(hand.normal(0, 0.5, 2), -1, 1)) / photo_scale)
+        a, grow = np.radians(1.5 * UNEVEN[2] * np.clip(hand.normal(0, 0.5), -1, 1)), 1 + UNEVEN[1] * np.clip(hand.normal(0, 0.5), -1, 1)
+        turned = (q - q[0]) @ np.array([[np.cos(a), np.sin(a)], [-np.sin(a), np.cos(a)]]) * grow
+        out.append((q[0] + turned + 1.5 * UNEVEN[0] * np.clip(hand.normal(0, 0.5, 2), -1, 1)) / photo_scale)
     return out
 
 

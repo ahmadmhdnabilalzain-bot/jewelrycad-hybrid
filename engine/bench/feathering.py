@@ -42,6 +42,7 @@ BARB_MM, BARB_SHARE = 0.32, 0.22                    # a gold leaf's chiselled li
 FLOOR_BARB_MM, FLOOR_CLOSE = 0.24, 0.1              # lines under clear enamel: apart at the root, and how much closer they lie at the tip
 FULL_FACING = 0.45      # cosine between skin and camera: from here to edge-on the relief fades out
 FLANK_FACING, FLANK_FADE = 0.70, 0.25      # from here to edge-on a flank's own leaves come up, over this much
+FLANK_LIFT, FLANK_BARB = 0.8, 0.07        # a flank is calm: lower leaves with a fine graver's line
 LEAST_FACING = 0.35     # flatter than this a leaf is drawn out nearly three times: it takes no cell
 # a pointed leaf in its own box (x, y in -0.5..0.5; +y is the way it points); the first point is its root
 LEAF = ((0, -.5), (.28, -.28), (.47, -.06), (.50, .06), (.44, .20), (.25, .37), (0, .5), (-.25, .37), (-.44, .20),
@@ -350,7 +351,7 @@ def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth
             high[here] = relief.at(skin.px[here], sharp[here])
             lines[here] = relief.barbs(skin.px[here])
     if len(flank):
-        relief = _Relief([(None, q) for q in flank], lift, rim_mm * cam.px_per_mm, cam.px_per_mm, 0.0, barb_share)
+        relief = _Relief([(None, q) for q in flank], lift * FLANK_LIFT, rim_mm * cam.px_per_mm, cam.px_per_mm, 0.0, FLANK_BARB)
         seen = np.clip((FLANK_FACING - np.abs(skin.facing)) / FLANK_FADE, 0, 1)
         high = np.maximum(high, relief.at(np.stack([flank_px(cam, skin.points), skin.px[:, 1]], 1), seen))
     raised = skin.raised(high)
