@@ -1,0 +1,108 @@
+# What only the bench needs to know of this bangle (agent/MAKING_YAML.md). Solder grades and tempers are our judgement, not sourced.
+version: 1
+make: 1
+mirrored: false
+names:
+  arc: the front, with its two pairs of lion heads
+  arm_left: "the left arm (left and right as seen with the domed flowers towards you and the front at the top)"
+  arm_right: "the right arm (left and right as seen with the domed flowers towards you and the front at the top)"
+  clasp_box: the clasp's box, with three rubies
+  clasp_tongue: the clasp's flat bar with its tongue
+  endbar_left: the left end bar, which carries the chains
+  endbar_right: the right end bar, which carries the chains
+  flower_front_left: the domed flower on the front of the left hinge
+  flower_back_left: the flat flower behind the left hinge
+  pin_left: the left hinge pin
+  barpin_left: the screw of the left end bar
+  flower_front_right: the domed flower on the front of the right hinge
+  flower_back_right: the flat flower behind the right hinge
+  pin_right: the right hinge pin
+  barpin_right: the screw of the right end bar
+  chain_left_1: left chain 1
+  chain_left_2: left chain 2
+  chain_left_3: left chain 3
+  chain_left_4: left chain 4
+  chain_right_1: right chain 1
+  chain_right_2: right chain 2
+  chain_right_3: right chain 3
+  chain_right_4: right chain 4
+joins:
+  - {put: pin_left, into: flower_front_left, how: solder, grade: hard, where: the blind hole in the back of the flower}
+  - {put: pin_right, into: flower_front_right, how: solder, grade: hard, where: the blind hole in the back of the flower}
+  - {put: chain_left_1, into: endbar_left, how: solder, grade: medium, where: "its big end ring round the cross rail, between two collars, the ring's own gap soldered shut"}
+  - {put: chain_left_1, into: clasp_box, how: solder, grade: medium, where: "its other end ring round the rail, between two collars, the ring's own gap soldered shut"}
+  - {put: chain_left_2, into: endbar_left, how: solder, grade: medium, where: "its big end ring round the cross rail, between two collars, the ring's own gap soldered shut"}
+  - {put: chain_left_2, into: clasp_box, how: solder, grade: medium, where: "its other end ring round the rail, between two collars, the ring's own gap soldered shut"}
+  - {put: chain_left_3, into: endbar_left, how: solder, grade: medium, where: "its big end ring round the cross rail, between two collars, the ring's own gap soldered shut"}
+  - {put: chain_left_3, into: clasp_box, how: solder, grade: medium, where: "its other end ring round the rail, between two collars, the ring's own gap soldered shut"}
+  - {put: chain_left_4, into: endbar_left, how: solder, grade: medium, where: "its big end ring round the cross rail, between two collars, the ring's own gap soldered shut"}
+  - {put: chain_left_4, into: clasp_box, how: solder, grade: medium, where: "its other end ring round the rail, between two collars, the ring's own gap soldered shut"}
+  - {put: chain_right_1, into: endbar_right, how: solder, grade: medium, where: "its big end ring round the cross rail, between two collars, the ring's own gap soldered shut"}
+  - {put: chain_right_1, into: clasp_tongue, how: solder, grade: medium, where: "its other end ring round the rail, between two collars, the ring's own gap soldered shut"}
+  - {put: chain_right_2, into: endbar_right, how: solder, grade: medium, where: "its big end ring round the cross rail, between two collars, the ring's own gap soldered shut"}
+  - {put: chain_right_2, into: clasp_tongue, how: solder, grade: medium, where: "its other end ring round the rail, between two collars, the ring's own gap soldered shut"}
+  - {put: chain_right_3, into: endbar_right, how: solder, grade: medium, where: "its big end ring round the cross rail, between two collars, the ring's own gap soldered shut"}
+  - {put: chain_right_3, into: clasp_tongue, how: solder, grade: medium, where: "its other end ring round the rail, between two collars, the ring's own gap soldered shut"}
+  - {put: chain_right_4, into: endbar_right, how: solder, grade: medium, where: "its big end ring round the cross rail, between two collars, the ring's own gap soldered shut"}
+  - {put: chain_right_4, into: clasp_tongue, how: solder, grade: medium, where: "its other end ring round the rail, between two collars, the ring's own gap soldered shut"}
+  - {put: pin_left, into: arm_left, how: rivet, where: "down through the six knuckles of front and arm, from the front", set_by_eye: "the arm must still fall by its own weight"}
+  - {put: flower_back_left, into: pin_left, how: rivet, where: "over the pin's end behind; the end is peened cold over the flower to a head 2.8 mm wide"}
+  - {put: pin_right, into: arm_right, how: rivet, where: "down through the six knuckles of front and arm, from the front", set_by_eye: "the arm must still fall by its own weight"}
+  - {put: flower_back_right, into: pin_right, how: rivet, where: "over the pin's end behind; the end is peened cold over the flower to a head 2.8 mm wide"}
+  - {put: barpin_left, into: endbar_left, how: screw, where: "from behind through the eye and the arm's end, into the thread under the coil"}
+  - {put: barpin_right, into: endbar_right, how: screw, where: "from behind through the eye and the arm's end, into the thread under the coil"}
+drawings:
+  pin_left:
+    stock: {form: wire, metal: 18k yellow gold, size_mm: 2.0, temper: hard}
+    cut_mm: 19.3
+    path: [[0, 0], [17.8, 0]]
+    how:
+      - "Cut 19.3 mm: 17.8 mm stay, 1.5 mm are for the rivet head."
+      - "Solder the domed flower on one end. That end turns soft; the hinge does not ask it to be hard."
+      - "Keep solder off the rest of the wire: it must turn in the knuckles."
+  pin_right:
+    stock: {form: wire, metal: 18k yellow gold, size_mm: 2.0, temper: hard}
+    cut_mm: 19.3
+    path: [[0, 0], [17.8, 0]]
+    how:
+      - "Cut 19.3 mm: 17.8 mm stay, 1.5 mm are for the rivet head."
+      - "Solder the domed flower on one end. That end turns soft; the hinge does not ask it to be hard."
+      - "Keep solder off the rest of the wire: it must turn in the knuckles."
+  barpin_left:
+    bought: "turned to measure: 18k yellow gold, M1.2 x 0.25 right-hand thread, 11.8 mm long with its round head, head 1.9 mm"
+  barpin_right:
+    bought: "turned to measure: 18k yellow gold, M1.2 x 0.25 right-hand thread, 11.8 mm long with its round head, head 1.9 mm"
+  chain_left_1:
+    bought: "rolo chain: 18k yellow gold, 1.0 mm wire, links 3.1 mm outside, 19 links, 28.8 mm from rail to rail; with an end ring 4.2 mm outside at each end, same wire, left open"
+  chain_left_2:
+    bought: "rolo chain: 18k yellow gold, 1.0 mm wire, links 3.1 mm outside, 18 links, 26.7 mm from rail to rail; with an end ring 4.2 mm outside at each end, same wire, left open"
+  chain_left_3:
+    bought: "rolo chain: 18k yellow gold, 1.0 mm wire, links 3.1 mm outside, 19 links, 28.1 mm from rail to rail; with an end ring 4.2 mm outside at each end, same wire, left open"
+  chain_left_4:
+    bought: "rolo chain: 18k yellow gold, 1.0 mm wire, links 3.1 mm outside, 18 links, 27.6 mm from rail to rail; with an end ring 4.2 mm outside at each end, same wire, left open"
+  chain_right_1:
+    bought: "rolo chain: 18k yellow gold, 1.0 mm wire, links 3.1 mm outside, 17 links, 26.2 mm from rail to rail; with an end ring 4.2 mm outside at each end, same wire, left open"
+  chain_right_2:
+    bought: "rolo chain: 18k yellow gold, 1.0 mm wire, links 3.1 mm outside, 21 links, 31.4 mm from rail to rail; with an end ring 4.2 mm outside at each end, same wire, left open"
+  chain_right_3:
+    bought: "rolo chain: 18k yellow gold, 1.0 mm wire, links 3.1 mm outside, 20 links, 29.4 mm from rail to rail; with an end ring 4.2 mm outside at each end, same wire, left open"
+  chain_right_4:
+    bought: "rolo chain: 18k yellow gold, 1.0 mm wire, links 3.1 mm outside, 24 links, 34.6 mm from rail to rail; with an end ring 4.2 mm outside at each end, same wire, left open"
+wash_out:
+  - {casting: arc, where: the hollow rails behind the rubies, way_out: "the open back of each rail, and the holes under the stones"}
+  - {casting: clasp_box, where: the space for the tongue and its spring, way_out: three openings on the wrist side}
+finish:
+  polish: ["the bars, frames and rims, bright again after the blackening", "the clasp all over, its floors too", "the wrist side; the edges of the clasp's three openings smooth, nothing sharp"]
+  burnish_and_brush: ["beads, ears and faces of the lion heads: brush, no wheel"]
+  before_joining: ["the insides of the knuckles and the ends of the arms", "the end bars, before the chains hang on them"]
+close:
+  how: "push the tongue into the box until it clicks; to open, press the tab beside the box towards the wrist, with a nail, and draw the bar out"
+warnings:
+  - "Tap M1.2 x 0.25 in the plain 0.95 mm hole of each end bar before anything else: the thread is not cast."
+  - "Harden the clasp box after the last soldering and before the polish: its spring is part of the casting and stays bent if it is soft. Order an 18k yellow alloy that can be age hardened; heat and time from the alloy maker's sheet."
+  - "No heat on the clasp box after that, repairs included."
+  - "No heat at all once the stones are in. They go in after the riveting, before the end bars are screwed on."
+  - "Blacken only the floors round the stones of the front and the arms and the hollows of the heads, not the clasp."
+tell_customer:
+  - "The clasp's spring wears with use: have it looked at every time the bangle is serviced."
+  - "The blackened floors grow lighter with cleaning dips: a soft damp cloth only."
