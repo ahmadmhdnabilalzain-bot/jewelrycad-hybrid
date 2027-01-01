@@ -1201,6 +1201,15 @@ def _seam_normal(plan: Plan, name: str):
     return np.eye(3)[k] * np.sign(way[k])
 
 
+def part_name(order, plan: Plan, i: int, name: str, m: trimesh.Trimesh, times: int, lies=None) -> str:
+    """The file of casting `i` (from 1): PART n OF m, its name, metal, size as it is stood, weight and count."""
+    lies = casting_position(m, _seam_normal(plan, name)) if lies is None else lies
+    size = 'x'.join(f'{s:.1f}' for s in lies.extents)
+    grams = abs(m.volume) * weight.density(order.karat, order.colour) / 1000
+    return (f'{order.design} PART {i} OF {len(plan.parts)} {name} {export.karat_code(order.metal)} {size}mm '
+            f'{grams:.2f}g{f" CAST {times}" if times > 1 else ""}.stl')
+
+
 def write(plan: Plan, order, out_dir, joined: bool = True) -> dict:
     """{name: path}: every part in its casting position, named PART n OF m with metal, size and weight each, and (under
     'joined') the whole piece for looking at, named as what it is."""
@@ -1208,13 +1217,10 @@ def write(plan: Plan, order, out_dir, joined: bool = True) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob(f'{order.design} PART *.stl'):
         old.unlink()                        # an earlier run's count or weight must not lie beside this one's
-    gram = weight.density(order.karat, order.colour) / 1000
     files = {}
     for i, ((name, m), times) in enumerate(zip(plan.parts, _times(plan)), 1):
         lies = casting_position(m, _seam_normal(plan, name))
-        size = 'x'.join(f'{s:.1f}' for s in lies.extents)
-        files[name] = out_dir / (f'{order.design} PART {i} OF {len(plan.parts)} {name} {export.karat_code(order.metal)} '
-                                 f'{size}mm {abs(m.volume) * gram:.2f}g{f" CAST {times}" if times > 1 else ""}.stl')
+        files[name] = out_dir / part_name(order, plan, i, name, m, times, lies)
         export.export_stl(export.clean_for_stl(lies)[0], files[name])
     if joined:
         whole = plan.whole if plan.whole is not None else seats.manifold_to_trimesh(

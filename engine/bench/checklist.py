@@ -34,7 +34,7 @@ import final_check
 import seats
 import weight
 from pieces import NOT_MADE, not_made
-from bench import check_cache, claw_size, claws, closures, facets, finish, flat_wells, gem_fit, held, hinge, joint, lean, machines, nicks, razor_fins, ripple, setter, split, standard, stone_gap, stone_plan, stray_rods, swivel, under_stone
+from bench import check_cache, claw_size, claws, closures, facets, finish, flat_wells, gem_fit, held, hinge, how_made, joint, lean, machines, nicks, razor_fins, ripple, setter, split, standard, stone_gap, stone_plan, stray_rods, swivel, under_stone
 from bench.camera import Camera
 from bench.flat_camera import camera_line
 from bench import detail
@@ -810,10 +810,21 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
             told.append(wall.reason)
     if told:
         meta['warnings'] = told
-    given = (metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set, assembly,
-             cast_as.parts if castings else ())                     # as poured: 'as built' is its bodies here
     cut = bool(castings) or bool(order.joint and parts)
     plan_cut = cast_as if castings else split.given_plan(order, parts) if cut else None
+    how = how_made.build(order, metal, plan_cut, stones, findings, assembly, plated, fills, builders, meta)
+    picture = out_dir / f'{order.design} PARTS APART.png'
+    if cut:                        # drawn before the delivery: the spec sheet carries it
+        if castings:
+            at = split.places(SimpleNamespace(metal=metal, order=order, castings=castings, assembly=assembly))
+        else:
+            at = {name: [point] for (name, _), point in zip(parts, split.joins_at([part for _, part in parts]))}
+        split.apart(metal, plan_cut.parts, at, plan_cut.times or (1,) * len(plan_cut.parts), picture)
+        how['picture'] = picture.name
+    meta['how'] = how
+    remarks = (*remarks, *how['remarks'])
+    given = (metal, stones, order, out_dir, meta, photo_stones, findings, fills, as_set, assembly,
+             cast_as.parts if castings else ())                     # as poured: 'as built' is its bodies here
 
     fitted = [f for _, f in findings] + [seats.manifold_to_trimesh(m) for _, m in getattr(assembly, 'hardware', None) or ()]
     front = (0.0, 0.0, 1.0) if camera is None else tuple(float(v) for v in camera.rot[2])
@@ -987,13 +998,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
             Path(files[kind]).replace(to)
             files = {**files, kind: to}
         files = {**files, **{f'stl_{name}': path for name, path in plain.items()}}
-        if castings:
-            at = split.places(SimpleNamespace(metal=metal, order=order, castings=castings, assembly=assembly))
-        else:
-            at = {name: [point] for (name, _), point in zip(parts, split.joins_at([part for _, part in parts]))}
-        files['parts_picture'] = out_dir / f'{order.design} PARTS APART.png'
-        split.apart(sent, plan_cut.parts, at, plan_cut.times or (1,) * len(plan_cut.parts), files['parts_picture'])
-    notes += beside_designers
+        files['parts_picture'] = picture
+    notes += beside_designers + [f'how made: {line}: {how_made.MISSING}' for line in how['missing']]
     written = [v for v in files.values() if isinstance(v, (str, Path))]
     ours = {Path(v).resolve() for v in written}
     old = [f for f in out_dir.iterdir() if f.is_file() and f.resolve() not in ours]     # stale_castings names these

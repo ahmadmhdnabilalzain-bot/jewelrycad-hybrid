@@ -1092,8 +1092,7 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None,
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import getSampleStyleSheet
     from reportlab.lib.units import mm as MM
-    from reportlab.pdfgen.canvas import Canvas
-    from reportlab.platypus import Frame, KeepInFrame, Paragraph, Spacer, Table, TableStyle
+    from reportlab.platypus import KeepInFrame, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
     from reportlab.platypus import Image as RLImage
 
     path = Path(path)
@@ -1170,6 +1169,7 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None,
             'visible)', st['Normal']), Spacer(1, 1.5 * MM),
             Table([[RLImage(str(p), width=w_crop * MM, height=w_crop * MM) for p in crops[:3]]],
                   colWidths=[(w_crop + 2) * MM] * len(crops[:3]), hAlign='LEFT')]
+    technical = len(story)                          # from here on: the notes, under their own heading after the how
     if meta.get('casting'):  # boxed, above the general notes: a standard burnout destroys the stones (CIP-024)
         box = Table([[Paragraph(f'<b>{factory_notes.TITLE}</b>', cell)]]
                     + [[Paragraph(f'• {_plain(x)}', cell)] for x in factory_notes.schedule_lines(meta['casting'])],
@@ -1189,12 +1189,18 @@ def spec_sheet(meta, mesh, stones, path, previews=None, report=None, parts=None,
         '<font size=7>Weights are estimates: metal volume × alloy density (casting loss and sprues not included). '
         'Carats are the trade formulas for the cut at the density of the stone listed (about 10 % either way). Previews are simple renders of the delivered mesh.</font>',
         st['Normal'])]
-    c = Canvas(str(path), pagesize=A4)
-    c.setTitle(f"Spec sheet {meta.get('design', '')}")
-    Frame(15 * MM, 12 * MM, A4[0] - 30 * MM, A4[1] - 24 * MM).addFromList(
-        [KeepInFrame(A4[0] - 32 * MM, A4[1] - 26 * MM, story, mode='shrink')], c)
-    c.showPage()
-    c.save()
+    one_page = lambda part: KeepInFrame(A4[0] - 32 * MM, A4[1] - 26 * MM, part, mode='shrink')
+    if meta.get('how'):     # the overview, then how the piece is made, then the technical notes, each from a new page
+        from bench import how_made  # imports much of the engine
+        heading = lambda text, style: Paragraph(_plain(text), cell if style == 'Normal' else
+                                           st[style].clone(style, keepWithNext=1))
+        story = [one_page(story[:technical]), PageBreak(),
+                 *how_made.story(meta['how'], path.parent, report, metal, heading, table), PageBreak(),
+                 Paragraph(how_made.AFTER_TITLE, st['Heading2']), *story[technical:]]
+    else:
+        story = [one_page(story)]
+    SimpleDocTemplate(str(path), pagesize=A4, leftMargin=15 * MM, rightMargin=15 * MM, topMargin=12 * MM,
+                      bottomMargin=12 * MM, title=f"Spec sheet {meta.get('design', '')}").build(story)
     return path
 
 
