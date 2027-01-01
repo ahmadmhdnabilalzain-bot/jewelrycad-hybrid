@@ -21,6 +21,7 @@ from bench import closures as BC
 from cad import pendant_forms as PF
 from joints.base import Motion, rivet
 from joints.check import OVERLAP_MM3, escape_offset, overlap
+import shells
 
 FACE = PF.WALL_MIN  # front and back of the shell
 RIM = 1.6           # own choice: side wall of the lid; 0.95 stays behind the catch groove
@@ -164,7 +165,7 @@ def build(size: float, thickness: float | None = None, outline: str = "oval", ka
 def shut(mesh: trimesh.Trimesh, dz: float) -> trimesh.Trimesh:
     """The delivered castings put back together for the pictures and the length checks: the lid, laid `dz` in front
     of the case in the file for the caster, moved home."""
-    bodies = sorted(mesh.split(only_watertight=False), key=lambda m: m.bounds[:, 2].sum())
+    bodies = sorted(shells.split(mesh), key=lambda m: m.bounds[:, 2].sum())
     if len(bodies) != 2:
         raise ValueError(f"locket.shut: {len(bodies)} bodies, expected the case and the lid")
     case, lid = bodies
@@ -177,7 +178,7 @@ def closing_failures(mesh: trimesh.Trimesh, dz: float) -> list[str]:
     if dz <= 0:
         return ["locket: no shut_mm (how far in +Z the lid was laid from the case), so it cannot be checked shut"]
     try:
-        case, lid = (seats.trimesh_to_manifold(b) for b in shut(mesh.copy(), dz).split(only_watertight=False))
+        case, lid = (seats.trimesh_to_manifold(b) for b in shells.split(shut(mesh.copy(), dz)))
     except ValueError:
         return [f"locket: moved back {dz:.2f} mm, the lid does not shut: they are not two clean castings, they overlap"]
     if overlap(case, lid) > OVERLAP_MM3:

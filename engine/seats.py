@@ -113,7 +113,7 @@ RULES = {
     "collet_seat_below_lip": 0.15,
     # CONVENTIONS §1 head joint: settings sink 0.06–0.21 into the shank top.
     "sink": 0.15,
-    # Cast in place (stone_policy SEAT, ST-E04/ST-E06): resin seat = girdle Ø + 0.03; prong and bead
+    # Cast in place (stone_policy SEAT, ST-E04/ST-E06): resin seat = girdle Ø + 0.03 (from resin, no wax figure found); prong and bead
     # tips reach 0.12 above the girdle top so they close over the crown with no setter.
     "cip_fit": 0.03,
     "cip_prong_overhang": 0.12,
@@ -448,7 +448,7 @@ def round_seat_cutter(stone_d: float, depth: float, hole_ratio: float | None = R
 def stone_cutter(stone_d: float, depth: float, hole_ratio: float, fit: float = RULES["cip_fit"],
                  pavilion_deg: float = GEM["pavilion_deg"], crown_deg: float = GEM["crown_deg"],
                  clearance: float = 1.0) -> cq.Workplane:
-    """Cast-in-place cutter: the stone body itself, grown by `fit` on the diameter (resin seat =
+    """Cast-in-place cutter: the stone body itself, grown by `fit` on the diameter (from resin, no wax figure found: seat =
     girdle Ø + 0.03), at the same height as the setter-set stone (pavilion on the 0.37 D circle of
     the seat plane). The through-hole (never blind: the culet must be open to the investment) runs
     from −depth up into the pavilion; above the crown only the table is cleared, `clearance` high, so
@@ -815,7 +815,7 @@ def halo_head(centre_d: float, halo_d: float, surface_frame: np.ndarray, n_halo:
     st.retainers.append(m3d.Manifold.batch_boolean([place(bead, f) for f in bead_frames], m3d.OpType.Add))
     # host metal above the plate would bury the melee: clear the halo annulus up to under the centre cup
     # centre prong bottoms (prong_embed below the centre's surface) clear the bead tips by the 0.3 casting
-    # clearance (CONVENTIONS §5: a narrower resin gap fuses in the flask)
+    # clearance (CONVENTIONS §5; printed or injected wax takes the same: wax_printed_minimums gap 0.3)
     lift = bead_height + RULES["prong_embed"] + RULES["halo_tier_gap"]
     post_r = max(min(c / 2, R - m / 2 - 0.05), (hole_ratio or 0.3) * c / 2 + 0.3)
     slab = (m3d.Manifold.cylinder(lift - 0.25, od / 2 + 0.3, od / 2 + 0.3, 96)

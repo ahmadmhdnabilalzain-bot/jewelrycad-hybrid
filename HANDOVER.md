@@ -8,7 +8,48 @@ Read in this order: this page; [handover/CHAT.md](handover/CHAT.md) (every messa
 [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #120); [handover/sessions/](handover/sessions) (one page a session:
 hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.md). Older detail: [handover/HISTORY_2026-12-23.md](handover/HISTORY_2026-12-23.md).
 
-## Newest state: 1 January, 02:50 UTC (read this first; the 00:45 state below it holds where not replaced)
+## Newest state: 1 January, 07:30 UTC (read this first; the 05:50 state below it holds where not replaced)
+
+- **Merged: parts 5382e2de, piece-1 1a340ed0, seat gate 24c96a8a**; joint tests green here. CI run 53094888943 (c14819d7, before this merge) has three reds, all real and all shown by the one
+  order of faces in `engine/shells.py`: `test_reading_heads` (auto band of rg154 leaves a 0.09 mm lip beside a pave seat; reds session), `test_inlays_pair` (pose of an earring pair: the right view
+  is not among six outline picks; parts 2), `bench/test_crevices` (split kept its edge tables in memory; mended on this tip, 252 to 72 bytes a face). Dispatch CI again when the first two are in.
+- **Judged tonight:** ring008 aa04faf9 (judge-4, judge-5): only both shoulders left. Pendant met447021 37cbb163 (judge-5, judge-6): openings beside the stem (sign-off refuses at 0.74) and the
+  collar's 16 to 20 facets left; it needs a judge who never saw it (judges 1, 3, 5, 6 have). Owl b8b48091: cups round the eyes still small washers, back with piece-5, not signed.
+- **rg230** 74747181 signed, stone set right; collet to grow to 2.11 mm so that wax printers take the lip (0.285), then judges.
+- **glbr0031:** every link its own casting (28 of one file), slit near 0.22 (photo 0.09 to 0.16). Two of its tests may change only with the founder's yes: 0.2 to 0.1 mm between links in wear and "fully flat";
+  0.3 to 0.1 mm between safety strap and clasp box.
+- **Set gold:** `claws.press` (claude/night-seat-gate f1d52bf7) bends cast claws and adds nothing. Ruled: the sign-off refuses set gold over cast gold by more than 0.01 mm3 a stone; "set state not drawn" is a remark.
+  rg154, rg173 and rg193 (finished) never drew it: being measured.
+- **Knowledge pool, fresh count 5 (d392df45):** 20 of 300 missing (6.7 %; 1.2 % on questions asked before, 39.5 % on 43 new ones). Two sessions work by whole subjects (subjects a and b); then a fresh count.
+- **Next package:** reds e72bcf61 with parts 2 79f4506e (one `split._differs`, theirs), pool 5015ccaf and d392df45, piece-3 1b9a2ccb, checks bfd998fb, casting, seat gate.
+
+## Earlier state: 1 January, 05:50 UTC (the 04:55 state below it holds where not replaced)
+
+- **Tip c14819d7 + this page**; CI run 53094888943 is on c14819d7 (72 shards). New in it: notes on AI-made details, flat blind wells and thin wax walls told at the sign-off,
+  `engine/shells.py`; the quick check measures the file that the caster gets. Joint tests green here. 25 stale test times replaced; four files stay over a shard's 900 s until
+  the checks session has split them (bangle_signoff, handed_over_folder, nonring_job_cuff, parts).
+- **Next packages:** parts 5382e2de (its named tests are running; the merge is resolved, not committed), then piece-1 1a340ed0 (N6's castings, `split.py`), seat gate 24c96a8a
+  (low rims told to the setter), casting cf43d97b (wall rule with one answer for any seed: read its table first).
+- **Judged:** griffin 145fde24, both pairs: same piece yes, luxury not yet (judge-5, judge-6): left cheek, ruff, brows, crest, strokes, right ear's rim 0.10 to 0.15 mm, eye rings 0.28.
+  Its session lost its work folder and waits for the founder's yes to rebuild the clay from committed code.
+- **Sent back by the lead:** ring met450957 430126b9 (openwork floats in a well, fields read as a stencil, faces, jagged band ends), parrot rehearsal_r2's neck (honeycomb, not feathers).
+- **r5 (hinged bangle):** refused once, 0.40 mm web in the clasp's tongue; 0.7 now, signing since 05:33. **glbr0031:** its links' gap in wear is 0.232 where the check asks 0.3: the joint is
+  widened; the limit itself changes only with the founder's yes.
+- **One cause behind stones that only look held:** each builder draws the set state by hand, and some add gold nobody cast. The seat session builds one shared function and a check of set against cast.
+
+## Earlier state: 1 January, 04:55 UTC (the 02:50 state below it holds where not replaced)
+
+- **The whole suite was green on a61b4156** (CI run 53083829612, 66 of 66 jobs). Since then 5d0a5ae5: the scroll ring, and head ornaments, cufflinks and tie bars end to end
+  (`handover/night/kinds.md`), 68 shards. In the joint tests: notes on AI-made details, one `trimesh.split` (`engine/shells.py`), flat blind wells told at the sign-off.
+- **Recorded as finished: 4** (N6, rg154, rg173, rg193). Nothing cast yet. All are signed again on the last tip, and must pass the set-gold table below.
+- **Judged tonight and sent back:** pendant met447021 (back dome, collars, hidden stones), scrollband (palmette), rg230 (stone loose in its collet: opening 1.48, stone 1.40),
+  owl met238030 (sliced cups round the eyes, loops that must bend 30 to 40 degrees). **With judges:** griffin 145fde24 (judge-5 the 18k pair, judge-6 the 22k pair).
+- **Holes in the checks, each owned:** gold drawn round a set stone that nobody cast, and the stone's size read from the finished rim (seat gate); a thin wall found with one
+  sampling seed and not with another, N6 included (casting); weights of loose parts, and "joint" said of a hinge read as a split (parts); how far a prong must bend, and a
+  crease of 5 to 20 degrees in a face that should be one curve (checks); light bangle cuts, line clasp, `shown_loss` slow with clear stones (reds).
+- **Memory:** 8287aec1 made the sign-off of large pieces lighter, not light enough: the armlet's light weight (4 million facets) was still killed at 13.65 GB (piece-3 has it).
+
+## Earlier state: 1 January, 02:50 UTC (the 00:45 state below it holds where not replaced)
 
 - **Tip d061eb21 + this page.** In it since 00:45: one box clasp sizing (`box_clasp.plan`), the pool's gaps after the fourth count (31 to 7 of 60 questions unanswered, read by
   its own builder, so not yet proof; a fresh session counts set 5), a cabochon's seat cut with the room its record says. CI run 53069379538 is on f635a717.

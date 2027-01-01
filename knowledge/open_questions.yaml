@@ -3814,6 +3814,14 @@ questions:
   times: 0
   improvised: ''
   status: open
+- question: "What allowance on the girdle does a stone cast in place need in a wax pattern?"
+  proposal: "keep +0.03 mm: from resin, no wax figure found (one search, dental results only)"
+  matters: breaks
+  kind: any
+  to_close: a caster's word or a test casting
+  times: 0
+  improvised: ''
+  status: open
 - row: gold_elastic_modulus
   question: What is the elastic (Young's) modulus of 18k yellow and rose casting gold, as cast, cold worked and age hardened?
   proposal: 85 GPa (engine/joints/catches.py E_GOLD, a textbook value with no source). It sets every strain limit, yield

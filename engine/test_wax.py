@@ -74,4 +74,49 @@ for solid, told in ((channel, True), (ring, False)):
         pdf = Path(out['pdf']).read_bytes()
         assert pdf.count(b'/Type /Page\n') + pdf.count(b'/Type /Page ') == 1, 'the sheet is one page'
 
+# 6. walls under 0.8 mm: one remark for the caster with the three thinnest places, never a refusal (ruled)
+import castability as C
+
+
+def fins(*widths):
+    """A solid base with one upright fin per width, along Y, 6 mm apart in X."""
+    base = m3d.Manifold.cube((6.0 * len(widths), 6, 3), False)
+    for i, t in enumerate(widths):
+        base += m3d.Manifold.cube((t, 6, 2.5), False).translate((6 * i + 2, 0, 2.99))
+    return S.manifold_to_trimesh(base)
+
+
+def looked(mesh):
+    return C.analyse(mesh.triangles, kind='other', karat=18, scale=1.0)[0]
+
+
+rep = looked(fins(.7, .4, 1.0, .55))
+line, = C.caster_lines(rep)
+assert line.startswith('walls under 0.8 mm') and 'caster' in line and 'not a refusal' in line, line
+assert [line.index(f'{w:.2f} mm at (') for w in (.4, .55, .7)] == sorted(line.index(f'{w:.2f} mm at (') for w in (.4, .55, .7))
+assert '1.00 mm' not in line and len(rep['checks']['thickness']['caster_walls']['thinnest']) == 3, line
+for w, x in ((.7, 2), (.4, 8), (.55, 20)):      # each place is on its own fin
+    at = dict((round(mm, 2), at) for mm, at in rep['checks']['thickness']['caster_walls']['thinnest'])[w]
+    assert x - .1 <= at[0] <= x + w + .1 and at[2] > 3, (w, at)
+assert not [r for r in rep['checks']['thickness']['reasons'] if 'caster' in r or '0.8 mm' in r], rep
+five = C.caster_lines(looked(fins(.3, .4, .5, .6, .7)))[0]
+assert 'and 2 more places' in five and '0.60 mm' not in five, five
+assert C.caster_lines(looked(fins(1.0, 1.2))) == []
+
+# 7. the wall pass stays within memory on a finely meshed piece: at 50,000 samples a batch this tube took 5.9 GB, and
+#    bench/part_library/test_rope.py over 13 (killed). In a process of its own, so the peak is this reading's
+import subprocess
+import sys
+
+PEAK = """
+import resource, warnings
+warnings.filterwarnings('ignore')
+import manifold3d as m3d, castability as C, seats as S
+tube = m3d.Manifold.cylinder(8, 8, 8, 96) - m3d.Manifold.cylinder(8, 7.4, 7.4, 96)
+rep = C.analyse(S.manifold_to_trimesh(tube.refine_to_length(.08)).triangles, kind='other', karat=18, scale=1.0)[0]
+print(rep['checks']['thickness']['caster_walls']['places'], resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20)
+"""
+got = subprocess.run([sys.executable, '-P', '-c', PEAK], capture_output=True, text=True, check=True).stdout.split()
+assert got[-2] == '1' and float(got[-1]) < 3, f'places {got[-2]}, peak {float(got[-1]):.1f} GB'
+
 print('test_wax: OK')
