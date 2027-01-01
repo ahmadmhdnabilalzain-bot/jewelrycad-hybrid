@@ -1,37 +1,53 @@
-# How this piece is made, as data for the guide. One head, one casting; a second way of it is hollow and lighter.
-# Figures: the signed files of 1 January 2027 (sign_off.json), mm and g; they change with the next signing. Shape: analysis/opus_sculptor_ram.
+# What only the builder knows about making this piece; format: agent/MAKING_YAML.md. The head is ONE casting. Solid, nothing is joined to it.
+# The LIGHTWEIGHT version is hollow: its two plugs are in the record under lightweight.findings. Sizes of the plugs: measured on the signed STL files, 1 January 2027.
+# Solder, temper, finish and what to look at after casting are our proposals: no goldsmith and no caster was asked.
+version: 1
 make: 1
-karat: 18k yellow
-castings:
-  - {id: head, file: the piece STL in standard/ or in lightweight/, say: 'the whole ram''s head: loop, sun disc, cobra, horns and ears are one casting', g: 66.05, g_light: 51.59}
-not_cast:                                          # only for the light one; the solid one has no holes
-  - id: nape plug
-    say: the plug that closes the hole at the nape
-    made_of: turned from rod, 18k yellow, the same gold as the head
-    taper: {inside: 2.2, outside: 2.8}             # a wedge: it cannot fall into the room
-    play: 0.02                                     # all round, for the solder
-    grip: {across: 3, long: 6}                     # to hold it by; sawn off after soldering, then filed to the skin
-    file: lightweight/plugs, as turned and as it sits
-  - id: jaw plug
-    say: the plug that closes the hole under the jaw
-    made_of: turned from rod, 18k yellow, the same gold as the head
-    taper: {inside: 2.2, outside: 2.8}
-    play: 0.02
-    grip: {across: 3, long: 6}
-    file: lightweight/plugs, as turned and as it sits
-plugs_g: 0.30                                      # both, fitted and filed
-washing_out:                                       # light one only, before any hole is closed
-  - {casting: head, where: the room in the skull, way_out: 'two holes 2.2 wide, nape and under the jaw, 8 apart', rule: 2.0, ask: the caster confirms that it washes out}
-seams:                                             # light one only, in this order
-  # solder: our proposal; the goldsmith decides.
-  - {n: 1, put: nape plug, into: head, where: the hole at the nape, one_way: no, solder: hard, before: the room is washed out, and: the jaw hole stays open so that hot air can leave}
-  - {n: 2, put: jaw plug, into: head, where: the hole under the jaw, one_way: no, solder: none, by: laser only, before: 'the room is pickled, rinsed and dried'}
-after_closing: no torch, no kiln and no pickle on the head any more; the room is shut for good
-closing: {catch: none, how: a chain or cord through the loop behind the disc}
-feeding:                                           # our proposal; the caster decides. Places and widths: remarks in sign_off.json
-  say: eight sprues, all on the back; the one under the jaw 7 thick at the least
-  look_at_after_casting: 'the tip of the nose, the roots of the horns and the foot of the loop: our check is not steady there, up to 1.9 mm3 may shrink'
+mirrored: false
+names:
+  piece: "the ram's head with its loop, sun disc, cobra, horns and ears"
+  nape plug: the plug for the hole at the nape (lightweight version only)
+  jaw plug: the plug for the hole under the jaw (lightweight version only)
+joins:
+  - put: nape plug
+    into: piece
+    how: solder
+    grade: hard
+    where: "lightweight version only: the hole at the nape. First, while the jaw hole is still open, so that hot air can leave"
+    set_by_eye: pushed in until the taper wedges; any turn of it is right
+  - put: jaw plug
+    into: piece
+    how: laser weld
+    where: "lightweight version only: the hole under the jaw. Last, after the room is pickled, rinsed and dried. No torch from then on: the air shut in would burst the wall"
+    set_by_eye: pushed in until the taper wedges; any turn of it is right
+drawings:
+  nape plug:
+    stock: {form: rod, metal: 18k yellow gold of the same alloy as the head, size_mm: 3.2, temper: hard}
+    cut_mm: 9.0
+    path: [[0.0, 0.0], [8.8, 0.0]]
+    how:
+      - "Turn a taper 2.8 mm long: 2.28 mm across at the end that goes in, 3.12 mm at the other."
+      - "Leave 6 mm behind it, 3 mm across, to hold it by."
+      - "After soldering saw the grip off, file flush with the skin, polish."
+  jaw plug:
+    stock: {form: rod, metal: 18k yellow gold of the same alloy as the head, size_mm: 3.2, temper: hard}
+    cut_mm: 9.0
+    path: [[0.0, 0.0], [8.5, 0.0]]
+    how:
+      - "Turn a taper 2.5 mm long: 2.28 mm across at the end that goes in, 3.04 mm at the other."
+      - "Leave 6 mm behind it, 3 mm across, to hold it by."
+      - "After welding saw the grip off, file flush with the skin, polish."
+wash_out:
+  - {casting: piece, where: "lightweight version only: the room in the skull", way_out: "two holes, 2.2 mm wide at the room, one at the nape and one under the jaw; the caster confirms that it washes out"}
 finish:
-  polish: [forehead, cheeks, muzzle, sun disc, balls of the eyes]
-  leave_dark: [round the eyes and tear ducts, between the ribs of the horns, in the ears]
-tell_the_customer: ['heavy: 66 g solid, 52 g light', 'the light one is hollow and closed for good: later repairs by laser only, never with a torch', 'the backs of ears and horns are our reading, no photo shows them']
+  polish: [forehead, cheeks, muzzle, sun disc, balls of the eyes, "the filed plugs of the lightweight version"]
+  burnish_and_brush: ["ribs of the horns, stripes of the hood, hair band: no hard wheel, it takes the lines away"]
+  before_joining: ["lightweight version: wash the investment out of the room through both holes before any plug goes in"]
+close:
+  how: a chain or cord goes through the loop behind the disc; nothing opens or closes
+warnings:
+  - "Look at the tip of the nose, the roots of the horns and the foot of the loop after casting: metal may have shrunk there. Our check on the sprues is not steady at these places."
+  - "No photo shows the back of the ears, the back ribs of the horns or the throat: these are our reading."
+tell_customer:
+  - heavy in both versions, the solid one most
+  - "the lightweight version is hollow and closed for good: later repairs by laser only, never with a torch"
