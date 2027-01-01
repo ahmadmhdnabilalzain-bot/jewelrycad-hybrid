@@ -56,7 +56,8 @@ BALL_MID = np.array([-.11, -.48])
 EGG, FULL = -.08, .65                    # the ball is a little slimmer towards its end, and fuller than an ellipsoid beside the hole
 HOLE_TURN = -62.0                        # degrees on the face's plane: the way the hole runs, square to the stem's wide sides
 MELT = 0.9                               # mm: how far the neck and the ball run into each other
-LEFT, RIM = size('light wall'), 1.0       # the light one: the stem's other flat let in until this is left behind it, with this much all round
+LEFT, RIM = size('light wall'), 1.0       # the light one: a panel in the stem's other flat, this left behind it, this border round it
+PANEL_TOP, ARCH, SOFT, FLOOR, LEANS = 7.35, 2.3, .55, .8, np.radians(10)
 DEEP, STEEP = size('cut deep'), np.tan(np.radians(62))                   # the graver's floor, and its walls
 FINE = .025                             # mm: the cuts' own mesh
 SMOOTH = 0.0006                          # mm: what the mesh may be simplified by
@@ -272,22 +273,43 @@ def handle() -> m3d.Manifold:
 
 
 def recess(body: m3d.Manifold) -> m3d.Manifold:
-    """The light one's: the stem's flat that no picture shows and that lies on the body let in evenly, its floor following the
-    other flat; a round foot all along the walls, round corners."""
-    a, round_mm = np.radians(HOLE_TURN), .6
-    d = np.linspace(PLATE + 1.0, 7.2, 60)
+    """The light one's: a panel in the stem's flat that no picture shows and that lies on the body. Its border is even and follows the
+    stem's own sides, its top is a pointed arch, its walls lean in to a round foot and its floor follows the other flat. It ends under
+    the crest: higher up, where the flat slopes back, one looking down the stem would see it, however shallow."""
+    a = np.radians(HOLE_TURN)
+    d = np.linspace(PLATE + RIM, PANEL_TOP, 80)
     one, other = (PchipInterpolator(*np.array(k, float).T)(d) - RIM for k in (WIDE, OTHER))
     mid = (FOOT + LEAN * (d[:, None] - 1.5)) @ np.array([-np.sin(a), np.cos(a)])
-    field = shapely.Polygon(np.r_[np.c_[mid + one, d], np.c_[mid - other, d][::-1]]).buffer(-1).buffer(1, quad_segs=32)
-    back = np.array([-np.cos(a), -np.sin(a), 0])
-    stand = np.eye(3, 4)                                                      # the field's (along, d, up) to (along, -z, back)
-    stand[:, 0], stand[:, 1], stand[:, 2] = (-np.sin(a), np.cos(a), 0), (0, 0, -1), back
-    steps = []
-    for t in np.linspace(0, np.pi / 2, 13):
-        flat = field.buffer(-round_mm * (1 - np.sin(t)), quad_segs=32).simplify(.002)
-        wall = m3d.CrossSection([np.asarray(flat.exterior.coords)[:-1]], m3d.FillRule.EvenOdd).extrude(8).translate((0, 0, -4)).transform(stand)
-        steps.append(wall ^ body.translate(back * (LEFT + round_mm * (1 - np.cos(t)))))
-    return m3d.Manifold.batch_boolean(steps, m3d.OpType.Add)
+    x = np.linspace(-1, 1, 161)
+    low, high = np.interp(PLATE + RIM, d, mid - other), np.interp(PLATE + RIM, d, mid + one)
+    arch = np.c_[low - 1 + (high - low + 2) * (x + 1) / 2, PANEL_TOP - ARCH * (.45 * np.abs(x) + .55 * np.abs(x) ** 3.5)]
+    field = shapely.Polygon(np.r_[np.c_[mid + one, d], np.c_[mid - other, d][::-1]])
+    field = field.intersection(shapely.Polygon(np.r_[arch, [[high + 1, 0], [low - 1, 0]]])).buffer(-SOFT).buffer(SOFT, quad_segs=48)
+    back = np.array([-np.cos(a), -np.sin(a)])
+    heart, deep, turn = np.array(field.centroid.coords[0]), 2 * THICK - LEFT, np.linspace(0, np.pi / 2 - LEANS, 24)
+    way = np.linspace(-np.pi, np.pi, 1440, endpoint=False)
+    rings = []
+    for up, inset in [(FLOOR * (1 - np.cos(t)), FLOOR * (1 - np.sin(t))) for t in turn] + [(u, 0) for u in np.linspace(FLOOR, deep + .4, 24)[1:]]:
+        edge = field.buffer(-inset - (deep - up) * np.tan(LEANS), quad_segs=48).exterior.segmentize(.02)      # the wall's own lean
+        q = np.asarray(edge.coords)[:-1] - heart
+        t = np.arctan2(q[:, 1], q[:, 0])
+        flat = heart + np.interp(way, t, np.hypot(*q.T), period=2 * np.pi)[:, None] * np.c_[np.cos(way), np.sin(way)]
+        lies = (FOOT + LEAN * (flat[:, 1:] - 1.5)) @ back - THICK + LEFT + up                                  # from the other flat
+        rings.append(np.c_[flat[:, :1] * [-np.sin(a), np.cos(a)] + lies[:, None] * back, -flat[:, 1]])
+    return seats.trimesh_to_manifold(_loft(np.array(rings)))
+
+
+def _loft(rings: np.ndarray) -> trimesh.Trimesh:
+    """Rings of points, one over the other, skinned and closed at both ends."""
+    n, m = rings.shape[:2]
+    at_ = np.arange(n * m).reshape(n, m)
+    p, q, r, s = at_[:-1], np.roll(at_[:-1], -1, 1), np.roll(at_[1:], -1, 1), at_[1:]
+    ends = [np.c_[np.full(m, n * m + e), np.roll(at_[row], -1), at_[row]][:, ::way] for e, row, way in ((0, 0, 1), (1, -1, -1))]
+    mesh = trimesh.Trimesh(np.r_[rings.reshape(-1, 3), rings[[0, -1]].mean(1)],
+                           np.concatenate([np.c_[p.ravel(), q.ravel(), r.ravel()], np.c_[p.ravel(), r.ravel(), s.ravel()], *ends]), process=False)
+    if mesh.volume < 0:
+        mesh.invert()
+    return mesh
 
 
 def hole() -> m3d.Manifold:
