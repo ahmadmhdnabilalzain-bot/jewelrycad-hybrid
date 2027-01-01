@@ -8,8 +8,10 @@ part, breaking the outline or standing in an opening: refused.
 from __future__ import annotations
 
 import manifold3d as m3d
+import numba as nb
 import numpy as np
 import trimesh
+from scipy.spatial import cKDTree
 
 import export
 import rays
@@ -31,15 +33,53 @@ def _mesh(man: m3d.Manifold) -> trimesh.Trimesh:
     return trimesh.Trimesh(np.asarray(out.vert_properties)[:, :3], np.asarray(out.tri_verts), process=False)
 
 
+@nb.njit(cache=True, parallel=True)
+def _nearest(points, a, b, c, low, high, out):
+    """out: on entry each point's distance squared to some corner; on leaving, to the nearest of the triangles a b c. A
+    triangle whose box is no nearer than what is already found is passed over, so nearly all of them cost one look."""
+    for i in nb.prange(len(points)):
+        x, y, z = points[i]
+        best = out[i]
+        for t in range(len(a)):
+            dx = max(low[t, 0] - x, 0.0, x - high[t, 0])
+            dy = max(low[t, 1] - y, 0.0, y - high[t, 1])
+            dz = max(low[t, 2] - z, 0.0, z - high[t, 2])
+            if dx * dx + dy * dy + dz * dz >= best:
+                continue
+            ab, ac, ap = b[t] - a[t], c[t] - a[t], points[i] - a[t]          # Ericson, Real-Time Collision Detection, 5.1.5
+            d1, d2 = (ab * ap).sum(), (ac * ap).sum()
+            bp, cp = points[i] - b[t], points[i] - c[t]
+            d3, d4, d5, d6 = (ab * bp).sum(), (ac * bp).sum(), (ab * cp).sum(), (ac * cp).sum()
+            va, vb, vc = d3 * d6 - d5 * d4, d5 * d2 - d1 * d6, d1 * d4 - d3 * d2
+            if d1 <= 0 and d2 <= 0:
+                v, w = 0.0, 0.0
+            elif d3 >= 0 and d4 <= d3:
+                v, w = 1.0, 0.0
+            elif d6 >= 0 and d5 <= d6:
+                v, w = 0.0, 1.0
+            elif vc <= 0 and d1 >= 0 and d3 <= 0:
+                v, w = d1 / (d1 - d3), 0.0
+            elif vb <= 0 and d2 >= 0 and d6 <= 0:
+                v, w = 0.0, d2 / (d2 - d6)
+            elif va <= 0 and d4 - d3 >= 0 and d5 - d6 >= 0:
+                w = (d4 - d3) / ((d4 - d3) + (d5 - d6))
+                v = 1.0 - w
+            else:
+                v, w = vb / (va + vb + vc), vc / (va + vb + vc)
+            off = ap - v * ab - w * ac
+            best = min(best, (off * off).sum())
+        out[i] = best
+
+
 def _off_surface(points: np.ndarray, tris: np.ndarray) -> np.ndarray:
     """Each point's distance to the nearest of the triangles."""
-    out = np.full(len(points), np.inf)
-    step = max(1, 400_000 // max(len(tris), 1))
-    for i in range(0, len(points), step):
-        q = points[i:i + step]
-        near = trimesh.triangles.closest_point(np.tile(tris, (len(q), 1, 1)), np.repeat(q, len(tris), axis=0))
-        out[i:i + step] = np.linalg.norm(near.reshape(len(q), len(tris), 3) - q[:, None], axis=2).min(1)
-    return out
+    points, tris = np.ascontiguousarray(points, float), np.ascontiguousarray(tris, float)
+    tris = tris[trimesh.triangles.area(tris) > 0]                           # a flat one is the edge of its neighbours
+    if not len(tris) or not len(points):
+        return np.full(len(points), np.inf)
+    out = cKDTree(tris.reshape(-1, 3)).query(points)[0] ** 2
+    _nearest(points, *(np.ascontiguousarray(tris[:, i]) for i in range(3)), tris.min(1), tris.max(1), out)
+    return np.sqrt(out)
 
 
 def _segment(points, a, b):

@@ -67,7 +67,9 @@ def step(piece_id: str, name: str, given: Path | None = None) -> None:
         result = {'shape': shape_of(piece), 'report': report}
     else:
         signed = json.loads((out / 'standard.json').read_text(encoding='utf-8'))['report']
-        report, reason = versions.lightweight(piece, signed, out, own_lighter(build, photo), photo, elements=elements)
+        given = [piece]
+        del piece                           # handed over, not held: `lightweight` lets it go once the two are compared
+        report, reason = versions.lightweight(given.pop(), signed, out, own_lighter(build, photo), photo, elements=elements)
         if report:
             report['notes'] += unread
         result = {'report': report, 'reason': reason}
@@ -140,6 +142,7 @@ def sign(piece_id: str, photo: Path | None = None, trial: bool = False) -> dict:
             (out / f'{name}.log').write_text(run.stdout + run.stderr, encoding='utf-8')
             raise RuntimeError(f'{piece_id}: the {name} sign-off stopped with exit {run.returncode}; '
                                f'see {out / f"{name}.log"}')
+        print(f'{piece_id}: {name} done after {(time.monotonic() - started) / 60:.0f} min', file=sys.stderr, flush=True)
     signed = json.loads((out / 'standard.json').read_text(encoding='utf-8'))
     light = json.loads((out / 'lightweight.json').read_text(encoding='utf-8'))
     path = PIECES / piece_id / 'sign_off.json'

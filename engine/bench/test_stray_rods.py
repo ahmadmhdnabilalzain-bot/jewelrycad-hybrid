@@ -191,6 +191,18 @@ def test_the_places_that_work_are_the_hinges_and_the_pins_joint_and_catch():
     assert np.allclose(near[1][1], (0, 5, -1)), near
 
 
+def test_the_distance_to_the_surface_is_the_one_of_a_search_over_every_triangle():
+    """The light hinged bangle: 130,000 points against 8,000 triangles each took the sign-off 13 minutes."""
+    ball = trimesh.creation.icosphere(subdivisions=3, radius=2.0)
+    rod = trimesh.creation.cylinder(0.01, 6.0, sections=5)                     # long slivers
+    tris = np.vstack([ball.triangles, rod.triangles, [[[1, 1, 1], [1, 1, 1], [2, 2, 2]]]])
+    points = np.random.default_rng(0).uniform(-3, 3, (400, 3))
+    every = [np.linalg.norm(trimesh.triangles.closest_point(tris[:-1], np.repeat([p], len(tris) - 1, 0)) - p, axis=1).min()
+             for p in points]
+    assert np.allclose(stray_rods._off_surface(points, tris), every, atol=1e-6)
+    assert np.isinf(stray_rods._off_surface(points[:2], tris[:0])).all()
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
