@@ -40,3 +40,10 @@
   proof: in a dark and light room the reflections run from rope to rope without a jog; the wall stays 0.68 mm
   element: earring.drop
   piece: met451068
+- what: three pegs 0.08 mm proud, metal nobody drew, between the twin wires round the ball's lower openings; the sign-off refused the piece after 26 minutes
+  seen: the sign-off's stray pegs line, not in the quick checks run before it
+  cause: the two twisted wires overlapped by 0.02 mm only, so their strands kissed here and there and the export filled each kiss
+  cure: sink one wire 0.04 mm or more into the next, and run export.clean_for_stl with bench.stray_rods on each part alone before the long signing
+  proof: no peg is laid on the part after the change
+  element: motif.granulation
+  piece: met451068

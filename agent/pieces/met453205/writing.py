@@ -87,7 +87,7 @@ CUT = [
     ([(757, 662), (768, 668), (763, 682), (755, 682)], 'powder in the corner of the frame'),
     ([(892, 768), (898, 768), (904, 800), (901, 798)], 'the thin end of the stroke, lit on one wall'),
     ([(1217, 218), (1230, 222), (1247, 252), (1242, 255), (1218, 232)], WAX),
-    ([(1253, 287), (1278, 305), (1277, 308), (1252, 295)], WAX),
+    ([(1253, 284), (1264, 286), (1279, 302), (1281, 307), (1274, 309), (1252, 295)], WAX),
     ([(1302, 622), (1310, 622), (1286, 698), (1272, 698)], 'white powder crosses the stroke twice'),
     ([(1295, 573), (1315, 573), (1312, 582), (1298, 585)], WAX),
     ([(1217, 573), (1228, 573), (1228, 582), (1217, 583)], WAX),
@@ -106,7 +106,7 @@ CUT_UNSURE = [
      'three or four graver scratches side by side, drawn as the one stroke they make'),
     ([(405, 350), (418, 352), (418, 364), (403, 372), (375, 392), (366, 388), (385, 370)],
      'a ridge thinner than 0.1 mm between two cuts: drawn as one cut')]
-SPECKS = [(1271, 296), (1088, 302), (1102, 306), (1174, 427), (1197, 566), (1439, 589), (1294, 633), (1400, 670), (1424, 677), (941, 688),
+SPECKS = [(1088, 302), (1102, 306), (1174, 427), (1197, 566), (1439, 589), (1294, 633), (1400, 670), (1424, 677), (941, 688),
           (128, 738), (1502, 964), (753, 1005), (1489, 1209), (785, 609), (1102, 497), (1097, 507), (1522, 927), (1307, 1077)]
 BARE = [
     ([(1126, 221), (1137, 221), (1137, 232), (1131, 229)], 'rust'),
@@ -115,10 +115,14 @@ BARE = [
     ([(1268, 482), (1298, 516), (1282, 519), (1257, 508), (1260, 492)], 'the letter\'s eye, half in shadow'),
     ([(1183, 347), (1194, 347), (1194, 359), (1183, 359)], 'rust'), ([(1196, 322), (1212, 322), (1212, 335), (1196, 335)], 'rust'),
     ([(868, 766), (888, 766), (894, 778), (896, 787), (875, 792)], 'rust'),
+    ([(1017, 497), (1033, 489), (1036, 501), (1018, 504)], 'the stroke ends blunt: a shadow on the gold beside the star\'s line'),
+    ([(733, 234), (741, 238), (748, 236.5), (753, 231), (754, 224), (745, 225)], 'the letter\'s eye, its round foot half in shadow'),
+    ([(378, 689), (390, 689), (394, 696), (391, 704), (388, 711), (383, 717), (376, 721), (372, 721), (378, 706)], 'the gold\'s own shaded edge at the crossing'),
     ([(1162, 1383), (1169, 1383), (1169, 1402), (1162, 1402)], 'a scratch'), ([(691, 732), (702, 732), (700, 742), (693, 743)], 'a hair'),
     ([(968, 727), (970, 727), (975, 758), (972, 758)], 'the bright edge between the stroke\'s end and the ring')]
 # Settled by the museum's second photo (DP304313), lit from the other side and laid over this one: gold between two cuts is bright there
 APART = [
+    ([(959, 950), (967, 950), (974, 982), (965, 982)], 'gold between the letter\'s end and the frame'),
     ([(209, 1235), (212, 1234), (224, 1254), (221, 1256)], 'gold between the dot and the border line'),
     ([(197, 1109), (202, 1106), (205, 1116), (197, 1121)], 'gold between the dot and the letter'),
     ([(625, 747), (645, 747), (645, 751), (625, 751)], 'gold between the dot and the stroke'),
@@ -151,7 +155,10 @@ DOUBTS = (((1518, 1158), 'the dot\'s right point touches the border line'),
           ((570, 742), 'a thin line joins the frame and the letter: a slip of the graver, or meant?'),
           ((1405, 973), 'a small dark slit beside the letter\'s foot: a scratch?'),
           ((962, 738), 'the small sign and the ring round it: drawn apart by a hair, as the second photo shows; meant to touch?'),
-          ((703, 358), 'a dot under the stroke: drawn apart, as the second photo shows; or the stroke\'s own end?'))
+          ((703, 358), 'a dot under the stroke: drawn apart, as the second photo shows; or the stroke\'s own end?'),
+          ((852, 742), 'a brown speck in the small letter\'s bowl: drawn as a stain, not cut; or the end of the stroke?'),
+          ((862, 714), 'a faint upright line over the small letter: drawn as a scratch, not cut; or a light stroke?'),
+          ((967, 970), 'the letter\'s end and the frame: drawn apart by a hair, as the photo shows; meant to touch?'))
 
 
 BORDER = 'the border line runs all round: wax fills it on the right, at the top and at the lower left'

@@ -133,7 +133,7 @@ THREES = [-57, -19, 23, 61, 101, 141.5, 182, 222, 262.5]                        
 EYES = [2, 42, 81, 121, 162, 202, 242, 283, 322]                                    # the round eyes between them
 
 HIGH = 54, ((2.66, .34, 1),)                        # latitude and wire rings of the second row above, and of the one below
-DEEP = -37, ((2.66, .38, 1), (2.6, .58, -1))
+DEEP = -37, ((2.66, .38, 1), (2.6, .555, -1))            # the outer wire sinks .04 into the inner: less, and they only kiss
 
 
 def _on_ball(lon: float, lat: float, r: float) -> np.ndarray:
@@ -163,7 +163,7 @@ def top() -> M:
     out = ball(c, BALL_R, ROUND) + rev([(2.3, BALL_Z - .4), (2.655, BALL_Z - .4), (2.655, BALL_Z + .4), (2.3, BALL_Z + .4)])
     out += ring(c + up * .42, up, 2.6, .15, .42) + ring(c - up * .42, up, 2.6, .15, .42, -1)
     out += add(ring(_on_ball(a, 33, q), _on_ball(a, 33, 1) - c, wide, .13, pitch, hand)
-               for a in EYES for q, wide, pitch, hand in ((2.66, .4, .36, 1), (2.58, .64, .4, -1)))
+               for a in EYES for q, wide, pitch, hand in ((2.66, .4, .36, 1), (2.58, .62, .4, -1)))
     for lat, rows in HIGH, DEEP:                                       # a second row in each half, each opening in its ring of wire
         out += add(ring(_on_ball(a, lat, q), _on_ball(a, lat, 1) - c, wide, .115, .33, hand) for a in (THREES if lat > 0 else EYES) for q, wide, hand in rows)
     out -= ball(c, BALL_R - .65, 96)

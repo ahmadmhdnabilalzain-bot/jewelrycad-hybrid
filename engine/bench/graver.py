@@ -24,6 +24,7 @@ SHARE = 0.6              # ... and holds this much of the turn within three time
 STEP_LONG_MM = 0.60       # a crumb or a spur on an edge is no longer than this
 STEP_HIGH_MM = 0.14       # ... and no higher
 BLUNT_MM = 0.12          # so far beside a corner the photo's edge is rounded and is not followed
+TIGHT = 400.0            # a bowl that is named follows the photo this much more firmly than a long edge does
 LONGER = 12              # points a curve runs on past its corner, to meet the next
 HOLLOW = 0.15            # a dot's side is hollow or full by no more than this part of its length
 REACH_MM = 0.16          # ... and no further than this from the photo's own corner
@@ -48,9 +49,10 @@ def _third(n: int, closed: bool) -> sparse.csc_matrix:
     return sparse.diags((-1.0, 3.0, -3.0, 1.0), (0, 1, 2, 3), shape=(n - 3, n)).tocsc()
 
 
-def _even_curve(p0: np.ndarray, loose: np.ndarray, closed: bool, keep_mm: float, stiff: float) -> np.ndarray:
+def _even_curve(p0: np.ndarray, loose: np.ndarray, closed: bool, keep_mm: float, stiff: float, tight=None) -> np.ndarray:
     d = _third(len(p0), closed)
-    least = np.where(loose, 1e-7, 1.0)
+    tight = np.zeros(len(p0), bool) if tight is None else tight
+    least = np.where(loose, 1e-7, np.where(tight, TIGHT, 1.0))
     hold, p, bend = least, p0, np.ones(d.shape[0])
     for _ in range(ROUNDS):
         a = sparse.diags(hold) + stiff * d.T @ sparse.diags(bend) @ d
@@ -110,21 +112,26 @@ def steps(p: np.ndarray, at: np.ndarray) -> list[tuple[int, int]]:
     return found
 
 
-def fair(loop, keep_mm: float = KEEP_MM, free=(), sharp=(), stiff: float = STIFF, at=None) -> tuple[np.ndarray, np.ndarray]:
+def fair(loop, keep_mm: float = KEEP_MM, free=(), sharp=(), stiff: float = STIFF, at=None, bowls=()) -> tuple[np.ndarray, np.ndarray]:
     """(edge, moved): the loop as few even curves that run on until they meet in sharp corners. Off the corners it stays
     within keep_mm of the loop. moved: mm each point of the result is from the loop. free: (x, y, radius) places that are
     the photo's noise (a spur, a crumb of wax), where the edge need not follow it and has no corner.
     sharp: (x, y) places on the edge where the photo has a corner that was not found. at: the corners' indices on even(loop)
-    when they are known."""
+    when they are known. bowls: (x, y, radius) places the photo shows round: a small letter's eye or bowl turns as fast as a
+    corner and would be cut square; `pockets` names them."""
     p0 = even(loop)
     n = len(p0)
     loose = np.zeros(n, bool)
     for x, y, r in free:
         loose |= np.hypot(*(p0 - (x, y)).T) < r
-    round_ = _even_curve(p0, loose, True, .6 * keep_mm, stiff)   # the rest of keep_mm is the sides' between corners
+    tight = np.zeros(n, bool)
+    for x, y, r in bowls:
+        tight |= np.hypot(*(p0 - (x, y)).T) < r
+    round_ = _even_curve(p0, loose, True, .6 * keep_mm, stiff, tight)   # the rest of keep_mm is the sides' between corners
     turns = corners(_even_curve(p0, loose, True, keep_mm / 2, 1.0)) if at is None else np.asarray(at, int)
     if at is None:
         turns = turns[~loose[turns]]
+        turns = turns[~tight[turns]]
         for x, y in sharp:
             i = int(np.argmin(np.hypot(*(p0 - (x, y)).T)))
             turns = np.sort(np.r_[turns[np.minimum(abs(turns - i), n - abs(turns - i)) * STEP_MM > SPAN_MM / 2], i])
@@ -133,9 +140,9 @@ def fair(loop, keep_mm: float = KEEP_MM, free=(), sharp=(), stiff: float = STIFF
             for a, b in out:
                 loose[np.arange(a - 3, b + 4) % n] = True
                 turns = turns[~np.isin(turns, np.arange(a, b + 1) % n)]
-            round_ = _even_curve(p0, loose, True, .6 * keep_mm, stiff)   # the rest of keep_mm is the sides' between corners
+            round_ = _even_curve(p0, loose, True, .6 * keep_mm, stiff, tight)   # the rest of keep_mm is the sides' between corners
     if not len(turns):
-        round_ = _even_curve(p0, loose, True, keep_mm, stiff)
+        round_ = _even_curve(p0, loose, True, keep_mm, stiff, tight)
         return round_, cKDTree(p0).query(round_)[0]
     parts, blunt = [], int(round(BLUNT_MM / STEP_MM))
     for a, b in zip(turns, np.r_[turns[1:], turns[0] + n]):
@@ -148,7 +155,8 @@ def fair(loop, keep_mm: float = KEEP_MM, free=(), sharp=(), stiff: float = STIFF
             parts.append(np.linspace(q[0], q[-1], max(len(i), 2)))
             continue
         ends = np.vstack([np.repeat(q[:1], LONGER, 0), q, np.repeat(q[-1:], LONGER, 0)])
-        parts.append(_even_curve(ends, np.r_[np.ones(LONGER, bool), off, np.ones(LONGER, bool)], False, keep_mm / 2, stiff))
+        parts.append(_even_curve(ends, np.r_[np.ones(LONGER, bool), off, np.ones(LONGER, bool)], False, keep_mm / 2, stiff,
+                                 np.r_[np.zeros(LONGER, bool), tight[i % n] & ~off, np.zeros(LONGER, bool)]))
     k = len(parts)
     start, stop, points = [0] * k, [len(q) for q in parts], [None] * k
     for j in range(k):
@@ -163,6 +171,27 @@ def fair(loop, keep_mm: float = KEEP_MM, free=(), sharp=(), stiff: float = STIFF
             start[j], points[j] = int(np.argmin(np.linalg.norm(b - c, axis=1))) + 1, c
     p = np.vstack([np.vstack([points[j][None], parts[j][start[j]:stop[j]]]) for j in range(k)])
     return p, cKDTree(p0).query(p)[0]
+
+
+POCKET_MM = (0.2, 0.6)   # from corner to corner round a small piece of ground
+POCKET_DEG = 105
+
+
+def pockets(edge) -> list[tuple[np.ndarray, float]]:
+    """[(middle, width mm)]: where two corners next to each other turn round one small piece of ground. A square end of ground
+    does so and so does a letter's round bowl that was cut square: a check by area passes both, so look at each on the photo.
+    The cut lies inside a loop that runs against the clock, as `outlines` and m3d.CrossSection have it."""
+    q = np.asarray(edge, float)
+    way = np.diff(np.vstack([q[-1:], q, q[:1]]), axis=0)
+    long = np.linalg.norm(way, axis=1)
+    turn = np.angle(np.exp(1j * np.diff(np.arctan2(way[:, 1], way[:, 0]))))
+    i, s = np.flatnonzero(np.abs(turn) > np.radians(28)), np.cumsum(long[:-1])
+    found = []
+    for a, b in zip(i, np.roll(i, -1)):
+        far = (s[b] - s[a]) % long[:-1].sum() if a != b else 0
+        if max(turn[a], turn[b]) < 0 and POCKET_MM[0] <= far < POCKET_MM[1] and -np.degrees(turn[a] + turn[b]) >= POCKET_DEG:
+            found.append(((q[a] + q[b]) / 2, float(np.linalg.norm(q[a] - q[b]))))
+    return found
 
 
 def dot(loop, at=None, sides=(4,)) -> tuple[np.ndarray, float] | None:

@@ -11,17 +11,17 @@
 - `photo.yaml` names the museum's whole picture with the seal's outline; the build takes that one or the cut-down one.
 - Two sprues: the main one on the ball, a second where the stem meets the plate. Never on the face.
 - Depth of the cuts is ours, 0.32 mm: one light does not tell it.
-- The tool for the writing is `bench.traced`: it cuts a slice of the finished metal and compares it with the photo, stroke by stroke. A fault stops the build.
+- The tool for the writing is `bench.traced`: it cuts a slice of the finished metal and compares it with the photo, stroke by stroke. A fault stops the build. Its limit: it compares area and counts strokes, so "0 faults" does not see a round bowl cut square (863, 745 was signed so once). `graver.pockets` lists such places; all small letters were then looked at by eye, photo beside cut.
 - **Stem and ball are read on the museum's two other pictures** (DP304313 three-quarter, sf1983-135-11b narrow side). Each picture's camera was solved by laying our own cuts over its writing (correlation 0.73 and 0.72; the opposite tilt gives 0.57). The stem's edges then lie within 0.05 mm of both, the ball within 0.18. First version: 14 degrees off in its turn, and too thick.
 - **Chosen difference: the waist is 2.0 mm thick, the original's 1.25.** Cast 22k is soft: hardness 60 HV, taken as 100 MPa (our own estimate, no source gives the yield). Pushed sideways on the end of the ball the original's waist would bend at 8 N, ours at 20.5 N. Pressing straight down with 100 N gives 14 MPa.
-- The light one: 27.1 g against 28.7, 5.4 %. A panel with a pointed arch in the stem's other flat, which no picture shows and which lies on the body: 1 mm border, round foot, 1 mm of gold behind it. It ends under the crest: run up the stem it shows from above at any depth (tried 1.0 to 0.05 mm). The plate's back and a thinner stem were refused too.
+- The light one: 27.1 g against 28.7, 5.4 %. A panel with a round arch and a softly broken rim in the stem's other flat, which no picture shows and which lies on the body: 1 mm border, round foot, 1 mm of gold behind it. It ends under the crest: run up the stem it shows from above at any depth (tried 1.0 to 0.05 mm). The plate's back and a thinner stem were refused too.
 - Black in the cuts: sf1983-135-11a shows them black with the face bright. It goes on after the last polish.
 - Lines thinner than 0.12 mm on the photo are cut 0.12 mm wide.
 - Wax, powder and rust hide parts of the cuts. Each place below was followed by eye. Places are px in the cut-out picture, from the upper left.
 
 ## For the reader to look at
 
-`reader.jpg`: the photo and our build side by side, both flipped as the print reads; the numbers are its rings.
+`reader.jpg`: the photo and our build side by side, both flipped as the print reads; the numbers are its rings; the middle once more, larger, below.
 
 | Ring | Place | What |
 |---|---|---|
@@ -35,6 +35,9 @@
 | 8 | 1405, 973 | a small dark slit beside the letter's foot: a scratch? |
 | 9 | 1518, 1158 | the dot's right point touches the border line |
 | 10 | 1488, 1205 | the dot's right point touches the border line |
+| 11 | 852, 742 | a brown speck in the small letter's bowl: drawn as a stain, not cut; or the end of the stroke? |
+| 12 | 862, 714 | a faint upright line over the small letter: drawn as a scratch, not cut; or a light stroke? |
+| 13 | 967, 970 | the letter's end and the frame: drawn apart by a hair, as the photo shows; meant to touch? |
 
 ## Settled by the second photo
 

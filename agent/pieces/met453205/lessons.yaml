@@ -47,3 +47,10 @@
   proof: 98 MPa at the worst section of the finished metal, against 220 for the original's waist
   element: motif.lettering
   piece: met453205
+- what: a small letter's round bowl was cut as a square hook, signed, and the writing check said 0 faults
+  seen: by eye, photo beside cut at 6 times, when the reader's picture was made; not by the check and not in the whole view
+  cause: bench.graver takes a bend as tight as a corner for a corner; the check compares area and counts strokes, and a square bowl lies within its tolerance
+  cure: name small round places to graver.fair (bowls), list every pair of corners round a small piece of ground with graver.pockets, and look at each, then at all small letters, photo beside cut, before signing
+  proof: the bowl's edge lies within a pixel of the traced one; test_a_small_bowl_stays_round fails on the square cut
+  element: motif.lettering
+  piece: met453205

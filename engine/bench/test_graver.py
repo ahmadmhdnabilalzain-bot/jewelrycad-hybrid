@@ -71,6 +71,20 @@ def test_wax_on_the_edge_is_passed():
     assert left(graver.fair(crumb, free=[(2, 0, .35)])[0]) < .015
 
 
+def test_a_small_bowl_stays_round():
+    """A letter's bowl 0.24 mm wide between two strokes (Met 453205) was cut square and nothing said so."""
+    t = np.linspace(-np.pi / 2, np.pi / 2, 40)
+    ground = np.c_[1 + .12 * np.cos(t), .12 * np.sin(t)]                      # open to the left, round on the right
+    hook = np.vstack([[(0, -.4), (1.4, -.4), (1.4, .4), (0, .4), (0, .12)], ground[::-1], [(0, -.12)]])
+    hook = np.vstack([nd.gaussian_filter1d(graver.even(hook, .01), 3, axis=0, mode='wrap')])
+    off = lambda p: cKDTree(graver.even(p, .005)).query(ground)[0].max()
+    square = np.array([(0, -.4), (1.4, -.4), (1.4, .4), (0, .4), (0, .12), (1.12, .12), (1.12, -.12), (0, -.12)])
+    assert [round(float(m[0]), 2) for m, _ in graver.pockets(square)] == [1.12], graver.pockets(square)
+    assert off(square) > .03, off(square)                                    # .12 * (1 - cos 45): what the square cut leaves out
+    told = graver.fair(hook, bowls=[(1.05, 0, .2)])[0]
+    assert off(told) < .02 and not graver.pockets(told), (off(told), graver.pockets(told))
+
+
 def test_a_dot_gets_its_four_sides():
     square = graver.even([(0, 0), (.5, .06), (.45, .55), (-.05, .5)], .01)
     worn = np.c_[nd.gaussian_filter1d(square[:, 0], 8, mode='wrap'), nd.gaussian_filter1d(square[:, 1], 8, mode='wrap')]

@@ -57,7 +57,8 @@ EGG, FULL = -.08, .65                    # the ball is a little slimmer towards 
 HOLE_TURN = -62.0                        # degrees on the face's plane: the way the hole runs, square to the stem's wide sides
 MELT = 0.9                               # mm: how far the neck and the ball run into each other
 LEFT, RIM = size('light wall'), 1.0       # the light one: a panel in the stem's other flat, this left behind it, this border round it
-PANEL_TOP, ARCH, SOFT, FLOOR, LEANS = 7.35, 2.3, .55, .8, np.radians(10)
+PANEL_TOP, ARCH, SOFT, FLOOR, LEANS = 7.15, 2.3, .55, .8, np.radians(10)
+BREAK = .25                              # mm: the quarter round on the panel's rim
 DEEP, STEEP = size('cut deep'), np.tan(np.radians(62))                   # the graver's floor, and its walls
 FINE = .025                             # mm: the cuts' own mesh
 SMOOTH = 0.0006                          # mm: what the mesh may be simplified by
@@ -110,6 +111,8 @@ def traced_loops(photo) -> list[np.ndarray]:
     """The cuts' edges in mm as the photo's pixels have them, a hair as wide as a graver's finest line."""
     seen = marks(photo)[0]
     kept = (seen & ~_hairs(~seen)) | _hairs(seen)
+    for p in edges.WIDER:
+        kept |= nd.binary_dilation(seen & traced.filled([np.array(p, float)], seen.shape), disk(2))
     soft = nd.gaussian_filter(kept.astype(float), EVEN)
     loops = [to_mm(c[:, ::-1] - 1) for c in measure.find_contours(np.pad(soft, 1), .5)]
     return [np.asarray(q) for q in m3d.CrossSection([p[:-1] for p in loops if len(p) > 8], m3d.FillRule.EvenOdd).to_polygons()]
@@ -120,6 +123,7 @@ def graved(photo) -> tuple:
     """(edge, how far each of its points is from the photo's edge, whether it is a dot) of every cut, as a graver leaves it."""
     smooth = [(*to_mm(np.array([[x, y]]))[0], r / K) for x, y, r in edges.SMOOTH]
     sharp = [tuple(p) for p in to_mm(np.array(edges.SHARP, float))]
+    bowls = [(*to_mm(np.array([[x, y]]))[0], r / K) for x, y, r in edges.BOWLS]
     dots, out = [to_mm(np.array(q, float)) for q in edges.DOTS], []
     for q in traced_loops(photo):
         size_mm, middle = np.ptp(q, axis=0).max(), q.mean(0)
@@ -127,7 +131,8 @@ def graved(photo) -> tuple:
         got = graver.dot(q, mine[0]) if mine else graver.dot(q) if size_mm < 1 and graver.area(q) > 0 else None
         if got is None:
             on = lambda p, r: np.linalg.norm(q - p[:2], axis=1).min() < r
-            edge, moved = graver.fair(q, free=[p for p in smooth if on(p, p[2])], sharp=[p for p in sharp if on(p, .12)])
+            edge, moved = graver.fair(q, free=[p for p in smooth if on(p, p[2])], sharp=[p for p in sharp if on(p, .12)],
+                                      bowls=[p for p in bowls if on(p, p[2])])
         else:
             edge, moved = got[0], np.full(len(got[0]), got[1])
         out.append((edge, moved, got is not None))
@@ -274,22 +279,23 @@ def handle() -> m3d.Manifold:
 
 def recess(body: m3d.Manifold) -> m3d.Manifold:
     """The light one's: a panel in the stem's flat that no picture shows and that lies on the body. Its border is even and follows the
-    stem's own sides, its top is a pointed arch, its walls lean in to a round foot and its floor follows the other flat. It ends under
+    stem's own sides, its top is one round arch, its rim is broken by a quarter round of BREAK, its walls lean in to a round foot and its floor follows the other flat. It ends under
     the crest: higher up, where the flat slopes back, one looking down the stem would see it, however shallow."""
     a = np.radians(HOLE_TURN)
     d = np.linspace(PLATE + RIM, PANEL_TOP, 80)
     one, other = (PchipInterpolator(*np.array(k, float).T)(d) - RIM for k in (WIDE, OTHER))
     mid = (FOOT + LEAN * (d[:, None] - 1.5)) @ np.array([-np.sin(a), np.cos(a)])
     x = np.linspace(-1, 1, 161)
-    low, high = np.interp(PLATE + RIM, d, mid - other), np.interp(PLATE + RIM, d, mid + one)
-    arch = np.c_[low - 1 + (high - low + 2) * (x + 1) / 2, PANEL_TOP - ARCH * (.45 * np.abs(x) + .55 * np.abs(x) ** 3.5)]
+    low, high = np.interp(PANEL_TOP - ARCH, d, mid - other), np.interp(PANEL_TOP - ARCH, d, mid + one)
+    arch = np.c_[low + (high - low) * (x + 1) / 2, PANEL_TOP - ARCH * (1 - np.sqrt(1 - x ** 2))]
     field = shapely.Polygon(np.r_[np.c_[mid + one, d], np.c_[mid - other, d][::-1]])
-    field = field.intersection(shapely.Polygon(np.r_[arch, [[high + 1, 0], [low - 1, 0]]])).buffer(-SOFT).buffer(SOFT, quad_segs=48)
+    field = field.intersection(shapely.Polygon(np.r_[[[low - 1, PANEL_TOP - ARCH]], arch, [[high + 1, PANEL_TOP - ARCH], [high + 1, 0], [low - 1, 0]]])).buffer(-SOFT).buffer(SOFT, quad_segs=48)
     back = np.array([-np.cos(a), -np.sin(a)])
     heart, deep, turn = np.array(field.centroid.coords[0]), 2 * THICK - LEFT, np.linspace(0, np.pi / 2 - LEANS, 24)
     way = np.linspace(-np.pi, np.pi, 1440, endpoint=False)
-    rings = []
-    for up, inset in [(FLOOR * (1 - np.cos(t)), FLOOR * (1 - np.sin(t))) for t in turn] + [(u, 0) for u in np.linspace(FLOOR, deep + .4, 24)[1:]]:
+    rings, lip = [], np.linspace(0, np.pi / 2 - .15, 16)
+    for up, inset in ([(FLOOR * (1 - np.cos(t)), FLOOR * (1 - np.sin(t))) for t in turn] + [(u, 0) for u in np.linspace(FLOOR, deep - BREAK, 16)[1:-1]]
+                      + [(deep - BREAK * (1 - np.sin(t)), -BREAK * (1 - np.cos(t))) for t in lip] + [(deep + .4, -BREAK - .5)]):
         edge = field.buffer(-inset - (deep - up) * np.tan(LEANS), quad_segs=48).exterior.segmentize(.02)      # the wall's own lean
         q = np.asarray(edge.coords)[:-1] - heart
         t = np.arctan2(q[:, 1], q[:, 0])
