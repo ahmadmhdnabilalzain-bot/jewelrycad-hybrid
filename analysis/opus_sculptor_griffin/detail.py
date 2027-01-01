@@ -38,11 +38,11 @@ CREST = [(v, [q], w, d, s0, s1, 'comb') for v, row in (
    (((1626,1040),(1699,1031)),.24,.08,.1,.2), (((1735,1054),(1822,999)),.28,.12,.3,.5), (((1608,1065),(1704,1045)),.25,.09,.1,.2), (((1749,1072),(1817,1035)),.25,.1,.2,.4), (((1599,1092),(1708,1072)),.27,.1,.1,.2), (((1722,1106),(1813,1072)),.3,.14,.2,.5), (((1658,1151),(1735,1120)),.3,.11,.2,.1),
    (((1926,885),(1999,913)),.26,.08,.3,.1), (((1900,943),(1968,967)),.26,.09,.2,.1), (((2000,961),(2060,972),(2146,1009)),.24,.07,.1,.1), (((1849,1006),(1949,1035)),.25,.08,.5,.1), (((1849,1035),(1926,1065)),.24,.08,.5,.1), (((1995,810),(2054,829)),.22,.07,.2,.1)]),      # the last six: the front face
  ('L', [(((2248,853),(2312,842)),.32,.14,.5,.1), (((2335,839),(2425,812)),.34,.16,.1,.4), (((2280,890),(2348,878)),.27,.1,.1,.3), (((2366,890),(2457,876)),.33,.15,.2,.5), (((2366,923),(2466,915)),.34,.16,.2,.5), (((2385,958),(2462,951)),.3,.14,.3,.4), (((2375,978),(2448,976)),.27,.1,.1,.4), (((2385,1008),(2444,1003)),.28,.12,.2,.3), (((2389,1037),(2435,1030)),.25,.08,.1,.2),
-   (((1996,801),(2012,755)),.24,.09,.1,.2), (((2075,824),(2073,772)),.24,.08,.1,.1)])) for q, w, d, s0, s1 in row]
-# the few cuts the ruff itself has, traced one by one: fine slanting strokes on the lit backs, and the three nicks in the beak's upper lip
+   (((1994,838),(2001,790),(2013,742)),.15,.06,.1,.2), (((2077,845),(2074,800),(2073,752)),.14,.05,.1,.1)])) for q, w, d, s0, s1 in row]
+# the few cuts the ruff itself has, traced one by one: fine slanting strokes on the lit backs, and the longest nick in the beak's upper lip
 RUFF = [(v, [(a, b)], w, d, .2, .1, 'gouge') for v, row in (
  ('L', [((2332,1728),(2352,1756),.17,.05), ((2410,1744),(2418,1764),.15,.04), ((2436,1752),(2446,1776),.16,.05), ((2352,2012),(2404,2026),.15,.04), ((2366,2026),(2412,2036),.14,.04)]),
- ('R', [((2826,1891),(2835,1921),.22,.07), ((2810,1897),(2817,1919),.18,.05), ((2851,1899),(2857,1923),.2,.05), ((1850,1708),(1833,1746),.15,.08), ((1612,1872),(1580,1880),.16,.05), ((1560,1888),(1540,1900),.17,.06), ((1540,1992),(1528,2012),.16,.05)])) for a, b, w, d in row]
+ ('R', [((2824,1888),(2836,1924),.2,.04), ((1850,1706),(1832,1748),.16,.045), ((1612,1872),(1580,1880),.16,.05), ((1560,1888),(1540,1900),.17,.06), ((1540,1992),(1528,2012),.16,.05)])) for a, b, w, d in row]
 # The ears tooth by tooth, each with its own width and depth: in even rows they read as a machine's. They stand in place of the rows marked '-' above, which still draw their chance numbers, so no other stroke moves.
 EARS = [(v, [(a, b)], w, d, s0, s1, kind) for v, kind, s0, s1, row in (
  ('L', 'gouge', .45, .3, [((1652,836),(1684,890),.3,.1), ((1710,852),(1748,898),.34,.11), ((1792,884),(1830,930),.3,.1), ((1850,902),(1890,950),.26,.075), ((1906,914),(1956,976),.32,.11), ((1979,944),(2014,1004),.27,.085), ((2038,978),(2064,1030),.22,.09), ((2076,1016),(2101,1062),.2,.06)]),      # back of the left ear: few, long and wide, not two dozen ticks a row
@@ -50,7 +50,7 @@ EARS = [(v, [(a, b)], w, d, s0, s1, kind) for v, kind, s0, s1, row in (
  ('L', 'facet', .9, .4, [((1534,893),(1572,940),.5,.07), ((1690,951),(1752,1020),.74,.1), ((1792,992),(1850,1058),.62,.075), ((1899,1027),(1962,1112),.84,.11), ((2004,1078),(2066,1178),.92,.12), ((2106,1138),(2150,1216),.66,.08)]),      # its rim
  ('R', 'gouge', .6, .5, [((1944,1241),(1994,1201),.18,.06), ((1972,1243),(2038,1187),.22,.085), ((2054,1227),(2108,1168),.34,.12), ((2118,1210),(2161,1156),.33,.13), ((2161,1205),(2203,1150),.3,.11), ((2223,1202),(2262,1138),.31,.13), ((2292,1170),(2322,1125),.2,.08), ((2361,1170),(2385,1108),.28,.09), ((2419,1165),(2434,1096),.34,.11), ((2482,1146),(2482,1085),.35,.12), ((2532,1125),(2530,1079),.32,.09)]),      # back of the right ear: blunt ovals
  ('F', 'facet', .8, .1, [((1138,1012),(1143,1046),.3,.05), ((1147,982),(1161,1030),.36,.15), ((1163,957),(1180,1019),.36,.16), ((1201,960),(1210,999),.38,.13), ((1241,935),(1230,990),.42,.17), ((1275,915),(1260,977),.43,.16), ((1319,899),(1310,944),.32,.13), ((1350,878),(1337,941),.36,.17), ((1428,858),(1380,892),.44,.14)]),      # its rim
- ) for a, b, w, d in [(a, b, w, d*(1 if kind != 'facet' else .6 if v == 'F' else .75)) for a, b, w, d in row]]      # the rims' notches shallower than traced: at full depth a rim was left .16 mm wide
+ ) for a, b, w, d in [(a, b, w*(.78 if kind == 'facet' and v == 'F' else 1), d*(1 if kind != 'facet' else .9 if v == 'F' else .75)) for a, b, w, d in row]]      # the rims' notches a little shallower and narrower than traced, so that the rim stands at full width between two
 def hoop(p, u, n, w, deep, stout, out):
     """A ring round an eye: a flat band with crisp edges, standing `deep` over the line read off the photo, its top leaning a little outward. Tried and left: a round wire (looked like a tyre at a width that can be cast), a broad slope outward (a quarter larger than the gold's), a roof with one crest (a tube again; sharper it is too thin to cast)."""
     A = lambda u: np.stack([np.ones_like(u)]+[f(2*np.pi*k*u) for k in (1, 2) for f in (np.cos, np.sin)], 1); c = p.copy(); keep = np.ones(len(p), bool)
@@ -147,7 +147,7 @@ def work(f, lo, step, z, scale=1.):
     for s, c in late: f[s] = np.minimum(f[s], c)      # a bar stands over its neighbour's groove
     if plain is not None: b = np.abs(plain) < step/2; print('hand work at the skin, mm: from %.3f to %.3f; middle half %.3f to %.3f' % ((f-plain)[b].min(), (f-plain)[b].max(), *np.percentile((f-plain)[b], [25, 75])), flush=True)
     return f
-def torn(f, lo, step, rim, scale, end=(.0, .13), bevel=(.08, .34), tears=((2.1, -4.7, .12, .34), (-3.5, -3.3, .22, .3), (6., 4.65, .15, .15))):
+def torn(f, lo, step, rim, scale, end=(.0, .13), bevel=(.08, .34), tears=((2.1, -4.7, .12, .34), (-3.5, -3.3, .08, .4), (6., 4.65, .15, .15))):
     """The neck's end worked by hand (f in place, final mm): the hollow leaves a machined band there, as wide as the casting floor; the photo has a thin torn wire. The wall stays; its end is laid in short uneven planes, a bevel on either corner, narrower and wider by chance. rim: its outer edge, a closed line, clay mm. tears: (y, z, depth, half width), final mm, small notches. The band's own place and thickness are measured in f."""
     q = rim*scale; q = np.r_[q, q[:1]]; t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; m = int(t[-1]/.1); u = np.arange(m)*t[-1]/m; c = np.stack([nd.gaussian_filter1d(np.interp(u, t, q[:, i]), 3, mode='wrap') for i in range(3)], 1)
     a = np.roll(c, -3, 0)-np.roll(c, 3, 0); a /= np.linalg.norm(a, axis=1, keepdims=True); e = np.array([[-1., 0, 0]])-(-a[:, :1])*a; e /= np.linalg.norm(e, axis=1, keepdims=True); n = np.cross(a, e); n *= np.sign(((c-c.mean(0))*n).sum(1, keepdims=True))
@@ -160,11 +160,13 @@ def torn(f, lo, step, rim, scale, end=(.0, .13), bevel=(.08, .34), tears=((2.1, 
     w0, w1, w2 = by_chance(*end), by_chance(*bevel), by_chance(*bevel); tree = cKDTree(c); done = 0
     for i in range(0, f.shape[0], 24):
         if lo[0]+i*step > c[:, 0].max()+1: break
-        g = f[i:i+24]; k = np.argwhere(np.abs(g) < .35); Y = lo+(k+[i, 0, 0])*step; d, j = tree.query(Y, distance_upper_bound=1.2, workers=-1); on = np.isfinite(d); k, Y, j = k[on], Y[on], j[on]
+        g = f[i:i+24]; k = np.argwhere(np.abs(g) < .35); Y = lo+(k+[i, 0, 0])*step; d, j = tree.query(Y, k=24, workers=-1); on = d[:, 0] < 1.2; k, Y, j, d = k[on], Y[on], j[on], d[on]
         if not len(k): continue
-        z = Y-c[j]; R = (z*n[j]).sum(1)-out[j]; A = (z*e[j]).sum(1)-top[j]; H = .5**.5; tear = np.full(len(k), -9.)
+        q = np.exp(-((d-d[:, :1])/.15)**2); q /= q.sum(1, keepdims=True); mix = lambda v: (q*v[j]).sum(1); R, A = ((q*(np.einsum('abc,abc->ab', Y[:, None]-c[j], v[j])-far[j])).sum(1) for v, far in ((n, out), (e, top))); W0, W1, W2, B, T = (mix(v) for v in (w0, w1, w2, bar, wall));      # a mean of the near places, or the cut jumps where the rim bends sharply and the corner crumbles
+        H = .5**.5; tear = np.full(len(k), -9.)
         for y0, z0, depth, half in tears: p = np.argmin((c[:, 1]-y0)**2+(c[:, 2]-z0)**2); side = np.abs(((Y-c[p])*a[p]).sum(1)); tear = np.maximum(tear, np.where(np.linalg.norm(Y-c[p], axis=1) < 1., (A+depth*(1-side/half))*half/np.hypot(half, depth), -9.))
-        cut = np.maximum.reduce([A+w0[j], (R+A+w0[j])*H+w1[j]*H, (A+w0[j]-R-wall[j])*H+w2[j]*H-2*bar[j], tear]); cut = np.where(bar[j] > .01, np.minimum(cut, (R+wall[j]+.05)*.7+.6*(1-bar[j])), cut); cut = np.where((R < .12) & (R > -wall[j]-.25), cut, -9.); old = g[tuple(k.T)]; new = np.maximum(old, cut).astype(np.float32); done += int(((new >= 0) & (old < 0)).sum()); g[tuple(k.T)] = new
+        cut = np.maximum.reduce([A+W0, (R+A+W0)*H+W1*H, (A+W0-R-T)*H+W2*H-2*B, tear]); cut = np.where(B > .01, np.minimum(cut, (R+T+.05)*.7+.6*(1-B)), cut); cut = np.where((R < .12) & (R > -T-.25), cut, -9.); old = g[tuple(k.T)]; new = np.maximum(old, cut).astype(np.float32); done += int(((new >= 0) & (old < 0)).sum()); g[tuple(k.T)] = new
+    m = np.searchsorted(lo[0]+np.arange(f.shape[0])*step, c[:, 0].max()+1); g = f[:m]; even = nd.gaussian_filter(g, .07/step); k = np.argwhere(np.abs(g) < .25); d = tree.query(lo+k*step, workers=-1)[0]; w = np.clip((.75-d)/.25, 0, 1); k = tuple(k.T); g[k] += ((even[k]-g[k])*w).astype(np.float32)      # a cast edge is never ragged
     print('neck end: wall %.2f mm (%.2f to %.2f) .45 mm in from the end, %.2f mm3 taken' % (usual, *np.percentile(wall, [2, 98]), done*step**3), flush=True)
 def neck_line():
     from places import lines
