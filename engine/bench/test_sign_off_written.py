@@ -36,6 +36,14 @@ def test_a_wall_under_what_a_casting_service_takes_is_noted():
         assert any('RISKY' in n and '0.5 mm' in n for n in rep['notes']) is noted, rep['notes']
 
 
+def test_walls_under_the_wax_figure_are_one_remark_on_the_sheet_and_no_refusal():
+    order = checklist.Order('pendant', length_mm=12)
+    for wall, told in ((0.5, True), (1.2, False)):
+        rep, text = sheet(m3d.Manifold.cube([12, 12, wall], True), order)
+        assert ('walls under 0.8 mm' in text) is told, (wall, text[:600])
+        assert not [f for f in rep['failing'] if '0.8 mm' in f], rep['failing']
+
+
 def test_a_slit_inside_one_casting_that_metal_would_fill_is_noted():
     band = ring(1.2, width=3.0)
     for gap, noted in ((0.05, True), (1.0, False)):     # the slit runs half way through the band's width
@@ -50,6 +58,22 @@ def test_a_hole_under_what_investment_keeps_open_is_noted():
     hole = m3d.Manifold.cylinder(6, 0.075, 0.075, 32).translate([0, 0, 17.35 / 2 - 2])
     rep, _ = sheet(band - hole, checklist.Order('ring', inner_diameter_mm=17.35))
     assert any('narrow gap' in n for n in rep['notes']), rep['notes']
+
+
+def test_the_closure_check_finds_the_meshes_without_their_tables():
+    """met451447, 4.3 million facets: closures.check takes 4.4 GB more, on top of 9.9 GB of tables that every mesh can make again."""
+    held, real = [], checklist.closures.check
+
+    def look(sent, *rest, **named):
+        held.append(sorted(k for k in sent._cache.cache if 'normals' not in k))
+        return real(sent, *rest, **named)
+    checklist.closures.check = look
+    try:
+        rep, _ = sheet(ring(1.2, width=3.0), checklist.Order('ring', inner_diameter_mm=17.35))
+    finally:
+        checklist.closures.check = real
+    assert held and not [k for k in held[0] if k in ('triangles_tree', 'face_adjacency', 'triangles_center', 'vertex_faces', 'edges_unique')], held
+    assert rep['notes']
 
 
 def test_what_the_export_changed_is_what_gets_graded():

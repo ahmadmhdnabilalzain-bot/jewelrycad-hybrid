@@ -17,7 +17,7 @@ decisions:
     when: drawing enamel cells in the model, the floor, the walls between colours and the metal left under them
     for: [enamel]
     page: 'agent/skills/colour_and_finish.md'
-    answer: "Walls upright or leaning slightly outward, never undercut (undercuts crack the enamel), floor flat and roughened. Depth 0.5 to 0.7 mm: 0.5 for one colour, 0.7 where colours are layered. Keep about as much metal under the cell as the cell is deep (our judgement); measure on the model"
+    answer: "Walls upright or leaning slightly outward, never undercut (it cracks), floor flat, roughened (see-through: bright). Depth 0.5 to 0.7 mm: 0.5 for one colour, 0.7 where colours are layered. Keep about as much metal under the cell as the cell is deep (our judgement); measure on the model"
     grade: C
     basis: "walls and floor: https://www.ganoksin.com/article/enameling-applications-and-preparation/ opened; depth: one enameller, https://orchid.ganoksin.com/t/champleve-cell-depth/64220 opened; half the sheet: https://www.ganoksin.com/article/champleve-enameling/ opened (silver and copper)"
     agrees: []
@@ -66,5 +66,51 @@ decisions:
     answer: "Not with a torch: heat at solder temperature spoils fired enamel, so enamel all round the band means no resizing. Leave a plain arc with no enamel where a cut may be needed, and write it on the order sheet; a laser weld far from the cells is the workshop's call (our judgement, ask)"
     grade: C
     basis: "our judgement from the order of work in enamel_order_of_work and wear_repair.md; no page read says how far heat travels; ask the workshop"
+    agrees: []
+    supersedes: []
+
+  enamel_proof_solder:
+    question: Which gold solder survives hot enamel firing?
+    when: solder under enamel, enamelling solder, IT solder, solder melts in the kiln, piece falls apart when fired,
+      zinc free
+    for:
+    - enamel
+    page: agent/skills/colour_and_finish.md
+    answer: Solder must melt above the firing heat and, under enamel, be zinc free; most ordinary grades are neither.
+      At about 816 C firing, the listed 14k and 18k hard solders (795-807) melt; 22k (865-880) holds. Fuse, weld,
+      rivet, or ask the caster for enamelling grade.
+    grade: C
+    basis: https://orchid.ganoksin.com/t/work-collapses-during-enamelling/39338 opened (forum); temperatures compared
+      from rows fin_solder_karat and enamel_order_of_work
+    agrees: []
+    supersedes: []
+
+  enamel_on_9k_14k:
+    question: Can 9k, 10k or 14k gold take hot fired enamel?
+    when: enamel on 9ct, enamel on 14k, low karat enamel, zinc alloy, which alloy to order for enamel
+    for:
+    - enamel
+    page: agent/skills/colour_and_finish.md
+    answer: 'Not by default: Cooksongold says its zinc-bearing 9ct yellow may not enamel satisfactorily. Order a zinc-free
+      or named enamelling alloy and fire a test coupon; ask the caster. Its 18ct rose (4N, 5N) is stated to enamel
+      successfully.'
+    grade: B
+    basis: https://cooksongold.com/downloads/files/bullion/9ctDF_properties_sheet.pdf and https://cooksongold.com/downloads/files/bullion/18ctRP_properties_sheet.pdf
+      opened; no code holds it
+    agrees: []
+    supersedes: []
+
+  cold_resin_or_fired_enamel:
+    question: 'Cold resin enamel or fired hot enamel: which should the piece have?'
+    when: cold enamel, epoxy colour, resin fill, vitreous glass enamel, cheap colour, no kiln, enamel scratches yellows
+    for:
+    - enamel
+    page: agent/skills/colour_and_finish.md
+    answer: 'Cold enamel is two-part epoxy: no heat, cures in about 24 h, suits soldered, stone-set or low-karat work,
+      but is softer and can scratch and yellow. Fired enamel is glass: harder, needs a compatible alloy and kiln before
+      stones. Ask the maker which the price covers.'
+    grade: C
+    basis: https://cooksongold.com/blog/learn/focus-on-enamelling opened (epoxy, no heat, 24 h); wear and yellowing
+      from search excerpts
     agrees: []
     supersedes: []

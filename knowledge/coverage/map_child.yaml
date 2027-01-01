@@ -1,7 +1,7 @@
 # Pieces for babies and children; rows are in knowledge/decisions/.
 kind: child
 for: [pendant.charm, bracelet.charm, earring.stud]
-asked: 'child\w*|bab(?:y|ies)|infant|newborn|toddler|kid''?s?\b|years? old|month old|teeth?ing|chew\w*|cartoon|school'
+asked: 'child\w*|bab(?:y|ies)|infant|newborn|toddler|kid''?s?\b|years? old|month old|teeth?ing|chew\w*|cartoon|school|girl|boy|as (?:she|he) grows'
 places:
 - decision: whether to make it at all, and safety limits
   axes: [age]

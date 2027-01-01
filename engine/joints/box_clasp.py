@@ -202,17 +202,7 @@ def plan(width: float, karat: int = 18, length: float | None = None, height: flo
             low = -W / 2 + wall + CLEARANCE  # the wall moved out: left behind, the tongue slid sideways off its catch
             guide = (low, low + GUIDE_MIN)
     top = W / 2 - wall - stack(flex)
-    if not length and flex.strain > strain_limit(karat):  # spring_length() reckons with a base leaf of LEAF_T; one
-        return _lengthened(width, karat, height, L)       # thickened to fill the box asks for a longer box
     return Plan(W, H, L, wall, lip, flex, W / 2 - wall - CLEARANCE - PRESS, (top - t_base, top), guide, tuple(grown))
-
-
-def _lengthened(width: float, karat: int, height: float | None, short: float) -> Plan:
-    """The shortest box, 0.1 by 0.1 from `short`, whose spring as built stays under strain_limit()."""
-    L = round(short + 0.1, 1)
-    while plan(width, karat, L, height).flex.strain > strain_limit(karat):
-        L = round(L + 0.1, 1)
-    return plan(width, karat, L, height)
 
 
 def _box_solid(p: Plan) -> tuple[m3d.Manifold, m3d.Manifold]:
@@ -459,6 +449,23 @@ def closure(width: float, karat: int = 18):
                    pressed=(("tongue", joint.release.shapes["tongue"]),), holds="undercut", spring=spring,
                    touch=(at(p.x_free - PAD[0] / 2, p.W / 2 + PRESS + 1.5 * PRESS_CLEAR + PAD[1], p.H / 2),
                           (-1.0, 0.0, 0.0)))
+
+
+def measured_apart(width: float, karat: int = 18) -> tuple[list[str], str]:
+    """(what fails, the sheet's line) for box_clasp(width, karat) shut on the joint itself: box and tongue mated and read
+    by bench.closures. For a piece written with its clasp apart (a line laid flat), where no file holds it shut."""
+    import seats
+    from bench import checklist, closures
+    from cad.bracelets import model
+
+    joint = box_clasp(width, karat, safety=False)
+    pair = model.Piece('tennis', [(n, joint.body(n).solid) for n in ('box', 'tongue')], 60.0, 60.0,
+                       closures=[closure(width, karat)])
+    order = checklist.Order('bracelet', f'{karat}k', bodies=2, bangle=True)
+    failing, said = closures.check(seats.manifold_to_trimesh(pair.metal()), order, pair, [])
+    if failing:
+        return failing, f'clasp measured apart: does not hold: {"; ".join(failing)}'
+    return [], f'clasp measured apart: holds ({"; ".join(said)})' if said else 'clasp measured apart: holds'
 
 
 def safety_failures(joint: Joint, steps: int = MOTION_STEPS) -> list[str]:

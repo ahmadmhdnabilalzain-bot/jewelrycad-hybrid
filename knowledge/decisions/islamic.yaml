@@ -119,7 +119,7 @@ decisions:
 
   isl_mens_ring_metal:
     question: What metal and weight is a Muslim man's ring by custom?
-    when: a man's ring for a Muslim customer
+    when: "a man's ring for a Muslim customer; religion or faith forbids gold to men, observant man, religious reasons, weight limit"
     for: [ring.signet.mens, style.arabian_amulet]
     page: 'agent/skills/islamic_work.md#7. Men rings'
     answer: "Ask; many Muslim men avoid gold of any colour (white gold is gold), and wear silver; platinum is disputed. Some keep silver under about 4.35 to 6 g without the stone, others name no limit; measure it. Default to silver 925 only when told. Give no ruling. Wrong: a gold ring delivered to a man who does not wear gold is returned"
@@ -328,5 +328,26 @@ decisions:
     answer: 'Concentric rings from the outside: dark blue, white, light blue, black centre; in gold the rings are enamel or stones, round or drop outline 8 to 20 mm; ring wire 0.8 or more; ask the customer colours and show a render; measure it on the model'
     grade: C
     basis: the common nazar layout and isl_hand_eye; our judgement
+    agrees: []
+    supersedes: []
+
+  isl_motifs_to_take_care:
+    question: 'Which motifs need care on an Islamic commission: animals, faces, figures, cross, Star of David, zodiac,
+      gold for a man?'
+    when: a Muslim customer's piece has a living creature, a face, a coin portrait, a zodiac sign, a six-pointed star
+      or a cross, or is a man's gold ring
+    for:
+    - motif.star_strap
+    - style.arabian_amulet
+    page: agent/skills/islamic_work.md#1. Sacred words
+    answer: 'Some rulings forbid images of living beings (three-dimensional ones most of all), zodiac signs, crosses,
+      Stars of David and gold rings for men; others permit some. Show the motif and ask the customer before modelling;
+      do not argue the ruling. Plants and geometry are the safe offer. Placement: isl_sacred_placement'
+    short: Some rulings forbid living beings (three-dimensional most), zodiac, crosses, Stars of David, men's gold
+      rings; others permit some. Ask the customer before modelling; do not give a ruling. Plants/geometry safe. See
+      isl_sacred_placement.
+    grade: C
+    basis: https://islamqa.info/en/answers/4160 and https://islamweb.net/en/fatwa/86958/animal-charms-for-bracelet
+      opened; differing view from a search excerpt; ask the customer
     agrees: []
     supersedes: []

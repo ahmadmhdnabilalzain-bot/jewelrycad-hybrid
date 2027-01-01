@@ -28,6 +28,7 @@ import trimesh
 import detail_metrics as DM
 from cad import quality
 from castability import DEBRIS_FACES
+import shells as _canon
 
 SPOTS = 5
 # printer grade (detail_metrics.PRINTER_GRADES): its number in a measurement, its bar in PRINTER, its unit
@@ -77,7 +78,7 @@ def _xyz(point) -> tuple[float, float, float]:
 
 def split_castings(mesh: trimesh.Trimesh) -> tuple[list[trimesh.Trimesh], int]:
     """The connected bodies, largest area first, and how many debris shells were left out."""
-    shells = mesh.split(only_watertight=False)
+    shells = _canon.split(mesh)
     bodies = [s for s in shells if len(s.faces) >= DEBRIS_FACES]
     return sorted(bodies, key=lambda s: -s.area), len(shells) - len(bodies)
 

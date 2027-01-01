@@ -25,7 +25,7 @@ the build covers with a bought part or an inlay counts as covered: the judge see
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -35,7 +35,7 @@ from scipy import ndimage
 import castability
 import preprocess
 
-from . import chain_mend, corrections as declared, cutout, look, openings
+from . import chain_mend, corrections as declared, cutout, look, openings, patches
 from .camera import photo_mask
 from .piece import Piece, as_photographed
 
@@ -52,6 +52,9 @@ SPOT = 0.15         # colour distance (RGB 0..1) under which two colours are the
 # 0.53 (thin chains) to 0.98: under this the camera looks elsewhere or from another distance, and would find no hole
 MIN_OVERLAP = 0.3
 PARTS = 20          # the smallest hole judged is at most this part of the piece, or nothing was looked at
+# Painted black against a black reflection, by the median brightness of the first ring of pixels round the patch. Of the 33
+# photos of the known set: 36 painted openings 0.75 to 0.95, 8 reflections (ring008, scrollband, rg112) 0.00 to 0.14
+PAINTED_RIM = 0.45
 DARK = 0.15         # brightness under which a colour has no hue left
 
 
@@ -60,6 +63,7 @@ class Photo:
     rgb: np.ndarray          # 0..1
     clear: np.ndarray        # bool: the ground, round the piece and in its openings
     ground: np.ndarray       # its colour round the piece
+    mirrored: tuple = ()     # (x, y) of the large pure black patches taken for reflections, so for metal
 
 
 def read(photo) -> Photo:
@@ -70,8 +74,26 @@ def read(photo) -> Photo:
     rgb, piece = np.asarray(im.convert('RGB')), photo_mask(im)
     if piece.all() or not piece.any():
         raise ValueError(f'break_through: {_name(photo)}: the cut-out holds no {"ground" if piece.any() else "piece"}')
-    black = (rgb == 0).all(-1)                   # some shop cut-outs paint the ground behind openings pure black
-    return Photo(rgb / 255, ~piece | black, np.median(rgb[~piece], 0) / 255)
+    black, mirrored = _painted(rgb, piece)       # some shop cut-outs paint the ground behind openings pure black
+    return Photo(rgb / 255, ~piece | black, np.median(rgb[~piece], 0) / 255, mirrored)
+
+
+def _painted(rgb: np.ndarray, piece: np.ndarray) -> tuple[np.ndarray, tuple]:
+    """(the pure black that is painted ground, the middles of the large black patches that are not). Paint ends sharply on
+    bright metal; the black of a mirror polish fades into it through dark tones."""
+    black = (rgb == 0).all(-1) & piece
+    patch, n = ndimage.label(black)
+    out, mirrored = np.zeros_like(black), []
+    for i, at in enumerate(ndimage.find_objects(patch), 1):
+        at = tuple(slice(max(0, a.start - 1), a.stop + 1) for a in at)
+        here = patch[at] == i
+        rim = ndimage.binary_dilation(here) & ~black[at] & piece[at]
+        if not rim.any() or np.median(rgb[at][rim].max(-1)) / 255 >= PAINTED_RIM:
+            out[at] |= here
+        elif here.sum() >= max(WINDOW_SHARE * piece.sum(), WINDOW_PX):
+            y, x = np.argwhere(here).mean(0)
+            mirrored.append((round(x + at[1].start), round(y + at[0].start)))
+    return out, tuple(mirrored)
 
 
 def smallest_mm(px_per_mm: float) -> float:
@@ -117,6 +139,17 @@ def check(piece: Piece, photo, widened: bool = False, corrections: tuple = ()) -
     wrong_links += declared.chain_apart(chains, ~seen.clear, drawn, im.size, scale)
     problems = wrong_links + _windows(seen, metal, cover, fine, scale, widened, wider,
                                       lambda where, change: told(*np.nonzero(where), change))
+    high = min(len(seen.clear), len(drawn))
+    want, have = ~seen.clear[:high], drawn[:high].copy()
+    declared_ = declared.excused(corrections, want.shape, im.size)     # a mend is meant to differ there
+    for c, _ in chains:                                               # and longer links: chain_apart judges their box
+        box = declared.excused((replace(c, excuses=True),), want.shape, im.size)
+        declared_ = box if declared_ is None else declared_ | box
+    if declared_ is not None:
+        have[declared_] = want[declared_]
+    for window in openings.openings(want, max(WINDOW_SHARE * want.sum(), WINDOW_PX)):     # _windows compares each
+        have[window['where']] = False
+    differing = patches.lines(want, have, scale)
     for hole in _holes(metal, cover, fine, scale):
         if told(hole.ys, hole.xs, 'opens'):
             continue
@@ -128,6 +161,10 @@ def check(piece: Piece, photo, widened: bool = False, corrections: tuple = ()) -
     notes = [f'holes through the outside: checked from {smallest_mm(scale):.2f} mm where the photo looks through them, nowhere else']
     if said_of := sum(len(c.openings) for c in corrections if c.excuses):
         notes.append(f'holes: {said_of} opening(s) declared as changed for the customer were not compared')
+    notes += differing
+    if seen.mirrored:
+        notes.append('look at the photo: pure black that fades into the metal round it is taken for a reflection, not an '
+                     'opening: ' + ', '.join(f'({x}, {y}) px' for x, y in seen.mirrored))
     if unsettled:
         notes.append('look at the photo: hole or reflection? The build sees through at: ' + '; '.join(unsettled))
     told = [f'Openings the photo shows narrower than {castability.MIN_OPENING_MM} mm, which casting cannot keep open, are '

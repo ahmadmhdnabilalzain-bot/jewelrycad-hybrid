@@ -1,0 +1,61 @@
+id	cause	before	after	answering_rows	note_on_weak
+N01	page	F	F	bangle_hollow_build,hollow_or_solid	
+N02	page	F	F	signet_hollow_back,signet_weight_and_hollowing	
+N03	page	F	F	bangle_hollow_build,hollow_cast_core,hollow_or_solid	
+N04	page	F	F	ear_drop_space,gulf_drops_and_fringe,earring_drops_free	
+N05	page	F	F	necklace_first,ear_drop_space,gulf_drops_and_fringe	
+N06	page	H	F	milanese_mesh_strap	
+N07	page	F	F	inside_inscription_size	
+N08	page	F	F	file_checks_before_sending	
+N09	page	H	F	file_checks_before_sending	
+N10	page	H	F	ai_picture_impossible_details	
+N11	page	H	W	ai_picture_impossible_details	checklist, no word on merged links
+N12	page	H	F	delivery_time_custom	
+N13	page	H	F	delivery_time_custom	
+N14	page	H	F	old_gold_reused,old_gold_valuation	
+N15	page	F	F	swivel_and_trembler_gap	
+N16	page	F	F	swivel_and_trembler_gap	
+N17	contraction	F	F	signet_crest_facing,signet_relief_and_border,signet_engraving_depth	
+N18	contraction	F	F	ear_hoop_catch,hinge_pin_rivet,brc_hinge_catch_place,box_tongue_spring	
+N19	contraction	F	F	link_joint	
+N20	contraction	F	F	prong_seat,solitaire_seat_and_hole	
+N21	contraction	F	F	pend_hang_level	
+N22	contraction	F	F	earring_weight,gulf_earring_weight,earlobe_and_drop	
+N23	contraction	F	F	eternity_resize_coverage,surprise_ring_size	
+N24	contraction	F	F	brooch_pin_place,brooch_pin_fit,brooch_pin_parts	
+N25	contraction	F	F	stacking_band_floor	
+N26	contraction	H	F	bail_for_existing_chain,pend_bail_ready_sizes	
+N27	words	H	H	lab_grown_same_seat	only lab diamond, no moissanite or zircon offer
+N28	words	M	F	brand_design_copy	
+N29	words	M	F	brand_design_copy	
+N30	words	M	F	old_gold_valuation	
+N31	words	H	W	signet_engraving_depth,raised_and_engraved_letters,engraving_and_text	depth given, wear on an outer face not said
+N32	words	F	F	thinnest_wire_and_wall,lacy_pendant_loop,openwork_crush_strength	
+N33	words	F	F	swivel_and_trembler_gap	
+N34	words	H	W	swivel_and_trembler_gap	clearance given, not how the band is retained
+N35	words	F	F	legal_karats_gulf,signet_alloy_wear,chain_daily_karat,karat_order_questions	
+N36	words	H	F	isl_mens_ring_metal	
+N37	words	M	F	order_approval_and_deposit,stone_breaks_in_setting	
+N38	words	M	F	sculpt_software_choice	
+N39	words	F	F	character_charm_copyright	
+N40	words	W	W	ear_drop_space,gulf_drops_and_fringe	spacing of drops, nothing on knotting
+N41	words	M	F	claddagh_proportions,fede_ring_build	
+N42	prose	M	F	magnetic_clasp_use	
+N43	prose	M	F	magnetic_clasp_use	
+N44	prose	M	F	armlet_fit	
+N45	prose	M	F	fede_ring_build	
+N46	prose	M	M		
+N47	prose	F	F	anklet_first,anklet_measured_forms,bracelet_anklet_length,anklet_stays_on	
+N48	prose	H	W	gulf_belt,tr_bridal_belt	how a belt hangs, not the fittings behind a buckle
+N49	prose	F	F	gulf_hand_ornament	
+N50	prose	F	F	two_finger_ring_bores	
+N51	prose	F	F	locket_hinge_and_opening,locket_make_method,pend_locket_hinge_catch	
+N52	casting	M	F	cast_pour_rose_22k_21k	
+N53	casting	M	W	cast_pour_14k_white	no 18k nickel white figure
+N54	casting	M	F	cast_pour_rose_22k_21k	
+N55	casting	M	F	cast_pour_14k_white	
+N56	casting	M	F	cast_burnout	
+N57	casting	M	M		
+N58	casting	F	F	karat_density_and_weight_factor	
+N59	casting	M	M		liquidus given, not the solidus
+N60	casting	F	F	cast_quench_wait	

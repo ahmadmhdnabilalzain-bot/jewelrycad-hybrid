@@ -15,3 +15,5 @@ places:
   axes: [order of work]
   rows: [satin_next_to_polish, fin_matte_order, blackened_recess_wear, fin_surface_texture]
   state: weak
+- {decision: rhodium thickness life, axes: [shared row], rows: [rhodium_thickness_life], state: weak, only: [texture]}
+- {decision: mirror flat polish, axes: [shared row], rows: [mirror_flat_polish], state: weak, only: [texture]}

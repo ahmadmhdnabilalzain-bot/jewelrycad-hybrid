@@ -1,5 +1,6 @@
 """A locket that opens: a case (back half) and a lid (front half) hollowed from the locket outline, three hinge
-knuckles on a riveted pin at the left, and a lip on the case that snaps under a groove in the lid at the right.
+knuckles on a riveted pin at the left, and a leaf slit out of the case's lip that snaps into a groove in the lid at the
+right. Harden the case after any soldering and before polishing.
 
     it = locket.build(25.0, outline="oval", karat=18)
     it.case, it.lid     the two halves, shut            it.pin, it.bought   the bought hinge pin wire
@@ -16,17 +17,24 @@ import trimesh
 
 import findings as F
 import seats
+from bench import closures as BC
 from cad import pendant_forms as PF
-from joints.base import MIN_ENGAGE, rivet
+from joints.base import Motion, rivet
 from joints.check import OVERLAP_MM3, escape_offset, overlap
+import shells
 
 FACE = PF.WALL_MIN  # front and back of the shell
 RIM = 1.6           # own choice: side wall of the lid; 0.95 stays behind the catch groove
 PLAY = 0.15         # own choice: fit between the halves, cast apart and fitted at the bench
 LIP_T = 0.8         # own choice: the case's lip
 LIP_H = 1.2         # own choice: how far the lip rises into the lid
-BEAD = PLAY + MIN_ENGAGE  # the snap stands this far out of the lip
-BEAD_Z, BEAD_H, BEAD_LEN = 0.8, 0.4, 3.0  # own choices: 0.4 of lid stays under the groove to catch on the bead
+ENGAGE = 0.2   # own choice: what the bead catches on; at least bench/closures' 0.1 after polishing
+BEAD = PLAY + ENGAGE  # the snap stands this far out of the lip
+# The bead stands on a leaf slit out of the lip: an unslit lip is a continuous arc and nothing in it gives. Own choices,
+# held to 1.5 t d / L2 under the hardened 18k limit (bench/closures measures it): 0.6 thick, about 7.5 mm to the bead.
+LEAF_L, LEAF_T, SLIT = 9.0, 0.6, 0.25
+BEAD_IN = 1.2  # the bead's middle from the leaf's free end
+BEAD_Z, BEAD_H, BEAD_LEN = 0.8, 0.4, 2.0  # own choices: 0.4 of lid stays under the groove to catch on the bead
 BAND = 2 * (LIP_H + 0.2 + FACE)  # side band of the outline: under it the dome stands, the lip and its roof fit
 PIN_D, PIN_WALL, KNUCKLES = 0.8, 0.55, 3   # own choices; FCW-073: at least three knuckles. The tube is a bore's wall: 0.5 at least
 OPEN_DEG, STEP_DEG = 150.0, 2.5
@@ -42,6 +50,7 @@ class Locket:
     pin: m3d.Manifold
     sprung: m3d.Manifold  # the case with the snap pressed flat, for the swing
     pivot: tuple          # a point of the hinge axis
+    closure: BC.Closure   # the snap, as bench/closures measures it
     cavity_mm3: float
     bought: tuple
 
@@ -81,13 +90,31 @@ def build(size: float, thickness: float | None = None, outline: str = "oval", ka
     lip = ring ^ half.translate([0, 0, t / 2 - 1.0])  # from 1 mm inside the case's wall up into the lid
     far = P[int(np.argmax(P[:, 0]))]
 
-    def beside(length: float, z: float, high: float, grow: float) -> m3d.Manifold:
+    def beside(length: float, z: float, high: float, grow: float, y: float) -> m3d.Manifold:
         band = inset(RIM + PLAY - grow, z - high / 2, z + high / 2) - inset(RIM + PLAY + 0.3, z - 1, z + 1)
-        return band ^ m3d.Manifold.cube([0.4 * size, length, 4 * t], True).translate([float(far[0]), float(far[1]), 0.0])
+        return band ^ m3d.Manifold.cube([0.4 * size, length, 4 * t], True).translate([float(far[0]), y, 0.0])
+
+    # the leaf: free along the arc from its root to its tip; the bead near the tip
+    # never centred above mid height: a heart is widest on a lobe, and above that the outline turns away
+    ymid = (plan.bounds()[1] + plan.bounds()[3]) / 2
+    centre_y = float(min(far[1], ymid))
+    root_y, tip_y = centre_y - LEAF_L / 2, centre_y + LEAF_L / 2
+    bead_y = tip_y - BEAD_IN
+    zone = m3d.Manifold.cube([0.4 * size, LEAF_L, 4 * t], False).translate([float(far[0]) - 0.3 * size, root_y, -2 * t])
+    thinned = (inset(RIM + PLAY + LEAF_T, -PLAY / 2, LIP_H + 1) ^ lip) ^ zone                 # behind the leaf
+    if SLIT:
+        low = zone ^ m3d.Manifold.cube([3 * size, 3 * size, SLIT], True).translate([0, 0, -PLAY / 2 + SLIT / 2])
+        end = m3d.Manifold.cube([0.4 * size, SLIT, 4 * t], False).translate(
+            [float(far[0]) - 0.3 * size, tip_y, -PLAY / 2])
+        lip = lip - thinned - (low + end)
+    else:
+        lip = lip - thinned
 
     sprung = case + lip
-    case = sprung + beside(BEAD_LEN, BEAD_Z, BEAD_H, BEAD)
-    lid = lid - beside(BEAD_LEN + 0.4, BEAD_Z, BEAD_H + 0.2, BEAD + 0.1)
+    sprung = case + lip
+    bead = beside(BEAD_LEN, BEAD_Z, BEAD_H, BEAD, bead_y)
+    case = sprung + bead
+    lid = lid - beside(BEAD_LEN + 0.4, BEAD_Z, BEAD_H + 0.2, BEAD + 0.1, bead_y)
     # a nail's notch under the lid's edge, to lift it
     lid = lid - m3d.Manifold.cylinder(0.4, 1.6, 1.6, 64, True).translate([float(far[0]) + 1.2, float(far[1]), 0.2])
 
@@ -116,15 +143,29 @@ def build(size: float, thickness: float | None = None, outline: str = "oval", ka
         if any(m.volume() > DUST_MM3 for m in pieces[1:]):  # never drop a knuckle that does not reach its half
             raise ValueError(f"locket: a {size:g} mm {outline} half comes apart into {len(pieces)} bodies")
         halves.append(pieces[0])
-    sprung = halves[0] - (beside(BEAD_LEN, BEAD_Z, BEAD_H, BEAD) - lip)
+    sprung = halves[0] - (bead - lip)
+    lo, hi = np.reshape(max((bead - lip).decompose(), key=lambda m: m.volume()).bounding_box(), (2, 3))
+
+    def middle(y: float) -> float:  # x of the leaf's middle line at this y
+        cs = PF._offset(plan, -(RIM + PLAY + LEAF_T / 2))
+        return float((cs ^ m3d.CrossSection.square([3 * size, 0.02], True).translate([0.0, y])).bounds()[2])
+
+    z = (-PLAY / 2 + SLIT + LIP_H) / 2
+    root = (middle(root_y + 0.1), root_y + 0.1, z)
+    snap = BC.Closure(
+        "snap", ("case",), path=(Motion("rotate", (0.0, 1.0, 0.0), 0.0, 30.0, pivot),), holds="undercut",
+        catch=(tuple(map(float, lo - [0.0, 0.2, 0.2])), tuple(map(float, hi + [0.1, 0.2, 0.2]))),
+        spring=BC.Spring("case", root, (middle(tip_y - 0.2), tip_y - 0.2, z), (-1.0, 0.0, 0.0), state="hardened",
+                         steps=("solder", "harden", "polish"),
+                         size=(round(bead_y - root[1], 2), LEAF_T)))
     riveted = placed(rivet(length / 2, hole, d_pin))
-    return Locket(halves[0], halves[1], riveted, sprung, pivot, float((cavity ^ shell).volume()), (pin.bought,))
+    return Locket(halves[0], halves[1], riveted, sprung, pivot, snap, float((cavity ^ shell).volume()), (pin.bought,))
 
 
 def shut(mesh: trimesh.Trimesh, dz: float) -> trimesh.Trimesh:
     """The delivered castings put back together for the pictures and the length checks: the lid, laid `dz` in front
     of the case in the file for the caster, moved home."""
-    bodies = sorted(mesh.split(only_watertight=False), key=lambda m: m.bounds[:, 2].sum())
+    bodies = sorted(shells.split(mesh), key=lambda m: m.bounds[:, 2].sum())
     if len(bodies) != 2:
         raise ValueError(f"locket.shut: {len(bodies)} bodies, expected the case and the lid")
     case, lid = bodies
@@ -137,7 +178,7 @@ def closing_failures(mesh: trimesh.Trimesh, dz: float) -> list[str]:
     if dz <= 0:
         return ["locket: no shut_mm (how far in +Z the lid was laid from the case), so it cannot be checked shut"]
     try:
-        case, lid = (seats.trimesh_to_manifold(b) for b in shut(mesh.copy(), dz).split(only_watertight=False))
+        case, lid = (seats.trimesh_to_manifold(b) for b in shells.split(shut(mesh.copy(), dz)))
     except ValueError:
         return [f"locket: moved back {dz:.2f} mm, the lid does not shut: they are not two clean castings, they overlap"]
     if overlap(case, lid) > OVERLAP_MM3:

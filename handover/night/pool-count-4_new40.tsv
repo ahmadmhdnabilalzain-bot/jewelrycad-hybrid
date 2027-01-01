@@ -1,0 +1,41 @@
+id	cause	kind	cast	question
+M01	word	solitaire	0	She cannot afford a mined stone but wants it to sparkle the same. What can go in the setting?
+M02	word	halo	0	He asks for fake diamonds that a friend would not spot. What do I suggest?
+M03	word	stud	0	The client wants man-made stones in her studs. Do the claws change?
+M04	word	band	0	The couple want yellow that does not turn pale. Which gold keeps its colour?
+M05	word	solitaire	0	The lady says her skin turns green and itches with white metal. What do I give her?
+M06	word	chain	0	He wants the chain to look thick but cost little. What can I do?
+M07	word	pendant	0	Her toddler will tug at it. What makes it safe to wear?
+M08	word	band	0	The groom works with machines all day. Which ring shape will not catch?
+M09	word	bangle	0	The mother wants it to fit the girl as she grows. How is that done?
+M10	word	pendant	0	The customer wants her late father's handwriting on a disc. How is it copied in metal?
+M11	page	engband	0	I want a pattern scratched round the outer face of a plain ring. How deep so it lasts?
+M12	page	band	0	Names are to be cut on the outside of both wedding rings. Will they rub off?
+M13	page	bangle	0	A verse is to be engraved round the outside of the bangle. What size of letter survives wear?
+M14	page	cuff	0	Fine line engraving on a cuff: how much metal must stay underneath?
+M15	page	pendant	0	Can the back of a disc charm carry tiny hand-cut text, and will casting keep it?
+M16	page	locket	0	How deep is a monogram cut on the front lid without going through?
+M17	page	band	0	The ring has a hinge that opens to show a hidden message. How thick must the walls be?
+M18	page	pendant	0	A pocket watch style cover flips open on this pendant. What hinge pin do I use?
+M19	page	bangle	0	The bracelet has a screw that the wearer cannot open alone. How is such a screw closure built?
+M20	page	stud	0	These studs have a swinging tassel under them. How long before it snags on a scarf?
+M21	map	signet	0	The man is observant and will not have gold on his hand. What do I make it in?
+M22	map	band	0	His faith forbids him gold. Which white metal is right for the wedding ring?
+M23	map	engband	0	The groom says gold is not allowed for men in his religion. What are the choices?
+M24	map	signet	0	For religious reasons the ring must weigh very little. Is there a limit?
+M25	map	pendant	0	She wants a holy verse on the pendant. Where may it sit so it is treated with respect?
+M26	map	pendant	0	The family wants a protective eye charm for a newborn. What must I watch in wear?
+M27	map	pendant	0	A cross is wanted for a christening. How thin can the arms be?
+M28	map	bangle	0	The wedding custom needs several plain gold bangles worn together. What size and weight?
+M29	map	pendant	0	The mourning family wants ashes kept inside the piece. How is the chamber sealed?
+M30	map	band	0	A promise ring for a teenager: what size allowance should I leave?
+M31	part	brooch	0	This clasp for a waist belt is set with stones. What carries the strap on the reverse?
+M32	part	brooch	0	The buckle in the picture has a prong that pins through leather. How is it hinged?
+M33	part	brooch	0	A scarf ring in gold: what inner size holds silk without slipping?
+M34	part	brooch	0	A hat ornament with a long pin: how is the pin kept from falling out?
+M35	part	tiebar	0	The cuff link backs must flip to pass the buttonhole. How is that swivel built?
+M36	part	brooch	0	A watch strap end in gold: what bar and width does it need?
+M37	part	pendant	0	A key ring charm in solid gold will be knocked about. How thick should the loop be?
+M38	part	pendant	0	This is really a bookmark with a hanging charm. How thin can the blade be?
+M39	part	hinged	0	A box with a hinged lid for a wedding ring: how are the knuckles laid out?
+M40	part	band	0	The nose pin the customer showed has a screw post. What wire size is it?

@@ -1,7 +1,7 @@
 # Lockets; rows are in knowledge/decisions/.
 kind: locket
 for: [pendant.locket]
-asked: 'locket'
+asked: 'locket|ashes|relic|keepsake'
 places:
 - {decision: locket size depth walls and frame, axes: [size], rows: [pend_locket_case], state: closed}
 - {decision: how a locket is made, axes: [quantity], rows: [locket_make_method], state: weak}

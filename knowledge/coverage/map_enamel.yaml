@@ -30,4 +30,6 @@ places:
 - decision: enamel on a pendant
   axes: [depth]
   rows: [enamel_on_a_pendant]
+  only: [pendant, necklace]
   state: weak
+- {decision: cold enamel life, axes: [shared row], rows: [cold_enamel_life], state: weak, only: [enamel]}
