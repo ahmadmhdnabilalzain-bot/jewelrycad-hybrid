@@ -18,7 +18,7 @@ from PIL import Image
 from scipy import ndimage
 
 from bench import feathering
-from frame import SHOWN, mm
+from frame import PX_PER_MM, SHOWN, mm
 from perch import TAIL_Z
 
 LEAF_PX, PITCH_PX = (24, 68), (23, 41)          # 0.9 x 2.6 mm, rows every 1.6 mm, as measured on the collar's three rows
@@ -101,6 +101,15 @@ def leaves(photo: Path) -> tuple[list, list]:
     return front, back
 
 
+def flank(photo_scale: float) -> list:
+    """Gold feathers for both flanks, drawn in the side view (feathering.flank_px, photo row): the front's rows run on round the body."""
+    hand, k = np.random.default_rng(7), PX_PER_MM
+    out = []
+    for q in feathering.rows([(-5.6 * k, 990), (5.2 * k, 990), (5.2 * k, 1606), (-5.6 * k, 1606)], MOUNT_LEAF_PX, MOUNT_PITCH_PX):
+        out.append((q + UNEVEN[0] * np.clip(hand.normal(0, 0.5, 2), -1, 1)) / photo_scale)
+    return out
+
+
 def tail_spare():
     """The tail below the body, which has stripes of its own: under shown row 1610, only as deep as the tail. Deeper, it
     sheared the body's back feathers flat along that row (a facet edge the detail gate refused)."""
@@ -113,7 +122,7 @@ def tail_spare():
 def cut(metal: trimesh.Trimesh, cam, laid: tuple[list, list], spare=()) -> tuple[trimesh.Trimesh, list]:
     front, back = laid
     return feathering.chase(metal, cam, front, lift=LIFT_MM, rim_mm=RIM_MM, spare=[*spare, tail_spare()], back=back,
-                            depth=DEPTH_MM, barb_share=BARB_SHARE, grid=GRID_MM, engraved=ENGRAVED_MM, pointed=2)
+                            depth=DEPTH_MM, barb_share=BARB_SHARE, grid=GRID_MM, engraved=ENGRAVED_MM, pointed=2, flank=flank(SHOWN))
 
 
 # two small cells on the back whose wall against the next one would be thinner than 0.25 mm: a point inside each

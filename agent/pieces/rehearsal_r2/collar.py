@@ -197,7 +197,8 @@ def front(flow) -> list:
 EDGE = [(150, 648), (236, 652), (300, 670), (392, 682), (482, 682), (532, 656), (590, 664), (648, 660), (692, 664), (742, 676), (800, 724),
         (880, 770), (968, 806), (1100, 850)]
 # the torn edge: broad folded tongues, round at the top, three deep cuts between them and the rest shallow: (where, how deep)
-CUTS = [(264, 56), (332, 20), (398, 24), (501, 62), (745, 22), (788, 56), (869, 20), (922, 26)]
+CUTS = [(264, 14), (332, 20), (398, 24), (501, 62), (745, 22), (788, 56), (869, 20), (922, 26)]
+AXIS_Z, CALM_DEEP, CALM_PITCH = 0.6, 26, 120             # where front and back of the edge meet, mm; the back's tips, crop px
 CUT_PX = 34                                              # half the width over which a cut runs out into the tongues beside it
 
 
@@ -209,4 +210,10 @@ def above() -> m3d.Manifold:
     line = [mm(*shown(*p))[:2] for p in zip(x, y)]
     top = line[0][1] + 6
     ring = [[line[0][0], top], *[p.tolist() for p in line], [line[-1][0], top]]
-    return m3d.CrossSection([ring], m3d.FillRule.NonZero).extrude(24).translate([0, 0, -12])
+    front = m3d.CrossSection([ring], m3d.FillRule.NonZero).extrude(12).translate([0, 0, AXIS_Z])
+    # behind, where no photo shows it: the same height, in low even tips
+    tips = CALM_DEEP * np.sin(np.pi * (x - 300) / CALM_PITCH) ** 2                          # from 300 to 900; further out, at the two sides, the front's own
+    calm = np.where((x > 300) & (x < 900), np.interp(x, at, high) + tips, y)
+    line = [mm(*shown(*p))[:2] for p in zip(x, calm)]
+    ring = [[line[0][0], top], *[p.tolist() for p in line], [line[-1][0], top]]
+    return front + m3d.CrossSection([ring], m3d.FillRule.NonZero).extrude(12 + 1e-3).translate([0, 0, AXIS_Z - 12])

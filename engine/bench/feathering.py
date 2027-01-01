@@ -41,6 +41,7 @@ RIM_CHASED = 0.15                                   # where the graver runs over
 BARB_MM, BARB_SHARE = 0.32, 0.22                    # a gold leaf's chiselled lines: apart, and deep as a share of the lift
 FLOOR_BARB_MM, FLOOR_CLOSE = 0.24, 0.1              # lines under clear enamel: apart at the root, and how much closer they lie at the tip
 FULL_FACING = 0.45      # cosine between skin and camera: from here to edge-on the relief fades out
+FLANK_FACING, FLANK_FADE = 0.70, 0.25      # from here to edge-on a flank's own leaves come up, over this much
 LEAST_FACING = 0.35     # flatter than this a leaf is drawn out nearly three times: it takes no cell
 # a pointed leaf in its own box (x, y in -0.5..0.5; +y is the way it points); the first point is its root
 LEAF = ((0, -.5), (.28, -.28), (.47, -.06), (.50, .06), (.44, .20), (.25, .37), (0, .5), (-.25, .37), (-.44, .20),
@@ -260,7 +261,7 @@ class _Skin:
         self.level = ndimage.gaussian_filter(self.clay.field, 1.0)
         self.close = np.nonzero(np.abs(self.level) < reach + 4 * grid)
         points = self.clay.lo + np.stack(self.close, 1) * self.clay.step
-        self.px = cam.project(points)[0]
+        self.points, self.px = points, cam.project(points)[0]
         slope = np.stack([ndimage.gaussian_filter(self.clay.field, 2.5, order=[int(k == axis) for k in range(3)])[self.close]
                           for axis in range(3)], 1)
         to_lens = clays._unit(cam.dist * cam.rot[2] - points)
@@ -320,15 +321,22 @@ def _pockets(skin: _Skin, cam: Camera, leaves, side: int, band: m3d.Manifold, ri
     return out
 
 
+def flank_px(cam: Camera, points: np.ndarray) -> np.ndarray:
+    """How far towards the camera each place lies, in photo pixels: the cross axis of the side view."""
+    return points @ cam.rot[2] * cam.px_per_mm
+
+
 def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth: float = 0.30, rim_mm: float = 0.18,
           spare=(), back=None, tip_share: float = 0.0, barb_share: float = BARB_SHARE, grid: float = GRID_MM,
-          engraved: float = 0.0, pointed: int = 0) -> tuple[trimesh.Trimesh, list]:
+          engraved: float = 0.0, pointed: int = 0, flank=()) -> tuple[trimesh.Trimesh, list]:
     """(metal with the raised leaves and their cells, [(enamel material, fill mesh)]).
     leaves: (material or None, outline in photo pixels, its root first), upper ones first: where two overlap, the earlier
     lies on top. back: the leaves of the skin that faces away from the camera, when they are not the same ones.
     spare: manifolds where the skin is not touched at all. tip_share: how much of each leaf stays bare gold at its tip.
     barb_share: depth of a gold leaf's chiselled lines, as a share of the lift. grid: mm; finer draws cleaner edges.
-    pointed: cells keep their points (`layered`). engraved: mm; the lines cut in the cells' floors, below `depth`, which shine through clear enamel."""
+    pointed: cells keep their points (`layered`). engraved: mm; the lines cut in the cells' floors, below `depth`, which shine through clear enamel.
+    flank: gold leaves for the skin that stands edge-on to the camera, where the others fade out: drawn in the side view,
+    (`flank_px` of the depth, photo row); they slip under the front's and the back's."""
     if not len(leaves):
         raise ValueError('feathering.chase: no leaves to lay')
     back = list(leaves if back is None else back)
@@ -341,6 +349,10 @@ def chase(metal: trimesh.Trimesh, cam: Camera, leaves, lift: float = 0.18, depth
             relief = _Relief(laid, lift, rim_mm * cam.px_per_mm, cam.px_per_mm, tip_share, barb_share, pointed == 2)
             high[here] = relief.at(skin.px[here], sharp[here])
             lines[here] = relief.barbs(skin.px[here])
+    if len(flank):
+        relief = _Relief([(None, q) for q in flank], lift, rim_mm * cam.px_per_mm, cam.px_per_mm, 0.0, barb_share)
+        seen = np.clip((FLANK_FACING - np.abs(skin.facing)) / FLANK_FADE, 0, 1)
+        high = np.maximum(high, relief.at(np.stack([flank_px(cam, skin.points), skin.px[:, 1]], 1), seen))
     raised = skin.raised(high)
     for s in spare:
         raised = raised - s

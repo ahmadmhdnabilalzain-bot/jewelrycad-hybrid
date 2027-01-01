@@ -39,6 +39,7 @@ GROWN = (0.55, 0.26)                                    # mm over which boss and
 CHIN = [(853, 1030, 3.1, 0.60), (855, 1045, 3.6, 0.42), (857, 1064, 3.8, 0.16)]     # the small V of the collar's lip under the beak
 EYES_PX = [(786, 976, 5.0, 0.1, 1.0), (933, 1010, 18.0, 0.5, 1.2)]  # how far each leans, degrees, is turned to the viewer where it is let in, and is broader
 EYE_HALF, EYE_WALL, EYE_LIP = (0.58, 1.00), 0.27, 0.12                  # an almond, seen half from the side
+PUPIL = 0.17, 0.42, 0.03                                # half width, half height, how far to the outer side
 EYE_TIP = 0.13                                          # the almond's two ends are no sharper than this radius
 EYE_SINK, EYE_PROUD = 0.45, 0.02                        # mm the cup is let in, and how far its rim follows over the pearl's skin
 EYE_DEEP, EYE_GRID = 0.33, 0.02                         # the cell's depth under the face everywhere, and the grid it is drawn on
@@ -98,6 +99,39 @@ class Pillow:
         return out
 
 
+class Neck:
+    """The feathered collar: an oval at every height, drawn in towards the head, between the two outlines the photo shows.
+    Its lower lip over the big pearl follows NECK_OUTLINE; the top is cut by collar.above()."""
+    LEFT = [(1000, 786), (1026, 780), (1095, 764), (1145, 738), (1190, 706), (1240, 690)]               # photo row, outline (shown px)
+    RIGHT = [(1000, 922), (1026, 926), (1052, 932), (1090, 940), (1140, 956), (1195, 978), (1240, 990)]
+    DEEP = [(1000, -2.3, 3.55), (1030, -2.4, 3.70), (1100, -2.75, 4.05), (1190, -3.3, 4.6), (1240, -3.5, 4.7)]     # row, back and front z mm
+    LIP = [(690, 1216), (722, 1212), (780, 1190), (840, 1184), (890, 1188), (950, 1208), (990, 1216)]  # (u, row)
+    POWER, ROLL = 2.3, 0.7
+
+    def __init__(self):
+        rows = np.linspace(1000, 1240, 121)
+        smooth = lambda k, q: gaussian_filter1d(np.interp(rows, *np.array(q, float).T[[0, k]]), 5, mode='nearest')
+        left, right = (np.array([mm(u, v)[0] for u, v in zip(smooth(1, q), rows)]) for q in (self.LEFT, self.RIGHT))
+        back, front = smooth(1, self.DEEP), smooth(2, self.DEEP)
+        y = np.array([mm(0, v)[1] for v in rows])
+        self.rows = [y[::-1], *(c[::-1] for c in ((left + right) / 2, (right - left) / 2, (front + back) / 2, (front - back) / 2))]
+        lip = np.array([mm(u, v)[:2] for u, v in self.LIP])
+        x = np.linspace(lip[0, 0], lip[-1, 0], 200)
+        self.lip = x, gaussian_filter1d(np.interp(x, *lip.T), 6, mode='nearest')
+        self.box = np.array([[left.min(), self.lip[1].min(), back.min()], [right.max(), y.max(), front.max()]])
+
+    def distance(self, p: np.ndarray) -> np.ndarray:
+        y, *columns = self.rows
+        cx, a, cz, b = (np.interp(p[:, 1], y, c) for c in columns)
+        x, z, n = np.abs(p[:, 0] - cx), np.abs(p[:, 2] - cz), self.POWER
+        r = ((x / a) ** n + (z / b) ** n) ** (1 / n)
+        slope = np.hypot((x / a) ** (n - 1) / a, (z / b) ** (n - 1) / b) / np.maximum(r, 1e-6) ** (n - 1)
+        round_ = np.where(r > 0.3, (r - 1) / np.maximum(slope, 1e-6), -0.7 * np.minimum(a, b))
+        flat = np.maximum(np.interp(p[:, 0], *self.lip) - p[:, 1], p[:, 1] - y[-1])
+        u, v = round_ + self.ROLL, flat + self.ROLL
+        return np.hypot(np.maximum(u, 0), np.maximum(v, 0)) + np.minimum(np.maximum(u, v), 0) - self.ROLL
+
+
 def body_pearl(grow: float = 0.0) -> Pillow:
     return Pillow(PEARL_OUTLINE, -3.1, 0.6, 4.9, roll=4.5, grow=grow)
 
@@ -151,7 +185,7 @@ def mount_work(cut: bool = True) -> list:
     """The one gold form of the body, before any enamel cell. cut: with the rooms of its two pearls."""
     gold = forms.Stroke(Pillow(GOLD_OUTLINE, -4.6, -0.9, 1.5, roll=3.5, edge=0.12))
     seat = forms.Stroke(body_pearl(SEAT_GAP), 'cut', 0.05)
-    neck = forms.Stroke(Pillow(NECK_OUTLINE, -2.8, 0.4, 4.6, roll=2.6), blend=0.3)
+    neck = forms.Stroke(Neck(), blend=0.3)
     # the seat cut leaves the mount's right edge a horn that tapers to nothing: a bead wire carries it
     # without it the straight bed leaves the domed gold a lip that runs out to nothing
     round_ = np.array(Polygon(outline_mm(PEARL_OUTLINE)).buffer(RIM_OUT).exterior.coords)[:-1][::8]
@@ -354,9 +388,8 @@ def eye_parts() -> Parts:
             return lay(_as_manifold(skin(np.pad(field, 1, constant_values=1.0), np.array([x[0], y[0], z[0]]) - EYE_GRID, EYE_GRID)))
         cup = (lay(up(whole, root, 1.2)) - room(0.0, EYE_DEEP)) ^ rim
         cup = cup + lay(m3d.Manifold.cylinder(root - end + 0.05, r, r, ROUND).translate([0, 0, end]))
-        black = lay(up(oval((0.17 * broad, 0.40), 1.0), -0.4, 1.2).translate([np.sign(u - HEAD_CENTRE[0]) * 0.17 * broad, 0, 0])) ^ rim
-        bar = (lay(m3d.Manifold.cube([2.0, 0.55, 1.2]).translate([-1.0, -0.275, -0.4])) ^ room(-0.05, EYE_DEEP)) ^ glass
-        cup = only_body(cup + (bar - black), 'eye cup')                           # gold between the red above and below, as in the photo
+        black = lay(up(oval((PUPIL[0] * broad, PUPIL[1]), 1.0), -0.4, 1.2).translate([np.sign(u - HEAD_CENTRE[0]) * PUPIL[2] * broad, 0, 0])) ^ rim
+        cup = only_body(cup, 'eye cup')
         bed = room(0.002, EYE_DEEP) ^ glass
         red = m3d.Manifold.compose([q for q in (bed - cup - black).decompose() if q.volume() > 0.005])
         pupil = max((black - cup).decompose(), key=lambda q: q.volume())
