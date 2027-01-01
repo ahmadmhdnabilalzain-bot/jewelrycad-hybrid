@@ -10,6 +10,7 @@ piece is the one in the photo is a separate question, answered by someone who di
 """
 from __future__ import annotations
 
+import difflib
 import functools
 import gc
 import hashlib
@@ -32,6 +33,7 @@ import factory_notes
 import final_check
 import seats
 import weight
+from pieces import NOT_MADE, not_made
 from bench import check_cache, claw_size, claws, closures, facets, finish, gem_fit, hinge, joint, machines, nicks, ripple, setter, split, standard, stone_gap, stone_plan, stray_rods, swivel, under_stone
 from bench.camera import Camera
 from bench.flat_camera import camera_line
@@ -44,9 +46,30 @@ from cad.bracelets import chain, ends, taut, check as bracelet_check
 from cad.bracelets.model import BraceletError
 
 
+# what an order may be for; a word that is none of these gets no rule of its own, so it is refused and never guessed at
+ORDER_KINDS = ('ring', 'bracelet', 'pendant', 'necklace', 'earrings', 'brooch', 'cufflinks', 'tie_bar', 'head_ornament')
+# a head ornament says which one it is (Order.piece_type): what the longest side means differs, so none is guessed.
+# (lowest, highest) mm of that side on museum pieces (V&A tiaras O152938 O102306 O120604 O115136 O72800, combs O77769
+# O77572 O156667, hairpins O1484420 O1360678 O41066; agent/skills/other_pieces.md). None: no source gives one.
+HEAD_SEEN_MM = {'head_ornament.tiara': (160.0, 235.0), 'head_ornament.crown': None, 'head_ornament.comb': (92.0, 121.0),
+                'head_ornament.hairpin': (70.0, 165.0), 'head_ornament.tikka': None, 'head_ornament.passa': None,
+                'head_ornament.hilal': None}
+
+# pieces held to another kind's rules (Order.piece_type): what of the piece those rules do not look at
+KIND_REMARKS = {
+    'bracelet.armlet': 'armlet: signed off as a rigid band; take the measure round the arm where it sits, never the wrist',
+    'bracelet.hand_chain': 'hand chain: signed off as a bracelet; the finger ring and the wrist-to-finger length are not '
+                           'checked, take both on the hand',
+    'bracelet.belt': 'belt: signed off as a bracelet; the buckle\'s hold on its strap and its pull are not checked',
+    'ring.toe': 'toe ring: signed off as a ring; measure the toe, and leave it open behind so that it fits',
+    'brooch.bodice': 'bodice ornament: signed off as a brooch with one pin; a long one needs sewing loops as well, which '
+                     'are not checked',
+}
+
+
 @dataclass(frozen=True)
 class Order:
-    kind: str                                 # ring | bracelet | pendant | necklace | earrings
+    kind: str                                 # one of ORDER_KINDS
     karat: str = '18k'
     colour: str = 'yellow'
     bodies: int = 1                           # castings in the file: an earring pair is 2
@@ -89,6 +112,15 @@ class Order:
     piece_type: str | None = None   # 'earring.hoop': length_mm is then its outer diameter, not its height
 
     def __post_init__(self):
+        if self.kind in NOT_MADE:
+            raise ValueError(not_made(self.kind))
+        if self.kind not in ORDER_KINDS:
+            near = difflib.get_close_matches(str(self.kind), ORDER_KINDS, 1)
+            raise ValueError(f'kind {self.kind!r}: ' + (f'did you mean {near[0]!r}? ' if near else '')
+                             + f'one of {", ".join(ORDER_KINDS)}')
+        if self.kind == 'head_ornament' and self.piece_type not in HEAD_SEEN_MM:
+            raise ValueError(f'a head ornament says which it is (Order.piece_type), not {self.piece_type!r}: one of '
+                             f'{", ".join(HEAD_SEEN_MM)}')
         if self.joint is not None and self.joint not in joint.KINDS:
             raise ValueError(f'joint {self.joint!r}: one of {joint.KINDS}')
         if self.style is not None and self.style not in split.MOVING:
@@ -489,7 +521,7 @@ def rules_version() -> str:
 
 def size_failures(order: Order, gate) -> list[str]:
     """A hung piece with no ordered size, or one the gate could not measure, is not signed off."""
-    if order.kind in ('pendant', 'necklace', 'earrings') and order.length_mm is None:
+    if order.kind in ('pendant', 'necklace', 'earrings', 'head_ornament') and order.length_mm is None:
         return ['size: not measured: the order has no size (Order.length_mm)']
     return [f'size: not measured: {r.reason}' for r in gate.results
             if r.name.endswith('.length') and r.status == 'warn' and r.value is None]
@@ -516,6 +548,39 @@ def dress_failures(order: Order, sent: trimesh.Trimesh) -> list[str]:
     got = [float(np.ptp(p.bounds, 0)[:2].max()) for p in parts]
     return [f'size: {g:.2f} mm, ordered {order.length_mm:.1f}: {g - order.length_mm:+.2f} mm off'
             for g in got if abs(g - order.length_mm) > DRESS_TOL_MM]
+
+
+def kind_remarks(order: Order) -> list[str]:
+    """What the bench is told about a head ornament, or about a piece held to another kind's rules. Remarks, not
+    refusals: the ranges are what museum pieces measure, not what a body allows, and nothing sourced says more."""
+    if order.kind != 'head_ornament':
+        return [KIND_REMARKS[order.piece_type]] if order.piece_type in KIND_REMARKS else []
+    name, seen, mm = order.piece_type.split('.')[1], HEAD_SEEN_MM[order.piece_type], order.length_mm
+    said = [f'{name}: how it is held (loops, a bought comb or pins, a chain and hook) is not checked: ask and fit']
+    if seen is None:
+        said.append(f'{name}: no sourced size range, the ordered size is taken as it is')
+    elif mm is not None and not seen[0] <= mm <= seen[1]:
+        said.append(f'{name}: {mm:.0f} mm ordered, museum pieces measure {seen[0]:.0f} to {seen[1]:.0f}: measure the head')
+    if name == 'comb':
+        said.append('comb: teeth are better bought or hard sheet, soldered on; where cast and the photo leaves the size '
+                    f'open, about 1.5 mm at the root to {COMB_TOOTH_MM} mm near a rounded tip (our choice; {COMB_TOOTH_MM} '
+                    'mm is the free-wire floor, knowledge wax_printed_minimums, grade C)')
+    return said
+
+
+# a comb's tooth is a long free wire: the floor of knowledge/decisions/casting.yaml wax_printed_minimums (grade C)
+COMB_TOOTH_MM = 1.0
+
+
+def tooth_remarks(order: Order, table: dict) -> list[str]:
+    """A comb's thinnest place under the free-wire floor, told on the sheet and not refused: the measure does not know a
+    tooth from another part, and castability's own floor still refuses. table: machines.table of the written file."""
+    measures = table['measures'] if order.piece_type == 'head_ornament.comb' else None
+    found = [measures[q]['mm'] for q in ('wall', 'wire') if measures.get(q)] if measures else []
+    if not found or min(found) >= COMB_TOOTH_MM:
+        return []
+    return [f'comb: thinnest place {min(found):.2f} mm, under the {COMB_TOOTH_MM} mm free-wire floor (knowledge '
+            'wax_printed_minimums, grade C): if it is a tooth, it may bend; ask before casting it this fine']
 
 
 def casting_failures(cast: dict) -> list[str]:
@@ -672,6 +737,7 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         density = weight.density(order.karat, order.colour)
         remarks = (*remarks, *check_cache.Kept(out_dir.with_name(out_dir.name + '.checks'))(
             'bearings', (metal, as_set, stones, density), lambda: claws.bearing_remark(as_set, metal, stones, density)))
+    remarks = (*remarks, *kind_remarks(order))
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
     print(seen_by)
     # the early check, on the built mesh: the written file is judged below
@@ -744,12 +810,11 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         """What the sheet says that only the written file can tell."""
         if cut:             # by the castings: the whole is never poured, and measuring it here takes 16 GB at 4 million facets
             return [f'part {name}: {line}' for name, _, cast, table, (refused, told) in own_files()
-                    for line in (machines.said(table), *taper_lines(cast), *refused, *told)]
+                    for line in (machines.said(table), *tooth_remarks(order, table), *taper_lines(cast), *refused, *told)]
         written = trimesh.load(stl)
         cast, _, made = measured(written)
         refused, told, _ = pegs(metal, written, placed)
-        return [machines.said(made), *taper_lines(cast), *refused, *told]
-
+        return [machines.said(made), *tooth_remarks(order, made), *taper_lines(cast), *refused, *told]
 
     named = ([(n, *np.reshape(m.bounding_box(), (2, 3))) for n, m in assembly.parts] if assembly is not None
              else [(n, *m.bounds) for n, m in parts])         # for a refusal to say which part
