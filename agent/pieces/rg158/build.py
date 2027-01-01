@@ -77,7 +77,7 @@ RIBBON_T = 0.95                                 # its outline's height to its un
 LIP = 0.23                                      # the border over the seats' face, one height all round: 0.06 to 0.11 over the girdles
 SCALLOP = (0.05, 0.11)                          # photo: above and below every stone one smooth hollow from bead to bead, a single arc so wide at least
 BORDER = 0.10                                   # and at most; where it is widest the flat border beside it is no narrower than this
-TONGUE, TONGUE_SIDE = 0.17, 0.12                 # half the metal left at every bead; between the two beads of a seam the cut is back over this way
+TONGUE, TONGUE_SIDE = 0.21, 0.12                 # half the metal left at every bead; between the two beads of a seam the cut is back over this way
 SCALLOP_EDGE = 0.05                             # its upper edge is this soft
 RIM_ROUND = 0.10                                # the border's outer edge
 BESIDE = (0.19,) * 6, (0.18, 0.18, 0.18, 0.13, 0.11, 0.17)      # metal above and below every girdle, less where the photo looks past it
@@ -459,7 +459,7 @@ def band(cam) -> Slab:
         far = np.min([np.linalg.norm(q + [t, 0.0] - tip, axis=1) for t in (0.0, TURN)], axis=0)
         k = np.clip((ROLL_OVER[1] - far) / (ROLL_OVER[1] - ROLL_OVER[0]), 0, 1)
         return k * k * (3 - 2 * k)
-    return Slab(HEAD, Outline(soft), -T + SPARE, 0.0,
+    return Slab(HEAD, Outline(soft), -T + SPARE, 2 * SPARE,
                 lambda q: FINGER_EDGE + (LOW_ROLL - FINGER_EDGE) * near(q), arm_edge, (0.0, TURN), ends)
 
 
@@ -594,7 +594,7 @@ def hollow(cam, face: Arch, line, k: int) -> m3d.Manifold:
     rim, middle = seats.RULES['cone_rim_ratio'] * d / 2, seats.girdle_level('round', d)
     u = np.sin(np.linspace(0, np.pi / 2, 14))
     low = np.array([[rim - 0.01 * (d / 2 + SEAT_ROOM - rim) / middle, -0.01]])
-    top, turned = LIP - SCALLOP_EDGE * np.sin(np.radians(65)), np.radians(np.linspace(8, 65, 7))
+    top, turned = LIP - SCALLOP_EDGE * np.sin(np.radians(65)), np.radians(np.linspace(3, 65, 7))
     ring = [(np.full(360, low[0, 0]), low[0, 1])] + [(d / 2 + SEAT_ROOM + x * wide, middle + (top - middle) * (1 - np.sqrt(max(1 - x * x, 0)))) for x in u]
     ring += [(ring[-1][0] + SCALLOP_EDGE * (1 - np.cos(a)), top + SCALLOP_EDGE * np.sin(a)) for a in turned]
     ring.append((ring[-1][0] + .3, LIP + .3))
