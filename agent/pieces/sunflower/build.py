@@ -712,6 +712,8 @@ def bud(light: bool = False) -> list:
         R, z = (1.28 + STAND) * np.sin(np.radians(q)), (1.30 + STAND) * np.cos(np.radians(q))
         grains += [at(R, np.float64(p0 + 2 * np.pi * i / k), np.float64(z)) for i in range(k)]
     parts += beads(grains, .25)
+    s = np.linspace(0, 2 * np.pi, 240, endpoint=False)                 # hidden: a collar under the lowest grains, or the edge is as thin as their rounds
+    parts.append(flat_wire(at(np.float64(1.28), s, np.full(240, -.25)), at(np.float64(1.28), s, 0 * s) * .19 / 1.28 - c * .19 / 1.28, 0 * at(1.28, s, 0 * s) + .24 * n, closed=True))
     ax = np.array([[1., 0, 0], [0, 1., 0], [0, 0, 1.]])
     for x, z, ys in ((7.85, 10.12, (-1.08, 0, 1.08)), (7.18, 10.72, (-.56, .56)), (6.52, 11.20, (0,))):
         for y in ys:
