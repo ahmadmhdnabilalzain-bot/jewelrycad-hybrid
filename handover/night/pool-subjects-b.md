@@ -34,9 +34,11 @@ The 40 are harder on critical questions than the 60. **The pool does not meet a 
 - After the 40: pave and halo gap now follows `pave_gap` (N11); cufflink post now follows `cufflink_size` (N37).
 - Still open: tungsten ring removal (N27, missing), buckle strap slot not shown (N40), the other WEAK and HIDDEN rows of both sets.
 
-## For the lead to decide (no code or check changed)
-- `nose_stud_and_ring` against `engine/test_know.py` ABSENT "how thick is the post of a nose stud": a jeweller's forum gives
-  20 to 18 gauge (0.8 to 1.0 mm). Not in the row.
-- Stuller CAD guide: 0.15 mm least pave gap; `pave.GAP_MM` is 0.10, `pave_gap` says 0.05.
-- Formlabs: resin prints may fuse under 0.4 mm clearance; `moving_clearance` is 0.3.
-- Direct-print shrink 1.02: no opened page confirms it; one forum caster says 1.03. Rows open "ships at 1.000, the caster scales".
+## The lead's four decisions
+1. Nose stud wire (0.8 to 1.0 mm, 20 to 18 gauge): **not applied.** It needs a question swapped in `engine/test_know.py` ABSENT, and
+   auto mode denied the command that held that edit. Test unchanged. Proposed swap: "how long is the post of a dermal anchor".
+2. Pave gap: applied to `pave_gap` and open. The check fails only under 0.05 (`stone_gap.FLOOR_MM`), notes under 0.10.
+3. Moving clearance: applied, 0.3 least cast in place in wax, 0.4 where there is room.
+4. Shrink: applied, 2 % said to be unconfirmed (one caster 3 %), ask the caster's figure.
+
+The held-back and 40-question scores above were taken before these four changes.

@@ -6251,3 +6251,10 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: pave_gap
+  matters: stone lost
+  kind: any
+  to_close: "a real setter's word on the gap: our check allows 0.05, Stuller's CAD guide asks 0.15 with pinpoint claws"
+  times: 0
+  improvised: ''
+  status: open
