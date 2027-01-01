@@ -85,7 +85,7 @@ class Sheet:
             w = pitch * .52
             self.lay(w - np.minimum(d, 1.), base + rise * np.sqrt(np.clip(1 - (d / w) ** 2, 0, 1)), .07, .05)
 
-    def bead(self, at, r, base=.1, rings=()):
+    def bead(self, at, r, base=.35, rings=()):
         rr, *_ = self.oval(at, (r, r), 0, base, r * .95, .5)
         for q in rings:
             self.h -= .09 * np.clip(1 - ((rr * r - q) / .08) ** 2, 0, 1)
@@ -102,32 +102,34 @@ def _arc(at, r, a, b, n=7, flat=1.):
 @lru_cache(4)
 def unit(horn_stone: bool = False, step: float = STEP) -> Sheet:
     s = Sheet(step)
+    fade = np.clip((16.5 - s.Y) / 4, 0, 1)
+    s.h += fade * (.55 + .45 * np.cos(2 * np.pi * (s.X - 3.6) / PITCH * 2))      # two swells a head: horns and eyes
     # feathered collars: behind the ribbed leaf, behind each horn
-    s.plumes(_arc((1.2, 0), 1.5, 90, 270)[::-1], _arc((1.3, 0), 2.9, 90, 270)[::-1], .36, .25, .35)
-    s.plumes(_arc((3.3, 4.7), 3.3, 265, 95), _arc((3.3, 4.7), 4.5, 262, 98), .40, .2, .4, .0)
+    s.plumes(_arc((1.2, 0), 1.5, 90, 270)[::-1], _arc((1.3, 0), 3.2, 90, 270)[::-1], .36, .6, .4)
+    s.plumes(_arc((3.3, 4.7), 3.3, 272, 70), _arc((3.2, 4.7), 5.0, 266, 76), .40, .5, .45, .0)
     # the flank: a lobed leaf, a C volute with fronds, beads
-    for dy, turn in ((-1.05, 14), (1.05, -14)):
-        r, u, v = s.oval((2.9, 10.2 + dy), (2.5, 1.15), turn, .15, 1.0, .5, egg=-.15)
+    for dy, turn in ((-1.35, 15), (1.35, -15)):
+        r, u, v = s.oval((2.9, 10.3 + dy), (2.9, 1.45), turn, .5, 1.1, .5, egg=-.15)
         s.h -= .12 * (r < .8) * np.clip(1 - (v / .1) ** 2, 0, 1)
         for k in (-.9, 0, .9):
             s.h -= .10 * (r < .75) * np.clip(1 - ((u - k + .7 * np.abs(v)) / .09) ** 2, 0, 1)
-    s.oval((3.7, 10.2), (2.2, .62), 0, .5, .8, .5, egg=.3)
+    s.oval((3.9, 10.3), (2.5, .75), 0, .9, .85, .5, egg=.3)
     for dy in (-.25, 0, .25):
         s.groove([(2.0, 10.2 + dy * 1.3), (3.6, 10.2 + dy), (5.3, 10.2 + dy * .3)], .07, .1)
-    s.cord([(6.6, 13.3), (4.3, 12.6), (1.9, 13.4), (1.3, 15.3), (2.6, 16.9), (4.5, 16.4), (4.8, 14.9), (3.7, 14.4)], (.45, .95, 1.0, .9, .75, .6, .75), (.1, .25, .5), .95, hollow=.35)
+    s.cord([(6.6, 13.3), (4.3, 12.6), (1.9, 13.4), (1.3, 15.3), (2.6, 16.9), (4.5, 16.4), (4.8, 14.9), (3.7, 14.4)], (.6, 1.1, 1.2, 1.1, .9, .65, .75), (.4, .5, .6), 1.05, hollow=.35)
     s.bead((3.75, 14.9), .62, .5)
-    for k, (x, y) in enumerate(((5.9, 16.5), (6.9, 15.2), (7.6, 13.7))):
-        s.oval((x, y), (1.1, .62), -40 - 12 * k, .15, .75, .5, egg=.2)
-    for at, r in (((6.1, 8.9), .62), ((6.4, 11.5), .72), ((8.6, 15.2), .85), ((.1, 9.1), .5), ((-.3, 12.1), .5)):
+    for k, (x, y) in enumerate(((5.8, 16.6), (7.0, 15.4), (7.5, 13.9))):
+        s.oval((x, y), (1.5, .8), -40 - 12 * k, .4, .85, .5, egg=.2)
+    for at, r in (((6.4, 8.9), .8), ((6.7, 11.9), .95), ((9.0, 15.9), 1.05), ((.0, 9.2), .6), ((-.4, 12.0), .7), ((12.6, 14.9), .7), ((11.3, 16.3), .6), ((7.4, 10.4), .5)):
         s.bead(at, r)
     # the spiral beyond the eye
-    s.cord([(8.3, 11.3), (9.7, 11.3), (11.3, 11.9), (11.6, 13.4), (10.3, 14.2), (9.2, 13.4), (9.8, 12.6)], (.35, .6, .75, .75, .6, .5), (.1, .4), .8, hollow=.3)
+    s.cord([(8.3, 11.3), (9.7, 11.3), (11.3, 11.9), (11.6, 13.4), (10.3, 14.2), (9.2, 13.4), (9.8, 12.6)], (.5, .8, .95, .95, .75, .55), (.4, .6), .9, hollow=.3)
     s.bead((10.25, 13.1), .55, .45)
     # the eye: lashes on the beak's side, lid, a cross-hatched almond
     e, turn = (9.7, 7.9), 24
     rot = lambda p: (e[0] + p[0] * np.cos(np.radians(turn)) - p[1] * np.sin(np.radians(turn)), e[1] + p[0] * np.sin(np.radians(turn)) + p[1] * np.cos(np.radians(turn)))
     ring = lambda rx, ry, a, b: [rot((rx * np.cos(np.radians(t)), ry * np.sin(np.radians(t)))) for t in np.linspace(a, b, 9)]
-    s.plumes(ring(3.3, 2.3, -125, 65), ring(4.3, 3.35, -120, 62), .38, .25, .4, .03)
+    s.plumes(ring(3.3, 2.3, -140, 75), ring(4.5, 3.6, -135, 72), .38, .5, .45, .03)
     u, v = s._turned(e, turn)
     lens = lambda a, b: (1 - np.hypot(u / a, v / b * (1 + .35 * np.clip(np.abs(u / a), 0, 1) ** 3))) * b
     s.lay(lens(3.35, 2.35), .55 + .35 * np.clip(lens(3.35, 2.35) / .3, 0, 1) ** .5)
