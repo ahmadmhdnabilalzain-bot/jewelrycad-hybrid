@@ -67,6 +67,12 @@ def _one_body(name: str, solid: m3d.Manifold) -> m3d.Manifold:
     return bodies[0]
 
 
+# where touching granules shut a pocket of .1 to .2 mm behind a pinhole, and its rim stood as a film of no thickness: each is filled
+# from inside (radius .15). The right half's was the tip of a cut granule, standing up as a sheet: one whole small granule takes its place. Found by castability.paper_skins on the written castings
+PLUGS = {'left': [(-25.71, -8.04, 31.89, .15), (-25.04, -7.11, 29.5, .15), (-24.79, -6.37, 28.41, .15), (-24.38, -3.22, 25.97, .15), (-24.51, -.73, 25.25, .15)],
+         'right': [(27.56, -7.36, 36.97, .244)]}
+
+
 def castings() -> list[tuple[str, m3d.Manifold]]:
     """The four castings by name, each one closed body."""
     front = {name: _tilted(seats.trimesh_to_manifold(mesh)) for name, mesh in clasp.parts(CLASP_STEP).items()}
@@ -74,6 +80,7 @@ def castings() -> list[tuple[str, m3d.Manifold]]:
     out = []
     for name in ('left', 'right', 'pin_front', 'pin_rear'):
         solids = [made[name] for made in (front, back) if name in made]
+        solids += [m3d.Manifold.sphere(r, 24).translate(at) for *at, r in PLUGS.get(name, ())]
         out.append((name, _one_body(name, m3d.Manifold.batch_boolean(solids, m3d.OpType.Add))))
     return out
 
