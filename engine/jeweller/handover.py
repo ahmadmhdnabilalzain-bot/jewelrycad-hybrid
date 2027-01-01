@@ -118,7 +118,7 @@ def pack(script: Path, photo: Path, out: Path, light: bool = False) -> None:
                         for i, (_, m) in enumerate(getattr(piece, group)) if 'metal' in m.metadata},
              'assembly': None if linked is None else {
                  'kind': linked.kind, 'size_mm': linked.size_mm, 'target_mm': linked.target_mm, 'links': linked.links,
-                 'joints': linked.joints, 'castings': linked.castings,
+                 'joints': linked.joints, 'castings': linked.castings, 'soldered': linked.soldered,
                  'hinges': [{'motion': asdict(h.motion), 'moves': h.moves, 'removed': h.removed,
                              'pressed': [n for n, _ in h.pressed], 'mouth_at': h.mouth_at, 'mouth_mm': h.mouth_mm}
                             for h in linked.hinges],
@@ -235,6 +235,7 @@ def unpack(folder: Path, photo_size: tuple[int, int]) -> Piece:
                        'notes': [str(n)[:500] for n in linked['notes']], 'heads': {str(h)[:80] for h in linked['heads']}}
             linked = model.Piece(**linked | {'links': [tuple(x) for x in linked['links']],
                                              'joints': [(str(a), str(b), tuple(map(float, c))) for a, b, c in linked['joints']],
+                                             'soldered': [(str(a), str(b)) for a, b in linked['soldered']],
                                              'hinges': hinges, 'closures': declared,
                                              'castings': tuple(tuple(map(str, c)) for c in linked['castings'])},
                                  **{g: [(n, seats.trimesh_to_manifold(m)) for n, m in b] for g, b in bodies.items()})
