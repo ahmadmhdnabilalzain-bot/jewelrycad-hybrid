@@ -23,11 +23,11 @@ COLLAR_D, COLLAR_T = 2.6, 0.4                  # wider than a ring is open: a st
 COLLAR_AT = (-6.2, -3.1, 0.0, 3.1, 6.2)       # mm along a rail, between the strands
 STRAND_AT = (-4.7, -1.55, 1.55, 4.7)          # mm along a rail, left strand first
 POST_AT = 6.3                                 # mm along a rail: the posts that carry it
-STONE_L, STONE_W = 4.1, 3.3                   # photo: the three cabochons, long axis across the box
+STONE_L, STONE_W = 4.0, 3.0                   # photo _1: 3.9 by 2.9, long axis across the box, gold all round them
 STONE_AT = (-4.0, 0.0, 4.0)
 BOX_HALF = (6.4, 2.8)
 FLOOR_Z, FACE_Z, LIP_Z = -2.1, 1.4, 2.5                # the box; where its frame begins; the frame's top
-FIELD_Z, SEAT_Z = 2.35, 1.91                           # the gold that fills a cell round its ruby, over the stone's edge; its bed
+FIELD_Z, SEAT_Z = 2.0, 1.6                             # the sunk gold round a ruby, over its edge; its bed
 SLOT_HALF_X, SLOT_Z = 2.4, (-1.5, 0.15)        # the tongue's cavity
 DRAIN_Y = (0.6, 1.8)                          # its way out through the floor, past the tongue's end (0.05 when shut)
 # The box is a shell, cored from the wrist side: as a block it counted 16 feeders on one reading and 17 on the next.
@@ -146,7 +146,7 @@ def _ruby_box() -> m3d.Manifold:
     body = [_box((-hx, hx), (-hy, hy), (FLOOR_Z, FACE_Z))]
     frame = _box((-hx, hx), (-hy, hy), (FACE_Z - 0.01, LIP_Z))
     for x in STONE_AT:
-        frame -= _box((x - 1.7, x + 1.7), (-2.1, 2.1), (FIELD_Z, LIP_Z + 0.1))
+        frame -= _box((x - 1.75, x + 1.75), (-2.25, 2.25), (FIELD_Z, LIP_Z + 0.1))
     body += [frame, *_rail(BOX.rail_y, hy - 0.4)]
     body += _knob(-7.2, 0.6, 1.0) + _knob(7.2, 0.6, 1.0)
     solid = _union(body)

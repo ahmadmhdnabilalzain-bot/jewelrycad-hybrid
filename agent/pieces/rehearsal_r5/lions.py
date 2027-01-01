@@ -29,6 +29,7 @@ WEB = .3                     # from the middle between two heads to where their 
 SILL_UP = .45                 # how much higher than the feet touch: the bar between two heads at the wrist is over 0.65 everywhere
 BLUR = .02                   # over the grid at the end: .036 rolled the ridges too
 VALLEY = .07                 # radius of every valley's floor: unseen, and wide enough for a printer (0.17 at half depth, before 0.11)
+THIN_FROM = (1.6, -1.6)       # along, up: where a light head's wall begins to thin, over 1.2 mm
 FACETS_MM = .001            # facets that leave the skin by less are merged
 
 
@@ -313,8 +314,8 @@ def sill() -> m3d.Manifold:
 
 
 @lru_cache(4)
-def cavity(wall: float) -> m3d.Manifold:
-    """The hollow of a head: its skin `wall` further in, open behind to the rail and below to the wrist, and open to its
+def cavity(full: float, thin: float) -> m3d.Manifold:
+    """The hollow of a head: its skin `full` further in, running out to `thin` past THIN_FROM, open behind to the rail and below to the wrist, and open to its
     twin's hollow: two walls back to back would be one lump."""
     c = clay(plain=True)
     inside = c.f < 0
@@ -327,6 +328,8 @@ def cavity(wall: float) -> m3d.Manifold:
     inside[:, :low] = inside[:, low:low + 1]                                              # below it is open
     inside[:, :, :twin] = inside[:, :, twin:twin + 1]
     deep = distance_transform_edt(np.pad(inside, ((0, 0), (pad, 0), (pad, 0)), 'edge')) * STEP
+    run = [np.clip((c.p[..., k] - THIN_FROM[k]) / 1.2, 0, 1) for k in (0, 1)]              # no step: it left notches where it met the rail's hollow
+    wall = full + (thin - full) * np.prod([t * t * (3 - 2 * t) for t in run], 0)
     f, on = gaussian_filter(wall - deep[pad - ring:, pad:, pad:], .12 / STEP), 9
     m = _solid(np.concatenate([np.repeat(f[2:3], on, 0), f[2:]]))         # on through the head's back: ending at it leaves a film
     return m.translate(((2 - on) * STEP, 0, 0)) - sill()
