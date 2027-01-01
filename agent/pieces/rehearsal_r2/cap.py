@@ -1,49 +1,60 @@
-"""The cast cap above the bird: loop, collar with its blue band, waisted neck, hollow flower, cupped leaves, ledge, three ears.
+"""The cast cap above the bird: loop, collar with its blue band, waisted neck, hollow flower, cupped leaves, two twigs, three ears.
 
+Modelled as one clay (bench.forms), so that loop, twigs, ears and leaves run into each other with soft joins, as in the photo.
 Read on the photo at five times the shown size: `at(x, y)` takes the pixels of that crop (it starts at shown 680, 120).
-A leaf is 0.8 mm wide, so it is no bent sheet but a full body with a hollow scooped out of its face: the rim is thin and
-casts. Depths (z) cannot be read from one front photo: they are decisions. The hidden back repeats the front.
+Depths (z) cannot be read from one front photo: they are decisions. The hidden back repeats the front.
 """
 from __future__ import annotations
 
+from functools import cached_property
+
 import manifold3d as m3d
 import numpy as np
-from scipy.interpolate import CubicSpline, PchipInterpolator
-from shapely.geometry import Point, Polygon
+from scipy.interpolate import CubicSpline, PchipInterpolator, RectBivariateSpline
+from scipy.spatial import cKDTree
+from shapely.geometry import MultiPoint, Point
 
-from bench.solids import joined as union
+import body
+import seats
+from bench import forms
+from bench.forms import Ball, Half, Limb, Shape, Stroke
 from frame import length, mm
 
 CROP = (680.0, 120.0, 250 / 1300)                         # the crop's corner in shown px, and shown px per crop px
+STEP = 0.04                                               # mm, the clay's grid
 AXIS_U = 808
-BALL = 48                                                 # facets round a leaf: 7.5 degrees each, on 0.2 mm that is under 0.001
-LOOP_HALF_Z = 0.7                                         # decision: a flat plate 1.4 mm thick
-LOOP = [(408, 565), (420, 655), (450, 730), (482, 785), (496, 822), (496, 850), (856, 850), (856, 822), (866, 785),
-        (888, 730), (906, 655), (910, 565)]               # the plate's sides, one line from the ring into the neck
-LOOP_TOP = ((659, 562), 251)                              # the round upper half
 LOOP_C, LOOP_HOLE_R = (807.5, 228.8), 19.5                # shown px: the opening
+LOOP_TOP = ((659, 562), 251)                              # crop px: the round upper half
+LOOP_SIDES = [(408, 565), (420, 655), (450, 730), (482, 785), (494, 822), (490, 875), (862, 875), (858, 822), (868, 785),
+              (888, 730), (906, 655), (910, 565)]         # one line from the ring into the neck
+LOOP_HALF_Z, LOOP_ROLL = 0.85, 0.60                       # thickest in the middle of the ring, worn soft to both edges
 NECK = [(303, 35), (312, 37.5), (322, 44), (334, 52), (348, 58), (364, 62), (382, 63), (396, 52)]        # (shown v, half width px)
 NECK_Z = 0.70                                             # its plan is oval
-# the open flower: its lip as seen, its middle, how much smaller it is at its root, and how far it stands out
-LIP = [(545, 1345), (500, 1290), (470, 1225), (466, 1170), (490, 1110), (550, 1064), (630, 1046), (708, 1058), (768, 1105),
-       (800, 1170), (808, 1240), (796, 1300), (762, 1350), (655, 1385)]
-FLOWER_AT, FLOWER_ROOT, FLOWER_OUT, LIP_WIDE = (640, 1215), 0.72, 1.25, 20
-STAMEN = [((652, 1165), 24, 0.10), ((648, 1235), 38, 0.62), ((650, 1300), 42, 0.80), ((655, 1345), 30, 0.55)]     # place, half width, out
-# leaves: rows of (place, half width across, how far its face stands before the neck's middle plane), from the root to the tip
-LEAVES = {
-    'left outer': [((545, 1372), 40, 1.70), ((430, 1345), 70, 1.55), ((345, 1270), 88, 1.40), ((312, 1185), 74, 1.45), ((292, 1112), 34, 1.75)],
-    'left inner': [((565, 1375), 30, 2.10), ((490, 1330), 48, 2.20), ((425, 1268), 56, 2.20), ((372, 1205), 48, 2.25), ((345, 1165), 26, 2.40)],
-    'right inner': [((765, 1378), 30, 2.10), ((838, 1330), 54, 2.15), ((900, 1262), 66, 2.15), ((935, 1195), 58, 2.20), ((945, 1150), 30, 2.40)],
-    'right outer': [((870, 1375), 40, 1.70), ((985, 1315), 60, 1.60), ((1050, 1230), 62, 1.45), ((1060, 1150), 52, 1.50), ((1040, 1088), 28, 1.75)],
-}
-RIM, SCOOP = 0.11, 0.50                                   # mm: a leaf's rim, and how deep its hollow goes
-LEDGE_LEFT = [(158, 1428), (236, 1412), (330, 1388), (470, 1372), (640, 1392), (640, 1480), (560, 1486), (420, 1494), (168, 1502)]
-LEDGE_RIGHT = [(655, 1392), (800, 1392), (905, 1378), (1010, 1322), (1100, 1296), (1172, 1292), (1206, 1330), (1186, 1382), (1070, 1428),
-               (900, 1452), (780, 1470), (655, 1480)]
-LEDGE_HALF_Z, EAR_HALF_Z = 0.85, 0.44
+# the flower: one petal curled forward like a shell. Its lip from the lower left over the top to the lower right, each point
+# with how far it stands out and the sheet's half thickness there: by hand uneven, thinning to both ends
+LIP = [(552, 1352, 1.75, .13), (503, 1292, 2.10, .15), (472, 1225, 2.34, .16), (468, 1165, 2.52, .17), (494, 1108, 2.68, .18),
+       (552, 1066, 2.80, .19), (632, 1047, 2.84, .19), (706, 1060, 2.76, .18), (766, 1106, 2.66, .18), (799, 1172, 2.50, .17),
+       (806, 1240, 2.36, .16), (790, 1302, 2.08, .15), (752, 1356, 1.72, .13)]
+PETAL = [(0.50, 1.20), (0.74, 0.62), (0.90, 0.26), (1.00, 0.04), (1.075, 0.06)]      # from wall to lip: size against the lip, mm behind it
+PETAL_AT, PETAL_ROOM = (640, 1222), ((642, 1225, 2.15), (0.86, 1.02, 1.08))         # its middle; the hollow that runs back to the wall
+BUD = [(645, 1170, 1.25, .13), (646, 1218, 1.95, .20), (648, 1275, 2.45, .28), (651, 1325, 2.72, .27), (652, 1352, 2.78, .17)]
+# leaves, root to tip: place, half width across (crop px), how far the middle stands out (mm); then how much more its left and
+# right rims stand out. No two are alike, the tips bend outward
+LEAVES = [
+    ([(548, 1376, 44, 1.55), (440, 1352, 72, 1.45), (352, 1282, 86, 1.35), (306, 1190, 64, 1.48), (284, 1110, 10, 1.90)], .34, .26),
+    ([(566, 1378, 32, 2.00), (492, 1336, 50, 2.10), (428, 1272, 56, 2.08), (376, 1208, 42, 2.20), (338, 1152, 8, 2.60)], .24, .32),
+    ([(762, 1380, 32, 2.00), (836, 1334, 54, 2.06), (898, 1266, 64, 2.02), (934, 1196, 50, 2.16), (958, 1136, 9, 2.60)], .36, .22),
+    ([(868, 1380, 42, 1.55), (980, 1320, 60, 1.48), (1046, 1236, 60, 1.38), (1062, 1152, 44, 1.50), (1030, 1080, 9, 1.95)], .22, .30),
+]
+LEAF_R, LEAF_RIM = 0.16, 0.20                             # mm: half the sheet's thickness in the hollow and at its raised rim
+# the two twigs the leaves grow from, cut off round: middle line with its radius in mm; the ends' planes
+TWIGS = [([(120, 1462, .31), (230, 1456, .33), (350, 1440, .35), (480, 1432, .40), (640, 1438, .48)], ((166, 1460), (-1.0, .08))),
+         ([(655, 1440, .48), (800, 1438, .42), (920, 1410, .36), (1030, 1368, .36), (1130, 1338, .38), (1230, 1318, .38)], ((1188, 1327), (1.0, .18)))]
+TWIG_Z = 0.34                                             # mm before and behind the middle: a pair, one per face
 EYES = {'left': ((733, 437), 34, 14), 'middle': ((810, 408), 38, 17), 'right': ((896, 428), 34, 14)}      # shown px: middle, outer, hole
-WEBS = {'left': [(150, 1470), (470, 1470), (478, 1600), (120, 1640)], 'middle': [(480, 1440), (870, 1440), (868, 1560), (490, 1560)],
-        'right': [(915, 1430), (1160, 1370), (1262, 1470), (1292, 1590), (950, 1620)]}      # each ear is one plate with the ledge
+ROOTS = {'left': [(178, 1452), (440, 1446)], 'middle': [(510, 1432), (850, 1432)], 'right': [(925, 1420), (1182, 1345)]}    # where each ear leaves its twig
+EAR_HALF_Z, EAR_ROLL = 0.44, 0.36
+SOFT, CRISP = 0.28, 0.14                                  # mm of blend: where forms grow out of each other, and where one lies on another
 
 
 def at(x: float, y: float, z: float = 0.0) -> np.ndarray:
@@ -55,33 +66,135 @@ def px(n: float) -> float:
     return length(n * CROP[2])
 
 
-def polygon(points) -> Polygon:
-    return Polygon([at(*p)[:2] for p in points])
+def shown(points) -> list:
+    return [(CROP[0] + x * CROP[2], CROP[1] + y * CROP[2]) for x, y in points]
 
 
-def rounded(polygon_: Polygon, r: float) -> Polygon:
-    return polygon_.buffer(-r, quad_segs=24).buffer(2 * r, quad_segs=24).buffer(-r, quad_segs=24)
+class Ringed(body.Pillow):
+    """A domed plate with a round opening: it thins softly to the opening as it does to its outer edge."""
+
+    def __init__(self, outline, hole, half_z: float, roll: float):
+        super().__init__(outline, -half_z, 0.0, half_z, roll, edge=0.12)
+        (u, v), r = hole
+        x, y = (self.lo[k] + np.arange(self.flat.shape[k]) * body.GRID for k in (0, 1))
+        X, Y = np.meshgrid(x, y, indexing='ij')
+        c = mm(u, v)
+        self.flat = np.maximum(self.flat, length(r) - np.hypot(X - c[0], Y - c[1]))
 
 
-def loop_plate(plate) -> m3d.Manifold:
-    """A flat plate with a bevelled rim that thickens where it runs down into the neck."""
+class Sheet:
+    """A curved sheet of varying thickness with round edges, through a grid of (x, y, z, half thickness)."""
+
+    def __init__(self, grid: np.ndarray, fine: float = 0.025):
+        self.grid, self.fine = np.asarray(grid, float), fine
+
+    @cached_property
+    def _points(self) -> tuple:
+        g = self.grid
+        n, m = g.shape[:2]
+        size = [np.linalg.norm(np.diff(g[..., :3], axis=k), axis=-1).sum(k).max() for k in (0, 1)]
+        s, t = (np.linspace(0, k - 1, int(np.ceil(w / self.fine)) + 1) for k, w in zip((n, m), size))
+        q = np.stack([RectBivariateSpline(range(n), range(m), g[..., k], kx=min(3, n - 1), ky=min(3, m - 1))(s, t) for k in range(4)], -1)
+        q = q.reshape(-1, 4)
+        return cKDTree(q[:, :3]), q[:, 3]
+
+    @cached_property
+    def box(self) -> np.ndarray:
+        tree, r = self._points
+        return np.stack([tree.data.min(0) - r.max(), tree.data.max(0) + r.max()])
+
+    def distance(self, p: np.ndarray) -> np.ndarray:
+        """Of the nearest few points the one whose ball reaches furthest: no step where the thickness changes."""
+        tree, r = self._points
+        d, i = tree.query(p, k=6)
+        return (d - r[i]).min(1)
+
+
+def loop() -> Ringed:
     (x, y), r = LOOP_TOP
-    turn = np.linspace(0, np.pi, 60)
-    top = [(x + r * np.cos(a), y - r * np.sin(a)) for a in turn]
-    sides = np.array(LOOP, float)
+    turn = np.linspace(0, np.pi, 40)
+    sides = np.array(LOOP_SIDES, float)
     half = len(sides) // 2
-    line = lambda rows: np.c_[PchipInterpolator(range(len(rows)), rows[:, 0])(np.linspace(0, len(rows) - 1, 40)),
-                              PchipInterpolator(range(len(rows)), rows[:, 1])(np.linspace(0, len(rows) - 1, 40))]
-    ring = [*top, *line(sides[:half]), *line(sides[half:])]
-    solid = plate(polygon(ring), LOOP_HALF_Z, 0.28, 0.40)
-    foot, start = at(0, 850)[1], at(0, 480)[1]
+    fine = lambda rows: PchipInterpolator(range(len(rows)), rows)(np.linspace(0, len(rows) - 1, 24))
+    ring = [*((x + r * np.cos(a), y - r * np.sin(a)) for a in turn), *fine(sides[:half]), *fine(sides[half:])]
+    return Ringed(shown(ring), (LOOP_C, LOOP_HOLE_R), LOOP_HALF_Z, LOOP_ROLL)
 
-    def widen(p):
-        q = np.array(p)
-        k = np.clip((start - p[:, 1]) / (start - foot), 0, 1)
-        q[:, 2] *= 1 + 0.55 * k ** 3 * (4 - 3 * k)
-        return q
-    return solid.refine_to_length(0.12).warp_batch(widen)
+
+def ear(name: str) -> Ringed:
+    """One plate: the ring and the straight flanks it leaves its twig with."""
+    c, r, hole = EYES[name]
+    plate = Point(*c).buffer(r, quad_segs=32).union(MultiPoint(shown(ROOTS[name]))).convex_hull
+    return Ringed(np.array(plate.exterior.coords)[:-1].tolist(), (c, hole), EAR_HALF_Z, EAR_ROLL)
+
+
+def neck() -> Shape:
+    """An oval turned body about the upright."""
+    rows, half = np.array(NECK, float).T
+    y, r = mm(AXIS_U, rows[0])[1], PchipInterpolator(rows, half)
+    x0, low = mm(AXIS_U, 0)[0], mm(0, rows[-1])[1]
+    px_mm = length(1.0)
+
+    def of(p):
+        v = np.clip(rows[0] + (y - p[:, 1]) / px_mm, rows[0], rows[-1])
+        wide = r(v) * px_mm
+        k = np.hypot((p[:, 0] - x0) / wide, p[:, 2] / (wide * NECK_Z))
+        slope = np.hypot((p[:, 0] - x0) / wide ** 2, p[:, 2] / (wide * NECK_Z) ** 2)
+        side = k * (k - 1) / np.maximum(slope, 1e-6)
+        return np.maximum(side, np.maximum(p[:, 1] - y, low - p[:, 1]))
+    w = half.max() * px_mm
+    return Shape(of, np.array([[x0 - w, low, -w * NECK_Z], [x0 + w, y, w * NECK_Z]]))
+
+
+def petal(side: int) -> Sheet:
+    lip = np.array(LIP, float)
+    c = np.array(PETAL_AT, float)
+    rows = []
+    for k, (share, back) in enumerate(PETAL):
+        row = []
+        for x, y, z, r in lip:
+            p = at(*(c + share * (np.array([x, y]) - c)), side * (z - back * (z - 1.0)))
+            row.append([*p, r + 0.05 * (1 - k / (len(PETAL) - 1))])
+        rows.append(row)
+    return Sheet(rows)
+
+
+def leaf(rows, left: float, right: float, side: int) -> tuple[Sheet, Limb]:
+    """(the cupped sheet, the flesh behind its lower half that joins it to the cap)."""
+    p = np.array(rows, float)
+    line = CubicSpline(range(len(p)), p[:, :2])
+    s = np.linspace(0, len(p) - 1, 13)
+    middle, way = line(s), line(s, 1)
+    way /= np.linalg.norm(way, axis=1, keepdims=True)
+    across = np.c_[-way[:, 1], way[:, 0]]
+    half, out = (PchipInterpolator(range(len(p)), p[:, k])(s) for k in (2, 3))
+    cup = np.clip(half / half.max(), 0, 1)
+    grid = []
+    for m, a, h, z, k in zip(middle, across, half, out, cup):
+        row = []
+        for c in np.linspace(-1, 1, 9):
+            rim = (left if c * a[0] < 0 else right) * abs(c) ** 2.2 * k
+            row.append([*at(*(m + c * h * a), side * (z + rim)), LEAF_R + (LEAF_RIM - LEAF_R) * abs(c) ** 3])
+        grid.append(row)
+    flesh = Limb([at(x, y, side * (z - 0.42)) for x, y, _, z in rows[:3]], [(max(px(h) * 0.8, .2), .42) for _, _, h, _ in rows[:3]],
+                 side=(0.35, 1.0, 0.0))
+    return Sheet(grid), flesh
+
+
+def clay() -> list:
+    ground = [Stroke(neck())]
+    for points, (end, out) in TWIGS:
+        for side in (1, -1):
+            twig = Limb([at(x, y, side * TWIG_Z) for x, y, _ in points], [r for *_, r in points], side=(0, 0, 1))
+            cut = Half(tuple(at(*end)), (*out, 0.0), twig.box + np.array([[-.5], [.5]]))
+            ground.append(Stroke((Stroke(twig), Stroke(cut, 'keep', 0.10)), blend=SOFT))
+    ground += [Stroke(ear(n), blend=SOFT) for n in EYES]
+    for side in (1, -1):
+        (x, y, z), half = PETAL_ROOM
+        room = Ball(tuple(at(x, y, side * z)), half)
+        ground += [Stroke(form, blend=b) for rows in LEAVES for form, b in zip(reversed(leaf(*rows, side)), (SOFT, CRISP))]
+        ground += [Stroke(petal(side), blend=CRISP), Stroke(room, 'cut', CRISP), Stroke(petal(side), blend=0.03)]
+        ground.append(Stroke(Limb([at(x, y, side * z) for x, y, z, _ in BUD], [r for *_, r in BUD], side=(1, 0, 0)), blend=CRISP))
+    return ground
 
 
 def collar(turned) -> m3d.Manifold:
@@ -92,97 +205,13 @@ def collar(turned) -> m3d.Manifold:
     return turned([(length(r), q) for q, r in zip(fine, PchipInterpolator(v, half)(fine))])
 
 
-def neck(turned) -> m3d.Manifold:
-    rows, half = np.array(NECK, float).T
-    fine = np.linspace(rows[0], rows[-1], 120)
-    body = turned([(length(r), v) for v, r in zip(fine, PchipInterpolator(rows, half)(fine))])
-    x = mm(AXIS_U, 0)[0]
-    return body.translate([-x, 0, 0]).scale([1, 1, NECK_Z]).translate([x, 0, 0])
-
-
-def layer(shape: m3d.CrossSection, z: float) -> m3d.Manifold:
-    return m3d.Manifold.extrude(shape, 0.01).translate([0, 0, z])
-
-
-def horn(points, middle, root: float, low: float, high: float, shrink: float = 0.0, flare: float = 1.8) -> m3d.Manifold:
-    """A horn that opens forward: the outline `points` at `high`, `root` times as large at `low`, with a flaring side."""
-    line = np.array([at(*p)[:2] for p in (*points, points[0])])
-    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
-    curve = CubicSpline(s, line, bc_type='periodic')(np.linspace(0, s[-1], 145)[:-1])
-    shape = m3d.CrossSection([curve.tolist()], m3d.FillRule.NonZero)
-    smooth = shape.offset(-shrink, m3d.JoinType.Round, 2.0, 192) if shrink else shape
-    c = at(*middle)[:2]
-    rows = []
-    for t in np.linspace(0, 1, 24):
-        k = root + (1 - root) * t ** flare
-        rows.append(layer(smooth.translate((-c).tolist()).scale([k, k]).translate(c.tolist()), low + t * (high - low)))
-    return union(m3d.Manifold.batch_hull([a, b]) for a, b in zip(rows, rows[1:]))
-
-
-def bead(place, half: float, z: float, deep: float) -> m3d.Manifold:
-    return m3d.Manifold.sphere(1.0, BALL).scale([half, half, deep]).translate(list(at(*place, z)))
-
-
-def fine_rows(rows, per: int = 7) -> list:
-    p = np.array([(*place, half, z) for place, half, z in rows], float)
-    s = np.linspace(0, len(p) - 1, (len(p) - 1) * per + 1)
-    q = np.column_stack([PchipInterpolator(range(len(p)), p[:, k])(s) for k in range(4)])
-    return [((a, b), px(h), z) for a, b, h, z in q]
-
-
-def swept(rows, deep: float) -> m3d.Manifold:
-    beads = [bead(place, half, z, deep) for place, half, z in rows]
-    return union(m3d.Manifold.batch_hull([a, b]) for a, b in zip(beads, beads[1:]))
-
-
-def leaf(rows) -> tuple[m3d.Manifold, m3d.Manifold]:
-    """(a full leaf, its hollow): the hollow runs out towards the root, and leaves a thin rim round side and tip."""
-    fine = fine_rows(rows)
-    body = swept([(p, h, z - 0.42) for p, h, z in fine], 0.55).trim_by_plane([0, 0, -1], -10.0)
-    n = len(fine)
-    hollow = [(p, h - RIM, z + 0.10 - 0.12 * (1 - k / (n - 1)) + 0.12) for k, (p, h, z) in enumerate(fine) if 3 <= k < n - 2]
-    return body, swept(hollow, SCOOP)
-
-
-def front() -> tuple[m3d.Manifold, m3d.Manifold]:
-    """(solids, hollows) of the front face."""
-    full, bare = [], []
-    for rows in LEAVES.values():
-        a, b = leaf(rows)
-        full.append(a)
-        bare.append(b)
-    low = 1.05
-    full.append(horn(LIP, FLOWER_AT, FLOWER_ROOT, low, low + FLOWER_OUT + 0.35))
-    inside = horn(LIP, FLOWER_AT, 0.30, low + 0.10, low + FLOWER_OUT + 0.36, shrink=px(LIP_WIDE), flare=0.8)
-    mouth = polygon([(560, 1290), (760, 1290), (720, 1372), (600, 1372)])                       # open below, between the lip's two ends
-    mouth = m3d.CrossSection([np.array(mouth.exterior.coords)[:-1].tolist()], m3d.FillRule.NonZero)
-    bare.append(inside + m3d.Manifold.extrude(mouth, 2.0).translate([0, 0, low + FLOWER_OUT - 0.25]))
-    return union(full), union(bare)
-
-
-def stamen() -> m3d.Manifold:
-    beads = [bead(place, px(half), 1.25 + out, px(half)) for place, half, out in STAMEN]
-    beads.insert(0, bead((652, 1165), px(24), 0.9, px(24)))
-    return union(m3d.Manifold.batch_hull([a, b]) for a, b in zip(beads, beads[1:]))
-
-
 def hole(centre, r_px: float) -> m3d.Manifold:
     r = length(r_px)
     return m3d.Manifold.cylinder(8, r, r, 96, center=True).translate(list(mm(*centre)))
 
 
-def cap(plate, turned) -> m3d.Manifold:
-    """All of it in one solid, its four holes open. The helpers are hanging.py's."""
-    full, bare = front()
-    both = lambda solid: solid + solid.mirror([0, 0, 1])
-    core = neck(turned)
-    ledge = union(plate(rounded(polygon(p), 0.12), LEDGE_HALF_Z, 0.30, 0.42) for p in (LEDGE_LEFT, LEDGE_RIGHT))
-    ears = union(plate(rounded(polygon(WEBS[n]).union(ring_disc(c, r)), 0.30), EAR_HALF_Z, 0.18) for n, (c, r, _) in EYES.items())
-    leaves = both(full - bare) - both(bare)
-    solid = core - both(bare.trim_by_plane([0, 0, 1], 1.35)) + leaves + both(stamen()) + ledge + ears + collar(turned) + loop_plate(plate)
-    holes = [hole(c, r) for c, _, r in EYES.values()] + [hole(LOOP_C, LOOP_HOLE_R)]
-    return solid - union(holes)
-
-
-def ring_disc(centre, r_px: float) -> Polygon:
-    return Point(*mm(*centre)[:2]).buffer(length(r_px), quad_segs=48)
+def cap(turned) -> m3d.Manifold:
+    """All of it in one solid, its four holes open. turned: hanging.py's turned body about the upright."""
+    modelled = seats.trimesh_to_manifold(forms.mesh(clay(), STEP)) + seats.trimesh_to_manifold(forms.mesh([Stroke(loop())], STEP))
+    solid = modelled + collar(turned)
+    return solid - m3d.Manifold.batch_boolean([hole(c, r) for c, _, r in EYES.values()] + [hole(LOOP_C, LOOP_HOLE_R)], m3d.OpType.Add)

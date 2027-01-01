@@ -33,7 +33,7 @@ HEAD_POWER = 2.12                                       # fuller at its shoulder
 # the pearl's own growths, read on a 4x zoom: a round boss with a step round it, and the small ball that makes the beak
 BOSS = ((863, 970, 2.95), (1.95, 1.95, 1.5))             # (u, v, z mm), half sizes mm
 BEAK = ((852, 998, 4.0), (1.18, 0.98, 1.05))
-GROWN = (0.40, 0.16)                                    # mm over which boss and beak run into the pearl: one grown form
+GROWN = (1.00, 0.45)                                    # mm over which boss and beak run into the pearl: one grown form
 CHIN = [(853, 1030, 3.1, 0.60), (855, 1045, 3.6, 0.42), (857, 1064, 3.8, 0.16)]     # the small V of the collar's lip under the beak
 EYES_PX = [(789, 976, 5.0), (937, 1010, -10.0)]         # and how far each leans, degrees
 EYE_TURN = 0.1                                          # let in turned to the viewer: its outer rim stands, its inner sinks

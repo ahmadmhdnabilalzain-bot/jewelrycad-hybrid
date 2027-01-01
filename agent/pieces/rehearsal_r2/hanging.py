@@ -95,7 +95,7 @@ def enamel_ring(outer: float) -> m3d.Manifold:
 
 
 def cartouche() -> m3d.Manifold:
-    return cap.cap(plate, turned)
+    return cap.cap(turned)
 
 
 # --- bought parts ----------------------------------------------------------------------------------------
