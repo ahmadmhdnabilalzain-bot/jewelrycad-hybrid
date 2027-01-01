@@ -299,12 +299,12 @@ def _chains(seeds, up, good, wide) -> list[tuple[np.ndarray, np.ndarray]]:
     P, axis = seeds.P, seeds.axis
     tree, link = cKDTree(P), {}
     for i in np.flatnonzero(good):
-        near = np.array([j for j in tree.query_ball_point(P[i], .25) if j != i and good[j] and up[i] @ up[j] > .9
-                         and abs(axis[i] @ axis[j]) > .9 and abs(wide[i] - wide[j]) < .3 * max(wide[i], wide[j])], int)
+        near = np.array([j for j in tree.query_ball_point(P[i], .25) if j != i and good[j] and up[i] @ up[j] > .85
+                         and abs(axis[i] @ axis[j]) > .85 and abs(wide[i] - wide[j]) < .45 * max(wide[i], wide[j])], int)
         gap = P[near] - P[i]
         size, ahead = np.linalg.norm(gap, axis=1), gap @ axis[i]
         for way in (1, -1):
-            on = np.flatnonzero(way * ahead > .9 * size)
+            on = np.flatnonzero(way * ahead > .85 * size)
             link[i, way] = near[on[size[on].argmin()]] if len(on) else -1
     out, done = [], set()
 
