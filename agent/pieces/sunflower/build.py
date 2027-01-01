@@ -14,12 +14,13 @@ from pathlib import Path
 
 import manifold3d as m3
 import numpy as np
-from scipy.interpolate import CubicSpline
+from scipy.interpolate import CubicSpline, PchipInterpolator
 from scipy.spatial import cKDTree
 from shapely.geometry import Point
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import export
 import seats
 from bench import checklist, look, valleys, wires
 from bench.piece import Piece
@@ -27,7 +28,7 @@ from read_photo import CAMERA, CURVES, GALLERY, LEAF_GRAINS, SHIFT
 
 BORE = 17.35                       # US 7, the order
 RB = BORE / 2
-OVAL = 0.14                        # as the photo's
+OVAL = 0.15                        # photo: 0.14; rule: a wax pattern's wire is 0.30 (casting_machines.yaml)
 TILT = 0.50                        # the grain plates of the shoulder fall this much per mm inwards
 SET_BACK, SET_DEG = 0.41, 40          # photo: at the bottom the lattice lies back behind the two rims, which alone touch the finger
 RAIL_LONG, RAIL_WIDE = 0.67, 0.27  # half sizes of the inner rail
@@ -420,7 +421,7 @@ def shank(strip) -> list:
     # rule: the wires close the outside, so the band is 1.0 deep (final_check). Three webs join the two layers on the sides, and a
     # wall behind each rim does it at the bottom
     face = w - .34                                        # clear of the ovals' backs (a slit there is too fine to print), well inside the outermost wire
-    webs = [(f * (w - .36 - .26 * back(t) / SET_BACK), .13, side, .30) for f in (-.5, 0, .5) for side in ((gap(t) > .46) & (np.cos(t) > -.5) & (t < np.pi), (gap(t) > .46) & (np.cos(t) > -.5) & (t > np.pi))]       # not where the sheet lies on the bars anyway
+    webs = [(f * (w - .36 - .26 * back(t) / SET_BACK), .21, side, .30) for f in (-.5, 0, .5) for side in ((gap(t) > .46) & (np.cos(t) > -.5) & (t < np.pi), (gap(t) > .46) & (np.cos(t) > -.5) & (t > np.pi))]       # not where the sheet lies on the bars anyway
     webs += [(sg * (face + .08), .24, np.abs(t - np.pi) < np.radians(SET_DEG + 16), .29) for sg in (1, -1)]          # over the rim, where nobody sees it; beside it shows no more than one lattice bar's width
     for y, half, on, foot in webs:
         out = shank_rail(t) - .06
@@ -458,6 +459,10 @@ def outer_petal(az) -> list:
     line = polar(R, az, prof(R), S)
     parts = [cord(line, rs=.08, off=.09, core=.105, lead=.70), tube(line - [0, 0, .22], .15),
              tube(line - [0, 0, .11], .13)]                   # the seam between rope and wire, run full
+    # hidden: the loop is closed below the grains, or its wire, 0.3 wide and 0.6 high, is a wall too thin for a wax pattern (0.4)
+    u = np.linspace(4.0, 6.5, 60)
+    half = PchipInterpolator(R[:7], S[:7])(u) - .02
+    parts.append(plate(np.stack([polar(u, az, prof(u) - .16, j * half) for j in np.linspace(-1, 1, 5)], 1), np.array([0, 0, -.42]), rows=True))
     parts += beads([polar(np.float64(r), az, np.float64(h)) for r, h, _ in GRAIN_ROW], [q for *_, q in GRAIN_ROW])
     x = np.linspace(3.95, 6.6, 60)                        # the strip that carries the grains
     a = np.linspace(0, 2 * np.pi, 40, endpoint=False)     # a flat wire on its edge, 0.3 by 0.5, with round sides
@@ -472,7 +477,7 @@ def crown_leaf(az) -> list:
     B, tip = 3.62, (4.66, 13.30)
     r = np.array([B, 4.0, 4.4, tip[0]])
     h = np.array([13.32, 13.56, 13.50, tip[1]])
-    parts = [tube(polar(r, az, h - d, sg * np.array([.46, .40, .20, 0.])), [.15, .16, .15, .13]) for sg in (1, -1) for d in (0, .22)]
+    parts = [tube(polar(r, az, h - d, sg * np.array([.46, .40, .20, 0.])), [.15, .16, .15, .15]) for sg in (1, -1) for d in (0, .22)]
     J = np.linspace(-1, 1, 3)
     top = np.stack([polar(r, az, h - .06, j * .9 * np.array([.46, .40, .20, .03])) for j in J], 1)
     parts.append(plate(smooth(top), np.array([0, 0, -.44]), rows=True))
@@ -486,7 +491,7 @@ def inner_petal(az, low: bool) -> list:
     r = np.array([1.63, 2.05, 2.55, 2.95, 3.21]) + dR * np.array([0, .5, 1, 1, 1])
     h = np.array([14.10, 14.34, 14.28, 14.02, 13.68]) + dh * np.array([.45, .8, 1, 1, 1.2])
     s = np.array([.22, .40, .38, .20, .03]) * (0.9 if low else 1)
-    parts = [tube(polar(r, az, h - d, sg * s), .13) for sg in (1, -1) for d in (0, .22)]
+    parts = [tube(polar(r, az, h - d, sg * s), .15) for sg in (1, -1) for d in (0, .22)]
     top = np.stack([polar(r, az, h - .10, j * .85 * s) for j in (-1, 0, 1)], 1)       # its edges stay inside the wires
     parts.append(plate(smooth(top), np.array([0, 0, -.44]), rows=True))
     R = petal_frame(az)
@@ -669,10 +674,10 @@ def rosette() -> list:
     parts += [ball(c + .60 * n, .33), ball(c + .20 * n, .30), skin(np.stack([at(.78, t, np.full(120, h)) for h in (-.24, .16)]))]        # the last one between the spokes' roots, where no daylight fits
     for k in range(12):
         w = 2 * np.pi * (k + .3) / 12
-        x = np.linspace(0, 1, 30)[:, None]                 # on edge: 0.26 by 0.40, rule: no wall under 0.25; so that daylight stays between them
+        x = np.linspace(0, 1, 30)[:, None]                 # on edge: 0.30 by 0.40, rule: as OVAL; so that daylight stays between them
         side = np.cos(w) * b - np.sin(w) * a
-        parts.append(flat_wire(at(.1, w, .05) * (1 - x) + at(1.04, w, -.07) * x, 0 * x + .13 * side, 0 * x + .20 * n))
-        parts.append(ball(at(.64, w, .22), .127))                         # photo about 0.2; rule: 0.25
+        parts.append(flat_wire(at(.1, w, .05) * (1 - x) + at(1.04, w, -.07) * x, 0 * x + .15 * side, 0 * x + .20 * n))
+        parts.append(ball(at(.64, w, .22), .15))                          # photo about 0.2; rule: as OVAL
         if k % 2 == 0:
             parts.append(ball(at(.87, w, .18), .165))
     return parts
@@ -680,9 +685,9 @@ def rosette() -> list:
 
 def scrolls() -> list:
     s1, s2, s3 = (np.array(CURVES[k]) for k in ('scroll1', 'scroll2', 'scroll3'))
-    parts = [tube(s1, np.interp(np.arange(len(s1)), [0, 7, 10], [.17, .16, .15]), step=.04), ball(s1[-1], .21)]
-    parts += [tube(s2, np.interp(np.arange(len(s2)), [0, 3, 6, 12], [.13, .14, .16, .16]), step=.04), ball(s2[0], .18)]
-    parts += [tube(s3 - d * radial(s3), .13, step=.04) for d in (0, .22)] + [ball(s3[0], .15)]
+    parts = [tube(s1, np.interp(np.arange(len(s1)), [0, 7, 10], [.17, .16, .155]), step=.04), ball(s1[-1], .21)]
+    parts += [tube(s2, np.interp(np.arange(len(s2)), [0, 3, 6, 12], [.155, .155, .16, .16]), step=.04), ball(s2[0], .18)]
+    parts += [tube(s3 - d * radial(s3), .155, step=.04) for d in (0, .22)] + [ball(s3[0], .18)]
     return parts
 
 
@@ -763,7 +768,25 @@ def castings(light: bool = False):
     man = seats.trimesh_to_manifold(seats.manifold_to_trimesh(man - wires.finger_hole(BORE))).simplify(DUST)
     man, left = valleys.mended(man)                                                  # the notches where three parts meet
     print('notches left', [(c['mm'], c['at']) for c in left], flush=True)
-    return seats.trimesh_to_manifold(seats.manifold_to_trimesh(man - wires.finger_hole(BORE))).simplify(DUST)     # no more: that joins a wire's facets into ones the printer resolves (turn 31 of 5 degrees)
+    return sunk(seats.trimesh_to_manifold(seats.manifold_to_trimesh(man - wires.finger_hole(BORE))).simplify(DUST))     # no more: that joins a wire's facets into ones the printer resolves (turn 31 of 5 degrees)
+
+
+def sunk(man) -> m3.Manifold:
+    """Where two skins lie so close that the STL welds them, metal round that place alone is made 0.02 thicker, so that they run into each
+    other. Else the file's cleaning lays a rod of 0.24 there, which stands proud of the work."""
+    for more in (.010, .014, .018, .022, .026):
+        bare = export.pinch_edges(seats.manifold_to_trimesh(man))
+        if not len(bare):
+            return man
+        bits = []
+        for c in export._pinch_clusters(bare, .15):
+            q = c.reshape(-1, 3)
+            mid = (q.min(0) + q.max(0)) / 2
+            near = man ^ m3.Manifold.sphere(np.linalg.norm(q - mid, axis=1).max() + .05, 24).translate(tuple(mid))
+            bits.append(near.minkowski_sum(m3.Manifold.sphere(more, 8)))
+        man = seats.trimesh_to_manifold(seats.manifold_to_trimesh((man + m3.Manifold.batch_boolean(bits, m3.OpType.Add))
+                                                                  - wires.finger_hole(BORE))).simplify(DUST)
+    raise ValueError(f'sunflower build: skins that only touch are left at {bare[0].mean(0).round(2).tolist()}')
 
 
 def one_body(man):
