@@ -190,18 +190,19 @@ def _turned(outline) -> m3d.Manifold:
     return m3d.CrossSection([np.asarray(outline)], m3d.FillRule.NonZero).revolve(180)
 
 
-def seat() -> m3d.Manifold:
-    """What is cut for the stone: a bearing that follows the stone's own underside, the lip upright round it with its inner
+def seat() -> tuple[seats.Setting, m3d.Manifold]:
+    """The setting (for its stone's place) and what is cut for it: a bearing that follows the stone's own underside, the lip upright round it with its inner
     edge just broken, and a light hole round at the finger. The tube keeps its full wall right up to the bearing."""
     mid, inner, r, hole = TUBE_TOP - LIP_TOP, STONE / 2 + AIR, 0.035, TUBE_R - WALL
     frame = seats.frame_at(np.array([0, 0, mid - seats.girdle_level('round', STONE)]), np.array([0, 0, 1.0]))
-    cut = seats.place(seats.fancy_seat_cutter('round', STONE, STONE, 1.0, None), frame)
+    setting = seats.fancy_seat('round', STONE, STONE, frame, 1.0, hole_ratio=None)
+    cut = setting.cutters[0]
     cut += _turned([(0, mid + .005), (STONE / 2, mid + .005), (inner, mid + .005 + AIR), *_arc(inner + r, TUBE_TOP - r, r, 180, 90),
                     (inner + r, TUBE_TOP + 1), (0, TUBE_TOP + 1)])
     cut += m3d.Manifold.cylinder(mid - .2 - LOW + 1, hole, circular_segments=180).translate((0, 0, LOW - 1))
     round_ = _arc(hole + HOLE_ROUND, HOLE_ROUND, HOLE_ROUND, 250, 180)                # not tangent to the finger: that leaves slivers
     flare = _turned([(0, -1), (round_[0, 0], -1), *round_, (0, HOLE_ROUND)])
-    return cut + flare.refine_to_length(.05).warp_batch(_on_finger)
+    return setting, cut + flare.refine_to_length(.05).warp_batch(_on_finger)
 
 
 def _on_finger(p: np.ndarray) -> np.ndarray:
@@ -275,8 +276,11 @@ def skin(shank: Shank, paths, step: float):
 def solid(shank: Shank, step: float = STEP):
     """(metal, stones, each element's own metal, the metal once the stone is set)."""
     man = facets.thin(skin(shank, [p for w in curves() for p in w.paths(SCROLL)], step), THIN)
-    man = solids.only_body(man - seat(), 'rg230')            # the finger's side is in the skin: cutting it again leaves slivers
-    gem = export.Stone('round', (STONE,), (0.0, 0.0, TUBE_TOP - LIP_TOP), (0.0, 0.0, 1.0), 'bezel', (1.0, 0.0, 0.0))
+    setting, cut = seat()
+    man = solids.only_body(man - cut, 'rg230')            # the finger's side is in the skin: cutting it again leaves slivers
+    at = setting.stones[0][1]
+    gem = export.Stone('round', (STONE,), tuple(at[:3, 3] + at[:3, 2] * seats.girdle_level('round', STONE)), tuple(at[:3, 2]), 'bezel',
+                       tuple(at[:3, 0]))
     collet = m3d.Manifold.cylinder(6, TUBE_R + .01, circular_segments=180).translate((0, 0, LOW))
     own = [('shank.plain', seats.manifold_to_trimesh(man - collet)), ('head.bezel', seats.manifold_to_trimesh(man ^ collet))]
     return seats.manifold_to_trimesh(man), [gem], own, seats.manifold_to_trimesh(rubbed(man))
