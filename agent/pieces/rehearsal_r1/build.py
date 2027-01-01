@@ -814,8 +814,8 @@ def _bench(light: bool) -> tuple:
             f"pin's own axis, facing each other (the rule: two of 2 mm or more). Wash and blow the investment out straight through; go on only when light "
             'passes and the weight is right.',
             f'Closing: the castings shrink, so ream each hole to its tube ({BOX_HOLE_MM:g} mm in the bezel{f", {KNOB_HOLE_MM:g} mm in the knobs" if light else ""}), then press the bush in, flush, and laser it '
-            'all round from outside. In the bezel the closed end goes inward: if a weld ever fails the pin cannot slide into the box. Leave its vent open, or the hollow is '
-            'sealed and can burst when heated. The knob covers the bush however the bezel is turned.',
+            'all round from outside. In the bezel the closed end goes inward: if a weld ever fails the pin cannot slide into the box. '
+            'The knob covers the bush however the bezel is turned.',
             'Join: 1. Bushes in, lasered, filed flush and cleaned; clear the bores with a 1.3 mm drill, in the bezel only down to the floor. '
             '2. Washers on the bezel, bezel between the knobs, pins in from outside to 0.3 mm under the skin. 3. Fix each pin at its OUTER end only: laser, '
             'filling the hole flush with 18k; no torch. If it must be soldered, stop-off on pin, washers and bezel: solder that runs inward freezes the bezel. '
@@ -824,7 +824,8 @@ def _bench(light: bool) -> tuple:
             'the play our hinge pins have (2.0 in 2.21). After polishing choose washers of 0.25 to 0.35 mm that bring it back to that.',
             'For the wearer: the bezel turns freely, it does not click or lock: only the finger keeps a face up. Take the ring off to turn it: its edges pass 15.0 mm above the foot. '
             'With the name on top the opening is 18.1 mm high, with the crocodile on top 16.5 mm, so it sits tighter.',
-            'For a repairer: once the pins are welded the bezel comes out only by drilling the pins, from the outer side of each knob.',
+            f'Vent: the {BUSH_VENT_MM:g} mm hole in each bezel bush\'s floor stays open. Do not fill it: a sealed hollow can burst when heated.',
+            'For a repairer: do not fill the vents in the bezel bushes; take the bezel off before any torch. Once the pins are welded the bezel comes out only by drilling the pins, from the outer side of each knob.',
             'Thin on purpose: turns of the wire about 0.5 mm across at their crowns, '
             + ('with 0.65 to 0.7 mm of metal between a wire valley and the hollow under both knobs, at (12.70, -0.39, 10.60) and (-13.95, 0.02, 10.81)' if light else 'on a solid core')
             + '; a 0.4 mm bar between two cuts by the right end of the name. Polish both lightly.',
