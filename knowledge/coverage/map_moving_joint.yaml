@@ -5,3 +5,4 @@ asked: 'moving (?:part|joint)|swivel'
 places:
 - {decision: moving clearance, axes: [detail], rows: [moving_clearance], state: weak}
 - {decision: swivel and trembler gap, axes: [detail], rows: [swivel_and_trembler_gap], state: weak}
+- {decision: trade and rare builds of moving joint, axes: [detail], rows: [double_clip_brooch, convertible_diadem], state: weak, only: [brooch, necklace]}

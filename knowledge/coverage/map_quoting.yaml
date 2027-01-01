@@ -1,6 +1,7 @@
 # Price and quote to the customer; rows are in knowledge/decisions/.
 kind: quoting
 for: [ring, earring, necklace, bracelet, brooch, cufflinks, tie_bar, anklet, enamel, style.ottoman, style.gulf_bridal]
-asked: 'quot\w*|price|pricing|making charge|margin|wastage|casting loss|fee'
+asked: 'quot\w*|price|pricing|making charge|margin|wastage|casting loss|fee|deposit|warrant\w*|guarantee|insur\w*|apprais\w*|old gold|scrap gold|breaks? (?:in|during) setting'
 places:
 - {decision: every piece from the order, axes: [detail], rows: [quote_custom_piece_lines], state: weak}
+- {decision: trade and rare builds of quoting, axes: [detail], rows: [stone_breaks_in_setting, order_approval_and_deposit, warranty_offer, insurance_valuation, old_gold_valuation], state: weak, only: [ring.band, ring.solitaire, ring.cocktail, ring.stacking, ring.three_stone, ring.halo]}

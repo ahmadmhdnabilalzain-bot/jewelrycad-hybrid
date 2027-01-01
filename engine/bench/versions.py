@@ -19,6 +19,7 @@ of a version that was not delivered.
 """
 from __future__ import annotations
 
+import gc
 import json
 import shutil
 from dataclasses import dataclass, replace
@@ -32,7 +33,7 @@ import export
 import lighten
 import seats
 
-from . import break_through, checklist, corrections as declared, shown_loss, split
+from . import break_through, checklist, corrections as declared, shown_loss, shut_opening, split
 from .piece import Piece
 
 CARAT_G = 0.2
@@ -115,6 +116,9 @@ def _signed(piece: Piece, out_dir: Path, photo, elements=None, corrections: tupl
             corrections = tuple(replace(c, excuses=False) for c in corrections)
             shown = None
     holes = None if photo is None else break_through.check(piece, photo, widened, corrections)
+    if holes is not None:
+        shut = shut_opening.check(piece, shut_opening.traced(elements), photo, corrections)
+        holes = holes | {k: [*holes[k], *shut[k]] for k in ('problems', 'notes')}
     if corrections:
         piece = replace(piece, remarks=(*piece.remarks, *(line for line in declared.for_customer(corrections)
                                                           if line not in piece.remarks)))
@@ -246,11 +250,14 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
             return None, ("the builder's lighter piece shows that metal is gone: keep the full wall where these views see it "
                           f'({shown_loss.words(seen)})')
         how = {'strategy': 'built lighter', 'saved_pct': round(100 * saved, 1)}
+    whole = piece.metal.volume
+    del piece                               # two weights of 4 million facets do not fit beside one sign-off (16 GB)
+    gc.collect()
     rep = _signed(lighter, folder, photo, elements, corrections)
     if not rep['castable']:
         _clear(folder)  # files that fail the sign-off are not left looking deliverable
         return None, f"the lighter metal ({how['strategy']}) fails the sign-off: {'; '.join(rep['failing'])}"
-    saved = 1 - lighter.metal.volume / piece.metal.volume
+    saved = 1 - lighter.metal.volume / whole
     grams = rep['grams'] * saved / (1 - saved)
     says = f'the light version saves {grams:.2f} g of gold ({100 * saved:.1f} %)' + (': very little' if saved < MIN_SAVING else '')
     return rep | {'lightening': how | {'saved_g': round(grams, 2), 'says': says}}, None
