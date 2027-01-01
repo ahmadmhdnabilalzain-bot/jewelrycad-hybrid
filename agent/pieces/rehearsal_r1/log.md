@@ -113,3 +113,16 @@ Same piece yes in both weights, luxury not yet.
 - The right band's last turn stands twice in `SHANK_PX`. With it once the foot takes the arm's slope and the hump is back.
 - Judge 5, D: the finger bore (radius 9.07) cut an oval 0.14 mm deep into the foot. Lowering only the oval's middle (0.185 mm over 9 mm) left a small hump on its left,
   seen in the stripes; 0.25 mm centred 4 mm further left and faded over 13.7 mm each way runs straight through. The wire is untouched, as the foot's length is.
+
+## Sixth build, 1 January 2027: the fresh judge on 24c28898, and a third way out
+
+- Winding ends: measured again on the photo, the judge is right. The last 9 mm of each arm now dip on the viewer's and the finger side (LAST_DIP_MM) and
+  stand out more on the outer side (LAST_PROUD_MM). Upper turns as judge 5 left them: no reading there moved by more than 1 degree on the visible side.
+- A plain sine dip squeezed the turns at the back; one-sided it does not. Steeper turns then lost their grooves on the finger side: the
+  grid was smoothed along pure angle, across slanting turns. It is now smoothed along each turn as it lies.
+- Chin: first try lifted the knob off the arm and bared the cushion; second left a beak. One round curve under the flat disc round the pin does it.
+  At the pin the gap stays 0.40 mm: the washer and the bush sit there. It opens below.
+- A flat disc of 1.2 mm showed 0.10 mm2 of the light knob's bush; 1.5 mm (the bush's own radius) shows none.
+- Engraving: unevenness 0.006 mm over 1.1 mm, and walls drawn along their length; outlines overlap 99.7 % with the old ones, no sign moved over 0.014 mm.
+- Foot disc: in the very middle it stood 0.01 to 0.05 mm into the largest circle, for the finger presses there. 21 degrees to the left it does not.
+- The way down behind the chin: 2.06 mm round left 0.16 mm of wall. An oval of 1.75 x 2.2 mm on a shifted knee leaves 0.65.
