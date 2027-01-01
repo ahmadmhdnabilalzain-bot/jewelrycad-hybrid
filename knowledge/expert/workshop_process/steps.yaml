@@ -826,7 +826,7 @@ steps:
   - {sheet: investment safety data sheet, read: 'silica content, respirator class'}
   pool: [invest_gypsum_mix, invest_set_time_and_resin_investment, debubblizer_on_waxes, casting_fins, invest_stone_in_place,
     investment_dust_safety]
-  open: []
+  open: [investment_dust_safety]
   sources_for_do: [mg_invest, hse_mn1]
   picture: 'Four pictures: weigh under extraction, mix, vacuum bell with risen slurry, pour down the flask wall.'
 - id: s12_burnout

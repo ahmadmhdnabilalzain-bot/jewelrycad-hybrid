@@ -6492,10 +6492,10 @@ questions:
   matters: breaks
   kind: any
   question: "Which respirator class for the investment we use?"
-  to_close: "the safety data sheet of the investment in use: respirator class and exposure limit"
+  to_close: "the safety data sheet of the investment in use: respirator class and exposure limit (HSE MN1 gives factor 40 for weighing silica powder)"
   times: 0
   improvised: ''
-  status: answered
+  status: open
 - row: gold_age_hardening
   matters: breaks
   kind: any
