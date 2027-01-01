@@ -3,7 +3,8 @@
 Branch `claude/night-griffin`. Code and sources: `analysis/opus_sculptor_griffin/` (README: run lines, measures, guesses). Pictures: `analysis/night/griffin/`.
 
 ## State
-- **Judges 5 (18k pair) and 6 (22k pair) on `145fde24`: same piece yes, luxury NOT YET.** The gold is cut planes meeting in crisp edges; ours is soft clay with even marks. List under "Next"; nothing of it begun.
+- **Judges 5 (18k pair) and 6 (22k pair) on `145fde24`: same piece yes, luxury NOT YET.** The gold is cut planes meeting in crisp edges; ours is soft clay with even marks. List under "Next".
+- **Begun on 1 January, left side only, clay, no marks, NOT yet accepted by the lead**: ruff, cheek folds, brow and eye ring as planes and steps (`left.py`; pictures `left_planes_clay.jpg`, `left_eye_clay.jpg`; numbers from `facets.py`). Ridges of the nine feathers 78 to 117 degrees, 1, 3, 5 and 9 partly under the 100 asked. Ring by its tracing .13 to .24 wide at the crest, .36 to .45 at the foot: under the .45 asked. Right half of the head moved nowhere over .1 mm; beside the two patches 457 of 156 000 places did, most .27. The castings and sheets here are still the older form.
 - Recut, forms kept: crest hair stroke by stroke, tuft planes, facets on both ear rims, chevrons on the left ear, cheek creases as wires, brow edges, irregular blows below, torn neck end. The left cheek's extra lobe is gone.
 - All four castings "castable", nothing failing, 10 of 10 printers and 10 of 10 casting machines, signed on merge `f030ab06` (lead's `11c1dd7b`). Later tips change `checklist.py`: not signed on those.
 - For the judges: `sheet_{front,right,left,back}.jpg` (photo beside the 18k metal, same camera), near: `handwork_crest_ears.jpg`, `handwork_face.jpg`, `ruff_back_right.jpg`; what the recut changed: `cut_before_after.jpg`; do the edges survive into the file: `section_18k.png`.
@@ -44,7 +45,6 @@ The gold's strokes are more broken; its eye rings are hammered, ours even. The c
 - **The work folder can be older than the code.** Deliver only what a fresh checkout makes; delete old logs and stl first.
 - **What rounds an edge is a later step**: fill valleys before cutting. Moves read off the outer skin must stop .35 mm from it, or the hollow gets ledges (161 saw teeth).
 - **Nothing heavy beside `cast.py sign`** (10.2 GB).
-- A nick may show in one alloy only: run the nick test on all four before signing.
 - A feather edge is cured by cutting it back; a thin leaf is thickened as one body along a line.
 - After a change in `ears.py` or `tent.py` delete `parts_*.npz`; after one that carries an outline run `sculpt.py W ease`; after any form, `detail.py W` in full.
 
