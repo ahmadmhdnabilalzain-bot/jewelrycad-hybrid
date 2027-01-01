@@ -220,6 +220,7 @@ def _order_count(design: Design) -> int:
     return len(build(replace(design, karat=18, light=False)).stones)
 
 
+CLIP_SHARE = 0.005  # of a stone inside metal that a cast-in-place seat may not have (bench.stone_plan.CLIP_SHARE)
 CULET_RELIEF = 0.4  # blind drill under a culet set in the box's deck (the links are open there)
 CULET_DRILL = 0.3   # its radius: a setter's bur, wide enough that the culet's tip touches nothing
 
@@ -283,6 +284,19 @@ def _on_box(link: m3d.Manifold, clasp, box_at: float, baskets: list, layout: Lay
         stones.append(stone)
     metal -= J.base.union(seats_)
     return seats.as_one(metal).simplify(SLIVER), stones
+
+
+def _end_seat(link: m3d.Manifold, basket, x: float, inward: int) -> m3d.Manifold:
+    """An end link whose stone at x reaches into the clasp: on the clasp's side the stone had a flat face where every
+    other stone has its seat's metal. The basket's inner half (towards `inward`) is mirrored to that side and the seat
+    cut, so the stone is set, and read, like the rest."""
+    cut = seat.cutter(basket.stone)
+    # down to the culet: deeper shut a hollow under the stone, higher left a 0.2 mm ledge; up to the girdle: the
+    # basket has its own claws, mirrored ones nicked the clasp
+    half = box(sorted((x, x + inward * basket.half_length)), (-basket.half_width, basket.half_width),
+               (float(cut.bounding_box()[2]), -0.05))
+    mirrored = (link ^ half).translate([-x, 0, 0]).mirror([1, 0, 0]).translate([x, 0, 0])
+    return seats.as_one(link + mirrored - cut.translate([x, 0, 0])).simplify(SLIVER)
 
 
 def _clasp_length(clasp) -> float:
@@ -440,6 +454,12 @@ def _build(design: Design, closed: float) -> Piece:
         links += [(names[0], ring_a[0]), (names[-1], ring_b[0])]
         fitted, bought = [ring_a, ring_b], ends.bought(karat, design.findings)
     stones = [seat.placed(s.basket, x)[1] for s, x in zip(layout.settings, layout.centres)] + crown
+    if clasp:  # the row's end stones reach over the clasp's end faces: each one's own seat is cut into that metal too
+        for end, inward in ((0, 1), (-1, -1)):  # only where one does reach in: every other length stays as it was
+            basket, x = layout.settings[end].basket, float(layout.centres[end])
+            body = seat.gem_solid(basket.stone).translate([x, 0, 0])
+            if (metals[end] ^ body).volume() > CLIP_SHARE * body.volume():
+                metals[end] = _end_seat(metals[end], basket, x, inward)
     said = _clasp_notes(clasp, karat) if clasp else []
     if on_box:
         below = layout.settings[0].basket.bottom - metals[-1].bounding_box()[2]
