@@ -49,3 +49,4 @@ places:
   state: weak
 - {decision: order of assembly, axes: [detail], rows: [brooch_back_assembly_order], state: weak}
 - {decision: belt buckle and waist clasp, axes: [strap], rows: [belt_buckle_build, gulf_belt, tr_bridal_belt], state: weak, only: [brooch]}
+- {decision: trembler spring, axes: [shared row], rows: [trembler_spring], state: weak, only: [brooch]}

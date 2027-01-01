@@ -6,3 +6,4 @@ places:
 - {decision: wide band over knuckle, axes: [detail], rows: [wide_band_over_knuckle], state: weak}
 - {decision: stacking band floor, axes: [detail], rows: [stacking_band_floor], state: weak}
 - {decision: buckle ring, axes: [shape], rows: [buckle_ring], state: weak, only: [ring]}
+- {decision: comfort fit extra gold, axes: [shared row], rows: [comfort_fit_extra_gold], state: weak, only: [ring.band]}

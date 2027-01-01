@@ -43,3 +43,5 @@ places:
 - {decision: baguette bar and invisible, axes: [detail], rows: [baguette_bar_and_invisible], state: weak}
 - {decision: setter spec sheet, axes: [detail], rows: [setter_spec_sheet], state: weak}
 - {decision: diamond-look stones, axes: [stone type], rows: [diamond_look_stones], state: weak}
+- {decision: cathedral or peg head, axes: [shared row], rows: [cathedral_or_peg_head], state: weak, only: [ring.solitaire]}
+- {decision: gallery or bridge, axes: [shared row], rows: [gallery_or_bridge], state: weak, only: [ring.solitaire]}

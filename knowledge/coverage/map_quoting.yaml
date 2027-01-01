@@ -5,3 +5,5 @@ asked: 'quot\w*|price|pricing|making charge|margin|wastage|casting loss|fee|depo
 places:
 - {decision: every piece from the order, axes: [detail], rows: [quote_custom_piece_lines], state: weak}
 - {decision: trade and rare builds of quoting, axes: [detail], rows: [stone_breaks_in_setting, order_approval_and_deposit, warranty_offer, insurance_valuation, old_gold_valuation], state: weak, only: [ring.band, ring.solitaire, ring.cocktail, ring.stacking, ring.three_stone, ring.halo]}
+- {decision: bench labour prices, axes: [shared row], rows: [bench_labour_prices], state: weak, only: [ring.solitaire]}
+- {decision: customer stones tracking, axes: [shared row], rows: [customer_stones_tracking], state: weak, only: [ring.solitaire]}

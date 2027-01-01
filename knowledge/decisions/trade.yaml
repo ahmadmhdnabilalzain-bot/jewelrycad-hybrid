@@ -14,7 +14,7 @@ decisions:
 
   surprise_ring_size:
     question: "The ring is a surprise and the size is not known: how is it found and made safe?"
-    when: "proposal, secret, partner does not know the size"
+    when: "proposal, secret, partner does not know the size; partner wants to surprise her and does not know the ring size"
     for: [every]
     page: 'agent/README.md'
     answer: "Borrow a ring already worn on that same finger and measure its inside diameter, or ask a close friend. Choose a design that can be resized (not a full eternity) and write that the size is an estimate. Whether a resize is included, the owner decides."

@@ -5,3 +5,4 @@ all_kinds: true
 asked: 'hallmark|stamp'
 places:
 - {decision: hallmark order, axes: [detail], rows: [hallmark_order], state: weak}
+- {decision: turkey hallmark, axes: [shared row], rows: [turkey_hallmark], state: weak, only: [ring.band]}
