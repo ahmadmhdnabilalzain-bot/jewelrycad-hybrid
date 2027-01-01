@@ -41,6 +41,27 @@ def test_plain_and_gently_waved_faces_have_none():
     assert nicks.find(trimesh.creation.icosphere(5, 2.0)) == []
 
 
+def test_a_mark_of_one_lone_edge_is_read_wherever_the_piece_lies():
+    """Its two ends are its whole spot, and half their distance rounds to a hair under it: the check crashed."""
+    plate = _plate()
+    sharp = lambda m: (m.face_adjacency_angles > np.radians(nicks.SHARP_DEG)).sum()
+    v, ends = plate.vertices.copy(), plate.vertices[plate.edges_unique]
+    on_top = plate.edges_unique[(ends[..., 2] > .49).all(1) & (np.abs(ends[..., :2]).max(axis=(1, 2)) < .6)]
+    v[on_top[0], 2] -= .003
+    assert sharp(trimesh.Trimesh(v, plate.faces)) == sharp(plate) + 1
+    rng, met = np.random.default_rng(5), 0
+    for _ in range(2000):                                          # about one place in a hundred rounds that way
+        turn = trimesh.transformations.random_rotation_matrix(rng.random(3))[:3, :3]
+        laid = v @ turn.T + rng.uniform(-30, 30, 3)
+        low, high = laid[on_top[0]].min(0), laid[on_top[0]].max(0)
+        if (np.linalg.norm(laid[on_top[0]] - (low + high) / 2, axis=1) > np.linalg.norm(high - low) / 2).all():
+            assert nicks.find(trimesh.Trimesh(laid, plate.faces, process=False)) == []
+            met += 1
+            if met == 3:
+                return
+    raise AssertionError('no place rounds that way any more: the test proves nothing')
+
+
 def _pave_row(deep: float = 0.0) -> tuple[trimesh.Trimesh, np.ndarray]:
     """A rail of three 0.9 stones on a band (seats.pave_field) with rg154's standing 0.36 beads at their usual facets, and
     a pit `deep` in the band's face 0.7 mm past the last bead. The mesh and the pit's place."""

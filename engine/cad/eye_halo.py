@@ -129,7 +129,7 @@ def build_eye_halo(d: dict, e: dict, karat: int) -> list[Part]:
         cutters.append(seats.place(H.seat_cutter("round", w, w, depth=PLATE, clear_above=1.5), frame))
         placed.append(replace(plan._loose_placement(s, e["name"]), setting=s["setting"]))
     edge = p["od"] - 2 * p["halo_r"] - p["melee"]  # the halo's seats cleared past the disc's edge: no lip is left
-    cutters += plan.bright_cuts(st[1:], edge)
+    cutters += plan.bright_cuts(st[1:], edge + 0.2)  # 0.1 past it: flush, the lip stood in feathers .03 thick (US 12)
     bd, places = _beads(p, karat)
     bead = plan._bead(bd, plan.BEAD_LIFT * p["melee"])
     level = st[1]["position"][2]
