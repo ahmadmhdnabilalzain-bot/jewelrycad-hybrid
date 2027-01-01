@@ -127,13 +127,17 @@ decisions:
     supersedes: []
 
   cast_burnout:
-    question: "How is a resin pattern burnt out?"
-    when: "burnout schedule, investment for castable resin, ash, cracks"
-    for: [every]
-    page: 'knowledge/expert/metals_casting/resin_printing.csv'
-    answer: "Follow the resin maker: Castable Wax 40 dries at 55 C, holds 180 min at 150 and at 300, ramps 4 C/min to 732 C for 180 min; investment must be made for resin (boric acid 1 percent helps); thick parts crack the mould, so shell them. Ask the caster which schedule he runs"
-    grade: B
-    basis: "Formlabs schedules in resin_printing.csv; no code holds it"
+    question: How is a wax or resin pattern burnt out?
+    when: burnout schedule, wax or castable resin, ash, cracked mould
+    for:
+    - every
+    page: knowledge/expert/metals_casting/resin_printing.csv
+    answer: 'Wax burns out in steps, about 150 C, 370 C, 730 C, then cools to casting temperature; bigger
+      flasks hold longer. The investment maker''s chart wins; ask the caster. Resin needs its maker''s schedule
+      (Formlabs Castable Wax 40: 150, 300, 732 C).'
+    grade: C
+    basis: one jeweller's wax ramp 300, 700, 1350 F (instructables.com and other pages, search excerpts,
+      no investment maker's sheet opened); Formlabs schedules in resin_printing.csv for resin
     agrees: []
     supersedes: []
 

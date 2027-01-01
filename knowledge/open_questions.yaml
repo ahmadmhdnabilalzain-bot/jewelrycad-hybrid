@@ -4531,3 +4531,10 @@ questions:
   times: 0
   improvised: ''
   status: open
+- row: cast_burnout
+  matters: not sorted
+  kind: any
+  to_close: a source opened for the figure, or the caster's or maker's word
+  times: 0
+  improvised: ''
+  status: open
