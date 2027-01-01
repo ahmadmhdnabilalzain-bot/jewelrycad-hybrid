@@ -24,6 +24,9 @@ from .model import BraceletError
 WALL = 0.6  # frame wall at 18k (GLBR-0020), karat-scaled
 FRAME_T = 0.8  # frame thickness
 FIT = 0.02  # seat fit on the stone (per side)
+# a basket's seat. Not FIT: that is also the clearance of the drop path the claws are opened along (bench.claws.FIT_MM),
+# the seat's wall and the path's cut then lay on each other, and the written file had edges where the metal only touched
+BASKET_FIT = 0.025
 CLAW_BITE = 0.12  # a claw overlaps the girdle outline by this much
 CORNER_BITE = 0.25  # over a sharp corner the same reach covers less of the stone, so the claw goes further in
 CLAW_OVER = 0.45  # claw tip over the girdle plane
@@ -188,7 +191,7 @@ def basket(shape: str, L: float, W: float, karat: int = 18, material: str = "dia
         parts.append(_claw(foot, knee, top, claw / 2))
     # the library's seat, not a copy of the gem: it leaves the seat record bench.gem_fit holds the stone against
     girdle = H.girdle_z(shape, W) + H.proportions(shape, W)["girdle"] / 2
-    cut = H.seat_cutter(shape, L, W, depth + 1.0, fit=FIT, hole_ratio=None)
+    cut = H.seat_cutter(shape, L, W, depth + 1.0, fit=BASKET_FIT, hole_ratio=None)
     metal = m3d.Manifold.batch_boolean(parts, m3d.OpType.Add) - cut.translate([0, 0, -girdle])
     bodies = [b for b in metal.decompose() if b.volume() > 0.05]
     if len(bodies) != 1:
