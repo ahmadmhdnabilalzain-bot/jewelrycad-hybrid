@@ -1,8 +1,7 @@
 """uv run python -P engine/cad/test_bangle_signoff.py: the engine's default hinged bangle (two cast halves, the
 bought pin, the sprung clasp), signed off as a finished piece. Planted faults: test_bangle_signoff_faults.py.
 
-No light version yet, and the report says why: the scoop leaves a 0.08 mm V cut and a 0.20 mm wire in bangle_top, and
-the split check finds the lightened top half 0.12 mm off its lightened casting (bench.split.lighter_castings)."""
+No light version yet, and the report says why: the scoop leaves a nick 0.028 mm deep in bangle_top."""
 from __future__ import annotations
 
 import sys
