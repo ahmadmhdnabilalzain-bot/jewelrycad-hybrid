@@ -1,5 +1,5 @@
 - {name: finger, mm: 17.35, source: own, why: 'nobody ordered a size and the photo shows none; US 7 is our usual one'}
 - {name: stone centre, mm: 1.5, source: photo}
-- {name: bezel lip, mm: 0.325, source: own, why: 'the photo shows 0.275; 0.05 more, so that a casting from a wax pattern fills it'}
-- {name: thinnest wall, mm: 0.55, source: own, why: 'round the light hole; what a casting service takes'}
+- {name: bezel lip, mm: 0.305, source: own, why: 'the photo shows 0.275; 0.03 more, so that a casting from a wax pattern fills it'}
+- {name: thinnest wall, mm: 0.5, source: own, why: 'round the light hole; what a casting service takes'}
 - {name: target weight, g: 1.1, source: own, why: 'the sections read off the photo, at US 7; our thin rings weigh 1.3 to 2.2'}

@@ -32,10 +32,12 @@ STEP = 0.028                                    # mm, the grid of the skin
 # mm: where a crease runs out in a point no fillet reaches it (the middle curl's ball against its own neck, the mouth
 # between the middle curl and the back wire): x y z, how far round it the skin is softened, by how much
 FOLDS, FOLD_MM = np.array([[0.0, -2.05, 9.9, .45], [.43, -3.21, 9.93, .4]]), 0.05
-LIP_TOP, LIP_ROUND = 0.22, 0.1625               # mm, the cast lip over the middle of the stone's edge; the round outside it
+# mm, the cast lip over the middle of the stone's edge; the round outside it. Low, and its corner crisp, so that a wax pattern fills it
+LIP_TOP, LIP_ROUND = 0.20, 0.08
 AIR, OVER = 0.02, 0.095                         # mm: round the stone on its way in; the gold over its edge once it is set
-SET_TOP, SET_ROUND = 0.20, 0.235                # the set lip over the same, 0.05 under the stone's table; its outer round
+SET_TOP, SET_ROUND = 0.197, 0.235                # the set lip over the same, 0.05 under the stone's table; its outer round
 SET_FACE = 0.10                                 # the set lip rolls over from its tip on the stone to its top within this width
+HOLE = 0.70                                     # the light hole, of the stone: the tube keeps 0.53 round it
 HOLE_ROUND = 0.08                               # the light hole's edge on the finger
 CREASE, FILLET = 0.19, 0.15                     # mm, where a wire meets a wire; where one meets the collet or the band
 # read off the band's outline on the photo, 1660 places, 0.9 px rms (0.009 mm)
@@ -48,7 +50,7 @@ FINE = 0.50, 0.60                               # the brace
 FAR = 0.62, 0.60                                # the far curl's wire: even all along, a touch finer than the others, as on the photo
 # on the photo the stone shows 142 px across inside the set rim, 1.32 mm at 107.7 px/mm: a 1.50 mm stone under 0.1 mm of gold all round
 STONE, RIM, WALL = size('stone centre'), size('bezel lip'), size('thinnest wall')
-TUBE_R = STONE / 2 + RIM                        # 2.05 on the photo (216 px at 106 px/mm); 0.05 more a side, so that a wax pattern fills at the lip
+TUBE_R = STONE / 2 + RIM                        # 2.05 on the photo (216 px at 106 px/mm); 0.03 more a side, so that a wax pattern fills at the lip
 TUBE_TOP = BORE / 2 + 2.125
 MEANT = size('target weight')                   # g, told beside the weight the build comes to
 LOW = BORE / 2 - 1.675                          # mm, under everything of the head
@@ -193,7 +195,7 @@ def _turned(outline) -> m3d.Manifold:
 def seat() -> tuple[seats.Setting, m3d.Manifold]:
     """The setting (for its stone's place) and what is cut for it: a bearing that follows the stone's own underside, the lip upright round it with its inner
     edge just broken, and a light hole round at the finger. The tube keeps its full wall right up to the bearing."""
-    mid, inner, r, hole = TUBE_TOP - LIP_TOP, STONE / 2 + AIR, 0.035, TUBE_R - WALL
+    mid, inner, r, hole = TUBE_TOP - LIP_TOP, STONE / 2 + AIR, 0.035, HOLE * STONE / 2
     frame = seats.frame_at(np.array([0, 0, mid - seats.girdle_level('round', STONE)]), np.array([0, 0, 1.0]))
     setting = seats.fancy_seat('round', STONE, STONE, frame, 1.0, hole_ratio=None)
     cut = setting.cutters[0]
