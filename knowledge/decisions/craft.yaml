@@ -465,3 +465,25 @@ decisions:
       holds the list; no code holds it
     agrees: []
     supersedes: []
+
+  sculpt_software_choice:
+    question: "Which software suits sculpting a face or figure, and which suits a band or setting?"
+    when: "modelling program for a head, animal or figure against bands, shanks and settings"
+    for: [every]
+    page: 'knowledge/expert/gold_production/factory_file_requirements.csv'
+    answer: "Sculpt faces, animals and foliage in a sculpting program (ZBrush, or Blender sculpt); build bands, heads and seats in exact CAD (Rhino or Matrix, or this engine's bench tools), where sizes are typed, not pushed by hand. Join them, check one watertight solid and export STL"
+    grade: C
+    basis: "our practice and judgement; job adverts and print services name Rhino, Matrix and ZBrush (factory_file_requirements.csv)"
+    agrees: []
+    supersedes: []
+
+  brand_design_copy:
+    question: "The photo is a famous brand design or logo: may I copy it?"
+    when: "a replica of a luxury house or designer piece, a brand logo, a well known signature design"
+    for: [every]
+    page: 'FOUNDER_INSTRUCTIONS.md'
+    answer: "Do not copy it on the customer's word: a brand design or logo belongs to its owner. Name the house it resembles and ask for its written permission; until seen, offer an original in that style with no signature motif, name or logo. Not legal advice"
+    grade: C
+    basis: "founder ledger #20, #126 (a copy of a protected brand piece only once the written permission has been seen); no statute opened"
+    agrees: []
+    supersedes: []
