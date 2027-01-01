@@ -50,9 +50,11 @@ def child_env() -> dict:
     """A piece's process. Sign-off stays in one process here (bench.side_by_side): the watchdog adds up the memory of
     the whole tree, shared pages once per process, and would kill a heavy piece that in truth fits."""
     return P.child_env(False) | {'SIGN_OFF_GB': '0'}
-# order.kind of each kind of the set: a bangle is a bracelet with order.bangle
-ORDER_KIND = {'ring': 'ring', 'bracelet': 'bracelet', 'bangle': 'bracelet', 'necklace': 'necklace',
-              'pendant': 'pendant', 'earrings': 'earrings'}
+# order.kind of each kind a piece may be named by (the set's rows and photo.yaml): every order kind of bench.checklist
+# and every family of the taxonomy (test_kinds_edge keeps them in step); a bangle is a bracelet with order.bangle
+ORDER_KIND = {'ring': 'ring', 'bracelet': 'bracelet', 'bangle': 'bracelet', 'anklet': 'bracelet', 'necklace': 'necklace',
+              'pendant': 'pendant', 'earrings': 'earrings', 'earring': 'earrings', 'brooch': 'brooch',
+              'cufflinks': 'cufflinks', 'tie_bar': 'tie_bar', 'head_ornament': 'head_ornament'}
 DESIGN_SUFFIXES = ('.3dm', '.3dmz', '.stl', '.obj', '.step', '.stp', '.iges', '.igs', '.brep', '.glb', '.gltf', '.ply',
                    '.3mf', '.fbx', '.jcd', '.zip', '.rar', '.7z')
 # calls and names that have no place in a build from a photo
