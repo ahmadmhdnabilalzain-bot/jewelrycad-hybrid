@@ -6,7 +6,7 @@ The record says `isPublicDomain: true` (read 2026-12-22). Photos used: DP-12990-
 
 - **Signed, both weights**, nothing failing: standard 24.33 g, light 21.86 g (2.47 g, 10.2 % less), 18k yellow, 41.32 x 34.99 x
   11.07 mm; the museum's: 41.3 x 34.9 x 11.2 mm. The light one's shell is 0.55 mm for 0.68 mm, taken from the inside only; every
-  outer face is the same (`shown_loss` finds nothing). About 28 minutes and 7 GB for both; nothing heavy beside it.
+  outer face is the same (`shown_loss` finds nothing). About 16 to 28 minutes and 7 GB for both; nothing heavy beside it. No stray peg, both stones held.
 - Both written files: one closed body, no metal counted twice, no wall with near parallel faces under 0.25 mm (the true-wall reader
   finds none), pin trial without a failure.
 - 10 of 10 casting machines, 4 of 10 printers (six refuse details of 0.03 to 0.04 mm between the rope's strands).
