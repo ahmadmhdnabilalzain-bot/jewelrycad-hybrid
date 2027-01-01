@@ -101,9 +101,10 @@ decisions:
     when: a set state is drawn (bezel walls pushed over, claws and beads bent on the stone)
     for: [head.bezel, setting.bezel_tube, head.prong]
     page: 'handover/night/lean.md#Lean'
-    answer: "At least 2 % of the stone's smaller width inside its widest outline (0.14 mm on a 7.16 cabochon): all round for a wall, at each claw or bead that holds; a faceted stone also not under a tenth of its crown run (BZ-002/003). Under it a little wear lets the stone out. The two judges asked 0.12 to 0.15 mm: measure it on a real setting"
+    answer: "At least 2 % of the stone's smaller width inside its widest outline (0.14 mm on a 7.16 cabochon): all round for a wall, at each claw or bead that holds; a faceted stone also not under a tenth of its crown run. Under it a little wear lets the stone out. The two judges asked 0.12 to 0.15 mm: measure it on a real setting"
+    short: "At least 2 % of the stone's smaller width (judges asked 0.12 to 0.15 mm; 0.14 on a 7.16 cabochon): all round for a wall, at each claw that holds; faceted: not under a tenth of its crown run. Under it wear lets the stone out"
     grade: C
-    basis: "ours, from two judges' 0.12 to 0.15 on a 7.5 mm cabochon; no source for cabochons in the pool; to be proven by a real setting"
+    basis: "a tenth of the crown: BZ-002/003; the 2 %: ours, from two judges' 0.12 to 0.15 on a 7.5 mm cabochon; no source for cabochons in the pool; to be proven by a real setting"
     agrees:
       - {at: 'bench.lean:LEAN_SHARE', value: 0.02}
     supersedes: []
