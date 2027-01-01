@@ -21,7 +21,8 @@ VERSIONS = {'recommended': ('standard', ''), 'lightest': ('lightweight', 'lighte
 DOWNLOADS = ('stl', '3dm', 'pdf')
 # render.py has no necklace views; a necklace lies flat, as a bracelet does
 RENDER_KIND = {'ring': 'ring', 'bracelet': 'bracelet', 'bangle': 'bracelet', 'necklace': 'bracelet', 'pendant': 'pendant',
-               'earrings': 'earring', 'cufflinks': 'earring', 'tie_bar': 'pendant', 'brooch': 'brooch'}
+               'earrings': 'earring', 'cufflinks': 'earring', 'tie_bar': 'pendant', 'brooch': 'brooch',
+               'head_ornament': 'brooch'}       # a brooch's views face the camera and show the back
 PRESET = 'final'          # what the delivery's report names: the hero's preset; the other views are 3000 px (RJ-01)
 SAME_MM, SAME_G = 0.05, 0.01
 
@@ -43,11 +44,18 @@ def order_of(order: dict, size: dict | None) -> dict:
     if order.get('gold_colour'):
         out['colour'] = order['gold_colour']
     if piece and piece != 'auto':
-        pieces.named(piece)
-        # the bench has no kind of its own for a bangle or an anklet: both are bracelets to its sign-off and pictures
-        out |= {'bangle': {'kind': 'bracelet', 'bangle': True}, 'anklet': {'kind': 'bracelet'}}.get(piece, {'kind': piece})
+        said = pieces.ordered(piece)
+        # the bench has no kind of its own for these: each is another kind to its sign-off and pictures
+        out |= {'bangle': {'kind': 'bracelet', 'bangle': True}, 'anklet': {'kind': 'bracelet'},
+                'armlet': {'kind': 'bracelet', 'bangle': True, 'piece_type': 'bracelet.armlet'},
+                'hand_chain': {'kind': 'bracelet', 'piece_type': 'bracelet.hand_chain'},
+                'belt': {'kind': 'bracelet', 'piece_type': 'bracelet.belt'},
+                'toe_ring': {'kind': 'ring', 'piece_type': 'ring.toe'},
+                'bodice_ornament': {'kind': 'brooch', 'piece_type': 'brooch.bodice'}}.get(piece, {'kind': piece})
+        if said.category == 'head_ornament':
+            out |= {'kind': said.category, 'piece_type': f'{said.category}.{piece}'}
     if size and 'length_mm' in size:
-        if piece == 'bangle':
+        if out.get('bangle'):
             out['inner_diameter_mm'] = size['length_mm'] / math.pi
         else:
             out['length_mm'] = size['length_mm']

@@ -55,6 +55,17 @@ def test_build_18k():
     assert 1.3 < p.wave < 1.5 and prof["sway"] > 2 * 1.3 + P.width_at(p, 90) - 0.1, (p.wave, prof)
 
 
+def test_cavity_under_a_wax_hole_stays_solid():
+    """A cavity section under 1.0 mm (the long through hole a printed wax wants, lead's ruling) is not opened. A low
+    dome puts its sections between 0.8 and 1.0; the designer's own size has none under 1.4, so it does not move."""
+    low = P.params_for(ID, height=2.1, shank_thickness=2.0)
+    assert P.build(low, "18k")[1]["hollow_tiles"] == 0
+    assert P.build(P.params_for(ID, height=2.1, shank_thickness=2.0, vent_d=0.8), "18k")[1]["hollow_tiles"] > 0
+    for k in ("18k", "22k"):
+        new, old = (P.build(P.params_for(ID, **o), k)[1] for o in ({}, {"vent_d": 0.8}))
+        assert (new["hollow_tiles"], new["volume_mm3"]) == (old["hollow_tiles"], old["volume_mm3"]), (k, new, old)
+
+
 def test_solid_envelope_is_heavier():
     """The same dome with no cavities (what Tripo delivers) is about 1.5× the metal."""
     p = P.params_for(ID)

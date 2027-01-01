@@ -49,6 +49,7 @@ import weight
 
 from . import joint as joining
 from . import machines, setter
+import shells
 
 GAP = findings.MIN_CLEARANCE    # 0.3: nearer than this, two bodies of one file are one casting
 GAP_TOL = 0.005                 # as cad.bracelets.check reads a gap
@@ -143,7 +144,7 @@ def _declared(piece) -> list[tuple[str, trimesh.Trimesh, int]]:
 
 def _shells(name: str, m: trimesh.Trimesh) -> list[tuple[str, m3d.Manifold]]:
     """The bodies of one declared file as its mesh holds them: two that run into one another stay two."""
-    found = [c for c in m.split(only_watertight=False) if c.volume > SPECK_MM3]
+    found = [c for c in shells.split(m) if c.volume > SPECK_MM3]
     return [(name if len(found) == 1 else f'{name}:{i}', seats.trimesh_to_manifold(c)) for i, c in enumerate(found, 1)]
 
 
@@ -504,7 +505,7 @@ def needed(piece, cast: dict | None = None, shut: list | None = None, drain=None
     if order.chain_bought_mm:
         out.append(Reason('bought', f'chain {order.chain_bought_mm:g} mm: bought', None, 'Order.chain_bought_mm', False))
     if not given:       # each given part and declared casting is judged alone by the sign-off
-        inner = [b for _, m in ([(n, m) for n, m, _ in declared] or [('', piece.metal)]) for b in m.split(only_watertight=False) if b.is_watertight and b.volume < -SPECK_MM3]
+        inner = [b for _, m in ([(n, m) for n, m, _ in declared] or [('', piece.metal)]) for b in shells.split(m) if b.is_watertight and b.volume < -SPECK_MM3]
         if inner:
             out.append(Reason('hollow', f'a closed hollow of {-inner[0].volume:.2f} mm3: investment and wax cannot leave it; '
                               'open a way or cast it in two', tuple(np.round(inner[0].bounds.mean(0), 2).tolist()),

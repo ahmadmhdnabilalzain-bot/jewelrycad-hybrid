@@ -19,6 +19,7 @@ of a version that was not delivered.
 """
 from __future__ import annotations
 
+import gc
 import json
 import shutil
 from dataclasses import dataclass, replace
@@ -32,7 +33,7 @@ import export
 import lighten
 import seats
 
-from . import break_through, checklist, corrections as declared, shown_loss, split
+from . import break_through, checklist, corrections as declared, shown_loss, shut_opening, split
 from .piece import Piece
 
 CARAT_G = 0.2
@@ -42,6 +43,7 @@ SAME_PLACE_MM = 0.05       # a stone of the lighter version lies this near to it
 # kinks that leave needle facets (lighten._spline_voxels). Same mesh size, so no piece is too large for it
 SMOOTH_CAVITY = {'spline_field': True}
 SCOOP_POINTS = 20000         # on the lighter mesh, about half of them on the scoop
+FACE_UP = ('brooch', 'cufflinks', 'tie_bar', 'head_ornament')      # built face +Z, the back behind (cad.dress)
 MIN_SAVING = 0.01          # under 1 % the offer says the light version saves very little; it is still made (founder, row 122)
 LEAST_SAVED_MM3 = 0.65     # about 0.01 g of 18k: less than a sheet can name is no saving at all
 # Estimates, never measurements. Both sources are confidence L in knowledge/expert/metals_casting.
@@ -125,6 +127,9 @@ def _signed(piece: Piece, out_dir: Path, photo, elements=None, corrections: tupl
             corrections = tuple(replace(c, excuses=False) for c in corrections)
             shown = None
     holes = None if photo is None else break_through.check(piece, photo, widened, corrections)
+    if holes is not None:
+        shut = shut_opening.check(piece, shut_opening.traced(elements), photo, corrections)
+        holes = holes | {k: [*holes[k], *shut[k]] for k in ('problems', 'notes')}
     if corrections:
         piece = replace(piece, remarks=(*piece.remarks, *(line for line in declared.for_customer(corrections)
                                                           if line not in piece.remarks)))
@@ -150,13 +155,18 @@ def standard(piece: Piece, out_dir, photo=None, elements=None, corrections: tupl
                    cut=not _same_gold(piece.assembly, piece.metal))        # 2.5 min on a large linked piece
 
 
+def hidden_side(kind: str) -> tuple | None:
+    """The back of a piece built face up, said and not guessed from which side is flatter. None: lighten finds it."""
+    return (0.0, 0.0, -1.0) if kind in FACE_UP else None
+
+
 def wall_over_scoop(metal, lighter, category: str | None = None) -> float:
     """The thinnest wall behind the surface the scoop made: from points of the lighter mesh that are not on the mesh as
     built, the shortest way to a face of it that is seen (the cutter's own split; the finger side is concealed). A cut
     that breaks through reads 0. TODO: until the sign-off's own wall measure sees an open scoop; then the two agree."""
     points = trimesh.sample.sample_surface(lighter, SCOOP_POINTS, seed=0)[0]
     new = points[trimesh.proximity.closest_point(metal, points)[1] > 1e-3]
-    concealed, _ = lighten.classify_faces(metal, lighten.detect_frame(metal, category, None))
+    concealed, _ = lighten.classify_faces(metal, lighten.detect_frame(metal, category, hidden_side(category)))
     seen = metal.submesh([np.flatnonzero(~concealed)], append=True)
     return float(trimesh.proximity.closest_point(seen, new)[1].min())
 
@@ -196,7 +206,7 @@ def _lightest(piece: Piece, field: lighten.Field) -> tuple:
 
 def lighter_metal(piece: Piece) -> tuple:
     """(metal, how) or (None, why no lighter version is safe). Metal that a view would see go is kept, round by round."""
-    field, kept = lighten.prepare(piece.metal, shown_loss.category(piece.order)), []
+    field, kept = lighten.prepare(piece.metal, shown_loss.category(piece.order), back=hidden_side(piece.order.kind)), []
     for _ in range(KEEP_ROUNDS):
         metal, how = _lightest(piece, field)
         if metal is None:
@@ -256,12 +266,15 @@ def lightweight(piece: Piece, standard_rep: dict, out_dir, lighter: Piece | None
             return None, ("the builder's lighter piece shows that metal is gone: keep the full wall where these views see it "
                           f'({shown_loss.words(seen)})')
         how = {'strategy': 'built lighter', 'saved_pct': round(100 * saved, 1)}
+    whole = piece.metal.volume
+    standard_bought = split.bought_parts(piece.order, piece.metal, piece.findings)[0]
+    del piece                               # two weights of 4 million facets do not fit beside one sign-off (16 GB)
+    gc.collect()
     rep = _signed(lighter, folder, photo, elements, corrections)
     if not rep['castable']:
         _clear(folder)  # files that fail the sign-off are not left looking deliverable
         return None, f"the lighter metal ({how['strategy']}) fails the sign-off: {'; '.join(rep['failing'])}"
-    saved = 1 - lighter.metal.volume / piece.metal.volume
-    standard_bought = split.bought_parts(piece.order, piece.metal, piece.findings)[0]
+    saved = 1 - lighter.metal.volume / whole
     grams, share = saving(rep['grams'], rep.get('bought_g', 0.0), saved, standard_bought)
     says = f'the light version saves {grams:.2f} g of gold ({100 * share:.1f} %)' + (': very little' if saved < MIN_SAVING else '')
     return rep | {'lightening': how | {'saved_g': round(grams, 2), 'says': says}}, None

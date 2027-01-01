@@ -21,7 +21,10 @@ given (V&A, A); they are what has been made, not a standard: measure the wearer 
 - **When:** teeth or a long stem that goes into the hair.
 - **Must be known before building:** how thick the lock of hair is that must hold it (finger and thumb round it, across in mm). Guessed: the pin falls out, or will not go in.
 - **Do:** stem and teeth are work-hardened wire or sheet, **not** cast soft gold: cast the head, solder or screw bought
-  teeth; round every tip.
+  teeth; round every tip. Where teeth are cast none the less and the photo leaves their size open, draw about 1.5 mm
+  at the root tapering to 1.0 near the rounded tip (our choice; 1.0 is the free wire floor, `wax_printed_minimums`, C).
+  Where the photo shows them finer, keep the photo: the sheet says it. A 33 mm tooth of 1.0 x 1.5 mm in cast 18k takes
+  a set under about 2 N at the tip, with a 1.5 mm root about 4 N (plain bending sum, `engine/test_kinds_edge.py`).
 - **Number:** combs 92 to 121 wide, 35 to 117 high (V&A O77769, O77572, O156667); hairpins 70 to 165 long (O1484420, O1360678,
   O41066, A). Stem 1.2 to 2 mm, tips rounded to half its width; teeth 1.5 to 2.5 mm apart. [C]
 - **Check on the STL:** tip radius; the head's centre of mass close to the stem's root, or the pin turns in the hair.
