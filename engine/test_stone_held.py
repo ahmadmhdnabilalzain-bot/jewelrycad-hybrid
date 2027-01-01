@@ -126,4 +126,25 @@ assert [r.status for r in results] == [final_check.PASS], results
 row = {"shape": "cabochon", "size_mm": [3, 3], "position": [0, 0, 0], "direction": [0, 0, 1], "setting": "bezel",
        "x_axis": None, "material": "ruby", "open_bezel": True}
 assert final_check.placements({"stone_placements": [row]})[0].extra.get("open_bezel") is True
+# the spec sheet, in a setter's words: one entry a stone, all stones on one line, an open bezel said once
+assert held.sheet_lines(healthy, [RUBY]) == []
+assert held.sheet_lines(arcs((30, 330)), [RUBY]) == [
+    "rim: stone 0, 3 o'clock: 0.15 mm low over 60 degrees; push from the sides first"], held.sheet_lines(arcs((30, 330)), [RUBY])
+two = held.sheet_lines(arcs((30, 330)), [RUBY, RUBY])
+assert len(two) == 1 and "stone 0, 3 o'clock" in two[0] and "; stone 1, 3 o'clock" in two[0], two
+assert two[0].count("push from the sides first") == 1, two
+many = held.sheet_lines(level, [RUBY] * 9)
+assert len(many) == 1 and "stone 5" in many[0] and "stone 6" not in many[0] and "3 more stones" in many[0], many
+opened = export.Stone(RUBY.shape, RUBY.size_mm, RUBY.position, RUBY.direction, RUBY.setting, RUBY.x_axis, RUBY.material,
+                      {**RUBY.extra, "open_bezel": True})
+assert held.sheet_lines(half, [opened, opened]) == ["open bezel by design: stones 0, 1; set by their two ends"]
+
+import tempfile
+from bench import checklist
+
+with tempfile.TemporaryDirectory() as d:
+    rep = checklist.sign_off(arcs((30, 330)), [RUBY], checklist.Order("pendant", length_mm=9), d, photo_stones=[])
+    text = " ".join(final_check.pdf_text(rep["files"]["pdf"]).split())
+    assert "0.15 mm low over 60 degrees" in text, text[-900:]
+
 print("test_stone_held: OK")
