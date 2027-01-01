@@ -148,16 +148,20 @@ def rope(P, rs: float, off: float, lead: float, closed: bool = False, step: floa
     return out
 
 
-def cord(P, rs: float, off: float, core: float, lead: float, step: float = 0.038) -> m3.Manifold:
-    """A fine rope drawn as one wire: the outline of two strands on a core, twisted. Its grooves have the round floor of a ball of
-    0.24: two strands laid side by side leave a V there that no printer opens to its bottom."""
-    outline = Point(off, 0).buffer(rs, 32).union(Point(-off, 0).buffer(rs, 32)).union(Point(0, 0).buffer(core, 32)).buffer(.12, 32).buffer(-.12, 32).exterior
+def cord(P, rs: float, off: float, core: float, lead: float, step: float = 0.038, floor: float = .12, closed: bool = False) -> m3.Manifold:
+    """A fine rope drawn as one wire: the outline of two strands on a core, twisted. Its grooves have a round floor of radius
+    `floor`: two strands laid side by side leave a V there that no printer opens to its bottom."""
+    outline = Point(off, 0).buffer(rs, 32).union(Point(-off, 0).buffer(rs, 32)).union(Point(0, 0).buffer(core, 32)).buffer(floor, 32).buffer(-floor, 32).exterior
     n = 4 * int(np.ceil(outline.length / FACET / 4))
     x, y = np.array([outline.interpolate(k / n, normalized=True).coords[0] for k in range(n)]).T
-    P = path(P, step)
-    _, A, B = frames(P, False)
-    w = 2 * np.pi * np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))][:, None] / lead
-    return skin(P[:, None] + (x * np.cos(w) - y * np.sin(w))[..., None] * A[:, None] + (x * np.sin(w) + y * np.cos(w))[..., None] * B[:, None])
+    P = path(P, step, closed)
+    _, A, B = frames(P, closed)
+    run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))][:, None]
+    if closed:                                     # a whole number of turns, and the last section one step before the first
+        whole = run[-1] + np.linalg.norm(P[0] - P[-1])
+        lead = whole / max(round(float(whole[0]) / lead), 1)
+    w = 2 * np.pi * run / lead
+    return skin(P[:, None] + (x * np.cos(w) - y * np.sin(w))[..., None] * A[:, None] + (x * np.sin(w) + y * np.cos(w))[..., None] * B[:, None], closed)
 
 
 def ball(c, r: float) -> m3.Manifold:
@@ -322,9 +326,12 @@ def side_wall(g: Gallery) -> list:
     wide_ = RAIL_WIDE + (.11 * np.exp(-((np.abs(deg(I)) - 35) / 7) ** 2) + .05 * np.exp(-((np.abs(deg(I)) - 20) / 9) ** 4))[:, None]        # rule: 0.8 deep; there the rail alone carries the band
     mid, half, thin = I + .16 * k * long, (RAIL + k * (RAIL_LONG - RAIL))[:, None], (RAIL + k * (wide_ - RAIL))[:, None]
     parts.append(skin(mid[:, None] + half * p[:, None] * long[:, None] + thin * q[:, None] * wide[:, None], True))
+    at = np.abs(deg(I)) < 54                            # hidden, over the finger: its slanted flank would run out to a thin edge there
+    flank = (mid - .34 * side * k)[at] + .05 * out[at]
+    parts += mirrored([tube(flank[flank[:, 0] > .4], .24)], [ONE, np.array([-1, 1, 1.])])
     lie = rope_line(g, g.loop(lambda u: u, 900))
     parts.append(tube(lie - .20 * unit(lie * [1, 0, 1]), .17, 0, True, even=False))              # hidden: the rope lies on a wire
-    return parts + rope(lie, closed=True, **ROPE)
+    return parts + [cord(lie, core=.10, floor=.09, closed=True, **ROPE)]
 
 
 def rope_line(g: Gallery, u):
@@ -341,13 +348,15 @@ def shank(strip) -> list:
     ys, ts = -strip[:, 1], np.radians(deg(strip))
     start = lambda f, w: np.interp(abs(f) * w, ys[::-1][:40], ts[::-1][:40]) - 0.02
     fr = np.linspace(-1, 1, 11)
+    thick = lambda w: np.maximum(w / 10 + .02, .17)         # photo: the wires touch, all the way up to the wide shoulder
     for k, f in enumerate(fr):
         a = start(f, 2.2)
         t = np.linspace(a, 2 * np.pi - a, int((2 * np.pi - 2 * a) * 9.8 / .06))
-        w, r = shank_half_width(t) - 0.28, shank_rail(t) - 0.05
+        w = shank_half_width(t) - 0.28
+        rr = thick(w)
+        r = shank_rail(t) - 0.05 - np.maximum(rr - .25, 0)
         P = np.stack([r * np.sin(t), f * w, r * np.cos(t)], 1)
-        rr = 0.5 * 2 * w / 10 + 0.02                      # wires touch: no groove down to nothing
-        parts.append(tube(P, np.clip(rr, .17, .25), even=False))
+        parts.append(tube(P, rr, even=False))
         if k % 2:                                         # photo: from 115 degrees on every second wire carries grains
             tb = np.arange(np.radians(118), 2 * np.pi - np.radians(118), 0.45 / 9.6)
             w1, r1 = shank_half_width(tb) - 0.28, shank_rail(tb) + 0.05
@@ -357,18 +366,20 @@ def shank(strip) -> list:
         a = max(start(f0, 2.2), start(f1, 2.2)) + .02
         t = np.linspace(a, 2 * np.pi - a, 900)
         w, q = shank_half_width(t) - 0.28, VALLEY / 2
-        rr, half = np.clip(w / 10 + .02, .17, .25) - .003, w / 10
+        rr, half = thick(w) - .003, w / 10
         y = np.sqrt((rr + q) ** 2 - half ** 2)
         k = np.linspace(-1, 1, 15) * np.arctan2(half, y)[:, None]
         Y, Z = q * np.sin(k), y[:, None] - q * np.cos(k)
         Y, Z = np.c_[-half, .5 * (Y[:, 0] - half), Y, .5 * (Y[:, -1] + half), half], np.c_[0 * t - .1, .5 * Z[:, 0], Z, .5 * Z[:, -1], 0 * t - .1]
-        R, Y = shank_rail(t)[:, None] - .05 + Z, Y + ((f0 + f1) / 2 * w)[:, None]
+        R, Y = (shank_rail(t) - .05 - np.maximum(thick(w) - .25, 0))[:, None] + Z, Y + ((f0 + f1) / 2 * w)[:, None]
         parts.append(skin(np.stack([R * np.sin(t)[:, None], Y, R * np.cos(t)[:, None]], -1)))
-    t = np.linspace(np.radians(66), 2 * np.pi - np.radians(66), 220)
-    w, r = shank_half_width(t) - 0.25, shank_rail(t) - 0.05   # its top at the wires' middles, under the grooves' floors
+    t = np.linspace(np.radians(60), 2 * np.pi - np.radians(60), 232)
+    early = np.clip((68 - np.degrees(np.minimum(t, 2 * np.pi - t))) / 6, 0, 1)                # there it stays below the strips' points
+    w, r = shank_half_width(t) - 0.25, shank_rail(t) - 0.05 - .08 * early   # its top at the wires' middles, under the grooves' floors
     J = np.linspace(-1, 1, 5)
     top = np.stack([r[:, None] * np.sin(t)[:, None] + 0 * J, w[:, None] * J, r[:, None] * np.cos(t)[:, None] + 0 * J], -1)
-    parts.append(plate(top, -(WALL - .10) * np.stack([np.sin(t), 0 * t, np.cos(t)], 1)[:, None]))         # with the floors over it 0.5
+    deep = WALL - .10 + .11 * np.clip((82 - np.degrees(np.minimum(t, 2 * np.pi - t))) / 8, 0, 1)                  # with the floors over it 0.5; by the shoulder it lies bare
+    parts.append(plate(top, -deep[:, None, None] * np.stack([np.sin(t), 0 * t, np.cos(t)], 1)[:, None]))
     # inside: a flat band along each rim, flat wires between, a cross bar at every oval's edge. On the sides they stand free; at the
     # bottom, where the ring is thin, they are raised bars on the sheet
     t = np.linspace(np.radians(START), 2 * np.pi - np.radians(START), 236)
@@ -385,8 +396,8 @@ def shank(strip) -> list:
     gap = lambda x: shank_rail(x) + .05 - WALL - RB                       # the sheet's underside over the finger
 
     def reach(x):                                                          # where a slot under 0.24 would stay between bar and sheet, it rises into the sheet
-        k = np.clip((WALL + .36 - gap(x)) / .16, 0, 1)
-        return WALL + .06 + k * k * (3 - 2 * k) * np.maximum(gap(x) - WALL - .01, 0)
+        k = np.clip((WALL + .42 - gap(x)) / .16, 0, 1)
+        return WALL + .12 + k * k * (3 - 2 * k) * np.maximum(gap(x) - WALL + .04, 0)          # so deep that its straight flank meets the sheet, not its soft corner
     low, high = back(t) - .15 * (back(t) < .01), reach(t)
     under = under_head(rad) + .25 * np.clip((78 - np.abs(deg(rad))) / 8, 0, 1)                               # there the rail grows wide: the rim stays round it
     for sg in (1, -1):
@@ -398,7 +409,7 @@ def shank(strip) -> list:
     for x in np.r_[START + .7, np.arange(60, 306, 6), 359.3 - START] * np.pi / 180:
         w1, e = shank_half_width(x) - .3, np.array([np.cos(x), 0, -np.sin(x)])
         c = np.array([np.sin(x), 0, np.cos(x)])
-        lo_, hi = back(x) + (-.15 if back(x) < .01 else .07), reach(x) - .07 * (reach(x) < WALL + .07)          # a step below the long wires: level crowns graze
+        lo_, hi = back(x) + (-.15 if back(x) < .01 else .07), reach(x) - .07 * (reach(x) < WALL + .13)          # a step below the long wires: level crowns graze
         y = np.linspace(-w1, w1, 2)[:, None]
         parts.append(flat_wire(c * (RB + (lo_ + hi) / 2) + y * [0, 1, 0], 0 * y + e * .11, 0 * y + c * (hi - lo_) / 2))
     # rule: the wires close the outside, so the band is 1.0 deep (final_check). Three webs join the two layers on the sides, and a
@@ -573,20 +584,28 @@ def ribs(E, s) -> list:
     d = unit([-.85, 1.0, -.26])
     keep = (E[:, 1] < -.35) & (s > .5)
     E, s = E[keep], s[keep]
+    fine = np.linspace(s[0], s[-1], 2 * len(s))           # the sheet's twisted edge in steps that no polish shows
+    E, s = CubicSpline(s, E)(fine), fine
     L = np.minimum(1.30, (-E[:, 1] - .05) / d[1])
     F = E + L[:, None] * d
     n = unit(np.cross(np.gradient(E, axis=0), d))
     n *= np.sign((n * radial(E)).sum(1))[:, None]
-    parts = [plate(np.stack([E - .1 * d, F], 1), -WALL * n[:, None], rows=True)]
-    for x in np.arange(s[0] + .1, s[-1], .43):
-        i = min(np.searchsorted(s, x), len(E) - 1)
-        if L[i] < .80:                       # little longer than it is wide (photo: grains there): a stub that only runs into its mirror twin
+    half = (WALL + .06) / 2
+    end = F - np.minimum(.2, L / 2)[:, None] * d
+    parts = [plate(np.stack([E - .1 * d, end], 1), -2 * half * n[:, None], rows=True),
+             tube(end - half * n, half - .003)]           # its end is round: a square one runs out to a thin corner over the finger
+    step = np.diff(E, axis=0)
+    apart = np.r_[0, np.cumsum(np.linalg.norm(step - (step @ d)[:, None] * d, axis=1))]         # square to the bars: E runs at a slant to them
+    for x in np.arange(.12, apart[-1], .52):              # photo: the sheet shows between them, 0.2 wide
+        i = min(np.searchsorted(apart, x), len(E) - 1)
+        if L[i] < .36:                       # no longer than it is wide: a stub that only runs into its mirror twin
             continue
         run = np.linspace(0, 1, 60)[:, None] * (F[i] - E[i]) + E[i] + .06 * n[i] - BUD_AT
         along = np.maximum(run @ BUD_AXIS, 0)
         inside = np.hypot(np.linalg.norm(run - (run @ BUD_AXIS)[:, None] * BUD_AXIS, axis=1), along) < 1.37
         stop = E[i] + (F[i] - E[i]) * (np.argmax(inside) / 59 if inside.any() else 1)        # its round end stays within the bud's shell
-        parts.append(tube(np.array([E[i], E[i] + .5 * (stop - E[i]) + .10 * n[i], stop]) + .03 * n[i], .155))
+        bar = np.array([E[i], E[i] + .5 * (stop - E[i]) + .10 * n[i], stop]) + .03 * n[i]
+        parts += [tube(bar - h * n[i], .155) for h in (0, .07, .14)]           # straight feet: a round underside over the sheet is a crevice
     return parts
 
 
@@ -617,6 +636,7 @@ def leaf(light: bool = False) -> list:
     parts = [plate(top[6:], (under[..., None] * n[:, None])[6:])]
     parts += [tube(q - d * radial(q), .15) for q in (np.vstack([U[:-1], S[:1]]), np.vstack([Lw[:-1], S[-1:]])) for d in (0, .20)]            # photo: no wire shows round the blunt end
     parts.append(tube(S - .12 * radial(S), .15))
+    parts.append(tube(np.vstack([Lw[:-1], S[-1:]]) + .12 * radial(np.vstack([Lw[:-1], S[-1:]])), .15))         # no slit under the lowest grains
     # photo: every grain it shows, each where it stands and as large; what faces away is packed the same way
     m = unit(np.cross(np.gradient(top, axis=0), np.gradient(top, axis=1)))
     m *= np.sign((m * n[:, None]).sum(-1))[..., None]
@@ -693,7 +713,8 @@ def bud(light: bool = False) -> list:
             parts.append(bean(p, ax, (.66, .385, .36)))
             stem = np.array([p - .10 * ax[0], p - .50 * ax[0] - .03 * ax[2], p - .82 * ax[0] - [0, .10 * y, .22], p - .95 * ax[0] - [0, .25 * y, .62]])
             parts.append(tube(stem, [.35, .33, .28, .25]))           # photo: each drop runs out into a stem that bends down
-        parts.append(tube(np.array([[x - .72, -1.6, z - .30], [x - .72, 0, z - .30], [x - .72, 1.6, z - .30]]), .30))
+        end = min(1.6, max(ys) + .8)
+        parts.append(tube(np.array([[x - .72, -end, z - .30], [x - .72, 0, z - .30], [x - .72, end, z - .30]]), .30))
     parts.append(tube(np.array([[5.75, 0, 11.6], [6.4, 0, 10.75], [7.13, 0, 9.85], [7.9, 0, 9.35]]), .26))
     return parts
 
@@ -715,8 +736,10 @@ def castings(light: bool = False):
         print(f'{k}: {len(q)} parts, {parts[k].num_tri():,} faces', flush=True)
     man = m3.Manifold.batch_boolean(list(parts.values()), m3.OpType.Add)
     man += valleys.fillings(seats.manifold_to_trimesh(man), VALLEY, thin=GAP)        # the crevices that no neck or groove above has closed
-    man = valleys.floors(man)                                                        # and the open grooves too narrow for a printer
-    return (man - wires.finger_hole(BORE)).simplify(DUST)     # no more: that joins a wire's facets into ones the printer resolves (turn 31 of 5 degrees)
+    for _ in range(2):                                                               # and the open grooves too narrow for a printer
+        # read as one body, or facets of two parts that lie alike are never joined
+        man = seats.trimesh_to_manifold(seats.manifold_to_trimesh(valleys.floors(man))).simplify(DUST)
+    return seats.trimesh_to_manifold(seats.manifold_to_trimesh(man - wires.finger_hole(BORE))).simplify(DUST)     # no more: that joins a wire's facets into ones the printer resolves (turn 31 of 5 degrees)
 
 
 def one_body(man):
