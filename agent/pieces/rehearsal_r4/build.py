@@ -80,6 +80,7 @@ def build(photo: Path, light: bool = False) -> Piece:
     seen = [final_check.ReadStones('accent', 'cabochon', 4, max(rubies.STONE))]
     return Piece(metal, linked.stones, order, Camera(**{**CAMERA, 'rot': np.array(CAMERA['rot'])}), seen,
                  findings=tuple((name, seats.manifold_to_trimesh(m)) for name, m in linked.hardware), assembly=linked,
+                 castings=tuple((name, seats.manifold_to_trimesh(m)) for name, m in linked.parts),      # cast apart, each in its own file
                  remarks=('To open: turn the cap on the wrist side off with a pin spanner, draw the pin out by the parasol\'s button, swing the right half outwards.',
                           'Clasp pin: button and post are one casting. Cut its thread with a die after casting; the cap is turned and tapped.',
                           'Eyes of the heads: brush or hand polish only, no wheel.',
