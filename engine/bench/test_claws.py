@@ -1,6 +1,7 @@
 """Claws drawn closed over a stone become claws a setter can use. Run: python engine/bench/test_claws.py"""
 import sys
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 import manifold3d as m3d
@@ -10,9 +11,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import export  # noqa: E402
 import seats  # noqa: E402
-from bench import checklist, claws, nicks, stone_plan  # noqa: E402
+from bench import checklist, claws, held, nicks, quick_check, stone_plan  # noqa: E402
 from bench.piece import Piece  # noqa: E402
-from cad.bracelets import model  # noqa: E402
+from cad.bracelets import model, seat  # noqa: E402
 
 STONE = export.Stone('round', (6.0,), (0.0, 0.0, 0.0), (0.0, 0.0, 1.0), 'prong', (1.0, 0.0, 0.0))
 
@@ -69,6 +70,24 @@ def test_the_end_of_a_square_corner_claw_has_no_nick():
     foot = m3d.Manifold.extrude(section.offset(0.3, m3d.JoinType.Round, 2.0, 64), 0.6).translate([0, 0, -0.55])
     end = seats.manifold_to_trimesh(claws._claw_end(section, 1.7430) + foot)
     assert nicks.find(end) == [], nicks.find(end)
+
+
+def test_the_end_of_a_claw_with_a_hollow_side_has_no_nick():
+    """A heart's tip claw: its section has hollow sides and repeated outline points, which made slivers in the dome."""
+    basket = seat.basket('heart', 4.07, 4.07, 18)
+    cast, _ = claws.open_claws(seats.manifold_to_trimesh(basket.metal), [basket.stone])
+    assert nicks.find(quick_check._as_sent(cast)) == []
+
+
+def test_the_wall_of_a_cast_claw_over_the_drop_path_leaves_no_touching_edge():
+    """A basket's seat was cut with the drop path's own clearance: at a corner of the path the writer welded the two walls
+    into one edge, and the export laid a peg there. It shows where 32-bit rounding is coarse, far along a bracelet."""
+    for shape, length, width, x in (('marquise', 6.51, 3.26, 123.0), ('pear', 5.09, 3.26, 67.0)):
+        basket = seat.basket(shape, length, width, 18)
+        stone = replace(basket.stone, position=tuple(np.add(basket.stone.position, (x, 0.0, 0.0))))
+        metal = seats.manifold_to_trimesh(basket.metal.translate([x, 0.0, 0.0]))
+        cast, report = claws.open_claws(metal, [stone], claws.LINKED_END)
+        assert report and not len(export.pinch_edges(cast)), (shape, len(export.pinch_edges(cast)))
 
 
 def test_an_open_head_is_left_exactly_as_it_is():
@@ -251,6 +270,26 @@ def test_the_sign_off_puts_the_bearings_on_the_sheet_without_the_builders_help()
     said = sheet(*foot_head())
     assert said.count('BEARINGS') == 1 and '4 claws, on stone 1' in said and 'LEFT at the thinnest: 0.4' in said, said
     assert 'BEARINGS' not in sheet(head(bend=True), opened(head(bend=True))[0])         # claws with no foot: nothing to say
+
+
+def test_a_claw_drawn_set_is_the_cast_claw_moved_and_adds_no_gold():
+    """Four cast posts with the stone's way bitten out of their inner faces, as a seat bur leaves them."""
+    gem = seats.trimesh_to_manifold(export.gem_mesh(STONE))
+    crown = gem.bounding_box()[5]
+    posts = [box((2.75, 3.65), (-0.45, 0.45), (-3.1, 0.35)).rotate([0, 0, turn]) for turn in (0, 90, 180, 270)]
+    way_in = m3d.Manifold.cylinder(8, 3.05, 3.05, 256).translate([0, 0, -0.6])
+    cast = box((-4, 4), (-4, 4), (-4, -3)) + m3d.Manifold.batch_boolean(posts, m3d.OpType.Add) - way_in
+    mesh = seats.manifold_to_trimesh(cast)
+    shut = claws.press(mesh, [STONE], posts)
+    row, = held.set_gold(mesh, shut, [STONE])
+    assert not row['from_nothing'] and row['added_mm3'] > .05 and abs(row['added_mm3'] - row['removed_mm3']) <= held.GOLD_TOL_MM3, row     # moved, not made
+    over = m3d.Manifold.cylinder(crown, 2.9, 2.9, 256) - m3d.Manifold.cylinder(crown, 2.0, 2.0, 256)
+    assert (seats.trimesh_to_manifold(shut) ^ over).volume() > .02, 'the claws reach over the stone'
+    assert (seats.trimesh_to_manifold(shut) ^ gem).volume() < 1e-3, 'and stand on it, not in it'
+    assert len(seats.trimesh_to_manifold(shut).decompose()) == 1, 'one piece, as the casting is: no crumbs, no loose tip'
+    # the fault: the uncut posts drawn back over the casting is gold that nobody cast
+    drawn = seats.manifold_to_trimesh(cast + m3d.Manifold.batch_boolean(posts, m3d.OpType.Add) - gem)
+    assert held.set_gold(mesh, drawn, [STONE])[0]['from_nothing']
 
 
 if __name__ == '__main__':

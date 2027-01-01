@@ -69,6 +69,7 @@ import export as E  # noqa: E402
 import factory_notes as FN  # noqa: E402
 import findings as F  # noqa: E402
 import mesh_rays as MR  # noqa: E402
+import seat_rules  # noqa: E402
 import shank as S  # noqa: E402
 import weight as W  # noqa: E402
 
@@ -109,6 +110,7 @@ COUNT_EYE_MAX = 20          # PLAN Phase 2: counts up to 20 are read within 10 %
 CULET_R_MM = 0.05
 DRAIN_HOLE_MM = 2.0         # casting_rules.csv cast.hollow.escape: the smaller hole a hollow may drain by
 DRAIN_PITCH_MM = 0.2        # the grid the air is read on: a 2.0 mm hole passes the probe, a 1.6 mm one does not
+NEAR_SLAB = 64              # cells: how much of the grid is measured at a time (_near)
 DRAIN_SLIT_MM = 0.4       # casting_rules.csv cast.hole.min_stuller: a narrower way fills in, it drains nothing
 # Both read off the training designer STLs on the grid above; no published row. A pocket of room up to 10.7 mm3 (20.stl)
 # is no hollow; the widest probe that gets out of 20's other pockets reads 1.68 mm. The grid reads a way out 0.1-0.25 mm
@@ -374,6 +376,30 @@ def _voids(sh: Shells, expected: Expected) -> Result:
                   'sealed hollow: resin or support wax stays trapped in it' if bad else '')
 
 
+def _depth(air: np.ndarray, p: float) -> np.ndarray:
+    """distance_transform_edt(air, sampling=p), its own sums done slab by slab: it holds 5 GB for 90 million cells, this 2."""
+    to = distance_transform_edt(air, sampling=p, return_distances=False, return_indices=True)
+    out = np.empty(air.shape)
+    for a in range(0, air.shape[0], NEAR_SLAB):
+        part = to[:, a:a + NEAR_SLAB]
+        away = part - np.indices(part.shape[1:], dtype=part.dtype)
+        away[0] -= a
+        out[a:a + NEAR_SLAB] = np.sqrt(np.add.reduce((away.astype(np.float64) * p) ** 2, axis=0))
+    return out
+
+
+def _near(there: np.ndarray, p: float, reach: float) -> np.ndarray:
+    """The cells nearer than `reach` to a cell of `there`. Slab by slab, each with its margin: the same answer as over the whole
+    grid, which for 90 million cells took 2 GB at a time."""
+    out, margin = np.zeros(there.shape, bool), int(np.ceil(reach / p)) + 1
+    for a in range(0, there.shape[0], NEAR_SLAB):
+        b, start = a + NEAR_SLAB, max(0, a - margin)
+        slab = there[start:b + margin]
+        if slab.any():                                              # without one, the distances mean nothing
+            out[a:b] = (distance_transform_edt(~slab, sampling=p) < reach)[a - start:b - start]
+    return out
+
+
 def _openings(fits, edt, c: int, p: float, probe: float, necks) -> tuple[float, list[float]]:
     """(the room in pocket c, mm3; the width of each way from it to the outer air, mm): `necks` is the air neither side's
     probe sweeps, labelled, with each neck's box and the necks that reach the outer air (over the whole grid: a way
@@ -432,7 +458,7 @@ def _drain(metal: trimesh.Trimesh) -> Result:
     solid = np.cumsum(ends[:, :nz], axis=1, dtype=np.int16) > 0
     margin = int(np.ceil(probe / p)) + 1
     air = np.pad(~solid.reshape(nx, -1, nz), margin, constant_values=True)
-    edt = distance_transform_edt(air, sampling=p)
+    edt = _depth(air, p)
     fits, n = label(edt >= probe)                                       # where the probe's centre can be
     count = np.bincount(fits.ravel(), minlength=n + 1)
     count[[0, fits[0, 0, 0]]] = 0                                       # metal, and the air outside
@@ -440,18 +466,19 @@ def _drain(metal: trimesh.Trimesh) -> Result:
     held, noted, necks = [], [], None
 
     @functools.cache
-    def reach(d):               # where a probe of diameter d can travel, labelled; the corner is the outer air
-        return label(edt >= d / 2)[0]
+    def outer(d):               # where a probe of diameter d can travel from the corner, which is the outer air
+        ways = label(edt >= d / 2)[0]
+        return ways == ways[0, 0, 0]
 
     def gets_out(c, d):
-        return bool((reach(d)[fits == c] == reach(d)[0, 0, 0]).any())
+        return bool(outer(d)[fits == c].any())
 
     for c in np.flatnonzero(count):
         if gets_out(c, DRAIN_PASS_MM):
             continue
         if necks is None:
-            lab = label(air & ~(distance_transform_edt(fits == 0, sampling=p) < probe), np.ones((3, 3, 3)))[0]
-            out = binary_dilation(distance_transform_edt(fits != fits[0, 0, 0], sampling=p) < probe, iterations=2)
+            lab = label(air & ~_near(fits != 0, p, probe), np.ones((3, 3, 3)))[0]
+            out = binary_dilation(_near(fits == fits[0, 0, 0], p, probe), iterations=2)
             necks = lab, find_objects(lab), np.unique(lab[out])
         room, wide = _openings(fits, edt, c, p, probe, necks)
         if room <= DRAIN_POCKET_MM3:                                    # no bigger than the probe: no hollow
@@ -720,6 +747,11 @@ def check_wall(metal: trimesh.Trimesh, expected: Expected, stones: list | None =
     values = values if len(values) else skin[read]
     thinnest, typical = (float(np.percentile(values, q)) for q in (1, 50))
     said = f'thinnest {thinnest:.2f} mm, typically {typical:.2f} mm over {cell_mm2[read].sum():.0f} mm2'
+    # read from the finger and at its 1st percentile: a wall that faces sideways (round a passage) is not in it
+    other = CA.thinnest_across(metal.triangles, thinnest - ACROSS_SAYS_MM, stones or ())
+    if other:
+        said = (f'thinnest {thinnest:.2f} mm from the finger ({other[0]:.2f} mm straight across at '
+                f'{np.round(other[1], 1).tolist()}), typically {typical:.2f} mm over {cell_mm2[read].sum():.0f} mm2')
     under = f'; a worn wall under {WORN_WALL_MM} mm' if thinnest < WORN_WALL_MM - WALL_TOL_MM else ''
     if want is None:
         if not thin.any():
@@ -757,6 +789,7 @@ def check_band(metal: trimesh.Trimesh, expected: Expected, stones: list | None =
     return [_ring_size(band, expected), *_band_section(band, expected), check_wall(metal, expected, stones)]
 
 
+ACROSS_SAYS_MM = 0.05       # check_wall says the reading straight across where it is this much thinner
 SEAM_DEG = 3.0              # a rounded end seen from the finger runs out to nothing over its last degrees
 
 
@@ -1309,6 +1342,39 @@ def _beside_a_stone(points, normals, t, stones, gems) -> np.ndarray:
     return rim
 
 
+def _seat_lips(man, points, normals, t, stones, karat) -> np.ndarray:
+    """Which thin samples are the cast rim of a walled faceted stone, no thinner than that seat's own lip floor
+    (bezel_tube_flush.wall_thickness): the seat's record describes that gold and its rule has judged it (bench.held),
+    so it is not judged again as the wall of a hollow nobody declared. A lip has open air outside it: where another
+    hole stands behind the wall (a window beside the stone's well), it is that hole's wall too and stays judged."""
+    from bench import held
+    out = np.zeros(len(points), bool)
+    for s in stones:
+        if not held.walled(s) or getattr(s, 'shape', '') == 'cabochon':     # a flat back's lip stays an open line
+            continue
+        floor = seat_rules.bezel_walls(float(min(s.dims)), int(str(karat or 18).rstrip('kK')))[1] - WALL_TOL_MM
+        a = np.asarray(s.direction, float) / np.linalg.norm(s.direction)
+        v = points - np.asarray(s.position, float)
+        h = v @ a
+        collet = ((np.linalg.norm(v - np.outer(h, a), axis=1) <= max(s.dims) / 2 + WORN_WALL_MM)
+                  & (h >= -float(max(s.dims))) & (h <= 0.5 * float(min(s.dims))) & (np.abs(normals @ a) < 0.7))
+        mine = np.flatnonzero(collet & (t >= floor))
+        if not len(mine):
+            continue
+        u, w = _around(a)
+        sector = (np.degrees(np.arctan2(v[mine] @ w, v[mine] @ u)) % 360 // 30).astype(int)
+        radial = v[mine] - np.outer(h[mine], a)
+        outward = (normals[mine] * radial).sum(1) > 0            # which of the wall's two faces the sample is on
+        for k in np.unique(sector):
+            here = np.flatnonzero(sector == k)
+            some = here[::max(len(here) // 5, 1)]
+            beyond = [(points[i], normals[i]) if o else (points[i] - t[i] * normals[i], -normals[i])
+                      for i, o in zip(mine[some], outward[some])]
+            if np.mean([_bore_behind(man, p, n) for p, n in beyond]) < 0.5:
+                out[mine[here]] = True
+    return out
+
+
 def check_hollow_walls(metal: trimesh.Trimesh, surface, expected: Expected, stones: list | None) -> Result:
     """The wall of a bore or a drained cavity, under WORN_WALL_MM over HOLLOW_AREA_MM2, on any kind of piece. Its builder
     declares it (Order.hollow: what it is; Order.wall_mm: the wall as drawn) and is held to that number. Undeclared it is
@@ -1336,6 +1402,8 @@ def check_hollow_walls(metal: trimesh.Trimesh, surface, expected: Expected, ston
         rim[thin] = _beside_a_stone(P[thin], N[thin], t[thin], stones, gems)
         thin = thin[~rim[thin] | (t[thin] < WORN_WALL_MM - WALL_TOL_MM)]
         closed = E.manifold3d.Manifold.batch_boolean([man, *gems], E.manifold3d.OpType.Add)
+    if stones and len(thin):
+        thin = thin[~_seat_lips(man, P[thin], N[thin], t[thin], stones, expected.karat)]
     open_line = None
     # a counted stone that was not delivered leaves its seat unknown (`stones.count` refuses that file)
     unplaced = sum(g.count for g in expected.stones or ()) > len(stones or ())

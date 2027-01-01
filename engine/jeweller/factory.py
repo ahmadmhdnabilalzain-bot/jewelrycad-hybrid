@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import stone_policy
 from bench import finish, machines
+from bench import versions as versions_
 
 
 def _weights(versions: dict[str, dict]) -> list[str]:
@@ -82,6 +83,8 @@ def page(piece, standard: dict, lightweight: dict | None, why_not: str | None, n
            *_weights(versions)]
     out += ['', '## Changed from the customer\'s picture', '', *(f'- {line}' for line in changed)] if changed else []
     out += [] if lightweight else ['', f'No lightweight version: {why_not}']
+    if lightweight and lightweight.get('lightening', {}).get('strategy') == versions_.NOTHING:
+        out += ['', f'Lightweight: {lightweight["lightening"]["says"]}; its files are the standard\'s.']
     out += _stones(standard['stone_plan'], order)
     for name, rep in versions.items():
         out += ['', f'## Machines, {name}', '', *machines_said(rep['machines'])]

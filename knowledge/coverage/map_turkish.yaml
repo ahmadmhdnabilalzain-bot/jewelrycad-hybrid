@@ -37,3 +37,7 @@ places:
 - {decision: tr hasir ends, axes: [detail], rows: [tr_hasir_ends], state: weak, only: [bracelet, necklace]}
 - {decision: spread ottoman families, axes: [detail], rows: [spread_ottoman_families], state: weak}
 - {decision: turkish bangle weight, axes: [detail], rows: [turkish_bangle_weight], state: weak, only: [bracelet]}
+- {decision: başak (wheat-ear) bracelet and chain, axes: [unit, joining], rows: [tr_wheat_ear_build], state: weak, only: [bracelet, necklace]}
+- {decision: granulation in a cast piece, axes: [granule size], rows: [ott_granule_size], state: weak, only: [ring, pendant, bracelet]}
+- {decision: hand filigree wire, axes: [gauges], rows: [tr_telkari_hand_wire], state: closed, only: [pendant, brooch]}
+- {decision: Ajda bangle grams, axes: [weight range], rows: [tr_ajda_weight], state: weak}

@@ -66,3 +66,300 @@ decisions:
     basis: "tr_telkari_bail (the Turkish telkari rule) and filigree.md, applied to any openwork: our judgement"
     agrees: []
     supersedes: []
+
+  diamond_look_stones:
+    question: "Fake, imitation or man-made stones instead of a mined diamond: what can be set?"
+    when: "cubic zirconia, CZ, moissanite, lab grown, same sparkle, cheaper, cannot afford a natural stone"
+    for: [every]
+    page: 'engine/stone_policy.py'
+    answer: "CZ, moissanite or lab diamond, in the same millimetre sizes. Lab diamond is as hard as natural; moissanite nearly (9.25) with more fire; CZ (8 to 8.5) scratches and dulls over years. Weights differ, so measure and order in millimetres. Say which stone it is."
+    grade: C
+    basis: "engine/stone_policy.py STONE_TYPES (its CIP and ST rows); not checked against a gem lab's page"
+    agrees: []
+    supersedes: []
+
+  belt_buckle_build:
+    question: "How is a belt buckle or a jewelled waist clasp built, and what holds the strap?"
+    when: "buckle for a leather or fabric belt, prong, tongue, keeper, clasp set with stones"
+    for: [every]
+    page: 'agent/skills/other_pieces.md'
+    answer: "A frame, a bar that holds the strap, a tongue on its own pin or a hook, and a keeper. Measure the strap's width and thickness first. Museum buckles run 27 x 28 to 173 x 67 mm, 3 to 19 deep. Bar solid; keep it light."
+    grade: C
+    basis: "agent/skills/other_pieces.md (V and A O382427, O90621); the light and solid advice is our judgement"
+    agrees: []
+    supersedes: []
+
+  buckle_ring:
+    question: "How is a buckle ring, the strap and buckle band, built?"
+    when: "ring shaped like a belt, garter ring, strap end through a buckle"
+    for: [every]
+    page: 'knowledge/expert/design_vocabulary/techniques.yaml'
+    answer: "A flat band drawn as a strap: a buckle frame, its tongue, and the strap end passing through and lying on the shank. Cast it all fused, nothing moving; holes are shallow dimples. Keep gaps wide enough to polish. It resizes poorly: size first."
+    grade: C
+    basis: "the motif is V and A O118780 (read as a snippet); the build is our judgement"
+    agrees: []
+    supersedes: []
+
+  palladium_white_gold_investment:
+    question: "What investment is used to cast palladium white gold?"
+    when: "gypsum or phosphate, high temperature white gold, flask"
+    for: [every]
+    page: 'knowledge/expert/metals_casting/alloys.csv'
+    answer: "Ask the alloy maker. Cooksongold 18ct NF palladium white allows gypsum at 1250 to 1370 C, flask 600 to 650 C. Under the metal poured, gypsum breaks down near 1200 C and above, so many use phosphate investment instead. Measure; ask the caster."
+    grade: C
+    basis: "casting alloys.csv (Cooksongold 18ct NF properties sheet) against search excerpts on gypsum breakdown (US patent, orchid.ganoksin.com); the sources do not agree"
+    agrees: []
+    supersedes: []
+
+  solidus_before_soldering:
+    question: "At what temperature does the gold start to melt (solidus), before soldering or heating?"
+    when: "solidus, melting point, how hot is too hot, 18k 22k 14k"
+    for: [every]
+    page: 'knowledge/expert/metals_casting/alloys.csv'
+    answer: "Your sheet's solidus, or ask the alloy maker. For these named alloys: 18k yellow Legor 845 C, 18k rose Cooksongold 885, 22k Cooksongold 965, 14k yellow Umicore 870, 18k nickel white Umicore 916. Other alloys differ; no 21k sheet is held."
+    grade: C
+    basis: "knowledge/expert/metals_casting/alloys.csv (maker sheets read as excerpts)"
+    agrees: []
+    supersedes: []
+
+  cathedral_or_peg_head:
+    question: "How does a cathedral shank differ from a plain shank with a peg head, and which casts safer?"
+    when: "choosing shank and head construction"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Cathedral: the shoulders rise as arms into the head, one casting, stiffer, more gold. Peg head: a separate head, bought or cast, soldered into a hole in a plain shank. The peg head casts simpler; the arms need full joins. Ask the caster."
+    grade: C
+    basis: "our judgement; no published source opened"
+    agrees: []
+    supersedes: []
+
+  comfort_fit_extra_gold:
+    question: "How much extra gold does a comfort fit take?"
+    when: "comfort fit or flat inside, grams difference"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Comfort fit domes the inside (about 0.3 to 0.5 mm). No published extra figure: it depends on width and wall. Model both at the same finger size, compare volumes, times the karat's density; measure and tell the grams."
+    grade: C
+    basis: "comfort_fit_dome for the dome; the method is our judgement"
+    agrees: []
+    supersedes: []
+
+  gallery_or_bridge:
+    question: "What do a gallery or a bridge under the head do, and should there be one?"
+    when: "rail under the stone, claws spreading, under the setting"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "A gallery is a rail round the head under the stone that ties the claws; a bridge is a bar joining the shoulders under it. Both stop claws spreading. Add one for long claws or a large stone, leaving room to clean."
+    grade: C
+    basis: "our judgement; no published source opened"
+    agrees: []
+    supersedes: []
+
+  jhumka_build:
+    question: "How is a jhumka bell with its dome and fringe made light enough to wear?"
+    when: "jhumki, bell drop, dome with hanging beads"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "A hollow dome open below, hung by a ring from a stud so it swings; fringe beads hung separately from soldered loops at the rim, hollow or tiny. Print one, weigh it with beads, and reduce until the wearer accepts the grams."
+    grade: C
+    basis: "our judgement; no published source opened"
+    agrees: []
+    supersedes: []
+
+  torque_collar_size:
+    question: "What inside size and wire does a torque or collar necklace take?"
+    when: "torc, rigid open neck ring"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "No standard pair found. The neck runs about 343 to 420 mm round: measure the wearer, draw an oval to it with an opening that passes the side of the neck. Flat or oval wire stays put; round rotates. Test in brass."
+    grade: C
+    basis: "collar_unit_gap and rigid_collar_stays; no torque size standard opened"
+    agrees: []
+    supersedes: []
+
+  byzantine_against_curb_gold:
+    question: "What is a Byzantine weave and how much gold does it take compared with a curb?"
+    when: "byzantine chain, grams per length"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Byzantine is rings doubled back through each other into a dense rope-like weave, so at the same width it takes clearly more gold than a curb. No figure found: ask the supplier's grams per centimetre for both, and weigh a sample."
+    grade: C
+    basis: "our judgement; no published source opened"
+    agrees: []
+    supersedes: []
+
+  snake_segments:
+    question: "How are the segments of a flexible snake chain or bracelet joined so it bends?"
+    when: "snake chain, articulated serpent body"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "A snake chain is tight nested plates, machine made: buy it. A cast snake uses separate scale segments on a hidden chain or spring core, or pinned one to the next, each turning a few degrees. Print a test run of five."
+    grade: C
+    basis: "our judgement; no published source opened"
+    agrees: []
+    supersedes: []
+
+  trembler_spring:
+    question: "What is a trembler brooch and what spring wire does it need?"
+    when: "en tremblant, quivering flower or insect"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "A part mounted on a spring so it quivers with movement: a coil or thin hard drawn wire, never cast, matched to the weight it carries. No wire figure found: try springs with the finished head; ask the workshop."
+    grade: C
+    basis: "langantiques.com and skyjems.ca en tremblant pages read as search excerpts"
+    agrees: []
+    supersedes: []
+
+  shared_french_fishtail:
+    question: "What is the difference between shared prong, French pav\xE9 and fishtail setting?"
+    when: "setting styles along a band, split claws, V cuts"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Shared prong: one claw holds two neighbouring stones, sides open. French pav\xE9: the wall is cut open between stones, leaving small split claws. Fishtail: those cuts shaped as a V, like a tail. More cut shows more stone but leaves less metal."
+    grade: C
+    basis: "our judgement; no published source opened"
+    agrees: []
+    supersedes: []
+
+  opal_doublet_setting:
+    question: "How is an opal doublet or triplet set without damage?"
+    when: "layered opal, glued stone, doublet"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "It is glued layers: protective bezel, pushed over gently, no hammering, heat, ultrasonic or soaking. Set after all soldering, keep water out of the seat, clean with a damp soft cloth. Ask the supplier which glue."
+    grade: C
+    basis: "opalsdownunder.com.au and opalauctions.com care pages read as search excerpts"
+    agrees: []
+    supersedes: []
+
+  clasp_for_weak_hands:
+    question: "What closure suits a customer with arthritis or weak hands?"
+    when: "cannot work small clasps, one handed, elderly"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Avoid small spring rings. Offer a magnetic clasp with a safety chain (not with a pacemaker without medical advice), a large hook or toggle, a hinged bangle, or a long chain that slips over the head. Let them try it first."
+    grade: C
+    basis: "our judgement; no published source opened"
+    agrees: []
+    supersedes: []
+
+  shell_gold_saving:
+    question: "How much gold does hollowing a solid pendant to a thin shell save?"
+    when: "solid against 0.6 or 0.8 mm shell, domed pendant"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Model solid and shell and compare volumes, times the karat's density; no fixed percent. Thick forms save much, thin plates little. A 0.6 to 0.8 shell is at or under the structural wall here: measure, ask the caster."
+    grade: C
+    basis: "pend_thickness for the wall; the method is our judgement"
+    agrees: []
+    supersedes: []
+
+  honeycomb_back:
+    question: "How is a honeycomb or lattice back added so the piece is light and can still be polished?"
+    when: "pierced back, hexagon cells, lightening"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Cut through cells in a back plate or rib the hollow; ribs no thinner than the wall, openings wide enough for a polishing thread, about 0.8 to 1 mm or more. Keep the front at least 0.8 thick; measure and ask the caster."
+    grade: C
+    basis: "our judgement; no published source opened"
+    agrees: []
+    supersedes: []
+
+  rubber_mould_worth:
+    question: "Is a rubber mould worth making if the customer may want a second one?"
+    when: "repeat order, second copy, mould or reprint"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "For one possible repeat, keep the CAD file and print again: no mould shrinkage. Make a mould when several identical parts or repeats are expected, from a clean master before stones. Hollows need cores. Ask the caster both prices."
+    grade: C
+    basis: "our judgement; no published source opened"
+    agrees: []
+    supersedes: []
+
+  cold_enamel_life:
+    question: "How long does cold enamel or resin last on a ring?"
+    when: "epoxy colour wear, yellowing"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "No published life found. On a ring it is knocked daily: resin scratches, dulls and may yellow, and can be ground out and refilled. Set it below a metal rim and tell the customer it may need redoing."
+    grade: C
+    basis: "cold_resin_or_fired_enamel; the life is not known"
+    agrees: []
+    supersedes: []
+
+  rhodium_thickness_life:
+    question: "How thick is rhodium plating and how often is it redone?"
+    when: "replating white gold, plating wears off"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Usually about 0.1 to 0.5 \xB5m on jewellery; some quote 0.75 to 1.0, and thick layers can crack. On a daily ring it wears through in roughly 1 to 2 years: replate when the colour shows. Ask the plater to measure."
+    grade: C
+    basis: "finishing.com and retailer pages read as search excerpts; they disagree"
+    agrees: []
+    supersedes: []
+
+  fingerprint_engraving:
+    question: "Can a fingerprint be engraved on a pendant, and what is needed from the customer?"
+    when: "finger print jewellery, laser engraving a print"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Yes. Ask for a sharp ink print or flat full size scan, consent, and the size wanted. Laser it shallow on a flat polished face after finishing; do not cast fine ridges. Test on brass first; ask the engraver."
+    grade: C
+    basis: "our judgement; no published source opened"
+    agrees: []
+    supersedes: []
+
+  mirror_flat_polish:
+    question: "How are flat faces mirror polished without rounding the edges?"
+    when: "crisp edges, lap, high polish on a signet or plate"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Use a hard flat lap or hard felt block, never a soft mop. Step through finer grits, each across the last, then rouge on the block, edges last and lightly. Leave a little stock in the model; measure after."
+    grade: C
+    basis: "our judgement; no published source opened"
+    agrees: []
+    supersedes: []
+
+  turkey_hallmark:
+    question: "What purity marking rules apply to gold sold in Turkey?"
+    when: "Turkish hallmarking, ayar, selling in Turkey"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Turkish gold commonly carries its fineness (916, 750, 585) and a maker's mark, and licensed assay houses (ayar evi) exist. The legal text was not found: ask the Turkish jewellers' association or a lawyer. Gulf karats: see legal_karats_gulf."
+    grade: C
+    basis: "trade.gov.tr and hmb.gov.tr assay house list seen in search results only; no law text opened"
+    agrees: []
+    supersedes: []
+
+  cut_from_blurry_photo:
+    question: "How is a large stone's cut told from a blurry photo?"
+    when: "unsure brilliant or step cut, soft picture"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "Read the outline first (round, oval, pear, square). Step cuts flash in a few broad straight bands, brilliants in many small points. If neither shows, do not guess: mark the cut unknown and ask for a sharp top view."
+    grade: C
+    basis: "our judgement; no published source opened"
+    agrees: []
+    supersedes: []
+
+  bench_labour_prices:
+    question: "What is the normal labour cost for casting, setting each stone and polishing?"
+    when: "making charge, workshop prices"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "No figure that holds across countries was found. Ask each shop: casting per gram or tree, setting per stone by size and style, polishing and plating per piece. Write them with the date; the owner sets the margin."
+    grade: C
+    basis: "no source found"
+    agrees: []
+    supersedes: []
+
+  customer_stones_tracking:
+    question: "How are a customer's stones recorded so none is swapped or lost between workshops?"
+    when: "own diamonds, chain of custody, receipt"
+    for: [every]
+    page: 'agent/README.md'
+    answer: "One numbered bag per order. At intake weigh, measure and photograph each stone with its inclusions, list the count, and both sign. Count and sign again at every handover; spares and broken stones return in the bag."
+    grade: C
+    basis: "our judgement; no published source opened"
+    agrees: []
+    supersedes: []

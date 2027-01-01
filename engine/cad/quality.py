@@ -224,6 +224,7 @@ def inside_convex(body: trimesh.Trimesh, pts, tol: float = 1e-6) -> np.ndarray:
 
 
 SLIVER_MM3 = 1e-6  # a shell of metal inside a stone smaller than this is the boolean's dust
+ON_EDGE_MM = 0.0002 # metal ending at the girdle's upper edge is over nothing; rounding puts it a hair above (ours)
 SQUARE_CUTS = ("princess", "emerald", "asscher", "radiant", "baguette", "square", "trillion")
 
 
@@ -261,7 +262,7 @@ def holding_points(body: trimesh.Trimesh, stone, points: np.ndarray, rules: dict
     girdle outline."""
     x, y, d = export_frame(stone)
     rel = points - np.asarray(stone.position, float)
-    over = (rel @ d > 0.5 * GIRDLE * min(stone.dims)) & (
+    over = (rel @ d > 0.5 * GIRDLE * min(stone.dims) + ON_EDGE_MM) & (
         girdle_depth(body, stone.position, x, y, rel @ x, rel @ y) > rules["contact_mm"])
     return points[over]
 
@@ -532,11 +533,11 @@ def stone_checks(metal_man, stones, rules: dict = STONE, expected: int | None = 
             "clashes": clashes, "rejects": rejects}
 
 
-def gauge_check(mesh: trimesh.Trimesh, kind=None, karat=None, report=None, solid=None) -> dict:
+def gauge_check(mesh: trimesh.Trimesh, kind=None, karat=None, report=None, solid=None, stones=()) -> dict:
     """castability's verdict: FAIL is not castable; WARN passes (flow warnings, as in every engine step)."""
     if report is None:
         import castability as CA
-        report, _ = CA.analyse(np.asarray(mesh.triangles), kind=kind, karat=karat, solid=solid, scale=1.0)
+        report, _ = CA.analyse(np.asarray(mesh.triangles), kind=kind, karat=karat, solid=solid, scale=1.0, stones=stones)
     checks = report.get("checks") or {}
     fails = [k for k, c in checks.items() if (c or {}).get("verdict") == "fail"]
     if report.get("verdict") == "fail" and not fails:
@@ -748,7 +749,7 @@ def gate(mesh: trimesh.Trimesh, stones=(), *, metal=None, kind=None, karat=None,
     if "stones" in checks:
         timed("stones", stone_checks, metal, stones, expected=expected_stones)
     if "gauges" in checks:
-        timed("gauges", gauge_check, mesh, kind, karat, castability, solid=solid)
+        timed("gauges", gauge_check, mesh, kind, karat, castability, solid=solid, stones=cut_by or stones)
     if "surface" in checks or "edges" in checks:
         import finish_metrics as FM
         t = time.time()

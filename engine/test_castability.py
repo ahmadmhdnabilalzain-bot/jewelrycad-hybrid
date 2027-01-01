@@ -202,9 +202,12 @@ assert C.grade_patch('thickness', 'plate', 'tip', 0.05, 1.0)[:2] == ('warn', 'ti
 rep, _ = analyse(web(0.14), kind='pendant', scale=1.0, max_points=600_000)
 th = rep['checks']['thickness']
 webs = [l for l in th['locations'] if l.get('kind') == 'web']
-assert th['verdict'] == 'warn' and webs and all(l['level'] == 'warn' for l in webs), th['locations'][:3]
+# the web itself still grades warn (EE1 carries a thinner one), but it is a true wall of 10 mm2: refused. A designer
+# file that somebody cast is evidence, not our floor
+assert th['verdict'] == 'fail' and webs and all(l['level'] == 'warn' for l in webs), th['locations'][:3]
+assert any(r.startswith('walls under 0.25 mm') for r in th['reasons']), th['reasons']
 assert any('EE1' in r for r in th['reasons']) and abs(webs[0]['thickness_mm'] - 0.14) < 0.02, th['reasons']
-print('ok 0.14 web: thickness warn,', th['reasons'][0])
+print('ok 0.14 web: refused, the web graded warn;', th['reasons'][0])
 rep, _ = analyse(web(0.07), kind='pendant', scale=1.0, max_points=600_000)
 assert rep['checks']['thickness']['verdict'] == 'fail' and rep['verdict'] == 'fail', rep['checks']['thickness']['reasons']
 print('ok 0.07 web: fail,', rep['checks']['thickness']['reasons'][0])

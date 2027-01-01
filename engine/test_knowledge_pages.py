@@ -50,6 +50,18 @@ def test_wearing():
           'room beside a wedding band', 'edges that catch cloth', 'bangle comfort on the wrist')
 
 
+def test_no_section_heading_of_a_skill_page_is_crowded_out():
+    """Asked in the words of a section's own heading (two searched words or more), a page of that heading is among the answers,
+    however many rows are added."""
+    pages: dict[str, set[str]] = {}
+    for fact in know.index()[0]:
+        if fact.where.startswith('agent/skills/') and ' > ' in fact.title:
+            pages.setdefault(fact.title.split(' > ')[-1], set()).add(fact.where.rsplit(':', 1)[0])
+    lost = [heading for heading, own in pages.items() if len(set(know.words(heading))) >= 2
+            and not own & {f.where.rsplit(':', 1)[0] for f in know.ask(heading)}]
+    assert not lost, lost
+
+
 def test_finish_plan():
     assert 'agent/skills/finish_plan.md' in brief_of('ring.solitaire', 'head.prong_4', stones=1)
     found('finish_plan.md', 'what is polished before soldering', 'order of setting stones plating and enamel',

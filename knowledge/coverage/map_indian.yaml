@@ -1,0 +1,13 @@
+# Indian work: hallmark, kundan and set weights. Rows in knowledge/decisions/.
+kind: indian
+for: [style.kundan_meenakari, style.indian_temple, style.mughal]
+asked: 'indian|kundan|polki|jadau|meenakari|temple jewel|huid|bis\b|mangalsutra|jhumk'
+places:
+- {decision: Indian hallmark, axes: [stamp, huid], rows: [in_hallmark], state: weak}
+- {decision: kundan and polki weight, axes: [gross, net], rows: [in_kundan_weight], state: weak}
+- {decision: kundan setting build, axes: [cup, foil, depth], rows: [in_kundan_build], state: weak}
+- {decision: nath, maang tikka, haath phool, kamarbandh, bichiya, mangalsutra, axes: [build, fit], rows: [in_pieces], state: weak}
+- {decision: mangalsutra by community, axes: [what must be on it], rows: [in_mangalsutra], state: weak}
+- {decision: navratna nine stones, axes: [order], rows: [in_navratna_order], state: weak}
+- {decision: gold kada proportions, axes: [measured example], rows: [in_museum_kada_size], state: closed}
+- {decision: gold flower pendant proportions, axes: [measured example], rows: [in_museum_flower_pendant], state: closed}

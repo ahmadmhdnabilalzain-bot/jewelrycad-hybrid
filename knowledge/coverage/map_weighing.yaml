@@ -1,0 +1,26 @@
+# Light and heavy versions: measures, grams and what is added. Rows in knowledge/decisions/.
+kind: weighing
+for: [ring, necklace, bracelet, brooch, cufflinks, tie_bar, anklet]
+asked: 'gram|weigh|heavy|heavier|light version|lighter|two versions|quote|making charge|milyem|deposit|rush'
+places:
+- {decision: light, standard and heavy band, axes: [measures], rows: [wt_light_standard_heavy_band], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: heavy solitaire, axes: [shank, head, grams], rows: [wt_heavy_solitaire], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: heavy pendant, axes: [wall, back], rows: [wt_heavy_pendant], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: heavy bangle and bracelet, axes: [section], rows: [wt_heavy_bangle], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: reaching a heavier target, axes: [where to add], rows: [wt_heavier_without_change], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: carats to grams, axes: [stones in the weight], rows: [wt_carat_to_gram], state: closed, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: chain grams per centimetre, axes: [length, price], rows: [wt_chain_per_cm], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: making charge, axes: [per gram, per piece], rows: [wt_making_per_gram_or_piece], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: Turkish milyem pricing, axes: [labour per gram], rows: [wt_turkish_milyem], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: what a light version costs, axes: [durability], rows: [wt_version_wear], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: quoting two versions, axes: [what to state], rows: [wt_quote_both_versions], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: gold price in a quote, axes: [how long it holds], rows: [wt_price_validity], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: changes after approval, axes: [price, time], rows: [wt_change_after_approval], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: time of each stage, axes: [days], rows: [wt_stage_times], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: weight in other metals, axes: [factors], rows: [wt_platinum_silver_factor], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: density by karat and metal, axes: [g per cm3], rows: [wt_density_by_karat], state: closed, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: necklace grams by length and width, axes: [both versions], rows: [wt_necklace_grams], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: eternity, halo and cluster ring grams, axes: [both versions], rows: [wt_eternity_cluster_grams], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: rush, season and cancellation, axes: [time, deposit], rows: [wt_rush_season_cancel], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: making a design bigger, axes: [weight by scale], rows: [wt_bigger_design_weight], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}
+- {decision: resizing up several sizes, axes: [gold added, charge], rows: [wt_resize_up_charge], state: weak, only: [tie_bar, cufflinks, brooch, ring.band]}

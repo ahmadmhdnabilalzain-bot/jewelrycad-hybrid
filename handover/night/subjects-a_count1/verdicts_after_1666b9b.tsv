@@ -1,0 +1,61 @@
+id	verdict	answering_rows	note
+Q001	F	photo_close_range_distortion,photo_scale_from_object	Says near parts enlarge, ask 30 cm plus zoom, how to scale.
+Q002	F	photo_blurred_low_resolution,pend_scale_from_photo	Says ask one known length, side view, original file; mark assumptions.
+Q003	F	cast_apart_and_locate,separate_part_gap,photo_blurred_low_resolution	One casting unless colour, movement, polish access or feed; joint clearance. Flowers not addressed specifically.
+Q004	F	photo_stone_against_metal_grain	Gives claws/facets versus flat mirror test; ask tilted shot or video.
+Q005	F	ear_pair_mirror,photo_lost_earring_of_pair	Direct answer.
+Q006	F	brooch_back_finish,unseen_side_told,photo_depth_from_one_view	Same, plus depth is chosen.
+Q007	F	photo_old_print,photo_black_and_white_reading	Outline yes, detail and colour no; label choices.
+Q008	F	ai_picture_impossible_details,photo_ai_picture_tells	Direct answer.
+Q009	F	photo_views_disagree,photo_several_references	Check same piece, show both readings, customer chooses.
+Q010	F	ear_scale_from_photo,photo_scale_from_hand	Same; rough accuracy stated.
+Q011	W	chain_strength,wt_chain_per_cm	Weighing advice, no photo tell for hollow links; solid_or_hollow_from_photo not shown.
+Q012	F	look_of_tension,floating_stone_or_unsupported_part	Hidden half bezel or bridge versus true tension needing hardened alloy.
+Q013	F	photo_tilt_ellipse_correction	Long axis true; correct across it; EXIF camera fit; ask better photo.
+Q014	F	photo_stone_against_metal_grain,photo_black_and_white_reading	Stone versus polished grain test, ask tilted shot; dent/hole distinction thin.
+Q015	W	pend_medallion_relief,unseen_side_told	Typical relief depths; never says whether rubbing plus snapshot can recover relief.
+Q016	F	enamel_on_a_pendant,enamel_cell_form	0.5 to 0.7 mm, walls 0.4. Y pool's enamel_model_allowance says 0.6 to 0.8.
+Q017	F	enamel_and_later_repair	No torch sizing; all-round enamel cannot be sized; laser only far from cells.
+Q018	F	enamel_repair_fired	Refire only without stones or solder; otherwise named cold patch.
+Q019	F	cold_resin_or_fired_enamel,enamel_or_resin_how_told	Direct answer.
+Q020	F	enamel_stones_and_organics,agent/skills/finish_plan.md	Set after last firing.
+Q021	F	enamel_on_a_cast_piece,porous_spot_repair	No: pores discolour enamel; laser fill or dense recast.
+Q022	H	enamel_red_pink_and_foil,enamel_colour_depth	Colour rows exist, none shown.
+Q023	H	enamel_basse_taille_prep	Cut bright, no sandblast: not shown. Shown 'floor roughened' would mislead.
+Q024	H	enamel_cloisonne_wire	Cloisonne rows not shown.
+Q025	F	enamel_firing_and_backing	One-sided thin panel curls; counter enamel needed.
+Q026	W	fin_gold_plating,enamel_order_of_work	Same; enamel_plating_after (not shown) covers fired only.
+Q027	W	text_on_a_worn_ring,enamel_wearing_faces	Where enamel should not sit; no real comparison of wear life.
+Q028	F	enamel_proof_solder,fin_solder_karat	Easy solder melts at firing heat; fuse, laser or enamelling solder.
+Q029	H	enamel_plique_cells,enamel_repair_fired	Plique and repair rows not shown.
+Q030	F	enamel_lead_and_children	Leaded and lead-free both exist, not mixed. How to identify on old piece absent.
+Q031	F	gulf_set_pieces,gulf_gram_split	Pieces listed; necklace about half (own judgement).
+Q032	F	eg_karat_and_stamp,eg_bridal_set	21k usual, 18k lighter/set; state assay stamps. Fineness number not given.
+Q033	F	isl_long_text,isl_text_source	Alif 2 to 3 mm, disc several cm (vague); copy verified text, proofread.
+Q034	F	tr_fineness,tr_burma_build,tr_bangle_types	22 ayar 916; cast version possible but differs; woven must be made by hand.
+Q035	F	maang_tikka_size,tiara_weight_all_day	Maang tikka, drop under 15 g. Tiara 40 to 65 g figure weakly sourced.
+Q036	F	gulf_belt,tr_bridal_belt,mg_belt_weight	Same plus mdamma build.
+Q037	M	portrait_likeness	Nothing on Nefertiti facing direction or common copying faults.
+Q038	F	lv_map_pendant,lv_national_symbols	Borders approved, trace, minimum neck 1 mm, key stems.
+Q039	F	gulf_hand_ornament,gulf_ring_chain_sizing	Measure fingers, wrist, knuckle-to-wrist flat and closed; slack.
+Q040	F	tr_coins,pend_coin_frame	1.754 g at 22k (about 1.61 g fine); never solder near coin.
+Q041	W	in_kundan_build,in_pieces	Closed cup and gold strip; never says kundan versus polki or refuses prongs.
+Q042	W	nb_hanging_discs,wt_heavy_bangle,hollow_or_solid	Hollow/solid guidance; form not identified.
+Q043	F	nb_nubian_pieces,nb_hanging_discs	Jakid, six flat round plates plus pendant; build.
+Q044	F	ym_filigree_granulation,nb_bedouin_metal,granule_diameter	Applied thread and grains; cast 0.6 to 0.8, finer is hand work.
+Q045	F	isl_mens_ring_metal,isl_name_transliteration	Many avoid gold; silver 925; platinum disputed; no ruling.
+Q046	F	wt_heavy_bangle,brc_weight_two_grades	Wire 2 to 2.5 hollow versus 3 to 4 solid; conflicts with 'same face' row.
+Q047	F	wt_carat_to_gram	1.5 ct is 0.3 g.
+Q048	W	wt_necklace_grams,wt_chain_per_cm,chain_grams	Broad ranges, no rope 2.5 mm figure.
+Q049	F	pattern_to_metal_weight,karat_density_and_weight_factor,cast_tree_button	21k factor derivable from density 17.0 (about 10.8 g) plus sprue; no direct 21k figure.
+Q050	H	signet_resizing	Same; wt_change_after_approval only covers re-approval.
+Q051	F	quote_custom_piece_lines,wt_making_per_gram_or_piece	Full formula.
+Q052	F	wt_carat_to_gram	Carats x 0.2; stones never at gold rate.
+Q053	F	workshop_casting_loss,fin_cleanup_sequence	Loss percentages and 0.1 to 0.2 mm.
+Q054	F	delivery_time_custom,wt_stage_times	Direct answer.
+Q055	W	wt_change_after_approval	New price and re-approval before casting; printed-wax cost not stated.
+Q056	F	signet_hollow_back,signet_weight_and_hollowing	Depth, walls, grams saved.
+Q057	F	ear_weight_two_grades,agent/skills/wearing.md	9 g is heavy; 7 to 10 g everyday limit (retail opinion).
+Q058	W	wt_findings_grams,wt_delivered_against_model	Solder and findings count; clasp karat not answered.
+Q059	F	wt_platinum_silver_factor,wt_density_by_karat,quote_custom_piece_lines	Weight x 1.3 to 1.35; price by formula.
+Q060	F	wt_density_by_karat,wt_platinum_silver_factor	14k 13.0, 21k 16.8 gives about 28.4 g; karat table elsewhere says 17.0.

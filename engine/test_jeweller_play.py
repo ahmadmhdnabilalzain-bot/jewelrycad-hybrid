@@ -35,7 +35,7 @@ def run(*argv, stdin='') -> tuple[int, str]:
 
 def a_job(d: Path, *more) -> Path:
     at.a_photo(d / 'sent.png')
-    code, said = run('start', d / 'job', '--photo', d / 'sent.png', '--kind', 'ring', '--diameter', '17.35', *more)
+    code, said = run('start', d / 'job', '--photo', d / 'sent.png', '--kind', 'ring', '--karat', '18k', '--diameter', '17.35', *more)
     assert code == 0 and 'pages.md' in said, said
     return d / 'job'
 
@@ -119,7 +119,7 @@ def test_a_start_names_its_photo_and_its_clock_cannot_be_reset():
         job = a_job(Path(d))
         info = json.loads((job / 'play.json').read_text(encoding='utf-8'))
         assert info['photo_sha256'] == hashlib.sha256((Path(d) / 'sent.png').read_bytes()).hexdigest(), info
-        code, said = run('start', job, '--photo', Path(d) / 'sent.png', '--kind', 'ring', '--diameter', '17.35')
+        code, said = run('start', job, '--photo', Path(d) / 'sent.png', '--kind', 'ring', '--karat', '18k', '--diameter', '17.35')
         assert code != 0 and 'already' in said, said
         assert json.loads((job / 'play.json').read_text(encoding='utf-8')) == info
 
@@ -130,7 +130,7 @@ def test_a_refused_photo_leaves_a_job_that_can_be_counted():
     with tempfile.TemporaryDirectory() as d:
         Image.effect_noise((600, 600), 90).convert('RGB').save(Path(d) / 'noise.png')
         job = Path(d) / 'job'
-        code, said = run('start', job, '--photo', Path(d) / 'noise.png', '--kind', 'ring', '--diameter', '17.35')
+        code, said = run('start', job, '--photo', Path(d) / 'noise.png', '--kind', 'ring', '--karat', '18k', '--diameter', '17.35')
         assert code == 0, said
         assert run(job, 'write', '-', stdin=json.dumps({'path': 'lessons.yaml', 'text': '[]\n'}))[0] == 0
         code, said = run(job, 'stop', json.dumps({'reason': 'photo', 'needed': 'a sharp photo'}))
@@ -162,7 +162,7 @@ def test_one_blender_stays_open_between_commands_until_the_job_ends():
         d = Path(d)
         at.a_photo(d / 'ring.png')
         folder = d / 'job'
-        play.main(['start', str(folder), '--photo', str(d / 'ring.png'), '--kind', 'ring', '--diameter', '17.35'])
+        play.main(['start', str(folder), '--photo', str(d / 'ring.png'), '--kind', 'ring', '--karat', '18k', '--diameter', '17.35'])
         (folder / 'bench' / 'build.py').write_text(at.BUILD % 17.35)
         (folder / 'bench' / 'sizes.yaml').write_text(at.SIZES)
         bench = live.Bench(folder / 'bench' / 'live', folder / 'bench_live')

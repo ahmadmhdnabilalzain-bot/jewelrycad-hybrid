@@ -25,7 +25,7 @@ FORK_DEG = 30.0        # the wires meet again this far from the head (ring008: +
 RAIL_W = 1.1           # each wire of the frame, seen from the top (ring008: 0.9-1.0; never under the shank floor)
 GRID_GAP = 0.05        # pave pitch = stone + 0.05 (CONV §3)
 BEAD_BITE_MM = 0.14      # over the girdle: on the dome's down slope a 0.1 bite left 162 deg bare (limit 150)
-FIELD_WALL = 0.3       # metal round the outer stones
+FIELD_WALL = 0.37      # metal round the outer stones: the seat cut reaches 0.064 in, and 0.3 left a 0.236 web
 TIE_W = 0.8            # a tie bar from a tip of the field to the frame
 TIE_REACH = 0.2        # the see-through gap the two side ties bridge
 TIE_OVERLAP = 0.3      # a tie starts this far inside the field

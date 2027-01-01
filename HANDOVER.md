@@ -8,7 +8,95 @@ Read in this order: this page; [handover/CHAT.md](handover/CHAT.md) (every messa
 [FOUNDER_INSTRUCTIONS.md](FOUNDER_INSTRUCTIONS.md) (the ledger, #1 to #120); [handover/sessions/](handover/sessions) (one page a session:
 hashes, tests, what is wrong, exact next steps); [agent/README.md](agent/README.md). Older detail: [handover/HISTORY_2026-12-23.md](handover/HISTORY_2026-12-23.md).
 
-## Newest state: 1 January, 05:50 UTC (read this first; the 04:55 state below it holds where not replaced)
+## Newest state: 1 January, 17:35 UTC (read this first; the blocks below hold where not replaced)
+
+- **This tip holds "package 2"** of the block below (ledge rule, lean.py, faster rays, kada dbd1f464, pool A) and a full CI run is dispatched on it. Run 53154773258 (4f70b23f) ended 65 green, 16 red, every red traced.
+  Two of them were tests of the older resin rule or with a model ring of 0.18 mm walls (`test_thin_patch`, `test_final_check.solitaire`): mended here, rule unchanged.
+- **Still red on this tip, each with a session:** `test_seat_detect` (the opened back under pave leaves webs of 0.04 to 0.14 mm: reds), `test_jeweller_c` and `cad/test_bangle_signoff` (reds: flaps left by
+  `bench/split.py`), `test_handed_over_folder*` and `test_filigree` (mended: parts-2 7b9750e0), `test_channel`, `test_fancy_pave`, `test_star_rosette` (parts-2), `test_box_clasp_signoff` (merge-b).
+- **Package 3** (lead's worktree): this tip + casting nicks 5f1dd9b41 + parts-2 7b9750e0; then reds, piece-5 (a07aed04 engine), signed pieces.
+- **Judges.** Pendant e46823ff: 5, 6, 7 yes/yes; one open point (shoulders of the neck at the drop cell) with piece-1, then 7 and 5. rg158 fca76ee6: 7 yes/yes; judge-4: slim opening 38 % of the photo's, with piece-6.
+  Kada dbd1f464: judges 3 and 5 same piece yes, luxury no; the clasp pin turns with its ball (must be keyed), muzzles, horn, net: with piece-3 after the armlet.
+- **Before signing:** armlet b3b9f6c2 (back joint, square slabs), griffin e329fcd8 (five small mends), ring008 and scrollband 723f915b (go given), owl (signing), gold ring met450957 (full build next).
+
+## Earlier state: 1 January, 16:00 UTC (the blocks below hold where not replaced)
+
+- **Recorded as finished: 6** (N6, rg154, rg173, rg193, signet rehearsal_r1, rg230). Nothing cast yet. The founder said on 1 January "no need to wait for my approval from now on" (row 130).
+- **CI run 53154773258 (4f70b23f)**, causes of its reds: the new true-wall rule took a channel's lip and the ridges between engraved letters for walls (`test_channel_path`, `test_fine_detail`, `test_foliage`:
+  mended in the rule, in the next package); real thin gold in library parts (`test_star_rosette` 0.10 mm between petals, `test_fancy_pave` 0.09 and `test_channel` 0.16 mm between stones: parts-2 session);
+  `test_box_clasp_signoff` (end stones 1.6 % in metal, no casting schedule: merge-b session); `test_jeweller_c` (mended, reds branch a1510080); `cad/test_bangle_signoff` (light hinged bangle, 0.23 mm skin: reds);
+  `test_handed_over_folder` and `_2` (parts-2); `test_reading_heads` passes with this package's heads.
+- **Next package** (lead's worktree): this tip + ledge rule in `castability.true_walls`, `lean.py` (07d7e842: how far set gold must reach over a stone), rays keeps its solid (piece-6 1e4fb183),
+  kada dbd1f464, pool A c0ca69cf. Then: reds' one hash, parts-2, piece-5 4dfed34a and 4cde2524, pendant e46823ff, rg158 fca76ee6, merge-b, casting's `nicks.py`, piece-8, piece-7.
+- **Judges.** Pendant met447021 e46823ff: judges 5 and 6 yes/yes, judge-7 closes six own points. rg158 fca76ee6: judge-7, then judge-4. Kada met446732 dbd1f464: judge-3 own, judge-5 fresh. ring008 c50be73d: cups in
+  the set post tops, rail hump, bead tips; then judges 3, 4, 5. Hoops r3 c50be73d: judge-7 same piece yes, luxury no (grain field, funnel at the cap, ball rows, rope, raw hole in the light one).
+  Seal met453205 e4dc2600: all strokes drawn; signed only after the reader of Arabic has answered (reader.jpg numbers 2 and 14 show the old state).
+- **Signing or before it:** earring met451068 56ae74c0, owl met238030 955a6ac7, ring bangle r5, armlet met451447 74915cbf, parrot ffd3c831, ram met547771, sunflower 137600a5, griffin f8380558 (clay approved).
+- **Ideas not built yet:** closure check for a pin that can turn back; an earring's weight to the side of its post; sign-off demands a photo.yaml; neck in a tight corner passes; stone colour in the sign-off's pictures.
+- **Limit:** the account nears its weekly limit (resets 6 January, 04:00 UTC): nothing new starts. Ottoman bracelet met444653 is read, not built. Panther and N5 are frozen.
+
+## Earlier state: 1 January, 11:55 UTC (the blocks below hold where not replaced)
+
+- **Tip before this block: `2f164e6e`.** CI run 53124914836: four reds, all ours, each with a session: shard 19 `test_jeweller_c` (light plain band rougher since 9ebdee46; reds session), shards 20 and 21 `test_handed_over_folder*` (24 minutes per hand-over, and the halves are not independent; parts-2 session, which also looks for repeated work: the step "files" is half of a heavy piece's sign-off), shard 54 `test_knowledge_pages` (pool A session).
+- **Next package** (lead's worktree, nothing pushed yet): pool A and B, parts-2, checks (`closed_by`: a declared welded disc counts as metal), casting c0563037, seat baadfd8e (press raises on lost, gained or loose), merge-b 0d95b1c6 (line, tennis, station signed in 18k). Waits for: casting (ring008 head US 7, 0.236 mm under the 0.25 bar; `test_wall_seeds` under 600 s), pool A (one joined hash on pool B cc3da12, piece page and style page, each under 6,000 words), the two reds above. `cad/test_bangle_signoff` ran out of memory at 14 GB even alone: being traced.
+- **Judges.** Seal 670d689b: judge-3 yes/yes standard, light only the recess edge; judges 2 and 7 small form points; one mend, one signing, then a reader of Arabic. Pendant 76762641: judge-5 closed all old points, two new (the big stone's gold leans only 0.05 mm in: at least 0.12; a nub on a leaf tip); judge-7 (fresh) next. Ram cf93bdb9 signed: judges 3, 5, 7. rg158 7433d24c: judge-7 same piece yes, luxury no (the scallops round the stones). rg154 stays finished: the alarm of 1 January was a measuring error.
+- **Signed, not with judges yet:** r5 54a4b949 (one printer of ten takes it: cause first). Signing: signet e7b95b6e, Gulf earring.
+- **Limit:** the account nears its weekly limit (resets 6 January, 04:00 UTC): nothing new starts; the Ottoman bracelet met444653 is read, not built.
+
+## Earlier state: 1 January, 10:25 UTC (older)
+
+- **Weekly limit of this account: near; it resets Wednesday 6 January, 04:00 UTC.** Order of work: save what is green, then the nearly finished pieces; nothing new is started.
+- **On this tip:** seat gate 1c0d9bac, pool subjects A ad80f07, faster shown_loss, the auto band's lip 031bfd46. 30 joint tests green here. Full CI dispatched on this push: all three reds of
+  run 53094888943 should be gone.
+- **Next packages, joined and not pushed** (worktrees die with the container; join them again from these hashes): (1) this tip + pool B 6cd1b7a, pool A 1497d32, parts 2 013e485, checks edddbc2f,
+  casting c0563037a, seat 3c958404, and measured seconds for engine/test_paper_flow 23, test_true_walls 44, test_wall_said 54, test_wall_seeds 887; (2) + checks 4ab2499c, pool B 0909775, reds 0d95c48e,
+  pool A 4b9d086. `cad/test_bangle_signoff` must run alone: with two others it was killed at 10 GB.
+- **Seal met453205** signed 670d689b. judge-2: standard same piece and luxury yes; light: the recess's arch ends in a blunt corner at (0, 7.3, -2.3). Also a forked stroke end (-5.2, 0, -3.7), a step at a
+  crossing (5.8, 0, -5.6), a 0.10 mm cut, and the builder's own find: a small letter in the centre ring is a hook where the photo has a round bowl. Waiting for judge-7 (fresh) and judge-3, then one mend and one
+  signing. Reader's questions 11 and 12 are being added to reader.jpg.
+- **rg230** signed 40017b9e. judge-5 (fresh): same piece yes, luxury no: the joint right of the stone (hump, knot) and the stem behind the collet (melted into the rail). The stone is praised. Judge-6 still has
+  to close the loose stone on the next form.
+- **r1 signet** 00910c4e: the lead said yes to signing; it waits for shown_loss to see a flush welded disc of the same gold as metal (checks session).
+- **rg154:** the seat session read stones 6 and 8 as held on one side only (bare arc 246 and 252 degrees); the rg230 session measured 96 to 103 on every stone by two ways. Not settled; the record stands. A refusal
+  from a bare arc of 180 degrees waits until both methods agree on it.
+- **Pendant met447021** signs with its own drawn set state: `claws.press` moves whole walls there. **r5** light refused at 17 feeders (limit 16; the count itself reads 9 to 20 with the grid: casting makes it steady);
+  the clasp box is cored now, signing again. **glbr0031**: 0.06 mm beside the clasp window found in a section, 0.38 now; castability let it pass (casting). **Parrot neck**: smooth pointed leaves ordered.
+- **Kinds** (reds): toe ring, armlet, hand chain, belt, bodice ornament, head chain: from order to folder, one by one.
+- **Waiting for the founder, new:** the nose-stud line in `engine/test_know.py:80`; access to museum and reference sites (handover/night/region-pages.md).
+
+## Earlier state: 1 January, 09:10 UTC (the 07:30 state below it holds where not replaced)
+
+- **Merged and tested here:** parts 2, piece-3, the pool (count 4's and count 5's answers, subjects A), checks, reds' light hinged bangle and the clasp's spring by karat, parts 2's pose of an earring pair.
+  In the next package (being tested): seat gate 1c0d9bac (set gold over cast gold is refused), pool subjects A ad80f07, shown_loss eleven times faster, the auto band's lip 031bfd46.
+  With these, all three reds of CI run 53094888943 are mended; dispatch CI when both packages are in. 76 shards.
+- **r1 signet** signed at 24c28898, judged by judge-5 (A, B, C closed) and judge-7 (fresh): same piece yes, luxury not yet: lower ends of the windings, knobs, ripple in the engraved walls; the oval on the
+  finger side is mended (50f8fd16). The lead asked for a third core opening in the light foot. Pictures to the lead, then one signing, then both judges close their own.
+- **Yes to signing given:** pendant met447021 c560d779 (collar facets 0.15), seal met453205, Gulf earring met451068 8b4fcec4, ram met547771, scrollband 85df00ae (arms under the collar),
+  ring008 85df00ae after two touches. Next new piece: Ottoman hinged bracelet, Met 444653 (piece-1), its reading comes to the lead before it is built.
+- **Studs and hoops in a soft lobe** (`engine/bench/lobe.py`, piece-8): N6, a finished piece, leans 10 to 18 degrees with a 5 mm back and 6 to 11 with a 10 mm one, limit 10. Table ordered; the sheet must name
+  the support back and the lean. N6 stays in the record with this open.
+- **Box clasp tongue:** 18k cast as drawn; 14k, 21k and 22k made from rolled sheet and soldered on, own line in the parts list (reds and merge-b build it).
+- **glbr0031:** each link its own casting (28), strap closed by 29 caps with two laser welds, slit 0.36, lies flat. Two of its tests still describe the old way (`test_the_links_of_one_casting_stay_apart`,
+  `test_the_castings_with_their_wires_are_the_whole_bracelet`): they change only with the founder's yes. The questions of 07:30 about 0.1 mm gaps are withdrawn, solved by drawing.
+- **Pool subjects A:** on 40 new questions written by another session's helper, missing or hidden 14 before, 4 after (10 %); region weakest, being worked kind by kind. Wrong 0.
+- **Waiting for the founder:** the two bracelet tests, the griffin's clay rebuild, an Arabic reader for the seal, N5's files in public, the panther's origin, Wikimedia Commons.
+
+## Earlier state: 1 January, 07:30 UTC (the 05:50 state below it holds where not replaced)
+
+- **Merged: parts 5382e2de, piece-1 1a340ed0, seat gate 24c96a8a**; joint tests green here. CI run 53094888943 (c14819d7, before this merge) has three reds, all real and all shown by the one
+  order of faces in `engine/shells.py`: `test_reading_heads` (auto band of rg154 leaves a 0.09 mm lip beside a pave seat; reds session), `test_inlays_pair` (pose of an earring pair: the right view
+  is not among six outline picks; parts 2), `bench/test_crevices` (split kept its edge tables in memory; mended on this tip, 252 to 72 bytes a face). Dispatch CI again when the first two are in.
+- **Judged tonight:** ring008 aa04faf9 (judge-4, judge-5): only both shoulders left. Pendant met447021 37cbb163 (judge-5, judge-6): openings beside the stem (sign-off refuses at 0.74) and the
+  collar's 16 to 20 facets left; it needs a judge who never saw it (judges 1, 3, 5, 6 have). Owl b8b48091: cups round the eyes still small washers, back with piece-5, not signed.
+- **rg230** 74747181 signed, stone set right; collet to grow to 2.11 mm so that wax printers take the lip (0.285), then judges.
+- **glbr0031:** every link its own casting (28 of one file), slit near 0.22 (photo 0.09 to 0.16). Two of its tests may change only with the founder's yes: 0.2 to 0.1 mm between links in wear and "fully flat";
+  0.3 to 0.1 mm between safety strap and clasp box.
+- **Set gold:** `claws.press` (claude/night-seat-gate f1d52bf7) bends cast claws and adds nothing. Ruled: the sign-off refuses set gold over cast gold by more than 0.01 mm3 a stone; "set state not drawn" is a remark.
+  rg154, rg173 and rg193 (finished) never drew it: being measured.
+- **Knowledge pool, fresh count 5 (d392df45):** 20 of 300 missing (6.7 %; 1.2 % on questions asked before, 39.5 % on 43 new ones). Two sessions work by whole subjects (subjects a and b); then a fresh count.
+- **Next package:** reds e72bcf61 with parts 2 79f4506e (one `split._differs`, theirs), pool 5015ccaf and d392df45, piece-3 1b9a2ccb, checks bfd998fb, casting, seat gate.
+
+## Earlier state: 1 January, 05:50 UTC (the 04:55 state below it holds where not replaced)
 
 - **Tip c14819d7 + this page**; CI run 53094888943 is on c14819d7 (72 shards). New in it: notes on AI-made details, flat blind wells and thin wax walls told at the sign-off,
   `engine/shells.py`; the quick check measures the file that the caster gets. Joint tests green here. 25 stale test times replaced; four files stay over a shard's 900 s until

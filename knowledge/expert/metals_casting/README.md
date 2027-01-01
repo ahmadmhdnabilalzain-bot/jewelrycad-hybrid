@@ -200,7 +200,7 @@ Expert notes, all sourced in the CSV:
   - **Zero tolerance**, and solder must match the article's fineness.
   - The EU has no harmonised hallmarking law.
 - **US (16 CFR 23 and the Stamping Act):**
-  - Gold: 3 parts per thousand tolerance without solder, 7 with solder. 10k minimum to be called gold.
+  - Gold: 3 parts per thousand tolerance without solder, 7 with solder. "Gold" is said with the karat stated; 16 CFR 23.3 sets no 10k floor today (`knowledge/decisions/turkish.yaml`, `legal_karats_other_markets`).
   - Sterling 925, with 4 ppt tolerance (10 for soldered parts).
   - Platinum 950 (850/900 marked with the Pt content).
 - **UAE:**

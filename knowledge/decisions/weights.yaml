@@ -1,0 +1,285 @@
+# Weight and quoting in both versions, light and heavy. The row's format is in settings.yaml.
+decisions:
+  wt_light_standard_heavy_band:
+    question: What measures make a light, standard or heavy version of a band?
+    when: two versions for a quote, heavy version measures, light version
+    for: &id001
+    - every
+    page: agent/skills/weight.md
+    answer: 'The metal section sets it: light about 1.2 to 1.4 mm, standard 1.6 to 1.8, heavy 2.0 to 2.4, at widths 4 to 10
+      mm. Weight rises with width times thickness, so quote both from model volume; measure a finished sample for comfort.'
+    grade: C
+    basis: our judgement over the band table in the weight skill
+    agrees: []
+    supersedes: []
+  wt_heavy_solitaire:
+    question: What does a heavy version of a solitaire ring measure?
+    when: heavy shank and head, chunky engagement ring
+    for: *id001
+    page: agent/skills/weight.md
+    answer: About a 2.5 x 2.0 mm shank against 1.8 x 1.6 light, claws about 1.0 to 1.1 mm (see claw_diameter), a deeper basket
+      and gallery rail; roughly 5 to 7 g in 18k against 2 to 2.5 light. Confirm from model volume and measure the casting.
+    grade: C
+    basis: our judgement; see solitaire_weight for standard
+    agrees: []
+    supersedes: []
+  wt_heavy_pendant:
+    question: What changes in a heavy version of a pendant?
+    when: solid or thicker pendant, two versions
+    for: *id001
+    page: agent/skills/weight.md
+    answer: Wall 1.2 to 1.5 mm against 0.6 to 0.8 light, less hollowing of the back, thicker bail about 1.5 mm and chain to
+      match, relief kept. Above about 3 mm solid ask the caster about porosity and weigh the model.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  wt_heavy_bangle:
+    question: What does a heavy version of a bangle or bracelet measure?
+    when: heavy gold bangle, thicker bracelet, two versions
+    for: *id001
+    page: agent/skills/weight.md
+    answer: Light usually keeps the face but is hollow (brc_weight_two_grades); as wire or tube, light 2 to 2.5 mm, heavy
+      3 to 4 mm solid or thicker walled tube 0.5 to 0.6; bracelet links scale the same way. Hollow heavy looks need a drain
+      hole; weigh from model volume and measure a sample.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+    short: Light usually same face but hollow (brc_weight_two_grades), or 2 to 2.5 mm; heavy 3 to 4 mm solid or tube wall
+      0.5 to 0.6. Drain hole if hollow; weigh from volume, measure a sample.
+  wt_heavier_without_change:
+    question: The customer wants more grams than the design gives; where do I add them?
+    when: heavy version to target weight, add weight without changing look
+    for: *id001
+    page: agent/skills/weight.md
+    answer: 'Add where unseen: thicken the back and inside of the shank, fill hollows, deepen the underside, then widen 0.2
+      to 0.5 mm. Keep the front unchanged and stones'' seats as they are; recompute volume and measure the print before quoting.'
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  wt_carat_to_gram:
+    question: How do I convert carats of stones into grams for the total weight?
+    when: 1 carat in grams, stone weight in the piece, gross weight
+    for: *id001
+    page: agent/skills/weight.md
+    answer: 1 carat = 0.2 g, so total carats x 0.2 = grams of stone. Gross weight = gold + stones + any filling; net gold
+      = gross less stones and filling. State both on the quote and never charge stone grams at the gold rate.
+    grade: B
+    basis: definition of the metric carat; analysis/EXPORT_FORMAT.md; no code holds it
+    agrees: []
+    supersedes: []
+  wt_delivered_against_model:
+    question: What do I add or subtract between the model weight and the delivered weight?
+    when: sprue, finishing loss, solder, findings, stones
+    for: &id002
+    - every
+    page: agent/skills/weight.md
+    answer: Delivered gold = model volume x density, less polishing about 3 to 8 percent, plus findings, rings and solder;
+      sprue is cut off and returned, not delivered. Add stones separately. Weigh one finished piece and measure the difference
+      for your shop.
+    grade: C
+    basis: our judgement; casting loss as in workshop_casting_loss
+    agrees: []
+    supersedes: []
+  wt_findings_grams:
+    question: How many grams do clasps, jump rings and earring posts add in 18k?
+    when: lobster clasp weight, backs, findings in the quote; does solder, the clasp and the jump rings count in the gold
+      weight, and is the lock the same karat
+    for: *id002
+    page: agent/skills/weight.md
+    answer: 'An 18k lobster clasp: 8 mm about 0.4 g, 11 mm 0.6 to 0.9 g, 13 mm about 1.2 g; a pair of posts with backs about
+      0.2 to 0.6 g. All count in gold weight and should be the chain''s karat unless the quote says otherwise (springs may
+      differ). Weigh your part; ask the caster only for cast findings.'
+    grade: C
+    basis: search excerpts (findings sellers La Fille du Sud, Ocarat); post figure is our judgement; karat rule is our judgement
+    agrees: []
+    supersedes: []
+    short: '18k lobster: 8 mm about 0.4 g, 11 mm 0.6 to 0.9 g, 13 mm 1.2 g; posts and backs 0.2 to 0.6 g. Counted in gold
+      weight, same karat unless written; springs may differ.'
+  wt_chain_per_cm:
+    question: How many grams per cm does a gold chain weigh?
+    when: chain weight for a quote, price per cm; how much will a 50cm rope chain weigh in 18k, 2.5mm thick, solid or hollow
+      rope; cuban link chain look on a budget, how low can the weight go before it kinks or breaks
+    for: *id001
+    page: agent/skills/weight.md
+    answer: 'Cuban on a budget: save by narrowing, not by thin hollow walls, which dent and kink; no sourced minimum, weigh
+      a sample. It depends on the link: a light 2 mm 18k chain is about 0.16 to 0.2 g per cm (45 cm = 7 to 9 g), solid heavy
+      links several times that, hollow much less. Rope 2.5 mm, 50 cm, 18k: solid about 9 to 12 g, hollow about 4 to 6. Weigh
+      the exact chain and measure.'
+    grade: C
+    basis: derived from the chain weight table; not a sourced rate; rope figures from search excerpts of shop listings
+    agrees: []
+    supersedes: []
+    short: 'Light 2 mm 18k 0.16 to 0.2 g/cm (45 cm = 7 to 9 g). Rope 2.5 mm 50 cm: solid 9 to 12 g, hollow 4 to 6. Cuban:
+      narrow, not thin hollow; no sourced minimum, weigh a sample.'
+  wt_making_per_gram_or_piece:
+    question: Are making charges priced per gram or per piece?
+    when: labour price in the gold trade, quote structure
+    for: *id001
+    page: agent/skills/weight.md
+    answer: 'Both: plain chains, bangles and casting work often per gram of net gold, sometimes with a wastage percent; set,
+      custom or light pieces per piece, or a minimum. Write which on the quote and what weight it applies to; ask the shop.'
+    grade: C
+    basis: our judgement; Turkish and Gulf shops quote per gram
+    agrees: []
+    supersedes: []
+  wt_turkish_milyem:
+    question: How is labour quoted in milyem in the Turkish trade?
+    when: işçilik milyem, fire, price per gram of gold
+    for: *id001
+    page: agent/skills/weight.md
+    answer: 'Price per gram is the pure-gold fraction plus labour in milyem: for example 585 + 80 milyem, with about 15 milyem
+      added for wastage by some. Gold cost = weight x (total milyem / 1000) x fine gold price. Ask the shop''s current figures.'
+    grade: C
+    basis: search excerpts (Turkish); no current rates
+    agrees: []
+    supersedes: []
+  wt_version_wear:
+    question: What does the customer give up with the light version?
+    when: comparing two prices, thin ring, dents
+    for: *id001
+    page: agent/skills/weight.md
+    answer: A light version bends and wears through sooner, may not resize, holds stones with less metal and feels hollow.
+      Say it in writing beside both prices, and never go under the casting minimum, even for price.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  wt_quote_both_versions:
+    question: How do I put a light and a heavy version in one quote?
+    when: two options, weights and prices, approximate
+    for: *id001
+    page: agent/skills/weight.md
+    answer: 'For each: width and thickness, estimated gold grams as a range of plus or minus 10 percent, stones, making charge,
+      total and days. Say the final price follows the weighed piece or is fixed; state which.'
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  wt_price_validity:
+    question: How long does a quote with gold price hold?
+    when: price lock, rate change, validity date
+    for: *id001
+    page: agent/skills/weight.md
+    answer: 'Gold moves daily: date the quote, say the rate per gram used, and hold it a short stated time, commonly 24 to
+      72 hours, or fix it when the deposit is paid. Ask the shop its own rule and write it.'
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  wt_change_after_approval:
+    question: What if the customer changes the design after approval or after casting?
+    when: change fee, redo, new price and date; changed her mind after the wax was already printed, who pays and what do I
+      charge
+    for: *id001
+    page: agent/skills/weight.md
+    answer: 'Before casting: new drawing, price and date, approved again; if already printed, charge the print and extra design
+      time. After casting or setting: charge the work done and the new casting; gold goes back at the agreed loss. Put this
+      rule in the quote.'
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  wt_stage_times:
+    question: How long does each stage of a custom order take?
+    when: timeline, design, print, casting, setting, hallmark
+    for: *id001
+    page: agent/skills/weight.md
+    answer: 'Typical: drawing and model 1 to 5 days, printing 1, casting 1 to 3, finishing 1 to 3, setting 1 to 5, hallmarking
+      and plating 1 to 5. Add approval waits and a remake margin; ask each supplier before promising a date.'
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  wt_platinum_silver_factor:
+    question: The piece weighs X grams in 18k; what is it in silver or platinum?
+    when: convert weight between metals, density ratio
+    for: *id001
+    page: agent/skills/weight.md
+    answer: 'Multiply by the density ratio: silver 925 about 10.4 against 18k yellow about 15.5 g per cm3, so 0.65 to 0.70;
+      platinum 950 about 20 to 21, so 1.3 to 1.35; 21k about 17.0, so 1.10. Use the shop''s alloy density and measure the
+      first piece.'
+    grade: C
+    basis: our judgement over knowledge/reference/metal_densities.csv
+    agrees: []
+    supersedes: []
+  wt_heavy_earrings:
+    question: How heavy may a heavy version of earrings be?
+    when: ear stretching, big drops, weight per ear
+    for: *id002
+    page: agent/skills/weight.md
+    answer: For all-day wear keep each earring about 1 to 4 g; 5 to 7 g suits a few hours, 8 g or more only briefly (earring_weight).
+      Add a support chain or wide back and tell the wearer. Measure and weigh the finished pair.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  wt_density_by_karat:
+    question: What is the density of each gold karat, silver and platinum for weighing a model?
+    when: volume to grams, 24k 22k 18k 14k 10k, cubic centimetre
+    for: *id001
+    page: agent/skills/weight.md
+    answer: 'Grams = model cm3 x density: 24k 19.32, 22k 17.8, 21k 17.0, 18k yellow 15.5, 18k white 14.7 to 15.3, 14k 13.0,
+      10k 11.4, silver 925 10.36, platinum 950 20.4 to 20.7, palladium 950 12.0. Alloys vary, so use the supplier''s sheet.'
+    grade: B
+    basis: knowledge/reference/metal_densities.csv; 21k from karat_density_and_weight_factor; no code holds it
+    agrees: []
+    supersedes: []
+  wt_necklace_grams:
+    question: How many grams is a light or heavy gold necklace?
+    when: chain or collar weight for a quote, 45 cm, 18k
+    for: *id001
+    page: agent/skills/weight.md
+    answer: 'For 45 cm in 18k, roughly: fine chain 2 to 4 g, medium 7 to 15, heavy curb or collar 25 to 60 and up. Scale with
+      size and with density for 21k or 22k. Weigh a sample of that link and measure before quoting.'
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  wt_eternity_cluster_grams:
+    question: How many grams is a light or heavy eternity, halo or cluster ring in 18k?
+    when: stone ring weights, two versions
+    for: *id001
+    page: agent/skills/weight.md
+    answer: 'Roughly, metal only: eternity band light 2 to 3 g, heavy 4 to 6; halo ring 2.5 to 3.5 against 5 to 7; cluster
+      3 to 5 against 6 to 9. Size and stone count move these; compute from the model volume and measure.'
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  wt_rush_season_cancel:
+    question: Can an order be rushed, what delays it in wedding season, and what if they cancel?
+    when: urgent order, hallmark queue, refund of deposit
+    for: *id001
+    page: agent/skills/weight.md
+    answer: Rush only print, casting and finishing queues, at a fee; setting and hallmarking set the floor. Wedding season
+      and holidays add weeks. On cancel, keep design and work done and any cut material; write it before the deposit. Ask
+      each supplier.
+    grade: C
+    basis: our judgement
+    agrees: []
+    supersedes: []
+  wt_bigger_design_weight:
+    question: The design is approved at some grams; how heavy is it if made a third bigger?
+    when: customer approved the CAD at 6 grams, now wants it bigger, scale up 10 20 33 percent, will it be 8 grams
+    for: *id001
+    page: agent/skills/weight.md
+    answer: 'Weight follows volume: scaled 1.33 in all directions it is 1.33 x 1.33 x 1.33 = 2.4 times, so 6 g becomes about
+      14 g, not 8. Face bigger, same thickness: about 1.8 times, 10 to 11 g. Always measure the new model volume and re-quote.'
+    grade: C
+    basis: arithmetic on volume; ask for approval again
+    agrees: []
+    supersedes: []
+  wt_resize_up_charge:
+    question: 'A ring must go up three sizes: how much gold is added and what do I charge?'
+    when: resize charge, sizing up 2 3 sizes, stock added
+    for: *id001
+    page: agent/skills/weight.md
+    answer: 'A US size is 2.55 mm of band, so three add 7.7 mm: at 2 x 1.6 mm in 18k about 0.3 to 0.4 g. Charge gold at the
+      day rate plus labour, more near stones; past two or three sizes quote a new shank; measure.'
+    grade: C
+    basis: arithmetic; charging practice is our judgement
+    agrees: []
+    supersedes: []

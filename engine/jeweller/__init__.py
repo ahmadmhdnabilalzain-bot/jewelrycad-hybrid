@@ -5,7 +5,7 @@
     handover   the only way out: the piece rebuilt from its script in a fresh process, checked, drawn, judged by another
     loop       the conversation with the model: limits of time, money and turns; every step on disk
 
-    python -m jeweller --photo ring.png --kind ring --diameter 17.35 --out jobs/a1        (from engine/)
+    python -m jeweller --photo ring.png --kind ring --karat 18k --diameter 17.35 --out jobs/a1        (from engine/)
 
 It is not switched on until agent/EXAM.md allows it. The tests drive it with recorded answers and call no model.
 """

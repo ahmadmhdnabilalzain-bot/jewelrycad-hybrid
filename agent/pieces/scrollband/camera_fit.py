@@ -1,9 +1,12 @@
-"""The camera of a wide band whose finger hole is not see-through, from points picked on three of its edge circles.
+"""The camera of a wide band whose finger hole is not see-through, from points picked on four of its edge circles.
 
     python agent/pieces/scrollband/camera_fit.py photo.png out/       # from the repository's root, engine environment
 
-bench.camera.fit_ring needs a hole in the outline; this photo looks at the far wall through it. The three circles seen:
-the bore edge and the outer edge of the near side face, and the outer edge of the far side. Writes out/camera.json.
+bench.camera.fit_ring needs a hole in the outline; this photo looks at the far wall through it. The circles seen: the
+bore's near edge, the top corner of the near rail's inner side, and on the far rail both that corner and the line where
+its wall meets the field. One light hole in the far wall says which way round the ring is turned. Fitted together with
+the camera: the band's width, the rails' inner edge and the heights of field and rail. Writes out/camera.json.
+Proof that it holds: a peg meets its own mirror image in the polished field exactly on the circle this camera draws there.
 """
 from __future__ import annotations
 
@@ -12,59 +15,70 @@ from pathlib import Path
 
 import numpy as np
 from scipy.optimize import least_squares
+from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'engine'))
 from bench import camera, trace
 
-BORE = 19.84                # US 10, a man's wide band (decision: no size is given with the photo)
-FINGER_AXIS_DEPTH = 1       # +Y is the finger axis; the near side face is at +width/2
+BORE = 19.84                # mm, the size the photo was traced at; the order's size comes in with build.K
+SIZE = (618, 618)
 
 # picked on the photo, px
 EDGES = {
-    'bore_near': [(173, 505), (200, 542), (280, 527), (380, 478), (480, 400), (545, 315), (558, 250), (545, 228),
-                  (500, 232), (450, 255), (400, 287), (330, 342), (270, 395), (220, 452), (190, 488)],
-    'outer_near': [(572, 245), (550, 310), (520, 350), (480, 395), (425, 445), (375, 485), (320, 520), (270, 542),
-                   (220, 556), (190, 556)],
-    'outer_far': [(42, 345), (45, 320), (65, 275), (100, 225), (150, 175), (200, 135), (250, 100), (300, 78),
-                  (350, 62), (395, 59)],
+    'bore': [(200, 457.9), (184.3, 485), (172.9, 511.4), (172.4, 522.9), (177.1, 535.7), (187, 542.9), (204.3, 545.4),
+             (221.4, 542.9), (247, 537), (321.4, 502.9), (245.7, 400), (360, 302), (422.9, 263.6), (472.9, 238.6),
+             (502.9, 228.3), (531.4, 225), (547, 228.6), (557.9, 242.9), (556.4, 262.9), (550, 282.9), (538.6, 304.3),
+             (508.6, 345.7), (484.3, 375.7)],
+    'near rail': [(360, 248.6), (382.9, 237.1), (407, 220), (428.6, 208.6), (451.4, 200), (480, 191.4), (508.6, 185.7),
+                  (525.7, 185.4), (150, 456.4), (160, 441.4), (175.7, 418.6), (188.6, 400.7)],
+    'far field': [(96.7, 296.7), (126.7, 258.3), (270, 137.5), (313.3, 115), (300, 119.4), (362.5, 95), (387.5, 90),
+                  (410, 89.1), (425, 91.3), (441.3, 97.5)],
+    'far rail': [(300, 111.9), (357.5, 90), (380, 83.1), (412.5, 82.3), (431, 85)],
 }
+HOLE = (308.6, 405.7)        # the light hole seen in the far wall
+HOLE_AT = np.radians(202.5)  # where that hole stands in the piece (build.PHOTO_S0 and one and a half repeats): the circles say
+#                              nothing about the turn round the ring's own axis, so left free it drifts (it once was 8 px off)
+# what the fit gave, in mm at BORE: the build uses these
+WIDTH, RAIL_FROM, FIELD_R, RAIL_R = 8.73, 2.97, 10.266, 10.685
 
 
 def circle(radius: float, y: float) -> np.ndarray:
-    a = np.linspace(0, 2 * np.pi, 1440, endpoint=False)
+    a = np.linspace(0, 2 * np.pi, 2881)
     return np.stack([radius * np.sin(a), np.full_like(a, y), radius * np.cos(a)], 1)
 
 
-def camera_of(q, size) -> camera.Camera:
-    rot = Rotation.from_rotvec(q[:3]).as_matrix()
+def camera_of(q) -> camera.Camera:
     dist = float(np.exp(q[3]))
-    return camera.Camera(rot, dist, float(q[4]) * dist, float(q[5]), float(q[6]), *size)
+    return camera.Camera(Rotation.from_rotvec(q[:3]).as_matrix(), dist, float(q[4]) * dist, float(q[5]), float(q[6]), *SIZE)
 
 
-def miss(q, size) -> np.ndarray:
-    """Distance in px from every picked point to its projected circle; q[7], q[8]: band thickness and width (mm)."""
-    cam, t, w = camera_of(q, size), q[7], q[8]
-    r_in = BORE / 2
-    rings = {'bore_near': circle(r_in, w / 2), 'outer_near': circle(r_in + t, w / 2),
-             'outer_far': circle(r_in + t, -w / 2)}
-    out = []
-    for name, picked in EDGES.items():
-        u = cam.project(rings[name])[0]
-        out.extend(np.sqrt(((u[None] - np.array(picked)[:, None]) ** 2).sum(-1).min(1)))
-    return np.array(out)
+def off(cam, radius, y, picked) -> np.ndarray:
+    """px from each picked point to the projected circle, signed, square to it."""
+    u = np.asarray(cam.project(circle(radius, y))[0])[:-1]
+    i = cKDTree(u).query(picked)[1]
+    along = u[(i + 1) % len(u)] - u[i - 1]
+    along /= np.linalg.norm(along, axis=1)[:, None]
+    e = np.asarray(picked) - u[i]
+    return e[:, 0] * along[:, 1] - e[:, 1] * along[:, 0]
 
 
-def fit(size=(618, 618), starts: int = 80, seed: int = 0):
-    """Best of many starts: the outline of a band has mirrored readings, the three circles together do not."""
-    rng = np.random.default_rng(seed)
-    low = [-4, -4, -4, np.log(60), 5, 150, 150, 0.9, 5.0]
-    high = [4, 4, 4, np.log(2000), 60, 470, 470, 3.0, 14.0]
+def miss(q) -> np.ndarray:
+    """q: rotation, log distance, focal over distance, centre; then width, rail's inner edge, field and rail radius."""
+    cam, (width, inner, field, rail), hole = camera_of(q), q[7:], HOLE_AT
+    r = BORE / 2
+    seen = np.asarray(cam.project(r * np.array([[np.sin(hole), 0, np.cos(hole)]]))[0])[0] - HOLE
+    return np.concatenate([off(cam, r, width / 2, EDGES['bore']), off(cam, rail, inner, EDGES['near rail']),
+                           off(cam, field, -inner, EDGES['far field']), off(cam, rail, -inner, EDGES['far rail']), 1.5 * seen])
+
+
+def fit(start: camera.Camera):
+    """From a camera that already stands about right (the one kept beside this file), at several distances."""
     best = None
-    for rot in Rotation.random(starts, rng=rng):
-        q0 = [*rot.as_rotvec(), np.log(200), 22, 309, 309, 1.8, 8.0]
-        q0[:3] = np.clip(q0[:3], -3.99, 3.99)
-        r = least_squares(miss, q0, args=(size,), bounds=(low, high), loss='soft_l1', f_scale=3, max_nfev=150)
+    for dist in (50, 75, 120, 220):
+        q0 = [*Rotation.from_matrix(np.asarray(start.rot)).as_rotvec(), np.log(dist), start.focal / start.dist, start.cx, start.cy,
+              9.0, 3.0, 10.4, 10.8]
+        r = least_squares(miss, q0, loss='soft_l1', f_scale=1.0, max_nfev=400)
         if best is None or r.cost < best.cost:
             best = r
     return best
@@ -73,21 +87,12 @@ def fit(size=(618, 618), starts: int = 80, seed: int = 0):
 def main(photo: str, out: str) -> int:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    best = fit()
-    cam = camera_of(best.x, (618, 618))
-    t, w = best.x[7:]
-    res = miss(best.x, (618, 618))
-    print(f'thickness {t:.2f} mm, width {w:.2f} mm, miss rms {np.sqrt((res ** 2).mean()):.1f} px, '
-          f'{cam.px_per_mm:.1f} px/mm, towards viewer {cam.towards_viewer.round(2)}')
+    best = fit(camera.Camera.load(Path(__file__).with_name('camera.json')))
+    cam = camera_of(best.x)
+    print(f'width {best.x[7]:.3f}, rail from {best.x[8]:.3f}, field r {best.x[9]:.3f}, rail r {best.x[10]:.3f} mm; '
+          f'miss rms {np.sqrt((miss(best.x) ** 2).mean()):.2f} px, distance {cam.dist:.1f} mm')
     cam.save(out / 'camera.json')
-    chart = trace.Finger(BORE / 2 + t)
-    trace.unwrap(photo, cam, chart, (-22, 22), (-w / 2 - 0.5, w / 2 + 0.5), px_per_mm=40, grid_mm=1).save(out / 'unwrap.png')
-    from PIL import ImageDraw
-    im = trace._photo(photo)
-    d = ImageDraw.Draw(im)
-    for radius, y in ((BORE / 2, w / 2), (BORE / 2 + t, w / 2), (BORE / 2 + t, -w / 2)):
-        d.line([tuple(p) for p in cam.project(circle(radius, y))[0]], fill=(230, 0, 0))
-    im.resize((1236, 1236)).save(out / 'circles.png')
+    trace.unwrap(photo, cam, trace.Finger(FIELD_R), (-7, 16), (-3, 3), px_per_mm=60).save(out / 'unwrapped.png')
     return 0
 
 

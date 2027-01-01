@@ -39,8 +39,9 @@ def order_of(order: dict, size: dict | None) -> dict:
     """The app's order (every change applied, `size` as contract.size_of gives it) -> the agent's order.json fields."""
     import job
     import pieces
+    from bench import start
     piece = order.get('piece_type')
-    out = {'karat': order.get('karat') or '18k', 'stone': order.get('stone_type') or 'cz'}
+    out = {'stone': order.get('stone_type') or 'cz'}
     if order.get('gold_colour'):
         out['colour'] = order['gold_colour']
     if piece and piece != 'auto':
@@ -61,7 +62,20 @@ def order_of(order: dict, size: dict | None) -> dict:
             out['length_mm'] = size['length_mm']
     elif size:
         out['inner_diameter_mm'] = job.target_id_mm(size)
+    try:                        # never a guessed metal: the order is asked (after "that is not made", which comes first)
+        out['karat'] = f'{start.karat_of(order)}k'
+    except ValueError as e:
+        raise NotDeliverable(f'which gold? {e}') from e
     return out
+
+
+def sized(order: dict, size: dict | None) -> None:
+    """Refuses an order for a piece that is worn to a size and gives none."""
+    import pieces
+    name = order.get('piece_type')
+    if size is None and name and name != 'auto' and (piece := pieces.ordered(name)).size:
+        what = 'ring size' if piece.size == 'ring' else 'length'
+        raise NotDeliverable(f'what {what}? The order for a {piece.noun} gives none, and none is guessed')
 
 
 # an open camera line: the piece is not sold until a person has settled it (an angle not judged does not hold it)
@@ -125,6 +139,18 @@ def _signed_off(job_dir: Path) -> tuple[Path, dict]:
     return attempt, rep
 
 
+def _recorded(folder: Path, scale: float) -> list:
+    """The seats this version records (jeweller.handover.keep_seats); none for an earlier hand-over."""
+    import seats
+    from jeweller.handover import SEATS
+    rows = _read(folder / SEATS) if (folder / SEATS).is_file() else []
+    found = seats.seats_from_data(rows)
+    for i, ((kind, shape, L, W, extra), pose) in enumerate(found):
+        pose[:, 3] *= scale
+        found[i] = (kind, shape, L * scale, W * scale, extra), pose
+    return found
+
+
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -148,9 +174,12 @@ def render(job_dir: Path, version: str = 'recommended', by: float | None = None)
         raise NotDeliverable(f'{rhino.name} holds {len(fills)} inlay fills, the manifest lists {cells}')
     kind = RENDER_KIND['bangle' if worked.get('bangle') else worked['kind']]
     out = attempt / 'catalogue' / version
-    # seats=[]: only the piece's own stones, as for the older pipeline's CAD (job.py); a search finds false seats
+    scale = _read(manifest).get('scale_applied', 1.0)      # a shrink allowance is in the STL alone
+
+    # seats=[]: no search by shape (it finds false seats on a signed piece); the seats the piece records are asked
     def draw():
         mesh = trimesh.load(stl, force='mesh')
+        mesh.metadata['seats'] = _recorded(folder, scale)
         if rep.get('shut_mm'):      # a locket is cast with its lid laid clear of the case, and pictured shut
             from cad import locket
             mesh = locket.shut(mesh, rep['shut_mm'])
@@ -231,6 +260,7 @@ def signed_off_files(job_dir: Path, order: dict, size: dict | None) -> tuple[Pat
     """The STL, 3DM and sheet of both versions are the ones signed off, for this order; no picture is needed to say so.
     -> (the accepted try, its handover.json, order.json, the order's fields, what each version was signed off with)."""
     attempt, rep = _signed_off(job_dir)
+    sized(order, size)
     worked, wanted = _read(job_dir / 'order.json'), order_of(order, size)
     wrong = [f'{k} {worked.get(k)!r}, ordered {v!r}' for k, v in wanted.items() if not _same(worked.get(k), v)]
     if wrong:
