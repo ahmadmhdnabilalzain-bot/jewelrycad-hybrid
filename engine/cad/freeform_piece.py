@@ -35,6 +35,7 @@ import trimesh
 from cad import coverage
 from cad.freeform import FingerHole, FreeformError, Pad, Request, Seat, build
 from cad.types import SETTINGS, Assembly
+import shells
 
 ENGINE = Path(__file__).resolve().parents[1]
 BUILD_LIMIT_S = 1500      # within the job's hour, with the gates after it
@@ -183,7 +184,7 @@ def _claims(spec, mesh: trimesh.Trimesh, stones: list, sketch: trimesh.Trimesh) 
     def passed(grade: str, failure: str) -> bool:
         return grade in rep["grades"] and not any(f.startswith(failure) for f in failed)
 
-    bodies = mesh.split(only_watertight=False)
+    bodies = shells.split(mesh)
     holes = sum((2 - b.euler_number) // 2 for b in bodies)
     measured = set()
     for ask in coverage.asks(spec):
