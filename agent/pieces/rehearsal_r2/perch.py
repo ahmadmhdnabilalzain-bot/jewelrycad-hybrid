@@ -352,7 +352,7 @@ def pearl(shaft) -> trimesh.Trimesh:
 
 
 LIGHT_BORE, LIGHT_LINE = .77, (610, 940)                 # radius mm; from u to u px
-VENT_RIM = .35                                          # mm of plain gold round a vent
+VENT_RIM = .46                                          # mm of plain gold round a vent
 LIGHT_VENTS, VENT_UP = ((714, 754), (875, 910), .39), .21   # the vents: from u to u px, their radius; above the middle line, unseen from below
 
 

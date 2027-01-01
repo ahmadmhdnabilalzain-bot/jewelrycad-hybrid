@@ -38,6 +38,9 @@ FEATHERS_OFF = 0.3              # mm the feathers stop before the chains' room: 
 ORDER_OF_WORK = (
     '1. Choose the four pearls FIRST. Cut both big seats, the collar\'s edge and the pegs to the pearls in hand: two baroque pearls are never alike.',
     '2. Cast, clean and polish. Cut a groove 0.1 deep in each drilling to face the one in its peg: the cement locks in both.',
+    'The neck is hollow and opens into the big pearl\'s bed: wash the investment out of it there, then the polish and the enameller\'s '
+    'acid, rinse and dry it warm, all BEFORE the pearl is set. The pearl then covers the mouth; the hollow behind it stays empty and '
+    'is not filled with cement, which goes on the peg and in its groove only.',
     '3. Hang the metal parts: open the end links of both chains and the jump rings sideways, hook them in, close them, solder. '
     'The two folded middle links go in the same way. Every soldering is done before any enamel or pearl is near.',
     '4. Fire the enamel: bird, top mount and both eye cups. The cells are about 0.3 deep; the enameller says yes to them before casting.',
