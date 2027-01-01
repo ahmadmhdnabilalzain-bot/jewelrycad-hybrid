@@ -122,7 +122,9 @@ ARCHES = {'petal 12': [(784, 1125), (782, 1085), (800, 1048), (842, 1033), (880,
           'petal 1': [(936, 1150), (924, 1095), (914, 1045), (927, 1020), (957, 1010), (987, 1008), (1020, 1012), (1040, 1034), (1043, 1085), (1044, 1145)],
           'petal 2': [(1058, 1048), (1080, 1034), (1112, 1030), (1150, 1043), (1184, 1075), (1192, 1110)]}
 # the waist from the bead down into the bud: px down the photo, height of its middle, half its width, half its depth, mm
-WAIST = [(700, -1.35, 1.08, 1.15), (742, -1.35, 1.3, 1.2), (790, -1.35, 1.4, 1.05), (840, -1.3, 1.3, 0.7), (880, -1.3, 1.0, 0.4)]
+WAIST = [(700, -1.35, 1.08, 1.15), (742, -1.35, 1.32, 1.2), (790, -1.35, 1.36, 1.05), (840, -1.3, 1.3, 0.7), (880, -1.3, 1.0, 0.4)]
+WAIST_R = 0.17                            # the straight neck meets the bud's round rim at a clear corner
+SADDLE = [(690, -1.9, 1.12, 0.6), (742, -1.9, 1.13, 0.65), (790, -1.85, 1.13, 0.55), (840, -1.5, 1.05, 0.5), (880, -1.3, 0.9, 0.4)]     # and behind, inside the neck's width, the drop runs softly up into it
 BUD_TRAY = [(926, 1012), (916, 965), (905, 920), (901, 880), (907, 845), (930, 814), (960, 797), (985, 794), (1012, 803), (1036, 828), (1049, 860), (1054, 900),
             (1044, 950), (1032, 1012)]                             # inside the bud's rim, open at its foot
 
@@ -132,7 +134,7 @@ EDGE, RIM_STEEP = 0.3, 48              # a flat stone's upright side, and the sl
 HIDDEN = size('gold over a stone\'s edge')     # every stone is this much larger all round than the photo shows it: the gold covers that
 OVER = 0.15                            # the tray's floor ends this far over a flat stone's upright side
 OVER_AT = {'petal 6': 0.18, 'petal 12': 0.18, 'bud': 0.2}     # and here, where a dent in the outline takes the upright side higher
-HELD_AT = {'petal 7': 0.45}            # as CABOCHON_HELD
+HELD_AT = {'petal 7': 0.45, 'petal 3': 0.45, 'petal 9': 0.46, 'petal 11': 0.46}     # as CABOCHON_HELD, where the dome draws in slowly
 CABOCHON_HELD = 0.42                   # and this far over a domed stone's back
 LIFT, LIFT_WIDE = size('raised lip'), 0.38             # the lip cast round every stone on that floor: the setter pushes it over the edge
 PUSHED = -0.01                         # what is left of it when it is pushed over: a shallow burnished hollow
@@ -503,7 +505,9 @@ def body(lift: float = LIFT) -> tuple:
     # the bud and the waist under the bead: one body, the waist as deep as the bud's back and running into it
     x, neck, bead = mm((979, 0))[0], mm((0, 752))[1], mm((0, 680))[1]
     waist = Limb([(x, mm((0, y))[1], z) for y, z, *_ in WAIST], [(wide, deep) for *_, wide, deep in WAIST], (1.0, 0.0, 0.0), 2.4)
-    pod = (Stroke(Pod(Mound(bud), 0.2, -0.7, -2.7, round=0.5, power=2.1)), Stroke(waist, blend=0.8),
+    saddle = Limb([(x, mm((0, y))[1], z) for y, z, *_ in SADDLE], [(wide, deep) for *_, wide, deep in SADDLE], (1.0, 0.0, 0.0))
+    drop = (Stroke(Pod(Mound(bud), 0.2, -0.7, -2.7, round=0.5, power=2.1)), Stroke(saddle, blend=0.8))
+    pod = (Stroke(drop), Stroke(waist, blend=WAIST_R),
            Stroke(Tray(Plan(closed(BUD_TRAY, 0.02)), low['bud'], 0.2, 0.35, stone=beds['bud'], run=RUN_ABOVE, lift=lift), 'cut', 0.3))
     work.append(Stroke(pod, blend=BUD_NECK))
     foot = bud_stone.area(ROOM + 0.03).intersection(Point(0, mm((0, 950))[1] - 20).buffer(20, 1, cap_style=3))     # the flower's rim stands back from the bud's foot, for the pusher
@@ -657,7 +661,8 @@ def remarks(light: bool, held_by: tuple, not_drawn: float, lean: dict) -> tuple:
         f'({ring - 2 * HANG_WIRE:.1f} mm inside); ask its length and its widest end part before paying',
         f'depth {COLLET_TOP - BACK:.1f} mm without the stones, the museum says 3: the collar stands {COLLET_TOP:.1f} mm over the face to hold the large stone; '
         'the old gold is worn and no side view exists',
-        'the back stays plain and closed as the museum shows it; polish the domes, leave the trays bright')
+        'the back stays plain and closed as the museum shows it; polish the domes, leave the trays bright. '
+        'The collar\'s rim: one pass of fine paper before the polish, no more, so that its facets stay')
 
 
 def camera():
