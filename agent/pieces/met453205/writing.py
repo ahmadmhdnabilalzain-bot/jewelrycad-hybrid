@@ -159,6 +159,7 @@ DOUBTS = (((1518, 1158), 'the dot\'s right point touches the border line'),
           ((852, 742), 'a brown speck in the small letter\'s bowl: drawn as a stain, not cut; or the end of the stroke?'),
           ((862, 714), 'a faint upright line over the small letter: drawn as a scratch, not cut; or a light stroke?'),
           ((967, 970), 'the letter\'s end and the frame: drawn apart by a hair, as the photo shows; meant to touch?'),
+          ((301, 791), 'the hook\'s tip and the band under it: drawn apart by 0.1 mm; on the photo the tip all but touches the band; or meant to join?'),
           ((412, 1199), 'the letter\'s hook runs into the star\'s line above, and the dot\'s corner touches it, as the photo shows; or meant to be apart?'),
           ((793, 747), 'the start of the word: the soft shadow over it is drawn as shadow, not cut'))
 
