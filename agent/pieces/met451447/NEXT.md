@@ -3,7 +3,7 @@
 **What stands. NOT SIGNED in this form (WIP).** sign_off.json, sheet.jpg, whole.jpg, closure.jpg and NOTES.md item 2 still show the form of 653c786a (310.12 and 295.84 g). The form in build.py is new: back joint, leaf, granule fields and a clicking front pin as the lead and judge-5 asked (the lead on its crops at 84962814: very good).
 - About 316.5 g and 302.1 g. Left 197.3 / 186.7, right 111.1 / 107.2, front pin 6.1, rear pin 2.0.
 - Measured on the built castings, both weights: opens 47 degrees, mouth 47.5 mm, both pins hold and come out only when turned.
-- The four LIGHT castings pass every casting check, left half 14 to 15 of 16 feeders. The STANDARD ones passed before the last change (blunting stops short of the hinge's wall, drain 4.4 wide), not since.
+- The four LIGHT castings pass every casting check, left half 14 to 15 of 16 feeders. So do the four STANDARD ones in their last form, read from the stopped signing: no check fails, left 12 to 13 and right 13 feeders of 16.
 - The signing runs, started 00:26 UTC (the run of 00:08 was killed for memory, by my pictures beside it). About 2 h 45. Its result is the last line of this page.
 
 **Open**
@@ -18,4 +18,4 @@
 
 **Traps.** `simplify` on the built front pin turns its roundings too coarse: it is left out there. Hollows that only touch leave a skin of no thickness that the flow check reads as solid: let them overlap by 0.05. Any cut near the hinge bites its 0.7 wall: see `BLUNT_FROM`.
 
-**Result of the signing:** still running at 02:10 UTC, third try. The second ran alone and was killed for memory at 01:24, about 5 minutes after the last of the four standard castings (none of them is known to fail; the verdicts are inside the run). The third began from nothing: the same code gave the first casting another mesh, so the finished checks were not found again (`standard.checks/casting0-*` has two names for one code). Two things to settle first: make the build give the same mesh twice (a signature counts only when a fresh checkout makes the same file), and bring down the memory of the step after the castings, or sign on a machine with more than 16 GB.
+**Result of the signing:** still running at 02:10 UTC, third try. The second ran alone and was killed for memory at 01:24, about 5 minutes after the last of the four standard castings (all four pass), at 13.7 GB for the one process. The third began from nothing: the same code gave the first casting another mesh, so the finished checks were not found again (`standard.checks/casting0-*` has two names for one code). Two things to settle first: make the build give the same mesh twice (a signature counts only when a fresh checkout makes the same file), and bring down the memory of the step after the castings, or sign on a machine with more than 16 GB.
