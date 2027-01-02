@@ -516,7 +516,7 @@ def outer_petal(az) -> list:
     side, up = .215 * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .8, WALL / 2 * np.sin(a)
     parts.append(skin(np.stack([polar(x, az, prof(x) + .08 - SINK - WALL / 2 + u, np.full(60, q)) for q, u in zip(side, up)], 1)))
     parts.append(ball(polar(np.float64(6.80), az, np.float64(11.66)), .20))
-    x = np.linspace(3.95, 5.30, 24)                       # towards the crown no daylight fits between rope and grains: a sheet there, not a tangle of fillings
+    x = np.linspace(3.95, 5.72, 30)                       # no daylight fits between rope and grains but at the tip: a sheet there. Ended at 5.30 it left the grains' strip 0.37 thick beside it
     bed = np.stack([polar(x, az, prof(x) - .10, j * np.interp(x, R[:7], S[:7])) for j in (-1, 0, 1)], 1)
     parts.append(plate(bed, np.array([0, 0, -WALL]), rows=True))
     return parts
