@@ -62,8 +62,15 @@
 - Lower rings of the ball read as cogs: one ring of 4 twists where there were two of 7 and 11, smooth on its inner side.
 - Smooth band under the upper rope: `BEDS`, a plain wire put there to fill the slit between rope and pleats.
 
+Prepared for the next signing, not in the signed shape: `next.patch` (`git apply` it), `next.jpg` (photo, signed, prepared). 191 slits as drawn
+are now 17, none seen in the front close-ups; both weights pass the sign-off's mesh checks (drain warnings as signed); 14.63 and 14.07 g cast. The
+0.03 slit of the light drop is closed (the front disc's stub ended just outside the core); the narrowest left is 0.06 light, 0.12 standard. After signing renew `making.yaml`: foot 0.56
+thick and 1.2 deep, seams 12.7, 12.2, 11.8, 9.4 and 2.9 mm2, weights, file names.
+
 ## Lessons
 
+- A corner that opens by less than 60 degrees counts as a slit. Sink a grain until it opens wider, or put a small round drop of solder in the corner.
+- A rope beside grains gets a whole number of strands per grain: then every contact is the same, and one look checks all of them.
 - Judge a close-up from the signed file only. A quick build leaves out the closing of slits, and with it the crumbs.
 - `split.seam` calls a round pin in a round hole "located". It is not: turn one casting against the other and look for metal in metal before saying "one way only".
 - A small hole takes its number of sides from its own tiny radius: 13 flats on holes about 0.5 mm across, and the sign-off refuses it. Give every round hole 64 sides or more by hand.
