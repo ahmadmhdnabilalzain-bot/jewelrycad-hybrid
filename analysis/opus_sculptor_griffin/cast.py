@@ -8,16 +8,17 @@ import numpy as np, trimesh
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 AGAIN = .08       # mm: the same once more after the hand work, away from every stroke
-PINCH = [(-15.3, -3.05, -4., .5, .2)]      # x, y, z, reach, evening (mm): behind the left ruff the valley's floor closes to a sharp stretch .6 mm long, no stroke near; refused as a nick in one alloy, a hair from it in the others
+PINCH = [(.822, 1.206, 3.338, .45, .08), (-15.3, -3.05, -4., .5, .2)]      # x, y, z, reach, evening (mm): behind the left ruff the valley's floor closes to a sharp stretch .6 mm long, no stroke near; refused as a nick in one alloy, a hair from it in the others; the first: a nick .026 mm deep in a valley floor, found on the last clay
 VALLEY = .1      # mm: knife valleys between locks hold investment and leave saw teeth (66, 13 allowed)
 KEEP = [(4.8, -.3, -.7, 2.9), (.9, 1.92, 3.49, 2.), (.79, 1.9, -4.17, 2.)]      # place and radius, mm: the fan's rays, wide enough to cast, and the two eyes; not filled there, or every edge in them goes round. Everything else is filled, and the hand work is cut after it
 STEP = .044       # mm: under locks.HAND_OVER_STEP (.045)
 SCALE = .982      # size.py, metal.py
 LONG = 26.0      # mm, the ordered longest side: README "Size"; the museum's record says 25.4
-BAR = (-16.3, -1.94, -3.19), (-16.3, .67, 7.01), 2.       # the bar in the neck as delivered (compose.py's line x SCALE), and a cord: 2 mm is our choice, the museum names none
+BAR = (-16.3, -1.45, -3.19), (-16.3, 1.16, 7.01), 2., (-1., 0., 0.), (0., 1., 0.), 'the crown of the head'       # the bar in the neck as delivered (compose.bar_line x SCALE); a cord: 2 mm is our choice, the museum names none; up as it hangs, its front, what that is
+OURS = 'Two changes of ours on the bar, not on the museum\'s piece: it stands 0.5 mm nearer the crown, or the head would nod 7 degrees (5 allowed); and its hidden side has a dip for the cord, or the cord would slide to one end and the head hang askew. Do not fill or file the dip.'
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:] = [os.path.join(HERE, '../../engine')]+[p for p in sys.path if os.path.abspath(p or '.') != HERE]      # this folder has a sculpt.py of its own that would hide the engine's
 import castability
-from bench import checklist, clay, locks
+from bench import checklist, clay, crossbar, locks
 def pinch(f, lo):
     """Fills the named short sharp valley floors; metal is only added."""
     for *c, reach, even in PINCH:
@@ -69,4 +70,4 @@ if __name__ == '__main__':
         r, _ = castability.analyse(metal.triangles, kind='ornament', karat=int(karat[:-1]), scale=1.); json.dump(r, open(f'{out}/{name}_casting.json', 'w'), indent=1, default=str); say('casting', r['verdict'])
         for k, v in r['checks'].items(): print(' ', k, v['verdict'], *(v.get('reasons') or [])[:4], sep=' | ')
         for w in r.get('karat_warnings') or []: print('  soft gold:', w['text'])
-    if what == 'sign': r = checklist.sign_off(metal, [], checklist.Order(kind='ornament', karat=karat, design=f'griffin head {name}', length_mm=LONG, crossbar=checklist.Crossbar(*BAR)), f'{out}/{name}', photo_stones=[], remarks=(f'Patches under 0.5 mm are raised edges (eye rings, brow edges, crest point, ear edges): no wall behind them is thin. Polisher: spare the eye rings, they are about 0.3 mm wide. The skin over the hollow is at least {HOLD[int(karat[:-1])]:.1f} mm everywhere.', f'Ordered at {LONG} mm, our size from the proportions in the photos: the museum gives 25.4 mm for this side.',)); say('castable', r['castable'], 'grams', r['grams']); print('failing', *r['failing'], 'notes', *r['notes'], sep='\n  ')
+    if what == 'sign': r = checklist.sign_off(metal, [], checklist.Order(kind='ornament', karat=karat, design=f'griffin head {name}', length_mm=LONG, crossbar=checklist.Crossbar(*BAR)), f'{out}/{name}', photo_stones=[], remarks=(f'Patches under 0.5 mm are raised edges (eye rings, brow edges, crest point, ear edges): no wall behind them is thin. Polisher: spare the eye rings, they are about 0.3 mm wide. The skin over the hollow is at least {HOLD[int(karat[:-1])]:.1f} mm everywhere.', f'Ordered at {LONG} mm, our size from the proportions in the photos: the museum gives 25.4 mm for this side.', OURS)); say('castable', r['castable'], 'grams', r['grams']); print('failing', *r['failing'], 'notes', *r['notes'], sep='\n  ')

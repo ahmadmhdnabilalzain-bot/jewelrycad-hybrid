@@ -127,7 +127,7 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
     $P size.py $W; $P sheets.py $W photos      # head.ply, bar.ply at the final scale; clay_*.jpg, outlines.*
     $P seen.py $W/clay.npz out.jpg F:1450,980,2700,2150:.8      # one place enlarged, photo beside clay
     $P cams.py                   # only when marks.py changes: fits the cameras anew into cams.json
-    $P hang.py file.stl 2        # how a casting hangs on a 2 mm cord round its bar
+    $P hang.py file.stl out.png  # how a casting hangs on a cord round its bar, and a drawing of the threading
 
 **The two delivered 18k castings from a fresh checkout of `8ac9de12`; later commits hold clay tries of the ruffs and the bar and make other files** (`uv sync --locked` first; run nothing heavy beside `sign`; minutes and most memory as measured on 4 cores, 15 GB):
 

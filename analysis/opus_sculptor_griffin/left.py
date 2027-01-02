@@ -18,10 +18,10 @@ def even(px, h, n=9):
     """A traced line at n even steps of its length, so that two lines can be mixed."""
     p = np.array(px, float); u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; t = np.linspace(0, u[-1], n); return np.stack([np.interp(t, u, c) for c in p.T], 1), np.interp(t, u, h)
 def strips(ridges, under, floor, px, far=.5, root=.14):
-    """Rolls as strips: under each hard edge the wall goes down within `px` to the floor (mm, root to tip), and the floor runs on for the share `far` of the way to the next ridge. The floor begins at the share `root` of the roll's length (one, or one for each roll): right at the root its lines crossed the valley's and tore the skin."""
+    """Rolls as strips: under each hard edge the wall goes down within `px` to the floor (mm, root to tip; one for all, or one for each roll), and the floor runs on for the share `far` of the way to the next ridge. The floor begins at the share `root` of the roll's length (one, or one for each roll): right at the root its lines crossed the valley's and tore the skin."""
     out = []; n = 16; c = np.linspace(0, 1, n); pts = lambda a: [tuple(q) for q in a[m]]
     for k, ((r, hr), (e, he)) in enumerate(zip(ridges, under)):
-        m = c >= (root if np.isscalar(root) else root[k]); f = np.interp(c, np.linspace(0, 1, len(floor)), floor)[m]; a, _ = even(e, he, n); out += [crease(r, hr), crease(e, he), crease(pts(a+(0, px)), f)]
+        m = c >= (root if np.isscalar(root) else root[k]); g = floor if np.isscalar(floor[0]) else floor[k]; f = np.interp(c, np.linspace(0, 1, len(g)), g)[m]; a, _ = even(e, he, n); out += [crease(r, hr), crease(e, he), crease(pts(a+(0, px)), f)]
         if k+1 < len(ridges): b, _ = even(*ridges[k+1], n); out.append(soft(pts(a*(1-far)+b*far), f))
     return out
 ROLLS = rolls(*TUFT)+[soft([(2200,1664),(2260,1668),(2330,1676),(2400,1696)], [-.1,.0,.04,.04])]+strips(RIDGES, UNDER, [-.3, -.12, -.02, .0, .0], 13, .5)

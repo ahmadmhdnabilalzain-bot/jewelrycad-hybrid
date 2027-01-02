@@ -1,0 +1,29 @@
+# What only the builder knows (agent/MAKING_YAML.md). Goes to agent/pieces/met324171/ beside sign_off.json once the form with
+# the saddle is signed; it speaks of that form, not of the files of 8ac9de12.
+version: 1
+make: 1
+mirrored: false
+names:
+  piece: the griffin head, hollow, with its bar, in one casting
+joins: []
+drawings: {}
+wash_out:
+  - {casting: piece, where: the whole head, way_out: "the open neck, on either side of the bar; the slot of the mouth is too narrow to rely on"}
+finish:
+  polish: [the cheeks, the beak, the lit faces of the rolls, "the bar on its side towards the head: the cord lies there, no edge may be left"]
+  burnish_and_brush:
+    - "eye rings: about 0.3 mm wide, no wheel"
+    - "the floors between the rolls and the graver's strokes on crest, ears and forehead: brush only, they are meant to stay dark"
+    - "the torn edge of the neck: take off what scratches, keep it uneven"
+  before_joining: []
+close:
+  how: "nothing opens: a cord of 2 mm is laid under the bar, in the dip, both ends come out of the neck on either side of the bar and are tied together or put through a ring close above the neck"
+warnings:
+  - "Do not fill or file the dip on the hidden side of the bar: without it the cord slides to one end and the head hangs askew."
+  - "Sprue neither on the bar nor on the rolls; the roots of the bar are to be looked at for holes, the cord pulls there."
+  - "A rubber mould has to be cut round: the ears, the rolls and the beak undercut it."
+tell_customer:
+  - "The bar stands 0.5 mm nearer the crown than on the museum's piece and has a dip on its hidden side: both are ours, so that the head hangs straight and the cord stays where it is."
+  - "With the knot or ring above the neck the crown of the head looks front and the beak points down; without it the head turns its side to the front."
+  - "How it lies against the body was worked out on the model, not tried on a person."
+  - "The eye rings are thin: do not wear it against other metal."

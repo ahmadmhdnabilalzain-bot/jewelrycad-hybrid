@@ -85,7 +85,7 @@ def join(D, h):
     say('crest and ears')
     f = true_to_outlines(Field(f, h, LO), D, 5, None, 1.).f; f = corners(f, LO, h); say('outlines')      # once more with crest and ears on, against the photos' whole outlines
     return f, L
-BAR_UP = float(__import__('os').environ.get('BAR_UP', 0.))      # mm the whole bar stands nearer the crown than the back photo shows it; 0: as traced
+BAR_UP = .5      # OUR OWN CHANGE: mm the whole bar stands nearer the crown than in the back photo. Why: where it is on the gold, 1.2 mm nearer the jaw than the centre of gravity, a hanging head nods 7 degrees, 5 are allowed; so it is 4.4 (hang.py)
 SADDLE = (-1.55, .28, .28, 2.1, 3.6)      # OUR OWN CHANGE, not on the gold: place along the bar from its middle (+ to the head's right), how deep it is cut, how high its two shoulders stand, where they stand and where they end, mm. On the bar's side towards the head only, so nothing shows from behind. Why: on a straight bar a cord has no resting place, it runs to one end (hang.py)
 def bar_line():
     """The bar's middle line from the back photo; how far behind the rim it sits is a guess."""
