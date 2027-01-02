@@ -288,6 +288,8 @@ def _read_all():
             continue                                                  # ids, open questions and how-to: no answers
         if rel.startswith(('knowledge/coverage/map_', 'knowledge/coverage/unmapped')):   # lists of names, no answers
             continue
+        if rel.startswith('knowledge/expert/workshop_process/'):     # the working guide: its figures are pool rows
+            continue
         if path.suffix == '.csv':
             yield from _csv_facts(path, rel)
         elif path.suffix == '.yaml' and path.name not in ('sources.yaml', 'pairs_map.yaml'):

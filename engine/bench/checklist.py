@@ -37,9 +37,10 @@ from pieces import NOT_MADE, not_made
 from bench import check_cache, claw_size, claws, closures, facets, finish, flat_wells, gem_fit, held, hinge, joint, lean, machines, nicks, razor_fins, ripple, setter, split, standard, stone_gap, stone_plan, stray_rods, swivel, under_stone
 from bench.camera import Camera
 from bench.flat_camera import camera_line
-from bench import detail
+from bench import crossbar, detail
 from bench import words as lettered
 from bench.bail import Bail, check_bail
+from bench.crossbar import Crossbar
 from bench.pin_catch import PinBack, brooch_failures
 from cad import quality
 from cad.bracelets import chain, ends, taut, check as bracelet_check
@@ -49,6 +50,9 @@ import shells
 
 # what an order may be for; a word that is none of these gets no rule of its own, so it is refused and never guessed at
 ORDER_KINDS = ('ring', 'bracelet', 'pendant', 'necklace', 'earrings', 'brooch', 'cufflinks', 'tie_bar', 'head_ornament')
+# an object that is not worn as it is: no customer's word leads here (ORDER_KINDS is what may be ordered), and it is taken
+# only with the bar it hangs by, which is measured (bench.crossbar). A piece that is worn keeps its own kind and checks
+OBJECT_KINDS = ('ornament',)
 # a head ornament says which one it is (Order.piece_type): what the longest side means differs, so none is guessed.
 # (lowest, highest) mm of that side on museum pieces (V&A tiaras O152938 O102306 O120604 O115136 O72800, combs O77769
 # O77572 O156667, hairpins O1484420 O1360678 O41066; agent/skills/other_pieces.md). None: no source gives one.
@@ -70,7 +74,7 @@ KIND_REMARKS = {
 
 @dataclass(frozen=True)
 class Order:
-    kind: str                                 # one of ORDER_KINDS
+    kind: str                                 # one of ORDER_KINDS, or of OBJECT_KINDS with its crossbar
     karat: str = '18k'
     colour: str = 'yellow'
     bodies: int = 1                           # castings in the file: an earring pair is 2
@@ -97,6 +101,7 @@ class Order:
     stone: str = 'cz'                         # a key of stone_policy.STONE_TYPES: cubic zirconia until the order says
     before_casting: bool = False              # stones in the print before casting; after (bench set) is the safe way
     bail: Bail | None = None                  # a pendant's: without it the piece is not signed off
+    crossbar: Crossbar | None = None          # an ornament's, and only its: the bar a cord goes round
     pin: PinBack | None = None                # a brooch's: without it the piece is not signed off
     # element -> (stones seen, stones inferred on the hidden side), from the reading of the photo made before the build
     stone_counts: dict[str, tuple[int, int]] | None = None
@@ -118,7 +123,12 @@ class Order:
     def __post_init__(self):
         if self.kind in NOT_MADE:
             raise ValueError(not_made(self.kind))
-        if self.kind not in ORDER_KINDS:
+        if self.kind in OBJECT_KINDS and (self.crossbar is None or self.piece_type is not None or self.length_mm is None):
+            raise ValueError(f'kind {self.kind!r} is no piece to be worn: it needs its size (length_mm), its bar (crossbar) and '
+                             'no piece_type. A pendant, brooch or head ornament is ordered as what it is')
+        if self.crossbar is not None and self.kind not in OBJECT_KINDS:
+            raise ValueError(f'crossbar: a {self.kind} has its own rules for how it is held')
+        if self.kind not in ORDER_KINDS + OBJECT_KINDS:
             near = difflib.get_close_matches(str(self.kind), ORDER_KINDS, 1)
             raise ValueError(f'kind {self.kind!r}: ' + (f'did you mean {near[0]!r}? ' if near else '')
                              + f'one of {", ".join(ORDER_KINDS)}')
@@ -527,7 +537,7 @@ def rules_version() -> str:
 
 def size_failures(order: Order, gate) -> list[str]:
     """A hung piece with no ordered size, or one the gate could not measure, is not signed off."""
-    if order.kind in ('pendant', 'necklace', 'earrings', 'head_ornament') and order.length_mm is None:
+    if order.kind in ('pendant', 'necklace', 'earrings', 'head_ornament', *OBJECT_KINDS) and order.length_mm is None:
         return ['size: not measured: the order has no size (Order.length_mm)']
     return [f'size: not measured: {r.reason}' for r in gate.results
             if r.name.endswith('.length') and r.status == 'warn' and r.value is None]
@@ -762,6 +772,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         remarks = (*remarks, f"set state not drawn: {len(stones)} stone{'s' * (len(stones) != 1)} set, no picture of "
                              'the setting made from the cast gold')
     remarks = (*remarks, *kind_remarks(order))
+    if order.crossbar is not None:
+        remarks = (*remarks, *crossbar.sheet(crossbar.measure(metal, order.crossbar)))
     seen_by, unsure = ('camera: none given to the sign-off', False) if camera is None else camera_line(camera)
     print(seen_by)
     # the early check, on the built mesh: the written file is judged below
@@ -942,6 +954,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
         failing += swivel.problems(metal, findings, order)
     if order.kind == 'pendant':
         failing += check_bail(sent, order.bail)
+    if order.crossbar is not None:
+        failing += crossbar.problems(crossbar.measure(sent, order.crossbar), order.crossbar)
     failing += dress_failures(order, sent)
     if order.kind == 'brooch':
         failing += brooch_failures(sent, order.pin, findings, grams, karat)

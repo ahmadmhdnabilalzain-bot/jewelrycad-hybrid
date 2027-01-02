@@ -80,11 +80,12 @@ def link_failures(piece: Piece) -> list[str]:
     out, seen = [], {}
     solids = dict((*piece.parts, *piece.hardware))
     hardware = {n for n, _ in piece.hardware}
+    own = hardware | {names[0] for names in piece.castings if len(names) == 1}  # cast alone, it goes on after as a nut does
     ends, fixed = {}, set()  # a pin kept by loose ends: they travel with it, so it is they that must stop it
     for p in piece.pins:
         for n in p.ends:
-            if n not in hardware or n == p.name or p.name not in solids:
-                out.append(f"holds: {p.name}: said to be kept by {n}, which is no bought body of its own")
+            if n not in own or n not in solids or n == p.name or p.name not in solids:
+                out.append(f"holds: {p.name}: said to be kept by {n}, which is no body of its own, bought, or cast in a file of its own")
             elif solids[n].min_gap(solids[p.name], 0.1) > END_PLAY and (solids[n] ^ solids[p.name]).volume() <= 0:
                 out.append(f"holds: {p.name}: {n} is not on the pin, so it keeps nothing")
             else:

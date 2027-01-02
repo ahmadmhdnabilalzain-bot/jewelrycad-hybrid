@@ -1,0 +1,2408 @@
+# The working guide, step by step, from the file to the finished piece. Read by the session that draws the PDF;
+# `ask` does not index it (the same figures are pool rows). Route: printed wax (build wax + support wax), lost wax
+# casting; second route: rubber mould and injected wax (applies.route says which steps belong to which).
+# Fields of a step: id (sNN_name, in order), title, applies {route, karat, colour, setting, finish}, do (numbered actions),
+# tools, materials, chemicals {name, strength, temperature, time, use, src, pool?}, figures {for, value, unit, src, pool?,
+# when?, settled?}, good, wrong {problem, cure}, safety {gloves, eyes, fumes, fire, waste}, maker_sheet {sheet, read}, pool (rows of
+# knowledge/ that hold the reasons), open (rows of knowledge/open_questions.yaml: what no source settles).
+# src: keys of `sources` (name, link, grade A/B/C). `pool`: the pool row that holds the same figure; the test
+# tools/test_workshop_steps.py holds the two equal. Every number in the text of a step is in its figures or chemicals.
+# before_you_start, do (6 to 15 actions), variants {name, do} (setting by type, polishing by stage), stop_if (stop and call
+# the master), time {what, value, unit, src} (only where a source gives one; empty = none found), checks {check, row,
+# value?, unit?} (the figure is that pool row's), picture (what the drawing shows), sources_for_do (training texts the
+# actions were read against; the wording is ours, and an empty list means shop practice that no opened source backs).
+# safety_sources (pages read that speak of this hazard); safety_settled false = fewer than two independent ones.
+# Where safety_lines is filled, print those lines (each with src and settled). safety_say is the sentence for a step not settled.
+# shop_practice true: print "shop practice, to be confirmed by your foreman" and list the step for one experienced worker to sign.
+# `settled: false`: every source of that line is grade C: the page prints "check the maker's sheet" beside it.
+version: 2
+sources:
+  stu_karat: {name: 'Stuller, General casting tips for karat golds', url: 'https://www.stuller.com/benchjeweler/resources/bencharticles/view/general-casting-tips-for-karat-golds',
+    grade: B, read: page opened for the pool rows}
+  stu_sprue: {name: 'Stuller Bench Jeweler, Sprueing tips', url: 'https://stuller.com/benchjeweler/resources/bencharticles/view/sprueing-tips',
+    grade: B, read: page opened for the pool rows}
+  stu_cad: {name: Stuller CAD/CAM production standards, url: 'https://cdn.hackaday.io/files/1657037089437152/CADCAMProductionStandards.pdf',
+    grade: B, read: page opened for the pool rows}
+  gano_sprue: {name: 'Ganoksin, The sprue system design', url: 'https://www.ganoksin.com/article/sprue-system-design/',
+    grade: C, read: page opened for the pool rows}
+  gano_len: {name: 'Ganoksin Orchid, casting temperatures chart thread', url: 'https://orchid.ganoksin.com/t/casting-temps-metal-flask-praise-and-criticism-of-my-chart/59068',
+    grade: C, read: page opened for the pool rows}
+  ck14: {name: Cooksongold 14ct AY properties sheet, url: 'https://www.cooksongold.com/downloads/files/bullion/14ctAY_properties_sheet.pdf',
+    grade: B, read: page opened for the pool rows}
+  ck18kk: {name: Cooksongold 18ct KK properties sheet, url: 'https://www.cooksongold.com/downloads/files/bullion/18ctKK_properties_sheet.pdf',
+    grade: B, read: page opened for the pool rows}
+  ck18rp: {name: Cooksongold 18ct RP properties sheet, url: 'https://www.cooksongold.com/downloads/files/bullion/18ctRP_properties_sheet.pdf',
+    grade: B, read: page opened for the pool rows}
+  ck18wnc: {name: Cooksongold 18ct WNC properties sheet, url: 'https://www.cooksongold.com/downloads/files/bullion/18ctWNC_properties_sheet.pdf',
+    grade: B, read: page opened for the pool rows}
+  ck18nf: {name: Cooksongold 18ct NF (palladium white) properties sheet, url: 'https://www.cooksongold.com/downloads/files/bullion/18ctNF_properties_sheet.pdf',
+    grade: B, read: page opened for the pool rows}
+  ck22: {name: Cooksongold 22ct DS properties sheet, url: 'https://www.cooksongold.com/downloads/files/bullion/22ctDS_properties_sheet.pdf',
+    grade: B, read: page opened for the pool rows}
+  legor18: {name: Legor 18k yellow material sheet (hosted by Shapeways), url: 'https://www.shapeways.com/wp-content/uploads/2020/12/Material-Data-Sheet-Yellow-18k.pdf',
+    grade: B, read: page opened for the pool rows}
+  legorw: {name: Legor white gold master alloy sheet, url: 'https://cdn.shopify.com/s/files/1/0251/1947/files/white_alloy_tech.pdf',
+    grade: C, read: page opened for the pool rows}
+  romanoff_sol: {name: Romanoff Solitaire investment instructions, url: 'https://romanoff.com/cdn/shop/files/solitaire_pm.pdf',
+    grade: B, read: page opened for the pool rows}
+  morris: {name: Morris and Watson CAD design guidelines, url: 'https://www.morrisandwatson.com/casting/cad-design-guidelines',
+    grade: B, read: page opened for the pool rows}
+  stu_invest: {name: 'Stuller, Investing and burnout', url: 'https://www.stuller.com/articles/view/investing-and-burnout',
+    grade: B, read: page opened}
+  gano_burn: {name: 'Ganoksin, Wax casting burnout cycles', url: 'https://www.ganoksin.com/article/wax-casting-burnout-cycles/',
+    grade: C, read: page opened}
+  gano_uvm: {name: 'Ganoksin, Testing the Ultra-Vest MAXX investment', url: 'https://www.ganoksin.com/article/testing-ultra-vest-maxx-investment/',
+    grade: C, read: page opened}
+  gano_five: {name: 'Ganoksin, Five steps for successful investing', url: 'https://www.ganoksin.com/article/five-steps-for-successful-investing/',
+    grade: C, read: page opened}
+  gano_safe: {name: 'Ganoksin, Important principles of casting safety', url: 'https://www.ganoksin.com/article/important-principles-casting-safety/',
+    grade: C, read: page opened}
+  gano_solder: {name: 'Ganoksin, carat gold solders', url: 'https://www.ganoksin.com/article/carat-gold-solders-jewellery-making/',
+    grade: C, read: page opened}
+  ck_solder: {name: 'Cooksongold student flyer, solder table', url: 'https://www.cooksongold.com/downloads/files/student_flyer.pdf',
+    grade: B, read: page opened}
+  ck_pickle: {name: 'Cooksongold, A guide to pickling', url: 'https://www.cooksongold.com/blog/learn/a-guide-to-pickling/',
+    grade: B, read: page opened}
+  ck_rh: {name: 'Cooksongold, Rhodium plating jewellery', url: 'https://www.cooksongold.com/blog/learn/rhodium-plating-jewellery/',
+    grade: B, read: page opened}
+  stu_plate: {name: 'Stuller, Plating: a step by step tutorial', url: 'https://www.stuller.com/benchjeweler/resources/bencharticles/view/plating-a-step-by-step-tutorial',
+    grade: B, read: page opened}
+  stu_rh: {name: 'Stuller, Rhodium plating: how do I get a good finish', url: 'https://www.stuller.com/benchjeweler/resources/bencharticles/view/rhodium-plating-how-do-i-get-a-good-finish/',
+    grade: B, read: page opened}
+  gano_plate: {name: 'Ganoksin, Electroplating jewellery', url: 'https://www.ganoksin.com/article/electroplating-jewellery/',
+    grade: C, read: page opened}
+  gano_hinge: {name: 'Ganoksin, Installing and repairing hinge rivets', url: 'https://www.ganoksin.com/article/installing-repairing-hinge-rivets/',
+    grade: C, read: page opened}
+  gano_wax: {name: 'Ganoksin Orchid, wax to cast gold conversions', url: 'https://orchid.ganoksin.com/t/wax-to-cast-gold-conversions/27807',
+    grade: C, read: page opened for densities; the factor per gram of wax is the pool row calculation}
+  gano_age: {name: 'Ganoksin Orchid, age hardening metals', url: 'https://orchid.ganoksin.com/t/age-hardening-metals/8130/2',
+    grade: C, read: page opened}
+  ck_aa225: {name: Cooksongold 18ct AA225 properties sheet, url: 'https://www.cooksongold.com/downloads/files/bullion/18ctAA225_properties_sheet.pdf',
+    grade: B, read: page opened}
+  gano_dawson: {name: 'Ganoksin, Dawson, Perfect finishing tools and techniques', url: 'https://www.ganoksin.com/article/perfect-finishing-tools-techniques/',
+    grade: C, read: page opened}
+  3ds_post: {name: '3D Systems support, ProJet MJP 2500 post processing a part', url: 'https://support.3dsystems.com/s/article/projet-mjp-2500-post-processing-a-part?language=en_US',
+    grade: B, read: page opened}
+  3ds_manual: {name: '3D Systems PJ2500 user manual (copy) (read as search excerpt, page not opened)', url: 'https://usermanual.wiki/3D-Systems/PJ2500/html',
+    grade: C, read: search excerpt}
+  osha: {name: 'OSHA, crystalline silica, general industry (read as search excerpt, page not opened)', url: 'https://www.osha.gov/silica-crystalline/general-industry-info',
+    grade: C, read: search excerpt}
+  ck18nf2: {name: Cooksongold 18ct NF properties sheet, url: 'https://www.cooksongold.com/downloads/files/bullion/18ctNF_properties_sheet.pdf',
+    grade: B, read: page opened for the pool rows}
+  upmr385: {name: 'UPMR alloy 385 sheet (read as search excerpt, page not opened)', url: 'https://www.unitedpmr.com/wp-content/uploads/2021/10/385.pdf',
+    grade: C, read: search excerpt}
+  schuster: {name: 'Santa Fe Symposium 1999, Schuster, stone casting process', url: 'https://www.santafesymposium.org/s/1999-Schuster-Hubert-Stone-Casting-Process-with-Invisble-Setting.pdf',
+    grade: A, read: page opened for the pool rows}
+  castaldo: {name: 'Castaldo, natural rubber (Gold Label) instructions', url: 'https://castaldo.com/wp-content/uploads/2022/01/Natural-Rubber-Gold-Label-Instructions-Datasheet-2022-SECURE.pdf',
+    grade: C, read: page opened for the pool rows}
+  freeman: {name: 'Freeman, injection wax operating sheet', url: 'https://freemanwax.com/datasheets/Injection/injectionoperating.pdf',
+    grade: C, read: page opened for the pool rows}
+  gano_mold: {name: 'Ganoksin, Creating a rubber mold', url: 'https://ganoksin.com/article/creating-rubber-mold', grade: C,
+    read: page opened for the pool rows}
+  mg_mold: {name: 'MEGEP (Turkish vocational module), Kaucuk Kalip (rubber mould)', url: 'https://megep.meb.gov.tr/mte_program_modul/moduller_pdf/Kau%C3%A7uk%20Kal%C4%B1p.pdf',
+    grade: C, read: page opened}
+  mg_invest: {name: 'MEGEP module, Alci Kalip (wax tree and investment)', url: 'https://megep.meb.gov.tr/mte_program_modul/moduller_pdf/Al%C3%A7%C4%B1%20Kal%C4%B1p.pdf',
+    grade: C, read: page opened}
+  mg_cast: {name: 'MEGEP module, Dokum (burnout, casting, break out)', url: 'https://megep.meb.gov.tr/mte_program_modul/moduller_pdf/D%C3%B6k%C3%BCm.pdf',
+    grade: C, read: page opened}
+  mg_solder: {name: 'MEGEP module, Lehimleme (soldering)', url: 'https://megep.meb.gov.tr/mte_program_modul/moduller_pdf/Lehimleme.pdf',
+    grade: C, read: page opened}
+  mg_set: {name: 'MEGEP module, Mihlama (stone setting)', url: 'https://megep.meb.gov.tr/mte_program_modul/moduller_pdf/M%C4%B1hlama.pdf',
+    grade: C, read: page opened}
+  mg_polish: {name: 'MEGEP module, Cilalama (polishing and washing)', url: 'https://megep.meb.gov.tr/mte_program_modul/moduller_pdf/Cilalama.pdf',
+    grade: C, read: page opened}
+  hse_mn1: {name: 'HSE COSHH sheet MN1, weighing mineral powders containing silica', url: 'https://www.hse.gov.uk/pubns/guidance/mn1.pdf',
+    grade: A, read: page opened}
+  ff: {name: 'Flashforge, wax support removal: solvent recipe and temperature', url: 'https://enterprise.flashforge.com/blogs/blog-1/how-to-remove-wax-support-material-solvent-recipe',
+    grade: B, read: page opened}
+  gano_basic: {name: 'Ganoksin (Bench Magazine), Basic polishing technique', url: 'https://www.ganoksin.com/article/back-basics-polishing-technique/',
+    grade: C, read: page opened}
+  weike: {name: 'Weike Abrasives, polishing wheel rpm guide', url: 'https://www.weikeabrasives.com/polishing-wheel-rpm-guide-what-speed-should-you-run-buffing-wheels-compounds-and-non-woven-discs/',
+    grade: C, read: search excerpt}
+  hse_eis31: {name: 'HSE EIS31, cadmium in silver soldering or brazing', url: 'https://www.hse.gov.uk/pubns/eis31.pdf',
+    grade: A, read: page opened}
+  hse_248: {name: 'HSE INDG248, solder fume and you', url: 'https://www.hse.gov.uk/pubns/indg248.pdf', grade: A, read: page
+      opened}
+  ck_tips: {name: 'Cooksongold, top jewellery polishing tips', url: 'https://www.cooksongold.com/blog/learn/top-polishing-tips/',
+    grade: B, read: page opened}
+  gano_hazards: {name: 'Ganoksin, goldsmithing health hazards', url: 'https://www.ganoksin.com/article/goldsmithing-health-hazards/',
+    grade: C, read: page opened}
+  gano_report: {name: 'Ganoksin, jewelry workshop safety report', url: 'https://www.ganoksin.com/article/jewelry-workshop-safety-report/',
+    grade: C, read: page opened}
+  gano_gas: {name: 'Ganoksin, gas handling guidelines', url: 'https://www.ganoksin.com/article/gas-handling-guidelines/',
+    grade: C, read: page opened}
+  gano_pat: {name: 'Ganoksin, patination safety considerations', url: 'https://www.ganoksin.com/article/patination-safety-considerations/',
+    grade: C, read: page opened}
+  gano_pour: {name: 'Ganoksin forum thread, safety when pouring ingots', url: 'https://orchid.ganoksin.com/t/startling-video-for-caution-and-safety-measures-when-pouring-ingots/53721',
+    grade: C, read: page opened}
+  hse_indg297: {name: 'HSE INDG297, safety in gas welding, cutting and similar processes', url: 'https://www.hse.gov.uk/pubns/indg297.pdf',
+    grade: A, read: page opened}
+  hse_fd3: {name: 'HSE COSHH sheet FD3, pouring and casting', url: 'https://www.hse.gov.uk/pubns/guidance/fd3.pdf', grade: A,
+    read: page opened}
+  hse_water: {name: 'HSE, molten metal and water explosions', url: 'https://www.hse.gov.uk/moltenmetals/safety-topics.htm',
+    grade: A, read: page opened}
+  hse_eis2: {name: 'HSE EIS2, emery cloth on metal working lathes (rotating work)', url: 'https://www.hse.gov.uk/pubns/eis2.pdf',
+    grade: A, read: page opened}
+  hse_ppe: {name: 'HSE, using the right type of protective equipment', url: 'https://www.hse.gov.uk/ppe/using-the-right-type-of-ppe.htm',
+    grade: A, read: page opened}
+steps:
+- id: s01_check_file
+  title: Open and check the file
+  applies:
+    route: &id002 [printed_wax, rubber_mould]
+    karat: &id001 [14k, 18k, 21k, 22k]
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [The order sheet and parts list are on the bench., 'You know the karat, colour, size and stones ordered.']
+  do: ['Open the order sheet and read karat, colour, ring size, stone sizes and finish.', Open the STL or 3DM file in the
+      CAD program., Set the units to mm and read the overall size of the part., Check the scale is 1.000; never add a shrink
+      scale yourself., 'Count the parts against the parts list, one part in each file.', Run the open-edge check until it
+      shows no open edge., Run the shell check and look for loose pieces inside., Measure the ring inside diameter with
+      the measure tool and compare with the order., 'Measure the thinnest wall, claw and bead and compare with the checks
+      below.', Write pass or fail on the job sheet with your name.]
+  variants: []
+  stop_if: [A part is missing or a size differs from the order., 'A wall, claw or bead is under its floor.', You would have
+      to repair the file yourself.]
+  tools: [CAD or slicer software with a measure tool]
+  materials: [order sheet and parts list]
+  chemicals: []
+  figures:
+  - for: scale of the delivered file
+    value: '1.000'
+    unit: factor
+    src: [morris]
+    pool: cast_shrink_scale
+  - for: scale for a directly printed pattern, if the caster asks for a scaled file
+    value: '1.01'
+    unit: factor
+    src: [morris]
+    pool: cast_shrink_scale
+  time: []
+  checks:
+  - {check: '18k bezel wall, least', row: min.bezel.18k.derived, value: '0.45', unit: mm}
+  - {check: '18k claw diameter, least', row: min.prong.18k.derived, value: '0.45', unit: mm}
+  - {check: 'ring inside and small sizes, allowed either way', row: casting_size_tolerance, value: '0.1', unit: mm}
+  good: [Every part opens in mm at true size and is one closed body.]
+  wrong:
+  - {problem: Ring is tiny or huge, cure: 'wrong unit on import: import again as mm'}
+  - {problem: Open edge or hidden shell, cure: return to the designer; do not auto-repair seats or claws}
+  safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: true
+  safety_say: ''
+  safety_lines: []
+  maker_sheet: []
+  pool: [file_checks_before_sending, casting_file_format, file_names_and_part_list, cast_shrink_scale, min.bezel.18k.derived,
+    min.prong.18k.derived, casting_size_tolerance]
+  open: []
+  sources_for_do: []
+  picture: Screen view of the part with the measure tool on the ring inside diameter and on the thinnest wall.
+  shop_practice: true
+- id: s02_place_on_plate
+  title: Place the parts on the printer plate
+  applies:
+    route: [printed_wax]
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [The file passed the check., The printer software and the wax material are chosen.]
+  do: [Start the printer maker software and open a new job., Load each part file and check its size again on screen., Choose
+      the build wax material loaded in the printer., Turn each part until no polished face and no seat rests on support.,
+    'Lay a ring so that the shank and seats come out round and sharp, as the maker guide advises.', Keep parts apart from
+      each other and from the plate edge as the software asks., Let the software make the support wax., Step through the
+      layers and look for anything starting in mid air., Save the job under the design name and revision., Read the print
+      time the software shows and write it on the job sheet.]
+  variants: []
+  stop_if: [The software reports an error or a part crosses the plate edge., 'A seat or a face that shows can only be printed
+      on support: ask the master.']
+  tools: [printer maker's slicing software]
+  materials: []
+  chemicals: []
+  figures: []
+  time: []
+  checks: []
+  good: [Software reports no error; every part is fully on the plate.]
+  wrong:
+  - {problem: Steps show on curves, cure: turn the part or use the finer layer mode}
+  - {problem: Warped flat part, cure: stand it at an angle}
+  safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: true
+  safety_say: ''
+  safety_lines: []
+  maker_sheet:
+  - {sheet: printer user guide, read: 'which way up, spacing between parts, distance from the plate edge, build modes'}
+  pool: [cast_print_setup, print_failures, where_to_split_a_model]
+  open: []
+  sources_for_do: []
+  picture: Top and side view of the plate with parts spaced, support in a second colour, polished faces pointing away from
+    support.
+  shop_practice: true
+- id: s03_print
+  title: Print
+  applies:
+    route: [printed_wax]
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [The job is saved., Cartridges are loaded and the plate is clean.]
+  do: ['Look into the printer: nothing loose, no old part on the plate.', Put the plate in as the user guide shows., Check
+      build wax and support wax levels are enough for the job., Run the head test or cleaning the user guide asks for.,
+    Send the job and check the name on the screen., Close the cover and do not open it while it prints., Note the start
+      time on the job sheet., 'When it ends, read the screen for errors before you touch the plate.']
+  variants: []
+  stop_if: [The printer shows an error., Layers are shifted or parts are missing.]
+  tools: [wax-jet printer]
+  materials: [build wax cartridge, support wax cartridge]
+  chemicals: []
+  figures: []
+  time: []
+  checks: []
+  good: [The job ends with no error; parts are whole.]
+  wrong:
+  - {problem: Job stops or layers shift, cure: restart; run the head cleaning the user guide gives}
+  safety: {gloves: 'gloves when handling cartridges and support wax, as the safety data sheet says', eyes: '', fumes: run
+      the printer in a ventilated room, fire: no flame near the wax, waste: waste wax and cartridges as the safety data
+      sheet says}
+  safety_sources: []
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
+  maker_sheet:
+  - {sheet: printer user guide, read: 'plate preparation, cleaning cycle, material loading'}
+  - {sheet: safety data sheet of the build and support wax, read: hazards and disposal}
+  pool: []
+  open: []
+  sources_for_do: []
+  picture: The printer with its cover closed and the screen showing the job name and time left.
+  shop_practice: true
+- id: s04_take_off_plate
+  title: Take the parts off the plate
+  applies:
+    route: [printed_wax]
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [The printer says the job is finished., 'A clean, labelled tray is ready.']
+  do: [Put on safety glasses and gloves., Open the cover when the printer allows it., Lift the whole plate out level with
+      both hands., 'Release as your maker says. 3D Systems: put the plate in a freezer on a metal tray until the parts come
+      free.', Most parts fall off with almost no force; lift them without prying., 'If one sticks, hold a putty knife flat,
+      under the figure angle, and tap lightly with a wooden block.', Never put a blade under a claw or a thin shank., Count
+      the parts against the job list., Let the parts reach room temperature before any warm bath or oven., Put each part
+      in a tray with its job number., Clean the plate as the guide says and return it.]
+  variants: []
+  stop_if: [A part does not come free without prying., A part is cracked or missing.]
+  tools: [plate tool the maker supplies]
+  materials: []
+  chemicals: []
+  figures:
+  - for: putty knife angle to the plate, below
+    value: '30'
+    unit: deg
+    src: [3ds_post]
+    when: 3D Systems MultiJet
+  time: []
+  checks: []
+  good: ['No part is bent, cracked or scratched.']
+  wrong:
+  - {problem: Part cracks, cure: let the plate release as the guide says; print again}
+  safety: {gloves: nitrile gloves; insulating gloves for the cold plate, eyes: safety glasses while parts are knocked off
+      the plate, fumes: '', fire: '', waste: ''}
+  safety_sources: [3ds_post]
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
+  maker_sheet:
+  - {sheet: printer user guide, read: 'how parts are released: temperature and time'}
+  pool: [wax_handling]
+  open: []
+  sources_for_do: [3ds_post]
+  picture: Hands holding a part by its support block over a padded tray; a cross on a blade prying under a claw.
+  shop_practice: false
+- id: s05_remove_support_wax
+  title: Remove the support wax
+  applies:
+    route: [printed_wax]
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [You know the printer make and have its post-processing page and safety sheet., The bath has its own
+      thermometer and no flame is near.]
+  do: [Read the maker page for your printer and write the bath temperature on the job sheet., Put on splash goggles and
+      the gloves the safety sheet names., Switch on the extraction., Set the oven or bath below the never-over figure and
+      wait until the thermometer agrees., Put the parts in a basket so that they cannot touch., Lower the basket in and
+      start a timer., Look every minute; move the basket gently., Move to the cleaner bath when no solid support is left.,
+    Give the last short rinse in the cleanest liquid., Let the parts dry by themselves; no wiping and no compressed air.,
+    'Look into every hole, seat and gallery under a loupe until no white wax remains.', Cover the baths and write how much
+      support they have taken.]
+  variants:
+  - name: 3D Systems MultiJet
+    do: [Set the finisher oven to the figure and wait until it is there., 'Stand the parts on a drip tray, not stacked.',
+      Take them out as soon as the bulk wax has melted off; do not let them soak in molten wax., Wipe off what is left with
+        a paper towel; the parts are hot., 'Put them in warm light mineral oil or EZ Rinse-C, in the EasyClean unit or a
+        heated ultrasonic bath.', Keep them in only as long as the figure; longer only for trapped support., 'Wash in fresh
+        warm soapy water, with a soft brush; more soap after oil.', Wipe dry or let air dry; light clean dry air is allowed
+        for this maker.]
+  - name: Flashforge white support
+    do: [Mix the three baths in the ratios of the figures and shake each before use., Bring the basin to the working temperature
+        and never above the ceiling., Pull off by tweezers any support that comes away by itself., Lower the basket into
+        bath I and check every minute until visible support is gone., Move to bath II for the detail wash., Dip in rinse
+        III for the figure time., 'Let dry by itself: no wiping and no compressed air.', Keep baths covered; replace bath
+        I first when it slows.]
+  stop_if: [The thermometer passes the never-over figure., 'A part softens, bends or turns dull.', You do not know which
+      printer made the wax.]
+  tools: [thermostat oven or bath with its own thermometer, basket]
+  materials: []
+  chemicals:
+  - name: light mineral oil or EZ Rinse-C
+    strength: as sold
+    temperature: warm bath, 65 C
+    time: 2-5 min
+    use: last film of support wax, 3D Systems wax only
+    src: [3ds_post, 3ds_manual]
+  - name: Flashforge support solvent
+    strength: the mix the maker gives
+    temperature: 40 C, never over 43 C
+    time: until the support is gone, as the maker says
+    use: Flashforge white support wax only
+    src: [ff]
+  - name: 'Flashforge three baths: PPG400, ethanol and isopropanol'
+    strength: bath I and II 1:2:2, rinse III 1:3:3 (flammable)
+    temperature: 40 C, never over 43 C
+    time: I until gone, II 2-10 min, III 20 s
+    use: dissolve white support wax, Flashforge only
+    src: [ff]
+  figures:
+  - for: oven to melt the bulk support wax
+    value: '65'
+    unit: C
+    src: [3ds_post, 3ds_manual]
+    pool: support_wax_removal
+    when: 3D Systems ProJet MJP 2500 series
+  - for: time in that oven, or longer for some parts
+    value: '30'
+    unit: min
+    src: [3ds_post, 3ds_manual]
+    pool: support_wax_removal
+    when: 3D Systems ProJet MJP 2500 series
+  - for: time in the oil or rinse, as short as possible
+    value: 2-5
+    unit: min
+    src: [3ds_post]
+    pool: support_wax_removal
+    when: 3D Systems ProJet MJP 2500 series
+  - for: solvent working temperature
+    value: '40'
+    unit: C
+    src: [ff]
+    pool: support_wax_removal
+    when: Flashforge white support wax
+  - for: solvent temperature, never over
+    value: '43'
+    unit: C
+    src: [ff]
+    pool: support_wax_removal
+    when: Flashforge white support wax
+  - for: PPG400 to ethanol to isopropanol, baths I and II
+    value: '1:2:2'
+    unit: parts
+    src: [ff]
+    when: Flashforge white support wax
+  - for: PPG400 to ethanol to isopropanol, rinse III
+    value: '1:3:3'
+    unit: parts
+    src: [ff]
+    when: Flashforge white support wax
+  - for: time in the second Flashforge bath
+    value: 2-10
+    unit: min
+    src: [ff]
+    when: Flashforge white support wax
+  - for: time in the last Flashforge rinse
+    value: '20'
+    unit: s
+    src: [ff]
+    when: Flashforge white support wax
+  - for: support wax one litre of solvent takes, at most
+    value: 100-120
+    unit: g/l
+    src: [ff]
+    when: Flashforge white support wax
+  - for: white support wax melts at
+    value: '55'
+    unit: C
+    src: [ff]
+    when: Flashforge wax
+  - for: red build wax softens at
+    value: '63'
+    unit: C
+    src: [ff]
+    when: Flashforge wax
+  - for: oil or EZ Rinse-C temperature, about
+    value: '65'
+    unit: C
+    src: [3ds_post]
+    pool: support_wax_removal
+    when: 3D Systems MultiJet
+  time:
+  - what: second Flashforge bath
+    value: 2-10
+    unit: min
+    src: [ff]
+  - what: last Flashforge rinse
+    value: '20'
+    unit: s
+    src: [ff]
+  checks: []
+  good: [Surfaces are clean; no support wax in holes; shape unchanged., 'The maker of another printer (Solidscape and others)
+      gives its own solvent: take that sheet.']
+  wrong:
+  - {problem: Part droops or loses detail, cure: 'bath or oven too hot: lower to the sheet figure and print again'}
+  - {problem: Film left on the wax, cure: 'one more rinse in fresh liquid, then dry'}
+  safety: {gloves: gloves the safety data sheet names for the solvent or oil, eyes: splash goggles, fumes: local exhaust,
+    fire: 'heat oil or solvent only in a thermostat oven or bath made for it; no open flame, no hot plate', waste: 'used
+      oil and solvent go to a chemical waste contractor, not the drain'}
+  safety_sources: [3ds_post, ff]
+  safety_settled: true
+  safety_say: ''
+  safety_lines: []
+  maker_sheet:
+  - {sheet: 'printer user guide, post-processing page', read: 'support removal method, temperature, time'}
+  - {sheet: safety data sheet of the liquid, read: 'flash point, gloves, disposal'}
+  pool: [support_wax_removal]
+  open: [support_wax_removal]
+  sources_for_do: [3ds_post, ff]
+  picture: Three covered baths in a row with thermometer, timer and basket, temperature shown on the first.
+  shop_practice: false
+- id: s06_inspect_repair_wax
+  title: Inspect and repair the wax
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [Parts are dry., A render or the CAD view of the design is open.]
+  do: [Work on a soft cloth under a good light., Hold the part by its thickest place., 'Compare it with the render, part
+      by part.', Check every claw and bead is whole and full length., Check seats and holes are open and clean., Check thin
+      walls for cracks with the loupe., Slide a ring on the mandrel without pressing and look for ovality., Scrape small
+      bumps with the fine scraper., Fill small pits with the wax pen and smooth them., Reject broken claws or seats and
+      book a reprint., Put good parts in the tray with their job number.]
+  variants: []
+  stop_if: ['A claw, seat or thin wall is broken or bent.', The same fault shows on several parts.]
+  tools: [loupe, wax pen or low-heat wax tool, fine scraper, soft brush]
+  materials: []
+  chemicals: []
+  figures: []
+  time: []
+  checks: []
+  good: ['No pit, crack, bump or leftover support wax.']
+  wrong:
+  - {problem: Bent wax, cure: print again; do not bend it back if seats moved}
+  safety: {gloves: '', eyes: safety glasses, fumes: '', fire: 'wax tool, not an open flame, near solvents', waste: ''}
+  safety_sources: []
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
+  maker_sheet: []
+  pool: [wax_handling, check_casting_before_setting]
+  open: []
+  sources_for_do: []
+  picture: Loupe view of a ring wax with arrows at claws, seat, thin wall and a pit.
+  shop_practice: true
+- id: s07_rubber_mould_and_wax
+  title: 'Second route: rubber mould and injected wax'
+  applies:
+    route: [rubber_mould]
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: ['A finished, polished master with its sprue.', 'The order is a series, and the design has no deep undercut.']
+  do: [Clean the master and weigh it., Cut rubber layers to fit the mould frame with clean hands., 'Lay half the rubber,
+      set the master with its sprue to the frame mouth, lay the rest.', Preheat the vulcaniser to the figure., Close the
+      press and time by the number of layers., 'Let the mould cool, then cut it with a sharp blade, making keys.', Take
+      the master out without bending it and cut air vents., Warm the injection wax and measure the wax temperature itself.,
+    Dust or spray the mould lightly and clamp it flat between plates., Inject at the lowest pressure that fills., 'Wait
+      for the wax to harden, open the mould and ease the wax out.', Inspect each wax as in the step before.]
+  variants: []
+  stop_if: [The rubber is sticky or torn after curing., 'Every wax has the same fault: the mould or master is wrong.']
+  tools: [vulcaniser, wax injector, mould knife]
+  materials: [natural or silicone rubber, injection wax]
+  chemicals: []
+  figures:
+  - for: vulcanising temperature, Castaldo natural rubber
+    value: '152'
+    unit: C
+    src: [castaldo]
+    pool: rubber_mould_from_master
+    settled: false
+  - for: time for each 3.2 mm layer of rubber
+    value: '7.5'
+    unit: min
+    src: [castaldo]
+    pool: rubber_mould_from_master
+    settled: false
+  - for: time in all, at least
+    value: '30'
+    unit: min
+    src: [castaldo]
+    pool: rubber_mould_from_master
+    settled: false
+  - for: time in all, at most
+    value: '75'
+    unit: min
+    src: [castaldo]
+    pool: rubber_mould_from_master
+    settled: false
+  - for: rubber round the master, about, each side
+    value: '8'
+    unit: mm
+    src: [gano_mold]
+    pool: rubber_mould_from_master
+    settled: false
+  - for: sprue on the metal master
+    value: '3'
+    unit: mm
+    src: [gano_mold]
+    pool: rubber_mould_from_master
+    settled: false
+  - for: injection pressure, as low as fills
+    value: 2-10
+    unit: psi
+    src: [freeman]
+    pool: wax_injection_temperature_pressure
+    settled: false
+  - for: wax temperature, one all-purpose flake wax
+    value: 66-71
+    unit: C
+    src: [freeman]
+    pool: wax_injection_temperature_pressure
+    settled: false
+  time: []
+  checks: []
+  good: ['Every wax is full, without flash or sink marks.']
+  wrong:
+  - {problem: Short fill, cure: 'add vents, or raise wax temperature or pressure a little'}
+  - {problem: Flash, cure: less pressure; check the mould closes flat}
+  safety: {gloves: heat gloves at the vulcaniser, eyes: safety glasses, fumes: extract the vulcaniser and wax pot, fire: do
+      not overheat the wax pot, waste: ''}
+  safety_sources: []
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
+  maker_sheet:
+  - {sheet: rubber maker sheet, read: cure temperature and time}
+  - {sheet: injection wax sheet, read: injection temperature and pressure}
+  pool: [rubber_mould_from_master, wax_injection_temperature_pressure, mould_cut_and_keys, wax_injection_faults, mould_undercuts]
+  open: []
+  sources_for_do: [mg_mold]
+  picture: 'Row of five pictures: master in the frame, press, cut mould with keys, injector, finished wax.'
+  shop_practice: false
+- id: s08_sprues_and_tree
+  title: Sprues, feeders and tree
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [Waxes are inspected and counted., Rubber base weighed empty and the weight written down., 'Wax pen
+      is warm, not smoking.']
+  do: [Weigh the empty rubber base and write the weight., Fix the trunk upright in the base., Choose the thickest part of
+      each piece for its sprue., Join the sprue there with the wax pen and round the joint., Add a second sprue or a reservoir
+      ball to a heavy part., 'Set each piece on the trunk at the figure angle, pointing upward.', Put heavy pieces low and
+      thin pieces high., Turn the tree and check no piece touches another., 'Check the tree against the flask: room to the
+      wall and above.', Count the pieces and write the number on the job sheet., Weigh base with tree.]
+  variants: []
+  stop_if: [A joint is loose or a piece touches another., Pieces of different karat or colour are on one tree.]
+  tools: [wax pen, rubber sprue base]
+  materials: [sprue wax wire]
+  chemicals: []
+  figures:
+  - for: sprue cross-section against the section it feeds
+    value: '110'
+    unit: '% (70 to 150)'
+    src: [gano_sprue]
+    pool: cast.sprue.feed_area_ratio
+    settled: false
+  - for: angle of sprue to trunk
+    value: '45'
+    unit: deg
+    src: [stu_sprue]
+    pool: cast.sprue.angle
+  - for: sprue length, least
+    value: '12.7'
+    unit: mm
+    src: [gano_len]
+    pool: cast.sprue.min_length
+    settled: false
+  - for: reservoir ball against sprue diameter
+    value: '2'
+    unit: times
+    src: [gano_len]
+    pool: cast.sprue.reservoir_ball
+    settled: false
+  time: []
+  checks:
+  - {check: tree angle and feed are the pool figures, row: cast.sprue.angle, value: '45', unit: deg}
+  good: [Every joint is smooth; all pieces point up and out like branches.]
+  wrong:
+  - {problem: Porosity at a heavy spot, cure: 'sprue too thin or on the wrong place: widen or add one'}
+  - {problem: Thin part not filled, cure: add a gate to it}
+  safety: {gloves: '', eyes: safety glasses, fumes: extract wax smoke, fire: 'heat wax with a wax pen, not near solvents',
+    waste: ''}
+  safety_sources: []
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
+  maker_sheet: []
+  pool: [cast_sprue_size, sprue_on_a_ring, how_many_sprues, tree_layout, mixed_thick_and_thin_on_a_tree, lace_ring_sprues,
+    links_per_tree, cast.sprue.angle]
+  open: []
+  sources_for_do: [mg_invest, mg_cast]
+  picture: Side view of a tree with trunk, angle of the sprues marked, heavy pieces low, gap to the flask wall.
+  shop_practice: false
+- id: s09_weigh_wax_and_gold
+  title: Weigh the wax and work out the gold
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [Scale is level and reads zero., Tree weights are written., You know the alloy.]
+  do: ['Take the base weight from base with tree: that is the wax.', Find the factor for the alloy in the figures., Multiply
+      the wax weight by the factor., Add the button the shop uses., 'Take alloy of one karat and colour only, from its labelled
+      box.', 'Check old metal is pickled, clean and of the same alloy.', Keep old metal at or under the figure share., Weigh
+      the charge and write it on the job sheet., Put it in a lidded pot marked with job number and karat., Return the rest
+      to the safe and write it in the metal book.]
+  variants: []
+  stop_if: [Karat or colour of a piece of metal is unknown., 'For 21k you have no factor: ask the master or caster.', The
+      book and the scale disagree.]
+  tools: [jewellery scale]
+  materials: []
+  chemicals: []
+  figures:
+  - for: remelted metal in the charge, most
+    value: '50'
+    unit: '%'
+    src: [stu_karat]
+    pool: cast.por.scrap_max
+  - for: grams of 14k for each gram of wax
+    value: 13.1-13.8
+    unit: g
+    src: [gano_wax]
+    pool: pattern_to_metal_weight
+    when: 14k
+    settled: false
+  - for: grams of 18k for each gram of wax (plan 16.5)
+    value: 15.6-16.4
+    unit: g
+    src: [gano_wax]
+    pool: pattern_to_metal_weight
+    when: 18k
+    settled: false
+  - for: the planning figure for 18k, the heavy end
+    value: '16.5'
+    unit: g
+    src: [gano_wax]
+    pool: pattern_to_metal_weight
+    when: 18k
+    settled: false
+  - for: grams of 22k for each gram of wax
+    value: 17.7-18.6
+    unit: g
+    src: [gano_wax]
+    pool: pattern_to_metal_weight
+    when: 22k
+    settled: false
+  time: []
+  checks: []
+  good: [Charge weighed and written down before melting.]
+  wrong:
+  - {problem: 'Button too small, short pour', cure: weigh again and add metal}
+  - {problem: Brittle or porous casting, cure: 'too much old metal: use more new'}
+  safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: true
+  safety_say: ''
+  safety_lines: []
+  maker_sheet: []
+  pool: [pattern_to_metal_weight, cast_tree_button, scrap_against_new_metal, workshop_casting_loss, karat_density_and_weight_factor]
+  open: [pattern_to_metal_weight]
+  sources_for_do: []
+  picture: Scale with the marked pot, and the sum wax weight times factor plus button.
+  shop_practice: true
+- id: s10_base_and_flask
+  title: Base and flask
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [Tree is weighed., Flask is clean and round.]
+  do: [Hold the flask beside the tree and check the clearances in the figures., For vacuum casting take a perforated flask;
+      for centrifugal a solid one., Seat the flask in the rubber base until it sits square., Wrap the holes of a perforated
+      flask with tape or paper above the rim., Seal the joint so that no investment can leak., Check again the tree does
+      not touch the wall., 'Write job number, karat and colour on a metal tag or the flask.', Set the flask on a steady
+      level table.]
+  variants: []
+  stop_if: [The tree is too close to the wall or stands above the fill level., The flask is rusted through or bent.]
+  tools: [steel flask, rubber base, tape or paper wrap]
+  materials: []
+  chemicals: []
+  figures:
+  - for: wax to the flask wall, at least (platinum 7)
+    value: '6'
+    unit: mm
+    src: [gano_five]
+    pool: flask_type_and_size
+    settled: false
+  - for: tree top below the fill level
+    value: 13-19
+    unit: mm
+    src: [gano_five]
+    pool: flask_type_and_size
+    settled: false
+  time: []
+  checks: []
+  good: [Flask sits square and sealed; tree is clear of the wall.]
+  wrong:
+  - {problem: Fin or breakout of metal at the wall, cure: 'flask too small: use a wider one'}
+  safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: true
+  safety_say: ''
+  safety_lines: []
+  maker_sheet:
+  - {sheet: casting machine manual, read: flask sizes the machine takes}
+  pool: [flask_type_and_size, rings_per_flask, tree_layout]
+  open: []
+  sources_for_do: [mg_invest]
+  picture: Cut-away of flask, base and tree with wall gap and top gap arrows, wrapped holes.
+  shop_practice: false
+- id: s11_invest
+  title: Mix, vacuum and pour the investment
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [Dust mask fitted and extraction on., 'Bag sheet read: water ratio, water temperature, working time.',
+    'Flask ready, clean bowl, timer set.']
+  do: [Put on the respirator before you open the bag and check it seals on your face., Weigh the water at the sheet temperature
+      into the clean bowl., Weigh the powder gently under extraction., 'Start the timer and add powder to water, never the
+      other way.', Mix until smooth with no lump., Vacuum the bowl until the slurry boils up and falls back., 'Pour slowly
+      down the inside wall of the flask, not onto the tree.', Vacuum the filled flask again., Finish inside the working
+      time., Set the flask where nothing shakes it and do not touch it until set., 'Take off base and tape, trim the top,
+      and scratch the job number on it.', Clean bowl and table wet; let slurry set and bin it.]
+  variants: []
+  stop_if: ['The working time is over before pouring is done: start again.', The flask leaked or was knocked while setting.,
+    Your mask does not seal.]
+  tools: [bowl and mixer or investing machine, vacuum table and bell, scale, timer, thermometer]
+  materials: [gypsum-bonded investment, water at the sheet temperature]
+  chemicals:
+  - name: gypsum-bonded jewellery investment with water
+    strength: 38-40 water to 100 powder by weight (the bag sheet wins)
+    temperature: water at the sheet temperature
+    time: 8 min working time
+    use: the mould
+    src: [stu_invest, gano_uvm, gano_safe]
+    pool: invest_gypsum_mix
+  figures:
+  - for: water in the investment mix
+    value: 38-40
+    unit: parts by weight to 100 parts of powder
+    src: [stu_invest, gano_uvm]
+    pool: invest_gypsum_mix
+  - for: working time, water meets powder to end of pouring (Ultra-Vest MAXX)
+    value: '8'
+    unit: min
+    src: [gano_uvm]
+    pool: invest_gypsum_mix
+    settled: false
+  - for: bench set before the kiln, small flask, at least
+    value: '1'
+    unit: h
+    src: [stu_invest]
+    pool: burnout_curve_for_wax
+  - for: bench set before the kiln, large flask, at least
+    value: '2'
+    unit: h
+    src: [stu_invest]
+    pool: burnout_curve_for_wax
+  - for: cristobalite in the powder, up to
+    value: '60'
+    unit: '%'
+    src: [gano_safe]
+    pool: investment_dust_safety
+    settled: false
+  - for: legal limit of breathable silica in the air over 8 h (US)
+    value: '50'
+    unit: ug/m3
+    src: [osha]
+    settled: false
+  - for: protection factor of the respirator for weighing silica powder, at least
+    value: '40'
+    unit: APF
+    src: [hse_mn1]
+  time:
+  - what: working time
+    value: '8'
+    unit: min
+    src: [gano_uvm]
+    settled: false
+  - what: set before the kiln, small to large flask
+    value: 1-2
+    unit: h
+    src: [stu_invest]
+  checks: []
+  good: ['Smooth surface, no lumps, set undisturbed.']
+  wrong:
+  - {problem: Bumps or beads on the casting, cure: 'bubbles: vacuum better'}
+  - {problem: Fins on the casting, cure: 'wrong water ratio, flask knocked, or fired too soon'}
+  safety: {gloves: gloves, eyes: safety glasses, fumes: 'the powder holds crystalline silica (silicosis): extraction where
+      you weigh and mix, a tight-sealing respirator of the class the safety data sheet names (a paper mask is not enough),
+      wipe wet, never sweep dry', fire: '', waste: 'let set, bag and bin as the safety data sheet says; never pour slurry
+      down the drain'}
+  safety_sources: [hse_mn1, gano_safe, hse_ppe]
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines:
+  - line: 'Dry investment holds silica: weigh and mix it under extraction.'
+    src: [hse_mn1, gano_safe]
+    settled: true
+  - line: Wear a mask or respirator while the powder is dry.
+    src: [hse_mn1, gano_safe]
+    settled: true
+  - line: 'A paper mask is not enough: use the class the safety data sheet names, sealing on your face.'
+    src: [hse_mn1]
+    settled: false
+  - line: Clean with water or a proper vacuum. Never sweep or blow the dry powder.
+    src: [hse_mn1, gano_safe]
+    settled: true
+  - line: Wear gloves against skin contact.
+    src: [hse_mn1, gano_safe]
+    settled: true
+  - line: Wear safety glasses.
+    src: [gano_safe, hse_ppe]
+    settled: true
+  - line: Never pour investment slurry down the drain.
+    src: []
+    settled: false
+  maker_sheet:
+  - {sheet: investment maker sheet, read: 'water:powder ratio, water temperature, working time, set time'}
+  - {sheet: investment safety data sheet, read: 'silica content, respirator class'}
+  pool: [invest_gypsum_mix, invest_set_time_and_resin_investment, debubblizer_on_waxes, casting_fins, invest_stone_in_place,
+    investment_dust_safety]
+  open: [investment_dust_safety]
+  sources_for_do: [mg_invest, hse_mn1]
+  picture: 'Four pictures: weigh under extraction, mix, vacuum bell with risen slurry, pour down the flask wall.'
+  shop_practice: false
+- id: s12_burnout
+  title: Dewax and burnout
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [Flasks set and numbered., Investment chart for your flask size at the kiln., Kiln extraction on.]
+  do: [Write on the kiln sheet where each numbered flask stands., Wear heat gloves and a face shield., 'Put flasks in sprue
+      hole down, larger ones at the back.', Leave space between flasks and from the walls., Programme the stages from the
+      chart and check them on the screen., Start and do not interrupt the programme., Watch that smoke goes out through
+      the extraction., 'At the end of the top hold, look in one sprue hole: clean and white.', Let the kiln fall to the
+      casting temperature of the alloy., Hold there at least the figure time before the first pour.]
+  variants: []
+  stop_if: ['The power failed in the middle: ask the master before going on.', Black remains in the sprue hole., Smoke comes
+      into the room.]
+  tools: [programmable kiln with extraction, long tongs]
+  materials: []
+  chemicals: []
+  figures:
+  - for: hold at casting temperature before the first flask
+    value: '60'
+    unit: min
+    src: [stu_karat]
+    pool: cast.flask.au_hold
+  - for: burnout top with stones in place, most
+    value: '630'
+    unit: C
+    src: [romanoff_sol]
+    pool: cast.sip.romanoff
+    when: stones cast in place
+  - for: first hold, melt the wax out
+    value: 121-149
+    unit: C
+    src: [stu_invest, gano_burn]
+    pool: burnout_curve_for_wax
+  - for: time at the first hold, by flask size
+    value: 1.5-3
+    unit: h
+    src: [stu_invest]
+    pool: burnout_curve_for_wax
+  - for: ramp rate, about
+    value: '2.2'
+    unit: C/min
+    src: [stu_invest]
+    pool: burnout_curve_for_wax
+  - for: dwell on the way up
+    value: '371'
+    unit: C
+    src: [stu_invest, gano_burn]
+    pool: burnout_curve_for_wax
+  - for: top temperature
+    value: '732'
+    unit: C
+    src: [stu_invest, gano_uvm, gano_burn]
+    pool: burnout_curve_for_wax
+  - for: time at the top, by flask size and air flow
+    value: 3-5
+    unit: h
+    src: [stu_invest]
+    pool: burnout_curve_for_wax
+  - for: never go as high as
+    value: '815'
+    unit: C
+    src: [gano_burn, gano_uvm]
+    pool: burnout_curve_for_wax
+    settled: false
+  - for: hold at casting temperature, at least
+    value: '1'
+    unit: h
+    src: [gano_burn, gano_uvm]
+    pool: burnout_curve_for_wax
+    settled: false
+  - for: gap between flasks and to the walls
+    value: 20-25
+    unit: mm
+    src: [mg_cast]
+    settled: false
+  time:
+  - what: top hold
+    value: 3-5
+    unit: h
+    src: [stu_invest]
+  checks: []
+  good: ['Sprue hole is clean white inside, no black.']
+  wrong:
+  - {problem: 'Dark sprue hole, rough black casting', cure: 'burnout not complete: longer at top heat, more air'}
+  - {problem: Gassy brittle casting, cure: kiln too hot}
+  - {problem: Fins, cure: heated too fast}
+  safety: {gloves: heat gloves, eyes: face shield when opening the kiln, fumes: 'burning wax gives smoke: kiln extraction
+      to outdoors', fire: nothing that burns near the kiln, waste: ''}
+  safety_sources: [mg_cast, gano_hazards, gano_safe, hse_ppe]
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines:
+  - line: Take the kiln fumes out of the room.
+    src: [mg_cast, gano_hazards]
+    settled: true
+  - line: Handle hot flasks only with tongs and heat gloves.
+    src: [mg_cast, gano_safe]
+    settled: true
+  - line: Protect your eyes when you open or look into the hot kiln.
+    src: [gano_hazards, hse_ppe]
+    settled: true
+  - line: Keep everything that burns away from the kiln.
+    src: [gano_safe]
+    settled: false
+  maker_sheet:
+  - {sheet: investment maker burnout chart, read: each ramp and hold by flask size}
+  - {sheet: wax maker sheet, read: any special burnout for the build wax}
+  pool: [burnout_curve_for_wax, cast_burnout, burnout_incomplete_or_too_hot, flask_left_too_long, cast_stones_in_place]
+  open: []
+  sources_for_do: [mg_cast]
+  picture: Kiln plan from above with numbered flasks spaced, and the temperature curve by stage.
+  shop_practice: false
+- id: s13_melt_and_cast
+  title: Melt and cast
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [Flask at casting temperature., 'Charge weighed, crucible of this alloy, alloy sheet on the wall.',
+    'Face shield, apron and gloves on.']
+  do: [Check the flask number against the charge karat and colour., Check the crucible is sound and kept for this alloy.,
+    Set pour temperature from the alloy sheet., Close or flood with the gas the machine manual gives., Put the charge in
+      and melt until fully liquid., Stir only as the machine maker says., Take the flask from the kiln with tongs., 'Seat
+      it in the machine, hole to the crucible, and close the guard or chamber.', Pour at once., Wait until the machine has
+      stopped or vacuum is released., Lift the flask out with tongs and stand it button up on a fire brick., Write pour
+      and flask temperature on the job sheet.]
+  variants: []
+  stop_if: [The temperature reading is missing or wild., Metal spilled or did not all leave the crucible., The crucible
+      is cracked.]
+  tools: [vacuum or centrifugal casting machine, crucible, flask tongs, thermocouple]
+  materials: [weighed gold charge, cover gas as the machine manual says]
+  chemicals: []
+  figures:
+  - for: 14k yellow, pour
+    value: 930-1020
+    unit: C
+    src: [ck14]
+    pool: alloy.au14y.cast_temp
+    when: 14k yellow
+  - for: 14k yellow, flask
+    value: 600-650
+    unit: C
+    src: [ck14]
+    pool: alloy.au14y.flask
+    when: 14k yellow
+  - for: 14k nickel white, pour
+    value: 990-1050
+    unit: C
+    src: [legorw]
+    pool: alloy.au14wni.cast_temp.legor
+    when: 14k white, nickel
+    settled: false
+  - for: 18k yellow (Legor), pour
+    value: 930-1000
+    unit: C
+    src: [legor18]
+    pool: alloy.au18y.cast_temp.legor
+    when: 18k yellow, Legor
+  - for: 18k yellow (Cooksongold KK), pour
+    value: 970-1055
+    unit: C
+    src: [ck18kk]
+    pool: alloy.au18y.cast_temp.cookson
+    when: 18k yellow, KK
+  - for: 18k yellow (Cooksongold KK), flask
+    value: 600-650
+    unit: C
+    src: [ck18kk]
+    pool: alloy.au18y.flask
+    when: 18k yellow, KK
+  - for: 18k rose, pour
+    value: 985-1065
+    unit: C
+    src: [ck18rp]
+    pool: alloy.au18r.cast_temp
+    when: 18k rose
+  - for: 18k nickel white, pour
+    value: 1030-1110
+    unit: C
+    src: [ck18wnc]
+    pool: alloy.au18wni.cast_temp
+    when: 18k white, nickel
+  - for: 18k palladium white, pour
+    value: 1250-1370
+    unit: C
+    src: [ck18nf]
+    pool: alloy.au18wpd.cast_temp
+    when: 18k white, palladium
+  - for: 22k yellow, pour
+    value: 1030-1100
+    unit: C
+    src: [ck22]
+    pool: alloy.au22y.cast_temp
+    when: 22k yellow
+  - for: flask, small or filigree gold pieces
+    value: 593-704
+    unit: C
+    src: [stu_karat]
+    pool: cast.flask.au_fine
+  - for: flask, heavy simple gold pieces
+    value: 427-538
+    unit: C
+    src: [stu_karat]
+    pool: cast.flask.au_heavy
+  - for: superheat over melting point, vacuum casting
+    value: 56-111
+    unit: C
+    src: [stu_karat]
+    pool: cast.melt.superheat_vac
+  - for: 18k yellow (Legor), pour, thin under 0.5 mm
+    value: 970-1000
+    unit: C
+    src: [legor18]
+    pool: alloy.au18y.cast_temp.legor
+    when: 18k yellow, Legor, thin
+  - for: 18k yellow (Legor), flask, thin under 0.5 mm
+    value: 650-720
+    unit: C
+    src: [legor18]
+    when: 18k yellow, Legor, thin
+  - for: 18k yellow (Legor), flask, medium 0.5 to 1.2 mm
+    value: 580-650
+    unit: C
+    src: [legor18]
+    when: 18k yellow, Legor, medium
+  - for: 18k yellow (Legor), flask, thick above 1.2 mm
+    value: 460-580
+    unit: C
+    src: [legor18]
+    when: 18k yellow, Legor, thick
+  - for: 18k palladium white (Cooksongold NF), flask
+    value: 600-650
+    unit: C
+    src: [ck18nf2]
+    pool: alloy.au18wpd.cast_temp
+    when: 18k white, palladium
+  - for: white gold flask, thin under 0.5 mm (Legor white alloy)
+    value: '690'
+    unit: C
+    src: [legorw]
+    pool: cast.flask.wg_thin
+    when: white, Legor, thin
+    settled: false
+  - for: white gold flask, medium (Legor white alloy)
+    value: '615'
+    unit: C
+    src: [legorw]
+    pool: cast.flask.wg_medium
+    when: white, Legor, medium
+    settled: false
+  - for: white gold flask, thick (Legor white alloy)
+    value: '530'
+    unit: C
+    src: [legorw]
+    pool: cast.flask.wg_thick
+    when: white, Legor, thick
+    settled: false
+  - for: 22k yellow (UPMR 385), flask, by flask size and detail
+    value: 510-675
+    unit: C
+    src: [upmr385]
+    pool: au22y.flask_temp.upmr385
+    when: 22k yellow
+    settled: false
+  - for: flask with diamonds or emerald cast in place
+    value: 480-530
+    unit: C
+    src: [schuster]
+    pool: cast.sip.schuster_diam
+    when: stones cast in place
+  time: []
+  checks: []
+  good: [Metal flows in one pour; button and sprues are full.]
+  wrong:
+  - {problem: Parts not filled, cure: metal or flask too cold}
+  - {problem: 'Rough surface, orange peel', cure: metal or flask too hot}
+  safety: {gloves: 'heat-proof gloves, cotton clothing, leather apron', eyes: tinted face shield for molten metal, fumes: extraction
+      over the machine, fire: clear floor; no water near molten metal; know where the gas shut-off is, waste: ''}
+  safety_sources: [mg_cast, hse_ppe, gano_safe, gano_report, hse_water, gano_pour, hse_fd3, gano_hazards, hse_indg297]
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines:
+  - line: Wear heat gloves and eye protection made for molten metal.
+    src: [mg_cast, hse_ppe, gano_safe]
+    settled: true
+  - line: Wear an apron and closed safety boots with leg cover.
+    src: [mg_cast, gano_safe, hse_ppe]
+    settled: true
+  - line: Wear cotton or leather, never synthetic clothing.
+    src: [gano_report]
+    settled: false
+  - line: 'Never let water or damp metal or tools touch molten gold: it can throw the metal at you.'
+    src: [hse_water, gano_pour]
+    settled: true
+  - line: Run extraction over the melt and the machine.
+    src: [hse_fd3, gano_safe]
+    settled: true
+  - line: Close the guard before the machine spins.
+    src: [mg_cast, gano_hazards]
+    settled: true
+  - line: Open it only when it has stopped completely.
+    src: [mg_cast]
+    settled: false
+  - line: Know where the gas shut-off is before you light.
+    src: [hse_indg297]
+    settled: false
+  maker_sheet:
+  - {sheet: alloy sheet, read: 'liquidus, pour and flask temperature, protective gas'}
+  - {sheet: casting machine manual, read: 'gas type and pressure, program'}
+  pool: [cast_pour_and_flask, cast_pour_rose_22k_21k, cast_pour_14k_white, cast_alloy_choice]
+  open: [cast_pour_rose_22k_21k]
+  sources_for_do: [mg_cast]
+  picture: Casting machine cut-away with crucible, flask and vacuum, and a worker with face shield and tongs.
+  shop_practice: false
+- id: s14_cool_and_quench
+  title: Cool and quench
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: ['A deep bucket of water, long tongs, a timer.', You know if stones are cast in place.]
+  do: [Start the timer as the flask leaves the machine., 'Read the alloy sheet: quench or air cool, and the wait.', Watch
+      the button until the glow is gone., Wait the sheet time., 'Stones cast in place: leave to cool in air, no water.',
+    'Hold the flask with tongs, face turned away.', Plunge it fully under water and move it round until the investment falls
+      away., Keep it under until the boiling stops., Lift the tree out over the bucket.]
+  variants: []
+  stop_if: [The button still glows., There are stones and you are not told how to cool them.]
+  tools: [tongs, bucket of water, timer]
+  materials: []
+  chemicals: []
+  figures:
+  - for: wait before opening a flask with stones in place, least
+    value: '60'
+    unit: min
+    src: [legorw]
+    pool: cast.sip.cool
+    when: stones cast in place
+    settled: false
+  - for: wait before the quench, tree without stones (Legor 18k yellow)
+    value: 10-15
+    unit: min
+    src: [legor18]
+    when: 18k yellow, Legor
+  - for: wait before the quench, stone-in-place tree (Legor 18k yellow)
+    value: 30-45
+    unit: min
+    src: [legor18]
+    when: stones cast in place
+  - for: air cool before the quench (Ultra-Vest MAXX test)
+    value: '20'
+    unit: min
+    src: [gano_uvm]
+    pool: cast_quench_wait
+    settled: false
+  - for: wait for the red to leave the button, one training module
+    value: 3-5
+    unit: min
+    src: [mg_cast]
+    settled: false
+  time:
+  - what: glow to go before quench (a training module)
+    value: 3-5
+    unit: min
+    src: [mg_cast]
+    settled: false
+  checks: []
+  good: [No cracks; investment breaks away in the water.]
+  wrong:
+  - {problem: Cracked casting (often white gold), cure: wait longer before quenching}
+  - {problem: Hard brittle 18k, cure: 'quenched too late: follow the sheet, anneal'}
+  safety: {gloves: heat gloves, eyes: 'face shield: water boils and spits', fumes: 'steam carries silica dust: extraction',
+    fire: '', waste: 'let the investment sludge settle; bin the solid, do not flush it'}
+  safety_sources: [mg_cast, gano_safe, hse_ppe, gano_hazards, gano_report]
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines:
+  - line: Use tongs and heat gloves on the hot flask.
+    src: [mg_cast, gano_safe]
+    settled: true
+  - line: 'Protect your face: the water boils and spits.'
+    src: [hse_ppe, gano_hazards]
+    settled: true
+  - line: 'Quench under extraction: the flask holds silica.'
+    src: [gano_report]
+    settled: false
+  - line: Never flush the investment sludge down the drain.
+    src: []
+    settled: false
+  maker_sheet:
+  - {sheet: alloy sheet, read: 'quench or air cool, wait time'}
+  pool: [cast_quench_wait, fin_anneal_quench, investment_dust_safety]
+  open: []
+  sources_for_do: [mg_cast]
+  picture: Tongs holding a flask fully under water, face turned away, timer beside.
+  shop_practice: false
+- id: s15_break_out
+  title: Break out and remove the investment
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [Settling bucket and jet cabinet ready., You know the number of pieces on the tree.]
+  do: [Keep everything wet from start to end., Brush the tree under water in the settling bucket., Jet it inside the closed
+      cabinet., Dig holes and galleries with a wooden or brass pick., Count the pieces on the tree and compare with the
+      job sheet., Search the bucket and cabinet for any broken piece., Dry and weigh the whole tree; write it down., 'Compare
+      with the charge: explain any difference to the master.', Keep the sludge for refining if the shop does; never flush
+      it.]
+  variants: []
+  stop_if: [A piece is missing., The weight is short by more than the master accepts.]
+  tools: [water-jet cleaner, stiff brush, picks]
+  materials: []
+  chemicals: []
+  figures: []
+  time: []
+  checks: []
+  good: [No white investment left anywhere.]
+  wrong:
+  - {problem: Investment stuck in a hole, cure: 'soak in water, jet again, then pickle'}
+  safety: {gloves: waterproof gloves, eyes: goggles, fumes: 'keep it wet: dry dust holds crystalline silica', fire: '',
+    waste: settling tank; solid waste bagged}
+  safety_sources: [hse_mn1, gano_report, gano_safe, hse_ppe]
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines:
+  - line: 'The investment holds silica: keep it wet, never brush or blow it dry.'
+    src: [hse_mn1, gano_report]
+    settled: true
+  - line: Wear waterproof gloves.
+    src: [gano_safe, hse_ppe]
+    settled: true
+  - line: Wear goggles.
+    src: [gano_safe, hse_ppe]
+    settled: true
+  - line: Send the sludge to a settling tank and bag the solid; never flush it.
+    src: []
+    settled: false
+  maker_sheet: []
+  pool: [divest_and_pickle]
+  open: []
+  sources_for_do: [mg_cast]
+  picture: Tree in a water bucket, jet cabinet, and the scale with the cleaned tree.
+  shop_practice: false
+- id: s16_pickle
+  title: Pickle
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: ['Pickle pot labelled, warm and lidded; rinse and neutral pots beside it.', Goggles and chemical gloves
+      on.]
+  do: ['Check the label: safety pickle or citric, nothing else.', Mix new pickle by adding powder to water., 'Warm to the
+      maker figure, never boiling.', Let hot metal cool before it goes in., Load parts with copper or plastic tongs., Check
+      no steel and no acid-shy stone is going in., 'Leave until oxide and flux are gone, looking from time to time.', Lift
+      out with the same tongs and rinse., 'Neutralise in soda water until no fizz, then rinse and dry.', Put the lid back
+      on the pot.]
+  variants: []
+  stop_if: [Parts turn pink., A stone on the piece may not stand acid.]
+  tools: [pickle pot with thermostat, copper or plastic tongs]
+  materials: []
+  chemicals:
+  - name: safety pickle (sodium bisulfate)
+    strength: as its label says
+    temperature: warm, never boiling
+    time: until oxide and flux are gone
+    use: pickle
+    src: [ck_pickle]
+    pool: pickle_bath
+  - name: Legor RADIAL pickling salt
+    strength: 50 g/l
+    temperature: 60 C
+    time: 2 min
+    use: pickle 18k castings
+    src: [legor18]
+    pool: pickle_bath
+  - name: bicarbonate of soda
+    strength: in water
+    temperature: cold
+    time: until it stops fizzing
+    use: neutralise rinsed parts and used pickle
+    src: [ck_pickle]
+    pool: pickle_bath
+  figures:
+  - for: Legor RADIAL strength
+    value: '50'
+    unit: g/l
+    src: [legor18]
+    pool: pickle_bath
+  - for: Legor RADIAL temperature
+    value: '60'
+    unit: C
+    src: [legor18]
+    pool: pickle_bath
+  - for: Legor RADIAL time
+    value: '2'
+    unit: min
+    src: [legor18]
+    pool: pickle_bath
+  time: []
+  checks: []
+  good: ['Bright, even colour; no oxide or flux glass.']
+  wrong:
+  - {problem: Pink copper film, cure: 'steel touched the pickle: new pickle, remove film as the supplier says'}
+  safety: {gloves: chemical gloves, eyes: splash goggles, fumes: extraction; no hot quench into pickle, fire: '', waste: 'used
+      pickle holds dissolved metal: collect for a waste contractor, do not pour away'}
+  safety_sources: [gano_report, hse_ppe, ck_pickle, gano_pat, hse_eis31]
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines:
+  - line: Wear splash goggles, chemical gloves and an apron.
+    src: [gano_report, hse_ppe]
+    settled: true
+  - line: Keep the pickle off skin and eyes.
+    src: [ck_pickle, hse_ppe]
+    settled: true
+  - line: Add the pickle to the water, never water to acid.
+    src: [ck_pickle, gano_pat]
+    settled: true
+  - line: Never let the pickle boil.
+    src: [ck_pickle]
+    settled: false
+  - line: Never put a glowing piece into the pickle.
+    src: [gano_report]
+    settled: false
+  - line: 'Keep extraction on over the pickle: it gives off mist.'
+    src: [gano_report]
+    settled: false
+  - line: 'Do not pour used pickle away: it holds metal. Ask how the shop disposes of it.'
+    src: [ck_pickle, hse_eis31]
+    settled: true
+  maker_sheet:
+  - {sheet: pickle maker sheet and safety data sheet, read: 'grams per litre, working temperature, disposal'}
+  pool: [pickle_bath, divest_and_pickle]
+  open: []
+  sources_for_do: []
+  picture: 'Three pots in a row: pickle, rinse, neutral; plastic tongs; crossed-out steel tweezers.'
+  shop_practice: true
+- id: s17_cut_gates
+  title: Cut off and grind the gates
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [Tree weighed and recorded., 'Clean leather or tray under the bench pin, used for this karat only.']
+  do: [Clear the bench of other metal., Hold the tree firmly and cut the lowest pieces first., 'Cut close to the piece,
+      not into it.', 'Use the saw on thin shanks, the cutter on thick sprues.', Put each piece in its job box as it comes
+      off., File the stub until the surface follows the form., Gather the trunk and button into a pot marked with karat
+      and colour., Brush all filings into the pot of the same karat., 'Weigh pieces, scrap and filings.', Write all three
+      weights and the difference on the job sheet.]
+  variants: []
+  stop_if: [Two karats are on the bench at once., A stub will not come off without cutting into the piece.]
+  tools: [sprue cutter, jeweller saw, needle files, bench motor with extraction]
+  materials: []
+  chemicals: []
+  figures:
+  - for: metal removed in all finishing, plan for
+    value: '0.2'
+    unit: mm
+    src: [stu_cad]
+    pool: cast.finish.stuller_removal
+  time: []
+  checks: []
+  good: ['No stub, no dent.']
+  wrong:
+  - {problem: Piece bent while cutting, cure: saw instead of cutters on thin shanks}
+  safety: {gloves: '', eyes: 'safety glasses: cut sprues fly', fumes: extract grinding dust, fire: '', waste: collect gold
+      by karat}
+  safety_sources: []
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
+  maker_sheet: []
+  pool: [fin_cleanup_sequence]
+  open: []
+  sources_for_do: []
+  picture: Saw cutting a sprue close to a shank; three marked pots for pieces, button and filings.
+  shop_practice: true
+- id: s18_inspect_casting
+  title: Inspect the casting, porosity, repair
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [Pieces clean and dry., 'Gauges, caliper, scale, render.']
+  do: [Take one piece at a time under the loupe., 'Turn it face by face looking for pits, cracks and fins.', Compare detail
+      with the render., Measure ring size on the mandrel., 'Measure walls, claws and shank with the caliper and compare
+      with the checks.', Weigh the piece and write it down., Tap a thin ring on wood and listen for a dull sound of a crack.,
+    Mark faults with a fine marker., Fill small pits by laser with wire of the same alloy., Put rejected pieces in the scrap
+      pot of their karat with a note why.]
+  variants: []
+  stop_if: [A porous claw or a crack through a band., Colour does not match the karat ordered., 'The same fault on several
+      pieces: tell the caster.']
+  tools: [loupe, gauges, mandrel, scale, laser welder]
+  materials: []
+  chemicals: []
+  figures: []
+  time: []
+  checks:
+  - {check: size allowed either way, row: casting_size_tolerance, value: '0.1', unit: mm}
+  - {check: '18k claw, least', row: min.prong.18k.derived, value: '0.45', unit: mm}
+  - {check: '18k bezel wall, least', row: min.bezel.18k.derived, value: '0.45', unit: mm}
+  good: ['Dense surface, full detail, size within tolerance.']
+  wrong:
+  - {problem: Shrink pits at a heavy spot, cure: 'feed problem: change sprue and recast'}
+  - {problem: Round bubbles all over, cure: 'gas: check melt and burnout'}
+  safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: true
+  safety_say: ''
+  safety_lines: []
+  maker_sheet: []
+  pool: [check_casting_before_setting, cast_porosity, porous_spot_repair, defect_inclusions, defect_rough_surface, defect_cracks_and_bending,
+    casting_size_tolerance, min.prong.18k.derived, min.bezel.18k.derived]
+  open: []
+  sources_for_do: []
+  picture: Loupe views of a good surface, shrink pits, round gas bubbles, a crack and a fin.
+  shop_practice: true
+- id: s19_fit_dry
+  title: Fit dry
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [All parts of the design inspected., Stones counted into a lidded tray.]
+  do: [Lay parts out in order of assembly., 'Fit each head, setting and joint without solder.', 'Look through each joint
+      against light: no gap.', File the mating faces a little at a time until they sit flat., Move every hinge or link and
+      feel for binding., Try each stone on its seat without pushing., Mark mating parts with the same number., Keep parts
+      of one piece together in one box.]
+  variants: []
+  stop_if: [A part is missing or does not locate., A stone is bigger or smaller than its seat can take.]
+  tools: [pliers with smooth jaws, binding wire]
+  materials: []
+  chemicals: []
+  figures: []
+  time: []
+  checks:
+  - {check: 'moving parts cast in place, least clearance', row: moving_clearance, value: '0.3', unit: mm}
+  - {check: 'soldered pair, play', row: moving_clearance, value: '0.05', unit: mm}
+  good: [Parts meet with no gap to fill.]
+  wrong:
+  - {problem: A gap at a joint, cure: file or adjust the part; do not fill a wide gap with solder}
+  safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: true
+  safety_say: ''
+  safety_lines: []
+  maker_sheet: []
+  pool: [cast_apart_and_locate, separate_part_gap, moving_clearance]
+  open: []
+  sources_for_do: []
+  picture: Exploded view of the piece with numbered parts and the light test through a joint.
+  shop_practice: true
+- id: s20_prepolish_hidden
+  title: Pre-polish hidden faces
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [Fit is proven., Bench tray lined and swept.]
+  do: [Weigh the part before you start., List the faces that will be closed by joining or setting., Rubber-point each from
+      the coarser to the finer grade., Pull thread with compound through galleries and holes., Brush compound under the
+      head with a small brush., Keep away from seats and claw tips., Wash off all compound., Check with the loupe from both
+      sides., Weigh again and write both weights., Sweep dust into the pot of this karat.]
+  variants: []
+  stop_if: [A seat or edge is getting round., 'Pits appear under the surface: show the master.']
+  tools: [pendant motor, rubber points, small brushes, polishing thread]
+  materials: []
+  chemicals: []
+  figures: []
+  time: []
+  checks: []
+  good: [Hidden faces are as bright as the order asks.]
+  wrong:
+  - {problem: Rounded seat or edge, cure: 'too long on one spot: lighter touch'}
+  safety: {gloves: '', eyes: safety glasses, fumes: dust mask and extraction, fire: 'no gloves, rings, sleeves or loose
+      hair at a turning wheel or thread', waste: ''}
+  safety_sources: [gano_basic, mg_polish]
+  safety_settled: true
+  safety_say: ''
+  safety_lines: []
+  maker_sheet: []
+  pool: [openwork_inner_walls]
+  open: []
+  sources_for_do: [mg_polish]
+  picture: Thread running through a gallery and a brush under a head; seats marked do not touch.
+  shop_practice: false
+- id: s21_solder_and_laser
+  title: Solder and laser weld
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [Joints fit with no gap and are clean., 'Solder of the same karat and colour, grade chosen, cadmium
+      free.', 'Gas hose checked, extraction on.']
+  do: [Clear the block of anything that burns., 'Check which stones are already set: none may meet the flame unless known
+      safe.', Flux the joint and the parts., Fix the parts with tweezers or binding wire so they cannot move., Cut small
+      solder pieces and place them on the joint., Warm the whole work gently until the flux turns clear., 'Heat the metal,
+      not the solder, until the solder flows through the joint.', Take the flame away at once., Let it cool as the alloy
+      sheet says before pickle., 'Pickle, rinse and check the joint under the loupe.', Do the next joint with the next lower
+      grade., 'Near stones or springs use the laser: window closed, wire of the same alloy.', Collect solder snips in the
+      pot of the karat.]
+  variants: []
+  stop_if: [The metal starts to slump or go glassy., Solder balls up and will not flow after cleaning., You are not sure
+      a stone stands heat.]
+  tools: [bench torch, charcoal or ceramic block, tweezers, laser welder]
+  materials: [gold solder by karat and grade, flux]
+  chemicals:
+  - name: soldering flux, the one the solder maker names
+    strength: as sold
+    temperature: used with the flame
+    time: one per joint
+    use: keeps the joint clean
+    src: [gano_solder, ck_solder]
+  figures:
+  - for: Corti (World Gold Council) yellow solder 14k easy, melting range
+    value: 685-728
+    unit: C
+    src: [gano_solder]
+    pool: fin_solder_karat
+    when: 14k
+    settled: false
+  - for: Corti (World Gold Council) yellow solder 14k medium, melting range
+    value: 757-774
+    unit: C
+    src: [gano_solder]
+    pool: fin_solder_karat
+    when: 14k
+    settled: false
+  - for: Corti (World Gold Council) yellow solder 14k hard, melting range
+    value: 795-807
+    unit: C
+    src: [gano_solder]
+    pool: fin_solder_karat
+    when: 14k
+    settled: false
+  - for: Corti (World Gold Council) yellow solder 18k easy, melting range
+    value: 726-750
+    unit: C
+    src: [gano_solder]
+    pool: fin_solder_karat
+    when: 18k
+    settled: false
+  - for: Corti (World Gold Council) yellow solder 18k medium, melting range
+    value: 765-781
+    unit: C
+    src: [gano_solder]
+    pool: fin_solder_karat
+    when: 18k
+    settled: false
+  - for: Corti (World Gold Council) yellow solder 18k hard, melting range
+    value: 797-804
+    unit: C
+    src: [gano_solder]
+    pool: fin_solder_karat
+    when: 18k
+    settled: false
+  - for: Corti (World Gold Council) yellow solder 21k, by grade, melting range
+    value: 751-897
+    unit: C
+    src: [gano_solder]
+    pool: fin_solder_karat
+    when: 21k
+    settled: false
+  - for: Corti (World Gold Council) yellow solder 22k, melting range
+    value: 865-880
+    unit: C
+    src: [gano_solder]
+    pool: fin_solder_karat
+    when: 22k
+    settled: false
+  - for: Cooksongold yellow solder 14k easy, melting range
+    value: 710-730
+    unit: C
+    src: [ck_solder]
+    pool: gold_solder_maker_ranges
+    when: 14k
+  - for: Cooksongold yellow solder 14k hard, melting range
+    value: 750-785
+    unit: C
+    src: [ck_solder]
+    pool: gold_solder_maker_ranges
+    when: 14k
+  - for: Cooksongold yellow solder 18k easy, melting range
+    value: 700-715
+    unit: C
+    src: [ck_solder]
+    pool: gold_solder_maker_ranges
+    when: 18k
+  - for: Cooksongold yellow solder 18k medium, melting range
+    value: 730-765
+    unit: C
+    src: [ck_solder]
+    pool: gold_solder_maker_ranges
+    when: 18k
+  - for: Cooksongold yellow solder 18k hard, melting range
+    value: 790-830
+    unit: C
+    src: [ck_solder]
+    pool: gold_solder_maker_ranges
+    when: 18k
+  - for: Cooksongold yellow solder 22k easy, melting range
+    value: 865-880
+    unit: C
+    src: [ck_solder]
+    pool: gold_solder_maker_ranges
+    when: 22k
+  - for: solder flows below the melting start of the gold by at least
+    value: '20'
+    unit: C
+    src: [gano_solder]
+    pool: fin_solder_karat
+    settled: false
+  time: []
+  checks: []
+  good: ['Joint full, no pit, no lump.']
+  wrong:
+  - {problem: Solder does not flow, cure: 'dirty or cold joint: pickle, flux again'}
+  - {problem: Gap in joint, cure: fit it better first}
+  safety: {gloves: '', eyes: 'safety glasses; laser: only the welder''s own protected window, never look past it', fumes: 'extract
+      flux fumes; never use cadmium solder: its fume poisons', fire: 'clear bench, check gas hose for leaks, close the cylinder
+      after work', waste: ''}
+  safety_sources: [hse_eis31, gano_solder, mg_solder, hse_indg297, gano_gas, gano_safe]
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines:
+  - line: 'Never use cadmium solder: its fume can kill.'
+    src: [hse_eis31, gano_solder]
+    settled: true
+  - line: Solder under extraction.
+    src: [hse_eis31, gano_solder]
+    settled: true
+  - line: Wear safety glasses and keep your hands covered from flame and hot metal.
+    src: [mg_solder, hse_indg297]
+    settled: true
+  - line: Never look for a gas leak with a flame.
+    src: [hse_indg297, gano_gas]
+    settled: true
+  - line: Keep oil and grease off oxygen fittings.
+    src: [hse_indg297, gano_gas]
+    settled: true
+  - line: Clear everything that burns from the bench.
+    src: [hse_indg297, gano_safe]
+    settled: true
+  - line: Never leave a lit torch on the bench; shut it off when you stop.
+    src: [hse_indg297]
+    settled: false
+  - line: 'Laser: look only through the welder''s own window and follow its manual.'
+    src: []
+    settled: false
+  maker_sheet:
+  - {sheet: solder supplier sheet, read: melting and flow range of each grade}
+  - {sheet: laser welder manual, read: eye protection and settings}
+  pool: [fin_solder_karat, fin_solder_order, laser_or_solder, stone_takes_no_heat_or_bath, solder_fineness_by_law, gold_solder_maker_ranges,
+    wheel_and_torch_safety]
+  open: []
+  sources_for_do: [mg_solder]
+  picture: Joint with flux and solder chip, flame on the metal beside it; laser welder window.
+  shop_practice: false
+- id: s22_rivets_pins_hinges
+  title: Rivets, pins and hinges
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [All soldering on the tubes is done and clean., 'Pin wire of the same alloy, annealed.']
+  do: [Line the knuckles up and look that they sit flush., Ream the hole until the wire goes in without slack., Rub graphite
+      where solder must not go., Push the pin through all knuckles., Cut it leaving the figure length at each end., Rest
+      one end on the steel block., Tap the other end with light blows round and round., Turn over and do the same., File
+      and polish the heads flush., Work the joint many times and listen for rattle.]
+  variants: []
+  stop_if: [The joint binds or a tube splits., 'The pin head cracks: the wire was not annealed.']
+  tools: [riveting hammer, steel block, graphite pencil]
+  materials: ['pin wire of the same alloy, annealed']
+  chemicals: []
+  figures:
+  - for: pin left long at each end before riveting
+    value: 1-1.5
+    unit: mm
+    src: [gano_hinge]
+    pool: hinge_pin_rivet
+    settled: false
+  time: []
+  checks: []
+  good: [Pin heads flush and round; joint free.]
+  wrong:
+  - {problem: Seized hinge, cure: 'solder ran into it: heat and clean or recut'}
+  safety: {gloves: '', eyes: safety glasses, fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
+  maker_sheet: []
+  pool: [hinge_pin_rivet, rivet_cold_join, hinge_solder_without_seizing, hinge_wall_and_pin]
+  open: []
+  sources_for_do: []
+  picture: Section of a hinge with knuckles, pin ends left long, then the riveted heads.
+  shop_practice: true
+- id: s23_harden_18k
+  title: Harden 18k by heat, where the order asks
+  applies:
+    route: *id002
+    karat: [18k, 14k]
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [The order asks for hardening and the alloy sheet says the alloy can., All soldering is done.]
+  do: [Read the alloy name on the metal book., Find the temperature and time on that alloy sheet., 'If the sheet gives none,
+      stop: do not guess.', Check no stone or part on the piece dislikes the heat., Clean the piece., Set the kiln and wait
+      until the thermocouple holds the figure., Put the piece in on a ceramic tile and start the timer., Take out at time
+      and cool as the sheet says., 'Pickle, rinse, dry.', Flex a spring part gently and write the result.]
+  variants: []
+  stop_if: [No sheet figure for this alloy., Soldering is still to be done.]
+  tools: [kiln with thermocouple]
+  materials: []
+  chemicals: []
+  figures:
+  - for: '14k yellow: age at'
+    value: '360'
+    unit: C
+    src: [gano_age]
+    pool: gold_age_hardening
+    when: 14k yellow (585 Ag205 Cu210)
+    settled: false
+  - for: '18k rose: age at'
+    value: '280'
+    unit: C
+    src: [gano_age]
+    pool: gold_age_hardening
+    when: 18k rose
+    settled: false
+  - for: time for both of those
+    value: '60'
+    unit: min
+    src: [gano_age]
+    pool: gold_age_hardening
+    settled: false
+  - for: '18k palladium white AA225: age at'
+    value: '325'
+    unit: C
+    src: [ck_aa225]
+    pool: gold_age_hardening
+    when: 18k white AA225
+  - for: time, AA225, about
+    value: '30'
+    unit: min
+    src: [ck_aa225]
+    pool: gold_age_hardening
+    when: 18k white AA225
+  time: []
+  checks: []
+  good: [Springs and shanks are stiffer; colour unchanged after pickling.]
+  wrong:
+  - {problem: No change, cure: 'wrong alloy or no prior anneal: ask the alloy maker'}
+  safety: {gloves: heat gloves, eyes: safety glasses, fumes: '', fire: kiln area clear, waste: ''}
+  safety_sources: []
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
+  maker_sheet:
+  - {sheet: alloy sheet, read: age hardening temperature and time}
+  pool: [gold_age_hardening]
+  open: [gold_age_hardening]
+  sources_for_do: []
+  picture: Small kiln with thermocouple reading, piece on a tile, timer.
+  shop_practice: true
+- id: s24_file_emery_tumble
+  title: File, emery and tumble
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [Soldering done and pickled., Piece weighed.]
+  do: [Weigh the piece and write it., Work over the lined tray of this karat., 'File in long strokes one way, following
+      the form.', 'Keep off edges, claws, beads and stamps.', Move to the first emery grit and sand across the file marks
+      until none shows., 'Move to the next grit, across the last marks.', Use rubber points inside curves., Check under
+      the loupe after each grit., 'Tumble only solid pieces without stones, with steel shot and soapy water, on low speed.',
+    Rinse and dry the piece., 'Weigh again and collect filings, papers and dust.']
+  variants: []
+  stop_if: [A wall is getting thin or an edge round., Pits open up as you file., 'The piece is hollow, soft 22k or carries
+      stones: no tumbler.']
+  tools: [needle files, emery sticks and papers, tumbler]
+  materials: []
+  chemicals: []
+  figures:
+  - for: first emery grit after the file
+    value: '220'
+    unit: grit
+    src: [gano_dawson]
+    pool: fin_cleanup_sequence
+    settled: false
+  - for: next grit
+    value: '400'
+    unit: grit
+    src: [gano_dawson]
+    pool: fin_cleanup_sequence
+    settled: false
+  - for: tumbler drum filled, with shot and pieces
+    value: 55-60
+    unit: '%'
+    src: [mg_polish]
+    settled: false
+  time: []
+  checks:
+  - {check: 'metal all finishing removes, plan for', row: cast.finish.stuller_removal, value: '0.2', unit: mm}
+  good: [No file mark under the loupe.]
+  wrong:
+  - {problem: Scratches show after polish, cure: go back one grit}
+  safety: {gloves: '', eyes: safety glasses, fumes: extract dust, fire: '', waste: keep gold filings and papers for refining}
+  safety_sources: []
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
+  maker_sheet: []
+  pool: [fin_cleanup_sequence, polishing_allowance, flat_thin_plate_warping, cast.finish.stuller_removal]
+  open: []
+  sources_for_do: [mg_polish]
+  picture: 'Strip of four close-ups: file marks, first grit, next grit, burnished; and the lined tray.'
+  shop_practice: false
+- id: s25_set_stones
+  title: Set the stones
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [Setter sheet read; stones counted and measured., Piece fixed in a ring clamp or on a setting stick.,
+    Lined tray under the work.]
+  do: [Count and measure every stone against the order., Match each stone to its seat., Fix the piece so it cannot turn.,
+    Follow the part for this setting type below., Check each stone sits level before closing metal., 'Close metal a little
+      at a time, side against side.', 'Probe every stone: none may move.', Look for chips under the loupe., Dress burrs
+      without touching the stone., Count stones again and sweep gold curls into the karat pot.]
+  variants:
+  - name: claw
+    do: [Measure the stone girdle., Check the claws stand evenly and open enough to take it., Cut a notch in each claw at
+        one height with the setting bur., Keep the notch within the share of claw thickness in the checks., Drop the stone
+        in and press lightly until level., 'Push one claw in, then its opposite.', Push the other pair., Trim claws to one
+        height and round the tips., Probe and try to turn the stone.]
+  - name: bezel
+    do: [Check the wall is round and thick enough., Cut the seat with a bur of the stone size so the girdle sits just under
+        the rim., Try the stone; lift it out and clear curls., Seat the stone level., 'Push the wall over at one point,
+        then opposite.', Do the two points between., Work round with the bezel pusher until no gap shows., Smooth the lip
+        with rubber without touching the stone.]
+  - name: pave or bead
+    do: [Place the stones on the surface and mark centres with dividers., Drill each mark with a drill about half the stone
+        width., Open each seat with the setting bur until the girdle sits level with the surface or just under., 'Set one
+        stone, table level with its neighbours.', Raise a bead of metal with the graver and lean it onto the girdle., Raise
+        the other beads of that stone., Round each bead with the beading tool., Clear the metal between stones., Probe each
+        stone before the next.]
+  - name: channel
+    do: [Check both walls are straight and of one height., Cut a groove in each wall at one depth for the girdle., Check
+        the two grooves are level with a stone at each end., 'Slide or tilt the stones in, one after another, table level.',
+      Keep the small even gap of the checks between girdles., 'Tap or burnish one wall over a little, then the other.',
+      File the wall tops smooth without touching stones., Probe each stone and look that none rocks.]
+  - name: flush
+    do: [Mark the centre and drill a small pilot hole through., 'Open a seat with the round bur, narrower than the stone.',
+      Finish the seat with the stone bur until the girdle goes just under the surface., 'Press the stone in level, table
+        flush.', 'Push the metal round it over the girdle with the burnisher, turning all the way round.', Check the rim
+        is even., Smooth the surface with rubber., Probe the stone.]
+  stop_if: ['A stone chips, cracks or will not sit level.', The metal over a stone cracks or is too thin., A stone is missing.]
+  tools: [setting burs, pushers, gravers, bead tools, probe, loupe]
+  materials: []
+  chemicals: []
+  figures: []
+  time: []
+  checks:
+  - {check: 'claw reach over the girdle, a third of claw diameter', row: claw_over_girdle_edge}
+  - {check: 'claw height above the seat, stone under 3 mm', row: claw_height, value: '0.8', unit: mm}
+  - {check: 'bezel wall at the base, stone up to 5 mm', row: bezel_wall, value: '0.45', unit: mm}
+  - {check: 'bezel lip, stone up to 5 mm', row: bezel_wall, value: '0.25', unit: mm}
+  - {check: 'gap between pave girdles, least', row: pave_gap, value: '0.05', unit: mm}
+  - {check: 'channel rail, stone under 2.5 mm', row: channel_wall, value: '0.55', unit: mm}
+  - {check: flush hole against stone width, row: flush_stone_seat, value: '0.75', unit: times}
+  - {check: stones that take no channel or flush setting, row: stones_not_for_channel_or_flush}
+  good: ['Stones level, tight, girdles not touching where the design keeps them apart.']
+  wrong:
+  - {problem: Chipped stone, cure: 'seat too tight or uneven: cut the seat again'}
+  - {problem: Loose stone, cure: close again; do not glue}
+  safety: {gloves: '', eyes: safety glasses, fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
+  maker_sheet: []
+  pool: [order_of_setting_work, check_the_stones_are_tight, stone_corners_and_brittle, setter_spec_sheet, metal_left_for_the_setter,
+    pave_setting_access_and_order, claw_over_girdle_edge, claw_height, bezel_wall, pave_gap, channel_wall, flush_stone_seat,
+    stones_not_for_channel_or_flush]
+  open: []
+  sources_for_do: [mg_set]
+  picture: 'One picture per type: top view and section showing seat, stone and where metal is pushed.'
+  shop_practice: false
+- id: s26_polish
+  title: Polish by stage
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [All file and emery marks are gone., 'Separate, labelled wheels for each compound.', 'Glasses on, mask
+      on, hair tied, no gloves, rings or sleeves.', Extraction running.]
+  do: [Weigh the piece and write it., Check the guard is down and the wheel is tight and runs true., 'Choose the hold: ring
+      stick, wood block or fingers that can let go.', 'Touch the wheel below its middle, turning away from you.', Do the
+      stages below in order., Wash piece and hands between compounds., Keep the piece moving; never dwell., Stop and look
+      often., Do not cool a hot piece in water; put it down., Let the wheel stop by itself., 'Weigh again; with extraction
+      running, brush all dust into the polishing collector.']
+  variants:
+  - name: rubber and emery (before any wheel)
+    do: [Look for scratches and wavy places., Smooth them with rubber wheels from coarser to finer., Work across the scratch
+        at a right angle., 'Keep rubber off claws, sharp edges and stone surrounds.', Wipe and check under the loupe., Go
+        back to emery if a file mark still shows.]
+  - name: cut with tripoli
+    do: [Take the tripoli wheel only., 'Touch the bar to the spinning wheel briefly, not heavily.', Move the piece across
+        the scratches., Use thread and small brushes inside galleries., 'Do not run over hallmarks, milgrain or thin edges.',
+      Wash in the ultrasonic or soapy water and dry.]
+  - name: colour with rouge
+    do: [Take the clean rouge wheel only., Use light pressure and a lower speed than tripoli., Polish until the surface
+        mirrors evenly., Finish with a soft brush wheel., 'Wash, rinse and dry without wiping scratches in.', Handle by
+        the edges in a soft cloth.]
+  stop_if: [The piece was pulled from your hand or a wheel is damaged., 'A claw, edge, bead or stamp is wearing.', Pits
+      appear.]
+  tools: [polishing motor with guard and extraction, felt and cotton wheels, brushes]
+  materials: [tripoli, red or yellow rouge]
+  chemicals: []
+  figures:
+  - for: usual polishing motor speed
+    value: '3450'
+    unit: rpm
+    src: [gano_basic]
+    settled: false
+  - for: surface speed for a cotton jewellery buff, one abrasive maker
+    value: 15-25
+    unit: m/s
+    src: [weike]
+    settled: false
+  time: []
+  checks:
+  - {check: allowance finishing takes off claws, row: cast.finish.cleanup_prong, value: '0.1', unit: mm}
+  good: ['Mirror finish, edges sharp, no drag lines.']
+  wrong:
+  - {problem: Drag lines or orange peel, cure: 'change wheel, lighter pressure; orange peel is a casting fault'}
+  safety: {gloves: 'no gloves at a turning wheel: they can catch and pull the hand in', eyes: safety glasses, fumes: extraction
+      and dust mask, fire: 'clean the dust hood; tie up long hair; no loose sleeves, rings or lanyards', waste: ''}
+  safety_sources: [ck_tips, hse_eis2, hse_ppe, gano_basic, mg_polish]
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines:
+  - line: 'No gloves at a turning wheel: they can catch and pull your hand in.'
+    src: [ck_tips, hse_eis2, hse_ppe]
+    settled: true
+  - line: Tie long hair back; no rings, chains or loose sleeves.
+    src: [gano_basic, hse_eis2]
+    settled: true
+  - line: Wear safety glasses or goggles.
+    src: [mg_polish, gano_basic]
+    settled: true
+  - line: Wear a dust mask and run the extraction.
+    src: [mg_polish, gano_basic]
+    settled: true
+  - line: Never put a ring piece on a finger or wrap your fingers through the work.
+    src: [gano_basic]
+    settled: false
+  - line: Keep the wheel guard or hood down.
+    src: [mg_polish]
+    settled: false
+  - line: Keep the dust hood clean.
+    src: []
+    settled: false
+  maker_sheet:
+  - {sheet: wheel and compound supplier chart, read: 'speed for the wheel diameter, compound use'}
+  pool: [fin_cleanup_sequence, fin_surface_texture, cast_radius_edges, polishing_wheel_speed, wheel_and_torch_safety, cast.finish.cleanup_prong]
+  open: [polishing_wheel_speed]
+  sources_for_do: [mg_polish, gano_basic]
+  picture: 'Worker at the motor: guard, hand position below the middle of the wheel, boxes for each wheel.'
+  shop_practice: false
+- id: s27_clean_ultrasonic_steam
+  title: Ultrasonic and steam cleaning
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [The stone list of the piece is on the job sheet., 'Tank filled with the cleaning solution, basket or
+      wire ready.']
+  do: [Name every stone and treatment on the piece from the job sheet., Check each against the lists below before it goes
+      near the tank., 'If one is not on the safe list, clean by hand: soft brush, lukewarm water, mild soap.', Fill the
+      tank to its line and let it reach the solution sheet temperature., 'Hang the piece or lay it in the basket, not on
+      the tank floor.', Close the lid and time it., 'Lift out, never put fingers in a running tank.', Rinse in clean water.,
+    'Steam only pieces and stones that may be steamed, held in tongs, nozzle away from you.', Dry with warm air or clean
+      sawdust., Probe every stone again and count.]
+  variants: []
+  stop_if: ['A stone is unknown, glued, filled or coated.', A stone moves after cleaning.]
+  tools: [ultrasonic tank with basket, steam cleaner]
+  materials: [jewellery cleaning solution]
+  chemicals: []
+  figures:
+  - for: ultrasonic tank, metal work before plating
+    value: 2-5
+    unit: min
+    src: [stu_rh]
+  - for: steam, metal work before plating
+    value: 30-60
+    unit: s
+    src: [stu_rh]
+  - for: ultrasonic water temperature after polishing, about
+    value: '70'
+    unit: C
+    src: [mg_polish]
+    settled: false
+  - for: time in that bath, one training module
+    value: '15'
+    unit: min
+    src: [mg_polish]
+    settled: false
+  time:
+  - what: ultrasonic after polishing, one training module
+    value: '15'
+    unit: min
+    src: [mg_polish]
+    settled: false
+  checks: []
+  good: [No compound in any corner.]
+  wrong:
+  - {problem: A stone clouds or cracks, cure: 'it did not belong in the bath: check the list first'}
+  safety: {gloves: gloves with solution, eyes: goggles, fumes: lid on the tank, fire: 'steam burns: point the nozzle away;
+      never refill a hot steamer by opening it', waste: ''}
+  safety_sources: [mg_polish]
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
+  maker_sheet:
+  - {sheet: cleaning solution sheet, read: 'dilution, temperature'}
+  - {sheet: steam cleaner manual, read: filling and pressure relief}
+  pool: [ultrasonic_and_steam_by_stone, stone_takes_no_heat_or_bath, enamel_cleaning_care]
+  open: []
+  sources_for_do: [mg_polish]
+  picture: Two lists of stones, yes and no; piece hanging in the tank; tongs at the steam nozzle.
+  shop_practice: false
+- id: s28_blacken_enamel_plate
+  title: Blacken, enamel or rhodium plate, where the order asks
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: [rhodium, black, enamel, plated]
+  before_you_start: [Soldering and polishing finished., A trained person runs the baths; sheets on the wall., Stones that
+      stand no bath are not yet set.]
+  do: ['Read the order: which areas get which finish.', Mask with stop-off lacquer what stays gold and let it dry., Degrease
+      in the ultrasonic and rinse., Hang the piece on a wire; do not touch it with fingers again., Electroclean as the bath
+      sheet says., Rinse in distilled water., 'Activate, then rinse again.', Set the rectifier to the sheet voltage before
+      the piece goes in., Plate for the sheet time; piece never touches the anode., 'Rinse twice, dry with warm air.', Remove
+      the mask and look under the loupe., 'For enamel, hand the piece to the enameller with the colour and firing sheet.']
+  variants: []
+  stop_if: [You are not trained for the baths., 'Any bath is unlabelled or may hold cyanide: never used by a new worker.',
+    The plate peels or turns dark.]
+  tools: ['plating rectifier, beakers, thermometer', enamel kiln]
+  materials: [rhodium bath, black rhodium bath, enamel]
+  chemicals:
+  - name: electrocleaner (degreaser), the bath maker's
+    strength: 'as the sheet says (the Stuller one: two teaspoons per quart of distilled water)'
+    temperature: Stuller 38-49 C; Cooksongold 20-30 C
+    time: Stuller 15-30 s; Cooksongold 30 s
+    use: degrease before plating
+    src: [stu_plate, ck_rh]
+    pool: rhodium_plating_steps
+  - name: activator (acid dip), the bath maker's
+    strength: as its sheet
+    temperature: room temperature
+    time: 30-60 s
+    use: removes oxide, activates the surface
+    src: [stu_plate, ck_rh]
+    pool: rhodium_plating_steps
+  - name: rhodium plating solution (acid; ready-made)
+    strength: as sold
+    temperature: Stuller 37 C; others per sheet
+    time: Stuller 30-60 s; Cooksongold 2-3 min
+    use: white or black rhodium finish
+    src: [stu_plate, ck_rh, gano_plate]
+    pool: rhodium_plating_steps
+  figures:
+  - for: electrocleaner, voltage
+    value: 2-6
+    unit: V
+    src: [stu_plate]
+    pool: rhodium_plating_steps
+    when: Stuller bath
+  - for: electrocleaner, time
+    value: 15-30
+    unit: s
+    src: [stu_plate]
+    pool: rhodium_plating_steps
+    when: Stuller bath
+  - for: electrocleaner temperature
+    value: 38-49
+    unit: C
+    src: [stu_plate]
+    when: Stuller bath
+  - for: degreaser temperature
+    value: 20-30
+    unit: C
+    src: [ck_rh]
+    when: Cooksongold baths
+  - for: acid dip time
+    value: 30-60
+    unit: s
+    src: [ck_rh]
+    when: Cooksongold baths
+  - for: activator, no current, time
+    value: '60'
+    unit: s
+    src: [stu_plate]
+    pool: rhodium_plating_steps
+    when: Stuller bath
+  - for: rhodium bath temperature
+    value: '37'
+    unit: C
+    src: [stu_plate, stu_rh]
+    pool: rhodium_plating_steps
+    when: Stuller bath
+  - for: rhodium voltage
+    value: '2'
+    unit: V
+    src: [stu_plate]
+    pool: rhodium_plating_steps
+    when: Stuller bath
+  - for: rhodium time
+    value: 30-60
+    unit: s
+    src: [stu_plate]
+    pool: rhodium_plating_steps
+    when: Stuller bath
+  - for: rhodium voltage, never over
+    value: '3'
+    unit: V
+    src: [stu_plate]
+    pool: rhodium_plating_steps
+    when: Stuller bath
+  - for: degreaser voltage
+    value: 4-5
+    unit: V
+    src: [ck_rh]
+    pool: rhodium_plating_steps
+    when: Cooksongold baths
+  - for: degreaser time, about
+    value: '30'
+    unit: s
+    src: [ck_rh]
+    pool: rhodium_plating_steps
+    when: Cooksongold baths
+  - for: rhodium voltage
+    value: 1.7-2.2
+    unit: V
+    src: [ck_rh]
+    pool: rhodium_plating_steps
+    when: Cooksongold baths
+  - for: rhodium time
+    value: 2-3
+    unit: min
+    src: [ck_rh]
+    pool: rhodium_plating_steps
+    when: Cooksongold baths
+  - for: rhodium thickness usual on jewellery
+    value: '0.5'
+    unit: um
+    src: [gano_plate]
+    pool: fin_gold_plating
+    settled: false
+  - for: rhodium thickness at most; thicker cracks
+    value: 2-3
+    unit: um
+    src: [gano_plate]
+    pool: fin_gold_plating
+    settled: false
+  - for: gold plating on jewellery
+    value: 0.5-5
+    unit: um
+    src: [gano_plate]
+    pool: fin_gold_plating
+    settled: false
+  time: []
+  checks: []
+  good: ['Even colour, no peeling, no burn marks.']
+  wrong:
+  - {problem: Dull or burnt plate, cure: 'voltage or time too high, or bath spent'}
+  - {problem: Plate peels, cure: surface not clean}
+  safety: {gloves: chemical gloves, eyes: splash goggles, fumes: fume extraction; rhodium baths hold sulfuric acid, fire: '',
+    waste: 'spent bath and rinse water hold metal and acid: licensed waste only'}
+  safety_sources: [stu_plate, ck_rh]
+  safety_settled: true
+  safety_say: ''
+  safety_lines: []
+  maker_sheet:
+  - {sheet: plating bath sheet and safety data sheet, read: 'temperature, voltage, time, metal content'}
+  - {sheet: enamel maker sheet, read: firing temperature}
+  pool: [rhodium_plating_steps, fin_gold_plating, rhodium_white_gold, blackened_recess_wear, two_tone_masking, enamel_cold_cells,
+    enamel_firing_temperatures]
+  open: []
+  sources_for_do: []
+  picture: 'Line of beakers in order: clean, rinse, activate, rinse, plate, rinse; rectifier with leads.'
+  shop_practice: true
+- id: s29_hallmark_and_weigh
+  title: Hallmark and weigh
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [Piece finished to the stage the mark needs., Law of the place of sale known to the master.]
+  do: [Ask which mark and which office., Never copy or invent an official mark., Choose a flat place with metal behind it.,
+    Support it on a shaped block., 'Strike once before final polish, or send for laser marking.', Check the mark reads clearly
+      under the loupe., Clean the piece and weigh it on the zeroed scale., Write weight and karat on the job sheet., 'Enter
+      it in the metal book and close the weights of this job: issued, finished, scrap, filings.']
+  variants: []
+  stop_if: [The metal book does not close within what the master accepts., 'The karat is in doubt: ask for a test.']
+  tools: [punches or laser marker, scale]
+  materials: []
+  chemicals: []
+  figures: []
+  time: []
+  checks: []
+  good: ['Mark clear, on a flat place with metal behind it.']
+  wrong:
+  - {problem: Mark dents the back, cure: support it on a shaped block}
+  safety: {gloves: '', eyes: safety glasses, fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: false
+  safety_say: Read the safety sheet of the product you have before this step; ask the person in charge.
+  safety_lines: []
+  maker_sheet: []
+  pool: [hallmark_order, weight_told_to_customer]
+  open: []
+  sources_for_do: []
+  picture: Punch on a supported band, and the job sheet with the weight line.
+  shop_practice: true
+- id: s30_last_checks
+  title: Last checks
+  applies:
+    route: *id002
+    karat: *id001
+    colour: all
+    setting: all
+    finish: all
+  before_you_start: [Job sheet with all earlier checks., 'Good light, loupe, probe, mandrel, scale.']
+  do: [Read the order again from the top., Look over every face under the loupe., Run a cloth over edges to find burrs.,
+    Probe every stone and count them., Open and close each clasp and joint several times., Pull a clasp firmly by hand.,
+    Measure size on the mandrel., Weigh and compare with the sheet., Check karat mark and finish., Photograph the piece.,
+    Wrap it alone so nothing scratches it and sign the job sheet.]
+  variants: []
+  stop_if: ['Any check fails: send back to the step that made the fault.', Weight or stone count differs from the sheet.]
+  tools: [loupe, probe, ring mandrel, scale, pull gauge]
+  materials: []
+  chemicals: []
+  figures: []
+  time: []
+  checks:
+  - {check: size allowed either way, row: casting_size_tolerance, value: '0.1', unit: mm}
+  - {check: clasp holds the pull figure of its row, row: clasp_pull_force}
+  good: [All checks signed on the job sheet.]
+  wrong:
+  - {problem: A failed check, cure: 'send back to the step that made the fault, then check all again'}
+  safety: {gloves: '', eyes: '', fumes: '', fire: '', waste: ''}
+  safety_sources: []
+  safety_settled: true
+  safety_say: ''
+  safety_lines: []
+  maker_sheet: []
+  pool: [fin_quality_check, clasp_safety, clasp_pull_force, check_the_stones_are_tight, finger_size_changes, casting_size_tolerance]
+  open: []
+  sources_for_do: []
+  picture: Checklist beside the finished piece with tick boxes for stones, clasp, size, weight, mark, finish.
+  shop_practice: true

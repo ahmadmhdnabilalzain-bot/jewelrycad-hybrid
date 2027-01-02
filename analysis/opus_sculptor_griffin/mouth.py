@@ -25,13 +25,13 @@ def lips_on(f, lo, h):
     """Groove and band laid on the closed skin."""
     i, o, u, _ = courses(); i, o, u = along(i, 600, True), along(o, 600, True), along(u, 400); f = carry(carry(carry(f, lo, h, o), lo, h, u), lo, h, u, .8); g = o[cKDTree(o).query(u)[1]]; g = nd.gaussian_filter1d(g, 4, axis=0, mode='nearest')
     P, N = sheet([o, i], 1., True); out = np.sign((N*unit(P-np.array([-3., -5., 0.]))).sum()); P, N = sheet([o, i], out, True, bulge=[.04]); f = lay(f, lo, h, P, N, .25)
-    P, N = sheet([u, g], 1.); out = np.sign((N*unit(P-np.array([-3., -5., 0.]))).sum()); side = N[:, len(N[0])//2]*out; e = np.clip(np.minimum(np.arange(400), np.arange(400)[::-1])/45, 0, 1)[:, None]; tip = np.exp(-((u[:, 2:]+1.1)/.9)**2); low = u*.35+g*.65-side*FINE*(1-.35*tip); P, N = sheet([u, low, g], out); return lay(f, lo, h, P, N, .12, hold=(e*e*(3-2*e))[:, 0])
+    P, N = sheet([u, g], 1.); out = np.sign((N*unit(P-np.array([-3., -5., 0.]))).sum()); side = N[:, len(N[0])//2]*out; e = np.clip(np.minimum(np.arange(400), np.arange(400)[::-1])/45, 0, 1)[:, None]; tip = np.exp(-((u[:, 2:]+1.1)/.9)**2); low = u*.35+g*.65-side*FINE*(1-.35*tip); P, N = sheet([u, low, g], out); return lay(f, lo, h, P, N, .12, .6, hold=(e*e*(3-2*e))[:, 0])      # reach .6: the groove's wall leans, and at 1.2 its slab came out of the beak again .8 mm off as a thin line
 def opening(X, cone, smin, smax):
     """What is taken away between the lips (negative inside), the slope from the lower lip and the corners inward, and the hole that goes through."""
     p, *_ = courses(); q = along(p, 600, True); px = C['F'].project(q)[0]; loop = cone(X, 'F', [tuple(a) for a in px[::4]]); k = np.arange(600)/600*len(p); low = px[(k > 7.6) & (k < 23.4)][::4]
     low = cone(X, 'F', [(low[0][0], 1780), (low[-1][0], 1780)]+[tuple(a) for a in low[::-1]]); from scipy.interpolate import RBFInterpolator
     r = RBFInterpolator(q[::12, 1:], q[::12, 0], kernel='thin_plate_spline', smoothing=.02); y, z = np.meshgrid(np.arange(-8, -2, .1), np.arange(-8, 8, .1), indexing='ij'); t = r(np.stack([y, z], -1).reshape(-1, 2)).reshape(y.shape); ring = nd.map_coordinates(t, [(X[..., 1]+8)/.1, (X[..., 2]+8)/.1], order=1, mode='nearest')
-    hole = smax(cone(X, 'F', HOLE), loop, .08); run = np.clip(-low/np.maximum(-low+np.maximum(hole, 0), .05), 0, 1); floor = ring-.02-run*(.55+1.15*np.exp(-((X[..., 2]+.5)/2.5)**2))+.8*np.maximum(low, 0); return smin(smax(loop, floor-X[..., 0], .08), smax(hole, -4-X[..., 0], .2), .15), floor, hole, loop, p[[8, 23]]
+    hole = smax(cone(X, 'F', HOLE), loop, .08); run = np.clip(-low/np.maximum(-low+np.maximum(hole, 0), .05), 0, 1); floor = ring-.02-.24*np.clip(-low/.12, 0, 1)-run*(.35+.8*np.exp(-((X[..., 2]+.5)/2.5)**2))+.8*np.maximum(low, 0); return smin(smax(loop, floor-X[..., 0], .08), smax(hole, -4-X[..., 0], .2), .35), floor, hole, loop, p[[8, 23]]
 if __name__ == '__main__':
     i, o, u, m = courses()
     for n, p, d in zip(('inner', 'outer', 'above'), (i, o, u), m): print(n, 'sight lines pass, mm: median', np.median(d).round(2), 'worst', d.max().round(2)); print(np.c_[p, d].round(2).tolist())

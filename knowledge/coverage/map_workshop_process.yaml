@@ -1,0 +1,13 @@
+# The bench steps of the working guide that no casting or finishing place names; rows are in knowledge/decisions/.
+kind: workshop_process
+for: [casting]
+asked: 'support wax|burn[- ]?out|pickl|ultrasonic|steam|rhodium|electroclean|polishing (?:wheel|speed)|silica|respirator|solder'
+places:
+- {decision: removing the support wax, axes: [printer], rows: [support_wax_removal], state: weak}
+- {decision: burnout curve, axes: [flask size], rows: [burnout_curve_for_wax], state: weak}
+- {decision: pickle, axes: [metal], rows: [pickle_bath], state: closed}
+- {decision: cleaning by machine, axes: [stone], rows: [ultrasonic_and_steam_by_stone], state: closed}
+- {decision: rhodium plating, axes: [bath], rows: [rhodium_plating_steps], state: weak}
+- {decision: polishing speed, axes: [compound], rows: [polishing_wheel_speed], state: weak}
+- {decision: safety of the worker, axes: [step], rows: [investment_dust_safety, wheel_and_torch_safety], state: weak}
+- {decision: solder ranges by maker, axes: [karat], rows: [gold_solder_maker_ranges], state: closed}
