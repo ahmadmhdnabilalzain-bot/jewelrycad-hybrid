@@ -1,6 +1,6 @@
-# rehearsal_r2 (parrot pendant): where it stands, 2 January 01:15 UTC. NOT SIGNED
+# rehearsal_r2 (parrot pendant): where it stands, 2 January 02:00 UTC. NOT SIGNED
 
-`sign_off.json` here is the OLD metal until a commit named "record of the signing" follows this page.
+`sign_off.json` here is the OLD metal. `sign_off.failed.json` is today's metal (piece as of 0554b7fd), refused.
 
 **Accepted by the lead:** neck, feathers, back, shoulders, eyes, pearl and its seat (do not change them), pistil, petals, feet, the closed
 corner under the flower. `palms_pistil.jpg` shows the last two beside the photo.
@@ -9,13 +9,19 @@ corner under the flower. `palms_pistil.jpg` shows the last two beside the photo.
 five tests of the bought parts pass; no enamel or hole fault; hollow wall passes; quality gate passes, facets 4.53 degrees (limit 5).
 **Proven in parts:** the film of 0.08 mm behind the right shoulder is gone (standard weight, build before the last two commits). Leg edges:
 the metal stands within 0.1 um of the drawn form; the ripple in close crops is the picture's 0.05 mm facets.
-**Not proven:** the standard weight with exact perch cells; both weights on their written STL and 3DM; likeness; camera score.
-Facets were not the chain ring's: the check reads the whole skin and only names its worst place. The cause was the perch's cells.
-
-**Running since 01:07 UTC:** the signing of both weights. No commit after this page that names its result = it was lost; start it again.
+**Signing of 01:06 to 01:49: standard weight REFUSED, for one thing only:** facets, turn p95 6.14 degrees (limit 5). All else on its written files passes
+(16.71 g cast, 17.58 g gold, four castings, 2 of 10 printers, 10 of 10 casting machines). The LIGHT weight was not judged: the tool stops when the
+standard one fails.
+**Cause, measured on the written file:** 1586 of 28023 graded pairs turn more than 5 degrees (5.7 %; 5 % may). Perch now 5, thighs and belly 659,
+breast and back 361, feet and tail 296, top 231. Of the 1020 between thighs and breast about a third lie at z = -3.1 facing forward: most likely the floor
+of the hollow behind the big pearl, which the standard weight has only since ee078fa4 (`body.hollow`, `CORE_SHELL`). The pearl hides it.
+It says (2.08, 5.19, 3.17) in the report; that is only the worst single place. `sign_off.failed.json` has the notes.
+**Mend, not tried:** draw that hollow finer or as an exact solid, or move its skin on to the true form as `perch.settled` does. No change of form, no
+change of the limit. About 200 pairs fewer are enough, more is safer.
+**Not proven:** the light weight on its written files; likeness; camera score.
 
 ## Next steps
-1. Sign, if no record followed (40 min standard, then about 35 min light, 13 GB, nothing beside it):
+1. Mend the hollow's facets, run `pre.py std` (its `gate` line must say pass), then sign (30 to 40 min standard, then about 35 min light, 13 GB, nothing beside it):
    `curl -o photo.jpg <address in NOTES.md>`; `.venv/bin/python agent/pieces/rehearsal_r2/cut_photo.py photo.jpg photo_cut.png`;
    `MALLOC_ARENA_MAX=2 .venv/bin/python tools/sign_record.py sign rehearsal_r2=photo_cut.png`. Keep the session awake.
    After any change of form run `SCRATCH=<dir> .venv/bin/python handover/night/piece-4/pre.py light|std` first (15 min each; it wants the photo at
@@ -27,7 +33,7 @@ Facets were not the chain ring's: the check reads the whole skin and only names 
 
 ## To tell the customer and the caster
 Millimetres may be off by 13.5 % (one known length). The bed is open from behind: investment and polish are washed out BEFORE the pearl is set, the
-pearl's cement closes it. Only 1 of 10 printers took every part of the standard bird on ae897485 (detail 0.03 mm); read it again in the new record.
+pearl's cement closes it. Only 2 of 10 printers take the standard bird: a V cut 0.06 mm wide at [3.03, -0.7, 4.03]; worth opening.
 
 ## Traps
 - `feathers.py`: a new pitch or leaf size changes which leaf gets which colour. The signing imports the code again for the light weight: do not edit
