@@ -9,19 +9,22 @@ names:
   nape plug: the plug for the hole at the nape (lightweight version only)
   jaw plug: the plug for the hole under the jaw (lightweight version only)
 joins:
-  - put: nape plug
+  - only: light
+    put: nape plug
     into: piece
     how: solder
     grade: hard
-    where: "lightweight version only: the hole at the nape. First, while the jaw hole is still open, so that hot air can leave"
+    where: "the hole at the nape. First, while the jaw hole is still open, so that hot air can leave"
     set_by_eye: pushed in until the taper wedges; any turn of it is right
-  - put: jaw plug
+  - only: light
+    put: jaw plug
     into: piece
     how: laser weld
-    where: "lightweight version only: the hole under the jaw. Last, after the room is pickled, rinsed and dried. No torch from then on: the air shut in would burst the wall"
+    where: "the hole under the jaw. Last, after the room is pickled, rinsed and dried. No torch from then on: the air shut in would burst the wall"
     set_by_eye: pushed in until the taper wedges; any turn of it is right
 drawings:
   nape plug:
+    only: light
     stock: {form: rod, metal: 18k yellow gold of the same alloy as the head, size_mm: 3.2, temper: hard}
     cut_mm: 9.0
     path: [[0.0, 0.0], [8.8, 0.0]]
@@ -30,6 +33,7 @@ drawings:
       - "Leave 6 mm behind it, 3 mm across, to hold it by."
       - "After soldering saw the grip off, file flush with the skin, polish."
   jaw plug:
+    only: light
     stock: {form: rod, metal: 18k yellow gold of the same alloy as the head, size_mm: 3.2, temper: hard}
     cut_mm: 9.0
     path: [[0.0, 0.0], [8.5, 0.0]]
@@ -38,7 +42,7 @@ drawings:
       - "Leave 6 mm behind it, 3 mm across, to hold it by."
       - "After welding saw the grip off, file flush with the skin, polish."
 wash_out:
-  - {casting: piece, where: "lightweight version only: the room in the skull", way_out: "two holes, 2.2 mm wide at the room, one at the nape and one under the jaw; the caster confirms that it washes out"}
+  - {only: light, casting: piece, where: "the room in the skull", way_out: "two holes, 2.2 mm wide at the room, one at the nape and one under the jaw; the caster confirms that it washes out"}
 finish:
   polish: [forehead, cheeks, muzzle, sun disc, balls of the eyes, "the filed plugs of the lightweight version"]
   burnish_and_brush: ["ribs of the horns, stripes of the hood, hair band: no hard wheel, it takes the lines away"]
