@@ -18,4 +18,4 @@
 
 **Traps.** `simplify` on the built front pin turns its roundings too coarse: it is left out there. Hollows that only touch leave a skin of no thickness that the flow check reads as solid: let them overlap by 0.05. Any cut near the hinge bites its 0.7 wall: see `BLUNT_FROM`.
 
-**Result of the signing:** still running at 00:50 UTC.
+**Result of the signing:** still running at 02:10 UTC, third try. The second ran alone and was killed for memory at 01:24, about 5 minutes after the last of the four standard castings (none of them is known to fail; the verdicts are inside the run). The third began from nothing: the same code gave the first casting another mesh, so the finished checks were not found again (`standard.checks/casting0-*` has two names for one code). Two things to settle first: make the build give the same mesh twice (a signature counts only when a fresh checkout makes the same file), and bring down the memory of the step after the castings, or sign on a machine with more than 16 GB.
