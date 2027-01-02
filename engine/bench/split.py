@@ -10,6 +10,7 @@ A reason `forces` when one casting is wrong; route 'mould' reasons hold only for
 wax or resin is route 'both': it holds either way). checklist.sign_off refuses on the forcing reasons of route 'both' and
 notes the mould's. Which route the caster uses is not known, so both are answered.
 
+A casting's mesh.metadata['faces'] is the builder's words for which way a part faces that turns in its place.
 A piece that declares its castings (Piece.castings: (name, mesh as cast[, times cast[, ((what, solid), ..)]]), the last
 naming in the casting's own place what is added or left out for the bench) is judged on THOSE files, in their pose, and
 each must have the shape of the body it stands for; how it lies worn is the sign-off's matter (collision and play), not this module's.
@@ -65,6 +66,7 @@ SEAM_LEAST_MM = 0.8             # a cut through anything narrower leaves no face
 SEAM_MPA = 350   # casting_rules.csv cast.join.solder_strength and .laser_strength: a dental standard's floor
 LASER_DEPTH_MM = 0.3   # how deep a laser weld goes in from the edge it reaches: our figure, no row gives one
 SEAM_LOAD_N = 49       # a 5 kg snag: our load
+TURN_DEG = 15.0                 # a part that turns this far either way without meeting metal is not located (our figure)
 SOLDER_GAP_MM = 0.05            # faces this near are held by the solder (lead's rule)
 STEP_MM = 0.25                  # the planes tried
 PAIRS = ('earrings', 'cufflinks')
@@ -992,7 +994,9 @@ def lighter_castings(piece, light: trimesh.Trimesh):
             if move is not None:
                 shell = _without(shell, whole, kept, body, move)
             cut.append(shell)
-        out.append((name, _without_films(seats.manifold_to_trimesh(m3d.Manifold.compose(cut))), *more))
+        lighter = _without_films(seats.manifold_to_trimesh(m3d.Manifold.compose(cut)))
+        lighter.metadata.update(mesh.metadata)                  # the builder's words for the sheet ('faces')
+        out.append((name, lighter, *more))
     return tuple(out)
 
 
@@ -1041,10 +1045,38 @@ def fused(a: trimesh.Trimesh, b: trimesh.Trimesh, joint: str) -> float:
     return float((cKDTree(mouth).query(on)[0] <= LASER_DEPTH_MM).sum() * each)
 
 
-def seam(a: trimesh.Trimesh, b: trimesh.Trimesh) -> tuple[float, bool]:
+def _spins_free(on, out, every, b: trimesh.Trimesh, way) -> bool:
+    """Whether the part can be turned in its place about its pin's axis: TURN_DEG either way, no point of it goes deeper
+    into b than the solder gap. The axis runs along `way`, where the normals of the contact's walls cross. Turned for
+    real: to first order the flats a round hole is drawn with stop a turn that the round hole does not."""
+    across = _frame(way)[:2, :3]
+    about = on.mean(0)
+    wall = np.abs(out @ way) < 0.5
+    if wall.sum() < 10:
+        return False
+    n = out[wall] @ across.T
+    n /= np.linalg.norm(n, axis=1)[:, None]
+    square = np.c_[-n[:, 1], n[:, 0]]
+    at = np.linalg.lstsq(square, np.einsum('ij,ij->i', square, (on[wall] - about) @ across.T), rcond=None)[0]
+    axis = about + at @ across
+    rng = np.random.default_rng(0)
+    for points in (on, every):                                      # the fitted faces first: most keys are met there
+        some = points[rng.permutation(len(points))[:4000]]
+        for angle in np.radians((TURN_DEG, -TURN_DEG)):
+            r = some - axis
+            turned = (axis + r * np.cos(angle) + np.cross(way, r) * np.sin(angle)
+                      + way * (r @ way)[:, None] * (1 - np.cos(angle)))
+            hit, gap, face = trimesh.proximity.closest_point(b, turned)
+            if np.any((gap > SOLDER_GAP_MM) & (np.einsum('ij,ij->i', turned - hit, b.face_normals[face]) < -0.5 * gap)):
+                return False
+    return True
+
+
+def seam(a: trimesh.Trimesh, b: trimesh.Trimesh) -> tuple[float, bool | None]:
     """(mm2 of a within the solder gap of b and facing it, whether the two locate each other). Located: at first order no
-    slide across the way they go in by, and no turn about it, keeps every touching face from running into the other."""
-    on, out, each, *_ = _contact(a, b)
+    slide across the way they go in by, and no turn about it, keeps every touching face from running into the other. None:
+    no slide, but it turns freely about the pin it stands on."""
+    on, out, each, every, *_ = _contact(a, b)
     if len(on) < 10:
         return 0.0, False
     area = float(len(on) * each)
@@ -1058,13 +1090,16 @@ def seam(a: trimesh.Trimesh, b: trimesh.Trimesh) -> tuple[float, bool]:
     pick = np.random.default_rng(0).permutation(len(on))[:1500]
     # a point of b moving by t + turn * (way x r) runs into a where that goes against a's outward face
     into = np.c_[out[pick] @ across.T, np.einsum('ij,ij->i', out[pick], np.cross(way, r[pick])) / reach]
+    free = []
     for k in range(3):
         for sense in (1, -1):
+            if k == 2 and not free and _spins_free(on, out, every, b, way):
+                return round(area, 2), None
             found = linprog(-sense * np.eye(3)[k], A_ub=-into, b_ub=np.full(len(into), 0.02),
                             bounds=[(-1, 1)] * 3, method='highs')
             if found.status == 0 and -found.fun > 0.5:
-                return round(area, 2), False
-    return round(area, 2), True
+                free.append(k)
+    return round(area, 2), not free
 
 
 def seams_of(plan: Plan) -> list[tuple]:
@@ -1165,16 +1200,20 @@ def sheet(order, plan: Plan, stones=True, bought_g: float = 0.0) -> list[str]:
     out.append(f"finished whole {total['finished_g'] + bought_g:.2f} g: castings {total['castings_g']:.2f} g{bought}{solder}, before polishing")
     met, parts = seams_of(plan), dict(plan.parts)
     for a, b, area, located in met:
-        out.append(f'seam: {a} to {b}, faces within {SOLDER_GAP_MM:g} mm: {area:.1f} mm2'
-                   + ('; located: goes together one way only; fitted faces left at nominal size, the workshop fits them'
-                      if located else f'; nothing shows where it belongs, give it a peg or a notch ({a} to {b})'))
+        faces = parts[b].metadata.get('faces') or parts[a].metadata.get('faces')     # the builder's words
+        says = ('; located: goes together one way only; fitted faces left at nominal size, the workshop fits them'
+                if located else
+                f'; free to turn: set by eye ({a} to {b}); '
+                + (f'faces: {faces}' if faces else 'which way it faces is not stated by the builder')
+                if located is None else f'; nothing shows where it belongs, give it a peg or a notch ({a} to {b})')
+        out.append(f'seam: {a} to {b}, faces within {SOLDER_GAP_MM:g} mm: {area:.1f} mm2' + says)
         joined = fused(parts[a], parts[b], plan.joint)
         how = ('solder fills the whole face' if plan.joint == 'soldered' else
                f'a laser reaches the edge only, {LASER_DEPTH_MM:g} mm deep (our figure): {joined:.2f} mm2 fuses')
         holds = joined * SEAM_MPA
         weak = f'; RISKY: under {SEAM_LOAD_N} N (a 5 kg snag, our load)' if holds < SEAM_LOAD_N else ''
         out.append(f'seam strength: {a} to {b}, contact {area:.1f} mm2 within {SOLDER_GAP_MM:g}, located: '
-                   f'{"yes" if located else "no"}; {how}: about {float(f"{holds:.2g}"):.0f} N{weak}; dental standard, '
+                   f'{"yes" if located else "no, free to turn" if located is None else "no"}; {how}: about {float(f"{holds:.2g}"):.0f} N{weak}; dental standard, '
                    'estimate, not tested')
     before = {s.extra.get('set_before') for s in (() if isinstance(stones, bool) else stones)} - {None}
     if before & {n for a, b, *_ in met for n in (a, b, a.split('_', 1)[-1], b.split('_', 1)[-1])}:

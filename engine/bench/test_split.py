@@ -805,6 +805,51 @@ def _seam_lines(a, b, stones=()):
     return split.sheet(order, plan, stones)
 
 
+def _posted(n, cut=None, pins=((0, 0),), faces=None):
+    """(the lines of a plate with posts standing in the holes of another), each post round and of `n` facets; `cut`: a
+    box taken off the post and left in the hole (a flat), or added to both (a key, cut=('key', lo, hi))."""
+    low, up = _box(6, 6, 2), _box(6, 6, 2, (0, 0, 2))
+    for x, y in pins:
+        post = m3d.Manifold.cylinder(1.35, 0.5, 0.5, n).translate((x, y, 0.65))
+        hole = m3d.Manifold.cylinder(1.5, 0.52, 0.52, n).translate((x, y, 0.6))
+        if cut:
+            kind, lo, hi = cut
+            wide, deep = float(hi[0] - lo[0]), float(hi[1] - lo[1])
+            piece = m3d.Manifold.cube((wide, deep, 1.35)).translate((x + lo[0], y + lo[1], 0.65))
+            if kind == 'key':
+                slot = m3d.Manifold.cube((wide + 0.04, deep + 0.04, 1.39))
+                post, hole = post + piece, hole + slot.translate((x + lo[0] - 0.02, y + lo[1] - 0.02, 0.63))
+            else:
+                post, hole = post - piece, hole - piece.translate((0.02, 0, 0))
+        low, up = low - hole, up + post
+    order = checklist.Order('pendant', length_mm=10.0, joint='soldered')
+    top = _mesh(up)
+    if faces:
+        top.metadata['faces'] = faces
+    plan = split.given_plan(order, (('low', _mesh(low)), ('high', top)))
+    return split.sheet(order, plan, False)
+
+
+def test_a_round_post_in_a_round_hole_is_free_to_turn_however_finely_it_is_drawn():
+    for n in (12, 24, 48, 96):
+        line, = [l for l in _posted(n) if l.startswith('seam: low to high')]
+        assert 'free to turn: set by eye' in line and 'goes together one way only' not in line, (n, line)
+        assert 'which way it faces is not stated' in line and NOWHERE not in line, (n, line)
+        strength, = [l for l in _posted(n) if l.startswith('seam strength: low to high')]
+        assert 'located: no, free to turn' in strength, (n, strength)
+    line, = [l for l in _posted(24, faces='the disc to the front') if l.startswith('seam: low to high')]
+    assert 'set by eye' in line and 'faces: the disc to the front' in line and 'not stated' not in line, line
+
+
+def test_a_post_with_a_flat_or_a_key_and_two_posts_go_together_one_way_only():
+    for n in (24, 48):
+        for what, lines in (('flat', _posted(n, cut=('flat', (0.3, -0.6), (0.7, 0.6)))),
+                            ('key', _posted(n, cut=('key', (0.4, -0.15), (0.75, 0.15)))),
+                            ('two posts', _posted(n, pins=((-1.5, 0), (1.5, 0))))):
+            line, = [l for l in lines if l.startswith('seam: low to high')]
+            assert 'goes together one way only' in line and 'free to turn' not in line, (n, what, line)
+
+
 def test_a_flat_butt_seam_says_its_contact_and_that_nothing_locates_it():
     lines = _seam_lines(_box(4, 3, 2), _box(4, 3, 2, (0, 0, 2)))
     assert any(l.startswith('seam: low to high') and 'faces within 0.05 mm: 12.0 mm2' in l for l in lines), lines
@@ -854,7 +899,8 @@ def test_a_keyed_peg_locates_and_a_round_peg_still_turns():
     keyed = _seam_lines(*_pegged(True))
     assert any(l.startswith('seam:') for l in keyed) and not any(NOWHERE in l for l in keyed), keyed
     round_ = _seam_lines(*_pegged(False))
-    assert any(NOWHERE in l for l in round_), round_
+    turns, = [l for l in round_ if l.startswith('seam: low to high')]    # the lead's words for a part that turns
+    assert 'free to turn: set by eye (low to high)' in turns and 'goes together one way only' not in turns, turns
 
 
 def test_a_stone_set_before_a_seam_asks_for_laser_or_a_heat_shield():
