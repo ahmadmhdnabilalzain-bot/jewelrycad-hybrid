@@ -803,6 +803,27 @@ def test_the_lighter_version_is_rebuilt_while_the_pictures_are_drawn():
         look.beside_photo, look.matt = real, matt
 
 
+def test_the_wait_for_the_lighter_build_is_a_step_with_its_time():
+    """The build of the lighter version starts beside the matt pictures and takes far longer: the rest of it is waited
+    for, and that time stood under no step."""
+    from bench import look
+    real, matt = look.beside_photo, look.matt
+    look.beside_photo = lambda photo, piece, out: (out.mkdir(), (Image.new('RGB', (9, 9)), {}))[1]
+    look.matt = lambda piece, out: {}
+    slow = (LIGHT_BUILD % 17.35).replace('    if light:', '    if light:\n        import time; time.sleep(6)\n    if light:', 1)
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            j, _ = job(d, [])
+            j.shop.handover.judge = lambda *a: {'same_piece': True}
+            (j.bench / 'build.py').write_text(slow)
+            (j.bench / 'reading.yaml').write_text(READING)
+            rep = j.shop.handover('')
+            assert rep['accepted'], rep['reasons']
+            assert rep['seconds'].get('lighter_build', 0) >= 5, rep['seconds']
+    finally:
+        look.beside_photo, look.matt = real, matt
+
+
 def test_a_hand_over_owes_both_weights_and_signs_for_every_file():
     import hashlib
     import detail_metrics as D

@@ -67,6 +67,8 @@ SURFACE_RULES = {
     "cavity_ratio": 0.60,
     # Least metal between an open-back cavity and any other face of the piece (designer walls 0.4–0.5).
     "cavity_wall": 0.45,
+    # Two open backs closer than this are joined: a thinner web is under the casting floor (0.25 mm).
+    "web_min": 0.30,
     # CONVENTIONS §3 "Pavé on figurative/curved surfaces": beads Ø0.35–0.45 (a1, mermaid), smaller
     # than the 0.43–0.65 of flat pavé plates; 0.4 × D clamped to that range.
     "bead_ratio": 0.40,
@@ -1406,6 +1408,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
             cav_r[i] = ok_r
         else:
             cav[i] = False
+    pockets = []  # (frame, radius, top, bottom) of each open back, depths below the seat plane
     for f, fc, bdp, d, R_i, open_i, rcav in zip(frames, cav_frames, back_depth, sizes, R_loc, cav, cav_r):
         rc = SURFACE_RULES["cell_ratio"] * (d + p - D)
         if not shells:
@@ -1416,6 +1419,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
             # stones never drops below the rule (sag of a 0.7 p disc on R ≥ 3)
             sag = max(SURFACE_RULES["cavity_sag"], rcav * rcav / (2 * R_i) + 0.02 if np.isfinite(R_i) else 0.0)
             cutters.append(_prism(rcav, -bdp - 0.3, -skin - sag, fc))
+            pockets.append((fc, float(rcav), float(skin + sag), float(bdp + 0.3)))
             n_open += 1
             depth = skin + sag + 0.05  # the hole reaches the (sagged) cavity top: no membrane left
         elif bdp <= skin + 0.05:
@@ -1431,6 +1435,7 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
         cutters.append(seats.place(seats._cached("seat_cutter", float(d), depth, hole_ratio, 1.0,
                                                  cone_half_angle_deg, tess=seats.MELEE_TESS), f))
 
+    cutters += _joined_pockets(pockets, region)
     # melee tessellation as seats.pave_field (#85): at the default 0.05 rad a bead is ~17 k faces and a paved
     # Tripo head reached 3–11 M faces (#68)
     bead = seats._cached("bead", bd, bead_height, RULES["bead_embed"], tess=seats.bead_tess(bd))
@@ -1464,7 +1469,44 @@ def surface_pave(region: SurfaceRegion, stone_d: float, skin: float = SURFACE_RU
                          "hole_depths": holes_depth, "back_depth": back_depth.tolist(), "closed": closed.tolist(),
                          "cone_half_angle_deg": cone_half_angle_deg, "beads_per_stone": per_stone.tolist(),
                          "stone_type": stone_type, "pavilion_deg": pavilion_deg, "crown_deg": crown_deg,
+                         "pockets": pockets,
                          "report": report})
+
+
+def _joined_pockets(pockets, region=None, angles: int = 16) -> list:
+    """Cutters that take out what would stand thinner than the casting floor between two open backs: the hull of the
+    two, for every pair whose sides come within `web_min` somewhere in the metal. pockets: (frame, radius, top, bottom),
+    depths below the seat plane. A hull reaches no higher than the two tops, so the skin stays; a pair is left alone
+    when one top stands over the other (the hull would climb into the lower one's skin), or when the hull's side would
+    come within cavity_wall of another face of the piece."""
+    if len(pockets) < 2:
+        return []
+    axes = [f[:3, 3] - np.linspace(top, max(top, bot - 0.3), 12)[:, None] * f[:3, 2] for f, r, top, bot in pockets]
+    tops = np.array([f[:3, 3] - top * f[:3, 2] for f, r, top, bot in pockets])
+    web, rmax = SURFACE_RULES["web_min"], max(p[1] for p in pockets)
+    out = []
+    for i, j in sorted(cKDTree([a[0] for a in axes]).query_pairs(2 * rmax + web + 0.5)):
+        (fi, ri, ti, bi), (fj, rj, tj, bj) = pockets[i], pockets[j]
+        if cKDTree(axes[i]).query(axes[j])[0].min() - ri - rj >= web:
+            continue
+        d = tops[j] - tops[i]
+        if d @ fi[:3, 2] > 0.15 or -d @ fj[:3, 2] > 0.15:
+            continue
+        hull = m3d.Manifold.batch_hull([_prism(ri, -bi, -ti, fi), _prism(rj, -bj, -tj, fj)])
+        if region is not None and _join_thin(region, axes[i], axes[j], fi, min(ri, rj), angles):
+            continue
+        out.append(hull)
+    return out
+
+
+def _join_thin(region, a, b, f, r, angles: int) -> bool:
+    """Whether the side of the join between two pocket axes comes within cavity_wall of a side wall of the piece."""
+    mid = (a + b) / 2
+    ang = np.linspace(0, 2 * math.pi, angles, endpoint=False)
+    ring = r * (np.cos(ang)[:, None] * f[:3, 0] + np.sin(ang)[:, None] * f[:3, 1])
+    pts = (mid[:, None] + ring[None]).reshape(-1, 3)
+    dist, idx = region.all_tree.query(pts)
+    return bool(((dist < SURFACE_RULES["cavity_wall"]) & (np.abs(region.nrm[idx] @ f[:3, 2]) <= 0.7)).any())
 
 
 def _cavity_thin(region, f, r, zs, ang, wall):

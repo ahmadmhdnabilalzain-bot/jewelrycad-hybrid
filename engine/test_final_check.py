@@ -136,6 +136,21 @@ def test_good_pieces_pass(tmp):
         print(f'{name}: pass in {rep.seconds:.1f} s, warnings: {[r.line() for r in rep.results if r.status == "warn"]}')
 
 
+def test_the_gate_finds_the_shells_of_a_mesh_once(tmp):
+    """Every check that asks for the bodies of the metal asks about the same mesh: a minute each on a large piece."""
+    files, real, asked = deliver(tmp, band(), name='once'), FC._shell_of_face, []
+    FC._shell_of_face = lambda m: asked.append(len(m.faces)) or real(m)
+    try:
+        assert gate(files, expected(band())).passed
+        assert len(asked) == 2, asked                   # the STL's metal and the 3DM's
+        metal = mesh_of(band())
+        before = FC.Shells.of(metal).volume.sum()
+        metal.apply_scale(2.0)
+        assert math.isclose(FC.Shells.of(metal).volume.sum(), 8 * before), 'a changed mesh is read again'
+    finally:
+        FC._shell_of_face = real
+
+
 # ---------------------------------------------------------------- one defect at a time: the metal
 
 def test_floating_head(tmp):

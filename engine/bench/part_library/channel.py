@@ -102,7 +102,9 @@ def along(line, stone: float, *, wall: float | None = None) -> tuple[trimesh.Tri
     seat = max(SEAT, float(culet) + CLEAR)
     table = seat + seats.girdle_top(d) + seats.crown_height(d)
     metal = _band(_longer(points, wall), half + wall, -EMBED, table)
-    metal -= _band(path, half, seat + seats.girdle_top(d), table + 1)        # the girdles run in grooves cut below
+    # the slot is cut down to the seat plane: higher, it left between neighbouring seats a web as thin as the gap
+    # (0.16 mm) up to the girdle's top. The stones bear on the ledges along the walls, their girdles run in them
+    metal -= _band(path, half, seat, table + 1)
     cutter = seats._cached('seat_cutter', d, seat + EMBED + 1.0, seats.RULES['hole_ratio'],      # for setting after
                            table - seat + 1.0, 90.0 - seats.GEM['pavilion_deg'], tess=seats.MELEE_TESS)   # casting
     cutters, stones = [], []

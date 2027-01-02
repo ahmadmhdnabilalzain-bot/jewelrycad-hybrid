@@ -1,0 +1,84 @@
+- what: polished edges showed a saw line, though the surface lay within a micron of the form
+  seen: ragged highlights along the loop, the arms and the band's rim in a studio render; a finer mesh (720 000 faces) was as ragged
+  cause: marching cubes lays its triangles along the grid; the thinning was not to blame
+  cure: facets.even on the solid's own distance, three rounds, the points shared out to all cores (20 s became 76 s)
+  proof: straight highlights in the same three crops before and after
+  element: shank.plain
+  piece: rg158
+- what: a stone ribbon's edge became wavy when it was made wide enough for its stones
+  seen: a bump beside every stone where the photo has one calm S
+  cause: discs round the stones were joined to the outline one by one
+  cure: the missing width is measured along the edge, spread over 1.2 mm and smoothed, then the whole edge is moved out
+  proof: outline within 20 px of the photo's (0.2 mm), no waves
+  element: motif.scroll
+  piece: rg158
+- what: a small brace came out through the underside of the part it holds
+  seen: a round dimple under the ribbon, on the hidden side only; every gate passed
+  cause: its lower face lay deeper than the ribbon is thick there
+  cure: lift the brace, do not shorten it (shortened, 0.0014 mm3 of joint was left; lifted, 0.0184)
+  proof: swelling under the ribbon 0.026 mm before, 0.000 after
+  element: gallery.bridge
+  piece: rg158
+- what: the first full sign-off failed after every quick check had passed
+  seen: four of six stones not held (bare arc 186 to 360 degrees), an opening at 0.58 of the photo's, the stones' height not read
+  cause: quick_check looks at none of the three
+  cure: before signing run quality.stone_checks, openings.compare and gem_fit.check; cut the library's own seat (clearance 0) and open its cone upwards, so that the record stays true
+  proof: bare arcs 128 to 145 degrees, no fault and no open line from gem_fit, printers that accept it 9 of 10 instead of 5
+  element: motif.scroll
+  piece: rg158
+- what: a lighter version was refused twice because the thinner underside showed
+  seen: 0.10 to 0.12 mm2 of loss, each time from another side
+  cause: the hidden underside was guessed, not looked up
+  cure: build it far too thin once, let shown_loss (area limit at 0.005 in a scratch script) list every ray that sees it, and keep the full wall there
+  proof: nothing seen lost, even with the scratch limit at 0.02 mm2
+  element: motif.scroll
+  piece: rg158
+- what: a bead-set row passed every gate and three judges still said no luxury
+  seen: balls on straight posts in a flat plate; the photo has scoops, a raised soft edge and an arm from every bead
+  cause: the plate was drawn as one flat face and the beads put on it
+  cure: scallop.carve on the seats' surface, its face taken as a height map into the same distance field as the arms, so that every joint gets its fillet
+  proof: photo and render side by side at 1:1, no coarse turn, no nick, no thin metal refused
+  element: motif.scroll
+  piece: rg158
+- what: a pointed end was an upright blade
+  seen: 0.05 wide and 0.9 high at the finger, two judges out of three named it first
+  cause: a plate's outline ran into a sharp corner over its whole thickness
+  cure: round every convex corner of the outline (buffer in, buffer out), roll the lower edge there, move the corner out so that the tip ends where the photo's does
+  proof: edge.feather passes, tip radius 0.16
+  element: shank.crossover
+  piece: rg158
+- what: a strut closed the opening beside it, refused by the full sign-off after every quick check had passed
+  seen: 0.48 of the photo's opening
+  cause: a flat strut 0.42 wide and 0.44 deep, drawn straight out from the finger, looks 0.56 wide from the photo's camera
+  cure: a round bar shows its true width from every side; the ribbon's rim narrower only over the stones beside the opening
+  proof: openings.compare without a problem, 0.76 of the photo's
+  element: gallery.bridge
+  piece: rg158
+- what: beads drawn as small as the photo's do not hold the stones
+  seen: plain round beads of 0.28 and 0.30 left 150 to 360 degrees of a girdle bare (limit 150)
+  cause: a small ball reaches over the girdle on too short a stretch
+  cure: draw what the beading tool leaves, a small round grain on a low foot pressed over the girdle; cast pin and set bead with the same gold
+  proof: all six stones held, 134 to 148 degrees; set minus cast 0.0001 mm3
+  element: motif.scroll
+  piece: rg158
+- what: a carved border looked lumpy from the photo's camera
+  seen: bumps along the ribbon's outline beside every stone
+  cause: the border's height followed the room beside each stone, and the outline seen is its upper edge
+  cure: one height all round; only the scallops go down
+  proof: smooth outline in the enlarged crop
+  element: motif.scroll
+  piece: rg158
+- what: judge saw broken crescents, pits and torn little edges round the stones
+  seen: edges that break off and start again above every stone, as cast and as set
+  cause: several round cutters grazed one soft face at nearly the same height, so every cut ran out in a fringe
+  cure: one exact cutter per stone, its outer line one closed curve, a single arc above and below the stone, and a steep wall at the border
+  proof: no wall under 0.25 in the delivered files, narrowest cut 0.16 mm, calm in the enlarged crop
+  element: setting.bead
+  piece: rg158
+- what: the lighter weight alone failed the detail gate
+  seen: turn p95 5.66 degrees over 5.0, all along a channel 0.7 mm wide
+  cause: a channel this small drawn by the grid turns 90 degrees in two or three facets
+  cure: cut it exactly after the grid, in steps under 0.05 mm across
+  proof: turn 4.35, both weights signed
+  element: motif.scroll
+  piece: rg158

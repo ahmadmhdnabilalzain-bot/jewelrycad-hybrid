@@ -104,6 +104,7 @@ class Plan:
     y_base: tuple  # base leaf (low, high)
     guide: tuple | None  # guide bar (low, high)
     grown: tuple  # notes on sizes raised above the request
+    deck: float  # metal over the tongue's room: the wall, or more where stones are set on the box
 
     @property
     def arm(self) -> float:
@@ -127,7 +128,7 @@ class Plan:
 
     @property
     def z_blade(self) -> tuple:
-        return self.wall + CLEARANCE, self.H - self.wall - CLEARANCE
+        return self.wall + CLEARANCE, self.H - self.deck - CLEARANCE
 
     def slot_end(self) -> float:
         return self.x_cover - self.wall - CLEARANCE - FOLD_T
@@ -167,7 +168,7 @@ def spring_length(karat: int = 18) -> float:
 
 
 def plan(width: float, karat: int = 18, length: float | None = None, height: float | None = None,
-         made: bool = False) -> Plan:
+         made: bool = False, deck: float | None = None) -> Plan:
     """Sizes for a clasp `width` across. Designer ratios (findings.RULES) unless given; width and height grow, with a
     note, when the spring does not fit; the default length is at least spring_length()."""
     wall, lip = F.karat_value(F.RULES["box_wall"], "flat", karat), F.karat_value(LIP_T, "flat", karat)
@@ -207,12 +208,14 @@ def plan(width: float, karat: int = 18, length: float | None = None, height: flo
             low = -W / 2 + wall + CLEARANCE  # the wall moved out: left behind, the tongue slid sideways off its catch
             guide = (low, low + GUIDE_MIN)
     top = W / 2 - wall - stack(flex)
-    return Plan(W, H, L, wall, lip, flex, W / 2 - wall - CLEARANCE - PRESS, (top - t_base, top), guide, tuple(grown))
+    deck = max(deck or wall, wall)
+    H += deck - wall  # a thicker deck goes on top: the tongue's room keeps its height
+    return Plan(W, H, L, wall, lip, flex, W / 2 - wall - CLEARANCE - PRESS, (top - t_base, top), guide, tuple(grown), deck)
 
 
 def _box_solid(p: Plan) -> tuple[m3d.Manifold, m3d.Manifold]:
     """(box, its empty inside)."""
-    yw, z = p.W / 2 - p.wall, (p.wall, p.H - p.wall)
+    yw, z = p.W / 2 - p.wall, (p.wall, p.H - p.deck)
     inside = union([box((p.wall, p.L - p.lip), (-yw, yw), z),
                     box((p.L - p.lip - 0.01, p.L + 1), (-yw, p.y_lip), z),
                     box((p.x_free - NECK_X - CLEARANCE, p.L + 1), (p.y_lip - 0.01, p.W / 2 + 1),
@@ -237,7 +240,7 @@ def _button(p: Plan, pressed: bool) -> m3d.Manifold:
     y_pad = p.W / 2 + PRESS + 1.5 * PRESS_CLEAR
     neck = box((p.x_free - NECK_X, p.x_free), (y_free - LEAF_T / 2, y_pad + 0.1), (z0, z0 + NECK_Z))
     r = 0.5
-    face = m3d.CrossSection.square([PAD[0] - 2 * r, p.H - 0.6 - 2 * r]).offset(r, m3d.JoinType.Round, 2.0, 48)
+    face = m3d.CrossSection.square([PAD[0] - 2 * r, p.H - (p.deck - p.wall) - 0.6 - 2 * r]).offset(r, m3d.JoinType.Round, 2.0, 48)
     pad = face.extrude(PAD[1]).rotate([90, 0, 0]).translate([p.x_free - PAD[0] + r, y_pad + PAD[1], 0.3 + r])
     out = neck + pad
     if not pressed:
@@ -291,9 +294,9 @@ class ClaspSolids:
 
 
 def clasp_solids(width: float, karat: int = 18, length: float | None = None, height: float | None = None,
-                 made: bool = False) -> ClaspSolids:
+                 made: bool = False, deck: float | None = None) -> ClaspSolids:
     """The one clasp geometry: joints.box_clasp and findings.box_clasp are both made from it."""
-    p = plan(width, karat, length, height, made)
+    p = plan(width, karat, length, height, made, deck)
     shell, inside = _box_solid(p)
     notes = list(p.grown)
     limit = strain_limit(karat)
@@ -395,13 +398,13 @@ def _keepouts(p: Plan, inside: m3d.Manifold, curved) -> dict:
 
 
 def box_clasp(width: float, karat: int = 18, length: float | None = None, height: float | None = None,
-              safety: bool = True, swing_radius: float | None = None, made: bool = False) -> Joint:
+              safety: bool = True, swing_radius: float | None = None, made: bool = False, deck: float | None = None) -> Joint:
     """Box clasp `width` across (length along the pull and height by the designer ratios). Side a is the box, b the
     tongue; the origin is the middle of the mouth. The button is on the -X side, the safety lever on the +X side.
     `swing_radius`: the clasp follows a circle of this radius (hinge axis to the clasp's wrist face), so that it opens
     by turning about the hinge of a bangle instead of sliding straight.
     `made`: the tongue's spring is a body of its own, not cast: bent from sheet and soldered to its cast plate."""
-    s = clasp_solids(width, karat, length, height, made)
+    s = clasp_solids(width, karat, length, height, made, deck)
     p, curve = s.plan, _bend(s.plan, swing_radius)
 
     def curved(m):

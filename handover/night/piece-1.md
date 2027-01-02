@@ -32,7 +32,8 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 31. MENDED. `setter.room` took gold pressed onto a stone all round (`as_set`) for one claw and put the tool on the ribs; now every 15 degrees.
 33. MENDED. Two studs declared 'as built' were told to hang moving parts, solder and fit posts after the stones; a pair's two castings are not joined (`split`).
 32. Open: `flow` follows the skin only: the ring round a pocket reads as fed through the stone's lip (severe), though from outside it is fed.
-## (b) Minutes
+34. Open, for the seat session: `claws.press` (1c0d9bac) on the pendant gives one body, but `check_as_set` refuses it: 8.68 mm3 moved away from the stones (limit 0.05). Kept the drawn set state.
+## (b) Minutes (one sign-off for both weights: N6 25, met447021 35 to 45)
 | UTC | Step | Minutes |
 |---|---|---|
 | 17:49 | baseline of the old builds, photos read, lens and poses fitted | 17 |
@@ -44,16 +45,15 @@ State and next steps are at the end. Times UTC, 30 and 31 Dec 2026, 4 cores.
 | 07:40 | N6: judges' five spots, beside the pendant | 200 |
 | 11:00 | faults 24, 25, 27 mended, each with a planted fault | 150 |
 | 14:40 | met447021 second form: fault 26, stones and collar traced, five looks, trial passed, signed; refused on the newer tip, fault 29, signed again | 330 |
+| 06:30 | met447021 fourth form: two cards, stones, collar, backs, five looks, not signed | 75 |
+| 08:30 | met447021: joined list (openings, collar, leaves, setter's room), three Turkish candidates | 90 |
+| 11:20 | met447021: collar 0.15 deep, lip fuller, `claws.press` tried twice, signed (8 min standard, 50 light), pictures, 444653 read | 190 |
+| 15:05 | met447021: both cards in one build (collar, hold, ribs, loop, plates, bulb), lead's look, signed once (30 min both weights) | 185 |
+| 18:10 | met447021: neck straight to the leaf's rim (4 tries, the back's transition), 3 stones up, signed (28 min both weights) | 95 |
 | 22:10 | met447021 third form: hold, trays, ruby, setter's check, five looks, signed twice; N6's bench line, signed again | 230 |
 
-One sign-off for both weights: N6 25 minutes, met447021 35 to 45 beside other work.
 ## State
-met447021 (10.339 / 9.225 g, 18k yellow, shape 2314f2513252f2be): THIRD form, signed in both weights from an empty folder. Judge-1 on the second form:
-SAME PIECE yes, LUXURY not yet, the nine flat stones not held (6 to 69 % of their edge). Now 100 % at all 16 (`bench.held`), least height 0.29 over a
-flat stone's edge, on the sheet stone by stone. No second line in the trays; ruby at 4 o'clock without its gap; ring 0.2 off the eye. RISKY 30 -> 4. Light: 10 of 10 printers (was 9).
-Not done or not proven: likeness is for the judges; heights are ours. Pusher's room 0.02 (light 0.01) at the ruby at 12, 0.04 and 0.05 at petals 6 and 7,
-all against the collar, where the photo has them touching (the graver has 0.11, light 0.10); the judge asked for 0.15. The light one still reads 1 severe mass (32). With the
-gold pressed over, the flat stones show smaller than in the photo, most at 9 o'clock and in the bud.
-N6 (1.697 / 1.653 g): three judges YES/YES, finished. Bench lines and `castings='as built'` (one file a stud, posts bought) added since; shape unchanged.
-N5 is STOPPED by the lead: no form rounds, pictures, example or proof use. Only general rules live on.
-Next: the judges look at the third form. An undeclared pocket under a stone is told now (`bench.under_stone`, table in `piece-1-rooms.md`).
+met447021: SIGNED 1 Jan 18:00 in both weights, 9.842 / 8.736 g (shape 1bc47e5d3c9a17d8, rules d82505c5973b). Judges 5, 6, 7: same piece, luxury, both weights; judge-7's last point (neck) is done here, not judged yet.
+Neck 2.7 mm wide straight down, clear corner; nothing outside it moved over 0.08 mm. Written STLs: closed, one body, no bad edge or empty face, nothing under 0.5 mm, gold higher than every stone's edge. Set: 0.15 mm over the large stone, 0.06 over the small; passes the lean limit of 07d7e842. Visible 95 to 106 %. Heavy masses: standard 6 mild, light 1 severe, on the sheets. `sheet.jpg`, `close.jpg` show this shape.
+met444653 (hinged bracelet, six plates): photo links and outline in its folder, read, NOT built; the lead's yes comes first. Its line in `image_sources.tsv` comes with its first picture.
+N6 (1.697 / 1.653 g): three judges YES/YES, finished. N5 is STOPPED by the lead: no form rounds, pictures, example or proof use.
