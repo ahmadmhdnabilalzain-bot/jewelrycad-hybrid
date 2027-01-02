@@ -2,13 +2,24 @@
 
 **What stands.** Signed in both weights, b33cf4f7, built on the lead's tip 5409f8ba: 56.65 and 50.45 g, nothing failing. Casters 10 of 10. Printers: halves 9 and 9 of 10, light 10 and 5. Proven on the written files, both weights: one closed body each, a straight 0.8 mm wire passes the hinge, 90 degrees free, mouth 69.1 mm, pin keyed, ball unscrews. No hole where the photo has metal. Details: NOTES.md; how it is made: making.yaml.
 
-**Judge-5 on b33cf4f7 (2027-01-02, from the lead, word for word): both weights SAME PIECE yes, LUXURY no.**
-STILL main: HORN about twice as wide as the photo's narrow S-roll, hides the brow: halve its width on both heads. OPENINGS: length 2.6 to 2.7 and the 0.7 between neighbours match; the two long ends still blunt and round, taper them to a narrow tip. STILL minor: nostril shallow; open scoops at both outer sides of the hinge, closed in the photo.
-NEW: walls of the openings fluted all the way through, as if milled: smooth them. Light: 0.39 mm at (-2.3, 29.5, 0.7), left mouth's edge by the clasp, 0.47 mm2 under 0.4: to 0.5 (standard 0.44 near there). Clasp tube wall 0.49 all round: to 0.55. Sheet: break 4 mm of 80 to 100 degree edge at the hinge dish and 6.6 mm on the wrist side by the hinge with a file.
-GONE: pin turning with its ball, ringed disc, ear rays, hinge width. ACCEPT: forehead scales. Hoop under 0.5: 3 mm2, was 48. Gaps 0.30 at clasp and hinge a little loose: fit at the bench.
+**Judges on b33cf4f7 (2027-01-02): judge-5 and judge-3 both say, for both weights, SAME PIECE yes, LUXURY not yet. One joint list (from the lead).** Left/right = the build, seen from the front (the front museum photo 15_95_33_2 is mirrored against it).
+
+MUST
+1. CROWN, both heads: fields upside down. Photo: fine scales in the upper hollow right under the long leaf, loose diamond punch marks low near the lower leaf; ours the other way round: swap. (Judge-5 accepts the forehead scales, judge-3 wants the fields swapped: the lead decides, swap.)
+2. NET: four-pointed stars with soft scallops; ours narrower with small teeth that run through the whole thickness: walls smooth, scallops fewer and softer, hole body back to about 0.95 (now 0.80, bars 0.81, open 48 %). Judge-5: length 2.6 to 2.7 and the 0.7 between neighbours match; the two long ends still blunt and round, taper them to a narrow tip; walls fluted all the way through, as if milled: smooth them.
+3. MUZZLES: the rolled comma as a round proud boss of its own above the plate, both heads.
+4. HORN about twice as wide as the photo's narrow S-roll, hides the brow: halve its width on both heads.
+5. Light: 0.39 mm at (-2.3, 29.5, 0.7), left mouth's edge by the clasp, 0.47 mm2 under 0.4: to 0.5 (standard 0.44 near there). Clasp tube wall 0.49 all round: to 0.55.
+
+SHOULD
+- Left long leaf's tip cut off sharply. Square nick of 0.6 at the end of the left lower leaf filled. Wavy edge at the left snout gap. Left nose ring small, round, raised like the right one.
+- Point of the hinge dish broken. Hinge side scoops (both outer sides) closed, as in the photo. Nostril deeper.
+- Sheet: break 4 mm of 80 to 100 degree edge at the hinge dish and 6.6 mm on the wrist side by the hinge with a file.
+
+GONE: pin turning with its ball, ringed disc, ear rays, hinge width, pegs, V cut. ACCEPT: scale size, net up to the hinge gap, clasp and hinge sound (75 degrees, 90 by judge-5). Hoop under 0.5: 3 mm2, was 48. Gaps 0.30 at clasp and hinge a little loose: fit at the bench.
 
 **Open**
-1. Judge-5's points above. Judge-3's re-check and a first reading by judge-7 may follow, on the lead's page.
+1. The joint list above. A first reading by judge-7 may follow, on the lead's page.
 2. A corner of about 0.3 mm where the dish of the hinge's pin cuts the tube's skin (closure.jpg, right, left of the pin's head). Place: `hinge_sides`, the dish.
 3. In close-ups the openings' walls look ribbed: the drawing's sides are 0.045 mm (`SIDE` in build.py), turning 8 degrees in the middle case. I took them for too fine to stand in the metal; judge-5 reads them as a fault, and that counts. Smaller sides cost facets (2.7 million now).
 4. Light weight: a detail of 0.11 mm at (20.1, 22.5, 3.4) keeps 4 printers away. Not looked at.
