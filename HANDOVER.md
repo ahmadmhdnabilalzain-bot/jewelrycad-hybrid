@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Refreshed 2 January 2027, 01:07 UTC, when the founder moved the work to another account.** That account has none of this one's memories, chats, sub sessions, machines or connected keys.
+**Refreshed 2 January 2027, 01:31 UTC, when the founder moved the work to another account.** That account has none of this one's memories, chats, sub sessions, machines or connected keys.
 Everything needed is in two places:
 
 1. **This repository** (public), branch `claude/eloquent-mccarthy-i5h0l3`.
@@ -60,13 +60,13 @@ and the 60 sealed photos have not been tried.
 
 ## 3. Where the code stands
 
-**The one branch that counts: `claude/eloquent-mccarthy-i5h0l3`** (draft pull request [#548](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/548)). `main` is far behind and waits for step 9 of section 5.
+**The one branch that counts: `claude/eloquent-mccarthy-i5h0l3`** (draft pull request [#548](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/pull/548)). `main` is far behind and waits for step 8 of section 5.
 
 **Package 4 is in and pushed** (code tip `cb3fe36ef`): the light versions keep a smooth band, casting notes, the workshop steps of the working guide, griffin 8ac9de12 in two weights, ring rg158 recorded, the pin check, three bracelet tests split.
 Tested here on exactly that code, all green: the quick checks, pool gaps, knowledge maps, ornament, wax, light versions, castability, walls, launch gate, kinds, bracelets, documents.
 
 **GitHub CI.** Run [53208228601](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/53208228601), on the code BEFORE package 4: 76 of 80 shards green; shards 20, 21, 35 and 61 red, each explained in the comment of #548 and mended in package 4.
-Run [[exited](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/[exited), on package 4, was started on 2 January at 01:06 UTC and needs about 3 hours: **read it first** (section 9 says how to start another). `test_kinds_way_in_c` took 1768 s beside other jobs and its limit is 1500 alone: watch it.
+Run [53227260389](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/53227260389), on package 4, was started on 2 January at 01:06 UTC and needs 3 hours or more (GitHub queues it): **read it first** (section 9 says how to start another). `test_kinds_way_in_c` took 1768 s beside other jobs and its limit is 1500 alone: watch it.
 
 ### Package 5: still to merge, in this order
 
@@ -81,10 +81,10 @@ Merge each into a detached worktree, run what it touches (section 9), push only 
 | 5 | `claude/night-piece-5` | `0f2c4b2e` | owl signed | the ring and N7 on it are unfinished: take the owl and tools only |
 | 6 | `claude/night-griffin` | `97cd5bc5`, `8378ae8c` | notes | the clay after them is unfinished |
 | 7 | `claude/night-piece-4` | tip, once signed | parrot, bracelet, thinner memory in signing | `engine/bench/split.py`, `engine/bench/test_nicks.py`; then `lead_handover/tools/tp_patch.py` for two old bracelet tests (#130); run test_bangle_signoff, test_split, test_bench_versions |
-| 8 | `claude/night-piece-6` | tools only `2f549734` | tools from the sunflower | the sunflower is unsigned |
+| 8 | `claude/night-piece-6` | tools only: `2f549734`, `ef24d064` | less memory, `valleys.py` no longer stops on a stretch without metal (with a test) | the sunflower is unsigned |
 | 9 | `claude/night-piece-7` | after the seal's reader and the earring's rebuild | earring, seal | `engine/bench/traced.py` |
 | 10 | `claude/night-ram` | only `eea3d341` | ram signed there | the clay after it builds ANOTHER piece than the record; `agent/skills/animal_heads.md`, `tools/image_sources.tsv` |
-| 11 | `claude/night-piece-8` | `42920cbc` and later | photo list, r1, scrollband, r3 | none |
+| 11 | `claude/night-piece-8` | `42920cbc`; the rest once signed | photo list, r1, scrollband, r3 | none |
 | 12 | `claude/night-piece-2` | once signed | ruby bangle r5 | none |
 
 Left as they are, only records: `night-ai-reader`, `night-ai-reader-2`, `night-freeform`. `night-checks2` is mostly in by another way; compare `tools/sign_record.py` before closing it.
@@ -146,20 +146,21 @@ Every branch begins with `claude/`; each piece has a `NEXT.md` in `agent/pieces/
 
 | Piece | Branch, commit | State | Next |
 |---|---|---|---|
-| Gulf kada met446732 | night-piece-3, `b33cf4f7` | signed, 56.65 and 50.45 g. judge-5 again: same piece yes, luxury no. Clasp solved | horn half as wide on both heads; long ends of the openings tapered; openings smooth inside; light 0.39 at the left mouth to 0.5; clasp tube to 0.55; hinge scoops closed |
+| Gulf kada met446732 | night-piece-3, `b33cf4f7` | signed, 56.65 and 50.45 g. judge-3 and judge-5 on this commit: same piece yes, luxury not yet, both weights. Clasp and hinge sound | joint list in its `NEXT.md`: scales and punch marks on the crown swapped (they are upside down); openings smooth inside and a little wider; the comma at the muzzle a round boss; horn half as wide; light 0.39 to 0.5; clasp tube to 0.55. Then sign, close both cards, one fresh judge |
 | Gulf armlet met451447 | night-piece-3, tip (**may have moved**) | about 316 and 302 g; the signing ran on alone until about 03:10 UTC and pushes itself. `sign_off.json` may still be the OLD form `653c786a` | read or redo the signing; pictures; judge-5's card 31d7f239 |
-| Owl earring met238030 | night-piece-5, `0f2c4b2e` | signed, 23.115 and 20.953 g; 10 of 10 casters, 3 of 10 wax printers; wall 0.405 against 0.40: nothing there may get thinner | test_handed_over; two judges; white band of the eye thinner (colour only) |
-| Seljuk ring met450957 | night-piece-5, `fa1f17af` | not signed, 26.93 and 25.74 g, form accepted by the lead | cap folds deeper, chin narrower, two fields fuller; surface turns 14.0 and 13.7 degrees against 5 in the plate, cause first (suspect `SIMPLIFY_MM`); then sign |
+| Owl brooch met238030 | night-piece-5, `0f2c4b2e` | signed, 23.115 and 20.953 g. **judge-2 on exactly this commit, signed again by the judge: same piece yes, luxury yes, both weights; nothing must change.** 10 of 10 casters, 3 of 10 wax printers; wall 0.405 against 0.40: nothing there may get thinner | **nearest to finished:** one fresh judge (the full card), test_handed_over and test_handed_over_folder_2 (40 minutes), then record it. Optional: the plain ring behind the eye shells scalloped, ear grains less even, white band of the eye thinner (colour only). Nobody has bent the setting lip yet: trial on a spare stone first |
+| Ring with two heads met450957 | night-piece-5, `21ffe820` | not signed, 26.93 and 25.74 g, form accepted by the lead | cap folds deeper, chin narrower, two fields fuller; surface turns 14.0 and 13.7 degrees against 5 in the plate, cause first (suspect `SIMPLIFY_MM`); then sign |
 | N7 | night-piece-5 | not begun; questions in `handover/night/piece-5.md` | as its page says |
 | Parrot pendant rehearsal_r2 | night-piece-4, `b0d4e26b` (**may have moved**) | form accepted; light proven alone; signing of both weights until about 02:25 UTC, pushes itself | read or redo it (75 min); making.yaml from the draft in `handover/night/piece-4/`; two judges |
 | Bracelet glbr0031 | night-piece-4 | standard signs twice, 27.21 g; the light one was killed for memory, mended in `3e4ee4f0`, not run since | sign alone, 85 min, 13 GB; making.yaml. Its photo has no licence: no new picture of it |
-| Ruby bangle rehearsal_r5 | night-piece-2, `566e617e` (**may have moved**) | not signed; standard castings pass the walls | light version, sign, pictures with grams before and after, two judges |
-| Sunflower | night-piece-6, `4e525ecb` | drawn, not signed; groups accepted except petals, seed head, buds | whole build and all checks alone, then crops; `sign_off.json` is of an old form |
+| Ruby bangle rehearsal_r5 | night-piece-2, `85eb0a3a` | not signed and **not castable as it stands**: the front casting wants 22 feeders, limit 16 (the old form 11), by one of the last changes. Standard 92.82 g, before the lead's six points 90.4; walls, closures, setting pass; the light one not built in this form | find the hot spots (suspects: closed beds under the stones, floors under the heads), core from behind out of sight; `full_check.py` on both weights, over an hour each, 10 GB, alone; sign; pictures and grams to the founder; two judges |
+| rehearsal_r4, r6 | night-piece-2 | r4: last changes never built or tested; r6 not begun; both in r5's NEXT.md | as written there |
+| Sunflower | night-piece-6, `afd2a962` | not signed. Whole ring built once: one tight body, 7.068 g, no loose part. Refused: a hollow wall of 0.21 to 0.25 over 1.0 mm2 (0.50 asked), place not found | build alone (28 min, 10.8 GB) with all checks, find and thicken that wall; slots and the V cut inside; crops to the lead; `sign_off.json` is of an old form |
 | Gulf earring met451068 | night-piece-7 | not signed. Hook decided: its own straight 1.0 mm wire, wound with 15 turns of a twisted 0.37 mm wire (1.74 wide), set 2 mm deep in the ball's neck, wall over 0.5, ring 13.8 across; not cast | the joint list of three judges (cards), then sign |
 | Seal met453205 | night-piece-7, shape of `e4dc2600`, 28.69 g | complete but not signed: nobody has read the Arabic. Sheet with 16 questions is done; number 16 is a gap of 0.1 mm to be looked at | a reader of old Arabic (section 12), then sign |
 | Ring rehearsal_r1 | night-piece-8 | finished and recorded | none |
-| Scrollband ring | night-piece-8 | last judged `a03d5b64`: same piece yes, luxury no (thin webs on the floor, posts cast as crescents) | close the cards, sign, new sheet to the founder |
-| Ring rehearsal_r3 | night-piece-8 | judge-7's six points open | close them, sign, two judges |
+| Scrollband ring | night-piece-8, `eeb6e1ae` (metal of `ae7719d0`) | form accepted by the lead on 2 January, 9.642 and 9.552 g, all piece tests and gates green; not signed | the long leaf's free tip to a point (`WING['leaf']` in `carving.py`); sign both; new sheet with the sapphire lines; two judges; close the cards of a03d5b64. Photo has no licence |
+| Earrings rehearsal_r3 | night-piece-8, `eeb6e1ae` | outline drawn in, 12.156 and 10.816 g the pair, gates green; not signed | the lead looks at the outline; lobes of 3, 5 and 6 mm; loose on its post it still tips too far (the order says so); sign, two judges |
 | Griffin | night-griffin, `cf7b7399`; signed `8ac9de12` | the signed files fail the new hanging check: **do not sell them as they are**. Mended in clay: ledge, eye rings, left ear, ruff | lips, loops on the right neck, brow edges, a nick of 0.047 at the mouth; then sign. `analysis/opus_sculptor_griffin/NEXT.md` |
 | Ram met547771 | night-ram, `cca3eeb6`; signed `eea3d341`, 66.05 g | same piece yes, luxury no. Clay after it unsigned | eyes, step of the hair fringe, left nostril (joint list in NEXT.md); first measure the groove under the bead both ways |
 
