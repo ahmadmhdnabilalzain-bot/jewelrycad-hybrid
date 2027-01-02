@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Refreshed 2 January 2027, 01:48 UTC, when the founder moved the work to another account.** That account has none of this one's memories, chats, sub sessions, machines or connected keys.
+**Refreshed 2 January 2027, 01:50 UTC, when the founder moved the work to another account.** That account has none of this one's memories, chats, sub sessions, machines or connected keys.
 Everything needed is in two places:
 
 1. **This repository** (public), branch `claude/eloquent-mccarthy-i5h0l3`.
@@ -157,7 +157,7 @@ Every branch begins with `claude/`; each piece has a `NEXT.md` in `agent/pieces/
 | Owl brooch met238030 | night-piece-5, `0f2c4b2e` | signed, 23.115 and 20.953 g. **judge-2 on exactly this commit, signed again by the judge: same piece yes, luxury yes, both weights; nothing must change.** 10 of 10 casters, 3 of 10 wax printers; wall 0.405 against 0.40: nothing there may get thinner | **nearest to finished:** one fresh judge (the full card), test_handed_over and test_handed_over_folder_2 (40 minutes), then record it. Optional: the plain ring behind the eye shells scalloped, ear grains less even, white band of the eye thinner (colour only). Nobody has bent the setting lip yet: trial on a spare stone first |
 | Ring with two heads met450957 | night-piece-5, `21ffe820` | not signed, 26.93 and 25.74 g, form accepted by the lead | cap folds deeper, chin narrower, two fields fuller; surface turns 14.0 and 13.7 degrees against 5 in the plate, cause first (suspect `SIMPLIFY_MM`); then sign |
 | N7 | night-piece-5 | not begun; questions in `handover/night/piece-5.md` | as its page says |
-| Parrot pendant rehearsal_r2 | night-piece-4, `b0d4e26b` (**may have moved**) | form accepted; light proven alone; signing of both weights until about 02:25 UTC, pushes itself | read or redo it (75 min); making.yaml from the draft in `handover/night/piece-4/`; two judges |
+| Parrot pendant rehearsal_r2 | night-piece-4, `1f7c8d6c` | form accepted; **signing refused** on 2 January for one thing: the standard weight's facets turn 6.14 degrees (limit 5), most likely the floor of the hollow behind the big pearl, not visible. Standard 16.71 g cast, 17.58 g of gold. The light one passed that gate alone (4.53), not signed. 2 of 10 printers take the standard bird (V cut of 0.06 at [3.03, -0.7, 4.03]) | mend the hollow's floor; `pre.py` on BOTH weights (15 min each); sign (75 min); making.yaml from the draft in `handover/night/piece-4/`; two judges. Its `NEXT.md` has it all |
 | Bracelet glbr0031 | night-piece-4 | standard signs twice, 27.21 g; the light one was killed for memory, mended in `3e4ee4f0`, not run since | sign alone, 85 min, 13 GB; making.yaml. Its photo has no licence: no new picture of it |
 | Ruby bangle rehearsal_r5 | night-piece-2, `85eb0a3a` | not signed and **not castable as it stands**: the front casting wants 22 feeders, limit 16 (the old form 11), by one of the last changes. Standard 92.82 g, before the lead's six points 90.4; walls, closures, setting pass; the light one not built in this form | find the hot spots (suspects: closed beds under the stones, floors under the heads), core from behind out of sight; `full_check.py` on both weights, over an hour each, 10 GB, alone; sign; pictures and grams to the founder; two judges |
 | rehearsal_r4, r6 | night-piece-2 | r4: last changes never built or tested; r6 not begun; both in r5's NEXT.md | as written there |
@@ -313,7 +313,7 @@ Messages get lost now and then: ask for one line of receipt on a long list. Arch
 
 | What | What to do |
 |---|---|
-| Sub sessions | not needed: branches, `NEXT.md` and cards are the record. A few signings were still running and push by themselves (section 6) |
+| Sub sessions | not needed: branches, `NEXT.md` and cards are the record. One signing was still running and pushes by itself: the armlet (section 6) |
 | Memories, lead's tools, judges' cards, all messages of the founder | in `lead_handover/` (private) |
 | The founder's 13 test photos | 2 rings in `test_photos/` (private); ask for the other 11 only at step 13 |
 | Keys (Runpod, Google, Tripo) | the founder saves them in the new environment when a step needs them |
