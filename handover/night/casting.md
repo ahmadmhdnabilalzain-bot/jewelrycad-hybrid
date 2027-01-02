@@ -39,7 +39,13 @@ sunflower, panther, rehearsal_r2, met446732, rg158 (`edge.feather`, 0.01 to 0.07
   Most of the time is `thin metal` (406 to 481 s on 2.6 to 3.4 M faces).
 - TODO (lead, after nicks and re-measure): earrings: say the sideways turn on the post too, as a remark over ~5 deg.
 
+## Handed over 2027-01-02 (work moved to another account)
+- OPEN: second look takes 165-190 s on met238030 light (limit asked: 20 s); its answers checked 3 times, not 20.
+- `test_known_refused`: sunflower now passes edge.feather on the merged tip (its line has since left the list).
+- Flat 36 mm plate 0.2 thick: analyse peaks 5.65 GB (294 s); the second look adds 81 s, no higher peak.
+
 ## Traps
+- `test_ci_shards` and other `tools/` tests must run without `-P`.
 - `wall.hollow` on a designer ring refuses many (0.02 to 0.40 at bores). Never point it at one.
 - A surface sample rarely lands on a hole's axis or a thin fin: re-centre, and sample fins at 0.05. A test hollow must be drained, or `voids` does the refusing. `manifold.ray_cast`: long rays in 0.5 mm steps.
 - Manifold's `batch_hull` differs run to run; Qhull for posts that must come out the same (rg154).
