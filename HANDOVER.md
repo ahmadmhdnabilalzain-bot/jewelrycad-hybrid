@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Refreshed 2 January 2027, 01:43 UTC, when the founder moved the work to another account.** That account has none of this one's memories, chats, sub sessions, machines or connected keys.
+**Refreshed 2 January 2027, 01:48 UTC, when the founder moved the work to another account.** That account has none of this one's memories, chats, sub sessions, machines or connected keys.
 Everything needed is in two places:
 
 1. **This repository** (public), branch `claude/eloquent-mccarthy-i5h0l3`.
@@ -97,11 +97,12 @@ Left as they are, only records: `night-ai-reader`, `night-ai-reader-2`, `night-f
 **Holes in the checks, to close before the final rebuild of all pieces:**
 
 - **The wall measure counts a neighbour's metal.** `engine/castability.local_thickness`, called on several castings with a small play between them, sums the metal of both: a wall of 0.8 read 1.9. So walls beside a play were judged too thick.
-  Each casting has to be measured alone, also in `skin_samples`, `thickness_field` and `without_paper`. Done when a 0.8 plate beside another body reads under 1.0 at gaps of 0.05, 0.10, 0.20 and 0.30. **Then every signed piece of several parts must be checked again.** **Draft of the mend: `claude/night-reds`, `289ff8cd` (WIP, on top of package 4; 20 lines in `engine/castability.py`, one new test).** `local_thickness` takes a label of the body per sample, and a ball counts only for its own body. Proof on a plate of 0.8 beside a thick block, play none/0.05/0.10/0.20/0.30: before 0.828/2.408/2.408/2.408/0.829, now 0.828/0.827/0.836/0.829/0.829. The lead has read the change, not run it. Still to do before the merge:
-1. every test of walls, castability, split and sign-off (see the test lines below);
-2. one question: where a caller hands in parts of ONE casting as several overlapping bodies, each part is now measured alone; check that no caller does;
-3. `cage.py` calls the measure without labels;
-4. then sign every recorded piece of several parts again: kada, owl, griffin, bracelets. A wall that passed only by its neighbour's metal will be refused, and that is right.
+  Each casting has to be measured alone, also in `skin_samples`, `thickness_field` and `without_paper`. Done when a 0.8 plate beside another body reads under 1.0 at gaps of 0.05, 0.10, 0.20 and 0.30. **Then every signed piece of several parts must be checked again.** **Draft of the mend: `claude/night-reds`, `289ff8cd` (WIP, on top of package 4; 20 lines in `engine/castability.py`, one new test).** `local_thickness` takes a label of the body per sample, and a ball counts only for its own body. Proof on a plate of 0.8 beside a thick block, play none/0.05/0.10/0.20/0.30: before 0.828/2.408/2.408/2.408/0.829, now 0.828/0.827/0.836/0.829/0.829. The lead has read the change, not run it.
+  - Green on it: split_rest, thickness_memory, core_scoop, true_walls, thin_patch, crevices, shells, launch_gate.
+  - No verdict (ran out of time): castability, lighten, quick_check. Not run: split, seat_detect, verify, inlays_pair, jeweller_c, known_refused, fine_detail, bangle, box_clasp. **All of these before the merge**; no more than three heavy ones at a time, bangle and clasp alone.
+  - Check that no caller hands in parts of ONE casting as several overlapping bodies (each is now measured alone); `cage.py` still calls without labels.
+  - Then sign every recorded piece of several parts again: kada, owl, griffin, bracelets. A wall that passed only by its neighbour's metal will be refused, and that is right.
+- **`test_handed_over_folder_2` answered "no catalogue renders" in that session, on the code before this mend.** Cause not proven; most likely Blender was missing in its worktree (`bash render/setup.sh`). Run it once where Blender is set up, and read shard results in CI.
 - **Feeders are counted for the whole piece** in the quick check where they belong to one casting.
 - **A square or hexagonal post** that fits several ways reads "located" in the working guide.
 - **Working guide:** where gates and feeders go is not marked on the parts; grams of 21k gold per gram of wax has no source; total time and a picture "polish / leave alone" are missing; brand names of machines and cleaners still stand in the steps (give them neutral names in `knowledge/expert/workshop_process/steps.yaml`);
