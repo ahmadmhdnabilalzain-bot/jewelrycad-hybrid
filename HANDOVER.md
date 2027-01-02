@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Refreshed 2 January 2027, 04:06 UTC, when the founder moved the work to another account.** That account has none of this one's memories, chats, sub sessions, machines or connected keys.
+**Refreshed 2 January 2027, 04:20 UTC, when the founder moved the work to another account.** That account has none of this one's memories, chats, sub sessions, machines or connected keys.
 Everything needed is in two places:
 
 1. **This repository** (public), branch `claude/eloquent-mccarthy-i5h0l3`.
@@ -16,7 +16,7 @@ Older detail, only when needed: [HISTORY_2027-01-02](handover/HISTORY_2027-01-02
 2. Check out `claude/eloquent-mccarthy-i5h0l3`; if the new session was given a branch of its own, start that from this tip, not from `main`.
 3. Set up: `uv sync --locked`, then `bash render/setup.sh` (Blender in `render/.venv`). The environment settings (sites, setup script, keys) are in section 9.
 4. Save the founder's rules (section 2 and `lead_handover/memories/`) as memories of the new account.
-5. Look at CI (section 3) and at the branches that were still running when this was written (section 6, marked "may have moved").
+5. Look at CI (section 3).
 6. Start sub sessions, one a row of section 6, each told: branch, hash, `NEXT.md`, `handover/night/RULES.md`, and its pass mark. Then merge package 5.
 7. Tell the founder in a few plain words where it stands and that the sessions are running. They check often whether any session stalls.
 
@@ -105,6 +105,7 @@ Left as they are, only records: `night-ai-reader`, `night-ai-reader-2`, `night-f
   - Check that no caller hands in parts of ONE casting as several overlapping bodies (each is now measured alone); `cage.py` still calls without labels.
   - Then sign every recorded piece of several parts again: kada, owl, griffin, bracelets. A wall that passed only by its neighbour's metal will be refused, and that is right.
 - **`test_handed_over_folder_2` answered "no catalogue renders" in that session, on the code before this mend.** Cause not proven; most likely Blender was missing in its worktree (`bash render/setup.sh`). Run it once where Blender is set up, and read shard results in CI.
+- **Two questions from the armlet's signing, neither tried:** (1) `engine/bench/checklist.py`, `built_differs`: a second analysis runs while the first field (1.8 GB) is still held; `del field` may stand one line higher. (2) `checklist.sign_off` holds the joined piece to the feeder limit although its castings are declared and judged each. Decide that as a casting question; do not loosen the limit to get a piece through.
 - **Feeders are counted for the whole piece** in the quick check where they belong to one casting.
 - **A square or hexagonal post** that fits several ways reads "located" in the working guide.
 - **Working guide:** where gates and feeders go is not marked on the parts; grams of 21k gold per gram of wax has no source; total time and a picture "polish / leave alone" are missing; brand names of machines and cleaners still stand in the steps (give them neutral names in `knowledge/expert/workshop_process/steps.yaml`);
@@ -155,7 +156,7 @@ Every branch begins with `claude/`; each piece has a `NEXT.md` in `agent/pieces/
 | Piece | Branch, commit | State | Next |
 |---|---|---|---|
 | Gulf kada met446732 | night-piece-3, `b33cf4f7` | signed, 56.65 and 50.45 g. judge-3 and judge-5 on this commit: same piece yes, luxury not yet, both weights. Clasp and hinge sound | joint list in its `NEXT.md`: scales and punch marks on the crown swapped (they are upside down); openings smooth inside and a little wider; the comma at the muzzle a round boss; horn half as wide; light 0.39 to 0.5; clasp tube to 0.55. Then sign, close both cards, one fresh judge |
-| Gulf armlet met451447 | night-piece-3, `db91d0f9` (**may have moved**) | about 316 and 302 g, not signed. All four standard castings and all four light ones pass. The signing was killed for memory twice, the second time alone at 13.7 GB just after the standard castings; a third try was running at 02:10 UTC. The build gives a slightly different mesh each time, so finished checks are not reused `sign_off.json` is still the OLD form `653c786a` | make the build give the same mesh twice (a signature counts only then); if the tip has no result: cut the memory of the signing first, or sign on a larger machine (Runpod is allowed); then pictures and judge-5's card 31d7f239 |
+| Gulf armlet met451447 | night-piece-3, `51d4141f` | about 316 and 302 g, **not signed; its signing has ended.** All eight castings pass alone; opens 47 degrees, pins hold. Closed, the front pin's clicking end stands 0.043 mm from the left half and 0.10 from the right: the flow check reads one body and wants 28 feeders (limit 16). The signing was also killed for memory four times (13.65 GB). `sign_off.json` is still the OLD form `653c786a` | in this order: the build must give the same mesh twice; air for the resting front pin, 0.3 between the halves at the back joint, then `opens.py`; memory (section 4); sign; pictures; judge-5's card 31d7f239 |
 | Owl brooch met238030 | night-piece-5, `0f2c4b2e` | signed, 23.115 and 20.953 g. **judge-2 on exactly this commit, signed again by the judge: same piece yes, luxury yes, both weights; nothing must change.** 10 of 10 casters, 3 of 10 wax printers; wall 0.405 against 0.40: nothing there may get thinner | **nearest to finished:** one fresh judge (the full card), test_handed_over and test_handed_over_folder_2 (40 minutes), then record it. Optional: the plain ring behind the eye shells scalloped, ear grains less even, white band of the eye thinner (colour only). Nobody has bent the setting lip yet: trial on a spare stone first |
 | Ring with two heads met450957 | night-piece-5, `21ffe820` | not signed, 26.93 and 25.74 g, form accepted by the lead | cap folds deeper, chin narrower, two fields fuller; surface turns 14.0 and 13.7 degrees against 5 in the plate, cause first (suspect `SIMPLIFY_MM`); then sign |
 | N7 | night-piece-5 | not begun; questions in `handover/night/piece-5.md` | as its page says |
@@ -315,7 +316,7 @@ Messages get lost now and then: ask for one line of receipt on a long list. Arch
 
 | What | What to do |
 |---|---|
-| Sub sessions | not needed: branches, `NEXT.md` and cards are the record. One signing was still running and pushes by itself: the armlet (section 6) |
+| Sub sessions | not needed: branches, `NEXT.md` and cards are the record. All are closed; nothing runs any more |
 | Memories, lead's tools, judges' cards, all messages of the founder | in `lead_handover/` (private) |
 | The founder's 13 test photos | 2 rings in `test_photos/` (private); ask for the other 11 only at step 13 |
 | Keys (Runpod, Google, Tripo) | the founder saves them in the new environment when a step needs them |
