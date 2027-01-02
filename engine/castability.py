@@ -558,15 +558,16 @@ def skin_samples(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap=3.
     meshes = [_canon.canonical(_to_trimesh(b)) for b in bodies]     # the samples follow the face order
     area = sum(float(m.area) for m in meshes)
     coarse = max(coarse, math.sqrt(area / (max_points / 3)))
-    Pc, Nc = [], []
-    for m in meshes:
+    Pc, Nc, Lc = [], [], []
+    for i, m in enumerate(meshes):
         p, n, _ = _sample_mesh(m, np.full(len(m.faces), coarse), rng)
         Pc.append(p)
         Nc.append(n)
+        Lc.append(np.full(len(p), i))
     Pc, Nc = np.concatenate(Pc), np.concatenate(Nc)
     tc = cKDTree(Pc)
     Rc, Cc = shrinking_ball(Pc, Nc, tc, r_cap)
-    Tc = local_thickness(Pc, Cc, Rc, np.full(len(Pc), coarse), tc)
+    Tc = local_thickness(Pc, Cc, Rc, np.full(len(Pc), coarse), tc, body=np.concatenate(Lc))
     P, N, L, S = [], [], [], []
     budget = []
     meshes = [fine_triangles(m) for m in meshes]
@@ -637,7 +638,7 @@ def thickness_field(bodies, fine=0.035, coarse=0.10, max_points=3_000_000, r_cap
     ball sets the thickness (owner)."""
     F, start = skin_samples(bodies, fine, coarse, max_points, r_cap, seed, near)
     R, C = shrinking_ball(F['P'], F['N'], F['tree'], start)
-    T, owner = local_thickness(F['P'], C, R, F['S'], F['tree'], return_owner=True)
+    T, owner = local_thickness(F['P'], C, R, F['S'], F['tree'], return_owner=True, body=F['L'])
     F = {**F, 'T': T, 'R': R, 'C': C, 'owner': owner}
     return {**F, 'hair': _hair_field(F, F.pop('extra'), r_cap)}
 
@@ -719,10 +720,12 @@ def _ball_batches(tree, centres, radii):
         a = b
 
 
-def local_thickness(P, C, R, spacing, tree=None, return_owner=False):
+def local_thickness(P, C, R, spacing, tree=None, return_owner=False, body=None):
     """Section thickness at each sample = 2 × the largest medial ball whose surface passes within
     δ = min(0.5 r, 0.25) of the sample. δ lets edge rounds and square corners read the thickness of the section
-    they belong to; capping it at 0.25 keeps a thin neck next to a thick mass thin."""
+    they belong to; capping it at 0.25 keeps a thin neck next to a thick mass thin.
+    body: a label per sample; a ball then counts only for samples of its own body, so a thin casting does not read its
+    thick neighbour's metal across the play between them."""
     from scipy.spatial import cKDTree
     tree = tree or cKDTree(P)
     T = 2 * R.copy()
@@ -745,6 +748,9 @@ def local_thickness(P, C, R, spacing, tree=None, return_owner=False):
             continue
         js = np.fromiter(itertools.chain.from_iterable(idx), np.int64, int(lens.sum()))
         bi = np.repeat(sel[batch], lens)
+        if body is not None:
+            own = body[js] == body[bi]
+            js, bi = js[own], bi[own]
         np.maximum.at(T, js, 2 * R[bi])
         win = 2 * R[bi] >= T[js]
         owner[js[win]] = bi[win]
@@ -1684,7 +1690,7 @@ def without_paper(F, g, across):
         return F, g
     G = {k: v[keep] for k, v in F.items() if isinstance(v, np.ndarray) and len(v) == len(keep)}
     G['tree'] = cKDTree(G['P'])
-    G['T'], G['owner'] = local_thickness(G['P'], G['C'], G['R'], G['S'], G['tree'], return_owner=True)
+    G['T'], G['owner'] = local_thickness(G['P'], G['C'], G['R'], G['S'], G['tree'], return_owner=True, body=G['L'])
     g = g[keep][:, keep]
     G['cells'] = cell_graph(G, g)
     return G, g

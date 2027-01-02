@@ -310,3 +310,24 @@ print('info out_repaired FAIL (repair defects, §2b):', rep_fail)
 r = subprocess.run([sys.executable, str(CAL / 'proven_floors.py'), '--check'], capture_output=True, text=True)
 assert r.returncode == 0, r.stdout + r.stderr
 print('ok', r.stdout.strip())
+
+
+# a ball counts only for its own body: a thin plate read its thick neighbour's metal across the play between them
+def _plate_and_block(gap):
+    plate = m3.Manifold.cube((0.8, 8, 8), True)
+    if gap is None:
+        return [plate]
+    block = m3.Manifold.cube((2.4, 8, 8), True)
+    block = block.translate((0.4 + gap + 1.2, 0, 0))
+    return [plate, block]
+
+
+_read = {}
+for _gap in (None, 0.05, 0.10, 0.20, 0.30):
+    _F = castability.thickness_field(_plate_and_block(_gap))
+    _F = _F[0] if isinstance(_F, tuple) else _F
+    _T = _F['T'][_F['L'] == 0]
+    _read[_gap] = round(float(_T.max()), 3)
+print('plate reads', _read)
+assert all(v < 1.0 for v in _read.values()), _read
+print('ok a thin plate does not read its neighbour')
