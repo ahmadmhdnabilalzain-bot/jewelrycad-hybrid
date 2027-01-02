@@ -1014,11 +1014,12 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     casts = tuple(plan_cut.parts) if cut else ()
     names = {name: Path(files.get(f'stl_{name}', files['stl'])).name for name, _ in casts or (('piece', None),)}
     record = {'files': files, 'findings': [name for name, _ in (*findings, *worn_parts)], 'remarks': list(remarks)}
-    wrong = [f'making.yaml: {line}' for line in (making_file.problems(making, record) if making else ['there is none'])]
+    weight_of = 'light' if out_dir.name.startswith('lightweight') else 'standard'       # bench.versions' folders
+    wrong = [f'making.yaml: {line}' for line in (making_file.problems(making, record, weight_of) if making else ['there is none'])]
     written_guide = guide.write(
         SimpleNamespace(order=order, metal=metal, parts=casts, times=plan_cut.times if cut else None, files=names,
                         findings=(*findings, *worn_parts), stones=stones, assembly=assembly, fills=fills, plated=plated),
-        making, out_dir / how['guide'], lacking=[*how['missing'], *wrong])
+        making, out_dir / how['guide'], lacking=[*how['missing'], *wrong], weight=weight_of)
     files['how_to_make'] = written_guide['path']
     notes += [f'working guide: {line}' for line in written_guide['missing']]
     notes += beside_designers + [f'how made: {line}: {how_made.MISSING}' for line in how['missing']]

@@ -64,6 +64,42 @@ def test_every_piece_s_making_file_agrees_with_its_signed_record():
         assert not found, (path.parent.name, found)
 
 
+def plugged() -> tuple[dict, dict]:
+    """A head of one casting whose light version alone has a plug, as its record keeps it: under lightweight."""
+    record = {'files': {'stl': 'x'}, 'findings': [], 'remarks': [],
+              'lightweight': {'files': {'stl': 'y'}, 'findings': ['nape plug'], 'remarks': []}}
+    data = {'version': 1, 'make': 1, 'names': {'piece': 'the head', 'nape plug': 'the plug'},
+            'joins': [{'put': 'nape plug', 'into': 'piece', 'how': 'solder', 'grade': 'hard', 'where': 'the nape', 'only': 'light'}],
+            'drawings': {'nape plug': {'bought': 'a plug', 'only': 'light'}},
+            'wash_out': [{'casting': 'piece', 'where': 'the skull', 'way_out': 'the hole', 'only': 'light'}]}
+    return data, record
+
+
+def test_a_part_only_the_light_version_has_is_checked_against_that_record():
+    data, record = plugged()
+    assert making.problems(data, record) == []
+    data['drawings']['horn plug'] = {'bought': 'x', 'only': 'light'}
+    assert 'horn plug' in ' | '.join(making.problems(data, record)), 'a part no record has'
+    data, record = plugged()
+    del data['joins'][0]['only']
+    assert 'nape plug' in ' | '.join(making.problems(data, record)), 'not marked, so the standard version has to have it'
+    data, record = plugged()
+    del record['lightweight']
+    assert 'lightweight' in ' | '.join(making.problems(data, record))
+    data, record = plugged()
+    data['joins'][0]['only'] = 'lite'
+    assert 'only' in ' | '.join(making.problems(data, record))
+
+
+def test_each_weight_gets_its_own_steps_only():
+    data, record = plugged()
+    standard, light = making.of(data, 'standard'), making.of(data, 'light')
+    assert not standard['joins'] and not standard['drawings'] and not standard['wash_out']
+    assert light['joins'] and light['drawings']['nape plug'] and light['wash_out']
+    assert making.problems(data, record, 'standard') == [], 'as the sign-off asks: the whole file and the weight'
+    assert making.problems(data, record['lightweight'], 'light') == []
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):

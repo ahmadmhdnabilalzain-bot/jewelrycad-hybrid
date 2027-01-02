@@ -14,8 +14,49 @@ FORMS = ('wire', 'sheet', 'tube', 'rod')
 ONE = 'piece'                    # the casting's name where the piece is one casting
 
 
-def problems(making: dict, record: dict) -> list[str]:
-    """What is wrong with a making.yaml against the piece's sign_off.json; [] when nothing is."""
+WEIGHTS = ('standard', 'light')
+
+
+def of(making: dict, weight: str) -> dict:
+    """The making file of one weight: an entry marked `only:` the other weight is left out."""
+    ours = lambda entry: (entry or {}).get('only') in (None, weight)
+    out = dict(making)
+    for key in ('joins', 'wash_out'):
+        if key in out:
+            out[key] = [x for x in out[key] or () if ours(x)]
+    if 'drawings' in out:
+        out['drawings'] = {n: d for n, d in (out['drawings'] or {}).items() if ours(d)}
+    return out
+
+
+def _parts(record: dict) -> set:
+    return {ONE, *(k[4:] for k in record.get('files', {}) if k.startswith('stl_')), *(record.get('findings') or ())}
+
+
+def problems(making: dict, record: dict, weight: str | None = None) -> list[str]:
+    """What is wrong with a making.yaml against the piece's signed record; [] when nothing is. weight None: `record`
+    is the whole sign_off.json, and each weight in it is checked with its own entries. Otherwise it is the record of
+    that one weight."""
+    entries = [*(making.get('joins') or ()), *(making.get('wash_out') or ()), *(making.get('drawings') or {}).values()]
+    out = [f'only: {WEIGHTS[0]} or {WEIGHTS[1]}, not {x["only"]!r}' for x in entries if x and x.get('only') not in (None, *WEIGHTS)]
+    # names of the other weight's parts are no strangers
+    elsewhere = {n for j in making.get('joins') or () if j.get('only') for n in (j.get('put'), j.get('into'))}
+    elsewhere |= {n for n, d in (making.get('drawings') or {}).items() if (d or {}).get('only')}
+    if weight:
+        return out + _checked(of(making, weight), record, elsewhere)
+    light = record.get('lightweight') or None
+    if not light and any((x or {}).get('only') == 'light' for x in entries):
+        out.append('only: light, and the signed record has no lightweight version')
+    known = _parts(record) | (_parts(light) if light else set())
+    out += [f'{n!r} is no casting and no part of either signed version' for n in sorted(elsewhere - known)]
+    out += _checked(of(making, 'standard'), record, known)
+    if light:
+        out += [f'lightweight: {line}' for line in _checked(of(making, 'light'), light, known)]
+    return out
+
+
+def _checked(making: dict, record: dict, elsewhere: set) -> list[str]:
+    """One weight's entries against one weight's record. elsewhere: names that may stand without being in it."""
     cast = [k[4:] for k in record.get('files', {}) if k.startswith('stl_')] or [ONE]
     other = list(dict.fromkeys(record.get('findings') or ()))
     seams = [(m[1], m[2]) for r in record.get('remarks', ()) if (m := re.match(r'seam: (.+?) to (.+?), faces', r))]
@@ -24,7 +65,8 @@ def problems(making: dict, record: dict) -> list[str]:
         out.append('version: 1 and make: a whole number are needed')
     names = making.get('names') or {}
     out += [f'names: no plain name for {n!r}' for n in (*cast, *other) if not names.get(n)]
-    out += [f'names: {n!r} is no casting and no part of the signed record' for n in names if n not in (*cast, *other)]
+    out += [f'names: {n!r} is no casting and no part of the signed record' for n in names
+            if n not in (*cast, *other) and n not in elsewhere]
     joined = set()
     for j in making.get('joins') or ():
         a, b, how = j.get('put'), j.get('into'), j.get('how')

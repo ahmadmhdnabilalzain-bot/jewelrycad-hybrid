@@ -17,7 +17,7 @@ import yaml
 
 import export
 import weight
-from bench import how_made, split
+from bench import how_made, making as making_file, split
 
 ROOT = Path(__file__).resolve().parents[2]
 PRINTERS = ROOT / 'knowledge' / 'expert' / 'gold_production' / 'printers.csv'
@@ -330,7 +330,7 @@ def _sheet(step: dict, about: str) -> str:
     return f'{WORDS["see"]} {best["sheet"] if best else WORDS["which"]}{WORDS["blank"]}'
 
 
-def write(piece, making: dict, path, steps_file=STEPS, lacking=()) -> dict:
+def write(piece, making: dict, path, steps_file=STEPS, lacking=(), weight='standard') -> dict:
     """The guide at `path`; {'path', 'steps': ids, 'missing': lines}. lacking: what the sign-off already knows is missing."""
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
@@ -341,6 +341,7 @@ def write(piece, making: dict, path, steps_file=STEPS, lacking=()) -> dict:
 
     book = yaml.safe_load(Path(steps_file).read_text(encoding='utf-8'))
     questions = {q.get('row'): q for q in yaml.safe_load(QUESTIONS.read_text(encoding='utf-8'))['questions']}
+    making = making_file.of(making, weight)
     got = _facts(piece, making)
     steps = pick(book['steps'], got.facts)
     meshes = {name: mesh for name, mesh in got.named}

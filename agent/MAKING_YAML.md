@@ -10,6 +10,7 @@ and in `Piece.findings`.
 | key | what it holds |
 |---|---|
 | `version`, `make`, `mirrored` | `1`; how many pieces the order is for; whether the second is a mirror |
+| `only` (on an entry of `joins`, `drawings`, `wash_out`) | `light` or `standard`, for a part only one weight has; left out, the entry is for both |
 | `title` | optional: the plain name of the piece, printed before its number |
 | `names` | plain words for EVERY casting and every part not cast |
 | `joins` | in working order: `put`, `into`, `how` (solder, laser weld, rivet, screw, press), `grade` (solder: hard, medium, easy), `where`, `set_by_eye` (what the worker judges by eye) |

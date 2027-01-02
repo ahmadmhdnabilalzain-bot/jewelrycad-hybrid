@@ -147,6 +147,12 @@ def test_the_title_is_the_piece_s_name_each_step_starts_a_page_and_the_files_sta
     assert table.index('the ear hook') < table.index(guide.WORDS['files']) < table.index('.stl')
 
 
+def test_an_entry_of_the_other_weight_is_not_in_this_guide():
+    join = [{'put': 'crown', 'into': 'seat', 'how': 'solder', 'grade': 'hard', 'where': 'on the flat', 'only': 'light'}]
+    got, text = made(extra={'joins': join})
+    assert 'Join 1' not in text and 's21_solder_and_laser' not in got['steps'], got['steps']
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
