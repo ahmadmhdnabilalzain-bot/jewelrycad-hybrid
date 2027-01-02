@@ -30,7 +30,7 @@ WORDS = {
     'title': 'How to make this piece', 'incomplete': 'NOT COMPLETE: read the list of what is missing before you start.',
     'waxes': 'Wax parts to print', 'bought': 'Parts not cast (bought or made by hand)', 'order': 'The steps, in order',
     'parts': 'The parts', 'head': ['No.', 'Part', 'Quantity', 'Made how', 'Metal', 'Grams each'], 'files': 'Files to print',
-    'blank': ': ______________', 'this_alloy': 'Your alloy', 'alloy_sheet': 'alloy sheet', 'which': "maker's sheet (ask the master which)", 'see': 'see the', 'fit': 'fit',
+    'blank': ': ______________', 'this_alloy': 'Your alloy', 'alloy_sheet': 'alloy sheet', 'which': "maker's sheet (ask the master which)", 'see': 'see the', 'fit': 'fit', 'stands': 'How each part stands on the plate, as in its file',
     'cast': 'cast from wax', 'hand': 'made by hand', 'ready': 'bought ready made', 'before': 'Before you start',
     'do': 'What you do', 'tools': 'Tools', 'materials': 'Materials', 'chemicals': 'Chemicals', 'figures': 'Figures', 'time': 'Time',
     'check': 'Stop and check', 'stop': 'Stop and call the master if', 'wrong': 'What goes wrong, and the cure',
@@ -212,6 +212,23 @@ def join_pictures(put, into, size=700):
     return before, after, bool(on_a.any() and on_b.any())
 
 
+def stood(mesh, normal=None):
+    """The part as its file stands it on the plate (bench.split)."""
+    return split.casting_position(mesh, normal)
+
+
+def plate_picture(lies, size=600):
+    """One part standing on a plate, z up."""
+    turn = trimesh.transformations.rotation_matrix(-np.pi / 2, (1, 0, 0))
+    part = lies.copy().apply_translation(-np.append(lies.bounds.mean(0)[:2], 0))
+    wide = 1.5 * float(max(lies.extents))
+    plate = trimesh.creation.box((wide, wide, 0.04 * wide))
+    plate.apply_translation((0, 0, -0.021 * wide))
+    v, f = trimesh.remesh.subdivide_to_size(plate.vertices, plate.faces, wide / 12)
+    ground, part = trimesh.Trimesh(v, f, process=False).apply_transform(turn), part.apply_transform(turn)
+    return _draw([(ground, (215, 215, 215)), (part, CAST)], size, (0.8, 0.7, 1.0))[0]
+
+
 def _view_picture(items):
     return _draw([(m, GOLD if cast else OTHER) for _, _, m, cast in items], 1200)[0]
 
@@ -260,7 +277,7 @@ def _facts(piece, making: dict) -> SimpleNamespace:
     facts = {'karat': order.karat, 'cast': sum(times), 'joins': {j['how'] for j in joins},
              'hinges': getattr(piece.assembly, 'hinges', ()), 'stones': stones, 'finish': finish,
              'harden': any(getattr(c.spring, 'state', '') == 'hardened' for c in closing)}
-    return SimpleNamespace(named=[*cast, *piece.findings], items=items, rows=rows, missing=missing, facts=facts, joins=joins, plain=plain, stones=stones)
+    return SimpleNamespace(cast=cast, named=[*cast, *piece.findings], items=items, rows=rows, missing=missing, facts=facts, joins=joins, plain=plain, stones=stones)
 
 
 def _own_lines(step_id: str, got, making: dict) -> list[str]:
@@ -330,6 +347,24 @@ def _sheet(step: dict, about: str) -> str:
     return f'{WORDS["see"]} {best["sheet"] if best else WORDS["which"]}{WORDS["blank"]}'
 
 
+def _plates(piece, got) -> list:
+    """(picture, caption) of every casting as it stands on the plate: from its written file where the sign-off gave
+    one, which is the truth; none for a single casting, whose file the code does not stand for the printer."""
+    cast = got.cast
+    if len(cast) < 2:
+        return []
+    written, plan = getattr(piece, 'stls', None) or {}, None
+    if piece.order.joint:
+        plan = split.given_plan(piece.order, tuple(cast))
+    out = []
+    for number, (name, mesh) in enumerate(cast, 1):
+        lies = (trimesh.load(written[name]) if name in written
+                else stood(mesh, split._seam_normal(plan, name) if plan else None))
+        x, y, z = lies.extents
+        out.append((plate_picture(lies), f'{number}: {got.plain(name)}, {x:.1f} x {y:.1f} x {z:.1f} mm ({z:.1f} high)'))
+    return out
+
+
 def write(piece, making: dict, path, steps_file=STEPS, lacking=(), weight='standard') -> dict:
     """The guide at `path`; {'path', 'steps': ids, 'missing': lines}. lacking: what the sign-off already knows is missing."""
     from reportlab.lib import colors
@@ -345,6 +380,7 @@ def write(piece, making: dict, path, steps_file=STEPS, lacking=(), weight='stand
     got = _facts(piece, making)
     steps = pick(book['steps'], got.facts)
     meshes = {name: mesh for name, mesh in got.named}
+    plates = _plates(piece, got)
     joins = [(n, j, join_pictures(meshes[j['put']], meshes[j['into']])) for n, j in enumerate(got.joins, 1)
              if j['put'] in meshes and j['into'] in meshes]
     by_hand = ('solder', 'laser weld')
@@ -352,7 +388,8 @@ def write(piece, making: dict, path, steps_file=STEPS, lacking=(), weight='stand
              's22_rivets_pins_hinges': [x for x in joins if x[1]['how'] not in by_hand]}
     missing = [*lacking, *got.missing]
     missing += [f'join {n}: {got.plain(j["put"])} and {got.plain(j["into"])} do not meet in the model' for n, j, p in joins if not p[2]]
-    missing += [f'step {n}, {s["title"]}: no picture yet' for n, s in enumerate(steps, 1) if s['id'] not in PICTURES and not shown.get(s['id'])]
+    missing += [f'step {n}, {s["title"]}: no picture yet' for n, s in enumerate(steps, 1) if s['id'] not in PICTURES and not shown.get(s['id'])
+                and not (s['id'] == 's02_place_on_plate' and plates)]
 
     body = ParagraphStyle('body', fontName='Helvetica', fontSize=11, leading=14)
     head = ParagraphStyle('head', parent=body, fontName='Helvetica-Bold', fontSize=16, leading=20, spaceAfter=6, keepWithNext=1)
@@ -443,6 +480,10 @@ def write(piece, making: dict, path, steps_file=STEPS, lacking=(), weight='stand
             story.append(framed([p(WORDS['shop'], sub)]))
         if s.get('safety_say'):
             story += [Spacer(1, 2 * MM), framed([p(s['safety_say'], sub)], 2.5)]
+        if s['id'] == 's02_place_on_plate' and plates:
+            cells = [[picture(img, 58 * MM, 58 * MM), p(caption)] for img, caption in plates]
+            cells += [''] * (-len(cells) % 3)
+            story += [p(WORDS['stands'], sub), grid([cells[i:i + 3] for i in range(0, len(cells), 3)], [60, 60, 60], frame=True)]
         for number, j, (first, last, _) in shown.get(s['id']) or ():
             story += [CondPageBreak(105 * MM), p(f'{WORDS["join"]} {number}: {WORDS["fit"] if s["id"] == "s19_fit_dry" else j["how"]} {got.plain(j["put"])} into {got.plain(j["into"])}', sub),
                       grid([[[picture(first, 88 * MM, 80 * MM), p(WORDS['before_join'])],

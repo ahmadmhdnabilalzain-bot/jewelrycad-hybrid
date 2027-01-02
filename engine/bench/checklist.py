@@ -1018,7 +1018,8 @@ def sign_off(metal: trimesh.Trimesh, stones, order: Order, out_dir, photo_stones
     wrong = [f'making.yaml: {line}' for line in (making_file.problems(making, record, weight_of) if making else ['there is none'])]
     written_guide = guide.write(
         SimpleNamespace(order=order, metal=metal, parts=casts, times=plan_cut.times if cut else None, files=names,
-                        findings=(*findings, *worn_parts), stones=stones, assembly=assembly, fills=fills, plated=plated),
+                        findings=(*findings, *worn_parts), stones=stones, assembly=assembly, fills=fills, plated=plated,
+                        stls={name: files[f'stl_{name}'] for name, _ in casts if f'stl_{name}' in files}),
         making, out_dir / how['guide'], lacking=[*how['missing'], *wrong], weight=weight_of)
     files['how_to_make'] = written_guide['path']
     notes += [f'working guide: {line}' for line in written_guide['missing']]

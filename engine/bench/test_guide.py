@@ -153,6 +153,14 @@ def test_an_entry_of_the_other_weight_is_not_in_this_guide():
     assert 'Join 1' not in text and 's21_solder_and_laser' not in got['steps'], got['steps']
 
 
+def test_each_casting_is_pictured_as_it_stands_on_the_plate():
+    got, text = made()
+    assert not [m for m in got['missing'] if 'Place the parts' in m], got['missing']
+    assert '1: the seat, 8.0 x 8.0 x 3.0 mm (3.0 high)' in text and '2: the crown, 5.0 x 5.0 x 2.0 mm (2.0 high)' in text, text
+    lies = guide.stood(seats.manifold_to_trimesh(m3d.Manifold.cylinder(9, 1, 1, 16).rotate([90, 0, 0])))
+    assert abs(lies.bounds[0][2]) < 1e-6 and lies.extents[2] < 2.1, 'the long way lies along the plate'
+
+
 if __name__ == '__main__':
     for name, test in list(globals().items()):
         if name.startswith('test_'):
