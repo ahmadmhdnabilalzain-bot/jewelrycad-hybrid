@@ -6,7 +6,7 @@ import re
 
 import numpy as np
 
-TOP = ('version', 'make', 'mirrored', 'names', 'joins', 'drawings', 'wash_out', 'finish', 'close', 'warnings',
+TOP = ('version', 'title', 'make', 'mirrored', 'names', 'joins', 'drawings', 'wash_out', 'finish', 'close', 'warnings',
        'tell_customer')
 HOW = ('solder', 'laser weld', 'rivet', 'screw', 'press')
 GRADES = ('hard', 'medium', 'easy')

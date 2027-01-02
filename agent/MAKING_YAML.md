@@ -10,6 +10,7 @@ and in `Piece.findings`.
 | key | what it holds |
 |---|---|
 | `version`, `make`, `mirrored` | `1`; how many pieces the order is for; whether the second is a mirror |
+| `title` | optional: the plain name of the piece, printed before its number |
 | `names` | plain words for EVERY casting and every part not cast |
 | `joins` | in working order: `put`, `into`, `how` (solder, laser weld, rivet, screw, press), `grade` (solder: hard, medium, easy), `where`, `set_by_eye` (what the worker judges by eye) |
 | `drawings` | one for EVERY part not cast. Either `bought:` (a ready-made part, with all that is needed to order it), or `stock` {form: wire, sheet, tube, rod; metal; size_mm; temper}, `cut_mm` (not for sheet), `path` (wire: its centre line) or `outline` (sheet: closed), points [x, y] in mm, printed 1:1; `bends` [{say, radius_mm}] for every round bend; `how` (cut and bend, in order) |

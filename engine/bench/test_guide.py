@@ -26,7 +26,7 @@ DRAWING = {'stock': {'form': 'wire', 'metal': '21k yellow gold', 'size_mm': 1.0,
            'path': [[0, 0], [0, 10], [8, 15]], 'how': ['Cut it.', 'Bend it on the drawing.']}
 
 
-def made(drawing=DRAWING, stones=()) -> tuple[dict, str]:
+def made(drawing=DRAWING, stones=(), extra=None, per_page=False):
     mesh = lambda s: seats.manifold_to_trimesh(s)
     low, high = m3d.Manifold.cube([8, 8, 3], True), m3d.Manifold.cube([5, 5, 2], True).translate([0, 0, 2.5])
     wire = m3d.Manifold.cylinder(10, 0.5, 0.5, 16).translate([0, 0, 3.5])
@@ -36,10 +36,11 @@ def made(drawing=DRAWING, stones=()) -> tuple[dict, str]:
     making = {'version': 1, 'make': 2, 'names': {'seat': 'the seat', 'crown': 'the crown', HOOK: 'the ear hook'},
               'joins': [{'put': 'crown', 'into': 'seat', 'how': 'solder', 'grade': 'hard', 'where': 'on the flat'}],
               'drawings': {HOOK: drawing} if drawing else {}}
+    making.update(extra or {})
     with tempfile.TemporaryDirectory() as d:
         got = guide.write(piece, making, Path(d) / 'trial_how_to_make.pdf')
         text = subprocess.run(['pdftotext', str(got['path']), '-'], capture_output=True, text=True, check=True).stdout
-    return got, ' '.join(text.split())
+    return (text.split('\f'), None) if per_page else (got, ' '.join(text.split()))
 
 
 def test_only_the_steps_this_piece_needs():
@@ -61,7 +62,7 @@ def test_a_part_not_cast_without_a_drawing_leaves_the_guide_not_complete():
 
 def test_unsettled_figures_are_never_printed_as_facts_and_safety_is_printed_as_given():
     _, text = made()
-    assert '8 min working time' not in text and "see the maker's sheet" in text
+    assert '8 min working time' not in text and 'see the investment maker sheet: ______' in text, 'which sheet, and a blank'
     book = yaml.safe_load(guide.STEPS.read_text(encoding='utf-8'))
     got, _ = made()
     for step in book['steps']:
@@ -113,6 +114,37 @@ def test_each_join_has_its_own_picture_of_the_two_parts_with_the_seam_coloured()
     assert 'Join 1: solder the crown into the seat' in text and 'before' in text and 'after' in text
     got, _ = made()
     assert not [m for m in got['missing'] if 'Solder and laser' in m or 'Fit dry' in m], got['missing']
+
+
+def pages(making_extra=None) -> list:
+    got, _ = made(extra=making_extra, per_page=True)
+    return got
+
+
+def test_the_worker_s_text_has_no_source_codes_no_brands_and_nothing_this_piece_has_not():
+    _, text = made()
+    worker = text.split(guide.WORDS['sources'])[0]
+    assert not re.search(r'\[[a-z]+_[a-z0-9_]+', text), 'a source code'
+    for word in ('Flashforge', 'Ultra-Vest', 'platinum', 'Platinum', 'Try each stone', 'stones in place', 'stone cast in'):
+        assert word not in worker, (word, worker[max(worker.find(word) - 80, 0):][:160])
+    assert 'Check no steel' in worker, 'a line about something else too is kept'
+    assert 'on the :' not in worker and 'beads on the casting' in worker, 'an ordinary word is no maker name'
+    assert not re.search(r'\b(14|18|22)k\b', worker), 'another karat'
+    assert 'white gold' not in worker and 'palladium' not in worker and 'rose' not in worker, 'another colour'
+    assert '21k yellow gold: see the alloy sheet: ______' in worker, 'no figure for this karat: the blank to fill'
+    assert 'investment (set' in worker, 'the space before the time'
+    assert 'clean and white' in worker, 'a white that is no gold'
+
+
+def test_the_title_is_the_piece_s_name_each_step_starts_a_page_and_the_files_stand_under_the_table():
+    sheets = pages({'title': 'Gulf earring'})
+    assert 'How to make this piece: Gulf earring trial' in ' '.join(sheets[0].split())
+    for sheet in sheets:
+        starts = re.findall(r'^Step \d+\. ', sheet, re.M)
+        if starts:
+            assert len(starts) == 1 and sheet.lstrip().startswith(starts[0]), sheet[:200]
+    table = next(s for s in sheets if 'Grams' in s)
+    assert table.index('the ear hook') < table.index(guide.WORDS['files']) < table.index('.stl')
 
 
 if __name__ == '__main__':

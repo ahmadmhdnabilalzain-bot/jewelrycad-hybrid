@@ -4,6 +4,7 @@ from its making.yaml (agent/MAKING_YAML.md). Nothing is filled in: what is not g
 with anything missing is headed NOT COMPLETE."""
 from __future__ import annotations
 
+import csv
 import io
 import re
 from pathlib import Path
@@ -19,6 +20,7 @@ import weight
 from bench import how_made, split
 
 ROOT = Path(__file__).resolve().parents[2]
+PRINTERS = ROOT / 'knowledge' / 'expert' / 'gold_production' / 'printers.csv'
 STEPS = ROOT / 'knowledge' / 'expert' / 'workshop_process' / 'steps.yaml'
 QUESTIONS = ROOT / 'knowledge' / 'open_questions.yaml'
 GOLD, CAST, OTHER, LINE = (235, 190, 90), (170, 170, 185), (150, 190, 230), (60, 90, 200)
@@ -27,12 +29,12 @@ GOLD, CAST, OTHER, LINE = (235, 190, 90), (170, 170, 185), (150, 190, 230), (60,
 WORDS = {
     'title': 'How to make this piece', 'incomplete': 'NOT COMPLETE: read the list of what is missing before you start.',
     'waxes': 'Wax parts to print', 'bought': 'Parts not cast (bought or made by hand)', 'order': 'The steps, in order',
-    'parts': 'The parts', 'head': ['No.', 'Part', 'Quantity', 'Made how', 'Metal', 'Grams each', 'File to print'],
+    'parts': 'The parts', 'head': ['No.', 'Part', 'Quantity', 'Made how', 'Metal', 'Grams each'], 'files': 'Files to print',
+    'blank': ': ______________', 'this_alloy': 'Your alloy', 'alloy_sheet': 'alloy sheet', 'which': "maker's sheet (ask the master which)", 'see': 'see the', 'fit': 'fit',
     'cast': 'cast from wax', 'hand': 'made by hand', 'ready': 'bought ready made', 'before': 'Before you start',
     'do': 'What you do', 'tools': 'Tools', 'materials': 'Materials', 'chemicals': 'Chemicals', 'figures': 'Figures', 'time': 'Time',
     'check': 'Stop and check', 'stop': 'Stop and call the master if', 'wrong': 'What goes wrong, and the cure',
-    'safety': 'Safety', 'shop': 'Shop practice, to be confirmed by your foreman.', 'sheet': "see the maker's sheet",
-    'open': "Not confirmed, ask the maker's sheet", 'piece_facts': 'For this piece', 'drawing': 'Drawing at true size',
+    'safety': 'Safety', 'shop': 'Shop practice, to be confirmed by your foreman.', 'open': 'Not confirmed: ask the master', 'piece_facts': 'For this piece', 'drawing': 'Drawing at true size',
     'print_true': 'Print this page at 100 %. The bar below is 10 mm: measure it before you use the drawing.',
     'join': 'Join', 'joins_of': 'The joins, one by one', 'before_join': 'before', 'after_join': 'after: the red faces meet',
     'end': 'Last check, tick and sign', 'shop_list': 'Shop practice steps, for one experienced worker to sign',
@@ -286,18 +288,46 @@ def _own_lines(step_id: str, got, making: dict) -> list[str]:
     return []
 
 
-def _figure(f: dict) -> str:
-    value = WORDS['sheet'] if f.get('settled') is False else f'{f.get("value", "")} {f.get("unit", "")}'.strip()
-    return f'{f.get("for", f.get("what", f.get("name", "")))}: {value} [{", ".join(f.get("src", ()))}]'
+def _brands(said: str) -> set:
+    """The maker names of the printers file, so that none is written here. A word the steps also write small
+    (casting) is an ordinary word and stays."""
+    with PRINTERS.open(encoding='utf-8', newline='') as f:
+        names = {(row['applies_to'] or '').split(' ')[0] for row in csv.DictReader(f)}
+    return {n for n in names if len(n) > 2 and n[:1].isupper() and n.isalpha() and not re.search(rf'\b{n.lower()}\b', said)}
 
 
-def _chemical(c: dict, doubted=()) -> str:
-    """doubted: "value unit" the step marks unsettled; a chemical line that repeats one does not state it as a fact."""
-    if c.get('settled') is False:
-        return f'{c["name"]}: {WORDS["sheet"]} [{", ".join(c.get("src", ()))}]'
-    said = (str(c[k]) for k in ('strength', 'temperature', 'time', 'use') if c.get(k))
-    said = '; '.join(WORDS['sheet'] if any(d in t for d in doubted) else t for t in said)
-    return f'{c["name"]}: {said} [{", ".join(c.get("src", ()))}]'
+def _unbranded(text: str, brands: set) -> str:
+    """The worker's text: no maker's name, no metal this piece is not, in brackets or out of them."""
+    text = re.sub(r'\s*\((?=[^()]*(?:\b[A-Z][a-z]+|[Pp]latinum))[^()]*\)', '', str(text))
+    for brand in brands:
+        text = re.sub(rf'\b{brand}\b *', '', text)
+    return text.strip()
+
+
+def _fits(line: str, stones) -> bool:
+    """False for a line only about stones on a piece with none. Safety lines are not asked."""
+    return bool(stones) or not re.search(r'\bstones?\b', line, re.I) \
+        or bool(re.search(r'\b(steel|parts?|weight)\b', line, re.I))
+
+
+def _other_alloy(about: str, order) -> bool:
+    """A figure that is about another karat or another colour of gold than this piece's."""
+    karats = re.findall(r'\b(\d\d)k\b', about)
+    if karats and order.karat.rstrip('k') not in karats:
+        return True
+    colours = set(re.findall(r'\b(yellow|white|rose)(?= gold)|(?<=\dk )(yellow|white|rose)\b', about))
+    colours = {a or b for a, b in colours}
+    if re.search(r'(palladium|nickel)[ -]white|white gold', about):
+        colours.add('white')
+    return bool(colours) and order.colour not in colours
+
+
+def _sheet(step: dict, about: str) -> str:
+    """Which maker's sheet has the figure, and a line for the master to write it on, once."""
+    words = lambda t: set(re.findall(r'[a-z]{4,}', str(t).lower()))
+    sheets = step.get('maker_sheet') or ()
+    best = max(sheets, key=lambda m: len(words(about) & words(f'{m["sheet"]} {m["read"]}')), default=None)
+    return f'{WORDS["see"]} {best["sheet"] if best else WORDS["which"]}{WORDS["blank"]}'
 
 
 def write(piece, making: dict, path, steps_file=STEPS, lacking=()) -> dict:
@@ -306,7 +336,8 @@ def write(piece, making: dict, path, steps_file=STEPS, lacking=()) -> dict:
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.units import mm as MM
-    from reportlab.platypus import CondPageBreak, Flowable, Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    from reportlab.platypus import (CondPageBreak, Flowable, Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer,
+                                    Table, TableStyle)
 
     book = yaml.safe_load(Path(steps_file).read_text(encoding='utf-8'))
     questions = {q.get('row'): q for q in yaml.safe_load(QUESTIONS.read_text(encoding='utf-8'))['questions']}
@@ -328,11 +359,19 @@ def write(piece, making: dict, path, steps_file=STEPS, lacking=()) -> dict:
     title = ParagraphStyle('title', parent=head, fontSize=24, leading=30)
     wide = 180 * MM
 
-    def p(text, style=body):
-        return Paragraph(escape(str(text)), style)
+    numbers, brands = {}, _brands(str(book['steps']))          # source key -> its small number, in the order first used
+
+    def p(text, style=body, src=()):
+        marks = ', '.join(str(numbers.setdefault(k, len(numbers) + 1)) for k in src)
+        return Paragraph(escape(str(text)) + (f'<super> {marks}</super>' if marks else ''), style)
 
     def listed(lines, numbered=False):
         return [p(f'{f"{i}." if numbered else "•"} {line}') for i, line in enumerate(lines, 1)]
+
+    def said(lines):
+        """The steps file's lines as this worker reads them."""
+        own = (re.sub(r'\s*\([^()]*\)', lambda m: '' if _other_alloy(m[0], piece.order) else m[0], str(x)) for x in lines)
+        return [_unbranded(x, brands) for x in own if _fits(x, got.stones) and not _other_alloy(x, piece.order)]
 
     def grid(rows, widths, frame=False):
         t = Table([[v if isinstance(v, list) else p(v) for v in r] for r in rows], colWidths=[w * MM for w in widths],
@@ -378,24 +417,25 @@ def write(piece, making: dict, path, steps_file=STEPS, lacking=()) -> dict:
             c.drawString(13 * MM, 3 * MM, '10 mm')
 
     not_cast = len(piece.findings)
-    story = [p(f'{WORDS["title"]}: {piece.order.design}', title)]
+    story = [p(f'{WORDS["title"]}: {making.get("title") or piece.order.kind.capitalize()} {piece.order.design}', title)]
     if missing:
         story.append(framed([p(WORDS['incomplete'], sub)], 2.5))
     story += [Spacer(1, 3 * MM), picture(_view_picture(got.items), 110 * MM, 100 * MM),
               p(f'{WORDS["waxes"]}: {got.facts["cast"]}. {WORDS["bought"]}: {not_cast}.'
                 + (f' Make {making["make"]} of this piece.' if making.get('make', 1) > 1 else ''), sub),
               p(WORDS['order'], sub)]
-    glance = [f'{n}. {s["title"]}' + ''.join(f' ({t["what"]}: {t["value"]} {t["unit"]})' for t in s['time']
-                                               if t.get('settled') is not False) for n, s in enumerate(steps, 1)]
+    glance = [f'{n}. {s["title"]}' + ''.join(f' ({_unbranded(t["what"], brands)}: {t["value"]} {t["unit"]})' for t in s['time']
+                                              if t.get('settled') is not False and _fits(t['what'], got.stones))
+              for n, s in enumerate(steps, 1)]
     half = (len(glance) + 1) // 2
     story += [grid([[[p(line) for line in glance[:half]], [p(line) for line in glance[half:]]]], [90, 90], frame=True),
               PageBreak(), p(WORDS['parts'], head), picture(parts_picture(got.items), wide, 250 * MM),
               PageBreak(), p(WORDS['parts'], head),
-              grid([WORDS['head'], *got.rows], [12, 34, 20, 28, 26, 18, 42]), PageBreak()]
+              grid([WORDS['head'], *(row[:6] for row in got.rows)], [12, 60, 22, 34, 32, 20]),
+              p(WORDS['files'], sub), *[p(f'{row[0]}: {row[6]}') for row in got.rows if row[6] != '-']]
 
-    used = set()
     for n, s in enumerate(steps, 1):
-        story += [CondPageBreak(90 * MM), p(f'Step {n}. {s["title"]}', head)]
+        story += [PageBreak(), p(f'Step {n}. {s["title"]}', head)]
         if s['id'] in PICTURES:
             story += [picture(PICTURES[s['id']](got.items), wide, 70 * MM)]
         if s.get('shop_practice'):
@@ -403,37 +443,61 @@ def write(piece, making: dict, path, steps_file=STEPS, lacking=()) -> dict:
         if s.get('safety_say'):
             story += [Spacer(1, 2 * MM), framed([p(s['safety_say'], sub)], 2.5)]
         for number, j, (first, last, _) in shown.get(s['id']) or ():
-            story += [CondPageBreak(105 * MM), p(f'{WORDS["join"]} {number}: {j["how"]} {got.plain(j["put"])} into {got.plain(j["into"])}', sub),
+            story += [CondPageBreak(105 * MM), p(f'{WORDS["join"]} {number}: {WORDS["fit"] if s["id"] == "s19_fit_dry" else j["how"]} {got.plain(j["put"])} into {got.plain(j["into"])}', sub),
                       grid([[[picture(first, 88 * MM, 80 * MM), p(WORDS['before_join'])],
                              [picture(last, 88 * MM, 80 * MM), p(WORDS['after_join'])]]], [90, 90], frame=True),
                       p(j['where'] + (f'; {j["grade"]} solder' if j.get('grade') else '')
                         + (f'; set by eye: {j["set_by_eye"]}' if j.get('set_by_eye') else ''))]
         if s['id'] != 's19_fit_dry' and (own := _own_lines(s['id'], got, making)) and not shown.get(s['id']):
             story += [p(WORDS['piece_facts'], sub), framed([p(line) for line in own])]
-        story += [p(WORDS['before'], sub), *listed(s['before_you_start']), p(WORDS['do'], sub), *listed(s['do'], True)]
-        for v in s.get('variants') or ():
-            story += [p(v['name'], sub), *listed(v['do'], True)]
+        for heading, lines, numbered in ((WORDS['before'], s['before_you_start'], False), (WORDS['do'], s['do'], True),
+                                         *((v['name'], v['do'], True) for v in s.get('variants') or ())):
+            if lines := said(lines):
+                story.append(KeepTogether([p(_unbranded(heading, brands), sub), *listed(lines, numbered)]))
         doubted = [f'{f["value"]} {f["unit"]}' for f in (*s['figures'], *s['time']) if f.get('settled') is False]
         given = {(f.get('value'), f.get('unit')) for f in s['figures']}
-        box = [(WORDS['tools'], s['tools']), (WORDS['materials'], s['materials']),
-               (WORDS['chemicals'], [_chemical(c, doubted) for c in s['chemicals']]),
-               (WORDS['figures'], [_figure(f) for f in s['figures']]),
-               (WORDS['time'], [_figure(f) for f in s['time'] if (f.get('value'), f.get('unit')) not in given])]
-        if rows := [[k, [p(x) for x in v]] for k, v in box if v]:
+
+        def figure(f):
+            about = str(f.get('for', f.get('what', '')))
+            value = _sheet(s, about) if f.get('settled') is False else f'{f.get("value", "")} {f.get("unit", "")}'.strip()
+            return p(f'{_unbranded(about, brands)}: {value}', src=f.get('src', ()))
+
+        def chemical(c):
+            if c.get('settled') is False:
+                return p(f'{_unbranded(c["name"], brands)}: {_sheet(s, c["name"])}', src=c.get('src', ()))
+            told_ = (str(c[k]) for k in ('strength', 'temperature', 'time', 'use') if c.get(k))
+            told_ = '; '.join(_sheet(s, c['name']) if any(d in t for d in doubted) else _unbranded(t, brands) for t in told_)
+            return p(f'{_unbranded(c["name"], brands)}: {told_}', src=c.get('src', ()))
+
+        def about(f):
+            text = f'{f.get("for", f.get("what", ""))} {f.get("when", "")}'
+            return _fits(text, got.stones) and not _other_alloy(text, piece.order)
+        box = [(WORDS['tools'], [p(x) for x in said(s['tools'])]), (WORDS['materials'], [p(x) for x in said(s['materials'])]),
+               (WORDS['chemicals'], [chemical(c) for c in s['chemicals']
+                                      if not _other_alloy(f'{c["name"]} {c.get("use", "")}', piece.order)]),
+               (WORDS['figures'], [figure(f) for f in s['figures'] if about(f)]),
+               (WORDS['time'], [figure(f) for f in s['time'] if about(f) and (f.get('value'), f.get('unit')) not in given])]
+        named = [f for f in s['figures'] if re.search(r'\b\d\dk\b', str(f.get('for', '')))]
+        if named and not any(about(f) for f in named):          # the step has figures by alloy and none is this one
+            alloy = export.METALS[piece.order.metal]['label']
+            alloy = f'{piece.order.karat} {piece.order.colour} gold' if 'gold' in alloy else alloy
+            box.insert(3, (WORDS['this_alloy'], [p(f'{alloy}: {WORDS["see"]} {WORDS["alloy_sheet"]}{WORDS["blank"]}')]))
+        if rows := [[k, v] for k, v in box if v]:
             story += [Spacer(1, 2 * MM), grid(rows, [30, 150], frame=True)]
-        story += [p(WORDS['check'], sub), framed([p(f'[ ] {x}') for x in s['good']] + [p(WORDS['stop'], sub)]
-                                                 + [p(f'• {x}') for x in s['stop_if']])]
-        story += [p(WORDS['wrong'], sub), *listed(f'{w["problem"]}: {w["cure"]}' for w in s['wrong'])]
-        safety = [line['line'] + (f' [{", ".join(line["src"])}]' if line.get('src') else '') + ('' if line.get('settled') else f' {WORDS["unconfirmed"]}')
+        story += [p(WORDS['check'], sub), framed([p(f'[ ] {x}') for x in said(s['good'])] + [p(WORDS['stop'], sub)]
+                                                 + [p(f'• {x}') for x in said(s['stop_if'])])]
+        if wrong := said(f'{w["problem"]}: {w["cure"]}' for w in s['wrong']):
+            story.append(KeepTogether([p(WORDS['wrong'], sub), *listed(wrong)]))
+        safety = [p(f'• {line["line"]}' + ('' if line.get('settled') else f' {WORDS["unconfirmed"]}'), src=line.get('src', ()))
                   for line in s.get('safety_lines') or ()]
-        safety = safety or [f'{k}: {v}' for k, v in s['safety'].items() if v]
-        story += [p(WORDS['safety'], sub), *listed(safety)] if safety else []
+        safety = safety or listed(f'{k}: {v}' for k, v in s['safety'].items() if v)
+        story += [p(WORDS['safety'], sub), *safety] if safety else []
         if opened := [questions.get(row, {}) for row in s.get('open') or ()]:
             story += [p(WORDS['open'], sub), *listed(q.get('question') or q.get('to_close') or q.get('row', '') for q in opened)]
         if not s.get('sources_for_do') and not s.get('shop_practice'):
             story.append(p(WORDS['shop']))
-        used |= set(re.findall(r"'src': \[([^\]]*)\]", str(s)))
-        story.append(Spacer(1, 6 * MM))
+        for k in s.get('sources_for_do') or ():
+            numbers.setdefault(k, len(numbers) + 1)
 
     for name, mesh in piece.findings:
         d = (making.get('drawings') or {}).get(name)
@@ -450,9 +514,8 @@ def write(piece, making: dict, path, steps_file=STEPS, lacking=()) -> dict:
                   *listed(d['how'], True), p(WORDS['print_true']), Spacer(1, 4 * MM),
                   TrueSize(d.get('outline') or d['path'], 'outline' in d)]
 
-    keys = sorted({k for found in used for k in re.findall(r"'(\w+)'", found)})
     story += [PageBreak(), p(WORDS['end'], head),
-              *[p(f'[ ] {x}') for x in steps[-1]['good']], *[p(f'[ ] {x}') for x in _own_lines('s30_last_checks', got, making)],
+              *[p(f'[ ] {x}') for x in said(steps[-1]['good'])], *[p(f'[ ] {x}') for x in _own_lines('s30_last_checks', got, making)],
               Spacer(1, 6 * MM), p('Name: ______________________   Date: ______________   Signed: ______________________'),
               p(WORDS['shop_list'], sub),
               *[p(f'[ ] Step {n}. {s["title"]}') for n, s in enumerate(steps, 1) if s.get('shop_practice')],
@@ -460,7 +523,7 @@ def write(piece, making: dict, path, steps_file=STEPS, lacking=()) -> dict:
     if missing:
         story += [p(WORDS['missing'], sub), *listed(missing)]
     story += [p(WORDS['sources'], sub),
-              *[p(f'{k}: {book["sources"][k]["name"]}, grade {book["sources"][k]["grade"]}') for k in keys if k in book['sources']]]
+              *[p(f'{i}. {book["sources"][k]["name"]}, grade {book["sources"][k]["grade"]}') for k, i in numbers.items() if k in book['sources']]]
 
     def page(canvas, doc):
         canvas.setFont('Helvetica', 11)
