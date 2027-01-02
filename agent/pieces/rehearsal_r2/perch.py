@@ -182,37 +182,68 @@ class Grid:
         return out
 
 
-def perch_fields(g: Grid):
-    """(solid rod with its two oblique ends, the raw round rod, stripe distance, where the ends stop the cells,
-    a reader that gives a field's least value on the skin across the whole stripe over each point)."""
+def perch_field(g: Grid) -> np.ndarray:
+    """The solid rod with its two oblique ends."""
     rod = perch_line()
     raw = g.field(rod, pad=.6)
     planes = [((g.points - mm(*px, z=PERCH_Z)) @ unit(n).astype(np.float32)) for px, n in (LEFT_END, RIGHT_END)]
     body = raw                                              # rounded rims: the oblique cuts leave no knife edge
     for plane, r in zip(planes, END_ROUND):
         body = (-blend(-body, -plane, r)).astype(np.float32)
-    line = rod._line
-    near = np.abs(raw) < .8
-    p = g.points[near].astype(float)
-    _, i = line['tree'].query(p)
-    v = p - line['c'][i]
-    angle = np.arctan2((v * line['across'][i]).sum(1), (v * line['side'][i]).sum(1))
-    pitch = 2 * np.pi / STRIPES
-    stripe = g.empty()
-    out = np.linalg.norm(v, axis=1)
-    stripe[near] = np.abs((angle + pitch / 2) % pitch - pitch / 2) * out - (pitch * out - STRIPE_GOLD) / 2 - np.maximum(STRIPE_BEVEL - np.maximum(-raw[near], 0), 0)
-    middle, c = np.round(angle / pitch) * pitch, line['c'][i]
+    return body
 
-    def least(field) -> np.ndarray:
-        """A cell then ends square across its stripe and through its whole depth: no slivers, no pocket under a toe."""
-        out = np.full(len(p), 2.0)
-        for a in np.linspace(-.5, .5, 5) * STRIPE_W / PERCH_R:
-            at = c + PERCH_R * (np.cos(middle + a)[:, None] * line['side'][i] + np.sin(middle + a)[:, None] * line['across'][i])
-            out = np.minimum(out, map_coordinates(field, ((at - g.lo) / g.step).T, order=1, mode='nearest'))
-        full = g.empty()
-        full[near] = out
-        return full
-    return body, raw, stripe, np.maximum(*(plane + stop for plane, stop in zip(planes, CELL_STOPS))), least
+
+def settled(m: trimesh.Trimesh, field: np.ndarray, lo, step: float) -> trimesh.Trimesh:
+    """The grid's skin with every point moved on to the form's true surface: a grid cuts a curve straight between its points,
+    and that shows as a ripple in a polished leg. No point moves further than a tenth of a step."""
+    from scipy.ndimage import spline_filter
+    smooth = spline_filter(field.astype(np.float32), order=3, output=np.float32)
+    read = lambda p: map_coordinates(smooth, ((p - lo) / step).T, order=3, mode='nearest', prefilter=False)
+    v, e = m.vertices.view(np.ndarray).copy(), step / 2
+    for _ in range(2):
+        slope = np.stack([read(v + d) - read(v - d) for d in e * np.eye(3)], 1) / (2 * e)
+        move = -(read(v) / np.maximum((slope ** 2).sum(1), .25))[:, None] * slope
+        far = np.linalg.norm(move, axis=1, keepdims=True)
+        v += move * np.minimum(1, .05 * step / np.maximum(far, 1e-12))
+    return trimesh.Trimesh(v, m.faces, process=False)
+
+
+def stripe_cells(g: Grid, keep_clear: np.ndarray, top: float) -> m3d.Manifold:
+    """The perch's long enamel cells as exact solids, swept along its line: two flat walls, a floor, 45 degrees under the skin,
+    and square ends before whatever stands on the perch. top: how far over the skin they reach."""
+    line, pitch = perch_line()._line, 2 * np.pi / STRIPES
+    c, side, across, s = line['c'], line['side'], line['across'], line['s']
+    half = lambda r: (pitch * r - STRIPE_GOLD) / 2 + max(STRIPE_BEVEL - max(PERCH_R - r, 0), 0)
+    floor, high = PERCH_R - CELL_DEPTH, PERCH_R + top
+    heights = sorted({floor, PERCH_R - STRIPE_BEVEL, min(PERCH_R, high), high})
+    flank = [(r, half(r) / r) for r in heights]
+    arc = lambda r, a: [(r, x) for x in np.linspace(-a, a, 7)[1:-1]]
+    outline = flank + arc(*flank[-1])[::-1] + [(r, -a) for r, a in flank[::-1]] + arc(*flank[0])
+    out = []
+    for k in range(STRIPES):
+        free = np.full(len(c), np.inf)
+        for a in k * pitch + np.linspace(-.5, .5, 5) * STRIPE_W / PERCH_R:
+            at = c + PERCH_R * (np.cos(a) * side + np.sin(a) * across)
+            free = np.minimum(free, map_coordinates(keep_clear, ((at - g.lo) / g.step).T, order=1, mode='nearest') - .06)
+        turn = np.flatnonzero(np.diff(free > 0))
+        ends = np.r_[s[0], [s[i] + (s[i + 1] - s[i]) * free[i] / (free[i] - free[i + 1]) for i in turn], s[-1]]
+        for a, b in zip(ends, ends[1:]):
+            if b - a < SHORTEST_CELL or np.interp((a + b) / 2, s, free) <= 0:
+                continue
+            flat = m3d.CrossSection([[(r * np.cos(k * pitch + x), r * np.sin(k * pitch + x)) for r, x in outline[::-1]]])
+
+            def lay(p, a=a, b=b):
+                at = a + (b - a) * p[:, 2]
+                place = lambda q: np.stack([np.interp(at, s, q[:, j]) for j in range(3)], 1)
+                return place(c) + p[:, :1] * place(side) + p[:, 1:2] * place(across)
+            one = flat.extrude(1, int((b - a) / .25)).warp_batch(lay)
+            for (px, n), stop in zip((LEFT_END, RIGHT_END), CELL_STOPS):
+                n = unit(n)
+                one = one.trim_by_plane((-n).tolist(), float(stop - n @ mm(*px, z=PERCH_Z)))
+            out.append(one)
+    if not out:
+        raise ValueError('perch: no stripe leaves room for a cell')
+    return m3d.Manifold.compose(out)
 
 
 def bore() -> m3d.Manifold:
@@ -296,11 +327,6 @@ def eye_field(g: Grid):
     return blend(ring_d, neck, .1).astype(np.float32)
 
 
-def cell(skin_d, stripe, keep_clear, top):
-    """An enamel cell under the surface `skin_d`, between stripe walls, clear of what overlaps it."""
-    return np.maximum.reduce([skin_d - top, -skin_d - CELL_DEPTH, stripe, .06 - keep_clear])
-
-
 def cells_mesh(g: Grid, field, clear: m3d.Manifold, least: float = .02) -> trimesh.Trimesh:
     """The cells of a field, one body each, without those under `least` mm3."""
     pad = np.pad(field, 1, constant_values=1.0)
@@ -356,7 +382,7 @@ def vents(grow: float = 0.0) -> m3d.Manifold:
 
     def rod(u: float) -> m3d.Manifold:
         x, y, _ = mm(u, np.interp(u, us, vs))
-        return m3d.Manifold.cylinder(4.0, r + grow, r + grow, 72).translate([x, y + VENT_UP, PERCH_Z - 4.0])
+        return m3d.Manifold.cylinder(4.0, r + grow, r + grow, 144).translate([x, y + VENT_UP, PERCH_Z - 4.0])
     return joined([m3d.Manifold.batch_hull([rod(a), rod(b)]) for a, b in ends])
 
 
@@ -371,26 +397,25 @@ def light_bore() -> m3d.Manifold:
 
 def build() -> frame.Parts:
     g = Grid(mm(488, 1875, -2.45), mm(1058, 1435, 3.8))
-    rod, raw, stripe, cell_ends, least = perch_fields(g)
+    rod = perch_field(g)
     legs, eye = legs_field(g), eye_field(g)
     slab, flat = tail_fields(g)
 
     # a fillet between perch and tail: two round forms that touch leave a crevice no investment fills
     metal = blend(blend(rod, slab, .25), legs, .08).astype(np.float32)
     metal = np.minimum(metal, eye)
-    cast = seats.trimesh_to_manifold(_without_pinholes(skin(metal, g.lo, g.step))) - bore()
+    cast = seats.trimesh_to_manifold(settled(_without_pinholes(skin(metal, g.lo, g.step)), metal, g.lo, g.step)) - bore()
 
     parts = frame.Parts()
     parts.metal = [one_body(seats.manifold_to_trimesh(cast))]
 
     clear = vents(grow=VENT_RIM)
-    others = least(np.minimum.reduce([legs - TOE_CLEAR, eye, slab - TAIL_CLEAR]))
-    along = np.maximum(cell_ends, stripe)
-    perch_cut = cell(raw, along, others, .12)
-    perch_fill = cell(raw, along, others, -FILL_UNDER)
-    cells = cells_mesh(g, perch_cut, clear, SHORTEST_CELL * STRIPE_W * (CELL_DEPTH + .12))
+    others = np.minimum.reduce([legs - TOE_CLEAR, eye, slab - TAIL_CLEAR])
+    least = SHORTEST_CELL * STRIPE_W * (CELL_DEPTH + .12)
+    cells = seats.manifold_to_trimesh(m3d.Manifold.compose(
+        [b for b in (stripe_cells(g, others, .12) - clear).decompose() if b.volume() > least]))
     parts.cuts.append(cells)
-    blue = seats.trimesh_to_manifold(cells_mesh(g, perch_fill, clear)) ^ seats.trimesh_to_manifold(cells)
+    blue = (stripe_cells(g, others, -FILL_UNDER) - clear) ^ seats.trimesh_to_manifold(cells)
     parts.fills.append(('enamel_blue', seats.manifold_to_trimesh(blue)))
 
     covered = np.minimum.reduce([mount_shadow(g) - .28, near_tail(g, legs) - .15,
