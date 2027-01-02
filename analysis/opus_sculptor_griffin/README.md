@@ -73,7 +73,7 @@ Forms kept; order of the work, each on the .044 mm cells of the finished metal: 
 `cast.py` fills knife valleys BEFORE the cutting and once more after it away from every stroke; filling after the cutting had softened the rings. `PINCH` fills one short sharp valley floor behind the left ruff.
 `hold` keeps the hollow .50 mm (18k) or .60 mm (22k) from the cut outside, at the openings excepted; it moved nothing in these four, a guard only.
 Least skin over the hollow, sheet to sheet at the three thinnest places of a map of the whole: 18k .68, 18k light .58, 22k .78, 22k light .68 mm (neck end and lips left out: they have their own rules).
-**Eye rings** (front photo): the gold's are .07 to .31 mm wide, 131 x 167 and 146 x 187 px outside. Ours .28 to .29, 136 x 164 and 150 x 190 px: the gold's outside within 5 %, the width taken from the inside, so the cups are narrower than the gold's.
+**Eye rings** (front photo): the gold's are .07 to .31 mm wide. **The castings of `8ac9de12` have no such rings: the bands were taken out of `detail.py` when the head was sculpted anew (`f8380558`) and this page went on naming them; a broad slope stood in their place, and a judge saw it.** They are back (`detail.hoops`): .26 mm (right) and .28 mm (left) wide .06 mm under the top, in the middle of 48 places each, thinnest .24 (`ringw.py`), laid last on a flatter cup.
 **Ears**: each chevron and rim facet traced on its own, with its own width and depth. In the casting a ball of .40 mm reaches every part of both, but for the last .2 mm of a crisp rim.
 The left cheek's lobe is one form now: its rear edge had stood .34 mm outside the front photo's outline and read as a second lobe.
 
@@ -127,6 +127,7 @@ From this folder, `P=../../.venv/bin/python`, `W` any empty folder, `h` the cell
     $P size.py $W; $P sheets.py $W photos      # head.ply, bar.ply at the final scale; clay_*.jpg, outlines.*
     $P seen.py $W/clay.npz out.jpg F:1450,980,2700,2150:.8      # one place enlarged, photo beside clay
     $P cams.py                   # only when marks.py changes: fits the cameras anew into cams.json
+    $P ringw.py $W               # how wide the eye rings are, how high over cup and socket
     $P hang.py file.stl out.png  # how a casting hangs on a cord round its bar, and a drawing of the threading
 
 **The two delivered 18k castings from a fresh checkout of `8ac9de12`; later commits hold clay tries of the ruffs and the bar and make other files** (`uv sync --locked` first; run nothing heavy beside `sign`; minutes and most memory as measured on 4 cores, 15 GB):

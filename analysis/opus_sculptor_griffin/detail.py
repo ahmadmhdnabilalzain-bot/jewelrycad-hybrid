@@ -26,7 +26,7 @@ MARKS = [
  ('F', [((1540,1002),(1562,992)), ((1534,1031),(1566,1024)), ((1530,1053),(1574,1046)), ((1532,1072),(1580,1068)), ((1531,1090),(1581,1091)), ((1532,1106),(1572,1113)), ((1536,1122),(1562,1132))], .13, .07, .4, .1, 'gouge'),      # beads on its inner corner
  ('-L', [((1548,890),(1590,944)), ((1692,948),(1748,1012)), ((1798,996),(1860,1064)), ((1902,1026),(1958,1104)), ((2008,1080),(2066,1172)), ((2102,1140),(2150,1222))], .78, .1, .9, .4, 'facet'),      # left ear's rim, broad facets
  ('L', [((1600,1080),(1690,1160)), ((1715,1180),(1795,1240)), ((1822,1262),(1912,1318)), ((1938,1330),(2040,1385))], .5, .06, .5, .5, 'facet'),      # its lower rim
- ('L', [((2160,1395),(2242,1348)), ((2200,1222),(2212,1292))], .32, .14, .2, .2, 'vee'),
+ ('L', [((2160,1395),(2242,1348)), ((2200,1222),(2212,1292))], .32, .06, .2, .2, 'slash'),
  ('-L', mid(UP_ROW), .22, .1, .3, .3, 'vee'), ('-L', mid(LOW_ROW), .22, .1, .3, .3, 'vee'),      # back of the left ear: two rows leaning against each other
 ]
 # the crest's hatching, each groove traced along its own dark floor in the photo: no two alike in length, depth or distance, each so wide that it meets the next and the metal between two stands as a soft ridge (as separate cuts they read as stamps)
@@ -37,16 +37,22 @@ CREST = [(v, [q], w, d, s0, s1, 'comb') for v, row in (
    (((1926,885),(1999,913)),.26,.08,.3,.1), (((1900,943),(1968,967)),.26,.09,.2,.1), (((2000,961),(2060,972),(2146,1009)),.24,.07,.1,.1), (((1849,1006),(1949,1035)),.25,.08,.5,.1), (((1849,1035),(1926,1065)),.24,.08,.5,.1), (((1995,810),(2054,829)),.22,.07,.2,.1)]),      # the last six: the front face
  ('L', [(((2248,853),(2312,842)),.32,.14,.5,.1), (((2335,839),(2441,803)),.34,.16,.1,.35), (((2280,890),(2348,878)),.27,.1,.1,.3), (((2352,893),(2465,874)),.33,.15,.2,.35), (((2354,925),(2475,913)),.34,.16,.2,.35), (((2372,960),(2475,948)),.3,.14,.2,.35), (((2368,980),(2465,975)),.27,.1,.1,.35), (((2376,1009),(2464,1001)),.28,.12,.2,.5), (((2389,1037),(2435,1030)),.25,.08,.1,.2),
    (((1994,838),(2001,790),(2013,742)),.15,.06,.1,.2), (((2077,845),(2074,800),(2073,752)),.14,.05,.1,.1)])) for q, w, d, s0, s1 in row]
+# back of the left ear, one herringbone without a gap from the tip to where the ear runs into the neck: every pair meets on one line (SPINE), a pair every 48 px, both rows shrinking together where the back narrows; the gold's own strokes lie 45 to 60 px apart
+SPINE = CubicSpline([1575,1640,1690,1745,1800,1850,1900,1950,2000,2048,2095,2135,2172], [876,886,895,907,925,942,959,979,1001,1026,1057,1091,1128])
+PAIRS = [(x, float(SPINE(x)), min(1., .62+(x-1560)/260, 1-.5*(x-1930)/250)) for x in np.linspace(1578, 2110, 12)]
+UPPER = [((x-44*g, y-54*g), (x, y), .33*(.7+.3*g), .1*(.6+.4*g)) for x, y, g in PAIRS]; LOWER = [((x-92*g, y+26*g-20*(1-g)*(x > 1930)), (x-4, y+5), .32*(.7+.3*g), .1*(.6+.4*g)) for x, y, g in PAIRS]
 # The ears tooth by tooth, each with its own width and depth: in even rows they read as a machine's. They stand in place of the rows marked '-' above, which still draw their chance numbers, so no other stroke moves.
 EARS = [(v, [(a, b)], w, d, s0, s1, kind) for v, kind, s0, s1, row in (
  # back of the left ear: long thin slanting cuts; the upper come down from the ear's outline, the lower up from its rim, and they meet on a wandering middle line
- ('L', 'slash', .8, .8, [((1598,832),(1628,872),.29,.06), ((1640,826),(1687,888),.37,.11), ((1696,832),(1756,899),.39,.12), ((1742,850),(1778,905),.25,.05), ((1772,846),(1825,921),.36,.12), ((1818,864),(1894,947),.37,.11), ((1880,890),(1935,957),.33,.10), ((1938,914),(1977,975),.26,.06), ((1970,938),(2023,1002),.36,.10), ((2014,962),(2063,1028),.29,.08), ((2044,988),(2099,1055),.33,.09)]),
- ('L', 'slash', .3, .9, [((1532,884),(1603,868),.29,.06), ((1570,905),(1659,879),.34,.09), ((1620,928),(1739,890),.37,.11), ((1684,946),(1793,908),.37,.11), ((1740,961),(1823,927),.28,.06), ((1788,977),(1875,947),.36,.10), ((1834,990),(1921,965),.31,.09), ((1890,1007),(1997,984),.37,.11), ((1950,1024),(2035,1007),.29,.07), ((1998,1047),(2077,1033),.34,.09), ((2040,1069),(2099,1064),.28,.06)]),
- ('L', 'facet', .9, .4, [((1534,893),(1572,940),.5,.07), ((1690,951),(1752,1020),.74,.1), ((1792,992),(1850,1058),.62,.075), ((1899,1027),(1962,1112),.84,.11), ((2004,1078),(2066,1178),.92,.12), ((2106,1138),(2150,1216),.66,.08)]),      # its rim
+ ('L', 'slash', .7, .8, UPPER), ('L', 'slash', .4, .9, LOWER),
+ ('L', 'facet', .9, .5, [((1588,908),(1638,970),.66,.1), ((1690,951),(1752,1020),.72,.1), ((1793,992),(1852,1060),.72,.1), ((1898,1027),(1961,1110),.74,.1), ((2003,1078),(2065,1174),.74,.1), ((2106,1138),(2152,1216),.68,.1)]),      # its rim: six even notches, one every 104 px as in the photo
  # back of the right ear: one row, slanting up from the rim, each of its own length
  ('R', 'slash', .5, .3, [((1944,1254),(2002,1196),.25,.08), ((1970,1254),(2038,1185),.29,.10), ((2046,1240),(2114,1161),.34,.13), ((2106,1226),(2168,1148),.33,.13), ((2152,1222),(2210,1144),.31,.12), ((2214,1216),(2266,1132),.34,.13), ((2276,1212),(2342,1116),.27,.07), ((2300,1176),(2324,1122),.25,.08), ((2352,1186),(2388,1104),.31,.10), ((2410,1176),(2444,1092),.34,.12), ((2472,1156),(2484,1080),.33,.12), ((2522,1136),(2537,1076),.29,.08)]),
  ('F', 'facet', .1, .25, [((1138,1012),(1143,1046),.3,.05), ((1147,982),(1161,1030),.36,.15), ((1163,957),(1180,1019),.36,.16), ((1201,960),(1210,999),.38,.13), ((1241,935),(1230,990),.42,.17), ((1275,915),(1260,977),.43,.16), ((1319,899),(1310,944),.32,.13), ((1350,878),(1337,941),.36,.17), ((1428,858),(1380,892),.44,.14)]),      # its rim
- ) for a, b, w, d in [(a, b, w*(.78 if kind == 'facet' and v == 'F' else 1), d*(1 if kind != 'facet' else .72 if v == 'F' else .35)) for a, b, w, d in row]]      # the rims' notches narrower than traced, so that the rim stands at full width between two; the right ear's are full on the rim's inner slope and fade towards its crest, which keeps .25 mm
+ ) for a, b, w, d in [(a, b, w*(.78 if kind == 'facet' and v == 'F' else 1), d*(1 if kind != 'facet' else .72 if v == 'F' else .8)) for a, b, w, d in row]]      # the rims' notches narrower than traced, so that the rim stands at full width between two; the right ear's are full on the rim's inner slope and fade towards its crest, which keeps .25 mm
+# the eyes' rings, laid last so that no other stroke's chance numbers move: flat bands with a crisp edge, .28 to .29 mm in the metal. The gold's are .07 to .31 (front photo), too thin in places to cast and polish; the added width goes inward, the outside keeps the gold's size (-.06: mm the line read is drawn in sideways for that); stoutest at the bottom here, at the top in the other eye (that place along the line, 0 to 1, stands before the last)
+def hoops():      # read only when strokes are drawn: cast.py loads this file without the folder on its path
+    import forms; return [('F', [tuple(q)+(q[0],)], .285, .07, s, -.06, 'hoop') for q, s in ((forms.RM, .5), (forms.LM, 0))]
 def hoop(p, u, n, w, deep, stout, out):
     """A ring round an eye: a flat band with crisp edges, standing `deep` over the line read off the photo, its top leaning a little outward. Tried and left: a round wire (looked like a tyre at a width that can be cast), a broad slope outward (a quarter larger than the gold's), a roof with one crest (a tube again; sharper it is too thin to cast)."""
     A = lambda u: np.stack([np.ones_like(u)]+[f(2*np.pi*k*u) for k in (1, 2) for f in (np.cos, np.sin)], 1); c = p.copy(); keep = np.ones(len(p), bool)
@@ -59,7 +65,7 @@ def strokes(F):
     rng = np.random.default_rng(SEED); out = []; missed = []
     def hit(v, q):
         X = cast(F, C[v], (q[0]-1, q[1]-1, q[0]+1, q[1]+1), 1)[1].reshape(-1, 3); X = X[np.isfinite(X[:, 0])]; return X.mean(0) if len(X) else np.full(3, np.nan)
-    for i, (v, lines, w, deep, s0, s1, kind) in enumerate(MARKS+CREST+EARS):
+    for i, (v, lines, w, deep, s0, s1, kind) in enumerate(MARKS+CREST+EARS+hoops()):
         if kind in ('gouge', 'comb'): grow = lambda a, b, s: tuple(np.array(a)+(np.array(a)-b)*(.14 if kind == 'gouge' else .22)*(1-s)); lines = [(grow(l[0], l[-1], s0), *l[1:-1], grow(l[-1], l[0], s1)) for l in lines]      # its fading end lies beyond the dark part
         if i == len(MARKS+CREST): rng = np.random.default_rng(SEED+2)
         old = v[0] == '-'; v = v[-1]

@@ -44,11 +44,11 @@ LEFT = Patch('L', [(1280,1500),(1400,1490),(1520,1500),(1620,1440),(1690,1415),(
     fold([(1784,1874),(1806,1910),(1824,1948),(1846,1994),(1864,2056),(1882,2132),(1908,2206),(1930,2270)], [.0,.2,.38,.54,.6,.6,.54,.46], .42, 1.1, 1),      # the front bag over the rear one
     fold([(1634,1680),(1652,1745),(1684,1793),(1724,1832),(1780,1869),(1850,1899),(1950,1926),(2050,1962),(2112,1996),(2170,2030)], [.0,.16,.36,.52,.62,.66,.64,.5,.26,.0], [.3,.4,.55,.7,.8,.8,.8,.8,.7,.6], [.5,.9,1.5,2.,2.2,2.1,2.,1.8,1.4,1.], -1),
     ], fade=.25, bend=TAUT, hold=.01, name='left cheek and ruff')      # the great bulge
-def ringed(inner, outer, top, floor=.2, foot=.2, out=24, by=''):
-    """An eye's ring: a narrow flat band between two cut edges, uneven as traced, its flank running out into the socket; within it a flat disc `floor` under the band."""
+def ringed(inner, outer, top, floor=.1, foot=.2, out=16, by=''):
+    """An eye's ring: a narrow flat band between two cut edges, uneven as traced, its flank running out into the socket; within it a flat disc `floor` under the band. detail.py lays the crisp band itself on it."""
     c = [sum(q[k] for q in inner)/len(inner) for k in (0, 1)]; y = dict(closed=True, by=by); low = sum(top)/len(top)-floor
     def grow(q, px): d = [((a-c[0])**2+(b-c[1])**2)**.5 for a, b in q]; return [(c[0]+(a-c[0])*(1+px/e), c[1]+(b-c[1])*(1+px/e)) for (a, b), e in zip(q, d)]
-    return [crease(inner, top, **y), crease(outer, top, **y), crease(grow(outer, out), [-foot+.25*(t-min(top)) for t in top], **y), crease(grow(inner, -13), low, **y)]
+    return [crease(inner, top, **y), crease(outer, top, **y), crease(grow(outer, out), [-foot+.25*(t-min(top)) for t in top], **y), crease(grow(inner, -8), low, **y)]
 # The left eye, from the front photo: brow = a flat plane between two cut edges, a step at its foot; lid = a plane rising from that foot to a sharp ridge, then the wall of the socket; ring = a cone with a narrow lit crest, its flank running out into the socket (so it is thick at the foot and nothing stands free).
 BROW_IN = [(2262,1142),(2272,1108),(2300,1090),(2340,1082),(2400,1087),(2450,1101),(2500,1120),(2545,1150),(2580,1194),(2600,1244),(2608,1300),(2610,1350),(2604,1404),(2588,1456),(2566,1490)]
 BROW_OUT = [(2290,1046),(2340,1036),(2400,1048),(2455,1070),(2510,1100),(2560,1134),(2605,1176),(2630,1222),(2644,1280),(2652,1336),(2653,1394),(2630,1428),(2590,1466),(2548,1504)]
@@ -60,5 +60,5 @@ EYE = Patch('F', [(2180,1060),(2240,1020),(2330,1012),(2420,1036),(2500,1080),(2
     crease([(2268,1096),(2256,1130),(2249,1170),(2246,1220),(2252,1280),(2262,1330)], [.17,.19,.2,.2,.14,.02]), crease([(2274,1120),(2264,1160),(2260,1220),(2264,1280)], [-.02,-.06,-.06,-.04]),
     crease(BROW_OUT, [.16,.2,.2,.2,.2,.19,.18,.18,.19,.2,.2,.18,.14,.04]), swept(BROW_IN, [.14,.16,.17,.17,.17,.17,.16,.16,.15,.15,.16,.17,.17,.14,.08], [(0,1.,'c'),(.07,(-.17,),'c')]),
     swept(LID_IN, [.03,.1,.16,.2,.21,.22,.22,.22,.22,.22,.22,.2,.14], [(0,1.,'c'),(.1,(-.22,),'c')]),
-    *ringed(CREST_IN, CREST_OUT, [.35,.36,.35,.34,.34,.35,.35,.31,.28,.28,.31,.34]),
+    *ringed(CREST_IN, CREST_OUT, [.35,.36,.35,.34,.34,.35,.35,.31,.28,.28,.31,.34], foot=.08, out=26),      # a steeper foot tears the socket here
     crease([(2258,1395),(2280,1468),(2330,1524),(2390,1549)], [.04,.1,.09,0.])], fade=.15, bend=TAUT, hold=.01, name='left eye')
