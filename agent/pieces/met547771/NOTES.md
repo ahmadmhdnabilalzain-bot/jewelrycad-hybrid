@@ -13,4 +13,4 @@
 10. Build at feb7d9ab in the working repository (not repeated in a fresh clone this time), about an hour, 12.7 GB, alone on the machine; the photo is the museum's `1989.281.98_front.jpg`:
     `uv sync --locked && bash render/setup.sh && .venv/bin/python agent/pieces/met547771/build.py 1989.281.98_front.jpg out/`
     sha256 `out/standard/met547771_piece_L41.2_18Y_v1_mm.stl` b0992c470dd10ba62fb2ef17c4c8fcce2509d7f20e12aab71467d329c1f6b413
-    sha256 `out/lightweight/met547771_piece_L41.2_18Y_v1_mm.stl` c9fb0393a63ed9a3ad84cc16c3619cff44453e3f5b5c7ba4cd1ab77e78d24d18
+    sha256 `out/lightweight/met547771_piece_L41.2_18Y_v1_mm.stl` 10f7abd1eab6959342023648530a695ade9f033060298aa1e507c72905a24d8d
