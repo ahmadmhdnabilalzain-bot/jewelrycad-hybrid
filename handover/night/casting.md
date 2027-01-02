@@ -34,6 +34,11 @@ sunflower, panther, rehearsal_r2, met446732, rg158 (`edge.feather`, 0.01 to 0.07
 - FOR THE LEAD: met238030 light is REFUSED by the straight-across rule (merged code): 0.83 mm2 at 0.22, centre
   (-17.76, -12.41, 1.12), 1.6 x 5.3 mm. Its notes say nothing fails. Piece not touched; standard weight not read.
 
+- `quick_check` now runs the sign-off's wall and hole checks last and names every failing place (`Result.places`);
+  the command checks the light version too. rg154 +6 s on 44; met446732 +87 s on 583; light 109 s.
+  Most of the time is `thin metal` (406 to 481 s on 2.6 to 3.4 M faces).
+- TODO (lead, after nicks and re-measure): earrings: say the sideways turn on the post too, as a remark over ~5 deg.
+
 ## Traps
 - `wall.hollow` on a designer ring refuses many (0.02 to 0.40 at bores). Never point it at one.
 - A surface sample rarely lands on a hole's axis or a thin fin: re-centre, and sample fins at 0.05. A test hollow must be drained, or `voids` does the refusing. `manifold.ray_cast`: long rays in 0.5 mm steps.

@@ -80,8 +80,9 @@ def test_a_sound_piece_passes_both():
     rep, told = _signed(piece), []
     assert rep['castable'], rep['failing']
     quick = quick_check.quick_check(piece, told.append)
-    assert quick.refused == [] and set(quick.seconds) == {'bodies and overlap', 'coarse turns', 'nicks', 'fills', 'thin metal', 'stone gaps'}
-    assert len(told) == 6 and all(': ok' in line for line in told), told
+    assert quick.refused == [] and set(quick.seconds) == {'bodies and overlap', 'coarse turns', 'nicks', 'fills', 'thin metal', 'stone gaps',
+                                                    'walls and holes'}
+    assert len(told) == 7 and all(': ok' in line for line in told), told
 
 
 def _refused_by_both(piece: Piece, faults: dict[str, tuple]) -> None:
@@ -184,6 +185,44 @@ def test_an_empty_bought_part_is_refused_by_name():
         assert 'bought part jump ring left: empty mesh' in str(said), said
     else:
         raise AssertionError('an empty bought part passed')
+
+
+def _bored() -> Piece:
+    """Two collars with a .35 wall round a 2 mm bore, and a block with two holes .72 wide drilled 2 deep."""
+    metal, at = _sound()
+    collar = m3d.Manifold.cylinder(2.5, 1.35, 1.35, 96) - m3d.Manifold.cylinder(2.5, 1.0, 1.0, 96)
+    for x in (-3.6, 3.6):
+        metal += collar.translate((x, 0, .6))
+    block = _box([6, 3, 3], (7.5, 3, .75))
+    for x in (6.5, 9.0):
+        block -= m3d.Manifold.cylinder(2.1, .36, .36, 48).translate((x, 3, .25))
+    return _piece(mesh(metal + block), at)
+
+
+def test_every_failing_wall_and_hole_is_named_not_only_the_worst():
+    piece = _bored()
+    refused = quick_check.quick_check(piece).refused
+    for name, places in (('wall.hollow', ((-3.6, 0), (3.6, 0))), ('hole.blind_deep', ((6.5, 3), (9.0, 3)))):
+        listed = [line for line in refused if line.startswith(f'{name}, place ')]
+        assert len(listed) == 2 and all(' mm' in line for line in listed), refused
+        at = sorted(tuple(float(v) for v in quick_check.PLACE.search(line).groups())[:2] for line in listed)
+        assert np.abs(np.subtract(at, places)).max() < 1.4, (name, at)
+    rep = _signed(piece)
+    assert not rep['castable'], 'the sign-off passes what the quick check refuses'
+    for line in refused:                                   # the first line of each is the sign-off's own
+        bare = NAMED.sub('', line)
+        if bare.startswith(('wall.hollow:', 'hole.blind_deep:')):
+            assert any(bare in said for said in rep['failing']), (bare, rep['failing'])
+
+
+def test_the_command_checks_the_light_version_too():
+    source = ('from bench import test_quick_check as t\n\n\ndef build(photo, light=False):\n'
+              '    return t._bored() if light else t._good()\n')
+    with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as out:
+        (Path(folder) / 'build.py').write_text(source)
+        assert quick_check.main(f'{folder}/build.py', 'photo.jpg') == 1
+    said = out.getvalue()
+    assert '0 refused' in said and 'light version: refused' in said and 'REFUSED hole.blind_deep, place 2 of 2' in said, said
 
 
 def test_the_command_runs_a_build_and_says_what_it_leaves_out():

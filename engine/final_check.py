@@ -170,6 +170,8 @@ class Result:
     source: str = ''
     where: str = ''
     reason: str = ''
+    # every failing place, not only the one above: 'size at (x, y, z)'. For bench.quick_check; not part of the record
+    places: tuple = ()
 
     @property
     def ok(self) -> bool:
@@ -201,7 +203,7 @@ class Report:
 
     def to_dict(self) -> dict:
         return {'passed': self.passed, 'seconds': round(self.seconds, 1), 'files': self.files,
-                'results': [_plain(asdict(r)) for r in self.results]}
+                'results': [_plain({k: v for k, v in asdict(r).items() if k != 'places'}) for r in self.results]}
 
     def text(self) -> str:
         return '\n'.join(f'{r.status.upper():4s} {r.line()}' for r in self.results)
@@ -373,7 +375,8 @@ def _voids(sh: Shells, expected: Expected) -> Result:
     return Result('voids', 'watertight', FAIL if bad else PASS, worst, limit, 'mm3',
                   'castability_proven.json print.cavity_mm3',
                   '; '.join(f'{-sh.volume[i]:.3f} mm3 at {_xyz(sh.centre[i])}' for i in bad[:4]),
-                  'sealed hollow: resin or support wax stays trapped in it' if bad else '')
+                  'sealed hollow: resin or support wax stays trapped in it' if bad else '',
+                  tuple(f'sealed hollow of {-sh.volume[i]:.3f} mm3 at {_xyz(sh.centre[i])}' for i in bad))
 
 
 def _depth(air: np.ndarray, p: float) -> np.ndarray:
@@ -440,7 +443,8 @@ def check_drain(metal: trimesh.Trimesh, expected: Expected | None = None) -> Res
     if not parts:
         return _drain(metal)
     found = [_drain(part) for part in parts]
-    return max(found, key=lambda r: (r.status == FAIL, r.status == WARN, r.value or 0))
+    worst = max(found, key=lambda r: (r.status == FAIL, r.status == WARN, r.value or 0))
+    return replace(worst, places=tuple(said for r in found for said in r.places))
 
 
 def _drain(metal: trimesh.Trimesh) -> Result:
@@ -489,12 +493,16 @@ def _drain(metal: trimesh.Trimesh) -> Result:
         (noted if washes else held).append((float(count[c]) * p ** 3, c, len(wide), area))
     if not held and not noted:
         return Result('hollow.drain', 'watertight', PASS, 0.0, 0.0, 'mm3', source)
+    def middle(c) -> str:
+        at = np.argwhere(fits == c).mean(0) - margin
+        return _xyz([*(xy[0] + at[:2] * p), z0 + at[2] * p])
+
     value, worst, ways, area = max(held or noted)
-    at = np.argwhere(fits == worst).mean(0) - margin
-    where = _xyz([*(xy[0] + at[:2] * p), z0 + at[2] * p])
+    where = middle(worst)
     said = (f'a hollow with no {DRAIN_HOLE_MM:g} mm way out: investment, and resin from a resin print, stay in it' if held else
             f'no {DRAIN_HOLE_MM:g} mm way out ({ways} openings, {area:.0f} mm2 together): caster, check that it washes out')
-    return Result('hollow.drain', 'watertight', FAIL if held else WARN, value, 0.0, 'mm3', source, where, said)
+    return Result('hollow.drain', 'watertight', FAIL if held else WARN, value, 0.0, 'mm3', source, where, said,
+                  tuple(f'a shut-in hollow of {v:.2f} mm3 at {middle(c)}' for v, c, *_ in sorted(held, reverse=True)))
 
 
 def check_closed(topo: dict) -> Result:
@@ -1408,6 +1416,7 @@ def check_hollow_walls(metal: trimesh.Trimesh, surface, expected: Expected, ston
     # a counted stone that was not delivered leaves its seat unknown (`stones.count` refuses that file)
     unplaced = sum(g.count for g in expected.stones or ()) > len(stones or ())
     found = [p for some in (thin[~rim[thin]], thin[rim[thin]]) for p in _patches(P, N, some)]
+    failed, places, named = None, [], []      # the thinnest that fails is the result; the others are named beside it
     for mm, patch in sorted(((float(np.median(t[p])), p) for p in found), key=lambda x: x[0]):
         area = len(patch) * each
         held, air = (None, man) if rim[patch[0]] else (declared, closed)
@@ -1424,9 +1433,16 @@ def check_hollow_walls(metal: trimesh.Trimesh, surface, expected: Expected, ston
                                             _xyz(P[patch].mean(0)), f'an undeclared wall {said} under a stone seat: '
                                             'open until the builder declares it')
             continue
-        return Result(name, 'castability', FAIL, mm, held or WORN_WALL_MM, 'mm', source, _xyz(P[patch].mean(0)),
-                      f'a wall of a bore or cavity {said} '
-                      + (f'is thinner than the {held:g} mm declared' if held else 'that the builder did not declare'))
+        middle = P[patch].mean(0)
+        if not any(np.linalg.norm(middle - other) <= WORN_WALL_MM for other in named):     # not the wall's other face
+            named.append(middle)
+            places.append(f'wall {said} at {_xyz(middle)}')
+        failed = failed or Result(name, 'castability', FAIL, mm, held or WORN_WALL_MM, 'mm', source, _xyz(P[patch].mean(0)),
+                                  f'a wall of a bore or cavity {said} '
+                                  + (f'is thinner than the {held:g} mm declared' if held else
+                                     'that the builder did not declare'))
+    if failed:
+        return replace(failed, places=tuple(places))
     return open_line or Result(name, 'castability', PASS, None, declared or WORN_WALL_MM, 'mm', source,
                                reason=f'{expected.hollow or "hollow"} declared {declared:g} mm' if declared else '')
 
@@ -1452,7 +1468,7 @@ def check_feather_edges(metal: trimesh.Trimesh, surface) -> Result:
         if hit is not None and np.dot(hit.normal, m) < cos:
             t[i] = np.linalg.norm(np.asarray(hit.position) - p)
     thin = np.flatnonzero((t >= 0.004) & (t < FEATHER_MM))
-    worst = None
+    worst, places = None, []
     if len(thin):
         pairs = cKDTree(P[thin]).query_pairs(FEATHER_JOIN_MM, output_type='ndarray')
         pairs = pairs[np.einsum('ij,ij->i', N[thin[pairs[:, 0]]], N[thin[pairs[:, 1]]]) > 0.7]      # one face of it
@@ -1464,13 +1480,16 @@ def check_feather_edges(metal: trimesh.Trimesh, surface) -> Result:
                 continue
             off = P[patch] - P[patch].mean(0)
             long = float(np.ptp(off @ np.linalg.svd(off, full_matrices=False)[2][0]))
-            if long >= FEATHER_LONG_MM and (worst is None or long > worst[0]):
-                worst = (long, float(np.median(t[patch])), P[patch].mean(0))
+            if long >= FEATHER_LONG_MM:
+                here = (long, float(np.median(t[patch])), P[patch].mean(0))
+                places.append(f'feather edge {here[0]:.1f} mm long, {here[1]:.2f} mm thick at {_xyz(here[2])}')
+                if worst is None or long > worst[0]:
+                    worst = here
     if worst is None:
         return Result(name, 'castability', PASS, None, FEATHER_LONG_MM, 'mm', source)
     long, mm, at = worst
     return Result(name, 'castability', FAIL, long, FEATHER_LONG_MM, 'mm', source, _xyz(at),
-                  f'a feather edge {long:.1f} mm long, {mm:.2f} mm thick, at {np.round(at, 2).tolist()}')
+                  f'a feather edge {long:.1f} mm long, {mm:.2f} mm thick, at {np.round(at, 2).tolist()}', tuple(places))
 
 
 def _ring(man, m, axis):
@@ -1538,9 +1557,14 @@ def check_blind_wells(surface, stones: list | None = None) -> Result:
     if not found:
         return Result(name, 'castability', PASS, 0, WELL_DEPTH_X, 'x', source)
     ratio, wide, at, most = max(found, key=lambda x: x[0] / x[3])
+    holes = []          # one line a hole: a deep one is found from many floor samples, each reading the same middle
+    for r, w, q, m in sorted(found, key=lambda x: -x[0] / x[3]):
+        if not any(np.linalg.norm(q - other) < max(w, 0.5) for _, _, other in holes):
+            holes.append((r, w, q))
     return Result(name, 'castability', FAIL, ratio, most, 'x', source, _xyz(at),
                   f'a blind hole {wide:.2f} mm wide and {ratio * wide:.2f} mm deep at {np.round(at, 2).tolist()}: '
-                  'its core breaks in the pour')
+                  'its core breaks in the pour',
+                  tuple(f'blind hole {w:.2f} mm wide, {r * w:.2f} mm deep at {_xyz(q)}' for r, w, q in holes))
 
 
 def check_narrow_holes(surface) -> Result:
@@ -1590,7 +1614,8 @@ def check_narrow_holes(surface) -> Result:
         return Result(name, 'castability', PASS, 0, 0, '', source)
     span, at = max(long, key=lambda x: x[0])
     return Result(name, 'castability', FAIL, len(long), 0, '', source, _xyz(at),
-                  f'{len(long)} holes under {HOLE_MM} mm wide, the longest {span:.1f} mm: the investment will not stay')
+                  f'{len(long)} holes under {HOLE_MM} mm wide, the longest {span:.1f} mm: the investment will not stay',
+                  tuple(f'hole under {HOLE_MM} mm wide, {s:.1f} mm long at {_xyz(q)}' for s, q in long))
 
 
 def check_mesh(metal: trimesh.Trimesh, expected: Expected, stones: list | None) -> list[Result]:

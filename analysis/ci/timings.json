@@ -104,7 +104,7 @@
   "engine/bench/test_pearls.py": 4,
   "engine/bench/test_photo_cells.py": 15,
   "engine/bench/test_pin_catch.py": 12,
-  "engine/bench/test_quick_check.py": 182,
+  "engine/bench/test_quick_check.py": 618,
   "engine/bench/test_repeats.py": 2,
   "engine/bench/test_ring_curves.py": 8,
   "engine/bench/test_ring_opening.py": 3,

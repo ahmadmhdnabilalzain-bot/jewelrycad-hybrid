@@ -9,6 +9,7 @@ rest). Every place is named: which casting, and the fill or bought part nearest 
 """
 from __future__ import annotations
 
+import inspect
 import re
 import io
 import sys
@@ -40,7 +41,7 @@ NOT_CHECKED = (
     "a pendant's bail and how it hangs; a bracelet's links",
     'surface (lumps, polish) and content of the quality gate',
     'V cuts, and crevices that only the second and third sampling of the skin find (machines)',
-    'the lightweight version; whether it is the piece in the photo')
+    'the lightweight version, but for the metal checks the command runs on it; whether it is the piece in the photo')
 PLACE = re.compile(r'[(\[](-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?)[)\]]')      # how every check writes a place
 
 
@@ -88,10 +89,30 @@ class Places:
 
 # ----------------------------------------------------------------------------------------------------- the checks
 
+def _expected(piece: Piece) -> final_check.Expected:
+    return checklist.expected(piece.order, piece.photo_stones, castings=tuple(c[1] for c in piece.castings))
+
+
+def _said(results: list) -> list[str]:
+    """Each failed result as the sign-off words it, then, where it has more than one place, every place."""
+    return [said for r in results if not r.ok
+            for said in (r.line(), *(f'{r.name}, place {i} of {len(r.places)}: {p}'
+                                     for i, p in enumerate(r.places, 1) if len(r.places) > 1))]
+
+
 def stray_and_overlap(piece: Piece) -> list[str]:
-    """Stray bodies, sealed hollows, metal counted twice: on the mesh welded as an STL reader welds it."""
-    results = final_check.check_bodies(export.snap_weld(piece.metal), checklist.expected(piece.order, piece.photo_stones))
-    return [r.line() for r in results if not r.ok]
+    """Stray bodies, sealed and undrained hollows, metal counted twice: on the mesh welded as an STL reader welds it."""
+    return _said(final_check.check_bodies(export.snap_weld(piece.metal), _expected(piece)))
+
+
+def walls_and_holes(piece: Piece) -> list[str]:
+    """The rest of `final_check.check_mesh` that reads the metal's shape, on the written mesh: walls of bores and
+    cavities, feather edges, blind and narrow holes. Size, weight and stones are the sign-off's."""
+    metal, stones = _as_sent(piece.metal), list(piece.stones)
+    surface = final_check._surface(metal)
+    return _said([final_check.check_hollow_walls(metal, surface, _expected(piece), stones),
+                  final_check.check_feather_edges(metal, surface), final_check.check_blind_wells(surface, stones),
+                  final_check.check_narrow_holes(surface)])
 
 
 def _as_sent(metal: trimesh.Trimesh) -> trimesh.Trimesh:
@@ -197,6 +218,9 @@ def thin_metal(piece: Piece) -> tuple[list[str], list[str]]:
     metal = _as_sent(piece.metal)
     cast, skin = castability.analyse(metal.triangles, kind=piece.order.kind, karat=karat, scale=1.0, stones=list(piece.stones))   # mm
     refused = _gauges(piece, metal, cast, karat)
+    every = cast['checks'].get('thickness', {}).get('wall_places', [])
+    if len(every) > 3:                                # the line above names the three largest
+        refused += [f'casting: thickness, place {i} of {len(every)}: {p}' for i, p in enumerate(every, 1)]
     if skin is None:                                  # no closed solid: refused above, and there is no skin to measure
         return refused, []
     refused += machines.no_route(_machine_answers(machines.measure(skin, metal)))
@@ -216,7 +240,8 @@ def quick_check(piece: Piece, tell: Callable[[str], None] = lambda line: None) -
               'nicks': lambda: (named(nicked(piece.metal)), []),
               'fills': lambda: (buried_or_loose(piece), []),                   # each names itself
               'thin metal': lambda: map(named, thin_metal(piece)),
-              'stone gaps': lambda: stone_gap.problems(piece.stones)}      # each names its two stones
+              'stone gaps': lambda: stone_gap.problems(piece.stones),      # each names its two stones
+              'walls and holes': lambda: (named(walls_and_holes(piece)), [])}      # last: the slowest
     for name, check in checks.items():
         started = time.time()
         refused, thin = check()
@@ -231,17 +256,33 @@ def quick_check(piece: Piece, tell: Callable[[str], None] = lambda line: None) -
     return rep
 
 
+def light_check(piece: Piece) -> list[str]:
+    """The second weight's metal: bodies, drain, walls and holes, the places named."""
+    places = Places(piece)
+    return [places.named(line) for line in (*stray_and_overlap(piece), *walls_and_holes(piece))]
+
+
 def main(build_py: str, photo: str) -> int:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
     from bench_exam import load_build
     started = time.time()
-    piece = load_build(Path(build_py).resolve().parent)(Path(photo).resolve())
+    build = load_build(Path(build_py).resolve().parent)
+    piece = build(Path(photo).resolve())
     print(f'built in {time.time() - started:.0f} s: {len(piece.metal.faces):,} faces', flush=True)
     rep = quick_check(piece, lambda line: print(line, flush=True))
     print(f'{len(rep.refused)} refused in {sum(rep.seconds.values()):.0f} s'
           + ('' if rep.refused else ': run the full sign-off, this is not one'))
+    light_refused = []
+    if 'light' in inspect.signature(build).parameters:
+        started = time.time()                             # second, so that the standard's answer is not kept waiting
+        light = build(Path(photo).resolve(), light=True)
+        if abs(light.metal.volume - piece.metal.volume) > 1e-3:
+            light_refused = light_check(light)
+            print(f'light version: {"refused" if light_refused else "ok"} ({time.time() - started:.0f} s)')
+            for line in light_refused:
+                print(f'  REFUSED {line}')
     print('\n'.join(['not checked:', *(f'  {what}' for what in NOT_CHECKED)]))
-    return 1 if rep.refused else 0
+    return 1 if rep.refused or light_refused else 0
 
 
 if __name__ == '__main__':

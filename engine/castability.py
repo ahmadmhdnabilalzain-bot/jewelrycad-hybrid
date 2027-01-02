@@ -1875,7 +1875,9 @@ def judge_true_walls(F, across, facing, stones=()) -> dict | None:
                      for area, mm, sel in walls[:3])
     line = (f'walls under {TRUE_WALL_MM} mm ({RIM_WALL_MM} at a stone\'s rim): {_mm2(total)} mm2 of faces on {len(walls)} '
             f'place{"s" if len(walls) > 1 else ""}, thinnest {min(w[1] for w in walls):.2f} mm; the largest: {said}')
-    return {'area': total, 'refused': total >= WALL_SUM_MM2, 'line': line, 'places': places}
+    every = [f'wall {mm:.2f} mm over {_mm2(area)} mm2 at ({", ".join(f"{v:.2f}" for v in patch_place(F, sel, mm))})'
+             for area, mm, sel in walls]          # the line names the three largest; bench.quick_check names all
+    return {'area': total, 'refused': total >= WALL_SUM_MM2, 'line': line, 'places': places, 'every': every}
 
 
 def cell_graph(F, g, cell=0.3, offset=(0, 0, 0), turn=None):
@@ -2542,6 +2544,7 @@ def analyse(src, kind=None, scale=None, max_points=3_000_000, karat=None, parts=
         found = [d for d in found if not any(((c >= np.array(d['bbox_min']) - .2) & (c <= np.array(d['bbox_max']) + .2)).all()
                                              for c in failed)]
         thick['locations'] = sorted(thick['locations'] + found, key=lambda d: d['level'] != 'fail')     # stable
+        thick['wall_places'] = walled['every']
         walled = None
     thick['caster_walls'] = caster_walls(bodies, F)
     if kind == 'ring' and ring is None:
