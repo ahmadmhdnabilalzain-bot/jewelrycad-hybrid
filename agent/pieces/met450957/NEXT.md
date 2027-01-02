@@ -6,10 +6,10 @@ the build in between. The newest full build, code of commit 1a003f36: **standard
 **Stands**
 - The lead approved band, face, hem, mask and outline: do not change them.
 - The lead's three last changes are drawn: cap as an egg with two humps and a fold, one small soft mouth, narrow chin; head turned a little.
-  Pictures of the full build beside three museum photos: `judge/ring_head.jpg`, `ring_side.jpg`, `ring_old_view.jpg`. **The lead has not seen them yet**, and wants the whole
-  ring before signing. The other ring_*.jpg and ring_stripes.png are older.
+  Pictures of the full build beside three museum photos: `judge/ring_head.jpg`, `ring_side.jpg`, `ring_old_view.jpg`. **The lead has seen them (2 January)**: whole form,
+  openwork over and under, heads, arms and shoulder scrolls are accepted. The other ring_*.jpg and ring_stripes.png are older.
 
-**Own look, for the lead to weigh**
+**Own look**
 - The cap's humps are there, but weak in the polished render; the photo's stand out more, and its hem is a soft step where ours is a thin line.
 - Our chin is a little broader and the face smoother; the photo's face is nicked and worn.
 - In the b/w view our mouth and chin are nearer the shield than the photo's.
@@ -23,8 +23,12 @@ the build in between. The newest full build, code of commit 1a003f36: **standard
 - Otherwise: one body, no nicks refused. Walls under 0.25: 0.10 mm2 on 2 places in both (limit 0.25), 0.15 thick at (+-12.3, 4.78, 0.28). Thinnest bars 0.33 / 0.32, tips 0.34 / 0.37: told, not refused.
 
 **To do, in order**
-1. Show the three pictures to the lead; wait for the answer.
-2. Mend the coarse turns (above) and build again; `qc.py` must refuse nothing.
+1. The lead's four points, before the next signing:
+   a. the cap's folds deeper, as in the photo half of `judge/ring_head.jpg`; its edge over the brow a real step;
+   b. the chin narrower;
+   c. arabesque: the right and the lower right field still have wide empty ground where the old view (48.154.10) shows leaves filling it: fuller stems with leaves;
+   d. the coarse turns in the plate (above), cause first.
+2. Build again; `qc.py` must refuse nothing. After signing: a fresh judge, and judge-5's card (1e0dec04) closed point by point.
 3. Merge the newest `claude/eloquent-mccarthy-i5h0l3`.
 4. `cut_photo.py sf48-154-10b.jpg cut.png` (museum cloth cut away by colour; photo from photo.yaml's url).
 5. `.venv/bin/python -P tools/sign_record.py sign met450957=cut.png`, alone, in the background. The full build alone takes 8 min a weight; the whole was not timed on this build.

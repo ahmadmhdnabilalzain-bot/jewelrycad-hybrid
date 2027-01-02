@@ -5,7 +5,7 @@ close-ups beside the photo: "read as the same piece". All figures: NOTES.md. Tes
 `making.yaml` is written and agrees with both signed records by `bench.making.problems` of branch claude/night-how-made (03a808cf); that branch is not merged here, so
 its own test file has not been run on it. The hinge's and the catch's sizes in it are the code's stand-ins: measure bought ones.
 
-**Open**
+**Open** (the lead, 2 January: the stone is right; the white band is colour only, its new values go in with the next sign-off)
 1. Judges: a fresh one, and judge-2 for the points they raised. Both still to come.
 2. Tests: see "Tests" at the foot of handover/night/piece-5.md.
 3. The stone against its ring, left eye, measured with circles laid on both pictures (`judge/close_ear_eye.jpg`, lower half; +-0.07 mm):
