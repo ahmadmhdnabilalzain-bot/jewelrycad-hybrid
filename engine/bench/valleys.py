@@ -100,7 +100,7 @@ def _by_slab(tri, lo, h, nx, reach):
     b = np.clip(np.floor((tri[:, :, 0].max(1) + reach - lo[0])/h).astype(np.int64) + 1, 0, nx)
     n = np.maximum(b - a, 0)
     who = np.repeat(np.arange(len(tri)), n)
-    slab = np.repeat(a, n) + np.arange(n.sum()) - np.repeat(np.r_[0, np.cumsum(n)[:-1]], n)
+    slab = np.repeat(a, n) + np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n)
     order = np.argsort(slab, kind='stable')
     return who[order], np.searchsorted(slab[order], np.arange(nx + 1))
 

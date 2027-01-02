@@ -44,6 +44,13 @@ def test_a_gap_the_ball_passes_stays_open():
     assert abs(man.volume() - pair(BALL + 0.03).volume()) < 1e-3
 
 
+def test_two_parts_with_nothing_between_them_are_closed_each_on_its_own():
+    one = pair(0.05)
+    far = one + one.translate((9, 0, 0))                # more empty planes between them than are worked on at a time
+    assert abs(valleys.fillings(seats.manifold_to_trimesh(far), BALL).volume()
+               - 2 * valleys.fillings(seats.manifold_to_trimesh(one), BALL).volume()) < 1e-4
+
+
 def test_an_open_corner_stays():
     step = m3d.Manifold.cube((1, 1, .4)) + m3d.Manifold.cube((.5, 1, .8))
     assert abs(filled(step).volume() - step.volume()) < 1e-4                       # 90 degrees
