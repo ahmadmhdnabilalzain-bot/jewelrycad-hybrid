@@ -1,6 +1,6 @@
 # Handover: start here
 
-**Refreshed 2 January 2027, 04:20 UTC, when the founder moved the work to another account.** That account has none of this one's memories, chats, sub sessions, machines or connected keys.
+**Refreshed 2 January 2027, 04:49 UTC, when the founder moved the work to another account.** That account has none of this one's memories, chats, sub sessions, machines or connected keys.
 Everything needed is in two places:
 
 1. **This repository** (public), branch `claude/eloquent-mccarthy-i5h0l3`.
@@ -69,6 +69,8 @@ Tested here on exactly that code, all green: the quick checks, pool gaps, knowle
 Run [53227260389](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/53227260389), on package 4, was started on 2 January at 01:06 UTC and needs 3 hours or more (GitHub queues it): **read it first** (section 9 says how to start another). `test_kinds_way_in_c` took 1768 s beside other jobs and its limit is 1500 alone: watch it.
 
 **Shard 46 of that run is red and mended:** `agent/pieces/scrollband/test_parts.py` ran over 1500 seconds (992 in the run before, 92 in the timings file). No check failed: the ring was cut eleven times and one check split hundreds of thousands of specks. Each weight is now cut once and the specks are counted in another way, same requirements. `claude/night-piece-8` adds two tests to that file: when merging keep `castings()`, `volumes()` and its new tests.
+
+**Result of run 53227260389: 79 of 80 shards green**, only 46 red (and `self-checks`, the summary). The mend of 46 is in `01f3d622b`. A fresh run on the mended tip is [53250323365](https://github.com/ahmadmhdnabilalzain-bot/jewelrycad-hybrid/actions/runs/53250323365), started 2 January about 04:50 UTC: read that one. Green there means package 4 stands.
 
 ### Package 5: still to merge, in this order
 
