@@ -1,6 +1,6 @@
 # piece-7: today's Turkish and Gulf gold (21k, 22k)
 
-State, 1 January, 20:45 UTC: **both pieces signed in both weights, castable. The seal Met 453205 (22k) is not finished until a person who reads Arabic has approved the writing (`reader.jpg`, 15 numbers); four places are redrawn since its signing (see its NOTES) and wait for one more signing after the reader. The earring Met 451068 (21k) is signed again with what the third judge asked for.**
+State, 2 January, 01:45 UTC: **both pieces signed in both weights, castable. The seal Met 453205 (22k) is not finished until a person who reads Arabic has approved the writing (`reader.jpg`, 16 numbers); four places are redrawn since its signing (see its NOTES) and wait for one more signing after the reader. The earring Met 451068 (21k) is signed again with what the third judge asked for.** **Start at `NEXT.md` in each piece's folder; the earring's rebuild for judges 3, 5 and 7 is half done in `wip/`, unsigned.**
 
 | Seal | Standard | Light |
 |---|---|---|

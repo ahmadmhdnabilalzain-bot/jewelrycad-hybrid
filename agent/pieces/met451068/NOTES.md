@@ -55,6 +55,8 @@
 
 - 70 mm stays. Bar wires and tube winding as relief on solid gold at the photo's size, 0.15 deep or more; band grains 0.50 at the photo's spacing of 0.8.
 
+**Start at `NEXT.md`: the joint list of judges 3, 5 and 7 and the half-done rebuild in `wip/`.**
+
 ## Open, from the third judge (6767a2e4: same piece yes, luxury not yet); causes found, nothing rebuilt
 
 - Crumbs round the grains (`crumbs.jpg`): `bench.crevices.close_solid` fills slits under 0.13 with facetted plugs. The shape as drawn has none. Upper border: grains stand 0.05 outside their wall, below 0.00, so only above there are slits to fill.
